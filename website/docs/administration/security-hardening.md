@@ -13,8 +13,10 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
 |---|---|
 | Network | Local mode binds to `127.0.0.1:5184` and accepts only the `Host` names `localhost`, `127.0.0.1` and `[::1]` (protection against DNS rebinding). Central mode adds HSTS, secure cookies and forwarded headers from trusted proxies only. |
 | Responses | Security headers on every page: a Content-Security-Policy, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`; `Cache-Control: no-store` for the API and MCP; errors without stack traces. |
-| Accounts | Passwords of at least 12 characters, hashed with PBKDF2; an account is locked for 15 minutes after 5 failed sign-ins (direct sign-ins from the local machine in Local mode are rate limited but never lock). Sessions last 8 hours, sliding, and are checked against the user database every minute (`ContextIndex:Security:SessionRevalidationInterval`), so disabling or demoting a user ends their sessions within that time. |
-| Rate limits | Sign-in and setup: 10 attempts per 5 minutes and address. API and MCP: a token bucket per API key, user or address (240 per minute by default). Searches, impact analyses and reports in the UI: 4 at a time per user. Rejected requests get `429` with `Retry-After`. |
+| Accounts | Passwords of at least 12 characters, hashed with PBKDF2; an account is locked for 15 minutes after 5 failed sign-ins (direct sign-ins from the local machine in Local mode are rate limited but never lock). Sessions last 8 hours, sliding, and are checked against the user database every minute (`ContextIndex:Security:SessionRevalidationInterval`), so disabling or demoting a user ends their sessions within that time. Optional second factors (authenticator app, passkey, code by e-mail or SMS) and passwordless passkeys and sign-in links, with a policy that can require a second factor ([Sign-in methods](./sign-in-methods)). |
+| First run | Every first-run setup needs a one-time setup token that is printed only in the server's console and log, valid 30 minutes, stored as a hash, and deleted when the first administrator exists. There is no switch to turn it off ([Password recovery](./password-recovery#the-setup-token)). |
+| Forgotten passwords | 10 one-time recovery codes per local account (stored as hashes), a reset link by e-mail only while e-mail demonstrably works, administrator resets and the command line on the server. Answers never tell whether an account exists ([Password recovery](./password-recovery)). |
+| Rate limits | Sign-in, setup, recovery codes, password reset, the second step and sign-in links: 10 attempts per 5 minutes and address; wrong recovery codes and second-step codes additionally 5 per account in 15 minutes. API and MCP: a token bucket per API key, user or address (240 per minute by default). Searches, impact analyses and reports in the UI: 4 at a time per user. Rejected requests get `429` with `Retry-After`. |
 | Access | Project access is denied unless granted and checked in every query; unknown and forbidden projects look the same. API keys and OAuth tokens are read-only and never reach the administration. |
 | Sources | Only administrators choose what is read; source folders must lie under the allowed roots; the data directory is always refused. Git runs without a shell, prompts or credential helpers and never runs repository filters or hooks. |
 | Secrets | Passwords of database connections, channel secrets and OAuth keys are encrypted with the Data Protection key ring, never shown again, never logged and never part of diagnostics packages. |
@@ -40,6 +42,12 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
   `MaintainerGroups`). Keep `AutoProvisionUsers` on only if every member of the directory may sign in as a Reader.
 - Keep the number of administrators small, give maintainers *Manage* only on their projects, and grant *Read* per project or group
   rather than for all projects ([Users & Access](./users-and-access)).
+- For local accounts, require a second factor at least for administrators under [Sign-in methods](./sign-in-methods); prefer passkeys and
+  authenticator apps, leave SMS off unless nothing better is possible. Serve HTTPS with a host name so passkeys work, and set the relying
+  party id (`PublicBaseUrl` or `ContextIndex:Passkeys`) before users register passkeys.
+- Set up and test e-mail ([Notifications](./notifications#e-mail-smtp)) so users can reset forgotten passwords themselves, and keep at
+  least two administrators who have saved their recovery codes ([Password recovery](./password-recovery)).
+- Complete the first-run setup right after installing: until then the setup token in the server log is the key to the installation.
 - Keep `ContextIndex:Oidc:MaxSessionLifetime` short enough that removed group memberships take effect (default one day).
 - Leave `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` off and register MCP clients explicitly
   ([OAuth clients](./oauth-clients)).

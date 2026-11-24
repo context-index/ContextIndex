@@ -1,13 +1,19 @@
 ---
 title: First-run setup
-description: Choose the database and create the first administrator. Every field, every check and every message of the setup page.
+description: The setup token, the database and the first administrator, the recovery codes and the optional e-mail step. Every field, every check and every message of the first-run setup.
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
 
 The first time ContextIndex starts, it has no users. Until the first administrator exists, every page of the web interface opens
-the **setup page** (`/account/setup`). It has two steps: the **database** that stores users, settings and projects, and the
-**administrator account**. Most installations only need to enter a password: SQLite is the default and needs no input.
+the **setup page** (`/account/setup`). The setup has three steps:
+
+1. On the setup page: the one-time **setup token** from the server's console or log, the **database** that stores users, settings and
+   projects, and the **administrator account** (<span class="ci-ui">First run · step 1 of 3</span>).
+2. The administrator's **recovery codes** (<span class="ci-ui">First run · step 2 of 3</span>).
+3. Optionally **e-mail (SMTP)** with a test message (<span class="ci-ui">First run · step 3 of 3 (optional)</span>).
+
+Most installations only need the token and a password: SQLite is the default and needs no input.
 
 <Screenshot
   name="setup/page"
@@ -21,12 +27,15 @@ the **setup page** (`/account/setup`). It has two steps: the **database** that s
 1. **Database**: where users, settings and projects are stored. SQLite unless you choose PostgreSQL.
 2. **Administrator**: the first account. It gets the Administrator role and is signed in right away.
 
+Above both, the section <span class="ci-ui">Setup token</span> says where to find the token ([below](#the-setup-token)).
+
 :::info[When the setup page appears]
 
 - Only while no user exists. As soon as the administrator exists, `/account/setup` sends you to the sign-in page.
 - Every page of the interface redirects here until then. The HTTP API (`/api`), the MCP endpoint (`/mcp`), `/health` and static
   files are not redirected, so health checks keep working during the setup.
-- The page header reads <span class="ci-ui">First run · step 1 of 2</span> and <span class="ci-ui">Welcome to ContextIndex</span>.
+- The page header reads <span class="ci-ui">First run · step 1 of 3</span> and <span class="ci-ui">Welcome to ContextIndex</span>:
+  <span class="ci-ui">Create the first administrator account. The password must have at least 12 characters.</span>
 
 :::
 
@@ -35,8 +44,9 @@ the **setup page** (`/account/setup`). It has two steps: the **database** that s
 | Question | Answer |
 |---|---|
 | Which database? | **SQLite** for one machine: nothing to install, nothing to enter. **PostgreSQL with pgvector** for a team server or many large projects. See [the comparison](#sqlite-or-postgresql) below. |
-| Do I need the setup token? | Not on the machine that runs ContextIndex in the default **Local** mode. In **Central** mode, and for setup from another computer (Docker, a reverse proxy), yes: see [The setup token](#the-setup-token). |
+| Do I need the setup token? | Yes, always, also in a browser on the same machine. It is in the console or the log of the server: see [The setup token](#the-setup-token). |
 | Which password? | At least 12 characters with at least 4 different characters. |
+| Do I need e-mail? | No. With an SMTP server, ContextIndex sends notifications and users can reset a forgotten password by e-mail; without it, [recovery codes](#step-2--recovery-codes) still work. You can set it up later. |
 
 ### SQLite or PostgreSQL? {#sqlite-or-postgresql}
 
@@ -117,8 +127,9 @@ passes; the connection is also saved under Database connections.</span>
 | 8 | <span class="ci-ui">Test and use PostgreSQL</span> | | | Runs the checks again. When every required check passes, saves PostgreSQL and [restarts ContextIndex](#after-choosing-postgresql-the-automatic-restart); otherwise it is [refused](#test-and-use-postgresql-was-refused). |
 | 9 | <span class="ci-ui">Back to SQLite</span> | | | Returns to the SQLite view. Nothing is saved. |
 
-When the setup token is required, the form has one more field, <span class="ci-ui">Setup token</span> (see
-[The setup token](#the-setup-token)).
+The form has one more field, <span class="ci-ui">Setup token</span> (see [The setup token](#the-setup-token)). Once the token was
+accepted in this browser, the field may stay empty: <span class="ci-ui">The setup token was accepted in this browser: you can leave this
+field empty.</span>
 
 :::tip[The password is never sent back]
 
@@ -279,23 +290,144 @@ managed deployments, where the database is part of the deployment.
 | 2 | <span class="ci-ui">Display name</span> | no | `Administrator` | Up to 120 characters. Shown in the interface and the audit log. Empty: the user name is used. |
 | 3 | <span class="ci-ui">Password</span> | yes | – | <span class="ci-ui">At least 12 characters with at least 4 different characters.</span> Up to 256 characters. |
 | 4 | <span class="ci-ui">Confirm password</span> | yes | – | The same password again. |
-| 5 | <span class="ci-ui">Create administrator</span> | | | Creates the account with the Administrator role, signs you in and opens the Overview. |
+| 5 | <span class="ci-ui">Create administrator</span> | | | Creates the account with the Administrator role, signs you in and opens [the recovery codes](#step-2--recovery-codes). |
 
-Below the button: <span class="ci-ui">Next: sign in, add a project with its code and documentation folders, then connect your coding
-agent.</span>
+Two more parts of the form are not marked in the image above:
+
+- <span class="ci-ui">Setup token</span> (required): <span class="ci-ui">The setup token from the console or the log of the server (see
+  "Setup token" above).</span> Format `XXXXX-XXXXX-XXXXX-XXXXX`.
+- <span class="ci-ui">Anonymous usage statistics</span>: <span class="ci-ui">Share anonymous usage statistics</span> and
+  <span class="ci-ui">Include feature usage</span>, both preselected (<span class="ci-ui">Recommended.</span>), with an explanation and
+  <span class="ci-ui">Preview the next report</span>, which opens the real report that would be sent (<span class="ci-ui">Next report
+  (preview)</span>, `/account/setup/usage-statistics`) in a new tab. Both can be changed later under Administration → Usage statistics
+  ([Anonymous usage statistics](../administration/usage-statistics)).
+
+<Screenshot
+  name="setup/administrator-token"
+  pending
+  alt="The lower part of the administrator step: the Setup token field, the anonymous usage statistics with the preview link, and Create administrator"
+  marks={[
+    {n: 1, region: 'token'},
+    {n: 2, region: 'usage'},
+    {n: 3, region: 'preview'},
+    {n: 4, region: 'create'},
+  ]}
+/>
+
+1. <span class="ci-ui">Setup token</span>.
+2. <span class="ci-ui">Share anonymous usage statistics</span> and <span class="ci-ui">Include feature usage</span>.
+3. <span class="ci-ui">Preview the next report</span>.
+4. <span class="ci-ui">Create administrator</span>.
+
+Below the button: <span class="ci-ui">Next: save the recovery codes of the account, optionally set up e-mail, then add a project with its
+code and documentation folders and connect your coding agent.</span>
 
 :::tip[Use a password manager]
 
-Twelve characters is the minimum. A generated passphrase is easier to type and harder to guess. There is no password recovery by
-e-mail for the first administrator: if you lose the password, reset it on the server with
-[`contextindex reset-password admin`](../cli/users).
+Twelve characters is the minimum. A generated passphrase is easier to type and harder to guess. Keep the recovery codes of the next step
+in the same password manager (in a separate entry): they are your way back in if you forget the password.
 
 :::
 
+## Step 2 · Recovery codes {#step-2--recovery-codes}
+
+Right after <span class="ci-ui">Create administrator</span> the page <span class="ci-ui">Recovery codes</span> opens
+(<span class="ci-ui">First run · step 2 of 3</span>): <span class="ci-ui">The administrator account is ready. Save its 10 recovery codes
+before you continue: they are shown only now.</span>
+
+<Screenshot
+  name="setup/recovery-codes"
+  pending
+  alt="Step 2 of the first-run setup: the ten recovery codes of the administrator with Copy, Download and Print, the confirmation and Continue"
+  marks={[
+    {n: 1, region: 'codes'},
+    {n: 2, region: 'actions'},
+    {n: 3, region: 'confirm'},
+    {n: 4, region: 'continue'},
+  ]}
+/>
+
+1. The ten codes (`xxxxx-xxxxx`), each usable once.
+2. <span class="ci-ui">Copy</span>, <span class="ci-ui">Download (.txt)</span> and <span class="ci-ui">Print</span>.
+3. <span class="ci-ui">I have saved my recovery codes</span>.
+4. <span class="ci-ui">Continue</span>: opens the e-mail step.
+
+<span class="ci-ui">If you forget your password, you can reset it only with one of these codes (each works once), by an administrator, or
+on the server with the command 'contextindex reset-password'. A reset link by e-mail exists only when e-mail (SMTP) is set up.</span>
+
+Until you confirm, ContextIndex shows only this page (and <span class="ci-ui">Sign out</span>). Reloading the page shows a new set; the
+previous unsaved one stops working. More about the codes: [Signing in and account security](../user-guide/signing-in#recovery-codes).
+
+## Step 3 · E-mail (optional) {#step-3--e-mail-optional}
+
+<span class="ci-ui">E-mail (optional)</span> (`/account/setup/email`, <span class="ci-ui">First run · step 3 of 3 (optional)</span>):
+<span class="ci-ui">With an SMTP server ContextIndex sends notifications by e-mail, and users can reset a forgotten password with a link
+("Forgot password?" on the sign-in page). Without it, recovery codes still work.</span>
+
+<Screenshot
+  name="setup/email"
+  pending
+  alt="Step 3 of the first-run setup: SMTP server, port, connection security, user name, password, sender, your e-mail address, Save and send a test message, Skip for now"
+  marks={[
+    {n: 1, region: 'server'},
+    {n: 2, region: 'credentials'},
+    {n: 3, region: 'sender'},
+    {n: 4, region: 'test-to'},
+    {n: 5, region: 'test'},
+    {n: 6, region: 'skip'},
+  ]}
+/>
+
+1. <span class="ci-ui">SMTP server</span>, <span class="ci-ui">Port</span> and <span class="ci-ui">Connection security</span>
+   (<span class="ci-ui">STARTTLS (required)</span>, <span class="ci-ui">TLS (implicit, SMTPS)</span> or <span class="ci-ui">None
+   (unencrypted)</span>; <span class="ci-ui">STARTTLS: usually port 587. TLS (implicit): usually port 465.</span>).
+2. <span class="ci-ui">User name</span> and <span class="ci-ui">Password</span> of the mail server (optional; <span class="ci-ui">Never
+   shown again. Leave empty to keep a stored password.</span>).
+3. <span class="ci-ui">Sender address</span> (required) and <span class="ci-ui">Sender name</span>.
+4. <span class="ci-ui">Your e-mail address</span>: <span class="ci-ui">Receives the test message and is saved to your account
+   (notifications, password reset).</span>
+5. <span class="ci-ui">Save and send a test message</span>: saves the settings in the e-mail channel of
+   [Notifications](../administration/notifications#e-mail-smtp) (and turns it on), stores your address in your account if it has none, and
+   sends a test message.
+6. <span class="ci-ui">Skip for now</span>: opens the Overview without e-mail.
+
+| Result | Meaning |
+|---|---|
+| <span class="ci-ui">The test message was sent to …. E-mail works: notifications and "Forgot password?" are available.</span> | Then <span class="ci-ui">Continue to ContextIndex</span>. |
+| <span class="ci-msg">The test message could not be sent: …</span> | The settings are saved, but e-mail is not used for password resets until a test succeeds. Correct them and try again, or skip; the error messages are explained under [Notifications](../administration/notifications#e-mail-smtp). |
+| A validation message (for example <span class="ci-msg">Enter a valid e-mail address.</span>) | Correct the field. |
+
+<span class="ci-ui">You can set up e-mail at any time later:</span> <span class="ci-ui">Administration → Notifications → Channels →
+E-mail</span>. Skipping is recorded in the audit log (`setup.email-skipped`).
+
 ## The setup token {#the-setup-token}
 
-The setup token protects a new installation that is reachable from other computers: without it, anybody who reaches the page first
-could create the administrator.
+The setup token protects a new installation: without it, anybody (or any program) that reaches the page first could create the
+administrator. **Every setup needs it**, in Local and Central mode, also in a browser on the same machine. It is never shown on a web
+page; the setup page only says where to find it.
+
+<Screenshot
+  name="setup/token"
+  pending
+  alt="The Setup token section of the setup page: where to find the token, until when it is valid, and Request a new token"
+  marks={[
+    {n: 1, region: 'places'},
+    {n: 2, region: 'validity'},
+    {n: 3, region: 'request'},
+  ]}
+/>
+
+1. <span class="ci-ui">Every first-run setup needs the one-time setup token. It is never shown on this page. You find it:</span> in the
+   console window or terminal that started ContextIndex (a framed banner); in the log of the service (`journalctl -u contextindex`,
+   <span class="ci-ui">Windows Event Viewer → Application → ContextIndex</span>, `docker logs <container>`); or issue a new one on the
+   server with `contextindex setup-token --new`.
+2. <span class="ci-ui">The current token is valid until ….</span> Otherwise <span class="ci-ui">The setup token has expired. Request a new
+   one: it appears in the console and the log.</span> or <span class="ci-ui">No setup token is active. Request one: it appears in the
+   console and the log.</span>
+3. <span class="ci-ui">Request a new token</span>: <span class="ci-ui">A new setup token was issued. Look in the console or the log of the
+   server; the previous token no longer works.</span> At most once a minute.
+
+The token field of the forms:
 
 <Screenshot
   name="setup/central-administrator"
@@ -303,35 +435,55 @@ could create the administrator.
   marks={[{n: 1, region: 'token'}]}
 />
 
-1. <span class="ci-ui">Setup token</span>, with the help text <span class="ci-ui">Setup from another computer requires the one-time
-   token printed in the server log.</span>
+1. <span class="ci-ui">Setup token</span>: <span class="ci-ui">The setup token from the console or the log of the server (see "Setup
+   token" above).</span>
 
-**When it is required**
+Every form of the page asks for it: the administrator step, each PostgreSQL test and <span class="ci-ui">Use SQLite (default)</span>.
+After it was accepted once, this browser may leave the field empty for the rest of the setup.
 
-- **Central mode** (`ContextIndex:DeploymentMode=Central`): always, also on the server itself.
-- **Local mode** (the default): only when the request does not come directly from the same machine. A request counts as local only if
-  it comes from a loopback address (`127.0.0.1`, `::1`), uses a loopback host name (`localhost`, `127.0.0.1`, `[::1]`) and carries
-  no forwarding headers (`X-Forwarded-For`, `Forwarded`, `X-Forwarded-Host`). A Docker port mapping or a reverse proxy therefore
-  needs the token.
-
-When it is required, every form of the page asks for it: the administrator step and each PostgreSQL test.
-
-**Where to find it**
-
-At every start without users, ContextIndex writes this warning to its log (console, Docker log or service log):
+**Where to find it.** At start, ContextIndex prints a framed banner on its console:
 
 ```text
-ContextIndex has no users yet. Complete the first-run setup in the browser. Setup from a non-local address requires this one-time token: 3f9c0b6e1d2a4f5c8e7b9a0d1c2e3f4a
++-----------------------------------------------------------------------+
+| ContextIndex first-run setup                                          |
+|                                                                       |
+| Setup token:  K7M2Q-XR4TD-9HPWN-C3VJE                                 |
+| Valid until:  2026-11-24 14:30:00 +01:00 (30 minutes)                 |
+|                                                                       |
+| Enter the token on the setup page. A new token: 'Request a new token' |
+| on the setup page, or run: contextindex setup-token --new             |
++-----------------------------------------------------------------------+
 ```
 
-The token has 32 hexadecimal characters. For Docker, read it with `docker logs <container>` or `docker compose logs`. A new token is
-created at every start, so always use the one from the latest start. Spaces before or after it are ignored.
+and writes it to its log as a warning: `ContextIndex has no users yet. First-run setup token: K7M2Q-XR4TD-9HPWN-C3VJE (valid until …).
+Open /account/setup and enter the token. A new token: 'contextindex setup-token --new'.`
+
+| ContextIndex runs | Read the token with |
+|---|---|
+| In a terminal (the release archive, `dotnet run`) | The banner in that terminal. |
+| As a systemd service | `journalctl -u contextindex` |
+| As a Windows service | Event Viewer → *Windows Logs → Application*, source `ContextIndex` |
+| In Docker | `docker logs <container>` or `docker compose logs contextindex` |
+
+**Validity.** 30 minutes (`ContextIndex:Setup:TokenLifetime`, 1 minute to 24 hours). The token has 20 characters in four groups. An
+expired token: <span class="ci-msg">The setup token has expired. Request a new one and enter it.</span> Request a new one on the page, or
+on the server:
+
+```bash
+contextindex setup-token            # is a token valid?
+contextindex setup-token --new      # a new token (the previous one stops working); run it as the account that runs the server
+```
+
+How the token is protected, and how to create the administrator without a browser: [Password recovery → The setup
+token](../administration/password-recovery#the-setup-token).
 
 ## Messages and solutions {#messages-and-solutions}
 
 | Message or symptom | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">The setup token is invalid.</span> | The token is missing, mistyped or from an earlier start. | Copy the token from the log of the **current** start. |
+| <span class="ci-msg">The setup token is invalid.</span> | The token is missing, mistyped, or an older one (a newer token was requested since). | Copy the latest token from the console or the log, or select <span class="ci-ui">Request a new token</span>. |
+| <span class="ci-msg">The setup token has expired. Request a new one and enter it.</span> | More than 30 minutes since the token was issued. | <span class="ci-ui">Request a new token</span>, or `contextindex setup-token --new` on the server. |
+| <span class="ci-ui">A token was issued less than a minute ago. Wait a moment before requesting another one.</span> | <span class="ci-ui">Request a new token</span> was used within the last minute. | Use the token just issued, or wait a minute. |
 | <span class="ci-msg">The passwords do not match.</span> | Password and confirmation differ. | Enter both again. |
 | <span class="ci-msg">Enter a user name (max. 64 characters).</span> | The user name is empty or longer than 64 characters. | Enter a shorter user name. |
 | <span class="ci-msg">Passwords must be at least 12 characters.</span> | The password is too short. | Use at least 12 characters. |
@@ -345,17 +497,20 @@ created at every start, so always use the one from the latest start. Spaces befo
 
 ## Use cases {#use-cases}
 
-- **Your own laptop or workstation.** Keep SQLite, enter a password, done. You can connect coding agents right away.
-- **A team server.** Run in Central mode behind HTTPS, choose PostgreSQL with a dedicated role that has CREATEDB, and keep the setup
-  token from the server log at hand.
+- **Your own laptop or workstation.** Copy the token from the terminal, keep SQLite, enter a password, save the recovery codes, skip
+  e-mail. You can connect coding agents right away.
+- **A team server.** Run in Central mode behind HTTPS, choose PostgreSQL with a dedicated role that has CREATEDB, keep the setup token
+  from the server log at hand, and set up e-mail in step 3 so that users can reset forgotten passwords.
 - **Automated installation.** Create the administrator without a browser with the CLI on the server:
-  `CONTEXTINDEX_ADMIN_PASSWORD=… contextindex setup-admin admin --display-name "Administrator"`. The command refuses to run when an
-  administrator already exists.
+  `CONTEXTINDEX_ADMIN_PASSWORD=… contextindex setup-admin admin --display-name "Administrator"`. It prints the administrator's recovery
+  codes once. The command refuses to run when an administrator already exists.
 
 ## Related pages {#related-pages}
 
 - [The data directory](../administration/data-directory): where `database.json`, the SQLite files and the keys are stored.
 - [PostgreSQL with pgvector](../installation/postgresql): preparing the server.
 - [Local and Central mode](../administration/deployment-modes).
+- [Password recovery](../administration/password-recovery): the setup token, recovery codes and every way back into an account.
+- [Notifications](../administration/notifications#e-mail-smtp): the e-mail settings of step 3.
 - [Database](../administration/database) and [Database connections](../administration/database-connections): changing the database
   after the setup.

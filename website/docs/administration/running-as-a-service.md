@@ -19,7 +19,7 @@ before.
 - **Windows service** (service name `ContextIndex`): the host reports start and stop to the Service Control Manager. Its content root
   is the folder of `ContextIndex.Web.exe` (its `appsettings.json` and static files), not the service's working directory
   `C:\Windows\System32`. Warnings and errors also go to the Event Log (*Windows Logs → Application*, source `ContextIndex`, registered by
-  `service install`), including the one-time setup token of a new installation.
+  `service install`), including the one-time setup token of a new installation ([below](#the-setup-token-of-a-new-service)).
 - **systemd** (`Type=notify`): the host reports readiness once it serves requests, so `systemctl start` and `systemctl enable --now`
   wait for it, and `STOPPING` when it shuts down. Its log goes to the journal with the right priorities
   (`journalctl -u contextindex -p warning` shows warnings and errors only).
@@ -30,6 +30,32 @@ before.
   manager starts it again: on Windows through the recovery actions with *failure actions on non-crash failures*
   (`sc.exe failureflag ContextIndex 1`), under systemd through `Restart=on-failure`. `service install` and the sample unit set both. A
   service set up without them stays stopped after that step: start it again.
+
+## The setup token of a new service {#the-setup-token-of-a-new-service}
+
+A new installation asks for a one-time **setup token** on its setup page, also in a browser on the same machine
+([First-run setup](../getting-started/first-run-setup#the-setup-token)). A service has no console you can look at, so read the token
+from its log:
+
+| Service manager | Where the token is |
+|---|---|
+| Windows service | Event Viewer → *Windows Logs → Application*, source `ContextIndex` (a warning: `ContextIndex has no users yet. First-run setup token: …`) |
+| systemd | `journalctl -u contextindex` |
+| launchd | the log file the plist names (`StandardOutPath` / `StandardErrorPath`) |
+| Docker | `docker logs <container>` or `docker compose logs contextindex` |
+
+The token is valid 30 minutes. For a new one, select <span class="ci-ui">Request a new token</span> on the setup page (it appears in
+the log), or issue one on the server **as the service account**, with the service's data directory, so it reaches the right
+installation:
+
+```bash
+sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex   # Linux
+docker compose exec contextindex contextindex setup-token --new                                                  # Docker
+```
+
+On Windows, run `contextindex setup-token --new` with `ContextIndex__DataDirectory` set to the service's data directory, as an
+account that may read it. Or create the administrator without the browser: `contextindex setup-admin <user>` (it prints the
+administrator's recovery codes once). Details: [Password recovery → The setup token](./password-recovery#the-setup-token).
 
 ## Data directory of a service {#data-directory-of-a-service}
 
@@ -128,6 +154,7 @@ sudo ln -sfn /opt/contextindex/contextindex-1.2.3-linux-x64 /opt/contextindex/cu
 sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
 contextindex service status                 # or: systemctl status contextindex
 journalctl -u contextindex -f               # the log, with the one-time setup token of a new installation
+sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex   # a new setup token
 sudo /opt/contextindex/current/cli/contextindex service uninstall
 ```
 

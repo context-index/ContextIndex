@@ -1,12 +1,13 @@
 ---
 title: "Sign-in problems"
-description: "Wrong password, locked accounts, too many attempts, being signed out, company sign-in (OIDC) errors, the setup token, and API keys that are refused: every message, its cause and its solution."
+description: "Wrong password, locked accounts, forgotten passwords, lost recovery codes or second factors, passkeys, sign-in links and codes, too many attempts, being signed out, company sign-in (OIDC) errors, the setup token, and API keys that are refused: every message, its cause and its solution."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
 
-This page covers everything that keeps a user from signing in or staying signed in: local accounts, the lockout, the rate limit,
-cookies and host names, company sign-in through OpenID Connect, the first-run setup, and API keys and MCP clients that are refused.
+This page covers everything that keeps a user from signing in or staying signed in: local accounts, the lockout, forgotten passwords,
+two-step verification, passkeys and sign-in links, the rate limit, cookies and host names, company sign-in through OpenID Connect, the
+first-run setup, and API keys and MCP clients that are refused.
 
 ## The sign-in page {#the-sign-in-page}
 
@@ -31,9 +32,11 @@ The sign-in page is `/account/login`. Every page of the interface sends you ther
 5. The company sign-in button. It is shown only when single sign-on is configured; its text is set by the administrator
    (`ContextIndex:Oidc:DisplayName`, default <span class="ci-ui">Company sign-in</span>).
 
-There is no *Remember me*: the sign-in lasts until you sign out, close the browser, or are inactive for 8 hours. There is no
-*Forgot password* and no two-factor authentication: a forgotten password is reset by an administrator (see
-[Reset a password](#reset-a-password)).
+The image shows the page without the optional parts. Depending on the server it also has <span class="ci-ui">Sign in with a
+passkey</span>, <span class="ci-ui">Forgot password?</span>, <span class="ci-ui">Use a recovery code</span> (always) and
+<span class="ci-ui">E-mail me a sign-in link</span>; every one is explained in [Signing in and account
+security](../user-guide/signing-in#the-sign-in-page). There is no *Remember me*: the sign-in lasts until you sign out, close the browser,
+or are inactive for 8 hours. (*Remember this device* in the second step only skips the second factor.)
 
 ## The messages {#the-messages}
 
@@ -42,6 +45,8 @@ There is no *Remember me*: the sign-in lasts until you sign out, close the brows
 | <span class="ci-msg">Invalid user name or password.</span> | The password is wrong, **or** the user name does not exist, **or** the account is disabled. For security, all three give the same message. | Check the user name (not the display name) and the keyboard layout. An administrator sees on **Users & Access** whether the account exists and is <span class="ci-ui">Active</span> or <span class="ci-ui">Disabled</span>. |
 | <span class="ci-msg">The account is temporarily locked after too many failed attempts.</span> | 5 wrong passwords in a row: the account is locked for 15 minutes. During the lockout even the correct password shows this message. | Wait 15 minutes, or ask an administrator to [unlock it](#locked-out). |
 | <span class="ci-msg">External sign-in failed or is not permitted.</span> | The company sign-in failed or was refused. | See [Company sign-in (OIDC)](#company-sign-in-oidc). |
+| <span class="ci-msg">The sign-in took too long. Sign in again.</span> | The second step ([two-step verification](#two-step-verification)) was not completed within 10 minutes, or the server restarted meanwhile. | Sign in again. |
+| <span class="ci-msg">Too many wrong codes. Wait 15 minutes, then sign in again.</span> | 5 wrong codes or failed passkey checks in the second step within 15 minutes. | Wait 15 minutes; check the clock of the phone for authenticator codes; or use a recovery code. |
 | An error page *Something went wrong* with <span class="ci-ui">An unexpected error occurred.</span> and a request id, right after selecting Sign in | Too many attempts from your address (HTTP 429), or the form was too old (its security token expired, HTTP 400). | Wait up to 5 minutes; reload the sign-in page before you try again. See [Too many attempts](#too-many-attempts). |
 | The page reloads, without a message, and you are on the sign-in page again | The browser did not keep the sign-in cookie. | See [Signed in, but sent back to the sign-in page](#signed-in-but-sent-back-to-the-sign-in-page). |
 | <span class="ci-ui">Access denied</span>: <span class="ci-ui">You do not have permission to open this page.</span> | You are signed in, but your role does not allow this page (for example an administration page for a Reader). | Ask an administrator for the role or the project permission. <span class="ci-ui">Back to the overview</span> leads back. |
@@ -76,8 +81,10 @@ simply ends after 15 minutes.
 
 | Who | How | Effect |
 |---|---|---|
-| An administrator, in the interface | **Users & Access**, the key icon <span class="ci-ui">Reset password</span> of the user: new password twice | <span class="ci-ui">The password of … was reset.</span> The user's sessions end. Also ends a lockout (the list shows <span class="ci-ui">Active</span> at once). Not offered for external (SSO) accounts. |
-| An administrator, on the server | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Also unlocks. Does not enable a disabled account. |
+| The user, with a recovery code | Sign-in page → <span class="ci-ui">Use a recovery code</span>: user name, one code, new password twice | New password, lockout ended, every session ends. The code is used up. [Details](../user-guide/signing-in#reset-with-a-recovery-code). |
+| The user, by e-mail | Sign-in page → <span class="ci-ui">Forgot password?</span> (only while e-mail works, see [below](#forgot-password-is-missing)) | A link valid 30 minutes, once; same effect. |
+| An administrator, in the interface | **Users & Access**, the key icon <span class="ci-ui">Reset password</span> of the user: new password twice | <span class="ci-ui">The password of … was reset.</span> The user's sessions end. Also ends a lockout (the list shows <span class="ci-ui">Active</span> at once). The user saves new recovery codes at the next sign-in. Not offered for external (SSO) accounts. |
+| An administrator, on the server | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Also unlocks; new recovery codes at the next sign-in. Does not enable a disabled account. |
 | The user, signed in | Profile → <span class="ci-ui">Change password</span>: <span class="ci-ui">Current password</span>, <span class="ci-ui">New password</span>, <span class="ci-ui">Confirm password</span> | <span class="ci-ui">Your password was changed. Your sessions end within a minute, this one included: sign in again with the new password.</span> Every session of the account ends within about a minute (the session check), in every browser, and so do the OAuth tokens of connected MCP clients; API keys keep working. |
 
 `contextindex reset-password` asks for the new password (`New password (min. 12 characters): `), or takes it from the environment
@@ -113,9 +120,73 @@ prevents losing the last administrator (<span class="ci-msg">At least one enable
 <span class="ci-msg">You cannot disable or demote your own account.</span>). `contextindex setup-admin` works only while no user exists
 at all (<span class="ci-msg">error: An administrator already exists.</span>).
 
+## "Forgot password?" is missing {#forgot-password-is-missing}
+
+The link appears only while e-mail works: the e-mail channel is on with a server and a sender, <span class="ci-ui">Password reset by
+e-mail</span> is on, the last test message with the **current** settings succeeded, and a public address for the link is known. A
+changed SMTP setting or password counts as untested. Administrators see the reason on
+[Users & Access](../administration/users-and-access#password-reset-by-e-mail-is-not-available) and fix it under
+[Notifications → E-mail](../administration/notifications#password-reset-by-e-mail) (then <span class="ci-ui">Send test e-mail</span>).
+Meanwhile users use a recovery code.
+
+**The link was sent, but nothing arrived.** Only enabled local accounts with an e-mail address get a link, at most 3 per hour; the answer
+on the page is the same either way. Check the spam folder, the e-mail address in the account, and the audit log entry
+`user.password-reset-requested` (sent, not sent, limited). An expired or used link shows <span class="ci-msg">This link is invalid, was
+already used or has expired (links are valid for 30 minutes).</span>
+
+## Lost recovery codes {#lost-recovery-codes}
+
+- **Still signed in somewhere, or you know the password:** Profile → <span class="ci-ui">Recovery codes</span> → <span
+  class="ci-ui">Create new recovery codes</span> with your password. The old codes stop working.
+- **Neither:** ask an administrator to reset your password (you then save new codes at the next sign-in), or an operator runs
+  `contextindex reset-password <user>` on the server.
+
+## Lost the second factor {#lost-the-second-factor}
+
+A new phone, a lost security key, an e-mail address that no longer works:
+
+1. Use a **recovery code** in the second step: <span class="ci-ui">Other ways to confirm</span> → <span class="ci-ui">Use a recovery
+   code</span>. Then, in the profile's **Security** section, remove the lost method and add a new one.
+2. No codes either: an administrator selects <span class="ci-ui">Reset sign-in methods</span> in
+   [Users & Access](../administration/users-and-access#reset-sign-in-methods). Every passkey and second factor is removed; you save new
+   recovery codes at the next sign-in and set up a second factor again if one is required.
+3. No administrator can sign in: on the server, `contextindex reset-sign-in-methods <user>` ([CLI](../cli/users#reset-sign-in-methods)).
+
+## Two-step verification {#two-step-verification}
+
+| Symptom or message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">The code is not valid. Check it and try again.</span> with an authenticator app | The phone's clock is off by more than 30 seconds, or the code was already used. | Turn on automatic time on the phone; wait for the next code. |
+| <span class="ci-msg">The code could not be sent. Choose another method or use a recovery code.</span> | The mail server or the SMS provider failed. | Use another method or a recovery code; administrators send a test under Notifications or Sign-in methods. |
+| No code by e-mail or SMS arrives | Spam folder; a wrong address or number; the provider delays it. Codes are valid 10 minutes. | <span class="ci-ui">Send a new code</span> after 30 seconds (at most 5 in 15 minutes). |
+| <span class="ci-msg">This method cannot be used right now. Choose another one or use a recovery code.</span> | An administrator disallowed the method, or e-mail or SMS stopped working (no successful test with the current settings). | Another method or a recovery code; administrators check [Sign-in methods](../administration/sign-in-methods). |
+| <span class="ci-ui">Set up two-step verification</span> appears after the password and nothing else can be opened | An administrator requires a second factor and the account has none (administrators: none besides SMS). | Set one up, or sign out. |
+| *Remember this device* is gone, or the device asks again | The administrator lowered or turned off the days, the password was reset, a method was removed, or the user chose *Forget remembered devices*. | Confirm with the second factor again. |
+
+## Passkeys {#passkeys}
+
+| Symptom or message | Cause | Solution |
+|---|---|---|
+| No <span class="ci-ui">Sign in with a passkey</span> button | Passkeys are not allowed, or the address is not a secure context with a host name. | Open ContextIndex over HTTPS, or at `http://localhost:5184` on the machine itself. |
+| <span class="ci-msg">Passkeys do not work with an IP address. Open ContextIndex at … to use them.</span> | Opened at `http://127.0.0.1:5184`. | Use the address the message names (`http://localhost:5184`). |
+| <span class="ci-msg">Passkeys need HTTPS (or http://localhost on this machine). Ask an administrator to set up HTTPS.</span> | Plain `http://` with a host name. | HTTPS through a reverse proxy ([Sign-in methods](../administration/sign-in-methods#passkeys-behind-a-reverse-proxy)). |
+| <span class="ci-msg">Passkeys of this server belong to …. Open ContextIndex at that address to use them.</span> | The page was opened under another host name than the relying party id. | Use the named address, or (administrators) fix `ContextIndex:Passkeys` / `PublicBaseUrl` before users register passkeys. |
+| <span class="ci-msg">The passkey did not sign you in. It may belong to another server or account, or it was removed. Sign in with your password instead.</span> | The passkey was removed, belongs to another installation, or the relying party id changed. | Sign in with the password and add the passkey again. |
+| <span class="ci-msg">The passkey prompt was closed. Try again when you are ready.</span> | The browser dialog was cancelled. | Try again. |
+
+## Sign-in links {#sign-in-links}
+
+| Symptom or message | Cause | Solution |
+|---|---|---|
+| No <span class="ci-ui">E-mail me a sign-in link</span> | Sign-in links are off (the default), e-mail does not work, or no public address is known. | Administrators: [Sign-in methods](../administration/sign-in-methods#allowed-methods). |
+| <span class="ci-msg">This sign-in link was requested in another browser. Open it in the browser where you asked for it, or request a new one here.</span> | The link is bound to the browser that asked for it (for example, asked on the laptop, opened on the phone). | Open it in that browser, or request a new link in this one. |
+| <span class="ci-msg">This sign-in link is not valid: it was already used, has expired or is incomplete. Request a new one.</span> | Used, older than 15 minutes, cut off by the mail client, or the server restarted. | Request a new link. |
+| After the link, the second step appears | A link replaces only the password. | Confirm with the second factor. |
+
 ## Too many attempts {#too-many-attempts}
 
-Sign-in and setup forms share a rate limit: **10 attempts per 5 minutes per client address**, successful ones included. More attempts
+Sign-in and setup forms share a rate limit: **10 attempts per 5 minutes per client address**, successful ones included. The same
+limit covers the recovery code, "Forgot password?" and reset forms, the second step, sign-in links and the passkey endpoints. More attempts
 are answered with HTTP 429 and the error page *Something went wrong*. Wait up to 5 minutes.
 
 Administrators change the limit with `ContextIndex:RateLimiting:AuthPermitLimit` (default `10`) and `ContextIndex:RateLimiting:AuthWindow`
@@ -189,7 +260,9 @@ Other facts that explain surprises:
 
 | Message or symptom | Solution |
 |---|---|
-| <span class="ci-msg">The setup token is invalid.</span> | The setup page needs the one-time token from the server log when it is opened from another computer, through Docker, through a proxy, or in Central mode. Copy it from the log of the **current** start: `ContextIndex has no users yet. Complete the first-run setup in the browser. Setup from a non-local address requires this one-time token: …`. A new token is created at every start. |
+| <span class="ci-msg">The setup token is invalid.</span> | Every setup needs the one-time token, also on the same machine. Copy the **latest** token from the console banner or the log (`ContextIndex has no users yet. First-run setup token: …`); a requested new token replaces the previous one. |
+| <span class="ci-msg">The setup token has expired. Request a new one and enter it.</span> | Tokens are valid 30 minutes. Select <span class="ci-ui">Request a new token</span> (the new one appears in the console and the log) or run `contextindex setup-token --new` on the server as the account that runs it. |
+| No token in the log | Look where the server writes: the terminal, `journalctl -u contextindex`, the Windows Event Log (*Application*, source `ContextIndex`), `docker logs`. Or issue one with `contextindex setup-token --new`. [The setup token](../getting-started/first-run-setup#the-setup-token). |
 | The sign-in page opens instead of the setup | An administrator exists already (created in another tab or with `contextindex setup-admin`). Sign in, or reset the password with the CLI. |
 | The setup appears again although you created an administrator | ContextIndex now uses another data directory or database (another account, another `ContextIndex__DataDirectory`, a new Docker volume). Point it back at the original one. |
 
@@ -215,4 +288,6 @@ The local MCP server (`contextindex mcp`) needs no key: it reads the data direct
 - [Users and access](../administration/users-and-access)
 - [Single sign-on](../administration/single-sign-on)
 - [contextindex reset-password and unlock](../cli/users)
+- [Signing in and account security](../user-guide/signing-in)
+- [Password recovery](../administration/password-recovery) and [Sign-in methods](../administration/sign-in-methods)
 - [First-run setup](../getting-started/first-run-setup)

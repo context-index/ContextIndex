@@ -42,6 +42,7 @@ const sidebars: SidebarsConfig = {
       link: {type: 'doc', id: 'user-guide/index'},
       items: [
         'user-guide/interface',
+        'user-guide/signing-in',
         'user-guide/overview',
         'user-guide/projects',
         'user-guide/search',
@@ -73,6 +74,8 @@ const sidebars: SidebarsConfig = {
         'administration/deployment-modes',
         'administration/running-as-a-service',
         'administration/users-and-access',
+        'administration/sign-in-methods',
+        'administration/password-recovery',
         'administration/single-sign-on',
         'administration/oauth-clients',
         'administration/security-and-audit',

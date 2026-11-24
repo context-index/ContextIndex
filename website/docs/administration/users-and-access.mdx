@@ -1,6 +1,6 @@
 ---
 title: "Users & Access"
-description: "User accounts, the three roles, project permissions for users, roles and identity-provider groups, password rules and every message of the page."
+description: "User accounts, the three roles, sign-in methods and recovery codes of each account, project permissions (grants) for users, roles and identity-provider groups, password resets and every message of the page."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -23,6 +23,23 @@ permissions.</span>
 1. <span class="ci-ui">New user</span>: creates a local account ([below](#create-a-user)).
 2. <span class="ci-ui">User accounts</span>: every account with its role, status and last sign-in ([below](#user-accounts)).
 3. <span class="ci-ui">Project permissions</span>: who may read or manage which project ([below](#project-permissions)).
+
+### "Password reset by e-mail is not available" {#password-reset-by-e-mail-is-not-available}
+
+When users cannot reset a forgotten password by e-mail, the page shows a notice above the accounts:
+<span class="ci-ui">Password reset by e-mail is not available: e-mail (SMTP) is not set up, its last test failed, or the reset is
+switched off. Users can still use recovery codes.</span> with the link <span class="ci-ui">E-mail settings</span>. The sign-in page then
+has no <span class="ci-ui">Forgot password?</span> link. One of these is missing:
+
+| Cause | Solution |
+|---|---|
+| The e-mail channel is off, or has no SMTP server or sender. | [Notifications → E-mail](./notifications#e-mail-smtp): turn on <span class="ci-ui">Send e-mail</span>, enter server and sender, save. |
+| <span class="ci-ui">Password reset by e-mail</span> is off. | Turn it on in the same section. |
+| No test message was sent with the current settings, or a setting or the SMTP password changed since. | <span class="ci-ui">Send test e-mail</span>. |
+| The last test failed. | Correct the settings and test again. |
+| No public address is known for the link (Central mode). | Set `ContextIndex:PublicBaseUrl` or the <span class="ci-ui">Public address of ContextIndex</span> in Notifications → General. |
+
+Recovery codes, administrator resets and the command line work regardless ([Password recovery](./password-recovery)).
 
 ## Roles {#roles}
 
@@ -63,10 +80,38 @@ some projects reads only those of them that its owner can still read. See [API a
 2. <span class="ci-ui">Role</span>: Administrator (violet, with a shield), Maintainer or Reader.
 3. <span class="ci-ui">Status</span>: <span class="ci-ui">Active</span>, <span class="ci-ui">Disabled</span> or
    <span class="ci-ui">Locked out</span>. Accounts created by [single sign-on](./single-sign-on) also carry the badge
-   <span class="ci-ui">external</span>.
+   <span class="ci-ui">external</span>. Local accounts can carry a recovery code badge: <span class="ci-ui">Codes pending</span> (<span
+   class="ci-ui">The user saves a new set of recovery codes at the next sign-in.</span>) or, with two or fewer unused codes,
+   <span class="ci-ui">… codes left</span>.
 4. <span class="ci-ui">Last sign-in</span> and <span class="ci-ui">Created</span>.
 5. The row buttons: <span class="ci-ui">Unlock</span> (only on a locked-out account), <span class="ci-ui">Edit</span>,
-   <span class="ci-ui">Reset password</span> (local accounts only) and <span class="ci-ui">Delete</span> (not for your own account).
+   <span class="ci-ui">Reset password</span>, <span class="ci-ui">Regenerate recovery codes</span> and <span class="ci-ui">Reset sign-in
+   methods</span> (local accounts only; the last one only when the account has a method), and <span class="ci-ui">Delete</span> (not for
+   your own account).
+
+The column <span class="ci-ui">Sign-in methods</span> (between <span class="ci-ui">Status</span> and <span class="ci-ui">Last
+sign-in</span>) shows what a local account has besides its password: badges with the number of passkeys, authenticator apps, e-mail
+code addresses and SMS numbers, or <span class="ci-ui">Password only</span>. Single sign-on accounts show <span class="ci-ui">At the
+identity provider</span>. Which methods are allowed and required is set under [Sign-in methods](./sign-in-methods).
+
+<Screenshot
+  name="users/sign-in-methods"
+  pending
+  alt="The user accounts with the Sign-in methods column, the recovery code badges and the row buttons Regenerate recovery codes and Reset sign-in methods"
+  marks={[
+    {n: 1, region: 'codes-badge'},
+    {n: 2, region: 'methods'},
+    {n: 3, region: 'password-only'},
+    {n: 4, region: 'regenerate'},
+    {n: 5, region: 'reset-methods'},
+  ]}
+/>
+
+1. A recovery code badge: <span class="ci-ui">Codes pending</span> or <span class="ci-ui">… codes left</span>.
+2. The account's methods, one badge per kind with its number (passkey, authenticator app, code by e-mail, code by SMS).
+3. <span class="ci-ui">Password only</span>: no second factor and no passkey.
+4. <span class="ci-ui">Regenerate recovery codes</span> ([below](#regenerate-recovery-codes)).
+5. <span class="ci-ui">Reset sign-in methods</span> ([below](#reset-sign-in-methods)).
 
 The columns <span class="ci-ui">User name</span>, <span class="ci-ui">Display name</span>, <span class="ci-ui">Last sign-in</span> and
 <span class="ci-ui">Created</span> can be sorted.
@@ -109,7 +154,9 @@ is recorded in the audit log as `user.unlocked` and notified as an administrativ
 | 5 | <span class="ci-ui">Password</span> | <span class="ci-ui">At least 12 characters with at least 4 different characters.</span> | No other rules: long passphrases are welcome. |
 | 6 | <span class="ci-ui">Save</span> | Enabled when a user name and a password are entered. | Then <span class="ci-ui">User … created.</span> |
 
-A new user sees no project until you add a [project permission](#project-permissions).
+A new user sees no project until you add a [project permission](#project-permissions). At the first sign-in the user saves 10
+[recovery codes](./password-recovery#recovery-codes) before anything else, and sets up a second factor if [Sign-in
+methods](./sign-in-methods) requires one. The e-mail address is also where password reset links, sign-in codes and sign-in links go.
 
 ## Edit a user {#edit-a-user}
 
@@ -136,10 +183,28 @@ The key button of a local account opens <span class="ci-ui">Reset password of �
 and <span class="ci-ui">Confirm password</span> (the same rules as above). Different entries show <span class="ci-msg">The passwords
 do not match.</span> and keep <span class="ci-ui">Reset password</span> disabled. Afterwards: <span class="ci-ui">The password of … was
 reset.</span> The user's other sessions end at the next check. The reset also ends a lockout, and the list shows the account as
-<span class="ci-ui">Active</span> right away.
+<span class="ci-ui">Active</span> right away. The user's recovery codes stop working: at the next sign-in the user saves a new set (the
+row shows <span class="ci-ui">Codes pending</span> until then). Second factors stay; to remove them as well, use
+[Reset sign-in methods](#reset-sign-in-methods).
 
 Accounts of [single sign-on](./single-sign-on) have no password in ContextIndex and no reset button. If the only administrator has
 lost the password, reset it on the server with [`contextindex reset-password`](../cli/users).
+
+## Regenerate recovery codes {#regenerate-recovery-codes}
+
+The shield button <span class="ci-ui">Regenerate recovery codes</span> asks <span class="ci-ui">The current recovery codes of … stop
+working at once. … sees and saves a new set at the next sign-in.</span> Use it when a user's codes may have been seen by someone else.
+Afterwards: <span class="ci-ui">The recovery codes of … were invalidated; new ones are shown at the next sign-in.</span> Administrators
+never see the new codes: only the user does. Recorded as `user.recovery-codes-regenerated`.
+
+## Reset sign-in methods {#reset-sign-in-methods}
+
+For a user who lost the phone or the passkey **and** the recovery codes. The fingerprint button <span class="ci-ui">Reset sign-in
+methods</span> asks <span class="ci-ui">Remove every passkey and second factor of …? Their sessions end, they save new recovery codes at
+the next sign-in and set up a second factor again if one is required.</span> Afterwards: <span class="ci-ui">The sign-in methods of …
+were reset.</span> Remembered devices are forgotten too. The password stays; reset it separately if needed. Recorded as
+`user.sign-in-methods-reset` (methods: old → none). When nobody can sign in to do this, run `contextindex reset-sign-in-methods <user>`
+on the server ([CLI](../cli/users#reset-sign-in-methods)).
 
 ## Delete a user {#delete-a-user}
 
@@ -148,6 +213,19 @@ keys, removes the user's own project permissions and confirms with <span class="
 user stay. To keep the history of an account and only stop it, disable it instead.
 
 ## Project permissions {#project-permissions}
+
+A **grant** (a project permission) gives one **principal** access to one project, or to all projects with `*`, at one **level**:
+
+- **Principal**: a single user, a role (every user with the role Maintainer or Reader), or an identity-provider group (every user whose
+  groups claim at sign-in contains the name).
+- **Level**: <span class="ci-ui">Read</span> (search, explorer, graph, AI chat, API and MCP on the project) or <span
+  class="ci-ui">Manage</span> (Read, plus changing the project's settings, folders and exclusions and starting indexing). There is no
+  separate write level: indexed content is only changed by indexing the sources.
+- **Ceiling**: the user's role limits what any grant can do ([below](#the-role-caps-every-grant)). A grant that the role caps is kept
+  as it is, and its effective level is shown next to it.
+
+Without a grant a user who is not an administrator sees no project. Grants are checked at every access, so a new or revoked grant
+applies within seconds, also to open sessions, API keys and MCP clients of the user.
 
 <span class="ci-ui">Grant read or manage access per project (or * for all projects) to users, roles or identity-provider groups. A user's
 role caps every grant: Manage takes effect for maintainers only and counts as Read for readers, also through groups.</span>
@@ -175,7 +253,11 @@ role caps every grant: Manage takes effect for maintainers only and counts as Re
 | 6 | The list | <span class="ci-ui">Project</span>, <span class="ci-ui">Principal type</span>, <span class="ci-ui">Principal</span>, <span class="ci-ui">Access level</span>, <span class="ci-ui">Created</span> and <span class="ci-ui">Revoke</span>. A grant that the role caps shows its granted level in grey with the effective level below it, for example <span class="ci-ui">Effective: Read. The Reader role allows no more.</span>; a group's Manage grant shows <span class="ci-ui">Manages only for members whose role is Maintainer or Administrator; members with the Reader role read.</span> |
 
 <span class="ci-ui">Revoke</span> asks <span class="ci-ui">Revoke the permission of … on …?</span> and confirms with
-<span class="ci-ui">Permission revoked.</span> Changes apply within seconds, also to open sessions.
+<span class="ci-ui">Permission revoked.</span> Changes apply within seconds, also to open sessions. Revoking removes only that grant: a
+user who also reaches the project through another grant (their own, their role's or a group's) keeps the access of that other grant.
+To lower a level, grant the same project to the same principal again with the other level. Deleting a project removes its grants
+(`project.access-removed`); deleting a user removes the user's own grants. Every grant and revocation is recorded as
+`permission.granted` (with old → new level) or `permission.revoked`.
 
 ### How access is computed {#how-access-is-computed}
 
@@ -265,6 +347,7 @@ ever left without someone who can manage it.
 ## Related pages {#related-pages}
 
 - [Single sign-on](./single-sign-on): accounts and groups from the company identity provider.
+- [Sign-in methods](./sign-in-methods) and [Password recovery](./password-recovery).
 - [Security & Audit](./security-and-audit): every change on this page is recorded.
 - [API access](../user-guide/api-access).
 - [Sign-in problems](../troubleshooting/sign-in-problems).
