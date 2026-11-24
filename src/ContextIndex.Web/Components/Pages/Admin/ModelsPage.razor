@@ -140,27 +140,28 @@
     </Section>
 
     <Section Title="@L["EmbeddingProfiles"]" Flush="true">
-        <DataTable Items="profiles" Caption="@L["EmbeddingProfiles"]" Loading="loading" MinWidth="1040px" Key="p => p.Id" TestId="profile-table">
+        <DataTable Items="profiles" Caption="@L["EmbeddingProfiles"]" Loading="loading" MinWidth="320px" Key="p => p.Id" TestId="profile-table">
             <HeaderContent>
                 <SortHeader Title="@L["Name"]" SortBy="p => p.DisplayName" />
-                <SortHeader Title="@L["Provider"]" SortBy="p => p.Provider" />
+                <SortHeader Title="@L["Provider"]" SortBy="p => p.Provider" Class="ci-col-xl" />
                 <th scope="col">@L["Model"]</th>
-                <th scope="col">@L["Endpoint"]</th>
+                <th scope="col" class="ci-col-lg">@L["Endpoint"]</th>
                 <th scope="col">@L["Status"]</th>
-                <th scope="col">@L["EmbeddingProgress"]</th>
+                <th scope="col" class="ci-col-md">@L["EmbeddingProgress"]</th>
                 <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
             </HeaderContent>
             <RowTemplate>
                 <td>
                     <div class="ci-cell-title">@context.DisplayName</div>
-                    <div class="ci-muted ci-xs ci-mono">@context.Id · @context.ModelKey</div>
+                    <div class="ci-muted ci-xs ci-mono ci-break">@context.Id · @context.ModelKey</div>
+                    <div class="ci-merge-xl"><Badge Mono="true">@context.Provider</Badge></div>
                 </td>
-                <td><Badge Mono="true">@context.Provider</Badge></td>
+                <td class="ci-col-xl"><Badge Mono="true">@context.Provider</Badge></td>
                 <td>
                     <div class="ci-mono ci-small ci-break">@context.Model</div>
                     <div class="ci-muted ci-xs">@L["ProfileFacts", context.Dimensions == 0 ? L["AutoDetect"] : context.Dimensions.ToString(System.Globalization.CultureInfo.CurrentCulture), context.MaxInputTokens, context.BatchSize]</div>
                 </td>
-                <td>
+                <td class="ci-col-lg">
                     <div class="ci-mono ci-small ci-break">@(context.Endpoint ?? "–")</div>
                     @if (context.AllowRemoteEndpoint)
                     {
@@ -187,7 +188,7 @@
                         }
                     </div>
                 </td>
-                <td data-testid="profile-progress">
+                <td class="ci-col-md" data-testid="profile-progress">
                     @if (UsageOf(context) is { } u)
                     {
                         @if (u.ProjectIds.Count == 0)
@@ -208,19 +209,18 @@
                     }
                 </td>
                 <td class="ci-actions">
-                    <div class="ci-cluster ci-cluster-end ci-nowrap">
+                    <RowActions Labels="false" MenuBelow="md" MenuLabel="@L["ActionsFor", context.DisplayName]">
                         @if (UsageOf(context) is { ProjectIds.Count: > 0 } reembedUsage)
                         {
-                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Refresh" OnClick="() => ReembedProfileAsync(reembedUsage)"
-                                    Disabled="@reembedding.Contains(context.Id)" AriaLabel="@L["ReembedProfileNamed", context.DisplayName]" Title="@L["ReembedProfile"]" />
+                            <RowAction Icon="@Icons.Refresh" Label="@L["ReembedProfile"]" OnClick="() => ReembedProfileAsync(reembedUsage)"
+                                       Disabled="@reembedding.Contains(context.Id)" AriaLabel="@L["ReembedProfileNamed", context.DisplayName]" />
                         }
-                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Play" OnClick="() => TestAsync(context)"
-                                Disabled="@testing.Contains(context.Id)" AriaLabel="@L["TestProfileNamed", context.DisplayName]" Title="@L["TestProfile"]" />
-                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" OnClick="() => OpenEdit(context)"
-                                AriaLabel="@L["EditNamed", context.DisplayName]" Title="@L["Edit"]" />
-                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Trash" OnClick="() => DeleteAsync(context)"
-                                Disabled="context.IsDefault" AriaLabel="@L["DeleteNamed", context.DisplayName]" Title="@L["Delete"]" />
-                    </div>
+                        <RowAction Icon="@Icons.Play" Label="@L["TestProfile"]" OnClick="() => TestAsync(context)"
+                                   Disabled="@testing.Contains(context.Id)" AriaLabel="@L["TestProfileNamed", context.DisplayName]" />
+                        <RowAction Icon="@Icons.Edit" Label="@L["Edit"]" OnClick="() => OpenEdit(context)" AriaLabel="@L["EditNamed", context.DisplayName]" />
+                        <RowAction Icon="@Icons.Trash" Label="@L["Delete"]" OnClick="() => DeleteAsync(context)" Danger="true"
+                                   Disabled="context.IsDefault" AriaLabel="@L["DeleteNamed", context.DisplayName]" />
+                    </RowActions>
                 </td>
             </RowTemplate>
             <EmptyContent><EmptyState Compact="true" Icon="@Icons.Cube" Title="@L["NoProfiles"]" /></EmptyContent>

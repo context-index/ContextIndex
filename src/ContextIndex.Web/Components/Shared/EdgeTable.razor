@@ -1,14 +1,14 @@
 @using ContextIndex.Modules.Knowledge
 @inject IStringLocalizer<SharedResource> L
 
-<DataTable Items="Edges" Caption="@(Caption ?? L["Relationships"])" MinWidth="820px" TestId="edge-table">
+<DataTable Items="Edges" Caption="@(Caption ?? L["Relationships"])" MinWidth="320px" TestId="edge-table">
     <HeaderContent>
         <SortHeader Title="@L["From"]" SortBy="e => Name(e.From)" />
         <SortHeader Title="@L["RelationKind"]" SortBy="e => e.Kind" />
         <SortHeader Title="@L["To"]" SortBy="e => Name(e.To)" />
-        <SortHeader Title="@L["Certainty"]" SortBy="e => CertaintyOrder(e.Certainty)" />
-        <SortHeader Title="@L["Resolution"]" SortBy="e => e.Resolution" />
-        <th scope="col">@L["Evidence"]</th>
+        <SortHeader Title="@L["Certainty"]" SortBy="e => CertaintyOrder(e.Certainty)" Class="ci-col-md" />
+        <SortHeader Title="@L["Resolution"]" SortBy="e => e.Resolution" Class="ci-col-lg" />
+        <th scope="col" class="ci-col-md">@L["Evidence"]</th>
     </HeaderContent>
     <RowTemplate>
         <td><a href="@Ui.EntityUrl(context.From)" class="ci-mono ci-break">@Name(context.From)</a></td>
@@ -18,11 +18,16 @@
             {
                 <Badge Tone="Tone.Violet" Icon="@Icons.Link">@L["CrossProject"]</Badge>
             }
+            <div class="ci-cluster ci-merge-lg">
+                <span class="ci-merge-md"><CertaintyBadge Certainty="@context.Certainty" /></span>
+                <ResolutionBadge Resolution="@context.Resolution" />
+            </div>
+            <div class="ci-merge-md"><LocationLink Location="@context.Evidence" /></div>
         </td>
         <td><a href="@Ui.EntityUrl(context.To)" class="ci-mono ci-break">@Name(context.To)</a></td>
-        <td><CertaintyBadge Certainty="@context.Certainty" /></td>
-        <td><ResolutionBadge Resolution="@context.Resolution" /></td>
-        <td><LocationLink Location="@context.Evidence" /></td>
+        <td class="ci-col-md"><CertaintyBadge Certainty="@context.Certainty" /></td>
+        <td class="ci-col-lg"><ResolutionBadge Resolution="@context.Resolution" /></td>
+        <td class="ci-col-md"><LocationLink Location="@context.Evidence" /></td>
     </RowTemplate>
     <EmptyContent><span class="ci-muted">@L["NoRelationships"]</span></EmptyContent>
 </DataTable>

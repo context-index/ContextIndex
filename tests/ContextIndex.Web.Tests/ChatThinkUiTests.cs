@@ -161,7 +161,7 @@ public sealed class ChatThinkUiTests : IAsyncDisposable
         // A model that always thinks: filled, whatever Think says.
         cut.Render(p => p.Add(c => c.Model, DeepSeek).Add(c => c.ThinkOn, false));
         Assert.Equal("always", One(cut, "[data-testid=model-capability-think]").GetAttribute("data-think"));
-        Assert.Equal("Thinks always", One(cut, "[data-testid=model-capability-think]").GetAttribute("aria-label"));
+        Assert.Equal("Always thinks", One(cut, "[data-testid=model-capability-think]").GetAttribute("aria-label"));
 
         // A model that cannot think: no lightbulb, screen readers hear it; no "slower" note, no wrench.
         cut.Render(p => p.Add(c => c.Model, Gemma).Add(c => c.ThinkOn, true));

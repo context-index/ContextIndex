@@ -71,10 +71,10 @@
                 }
                 else
                 {
-                    <DataTable Items="estimate.Items" Caption="@L["StorageEstimateTitle"]" Dense="true" MinWidth="560px" PageSize="25" TestId="storage-estimate">
+                    <DataTable Items="estimate.Items" Caption="@L["StorageEstimateTitle"]" Dense="true" MinWidth="320px" PageSize="25" TestId="storage-estimate">
                         <HeaderContent>
                             <th scope="col">@L["StorageData"]</th>
-                            <th scope="col" class="ci-num">@L["StorageRowsPerDay"]</th>
+                            <th scope="col" class="ci-num ci-col-sm">@L["StorageRowsPerDay"]</th>
                             <th scope="col" class="ci-num">@L["StorageKept"]</th>
                             <th scope="col" class="ci-num">@L["StorageEstimated"]</th>
                         </HeaderContent>
@@ -86,7 +86,7 @@
                                     <a class="ci-xs" href="@url">@L["StorageEditElsewhere"]</a>
                                 }
                             </td>
-                            <td class="ci-num">@(context.Measured ? MonitoringUi.Number(context.RowsPerDay, context.RowsPerDay >= 100 ? "N0" : "0.#") : "~" + MonitoringUi.Number(context.RowsPerDay, "N0"))</td>
+                            <td class="ci-num ci-col-sm">@(context.Measured ? MonitoringUi.Number(context.RowsPerDay, context.RowsPerDay >= 100 ? "N0" : "0.#") : "~" + MonitoringUi.Number(context.RowsPerDay, "N0"))</td>
                             <td class="ci-num ci-nowrap">@KeptText(DaysOf(context))</td>
                             <td class="ci-num ci-nowrap" data-testid="estimate-@context.Key">@SizeText(context.EstimatedBytes(DaysOf(context)))</td>
                         </RowTemplate>
@@ -143,19 +143,20 @@
                 }
                 else
                 {
-                    <DataTable Items="budgets.Items" Caption="@L["Budgets"]" Dense="true" MinWidth="560px" PageSize="25" TestId="budget-table">
+                    <DataTable Items="budgets.Items" Caption="@L["Budgets"]" Dense="true" MinWidth="320px" PageSize="25" TestId="budget-table">
                         <HeaderContent>
                             <th scope="col">@L["Budget"]</th>
                             <th scope="col" class="ci-num">@L["Value"]</th>
-                            <th scope="col">@L["ConfiguredBy"]</th>
+                            <th scope="col" class="ci-col-sm">@L["ConfiguredBy"]</th>
                         </HeaderContent>
                         <RowTemplate>
                             <td>
                                 <div>@BudgetName(context.Name)</div>
                                 <div class="ci-help">@CategoryName(context.Category)</div>
+                                <div class="ci-help ci-mono ci-break ci-merge-sm">@context.ConfiguredBy</div>
                             </td>
                             <td class="ci-num ci-nowrap"><span class="ci-strong">@BudgetValue(context.Value)</span> <span class="ci-muted ci-small">@context.Unit</span></td>
-                            <td class="ci-mono ci-xs ci-break">@context.ConfiguredBy</td>
+                            <td class="ci-mono ci-xs ci-break ci-col-sm">@context.ConfiguredBy</td>
                         </RowTemplate>
                     </DataTable>
                 }

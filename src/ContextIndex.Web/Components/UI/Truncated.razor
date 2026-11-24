@@ -1,0 +1,32 @@
+@* A value on one line that is cut off with an ellipsis when its table column (or box) is too narrow; the full text is the tooltip
+   (css/tables.css, span.ci-clip). The column shrinks below the text's width instead of widening the table. *@
+<span class="ci-clip @Class" title="@(Title ?? Text)" style="@Style" @attributes="AdditionalAttributes"><span class="@(Mono ? "ci-mono" : null)">@if (ChildContent is null)
+{
+    @Text
+}
+else
+{
+    @ChildContent
+}</span></span>
+
+@code {
+    /// <summary>The full text (shown, and the tooltip).</summary>
+    [Parameter, EditorRequired] public string? Text { get; set; }
+    /// <summary>Tooltip when it differs from <see cref="Text"/>.</summary>
+    [Parameter] public string? Title { get; set; }
+    /// <summary>Markup to show instead of the plain text (a link, for example); still cut off on one line.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Mono { get; set; }
+    /// <summary>Widest the value may get (a CSS length, e.g. "32ch"); by default the width of its box.</summary>
+    [Parameter] public string? MaxWidth { get; set; }
+    /// <summary>Narrowest the value may get before it no longer shrinks (default 6em).</summary>
+    [Parameter] public string? MinWidth { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string? Style => (MaxWidth, MinWidth) switch
+    {
+        (null, null) => null,
+        _ => (MaxWidth is null ? "" : $"--ci-clip-max:{MaxWidth};") + (MinWidth is null ? "" : $"--ci-clip-min:{MinWidth};"),
+    };
+}

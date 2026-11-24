@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
@@ -41,7 +42,7 @@ public sealed class AppServerOptions
 /// The real ContextIndex web host (same composition as <c>Program</c>) on a Kestrel loopback port with an isolated
 /// temporary data directory.
 /// </summary>
-public sealed class AppServer : IAsyncDisposable
+public sealed partial class AppServer : IAsyncDisposable
 {
     public const string AdminUser = "admin";
     public const string AdminPassword = "Correct-Horse-Battery-1";
@@ -79,8 +80,38 @@ public sealed class AppServer : IAsyncDisposable
         server.BaseUri = new Uri(address.TrimEnd('/') + "/");
         if (options.SeedAdministrator) await server.EnsureAdministratorAsync();
         if (options.HashEmbeddings) await server.UseHashEmbeddingsAsync();
+        await server.WarmUpAsync();
         return server;
     }
+
+    /// <summary>
+    /// Loads the sign-in page and the styles and scripts it references once. The first request of a new server builds what ASP.NET Core and
+    /// the application create lazily (the routing tables of pages, API and static assets, the data protection key ring, the first render):
+    /// measured on two cores, the first load of the sign-in page took 1.5-2 s idle and up to 10 s under the load of the other test classes,
+    /// every later load well under 1 s. That is the fixture's start-up, not part of the first test's sign-in, whose navigation must finish
+    /// within Playwright's 30 s (on the Windows CI runner the first sign-in of a class exceeded them). Failures are left to the tests.
+    /// </summary>
+    private async Task WarmUpAsync()
+    {
+        using var client = new HttpClient { BaseAddress = BaseUri, Timeout = TimeSpan.FromMinutes(2) };
+        try
+        {
+            using var page = await client.GetAsync("account/login");
+            var html = await page.Content.ReadAsStringAsync();
+            var assets = AssetReference().Matches(html).Select(m => m.Groups["url"].Value).Append("_framework/blazor.web.js").Distinct(StringComparer.Ordinal);
+            await Task.WhenAll(assets.Select(async asset =>
+            {
+                using var response = await client.GetAsync(asset.TrimStart('/'));
+                await response.Content.ReadAsByteArrayAsync();
+            }));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+        }
+    }
+
+    [GeneratedRegex(@"(?:href|src)=""(?<url>[^""#?:]+\.(?:css|js))""")]
+    private static partial Regex AssetReference();
 
     public static AccessScope AdminScope => AccessScope.LocalAdministrator("e2e");
 

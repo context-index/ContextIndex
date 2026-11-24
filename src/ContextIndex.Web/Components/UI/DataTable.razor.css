@@ -17,7 +17,8 @@
     padding: 10px 12px;
     border-top: 1px solid var(--ci-border);
     border-bottom: 1px solid var(--ci-border);
-    white-space: nowrap;
+    /* Headers wrap between words only when the table has to squeeze the column (css/tables.css). */
+    white-space: normal;
     vertical-align: bottom;
 }
 .ci-table ::deep th:first-child, .ci-table ::deep td:first-child { padding-inline-start: 20px; }

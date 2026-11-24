@@ -139,13 +139,13 @@
     private RenderFragment List => __builder =>
     {
         <div class="ci-stack ci-stack-sm" data-testid="graph-list">
-            <DataTable Items="Graph.Nodes.OrderBy(n => n.Distance).ThenBy(n => n.Name).ToList()" Caption="@L["Entities"]" MinWidth="680px" Key="n => n.Key">
+            <DataTable Items="Graph.Nodes.OrderBy(n => n.Distance).ThenBy(n => n.Name).ToList()" Caption="@L["Entities"]" MinWidth="360px" Key="n => n.Key">
                 <HeaderContent>
                     <SortHeader Title="@L["Distance"]" SortBy="n => n.Distance" Numeric="true" />
                     <SortHeader Title="@L["Name"]" SortBy="n => n.Name" />
-                    <SortHeader Title="@L["Kind"]" SortBy="n => n.Kind" />
-                    <th scope="col">@L["Projects"]</th>
-                    <th scope="col">@L["Location"]</th>
+                    <SortHeader Title="@L["Kind"]" SortBy="n => n.Kind" Class="ci-col-sm" />
+                    <th scope="col" class="ci-col-md">@L["Projects"]</th>
+                    <th scope="col" class="ci-col-lg">@L["Location"]</th>
                 </HeaderContent>
                 <RowTemplate>
                     <td class="ci-num ci-mono">@context.Distance</td>
@@ -155,10 +155,12 @@
                         {
                             <Badge Tone="Tone.Error" Variant="BadgeVariant.Dashed">@L["Unresolved"]</Badge>
                         }
+                        <div class="ci-cell-sub ci-merge-sm">@context.Kind</div>
+                        <div class="ci-merge-lg"><LocationLink Location="@context.Location" /></div>
                     </td>
-                    <td>@context.Kind</td>
-                    <td>@string.Join(", ", context.Projects)</td>
-                    <td><LocationLink Location="@context.Location" /></td>
+                    <td class="ci-col-sm">@context.Kind</td>
+                    <td class="ci-col-md">@string.Join(", ", context.Projects)</td>
+                    <td class="ci-col-lg"><LocationLink Location="@context.Location" /></td>
                 </RowTemplate>
             </DataTable>
             <EdgeTable Edges="Graph.Edges" Names="Names" Caption="@L["Edges"]" />

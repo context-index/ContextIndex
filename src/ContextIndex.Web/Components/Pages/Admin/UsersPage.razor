@@ -19,15 +19,15 @@
     }
 
     <Section Title="@L["UserAccounts"]" Flush="true">
-        <DataTable Items="users" Caption="@L["UserAccounts"]" MinWidth="1040px" Loading="loading" Key="u => u.Id">
+        <DataTable Items="users" Caption="@L["UserAccounts"]" MinWidth="320px" Loading="loading" Key="u => u.Id">
             <HeaderContent>
                 <SortHeader Title="@L["UserName"]" SortBy="u => u.UserName" />
-                <SortHeader Title="@L["DisplayName"]" SortBy="u => u.DisplayName" />
+                <SortHeader Title="@L["DisplayName"]" SortBy="u => u.DisplayName" Class="ci-col-xl" />
                 <th scope="col">@L["Role"]</th>
                 <th scope="col">@L["Status"]</th>
-                <th scope="col">@L["SignInMethodsColumn"]</th>
-                <SortHeader Title="@L["LastLogin"]" SortBy="u => u.LastLoginAt" />
-                <SortHeader Title="@L["Created"]" SortBy="u => u.CreatedAt" />
+                <th scope="col" class="ci-col-lg">@L["SignInMethodsColumn"]</th>
+                <SortHeader Title="@L["LastLogin"]" SortBy="u => u.LastLoginAt" Class="ci-col-md" />
+                <SortHeader Title="@L["Created"]" SortBy="u => u.CreatedAt" Class="ci-col-xxl" />
                 <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
             </HeaderContent>
             <RowTemplate>
@@ -40,12 +40,16 @@
                             <Badge Tone="Tone.Accent">@L["You"]</Badge>
                         }
                     </div>
+                    @if (!string.IsNullOrEmpty(context.DisplayName))
+                    {
+                        <div class="ci-cell-sub ci-merge-xl">@context.DisplayName</div>
+                    }
                     @if (!string.IsNullOrEmpty(context.Email))
                     {
-                        <div class="ci-cell-sub">@context.Email</div>
+                        <div class="ci-cell-sub"><Truncated Text="@context.Email" MaxWidth="28ch" /></div>
                     }
                 </td>
-                <td>@context.DisplayName</td>
+                <td class="ci-col-xl">@context.DisplayName</td>
                 <td>
                     <div class="ci-cluster">
                         @foreach (var role in context.Roles)
@@ -82,7 +86,7 @@
                         }
                     </div>
                 </td>
-                <td data-testid="user-sign-in-methods">
+                <td class="ci-col-lg" data-testid="user-sign-in-methods">
                     @if (!string.IsNullOrEmpty(context.ExternalProvider))
                     {
                         <span class="ci-small ci-muted">@L["SignInMethodsAtProvider"]</span>
@@ -113,30 +117,31 @@
                         </div>
                     }
                 </td>
-                <td class="ci-nowrap">@Ui.Date(context.LastLoginAt)</td>
-                <td class="ci-nowrap">@Ui.Date(context.CreatedAt)</td>
+                <td class="ci-nowrap ci-col-md">@Ui.Date(context.LastLoginAt)</td>
+                <td class="ci-nowrap ci-col-xxl">@Ui.Date(context.CreatedAt)</td>
                 <td class="ci-actions">
-                    <div class="ci-cluster ci-cluster-end">
+                    @* Up to six actions: icons while the table is wide, one menu below a full-width table at 1440 px. *@
+                    <RowActions Labels="false" MenuBelow="xl" MenuLabel="@L["ActionsFor", context.UserName]">
                         @if (context.IsLockedOut)
                         {
-                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Unlock" OnClick="() => UnlockAsync(context)"
-                                    AriaLabel="@L["UnlockNamed", context.UserName]" Title="@L["UnlockUser"]" data-testid="unlock-user" />
+                            <RowAction Icon="@Icons.Unlock" Label="@L["UnlockUser"]" OnClick="() => UnlockAsync(context)" AriaLabel="@L["UnlockNamed", context.UserName]"
+                                       data-testid="unlock-user" />
                         }
-                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" OnClick="() => OpenEdit(context)" AriaLabel="@L["EditNamed", context.UserName]" Title="@L["Edit"]" />
+                        <RowAction Icon="@Icons.Edit" Label="@L["Edit"]" OnClick="() => OpenEdit(context)" AriaLabel="@L["EditNamed", context.UserName]" />
                         @if (string.IsNullOrEmpty(context.ExternalProvider))
                         {
-                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Key" OnClick="() => OpenReset(context)" AriaLabel="@L["ResetPasswordFor", context.UserName]" Title="@L["ResetPassword"]" />
-                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Shield" OnClick="() => RegenerateCodesAsync(context)"
-                                    AriaLabel="@L["RegenerateRecoveryCodesFor", context.UserName]" Title="@L["RegenerateRecoveryCodes"]" data-testid="regenerate-recovery-codes" />
+                            <RowAction Icon="@Icons.Key" Label="@L["ResetPassword"]" OnClick="() => OpenReset(context)" AriaLabel="@L["ResetPasswordFor", context.UserName]" />
+                            <RowAction Icon="@Icons.Shield" Label="@L["RegenerateRecoveryCodes"]" OnClick="() => RegenerateCodesAsync(context)"
+                                       AriaLabel="@L["RegenerateRecoveryCodesFor", context.UserName]" data-testid="regenerate-recovery-codes" />
                             @if (signInCounts.GetValueOrDefault(context.Id) is { Total: > 0 })
                             {
-                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Fingerprint" OnClick="() => ResetSignInMethodsAsync(context)"
-                                        AriaLabel="@L["ResetSignInMethodsFor", context.UserName]" Title="@L["ResetSignInMethods"]" data-testid="reset-sign-in-methods" />
+                                <RowAction Icon="@Icons.Fingerprint" Label="@L["ResetSignInMethods"]" OnClick="() => ResetSignInMethodsAsync(context)"
+                                           AriaLabel="@L["ResetSignInMethodsFor", context.UserName]" data-testid="reset-sign-in-methods" />
                             }
                         }
-                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Trash" OnClick="() => DeleteAsync(context)"
-                                Disabled="@(context.Id == CurrentScope?.UserId)" AriaLabel="@L["DeleteNamed", context.UserName]" Title="@L["Delete"]" />
-                    </div>
+                        <RowAction Icon="@Icons.Trash" Label="@L["Delete"]" OnClick="() => DeleteAsync(context)" Danger="true"
+                                   Disabled="@(context.Id == CurrentScope?.UserId)" AriaLabel="@L["DeleteNamed", context.UserName]" />
+                    </RowActions>
                 </td>
             </RowTemplate>
         </DataTable>
@@ -192,24 +197,29 @@
             {
                 <ErrorSummary Issues="GrantIssues" Attempt="ValidationAttempt" Class="ci-grant-error" />
             }
-            <DataTable Items="permissions" Caption="@L["ProjectPermissions"]" MinWidth="760px">
+            <DataTable Items="permissions" Caption="@L["ProjectPermissions"]" MinWidth="320px">
                 <HeaderContent>
                     <SortHeader Title="@L["Project"]" SortBy="p => p.ProjectId" />
-                    <SortHeader Title="@L["PrincipalType"]" SortBy="p => p.PrincipalType" />
+                    <SortHeader Title="@L["PrincipalType"]" SortBy="p => p.PrincipalType" Class="ci-col-md" />
                     <SortHeader Title="@L["Principal"]" SortBy="p => p.PrincipalName ?? p.PrincipalId" />
                     <th scope="col">@L["AccessLevel"]</th>
-                    <SortHeader Title="@L["Created"]" SortBy="p => p.CreatedAt" />
+                    <SortHeader Title="@L["Created"]" SortBy="p => p.CreatedAt" Class="ci-col-lg" />
                     <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                 </HeaderContent>
                 <RowTemplate>
                     <td>@(context.ProjectId == "*" ? L["AllProjectsWildcard"] : context.ProjectId)</td>
-                    <td>@PrincipalTypeLabel(context.PrincipalType)</td>
-                    <td>@(context.PrincipalName ?? context.PrincipalId)</td>
+                    <td class="ci-col-md">@PrincipalTypeLabel(context.PrincipalType)</td>
+                    <td>
+                        @(context.PrincipalName ?? context.PrincipalId)
+                        <div class="ci-cell-sub ci-merge-md">@PrincipalTypeLabel(context.PrincipalType)</div>
+                    </td>
                     <td><GrantLevel Permission="context" /></td>
-                    <td class="ci-nowrap">@Ui.Date(context.CreatedAt)</td>
+                    <td class="ci-nowrap ci-col-lg">@Ui.Date(context.CreatedAt)</td>
                     <td class="ci-actions">
-                        <Button Variant="ButtonVariant.Danger" Size="ControlSize.Small" Icon="@Icons.Ban" OnClick="() => RevokeAsync(context)"
-                                AriaLabel="@($"{L["Revoke"]}: {context.PrincipalName ?? context.PrincipalId} · {context.ProjectId}")">@L["Revoke"]</Button>
+                        <RowActions LabelsFrom="md">
+                            <RowAction Icon="@Icons.Ban" Label="@L["Revoke"]" Variant="ButtonVariant.Danger" OnClick="() => RevokeAsync(context)"
+                                       AriaLabel="@($"{L["Revoke"]}: {context.PrincipalName ?? context.PrincipalId} · {context.ProjectId}")" />
+                        </RowActions>
                     </td>
                 </RowTemplate>
                 <EmptyContent><span class="ci-muted">@L["NoPermissions"]</span></EmptyContent>

@@ -156,12 +156,25 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Expect(reasoning).ToHaveAttributeAsync("aria-pressed", "false");
         await reasoning.ClickAsync();
         await Expect(reasoning).ToHaveAttributeAsync("aria-pressed", "true");
-        await AskAsync("How many tables are in the Shop system project?");
-        // While the model thinks, the panel is open and says so; afterwards it is collapsed with the duration.
-        var panel = Answer.GetByTestId("chat-reasoning");
-        await Expect(panel).ToHaveAttributeAsync("data-state", "thinking");
-        await Expect(panel).ToHaveAttributeAsync("open", "");
-        await Expect(panel.GetByTestId("chat-reasoning-text")).ToContainTextAsync("First I read the project data.");
+        // The model stays in the thinking phase until the test has seen it: the phase lasts about a second, and on a busy machine the page
+        // can render the finished answer first.
+        var backend = Server.Services.GetServices<IChatBackend>().OfType<FakeChatBackend>().Single();
+        var thinking = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        backend.HoldThinking = thinking;
+        try
+        {
+            await AskAsync("How many tables are in the Shop system project?");
+            // While the model thinks, the panel is open and says so; afterwards it is collapsed with the duration.
+            var panel = Answer.GetByTestId("chat-reasoning");
+            await Expect(panel).ToHaveAttributeAsync("data-state", "thinking");
+            await Expect(panel).ToHaveAttributeAsync("open", "");
+            await Expect(panel.GetByTestId("chat-reasoning-text")).ToContainTextAsync("First I read the project data.");
+        }
+        finally
+        {
+            backend.HoldThinking = null;
+            thinking.TrySetResult();
+        }
         await AnsweredAsync();
         await Expect(Answer.GetByTestId("chat-reasoning")).Not.ToHaveAttributeAsync("open", "");
         await Expect(Answer.GetByTestId("chat-reasoning")).ToContainTextAsync("Thought for");
@@ -215,7 +228,7 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await picker.ClickAsync();
         var thinkerRow = Page.GetByTestId("chat-model-list").Locator($"[role=option][data-ref='{FakeChatBackend.Thinker}']");
         await Expect(thinkerRow.GetByTestId("model-capability-think")).ToHaveAttributeAsync("data-think", "always");
-        await Expect(thinkerRow.GetByRole(AriaRole.Img, new() { Name = "Thinks always" })).ToBeVisibleAsync();
+        await Expect(thinkerRow.GetByRole(AriaRole.Img, new() { Name = "Always thinks" })).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("chat-model-list").Locator($"[role=option][data-ref='{FakeChatBackend.Model}'] [data-testid=model-capability-think]")).ToHaveCountAsync(0);
         await Page.Keyboard.PressAsync("Escape");
         await Expect(Page.GetByTestId("chat-model-popover")).ToHaveCountAsync(0);
@@ -242,7 +255,7 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Expect(think).ToHaveAttributeAsync("data-supported", "true");
         await Expect(think).Not.ToHaveAttributeAsync("aria-disabled", "true");
         await Expect(chip.GetByTestId("model-capability-think")).ToHaveAttributeAsync("data-think", "always");
-        await Expect(chip.GetByRole(AriaRole.Img, new() { Name = "Thinks always" })).ToBeVisibleAsync();
+        await Expect(chip.GetByRole(AriaRole.Img, new() { Name = "Always thinks" })).ToBeVisibleAsync();
         if (await think.GetAttributeAsync("aria-pressed") == "true") await think.ClickAsync();
         await Expect(think).ToHaveAttributeAsync("aria-pressed", "false");
         await think.ClickAsync();

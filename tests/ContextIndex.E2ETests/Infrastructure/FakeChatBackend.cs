@@ -19,6 +19,12 @@ public sealed partial class FakeChatBackend : IChatBackend
     public const string Thinker = "fake:thinker";
     public string Provider => "fake";
 
+    /// <summary>
+    /// Set by a test that checks the thinking phase: <c>fake:thinker</c> stays in it (the reasoning so far is shown) until the task completes,
+    /// so the test sees the phase however slowly the page renders on a busy machine (after 30 s without release the answer fails).
+    /// </summary>
+    public TaskCompletionSource? HoldThinking { get; set; }
+
     public Task<IReadOnlyList<ChatModelOption>> ListModelsAsync(ChatSettings settings, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<ChatModelOption>>(
         [
@@ -27,8 +33,17 @@ public sealed partial class FakeChatBackend : IChatBackend
             new ChatModelOption { Ref = Thinker, DisplayName = "Reasoning test model", Provider = Provider, Available = true, Reasoning = true },
         ]);
 
-    public Task<ModelAvailability> CheckAsync(ChatModelRef model, ChatSettings settings, CancellationToken cancellationToken) =>
-        Task.FromResult(model.Name is "echo" or "second" or "thinker" ? ModelAvailability.Yes : new ModelAvailability(false, "unknown"));
+    /// <summary>
+    /// Set by a test that acts while an answer is being started: the availability check (part of the start, before the question is stored)
+    /// waits until the task completes (after 30 s without release the start fails).
+    /// </summary>
+    public TaskCompletionSource? HoldStart { get; set; }
+
+    public async Task<ModelAvailability> CheckAsync(ChatModelRef model, ChatSettings settings, CancellationToken cancellationToken)
+    {
+        if (HoldStart is { } hold) await hold.Task.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
+        return model.Name is "echo" or "second" or "thinker" ? ModelAvailability.Yes : new ModelAvailability(false, "unknown");
+    }
 
     public ChatModelCapabilities Capabilities(ChatModelRef model) =>
         model.Name == "thinker" ? new ChatModelCapabilities(Reasoning: true, ReasoningSwitch: false, Tools: false) : ChatModelCapabilities.None;
@@ -44,8 +59,11 @@ public sealed partial class FakeChatBackend : IChatBackend
             if (request.Thinking == true)
                 pieces.AddRange(["<think>", "First I read the project data. ", "Then I count what was asked. ", "Done thinking.", "</think>\n\n"]);
             pieces.Add(data.Success ? $"According to the project data: {data.Groups["text"].Value.Split('\n')[0].Trim()} [{data.Groups["id"].Value}]." : "A short answer from model knowledge.");
+            var hold = HoldThinking;
             foreach (var piece in pieces)
             {
+                if (piece.StartsWith("</think>", StringComparison.Ordinal) && hold is not null)
+                    await hold.Task.WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
                 await Task.Delay(request.Thinking == true ? 250 : 15, cancellationToken);
                 stats.CompletionTokens++;
                 yield return piece;

@@ -308,15 +308,15 @@
                                 }
                             </div>
                         }
-                        <DataTable Items="deliveries" Caption="@L["NtfDeliveryLog"]" MinWidth="980px" Loading="loadingLog" Paginate="false" Key="d => d.Id" Dense="true"
+                        <DataTable Items="deliveries" Caption="@L["NtfDeliveryLog"]" MinWidth="320px" Loading="loadingLog" Paginate="false" Key="d => d.Id" Dense="true"
                                    RowTestId="ntf-log-row" TestId="ntf-log">
                             <HeaderContent>
                                 <th scope="col">@L["NtfTime"]</th>
                                 <th scope="col">@L["NtfEventType"]</th>
-                                <th scope="col">@L["NtfChannel"]</th>
-                                <th scope="col">@L["NtfRecipient"]</th>
+                                <th scope="col" class="ci-col-lg">@L["NtfChannel"]</th>
+                                <th scope="col" class="ci-col-md">@L["NtfRecipient"]</th>
                                 <th scope="col">@L["Status"]</th>
-                                <th scope="col">@L["NtfAttempts"]</th>
+                                <th scope="col" class="ci-col-xl">@L["NtfAttempts"]</th>
                                 <th scope="col">@L["NtfError"]</th>
                                 <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                             </HeaderContent>
@@ -325,9 +325,11 @@
                                 <td>
                                     <div>@NotificationUi.TypeName(L, context.EventType)</div>
                                     <div class="ci-cell-sub" dir="auto">@context.Title</div>
+                                    <div class="ci-cell-sub ci-merge-lg"><span class="ci-cluster"><Icon Path="@NotificationUi.ChannelIcon(context.Channel)" Size="12" /> @NotificationUi.ChannelName(L, context.Channel)</span></div>
+                                    <div class="ci-cell-sub ci-mono ci-merge-md"><Truncated Text="@(context.UserName ?? context.Target)" Title="@context.Target" /></div>
                                 </td>
-                                <td><span class="ci-cluster"><Icon Path="@NotificationUi.ChannelIcon(context.Channel)" /> @NotificationUi.ChannelName(L, context.Channel)</span></td>
-                                <td>
+                                <td class="ci-col-lg"><span class="ci-cluster"><Icon Path="@NotificationUi.ChannelIcon(context.Channel)" /> @NotificationUi.ChannelName(L, context.Channel)</span></td>
+                                <td class="ci-col-md">
                                     @if (context.UserName is { } userName)
                                     {
                                         <div class="ci-mono">@userName</div>
@@ -335,7 +337,7 @@
                                     <div class="ci-cell-sub ci-mono ci-break">@context.Target</div>
                                 </td>
                                 <td><StatusChip Kind="@NotificationUi.StatusKindOf(context.Status)" Label="@NotificationUi.StatusName(L, context.Status)" data-status="@context.Status" /></td>
-                                <td class="ci-num">@context.Attempts</td>
+                                <td class="ci-num ci-col-xl">@context.Attempts</td>
                                 <td class="ci-small ci-break">
                                     @context.LastError
                                     @if (context.Status == DeliveryStatus.Retrying)
@@ -346,8 +348,9 @@
                                 <td class="ci-actions">
                                     @if (context.Status is DeliveryStatus.Failed or DeliveryStatus.Suppressed or DeliveryStatus.Retrying)
                                     {
-                                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Refresh" OnClick="() => RetryAsync(context)"
-                                                AriaLabel="@L["NtfRetryNamed", context.Id]">@L["NtfRetry"]</Button>
+                                        <RowActions LabelsFrom="xl">
+                                            <RowAction Icon="@Icons.Refresh" Label="@L["NtfRetry"]" OnClick="() => RetryAsync(context)" AriaLabel="@L["NtfRetryNamed", context.Id]" />
+                                        </RowActions>
                                     }
                                 </td>
                             </RowTemplate>

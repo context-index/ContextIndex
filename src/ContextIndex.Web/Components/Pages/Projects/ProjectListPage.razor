@@ -31,15 +31,15 @@ else if (projects is not null)
             <TextField @bind-Value="filter" Immediate="true" Label="@L["FilterProjects"]" HideLabel="true" Placeholder="@L["FilterProjects"]" Icon="@Icons.Filter" Class="ci-project-filter" />
         </Actions>
         <ChildContent>
-            <DataTable Items="Filtered" Caption="@L["Projects"]" MinWidth="1080px" Key="p => p.Id">
+            <DataTable Items="Filtered" Caption="@L["Projects"]" MinWidth="320px" Key="p => p.Id">
                 <HeaderContent>
                     <SortHeader Title="@L["Name"]" SortBy="p => p.Name" />
-                    <SortHeader Title="@L["Id"]" SortBy="p => p.Id" />
-                    <th scope="col">@L["Folders"]</th>
-                    <SortHeader Title="@L["DatabaseProvider"]" SortBy="p => p.Storage" />
-                    <SortHeader Title="@L["Documents"]" SortBy="p => p.Documents" Numeric="true" />
-                    <SortHeader Title="@L["Entities"]" SortBy="p => p.Entities" Numeric="true" />
-                    <SortHeader Title="@L["LastIndex"]" SortBy="p => p.LastIndexedAt" />
+                    <SortHeader Title="@L["Id"]" SortBy="p => p.Id" Class="ci-col-xl" />
+                    <th scope="col" class="ci-col-lg">@L["Folders"]</th>
+                    <SortHeader Title="@L["DatabaseProvider"]" SortBy="p => p.Storage" Class="ci-col-xl" />
+                    <SortHeader Title="@L["Documents"]" SortBy="p => p.Documents" Numeric="true" Class="ci-col-md" />
+                    <SortHeader Title="@L["Entities"]" SortBy="p => p.Entities" Numeric="true" Class="ci-col-lg" />
+                    <SortHeader Title="@L["LastIndex"]" SortBy="p => p.LastIndexedAt" Class="ci-col-sm" />
                     <SortHeader Title="@L["Status"]" SortBy="p => p.LastRunStatus" />
                     <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                 </HeaderContent>
@@ -50,13 +50,14 @@ else if (projects is not null)
                         {
                             <Badge>@L["Disabled"]</Badge>
                         }
+                        <div class="ci-cell-sub ci-mono ci-merge-xl">@context.Id</div>
                         @if (!string.IsNullOrEmpty(context.Description))
                         {
                             <div class="ci-cell-sub">@Ui.Truncate(context.Description, 140)</div>
                         }
                     </td>
-                    <td><span class="ci-mono ci-small">@context.Id</span></td>
-                    <td>
+                    <td class="ci-col-xl"><span class="ci-mono ci-small">@context.Id</span></td>
+                    <td class="ci-col-lg">
                         @if (context.Folders.Count == 0)
                         {
                             <span class="ci-warning-text ci-small">@L["NoFoldersYet"]</span>
@@ -69,10 +70,10 @@ else if (projects is not null)
                             }
                         </div>
                     </td>
-                    <td><StorageBadge Storage="@context.Storage" /></td>
-                    <td class="ci-num">@context.Documents.ToString("N0")</td>
-                    <td class="ci-num">@context.Entities.ToString("N0")</td>
-                    <td class="ci-nowrap ci-muted">@Ui.Relative(L, context.LastIndexedAt)</td>
+                    <td class="ci-col-xl"><StorageBadge Storage="@context.Storage" /></td>
+                    <td class="ci-num ci-col-md">@context.Documents.ToString("N0")</td>
+                    <td class="ci-num ci-col-lg">@context.Entities.ToString("N0")</td>
+                    <td class="ci-nowrap ci-muted ci-col-sm">@Ui.Relative(L, context.LastIndexedAt)</td>
                     <td class="ci-project-status">
                         @if (Progress.Get(context.Id) is { } running)
                         {
@@ -88,22 +89,22 @@ else if (projects is not null)
                         {
                             <RunStatusChip Status="@context.LastRunStatus" />
                         }
+                        <div class="ci-cell-sub ci-merge-sm">@Ui.Relative(L, context.LastIndexedAt)</div>
                     </td>
                     <td class="ci-actions">
-                        <div class="ci-cluster ci-cluster-end">
+                        <RowActions Labels="false" MenuBelow="md" MenuLabel="@L["ActionsFor", context.Name]">
                             @if (CurrentScope?.CanManage(context.Id) == true)
                             {
-                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Play" OnClick="() => IndexAsync(context)"
-                                        Disabled="@(context.Folders.Count == 0)" AriaLabel="@L["IndexNowFor", context.Name]" Title="@L["IndexNow"]" />
+                                <RowAction Icon="@Icons.Play" Label="@L["IndexNow"]" OnClick="() => IndexAsync(context)" Disabled="@(context.Folders.Count == 0)"
+                                           AriaLabel="@L["IndexNowFor", context.Name]" />
                             }
-                            <Button Href="@Ui.ProjectUrl(context.Id)" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit"
-                                    AriaLabel="@L["OpenProject", context.Name]" Title="@L["Open"]" />
+                            <RowAction Icon="@Icons.Edit" Label="@L["Open"]" Href="@Ui.ProjectUrl(context.Id)" AriaLabel="@L["OpenProject", context.Name]" />
                             @if (CurrentScope?.IsAdministrator == true)
                             {
-                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Trash" OnClick="() => DeleteAsync(context)"
-                                        AriaLabel="@L["DeleteProjectNamed", context.Name]" Title="@L["Delete"]" Class="ci-danger-icon" />
+                                <RowAction Icon="@Icons.Trash" Label="@L["Delete"]" OnClick="() => DeleteAsync(context)" Danger="true" Class="ci-danger-icon"
+                                           AriaLabel="@L["DeleteProjectNamed", context.Name]" />
                             }
-                        </div>
+                        </RowActions>
                     </td>
                 </RowTemplate>
                 <EmptyContent>

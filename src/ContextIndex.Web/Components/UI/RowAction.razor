@@ -1,0 +1,34 @@
+@* One action of <RowActions>: a button (or link with Href) in the row, an item of the row's menu when the table is narrow. Extra
+   attributes (data-testid, …) go to the button in the row only, so a test addresses one element. *@
+@if (Mode == RowActionMode.Menu)
+{
+    <MenuItem Href="@Href" Icon="@Icon" Danger="@(Variant == ButtonVariant.Danger || Danger)" Disabled="Disabled" Selected="@(Pressed == true)"
+              OnClick="OnClick" aria-label="@AriaLabel">@Label</MenuItem>
+}
+else
+{
+    <Button Variant="Variant" Size="ControlSize.Small" Icon="@Icon" Href="@Href" Disabled="Disabled" Pressed="Pressed" Loading="Loading" AriaLabel="@AriaLabel"
+            Title="@(Title ?? Label)" Class="@Class" OnClick="Click" @attributes="AdditionalAttributes">@Label</Button>
+}
+
+@code {
+    [CascadingParameter] private RowActionMode Mode { get; set; }
+    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+    /// <summary>Visible label (and tooltip while only the icon is shown).</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    /// <summary>Accessible name when it says more than the label (e.g. "Delete shop").</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public ButtonVariant Variant { get; set; } = ButtonVariant.Ghost;
+    /// <summary>A destructive action (red in the menu; the button keeps its <see cref="Variant"/>).</summary>
+    [Parameter] public bool Danger { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public bool? Pressed { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Task Click() => OnClick.InvokeAsync();
+}

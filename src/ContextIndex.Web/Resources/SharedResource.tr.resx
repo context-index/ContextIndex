@@ -286,7 +286,7 @@
   <data name="OverviewSummaryRunning" xml:space="preserve"><value>{0} çalışıyor</value></data>
   <data name="OverviewSummaryProjects" xml:space="preserve"><value>{0, plural, one {# proje} other {# proje}}</value></data>
   <data name="OverviewSummaryLastIndex" xml:space="preserve"><value>son başarılı dizinleme</value></data>
-  <data name="OverviewSummaryAttention" xml:space="preserve"><value>{0, plural, one {# ilgi gerektiriyor} other {# ilgi gerektiriyor}}</value></data>
+  <data name="OverviewSummaryAttention" xml:space="preserve"><value>{0, plural, one {# dikkat gerektiriyor} other {# dikkat gerektiriyor}}</value></data>
   <data name="OverviewSubtitle" xml:space="preserve"><value>Dizinlenmiş projeler, sistem durumu ve son etkinlikler.</value></data>
   <data name="OverviewLoadFailed" xml:space="preserve"><value>Genel bakış yüklenemedi.</value></data>
   <data name="OpenProjectAction" xml:space="preserve"><value>Projeyi aç</value></data>
@@ -295,7 +295,7 @@
   <data name="OpenEmbeddingModels" xml:space="preserve"><value>Modeller ve embedding'leri aç</value></data>
   <data name="OpenDiagnostics" xml:space="preserve"><value>Tanılamayı aç</value></data>
   <data name="Notifications" xml:space="preserve"><value>Bildirimler</value></data>
-  <data name="NothingNeedsAttention" xml:space="preserve"><value>Şu anda ilgi gerektiren bir şey yok.</value></data>
+  <data name="NothingNeedsAttention" xml:space="preserve"><value>Şu anda dikkat gerektiren bir şey yok.</value></data>
   <data name="NotANumber" xml:space="preserve"><value>Bir sayı girin.</value></data>
   <data name="NoneInThisGroup" xml:space="preserve"><value>Yok.</value></data>
   <data name="NoRelationshipsYet" xml:space="preserve"><value>henüz ilişki yok</value></data>
@@ -304,7 +304,7 @@
   <data name="NoImpactFoundHint" xml:space="preserve"><value>Seçili kesinlikle bu varlığa giden dizinlenmiş bir ilişki yok. Bu, hiçbir şeyin ona bağlı olmadığını kanıtlamaz.</value></data>
   <data name="NoEmbeddingsYet" xml:space="preserve"><value>henüz embedding yok</value></data>
   <data name="NeverIndexed" xml:space="preserve"><value>hiç dizinlenmedi</value></data>
-  <data name="NeedsAttention" xml:space="preserve"><value>İlgi gerektiriyor</value></data>
+  <data name="NeedsAttention" xml:space="preserve"><value>Dikkat gerektiriyor</value></data>
   <data name="NavWorkspace" xml:space="preserve"><value>Çalışma alanı</value></data>
   <data name="NavUsersAccess" xml:space="preserve"><value>Kullanıcılar ve Erişim</value></data>
   <data name="NavSecurityAudit" xml:space="preserve"><value>Güvenlik ve Denetim</value></data>
@@ -416,7 +416,7 @@
   <data name="SetupTitle" xml:space="preserve"><value>ContextIndex'e hoş geldiniz</value></data>
   <data name="SetupIntro" xml:space="preserve"><value>İlk yönetici hesabını oluşturun. Parola en az 12 karakter olmalıdır.</value></data>
   <data name="SetupToken" xml:space="preserve"><value>Kurulum token'ı</value></data>
-  <data name="SetupTokenHint" xml:space="preserve"><value>Sunucunun konsolundaki veya günlüğündeki kurulum token'ı (yukarıdaki «Kurulum token'ı» bölümüne bakın).</value></data>
+  <data name="SetupTokenHint" xml:space="preserve"><value>Sunucunun konsolundaki veya günlüğündeki kurulum token'ı (yukarıdaki “Kurulum token'ı” bölümüne bakın).</value></data>
   <data name="SetupTokenInvalid" xml:space="preserve"><value>Kurulum token'ı geçersiz.</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>Parolalar eşleşmiyor.</value></data>
   <data name="UserNameInvalid" xml:space="preserve"><value>Bir kullanıcı adı girin (en fazla 64 karakter).</value></data>
@@ -737,7 +737,7 @@
   <data name="HierarchyTruncated" xml:space="preserve"><value>Tüm bölümler gösterilmiyor. Derinliği artırın veya numaralandırmaya göre filtreleyin.</value></data>
   <data name="HowToApprovePlugin" xml:space="preserve"><value>Bir eklentiyi onaylama</value></data>
   <data name="HowToApprovePluginText" xml:space="preserve"><value>Eklentiyi inceleyin, ardından SHA-256 özetini yapılandırmaya ekleyin ve eklenti yüklemeyi etkinleştirin. Değişiklikler yeniden başlatmadan sonra geçerli olur.</value></data>
-  <data name="DevApiDescription" xml:space="preserve"><value>Bu sunucunun REST API'si (arama, belgeler, bilgi grafiği ve daha fazlası). OpenAPI belgesi her uç noktayı açıklar.</value></data>
+  <data name="DevApiDescription" xml:space="preserve"><value>Bu sunucunun REST API'si (arama, belgeler, bilgi grafı ve daha fazlası). OpenAPI belgesi her uç noktayı açıklar.</value></data>
   <data name="DevApiBaseUrl" xml:space="preserve"><value>Temel URL</value></data>
   <data name="DevApiDocsUrl" xml:space="preserve"><value>Etkileşimli belgeler</value></data>
   <data name="DevApiKeyHint" xml:space="preserve"><value>İstekler X-Api-Key başlığında bir API anahtarı gerektirir (veya Authorization: Bearer cix_…).</value></data>
@@ -1159,7 +1159,7 @@
   <data name="Tool_get_project_information" xml:space="preserve"><value>Projeler, kaynak klasörler, istatistikler ve dizinleme durumu.</value></data>
   <data name="Tool_get_indexing_status" xml:space="preserve"><value>Devam eden ve son dizinleme çalışmaları ile sorunları.</value></data>
   <data name="Tool_get_project_structure" xml:space="preserve"><value>Alt projeler ve bağımlılıkları, giriş noktaları, test projeleri ve kompakt bir klasör ağacı.</value></data>
-  <data name="Tool_get_architecture_map" xml:space="preserve"><value>Mimari harita: modüller, servisler, uç noktalar ve veri erişimi ile aralarındaki iletişim.</value></data>
+  <data name="Tool_get_architecture_map" xml:space="preserve"><value>Mimari harita: modüller, hizmetler, uç noktalar ve veri erişimi ile aralarındaki iletişim.</value></data>
   <data name="Tool_get_file_dependencies" xml:space="preserve"><value>Bir dosyanın bağımlı olduğu dosyalar, ona bağımlı dosyalar ve kullandığı veritabanı nesneleri.</value></data>
   <data name="Tool_get_cross_project_map" xml:space="preserve"><value>Projeler arasındaki bağlantılar ve çözümlenmiş ilişkiler, proje çifti başına toplanmış.</value></data>
   <data name="OAuthClients" xml:space="preserve"><value>OAuth istemcileri</value></data>
@@ -1594,6 +1594,8 @@
   <data name="RunsShownOfTotal" xml:space="preserve"><value>Eşleşen {1, plural, one {# çalışmanın} other {# çalışmanın}} {0} tanesi gösteriliyor (en yeniler önce).</value></data>
   <data name="RunLog" xml:space="preserve"><value>Günlük</value></data>
   <data name="OpenRunLogOf" xml:space="preserve"><value>Çalışma günlüğünü aç: {0} ({1})</value></data>
+  <data name="ActionsFor" xml:space="preserve"><value>{0} için eylemler</value></data>
+  <data name="RunActionsFor" xml:space="preserve"><value>{0} çalışması için eylemler ({1})</value></data>
   <data name="IndexingRun" xml:space="preserve"><value>Dizinleme çalışması</value></data>
   <data name="IndexingRunOf" xml:space="preserve"><value>Dizinleme çalışması · {0}</value></data>
   <data name="RunShort" xml:space="preserve"><value>Çalışma {0}</value></data>
@@ -1872,7 +1874,7 @@
   <data name="RollupRetentionError" xml:space="preserve"><value>En az dakikalık dilim saklama süresi kadar ve en fazla 3650 gün girin.</value></data>
   <data name="MaintenanceActions" xml:space="preserve"><value>Bakım</value></data>
   <data name="RunRetentionHint" xml:space="preserve"><value>Günlük bakımı beklemek yerine saklama sürelerini şimdi uygulayın.</value></data>
-  <data name="RunRetentionNow" xml:space="preserve"><value>Saklama temizliğini şimdi çalıştır</value></data>
+  <data name="RunRetentionNow" xml:space="preserve"><value>Saklamayı şimdi uygula</value></data>
   <data name="RunRetentionConfirm" xml:space="preserve"><value>Saklama sürelerinden daha eski izleme verileri şimdi silinsin mi? Bu işlem geri alınamaz.</value></data>
   <data name="RetentionDone" xml:space="preserve"><value>Saklama uygulandı.</value></data>
   <data name="RetentionResult" xml:space="preserve"><value>{0, plural, one {# dakikalık dilim} other {# dakikalık dilim}}, {1, plural, one {# saatlik dilim} other {# saatlik dilim}}, {2, plural, one {# bildirim} other {# bildirim}} ve {3, plural, one {# dizinleme çalışması} other {# dizinleme çalışması}} kaldırıldı; {4, plural, one {# sorgu metni} other {# sorgu metni}} temizlendi.</value></data>
@@ -1880,7 +1882,7 @@
   <data name="AlertsEvaluated" xml:space="preserve"><value>Uyarılar değerlendirildi.</value></data>
   <data name="AlertsDisabledByConfiguration" xml:space="preserve"><value>Uyarılar yapılandırma ile devre dışı bırakılmış.</value></data>
   <data name="DownloadDiagnosticsPackage" xml:space="preserve"><value>Tanılama paketini indir</value></data>
-  <data name="DiagnosticsPackageHint" xml:space="preserve"><value>Tanılama paketi (ZIP) sürümleri, sağlayıcıları, sistem durumunu, kaynakları, ayarları ve temizlenmiş son hataları içerir – gizli bilgiler, token'lar, bağlantı dizeleri, belge içerikleri, sorgu metinleri veya sunucu yolları içermez. İndirmeler denetlenir.</value></data>
+  <data name="DiagnosticsPackageHint" xml:space="preserve"><value>Tanılama paketi (ZIP) sürümleri, sağlayıcıları, sistem durumunu, kaynakları, ayarları ve temizlenmiş son hataları içerir – gizli bilgiler, token'lar, bağlantı dizeleri, belge içerikleri, sorgu metinleri veya sunucu yolları içermez. İndirmeler denetim günlüğüne kaydedilir.</value></data>
   <data name="Budgets" xml:space="preserve"><value>Kullanım ve kaynak bütçeleri</value></data>
   <data name="BudgetsHint" xml:space="preserve"><value>Geçerli sınırlar (salt okunur).</value></data>
   <data name="BudgetsSummary" xml:space="preserve"><value>mod: {0} · {1, plural, one {# dizinleme kısıtlama duraklaması} other {# dizinleme kısıtlama duraklaması}} · işlem CPU {2} · çalışma kümesi {3}</value></data>
@@ -2305,7 +2307,7 @@
   <data name="UpdRepository" xml:space="preserve"><value>Depo</value></data>
   <data name="UpdPrivacyHint" xml:space="preserve"><value>Denetim, bu deponun GitHub Releases API'sine tek bir HTTPS isteği gönderir. İstek proje, kullanıcı veya kurulum verisi içermez.</value></data>
   <data name="UpdSettings" xml:space="preserve"><value>Güncelleme denetimi ayarları</value></data>
-  <data name="UpdSettingsHint" xml:space="preserve"><value>Bu ayarları yalnızca yöneticiler görür ve değiştirir. Değişiklikler denetlenir.</value></data>
+  <data name="UpdSettingsHint" xml:space="preserve"><value>Bu ayarları yalnızca yöneticiler görür ve değiştirir. Değişiklikler denetim günlüğüne kaydedilir.</value></data>
   <data name="UpdEnable" xml:space="preserve"><value>Düzenli olarak denetle</value></data>
   <data name="UpdEnableHint" xml:space="preserve"><value>Varsayılan olarak kapalı. Açık olduğunda sunucu, seçilen aralıkta GitHub Releases'i denetler.</value></data>
   <data name="UpdNotify" xml:space="preserve"><value>Yöneticileri bilgilendir</value></data>
@@ -3333,11 +3335,11 @@
   <data name="ChatPhaseThinking" xml:space="preserve"><value>Düşünüyor</value></data>
   <data name="ChatReasoning" xml:space="preserve"><value>Düşünme</value></data>
   <data name="ChatReasoningThinking" xml:space="preserve"><value>Düşünüyor…</value></data>
-  <data name="ChatReasoningDone" xml:space="preserve"><value>{0} düşündü</value></data>
+  <data name="ChatReasoningDone" xml:space="preserve"><value>{0} boyunca düşündü</value></data>
   <data name="ChatShowReasoning" xml:space="preserve"><value>Düşün</value></data>
   <data name="ChatShowReasoningHint" xml:space="preserve"><value>Model yanıtlamadan önce adım adım düşünür: zor sorular için daha iyi, daha yavaş. Yalnızca düşünmeyi destekleyen modeller. Düşünme ayrı bir panelde gösterilir, asla yanıtın içinde değil.</value></data>
   <data name="ChatToolCalls" xml:space="preserve"><value>Aranan proje verileri</value></data>
-  <data name="ChatToolListProjects" xml:space="preserve"><value>Projelerin listelendi ({0})</value></data>
+  <data name="ChatToolListProjects" xml:space="preserve"><value>Projeleriniz listelendi ({0})</value></data>
   <data name="ChatToolStatistics" xml:space="preserve"><value>{0} için istatistikler arandı</value></data>
   <data name="ChatToolEntities" xml:space="preserve"><value>{1} içinde {0} arandı</value></data>
   <data name="ChatToolEntitiesAll" xml:space="preserve"><value>Tüm projelerde {0} arandı</value></data>
@@ -3369,23 +3371,23 @@
   <data name="ChatOptionOn" xml:space="preserve"><value>Açık</value></data>
   <data name="ChatOptionOff" xml:space="preserve"><value>Kapalı</value></data>
   <data name="NavChatAnalytics" xml:space="preserve"><value>Yapay zekâ sohbet analizi</value></data>
-  <data name="ChatAnalyticsSubtitle" xml:space="preserve"><value>Tüm kullanıcıların model ve güne göre sohbetleri, soruları ve tokenları - soru veya yanıt metni olmadan.</value></data>
+  <data name="ChatAnalyticsSubtitle" xml:space="preserve"><value>Tüm kullanıcıların model ve güne göre sohbetleri, soruları ve token'ları - soru veya yanıt metni olmadan.</value></data>
   <data name="NavMyUsage" xml:space="preserve"><value>Kullanımım</value></data>
   <data name="MyUsageSubtitle" xml:space="preserve"><value>Kendi yapay zekâ sohbeti ve MCP kullanımınız. Burada başkalarının verileri gösterilmez.</value></data>
   <data name="MyUsageChat" xml:space="preserve"><value>Yapay zekâ sohbeti</value></data>
   <data name="MyUsageMcp" xml:space="preserve"><value>MCP</value></data>
-  <data name="MyUsageMcpHint" xml:space="preserve"><value>API anahtarlarınızın, OAuth istemcilerinizin ve oturumlarınızın MCP araç çağrıları (döndürülen metnin tahmini tokenları).</value></data>
+  <data name="MyUsageMcpHint" xml:space="preserve"><value>API anahtarlarınızın, OAuth istemcilerinizin ve oturumlarınızın MCP araç çağrıları (döndürülen metnin tahmini token'ları).</value></data>
   <data name="MyUsageMcpTokens" xml:space="preserve"><value>Token (tahmini)</value></data>
   <data name="MyUsageMcpTokensHint" xml:space="preserve"><value>MCP istemcilerine döndürülen metin, token başına yaklaşık 4 karakter</value></data>
   <data name="MyUsageMcpByClient" xml:space="preserve"><value>API anahtarı ve OAuth istemcisine göre</value></data>
   <data name="MyUsageMcpClient" xml:space="preserve"><value>Anahtar veya istemci</value></data>
-  <data name="MyUsageMcpSession" xml:space="preserve"><value>Oturum açılmış oturum</value></data>
+  <data name="MyUsageMcpSession" xml:space="preserve"><value>Kullanıcı oturumu</value></data>
   <data name="ChatUsageConversations" xml:space="preserve"><value>Sohbetler</value></data>
   <data name="ChatUsageQuestions" xml:space="preserve"><value>Sorular</value></data>
   <data name="ChatUsageTokens" xml:space="preserve"><value>Token</value></data>
   <data name="ChatUsageTokensSplit" xml:space="preserve"><value>{0} istem · {1} yanıt</value></data>
-  <data name="ChatUsagePromptTokens" xml:space="preserve"><value>İstem tokenları</value></data>
-  <data name="ChatUsageAnswerTokens" xml:space="preserve"><value>Yanıt tokenları</value></data>
+  <data name="ChatUsagePromptTokens" xml:space="preserve"><value>İstem token'ları</value></data>
+  <data name="ChatUsageAnswerTokens" xml:space="preserve"><value>Yanıt token'ları</value></data>
   <data name="ChatUsageSpeed" xml:space="preserve"><value>Hız</value></data>
   <data name="ChatUsageLatency" xml:space="preserve"><value>Yanıt süresi</value></data>
   <data name="ChatUsageLatencyHint" xml:space="preserve"><value>p95 {0} · ilk token {1}</value></data>
@@ -3399,7 +3401,7 @@
   <data name="ChatUsageEmpty" xml:space="preserve"><value>Bu dönemde sohbet kullanımı yok</value></data>
   <data name="ChatUsageEmptyHint" xml:space="preserve"><value>Yapay zekâ sohbetinin her yanıtı burada sayılır (token, süre, değerlendirme), metni olmadan.</value></data>
   <data name="ChatUsageTruncated" xml:space="preserve"><value>Bu dönemde {0} yanıttan fazlası var: rakamlar ilk {0} yanıtı kapsar. Eksiksiz rakamlar için daha kısa bir dönem seçin.</value></data>
-  <data name="ChatUsageTokensPerDay" xml:space="preserve"><value>Zaman içinde tokenlar</value></data>
+  <data name="ChatUsageTokensPerDay" xml:space="preserve"><value>Zaman içinde token'lar</value></data>
   <data name="ChatUsageQuestionsPerDay" xml:space="preserve"><value>Zaman içinde sorular ve hatalar</value></data>
   <data name="ChatUsageByModel" xml:space="preserve"><value>Modele göre</value></data>
   <data name="ChatUsageByUser" xml:space="preserve"><value>Kullanıcıya göre</value></data>
@@ -3607,7 +3609,7 @@
   <data name="ChatOnGpu" xml:space="preserve"><value>GPU · {0}</value></data>
   <data name="ChatOnCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="AiGpuReason_off" xml:space="preserve"><value>GPU hızlandırma ayarlarda kapalı.</value></data>
-  <data name="AiGpuReason_no_backend" xml:space="preserve"><value>Bu platformun GPU arka ucu yok: yalnızca x64 üzerindeki Windows ve Linux hızlandırılır; macOS, ARM64 ve kapsayıcı imajı CPU&apos;da çalışır.</value></data>
+  <data name="AiGpuReason_no_backend" xml:space="preserve"><value>Bu platformun GPU arka ucu yok: yalnızca x64 üzerindeki Windows ve Linux hızlandırılır; macOS, ARM64 ve kapsayıcı görüntüsü CPU'da çalışır.</value></data>
   <data name="AiGpuReason_no_loader" xml:space="preserve"><value>Vulkan sürücüsü bulunamadı: GPU sürücüsünü kurun veya güncelleyin (Vulkan&apos;ı içerir).</value></data>
   <data name="AiGpuReason_probe_failed" xml:space="preserve"><value>Vulkan sürücüsü başlatılamadı (sürücü sorunu, uzak masaüstü oturumu veya GPU erişimi olmayan bir hizmet hesabı).</value></data>
   <data name="AiGpuReason_no_device" xml:space="preserve"><value>llama.cpp&apos;nin kullanabileceği GPU yok (hiç yok, yazılım işleyici veya Vulkan 1.2&apos;den eski).</value></data>
@@ -3616,7 +3618,7 @@
   <data name="AiGpuReason_library_failed" xml:space="preserve"><value>llama.cpp&apos;nin Vulkan derlemesi yüklenemedi; bunun yerine CPU derlemesi çalışıyor.</value></data>
   <data name="AiGpuReason_device_init_failed" xml:space="preserve"><value>llama.cpp&apos;nin Vulkan arka ucu GPU&apos;yu başlatamadı.</value></data>
   <data name="AiGpuReason_load_failed" xml:space="preserve"><value>Modelin GPU&apos;ya yüklenmesi başarısız oldu (genellikle yetersiz video belleği); CPU&apos;da çalışıyor.</value></data>
-  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>ContextIndex kullanılabilir bir GPU olmadan başladı ve llama.cpp'nin CPU sürümünü çalıştırıyor. GPU'yu kullanmak için ContextIndex'i yeniden başlatın.</value></data>
+  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>ContextIndex kullanılabilir bir GPU olmadan başladı ve llama.cpp'nin CPU derlemesini çalıştırıyor. GPU'yu kullanmak için ContextIndex'i yeniden başlatın.</value></data>
   <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>Önceki bir GPU adımı tamamlanmadı (işlem bu sırada sona erdi). Yeniden deneyene kadar GPU kapalı kalır.</value></data>
   <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>Vulkan sürücüsü zamanında yanıt vermedi.</value></data>
   <data name="AiGpuReason_few_layers" xml:space="preserve"><value>Modelin yarısından azı boş video belleğine sığıyor; bu nadiren CPU&apos;dan hızlıdır.</value></data>
@@ -3676,7 +3678,7 @@
   <data name="RnVersionLinkLabel" xml:space="preserve"><value>Sürüm {0}, sürüm notlarını aç</value></data>
   <data name="RnInstalledNotesLink" xml:space="preserve"><value>Kurulu sürümün sürüm notları</value></data>
   <data name="AiGpuPlatformInfo" xml:space="preserve"><value>Hangi sistemlerde GPU hızlandırma var?</value></data>
-  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>GPU hızlandırma (Vulkan), güncel ekran kartı sürücüsü olan x64 bilgisayarlarda Windows ve Linux üzerinde çalışır. macOS, ARM cihazlar ve kapsayıcı imajında modeller CPU üzerinde çalışır.</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>GPU hızlandırma (Vulkan), güncel ekran kartı sürücüsü olan x64 bilgisayarlarda Windows ve Linux üzerinde çalışır. macOS, ARM cihazlar ve kapsayıcı görüntüsünde modeller CPU üzerinde çalışır.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>Bu sistemde GPU hızlandırma yok: modeller CPU üzerinde çalışır. x64 bilgisayarlarda Windows ve Linux üzerinde kullanılabilir.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Telefonunuzdaki PayPal uygulamasıyla tarayın</value></data>
   <data name="SupportMoreWaysTitle" xml:space="preserve"><value>Diğer destek yolları</value></data>
@@ -3705,7 +3707,7 @@
   <data name="AiRtAutoLoadOff" xml:space="preserve"><value>Otomatik yükleme kapalı</value></data>
   <data name="AiRtMemory" xml:space="preserve"><value>Modeller için bellek</value></data>
   <data name="AiRtMemoryValue" xml:space="preserve"><value>{1} içinden {0} ayrıldı</value></data>
-  <data name="AiRtMemoryOf" xml:space="preserve"><value>{0} belleğin bütçesi</value></data>
+  <data name="AiRtMemoryOf" xml:space="preserve"><value>{0} bellek bütçesi</value></data>
   <data name="AiRtEnergy" xml:space="preserve"><value>Enerji tasarrufu</value></data>
   <data name="AiRtEnergyOff" xml:space="preserve"><value>Kapalı: modeller çıkarılana kadar yüklü kalır</value></data>
   <data name="AiRtEnergyOn" xml:space="preserve"><value>Açık: boştaki modeller {0} dk sonra kaldırılır</value></data>
@@ -3716,7 +3718,7 @@
   <data name="AiRtProcessCpu" xml:space="preserve"><value>ContextIndex CPU {0}</value></data>
   <data name="AiRtSystemCpu" xml:space="preserve"><value>Sistem CPU {0}</value></data>
   <data name="AiRtGpu" xml:space="preserve"><value>GPU {0}</value></data>
-  <data name="AiRtSystemHint" xml:space="preserve"><value>Bu makinenin toplamları: tüm modeller ContextIndex sürecinde çalışır, bu yüzden CPU ve GPU tek bir modele atanamaz.</value></data>
+  <data name="AiRtSystemHint" xml:space="preserve"><value>Bu makinenin toplamları: tüm modeller ContextIndex işleminde çalışır, bu yüzden CPU ve GPU tek bir modele atanamaz.</value></data>
   <data name="AiRtEmptyAuto" xml:space="preserve"><value>Yüklü model yok. Bir model, ona ihtiyaç duyan ilk soru için otomatik yüklenir.</value></data>
   <data name="AiRtEmptyManual" xml:space="preserve"><value>Yüklü model yok. Otomatik yükleme kapalı: burada veya katalogda bir model yükleyin.</value></data>
   <data name="AiRtEjectPending" xml:space="preserve"><value>Çalışan {0, plural, one {# yanıt} other {# yanıt}} bitince kaldırılır</value></data>
@@ -3731,7 +3733,7 @@
   <data name="AiRtVramMeasured" xml:space="preserve"><value>VRAM {0} (ölçülen)</value></data>
   <data name="AiRtVramEstimated" xml:space="preserve"><value>VRAM ≈ {0}</value></data>
   <data name="AiRtPerChat" xml:space="preserve"><value>Paralel sohbet başına</value></data>
-  <data name="AiRtPerChatValue" xml:space="preserve"><value>{1} tokende ≈ {0}</value></data>
+  <data name="AiRtPerChatValue" xml:space="preserve"><value>{1} token'da ≈ {0}</value></data>
   <data name="AiRtPerChatBytes" xml:space="preserve"><value>≈ {0}</value></data>
   <data name="AiRtSpeed" xml:space="preserve"><value>Saniyede token</value></data>
   <data name="AiRtSpeedValue" xml:space="preserve"><value>şimdi {0} · son {1}</value></data>
@@ -3769,14 +3771,14 @@
   <data name="AiMaxQueueHint" xml:space="preserve"><value>Model başına; sonraki sorular meşgul olarak reddedilir.</value></data>
   <data name="AiRtDefaultParallel" xml:space="preserve"><value>Model başına paralel sohbet</value></data>
   <data name="AiRtDefaultParallelHint" xml:space="preserve"><value>Her paralel sohbet bağlam uzunluğu için kendi önbelleğine ihtiyaç duyar.</value></data>
-  <data name="AiRtDefaultParallelCost" xml:space="preserve"><value>Her ek paralel sohbet {1} tokende yaklaşık {0} daha fazla bellek gerektirir (varsayılan model).</value></data>
+  <data name="AiRtDefaultParallelCost" xml:space="preserve"><value>Her ek paralel sohbet {1} token'da yaklaşık {0} daha fazla bellek gerektirir (varsayılan model).</value></data>
   <data name="AiRtMaxLoaded" xml:space="preserve"><value>En fazla yüklü model</value></data>
   <data name="AiRtBudget" xml:space="preserve"><value>Modeller için bellek bütçesi</value></data>
   <data name="AiRtBudgetHint" xml:space="preserve"><value>{1} içinden {0}: yüklü modeller tahmini belleklerini bunun içinde ayırır.</value></data>
   <data name="AiRtAutoLoad" xml:space="preserve"><value>Modelleri gerektiğinde otomatik yükle</value></data>
-  <data name="AiRtAutoLoadHint" xml:space="preserve"><value>Yüklü olmayan bir model, ona ihtiyaç duyan soru için yüklenir. Kapalı: kişilere bir yöneticiye başvurmaları söylenir.</value></data>
+  <data name="AiRtAutoLoadHint" xml:space="preserve"><value>Yüklü olmayan bir model, ona ihtiyaç duyan soru için yüklenir. Kapalı: kullanıcılara bir yöneticiye başvurmaları söylenir.</value></data>
   <data name="AiRtMakeRoom" xml:space="preserve"><value>Yer açmak için boştaki modelleri kaldır</value></data>
-  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Kapalı: Yüklü olanların yanına sığmayan bir model reddedilir ve yüklü modeller kalır. Belleğe sığandan daha fazla model arasında geçiş yapıyorsanız açın: Bu durumda en uzun süredir kullanılmayan boştaki model kaldırılır. Yanıt veren veya bekleyen soruları olan bir model asla kaldırılmaz.</value></data>
+  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Kapalı: yüklü olanların yanına sığmayan bir model reddedilir ve yüklü modeller kalır. Belleğe sığandan daha fazla model arasında geçiş yapıyorsanız açın: bu durumda en uzun süredir kullanılmayan boştaki model kaldırılır. Yanıt veren veya bekleyen soruları olan bir model asla kaldırılmaz.</value></data>
   <data name="AiRtEnergySettings" xml:space="preserve"><value>Enerji tasarrufu</value></data>
   <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>Boştaki modeller bellek ve enerji kazanmak için kaldırılır; yanıt veren bir model asla kaldırılmaz. Zamanlamalar sunucunun saat dilimini kullanır: {0}.</value></data>
   <data name="AiRtEnergyEnable" xml:space="preserve"><value>Boştaki modelleri kaldır</value></data>
@@ -3833,7 +3835,7 @@
   <data name="Svc_ChatModelEjected" xml:space="preserve"><value>Bir yönetici bu yanıt sırasında '{0}' modelini kaldırdı.</value></data>
   <data name="Svc_ChatModelNotLoadedNow" xml:space="preserve"><value>'{0}' modeli yüklü değil.</value></data>
   <data name="Svc_ChatScheduleInvalid" xml:space="preserve"><value>Bir zamanlama 1-60 karakterlik bir ad, en az bir gün, HH:mm biçiminde saatler ve 0-1440 dakikalık bir en az boşta kalma süresi gerektirir.</value></data>
-  <data name="Svc_ChatParallelTooMuchMemory" xml:space="preserve"><value>'{0}' modeli {3} tokenlik bir bağlamda {2} paralel sohbetle yaklaşık {1} gerektiriyor, ancak modeller için bellek bütçesi {4}. Paralel sohbetlerini veya bağlam uzunluğunu azaltın.</value></data>
+  <data name="Svc_ChatParallelTooMuchMemory" xml:space="preserve"><value>'{0}' modeli {3} token'lık bir bağlamda {2} paralel sohbetle yaklaşık {1} gerektiriyor, ancak modeller için bellek bütçesi {4}. Modelin paralel sohbet sayısını veya bağlam uzunluğunu azaltın.</value></data>
   <data name="NavNotifications" xml:space="preserve"><value>Bildirimler</value></data>
   <data name="NavMyNotifications" xml:space="preserve"><value>Bildirimlerim</value></data>
   <data name="NtfAll" xml:space="preserve"><value>Tümü</value></data>
@@ -3842,7 +3844,7 @@
   <data name="NtfLoadFailed" xml:space="preserve"><value>Bildirim ayarları yüklenemedi.</value></data>
   <data name="NtfDisabledHint" xml:space="preserve"><value>Bildirimler kapalı: bildirim zilindeki uyarılar dışında olaylar hiçbir kanalda teslim edilmez.</value></data>
   <data name="NtfQueued" xml:space="preserve"><value>Kuyrukta: {0}</value></data>
-  <data name="NtfFailed24h" xml:space="preserve"><value>24 h içinde başarısız: {0}</value></data>
+  <data name="NtfFailed24h" xml:space="preserve"><value>24 saatte başarısız: {0}</value></data>
   <data name="NtfTabChannels" xml:space="preserve"><value>Kanallar</value></data>
   <data name="NtfTabTypes" xml:space="preserve"><value>Olay türleri</value></data>
   <data name="NtfTabLog" xml:space="preserve"><value>Teslim günlüğü</value></data>
@@ -3876,7 +3878,7 @@
   <data name="NtfTelegramSection" xml:space="preserve"><value>Telegram</value></data>
   <data name="NtfTelegramHint" xml:space="preserve"><value>Mesajları bir Telegram botu HTTPS üzerinden gönderir. Kullanıcılar sohbetlerini tek kullanımlık bir kodla bağlar veya bir yönetici sohbet kimliğini girer.</value></data>
   <data name="NtfTelegramEnabled" xml:space="preserve"><value>Telegram mesajları gönder</value></data>
-  <data name="NtfTelegramToken" xml:space="preserve"><value>Bot belirteci</value></data>
+  <data name="NtfTelegramToken" xml:space="preserve"><value>Bot token'ı</value></data>
   <data name="NtfTelegramTokenHint" xml:space="preserve"><value>@BotFather üzerinden alınır. Şifrelenmiş olarak saklanır ve bir daha asla gösterilmez.</value></data>
   <data name="NtfTelegramBot" xml:space="preserve"><value>Bot:</value></data>
   <data name="NtfTestChatId" xml:space="preserve"><value>Test sohbet kimliği</value></data>
@@ -3917,7 +3919,7 @@
   <data name="NtfNoWebhooks" xml:space="preserve"><value>Henüz sistem webhook'u yok.</value></data>
   <data name="NtfWebhookUrl" xml:space="preserve"><value>Webhook URL'si</value></data>
   <data name="NtfWebhookUrlKeep" xml:space="preserve"><value>Kayıtlı ({0}) – korumak için boş bırakın</value></data>
-  <data name="NtfWebhookUrlHint" xml:space="preserve"><value>Şifrelenmiş olarak saklanır (webhook URL'leri çoğu zaman bir belirteç içerir). Kaydederken ve her istekten önce dahili hedef kurallarına göre denetlenir.</value></data>
+  <data name="NtfWebhookUrlHint" xml:space="preserve"><value>Şifrelenmiş olarak saklanır (webhook URL'leri çoğu zaman bir token içerir). Kaydederken ve her istekten önce dahili hedef kurallarına göre denetlenir.</value></data>
   <data name="NtfTeamsHint" xml:space="preserve"><value>Microsoft Teams: kanalda "Post to a channel when a webhook request is received" şablonundan bir iş akışı oluşturun ve URL'sini buraya yapıştırın. Kullanımdan kaldırılan Office 365 bağlayıcıları desteklenmez.</value></data>
   <data name="NtfSecretHeaderName" xml:space="preserve"><value>Gizli başlık adı</value></data>
   <data name="NtfSecretHeaderValue" xml:space="preserve"><value>Gizli başlık değeri</value></data>
@@ -3928,7 +3930,7 @@
   <data name="NtfRemoveWebhookSecrets" xml:space="preserve"><value>Kayıtlı başlık değerini ve imzalama anahtarını kaldır</value></data>
   <data name="NtfWebhookSaved" xml:space="preserve"><value>Webhook kaydedildi.</value></data>
   <data name="NtfWebhookDeleted" xml:space="preserve"><value>Webhook kaldırıldı.</value></data>
-  <data name="NtfDeleteWebhookTitle" xml:space="preserve"><value>Webhook kaldırılsın mı: {0}?</value></data>
+  <data name="NtfDeleteWebhookTitle" xml:space="preserve"><value>"{0}" webhook'u kaldırılsın mı?</value></data>
   <data name="NtfDeleteWebhookText" xml:space="preserve"><value>Artık buna mesaj gönderilmez. Teslim günlüğü kayıtları korunur.</value></data>
   <data name="NtfDeliverySection" xml:space="preserve"><value>Teslim</value></data>
   <data name="NtfDeliveryHint" xml:space="preserve"><value>Yineleme önleme, hız sınırı ve yeniden denemeler uygulama içi dışındaki tüm kanallara uygulanır.</value></data>
@@ -3937,7 +3939,7 @@
   <data name="NtfRateLimit" xml:space="preserve"><value>Alıcı ve saat başına mesaj</value></data>
   <data name="NtfRateLimitHint" xml:space="preserve"><value>Fazladan mesajlar engellenir ve günlüğe kaydedilir; kritik olaylar her zaman gönderilir.</value></data>
   <data name="NtfMaxAttempts" xml:space="preserve"><value>Denemeler</value></data>
-  <data name="NtfMaxAttemptsHint" xml:space="preserve"><value>Geçici hatalar 30 s, 1, 2, 4 … dakika sonra yeniden denenir (en fazla 1 saat).</value></data>
+  <data name="NtfMaxAttemptsHint" xml:space="preserve"><value>Geçici hatalar 30 sn, 1, 2, 4 … dakika sonra yeniden denenir (en fazla 1 saat).</value></data>
   <data name="NtfRetention" xml:space="preserve"><value>Teslim günlüğünü sakla</value></data>
   <data name="NtfSaved" xml:space="preserve"><value>Bildirim ayarları kaydedildi.</value></data>
   <data name="NtfChannelPolicies" xml:space="preserve"><value>Kanal kuralları</value></data>
@@ -4066,7 +4068,7 @@
   <data name="NtfBody_indexing_file_errors" xml:space="preserve"><value>Son dizinleme çalışması {1, plural, one {# başarısız dosyayla tamamlandı; bu dosya} other {# başarısız dosyayla tamamlandı; bunlar}} bir sonraki çalışmada yeniden denenir.</value></data>
   <data name="NtfType_index_stale" xml:space="preserve"><value>Güncel olmayan dizin</value></data>
   <data name="NtfTitle_index_stale" xml:space="preserve"><value>Dizin güncel değil: {0}</value></data>
-  <data name="NtfBody_index_stale" xml:space="preserve"><value>Son başarılı dizinleme çalışması yapılandırılmış sınırdan daha eski (yaş: {1} h).</value></data>
+  <data name="NtfBody_index_stale" xml:space="preserve"><value>Son başarılı dizinleme çalışması yapılandırılmış sınırdan daha eski (yaş: {1} sa).</value></data>
   <data name="NtfType_resource_cpu" xml:space="preserve"><value>Yüksek CPU kullanımı</value></data>
   <data name="NtfTitle_resource_cpu" xml:space="preserve"><value>Yüksek CPU kullanımı</value></data>
   <data name="NtfBody_resource_cpu" xml:space="preserve"><value>Ana makine CPU kullanımı 5 dakika boyunca ortalama %{0} oldu (eşik %{1}). ContextIndex işlemi: %{2}.</value></data>
@@ -4141,8 +4143,8 @@
   <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>Geçerli bir e-posta adresi girin.</value></data>
   <data name="Svc_NtfTooLong" xml:space="preserve"><value>En fazla {0} karaktere izin verilir.</value></data>
   <data name="Svc_NtfTelegramBotNameInvalid" xml:space="preserve"><value>Bot adı yalnızca harf, rakam ve '_' içerebilir.</value></data>
-  <data name="Svc_NtfTelegramTokenInvalid" xml:space="preserve"><value>Bot belirteci beklenmeyen bir biçimde (beklenen: 123456789:AA...).</value></data>
-  <data name="Svc_NtfTelegramTokenRequired" xml:space="preserve"><value>Telegram açıkken bir bot belirteci gereklidir.</value></data>
+  <data name="Svc_NtfTelegramTokenInvalid" xml:space="preserve"><value>Bot token'ı beklenmeyen bir biçimde (beklenen: 123456789:AA...).</value></data>
+  <data name="Svc_NtfTelegramTokenRequired" xml:space="preserve"><value>Telegram açıkken bir bot token'ı gereklidir.</value></data>
   <data name="Svc_NtfTelegramChatIdInvalid" xml:space="preserve"><value>Telegram sohbet kimliği bir sayıdır (gruplar ve kanallar - ile başlar) veya herkese açık bir kanalın @name biçimindeki adıdır.</value></data>
   <data name="Svc_NtfTelegramNotConnected" xml:space="preserve"><value>Telegram henüz bağlanmadı.</value></data>
   <data name="Svc_NtfTelegramCodeNotFound" xml:space="preserve"><value>Kod henüz botun son mesajları arasında bulunamadı. Kodu bota gönderin ve yeniden denetleyin.</value></data>
@@ -4179,7 +4181,7 @@
   <data name="ProjectStructure" xml:space="preserve"><value>Yapı</value></data>
   <data name="ProjectStructureHint" xml:space="preserve"><value>Dizinlenen derleme dosyalarında (çözümler, proje ve paket dosyaları) bulunan alt projeler ve birbirlerine bağımlılıkları.</value></data>
   <data name="ProjectStructureUnavailable" xml:space="preserve"><value>Yapı yüklenemedi.</value></data>
-  <data name="ProjectStructureEmpty" xml:space="preserve"><value>Alt proje bulunamadı: Bu proje için çözüm, proje veya paket dosyası dizinlenmemiş.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>Alt proje bulunamadı: bu proje için çözüm, proje veya paket dosyası dizinlenmemiş.</value></data>
   <data name="ProjectStructureSummary" xml:space="preserve"><value>{0, plural, one {# alt proje} other {# alt proje}} · {1, plural, one {# giriş noktası} other {# giriş noktası}} · {2, plural, one {# test projesi} other {# test projesi}}</value></data>
   <data name="StructureArchitectureMap" xml:space="preserve"><value>Mimari harita</value></data>
   <data name="StructureSolution" xml:space="preserve"><value>Çözüm</value></data>
@@ -4196,7 +4198,7 @@
   <data name="StructureTypeApp" xml:space="preserve"><value>Uygulama</value></data>
   <data name="StructureTypeAppHost" xml:space="preserve"><value>Uygulama sunucusu</value></data>
   <data name="StructureTypeTest" xml:space="preserve"><value>Testler</value></data>
-  <data name="StructureTypeLibrary" xml:space="preserve"><value>Kütüphane</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>Kitaplık</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>Desteklenen diller</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>ContextIndex'in tanıdığı tüm diller ve ne kadar derin analiz ettiği. Hangi dosya türlerinin dizinleneceği ayarlarda belirlenir:</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Ayarlardaki dosya türleri</value></data>
@@ -4211,16 +4213,16 @@
   <data name="CodeLevelHint_Compiler" xml:space="preserve"><value>Derleyici ön ucu (C# için Roslyn, T-SQL için ScriptDom): türler, üyeler, başvurular ve çağrılar.</value></data>
   <data name="CodeLevelHint_Parser" xml:space="preserve"><value>Dile özgü sözcük çözümleyici ve ayrıştırıcı: türler, üyeler, içe aktarmalar ve kalıtım.</value></data>
   <data name="CodeLevelHint_Syntax" xml:space="preserve"><value>Sözdizimi ağaçları: tam aralıklarıyla bildirimler, içe aktarmalar ve dosya içindeki ve dosyalar arasındaki çağrılar.</value></data>
-  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>Tam satırlarıyla bildirimler, içe aktarmalar ve kalıtım; bildirimlere göre bölümler.</value></data>
-  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>Anahtar yollarına göre bölümler (ör. services &gt; web).</value></data>
-  <data name="CodeLevelHint_Text" xml:space="preserve"><value>Paragraf ve başlıklara göre bölümler.</value></data>
+  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>Tam satırlarıyla bildirimler, içe aktarmalar ve kalıtım; bildirimlere göre parçalar.</value></data>
+  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>Anahtar yollarına göre parçalar (ör. services &gt; web).</value></data>
+  <data name="CodeLevelHint_Text" xml:space="preserve"><value>Paragraf ve başlıklara göre parçalar.</value></data>
   <data name="LanguageAnalyzer" xml:space="preserve"><value>Analizci</value></data>
   <data name="LanguageFeatures" xml:space="preserve"><value>Çıkarılanlar</value></data>
   <data name="LanguageFeatureDeclarations" xml:space="preserve"><value>Bildirimler</value></data>
   <data name="LanguageFeatureImports" xml:space="preserve"><value>İçe aktarmalar</value></data>
   <data name="LanguageFeatureCalls" xml:space="preserve"><value>Çağrılar</value></data>
   <data name="LanguageFeatureCrossFileCalls" xml:space="preserve"><value>Dosyalar arası çağrılar</value></data>
-  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>Yalnızca bölümler</value></data>
+  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>Yalnızca parçalar</value></data>
   <data name="TreeSitterActive" xml:space="preserve"><value>Tree-sitter etkin</value></data>
   <data name="TreeSitterActiveHint" xml:space="preserve"><value>Yerel kitaplık ve {0} dilbilgisi bu makinede yüklendi: sözdizimi düzeyindeki diller sözdizimi ağaçlarıyla analiz edilir.</value></data>
   <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter kapalı</value></data>
@@ -4283,7 +4285,7 @@
   <data name="ModelPickerServerFull" xml:space="preserve"><value>Sunucunun aynı anda {0} yanıt sınırına ulaşıldı — beklemeniz gerekir</value></data>
   <data name="ModelPickerLastFree" xml:space="preserve"><value>{0} sohbetten 1'i boş — sonuncusu, yanıtlar hemen başlar</value></data>
   <data name="ModelPickerSingleFree" xml:space="preserve"><value>Boş — yanıtlar hemen başlar (aynı anda 1 sohbet)</value></data>
-  <data name="ModelPickerFree" xml:space="preserve"><value>{1} sohbetten {0}'i boş — yanıtlar hemen başlar</value></data>
+  <data name="ModelPickerFree" xml:space="preserve"><value>{0} / {1} sohbet boş — yanıtlar hemen başlar</value></data>
   <data name="ModelPickerThinksAlways" xml:space="preserve"><value>Her zaman düşünür</value></data>
   <data name="ModelPickerTools" xml:space="preserve"><value>Proje verilerini kullanabilir</value></data>
   <data name="ModelPickerUnavailable" xml:space="preserve"><value>Kullanılamıyor</value></data>
@@ -4320,8 +4322,8 @@
   <data name="AiPlPinnedShort" xml:space="preserve"><value>sabit</value></data>
   <data name="AiPlInstances" xml:space="preserve"><value>Örnekler ({0})</value></data>
   <data name="AiPlInstanceChats" xml:space="preserve"><value>{0}/{1} sohbet</value></data>
-  <data name="AiPlInstanceShare" xml:space="preserve"><value>soruların % {0}'i</value></data>
-  <data name="AiPlInstanceSpeed" xml:space="preserve"><value>{0} token/sn</value></data>
+  <data name="AiPlInstanceShare" xml:space="preserve"><value>soruların %{0} kadarı</value></data>
+  <data name="AiPlInstanceSpeed" xml:space="preserve"><value>{0} token/s</value></data>
   <data name="AiPlFallback_unavailable" xml:space="preserve"><value>{0} eklentisi kullanılamıyor: otomatik yerleşim kullanılıyor.</value></data>
   <data name="AiPlFallback_unlicensed" xml:space="preserve"><value>{0} eklentisinin lisansı yok: otomatik yerleşim kullanılıyor.</value></data>
   <data name="AiPlFallback_failed" xml:space="preserve"><value>{0} eklentisi başarısız oldu: otomatik yerleşim kullanılıyor.</value></data>
@@ -4383,7 +4385,7 @@
   <data name="DiagnosticsPdf" xml:space="preserve"><value>PDF raporu</value></data>
   <data name="DiagnosticsPdfHint" xml:space="preserve"><value>Yazdırmak veya eklemek için aynı rapor</value></data>
   <data name="RetentionResourceHistory" xml:space="preserve"><value>Kaynak geçmişi</value></data>
-  <data name="RetentionTiersHint" xml:space="preserve"><value>Örnekler (varsayılan olarak her saniye) bir saat bellekte tutulur ve dakikalık kovalar olarak saklanır; saatlik ve günlük özetler ortalama, en düşük, en yüksek ve 95. yüzdelik değeri daha uzun tutar. Uzun aralıklar özetlerden okunur.</value></data>
+  <data name="RetentionTiersHint" xml:space="preserve"><value>Örnekler (varsayılan olarak her saniye) bir saat bellekte tutulur ve dakikalık dilimler olarak saklanır; saatlik ve günlük özetler ortalama, en düşük, en yüksek ve 95. yüzdelik değeri daha uzun tutar. Uzun aralıklar özetlerden okunur.</value></data>
   <data name="DayRollupRetention" xml:space="preserve"><value>Günlük özetler</value></data>
   <data name="RetentionRequestAnalytics" xml:space="preserve"><value>API ve MCP analizleri</value></data>
   <data name="RetentionRecords" xml:space="preserve"><value>Kayıtlar</value></data>
@@ -4399,22 +4401,22 @@
   <data name="StorageUnbounded" xml:space="preserve"><value>sınırsız büyür</value></data>
   <data name="StorageEstimateHint" xml:space="preserve"><value>Günde yaklaşık {1} satırla {0}</value></data>
   <data name="StorageTotal" xml:space="preserve"><value>Toplam yaklaşık {0} ({1}). Tahminler dizinleri içerir; silme sonrasında veritabanı dosyası yalnızca sıkıştırıldığında küçülür.</value></data>
-  <data name="StorageItem_resource_minute" xml:space="preserve"><value>Kaynak geçmişi · dakikalık kovalar</value></data>
+  <data name="StorageItem_resource_minute" xml:space="preserve"><value>Kaynak geçmişi · dakikalık dilimler</value></data>
   <data name="StorageItem_resource_hour" xml:space="preserve"><value>Kaynak geçmişi · saatlik özetler</value></data>
   <data name="StorageItem_resource_day" xml:space="preserve"><value>Kaynak geçmişi · günlük özetler</value></data>
-  <data name="StorageItem_requests_minute" xml:space="preserve"><value>API ve MCP analizleri · dakikalık kovalar</value></data>
+  <data name="StorageItem_requests_minute" xml:space="preserve"><value>API ve MCP analizleri · dakikalık dilimler</value></data>
   <data name="StorageItem_requests_hour" xml:space="preserve"><value>API ve MCP analizleri · saatlik özetler</value></data>
   <data name="StorageItem_requests_day" xml:space="preserve"><value>API ve MCP analizleri · günlük özetler</value></data>
   <data name="StorageItem_usage" xml:space="preserve"><value>Kullanım olayları (aramalar, API ve MCP çağrıları)</value></data>
-  <data name="StorageItem_indexRuns" xml:space="preserve"><value>Tanılarıyla birlikte dizinleme çalıştırmaları</value></data>
+  <data name="StorageItem_indexRuns" xml:space="preserve"><value>Tanılarıyla birlikte dizinleme çalışmaları</value></data>
   <data name="StorageItem_notifications" xml:space="preserve"><value>Bildirimler</value></data>
   <data name="StorageItem_audit" xml:space="preserve"><value>Denetim günlüğü</value></data>
   <data name="StorageItem_chat_usage" xml:space="preserve"><value>Yapay zekâ sohbeti kullanım kayıtları</value></data>
   <data name="StorageItem_chat_conversations" xml:space="preserve"><value>Yapay zekâ sohbetleri</value></data>
-  <data name="RetentionResultTiers" xml:space="preserve"><value>{0, plural, one {# dakikalık kova} other {# dakikalık kova}}, {1, plural, one {# saatlik} other {# saatlik}} ve {2, plural, one {# günlük özet} other {# günlük özet}}, {3, plural, one {# bildirim} other {# bildirim}} ve {4, plural, one {# dizinleme çalıştırması} other {# dizinleme çalıştırması}} kaldırıldı; {5, plural, one {# sorgu metni} other {# sorgu metni}} temizlendi.</value></data>
+  <data name="RetentionResultTiers" xml:space="preserve"><value>{0, plural, one {# dakikalık dilim} other {# dakikalık dilim}}, {1, plural, one {# saatlik} other {# saatlik}} ve {2, plural, one {# günlük özet} other {# günlük özet}}, {3, plural, one {# bildirim} other {# bildirim}} ve {4, plural, one {# dizinleme çalışması} other {# dizinleme çalışması}} kaldırıldı; {5, plural, one {# sorgu metni} other {# sorgu metni}} temizlendi.</value></data>
   <data name="DiagRptTitle" xml:space="preserve"><value>ContextIndex tanılama raporu</value></data>
   <data name="DiagRptGenerated" xml:space="preserve"><value>Oluşturulma: {0}</value></data>
-  <data name="DiagRptRedactionNote" xml:space="preserve"><value>Gizli bilgi, belirteç, bağlantı dizesi, gömme uç noktası, belge içeriği veya sorgu metni içermez. Sunucu yolları &lt;project/folder&gt;, &lt;data&gt;, &lt;home&gt; ve &lt;path&gt; gibi yer tutucularla değiştirilir.</value></data>
+  <data name="DiagRptRedactionNote" xml:space="preserve"><value>Gizli bilgi, token, bağlantı dizesi, embedding uç noktası, belge içeriği veya sorgu metni içermez. Sunucu yolları &lt;project/folder&gt;, &lt;data&gt;, &lt;home&gt; ve &lt;path&gt; gibi yer tutucularla değiştirilir.</value></data>
   <data name="DiagRptContents" xml:space="preserve"><value>İçindekiler</value></data>
   <data name="DiagRptSummary" xml:space="preserve"><value>Özet</value></data>
   <data name="DiagRptSystem" xml:space="preserve"><value>Sistem</value></data>
@@ -4439,8 +4441,8 @@
   <data name="DiagRptNoFindings" xml:space="preserve"><value>Yapılandırma sorunu bulunamadı.</value></data>
   <data name="DiagRptSystemSettings" xml:space="preserve"><value>Sistem ayarları</value></data>
   <data name="DiagRptMonitoringSettings" xml:space="preserve"><value>İzleme ayarları</value></data>
-  <data name="DiagRptEmbeddingProfiles" xml:space="preserve"><value>Gömme profilleri</value></data>
-  <data name="DiagRptEmbeddingProviders" xml:space="preserve"><value>Gömme sağlayıcıları</value></data>
+  <data name="DiagRptEmbeddingProfiles" xml:space="preserve"><value>Embedding profilleri</value></data>
+  <data name="DiagRptEmbeddingProviders" xml:space="preserve"><value>Embedding sağlayıcıları</value></data>
   <data name="DiagRptDatabase" xml:space="preserve"><value>Veritabanı</value></data>
   <data name="DiagRptReachable" xml:space="preserve"><value>Erişilebilir</value></data>
   <data name="DiagRptDatabaseSize" xml:space="preserve"><value>Veritabanı boyutu</value></data>
@@ -4448,8 +4450,8 @@
   <data name="DiagRptDataVolume" xml:space="preserve"><value>Veri birimi (boş / toplam)</value></data>
   <data name="DiagRptProjects" xml:space="preserve"><value>Projeler</value></data>
   <data name="DiagRptNoProjects" xml:space="preserve"><value>Proje yok.</value></data>
-  <data name="DiagRptRecentRuns" xml:space="preserve"><value>Son dizinleme çalıştırmaları</value></data>
-  <data name="DiagRptNoRuns" xml:space="preserve"><value>Son 30 günde dizinleme çalıştırması yok.</value></data>
+  <data name="DiagRptRecentRuns" xml:space="preserve"><value>Son dizinleme çalışmaları</value></data>
+  <data name="DiagRptNoRuns" xml:space="preserve"><value>Son 30 günde dizinleme çalışması yok.</value></data>
   <data name="DiagRptOpenAlerts" xml:space="preserve"><value>Açık uyarılar</value></data>
   <data name="DiagRptNoAlerts" xml:space="preserve"><value>Açık uyarı yok.</value></data>
   <data name="DiagRptCurrent" xml:space="preserve"><value>Güncel değerler</value></data>
@@ -4492,7 +4494,7 @@
   <data name="AiDevDefaultCpuOff" xml:space="preserve"><value>CPU, GPU hızlandırma kapalı</value></data>
   <data name="AiDevDefaultCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="AiDevFor" xml:space="preserve"><value>{0} cihazı</value></data>
-  <data name="AiDevUnusableSoftware" xml:space="preserve"><value>kullanılamaz: yazılım oluşturucu</value></data>
+  <data name="AiDevUnusableSoftware" xml:space="preserve"><value>kullanılamaz: yazılım işleyici</value></data>
   <data name="AiDevUnusableVulkan" xml:space="preserve"><value>kullanılamaz: Vulkan 1.2 veya üstü gerekir (mevcut {0})</value></data>
   <data name="AiDevReloadPrompt" xml:space="preserve"><value>Yeni cihazı kullanmak için şimdi yeniden yükleyin.</value></data>
   <data name="AiDevReloadNow" xml:space="preserve"><value>Yeniden yükle</value></data>
@@ -4508,7 +4510,7 @@
   <data name="AiGpuDefaultDeviceHint" xml:space="preserve"><value>Bir model için farklı bir GPU kullanmak isterseniz bunu o modelin kartında seçin.</value></data>
   <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>'{0}' GPU'su bu sunucuda algılanmadı: Otomatik, Yalnızca CPU veya algılanan bir GPU seçin.</value></data>
   <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>'{0}' GPU'su model çalıştıramaz ({1}): başka bir cihaz seçin.</value></data>
-  <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>Entegre GPU: boş sistem belleği çok az (sistem belleğini kullanır; sınır GPU'nun gördüğü bellek değil, boş sistem belleğidir).</value></data>
+  <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>Tümleşik GPU: boş sistem belleği çok az (sistem belleğini kullanır; sınır GPU'nun gördüğü bellek değil, boş sistem belleğidir).</value></data>
   <data name="AiRtModelSearch" xml:space="preserve"><value>Modellerde ara</value></data>
   <data name="AiRtModelFilter" xml:space="preserve"><value>Modelleri göster</value></data>
   <data name="AiRtFilterCustomized" xml:space="preserve"><value>Özelleştirilmiş</value></data>
@@ -4535,7 +4537,7 @@
   <data name="AiPinReason_load_failed" xml:space="preserve"><value>Modelin bu GPU&apos;ya yüklenmesi başarısız oldu (genellikle yetersiz video belleği).</value></data>
   <data name="AiPinReason_no_device" xml:space="preserve"><value>llama.cpp bu GPU&apos;yu kullanamıyor (yazılım işleyici veya Vulkan 1.2&apos;den eski).</value></data>
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Teknik ayrıntılar</value></data>
-  <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Bu model için yer yoktu. «Yer açmak için boştaki modelleri kaldır» ile boştaki modeller onun için otomatik olarak kaldırılır.</value></data>
+  <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Bu model için yer yoktu. “Yer açmak için boştaki modelleri kaldır” ile boştaki modeller onun için otomatik olarak kaldırılır.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Aç</value></data>
   <data name="AiEventsTitle" xml:space="preserve"><value>Model olayları</value></data>
   <data name="AiEventsSubtitle" xml:space="preserve"><value>Yerel modellerin her yükleme, kaldırma, hata ve geri dönüşü, en yenisi önce. {0}</value></data>
@@ -4698,8 +4700,8 @@
   <data name="PgvRhelHint" xml:space="preserve"><value>Paket, PostgreSQL Yum deposundan gelir. Depoyu dağıtımınız için orada anlatıldığı gibi kurun, ardından şunu çalıştırın:</value></data>
   <data name="PgvMacHint" xml:space="preserve"><value>Homebrew'un PostgreSQL'i ile:</value></data>
   <data name="PgvMacNote" xml:space="preserve"><value>Homebrew'un pgvector'ü yalnızca Homebrew'un en yeni PostgreSQL sürümlerini destekler; Postgres.app ise pgvector'ü zaten içerir. Aksi halde kaynaktan derleyin:</value></data>
-  <data name="PgvDockerHint" xml:space="preserve"><value>postgres:{0} yerine pgvector/pgvector:pg{0} imajını çalıştırın. Bu, pgvector eklenmiş resmî PostgreSQL imajıdır ve aynı veri birimiyle aynı şekilde çalışır. Önemliyse imajınızın Debian sürümüne ait etiketi seçin (örneğin pg{0}-trixie veya pg{0}-bookworm).</value></data>
-  <data name="PgvDockerCompose" xml:space="preserve"><value>Docker Compose'da imajı değiştirin:</value></data>
+  <data name="PgvDockerHint" xml:space="preserve"><value>postgres:{0} yerine pgvector/pgvector:pg{0} görüntüsünü çalıştırın. Bu, pgvector eklenmiş resmî PostgreSQL görüntüsüdür ve aynı veri birimiyle aynı şekilde çalışır. Önemliyse görüntünüzün Debian sürümüne ait etiketi seçin (örneğin pg{0}-trixie veya pg{0}-bookworm).</value></data>
+  <data name="PgvDockerCompose" xml:space="preserve"><value>Docker Compose'da görüntüyü değiştirin:</value></data>
   <data name="PgvCloudHint" xml:space="preserve"><value>Yönetilen PostgreSQL hizmetleri pgvector'ü içerir. Sağlayıcının ayarlarında uzantıya izin verin veya etkinleştirin, ardından hizmetin yönetici kullanıcısıyla oluşturun:</value></data>
   <data name="PgvCloudAzure" xml:space="preserve"><value>Azure Database for PostgreSQL: VECTOR'ü azure.extensions sunucu parametresine ekleyin.</value></data>
   <data name="PgvCloudAws" xml:space="preserve"><value>Amazon RDS ve Aurora: kullanılabilir; ana kullanıcı (rds_superuser) oluşturabilir.</value></data>
@@ -4733,7 +4735,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Yalnızca istatistik ve ürünü geliştirmek için kullanılır.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex yerel olarak saat başına sayar ve sayımları günde bir kez tek bir rapor olarak gönderir.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Neler gönderilir</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>Saatlik sayımlar (moda göre aramalar, alana göre HTTP API istekleri, MCP araç çağrıları, dizinleme çalıştırmaları, embedding oluşturulan parçalar ve token'ları, sohbet yanıtları ve üretilen token'lar), kullanılan modellerin katalog kimlikleri ve bu kurulumun sınıfları: sürüm, işletim sistemi, işlemci çekirdekleri, bellek, GPU üreticisi ve sınıfı, veritabanı türü, proje sayısı ve dizinlenen dosyaların yaklaşık toplamları.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Saatlik sayımlar (moda göre aramalar, alana göre HTTP API istekleri, MCP araç çağrıları, dizinleme çalışmaları, embedding oluşturulan parçalar ve token'ları, sohbet yanıtları ve üretilen token'lar), kullanılan modellerin katalog kimlikleri ve bu kurulumun sınıfları: sürüm, işletim sistemi, işlemci çekirdekleri, bellek, GPU üreticisi ve sınıfı, veritabanı türü, proje sayısı ve dizinlenen dosyaların yaklaşık toplamları.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Asla gönderilmeyenler</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Kişisel veri, dosya içeriği, proje veya dosya adı, yol, arama sorgusu veya istem, kullanıcı adı gönderilmez. IP adresleri saklanmaz: alıcı bağlantıdan yalnızca ülkeyi ve kıtayı çıkarır.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Saklanan saatler hash ile zincirlenir ve her rapor imzalanır; bu nedenle saklanan istatistiklerdeki değişiklikler fark edilir. Kaynak kodu herkese açık bir istemci tamamen kurcalamaya dayanıklı yapılamaz; asıl koruma alıcının denetimleridir.</value></data>
@@ -4790,7 +4792,7 @@
   <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>Dahil değil</value></data>
   <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>Özellik kullanımı dahil.</value></data>
   <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>Özellik kullanımı artık dahil değil; sayımları silindi.</value></data>
-  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>Özellik kullanımıyla: her sayfanın (kimlik içermeyen adres kalıbı olarak), özelliğin (moda göre arama, yerel veya uzak modelle yapay zekâ sohbeti, gezginler, etki analizi, raporlar, PDF dışa aktarma, tetikleyiciye göre dizinleme çalıştırmaları), MCP aracının, HTTP API alanının ve CLI komutunun ne sıklıkta kullanıldığı, gösterilen hata türleri, oturumların teması ve dili, ayrıca tür ve aralık olarak ayarlar (SSO açık veya kapalı, bildirim kanalı türleri, proje, kullanıcı ve eklenti sayıları).</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>Özellik kullanımıyla: her sayfanın (kimlik içermeyen adres kalıbı olarak), özelliğin (moda göre arama, yerel veya uzak modelle yapay zekâ sohbeti, gezginler, etki analizi, raporlar, PDF dışa aktarma, tetikleyiciye göre dizinleme çalışmaları), MCP aracının, HTTP API alanının ve CLI komutunun ne sıklıkta kullanıldığı, gösterilen hata türleri, oturumların teması ve dili, ayrıca tür ve aralık olarak ayarlar (SSO açık veya kapalı, bildirim kanalı türleri, proje, kullanıcı ve eklenti sayıları).</value></data>
   <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>Tıklama takibi yok: tıklama konumu yok, oturum kaydı yok, tek tek işlemlerin zamanı yok, kimlik içeren adres yok.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>Kilidi aç</value></data>
@@ -4812,11 +4814,11 @@
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>SQLite veritabanı açılamıyor: {0}</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Başlatılıyor</value></data>
   <data name="WatchProblemTitle" xml:space="preserve"><value>Değişiklikler izlenmiyor.</value></data>
-  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>{0} değişiklikleri izlenemedi</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Değişiklik izleme başarısız oldu: {0}</value></data>
   <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Değişiklik izleme başarısız</value></data>
-  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>{0} değişiklikleri izlenemedi</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Değişiklik izleme başarısız oldu: {0}</value></data>
   <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} Proje izleme modunda: izleme yeniden çalışana kadar değişiklikleri almak için dizinlemeyi elle başlatın.</value></data>
-  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>'{0}' klasöründeki değişiklikler izlenemiyor: işletim sisteminin dosya izleme sınırına ulaşıldı (Linux: fs.inotify.max_user_watches ve fs.inotify.max_user_instances değerlerini artırın). İzlenene kadar değişiklikler elle başlatılan çalıştırmalarla dizinlenir.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>'{0}' klasöründeki değişiklikler izlenemiyor: işletim sisteminin dosya izleme sınırına ulaşıldı (Linux: fs.inotify.max_user_watches ve fs.inotify.max_user_instances değerlerini artırın). İzlenene kadar değişiklikler elle başlatılan çalışmalarla dizinlenir.</value></data>
   <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>'{0}' klasöründeki değişiklikler izlenemiyor: {1}</value></data>
   <data name="Svc_WatchStopped" xml:space="preserve"><value>'{0}' klasöründeki değişikliklerin izlenmesi durdu: {1}</value></data>
   <data name="TestFilePenalty" xml:space="preserve"><value>Test dosyası sıralama cezası</value></data>
@@ -5127,7 +5129,7 @@
   <data name="SetupTokenLog" xml:space="preserve"><value>hizmetin günlüğünde:</value></data>
   <data name="SetupTokenEventViewer" xml:space="preserve"><value>Windows Olay Görüntüleyicisi → Uygulama → ContextIndex</value></data>
   <data name="SetupTokenCli" xml:space="preserve"><value>ya da sunucuda yenisini oluşturun:</value></data>
-  <data name="SetupTokenValidUntil" xml:space="preserve"><value>Geçerli token {0} saatine kadar geçerlidir.</value></data>
+  <data name="SetupTokenValidUntil" xml:space="preserve"><value>Geçerli token şu zamana kadar geçerlidir: {0}.</value></data>
   <data name="SetupTokenExpiredNotice" xml:space="preserve"><value>Kurulum token'ının süresi doldu. Yenisini isteyin: konsolda ve günlükte görünür.</value></data>
   <data name="SetupTokenMissingNotice" xml:space="preserve"><value>Etkin bir kurulum token'ı yok. Bir tane isteyin: konsolda ve günlükte görünür.</value></data>
   <data name="SetupTokenIssued" xml:space="preserve"><value>Yeni bir kurulum token'ı oluşturuldu. Sunucunun konsoluna veya günlüğüne bakın; önceki token artık çalışmıyor.</value></data>
@@ -5151,7 +5153,7 @@
   <data name="RecoveryCodesFileTitle" xml:space="preserve"><value>ContextIndex kurtarma kodları</value></data>
   <data name="RecoveryCodesFileAccount" xml:space="preserve"><value>Hesap: {0}</value></data>
   <data name="RecoveryCodesFileCreated" xml:space="preserve"><value>Oluşturulma: {0}</value></data>
-  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Her kod bir kez çalışır. Parolanızı mı unuttunuz? Oturum açma sayfasında «Kurtarma kodu kullan» seçeneğini seçin; kullanıcı adınızı, bir kodu ve yeni bir parola girin. Bu kodları parolanızdan ayrı saklayın.</value></data>
+  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Her kod bir kez çalışır. Parolanızı mı unuttunuz? Oturum açma sayfasında “Kurtarma kodu kullan” seçeneğini seçin; kullanıcı adınızı, bir kodu ve yeni bir parola girin. Bu kodları parolanızdan ayrı saklayın.</value></data>
   <data name="PasswordChangedSignIn" xml:space="preserve"><value>Parolanız değiştirildi ve tüm oturumlar sonlandırıldı. Yeni parolayla oturum açın.</value></data>
   <data name="ForgotPassword" xml:space="preserve"><value>Parolanızı mı unuttunuz?</value></data>
   <data name="UseRecoveryCode" xml:space="preserve"><value>Kurtarma kodu kullan</value></data>
@@ -5173,23 +5175,23 @@
   <data name="SendResetLink" xml:space="preserve"><value>Bağlantıyı gönder</value></data>
   <data name="ForgotPasswordLocalOnly" xml:space="preserve"><value>Yalnızca e-posta adresi olan yerel hesaplar bağlantı alır. Kimlik sağlayıcı hesapları parolayı orada sıfırlar.</value></data>
   <data name="ForgotPasswordSent" xml:space="preserve"><value>Bu ad veya adres için bir hesap varsa, e-posta adresine bir bağlantı gönderdik.</value></data>
-  <data name="ForgotPasswordSentHint" xml:space="preserve"><value>Bağlantı 30 dakika geçerlidir ve bir kez çalışır. Bir şey gelmedi mi? İstenmeyen klasörünü kontrol edin veya bir kurtarma kodu kullanın.</value></data>
-  <data name="ForgotPasswordUnavailable" xml:space="preserve"><value>E-postayla sıfırlama bu sunucuda kullanılamıyor. Bir kurtarma kodu kullanın veya bir yöneticiden parolanızı sıfırlamasını isteyin.</value></data>
+  <data name="ForgotPasswordSentHint" xml:space="preserve"><value>Bağlantı 30 dakika geçerlidir ve bir kez çalışır. Bir şey gelmedi mi? İstenmeyen e-posta klasörünü kontrol edin veya bir kurtarma kodu kullanın.</value></data>
+  <data name="ForgotPasswordUnavailable" xml:space="preserve"><value>E-postayla parola sıfırlama bu sunucuda kullanılamıyor. Bir kurtarma kodu kullanın veya bir yöneticiden parolanızı sıfırlamasını isteyin.</value></data>
   <data name="ResetPasswordTitle" xml:space="preserve"><value>Yeni parola seçin</value></data>
   <data name="ResetPasswordIntro" xml:space="preserve"><value>Yeni parolayı iki kez girin. Parola kuralları geçerlidir.</value></data>
   <data name="ResetLinkInvalid" xml:space="preserve"><value>Bu bağlantı geçersiz, zaten kullanılmış veya süresi dolmuş (bağlantılar 30 dakika geçerlidir).</value></data>
   <data name="RequestNewLink" xml:space="preserve"><value>Yeni bağlantı iste</value></data>
   <data name="SetupEmailTitle" xml:space="preserve"><value>E-posta (isteğe bağlı)</value></data>
-  <data name="SetupEmailIntro" xml:space="preserve"><value>Bir SMTP sunucusuyla ContextIndex bildirimleri e-postayla gönderir ve kullanıcılar unutulan parolayı bir bağlantıyla sıfırlayabilir (oturum açma sayfasında «Parolanızı mı unuttunuz?»). Olmadan da kurtarma kodları çalışır.</value></data>
+  <data name="SetupEmailIntro" xml:space="preserve"><value>Bir SMTP sunucusuyla ContextIndex bildirimleri e-postayla gönderir ve kullanıcılar unutulan parolayı bir bağlantıyla sıfırlayabilir (oturum açma sayfasında “Parolanızı mı unuttunuz?”). Olmadan da kurtarma kodları çalışır.</value></data>
   <data name="SetupEmailPasswordHint" xml:space="preserve"><value>Bir daha gösterilmez. Kayıtlı bir parolayı korumak için boş bırakın.</value></data>
   <data name="SetupEmailYourAddress" xml:space="preserve"><value>E-posta adresiniz</value></data>
-  <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>Test iletisini alır ve hesabınıza kaydedilir (bildirimler, parola sıfırlama).</value></data>
-  <data name="SetupEmailTest" xml:space="preserve"><value>Kaydet ve test iletisi gönder</value></data>
+  <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>Test mesajını alır ve hesabınıza kaydedilir (bildirimler, parola sıfırlama).</value></data>
+  <data name="SetupEmailTest" xml:space="preserve"><value>Kaydet ve test mesajı gönder</value></data>
   <data name="SetupEmailSkip" xml:space="preserve"><value>Şimdilik atla</value></data>
   <data name="SetupEmailLater" xml:space="preserve"><value>E-postayı daha sonra istediğiniz zaman ayarlayabilirsiniz:</value></data>
   <data name="SetupEmailLaterLink" xml:space="preserve"><value>Yönetim → Bildirimler → Kanallar → E-posta</value></data>
-  <data name="SetupEmailSuccess" xml:space="preserve"><value>Test iletisi {0} adresine gönderildi. E-posta çalışıyor: bildirimler ve «Parolanızı mı unuttunuz?» kullanılabilir.</value></data>
-  <data name="SetupEmailFailed" xml:space="preserve"><value>Test iletisi gönderilemedi: {0}</value></data>
+  <data name="SetupEmailSuccess" xml:space="preserve"><value>Test mesajı {0} adresine gönderildi. E-posta çalışıyor: bildirimler ve “Parolanızı mı unuttunuz?” kullanılabilir.</value></data>
+  <data name="SetupEmailFailed" xml:space="preserve"><value>Test mesajı gönderilemedi: {0}</value></data>
   <data name="SetupEmailContinue" xml:space="preserve"><value>ContextIndex'e devam et</value></data>
   <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>E-posta olmadan unutulan parolayı sıfırlamak için tek kullanımlık kodlar.</value></data>
   <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>Hesabınız bir kimlik sağlayıcıyla oturum açar. Unutulan parolayı orada sıfırlayın; kurtarma kodları kullanılmaz.</value></data>
@@ -5199,7 +5201,7 @@
   <data name="RecoveryCodesRegenerate" xml:space="preserve"><value>Yeni kurtarma kodları oluştur</value></data>
   <data name="RecoveryCodesNewShownOnce" xml:space="preserve"><value>Yeni kurtarma kodları oluşturuldu; öncekiler artık çalışmıyor. Bunları şimdi kaydedin: yalnızca bir kez gösterilirler.</value></data>
   <data name="RecoveryCodesDone" xml:space="preserve"><value>Kaydettim</value></data>
-  <data name="EmailResetUnavailableAdmin" xml:space="preserve"><value>E-postayla sıfırlama kullanılamıyor: e-posta (SMTP) ayarlanmamış, son testi başarısız olmuş veya sıfırlama kapatılmış. Kullanıcılar kurtarma kodlarını yine de kullanabilir.</value></data>
+  <data name="EmailResetUnavailableAdmin" xml:space="preserve"><value>E-postayla parola sıfırlama kullanılamıyor: e-posta (SMTP) ayarlanmamış, son testi başarısız olmuş veya sıfırlama kapatılmış. Kullanıcılar kurtarma kodlarını yine de kullanabilir.</value></data>
   <data name="EmailResetSmtpSettings" xml:space="preserve"><value>E-posta ayarları</value></data>
   <data name="RecoveryCodesPending" xml:space="preserve"><value>Kodlar bekliyor</value></data>
   <data name="RecoveryCodesPendingHint" xml:space="preserve"><value>Kullanıcı bir sonraki oturum açışında yeni bir kurtarma kodu seti kaydeder.</value></data>
@@ -5209,12 +5211,12 @@
   <data name="RegenerateRecoveryCodesConfirm" xml:space="preserve"><value>{0} kullanıcısının mevcut kurtarma kodları hemen çalışmayı bırakır. {0} bir sonraki oturum açışında yeni bir set görür ve kaydeder.</value></data>
   <data name="RecoveryCodesRegenerated" xml:space="preserve"><value>{0} kullanıcısının kurtarma kodları geçersiz kılındı; yenileri bir sonraki oturum açışta gösterilir.</value></data>
   <data name="NtfEmailPasswordReset" xml:space="preserve"><value>E-postayla parola sıfırlama</value></data>
-  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>Oturum açma sayfasındaki «Parolanızı mı unuttunuz?» e-posta adresi olan yerel hesaplara bir bağlantı gönderir. Yalnızca geçerli ayarlarla başarılı bir test iletisinden sonra sunulur.</value></data>
+  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>Oturum açma sayfasındaki “Parolanızı mı unuttunuz?” e-posta adresi olan yerel hesaplara bir bağlantı gönderir. Yalnızca geçerli ayarlarla başarılı bir test mesajından sonra sunulur.</value></data>
   <data name="Svc_WrongCurrentPassword" xml:space="preserve"><value>Geçerli parola doğru değil.</value></data>
   <data name="Svc_RecoveryCodesLocalOnly" xml:space="preserve"><value>Kurtarma kodları yalnızca yerel hesaplar için kullanılabilir; kimlik sağlayıcı hesapları parolalarını orada sıfırlar.</value></data>
   <data name="MailSentBy" xml:space="preserve"><value>{0} üzerindeki ContextIndex tarafından gönderildi</value></data>
   <data name="MailLinkFallback" xml:space="preserve"><value>Düğme çalışmazsa bu adresi tarayıcınıza kopyalayın:</value></data>
-  <data name="MailTestReason" xml:space="preserve"><value>Bu iletiyi, bir yönetici bu adrese test iletisi gönderdiği için alıyorsunuz.</value></data>
+  <data name="MailTestReason" xml:space="preserve"><value>Bu mesajı, bir yönetici bu adrese test mesajı gönderdiği için alıyorsunuz.</value></data>
   <data name="MailResetSubject" xml:space="preserve"><value>ContextIndex parolanızı sıfırlayın</value></data>
   <data name="MailResetTitle" xml:space="preserve"><value>Parolanızı sıfırlayın</value></data>
   <data name="MailResetEyebrow" xml:space="preserve"><value>Hesap güvenliği</value></data>
@@ -5312,7 +5314,7 @@
   <data name="AuthenticatorQrLabel" xml:space="preserve"><value>Yeni kimlik doğrulayıcı anahtarının QR kodu</value></data>
   <data name="AuthenticatorManualKey" xml:space="preserve"><value>Elle giriş için anahtar</value></data>
   <data name="AuthenticatorManualDetails" xml:space="preserve"><value>Zamana dayalı, 6 hane, her 30 saniyede (SHA-1).</value></data>
-  <data name="AuthenticatorNamePlaceholder" xml:space="preserve"><value>örn. Telefon</value></data>
+  <data name="AuthenticatorNamePlaceholder" xml:space="preserve"><value>ör. Telefon</value></data>
   <data name="AuthenticatorConfirm" xml:space="preserve"><value>Onayla ve ekle</value></data>
   <data name="AuthenticatorAdd" xml:space="preserve"><value>Kimlik doğrulayıcı uygulaması ekle</value></data>
   <data name="AuthenticatorAdded" xml:space="preserve"><value>Kimlik doğrulayıcı uygulaması eklendi.</value></data>
@@ -5384,7 +5386,7 @@
   <data name="Svc_SignInEmailUnavailable" xml:space="preserve"><value>Bu sunucuda e-posta çalışmıyor, bu nedenle kodlar e-postayla gönderilemez.</value></data>
   <data name="Svc_SignInNoEmailAddress" xml:space="preserve"><value>Hesabınızın e-posta adresi yok; bir yöneticiden eklemesini isteyin.</value></data>
   <data name="Svc_SignInSmsUnavailable" xml:space="preserve"><value>Bu sunucuda SMS ayarlanmamış.</value></data>
-  <data name="Svc_SignInPhoneInvalid" xml:space="preserve"><value>Telefon numarasını uluslararası biçimde girin, örn. +41 79 123 45 67.</value></data>
+  <data name="Svc_SignInPhoneInvalid" xml:space="preserve"><value>Telefon numarasını uluslararası biçimde girin, ör. +41 79 123 45 67.</value></data>
   <data name="Svc_SignInCodeTooSoon" xml:space="preserve"><value>Az önce bir kod gönderildi. Yeni bir kod istemeden önce {0} saniye bekleyin.</value></data>
   <data name="Svc_SignInCodeTooMany" xml:space="preserve"><value>Çok fazla kod gönderildi. {0} dakika sonra yeniden deneyin.</value></data>
   <data name="Svc_SignInCodeSendFailed" xml:space="preserve"><value>Kod gönderilemedi: {0}</value></data>
@@ -5407,7 +5409,7 @@
   <data name="PasskeyWrongHost" xml:space="preserve"><value>Bu sunucunun geçiş anahtarları {0} adresine aittir. Kullanmak için ContextIndex'i bu adreste açın.</value></data>
   <data name="PasskeyNeedsHttps" xml:space="preserve"><value>Geçiş anahtarları HTTPS gerektirir (veya bu makinede http://localhost). Bir yöneticiden HTTPS'yi ayarlamasını isteyin.</value></data>
   <data name="PasskeyExplanation" xml:space="preserve"><value>Geçiş anahtarı, cihazınızın ekran kilidiyle (parmak izi, yüz veya PIN) ya da bir güvenlik anahtarıyla oturumunuzu açar. Kimlik avıyla ele geçirilemez ve parola gerektirmez.</value></data>
-  <data name="PasskeyNamePlaceholder" xml:space="preserve"><value>örn. Dizüstü bilgisayar veya YubiKey</value></data>
+  <data name="PasskeyNamePlaceholder" xml:space="preserve"><value>ör. Dizüstü bilgisayar veya YubiKey</value></data>
   <data name="PasskeyAdd" xml:space="preserve"><value>Geçiş anahtarı ekle</value></data>
   <data name="PasskeyCreate" xml:space="preserve"><value>Geçiş anahtarını oluştur</value></data>
   <data name="PasskeyAdded" xml:space="preserve"><value>Geçiş anahtarı eklendi.</value></data>
@@ -5427,7 +5429,7 @@
   <data name="SignInLinkSend" xml:space="preserve"><value>Bağlantıyı gönder</value></data>
   <data name="SignInLinkSameBrowser" xml:space="preserve"><value>Bağlantıyı bu tarayıcıda açın: bir kez, 15 dakika boyunca çalışır ve başka bir tarayıcıda çalışmaz.</value></data>
   <data name="SignInLinkSent" xml:space="preserve"><value>Bilgiler e-posta adresi olan bir hesaba aitse, oturum açma bağlantısı yolda.</value></data>
-  <data name="SignInLinkSentHint" xml:space="preserve"><value>E-postayı bu tarayıcıda açın. E-posta gelmedi mi? İstenmeyen klasörünü kontrol edin veya parolanızla oturum açın.</value></data>
+  <data name="SignInLinkSentHint" xml:space="preserve"><value>E-postayı bu tarayıcıda açın. E-posta gelmedi mi? İstenmeyen e-posta klasörünü kontrol edin veya parolanızla oturum açın.</value></data>
   <data name="SignInLinkUnavailable" xml:space="preserve"><value>Oturum açma bağlantıları bu sunucuda kullanılamıyor. Parolanızla oturum açın.</value></data>
   <data name="SignInLinkConfirmIntro" xml:space="preserve"><value>E-postanızdaki bağlantıyla oturum açmaya devam edin. Hesabınız için ikinci bir faktör ayarlıysa, sonra o istenir.</value></data>
   <data name="SignInLinkContinue" xml:space="preserve"><value>Oturum açmaya devam et</value></data>
@@ -5443,7 +5445,7 @@
   <data name="SmsCodeUnavailable" xml:space="preserve"><value>SMS ile kodlar kullanılamıyor: bu sunucuda çalışan bir SMS sağlayıcısı yok.</value></data>
   <data name="SmsWeakestHint" xml:space="preserve"><value>SMS en zayıf ikinci faktördür (SIM kartı değiştirme, araya girme). Yöneticilerin SMS'in yanında başka bir faktöre ihtiyacı vardır.</value></data>
   <data name="SmsPhoneNumber" xml:space="preserve"><value>Cep telefonu numarası</value></data>
-  <data name="SmsPhoneHint" xml:space="preserve"><value>Ülke koduyla uluslararası biçim, örn. +41 79 123 45 67.</value></data>
+  <data name="SmsPhoneHint" xml:space="preserve"><value>Ülke koduyla uluslararası biçim, ör. +41 79 123 45 67.</value></data>
   <data name="SmsProviderTitle" xml:space="preserve"><value>SMS sağlayıcısı</value></data>
   <data name="SmsProviderHint" xml:space="preserve"><value>SMS kodlarını gönderir. SMS ile kodlar ancak geçerli ayarlarla bir test SMS'i başarılı olduktan sonra sunulur.</value></data>
   <data name="SmsWeakestFactor" xml:space="preserve"><value>SMS en zayıf ikinci faktördür: numaralar ele geçirilebilir (SIM kartı değiştirme) ve mesajlar araya girilerek okunabilir. Varsayılan olarak kapalıdır ve asla yöneticilerin tek ikinci faktörü olamaz.</value></data>
