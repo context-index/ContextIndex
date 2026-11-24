@@ -37,7 +37,7 @@ public sealed record ModelPickerInfo
     public int Queued { get; init; }
     /// <summary>The place a question asked now would get in the queue (only when it would wait).</summary>
     public int? Position { get; init; }
-    /// <summary>"Thinks step by step — Think is on", "Can think step by step — Think is off", "Thinks always"; null for models that do not think.</summary>
+    /// <summary>"Thinks step by step — Think is on", "Can think step by step — Think is off", "Always thinks"; null for models that do not think.</summary>
     public string? ThinkText { get; init; }
     /// <summary><see cref="ThinkKey"/> of the model with the conversation's Think.</summary>
     public string Think { get; init; } = "none";
