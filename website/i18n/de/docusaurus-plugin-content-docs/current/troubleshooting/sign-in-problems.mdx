@@ -1,5 +1,5 @@
 ---
-title: "Probleme bei der Anmeldung"
+title: "Anmeldeprobleme"
 description: "Falsches Passwort, gesperrte Konten, vergessene Passwörter, verlorene Wiederherstellungscodes oder zweite Faktoren, Passkeys, Anmeldelinks und Codes, zu viele Versuche, Abmeldungen, Fehler bei der Unternehmensanmeldung (OIDC), das Einrichtungs-Token und abgelehnte API-Schlüssel: jede Meldung, ihre Ursache und ihre Lösung."
 ---
 
@@ -58,7 +58,7 @@ oder 8 Stunden inaktiv bist. (*Dieses Gerät merken* im zweiten Schritt überspr
 | Falsche Passwörter bis zur Sperre | 5 in Folge (eine erfolgreiche Anmeldung setzt den Zähler zurück) |
 | Dauer der Sperre | 15 Minuten |
 | Konfigurierbar | nein (fest vorgegeben) |
-| Ausnahme | Eine Anmeldung direkt auf dem Rechner selbst im Modus Local (`http://127.0.0.1:5184`, `localhost`, kein Proxy) wird nie gesperrt. Über eine Portzuordnung von Docker, einen Reverse Proxy oder von einem anderen Computer aus greift die Sperre. |
+| Ausnahme | Eine Anmeldung direkt auf dem Rechner selbst im Local-Modus (`http://127.0.0.1:5184`, `localhost`, kein Proxy) wird nie gesperrt. Über eine Portzuordnung von Docker, einen Reverse Proxy oder von einem anderen Computer aus greift die Sperre. |
 
 Solange ein Konto gesperrt ist, enden seine offenen Browsersitzungen innerhalb von etwa einer Minute, und seine OAuth-Token (entfernte MCP-Clients) werden
 abgelehnt. Seine API-Schlüssel funktionieren weiterhin.
@@ -193,7 +193,7 @@ Administratoren ändern das Limit mit `ContextIndex:RateLimiting:AuthPermitLimit
 
 :::note[Hinter einem Reverse Proxy teilen sich alle ein Limit]
 
-ContextIndex sieht die Adresse des Proxys, sofern der Proxy nicht als vertrauenswürdig eingestuft ist. Trage ihn im Modus Central unter `ContextIndex:TrustedProxies` (IP-Adressen)
+ContextIndex sieht die Adresse des Proxys, sofern der Proxy nicht als vertrauenswürdig eingestuft ist. Trage ihn im Central-Modus unter `ContextIndex:TrustedProxies` (IP-Adressen)
 oder `ContextIndex:TrustedNetworks` (CIDR) ein; andernfalls teilen sich alle Benutzer die 10 Versuche pro 5 Minuten des Proxys, und eine Sperre oder
 ein erreichtes Anfragelimit bei einem Benutzer trifft alle.
 
@@ -203,7 +203,7 @@ ein erreichtes Anfragelimit bei einem Benutzer trifft alle.
 
 | Ursache | Erklärung | Lösung |
 |---|---|---|
-| Modus Central über einfaches `http://` | Im Modus Central wird das Anmelde-Cookie nur über HTTPS gesendet. Über HTTP verwirft der Browser es, und jede Seite verlangt ohne Meldung eine erneute Anmeldung. | Verwende HTTPS (einen Reverse Proxy). Nur wenn der Proxy TLS terminiert und mit ContextIndex über einfaches HTTP kommuniziert: `ContextIndex:AllowInsecureHttp=true`. Das Serverprotokoll warnt beim Start: `Central mode is serving plain HTTP on a non-loopback address. …` |
+| Central-Modus über einfaches `http://` | Im Central-Modus wird das Anmelde-Cookie nur über HTTPS gesendet. Über HTTP verwirft der Browser es, und jede Seite verlangt ohne Meldung eine erneute Anmeldung. | Verwende HTTPS (einen Reverse Proxy). Nur wenn der Proxy TLS terminiert und mit ContextIndex über einfaches HTTP kommuniziert: `ContextIndex:AllowInsecureHttp=true`. Das Serverprotokoll warnt beim Start: `Central mode is serving plain HTTP on a non-loopback address. …` |
 | Der Proxy ist nicht als vertrauenswürdig eingestuft | ContextIndex erkennt nicht, dass die ursprüngliche Anfrage HTTPS verwendet hat. | Setze `ContextIndex:TrustedProxies` oder `TrustedNetworks` und lasse den Proxy `X-Forwarded-Proto` senden. |
 | Cookies blockiert | Der Browser oder eine Erweiterung blockiert Cookies für diese Website. | Erlaube Cookies für die ContextIndex-Adresse. |
 | Der Schlüsselbund hat sich geändert | Die Cookies werden mit dem Schlüsselbund in `<data>/keys` verschlüsselt. Ein verlorener oder ersetzter Schlüsselbund, ein anderes Datenverzeichnis, ein fehlendes Docker-Volume, ein anderes Windows-Konto oder ein geändertes Zertifikat macht jedes Cookie ungültig. | Melde dich erneut an. Sichere den Schlüsselbund mit deinen Backups und führe ContextIndex unter demselben Konto aus. |
@@ -224,9 +224,9 @@ Formulare, die in einem anderen Tab geöffnet waren, schlagen dann einmal fehl; 
 
 ## *400 Bad Request* oder *Invalid Hostname* {#400-bad-request-or-invalid-hostname}
 
-Im **Modus Local** akzeptiert ContextIndex nur die Hostnamen `localhost`, `127.0.0.1` und `[::1]` (Schutz vor DNS-Rebinding).
+Im **Local-Modus** akzeptiert ContextIndex nur die Hostnamen `localhost`, `127.0.0.1` und `[::1]` (Schutz vor DNS-Rebinding).
 Ein Aufruf als `http://mypc:5184` oder über einen anderen Namen führt zu HTTP 400. Verwende `http://127.0.0.1:5184` oder setze `AllowedHosts` auf die
-Namen, die du verwendest (`localhost;127.0.0.1;mypc.lan`). Setze `AllowedHosts` im Modus Central auf den öffentlichen Namen.
+Namen, die du verwendest (`localhost;127.0.0.1;mypc.lan`). Setze `AllowedHosts` im Central-Modus auf den öffentlichen Namen.
 
 ## Unternehmensanmeldung (OIDC) {#company-sign-in-oidc}
 
@@ -238,7 +238,7 @@ Audit**) und im Serverprotokoll:
 | Audit-Aktion und Detail | Ursache | Lösung |
 |---|---|---|
 | `login.external-denied`, "the identity provider returned access_denied" | Der Benutzer hat abgebrochen, oder der Identitätsanbieter hat den Benutzer abgewiesen (der Anwendung nicht zugewiesen). | Weise den Benutzer beim Identitätsanbieter der Anwendung zu. |
-| `login.external-failed` (Protokoll: `External sign-in failed`) | Ein Fehler des Identitätsanbieters oder des Protokolls: ein falsches Client-Geheimnis, eine dem Anbieter unbekannte Umleitungs-URI, ein abgelaufener oder wiederverwendeter Anmeldeversuch, der Anbieter ist vom Server aus nicht erreichbar. | Prüfe `Authority`, `ClientId`, `ClientSecret`; registriere `https://<host>/signin-oidc` als Umleitungs-URI; stelle sicher, dass der Server den Anbieter über HTTPS erreicht. Hinter einem Proxy wird die Umleitungs-URI aus dem weitergeleiteten Host und Schema gebildet: konfiguriere den Proxy als vertrauenswürdig (`TrustedProxies`). |
+| `login.external-failed` (Protokoll: `External sign-in failed`) | Ein Fehler des Identitätsanbieters oder des Protokolls: ein falsches Client-Geheimnis, eine dem Anbieter unbekannte Weiterleitungs-URI, ein abgelaufener oder wiederverwendeter Anmeldeversuch, der Anbieter ist vom Server aus nicht erreichbar. | Prüfe `Authority`, `ClientId`, `ClientSecret`; registriere `https://<host>/signin-oidc` als Weiterleitungs-URI; stelle sicher, dass der Server den Anbieter über HTTPS erreicht. Hinter einem Proxy wird die Weiterleitungs-URI aus dem weitergeleiteten Host und Schema gebildet: Konfiguriere den Proxy als vertrauenswürdig (`TrustedProxies`). |
 | `login.external-rejected`, "auto-provisioning disabled" | Der Benutzer hat noch kein ContextIndex-Konto, und `AutoProvisionUsers` ist `false`. | Lass den Benutzer sich einmal mit aktivierter automatischer Bereitstellung anmelden, oder aktiviere diese. |
 | `login.external-rejected`, "user disabled" | Das Konto existiert, ist aber in ContextIndex deaktiviert. | Aktiviere es unter Benutzer & Zugriff. |
 | Kein Audit-Eintrag | Der Identitätsanbieter hat keinen Subject-Claim (`sub`) gesendet. | Konfiguriere den Anbieter so, dass er `sub` sendet (Standard in OpenID Connect). |
@@ -269,7 +269,7 @@ Alle Felder und Meldungen der Einrichtung: [Ersteinrichtung](../getting-started/
 
 ## API-Schlüssel und MCP-Clients werden abgewiesen {#api-keys-and-mcp-clients-are-refused}
 
-Agenten und Skripte verwenden die Anmeldeseite nicht; sie senden einen API-Schlüssel oder ein OAuth-Token. Ihre Fehler:
+Agenten und Skripte verwenden die Anmeldeseite nicht; sie senden einen API-Schlüssel oder ein OAuth-Token. Die Fehler:
 
 | Antwort | Ursache | Lösung |
 |---|---|---|
@@ -284,7 +284,7 @@ Der lokale MCP-Server (`contextindex mcp`) benötigt keinen Schlüssel: Er liest
 
 ## Verwandte Seiten {#related-pages}
 
-- [Benutzer und Zugriff](../administration/users-and-access)
+- [Benutzer & Zugriff](../administration/users-and-access)
 - [Single Sign-on](../administration/single-sign-on)
 - [contextindex reset-password und unlock](../cli/users)
 - [Anmeldung und Kontosicherheit](../user-guide/signing-in)

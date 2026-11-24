@@ -1,6 +1,6 @@
 ---
 title: API-Schlüssel
-description: Die API-Schlüssel-Endpunkte der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+description: Die API-Schlüssel-Endpunkte der ContextIndex-HTTP-API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
 toc_max_heading_level: 2
 ---
 
@@ -25,24 +25,24 @@ API-Schlüssel des aufrufenden Benutzers auflisten (Administratoren: alle Schlü
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `all` | Abfrage | boolescher Wert | nein | `false` | Administratoren: Schlüssel aller Benutzer auflisten statt nur deine eigenen. |
+| `all` | Abfrage | boolesch | nein | `false` | Administratoren: Schlüssel aller Benutzer auflisten statt nur deine eigenen. |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`ApiKeyResponse`](#schema-apikeyresponse) |
-| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
 **Beispiel**
 
@@ -60,13 +60,13 @@ Einen API-Schlüssel mit reinem Lesezugriff erstellen. Der geheime Schlüsselwer
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei Verwendung der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte: `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Anfragen, die den Zustand ändern, müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -91,11 +91,11 @@ Beispiel (Schlüssel für eine CI-Pipeline, ein Projekt, 90 Tage):
 | Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`CreatedApiKeyResponse`](#schema-createdapikeyresponse) |
-| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
 **Beispiel**
 
@@ -117,25 +117,25 @@ Einen API-Schlüssel sofort widerrufen.
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei Verwendung der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID des API-Schlüssels (ID in der Schlüsselliste; nicht der geheime Schlüsselwert). |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte: `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Anfragen, die den Zustand ändern, müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | No Content | Kein Inhalt |
-| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
 **Beispiel**
 

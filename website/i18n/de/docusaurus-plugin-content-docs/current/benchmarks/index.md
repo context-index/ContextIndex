@@ -3,7 +3,7 @@ title: "Benchmarks"
 description: "Leistung bei Indizierung, Suche und lokaler KI (folgt)."
 ---
 
-:::info[Diese Seite wird erstellt]
+:::info[Diese Seite wird derzeit geschrieben]
 
 Diese Seite ist Teil des Dokumentationsplans und wird in einem späteren Schritt fertiggestellt.
 

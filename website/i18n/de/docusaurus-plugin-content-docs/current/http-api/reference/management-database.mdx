@@ -1,6 +1,6 @@
 ---
 title: Verwaltungsdatenbank
-description: Die Endpunkte der Verwaltungsdatenbank der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+description: Die Endpunkte der Verwaltungsdatenbank der ContextIndex-HTTP-API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
 toc_max_heading_level: 2
 ---
 
@@ -25,7 +25,7 @@ Die verwendete Verwaltungsdatenbank und eine gespeicherte Auswahl, die auf einen
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
@@ -57,13 +57,13 @@ success=false mit canCreateDatabases=false und privilege (die Korrektur ALTER RO
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, zulässiger Wert: `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -106,7 +106,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/database/selection` {#put-admin-database-selection}
 
-Wähle die Verwaltungsdatenbank aus (wird nach einem Neustart wirksam; die neue Datenbank ist zunächst leer, es wird nichts migriert).
+Die Verwaltungsdatenbank auswählen (wird nach einem Neustart wirksam; die neue Datenbank ist zunächst leer, es wird nichts migriert).
 
 Benutzer, Einstellungen, API-Schlüssel, Projekte und Verlauf werden nicht verschoben. Eine PostgreSQL-Rolle, die keine Datenbanken erstellen kann, wird mit 409 und dem Code create-database-privilege-missing abgelehnt; 409 wird auch zurückgegeben, wenn die Datenbank durch die Konfiguration festgelegt ist.
 
@@ -115,13 +115,13 @@ Benutzer, Einstellungen, API-Schlüssel, Projekte und Verlauf werden nicht versc
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, zulässiger Wert: `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 

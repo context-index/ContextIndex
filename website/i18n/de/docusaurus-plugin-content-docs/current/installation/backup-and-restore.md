@@ -184,7 +184,7 @@ Sicherung mit `--management-only` wieder her und starte dann ContextIndex.
 2. Stelle das Datenverzeichnis wie oben beschrieben im Datenverzeichnis des neuen Rechners wieder her (oder setze `ContextIndex__DataDirectory` auf den wiederhergestellten
    Ordner).
 3. Stelle deine Konfiguration (Umgebungsvariablen, `.env`) und unter Linux und macOS das PFX-Zertifikat des Schlüsselbunds wieder her.
-4. Prüfe die **Quellordner**: Ihre Pfade sind so gespeichert, wie sie auf dem alten Rechner waren. Falls die Quellen jetzt woanders liegen, ändere die
+4. Prüfe die **Quellordner**: Deren Pfade sind so gespeichert, wie sie auf dem alten Rechner waren. Falls die Quellen jetzt woanders liegen, ändere die
    Ordnerpfade in den Projekten (nur für Administratoren) und indiziere anschliessend.
 
 :::warning[Windows: Der Schlüsselbund gehört zum Konto]
@@ -206,7 +206,7 @@ noch nie wiederhergestellt wurde, ist eine Hoffnung, keine Sicherung.
 contextindex info --data /tmp/ci-restore-test     # after copying a backup into /tmp/ci-restore-test
 ```
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Upgrade](./upgrading)
 - [contextindex backup](../cli/backup)

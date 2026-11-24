@@ -14,7 +14,7 @@ contextindex projects remove <id>
 ```
 
 `contextindex projects` ohne Unterbefehl entspricht `projects list`. Jeder andere Unterbefehl schlägt mit
-<span class="ci-msg">error: Unknown projects sub-command. Use list, add or remove.</span> fehl (Exit-Code `2`).
+<span class="ci-msg">error: Unknown projects sub-command. Use list, add or remove.</span> fehl (Exitcode `2`).
 
 ## projects list {#projects-list}
 
@@ -28,7 +28,7 @@ shop  Shop system  (enabled, Inherit)
 
 Zeile 1: ID, Name, `enabled` oder `disabled` und der Zeitplan (`Inherit`, `Manual`, `Interval` oder `Watch`). Für jeden Ordner: Name, Pfad,
 Art (`Documentation`, `Code`, `Mixed`), Git-Modus (`Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`), die Ref, falls eine festgelegt ist,
-und bei einem Remote-Spiegel dessen Remote-URL. Keine Projekte: keine Ausgabe, Exit-Code `0`.
+und bei einem Remote-Spiegel dessen Remote-URL. Keine Projekte: keine Ausgabe, Exitcode `0`.
 
 ## projects add {#projects-add}
 
@@ -75,7 +75,7 @@ Bei Erfolg: <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; fol
 ### Validierungsmeldungen {#validation-messages}
 
 Validierungsfehler beginnen mit <span class="ci-msg">error: Validation failed:</span>, gefolgt von `field: message`-Paaren, getrennt durch
-`;`. Exit-Code `2`.
+`;`. Exitcode `2`.
 
 | Meldung | Ursache |
 |---|---|
@@ -103,7 +103,7 @@ Weitere Fehler:
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | Ein Bestandteil kommt zweimal vor. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': unknown part '&lt;key&gt;='. Use kind=, ref=, remote=, scope= or git= (…).</span> | Ein falsch geschriebener Bestandteil. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;value&gt;' is not a valid kind= value. Use one of: documentation, code, mixed.</span> | Ein unbekannter `kind=`-Wert; dasselbe gilt für `scope=` (`local, approved`) und `git=` (`Auto, WorkingTree, Ref, RemoteMirror, None`). |
-| Eine Meldung zur Quellrichtlinie, zum Beispiel <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | Der Pfad liegt ausserhalb der erlaubten Quellstammverzeichnisse (`ContextIndex__AllowedSourceRoots__*`), ist ein Gerätepfad, eine ungültige Verknüpfung oder das Datenverzeichnis selbst, oder der Remote-Host ist nicht erlaubt (`ContextIndex__Git__AllowedRemoteHosts__*`). Die Meldung nennt den Konfigurationseintrag, der den Zugriff erlauben würde. Siehe [Sicherheitshärtung](../administration/security-hardening.md). |
+| Eine Meldung zur Quellrichtlinie, zum Beispiel <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | Der Pfad liegt ausserhalb der erlaubten Quell-Stammordner (`ContextIndex__AllowedSourceRoots__*`), ist ein Gerätepfad, eine ungültige Verknüpfung oder das Datenverzeichnis selbst, oder der Remote-Host ist nicht erlaubt (`ContextIndex__Git__AllowedRemoteHosts__*`). Die Meldung nennt den Konfigurationseintrag, der den Zugriff erlauben würde. Siehe [Sicherheitshärtung](../administration/security-hardening.md). |
 
 ## projects remove {#projects-remove}
 
@@ -150,8 +150,8 @@ Docker (Pfade wie im Container eingebunden):
 docker compose exec contextindex contextindex projects add shop --folder "docs=/sources/shop;kind=mixed"
 ```
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Projekte](../user-guide/projects.mdx) im Benutzerhandbuch: alle Projekteinstellungen.
 - [contextindex index](./index-command.md).
-- [CLI-Referenz](./index.md): Konfiguration und Exit-Codes.
+- [CLI-Referenz](./index.md): Konfiguration und Exitcodes.

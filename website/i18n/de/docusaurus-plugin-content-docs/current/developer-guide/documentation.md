@@ -69,7 +69,7 @@ ihrer Ursache und ihrer Lösung, verständlich für Benutzer und neue Entwickler
   Seite Komponenten importiert (die Screenshots), andernfalls `.md`.
 - **Eine Seite pro Ansicht** im Benutzerhandbuch, in der Reihenfolge der Produktnavigation: wozu die Ansicht dient und wo sie zu finden ist, ein
   Screenshot mit nummerierten Markierungen, eine nummerierte Liste, die jede Nummer erklärt, danach Details, Einstellungen, Meldungen und Lösungen,
-  Anwendungsfälle und verwandte Seiten. Referenzseiten (CLI, MCP, HTTP API) folgen dem Code: jeder Befehl, jede Option, jedes Tool und jeder Fehler.
+  Anwendungsfälle und verwandte Seiten. Referenzseiten (CLI, MCP, HTTP-API) folgen dem Code: jeder Befehl, jede Option, jedes Tool und jeder Fehler.
 - **Zitiere das Produkt exakt.** Beschriftungen stammen aus `src/ContextIndex.Web/Resources/SharedResource.resx` (die englischen Texte), Meldungen
   aus dem Code (`ServiceMessages.cs`, den Ressourcendateien, den Ausnahmen). Kennzeichne Beschriftungen der Benutzeroberfläche mit `<span class="ci-ui">…</span>`
   und zitierte Meldungen mit `<span class="ci-msg">…</span>`. Erfinde niemals Verhalten, Grenzen, Standardwerte oder Meldungen: Prüfe alles in
@@ -246,5 +246,5 @@ prüfe die Seiten im hellen und dunklen Modus sowie auf Arabisch.
 
 - [Designsystem](./design-system.md): die Token, Schriftarten und Marke des Produkts, die die Website wiederverwendet.
 - [Lokalisierung](./localization.md): die Übersetzungen des Produkts.
-- [Mitwirken und Veröffentlichungen](./contributing.md).
+- [Mitwirken und Releases](./contributing.md).
 - [Beispielprojekte](../about/example-projects.md).

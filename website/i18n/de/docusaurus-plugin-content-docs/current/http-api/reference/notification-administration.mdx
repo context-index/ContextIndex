@@ -1,6 +1,6 @@
 ---
 title: Verwaltung von Benachrichtigungen
-description: Die Endpunkte zur Verwaltung von Benachrichtigungen der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+description: Die Endpunkte zur Verwaltung von Benachrichtigungen der ContextIndex-HTTP-API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
 toc_max_heading_level: 2
 ---
 
@@ -37,7 +37,7 @@ Kanaleinstellungen (geheime Werte nur als hasSmtpPassword/hasTelegramToken), die
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
@@ -45,7 +45,7 @@ Kanaleinstellungen (geheime Werte nur als hasSmtpPassword/hasTelegramToken), die
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationAdminView`](#schema-notificationadminview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -66,13 +66,13 @@ Kanäle, Zustellungsregeln, Kanalrichtlinien und die Ereignistypmatrix speichern
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -120,7 +120,7 @@ Beispiel (Standardwerte (gespeicherte geheime Werte werden beibehalten)):
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationAdminView`](#schema-notificationadminview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -145,13 +145,13 @@ Eine Test-E-Mail mit den gespeicherten SMTP-Einstellungen senden (Standardempfä
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (optional)
 
@@ -174,7 +174,7 @@ Beispiel (Test-E-Mail an eine Adresse):
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -199,13 +199,13 @@ Das Bot-Token prüfen (getMe) und eine Testnachricht an eine Chat-ID senden (Sta
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (optional)
 
@@ -228,7 +228,7 @@ Beispiel (Test-E-Mail an eine Adresse):
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -252,7 +252,7 @@ System-Webhooks (niemals die URL oder geheime Werte).
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
@@ -260,7 +260,7 @@ System-Webhooks (niemals die URL oder geheime Werte).
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`WebhookView`](#schema-webhookview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -281,13 +281,13 @@ Einen System-Webhook hinzufügen (URL wird anhand der SSRF-Regeln geprüft; URL 
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -295,7 +295,7 @@ Einen System-Webhook hinzufügen (URL wird anhand der SSRF-Regeln geprüft; URL 
 |---|---|
 | `application/json` | [`WebhookRequest`](#schema-webhookrequest) |
 
-Beispiel (Microsoft Teams-Kanal, Warnungen und Fehler):
+Beispiel (Microsoft-Teams-Kanal, Warnungen und Fehler):
 
 ```json
 {
@@ -317,7 +317,7 @@ Beispiel (Microsoft Teams-Kanal, Warnungen und Fehler):
 |---|---|---|
 | `201` | Erstellt | `application/json`: [`WebhookView`](#schema-webhookview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -341,7 +341,7 @@ Ein einzelner System-Webhook (niemals die URL oder geheime Werte); die Location 
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
@@ -355,7 +355,7 @@ Ein einzelner System-Webhook (niemals die URL oder geheime Werte); die Location 
 |---|---|---|
 | `200` | OK | `application/json`: [`WebhookView`](#schema-webhookview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -376,14 +376,14 @@ Einen System-Webhook ändern (url null behält die URL bei; geheime Werte: null 
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID des System-Webhooks. |
-| `X-Requested-With` | Header | Zeichenfolge, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -391,7 +391,7 @@ Einen System-Webhook ändern (url null behält die URL bei; geheime Werte: null 
 |---|---|
 | `application/json` | [`WebhookRequest`](#schema-webhookrequest) |
 
-Beispiel (Microsoft Teams-Kanal, Warnungen und Fehler):
+Beispiel (Microsoft-Teams-Kanal, Warnungen und Fehler):
 
 ```json
 {
@@ -413,7 +413,7 @@ Beispiel (Microsoft Teams-Kanal, Warnungen und Fehler):
 |---|---|---|
 | `200` | OK | `application/json`: [`WebhookView`](#schema-webhookview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -438,22 +438,22 @@ Einen System-Webhook entfernen.
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID des System-Webhooks. |
-| `X-Requested-With` | Header | Zeichenfolge, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Inhalt |
+| `204` | Kein Inhalt | Kein Antwortinhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -469,7 +469,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/notifications/webhooks/{id}/test` {#post-admin-notifications-webhooks-id-test}
 
-Sende jetzt eine Testnachricht an einen System-Webhook.
+Jetzt eine Testnachricht an einen System-Webhook senden.
 
 | | |
 |---|---|
@@ -487,14 +487,14 @@ Sende jetzt eine Testnachricht an einen System-Webhook.
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
-| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
 **Beispiel**
 
@@ -507,7 +507,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/deliveries` {#get-admin-notifications-deliveries}
 
-Zustellungsprotokoll, neueste Einträge zuerst (Status, Versuche, bereinigter Fehler; niemals geheime Nachrichteninhalte). Seitenweise Abfrage mit ?before=&lt;nextBeforeId>.
+Zustellungsprotokoll, neueste Einträge zuerst (Status, Versuche, bereinigter Fehler; niemals geheime Werte aus Nachrichten). Seitenweise abrufen mit ?before=&lt;nextBeforeId>.
 
 | | |
 |---|---|
@@ -528,14 +528,14 @@ Zustellungsprotokoll, neueste Einträge zuerst (Status, Versuche, bereinigter Fe
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`DeliveryPage`](#schema-deliverypage) |
-| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
 **Beispiel**
 
@@ -546,7 +546,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/notifications/deliveries/{id}/retry` {#post-admin-notifications-deliveries-id-retry}
 
-Reihe eine fehlgeschlagene oder unterdrückte Zustellung erneut ein (wird im Audit-Protokoll erfasst).
+Eine fehlgeschlagene oder unterdrückte Zustellung erneut einreihen (im Audit-Protokoll erfasst).
 
 | | |
 |---|---|
@@ -564,14 +564,14 @@ Reihe eine fehlgeschlagene oder unterdrückte Zustellung erneut ein (wird im Aud
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`DeliveryView`](#schema-deliveryview) |
-| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
 **Beispiel**
 
@@ -594,14 +594,14 @@ Benutzer mit einem verbundenen Telegram-Chat.
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`TelegramRecipientView`](#schema-telegramrecipientview) |
-| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
 **Beispiel**
 
@@ -612,7 +612,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/notifications/users/{userId}/telegram` {#put-admin-notifications-users-userid-telegram}
 
-Setze die vom Administrator verifizierte Telegram-Chat-ID eines Benutzers (oder entferne sie mit null; wird im Audit-Protokoll erfasst).
+Die vom Administrator verifizierte Telegram-Chat-ID eines Benutzers setzen (oder mit null entfernen) (im Audit-Protokoll erfasst).
 
 | | |
 |---|---|
@@ -644,14 +644,14 @@ Beispiel (Chat-ID setzen):
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | No Content | Kein Antwortinhalt |
-| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
 **Beispiel**
 

@@ -1,14 +1,14 @@
 ---
 title: "Datenbankmigrationen"
-description: "Die beiden Schemas (Verwaltung und Wissen), EF Core-Migrationen für SQLite und PostgreSQL, der erfasste Migrationsverlauf, Upgrade-Schritte des Wissensschemas, die Zuständigkeit für Migrationen und die Regeln für Schemaänderungen."
+description: "Die beiden Schemas (Verwaltung und Wissen), EF-Core-Migrationen für SQLite und PostgreSQL, der erfasste Migrationsverlauf, Upgrade-Schritte des Wissensschemas, die Zuständigkeit für Migrationen und die Regeln für Schemaänderungen."
 ---
 
 ContextIndex hat **zwei Schemas**, und beide existieren für **zwei Provider** (SQLite und PostgreSQL). Diese Seite richtet sich an Mitwirkende, die
-eines davon ändern. Wie Betreiber ein Upgrade durchführen, steht unter [Upgrades](../installation/upgrading.md) und [`contextindex migrate`](../cli/migrate.md).
+eines davon ändern. Wie Betreiber ein Upgrade durchführen, steht unter [Upgrade](../installation/upgrading.md) und [`contextindex migrate`](../cli/migrate.md).
 
 | Schema | Speicherort | Versioniert durch | Code |
 |---|---|---|---|
-| **Verwaltungsschema** | Die Verwaltungsdatenbank (Benutzer, Projekte, Läufe, Einstellungen, OAuth, Audit, …) | EF Core-Migrationen, ein Satz pro Provider | `src/ContextIndex.Infrastructure/Persistence` (`ContextIndexDbContext`), `src/ContextIndex.Infrastructure.Sqlite/Migrations`, `src/ContextIndex.Infrastructure.PostgreSql/Migrations` |
+| **Verwaltungsschema** | Die Verwaltungsdatenbank (Benutzer, Projekte, Läufe, Einstellungen, OAuth, Audit, …) | EF-Core-Migrationen, ein Satz pro Provider | `src/ContextIndex.Infrastructure/Persistence` (`ContextIndexDbContext`), `src/ContextIndex.Infrastructure.Sqlite/Migrations`, `src/ContextIndex.Infrastructure.PostgreSql/Migrations` |
 | **Wissensschema** | Jede Projektdatenbank und die gemeinsam genutzten `kn_*`-Tabellen der Verwaltungsdatenbank | `kn_meta.schema_version` und Upgrade-Schritte | `SqliteKnowledgeSchema`, `PostgresKnowledgeSchema`, ihre `…KnowledgeSchemaManager`, `KnowledgeSchemaVersion` (`src/ContextIndex.Infrastructure/Storage/ProjectStorageProvisioner.cs`) |
 
 Aktuell ist Version 1 des Wissensschemas; es gibt noch keinen Upgrade-Schritt für das Wissensschema. Der Mechanismus wird in Tests mit einem Testschritt
@@ -38,9 +38,9 @@ So läuft ein Upgrade ab:
 3. SQLite: Eine konsistente Kopie wird mit `VACUUM INTO` zusammen mit `keys/` und `database.json` nach
    `<backups>/<timestamp>-pre-upgrade-<version>/` geschrieben (zunächst als `.partial`, nach der Verifizierung mit `PRAGMA integrity_check` und einem
    Vergleich des Migrationsverlaufs umbenannt). **Ohne verifizierte Sicherung wird das Upgrade nicht ausgeführt.**
-4. Eine EF Core-Migrationssperre, die eine abgebrochene Migration hinterlassen hat (`__EFMigrationsLock`), wird entfernt; das ist sicher, weil Schritt 2 nachweist, dass
+4. Eine EF-Core-Migrationssperre, die eine abgebrochene Migration hinterlassen hat (`__EFMigrationsLock`), wird entfernt; das ist sicher, weil Schritt 2 nachweist, dass
    keine andere Migration läuft.
-5. Die EF Core-Migrationen werden angewendet, jede in einer eigenen Transaktion, und das Ergebnis wird geprüft.
+5. Die EF-Core-Migrationen werden angewendet, jede in einer eigenen Transaktion, und das Ergebnis wird geprüft.
 
 Für Wissensdatenbanken gelten beim Öffnen dieselben Regeln: Eine neuere oder ungültige `kn_meta.schema_version` macht nur das betreffende Projekt
 nicht verfügbar (Suchvorgänge führen es in `failedProjects` auf; die Datenbank wird nie verändert). Ein Upgrade einer älteren Version wird nur vom Webhost oder von
@@ -53,7 +53,7 @@ Die Konfigurationsschlüssel (`ContextIndex:Database:Migrations:AutomaticUpgrade
 
 ## Eine Migration zum Verwaltungsschema hinzufügen {#adding-a-migration}
 
-Jede Änderung am EF Core-Modell erfordert eine Migration für **beide** Provider. Jedes Provider-Projekt enthält seine eigene Factory für die Entwurfszeit
+Jede Änderung am EF-Core-Modell erfordert eine Migration für **beide** Provider. Jedes Provider-Projekt enthält seine eigene Factory für die Entwurfszeit
 (`SqliteDesignTimeFactory`, `PostgreSqlDesignTimeFactory`), daher ist das Provider-Projekt auch das Startprojekt, und zum Erstellen einer Migration
 wird keine Datenbank benötigt.
 
@@ -104,12 +104,12 @@ Die Meldungen des Tests und ihre Bedeutung:
 | Meldung | Ursache | Lösung |
 |---|---|---|
 | <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | Für eine Migration ist noch kein Hash erfasst. | Erfasse ihn wie oben beschrieben und committe die Datei. |
-| <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | Eine veröffentlichte Migration wurde bearbeitet, oder ein EF Core-Update erzeugt anderes SQL. | Mache die Bearbeitung rückgängig und füge eine neue Migration hinzu. Prüfe nach einem EF Core-Update den SQL-Unterschied, bevor du den Verlauf erneut erfasst. |
+| <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | Eine veröffentlichte Migration wurde bearbeitet, oder ein EF-Core-Update erzeugt anderes SQL. | Mache die Bearbeitung rückgängig und füge eine neue Migration hinzu. Prüfe nach einem EF-Core-Update den SQL-Unterschied, bevor du den Verlauf erneut erfasst. |
 | <span class="ci-msg">The released migration … no longer exists. Released migrations must never be removed.</span> | Eine veröffentlichte Migration wurde gelöscht oder umbenannt. | Stelle sie wieder her. |
 
-Die interne Verwaltung von EF Core ist nicht Teil des Vergleichs: Das Skript, das `__EFMigrationsHistory` erstellt, und die in die Verlaufszeile geschriebene EF Core-Version
+Die interne Verwaltung von EF Core ist nicht Teil des Vergleichs: Das Skript, das `__EFMigrationsHistory` erstellt, und die in die Verlaufszeile geschriebene EF-Core-Version
 werden auf die Form normalisiert, mit der die Einträge erfasst wurden (EF Core 10.0.15). Dadurch bleiben die
-Einträge bei einem EF Core-Update gültig, während jede Änderung am eigenen SQL einer Migration weiterhin zum Fehlschlag führt. (Npgsql 11 sichert die Anweisung für die Verlaufstabelle mit einem `DO`-Block ab;
+Einträge bei einem EF-Core-Update gültig, während jede Änderung am eigenen SQL einer Migration weiterhin zum Fehlschlag führt. (Npgsql 11 sichert die Anweisung für die Verlaufstabelle mit einem `DO`-Block ab;
 bestehende Datenbanken haben die Tabelle bereits.)
 
 Dieselbe Testklasse prüft, ob die unveränderlich festgeschriebene Wissens-DDL der Version 1 (`SqliteKnowledgeSchema.V1`, `PostgresKnowledgeSchema.V1`,
@@ -118,7 +118,7 @@ Kopie enthalten und ob beide Provider bei `KnowledgeSchemaVersion.Current` und d
 
 ## Das Wissensschema ändern {#changing-the-knowledge-schema}
 
-Das Wissensschema besteht aus reinem providerspezifischem SQL und ist kein EF Core-Modell:
+Das Wissensschema besteht aus reinem providerspezifischem SQL und ist kein EF-Core-Modell:
 
 1. Ändere niemals `SqliteKnowledgeSchema.V1` oder `PostgresKnowledgeSchema.V1` (unveränderlich festgeschrieben, durch Hash-Tests geprüft).
 2. Füge einen `KnowledgeSchemaStep(FromVersion, Sql)` zu `SqliteKnowledgeSchema.Steps` **und** zu `PostgresKnowledgeSchema.Steps` hinzu (der Schritt am
@@ -131,7 +131,7 @@ Testschritt: Ablehnung neuerer und ungültiger Versionen, die zuständigen Proze
 
 ## Die Richtlinie für Schemaänderungen {#policy}
 
-- **Bearbeite, benenne, ordne oder lösche niemals eine veröffentlichte Migration um.** Füge eine neue hinzu.
+- **Veröffentlichte Migrationen werden niemals bearbeitet, umbenannt, umsortiert oder gelöscht.** Füge eine neue hinzu.
 - **Migrationen dürfen nicht auf Code verweisen, der sich später ändern kann.** Kopiere SQL in die Migration, wie es `KnowledgeSchemaV1` mit seiner
   Konstante `FrozenV1` tut; rufe aus einer Migration weder die aktuellen Schemaklassen noch das aktuelle EF-Modell auf.
 - **Bevorzuge additive, abwärtskompatible Änderungen** (neue Tabellen, Spalten, die NULL zulassen), damit ein schrittweises Update (alte und neue Instanzen kurzzeitig an derselben
@@ -140,9 +140,9 @@ Testschritt: Ablehnung neuerer und ungültiger Versionen, die zuständigen Proze
 - **Datenmigrationen müssen idempotent sein** und dürfen nicht vom aktuellen EF-Modell abhängen.
 - **Beide Provider, immer.** Eine Änderung nur für einen Provider ist ein Fehler; die PostgreSQL-Tests laufen in CI.
 - **Versionsregeln.** Neue Migrationen sind in einer MINOR-Version zulässig; eine PATCH-Version darf nur dann eine Migration enthalten, wenn sie Daten- oder
-  Schemaprobleme behebt ([Mitwirken und Veröffentlichungen](./contributing.md#versioning)).
+  Schemaprobleme behebt ([Mitwirken und Releases](./contributing.md#versioning)).
 - **Keine Downgrades.** Jeder Host lehnt eine Datenbank mit Migrationen oder einer Version des Wissensschemas ab, die er nicht kennt. Ein Zurücksetzen bedeutet,
-  die vor dem Upgrade erstellte Sicherung wiederherzustellen ([Upgrades](../installation/upgrading.md)).
+  die vor dem Upgrade erstellte Sicherung wiederherzustellen ([Upgrade](../installation/upgrading.md)).
 
 ## Upgrades testen {#testing-upgrades}
 
@@ -160,6 +160,6 @@ sie anschliessend.
 ## Verwandte Seiten {#related-pages}
 
 - [`contextindex migrate`](../cli/migrate.md) und [`contextindex backup`](../cli/backup.md)
-- [Upgrades](../installation/upgrading.md)
+- [Upgrade](../installation/upgrading.md)
 - [Architektur: Speicherung](./architecture.md#storage)
 - [Tests](./testing.md)

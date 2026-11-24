@@ -1,6 +1,6 @@
 ---
 title: Protokolle
-description: Die Protokoll-Endpunkte der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+description: Die Protokoll-Endpunkte der ContextIndex-HTTP-API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
 toc_max_heading_level: 2
 ---
 
@@ -31,25 +31,25 @@ Gespeicherte Protokolleinträge durchsuchen, neueste zuerst (next: der Cursor de
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `stream` | query | string, einer von `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Zulässige Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
-| `text` | query | string | nein |  | Volltext: Einträge, deren Meldung, Ausnahme, Kategorie oder Werte diesen Text enthalten (ohne Beachtung der Gross-/Kleinschreibung). |
-| `minLevel` | query | string, einer von `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | nein |  | Niedrigste Stufe der Einträge.<br/>Zulässige Werte:<br/>- `Trace`: Alles<br/>- `Debug`: Debug und höher<br/>- `Information`: Information und höher<br/>- `Warning`: Warnungen und Fehler<br/>- `Error`: Fehler<br/>- `Critical`: Nur kritische Fehler |
-| `from` | query | string (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | query | string (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
-| `category` | query | string | nein |  | Nur Einträge, deren Kategorie mit diesem Text beginnt. |
-| `traceId` | query | string | nein |  | Nur Einträge dieses Traces (W3C-Trace-ID): alles, was eine Anfrage protokolliert hat. |
-| `requestId` | query | string | nein |  | Nur Einträge mit dieser ASP.NET Core-Anfrage-ID. |
-| `userId` | query | string | nein |  | Nur Einträge dieses Benutzers (Benutzer-ID; im Sicherheitsprotokoll auch der Name des Akteurs). |
-| `projectId` | query | string | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du zugreifen kannst, weglassen. |
-| `channel` | query | string | nein |  | Nur Einträge von Anfragen dieses Kanals.<br/>Übliche Werte:<br/>- `ui`: Weboberfläche<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Hintergrundarbeit |
-| `cursor` | query | string | nein |  | Seitencursor: ältere Einträge nach der Seite, die ihn als next zurückgegeben hat. |
-| `pageSize` | query | integer (int32) | nein | `100` | Einträge pro Seite.<br/>Bereich: 1 bis 500. |
+| `stream` | Abfrage | Zeichenfolge, einer der Werte `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Zulässige Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
+| `text` | Abfrage | Zeichenfolge | nein |  | Volltext: Einträge, deren Meldung, Ausnahme, Kategorie oder Werte diesen Text enthalten (ohne Beachtung der Gross-/Kleinschreibung). |
+| `minLevel` | Abfrage | Zeichenfolge, einer der Werte `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | nein |  | Niedrigste Stufe der Einträge.<br/>Zulässige Werte:<br/>- `Trace`: Alles<br/>- `Debug`: Debug und höher<br/>- `Information`: Information und höher<br/>- `Warning`: Warnungen und Fehler<br/>- `Error`: Fehler<br/>- `Critical`: Nur kritische Fehler |
+| `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `category` | Abfrage | Zeichenfolge | nein |  | Nur Einträge, deren Kategorie mit diesem Text beginnt. |
+| `traceId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieses Traces (W3C-Trace-ID): alles, was eine Anfrage protokolliert hat. |
+| `requestId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge mit dieser ASP.NET-Core-Anfrage-ID. |
+| `userId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieses Benutzers (Benutzer-ID; im Sicherheitsprotokoll auch der Name des Akteurs). |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du zugreifen kannst, weglassen. |
+| `channel` | Abfrage | Zeichenfolge | nein |  | Nur Einträge von Anfragen dieses Kanals.<br/>Übliche Werte:<br/>- `ui`: Weboberfläche<br/>- `api`: HTTP-API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Hintergrundarbeit |
+| `cursor` | Abfrage | Zeichenfolge | nein |  | Seitencursor: ältere Einträge nach der Seite, die ihn als next zurückgegeben hat. |
+| `pageSize` | Abfrage | Ganzzahl (int32) | nein | `100` | Einträge pro Seite.<br/>Bereich: 1 bis 500. |
 
 **Antworten**
 
@@ -57,7 +57,7 @@ Gespeicherte Protokolleinträge durchsuchen, neueste zuerst (next: der Cursor de
 |---|---|---|
 | `200` | OK | `application/json`: [`LogPage`](#schema-logpage) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -77,24 +77,24 @@ Live-Verfolgung: Einträge nach dem Cursor „after“ (neueste zuerst) und der 
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `stream` | query | string, einer von `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Zulässige Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
-| `text` | query | string | nein |  | Volltext: Einträge, deren Meldung, Ausnahme, Kategorie oder Werte diesen Text enthalten (ohne Beachtung der Gross-/Kleinschreibung). |
-| `minLevel` | query | string, einer von `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | nein |  | Niedrigste Stufe der Einträge.<br/>Zulässige Werte:<br/>- `Trace`: Alles<br/>- `Debug`: Debug und höher<br/>- `Information`: Information und höher<br/>- `Warning`: Warnungen und Fehler<br/>- `Error`: Fehler<br/>- `Critical`: Nur kritische Fehler |
-| `from` | query | string (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | query | string (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
-| `category` | query | string | nein |  | Nur Einträge, deren Kategorie mit diesem Text beginnt. |
-| `traceId` | query | string | nein |  | Nur Einträge dieses Traces (W3C-Trace-ID): alles, was eine Anfrage protokolliert hat. |
-| `requestId` | query | string | nein |  | Nur Einträge mit dieser ASP.NET Core-Anfrage-ID. |
-| `userId` | query | string | nein |  | Nur Einträge dieses Benutzers (Benutzer-ID; im Sicherheitsprotokoll auch der Name des Akteurs). |
-| `projectId` | query | string | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du zugreifen kannst, weglassen. |
-| `channel` | query | string | nein |  | Nur Einträge von Anfragen dieses Kanals.<br/>Übliche Werte:<br/>- `ui`: Weboberfläche<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Hintergrundarbeit |
-| `after` | query | string | nein |  | Cursor des neuesten bereits angezeigten Eintrags (latest des vorherigen Aufrufs); für die neueste Datei weglassen. |
+| `stream` | Abfrage | Zeichenfolge, einer der Werte `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Zulässige Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
+| `text` | Abfrage | Zeichenfolge | nein |  | Volltext: Einträge, deren Meldung, Ausnahme, Kategorie oder Werte diesen Text enthalten (ohne Beachtung der Gross-/Kleinschreibung). |
+| `minLevel` | Abfrage | Zeichenfolge, einer der Werte `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | nein |  | Niedrigste Stufe der Einträge.<br/>Zulässige Werte:<br/>- `Trace`: Alles<br/>- `Debug`: Debug und höher<br/>- `Information`: Information und höher<br/>- `Warning`: Warnungen und Fehler<br/>- `Error`: Fehler<br/>- `Critical`: Nur kritische Fehler |
+| `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `category` | Abfrage | Zeichenfolge | nein |  | Nur Einträge, deren Kategorie mit diesem Text beginnt. |
+| `traceId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieses Traces (W3C-Trace-ID): alles, was eine Anfrage protokolliert hat. |
+| `requestId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge mit dieser ASP.NET-Core-Anfrage-ID. |
+| `userId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieses Benutzers (Benutzer-ID; im Sicherheitsprotokoll auch der Name des Akteurs). |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du zugreifen kannst, weglassen. |
+| `channel` | Abfrage | Zeichenfolge | nein |  | Nur Einträge von Anfragen dieses Kanals.<br/>Übliche Werte:<br/>- `ui`: Weboberfläche<br/>- `api`: HTTP-API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Hintergrundarbeit |
+| `after` | Abfrage | Zeichenfolge | nein |  | Cursor des neuesten bereits angezeigten Eintrags (latest des vorherigen Aufrufs); für die neueste Datei weglassen. |
 
 **Antworten**
 
@@ -102,7 +102,7 @@ Live-Verfolgung: Einträge nach dem Cursor „after“ (neueste zuerst) und der 
 |---|---|---|
 | `200` | OK | `application/json`: [`LogTail`](#schema-logtail) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -122,7 +122,7 @@ Ordner, Grössen, Dateien, ältester Tag, freier Speicherplatz und Warnungen des
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
@@ -130,7 +130,7 @@ Ordner, Grössen, Dateien, ältester Tag, freier Speicherplatz und Warnungen des
 |---|---|---|
 | `200` | OK | `application/json`: [`LogStoreStatus`](#schema-logstorestatus) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -150,13 +150,13 @@ Ob ein Ordner (lokal, verbundenes Netzlaufwerk oder UNC-Freigabe) beschreibbar i
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `folder` | query | string | nein |  | Absoluter Ordnerpfad (lokal, verbundenes Netzlaufwerk oder UNC-Freigabe); für den Standardordner weglassen. |
+| `folder` | Abfrage | Zeichenfolge | nein |  | Absoluter Ordnerpfad (lokal, verbundenes Netzlaufwerk oder UNC-Freigabe); für den Standardordner weglassen. |
 
 **Antworten**
 
@@ -164,7 +164,7 @@ Ob ein Ordner (lokal, verbundenes Netzlaufwerk oder UNC-Freigabe) beschreibbar i
 |---|---|---|
 | `200` | OK | `application/json`: [`LogFolderCheck`](#schema-logfoldercheck) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -184,32 +184,32 @@ Gefilterte Einträge als JSON Lines (format=jsonl) oder CSV für Tabellenkalkula
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `stream` | query | string, einer von `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Zulässige Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
-| `text` | query | string | nein |  | Volltext: Einträge, deren Meldung, Ausnahme, Kategorie oder Werte diesen Text enthalten (ohne Beachtung der Gross-/Kleinschreibung). |
-| `minLevel` | query | string, einer von `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | nein |  | Niedrigste Stufe der Einträge.<br/>Zulässige Werte:<br/>- `Trace`: Alles<br/>- `Debug`: Debug und höher<br/>- `Information`: Information und höher<br/>- `Warning`: Warnungen und Fehler<br/>- `Error`: Fehler<br/>- `Critical`: Nur kritische Fehler |
-| `from` | query | string (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | query | string (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
-| `category` | query | string | nein |  | Nur Einträge, deren Kategorie mit diesem Text beginnt. |
-| `traceId` | query | string | nein |  | Nur Einträge dieses Traces (W3C-Trace-ID): alles, was eine Anfrage protokolliert hat. |
-| `requestId` | query | string | nein |  | Nur Einträge mit dieser ASP.NET Core-Anfrage-ID. |
-| `userId` | query | string | nein |  | Nur Einträge dieses Benutzers (Benutzer-ID; im Sicherheitsprotokoll auch der Name des Akteurs). |
-| `projectId` | query | string | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du zugreifen kannst, weglassen. |
-| `channel` | query | string | nein |  | Nur Einträge von Anfragen dieses Kanals.<br/>Übliche Werte:<br/>- `ui`: Weboberfläche<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Hintergrundarbeit |
-| `format` | query | string, einer von `jsonl`, `csv` | nein | `jsonl` | Exportformat.<br/>Zulässige Werte:<br/>- `jsonl`: JSON Lines (ein Eintrag pro Zeile)<br/>- `csv`: CSV für Tabellenkalkulationen |
+| `stream` | Abfrage | Zeichenfolge, einer der Werte `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Zulässige Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
+| `text` | Abfrage | Zeichenfolge | nein |  | Volltext: Einträge, deren Meldung, Ausnahme, Kategorie oder Werte diesen Text enthalten (ohne Beachtung der Gross-/Kleinschreibung). |
+| `minLevel` | Abfrage | Zeichenfolge, einer der Werte `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | nein |  | Niedrigste Stufe der Einträge.<br/>Zulässige Werte:<br/>- `Trace`: Alles<br/>- `Debug`: Debug und höher<br/>- `Information`: Information und höher<br/>- `Warning`: Warnungen und Fehler<br/>- `Error`: Fehler<br/>- `Critical`: Nur kritische Fehler |
+| `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `category` | Abfrage | Zeichenfolge | nein |  | Nur Einträge, deren Kategorie mit diesem Text beginnt. |
+| `traceId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieses Traces (W3C-Trace-ID): alles, was eine Anfrage protokolliert hat. |
+| `requestId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge mit dieser ASP.NET-Core-Anfrage-ID. |
+| `userId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieses Benutzers (Benutzer-ID; im Sicherheitsprotokoll auch der Name des Akteurs). |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du zugreifen kannst, weglassen. |
+| `channel` | Abfrage | Zeichenfolge | nein |  | Nur Einträge von Anfragen dieses Kanals.<br/>Übliche Werte:<br/>- `ui`: Weboberfläche<br/>- `api`: HTTP-API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Hintergrundarbeit |
+| `format` | Abfrage | Zeichenfolge, einer der Werte `jsonl`, `csv` | nein | `jsonl` | Exportformat.<br/>Zulässige Werte:<br/>- `jsonl`: JSON Lines (ein Eintrag pro Zeile)<br/>- `csv`: CSV für Tabellenkalkulationen |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `200` | OK | Kein Inhalt |
+| `200` | OK | Kein Antwortinhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -229,23 +229,23 @@ Vollständige Protokolldateien eines Streams und Tagesbereichs als ZIP herunterl
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `stream` | query | string, einer von `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Zulässige Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
-| `from` | query | string (date) | nein |  | Erster Tag (yyyy-MM-dd, UTC) der Dateien. |
-| `to` | query | string (date) | nein |  | Letzter Tag (yyyy-MM-dd, UTC) der Dateien. |
+| `stream` | Abfrage | Zeichenfolge, einer der Werte `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Zulässige Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
+| `from` | Abfrage | Zeichenfolge (date) | nein |  | Erster Tag (yyyy-MM-dd, UTC) der Dateien. |
+| `to` | Abfrage | Zeichenfolge (date) | nein |  | Letzter Tag (yyyy-MM-dd, UTC) der Dateien. |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `200` | OK | Kein Inhalt |
+| `200` | OK | Kein Antwortinhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -266,13 +266,13 @@ Gefilterte Einträge oder vollständige Dateien per E-Mail als ZIP senden (SMTP 
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Anfragen, die den Zustand ändern, müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -299,7 +299,7 @@ Beispiel (Heutige Fehler):
 |---|---|---|
 | `200` | OK | `application/json`: [`LogMailResult`](#schema-logmailresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -324,13 +324,13 @@ Protokolldateien (alle oder Tage vor olderThan) nach der eingegebenen Bestätigu
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Anfragen, die den Zustand ändern, müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -354,7 +354,7 @@ Beispiel (Anwendungsprotokolldateien vor einem Tag):
 |---|---|---|
 | `200` | OK | `application/json`: [`LogDeletionResult`](#schema-logdeletionresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -378,7 +378,7 @@ Hash-Kette des Sicherheitsprotokolls prüfen (bei Unterbrechungen werden Datei u
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
@@ -386,7 +386,7 @@ Hash-Kette des Sicherheitsprotokolls prüfen (bei Unterbrechungen werden Datei u
 |---|---|---|
 | `200` | OK | `application/json`: [`SecurityChainReport`](#schema-securitychainreport) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -418,7 +418,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `stream` | Zeichenfolge | ja |  |
-| `olderThan` | Zeichenfolge (Datum), null zulässig | ja |  |
+| `olderThan` | Zeichenfolge (date), null zulässig | ja |  |
 | `confirmation` | Zeichenfolge | ja |  |
 
 ### `LogDeletionResult` {#schema-logdeletionresult}
@@ -428,15 +428,15 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `stream` | Zeichenfolge | ja |  |
 | `files` | Ganzzahl (int32) | ja |  |
 | `entries` | Ganzzahl (int64) | ja |  |
-| `firstDay` | Zeichenfolge (Datum), null zulässig | ja |  |
-| `lastDay` | Zeichenfolge (Datum), null zulässig | ja |  |
+| `firstDay` | Zeichenfolge (date), null zulässig | ja |  |
+| `lastDay` | Zeichenfolge (date), null zulässig | ja |  |
 | `lastDeletedHash` | Zeichenfolge, null zulässig | ja |  |
 
 ### `LogEntry` {#schema-logentry}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `timestamp` | Zeichenfolge (Datum und Uhrzeit) | nein |  |
+| `timestamp` | Zeichenfolge (date-time) | nein |  |
 | `level` | Zeichenfolge | nein |  |
 | `category` | Zeichenfolge | nein |  |
 | `message` | Zeichenfolge | nein |  |
@@ -453,7 +453,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `action` | Zeichenfolge, null zulässig | nein |  |
 | `actor` | Zeichenfolge, null zulässig | nein |  |
 | `target` | Zeichenfolge, null zulässig | nein |  |
-| `success` | Boolescher Wert, null zulässig | nein |  |
+| `success` | boolesch, null zulässig | nein |  |
 | `ipAddress` | Zeichenfolge, null zulässig | nein |  |
 | `credential` | Zeichenfolge, null zulässig | nein |  |
 | `hash` | Zeichenfolge, null zulässig | nein |  |
@@ -466,7 +466,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `folder` | Zeichenfolge | ja |  |
-| `writable` | Boolescher Wert | ja |  |
+| `writable` | boolesch | ja |  |
 | `problem` | Zeichenfolge, null zulässig | ja |  |
 | `freeBytes` | Ganzzahl (int64), null zulässig | ja |  |
 
@@ -477,14 +477,14 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `to` | Zeichenfolge | ja |  |
 | `query` | [`LogQuery`](#schema-logquery), null zulässig | nein |  |
 | `filesStream` | Zeichenfolge, null zulässig | nein |  |
-| `filesFrom` | Zeichenfolge (Datum), null zulässig | nein |  |
-| `filesTo` | Zeichenfolge (Datum), null zulässig | nein |  |
+| `filesFrom` | Zeichenfolge (date), null zulässig | nein |  |
+| `filesTo` | Zeichenfolge (date), null zulässig | nein |  |
 
 ### `LogMailResult` {#schema-logmailresult}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `sent` | Boolescher Wert | ja |  |
+| `sent` | boolesch | ja |  |
 | `error` | Zeichenfolge, null zulässig | ja |  |
 | `attachmentBytes` | Ganzzahl (int64) | ja |  |
 
@@ -494,7 +494,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 |---|---|---|---|
 | `entries` | Array von [`LogEntry`](#schema-logentry) | ja |  |
 | `next` | Zeichenfolge, null zulässig | ja |  |
-| `truncated` | Boolescher Wert | ja |  |
+| `truncated` | boolesch | ja |  |
 | `scannedLines` | Ganzzahl (int64) | ja |  |
 
 ### `LogQuery` {#schema-logquery}
@@ -504,8 +504,8 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `stream` | Zeichenfolge | nein |  |
 | `text` | Zeichenfolge, null zulässig | nein |  |
 | `minLevel` | Zeichenfolge, null zulässig | nein |  |
-| `from` | Zeichenfolge (Datum und Uhrzeit), null zulässig | nein |  |
-| `to` | Zeichenfolge (Datum und Uhrzeit), null zulässig | nein |  |
+| `from` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `to` | Zeichenfolge (date-time), null zulässig | nein |  |
 | `category` | Zeichenfolge, null zulässig | nein |  |
 | `traceId` | Zeichenfolge, null zulässig | nein |  |
 | `requestId` | Zeichenfolge, null zulässig | nein |  |
@@ -517,14 +517,14 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `enabled` | Boolescher Wert | nein |  |
+| `enabled` | boolesch | nein |  |
 | `folder` | Zeichenfolge | ja |  |
 | `configuredFolder` | Zeichenfolge | ja |  |
-| `fallbackActive` | Boolescher Wert | nein |  |
-| `writable` | Boolescher Wert | nein |  |
+| `fallbackActive` | boolesch | nein |  |
+| `writable` | boolesch | nein |  |
 | `error` | Zeichenfolge, null zulässig | nein |  |
 | `freeBytes` | Ganzzahl (int64), null zulässig | nein |  |
-| `diskLow` | Boolescher Wert | nein |  |
+| `diskLow` | boolesch | nein |  |
 | `streams` | Array von [`LogStreamStatus`](#schema-logstreamstatus) | ja |  |
 
 ### `LogStreamStatus` {#schema-logstreamstatus}
@@ -536,8 +536,8 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `activeFile` | Zeichenfolge, null zulässig | nein |  |
 | `totalBytes` | Ganzzahl (int64) | nein |  |
 | `files` | Ganzzahl (int32) | nein |  |
-| `oldestDay` | Zeichenfolge (Datum), null zulässig | nein |  |
-| `capReached` | Boolescher Wert | nein |  |
+| `oldestDay` | Zeichenfolge (date), null zulässig | nein |  |
+| `capReached` | boolesch | nein |  |
 | `dropped` | Ganzzahl (int64) | nein |  |
 
 ### `LogTail` {#schema-logtail}
@@ -554,6 +554,6 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `entries` | Ganzzahl (int64) | ja |  |
 | `breaks` | Array von Zeichenfolgen | ja |  |
 | `anchorHash` | Zeichenfolge, null zulässig | ja |  |
-| `intact` | Boolescher Wert | nein |  |
+| `intact` | boolesch | nein |  |
 
 {/* END GENERATED API REFERENCE */}

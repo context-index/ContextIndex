@@ -1,10 +1,10 @@
 ---
-title: "Unter Windows installieren"
+title: "Installation unter Windows"
 description: "ContextIndex aus dem Release-Archiv unter Windows x64 installieren: herunterladen, überprüfen, starten, die CLI zum PATH hinzufügen, bei der Anmeldung starten, als Dienst ausführen, Firewall, Konfiguration und GPU-Treiber."
 ---
 
 Diese Seite beschreibt die Installation des Release-Archivs unter **Windows 10 oder 11 (x64)** für deinen eigenen Gebrauch. Für einen Teamserver lies zusätzlich
-[Bereitstellungsmodi](../administration/deployment-modes).
+[Betriebsmodi](../administration/deployment-modes).
 
 ## Voraussetzungen {#requirements}
 
@@ -27,7 +27,7 @@ $expected -eq $actual   # True
 
 Empfohlen: Überprüfe die Signatur von `SHA256SUMS.txt` mit cosign und optional den Herkunftsnachweis des Builds mit der GitHub CLI
 (`gh attestation verify .\contextindex-<version>-win-x64.zip --repo context-index/ContextIndex`); beide Befehle findest du unter
-[Download überprüfen](./verify-download#signature).
+[Einen Download überprüfen](./verify-download#signature).
 
 ## 2. Entpacken {#2-extract}
 
@@ -67,10 +67,10 @@ Start inkrementell fortgesetzt.
 ### SmartScreen {#smartscreen}
 
 Die Windows-Binärdateien sind nicht mit Authenticode signiert. Wenn du `ContextIndex.Web.exe` zum ersten Mal aus einem heruntergeladenen Archiv startest,
-zeigt Microsoft Defender SmartScreen möglicherweise *Windows protected your PC* an. Überprüfe den Download zuerst mit `SHA256SUMS.txt` und wähle dann
-*More info* → *Run anyway*. Alternativ kannst du vor dem Entpacken die Download-Markierung vom Archiv entfernen:
+zeigt Microsoft Defender SmartScreen möglicherweise *Der Computer wurde durch Windows geschützt* an. Überprüfe den Download zuerst mit `SHA256SUMS.txt` und wähle dann
+*Weitere Informationen* → *Trotzdem ausführen*. Alternativ kannst du vor dem Entpacken die Download-Markierung vom Archiv entfernen:
 `Unblock-File .\contextindex-<version>-win-x64.zip`. Smart App Control und weitere Details:
-[Download überprüfen](./verify-download#windows-smartscreen).
+[Einen Download überprüfen](./verify-download#windows-smartscreen).
 
 ## 4. Die CLI zum PATH hinzufügen {#4-put-the-cli-on-the-path}
 
@@ -133,7 +133,7 @@ GPU erhalten.
 
 ## Firewall und Netzwerk {#firewall-and-network}
 
-Im Modus Local lauscht ContextIndex nur auf `127.0.0.1:5184`. Von anderen Computern aus ist nichts erreichbar, und Windows fragt nicht nach einer
+Im Local-Modus lauscht ContextIndex nur auf `127.0.0.1:5184`. Von anderen Computern aus ist nichts erreichbar, und Windows fragt nicht nach einer
 Firewallregel.
 
 **Ein anderer Port.** Starte den Webhost mit `--urls`:
@@ -145,12 +145,12 @@ Firewallregel.
 oder setze die Umgebungsvariable `ASPNETCORE_URLS`. Wenn der Port belegt ist, schlägt der Start mit dem Fehler *address already in use* des
 Webservers fehl; wähle einen anderen Port.
 
-**Zugriff von anderen Computern.** Dadurch wird aus einer persönlichen Installation ein Server. Bevorzuge eine richtige Teameinrichtung (Modus Central hinter einem
-Reverse Proxy mit HTTPS, siehe [Bereitstellungsmodi](../administration/deployment-modes)). Wenn du es trotzdem in einem vertrauenswürdigen
+**Zugriff von anderen Computern.** Dadurch wird aus einer persönlichen Installation ein Server. Bevorzuge eine richtige Teameinrichtung (Central-Modus hinter einem
+Reverse Proxy mit HTTPS, siehe [Betriebsmodi](../administration/deployment-modes)). Wenn du es trotzdem in einem vertrauenswürdigen
 Netzwerk ausprobieren möchtest:
 
 1. Lausche auf allen Schnittstellen: `--urls http://0.0.0.0:5184`.
-2. Erlaube den Hostnamen, den die anderen verwenden: Im Modus Local werden nur `localhost`, `127.0.0.1` und `[::1]` akzeptiert; jeder andere Hostname führt zu
+2. Erlaube den Hostnamen, den die anderen verwenden: Im Local-Modus werden nur `localhost`, `127.0.0.1` und `[::1]` akzeptiert; jeder andere Hostname führt zu
    *400 Bad Request*. Setze `AllowedHosts`, zum Beispiel `$env:AllowedHosts = 'localhost;127.0.0.1;mypc.lan'`.
 3. Erlaube den Port in der Firewall (als Administrator):
    `New-NetFirewallRule -DisplayName 'ContextIndex' -Direction Inbound -Protocol TCP -LocalPort 5184 -Action Allow -Profile Private`.
@@ -178,7 +178,7 @@ ob die GPU verwendet wird und warum gegebenenfalls nicht. Bei Remote-Desktop-Sit
 [Die GPU wird nicht verwendet](../troubleshooting/gpu-not-used).
 
 Das Release-Archiv berechnet Embeddings auch auf einer GPU über **DirectML**, auf jeder DirectX-12-GPU, mit dem DirectML von Windows (Windows 11). Unter
-Windows 10 ist das DirectML des Systems zu alt: **KI → Modelle & Embeddings → Hardware** bietet Microsofts DirectML Redistributable an (etwa
+Windows 10 ist das DirectML des Systems zu alt: **KI → Modelle & Embeddings → Hardware** bietet Microsofts DirectML-Redistributable an (etwa
 193 MB werden einmalig von nuget.org oder deinem Mirror heruntergeladen, etwa 18 MB bleiben im Datenverzeichnis; ausgehendes HTTPS zu `api.nuget.org`, oder setze
 `ContextIndex__Embeddings__DirectMlFeed` auf `off`). Siehe [DirectML unter Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10).
 Bei jedem GPU-Fehler wird auf die CPU zurückgegriffen.
@@ -190,7 +190,7 @@ Bei jedem GPU-Fehler wird auf die CPU zurückgegriffen.
 | `%LOCALAPPDATA%\Programs\ContextIndex\contextindex-<version>-win-x64\` | Das Programm (wo du es entpackt hast) |
 | `%LOCALAPPDATA%\ContextIndex\` | Das [Datenverzeichnis](../administration/data-directory): Datenbanken, Schlüsselbund, Modelle, Backups |
 
-ContextIndex schreibt keine Registrierungseinträge und nichts nach `Program Files`. Siehe [Deinstallieren](./uninstall).
+ContextIndex schreibt keine Registrierungseinträge und nichts nach `Program Files`. Siehe [Deinstallation](./uninstall).
 
 ## Fehlerbehebung {#troubleshooting}
 
@@ -198,14 +198,14 @@ ContextIndex schreibt keine Registrierungseinträge und nichts nach `Program Fil
 |---|---|---|
 | Das Konsolenfenster schliesst sich sofort | Ein Startfehler; die Meldung verschwindet mit dem Fenster. | Starte den Webhost aus einem PowerShell-Fenster, um den Fehler zu lesen. |
 | *address already in use* | Ein anderes Programm (oder eine zweite ContextIndex-Instanz) verwendet Port 5184. | Beende den anderen Prozess oder verwende `--urls` mit einem anderen Port. |
-| Der Browser zeigt *400 Bad Request* an | Die Seite wurde im Modus Local unter einem anderen Hostnamen als `localhost` oder `127.0.0.1` geöffnet. | Verwende `http://127.0.0.1:5184` oder setze `AllowedHosts`. |
+| Der Browser zeigt *400 Bad Request* an | Die Seite wurde im Local-Modus unter einem anderen Hostnamen als `localhost` oder `127.0.0.1` geöffnet. | Verwende `http://127.0.0.1:5184` oder setze `AllowedHosts`. |
 | `contextindex` wird nicht erkannt | Der Ordner `cli` ist nicht im `PATH`, oder das Terminal wurde vor der Änderung geöffnet. | Füge ihn hinzu (Schritt 4) und öffne ein neues Terminal. |
-| Nach dem Wechsel zu einem anderen Konto müssen sich alle erneut anmelden, und gespeicherte PostgreSQL-Passwörter funktionieren nicht mehr | Der Schlüsselbund ist an das Windows-Konto gebunden (DPAPI). | Behalte das Konto bei oder gib die Passwörter erneut ein. Siehe [Sichern und Wiederherstellen](./backup-and-restore#restore-on-another-machine). |
+| Nach dem Wechsel zu einem anderen Konto müssen sich alle erneut anmelden, und gespeicherte PostgreSQL-Passwörter funktionieren nicht mehr | Der Schlüsselbund ist an das Windows-Konto gebunden (DPAPI). | Behalte das Konto bei oder gib die Passwörter erneut ein. Siehe [Sicherung und Wiederherstellung](./backup-and-restore#restore-on-another-machine). |
 
 Mehr dazu: [Fehlerbehebung](../troubleshooting/).
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Schnellstart](../getting-started/quick-start)
-- [Upgrade](./upgrading), [Sichern und Wiederherstellen](./backup-and-restore), [Deinstallieren](./uninstall)
+- [Upgrade](./upgrading), [Sicherung und Wiederherstellung](./backup-and-restore), [Deinstallation](./uninstall)
 - [Das Datenverzeichnis](../administration/data-directory)

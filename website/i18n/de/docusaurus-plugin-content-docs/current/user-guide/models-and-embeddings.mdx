@@ -440,7 +440,7 @@ So installierst du das Redistributable über den Tab:
 Paket für diesen Prozessor verfügbar ist, zeigt der Tab <span class="ci-ui">Das Redistributable kann hier nicht installiert werden (sein Download ist ausgeschaltet oder
 es gibt kein Paket für diesen Prozessor). GPU-Embeddings brauchen das aktuelle Windows 11.</span> Der Download benötigt ausgehendes HTTPS zu
 `api.nuget.org` (oder dem Spiegelserver). Jeder Schritt wird im Audit-Protokoll erfasst (`embedding-hardware.directml-downloaded`, `-installed`, `-removed`); dieselben
-Schritte gibt es in der HTTP API (`/api/v1/admin/embedding-hardware/directml/...`).
+Schritte gibt es in der HTTP-API (`/api/v1/admin/embedding-hardware/directml/...`).
 
 ### Vor dem Download: Kompatibilität auf der Katalogkarte {#catalog-compatibility}
 
@@ -513,7 +513,7 @@ Indizierungslauf während der Embedding-Berechnung wartet. Damit zeigt sie die t
 Face bleibt es bei einer groben Schätzung, bis die Indizierung es hier misst.
 
 Dieselben Zahlen: `GET /api/v1/admin/embedding-speed` und `GET /api/v1/admin/embedding-speed/estimate?model=…`
-([Referenz zur HTTP API](../http-api/reference/administration)). Dafür wird nichts heruntergeladen und kein externer Dienst kontaktiert.
+([Referenz zur HTTP-API](../http-api/reference/administration)). Dafür wird nichts heruntergeladen und kein externer Dienst kontaktiert.
 
 ## Live-Nutzung {#live-usage}
 
@@ -540,7 +540,7 @@ Karten <span class="ci-ui">Geladene Modelle</span> unter [Lokale KI-Modelle](./l
    ihren Threads).
 3. <span class="ci-ui">Speicher</span>: der geschätzte Speicherbedarf des Modells und das Working Set des Prozesses.
 4. <span class="ci-ui">Projekte, die damit indizieren</span>.
-5. Ihr gemeinsamer Fortschritt und die verbleibende Zeit.
+5. Der gemeinsame Fortschritt dieser Projekte und die verbleibende Zeit.
 
 | Zeile | Embedding-Modell | Chat-Modell |
 |---|---|---|
@@ -563,8 +563,8 @@ solange für einen Lauf noch kein Tempo vorliegt, und <span class="ci-ui">wenige
 sich die Schätzung im weiteren Verlauf stabilisiert.
 
 **Woher die Werte stammen.** Es werden keine neuen Messungen vorgenommen: Die Karten lesen den neuesten Messwert des [Systemmonitors](./system-monitor) und
-Zähler im Arbeitsspeicher. GPU-Last und Speicherbelegung stammen aus den Zählern des Betriebssystems (Windows, alle Hersteller), NVML (NVIDIA) oder der Linux-
-DRM-Schnittstelle (AMD, einige Intel-GPUs); macOS meldet keine Werte. Die GPU eines Modells wird anhand der Adapter-ID ermittelt, nie anhand ihrer Position. Die Karten aktualisieren sich
+Zähler im Arbeitsspeicher. GPU-Last und Speicherbelegung stammen aus den Zählern des Betriebssystems (Windows, alle Hersteller), NVML (NVIDIA) oder der Linux-DRM-Schnittstelle
+(AMD, einige Intel-GPUs); macOS meldet keine Werte. Die GPU eines Modells wird anhand der Adapter-ID ermittelt, nie anhand ihrer Position. Die Karten aktualisieren sich
 einmal pro Sekunde, solange etwas in Benutzung und der Tab sichtbar ist, und pausieren, solange alles im Leerlauf ist.
 
 **Herstellernamen, keine Logos.** Die Karten zeigen ein neutrales Chip-Symbol und den Herstellernamen als Text (NVIDIA, AMD, Intel, Apple, Qualcomm).
@@ -577,7 +577,7 @@ nur kontaktiert, wenn du suchst.</span>
 
 ### Suche {#hf-search}
 
-<span class="ci-ui">Modell auf Hugging Face finden</span> öffnet die Suche. Diese fragt die öffentliche Hub API (kein Token nötig) nach Repositorys
+<span class="ci-ui">Modell auf Hugging Face finden</span> öffnet die Suche. Diese fragt die öffentliche Hub-API (kein Token nötig) nach Repositorys
 mit einem ONNX-Export der Pipelines `feature-extraction` und `sentence-similarity` ab. Filter: Sprache, <span class="ci-ui">Nur mehrsprachige
 Modelle</span>, permissive Lizenz, <span class="ci-ui">Grösste Datei (geschätzt)</span> und <span class="ci-ui">Genauigkeit</span>
 (int8 für die CPU, fp32, fp16 für die GPU, 4-Bit). Sortiere nach Downloads, Likes oder letzter Aktualisierung. Ein Ergebnis zeigt Lizenz, Zugriffsbeschränkung, Sprachen,
@@ -586,7 +586,7 @@ bereits in der Liste mit <span class="ci-ui">Kein tokenizer.json</span> gekennze
 
 <Screenshot
   name="embeddings/hf-search"
-  alt="Hugging Face-Suche nach Embedding-Modellen: Suchanfrage, Filter, Anzahl der Ergebnisse und ein Ergebnis mit der Schaltfläche zur Prüfung"
+  alt="Hugging-Face-Suche nach Embedding-Modellen: Suchanfrage, Filter, Anzahl der Ergebnisse und ein Ergebnis mit der Schaltfläche zur Prüfung"
   marks={[
     {n: 1, region: 'query'},
     {n: 2, region: 'filters'},
@@ -616,7 +616,7 @@ die Dateien des Basismodells), den Tokenizer-Typ sowie die Eingaben, Ausgaben un
 
 <Screenshot
   name="embeddings/hf-check-ok"
-  alt="Die Kompatibilitätsprüfung eines Hugging Face-Modells: Angaben, ONNX-Datei, Urteil Kompatibel, Einzelprüfungen und Download"
+  alt="Die Kompatibilitätsprüfung eines Hugging-Face-Modells: Angaben, ONNX-Datei, Urteil Kompatibel, Einzelprüfungen und Download"
   marks={[
     {n: 1, region: 'facts'},
     {n: 2, region: 'file'},
@@ -655,7 +655,7 @@ Eine Datei, die nicht verwendet werden kann, hier ein Beispiel-Repository ohne T
 
 Jede Prüfung gibt an, was sie wo gefunden hat (<span class="ci-ui">OK</span>, <span class="ci-ui">Hinweis</span>, <span class="ci-ui">Noch
 unbekannt</span>, <span class="ci-ui">Warnung</span>). Eine Datei wird beispielsweise **gesperrt**, wenn sie andere Eingaben als Token-IDs, Aufmerksamkeitsmaske,
-Token-Typen und Positionen benötigt; keine Ausgabe für Tokenzustände oder Satz-Embeddings hat; ONNX Runtime-Erweiterungen benötigt; einen anderen Tokenizer als
+Token-Typen und Positionen benötigt; keine Ausgabe für Tokenzustände oder Satz-Embeddings hat; ONNX-Runtime-Erweiterungen benötigt; einen anderen Tokenizer als
 Unigram, BPE oder WordPiece oder keine `tokenizer.json` hat; ein Pooling verwendet, das der Provider nicht unterstützt; eine Dense-Projektion ausserhalb des Graphen hat; Gewichtsdateien
 oder Prüfsummen fehlen; oder das Downloadlimit, den freien Speicherplatz oder den verfügbaren Arbeitsspeicher überschreitet. Unter den Prüfungen zeigt derselbe
 [Kompatibilitätsblock](#catalog-compatibility) wie bei Katalogmodellen, wo die Datei auf diesem Rechner laufen kann, sowie der vollständige Block zur
@@ -665,7 +665,7 @@ oder Prüfsummen fehlen; oder das Downloadlimit, den freien Speicherplatz oder d
 
 Eine inkompatible Datei kann nicht heruntergeladen werden. Eine Lizenz, die keine gängige permissive Lizenz ist, muss zuerst akzeptiert werden (mit Eintrag im Audit-Protokoll). Die ONNX-Datei,
 ihre externen Gewichte und `tokenizer.json` werden vom festgelegten Commit nach denselben Regeln wie andere Modelle heruntergeladen: HTTPS zu den
-erlaubten Downloadhosts, nur öffentliche Adressen, das Hugging Face-Zugriffstoken (für Repositorys mit Zugriffsbeschränkung, unter
+erlaubten Downloadhosts, nur öffentliche Adressen, das Hugging-Face-Zugriffstoken (für Repositorys mit Zugriffsbeschränkung, unter
 [Lokale KI-Modelle](./local-ai-models) gespeichert) nur an huggingface.co. Grössen und Prüfsummen werden geprüft; <span class="ci-ui">Abbrechen</span> behält
 geprüfte und teilweise heruntergeladene Dateien, <span class="ci-ui">Fortsetzen</span> setzt den Download fort. Nach der Installation muss ein **Probelauf** auf der CPU
 erfolgreich sein (<span class="ci-ui">Probelauf bestanden · …</span>); andernfalls wird das Modell wieder entfernt und der Grund angezeigt.
@@ -696,8 +696,8 @@ Katalogmodelle: Dateien mit halber Genauigkeit sind für die GPU vorgesehen.
 4. <span class="ci-ui">Modell löschen</span>.
 5. <span class="ci-ui">Modell auf Hugging Face finden</span> für ein weiteres Modell.
 
-Die HTTP API bietet Administratoren dieselben Funktionen (`/api/v1/admin/models/huggingface/...`, siehe die
-[HTTP API-Referenz](../http-api/reference/administration)); `contextindex models list` listet die installierten Modelle auf.
+Die HTTP-API bietet Administratoren dieselben Funktionen (`/api/v1/admin/models/huggingface/...`, siehe die
+[HTTP-API-Referenz](../http-api/reference/administration)); `contextindex models list` listet die installierten Modelle auf.
 
 ## Offline-Installation {#offline-installation}
 
@@ -712,7 +712,7 @@ mit `ContextIndex:Models:DownloadBaseUrl` festgelegt werden; die Dateien werden 
 | `ContextIndex:Models:DownloadBaseUrl` | das ursprüngliche Repository | Mirror für Katalogdownloads (dieselbe Pfadstruktur wie bei Hugging Face). |
 | `ContextIndex:Chat:AllowedDownloadHosts` | `huggingface.co`, `*.huggingface.co`, `*.hf.co` | Hosts, die Downloads und ihre Weiterleitungen verwenden dürfen (nur HTTPS). |
 | `ContextIndex:Embeddings:Acceleration` | `Auto` | Standard und Begrenzung der Bereitstellung; die Hardware pro Modell wird auf dem Tab [Hardware](#hardware) gewählt. `Auto`: *Automatisch* verwendet eine dedizierte GPU für dafür vorgesehene Modelle (das fp16-Modell) und die CPU für die anderen. `Cpu`: nur die CPU, unabhängig von der Auswahl in der Oberfläche (die GPU-Optionen sind deaktiviert). `DirectML`: *Automatisch* verwendet die GPU für jedes Modell (auf einem Mac mit Apple Silicon das CoreML-Gerät). Fällt immer auf die CPU zurück. |
-| `ContextIndex:Embeddings:DirectMlFeed` | nuget.org | NuGet v3-Feed (Dienstindex-URL), von dem das [DirectML Redistributable](#directml-on-windows-10) unter Windows 10 heruntergeladen wird: leer für nuget.org, die URL eines internen Mirrors oder `off`, um keinen Download anzubieten. Das Paket muss mit der SHA-512-Prüfsumme im Katalog des Feeds übereinstimmen. |
+| `ContextIndex:Embeddings:DirectMlFeed` | nuget.org | NuGet-v3-Feed (Dienstindex-URL), von dem das [DirectML-Redistributable](#directml-on-windows-10) unter Windows 10 heruntergeladen wird: leer für nuget.org, die URL eines internen Mirrors oder `off`, um keinen Download anzubieten. Das Paket muss mit der SHA-512-Prüfsumme im Katalog des Feeds übereinstimmen. |
 | `ContextIndex:Embeddings:DeviceId` | leer | Der DirectML-Adapter, den *Automatisch* verwendet (`0` = der Adapter des Hauptbildschirms); leer: die dedizierte GPU mit dem meisten Grafikspeicher. Eine in der Oberfläche gewählte GPU hat Vorrang. |
 
 Alle Schlüssel: [Konfigurationsreferenz](../administration/configuration-reference).

@@ -32,7 +32,7 @@ Nur zwei Prozesse ändern jemals ein Schema: die **Web-App** (gemäss `ContextIn
 | `contextindex mcp` | abgelehnt | abgelehnt | abgelehnt |
 
 Verwende `migrate`, wenn die Web-App das Upgrade nicht selbst durchführen darf: bei PostgreSQL mit der Standardeinstellung `Safe`, bei Installationen mit
-`AutomaticUpgrade=Never` und bei zentralen Bereitstellungen, bei denen die Migration einmalig als eigener Schritt ausgeführt wird, bevor die neuen Web-Hosts starten.
+`AutomaticUpgrade=Never` und bei zentralen Bereitstellungen, bei denen die Migration einmalig als eigener Schritt ausgeführt wird, bevor die neuen Webhosts starten.
 
 ## migrate status {#migrate-status}
 
@@ -51,7 +51,7 @@ Project databases: 1 active, knowledge schema version of this build: 1
 | `unknown (from a newer version): …` | Migrationen, die eine neuere ContextIndex-Version angewendet hat. Diese Version lehnt die Datenbank ab. |
 | `Project databases: n active, knowledge schema version of this build: v` | Wird angezeigt, wenn die Verwaltungsdatenbank auf dem aktuellen Stand ist. Darunter steht jede Projektdatenbank, deren erfasste Wissensschema-Version abweicht: `<project> (<provider>): recorded schema version <v>`. |
 
-Exit-Code: `0` oder **`2`**, wenn die Datenbank von einer neueren Version stammt. So kann ein Bereitstellungsskript abbrechen, bevor es eine alte
+Exitcode: `0` oder **`2`**, wenn die Datenbank von einer neueren Version stammt. So kann ein Bereitstellungsskript abbrechen, bevor es eine alte
 Version mit einer neuen Datenbank startet.
 
 ## migrate {#migrate}
@@ -65,7 +65,7 @@ Was ein Lauf ausführt:
 3. **SQLite: Erstellt eine verifizierte Sicherung** der Verwaltungsdatenbank, von `keys/` und `database.json` in
    `<backups>/<timestamp>-pre-upgrade-<version>/`, sofern `--skip-backup` nicht angegeben ist. Ohne verifizierte Sicherung wird das Upgrade nicht ausgeführt (auch
    wenn der Datenträger zu voll ist; die Meldung gibt an, wie viel Speicherplatz benötigt wird). **PostgreSQL** erfordert stattdessen `--confirm-backup`.
-4. Entfernt eine **verwaiste EF Core-Migrationssperre**, die ein unterbrochenes Upgrade hinterlassen hat (sicher, weil Schritt 2 nachweist, dass keine andere
+4. Entfernt eine **verwaiste EF-Core-Migrationssperre**, die ein unterbrochenes Upgrade hinterlassen hat (sicher, weil Schritt 2 nachweist, dass keine andere
    Migration läuft).
 5. **Wendet die Migrationen an**, jede in einer eigenen Transaktion, und prüft das Ergebnis.
 6. **Projektdatenbanken**: Prüft jede aktive Projektdatenbank und aktualisiert diejenigen mit einem älteren Wissensschema (SQLite-Dateien
@@ -80,13 +80,13 @@ Applied 2 migration(s): 20261122005153_SearchQualityDays, 20261122170304_UsageBu
 All project databases are at knowledge schema version 1.
 ```
 
-Oder, wenn nichts aussteht, <span class="ci-msg">The management database is up to date.</span> Warnungen werden als
+oder, wenn nichts aussteht, <span class="ci-msg">The management database is up to date.</span> Warnungen werden als
 `warning: …` auf stderr ausgegeben, zum Beispiel <span class="ci-msg">warning: The pre-upgrade backup was skipped (--skip-backup).</span>,
 <span class="ci-msg">warning: ContextIndex did not back up the PostgreSQL database before upgrading it (backup confirmed by the
 operator).</span> und <span class="ci-msg">warning: Removed a stale EF Core migration lock left behind by an interrupted
 upgrade.</span>
 
-Exit-Codes: `0`, wenn alles aktuell ist; `1`, wenn eine Projektdatenbank nicht geprüft oder aktualisiert werden konnte; `2`, wenn die Verwaltungsdatenbank
+Exitcodes: `0`, wenn alles aktuell ist; `1`, wenn eine Projektdatenbank nicht geprüft oder aktualisiert werden konnte; `2`, wenn die Verwaltungsdatenbank
 abgelehnt wurde oder nicht aktualisiert werden konnte.
 
 ## Meldungen {#messages}
@@ -125,7 +125,7 @@ docker compose -f compose.release.yaml -f compose.release.postgres.yaml run --rm
 ```
 
 **Zentrale Bereitstellungen**: Führe `contextindex migrate --confirm-backup` einmalig als separaten Schritt aus (ein Kubernetes Job, ein Bereitstellungsschritt
-mit dem neuen Image) und setze auf den Web-Hosts `ContextIndex__Database__Migrations__AutomaticUpgrade=Never`, damit keine Instanz
+mit dem neuen Image) und setze auf den Webhosts `ContextIndex__Database__Migrations__AutomaticUpgrade=Never`, damit keine Instanz
 das Schema während eines Rolling Updates ändert.
 
 Die vollständigen Abläufe, das Rollback und die Regeln für unterbrochene Upgrades findest du unter [Upgrade](../installation/upgrading.md).
@@ -137,7 +137,7 @@ Version starten.
 
 :::
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Upgrade](../installation/upgrading.md) und [Sicherung und Wiederherstellung](../installation/backup-and-restore.md).
 - [contextindex backup](./backup.md).
