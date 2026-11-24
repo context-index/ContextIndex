@@ -1,0 +1,450 @@
+{
+  "ci.madeIn.heart": {
+    "message": "αγάπη",
+    "description": "Accessible name of the heart in \"Made with ♥ in Switzerland\""
+  },
+  "ci.madeIn": {
+    "message": "Δημιουργήθηκε με {heart} στην Ελβετία",
+    "description": "Header and footer line; {heart} is a heart symbol, keep it in the sentence"
+  },
+  "home.section.start.title": {
+    "message": "Πρώτα βήματα"
+  },
+  "home.section.start.text": {
+    "message": "Από τη λήψη έως την πρώτη αναζήτηση: απαιτήσεις, ρύθμιση πρώτης εκτέλεσης και οι έννοιες των έργων, των τμημάτων και των τεκμηρίων."
+  },
+  "home.section.guide.title": {
+    "message": "Οδηγός χρήσης"
+  },
+  "home.section.guide.text": {
+    "message": "Κάθε οθόνη, στοιχείο προς στοιχείο, με τη λειτουργία κάθε χειριστηρίου."
+  },
+  "home.section.admin.title": {
+    "message": "Διαχείριση & διαμόρφωση"
+  },
+  "home.section.admin.text": {
+    "message": "Χρήστες, βάσεις δεδομένων, ειδοποιήσεις και κάθε κλειδί διαμόρφωσης."
+  },
+  "home.section.install.title": {
+    "message": "Εγκατάσταση"
+  },
+  "home.section.install.text": {
+    "message": "Windows, Linux, macOS και Docker, με τη SQLite ή την PostgreSQL."
+  },
+  "home.section.dev.title": {
+    "message": "Οδηγός προγραμματιστή"
+  },
+  "home.section.dev.text": {
+    "message": "Η λύση, τα έργα που πρέπει να εκκινήσετε, το Aspire, οι δοκιμές και η αρχιτεκτονική."
+  },
+  "home.section.cli.title": {
+    "message": "Αναφορά CLI"
+  },
+  "home.section.cli.text": {
+    "message": "Εκτελέστε ευρετηρίαση, αναζήτηση και διαχείριση από τη γραμμή εντολών."
+  },
+  "home.section.mcp.title": {
+    "message": "MCP"
+  },
+  "home.section.mcp.text": {
+    "message": "Παρέχετε στους πράκτορες προγραμματισμού τη γνώση του έργου σας, με πρόσβαση μόνο για ανάγνωση."
+  },
+  "home.section.api.title": {
+    "message": "HTTP API"
+  },
+  "home.section.api.text": {
+    "message": "Το API με διαχείριση εκδόσεων στη διαδρομή /api/v1 και η διαδραστική αναφορά του."
+  },
+  "home.section.troubleshooting.title": {
+    "message": "Αντιμετώπιση προβλημάτων"
+  },
+  "home.section.troubleshooting.text": {
+    "message": "Κάθε μήνυμα που εμφανίζει το προϊόν, γιατί εμφανίζεται και πώς να το αντιμετωπίσετε, βήμα προς βήμα."
+  },
+  "home.title": {
+    "message": "Τεκμηρίωση"
+  },
+  "home.description": {
+    "message": "Το εγχειρίδιο του ContextIndex: εγκατάσταση, χρήση, διαχείριση και επέκταση."
+  },
+  "home.eyebrow": {
+    "message": "Τεκμηρίωση · προεπισκόπηση"
+  },
+  "home.headline": {
+    "message": "Το εγχειρίδιο του ContextIndex"
+  },
+  "home.lead": {
+    "message": "Εγκαταστήστε το, χρησιμοποιήστε κάθε οθόνη, διαχειριστείτε το και επεκτείνετέ το. Γραμμένο όπως το εγχειρίδιο μιας συσκευής: κάθε χειριστήριο, κάθε ρύθμιση, κάθε μήνυμα και η λύση του."
+  },
+  "home.cta.setup": {
+    "message": "Ρύθμιση πρώτης εκτέλεσης"
+  },
+  "home.cta.start": {
+    "message": "Πρώτα βήματα"
+  },
+  "home.sections": {
+    "message": "Ενότητες της τεκμηρίωσης"
+  },
+  "theme.ErrorPageContent.title": {
+    "message": "Αυτή η σελίδα παρουσίασε σφάλμα.",
+    "description": "The title of the fallback page when the page crashed"
+  },
+  "theme.BackToTopButton.buttonAriaLabel": {
+    "message": "Κάντε κύλιση στην κορυφή",
+    "description": "The ARIA label for the back to top button"
+  },
+  "theme.blog.archive.title": {
+    "message": "Αρχείο",
+    "description": "The page & hero title of the blog archive page"
+  },
+  "theme.blog.archive.description": {
+    "message": "Αρχείο",
+    "description": "The page & hero description of the blog archive page"
+  },
+  "theme.blog.paginator.navAriaLabel": {
+    "message": "Πλοήγηση στις σελίδες της λίστας του ιστολογίου",
+    "description": "The ARIA label for the blog pagination"
+  },
+  "theme.blog.paginator.newerEntries": {
+    "message": "Νεότερες καταχωρίσεις",
+    "description": "The label used to navigate to the newer blog posts page (previous page)"
+  },
+  "theme.blog.paginator.olderEntries": {
+    "message": "Παλαιότερες καταχωρίσεις",
+    "description": "The label used to navigate to the older blog posts page (next page)"
+  },
+  "theme.blog.post.paginator.navAriaLabel": {
+    "message": "Πλοήγηση στις σελίδες αναρτήσεων του ιστολογίου",
+    "description": "The ARIA label for the blog posts pagination"
+  },
+  "theme.blog.post.paginator.newerPost": {
+    "message": "Νεότερη ανάρτηση",
+    "description": "The blog post button label to navigate to the newer/previous post"
+  },
+  "theme.blog.post.paginator.olderPost": {
+    "message": "Παλαιότερη ανάρτηση",
+    "description": "The blog post button label to navigate to the older/next post"
+  },
+  "theme.tags.tagsPageLink": {
+    "message": "Προβάλετε όλες τις ετικέτες",
+    "description": "The label of the link targeting the tag list page"
+  },
+  "theme.colorToggle.ariaLabel.mode.system": {
+    "message": "λειτουργία συστήματος",
+    "description": "The name for the system color mode"
+  },
+  "theme.colorToggle.ariaLabel.mode.light": {
+    "message": "φωτεινή λειτουργία",
+    "description": "The name for the light color mode"
+  },
+  "theme.colorToggle.ariaLabel.mode.dark": {
+    "message": "σκοτεινή λειτουργία",
+    "description": "The name for the dark color mode"
+  },
+  "theme.colorToggle.ariaLabel": {
+    "message": "Εναλλαγή μεταξύ σκοτεινής και φωτεινής λειτουργίας (τρέχουσα: {mode})",
+    "description": "The ARIA label for the color mode toggle"
+  },
+  "theme.docs.breadcrumbs.navAriaLabel": {
+    "message": "Διαδρομή πλοήγησης",
+    "description": "The ARIA label for the breadcrumbs"
+  },
+  "theme.docs.paginator.navAriaLabel": {
+    "message": "Σελίδες τεκμηρίωσης",
+    "description": "The ARIA label for the docs pagination"
+  },
+  "theme.docs.paginator.previous": {
+    "message": "Προηγούμενη",
+    "description": "The label used to navigate to the previous doc"
+  },
+  "theme.docs.paginator.next": {
+    "message": "Επόμενη",
+    "description": "The label used to navigate to the next doc"
+  },
+  "theme.docs.tagDocListPageTitle.nDocsTagged": {
+    "message": "Ένα έγγραφο επισημασμένο|{count} έγγραφα επισημασμένα",
+    "description": "Pluralized label for \"{count} docs tagged\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.docs.tagDocListPageTitle": {
+    "message": "{nDocsTagged} με την ετικέτα «{tagName}»",
+    "description": "The title of the page for a docs tag"
+  },
+  "theme.docs.versionBadge.label": {
+    "message": "Έκδοση: {versionLabel}"
+  },
+  "theme.docs.versions.unreleasedVersionLabel": {
+    "message": "Αυτή είναι η τεκμηρίωση για την έκδοση {versionLabel} του {siteTitle}, η οποία δεν έχει κυκλοφορήσει ακόμη.",
+    "description": "The label used to tell the user that he's browsing an unreleased doc version"
+  },
+  "theme.docs.versions.unmaintainedVersionLabel": {
+    "message": "Αυτή είναι η τεκμηρίωση για το {siteTitle} {versionLabel}, το οποίο δεν συντηρείται πλέον ενεργά.",
+    "description": "The label used to tell the user that he's browsing an unmaintained doc version"
+  },
+  "theme.docs.versions.latestVersionSuggestionLabel": {
+    "message": "Για ενημερωμένη τεκμηρίωση, δείτε την {latestVersionLink} ({versionLabel}).",
+    "description": "The label used to tell the user to check the latest version"
+  },
+  "theme.docs.versions.latestVersionLinkLabel": {
+    "message": "τελευταία έκδοση",
+    "description": "The label used for the latest version suggestion link label"
+  },
+  "theme.common.editThisPage": {
+    "message": "Επεξεργαστείτε αυτή τη σελίδα",
+    "description": "The link label to edit the current page"
+  },
+  "theme.common.headingLinkTitle": {
+    "message": "Απευθείας σύνδεσμος προς {heading}",
+    "description": "Title for link to heading"
+  },
+  "theme.lastUpdated.atDate": {
+    "message": " στις {date}",
+    "description": "The words used to describe on which date a page has been last updated"
+  },
+  "theme.lastUpdated.byUser": {
+    "message": " από {user}",
+    "description": "The words used to describe by who the page has been last updated"
+  },
+  "theme.lastUpdated.lastUpdatedAtBy": {
+    "message": "Τελευταία ενημέρωση{atDate}{byUser}",
+    "description": "The sentence used to display when a page has been last updated, and by who"
+  },
+  "theme.NotFound.title": {
+    "message": "Η σελίδα δεν βρέθηκε",
+    "description": "The title of the 404 page"
+  },
+  "theme.tags.tagsListLabel": {
+    "message": "Ετικέτες:",
+    "description": "The label alongside a tag list"
+  },
+  "theme.navbar.mobileVersionsDropdown.label": {
+    "message": "Εκδόσεις",
+    "description": "The label for the navbar versions dropdown on mobile view"
+  },
+  "theme.AnnouncementBar.closeButtonAriaLabel": {
+    "message": "Κλείσιμο",
+    "description": "The ARIA label for close button of announcement bar"
+  },
+  "theme.admonition.caution": {
+    "message": "προσοχή",
+    "description": "The default label used for the Caution admonition (:::caution)"
+  },
+  "theme.admonition.danger": {
+    "message": "κίνδυνος",
+    "description": "The default label used for the Danger admonition (:::danger)"
+  },
+  "theme.admonition.info": {
+    "message": "πληροφορίες",
+    "description": "The default label used for the Info admonition (:::info)"
+  },
+  "theme.admonition.note": {
+    "message": "σημείωση",
+    "description": "The default label used for the Note admonition (:::note)"
+  },
+  "theme.admonition.tip": {
+    "message": "συμβουλή",
+    "description": "The default label used for the Tip admonition (:::tip)"
+  },
+  "theme.admonition.warning": {
+    "message": "προειδοποίηση",
+    "description": "The default label used for the Warning admonition (:::warning)"
+  },
+  "theme.blog.sidebar.navAriaLabel": {
+    "message": "Πλοήγηση στις πρόσφατες αναρτήσεις του ιστολογίου",
+    "description": "The ARIA label for recent posts in the blog sidebar"
+  },
+  "theme.DocSidebarItem.expandCategoryAriaLabel": {
+    "message": "Αναπτύξτε την κατηγορία «{label}» της πλαϊνής στήλης",
+    "description": "The ARIA label to expand the sidebar category"
+  },
+  "theme.DocSidebarItem.collapseCategoryAriaLabel": {
+    "message": "Συμπτύξτε την κατηγορία «{label}» της πλαϊνής στήλης",
+    "description": "The ARIA label to collapse the sidebar category"
+  },
+  "theme.IconExternalLink.ariaLabel": {
+    "message": "(ανοίγει σε νέα καρτέλα)",
+    "description": "The ARIA label for the external link icon"
+  },
+  "theme.NavBar.navAriaLabel": {
+    "message": "Κύρια",
+    "description": "The ARIA label for the main navigation"
+  },
+  "theme.NotFound.p1": {
+    "message": "Δεν μπορέσαμε να βρούμε αυτό που αναζητούσατε.",
+    "description": "The first paragraph of the 404 page"
+  },
+  "theme.NotFound.p2": {
+    "message": "Επικοινωνήστε με τον ιδιοκτήτη του ιστοτόπου που σας παρέπεμψε στην αρχική URL και ενημερώστε τον ότι ο σύνδεσμός του δεν λειτουργεί.",
+    "description": "The 2nd paragraph of the 404 page"
+  },
+  "theme.TOCCollapsible.toggleButtonLabel": {
+    "message": "Σε αυτή τη σελίδα",
+    "description": "The label used by the button on the collapsible TOC component"
+  },
+  "theme.navbar.mobileLanguageDropdown.label": {
+    "message": "Γλώσσες",
+    "description": "The label for the mobile language switcher dropdown"
+  },
+  "theme.blog.post.readingTime.plurals": {
+    "message": "Ένα λεπτό ανάγνωσης|{readingTime} λεπτά ανάγνωσης",
+    "description": "Pluralized label for \"{readingTime} min read\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.CodeBlock.copy": {
+    "message": "Αντιγραφή",
+    "description": "The copy button label on code blocks"
+  },
+  "theme.CodeBlock.copied": {
+    "message": "Αντιγράφηκε",
+    "description": "The copied button label on code blocks"
+  },
+  "theme.CodeBlock.copyButtonAriaLabel": {
+    "message": "Αντιγράψτε τον κώδικα στο πρόχειρο",
+    "description": "The ARIA label for copy code blocks button"
+  },
+  "theme.blog.post.readMore": {
+    "message": "Διαβάστε περισσότερα",
+    "description": "The label used in blog post item excerpts to link to full blog posts"
+  },
+  "theme.blog.post.readMoreLabel": {
+    "message": "Διαβάστε περισσότερα για {title}",
+    "description": "The ARIA label for the link to full blog posts from excerpts"
+  },
+  "theme.docs.breadcrumbs.home": {
+    "message": "Αρχική σελίδα",
+    "description": "The ARIA label for the home page in the breadcrumbs"
+  },
+  "theme.CodeBlock.wordWrapToggle": {
+    "message": "Εναλλαγή αναδίπλωσης λέξεων",
+    "description": "The title attribute for toggle word wrapping button of code block lines"
+  },
+  "theme.docs.sidebar.collapseButtonTitle": {
+    "message": "Σύμπτυξη πλαϊνής στήλης",
+    "description": "The title attribute for collapse button of doc sidebar"
+  },
+  "theme.docs.sidebar.collapseButtonAriaLabel": {
+    "message": "Σύμπτυξη πλαϊνής στήλης",
+    "description": "The title attribute for collapse button of doc sidebar"
+  },
+  "theme.docs.sidebar.navAriaLabel": {
+    "message": "Πλαϊνή στήλη τεκμηρίωσης",
+    "description": "The ARIA label for the sidebar navigation"
+  },
+  "theme.docs.sidebar.closeSidebarButtonAriaLabel": {
+    "message": "Κλείσιμο γραμμής πλοήγησης",
+    "description": "The ARIA label for close button of mobile sidebar"
+  },
+  "theme.navbar.mobileSidebarSecondaryMenu.backButtonLabel": {
+    "message": "← Επιστροφή στο κύριο μενού",
+    "description": "The label of the back button to return to main menu, inside the mobile navbar sidebar secondary menu (notably used to display the docs sidebar)"
+  },
+  "theme.docs.sidebar.toggleSidebarButtonAriaLabel": {
+    "message": "Εναλλαγή γραμμής πλοήγησης",
+    "description": "The ARIA label for hamburger menu button of mobile navigation"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.expandAriaLabel": {
+    "message": "Αναπτύξτε το αναπτυσσόμενο μενού",
+    "description": "The ARIA label of the button to expand the mobile dropdown navbar item"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.collapseAriaLabel": {
+    "message": "Συμπτύξτε το αναπτυσσόμενο μενού",
+    "description": "The ARIA label of the button to collapse the mobile dropdown navbar item"
+  },
+  "theme.docs.sidebar.expandButtonTitle": {
+    "message": "Ανάπτυξη πλαϊνής στήλης",
+    "description": "The ARIA label and title attribute for expand button of doc sidebar"
+  },
+  "theme.docs.sidebar.expandButtonAriaLabel": {
+    "message": "Ανάπτυξη πλαϊνής στήλης",
+    "description": "The ARIA label and title attribute for expand button of doc sidebar"
+  },
+  "theme.SearchPage.existingResultsTitle": {
+    "message": "Αποτελέσματα αναζήτησης για «{query}»",
+    "description": "The search page title for non-empty query"
+  },
+  "theme.SearchPage.emptyResultsTitle": {
+    "message": "Αναζητήστε στην τεκμηρίωση",
+    "description": "The search page title for empty query"
+  },
+  "theme.SearchPage.searchContext.everywhere": {
+    "message": "Παντού"
+  },
+  "theme.SearchPage.documentsFound.plurals": {
+    "message": "Βρέθηκε 1 έγγραφο|Βρέθηκαν {count} έγγραφα",
+    "description": "Pluralized label for \"{count} documents found\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.SearchPage.noResultsText": {
+    "message": "Δεν βρέθηκαν έγγραφα",
+    "description": "The paragraph for empty search result"
+  },
+  "theme.SearchBar.noResultsText": {
+    "message": "Δεν υπάρχουν αποτελέσματα"
+  },
+  "theme.SearchBar.seeAllOutsideContext": {
+    "message": "Δείτε όλα τα αποτελέσματα εκτός του «{context}»"
+  },
+  "theme.SearchBar.searchInContext": {
+    "message": "Δείτε όλα τα αποτελέσματα εντός του «{context}»"
+  },
+  "theme.SearchBar.seeAll": {
+    "message": "Δείτε όλα τα αποτελέσματα"
+  },
+  "theme.SearchBar.label": {
+    "message": "Αναζήτηση",
+    "description": "The ARIA label and placeholder for search button"
+  },
+  "theme.blog.post.plurals": {
+    "message": "Μία ανάρτηση|{count} αναρτήσεις",
+    "description": "Pluralized label for \"{count} posts\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.blog.tagTitle": {
+    "message": "{nPosts} με την ετικέτα «{tagName}»",
+    "description": "The title of the page for a blog tag"
+  },
+  "theme.blog.author.pageTitle": {
+    "message": "{authorName} - {nPosts}",
+    "description": "The title of the page for a blog author"
+  },
+  "theme.blog.authorsList.pageTitle": {
+    "message": "Συντάκτες",
+    "description": "The title of the authors page"
+  },
+  "theme.blog.authorsList.viewAll": {
+    "message": "Προβάλετε όλους τους συντάκτες",
+    "description": "The label of the link targeting the blog authors page"
+  },
+  "theme.blog.author.noPosts": {
+    "message": "Αυτός ο συντάκτης δεν έχει γράψει ακόμη καμία ανάρτηση.",
+    "description": "The text for authors with 0 blog post"
+  },
+  "theme.contentVisibility.unlistedBanner.title": {
+    "message": "Μη καταχωρισμένη σελίδα",
+    "description": "The unlisted content banner title"
+  },
+  "theme.contentVisibility.unlistedBanner.message": {
+    "message": "Αυτή η σελίδα δεν είναι καταχωρισμένη. Οι μηχανές αναζήτησης δεν θα την ευρετηριάσουν και μόνο οι χρήστες που διαθέτουν απευθείας σύνδεσμο μπορούν να έχουν πρόσβαση σε αυτή.",
+    "description": "The unlisted content banner message"
+  },
+  "theme.contentVisibility.draftBanner.title": {
+    "message": "Πρόχειρη σελίδα",
+    "description": "The draft content banner title"
+  },
+  "theme.contentVisibility.draftBanner.message": {
+    "message": "Αυτή η σελίδα είναι πρόχειρη. Θα είναι ορατή μόνο στο περιβάλλον ανάπτυξης και θα εξαιρεθεί από το build παραγωγής.",
+    "description": "The draft content banner message"
+  },
+  "theme.docs.DocCard.categoryDescription.plurals": {
+    "message": "1 στοιχείο|{count} στοιχεία",
+    "description": "The default description for a category card in the generated index about how many items this category includes"
+  },
+  "theme.ErrorPageContent.tryAgain": {
+    "message": "Δοκιμάστε ξανά",
+    "description": "The label of the button to try again rendering when the React error boundary captures an error"
+  },
+  "theme.common.skipToMainContent": {
+    "message": "Μετάβαση στο κύριο περιεχόμενο",
+    "description": "The skip to content label used for accessibility, allowing to rapidly navigate to main content with keyboard tab/enter navigation"
+  },
+  "theme.tags.tagsPageTitle": {
+    "message": "Ετικέτες",
+    "description": "The title of the tag list page"
+  }
+}

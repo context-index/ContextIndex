@@ -1,0 +1,467 @@
+---
+title: Σύνδεσμοι βάσεων δεδομένων
+description: Τα τελικά σημεία συνδέσμων βάσεων δεδομένων του HTTP API του ContextIndex με πρόσβαση, παραμέτρους, σώματα αιτημάτων και αποκρίσεων, κωδικούς κατάστασης και παραδείγματα curl.
+toc_max_heading_level: 2
+---
+
+Η σύνδεση PostgreSQL που χρησιμοποιεί το ContextIndex για τη δημιουργία βάσεων δεδομένων έργων: ένα προφίλ σύνδεσης ανά τύπο συνδέσμου, τα αξιόπιστα
+ριζικά πιστοποιητικά που μπορεί να χρησιμοποιήσει ένα προφίλ και μια δοκιμή σύνδεσης. Μόνο με συνεδρία διαχειριστή· οι κωδικοί πρόσβασης δεν επιστρέφονται ποτέ. Στη διεπαφή
+ιστού: [Συνδέσεις βάσεων δεδομένων](../../administration/database-connections).
+
+Πώς να διαβάσετε αυτή τη σελίδα και τα παραδείγματα `curl`: [Αναφορά API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Τελικό σημείο | Σύνοψη | Πρόσβαση |
+|---|---|---|
+| [`GET /api/v1/admin/database-connectors`](#get-admin-database-connectors) | Τύποι συνδέσμων με το μοναδικό προφίλ σύνδεσής τους (οι κωδικοί πρόσβασης δεν επιστρέφονται ποτέ). | Διαχειριστής |
+| [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | Αρχεία αξιόπιστων ριζικών πιστοποιητικών που μπορεί να αναφέρει ένα προφίλ (από τον φάκελο certificates του καταλόγου δεδομένων). | Διαχειριστής |
+| [`GET /api/v1/admin/database-connectors/{type}`](#get-admin-database-connectors-type) | Το προφίλ σύνδεσης ενός τύπου συνδέσμου. | Διαχειριστής |
+| [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | Δημιουργία του προφίλ σύνδεσης ενός τύπου συνδέσμου (409 όταν υπάρχει ήδη: ένα προφίλ ανά τύπο). | Διαχειριστής |
+| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Επεξεργασία ή αντικατάσταση του προφίλ σύνδεσης (ένας κενός κωδικός πρόσβασης διατηρεί τον αποθηκευμένο· το version προστατεύει από ταυτόχρονες επεξεργασίες). | Διαχειριστής |
+| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Αφαίρεση του προφίλ σύνδεσης (409 όσο χρησιμοποιούνται βάσεις δεδομένων έργων στον διακομιστή). | Διαχειριστής |
+| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Δοκιμή του αποθηκευμένου προφίλ ή μη αποθηκευμένων τιμών: συνδεσιμότητα, πιστοποίηση, έκδοση, TLS, CREATEDB, pgvector, δικαιώματα. | Διαχειριστής |
+
+## `GET /api/v1/admin/database-connectors` {#get-admin-database-connectors}
+
+Τύποι συνδέσμων με το μοναδικό προφίλ σύνδεσής τους (οι κωδικοί πρόσβασης δεν επιστρέφονται ποτέ).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: πίνακας από [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors"
+```
+
+## `GET /api/v1/admin/database-connectors/root-certificates` {#get-admin-database-connectors-root-certificates}
+
+Αρχεία αξιόπιστων ριζικών πιστοποιητικών που μπορεί να αναφέρει ένα προφίλ (από τον φάκελο certificates του καταλόγου δεδομένων).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: πίνακας συμβολοσειρών |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/root-certificates"
+```
+
+## `GET /api/v1/admin/database-connectors/{type}` {#get-admin-database-connectors-type}
+
+Το προφίλ σύνδεσης ενός τύπου συνδέσμου.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `type` | διαδρομή | συμβολοσειρά | ναι |  | Τύπος συνδέσμου.<br/>Συνήθεις τιμές:<br/>- `postgresql`: Διακομιστής PostgreSQL με pgvector. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `POST /api/v1/admin/database-connectors/{type}` {#post-admin-database-connectors-type}
+
+Δημιουργία του προφίλ σύνδεσης ενός τύπου συνδέσμου (409 όταν υπάρχει ήδη: ένα προφίλ ανά τύπο).
+
+Ο κωδικός πρόσβασης κρυπτογραφείται με το ASP.NET Core Data Protection. Ένας ξεχωριστός ρόλος εκτέλεσης (χωρίς CREATEDB) είναι προαιρετικός και συνιστάται. Οι τιμές δοκιμάζονται πριν αποθηκευτούν: όταν ο ρόλος δημιουργίας βάσεων δεδομένων συνδέεται αλλά δεν μπορεί να δημιουργήσει βάσεις δεδομένων (χωρίς CREATEDB ή δικαιώματα υπερχρήστη), δεν αποθηκεύεται τίποτα και η απόκριση είναι 409 με τον κωδικό create-database-privilege-missing, τον ρόλο και τη διόρθωση (ALTER ROLE ... CREATEDB;). Ένας μη προσβάσιμος διακομιστής αποθηκεύεται μαζί με την αποτυχημένη δοκιμή του.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `type` | διαδρομή | συμβολοσειρά | ναι |  | Τύπος συνδέσμου.<br/>Συνήθεις τιμές:<br/>- `postgresql`: Διακομιστής PostgreSQL με pgvector. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
+
+Παράδειγμα (PostgreSQL με TLS και ξεχωριστό ρόλο εκτέλεσης):
+
+```json
+{
+  "name": "PostgreSQL",
+  "host": "db.example.internal",
+  "port": 5432,
+  "username": "contextindex_admin",
+  "password": "change-me",
+  "runtimeUsername": "contextindex_app",
+  "runtimePassword": "change-me-too",
+  "clearRuntimeRole": false,
+  "sslMode": "require",
+  "certificateValidation": "full",
+  "connectTimeoutSeconds": 15,
+  "commandTimeoutSeconds": 120,
+  "maintenanceDatabase": "postgres"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `201` | Δημιουργήθηκε | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"PostgreSQL","host":"db.example.internal","port":5432,"username":"contextindex_admin","password":"change-me","runtimeUsername":"contextindex_app","runtimePassword":"change-me-too","clearRuntimeRole":false,"sslMode":"require","certificateValidation":"full","connectTimeoutSeconds":15,"commandTimeoutSeconds":120,"maintenanceDatabase":"postgres"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `PUT /api/v1/admin/database-connectors/{type}` {#put-admin-database-connectors-type}
+
+Επεξεργασία ή αντικατάσταση του προφίλ σύνδεσης (ένας κενός κωδικός πρόσβασης διατηρεί τον αποθηκευμένο· το version προστατεύει από ταυτόχρονες επεξεργασίες).
+
+Δοκιμάζεται πριν από την αποθήκευση όπως στο POST: ένας ρόλος δημιουργίας βάσεων δεδομένων χωρίς CREATEDB απορρίπτεται με 409 (create-database-privilege-missing), εκτός αν βάσεις δεδομένων έργων χρησιμοποιούν ήδη το προφίλ· τότε η αλλαγή αποθηκεύεται και το προφίλ εξακολουθεί να μην μπορεί να δημιουργήσει βάσεις δεδομένων.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `type` | διαδρομή | συμβολοσειρά | ναι |  | Τύπος συνδέσμου.<br/>Συνήθεις τιμές:<br/>- `postgresql`: Διακομιστής PostgreSQL με pgvector. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
+
+Παράδειγμα (PostgreSQL με TLS και ξεχωριστό ρόλο εκτέλεσης):
+
+```json
+{
+  "name": "PostgreSQL",
+  "host": "db.example.internal",
+  "port": 5432,
+  "username": "contextindex_admin",
+  "password": "change-me",
+  "runtimeUsername": "contextindex_app",
+  "runtimePassword": "change-me-too",
+  "clearRuntimeRole": false,
+  "sslMode": "require",
+  "certificateValidation": "full",
+  "connectTimeoutSeconds": 15,
+  "commandTimeoutSeconds": 120,
+  "maintenanceDatabase": "postgres"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"PostgreSQL","host":"db.example.internal","port":5432,"username":"contextindex_admin","password":"change-me","runtimeUsername":"contextindex_app","runtimePassword":"change-me-too","clearRuntimeRole":false,"sslMode":"require","certificateValidation":"full","connectTimeoutSeconds":15,"commandTimeoutSeconds":120,"maintenanceDatabase":"postgres"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `DELETE /api/v1/admin/database-connectors/{type}` {#delete-admin-database-connectors-type}
+
+Αφαίρεση του προφίλ σύνδεσης (409 όσο χρησιμοποιούνται βάσεις δεδομένων έργων στον διακομιστή).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `type` | διαδρομή | συμβολοσειρά | ναι |  | Τύπος συνδέσμου.<br/>Συνήθεις τιμές:<br/>- `postgresql`: Διακομιστής PostgreSQL με pgvector. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που μεταβάλλουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `POST /api/v1/admin/database-connectors/{type}/test` {#post-admin-database-connectors-type-test}
+
+Δοκιμή του αποθηκευμένου προφίλ ή μη αποθηκευμένων τιμών: συνδεσιμότητα, πιστοποίηση, έκδοση, TLS, CREATEDB, pgvector, δικαιώματα.
+
+Κάθε έλεγχος έχει κατάσταση verified, notPermitted, unknown ή failed. Ο διακομιστής δεν τροποποιείται, εκτός εάν το allowProvisioningProbe=true επιτρέπει ρητά τη δημιουργία και την αφαίρεση μιας προσωρινής βάσης δεδομένων.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `type` | διαδρομή | συμβολοσειρά | ναι |  | Τύπος συνδέσμου.<br/>Συνήθεις τιμές:<br/>- `postgresql`: Διακομιστής PostgreSQL με pgvector. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που μεταβάλλουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (προαιρετικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`DatabaseConnectorTestRequest`](#schema-databaseconnectortestrequest), επιτρέπεται η τιμή null |
+
+Παράδειγμα (Δοκιμή του αποθηκευμένου προφίλ (έλεγχοι μόνο για ανάγνωση)):
+
+```json
+{
+  "allowProvisioningProbe": false
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ConnectorTestReport`](#schema-connectortestreport) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"allowProvisioningProbe":false}' \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql/test"
+```
+
+## Σχήματα {#schemas}
+
+Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων σε αυτή τη σελίδα. Τα ονόματα ιδιοτήτων ακολουθούν τη μορφή `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+
+### `CheckStatus` {#schema-checkstatus}
+
+Τύπος: μία από τις τιμές `Verified`, `NotPermitted`, `Unknown`, `Failed`.
+
+### `ConnectorCheck` {#schema-connectorcheck}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `status` | [`CheckStatus`](#schema-checkstatus) | ναι |  |
+| `message` | συμβολοσειρά | ναι |  |
+| `detail` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+
+### `ConnectorTestReport` {#schema-connectortestreport}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `checks` | πίνακας από [`ConnectorCheck`](#schema-connectorcheck) | ναι |  |
+| `serverVersion` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `elapsedMs` | ακέραιος (int64) | όχι |  |
+| `testedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `trigger` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), επιτρέπεται η τιμή null | όχι |  |
+| `lacksCreateDatabase` | λογική τιμή | όχι |  |
+| `canProvision` | λογική τιμή | όχι |  |
+| `reachable` | λογική τιμή | όχι |  |
+
+### `DatabaseConnectorRequest` {#schema-databaseconnectorrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `name` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `host` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `port` | ακέραιος (int32) | όχι |  |
+| `username` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `password` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `runtimeUsername` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `runtimePassword` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `clearRuntimeRole` | λογική τιμή | όχι |  |
+| `sslMode` | συμβολοσειρά | όχι |  |
+| `certificateValidation` | συμβολοσειρά | όχι |  |
+| `rootCertificateFile` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `connectTimeoutSeconds` | ακέραιος (int32) | όχι |  |
+| `commandTimeoutSeconds` | ακέραιος (int32) | όχι |  |
+| `maintenanceDatabase` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `version` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+
+### `DatabaseConnectorSummary` {#schema-databaseconnectorsummary}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `connectorType` | συμβολοσειρά | ναι |  |
+| `supported` | λογική τιμή | ναι |  |
+| `profile` | [`DatabaseConnectorView`](#schema-databaseconnectorview), επιτρέπεται η τιμή null | ναι |  |
+
+### `DatabaseConnectorTestRequest` {#schema-databaseconnectortestrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `draft` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest), επιτρέπεται η τιμή null | όχι |  |
+| `allowProvisioningProbe` | λογική τιμή | όχι |  |
+
+### `DatabaseConnectorView` {#schema-databaseconnectorview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά (uuid) | ναι |  |
+| `connectorType` | συμβολοσειρά | ναι |  |
+| `name` | συμβολοσειρά | ναι |  |
+| `host` | συμβολοσειρά | ναι |  |
+| `port` | ακέραιος (int32) | όχι |  |
+| `username` | συμβολοσειρά | ναι |  |
+| `hasPassword` | λογική τιμή | όχι |  |
+| `runtimeUsername` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `hasRuntimePassword` | λογική τιμή | όχι |  |
+| `sslMode` | συμβολοσειρά | ναι |  |
+| `certificateValidation` | συμβολοσειρά | ναι |  |
+| `rootCertificateFile` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `connectTimeoutSeconds` | ακέραιος (int32) | όχι |  |
+| `commandTimeoutSeconds` | ακέραιος (int32) | όχι |  |
+| `maintenanceDatabase` | συμβολοσειρά | ναι |  |
+| `createdAt` | συμβολοσειρά (date-time) | όχι |  |
+| `createdBy` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `updatedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `updatedBy` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `lastTestedAt` | συμβολοσειρά (date-time), επιτρέπεται η τιμή null | όχι |  |
+| `lastTestSucceeded` | λογική τιμή, επιτρέπεται η τιμή null | όχι |  |
+| `lastTest` | [`ConnectorTestReport`](#schema-connectortestreport), επιτρέπεται η τιμή null | όχι |  |
+| `projectDatabaseCount` | ακέραιος (int32) | όχι |  |
+| `version` | συμβολοσειρά | ναι |  |
+
+### `PostgresSetupFacts` {#schema-postgressetupfacts}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `majorVersion` | ακέραιος (int32) | όχι |  |
+| `version` | συμβολοσειρά | όχι |  |
+| `versionText` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `platform` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `operatingSystem` | συμβολοσειρά | όχι |  |
+| `distribution` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `managedService` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `role` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `superuser` | λογική τιμή | όχι |  |
+| `pgvectorStatus` | συμβολοσειρά | όχι |  |
+| `pgvectorVersion` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `pgvectorTrusted` | λογική τιμή, επιτρέπεται η τιμή null | όχι |  |
+| `pgvectorInTemplate1` | λογική τιμή, επιτρέπεται η τιμή null | όχι |  |
+| `host` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `port` | ακέραιος (int32) | όχι |  |
+
+{/* END GENERATED API REFERENCE */}

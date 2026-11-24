@@ -1,0 +1,780 @@
+---
+title: Παρακολούθηση
+description: "Τα τελικά σημεία παρακολούθησης του HTTP API του ContextIndex με πρόσβαση, παραμέτρους, σώματα αιτημάτων και αποκρίσεων, κωδικούς κατάστασης και παραδείγματα curl."
+toc_max_heading_level: 2
+---
+
+Τα δεδομένα παρακολούθησης των έργων που μπορείτε να διαβάσετε: ειδοποιήσεις εντός εφαρμογής (ειδοποιήσεις εύρυθμης λειτουργίας) και η επιβεβαίωσή τους, τα στατιστικά
+ευρετηρίασης, η αναφορά ποιότητας γνώσης και η Χρήση API και MCP ενός έργου, καθώς και οι εκτελέσεις ευρετηρίασης με τα αρχεία καταγραφής τους. Μόνο μέσω Συνεδρίας προγράμματος περιήγησης.
+Στη διεπαφή ιστού: [Εργασίες ευρετηρίασης](../../user-guide/indexing-jobs)· η παρακολούθηση ολόκληρης της εγκατάστασης βρίσκεται στη
+[Διαχείριση παρακολούθησης](./monitoring-administration).
+
+Πώς να διαβάσετε αυτή τη σελίδα και τα παραδείγματα `curl`: [Αναφορά API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Τελικό σημείο | Σύνοψη | Πρόσβαση |
+|---|---|---|
+| [`GET /api/v1/monitoring/notifications`](#get-monitoring-notifications) | Ειδοποιήσεις εντός εφαρμογής (ειδοποιήσεις εύρυθμης λειτουργίας) ορατές στον καλούντα: ειδοποιήσεις έργου για τους αναγνώστες του έργου, ειδοποιήσεις συστήματος για τους διαχειριστές. | Συνεδρία |
+| [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Επιβεβαίωση μιας ειδοποίησης (ειδοποιήσεις έργου: υπεύθυνοι έργου· ειδοποιήσεις συστήματος: διαχειριστές). | Συνεδρία |
+| [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Στατιστικά ευρετηρίασης ενός έργου: αρχεία, περιεχόμενο, διάρκειες, ρυθμός επεξεργασίας, επικαιρότητα, μοντέλο ενσωματώσεων, εκτίμηση επανευρετηρίασης και ιστορικό απόδοσης εκτελέσεων. | Συνεδρία |
+| [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Αναφορά ποιότητας γνώσης: μη επιλυμένες σχέσεις, κατεστραμμένες παραπομπές εγγράφων, προβλήματα ιεραρχίας, διπλότυπες και μη τεκμηριωμένες οντότητες. | Συνεδρία |
+| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Χρήση HTTP API και MCP ενός έργου (εύρος 15m … 1y ή from/to· λειτουργίες και κωδικοί κατάστασης, χωρίς ανάλυση ανά χρήστη ή ανά κλειδί). | Συνεδρία |
+| [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Εκτελέσεις ευρετηρίασης αναγνώσιμων έργων με χρόνους φάσεων, με φιλτράρισμα κατά έργο, κατάσταση, έναυσμα, εύρος ημερομηνιών και αρχείο. | Συνεδρία |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Μία εκτέλεση ευρετηρίασης: μετρήσεις, χρόνοι, ζωντανή πρόοδος και πλήθος διαγνωστικών. | Συνεδρία |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Αρχείο καταγραφής μιας εκτέλεσης ευρετηρίασης με χρονολογική σειρά και δυνατότητα αναζήτησης (Debug/Information/Warning/Error· φιλτράρισμα κατά επίπεδο, στάδιο, αρχείο και κείμενο). | Συνεδρία |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Εξαγωγή του αρχείου καταγραφής μιας εκτέλεσης ευρετηρίασης ως JSON ή CSV (οι διαδρομές του διακομιστή αποκρύπτονται). | Συνεδρία |
+| [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Θέτει σε αναμονή μια εκτέλεση που επαναλαμβάνει τα αποτυχημένα αρχεία μιας εκτέλεσης (υπεύθυνοι έργου). | Συνεδρία |
+
+## `GET /api/v1/monitoring/notifications` {#get-monitoring-notifications}
+
+Ειδοποιήσεις εντός εφαρμογής (ειδοποιήσεις εύρυθμης λειτουργίας) ορατές στον καλούντα: ειδοποιήσεις έργου για τους αναγνώστες του έργου, ειδοποιήσεις συστήματος για τους διαχειριστές.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος επιτρέπεται να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | query | string | όχι |  | Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση. |
+| `includeResolved` | query | boolean | όχι | `false` | Επιστρέφονται επίσης οι ειδοποιήσεις που έχουν επιλυθεί. |
+| `limit` | query | integer (int32) | όχι |  | Μέγιστος αριθμός στοιχείων προς επιστροφή.<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`NotificationList`](#schema-notificationlist) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/notifications"
+```
+
+## `POST /api/v1/monitoring/notifications/{id}/acknowledge` {#post-monitoring-notifications-id-acknowledge}
+
+Επιβεβαίωση μιας ειδοποίησης (ειδοποιήσεις έργου: υπεύθυνοι έργου· ειδοποιήσεις συστήματος: διαχειριστές).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος επιτρέπεται να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | path | integer (int64) | ναι |  | Αναγνωριστικό ειδοποίησης.<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+| `X-Requested-With` | header | string, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`NotificationItem`](#schema-notificationitem) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/monitoring/notifications/87/acknowledge"
+```
+
+## `GET /api/v1/monitoring/projects/{projectId}/indexing` {#get-monitoring-projects-projectid-indexing}
+
+Στατιστικά ευρετηρίασης ενός έργου: αρχεία, περιεχόμενο, διάρκειες, ρυθμός επεξεργασίας, επικαιρότητα, μοντέλο ενσωματώσεων, εκτίμηση επανευρετηρίασης και ιστορικό απόδοσης εκτελέσεων.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος επιτρέπεται να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | path | string | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+| `history` | query | integer (int32) | όχι | `50` | Αριθμός πρόσφατων εκτελέσεων στο ιστορικό απόδοσης.<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/indexing"
+```
+
+## `GET /api/v1/monitoring/projects/{projectId}/quality` {#get-monitoring-projects-projectid-quality}
+
+Αναφορά ποιότητας γνώσης: μη επιλυμένες σχέσεις, κατεστραμμένες παραπομπές εγγράφων, προβλήματα ιεραρχίας, διπλότυπες και μη τεκμηριωμένες οντότητες.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος επιτρέπεται να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | path | string | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`KnowledgeQualityReport`](#schema-knowledgequalityreport) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/quality"
+```
+
+## `GET /api/v1/monitoring/projects/{projectId}/usage` {#get-monitoring-projects-projectid-usage}
+
+Χρήση HTTP API και MCP ενός έργου (εύρος 15m … 1y ή from/to· λειτουργίες και κωδικοί κατάστασης, χωρίς ανάλυση ανά χρήστη ή ανά κλειδί).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος επιτρέπεται να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | path | string | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+| `range` | query | string | όχι | `24h` | Χρονικό παράθυρο που λήγει τώρα (ή δώστε from και to).<br/>Συνήθεις τιμές:<br/>- `15m`: Τελευταία 15 λεπτά<br/>- `1h`: Τελευταία ώρα<br/>- `6h`: Τελευταίες 6 ώρες<br/>- `24h`: Τελευταίες 24 ώρες<br/>- `7d`: Τελευταίες 7 ημέρες<br/>- `30d`: Τελευταίες 30 ημέρες<br/>- `90d`: Τελευταίες 90 ημέρες<br/>- `1y`: Τελευταίο έτος |
+| `groupBy` | query | string | όχι | `operation` | Διάσταση ομαδοποίησης (χωρίς δεδομένα ανά χρήστη ή ανά κλειδί).<br/>Συνήθεις τιμές:<br/>- `operation`: Τελικό σημείο ή εργαλείο MCP<br/>- `status`: Κωδικός κατάστασης HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ή stdio |
+| `from` | query | string (date-time) | όχι |  | Αρχή του χρονικού παραθύρου (ISO 8601, συνιστάται UTC). |
+| `to` | query | string (date-time) | όχι |  | Τέλος του χρονικού παραθύρου (ISO 8601)· προεπιλογή τώρα. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`RequestAnalytics`](#schema-requestanalytics) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/usage"
+```
+
+## `GET /api/v1/monitoring/indexing/runs` {#get-monitoring-indexing-runs}
+
+Εκτελέσεις ευρετηρίασης αναγνώσιμων έργων με χρόνους φάσεων, με φιλτράρισμα κατά έργο, κατάσταση, έναυσμα, εύρος ημερομηνιών και αρχείο.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | query | συμβολοσειρά | όχι |  | Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση. |
+| `status` | query | συμβολοσειρά | όχι |  | Μόνο εκτελέσεις με αυτή την κατάσταση.<br/>Συνήθεις τιμές:<br/>- `Queued`: Σε αναμονή<br/>- `Running`: Σε εξέλιξη<br/>- `Succeeded`: Ολοκληρώθηκε<br/>- `CompletedWithErrors`: Ολοκληρώθηκε με σφάλματα αρχείων<br/>- `Failed`: Απέτυχε<br/>- `Cancelled`: Ακυρώθηκε<br/>- `Interrupted`: Διακόπηκε από επανεκκίνηση |
+| `trigger` | query | συμβολοσειρά | όχι |  | Μόνο εκτελέσεις που ξεκίνησαν με αυτόν τον τρόπο.<br/>Συνήθεις τιμές:<br/>- `Manual`: UI<br/>- `Schedule`: Διάστημα<br/>- `Watch`: Παρακολούθηση αρχείων<br/>- `Startup`: Έναρξη του διακομιστή<br/>- `Api`: HTTP API<br/>- `Cli`: Γραμμή εντολών<br/>- `ConfigurationChange`: Αλλαγή διαμόρφωσης έργου<br/>- `StorageMigration`: Αλλαγή βάσης δεδομένων |
+| `from` | query | συμβολοσειρά (date-time) | όχι |  | Αρχή του χρονικού παραθύρου (ISO 8601, συνιστάται UTC). |
+| `to` | query | συμβολοσειρά (date-time) | όχι |  | Τέλος του χρονικού παραθύρου (ISO 8601)· προεπιλογή τώρα. |
+| `file` | query | συμβολοσειρά | όχι |  | Μόνο καταχωρίσεις αυτού του αρχείου (διαδρομή ή μέρος της). |
+| `fullRebuild` | query | λογική τιμή | όχι | `false` | Εκ νέου ανάγνωση κάθε αρχείου αντί μόνο όσων άλλαξαν. |
+| `offset` | query | ακέραιος (int32) | όχι | `0` | Αριθμός στοιχείων προς παράλειψη (σελιδοποίηση).<br/>Εύρος: 0 έως το όριο του διακομιστή. |
+| `limit` | query | ακέραιος (int32) | όχι |  | Μέγιστος αριθμός στοιχείων προς επιστροφή.<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`IndexRunPage`](#schema-indexrunpage) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs"
+```
+
+## `GET /api/v1/monitoring/indexing/runs/{runId}` {#get-monitoring-indexing-runs-runid}
+
+Μία εκτέλεση ευρετηρίασης: μετρήσεις, χρόνοι, ζωντανή πρόοδος και πλήθος διαγνωστικών.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `runId` | path | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό εκτέλεσης ευρετηρίασης. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`IndexRunDetail`](#schema-indexrundetail) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/monitoring/indexing/runs/{runId}/log` {#get-monitoring-indexing-runs-runid-log}
+
+Αρχείο καταγραφής μιας εκτέλεσης ευρετηρίασης σε χρονολογική σειρά, με δυνατότητα αναζήτησης (Αποσφαλμάτωση/Πληροφορίες/Προειδοποίηση/Σφάλμα· φιλτράρισμα κατά επίπεδο, στάδιο, αρχείο και κείμενο).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `runId` | path | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό εκτέλεσης ευρετηρίασης. |
+| `level` | query | συμβολοσειρά | όχι |  | Ελάχιστο επίπεδο καταγραφής.<br/>Συνήθεις τιμές:<br/>- `debug`: Τα πάντα<br/>- `information`: Πληροφορίες και άνω<br/>- `warning`: Προειδοποιήσεις και σφάλματα<br/>- `error`: Μόνο σφάλματα |
+| `stage` | query | συμβολοσειρά | όχι |  | Μόνο καταχωρίσεις αυτού του σταδίου ευρετηρίασης, για παράδειγμα read, analyze, embed ή store. |
+| `file` | query | συμβολοσειρά | όχι |  | Μόνο καταχωρίσεις αυτού του αρχείου (διαδρομή ή μέρος της). |
+| `q` | query | συμβολοσειρά | όχι |  | Μόνο καταχωρίσεις των οποίων το μήνυμα ή η διαδρομή περιέχει αυτό το κείμενο (χωρίς διάκριση πεζών-κεφαλαίων). |
+| `descending` | query | λογική τιμή | όχι | `false` | Πρώτα οι νεότερες καταχωρίσεις. |
+| `offset` | query | ακέραιος (int32) | όχι | `0` | Αριθμός στοιχείων προς παράλειψη (σελιδοποίηση).<br/>Εύρος: 0 έως το όριο του διακομιστή. |
+| `limit` | query | ακέραιος (int32) | όχι |  | Μέγιστος αριθμός στοιχείων προς επιστροφή.<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`IndexLogPage`](#schema-indexlogpage) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/log"
+```
+
+## `GET /api/v1/monitoring/indexing/runs/{runId}/log/export` {#get-monitoring-indexing-runs-runid-log-export}
+
+Εξαγωγή του αρχείου καταγραφής μιας εκτέλεσης ευρετηρίασης ως JSON ή CSV (οι διαδρομές του διακομιστή αποκρύπτονται).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `runId` | path | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό εκτέλεσης ευρετηρίασης. |
+| `format` | query | συμβολοσειρά, μία από τις τιμές `json`, `csv` | όχι | `json` | Μορφή εξαγωγής.<br/>Επιτρεπτές τιμές:<br/>- `json`: Πίνακας JSON<br/>- `csv`: CSV με γραμμή κεφαλίδων |
+| `level` | query | συμβολοσειρά | όχι |  | Ελάχιστο επίπεδο καταγραφής.<br/>Συνήθεις τιμές:<br/>- `debug`: Τα πάντα<br/>- `information`: Πληροφορίες και άνω<br/>- `warning`: Προειδοποιήσεις και σφάλματα<br/>- `error`: Μόνο σφάλματα |
+| `stage` | query | συμβολοσειρά | όχι |  | Μόνο καταχωρίσεις αυτού του σταδίου ευρετηρίασης, για παράδειγμα read, analyze, embed ή store. |
+| `file` | query | συμβολοσειρά | όχι |  | Μόνο καταχωρίσεις αυτού του αρχείου (διαδρομή ή μέρος της). |
+| `q` | query | συμβολοσειρά | όχι |  | Μόνο καταχωρίσεις των οποίων το μήνυμα ή η διαδρομή περιέχει αυτό το κείμενο (χωρίς διάκριση πεζών-κεφαλαίων). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: συμβολοσειρά<br/>`text/csv`: συμβολοσειρά |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/log/export"
+```
+
+## `POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed` {#post-monitoring-indexing-runs-runid-retry-failed}
+
+Θέτει σε αναμονή μια εκτέλεση που επαναλαμβάνει τα αποτυχημένα αρχεία μιας εκτέλεσης (υπεύθυνοι έργου).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `runId` | path | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό εκτέλεσης ευρετηρίασης. |
+| `fullRebuild` | query | λογική τιμή | όχι | `false` | Εκ νέου ανάγνωση κάθε αρχείου αντί μόνο όσων άλλαξαν. |
+| `X-Requested-With` | header | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `202` | Έγινε αποδεκτό | `application/json`: [`RetryFailedResult`](#schema-retryfailedresult) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/retry-failed"
+```
+
+## Σχήματα {#schemas}
+
+Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα των ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+
+### `DuplicateEntity` {#schema-duplicateentity}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `kind` | συμβολοσειρά | ναι |  |
+| `name` | συμβολοσειρά | ναι |  |
+| `keys` | πίνακας συμβολοσειρών | ναι |  |
+
+### `HierarchyIssueSample` {#schema-hierarchyissuesample}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `type` | συμβολοσειρά | ναι |  |
+| `path` | συμβολοσειρά | ναι |  |
+| `numbering` | συμβολοσειρά, επιτρέπει null | ναι |  |
+| `message` | συμβολοσειρά | ναι |  |
+
+### `IndexLogEntry` {#schema-indexlogentry}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `timestamp` | συμβολοσειρά (date-time) | όχι |  |
+| `level` | συμβολοσειρά | ναι |  |
+| `stage` | συμβολοσειρά | ναι |  |
+| `component` | συμβολοσειρά, επιτρέπει null | όχι |  |
+| `path` | συμβολοσειρά, επιτρέπει null | όχι |  |
+| `line` | ακέραιος (int32), επιτρέπει null | όχι |  |
+| `attempts` | ακέραιος (int32) | όχι |  |
+| `message` | συμβολοσειρά | ναι |  |
+| `diagnosticId` | ακέραιος (int64), επιτρέπει null | όχι |  |
+
+### `IndexLogPage` {#schema-indexlogpage}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `total` | ακέραιος (int32) | ναι |  |
+| `items` | πίνακας από [`IndexLogEntry`](#schema-indexlogentry) | ναι |  |
+| `pathsRedacted` | λογική τιμή | ναι |  |
+
+### `IndexProgress` {#schema-indexprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `runId` | συμβολοσειρά (uuid) | ναι |  |
+| `projectId` | συμβολοσειρά | ναι |  |
+| `phase` | συμβολοσειρά | ναι |  |
+| `currentSource` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `currentFile` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `filesTotal` | ακέραιος (int32) | όχι |  |
+| `filesProcessed` | ακέραιος (int32) | όχι |  |
+| `embeddingsTotal` | ακέραιος (int32) | όχι |  |
+| `embeddingsDone` | ακέραιος (int32) | όχι |  |
+| `errors` | ακέραιος (int32) | όχι |  |
+| `startedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `updatedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `percent` | αριθμός (double) | όχι |  |
+
+### `IndexRunDetail` {#schema-indexrundetail}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `run` | [`IndexRunSummary`](#schema-indexrunsummary) | ναι |  |
+| `progress` | [`IndexProgress`](#schema-indexprogress), με δυνατότητα null | όχι |  |
+| `diagnosticsBySeverity` | πίνακας από [`NamedCount`](#schema-namedcount) | όχι |  |
+| `diagnosticsByStage` | πίνακας από [`NamedCount`](#schema-namedcount) | όχι |  |
+| `failedFiles` | ακέραιος (int32) | όχι |  |
+| `canManage` | λογική τιμή | όχι |  |
+
+### `IndexRunPage` {#schema-indexrunpage}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `total` | ακέραιος (int32) | ναι |  |
+| `items` | πίνακας από [`IndexRunSummary`](#schema-indexrunsummary) | ναι |  |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά (uuid) | ναι |  |
+| `projectId` | συμβολοσειρά | ναι |  |
+| `status` | συμβολοσειρά | ναι |  |
+| `trigger` | συμβολοσειρά | ναι |  |
+| `fullRebuild` | λογική τιμή | όχι |  |
+| `queuedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `startedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `finishedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `durationSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `filesDiscovered` | ακέραιος (int32) | όχι |  |
+| `filesAdded` | ακέραιος (int32) | όχι |  |
+| `filesChanged` | ακέραιος (int32) | όχι |  |
+| `filesUnchanged` | ακέραιος (int32) | όχι |  |
+| `filesDeleted` | ακέραιος (int32) | όχι |  |
+| `filesRenamed` | ακέραιος (int32) | όχι |  |
+| `filesFailed` | ακέραιος (int32) | όχι |  |
+| `filesSkipped` | ακέραιος (int32) | όχι |  |
+| `chunksEmbedded` | ακέραιος (int32) | όχι |  |
+| `embeddingsPending` | ακέραιος (int32) | όχι |  |
+| `entitiesExtracted` | ακέραιος (int32) | όχι |  |
+| `relationsExtracted` | ακέραιος (int32) | όχι |  |
+| `summary` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `requestedBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), με δυνατότητα null | όχι |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `queueWaitMs` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `scanMs` | ακέραιος (int64) | όχι |  |
+| `readMs` | ακέραιος (int64) | όχι |  |
+| `parseMs` | ακέραιος (int64) | όχι |  |
+| `storeMs` | ακέραιος (int64) | όχι |  |
+| `corpusMs` | ακέραιος (int64) | όχι |  |
+| `linkMs` | ακέραιος (int64) | όχι |  |
+| `embedMs` | ακέραιος (int64) | όχι |  |
+| `bytesRead` | ακέραιος (int64) | όχι |  |
+| `cpuTimeMs` | ακέραιος (int64) | όχι |  |
+| `cpuPercent` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `peakWorkingSetBytes` | ακέραιος (int64) | όχι |  |
+| `filesPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `embeddingsPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
+
+### `KnowledgeQualityReport` {#schema-knowledgequalityreport}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | ναι |  |
+| `generatedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `relations` | ακέραιος (int32) | όχι |  |
+| `unresolvedRelations` | ακέραιος (int32) | όχι |  |
+| `ambiguousRelations` | ακέραιος (int32) | όχι |  |
+| `topUnresolvedTargets` | πίνακας από [`QualityIssueGroup`](#schema-qualityissuegroup) | όχι |  |
+| `brokenDocumentReferences` | ακέραιος (int32) | όχι |  |
+| `brokenDocumentReferenceSamples` | πίνακας από [`QualityIssueGroup`](#schema-qualityissuegroup) | όχι |  |
+| `missingHierarchyParents` | ακέραιος (int32) | όχι |  |
+| `ambiguousHierarchyParents` | ακέραιος (int32) | όχι |  |
+| `duplicateNumberings` | ακέραιος (int32) | όχι |  |
+| `hierarchyIssueSamples` | πίνακας από [`HierarchyIssueSample`](#schema-hierarchyissuesample) | όχι |  |
+| `duplicateEntityNames` | ακέραιος (int32) | όχι |  |
+| `duplicateEntitySamples` | πίνακας από [`DuplicateEntity`](#schema-duplicateentity) | όχι |  |
+| `undocumentedEntities` | ακέραιος (int32) | όχι |  |
+| `undocumentedEntitiesByKind` | πίνακας από [`NamedCount`](#schema-namedcount) | όχι |  |
+| `undocumentedEntitySamples` | πίνακας συμβολοσειρών | όχι |  |
+| `entities` | ακέραιος (int32) | όχι |  |
+| `score` | αριθμός (double) | όχι |  |
+| `note` | συμβολοσειρά | όχι |  |
+
+### `NamedCount` {#schema-namedcount}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `name` | συμβολοσειρά | ναι |  |
+| `count` | ακέραιος (int64) | ναι |  |
+
+### `NotificationItem` {#schema-notificationitem}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | ακέραιος (int64) | όχι |  |
+| `kind` | συμβολοσειρά | ναι |  |
+| `severity` | συμβολοσειρά | ναι |  |
+| `title` | συμβολοσειρά | ναι |  |
+| `message` | συμβολοσειρά | ναι |  |
+| `projectId` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `createdAt` | συμβολοσειρά (date-time) | όχι |  |
+| `updatedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `occurrences` | ακέραιος (int32) | όχι |  |
+| `resolvedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `acknowledgedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `acknowledgedBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `transient` | λογική τιμή | όχι |  |
+| `personal` | λογική τιμή | όχι |  |
+| `link` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `NotificationList` {#schema-notificationlist}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `open` | ακέραιος (int32) | ναι |  |
+| `critical` | ακέραιος (int32) | ναι |  |
+| `warning` | ακέραιος (int32) | ναι |  |
+| `items` | πίνακας από [`NotificationItem`](#schema-notificationitem) | ναι |  |
+
+### `ProjectContentStatistics` {#schema-projectcontentstatistics}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `contentBytes` | ακέραιος (int64) | όχι |  |
+| `chunks` | ακέραιος (int64) | όχι |  |
+| `embeddedChunks` | ακέραιος (int64) | όχι |  |
+| `embeddingCoveragePercent` | αριθμός (double) | όχι |  |
+| `entities` | ακέραιος (int64) | όχι |  |
+| `relations` | ακέραιος (int64) | όχι |  |
+| `unresolvedRelations` | ακέραιος (int64) | όχι |  |
+| `sections` | ακέραιος (int64) | όχι |  |
+| `documentsByKind` | πίνακας από [`NamedCount`](#schema-namedcount) | όχι |  |
+| `entitiesByKind` | πίνακας από [`NamedCount`](#schema-namedcount) | όχι |  |
+
+### `ProjectDurations` {#schema-projectdurations}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `lastRunSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `lastFullRebuildSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `averageFullRebuildSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `averageIncrementalSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `averageQueueWaitSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `filesPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `readMegabytesPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `embeddingsPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
+
+### `ProjectEmbeddingInfo` {#schema-projectembeddinginfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `profileId` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `provider` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `model` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `dimensions` | ακέραιος (int32), με δυνατότητα null | ναι |  |
+| `modelKey` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `usesDefault` | λογική τιμή | ναι |  |
+| `enabled` | λογική τιμή | ναι |  |
+
+### `ProjectFileCounts` {#schema-projectfilecounts}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `registered` | ακέραιος (int32) | όχι |  |
+| `indexed` | ακέραιος (int64) | όχι |  |
+| `documentationFiles` | ακέραιος (int64) | όχι |  |
+| `codeFiles` | ακέραιος (int64) | όχι |  |
+| `otherFiles` | ακέραιος (int64) | όχι |  |
+| `unsupported` | ακέραιος (int32) | όχι |  |
+| `failed` | ακέραιος (int32) | όχι |  |
+| `pendingEmbeddings` | ακέραιος (int64) | όχι |  |
+
+### `ProjectFreshness` {#schema-projectfreshness}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `lastSuccessfulIndex` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `ageHours` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `stale` | λογική τιμή | όχι |  |
+| `lastRunStatus` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `running` | λογική τιμή | όχι |  |
+| `queuedRuns` | ακέραιος (int32) | όχι |  |
+| `progress` | [`IndexProgress`](#schema-indexprogress), με δυνατότητα null | όχι |  |
+| `effectiveIndexingMode` | συμβολοσειρά | όχι |  |
+
+### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | ναι |  |
+| `name` | συμβολοσειρά | ναι |  |
+| `enabled` | λογική τιμή | όχι |  |
+| `files` | [`ProjectFileCounts`](#schema-projectfilecounts) | ναι |  |
+| `content` | [`ProjectContentStatistics`](#schema-projectcontentstatistics) | ναι |  |
+| `durations` | [`ProjectDurations`](#schema-projectdurations) | ναι |  |
+| `freshness` | [`ProjectFreshness`](#schema-projectfreshness) | ναι |  |
+| `embedding` | [`ProjectEmbeddingInfo`](#schema-projectembeddinginfo) | ναι |  |
+| `reindex` | [`ReindexEstimate`](#schema-reindexestimate) | ναι |  |
+| `history` | πίνακας από [`RunPerformancePoint`](#schema-runperformancepoint) | όχι |  |
+
+### `QualityIssueGroup` {#schema-qualityissuegroup}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `key` | συμβολοσειρά | ναι |  |
+| `kind` | συμβολοσειρά | ναι |  |
+| `count` | ακέραιος (int32) | ναι |  |
+
+### `ReindexEstimate` {#schema-reindexestimate}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `documents` | ακέραιος (int64) | ναι |  |
+| `chunks` | ακέραιος (int64) | ναι |  |
+| `contentBytes` | ακέραιος (int64) | ναι |  |
+| `estimatedSeconds` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `basis` | συμβολοσειρά | ναι |  |
+
+### `RequestAnalytics` {#schema-requestanalytics}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `channels` | πίνακας συμβολοσειρών | ναι |  |
+| `range` | συμβολοσειρά | ναι |  |
+| `from` | συμβολοσειρά (date-time) | όχι |  |
+| `to` | συμβολοσειρά (date-time) | όχι |  |
+| `resolutionMinutes` | ακέραιος (int32) | όχι |  |
+| `groupBy` | συμβολοσειρά | όχι |  |
+| `totals` | [`RequestStats`](#schema-requeststats) | ναι |  |
+| `statusCodes` | πίνακας από [`NamedCount`](#schema-namedcount) | όχι |  |
+| `groups` | πίνακας από [`RequestGroup`](#schema-requestgroup) | όχι |  |
+| `series` | πίνακας από [`RequestTimePoint`](#schema-requesttimepoint) | όχι |  |
+| `distinctCallers` | ακέραιος (int32) | όχι |  |
+| `warnings` | πίνακας συμβολοσειρών | όχι |  |
+| `truncated` | λογική τιμή | όχι |  |
+
+### `RequestGroup` {#schema-requestgroup}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `key` | συμβολοσειρά | ναι |  |
+| `stats` | [`RequestStats`](#schema-requeststats) | ναι |  |
+
+### `RequestStats` {#schema-requeststats}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `requests` | ακέραιος (int64) | όχι |  |
+| `requestsPerSecond` | αριθμός (double) | όχι |  |
+| `failures` | ακέραιος (int64) | όχι |  |
+| `errorRatePercent` | αριθμός (double) | όχι |  |
+| `timeouts` | ακέραιος (int64) | όχι |  |
+| `timeoutRatePercent` | αριθμός (double) | όχι |  |
+| `cancellations` | ακέραιος (int64) | όχι |  |
+| `rateLimited` | ακέραιος (int64) | όχι |  |
+| `authFailures` | ακέραιος (int64) | όχι |  |
+| `averageMs` | αριθμός (double) | όχι |  |
+| `p50Ms` | αριθμός (double) | όχι |  |
+| `p95Ms` | αριθμός (double) | όχι |  |
+| `p99Ms` | αριθμός (double) | όχι |  |
+| `maxMs` | αριθμός (double) | όχι |  |
+| `requestBytes` | ακέραιος (int64) | όχι |  |
+| `responseBytes` | ακέραιος (int64) | όχι |  |
+| `averageResponseBytes` | αριθμός (double) | όχι |  |
+| `estimatedTokens` | ακέραιος (int64) | όχι |  |
+
+### `RequestTimePoint` {#schema-requesttimepoint}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `start` | συμβολοσειρά (date-time) | ναι |  |
+| `requests` | ακέραιος (int64) | ναι |  |
+| `failures` | ακέραιος (int64) | ναι |  |
+| `rateLimited` | ακέραιος (int64) | ναι |  |
+| `authFailures` | ακέραιος (int64) | ναι |  |
+| `averageMs` | αριθμός (double) | ναι |  |
+| `p95Ms` | αριθμός (double) | ναι |  |
+
+### `RetryFailedResult` {#schema-retryfailedresult}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `run` | [`IndexRunSummary`](#schema-indexrunsummary) | ναι |  |
+| `retriedFiles` | πίνακας συμβολοσειρών | ναι |  |
+| `analyzerErrorFiles` | πίνακας συμβολοσειρών | ναι |  |
+| `note` | συμβολοσειρά | ναι |  |
+
+### `RunPerformancePoint` {#schema-runperformancepoint}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `runId` | συμβολοσειρά (uuid) | ναι |  |
+| `queuedAt` | συμβολοσειρά (date-time) | ναι |  |
+| `startedAt` | συμβολοσειρά (date-time), επιτρέπεται null | ναι |  |
+| `durationSeconds` | αριθμός (double), επιτρέπεται null | ναι |  |
+| `fullRebuild` | λογική τιμή | ναι |  |
+| `status` | συμβολοσειρά | ναι |  |
+| `trigger` | συμβολοσειρά | ναι |  |
+| `filesDiscovered` | ακέραιος (int32) | ναι |  |
+| `filesChanged` | ακέραιος (int32) | ναι |  |
+| `filesFailed` | ακέραιος (int32) | ναι |  |
+| `chunksEmbedded` | ακέραιος (int32) | ναι |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), επιτρέπεται null | ναι |  |
+
+{/* END GENERATED API REFERENCE */}

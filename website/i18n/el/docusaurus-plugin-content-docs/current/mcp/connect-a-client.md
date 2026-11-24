@@ -1,0 +1,356 @@
+---
+title: Σύνδεση πράκτορα προγραμματισμού
+description: Η σελίδα Ενοποιήσεις & MCP και έτοιμες προς αντιγραφή ρυθμίσεις MCP για Claude Code, Claude Desktop, Codex CLI, VS Code με GitHub Copilot, Cursor και άλλους πελάτες, τοπικά (stdio) και απομακρυσμένα (HTTP), και πώς να δοκιμάσετε τη σύνδεση.
+---
+
+Αυτή η σελίδα δείχνει πώς να συνδέσετε έναν πελάτη MCP στο ContextIndex. Η διεπαφή ιστού δημιουργεί τις ρυθμίσεις για εσάς στη
+σελίδα **Ενοποιήσεις & MCP**, συμπληρωμένες με τη διεύθυνση και τον κατάλογο δεδομένων της εγκατάστασής σας· αυτή η σελίδα εξηγεί εκείνη τη σελίδα
+και παρέχει τα ίδια αποσπάσματα για κάθε πελάτη, καθώς και για πελάτες που δεν παρατίθενται εκεί.
+
+Πριν ξεκινήσετε, επιλέξτε μεταξύ **τοπικής σύνδεσης (stdio)** και **απομακρυσμένης σύνδεσης (HTTP)**· η σελίδα [MCP](./index.md#local-or-remote) τις συγκρίνει.
+
+## Η σελίδα Ενοποιήσεις & MCP {#the-integrations-mcp-page}
+
+Ανοίξτε τη από την πλαϊνή πλοήγηση στην ενότητα <span class="ci-ui">Προγραμματιστές</span> → <span class="ci-ui">Ενοποιήσεις &amp; MCP</span>
+(διεύθυνση `/developers`). Κάθε συνδεδεμένος χρήστης μπορεί να την ανοίξει. Ο τίτλος της είναι <span class="ci-ui">Συνδέστε τους πράκτορες προγραμματισμού σας</span>.
+
+| Τμήμα | Τι εμφανίζει |
+|---|---|
+| Σήμανση <span class="ci-ui">Όλα τα εργαλεία είναι μόνο για ανάγνωση για τα αποθετήριά σας</span> | Εμφανίζεται όταν κάθε καταχωρισμένο εργαλείο φέρει την επισήμανση μόνο για ανάγνωση (πάντα, σε αυτήν την έκδοση). |
+| Καρτέλες <span class="ci-ui">Τοπικά · stdio</span> και <span class="ci-ui">Απομακρυσμένα · HTTP</span> | Οι δύο τρόποι μεταφοράς, καθένας με τρία αριθμημένα βήματα. |
+| <span class="ci-ui">Πελάτης</span> | Επιλέγει τον πελάτη του οποίου οι ρυθμίσεις εμφανίζονται στα βήματα. Τοπικά: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">Οποιοσδήποτε πελάτης MCP (JSON)</span>, <span class="ci-ui">Από τον πηγαίο κώδικα (dotnet run)</span>. Απομακρυσμένα: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span>, <span class="ci-ui">Cursor</span>. |
+| <span class="ci-ui">Τα διαπιστευτήριά σας</span> | Τα ενεργά κλειδιά API σας (έως πέντε, με τα πιο πρόσφατα χρησιμοποιημένα πρώτα), με όνομα, δημόσιο πρόθεμα, πεδίο εφαρμογής έργων και τελευταία χρήση· σύνδεσμοι προς τη <span class="ci-ui">Διαχείριση κλειδιών API</span> και, για διαχειριστές, τους <span class="ci-ui">Πελάτες OAuth</span>. Οι μυστικές τιμές δεν εμφανίζονται ποτέ εδώ. |
+| <span class="ci-ui">HTTP API</span> | Η <span class="ci-ui">Βασική διεύθυνση URL</span> του REST API (`…/api/v1`), η <span class="ci-ui">Διαδραστική τεκμηρίωση</span> (`…/api/docs`) και τα κουμπιά <span class="ci-ui">Τεκμηρίωση API</span> και <span class="ci-ui">OpenAPI (JSON)</span>. |
+| <span class="ci-ui">Εργαλεία MCP</span> | Κάθε εργαλείο που καταχωρίζει ο διακομιστής, με σύντομη περιγραφή και τη σήμανση <span class="ci-ui">μόνο για ανάγνωση</span>, και στη συνέχεια οι οδηγίες του διακομιστή. Η λίστα διαβάζεται από τον ίδιο τον διακομιστή, οπότε αντιστοιχεί πάντα σε ό,τι βλέπουν οι πράκτορες. |
+| <span class="ci-ui">Παραδείγματα HTTP API</span> | Παραδείγματα `curl` και C# για αναζήτηση, ένα έγγραφο και ανάλυση επιπτώσεων. |
+
+Κάθε απόσπασμα διαθέτει κουμπί αντιγραφής. Οι διευθύνσεις χρησιμοποιούν το `ContextIndex:PublicBaseUrl` όταν έχει οριστεί, διαφορετικά τη διεύθυνση με την οποία ανοίξατε τη
+σελίδα: ανοίξτε τη σελίδα μέσω του URL που θα χρησιμοποιούν οι πράκτορές σας (όχι μέσω `localhost` σε διακομιστή).
+
+### Τοπικά · stdio {#local-stdio-tab}
+
+<span class="ci-ui">Εκτελεί το ContextIndex ως διακομιστή MCP stdio σε αυτόν τον υπολογιστή. Δεν απαιτείται πρόσβαση στο δίκτυο ούτε κλειδί API.</span>
+
+1. **<span class="ci-ui">Χρήση του ContextIndex CLI</span>**: <span class="ci-ui">Ο διακομιστής MCP εκτελείται ως η εντολή «mcp» του CLI,
+   στον υπολογιστή όπου εκτελείται ο πράκτοράς σας.</span> Το μπλοκ κώδικα <span class="ci-ui">ContextIndex CLI σε αυτόν τον διακομιστή</span> εμφανίζει την
+   πλήρη διαδρομή του `contextindex(.exe)` όταν το CLI έχει εγκατασταθεί μαζί με το σύστημα φιλοξενίας ιστού (δίπλα του, στον υποφάκελό του `cli/` ή στον φάκελο `cli/`
+   δίπλα στο `web/` του αρχείου διανομής της έκδοσης), διαφορετικά μόνο το `contextindex` (την εντολή στο `PATH`, όπως παρέχεται από το εργαλείο .NET και την
+   εικόνα κοντέινερ), με μια σημείωση που εξηγεί πώς να εγκαταστήσετε το CLI.
+2. **<span class="ci-ui">Καταχωρίστε τον διακομιστή στον πελάτη σας</span>**: οι ρυθμίσεις του επιλεγμένου πελάτη (παρακάτω).
+3. **<span class="ci-ui">Επαλήθευση</span>**: <span class="ci-ui">Ζητήστε από τον πράκτορά σας να παραθέσει τα έργα του ContextIndex
+   (get_project_information). Η κλήση εμφανίζεται στα στατιστικά αιτημάτων MCP.</span>
+
+Κάτω από τα βήματα: <span class="ci-ui">Ο τοπικός διακομιστής διαβάζει το ευρετήριο στο &lt;κατάλογος δεδομένων&gt; (μόνο για ανάγνωση, όλα τα έργα).</span> Τα
+αποσπάσματα μεταβιβάζουν αυτόν τον κατάλογο δεδομένων στον διακομιστή ως `ContextIndex__DataDirectory`, ώστε ο πράκτορας να διαβάζει το ίδιο ευρετήριο με τη διεπαφή
+ιστού.
+
+### Απομακρυσμένα · HTTP {#remote-http-tab}
+
+<span class="ci-ui">Τελικό σημείο Streamable HTTP για βοηθούς AI σε άλλους υπολογιστές. Πιστοποιηθείτε με προσωπικό κλειδί API.</span>
+
+- <span class="ci-ui">Τελικό σημείο</span>: η διεύθυνση MCP, `<base URL>/mcp`, με <span class="ci-ui">Αντιγραφή URL</span>.
+- Όταν το τελικό σημείο είναι απενεργοποιημένο, εμφανίζεται η προειδοποίηση <span class="ci-msg">Το απομακρυσμένο τελικό σημείο MCP είναι απενεργοποιημένο
+  (ContextIndex:RemoteMcp:Enabled = false).</span>
+
+1. **<span class="ci-ui">Δημιουργήστε κλειδί API</span>**: <span class="ci-ui">Αντικαταστήστε το cix_YOUR_API_KEY με ένα κλειδί από τη σελίδα Κλειδιά API,
+   ή διατηρήστε το σε μια μεταβλητή περιβάλλοντος.</span> Το κουμπί <span class="ci-ui">Δημιουργία κλειδιού API</span> ανοίγει τη σελίδα
+   [Πρόσβαση API](../user-guide/api-access.mdx). Όταν ο διακομιστής OAuth είναι ενεργοποιημένος (η προεπιλογή), ακολουθεί η υπόδειξη
+   <span class="ci-ui">Οι πελάτες που υποστηρίζουν OAuth μπορούν να συνδεθούν αντί να χρησιμοποιούν κλειδί.</span>
+2. **<span class="ci-ui">Καταχωρίστε τον διακομιστή στον πελάτη σας</span>**: οι ρυθμίσεις του επιλεγμένου πελάτη (παρακάτω).
+3. **<span class="ci-ui">Επαλήθευση</span>**: όπως παραπάνω.
+
+## Claude Code {#claude-code}
+
+**Τοπικά.** Η σελίδα δημιουργεί αυτήν την εντολή (το `<data directory>` είναι ο κατάλογος δεδομένων σας· οι διαδρομές με κενά περικλείονται σε εισαγωγικά):
+
+```bash
+claude mcp add --transport stdio contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp
+```
+
+Αν το `contextindex` δεν βρίσκεται στο `PATH`, χρησιμοποιήστε την πλήρη διαδρομή του CLI (στα αρχεία διανομής των εκδόσεων:
+`<install folder>/cli/contextindex`, στα Windows `cli\contextindex.exe`).
+
+**Απομακρυσμένα με κλειδί API.** Η σελίδα δημιουργεί μια εντολή και το αντίστοιχο αρχείο έργου:
+
+```bash
+claude mcp add --transport http contextindex https://contextindex.example.org/mcp --header "Authorization: Bearer cix_YOUR_API_KEY"
+```
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "contextindex": {
+      "type": "http",
+      "url": "https://contextindex.example.org/mcp",
+      "headers": {
+        "Authorization": "Bearer ${CONTEXTINDEX_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+Η παραλλαγή `.mcp.json` διαβάζει το κλειδί από τη μεταβλητή περιβάλλοντος `CONTEXTINDEX_API_KEY`, ώστε το αρχείο να μπορεί να συμπεριληφθεί σε commit στο
+αποθετήριο χωρίς τη μυστική τιμή.
+
+**Απομακρυσμένα με OAuth.** Παραλείψτε την κεφαλίδα:
+
+```bash
+claude mcp add --transport http contextindex https://contextindex.example.org/mcp
+```
+
+Στη συνέχεια, εκτελέστε το `/mcp` στο Claude Code και επιλέξτε έλεγχο ταυτότητας: το πρόγραμμα περιήγησης ανοίγει τη σελίδα σύνδεσης του ContextIndex και τη
+[σελίδα συγκατάθεσης](./remote-mcp.md#consent). Αυτό απαιτεί καταχωρισμένο πελάτη OAuth ή δυναμική καταχώριση πελάτη· δείτε την ενότητα
+[Απομακρυσμένο MCP μέσω HTTP](./remote-mcp.md#oauth).
+
+## Claude Desktop και άλλοι πελάτες JSON {#json-clients}
+
+Ο τοπικός πελάτης <span class="ci-ui">Οποιοσδήποτε πελάτης MCP (JSON)</span> δημιουργεί τη μορφή `mcpServers` που διαβάζουν το Claude Desktop
+(`claude_desktop_config.json`), το Claude Code (`.mcp.json`), το Cursor (`.cursor/mcp.json`), το Windsurf και οι περισσότεροι άλλοι πελάτες:
+
+```json title=".mcp.json · claude_desktop_config.json"
+{
+  "mcpServers": {
+    "contextindex": {
+      "command": "contextindex",
+      "args": [
+        "mcp"
+      ],
+      "env": {
+        "ContextIndex__DataDirectory": "<data directory>"
+      }
+    }
+  }
+}
+```
+
+Στο JSON, οι ανάστροφες κάθετοι των διαδρομών Windows διπλασιάζονται: `"C:\\Users\\<you>\\AppData\\Local\\ContextIndex"`.
+
+## Codex CLI {#codex-cli}
+
+Το Codex CLI διατηρεί τους διακομιστές MCP του στο `~/.codex/config.toml` (σε αξιόπιστο έργο και στο `.codex/config.toml`· η επέκταση Codex για IDE
+διαβάζει το ίδιο αρχείο). Η σελίδα Ενοποιήσεις & MCP διαθέτει μια προρύθμιση **Codex CLI** και στις δύο καρτέλες: ένα μπλοκ <span class="ci-ui">Codex CLI (γραμμή
+εντολών)</span> με την εντολή `codex mcp add`, η οποία γράφει την καταχώριση για εσάς, και την ίδια καταχώριση ως πίνακα `~/.codex/config.toml`
+για επικόλληση. <span class="ci-ui">Το Codex διαβάζει το ~/.codex/config.toml, σε αξιόπιστο έργο και το .codex/config.toml· η επέκταση Codex για IDE
+χρησιμοποιεί το ίδιο αρχείο. Προσθέστε τον πίνακα εκεί ή εκτελέστε την παραπάνω εντολή, η οποία τον γράφει για εσάς.</span>
+
+**Τοπικά (stdio).** Η εντολή είναι το CLI που έχει εγκατασταθεί μαζί με το σύστημα φιλοξενίας ιστού (επίσης στο `cli/` δίπλα στο `web/` στο αρχείο διανομής της έκδοσης), ή το `contextindex` στο `PATH` (το `cli/` του αρχείου διανομής ή το
+[εργαλείο .NET](../cli/index.md#net-tool))· ο κατάλογος δεδομένων είναι αυτός της συγκεκριμένης εγκατάστασης:
+
+```bash
+codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp
+```
+
+```toml title="~/.codex/config.toml (local)"
+[mcp_servers.contextindex]
+command = "contextindex"
+args = ["mcp"]
+
+[mcp_servers.contextindex.env]
+ContextIndex__DataDirectory = "<data directory>"
+```
+
+Οι διαδρομές Windows γράφονται ως κυριολεκτικές συμβολοσειρές TOML μέσα σε μονά εισαγωγικά, όπως τις γράφει η εντολή `codex mcp add`:
+`command = 'C:\ContextIndex\cli\contextindex.exe'`. Το Codex περιμένει 10 δευτερόλεπτα για να ξεκινήσει ένας διακομιστής stdio· σε αργό υπολογιστή προσθέστε
+`startup_timeout_sec = 30` στην καταχώριση (δείτε [Προβλήματα σύνδεσης MCP](../troubleshooting/mcp-connection.md)).
+
+**Απομακρυσμένα (Streamable HTTP).** Το Codex διαβάζει το κλειδί API από μια μεταβλητή περιβάλλοντος και το στέλνει ως bearer token:
+
+```bash
+codex mcp add contextindex --url https://contextindex.example.org/mcp --bearer-token-env-var CONTEXTINDEX_API_KEY
+```
+
+```toml title="~/.codex/config.toml (remote)"
+[mcp_servers.contextindex]
+url = "https://contextindex.example.org/mcp"
+bearer_token_env_var = "CONTEXTINDEX_API_KEY"
+```
+
+<span class="ci-ui">Το Codex διαβάζει το κλειδί API από τη μεταβλητή περιβάλλοντος CONTEXTINDEX_API_KEY και το στέλνει ως bearer token, επομένως το
+κλειδί δεν αποθηκεύεται ποτέ στο config.toml. Ορίστε τη μεταβλητή στο περιβάλλον από το οποίο ξεκινά το Codex.</span> Η μεταβλητή περιέχει ένα κλειδί `cix_…` από τη σελίδα
+[Πρόσβαση API](../user-guide/api-access.mdx).
+
+Τα ονόματα των επιλογών μπορεί να αλλάζουν μεταξύ εκδόσεων του Codex· η εντολή `codex mcp --help` παραθέτει εκείνα της δικής σας έκδοσης.
+
+## VS Code και GitHub Copilot {#vs-code}
+
+Η λειτουργία πράκτορα του GitHub Copilot στο VS Code διαβάζει τους διακομιστές MCP από το `.vscode/mcp.json` (μορφή `servers`, όχι `mcpServers`).
+
+**Απομακρυσμένα.** Η σελίδα δημιουργεί ρυθμίσεις που ζητούν το κλειδί μία φορά και το αποθηκεύουν στον χώρο αποθήκευσης μυστικών του VS Code:
+
+```json title=".vscode/mcp.json"
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "contextindex-api-key",
+      "description": "ContextIndex API key (cix_...)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "contextindex": {
+      "type": "http",
+      "url": "https://contextindex.example.org/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:contextindex-api-key}"
+      }
+    }
+  }
+}
+```
+
+Για OAuth, παραλείψτε τα `inputs` και `headers`· στη συνέχεια, το VS Code προσφέρει τη δυνατότητα σύνδεσης.
+
+**Τοπικά** (χωρίς προρύθμιση στη σελίδα· ο ίδιος διακομιστής στη μορφή του VS Code):
+
+```json title=".vscode/mcp.json"
+{
+  "servers": {
+    "contextindex": {
+      "type": "stdio",
+      "command": "contextindex",
+      "args": ["mcp"],
+      "env": { "ContextIndex__DataDirectory": "<data directory>" }
+    }
+  }
+}
+```
+
+Μετά την αποθήκευση, ξεκινήστε τον διακομιστή από το αρχείο (το VS Code εμφανίζει το **Έναρξη** πάνω από την καταχώριση) ή από τη λίστα εργαλείων της συνομιλίας του Copilot.
+
+## Cursor {#cursor}
+
+**Απομακρυσμένα.** Δημιουργείται από τη σελίδα:
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "contextindex": {
+      "url": "https://contextindex.example.org/mcp",
+      "headers": {
+        "Authorization": "Bearer cix_YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+Αντικαταστήστε το `cix_YOUR_API_KEY` με το κλειδί σας. Μη συμπεριλάβετε το αρχείο σε commit με πραγματικό κλειδί· χρησιμοποιήστε το καθολικό `~/.cursor/mcp.json` αντί για το
+αρχείο του έργου, αν και άλλοι χρησιμοποιούν το ίδιο αποθετήριο.
+
+**Τοπικά:** η παραπάνω [μορφή JSON](#json-clients), στο `.cursor/mcp.json`.
+
+## Από αντίγραφο του πηγαίου κώδικα {#from-source}
+
+Ο τοπικός πελάτης <span class="ci-ui">Από τον πηγαίο κώδικα (dotnet run)</span> εκτελεί το CLI από έναν κλώνο του αποθετηρίου· η σελίδα
+τον επισημαίνει ως <span class="ci-ui">Από αντίγραφο του πηγαίου κώδικα</span>. Η διαδρομή `src/ContextIndex.Cli` είναι σχετική: ξεκινήστε τον πράκτορα στον
+ριζικό κατάλογο του αποθετηρίου ή αντικαταστήστε τη με απόλυτη διαδρομή.
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "contextindex": {
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "src/ContextIndex.Cli",
+        "--",
+        "mcp"
+      ],
+      "env": {
+        "ContextIndex__DataDirectory": "<data directory>"
+      }
+    }
+  }
+}
+```
+
+Η εντολή `dotnet run` εκτελεί πρώτα τη δόμηση του CLI, γεγονός που καθυστερεί την πρώτη εκκίνηση· οι πράκτορες με μικρό χρονικό όριο εκκίνησης ενδέχεται να εγκαταλείψουν την προσπάθεια. Αντί γι’ αυτό, δημοσιεύστε το μία φορά
+(`dotnet publish src/ContextIndex.Cli -c Release -o <dir>`) και χρησιμοποιήστε το `<dir>/contextindex mcp`. Δείτε επίσης
+[Εκτέλεση του ContextIndex από το Visual Studio](../developer-guide/visual-studio#contextindexcli-and-the-mcp-stdio-server).
+
+## ContextIndex σε Docker {#docker}
+
+Η εικόνα κοντέινερ περιέχει το CLI (`contextindex` στο `PATH` μέσα στο κοντέινερ). Ένας πράκτορας στο σύστημα που φιλοξενεί το Docker έχει δύο
+επιλογές:
+
+- **Απομακρυσμένα (συνιστάται):** συνδεθείτε στο `http://<host>:<port>/mcp` με κλειδί API, όπως παραπάνω.
+- **Τοπικά μέσω του κοντέινερ:** αφήστε τον πράκτορα να ξεκινήσει τον διακομιστή stdio μέσα στο κοντέινερ που εκτελείται. Το `-T` απενεργοποιεί το τερματικό,
+  το οποίο θα αλλοίωνε το πρωτόκολλο· εκτελέστε την εντολή στον φάκελο του αρχείου Compose:
+
+  ```json
+  {
+    "mcpServers": {
+      "contextindex": {
+        "command": "docker",
+        "args": ["compose", "exec", "-T", "contextindex", "contextindex", "mcp"]
+      }
+    }
+  }
+  ```
+
+## Ποιος κατάλογος δεδομένων; {#data-directory}
+
+Ο τοπικός διακομιστής διαβάζει το ευρετήριο στον κατάλογο δεδομένων του. Χωρίς το `ContextIndex__DataDirectory`, χρησιμοποιεί τη μεταβλητή
+`CONTEXTINDEX_DATA` ή την προεπιλογή της πλατφόρμας:
+
+| Πλατφόρμα | Προεπιλεγμένος κατάλογος δεδομένων |
+|---|---|
+| Windows | `%LOCALAPPDATA%\ContextIndex` |
+| macOS | `~/Library/Application Support/ContextIndex` |
+| Linux | `$XDG_DATA_HOME/contextindex`, διαφορετικά `~/.local/share/contextindex` |
+
+Αν το σύστημα φιλοξενίας ιστού χρησιμοποιεί την PostgreSQL, ο τοπικός διακομιστής χρειάζεται τις ίδιες ρυθμίσεις βάσης δεδομένων (`ContextIndex__Database__Provider` και
+`ContextIndex__Database__ConnectionString`, ή το `database.json` του καταλόγου δεδομένων). Δείτε
+[Ο κατάλογος δεδομένων](../administration/data-directory.md).
+
+## Δοκιμάστε τη σύνδεση {#test-the-connection}
+
+1. **Ζητήστε από τον πράκτορα** να παραθέσει τα έργα του ContextIndex. Καλεί το `get_project_information` και απαντά με τα έργα σας. Στο
+   Claude Code, το `/mcp` εμφανίζει τον διακομιστή ως συνδεδεμένο με τα 15 εργαλεία του· το `claude mcp list` ελέγχει κάθε διακομιστή.
+2. **Δείτε τα στατιστικά.** Η κλήση εμφανίζεται στην ενότητα <span class="ci-ui">Παρακολούθηση</span> → <span class="ci-ui">Αναλυτικά στοιχεία MCP</span> (διαχειριστές), με τον μηχανισμό μεταφοράς `stdio` ή `http`· δείτε τα [Αναλυτικά στοιχεία MCP](../user-guide/mcp-analytics.mdx).
+3. **Δοκιμάστε τον τοπικό διακομιστή χειροκίνητα.** Πρέπει να ξεκινήσει χωρίς σφάλμα και να περιμένει είσοδο:
+
+   ```bash
+   contextindex mcp
+   ```
+
+   Αν προκύψει σφάλμα, εμφανίζεται στο stderr και η εντολή τερματίζεται (δείτε [Προβλήματα και λύσεις](#problems-and-solutions)). Διακόψτε την με Ctrl+C.
+4. **Δοκιμάστε το απομακρυσμένο τελικό σημείο με curl.** Το HTTP χωρίς διατήρηση κατάστασης δεν χρειάζεται `initialize` για ένα μεμονωμένο αίτημα:
+
+   ```bash
+   curl -s https://contextindex.example.org/mcp \
+     -H "Authorization: Bearer cix_YOUR_API_KEY" \
+     -H "Content-Type: application/json" \
+     -H "Accept: application/json, text/event-stream" \
+     -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+   ```
+
+   Η απάντηση είναι μια ροή συμβάντων: `event: message` και κατόπιν `data: {"result":{"tools":[…]}, …}`.
+5. Το **MCP Inspector**, το εργαλείο δοκιμών του πρωτοκόλλου, λειτουργεί επίσης και με τους δύο μηχανισμούς μεταφοράς (`npx @modelcontextprotocol/inspector`): επιλέξτε
+   *Streamable HTTP* με το URL και μια κεφαλίδα `Authorization`, ή *STDIO* με την εντολή `contextindex` και το όρισμα `mcp`.
+
+## Προβλήματα και λύσεις {#problems-and-solutions}
+
+| Πρόβλημα | Αιτία | Λύση |
+|---|---|---|
+| Ο τοπικός διακομιστής τερματίζεται αμέσως με το μήνυμα <span class="ci-msg">Το ContextIndex δεν έχει αρχικοποιηθεί σε αυτόν τον κατάλογο δεδομένων/σε αυτήν τη βάση δεδομένων. Ξεκινήστε μία φορά τον κεντρικό διακομιστή web ή εκτελέστε 'contextindex migrate'· ο διακομιστής MCP μέσω stdio δεν δημιουργεί ούτε τροποποιεί ποτέ μια βάση δεδομένων.</span> | Ο κατάλογος δεδομένων ή η βάση δεδομένων είναι κενά, ή ο διακομιστής αναζητά σε άλλον κατάλογο δεδομένων. | Ελέγξτε το `ContextIndex__DataDirectory`. Ξεκινήστε μία φορά τον κεντρικό διακομιστή web ή εκτελέστε `contextindex migrate`. |
+| <span class="ci-msg">Το σχήμα της βάσης δεδομένων είναι παλαιότερο από αυτήν την έκδοση του ContextIndex (…· εκκρεμείς μετεγκαταστάσεις: …). Ο διακομιστής MCP μέσω stdio δεν αναβαθμίζει ποτέ βάσεις δεδομένων: ξεκινήστε τον κεντρικό διακομιστή web ή εκτελέστε 'contextindex migrate'.</span> | Το CLI είναι νεότερο από τη βάση δεδομένων (για παράδειγμα, μετά από ενημέρωση μόνο του CLI). | Ξεκινήστε μία φορά τον νέο κεντρικό διακομιστή web (αναβαθμίζει τη βάση δεδομένων) ή εκτελέστε `contextindex migrate`· δείτε το [contextindex migrate](../cli/migrate.md). |
+| Ο πράκτορας δεν παραθέτει κανένα έργο | Τα έργα είναι απενεργοποιημένα, δεν έχουν ευρετηριαστεί ακόμη ή ο διακομιστής διαβάζει άλλον κατάλογο δεδομένων (για παράδειγμα, το `%LOCALAPPDATA%` άλλου χρήστη). | Συγκρίνετε τη διαδρομή στο <span class="ci-ui">Ο τοπικός διακομιστής διαβάζει το ευρετήριο στο …</span> με το `env` της διαμόρφωσής σας. |
+| Ο πράκτορας αναφέρει υπέρβαση χρονικού ορίου κατά την εκκίνηση | Το `dotnet run` εκτελεί πρώτα τη δόμηση του έργου. | Χρησιμοποιήστε ένα δημοσιευμένο CLI (δείτε [Από αντίγραφο του πηγαίου κώδικα](#from-source)). |
+| `command not found` / `'contextindex' is not recognized` | Το CLI δεν βρίσκεται στο `PATH` του πράκτορα. | Χρησιμοποιήστε την πλήρη διαδρομή του `contextindex(.exe)`. |
+| Απομακρυσμένη σύνδεση: `401 Unauthorized` | Το κλειδί API λείπει, είναι λανθασμένο, έχει λήξει ή έχει ανακληθεί, ή το Token OAuth έχει λήξει. | Δημιουργήστε ένα νέο κλειδί· ελέγξτε ότι η κεφαλίδα είναι ακριβώς `Authorization: Bearer cix_…` ή `X-Api-Key: cix_…`. Δείτε το [Απομακρυσμένο MCP μέσω HTTP](./remote-mcp.md#errors). |
+| Απομακρυσμένη σύνδεση: `429 Too Many Requests` | Έχει εξαντληθεί το όριο ρυθμού του κλειδιού ή του χρήστη. | Περιμένετε όσα δευτερόλεπτα ορίζει το `Retry-After`· δείτε τα [Όρια ρυθμού](./remote-mcp.md#rate-limits). |
+| Απομακρυσμένη σύνδεση: `404` στο `/mcp` | Το τελικό σημείο είναι απενεργοποιημένο (`ContextIndex:RemoteMcp:Enabled=false`) ή ένας διακομιστής μεσολάβησης δεν προωθεί τη διαδρομή. | Ενεργοποιήστε το ή διορθώστε τη διαδρομή του διακομιστή μεσολάβησης. |
+| Απομακρυσμένη σύνδεση: `406 Not Acceptable` | Το πρόγραμμα-πελάτης (ή ένα εργαλείο δοκιμών) δεν δέχεται `text/event-stream`. | Στείλτε `Accept: application/json, text/event-stream`. |
+| Τα αποσπάσματα περιέχουν `http://localhost:…` σε έναν διακομιστή | Η σελίδα ανοίχτηκε μέσω `localhost`. | Ορίστε το `ContextIndex:PublicBaseUrl` ή ανοίξτε τη σελίδα μέσω της δημόσιας διεύθυνσης. |
+
+## Σχετικές σελίδες {#related-pages}
+
+- [MCP](./index.md): τοπική και απομακρυσμένη σύνδεση, τι δεν κάνει ποτέ ο διακομιστής.
+- [Απομακρυσμένο MCP μέσω HTTP](./remote-mcp.md): κλειδιά API, OAuth, όρια και σφάλματα.
+- [Αναφορά εργαλείων](./tools.md).
+- [Πρόσβαση API](../user-guide/api-access.mdx): δημιουργία και ανάκληση κλειδιών API.
+- [contextindex mcp](../cli/mcp.md).

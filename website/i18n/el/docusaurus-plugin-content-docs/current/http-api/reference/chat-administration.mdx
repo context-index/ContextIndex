@@ -1,0 +1,2032 @@
+---
+title: Διαχείριση συνομιλιών
+description: Τα τελικά σημεία Διαχείρισης συνομιλιών του HTTP API του ContextIndex με πρόσβαση, παραμέτρους, σώματα αιτημάτων και αποκρίσεων, κωδικούς κατάστασης και παραδείγματα curl.
+toc_max_heading_level: 2
+---
+
+Η διαχείριση της Συνομιλίας AI: ο κατάλογος μοντέλων, οι λήψεις και η αναζήτηση στο Hugging Face, τα εγκατεστημένα μοντέλα και οι συσκευές τους, το κοινόχρηστο
+περιβάλλον εκτέλεσης (φόρτωση και αποφόρτωση μοντέλων, η κατάσταση εύρυθμης λειτουργίας του), οι ρυθμίσεις και τα μυστικά της συνομιλίας, η δοκιμή αναζήτησης στον ιστό και τα αναλυτικά στοιχεία συνομιλιών όλων
+των χρηστών. Μόνο με συνεδρία διαχειριστή· τα μυστικά δεν επιστρέφονται ποτέ. Στη διεπαφή ιστού: [Τοπικά μοντέλα AI](../../user-guide/local-ai-models)
+και [Αναλυτικά συνομιλίας AI](../../user-guide/chat-analytics).
+
+Πώς να διαβάσετε αυτήν τη σελίδα και τα παραδείγματα `curl`: [Αναφορά API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Τελικό σημείο | Σύνοψη | Πρόσβαση |
+|---|---|---|
+| [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Κατάλογος (αποθετήρια με καθορισμένες εκδόσεις, αναθεωρήσεις, SHA-256, άδειες χρήσης, εκτιμήσεις μνήμης, συμβατότητα), εγκατεστημένα μοντέλα, λήψεις, κατάσταση εύρυθμης λειτουργίας του περιβάλλοντος εκτέλεσης και ρυθμίσεις. | Διαχειριστής |
+| [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Κοινόχρηστο περιβάλλον εκτέλεσης: παραγωγές σε εξέλιξη και σε αναμονή, φορτωμένο μοντέλο, εγγενής βιβλιοθήκη, τελευταία ρυθμαπόδοση και σφάλματα ανά πάροχο. | Διαχειριστής |
+| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Νέα δοκιμή GPU: διαγραφή μιας απομνημονευμένης αποτυχίας GPU (αποτυχία αρχικοποίησης, αποτυχημένος ή βραδύτερος αυτοέλεγχος, απώλεια συσκευής) και επανέλεγχος των συσκευών Vulkan· η επόμενη φόρτωση μοντέλου καταρτίζει νέο σχέδιο (με καταγραφή ελέγχου). | Διαχειριστής |
+| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Ενεργοποίηση της συνομιλίας· προεπιλεγμένα, ενεργοποιημένα και ανά έργο μοντέλα· προεπιλογές παραγωγής και όρια ανά συνομιλία, περιβάλλον, CPU/GPU, ταυτόχρονη εκτέλεση, ουρά, χρονικό όριο, διατήρηση, μνήμη, αναζήτηση στον ιστό και ρυθμίσεις τελικών σημείων (με καταγραφή ελέγχου). Η αποδοχή απομακρυσμένων τελικών σημείων απαιτεί remoteEndpointsConsent=true· η ενεργοποίηση της αναζήτησης στον ιστό απαιτεί webSearchConsent=true. | Διαχειριστής |
+| [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Αντιστοίχιση ενός αναγνωριστικού καταλόγου, αρχείου αποθετηρίου ή συνδέσμου Hugging Face στο καθορισμένο commit, το μέγεθος, το SHA-256 και την άδεια χρήσης (εμφανίζονται πριν από την αποδοχή της άδειας χρήσης). | Διαχειριστής |
+| [`GET /api/v1/admin/chat/downloads`](#get-admin-chat-downloads) | Λήψεις σε εξέλιξη, σε παύση (με δυνατότητα συνέχισης), αποτυχημένες και ολοκληρωμένες. | Διαχειριστής |
+| [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Έναρξη ή συνέχιση λήψης (απαιτείται licenseAccepted=true· με καταγραφή ελέγχου). HTTPS μόνο από το Hugging Face, Το SHA-256 επαληθεύτηκε, ατομική εγκατάσταση. | Διαχειριστής |
+| [`DELETE /api/v1/admin/chat/downloads/{modelId}`](#delete-admin-chat-downloads-modelid) | Ακύρωση μιας λήψης (το μερικό αρχείο διατηρείται για συνέχιση) ή απόρριψή της (discard=true). | Διαχειριστής |
+| [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | Αφαίρεση ενός εγκατεστημένου μοντέλου (αποφορτώνεται πρώτα· απορρίπτεται όσο παράγει απάντηση). | Διαχειριστής |
+| [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | Υπολογισμός του SHA-256 ενός εγκατεστημένου μοντέλου· ένα αρχείο καταλόγου που αντιγράφηκε χειροκίνητα γίνεται επαληθευμένη εγκατάσταση. | Διαχειριστής |
+| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Ορισμός της συσκευής ενός συγκεκριμένου μοντέλου: null (αυτόματα: η προεπιλεγμένη GPU για όλα τα μοντέλα), "cpu" ή "gpu:&lt;stable id>" μιας εντοπισμένης, χρησιμοποιήσιμης GPU. Αλλάζει μόνο η συσκευή αυτού του μοντέλου (οι υπόλοιπες ρυθμίσεις του και κάθε άλλη ρύθμιση παραμένουν όπως έχουν αποθηκευτεί, ακόμη και κατά την ταυτόχρονη αποθήκευση ρυθμίσεων). Με επικύρωση και καταγραφή ελέγχου (chat.model-device-pinned). Ένα φορτωμένο μοντέλο διατηρεί τη συσκευή του έως την Επαναφόρτωση (ή την επόμενη χρήση του αφού μείνει αδρανές)· το applies δηλώνει πότε τίθεται σε ισχύ η αλλαγή. | Διαχειριστής |
+| [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | Ζωντανή κατάσταση του κοινόχρηστου περιβάλλοντος εκτέλεσης: παραγωγές και ουρά (για όλα τα μοντέλα και ανά μοντέλο), φορτωμένα μοντέλα με κατάσταση, συσκευή και επίπεδα, μνήμη (δεσμευμένη, διαθέσιμο όριο, μνήμη γραφικών), παράλληλες συνομιλίες, τρέχων και τελευταίος ρυθμός token ανά δευτερόλεπτο, χρόνος λειτουργίας και χρόνος αδράνειας, χρόνος αποφόρτωσης λόγω αδράνειας, εξοικονόμηση ενέργειας με τη ζώνη ώρας του διακομιστή και το επόμενο πρόγραμμα, φόρτος CPU και Φόρτος GPU του συστήματος και πρόσφατα συμβάντα κάθε μοντέλου. | Διαχειριστής |
+| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Φόρτωση μοντέλου στη μνήμη πριν από την πρώτη ερώτηση, μαζί με τα ήδη φορτωμένα μοντέλα (εντός του ορίου πλήθους φορτωμένων μοντέλων και του διαθέσιμου ορίου μνήμης· τα αδρανή μοντέλα ενδέχεται να αποφορτωθούν για να ελευθερωθεί χώρος). Με καταγραφή ελέγχου. | Διαχειριστής |
+| [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Επαναφόρτωση ενός μοντέλου (νέες ρυθμίσεις, νέο σχέδιο GPU)· απορρίπτεται με 409 όσο παράγει απάντηση. Με καταγραφή ελέγχου. | Διαχειριστής |
+| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Αποφόρτωση ενός μοντέλου. Αναμένει τις απαντήσεις του μοντέλου που βρίσκονται σε εξέλιξη (οι νέες ερωτήσεις περιμένουν και το φορτώνουν ξανά όταν το επιτρέπει η αυτόματη φόρτωση)· το force=true τις διακόπτει αμέσως με σαφές μήνυμα. Με καταγραφή ελέγχου. | Διαχειριστής |
+| [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Αποφόρτωση κάθε φορτωμένου μοντέλου (το καθένα περιμένει τις απαντήσεις του που βρίσκονται σε εξέλιξη). | Διαχειριστής |
+| [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Αναζήτηση αποθετηρίων GGUF στο Hugging Face (ένα εξερχόμενο αίτημα HTTPS). | Διαχειριστής |
+| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Αναζήτηση στο Hugging Face για μοντέλα GGUF με φίλτρα: Παράμετροι (δισεκατομμύρια), κβαντοποίηση, μέγεθος αρχείου, χωρητικότητα στη μνήμη αυτού του συστήματος, επιτρεπτική άδεια χρήσης, γλώσσα, εργασία συνομιλίας/εκτέλεσης οδηγιών· ταξινόμηση κατά λήψεις, επισημάνσεις «μου αρέσει», ενημέρωση ή τάση δημοτικότητας (ένα εξερχόμενο αίτημα HTTPS). | Διαχειριστής |
+| [`POST /api/v1/admin/chat/web-search/test`](#post-admin-chat-web-search-test) | Δοκιμή του παρόχου αναζήτησης στον ιστό με το ερώτημα "test" (δεν χρειάζεται να αποθηκευτούν οι ρυθμίσεις): μορφή JSON με ένδειξη απενεργοποίησης, περιορισμού ρυθμού αιτημάτων, αδυναμίας πρόσβασης ή με το πλήθος αποτελεσμάτων. | Διαχειριστής |
+| [`GET /api/v1/admin/chat/analytics`](#get-admin-chat-analytics) | Αναλυτικά στοιχεία συνομιλιών όλων των χρηστών: σύνολα, ανά χρήστη, ανά μοντέλο και ανά ημέρα (χωρίς κείμενο ερωτήσεων ή απαντήσεων). | Διαχειριστής |
+| [`GET /api/v1/admin/chat/analytics.csv`](#get-admin-chat-analytics-csv) | Χρήση συνομιλιών ανά ημέρα, χρήστη και μοντέλο ως CSV. | Διαχειριστής |
+| [`GET /api/v1/admin/chat/huggingface/repository`](#get-admin-chat-huggingface-repository) | Το commit, η άδεια χρήσης, οι περιορισμοί πρόσβασης και τα αρχεία GGUF ενός αποθετηρίου με μεγέθη και SHA-256 (τα τμηματοποιημένα αρχεία και τα αρχεία προβολέα επισημαίνονται ως μη υποστηριζόμενα). | Διαχειριστής |
+| [`GET /api/v1/admin/chat/secrets`](#get-admin-chat-secrets) | Ποια μυστικά είναι αποθηκευμένα (οι τιμές δεν επιστρέφονται ποτέ). | Διαχειριστής |
+| [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Αποθήκευση ενός μυστικού (huggingface-token για αποθετήρια με περιορισμένη πρόσβαση· openai-api-key για το Τελικό σημείο συμβατό με OpenAI), κρυπτογραφημένου· με καταγραφή ελέγχου χωρίς την τιμή. | Διαχειριστής |
+| [`DELETE /api/v1/admin/chat/secrets/{name}`](#delete-admin-chat-secrets-name) | Αφαίρεση ενός αποθηκευμένου μυστικού. | Διαχειριστής |
+
+## `GET /api/v1/admin/chat/models` {#get-admin-chat-models}
+
+Κατάλογος (αποθετήρια με καθορισμένες εκδόσεις, αναθεωρήσεις, SHA-256, άδειες χρήσης, εκτιμήσεις μνήμης, συμβατότητα), εγκατεστημένα μοντέλα, λήψεις, κατάσταση εύρυθμης λειτουργίας του περιβάλλοντος εκτέλεσης και ρυθμίσεις.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά Κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatModelsOverview`](#schema-chatmodelsoverview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/models"
+```
+
+## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
+
+Κοινόχρηστο περιβάλλον εκτέλεσης: παραγωγές σε εξέλιξη και σε αναμονή, φορτωμένο μοντέλο, εγγενής βιβλιοθήκη, τελευταία ρυθμαπόδοση και σφάλματα ανά πάροχο.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά Κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatRuntimeHealth`](#schema-chatruntimehealth) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/health"
+```
+
+## `POST /api/v1/admin/chat/gpu/retry` {#post-admin-chat-gpu-retry}
+
+Νέα δοκιμή GPU: διαγραφή μιας απομνημονευμένης αποτυχίας GPU (αποτυχία αρχικοποίησης, αποτυχημένος ή βραδύτερος αυτοέλεγχος, απώλεια συσκευής) και επανέλεγχος των συσκευών Vulkan· η επόμενη φόρτωση μοντέλου καταρτίζει νέο σχέδιο (με καταγραφή ελέγχου).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά Κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτήν την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`AccelerationStatus`](#schema-accelerationstatus) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/gpu/retry"
+```
+
+## `PUT /api/v1/admin/chat/settings` {#put-admin-chat-settings}
+
+Ενεργοποιήστε τη συνομιλία· ορίστε τα προεπιλεγμένα, ενεργοποιημένα και ανά έργο μοντέλα, τις προεπιλογές παραγωγής και τα όρια ανά συνομιλία, το περιβάλλον, τη CPU/GPU, την ταυτόχρονη εκτέλεση, την ουρά, το χρονικό όριο, τη διατήρηση, τη μνήμη, την αναζήτηση στον ιστό και τις ρυθμίσεις τελικών σημείων (με καταγραφή στο αρχείο ελέγχου). Για να επιτραπούν απομακρυσμένα τελικά σημεία απαιτείται remoteEndpointsConsent=true· για να ενεργοποιηθεί η αναζήτηση στον ιστό απαιτείται webSearchConsent=true.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`SaveChatSettingsRequest`](#schema-savechatsettingsrequest) |
+
+Παράδειγμα (Προεπιλογές):
+
+```json
+{
+  "settings": {
+    "enabled": false,
+    "projectModels": {},
+    "activeModels": [],
+    "defaultProjectSearch": false,
+    "defaultWebSearch": false,
+    "defaultShowReasoning": false,
+    "projectTools": true,
+    "projectToolsReadDisk": true,
+    "reasoningBudgetTokens": 2048,
+    "webSearch": {
+      "enabled": false,
+      "provider": "searxng",
+      "endpoint": "",
+      "maxResults": 5,
+      "fetchPages": 3,
+      "pageTimeoutSeconds": 8,
+      "maxPageKilobytes": 1024,
+      "budgetTokens": 1500,
+      "allowHttpPages": false,
+      "safeSearch": true
+    },
+    "limits": {
+      "maxOutputTokens": 4096,
+      "maxContextBudgetTokens": 16384,
+      "maxEvidence": 20,
+      "maxHistoryTurns": 20
+    },
+    "conversationMemoryAllowed": true,
+    "userMemoryAllowed": false,
+    "memoryBudgetTokens": 600,
+    "temperature": 0.2,
+    "maxOutputTokens": 1024,
+    "contextBudgetTokens": 3000,
+    "maxEvidence": 8,
+    "relationshipExpansion": true,
+    "historyTurns": 6,
+    "contextLength": 8192,
+    "threads": 0,
+    "gpuAcceleration": "auto",
+    "gpuLayers": 0,
+    "maxConcurrentGenerations": 4,
+    "maxQueueLength": 8,
+    "maxBackgroundAnswersPerUser": 3,
+    "generationTimeoutSeconds": 300,
+    "runtime": {
+      "defaultParallelChats": 1,
+      "maxLoadedModels": 2,
+      "autoLoad": true,
+      "memoryBudgetPercent": 75,
+      "unloadIdleForRoom": false,
+      "energySaving": true,
+      "idleUnloadMinutes": 30,
+      "schedules": [],
+      "models": {}
+    },
+    "retentionDays": 90,
+    "modelEventRetentionDays": 0,
+    "ollama": {
+      "enabled": false,
+      "endpoint": "http://127.0.0.1:11434",
+      "models": [],
+      "hasApiKey": false
+    },
+    "openAiCompatible": {
+      "enabled": false,
+      "endpoint": "http://127.0.0.1:8080",
+      "models": [],
+      "hasApiKey": false
+    },
+    "allowRemoteEndpoints": false
+  },
+  "remoteEndpointsConsent": false,
+  "webSearchConsent": false
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`ChatSettings`](#schema-chatsettings) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":90,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false},"remoteEndpointsConsent":false,"webSearchConsent":false}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/settings"
+```
+
+## `POST /api/v1/admin/chat/downloads/resolve` {#post-admin-chat-downloads-resolve}
+
+Αντιστοιχίστε ένα id καταλόγου, ένα αρχείο αποθετηρίου ή έναν σύνδεσμο Hugging Face στο καθορισμένο commit, το μέγεθος, το SHA-256 και την άδεια χρήσης (εμφανίζονται πριν από την αποδοχή της άδειας χρήσης).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`ChatModelDownloadRequest`](#schema-chatmodeldownloadrequest) |
+
+Παράδειγμα (Ένα μοντέλο του ενσωματωμένου καταλόγου):
+
+```json
+{
+  "catalogId": "qwen2.5-7b-instruct-q4_k_m",
+  "licenseAccepted": true
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`ResolvedChatDownload`](#schema-resolvedchatdownload) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"catalogId":"qwen2.5-7b-instruct-q4_k_m","licenseAccepted":true}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/downloads/resolve"
+```
+
+## `GET /api/v1/admin/chat/downloads` {#get-admin-chat-downloads}
+
+Λήψεις σε εξέλιξη, σε παύση (με δυνατότητα συνέχισης), αποτυχημένες και ολοκληρωμένες.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: πίνακας από [`ChatDownloadProgress`](#schema-chatdownloadprogress) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/downloads"
+```
+
+## `POST /api/v1/admin/chat/downloads` {#post-admin-chat-downloads}
+
+Ξεκινήστε ή συνεχίστε μια λήψη (απαιτείται licenseAccepted=true· με καταγραφή στο αρχείο ελέγχου). HTTPS μόνο από το Hugging Face, Το SHA-256 επαληθεύτηκε, ατομική εγκατάσταση.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`ChatModelDownloadRequest`](#schema-chatmodeldownloadrequest) |
+
+Παράδειγμα (Ένα μοντέλο του ενσωματωμένου καταλόγου):
+
+```json
+{
+  "catalogId": "qwen2.5-7b-instruct-q4_k_m",
+  "licenseAccepted": true
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `202` | Έγινε αποδεκτό | `application/json`: [`ChatDownloadProgress`](#schema-chatdownloadprogress) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"catalogId":"qwen2.5-7b-instruct-q4_k_m","licenseAccepted":true}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/downloads"
+```
+
+## `DELETE /api/v1/admin/chat/downloads/{modelId}` {#delete-admin-chat-downloads-modelid}
+
+Ακύρωση μιας λήψης (το μερικό αρχείο διατηρείται για συνέχιση) ή απόρριψή της (discard=true).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `modelId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό μοντέλου συνομιλίας (id καταλόγου ή id ενός εγκατεστημένου μοντέλου). |
+| `discard` | ερώτημα | λογική τιμή | όχι | `false` | Διαγραφή του μερικού αρχείου αντί για διατήρησή του για συνέχιση. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/downloads/qwen2.5-7b-instruct-q4_k_m"
+```
+
+## `DELETE /api/v1/admin/chat/models/{modelId}` {#delete-admin-chat-models-modelid}
+
+Αφαίρεση ενός εγκατεστημένου μοντέλου (αποφορτώνεται πρώτα· απορρίπτεται όσο παράγει απάντηση).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `modelId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό μοντέλου συνομιλίας (id καταλόγου ή id ενός εγκατεστημένου μοντέλου). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m"
+```
+
+## `POST /api/v1/admin/chat/models/{modelId}/verify` {#post-admin-chat-models-modelid-verify}
+
+Υπολογισμός του SHA-256 ενός εγκατεστημένου μοντέλου· ένα αρχείο καταλόγου που αντιγράφηκε χειροκίνητα γίνεται επαληθευμένη εγκατάσταση.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `modelId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό μοντέλου συνομιλίας (id καταλόγου ή id ενός εγκατεστημένου μοντέλου). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`VerifyResult`](#schema-verifyresult) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m/verify"
+```
+
+## `PUT /api/v1/admin/chat/models/{model}/device` {#put-admin-chat-models-model-device}
+
+Ορίστε τη συσκευή ενός συγκεκριμένου μοντέλου: null (αυτόματα: η προεπιλεγμένη GPU για όλα τα μοντέλα), "cpu" ή "gpu:&lt;stable id>" μιας GPU που έχει εντοπιστεί και είναι διαθέσιμη για χρήση. Αλλάζει μόνο η συσκευή αυτού του μοντέλου (οι υπόλοιπες ρυθμίσεις του και όλες οι άλλες ρυθμίσεις παραμένουν όπως έχουν αποθηκευτεί, ακόμη και κατά την ταυτόχρονη αποθήκευση ρυθμίσεων). Με επικύρωση και καταγραφή ελέγχου (chat.model-device-pinned). Ένα φορτωμένο μοντέλο διατηρεί τη συσκευή του μέχρι την Επαναφόρτωση (ή την επόμενη χρήση του μετά από αδράνεια)· το applies δηλώνει πότε τίθεται σε ισχύ.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `model` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό μοντέλου συνομιλίας. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`SetModelDeviceRequest`](#schema-setmodeldevicerequest) |
+
+Παράδειγμα (Αυτόματα (προεπιλεγμένη GPU)):
+
+```json
+{}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ModelDeviceResult`](#schema-modeldeviceresult) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m/device"
+```
+
+## `GET /api/v1/admin/chat/runtime` {#get-admin-chat-runtime}
+
+Τρέχουσα κατάσταση του κοινόχρηστου περιβάλλοντος εκτέλεσης: παραγωγές απαντήσεων και ουρά (για όλα τα μοντέλα και ανά μοντέλο), φορτωμένα μοντέλα με κατάσταση, συσκευή και επίπεδα, μνήμη (δεσμευμένη, όριο, μνήμη βίντεο), παράλληλες συνομιλίες, token ανά δευτερόλεπτο τώρα και κατά την τελευταία παραγωγή, χρόνος λειτουργίας και χρόνος αδράνειας, χρόνος αποφόρτωσης λόγω αδράνειας, εξοικονόμηση ενέργειας με τη ζώνη ώρας του διακομιστή και το επόμενο πρόγραμμα, φόρτος CPU και GPU του συστήματος και πρόσφατα συμβάντα κάθε μοντέλου.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatRuntimeStatus`](#schema-chatruntimestatus) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime"
+```
+
+## `POST /api/v1/admin/chat/runtime/load` {#post-admin-chat-runtime-load}
+
+Φορτώστε ένα μοντέλο στη μνήμη πριν από την πρώτη ερώτηση, μαζί με τα ήδη φορτωμένα μοντέλα (εντός του ορίου πλήθους φορτωμένων μοντέλων και του ορίου μνήμης· τα αδρανή μοντέλα ενδέχεται να αποφορτωθούν για να ελευθερωθεί χώρος). Με καταγραφή ελέγχου.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`LoadModelRequest`](#schema-loadmodelrequest) |
+
+Παράδειγμα (Φόρτωση μοντέλου):
+
+```json
+{
+  "model": "qwen2.5-7b-instruct-q4_k_m"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`BackendStatus`](#schema-backendstatus) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime/load"
+```
+
+## `POST /api/v1/admin/chat/runtime/reload` {#post-admin-chat-runtime-reload}
+
+Επαναφόρτωση ενός μοντέλου (νέες ρυθμίσεις, νέο σχέδιο GPU)· απορρίπτεται με 409 όσο παράγει απάντηση. Με καταγραφή ελέγχου.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`LoadModelRequest`](#schema-loadmodelrequest) |
+
+Παράδειγμα (Φόρτωση μοντέλου):
+
+```json
+{
+  "model": "qwen2.5-7b-instruct-q4_k_m"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime/reload"
+```
+
+## `POST /api/v1/admin/chat/runtime/eject` {#post-admin-chat-runtime-eject}
+
+Αποφορτώστε ένα μοντέλο. Περιμένει τις απαντήσεις του μοντέλου που βρίσκονται σε εξέλιξη (οι νέες ερωτήσεις περιμένουν και το φορτώνουν ξανά όταν το επιτρέπει η αυτόματη φόρτωση)· το force=true τις σταματά αμέσως με σαφές μήνυμα. Με καταγραφή ελέγχου.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`EjectModelRequest`](#schema-ejectmodelrequest) |
+
+Παράδειγμα (Αποφόρτωση σε αδράνεια):
+
+```json
+{
+  "model": "qwen2.5-7b-instruct-q4_k_m",
+  "force": false
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`EjectResult`](#schema-ejectresult) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen2.5-7b-instruct-q4_k_m","force":false}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime/eject"
+```
+
+## `POST /api/v1/admin/chat/runtime/unload` {#post-admin-chat-runtime-unload}
+
+Αποφόρτωση κάθε φορτωμένου μοντέλου (το καθένα περιμένει τις απαντήσεις του που βρίσκονται σε εξέλιξη).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime/unload"
+```
+
+## `GET /api/v1/admin/chat/huggingface/search` {#get-admin-chat-huggingface-search}
+
+Αναζήτηση αποθετηρίων GGUF στο Hugging Face (ένα εξερχόμενο αίτημα HTTPS).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `q` | ερώτημα | συμβολοσειρά | ναι |  | Κείμενο αναζήτησης για το Hugging Face (οικογένεια μοντέλου, μέγεθος, δημιουργός). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: πίνακας από [`HfRepositoryHit`](#schema-hfrepositoryhit) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/search?q=qwen2.5%20instruct"
+```
+
+## `GET /api/v1/admin/chat/huggingface/models` {#get-admin-chat-huggingface-models}
+
+Αναζήτηση στο Hugging Face για μοντέλα GGUF με φίλτρα: παράμετροι (δισεκατομμύρια), κβαντισμός, μέγεθος αρχείου, δυνατότητα φόρτωσης στη μνήμη αυτού του συστήματος, ελαστική άδεια, γλώσσα, εργασία συνομιλίας/εκτέλεσης οδηγιών· ταξινόμηση κατά λήψεις, likes, ενημέρωση ή τάση δημοτικότητας (ένα εξερχόμενο αίτημα HTTPS).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος Διαχειριστής. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Σε | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `q` | ερώτημα | συμβολοσειρά | ναι |  | Κείμενο αναζήτησης για το Hugging Face (οικογένεια μοντέλου, μέγεθος, δημιουργός). |
+| `sort` | ερώτημα | συμβολοσειρά | όχι | `downloads` | Σειρά των αποτελεσμάτων του Hugging Face.<br/>Συνήθεις τιμές:<br/>- `downloads`: Πρώτα αυτά με τις περισσότερες λήψεις<br/>- `likes`: Πρώτα αυτά με τα περισσότερα likes<br/>- `updated`: Πρώτα τα πιο πρόσφατα ενημερωμένα |
+| `minParams` | ερώτημα | αριθμός (double) | όχι |  | Ελάχιστο μέγεθος μοντέλου σε δισεκατομμύρια παραμέτρους.<br/>Εύρος: 0 έως το όριο του διακομιστή. |
+| `maxParams` | ερώτημα | αριθμός (double) | όχι |  | Μέγιστο μέγεθος μοντέλου σε δισεκατομμύρια παραμέτρους.<br/>Εύρος: 0 έως το όριο του διακομιστή. |
+| `quantization` | ερώτημα | συμβολοσειρά | όχι |  | Μόνο αρχεία με αυτόν τον κβαντισμό (τύπος GGUF). |
+| `fitsInMemory` | ερώτημα | λογική τιμή | όχι | `false` | Μόνο μοντέλα των οποίων το αρχείο χωράει στην ελεύθερη μνήμη (RAM ή VRAM) αυτού του διακομιστή. |
+| `maxFileBytes` | ερώτημα | ακέραιος (int64) | όχι |  | Μέγιστο μέγεθος αρχείου σε bytes.<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+| `permissiveOnly` | ερώτημα | λογική τιμή | όχι | `false` | Μόνο μοντέλα με ελαστική άδεια (Apache-2.0, MIT, ...). |
+| `language` | ερώτημα | συμβολοσειρά | όχι |  | Μόνο μοντέλα με ετικέτα αυτής της γλώσσας (ISO 639-1). |
+| `task` | ερώτημα | συμβολοσειρά | όχι |  | Μόνο μοντέλα για αυτή την εργασία του Hugging Face. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: [`HfSearchResult`](#schema-hfsearchresult) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/models?q=qwen2.5%20instruct"
+```
+
+## `POST /api/v1/admin/chat/web-search/test` {#post-admin-chat-web-search-test}
+
+Δοκιμή του παρόχου αναζήτησης στον ιστό με το ερώτημα "test" (δεν απαιτείται αποθήκευση των ρυθμίσεων): απενεργοποιημένη μορφή JSON, περιορισμός ρυθμού αιτημάτων, μη προσβάσιμος πάροχος ή αριθμός αποτελεσμάτων.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος Διαχειριστής. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Σε | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`WebSearchSettings`](#schema-websearchsettings) |
+
+Παράδειγμα (Προεπιλογές):
+
+```json
+{
+  "enabled": false,
+  "provider": "searxng",
+  "endpoint": "",
+  "maxResults": 5,
+  "fetchPages": 3,
+  "pageTimeoutSeconds": 8,
+  "maxPageKilobytes": 1024,
+  "budgetTokens": 1500,
+  "allowHttpPages": false,
+  "safeSearch": true
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: [`WebSearchTestResult`](#schema-websearchtestresult) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/web-search/test"
+```
+
+## `GET /api/v1/admin/chat/analytics` {#get-admin-chat-analytics}
+
+Αναλυτικά στοιχεία συνομιλιών όλων των χρηστών: σύνολα, ανά χρήστη, ανά μοντέλο και ανά ημέρα (χωρίς κείμενο ερωτήσεων ή απαντήσεων).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος Διαχειριστής. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Σε | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `range` | ερώτημα | συμβολοσειρά | όχι | `30d` | Χρονικό παράθυρο που λήγει τώρα (ή δώστε from και to).<br/>Συνήθεις τιμές:<br/>- `1h`: Τελευταία ώρα<br/>- `24h`: Τελευταίες 24 ώρες<br/>- `7d`: Τελευταίες 7 ημέρες<br/>- `30d`: Τελευταίες 30 ημέρες<br/>- `90d`: Τελευταίες 90 ημέρες<br/>- `365d`: Τελευταίο έτος |
+| `userId` | ερώτημα | συμβολοσειρά | όχι |  | Μόνο αυτός ο χρήστης (id χρήστη). |
+| `model` | ερώτημα | συμβολοσειρά | όχι |  | Μόνο αυτό το μοντέλο συνομιλίας (id μοντέλου). |
+| `from` | ερώτημα | συμβολοσειρά (ημερομηνία-ώρα) | όχι |  | Αρχή του χρονικού παραθύρου (ISO 8601, συνιστάται UTC). |
+| `to` | ερώτημα | συμβολοσειρά (ημερομηνία-ώρα) | όχι |  | Τέλος του χρονικού παραθύρου (ISO 8601)· προεπιλογή τώρα. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: [`ChatUsageReport`](#schema-chatusagereport) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/analytics"
+```
+
+## `GET /api/v1/admin/chat/analytics.csv` {#get-admin-chat-analytics-csv}
+
+Χρήση συνομιλιών ανά ημέρα, χρήστη και μοντέλο ως CSV.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος Διαχειριστής. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Σε | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `range` | ερώτημα | συμβολοσειρά | όχι | `30d` | Χρονικό παράθυρο που λήγει τώρα (ή δώστε from και to).<br/>Συνήθεις τιμές:<br/>- `1h`: Τελευταία ώρα<br/>- `24h`: Τελευταίες 24 ώρες<br/>- `7d`: Τελευταίες 7 ημέρες<br/>- `30d`: Τελευταίες 30 ημέρες<br/>- `90d`: Τελευταίες 90 ημέρες<br/>- `365d`: Τελευταίο έτος |
+| `userId` | ερώτημα | συμβολοσειρά | όχι |  | Μόνο αυτός ο χρήστης (id χρήστη). |
+| `model` | ερώτημα | συμβολοσειρά | όχι |  | Μόνο αυτό το μοντέλο συνομιλίας (id μοντέλου). |
+| `from` | ερώτημα | συμβολοσειρά (ημερομηνία-ώρα) | όχι |  | Αρχή του χρονικού παραθύρου (ISO 8601, συνιστάται UTC). |
+| `to` | ερώτημα | συμβολοσειρά (ημερομηνία-ώρα) | όχι |  | Τέλος του χρονικού παραθύρου (ISO 8601)· προεπιλογή τώρα. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `text/csv`: συμβολοσειρά |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/analytics.csv"
+```
+
+## `GET /api/v1/admin/chat/huggingface/repository` {#get-admin-chat-huggingface-repository}
+
+Το commit, η άδεια, οι περιορισμοί πρόσβασης και τα αρχεία GGUF ενός αποθετηρίου με τα μεγέθη και τις τιμές SHA-256 τους (τα αρχεία που έχουν χωριστεί σε μέρη και τα αρχεία προβολέα επισημαίνονται ως μη υποστηριζόμενα).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος Διαχειριστής. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Σε | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `repository` | ερώτημα | συμβολοσειρά | ναι |  | Αποθετήριο Hugging Face (owner/name). |
+| `revision` | ερώτημα | συμβολοσειρά | όχι | `main` | Κλάδος, ετικέτα ή commit του αποθετηρίου. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: [`HfRepository`](#schema-hfrepository) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/repository?repository=Qwen%2FQwen2.5-7B-Instruct-GGUF"
+```
+
+## `GET /api/v1/admin/chat/secrets` {#get-admin-chat-secrets}
+
+Ποια μυστικά είναι αποθηκευμένα (οι τιμές δεν επιστρέφονται ποτέ).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος Διαχειριστής. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: [`SecretsStatus`](#schema-secretsstatus) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/secrets"
+```
+
+## `PUT /api/v1/admin/chat/secrets/{name}` {#put-admin-chat-secrets-name}
+
+Αποθήκευση ενός μυστικού (huggingface-token για αποθετήρια περιορισμένης πρόσβασης· openai-api-key για το τελικό σημείο συμβατό με OpenAI), κρυπτογραφημένου· καταγράφεται στο αρχείο ελέγχου χωρίς την τιμή του.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `name` | διαδρομή | συμβολοσειρά | ναι |  | Όνομα μυστικού.<br/>Συνήθεις τιμές:<br/>- `huggingface-token`: Token πρόσβασης για αποθετήρια Hugging Face περιορισμένης πρόσβασης<br/>- `openai-api-key`: Κλειδί API του τελικού σημείου που είναι συμβατό με OpenAI |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`SecretRequest`](#schema-secretrequest) |
+
+Παράδειγμα (Αποθήκευση ενός token):
+
+```json
+{
+  "value": "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"value":"hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/secrets/huggingface-token"
+```
+
+## `DELETE /api/v1/admin/chat/secrets/{name}` {#delete-admin-chat-secrets-name}
+
+Αφαίρεση ενός αποθηκευμένου μυστικού.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `name` | διαδρομή | συμβολοσειρά | ναι |  | Όνομα μυστικού.<br/>Συνήθεις τιμές:<br/>- `huggingface-token`: Token πρόσβασης για αποθετήρια Hugging Face περιορισμένης πρόσβασης<br/>- `openai-api-key`: Κλειδί API του τελικού σημείου που είναι συμβατό με OpenAI |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/secrets/huggingface-token"
+```
+
+## Σχήματα {#schemas}
+
+Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα των ιδιοτήτων ακολουθούν τη μορφή `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+
+### `AccelerationStatus` {#schema-accelerationstatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `mode` | συμβολοσειρά | όχι |  |
+| `backend` | συμβολοσειρά | όχι |  |
+| `effective` | λογική τιμή | όχι |  |
+| `deviceName` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `deviceKind` | [`GpuDeviceKind`](#schema-gpudevicekind), με δυνατότητα null | όχι |  |
+| `layersOffloaded` | ακέραιος (int32) | όχι |  |
+| `totalLayers` | ακέραιος (int32) | όχι |  |
+| `vramUsedBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `vramTotalBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `vramFreeBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `estimatedVramBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `threads` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `reason` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `reasonDetail` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `nativeLibrary` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `devices` | πίνακας από [`GpuDevice`](#schema-gpudevice) | όχι |  |
+| `probed` | λογική τιμή | όχι |  |
+| `selfTest` | [`GpuSelfTest`](#schema-gpuselftest), με δυνατότητα null | όχι |  |
+| `canRetry` | λογική τιμή | όχι |  |
+| `usesGpu` | λογική τιμή | όχι |  |
+
+### `BackendStatus` {#schema-backendstatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `provider` | συμβολοσειρά | ναι |  |
+| `loadedModel` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `loadedModels` | πίνακας συμβολοσειρών | όχι |  |
+| `loadedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `lastUsedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `contextLength` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `threads` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `gpuLayers` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `nativeLibrary` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `nativeRuntimeLoaded` | λογική τιμή | όχι |  |
+| `lastError` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `lastTokensPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `lastLoadMs` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus), με δυνατότητα null | όχι |  |
+
+### `ChatCatalogEntryView` {#schema-chatcatalogentryview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `model` | [`ChatCatalogModel`](#schema-chatcatalogmodel) | ναι |  |
+| `estimatedMemoryBytes` | ακέραιος (int64) | όχι |  |
+| `estimatedMemoryFullContextBytes` | ακέραιος (int64) | όχι |  |
+| `compatibility` | συμβολοσειρά | ναι |  |
+| `installed` | [`InstalledChatModel`](#schema-installedchatmodel), με δυνατότητα null | όχι |  |
+| `download` | [`ChatDownloadProgress`](#schema-chatdownloadprogress), με δυνατότητα null | όχι |  |
+| `gpu` | [`GpuPlan`](#schema-gpuplan), με δυνατότητα null | όχι |  |
+
+### `ChatCatalogModel` {#schema-chatcatalogmodel}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `displayName` | συμβολοσειρά | ναι |  |
+| `provider` | συμβολοσειρά | ναι |  |
+| `quantizedBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `parameters` | συμβολοσειρά | ναι |  |
+| `quantization` | συμβολοσειρά | ναι |  |
+| `description` | συμβολοσειρά | ναι |  |
+| `repository` | συμβολοσειρά | ναι |  |
+| `revision` | συμβολοσειρά | ναι |  |
+| `fileName` | συμβολοσειρά | ναι |  |
+| `sha256` | συμβολοσειρά | ναι |  |
+| `sizeBytes` | ακέραιος (int64) | ναι |  |
+| `contextLength` | ακέραιος (int32) | ναι |  |
+| `languages` | συμβολοσειρά | ναι |  |
+| `license` | συμβολοσειρά | ναι |  |
+| `licenseUrl` | συμβολοσειρά | ναι |  |
+| `specialLicenseTerms` | λογική τιμή | όχι |  |
+| `layers` | ακέραιος (int32) | όχι |  |
+| `keyValueHeads` | ακέραιος (int32) | όχι |  |
+| `headDimension` | ακέραιος (int32) | όχι |  |
+| `slidingWindow` | ακέραιος (int32) | όχι |  |
+| `slidingWindowLayerShare` | αριθμός (double) | όχι |  |
+| `promptSuffix` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `reasoning` | λογική τιμή | όχι |  |
+| `reasoningSwitch` | λογική τιμή | όχι |  |
+| `tools` | λογική τιμή | όχι |  |
+| `reasoningTemperature` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `reasoningTopP` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | όχι |  |
+| `citationReminder` | λογική τιμή | όχι |  |
+| `chatTemperature` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `topP` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `topK` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `minP` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `repeatPenalty` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `recommended` | λογική τιμή | όχι |  |
+| `notes` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `ref` | συμβολοσειρά | όχι |  |
+| `repositoryId` | συμβολοσειρά | όχι |  |
+
+### `ChatDownloadProgress` {#schema-chatdownloadprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `modelId` | συμβολοσειρά | ναι |  |
+| `displayName` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `bytesReceived` | ακέραιος (int64) | όχι |  |
+| `totalBytes` | ακέραιος (int64) | όχι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `repository` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `fileName` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `revision` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `sha256` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `resumable` | λογική τιμή | όχι |  |
+| `resumed` | λογική τιμή | όχι |  |
+| `startedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `updatedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `fraction` | αριθμός (double) | όχι |  |
+
+### `ChatModelCapabilities` {#schema-chatmodelcapabilities}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `reasoning` | λογική τιμή | ναι |  |
+| `reasoningSwitch` | λογική τιμή | ναι |  |
+| `tools` | λογική τιμή | ναι |  |
+
+### `ChatModelDownloadRequest` {#schema-chatmodeldownloadrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `catalogId` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `repository` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `fileName` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `revision` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `url` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `licenseAccepted` | λογική τιμή | όχι |  |
+
+### `ChatModelsOverview` {#schema-chatmodelsoverview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `settings` | [`ChatSettings`](#schema-chatsettings) | ναι |  |
+| `allowedByConfiguration` | λογική τιμή | όχι |  |
+| `webSearchAllowedByConfiguration` | λογική τιμή | όχι |  |
+| `mirrorConfigured` | λογική τιμή | όχι |  |
+| `allowedDownloadHosts` | πίνακας συμβολοσειρών | όχι |  |
+| `catalog` | πίνακας από [`ChatCatalogEntryView`](#schema-chatcatalogentryview) | όχι |  |
+| `otherInstalled` | πίνακας από [`InstalledChatModel`](#schema-installedchatmodel) | όχι |  |
+| `downloads` | πίνακας από [`ChatDownloadProgress`](#schema-chatdownloadprogress) | όχι |  |
+| `health` | [`ChatRuntimeHealth`](#schema-chatruntimehealth) | ναι |  |
+| `hasHuggingFaceToken` | λογική τιμή | όχι |  |
+| `hasOpenAiApiKey` | λογική τιμή | όχι |  |
+| `modelsDirectory` | συμβολοσειρά | ναι |  |
+| `availableMemoryBytes` | ακέραιος (int64) | όχι |  |
+| `processorCount` | ακέραιος (int32) | όχι |  |
+| `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus), με δυνατότητα null | όχι |  |
+| `modelStates` | αντιστοίχιση συμβολοσειρών σε [`ModelLoadState`](#schema-modelloadstate) | όχι |  |
+| `placementStrategies` | πίνακας από [`PlacementStrategyView`](#schema-placementstrategyview) | όχι |  |
+
+### `ChatRuntimeHealth` {#schema-chatruntimehealth}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `enabled` | λογική τιμή | όχι |  |
+| `load` | [`RuntimeLoad`](#schema-runtimeload) | ναι |  |
+| `backends` | πίνακας από [`BackendStatus`](#schema-backendstatus) | όχι |  |
+| `runningConversations` | ακέραιος (int32) | όχι |  |
+
+### `ChatRuntimeSettings` {#schema-chatruntimesettings}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `defaultParallelChats` | ακέραιος (int32) | όχι |  |
+| `maxLoadedModels` | ακέραιος (int32) | όχι |  |
+| `autoLoad` | λογική τιμή | όχι |  |
+| `memoryBudgetPercent` | ακέραιος (int32) | όχι |  |
+| `unloadIdleForRoom` | λογική τιμή | όχι |  |
+| `energySaving` | λογική τιμή | όχι |  |
+| `idleUnloadMinutes` | ακέραιος (int32) | όχι |  |
+| `schedules` | πίνακας από [`EnergySchedule`](#schema-energyschedule) | όχι |  |
+| `models` | αντιστοίχιση συμβολοσειρών σε [`ModelRuntimeOverride`](#schema-modelruntimeoverride) | όχι |  |
+
+### `ChatRuntimeStatus` {#schema-chatruntimestatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `generatedAt` | συμβολοσειρά (date-time) | ναι |  |
+| `timeZoneId` | συμβολοσειρά | ναι |  |
+| `timeZoneName` | συμβολοσειρά | ναι |  |
+| `utcOffsetMinutes` | ακέραιος (int32) | όχι |  |
+| `running` | ακέραιος (int32) | όχι |  |
+| `queued` | ακέραιος (int32) | όχι |  |
+| `maxConcurrent` | ακέραιος (int32) | όχι |  |
+| `maxQueue` | ακέραιος (int32) | όχι |  |
+| `loadedModels` | ακέραιος (int32) | όχι |  |
+| `maxLoadedModels` | ακέραιος (int32) | όχι |  |
+| `memoryTotalBytes` | ακέραιος (int64) | όχι |  |
+| `memoryBudgetBytes` | ακέραιος (int64) | όχι |  |
+| `contextLength` | ακέραιος (int32) | όχι |  |
+| `memoryReservedBytes` | ακέραιος (int64) | όχι |  |
+| `autoLoad` | λογική τιμή | όχι |  |
+| `unloadIdleForRoom` | λογική τιμή | όχι |  |
+| `energySaving` | λογική τιμή | όχι |  |
+| `idleUnloadMinutes` | ακέραιος (int32) | όχι |  |
+| `schedules` | πίνακας συμβολοσειρών | όχι |  |
+| `activeSchedule` | συμβολοσειρά, δέχεται null | όχι |  |
+| `activeScheduleEndsAt` | συμβολοσειρά (date-time), δέχεται null | όχι |  |
+| `nextSchedule` | συμβολοσειρά, δέχεται null | όχι |  |
+| `nextScheduleAt` | συμβολοσειρά (date-time), δέχεται null | όχι |  |
+| `system` | [`RuntimeSystemLoad`](#schema-runtimesystemload), δέχεται null | όχι |  |
+| `models` | πίνακας από [`ModelRuntimeStatus`](#schema-modelruntimestatus) | όχι |  |
+
+### `ChatSettings` {#schema-chatsettings}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `enabled` | λογική τιμή | όχι |  |
+| `defaultModel` | συμβολοσειρά, δέχεται null | όχι |  |
+| `projectModels` | αντιστοίχιση συμβολοσειράς σε συμβολοσειρά | όχι |  |
+| `activeModels` | πίνακας συμβολοσειρών | όχι |  |
+| `defaultProjectSearch` | λογική τιμή | όχι |  |
+| `defaultWebSearch` | λογική τιμή | όχι |  |
+| `defaultShowReasoning` | λογική τιμή | όχι |  |
+| `projectTools` | λογική τιμή | όχι |  |
+| `projectToolsReadDisk` | λογική τιμή | όχι |  |
+| `reasoningBudgetTokens` | ακέραιος (int32) | όχι |  |
+| `webSearch` | [`WebSearchSettings`](#schema-websearchsettings) | όχι |  |
+| `limits` | [`ChatUserLimits`](#schema-chatuserlimits) | όχι |  |
+| `conversationMemoryAllowed` | λογική τιμή | όχι |  |
+| `userMemoryAllowed` | λογική τιμή | όχι |  |
+| `memoryBudgetTokens` | ακέραιος (int32) | όχι |  |
+| `temperature` | αριθμός (double) | όχι |  |
+| `maxOutputTokens` | ακέραιος (int32) | όχι |  |
+| `contextBudgetTokens` | ακέραιος (int32) | όχι |  |
+| `maxEvidence` | ακέραιος (int32) | όχι |  |
+| `relationshipExpansion` | λογική τιμή | όχι |  |
+| `historyTurns` | ακέραιος (int32) | όχι |  |
+| `contextLength` | ακέραιος (int32) | όχι |  |
+| `threads` | ακέραιος (int32) | όχι |  |
+| `gpuAcceleration` | συμβολοσειρά | όχι |  |
+| `gpuLayers` | ακέραιος (int32) | όχι |  |
+| `gpuDevice` | συμβολοσειρά, δέχεται null | όχι |  |
+| `maxConcurrentGenerations` | ακέραιος (int32) | όχι |  |
+| `maxQueueLength` | ακέραιος (int32) | όχι |  |
+| `maxBackgroundAnswersPerUser` | ακέραιος (int32) | όχι |  |
+| `generationTimeoutSeconds` | ακέραιος (int32) | όχι |  |
+| `runtime` | [`ChatRuntimeSettings`](#schema-chatruntimesettings) | όχι |  |
+| `retentionDays` | ακέραιος (int32) | όχι |  |
+| `modelEventRetentionDays` | ακέραιος (int32) | όχι |  |
+| `ollama` | [`EndpointSettings`](#schema-endpointsettings) | όχι |  |
+| `openAiCompatible` | [`EndpointSettings`](#schema-endpointsettings) | όχι |  |
+| `allowRemoteEndpoints` | λογική τιμή | όχι |  |
+| `remoteEndpointsConsentBy` | συμβολοσειρά, δέχεται null | όχι |  |
+| `remoteEndpointsConsentAt` | συμβολοσειρά (date-time), δέχεται null | όχι |  |
+
+### `ChatUsageDay` {#schema-chatusageday}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `day` | συμβολοσειρά (date-time) | ναι |  |
+| `questions` | ακέραιος (int64) | ναι |  |
+| `promptTokens` | ακέραιος (int64) | ναι |  |
+| `completionTokens` | ακέραιος (int64) | ναι |  |
+| `errors` | ακέραιος (int64) | ναι |  |
+
+### `ChatUsageGroup` {#schema-chatusagegroup}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `key` | συμβολοσειρά | ναι |  |
+| `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | ναι |  |
+
+### `ChatUsageReport` {#schema-chatusagereport}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `range` | συμβολοσειρά | ναι |  |
+| `from` | συμβολοσειρά (date-time) | όχι |  |
+| `to` | συμβολοσειρά (date-time) | όχι |  |
+| `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | ναι |  |
+| `byUser` | πίνακας από [`ChatUsageGroup`](#schema-chatusagegroup) | όχι |  |
+| `byModel` | πίνακας από [`ChatUsageGroup`](#schema-chatusagegroup) | όχι |  |
+| `byDay` | πίνακας από [`ChatUsageDay`](#schema-chatusageday) | όχι |  |
+| `ownOnly` | λογική τιμή | όχι |  |
+| `models` | πίνακας συμβολοσειρών | όχι |  |
+| `truncated` | λογική τιμή | όχι |  |
+
+### `ChatUsageTotals` {#schema-chatusagetotals}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `conversations` | ακέραιος (int64) | όχι |  |
+| `questions` | ακέραιος (int64) | όχι |  |
+| `promptTokens` | ακέραιος (int64) | όχι |  |
+| `completionTokens` | ακέραιος (int64) | όχι |  |
+| `totalTokens` | ακέραιος (int64) | όχι |  |
+| `tokensPerSecond` | αριθμός (double) | όχι |  |
+| `averageLatencyMs` | αριθμός (double) | όχι |  |
+| `p95LatencyMs` | αριθμός (double) | όχι |  |
+| `averageFirstTokenMs` | αριθμός (double) | όχι |  |
+| `errors` | ακέραιος (int64) | όχι |  |
+| `stopped` | ακέραιος (int64) | όχι |  |
+| `feedbackUp` | ακέραιος (int64) | όχι |  |
+| `feedbackDown` | ακέραιος (int64) | όχι |  |
+| `toolCalls` | ακέραιος (int64) | όχι |  |
+| `webSearches` | ακέραιος (int64) | όχι |  |
+| `reasoningAnswers` | ακέραιος (int64) | όχι |  |
+| `users` | ακέραιος (int32) | όχι |  |
+
+### `ChatUserLimits` {#schema-chatuserlimits}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `maxOutputTokens` | ακέραιος (int32) | όχι |  |
+| `maxContextBudgetTokens` | ακέραιος (int32) | όχι |  |
+| `maxEvidence` | ακέραιος (int32) | όχι |  |
+| `maxHistoryTurns` | ακέραιος (int32) | όχι |  |
+
+### `DayOfWeek` {#schema-dayofweek}
+
+Τύπος: μία από τις τιμές `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturday`.
+
+### `DevicePinNotice` {#schema-devicepinnotice}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `reason` | συμβολοσειρά | ναι |  |
+| `deviceName` | συμβολοσειρά | ναι |  |
+| `deviceId` | συμβολοσειρά | ναι |  |
+| `detail` | συμβολοσειρά | ναι |  |
+
+### `EjectModelRequest` {#schema-ejectmodelrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `model` | συμβολοσειρά | ναι |  |
+| `force` | λογική τιμή | όχι | Προεπιλογή: `false`. |
+
+### `EjectResult` {#schema-ejectresult}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `unloaded` | λογική τιμή | ναι |  |
+| `waiting` | ακέραιος (int32) | ναι |  |
+
+### `EndpointSettings` {#schema-endpointsettings}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `enabled` | λογική τιμή | όχι |  |
+| `endpoint` | συμβολοσειρά | όχι |  |
+| `models` | πίνακας συμβολοσειρών | όχι |  |
+| `hasApiKey` | λογική τιμή | όχι |  |
+
+### `EnergySchedule` {#schema-energyschedule}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `name` | συμβολοσειρά | όχι |  |
+| `days` | πίνακας από [`DayOfWeek`](#schema-dayofweek) | όχι |  |
+| `from` | συμβολοσειρά | όχι |  |
+| `to` | συμβολοσειρά | όχι |  |
+| `minIdleMinutes` | ακέραιος (int32) | όχι |  |
+| `enabled` | λογική τιμή | όχι |  |
+| `isValid` | λογική τιμή | όχι |  |
+| `label` | συμβολοσειρά | όχι |  |
+
+### `GpuDevice` {#schema-gpudevice}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `index` | ακέραιος (int32) | ναι |  |
+| `name` | συμβολοσειρά | ναι |  |
+| `kind` | [`GpuDeviceKind`](#schema-gpudevicekind) | όχι |  |
+| `vendorId` | ακέραιος (uint32) | όχι |  |
+| `deviceId` | ακέραιος (uint32) | όχι |  |
+| `driverVersion` | ακέραιος (uint32) | όχι |  |
+| `apiVersion` | συμβολοσειρά, δέχεται null | όχι |  |
+| `memoryBytes` | ακέραιος (int64) | όχι |  |
+| `freeMemoryBytes` | ακέραιος (int64), δέχεται null | όχι |  |
+| `supported` | λογική τιμή | όχι |  |
+| `uuid` | συμβολοσειρά, δέχεται null | όχι |  |
+| `driverUuid` | συμβολοσειρά, δέχεται null | όχι |  |
+| `pciAddress` | συμβολοσειρά, δέχεται null | όχι |  |
+| `luid` | συμβολοσειρά, δέχεται null | όχι |  |
+| `nameOrdinal` | ακέραιος (int32) | όχι |  |
+| `stableId` | συμβολοσειρά | όχι |  |
+| `vendor` | συμβολοσειρά | όχι |  |
+
+### `GpuDeviceKind` {#schema-gpudevicekind}
+
+Τύπος: μία από τις τιμές `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
+
+### `GpuPlan` {#schema-gpuplan}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `backend` | συμβολοσειρά | ναι |  |
+| `device` | [`GpuDevice`](#schema-gpudevice), δέχεται null | όχι |  |
+| `gpuLayers` | ακέραιος (int32) | όχι |  |
+| `totalLayers` | ακέραιος (int32) | όχι |  |
+| `allLayers` | λογική τιμή | όχι |  |
+| `estimatedGpuBytes` | ακέραιος (int64) | όχι |  |
+| `threads` | ακέραιος (int32) | όχι |  |
+| `reason` | συμβολοσειρά, δέχεται null | όχι |  |
+| `detail` | συμβολοσειρά, δέχεται null | όχι |  |
+| `usesGpu` | λογική τιμή | όχι |  |
+
+### `GpuSelfTest` {#schema-gpuselftest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `device` | συμβολοσειρά | ναι |  |
+| `model` | συμβολοσειρά, δέχεται null | όχι |  |
+| `allLayers` | λογική τιμή | όχι |  |
+| `passed` | λογική τιμή | όχι |  |
+| `reason` | συμβολοσειρά, δέχεται null | όχι |  |
+| `detail` | συμβολοσειρά, δέχεται null | όχι |  |
+| `gpuTokensPerSecond` | αριθμός (double) | όχι |  |
+| `cpuTokensPerSecond` | αριθμός (double) | όχι |  |
+| `at` | συμβολοσειρά (date-time) | όχι |  |
+
+### `HfFileVariant` {#schema-hffilevariant}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `path` | συμβολοσειρά | ναι |  |
+| `quantization` | συμβολοσειρά, δέχεται null | ναι |  |
+| `supported` | λογική τιμή | ναι |  |
+
+### `HfModelFile` {#schema-hfmodelfile}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `path` | συμβολοσειρά | ναι |  |
+| `sizeBytes` | ακέραιος (int64) | ναι |  |
+| `sha256` | συμβολοσειρά, δέχεται null | ναι |  |
+| `quantization` | συμβολοσειρά, δέχεται null | ναι |  |
+| `supported` | λογική τιμή | ναι |  |
+| `problem` | συμβολοσειρά, δέχεται null | ναι |  |
+
+### `HfRepository` {#schema-hfrepository}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `commit` | συμβολοσειρά | ναι |  |
+| `license` | συμβολοσειρά, δέχεται null | ναι |  |
+| `gated` | συμβολοσειρά, δέχεται null | ναι |  |
+| `files` | πίνακας από [`HfModelFile`](#schema-hfmodelfile) | ναι |  |
+| `hasAccess` | λογική τιμή | ναι |  |
+| `modelCard` | συμβολοσειρά, δέχεται null | όχι |  |
+| `parameters` | ακέραιος (int64), δέχεται null | όχι |  |
+| `architecture` | συμβολοσειρά, δέχεται null | όχι |  |
+| `contextLength` | ακέραιος (int32), δέχεται null | όχι |  |
+| `downloads` | ακέραιος (int64) | όχι |  |
+| `likes` | ακέραιος (int64) | όχι |  |
+| `lastModified` | συμβολοσειρά (date-time), δέχεται null | όχι |  |
+| `languages` | πίνακας συμβολοσειρών | όχι |  |
+| `baseModel` | συμβολοσειρά, δέχεται null | όχι |  |
+
+### `HfRepositoryHit` {#schema-hfrepositoryhit}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `downloads` | ακέραιος (int64) | ναι |  |
+| `likes` | ακέραιος (int64) | ναι |  |
+| `license` | συμβολοσειρά, δέχεται null | ναι |  |
+| `gated` | λογική τιμή | ναι |  |
+| `lastModified` | συμβολοσειρά (date-time), δέχεται null | ναι |  |
+| `pipelineTag` | συμβολοσειρά, δέχεται null | ναι |  |
+| `parameters` | ακέραιος (int64), δέχεται null | όχι |  |
+| `architecture` | συμβολοσειρά, δέχεται null | όχι |  |
+| `contextLength` | ακέραιος (int32), δέχεται null | όχι |  |
+| `variants` | πίνακας από [`HfFileVariant`](#schema-hffilevariant) | όχι |  |
+| `languages` | πίνακας συμβολοσειρών | όχι |  |
+| `baseModel` | συμβολοσειρά, δέχεται null | όχι |  |
+| `chat` | λογική τιμή | όχι |  |
+| `permissive` | λογική τιμή | όχι |  |
+
+### `HfSearchResult` {#schema-hfsearchresult}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `hits` | πίνακας από [`HfRepositoryHit`](#schema-hfrepositoryhit) | ναι |  |
+| `found` | ακέραιος (int32) | ναι |  |
+| `availableMemoryBytes` | ακέραιος (int64) | ναι |  |
+
+### `InstalledChatModel` {#schema-installedchatmodel}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | string | ναι |  |
+| `displayName` | string | ναι |  |
+| `fileName` | string | ναι |  |
+| `filePath` | string | ναι |  |
+| `sizeBytes` | integer (int64) | ναι |  |
+| `source` | string | ναι |  |
+| `catalogId` | string, με δυνατότητα null | όχι |  |
+| `repository` | string, με δυνατότητα null | όχι |  |
+| `revision` | string, με δυνατότητα null | όχι |  |
+| `sha256` | string, με δυνατότητα null | όχι |  |
+| `verified` | boolean | όχι |  |
+| `license` | string, με δυνατότητα null | όχι |  |
+| `licenseUrl` | string, με δυνατότητα null | όχι |  |
+| `licenseAcceptedBy` | string, με δυνατότητα null | όχι |  |
+| `licenseAcceptedAt` | string (date-time), με δυνατότητα null | όχι |  |
+| `installedAt` | string (date-time) | όχι |  |
+| `quantization` | string, με δυνατότητα null | όχι |  |
+| `ref` | string | όχι |  |
+
+### `LoadModelRequest` {#schema-loadmodelrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `model` | string | ναι |  |
+
+### `ModelDeviceResult` {#schema-modeldeviceresult}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `model` | string | ναι |  |
+| `device` | string, με δυνατότητα null | όχι |  |
+| `deviceName` | string, με δυνατότητα null | όχι |  |
+| `changed` | boolean | όχι |  |
+| `applies` | string | ναι |  |
+
+### `ModelInstanceStatus` {#schema-modelinstancestatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | string | ναι |  |
+| `state` | string | ναι |  |
+| `running` | integer (int32) | όχι |  |
+| `maxParallel` | integer (int32) | όχι |  |
+| `queueShare` | number (double) | όχι |  |
+| `target` | string, με δυνατότητα null | όχι |  |
+| `placement` | [`ModelPlacement`](#schema-modelplacement), με δυνατότητα null | όχι |  |
+| `memory` | [`ModelMemoryEstimate`](#schema-modelmemoryestimate), με δυνατότητα null | όχι |  |
+| `loadedAt` | string (date-time), με δυνατότητα null | όχι |  |
+| `tokensPerSecondNow` | number (double), με δυνατότητα null | όχι |  |
+| `lastTokensPerSecond` | number (double), με δυνατότητα null | όχι |  |
+| `lastLoadMs` | integer (int32), με δυνατότητα null | όχι |  |
+| `lastError` | string, με δυνατότητα null | όχι |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), με δυνατότητα null | όχι |  |
+| `pluginRows` | πίνακας από [`PlacementStatusItem`](#schema-placementstatusitem) | όχι |  |
+| `events` | πίνακας από [`ModelRuntimeEvent`](#schema-modelruntimeevent) | όχι |  |
+
+### `ModelLoadProgress` {#schema-modelloadprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `phase` | string | ναι |  |
+| `percent` | integer (int32) | όχι |  |
+| `fraction` | number (double) | όχι |  |
+| `estimated` | boolean | όχι |  |
+| `elapsedSeconds` | number (double) | όχι |  |
+| `remainingSeconds` | number (double), με δυνατότητα null | όχι |  |
+| `selfTest` | boolean | όχι |  |
+| `instanceId` | string, με δυνατότητα null | όχι |  |
+| `totalLayers` | integer (int32), με δυνατότητα null | όχι |  |
+| `gpuLayers` | integer (int32), με δυνατότητα null | όχι |  |
+
+### `ModelLoadSignal` {#schema-modelloadsignal}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `outcome` | string | ναι |  |
+| `choice` | string | ναι |  |
+| `neededBytes` | integer (int64), με δυνατότητα null | όχι |  |
+| `gpuFit` | string, με δυνατότητα null | όχι |  |
+| `usableGpus` | integer (int32) | όχι |  |
+
+### `ModelLoadState` {#schema-modelloadstate}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `state` | string | ναι |  |
+| `running` | integer (int32) | ναι |  |
+| `queued` | integer (int32) | ναι |  |
+| `maxParallel` | integer (int32) | ναι |  |
+| `device` | string, με δυνατότητα null | όχι |  |
+| `onCpu` | boolean | όχι |  |
+| `memoryBytes` | integer (int64), με δυνατότητα null | όχι |  |
+| `autoLoad` | boolean, με δυνατότητα null | όχι |  |
+| `lastLoadMs` | integer (int32), με δυνατότητα null | όχι |  |
+| `error` | string, με δυνατότητα null | όχι |  |
+| `serverRunning` | integer (int32) | όχι |  |
+| `serverMaxConcurrent` | integer (int32) | όχι |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), με δυνατότητα null | όχι |  |
+
+### `ModelMemoryEstimate` {#schema-modelmemoryestimate}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `ramBytes` | integer (int64) | ναι |  |
+| `vramBytes` | integer (int64) | ναι |  |
+| `slotBytes` | integer (int64) | ναι |  |
+| `slots` | integer (int32) | ναι |  |
+| `totalBytes` | integer (int64) | όχι |  |
+
+### `ModelPlacement` {#schema-modelplacement}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `backend` | string | όχι |  |
+| `deviceName` | string, με δυνατότητα null | όχι |  |
+| `deviceKind` | [`GpuDeviceKind`](#schema-gpudevicekind), με δυνατότητα null | όχι |  |
+| `layersOffloaded` | integer (int32) | όχι |  |
+| `totalLayers` | integer (int32) | όχι |  |
+| `ramBytes` | integer (int64) | όχι |  |
+| `vramBytes` | integer (int64) | όχι |  |
+| `vramMeasured` | boolean | όχι |  |
+| `threads` | integer (int32) | όχι |  |
+| `contextLength` | integer (int32) | όχι |  |
+| `slots` | integer (int32) | όχι |  |
+| `reason` | string, με δυνατότητα null | όχι |  |
+| `instanceId` | string | όχι |  |
+| `deviceId` | string, με δυνατότητα null | όχι |  |
+| `pinned` | boolean | όχι |  |
+| `notice` | string, με δυνατότητα null | όχι |  |
+| `noticeDetail` | string, με δυνατότητα null | όχι |  |
+| `split` | πίνακας από [`PlacementShare`](#schema-placementshare) | όχι |  |
+| `usesGpu` | boolean | όχι |  |
+
+### `ModelRuntimeEvent` {#schema-modelruntimeevent}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `at` | string (date-time) | ναι |  |
+| `kind` | string | ναι |  |
+| `actor` | string, με δυνατότητα null | όχι |  |
+| `reason` | string, με δυνατότητα null | όχι |  |
+| `detail` | string, με δυνατότητα null | όχι |  |
+| `minutes` | integer (int32), με δυνατότητα null | όχι |  |
+| `schedule` | string, με δυνατότητα null | όχι |  |
+| `forModel` | string, με δυνατότητα null | όχι |  |
+| `loadMs` | integer (int32), με δυνατότητα null | όχι |  |
+| `instanceId` | string, με δυνατότητα null | όχι |  |
+| `signal` | [`ModelLoadSignal`](#schema-modelloadsignal), με δυνατότητα null | όχι |  |
+
+### `ModelRuntimeOverride` {#schema-modelruntimeoverride}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `maxParallelChats` | integer (int32), με δυνατότητα null | όχι |  |
+| `autoLoad` | boolean, με δυνατότητα null | όχι |  |
+| `idleUnloadMinutes` | integer (int32), με δυνατότητα null | όχι |  |
+| `neverUnload` | boolean | όχι |  |
+| `ignoreSchedules` | boolean | όχι |  |
+| `device` | string, με δυνατότητα null | όχι |  |
+| `deviceName` | string, με δυνατότητα null | όχι |  |
+| `placementStrategy` | string, με δυνατότητα null | όχι |  |
+| `placementSettings` | αντιστοίχιση string σε string, με δυνατότητα null | όχι |  |
+| `isEmpty` | boolean | όχι |  |
+
+### `ModelRuntimeStatus` {#schema-modelruntimestatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `ref` | string | ναι |  |
+| `displayName` | string, με δυνατότητα null | όχι |  |
+| `provider` | string | ναι |  |
+| `resident` | boolean | όχι |  |
+| `state` | string | ναι |  |
+| `running` | integer (int32) | όχι |  |
+| `queued` | integer (int32) | όχι |  |
+| `maxParallel` | integer (int32) | όχι |  |
+| `loadedAt` | string (date-time), με δυνατότητα null | όχι |  |
+| `lastUsedAt` | string (date-time), με δυνατότητα null | όχι |  |
+| `uptimeSeconds` | number (double), με δυνατότητα null | όχι |  |
+| `idleSeconds` | number (double), με δυνατότητα null | όχι |  |
+| `tokensPerSecondNow` | number (double), με δυνατότητα null | όχι |  |
+| `lastTokensPerSecond` | number (double), με δυνατότητα null | όχι |  |
+| `lastLoadMs` | integer (int32), με δυνατότητα null | όχι |  |
+| `placement` | [`ModelPlacement`](#schema-modelplacement), με δυνατότητα null | όχι |  |
+| `memory` | [`ModelMemoryEstimate`](#schema-modelmemoryestimate), με δυνατότητα null | όχι |  |
+| `autoLoad` | boolean | όχι |  |
+| `neverUnload` | boolean | όχι |  |
+| `ignoresSchedules` | boolean | όχι |  |
+| `idleUnloadMinutes` | integer (int32), με δυνατότητα null | όχι |  |
+| `ownParallelChats` | boolean | όχι |  |
+| `ownIdleUnload` | boolean | όχι |  |
+| `unloadAt` | string (date-time), με δυνατότητα null | όχι |  |
+| `ejectPending` | boolean | όχι |  |
+| `reloadPending` | boolean | όχι |  |
+| `isDefault` | boolean | όχι |  |
+| `lastError` | string, με δυνατότητα null | όχι |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), με δυνατότητα null | όχι |  |
+| `events` | πίνακας από [`ModelRuntimeEvent`](#schema-modelruntimeevent) | όχι |  |
+| `devicePin` | string, με δυνατότητα null | όχι |  |
+| `devicePinName` | string, με δυνατότητα null | όχι |  |
+| `devicePending` | boolean | όχι |  |
+| `loadedDevicePin` | string, με δυνατότητα null | όχι |  |
+| `pinNotice` | [`DevicePinNotice`](#schema-devicepinnotice), με δυνατότητα null | όχι |  |
+| `placementStrategy` | string, με δυνατότητα null | όχι |  |
+| `placementStrategyName` | string, με δυνατότητα null | όχι |  |
+| `placementFallback` | [`PlacementFallback`](#schema-placementfallback), με δυνατότητα null | όχι |  |
+| `placementNote` | string, με δυνατότητα null | όχι |  |
+| `instances` | πίνακας από [`ModelInstanceStatus`](#schema-modelinstancestatus) | όχι |  |
+| `pluginRows` | πίνακας από [`PlacementStatusItem`](#schema-placementstatusitem) | όχι |  |
+
+### `PlacementFallback` {#schema-placementfallback}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `reason` | string | ναι |  |
+| `strategyId` | string | ναι |  |
+| `pluginName` | string, με δυνατότητα null | ναι |  |
+| `detail` | string, με δυνατότητα null | ναι |  |
+
+### `PlacementSettingChoice` {#schema-placementsettingchoice}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `value` | string | ναι |  |
+| `label` | string | ναι |  |
+
+### `PlacementSettingField` {#schema-placementsettingfield}
+
+Ένα τυποποιημένο πεδίο ρυθμίσεων που προσθέτει μια στρατηγική στις ρυθμίσεις εκτέλεσης του μοντέλου· η εφαρμογή-ξενιστής το εμφανίζει και το επικυρώνει.
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `key` | string | ναι | bool ModelPlacementApi.IsValidSettingKey(string? key). |
+| `label` | string | ναι |  |
+| `type` | string | ναι | PlacementSettingTypes. |
+| `description` | string, με δυνατότητα null | όχι |  |
+| `defaultValue` | string, με δυνατότητα null | όχι |  |
+| `choices` | πίνακας από [`PlacementSettingChoice`](#schema-placementsettingchoice) | όχι |  |
+| `min` | number (double), με δυνατότητα null | όχι |  |
+| `max` | number (double), με δυνατότητα null | όχι |  |
+| `required` | boolean | όχι |  |
+
+### `PlacementShare` {#schema-placementshare}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `deviceId` | string | ναι |  |
+| `deviceName` | string | ναι |  |
+| `ratio` | number (double) | ναι |  |
+| `vramBytes` | integer (int64) | ναι |  |
+
+### `PlacementStatusItem` {#schema-placementstatusitem}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `label` | string | ναι |  |
+| `value` | string | ναι |  |
+
+### `PlacementStrategyView` {#schema-placementstrategyview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | string | ναι |  |
+| `name` | string | ναι |  |
+| `pluginId` | string | ναι |  |
+| `pluginName` | string | ναι |  |
+| `settings` | πίνακας από [`PlacementSettingField`](#schema-placementsettingfield) | όχι |  |
+| `licensed` | boolean | όχι |  |
+| `licenseState` | string, με δυνατότητα null | όχι |  |
+
+### `ResolvedChatDownload` {#schema-resolvedchatdownload}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `modelId` | string | ναι |  |
+| `displayName` | string | ναι |  |
+| `source` | string | ναι |  |
+| `catalogId` | string, με δυνατότητα null | όχι |  |
+| `repository` | string | ναι |  |
+| `revision` | string | ναι |  |
+| `remotePath` | string | ναι |  |
+| `fileName` | string | ναι |  |
+| `sha256` | string | ναι |  |
+| `sizeBytes` | integer (int64) | ναι |  |
+| `license` | string, με δυνατότητα null | όχι |  |
+| `licenseUrl` | string, με δυνατότητα null | όχι |  |
+| `quantization` | string, με δυνατότητα null | όχι |  |
+| `useMirror` | boolean | όχι |  |
+| `licenseAcceptedBy` | string, με δυνατότητα null | όχι |  |
+| `licenseAcceptedAt` | string (date-time), με δυνατότητα null | όχι |  |
+
+### `RuntimeLoad` {#schema-runtimeload}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `active` | integer (int32) | ναι |  |
+| `waiting` | integer (int32) | ναι |  |
+| `maxConcurrent` | integer (int32) | ναι |  |
+| `maxQueue` | integer (int32) | ναι |  |
+
+### `RuntimeSystemLoad` {#schema-runtimesystemload}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `processCpuPercent` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `systemCpuPercent` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `gpuPercent` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `memoryUsedBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `memoryTotalBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+
+### `SaveChatSettingsRequest` {#schema-savechatsettingsrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `settings` | [`ChatSettings`](#schema-chatsettings) | ναι |  |
+| `remoteEndpointsConsent` | λογική τιμή | όχι |  |
+| `webSearchConsent` | λογική τιμή | όχι |  |
+
+### `SecretRequest` {#schema-secretrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `value` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
+### `SecretsStatus` {#schema-secretsstatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `huggingFaceToken` | λογική τιμή | ναι |  |
+| `openAiApiKey` | λογική τιμή | ναι |  |
+
+### `SetModelDeviceRequest` {#schema-setmodeldevicerequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `device` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
+### `VerifyResult` {#schema-verifyresult}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `valid` | λογική τιμή | ναι |  |
+| `message` | συμβολοσειρά | ναι |  |
+
+### `WebSearchSettings` {#schema-websearchsettings}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `enabled` | λογική τιμή | όχι |  |
+| `provider` | συμβολοσειρά | όχι |  |
+| `endpoint` | συμβολοσειρά | όχι |  |
+| `maxResults` | ακέραιος (int32) | όχι |  |
+| `fetchPages` | ακέραιος (int32) | όχι |  |
+| `pageTimeoutSeconds` | ακέραιος (int32) | όχι |  |
+| `maxPageKilobytes` | ακέραιος (int32) | όχι |  |
+| `budgetTokens` | ακέραιος (int32) | όχι |  |
+| `allowHttpPages` | λογική τιμή | όχι |  |
+| `safeSearch` | λογική τιμή | όχι |  |
+| `consentBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `consentAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+
+### `WebSearchTestResult` {#schema-websearchtestresult}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `status` | συμβολοσειρά | ναι |  |
+| `results` | ακέραιος (int32) | ναι |  |
+| `message` | συμβολοσειρά | ναι |  |
+| `elapsedMs` | ακέραιος (int64) | ναι |  |
+| `success` | λογική τιμή | όχι |  |
+
+{/* END GENERATED API REFERENCE */}

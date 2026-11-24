@@ -1,0 +1,884 @@
+---
+title: Βάσεις δεδομένων έργων
+description: Τα τελικά σημεία Βάσεων δεδομένων έργων του HTTP API του ContextIndex με πρόσβαση, παραμέτρους, σώματα αιτημάτων και αποκρίσεων, κωδικούς κατάστασης και παραδείγματα curl.
+toc_max_heading_level: 2
+---
+
+Η βάση δεδομένων κάθε έργου. Με το δικαίωμα Διαχείρισης σε ένα έργο μπορείτε να διαβάσετε την κατάσταση της βάσης δεδομένων του και να ελέγξετε τη σύνδεση·
+η μεταφορά ενός έργου σε άλλη βάση δεδομένων (σχεδιασμός, αλλαγή, επαναφορά, αφαίρεση του αντιγράφου που παρέμεινε στην κοινόχρηστη βάση δεδομένων) απαιτεί τον ρόλο
+διαχειριστή. Τα τελικά σημεία κάτω από το `/api/v1/admin/storage` παραθέτουν όλες τις βάσεις δεδομένων έργων, τις συνδέσεις, τη βάση δεδομένων των νέων έργων και τις
+εργασίες μετάβασης. Στη διεπαφή ιστού: [Συνδέσεις βάσεων δεδομένων](../../administration/database-connections).
+
+Πώς να διαβάσετε αυτή τη σελίδα και τα παραδείγματα `curl`: [Αναφορά API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Τελικό σημείο | Σύνοψη | Πρόσβαση |
+|---|---|---|
+| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | Συνδέσεις βάσεων δεδομένων: ισχύουσες ρυθμίσεις δεξαμενών συνδέσεων (ποτέ κωδικοί πρόσβασης), συνδέσεις σε χρήση, όρια του διακομιστή και προϋπολογισμός συνδέσεων στη χειρότερη περίπτωση. | Διαχειριστής |
+| [`GET /api/v1/admin/storage/defaults`](#get-admin-storage-defaults) | Ο πάροχος βάσης δεδομένων των νέων έργων. | Διαχειριστής |
+| [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Ορισμός του παρόχου βάσης δεδομένων των νέων έργων (sqlite, postgresql ή shared σε λειτουργία συμβατότητας). | Διαχειριστής |
+| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Βάσεις δεδομένων έργων (ενεργές, αποσυρμένες μετά από μετάβαση, αποτυχημένες) με πάροχο, τοποθεσία και υγεία. | Διαχειριστής |
+| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Οριστική αφαίρεση μιας αποσυρμένης ή αποτυχημένης βάσης δεδομένων έργου (το confirmProjectName πρέπει να είναι ίσο με το όνομα του έργου). | Διαχειριστής |
+| [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | Μεταβάσεις βάσεων δεδομένων και εργασίες επανευρετηρίασης (οι νεότερες πρώτα). | Διαχειριστής |
+| [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Πρόοδος, αναφορά επικύρωσης και σφάλματα μιας αλλαγής βάσης δεδομένων. | Διαχειριστής |
+| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Πάροχος βάσης δεδομένων, υγεία, μέγεθος, τελευταίος έλεγχος σύνδεσης, κατάσταση ευρετηρίασης και μετάβασης ενός έργου (τοποθεσία: μόνο για διαχειριστές). | Συνεδρία |
+| [`POST /api/v1/manage/projects/{projectId}/storage/check`](#post-manage-projects-projectid-storage-check) | Έλεγχος της σύνδεσης με τη βάση δεδομένων του έργου τώρα. | Συνεδρία |
+| [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | Έλεγχος του στόχου, εκτίμηση μεγέθους και διάρκειας και λίστα προειδοποιήσεων πριν από την αλλαγή της βάσης δεδομένων του έργου. | Διαχειριστής |
+| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Μεταφορά του έργου σε νέα βάση δεδομένων: copy (μεταφορά δεδομένων) ή reindex (αναδημιουργία από τις πηγές), ως εργασία παρασκηνίου. | Διαχειριστής |
+| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Επαναφορά σε αποσυρμένη βάση δεδομένων του έργου (ή στην κοινόχρηστη βάση δεδομένων όταν το storageId είναι null)· μια εκτέλεση ευρετηρίασης ενσωματώνει τις εκκρεμείς αλλαγές. | Διαχειριστής |
+| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Αφαίρεση των γραμμών που άφησε ένα έργο στην κοινόχρηστη βάση δεδομένων μετά τη μετάβαση στη δική του βάση δεδομένων. | Διαχειριστής |
+
+## `GET /api/v1/admin/storage/connections` {#get-admin-storage-connections}
+
+Συνδέσεις βάσεων δεδομένων: ισχύουσες ρυθμίσεις δεξαμενών συνδέσεων (ποτέ κωδικοί πρόσβασης), συνδέσεις σε χρήση, όρια του διακομιστή και προϋπολογισμός συνδέσεων στη χειρότερη περίπτωση.
+
+PostgreSQL: ανά διακομιστή, οι δεξαμενές συνδέσεων αυτής της διεργασίας (βάση δεδομένων διαχείρισης, κοινόχρηστοι πίνακες γνώσης, βάσεις δεδομένων έργων, κάτοχος σχήματος) με Max/Min Pool Size, χρονικά όρια, πολυπλεξία και συνδέσεις σε χρήση και σε αδράνεια (στατιστικά δεξαμενών συνδέσεων Npgsql), max_connections, superuser_reserved_connections και reserved_connections, καθώς και οι συνεδρίες των βάσεων δεδομένων του ContextIndex ανά εφαρμογή και κατάσταση (pg_stat_activity). Το budgets συγκρίνει τη χειρότερη περίπτωση (μεγέθη δεξαμενών συνδέσεων x διεργασίες) με τις διαθέσιμες συνδέσεις· το canExceed=true σημαίνει ότι οι συνδέσεις του διακομιστή μπορεί να εξαντληθούν. SQLite: το αρχείο της βάσης δεδομένων διαχείρισης, η λειτουργία ημερολογίου και το χρονικό όριο αναμονής όταν η βάση δεδομένων είναι απασχολημένη.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `processes` | ερώτημα | ακέραιος (int32) | όχι | `2` | Διεργασίες ContextIndex που συνδέονται στους ίδιους διακομιστές (συστήματα φιλοξενίας ιστού, εντολές CLI παρασκηνίου, διακομιστές MCP μέσω stdio)· καθεμία έχει τις δικές της δεξαμενές συνδέσεων.<br/>Εύρος: 1 έως 1000. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`DatabaseConnectionsResponse`](#schema-databaseconnectionsresponse) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/connections"
+```
+
+## `GET /api/v1/admin/storage/defaults` {#get-admin-storage-defaults}
+
+Ο πάροχος βάσης δεδομένων των νέων έργων.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/defaults"
+```
+
+## `PUT /api/v1/admin/storage/defaults` {#put-admin-storage-defaults}
+
+Ορισμός του παρόχου βάσης δεδομένων των νέων έργων (sqlite, postgresql ή shared σε λειτουργία συμβατότητας).
+
+Το postgresql απαιτεί την αποθηκευμένη Σύνδεση PostgreSQL· όταν ο ρόλος που χρησιμοποιείται για τη δημιουργία πόρων δεν μπορεί να δημιουργήσει βάσεις δεδομένων (χωρίς CREATEDB), το αίτημα απορρίπτεται με 409 και κωδικό create-database-privilege-missing (κάθε έργο μπορεί να αποκτήσει τη δική του βάση δεδομένων).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`ProjectStorageDefaults`](#schema-projectstoragedefaults) |
+
+Παράδειγμα (Τα νέα έργα χρησιμοποιούν SQLite):
+
+```json
+{
+  "defaultProvider": "sqlite"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"defaultProvider":"sqlite"}' \
+  "http://127.0.0.1:5184/api/v1/admin/storage/defaults"
+```
+
+## `GET /api/v1/admin/storage/databases` {#get-admin-storage-databases}
+
+Βάσεις δεδομένων έργων (ενεργές, αποσυρμένες μετά από μετάβαση, αποτυχημένες) με πάροχο, τοποθεσία και υγεία.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | ερώτημα | συμβολοσειρά | όχι |  | Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: πίνακας από [`ProjectDatabaseView`](#schema-projectdatabaseview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/databases"
+```
+
+## `DELETE /api/v1/admin/storage/databases/{id}` {#delete-admin-storage-databases-id}
+
+Οριστική αφαίρεση μιας αποσυρμένης ή αποτυχημένης βάσης δεδομένων έργου (το confirmProjectName πρέπει να είναι ίσο με το όνομα του έργου).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό βάσης δεδομένων έργου (id στο GET /api/v1/admin/storage/databases). |
+| `confirmProjectName` | ερώτημα | συμβολοσειρά | όχι |  | Το όνομα του έργου, πληκτρολογημένο ξανά για επιβεβαίωση της οριστικής αφαίρεσης. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/databases/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/admin/storage/jobs` {#get-admin-storage-jobs}
+
+Μεταβάσεις βάσεων δεδομένων και εργασίες επανευρετηρίασης (οι νεότερες πρώτα).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | ερώτημα | συμβολοσειρά | όχι |  | Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση. |
+| `limit` | ερώτημα | ακέραιος (int32) | όχι |  | Μέγιστος αριθμός στοιχείων προς επιστροφή.<br/>Εύρος: από 1 έως το όριο του διακομιστή. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: πίνακας από [`StorageJobView`](#schema-storagejobview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/jobs"
+```
+
+## `GET /api/v1/admin/storage/jobs/{id}` {#get-admin-storage-jobs-id}
+
+Πρόοδος, αναφορά επικύρωσης και σφάλματα μιας αλλαγής βάσης δεδομένων.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό εργασίας αποθήκευσης (αλλαγή βάσης δεδομένων ή επανευρετηρίαση). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: [`StorageJobView`](#schema-storagejobview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/jobs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/manage/projects/{projectId}/storage` {#get-manage-projects-projectid-storage}
+
+Πάροχος βάσης δεδομένων, εύρυθμη λειτουργία, μέγεθος, τελευταίος έλεγχος σύνδεσης, κατάσταση ευρετηρίασης και μετάβασης ενός έργου (τοποθεσία: μόνο για διαχειριστές).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα στο συγκεκριμένο έργο ([ποιος επιτρέπεται να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/check` {#post-manage-projects-projectid-storage-check}
+
+Έλεγχος της σύνδεσης με τη βάση δεδομένων του έργου τώρα.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα στο συγκεκριμένο έργο ([ποιος επιτρέπεται να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/check"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/plan` {#post-manage-projects-projectid-storage-plan}
+
+Έλεγχος του στόχου, εκτίμηση μεγέθους και διάρκειας και λίστα προειδοποιήσεων πριν από την αλλαγή της βάσης δεδομένων του έργου.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`StoragePlanRequest`](#schema-storageplanrequest) |
+
+Παράδειγμα (Αντιγραφή στην PostgreSQL):
+
+```json
+{
+  "targetProvider": "postgresql",
+  "method": "copy"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Επιτυχία | `application/json`: [`StorageChangePlan`](#schema-storagechangeplan) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"targetProvider":"postgresql","method":"copy"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/plan"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/change` {#post-manage-projects-projectid-storage-change}
+
+Μεταφορά του έργου σε νέα βάση δεδομένων: copy (μεταφορά δεδομένων) ή reindex (αναδημιουργία από τις πηγές), ως εργασία παρασκηνίου.
+
+Απαιτείται confirmed=true και confirmProjectName ίσο με το όνομα του έργου. Η αρχική βάση δεδομένων παραμένει ενεργή μέχρι να επικυρωθεί η νέα, η μετάβαση είναι ατομική, οι αποτυχίες προκαλούν επαναφορά και η αρχική βάση δεδομένων δεν διαγράφεται ποτέ αυτόματα.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`StorageChangeRequest`](#schema-storagechangerequest) |
+
+Παράδειγμα (Αντιγραφή των δεδομένων στην PostgreSQL):
+
+```json
+{
+  "targetProvider": "postgresql",
+  "method": "copy",
+  "confirmed": true,
+  "confirmProjectName": "Shop backend"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `202` | Έγινε αποδεκτό | `application/json`: [`StorageJobView`](#schema-storagejobview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"targetProvider":"postgresql","method":"copy","confirmed":true,"confirmProjectName":"Shop backend"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/change"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/revert` {#post-manage-projects-projectid-storage-revert}
+
+Επαναφορά σε αποσυρμένη βάση δεδομένων του έργου (ή στην κοινόχρηστη βάση δεδομένων όταν το storageId είναι null)· μια εκτέλεση ευρετηρίασης καλύπτει τις αλλαγές που μεσολάβησαν.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`StorageRevertRequest`](#schema-storagerevertrequest) |
+
+Παράδειγμα (Επιστροφή σε αποσυρμένη βάση δεδομένων):
+
+```json
+{
+  "storageId": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+  "confirmProjectName": "Shop backend"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"storageId":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","confirmProjectName":"Shop backend"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/revert"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` {#post-manage-projects-projectid-storage-purge-shared-copy}
+
+Αφαίρεση των γραμμών που άφησε ένα έργο στην κοινόχρηστη βάση δεδομένων μετά τη μετάβαση στη δική του βάση δεδομένων.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`StorageConfirmationRequest`](#schema-storageconfirmationrequest) |
+
+Παράδειγμα (Επιβεβαίωση με το όνομα του έργου):
+
+```json
+{
+  "confirmProjectName": "Shop backend"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"confirmProjectName":"Shop backend"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/purge-shared-copy"
+```
+
+## Σχήματα {#schemas}
+
+Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα των ιδιοτήτων ακολουθούν τη μορφή `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+
+### `ConnectionBudget` {#schema-connectionbudget}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `processes` | ακέραιος (int32) | ναι |  |
+| `worstCasePerProcess` | ακέραιος (int32) | ναι |  |
+| `worstCase` | ακέραιος (int32) | ναι |  |
+| `available` | ακέραιος (int32), επιτρέπεται η τιμή null | ναι |  |
+| `canExceed` | λογική τιμή | ναι |  |
+
+### `ConnectionPoolView` {#schema-connectionpoolview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `kind` | συμβολοσειρά | ναι |  |
+| `database` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `settings` | [`PoolSettingsView`](#schema-poolsettingsview) | ναι |  |
+| `pools` | ακέραιος (int32) | όχι |  |
+| `worstCase` | ακέραιος (int32) | όχι |  |
+| `inUse` | ακέραιος (int32), επιτρέπεται η τιμή null | όχι |  |
+| `idle` | ακέραιος (int32), επιτρέπεται η τιμή null | όχι |  |
+
+### `DatabaseConnectionsReport` {#schema-databaseconnectionsreport}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `managementProvider` | συμβολοσειρά | ναι |  |
+| `sqlite` | [`SqliteDatabaseView`](#schema-sqlitedatabaseview), επιτρέπεται η τιμή null | όχι |  |
+| `servers` | πίνακας από [`PostgresServerConnections`](#schema-postgresserverconnections) | όχι |  |
+| `postgresProjectDatabases` | ακέραιος (int32) | όχι |  |
+| `postgresMaxOpenDatabases` | ακέραιος (int32) | όχι |  |
+| `postgresMaxPoolSizePerDatabase` | ακέραιος (int32) | όχι |  |
+| `poolStatisticsAvailable` | λογική τιμή | όχι |  |
+| `generatedAt` | συμβολοσειρά (date-time) | όχι |  |
+
+### `DatabaseConnectionsResponse` {#schema-databaseconnectionsresponse}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | ναι |  |
+| `budgets` | αντιστοίχιση από συμβολοσειρά σε [`ConnectionBudget`](#schema-connectionbudget) | ναι |  |
+
+### `KnowledgeCounts` {#schema-knowledgecounts}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `documents` | ακέραιος (int64) | όχι |  |
+| `chunks` | ακέραιος (int64) | όχι |  |
+| `sections` | ακέραιος (int64) | όχι |  |
+| `entities` | ακέραιος (int64) | όχι |  |
+| `relations` | ακέραιος (int64) | όχι |  |
+| `resolvedRelations` | ακέραιος (int64) | όχι |  |
+| `embeddingsByModel` | αντιστοίχιση από συμβολοσειρά σε ακέραιο (int64) | όχι |  |
+| `contentBytes` | ακέραιος (int64) | όχι |  |
+| `documentFingerprint` | συμβολοσειρά | όχι |  |
+
+### `PoolSettingsView` {#schema-poolsettingsview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `pooling` | λογική τιμή | όχι |  |
+| `maxPoolSize` | ακέραιος (int32) | όχι |  |
+| `minPoolSize` | ακέραιος (int32) | όχι |  |
+| `connectionTimeoutSeconds` | ακέραιος (int32) | όχι |  |
+| `commandTimeoutSeconds` | ακέραιος (int32) | όχι |  |
+| `connectionIdleLifetimeSeconds` | ακέραιος (int32) | όχι |  |
+| `connectionLifetimeSeconds` | ακέραιος (int32) | όχι |  |
+| `multiplexing` | λογική τιμή | όχι |  |
+| `applicationName` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+
+### `PostgresServerConnections` {#schema-postgresserverconnections}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `server` | συμβολοσειρά | ναι |  |
+| `pools` | πίνακας από [`ConnectionPoolView`](#schema-connectionpoolview) | όχι |  |
+| `facts` | [`PostgresServerFacts`](#schema-postgresserverfacts), επιτρέπεται η τιμή null | όχι |  |
+| `error` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `available` | ακέραιος (int32), επιτρέπεται η τιμή null | όχι |  |
+| `worstCasePerProcess` | ακέραιος (int32) | όχι |  |
+| `contextIndexConnections` | ακέραιος (int32), επιτρέπεται η τιμή null | όχι |  |
+| `statesHidden` | λογική τιμή | όχι |  |
+
+### `PostgresServerFacts` {#schema-postgresserverfacts}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `maxConnections` | ακέραιος (int32) | όχι |  |
+| `superuserReservedConnections` | ακέραιος (int32) | όχι |  |
+| `reservedConnections` | ακέραιος (int32) | όχι |  |
+| `clientConnections` | ακέραιος (int32) | όχι |  |
+| `activity` | πίνακας από [`ServerActivityRow`](#schema-serveractivityrow) | όχι |  |
+| `version` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+
+### `ProjectDatabaseView` {#schema-projectdatabaseview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά (uuid) | ναι |  |
+| `projectId` | συμβολοσειρά | ναι |  |
+| `provider` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `location` | συμβολοσειρά | ναι |  |
+| `slot` | ακέραιος (int32) | όχι |  |
+| `fallbackReason` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `createdAt` | συμβολοσειρά (date-time) | όχι |  |
+| `activatedAt` | συμβολοσειρά (date-time), επιτρέπεται η τιμή null | όχι |  |
+| `retiredAt` | συμβολοσειρά (date-time), επιτρέπεται η τιμή null | όχι |  |
+| `retiredReason` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `lastCheckedAt` | συμβολοσειρά (date-time), επιτρέπεται η τιμή null | όχι |  |
+| `lastCheckHealthy` | λογική τιμή, επιτρέπεται η τιμή null | όχι |  |
+| `lastCheckMessage` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+
+### `ProjectStorageDefaults` {#schema-projectstoragedefaults}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `defaultProvider` | συμβολοσειρά | όχι |  |
+
+### `ProjectStorageInfo` {#schema-projectstorageinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | ναι |  |
+| `provider` | [`StorageProviderKind`](#schema-storageproviderkind) | όχι |  |
+| `layout` | [`StorageLayout`](#schema-storagelayout) | όχι |  |
+| `storageId` | συμβολοσειρά (uuid), επιτρέπεται η τιμή null | όχι |  |
+| `state` | συμβολοσειρά | όχι |  |
+| `fallbackReason` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `label` | συμβολοσειρά | όχι |  |
+
+### `ProjectStorageStatus` {#schema-projectstoragestatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | ναι |  |
+| `storage` | συμβολοσειρά | ναι |  |
+| `provider` | συμβολοσειρά | ναι |  |
+| `layout` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `healthy` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `healthMessage` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `lastCheckedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `sizeBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `location` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `databaseId` | συμβολοσειρά (uuid), με δυνατότητα null | όχι |  |
+| `fallbackReason` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `activatedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `schemaVersion` | ακέραιος (int32) | όχι |  |
+| `indexingRunning` | λογική τιμή | όχι |  |
+| `lastIndexStatus` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `lastIndexedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `migration` | [`StorageJobView`](#schema-storagejobview), με δυνατότητα null | όχι |  |
+| `sharedCopyDocuments` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `chunks` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `largeSqliteTier` | ακέραιος (int32) | όχι |  |
+
+### `ServerActivityRow` {#schema-serveractivityrow}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `database` | συμβολοσειρά | ναι |  |
+| `applicationName` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `connections` | ακέραιος (int32) | ναι |  |
+
+### `SqliteDatabaseView` {#schema-sqlitedatabaseview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `file` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `sizeBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `journalMode` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `busyTimeoutMilliseconds` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `commandTimeoutSeconds` | ακέραιος (int32) | όχι |  |
+| `projectDatabases` | ακέραιος (int32) | όχι |  |
+| `projectDirectory` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `StorageChangePlan` {#schema-storagechangeplan}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | ναι |  |
+| `projectName` | συμβολοσειρά | ναι |  |
+| `current` | [`ProjectStorageInfo`](#schema-projectstorageinfo) | ναι |  |
+| `targetProvider` | συμβολοσειρά | ναι |  |
+| `method` | συμβολοσειρά | ναι |  |
+| `canStart` | λογική τιμή | όχι |  |
+| `blockers` | πίνακας συμβολοσειρών | όχι |  |
+| `warnings` | πίνακας συμβολοσειρών | όχι |  |
+| `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | ναι |  |
+| `estimatedBytes` | ακέραιος (int64) | όχι |  |
+| `freeBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `estimatedSeconds` | ακέραιος (int32) | όχι |  |
+| `embeddingModels` | πίνακας συμβολοσειρών | όχι |  |
+
+### `StorageChangeRequest` {#schema-storagechangerequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `targetProvider` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `method` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `confirmed` | λογική τιμή | όχι |  |
+| `confirmProjectName` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `confirmProjectName` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
+### `StorageDefaultsResponse` {#schema-storagedefaultsresponse}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `defaultProvider` | συμβολοσειρά | ναι |  |
+| `sharedStorageAllowed` | λογική τιμή | ναι |  |
+| `providers` | πίνακας συμβολοσειρών | ναι |  |
+
+### `StorageJobView` {#schema-storagejobview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά (uuid) | ναι |  |
+| `projectId` | συμβολοσειρά | ναι |  |
+| `method` | συμβολοσειρά | ναι |  |
+| `status` | συμβολοσειρά | ναι |  |
+| `targetProvider` | συμβολοσειρά | ναι |  |
+| `sourceStorageId` | συμβολοσειρά (uuid), με δυνατότητα null | όχι |  |
+| `targetStorageId` | συμβολοσειρά (uuid) | όχι |  |
+| `progress` | ακέραιος (int32) | όχι |  |
+| `phase` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `message` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `requestedBy` | συμβολοσειρά | ναι |  |
+| `createdAt` | συμβολοσειρά (date-time) | όχι |  |
+| `startedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `finishedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `validation` | [`StorageValidationReport`](#schema-storagevalidationreport), με δυνατότητα null | όχι |  |
+
+### `StorageLayout` {#schema-storagelayout}
+
+Τύπος: μία από τις τιμές `Shared`, `Dedicated`.
+
+### `StoragePlanRequest` {#schema-storageplanrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `targetProvider` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `method` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
+### `StorageProviderKind` {#schema-storageproviderkind}
+
+Τύπος: μία από τις τιμές `Sqlite`, `PostgreSql`.
+
+### `StorageRevertRequest` {#schema-storagerevertrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `storageId` | συμβολοσειρά (uuid), με δυνατότητα null | ναι |  |
+| `confirmProjectName` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
+### `StorageValidationCheck` {#schema-storagevalidationcheck}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `name` | συμβολοσειρά | ναι |  |
+| `passed` | λογική τιμή | ναι |  |
+| `detail` | συμβολοσειρά | ναι |  |
+
+### `StorageValidationReport` {#schema-storagevalidationreport}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | ναι |  |
+| `target` | [`KnowledgeCounts`](#schema-knowledgecounts) | ναι |  |
+| `checks` | πίνακας από [`StorageValidationCheck`](#schema-storagevalidationcheck) | όχι |  |
+| `passed` | λογική τιμή | όχι |  |
+
+{/* END GENERATED API REFERENCE */}
