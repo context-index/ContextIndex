@@ -51,6 +51,33 @@ or use the browser's back button to return to earlier results. Values that equal
 The default mode and the number of results per page are set by an administrator under [Settings](../administration/settings) (search
 defaults).
 
+### How results are ranked {#ranking}
+
+Every mode ranks **passages** (chunks), not whole files, in the same steps for the search page, the global search, the HTTP API, MCP and
+the evidence of the AI chat:
+
+1. **Keyword retrieval** finds the passages that contain words of the query, ranked by BM25: rare words weigh more than common ones,
+   repeated words more than a single mention, and long passages are not favoured for their length. SQLite uses its full-text index (FTS5),
+   PostgreSQL its full-text search with the same kind of weighting. Identifiers are also split into their parts, so a query for
+   `CustomerId` also finds passages about the customer id.
+2. **Semantic retrieval** (Hybrid and Semantic) embeds the query with the embedding model of the projects and finds the passages whose
+   meaning is closest (cosine similarity of the vectors), in any language the model knows. Projects with different embedding models are
+   searched per model.
+3. **Fusion.** Hybrid search merges the lists by **rank**, not by their raw scores (reciprocal-rank fusion: each list adds 1 ÷ (60 +
+   rank) to a passage). A passage found both by its words and by its meaning therefore ranks above one found by only one of them, and a
+   BM25 value is never compared with a similarity. Results of different databases (SQLite and PostgreSQL projects, different embedding
+   models) are merged the same way.
+4. **Entities.** When the query names an indexed entity (a class, function, table … with exactly that name), the passages of the files that
+   define it get a small extra weight, and the entity appears among the related entities.
+5. **Test files** lose a share of their score when the query names a symbol that a source file defines ([below](#definitions-before-tests)).
+6. **One result per file**: the best passage of a file stands for it (<span class="ci-ui">+… more matches in this document</span>), and
+   identical passages in several projects become one result when *Merge identical passages* is on.
+
+The **score** shown on a result is relative: the best result of the search has `1.000`, the others their share of it. It orders the results
+of one search and cannot be compared between searches. The mode badge of a result says how it was found: <span class="ci-ui">Keyword</span>,
+<span class="ci-ui">Semantic</span> or <span class="ci-ui">Hybrid</span> (by both). When the best result of a hybrid search was found by only
+one of them, the search counts as **low confidence** in [Search quality](./search-quality).
+
 ### Definitions before their tests {#definitions-before-tests}
 
 A search for a symbol often matches its test files as strongly as the file that defines it: `OrderServiceTests.cs` mentions
