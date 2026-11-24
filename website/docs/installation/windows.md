@@ -178,8 +178,11 @@ the current driver of your GPU vendor (NVIDIA, AMD or Intel); no CUDA or other S
 whether the GPU is used and why not. Remote Desktop sessions and accounts without access to the GPU fall back to the CPU. See
 [The GPU is not used](../troubleshooting/gpu-not-used).
 
-Embeddings run on the CPU in the release archive. GPU embeddings through DirectML need a build of your own with
-`-p:ContextIndexDirectML=true`.
+The release archive also embeds on a GPU through **DirectML**, on any DirectX 12 GPU, with the DirectML of Windows (Windows 11). On
+Windows 10 the DirectML of the system is too old: **AI → Models & Embeddings → Hardware** offers Microsoft's DirectML redistributable (about
+193 MB downloaded once from nuget.org or your mirror, about 18 MB kept in the data directory; outgoing HTTPS to `api.nuget.org`, or set
+`ContextIndex__Embeddings__DirectMlFeed` to `off`). See [DirectML on Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10).
+Every GPU failure falls back to the CPU.
 
 ## Files and folders {#files-and-folders}
 

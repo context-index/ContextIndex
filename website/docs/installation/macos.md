@@ -14,7 +14,10 @@ build from source (`dotnet publish -r osx-x64`, untested).
   (`xcode-select --install`), or use Homebrew (`brew install git`).
 
 The local AI chat runs on the CPU on macOS (Apple Silicon's CPU is fast; ContextIndex offloads to GPUs only through Vulkan, not Metal). See
-[System requirements](../getting-started/system-requirements#gpu-optional).
+[System requirements](../getting-started/system-requirements#gpu-optional). Embedding models can use CoreML on Apple Silicon
+(*Apple GPU / Neural Engine*) when an administrator chooses it under
+[Models & Embeddings → Hardware](../user-guide/models-and-embeddings#hardware); this is not verified on real hardware yet, and any
+failure falls back to the CPU.
 
 ## 1. Download and verify {#1-download-and-verify}
 
