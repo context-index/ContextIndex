@@ -151,6 +151,8 @@
         </div>
     </Section>
 
+    <HfEmbeddingSection OnUse="OpenUse" OnChanged="@(async () => { await LoadUsageAsync(); await LoadHardwareAsync(refresh: false); })" Hardware="hardware" />
+
     <Section Title="@L["EmbeddingProfiles"]" Flush="true">
         <DataTable Items="profiles" Caption="@L["EmbeddingProfiles"]" Loading="loading" MinWidth="320px" Key="p => p.Id" TestId="profile-table">
             <HeaderContent>
@@ -273,7 +275,7 @@
                     @if (editing.Provider == "onnx")
                     {
                         <Select TValue="string" Value="editing.Model" ValueChanged="CatalogModelChanged" Label="@L["Model"]" HelperText="@L["OnnxModelHint"]">
-                            @foreach (var model in ModelCatalog.Models)
+                            @foreach (var model in ModelCatalog.Available)
                             {
                                 <SelectOption Value="@model.Id">@model.DisplayName</SelectOption>
                             }
@@ -300,8 +302,8 @@
                     <NumberField TValue="int" @bind-Value="editing.MaxInputTokens" Label="@L["MaxInputTokens"]" Min="16" Max="8192" />
                     <NumberField TValue="int" @bind-Value="editing.BatchSize" Label="@L["BatchSize"]" Min="1" Max="256" />
                     <TextField @bind-Value="editing.Revision" Label="@L["Revision"]" MaxLength="64" Mono="true" Immediate="true" HelperText="@L["RevisionHint"]" />
-                    <TextField @bind-Value="editing.QueryPrefix" Label="@L["QueryPrefix"]" MaxLength="100" Mono="true" Immediate="true" Placeholder="@QueryPrefixExample" />
-                    <TextField @bind-Value="editing.PassagePrefix" Label="@L["PassagePrefix"]" MaxLength="100" Mono="true" Immediate="true" Placeholder="@PassagePrefixExample" />
+                    <TextField @bind-Value="editing.QueryPrefix" Label="@L["QueryPrefix"]" MaxLength="256" Mono="true" Immediate="true" Placeholder="@QueryPrefixExample" />
+                    <TextField @bind-Value="editing.PassagePrefix" Label="@L["PassagePrefix"]" MaxLength="256" Mono="true" Immediate="true" Placeholder="@PassagePrefixExample" />
                 </div>
                 <div class="ci-cluster-lg">
                     <Checkbox Switch="true" @bind-Value="editing.Enabled" Label="@L["Enabled"]" />

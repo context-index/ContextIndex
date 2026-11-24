@@ -20,7 +20,7 @@ namespace ContextIndex.Infrastructure.UsageStatistics;
 /// <item>Embedding throughput: the hourly classes the embedding speed recorder stores while the statistics are on (<see cref="EmbeddingThroughputUsage"/>).</item>
 /// <item>Chat: the chat usage records (model, status, token counts, tool counts; no question or answer text).</item>
 /// <item>Local models: the model runtime events (loads with their placement and its classes: outcome, choice, needed memory, fit across
-/// GPUs) and the audited installs of chat models.</item>
+/// GPUs) and the audited installs of chat models and embedding models (by source: catalog or Hugging Face).</item>
 /// </list>
 /// Only catalog ids and built-in names are kept; anything else is reduced to a kind (<c>custom</c>, <c>other</c>).
 /// </summary>
@@ -29,6 +29,8 @@ public sealed class UsageSourceReader(ContextIndexDbContext db)
     private static readonly string[] RequestChannelsRead = [RequestChannels.Api, RequestChannels.Mcp, RequestChannels.McpHttp];
     private static readonly string[] LoadKinds = [ModelRuntimeEventKinds.Loaded, ModelRuntimeEventKinds.AutoLoaded, ModelRuntimeEventKinds.Reloaded, ModelRuntimeEventKinds.LoadFailed];
     public const string ModelInstalledAction = "chat.model-installed";
+    public const string EmbeddingCatalogInstalledAction = "model.download-completed";
+    public const string EmbeddingHuggingFaceInstalledAction = "model.hf-installed";
 
     /// <summary>The counters of every hour in [<paramref name="from"/>, <paramref name="to"/>) (both on hour boundaries).</summary>
     public async Task<Dictionary<DateTimeOffset, UsageCounterSet>> ReadAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken)
@@ -165,6 +167,14 @@ public sealed class UsageSourceReader(ContextIndexDbContext db)
             var id = i.Target is { } target && target.StartsWith("chat-model:", StringComparison.Ordinal) ? target["chat-model:".Length..] : null;
             For(i.Timestamp).Add(UsageMetrics.ModelDownloads, 1, ("model", UsageClasses.ChatModel(id is null ? null : "local:" + id)));
         }
+
+        // Embedding model installations by source (the audited completions of catalog and Hugging Face downloads; no model names).
+        var embeddingInstalls = await db.AuditEvents.AsNoTracking()
+            .Where(a => (a.Action == EmbeddingCatalogInstalledAction || a.Action == EmbeddingHuggingFaceInstalledAction) && a.Success && a.Timestamp >= from && a.Timestamp < to)
+            .Select(a => new { a.Timestamp, a.Action })
+            .ToListAsync(cancellationToken);
+        foreach (var i in embeddingInstalls)
+            For(i.Timestamp).Add(UsageMetrics.EmbeddingModelDownloads, 1, ("source", i.Action == EmbeddingHuggingFaceInstalledAction ? "huggingface" : "catalog"));
         return hours;
     }
 

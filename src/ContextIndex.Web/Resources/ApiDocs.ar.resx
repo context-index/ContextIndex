@@ -840,6 +840,28 @@
   <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>فقط السجلات التي يحتوي هدفها على هذا النص.</value></data>
   <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>الإجراءات الفاشلة فقط.</value></data>
   <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>التأكيد الثاني لتفعيل الحذف التلقائي لسجلات التدقيق أو تقصير مدته (AuditRetentionDays).</value></data>
+  <data name="4_bit_weights_d5fc7ac5" xml:space="preserve"><value>أوزان 4 بت</value></data>
+  <data name="8_bit_quantized_CPU_dbfa8fde" xml:space="preserve"><value>مكمّم 8 بت (CPU)</value></data>
+  <data name="A_model_whose_license_db9bd873" xml:space="preserve"><value>نموذج يجب قبول ترخيصه</value></data>
+  <data name="A_repository_at_its_2e2f50e2" xml:space="preserve"><value>مستودع عند الإيداع المثبّت (ملفات ONNX مع الأحجام والمجاميع الاختبارية، والمرمِّز، والتجميع، والأبعاد، والحد الأقصى لطول التسلسل، والبادئات) وفحص توافق ملف ONNX واحد مع المزوّد المدمج على هذا الخادم (الافتراضي: الملف الموصى به).</value></data>
+  <data name="BGE_family_a1faff46" xml:space="preserve"><value>عائلة BGE</value></data>
+  <data name="Cancel_a_download_verified_ce3dd6e3" xml:space="preserve"><value>إلغاء تنزيل (تُحفظ الملفات المتحقق منها والجزئية للاستئناف) أو، مع discard=true، حذف ملفاته الجزئية.</value></data>
+  <data name="Delete_an_embedding_model_42ce065a" xml:space="preserve"><value>حذف نموذج تضمين مثبَّت من Hugging Face (مُدقَّق). تتوقف الملفات الشخصية التي تستخدمه عن إنشاء التضمينات حتى يُثبَّت مجددًا؛ وتُحفظ المتجهات المخزنة حتى تزيل الصيانة غير المستخدمة منها.</value></data>
+  <data name="E5_family_6140a52c" xml:space="preserve"><value>عائلة E5</value></data>
+  <data name="Embedding_models_installed_from_61d2dab7" xml:space="preserve"><value>نماذج التضمين المثبتة من Hugging Face (المستودع، والإيداع المثبّت، والملف، والمجاميع الاختبارية، والتجميع، والأبعاد، والاستدلال التجريبي).</value></data>
+  <data name="Full_precision_55cf8022" xml:space="preserve"><value>دقة كاملة</value></data>
+  <data name="Half_precision_GPU_bb1dda05" xml:space="preserve"><value>نصف دقة (GPU)</value></data>
+  <data name="Id_of_an_embedding_08b2b282" xml:space="preserve"><value>معرّف نموذج تضمين من Hugging Face (hf-…، من التنزيلات أو قائمة النماذج المثبتة).</value></data>
+  <data name="Largest_estimated_size_of_b7a75495" xml:space="preserve"><value>أكبر حجم تقديري لأصغر ملف ONNX بالبايت (تُبقى النماذج ذات الحجم غير المعروف).</value></data>
+  <data name="Only_models_tagged_multilingual_9ac2855a" xml:space="preserve"><value>النماذج الموسومة بمتعددة اللغات أو التي تذكر خمس لغات على الأقل فقط.</value></data>
+  <data name="Only_repositories_with_an_55dcc8e1" xml:space="preserve"><value>المستودعات التي تحتوي على ملف ONNX بهذه الدقة فقط.</value></data>
+  <data name="Running_failed_and_paused_0b27db65" xml:space="preserve"><value>تنزيلات نماذج التضمين من Hugging Face الجارية والفاشلة والمتوقفة مؤقتًا.</value></data>
+  <data name="Search_Hugging_Face_for_9fff5ced" xml:space="preserve"><value>البحث في Hugging Face عن نماذج تضمين ذات تصدير ONNX (feature-extraction وsentence-similarity؛ طلبان صادران عبر HTTPS): مرشحات للغة، ومتعدد اللغات، والترخيص المتساهل، والحجم التقديري، والدقة؛ والترتيب حسب التنزيلات أو الإعجابات أو التحديث.</value></data>
+  <data name="Search_text_for_Hugging_5edfcaf4" xml:space="preserve"><value>نص البحث عن نماذج التضمين في Hugging Face (العائلة، المؤلف، اللغة)؛ إذا كان فارغًا تُعرض الأكثر شعبية.</value></data>
+  <data name="Start_or_resume_downloading_e59ea5c2" xml:space="preserve"><value>بدء (أو استئناف) تنزيل ملف ONNX من مستودع Hugging Face كنموذج تضمين: يُفحص التوافق أولًا (يُرفض إذا تعذّر تشغيله)، ويُثبَّت على الإيداع، ويُتحقق من كل ملف (SHA-256 أو git SHA-1)، ثم يُثبَّت ويُختبر باستدلال تجريبي. يتطلب الترخيص غير المتساهل القياسي licenseAccepted=true (مُدقَّق).</value></data>
+  <data name="The_int8_export_of_aa3624ab" xml:space="preserve"><value>تصدير int8 لـ multilingual-e5-small (MIT، لا يلزم القبول)</value></data>
+  <data name="all_MiniLM_L6_v2_07db4e1f" xml:space="preserve"><value>all-MiniLM-L6-v2</value></data>
+  <data name="Xenova_multilingual_e5_small_48f3ea70" xml:space="preserve"><value>Xenova/multilingual-e5-small</value></data>
   <data name="Automatic_uses_a_discrete_109eb807" xml:space="preserve"><value>يستخدم الوضع التلقائي وحدة GPU منفصلة للنماذج المصممة لها (نموذج fp16) وإلا المعالج المركزي CPU. وعند اختيار وحدة GPU افتراضيًا، تعمل النماذج التي لا يمكنها استخدامها على CPU. ينتقل النموذج المحمَّل عند استدعاء التضمين التالي دون إعادة تشغيل؛ ويبيّن الحقل applies متى يسري التغيير.</value></data>
   <data name="Only_options_that_can_7bb34147" xml:space="preserve"><value>لا تُقبل إلا الخيارات التي يمكن أن تعمل لنموذج الملف التعريفي على هذا الجهاز (وإلا 400 مع السبب)؛ وتُرفض ملفات خوادم التضمين (Ollama، المتوافقة مع OpenAI)، إذ يُختار عتادها على الخادم.</value></data>
   <data name="Set_the_default_hardware_b1de2e62" xml:space="preserve"><value>تعيين العتاد الافتراضي لجميع نماذج التضمين المحلية: "auto" أو "cpu" أو "gpu:&lt;stable id&gt;" لوحدة GPU مكتشفة (مع التحقق والتدقيق).</value></data>

@@ -41,6 +41,26 @@ public sealed class CliTests : IDisposable
         Assert.Contains("HTTPS_PROXY", result.Error, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Models_list_shows_the_embedding_models_installed_from_hugging_face()
+    {
+        const string id = "hf-tiny-embed-int8-0123abcd";
+        var folder = Path.Combine(data, "models", id);
+        Directory.CreateDirectory(folder);
+        new ContextIndex.Infrastructure.Embeddings.HfEmbeddingManifest
+        {
+            Id = id, DisplayName = "tiny-embed (int8, 8 dimensions)", Repository = "acme/tiny-embed", Revision = new string('a', 40),
+            OnnxPath = "onnx/model_quantized.onnx", Precision = "int8", Dimensions = 8, License = "mit",
+            Files = [new ContextIndex.Infrastructure.Embeddings.HfEmbeddingManifestFile { RemotePath = "onnx/model_quantized.onnx", LocalName = "model.onnx", Sha256 = new string('b', 64), SizeBytes = 2 << 20 }],
+        }.Write(folder);
+        var result = await CliRunner.RunAsync(data, null, "models", "list");
+        AssertNoStackTrace(result);
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains($"{id}  installed  2 MB  tiny-embed (int8, 8 dimensions)  [Hugging Face acme/tiny-embed@aaaaaaaaaaaa onnx/model_quantized.onnx; 8 dimensions; mit]",
+            result.Output, StringComparison.Ordinal);
+        Assert.Contains("multilingual-e5-small", result.Output, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("Unknown option '--bogus' for 'search'. Its options: --project, --mode, --limit.", "search", "orders", "--bogus")]
     [InlineData("Unknown option '--project' for 'index'. Its options: --full.", "index", "--project", "shop")]

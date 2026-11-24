@@ -208,6 +208,10 @@ public static class DependencyInjection
         services.AddSingleton<EmbeddingService>();
         services.AddSingleton<IEmbeddingService>(sp => sp.GetRequiredService<EmbeddingService>());
         services.AddSingleton<ModelDownloadService>();
+        // Embedding models installed from Hugging Face: their manifests make them resolvable like catalog models (profiles, provider, estimates).
+        HfEmbeddingModels.Load(paths.ModelsDirectory);
+        services.AddSingleton<HfEmbeddingClient>();
+        services.AddSingleton<HfEmbeddingDownloadService>();
         services.AddScoped<ProjectEmbeddingService>();
 
         // Modules

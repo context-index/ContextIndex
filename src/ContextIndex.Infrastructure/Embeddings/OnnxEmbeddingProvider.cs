@@ -102,7 +102,8 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
         this.profile = profile;
         modelDirectory = Path.Combine(modelsDirectory, ModelCatalog.SafeDirectoryName(profile.Model));
         Dimensions = profile.Dimensions;
-        catalogModel = ModelCatalog.Find(profile.Model);
+        // A model installed from Hugging Face is read from its manifest when another process installed it after this one started.
+        catalogModel = ModelCatalog.Find(profile.Model) ?? HfEmbeddingManifest.TryRead(modelDirectory)?.ToCatalogModel();
         this.parallelism = Math.Max(1, parallelism);
         this.options = options ?? new EmbeddingOptions();
         this.planner = planner ?? new ConfiguredEmbeddingDevicePlanner(this.options);
