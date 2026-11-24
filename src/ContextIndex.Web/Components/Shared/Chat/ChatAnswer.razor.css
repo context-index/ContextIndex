@@ -41,24 +41,10 @@
 .ci-chat-answer:hover .ci-chat-time, .ci-chat-answer:focus-within .ci-chat-time { opacity: 1; }
 @media (hover: none) { .ci-chat-time { opacity: 1; } }
 
-/* Waiting for the first token: a pulsing dot and the phase. */
+/* Waiting for the first token: the phase's animation (css/motion.css) and the phase in words. */
 .ci-chat-typing { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--ci-text-2); font-size: var(--ci-text-sm); }
-.ci-chat-pulse { width: 8px; height: 8px; border-radius: 999px; background: var(--ci-accent); animation: ci-chat-pulse 1.1s ease-in-out infinite; }
-@keyframes ci-chat-pulse { 0%, 100% { opacity: .3; transform: scale(.85); } 50% { opacity: 1; transform: scale(1); } }
-.ci-chat-markdown ::deep .ci-chat-cursor {
-    display: inline-block;
-    width: 8px;
-    height: 1.05em;
-    margin-inline-start: 2px;
-    vertical-align: text-bottom;
-    border-radius: 1px;
-    background: var(--ci-accent);
-    animation: ci-chat-blink 1s steps(2, start) infinite;
-}
-@keyframes ci-chat-blink { to { visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) {
-    .ci-chat-pulse, .ci-chat-markdown ::deep .ci-chat-cursor { animation: none; }
-}
+/* The streaming answer's content inside the long-task aura keeps the message column's layout. */
+.ci-chat-msg-main ::deep .ci-chat-aura { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 
 .ci-chat-markdown { color: var(--ci-text); line-height: 1.65; overflow-wrap: anywhere; min-width: 0; font-size: 14.5px; }
 .ci-chat-markdown ::deep p { margin: 0 0 .75em; }

@@ -173,6 +173,12 @@ public static class DependencyInjection
         services.AddSingleton<UsageStatistics.UsageReceiverClient>();
         services.AddSingleton<UsageStatistics.UsageStatisticsService>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<UsageStatistics.UsageStatisticsBackgroundService>();
+        // Feature usage counts (report schema 2): in memory per process, stored every five minutes by the web host and the stdio MCP server
+        // (CLI commands store theirs when they end); kept apart from the OpenTelemetry metrics.
+        services.AddSingleton<ContextIndex.Core.Usage.FeatureUsageCounters>();
+        services.AddSingleton<UsageStatistics.FeatureUsageStore>();
+        if (host is ContextIndexHostKind.Web or ContextIndexHostKind.McpStdio) services.AddHostedService<UsageStatistics.FeatureUsageFlushService>();
+        services.AddSingleton<ContextIndex.Core.Events.IDomainEventHandler<ContextIndex.Core.Events.IndexRunCompleted>, UsageStatistics.FeatureUsageIndexRunCounter>();
         // Which release notes each user has seen (the in-app "What's new"; no network).
         services.AddScoped<ReleaseNotes.IReleaseNotesSeenStore, ReleaseNotes.ReleaseNotesSeenStore>();
 
@@ -226,9 +232,15 @@ public static class DependencyInjection
             services.AddHostedService(sp => sp.GetRequiredService<Search.SearchWarmupService>());
         }
         services.AddIdentityModule();
+        // Authenticator keys and SMS provider secrets are encrypted with the installation's Data Protection key ring (same in every host).
+        services.AddSingleton<ContextIndex.Modules.Identity.SignIn.ISignInSecretProtector, Identity.SignInSecretProtector>();
+        // The first-run setup token (hash and expiry in the data directory), shared by the web host and the command-line tool.
+        services.AddSingleton<ISetupTokenStore>(sp => new Setup.SetupTokenFile(paths, options, sp.GetService<TimeProvider>()));
         services.AddReportsModule();
         services.AddSingleton<UsageRecorder>();
-        services.AddSingleton<IUsageRecorder>(sp => sp.GetRequiredService<UsageRecorder>());
+        // Usage events also count the features behind them (searches by mode, explorers, impact analysis, MCP tools) for the usage statistics.
+        services.AddSingleton<IUsageRecorder>(sp => new UsageStatistics.FeatureCountingUsageRecorder(sp.GetRequiredService<UsageRecorder>(),
+            sp.GetRequiredService<ContextIndex.Core.Usage.FeatureUsageCounters>()));
         services.AddHostedService<UsageFlushService>();
         // Monitoring: request analytics in every host (stdio MCP tool calls included), resource sampling and alerts in the web host.
         var instance = string.IsNullOrWhiteSpace(options.Monitoring.InstanceName) ? Environment.MachineName : options.Monitoring.InstanceName.Trim();
@@ -236,11 +248,16 @@ public static class DependencyInjection
         services.AddMonitoringModule(options.Monitoring, instance, backgroundServices: host == ContextIndexHostKind.Web);
         services.AddSingleton<IMonitoringHostInfo>(_ => new MonitoringHostInfo(options, paths, database, host, configuration));
         services.AddScoped<IMonitoringDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
+        // Observability (docs/OBSERVABILITY.md): OpenTelemetry export and the local log store, configured in the dashboard.
+        services.AddSingleton(ObservabilityConfigurationReader.Read(configuration, paths));
+        services.AddSingleton<ContextIndex.Modules.Monitoring.Observability.IObservabilitySecretProtector, ObservabilitySecretProtector>();
+        services.AddSingleton<ContextIndex.Modules.Monitoring.Observability.ObservabilitySettingsStore>();
         services.AddScoped<ContextIndex.Modules.Monitoring.Analytics.IRetentionVolumeSource, ContextIndex.Infrastructure.Monitoring.ChatRetentionVolumeSource>();
         services.AddScoped<ContextIndex.Modules.Monitoring.Diagnostics.IDiagnosticsContributor, ContextIndex.Infrastructure.Monitoring.RuntimeDiagnosticsContributor>();
         // Notifications (docs/NOTIFICATIONS.md): e-mail, Telegram, webhooks and the in-app channel through a durable outbox. Delivered by the web
         // host only; the CLI and the stdio MCP server publish into a no-op publisher.
-        services.AddNotificationsModule(options.Notifications, options.PublicBaseUrl, dispatcher: host == ContextIndexHostKind.Web);
+        services.AddNotificationsModule(options.Notifications, options.PublicBaseUrl, dispatcher: host == ContextIndexHostKind.Web,
+            instanceName: string.IsNullOrWhiteSpace(options.Monitoring.InstanceName) ? Environment.MachineName : options.Monitoring.InstanceName.Trim());
         services.AddScoped<INotificationsDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
         services.AddSingleton<INotificationSecretProtector, NotificationSecretProtector>();
         services.AddScoped<IInAppNotificationSink, InAppNotificationSink>();
@@ -286,6 +303,7 @@ public static class DependencyInjection
         if (host == ContextIndexHostKind.Web) services.AddHostedService<MaintenanceService>();
         // Security-relevant audit events also raise notifications (lockouts, API keys, administrative changes).
         services.TryAddScoped<AuditLog>();
+        services.TryAddScoped<Auditing.AuditLogQuery>();
         services.Replace(ServiceDescriptor.Scoped<IAuditLog, NotifyingAuditLog>());
         return new ContextIndexComposition(options, paths, database, plugins, providers);
     }

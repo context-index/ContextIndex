@@ -16,17 +16,18 @@ This page installs the release archive on **Windows 10 or 11 (x64)** for your ow
 
 ## 1. Download and verify {#1-download-and-verify}
 
-Download `contextindex-<version>-win-x64.zip` and `SHA256SUMS` from the project's GitHub Releases page. Compare the checksum in
+Download `contextindex-<version>-win-x64.zip` and `SHA256SUMS.txt` from the project's GitHub Releases page. Compare the checksum in
 PowerShell:
 
 ```powershell
-$expected = (Select-String -Path .\SHA256SUMS -Pattern 'win-x64.zip').Line.Split(' ')[0]
+$expected = (Select-String -Path .\SHA256SUMS.txt -Pattern 'win-x64.zip').Line.Split(' ')[0]
 $actual   = (Get-FileHash .\contextindex-<version>-win-x64.zip -Algorithm SHA256).Hash.ToLower()
 $expected -eq $actual   # True
 ```
 
-Optionally, check the build provenance with the GitHub CLI:
-`gh attestation verify .\contextindex-<version>-win-x64.zip --repo <owner>/<repository>`.
+Recommended: check the signature of `SHA256SUMS.txt` with cosign, and optionally the build provenance with the GitHub CLI
+(`gh attestation verify .\contextindex-<version>-win-x64.zip --repo context-index/ContextIndex`); both commands are on
+[Verify a download](./verify-download#signature).
 
 ## 2. Extract {#2-extract}
 
@@ -66,9 +67,10 @@ start continues incrementally.
 ### SmartScreen {#smartscreen}
 
 The Windows binaries are not Authenticode-signed. When you start `ContextIndex.Web.exe` from a downloaded archive for the first time,
-Microsoft Defender SmartScreen may show *Windows protected your PC*. Check the download with `SHA256SUMS` first, then choose
+Microsoft Defender SmartScreen may show *Windows protected your PC*. Check the download with `SHA256SUMS.txt` first, then choose
 *More info* → *Run anyway*. Alternatively remove the download mark from the archive before extracting it:
-`Unblock-File .\contextindex-<version>-win-x64.zip`.
+`Unblock-File .\contextindex-<version>-win-x64.zip`. Smart App Control and the other details:
+[Verify a download](./verify-download#windows-smartscreen).
 
 ## 4. Put the CLI on the PATH {#4-put-the-cli-on-the-path}
 
@@ -122,7 +124,8 @@ starts it. Details, the options and updates: [Running as a service](../administr
 | The service has its **own data directory** | The default data directory belongs to the account that runs the process. The service uses `C:\ProgramData\ContextIndex`, not your `%LOCALAPPDATA%\ContextIndex`: its first start is a new installation with its own first-run setup. To serve your existing installation, see [Existing installation](../administration/running-as-a-service.md#existing-installation). |
 | Keep the same account for good | On Windows the key ring is protected with DPAPI for the account that runs ContextIndex. Another account cannot decrypt it: users have to sign in again, and the saved database passwords and the PostgreSQL connection of the management database cannot be read. |
 | Run the CLI with the service's data directory | `contextindex --data C:\ProgramData\ContextIndex …`. Commands that need stored secrets need the service account's key ring; use the web interface for them. |
-| Source folders must be readable by the service account | *LocalService* cannot read your user profile and reads network shares anonymously. Grant read access (`icacls D:epos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) or use `--account NetworkService`. |
+| Source folders must be readable by the service account | *LocalService* cannot read your user profile and reads network shares anonymously. Grant read access (`icacls D:
+epos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) or use `--account NetworkService`. |
 | Expect the AI chat on the CPU | Services run without a desktop session; the GPU driver's Vulkan loader often cannot be used there (*The Vulkan driver could not be initialized*). |
 | Logs | Warnings and errors (including the one-time setup token) in the Event Viewer: *Windows Logs → Application*, source `ContextIndex`. |
 
@@ -152,8 +155,8 @@ network:
    *400 Bad Request*. Set `AllowedHosts`, for example `$env:AllowedHosts = 'localhost;127.0.0.1;mypc.lan'`.
 3. Allow the port in the firewall (as administrator):
    `New-NetFirewallRule -DisplayName 'ContextIndex' -Direction Inbound -Protocol TCP -LocalPort 5184 -Action Allow -Profile Private`.
-4. A first-run setup from another computer needs the setup token from the log; a sign-in from another computer counts towards the
-   lockout (5 wrong passwords lock the account for 15 minutes).
+4. The first-run setup needs the setup token from the console or the log (from any computer); a sign-in from another computer counts
+   towards the lockout (5 wrong passwords lock the account for 15 minutes).
 
 ## Configuration {#configuration}
 

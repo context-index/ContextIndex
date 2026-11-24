@@ -89,7 +89,8 @@ public class PluginWebFactory : WebTestFactory
     {
         using var scope = Services.CreateScope();
         return await scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>().AuditEvents.AsNoTracking()
-            .Where(a => a.Action.StartsWith("plugin.")).OrderBy(a => a.Id).Select(a => a.Action).ToListAsync();
+            // Successful actions only: refused requests are audited as failures too (the endpoint guard).
+            .Where(a => a.Action.StartsWith("plugin.") && a.Success).OrderBy(a => a.Id).Select(a => a.Action).ToListAsync();
     }
 }
 

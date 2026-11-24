@@ -54,7 +54,8 @@ else
     {
         if (Loading)
         {
-            <span class="ci-btn-spinner" aria-hidden="true"></span>
+            @* A2 Frame sweep (busy button): the mark in the button's text colour; the button carries aria-busy. *@
+            <FrameSweep Size="IconSize" Mono="true" Class="ci-btn-busy" TestId="button-busy" />
         }
         else if (!string.IsNullOrEmpty(Icon))
         {

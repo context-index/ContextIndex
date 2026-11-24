@@ -35,7 +35,7 @@ public static class SessionSecurity
             {
                 if (context.NewPrincipal?.Identity is ClaimsIdentity identity && context.CurrentPrincipal is { } current)
                 {
-                    foreach (var claim in current.Claims.Where(c => c.Type is ContextIndexClaims.AuthMethod or ContextIndexClaims.ExternalAuthenticatedAt or "groups"))
+                    foreach (var claim in current.Claims.Where(c => c.Type is ContextIndexClaims.AuthMethod or ContextIndexClaims.ExternalAuthenticatedAt or ContextIndexClaims.AuthenticatedAt or "groups"))
                         if (!identity.HasClaim(claim.Type, claim.Value)) identity.AddClaim(new Claim(claim.Type, claim.Value));
                 }
                 return Task.CompletedTask;

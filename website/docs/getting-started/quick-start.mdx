@@ -11,7 +11,7 @@ For Docker, see [Docker and Docker Compose](../installation/docker); for every d
 
 ## 1. Download {#1-download}
 
-Download the archive for your system from the project's **GitHub Releases** page, together with the file `SHA256SUMS`:
+Download the archive for your system from the project's **GitHub Releases** page, together with the file `SHA256SUMS.txt`:
 
 | System | Archive |
 |---|---|
@@ -23,13 +23,15 @@ Download the archive for your system from the project's **GitHub Releases** page
 Check the download (optional, recommended):
 
 ```bash
-sha256sum -c SHA256SUMS --ignore-missing      # Linux; macOS: shasum -a 256 -c SHA256SUMS --ignore-missing
+sha256sum -c SHA256SUMS.txt --ignore-missing      # Linux; macOS: grep '  <archive>$' SHA256SUMS.txt | shasum -a 256 -c
 ```
 
 ```powershell
-# Windows: compare with the line of your archive in SHA256SUMS
+# Windows: compare with the line of your archive in SHA256SUMS.txt
 Get-FileHash .\contextindex-<version>-win-x64.zip -Algorithm SHA256
 ```
+
+The signature of `SHA256SUMS.txt`, the Docker image and the SmartScreen and Gatekeeper warnings: [Verify a download](../installation/verify-download).
 
 ## 2. Extract and start {#2-extract-and-start}
 
@@ -62,11 +64,23 @@ The terminal shows where the data is stored and where the server listens:
 ```text
 info: ContextIndex.Startup[0]
       ContextIndex data directory: C:\Users\<you>\AppData\Local\ContextIndex; database: Sqlite (default); deployment mode: Local
-warn: ContextIndex.Infrastructure.Persistence.DatabaseInitializer[0]
-      ContextIndex has no users yet. Complete the first-run setup in the browser. Setup from a non-local address requires this one-time token: 3f9c0b6e…
 info: Microsoft.Hosting.Lifetime[14]
       Now listening on: http://127.0.0.1:5184
+
++-----------------------------------------------------------------------+
+| ContextIndex first-run setup                                          |
+|                                                                       |
+| Setup token:  7KQ2M-W9XRT-H4NPC-3VD8F                                 |
+| Valid until:  2026-11-24 14:30:00 +01:00 (30 minutes)                 |
+| Setup page:   http://127.0.0.1:5184/account/setup                     |
+|                                                                       |
+| Enter the token on the setup page. A new token: 'Request a new token' |
+| on the setup page, or run: contextindex setup-token --new             |
++-----------------------------------------------------------------------+
 ```
+
+The framed banner shows the one-time **setup token** you need in the next step (the token above is an example). It is valid for 30
+minutes; the setup page can request a new one.
 
 Keep the window open: closing it stops ContextIndex. To run it in the background or at startup, see the page of your platform under
 [Installation](../installation/).
@@ -86,9 +100,11 @@ Open **http://127.0.0.1:5184** in your browser. Every page opens the first-run s
 
 1. **Database**: keep SQLite. Nothing to enter.
 2. **Administrator**: keep the user name `admin`, enter a password of at least 12 characters (with at least 4 different
-   characters) twice, and select <span class="ci-ui">Create administrator</span>.
+   characters) twice, copy the <span class="ci-ui">Setup token</span> from the terminal, and select
+   <span class="ci-ui">Create administrator</span>.
 
-You are signed in and see the Overview. The setup token from the terminal is not needed on the same machine.
+Then save the 10 **recovery codes** of the administrator (download, copy or print them: they are the way back in when the password is
+forgotten), and set up e-mail or skip that step. You are signed in and see the Overview.
 Every field and message of this page: [First-run setup](./first-run-setup).
 
 ## 4. Download the embedding model (for semantic search) {#4-download-the-embedding-model-for-semantic-search}

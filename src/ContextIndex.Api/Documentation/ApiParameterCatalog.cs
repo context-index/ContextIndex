@@ -53,6 +53,8 @@ public static partial class ApiParameterCatalog
     private const string GuidExample = "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90";
     private const string GuidExample2 = "b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b";
     private const string Server = "The server limit (system settings) applies; larger values are reduced to it.";
+    /// <summary>The audit log and its export share their filters.</summary>
+    private static readonly string[] AuditRoutes = ["api/v1/admin/audit", "api/v1/admin/audit/export"];
 
     private static readonly ApiParameterDoc[] Entries =
     [
@@ -226,6 +228,46 @@ public static partial class ApiParameterCatalog
         {
             Name = "limit", Routes = ["api/v1/admin/audit"], Description = "Audit events to return (newest first, 1-2000).", Default = "200", Minimum = 1, Maximum = 2000,
             Examples = [new("default", "200 events", 200), new("recent", "The last 50 events", 50)],
+        },
+        new()
+        {
+            Name = "actor", Routes = AuditRoutes, Description = "Only entries whose actor contains this text, or whose user id is this value.",
+            Examples = [new("admin", "Entries by admin", "admin")],
+        },
+        new()
+        {
+            Name = "action", Routes = AuditRoutes, Description = "A catalog action (also its name before a rename) or part of an action name.",
+            Examples = [new("logins", "Failed sign-ins", "login.failed")],
+        },
+        new()
+        {
+            Name = "area", Routes = AuditRoutes, Description = "Every action of an area (user, project, chat, ...).", Examples = [new("users", "User changes", "user")],
+        },
+        new()
+        {
+            Name = "channel", Routes = AuditRoutes, Description = "Only entries that arrived through this channel.", Closed = true,
+            Values = [new("ui", "User interface"), new("api", "HTTP API"), new("mcp", "MCP"), new("cli", "Command-line tool"),
+                new("system", "Scheduler, background services and startup")],
+            Examples = [new("api", "HTTP API only", "api")],
+        },
+        new()
+        {
+            Name = "target", Routes = AuditRoutes, Description = "Only entries whose target contains this text.", Examples = [new("shop", "Entries about shop", "shop")],
+        },
+        new()
+        {
+            Name = "failuresOnly", Routes = AuditRoutes, Description = "Only failed actions.", Examples = [new("failures", "Failures only", true)],
+        },
+        new()
+        {
+            Name = "format", Routes = ["api/v1/admin/audit/export"], Description = "Export format.", Default = "csv", Closed = true,
+            Values = [new("csv", "CSV with a header row"), new("json", "JSON")], Examples = [new("csv", "CSV", "csv")],
+        },
+        new()
+        {
+            Name = "confirmAuditCleanup", Routes = ["api/v1/admin/settings"],
+            Description = "Second confirmation for turning on or shortening the automatic deletion of audit entries (AuditRetentionDays).",
+            Examples = [new("confirm", "Confirm the audit cleanup", true)],
         },
         new()
         {
@@ -745,6 +787,83 @@ public static partial class ApiParameterCatalog
         new()
         {
             Name = "clientId", In = "path", Description = "OAuth client id.", Examples = [new("client", "A client id", "vscode-mcp")],
+        },
+        // ------------------------------------------------------------------ log store (Administration → Logs)
+        new()
+        {
+            Name = "stream", Routes = ["api/v1/admin/logs*"], Description = "Which log: the application log or the security log.", Default = "app", Closed = true,
+            Values = [new("app", "Application log"), new("security", "Security log (audit events, sign-ins)")], Examples = [new("security", "Security log", "security")],
+        },
+        new()
+        {
+            Name = "text", Routes = ["api/v1/admin/logs*"], Description = "Full text: entries whose message, exception, category or values contain this text (case-insensitive).",
+            MaxLength = 500, Examples = [new("timeout", "Entries mentioning a timeout", "timeout")],
+        },
+        new()
+        {
+            Name = "minLevel", Routes = ["api/v1/admin/logs*"], Description = "Lowest level of the entries.", Closed = true,
+            Values = [new("Trace", "Everything"), new("Debug", "Debug and above"), new("Information", "Information and above"), new("Warning", "Warnings and errors"),
+                new("Error", "Errors"), new("Critical", "Critical errors only")],
+            Examples = [new("warnings", "Warnings and errors", "Warning")],
+        },
+        new()
+        {
+            Name = "category", Routes = ["api/v1/admin/logs*"], Description = "Only entries whose category starts with this text.", MaxLength = 300,
+            Examples = [new("indexing", "The indexing module", "ContextIndex.Modules.Indexing")],
+        },
+        new()
+        {
+            Name = "traceId", Routes = ["api/v1/admin/logs*"], Description = "Only entries of this trace (W3C trace id): everything one request logged.", MaxLength = 64,
+            Examples = [new("trace", "A trace id", "4bf92f3577b34da6a3ce929d0e0e4736")],
+        },
+        new()
+        {
+            Name = "requestId", Routes = ["api/v1/admin/logs*"], Description = "Only entries of this ASP.NET Core request id.", MaxLength = 100,
+            Examples = [new("request", "A request id", "0HN8KQ4A1B2C3:00000001")],
+        },
+        new()
+        {
+            Name = "userId", Routes = ["api/v1/admin/logs*"], Description = "Only entries of this user (user id; in the security log also the actor name).", MaxLength = 450,
+            Examples = [new("user", "A user id", GuidExample)],
+        },
+        new()
+        {
+            Name = "channel", Routes = ["api/v1/admin/logs*"], Description = "Only entries of requests of this channel.",
+            Values = [new("ui", "Web UI"), new("api", "HTTP API"), new("mcp", "MCP"), new("oauth", "OAuth"), new("background", "Background work")],
+            Examples = [new("api", "HTTP API", "api")],
+        },
+        new()
+        {
+            Name = "from", Routes = ["api/v1/admin/logs/files"], Description = "First day (yyyy-MM-dd, UTC) of the files.", Examples = [new("day", "1 November 2026", "2026-11-01")],
+        },
+        new()
+        {
+            Name = "to", Routes = ["api/v1/admin/logs/files"], Description = "Last day (yyyy-MM-dd, UTC) of the files.", Examples = [new("day", "22 November 2026", "2026-11-22")],
+        },
+        new()
+        {
+            Name = "cursor", Routes = ["api/v1/admin/logs", "api/v1/admin/logs/"], Description = "Paging cursor: older entries after the page that returned it as next.", MaxLength = 200,
+            Examples = [new("cursor", "The next page", "contextindex-20261122-001:5120")],
+        },
+        new()
+        {
+            Name = "pageSize", Routes = ["api/v1/admin/logs", "api/v1/admin/logs/"], Description = "Entries per page.", Default = "100", Minimum = 1, Maximum = 500,
+            Examples = [new("default", "100 entries", 100)],
+        },
+        new()
+        {
+            Name = "after", Routes = ["api/v1/admin/logs/newer"], Description = "Cursor of the newest entry already shown (latest of the previous call); omit for the newest file.",
+            MaxLength = 200, Examples = [new("cursor", "After this entry", "contextindex-20261122-001:5120")],
+        },
+        new()
+        {
+            Name = "folder", Routes = ["api/v1/admin/logs/folder-check"], Description = "Absolute folder path (local, mapped drive or UNC share); omit for the default folder.",
+            MaxLength = 400, Examples = [new("share", "A network share", @"\\server\logs\contextindex"), new("local", "A local folder", "/var/log/contextindex")],
+        },
+        new()
+        {
+            Name = "format", Routes = ["api/v1/admin/logs/export"], Description = "Export format.", Default = "jsonl", Closed = true,
+            Values = [new("jsonl", "JSON Lines (one entry per line)"), new("csv", "CSV for spreadsheets")], Examples = [new("csv", "CSV", "csv")],
         },
     ];
 

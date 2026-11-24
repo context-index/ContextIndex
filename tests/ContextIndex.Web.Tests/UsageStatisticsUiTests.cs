@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Extensions.DependencyInjection;
 using ContextIndex.Infrastructure.UsageStatistics;
 using ContextIndex.Web.Components.Shared;
 
@@ -109,6 +110,76 @@ public sealed class UsageStatisticsUiTests : IAsyncDisposable
         Assert.Contains("Turn usage statistics on", cut.Find("[data-testid=usage-send-now-hint]").TextContent, StringComparison.Ordinal);
         Assert.Contains("Broken at hour no. 7", cut.Find("[data-testid=usage-chain]").TextContent, StringComparison.Ordinal);
         Assert.False(cut.Find("[data-testid=usage-enabled]").HasAttribute("checked"));
+    }
+
+    [Fact]
+    public async Task Include_feature_usage_is_a_separate_switch_that_needs_the_statistics_on()
+    {
+        bool? included = null;
+        var since = new DateTimeOffset(2026, 11, 22, 9, 0, 0, TimeSpan.Zero);
+        var cut = context.Render<UsageStatisticsPanel>(p => p
+            .Add(c => c.Status, Status() with { FeatureUsage = true, FeatureUsageSince = since })
+            .Add(c => c.FeatureUsageChanged, (bool value) => included = value));
+        var toggle = cut.Find("[data-testid=usage-feature-usage]");
+        Assert.True(toggle.HasAttribute("checked"));
+        Assert.False(toggle.HasAttribute("disabled"));
+        Assert.Contains("Include feature usage", cut.Markup, StringComparison.Ordinal);
+        Assert.NotEqual("Not included", cut.Find("[data-testid=usage-feature-since]").TextContent.Trim());
+        Assert.Empty(cut.FindAll("[data-testid=usage-feature-refused]"));
+        await cut.InvokeAsync(() => cut.Find("[data-testid=usage-feature-usage]").Change(false));
+        Assert.False(included);
+
+        // Statistics off: the switch shows off and cannot be changed; a receiver that refused schema 2 is explained.
+        var off = context.Render<UsageStatisticsPanel>(p => p.Add(c => c.Status, Status(enabled: false) with { FeatureUsage = true }));
+        Assert.True(off.Find("[data-testid=usage-feature-usage]").HasAttribute("disabled"));
+        Assert.False(off.Find("[data-testid=usage-feature-usage]").HasAttribute("checked"));
+        Assert.Equal("Not included", off.Find("[data-testid=usage-feature-since]").TextContent.Trim());
+        var refused = context.Render<UsageStatisticsPanel>(p => p.Add(c => c.Status, Status() with { FeatureUsage = true, FeatureUsageRefusedUntil = since.AddDays(7) }));
+        Assert.Contains("does not accept feature usage yet", refused.Find("[data-testid=usage-feature-refused]").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_explanation_lists_the_feature_usage_and_promises_no_click_tracking()
+    {
+        var cut = context.Render<UsageStatisticsSetupOption>();
+        var option = cut.Find("[data-testid=setup-usage-feature-usage-option]");
+        Assert.True(option.HasAttribute("checked"));
+        Assert.Equal("usageFeatureUsage", option.GetAttribute("name"));
+        var what = cut.Find("[data-testid=usage-statistics-what-features]").TextContent;
+        foreach (var part in new[] { "page", "search by mode", "local or remote model", "PDF export", "MCP tool", "CLI command", "ranges" })
+            Assert.Contains(part, what, StringComparison.Ordinal);
+        Assert.Contains("No click tracking", cut.Find("[data-testid=usage-statistics-never-features]").TextContent, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("de", "Funktionsnutzung einbeziehen", "Kein Klick-Tracking")]
+    [InlineData("pt", "Incluir a utilização de funcionalidades", "Sem registo de cliques")]
+    [InlineData("ar", "تضمين استخدام الميزات", "لا تتبّع للنقرات")]
+    public void The_feature_usage_texts_are_localized(string language, string option, string never)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        var cut = context.Render<UsageStatisticsSetupOption>();
+        Assert.Contains(option, cut.Markup, StringComparison.Ordinal);
+        Assert.Contains(never, cut.Find("[data-testid=usage-statistics-never-features]").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_page_tracker_counts_route_templates_once_per_address_and_never_the_address()
+    {
+        var counters = new ContextIndex.Core.Usage.FeatureUsageCounters();
+        context.Services.AddSingleton(counters);
+        context.Renderer.SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Server", isInteractive: true));
+        var navigation = context.Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
+        var page = typeof(ContextIndex.Web.Components.Pages.Projects.ProjectDetailPage);
+        navigation.NavigateTo("/projects/sentinel-secret");
+        var cut = context.Render<ContextIndex.Web.Components.Layout.FeatureUsageTracker>(p =>
+            p.Add(c => c.RouteData, new Microsoft.AspNetCore.Components.RouteData(page, new Dictionary<string, object?> { ["Id"] = "sentinel-secret" })));
+        cut.Render(p => p.Add(c => c.RouteData, new Microsoft.AspNetCore.Components.RouteData(page, new Dictionary<string, object?> { ["Id"] = "sentinel-secret" })));
+        navigation.NavigateTo("/projects/other?tab=files");
+        cut.Render(p => p.Add(c => c.RouteData, new Microsoft.AspNetCore.Components.RouteData(page, new Dictionary<string, object?> { ["Id"] = "other" })));
+        var counts = counters.Snapshot();
+        Assert.Equal(2, counts["page:/projects/{id}"]);
+        Assert.DoesNotContain(counts.Keys, k => k.Contains("sentinel", StringComparison.Ordinal) || k.Contains("other", StringComparison.Ordinal));
     }
 
     public async ValueTask DisposeAsync() => await context.DisposeAsync();

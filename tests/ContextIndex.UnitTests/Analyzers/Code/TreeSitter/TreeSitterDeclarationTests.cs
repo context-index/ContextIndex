@@ -365,11 +365,12 @@ public sealed class TreeSitterDeclarationTests
     {
         var analyzer = new TreeSitterCodeAnalyzer();
         Assert.Equal("tree-sitter", analyzer.Id);
-        Assert.Equal("1.0.0", analyzer.Version);
+        Assert.Equal("1.1.0", analyzer.Version);
         Assert.Equal(60, analyzer.Priority);
-        foreach (var path in new[] { "a.ts", "a.tsx", "a.mts", "a.cts", "a.js", "a.jsx", "a.mjs", "a.cjs", "a.py", "a.pyi", "a.java", "a.go" })
+        foreach (var path in new[] { "a.ts", "a.tsx", "a.mts", "a.cts", "a.js", "a.jsx", "a.mjs", "a.cjs", "a.py", "a.pyi", "a.java", "a.go", "a.rs", "a.php",
+                     "a.rb", "a.rake", "Gemfile", "a.c", "a.h", "a.cpp", "a.cc", "a.hpp", "a.scala", "a.sc", "a.sh", "a.bash", "a.zsh", "a.vue", "a.svelte", "a.hs", "a.jl" })
             Assert.True(analyzer.CanAnalyze(new SourceFileDescriptor(path, System.IO.Path.GetExtension(path), 1, SourceKind.Code)), path);
-        foreach (var path in new[] { "a.vue", "a.svelte", "a.kt", "a.rs", "a.php", "a.rb", "a.c", "a.cpp", "a.sh", "a.cs", "a.md", "scripts/deploy", "Dockerfile" })
+        foreach (var path in new[] { "a.kt", "a.swift", "a.groovy", "a.lua", "a.ps1", "a.pl", "a.cs", "a.csx", "a.md", "a.json", "a.html", "scripts/deploy", "Dockerfile" })
             Assert.False(analyzer.CanAnalyze(new SourceFileDescriptor(path, System.IO.Path.GetExtension(path), 1, SourceKind.Code)), path);
     }
 }

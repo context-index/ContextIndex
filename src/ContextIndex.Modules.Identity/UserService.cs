@@ -8,7 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace ContextIndex.Modules.Identity;
 
 public sealed record UserSummary(string Id, string UserName, string DisplayName, string? Email, bool IsEnabled, bool IsLockedOut,
-    IReadOnlyList<string> Roles, string? ExternalProvider, DateTimeOffset CreatedAt, DateTimeOffset? LastLoginAt);
+    IReadOnlyList<string> Roles, string? ExternalProvider, DateTimeOffset CreatedAt, DateTimeOffset? LastLoginAt,
+    bool RecoveryCodesRequired = false, int RecoveryCodesLeft = 0);
 
 /// <summary>
 /// A project grant as administrators see it. <see cref="Level"/> is what was granted; <see cref="EffectiveLevel"/> is what it gives
@@ -35,7 +36,9 @@ public sealed class UserService(
     IIdentityDb db,
     UserManager<ApplicationUser> users,
     IAuditLog audit,
-    AccessScopeResolver resolver)
+    AccessScopeResolver resolver,
+    RecoveryCodeGate gate,
+    AccountThrottles throttles)
 {
     public async Task<IReadOnlyList<UserSummary>> ListAsync(AccessScope scope, CancellationToken cancellationToken)
     {
@@ -43,8 +46,11 @@ public sealed class UserService(
         var all = await db.Users.AsNoTracking().OrderBy(u => u.UserName).ToListAsync(cancellationToken);
         var roleMap = await (from ur in db.UserRoles.AsNoTracking() join r in db.Roles.AsNoTracking() on ur.RoleId equals r.Id select new { ur.UserId, r.Name })
             .ToListAsync(cancellationToken);
+        var codesLeft = await db.RecoveryCodes.AsNoTracking().Where(c => c.UsedAt == null).GroupBy(c => c.UserId)
+            .Select(g => new { UserId = g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.UserId, g => g.Count, cancellationToken);
         return all.Select(u => new UserSummary(u.Id, u.UserName ?? "", u.DisplayName, u.Email, u.IsEnabled, u.LockoutEnd > DateTimeOffset.UtcNow,
-            roleMap.Where(r => r.UserId == u.Id).Select(r => r.Name!).OrderBy(r => r).ToList(), u.ExternalProvider, u.CreatedAt, u.LastLoginAt)).ToList();
+            roleMap.Where(r => r.UserId == u.Id).Select(r => r.Name!).OrderBy(r => r).ToList(), u.ExternalProvider, u.CreatedAt, u.LastLoginAt,
+            u.ExternalProvider is null && u.RecoveryCodesRequired, codesLeft.GetValueOrDefault(u.Id))).ToList();
     }
 
     public async Task<UserSummary> CreateAsync(AccessScope scope, string userName, string displayName, string? email, string password, string role, CancellationToken cancellationToken)
@@ -55,6 +61,8 @@ public sealed class UserService(
         {
             UserName = userName.Trim(), DisplayName = string.IsNullOrWhiteSpace(displayName) ? userName.Trim() : displayName.Trim(),
             Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim(),
+            // New local users save their recovery codes at their first sign-in.
+            RecoveryCodesRequired = true,
         };
         var result = await users.CreateAsync(user, password);
         if (!result.Succeeded) throw new ValidationException(ErrorsByField(result.Errors));
@@ -92,6 +100,7 @@ public sealed class UserService(
             throw ValidationException.For("user", ServiceMessages.UserCannotDemoteSelf);
         if (currentRoles.Contains(Roles.Administrator) && (role != Roles.Administrator || !enabled) && await CountAdministratorsAsync(cancellationToken) <= 1)
             throw ValidationException.For("user", ServiceMessages.UserLastEnabledAdministrator);
+        var before = (user.DisplayName, user.Email, user.IsEnabled, Role: currentRoles.OrderByDescending(Roles.Ceiling).FirstOrDefault());
         user.DisplayName = displayName.Trim();
         user.Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim();
         user.IsEnabled = enabled;
@@ -105,7 +114,8 @@ public sealed class UserService(
             ? await db.ProjectPermissions.CountAsync(p => p.PrincipalType == PrincipalType.User && p.PrincipalId == userId && p.Level == AccessLevel.Manage, cancellationToken)
             : 0;
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.updated", Target = user.UserName,
-            Details = $"enabled={enabled}; role={role}" + (cappedManageGrants > 0 ? $"; manage grants capped at read={cappedManageGrants}" : "") }, cancellationToken);
+            Details = (AuditChanges.Describe(("DisplayName", before.DisplayName, user.DisplayName), ("Email", before.Email, user.Email), ("Enabled", before.IsEnabled, enabled),
+                ("Role", before.Role, role)) ?? "no changes") + (cappedManageGrants > 0 ? $"; manage grants capped at read: {cappedManageGrants}" : "") }, cancellationToken);
     }
 
     public async Task ResetPasswordAsync(AccessScope scope, string userId, string newPassword, CancellationToken cancellationToken)
@@ -118,9 +128,15 @@ public sealed class UserService(
         // A reset also ends a lockout (like `contextindex reset-password`): the administrator has just given the user a new password.
         await users.SetLockoutEndDateAsync(user, null);
         await users.ResetAccessFailedCountAsync(user);
+        // New credentials: the old recovery codes stop working, the user saves a new set at the next sign-in.
+        await db.RecoveryCodes.Where(c => c.UserId == user.Id).ExecuteDeleteAsync(cancellationToken);
+        user.RecoveryCodesRequired = user.ExternalProvider is null;
+        await users.UpdateAsync(user);
+        gate.Invalidate(userId);
         await users.UpdateSecurityStampAsync(user);
         resolver.Invalidate(userId);
-        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.password-reset", Target = user.UserName }, cancellationToken);
+        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.password-reset", Target = user.UserName,
+            Details = "new recovery codes at the next sign-in" }, cancellationToken);
     }
 
     /// <summary>
@@ -153,61 +169,31 @@ public sealed class UserService(
         .ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray());
 
     /// <summary>
-    /// Changes the caller's password. Wrong current passwords are limited per account (<see cref="PasswordChangeThrottle"/>: 5 in 15 minutes),
+    /// Changes the caller's password. Wrong current passwords are limited per account (<see cref="AccountThrottles.CurrentPassword"/>: 5 in 15 minutes),
     /// so a taken-over session cannot be used to guess the password.
     /// </summary>
     public async Task ChangeOwnPasswordAsync(AccessScope scope, string currentPassword, string newPassword, CancellationToken cancellationToken)
     {
         if (scope.UserId is null || scope.ApiKeyId is not null) throw new AccessDeniedException(ServiceMessages.PasswordChangeSignIn);
         var user = await users.FindByIdAsync(scope.UserId) ?? throw new NotFoundException(ServiceMessages.UserNotFound);
-        if (!PasswordChangeThrottle.Allows(user.Id, DateTimeOffset.UtcNow))
+        if (!throttles.CurrentPassword.Allows(user.Id, DateTimeOffset.UtcNow))
             throw ValidationException.For("currentPassword", ServiceMessages.PasswordChangeThrottled);
         var result = await users.ChangePasswordAsync(user, currentPassword, newPassword);
         if (!result.Succeeded && result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.PasswordMismatch)))
         {
-            PasswordChangeThrottle.RecordFailure(user.Id, DateTimeOffset.UtcNow);
+            throttles.CurrentPassword.RecordFailure(user.Id, DateTimeOffset.UtcNow);
             await audit.WriteAsync(new AuditEvent
             {
                 Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.password-change-failed", Target = user.UserName, Success = false,
                 Details = "wrong current password",
             }, cancellationToken);
         }
-        else if (result.Succeeded) PasswordChangeThrottle.Reset(user.Id);
+        else if (result.Succeeded) throttles.CurrentPassword.Reset(user.Id);
         // A wrong current password is reported on that field, rule violations on the new password.
         if (!result.Succeeded) throw new ValidationException(result.Errors
             .GroupBy(e => e.Code == nameof(IdentityErrorDescriber.PasswordMismatch) ? "currentPassword" : "password")
             .ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray()));
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.password-changed", Target = user.UserName }, cancellationToken);
-    }
-
-    /// <summary>Wrong current passwords of password changes per account: at most <see cref="MaxFailures"/> in <see cref="Window"/>.</summary>
-    internal static class PasswordChangeThrottle
-    {
-        public const int MaxFailures = 5;
-        public static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
-        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, List<DateTimeOffset>> Failures = new(StringComparer.Ordinal);
-
-        public static bool Allows(string userId, DateTimeOffset now)
-        {
-            if (!Failures.TryGetValue(userId, out var list)) return true;
-            lock (list)
-            {
-                list.RemoveAll(t => now - t >= Window);
-                return list.Count < MaxFailures;
-            }
-        }
-
-        public static void RecordFailure(string userId, DateTimeOffset now)
-        {
-            var list = Failures.GetOrAdd(userId, _ => []);
-            lock (list)
-            {
-                list.RemoveAll(t => now - t >= Window);
-                list.Add(now);
-            }
-        }
-
-        public static void Reset(string userId) => Failures.TryRemove(userId, out _);
     }
 
     public async Task DeleteAsync(AccessScope scope, string userId, CancellationToken cancellationToken)
@@ -233,6 +219,8 @@ public sealed class UserService(
         var keys = await db.ApiKeys.Where(k => k.OwnerUserId == userId && k.RevokedAt == null).ToListAsync(cancellationToken);
         foreach (var key in keys) key.RevokedAt = DateTimeOffset.UtcNow;
         db.ProjectPermissions.RemoveRange(db.ProjectPermissions.Where(p => p.PrincipalType == PrincipalType.User && p.PrincipalId == userId));
+        db.RecoveryCodes.RemoveRange(db.RecoveryCodes.Where(c => c.UserId == userId));
+        db.SignInMethods.RemoveRange(db.SignInMethods.Where(m => m.UserId == userId));
         await db.SaveChangesAsync(cancellationToken);
         await users.DeleteAsync(user);
         resolver.Invalidate(userId);
@@ -292,6 +280,7 @@ public sealed class UserService(
             throw ValidationException.For("principalId", ServiceMessages.PermissionUnknownUser);
         if (principalType == PrincipalType.Role && !Roles.All.Contains(principalId)) throw ValidationException.For("principalId", ServiceMessages.RoleUnknown);
         var existing = await db.ProjectPermissions.FirstOrDefaultAsync(p => p.ProjectId == projectId && p.PrincipalType == principalType && p.PrincipalId == principalId, cancellationToken);
+        var previousLevel = existing?.Level;
         if (existing is null)
         {
             existing = new ProjectPermission { ProjectId = projectId, PrincipalType = principalType, PrincipalId = principalId, Level = level, CreatedBy = scope.UserId };
@@ -304,7 +293,7 @@ public sealed class UserService(
         var summary = (await ListPermissionsAsync(scope, null, cancellationToken)).First(p => p.Id == existing.Id);
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "permission.granted",
             Target = $"{principalType}:{principalId}",
-            Details = $"project={projectId}; level={level}" + (summary.Ceiling == GrantCeiling.Role ? $"; effective={summary.EffectiveLevel} (role {summary.CeilingRole})" : "") },
+            Details = $"project: {projectId}; " + (previousLevel is { } old ? AuditChanges.Change("Level", old, level) ?? $"Level: {level} (unchanged)" : $"Level: {level}") + (summary.Ceiling == GrantCeiling.Role ? $"; effective={summary.EffectiveLevel} (role {summary.CeilingRole})" : "") },
             cancellationToken);
         return summary;
     }
@@ -318,7 +307,7 @@ public sealed class UserService(
         if (permission.PrincipalType == PrincipalType.User) resolver.Invalidate(permission.PrincipalId);
         else resolver.InvalidateAll();
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "permission.revoked",
-            Target = $"{permission.PrincipalType}:{permission.PrincipalId}", Details = $"project={permission.ProjectId}" }, cancellationToken);
+            Target = $"{permission.PrincipalType}:{permission.PrincipalId}", Details = $"project: {permission.ProjectId}; Level: {permission.Level}" }, cancellationToken);
     }
 
     private async Task<int> CountAdministratorsAsync(CancellationToken cancellationToken) =>

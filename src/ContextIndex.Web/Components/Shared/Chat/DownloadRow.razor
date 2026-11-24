@@ -5,8 +5,8 @@
     @switch (Download.State)
     {
         case ChatDownloadStates.Downloading:
-            <ProgressBar Value="@(Download.Fraction * 100)" Label="@L["AiDownloading", Download.DisplayName]"
-                         ValueText="@L["AiProgressValue", Ui.Bytes(Download.BytesReceived), Ui.Bytes(Download.TotalBytes), (Download.Fraction * 100).ToString("0", System.Globalization.CultureInfo.CurrentCulture)]" TestId="ai-progress" />
+            <LogoProgress Value="@(Download.Fraction * 100)" Label="@L["AiDownloading", Download.DisplayName]" Detail="@L["AiDownloading", Download.DisplayName]"
+                          ValueText="@L["AiProgressValue", Ui.Bytes(Download.BytesReceived), Ui.Bytes(Download.TotalBytes), (Download.Fraction * 100).ToString("0", System.Globalization.CultureInfo.CurrentCulture)]" TestId="ai-progress" />
             @if (Download.Resumed)
             {
                 <span class="ci-help">@L["AiResumed"]</span>
@@ -16,7 +16,7 @@
             </div>
             break;
         case ChatDownloadStates.Verifying:
-            <ProgressBar Value="@null" Label="@L["AiVerifying", Download.DisplayName]" TestId="ai-progress" />
+            <IndexScan Size="20" Label="@L["AiVerifying", Download.DisplayName]" TestId="ai-progress" />
             break;
         case ChatDownloadStates.Paused:
             <StatusChip Kind="StatusKind.Cancelled" Label="@L["AiPaused"]" Detail="@L["AiProgressValue", Ui.Bytes(Download.BytesReceived), Ui.Bytes(Download.TotalBytes), (Download.Fraction * 100).ToString("0", System.Globalization.CultureInfo.CurrentCulture)]" />

@@ -83,12 +83,19 @@ public class OAuthWebFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             ["__RequestVerificationToken"] = Browser.AntiforgeryToken(page),
             ["userName"] = "admin", ["displayName"] = "Admin", ["password"] = AdminPassword, ["confirmPassword"] = AdminPassword,
+            ["setupToken"] = Services.GetRequiredService<ISetupTokenStore>().Issue().Value,
         });
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("/", response.Headers.Location?.OriginalString);
+        Assert.Equal("/account/recovery-codes?setup=1", response.Headers.Location?.OriginalString);
 
         using (var scope = Services.CreateScope())
         {
+            // The next setup step: the administrator saves the recovery codes.
+            var administrator = (await scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>().FindByNameAsync("admin"))!;
+            var recovery = scope.ServiceProvider.GetRequiredService<PasswordRecoveryService>();
+            var codes = await recovery.GenerateAsync(administrator, CancellationToken.None, "ui", "test");
+            Assert.True(await recovery.ConfirmAsync(administrator.Id, codes.BatchId, CancellationToken.None));
+
             var profiles = scope.ServiceProvider.GetRequiredService<IEmbeddingProfileStore>();
             var profile = (await profiles.GetDefaultAsync())!;
             profile.Provider = HashEmbeddingProviderFactory.Id;

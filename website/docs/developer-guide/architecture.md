@@ -21,7 +21,7 @@ still compile ([Plugin SDK](./plugin-sdk.md)).
 | `ContextIndex.Plugins.Sdk` | Contracts | Plugin contracts (analyzers, diagram parsers, source connectors, embedding providers, model placement), the analysis model, the manifest, SemVer. No dependencies. |
 | `ContextIndex.Plugins.Licensing` | Contracts | Helpers for licensed plugins (license files, signatures, clock-rollback protection). |
 | `ContextIndex.Core` | Domain | Domain model, ports (interfaces such as `IKnowledgeIndexReader`), domain events, product version (`ProductInfo`), the changelog parser. Forwards the plugin contracts to the SDK. |
-| `ContextIndex.Analyzers` | Domain | The built-in analyzers: Markdown, text, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart, the structural code analyzer, configuration and build manifests ([Analyzers and languages](./analyzers.md)). |
+| `ContextIndex.Analyzers` | Domain | The built-in analyzers: Markdown, text, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart, the Tree-sitter analyzer and its call graph, the structural code analyzer, configuration and build manifests ([Analyzers and languages](./analyzers.md)). |
 | `ContextIndex.Modules.Projects` | Module | Projects, source folders, project links: validation, audit, events. |
 | `ContextIndex.Modules.Indexing` | Module | The indexing pipeline, change detection, the analyzer registry, the linker, embeddings, the coordinator (queue and scheduler). |
 | `ContextIndex.Modules.Knowledge` | Module | Search, documents, hierarchy, graph traversal, impact analysis, tables, the graph explorer. |
@@ -209,7 +209,10 @@ flowchart LR
    files are removed only after a complete scan; renames are detected by content hash (their embeddings are reused).
 3. **Analysis.** The applicable analyzers run isolated, with timeouts and a circuit breaker. Fenced code blocks and HTML blocks in
    documentation are routed to fragment analyzers (SQL, Mermaid, HTML). Corpus analyzers (C# with Roslyn, build manifests) see a whole
-   folder. Each analyzer reports entities, relations with their certainty, sections and chunks with exact line ranges. The analyzer
+   folder. Each analyzer reports entities, relations with their certainty, sections and chunks with exact line ranges. Languages with a
+   Tree-sitter grammar (TypeScript, Python, Java, Go, Rust, C/C++, ...) are handled by the `tree-sitter` analyzer and their calls across
+   files by the `tree-sitter-calls` corpus analyzer; the other languages (Kotlin, Swift, PowerShell, ...) by the structural `code`
+   analyzer, which is also the Tree-sitter analyzer's fallback, and configuration formats by the `config` analyzer. The analyzer
    version is part of every document's fingerprint, so a new analyzer version re-analyzes its files. Details:
    [Analyzers and languages](./analyzers.md).
 4. **Storage.** A document with its chunks, sections and facts is replaced atomically. Facts are scoped by origin (`file`,

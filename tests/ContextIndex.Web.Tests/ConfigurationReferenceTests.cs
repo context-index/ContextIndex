@@ -23,7 +23,8 @@ public sealed class ConfigurationReferenceTests
 
     /// <summary>
     /// Keys that are read directly from <c>IConfiguration</c> rather than bound into <see cref="ContextIndexOptions"/> (rate limits, proxy
-    /// networks, session revalidation; see Security/RateLimiting.cs and Security/SessionSecurity.cs), with their type and default.
+    /// networks, session revalidation, see Security/RateLimiting.cs and Security/SessionSecurity.cs; the observability section and the
+    /// development mail server), with their type and default.
     /// </summary>
     public static readonly IReadOnlyList<ConfigurationKey> DirectKeys =
     [
@@ -37,6 +38,34 @@ public sealed class ConfigurationReferenceTests
         new("ContextIndex:TrustedProxies", "list of IP addresses", "(none)"),
         new("ContextIndex:TrustedNetworks", "list of CIDR networks", "(none)"),
         new("ContextIndex:Security:SessionRevalidationInterval", "time span", "00:01:00"),
+        // The telemetry export and the log store before the first save in the dashboard (ObservabilityInfrastructure, bound into
+        // ObservabilitySettings; HeaderNames is not configuration: headers come from OTEL_EXPORTER_OTLP_HEADERS).
+        new("ContextIndex:Observability:ExportEnabled", "boolean", "`true`"),
+        new("ContextIndex:Observability:Endpoint", "text", "(none)"),
+        new("ContextIndex:Observability:Protocol", "one of `grpc`, `http/protobuf`", "(none)"),
+        new("ContextIndex:Observability:ExportIntervalSeconds", "integer", "10"),
+        new("ContextIndex:Observability:MetricsEnabled", "boolean", "`true`"),
+        new("ContextIndex:Observability:Metrics", "map", "every set except `api.keys`"),
+        new("ContextIndex:Observability:TracesEnabled", "boolean", "`true`"),
+        new("ContextIndex:Observability:TraceSampleRatio", "number", "1"),
+        new("ContextIndex:Observability:LogsEnabled", "boolean", "`false`"),
+        new("ContextIndex:Observability:LogMinimumLevel", "text", "`Information`"),
+        new("ContextIndex:Observability:IncludeUserNames", "boolean", "`false`"),
+        new("ContextIndex:Observability:LocalLogs:Enabled", "boolean", "`true`"),
+        new("ContextIndex:Observability:LocalLogs:Directory", "text", "(none)"),
+        new("ContextIndex:Observability:LocalLogs:MinimumLevel", "text", "`Information`"),
+        new("ContextIndex:Observability:LocalLogs:MaxFileSizeMb", "integer", "32"),
+        new("ContextIndex:Observability:LocalLogs:DiskFreeWarningMb", "integer", "2048"),
+        new("ContextIndex:Observability:LocalLogs:Retention:RetentionDays", "integer", "0"),
+        new("ContextIndex:Observability:LocalLogs:Retention:MaxTotalSizeMb", "integer", "0"),
+        new("ContextIndex:Observability:LocalLogs:Retention:SizeCapAction", "one of `stop`, `delete-oldest`", "`stop`"),
+        new("ContextIndex:Observability:LocalLogs:SecurityRetention:RetentionDays", "integer", "0"),
+        new("ContextIndex:Observability:LocalLogs:SecurityRetention:MaxTotalSizeMb", "integer", "0"),
+        new("ContextIndex:Observability:LocalLogs:SecurityRetention:SizeCapAction", "one of `stop`, `delete-oldest`", "`stop`"),
+        // The development mail server (MailDev) the Aspire AppHost passes to the web host (DevelopmentMail.cs).
+        new("ContextIndex:DevMail:SmtpHost", "text", "(none)"),
+        new("ContextIndex:DevMail:SmtpPort", "integer", "1025"),
+        new("ContextIndex:DevMail:WebUrl", "text", "(none)"),
     ];
 
     /// <summary>Every documented key: the bound options and <see cref="DirectKeys"/>.</summary>

@@ -15,6 +15,7 @@
 @inject SetupDatabaseResults DatabaseResults
 @inject DatabaseConnectorService Connectors
 @inject ContextIndexOptions Options
+@inject ISetupTokenStore SetupTokens
 
 <PageTitle>@L["Setup"] · ContextIndex</PageTitle>
 
@@ -22,6 +23,8 @@
 {
     @* The host restarts with the chosen database; wait for the new one (another boot id), then continue with the setup. *@
     <div class="ci-stack ci-stack-sm" data-testid="setup-restarting" aria-live="polite">
+        @* A6 Assemble (app start, docs/design-system.md#motion): the mark builds itself while the server starts again. *@
+        <Assemble Size="72" Label="@L["SetupRestartingTitle"]" ShowLabel="false" Class="is-start" />
         <h1>@L["SetupRestartingTitle"]</h1>
         <p class="ci-text-2">@L["SetupRestarting"]</p>
         <p class="ci-help"><a href="/account/setup">@L["SetupRestartingContinue"]</a></p>
@@ -53,6 +56,41 @@
     <Callout Tone="Tone.Error" Live="true" id="setup-error">@ErrorText</Callout>
 }
 
+@* The setup token: required for every setup, shown only in the console and the log (never on this page). *@
+<section class="ci-stack ci-stack-sm" data-testid="setup-token" aria-labelledby="setup-token-title">
+    <h2 id="setup-token-title">@L["SetupToken"]</h2>
+    <p class="ci-text-2">@L["SetupTokenWhere"]</p>
+    <ul class="ci-setup-token-places" data-testid="setup-token-places">
+        <li>@L["SetupTokenConsole"]</li>
+        <li>@L["SetupTokenLog"] <code class="ci-mono">@JournalCommand</code> · @L["SetupTokenEventViewer"] · <code class="ci-mono">@DockerCommand</code></li>
+        <li>@L["SetupTokenCli"] <code class="ci-mono">@CliCommand</code></li>
+    </ul>
+    @if (TokenState is { Exists: true, Expired: false, ExpiresAt: { } expires })
+    {
+        <p class="ci-help" data-testid="setup-token-valid-until">@L["SetupTokenValidUntil", expires.ToLocalTime().ToString("t", System.Globalization.CultureInfo.CurrentCulture)]</p>
+    }
+    else if (TokenState is { Exists: true, Expired: true })
+    {
+        <Callout Tone="Tone.Warning" Dense="true" data-testid="setup-token-expired">@L["SetupTokenExpiredNotice"]</Callout>
+    }
+    else
+    {
+        <Callout Tone="Tone.Warning" Dense="true" data-testid="setup-token-missing">@L["SetupTokenMissingNotice"]</Callout>
+    }
+    @if (TokenRequest == "issued")
+    {
+        <Callout Tone="Tone.Success" Dense="true" Live="true" data-testid="setup-token-issued">@L["SetupTokenIssued"]</Callout>
+    }
+    else if (TokenRequest == "wait")
+    {
+        <Callout Tone="Tone.Info" Dense="true" Live="true" data-testid="setup-token-wait">@L["SetupTokenWait"]</Callout>
+    }
+    <form method="post" action="/account/setup/token">
+        <AntiforgeryToken />
+        <Button Type="submit" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Refresh" data-testid="setup-token-request">@L["SetupTokenRequest"]</Button>
+    </form>
+</section>
+
 <section class="ci-stack ci-stack-sm" data-testid="setup-database" aria-labelledby="setup-database-title">
     <h2 id="setup-database-title">@L["SetupDatabaseTitle"]</h2>
     @if (Database.LockedByConfiguration)
@@ -75,13 +113,11 @@
             <form method="post" action="/account/setup/database" class="ci-stack">
                 <AntiforgeryToken />
                 <input type="hidden" name="intent" value="@SetupDatabaseStep.IntentSqlite" />
-                @if (!IsLocal)
-                {
-                    <div class="ci-field">
-                        <label for="sqliteSetupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
-                        <div class="ci-control"><input id="sqliteSetupToken" name="setupToken" class="ci-input ci-input-mono" required autocomplete="off" /></div>
-                    </div>
-                }
+                <div class="ci-field">
+                    <label for="sqliteSetupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
+                    <div class="ci-control"><input id="sqliteSetupToken" name="setupToken" class="ci-input ci-input-mono" required="@(!TokenProven)" autocomplete="off" spellcheck="false"
+                                                    placeholder="@(TokenProven ? L["SetupTokenAccepted"].Value : null)" /></div>
+                </div>
                 <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Database">@L["SetupUseSqlite"]</Button>
             </form>
         }
@@ -131,13 +167,11 @@
                     </select>
                 </div>
             </div>
-            @if (!IsLocal)
-            {
-                <div class="ci-field">
-                    <label for="pgSetupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
-                    <div class="ci-control"><input id="pgSetupToken" name="setupToken" class="ci-input ci-input-mono" required autocomplete="off" /></div>
-                </div>
-            }
+            <div class="ci-field">
+                <label for="pgSetupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
+                <div class="ci-control"><input id="pgSetupToken" name="setupToken" class="ci-input ci-input-mono" required="@(!TokenProven)" autocomplete="off" spellcheck="false"
+                                                placeholder="@(TokenProven ? L["SetupTokenAccepted"].Value : null)" /></div>
+            </div>
             <div class="ci-cluster">
                 <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Pulse" name="intent" value="@SetupDatabaseStep.IntentTest">@L["TestConnection"]</Button>
                 <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Database" name="intent" value="@SetupDatabaseStep.IntentPostgres">@L["SetupUsePostgresSubmit"]</Button>
@@ -186,14 +220,12 @@
                 <label for="confirmPassword" class="ci-label ci-label-required">@L["ConfirmPassword"]</label>
                 <div class="ci-control"><input id="confirmPassword" name="confirmPassword" type="password" class="ci-input" required minlength="12" maxlength="256" autocomplete="new-password" /></div>
             </div>
-            @if (!IsLocal)
-            {
-                <div class="ci-field">
-                    <label for="setupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
-                    <div class="ci-control"><input id="setupToken" name="setupToken" class="ci-input ci-input-mono" required autocomplete="off" aria-describedby="token-help" /></div>
-                    <div class="ci-help" id="token-help">@L["SetupTokenHint"]</div>
-                </div>
-            }
+            <div class="ci-field">
+                <label for="setupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
+                <div class="ci-control"><input id="setupToken" name="setupToken" class="ci-input ci-input-mono" required="@(!TokenProven)" autocomplete="off" spellcheck="false"
+                                                placeholder="XXXXX-XXXXX-XXXXX-XXXXX" dir="ltr" aria-describedby="token-help" /></div>
+                <div class="ci-help" id="token-help">@(TokenProven ? L["SetupTokenAccepted"] : L["SetupTokenHint"])</div>
+            </div>
             @* Anonymous usage statistics: on by default, explained here, the real report one click away. *@
             <UsageStatisticsSetupOption />
             <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.ShieldCheck">@L["CreateAdministrator"]</Button>
@@ -215,12 +247,21 @@
     /// <summary>Id of the stored validation messages of the administrator form (<c>error=validation</c>).</summary>
     [SupplyParameterFromQuery(Name = "details")] private string? DetailsId { get; set; }
 
-    /// <summary>The setup token can be omitted (local mode, direct loopback request only).</summary>
-    private bool IsLocal => AccountEndpoints.SetupTokenNotRequired(HttpContext, Options);
+    /// <summary><c>issued</c> or <c>wait</c>: the answer to "Request a new token".</summary>
+    [SupplyParameterFromQuery(Name = "token")] private string? TokenRequest { get; set; }
+
+    private const string JournalCommand = "journalctl -u contextindex";
+    private const string DockerCommand = "docker logs <container>";
+    private const string CliCommand = "contextindex setup-token --new";
+
+    private SetupTokenState? TokenState { get; set; }
+    /// <summary>This browser already entered the current token (SetupTokenProof): the token fields may stay empty.</summary>
+    private bool TokenProven { get; set; }
 
     private string ErrorText => Error switch
     {
         "token" => L["SetupTokenInvalid"],
+        "token-expired" => L["SetupTokenExpired"],
         "mismatch" => L["PasswordMismatch"],
         "username" => L["UserNameInvalid"],
         "validation" when DatabaseResults.Get(DetailsId) is { Errors.Count: > 0 } details => string.Join(" ", details.Errors.Select(e => L.Localize(e))),
@@ -236,6 +277,8 @@
         if (RestartingBoot is not null) return;
         if (!await SetupService.IsSetupRequiredAsync()) Navigation.NavigateTo("/account/login", forceLoad: true);
         Entry = DatabaseResults.Get(ResultId);
+        TokenState = SetupTokens.GetState();
+        TokenProven = SetupTokenProof.IsValid(HttpContext, SetupTokens);
     }
 
     private string ProviderName(DatabaseProvider value) => Providers.FirstOrDefault(p => p.Provider == value)?.DisplayName ?? value.ToString();

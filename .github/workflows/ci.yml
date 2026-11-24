@@ -5,6 +5,13 @@ name: CI
 on:
   push:
     branches: [main, "feature/**"]
+    # Documentation-only pushes (the website, docs/, Markdown files) skip the whole matrix: no test reads them. Not for pull requests:
+    # a workflow skipped by a path filter leaves its required status checks pending and would block the pull request. The release gate
+    # (workflow_call from release.yml) and manual runs have no path filter and always run everything.
+    paths-ignore:
+      - "website/**"
+      - "docs/**"
+      - "**/*.md"
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -17,6 +24,12 @@ on:
 
 permissions:
   contents: read
+
+# A newer push to the same branch or pull request cancels the run it supersedes. The release gate (called with the release commit as
+# inputs.ref) gets its own group per commit and is never cancelled.
+concurrency:
+  group: ci-${{ inputs.ref && format('release-{0}', inputs.ref) || format('{0}-{1}', github.event_name, github.head_ref || github.ref) }}
+  cancel-in-progress: ${{ !inputs.ref }}
 
 env:
   DOTNET_NOLOGO: "true"
@@ -31,7 +44,8 @@ jobs:
         # macos-latest runs on Apple Silicon (ARM64); ubuntu-24.04-arm covers Linux ARM64.
         os: [ubuntu-latest, windows-latest, macos-latest, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    # Windows runs the largest suite on the slowest runner (integration ~25 min plus E2E).
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 90 || 60 }}
     services:
       # Service containers are only supported on Linux runners; other OSes skip the PostgreSQL suite.
       postgres:
@@ -60,12 +74,21 @@ jobs:
         run: dotnet build ContextIndex.sln -c Release
       - name: Show runtime
         run: dotnet --info
+      # The model files (about 0.5 GB) are cached per catalog version; a restored copy is used only after the CLI verified every file's
+      # SHA-256 against the catalog, otherwise the model is downloaded again (and verified while downloading).
+      - name: Cache the embedding model
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/ci-model-data/models
+          key: embedding-model-${{ hashFiles('src/ContextIndex.Infrastructure/Embeddings/ModelCatalog.cs') }}
       - name: Download the embedding model (real-model tests; SHA-256 verified by the CLI)
         if: matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
           export ContextIndex__DataDirectory="$RUNNER_TEMP/ci-model-data"
-          dotnet run --project src/ContextIndex.Cli -c Release --no-build -- models download
+          dotnet run --project src/ContextIndex.Cli -c Release --no-build -- models verify \
+            || dotnet run --project src/ContextIndex.Cli -c Release --no-build -- models download
           echo "CONTEXTINDEX_TEST_MODEL_DIR=$RUNNER_TEMP/ci-model-data/models/multilingual-e5-small" >> "$GITHUB_ENV"
       - name: Unit tests
         run: dotnet test --project tests/ContextIndex.UnitTests -c Release --no-build
@@ -80,6 +103,21 @@ jobs:
           dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
       - name: Blazor component tests
         run: dotnet test --project tests/ContextIndex.Web.Tests -c Release --no-build
+      # Chromium is cached per runner OS, architecture and Playwright version (playwright install skips a browser that is present; the
+      # system packages of --with-deps are installed every time). NuGet packages are deliberately not cached: the restore of this solution
+      # is a few GB per OS (Playwright drivers, ONNX Runtime, llama.cpp and Tree-sitter natives), four of them would exceed the
+      # repository's 10 GB cache and evict each other, and restoring from nuget.org on the hosted runners is about as fast.
+      - name: Playwright version
+        id: playwright
+        if: hashFiles('tests/ContextIndex.E2ETests/ContextIndex.E2ETests.csproj') != ''
+        shell: bash
+        run: echo "version=$(sed -n 's/.*Include="Microsoft.Playwright" Version="\([^"]*\)".*/\1/p' Directory.Packages.props)" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browser
+        if: steps.playwright.outputs.version != ''
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.os == 'Linux' && '~/.cache/ms-playwright' || runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || '~\AppData\Local\ms-playwright' }}
+          key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
       - name: Browser end-to-end tests (Playwright)
         if: hashFiles('tests/ContextIndex.E2ETests/ContextIndex.E2ETests.csproj') != ''
         shell: pwsh

@@ -159,6 +159,27 @@
         }
     }
 
+    /// <summary>
+    /// The recommended file of a hit: the wanted quantization (the filter's, else Q4_K_M) when it fits into <paramref name="availableMemory"/>;
+    /// else the smallest runnable file that fits; else the smallest runnable file of known size; else the wanted quantization; else the first
+    /// runnable file. Only a file of known (or estimated) size can fit: a file whose size is unknown - no quantization in its name, often the
+    /// unquantized export and the largest file of the repository - is never preferred over one that is known. Helper files (draft, MTP,
+    /// projector) are not runnable and never count.
+    /// </summary>
+    internal static HfFileVariant? Recommend(IEnumerable<HfFileVariant> variants, Func<HfFileVariant, long?> fileBytes, Func<long, long> memoryNeeded,
+        long? availableMemory, string wanted)
+    {
+        var supported = variants.Where(v => v.Supported).ToList();
+        bool Wanted(HfFileVariant v) => string.Equals(v.Quantization, wanted, StringComparison.OrdinalIgnoreCase);
+        bool Fits(HfFileVariant v) => fileBytes(v) is { } bytes && (availableMemory is not { } memory || memoryNeeded(bytes) <= memory);
+        var known = supported.Where(v => fileBytes(v) is not null).OrderBy(v => fileBytes(v)!.Value).ToList();
+        return supported.FirstOrDefault(v => Wanted(v) && Fits(v))
+               ?? known.FirstOrDefault(Fits)
+               ?? known.FirstOrDefault()
+               ?? supported.FirstOrDefault(Wanted)
+               ?? supported.FirstOrDefault();
+    }
+
     internal static string Params(long? parameters) => parameters is { } p
         ? p >= 1_000_000_000 ? (p / 1e9).ToString("0.#", System.Globalization.CultureInfo.CurrentCulture) + "B" : (p / 1e6).ToString("0", System.Globalization.CultureInfo.CurrentCulture) + "M"
         : "–";

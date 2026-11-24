@@ -1,0 +1,30 @@
+@* B6 Index-line typing indicator (css/motion.css, docs/design-system.md#motion) - the model is writing: the mark's three index lines and its
+   dot replace the classic three dots; each line extends and retracts in turn. In the chat's phase line, the conversation list and the model
+   chip (14-18 px wide), Bubble for an answer bubble. Decorative unless Label is set (then the words are there for screen readers); the
+   lines take the text colour (currentColor), the dot the accent. Reduced motion: the lines hold still. *@
+<span class="ci-motion ci-typing-wrap @(Bubble ? "ci-typing-bubble" : null) @Class" data-motion="typing" data-testid="@TestId">
+    <svg class="ci-typing @(Reduced ? "is-reduced" : null)" width="@Size" height="@Height" viewBox="0 0 26 20" aria-hidden="true" focusable="false">
+        <path class="ln" pathLength="1" stroke-width="3" d="M2 3.5h20" />
+        <path class="ln" pathLength="1" stroke-width="3" d="M2 10h13" />
+        <path class="ln" pathLength="1" stroke-width="3" d="M2 16.5h6" />
+        <circle class="dt" cx="15" cy="16.5" r="2.4" />
+    </svg>
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <span class="visually-hidden">@Label</span>
+    }
+</span>
+
+@code {
+    /// <summary>Width in pixels (the height follows, 26:20).</summary>
+    [Parameter] public int Size { get; set; } = 26;
+    /// <summary>Words for screen readers ("Answering…"); empty: decorative.</summary>
+    [Parameter] public string? Label { get; set; }
+    /// <summary>In a small answer bubble.</summary>
+    [Parameter] public bool Bubble { get; set; }
+    [Parameter] public bool Reduced { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private int Height => (int)Math.Round(Size * 20 / 26.0);
+}

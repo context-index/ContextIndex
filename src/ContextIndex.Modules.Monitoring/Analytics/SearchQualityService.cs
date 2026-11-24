@@ -62,7 +62,8 @@ public sealed record ReferenceQueryRequest(string Query, string ExpectedPath, st
 /// Search quality signals from usage metrics (zero results, low-confidence and degraded searches, latency by mode,
 /// index freshness) and an administrator-managed reference query set evaluated against the live index.
 /// </summary>
-public sealed class SearchQualityService(IMonitoringDb db, SearchService search, IndexingAnalyticsService indexing, ISettingsStore settings)
+public sealed class SearchQualityService(IMonitoringDb db, SearchService search, IndexingAnalyticsService indexing, ISettingsStore settings,
+    Core.Auditing.IAuditLog? audit = null)
 {
     public const string EvaluationChannel = "evaluation";
     private const int MaxReferenceQueries = 200;
@@ -309,7 +310,14 @@ public sealed class SearchQualityService(IMonitoringDb db, SearchService search,
             reference.LastEvaluatedAt = DateTimeOffset.UtcNow;
         }
         await db.SaveChangesAsync(cancellationToken);
-        return await SummaryAsync(cancellationToken);
+        var summary = await SummaryAsync(cancellationToken);
+        if (audit is not null)
+            await audit.WriteAsync(new Core.Auditing.AuditEvent
+            {
+                Action = "reference-query.evaluated", Target = "reference queries",
+                Details = FormattableString.Invariant($"queries: {summary.Evaluated}; hit@1: {summary.HitAt1Percent:0.#}%; hit@10: {summary.HitAt10Percent:0.#}%"),
+            }, cancellationToken);
+        return summary;
     }
 
     private async Task<ReferenceEvaluationSummary> SummaryAsync(CancellationToken cancellationToken)

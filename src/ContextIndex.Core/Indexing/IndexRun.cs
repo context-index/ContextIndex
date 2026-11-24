@@ -28,6 +28,11 @@ public sealed class IndexRun
     public int FilesSkipped { get; set; }
     public int ChunksWritten { get; set; }
     public int ChunksEmbedded { get; set; }
+    /// <summary>
+    /// Tokens sent to the embedding model for <see cref="ChunksEmbedded"/>: exact for local ONNX models (token ids after truncation) and
+    /// for servers that return their usage, estimated otherwise (0 for runs recorded before it was counted).
+    /// </summary>
+    public long TokensEmbedded { get; set; }
     public int EmbeddingsPending { get; set; }
     public int EntitiesExtracted { get; set; }
     public int RelationsExtracted { get; set; }

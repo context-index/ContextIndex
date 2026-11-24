@@ -72,6 +72,17 @@ public sealed partial class ModelLoadProgressTests(ModelRuntimeServerFixture fix
             await Expect(bar.GetByTestId("chat-load-progress-remaining")).ToContainTextAsync("left");
             // Measured (the fake reports like llama.cpp), not estimated.
             await Expect(bar).ToHaveAttributeAsync("data-estimated", "false");
+            // The warm-up meter (B7) with the load's real placement: 28 layers, 24 on the GPU, the first 4 kept on the CPU; it fills as the weights load.
+            var meter = bar.GetByTestId("chat-load-progress-bar");
+            await Expect(meter).ToHaveAttributeAsync("data-motion", "warmup");
+            await Expect(meter).ToHaveAttributeAsync("data-layers", "28");
+            await Expect(meter).ToHaveAttributeAsync("data-gpu-layers", "24");
+            await Expect(meter.Locator(".ci-warmup-cell")).ToHaveCountAsync(28);
+            await Expect(meter.Locator(".ci-warmup-cell.is-cpu")).ToHaveCountAsync(4);
+            await Expect(meter.GetByTestId("chat-load-progress-bar-gpu")).ToHaveTextAsync("GPU · 24 layers");
+            await Expect(meter.Locator("[data-testid=chat-load-progress-bar-steps] li[data-state=current]")).ToContainTextAsync("Load the layers onto the GPU");
+            var filled = await meter.GetAttributeAsync("data-filled");
+            await EventuallyAsync(() => meter.GetAttributeAsync("data-filled"), f => int.Parse(f!, CultureInfo.InvariantCulture) > int.Parse(filled!, CultureInfo.InvariantCulture), "the layers fill");
             // The picker's button shows the same load (the answer stream updates it at once).
             await Expect(Page.GetByTestId("chat-model").GetByTestId("chat-model-load-percent")).ToBeVisibleAsync();
             await Expect(Page.GetByTestId("chat-model-trigger-dot")).ToHaveAttributeAsync("data-dot", "loading");
@@ -81,6 +92,9 @@ public sealed partial class ModelLoadProgressTests(ModelRuntimeServerFixture fix
             var panelBar = card.GetByTestId("runtime-load-progress");
             await Expect(panelBar).ToBeVisibleAsync(new() { Timeout = 20_000 });
             await Expect(card).ToHaveAttributeAsync("data-state", "loading");
+            // In the card's fixed-height row: the logo progress (B8) and a thin row of the layers.
+            await Expect(panelBar.GetByTestId("runtime-load-progress-bar")).ToHaveAttributeAsync("data-motion", "logo-progress");
+            await Expect(panelBar.GetByTestId("runtime-load-progress-layers")).ToHaveAttributeAsync("data-layers", "28");
             var panelFirst = await PercentAsync(panelBar);
             await EventuallyAsync(() => PercentAsync(panelBar), p => p > panelFirst, "the panel's percentage moves");
 

@@ -91,6 +91,11 @@
                         <code class="ci-mono ci-break" data-testid="mcp-endpoint">@McpUrl</code>
                         <CopyButton Text="@McpUrl" IconOnly="true" Label="@L["CopyUrl"]" What="@L["Endpoint"]" />
                     </div>
+                    @if (Options.RemoteMcp.Enabled)
+                    {
+                        @* A3 Breathe (live): this server answers MCP clients at the endpoint. *@
+                        <Breathe Label="@L["McpListening"]" TestId="mcp-listening" />
+                    }
                     <div class="ci-cluster">
                         <span class="ci-label" id="remote-client">@L["Client"]</span>
                         <SegmentedControl TValue="string" Label="@L["Client"]" Options="remoteClients" @bind-Value="remoteClient" Size="ControlSize.Small" aria-labelledby="remote-client" />

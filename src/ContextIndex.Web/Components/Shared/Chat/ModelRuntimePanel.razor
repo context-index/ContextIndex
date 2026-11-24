@@ -125,7 +125,7 @@
                     <div class="ci-rt-activity" data-testid="runtime-activity">
                         @if (model.LoadProgress is { Phase: not ModelLoadPhases.Ready } load)
                         {
-                            <ModelLoadProgressBar Progress="load" ModelName="@(model.DisplayName ?? model.Ref)" TestId="runtime-load-progress" Class="ci-load-row" />
+                            <ModelLoadProgressBar Progress="load" ModelName="@(model.DisplayName ?? model.Ref)" TestId="runtime-load-progress" Row="true" />
                         }
                         else
                         {

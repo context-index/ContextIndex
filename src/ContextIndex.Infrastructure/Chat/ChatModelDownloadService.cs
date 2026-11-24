@@ -286,9 +286,11 @@ public sealed class ChatModelDownloadService(
                 throw new InvalidDataException(ServiceMessages.ChatDownloadNotGgufContent);
             }
             await InstallAsync(resolved, staging, partial);
-            Set(progress[resolved.ModelId] with { State = ChatDownloadStates.Completed, BytesReceived = resolved.SizeBytes, Resumable = false, UpdatedAt = DateTimeOffset.UtcNow });
+            // Audited before the state is published: whoever sees "completed" (the page, a test) finds the audit entry as well.
             await AuditAsync(actor, actorId, "chat.model-installed", resolved.ModelId, $"{resolved.FileName} sha256 {hash}", true);
+            Set(progress[resolved.ModelId] with { State = ChatDownloadStates.Completed, BytesReceived = resolved.SizeBytes, Resumable = false, UpdatedAt = DateTimeOffset.UtcNow });
             logger.LogInformation("Chat model {Model} installed ({Bytes} bytes, sha256 {Hash})", resolved.ModelId, resolved.SizeBytes, hash);
+            ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("chat", success: true);
             await NotifyAsync(n => n.DownloadFinishedAsync(resolved.DisplayName, resolved.SizeBytes, actorId, CancellationToken.None), resolved.ModelId);
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
@@ -301,11 +303,12 @@ public sealed class ChatModelDownloadService(
         {
             var bytes = File.Exists(partial) ? new FileInfo(partial).Length : 0;
             logger.LogWarning("Chat model download {Model} failed: {Error}", resolved.ModelId, ex.Message);
+            ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("chat", success: false);
+            await AuditAsync(actor, actorId, "chat.model-download-failed", resolved.ModelId, ex.Message, false);
             Set(progress[resolved.ModelId] with
             {
                 State = ChatDownloadStates.Failed, Error = ex.Message, BytesReceived = bytes, Resumable = bytes > 0, UpdatedAt = DateTimeOffset.UtcNow,
             });
-            await AuditAsync(actor, actorId, "chat.model-download-failed", resolved.ModelId, ex.Message, false);
             // Our own messages (HTTP status, checksum, not a GGUF file) are safe to send; file system errors may name local paths.
             var reason = ex is HttpRequestException or InvalidDataException or TimeoutException or TaskCanceledException ? ex.Message
                 : "The file could not be written or moved into place; see the server log.";

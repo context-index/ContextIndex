@@ -50,7 +50,8 @@ Each release has these files:
 | `contextindex-<version>-linux-x64.tar.gz` | Linux x64 (glibc) |
 | `contextindex-<version>-linux-arm64.tar.gz` | Linux ARM64 |
 | `contextindex-<version>-osx-arm64.tar.gz` | macOS on Apple Silicon |
-| `SHA256SUMS` | The SHA-256 checksum of every file of the release |
+| `SHA256SUMS.txt` | The SHA-256 checksum of every file of the release |
+| `SHA256SUMS.txt.sigstore.json` | The keyless Sigstore signature of `SHA256SUMS.txt` |
 | `*.spdx.json` | Software bills of materials (SPDX 2.3) |
 | `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | The CLI as a .NET tool: a pointer package plus one package per platform (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Optional, for machines with the .NET 11 SDK; see [CLI reference](../cli/index.md#net-tool) |
 | `ContextIndex.Plugins.Sdk.<version>.nupkg` | The plugin SDK (for plugin developers only) |
@@ -74,21 +75,23 @@ native libraries and plugins are loaded from the folder, so keep the folder toge
 ### Verify the download {#verify-the-download}
 
 ```bash
-sha256sum -c SHA256SUMS --ignore-missing
+sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-The checksums are signed with a build provenance attestation. With the GitHub CLI you can also verify that an archive was built by the
-project's release workflow:
+`SHA256SUMS.txt` is signed keyless with Sigstore by the release pipeline, and every file has a build provenance attestation.
+[Verify a download](./installation/verify-download) has the commands for Windows, macOS and Linux, the signature check with cosign, the
+.NET tool and the Docker image:
 
 ```bash
-gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo <owner>/<repository>
+gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-index/ContextIndex
 ```
 
 :::note[Code signing]
 
 The macOS binaries are ad-hoc signed, not notarized: macOS blocks them until you remove the quarantine attribute (see
 [macOS](./installation/macos#gatekeeper-and-quarantine)). The Windows binaries are not Authenticode-signed: Windows SmartScreen may warn when you
-start them for the first time (see [Windows](./installation/windows#smartscreen)).
+start them for the first time (see [Windows](./installation/windows#smartscreen)). Both warnings are explained on
+[Verify a download](./installation/verify-download#windows-smartscreen).
 
 :::
 
@@ -107,5 +110,6 @@ start them for the first time (see [Windows](./installation/windows#smartscreen)
 - [Windows](./installation/windows), [Linux](./installation/linux), [macOS](./installation/macos): the release archive, starting, running in the background, the firewall,
   GPU drivers.
 - [Docker and Docker Compose](./installation/docker): the image, the Compose files, the `.env` variables, the PostgreSQL overlay.
+- [Verify a download](./installation/verify-download): checksums, the keyless signature, build provenance, SmartScreen and Gatekeeper.
 - [SQLite](./installation/sqlite) and [PostgreSQL with pgvector](./installation/postgresql): the databases.
 - [Upgrading](./installation/upgrading), [Backup and restore](./installation/backup-and-restore), [Uninstall](./installation/uninstall).

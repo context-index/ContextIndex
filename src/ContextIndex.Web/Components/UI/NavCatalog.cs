@@ -73,9 +73,12 @@ public static class NavCatalog
         new("Administration",
         [
             new("NavUsersAccess", "/admin/users", Icons.Users, AdminOnly: true),
+            new("NavSignInMethods", "/admin/sign-in", Icons.Fingerprint, AdminOnly: true),
             new("NavSecurityAudit", "/admin/audit", Icons.Shield, AdminOnly: true),
             new("Diagnostics", "/admin/diagnostics", Icons.Pulse, AdminOnly: true),
             new("NavMonitoringSettings", "/admin/monitoring", Icons.Bell, AdminOnly: true),
+            new("NavObservability", "/admin/observability", Icons.Activity, AdminOnly: true),
+            new("NavLogs", "/admin/logs", Icons.FileText, AdminOnly: true),
             new("NavNotifications", "/admin/notifications", Icons.Send, AdminOnly: true),
             new("DatabaseConnections", "/admin/database-connections", Icons.Server, AdminOnly: true),
             new("Database", "/admin/database", Icons.Database, AdminOnly: true),

@@ -107,6 +107,9 @@
     --ci-scrim: rgba(4, 6, 10, 0.68);
     --ci-shadow-overlay: 0 16px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--ci-border-strong);
     --ci-scrollbar: #2A3244;
+    /* Motion (css/motion.css): the sheen of skeleton placeholders and the strength of the long-task aura's glow. */
+    --ci-motion-shine: rgba(255, 255, 255, 0.07);
+    --ci-motion-glow: 0.6;
 }
 
 [data-theme="light"] {
@@ -203,6 +206,8 @@
     --ci-scrim: rgba(15, 20, 32, 0.42);
     --ci-shadow-overlay: 0 16px 48px rgba(15, 20, 32, 0.16), 0 0 0 1px var(--ci-border-strong);
     --ci-scrollbar: #CDD3DD;
+    --ci-motion-shine: rgba(255, 255, 255, 0.85);
+    --ci-motion-glow: 0.45;
 }
 
 :root {

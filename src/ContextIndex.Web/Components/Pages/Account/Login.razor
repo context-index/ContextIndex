@@ -4,6 +4,9 @@
 @attribute [ExcludeFromInteractiveRouting]
 @inject IStringLocalizer<SharedResource> L
 @inject ContextIndex.Infrastructure.Configuration.ContextIndexOptions Options
+@inject ContextIndex.Modules.Notifications.PasswordResetMailer ResetMailer
+@inject ContextIndex.Modules.Identity.SignIn.SignInPolicyStore SignInPolicies
+@inject ContextIndex.Modules.Identity.SignIn.ISignInMailer SignInMailer
 
 <PageTitle>@L["SignIn"] · ContextIndex</PageTitle>
 
@@ -11,9 +14,13 @@
     <h1>@L["SignIn"]</h1>
     <p class="ci-text-2">@L["SignInIntro"]</p>
 </div>
+@if (Changed is "recovery" or "email")
+{
+    <Callout Tone="Tone.Success" Live="true" data-testid="login-password-changed">@L["PasswordChangedSignIn"]</Callout>
+}
 @if (!string.IsNullOrEmpty(Error))
 {
-    <Callout Tone="Tone.Error" Live="true" id="login-error">@(Error switch { "locked" => L["LoginLocked"], "external" => L["LoginExternalFailed"], _ => L["LoginInvalid"] })</Callout>
+    <Callout Tone="Tone.Error" Live="true" id="login-error">@(Error switch { "locked" => L["LoginLocked"], "external" => L["LoginExternalFailed"], "expired" => L["LoginSecondStepExpired"], "throttled" => L["LoginSecondStepThrottled"], _ => L["LoginInvalid"] })</Callout>
 }
 <form method="post" action="/account/login" class="ci-stack">
     <AntiforgeryToken />
@@ -29,6 +36,28 @@
     </div>
     <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true">@L["SignIn"]</Button>
 </form>
+@if (passkeys)
+{
+    @* Passkeys only when an administrator allows them and the browser can use them here (HTTPS or localhost). *@
+    <div class="ci-auth-divider" aria-hidden="true"></div>
+    <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.Fingerprint" data-ci-passkey-sign-in
+            data-return-url="@(ContextIndex.Web.Security.AccountEndpoints.SafeReturnUrl(ReturnUrl))" data-error-target="login-passkey-error"
+            data-testid="login-passkey">@L["SignInWithPasskey"]</Button>
+    <p class="ci-small ci-text-2" id="login-passkey-error" role="status" aria-live="polite" hidden data-testid="login-passkey-error"
+       data-cancelled="@L["PasskeyCancelled"]" data-failed="@L["PasskeySignInFailed"]" data-unsupported="@L["PasskeyUnsupportedBrowser"]"></p>
+}
+@* Forgotten passwords: the e-mail link only while e-mail works (SMTP set up, last test succeeded, not switched off); recovery codes always. *@
+<div class="ci-auth-links" data-testid="login-recovery-links">
+    @if (emailReset)
+    {
+        <a href="/account/forgot-password" data-testid="login-forgot-password">@L["ForgotPassword"]</a>
+    }
+    <a href="/account/recover" data-testid="login-use-recovery-code">@L["UseRecoveryCode"]</a>
+</div>
+@if (signInLinks)
+{
+    <div class="ci-auth-links" data-testid="login-sign-in-link-area"><a href="/account/sign-in-link" data-testid="login-sign-in-link">@L["SignInLinkOffer"]</a></div>
+}
 @if (Options.Oidc.Enabled)
 {
     <div class="ci-auth-divider" aria-hidden="true"></div>
@@ -39,4 +68,21 @@
 @code {
     [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
     [SupplyParameterFromQuery] private string? Error { get; set; }
+    [SupplyParameterFromQuery] private string? Changed { get; set; }
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    private bool emailReset;
+    private bool passkeys;
+    private bool signInLinks;
+
+    protected override async Task OnInitializedAsync()
+    {
+        emailReset = await ResetMailer.AvailabilityAsync(ContextIndex.Web.Security.RecoveryEndpoints.FallbackBaseUrl(HttpContext, Options), HttpContext.RequestAborted)
+                     == ContextIndex.Modules.Notifications.EmailResetAvailability.Available;
+        var policy = await SignInPolicies.GetAsync(HttpContext.RequestAborted);
+        signInLinks = policy.AllowSignInLinks
+                      && await SignInMailer.LinksAvailableAsync(ContextIndex.Web.Security.RecoveryEndpoints.FallbackBaseUrl(HttpContext, Options), HttpContext.RequestAborted);
+        passkeys = policy.AllowPasskeys
+                   && ContextIndex.Web.Security.PasskeyEnvironment.Problem(HttpContext, Options) is null;
+    }
 }

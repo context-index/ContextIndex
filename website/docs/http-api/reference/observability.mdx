@@ -1,0 +1,361 @@
+---
+title: Observability
+description: The Observability endpoints of the ContextIndex HTTP API with access, parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+The OpenTelemetry export (endpoint, protocol, headers, interval, metric sets, traces, logs) and the local log store settings, and the
+connection test. Administrator session only. Header values are write-only: requests may set them, responses list only their names.
+Every change and test is recorded in the [audit log](../../administration/security-and-audit). In the web interface:
+[Observability](../../administration/observability). How to read this page: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/admin/observability`](#get-admin-observability) | Telemetry export and log store settings with their state (header values are never returned). | Administrator |
+| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Save the settings; they apply at once (audited, header values masked). headers: null keeps, "" removes, name=value pairs replace. | Administrator |
+| [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Send a test signal per selected signal to the endpoint of the given settings and report success or the error (audited). | Administrator |
+
+## `GET /api/v1/admin/observability` {#get-admin-observability}
+
+Telemetry export and log store settings with their state (header values are never returned).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/observability"
+```
+
+## `PUT /api/v1/admin/observability` {#put-admin-observability}
+
+Save the settings; they apply at once (audited, header values masked). headers: null keeps, "" removes, name=value pairs replace.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`ObservabilitySaveRequest`](#schema-observabilitysaverequest) |
+
+Example (Grafana Cloud with an access token):
+
+```json
+{
+  "settings": {
+    "exportEnabled": true,
+    "endpoint": "https://otlp-gateway-prod-eu-west-2.grafana.net/otlp",
+    "protocol": "http/protobuf",
+    "headerNames": [],
+    "exportIntervalSeconds": 10,
+    "metricsEnabled": true,
+    "metrics": {},
+    "tracesEnabled": true,
+    "traceSampleRatio": 1,
+    "logsEnabled": true,
+    "logMinimumLevel": "Warning",
+    "includeUserNames": false,
+    "localLogs": {
+      "enabled": true,
+      "minimumLevel": "Information",
+      "maxFileSizeMb": 32,
+      "diskFreeWarningMb": 2048,
+      "retention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      },
+      "securityRetention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      }
+    }
+  },
+  "headers": "Authorization=Basic MTIzNDU2OmdsY19leGFtcGxl"
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"settings":{"exportEnabled":true,"endpoint":"https://otlp-gateway-prod-eu-west-2.grafana.net/otlp","protocol":"http/protobuf","headerNames":[],"exportIntervalSeconds":10,"metricsEnabled":true,"metrics":{},"tracesEnabled":true,"traceSampleRatio":1,"logsEnabled":true,"logMinimumLevel":"Warning","includeUserNames":false,"localLogs":{"enabled":true,"minimumLevel":"Information","maxFileSizeMb":32,"diskFreeWarningMb":2048,"retention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false},"securityRetention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false}}},"headers":"Authorization=Basic MTIzNDU2OmdsY19leGFtcGxl"}' \
+  "http://127.0.0.1:5184/api/v1/admin/observability"
+```
+
+## `POST /api/v1/admin/observability/test` {#post-admin-observability-test}
+
+Send a test signal per selected signal to the endpoint of the given settings and report success or the error (audited).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`ObservabilityViewTestRequest`](#schema-observabilityviewtestrequest) |
+
+Example (Test a local collector):
+
+```json
+{
+  "settings": {
+    "exportEnabled": true,
+    "endpoint": "http://otel-collector:4317",
+    "protocol": "grpc",
+    "headerNames": [],
+    "exportIntervalSeconds": 10,
+    "metricsEnabled": true,
+    "metrics": {},
+    "tracesEnabled": true,
+    "traceSampleRatio": 1,
+    "logsEnabled": false,
+    "logMinimumLevel": "Information",
+    "includeUserNames": false,
+    "localLogs": {
+      "enabled": true,
+      "minimumLevel": "Information",
+      "maxFileSizeMb": 32,
+      "diskFreeWarningMb": 2048,
+      "retention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      },
+      "securityRetention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      }
+    }
+  }
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`TelemetryConnectionTest`](#schema-telemetryconnectiontest) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"settings":{"exportEnabled":true,"endpoint":"http://otel-collector:4317","protocol":"grpc","headerNames":[],"exportIntervalSeconds":10,"metricsEnabled":true,"metrics":{},"tracesEnabled":true,"traceSampleRatio":1,"logsEnabled":false,"logMinimumLevel":"Information","includeUserNames":false,"localLogs":{"enabled":true,"minimumLevel":"Information","maxFileSizeMb":32,"diskFreeWarningMb":2048,"retention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false},"securityRetention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false}}}}' \
+  "http://127.0.0.1:5184/api/v1/admin/observability/test"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string, nullable | no |  |
+| `title` | string, nullable | no |  |
+| `status` | integer (int32), nullable | no |  |
+| `detail` | string, nullable | no |  |
+| `instance` | string, nullable | no |  |
+| `errors` | map of string to array of string | no |  |
+
+### `LocalLogSettings` {#schema-locallogsettings}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | no |  |
+| `directory` | string, nullable | no |  |
+| `minimumLevel` | string | no |  |
+| `maxFileSizeMb` | integer (int32) | no |  |
+| `diskFreeWarningMb` | integer (int32) | no |  |
+| `retention` | [`LogRetentionSettings`](#schema-logretentionsettings) | no |  |
+| `securityRetention` | [`LogRetentionSettings`](#schema-logretentionsettings) | no |  |
+
+### `LogRetentionSettings` {#schema-logretentionsettings}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `retentionDays` | integer (int32) | no |  |
+| `maxTotalSizeMb` | integer (int32) | no |  |
+| `sizeCapAction` | string | no |  |
+| `autoDeletes` | boolean | no |  |
+
+### `LogStoreStatus` {#schema-logstorestatus}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | no |  |
+| `folder` | string | yes |  |
+| `configuredFolder` | string | yes |  |
+| `fallbackActive` | boolean | no |  |
+| `writable` | boolean | no |  |
+| `error` | string, nullable | no |  |
+| `freeBytes` | integer (int64), nullable | no |  |
+| `diskLow` | boolean | no |  |
+| `streams` | array of [`LogStreamStatus`](#schema-logstreamstatus) | yes |  |
+
+### `LogStreamStatus` {#schema-logstreamstatus}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `stream` | string | yes |  |
+| `folder` | string | yes |  |
+| `activeFile` | string, nullable | no |  |
+| `totalBytes` | integer (int64) | no |  |
+| `files` | integer (int32) | no |  |
+| `oldestDay` | string (date), nullable | no |  |
+| `capReached` | boolean | no |  |
+| `dropped` | integer (int64) | no |  |
+
+### `ObservabilitySaveRequest` {#schema-observabilitysaverequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | yes |  |
+| `headers` | string, nullable | yes |  |
+
+### `ObservabilitySettings` {#schema-observabilitysettings}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `exportEnabled` | boolean | no |  |
+| `endpoint` | string, nullable | no |  |
+| `protocol` | string, nullable | no |  |
+| `headerNames` | array of string | no |  |
+| `exportIntervalSeconds` | integer (int32) | no |  |
+| `metricsEnabled` | boolean | no |  |
+| `metrics` | map of string to boolean | no |  |
+| `tracesEnabled` | boolean | no |  |
+| `traceSampleRatio` | number (double) | no |  |
+| `logsEnabled` | boolean | no |  |
+| `logMinimumLevel` | string | no |  |
+| `includeUserNames` | boolean | no |  |
+| `localLogs` | [`LocalLogSettings`](#schema-locallogsettings) | no |  |
+
+### `ObservabilityView` {#schema-observabilityview}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | yes |  |
+| `export` | [`TelemetryExportStatus`](#schema-telemetryexportstatus) | yes |  |
+| `logs` | [`LogStoreStatus`](#schema-logstorestatus) | yes |  |
+| `savedInDashboard` | boolean | yes |  |
+| `environmentEndpoint` | string, nullable | yes |  |
+| `defaultLogFolder` | string | yes |  |
+
+### `ObservabilityViewTestRequest` {#schema-observabilityviewtestrequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | yes |  |
+| `headers` | string, nullable | yes |  |
+
+### `TelemetryConnectionTest` {#schema-telemetryconnectiontest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `success` | boolean | yes |  |
+| `endpoint` | string | yes |  |
+| `protocol` | string | yes |  |
+| `signals` | array of [`TelemetrySignalTest`](#schema-telemetrysignaltest) | yes |  |
+| `milliseconds` | number (double) | yes |  |
+
+### `TelemetryExportStatus` {#schema-telemetryexportstatus}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `active` | boolean | no |  |
+| `inactiveReason` | string, nullable | no |  |
+| `endpoint` | string, nullable | no |  |
+| `protocol` | string, nullable | no |  |
+| `source` | string, nullable | no |  |
+| `headerCount` | integer (int32) | no |  |
+| `metrics` | boolean | no |  |
+| `traces` | boolean | no |  |
+| `logs` | boolean | no |  |
+| `exportIntervalSeconds` | integer (int32) | no |  |
+| `activeSince` | string (date-time), nullable | no |  |
+| `lastSuccessAt` | string (date-time), nullable | no |  |
+| `lastErrorAt` | string (date-time), nullable | no |  |
+| `lastError` | string, nullable | no |  |
+| `savedInDashboard` | boolean | no |  |
+
+### `TelemetrySignalTest` {#schema-telemetrysignaltest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `signal` | string | yes |  |
+| `success` | boolean | yes |  |
+| `error` | string, nullable | yes |  |
+
+{/* END GENERATED API REFERENCE */}

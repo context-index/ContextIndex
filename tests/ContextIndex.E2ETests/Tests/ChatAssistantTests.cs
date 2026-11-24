@@ -262,17 +262,13 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Expect(think).ToHaveAttributeAsync("aria-pressed", "true");
         if (Screenshots is not null)
         {
-            await Page.GetByTestId("language-picker-trigger").ClickAsync();
-            await Page.GetByTestId("language-option-ar").ClickAsync();
-            await WaitForInteractiveAsync();
+            await SwitchLanguageAsync("ar");
             await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
             await ShootAsync("think-on-arabic");
             await Page.SetViewportSizeAsync(390, 844);
             await ShootAsync("think-on-arabic-phone");
             await Page.SetViewportSizeAsync(1280, 900);
-            await Page.GetByTestId("language-picker-trigger").ClickAsync();
-            await Page.GetByTestId("language-option-en").ClickAsync();
-            await WaitForInteractiveAsync();
+            await SwitchLanguageAsync("en");
         }
 
         // Switched off in a conversation: new conversations start without it again; the default model is restored for the other tests.
@@ -297,6 +293,8 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Page.GetByTestId("chat-input").FillAsync("A draft question");
         await Page.GetByTestId("language-picker-trigger").ClickAsync();
         await Page.GetByTestId("language-option-de").ClickAsync();
+        // The URL stays the same: wait for the new page in the chosen language, not for the URL.
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "de");
         await Page.WaitForURLAsync(new Regex(Regex.Escape(conversation) + "$"));
         await WaitForInteractiveAsync();
         Assert.Equal(conversation, new Uri(Page.Url).AbsolutePath);
@@ -306,6 +304,8 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Expect(Page.GetByTestId("chat-input")).ToHaveValueAsync("A draft question");
         await Page.GetByTestId("language-picker-trigger").ClickAsync();
         await Page.GetByTestId("language-option-en").ClickAsync();
+        // The URL stays the same: wait for the new page in the chosen language, not for the URL.
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "en");
         await Page.WaitForURLAsync(new Regex(Regex.Escape(conversation) + "$"));
         await WaitForInteractiveAsync();
         await Expect(Page.GetByTestId("chat-send")).ToHaveTextAsync(new Regex("Send"));
@@ -524,9 +524,7 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Expect(hub).Not.ToBeVisibleAsync();
 
         // Right-to-left: the results on the right, the details on the left; nothing overflows a card at 320 px either.
-        await Page.GetByTestId("language-picker-trigger").ClickAsync();
-        await Page.GetByTestId("language-option-ar").ClickAsync();
-        await WaitForInteractiveAsync();
+        await SwitchLanguageAsync("ar");
         await Page.GetByTestId("ai-hf-open").ClickAsync();
         await hub.GetByTestId("ai-hf-query").FillAsync("qwen3");
         await hub.GetByTestId("ai-hf-search").ClickAsync();
@@ -540,9 +538,7 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await ShootAsync("hf-dialog-arabic-320");
         await Page.SetViewportSizeAsync(1440, 1000);
         await Page.Keyboard.PressAsync("Escape");
-        await Page.GetByTestId("language-picker-trigger").ClickAsync();
-        await Page.GetByTestId("language-option-en").ClickAsync();
-        await WaitForInteractiveAsync();
+        await SwitchLanguageAsync("en");
         await AssertHealthyAsync();
     }
 

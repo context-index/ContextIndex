@@ -77,6 +77,31 @@ public sealed class HuggingFaceUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public void The_recommended_file_never_prefers_a_file_of_unknown_size_on_a_machine_with_too_little_memory()
+    {
+        // A 27B repository: IQ2_M is estimated at about 9 GB, the unquantized export has no quantization in its name (size unknown),
+        // the MTP helper is not runnable.
+        HfFileVariant iq2 = new("M-IQ2_M.gguf", "IQ2_M", true), export = new("M-original-export.gguf", null, true), helper = new("M-FastMTP.gguf", null, false);
+        HfFileVariant[] variants = [helper, iq2, export];
+        long? Bytes(HfFileVariant v) => v == iq2 ? 9_100_000_000L : null;
+        static long Memory(long bytes) => bytes + 1_000_000_000L;
+        foreach (var available in new long?[] { null, 64_000_000_000L, 8_000_000_000L, 1_000_000_000L })
+            Assert.Equal(iq2, HfHitCard.Recommend(variants, Bytes, Memory, available, "Q4_K_M"));
+
+        // The wanted quantization when it fits; else the smallest that fits; else the smallest of known size.
+        HfFileVariant q4 = new("Q4_K_M.gguf", "Q4_K_M", true), q8 = new("Q8_0.gguf", "Q8_0", true), q2 = new("Q2_K.gguf", "Q2_K", true);
+        long? Sizes(HfFileVariant v) => v == q8 ? 8_000L : v == q4 ? 4_000L : v == q2 ? 2_000L : null;
+        Assert.Equal(q4, HfHitCard.Recommend([q8, q2, q4], Sizes, b => b, 5_000L, "Q4_K_M"));
+        Assert.Equal(q8, HfHitCard.Recommend([q8, q2, q4], Sizes, b => b, null, "Q8_0"));
+        Assert.Equal(q2, HfHitCard.Recommend([q8, q2, q4], Sizes, b => b, 3_000L, "Q4_K_M"));
+        Assert.Equal(q2, HfHitCard.Recommend([q8, q2, q4], Sizes, b => b, 1_000L, "Q4_K_M"));
+        // No size known at all (no parameter count): the wanted quantization, else the first runnable file.
+        Assert.Equal(q4, HfHitCard.Recommend([q8, q4], _ => null, b => b, 1_000L, "Q4_K_M"));
+        Assert.Equal(export, HfHitCard.Recommend([helper, export], _ => null, b => b, null, "Q4_K_M"));
+        Assert.Null(HfHitCard.Recommend([helper], _ => null, b => b, null, "Q4_K_M"));
+    }
+
+    [Fact]
     public void A_repository_without_a_runnable_GGUF_file_says_so_and_offers_its_GGUF_version()
     {
         string? searched = null;

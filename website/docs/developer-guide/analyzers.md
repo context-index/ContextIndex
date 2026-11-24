@@ -12,7 +12,7 @@ file depends on its name and extension; the document kind (`kind` filter of sear
 | Depth | Meaning |
 |---|---|
 | **Semantic** | Compiler-grade analysis: resolved types, members, calls, endpoints, EF Core mappings (C# with Roslyn), DDL, triggers and procedures (SQL), the Dart/Flutter parser. Facts are *verified*. |
-| **Syntax (Tree-sitter)** | The Tree-sitter analyzer (`tree-sitter`, TypeScript/TSX, JavaScript, Python, Java, Go): a syntax tree gives exact declaration ranges (decorators, annotations, multi-line headers and type parameters, nested types), no declarations from comments, strings or local scopes, and `calls`/`uses` relations between declarations — within a file and, through the call graph analyzer (`tree-sitter-calls`), across the files of a source folder. Same keys, sections and chunks as the structural analyzer, which it falls back to per file ([Tree-sitter](#tree-sitter)). Facts as for the structural analyzer. |
+| **Syntax (Tree-sitter)** | The Tree-sitter analyzer (`tree-sitter`: TypeScript/TSX, JavaScript, Vue and Svelte scripts, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, shell, Haskell, Julia): a syntax tree gives exact declaration ranges (decorators, annotations, multi-line headers and type parameters, nested types), no declarations from comments, strings or local scopes, and `calls`/`uses` relations between declarations — within a file and, through the call graph analyzer (`tree-sitter-calls`), across the files of a source folder. Same keys, sections and chunks as the structural analyzer, which it falls back to per file ([Tree-sitter](#tree-sitter)). Facts as for the structural analyzer. |
 | **Structural** | The generic code analyzer (`code`): a lexer masks comments and strings, per-language declaration patterns find types, functions, methods and constructors with their line ranges (braces, indentation or `end` keywords), imports become graph edges and chunks follow the declarations. It does not resolve types or calls; overloads share one key. Facts are *verified* in code folders (they are read from the source), *documented* in documentation folders. |
 | **Configuration** | The configuration analyzer (`config`): key-path-aware chunks (`services > web > environment`) and sections for the top-level and second-level keys; no entities. |
 | **Text** | Paragraph and heading chunks only. |
@@ -26,20 +26,22 @@ file depends on its name and extension; the document kind (`kind` filter of sear
 | Dart / Flutter (`dart`) | `.dart` | Semantic (Dart parser) | libraries, classes, widgets, mixins, members, REST clients | `import`/`export`/`part` |
 | TypeScript (`typescript`) | `.ts` `.tsx` `.mts` `.cts` | Syntax (Tree-sitter) | classes, interfaces, enums, type aliases, namespaces, functions, arrow functions, methods, constructors; calls | `import`, `export … from`, `require()`, `import()` |
 | JavaScript (`javascript`) | `.js` `.jsx` `.mjs` `.cjs` | Syntax (Tree-sitter) | as TypeScript, plus CommonJS functions (`exports.parse = function …`, `app.listen = function …`) | as TypeScript |
-| Vue (`vue`), Svelte (`svelte`) | `.vue` `.svelte` | Structural | the `<script>` block as TypeScript/JavaScript; template, script and style blocks as sections | as TypeScript |
+| Vue (`vue`), Svelte (`svelte`) | `.vue` `.svelte` | Syntax (Tree-sitter) | the `<script>` blocks parsed as TypeScript (`lang="ts"`) or JavaScript with the component's line numbers; template, script and style blocks as sections, the template as text; calls | as TypeScript |
 | Python (`python`) | `.py` `.pyi` `.pyw` | Syntax (Tree-sitter) | classes, functions, methods, `__init__`; calls | `import`, `from … import` (relative imports resolved; standard library external) |
 | Java (`java`) | `.java` | Syntax (Tree-sitter) | classes, interfaces, enums, records, annotations, methods, constructors; calls | `import` (types; `java.*` external) |
-| Kotlin (`kotlin`) | `.kt` `.kts` | Structural | classes, data/sealed/enum classes, interfaces, objects, companion members, functions, extension functions, type aliases | `import` |
-| Scala (`scala`) | `.scala` `.sc` | Structural | classes, traits, objects, enums, `def`, type aliases | `import` (incl. `{A, B}`) |
+| Kotlin (`kotlin`) | `.kt` `.kts` | Structural | classes, data/sealed/enum classes, interfaces, objects, companion members, functions, extension functions (also with nested type parameters and receiver types), type aliases | `import` |
+| Scala (`scala`) | `.scala` `.sc` | Syntax (Tree-sitter) | classes, case classes, traits, objects (sharing the key of their companion class), enums, `def`, type aliases; calls (also of parameterless methods) | `import` (incl. `{A, B => C}`, wildcards) |
 | Groovy / Gradle (`groovy`) | `.groovy` `.gradle`, `Jenkinsfile` | Structural | classes, traits, methods; top-level DSL blocks (`dependencies { }`) as sections | `import` |
 | Go (`go`) | `.go` | Syntax (Tree-sitter) | structs, interfaces, type definitions (also in `type ( … )` groups), functions, methods (by receiver); calls | `import` (standard library external) |
-| Rust (`rust`) | `.rs` | Structural | structs, enums, unions, traits, `impl` members, functions, type aliases, `mod { }`, `macro_rules!` | `use` trees (`crate::`, `self::`, `super::`), `mod x;`; `std` and crates external |
-| PHP (`php`) | `.php` | Structural | classes, interfaces, traits, enums, functions, methods | `use` (types), `require`/`include` |
-| Ruby (`ruby`) | `.rb` `.rake` `.gemspec`, `Gemfile`, `Rakefile`, … | Structural (`end` keywords) | modules, classes, methods (incl. `self.` and endless methods) | `require`, `require_relative` |
+| Rust (`rust`) | `.rs` | Syntax (Tree-sitter) | structs, enums, unions, traits (supertraits), `impl` members (also over several header lines), functions, type aliases, `mod { }`, `macro_rules!`; calls | `use` trees (`crate::`, `self::`, `super::`), `mod x;`; `std` and crates external |
+| PHP (`php`) | `.php` | Syntax (Tree-sitter) | classes, interfaces, traits, enums, functions, methods (also on the line of their type); calls | `use` (types), `require`/`include` |
+| Ruby (`ruby`) | `.rb` `.rake` `.gemspec`, `Gemfile`, `Rakefile`, … | Syntax (Tree-sitter) | modules, classes, methods (incl. `self.`, setters, endless methods, `private def`); calls | `require`, `require_relative` |
 | Swift (`swift`) | `.swift` | Structural | classes, structs, enums, protocols, actors, extensions (members belong to the type), functions, initializers, type aliases | `import` (external) |
-| C (`c`), C++ (`cpp`) | `.c` `.h`, `.cpp` `.cc` `.cxx` `.hpp` `.hh` `.hxx` | Structural | namespaces, classes, structs, unions, enums, `typedef`, functions, members, out-of-line definitions (`Foo::bar`) | `#include "…"` (local), `<…>` external |
+| C (`c`), C++ (`cpp`) | `.c` `.h`, `.cpp` `.cc` `.cxx` `.hpp` `.hh` `.hxx` | Syntax (Tree-sitter; C headers with C++ declarations use the C++ grammar) | namespaces, classes, structs, unions, enums, `typedef`, templates, functions, members, conversion operators, out-of-line definitions (`Foo::bar`); calls | `#include "…"` (local), `<…>` external |
 | C# scripts (`csharp-script`) | `.csx` | Structural | classes, records, methods, top-level functions | `#load`, `#r "nuget: …"` |
-| Shell (`shell`) | `.sh` `.bash` `.zsh` `.ksh`, extensionless scripts with a shebang | Structural | functions | `source`, `.` |
+| Shell (`shell`) | `.sh` `.bash` `.zsh` `.ksh`, extensionless scripts with a shebang | Syntax (Tree-sitter; extensionless scripts structural) | functions; calls, also of functions of sourced scripts | `source`, `.` |
+| Haskell (`haskell`) | `.hs` | Syntax (Tree-sitter) | data types, newtypes, type synonyms, type classes, instance methods (by type), functions with their signature and all equations; calls | `import` (lists, qualified aliases) |
+| Julia (`julia`) | `.jl` | Syntax (Tree-sitter) | modules, structs, abstract types, functions and macros (also `f(x) = …`); calls | `using`, `import`, `include` |
 | PowerShell (`powershell`) | `.ps1` `.psm1` `.psd1` | Structural | functions, classes, methods, constructors, enums | dot-sourcing, `Import-Module`, `using module` |
 | Lua (`lua`) | `.lua` | Structural | functions, table functions (`M.new`, `M:save`) | `require` |
 | Perl (`perl`) | `.pl` `.pm` | Structural | packages, subs | `use`, `require` |
@@ -158,19 +160,29 @@ files under `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, `.m2/`, and config
 Analyzer versions are part of every document's analyzer fingerprint. Files of the newly supported languages are analyzed on the
 next run; files of the formats with dedicated analyzers (C#, SQL, Dart, Markdown, text, HTML/SVG, Mermaid) keep their fingerprint
 and are not re-analyzed. The version with the Tree-sitter analyzer re-analyzes the TypeScript, JavaScript, Python, Java and Go files once
-(their analyzers changed from `code` to `tree-sitter` and `tree-sitter-calls`); all other files keep their fingerprint. Turning the
+(their analyzers changed from `code` to `tree-sitter` and `tree-sitter-calls`); all other files keep their fingerprint. The version with
+Tree-sitter for all languages (`tree-sitter` and `tree-sitter-calls` 1.1.0, `code` 1.1.0) re-analyzes every code file once, also those of
+the languages that stay structural; configuration, documentation, C#, SQL and Dart files keep their fingerprint. Turning the
 analyzer off (`CONTEXTINDEX_TREE_SITTER=0`) or a platform without the native library re-analyzes these files structurally, again once. The build manifest analyzer applies only to manifest files: after the upgrade the next run analyzes the
 `package.json`, `Cargo.toml`, `pyproject.toml`, `pubspec.yaml` and Gradle files once more and adds the new manifest files (`.sln`,
 `.csproj`, `.props`, `go.mod`, `pom.xml`); every other file keeps its fingerprint. The settings change of such an upgrade is described in [Upgrading](../installation/upgrading.md).
 
 ## Tree-sitter {#tree-sitter}
 
-TypeScript/TSX, JavaScript (with JSX), Python, Java and Go are analyzed with [Tree-sitter](https://tree-sitter.github.io/) syntax trees
-(analyzer `tree-sitter`, priority 60, above the structural analyzer). It uses **TreeSitter.DotNet 1.3.0** (MIT): the .NET binding with the
-native Tree-sitter runtime 0.26.3 and prebuilt grammars for win-x64/arm64, linux-x64/arm64 and osx-x64/arm64. Other .NET bindings were
-not suitable: forks without public sources, per-language packages last updated in 2023, or a 464 MB native library per platform with
-all grammars linked in. Only the runtime and the six grammars the analyzer loads (`typescript`, `tsx`, `javascript`, `python`, `java`,
-`go`) are shipped, and only the target platform's copies (`Directory.Build.targets`, checked by `scripts/release/check-cli-tool-packages.py`).
+TypeScript/TSX, JavaScript (with JSX), the `<script>` blocks of Vue and Svelte components, Python, Java, Go, Rust, PHP, Ruby, C, C++,
+Scala, shell scripts, Haskell and Julia are analyzed with [Tree-sitter](https://tree-sitter.github.io/) syntax trees (analyzer
+`tree-sitter`, priority 60, above the structural analyzer). It uses **TreeSitter.DotNet 1.3.0** (MIT): the .NET binding with the native
+Tree-sitter runtime 0.26.3 and prebuilt grammars for win-x64/arm64, linux-x64/arm64 and osx-x64/arm64. Other .NET bindings were not
+suitable: forks without public sources, per-language packages last updated in 2023, or a 464 MB native library per platform with all
+grammars linked in. Only the runtime and the fifteen grammars the analyzer loads (`typescript`, `tsx`, `javascript`, `python`, `java`,
+`go`, `rust`, `php`, `ruby`, `c`, `cpp`, `scala`, `bash`, `haskell`, `julia`) are shipped, and only the target platform's copies
+(`Directory.Build.targets`, checked by `scripts/release/check-cli-tool-packages.py`).
+
+*Administration → Plugins → Supported languages* shows for every language the level that applies on the machine — *Compiler
+(Roslyn/ScriptDom)*, *Language parser* (Dart), *Syntax (Tree-sitter)*, *Structural*, *Configuration* or *Text* — with the analyzers, the
+grammars and what is extracted (declarations, imports, calls, calls between files), and whether the Tree-sitter runtime is active. A
+Tree-sitter language whose grammar did not load, or all of them with the switch set, shows *Structural* with the reason (for example
+`tree-sitter-rust: DllNotFoundException: …` or `CONTEXTINDEX_TREE_SITTER=0`).
 
 **Keys stay the same.** The syntax tree is turned into the structural analyzer's declaration model and built by the same code, so
 entity keys, kinds, sections, chunk rules and import relations follow the scheme above; search, graph, MCP and existing links keep
@@ -183,7 +195,18 @@ working. What changes:
   setup() {} })`) are local and no entities; nothing in comments or strings; names that are keywords elsewhere (`func function()` in Go)
   are found.
 - **More declarations**: Go type definitions in `type ( … )` groups, JavaScript CommonJS functions (`exports.parse = function …`,
-  `app.listen = function listen() …`, keyed `function:{module}.app.listen`).
+  `app.listen = function listen() …`, keyed `function:{module}.app.listen`), Rust `default` methods and impl blocks whose header spans
+  several lines, PHP methods on the line of their interface or trait, Ruby setters (`def total=`) and `private def`, C++ template
+  specializations (keyed like their template) and conversion operators, Haskell instance methods, Julia short functions (`f(x) = …`).
+- **Components**: the script blocks of a Vue or Svelte component are parsed as TypeScript (`lang="ts"`/`"tsx"`) or JavaScript; the other
+  lines are blank for the parser, so line numbers are the component's, and template, script and style stay sections and chunks (the
+  template as text). Imports between components and modules (`import Row from './Row.vue'`) resolve both ways.
+- **Language specifics of the call resolution**: implicit `this` for Java, Scala, Ruby and C++ (unqualified calls are methods of the
+  enclosing and base types first); `self`, `Self::`, `$this->`, `@field`, `self::`/`static::`/`parent::`; module and namespace paths
+  (`util::run()`, `shop::model::helper()`, `Shop::Order.build`, `M.lookup`, `Base.show`); the type of a member declared outside its type
+  (Go receivers, Rust impl blocks, out-of-line C++ members); names of wildcard imports (Python `from x import *`, Rust `use a::*`, Scala
+  `import a._`, Haskell imports without a list, Julia `using`/`include`, shell `source`); a constructor defined out of line in the file
+  while its type is declared in a header.
 - **Calls**: `calls` and `uses` relations (as written by the C# analyzer). Within a file the file analysis resolves them; across the files
   of a source folder the corpus analyzer `tree-sitter-calls` does (it sees every file, so it writes a relation only when the target
   exists: no unresolved relations). Resolved are calls of functions of the module/package, of names bound by imports (also through
@@ -200,9 +223,11 @@ them (for example linux-musl, win-x86), when a native file is missing or broken,
 the structural analyzer is used, with an informational diagnostic, when the file is larger than 2,000,000 characters, the parser
 fails, or syntax errors hide a declaration the structural analyzer finds (another dialect such as Flow or Python 2, or a grammar gap:
 the TypeScript grammar does not accept generic call signatures without a semicolon in an interface). A declaration that error recovery
-cut short gets the structural end line.
+cut short gets the structural end line. In C and C++ a syntax error counts for its whole enclosing node, because macros change the
+meaning of what follows (`FMT_BEGIN_NAMESPACE namespace detail {` reads as a function named `namespace`): such files are analyzed
+structurally. A file that fell back is not parsed again by the call graph of the same run.
 
-**Measured** on the example projects of the documentation (FastAPI, Gin, Spring PetClinic) and two JavaScript/TypeScript projects (Hono,
+**Measured (first version, five languages)** on the example projects of the documentation (FastAPI, Gin, Spring PetClinic) and two JavaScript/TypeScript projects (Hono,
 Express); all files of the five languages, the structural analyzer before, the Tree-sitter analyzers after:
 
 | Project (files) | Declarations before → after | Ranges corrected | Calls/uses after (all resolved) | Keyword search |
@@ -219,17 +244,60 @@ functions start chunks). Fewer chunks are headed only by the file name (Hono 32 
 the chunks of the corrected declarations carry their declaration path. Search ran in keyword mode (file rank of the expected file, and
 the rank of the chunk containing a given declaration). A sample of 30 relations checked against the source lines was correct throughout.
 
-**Cost.** Analysis takes about 0.5 ms more per file (parse 6 to 10 MB/s, plus the call graph); a full CLI index of these
+**Cost (first version, six grammars).** Analysis takes about 0.5 ms more per file (parse 6 to 10 MB/s, plus the call graph); a full CLI index of these
 projects (keyword only, without embeddings; best of three runs on a busy machine) took 20.1 → 20.7 s for FastAPI with its documentation,
 5.0 → 6.0 s for Hono, 1.8 → 2.5 s for Gin and 1.5 → 1.8 s for PetClinic (Express within the noise); the call graph phase takes 0.1 to
 0.3 s of it. The peak working set of the CLI grew by 8 to 26 MB (to 178 to 257 MB). Release archives grow per platform by about 9 to 10 MB unpacked (the runtime and
 grammars in `web/` and `cli/`) and 1.1 to 1.9 MB packed (win-x64 zip 197.0 MB, +1.86 MB measured); the RID-specific CLI tool packages by
 4.6 to 5.1 MB installed and 0.6 to 1.0 MB packed. The full package would have been about 70 MB per platform.
 
-**Other languages** keep the structural analyzer. Kotlin, YAML, PowerShell and Lua have no grammar in the binding, Swift and TOML only for
-Windows; grammars for Rust, PHP, Ruby, C, C++, Scala and Bash exist on all platforms but were not measured, so they are not shipped
-(adding one is a list entry in `TreeSitterLanguages`, an extractor and the grammar in `Directory.Build.targets`, after measuring it the
-same way). Vue and Svelte script blocks stay structural.
+**All languages (version 1.1.0).** Every programming language whose grammar the binding ships for all six platforms was measured on a
+real public project (shallow clone; all files of the language; the structural analyzer before, Tree-sitter after; declarations without
+the per-file `library` entities; "in files" are the file analyzer's `calls`/`uses`, "across files" the call graph's; index time is the
+best of three CLI runs of the whole project, keyword only, on a busy machine, so differences under a second are noise):
+
+| Language | Project (files) | Decision | Declarations before → after | Ranges corrected | Calls/uses in files, across files | Fallback files | Index time off → on |
+|---|---|---|---|---|---|---|---|
+| Rust | ripgrep (105) | Tree-sitter | 3,433 → 3,501: 84 found (`default` methods, impl blocks with `where` clauses), 16 false ones gone (declarations in strings) | 47 | 3,158 / 546 | 0 | 5.9 → 5.9 s |
+| PHP | Slim (125) | Tree-sitter | 863 → 863 (same keys) | 0 | 164 / 1,380 | 0 | 2.4 → 3.6 s |
+| Ruby | Rack (98) | Tree-sitter | 946 → 957: 243 found, 232 wrong ones gone (a setter `def x=` ended its class for the line patterns) | 24 | 1,091 / 506 | 0 | 3.8 → 4.0 s |
+| C | jq (49) | Tree-sitter | 1,057 → 1,059: return types on their own line, the definition instead of the prototype | 16 | 751 / 269 | 8 (macros) | 4.6 → 5.9 s |
+| C++ | \{fmt\} (48 + 27 headers) | Tree-sitter | 3,040 → 3,054: template specializations and their members, `operator bool` | 23 | 378 / 54 | 24 (macro-heavy headers) | 6.4 → 12.8 s¹ |
+| Scala | os-lib (61) | Tree-sitter | 688 → 673: local `def`s and methods of anonymous classes no longer members | 46 | 287 / 120 | 0 | 3.0 → 2.8 s |
+| Shell | bats-core (54) | Tree-sitter | 147 → 147 | 0 | 67 / 0 | 0 | 2.9 → 3.9 s |
+| Vue | VitePress (76 `.vue`) | Tree-sitter | 56 → 57 | 0 | 39 / 51 into the TypeScript modules | 0 | 13.6 → 11.5 s |
+| Svelte | shadcn-svelte (2,154 `.svelte` + 1,192 TS/JS) | Tree-sitter | 1,588 → 1,570: local closures dropped | 77 | 1,417 / 416 | 0 | 65.3 → 66.4 s |
+| Haskell | Hakyll (81) | Tree-sitter (new language) | not indexed → 672 (the structural fallback profile finds 558) | 542 (a function spans its signature and all equations) | 270 / 403 | 0 | — |
+| Julia | DataFrames.jl (73) | Tree-sitter (new language) | not indexed → 734 (the fallback profile finds 399) | 107 | 2,802 / 822 | 0 | — |
+
+¹ Before the call graph skipped files that had fallen back in the same run (their second parse took 1.2 s of it).
+
+Keyword search ranks (the rank of the chunk containing a given declaration and of the expected file, 16 queries on ripgrep, Rack, jq,
+os-lib and VitePress) did not change. A check of 30 sampled call relations per project (15 for VitePress) found the target named on
+the source line in every case; hand checks of receiver types (Rust `self.wtr.get_mut()` through `RefCell<CounterWriter<W>>`, PHP
+`$this->billing->charge()`, C++ `o->total()` of `auto o = new Order()`) were right. Analysis takes about 2 to 6 times as long as the
+structural analysis (0.3 to 1.8 s for these projects, Julia the slowest at 30 µs per line), the call graph 0.01 to 0.3 s; the index
+databases grew by 0 to 15 % (the new relations). Releases grow by the nine grammars: 21 to 22 MB unpacked per copy (web and CLI: about
+42 to 44 MB per archive) and 2.0 to 2.5 MB packed per copy (about 4 to 5 MB per archive; win-x64 the largest); the RID-specific CLI tool
+packages by 21 to 22 MB installed and 2.0 to 2.5 MB packed. Per grammar on linux-x64: C++ 5.2 MB, Scala 3.9 MB, Haskell 3.7 MB, Julia
+2.5 MB, Ruby 2.0 MB, Bash 1.3 MB, Rust 1.1 MB, PHP 1.1 MB, C 0.6 MB.
+
+**Languages that stay as they are**, and why:
+
+| Language or format | Grammar in the binding | Decision |
+|---|---|---|
+| C# | all platforms | Roslyn (semantic model, types resolved) is far more exact; unchanged. |
+| SQL | none | ScriptDom (T-SQL) and the generic SQL parser; unchanged. |
+| Dart | none | The dedicated Dart parser; unchanged. |
+| Swift, TOML | Windows only | Structural (Swift) and configuration (TOML) on every platform, so that features are the same everywhere. No package on nuget.org ships a Swift or TOML grammar for all six platforms that could be checked (the alternatives are a 464 MB all-in-one native library or unofficial builds), and a grammar built against another runtime cannot be mixed in safely. |
+| OCaml | not for macOS | Not a recognized language; would be platform-dependent. |
+| Kotlin, PowerShell, Lua, Perl, Groovy, YAML, … | none | Structural or configuration analyzer. Spot checks on real code (square/kotlinpoet, Alamofire, lualine.nvim, posh-git) found Kotlin misses — nested type parameters and receiver types (`fun <reified T : Enum<T>> Collection<T>.f()`, `Map<String, Set<T>>.g()`), annotations with nested arguments or over several lines, backtick class names — which the structural analyzer (1.1.0) now finds (15 → 10 of 2,702 declaration lines without an entity in kotlinpoet, the remaining ones local); Swift, Lua and PowerShell missed nothing but overloads (one key by design) and local functions. |
+| JSON, HTML, CSS | all platforms | No gain: JSON is chunked by key path from a full parser already, HTML/SVG by AngleSharp (a complete HTML5 parser that also reads the diagrams), and CSS is not indexed (selectors carry little for search and the graph). |
+| Embedded templates (ERB/EJS), JSDoc, Razor | all platforms | Not indexed as languages (`.erb`, `.ejs`, `.cshtml`, `.razor`); JSDoc lives inside JavaScript comments, which are part of the chunks. |
+| Agda | all platforms | Not added: a proof assistant, mostly literate files (`.lagda.md`) that are already indexed as Markdown. |
+| Verilog/SystemVerilog | all platforms | Not added: hardware description, and `.v` is also Coq's extension, so files cannot be told apart by name. |
+| CodeQL (QL) | all platforms | Not added: a query language for one tool, rarely part of application repositories. |
+
 
 ## Where the code is {#where-the-code-is}
 
@@ -241,7 +309,7 @@ same way). Vue and Svelte script blocks stay structural.
 | Markdown | `markdown` | 100 | `src/ContextIndex.Analyzers/Markdown` |
 | HTML / SVG and HTML fragments | `html`, `html-fragment` | 100 | `src/ContextIndex.Analyzers/Html` |
 | Mermaid files and the Mermaid diagram parser | `mermaid-file` | 100 | `src/ContextIndex.Analyzers/Mermaid` |
-| Tree-sitter (TypeScript/TSX, JavaScript, Python, Java, Go) and its call graph | `tree-sitter`, `tree-sitter-calls` | 60 (file) | `src/ContextIndex.Analyzers/Code/TreeSitter` |
+| Tree-sitter (TypeScript/TSX, JavaScript, Vue, Svelte, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, shell, Haskell, Julia) and its call graph | `tree-sitter`, `tree-sitter-calls` | 60 (file) | `src/ContextIndex.Analyzers/Code/TreeSitter` |
 | Structural code analyzer | `code` | 50 | `src/ContextIndex.Analyzers/Code/GenericCodeAnalyzer.cs` |
 | Configuration | `config` | 50 | `src/ContextIndex.Analyzers/Code/ConfigFileAnalyzer.cs` |
 | Build manifests (corpus) | `manifests` | – | `src/ContextIndex.Analyzers/Manifests` |

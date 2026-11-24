@@ -6,6 +6,7 @@ using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
+using ContextIndex.Core.Text;
 using ContextIndex.Modules.Knowledge;
 using ContextIndex.Modules.Knowledge.Search;
 using ContextIndex.Modules.Projects;
@@ -20,7 +21,8 @@ namespace ContextIndex.IntegrationTests.Embeddings;
 /// <summary>
 /// Success and failure paths of the Ollama and OpenAI-compatible embedding providers against a fake embedding server on a
 /// loopback port: request shape (path, model, inputs, prefixes), response parsing and normalisation, dimension checks,
-/// error handling, and batching when a project is indexed and searched with such a profile.
+/// error handling, batching when a project is indexed and searched with such a profile, and the token counts (the server's usage
+/// field, else the estimate).
 /// </summary>
 public sealed class HttpEmbeddingProviderTests
 {
@@ -237,7 +239,10 @@ public sealed class HttpEmbeddingProviderTests
             .Where(inputs => inputs.All(t => t.StartsWith("passage: ", StringComparison.Ordinal))).ToList();
         Assert.True(passages.Count >= 3, $"expected several batches, got {passages.Count}");
         Assert.All(passages, inputs => Assert.InRange(inputs.Count, 1, 16));
-        Assert.Equal(stats.Chunks, passages.Where(p => p.Count > 1 || !p[0].Contains("availability check", StringComparison.Ordinal)).Sum(p => p.Count));
+        var embedded = passages.Where(p => p.Count > 1 || !p[0].Contains("availability check", StringComparison.Ordinal)).ToList();
+        Assert.Equal(stats.Chunks, embedded.Sum(p => p.Count));
+        // The fake server returns no usage: the tokens are estimated from the inputs as sent (prefix included).
+        Assert.Equal(embedded.SelectMany(p => p).Sum(t => (long)EmbeddingText.EstimateTokens(t)), run.TokensEmbedded);
 
         server.Requests.Clear();
         var search = await env.WithScopeAsync(sp => sp.GetRequiredService<SearchService>().SearchAsync(TestEnvironment.Admin,
@@ -246,5 +251,89 @@ public sealed class HttpEmbeddingProviderTests
         Assert.Empty(search.Warnings);
         Assert.NotEmpty(search.Results);
         Assert.Contains(server.Requests, r => r.Body.GetProperty("input")[0].GetString() == "query: warehouse item");
+    }
+    private static object WithUsage(bool openAi, IReadOnlyList<string> inputs, object? usage) => openAi
+        ? new { data = inputs.Select((t, i) => new { index = i, embedding = FakeEmbeddingServer.Vector(t) }).ToArray(), usage }
+        : new { embeddings = inputs.Select(FakeEmbeddingServer.Vector).ToArray(), prompt_eval_count = usage };
+
+    [Theory]
+    [InlineData("ollama")]
+    [InlineData("openai-compatible")]
+    public async Task Http_providers_count_the_tokens_the_server_reports_and_estimate_without_a_usage_field(string providerId)
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        var openAi = providerId == "openai-compatible";
+        await using var server = await FakeEmbeddingServer.StartAsync(openAi);
+        var provider = Assert.IsAssignableFrom<ITokenCountingEmbeddingProvider>(Create(env, new EmbeddingProfile
+        {
+            Id = "t", Provider = providerId, Model = "m", Endpoint = server.BaseUrl, PassagePrefix = "passage: ", QueryPrefix = "query: ",
+        }));
+        string[] texts = ["Orders are archived nightly.", "Invoices", new string('x', 9000)];
+
+        // The server's usage of the request (Ollama prompt_eval_count, OpenAI usage.prompt_tokens).
+        server.Respond = inputs => WithUsage(openAi, inputs, openAi ? new { prompt_tokens = 42, total_tokens = 42 } : 42);
+        var reported = await provider.EmbedCountingTokensAsync(texts, EmbeddingPurpose.Passage, CancellationToken.None);
+        Assert.Equal((EmbeddingTokenSource.Provider, 42L), (reported.TokenSource, reported.Tokens));
+        Assert.Equal(3, reported.Vectors.Count);
+
+        // No usage field: estimated from the inputs as sent (prefix included, long inputs cut at 8,000 characters).
+        server.Respond = inputs => WithUsage(openAi, inputs, null);
+        var estimated = await provider.EmbedCountingTokensAsync(texts, EmbeddingPurpose.Passage, CancellationToken.None);
+        var sent = server.Requests.Last().Body.GetProperty("input").EnumerateArray().Select(e => e.GetString()!).ToList();
+        Assert.Equal(8000 + "passage: ".Length, sent[2].Length);
+        Assert.Equal(sent.Sum(t => (long)EmbeddingText.EstimateTokens(t)), estimated.Tokens);
+        Assert.Equal((long)EmbeddingText.EstimateTokens("passage: Orders are archived nightly.") + EmbeddingText.EstimateTokens("passage: Invoices") + (8000 + 9) / 4,
+            estimated.Tokens);
+        Assert.Equal(EmbeddingTokenSource.Estimate, estimated.TokenSource);
+
+        // Zero, negative or non-numeric usage counts as missing.
+        server.Respond = inputs => WithUsage(openAi, inputs, openAi ? new { prompt_tokens = 0, total_tokens = 0 } : 0);
+        Assert.Equal(EmbeddingTokenSource.Estimate, (await provider.EmbedCountingTokensAsync(["a"], EmbeddingPurpose.Query, CancellationToken.None)).TokenSource);
+        server.Respond = inputs => WithUsage(openAi, inputs, openAi ? new { prompt_tokens = "many" } : "many");
+        Assert.Equal(EmbeddingTokenSource.Estimate, (await provider.EmbedCountingTokensAsync(["a"], EmbeddingPurpose.Query, CancellationToken.None)).TokenSource);
+        if (openAi)
+        {
+            // Servers that only fill total_tokens.
+            server.Respond = inputs => WithUsage(openAi, inputs, new { prompt_tokens = 0, total_tokens = 17 });
+            Assert.Equal(17, (await provider.EmbedCountingTokensAsync(["a"], EmbeddingPurpose.Query, CancellationToken.None)).Tokens);
+        }
+
+        // EmbedAsync returns the same vectors.
+        server.Respond = inputs => WithUsage(openAi, inputs, null);
+        var plain = await provider.EmbedAsync(texts, EmbeddingPurpose.Passage, CancellationToken.None);
+        for (var i = 0; i < texts.Length; i++) Assert.Equal(estimated.Vectors[i], plain[i]);
+    }
+
+    [Theory]
+    [InlineData("ollama")]
+    [InlineData("openai-compatible")]
+    public async Task An_index_run_records_the_tokens_the_server_reports(string providerId)
+    {
+        var openAi = providerId == "openai-compatible";
+        await using var server = await FakeEmbeddingServer.StartAsync(openAi);
+        // Seven tokens per input, as the server's usage of each request.
+        server.Respond = inputs => WithUsage(openAi, inputs, openAi ? new { prompt_tokens = 7 * inputs.Count, total_tokens = 7 * inputs.Count } : 7 * inputs.Count);
+        await using var env = await TestEnvironment.CreateAsync();
+        using (var scope = env.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IEmbeddingProfileStore>().SaveAsync(new EmbeddingProfile
+            {
+                Id = "http", Provider = providerId, Model = "fake-model", Endpoint = server.BaseUrl, BatchSize = 16,
+            });
+        }
+        var folder = Path.Combine(env.Root, "sources", "usage");
+        Directory.CreateDirectory(folder);
+        for (var i = 0; i < 30; i++)
+            await File.WriteAllTextAsync(Path.Combine(folder, $"note-{i:D2}.md"), $"# Note {i}\n\nTopic {i} covers warehouse item {i * 7}.\n");
+        await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().CreateAsync(TestEnvironment.Admin, new Project
+        {
+            Id = "usage", Name = "usage", IndexingMode = IndexingMode.Manual, EmbeddingProfileId = "http",
+            Folders = [new SourceFolder { Name = "docs", Path = folder, Kind = SourceKind.Documentation, GitMode = GitMode.None }],
+        }));
+
+        var run = await env.IndexAsync("usage");
+        Assert.Equal(IndexRunStatus.Succeeded, run.Status);
+        Assert.True(run.ChunksEmbedded >= 30, $"{run.ChunksEmbedded} chunks");
+        Assert.Equal(7L * run.ChunksEmbedded, run.TokensEmbedded);
     }
 }

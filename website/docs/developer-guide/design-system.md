@@ -13,12 +13,14 @@ renders every component in the dark and the light theme side by side.
 |---|---|
 | `wwwroot/css/tokens.css` | Design tokens (`--ci-*` custom properties) for the dark default and `[data-theme="light"]` |
 | `wwwroot/css/fonts.css` | `@font-face` rules of the self-hosted fonts in `wwwroot/fonts` (SIL OFL 1.1, see [Localization: Fonts](./localization.md#fonts)) |
-| `wwwroot/css/base.css` | Element defaults, focus ring, selection, scrollbars, reduced motion, skip link |
+| `wwwroot/css/base.css` | Element defaults, focus ring, selection, scrollbars, reduced motion (animations end at once, transitions off), skip link |
 | `wwwroot/css/layout.css` | The application shell (sidebar, drawer, top bar), page wrapper, page grids, sign-in card, print rules |
 | `wwwroot/css/forms.css` | Fields, labels, inputs, selects, checkboxes and switches, radios, fieldsets, form grids |
 | `wwwroot/css/utilities.css` | Small layout and text helpers (`ci-stack`, `ci-cluster`, `ci-grid`, `ci-mono`, `ci-muted` …) and the graph explorer's Cytoscape rule |
 | `wwwroot/css/rtl.css` | What logical properties cannot express for right-to-left pages (see [Localization: Right-to-left](./localization.md#right-to-left-arabic)) |
-| `wwwroot/js/theme-init.js` | Sets `data-theme` on `<html>` before the first paint |
+| `wwwroot/css/motion.css` | The [motion catalogue](#motion): the fifteen loading animations, their reduced-motion versions and the off-screen pause |
+| `wwwroot/js/theme-init.js` | Sets `data-theme` on `<html>` before the first paint (stored choice, else `prefers-color-scheme`), and `ci-rm` under `prefers-reduced-motion` |
+| `wwwroot/js/motion.js` | Keeps `ci-rm` current, pauses animations that are off-screen (`data-offscreen`) or in a hidden tab (`ci-tab-hidden`), SMIL included |
 | `wwwroot/js/ci.js` | ES module: theme, clipboard, `<dialog>` helpers, keyboard shortcuts, roving focus, listbox and palette helpers, graph panning |
 | `wwwroot/js/graph-explorer.js` | The graph explorer |
 | `wwwroot/js/api-docs-csp.js` | Gives the style elements that the API reference creates the page's nonce (see [Content-Security-Policy](#content-security-policy)) |
@@ -46,7 +48,7 @@ else the dark one). Any element can set `data-theme` to render a subtree in the 
 | Code and evidence | `code-bg`, `code-text`, `line-number`, `line-highlight`, `evidence-line`, `mark-*` |
 | Charts | `chart-1` … `chart-4`, `chart-error`, `chart-grid`, `chart-axis` |
 | Type | `font-ui` (Inter), `font-mono` (JetBrains Mono), `font-display` (Space Grotesk); sizes `text-xs` … `text-xl` |
-| Spacing, radius, motion | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease` |
+| Spacing, radius, motion | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`; `motion-shine` (the skeleton sheen) and `motion-glow` (the strength of the long-task aura's glow), themed |
 | Layout | `sidebar-w`, `sidebar-w-collapsed`, `topbar-h`, `content-max`, `control-h` (`-sm`, `-lg`) |
 
 Use tokens, never literal colours, in component styles.
@@ -80,7 +82,8 @@ exact pixel sizes. The documentation site uses copies of the lockups in `website
 |---|---|
 | Shell | `AppShell`, `SideNav` (`NavCatalog`), `TopBar` (with `GlobalSearch`), `Breadcrumbs` (`ShellState`), `ProjectSwitcher`, `UserMenu` (`HasNews`: a dot on the avatar and *New* at *Release notes* after an upgrade), `ThemeToggle`, `StaticThemeToggle`, `LanguageSwitch`, `MadeInSwitzerland`; `WhatsNewNotice` (`Components/Shared`, the one-time "ContextIndex was updated" notice above the toasts) |
 | Brand | `BrandMark` (variants `Auto`, `Dark`, `Light`, `Mono` through `BrandTheme`), `BrandWordmark`, `BrandLogo` (the horizontal lockup), `AssistantMark` (the AI assistant's mark: the brand mark with a sparkle instead of the dot; `Simplified` for 20 px and below, `Active` pulses the sparkle, not with reduced motion; the line icon `Icons.Assistant` for navigation) |
-| Primitives | `Button`, `Icon` (`Icons`), `Badge`, `StatusChip`, `CertaintyBadge`, `Callout`, `Kbd`, `Avatar`, `Card`, `Section`, `PageHeader`, `StatTile`, `ProgressBar`, `Skeleton`, `Tooltip`, `Highlight` |
+| Primitives | `Button`, `Icon` (`Icons`), `Badge`, `StatusChip`, `CertaintyBadge`, `Callout`, `Kbd`, `Avatar`, `Card`, `Section`, `PageHeader`, `StatTile`, `ProgressBar` (meters: usage, quality, memory), `Tooltip`, `Highlight` |
+| Motion | `IndexScan`, `FrameSweep`, `Breathe`, `Orbit`, `SparkMorph`, `Assemble`, `ThinkingShimmer`, `SourcesFlyIn`, `Constellation`, `StreamCaret` (`StreamText`), `Skeleton`, `TypingIndicator`, `ModelWarmupMeter`, `LogoProgress`, `AuraBorder` - see [Motion](#motion) |
 | Inputs | `TextField`, `NumberField`, `Select`/`SelectOption`, `Checkbox` (also as a switch), `RadioCards`, `SegmentedControl`, `TabBar`, `Tabs`/`TabPanel`, `FilterChip`, `SearchField`, `PathInput` |
 | Data | `DataTable` with `SortHeader` and `Pagination` (10/25/50), `BarChart`, `LineChart` (`ChartSeries`, `ChartPoint`), `StackedBar` (`StackSegment`), `Sparkline`, `ActivityList` |
 | Code and evidence | `CodeBlock`, `CopyButton`, `SourceRef`, `SearchResultCard`, `EvidencePanel`, `TokenBudgetMeter`, `Stepper` |
@@ -142,6 +145,52 @@ pages without their own search field) focuses it.
 - **Layout.** The results open below the field, at least 600 px wide; below 720 px the field and the results become a full-screen
   sheet. Titles take the direction of their text (`dir="auto"`); paths and code lines stay left-to-right in Arabic. Matches are marked
   with `Highlight`.
+
+## Motion {#motion}
+
+Fifteen animations, each with **one fixed meaning**: the same thing always moves the same way, and nothing else moves. They are built from
+the real mark geometry (`docs/brand/README.md` in the repository: the 64-unit grid, the simplified favicon geometry at 32 px and below) and the tokens,
+in plain CSS and SVG (SMIL only for `Orbit` and `SparkMorph`), in `wwwroot/css/motion.css`, used only through their components
+(`Components/UI`). The administrator page `/ui-kit` shows every one, live and reduced, in both themes.
+
+| # | Component | Meaning | Where |
+|---|---|---|---|
+| A1 | `IndexScan` | Generic loading: the index lines draw in | Page and section loading (`Block`), the first load after sign-in (`Routes` *Authorizing*), more lines of a document, a download being verified |
+| A2 | `FrameSweep` | Busy button / short inline wait | `Button Loading` (mono, in the button's colour; also the log e-mail, exports and sign-in methods), the submit button of the static account pages after a post (sign-in, two-factor, sign-in link, recovery, setup: `js/motion.js` copies the layout's `#ci-busy-mark`), path checks, the global search's *Searching*, the chat's queue, model load and tool lookups |
+| A3 | `Breathe` | Live / healthy | System monitor live view, the Logs live tail, Observability *Exporting*, a project in watch mode (*Watching for changes*), the remote MCP endpoint (*Listening for MCP clients*) |
+| A4 | `Orbit` | Background activity | `StatusChip Running` (indexing runs, also scheduled ones; model instances loading) |
+| A5 | `SparkMorph` | An answer starts | The avatar of the answer being written: the brand dot turns into the assistant's sparkle, then pulses |
+| A6 | `Assemble` | App start | The first-run setup while the server restarts with the chosen database |
+| B1 | `ThinkingShimmer` | The model reasons | The chat's *Thinking* phase and the open reasoning panel; the current step of a model load |
+| B2 | `SourcesFlyIn` | Retrieval | The chat's search phases (*Searching the indexed sources*, *Searching the web*, *Reading n sources*): one card per retrieved source, played once |
+| B3 | `Constellation` | A graph is computed | Knowledge explorer search, impact analysis, an entity's trace, impact and diagram, the graph explorer |
+| B4 | `StreamCaret` + `StreamText` | Streaming | The answer being written: a glowing caret, and the words since the last update fade in |
+| B5 | `Skeleton` | Data loading | Tables (`DataTable`), reports, analytics and monitoring pages, usage and statistics, the audit log |
+| B6 | `TypingIndicator` | The model writes | The chat's phase line before the first words, the conversation list (*Answering…*), the model chip under the input, the current step of a load |
+| B7 | `ModelWarmupMeter` | A local model loads | The waiting answer and the model card (compact row): one cell per layer, GPU or CPU, from the load's real placement |
+| B8 | `LogoProgress` | Determinate progress | Model and update downloads, plugin uploads, indexing runs, embeddings, a model load until its placement is known |
+| B9 | `AuraBorder` | A long task | An answer that uses project tools, after 8 s; one at a time (the costliest) |
+
+- **Words, never motion alone.** Loading states are status regions with their text (visible or for screen readers: `IndexScan`,
+  `Constellation`, `Assemble`, `Skeleton`, the status line of `SourcesFlyIn`); progress is `role="progressbar"` with `aria-valuenow` and an
+  `aria-valuetext` with the same words (`LogoProgress`, `ModelWarmupMeter`); `ThinkingShimmer` is real text; the marks themselves are
+  `aria-hidden`. A busy `Button` keeps `aria-busy` and `disabled`; a streaming answer keeps `aria-busy`. The CPU cells of the warm-up meter
+  are hatched and the legend names both devices.
+- **Reduced motion.** Under `prefers-reduced-motion` (`html.ci-rm`, set before the first paint) and inside any `.is-reduced` (every
+  component has `Reduced`): A1 a slow brightness wave, A2 the static mark, A3 the dot dims and returns, A4 the dot stays home, A5 and A6
+  the finished mark, B1 plain text, B2 the cards simply appear, B3 the graph fully drawn, B4 a still caret, B5 and B6 still lines, B7 no
+  flash, B8 no easing (progress keeps updating), B9 a still ring without the glow. Without scripts, `base.css` stops all animation under
+  the media query (animations end at once and transitions are turned off: `transition-duration: 0s`, not a very short duration,
+  so a style change shows in the same frame).
+- **Performance.** Transform and opacity where the effect allows (the sheen, the cards, the dot); the stroke animations repaint a few SVG
+  paths; B9 repaints a ring and a blurred glow every frame and is limited to one long task. No animation changes layout (the aura is drawn
+  outside the content box, the model card's row keeps its height). `js/motion.js` marks off-screen `.ci-motion` roots (IntersectionObserver)
+  and the hidden tab: their CSS animations pause and SMIL timelines are paused. Looping parts of one animation share one period (staggered
+  delays inside the same period), so they never drift apart; progress follows real values, never a demo loop.
+- **Right to left.** The marks are never mirrored; the shimmer and the skeleton sheen run in the reading direction, the constellation is
+  mirrored, source line ranges stay left to right.
+- **Brand.** Moving parts of the mark is an accepted exception for loading states only (`docs/brand/README.md`, "Loading animations");
+  the static logo never animates.
 
 ## Actions and labels {#actions-and-labels}
 
@@ -223,7 +272,7 @@ with `sandbox` (no scripts, no same-origin access).
   and return it on close.
 - **Names.** Icon-only buttons require `AriaLabel` (the component throws otherwise); copy buttons name what they copy.
 - **Live regions.** Toasts use a polite status region (errors: an assertive alert region, kept until dismissed); long-running work shows
-  a determinate progress bar when it is measurable.
+  determinate progress when it is measurable (`LogoProgress`), loading states their animation with words ([Motion](#motion)).
 - **Secrets and paths.** Secrets are shown once (API key creation) and never again; server paths are shown only to administrators.
 - **Localization.** All text comes from the resource files; the completeness test fails on hard-coded English in markup (see
   [Localization](./localization.md)).
@@ -237,9 +286,12 @@ with `sandbox` (no scripts, no same-origin access).
 
 ## Tests {#tests}
 
-- bUnit (`tests/ContextIndex.Web.Tests`): component behaviour (`UiComponentTests`, `SharedComponentTests`), form validation
+- bUnit (`tests/ContextIndex.Web.Tests`): component behaviour (`UiComponentTests`, `SharedComponentTests`, the motion catalogue in
+  `MotionComponentTests`), form validation
   (`FormValidationUiTests`), pages, global search (`GlobalSearchUiTests`), localization.
-- Playwright (`tests/ContextIndex.E2ETests`): role and label locators and `data-testid` attributes; `ResponsiveAndAccessibilityTests`
+- Playwright (`tests/ContextIndex.E2ETests`): role and label locators and `data-testid` attributes; `MotionTests` records which
+  animation each state shows (the `data-motion` attribute of every component) and checks the reduced versions and the off-screen pause;
+  `ResponsiveAndAccessibilityTests`
   checks a 390 px viewport for horizontal overflow and runs structural accessibility checks (names, labels, landmarks, ARIA references,
   duplicate ids) on the main pages; `ContentSecurityPolicyTests` checks the policy in a real browser.
 

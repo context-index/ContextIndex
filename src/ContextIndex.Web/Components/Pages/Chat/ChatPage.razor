@@ -82,7 +82,7 @@
                         }
                         else
                         {
-                            <Skeleton Lines="5" />
+                            <IndexScan Block="true" Size="40" />
                         }
                     }
                     else
@@ -211,7 +211,7 @@
                             }
                             @if (generating && pending is not null)
                             {
-                                <ChatAnswer Message="pending" Streaming="true" StreamingText="@streamingText" StreamingPhase="@PhaseText" BasePath="@AnswerPath" ProjectNames="projectNames"
+                                <ChatAnswer Message="pending" Streaming="true" StreamingText="@streamingText" StreamingPhase="@PhaseText" StreamingState="@phase" BasePath="@AnswerPath" ProjectNames="projectNames"
                                             ModelName="@ModelNameOf(pending.Model)" StreamingReasoning="@streamingReasoning" ReasoningActive="@reasoningActive" IsAdministrator="@IsAdministrator"
                                             StreamingDetail="@QueueDetail"
                                             OnOpenSources="id => OpenSources(0, id)" />
@@ -329,7 +329,7 @@
                             <span id="chat-composer-summary" class="ci-chat-answering" data-testid="chat-composer-summary"><Icon Path="@ModeIcon" Size="12" StrokeWidth="2" />@ModeSummary</span>
                             @if (SelectedOption is { } current)
                             {
-                                <ChatModelChip Model="current" ThinkOn="ThinkOn" />
+                                <ChatModelChip Model="current" ThinkOn="ThinkOn" Busy="generating" />
                                 var load = LoadOf(current);
                                 <ModelStateChip State="@load?.State" Running="@(load?.Running ?? 0)" Queued="@(load?.Queued ?? 0)" MaxParallel="@(load?.MaxParallel ?? 1)" Compact="true" />
                             }

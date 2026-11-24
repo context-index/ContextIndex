@@ -149,6 +149,20 @@ public sealed class FileFilterTests
     }
 
     [Fact]
+    public void Revision_five_adds_the_haskell_and_julia_extensions_once()
+    {
+        Assert.Contains(".hs", new SystemSettings().CodeExtensions);
+        Assert.Contains(".jl", new SystemSettings().CodeExtensions);
+        var previous = new SystemSettings().CodeExtensions.Where(e => e is not (".hs" or ".jl")).Append(".custom").ToList();
+        var upgraded = new SystemSettings { DefaultsRevision = 4, CodeExtensions = [.. previous] }.UpgradeDefaults();
+        Assert.Equal(SystemSettings.CurrentDefaultsRevision, upgraded.DefaultsRevision);
+        Assert.Equal([.. previous, ".hs", ".jl"], upgraded.CodeExtensions);
+        // Saved by this version without them (an administrator removed them): kept as it is.
+        var saved = new SystemSettings { DefaultsRevision = 5, CodeExtensions = [.. previous] }.UpgradeDefaults();
+        Assert.Equal(previous, saved.CodeExtensions);
+    }
+
+    [Fact]
     public void Folder_extensions_override_defaults_and_are_normalized()
     {
         var filter = Filter(SourceKind.Code, f => f.IncludeExtensions.AddRange(["MD", ".Txt"]));

@@ -7,6 +7,13 @@ public interface ISettingsStore
 {
     Task<SystemSettings> GetAsync(CancellationToken cancellationToken = default);
     Task SaveAsync(SystemSettings settings, string? actor, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Saves the settings; <paramref name="confirmAuditCleanup"/> is the second confirmation that turning on (or shortening) the
+    /// automatic deletion of audit entries needs (without it such a change is refused with a validation error on AuditRetentionDays).
+    /// </summary>
+    Task SaveAsync(SystemSettings settings, string? actor, bool confirmAuditCleanup, CancellationToken cancellationToken = default) =>
+        SaveAsync(settings, actor, cancellationToken);
 }
 
 /// <summary>Embedding model profiles (global default + per-project overrides).</summary>

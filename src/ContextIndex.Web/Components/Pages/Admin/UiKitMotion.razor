@@ -1,0 +1,61 @@
+@inject IStringLocalizer<SharedResource> L
+@* The motion catalogue of the UI kit (docs/design-system.md#motion): every animation with its one meaning, live and in its reduced-motion
+   version. Sample names are file names and model sizes, not UI text. *@
+<Section Title="@L["KitMotion"]" Description="@L["KitMotionHint"]" data-testid="kit-motion">
+    <div class="ci-kit-motion">
+        @foreach (var reduced in new[] { false, true })
+        {
+            <div class="ci-kit-motion-col" data-reduced="@(reduced ? "true" : "false")">
+                @if (reduced)
+                {
+                    <p class="ci-kit-motion-head">@L["KitMotionReduced"]</p>
+                }
+                <div class="ci-kit-motion-row" data-motion-id="A1"><span class="ci-kit-motion-name"><b class="ci-mono">A1</b> @L["KitMotionA1"]</span>
+                    <IndexScan Size="40" Reduced="reduced" TestId="kit-a1" /><IndexScan Size="16" Reduced="reduced" TestId="kit-a1-small" /></div>
+                <div class="ci-kit-motion-row" data-motion-id="A2"><span class="ci-kit-motion-name"><b class="ci-mono">A2</b> @L["KitMotionA2"]</span>
+                    <FrameSweep Size="40" Reduced="reduced" /><Button Variant="ButtonVariant.Primary" Loading="true" Class="@(reduced ? "is-reduced" : null)">@L["Save"]</Button></div>
+                <div class="ci-kit-motion-row" data-motion-id="A3"><span class="ci-kit-motion-name"><b class="ci-mono">A3</b> @L["KitMotionA3"]</span>
+                    <Breathe Size="40" Reduced="reduced" /><Breathe Label="@L["WatchActive"]" Reduced="reduced" /></div>
+                <div class="ci-kit-motion-row" data-motion-id="A4"><span class="ci-kit-motion-name"><b class="ci-mono">A4</b> @L["KitMotionA4"]</span>
+                    <Orbit Size="40" Reduced="reduced" /><Orbit Label="@L["StatusIndexing"]" Reduced="reduced" /></div>
+                <div class="ci-kit-motion-row" data-motion-id="A5"><span class="ci-kit-motion-name"><b class="ci-mono">A5</b> @L["KitMotionA5"]</span>
+                    <SparkMorph Size="40" Loop="true" Reduced="reduced" /><SparkMorph Size="16" Loop="true" Reduced="reduced" /></div>
+                <div class="ci-kit-motion-row" data-motion-id="A6"><span class="ci-kit-motion-name"><b class="ci-mono">A6</b> @L["KitMotionA6"]</span>
+                    <Assemble Size="56" Reduced="reduced" ShowLabel="false" TestId="kit-a6" /></div>
+                <div class="ci-kit-motion-row" data-motion-id="B1"><span class="ci-kit-motion-name"><b class="ci-mono">B1</b> @L["KitMotionB1"]</span>
+                    <ThinkingShimmer Text="@L["ChatPhaseThinking"]" Reduced="reduced" /></div>
+                <div class="ci-kit-motion-row" data-motion-id="B2"><span class="ci-kit-motion-name"><b class="ci-mono">B2</b> @L["KitMotionB2"]</span>
+                    <SourcesFlyIn Status="@L["ChatPhaseReading", SampleSources.Count]" Sources="SampleSources" Reduced="reduced" /></div>
+                <div class="ci-kit-motion-row" data-motion-id="B3"><span class="ci-kit-motion-name"><b class="ci-mono">B3</b> @L["KitMotionB3"]</span>
+                    <Constellation Reduced="reduced" TestId="kit-b3" /></div>
+                <div class="ci-kit-motion-row" data-motion-id="B4"><span class="ci-kit-motion-name"><b class="ci-mono">B4</b> @L["KitMotionB4"]</span>
+                    <p class="ci-m0 @(reduced ? "is-reduced" : null)">@L["CentralPathsText"]<StreamCaret Reduced="reduced" /></p></div>
+                <div class="ci-kit-motion-row" data-motion-id="B5"><span class="ci-kit-motion-name"><b class="ci-mono">B5</b> @L["KitMotionB5"]</span>
+                    <Skeleton Lines="3" Reduced="reduced" /></div>
+                <div class="ci-kit-motion-row" data-motion-id="B6"><span class="ci-kit-motion-name"><b class="ci-mono">B6</b> @L["KitMotionB6"]</span>
+                    <TypingIndicator Bubble="true" Reduced="reduced" /><TypingIndicator Size="14" Reduced="reduced" /></div>
+                <div class="ci-kit-motion-row" data-motion-id="B7"><span class="ci-kit-motion-name"><b class="ci-mono">B7</b> @L["KitMotionB7"]</span>
+                    <ModelWarmupMeter TotalLayers="36" GpuLayers="28" Loaded="0.61" Percent="58" Label="@L["ModelLoadLabel"]" Reduced="reduced" Steps="SampleSteps" /></div>
+                <div class="ci-kit-motion-row" data-motion-id="B8"><span class="ci-kit-motion-name"><b class="ci-mono">B8</b> @L["KitMotionB8"]</span>
+                    <LogoProgress Value="64" Title="@L["DownloadProgress"]" Detail="@SampleBytes" Reduced="reduced" />
+                    <LogoProgress Value="64" Compact="true" Title="@L["ModelLoadLabel"]" Reduced="reduced" /></div>
+                <div class="ci-kit-motion-row" data-motion-id="B9"><span class="ci-kit-motion-name"><b class="ci-mono">B9</b> @L["KitMotionB9"]</span>
+                    <AuraBorder Active="true" Delay="0" Reduced="reduced"><p class="ci-m0">@L["ChatPhaseTools"]</p></AuraBorder></div>
+            </div>
+        }
+    </div>
+</Section>
+
+@code {
+    private static readonly IReadOnlyList<MotionSource> SampleSources =
+    [
+        new("P1", "FileWatcher.cs", "88–131"), new("P2", "ChunkStore.cs", "12–40"), new("P3", "ARCHITECTURE.md", "7–19"),
+    ];
+
+    private const string SampleBytes = "412 MB / 640 MB";
+
+    private IReadOnlyList<WarmupStep> SampleSteps =>
+    [
+        new(L["WarmupStepGpu"], WarmupStepState.Current), new(L["WarmupStepContext"], WarmupStepState.Pending), new(L["WarmupStepSelfTest"], WarmupStepState.Pending),
+    ];
+}

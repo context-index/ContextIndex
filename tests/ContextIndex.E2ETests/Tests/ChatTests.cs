@@ -594,7 +594,7 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
 
         // Ctrl+K opens the global search and Escape closes it.
         await input.FocusAsync();
-        await Page.Keyboard.PressAsync("Control+K");
+        await Page.Keyboard.PressAsync("ControlOrMeta+K");
         await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Search everything" })).ToBeFocusedAsync();
         await Page.Keyboard.PressAsync("Escape");
         await input.FocusAsync();
@@ -609,7 +609,7 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         await Page.EvaluateAsync("t => window.ci.theme.set(t)", "dark");
         await Expect(input).ToHaveValueAsync("A draft question");
         await input.FocusAsync();
-        await Page.Keyboard.PressAsync("Control+A");
+        await Page.Keyboard.PressAsync("ControlOrMeta+A");
         await Page.Keyboard.PressAsync("Backspace");
         await ExpectEmptyComposerAsync("after the language switch with a draft, cleared", "rtl");
         await ChooseDirectionAsync("ltr");

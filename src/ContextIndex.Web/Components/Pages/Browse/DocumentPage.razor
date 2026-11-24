@@ -11,7 +11,7 @@
 @if (loading && document is null)
 {
     <PageHeader Title="@L["Document"]" />
-    <Card><Skeleton Lines="12" /></Card>
+    <Card><IndexScan Block="true" Size="40" /></Card>
 }
 else if (document is null)
 {
@@ -57,7 +57,7 @@ else
             }
             @if (loading)
             {
-                <ProgressBar Label="@L["Loading"]" />
+                <IndexScan Size="20" />
             }
         </div>
         <aside class="ci-sticky-aside" aria-label="@L["Details"]">

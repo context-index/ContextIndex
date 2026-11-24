@@ -380,7 +380,10 @@ public sealed class PluginPackageTests : IAsyncLifetime
         var revoke = await admin.DeleteAsync($"/api/v1/admin/plugins/approvals/{plugin.GetProperty("sha256").GetString()}", Ct);
         Assert.Equal(HttpStatusCode.OK, revoke.StatusCode);
         Assert.DoesNotContain(Analyzers(), a => a.Id == "lines");
-        var pending = Assert.Single(await WaitForUnloadAsync());
+        // One pass of the runtime's collections (as the plugins page runs them), not WaitForUnloadAsync: waiting for an unload that cannot
+        // happen ran 50 passes - 150 forced full garbage collections, each stopping every thread of the shared test process (the other
+        // tests' servers froze for half a minute on CI and requests timed out).
+        var pending = Assert.Single(Runtime.PendingUnloads(collect: true));
         Assert.Equal(id, pending.PluginId);
         Assert.Contains((await OverviewAsync()).GetProperty("pendingUnloads").EnumerateArray(), u => u.GetProperty("pluginId").GetString() == id);
     }
@@ -571,8 +574,10 @@ public sealed class PluginPackageTests : IAsyncLifetime
         Assert.Equal(PluginLicenseStates.Missing, removed.GetProperty("status").GetProperty("state").GetString());
         Assert.Equal(IndexRunStatus.Succeeded, (await factory.IndexAsync("specs")).Status);
         Assert.Equal(["Pay by card"], await EntitiesAsync("specs", "Pay by card"));
-        var actions = (await factory.AuditAsync("plugin.license.")).Select(a => a.Action).ToList();
-        Assert.Equal(3, actions.Count(a => a == "plugin.license.uploaded"));
-        Assert.Contains("plugin.license.removed", actions);
+        var entries = await factory.AuditAsync("plugin.license.");
+        Assert.Equal(3, entries.Count(a => a.Action == "plugin.license.uploaded" && a.Success));
+        // The refused upload (the license of another plugin) is recorded as a failure with its reason.
+        Assert.Contains(entries, a => a.Action == "plugin.license.uploaded" && !a.Success && !string.IsNullOrEmpty(a.Details));
+        Assert.Contains(entries, a => a.Action == "plugin.license.removed");
     }
 }

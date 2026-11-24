@@ -1,0 +1,44 @@
+@inject IStringLocalizer<SharedResource> L
+@* A1 Index scan (css/motion.css, docs/design-system.md#motion) - generic loading: pages, sections, the first load after sign-in. The mark's three
+   index lines draw in one after another over a faint copy of themselves; frame and dot never move (one line at 32 px and below). A polite
+   status region with its text (visible, or for screen readers only): the meaning never depends on the motion. Reduced motion: a slow
+   brightness wave instead of the drawing. Block: centred in the space of the content that loads. *@
+<div class="ci-motion ci-scan @(Block ? "is-block" : null) @(Reduced ? "is-reduced" : null) @Class" role="status" aria-live="polite"
+     data-motion="index-scan" data-testid="@TestId" @attributes="AdditionalAttributes">
+    <svg class="ci-mo-svg" width="@Size" height="@Size" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        @if (MarkGeometry.IsSimplified(Size))
+        {
+            <path class="ci-mo-f" stroke-width="8" d="@MarkGeometry.FrameSmall" />
+            <path class="ci-mo-l g" stroke-width="7" d="@MarkGeometry.LineSmall" />
+            <path class="ci-mo-l k k1" stroke-width="7" pathLength="100" d="@MarkGeometry.LineSmall" />
+            <circle class="ci-mo-d" cx="50" cy="32" r="5.5" />
+        }
+        else
+        {
+            <path class="ci-mo-f" stroke-width="6" d="@MarkGeometry.Frame" />
+            <path class="ci-mo-l g" stroke-width="4" d="@string.Concat(MarkGeometry.Lines)" />
+            @for (var i = 0; i < MarkGeometry.Lines.Count; i++)
+            {
+                <path class="@($"ci-mo-l k k{i + 1}")" stroke-width="4" pathLength="100" d="@MarkGeometry.Lines[i]" />
+            }
+            <circle class="ci-mo-d" cx="43" cy="40" r="3.6" />
+        }
+    </svg>
+    <span class="@(ShowLabel ? "ci-mo-label" : "visually-hidden")">@(Label ?? L["Loading"])</span>
+</div>
+
+@code {
+    /// <summary>Size of the mark in pixels (32 and below: the simplified geometry).</summary>
+    [Parameter] public int Size { get; set; } = 24;
+    /// <summary>What is loading; default "Loading…".</summary>
+    [Parameter] public string? Label { get; set; }
+    /// <summary>Shows the text next to (or, with <see cref="Block"/>, below) the mark; otherwise it is for screen readers only.</summary>
+    [Parameter] public bool ShowLabel { get; set; } = true;
+    /// <summary>Centred block in the space of the content that loads (pages, cards, panels).</summary>
+    [Parameter] public bool Block { get; set; }
+    /// <summary>Always the reduced-motion version (it also applies when the system asks for reduced motion).</summary>
+    [Parameter] public bool Reduced { get; set; }
+    [Parameter] public string? TestId { get; set; } = "loading";
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

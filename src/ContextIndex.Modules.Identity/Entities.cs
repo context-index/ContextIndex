@@ -14,6 +14,54 @@ public sealed class ApplicationUser : IdentityUser
     /// <summary>External identity provider scheme (null for local accounts).</summary>
     public string? ExternalProvider { get; set; }
     public string? ExternalSubject { get; set; }
+    /// <summary>
+    /// The user has to save a new set of recovery codes before using the application (new users, codes regenerated or credentials reset
+    /// by an administrator, local accounts that existed before recovery codes). Only for local accounts.
+    /// </summary>
+    public bool RecoveryCodesRequired { get; set; }
+    /// <summary>
+    /// Devices remembered for the second sign-in step before this time are no longer trusted (set when the user forgets their remembered
+    /// devices or removes a second factor, and when an administrator resets the sign-in methods). Null: every remembered device within the
+    /// administrator's period is trusted.
+    /// </summary>
+    public DateTimeOffset? RememberedDevicesValidFrom { get; set; }
+}
+
+/// <summary>
+/// A sign-in method of a local account other than its password and its passkeys (passkeys are Identity's <c>AspNetUserPasskeys</c>): an
+/// authenticator app (<see cref="SignInMethodKinds.Totp"/>, the key encrypted with Data Protection), e-mail codes or SMS codes (the verified
+/// address or phone number in <see cref="Target"/>).
+/// </summary>
+public sealed class UserSignInMethod
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string UserId { get; set; } = "";
+    /// <summary><see cref="SignInMethodKinds.Totp"/>, <see cref="SignInMethodKinds.Email"/> or <see cref="SignInMethodKinds.Sms"/>.</summary>
+    public string Kind { get; set; } = "";
+    /// <summary>Name the user gave the method ("Phone", "Work laptop"), at most 64 characters.</summary>
+    public string Name { get; set; } = "";
+    /// <summary>The authenticator key, encrypted with the installation's Data Protection key ring (TOTP only).</summary>
+    public string? ProtectedSecret { get; set; }
+    /// <summary>The verified e-mail address or phone number (E.164) the codes are sent to.</summary>
+    public string? Target { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? LastUsedAt { get; set; }
+    /// <summary>The last accepted TOTP time step: a code is accepted once (no replay within its validity).</summary>
+    public long LastTimeStep { get; set; }
+}
+
+/// <summary>
+/// One-time recovery code of a local account (resets a forgotten password offline). Only a password hash of the code is stored; the
+/// codes of one set share <see cref="BatchId"/>.
+/// </summary>
+public sealed class RecoveryCode
+{
+    public long Id { get; set; }
+    public string UserId { get; set; } = "";
+    public string Hash { get; set; } = "";
+    public string BatchId { get; set; } = "";
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? UsedAt { get; set; }
 }
 
 public enum PrincipalType { User = 0, Role = 1, Group = 2 }
@@ -63,6 +111,10 @@ public interface IIdentityDb
     DbSet<IdentityUserRole<string>> UserRoles { get; }
     DbSet<ProjectPermission> ProjectPermissions { get; }
     DbSet<ApiKey> ApiKeys { get; }
+    DbSet<RecoveryCode> RecoveryCodes { get; }
+    DbSet<UserSignInMethod> SignInMethods { get; }
+    DbSet<IdentityUserPasskey<string>> UserPasskeys { get; }
+    DbSet<ContextIndex.Core.Settings.SettingEntry> Settings { get; }
     DbSet<AuditEvent> AuditEvents { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

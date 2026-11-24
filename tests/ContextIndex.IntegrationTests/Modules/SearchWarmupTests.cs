@@ -83,7 +83,7 @@ public sealed class SearchWarmupTests
         var large = await warmup.WarmUpAsync(SearchWarmUpMode.Auto, Ct);
         Assert.Equal((1, 1, 0, 1), (large.Projects, large.Models, large.SkippedModels, large.VectorCaches));
         var provider = await host.Services.GetRequiredService<ContextIndex.Core.Settings.IEmbeddingService>().GetProviderForProjectAsync("warm-model", Ct);
-        Assert.NotEqual("not loaded", Assert.IsType<ContextIndex.Infrastructure.Embeddings.OnnxEmbeddingProvider>(provider).ExecutionStatus);
+        Assert.NotEqual("not loaded", Assert.IsType<ContextIndex.Infrastructure.Embeddings.OnnxEmbeddingProvider>(Assert.IsType<ContextIndex.Infrastructure.Embeddings.MeteredEmbeddingProvider>(provider).Inner).ExecutionStatus);
     }
 
     [Theory]

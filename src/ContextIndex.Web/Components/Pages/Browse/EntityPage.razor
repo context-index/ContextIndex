@@ -19,7 +19,7 @@
 else if (loading && details is null)
 {
     <PageHeader Title="@Key" />
-    <Card><Skeleton Lines="8" /></Card>
+    <Card><IndexScan Block="true" Size="40" /></Card>
 }
 else if (candidates is not null)
 {
@@ -146,7 +146,7 @@ else
             </Card>
             @if (tracing && trace is null)
             {
-                <Card><Skeleton Lines="5" /></Card>
+                <Card><Constellation /></Card>
             }
             @if (trace is not null)
             {
@@ -208,7 +208,7 @@ else
             </Card>
             @if (analyzing && impact is null)
             {
-                <Card><Skeleton Lines="5" /></Card>
+                <Card><Constellation /></Card>
             }
             @if (impact is not null)
             {
@@ -222,7 +222,7 @@ else
             </Card>
             @if (drawing && diagram is null)
             {
-                <Card><Skeleton Lines="8" /></Card>
+                <Card><Constellation /></Card>
             }
             @if (diagram is not null)
             {

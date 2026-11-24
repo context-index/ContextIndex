@@ -198,7 +198,7 @@ public static class ApiEndpoints
                 project.EmbeddingProfileId = await embeddingModels.ResolveSelectionAsync(scope, project.EmbeddingProfileId, embeddingModel, http.RequestAborted);
                 var created = await service.CreateAsync(scope, project, request, http.RequestAborted);
                 return Results.Created($"/api/v1/manage/projects/{created.Id}", created);
-            }).RequireAuthorization(Policies.Administrator).WithSummary("Create a project and its knowledge database.")
+            }).Audited("project.created").RequireAuthorization(Policies.Administrator).WithSummary("Create a project and its knowledge database.")
             .WithDescription("storage=sqlite|postgresql|shared selects the database (default: the installation default). When PostgreSQL cannot provision " +
                              "the database, nothing is created and 409 storage-unavailable lists the reasons; repeat with storage=sqlite&fallbackConfirmed=true " +
                              "(and fallbackReason) to use SQLite instead. The fallback is audited and recorded on the project. Embedding model: embeddingProfileId " +
@@ -217,7 +217,7 @@ public static class ApiEndpoints
                     project.EmbeddingProfileId = await embeddingModels.ResolveSelectionAsync(scope, null, embeddingModel, http.RequestAborted);
                 }
                 return Results.Ok(await service.UpdateAsync(scope, project, http.RequestAborted));
-            }).WithSummary("Update a project (settings, folders, links).")
+            }).Audited("project.updated").WithSummary("Update a project (settings, folders, links).")
             .WithDescription("embeddingProfileId selects the project's embedding profile (null: the system default). embeddingModel=<catalog model id> " +
                              "assigns an installed catalog model instead; creating its preset profile (when no profile uses the model) needs an administrator.")
             .Produces<Project>();
@@ -225,7 +225,7 @@ public static class ApiEndpoints
             {
                 await service.DeleteAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
                 return Results.NoContent();
-            }).RequireAuthorization(Policies.Administrator).WithSummary("Delete a project and its index data (source files are never touched).").Produces(StatusCodes.Status204NoContent);
+            }).Audited("project.deleted").RequireAuthorization(Policies.Administrator).WithSummary("Delete a project and its index data (source files are never touched).").Produces(StatusCodes.Status204NoContent);
         projects.MapPost("/{id}/index", async (HttpContext http, IIndexingCoordinator coordinator, string id, IndexRequest? request) =>
             {
                 var scope = await http.GetAccessScopeAsync();
@@ -233,7 +233,7 @@ public static class ApiEndpoints
                 var run = await coordinator.EnqueueAsync(id, IndexTrigger.Api, request?.FullRebuild ?? false, scope.DisplayName, http.RequestAborted);
                 // The run's status and live progress: the indexing run endpoint of the monitoring API (like retry-failed).
                 return Results.Accepted(IndexRunLocation(run.Id), IndexRunSummary.From(run));
-            }).WithSummary("Queue an indexing run.")
+            }).Audited("indexing.run-queued").WithSummary("Queue an indexing run.")
             .WithDescription("The Location header points to GET /api/v1/monitoring/indexing/runs/{runId}: the run's status, timings and live progress.")
             .Produces<IndexRunSummary>(StatusCodes.Status202Accepted);
         projects.MapGet("/{id}/git", async (HttpContext http, ProjectService service, IGitInspector git, string id) =>
@@ -256,7 +256,7 @@ public static class ApiEndpoints
                 var projectId = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(runsDb.IndexRuns.Where(r => r.Id == runId).Select(r => r.ProjectId), http.RequestAborted) ?? throw new NotFoundException("Run not found.");
                 if (!scope.CanManage(projectId)) return Results.Problem("You cannot manage this project.", statusCode: 403);
                 return await coordinator.CancelAsync(runId, http.RequestAborted) ? Results.Accepted() : Results.Problem("The run is not running or queued.", statusCode: 409);
-            }).WithSummary("Cancel a queued or running indexing run.").Produces(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
+            }).Audited("indexing.run-cancelled").WithSummary("Cancel a queued or running indexing run.").Produces(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
         runs.MapGet("/diagnostics", async (HttpContext http, IndexStatusService status, string? projectId, Guid? runId, string? severity, int? offset, int? limit) =>
             {
                 var (items, total) = await status.GetDiagnosticsAsync(await http.GetAccessScopeAsync(), projectId, runId, severity, offset ?? 0, limit ?? 100,
@@ -272,21 +272,23 @@ public static class ApiEndpoints
             {
                 var created = await service.CreateAsync(await http.GetAccessScopeAsync(), request.Name, request.ProjectIds, request.ExpiresInDays, null, http.RequestAborted);
                 return Results.Ok(new CreatedApiKeyResponse(created.Key.Id, created.Key.Name, created.Key.Prefix, created.Secret, created.Key.ExpiresAt, created.Key.ProjectIds));
-            }).WithSummary("Create a read-only API key. The secret is returned once.").Produces<CreatedApiKeyResponse>();
+            }).Audited("apikey.created").WithSummary("Create a read-only API key. The secret is returned once.").Produces<CreatedApiKeyResponse>();
         keys.MapDelete("/{id:guid}", async (HttpContext http, ApiKeyService service, Guid id) =>
             {
                 await service.RevokeAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
                 return Results.NoContent();
-            }).WithSummary("Revoke an API key immediately.").Produces(StatusCodes.Status204NoContent);
+            }).Audited("apikey.revoked").WithSummary("Revoke an API key immediately.").Produces(StatusCodes.Status204NoContent);
 
         var admin = api.MapGroup("/admin").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>().WithTags("Administration");
         admin.MapGet("/settings", async (ISettingsStore settings) => Results.Ok(await settings.GetAsync()))
             .WithSummary("System settings.").Produces<SystemSettings>();
-        admin.MapPut("/settings", async (HttpContext http, ISettingsStore settings, SystemSettings value) =>
+        admin.MapPut("/settings", async (HttpContext http, ISettingsStore settings, SystemSettings value, [FromQuery] bool? confirmAuditCleanup) =>
             {
-                await settings.SaveAsync(value, (await http.GetAccessScopeAsync()).DisplayName, http.RequestAborted);
+                await settings.SaveAsync(value, (await http.GetAccessScopeAsync()).DisplayName, confirmAuditCleanup ?? false, http.RequestAborted);
                 return Results.Ok(value);
-            }).WithSummary("Replace the system settings (validated, audited).").Produces<SystemSettings>();
+            }).Audited("settings.updated", "system").WithSummary("Replace the system settings (validated, audited).")
+            .WithDescription("AuditRetentionDays: 0 (the default) keeps audit entries forever. Turning their automatic deletion on, or shortening it, needs " +
+                             "the second confirmation confirmAuditCleanup=true (without it: 400 on AuditRetentionDays); the change and every cleanup are audited.").Produces<SystemSettings>();
         admin.MapGet("/embedding-profiles", async (IEmbeddingProfileStore profiles) => Results.Ok(await profiles.ListAsync()))
             .WithSummary("Embedding model profiles.").Produces<IReadOnlyList<EmbeddingProfile>>();
         admin.MapPut("/embedding-profiles/{id}", async (HttpContext http, IEmbeddingProfileStore profiles, IEmbeddingService embeddings, IAuditLog audit, string id, EmbeddingProfile profile) =>
@@ -302,7 +304,7 @@ public static class ApiEndpoints
                     Target = id, Details = ConfigurationAudit.DescribeChanges(previous, profile) ?? "no changes",
                 }, http.RequestAborted);
                 return Results.Ok(profile);
-            }).WithSummary("Create or update an embedding profile (audited).").Produces<EmbeddingProfile>();
+            }).Audited("embedding-profile.updated").WithSummary("Create or update an embedding profile (audited).").Produces<EmbeddingProfile>();
         admin.MapGet("/project-embeddings", async (HttpContext http, ProjectEmbeddingService service, string? search) =>
                 Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), search, http.RequestAborted)))
             .WithSummary("Embedding model choices and the embedding model of every project (profile, default marker, dimensions, embedded/total/pending chunks, last indexing).")
@@ -315,7 +317,7 @@ public static class ApiEndpoints
             .Produces<ProjectEmbeddingChangePreview>();
         admin.MapPost("/project-embeddings/change", async (HttpContext http, ProjectEmbeddingService service, ProjectEmbeddingChangeRequest request) =>
                 Results.Ok(await service.ChangeAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
-            .WithSummary("Change the embedding model of selected or all projects (audited; queues re-embedding runs).")
+            .Audited("project.embedding-bulk-changed").WithSummary("Change the embedding model of selected or all projects (audited; queues re-embedding runs).")
             .WithDescription("Exactly one target: profileId, embeddingModel (catalog model id; its preset profile is created when needed) or useDefault=true. " +
                              "Projects: projectIds, or allProjects=true with confirmation=\"CHANGE ALL\" (keepOwnProfiles=true changes only projects that " +
                              "follow the default). reembed (default true) queues an indexing run per changed project with chunks lacking vectors of the new model; " +
@@ -348,7 +350,7 @@ public static class ApiEndpoints
                     http.RequestAborted);
                 return Results.Accepted();
             })
-            .WithSummary("Start downloading a built-in embedding model (models with license terms need acceptLicense=true; the acceptance is audited).")
+            .Audited("model.download-started").WithSummary("Start downloading a built-in embedding model (models with license terms need acceptLicense=true; the acceptance is audited).")
             .Produces(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
         admin.MapDelete("/models/{id}", async (HttpContext http, ModelDownloadService models, IAuditLog audit, string id) =>
@@ -362,7 +364,7 @@ public static class ApiEndpoints
                     http.RequestAborted);
                 return deleted ? Results.NoContent() : Results.Problem($"Model '{id}' is not installed.", statusCode: 404);
             })
-            .WithSummary("Delete the files of an installed built-in embedding model (audited). Stored vectors are kept until maintenance removes unused ones.")
+            .Audited("model.deleted").WithSummary("Delete the files of an installed built-in embedding model (audited). Stored vectors are kept until maintenance removes unused ones.")
             .Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
         admin.MapGet("/users", async (HttpContext http, UserService users) => Results.Ok(await users.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("Users with roles.").Produces<IReadOnlyList<UserSummary>>();
@@ -381,8 +383,39 @@ public static class ApiEndpoints
             })
             .WithSummary("Check a folder path (or a remote URL with gitMode=RemoteMirror) against the source policy without saving anything.")
             .Produces<SourcePathCheckResponse>();
-        admin.MapGet("/audit", async (IIdentityDb db, int? limit) => Results.Ok(await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(db.AuditEvents.OrderByDescending(a => a.Id).Take(Math.Clamp(limit ?? 200, 1, 2000)))))
-            .WithSummary("Audit log (newest first).").Produces<List<ContextIndex.Core.Auditing.AuditEvent>>();
+        admin.MapGet("/audit", async (HttpContext http, Infrastructure.Auditing.AuditLogQuery audit, int? limit, int? offset, string? actor, string? action,
+                string? area, string? channel, string? target, DateTimeOffset? from, DateTimeOffset? to, bool? failuresOnly) =>
+            {
+                var (total, items) = await audit.SearchAsync(AuditFilterOf(actor, action, area, channel, target, from, to, failuresOnly), offset ?? 0,
+                    Math.Clamp(limit ?? 200, 1, 2000), http.RequestAborted);
+                http.Response.Headers["X-Total-Count"] = total.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                return Results.Ok(items);
+            })
+            .WithSummary("Audit log (newest first), filterable by actor, action, area, channel, target and time.")
+            .WithDescription("actor, target: part of the text (case-insensitive; actor also matches the user id exactly); action: a catalog action " +
+                             "(also finds entries stored under its name before a rename) or part of a name; area: user, project, chat, ...; channel: " +
+                             "ui|api|mcp|cli|system; from/to: UTC (to exclusive); failuresOnly=true. X-Total-Count has the number of matches.")
+            .Produces<List<ContextIndex.Core.Auditing.AuditEvent>>();
+        admin.MapGet("/audit/export", async (HttpContext http, Infrastructure.Auditing.AuditLogQuery audit, IAuditLog log, string? format, string? actor,
+                string? action, string? area, string? channel, string? target, DateTimeOffset? from, DateTimeOffset? to, bool? failuresOnly) =>
+            {
+                var json = string.Equals(format, "json", StringComparison.OrdinalIgnoreCase);
+                if (!json && format is not null && !string.Equals(format, "csv", StringComparison.OrdinalIgnoreCase))
+                    return Results.Problem("format must be csv or json.", statusCode: StatusCodes.Status400BadRequest);
+                var filter = AuditFilterOf(actor, action, area, channel, target, from, to, failuresOnly);
+                var rows = await audit.ExportAsync(filter, http.RequestAborted);
+                // Exporting the audit log is itself audited (with the filter), after reading it.
+                await log.WriteAsync(new AuditEvent
+                {
+                    Action = "audit.exported", Target = "audit", Details = Infrastructure.Auditing.AuditLogQuery.Describe(filter, json ? "json" : "csv", rows.Count),
+                }, CancellationToken.None);
+                var stamp = DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture);
+                return json
+                    ? Results.File(System.Text.Encoding.UTF8.GetBytes(Infrastructure.Auditing.AuditLogQuery.ToJson(rows)), "application/json; charset=utf-8", $"contextindex-audit-{stamp}.json")
+                    : Results.File(System.Text.Encoding.UTF8.GetBytes(Infrastructure.Auditing.AuditLogQuery.ToCsv(rows)), "text/csv; charset=utf-8", $"contextindex-audit-{stamp}.csv");
+            }).Audited("audit.exported", "audit")
+            .WithSummary("Export the audit log as CSV (default) or JSON with the filters of GET /admin/audit (newest first, at most 100,000 entries; audited).")
+            .Produces(StatusCodes.Status200OK, contentType: "text/csv").Produces(StatusCodes.Status200OK, contentType: "application/json");
 
         var reports = api.MapGroup("/reports").WithTags("Reports");
         reports.MapGet("/statistics", async (HttpContext http, StatisticsService statistics, string? projectId, int? days) =>
@@ -396,11 +429,11 @@ public static class ApiEndpoints
                 http.Response.Headers.ContentSecurityPolicy = ReportService.HtmlContentSecurityPolicy;
                 return Results.Content(html, "text/html; charset=utf-8");
             })
-            .WithSummary("Summary report as HTML.").Produces<string>(StatusCodes.Status200OK, "text/html");
+            .Audited("reports.summary-exported", "html").WithSummary("Summary report as HTML.").Produces<string>(StatusCodes.Status200OK, "text/html");
         reports.MapGet("/summary.pdf", async (HttpContext http, ReportService reportsService, string? projectId, int? days) =>
             Results.File(await reportsService.BuildPdfAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted), "application/pdf",
                 $"contextindex-report-{DateTimeOffset.UtcNow:yyyyMMdd}.pdf"))
-            .WithSummary("Summary report as PDF.").Produces<byte[]>(StatusCodes.Status200OK, "application/pdf");
+            .Audited("reports.summary-exported", "pdf").WithSummary("Summary report as PDF.").Produces<byte[]>(StatusCodes.Status200OK, "application/pdf");
     }
 
     /// <summary>
@@ -423,6 +456,12 @@ public static class ApiEndpoints
     {
         Branch = branch, ApprovedOnly = approvedOnly ?? false, CommittedOnly = committedOnly ?? false, MinimumCertainty = minimumCertainty,
         IncludeInferred = includeInferred ?? false,
+    };
+
+    private static Infrastructure.Auditing.AuditFilter AuditFilterOf(string? actor, string? action, string? area, string? channel, string? target,
+        DateTimeOffset? from, DateTimeOffset? to, bool? failuresOnly) => new()
+    {
+        Actor = actor, Action = action, Area = area, Channel = channel, Target = target, From = from, To = to, FailuresOnly = failuresOnly ?? false,
     };
 
     /// <summary>The URL of an indexing run (status, timings, live progress): the Location of every response that queues a run.</summary>

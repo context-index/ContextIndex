@@ -103,7 +103,7 @@
             <div class="ci-gs-foot">
                 @if (pending.Count > 0 && Query.Length > 0)
                 {
-                    <span class="ci-gs-searching" data-testid="gs-searching"><span class="ci-gs-spinner" aria-hidden="true"></span>@L["GsSearching"]</span>
+                    <span class="ci-gs-searching" data-testid="gs-searching"><FrameSweep Size="14" />@L["GsSearching"]</span>
                 }
                 else if (Query.Length == 0 && (recent.Searches.Count > 0 || recent.Items.Count > 0))
                 {

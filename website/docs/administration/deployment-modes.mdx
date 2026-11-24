@@ -64,7 +64,7 @@ The usage and resource budgets on **Administration → Monitoring settings** sta
 |---|---|---|
 | Listening address | `http://127.0.0.1:5184` unless an address is configured (`urls`, `ASPNETCORE_URLS` or `Kestrel:Endpoints:Http:Url`). The server is never reachable from other computers by accident. | The configured addresses. |
 | Accepted host names | `localhost`, `127.0.0.1` and `[::1]` when `AllowedHosts` is empty or `*` (protection against DNS rebinding). | `AllowedHosts` as configured. |
-| First-run setup | No [setup token](../getting-started/first-run-setup#the-setup-token) for a direct request from the same machine. | The setup token is always required, also on the server itself. |
+| First-run setup | The [setup token](../getting-started/first-run-setup#the-setup-token) is required, also in a browser on the same machine. | The same. |
 | Failed sign-ins | Direct requests from the same machine never lock an account (the person at the keyboard cannot lock themselves out). Requests from other computers do. | 5 wrong passwords lock a local account for 15 minutes. |
 | Sign-in cookie | Sent over HTTP and HTTPS. | Marked *Secure* (HTTPS only), unless `ContextIndex:AllowInsecureHttp=true`. |
 | HSTS | No. | The `Strict-Transport-Security` header on HTTPS responses. |
@@ -153,8 +153,8 @@ The [diagnostics package](./monitoring#the-diagnostics-package) also lists confi
   `AllowedSourceRoots` set to the folder where the repositories are checked out. Add the users under
   [Users & Access](./users-and-access), or connect the company identity provider with [single sign-on](./single-sign-on).
 - **Docker.** The container image runs in Local mode and listens on port 8080 of the container (`ASPNETCORE_URLS=http://+:8080`).
-  Requests through a published port do not come from the container's own loopback address, so the first administrator needs the
-  setup token. For a team, set `ContextIndex__DeploymentMode=Central`. See [Docker](../installation/docker).
+  The first administrator needs the setup token from the container's log (`docker compose logs contextindex`), as every first-run
+  setup does. For a team, set `ContextIndex__DeploymentMode=Central`. See [Docker](../installation/docker).
 
 ## Related pages {#related-pages}
 

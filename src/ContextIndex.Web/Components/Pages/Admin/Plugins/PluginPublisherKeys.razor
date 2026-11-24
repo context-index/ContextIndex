@@ -10,7 +10,7 @@
     </Actions>
     <ChildContent>
         <div class="ci-stack ci-pkg-policy">
-            <Checkbox Switch="true" Value="@(Policy?.UnverifiedAllowed ?? false)" ValueChanged="SetPolicyAsync" Disabled="@(busy || Policy?.RequireTrustedSignature == true)"
+            <Checkbox Switch="true" Value="@PolicySwitch" ValueChanged="SetPolicyAsync" Disabled="@(busy || Policy?.RequireTrustedSignature == true)"
                       Label="@L["PluginPolicyAllowUnverified"]" Description="@L["PluginPolicyAllowUnverifiedHint"]" data-testid="plugin-policy-unverified" />
             @if (Policy?.RequireTrustedSignature == true)
             {
@@ -106,6 +106,12 @@
     [Parameter] public EventCallback OnChanged { get; set; }
 
     private bool busy;
+    /// <summary>
+    /// The switch's value while its change is confirmed and saved (null: the saved policy). Without it the re-renders during the save
+    /// (busy) showed the old policy again until the page had reloaded it, and a cancelled confirmation left the switch on.
+    /// </summary>
+    private bool? pendingPolicy;
+    private bool PolicySwitch => pendingPolicy ?? Policy?.UnverifiedAllowed ?? false;
     private bool addOpen;
     private string? name;
     private string? publicKey;
@@ -154,10 +160,18 @@
 
     private async Task SetPolicyAsync(bool allow)
     {
-        if (allow && !await Confirm.AskAsync(L["PluginPolicyAllowUnverified"], L["PluginPolicyConfirm"], L["PluginPolicyAllow"], L["Cancel"])) return;
-        busy = true;
-        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<PluginTrustStore>().SetPolicyAsync(scope, allow, ct)), L["PluginPolicySaved"]))
-            await OnChanged.InvokeAsync();
-        busy = false;
+        pendingPolicy = allow;
+        try
+        {
+            if (allow && !await Confirm.AskAsync(L["PluginPolicyAllowUnverified"], L["PluginPolicyConfirm"], L["PluginPolicyAllow"], L["Cancel"])) return;
+            busy = true;
+            if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<PluginTrustStore>().SetPolicyAsync(scope, allow, ct)), L["PluginPolicySaved"]))
+                await OnChanged.InvokeAsync();
+        }
+        finally
+        {
+            busy = false;
+            pendingPolicy = null;
+        }
     }
 }

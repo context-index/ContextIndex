@@ -77,6 +77,28 @@ PostgreSQL management database): keyword search there now tokenizes and ranks ex
 - **SQLite** databases record version 2 without any change and without a backup copy.
 - No extension besides pgvector is needed.
 
+### Analyzer changes: Tree-sitter {#tree-sitter-re-analysis}
+
+An upgrade with a new analyzer version re-analyzes the files of that analyzer at the next run of a project (the analyzer version is
+part of every document's fingerprint); nothing has to be done by hand, and entity keys stay the same, so links, saved searches and MCP
+clients keep working.
+
+- **Tree-sitter (first version):** TypeScript, JavaScript, Python, Java and Go files are analyzed with syntax trees, and their calls are
+  added to the graph ([Analyzers: Tree-sitter](../developer-guide/analyzers#tree-sitter)). The next run analyzes these files once more
+  and builds the call graph of each source folder; local functions that were wrongly reported at file level disappear. Nothing else is
+  re-analyzed.
+- **Tree-sitter for all languages** (analyzers `tree-sitter` and `tree-sitter-calls` 1.1.0, structural analyzer `code` 1.1.0): Rust,
+  PHP, Ruby, C, C++, Scala, shell scripts and the scripts of Vue and Svelte components are analyzed with syntax trees as well, and
+  Haskell (`.hs`) and Julia (`.jl`) are new languages. The next run of a project analyzes every code file once more, also those of the
+  languages that stay structural (Kotlin, Swift, PowerShell, Lua, ...: nested generics and annotation fixes); configuration files,
+  documentation, C#, SQL and Dart keep their fingerprint. Declarations that were found only because of line-pattern errors (inside
+  strings, local functions) disappear, and methods the patterns missed appear. Defaults revision 5 adds `.hs` and `.jl` to the stored
+  code extensions once (a list an administrator saved with this version is not changed again), so the next run of a code folder also
+  indexes its Haskell and Julia files. Release archives grow by about 4 to 5 MB packed per platform for the nine new grammars.
+- **To keep the previous analysis**, set `CONTEXTINDEX_TREE_SITTER=0` for the web host and the CLI (the next run then re-analyzes these
+  files once more, structurally). *Administration → Plugins → Supported languages* shows the level that applies
+  ([Plugins](../administration/plugins#supported-languages)).
+
 ## Direct installation with SQLite {#direct-installation-with-sqlite}
 
 This is the default local installation (Windows, Linux, macOS).

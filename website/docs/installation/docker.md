@@ -78,9 +78,11 @@ docker compose -f compose.release.yaml logs contextindex        # the one-time s
 ```
 
 Open **http://127.0.0.1:5184**. Requests reach the container through Docker's port mapping, so they never count as local: the
-first-run setup **always asks for the setup token**. Copy it from the log line
-`ContextIndex has no users yet. Complete the first-run setup in the browser. Setup from a non-local address requires this one-time token: …`.
-A new token is created at every start.
+first-run setup asks for the setup token, as every first-run setup does. Copy it from the framed banner or the log line
+`ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)`. It is valid for 30 minutes; a new
+token: <span class="ci-ui">Request a new token</span> on the setup page, or
+`docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (the previous token stops working). See
+[The setup token](../getting-started/first-run-setup#the-setup-token).
 
 Or create the administrator in the container, without the browser:
 
@@ -255,7 +257,8 @@ The CLI in the container (`docker compose exec contextindex contextindex …`) s
 | Symptom | Cause | Solution |
 |---|---|---|
 | `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` or `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | The variable is missing in `.env`. | Add it; the file must be next to the Compose files (or use `--env-file`). |
-| <span class="ci-msg">The setup token is invalid.</span> | The token is from an earlier start, or mistyped. | Copy it from the log of the current start. |
+| <span class="ci-msg">The setup token is invalid.</span> | The token was replaced by a newer one, or mistyped. | Copy the newest token from the log, or issue one: `docker compose $F exec contextindex contextindex setup-token --new`. |
+| <span class="ci-msg">The setup token has expired. Request a new one and enter it.</span> | The token is older than 30 minutes. | <span class="ci-ui">Request a new token</span> on the setup page and copy it from the log. |
 | `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` in the `postgres` log | The two passwords are equal. | Choose two different passwords, remove the volume (`docker volume rm <project>_contextindex-postgres`, only if it is new and empty) and start again. |
 | ContextIndex waits for `postgres` forever | The init script failed, so the health check never passes. | `docker compose $F logs postgres`; fix the variables; a failed initialization leaves an incomplete volume, remove it. |
 | Changing `CONTEXTINDEX_DB_PASSWORD` locks ContextIndex out | The role's password was set once at initialization. | Change it in PostgreSQL too: `ALTER ROLE contextindex PASSWORD '…'` (as `postgres`), then restart. |

@@ -128,8 +128,10 @@ When a newer release exists, the section <span class="ci-ui">Upgrading to …</s
    4. <span class="ci-ui">Point the service at the new folder and start it. The web host backs up and upgrades the database on start
       (PostgreSQL: run contextindex migrate --confirm-backup first).</span>
 
-   <span class="ci-ui">Verify the download</span> shows `sha256sum -c SHA256SUMS --ignore-missing` and
-   `gh attestation verify <archive> --repo <owner/name>`.
+   <span class="ci-ui">Verify the download</span> shows `sha256sum -c SHA256SUMS.txt --ignore-missing` and
+   `gh attestation verify <archive> --repo <owner/name>`. The page checks the SHA-256 against the release's `SHA256SUMS.txt` (and GitHub's
+   asset digest when reported); build provenance and the Sigstore signature of `SHA256SUMS.txt` are not verified by the server. The
+   `cosign verify-blob` command for the signature is on [Verify a download](../installation/verify-download#signature).
 
 **Container image:** <span class="ci-ui">This instance runs from a container image. Upgrade by changing the image version; ContextIndex
 never controls Docker itself.</span> <span class="ci-ui">Commands (production Compose files)</span>: set `CONTEXTINDEX_VERSION=<version>`

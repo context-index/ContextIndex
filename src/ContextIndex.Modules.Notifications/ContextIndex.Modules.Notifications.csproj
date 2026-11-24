@@ -13,6 +13,11 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
   </ItemGroup>
   <ItemGroup>
+    <!-- E-mail layout (docs/NOTIFICATIONS.md#e-mail-layout) and the logo embedded as an inline image. -->
+    <EmbeddedResource Include="Channels\Templates\layout.html" />
+    <EmbeddedResource Include="Channels\Templates\logo.png" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.UnitTests" />
     <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
     <InternalsVisibleTo Include="ContextIndex.Web.Tests" />

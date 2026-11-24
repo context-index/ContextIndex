@@ -25,13 +25,15 @@ sudo apt install libgomp1 git
 
 ## 1. Download and verify {#1-download-and-verify}
 
-Download `contextindex-<version>-linux-x64.tar.gz` (or `linux-arm64`) and `SHA256SUMS` from the project's GitHub Releases page, then:
+Download `contextindex-<version>-linux-x64.tar.gz` (or `linux-arm64`) and `SHA256SUMS.txt` from the project's GitHub Releases page, then:
 
 ```bash
-sha256sum -c SHA256SUMS --ignore-missing
+sha256sum -c SHA256SUMS.txt --ignore-missing
 # contextindex-<version>-linux-x64.tar.gz: OK
-gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo <owner>/<repository>   # optional: build provenance
+gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-index/ContextIndex   # optional: build provenance
 ```
+
+Recommended: check the signature of `SHA256SUMS.txt` with cosign ([Verify a download](./verify-download#signature)).
 
 ## 2. Install for your own use {#2-install-for-your-own-use}
 
@@ -137,9 +139,10 @@ sudo systemctl edit contextindex                 # add: [Service] EnvironmentFil
 sudo systemctl restart contextindex
 ```
 
-The service listens on `127.0.0.1:5184`. The setup token for the first-run setup is in the journal
-(`sudo journalctl -u contextindex | grep 'one-time token'`); on the server itself, through an SSH tunnel
-(`ssh -L 5184:127.0.0.1:5184 server`) and `http://127.0.0.1:5184` in your browser, no token is needed in Local mode. Alternatively
+The service listens on `127.0.0.1:5184`; from another computer, use an SSH tunnel (`ssh -L 5184:127.0.0.1:5184 server`) and
+`http://127.0.0.1:5184` in your browser. The setup token for the first-run setup is in the journal
+(`sudo journalctl -u contextindex | grep 'setup token'`); a new one:
+`sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex`. Alternatively
 create the administrator without a browser:
 
 ```bash

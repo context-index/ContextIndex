@@ -48,8 +48,8 @@ same program as `cli/` of the archives, but framework-dependent: it runs on the 
 Each release carries five packages: `ContextIndex.Cli.<version>.nupkg` (the package you name when installing) and one package per
 platform, `ContextIndex.Cli.<rid>.<version>.nupkg` for `win-x64`, `linux-x64`, `linux-arm64` and `osx-arm64`, with only that
 platform's native libraries (ONNX Runtime, SQLite). `dotnet tool install` picks the right one, so download all five (or at least the
-first and the one of your platform) into one folder and verify them (`sha256sum -c SHA256SUMS --ignore-missing`, optionally
-`gh attestation verify`).
+first and the one of your platform) into one folder and verify them (`sha256sum -c SHA256SUMS.txt --ignore-missing` and the signature of `SHA256SUMS.txt`,
+[Verify a download](../installation/verify-download.md#net-tool)).
 
 | Task | Command |
 |---|---|
