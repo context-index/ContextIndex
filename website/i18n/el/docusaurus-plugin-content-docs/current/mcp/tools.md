@@ -53,7 +53,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 
 Τα έγγραφα και οι ενότητες δεν επιλύονται κατά όνομα. Όταν ένα όνομα αντιστοιχεί σε πολλές οντότητες και καμία δεν αποτελεί σαφώς τον ισχυρότερο ορισμό, η
 κλήση αποτυγχάνει και επιστρέφει τις υποψήφιες οντότητες, για παράδειγμα:
-<span class="ci-msg">Το «Orders» αντιστοιχεί σε 2 οντότητες. Χρησιμοποιήστε ένα από τα κλειδιά. Υποψήφιες οντότητες: table:archive.orders (table, schema.sql:3), table:sales.orders (table, schema.sql:9)</span>
+<span class="ci-msg">'Orders' matches 2 entities. Use one of the keys. Candidates: table:archive.orders (table, schema.sql:3), table:sales.orders (table, schema.sql:9)</span>
 (έως 25 υποψήφιες οντότητες). Καλέστε ξανά με ένα από τα κλειδιά ή περιορίστε το `projectIds`. Ένα κλειδί ή όνομα οντότητας πρέπει να έχει από 1 έως 512 χαρακτήρες.
 
 ### Βεβαιότητα {#certainty}
@@ -111,7 +111,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 **Ακμή γράφου**: `from`, `to`, `kind`, `certainty`, `resolution`, `evidence`, `crossProject`, `uncommittedOnly`, `localOnly`.
 
 **Πληρότητα** (εργαλεία γράφων): `truncated`, `unresolvedReferences`, `ambiguousReferences`, `excludedInferredEdges`, `cyclesDetected`,
-`notes` (επεξηγήσεις σε απλή γλώσσα, όπως <span class="ci-msg">Συμπληρώθηκε το όριο κόμβων· το αποτέλεσμα έχει περικοπεί.</span>) και
+`notes` (επεξηγήσεις σε απλή γλώσσα, όπως <span class="ci-msg">The node limit was reached; the result is truncated.</span>) και
 `isComplete` (true όταν τίποτα δεν έχει περικοπεί, παραμείνει ανεπίλυτο ή αμφίσημο).
 
 **Γράφος εξερευνητή** (`get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`):
@@ -195,10 +195,10 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 ```
 
 Το `modeUsed` διαφέρει από το `modeRequested` όταν η υβριδική αναζήτηση δεν διαθέτει διανύσματα για τα επιλεγμένα έργα: η αναζήτηση εκτελείται μόνο με λέξεις-κλειδιά και
-το `warnings` αναφέρει <span class="ci-msg">Η σημασιολογική αναζήτηση δεν είναι διαθέσιμη για τα επιλεγμένα έργα· τα αποτελέσματα βασίζονται μόνο σε λέξεις-κλειδιά.</span> Άλλες
+το `warnings` αναφέρει <span class="ci-msg">Semantic search is unavailable for the selected projects; results are keyword-only.</span> Άλλες
 προειδοποιήσεις αναφέρουν έργα χωρίς μοντέλο ενσωματώσεων, ένα μη διαθέσιμο μοντέλο ή έργα των οποίων η βάση δεδομένων παρουσίασε αποτυχία (τα αποτελέσματά τους λείπουν
-και το `partial` είναι true). Χωρίς έργα με δικαίωμα ανάγνωσης, το αποτέλεσμα είναι κενό με την προειδοποίηση <span class="ci-msg">Κανένα έργο με δικαίωμα ανάγνωσης δεν αντιστοιχεί
-στο αίτημα.</span>
+και το `partial` είναι true). Χωρίς έργα με δικαίωμα ανάγνωσης, το αποτέλεσμα είναι κενό με την προειδοποίηση <span class="ci-msg">No readable projects match
+the request.</span>
 
 ## get_document {#get_document}
 
@@ -220,7 +220,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 `truncated`, `nextStartLine` (όταν υπάρχει περικοπή: η γραμμή που θα ζητήσετε στη συνέχεια), `content` και, κατόπιν αιτήματος, `outline[]` (`numbering`, `title`,
 `level`, `startLine`, `endLine`).
 
-Σφάλματα: <span class="ci-msg">Καθορίστε ένα documentId ή ένα projectId μαζί με μια διαδρομή (source/relative/path.md).</span> ·
+Σφάλματα: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
 <span class="ci-msg">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
@@ -237,12 +237,12 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 | `maxDepth` | ακέραιος | `6` | Περιορίζεται στο εύρος 1–20. |
 | `maxNodes` | ακέραιος | `300` | Περιορίζεται στο εύρος 1–5000. |
 
-**Αποτέλεσμα.** `projectId`, `roots[]`, `issues[]`, `totalSections`, `returnedNodes`, `truncated` και η `note` <span class="ci-msg">Ιεραρχία
-τεκμηρίωσης που προκύπτει από την αρίθμηση των επικεφαλίδων και τη δομή των εγγράφων. Δεν είναι γράφος εξαρτήσεων κώδικα.</span> Κάθε κόμβος: `sectionId`,
+**Αποτέλεσμα.** `projectId`, `roots[]`, `issues[]`, `totalSections`, `returnedNodes`, `truncated` και η `note` <span class="ci-msg">Documentation
+hierarchy derived from heading numbering and document structure. It is not a code dependency graph.</span> Κάθε κόμβος: `sectionId`,
 `documentId`, `path`, `numbering`, `title`, `level`, `startLine`, `endLine`, `parentResolution` (`structural` = ίδιο έγγραφο,
 `same-directory`, `source` = ίδιος φάκελος πηγών, `none` = ρίζα ή απουσία γονικής ενότητας), `issues` και `children[]`. Κάθε ζήτημα: `type` (για
-παράδειγμα `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span class="ci-msg">Δεν υπάρχει ενότητα με αρίθμηση 1 για την
-1.1.</span>, <span class="ci-msg">Η γονική ενότητα 1.2 της 1.2.3 είναι αμφίσημη (2 υποψήφιες).</span>), `candidates`.
+παράδειγμα `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span class="ci-msg">No section numbered 1 exists for
+1.1.</span>, <span class="ci-msg">Parent 1.2 of 1.2.3 is ambiguous (2 candidates).</span>), `candidates`.
 
 ## get_table_details {#get_table_details}
 
@@ -338,8 +338,8 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 μέλη μιας κλάσης), τα οποία παρατίθενται στο `includedParts`.
 
 **Αποτέλεσμα.** `target` (κόμβος), `includedParts[]`, `affectedProjects[]`, `groups[]` (`kind`, `count`, `items[]`), `unresolvedEdges[]`,
-`cycles[]`, `completeness`, `includedCertainty`, `mermaid` (κατόπιν αιτήματος) και το `disclaimer` <span class="ci-msg">Προκύπτει μόνο από ευρετηριασμένα
-τεκμήρια που υποστηρίζονται από πηγές. Η απουσία αποτελέσματος δεν αποδεικνύει την απουσία εξάρτησης.</span> Κάθε στοιχείο: `entity` (κόμβος), `distance`,
+`cycles[]`, `completeness`, `includedCertainty`, `mermaid` (κατόπιν αιτήματος) και το `disclaimer` <span class="ci-msg">Derived from indexed,
+source-backed evidence only. Absence of a result does not prove absence of a dependency.</span> Κάθε στοιχείο: `entity` (κόμβος), `distance`,
 `pathCertainty` (η χαμηλότερη βεβαιότητα κατά μήκος της διαδρομής), `pathUncommitted`, `explanation` (η αλυσίδα εξαρτήσεων με λόγια) και `path[]`
 (ακμές).
 
@@ -384,8 +384,8 @@ flowchart LR
 | `includePackages` | boolean | `false` | Παραθέτει τα εξωτερικά πακέτα κάθε υποέργου με τις εκδόσεις τους (διαφορετικά μόνο το πλήθος τους). |
 | `maxNodes` | integer | `200` | Υποέργα και κόμβοι φακέλων ανά έργο, 1–1000. |
 
-**Αποτέλεσμα.** `projects[]` και `notes[]` (για παράδειγμα <span class="ci-msg">Περιγράφονται μόνο τα πρώτα 10 από τα 12 αναγνώσιμα έργα· δώστε
-projectId για κάποιο άλλο.</span>). Ανά έργο: `projectId`, `projectName`, `subProjectCount`, `solutions[]` (`key`, `name`, `kind`:
+**Αποτέλεσμα.** `projects[]` και `notes[]` (για παράδειγμα <span class="ci-msg">Only the first 10 of 12 readable projects are described; pass
+projectId for another one.</span>). Ανά έργο: `projectId`, `projectName`, `subProjectCount`, `solutions[]` (`key`, `name`, `kind`:
 `solution` ή `workspace`, `ecosystem`, `manifest`, `members` – μέλη της λύσης ως `folder/name`), `subProjects[]`, `dependencies[]`
 (`from`, `to`, `external`), `entryPoints[]` (`name`, `type`, `certainty`: επαληθευμένη από το αρχείο δήλωσης ή συναγόμενη από μια συνάρτηση `main` ή
 κλάση `Program`, `location`), `testProjects[]`, `folderTree[]` (`path`, `depth`, `files`, `kinds`, `subProject`), `sourceFolders[]`
@@ -487,38 +487,38 @@ ContextIndex**, οι οποίοι δεν είναι τα υποέργα του �
 | `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
 
 **Αποτέλεσμα.** Ένας [γράφος εξερεύνησης](#shared-objects) με `view: "cross-project"`· οι κόμβοι έργων περιλαμβάνουν `storage`, `status` και `counts`
-(`documents`, `entities`, `relations`). Με ένα μόνο αναγνώσιμο έργο, μια σημείωση αναφέρει <span class="ci-msg">Μόνο ένα έργο είναι αναγνώσιμο
-ή επιλεγμένο: δεν υπάρχουν σχέσεις μεταξύ έργων για εμφάνιση.</span>
+(`documents`, `entities`, `relations`). Με ένα μόνο αναγνώσιμο έργο, μια σημείωση αναφέρει <span class="ci-msg">Only one project is readable
+or selected: there are no cross-project relations to show.</span>
 
 ## Σφάλματα {#errors}
 
 Τα μη έγκυρα ορίσματα και η έλλειψη γνώσης επιστρέφονται ως **αποτελέσματα εργαλείων με `isError: true`**, όχι ως σφάλματα πρωτοκόλλου. Το κείμενο είναι
 `An error occurred invoking '<tool>': <message>`, για παράδειγμα
-<span class="ci-msg">Παρουσιάστηκε σφάλμα κατά την κλήση του 'search_knowledge': Το Mode πρέπει να είναι hybrid, keyword ή semantic.</span>
+<span class="ci-msg">An error occurred invoking 'search_knowledge': Mode must be hybrid, keyword or semantic.</span>
 
 | Μήνυμα | Αιτία |
 |---|---|
-| <span class="ci-msg">Καμία ευρετηριασμένη οντότητα δεν αντιστοιχεί στο «…».</span> | Δεν υπάρχει οντότητα με αυτό το κλειδί ή όνομα (στα έργα με πρόσβαση ανάγνωσης, μετά την εφαρμογή των φίλτρων). |
-| <span class="ci-msg">Το «…» αντιστοιχεί σε N οντότητες. Χρησιμοποιήστε ένα από τα κλειδιά. Υποψήφιες οντότητες: …</span> | Αμφίσημο όνομα· δείτε τα [Κλειδιά οντοτήτων](#entity-keys). |
-| <span class="ci-msg">Απαιτείται κλειδί ή όνομα οντότητας μήκους 1-512 χαρακτήρων.</span> | Κενό ή υπερβολικά μεγάλο `entity`. |
-| <span class="ci-msg">Το έργο «…» δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span> | Άγνωστο ή απενεργοποιημένο έργο ή έργο χωρίς πρόσβαση ανάγνωσης. |
-| <span class="ci-msg">Το ερώτημα πρέπει να περιέχει 1-1000 χαρακτήρες.</span> | Κενό ή υπερβολικά μεγάλο `query`. |
-| <span class="ci-msg">Το Mode πρέπει να είναι hybrid, keyword ή semantic.</span> | Μη έγκυρο `mode`. |
-| <span class="ci-msg">Η σελιδοποίηση περιορίζεται στα πρώτα 1000 αποτελέσματα· εξειδικεύστε το ερώτημα.</span> | Το `page` υπερβαίνει το όριο. |
-| <span class="ci-msg">Το direction πρέπει να είναι downstream, upstream ή both.</span> | Μη έγκυρο `direction` (`trace_dependencies`, `get_impact_diagram`). |
+| <span class="ci-msg">Καμία ευρετηριασμένη οντότητα δεν ταιριάζει με '…'.</span> | Δεν υπάρχει οντότητα με αυτό το κλειδί ή όνομα (στα έργα με πρόσβαση ανάγνωσης, μετά την εφαρμογή των φίλτρων). |
+| <span class="ci-msg">'…' matches N entities. Use one of the keys. Candidates: …</span> | Αμφίσημο όνομα· δείτε τα [Κλειδιά οντοτήτων](#entity-keys). |
+| <span class="ci-msg">An entity key or name of 1-512 characters is required.</span> | Κενό ή υπερβολικά μεγάλο `entity`. |
+| <span class="ci-msg">Project '…' was not found or you do not have access to it.</span> | Άγνωστο ή απενεργοποιημένο έργο ή έργο χωρίς πρόσβαση ανάγνωσης. |
+| <span class="ci-msg">The query must contain 1-1000 characters.</span> | Κενό ή υπερβολικά μεγάλο `query`. |
+| <span class="ci-msg">Mode must be hybrid, keyword or semantic.</span> | Μη έγκυρο `mode`. |
+| <span class="ci-msg">Pagination is limited to the first 1000 results; refine the query.</span> | Το `page` υπερβαίνει το όριο. |
+| <span class="ci-msg">direction must be downstream, upstream or both.</span> | Μη έγκυρο `direction` (`trace_dependencies`, `get_impact_diagram`). |
 | <span class="ci-msg">Το direction πρέπει να είναι both, outgoing ή incoming.</span> | Μη έγκυρο `direction` (`get_file_dependencies`). |
 | <span class="ci-msg">Το minimumCertainty πρέπει να είναι verified, documented ή inferred.</span> | Μη έγκυρο `minimumCertainty`. |
-| <span class="ci-msg">Καθορίστε ένα documentId ή ένα projectId μαζί με μια διαδρομή (source/relative/path.md).</span> | `get_document` χωρίς καθορισμένο έγγραφο. |
+| <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | `get_document` χωρίς καθορισμένο έγγραφο. |
 | <span class="ci-msg">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span> | Άγνωστο έγγραφο ή έγγραφο χωρίς πρόσβαση ανάγνωσης. |
-| <span class="ci-msg">Απαιτείται έλεγχος ταυτότητας.</span> | Ο λογαριασμός του καλούντος κατέστη μη χρησιμοποιήσιμος (για παράδειγμα, κλειδώθηκε), ενώ το διαπιστευτήριο εξακολουθούσε να γίνεται αποδεκτό. |
-| <span class="ci-msg">Δεν ήταν δυνατή η ολοκλήρωση του αιτήματος. Το σφάλμα έχει καταγραφεί.</span> | Μη αναμενόμενο σφάλμα διακομιστή· οι λεπτομέρειες βρίσκονται μόνο στο αρχείο καταγραφής του διακομιστή. |
+| <span class="ci-msg">Authentication is required.</span> | Ο λογαριασμός του καλούντος κατέστη μη χρησιμοποιήσιμος (για παράδειγμα, κλειδώθηκε), ενώ το διαπιστευτήριο εξακολουθούσε να γίνεται αποδεκτό. |
+| <span class="ci-msg">The request could not be completed. The error has been logged.</span> | Μη αναμενόμενο σφάλμα διακομιστή· οι λεπτομέρειες βρίσκονται μόνο στο αρχείο καταγραφής του διακομιστή. |
 
 **Πώς καταγράφονται και προσμετρώνται τα σφάλματα.** Αυτά τα σφάλματα προκαλούνται από το αίτημα (άγνωστο έργο, έγγραφο ή οντότητα, έλλειψη πρόσβασης,
 μη έγκυρα ορίσματα ή ορίσματα που λείπουν). Ο διακομιστής τα καταγράφει ως μία γραμμή επιπέδου **Πληροφορίες** χωρίς ίχνος στοίβας, ώστε ένας πελάτης που ζητά ένα
 έγγραφο που δεν υπάρχει να μη γεμίζει τη σελίδα [Αρχεία καταγραφής](../administration/logs), την εξαγωγή αρχείων καταγραφής, τις ειδοποιήσεις ή τους μετρητές σφαλμάτων με
 σφάλματα. Τα [Αναλυτικά στοιχεία MCP](../user-guide/mcp-analytics) τα προσμετρούν ως αποτυχημένες κλήσεις με τον κωδικό κατάστασης που χρησιμοποιεί το HTTP API για το ίδιο σφάλμα
 (400, 401, 403, 404 ή 409). Μόνο τα μη αναμενόμενα σφάλματα διακομιστή καταγράφονται στο επίπεδο **Σφάλμα** με το ίχνος στοίβας· προσμετρώνται με κωδικό κατάστασης 500 και ο
-πελάτης λαμβάνει το γενικό μήνυμα <span class="ci-msg">Δεν ήταν δυνατή η ολοκλήρωση του αιτήματος. Το σφάλμα έχει καταγραφεί.</span>
+πελάτης λαμβάνει το γενικό μήνυμα <span class="ci-msg">The request could not be completed. The error has been logged.</span>
 
 Μια ακυρωμένη κλήση (ο πελάτης στέλνει `notifications/cancelled` ή κλείνει τη σύνδεση) διακόπτει την εργασία στον διακομιστή και καταγράφεται ως
 ακυρωμένη στα αναλυτικά στοιχεία.

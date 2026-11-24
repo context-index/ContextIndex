@@ -5,7 +5,7 @@ description: Η μορφή λεπτομερειών προβλήματος (RFC 
 
 Κάθε σφάλμα του `/api/...` είναι ένα αντικείμενο **λεπτομερειών προβλήματος** (RFC 9457, παλαιότερα RFC 7807) με τύπο περιεχομένου
 `application/problem+json`, σε κάθε περιβάλλον, συμπεριλαμβανομένου του Development. Οι αποκρίσεις δεν περιέχουν ποτέ ίχνη στοίβας, SQL, εσωτερικές λεπτομέρειες
-του συστήματος αρχείων του διακομιστή, κεφαλίδες αιτημάτων ή cookies: τα μη αναμενόμενα σφάλματα καταγράφονται στον διακομιστή και απαντώνται με ένα γενικό μήνυμα.
+του συστήματος αρχείων του διακομιστή, κεφαλίδες αιτημάτων ή cookie: τα μη αναμενόμενα σφάλματα καταγράφονται στον διακομιστή και απαντώνται με ένα γενικό μήνυμα.
 
 ## Η μορφή {#the-format}
 
@@ -24,7 +24,7 @@ description: Η μορφή λεπτομερειών προβλήματος (RFC 
 | `type` | Ένας σύνδεσμος προς την κατάσταση HTTP στο RFC 9110 (για το `429`: RFC 6585, `https://tools.ietf.org/html/rfc6585#section-4`· `about:blank` για κατάσταση χωρίς τέτοιο σύνδεσμο). Περιγράφει την κατάσταση, όχι το πρόβλημα του ContextIndex. |
 | `title` | Μια σύντομη, σταθερή σύνοψη του είδους του προβλήματος, για παράδειγμα `Invalid request`, `Forbidden`, `Conflict`· διαφορετικά, η φράση αιτιολόγησης της κατάστασης. |
 | `status` | Ο κωδικός κατάστασης HTTP, επαναλαμβανόμενος. |
-| `detail` | Τι ακριβώς πήγε στραβά, στα Αγγλικά. Εμφανίστε το στον χρήστη. Ένα πρόβλημα χωρίς δικό του μήνυμα λαμβάνει μια πρόταση για την κατάστασή του, για παράδειγμα <span class="ci-msg">Το αίτημα έρχεται σε σύγκρουση με την τρέχουσα κατάσταση του πόρου.</span> |
+| `detail` | Τι ακριβώς πήγε στραβά, στα Αγγλικά. Εμφανίστε το στον χρήστη. Ένα πρόβλημα χωρίς δικό του μήνυμα λαμβάνει μια πρόταση για την κατάστασή του, για παράδειγμα <span class="ci-msg">The request conflicts with the current state of the resource.</span> |
 | `traceId` | Το αναγνωριστικό ίχνους W3C του αιτήματος. Αναφέρετέ το όταν αναφέρετε ένα πρόβλημα: η καταχώριση αρχείου καταγραφής του αιτήματος στον διακομιστή φέρει το ίδιο αναγνωριστικό. |
 | `errors` | Μόνο για προβλήματα επικύρωσης: ένα αντικείμενο με μία καταχώριση ανά πεδίο που παραβιάζει τους κανόνες, καθεμία από τις οποίες είναι μια λίστα μηνυμάτων. |
 | `code` | Μόνο για προβλήματα που ένα πρόγραμμα-πελάτης πρέπει να χειρίζεται μέσω κώδικα: ένα σταθερό αναγνωριστικό, βλ. [Κωδικοί προβλημάτων](#problem-codes). |
@@ -57,27 +57,27 @@ description: Η μορφή λεπτομερειών προβλήματος (RFC 
 
 | Μήνυμα (στο `errors`) | Αιτία | Λύση |
 |---|---|---|
-| Το μήνυμα της ίδιας της παραμέτρου, για παράδειγμα <span class="ci-msg">Το κείμενο αναζήτησης είναι υποχρεωτικό.</span> (`q`)· διαφορετικά <span class="ci-msg">Αυτή η παράμετρος είναι υποχρεωτική.</span> | Μια υποχρεωτική παράμετρος λείπει ή είναι κενή (`q`, `key`, `path`, `repository`, …) | Στείλτε την παράμετρο. |
-| <span class="ci-msg">Η τιμή «\{value}» δεν επιτρέπεται. Επιτρεπτές τιμές: \{list}.</span> | Μια τιμή εκτός ενός κλειστού συνόλου (`mode`, `direction`, `minimumCertainty`, `storage`, `format`, `range`, `groupBy`, …), με σύγκριση χωρίς διάκριση πεζών-κεφαλαίων | Χρησιμοποιήστε μία από τις τιμές που παρατίθενται. |
-| <span class="ci-msg">Πρέπει να είναι τουλάχιστον \{n}.</span> | Ένας αριθμός κάτω από την ελάχιστη τιμή του (`page=0`, `offset=-1`, `pageSize=0`) | Χρησιμοποιήστε έναν αριθμό ίσο ή μεγαλύτερο από την ελάχιστη τιμή. Οι τιμές **πάνω** από μια μέγιστη τιμή δεν αποτελούν σφάλμα: μειώνονται στο όριο. |
-| <span class="ci-msg">Επιτρέπονται έως \{n} χαρακτήρες.</span> | Ένα κείμενο μεγαλύτερο από το μέγιστο επιτρεπόμενο μήκος του (για παράδειγμα `q` με περισσότερους από 1.000 χαρακτήρες) | Συντομεύστε το κείμενο. |
-| <span class="ci-msg">Η τιμή «\{value}» δεν είναι έγκυρη εδώ: αναμενόταν \{what}.</span> | Μια τιμή που δεν μπορεί να διαβαστεί ως ο τύπος της παραμέτρου: `page=abc` (<span class="ci-msg">αναμενόταν ακέραιος αριθμός</span>), `sourceId=not-a-guid` (<span class="ci-msg">αναμενόταν GUID όπως 3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90</span>), ημερομηνία (<span class="ci-msg">αναμενόταν ημερομηνία και ώρα όπως 2026-11-22T08:30:00Z</span>), `true`/`false` | Στείλτε την τιμή στην αναμενόμενη μορφή. Για κλειστά σύνολα, το μήνυμα παραθέτει τις επιτρεπτές τιμές. |
+| Το μήνυμα της ίδιας της παραμέτρου, για παράδειγμα <span class="ci-msg">The search text is required.</span> (`q`)· διαφορετικά <span class="ci-msg">This parameter is required.</span> | Μια υποχρεωτική παράμετρος λείπει ή είναι κενή (`q`, `key`, `path`, `repository`, …) | Στείλτε την παράμετρο. |
+| <span class="ci-msg">'\{value}' is not allowed. Allowed values: \{list}.</span> | Μια τιμή εκτός ενός κλειστού συνόλου (`mode`, `direction`, `minimumCertainty`, `storage`, `format`, `range`, `groupBy`, …), με σύγκριση χωρίς διάκριση πεζών-κεφαλαίων | Χρησιμοποιήστε μία από τις τιμές που παρατίθενται. |
+| <span class="ci-msg">Must be at least \{n}.</span> | Ένας αριθμός κάτω από την ελάχιστη τιμή του (`page=0`, `offset=-1`, `pageSize=0`) | Χρησιμοποιήστε έναν αριθμό ίσο ή μεγαλύτερο από την ελάχιστη τιμή. Οι τιμές **πάνω** από μια μέγιστη τιμή δεν αποτελούν σφάλμα: μειώνονται στο όριο. |
+| <span class="ci-msg">At most \{n} characters are allowed.</span> | Ένα κείμενο μεγαλύτερο από το μέγιστο επιτρεπόμενο μήκος του (για παράδειγμα `q` με περισσότερους από 1.000 χαρακτήρες) | Συντομεύστε το κείμενο. |
+| <span class="ci-msg">'\{value}' is not valid here: expected \{what}.</span> | Μια τιμή που δεν μπορεί να διαβαστεί ως ο τύπος της παραμέτρου: `page=abc` (<span class="ci-msg">expected a whole number</span>), `sourceId=not-a-guid` (<span class="ci-msg">expected a GUID such as 3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90</span>), ημερομηνία (<span class="ci-msg">expected a date and time such as 2026-11-22T08:30:00Z</span>), `true`/`false` | Στείλτε την τιμή στην αναμενόμενη μορφή. Για κλειστά σύνολα, το μήνυμα παραθέτει τις επιτρεπτές τιμές. |
 
 Ένα διαφορετικό `400` χωρίς `errors`, με τίτλο `Invalid request`:
 
 | Λεπτομέρεια | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg">Επιτρέπονται έως 50 τιμές για το «\{name}».</span> | Μια επαναλαμβανόμενη παράμετρος (`project`, `kind`, `relationKind`, …) στάλθηκε περισσότερες από 50 φορές | Στείλτε έως 50 τιμές ή παραλείψτε το φίλτρο για να χρησιμοποιήσετε όλες τις τιμές. |
+| <span class="ci-msg">At most 50 values are allowed for '\{name}'.</span> | Μια επαναλαμβανόμενη παράμετρος (`project`, `kind`, `relationKind`, …) στάλθηκε περισσότερες από 50 φορές | Στείλτε έως 50 τιμές ή παραλείψτε το φίλτρο για να χρησιμοποιήσετε όλες τις τιμές. |
 
 ### Σώματα αιτημάτων {#request-bodies}
 
 | Κατάσταση | Μήνυμα | Αιτία | Λύση |
 |---|---|---|---|
-| 400 | <span class="ci-msg">body: Το σώμα του αιτήματος δεν είναι έγκυρο JSON (γραμμή 1, θέση 14).</span> | Συντακτικό σφάλμα JSON· η θέση το υποδεικνύει | Διορθώστε το JSON. |
-| 400 | <span class="ci-msg">expiresInDays: Αναμενόταν ακέραιος αριθμός (γραμμή 1, θέση 32).</span> | Μια τιμή λανθασμένου τύπου· το πεδίο κατονομάζεται (τα εμφωλευμένα πεδία ως `options.temperature`, τα στοιχεία λίστας ως `folders[0].path`). Ο αναμενόμενος τύπος είναι ένας από τους εξής: ακέραιος αριθμός, αριθμός, true ή false, τιμή κειμένου (συμβολοσειρά JSON), GUID, ημερομηνία και ώρα, λίστα (Πίνακας JSON), αντικείμενο ή απαρίθμηση (<span class="ci-msg">ένα από: …</span>). | Στείλτε την τιμή με τον σωστό τύπο JSON. |
-| 400 | <span class="ci-msg">Αυτή η ιδιότητα είναι υποχρεωτική.</span> (για κάθε ιδιότητα που λείπει) | Λείπουν υποχρεωτικές ιδιότητες του σώματος | Προσθέστε τις. |
-| 400 | <span class="ci-msg">body: Απαιτείται σώμα αιτήματος JSON.</span> | Το τελικό σημείο χρειάζεται σώμα και δεν στάλθηκε κανένα | Στείλτε σώμα JSON (`{}` όπου όλα είναι προαιρετικά). |
-| 415 | <span class="ci-msg">Στείλτε το σώμα του αιτήματος ως JSON με την κεφαλίδα Content-Type: application/json.</span> (τίτλος `Unsupported media type`) | Το σώμα στάλθηκε με άλλον τύπο περιεχομένου | Ορίστε `Content-Type: application/json`. |
+| 400 | <span class="ci-msg">body: The request body is not valid JSON (line 1, position 14).</span> | Συντακτικό σφάλμα JSON· η θέση το υποδεικνύει | Διορθώστε το JSON. |
+| 400 | <span class="ci-msg">expiresInDays: Expected a whole number (line 1, position 32).</span> | Μια τιμή λανθασμένου τύπου· το πεδίο κατονομάζεται (τα εμφωλευμένα πεδία ως `options.temperature`, τα στοιχεία λίστας ως `folders[0].path`). Ο αναμενόμενος τύπος είναι ένας από τους εξής: ακέραιος αριθμός, αριθμός, true ή false, τιμή κειμένου (συμβολοσειρά JSON), GUID, ημερομηνία και ώρα, λίστα (Πίνακας JSON), αντικείμενο ή απαρίθμηση (<span class="ci-msg">one of: …</span>). | Στείλτε την τιμή με τον σωστό τύπο JSON. |
+| 400 | <span class="ci-msg">This property is required.</span> (για κάθε ιδιότητα που λείπει) | Λείπουν υποχρεωτικές ιδιότητες του σώματος | Προσθέστε τις. |
+| 400 | <span class="ci-msg">body: A JSON request body is required.</span> | Το τελικό σημείο χρειάζεται σώμα και δεν στάλθηκε κανένα | Στείλτε σώμα JSON (`{}` όπου όλα είναι προαιρετικά). |
+| 415 | <span class="ci-msg">Send the request body as JSON with the header Content-Type: application/json.</span> (τίτλος `Unsupported media type`) | Το σώμα στάλθηκε με άλλον τύπο περιεχομένου | Ορίστε `Content-Type: application/json`. |
 
 ### Κανόνες που ελέγχονται από τις υπηρεσίες {#service-validation}
 
@@ -97,19 +97,19 @@ description: Η μορφή λεπτομερειών προβλήματος (RFC 
 }
 ```
 
-Ένας κανόνας υπηρεσίας που κατονομάζει μια παράμετρο ερωτήματος (για παράδειγμα <span class="ci-msg">Το «from» πρέπει να είναι πριν από το «to».</span>) είναι πρόβλημα επικύρωσης
+Ένας κανόνας υπηρεσίας που κατονομάζει μια παράμετρο ερωτήματος (για παράδειγμα <span class="ci-msg">'from' must be before 'to'.</span>) είναι πρόβλημα επικύρωσης
 για αυτή την παράμετρο (τίτλος `Invalid request`).
 
 ## Πιστοποίηση και εξουσιοδότηση {#authentication-and-authorization}
 
 | Κατάσταση | Τίτλος | Λεπτομέρεια | Αιτία | Λύση |
 |---|---|---|---|---|
-| 401 | `Unauthorized` | <span class="ci-msg">Απαιτείται πιστοποίηση: συνδεθείτε στο περιβάλλον χρήστη ιστού (συνεδρία προγράμματος περιήγησης) ή στείλτε ένα κλειδί API ως «Authorization: Bearer cix_...».</span> | Απουσία διαπιστευτηρίου ή άγνωστο, ληγμένο ή ανακληθέν κλειδί API, ή ο κάτοχος του κλειδιού είναι απενεργοποιημένος, ή μη έγκυρο token OAuth | Στείλτε ένα έγκυρο κλειδί· δημιουργήστε ένα νέο αν έχει λήξει. |
-| 403 | `Forbidden` | <span class="ci-msg">Έχετε πιστοποιηθεί αλλά δεν επιτρέπεται να το κάνετε αυτό: το τελικό σημείο χρειάζεται άλλον ρόλο ή δικαίωμα έργου ή συνεδρία προγράμματος περιήγησης (τα κλειδιά API είναι μόνο για ανάγνωση).</span> | Κλειδί API ή token OAuth σε τελικό σημείο διαχείρισης έργων, συνομιλίας, παρακολούθησης ή διαχείρισης συστήματος, ή απουσία ρόλου | Χρησιμοποιήστε συνεδρία προγράμματος περιήγησης με τον απαιτούμενο ρόλο, βλ. [Ποιος μπορεί να καλεί τι](./authentication.md#who-may-call-what). |
+| 401 | `Unauthorized` | <span class="ci-msg">Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.</span> | Απουσία διαπιστευτηρίου ή άγνωστο, ληγμένο ή ανακληθέν κλειδί API, ή ο κάτοχος του κλειδιού είναι απενεργοποιημένος, ή μη έγκυρο token OAuth | Στείλτε ένα έγκυρο κλειδί· δημιουργήστε ένα νέο αν έχει λήξει. |
+| 403 | `Forbidden` | <span class="ci-msg">You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).</span> | Κλειδί API ή token OAuth σε τελικό σημείο διαχείρισης έργων, συνομιλίας, παρακολούθησης ή διαχείρισης συστήματος, ή απουσία ρόλου | Χρησιμοποιήστε συνεδρία προγράμματος περιήγησης με τον απαιτούμενο ρόλο, βλ. [Ποιος μπορεί να καλεί τι](./authentication.md#who-may-call-what). |
 | 403 | `Forbidden` | <span class="ci-msg">Απαιτείται δικαίωμα διαχειριστή.</span> | Ένα τελικό σημείο διαχείρισης που καλείται από χρήστη που δεν είναι διαχειριστής (επανελέγχεται στη βάση δεδομένων σε κάθε αίτημα) | Απευθυνθείτε σε έναν διαχειριστή. |
-| 403 | `Forbidden` | <span class="ci-msg">Δεν μπορείτε να διαχειριστείτε αυτό το έργο.</span> ή <span class="ci-msg">Δεν μπορείτε να διαχειριστείτε το έργο «\{0}».</span> | Αλλαγή, ευρετηρίαση ή ακύρωση εκτελέσεων ενός έργου χωρίς το δικαίωμα διαχείρισης | Ζητήστε το δικαίωμα Διαχείριση για το έργο. |
+| 403 | `Forbidden` | <span class="ci-msg">Δεν μπορείτε να διαχειριστείτε αυτό το έργο.</span> ή <span class="ci-msg">You cannot manage project '\{0}'.</span> | Αλλαγή, ευρετηρίαση ή ακύρωση εκτελέσεων ενός έργου χωρίς το δικαίωμα διαχείρισης | Ζητήστε το δικαίωμα Διαχείριση για το έργο. |
 | 403 | `Forbidden` | <span class="ci-msg">Μόνο οι διαχειριστές μπορούν να δημιουργούν έργα.</span> | Δημιουργία έργου χωρίς τον ρόλο διαχειριστή | Απευθυνθείτε σε έναν διαχειριστή. |
-| 403 | `CSRF check failed` | <span class="ci-msg">Λείπει η κεφαλίδα X-Requested-With: ContextIndex.</span> | Ένα αίτημα που αλλάζει την κατάσταση με το cookie συνεδρίας αλλά χωρίς την κεφαλίδα CSRF | Προσθέστε `X-Requested-With: ContextIndex`, βλ. [την κεφαλίδα CSRF](./authentication.md#the-csrf-header). |
+| 403 | `CSRF check failed` | <span class="ci-msg">Missing X-Requested-With: ContextIndex header.</span> | Ένα αίτημα που αλλάζει την κατάσταση με το cookie συνεδρίας αλλά χωρίς την κεφαλίδα CSRF | Προσθέστε `X-Requested-With: ContextIndex`, βλ. [την κεφαλίδα CSRF](./authentication.md#the-csrf-header). |
 
 Άλλα μηνύματα `403` προέρχονται από τις υπηρεσίες, για παράδειγμα τα μηνύματα κλειδιών API στην ενότητα [Πιστοποίηση](./authentication.md#creating-a-key).
 
@@ -117,18 +117,18 @@ description: Η μορφή λεπτομερειών προβλήματος (RFC 
 
 | Κατάσταση | Λεπτομέρεια | Αιτία | Λύση |
 |---|---|---|---|
-| 404 | <span class="ci-msg">Κανένα τελικό σημείο API δεν αντιστοιχεί στο \{METHOD} \{path}. Δείτε το /api/docs για τα διαθέσιμα τελικά σημεία.</span> | Η διαδρομή δεν υπάρχει (τυπογραφικό λάθος, απουσία του `/v1` ή τελικό σημείο άλλης έκδοσης) | Ελέγξτε τη διαδρομή στο `/api/docs`. |
-| 404 | <span class="ci-msg">Ο πόρος δεν υπάρχει ή δεν είναι προσβάσιμος.</span>, ή ένα συγκεκριμένο μήνυμα όπως <span class="ci-msg">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span>, <span class="ci-msg">Το έργο «\{id}» δεν βρέθηκε.</span>, <span class="ci-msg">Καμία ευρετηριασμένη οντότητα δεν αντιστοιχεί στο «\{key}».</span> | Το αντικείμενο δεν υπάρχει **ή** δεν έχετε δικαίωμα να το διαβάσετε (οι δύο περιπτώσεις είναι σκόπιμα μη διακρίσιμες) | Ελέγξτε το αναγνωριστικό ή το κλειδί· ζητήστε πρόσβαση ανάγνωσης στο έργο. Τα αναγνωριστικά εγγράφων αλλάζουν όταν ένα έργο μεταφέρεται σε άλλη βάση δεδομένων. |
-| 405 | <span class="ci-msg">Η μέθοδος \{METHOD} δεν υποστηρίζεται από το \{path}. Επιτρέπονται: \{methods}.</span> (τίτλος `Method not allowed`) | Λανθασμένη μέθοδος HTTP | Χρησιμοποιήστε μία από τις επιτρεπόμενες μεθόδους. |
-| 405 | <span class="ci-msg">Η μέθοδος \{METHOD} δεν υποστηρίζεται: αυτό το τελικό σημείο MCP χρησιμοποιεί Streamable HTTP χωρίς συνεδρίες (χωρίς Mcp-Session-Id), επομένως δεν υπάρχει ροή που εκκινείται από τον διακομιστή για άνοιγμα ούτε συνεδρία για τερματισμό. Στείλτε μηνύματα JSON-RPC με POST.</span> (τίτλος `Method not allowed`, κεφαλίδα `Allow: POST`) | `GET /mcp` ή `DELETE /mcp` (βλ. [MCP](../mcp/index.md#protocol-versions)) | Στείλτε μηνύματα JSON-RPC με `POST`. |
+| 404 | <span class="ci-msg">No API endpoint matches \{METHOD} \{path}. See /api/docs for the available endpoints.</span> | Η διαδρομή δεν υπάρχει (τυπογραφικό λάθος, απουσία του `/v1` ή τελικό σημείο άλλης έκδοσης) | Ελέγξτε τη διαδρομή στο `/api/docs`. |
+| 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span>, ή ένα συγκεκριμένο μήνυμα όπως <span class="ci-msg">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span>, <span class="ci-msg">Project '\{id}' was not found.</span>, <span class="ci-msg">No indexed entity matches '\{key}'.</span> | Το αντικείμενο δεν υπάρχει **ή** δεν έχετε δικαίωμα να το διαβάσετε (οι δύο περιπτώσεις είναι σκόπιμα μη διακρίσιμες) | Ελέγξτε το αναγνωριστικό ή το κλειδί· ζητήστε πρόσβαση ανάγνωσης στο έργο. Τα αναγνωριστικά εγγράφων αλλάζουν όταν ένα έργο μεταφέρεται σε άλλη βάση δεδομένων. |
+| 405 | <span class="ci-msg">\{METHOD} is not supported by \{path}. Allowed: \{methods}.</span> (τίτλος `Method not allowed`) | Λανθασμένη μέθοδος HTTP | Χρησιμοποιήστε μία από τις επιτρεπόμενες μεθόδους. |
+| 405 | <span class="ci-msg">\{METHOD} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.</span> (τίτλος `Method not allowed`, κεφαλίδα `Allow: POST`) | `GET /mcp` ή `DELETE /mcp` (βλ. [MCP](../mcp/index.md#protocol-versions)) | Στείλτε μηνύματα JSON-RPC με `POST`. |
 
 ## Συγκρούσεις (409) {#conflicts}
 
 Ένα `409` σημαίνει ότι το αίτημα είναι έγκυρο αλλά η τρέχουσα κατάσταση δεν το επιτρέπει. Τα περισσότερα έχουν τον τίτλο `Conflict` και ένα `detail` που σας λέει τι να
-κάνετε, για παράδειγμα <span class="ci-msg">Η εκτέλεση δεν βρίσκεται σε εξέλιξη ή σε ουρά αναμονής.</span>, <span class="ci-msg">Εκτελείται ήδη μια λήψη.</span>,
-<span class="ci-msg">Δεν εκτελείται καμία λήψη.</span>, <span class="ci-msg">Οι ειδοποιήσεις είναι απενεργοποιημένες από τη διαμόρφωση.</span>, ένα μοντέλο που
+κάνετε, για παράδειγμα <span class="ci-msg">The run is not running or queued.</span>, <span class="ci-msg">Εκτελείται ήδη μια λήψη.</span>,
+<span class="ci-msg">No download is running.</span>, <span class="ci-msg">Οι ειδοποιήσεις είναι απενεργοποιημένες από τη διαμόρφωση.</span>, ένα μοντέλο που
 απαντά, ένα υπάρχον προφίλ σύνδεσης
-(<span class="ci-msg">Υπάρχει ήδη προφίλ σύνδεσης postgresql. Επεξεργαστείτε ή αντικαταστήστε το· δεν επιτρέπεται δεύτερο προφίλ.</span>) ή ένας
+(<span class="ci-msg">A postgresql connection profile already exists. Edit or replace it; a second profile is not allowed.</span>) ή ένας
 διακομιστής που εξακολουθεί να χρησιμοποιείται από έργα. Περιμένετε ή αλλάξτε πρώτα την κατάσταση, όπως αναφέρει το μήνυμα.
 
 ### Αμφίσημη οντότητα {#ambiguous-entity}
@@ -148,12 +148,12 @@ description: Η μορφή λεπτομερειών προβλήματος (RFC 
 
 | Κωδικός | Κατάσταση | Τίτλος | Πού | Σημασία και πρόσθετα μέλη | Λύση |
 |---|---|---|---|---|---|
-| `storage-unavailable` | 409 | `Project database unavailable` | `POST /api/v1/manage/projects` | Η επιλεγμένη βάση δεδομένων (PostgreSQL) δεν μπορεί να δημιουργήσει τη βάση δεδομένων του νέου έργου. Δεν δημιουργήθηκε τίποτα. `reasons`: οι λόγοι· `fallbackProvider`: `"sqlite"` όταν μπορεί να χρησιμοποιηθεί η SQLite. | Διορθώστε τη Σύνδεση PostgreSQL ([Συνδέσεις βάσεων δεδομένων](../administration/database-connections.mdx)) ή επαναλάβετε με `storage=sqlite&fallbackConfirmed=true&fallbackReason=…` για να δημιουργήσετε το έργο στη SQLite (καταγράφεται στο αρχείο ελέγχου). |
+| `storage-unavailable` | 409 | `Project database unavailable` | `POST /api/v1/manage/projects` | Η επιλεγμένη βάση δεδομένων (PostgreSQL) δεν μπορεί να δημιουργήσει τη βάση δεδομένων του νέου έργου. Δεν δημιουργήθηκε τίποτα. `reasons`: οι λόγοι· `fallbackProvider`: `"sqlite"` όταν μπορεί να χρησιμοποιηθεί η SQLite. | Διορθώστε τη σύνδεση PostgreSQL ([Συνδέσεις βάσεων δεδομένων](../administration/database-connections.mdx)) ή επαναλάβετε με `storage=sqlite&fallbackConfirmed=true&fallbackReason=…` για να δημιουργήσετε το έργο στη SQLite (καταγράφεται στο αρχείο ελέγχου). |
 | `project-database-unavailable` | 503 | `Project database unavailable` | Οποιοδήποτε τελικό σημείο χρειάζεται τη βάση δεδομένων ενός έργου | Η βάση δεδομένων του έργου δεν είναι προσβάσιμη αυτήν τη στιγμή. `projectId`: το έργο. | Ελέγξτε τον διακομιστή βάσης δεδομένων και τη βάση δεδομένων του έργου στη [Βάση δεδομένων](../administration/database.mdx)· δοκιμάστε ξανά. Μια ομοσπονδιακή αναζήτηση δεν αποτυγχάνει: αναφέρει το έργο στο `failedProjects`. |
-| `create-database-privilege-missing` | 409 | `Database creation privilege missing` | Αποθήκευση προφίλ σύνδεσης PostgreSQL, ορισμός της PostgreSQL ως προεπιλογής για νέα έργα, επιλογή βάσης δεδομένων διαχείρισης PostgreSQL | Ο ρόλος PostgreSQL δεν μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB), κάτι που απαιτείται για κάθε βάση δεδομένων έργου. `role`: ο ρόλος· `fix`: η εντολή που πρέπει να εκτελεστεί, για παράδειγμα `ALTER ROLE "contextindex" CREATEDB;`· `reasons`: τα προβλήματα που εμποδίζουν την ενέργεια. Η λεπτομέρεια αναφέρει <span class="ci-msg">Ο ρόλος «\{role}» δεν μπορεί να δημιουργεί βάσεις δεδομένων. Κάθε έργο μπορεί να έχει τη δική του βάση δεδομένων PostgreSQL, επομένως αυτός ο ρόλος χρειάζεται CREATEDB. Παραχωρήστε το με: ALTER ROLE "\{role}" CREATEDB;</span> μετά το <span class="ci-msg">Η σύνδεση PostgreSQL δεν αποθηκεύτηκε.</span> ή το <span class="ci-msg">Η PostgreSQL δεν μπορεί να είναι η προεπιλογή για νέα έργα.</span> | Ένας διαχειριστής βάσης δεδομένων εκτελεί την εντολή `fix`· κατόπιν επαναλάβετε. Δείτε την ενότητα [Το pgvector δεν είναι διαθέσιμο](../troubleshooting/pgvector-not-available) για την προετοιμασία του διακομιστή. |
-| `plugin-install-unavailable` | 409 | `Plugin installation not available` | `POST /api/v1/admin/plugins/packages` | <span class="ci-msg">Η εγκατάσταση πρόσθετων δεν είναι ακόμη διαθέσιμη. Τα νέα πρόσθετα θα ανακοινώνονται στη σελίδα εκδόσεων.</span> `releasesUrl`: η σελίδα εκδόσεων, εκτός αν οι σύνδεσμοι υποστήριξης είναι απενεργοποιημένοι. | Περιμένετε να δημοσιευτούν πρόσθετα ([Πρόσθετα](../administration/plugins.mdx)). |
-| `usage-statistics-disabled` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">Τα στατιστικά χρήσης είναι απενεργοποιημένα.</span> | Ενεργοποιήστε πρώτα τα στατιστικά χρήσης ή μην τα στείλετε. |
-| `usage-statistics-no-endpoint` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">Δεν έχει ρυθμιστεί παραλήπτης στατιστικών χρήσης (ContextIndex:UsageStatistics:Endpoint).</span> | Ρυθμίστε τον παραλήπτη· δείτε την [Αναφορά ρυθμίσεων](../administration/configuration-reference.mdx). |
+| `create-database-privilege-missing` | 409 | `Database creation privilege missing` | Αποθήκευση προφίλ σύνδεσης PostgreSQL, ορισμός της PostgreSQL ως προεπιλογής για νέα έργα, επιλογή βάσης δεδομένων διαχείρισης PostgreSQL | Ο ρόλος PostgreSQL δεν μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB), κάτι που απαιτείται για κάθε βάση δεδομένων έργου. `role`: ο ρόλος· `fix`: η εντολή που πρέπει να εκτελεστεί, για παράδειγμα `ALTER ROLE "contextindex" CREATEDB;`· `reasons`: τα προβλήματα που εμποδίζουν την ενέργεια. Η λεπτομέρεια αναφέρει <span class="ci-msg">'\{role}' cannot create databases. Each project can get its own PostgreSQL database, so this role needs CREATEDB. Grant it with: ALTER ROLE "\{role}" CREATEDB;</span> μετά το <span class="ci-msg">The PostgreSQL connection was not saved.</span> ή το <span class="ci-msg">PostgreSQL cannot be the default for new projects.</span> | Ένας διαχειριστής βάσης δεδομένων εκτελεί την εντολή `fix`· κατόπιν επαναλάβετε. Δείτε την ενότητα [Το pgvector δεν είναι διαθέσιμο](../troubleshooting/pgvector-not-available) για την προετοιμασία του διακομιστή. |
+| `plugin-install-unavailable` | 409 | `Plugin installation not available` | `POST /api/v1/admin/plugins/packages` | <span class="ci-msg">Installing plugins is not available yet. New plugins will be announced on the release page.</span> `releasesUrl`: η σελίδα εκδόσεων, εκτός αν οι σύνδεσμοι υποστήριξης είναι απενεργοποιημένοι. | Περιμένετε να δημοσιευτούν πρόσθετα ([Πρόσθετα](../administration/plugins.mdx)). |
+| `usage-statistics-disabled` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">Usage statistics are turned off.</span> | Ενεργοποιήστε πρώτα τα στατιστικά χρήσης ή μην τα στείλετε. |
+| `usage-statistics-no-endpoint` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">No usage statistics receiver is configured (ContextIndex:UsageStatistics:Endpoint).</span> | Ρυθμίστε τον παραλήπτη· δείτε την [Αναφορά διαμόρφωσης](../administration/configuration-reference.mdx). |
 
 ### Κωδικοί σφαλμάτων στη ροή συνομιλίας {#chat-stream-codes}
 
@@ -179,10 +179,10 @@ description: Η μορφή λεπτομερειών προβλήματος (RFC 
 
 | Λεπτομέρεια | Πού | Λύση |
 |---|---|---|
-| <span class="ci-msg">Το σώμα του αιτήματος δεν πρέπει να υπερβαίνει τα 16384 bytes.</span> (τίτλος `Request too large`) | Διαχείριση πρόσθετων (`/api/v1/admin/plugins`, σώματα JSON) | Στείλτε μικρότερο σώμα αιτήματος. |
-| <span class="ci-msg">Το σώμα του αιτήματος δεν πρέπει να υπερβαίνει τα 64 KB.</span> | Αρχεία αδειών χρήσης πρόσθετων (`PUT /api/v1/admin/plugins/licenses/{pluginId}`) | Βεβαιωθείτε ότι μεταφορτώνετε το αρχείο άδειας χρήσης. |
-| <span class="ci-msg">Το πακέτο δεν πρέπει να υπερβαίνει τα \{n} MB.</span> | Πακέτα πρόσθετων (`ContextIndex:Plugins:MaxPackageSizeMegabytes`, προεπιλογή 64) | Χρησιμοποιήστε μικρότερο πακέτο ή αυξήστε το όριο. |
-| <span class="ci-msg">Το σώμα του αιτήματος είναι πολύ μεγάλο.</span> (τίτλος `Payload too large`) | Οποιοδήποτε άλλο τελικό σημείο, όταν ξεπερνιέται το γενικό όριο μεγέθους αιτήματος του διακομιστή | Στείλτε λιγότερα δεδομένα ανά αίτημα. |
+| <span class="ci-msg">The request body must not exceed 16384 bytes.</span> (τίτλος `Request too large`) | Διαχείριση πρόσθετων (`/api/v1/admin/plugins`, σώματα JSON) | Στείλτε μικρότερο σώμα αιτήματος. |
+| <span class="ci-msg">The request body must not exceed 64 KB.</span> | Αρχεία αδειών χρήσης πρόσθετων (`PUT /api/v1/admin/plugins/licenses/{pluginId}`) | Βεβαιωθείτε ότι μεταφορτώνετε το αρχείο άδειας χρήσης. |
+| <span class="ci-msg">The package must not exceed \{n} MB.</span> | Πακέτα πρόσθετων (`ContextIndex:Plugins:MaxPackageSizeMegabytes`, προεπιλογή 64) | Χρησιμοποιήστε μικρότερο πακέτο ή αυξήστε το όριο. |
+| <span class="ci-msg">The request body is too large.</span> (τίτλος `Payload too large`) | Οποιοδήποτε άλλο τελικό σημείο, όταν ξεπερνιέται το γενικό όριο μεγέθους αιτήματος του διακομιστή | Στείλτε λιγότερα δεδομένα ανά αίτημα. |
 
 Όλα τα όρια: [Διαχείριση εκδόσεων και όρια](./versioning.md#request-size-limits).
 
@@ -204,7 +204,7 @@ Content-Type: application/problem+json
 
 | Κατάσταση | Λεπτομέρεια | Αιτία | Λύση |
 |---|---|---|---|
-| 500 | <span class="ci-msg">Το αίτημα δεν μπόρεσε να ολοκληρωθεί. Το σφάλμα έχει καταγραφεί.</span> (τίτλος `Unexpected error`) | Απροσδόκητο σφάλμα στον διακομιστή. Οι λεπτομέρειές του βρίσκονται μόνο στο αρχείο καταγραφής του διακομιστή. | Δοκιμάστε ξανά μία φορά. Αν επαναληφθεί, αναζητήστε το `traceId` στο αρχείο καταγραφής του διακομιστή ή στο πακέτο [Διαγνωστικά](../administration/diagnostics.mdx) και αναφέρετε το πρόβλημα. |
+| 500 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> (τίτλος `Unexpected error`) | Απροσδόκητο σφάλμα στον διακομιστή. Οι λεπτομέρειές του βρίσκονται μόνο στο αρχείο καταγραφής του διακομιστή. | Δοκιμάστε ξανά μία φορά. Αν επαναληφθεί, αναζητήστε το `traceId` στο αρχείο καταγραφής του διακομιστή ή στο πακέτο [Διαγνωστικά](../administration/diagnostics.mdx) και αναφέρετε το πρόβλημα. |
 | 503 | δείτε το `project-database-unavailable` | Η βάση δεδομένων ενός έργου δεν είναι προσβάσιμη | Δείτε τους [Κωδικούς προβλημάτων](#problem-codes). |
 
 ## Σφάλματα εκτός της μορφής προβλημάτων {#other-errors}

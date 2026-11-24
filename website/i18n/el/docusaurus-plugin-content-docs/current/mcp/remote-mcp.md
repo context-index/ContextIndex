@@ -1,9 +1,9 @@
 ---
 title: Απομακρυσμένο MCP μέσω HTTP
-description: Το τελικό σημείο /mcp του συστήματος φιλοξενίας ιστού - κλειδιά API, ο ενσωματωμένος διακομιστής εξουσιοδότησης OAuth 2.1 με ανακάλυψη, PKCE, συγκατάθεση και δυναμική καταχώριση πελατών, όρια ρυθμού, αναλυτικά στοιχεία, ρυθμίσεις και κάθε σφάλμα.
+description: Το τελικό σημείο /mcp του web host - κλειδιά API, ο ενσωματωμένος διακομιστής εξουσιοδότησης OAuth 2.1 με ανακάλυψη, PKCE, συγκατάθεση και δυναμική καταχώριση πελατών, όρια ρυθμού, αναλυτικά στοιχεία, ρυθμίσεις και κάθε σφάλμα.
 ---
 
-Ένα ενεργό σύστημα φιλοξενίας ιστού του ContextIndex παρέχει MCP μέσω **Streamable HTTP** στο `/mcp`, για πράκτορες σε άλλα συστήματα, σε container ή για
+Ένας ενεργός web host του ContextIndex παρέχει MCP μέσω **Streamable HTTP** στο `/mcp`, για πράκτορες σε άλλα συστήματα, σε κοντέινερ ή για
 μια ολόκληρη ομάδα. Σε κάθε αίτημα γίνεται έλεγχος ταυτότητας, εφαρμόζεται όριο ρυθμού και η πρόσβαση περιορίζεται στα έργα του χρήστη που το υποβάλλει. Αυτή η σελίδα καλύπτει τον τρόπο
 ελέγχου ταυτότητας των καλούντων, τα όρια και τη σημασία κάθε σφάλματος.
 
@@ -125,8 +125,7 @@ description: Το τελικό σημείο /mcp του συστήματος φ�
 - <span class="ci-ui">Η εφαρμογή &lt;client name&gt; ζητά πρόσβαση στο ContextIndex ως &lt;user&gt;.</span>
 - <span class="ci-ui">Client ID &lt;id&gt;· θα επιστρέψετε στη διεύθυνση &lt;address&gt;.</span>: ελέγξτε ότι η διεύθυνση είναι αυτή του
   εργαλείου σας (για έναν τοπικό πράκτορα, `http://127.0.0.1:…` ή `http://localhost:…`).
-- Για πελάτες που καταχωρίστηκαν μόνοι τους, μια προειδοποίηση: <span class="ci-ui">Αυτή η εφαρμογή καταχωρίστηκε μόνη της και δεν ελέγχθηκε από
-  διαχειριστή. Συνεχίστε μόνο αν ξεκινήσατε εσείς αυτή τη σύνδεση.</span>
+- Για πελάτες που καταχωρίστηκαν μόνοι τους, μια προειδοποίηση: <span class="ci-ui">Αυτή η εφαρμογή καταχωρίστηκε μόνη της και δεν έχει ελεγχθεί από διαχειριστή. Συνεχίστε μόνο αν ξεκινήσατε εσείς αυτήν τη σύνδεση.</span>
 - Τα ζητούμενα πεδία πρόσβασης με τη σημασία τους (παραπάνω πίνακας).
 - <span class="ci-ui">Η πρόσβαση είναι μόνο για ανάγνωση: η εφαρμογή μπορεί να αναζητά και να διαβάζει τα έργα στα οποία έχετε πρόσβαση, αλλά δεν μπορεί ποτέ να αλλάξει
   δεδομένα ή να διαχειριστεί το ContextIndex. Η πρόσβαση λήγει όταν αλλάξετε τον κωδικό πρόσβασής σας ή όταν ένας διαχειριστής αφαιρέσει την εφαρμογή.</span>
@@ -163,9 +162,9 @@ description: Το τελικό σημείο /mcp του συστήματος φ�
 
 | Πεδίο | Κανόνας και μήνυμα |
 |---|---|
-| Client ID | Προαιρετικό· όταν είναι κενό, δημιουργείται ως `mcp-` συν 20 δεκαεξαδικούς χαρακτήρες. <span class="ci-msg">Το Client ID πρέπει να έχει 3-100 χαρακτήρες (γράμματα, ψηφία, '.', '_', ':', '-').</span> Διπλότυπο: <span class="ci-msg">Υπάρχει ήδη πελάτης OAuth με ID «…».</span> |
-| Εμφανιζόμενο όνομα | <span class="ci-msg">Απαιτείται εμφανιζόμενο όνομα με 1-100 χαρακτήρες.</span> Εμφανίζεται στη σελίδα συγκατάθεσης. |
-| URI ανακατεύθυνσης | 1 έως 10 (<span class="ci-msg">Απαιτείται τουλάχιστον ένα URI ανακατεύθυνσης.</span>, <span class="ci-msg">Επιτρέπονται το πολύ 10 URI ανακατεύθυνσης.</span>). Κάθε URI πρέπει να είναι απόλυτο (<span class="ci-msg">Το «…» δεν είναι απόλυτο URI.</span>), χωρίς τμήμα αναφοράς ή στοιχεία χρήστη (<span class="ci-msg">Το «…» δεν πρέπει να περιέχει τμήμα αναφοράς ή στοιχεία χρήστη.</span>), και να χρησιμοποιεί `https`, `http://127.0.0.1`, `http://[::1]`, `http://localhost` ή ένα σχήμα ιδιωτικής χρήσης με αντίστροφη ονομασία τομέα, όπως `com.example.app:/oauth` (διαφορετικά <span class="ci-msg">Το «…» δεν επιτρέπεται: χρησιμοποιήστε https, http://127.0.0.1, http://[::1] ή http://localhost, ή ένα σχήμα ιδιωτικής χρήσης με αντίστροφη ονομασία τομέα.</span>). |
+| Client ID | Προαιρετικό· όταν είναι κενό, δημιουργείται ως `mcp-` συν 20 δεκαεξαδικούς χαρακτήρες. <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> Διπλότυπο: <span class="ci-msg">An OAuth client with ID '…' already exists.</span> |
+| Εμφανιζόμενο όνομα | <span class="ci-msg">A display name of 1-100 characters is required.</span> Εμφανίζεται στη σελίδα συγκατάθεσης. |
+| URI ανακατεύθυνσης | 1 έως 10 (<span class="ci-msg">At least one redirect URI is required.</span>, <span class="ci-msg">At most 10 redirect URIs are allowed.</span>). Κάθε URI πρέπει να είναι απόλυτο (<span class="ci-msg">'…' is not an absolute URI.</span>), χωρίς τμήμα αναφοράς ή στοιχεία χρήστη (<span class="ci-msg">'…' must not contain a fragment or user info.</span>), και να χρησιμοποιεί `https`, `http://127.0.0.1`, `http://[::1]`, `http://localhost` ή ένα σχήμα ιδιωτικής χρήσης με αντίστροφη ονομασία τομέα, όπως `com.example.app:/oauth` (διαφορετικά <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span>). |
 
 :::tip[URI ανακατεύθυνσης loopback χωρίς θύρα]
 
@@ -192,7 +191,7 @@ description: Το τελικό σημείο /mcp του συστήματος φ�
 
 | `error` | `error_description` |
 |---|---|
-| `invalid_client_metadata` | <span class="ci-msg">Το σώμα του αιτήματος πρέπει να είναι έγγραφο μεταδεδομένων πελάτη σε JSON.</span> · <span class="ci-msg">Απαιτούνται μεταδεδομένα πελάτη.</span> · <span class="ci-msg">Μπορούν να εγγραφούν μόνο δημόσιοι πελάτες (token_endpoint_auth_method=none).</span> · <span class="ci-msg">Υποστηρίζονται μόνο οι τύποι παραχώρησης authorization_code και refresh_token.</span> · <span class="ci-msg">Υποστηρίζεται μόνο ο τύπος απόκρισης code.</span> |
+| `invalid_client_metadata` | <span class="ci-msg">The request body must be a JSON client metadata document.</span> · <span class="ci-msg">Client metadata is required.</span> · <span class="ci-msg">Only public clients (token_endpoint_auth_method=none) can be registered.</span> · <span class="ci-msg">Only the authorization_code and refresh_token grant types are supported.</span> · <span class="ci-msg">Only the code response type is supported.</span> |
 | `invalid_redirect_uri` | Τα μηνύματα URI ανακατεύθυνσης του παραπάνω πίνακα |
 
 #### Απαιτήσεις των τελικών σημείων OAuth {#oauth-requirements}
@@ -202,9 +201,9 @@ description: Το τελικό σημείο /mcp του συστήματος φ�
   `{"error":"invalid_request","error_description":"HTTPS is required."}`.
 - **Σταθερή δημόσια διεύθυνση στην κεντρική λειτουργία.** Στην κεντρική λειτουργία, χωρίς `ContextIndex:PublicBaseUrl` και χωρίς ρητό
   `AllowedHosts`, ο εκδότης θα προερχόταν από την κεφαλίδα `Host` που επιλέγει οποιοσδήποτε πελάτης. Τα τελικά σημεία OAuth απαντούν τότε με `503` και
-  `temporarily_unavailable` και <span class="ci-msg">Ο διακομιστής εξουσιοδότησης OAuth δεν είναι διαθέσιμος: στην κεντρική λειτουργία, ο εκδότης και
-  ο πόρος του δεν πρέπει να λαμβάνονται από την κεφαλίδα Host του αιτήματος. Ρυθμίστε το ContextIndex:PublicBaseUrl (ή ρητό AllowedHosts) και
-  επανεκκινήστε τον διακομιστή.</span> Το ίδιο κείμενο καταγράφεται ως προειδοποίηση κατά την εκκίνηση.
+  `temporarily_unavailable` και <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and
+  resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and
+  restart the server.</span> Το ίδιο κείμενο καταγράφεται ως προειδοποίηση κατά την εκκίνηση.
 
 ## Όρια ρυθμού {#rate-limits}
 
@@ -215,7 +214,7 @@ description: Το τελικό σημείο /mcp του συστήματος φ�
 | `/connect/register` (και σύνδεση) | 10 ανά 5 λεπτά | Διεύθυνση πελάτη | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
 
 Ένα απορριφθέν αίτημα λαμβάνει `429 Too Many Requests` με `Retry-After` (δευτερόλεπτα) και ένα έγγραφο προβλήματος: τίτλος
-<span class="ci-msg">Πάρα πολλά αιτήματα</span>, λεπτομέρεια <span class="ci-msg">Πάρα πολλά αιτήματα. Περιμένετε πριν προσπαθήσετε ξανά.</span> Ο τοπικός
+<span class="ci-msg">Too many requests</span>, λεπτομέρεια <span class="ci-msg">Too many requests. Wait before retrying.</span> Ο τοπικός
 διακομιστής stdio δεν έχει όριο ρυθμού. Ανατρέξτε στη σελίδα [Διαχείριση εκδόσεων και όρια](../http-api/versioning.md) για την πλευρά του HTTP API.
 
 ## Αναλυτικά στοιχεία {#analytics}
@@ -236,9 +235,9 @@ MCP</span> (Ρυθμίσεις παρακολούθησης· εκτυπώσιμ
 
 | Κατάσταση | Πότε | Τι να κάνετε |
 |---|---|---|
-| `401` με `WWW-Authenticate: Bearer resource_metadata="…"` | Δεν υπάρχουν διαπιστευτήρια | Στείλτε ένα Κλειδί API ή αφήστε τον πελάτη να εκτελέσει τη ροή OAuth. |
+| `401` με `WWW-Authenticate: Bearer resource_metadata="…"` | Δεν υπάρχουν διαπιστευτήρια | Στείλτε ένα κλειδί API ή αφήστε τον πελάτη να εκτελέσει τη ροή OAuth. |
 | `401` με `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Ένα Token OAuth που έχει λήξει, έχει ανακληθεί, έχει εκδοθεί για άλλον πόρο, δεν διαθέτει `contextindex.read` ή του οποίου ο χρήστης έχει αλλάξει | Ο πελάτης ανανεώνει το token ή συνδέεται ξανά. |
-| `401` με `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Άγνωστο, ληγμένο ή ανακληθέν Κλειδί API ή ο κάτοχος του κλειδιού είναι απενεργοποιημένος | Δημιουργήστε ένα νέο κλειδί. |
+| `401` με `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Άγνωστο, ληγμένο ή ανακληθέν κλειδί API ή ο κάτοχος του κλειδιού είναι απενεργοποιημένος | Δημιουργήστε ένα νέο κλειδί. |
 | `404` | `RemoteMcp:Enabled=false` ή ένας διακομιστής μεσολάβησης δεν προωθεί το `/mcp` | Ενεργοποιήστε το ή διορθώστε τον διακομιστή μεσολάβησης. |
 | `405` με `Allow: POST` και σώμα προβλήματος | `GET` (δεν υπάρχει ροή που ξεκινά από τον διακομιστή) ή `DELETE` (δεν υπάρχει συνεδρία προς τερματισμό) στο `/mcp` | Οι πελάτες χρησιμοποιούν `POST`· αυτή είναι η απάντηση που προβλέπει η προδιαγραφή MCP για διακομιστές χωρίς κατάσταση. |
 | `406` | Από την κεφαλίδα `Accept` λείπει το `application/json` ή το `text/event-stream` | Στείλτε και τα δύο. |
@@ -252,7 +251,7 @@ MCP</span> (Ρυθμίσεις παρακολούθησης· εκτυπώσιμ
 | `ContextIndex:RemoteMcp:Enabled` | `true` | Εξυπηρέτηση του `/mcp`. |
 | `ContextIndex:RemoteMcp:RequestsPerMinute` | `240` | Ρυθμός του κάδου token για API και MCP. |
 | `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` | `false` | Επιτρέπεται η αυτοεγγραφή κατά RFC 7591 στο `/connect/register`. |
-| `ContextIndex:OAuth:Enabled` | `true` | Ο ενσωματωμένος διακομιστής εξουσιοδότησης και τα Tokens OAuth στο `/mcp` και στο API ανάγνωσης. |
+| `ContextIndex:OAuth:Enabled` | `true` | Ο ενσωματωμένος διακομιστής εξουσιοδότησης και τα tokens OAuth στο `/mcp` και στο API ανάγνωσης. |
 | `ContextIndex:OAuth:AccessTokenLifetimeMinutes` | `60` | 5–1440. |
 | `ContextIndex:OAuth:RefreshTokenLifetimeDays` | `14` | 1–365. |
 | `ContextIndex:OAuth:SigningCertificatePath` / `…Password`, `EncryptionCertificatePath` / `…Password` | – | Πιστοποιητικά PKCS#12 αντί για τα παραγόμενα κλειδιά. |
