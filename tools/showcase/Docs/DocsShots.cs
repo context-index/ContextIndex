@@ -80,6 +80,40 @@ public sealed class DocsShots
     /// <summary>The local paths and run-specific texts every capture replaces (<see cref="ShownPaths.ShowAs"/>).</summary>
     public ShownPaths Paths => paths;
 
+    /// <summary>
+    /// A window wide enough that <paramref name="last"/> stays on the row of <paramref name="first"/>, as it does in English: a longer
+    /// translation wraps a toolbar or a summary line onto a row of its own, which leaves no free place for a number beside the controls
+    /// around it. Widens the window in steps of 40 px (at most 2000 px, like the widening for tables; the composition scales the image
+    /// down); a row that does not wrap leaves the window as it is. Returns the original size, for <see cref="RestoreWindowAsync"/>.
+    /// </summary>
+    public async Task<PageViewportSizeResult?> FitRowAsync(IPage page, string first, string last, string name)
+    {
+        var original = page.ViewportSize;
+        if (original is null || await page.Locator(first).CountAsync() == 0 || await page.Locator(last).CountAsync() == 0) return original;
+        async Task<bool> WrappedAsync()
+        {
+            var a = await MeasureAsync(page.Locator(first).First);
+            var b = await MeasureAsync(page.Locator(last).First);
+            return b.Y >= a.Bottom - 2;
+        }
+        var width = original.Width;
+        while (await WrappedAsync() && width < 2000)
+        {
+            width = Math.Min(2000, width + 40);
+            await page.SetViewportSizeAsync(width, original.Height);
+            await page.WaitForTimeoutAsync(250);
+        }
+        if (width != original.Width) log($"    {name}: window widened to {width} px to keep a row on one line");
+        return original;
+    }
+
+    /// <summary>Restores the window size of <see cref="FitRowAsync"/>.</summary>
+    public static async Task RestoreWindowAsync(IPage page, PageViewportSizeResult? original)
+    {
+        if (original is not null && (page.ViewportSize?.Width != original.Width || page.ViewportSize?.Height != original.Height))
+            await page.SetViewportSizeAsync(original.Width, original.Height);
+    }
+
     public static string ManifestPath(string captureDirectory) => Path.Combine(captureDirectory, "manifest.json");
 
     public static JsonObject Load(string captureDirectory) =>
