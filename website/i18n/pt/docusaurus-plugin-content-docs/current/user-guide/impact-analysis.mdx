@@ -1,0 +1,120 @@
+---
+title: Análise de impacto
+description: O que deixa de funcionar se uma tabela, classe ou funcionalidade mudar. Os parâmetros, o grafo de dependências com as suas evidências, o relatório com impacto confirmado e possível, referências não resolvidas, ciclos, a exportação Mermaid e o que o resultado prova e não prova.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+A **Análise de impacto** responde a uma pergunta: *Se eu alterar isto, o que deixa de funcionar?* A partir de uma entidade (uma tabela, uma classe, uma funcionalidade, um
+endpoint, …), segue as relações indexadas até tudo o que depende dela, em todos os projetos que pode ler, e separa
+o impacto **confirmado** do impacto **possível**.
+
+Abra <span class="ci-ui">Análise de impacto</span> na barra lateral (endereço `/impact`), ou utilize o botão Impacto de uma entidade, de uma tabela ou de uma
+entidade relacionada de um resultado de pesquisa.
+
+<Screenshot
+  name="impact/page"
+  alt="Análise de impacto da tabela owners do Spring PetClinic: a pergunta, os parâmetros, a direção do grafo, o grafo de dependências e o respetivo painel de evidências"
+  marks={[
+    {n: 1, region: 'question'},
+    {n: 2, region: 'export'},
+    {n: 3, region: 'parameters'},
+    {n: 4, region: 'direction'},
+    {n: 5, region: 'graph'},
+    {n: 6, region: 'evidence'},
+  ]}
+/>
+
+1. A pergunta, com o alvo: <span class="ci-ui">Se eu alterar</span> **owners**<span class="ci-ui">, o que deixa de funcionar?</span> e <span
+   class="ci-ui">Percurso limitado através de … projetos. O impacto confirmado e o possível são mantidos separados.</span>
+2. <span class="ci-ui">Transferir Mermaid</span> e <span class="ci-ui">Copiar Mermaid</span>: o diagrama de impacto como fluxograma Mermaid para
+   Markdown, uma wiki ou um pedido.
+3. Os **parâmetros**:
+   - <span class="ci-ui">Entidade-alvo</span> (<span class="ci-ui">table:dbo.orders ou Orders</span>): uma chave ou um nome exato. <kbd>/</kbd>
+     coloca o cursor neste campo.
+   - <span class="ci-ui">Profundidade máxima</span>: a distância em número de relações a percorrer, de 1 até ao limite definido pelo administrador (limites do grafo em
+     [Definições](../administration/settings)); a predefinição vem das mesmas definições.
+   - <span class="ci-ui">Certeza mínima</span>: <span class="ci-ui">verificada</span>, <span class="ci-ui">documentada</span> (predefinição) ou
+     <span class="ci-ui">inferida</span>. Só são seguidas relações com, pelo menos, este grau de certeza (consulte [Certeza](./knowledge-explorer#certainty)).
+   - <span class="ci-ui">Analisar</span>.
+4. <span class="ci-ui">Direção do grafo</span> abaixo: <span class="ci-ui">A montante (utilizado por)</span> (predefinição: o que depende do
+   alvo), <span class="ci-ui">A jusante (depende de)</span> ou <span class="ci-ui">Ambas as direções</span>. Altera apenas o grafo, não
+   o relatório.
+5. O <span class="ci-ui">Grafo de dependências</span> (<span class="ci-ui">profundidade ≤ …</span>), com as vistas <span class="ci-ui">Grafo</span> e <span
+   class="ci-ui">Lista</span>. Ajuste o zoom com − / + e enquadre o grafo com o botão da moldura; arraste ou desloque para mover a vista; clique num nó para o selecionar. Cada nó
+   mostra o seu tipo, nome, projeto e como se relaciona. A legenda abaixo identifica os estilos das linhas (<span class="ci-ui">Aresta verificada</span>, <span
+   class="ci-ui">Apenas documentada</span>, <span class="ci-ui">Inferida</span>). Abaixo: <span class="ci-ui">… ciclos recolhidos</span>, <span class="ci-ui">…
+   entidades</span> e <span class="ci-ui">truncado</span> quando o limite foi atingido.
+6. As **evidências** do nó selecionado: as suas relações na vista (<span class="ci-ui">Nenhuma relação deste nó está na vista atual.</span>
+   quando não existem), cada uma com certeza, resolução e localização, e um excerto da origem com as linhas realçadas. Os
+   botões: <span class="ci-ui">Abrir ficheiro</span>, <span class="ci-ui">Abrir entidade</span>, <span class="ci-ui">Pesquisar relacionados</span>.
+
+Cada análise é uma ligação (`/impact?key=table:owners&depth=4&certainty=verified&direction=both`); os valores iguais às predefinições são omitidos.
+
+Antes de escolher um alvo: <span class="ci-ui">Escolha uma entidade-alvo</span> — <span class="ci-ui">Introduza a chave ou o nome exato de uma tabela, classe,
+funcionalidade ou outra entidade para ver o que depende dela.</span>
+
+## O relatório {#the-report}
+
+<Screenshot
+  name="impact/report"
+  alt="O relatório de impacto: completude, o resumo com as contagens de impacto confirmado e possível, e as tabelas de impacto confirmado e possível"
+  marks={[
+    {n: 1, region: 'completeness'},
+    {n: 2, region: 'summary'},
+    {n: 3, region: 'confirmed'},
+    {n: 4, region: 'possible'},
+  ]}
+/>
+
+1. **Completude**: <span class="ci-ui">Completo dentro dos limites selecionados.</span>, ou <span class="ci-ui">O resultado pode estar
+   incompleto</span> / <span class="ci-ui">Completo, com observações</span> com os motivos e os graus de certeza incluídos (<span
+   class="ci-ui">incluídas: …</span>).
+2. O resumo: <span class="ci-ui">… entidades potencialmente afetadas</span>, <span class="ci-ui">… confirmados</span>, <span class="ci-ui">…
+   possíveis</span> e os <span class="ci-ui">Projetos afetados</span>. <span class="ci-ui">Inclui … partes</span> lista os membros que
+   pertencem ao alvo (as colunas de uma tabela, por exemplo), que são analisados com ele.
+3. <span class="ci-ui">Impacto confirmado</span>: <span class="ci-ui">Todas as relações no caminho de dependências estão verificadas no código ou no esquema.</span>
+4. <span class="ci-ui">Impacto possível</span>: <span class="ci-ui">Pelo menos uma relação no caminho é apenas documentada ou inferida. Verifique as
+   evidências antes de confiar nela.</span>
+
+Ambas as tabelas têm as colunas <span class="ci-ui">Componente</span> (com a sua localização e <span class="ci-ui">sem commit</span> quando o caminho
+passa por ficheiros sem commit), <span class="ci-ui">Tipo</span>, <span class="ci-ui">Projeto</span>, <span class="ci-ui">Distância</span>
+(`d2`: a duas relações de distância do alvo), <span class="ci-ui">Certeza do caminho</span> (o grau de certeza mais baixo no caminho) e <span
+class="ci-ui">Porquê</span>: uma frase que explica a dependência, e <span class="ci-ui">Caminho de dependências (… relações)</span> para expandir o
+caminho relação a relação, cada uma com uma ligação para as suas <span class="ci-ui">Evidências</span>. 20 ou 50 linhas por página; uma tabela vazia indica <span
+class="ci-ui">Nenhum.</span>
+
+Mais abaixo: <span class="ci-ui">Referências não resolvidas</span> — <span class="ci-ui">Referências que podem apontar para o alvo, mas que não foi possível
+resolver. A análise pode estar incompleta.</span>, os <span class="ci-ui">Ciclos</span>, o <span class="ci-ui">Diagrama de impacto
+(Mermaid)</span> e a ressalva.
+
+:::warning[O que o resultado prova]
+
+<span class="ci-ui">Derivado apenas de evidências indexadas e sustentadas pelas origens. A ausência de um resultado não prova a ausência de uma dependência.</span>
+
+O código que não está indexado (outro repositório, SQL dinâmico, reflexão, configuração lida em tempo de execução) é invisível. Quando nada é encontrado:
+<span class="ci-ui">Não foram encontradas entidades dependentes dentro da profundidade selecionada.</span> — <span class="ci-ui">Nenhuma relação indexada conduz a esta
+entidade com a certeza selecionada. Isto não prova que nada dependa dela.</span> Experimente uma profundidade maior ou *inferida*.
+
+:::
+
+## Mensagens {#messages}
+
+| Mensagem | Causa | O que fazer |
+|---|---|---|
+| Uma lista <span class="ci-ui">Várias entidades correspondem a este nome.</span> | O nome correspondeu a várias entidades. | Escolha uma; a análise é executada com a respetiva chave. |
+| Uma entidade não encontrada, com <span class="ci-ui">Verifique a ortografia ou pesquise entidades semelhantes no explorador de conhecimento.</span> | Chave ou nome desconhecido, ou um projeto que não pode ler. | <span class="ci-ui">Pesquisar entidades semelhantes</span>. |
+| <span class="ci-msg">… teve … ficheiros com falha no último índice, pelo que os resultados desse projeto podem estar incompletos.</span> | A última execução de um projeto afetado não conseguiu ler alguns ficheiros. | Corrija os ficheiros ([Tarefas de indexação](./indexing-jobs)) e indexe novamente. |
+
+## Casos de utilização {#use-cases}
+
+- **Antes de uma alteração do esquema.** Use `table:orders` como alvo e *verificada* como certeza mínima: o código que lê ou escreve na tabela, confirmado pelo
+  analisador sintático. Depois, *documentada* para os relatórios e documentos que a descrevem.
+- **Antes de remover uma classe.** Use a chave da classe como alvo, profundidade 3 e *A montante*: tudo o que a chama ou herda dela, também nos projetos ligados.
+- **Para uma revisão ou um pedido de alteração.** *Copiar Mermaid* e colar o diagrama no pedido.
+
+## Páginas relacionadas {#related}
+
+- [Explorador de conhecimento](./knowledge-explorer): a entidade, as suas relações e o separador *Impacto*
+- [Explorador de arquitetura e grafos](./graph-explorer): o grafo de conhecimento em torno de uma entidade
+- [Ferramentas MCP](../mcp/tools): `analyze_impact` disponibiliza a mesma análise aos agentes de programação

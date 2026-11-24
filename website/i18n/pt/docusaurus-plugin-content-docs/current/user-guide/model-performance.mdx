@@ -1,0 +1,98 @@
+---
+title: Desempenho dos modelos
+description: Cobertura, fragmentos pendentes, débito de embeddings, latência das consultas, disponibilidade e memória de cada perfil de embedding, e os vetores dos modelos que já não são utilizados.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Desempenho dos modelos** mostra como os modelos de embedding realizam o seu trabalho: que proporção dos projetos de cada perfil tem embeddings, a que velocidade
+as execuções de indexação geraram embeddings, com que rapidez responderam as pesquisas semânticas, se cada modelo está disponível e quanta memória e espaço em disco ocupam.
+A página é só de leitura; os modelos e os perfis são alterados em [Modelos e embeddings](./models-and-embeddings).
+
+Abra-a na barra lateral em **IA → Desempenho dos modelos** (endereço `/monitoring/models`). Só os administradores a veem. A página
+indica <span class="ci-ui">Perfis de embedding: cobertura, necessidades de reindexação, débito de indexação, latência das consultas e memória
+(só de leitura).</span>
+
+:::note[Modelos de conversa]
+
+Esta página diz respeito aos modelos de embedding da pesquisa. Os modelos de linguagem do [Chat de IA](./ai-chat) têm os seus dados em tempo real em
+[Modelos de IA locais](./local-ai-models) e o seu histórico de carregamentos e descarregamentos em [Eventos dos modelos](./local-ai-models#model-events); a sua
+utilização de tokens encontra-se em [Análise do chat de IA](./chat-analytics).
+
+:::
+
+## A página {#the-page}
+
+<Screenshot
+  name="model-performance/page"
+  alt="Desempenho dos modelos após Verificar disponibilidade: os botões, os quatro cartões, a tabela dos perfis de embedding e os vetores de modelos não utilizados"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'tiles'},
+    {n: 3, region: 'profiles'},
+    {n: 4, region: 'inactive'},
+  ]}
+/>
+
+1. Os botões:
+   - <span class="ci-ui">Verificar disponibilidade</span> pergunta ao fornecedor de cada perfil ativado se funciona (se o modelo ONNX pode ser
+     carregado, se o servidor responde) e preenche a coluna *Disponibilidade*;
+   - <span class="ci-ui">Atualizar</span> lê novamente os dados sem efetuar a verificação;
+   - <span class="ci-ui">Gerir modelos de embedding</span> abre [Modelos e embeddings](./models-and-embeddings).
+2. Os [cartões](#tiles).
+3. A tabela dos [perfis de embedding](#the-profiles).
+4. <span class="ci-ui">Vetores de modelos não utilizados</span>: <span class="ci-ui">Vetores armazenados de chaves de modelo que nenhum perfil utiliza; a
+   manutenção diária remove-os.</span> Uma barra por chave de modelo com o número de vetores, ou <span class="ci-ui">Sem vetores de modelos não
+   utilizados.</span>
+
+No fundo: <span class="ci-ui">Os modelos ONNX no processo partilham a memória do processo; o working set inclui-os. O débito provém
+das execuções de indexação; a latência, das pesquisas semânticas e híbridas.</span>
+
+## Cartões {#tiles}
+
+| Cartão | Mostra |
+|---|---|
+| <span class="ci-ui">Perfis de embedding</span> | O número de perfis; por baixo, <span class="ci-ui">… precisam de gerar embeddings de fragmentos pendentes</span>. |
+| <span class="ci-ui">Memória do ContextIndex</span> | O working set do processo do ContextIndex; <span class="ci-ui">Os modelos no processo partilham esta memória</span>. |
+| <span class="ci-ui">Workers de embedding</span> | Textos para os quais o runtime ONNX local gera embeddings em simultâneo: metade dos processadores lógicos, entre 1 e 16. Por baixo, <span class="ci-ui">Aceleração: …</span>, o valor de `ContextIndex:Embeddings:Acceleration` (`Auto`, `Cpu` ou `DirectML`). |
+| <span class="ci-ui">Modelos</span> | O tamanho da pasta dos modelos no disco. |
+
+## Os perfis {#the-profiles}
+
+| Coluna | Mostra |
+|---|---|
+| <span class="ci-ui">Perfil</span> | Nome e identificador, distintivos <span class="ci-ui">Predefinição</span> e <span class="ci-ui">Desativado</span>, e <span class="ci-ui">Projetos: …</span> ou <span class="ci-ui">Nenhum projeto utiliza este perfil.</span> |
+| <span class="ci-ui">Modelo</span> | Fornecedor · modelo; por baixo, a chave do modelo (o espaço vetorial). |
+| <span class="ci-ui">Dimensões</span> | O tamanho do vetor; `–` enquanto é detetado na primeira utilização. |
+| <span class="ci-ui">Disponibilidade</span> | <span class="ci-ui">Não verificado</span> até selecionar <span class="ci-ui">Verificar disponibilidade</span>; depois, <span class="ci-ui">Disponível</span> ou <span class="ci-ui">Indisponível</span> com a mensagem do fornecedor (também como dica). Os perfis desativados não são verificados. |
+| <span class="ci-ui">Cobertura de embeddings</span> | A proporção dos fragmentos dos projetos que têm um vetor do modelo deste perfil, com <span class="ci-ui">… de … fragmentos com embedding</span> e, quando há fragmentos à espera, o distintivo <span class="ci-ui">… pendentes</span>. |
+| <span class="ci-ui">Embeddings/s</span> | Fragmentos para os quais foram gerados embeddings por segundo de tempo de geração de embeddings, nas execuções de indexação dos últimos 30 dias dos projetos do perfil. Vazio se não houver essas execuções. |
+| <span class="ci-ui">Latência das consultas</span> | <span class="ci-ui">média … · P95 …</span> das pesquisas semânticas e híbridas bem-sucedidas dos últimos 30 dias nos projetos do perfil, com <span class="ci-ui">… consultas</span>. |
+| <span class="ci-ui">Ficheiros do modelo</span> | O tamanho da pasta do modelo (apenas modelos ONNX locais). |
+
+Um projeto é contabilizado no perfil que selecionou, ou no perfil predefinido quando não selecionou nenhum.
+
+## Mensagens {#messages}
+
+| Mensagem | Causa | Solução |
+|---|---|---|
+| <span class="ci-ui">Indisponível</span> com uma mensagem do fornecedor | Os ficheiros ONNX estão em falta ou danificados, ou o servidor não responde. | Para um modelo do catálogo, selecione <span class="ci-ui">Verificar</span> ou transfira-o novamente em Modelos e embeddings; para um servidor, verifique se está em execução no endpoint do perfil. |
+| *The availability check timed out.* | O fornecedor não respondeu a tempo. | Verifique o servidor e a rede. |
+| *The availability check failed.* | O fornecedor falhou com um erro (consulte o registo do servidor). | Verifique as definições do perfil com <span class="ci-ui">Testar</span> em Modelos e embeddings. |
+| <span class="ci-ui">Não foi possível carregar o desempenho dos modelos.</span> | Não foi possível ler a base de dados. | Tente novamente; consulte o registo do servidor. |
+| <span class="ci-ui">Sem perfis de embedding.</span> | Não existe nenhum perfil. | Crie um em Modelos e embeddings. |
+
+## Casos de utilização {#use-cases}
+
+- **Após uma alteração de modelo.** Acompanhe a *Cobertura de embeddings* do novo perfil até o distintivo *pendentes* desaparecer; até lá, a pesquisa semântica
+  desses projetos está incompleta.
+- **Vale a pena um modelo maior?** Compare *Embeddings/s* (tempo de indexação) e *Latência das consultas* de dois perfis que servem
+  projetos diferentes.
+- **Espaço em disco.** *Vetores de modelos não utilizados* mostra o que a próxima manutenção irá libertar após uma mudança; voltar ao modelo anterior antes dessa manutenção não exige
+  gerar novamente os embeddings.
+
+## Páginas relacionadas {#related-pages}
+
+- [Modelos e embeddings](./models-and-embeddings): catálogo, perfis, nova geração de embeddings.
+- [Qualidade da pesquisa](./search-quality): a qualidade dos resultados da pesquisa.
+- [Tarefas de indexação](./indexing-jobs): as execuções que determinam o débito.

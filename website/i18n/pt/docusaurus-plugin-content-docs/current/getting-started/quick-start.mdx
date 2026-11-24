@@ -1,0 +1,207 @@
+---
+title: "Início rápido"
+description: "Da transferência à primeira pesquisa e ao primeiro agente de programação ligado: transferir, iniciar, criar o administrador, indexar um projeto, pesquisar, ligar por MCP."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Esta página segue o caminho mais curto: o ficheiro comprimido da versão na sua própria máquina, SQLite, modo Local. Os passos demoram cerca de cinco minutos;
+a indexação demora mais em repositórios grandes (alguns segundos para um pequeno, cerca de três minutos para um repositório com 6,000 ficheiros).
+Para Docker, consulte [Docker e Docker Compose](../installation/docker); para todos os detalhes de uma plataforma, consulte [Instalação](../installation/).
+
+## 1. Transferir {#1-download}
+
+Transfira o ficheiro comprimido para o seu sistema a partir da página **GitHub Releases** do projeto, juntamente com o ficheiro `SHA256SUMS.txt`:
+
+| Sistema | Ficheiro comprimido |
+|---|---|
+| Windows x64 | `contextindex-<version>-win-x64.zip` |
+| Linux x64 | `contextindex-<version>-linux-x64.tar.gz` |
+| Linux ARM64 | `contextindex-<version>-linux-arm64.tar.gz` |
+| macOS (Apple Silicon) | `contextindex-<version>-osx-arm64.tar.gz` |
+
+Verifique a transferência (opcional, recomendado):
+
+```bash
+sha256sum -c SHA256SUMS.txt --ignore-missing      # Linux; macOS: grep '  <archive>$' SHA256SUMS.txt | shasum -a 256 -c
+```
+
+```powershell
+# Windows: compare with the line of your archive in SHA256SUMS.txt
+Get-FileHash .\contextindex-<version>-win-x64.zip -Algorithm SHA256
+```
+
+A assinatura de `SHA256SUMS.txt`, a imagem Docker e os avisos do SmartScreen e do Gatekeeper: [Verificar uma transferência](../installation/verify-download).
+
+## 2. Extrair e iniciar {#2-extract-and-start}
+
+Extraia o ficheiro comprimido para uma pasta à sua escolha. Contém uma pasta, `contextindex-<version>-<platform>`, com `web/` (o anfitrião
+web) e `cli/` (a ferramenta de linha de comandos e o servidor MCP local).
+
+```powershell
+# Windows (PowerShell)
+Expand-Archive .\contextindex-<version>-win-x64.zip -DestinationPath $env:LOCALAPPDATA\Programs
+& "$env:LOCALAPPDATA\Programs\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
+```
+
+```bash
+# Linux
+tar -xzf contextindex-<version>-linux-x64.tar.gz -C ~/.local/opt   # create the folder first: mkdir -p ~/.local/opt
+~/.local/opt/contextindex-<version>-linux-x64/web/ContextIndex.Web
+```
+
+```bash
+# macOS: remove the download quarantine first (the binaries are not notarized)
+tar -xzf contextindex-<version>-osx-arm64.tar.gz -C ~/Applications
+xattr -dr com.apple.quarantine ~/Applications/contextindex-<version>-osx-arm64
+~/Applications/contextindex-<version>-osx-arm64/web/ContextIndex.Web
+```
+
+No Linux, instale `libgomp1` uma vez se pretender utilizar mais tarde o Chat de IA local (`sudo apt install libgomp1`).
+
+O terminal mostra onde os dados são guardados e onde o servidor está à escuta:
+
+```text
+info: ContextIndex.Startup[0]
+      ContextIndex data directory: C:\Users\<you>\AppData\Local\ContextIndex; database: Sqlite (default); deployment mode: Local
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5184
+
++-----------------------------------------------------------------------+
+| ContextIndex first-run setup                                          |
+|                                                                       |
+| Setup token:  7KQ2M-W9XRT-H4NPC-3VD8F                                 |
+| Valid until:  2026-11-24 14:30:00 +01:00 (30 minutes)                 |
+| Setup page:   http://127.0.0.1:5184/account/setup                     |
+|                                                                       |
+| Enter the token on the setup page. A new token: 'Request a new token' |
+| on the setup page, or run: contextindex setup-token --new             |
++-----------------------------------------------------------------------+
+```
+
+O bloco emoldurado mostra o **token de configuração** de utilização única de que precisa no passo seguinte (o token acima é um exemplo). É válido durante 30
+minutos; a página de configuração permite pedir um novo.
+
+Mantenha a janela aberta: fechá-la para o ContextIndex. Para o executar em segundo plano ou no arranque, consulte a página da sua plataforma em
+[Instalação](../installation/).
+
+## 3. Criar o administrador {#3-create-the-administrator}
+
+Abra **http://127.0.0.1:5184** no seu navegador. Todas as páginas abrem a configuração inicial até existir o primeiro administrador.
+
+<Screenshot
+  name="setup/page"
+  alt="A página de configuração inicial: o passo da base de dados com SQLite e o passo do administrador"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'administrator'},
+  ]}
+/>
+
+1. **Base de dados**: mantenha SQLite. Não é necessário introduzir nada.
+2. **Administrador**: mantenha o nome de utilizador `admin`, introduza duas vezes uma palavra-passe com pelo menos 12 caracteres (com pelo menos 4
+   caracteres diferentes), copie o <span class="ci-ui">Token de configuração</span> do terminal e selecione
+   <span class="ci-ui">Criar administrador</span>.
+
+Em seguida, guarde os 10 **códigos de recuperação** do administrador (transfira-os, copie-os ou imprima-os: permitem recuperar o acesso se se esquecer da
+palavra-passe) e configure o e-mail ou ignore esse passo. A sessão é iniciada e é apresentada a Vista geral.
+Todos os campos e mensagens desta página: [Configuração inicial](./first-run-setup).
+
+## 4. Transferir o modelo de embedding (para pesquisa semântica) {#4-download-the-embedding-model-for-semantic-search}
+
+A pesquisa por palavras-chave funciona sem um modelo. Para a pesquisa semântica e híbrida, transfira uma vez o modelo de embedding predefinido:
+
+1. Abra **IA → Modelos e embeddings** na navegação.
+2. No catálogo de modelos, selecione <span class="ci-ui">Transferir</span> para **multilingual-e5-small** (cerca de 135 MB; o ficheiro é verificado
+   por SHA-256).
+
+Faça isto antes de indexar: os embeddings dos projetos indexados após a transferência são gerados de imediato. Os embeddings dos projetos indexados anteriormente são
+gerados automaticamente na execução de indexação seguinte à transferência (definição <span class="ci-ui">Indexar automaticamente após a transferência de um modelo</span>,
+ativada por predefinição).
+
+## 5. Adicionar um projeto e indexá-lo {#5-add-a-project-and-index-it}
+
+1. Abra **Projetos** e selecione <span class="ci-ui">Novo projeto</span>. O assistente tem quatro passos:
+   <span class="ci-ui">Detalhes</span>, <span class="ci-ui">Origens</span>, <span class="ci-ui">Indexação</span> e
+   <span class="ci-ui">Rever</span>.
+2. **Detalhes**: um <span class="ci-ui">Id do projeto</span> (letras minúsculas, algarismos, `-` ou `_`; não pode ser alterado posteriormente) e um
+   <span class="ci-ui">Nome</span>.
+3. **Origens**: em <span class="ci-ui">Pastas de código</span> ou <span class="ci-ui">Pastas de documentação</span>, selecione
+   <span class="ci-ui">Adicionar pasta</span> e introduza um <span class="ci-ui">Nome da pasta</span> (um identificador curto, como `src` ou `docs`)
+   e o <span class="ci-ui">Caminho absoluto</span> de uma pasta nesta máquina, por exemplo `C:\src\my-service` ou
+   `/home/me/src/my-service`. Um repositório Git é reconhecido automaticamente. A pasta é apenas lida, nunca modificada.
+4. **Indexação**: mantenha o agendamento <span class="ci-ui">Predefinição do sistema</span> (na configuração inicial, a cada 30 minutos, apenas os ficheiros alterados)
+   ou escolha <span class="ci-ui">Quando há alterações</span> para indexar pouco depois de cada alteração.
+5. **Rever**: selecione <span class="ci-ui">Criar e iniciar indexação</span>.
+
+Acompanhe o progresso em **Monitorização → Tarefas de indexação**: os ficheiros, embeddings e erros são contados em tempo real. Quando a execução apresenta
+<span class="ci-ui">Concluída com êxito</span>, já é possível pesquisar o projeto. <span class="ci-ui">Concluída com erros</span> significa que é
+possível pesquisá-lo, mas não foi possível ler alguns ficheiros ou pastas: o diagnóstico indica quais (consulte
+[Problemas de indexação](../troubleshooting/indexing-problems)).
+
+## 6. Pesquisar {#6-search}
+
+Abra **Pesquisar**, escreva uma pergunta ou um nome, por exemplo `how is an order cancelled` ou `OrderStatus`, e prima Enter. Os resultados
+mostram o projeto, o ficheiro, os números de linha e um excerto; selecione um para ler o documento. A pesquisa híbrida (a predefinição) combina
+a pesquisa por palavras-chave e a pesquisa semântica. Consulte [Pesquisa](../user-guide/search).
+
+## 7. Ligar o seu agente de programação (MCP) {#7-connect-your-coding-agent-mcp}
+
+O seu agente de programação inicia por si próprio o servidor MCP local do ContextIndex (`contextindex mcp`, stdio) e lê o mesmo índice. O anfitrião web não
+precisa de estar em execução para isto, mas mantém o índice atualizado.
+
+Abra **Programadores → Integrações e MCP**. O separador <span class="ci-ui">Local · stdio</span> mostra excertos prontos a utilizar com o caminho do
+seu diretório de dados. Utilize o **caminho absoluto** de `cli/contextindex` (`cli\contextindex.exe` no Windows) na pasta que extraiu.
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport stdio contextindex -- /path/to/contextindex-<version>-linux-x64/cli/contextindex mcp
+```
+
+**Qualquer cliente MCP** (`.mcp.json`, `claude_desktop_config.json`, Cursor):
+
+```json
+{
+  "mcpServers": {
+    "contextindex": {
+      "command": "C:\\Users\\<you>\\AppData\\Local\\Programs\\contextindex-<version>-win-x64\\cli\\contextindex.exe",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+**VS Code** (`.vscode/mcp.json`):
+
+```json
+{
+  "servers": {
+    "contextindex": { "type": "stdio", "command": "/path/to/cli/contextindex", "args": ["mcp"] }
+  }
+}
+```
+
+Se o seu diretório de dados não for o predefinido (por exemplo, porque definiu `ContextIndex__DataDirectory`), passe-o também ao
+servidor: `--env ContextIndex__DataDirectory=<folder>` para Claude Code, ou `"env": { "ContextIndex__DataDirectory": "<folder>" }` nos
+ficheiros JSON.
+
+**Verifique:** peça ao seu agente *«Use o ContextIndex: que projetos conhece?»*. O agente chama a ferramenta `get_project_information` e lista
+o seu projeto. A partir daí, pode pesquisar o seu código e documentação, seguir dependências e analisar o impacto de uma alteração.
+
+:::tip[Agentes remotos]
+
+Um agente noutro computador liga-se por HTTP a `http(s)://<host>/mcp` com uma chave de API (**Programadores → Acesso à API**) ou OAuth.
+O separador <span class="ci-ui">Remoto · HTTP</span> da mesma página contém os excertos. Consulte [Ligar um cliente](../mcp/connect-a-client).
+
+:::
+
+## E a seguir? {#what-next}
+
+| Objetivo | Página |
+|---|---|
+| Executar o ContextIndex em segundo plano ou no arranque | [Windows](../installation/windows), [Linux](../installation/linux), [macOS](../installation/macos) |
+| Compreender os projetos, as pastas, os fragmentos e o grafo | [Conceitos e glossário](./concepts) |
+| Fazer perguntas numa conversa com um modelo local | [Modelos de IA locais](../user-guide/local-ai-models), [Chat de IA](../user-guide/ai-chat) |
+| Configurar um servidor para uma equipa | [Modos de implementação](../administration/deployment-modes), [PostgreSQL com pgvector](../installation/postgresql) |
+| Fazer uma cópia de segurança da sua instalação | [Cópia de segurança e restauro](../installation/backup-and-restore) |

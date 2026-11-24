@@ -1,0 +1,543 @@
+---
+title: A interface
+description: "Os elementos comuns a todas as páginas. A barra lateral com o seletor de projetos, a barra superior com o percurso de navegação, a pesquisa global (Ctrl K), o indicador do sistema, as notificações, o idioma, o tema e o menu do utilizador, a barra lateral recolhida, a disposição no telemóvel e o teclado."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Todas as páginas do ContextIndex usam a mesma estrutura: uma **barra lateral** à esquerda (à direita em árabe), uma **barra superior** acima do
+conteúdo e a própria **página**. Esta página explica essa estrutura uma única vez, para que as restantes páginas do guia do utilizador expliquem apenas o seu próprio
+conteúdo.
+
+<Screenshot
+  name="interface/shell"
+  alt="A página Vista geral com a barra lateral, a barra superior e a área de conteúdo"
+  marks={[
+    {n: 1, region: 'sidebar'},
+    {n: 2, region: 'topbar'},
+    {n: 3, region: 'content'},
+  ]}
+/>
+
+1. A [barra lateral](#the-sidebar): a marca, o seletor de projetos, a navegação e o cartão da instância.
+2. A [barra superior](#the-top-bar): o percurso de navegação, a pesquisa global, o estado em tempo real, o idioma, o tema e a sua conta.
+3. A **página**. O título, uma breve descrição e os botões principais estão sempre no topo.
+
+:::info[O que vê depende da sua função]
+
+O ContextIndex tem três funções. Os **Leitores** veem os projetos aos quais lhes foi concedido acesso. Os **Responsáveis de manutenção** também podem alterar e indexar
+esses projetos. Os **Administradores** veem tudo, incluindo as secções *IA* e *Administração* e as entradas para administradores em
+*Monitorização* e *Programadores*. As páginas e os botões que não pode utilizar não são apresentados; uma ligação para uma dessas páginas mostra uma mensagem de «acesso negado».
+As funções e o acesso aos projetos são geridos em [Utilizadores e acesso](../administration/users-and-access).
+
+:::
+
+## A barra lateral {#the-sidebar}
+
+<Screenshot
+  name="interface/sidenav"
+  alt="A barra lateral: marca, seletor de projetos, as secções Área de trabalho, Monitorização, IA, Programadores e Administração, o cartão da instância e a linha Feito na Suíça"
+  marks={[
+    {n: 1, region: 'brand'},
+    {n: 2, region: 'switcher'},
+    {n: 3, region: 'workspace'},
+    {n: 4, region: 'monitoring'},
+    {n: 5, region: 'ai'},
+    {n: 6, region: 'developers'},
+    {n: 7, region: 'administration'},
+    {n: 8, region: 'instance'},
+    {n: 9, region: 'madein'},
+  ]}
+/>
+
+1. **Marca**: o logótipo do ContextIndex e o tipo de instalação: <span class="ci-ui" data-key="InstanceLocal">Instância local</span> ou
+   <span class="ci-ui" data-key="InstanceCentral">Central · instância de equipa</span> (consulte [Modos de implementação](../administration/deployment-modes)). Um clique abre a
+   [Vista geral](./overview).
+2. O [seletor de projetos](#the-project-switcher).
+3. **Área de trabalho**: as páginas com que trabalha diariamente, documentadas nesta parte do guia do utilizador: <span class="ci-ui" data-key="NavOverview">Vista geral</span>,
+   <span class="ci-ui" data-key="DiagRptProjects">Projetos</span>, <span class="ci-ui" data-key="Search">Pesquisar</span>, <span class="ci-ui" data-key="NavKnowledgeExplorer">Explorador de conhecimento</span>,
+   <span class="ci-ui" data-key="NavImpactAnalysis">Análise de impacto</span>, <span class="ci-ui" data-key="NavGraphExplorer">Explorador de arquitetura e grafos</span>, <span class="ci-ui" data-key="MyUsageChat">Chat de IA</span>,
+   <span class="ci-ui" data-key="NavSupport">Apoiar o ContextIndex</span> e <span class="ci-ui" data-key="ChatOriginReleaseNotes">Notas de versão</span>.
+4. **Monitorização**: o estado da instalação: <span class="ci-ui" data-key="NavIndexingJobs">Tarefas de indexação</span>, <span class="ci-ui" data-key="Reports">Relatórios</span>, <span
+   class="ci-ui" data-key="NavMyUsage">A minha utilização</span> e <span class="ci-ui" data-key="NavMyNotifications">As minhas notificações</span> para todos; para os administradores, também o Painel de operações,
+   o Monitor do sistema, a Análise de MCP, a Análise do chat de IA, a Análise da API e a Qualidade da pesquisa.
+5. **IA** (apenas administradores): <span class="ci-ui" data-key="NavModels">Modelos e embeddings</span>, <span class="ci-ui" data-key="AiEventsBack">Modelos de IA locais</span> e <span
+   class="ci-ui" data-key="NavModelPerformance">Desempenho dos modelos</span>.
+6. **Programadores**: <span class="ci-ui" data-key="NavIntegrations">Integrações e MCP</span>, <span class="ci-ui" data-key="NavApiDocs">Documentação da API</span> (a referência da API, aberta num novo separador,
+   assinalada com ↗), <span class="ci-ui" data-key="NavApiAccess">Acesso à API</span> e, para os administradores, <span class="ci-ui" data-key="OAuthClients">Clientes OAuth</span> e <span
+   class="ci-ui" data-key="DiagRptPlugins">Plugins</span>.
+7. **Administração** (apenas administradores): utilizadores, segurança, diagnóstico, definições de monitorização, notificações, bases de dados, definições, estatísticas
+   de utilização e atualizações.
+8. **Cartão da instância**: indica se o endpoint MCP remoto está ativado (<span class="ci-ui" data-key="RemoteMcpEnabled">Endpoint MCP remoto ativado</span> com um ponto
+   verde, ou <span class="ci-ui" data-key="RemoteMcpOff">Endpoint MCP remoto desativado</span>), como os clientes MCP podem estabelecer ligação (<span class="ci-ui" data-key="McpStdioAvailable">stdio · CLI local</span>
+   e <span class="ci-ui" data-key="McpHttpOAuth">http · OAuth ou chaves de API</span>, <span class="ci-ui" data-key="McpHttpKeys">http · chaves de API</span> ou <span
+   class="ci-ui" data-key="McpHttpOff">http · desativado</span>) e a **versão** instalada. A versão é uma ligação para as [notas de versão](./release-notes).
+   <span class="ci-ui" data-key="LicTitle">Licença</span>, ao lado, abre a [página da licença](#license).
+   Saiba mais em [Ligar um cliente](../mcp/connect-a-client).
+9. <span class="ci-ui">Feito com ♥ na Suíça</span> com a bandeira suíça. Os leitores de ecrã leem <span class="ci-ui" data-key="MadeInSwitzerland">Feito com amor na Suíça</span>.
+
+Uma secção sem entradas para a sua função é omitida, incluindo o título.
+
+A entrada da página em que se encontra fica realçada. Algumas entradas apresentam um **distintivo**:
+
+| Distintivo | Entrada | Significado |
+|---|---|---|
+| <span class="ci-ui">… em execução</span> | Tarefas de indexação | Execuções de indexação em curso neste momento. |
+| <span class="ci-ui">… nova(s)</span> | Chat de IA | Respostas que chegaram a conversas que não voltou a abrir desde então, por exemplo uma resposta que terminou depois de sair do chat. Consulte [Chat de IA](./ai-chat#answers-in-the-background). |
+| <span class="ci-ui" data-key="RnBadgeNew">Novo</span> | Notas de versão | O ContextIndex foi atualizado e ainda não abriu as notas de versão da nova versão. |
+| <span class="ci-ui" data-key="RnBadgeNew">Novo</span> | Atualizações (administradores) | A última verificação de atualizações encontrou uma versão mais recente. A barra lateral mostra o resultado guardado; não efetua qualquer verificação por si própria. |
+
+<span class="ci-ui" data-key="NavSupport">Apoiar o ContextIndex</span> não aparece quando o administrador desativa a página de apoio
+(`ContextIndex:Support:Enabled` = `false`, consulte [Apoiar o ContextIndex](./support)).
+
+No cartão da instância, a ligação da versão tem a sugestão <span class="ci-ui" data-key="RnVersionLinkTitle">Notas desta versão</span> e a ligação da licença a sugestão <span class="ci-ui" data-key="LicLinkTitle">Ler a licença (CISAL 1.0)</span>.
+
+### O seletor de projetos {#the-project-switcher}
+
+<Screenshot
+  name="interface/switcher"
+  alt="O seletor de projetos aberto com os projetos de exemplo e Todos os projetos"
+/>
+
+O seletor mostra o **projeto atual** com as suas iniciais, o nome e a branch e o commit indexados (por exemplo
+`main @ 73726dc`). Quando não há um projeto atual, mostra <span class="ci-ui" data-key="AllProjects">Todos os projetos</span> e quantos projetos pode ler
+(<span class="ci-ui">6 projetos</span>).
+
+Um clique abre os seus projetos, ordenados por nome, cada um com a respetiva branch e commit indexados; o atual fica assinalado. São apresentados até 20 projetos;
+<span class="ci-ui" data-key="AllProjects">Todos os projetos</span>, no fim, abre a [lista de projetos](./projects). Se não houver projetos, a lista
+mostra <span class="ci-ui" data-key="NoProjectsYet">Ainda não há projetos.</span> e permite aceder à lista de projetos.
+
+Abrir um projeto (aqui, a partir da lista de projetos ou de uma ligação) torna-o o **projeto atual**. Outras páginas utilizam-no:
+
+- [Pesquisar](./search#where-to-search) oferece <span class="ci-ui">Projeto atual (…)</span> como âmbito.
+- O [grafo de ficheiros](./graph-explorer#file-graph) começa com esse projeto.
+
+O projeto atual mantém-se até abrir outro.
+
+## A barra superior {#the-top-bar}
+
+<Screenshot
+  name="interface/topbar"
+  alt="A barra superior: botão de recolher, percurso de navegação, pesquisa global, indicador do sistema, notificações, idioma, tema e botão da conta"
+  marks={[
+    {n: 1, region: 'collapse'},
+    {n: 2, region: 'crumbs'},
+    {n: 3, region: 'search'},
+    {n: 4, region: 'indicator'},
+    {n: 5, region: 'bell'},
+    {n: 6, region: 'language'},
+    {n: 7, region: 'theme'},
+    {n: 8, region: 'user'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="CollapseNavigation">Recolher navegação</span> / <span class="ci-ui" data-key="ExpandNavigation">Expandir navegação</span>: consulte [A barra lateral recolhida](#the-collapsed-sidebar).
+2. [Percurso de navegação](#breadcrumbs).
+3. A [pesquisa global](#the-global-search).
+4. O [indicador do sistema](#the-system-indicator) (apenas administradores).
+5. [Notificações](#notifications).
+6. O [idioma](#language).
+7. O [tema](#theme): o tema claro ou o tema de um plugin, como [Dark Mode](../plugins/dark-mode).
+8. O [menu do utilizador](#the-user-menu).
+
+A barra superior mantém-se no mesmo lugar enquanto percorre a página.
+
+Entre o tema e a sua conta, o botão com o ponto de interrogação abre a [ajuda](#help) da página em que se encontra.
+
+Entre as notificações e o idioma, o coração (<span class="ci-ui" data-key="TopBarSupport">Gosta do ContextIndex? Apoie o projeto</span>) abre [Apoiar o ContextIndex](./support); não aparece quando a página de apoio está desativada.
+
+### Percurso de navegação {#breadcrumbs}
+
+O percurso de navegação indica onde se encontra: a **secção** da barra lateral, a **página** e, abaixo dela, o que abriu, por exemplo
+<span class="ci-ui">Área de trabalho / Projetos / FastAPI</span>. Cada elemento, exceto a secção e o último, é uma ligação. As páginas que
+não estão na barra lateral (o seu perfil, por exemplo) mostram <span class="ci-ui" data-key="NavWorkspace">Área de trabalho</span> e a página. Quando a linha é demasiado longa,
+os elementos anteriores são abreviados com «…»; o texto completo aparece na respetiva dica.
+
+## A pesquisa global {#the-global-search}
+
+O campo no centro da barra superior pesquisa **tudo o que pode ver** à medida que escreve: as páginas e definições da interface,
+os seus projetos, código e documentação, entidades e símbolos, registos de indexação, as suas conversas, os modelos de chat que pode utilizar e,
+para os administradores, todos os modelos, plugins, utilizadores, clientes OAuth e eventos de auditoria recentes. Abra-o com um clique ou com <kbd>Ctrl</kbd> + <kbd>K</kbd> (<kbd>⌘</kbd> + <kbd>K</kbd> num
+Mac) a partir de qualquer lugar, ou com <kbd>/</kbd> nas páginas sem um campo de pesquisa próprio.
+
+<Screenshot
+  name="interface/search"
+  alt="A pesquisa global com a consulta search: páginas e definições, código e documentação, entidades e símbolos, e as indicações do teclado"
+  marks={[
+    {n: 1, region: 'field'},
+    {n: 2, region: 'pages'},
+    {n: 3, region: 'code'},
+    {n: 4, region: 'entities'},
+    {n: 5, region: 'all'},
+    {n: 6, region: 'keys'},
+  ]}
+/>
+
+1. O campo (<span class="ci-ui" data-key="GsPlaceholder">Pesquisar páginas, definições, projetos, código…</span>, no máximo 200 caracteres). Enquanto a lista está aberta,
+   o botão ✕ (<span class="ci-ui" data-key="GsClose">Fechar a pesquisa</span>) fecha-a.
+2. As <span class="ci-ui" data-key="GsGroupPages">Páginas e definições</span> aparecem de imediato. Um resultado de página abre a página. Um resultado de **definição** (<span
+   class="ci-ui">Definição · Definições › Predefinições de pesquisa</span>, por exemplo) abre a respetiva página e coloca o cursor nesse mesmo campo.
+   Os nomes são encontrados no idioma da interface **e** em inglês.
+3. <span class="ci-ui" data-key="GsGroupCode">Código e documentação</span>: passagens dos ficheiros indexados de todos os projetos que pode ler, com o ficheiro, a linha
+   e um excerto. Esta é uma pesquisa rápida por **palavras-chave**; a [página de pesquisa](./search) também encontra passagens pelo significado.
+4. <span class="ci-ui" data-key="GsGroupEntities">Entidades e símbolos</span>: classes, funções, endpoints, tabelas e outros símbolos com o respetivo tipo e chave.
+5. <span class="ci-ui" data-key="GsSeeAllResults">Ver todos os resultados de «…»</span> abre a [página de pesquisa](./search) com a consulta.
+6. As teclas: <kbd>↑</kbd> <kbd>↓</kbd> <span class="ci-ui" data-key="GsKeyMove">mover</span>, <kbd>Enter</kbd> <span class="ci-ui" data-key="GsKeyOpen">abrir</span>,
+   <kbd>Tab</kbd> <span class="ci-ui" data-key="GsKeyGroup">grupo seguinte</span>, <kbd>Esc</kbd> <span class="ci-ui" data-key="GsKeyClose">fechar</span>. <kbd>Enter</kbd> sem um
+   resultado selecionado abre a página de pesquisa.
+
+Os grupos chegam um após outro: primeiro as páginas, depois os projetos, as conversas e os grupos de administração, depois o código e os
+símbolos. Enquanto a pesquisa nos grupos decorre, o rodapé mostra <span class="ci-ui" data-key="GsSearching">A pesquisar…</span>. Cada tecla que premir cancela a
+pesquisa anterior.
+
+| Grupo | Contém | Quem o vê |
+|---|---|---|
+| <span class="ci-ui" data-key="GsGroupPages">Páginas e definições</span> | As páginas da barra lateral, o seu perfil e definições individuais | Todos; páginas e definições de administração: administradores |
+| <span class="ci-ui" data-key="Actions">Ações</span> | <span class="ci-ui" data-key="NewProject">Novo projeto</span>, <span class="ci-ui" data-key="ChatNew">Novo chat</span>, <span class="ci-ui" data-key="GsActionOpenSettings">Abrir as definições</span>, <span class="ci-ui" data-key="GsActionCreateApiKey">Criar uma chave de API</span>; <span class="ci-ui">Indexar o projeto …</span> quando a consulta contém "index" (por exemplo `index gin`) | Todos; Novo projeto e Abrir as definições: administradores; Indexar o projeto: projetos que pode gerir |
+| <span class="ci-ui" data-key="DiagRptProjects">Projetos</span> | Projetos por nome, id e descrição; os desativados são assinalados com <span class="ci-ui" data-key="Disabled">Desativado</span> | Os projetos que pode ler |
+| <span class="ci-ui" data-key="GsGroupCode">Código e documentação</span> | Correspondências de palavras-chave nos ficheiros indexados | Os projetos que pode ler |
+| <span class="ci-ui" data-key="GsGroupEntities">Entidades e símbolos</span> | Aplicações, funcionalidades, serviços, módulos, endpoints, classes, interfaces, records, structs, enums, métodos, funções, propriedades, bibliotecas, tabelas, vistas, triggers, procedimentos | Os projetos que pode ler |
+| <span class="ci-ui" data-key="GsGroupLogs">Registos</span> | Entradas dos registos de indexação, tal como nos registos de execução: o diagnóstico das últimas 5 000 entradas por mensagem, ficheiro, etapa ou componente, e os erros das últimas 500 execuções. Uma entrada mostra o nível, o projeto, a hora e o ficheiro e abre o registo da respetiva execução filtrado por esse ficheiro. | Os projetos que pode ler; nos projetos que não pode gerir, os caminhos absolutos do servidor ficam ocultos e também não são pesquisáveis |
+| <span class="ci-ui" data-key="GsGroupConversations">Conversas do chat</span> | As suas próprias conversas | Utilizadores com sessão iniciada |
+| <span class="ci-ui" data-key="ApiKeys">Chaves de API</span> | As suas chaves de API por nome (administradores: todas as chaves). Nunca o segredo. | Utilizadores com sessão iniciada |
+| <span class="ci-ui" data-key="AiEndpointModels">Modelos</span> | Administradores: todos os modelos de chat e de embedding instalados. Restantes utilizadores: apenas os modelos de chat que podem escolher no chat (o modelo predefinido, os modelos ativados e os modelos dos projetos que podem ler, enquanto o chat está ativado), por nome a apresentar, abrindo o chat | Utilizadores com sessão iniciada |
+| <span class="ci-ui" data-key="DiagRptPlugins">Plugins</span> | Apenas os plugins em vigor: de um pacote aprovado e inalterado (ativo, ou aprovado e a aguardar um reinício). Os pacotes não aprovados, alterados, com falha, removidos ou revogados não são apresentados. | Administradores |
+| <span class="ci-ui" data-key="CloudUserSeats">Utilizadores</span>, <span class="ci-ui" data-key="OAuthClients">Clientes OAuth</span>, <span class="ci-ui">Auditoria</span> | Utilizadores, clientes OAuth, os últimos 5000 eventos de auditoria | Administradores |
+
+Cada grupo mostra até cinco resultados. <span class="ci-ui">Mostrar tudo em …</span> mostra apenas esse grupo, com até 25 resultados; <span
+class="ci-ui" data-key="GsBackToAll">Voltar a todos os resultados</span> (ou <kbd>Esc</kbd>) regressa à vista anterior. <span class="ci-ui">Indexar o projeto …</span> coloca de imediato uma execução
+de indexação em fila e confirma <span class="ci-ui">Indexação de … colocada em fila.</span> O servidor verifica quem pode ver cada grupo e cada
+resultado; a pesquisa nunca mostra mais do que as páginas para as quais remete.
+
+**Pesquisas recentes e itens abertos.** Com o campo vazio, a lista mostra as suas <span class="ci-ui" data-key="GsRecentSearches">Pesquisas recentes</span> e os itens <span
+class="ci-ui" data-key="GsRecentItems">Abertos recentemente</span>, seis de cada, do mais recente para o mais antigo. São guardados **apenas neste navegador**, por utilizador; nada é
+enviado para o servidor. <span class="ci-ui" data-key="GsClearRecent">Limpar o histórico</span> remove-os.
+
+| Mensagem | Significado |
+|---|---|
+| <span class="ci-msg" data-key="GsEmptyHint">Pesquise em páginas, definições, projetos, código, símbolos e nas suas conversas.</span> | A lista está aberta e ainda não há itens recentes. |
+| <span class="ci-msg">Sem resultados para «…»</span> · <span class="ci-msg" data-key="GsNoResultsHint">Verifique a ortografia ou experimente menos palavras. A página de pesquisa também encontra passagens pelo significado.</span> | Nenhum grupo encontrou resultados. |
+| <span class="ci-msg" data-key="GsGroupFailed">Não foi possível pesquisar neste grupo de momento; os restantes resultados estão completos.</span> | Um grupo falhou: uma base de dados de projeto não respondeu, ou tem demasiadas pesquisas em curso ao mesmo tempo. Tente novamente dentro de momentos. |
+
+Nos telemóveis, os resultados abrem num painel que ocupa todo o ecrã.
+
+## O indicador do sistema {#the-system-indicator}
+
+Os administradores veem a carga do servidor em tempo real na barra superior: a <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> com a parcela do ContextIndex entre
+parênteses (<span class="ci-ui">CI …</span>), a <span class="ci-ui" data-key="RamShort">RAM</span> em utilização, a <span class="ci-ui" data-key="AccelerationDevice">GPU</span> quando é medida uma GPU
+e, nos ecrãs largos, a rede (<span class="ci-ui" data-key="NetShort">REDE</span> ↓ recebido ↑ enviado). É atualizado a cada 5 segundos
+enquanto o separador do navegador está visível. O valor da CPU é o mesmo do monitor do próprio sistema operativo (Gestor de Tarefas, Monitor de Atividade,
+`top`).
+
+Quando um limiar das [definições de monitorização](../administration/monitoring) é excedido, o indicador transforma-se num ícone de aviso e a
+dica termina com <span class="ci-ui" data-key="ResourceIndicatorWarning">Foi excedido um limiar de utilização.</span> Um clique abre o [Monitor do sistema](./system-monitor). Nos
+ecrãs estreitos, fica apenas o ícone. Os leitores e os responsáveis de manutenção não veem o indicador.
+
+Os plugins podem acrescentar valores ao lado dele. Um clique nesses valores abre as respetivas definições.
+
+## Notificações {#notifications}
+
+O sino mostra o número de **alertas em aberto que ainda ninguém confirmou** (até <span class="ci-ui">99+</span>): a vermelho quando um
+deles é crítico, a âmbar nos restantes casos. Um clique abre o painel lateral <span class="ci-ui" data-key="NavNotifications">Notificações</span>. A lista é atualizada a cada
+30 segundos enquanto o separador está visível, e cada novo alerta é lido pelos leitores de ecrã.
+
+<Screenshot
+  name="interface/notifications"
+  alt="O painel lateral de notificações: o resumo com o interruptor Mostrar resolvidas, um alerta e os botões na parte inferior"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'item'},
+    {n: 3, region: 'footer'},
+  ]}
+/>
+
+1. O resumo <span class="ci-ui">… em aberto · … críticas · … avisos</span> e <span class="ci-ui" data-key="ShowResolved">Mostrar resolvidas</span>, que acrescenta
+   os alertas entretanto resolvidos (assinalados com <span class="ci-ui" data-key="Resolved">Resolvido</span>).
+2. Um alerta: a gravidade, quando foi alterado pela última vez, o título e a mensagem, e a que pertence: um projeto (uma ligação), <span
+   class="ci-ui" data-key="AuditChannelSystem">Sistema</span> ou <span class="ci-ui" data-key="NtfPersonalItem">Para si</span> (uma notificação pessoal). <span class="ci-ui">… ocorrências</span>
+   conta as repetições; <span class="ci-ui" data-key="NotificationTransient">não armazenada (base de dados inacessível)</span> assinala um alerta que só existe na memória porque
+   não foi possível escrever na base de dados.
+   - <span class="ci-ui" data-key="Acknowledge">Confirmar</span> marca-o como visto para todos; passa então a mostrar <span class="ci-ui">Confirmado por … ·
+     …</span>. Os alertas de projeto são confirmados por quem pode gerir o projeto, os alertas do sistema pelos administradores e as notificações
+     pessoais pelo respetivo destinatário.
+   - Uma ligação leva ao local onde pode agir: <span class="ci-ui" data-key="NavIndexingJobs">Tarefas de indexação</span> para indexações com falha ou desatualizadas; para os administradores,
+     o Monitor do sistema, a Análise da API, a Análise de MCP, o Desempenho dos modelos, <span class="ci-ui" data-key="ChangeDatabase">Mudar base de dados</span> para um projeto SQLite
+     de grande dimensão, <span class="ci-ui" data-key="NavUpdates">Atualizações</span> para uma nova versão.
+3. <span class="ci-ui" data-key="Refresh">Atualizar</span> e, para os administradores, <span class="ci-ui" data-key="NavOperationsDashboard">Painel de operações</span>.
+
+Os alertas de projeto são apresentados a todos os que podem ler o projeto, e os alertas do sistema aos administradores. As condições que geram alertas são definidas em
+[Monitorização](../administration/monitoring); os destinos para onde também são enviados (e-mail, Telegram, webhooks) são definidos em
+[Notificações](../administration/notifications) e [As minhas notificações](./my-notifications).
+
+| Mensagem | O que fazer |
+|---|---|
+| <span class="ci-msg" data-key="NoNotifications">Sem notificações</span> · <span class="ci-msg" data-key="NoNotificationsHint">Os alertas de estado (indexação com falha, índices desatualizados, recursos, erros da API) aparecem aqui.</span> | Nada. |
+| <span class="ci-msg" data-key="NotificationsLoadFailed">Não foi possível carregar as notificações.</span> | A base de dados não respondeu. Utilize <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; se o problema persistir, consulte [Diagnóstico](../administration/diagnostics). |
+
+## Idioma {#language}
+
+<Screenshot
+  name="interface/language"
+  alt="A lista de idiomas aberta com os nove idiomas, com English assinalado"
+/>
+
+O botão mostra a bandeira e o código do idioma da interface. A lista oferece os nove idiomas do ContextIndex, cada um com o seu
+próprio nome: English, Deutsch, العربية, Türkçe, Français, Español, Italiano, Português e Ελληνικά. Ao escolher um, a página atual é recarregada
+nesse idioma.
+
+- A escolha é guardada num cookie deste navegador durante um ano. Este cookie é o único elemento que define o idioma: sem ele, a
+  interface está em inglês, independentemente do idioma preferido do navegador ou do sistema operativo, e um `?culture=` no endereço não altera
+  nada.
+- Na sua conta, passa também a ser o idioma das suas notificações (e-mail, Telegram, webhooks).
+- O árabe escreve-se da direita para a esquerda: a disposição é espelhada e a barra lateral passa para a direita.
+- O código, os caminhos, os identificadores e as [notas de versão](./release-notes) mantêm-se em inglês.
+- Uma pergunta por enviar no [Chat de IA](./ai-chat) é preservada ao recarregar a página.
+
+Com o teclado: <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> e <kbd>Enter</kbd>; <kbd>Esc</kbd> fecha a lista.
+
+## Tema {#theme}
+
+O ContextIndex inclui um **tema claro**. O tema escuro é o plugin [Dark Mode](../plugins/dark-mode), gratuito no catálogo de
+plugins; outros plugins também podem acrescentar temas. O botão do sol (uma lua enquanto se aplica um tema escuro) abre o seletor de temas,
+<span class="ci-ui" data-key="ThemeSwitchLabel">Tema</span>:
+
+- <span class="ci-ui" data-key="ThemeLight">Tema claro</span> e cada tema que um plugin oferece, assinalado com *(plugin)*.
+- Sem um tema escuro, também <span class="ci-ui" data-key="ThemeDark">Tema escuro</span>
+  (<span class="ci-ui" data-key="ThemeDarkModeHint">Plugin gratuito do catálogo de plugins</span>). Abre uma caixa de diálogo:
+  <span class="ci-ui" data-key="DarkModeDialogTitle_none">Obter o tema escuro</span>. Os administradores obtêm
+  <span class="ci-ui" data-key="DarkModeDialogInstall">Instalar o modo escuro</span>, que mostra a entrada do plugin em
+  *Administração → Plugins*; aos outros utilizadores é pedido que se dirijam a um administrador.
+
+<Screenshot
+  name="interface/theme-switch"
+  alt="O seletor de temas sem o plugin Dark Mode: o tema claro e a entrada do tema escuro"
+  marks={[
+    {n: 1, region: 'light'},
+    {n: 2, region: 'dark'},
+  ]}
+  pending
+/>
+
+1. O tema claro, escolhido.
+2. O tema escuro: sem o plugin Dark Mode, abre a caixa de diálogo abaixo.
+
+<Screenshot
+  name="interface/dark-mode-dialog"
+  alt="A caixa de diálogo: o modo escuro é um plugin, instale-o a partir do catálogo de plugins (gratuito)"
+  marks={[
+    {n: 1, region: 'text'},
+    {n: 2, region: 'open'},
+  ]}
+  pending
+/>
+
+1. De onde vem o tema escuro: <span class="ci-ui" data-key="DarkModeDialogText_none" data-quote="partial">O modo escuro é um plugin gratuito do ContextIndex.</span>
+2. A entrada do plugin no catálogo de plugins (administradores). Ao instalá-lo, confirma os termos dos plugins gratuitos.
+
+A sua escolha é guardada neste navegador e aplicada antes de a página aparecer, para que o outro tema nunca apareça por instantes. Até fazer
+uma escolha, um tema de plugin escuro segue o sistema operativo: com uma definição de sistema escura, o ContextIndex usa o tema escuro do
+plugin. Sem um plugin destes, o tema claro mantém-se, também num sistema escuro, e todas as páginas continuam totalmente legíveis. Quando o
+plugin é removido ou ocultado, aplica-se o tema claro; a sua escolha continua guardada e volta com o plugin.
+
+O alto contraste e o movimento reduzido são gratuitos e funcionam em todos os temas: com *reduzir movimento* no sistema operativo, as
+animações ficam paradas ou mostram a sua forma discreta, e com os temas de contraste do Windows (cores forçadas) aplicam-se as cores de
+sistema do navegador.
+
+As páginas de início de sessão, configuração e consentimento mostram o botão <span class="ci-ui" data-key="ToggleTheme">Alternar modo escuro</span> apenas enquanto um plugin oferece um tema escuro. Alterna entre o tema claro e esse tema escuro e funciona sem ligação ao servidor.
+
+### Tema escuro das versões anteriores {#dark-theme-of-earlier-versions}
+
+As versões anteriores do ContextIndex tinham um tema escuro integrado. Se o tinha escolhido, o ContextIndex mostra agora o tema claro e
+informa-o uma vez: <span class="ci-ui" data-key="ThemeNoticeTitle">O modo escuro é agora um plugin</span>. Com o plugin Dark Mode
+instalado, a sua escolha escura passa para o tema do plugin sem aviso. Os administradores podem abrir a entrada do plugin no catálogo a
+partir do aviso.
+
+<Screenshot
+  name="interface/dark-mode-notice"
+  alt="O aviso único: o modo escuro é agora um plugin"
+  marks={[
+    {n: 1, region: 'text'},
+    {n: 2, region: 'dismiss'},
+  ]}
+  pending
+/>
+
+1. O que mudou.
+2. Fechar o aviso. Não volta a aparecer neste navegador.
+
+## Ajuda {#help}
+
+O botão com o ponto de interrogação, <span class="ci-ui" data-key="TopBarHelp">Ajuda: documentação desta página</span>, abre a página desta documentação que
+explica o ecrã em que se encontra, no seu idioma e num novo separador: em *Modelos e embeddings* a página [Modelos e
+embeddings](./models-and-embeddings), num projeto a página [Projetos](./projects), e assim por diante. Um ecrã sem página própria abre
+a página inicial da documentação. <span class="ci-ui" data-key="Documentation">Documentação</span> no [menu do utilizador](#the-user-menu) também abre a página
+inicial. Os administradores podem apontar ambos para a sua própria cópia da documentação ou ocultá-los
+(`ContextIndex:Documentation:BaseUrl`, [Referência de configuração](../administration/configuration-reference#documentation)).
+
+## Animações e movimento reduzido {#reduced-motion}
+
+O ContextIndex usa movimento apenas para indicar que algo está a acontecer, e cada animação tem **um significado fixo**: as linhas do índice a aparecer
+significam que uma página ou secção está a carregar, uma faixa a percorrer o interior de um botão significa que está ocupado, um ponto a pulsar lentamente significa que algo está ativo (o Monitor
+do sistema, o acompanhamento em direto dos registos, um projeto monitorizado), um ponto em órbita significa trabalho em segundo plano (uma execução de indexação), uma rede de pontos significa que um
+grafo está a ser calculado, linhas cinzentas com um brilho significam que uma tabela está a carregar, e o logótipo a preencher-se representa progresso mensurável (transferências,
+indexação, carregamento de um modelo). O Chat de IA tem as suas próprias animações: o brilho de *A pensar*, as fontes a entrar, o cursor luminoso enquanto a resposta é
+escrita e o indicador por camada enquanto um modelo local carrega ([Chat de IA](./ai-chat#model-warm-up)).
+
+- **Palavras, nunca apenas movimento.** Cada estado de carregamento também indica o que está a acontecer, através de texto visível ou de texto para leitores de ecrã; o progresso é
+  anunciado como uma barra de progresso com o respetivo valor.
+- **Movimento reduzido.** Quando o sistema operativo pede menos movimento, cada animação passa a uma versão estática (o símbolo completo, linhas
+  imóveis, um simples texto *A pensar*, o grafo desenhado de uma só vez), as transições são desativadas e o progresso continua a atualizar-se sem suavização. A
+  definição é lida antes de a página aparecer e respeitada quando a altera. Ative-a em:
+
+  | Sistema | Definição |
+  |---|---|
+  | Windows 11 | Desativar *Definições → Acessibilidade → Efeitos visuais → Efeitos de animação* |
+  | macOS | *Definições do Sistema → Acessibilidade → Ecrã → Reduzir movimento* |
+  | Linux (GNOME) | *Definições → Acessibilidade → Visão → Reduzir animação* (outros ambientes de trabalho têm uma opção semelhante) |
+  | iOS / Android | *Acessibilidade → Movimento → Reduzir movimento* / *Acessibilidade → Remover animações* |
+
+- **Nada se move onde ninguém está a olhar.** As animações fora da parte visível da página e num separador oculto do navegador ficam em pausa.
+
+## O menu do utilizador {#the-user-menu}
+
+<Screenshot
+  name="interface/user-menu"
+  alt="O menu do utilizador aberto: nome e função, Perfil, Chaves de API, Programadores: API e MCP, Notas de versão e Terminar sessão"
+/>
+
+O botão redondo com as suas iniciais abre o menu da sua conta. No topo: o seu nome e a sua função (<span
+class="ci-ui" data-key="RoleAdministrator">Administrador</span>, <span class="ci-ui" data-key="RoleMaintainer">Responsável de manutenção</span> ou <span class="ci-ui" data-key="RoleReader">Leitor</span>).
+
+| Entrada | Abre |
+|---|---|
+| <span class="ci-ui" data-key="EmbHwColProfile">Perfil</span> | O seu perfil: nome a apresentar, e-mail e palavra-passe. <span class="ci-ui" data-key="ChangePassword">Alterar palavra-passe</span> indica: <span class="ci-ui" data-key="ChangePasswordHint">Utilize, pelo menos, 12 caracteres. Alterar a palavra-passe termina, no prazo de um minuto, todas as sessões da sua conta, incluindo esta: inicie sessão novamente com a nova palavra-passe. Os clientes MCP ligados (OAuth) também têm de iniciar sessão novamente; as chaves de API continuam a funcionar.</span> |
+| <span class="ci-ui" data-key="ApiKeys">Chaves de API</span> | [Acesso à API](./api-access): chaves para scripts e clientes MCP. |
+| <span class="ci-ui" data-key="UserMenuDevelopers">Programadores: API e MCP</span> | [Integrações e MCP](./integrations): o endereço e a documentação da API, a configuração de MCP. |
+| <span class="ci-ui" data-key="ChatOriginReleaseNotes">Notas de versão</span> | As [notas de versão](./release-notes); com <span class="ci-ui" data-key="RnBadgeNew">Novo</span> após uma atualização. |
+| <span class="ci-ui" data-key="AiLicense">Licença</span> | A [página da licença](#license): CISAL 1.0 e os avisos de terceiros. |
+| <span class="ci-ui" data-key="Documentation">Documentação</span> | A página inicial desta documentação, no seu idioma, num novo separador ([Ajuda](#help)). |
+| <span class="ci-ui" data-key="UserMenuGitHub">GitHub</span> | Abre o repositório do ContextIndex num novo separador. |
+| <span class="ci-ui" data-key="SignOut">Terminar sessão</span> | Termina a sua sessão neste navegador. |
+
+### Novidades após uma atualização {#whats-new}
+
+Após uma atualização do ContextIndex, três elementos apontam para as notas de versão da nova versão até as abrir:
+
+- um aviso acima da página: <span class="ci-ui">O ContextIndex foi atualizado para v…</span> com a ligação <span class="ci-ui" data-key="RnNoticeOpen">Ver as
+  novidades</span> e um ✕ (<span class="ci-ui" data-key="RnNoticeDismiss">Fechar o aviso de atualização</span>), que remove o aviso definitivamente;
+- um ponto no botão da sua conta e <span class="ci-ui" data-key="RnBadgeNew">Novo</span> na entrada <span class="ci-ui" data-key="ChatOriginReleaseNotes">Notas de versão</span> desse menu;
+- <span class="ci-ui" data-key="RnBadgeNew">Novo</span> em <span class="ci-ui" data-key="ChatOriginReleaseNotes">Notas de versão</span> na barra lateral.
+
+Abrir as notas de versão remove os três indicadores. Esta informação é guardada por utilizador, pelo que se mantém noutros navegadores.
+
+### A licença {#license}
+
+<span class="ci-ui" data-key="AiLicense">Licença</span> no menu do utilizador e junto à versão no cartão da instância abrem a página **Licença**. A página indica
+que o código-fonte do ContextIndex está disponível ao abrigo da ContextIndex Source Available License (CISAL) 1.0 e mostra o texto completo
+da licença e os [avisos de terceiros](../about/third-party-notices) da versão instalada. Ambos os textos fazem parte do programa, pelo que a
+página também funciona sem ligação à Internet. Mantêm-se em inglês em todos os idiomas; apenas o texto em inglês é vinculativo. Qualquer
+utilizador com sessão iniciada pode abrir a página. Com a barra lateral recolhida, o cartão da instância fica oculto; a entrada do menu do
+utilizador está sempre disponível.
+
+<Screenshot
+  name="license/page"
+  pending
+  alt="A página Licença: o resumo com a versão, a nota de que apenas o texto em inglês é vinculativo e o texto da licença"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'english'},
+    {n: 3, region: 'text'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="LicSummaryTitle">Código-fonte disponível ao abrigo da licença CISAL 1.0</span>, com a versão instalada.
+2. <span class="ci-ui" data-key="LicEnglishBinding">A licença e os avisos são apresentados em inglês. Apenas o texto em inglês é vinculativo.</span>
+3. <span class="ci-ui" data-key="LicTextHeading">Texto da licença</span>; por baixo, os
+   <span class="ci-ui" data-key="LicNoticesHeading">Avisos de terceiros</span>.
+
+## A barra lateral recolhida {#the-collapsed-sidebar}
+
+<Screenshot
+  name="interface/collapsed"
+  alt="A Vista geral com a barra lateral recolhida: apenas ícones, o botão de expansão na barra superior"
+  marks={[
+    {n: 1, region: 'sidebar'},
+    {n: 2, region: 'toggle'},
+  ]}
+/>
+
+1. Quando está recolhida, a barra lateral mostra o logótipo, os ícones das entradas, o coração e a bandeira. Cada ícone apresenta o seu nome numa dica;
+   os leitores de ecrã continuam a ler os nomes.
+2. <span class="ci-ui" data-key="ExpandNavigation">Expandir navegação</span> repõe a barra lateral completa.
+
+Recolher a barra lateral dá mais largura à página, por exemplo para o [explorador de grafos](./graph-explorer). Esta opção está disponível em ecrãs com pelo menos
+1024 píxeis de largura e mantém-se até a página ser recarregada.
+
+## Num telemóvel ou numa janela estreita {#phone-layout}
+
+<div className="row">
+<div className="col col--6">
+
+<Screenshot
+  name="interface/phone"
+  alt="A Vista geral num telemóvel: o botão do menu, as ferramentas e o campo de pesquisa numa linha própria"
+/>
+
+</div>
+<div className="col col--6">
+
+<Screenshot
+  name="interface/phone-menu"
+  alt="A barra lateral aberta como painel deslizante sobre a página num telemóvel"
+/>
+
+</div>
+</div>
+
+Abaixo dos 1024 píxeis, a barra lateral torna-se um **painel deslizante** (imagem à direita):
+
+- <span class="ci-ui" data-key="OpenNavigation">Abrir navegação</span> (☰, no início da barra superior) abre-o. O botão para recolher a barra lateral não é apresentado.
+- As ferramentas da barra superior mantêm o seu lugar: notificações, o coração, idioma, tema e a sua conta. Abaixo de 420 píxeis o
+  botão do idioma mostra apenas a bandeira; abaixo de 360 píxeis o ícone de ajuda dá lugar às restantes (<span
+  class="ci-ui" data-key="Documentation">Documentação</span> continua no menu do utilizador).
+- Abaixo dos 720 píxeis, a pesquisa ocupa uma linha própria a toda a largura (imagem à esquerda); os resultados abrem num painel de ecrã inteiro.
+
+O painel deslizante fecha-se quando escolhe uma página, toca ao lado dele (<span class="ci-ui" data-key="CloseNavigation">Fechar navegação</span>) ou prime <kbd>Esc</kbd>. As tabelas largas
+permitem deslocação horizontal; os grafos disponibilizam a vista em tabela em alternativa.
+
+## Teclado {#keyboard}
+
+Tudo funciona com o teclado. A primeira pressão de <kbd>Tab</kbd> numa página leva a <span class="ci-ui" data-key="SkipToContent">Saltar para o conteúdo</span>, que
+permite passar à frente da navegação.
+
+| Teclas | Onde | O que fazem |
+|---|---|---|
+| <kbd>Ctrl</kbd> + <kbd>K</kbd> (<kbd>⌘</kbd> + <kbd>K</kbd>) | Em qualquer lugar | Abre a [pesquisa global](#the-global-search). |
+| <kbd>/</kbd> | Fora dos campos de texto | Coloca o cursor no campo de pesquisa da própria página ([Pesquisar](./search), [Explorador de conhecimento](./knowledge-explorer), [Análise de impacto](./impact-analysis)); nos restantes locais, abre a pesquisa global. |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> <kbd>Tab</kbd> <kbd>Esc</kbd> | <span class="ci-ui" data-key="ObsGroup_search">Pesquisa</span> global | Mover, abrir, grupo seguinte, fechar. |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd> <kbd>Esc</kbd> | Menus, lista de idiomas, seletor de modelos do chat | Mover entre entradas; fechar e regressar ao botão. |
+| <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd> | Botões segmentados e separadores | Mover e selecionar (sentido invertido em árabe). |
+| <kbd>Esc</kbd> | Painéis laterais, caixas de diálogo, painel deslizante de navegação | Fechar; o foco regressa ao botão que os abriu. |
+| <kbd>Enter</kbd> / <kbd>Shift</kbd> + <kbd>Enter</kbd> | [Chat de IA](./ai-chat#the-composer) | Enviar / nova linha. |
+| Teclas de seta, <kbd>Enter</kbd>, <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd>, <kbd>Esc</kbd> | [Área do grafo](./graph-explorer#canvas-controls) | Selecionar, expandir, ampliar ou reduzir, ajustar à área, limpar a seleção. |
+
+## Quando algo corre mal {#problems}
+
+| O que vê | Causa | Solução |
+|---|---|---|
+| <span class="ci-msg" data-key="ReconnectTitle">Ligação ao servidor perdida</span>, e depois <span class="ci-msg" data-key="ReconnectUnavailableTitle">Servidor indisponível</span> com <span class="ci-ui" data-key="PluginStoreRetry">Tentar novamente</span> e <span class="ci-ui" data-key="ReconnectReloadPage">Recarregar a página</span> | O navegador perdeu a ligação em tempo real ao servidor: o servidor está parado ou a reiniciar, ou a rede caiu. O diálogo restabelece a ligação sozinho (de imediato e depois a cada poucos segundos). | Aguarde: assim que o servidor voltar a funcionar, o diálogo fecha-se e continua onde ficou. Se mostrar a segunda mensagem, inicie o servidor e escolha <span class="ci-ui" data-key="PluginStoreRetry">Tentar novamente</span> ou <span class="ci-ui" data-key="ReconnectReloadPage">Recarregar a página</span>. |
+| <span class="ci-msg" data-key="UnhandledError">Ocorreu um erro não tratado.</span> com <span class="ci-ui" data-key="AiDevReloadNow">Recarregar</span> | A ligação em direto entre o navegador e o servidor foi interrompida: o servidor reiniciou, a rede falhou ou ocorreu um erro no servidor. | <span class="ci-ui" data-key="AiDevReloadNow">Recarregar</span> a página. Se voltar a acontecer, um administrador encontra o erro em [Diagnóstico](../administration/diagnostics). |
+| Uma parte da página permanece cinzenta | Ainda está a carregar; as partes de uma página carregam de forma independente. | Aguarde um momento. As partes que falharam apresentam a sua própria mensagem com <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>. |
+
+As confirmações curtas e os erros aparecem como pequenas mensagens (toasts). O botão ✕ de uma mensagem, <span class="ci-ui" data-key="Dismiss">Fechar</span>, remove-a de imediato.
+
+## Páginas relacionadas {#related}
+
+- [Vista geral](./overview), a primeira página após iniciar sessão
+- [Utilizadores e acesso](../administration/users-and-access): funções e permissões dos projetos
+- [As minhas notificações](./my-notifications): que alertas recebe e onde
+- [Localização](../developer-guide/localization): como são implementados os nove idiomas

@@ -1,0 +1,106 @@
+---
+title: Notas de versão
+description: As novidades do ContextIndex, versão a versão, na aplicação. A versão instalada, os destaques e todas as alterações, a pesquisa e os filtros por secção, e o aviso após uma atualização.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Notas de versão** mostra o que mudou no ContextIndex, versão a versão, até à versão instalada neste servidor. As notas fazem parte
+da compilação: nada é transferido. Abra <span class="ci-ui">Notas de versão</span> na barra lateral, no menu do utilizador ou clicando na
+versão no cartão da instância na barra lateral (endereço `/release-notes`).
+
+<Screenshot
+  name="release-notes/page"
+  alt="Notas de versão: a versão instalada, a pesquisa e os filtros por secção, e a versão mais recente com os seus destaques"
+  marks={[
+    {n: 1, region: 'installed'},
+    {n: 2, region: 'search'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'release'},
+  ]}
+/>
+
+<span class="ci-ui">As novidades do ContextIndex, versão a versão.</span>
+
+1. **A versão instalada**: <span class="ci-ui">Está a usar v…</span> e o seu tipo (<span class="ci-ui">Estável</span>, <span
+   class="ci-ui">Beta</span>, <span class="ci-ui">Versão candidata</span>, <span class="ci-ui">Pré-lançamento</span> ou <span
+   class="ci-ui">Desenvolvimento</span>), com <span class="ci-ui">As notas de todas as versões até à instalada aqui. Fazem parte desta
+   compilação: nada é transferido.</span> Uma compilação de desenvolvimento apresenta, em vez disso, <span class="ci-ui">Uma compilação de desenvolvimento: «Em desenvolvimento» mostra o que
+   mudou desde a última versão publicada. …</span>
+2. <span class="ci-ui">Pesquisar nas notas de versão</span>: as correspondências são assinaladas no texto; as versões sem correspondências ficam ocultas.
+3. <span class="ci-ui">Filtrar por secção</span>: um botão por cada secção presente (<span class="ci-ui">Destaques</span>, <span
+   class="ci-ui">Adicionado</span>, <span class="ci-ui">Alterado</span>, <span class="ci-ui">Corrigido</span>, <span class="ci-ui">Segurança</span>, <span
+   class="ci-ui">Descontinuado</span>, <span class="ci-ui">Removido</span>, <span class="ci-ui">Outras alterações</span>). Os botões premidos mostram apenas essas
+   secções.
+4. Uma **versão**, da mais recente para a mais antiga: o número da versão (<span class="ci-ui">Em desenvolvimento</span> para alterações ainda não publicadas), o seu tipo, <span
+   class="ci-ui">Instalada aqui</span> para a versão deste servidor e a data (<span class="ci-ui">Ainda não publicada</span>, <span
+   class="ci-ui">Sem data</span>).
+
+Cada versão começa pelos seus <span class="ci-ui">Destaques</span> em linguagem simples. <span class="ci-ui">Todas as alterações (…)</span> expande as
+secções técnicas, cada uma com um distintivo e o respetivo número de entradas: <span class="ci-ui">Adicionado</span> (<span class="ci-ui">Novo</span>), <span
+class="ci-ui">Alterado</span> (<span class="ci-ui">Melhoria</span>), <span class="ci-ui">Corrigido</span> (<span class="ci-ui">Correção de erros</span>), <span
+class="ci-ui">Segurança</span>, <span class="ci-ui">Descontinuado</span> (<span class="ci-ui">Vai ser retirado</span>) e <span class="ci-ui">Removido</span>
+(<span class="ci-ui">Já não disponível</span>). Durante a pesquisa ou a filtragem, todas as secções correspondentes ficam abertas.
+
+Enquanto uma pesquisa ou um filtro estiver ativo: <span class="ci-ui">Entradas correspondentes: … (versões: …)</span> e <span class="ci-ui">Limpar pesquisa e
+filtros</span>; sem correspondências: <span class="ci-ui">Nenhuma entrada corresponde</span> — <span class="ci-ui">Experimente outras palavras ou outra secção.</span>
+
+:::info[Apenas em inglês]
+
+As notas de versão estão escritas em inglês. Nos outros idiomas da interface, a página apresenta <span class="ci-ui">As notas de versão estão
+escritas em inglês.</span> As ligações nas notas abrem no navegador; o texto é apresentado como Markdown seguro (sem imagens nem scripts).
+
+:::
+
+## Uma versão mais recente {#newer-release}
+
+Os administradores veem <span class="ci-ui">Há uma versão mais recente disponível: v…. As notas e os passos de atualização estão na página Atualizações.</span> com
+<span class="ci-ui">Abrir Atualizações</span> quando a última verificação de atualizações encontrou uma. A própria página não verifica nada na Internet; consulte
+[Atualizações](../administration/updates).
+
+## Após uma atualização {#after-an-update}
+
+Após uma atualização, o ContextIndex indica esta página até a abrir: um aviso <span class="ci-ui">O ContextIndex foi atualizado para v…</span> com
+<span class="ci-ui">Ver as novidades</span>, um ponto no botão da sua conta e <span class="ci-ui">Novo</span> na barra lateral e no menu do utilizador. Consulte
+[Novidades após uma atualização](./interface#whats-new). Ao abrir esta página, estes indicadores desaparecem.
+
+### Novo para si {#new-for-you}
+
+Na sua primeira visita à página após uma atualização, as versões desde a última que viu (posteriores a essa, até à instalada) apresentam o
+distintivo <span class="ci-ui">Novo para si</span>, e as respetivas alterações técnicas estão abertas. Um resumo acima delas apresenta
+<span class="ci-ui">Novidades desde a sua última visita: as notas das versões posteriores a … estão assinaladas abaixo. Novas versões: ….</span> As marcas mantêm-se
+até à sua próxima sessão. Tal como o resto da página, esta funcionalidade funciona offline: as notas vêm da própria compilação. Uma conta nova, ou a primeira
+versão com esta página, fica registada sem aviso: ninguém recebe uma notificação sobre a versão com que começou.
+
+<Screenshot
+  name="release-notes/new-for-you"
+  alt="Notas de versão com as novidades desde a sua última visita e o distintivo Novo para si"
+  marks={[
+    {n: 1, region: 'new-since'},
+    {n: 2, region: 'installed'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'new-for-you'},
+  ]}
+/>
+
+1. <span class="ci-ui">Novidades desde a sua última visita: …</span>: as versões que são novas para si.
+2. A versão instalada (<span class="ci-ui">Está a usar v…</span>).
+3. A pesquisa e os filtros por secção.
+4. O distintivo <span class="ci-ui">Novo para si</span> numa versão.
+
+Uma versão com uma secção `Security` apresenta a secção <span class="ci-ui">Segurança</span> com o respetivo distintivo, tal como as restantes; os administradores
+são avisados de uma [versão de segurança](../administration/updates#security-releases) mais recente na página Atualizações e no sino.
+
+## Mensagens {#messages}
+
+| Mensagem | Significado |
+|---|---|
+| <span class="ci-msg">Sem notas de versão</span> · <span class="ci-msg">Ainda não há notas para a versão desta compilação.</span> | A compilação não tem notas para a sua versão. |
+| <span class="ci-msg">Esta compilação não inclui as notas de versão.</span> | Uma compilação criada sem o registo de alterações. |
+
+O [Chat de IA](./ai-chat#project-data) responde a perguntas sobre o próprio ContextIndex com base nestas notas (*Quais são as novidades desta versão?*).
+
+## Páginas relacionadas {#related}
+
+- [Atualizações](../administration/updates) e [Atualizar](../installation/upgrading)
+- [A interface](./interface#whats-new)

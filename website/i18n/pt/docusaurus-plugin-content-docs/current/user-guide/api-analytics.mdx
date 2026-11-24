@@ -1,0 +1,243 @@
+---
+title: Análise da API
+description: "Todos os pedidos à HTTP API, ao endpoint MCP e ao servidor OAuth, agregados - totais, taxa de erros, percentis de latência, códigos de estado e os endpoints mais lentos, com filtros, o seletor de intervalo de tempo partilhado e a exportação CSV e JSON."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+A **Análise da API** mostra como é utilizada a HTTP API desta instalação: quantos pedidos chegam, quantos falham ou são rejeitados,
+com que rapidez recebem resposta e quais os endpoints, utilizadores, chaves de API ou clientes OAuth que os originam. Apenas são guardados agregados: não são guardados URLs
+com as respetivas cadeias de consulta, corpos de pedidos ou respostas, segredos, tokens, endereços IP ou agentes de utilizador.
+
+Abra a página na barra lateral em **Monitorização → Análise da API** (endereço `/monitoring/api`). Apenas os administradores a veem.
+
+Esta página também explica duas partes partilhadas com outras páginas de monitorização: o [seletor de intervalo de tempo](#the-time-range) e a
+[análise de pedidos](#the-request-analytics) abaixo dos filtros (também utilizada pela [Análise de MCP](./mcp-analytics)).
+
+## A página {#the-page}
+
+<Screenshot
+  name="api-analytics/page"
+  alt="Análise da API: os botões de exportação e atualização, os filtros, a linha do período e os principais indicadores da última hora"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'period'},
+    {n: 4, region: 'totals'},
+  ]}
+/>
+
+1. <span class="ci-ui">Exportar CSV</span>, <span class="ci-ui">Exportar JSON</span> e <span class="ci-ui">Atualizar</span> (ver
+   [Exportação](#export)). A página não se atualiza automaticamente: <span class="ci-ui">Atualizar</span> volta a ler os valores.
+2. Os [filtros](#filters), começando pelo intervalo de tempo.
+3. O período e o canal apresentados: <span class="ci-ui">… – … · API HTTP</span>.
+4. Os [principais indicadores](#key-figures), seguidos dos [gráficos](#charts) e da [tabela](#the-table).
+
+A página abre nas últimas 24 horas da HTTP API, agrupadas por endpoint. As capturas de ecrã mostram a última hora (`?range=1h`), com
+um ponto por minuto.
+
+## Filtros {#filters}
+
+<Screenshot
+  name="api-analytics/filters"
+  alt="Os filtros da Análise da API: intervalo de tempo, canal, agrupar por, utilizador, projeto, chave de API, método de autenticação, id do cliente OAuth, endpoint e os botões"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'channel'},
+    {n: 3, region: 'group-by'},
+    {n: 4, region: 'user'},
+    {n: 5, region: 'project'},
+    {n: 6, region: 'api-key'},
+    {n: 7, region: 'auth-method'},
+    {n: 8, region: 'client'},
+    {n: 9, region: 'endpoint'},
+    {n: 10, region: 'buttons'},
+  ]}
+/>
+
+| # | Filtro | Valores | Efeito |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Intervalo de tempo</span> | Intervalos predefinidos e <span class="ci-ui">Personalizado</span> | Ver [O intervalo de tempo](#the-time-range). Predefinição: <span class="ci-ui">24 h</span>. |
+| 2 | <span class="ci-ui">Canal</span> | <span class="ci-ui">API HTTP</span> (predefinição), <span class="ci-ui">Endpoint MCP (HTTP)</span>, <span class="ci-ui">Servidor OAuth</span> | Quais os pedidos: a HTTP API (`/api`), os pedidos HTTP ao endpoint MCP (`/mcp`: autenticação, limites de taxa, erros de transporte; as chamadas às ferramentas propriamente ditas estão na [Análise de MCP](./mcp-analytics)) ou o servidor de autorização OAuth (`/connect`). |
+| 3 | <span class="ci-ui">Agrupar por</span> | <span class="ci-ui">Endpoint / ferramenta</span> (predefinição), <span class="ci-ui">Código de estado</span>, <span class="ci-ui">Classe de estado</span>, <span class="ci-ui">Utilizador</span>, <span class="ci-ui">Chave de API</span>, <span class="ci-ui">Cliente OAuth</span>, <span class="ci-ui">Autor da chamada</span>, <span class="ci-ui">Projeto</span>, <span class="ci-ui">Método de autenticação</span>, <span class="ci-ui">Instância</span> | A dimensão da [tabela](#the-table) e de *Mais lentos por*. *Classe de estado* corresponde a `2xx`, `4xx`, `5xx` e assim por diante. *Autor da chamada* é o autor autenticado da chamada: o cliente OAuth, caso contrário a chave de API, caso contrário o utilizador. *Instância* separa os processos quando vários escrevem na mesma base de dados. |
+| 4 | <span class="ci-ui">Utilizador</span> | <span class="ci-ui">Todos os utilizadores</span> ou um utilizador | Apenas os pedidos deste utilizador. |
+| 5 | <span class="ci-ui">Projeto</span> | <span class="ci-ui">Todos os projetos</span> ou um id de projeto | Apenas os pedidos cuja rota ou consulta identifica este projeto. |
+| 6 | <span class="ci-ui">Chave de API</span> | <span class="ci-ui">Todas as chaves de API</span> ou uma chave | Apenas os pedidos autenticados com esta chave (é guardado o id da chave, nunca o seu segredo). |
+| 7 | <span class="ci-ui">Método de autenticação</span> | <span class="ci-ui">Todos os métodos</span>, <span class="ci-ui">Sessão do navegador</span>, <span class="ci-ui">Chave de API</span>, <span class="ci-ui">Token OAuth</span>, <span class="ci-ui">Outro</span> | Como o pedido foi autenticado. |
+| 8 | <span class="ci-ui">Id do cliente OAuth</span> | Texto | Apenas os pedidos com um token de acesso deste cliente OAuth (o id exato do cliente). |
+| 9 | <span class="ci-ui">Endpoint (modelo de rota)</span> | Texto, por exemplo `GET /api/v1/search` | Apenas este endpoint. A análise guarda o **modelo** de rota com o método (`GET /api/v1/projects/{projectId}`), não o URL; os pedidos que não correspondem a nenhuma rota são `(unmatched)`. |
+| 10 | <span class="ci-ui">Aplicar filtros</span>, <span class="ci-ui">Limpar filtros</span> | | As listas e o intervalo de tempo são aplicados de imediato; os dois campos de texto são aplicados com <span class="ci-ui">Aplicar filtros</span> ou Enter. <span class="ci-ui">Limpar filtros</span> restaura as predefinições (24 h, HTTP API, por endpoint, sem filtro). |
+
+Apenas o intervalo de tempo é mantido no endereço; os outros filtros voltam às predefinições quando a página é aberta novamente.
+
+## O intervalo de tempo {#the-time-range}
+
+Todas as páginas de monitorização com um filtro de tempo utilizam o mesmo seletor: [Monitor do sistema](./system-monitor), [Análise de MCP](./mcp-analytics),
+[Análise do chat de IA](./chat-analytics), [Qualidade da pesquisa](./search-quality), esta página e os [eventos dos
+modelos](./local-ai-models#model-events).
+
+<Screenshot
+  name="api-analytics/custom-range"
+  alt="O seletor de intervalo de tempo com o intervalo personalizado aberto: os intervalos predefinidos, De, Até, Aplicar e Cancelar, e a indicação do fuso horário e da retenção"
+  marks={[
+    {n: 1, region: 'presets'},
+    {n: 2, region: 'from'},
+    {n: 3, region: 'until'},
+    {n: 4, region: 'apply'},
+    {n: 5, region: 'hint'},
+  ]}
+/>
+
+1. Os intervalos predefinidos <span class="ci-ui">1 h</span>, <span class="ci-ui">24 h</span>, <span class="ci-ui">7 dias</span>,
+   <span class="ci-ui">30 dias</span>, <span class="ci-ui">90 dias</span>, <span class="ci-ui">1 ano</span> e
+   <span class="ci-ui">Personalizado</span> (<span class="ci-ui">Escolher um início e um fim (data e hora)</span>). Uma página pode disponibilizar menos
+   intervalos predefinidos (a [Qualidade da pesquisa](./search-quality) começa em 24 h) ou acrescentar <span class="ci-ui">Em direto (5 min)</span> no início
+   ([Monitor do sistema](./system-monitor)). Um intervalo predefinido superior ao período de retenção dos dados da página fica desativado, com a descrição
+   <span class="ci-ui">Mais longo do que a retenção de … dias</span>.
+2. <span class="ci-ui">De</span>: data e hora de início. Quando o editor abre, contém o intervalo atual (um intervalo predefinido
+   passa a ser uma janela com a mesma duração e fim no momento atual).
+3. <span class="ci-ui">Até</span>: data e hora de fim. Um fim no futuro é ajustado para o momento atual.
+4. <span class="ci-ui">Aplicar</span> carrega o intervalo; <span class="ci-ui">Cancelar</span> fecha os campos e mantém o intervalo anterior.
+5. <span class="ci-ui">Horas em …. Até … dias para trás (retenção destes dados).</span>: o fuso horário dos campos (o
+   do servidor, como todas as horas nas páginas) e até quando recuam os dados desta página.
+
+Depois de selecionar <span class="ci-ui">Aplicar</span>, o seletor apresenta o intervalo escolhido como um botão (<span class="ci-ui">… – …</span>);
+clicar nele abre novamente os campos.
+
+O intervalo é mantido no endereço: `?range=7d`, ou `?range=custom&from=2026-11-01T08:00:00Z&to=2026-11-08T08:00:00Z` (UTC). Uma
+vista pode ser guardada nos favoritos ou partilhada, e mantém-se ao recarregar a página. Um intervalo desconhecido ou inválido no endereço faz com que seja utilizada a
+predefinição da página.
+
+| Mensagem | Causa | Solução |
+|---|---|---|
+| <span class="ci-msg">Introduza uma data e uma hora.</span> | Um campo está vazio ou não contém uma data e hora válidas. | Preencha ambos os campos. |
+| <span class="ci-msg">O fim tem de ser posterior ao início.</span> | *Até* não é posterior a *De*. | Corrija um dos dois. |
+| <span class="ci-msg">O intervalo pode ter no máximo … dias.</span> | O intervalo é superior ao período de retenção dos dados. | Escolha um intervalo mais curto. |
+| <span class="ci-msg">Estes dados são mantidos durante … dias: escolha um início posterior.</span> | *De* é anterior aos dados mais antigos que são mantidos. | Escolha um início posterior ou mantenha os dados durante mais tempo nas [Definições de monitorização](../administration/monitoring). |
+| <span class="ci-msg">O início não pode estar no futuro.</span> | *De* é posterior ao momento atual. | Escolha um início anterior. |
+
+### Resolução {#resolution}
+
+Quanto maior o intervalo, menos detalhados são os pontos, pelo que um intervalo longo é tão rápido como um curto. A análise de pedidos desta página e
+da [Análise de MCP](./mcp-analytics) lê um ponto por **minuto** até 6 horas, um por **hora** até 60 dias e um por
+**dia** daí em diante. Quando os dados mais detalhados de um intervalo já não são mantidos ou contêm muitas linhas, é utilizado o nível de detalhe imediatamente inferior. Cada
+gráfico indica a sua resolução: <span class="ci-ui">Um ponto por minuto.</span>, <span class="ci-ui">Um ponto por hora.</span> ou
+<span class="ci-ui">Um ponto por dia.</span> O [Monitor do sistema](./system-monitor#time-range-and-history) tem os seus próprios níveis.
+
+O período de retenção dos dados de pedidos por minuto, por hora e por dia é definido nas [Definições de monitorização](../administration/monitoring)
+(predefinições de 7, 90 e 1825 dias). O seletor desta página recua até aos dados diários.
+
+## A análise de pedidos {#the-request-analytics}
+
+Os indicadores, os gráficos e a tabela abaixo dos filtros são os mesmos nesta página e na [Análise de MCP](./mcp-analytics), que
+acrescenta os tokens estimados.
+
+Os pedidos são contados pelo servidor à medida que chegam, antes da autenticação e da limitação de taxa (pelo que os pedidos recusados também contam), e
+gravados na base de dados a cada 30 segundos; a página pede os valores mais recentes quando os carrega.
+
+### Principais indicadores {#key-figures}
+
+<Screenshot
+  name="api-analytics/totals"
+  alt="Os principais indicadores: pedidos, falhas, latência P50 e P95, tamanho médio das respostas, pedidos rejeitados, tempos limite e cancelamentos, autores de chamadas distintos"
+  marks={[
+    {n: 1, region: 'requests'},
+    {n: 2, region: 'failures'},
+    {n: 3, region: 'latency'},
+    {n: 4, region: 'payload'},
+    {n: 5, region: 'rejected'},
+    {n: 6, region: 'timeouts'},
+    {n: 7, region: 'callers'},
+  ]}
+/>
+
+| # | Indicador | Apresenta |
+|---|---|---|
+| 1 | <span class="ci-ui">Pedidos</span> | Todos os pedidos do intervalo, com <span class="ci-ui">… por segundo</span>. |
+| 2 | <span class="ci-ui">Falhas</span> | Pedidos que falharam: estado 500 ou superior, ou um pedido que o servidor marcou como falhado (para MCP: uma chamada a uma ferramenta que terminou com um erro). Abaixo: <span class="ci-ui">Taxa de erros …</span> (falhas ÷ pedidos). Um 400 ou 404 **não** é uma falha: o servidor respondeu corretamente. |
+| 3 | <span class="ci-ui">Latência P50 / P95</span> | A mediana e o percentil 95 do tempo de resposta; abaixo: <span class="ci-ui">P99 … · máx. … · média …</span>. |
+| 4 | <span class="ci-ui">Tamanho médio das respostas</span> | O tamanho médio de uma resposta; abaixo: <span class="ci-ui">pedidos … · respostas … no total</span>. |
+| 5 | <span class="ci-ui">Rejeitados (429, 401/403)</span> | Pedidos recusados pelos limites de taxa (429) ou pela autenticação e autorização (401, 403): <span class="ci-ui">… limitados por taxa · … falhas de autenticação/autorização</span>. |
+| 6 | <span class="ci-ui">Tempos limite / cancelamentos</span> | Pedidos cujo tempo limite foi excedido (incluindo os estados 408 e 504) e pedidos de que o cliente desistiu, com <span class="ci-ui">Taxa de tempos limite …</span>. |
+| 7 | <span class="ci-ui">Autores de chamadas distintos</span> | Quantos clientes OAuth, chaves de API ou utilizadores diferentes efetuaram os pedidos. |
+
+Os percentis são estimados a partir de histogramas de latência (limites dos intervalos de 1, 2, 5, 10, 20, 50, 100, 200, 300, 500, 750, 1000, 1500,
+2000, 3000, 5000, 10000, 30000 e 60000 ms). São suficientemente precisos para comparação e agregam-se corretamente ao longo do tempo, entre instâncias
+e entre grupos.
+
+Avisos acima dos indicadores:
+
+| Aviso | Causa |
+|---|---|
+| <span class="ci-msg">A taxa de erros de … está acima do limiar configurado.</span> | Pelo menos o número mínimo de pedidos (predefinição de 20) e uma taxa de erros igual ou superior ao limiar (predefinição de 10 %) das [Definições de monitorização](../administration/monitoring). |
+| <span class="ci-msg">A latência P95 de … está acima do limiar configurado.</span> | O percentil 95 é igual ou superior ao limiar de pedido lento (predefinição de 3000 ms). |
+| <span class="ci-msg">Corresponderam mais intervalos do que é possível analisar; restrinja o intervalo de tempo ou os filtros para obter resultados completos.</span> | Um número muito elevado de combinações de endpoints, autores de chamadas e projetos no intervalo. Restrinja o intervalo ou os filtros. |
+
+### Gráficos {#charts}
+
+<Screenshot
+  name="api-analytics/charts"
+  alt="Pedidos e erros ao longo do tempo, a tendência da latência, os códigos de estado e os endpoints mais lentos"
+  marks={[
+    {n: 1, region: 'trend'},
+    {n: 2, region: 'latency'},
+    {n: 3, region: 'status'},
+    {n: 4, region: 'slowest'},
+  ]}
+/>
+
+1. <span class="ci-ui">Pedidos e erros</span>: pedidos, falhas e pedidos rejeitados por ponto (ver
+   [Resolução](#resolution)).
+2. <span class="ci-ui">Tendência da latência</span>: P95 e média por ponto, com o <span class="ci-ui">Limiar de pedido lento</span>
+   representado por uma linha.
+3. <span class="ci-ui">Códigos de estado</span>: os dez códigos de estado mais frequentes. `499` é apresentado como <span class="ci-ui">499 (o cliente fechou o pedido)</span>.
+4. <span class="ci-ui">Mais lentos por …</span>: os oito grupos (de *Agrupar por*) com o P95 mais elevado, em milissegundos
+   (<span class="ci-ui">Latência P95 estimada a partir de histogramas.</span>).
+
+Passe o rato sobre um ponto para ver o seu valor. Um gráfico sem dados apresenta <span class="ci-ui">Sem pedidos neste período.</span>
+
+### A tabela {#the-table}
+
+<Screenshot name="api-analytics/groups" alt="A tabela Principais por Endpoint / ferramenta com pedidos, taxa, taxa de erros, P50, P95, P99, tamanho médio das respostas e pedidos rejeitados" />
+
+<span class="ci-ui">Principais por …</span> lista os grupos de *Agrupar por* (até 200), ordenáveis por qualquer coluna:
+
+| Coluna | Apresenta |
+|---|---|
+| O grupo | O endpoint (`GET /api/v1/search`), código de estado, utilizador, nome da chave de API e assim por diante. <span class="ci-ui">(nenhum)</span>: pedidos sem esta dimensão (um pedido anónimo não tem utilizador). <span class="ci-ui">(outros, combinados)</span>: combinações que ultrapassam o limite de séries distintas por minuto (`ContextIndex:Monitoring:MaxSeriesPerMinute`, predefinição de 5000). |
+| <span class="ci-ui">Pedidos</span>, <span class="ci-ui">Por segundo</span> | Número e taxa. |
+| <span class="ci-ui">Taxa de erros</span> | Falhas ÷ pedidos (a vermelho quando superior a 0). |
+| <span class="ci-ui">P50</span>, <span class="ci-ui">P95</span>, <span class="ci-ui">P99</span> | Percentis de latência. |
+| <span class="ci-ui">Resposta média</span> | Tamanho médio das respostas. |
+| <span class="ci-ui">Rejeitados (429, 401/403)</span> | Pedidos limitados por taxa e recusados. |
+
+## Exportação {#export}
+
+<span class="ci-ui">Exportar CSV</span> e <span class="ci-ui">Exportar JSON</span> transferem a vista atual (intervalo, canal,
+agrupamento e filtros) a partir de `GET /api/v1/admin/monitoring/requests/export` (`format=csv` ou `format=json`). Os ficheiros contêm os
+mesmos agregados que a página, nunca o conteúdo dos pedidos.
+
+## Mensagens {#messages}
+
+| Mensagem | Causa | Solução |
+|---|---|---|
+| <span class="ci-msg">Não foi possível carregar a análise.</span> | Não foi possível ler a base de dados. | <span class="ci-ui">Tentar novamente</span>; consulte o registo do servidor e o [Diagnóstico](../administration/diagnostics). |
+| <span class="ci-ui">Sem pedidos neste período.</span> | Não foram efetuados pedidos no intervalo ou os filtros excluem tudo. | Escolha um intervalo maior ou <span class="ci-ui">Limpar filtros</span>. Se nunca for registado nada, verifique se a monitorização está ativada (`ContextIndex:Monitoring:Enabled` e o interruptor de recolha das [Definições de monitorização](../administration/monitoring)). |
+
+## Casos de utilização {#use-cases}
+
+- **Uma integração comunica erros.** Filtre pela respetiva chave de API e agrupe por <span class="ci-ui">Código de estado</span>: `401` indica uma chave errada ou
+  revogada, `403` uma chave sem acesso ao projeto, `404` um projeto ou documento que não existe, `429` o limite de taxa.
+- **Uma integração lenta.** Agrupe por <span class="ci-ui">Endpoint / ferramenta</span> e observe *Mais lentos por*: um endpoint de pesquisa com um
+  P95 elevado indica normalmente páginas de resultados grandes ou um projeto numa base de dados sobrecarregada.
+- **Que chaves ainda estão a ser utilizadas?** Agrupe por <span class="ci-ui">Chave de API</span> ao longo de <span class="ci-ui">90 dias</span>: uma chave
+  sem pedidos pode ser revogada em [Acesso à API](./api-access).
+- **Um pico na noite passada.** Escolha *Personalizado* para um intervalo em torno dessa hora e compare *Pedidos e erros* com a *Tendência da latência*.
+
+## Páginas relacionadas {#related-pages}
+
+- [Análise de MCP](./mcp-analytics): as chamadas às ferramentas MCP.
+- [Painel de operações](./operations-dashboard): a última hora da API e do MCP num relance.
+- [Acesso à API](./api-access): as chaves de API.
+- [Definições de monitorização](../administration/monitoring): retenção, limiares e recolha.
+- [HTTP API](../http-api/).

@@ -1,0 +1,54 @@
+---
+title: Sistema
+description: O endpoint Sistema da HTTP API do ContextIndex, a sonda de atividade /api/v1/health, com a respetiva resposta e um exemplo de curl.
+toc_max_heading_level: 2
+---
+
+A sonda de atividade. `GET /api/v1/health` é o único endpoint da API sem credenciais e sem limite de pedidos: utilize-o em
+balanceadores de carga, verificações de estado de contentores e monitores de disponibilidade. Responde com `ok` e a versão enquanto o servidor conseguir processar pedidos;
+não verifica a base de dados. A verificação de estado que também verifica a base de dados de gestão é `/health`; consulte
+[O endpoint de estado](../../administration/diagnostics#the-health-endpoint).
+
+Como ler esta página e os exemplos de `curl`: [Referência da API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Resumo | Acesso |
+|---|---|---|
+| [`GET /api/v1/health`](#get-health) | Sonda de atividade. | Público |
+
+## `GET /api/v1/health` {#get-health}
+
+Sonda de atividade.
+
+| | |
+|---|---|
+| Acesso | Público: não são necessárias credenciais. |
+| Autenticação | Nenhuma |
+| Limite de pedidos | Nenhum |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`HealthResponse`](#schema-healthresponse) |
+
+**Exemplo**
+
+```bash
+curl "http://127.0.0.1:5184/api/v1/health"
+```
+
+## Esquemas {#schemas}
+
+Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propriedades seguem a convenção `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+
+### `HealthResponse` {#schema-healthresponse}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `status` | string | sim |  |
+| `product` | string | sim |  |
+| `version` | string | sim |  |
+
+{/* END GENERATED API REFERENCE */}
