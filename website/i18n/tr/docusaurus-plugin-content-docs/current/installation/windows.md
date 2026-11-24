@@ -10,8 +10,8 @@ Bu sayfada, kişisel kullanımınız için **Windows 10 veya 11 (x64)** üzerind
 
 - Windows x64. Windows on ARM için sürüm arşivi yoktur.
 - .NET kurulumu gerekmez: arşiv, çalışma zamanını içerir.
-- İsteğe bağlı: Git'e duyarlı dizinleme (dallar, commit'ler, commit edilmemiş
-  değişiklikler, Git referansları, uzak aynalar) için `PATH` üzerinde [Git for Windows](https://git-scm.com/download/win).
+- İsteğe bağlı: Git bilgilerini kullanan dizinleme (dallar, commit'ler, commit edilmemiş
+  değişiklikler, Git referansları, uzak yansılar) için `PATH` üzerinde [Git for Windows](https://git-scm.com/download/win).
 - İsteğe bağlı: yerel yapay zekâ sohbetinde GPU hızlandırması için güncel bir GPU sürücüsü (bkz. [GPU sürücüleri](#gpu-drivers)).
 
 ## 1. İndirin ve doğrulayın {#1-download-and-verify}
@@ -25,9 +25,9 @@ $actual   = (Get-FileHash .\contextindex-<version>-win-x64.zip -Algorithm SHA256
 $expected -eq $actual   # True
 ```
 
-Önerilen: `SHA256SUMS.txt` dosyasının imzasını cosign ile ve isteğe bağlı olarak derleme kökenini GitHub CLI ile
+Önerilir: `SHA256SUMS.txt` dosyasının imzasını cosign ile ve isteğe bağlı olarak derleme kökenini GitHub CLI ile
 (`gh attestation verify .\contextindex-<version>-win-x64.zip --repo context-index/ContextIndex`) denetleyin; her iki komut da
-[İndirilen dosyayı doğrulama](./verify-download#signature) sayfasındadır.
+[İndirilen bir dosyayı doğrulama](./verify-download#signature) sayfasındadır.
 
 ## 2. Arşivi açın {#2-extract}
 
@@ -45,7 +45,7 @@ Kendi profilinize kurulum yaptığınızda yönetici hakları gerekmez.
 
 ## 3. Başlatın {#3-start}
 
-Web ana bilgisayarını başlatın:
+Web sunucusunu başlatın:
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
@@ -67,10 +67,9 @@ başlatmada artımlı olarak devam eder.
 ### SmartScreen {#smartscreen}
 
 Windows ikili dosyaları Authenticode ile imzalanmamıştır. İndirilen bir arşivdeki `ContextIndex.Web.exe` dosyasını ilk kez başlattığınızda
-Microsoft Defender SmartScreen, *Windows protected your PC* mesajını gösterebilir. Önce indirilen dosyayı `SHA256SUMS.txt` ile denetleyin, ardından
-*More info* → *Run anyway* seçeneklerini seçin. Alternatif olarak, arşivi açmadan önce indirme işaretini kaldırın:
-`Unblock-File .\contextindex-<version>-win-x64.zip`. Smart App Control ve diğer ayrıntılar:
-[İndirilen dosyayı doğrulama](./verify-download#windows-smartscreen).
+Microsoft Defender SmartScreen, *Windows bilgisayarınızı korudu* mesajını gösterebilir. Önce indirilen dosyayı `SHA256SUMS.txt` ile denetleyin, ardından *Ek bilgi* → *Yine de çalıştır* seçeneklerini seçin. Alternatif olarak, arşivi açmadan önce indirme işaretini kaldırın:
+`Unblock-File .\contextindex-<version>-win-x64.zip`. Akıllı Uygulama Denetimi ve diğer ayrıntılar:
+[İndirilen bir dosyayı doğrulama](./verify-download#windows-smartscreen).
 
 ## 4. CLI'yi PATH'e ekleyin {#4-put-the-cli-on-the-path}
 
@@ -106,7 +105,7 @@ Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigge
 
 ## Windows hizmeti olarak çalıştırma {#run-as-a-windows-service}
 
-Web ana bilgisayarı yerel olarak bir Windows hizmeti şeklinde çalışır: durumunu Hizmet Denetim Yöneticisi'ne bildirir,
+Web sunucusu yerel olarak bir Windows hizmeti şeklinde çalışır: durumunu Hizmet Denetim Yöneticisi'ne bildirir,
 içerik kökü olarak `ContextIndex.Web.exe` dosyasının klasörünü kullanır ve uyarılarla hataları Olay Günlüğü'ne de yazar. Arşivi
 makine genelinde kullanılan bir klasöre (örneğin `C:\Program Files\ContextIndex`) açın, ardından **yönetici olarak açılmış** bir PowerShell'de şunu çalıştırın:
 
@@ -115,7 +114,7 @@ makine genelinde kullanılan bir klasöre (örneğin `C:\Program Files\ContextIn
 contextindex service status
 ```
 
-[`contextindex service install`](../cli/service.md) komutu `ContextIndex` hizmetini kaydeder (başlangıç türü *Automatic (Delayed Start)*, hesap
+[`contextindex service install`](../cli/service.md) komutu `ContextIndex` hizmetini kaydeder (başlangıç türü *Otomatik (Gecikmeli Başlatma)*, hesap
 *LocalService*, hatalardan sonra yeniden başlatma), veri dizini olarak `C:\ProgramData\ContextIndex` dizinini atar, Olay Günlüğü kaynağını kaydeder ve
 hizmeti başlatır. Ayrıntılar, seçenekler ve güncellemeler: [Hizmet olarak çalıştırma](../administration/running-as-a-service.md#windows-service).
 
@@ -124,9 +123,10 @@ hizmeti başlatır. Ayrıntılar, seçenekler ve güncellemeler: [Hizmet olarak 
 | Hizmetin **kendi veri dizini** vardır | Varsayılan veri dizini, işlemi çalıştıran hesaba aittir. Hizmet, sizin `%LOCALAPPDATA%\ContextIndex` dizininiz yerine `C:\ProgramData\ContextIndex` dizinini kullanır: ilk başlatılması, kendi ilk çalıştırma kurulumu olan yeni bir kurulumdur. Mevcut kurulumunuzu hizmet üzerinden sunmak için [Mevcut kurulum](../administration/running-as-a-service.md#existing-installation) bölümüne bakın. |
 | Aynı hesabı kalıcı olarak kullanın | Windows'ta anahtar halkası, ContextIndex'i çalıştıran hesap için DPAPI ile korunur. Başka bir hesap bunun şifresini çözemez: kullanıcıların yeniden oturum açması gerekir; kaydedilmiş veritabanı parolaları ve yönetim veritabanının PostgreSQL bağlantısı okunamaz. |
 | CLI'yi hizmetin veri diziniyle çalıştırın | `contextindex --data C:\ProgramData\ContextIndex …`. Kayıtlı gizli bilgilere ihtiyaç duyan komutlar, hizmet hesabının anahtar halkasına ihtiyaç duyar; bunlar için web arayüzünü kullanın. |
-| Kaynak klasörler hizmet hesabı tarafından okunabilmelidir | *LocalService*, kullanıcı profilinizi okuyamaz ve ağ paylaşımlarını anonim olarak okur. Okuma erişimi verin (`icacls D:epos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) veya `--account NetworkService` seçeneğini kullanın. |
+| Kaynak klasörler hizmet hesabı tarafından okunabilmelidir | *LocalService*, kullanıcı profilinizi okuyamaz ve ağ paylaşımlarını anonim olarak okur. Okuma erişimi verin (`icacls D:
+epos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) veya `--account NetworkService` seçeneğini kullanın. |
 | Yapay zekâ sohbetinin CPU üzerinde çalışmasını bekleyin | Hizmetler masaüstü oturumu olmadan çalışır; GPU sürücüsünün Vulkan yükleyicisi bu ortamda çoğu zaman kullanılamaz (*The Vulkan driver could not be initialized*). |
-| Günlükler | Uyarılar ve hatalar (tek seferlik kurulum token'ı dahil) Olay Görüntüleyicisi'nde bulunur: *Windows Logs → Application*, kaynak `ContextIndex`. |
+| Günlükler | Uyarılar ve hatalar (tek seferlik kurulum token'ı dahil) Olay Görüntüleyicisi'nde bulunur: *Windows Günlükleri → Uygulama*, kaynak `ContextIndex`. |
 
 Kişisel kurulum için [zamanlanmış görev](#5-start-automatically-at-sign-in) daha basittir ve veri dizininizi ve
 GPU'yu kullanmaya devam eder.
@@ -167,8 +167,8 @@ kullanarak **kullanıcı ortam değişkenleri** şeklinde ayarlayın:
 [Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'D:\ContextIndex\data', 'User')
 ```
 
-Ortam değişkenleri yükseltmelerden sonra korunur ve web ana bilgisayarı **ve** CLI tarafından okunur. `web\appsettings.json` dosyası da web
-ana bilgisayarı için çalışır, ancak her yeni sürümde değiştirilir ve CLI bu dosyayı okumaz.
+Ortam değişkenleri yükseltmelerden sonra korunur ve web sunucusu **ve** CLI tarafından okunur. `web\appsettings.json` dosyası da web
+sunucusu için çalışır, ancak her yeni sürümde değiştirilir ve CLI bu dosyayı okumaz.
 
 ## GPU sürücüleri {#gpu-drivers}
 
@@ -179,7 +179,7 @@ GPU'nun kullanılıp kullanılmadığını ve kullanılmıyorsa nedenini göster
 
 Sürüm arşivi, Windows'un DirectML bileşenini (Windows 11) kullanarak herhangi bir DirectX 12 GPU üzerinde **DirectML** aracılığıyla
 embedding de üretir. Windows 10'da sistemin DirectML bileşeni çok eskidir: **Yapay zekâ → Modeller ve Embedding'ler → Donanım**, Microsoft'un yeniden dağıtılabilir DirectML paketini sunar (nuget.org veya
-aynanızdan bir kez yaklaşık 193 MB indirilir, veri dizininde yaklaşık 18 MB tutulur; `api.nuget.org` adresine giden HTTPS bağlantısı gerekir veya
+yansınızdan bir kez yaklaşık 193 MB indirilir, veri dizininde yaklaşık 18 MB tutulur; `api.nuget.org` adresine giden HTTPS bağlantısı gerekir veya
 `ContextIndex__Embeddings__DirectMlFeed` ayarını `off` değerine ayarlayın). Bkz. [Windows 10'da DirectML](../user-guide/models-and-embeddings#directml-on-windows-10).
 Her GPU hatasında CPU'ya geçilir.
 

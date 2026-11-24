@@ -1,10 +1,10 @@
 ---
 title: "Mimari"
-description: "Modüler monolit: projeler ve bağımlılıkları, depolama yönlendirmesi, dizinleme işlem hattı, arama ve graf, sohbet çalışma zamanı, MCP, HTTP API ve eklenti ana bilgisayarı."
+description: "Modüler monolit: projeler ve bağımlılıkları, depolama yönlendirmesi, dizinleme işlem hattı, arama ve graf, sohbet çalışma zamanı, MCP, HTTP API ve eklenti barındırıcısı."
 ---
 
 ContextIndex, Clean Architecture tarzında bir **modüler monolittir**: bağımlılığı olmayan bir eklenti SDK'sı ve etki alanı çekirdeği, sınırları
-net uygulama modülleri, sağlayıcıya özgü altyapı ve yalın ana bilgisayarlar. Modüller birbirini doğrudan çağırır ve
+net uygulama modülleri, sağlayıcıya özgü altyapı ve yalın barındırıcılar. Modüller birbirini doğrudan çağırır ve
 süreç içi etki alanı olayları üzerinden iletişim kurar; böylece ürün tek bir süreç olarak dağıtılır ancak daha sonra bölünebilir.
 
 Bu sayfa, yeni bir geliştirici için yol haritasıdır. Ekranlar [kullanıcı kılavuzunda](../user-guide/index.md), ayarlar ise
@@ -18,12 +18,12 @@ sürümü için geliştirilen eklentiler derlenmeye devam eder ([Eklenti SDK'sı
 
 | Proje | Katman | Sorumluluk |
 |---|---|---|
-| `ContextIndex.Plugins.Sdk` | Sözleşmeler | Eklenti sözleşmeleri (çözümleyiciler, diyagram ayrıştırıcıları, kaynak bağlayıcıları, embedding sağlayıcıları, model yerleştirme), analiz modeli, bildirim dosyası, SemVer. Bağımlılığı yoktur. |
+| `ContextIndex.Plugins.Sdk` | Sözleşmeler | Eklenti sözleşmeleri (analizciler, diyagram ayrıştırıcıları, kaynak bağlayıcıları, embedding sağlayıcıları, model yerleşimi), analiz modeli, bildirim dosyası, SemVer. Bağımlılığı yoktur. |
 | `ContextIndex.Plugins.Licensing` | Sözleşmeler | Lisanslı eklentiler için yardımcılar (lisans dosyaları, imzalar, saatin geri alınmasına karşı koruma). |
 | `ContextIndex.Core` | Etki alanı | Etki alanı modeli, portlar (`IKnowledgeIndexReader` gibi arayüzler), etki alanı olayları, ürün sürümü (`ProductInfo`), değişiklik günlüğü ayrıştırıcısı. Eklenti sözleşmelerini SDK'ya iletir. |
-| `ContextIndex.Analyzers` | Etki alanı | Yerleşik çözümleyiciler: Markdown, metin, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart, Tree-sitter çözümleyicisi ve çağrı grafı, yapısal kod çözümleyicisi, yapılandırma ve derleme bildirim dosyaları ([Çözümleyiciler ve diller](./analyzers.md)). |
+| `ContextIndex.Analyzers` | Etki alanı | Yerleşik analizciler: Markdown, metin, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart, Tree-sitter analizcisi ve çağrı grafı, yapısal kod analizcisi, yapılandırma ve derleme bildirim dosyaları ([Analizciler ve diller](./analyzers.md)). |
 | `ContextIndex.Modules.Projects` | Modül | Projeler, kaynak klasörler, proje bağlantıları: doğrulama, denetim, olaylar. |
-| `ContextIndex.Modules.Indexing` | Modül | Dizinleme işlem hattı, değişiklik algılama, çözümleyici kayıt defteri, bağlayıcı, embedding'ler, koordinatör (kuyruk ve zamanlayıcı). |
+| `ContextIndex.Modules.Indexing` | Modül | Dizinleme işlem hattı, değişiklik algılama, analizci kayıt defteri, bağlayıcı, embedding'ler, koordinatör (kuyruk ve zamanlayıcı). |
 | `ContextIndex.Modules.Knowledge` | Modül | Arama, belgeler, hiyerarşi, graf üzerinde gezinme, etki analizi, tablolar, graf gezgini. |
 | `ContextIndex.Modules.Identity` | Modül | Kullanıcılar, roller, proje izinleri, API anahtarları, erişim kapsamları, denetim, ilk çalıştırma kurulumu. |
 | `ContextIndex.Modules.Reports` | Modül | Kullanım metrikleri, istatistikler, HTML ve PDF raporları. |
@@ -34,16 +34,16 @@ sürümü için geliştirilen eklentiler derlenmeye devam eder ([Eklenti SDK'sı
 | `ContextIndex.Infrastructure.Sqlite` | Altyapı | SQLite: bilgi deposu (FTS5, süreç içi SIMD vektör araması) ve SQLite sağlayıcısının EF Core geçişleri. |
 | `ContextIndex.Infrastructure.PostgreSql` | Altyapı | PostgreSQL: bilgi deposu (`tsvector`, pgvector HNSW), sunucu bağlayıcısı ve PostgreSQL sağlayıcısının EF Core geçişleri. |
 | `ContextIndex.Infrastructure.LlamaCpp` | Altyapı | LLamaSharp üzerinden llama.cpp ile yerel GGUF sohbet modelleri; yerel çalışma zamanı başlangıçta değil, ilk üretim sırasında yüklenir. |
-| `ContextIndex.Api` | Ana bilgisayar parçası | Sürümlendirilmiş HTTP API (minimal API'ler) ve OpenAPI belgesi ([HTTP API](../http-api/index.md)). |
-| `ContextIndex.Mcp` | Ana bilgisayar parçası | Her iki aktarım tarafından kullanılan salt okunur MCP araçları (`KnowledgeTools`) ([MCP](../mcp/index.md)). |
-| `ContextIndex.Web` | Ana bilgisayar | Blazor Server arayüzü, API, uzak MCP uç noktası, kimlik doğrulama, arka plan işleri. |
-| `ContextIndex.Cli` | Ana bilgisayar | Komut satırı aracı: stdio MCP sunucusu, arayüzsüz dizinleme, yönetim ([CLI başvurusu](../cli/index.md)). |
-| `ContextIndex.AppHost` | Ana bilgisayar | İsteğe bağlı .NET Aspire orkestrasyonu ([Visual Studio'dan çalıştırma](./visual-studio#contextindexapphost-net-aspire)). |
+| `ContextIndex.Api` | Barındırıcı parçası | Sürümlendirilmiş HTTP API (minimal API'ler) ve OpenAPI belgesi ([HTTP API](../http-api/index.md)). |
+| `ContextIndex.Mcp` | Barındırıcı parçası | Her iki aktarım tarafından kullanılan salt okunur MCP araçları (`KnowledgeTools`) ([MCP](../mcp/index.md)). |
+| `ContextIndex.Web` | Barındırıcı | Blazor Server arayüzü, API, uzak MCP uç noktası, kimlik doğrulama, arka plan işleri. |
+| `ContextIndex.Cli` | Barındırıcı | Komut satırı aracı: stdio MCP sunucusu, arayüzsüz dizinleme, yönetim ([CLI başvurusu](../cli/index.md)). |
+| `ContextIndex.AppHost` | Barındırıcı | İsteğe bağlı .NET Aspire orkestrasyonu ([Visual Studio'dan çalıştırma](./visual-studio#contextindexapphost-net-aspire)). |
 
 ### Proje bağımlılıkları {#project-dependencies}
 
 Oklar, `ProjectReference` başvurularını gösterir. Modüller yalnızca Core'a ve altlarındaki modüllere bağımlıdır; altyapı, portları uygular ve
-modülleri bir araya getirir; ana bilgisayarlar yalnızca altyapıyı bir araya getirir.
+modülleri bir araya getirir; barındırıcılar yalnızca altyapıyı bir araya getirir.
 
 ```mermaid
 flowchart TD
@@ -88,24 +88,24 @@ flowchart TD
 Bu yapıyı koruyan kurallar ([Katkıda bulunma](./contributing.md#code-guidelines) bölümünde de yer alır):
 
 - Core'un SDK dışında bağımlılığı yoktur; modüller Core portlarına bağımlıdır; altyapı bunları uygular.
-- `ContextIndex.UnitTests`, çözümleyici testlerini içerir ve EF Core'a başvurmamalıdır: C# çözümleyici testleri, EF Core türlerinin
+- `ContextIndex.UnitTests`, analizci testlerini içerir ve EF Core'a başvurmamalıdır: C# analizci testleri, EF Core türlerinin
   çözümlenememesine dayanır ([Testler](./testing.md#the-four-suites)).
 - Dizinlenen kaynaklara hiçbir zaman yazılmaz: yalnızca ContextIndex'in kendi veritabanları değişir.
 
-## Ana bilgisayarlar ve bileşim {#hosts-and-composition}
+## Barındırıcılar ve bileşim {#hosts-and-composition}
 
-Üç ana bilgisayar da aynı bileşim kökü olan `AddContextIndex` metodunu (`src/ContextIndex.Infrastructure/DependencyInjection.cs`), bir
-ana bilgisayar türü (`ContextIndexHostKind`) ile çağırır:
+Üç barındırıcı da aynı bileşim kökü olan `AddContextIndex` metodunu (`src/ContextIndex.Infrastructure/DependencyInjection.cs`), bir
+barındırıcı türü (`ContextIndexHostKind`) ile çağırır:
 
-| Ana bilgisayar türü | Süreç | Bir araya getirdikleri |
+| Barındırıcı türü | Süreç | Bir araya getirdikleri |
 |---|---|---|
 | `Web` | `ContextIndex.Web` | Her şey ve arka plan hizmetleri (aşağıda). |
 | `Cli` | `contextindex <command>` | Süreç içindeki modüller, arka plan zamanlaması **olmadan**: `contextindex index`, işlem hattını doğrudan çalıştırır. |
 | `McpStdio` | `contextindex mcp` | Salt okunur bilgi getirme. Yerel MCP sunucusu hiçbir zaman şema oluşturmaz veya yükseltmez ([Veritabanı geçişleri](./database-migrations.md#who-applies-migrations)). |
 
-### Web ana bilgisayarında arka plan işleri {#background-work-in-the-web-host}
+### Web barındırıcısında arka plan işleri {#background-work-in-the-web-host}
 
-Barındırılan hizmetleri yalnızca web ana bilgisayarı çalıştırır:
+Barındırılan hizmetleri yalnızca web barındırıcısı çalıştırır:
 
 | Hizmet | Amaç |
 |---|---|
@@ -166,9 +166,9 @@ flowchart LR
   sınırlı eşzamanlılıkla projelerin veritabanlarına dağıtılır. Satırlar yalnızca bir projenin etkin veritabanından döndürülür; böylece başka bir
   veritabanında kalmış eski kopyalar gizlenir.
 - **Sıralamaları birleştirme.** Puanları karşılaştırılabilir olan listeler (aynı tam metin motoru veya aynı embedding modelinin kosinüs benzerliği)
-  puana göre birleştirilir; bir motorun birden çok veritabanındaki anahtar sözcük listeleri önce derlemin tamamını kapsayan istatistiklerle (derlem genelinde
+  puana göre birleştirilir; bir motorun birden çok veritabanındaki anahtar kelime listeleri önce derlemin tamamını kapsayan istatistiklerle (derlem genelinde
   IDF, yeniden normalleştirilmiş parça uzunlukları) yeniden puanlanır. Her iki motor da aynı token'lar üzerinde FTS5'in BM25 değerini hesaplar (bilgi şeması sürümü 2); böylece SQLite ve
-  PostgreSQL anahtar sözcük listeleri aynı şekilde sıralanır; farklı ölçeklerdeki listeler (anahtar sözcük ile anlamsal arama, farklı embedding modelleri) ise
+  PostgreSQL anahtar kelime listeleri aynı şekilde sıralanır; farklı ölçeklerdeki listeler (anahtar kelime ile anlamsal arama, farklı embedding modelleri) ise
   sıralamaya göre birleştirilir (karşılıklı sıra birleştirme). Başarısız veya yavaş veritabanları proje başına raporlanır (`failedProjects`) ve atlanır.
 - **`KnowledgeStorePool`**, proje veritabanlarını ihtiyaç duyulduğunda açar (şema süreç başına bir kez denetlenir), bunları çağıranlar arasında paylaşır,
   kullanılmadan `ContextIndex:Storage:IdleCloseMinutes` süresi (varsayılan 10) geçtikten sonra kapatır ve
@@ -181,7 +181,7 @@ flowchart LR
 - **SQLite**, WAL, `busy_timeout`, bellek eşlemeli okumalar ve dosya başına bir süreç içi yazıcı kullanır; böylece farklı projeler paralel olarak dizinlenir.
   **PostgreSQL**, FTS5 token'larını içeren ve FTS5'in BM25 yöntemiyle sıralanan bir `tsvector` (`kn_chunks.search_vector`, `PostgresFullText` tarafından yazılır, GIN dizini)
   ve embedding modeli başına bir HNSW diziniyle pgvector kullanır
-  ([PostgreSQL üzerinde anahtar sözcük araması](../administration/database.mdx#keyword-search-on-postgresql)).
+  ([PostgreSQL üzerinde anahtar kelime araması](../administration/database.mdx#keyword-search-on-postgresql)).
 
 Bunlar arasında seçim yapma, bağlantı, veritabanı oluşturma ve projeleri taşıma yönetim konularıdır:
 [Veritabanı](../administration/database.mdx) ve [Veritabanı bağlantıları](../administration/database-connections.mdx).
@@ -189,7 +189,7 @@ Bunlar arasında seçim yapma, bağlantı, veritabanı oluşturma ve projeleri t
 ## Dizinleme işlem hattı {#the-indexing-pipeline}
 
 `IndexingPipeline` (`ContextIndex.Modules.Indexing/Pipeline`), bir projenin kaynak klasörlerindeki dosyaları bilgiye dönüştürür.
-Proje başına bir kira (`ProjectIndexLease`), web ana bilgisayarı ve CLI arasında da bir projenin aynı anda yalnızca bir çalışma tarafından dizinlenmesini sağlar.
+Proje başına bir kira (`ProjectIndexLease`), web barındırıcısı ve CLI arasında da bir projenin aynı anda yalnızca bir çalışma tarafından dizinlenmesini sağlar.
 
 ```mermaid
 flowchart LR
@@ -202,19 +202,19 @@ flowchart LR
 ```
 
 1. **Kaynaklar.** Bir bağlayıcı, bir klasörün dosyalarını listeler: bir Git çalışma ağacı (`git ls-files`, `.gitignore` kurallarına uyar, commit edilmemiş
-   dosyaları işaretler, bağlantılı çalışma ağaçları desteklenir), bir Git başvurusu veya uzak bir deponun özel aynası (commit edilmiş blob'ları okur, çalışma
+   dosyaları işaretler, bağlantılı çalışma ağaçları desteklenir), bir Git başvurusu veya uzak bir deponun özel yansısı (commit edilmiş blob'ları okur, çalışma
    ağacını hiçbir zaman okumaz) ya da düz dosya sistemi (`.gitignore` ayrıştırılır). Dosya seçimi (`FileSelection/FileFilter.cs`), uzantı listelerini,
    dışlamaları ve gizli bilgi içeren dosyalara ilişkin kuralları uygular.
 2. **Değişiklik algılama.** Git blob kimlikleri veya boyut ve değiştirilme zamanı, değişmemiş dosyaların atlanmasını sağlar; içeriğin SHA-256 özeti bir değişikliği doğrular. Silinmiş
    dosyalar yalnızca tam bir taramadan sonra kaldırılır; yeniden adlandırmalar içerik özetiyle algılanır (embedding'leri yeniden kullanılır).
-3. **Analiz.** Uygulanabilir çözümleyiciler, zaman aşımları ve bir devre kesiciyle yalıtılmış olarak çalışır. Belgelerdeki
-   çitle çevrili kod blokları ve HTML blokları, parça çözümleyicilerine (SQL, Mermaid, HTML) yönlendirilir. Derlem çözümleyicileri (Roslyn ile C#, derleme bildirim dosyaları) bir klasörün
-   tamamını görür. Her çözümleyici; varlıkları, kesinlikleriyle birlikte ilişkileri, bölümleri ve parçaları tam satır aralıklarıyla raporlar. Tree-sitter
-   dilbilgisi olan diller (TypeScript, Python, Java, Go, Rust, C/C++, ...), `tree-sitter` çözümleyicisi tarafından, bunların dosyalar arasındaki
-   çağrıları ise `tree-sitter-calls` derlem çözümleyicisi tarafından işlenir; diğer diller (Kotlin, Swift, PowerShell, ...), aynı zamanda Tree-sitter çözümleyicisi için
-   yedek olan yapısal `code` çözümleyicisi, yapılandırma biçimleri ise `config` çözümleyicisi tarafından
-   işlenir. Çözümleyici sürümü her belgenin parmak izinin bir parçasıdır; bu nedenle yeni bir çözümleyici sürümü, dosyalarını yeniden analiz eder. Ayrıntılar:
-   [Çözümleyiciler ve diller](./analyzers.md).
+3. **Analiz.** Uygulanabilir analizciler, zaman aşımları ve bir devre kesiciyle yalıtılmış olarak çalışır. Belgelerdeki
+   çitle çevrili kod blokları ve HTML blokları, parça analizcilerine (SQL, Mermaid, HTML) yönlendirilir. Derlem analizcileri (Roslyn ile C#, derleme bildirim dosyaları) bir klasörün
+   tamamını görür. Her analizci; varlıkları, kesinlikleriyle birlikte ilişkileri, bölümleri ve parçaları tam satır aralıklarıyla raporlar. Tree-sitter
+   dilbilgisi olan diller (TypeScript, Python, Java, Go, Rust, C/C++, ...), `tree-sitter` analizcisi tarafından, bunların dosyalar arasındaki
+   çağrıları ise `tree-sitter-calls` derlem analizcisi tarafından işlenir; diğer diller (Kotlin, Swift, PowerShell, ...), aynı zamanda Tree-sitter analizcisi için
+   yedek olan yapısal `code` analizcisi, yapılandırma biçimleri ise `config` analizcisi tarafından
+   işlenir. Analizci sürümü her belgenin parmak izinin bir parçasıdır; bu nedenle yeni bir analizci sürümü, dosyalarını yeniden analiz eder. Ayrıntılar:
+   [Analizciler ve diller](./analyzers.md).
 4. **Depolama.** Bir belge; parçaları, bölümleri ve olgularıyla birlikte atomik olarak değiştirilir. Olgular, kökene göre kapsamlandırılır (`file`,
    `corpus:<analyzer>`, `linker:mentions`).
 5. **Bağlama** (`KnowledgeLinker`, `EntityResolver`). İlişki hedefleri, proje ve bağlantılı projeleri içinde çözümlenir: önce tam
@@ -228,9 +228,9 @@ flowchart LR
 Yeniden denemeler (`RetryPolicy`), iptal, ilerleme (`IndexProgressTracker`, `IndexRunProgressed` olayı) ve dosya başına tanılama, işlem hattının
 parçasıdır; dizinleme CPU bütçesi, işlem hattını sınırlar (`IIndexingThrottle`).
 
-### Artımlı C# derlem çözümleyicisi {#the-incremental-c-corpus-analyzer}
+### Artımlı C# derlem analizcisi {#the-incremental-c-corpus-analyzer}
 
-C# derlem çözümleyicisi artımlıdır (`IIncrementalCorpusAnalyzer`). Klasördeki her dosyayı yine derler ancak bir değişiklikten sonra
+C# derlem analizcisi artımlıdır (`IIncrementalCorpusAnalyzer`). Klasördeki her dosyayı yine derler ancak bir değişiklikten sonra
 yalnızca değişen dosyalar ve değişen bir bildirimin adını kullanan dosyalar için olguları yeniden çıkarır:
 
 - Önceki ve geçerli **bildirim yüzeyini** karşılaştırır (imzalar, öznitelikler, alan başlatıcıları; gövdeler, yorumlar veya
@@ -239,7 +239,7 @@ yalnızca değişen dosyalar ve değişen bir bildirimin adını kullanan dosyal
 - Etkisi ad üzerinden izlenemeyen değişiklikler tam bir analizi tetikler: temel türler, işleçler, dizinleyiciler ve temsilciler, genel using bildirimleri,
   dil kalıplarıyla bağlanan üyeler (`GetEnumerator`, `Deconstruct`, sorgu işleçleri, …), diğer türlerin türetildiği türlerin
   başlık değişiklikleri ve dosyaların yarısından fazlasına ulaşan değişiklikler.
-- EF Core olguları (varlıklar, `ToTable` / `[Table]` eşlemeleri), çözümleyici durumunda (`kn_meta`,
+- EF Core olguları (varlıklar, `ToTable` / `[Table]` eşlemeleri), analizci durumunda (`kn_meta`,
   `corpus-state:<analyzer>:<folder>` anahtarı) dosya başına tutulur; bunlar değiştiğinde, bildirimleri içeren dosyalar ve tüm DbContext'ler yeniden analiz edilir. Durum,
   olgular yazılırken ve bir analiz başarısız olduğunda temizlenir; böylece kesintiye uğrayan bir çalışmanın ardından tam bir analiz yapılır; tam bir yeniden derleme bu durumu yok sayar.
 
@@ -259,7 +259,7 @@ yeniden derleme her şeyi yeniden türetir. Yeniden analiz edilmeyen dosyaların
 
 ## Arama ve bilgi getirme {#search-and-retrieval}
 
-Anahtar sözcük araması (SQLite üzerinde FTS5, PostgreSQL üzerinde `tsvector`) ve anlamsal arama (SQLite üzerinde bellekteki vektör anlık
+Anahtar kelime araması (SQLite üzerinde FTS5, PostgreSQL üzerinde `tsvector`) ve anlamsal arama (SQLite üzerinde bellekteki vektör anlık
 görüntülerinin tam SIMD taraması, PostgreSQL üzerinde pgvector) her proje veritabanında ayrı çalışır. Hibrit mod, iki listeyi karşılıklı
 sıra birleştirme yöntemiyle birleştirir. Sorgu, sonuçlardaki bir kaynak dosyanın tanımladığı bir sembolü (dosya adını veya dizinlenmiş bir
 varlığı) adlandırdığında, test dosyalarındaki eşleşmeler puanlarının küçük ve yapılandırılabilir bir bölümünü kaybeder
@@ -278,19 +278,19 @@ MCP araçları) yalnızca dizinlenmiş, kaynakla desteklenen olgulardan oluştur
 - **Düğüm kimlikleri** projeyi içerir ve kararlıdır: `e:{project}|{entity key}` (varlıklar), `f:{project}/{source}/{path}` (dosyalar), `d:…`
   (dizinler), `s:…` (kaynak klasörler), `m:…` (modüller), `p:{project}` (projeler). Farklı projelerin varlıkları, aynı anahtarı
   paylaşsalar bile asla birleştirilmez. Bir ilişki, ancak bağlayıcı onu yapılandırılmış bir proje bağlantısı üzerinden çözümlediğinde
-  projenin dışına çıkar; projeler arasında **yalnızca ada göre** çözümlenen ilişkiler çıkarıma dayalı olarak bildirilir ve bir
-  *bağımlıdır* bağlantısıyla bağlanan iki projede tam olarak aynı anahtara sahip uç noktalar, çıkarıma dayalı bir `implemented_by`
+  projenin dışına çıkar; projeler arasında **yalnızca ada göre** çözümlenen ilişkiler çıkarımsal olarak bildirilir ve bir
+  *bağımlıdır* bağlantısıyla bağlanan iki projede tam olarak aynı anahtara sahip uç noktalar, çıkarımsal bir `implemented_by`
   kenarı olarak görünür (çözümleme `link-key`).
 - **Mimari roller** bir `roleCertainty` değeri taşır: derleyicinin çözümlediği bir temel tür rolü kanıtladığında (`BackgroundService`,
   `IHostedService`, `DbContext`, `ControllerBase`, SignalR `Hub`) veya tür bir uç nokta sunduğunda *doğrulanmış*, belgelerde belirtilen
-  türler için *belgelenmiş*, adlandırma kuralları için *çıkarıma dayalı* (`…Service`, `…Repository`, `…Client`, `Program`, `main`).
-  Modül sınırları, en üst düzeydeki klasörlerdir (çıkarıma dayalı).
+  türler için *belgelenmiş*, adlandırma kuralları için *çıkarımsal* (`…Service`, `…Repository`, `…Client`, `Program`, `main`).
+  Modül sınırları, en üst düzeydeki klasörlerdir (çıkarımsal).
 - **Yetkilendirme.** İstenen her proje için ayrı ayrı yetki denetimi yapılır ve proje kendi veritabanından okunur; çağrıyı yapanın
   okuyamadığı projelere uzanan ilişkiler, çözümlenmemiş başvurular olarak görünür. İşlenemeyen projeler `failedProjects` içinde
   listelenir; geri kalan sonuçlar yine de döndürülür.
 - **Sınırlar.** `depth`, `maxNodes` (varsayılan 150, en fazla yapılandırılmış graf düğümü sınırı kadar) ve `maxEdges` (varsayılan düğüm
   başına dört), ayarlardaki graf sınırlarıyla sınırlandırılır; her istekte en fazla 40 düğüm genişletilir. Dosya grafı, her istekte en fazla
-  20,000 dosya listeler ve en fazla 600 dosyanın bağımlılıklarını analiz eder; her görünüm en fazla 30,000 varlık anahtarı ve 60,000 ilişki
+  20.000 dosya listeler ve en fazla 600 dosyanın bağımlılıklarını analiz eder; her görünüm en fazla 30.000 varlık anahtarı ve 60.000 ilişki
   satırı okur; mimari haritası proje başına en fazla 400 bileşen tutar. Bir sınıra ulaşıldığında sonuç bunu belirtir (`truncated`,
   `omittedNodes`, `omittedEdges`, `scanLimitReached`, notlar).
 - **Durumsuz ve önbellekli.** İstek, görünüm durumunun tamamını taşır (bağlantılar paylaşılabilir). Döndürülen grafta döngüler algılanır
@@ -299,8 +299,8 @@ MCP araçları) yalnızca dizinlenmiş, kaynakla desteklenen olgulardan oluştur
 - **Tuval.** Belirlenimci bir yerleşimle, `wwwroot/lib/cytoscape` altında uygulamanın kendisinin sunduğu Cytoscape.js (MIT) kullanılır.
   Tablo görünümü, tüm içeriği kapsayan erişilebilir alternatiftir ve 720 px altında tuvalin yerini alır.
 
-`tests/ContextIndex.IntegrationTests/Performance/GraphExplorerPerformanceTests.cs`, her görünümü 4,000 dosyalık sentetik bir projeye
-karşı denetler (4,000 sınıf, 20,000 metot, 40,000 çağrı).
+`tests/ContextIndex.IntegrationTests/Performance/GraphExplorerPerformanceTests.cs`, her görünümü 4.000 dosyalık sentetik bir projeye
+karşı denetler (4.000 sınıf, 20.000 metot, 40.000 çağrı).
 
 ## Sohbet çalışma zamanı {#the-chat-runtime}
 
@@ -332,8 +332,8 @@ flowchart LR
 - **`ChatModelRuntime`** (`Runtime/`), sürecin paylaşılan tek çalışma zamanıdır. Her model için durum tutar: model başına paralel
   üretimler ve sunucu genelinde bir sınır, model başına bir kuyruk, bellek bütçesi içinde bellekte tutulan birden çok model, otomatik
   yükleme, izin verildiğinde boşta olan ve en uzun süredir kullanılmayan modelin bellekten kaldırılması, enerji tasarrufu, yükleme
-  ilerlemesi ve model olay günlüğü. Her yüklemeden önce yerleştirme belirlenir (`ModelPlacementResolver`): sabitlenmiş GPU veya CPU,
-  aksi halde otomatik seçim; bir `model-placement` eklentisi katmanların bölünmesini veya birden çok replikayı planlayabilir
+  ilerlemesi ve model olay günlüğü. Her yüklemeden önce yerleşim belirlenir (`ModelPlacementResolver`): sabitlenmiş GPU veya CPU,
+  aksi hâlde otomatik seçim; bir `model-placement` eklentisi katmanların bölünmesini veya birden çok replikayı planlayabilir
   ([Eklenti SDK'sı](./plugin-sdk.md)).
 - **Arka uçlar**, `IChatBackend` arayüzünü uygular: `LlamaCppChatBackend` (`ContextIndex.Infrastructure.LlamaCpp`, süreç içinde GGUF
   dosyaları, CPU veya llama.cpp'nin Vulkan arka ucu, cihaz başına bir GPU öz sınaması) ve `OllamaChatBackend` ile
@@ -351,32 +351,32 @@ Yalnızca oturum açılmış tarayıcı oturumları sohbet edebilir (API anahtar
 `ContextIndex.Mcp`; araçları (`KnowledgeTools`, tüm araçlar salt okunur), sunucu talimatlarını ve telemetriyi (`McpTelemetry`)
 içerir. Her iki taşıma yöntemi de aynı araç sınıfını kullanır:
 
-| Taşıma yöntemi | Ana bilgisayar | Erişim |
+| Taşıma yöntemi | Barındırıcı | Erişim |
 |---|---|---|
 | stdio | `contextindex mcp` (`AddContextIndexMcpStdio`) | Yerel okuyucu: bu makinedeki dizin, salt okunur, şemayı asla değiştirmez. |
-| Akış destekli HTTP | Web ana uygulamasında `/mcp` | API anahtarları veya OAuth erişim token'ları; çağrıyı yapanın proje izinleri geçerlidir. |
+| Akış destekli HTTP | Web barındırıcısında `/mcp` | API anahtarları veya OAuth erişim token'ları; çağrıyı yapanın proje izinleri geçerlidir. |
 
-Araçlar, parametreleri ve sonuçları: [Araç başvurusu](../mcp/tools.md); istemcileri bağlama: [Bir kodlama aracısını bağlama](../mcp/connect-a-client.md).
+Araçlar, parametreleri ve sonuçları: [Araç başvurusu](../mcp/tools.md); istemcileri bağlama: [Bir kodlama ajanını bağlama](../mcp/connect-a-client.md).
 
 ## HTTP API {#the-http-api}
 
 `ContextIndex.Api`, sürümlendirilmiş API'yi `/api/v1` altında minimal API'ler olarak eşler (`ApiEndpoints.cs` ve alan başına bir dosya),
-parametreleri doğrular, hataları problem ayrıntıları olarak yanıtlar (`ApiProblems.cs`) ve kendisini bir OpenAPI belgesi olarak tanımlar
+parametreleri doğrular, hataları sorun ayrıntıları olarak yanıtlar (`ApiProblems.cs`) ve kendisini bir OpenAPI belgesi olarak tanımlar
 (`/openapi/v1.json`, yerelleştirilmiş başvuru `/api/docs` konumundadır). Kimlik doğrulama (oturum çerezi, API anahtarı, OAuth bearer
-token'ı) ve CSRF kuralı web ana uygulaması tarafından işlenir (`src/ContextIndex.Web/Security`). Bkz. [HTTP API](../http-api/index.md).
+token'ı) ve CSRF kuralı web barındırıcısı tarafından işlenir (`src/ContextIndex.Web/Security`). Bkz. [HTTP API](../http-api/index.md).
 
-## Eklenti ana uygulaması {#the-plugin-host}
+## Eklenti barındırıcısı {#the-plugin-host}
 
-Eklentiler varsayılan olarak devre dışıdır. Ana uygulama tarafı `ContextIndex.Infrastructure/Plugins` içinde yer alır:
+Eklentiler varsayılan olarak devre dışıdır. Barındırıcı tarafı `ContextIndex.Infrastructure/Plugins` içinde yer alır:
 
 | Tür | Rol |
 |---|---|
 | `PluginPackageScanner` | Paketleri keşfeder ve meta verilerini okur; hiçbir eklenti kodu çalışmaz. |
 | `PluginApproval`, `PluginApprovalBootstrap`, `PluginTrustStore` | Paketin tamamının SHA-256 özetiyle onay (yapılandırma veya *Yönetim → Eklentiler*), güvenilir yayıncı anahtarları ve imzalar. |
 | `PluginLoader` | Onaylanmış bir eklentiyi, doğrulanmış baytlardan kendisine ait, bellekten kaldırılabilir bir yükleme bağlamına yükler. |
-| `PluginRuntime` | Yüklenmiş eklentileri yönetir. Çözümleyici katkıları (içerik, derlem ve parça çözümleyicileri, diyagram ayrıştırıcıları), değişmez anlık görüntüler olarak `AnalyzerRegistry` içine yayımlanır ve çalışma zamanında etkinleştirilip devre dışı bırakılabilir; kaynak bağlayıcıları ve embedding sağlayıcıları başlangıçta bağımlılık enjeksiyonu hizmetleri hâline gelir, bu nedenle bunları sağlayan eklentiler yeniden başlatmadan sonra etkili olur. |
+| `PluginRuntime` | Yüklenmiş eklentileri yönetir. Analizci katkıları (içerik, derlem ve parça analizcileri, diyagram ayrıştırıcıları), değişmez anlık görüntüler olarak `AnalyzerRegistry` içine yayımlanır ve çalışma zamanında etkinleştirilip devre dışı bırakılabilir; kaynak bağlayıcıları ve embedding sağlayıcıları başlangıçta bağımlılık enjeksiyonu hizmetleri hâline gelir, bu nedenle bunları sağlayan eklentiler yeniden başlatmadan sonra etkili olur. |
 | `PluginPackageInstaller`, `PluginLicenseService`, `PluginAdministrationService` | Paketlerin kurulması, güncellenmesi ve kaldırılması, lisanslı eklentilerin lisansları, yönetim API'si. |
-| `PluginPlacementStrategySource` | Etkin eklentilerin sohbet çalışma zamanı için model yerleştirme stratejileri. |
+| `PluginPlacementStrategySource` | Etkin eklentilerin sohbet çalışma zamanı için model yerleşim stratejileri. |
 
 Eklenti çalışmaları zaman aşımları ve devre kesicilerle yalıtılır; eklentiler yine de ContextIndex'in izinleriyle çalışır, bu nedenle
 yalnızca güvenilir kod onaylanmalıdır. Eklenti yazma: [Eklenti SDK'sı](./plugin-sdk.md) (yalnızca yetkili geliştiriciler).
@@ -388,7 +388,7 @@ Onaylama: [Eklentiler](../administration/plugins.mdx).
 `NotificationCatalog` ve dokuz dilin tamamındaki `NtfType_` / `NtfTitle_` / `NtfBody_` kaynaklarına eklenir
 ([Yerelleştirme](./localization.md)). Yayımlama hiçbir zaman özel durum fırlatmaz.
 
-Yapay zekâ modeli çalışma zamanı, `IAiModelNotifications` arayüzünü kullanır (her ana uygulamada kaydedilir; web ana uygulaması dışında işlem yapmaz):
+Yapay zekâ modeli çalışma zamanı, `IAiModelNotifications` arayüzünü kullanır (her barındırıcıda kaydedilir; web barındırıcısı dışında işlem yapmaz):
 
 | Metot | Olay türü |
 |---|---|
@@ -402,7 +402,7 @@ Yapay zekâ modeli çalışma zamanı, `IAiModelNotifications` arayüzünü kull
 | `InstanceLoadedAsync`, `InstanceUnloadedAsync`, `InstanceLoadFailedAsync`, `InstanceEnergySaveUnloadAsync` | model örneği başına aynı türler |
 
 - Örnekleri dikkate alan metotlar, modelin örnek kimliğini `NotificationEvent.Data` içine yerleştirir (`model`, `instance`). Çekirdekte model
-  başına bir örnek bulunur (`0`); yerleştirme eklentisinin replikaları metne "(instance N)" ekler ve yinelenen bildirimler örnek başına elenir.
+  başına bir örnek bulunur (`0`); yerleşim eklentisinin replikaları metne "(instance N)" ekler ve yinelenen bildirimler örnek başına elenir.
 - Dosya yolları, istemler veya gizli bilgiler içermeyen model kimlikleri ya da görünen adlar, cihaz adları ve kısa gerekçeler iletin;
   metinler 120 karakterlik tek satıra kısaltılır. Yinelenenleri eleme anahtarı tür + modeldir; dolayısıyla tekrar tekrar başarısız olan
   bir model, her zaman aralığında bir kez bildirilir.
@@ -414,7 +414,7 @@ Kanallar, izinler ve teslim ayarları yönetim konularıdır: [Bildirimler](../a
 
 ## İlgili sayfalar {#related-pages}
 
-- [Çözümleyiciler ve diller](./analyzers.md)
+- [Analizciler ve diller](./analyzers.md)
 - [Veritabanı geçişleri](./database-migrations.md)
 - [Testler](./testing.md)
 - [Visual Studio'dan çalıştırma](./visual-studio)

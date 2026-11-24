@@ -95,7 +95,7 @@ Bir türü kapatmak, kullanımını hemen durdurur: kullanıcıların ayarladı�
 |---|---|
 | Kimlik doğrulayıcı uygulaması | RFC 6238: HMAC-SHA1, 6 hane, 30 saniyelik adımlar. Önceki, geçerli ve sonraki adımın kodları kabul edilir (±30 saniye saat sapması) ve her kod bir kez çalışır. 160 bitlik anahtar, kurulumun Data Protection anahtarlarıyla şifrelenerek saklanır, bir daha gösterilmez ve denetim günlüğüne hiçbir zaman kaydedilmez. QR kodu sunucuda oluşturulur. |
 | Geçiş anahtarı | Kullanıcı doğrulaması zorunlu WebAuthn (ekran kilidi, PIN, biyometri); yalnızca açık anahtarlar saklanır. Keşfedilebilir geçiş anahtarları kullanıcı adı olmadan oturum açar. Geçiş anahtarıyla oturum açma işlemi tamamlanmış sayılır: başka bir faktör istenmez. |
-| E-postayla kod | 6 rastgele hane, 10 dakika geçerli, tek kullanımlık, kod başına en fazla 5 deneme; yeni kod öncekinin yerini alır; yöntem başına 30 saniyede en fazla bir kod ve 15 dakikada en fazla 5 kod. Doğrudan [e-posta düzeninde](./notifications#e-mail-layout) gönderilir, hiçbir zaman bildirim giden kutusundan veya onun teslimat günlüğünden geçmez. |
+| E-postayla kod | 6 rastgele hane, 10 dakika geçerli, tek kullanımlık, kod başına en fazla 5 deneme; yeni kod öncekinin yerini alır; yöntem başına 30 saniyede en fazla bir kod ve 15 dakikada en fazla 5 kod. Doğrudan [e-posta düzeninde](./notifications#e-mail-layout) gönderilir, hiçbir zaman bildirim giden kutusundan veya onun teslim günlüğünden geçmez. |
 | SMS ile kod | E-posta kodlarıyla aynı şekilde, SMS sağlayıcısı üzerinden çalışır. Telefon numaraları uluslararası biçimde (E.164) saklanır ve bir kodla onaylanır. |
 | Oturum açma bağlantısı | 15 dakika geçerli, tek kullanımlık, hesap başına 15 dakikada en fazla 3 bağlantı. HttpOnly çerezindeki rastgele bir değerle bağlantıyı isteyen tarayıcıya bağlanır; yalnızca özet değerleri saklanır. Açıldığında yalnızca *Oturum açmaya devam et* gösterilir. |
 
@@ -160,12 +160,12 @@ bir IP adresidir, bu nedenle orada `http://localhost:5184` adresini açın.
 TLS sonlandıran bir proxy arkasındaki ekip sunucusunda:
 
 1. `ContextIndex:PublicBaseUrl` ayarını yapın (örneğin `https://contextindex.example.com`): güvenen taraf kimliği bu URL'nin ana bilgisayar adı,
-   izin verilen tek kaynak ise bu URL'nin kaynağı olur. Ya da `ContextIndex:Passkeys:ServerDomain` ve `ContextIndex:Passkeys:Origins`
-   ayarlarını açıkça belirtin; bir kurulumun birden çok ana bilgisayar adı varsa tüm kaynakları listeleyin ve ortak üst alan adlarını sunucu
+   izin verilen tek köken ise bu URL'nin kökeni olur. Ya da `ContextIndex:Passkeys:ServerDomain` ve `ContextIndex:Passkeys:Origins`
+   ayarlarını açıkça belirtin; bir kurulumun birden çok ana bilgisayar adı varsa tüm kökenleri listeleyin ve ortak üst alan adlarını sunucu
    alan adı olarak kullanın. Hiçbir zaman IP adresi kullanmayın.
-2. Proxy'nin `Host` (veya `X-Forwarded-Host`) ve `X-Forwarded-Proto` başlıklarını iletmesini sağlayın ve proxy'yi `ContextIndex:TrustedProxies`
+2. Proxy'nin `Host` (veya `X-Forwarded-Host`) ve `X-Forwarded-Proto` üst bilgilerini iletmesini sağlayın ve proxy'yi `ContextIndex:TrustedProxies`
    veya `TrustedNetworks` listesine ekleyin; böylece ContextIndex isteği HTTPS olarak görür.
-3. Güvenen taraf kimliğini kullanıcılar geçiş anahtarlarını kaydetmeden **önce** seçin. Daha sonra değiştirmek, kayıtlı tüm geçiş anahtarlarını kullanılamaz hale getirir.
+3. Güvenen taraf kimliğini kullanıcılar geçiş anahtarlarını kaydetmeden **önce** seçin. Daha sonra değiştirmek, kayıtlı tüm geçiş anahtarlarını kullanılamaz hâle getirir.
 
 Ayarlar [yapılandırma başvurusunda](./configuration-reference) yer alır.
 
@@ -186,10 +186,10 @@ her değişiklik `user.sign-in-method-*` olarak denetim günlüğüne kaydedilir
 sağlayıcı gizli bilgileri ve sıfırlama işlemleri, diğer yönetim değişiklikleri gibi yöneticilere bildirilir. Tam liste:
 [Güvenlik ve Denetim](./security-and-audit).
 
-:::note[Birden çok web ana bilgisayarı ve yeniden başlatmalar]
+:::note[Birden çok web sunucusu ve yeniden başlatmalar]
 
-Bekleyen kodlar, onaylar, oturum açma bağlantıları ve geçiş anahtarı doğrulama istekleri web ana bilgisayarının belleğinde tutulur. Yeniden
-başlatma bunları sonlandırır (kullanıcılar yeni bir kod veya bağlantı ister). Yük dengeleyici arkasındaki birden çok web ana bilgisayarı,
+Bekleyen kodlar, onaylar, oturum açma bağlantıları ve geçiş anahtarı doğrulama istekleri web sunucusunun belleğinde tutulur. Yeniden
+başlatma bunları sonlandırır (kullanıcılar yeni bir kod veya bağlantı ister). Yük dengeleyici arkasındaki birden çok web sunucusu,
 oturum açma sayfaları için yapışkan oturumlar gerektirir.
 
 :::
@@ -200,4 +200,4 @@ oturum açma sayfaları için yapışkan oturumlar gerektirir.
 - [Parola kurtarma](./password-recovery).
 - [Kullanıcılar ve Erişim](./users-and-access).
 - [Bildirimler](./notifications): kodların ve bağlantıların kullandığı e-posta kanalı.
-- [Güvenlik sıkılaştırma](./security-hardening).
+- [Güvenliği sıkılaştırma](./security-hardening).

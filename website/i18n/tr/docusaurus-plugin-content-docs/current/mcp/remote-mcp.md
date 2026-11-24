@@ -1,9 +1,9 @@
 ---
 title: HTTP üzerinden uzak MCP
-description: Web sunucusunun /mcp uç noktası - API anahtarları, keşif, PKCE, onay ve dinamik istemci kaydı sunan gömülü OAuth 2.1 yetkilendirme sunucusu, istek hızı sınırları, analiz, yapılandırma ve tüm hatalar.
+description: Web sunucusunun /mcp uç noktası - API anahtarları, keşif, PKCE, onay ve dinamik istemci kaydı sunan gömülü OAuth 2.1 yetkilendirme sunucusu, hız sınırları, analiz, yapılandırma ve tüm hatalar.
 ---
 
-Çalışan bir ContextIndex web sunucusu, diğer makinelerdeki veya konteynerlerdeki ajanlar ya da tüm bir ekip için `/mcp` adresinde
+Çalışan bir ContextIndex web sunucusu, diğer makinelerdeki veya kapsayıcılardaki ajanlar ya da tüm bir ekip için `/mcp` adresinde
 **Streamable HTTP** üzerinden MCP sunar. Her istekte kimlik doğrulanır, istek hızına sınır uygulanır ve erişim, isteği yapan kullanıcının
 projeleriyle sınırlanır. Bu sayfa, çağrıyı yapanların kimliklerini nasıl doğruladığını, sınırları ve her hatanın anlamını açıklar.
 
@@ -13,11 +13,11 @@ projeleriyle sınırlanır. Bu sayfa, çağrıyı yapanların kimliklerini nası
 |---|---|
 | Adres | `<base URL>/mcp`, örneğin `https://contextindex.example.org/mcp`. [Entegrasyonlar ve MCP](./connect-a-client.md#remote-http-tab) sayfasındaki <span class="ci-ui">Uç nokta</span> sizin adresinizi gösterir. |
 | Yöntemler | Yalnızca `POST` (durumsuz; `GET` ve `DELETE` isteklerine `405` yanıtı verilir) |
-| İstek başlıkları | `Content-Type: application/json`, `Accept: application/json, text/event-stream` ve kimlik bilgileri |
+| İstek üst bilgileri | `Content-Type: application/json`, `Accept: application/json, text/event-stream` ve kimlik bilgileri |
 | Yanıt | İstek başına bir `message` olayı içeren `text/event-stream` |
 | Anahtar | `ContextIndex:RemoteMcp:Enabled` (varsayılan `true`). `false` olduğunda `/mcp` mevcut olmaz ve Geliştiriciler sayfasında bir uyarı gösterilir. |
 
-Temel URL, ayarlanmışsa `ContextIndex:PublicBaseUrl` değeridir; aksi halde isteğin şeması ve ana makinesidir. Ters proxy arkasında,
+Temel URL, ayarlanmışsa `ContextIndex:PublicBaseUrl` değeridir; aksi hâlde isteğin şeması ve ana bilgisayarıdır. Ters proxy arkasında,
 OAuth meta verilerinde ve oluşturulan kod parçacıklarında genel adresin kullanılması için `PublicBaseUrl` ayarını (ve güvenilen
 proxy'leri) yapılandırın; bkz. [Dağıtım modları](../administration/deployment-modes.mdx).
 
@@ -46,11 +46,11 @@ veya bir tarayıcı oturumundan `POST /api/v1/account/api-keys` ile oluşturur.
 | Ad | 1 ile 100 karakter. |
 | Geçerlilik süresi | 1 ile 3650 gün veya süresiz. Süresi dolan anahtarlar reddedilir. |
 | Projeler | Sahibinin okuyabildiği tüm projeler veya bunlardan seçilenler. Sahibi, seçilen her projeyi okuyabilmelidir. |
-| Sahip | Sahibinin devre dışı bırakılması, kilitlenmesi veya silinmesi anahtarı kullanılamaz hale getirir. |
+| Sahip | Sahibinin devre dışı bırakılması, kilitlenmesi veya silinmesi anahtarı kullanılamaz hâle getirir. |
 | İptal | API Erişimi sayfasında veya `DELETE /api/v1/account/api-keys/{id}` ile anında; yöneticiler herkesin anahtarını iptal edebilir. |
 | Son kullanım | En fazla 5 dakikada bir kaydedilir; API Erişimi ve Entegrasyonlar ve MCP sayfalarında gösterilir. |
 
-Her iki başlık biçimi eşdeğerdir. `Authorization: Bearer` tam olarak bu şekilde yazılmalı ve anahtar `cix_` ile başlamalıdır;
+Her iki üst bilgi biçimi eşdeğerdir. `Authorization: Bearer` tam olarak bu şekilde yazılmalı ve anahtar `cix_` ile başlamalıdır;
 `Authorization: Bearer` içindeki diğer tüm değerler OAuth token'ı olarak değerlendirilir.
 
 :::warning[Anahtarları depolarda tutmayın]
@@ -85,9 +85,8 @@ açmasını sağlar ve token'larını kendileri yeniler. Hiçbir anahtar elle ko
    }
    ```
 
-3. `/.well-known/oauth-authorization-server` (veya `/.well-known/openid-configuration`) adresindeki **yetkilendirme sunucusu meta verilerini**
-   okur: veren, uç noktalar, `code_challenge_methods_supported: ["S256"]`, kapsamlar ve dinamik kayıt açıksa `registration_endpoint`.
-   Her istemci genel istemcidir (PKCE, gizli anahtar yok), dolayısıyla `token_endpoint_auth_methods_supported`
+3. `/.well-known/oauth-authorization-server` (veya `/.well-known/openid-configuration`) adresindeki **yetkilendirme sunucusu meta verilerini** okur: issuer, uç noktalar, `code_challenge_methods_supported: ["S256"]`, kapsamlar ve dinamik kayıt açıksa `registration_endpoint`.
+   Her istemci genel istemcidir (PKCE, gizli bilgi yok), dolayısıyla `token_endpoint_auth_methods_supported`
    ve `revocation_endpoint_auth_methods_supported` yalnızca `none` değerini listeler.
 4. Henüz istemci kimliği yoksa ve [dinamik kayıt](#dynamic-client-registration) açıksa kendini kaydeder.
 5. **Yetkilendirme kodu akışı ve PKCE** (yalnızca `S256`), kapsamlar ve
@@ -147,7 +146,7 @@ istemciye `access_denied` OAuth hatasını döndürür. İstek hatalıysa veya i
 | Yenileme token'ı | 14 gün, her kullanımda yenilenir | `ContextIndex:OAuth:RefreshTokenLifetimeDays` (1–365) |
 
 - Erişim token'ları **kaynağa bağlıdır**: hedef kitleleri `<base URL>/mcp` değeridir ve `contextindex.read` kapsamını taşırlar.
-  `/mcp` üzerinde ve [HTTP API](../http-api/authentication.md) okuma uç noktalarında çalışırlar; hiçbir zaman yönetim veya yöneticilik uç noktalarında çalışmazlar.
+  `/mcp` üzerinde ve [HTTP API](../http-api/authentication.md) okuma uç noktalarında çalışırlar; hiçbir zaman proje yönetimi veya sistem yönetimi uç noktalarında çalışmazlar.
 - Her istek kullanıcıyı yeniden kontrol eder. **Hesabın devre dışı bırakılması, kilitlenmesi veya silinmesi, parola değişikliği ya da rol değişikliği**,
   kullanıcının tüm token'larını ve yenileme token'larını aynı anda geçersiz kılar (token, hesabın güvenlik damgasının parmak izini taşır).
 - <span class="ci-ui">OAuth istemcileri</span> altında **istemcinin silinmesi**, onaylarını ve tüm token'larını iptal eder.
@@ -160,13 +159,13 @@ istemciye `access_denied` OAuth hatasını döndürür. İstek hatalıysa veya i
 
 Bir yönetici, OAuth istemcilerini <span class="ci-ui">Geliştiriciler</span> → <span class="ci-ui">OAuth istemcileri</span> altında
 (`/admin/oauth-clients`, bkz. [OAuth istemcileri](../administration/oauth-clients.mdx)) veya `POST /api/v1/admin/oauth-clients` ile kaydeder.
-İstemciler **genel istemcidir** (gizli anahtar yoktur), PKCE kullanmalıdır ve yalnızca yetkilendirme kodu ve yenileme token'ı izin türlerini kullanabilir.
+İstemciler **genel istemcidir** (gizli bilgi yoktur), PKCE kullanmalıdır ve yalnızca yetkilendirme kodu ve yenileme token'ı izin türlerini kullanabilir.
 
 | Alan | Kural ve mesaj |
 |---|---|
 | İstemci kimliği | İsteğe bağlıdır; boş olduğunda `mcp-` ve ardından 20 onaltılık karakter olarak oluşturulur. <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> Yinelenen kimlik: <span class="ci-msg">An OAuth client with ID '…' already exists.</span> |
 | Görünen ad | <span class="ci-msg">A display name of 1-100 characters is required.</span> Onay sayfasında gösterilir. |
-| Yönlendirme URI'leri | 1 ile 10 (<span class="ci-msg">At least one redirect URI is required.</span>, <span class="ci-msg">At most 10 redirect URIs are allowed.</span>). Her biri mutlak olmalı (<span class="ci-msg">'…' is not an absolute URI.</span>), parça tanımlayıcısı veya kullanıcı bilgisi içermemeli (<span class="ci-msg">'…' must not contain a fragment or user info.</span>) ve `https`, `http://127.0.0.1`, `http://[::1]`, `http://localhost` veya `com.example.app:/oauth` gibi ters alan adına dayalı bir özel kullanım şeması kullanmalıdır (aksi halde <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span>). |
+| Yönlendirme URI'leri | 1 ile 10 (<span class="ci-msg">At least one redirect URI is required.</span>, <span class="ci-msg">At most 10 redirect URIs are allowed.</span>). Her biri mutlak olmalı (<span class="ci-msg">'…' is not an absolute URI.</span>), parça tanımlayıcısı veya kullanıcı bilgisi içermemeli (<span class="ci-msg">'…' must not contain a fragment or user info.</span>) ve `https`, `http://127.0.0.1`, `http://[::1]`, `http://localhost` veya `com.example.app:/oauth` gibi ters alan adına dayalı bir özel kullanım şeması kullanmalıdır (aksi hâlde <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span>). |
 
 :::tip[Bağlantı noktası belirtilmeyen geri döngü yönlendirme URI'leri]
 
@@ -200,14 +199,13 @@ Hatalar, `400` durum koduyla döndürülen OAuth hata belgeleridir:
 
 - **HTTPS.** `/connect/*` ve `/.well-known/*`, şifrelenmemiş HTTP isteklerine yalnızca geri döngü istemcilerinden geldiğinde (yerel mod,
   geliştirici makineleri) veya `ContextIndex:AllowInsecureHttp=true` olduğunda (TLS bir ters proxy'de sonlanır) yanıt verir.
-  Aksi halde: `{"error":"invalid_request","error_description":"HTTPS is required."}` ile `400`.
-- **Merkezi modda sabit bir genel adres.** Merkezi modda, `ContextIndex:PublicBaseUrl` ve açıkça belirtilmiş `AllowedHosts` olmadan,
-  veren adresi herhangi bir istemcinin seçebildiği `Host` başlığından alınırdı. Bu durumda OAuth uç noktaları, `temporarily_unavailable`
+  Aksi hâlde: `{"error":"invalid_request","error_description":"HTTPS is required."}` ile `400`.
+- **Merkezi modda sabit bir genel adres.** Merkezi modda, `ContextIndex:PublicBaseUrl` ve açıkça belirtilmiş `AllowedHosts` olmadan, issuer değeri herhangi bir istemcinin seçebildiği `Host` üst bilgisinden alınırdı. Bu durumda OAuth uç noktaları, `temporarily_unavailable`
   ve <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and
   resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and
   restart the server.</span> ile `503` yanıtını verir. Aynı metin, başlangıçta uyarı olarak günlüğe kaydedilir.
 
-## İstek hızı sınırları {#rate-limits}
+## Hız sınırları {#rate-limits}
 
 | Kapsam | Sınır | Bölümleme | Ayarlar |
 |---|---|---|---|
@@ -217,7 +215,7 @@ Hatalar, `400` durum koduyla döndürülen OAuth hata belgeleridir:
 
 Reddedilen bir istek, `Retry-After` (saniye) ve bir sorun belgesiyle birlikte `429 Too Many Requests` yanıtını alır:
 başlık <span class="ci-msg">Too many requests</span>, ayrıntı <span class="ci-msg">Too many requests. Wait before retrying.</span>.
-Yerel stdio sunucusunda istek hızı sınırı yoktur. HTTP API tarafı için [Sürümleme ve sınırlar](../http-api/versioning.md) sayfasına bakın.
+Yerel stdio sunucusunda hız sınırı yoktur. HTTP API tarafı için [Sürümleme ve sınırlar](../http-api/versioning.md) sayfasına bakın.
 
 ## Analiz {#analytics}
 
@@ -243,8 +241,8 @@ bir etiket olarak tutulur (İzleme ayarları; yazdırılabilir ASCII, en fazla 6
 | `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` ile `401` | Bilinmeyen, süresi dolmuş veya iptal edilmiş bir API anahtarı ya da anahtar sahibinin devre dışı olması | Yeni bir anahtar oluşturun. |
 | `404` | `RemoteMcp:Enabled=false` veya proxy, `/mcp` isteklerini iletmiyor | Özelliği açın veya proxy'yi düzeltin. |
 | `Allow: POST` ve sorun gövdesiyle `405` | `/mcp` üzerinde `GET` (sunucu tarafından başlatılan akış yok) veya `DELETE` (sonlandırılacak oturum yok) | İstemciler `POST` kullanır; bu, MCP belirtiminin durumsuz sunucular için belirttiği yanıttır. |
-| `406` | `Accept` başlığında `application/json` veya `text/event-stream` eksik | İkisini de gönderin. |
-| `429` | İstek hızı sınırı | `Retry-After` değerinde belirtilen saniye kadar bekleyin. |
+| `406` | `Accept` üst bilgisinde `application/json` veya `text/event-stream` eksik | İkisini de gönderin. |
+| `429` | Hız sınırı | `Retry-After` değerinde belirtilen saniye kadar bekleyin. |
 | `/connect/*` üzerinde `400` / `503` | HTTPS veya `PublicBaseUrl` gereksinimi | [OAuth uç noktalarının gereksinimleri](#oauth-requirements) bölümüne bakın. |
 
 ## Yapılandırma {#configuration}
@@ -258,7 +256,7 @@ bir etiket olarak tutulur (İzleme ayarları; yazdırılabilir ASCII, en fazla 6
 | `ContextIndex:OAuth:AccessTokenLifetimeMinutes` | `60` | 5–1440. |
 | `ContextIndex:OAuth:RefreshTokenLifetimeDays` | `14` | 1–365. |
 | `ContextIndex:OAuth:SigningCertificatePath` / `…Password`, `EncryptionCertificatePath` / `…Password` | – | Oluşturulan anahtarların yerine PKCS#12 sertifikaları. |
-| `ContextIndex:PublicBaseUrl` | – | Genel adres; vereni ve `<PublicBaseUrl>/mcp` kaynağını sabitler. `AllowedHosts` açıkça belirtilmedikçe merkezi modda OAuth için gereklidir. |
+| `ContextIndex:PublicBaseUrl` | – | Genel adres; issuer değerini ve `<PublicBaseUrl>/mcp` kaynağını sabitler. `AllowedHosts` açıkça belirtilmedikçe merkezi modda OAuth için gereklidir. |
 | `ContextIndex:AllowInsecureHttp` | `false` | OAuth uç noktalarında şifrelenmemiş HTTP kabul eder (TLS proxy'de sonlanır). |
 
 Ortam değişkenlerinde `:` yerine `__` kullanılır (örneğin `ContextIndex__RemoteMcp__AllowDynamicClientRegistration=true`). Tüm anahtarlar:
@@ -266,8 +264,8 @@ Ortam değişkenlerinde `:` yerine `__` kullanılır (örneğin `ContextIndex__R
 
 ## İlgili sayfalar {#related-pages}
 
-- [Bir kodlama ajanı bağlama](./connect-a-client.md).
+- [Bir kodlama ajanını bağlama](./connect-a-client.md).
 - [Araç başvurusu](./tools.md).
 - [API Erişimi](../user-guide/api-access.mdx) ve [OAuth istemcileri](../administration/oauth-clients.mdx).
 - [HTTP API kimlik doğrulaması](../http-api/authentication.md).
-- [Güvenliği güçlendirme](../administration/security-hardening.md).
+- [Güvenliği sıkılaştırma](../administration/security-hardening.md).

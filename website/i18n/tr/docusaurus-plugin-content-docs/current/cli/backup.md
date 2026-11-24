@@ -31,7 +31,7 @@ Aşağıdakileri içeren bir `<timestamp>-manual` klasörü (örneğin `20261122
 | `database.json` | Varsa kaydedilmiş veritabanı seçimi. |
 | `manifest.json` | Biçim sürümü, zaman, ürün sürümü, neden (`manual`), sağlayıcı, yönetim veritabanının dahil edilip edilmediği, uygulanmış geçişler ve SHA-256 değeri ile boyutuyla birlikte her dosya. Ayrıca notlar. |
 
-Dahil edilmeyenler: modeller, eklentiler, Git aynaları ve raporlar (yeniden indirilebilir veya yeniden üretilebilir) ve **PostgreSQL veritabanları**.
+Dahil edilmeyenler: modeller, eklentiler, Git yansıları ve raporlar (yeniden indirilebilir veya yeniden üretilebilir) ve **PostgreSQL veritabanları**.
 
 Oluşturma yöntemi: yedek, erişimi yalnızca geçerli kullanıcıyla sınırlandırılmış `<name>.partial` klasörüne yazılır ve ancak her kopya
 doğrulandıktan sonra yeniden adlandırılır (`PRAGMA integrity_check` denetimi ve kopyanın geçiş geçmişinin veritabanınınkiyle eşleşmesi). Böylece kesintiye uğramış bir yedek
@@ -86,7 +86,7 @@ Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (
 | <span class="ci-msg">error: &lt;dir&gt; is not a ContextIndex backup (no manifest.json).</span> | `2` | Yanlış klasör (`backups/` yerine yedek klasörünün kendisini belirtin) veya tamamlanmamış bir `.partial` klasörü. |
 | <span class="ci-msg">error: The backup manifest is empty.</span> | `2` | Hasarlı manifest dosyası. |
 | <span class="ci-msg">error: The backup is incomplete: &lt;file&gt; is missing.</span> | `2` | Bir dosya silinmiş. |
-| <span class="ci-msg">error: &lt;file&gt; was modified after the backup was made.</span> | `2` | Karma değeri farklı. |
+| <span class="ci-msg">error: &lt;file&gt; was modified after the backup was made.</span> | `2` | Özet değeri farklı. |
 | <span class="ci-msg">error: The management database copy does not match the migration history recorded in the manifest.</span> | `2` | Veritabanı kopyası değiştirilmiş veya hasar görmüş. |
 
 ## Yedekleme hataları {#backup-errors}
@@ -121,6 +121,6 @@ Geri yükleme, tüm süreçler durdurulmuşken dosyaların kopyalanmasıyla yap�
 
 ## İlgili sayfalar {#related-pages}
 
-- [Yedekleme ve geri yükleme](../installation/backup-and-restore.md) ve [Sürüm yükseltme](../installation/upgrading.md).
+- [Yedekleme ve geri yükleme](../installation/backup-and-restore.md) ve [Yükseltme](../installation/upgrading.md).
 - [contextindex migrate](./migrate.md): sürüm yükseltme öncesinde otomatik yedekleme.
 - [Veri dizini](../administration/data-directory.md).

@@ -13,7 +13,7 @@ sayfa, bir çalışmanın neden beklediğiniz sonucu vermediğini nasıl öğren
 | **İzleme → Dizinleme İşleri** | <span class="ci-ui">Şu anda dizinleniyor</span> (canlı ilerleme: dosyalar, embedding'ler, hatalar), <span class="ci-ui">Proje durumu</span>, <span class="ci-ui">Kuyruk ve çalışma geçmişi</span> (<span class="ci-ui">Tanılamasını görmek için bir çalışmaya tıklayın.</span>) ve <span class="ci-ui">Dizinleme tanılaması</span>. |
 | Proje sayfası | <span class="ci-ui">Son çalışmalar</span>, <span class="ci-ui">Şimdi dizinle</span>, <span class="ci-ui">Tam yeniden oluşturma</span>, klasörlerle ilgili uyarılar. |
 | Genel Bakış | <span class="ci-ui">Son dizinleme çalışması başarısız oldu · …</span>, <span class="ci-ui">… dosya başarısız · …</span>, <span class="ci-ui">'…' henüz dizinlenmedi</span>, <span class="ci-ui">… parça embedding bekliyor</span> gibi dikkat gerektiren öğeler ve <span class="ci-ui">İşi aç ve yeniden dene</span>. |
-| Bildirimler | <span class="ci-ui">Dizinleme başarısız oldu: …</span>, <span class="ci-ui">… başarısız</span>, <span class="ci-ui">Dizin güncel değil: …</span>, <span class="ci-ui">Embedding modeli kullanılamıyor: '…'</span>. |
+| Bildirimler | <span class="ci-ui">Dizinleme başarısız oldu: …</span>, <span class="ci-ui">…: … dosya dizinlenemedi</span>, <span class="ci-ui">Dizin güncel değil: …</span>, <span class="ci-ui">Embedding modeli kullanılamıyor: '…'</span>. |
 | Sunucu günlüğü | Dosya izleyicisi sorunları, Git'in kullanılabilirliği ve belirli bir çalışmaya bağlı olmayan diğer her şey. |
 
 :::tip[Bilgi düzeyindeki tanılama kayıtları varsayılan olarak gizlidir]
@@ -57,7 +57,7 @@ Her çalışma, her klasörü sunucunun kaynak politikasına göre kontrol eder.
 | *the folder is a link whose target is outside the allowed source roots (ContextIndex:AllowedSourceRoots).* | Bir sembolik bağlantı veya birleşim noktası köklerin dışına işaret ediyor. | Hedefi bir kökün içinde kaydedin veya hedefi kök olarak ekleyin. |
 | *network (UNC) paths are only accepted under an explicitly allowed UNC root (ContextIndex:AllowedSourceRoots).* | Eşleşen bir kökü olmayan `\\server\share\…` yolu. | Paylaşımı kök olarak ekleyin (`ContextIndex__AllowedSourceRoots__2=\\fileserver\docs`). |
 | *the folder is not on a local fixed drive and no source roots (ContextIndex:AllowedSourceRoots) are configured.* | Windows, Yerel mod: bir ağ sürücüsü, optik sürücü veya bilinmeyen sürücü. | Sürücüyü veya klasörü kök olarak ekleyin ya da kaynakları yerel bir sürücüye kopyalayın. |
-| *the remote host is not allowed (ContextIndex:Git:AllowedRemoteHosts).* | Listede bulunmayan bir ana makinede uzak ayna. | Ana makineyi `ContextIndex:Git:AllowedRemoteHosts` ayarına ekleyin. |
+| *the remote host is not allowed (ContextIndex:Git:AllowedRemoteHosts).* | Listede bulunmayan bir ana bilgisayardaki uzak yansı. | Ana bilgisayarı `ContextIndex:Git:AllowedRemoteHosts` ayarına ekleyin. |
 | *device paths (\\?\…, \\.\…) are not accepted. …* | Bir Windows aygıt yolu. | Bir sürücü yolu (`C:\…`) veya UNC yolu girin. |
 | *the path cannot be resolved by the server: a symbolic link or junction in it is broken or not accessible. …* | Yolda bozuk bir bağlantı var. | Bağlantıyı düzeltin veya hedefini doğrudan kaydedin. |
 
@@ -76,18 +76,18 @@ her kayıtlı klasörü (<span class="ci-ui">Kayıtlı … klasör kaynak politi
 | `The project has no enabled source folders.` | Tüm klasörler devre dışıdır veya hiç klasör yoktur. | Bir klasör ekleyin veya etkinleştirin (<span class="ci-ui">Bu projeyi dizinlemek için en az bir kaynak klasör ekleyin.</span>). |
 
 Bir klasör kaydedilirken yol kontrol edilir: <span class="ci-msg">Klasör mevcut değil veya sunucu tarafından erişilemiyor.</span>
-Yolun **sunucuda** olduğunu unutmayın (Docker'da: konteyner içindeki yol, `/sources/...`). ContextIndex, kaydetmeden önce klasörü
+Yolun **sunucuda** olduğunu unutmayın (Docker'da: kapsayıcı içindeki yol, `/sources/...`). ContextIndex, kaydetmeden önce klasörü
 taramaz: <span class="ci-ui">ContextIndex, kaydetmeden önce klasörleri taramaz: dosya sayıları, atlanan dosyalar ve hatalar ilk dizinleme çalışmasında raporlanır.</span>
 
 ### Git {#git}
 
 | Mesaj | Sebep | Çözüm |
 |---|---|---|
-| `Git is not installed or not on PATH.` veya günlükte `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Git eksik. Çalışma ağacı klasörleri normal klasörler olarak okunur; Git ref'i veya uzak aynası olan klasörler okunamaz. | Git'i yükleyin ve ContextIndex'i çalıştıran hesabın `PATH` değişkenine ekleyin (hizmetler ve başlatma aracıları için de geçerlidir). |
+| `Git is not installed or not on PATH.` veya günlükte `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Git eksik. Çalışma ağacı klasörleri normal klasörler olarak okunur; Git ref'i veya uzak yansısı olan klasörler okunamaz. | Git'i yükleyin ve ContextIndex'i çalıştıran hesabın `PATH` değişkenine ekleyin (hizmetler ve başlatma aracıları için de geçerlidir). |
 | Bir depo için dal, commit veya commit edilmemiş değişiklik göstergeleri yok | Git, başka bir kullanıcıya ait olduğu için depoyu reddeder (*dubious ownership*); klasör normal dosyalar olarak okunur. | ContextIndex'i deponun sahibi olarak çalıştırın veya güvenilir depolar için `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` ayarını yapın. |
 | `Git ref '<ref>' was not found: …` | Dal, etiket veya commit yoktur (ya da Git depoyu reddetmiştir; yukarıya bakın). | Ref'i düzeltin; depoya getirin. |
 | `'<path>' is no longer a Git working tree.` | `.git` klasörü kaldırılmış veya taşınmış. | Depoyu düzeltin veya Git modunu <span class="ci-ui">Yalnızca dosya sistemi</span> olarak ayarlayın. |
-| `Cloning the remote mirror failed: …` | URL yanlış, ağ bağlantısı yok veya kimlik doğrulama başarısız oldu. ContextIndex hiçbir zaman kimlik bilgisi istemez (istem göstermez, SSH aracısı kullanmaz). | İçinde kimlik bilgileri bulunmayan bir URL kullanın, `ContextIndex:Git:SshCommand` ayarıyla bir SSH anahtarı yapılandırın (örneğin `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`) ve ana makineye izin verin. |
+| `Cloning the remote mirror failed: …` | URL yanlış, ağ bağlantısı yok veya kimlik doğrulama başarısız oldu. ContextIndex hiçbir zaman kimlik bilgisi istemez (istem göstermez, SSH aracısı kullanmaz). | İçinde kimlik bilgileri bulunmayan bir URL kullanın, `ContextIndex:Git:SshCommand` ayarıyla bir SSH anahtarı yapılandırın (örneğin `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`) ve ana bilgisayara izin verin. |
 | `Fetching the remote mirror failed; indexing the last fetched state: …` (uyarı) | Uzak depoya bu kez ulaşılamadı. | Son getirilen durum dizinlenir; ağı veya kimlik bilgilerini düzeltin. |
 | `git … exceeded <n> s.` | Git işlemi 5 dakikadan (listeleme) veya 30 dakikadan (klonlama ya da getirme) uzun sürdü. | Depoyu ve ağı kontrol edin; çok büyük depolarda ilk klonlamayı elle yapmanız gerekebilir. |
 | `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | İki klasör aynı deponun farklı çalışma ağaçları veya dallarıdır ve <span class="ci-ui">Bir projede tek bir deponun çalışma ağaçlarını/dallarını karıştırma</span> ayarı bunu engeller (Merkezi modda varsayılan). | Her çalışma ağacını ayrı bir projeye yerleştirin, diğer dalı anlık görüntü olarak dizinleyin (Git modu <span class="ci-ui">Dal / etiket / commit</span>) veya bir klasörü devre dışı bırakın. |
@@ -101,7 +101,7 @@ taramaz: <span class="ci-ui">ContextIndex, kaydetmeden önce klasörleri taramaz
 | Uzantı dahil değil | Dokümantasyon klasörleri: `.md .markdown .txt .html .htm .mmd .mermaid .svg` ve `.sql`. Kod klasörleri: desteklenen dillerin kod ve yapılandırma uzantıları ile `.md .markdown .txt`. `.xml`, `.pdf`, `.docx`, `.rst` ve `.adoc` varsayılan olarak dahil değildir. Klasörün kendi <span class="ci-ui">Dahil edilecek uzantılar</span> listesi, varsayılanların tamamen yerini alır. | Yönetim → Ayarlar: <span class="ci-ui">Dokümantasyon dosyası uzantıları</span>, <span class="ci-ui">Kod dosyası uzantıları</span>; klasörün listesi veya <span class="ci-ui">Karma</span> klasör türü. |
 | Bir hariç tutma deseni eşleşiyor | <span class="ci-ui">Genel hariç tutma desenleri</span>, `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` ve diğer yolların yanı sıra oluşturulmuş dosyaları ve kilit dosyalarını (`*.min.js`, `*.g.cs`, `*.Designer.cs`, `*.lock`, `package-lock.json`, `go.sum`, …) hariç tutar. | Ayarlar altında deseni kaldırın veya klasörün <span class="ci-ui">Hariç tutma desenleri</span> listesini kontrol edin. |
 | `.gitignore` | <span class="ci-ui">.gitignore dosyasına uy</span> etkin olduğunda (varsayılan olarak açık), Git tarafından yok sayılan dosyalar dizinlenmez. İzlenen dosyalar, `.gitignore` desenleriyle eşleşseler bile dizinlenir. | Yok sayılan dosyalara ihtiyacınız varsa klasör için bu seçeneği kapatın. |
-| Çok büyük | Klasörün <span class="ci-ui">Maksimum dosya boyutu (KB)</span> değerinden (varsayılan 2,048 KB, en fazla 100 MB) büyük dosyalar tanılama kaydı olmadan atlanır. Büyüyerek sınırı aşan bir dosya, bir sonraki çalışmada dizinden kaldırılır. | Klasör için sınırı yükseltin. |
+| Çok büyük | Klasörün <span class="ci-ui">Maksimum dosya boyutu (KB)</span> değerinden (varsayılan 2.048 KB, en fazla 100 MB) büyük dosyalar tanılama kaydı olmadan atlanır. Büyüyerek sınırı aşan bir dosya, bir sonraki çalışmada dizinden kaldırılır. | Klasör için sınırı yükseltin. |
 | Gizli bilgiler içeren bir dosya | `.env` ve `.env.*` (`.env.example` gibi şablonlar hariç), anahtarlar ve sertifikalar (`.pem`, `.key`, `.pfx`, `.p12`, …), kimlik bilgisi dosyaları (`credentials.json`, `.npmrc`, `.pypirc`, `nuget.config`, `kubeconfig`, …), `.ssh/ .gnupg/ .aws/ .azure/ .kube/ .m2/` altındaki her şey ve adında *secret* bulunan yapılandırma dosyaları **asla** dizinlenmez. | Tasarım gereği yapılandırılamaz. |
 | İkili veya oluşturulmuş | *Skipped binary file.* (başlangıçta bir NUL baytı veya çok sayıda kontrol karakteri) ve *Skipped generated file.* (`<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT` gibi işaretler) bilgi düzeyinde tanılama kayıtlarıdır. | Yapılandırılamaz. |
 | Bir sembolik bağlantı | Klasör içindeki bağlantılar ve yeniden ayrıştırma noktaları izlenmez. Git alt modülleri atlanır. | Bağlantı hedefini veya alt modülü ayrı bir klasör olarak kaydedin. |
@@ -112,7 +112,7 @@ Geçerli UTF-8 olmayan metin dosyaları, mesaj gösterilmeden Windows-1252 olara
 
 ## Anlamsal arama yeni bir şey bulamıyor {#semantic-search-finds-nothing-new}
 
-Embedding'ler, dosyalar dizinlendikten sonra hesaplanır. Bu aşamadaki sorunlar çalışmanın başarısız olmasına yol açmaz; anahtar sözcük araması çalışır ve parçalar
+Embedding'ler, dosyalar dizinlendikten sonra hesaplanır. Bu aşamadaki sorunlar çalışmanın başarısız olmasına yol açmaz; anahtar kelime araması çalışır ve parçalar
 *beklemede* kalır:
 
 | Mesaj (tanılama kaydı veya bildirim) | Sebep | Çözüm |
@@ -121,7 +121,7 @@ Embedding'ler, dosyalar dizinlendikten sonra hesaplanır. Bu aşamadaki sorunlar
 | `Embedding model unavailable: Model files for '<model>' are not installed. …` | Model hiç indirilmemiş veya silinmiş. | Yapay zekâ → Modeller ve Embedding'ler altında veya `contextindex models download <model>` komutuyla indirin. İndirme tamamlandıktan sonra projeler otomatik olarak yeniden dizinlenir. |
 | `Embedding failed: …` | Model bir grubu işlerken başarısız oldu (örneğin bellek yetersizliği). | Mesajı okuyun; diğer yükleri azaltın; yeniden dizinleyin. |
 | `<endpoint> is not reachable or the model '<model>' is not available: …` | Harici bir embedding sunucusu (Ollama veya OpenAI uyumlu) çalışmıyor. | Sunucuyu başlatın veya profili değiştirin. |
-| <span class="ci-ui">Embedding modeli kullanılamıyor: '…'</span>: *Anlamsal arama anahtar sözcük aramasına geri döner ve yeni parçalar için embedding oluşturulmaz.* | Aynı durumun bildirim olarak gösterimi. | Yukarıdaki gibi. |
+| <span class="ci-ui">Embedding modeli kullanılamıyor: '…'</span>: *Anlamsal arama anahtar kelime aramasına geri döner ve yeni parçalar için embedding oluşturulmaz.* | Aynı durumun bildirim olarak gösterimi. | Yukarıdaki gibi. |
 
 Bir projenin modelini veya profilini değiştirmek, bir sonraki çalışmada tüm projenin embedding'lerini yeniden oluşturur (<span class="ci-ui">Modeli değiştirmek, bir sonraki dizinleme çalışmasında projenin embedding'lerini yeniden oluşturur.</span>); farklı modellerin vektörleri asla karıştırılmaz.
 
@@ -138,12 +138,12 @@ arkasında geçersiz bir kilit bırakmaz.
 
 ## Bir çalışma çok uzun sürüyor veya takılmış görünüyor {#a-run-takes-very-long-or-seems-to-hang}
 
-Çalışmanın tamamı için süre sınırı yoktur, ancak bölümleri sınırlıdır: bir analiz aracı dosya başına 60 saniyeden sonra durur
+Çalışmanın tamamı için süre sınırı yoktur, ancak bölümleri sınırlıdır: bir analizci dosya başına 60 saniyeden sonra durur
 (`Analyzer '<id>' timed out after 60 s.`) ve art arda 25 başarısızlıktan sonra çalışma boyunca duraklatılır
 (`Analyzer '<id>' is disabled for this run after repeated failures.`, <span class="ci-ui">Duraklatıldı (tekrarlanan hatalar)</span> olarak gösterilir);
 Git komutları 5 veya 30 dakika sonra durur.
 
-- **Büyük bir deponun ilk çalışması** birkaç dakika sürer (ölçülen: embedding'ler olmadan 5,500 dosya için yaklaşık 3 dakika); buna
+- **Büyük bir deponun ilk çalışması** birkaç dakika sürer (ölçülen: embedding'ler olmadan 5.500 dosya için yaklaşık 3 dakika); buna
   embedding hesaplama süresi eklenir. Sonraki çalışmalar yalnızca değişiklikleri okur.
 - **CPU sınırı**: dizinleme en fazla <span class="ci-ui">Dizinleme CPU sınırı</span> kadar kaynak kullanır (varsayılan olarak işlemci iş parçacıklarının %50'si,
   Yönetim → Ayarlar). Üzerinde çalışmadığınız bir makinede daha hızlı dizinleme için bu değeri yükseltin.
@@ -156,7 +156,7 @@ Git komutları 5 veya 30 dakika sonra durur.
 |---|---|---|
 | `SqliteException: SQLite Error 13: 'database or disk is full'.` | Veri dizininin bulunduğu sürücü dolu. | Yer açın (`<data>/backups` klasöründeki eski yedekler hiçbir zaman otomatik olarak silinmez). |
 | `SQLite Error 5: 'database is locked'.` | Başka bir program veritabanı dosyasını kullanıyor (yedekleme aracı, virüs tarayıcısı, eşitleme istemcisi). | Veri dizinini bu tür programların kapsamından çıkarın. |
-| `The PostgreSQL knowledge database of project '<id>' is unavailable. It was not replaced by another database; check the database server and the connection profile.` | PostgreSQL sunucusuna ulaşılamıyor veya kaydedilmiş bağlantı yanlış. | [PostgreSQL bağlantı kontrolleri başarısız oluyor](./postgresql-connection). |
+| `The PostgreSQL knowledge database of project '<id>' is unavailable. It was not replaced by another database; check the database server and the connection profile.` | PostgreSQL sunucusuna ulaşılamıyor veya kaydedilmiş bağlantı yanlış. | [PostgreSQL bağlantı denetimleri başarısız oluyor](./postgresql-connection). |
 | `The PostgreSQL database of project '<id>' cannot be opened: no PostgreSQL connection profile is configured.` | Veritabanı bağlantıları altındaki bağlantı kaldırılmış. | Yeniden kaydedin. |
 | `Too many PostgreSQL project databases are in use at the same time; try again shortly (ContextIndex:Storage:PostgresMaxOpenDatabases).` | Tüm veritabanı yuvaları bir dakika boyunca meşguldü. | Yeniden deneyin; [bağlantı bütçesi](../installation/postgresql#the-connection-budget) dahilinde sınırı yükseltin. |
 | `The knowledge database <db> has schema version <n>, written by a newer ContextIndex version; …` | Proje veritabanı daha yeni bir sürüm tarafından yükseltilmiş. | Daha yeni sürümü yeniden kullanın veya yedeği geri yükleyin. |
@@ -177,7 +177,7 @@ devam ederken başlarsa bu çalışmayı Kesintiye uğradı olarak işaretler.
 
 ## İzleme modu tepki vermiyor {#watch-mode-does-not-react}
 
-- Yalnızca Git modu Otomatik, Çalışma ağacı veya Yalnızca dosya sistemi olan klasörler izlenir; **Git ref'leri ve uzak aynalar asla izlenmez**
+- Yalnızca Git modu Otomatik, Çalışma ağacı veya Yalnızca dosya sistemi olan klasörler izlenir; **Git ref'leri ve uzak yansılar asla izlenmez**
   (belirlenen aralığa göre işlenirler).
 - `.git/` altındaki değişiklikler ve dahil edilmeyen uzantılara sahip dosyalar yok sayılır.
 - İzlenemeyen bir klasör proje sayfasında gösterilir ve bir bildirim oluşturur; [aşağıya](#watch-failed) bakın.
@@ -205,7 +205,7 @@ sudo sysctl -w fs.inotify.max_user_watches=524288 fs.inotify.max_user_instances=
 printf 'fs.inotify.max_user_watches=524288\nfs.inotify.max_user_instances=512\n' | sudo tee /etc/sysctl.d/90-contextindex.conf
 ```
 
-Sınırlar kullanıcı başına uygulanır; bu nedenle hizmet kullanıcısı ve aynı kullanıcının diğer programları (IDE'ler, dosya eşitleme araçları) bu sınırları paylaşır. Konteyner içinde
+Sınırlar kullanıcı başına uygulanır; bu nedenle hizmet kullanıcısı ve aynı kullanıcının diğer programları (IDE'ler, dosya eşitleme araçları) bu sınırları paylaşır. Kapsayıcı içinde
 ana makinenin sınırları geçerlidir.
 
 ## Güncel olmayan bir dizin {#a-stale-index}
@@ -219,4 +219,4 @@ projenin son çalışmalarına bakın.
 - [Dizinleme işleri](../user-guide/indexing-jobs)
 - [Projeler](../user-guide/projects)
 - [Ayarlar](../administration/settings)
-- [GPU kullanılmıyor](./gpu-not-used), [PostgreSQL bağlantı kontrolleri başarısız oluyor](./postgresql-connection)
+- [GPU kullanılmıyor](./gpu-not-used), [PostgreSQL bağlantı denetimleri başarısız oluyor](./postgresql-connection)

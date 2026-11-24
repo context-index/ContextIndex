@@ -21,9 +21,9 @@ değiştiren tam olarak iki yetkili süreç vardır:
 
 | Süreç | Yeni, boş veritabanı | Eski şema | **Daha yeni** bir sürümün şeması |
 |---|---|---|---|
-| Web konağı (`AutomaticUpgrade=Safe`, varsayılan) | oluşturulur | SQLite: doğrulanmış bir yedekten sonra yükseltilir; PostgreSQL: talimatlar verilerek reddedilir | reddedilir |
-| Web konağı (`AutomaticUpgrade=Always`) | oluşturulur | yükseltilir (PostgreSQL, ContextIndex yedeği olmadan; bu durum günlüğe kaydedilir) | reddedilir |
-| Web konağı (`AutomaticUpgrade=Never`) | reddedilir | reddedilir | reddedilir |
+| Web sunucusu (`AutomaticUpgrade=Safe`, varsayılan) | oluşturulur | SQLite: doğrulanmış bir yedekten sonra yükseltilir; PostgreSQL: talimatlar verilerek reddedilir | reddedilir |
+| Web sunucusu (`AutomaticUpgrade=Always`) | oluşturulur | yükseltilir (PostgreSQL, ContextIndex yedeği olmadan; bu durum günlüğe kaydedilir) | reddedilir |
+| Web sunucusu (`AutomaticUpgrade=Never`) | reddedilir | reddedilir | reddedilir |
 | `contextindex migrate` | oluşturulur | SQLite: doğrulanmış bir yedekten sonra (`--skip-backup` ile bundan vazgeçilir); PostgreSQL: `--confirm-backup` gerektirir | reddedilir |
 | Diğer CLI komutları | oluşturulur | reddedilir ("`contextindex migrate` komutunu çalıştırın") | reddedilir |
 | `contextindex mcp` (stdio) | reddedilir | reddedilir | reddedilir |
@@ -43,7 +43,7 @@ Yükseltmenin işleyişi:
 5. EF Core geçişleri, her biri kendi işlemi içinde uygulanır ve sonuç kontrol edilir.
 
 Bilgi veritabanları açıldıklarında aynı kuralları izler: daha yeni veya geçersiz bir `kn_meta.schema_version` değeri yalnızca ilgili projeyi
-kullanılamaz hâle getirir (aramalar projeyi `failedProjects` alanında listeler; veritabanı hiçbir zaman değiştirilmez). Eski bir sürüm yalnızca web konağı veya
+kullanılamaz hâle getirir (aramalar projeyi `failedProjects` alanında listeler; veritabanı hiçbir zaman değiştirilmez). Eski bir sürüm yalnızca web sunucusu veya
 `contextindex migrate` tarafından yükseltilir: SQLite dosyaları, `<data>/projects/backups/` konumunda doğrulanmış bir `VACUUM INTO` kopyasından
 sonra; PostgreSQL veritabanları ise yalnızca `--confirm-backup` (veya `AutomaticUpgrade=Always`) sonrasında yükseltilir. Her bilgi şeması yükseltmesi, bir kilit altında tek bir işlem
 içinde çalışır; böylece kesintiye uğrayan bir yükseltme önceki sürümü olduğu gibi bırakır.
@@ -57,7 +57,7 @@ EF Core modelindeki her değişiklik, **her iki** sağlayıcı için de bir geç
 (`SqliteDesignTimeFactory`, `PostgreSqlDesignTimeFactory`) içerir; dolayısıyla sağlayıcı projesi aynı zamanda başlangıç projesidir ve geçiş
 oluşturmak için veritabanı gerekmez.
 
-1. Yerel araçları bir kez geri yükleyin: `dotnet tool restore` (`dotnet-tools.json` dosyasından `dotnet-ef` 11.0.0 sürümünü yükler).
+1. Yerel araçları bir kez geri yükleyin: `dotnet tool restore` (`dotnet-tools.json` dosyasından `dotnet-ef` 11.0.0 sürümünü kurar).
 2. Modeli değiştirin (`ContextIndexDbContext` ve `ContextIndex.Infrastructure` içindeki varlık yapılandırması).
 3. Geçişi her iki sağlayıcıya da **aynı adla** ekleyin:
 
@@ -83,7 +83,7 @@ oluşturmak için veritabanı gerekmez.
 ### Kaydedilen geçiş geçmişi {#the-recorded-migration-history}
 
 Mevcut veritabanları, yayımlanmış geçişlerin tam olarak aynı SQL koduyla oluşturulmuştur; bu nedenle bu SQL kodu hiçbir zaman değişmemelidir. `MigrationHistoryTests`
-(`tests/ContextIndex.IntegrationTests/Upgrades`), her iki sağlayıcının her geçişi için SQL betiğini oluşturur, karmasını hesaplar (SHA-256,
+(`tests/ContextIndex.IntegrationTests/Upgrades`), her iki sağlayıcının her geçişi için SQL betiğini oluşturur, özetini hesaplar (SHA-256,
 satır sonları normalleştirilmiş olarak) ve bunu `tests/ContextIndex.IntegrationTests/TestData/migration-history.json` dosyasıyla karşılaştırır (`sqlite/20261118075619_InitialCreate`
 ve `postgresql/20261118085251_InitialCreate` gibi anahtarlar).
 
@@ -94,7 +94,7 @@ Yeni bir geçiş kaydedilene kadar test başarısız olur:
 CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-class "*MigrationHistoryTests"
 ```
 
-Değişken ayarlandığında test, tüm geçişlerin karmalarını
+Değişken ayarlandığında test, tüm geçişlerin özetlerini
 `tests/ContextIndex.IntegrationTests/TestData/migration-history.json` kaynak dosyasına yazar ve
 <span class="ci-msg">Recorded N migration hashes in …</span> mesajıyla atlanmış olarak raporlanır. Değişken olmadan yeniden çalıştırın: başarılı olmalıdır. JSON
 dosyasının farkını inceleyin: yalnızca yeni girdiler görünmelidir.
@@ -103,11 +103,11 @@ Testin mesajları ve anlamları:
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | Bir geçişin henüz kaydedilmiş karması yoktur. | Yukarıdaki gibi kaydedin ve dosyayı commit edin. |
+| <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | Bir geçişin henüz kaydedilmiş özeti yoktur. | Yukarıdaki gibi kaydedin ve dosyayı commit edin. |
 | <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | Yayımlanmış bir geçiş düzenlenmiştir veya bir EF Core güncellemesi farklı SQL üretmektedir. | Düzenlemeyi geri alın ve yeni bir geçiş ekleyin. Bir EF Core güncellemesinden sonra, yeniden kaydetmeden önce SQL farkını inceleyin. |
 | <span class="ci-msg">The released migration … no longer exists. Released migrations must never be removed.</span> | Yayımlanmış bir geçiş silinmiş veya yeniden adlandırılmıştır. | Geçişi geri yükleyin. |
 
-EF Core'un kendi kayıt tutma işlemleri karşılaştırmaya dâhil değildir: `__EFMigrationsHistory` tablosunu oluşturan betik ve geçmiş satırına
+EF Core'un kendi kayıt tutma işlemleri karşılaştırmaya dahil değildir: `__EFMigrationsHistory` tablosunu oluşturan betik ve geçmiş satırına
 yazılan EF Core sürümü, girdilerin kaydedildiği biçime (EF Core 10.0.15) normalleştirilir; böylece bir EF Core güncellemesi girdilerin
 geçerliliğini korurken, geçişin kendi SQL kodundaki herhangi bir değişiklik yine başarısızlığa yol açar. (Npgsql 11, geçmiş tablosu deyimini bir `DO` bloğuyla
 korur; mevcut veritabanlarında tablo zaten vardır.)
@@ -120,7 +120,7 @@ kopyayı taşıdığını ve her iki sağlayıcının `KnowledgeSchemaVersion.Cu
 
 Bilgi şeması, sağlayıcıya özgü düz SQL kodudur; bir EF Core modeli değildir:
 
-1. `SqliteKnowledgeSchema.V1` veya `PostgresKnowledgeSchema.V1` kodunu hiçbir zaman değiştirmeyin (dondurulmuştur, karma ile test edilir).
+1. `SqliteKnowledgeSchema.V1` veya `PostgresKnowledgeSchema.V1` kodunu hiçbir zaman değiştirmeyin (dondurulmuştur, özet ile test edilir).
 2. `SqliteKnowledgeSchema.Steps` **ve** `PostgresKnowledgeSchema.Steps` koleksiyonlarına bir `KnowledgeSchemaStep(FromVersion, Sql)` ekleyin (*i*
    dizinindeki adım, *i*+1 sürümünü *i*+2 sürümüne yükseltir).
 3. `KnowledgeSchemaVersion.Current` değerini artırın.
@@ -141,7 +141,7 @@ test adımıyla mekanizmayı zaten sınar: daha yeni ve geçersiz sürümlerin r
 - **Her zaman her iki sağlayıcı.** Yalnızca bir sağlayıcı için yapılan değişiklik bir hatadır; PostgreSQL testleri CI içinde çalışır.
 - **Sürüm kuralları.** MINOR sürümlerde yeni geçişlere izin verilir; bir PATCH sürümü yalnızca veri veya
   şema sorunlarını düzeltiyorsa geçiş içerebilir ([Katkıda bulunma ve sürümler](./contributing.md#versioning)).
-- **Sürüm düşürme yapılmaz.** Her konak, bilmediği geçişlere veya bilgi şeması sürümüne sahip bir veritabanını reddeder. Geri dönüş,
+- **Sürüm düşürme yapılmaz.** Her barındırıcı süreç, bilmediği geçişlere veya bilgi şeması sürümüne sahip bir veritabanını reddeder. Geri dönüş,
   yükseltmeden önce alınan yedeğin geri yüklenmesi anlamına gelir ([Yükseltme](../installation/upgrading.md)).
 
 ## Yükseltmeleri test etme {#testing-upgrades}
@@ -149,7 +149,7 @@ test adımıyla mekanizmayı zaten sınar: daha yeni ve geçersiz sürümlerin r
 | Test sınıfı | Kanıtladığı durum |
 |---|---|
 | `MigrationHistoryTests` | Yayımlanmış geçişlerin SQL kodu ve dondurulmuş bilgi DDL kodu hiçbir zaman değişmez; yeni geçişler kaydedilir. |
-| `ManagementSchemaUpgradeTests` | Veri içeren bir SQLite veritabanı önceki geçişlerin **her birinden** yükseltilir; iki kez yükseltme hiçbir şeyi değiştirmez; politikayı uygulayan yetkili süreçler (web konağı, `migrate`, diğer komutlar, stdio MCP); `AutomaticUpgrade=Never`; daha yeni bir veritabanının reddedilmesi; eşzamanlı süreçlerin geçişleri tam olarak bir kez uygulaması; tutulan bir kilidin diğer süreçleri bekletmesi ve vazgeçirmesi; kesintiye uğrayan bir yükseltmenin kurtarılması; yazılabilir bir yedek olmadan yükseltme yapılmaması; bir yedeğin veritabanını, anahtar halkasını ve `database.json` dosyasını geri yüklemesi ve kurcalamayı algılaması. |
+| `ManagementSchemaUpgradeTests` | Veri içeren bir SQLite veritabanı önceki geçişlerin **her birinden** yükseltilir; iki kez yükseltme hiçbir şeyi değiştirmez; politikayı uygulayan yetkili süreçler (web sunucusu, `migrate`, diğer komutlar, stdio MCP); `AutomaticUpgrade=Never`; daha yeni bir veritabanının reddedilmesi; eşzamanlı süreçlerin geçişleri tam olarak bir kez uygulaması; tutulan bir kilidin diğer süreçleri bekletmesi ve vazgeçirmesi; kesintiye uğrayan bir yükseltmenin kurtarılması; yazılabilir bir yedek olmadan yükseltme yapılmaması; bir yedeğin veritabanını, anahtar halkasını ve `database.json` dosyasını geri yüklemesi ve kurcalamayı algılaması. |
 | `PostgresManagementUpgradeTests` | PostgreSQL üzerinde yükseltme kuralları (`CONTEXTINDEX_TEST_POSTGRES` gerektirir). |
 | `KnowledgeSchemaUpgradeTests` | Proje veritabanlarının ve paylaşılan tabloların bilgi şeması sürümleri (bir test adımıyla). |
 

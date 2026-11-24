@@ -10,11 +10,11 @@ Oturum açmadan bir terminalde veya betikte dizini kontrol etmek için kullanı�
 contextindex search <query> [--project <id>] [--mode hybrid|keyword|semantic] [--limit <n>] [--data <data-directory>]
 ```
 
-| Argüman / seçenek | Varsayılan | Etki |
+| Bağımsız değişken / seçenek | Varsayılan | Etki |
 |---|---|---|
 | `<query>` | zorunlu | Arama metni. Birden fazla sözcük tek bir sorgu oluşturur (`search order status`, "order status" ifadesini arar); kabuk karakterlerini korumak için tırnak içine alın. |
 | `--project <id>` | tüm projeler | Tek bir projede arama yapar. CLI her projeyi okur (yerel bir okuyucu olarak çalışır). |
-| `--mode <mode>` | `hybrid` | `hybrid` (anahtar sözcükler ve embedding'ler birlikte), `keyword` (yalnızca tam metin) veya `semantic` (yalnızca embedding'ler). |
+| `--mode <mode>` | `hybrid` | `hybrid` (anahtar kelimeler ve embedding'ler birlikte), `keyword` (yalnızca tam metin) veya `semantic` (yalnızca embedding'ler). |
 | `--limit <n>` | `10` | Yazdırılacak sonuç sayısı: ilk sayfanın boyutu; 1 … yapılandırılan en yüksek sayfa boyutu (*Ayarlar*, varsayılan `50`) aralığıyla sınırlandırılır. Sayı değilse: `10`. |
 
 Yalnızca ilk sayfa yazdırılır; sayfalama seçeneği yoktur. Web uygulamasının ve API'nin filtreleri (türler, dal, yol öneki,
@@ -40,11 +40,11 @@ yalnızca onaylananlar, yalnızca commit edilenler) burada kullanılamaz.
 - İlk satır: eşleşmelerin **toplam** sayısı (yalnızca yazdırılanların değil), **kullanılan** mod ve milisaniye cinsinden
   süre.
 - Her sonuç: `[score] project:source/path:start-end  (matched by) title`, ardından alıntının dört boşlukla girintilenmiş en fazla
-  **altı satırı** gelir. `source`, kaynak klasörün adıdır; `start-end` ise alıntının satır aralığıdır. "Eşleşme türü", `keyword`,
+  **altı satırı** gelir. `source`, kaynak klasörün adıdır; `start-end` ise alıntının satır aralığıdır. `(matched by)` bölümü `keyword`,
   `semantic` veya her ikisi de metni bulduğunda `hybrid` olur.
 - Uyarılar, sonuçlardan önce stderr akışına `warning: …` satırları olarak yazdırılır.
 
-Kullanılan mod, istenen moddan farklı olabilir: aranan projeler için embedding bulunmadığında hibrit arama, anahtar sözcük
+Kullanılan mod, istenen moddan farklı olabilir: aranan projeler için embedding bulunmadığında hibrit arama, anahtar kelime
 aramasına döner.
 
 ## Uyarılar {#warnings}
@@ -57,7 +57,7 @@ aramasına döner.
 
 ## Hatalar {#errors}
 
-| İleti | Çıkış kodu | Neden |
+| Mesaj | Çıkış kodu | Neden |
 |---|---|---|
 | <span class="ci-msg">error: Usage: contextindex search &lt;query&gt; [--project id] [--mode hybrid\|keyword\|semantic]</span> | `2` | Sorgu yoktur. |
 | <span class="ci-msg">error: Mode must be hybrid, keyword or semantic.</span> | `2` | `--mode` seçeneği için başka bir değer verilmiştir. |
@@ -77,5 +77,5 @@ PowerShell farklı bir sözdizimi gerektirmez; sorguyu aynı şekilde tırnak i�
 ## İlgili sayfalar {#related-pages}
 
 - Kullanıcı kılavuzundaki [Ara](../user-guide/search.mdx) sayfası: modlar, filtreler ve sıralama.
-- [Modeller ve embedding'ler](../user-guide/models-and-embeddings.mdx).
+- [Modeller ve Embedding'ler](../user-guide/models-and-embeddings.mdx).
 - [contextindex index](./index-command.md) ve [contextindex models](./models.md).

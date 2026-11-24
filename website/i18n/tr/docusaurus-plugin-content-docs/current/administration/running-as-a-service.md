@@ -82,7 +82,7 @@ veya kurulumu hizmetin veri dizinine taşıyın.
 **Kendi hesabınız:**
 
 - **Windows:** `contextindex service install --data "$env:LOCALAPPDATA\ContextIndex" --no-start` komutunu çalıştırın (PowerShell,
-  yönetici yetkileriyle), ardından `services.msc` içindeki hizmetin *Oturum Açma* sekmesinde hesabınızı ayarlayın (bu işlem
+  yönetici yetkileriyle), ardından `services.msc` içindeki hizmetin *Oturum Aç* sekmesinde hesabınızı ayarlayın (bu işlem
   *Hizmet olarak oturum aç* hakkını da verir) ve hizmeti başlatın. Daha önce başlatmayın: bu klasörün anahtar halkasını yalnızca
   sizin hesabınız okuyabilir.
 - **Linux:** `sudo contextindex service install --user <you> --data /home/<you>/.local/share/contextindex --web …`. Birim,
@@ -127,7 +127,7 @@ contextindex service uninstall    # stops it (gracefully) and removes it; the da
 1. veri dizinini (`--data`, varsayılan `C:\ProgramData\ContextIndex`) yalnızca SYSTEM, Administrators ve hizmet hesabının erişebileceği
    şekilde oluşturur (mevcut bir dizin izinlerini korur ve hizmet hesabı eklenir);
 2. hizmeti `sc.exe create` ile kaydeder: başlangıç türü *Otomatik (Gecikmeli Başlatma)*, hesap `NT AUTHORITY\LocalService` (`--account
-   NetworkService` veya `LocalSystem`; kullanıcı hesabı daha sonra `services.msc` içindeki *Oturum Açma* sekmesinden ayarlanır) ve kurtarma
+   NetworkService` veya `LocalSystem`; kullanıcı hesabı daha sonra `services.msc` içindeki *Oturum Aç* sekmesinden ayarlanır) ve kurtarma
    eylemleri: 5 sn, 30 sn ve ardından her 60 sn sonra yeniden başlatma
    (`sc.exe failure ContextIndex reset= 86400 actions= restart/5000/restart/30000/restart/60000`,
    `sc.exe failureflag ContextIndex 1`);
@@ -247,4 +247,4 @@ launchd için `service` komutu yoktur.
 - [contextindex service](../cli/service.md): komut, seçenekleri, çıktısı ve çıkış kodları.
 - [Veri dizini](./data-directory.md) ve [Dağıtım modları](./deployment-modes.mdx).
 - [Windows](../installation/windows.md), [Linux](../installation/linux.md) ve [macOS](../installation/macos.md) kurulumu.
-- [Sürüm yükseltme](../installation/upgrading.md).
+- [Yükseltme](../installation/upgrading.md).

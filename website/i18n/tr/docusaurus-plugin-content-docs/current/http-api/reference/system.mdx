@@ -5,11 +5,11 @@ toc_max_heading_level: 2
 ---
 
 Canlılık yoklaması. `GET /api/v1/health`, API'nin kimlik bilgileri gerektirmeyen ve hız sınırı olmayan tek uç noktasıdır: yük
-dengeleyiciler, konteyner sağlık denetimleri ve çalışma süresi izleyicileri için kullanın. Sunucu istekleri işlediği sürece sürüm bilgisiyle birlikte `ok` yanıtını verir;
+dengeleyiciler, kapsayıcı sağlık denetimleri ve çalışma süresi izleyicileri için kullanın. Sunucu istekleri işlediği sürece sürüm bilgisiyle birlikte `ok` yanıtını verir;
 veritabanını denetlemez. Yönetim veritabanını da denetleyen sağlık denetimi `/health` uç noktasıdır; bkz.
 [Sağlık uç noktası](../../administration/diagnostics#the-health-endpoint).
 
-Bu sayfanın ve `curl` örneklerinin nasıl okunacağı hakkında: [API başvurusu](../reference).
+Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../reference).
 
 {/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
 
@@ -31,7 +31,7 @@ Canlılık yoklaması.
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Başarılı | `application/json`: [`HealthResponse`](#schema-healthresponse) |
+| `200` | Tamam | `application/json`: [`HealthResponse`](#schema-healthresponse) |
 
 **Örnek**
 
@@ -47,8 +47,8 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `status` | string | evet |  |
-| `product` | string | evet |  |
-| `version` | string | evet |  |
+| `status` | dize | evet |  |
+| `product` | dize | evet |  |
+| `version` | dize | evet |  |
 
 {/* END GENERATED API REFERENCE */}

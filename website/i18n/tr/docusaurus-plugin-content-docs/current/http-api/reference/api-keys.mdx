@@ -1,13 +1,13 @@
 ---
 title: API anahtarları
-description: ContextIndex HTTP API kapsamındaki API anahtarı uç noktaları için erişim, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleri.
+description: Erişim bilgileri, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API'nin API anahtarı uç noktaları.
 toc_max_heading_level: 2
 ---
 
 API anahtarları oluşturun, listeleyin ve iptal edin. Anahtarlar bir tarayıcı oturumuyla yönetilir; anahtarların kendileri salt okunurdur. Anahtar biçimi, proje
 kapsamı ve tüm mesajlar: [API anahtarları](../authentication#api-keys); web arayüzünde: [API Erişimi](../../user-guide/api-access).
 
-Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvuru belgeleri](../reference).
+Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../reference).
 
 {/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
 
@@ -23,8 +23,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvuru belgeleri
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -35,10 +35,10 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvuru belgeleri
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ApiKeyResponse`](#schema-apikeyresponse) dizisi |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -57,16 +57,16 @@ Salt okunur bir API anahtarı oluşturun. Gizli değer bir kez döndürülür.
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üstbilgi | dize, izin verilen değer: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -74,7 +74,7 @@ Salt okunur bir API anahtarı oluşturun. Gizli değer bir kez döndürülür.
 |---|---|
 | `application/json` | [`CreateApiKeyRequest`](#schema-createapikeyrequest) |
 
-Örnek (bir CI işlem hattı için anahtar, bir proje, 90 gün):
+Örnek (Bir CI işlem hattı için anahtar, bir proje, 90 gün):
 
 ```json
 {
@@ -88,10 +88,10 @@ Salt okunur bir API anahtarı oluşturun. Gizli değer bir kez döndürülür.
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`CreatedApiKeyResponse`](#schema-createdapikeyresponse) |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -114,9 +114,9 @@ Bir API anahtarını hemen iptal edin.
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -124,14 +124,14 @@ Bir API anahtarını hemen iptal edin.
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | API anahtarı kimliği (anahtar listesindeki id; gizli değer değildir). |
-| `X-Requested-With` | üstbilgi | dize, izin verilen değer: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -170,7 +170,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 |---|---|---|---|
 | `name` | dize | evet |  |
 | `projectIds` | dize dizisi, null olabilir | evet |  |
-| `expiresInDays` | tamsayı (int32), null olabilir | evet |  |
+| `expiresInDays` | tam sayı (int32), null olabilir | evet |  |
 
 ### `CreatedApiKeyResponse` {#schema-createdapikeyresponse}
 

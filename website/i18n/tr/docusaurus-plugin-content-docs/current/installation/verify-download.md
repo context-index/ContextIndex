@@ -1,6 +1,6 @@
 ---
 title: "İndirilen bir dosyayı doğrulama"
-description: "İndirilen bir ContextIndex dosyasının, sürüm yayımlama işlem hattının derlediği dosyayla birebir aynı olduğunu kontrol edin: SHA-256 sağlama toplamı, SHA256SUMS.txt dosyasının anahtarsız imzası, derleme kökeni, Docker imajı imzası ve SmartScreen ile Gatekeeper uyarıları."
+description: "İndirilen bir ContextIndex dosyasının, sürüm yayımlama işlem hattının derlediği dosyayla birebir aynı olduğunu kontrol edin: SHA-256 sağlama toplamı, SHA256SUMS.txt dosyasının anahtarsız imzası, derleme kökeni, Docker görüntüsü imzası ve SmartScreen ile Gatekeeper uyarıları."
 ---
 
 [GitHub](https://github.com/context-index/ContextIndex/releases) üzerindeki her ContextIndex sürümü, bir dosyanın projenin sürüm yayımlama
@@ -11,7 +11,7 @@ işlem hattının derlediği dosyayla birebir aynı olduğunu kontrol etmek içi
 | `SHA256SUMS.txt` | Sürümdeki her dosyanın SHA-256 sağlama toplamı (arşivler, `.nupkg` paketleri, SBOM'lar). |
 | `SHA256SUMS.txt.sigstore.json` | `context-index/ContextIndex` deposunun sürüm yayımlama işlem hattı tarafından oluşturulan, `SHA256SUMS.txt` dosyasının anahtarsız [Sigstore](https://www.sigstore.dev/) imzası. |
 | Derleme kökeni (`gh attestation verify`) | Her dosyanın hangi depo, iş akışı ve commit ile derlendiği. |
-| Konteyner imajı imzası (`cosign verify`) | `ghcr.io/context-index/contextindex` imajının aynı işlem hattı tarafından gönderildiği ve özet değeri üzerinden imzalandığı. |
+| Kapsayıcı görüntüsü imzası (`cosign verify`) | `ghcr.io/context-index/contextindex` görüntüsünün aynı işlem hattı tarafından gönderildiği ve özet değeri üzerinden imzalandığı. |
 
 ContextIndex programları **ücretli bir kod imzalama sertifikasıyla imzalanmaz** (Windows Authenticode imzası, Apple Developer ID
 veya noter onayı yoktur). Bu, ücretsiz bir ürün için bilinçli bir tercihtir; program her iki durumda da aynı şekilde çalışır. Bunun
@@ -118,7 +118,7 @@ arşivi sürüm sayfasından indirdiyseniz **ve** sağlama toplamı (ve ideal ol
   SmartScreen her program için sormaz.
 
 **Akıllı Uygulama Denetimi** açıkken (Windows 11), imzasız programlar *Yine de çalıştır* düğmesi sunulmadan engellenebilir. Bunun yerine
-[.NET aracını](#net-tool) veya [Docker imajını](#docker-image) kullanın; Akıllı Uygulama Denetimi'ni kapatmak sistem genelini etkileyen bir
+[.NET aracını](#net-tool) veya [Docker görüntüsünü](#docker-image) kullanın; Akıllı Uygulama Denetimi'ni kapatmak sistem genelini etkileyen bir
 karardır ve yalnızca ContextIndex için önerilmez.
 
 ## macOS Gatekeeper {#macos-gatekeeper}
@@ -157,9 +157,9 @@ dotnet tool install -g ContextIndex.Cli --version 0.9.0 --source ./contextindex-
 
 `--source <folder>` seçeneği, aynı adlı bir paketin başka bir paket kaynağından gelmemesini sağlar; paketler nuget.org üzerinde yayımlanmaz.
 
-## Docker imajı {#docker-image}
+## Docker görüntüsü {#docker-image}
 
-`ghcr.io/context-index/contextindex` imajı, özet değeri üzerinden imzalanır (sürüm notlarında etiket ve özet değeri belirtilir). Docker'ın
+`ghcr.io/context-index/contextindex` görüntüsü, özet değeri üzerinden imzalanır (sürüm notlarında etiket ve özet değeri belirtilir). Docker'ın
 kendisi uyarı göstermez ve imzayı kontrol etmez; bu nedenle yeni bir sürümü kullanmadan önce imzayı doğrulayın:
 
 ```bash
@@ -177,7 +177,7 @@ docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/c
 
 ## Kontrollerin size söylemediği şeyler {#limits}
 
-Bu kontroller, bir dosyanın veya imajın değişmediğini ve `context-index/ContextIndex` deposunun sürüm yayımlama işlem hattı tarafından,
+Bu kontroller, bir dosyanın veya görüntünün değişmediğini ve `context-index/ContextIndex` deposunun sürüm yayımlama işlem hattı tarafından,
 depodaki bir commit kullanılarak derlendiğini kanıtlar. Kodun güvenlik incelemesi değildir. Sürümlerin nasıl derlendiği ve onaylandığı:
 [Katkıda bulunma ve sürümler](../developer-guide/contributing#checksums-and-signatures).
 

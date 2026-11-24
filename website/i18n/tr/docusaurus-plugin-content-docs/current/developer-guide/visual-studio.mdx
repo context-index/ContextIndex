@@ -24,7 +24,7 @@ Depo kökündeki **`ContextIndex.sln`** dosyasını açın. Çözüm klasörleri
 
 | Klasör | Projeler |
 |---|---|
-| `src` | Uygulama: `ContextIndex.Web` (ana uygulama), `ContextIndex.Core`, `ContextIndex.Analyzers`, `ContextIndex.Modules.*` modülleri (Projects, Indexing, Knowledge, Identity, Reports, Monitoring, Chat, Notifications), altyapı projeleri `ContextIndex.Infrastructure`, `.Sqlite`, `.PostgreSql`, `.LlamaCpp`, `ContextIndex.Mcp`, `ContextIndex.Api`, `ContextIndex.Cli`, `ContextIndex.AppHost`, `ContextIndex.Plugins.Sdk`, `ContextIndex.Plugins.Licensing` |
+| `src` | Uygulama: `ContextIndex.Web` (barındırıcı), `ContextIndex.Core`, `ContextIndex.Analyzers`, `ContextIndex.Modules.*` modülleri (Projects, Indexing, Knowledge, Identity, Reports, Monitoring, Chat, Notifications), altyapı projeleri `ContextIndex.Infrastructure`, `.Sqlite`, `.PostgreSql`, `.LlamaCpp`, `ContextIndex.Mcp`, `ContextIndex.Api`, `ContextIndex.Cli`, `ContextIndex.AppHost`, `ContextIndex.Plugins.Sdk`, `ContextIndex.Plugins.Licensing` |
 | `tests` | `ContextIndex.UnitTests`, `ContextIndex.IntegrationTests`, `ContextIndex.Web.Tests`, `ContextIndex.E2ETests` ve `ContextIndex.TestIdentityProvider` (bir test yardımcısıdır, test paketi değildir) |
 | `tools` | `ContextIndex.PluginDevTool` (`contextindex-plugin-dev` eklenti geliştirici aracı) |
 | `samples` | `ContextIndex.Samples.ProtoAnalyzer`, `ContextIndex.Samples.LicensedAnalyzer` (örnek eklentiler) |
@@ -38,7 +38,7 @@ Ekran görüntüsü oluşturucusu `tools/showcase`, bilinçli olarak çözümde 
   sürüm belirtmeden başvurur.
 - Eklenti SDK'sı, lisanslama yardımcıları, eklenti geliştirici aracı ve örnek eklentiler, önceki .NET sürümü için
   geliştirilen eklentilerin derlenmeye devam etmesi amacıyla `net10.0` için de derlenir. Uygulamanın kendisi `net11.0` hedefler. Bu `bin/*/net10.0` klasörlerini silmeyin.
-- Yerel araçları bir kez geri yükleyin: `dotnet tool restore` (geçişler için `dotnet-ef` aracını yükler).
+- Yerel araçları bir kez geri yükleyin: `dotnet tool restore` (geçişler için `dotnet-ef` aracını kurar).
 
 :::
 
@@ -86,7 +86,7 @@ yapılandırılmadığında (`urls`, `ASPNETCORE_URLS` veya `Kestrel:Endpoints:H
 
 İsteğe bağlı Aspire orkestrasyonu. Web projesini, günlükleri, izleri ve metrikleri içeren **Aspire panosunu** ve
 [MailDev](#development-mail-server-maildev) geliştirme posta sunucusunu başlatır. Aspire, `OTEL_EXPORTER_OTLP_ENDPOINT` ayarını yapar; AppHost ayrıca
-`ContextIndex__Observability__LogsEnabled=true` ayarını yapar, böylece pano web ana uygulamasının izlerini, metriklerini **ve** günlüklerini alır.
+`ContextIndex__Observability__LogsEnabled=true` ayarını yapar, böylece pano web barındırıcısının izlerini, metriklerini **ve** günlüklerini alır.
 [Yönetim → Gözlemlenebilirlik](../administration/observability#where-the-settings-come-from) altında kaydedilen ayarlar bunu geçersiz kılar (örneğin
 verileri yerel bir Grafana yığınına göndermek için).
 
@@ -119,18 +119,17 @@ tümü gerçek bir posta kutusu yerine tek bir yerel gelen kutusuna ulaşır.
 - `PATH` üzerinde (`npx` ile birlikte) **Node.js** gerektirir. İlk başlatmada MailDev, npm önbelleğine indirilir.
 - Panoda iki uç noktası listelenir: **smtp** (`127.0.0.1:1025`) ve **web** (`http://127.0.0.1:1080`, gelen kutusu). Her ikisi de yalnızca
   geri döngü adresini dinler.
-- AppHost, `ContextIndex__DevMail__SmtpHost`, `ContextIndex__DevMail__SmtpPort` ve `ContextIndex__DevMail__WebUrl` ayarlarını web
-  ana uygulamasına iletir; bu uygulama MailDev'in başlamasını bekler. **Geliştirme** ortamında web ana uygulaması daha sonra
+- AppHost, `ContextIndex__DevMail__SmtpHost`, `ContextIndex__DevMail__SmtpPort` ve `ContextIndex__DevMail__WebUrl` ayarlarını web barındırıcısına iletir; barındırıcı MailDev'in başlamasını bekler. **Development** ortamında web barındırıcısı daha sonra
   [Yönetim → Bildirimler](../administration/notifications) altındaki e-posta ayarlarını **yalnızca kayıtlı bir SMTP sunucusu
   yokken** MailDev'e yönlendirir (düz SMTP, gönderen `contextindex@example.test`): sunucu belirtilen ayarlar hiçbir zaman değiştirilmez. Günlük, e-postanın hangi sunucuyu kullandığını belirtir.
-- Node.js olmadan `maildev` kaynağı başlatılamaz ve web ana uygulaması onu beklemeye devam eder. MailDev'i
+- Node.js olmadan `maildev` kaynağı başlatılamaz ve web barındırıcısı onu beklemeye devam eder. MailDev'i
   `ContextIndex:DevMail=false` ile devre dışı bırakın:
 
   ```bash
   dotnet run --project src/ContextIndex.AppHost -- --ContextIndex:DevMail=false
   ```
 
-Geliştirme ortamı dışında `ContextIndex:DevMail:*` anahtarlarının etkisi yoktur.
+Development ortamı dışında `ContextIndex:DevMail:*` anahtarlarının etkisi yoktur.
 
 ### ContextIndex.Cli ve MCP stdio sunucusu {#contextindexcli-and-the-mcp-stdio-server}
 
@@ -164,14 +163,14 @@ Dizin varsayılan veri dizininde değilse `"env": {"ContextIndex__DataDirectory"
 
 ### ContextIndex.TestIdentityProvider {#contextindextestidentityprovider}
 
-Çoklu oturum açmayı yerel olarak denemek için bir OpenID Connect sağlayıcısını taklit eder. Üretim ortamında kullanım için değildir.
+Tek oturum açmayı yerel olarak denemek için bir OpenID Connect sağlayıcısını taklit eder. Üretim ortamında kullanım için değildir.
 
 ```bash
 dotnet run --project tests/ContextIndex.TestIdentityProvider
 ```
 
 `http://127.0.0.1:5199` adresini dinler, ContextIndex'in `http://127.0.0.1:5184/signin-oidc` adresinde olmasını bekler, ContextIndex'te
-yapılması gereken ayarları (`ContextIndex__Oidc__Enabled=true`, yetkili sunucu, istemci kimliği ve gizli anahtar) yazdırır ve `alice`, `bob`, `carol` ve
+yapılması gereken ayarları (`ContextIndex__Oidc__Enabled=true`, yetkili sunucu, istemci kimliği ve gizli bilgisi) yazdırır ve `alice`, `bob`, `carol` ve
 `dave` kullanıcılarını tanır (parola = kullanıcı adı).
 
 ## Bir bakışta bağlantı noktaları {#ports-at-a-glance}
@@ -243,10 +242,10 @@ dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
 
 | Paket | Test ettiği öğeler | Notlar |
 |---|---|---|
-| `ContextIndex.UnitTests` | Çözümleyiciler (C#, SQL, Markdown ve diğer diller) | EF Core'a başvurmamalıdır: C# çözümleyici testleri, EF türlerinin çözümlenememesine dayanır. |
+| `ContextIndex.UnitTests` | Analizciler (C#, SQL, Markdown ve diğer diller) | EF Core'a başvurmamalıdır: C# analizci testleri, EF türlerinin çözümlenememesine dayanır. |
 | `ContextIndex.IntegrationTests` | Modüller, arama, MCP (gerçek stdio sunucusu da dahil), Git, eklentiler, OpenAPI belgesi, alaka düzeyi | CLI ve eklenti geliştirici aracını alt işlemler olarak başlatır. |
 | `ContextIndex.Web.Tests` | bUnit ile Blazor bileşenleri | Hızlıdır, tarayıcı kullanmaz. |
-| `ContextIndex.E2ETests` | Playwright ile Chromium'da gerçek web uygulaması | Her test sınıfı, geçici bir veri diziniyle boş bir geri döngü bağlantı noktasında kendi sunucusunu başlatır. |
+| `ContextIndex.E2ETests` | Playwright ile Chromium'da gerçek web uygulaması | Her test sınıfı, geçici bir veri diziniyle, kullanılmayan bir geri döngü (loopback) bağlantı noktasında kendi sunucusunu başlatır. |
 
 Hepsini tek seferde çalıştırmak için: `pwsh ./scripts/verify.ps1` (Windows PowerShell 5.1:
 `powershell -ExecutionPolicy Bypass -File scripts\verify.ps1`) veya `bash scripts/verify.sh`. Bu betikler araçları geri yükler, Release yapılandırmasını derler
@@ -299,7 +298,7 @@ Performans testleri `Category=Performance` özelliğini taşır. Bunları `-- --
 | Tarayıcı, `https://localhost:7184` adresindeki veya Aspire panosundaki sertifika hakkında uyarı veriyor | `dotnet dev-certs https --trust` komutunu bir kez çalıştırın. |
 | Aspire PostgreSQL profili başarısız oluyor | Docker (veya Podman) çalışıyor olmalıdır. SQLite profili bunların hiçbirini gerektirmez. |
 | İlk Aspire başlatması takılıyor | Aspire CLI bir kez indirilir; ağ erişimi gerekir. |
-| `maildev` kaynağı başarısız oluyor ve web ana uygulaması başlamıyor | MailDev, `PATH` üzerinde `npx` ile birlikte Node.js gerektirir. Node.js yükleyin veya AppHost'u `--ContextIndex:DevMail=false` ile başlatın. |
+| `maildev` kaynağı başarısız oluyor ve web barındırıcısı başlamıyor | MailDev, `PATH` üzerinde `npx` ile birlikte Node.js gerektirir. Node.js yükleyin veya AppHost'u `--ContextIndex:DevMail=false` ile başlatın. |
 | E-posta MailDev'e ulaşmıyor | *Yönetim → Bildirimler* altında zaten bir SMTP sunucusu kayıtlıdır; MailDev yalnızca boş ayarları doldurur. Oradaki sunucuyu temizleyin (veya kayıtlı sunucunun posta kutusunu kullanın). |
 | E2E testleri "Executable doesn't exist" hatasıyla başarısız oluyor | Yukarıdaki `playwright.ps1` komutuyla Chromium'u yükleyin (derlediğiniz yapılandırma için). |
 | PostgreSQL testleri atlanıyor | `CONTEXTINDEX_TEST_POSTGRES` olmadan beklenen davranıştır. |
@@ -311,4 +310,4 @@ Performans testleri `Category=Performance` özelliğini taşır. Bunları `-- --
 - [Testler](./testing): test yazma.
 - [İlk çalıştırma kurulumu](../getting-started/first-run-setup).
 - [Veri dizini](../administration/data-directory).
-- [CLI başvuru belgeleri](../cli) ve [MCP](../mcp).
+- [CLI başvurusu](../cli) ve [MCP](../mcp).

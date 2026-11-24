@@ -1,6 +1,6 @@
 ---
 title: "OAuth istemcileri"
-description: "Kullanıcıların OAuth ile oturum açmasını ve salt okunur erişim elde etmesini sağlayabilecek MCP istemcilerini, CLI ajanlarını ve IDE uzantılarını kaydedin: tüm alanlar, yönlendirme URI'si kuralları, dinamik kayıt, onay sayfası ve iletiler."
+description: "Kullanıcıların OAuth ile oturum açmasını ve salt okunur erişim elde etmesini sağlayabilecek MCP istemcilerini, CLI ajanlarını ve IDE uzantılarını kaydedin: tüm alanlar, yönlendirme URI'si kuralları, dinamik kayıt, onay sayfası ve mesajlar."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -63,13 +63,13 @@ ve kullanıcı parolasını değiştirdiğinde veya bir yönetici istemciyi kald
 
 | Tür | Örnek | Not |
 |---|---|---|
-| HTTPS | `https://vscode.dev/redirect` | Herhangi bir ana makine. |
+| HTTPS | `https://vscode.dev/redirect` | Herhangi bir ana bilgisayar. |
 | Geri döngü HTTP | `http://127.0.0.1:33418/callback`, `http://[::1]/callback`, `http://localhost/callback` | Bağlantı noktası belirtilmezse tüm bağlantı noktaları kabul edilir (yerel uygulamalar oturum açma sırasında boş bir bağlantı noktası seçer, RFC 8252). |
 | Özel kullanım şeması | `com.example.app:/callback` | Şema, ters alan adı olmalıdır (nokta içerir); `javascript`, `data`, `file` ve `vbscript` reddedilir. |
 
 Her URI mutlak olmalı, parça tanımlayıcısı (`#…`) ve kullanıcı bilgisi (`user@`) içermemelidir.
 
-Burada kaydedilen her istemciye sağlanan sabit özellikler: **genel** istemci (istemci sırrı yok), **yetkilendirme kodu** akışı ve
+Burada kaydedilen her istemciye sağlanan sabit özellikler: **genel** istemci (istemci gizli bilgisi yok), **yetkilendirme kodu** akışı ve
 **PKCE** (yalnızca S256) ile oturum açma, **yenileme token'ları** ve `contextindex.read` (kullanıcının projelerindeki bilgileri okuma) ile `profile` kapsamları.
 Kullanıcıdan her zaman onay istenir. Bir istemcinin oluşturulması, değiştirilmesi ve silinmesi
 [denetim günlüğüne](./security-and-audit) yazılır (`oauth.client-created`, `oauth.client-updated`, `oauth.client-deleted`).
@@ -102,9 +102,9 @@ Temel URL, ayarlanmışsa `ContextIndex:PublicBaseUrl` değeridir; aksi takdirde
 `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` ayarı `true` olduğunda, bir MCP istemcisi yönetici olmadan `/connect/register`
 adresinde kendini kaydedebilir (RFC 7591). Bu istemciler:
 
-- yalnızca HTTPS veya geri döngü HTTP yönlendirme URI'leri kullanabilir (özel kullanım şemaları kullanılamaz) ve yalnızca sırrı olmayan genel istemciler kabul edilir;
+- yalnızca HTTPS veya geri döngü HTTP yönlendirme URI'leri kullanabilir (özel kullanım şemaları kullanılamaz) ve yalnızca gizli bilgisi olmayan genel istemciler kabul edilir;
 - listede <span class="ci-ui">dinamik</span> rozetiyle görünür (kayıt yeniden kapatıldığında listede kalırlar); denetim günlüğü
-  `oauth.client-registered` olayını `anonymous` aktörüyle kaydeder;
+  `oauth.client-registered` olayını gerçekleştiren olarak `anonymous` ile kaydeder;
 - her zaman bir uyarıyla birlikte onay sayfasını gösterir (aşağıya bakın) ve izin verilmiş olarak hiçbir zaman hatırlanmaz.
 
 Kapalı tutmak daha güvenlidir: sunucuya erişebilen herkes bir istemci kaydedip kullanıcıyı buna izin vermesi için kandırmaya çalışabilir.
@@ -197,21 +197,21 @@ ve istemci silindiğinde çalışmayı durdururlar. Sertifikalar yapılandırıl
 | İstemciler merkezi bir sunucuda `/connect/…` adresinden hata alır: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Genel bir temel URL olmadan Merkezi mod. | `ContextIndex:PublicBaseUrl` ayarını belirleyin (örneğin `https://contextindex.example.org`) ve yeniden başlatın. |
 | Başka bir makineden şifrelenmemiş HTTP üzerinden oturum açma başarısız olur. | OAuth uç noktaları, aynı makineden gelen bağlantılar (geri döngü) dışında HTTPS gerektirir. | HTTPS kullanın veya TLS sonlandıran bir proxy arkasında `ContextIndex:AllowInsecureHttp` ayarını belirleyin. |
 
-## İletiler ve çözümler {#messages-and-solutions}
+## Mesajlar ve çözümler {#messages-and-solutions}
 
-| İleti | Neden | Çözüm |
+| Mesaj | Neden | Çözüm |
 |---|---|---|
 | <span class="ci-msg">A display name of 1-100 characters is required.</span> | Ad boş veya çok uzun. | Daha kısa bir ad girin. |
 | <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> | Başka bir karakter içeriyor veya çok kısa. | Kimliği düzeltin veya boş bırakın. |
 | <span class="ci-msg">An OAuth client with ID '…' already exists.</span> | Kimlik zaten kullanılıyor. | Başka bir kimlik seçin veya mevcut istemciyi düzenleyin. |
 | <span class="ci-msg">At least one redirect URI is required.</span> | Alan boş. | İstemcinin belgelerinde belirtilen yönlendirme URI'sini girin. |
 | <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | 10'dan fazla satır var. | Kullanılmayan URI'leri kaldırın. |
-| <span class="ci-msg">'…' is not an absolute URI.</span> | Göreli bir yol veya yazım hatası var. | URI'nin tamamını şema ve ana makineyle birlikte yazın. |
+| <span class="ci-msg">'…' is not an absolute URI.</span> | Göreli bir yol veya yazım hatası var. | URI'nin tamamını şema ve ana bilgisayarla birlikte yazın. |
 | <span class="ci-msg">'…' must not contain a fragment or user info.</span> | URI'de `#…` veya `user@` var. | Bunları kaldırın. |
-| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | Başka bir ana makineye şifrelenmemiş HTTP bağlantısı veya desteklenmeyen bir şema kullanılıyor. | HTTPS veya bir geri döngü adresi kullanın. |
+| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | Başka bir ana bilgisayara şifrelenmemiş HTTP bağlantısı veya desteklenmeyen bir şema kullanılıyor. | HTTPS veya bir geri döngü adresi kullanın. |
 | <span class="ci-msg">OAuth client not found.</span> | İstemci bu sırada silinmiş. | Sayfayı yeniden yükleyin. |
 
-## Kullanım örnekleri {#use-cases}
+## Kullanım senaryoları {#use-cases}
 
 - **Tüm ekip için VS Code.** *VS Code (MCP)* istemcisini `vscode-mcp` istemci kimliği ve geri döngü yönlendirme URI'si ile kaydedin; her geliştirici
   kendi hesabıyla oturum açar, kimsenin anahtarla uğraşması gerekmez.
