@@ -237,6 +237,41 @@ must_fail "a body without digest" bash -c "echo 'no image here' | scripts/releas
 must_fail "two different digests" bash -c "printf '%s\n' '$IMG@$D1' '$IMG@$D2' | scripts/release/release-body.sh digest $IMG"
 must_fail "another image's digest" bash -c "echo 'ghcr.io/other/contextindex-x@$D1' | scripts/release/release-body.sh digest $IMG"
 
+# ---- ONNX Runtime of the release archives (onnx-flavor.sh, check-onnx-runtime.sh): DirectML for win-*, the CPU build elsewhere, never DirectML.dll
+flavor() { env -u CONTEXTINDEX_DIRECTML ${1:+CONTEXTINDEX_DIRECTML=$1} scripts/release/onnx-flavor.sh "$2"; }
+[ "$(flavor "" win-x64)" = directml ] || fail "flavor: win-x64 gets the DirectML build by default"
+[ "$(flavor "" win-arm64)" = directml ] || fail "flavor: win-arm64 gets the DirectML build by default"
+[ "$(flavor auto win-x64)" = directml ] || fail "flavor: auto"
+[ "$(flavor true win-x64)" = directml ] || fail "flavor: true"
+[ "$(flavor false win-x64)" = cpu ] || fail "flavor: false builds win-x64 with the CPU build"
+for rid in linux-x64 linux-arm64 osx-arm64 osx-x64; do
+  [ "$(flavor "" "$rid")" = cpu ] || fail "flavor: $rid gets the CPU build"
+  [ "$(flavor true "$rid")" = cpu ] || fail "flavor: true never gives $rid DirectML"
+done
+must_fail "flavor: an unknown CONTEXTINDEX_DIRECTML value" env CONTEXTINDEX_DIRECTML=yes scripts/release/onnx-flavor.sh win-x64
+ort_stage() { # <folder> <library name> <content>: web/ and cli/ with a stand-in native ONNX Runtime library
+  rm -rf "$1"; mkdir -p "$1/web" "$1/cli"; printf '%s' "$3" > "$1/web/$2"; printf '%s' "$3" > "$1/cli/$2"
+}
+ORT="$TMP/ort"
+ort_stage "$ORT" onnxruntime.dll "MZ ... delay import DirectML.dll ..."
+scripts/release/check-onnx-runtime.sh "$ORT" win-x64 directml >/dev/null || fail "check-onnx-runtime: the DirectML build is rejected"
+must_fail "check-onnx-runtime: the DirectML build where the CPU build is expected" scripts/release/check-onnx-runtime.sh "$ORT" win-x64 cpu
+printf 'DirectML' > "$ORT/web/DirectML.dll"
+must_fail "check-onnx-runtime: a shipped DirectML.dll" scripts/release/check-onnx-runtime.sh "$ORT" win-x64 directml
+ort_stage "$ORT" onnxruntime.dll "MZ ... cpu only ..."
+scripts/release/check-onnx-runtime.sh "$ORT" win-x64 cpu >/dev/null || fail "check-onnx-runtime: the CPU build is rejected"
+must_fail "check-onnx-runtime: the CPU build where DirectML is expected" scripts/release/check-onnx-runtime.sh "$ORT" win-x64 directml
+rm "$ORT/cli/onnxruntime.dll"
+must_fail "check-onnx-runtime: cli/ without ONNX Runtime" scripts/release/check-onnx-runtime.sh "$ORT" win-x64 cpu
+ort_stage "$ORT" libonnxruntime.so "ELF"
+scripts/release/check-onnx-runtime.sh "$ORT" linux-x64 cpu >/dev/null || fail "check-onnx-runtime: a Linux archive is rejected"
+must_fail "check-onnx-runtime: DirectML for Linux" scripts/release/check-onnx-runtime.sh "$ORT" linux-x64 directml
+ort_stage "$ORT" libonnxruntime.dylib "Mach-O"
+scripts/release/check-onnx-runtime.sh "$ORT" osx-arm64 cpu >/dev/null || fail "check-onnx-runtime: a macOS archive is rejected"
+grep -q 'onnx-flavor.sh' scripts/release/build-artifact.sh || fail "build-artifact.sh does not choose the ONNX Runtime build with onnx-flavor.sh"
+grep -q 'check-onnx-runtime.sh' scripts/release/build-artifact.sh || fail "build-artifact.sh does not check the ONNX Runtime of the archive"
+if grep -Eq 'CONTEXTINDEX_DIRECTML: *"?false' .github/workflows/release.yml; then fail "release.yml builds the Windows archive without GPU embeddings"; fi
+
 # ---- GitHub steps against a stub of gh (no network) -----------------------------------------------------------------------------------
 STUB="$TMP/stub"; mkdir -p "$STUB/bin" "$STUB/state"
 cat > "$STUB/bin/gh" <<'EOF'

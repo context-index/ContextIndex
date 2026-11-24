@@ -271,10 +271,12 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: "11.0.x"
-      - name: Build the self-contained archive (checks that the binaries report the release version)
+      - name: Build the self-contained archive (checks that the binaries report the release version and the ONNX Runtime build)
         env:
           VERSION: ${{ needs.plan.outputs.version }}
           RID: ${{ matrix.rid }}
+          # win-* archives: the DirectML build of ONNX Runtime (GPU embeddings; DirectML.dll is never shipped); the others: the CPU build.
+          CONTEXTINDEX_DIRECTML: auto
           COMMIT: ${{ needs.plan.outputs.commit }}
           TIMESTAMP: ${{ needs.plan.outputs.timestamp }}
         run: scripts/release/build-artifact.sh "$VERSION" "$RID" dist "$COMMIT" "$TIMESTAMP" "$GITHUB_REPOSITORY"
