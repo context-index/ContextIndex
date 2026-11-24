@@ -1,0 +1,122 @@
+---
+title: "Diagnóstico"
+description: "Versão, ambiente, caminhos de armazenamento, estado da base de dados, política de pastas de origem e erros de indexação mais recentes da instalação numa só página."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Diagnóstico** responde à pergunta «o que é esta instalação e está em bom estado?» numa só página: versão e ambiente de execução, modo e
+início de sessão configurados, pastas e base de dados, política de pastas de origem e erros de indexação mais recentes. Abra a página na barra lateral em
+**Administração → Diagnóstico** (endereço `/admin/diagnostics`). Apenas os administradores a veem. Subtítulo: <span class="ci-ui">Versão,
+ambiente, armazenamento e erros recentes.</span>
+
+<Screenshot
+  name="diagnostics/page"
+  alt="A página Diagnóstico: os mosaicos de contagem, as informações de Sistema e Armazenamento e ferramentas, a política de pastas de origem e os erros de indexação recentes"
+  marks={[
+    {n: 1, region: 'tiles'},
+    {n: 2, region: 'system'},
+    {n: 3, region: 'storage'},
+    {n: 4, region: 'policy'},
+    {n: 5, region: 'errors'},
+  ]}
+/>
+
+1. As contagens: <span class="ci-ui">Utilizadores</span>, <span class="ci-ui">Chaves de API ativas</span>, <span class="ci-ui">Projetos</span> (com
+   <span class="ci-ui">… pastas de origem</span>) e <span class="ci-ui">Eventos de auditoria</span>. Cada mosaico abre a respetiva página.
+2. <span class="ci-ui">Sistema</span> ([abaixo](#system)).
+3. <span class="ci-ui">Armazenamento e ferramentas</span> ([abaixo](#storage-and-tools)).
+4. <span class="ci-ui">Política de pastas de origem</span> ([abaixo](#source-folder-policy)).
+5. <span class="ci-ui">Erros de indexação recentes</span> ([abaixo](#recent-indexing-errors)).
+
+O cabeçalho tem <span class="ci-ui">Atualizar</span> (a página não é atualizada automaticamente) e <span class="ci-ui">Endpoint de estado</span>,
+que abre `/health` num novo separador.
+
+## Sistema {#system}
+
+| Informação | Apresenta |
+|---|---|
+| <span class="ci-ui">Versão</span> | A versão e a compilação do ContextIndex. |
+| <span class="ci-ui">Ambiente de execução</span> | O ambiente de execução .NET, por exemplo `.NET 11.0.0`. |
+| <span class="ci-ui">Sistema operativo</span> | O sistema operativo e a arquitetura do processador. |
+| <span class="ci-ui">Máquina</span> | O nome do computador. (As capturas de ecrã mostram o nome da instância.) |
+| <span class="ci-ui">Tempo de atividade</span> | Há quanto tempo o processo do servidor está em execução. |
+| <span class="ci-ui">Memória</span> | A memória do processo (conjunto de trabalho) e do respetivo heap gerido (`GC`). |
+| <span class="ci-ui">Processadores</span> | Os processadores lógicos que o processo pode utilizar. |
+| <span class="ci-ui">Modo de implementação</span> | `Local` ou `Central` ([Modo Local e Central](./deployment-modes)). |
+| <span class="ci-ui">URL base público</span> | `ContextIndex:PublicBaseUrl` ou `–`. |
+| <span class="ci-ui">MCP remoto (Streamable HTTP)</span> | Ativado ou Desativado, com <span class="ci-ui">… pedidos/minuto</span>. |
+| <span class="ci-ui">Início de sessão externo (OIDC)</span> | Desativado, ou Ativado com o texto do botão e a autoridade ([Início de sessão único](./single-sign-on)). |
+| <span class="ci-ui">Plugins</span> | Se o carregamento de plugins está ativado (`ContextIndex:Plugins:Enabled`; consulte [Plugins](./plugins)). |
+
+## Armazenamento e ferramentas {#storage-and-tools}
+
+| Informação | Apresenta | Quando está incorreto |
+|---|---|---|
+| <span class="ci-ui">Diretório de dados</span> | A pasta com a base de dados, as chaves e os modelos ([O diretório de dados](./data-directory)). | Defina `ContextIndex:DataDirectory` ou `CONTEXTINDEX_DATA`. |
+| <span class="ci-ui">Modelos</span> | Os modelos de embedding (`<data>/models`). | |
+| <span class="ci-ui">Plugins</span> | A pasta de plugins (`<data>/plugins`, salvo se estiver configurada outra). | |
+| <span class="ci-ui">Espelhos Git</span> | Clones de repositórios remotos (`<data>/git-mirrors`). | |
+| <span class="ci-ui">Fornecedor de base de dados</span> | `Sqlite` ou `PostgreSql` e onde está configurado: `configuration`, `database.json` (escolhido em [Base de dados](./database)) ou `default`. | |
+| <span class="ci-ui">Cadeia de ligação</span> | A cadeia de ligação da base de dados de gestão com a palavra-passe substituída. | |
+| <span class="ci-ui">Estado da base de dados</span> | <span class="ci-ui">Em bom estado</span> com o tempo de uma consulta de teste, ou <span class="ci-ui">Em mau estado</span> com o erro. | Consulte [Ligação ao PostgreSQL](../troubleshooting/postgresql-connection). |
+| Git | <span class="ci-ui">Disponível</span> ou <span class="ci-ui">Não disponível</span>: <span class="ci-ui">Instale o Git e torne-o disponível no PATH para indexar refs Git e mostrar informações do repositório.</span> | Instale o Git; reinicie o ContextIndex. |
+| <span class="ci-ui">Execuções de indexação em curso</span> | Execuções em curso neste momento. | Consulte [Tarefas de indexação](../user-guide/indexing-jobs). |
+
+## Política de pastas de origem {#source-folder-policy}
+
+As regras em vigor para as pastas de origem: o modo de implementação, <span class="ci-ui">Raízes de origem permitidas</span>,
+<span class="ci-ui">Nunca indexado</span> (o diretório de dados, as respetivas pastas superiores e subpastas) e
+<span class="ci-ui">Anfitriões remotos permitidos</span>. As regras são explicadas em [Modo Local e Central](./deployment-modes#the-source-policy).
+
+Quando todas as pastas registadas cumprem a política: <span class="ci-ui">Todas as pastas registadas cumprem a política de origens.</span>
+
+Caso contrário, um aviso apresenta a lista: <span class="ci-ui">… pastas registadas violam a política de origens e não são indexadas</span> —
+<span class="ci-ui">Estas pastas foram registadas antes de a política atual se aplicar (por exemplo, antes da atualização para a versão 1.0) ou a
+configuração foi alterada. Todas as execuções de indexação as ignoram e indicam um erro. Adicione as raízes abaixo à configuração e reinicie o
+servidor, ou mova ou remova as pastas.</span> A tabela apresenta <span class="ci-ui">Projeto</span>, <span class="ci-ui">Nome da
+pasta</span>, <span class="ci-ui">Caminho</span>, <span class="ci-ui">Motivo e correção</span> e <span class="ci-ui">Última indicação pela
+indexação</span> (<span class="ci-ui">ainda sem execução</span> antes da próxima execução).
+
+Abaixo da tabela, <span class="ci-ui">Configuração que permite as pastas</span> fornece as listas completas em formato `appsettings.json` e como
+<span class="ci-ui">Variáveis de ambiente</span> (<span class="ci-ui">Listas completas, incluindo as raízes já configuradas
+(as matrizes de configuração são combinadas por índice). Utilize uma das formas e, em seguida, reinicie o servidor.</span>). Uma localização que a configuração não pode
+permitir apresenta <span class="ci-ui">A configuração não pode permitir esta localização: altere o caminho da
+pasta ou remova a pasta.</span>
+
+| Motivo (excerto) | Correção |
+|---|---|
+| <span class="ci-msg">A pasta não está dentro de uma raiz de origem permitida deste servidor. …</span> | Adicione uma raiz a `ContextIndex:AllowedSourceRoots` ou mova a pasta. |
+| <span class="ci-msg">As implementações centrais só indexam pastas sob ContextIndex:AllowedSourceRoots e não há raízes configuradas. …</span> | Configure pelo menos uma raiz. |
+| <span class="ci-msg">Sem raízes de origem configuradas, só são aceites pastas em unidades fixas locais; esta pasta está numa unidade de rede, ótica ou desconhecida. …</span> | Adicione a pasta (ou a respetiva partilha) como raiz. |
+| <span class="ci-msg">Os caminhos de rede (UNC) só são aceites sob uma raiz UNC explicitamente permitida. …</span> | Adicione a partilha como raiz UNC. |
+| <span class="ci-msg">A pasta é uma ligação simbólica ou junção que aponta para …, que está fora das raízes de origem permitidas (…). …</span> | Registe uma pasta dentro de uma raiz ou permita o destino da ligação. |
+| <span class="ci-msg">A pasta sobrepõe-se ao diretório de dados do ContextIndex (…), que contém as chaves, a base de dados e os espelhos Git. …</span> | Escolha uma pasta fora do diretório de dados. |
+| <span class="ci-msg">O anfitrião remoto … não está na lista de anfitriões remotos permitidos deste servidor (…). …</span> | Adicione o anfitrião a `ContextIndex:Git:AllowedRemoteHosts`. |
+
+## Erros de indexação recentes {#recent-indexing-errors}
+
+Os 25 erros mais recentes das execuções de indexação: <span class="ci-ui">Hora</span>, <span class="ci-ui">Projeto</span>,
+<span class="ci-ui">Fase</span> (com o analisador ou componente), <span class="ci-ui">Caminho</span> (ficheiro e linha) e
+<span class="ci-ui">Mensagem</span>. <span class="ci-ui">Tarefas de indexação</span> abre as execuções. Sem erros:
+<span class="ci-ui">Sem erros de indexação recentes.</span> São conservados durante o período permitido pela retenção de diagnóstico nas [Definições](./settings).
+Causas e soluções: [Problemas de indexação](../troubleshooting/indexing-problems).
+
+## O endpoint de estado {#the-health-endpoint}
+
+`GET /health` responde sem início de sessão: `Healthy` (HTTP 200) quando a base de dados de gestão responde; caso contrário, `Unhealthy` (HTTP 503).
+Destina-se a balanceadores de carga, verificações de estado do Docker e sistemas de monitorização. Não é redirecionado para a configuração da primeira execução.
+
+## Casos de utilização {#use-cases}
+
+- **Um pedido de suporte.** Anote a versão, o sistema operativo e o fornecedor de base de dados, ou transfira o
+  [pacote de diagnóstico](./monitoring#the-diagnostics-package), que contém todas estas informações sem segredos.
+- **Após uma atualização.** Verifique a versão, o estado da base de dados e a política de pastas de origem: as pastas registadas antes da versão 1.0 podem
+  violá-la.
+- **«As refs Git não são indexadas.»** Consulte Git: <span class="ci-ui">Não disponível</span> significa que o Git não está no PATH do servidor.
+
+## Páginas relacionadas {#related-pages}
+
+- [Definições de monitorização](./monitoring): o pacote de diagnóstico, a retenção e os alertas.
+- [O diretório de dados](./data-directory).
+- [Modo Local e Central](./deployment-modes).

@@ -1,0 +1,616 @@
+---
+title: As minhas notificações
+description: Os endpoints de As minhas notificações da HTTP API do ContextIndex com acesso, parâmetros, corpos dos pedidos e das respostas, códigos de estado e exemplos de curl.
+toc_max_heading_level: 2
+---
+
+As suas definições de notificação: que tipos de evento recebe em cada canal, o horário de silêncio e o idioma das mensagens, a ligação ao Telegram,
+um webhook pessoal e mensagens de teste. Cada utilizador altera apenas as suas próprias definições. Na interface web:
+[As minhas notificações](../../user-guide/my-notifications).
+
+Como ler esta página e os exemplos de `curl`: [Referência da API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Resumo | Acesso |
+|---|---|---|
+| [`GET /api/v1/account/notifications`](#get-account-notifications) | A matriz de subscrições de quem faz o pedido (apenas os tipos de evento que pode receber), os canais e os destinos. | Sessão |
+| [`PUT /api/v1/account/notifications/preferences`](#put-account-notifications-preferences) | Ativar ou desativar tipos de evento por canal. 403 para tipos reservados a administradores; 400 para canais indisponíveis ou obrigatórios. | Sessão |
+| [`DELETE /api/v1/account/notifications/preferences`](#delete-account-notifications-preferences) | Repor as predefinições do administrador. | Sessão |
+| [`PUT /api/v1/account/notifications/settings`](#put-account-notifications-settings) | Horário de silêncio (minutos após a meia-noite, fuso horário) e idioma das mensagens. | Sessão |
+| [`POST /api/v1/account/notifications/telegram/code`](#post-account-notifications-telegram-code) | Um código de utilização única (15 minutos) para enviar ao bot; a resposta contém a ligação t.me. | Sessão |
+| [`POST /api/v1/account/notifications/telegram/verify`](#post-account-notifications-telegram-verify) | Procurar agora o código nas mensagens recentes do bot (também é feito em segundo plano a cada 10 segundos). | Sessão |
+| [`DELETE /api/v1/account/notifications/telegram`](#delete-account-notifications-telegram) | Desligar a conversa do Telegram. | Sessão |
+| [`PUT /api/v1/account/notifications/webhook`](#put-account-notifications-webhook) | Definir o webhook pessoal (apenas quando um administrador permite webhooks pessoais). | Sessão |
+| [`DELETE /api/v1/account/notifications/webhook`](#delete-account-notifications-webhook) | Remover o webhook pessoal. | Sessão |
+| [`POST /api/v1/account/notifications/test`](#post-account-notifications-test) | Enviar uma mensagem de teste para o destino de quem faz o pedido num canal. | Sessão |
+
+## `GET /api/v1/account/notifications` {#get-account-notifications}
+
+A matriz de subscrições de quem faz o pedido (apenas os tipos de evento que pode receber), os canais e os destinos.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/account/notifications"
+```
+
+## `PUT /api/v1/account/notifications/preferences` {#put-account-notifications-preferences}
+
+Ativar ou desativar tipos de evento por canal. 403 para tipos reservados a administradores; 400 para canais indisponíveis ou obrigatórios.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | array de [`PreferenceChange`](#schema-preferencechange) |
+
+Exemplo (Execuções de indexação falhadas por e-mail):
+
+```json
+[
+  {
+    "type": "indexing.failed",
+    "channel": "email",
+    "enabled": true
+  }
+]
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '[{"type":"indexing.failed","channel":"email","enabled":true}]' \
+  "http://127.0.0.1:5184/api/v1/account/notifications/preferences"
+```
+
+## `DELETE /api/v1/account/notifications/preferences` {#delete-account-notifications-preferences}
+
+Repor as predefinições do administrador.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/preferences"
+```
+
+## `PUT /api/v1/account/notifications/settings` {#put-account-notifications-settings}
+
+Horário de silêncio (minutos após a meia-noite, fuso horário) e idioma das mensagens.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`MySettingsUpdate`](#schema-mysettingsupdate) |
+
+Exemplo (Horário de silêncio 22:00-07:00 em Berlim):
+
+```json
+{
+  "quietHoursStart": 22,
+  "quietHoursEnd": 7,
+  "timeZoneId": "Europe/Berlin",
+  "language": "de"
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"quietHoursStart":22,"quietHoursEnd":7,"timeZoneId":"Europe/Berlin","language":"de"}' \
+  "http://127.0.0.1:5184/api/v1/account/notifications/settings"
+```
+
+## `POST /api/v1/account/notifications/telegram/code` {#post-account-notifications-telegram-code}
+
+Um código de utilização única (15 minutos) para enviar ao bot; a resposta contém a ligação t.me.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`TelegramCode`](#schema-telegramcode) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/telegram/code"
+```
+
+## `POST /api/v1/account/notifications/telegram/verify` {#post-account-notifications-telegram-verify}
+
+Procurar agora o código nas mensagens recentes do bot (também é feito em segundo plano a cada 10 segundos).
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`TelegramVerifyResult`](#schema-telegramverifyresult) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/telegram/verify"
+```
+
+## `DELETE /api/v1/account/notifications/telegram` {#delete-account-notifications-telegram}
+
+Desligar a conversa do Telegram.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/telegram"
+```
+
+## `PUT /api/v1/account/notifications/webhook` {#put-account-notifications-webhook}
+
+Definir o webhook pessoal (apenas quando um administrador permite webhooks pessoais).
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`WebhookRequest`](#schema-webhookrequest) |
+
+Exemplo (Canal do Microsoft Teams, avisos e erros):
+
+```json
+{
+  "name": "Ops channel",
+  "url": "https://example.webhook.office.com/webhookb2/abc",
+  "format": "teams",
+  "eventTypes": [
+    "indexing.failed"
+  ],
+  "minSeverity": "warning",
+  "language": "en",
+  "enabled": true
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ops channel","url":"https://example.webhook.office.com/webhookb2/abc","format":"teams","eventTypes":["indexing.failed"],"minSeverity":"warning","language":"en","enabled":true}' \
+  "http://127.0.0.1:5184/api/v1/account/notifications/webhook"
+```
+
+## `DELETE /api/v1/account/notifications/webhook` {#delete-account-notifications-webhook}
+
+Remover o webhook pessoal.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/webhook"
+```
+
+## `POST /api/v1/account/notifications/test` {#post-account-notifications-test}
+
+Enviar uma mensagem de teste para o destino de quem faz o pedido num canal.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`TestRequest`](#schema-testrequest) |
+
+Exemplo (E-mail de teste para um endereço):
+
+```json
+{
+  "channel": "email",
+  "to": "ops@example.com"
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"email","to":"ops@example.com"}' \
+  "http://127.0.0.1:5184/api/v1/account/notifications/test"
+```
+
+## Esquemas {#schemas}
+
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+
+### `MyChannelView` {#schema-mychannelview}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `channel` | cadeia de caracteres | sim |  |
+| `allowed` | booleano | sim |  |
+| `configured` | booleano | sim |  |
+| `hasTarget` | booleano | sim |  |
+| `minSeverity` | cadeia de caracteres | sim |  |
+
+### `MyNotificationsView` {#schema-mynotificationsview}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `userId` | cadeia de caracteres | sim |  |
+| `email` | cadeia de caracteres, anulável | não |  |
+| `isAdministrator` | booleano | não |  |
+| `telegram` | [`MyTelegramView`](#schema-mytelegramview) | sim |  |
+| `personalWebhooksAllowed` | booleano | não |  |
+| `webhook` | [`WebhookView`](#schema-webhookview), anulável | não |  |
+| `quietHoursStart` | inteiro (int32), anulável | não |  |
+| `quietHoursEnd` | inteiro (int32), anulável | não |  |
+| `timeZoneId` | cadeia de caracteres, anulável | não |  |
+| `language` | cadeia de caracteres, anulável | não |  |
+| `channels` | array de [`MyChannelView`](#schema-mychannelview) | não |  |
+| `types` | array de [`SubscriptionRow`](#schema-subscriptionrow) | não |  |
+
+### `MySettingsUpdate` {#schema-mysettingsupdate}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `quietHoursStart` | inteiro (int32), anulável | não |  |
+| `quietHoursEnd` | inteiro (int32), anulável | não |  |
+| `timeZoneId` | cadeia de caracteres, anulável | não |  |
+| `language` | cadeia de caracteres, anulável | não |  |
+
+### `MyTelegramView` {#schema-mytelegramview}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `available` | booleano | sim |  |
+| `botUsername` | cadeia de caracteres, anulável | sim |  |
+| `connected` | booleano | sim |  |
+| `chatId` | cadeia de caracteres, anulável | sim |  |
+| `verifiedAt` | cadeia de caracteres (date-time), anulável | sim |  |
+| `verifiedBy` | cadeia de caracteres, anulável | sim |  |
+| `codeExpiresAt` | cadeia de caracteres (date-time), anulável | sim |  |
+
+### `NotificationTestResult` {#schema-notificationtestresult}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `success` | booleano | sim |  |
+| `error` | cadeia de caracteres, anulável | sim |  |
+| `deliveryId` | inteiro (int64), anulável | sim |  |
+| `detail` | cadeia de caracteres, anulável | não |  |
+
+### `PreferenceChange` {#schema-preferencechange}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `type` | cadeia de caracteres | sim |  |
+| `channel` | cadeia de caracteres | sim |  |
+| `enabled` | booleano | sim |  |
+
+### `SubscriptionCell` {#schema-subscriptioncell}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `channel` | cadeia de caracteres | sim |  |
+| `subscribed` | booleano | sim |  |
+| `default` | booleano | sim |  |
+| `lock` | cadeia de caracteres, anulável | sim |  |
+
+### `SubscriptionRow` {#schema-subscriptionrow}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `type` | cadeia de caracteres | sim |  |
+| `group` | cadeia de caracteres | sim |  |
+| `typicalSeverity` | cadeia de caracteres | sim |  |
+| `scope` | cadeia de caracteres | sim |  |
+| `cells` | array de [`SubscriptionCell`](#schema-subscriptioncell) | sim |  |
+
+### `TelegramCode` {#schema-telegramcode}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `code` | cadeia de caracteres | sim |  |
+| `botUsername` | cadeia de caracteres | sim |  |
+| `link` | cadeia de caracteres | sim |  |
+| `expiresAt` | cadeia de caracteres (date-time) | sim |  |
+
+### `TelegramVerifyResult` {#schema-telegramverifyresult}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `view` | [`MyNotificationsView`](#schema-mynotificationsview) | sim |  |
+| `error` | cadeia de caracteres, anulável | sim |  |
+
+### `TestRequest` {#schema-testrequest}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `channel` | cadeia de caracteres, anulável | não |  |
+| `to` | cadeia de caracteres, anulável | não |  |
+
+### `WebhookRequest` {#schema-webhookrequest}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `name` | cadeia de caracteres, anulável | não |  |
+| `url` | cadeia de caracteres, anulável | não |  |
+| `format` | cadeia de caracteres | não |  |
+| `secretHeaderName` | cadeia de caracteres, anulável | não |  |
+| `secretHeaderValue` | cadeia de caracteres, anulável | não |  |
+| `signingKey` | cadeia de caracteres, anulável | não |  |
+| `eventTypes` | array de cadeias de caracteres, anulável | não |  |
+| `minSeverity` | cadeia de caracteres | não |  |
+| `language` | cadeia de caracteres | não |  |
+| `enabled` | booleano | não |  |
+
+### `WebhookView` {#schema-webhookview}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres (uuid) | sim |  |
+| `name` | cadeia de caracteres | sim |  |
+| `display` | cadeia de caracteres | sim |  |
+| `format` | cadeia de caracteres | sim |  |
+| `secretHeaderName` | cadeia de caracteres, anulável | não |  |
+| `hasSecretHeader` | booleano | não |  |
+| `hasSigningKey` | booleano | não |  |
+| `eventTypes` | array de cadeias de caracteres | não |  |
+| `minSeverity` | cadeia de caracteres | não |  |
+| `language` | cadeia de caracteres | não |  |
+| `enabled` | booleano | não |  |
+| `personal` | booleano | não |  |
+| `createdAt` | cadeia de caracteres (date-time) | não |  |
+| `lastSuccessAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `lastFailureAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `lastError` | cadeia de caracteres, anulável | não |  |
+
+{/* END GENERATED API REFERENCE */}

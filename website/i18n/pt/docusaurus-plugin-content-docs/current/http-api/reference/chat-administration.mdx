@@ -1,0 +1,2032 @@
+---
+title: Administração do chat
+description: Os endpoints de administração do chat da HTTP API do ContextIndex com acesso, parâmetros, corpos de pedido e de resposta, códigos de estado e exemplos de curl.
+toc_max_heading_level: 2
+---
+
+A administração do Chat de IA: o catálogo de modelos, as transferências e a pesquisa no Hugging Face, os modelos instalados e os respetivos dispositivos, o ambiente de execução
+partilhado (carregamento e descarregamento de modelos, estado de funcionamento), as definições e os segredos do chat, o teste de pesquisa na Web e a análise do chat de todos os
+utilizadores. Apenas com sessão de administrador; os segredos nunca são devolvidos. Na interface Web: [Modelos de IA locais](../../user-guide/local-ai-models)
+e [Análise do chat de IA](../../user-guide/chat-analytics).
+
+Como ler esta página e os exemplos de `curl`: [Referência da API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Resumo | Acesso |
+|---|---|---|
+| [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Catálogo (repositórios fixados, revisões, SHA-256, licenças, estimativas de memória, compatibilidade), modelos instalados, transferências, estado de funcionamento do ambiente de execução e definições. | Administrador |
+| [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Ambiente de execução partilhado: gerações em curso e em fila, modelo carregado, biblioteca nativa, último débito e erros por fornecedor. | Administrador |
+| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Tentar novamente a GPU: esquecer uma falha da GPU memorizada (falha na inicialização, autoteste falhado ou mais lento, perda do dispositivo) e voltar a sondar os dispositivos Vulkan; o carregamento seguinte de um modelo volta a efetuar o planeamento (com registo de auditoria). | Administrador |
+| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Ativar o chat; modelos predefinidos, ativados e por projeto; predefinições de geração e limites por conversa, contexto, CPU/GPU, simultaneidade, fila, tempo limite, retenção, memória, pesquisa na Web e definições de endpoints (com registo de auditoria). Permitir endpoints remotos exige remoteEndpointsConsent=true; ativar a pesquisa na Web exige webSearchConsent=true. | Administrador |
+| [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Resolver um identificador do catálogo, ficheiro de repositório ou ligação do Hugging Face para obter o commit fixado, o tamanho, o SHA-256 e a licença (apresentados antes da aceitação da licença). | Administrador |
+| [`GET /api/v1/admin/chat/downloads`](#get-admin-chat-downloads) | Transferências em curso, em pausa (retomáveis), falhadas e concluídas. | Administrador |
+| [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Iniciar ou retomar uma transferência (exige licenseAccepted=true; com registo de auditoria). Apenas HTTPS a partir do Hugging Face, SHA-256 verificado, instalação atómica. | Administrador |
+| [`DELETE /api/v1/admin/chat/downloads/{modelId}`](#delete-admin-chat-downloads-modelid) | Cancelar uma transferência (o ficheiro parcial é mantido para a retomar) ou descartá-la (discard=true). | Administrador |
+| [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | Remover um modelo instalado (descarregado primeiro; recusado enquanto estiver a gerar). | Administrador |
+| [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | Calcular o SHA-256 de um modelo instalado; um ficheiro do catálogo copiado manualmente passa a ser uma instalação verificada. | Administrador |
+| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Definir o dispositivo próprio de um modelo: null (automático: a GPU predefinida para todos os modelos), "cpu" ou "gpu:&lt;stable id>" de uma GPU detetada e utilizável. Apenas o dispositivo deste modelo é alterado (as restantes definições do modelo e todas as outras definições mantêm os valores guardados, mesmo quando se guardam definições em simultâneo). Validado e com registo de auditoria (chat.model-device-pinned). Um modelo carregado mantém o seu dispositivo até se selecionar «Recarregar» (ou até à utilização seguinte após ficar inativo); applies indica quando a alteração entra em vigor. | Administrador |
+| [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | Estado em tempo real do ambiente de execução partilhado: gerações e fila (todos os modelos e por modelo), modelos carregados com estado, dispositivo e camadas, memória (reservada, orçamento, memória de vídeo), conversas em paralelo, tokens por segundo atuais e anteriores, tempo de atividade e de inatividade, tempo até ao descarregamento por inatividade, poupança de energia com o fuso horário do servidor e o próximo agendamento, carga da CPU e da GPU da máquina e eventos recentes de cada modelo. | Administrador |
+| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Carregar um modelo para a memória antes da primeira pergunta, juntamente com os modelos já carregados (dentro do número de modelos carregados e do orçamento de memória; os modelos inativos podem ser descarregados para libertar espaço). Com registo de auditoria. | Administrador |
+| [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Carregar novamente um modelo (novas definições, um novo plano de GPU); recusado com 409 enquanto estiver a gerar. Com registo de auditoria. | Administrador |
+| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Descarregar um modelo. Aguarda pelas respostas em curso do modelo (as novas perguntas aguardam e voltam a carregá-lo quando o carregamento automático o permite); force=true interrompe-as imediatamente com uma mensagem clara. Com registo de auditoria. | Administrador |
+| [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Descarregar todos os modelos carregados (cada um aguarda pelas suas respostas em curso). | Administrador |
+| [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Pesquisar repositórios GGUF no Hugging Face (um pedido HTTPS de saída). | Administrador |
+| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Pesquisar modelos GGUF no Hugging Face com filtros: parâmetros (milhares de milhões), quantização, tamanho do ficheiro, cabe na memória desta máquina, licença permissiva, idioma, tarefa de conversa/instruções; ordenar por transferências, gostos, atualização ou tendências (um pedido HTTPS de saída). | Administrador |
+| [`POST /api/v1/admin/chat/web-search/test`](#post-admin-chat-web-search-test) | Testar o fornecedor de pesquisa na Web com a consulta "test" (não é necessário guardar as definições): formato JSON desativado, limite de pedidos atingido, inacessível ou número de resultados. | Administrador |
+| [`GET /api/v1/admin/chat/analytics`](#get-admin-chat-analytics) | Análise do chat de todos os utilizadores: totais, por utilizador, por modelo e por dia (sem texto de perguntas ou respostas). | Administrador |
+| [`GET /api/v1/admin/chat/analytics.csv`](#get-admin-chat-analytics-csv) | Utilização do chat por dia, utilizador e modelo em CSV. | Administrador |
+| [`GET /api/v1/admin/chat/huggingface/repository`](#get-admin-chat-huggingface-repository) | Commit, licença, restrições de acesso e ficheiros GGUF de um repositório com tamanhos e SHA-256 (os ficheiros divididos e de projetor são assinalados como não suportados). | Administrador |
+| [`GET /api/v1/admin/chat/secrets`](#get-admin-chat-secrets) | Que segredos estão guardados (os valores nunca são devolvidos). | Administrador |
+| [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Guardar um segredo (huggingface-token para repositórios com acesso restrito; openai-api-key para o endpoint compatível com OpenAI), encriptado; com registo de auditoria sem o valor. | Administrador |
+| [`DELETE /api/v1/admin/chat/secrets/{name}`](#delete-admin-chat-secrets-name) | Remover um segredo guardado. | Administrador |
+
+## `GET /api/v1/admin/chat/models` {#get-admin-chat-models}
+
+Catálogo (repositórios fixados, revisões, SHA-256, licenças, estimativas de memória, compatibilidade), modelos instalados, transferências, estado de funcionamento do ambiente de execução e definições.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatModelsOverview`](#schema-chatmodelsoverview) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/models"
+```
+
+## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
+
+Ambiente de execução partilhado: gerações em curso e em fila, modelo carregado, biblioteca nativa, último débito e erros por fornecedor.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatRuntimeHealth`](#schema-chatruntimehealth) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/health"
+```
+
+## `POST /api/v1/admin/chat/gpu/retry` {#post-admin-chat-gpu-retry}
+
+Tentar novamente a GPU: esquecer uma falha da GPU memorizada (falha na inicialização, autoteste falhado ou mais lento, perda do dispositivo) e voltar a sondar os dispositivos Vulkan; o carregamento seguinte de um modelo volta a efetuar o planeamento (com registo de auditoria).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`AccelerationStatus`](#schema-accelerationstatus) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/gpu/retry"
+```
+
+## `PUT /api/v1/admin/chat/settings` {#put-admin-chat-settings}
+
+Ativar o chat; modelos predefinidos, ativados e por projeto; predefinições de geração e limites por conversa, contexto, CPU/GPU, simultaneidade, fila, tempo limite, retenção, memória, pesquisa na Web e definições de endpoints (com registo de auditoria). Permitir endpoints remotos exige remoteEndpointsConsent=true; ativar a pesquisa na Web exige webSearchConsent=true.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`SaveChatSettingsRequest`](#schema-savechatsettingsrequest) |
+
+Exemplo (Predefinições):
+
+```json
+{
+  "settings": {
+    "enabled": false,
+    "projectModels": {},
+    "activeModels": [],
+    "defaultProjectSearch": false,
+    "defaultWebSearch": false,
+    "defaultShowReasoning": false,
+    "projectTools": true,
+    "projectToolsReadDisk": true,
+    "reasoningBudgetTokens": 2048,
+    "webSearch": {
+      "enabled": false,
+      "provider": "searxng",
+      "endpoint": "",
+      "maxResults": 5,
+      "fetchPages": 3,
+      "pageTimeoutSeconds": 8,
+      "maxPageKilobytes": 1024,
+      "budgetTokens": 1500,
+      "allowHttpPages": false,
+      "safeSearch": true
+    },
+    "limits": {
+      "maxOutputTokens": 4096,
+      "maxContextBudgetTokens": 16384,
+      "maxEvidence": 20,
+      "maxHistoryTurns": 20
+    },
+    "conversationMemoryAllowed": true,
+    "userMemoryAllowed": false,
+    "memoryBudgetTokens": 600,
+    "temperature": 0.2,
+    "maxOutputTokens": 1024,
+    "contextBudgetTokens": 3000,
+    "maxEvidence": 8,
+    "relationshipExpansion": true,
+    "historyTurns": 6,
+    "contextLength": 8192,
+    "threads": 0,
+    "gpuAcceleration": "auto",
+    "gpuLayers": 0,
+    "maxConcurrentGenerations": 4,
+    "maxQueueLength": 8,
+    "maxBackgroundAnswersPerUser": 3,
+    "generationTimeoutSeconds": 300,
+    "runtime": {
+      "defaultParallelChats": 1,
+      "maxLoadedModels": 2,
+      "autoLoad": true,
+      "memoryBudgetPercent": 75,
+      "unloadIdleForRoom": false,
+      "energySaving": true,
+      "idleUnloadMinutes": 30,
+      "schedules": [],
+      "models": {}
+    },
+    "retentionDays": 90,
+    "modelEventRetentionDays": 0,
+    "ollama": {
+      "enabled": false,
+      "endpoint": "http://127.0.0.1:11434",
+      "models": [],
+      "hasApiKey": false
+    },
+    "openAiCompatible": {
+      "enabled": false,
+      "endpoint": "http://127.0.0.1:8080",
+      "models": [],
+      "hasApiKey": false
+    },
+    "allowRemoteEndpoints": false
+  },
+  "remoteEndpointsConsent": false,
+  "webSearchConsent": false
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatSettings`](#schema-chatsettings) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":90,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false},"remoteEndpointsConsent":false,"webSearchConsent":false}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/settings"
+```
+
+## `POST /api/v1/admin/chat/downloads/resolve` {#post-admin-chat-downloads-resolve}
+
+Resolver um identificador do catálogo, ficheiro de repositório ou ligação do Hugging Face para obter o commit fixado, o tamanho, o SHA-256 e a licença (apresentados antes da aceitação da licença).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`ChatModelDownloadRequest`](#schema-chatmodeldownloadrequest) |
+
+Exemplo (Um modelo do catálogo integrado):
+
+```json
+{
+  "catalogId": "qwen2.5-7b-instruct-q4_k_m",
+  "licenseAccepted": true
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ResolvedChatDownload`](#schema-resolvedchatdownload) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"catalogId":"qwen2.5-7b-instruct-q4_k_m","licenseAccepted":true}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/downloads/resolve"
+```
+
+## `GET /api/v1/admin/chat/downloads` {#get-admin-chat-downloads}
+
+Transferências em curso, em pausa (retomáveis), falhadas e concluídas.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: matriz de [`ChatDownloadProgress`](#schema-chatdownloadprogress) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/downloads"
+```
+
+## `POST /api/v1/admin/chat/downloads` {#post-admin-chat-downloads}
+
+Iniciar ou retomar uma transferência (licenseAccepted=true obrigatório; operação registada para auditoria). Apenas HTTPS a partir do Hugging Face, verificação SHA-256, instalação atómica.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`ChatModelDownloadRequest`](#schema-chatmodeldownloadrequest) |
+
+Exemplo (Um modelo do catálogo integrado):
+
+```json
+{
+  "catalogId": "qwen2.5-7b-instruct-q4_k_m",
+  "licenseAccepted": true
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `202` | Aceite | `application/json`: [`ChatDownloadProgress`](#schema-chatdownloadprogress) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"catalogId":"qwen2.5-7b-instruct-q4_k_m","licenseAccepted":true}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/downloads"
+```
+
+## `DELETE /api/v1/admin/chat/downloads/{modelId}` {#delete-admin-chat-downloads-modelid}
+
+Cancelar uma transferência (o ficheiro parcial é mantido para permitir retomar a transferência) ou descartá-la (discard=true).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `modelId` | caminho | cadeia de caracteres | sim |  | ID do modelo de conversa (ID do catálogo ou ID de um modelo instalado). |
+| `discard` | consulta | booleano | não | `false` | Eliminar o ficheiro parcial em vez de o manter para permitir retomar a transferência. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/downloads/qwen2.5-7b-instruct-q4_k_m"
+```
+
+## `DELETE /api/v1/admin/chat/models/{modelId}` {#delete-admin-chat-models-modelid}
+
+Remover um modelo instalado (retirado primeiro da memória; operação recusada enquanto gera respostas).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `modelId` | caminho | cadeia de caracteres | sim |  | ID do modelo de conversa (ID do catálogo ou ID de um modelo instalado). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m"
+```
+
+## `POST /api/v1/admin/chat/models/{modelId}/verify` {#post-admin-chat-models-modelid-verify}
+
+Calcular o SHA-256 de um modelo instalado; um ficheiro do catálogo copiado manualmente passa a ser uma instalação verificada.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `modelId` | caminho | cadeia de caracteres | sim |  | ID do modelo de conversa (ID do catálogo ou ID de um modelo instalado). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`VerifyResult`](#schema-verifyresult) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m/verify"
+```
+
+## `PUT /api/v1/admin/chat/models/{model}/device` {#put-admin-chat-models-model-device}
+
+Definir o dispositivo próprio de um modelo: null (automático: a GPU predefinida para todos os modelos), "cpu" ou "gpu:&lt;stable id>" de uma GPU detetada e utilizável. Apenas o dispositivo deste modelo é alterado (as restantes definições do modelo e todas as outras definições mantêm os valores guardados, mesmo que as definições sejam guardadas em simultâneo). Operação validada e registada para auditoria (chat.model-device-pinned). Um modelo carregado mantém o seu dispositivo até selecionar «Recarregar» (ou até à próxima utilização após ficar inativo); applies indica quando a alteração entra em vigor.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `model` | caminho | cadeia de caracteres | sim |  | ID do modelo de conversa. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`SetModelDeviceRequest`](#schema-setmodeldevicerequest) |
+
+Exemplo (Automático (GPU predefinida)):
+
+```json
+{}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ModelDeviceResult`](#schema-modeldeviceresult) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m/device"
+```
+
+## `GET /api/v1/admin/chat/runtime` {#get-admin-chat-runtime}
+
+Estado em tempo real do ambiente de execução partilhado: gerações e fila (todos os modelos e por modelo), modelos carregados com estado, dispositivo e camadas, memória (reservada, limite, memória de vídeo), conversas em paralelo, tokens por segundo atuais e da última geração, tempo de atividade e de inatividade, tempo até retirar modelos inativos da memória, poupança de energia com o fuso horário do servidor e o próximo agendamento, carga da CPU e da GPU da máquina e eventos recentes de cada modelo.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatRuntimeStatus`](#schema-chatruntimestatus) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime"
+```
+
+## `POST /api/v1/admin/chat/runtime/load` {#post-admin-chat-runtime-load}
+
+Carregar um modelo na memória antes da primeira pergunta, juntamente com os modelos já carregados (dentro do limite do número de modelos carregados e do limite de memória; os modelos inativos podem ser retirados da memória para libertar espaço). Operação registada para auditoria.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`LoadModelRequest`](#schema-loadmodelrequest) |
+
+Exemplo (Carregar um modelo):
+
+```json
+{
+  "model": "qwen2.5-7b-instruct-q4_k_m"
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`BackendStatus`](#schema-backendstatus) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime/load"
+```
+
+## `POST /api/v1/admin/chat/runtime/reload` {#post-admin-chat-runtime-reload}
+
+Carregar novamente um modelo (novas definições, um novo plano de GPU); operação recusada com 409 enquanto gera respostas. Operação registada para auditoria.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`LoadModelRequest`](#schema-loadmodelrequest) |
+
+Exemplo (Carregar um modelo):
+
+```json
+{
+  "model": "qwen2.5-7b-instruct-q4_k_m"
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime/reload"
+```
+
+## `POST /api/v1/admin/chat/runtime/eject` {#post-admin-chat-runtime-eject}
+
+Retirar um modelo da memória. A operação aguarda a conclusão das respostas em curso do modelo (as novas perguntas aguardam e voltam a carregá-lo quando o carregamento automático o permitir); force=true interrompe-as de imediato com uma mensagem clara. Operação registada para auditoria.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`EjectModelRequest`](#schema-ejectmodelrequest) |
+
+Exemplo (Retirar da memória quando estiver inativo):
+
+```json
+{
+  "model": "qwen2.5-7b-instruct-q4_k_m",
+  "force": false
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`EjectResult`](#schema-ejectresult) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen2.5-7b-instruct-q4_k_m","force":false}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime/eject"
+```
+
+## `POST /api/v1/admin/chat/runtime/unload` {#post-admin-chat-runtime-unload}
+
+Retirar da memória todos os modelos carregados (cada um aguarda a conclusão das suas respostas em curso).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime/unload"
+```
+
+## `GET /api/v1/admin/chat/huggingface/search` {#get-admin-chat-huggingface-search}
+
+Pesquisar repositórios GGUF no Hugging Face (um pedido HTTPS de saída).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `q` | consulta | cadeia de caracteres | sim |  | Texto de pesquisa para o Hugging Face (família do modelo, tamanho, autor). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: matriz de [`HfRepositoryHit`](#schema-hfrepositoryhit) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/search?q=qwen2.5%20instruct"
+```
+
+## `GET /api/v1/admin/chat/huggingface/models` {#get-admin-chat-huggingface-models}
+
+Pesquisar modelos GGUF no Hugging Face com filtros: parâmetros (mil milhões), quantização, tamanho do ficheiro, compatibilidade com a memória desta máquina, licença permissiva, idioma, tarefa de conversa/instruções; ordenar por transferências, gostos, atualização ou tendências (um pedido HTTPS de saída).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `q` | consulta | string | sim |  | Texto de pesquisa para o Hugging Face (família de modelos, tamanho, autor). |
+| `sort` | consulta | string | não | `downloads` | Ordem dos resultados do Hugging Face.<br/>Valores comuns:<br/>- `downloads`: Mais transferidos primeiro<br/>- `likes`: Com mais gostos primeiro<br/>- `updated`: Atualizados mais recentemente primeiro |
+| `minParams` | consulta | número (double) | não |  | Tamanho mínimo do modelo em mil milhões de parâmetros.<br/>Intervalo: de 0 até ao limite do servidor. |
+| `maxParams` | consulta | número (double) | não |  | Tamanho máximo do modelo em mil milhões de parâmetros.<br/>Intervalo: de 0 até ao limite do servidor. |
+| `quantization` | consulta | string | não |  | Apenas ficheiros com esta quantização (tipo GGUF). |
+| `fitsInMemory` | consulta | booleano | não | `false` | Apenas modelos cujo ficheiro cabe na memória livre (RAM ou VRAM) deste servidor. |
+| `maxFileBytes` | consulta | inteiro (int64) | não |  | Tamanho máximo do ficheiro em bytes.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `permissiveOnly` | consulta | booleano | não | `false` | Apenas modelos com uma licença permissiva (Apache-2.0, MIT, ...). |
+| `language` | consulta | string | não |  | Apenas modelos etiquetados com este idioma (ISO 639-1). |
+| `task` | consulta | string | não |  | Apenas modelos para esta tarefa do Hugging Face. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`HfSearchResult`](#schema-hfsearchresult) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/models?q=qwen2.5%20instruct"
+```
+
+## `POST /api/v1/admin/chat/web-search/test` {#post-admin-chat-web-search-test}
+
+Testar o fornecedor de pesquisa na Web com a consulta "test" (não é necessário guardar as definições): formato JSON desativado, limite de pedidos atingido, inacessível ou número de resultados.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos previamente aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`WebSearchSettings`](#schema-websearchsettings) |
+
+Exemplo (Predefinições):
+
+```json
+{
+  "enabled": false,
+  "provider": "searxng",
+  "endpoint": "",
+  "maxResults": 5,
+  "fetchPages": 3,
+  "pageTimeoutSeconds": 8,
+  "maxPageKilobytes": 1024,
+  "budgetTokens": 1500,
+  "allowHttpPages": false,
+  "safeSearch": true
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`WebSearchTestResult`](#schema-websearchtestresult) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/web-search/test"
+```
+
+## `GET /api/v1/admin/chat/analytics` {#get-admin-chat-analytics}
+
+Análise das conversas de todos os utilizadores: totais, por utilizador, por modelo e por dia (sem o texto das perguntas ou respostas).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `range` | consulta | string | não | `30d` | Intervalo de tempo que termina agora (ou, em alternativa, indicar from e to).<br/>Valores comuns:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `365d`: Último ano |
+| `userId` | consulta | string | não |  | Apenas este utilizador (ID do utilizador). |
+| `model` | consulta | string | não |  | Apenas este modelo de conversa (ID do modelo). |
+| `from` | consulta | string (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
+| `to` | consulta | string (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); por predefinição, agora. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatUsageReport`](#schema-chatusagereport) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/analytics"
+```
+
+## `GET /api/v1/admin/chat/analytics.csv` {#get-admin-chat-analytics-csv}
+
+Utilização das conversas por dia, utilizador e modelo em formato CSV.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `range` | consulta | string | não | `30d` | Intervalo de tempo que termina agora (ou, em alternativa, indicar from e to).<br/>Valores comuns:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `365d`: Último ano |
+| `userId` | consulta | string | não |  | Apenas este utilizador (ID do utilizador). |
+| `model` | consulta | string | não |  | Apenas este modelo de conversa (ID do modelo). |
+| `from` | consulta | string (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
+| `to` | consulta | string (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); por predefinição, agora. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `text/csv`: string |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/analytics.csv"
+```
+
+## `GET /api/v1/admin/chat/huggingface/repository` {#get-admin-chat-huggingface-repository}
+
+Commit, licença, restrições de acesso e ficheiros GGUF de um repositório, com tamanhos e SHA-256 (os ficheiros divididos e de projetor são assinalados como não suportados).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `repository` | consulta | string | sim |  | Repositório do Hugging Face (proprietário/nome). |
+| `revision` | consulta | string | não | `main` | Branch, tag ou commit do repositório. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`HfRepository`](#schema-hfrepository) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/repository?repository=Qwen%2FQwen2.5-7B-Instruct-GGUF"
+```
+
+## `GET /api/v1/admin/chat/secrets` {#get-admin-chat-secrets}
+
+Quais os segredos guardados (os valores nunca são devolvidos).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`SecretsStatus`](#schema-secretsstatus) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/secrets"
+```
+
+## `PUT /api/v1/admin/chat/secrets/{name}` {#put-admin-chat-secrets-name}
+
+Guardar um segredo (huggingface-token para repositórios com acesso condicionado; openai-api-key para o endpoint compatível com OpenAI), encriptado; registado para auditoria sem o valor.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `name` | caminho | string | sim |  | Nome do segredo.<br/>Valores comuns:<br/>- `huggingface-token`: Token de acesso para repositórios do Hugging Face com acesso condicionado<br/>- `openai-api-key`: Chave de API do endpoint compatível com OpenAI |
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos previamente aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`SecretRequest`](#schema-secretrequest) |
+
+Exemplo (Guardar um token):
+
+```json
+{
+  "value": "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"value":"hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/secrets/huggingface-token"
+```
+
+## `DELETE /api/v1/admin/chat/secrets/{name}` {#delete-admin-chat-secrets-name}
+
+Remover um segredo guardado.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `name` | caminho | string | sim |  | Nome do segredo.<br/>Valores comuns:<br/>- `huggingface-token`: Token de acesso para repositórios do Hugging Face com acesso condicionado<br/>- `openai-api-key`: Chave de API do endpoint compatível com OpenAI |
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos previamente aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/secrets/huggingface-token"
+```
+
+## Esquemas {#schemas}
+
+Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propriedades seguem a convenção `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+
+### `AccelerationStatus` {#schema-accelerationstatus}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `mode` | cadeia de caracteres | não |  |
+| `backend` | cadeia de caracteres | não |  |
+| `effective` | booleano | não |  |
+| `deviceName` | cadeia de caracteres, anulável | não |  |
+| `deviceKind` | [`GpuDeviceKind`](#schema-gpudevicekind), anulável | não |  |
+| `layersOffloaded` | inteiro (int32) | não |  |
+| `totalLayers` | inteiro (int32) | não |  |
+| `vramUsedBytes` | inteiro (int64), anulável | não |  |
+| `vramTotalBytes` | inteiro (int64), anulável | não |  |
+| `vramFreeBytes` | inteiro (int64), anulável | não |  |
+| `estimatedVramBytes` | inteiro (int64), anulável | não |  |
+| `threads` | inteiro (int32), anulável | não |  |
+| `reason` | cadeia de caracteres, anulável | não |  |
+| `reasonDetail` | cadeia de caracteres, anulável | não |  |
+| `nativeLibrary` | cadeia de caracteres, anulável | não |  |
+| `devices` | array de [`GpuDevice`](#schema-gpudevice) | não |  |
+| `probed` | booleano | não |  |
+| `selfTest` | [`GpuSelfTest`](#schema-gpuselftest), anulável | não |  |
+| `canRetry` | booleano | não |  |
+| `usesGpu` | booleano | não |  |
+
+### `BackendStatus` {#schema-backendstatus}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `provider` | cadeia de caracteres | sim |  |
+| `loadedModel` | cadeia de caracteres, anulável | não |  |
+| `loadedModels` | array de cadeias de caracteres | não |  |
+| `loadedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `lastUsedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `contextLength` | inteiro (int32), anulável | não |  |
+| `threads` | inteiro (int32), anulável | não |  |
+| `gpuLayers` | inteiro (int32), anulável | não |  |
+| `nativeLibrary` | cadeia de caracteres, anulável | não |  |
+| `nativeRuntimeLoaded` | booleano | não |  |
+| `lastError` | cadeia de caracteres, anulável | não |  |
+| `lastTokensPerSecond` | número (double), anulável | não |  |
+| `lastLoadMs` | inteiro (int32), anulável | não |  |
+| `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus), anulável | não |  |
+
+### `ChatCatalogEntryView` {#schema-chatcatalogentryview}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `model` | [`ChatCatalogModel`](#schema-chatcatalogmodel) | sim |  |
+| `estimatedMemoryBytes` | inteiro (int64) | não |  |
+| `estimatedMemoryFullContextBytes` | inteiro (int64) | não |  |
+| `compatibility` | cadeia de caracteres | sim |  |
+| `installed` | [`InstalledChatModel`](#schema-installedchatmodel), anulável | não |  |
+| `download` | [`ChatDownloadProgress`](#schema-chatdownloadprogress), anulável | não |  |
+| `gpu` | [`GpuPlan`](#schema-gpuplan), anulável | não |  |
+
+### `ChatCatalogModel` {#schema-chatcatalogmodel}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `displayName` | cadeia de caracteres | sim |  |
+| `provider` | cadeia de caracteres | sim |  |
+| `quantizedBy` | cadeia de caracteres, anulável | não |  |
+| `parameters` | cadeia de caracteres | sim |  |
+| `quantization` | cadeia de caracteres | sim |  |
+| `description` | cadeia de caracteres | sim |  |
+| `repository` | cadeia de caracteres | sim |  |
+| `revision` | cadeia de caracteres | sim |  |
+| `fileName` | cadeia de caracteres | sim |  |
+| `sha256` | cadeia de caracteres | sim |  |
+| `sizeBytes` | inteiro (int64) | sim |  |
+| `contextLength` | inteiro (int32) | sim |  |
+| `languages` | cadeia de caracteres | sim |  |
+| `license` | cadeia de caracteres | sim |  |
+| `licenseUrl` | cadeia de caracteres | sim |  |
+| `specialLicenseTerms` | booleano | não |  |
+| `layers` | inteiro (int32) | não |  |
+| `keyValueHeads` | inteiro (int32) | não |  |
+| `headDimension` | inteiro (int32) | não |  |
+| `slidingWindow` | inteiro (int32) | não |  |
+| `slidingWindowLayerShare` | número (double) | não |  |
+| `promptSuffix` | cadeia de caracteres, anulável | não |  |
+| `reasoning` | booleano | não |  |
+| `reasoningSwitch` | booleano | não |  |
+| `tools` | booleano | não |  |
+| `reasoningTemperature` | número (double), anulável | não |  |
+| `reasoningTopP` | número (double), anulável | não |  |
+| `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | não |  |
+| `citationReminder` | booleano | não |  |
+| `chatTemperature` | número (double), anulável | não |  |
+| `topP` | número (double), anulável | não |  |
+| `topK` | inteiro (int32), anulável | não |  |
+| `minP` | número (double), anulável | não |  |
+| `repeatPenalty` | número (double), anulável | não |  |
+| `recommended` | booleano | não |  |
+| `notes` | cadeia de caracteres, anulável | não |  |
+| `ref` | cadeia de caracteres | não |  |
+| `repositoryId` | cadeia de caracteres | não |  |
+
+### `ChatDownloadProgress` {#schema-chatdownloadprogress}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `modelId` | cadeia de caracteres | sim |  |
+| `displayName` | cadeia de caracteres | sim |  |
+| `state` | cadeia de caracteres | sim |  |
+| `bytesReceived` | inteiro (int64) | não |  |
+| `totalBytes` | inteiro (int64) | não |  |
+| `error` | cadeia de caracteres, anulável | não |  |
+| `repository` | cadeia de caracteres, anulável | não |  |
+| `fileName` | cadeia de caracteres, anulável | não |  |
+| `revision` | cadeia de caracteres, anulável | não |  |
+| `sha256` | cadeia de caracteres, anulável | não |  |
+| `resumable` | booleano | não |  |
+| `resumed` | booleano | não |  |
+| `startedAt` | cadeia de caracteres (date-time) | não |  |
+| `updatedAt` | cadeia de caracteres (date-time) | não |  |
+| `fraction` | número (double) | não |  |
+
+### `ChatModelCapabilities` {#schema-chatmodelcapabilities}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `reasoning` | booleano | sim |  |
+| `reasoningSwitch` | booleano | sim |  |
+| `tools` | booleano | sim |  |
+
+### `ChatModelDownloadRequest` {#schema-chatmodeldownloadrequest}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `catalogId` | cadeia de caracteres, anulável | não |  |
+| `repository` | cadeia de caracteres, anulável | não |  |
+| `fileName` | cadeia de caracteres, anulável | não |  |
+| `revision` | cadeia de caracteres, anulável | não |  |
+| `url` | cadeia de caracteres, anulável | não |  |
+| `licenseAccepted` | booleano | não |  |
+
+### `ChatModelsOverview` {#schema-chatmodelsoverview}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `settings` | [`ChatSettings`](#schema-chatsettings) | sim |  |
+| `allowedByConfiguration` | booleano | não |  |
+| `webSearchAllowedByConfiguration` | booleano | não |  |
+| `mirrorConfigured` | booleano | não |  |
+| `allowedDownloadHosts` | array de cadeias de caracteres | não |  |
+| `catalog` | array de [`ChatCatalogEntryView`](#schema-chatcatalogentryview) | não |  |
+| `otherInstalled` | array de [`InstalledChatModel`](#schema-installedchatmodel) | não |  |
+| `downloads` | array de [`ChatDownloadProgress`](#schema-chatdownloadprogress) | não |  |
+| `health` | [`ChatRuntimeHealth`](#schema-chatruntimehealth) | sim |  |
+| `hasHuggingFaceToken` | booleano | não |  |
+| `hasOpenAiApiKey` | booleano | não |  |
+| `modelsDirectory` | cadeia de caracteres | sim |  |
+| `availableMemoryBytes` | inteiro (int64) | não |  |
+| `processorCount` | inteiro (int32) | não |  |
+| `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus), anulável | não |  |
+| `modelStates` | mapa de cadeias de caracteres para [`ModelLoadState`](#schema-modelloadstate) | não |  |
+| `placementStrategies` | array de [`PlacementStrategyView`](#schema-placementstrategyview) | não |  |
+
+### `ChatRuntimeHealth` {#schema-chatruntimehealth}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `enabled` | booleano | não |  |
+| `load` | [`RuntimeLoad`](#schema-runtimeload) | sim |  |
+| `backends` | array de [`BackendStatus`](#schema-backendstatus) | não |  |
+| `runningConversations` | inteiro (int32) | não |  |
+
+### `ChatRuntimeSettings` {#schema-chatruntimesettings}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `defaultParallelChats` | inteiro (int32) | não |  |
+| `maxLoadedModels` | inteiro (int32) | não |  |
+| `autoLoad` | booleano | não |  |
+| `memoryBudgetPercent` | inteiro (int32) | não |  |
+| `unloadIdleForRoom` | booleano | não |  |
+| `energySaving` | booleano | não |  |
+| `idleUnloadMinutes` | inteiro (int32) | não |  |
+| `schedules` | array de [`EnergySchedule`](#schema-energyschedule) | não |  |
+| `models` | mapa de cadeias de caracteres para [`ModelRuntimeOverride`](#schema-modelruntimeoverride) | não |  |
+
+### `ChatRuntimeStatus` {#schema-chatruntimestatus}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `generatedAt` | cadeia de caracteres (date-time) | sim |  |
+| `timeZoneId` | cadeia de caracteres | sim |  |
+| `timeZoneName` | cadeia de caracteres | sim |  |
+| `utcOffsetMinutes` | inteiro (int32) | não |  |
+| `running` | inteiro (int32) | não |  |
+| `queued` | inteiro (int32) | não |  |
+| `maxConcurrent` | inteiro (int32) | não |  |
+| `maxQueue` | inteiro (int32) | não |  |
+| `loadedModels` | inteiro (int32) | não |  |
+| `maxLoadedModels` | inteiro (int32) | não |  |
+| `memoryTotalBytes` | inteiro (int64) | não |  |
+| `memoryBudgetBytes` | inteiro (int64) | não |  |
+| `contextLength` | inteiro (int32) | não |  |
+| `memoryReservedBytes` | inteiro (int64) | não |  |
+| `autoLoad` | booleano | não |  |
+| `unloadIdleForRoom` | booleano | não |  |
+| `energySaving` | booleano | não |  |
+| `idleUnloadMinutes` | inteiro (int32) | não |  |
+| `schedules` | array de cadeias de caracteres | não |  |
+| `activeSchedule` | cadeia de caracteres, anulável | não |  |
+| `activeScheduleEndsAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `nextSchedule` | cadeia de caracteres, anulável | não |  |
+| `nextScheduleAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `system` | [`RuntimeSystemLoad`](#schema-runtimesystemload), anulável | não |  |
+| `models` | array de [`ModelRuntimeStatus`](#schema-modelruntimestatus) | não |  |
+
+### `ChatSettings` {#schema-chatsettings}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `enabled` | booleano | não |  |
+| `defaultModel` | cadeia de caracteres, anulável | não |  |
+| `projectModels` | mapa de cadeias de caracteres para cadeias de caracteres | não |  |
+| `activeModels` | array de cadeias de caracteres | não |  |
+| `defaultProjectSearch` | booleano | não |  |
+| `defaultWebSearch` | booleano | não |  |
+| `defaultShowReasoning` | booleano | não |  |
+| `projectTools` | booleano | não |  |
+| `projectToolsReadDisk` | booleano | não |  |
+| `reasoningBudgetTokens` | inteiro (int32) | não |  |
+| `webSearch` | [`WebSearchSettings`](#schema-websearchsettings) | não |  |
+| `limits` | [`ChatUserLimits`](#schema-chatuserlimits) | não |  |
+| `conversationMemoryAllowed` | booleano | não |  |
+| `userMemoryAllowed` | booleano | não |  |
+| `memoryBudgetTokens` | inteiro (int32) | não |  |
+| `temperature` | número (double) | não |  |
+| `maxOutputTokens` | inteiro (int32) | não |  |
+| `contextBudgetTokens` | inteiro (int32) | não |  |
+| `maxEvidence` | inteiro (int32) | não |  |
+| `relationshipExpansion` | booleano | não |  |
+| `historyTurns` | inteiro (int32) | não |  |
+| `contextLength` | inteiro (int32) | não |  |
+| `threads` | inteiro (int32) | não |  |
+| `gpuAcceleration` | cadeia de caracteres | não |  |
+| `gpuLayers` | inteiro (int32) | não |  |
+| `gpuDevice` | cadeia de caracteres, anulável | não |  |
+| `maxConcurrentGenerations` | inteiro (int32) | não |  |
+| `maxQueueLength` | inteiro (int32) | não |  |
+| `maxBackgroundAnswersPerUser` | inteiro (int32) | não |  |
+| `generationTimeoutSeconds` | inteiro (int32) | não |  |
+| `runtime` | [`ChatRuntimeSettings`](#schema-chatruntimesettings) | não |  |
+| `retentionDays` | inteiro (int32) | não |  |
+| `modelEventRetentionDays` | inteiro (int32) | não |  |
+| `ollama` | [`EndpointSettings`](#schema-endpointsettings) | não |  |
+| `openAiCompatible` | [`EndpointSettings`](#schema-endpointsettings) | não |  |
+| `allowRemoteEndpoints` | booleano | não |  |
+| `remoteEndpointsConsentBy` | cadeia de caracteres, anulável | não |  |
+| `remoteEndpointsConsentAt` | cadeia de caracteres (date-time), anulável | não |  |
+
+### `ChatUsageDay` {#schema-chatusageday}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `day` | cadeia de caracteres (date-time) | sim |  |
+| `questions` | inteiro (int64) | sim |  |
+| `promptTokens` | inteiro (int64) | sim |  |
+| `completionTokens` | inteiro (int64) | sim |  |
+| `errors` | inteiro (int64) | sim |  |
+
+### `ChatUsageGroup` {#schema-chatusagegroup}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `key` | cadeia de caracteres | sim |  |
+| `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | sim |  |
+
+### `ChatUsageReport` {#schema-chatusagereport}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `range` | cadeia de caracteres | sim |  |
+| `from` | cadeia de caracteres (date-time) | não |  |
+| `to` | cadeia de caracteres (date-time) | não |  |
+| `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | sim |  |
+| `byUser` | array de [`ChatUsageGroup`](#schema-chatusagegroup) | não |  |
+| `byModel` | array de [`ChatUsageGroup`](#schema-chatusagegroup) | não |  |
+| `byDay` | array de [`ChatUsageDay`](#schema-chatusageday) | não |  |
+| `ownOnly` | booleano | não |  |
+| `models` | array de cadeias de caracteres | não |  |
+| `truncated` | booleano | não |  |
+
+### `ChatUsageTotals` {#schema-chatusagetotals}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `conversations` | inteiro (int64) | não |  |
+| `questions` | inteiro (int64) | não |  |
+| `promptTokens` | inteiro (int64) | não |  |
+| `completionTokens` | inteiro (int64) | não |  |
+| `totalTokens` | inteiro (int64) | não |  |
+| `tokensPerSecond` | número (double) | não |  |
+| `averageLatencyMs` | número (double) | não |  |
+| `p95LatencyMs` | número (double) | não |  |
+| `averageFirstTokenMs` | número (double) | não |  |
+| `errors` | inteiro (int64) | não |  |
+| `stopped` | inteiro (int64) | não |  |
+| `feedbackUp` | inteiro (int64) | não |  |
+| `feedbackDown` | inteiro (int64) | não |  |
+| `toolCalls` | inteiro (int64) | não |  |
+| `webSearches` | inteiro (int64) | não |  |
+| `reasoningAnswers` | inteiro (int64) | não |  |
+| `users` | inteiro (int32) | não |  |
+
+### `ChatUserLimits` {#schema-chatuserlimits}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `maxOutputTokens` | inteiro (int32) | não |  |
+| `maxContextBudgetTokens` | inteiro (int32) | não |  |
+| `maxEvidence` | inteiro (int32) | não |  |
+| `maxHistoryTurns` | inteiro (int32) | não |  |
+
+### `DayOfWeek` {#schema-dayofweek}
+
+Tipo: um de `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturday`.
+
+### `DevicePinNotice` {#schema-devicepinnotice}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `reason` | cadeia de caracteres | sim |  |
+| `deviceName` | cadeia de caracteres | sim |  |
+| `deviceId` | cadeia de caracteres | sim |  |
+| `detail` | cadeia de caracteres | sim |  |
+
+### `EjectModelRequest` {#schema-ejectmodelrequest}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `model` | cadeia de caracteres | sim |  |
+| `force` | booleano | não | Predefinição: `false`. |
+
+### `EjectResult` {#schema-ejectresult}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `unloaded` | booleano | sim |  |
+| `waiting` | inteiro (int32) | sim |  |
+
+### `EndpointSettings` {#schema-endpointsettings}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `enabled` | booleano | não |  |
+| `endpoint` | cadeia de caracteres | não |  |
+| `models` | array de cadeias de caracteres | não |  |
+| `hasApiKey` | booleano | não |  |
+
+### `EnergySchedule` {#schema-energyschedule}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `name` | cadeia de caracteres | não |  |
+| `days` | array de [`DayOfWeek`](#schema-dayofweek) | não |  |
+| `from` | cadeia de caracteres | não |  |
+| `to` | cadeia de caracteres | não |  |
+| `minIdleMinutes` | inteiro (int32) | não |  |
+| `enabled` | booleano | não |  |
+| `isValid` | booleano | não |  |
+| `label` | cadeia de caracteres | não |  |
+
+### `GpuDevice` {#schema-gpudevice}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `index` | inteiro (int32) | sim |  |
+| `name` | cadeia de caracteres | sim |  |
+| `kind` | [`GpuDeviceKind`](#schema-gpudevicekind) | não |  |
+| `vendorId` | inteiro (uint32) | não |  |
+| `deviceId` | inteiro (uint32) | não |  |
+| `driverVersion` | inteiro (uint32) | não |  |
+| `apiVersion` | cadeia de caracteres, anulável | não |  |
+| `memoryBytes` | inteiro (int64) | não |  |
+| `freeMemoryBytes` | inteiro (int64), anulável | não |  |
+| `supported` | booleano | não |  |
+| `uuid` | cadeia de caracteres, anulável | não |  |
+| `driverUuid` | cadeia de caracteres, anulável | não |  |
+| `pciAddress` | cadeia de caracteres, anulável | não |  |
+| `luid` | cadeia de caracteres, anulável | não |  |
+| `nameOrdinal` | inteiro (int32) | não |  |
+| `stableId` | cadeia de caracteres | não |  |
+| `vendor` | cadeia de caracteres | não |  |
+
+### `GpuDeviceKind` {#schema-gpudevicekind}
+
+Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
+
+### `GpuPlan` {#schema-gpuplan}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `backend` | cadeia de caracteres | sim |  |
+| `device` | [`GpuDevice`](#schema-gpudevice), anulável | não |  |
+| `gpuLayers` | inteiro (int32) | não |  |
+| `totalLayers` | inteiro (int32) | não |  |
+| `allLayers` | booleano | não |  |
+| `estimatedGpuBytes` | inteiro (int64) | não |  |
+| `threads` | inteiro (int32) | não |  |
+| `reason` | cadeia de caracteres, anulável | não |  |
+| `detail` | cadeia de caracteres, anulável | não |  |
+| `usesGpu` | booleano | não |  |
+
+### `GpuSelfTest` {#schema-gpuselftest}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `device` | cadeia de caracteres | sim |  |
+| `model` | cadeia de caracteres, anulável | não |  |
+| `allLayers` | booleano | não |  |
+| `passed` | booleano | não |  |
+| `reason` | cadeia de caracteres, anulável | não |  |
+| `detail` | cadeia de caracteres, anulável | não |  |
+| `gpuTokensPerSecond` | número (double) | não |  |
+| `cpuTokensPerSecond` | número (double) | não |  |
+| `at` | cadeia de caracteres (date-time) | não |  |
+
+### `HfFileVariant` {#schema-hffilevariant}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `path` | cadeia de caracteres | sim |  |
+| `quantization` | cadeia de caracteres, anulável | sim |  |
+| `supported` | booleano | sim |  |
+
+### `HfModelFile` {#schema-hfmodelfile}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `path` | cadeia de caracteres | sim |  |
+| `sizeBytes` | inteiro (int64) | sim |  |
+| `sha256` | cadeia de caracteres, anulável | sim |  |
+| `quantization` | cadeia de caracteres, anulável | sim |  |
+| `supported` | booleano | sim |  |
+| `problem` | cadeia de caracteres, anulável | sim |  |
+
+### `HfRepository` {#schema-hfrepository}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `commit` | cadeia de caracteres | sim |  |
+| `license` | cadeia de caracteres, anulável | sim |  |
+| `gated` | cadeia de caracteres, anulável | sim |  |
+| `files` | array de [`HfModelFile`](#schema-hfmodelfile) | sim |  |
+| `hasAccess` | booleano | sim |  |
+| `modelCard` | cadeia de caracteres, anulável | não |  |
+| `parameters` | inteiro (int64), anulável | não |  |
+| `architecture` | cadeia de caracteres, anulável | não |  |
+| `contextLength` | inteiro (int32), anulável | não |  |
+| `downloads` | inteiro (int64) | não |  |
+| `likes` | inteiro (int64) | não |  |
+| `lastModified` | cadeia de caracteres (date-time), anulável | não |  |
+| `languages` | array de cadeias de caracteres | não |  |
+| `baseModel` | cadeia de caracteres, anulável | não |  |
+
+### `HfRepositoryHit` {#schema-hfrepositoryhit}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `downloads` | inteiro (int64) | sim |  |
+| `likes` | inteiro (int64) | sim |  |
+| `license` | cadeia de caracteres, anulável | sim |  |
+| `gated` | booleano | sim |  |
+| `lastModified` | cadeia de caracteres (date-time), anulável | sim |  |
+| `pipelineTag` | cadeia de caracteres, anulável | sim |  |
+| `parameters` | inteiro (int64), anulável | não |  |
+| `architecture` | cadeia de caracteres, anulável | não |  |
+| `contextLength` | inteiro (int32), anulável | não |  |
+| `variants` | array de [`HfFileVariant`](#schema-hffilevariant) | não |  |
+| `languages` | array de cadeias de caracteres | não |  |
+| `baseModel` | cadeia de caracteres, anulável | não |  |
+| `chat` | booleano | não |  |
+| `permissive` | booleano | não |  |
+
+### `HfSearchResult` {#schema-hfsearchresult}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `hits` | array de [`HfRepositoryHit`](#schema-hfrepositoryhit) | sim |  |
+| `found` | inteiro (int32) | sim |  |
+| `availableMemoryBytes` | inteiro (int64) | sim |  |
+
+### `InstalledChatModel` {#schema-installedchatmodel}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `displayName` | cadeia de caracteres | sim |  |
+| `fileName` | cadeia de caracteres | sim |  |
+| `filePath` | cadeia de caracteres | sim |  |
+| `sizeBytes` | inteiro (int64) | sim |  |
+| `source` | cadeia de caracteres | sim |  |
+| `catalogId` | cadeia de caracteres, anulável | não |  |
+| `repository` | cadeia de caracteres, anulável | não |  |
+| `revision` | cadeia de caracteres, anulável | não |  |
+| `sha256` | cadeia de caracteres, anulável | não |  |
+| `verified` | booleano | não |  |
+| `license` | cadeia de caracteres, anulável | não |  |
+| `licenseUrl` | cadeia de caracteres, anulável | não |  |
+| `licenseAcceptedBy` | cadeia de caracteres, anulável | não |  |
+| `licenseAcceptedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `installedAt` | cadeia de caracteres (date-time) | não |  |
+| `quantization` | cadeia de caracteres, anulável | não |  |
+| `ref` | cadeia de caracteres | não |  |
+
+### `LoadModelRequest` {#schema-loadmodelrequest}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `model` | cadeia de caracteres | sim |  |
+
+### `ModelDeviceResult` {#schema-modeldeviceresult}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `model` | cadeia de caracteres | sim |  |
+| `device` | cadeia de caracteres, anulável | não |  |
+| `deviceName` | cadeia de caracteres, anulável | não |  |
+| `changed` | booleano | não |  |
+| `applies` | cadeia de caracteres | sim |  |
+
+### `ModelInstanceStatus` {#schema-modelinstancestatus}
+
+| Propriedade | Tipo | Obrigatória | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `state` | cadeia de caracteres | sim |  |
+| `running` | inteiro (int32) | não |  |
+| `maxParallel` | inteiro (int32) | não |  |
+| `queueShare` | número (double) | não |  |
+| `target` | cadeia de caracteres, anulável | não |  |
+| `placement` | [`ModelPlacement`](#schema-modelplacement), anulável | não |  |
+| `memory` | [`ModelMemoryEstimate`](#schema-modelmemoryestimate), anulável | não |  |
+| `loadedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `tokensPerSecondNow` | número (double), anulável | não |  |
+| `lastTokensPerSecond` | número (double), anulável | não |  |
+| `lastLoadMs` | inteiro (int32), anulável | não |  |
+| `lastError` | cadeia de caracteres, anulável | não |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), anulável | não |  |
+| `pluginRows` | array de [`PlacementStatusItem`](#schema-placementstatusitem) | não |  |
+| `events` | array de [`ModelRuntimeEvent`](#schema-modelruntimeevent) | não |  |
+
+### `ModelLoadProgress` {#schema-modelloadprogress}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `phase` | cadeia de caracteres | sim |  |
+| `percent` | inteiro (int32) | não |  |
+| `fraction` | número (double) | não |  |
+| `estimated` | booleano | não |  |
+| `elapsedSeconds` | número (double) | não |  |
+| `remainingSeconds` | número (double), anulável | não |  |
+| `selfTest` | booleano | não |  |
+| `instanceId` | cadeia de caracteres, anulável | não |  |
+| `totalLayers` | inteiro (int32), anulável | não |  |
+| `gpuLayers` | inteiro (int32), anulável | não |  |
+
+### `ModelLoadSignal` {#schema-modelloadsignal}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `outcome` | cadeia de caracteres | sim |  |
+| `choice` | cadeia de caracteres | sim |  |
+| `neededBytes` | inteiro (int64), anulável | não |  |
+| `gpuFit` | cadeia de caracteres, anulável | não |  |
+| `usableGpus` | inteiro (int32) | não |  |
+
+### `ModelLoadState` {#schema-modelloadstate}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `state` | cadeia de caracteres | sim |  |
+| `running` | inteiro (int32) | sim |  |
+| `queued` | inteiro (int32) | sim |  |
+| `maxParallel` | inteiro (int32) | sim |  |
+| `device` | cadeia de caracteres, anulável | não |  |
+| `onCpu` | booleano | não |  |
+| `memoryBytes` | inteiro (int64), anulável | não |  |
+| `autoLoad` | booleano, anulável | não |  |
+| `lastLoadMs` | inteiro (int32), anulável | não |  |
+| `error` | cadeia de caracteres, anulável | não |  |
+| `serverRunning` | inteiro (int32) | não |  |
+| `serverMaxConcurrent` | inteiro (int32) | não |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), anulável | não |  |
+
+### `ModelMemoryEstimate` {#schema-modelmemoryestimate}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `ramBytes` | inteiro (int64) | sim |  |
+| `vramBytes` | inteiro (int64) | sim |  |
+| `slotBytes` | inteiro (int64) | sim |  |
+| `slots` | inteiro (int32) | sim |  |
+| `totalBytes` | inteiro (int64) | não |  |
+
+### `ModelPlacement` {#schema-modelplacement}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `backend` | cadeia de caracteres | não |  |
+| `deviceName` | cadeia de caracteres, anulável | não |  |
+| `deviceKind` | [`GpuDeviceKind`](#schema-gpudevicekind), anulável | não |  |
+| `layersOffloaded` | inteiro (int32) | não |  |
+| `totalLayers` | inteiro (int32) | não |  |
+| `ramBytes` | inteiro (int64) | não |  |
+| `vramBytes` | inteiro (int64) | não |  |
+| `vramMeasured` | booleano | não |  |
+| `threads` | inteiro (int32) | não |  |
+| `contextLength` | inteiro (int32) | não |  |
+| `slots` | inteiro (int32) | não |  |
+| `reason` | cadeia de caracteres, anulável | não |  |
+| `instanceId` | cadeia de caracteres | não |  |
+| `deviceId` | cadeia de caracteres, anulável | não |  |
+| `pinned` | booleano | não |  |
+| `notice` | cadeia de caracteres, anulável | não |  |
+| `noticeDetail` | cadeia de caracteres, anulável | não |  |
+| `split` | matriz de [`PlacementShare`](#schema-placementshare) | não |  |
+| `usesGpu` | booleano | não |  |
+
+### `ModelRuntimeEvent` {#schema-modelruntimeevent}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `at` | cadeia de caracteres (date-time) | sim |  |
+| `kind` | cadeia de caracteres | sim |  |
+| `actor` | cadeia de caracteres, anulável | não |  |
+| `reason` | cadeia de caracteres, anulável | não |  |
+| `detail` | cadeia de caracteres, anulável | não |  |
+| `minutes` | inteiro (int32), anulável | não |  |
+| `schedule` | cadeia de caracteres, anulável | não |  |
+| `forModel` | cadeia de caracteres, anulável | não |  |
+| `loadMs` | inteiro (int32), anulável | não |  |
+| `instanceId` | cadeia de caracteres, anulável | não |  |
+| `signal` | [`ModelLoadSignal`](#schema-modelloadsignal), anulável | não |  |
+
+### `ModelRuntimeOverride` {#schema-modelruntimeoverride}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `maxParallelChats` | inteiro (int32), anulável | não |  |
+| `autoLoad` | booleano, anulável | não |  |
+| `idleUnloadMinutes` | inteiro (int32), anulável | não |  |
+| `neverUnload` | booleano | não |  |
+| `ignoreSchedules` | booleano | não |  |
+| `device` | cadeia de caracteres, anulável | não |  |
+| `deviceName` | cadeia de caracteres, anulável | não |  |
+| `placementStrategy` | cadeia de caracteres, anulável | não |  |
+| `placementSettings` | mapa de cadeias de caracteres para cadeias de caracteres, anulável | não |  |
+| `isEmpty` | booleano | não |  |
+
+### `ModelRuntimeStatus` {#schema-modelruntimestatus}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `ref` | cadeia de caracteres | sim |  |
+| `displayName` | cadeia de caracteres, anulável | não |  |
+| `provider` | cadeia de caracteres | sim |  |
+| `resident` | booleano | não |  |
+| `state` | cadeia de caracteres | sim |  |
+| `running` | inteiro (int32) | não |  |
+| `queued` | inteiro (int32) | não |  |
+| `maxParallel` | inteiro (int32) | não |  |
+| `loadedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `lastUsedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `uptimeSeconds` | número (double), anulável | não |  |
+| `idleSeconds` | número (double), anulável | não |  |
+| `tokensPerSecondNow` | número (double), anulável | não |  |
+| `lastTokensPerSecond` | número (double), anulável | não |  |
+| `lastLoadMs` | inteiro (int32), anulável | não |  |
+| `placement` | [`ModelPlacement`](#schema-modelplacement), anulável | não |  |
+| `memory` | [`ModelMemoryEstimate`](#schema-modelmemoryestimate), anulável | não |  |
+| `autoLoad` | booleano | não |  |
+| `neverUnload` | booleano | não |  |
+| `ignoresSchedules` | booleano | não |  |
+| `idleUnloadMinutes` | inteiro (int32), anulável | não |  |
+| `ownParallelChats` | booleano | não |  |
+| `ownIdleUnload` | booleano | não |  |
+| `unloadAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `ejectPending` | booleano | não |  |
+| `reloadPending` | booleano | não |  |
+| `isDefault` | booleano | não |  |
+| `lastError` | cadeia de caracteres, anulável | não |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), anulável | não |  |
+| `events` | matriz de [`ModelRuntimeEvent`](#schema-modelruntimeevent) | não |  |
+| `devicePin` | cadeia de caracteres, anulável | não |  |
+| `devicePinName` | cadeia de caracteres, anulável | não |  |
+| `devicePending` | booleano | não |  |
+| `loadedDevicePin` | cadeia de caracteres, anulável | não |  |
+| `pinNotice` | [`DevicePinNotice`](#schema-devicepinnotice), anulável | não |  |
+| `placementStrategy` | cadeia de caracteres, anulável | não |  |
+| `placementStrategyName` | cadeia de caracteres, anulável | não |  |
+| `placementFallback` | [`PlacementFallback`](#schema-placementfallback), anulável | não |  |
+| `placementNote` | cadeia de caracteres, anulável | não |  |
+| `instances` | matriz de [`ModelInstanceStatus`](#schema-modelinstancestatus) | não |  |
+| `pluginRows` | matriz de [`PlacementStatusItem`](#schema-placementstatusitem) | não |  |
+
+### `PlacementFallback` {#schema-placementfallback}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `reason` | cadeia de caracteres | sim |  |
+| `strategyId` | cadeia de caracteres | sim |  |
+| `pluginName` | cadeia de caracteres, anulável | sim |  |
+| `detail` | cadeia de caracteres, anulável | sim |  |
+
+### `PlacementSettingChoice` {#schema-placementsettingchoice}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `value` | cadeia de caracteres | sim |  |
+| `label` | cadeia de caracteres | sim |  |
+
+### `PlacementSettingField` {#schema-placementsettingfield}
+
+Um campo de definições tipado que uma estratégia acrescenta às definições de execução do modelo; o anfitrião apresenta-o e valida-o.
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `key` | cadeia de caracteres | sim | bool ModelPlacementApi.IsValidSettingKey(string? key). |
+| `label` | cadeia de caracteres | sim |  |
+| `type` | cadeia de caracteres | sim | PlacementSettingTypes. |
+| `description` | cadeia de caracteres, anulável | não |  |
+| `defaultValue` | cadeia de caracteres, anulável | não |  |
+| `choices` | matriz de [`PlacementSettingChoice`](#schema-placementsettingchoice) | não |  |
+| `min` | número (double), anulável | não |  |
+| `max` | número (double), anulável | não |  |
+| `required` | booleano | não |  |
+
+### `PlacementShare` {#schema-placementshare}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `deviceId` | cadeia de caracteres | sim |  |
+| `deviceName` | cadeia de caracteres | sim |  |
+| `ratio` | número (double) | sim |  |
+| `vramBytes` | inteiro (int64) | sim |  |
+
+### `PlacementStatusItem` {#schema-placementstatusitem}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `label` | cadeia de caracteres | sim |  |
+| `value` | cadeia de caracteres | sim |  |
+
+### `PlacementStrategyView` {#schema-placementstrategyview}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `name` | cadeia de caracteres | sim |  |
+| `pluginId` | cadeia de caracteres | sim |  |
+| `pluginName` | cadeia de caracteres | sim |  |
+| `settings` | matriz de [`PlacementSettingField`](#schema-placementsettingfield) | não |  |
+| `licensed` | booleano | não |  |
+| `licenseState` | cadeia de caracteres, anulável | não |  |
+
+### `ResolvedChatDownload` {#schema-resolvedchatdownload}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `modelId` | cadeia de caracteres | sim |  |
+| `displayName` | cadeia de caracteres | sim |  |
+| `source` | cadeia de caracteres | sim |  |
+| `catalogId` | cadeia de caracteres, anulável | não |  |
+| `repository` | cadeia de caracteres | sim |  |
+| `revision` | cadeia de caracteres | sim |  |
+| `remotePath` | cadeia de caracteres | sim |  |
+| `fileName` | cadeia de caracteres | sim |  |
+| `sha256` | cadeia de caracteres | sim |  |
+| `sizeBytes` | inteiro (int64) | sim |  |
+| `license` | cadeia de caracteres, anulável | não |  |
+| `licenseUrl` | cadeia de caracteres, anulável | não |  |
+| `quantization` | cadeia de caracteres, anulável | não |  |
+| `useMirror` | booleano | não |  |
+| `licenseAcceptedBy` | cadeia de caracteres, anulável | não |  |
+| `licenseAcceptedAt` | cadeia de caracteres (date-time), anulável | não |  |
+
+### `RuntimeLoad` {#schema-runtimeload}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `active` | inteiro (int32) | sim |  |
+| `waiting` | inteiro (int32) | sim |  |
+| `maxConcurrent` | inteiro (int32) | sim |  |
+| `maxQueue` | inteiro (int32) | sim |  |
+
+### `RuntimeSystemLoad` {#schema-runtimesystemload}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `processCpuPercent` | número (double), anulável | não |  |
+| `systemCpuPercent` | número (double), anulável | não |  |
+| `gpuPercent` | número (double), anulável | não |  |
+| `memoryUsedBytes` | inteiro (int64), anulável | não |  |
+| `memoryTotalBytes` | inteiro (int64), anulável | não |  |
+
+### `SaveChatSettingsRequest` {#schema-savechatsettingsrequest}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `settings` | [`ChatSettings`](#schema-chatsettings) | sim |  |
+| `remoteEndpointsConsent` | booleano | não |  |
+| `webSearchConsent` | booleano | não |  |
+
+### `SecretRequest` {#schema-secretrequest}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `value` | cadeia de caracteres, anulável | sim |  |
+
+### `SecretsStatus` {#schema-secretsstatus}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `huggingFaceToken` | booleano | sim |  |
+| `openAiApiKey` | booleano | sim |  |
+
+### `SetModelDeviceRequest` {#schema-setmodeldevicerequest}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `device` | cadeia de caracteres, anulável | sim |  |
+
+### `VerifyResult` {#schema-verifyresult}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `valid` | booleano | sim |  |
+| `message` | cadeia de caracteres | sim |  |
+
+### `WebSearchSettings` {#schema-websearchsettings}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `enabled` | booleano | não |  |
+| `provider` | cadeia de caracteres | não |  |
+| `endpoint` | cadeia de caracteres | não |  |
+| `maxResults` | inteiro (int32) | não |  |
+| `fetchPages` | inteiro (int32) | não |  |
+| `pageTimeoutSeconds` | inteiro (int32) | não |  |
+| `maxPageKilobytes` | inteiro (int32) | não |  |
+| `budgetTokens` | inteiro (int32) | não |  |
+| `allowHttpPages` | booleano | não |  |
+| `safeSearch` | booleano | não |  |
+| `consentBy` | cadeia de caracteres, anulável | não |  |
+| `consentAt` | cadeia de caracteres (date-time), anulável | não |  |
+
+### `WebSearchTestResult` {#schema-websearchtestresult}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `status` | cadeia de caracteres | sim |  |
+| `results` | inteiro (int32) | sim |  |
+| `message` | cadeia de caracteres | sim |  |
+| `elapsedMs` | inteiro (int64) | sim |  |
+| `success` | booleano | não |  |
+
+{/* END GENERATED API REFERENCE */}

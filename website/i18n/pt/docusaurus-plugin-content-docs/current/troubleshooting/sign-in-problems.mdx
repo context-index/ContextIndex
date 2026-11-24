@@ -1,0 +1,293 @@
+---
+title: "Problemas de início de sessão"
+description: "Palavra-passe errada, contas bloqueadas, palavras-passe esquecidas, códigos de recuperação ou segundos fatores perdidos, chaves de acesso, ligações e códigos de início de sessão, demasiadas tentativas, fim de sessão, erros do início de sessão da empresa (OIDC), o token de configuração e chaves de API recusadas: cada mensagem, a sua causa e a sua solução."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Esta página aborda tudo o que impede um utilizador de iniciar sessão ou de manter a sessão iniciada: contas locais, o bloqueio, palavras-passe esquecidas,
+verificação em dois passos, chaves de acesso e ligações de início de sessão, o limite de pedidos, cookies e nomes de anfitrião, início de sessão da empresa através de OpenID Connect, a
+configuração inicial e chaves de API e clientes MCP recusados.
+
+## A página de início de sessão {#the-sign-in-page}
+
+A página de início de sessão é `/account/login`. Todas as páginas da interface encaminham para esta página quando não tem sessão iniciada.
+
+<Screenshot
+  name="troubleshooting/sign-in-locked"
+  alt="A página de início de sessão com a mensagem de que a conta está temporariamente bloqueada, os campos e o botão de início de sessão da empresa"
+  marks={[
+    {n: 1, region: 'error'},
+    {n: 2, region: 'user-name'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'sign-in'},
+    {n: 5, region: 'sso'},
+  ]}
+/>
+
+1. A mensagem da última tentativa (consulte [as mensagens](#the-messages)).
+2. <span class="ci-ui">Nome de utilizador</span>: até 64 caracteres. Não é o nome de apresentação nem o endereço de e-mail.
+3. <span class="ci-ui">Palavra-passe</span>: até 256 caracteres.
+4. <span class="ci-ui">Iniciar sessão</span>.
+5. O botão de início de sessão da empresa. Só é apresentado quando o início de sessão único está configurado; o texto é definido pelo administrador
+   (`ContextIndex:Oidc:DisplayName`, predefinição <span class="ci-ui">Início de sessão da empresa</span>).
+
+A imagem mostra a página sem os elementos opcionais. Consoante o servidor, também apresenta <span class="ci-ui">Iniciar sessão com uma
+chave de acesso</span>, <span class="ci-ui">Esqueceu-se da palavra-passe?</span>, <span class="ci-ui">Usar um código de recuperação</span> (sempre) e
+<span class="ci-ui">Enviar-me uma ligação de início de sessão por e-mail</span>; cada um é explicado em [Início de sessão e segurança da
+conta](../user-guide/signing-in#the-sign-in-page). Não existe a opção *Lembrar-me*: a sessão mantém-se até terminar sessão, fechar o navegador
+ou ficar inativo durante 8 horas. (A opção *Memorizar este dispositivo* no segundo passo apenas dispensa o segundo fator.)
+
+## As mensagens {#the-messages}
+
+| Mensagem | Causa | Solução |
+|---|---|---|
+| <span class="ci-msg">Nome de utilizador ou palavra-passe inválidos.</span> | A palavra-passe está errada, **ou** o nome de utilizador não existe, **ou** a conta está desativada. Por segurança, as três situações apresentam a mesma mensagem. | Verifique o nome de utilizador (não o nome de apresentação) e a disposição do teclado. Um administrador pode ver em **Utilizadores e acesso** se a conta existe e está com o estado <span class="ci-ui">Ativo</span> ou <span class="ci-ui">Desativado</span>. |
+| <span class="ci-msg">A conta está temporariamente bloqueada após demasiadas tentativas falhadas.</span> | 5 palavras-passe erradas consecutivas: a conta fica bloqueada durante 15 minutos. Durante o bloqueio, mesmo a palavra-passe correta apresenta esta mensagem. | Aguarde 15 minutos ou peça a um administrador para [a desbloquear](#locked-out). |
+| <span class="ci-msg">O início de sessão externo falhou ou não é permitido.</span> | O início de sessão da empresa falhou ou foi recusado. | Consulte [Início de sessão da empresa (OIDC)](#company-sign-in-oidc). |
+| <span class="ci-msg">O início de sessão demorou demasiado. Inicie sessão novamente.</span> | O segundo passo ([verificação em dois passos](#two-step-verification)) não foi concluído no prazo de 10 minutos ou o servidor reiniciou entretanto. | Inicie sessão novamente. |
+| <span class="ci-msg">Demasiados códigos errados. Aguarde 15 minutos e inicie sessão novamente.</span> | 5 códigos errados ou verificações de chave de acesso falhadas no segundo passo em 15 minutos. | Aguarde 15 minutos; verifique o relógio do telemóvel no caso dos códigos da aplicação de autenticação; ou use um código de recuperação. |
+| Uma página de erro *Ocorreu um erro* com <span class="ci-ui">Ocorreu um erro inesperado.</span> e um identificador do pedido, logo após selecionar Iniciar sessão | Demasiadas tentativas a partir do seu endereço (HTTP 429), ou o formulário era demasiado antigo (o respetivo token de segurança expirou, HTTP 400). | Aguarde até 5 minutos; volte a carregar a página de início de sessão antes de tentar novamente. Consulte [Demasiadas tentativas](#too-many-attempts). |
+| A página volta a carregar, sem mensagem, e regressa à página de início de sessão | O navegador não guardou o cookie de início de sessão. | Consulte [Sessão iniciada, mas regressa à página de início de sessão](#signed-in-but-sent-back-to-the-sign-in-page). |
+| <span class="ci-ui">Acesso negado</span>: <span class="ci-ui">Não tem permissão para abrir esta página.</span> | Tem sessão iniciada, mas a sua função não permite aceder a esta página (por exemplo, uma página de administração para um Leitor). | Peça a um administrador a função ou a permissão do projeto. <span class="ci-ui">Voltar à vista geral</span> permite regressar. |
+
+## Conta bloqueada {#locked-out}
+
+| Regra | Valor |
+|---|---|
+| Palavras-passe erradas antes do bloqueio | 5 consecutivas (um início de sessão bem-sucedido repõe a contagem) |
+| Duração do bloqueio | 15 minutos |
+| Configurável | não (fixo) |
+| Exceção | Um início de sessão diretamente na própria máquina em modo Local (`http://127.0.0.1:5184`, `localhost`, sem proxy) nunca é bloqueado. Através do mapeamento de portas do Docker, de um proxy inverso ou a partir de outro computador, está sujeito a bloqueio. |
+
+Enquanto uma conta está bloqueada, as sessões abertas no navegador terminam no prazo de cerca de um minuto e os seus tokens OAuth (clientes MCP remotos) são
+recusados. As suas chaves de API continuam a funcionar.
+
+**Desbloquear.** A lista de contas em **Administração → Utilizadores e acesso** apresenta o estado <span class="ci-ui">Bloqueado</span> e, para
+os administradores, o botão <span class="ci-ui">Desbloquear</span> na linha da conta: termina o bloqueio e repõe a contagem de inícios de sessão
+falhados sem alterar a palavra-passe nem terminar sessões, e confirma com <span class="ci-ui">… foi desbloqueado e pode voltar a iniciar
+sessão.</span> ([Desbloquear uma conta](../administration/users-and-access#unlock-an-account)). Um administrador com acesso ao servidor pode
+fazer o mesmo com a CLI:
+
+```bash
+contextindex unlock <user>
+# User '<user>' unlocked.
+```
+
+Uma reposição da palavra-passe (na interface ou com `contextindex reset-password`) também desbloqueia a conta (consulte abaixo). Caso contrário, o bloqueio
+termina simplesmente após 15 minutos.
+
+## Repor uma palavra-passe {#reset-a-password}
+
+| Quem | Como | Efeito |
+|---|---|---|
+| O utilizador, com um código de recuperação | Página de início de sessão → <span class="ci-ui">Usar um código de recuperação</span>: nome de utilizador, um código, nova palavra-passe duas vezes | Nova palavra-passe, bloqueio terminado, todas as sessões terminam. O código fica utilizado. [Detalhes](../user-guide/signing-in#reset-with-a-recovery-code). |
+| O utilizador, por e-mail | Página de início de sessão → <span class="ci-ui">Esqueceu-se da palavra-passe?</span> (apenas enquanto o e-mail funcionar, consulte [abaixo](#forgot-password-is-missing)) | Uma ligação válida durante 30 minutos, para uma única utilização; o mesmo efeito. |
+| Um administrador, na interface | **Utilizadores e acesso**, o ícone de chave <span class="ci-ui">Repor palavra-passe</span> do utilizador: nova palavra-passe duas vezes | <span class="ci-ui">A palavra-passe de … foi reposta.</span> As sessões do utilizador terminam. Também termina um bloqueio (a lista apresenta <span class="ci-ui">Ativo</span> de imediato). O utilizador guarda novos códigos de recuperação no início de sessão seguinte. Não está disponível para contas externas (SSO). |
+| Um administrador, no servidor | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Também desbloqueia; novos códigos de recuperação no início de sessão seguinte. Não ativa uma conta desativada. |
+| O utilizador, com sessão iniciada | Perfil → <span class="ci-ui">Alterar palavra-passe</span>: <span class="ci-ui">Palavra-passe atual</span>, <span class="ci-ui">Nova palavra-passe</span>, <span class="ci-ui">Confirmar palavra-passe</span> | <span class="ci-ui">A sua palavra-passe foi alterada. As suas sessões terminam no prazo de um minuto, incluindo esta: inicie sessão novamente com a nova palavra-passe.</span> Todas as sessões da conta terminam no prazo de cerca de um minuto (a verificação de sessões), em todos os navegadores, assim como os tokens OAuth dos clientes MCP ligados; as chaves de API continuam a funcionar. |
+
+`contextindex reset-password` pede a nova palavra-passe (`New password (min. 12 characters): `) ou obtém-na da variável de
+ambiente `CONTEXTINDEX_ADMIN_PASSWORD`. Sem um terminal (um script, `docker compose exec -T`), a variável é obrigatória:
+<span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span>
+
+```bash
+contextindex reset-password admin
+# Docker:
+docker compose -f compose.release.yaml exec contextindex contextindex reset-password admin
+```
+
+:::warning[Execute a CLI com o diretório de dados e a conta do servidor]
+
+A CLI altera a base de dados do diretório de dados que utiliza. Execute-a com o mesmo utilizador que o anfitrião Web (no Windows, o conjunto de chaves está associado à
+conta), com o mesmo `ContextIndex__DataDirectory` e as mesmas variáveis da base de dados; caso contrário, altera outra instalação, possivelmente
+vazia (<span class="ci-msg">error: User not found.</span>).
+
+:::
+
+Regras da palavra-passe: pelo menos **12 caracteres**, com pelo menos **4 caracteres diferentes**; sem outras regras. Mensagens:
+
+| Mensagem | Causa |
+|---|---|
+| <span class="ci-msg">Passwords must be at least 12 characters.</span> | Demasiado curta. |
+| <span class="ci-msg">Passwords must use at least 4 different characters.</span> | Por exemplo, `abcabcabcabc`. |
+| <span class="ci-msg">As palavras-passe não coincidem.</span> | A palavra-passe e a confirmação são diferentes. |
+| <span class="ci-msg">Incorrect password.</span> | Alterar palavra-passe: a palavra-passe atual está errada. |
+| <span class="ci-msg">Demasiadas palavras-passe atuais erradas. Tente novamente dentro de 15 minutos.</span> | Alterar palavra-passe: 5 palavras-passe atuais erradas em 15 minutos. |
+
+**Ninguém sabe uma palavra-passe de administrador.** No servidor: `contextindex reset-password <administrator>`. A própria interface
+impede a perda do último administrador (<span class="ci-msg">É necessário, pelo menos, um administrador ativado.</span>,
+<span class="ci-msg">Não pode desativar nem despromover a sua própria conta.</span>). `contextindex setup-admin` só funciona enquanto não existir
+nenhum utilizador (<span class="ci-msg">error: An administrator already exists.</span>).
+
+## A opção «Esqueceu-se da palavra-passe?» não aparece {#forgot-password-is-missing}
+
+A ligação só aparece enquanto o e-mail funcionar: o canal de e-mail está ativado com um servidor e um remetente, <span class="ci-ui">Reposição da palavra-passe por
+e-mail</span> está ativada, a última mensagem de teste com as definições **atuais** foi enviada com êxito e existe um endereço público conhecido para a ligação. Uma
+alteração de uma definição SMTP ou da palavra-passe fica por testar. Os administradores veem o motivo em
+[Utilizadores e acesso](../administration/users-and-access#password-reset-by-e-mail-is-not-available) e corrigem-no em
+[Notificações → E-mail](../administration/notifications#password-reset-by-e-mail) (e depois <span class="ci-ui">Enviar e-mail de teste</span>).
+Entretanto, os utilizadores usam um código de recuperação.
+
+**A ligação foi enviada, mas não chegou nada.** Só as contas locais ativadas com um endereço de e-mail recebem uma ligação, no máximo 3 por hora; a resposta
+na página é a mesma em qualquer caso. Verifique a pasta de spam, o endereço de e-mail da conta e a entrada do registo de auditoria
+`user.password-reset-requested` (enviado, não enviado, limitado). Uma ligação expirada ou utilizada apresenta <span class="ci-msg">Esta ligação não é válida, já foi
+utilizada ou expirou (as ligações são válidas durante 30 minutos).</span>
+
+## Códigos de recuperação perdidos {#lost-recovery-codes}
+
+- **Ainda tem sessão iniciada algures ou sabe a palavra-passe:** Perfil → <span class="ci-ui">Códigos de recuperação</span> → <span
+  class="ci-ui">Criar novos códigos de recuperação</span> com a sua palavra-passe. Os códigos antigos deixam de funcionar.
+- **Nenhuma das opções:** peça a um administrador para repor a sua palavra-passe (guarda então novos códigos no início de sessão seguinte), ou um operador executa
+  `contextindex reset-password <user>` no servidor.
+
+## Segundo fator perdido {#lost-the-second-factor}
+
+Um telemóvel novo, uma chave de segurança perdida, um endereço de e-mail que já não funciona:
+
+1. Use um **código de recuperação** no segundo passo: <span class="ci-ui">Outras formas de confirmar</span> → <span class="ci-ui">Usar um código de
+   recuperação</span>. Depois, na secção **Segurança** do perfil, remova o método perdido e adicione um novo.
+2. Também não tem códigos: um administrador seleciona <span class="ci-ui">Repor os métodos de início de sessão</span> em
+   [Utilizadores e acesso](../administration/users-and-access#reset-sign-in-methods). Todas as chaves de acesso e todos os segundos fatores são removidos; guarda novos
+   códigos de recuperação no início de sessão seguinte e configura novamente um segundo fator, se for obrigatório.
+3. Nenhum administrador consegue iniciar sessão: no servidor, `contextindex reset-sign-in-methods <user>` ([CLI](../cli/users#reset-sign-in-methods)).
+
+## Verificação em dois passos {#two-step-verification}
+
+| Sintoma ou mensagem | Causa | Solução |
+|---|---|---|
+| <span class="ci-msg">O código não é válido. Verifique-o e tente novamente.</span> com uma aplicação de autenticação | O relógio do telemóvel está desfasado em mais de 30 segundos, ou o código já foi utilizado. | Ative a hora automática no telemóvel; aguarde pelo próximo código. |
+| <span class="ci-msg">Não foi possível enviar o código. Escolha outro método ou use um código de recuperação.</span> | O servidor de e-mail ou o fornecedor de SMS falhou. | Use outro método ou um código de recuperação; os administradores enviam um teste em Notificações ou Métodos de início de sessão. |
+| Não chega nenhum código por e-mail ou SMS | Pasta de spam; endereço ou número errado; atraso do fornecedor. Os códigos são válidos durante 10 minutos. | <span class="ci-ui">Enviar um novo código</span> após 30 segundos (no máximo 5 em 15 minutos). |
+| <span class="ci-msg">Este método não pode ser utilizado neste momento. Escolha outro ou use um código de recuperação.</span> | Um administrador deixou de permitir o método, ou o e-mail ou SMS deixou de funcionar (nenhum teste bem-sucedido com as definições atuais). | Outro método ou um código de recuperação; os administradores verificam [Métodos de início de sessão](../administration/sign-in-methods). |
+| <span class="ci-ui">Configurar a verificação em dois passos</span> aparece após a palavra-passe e não é possível abrir mais nada | Um administrador exige um segundo fator e a conta não tem nenhum (administradores: nenhum além de SMS). | Configure um ou termine sessão. |
+| A opção *Memorizar este dispositivo* desapareceu, ou o dispositivo volta a pedir confirmação | O administrador reduziu o número de dias ou desativou a opção, a palavra-passe foi reposta, um método foi removido ou o utilizador escolheu *Esquecer os dispositivos memorizados*. | Confirme novamente com o segundo fator. |
+
+## Chaves de acesso {#passkeys}
+
+| Sintoma ou mensagem | Causa | Solução |
+|---|---|---|
+| Não existe o botão <span class="ci-ui">Iniciar sessão com uma chave de acesso</span> | As chaves de acesso não são permitidas, ou o endereço não é um contexto seguro com um nome de anfitrião. | Abra o ContextIndex por HTTPS ou em `http://localhost:5184` na própria máquina. |
+| <span class="ci-msg">As chaves de acesso não funcionam com um endereço IP. Abra o ContextIndex em … para as utilizar.</span> | Aberto em `http://127.0.0.1:5184`. | Use o endereço indicado na mensagem (`http://localhost:5184`). |
+| <span class="ci-msg">As chaves de acesso precisam de HTTPS (ou http://localhost nesta máquina). Peça a um administrador que configure HTTPS.</span> | `http://` simples com um nome de anfitrião. | HTTPS através de um proxy inverso ([Métodos de início de sessão](../administration/sign-in-methods#passkeys-behind-a-reverse-proxy)). |
+| <span class="ci-msg">As chaves de acesso deste servidor pertencem a …. Abra o ContextIndex nesse endereço para as utilizar.</span> | A página foi aberta com um nome de anfitrião diferente do identificador da parte confiante. | Use o endereço indicado ou (administradores) corrija `ContextIndex:Passkeys` / `PublicBaseUrl` antes de os utilizadores registarem chaves de acesso. |
+| <span class="ci-msg">A chave de acesso não iniciou a sua sessão. Pode pertencer a outro servidor ou conta, ou foi removida. Inicie sessão com a sua palavra-passe.</span> | A chave de acesso foi removida, pertence a outra instalação ou o identificador da parte confiante foi alterado. | Inicie sessão com a palavra-passe e adicione novamente a chave de acesso. |
+| <span class="ci-msg">O pedido da chave de acesso foi fechado. Tente novamente quando estiver pronto.</span> | A caixa de diálogo do navegador foi cancelada. | Tente novamente. |
+
+## Ligações de início de sessão {#sign-in-links}
+
+| Sintoma ou mensagem | Causa | Solução |
+|---|---|---|
+| Não existe <span class="ci-ui">Enviar-me uma ligação de início de sessão por e-mail</span> | As ligações de início de sessão estão desativadas (a predefinição), o e-mail não funciona ou não existe um endereço público conhecido. | Administradores: [Métodos de início de sessão](../administration/sign-in-methods#allowed-methods). |
+| <span class="ci-msg">Esta ligação de início de sessão foi pedida noutro navegador. Abra-a no navegador onde a pediu ou peça uma nova aqui.</span> | A ligação está associada ao navegador que a pediu (por exemplo, pedida no portátil, aberta no telemóvel). | Abra-a nesse navegador ou peça uma nova ligação neste. |
+| <span class="ci-msg">Esta ligação de início de sessão não é válida: já foi utilizada, expirou ou está incompleta. Peça uma nova.</span> | Já utilizada, com mais de 15 minutos, cortada pelo cliente de e-mail ou o servidor reiniciou. | Peça uma nova ligação. |
+| Após a ligação, aparece o segundo passo | Uma ligação substitui apenas a palavra-passe. | Confirme com o segundo fator. |
+
+## Demasiadas tentativas {#too-many-attempts}
+
+Os formulários de início de sessão e de configuração partilham um limite de pedidos: **10 tentativas por cada 5 minutos por endereço de cliente**, incluindo as bem-sucedidas. O mesmo
+limite abrange os formulários de código de recuperação, «Esqueceu-se da palavra-passe?» e reposição, o segundo passo, as ligações de início de sessão e os endpoints das chaves de acesso. As tentativas adicionais
+recebem uma resposta HTTP 429 e a página de erro *Ocorreu um erro*. Aguarde até 5 minutos.
+
+Os administradores alteram o limite com `ContextIndex:RateLimiting:AuthPermitLimit` (predefinição `10`) e `ContextIndex:RateLimiting:AuthWindow`
+(predefinição `00:05:00`).
+
+:::note[Atrás de um proxy inverso, todos partilham o mesmo limite]
+
+O ContextIndex vê o endereço do proxy, a menos que este seja fidedigno. Em modo Central, inclua-o em `ContextIndex:TrustedProxies` (endereços
+IP) ou `ContextIndex:TrustedNetworks` (CIDR); caso contrário, todos os utilizadores partilham as 10 tentativas por cada 5 minutos do proxy, e um bloqueio ou
+limite de pedidos que afete um utilizador afeta todos.
+
+:::
+
+## Sessão iniciada, mas regressa à página de início de sessão {#signed-in-but-sent-back-to-the-sign-in-page}
+
+| Causa | Explicação | Solução |
+|---|---|---|
+| Modo Central com `http://` simples | Em modo Central, o cookie de início de sessão só é enviado por HTTPS. Por HTTP, o navegador descarta-o e todas as páginas pedem para iniciar sessão novamente, sem mensagem. | Use HTTPS (um proxy inverso). Apenas quando o proxy termina TLS e comunica com o ContextIndex por HTTP simples: `ContextIndex:AllowInsecureHttp=true`. O registo do servidor avisa no arranque: `Central mode is serving plain HTTP on a non-loopback address. …` |
+| O proxy não é fidedigno | O ContextIndex não vê que o pedido original usou HTTPS. | Defina `ContextIndex:TrustedProxies` ou `TrustedNetworks` e permita que o proxy envie `X-Forwarded-Proto`. |
+| Cookies bloqueados | O navegador ou uma extensão bloqueia os cookies deste site. | Permita os cookies para o endereço do ContextIndex. |
+| O conjunto de chaves foi alterado | Os cookies são encriptados com o conjunto de chaves em `<data>/keys`. Um conjunto de chaves perdido ou substituído, outro diretório de dados, um volume Docker em falta, outra conta Windows ou um certificado alterado torna todos os cookies inválidos. | Inicie sessão novamente. Guarde o conjunto de chaves com as suas cópias de segurança e execute o ContextIndex com a mesma conta. |
+
+## Sessão terminada inesperadamente {#signed-out-unexpectedly}
+
+A sua sessão termina (no prazo de cerca de um minuto, as sessões são verificadas a cada minuto) quando:
+
+- um administrador desativou a sua conta, alterou a sua função, repôs a sua palavra-passe ou guardou qualquer alteração na caixa de diálogo do seu utilizador;
+- alterou a sua própria palavra-passe (todas as sessões da sua conta terminam, incluindo aquela em que a alterou; inicie sessão novamente com a nova
+  palavra-passe);
+- a sua conta foi bloqueada;
+- esteve inativo durante 8 horas (o início de sessão é renovado enquanto trabalha);
+- com o início de sessão da empresa: 24 horas após o início de sessão, mesmo enquanto trabalha (`ContextIndex:Oidc:MaxSessionLifetime`);
+- o conjunto de chaves do servidor foi alterado (consulte acima).
+
+Os formulários que estavam abertos noutro separador falham então uma vez; volte a carregar a página.
+
+## *400 Bad Request* ou *Invalid Hostname* {#400-bad-request-or-invalid-hostname}
+
+Em **modo Local**, o ContextIndex aceita apenas os nomes de anfitrião `localhost`, `127.0.0.1` e `[::1]` (proteção contra DNS rebinding).
+Abri-lo como `http://mypc:5184` ou através de outro nome resulta em HTTP 400. Use `http://127.0.0.1:5184` ou defina `AllowedHosts` com os
+nomes que utiliza (`localhost;127.0.0.1;mypc.lan`). Em modo Central, defina `AllowedHosts` com o nome público.
+
+## Início de sessão da empresa (OIDC) {#company-sign-in-oidc}
+
+O início de sessão único é configurado por um administrador na secção `ContextIndex:Oidc` (consulte
+[Início de sessão único](../administration/single-sign-on)). Qualquer falha termina na página de início de sessão com
+<span class="ci-msg">O início de sessão externo falhou ou não é permitido.</span> O motivo encontra-se no registo de auditoria (**Administração → Segurança e
+auditoria**) e no registo do servidor:
+
+| Ação de auditoria e detalhe | Causa | Solução |
+|---|---|---|
+| `login.external-denied`, "the identity provider returned access_denied" | O utilizador cancelou ou o fornecedor de identidade recusou o utilizador (não está atribuído à aplicação). | Atribua o utilizador à aplicação no fornecedor de identidade. |
+| `login.external-failed` (registo: `External sign-in failed`) | Um erro do fornecedor de identidade ou do protocolo: um segredo de cliente incorreto, um URI de redirecionamento que o fornecedor desconhece, uma tentativa de início de sessão expirada ou reutilizada, ou o fornecedor inacessível a partir do servidor. | Verifique `Authority`, `ClientId`, `ClientSecret`; registe `https://<host>/signin-oidc` como URI de redirecionamento; certifique-se de que o servidor consegue aceder ao fornecedor por HTTPS. Atrás de um proxy, o URI de redirecionamento é construído a partir do anfitrião e do esquema reencaminhados: configure o proxy como fidedigno (`TrustedProxies`). |
+| `login.external-rejected`, "auto-provisioning disabled" | O utilizador ainda não tem uma conta ContextIndex e `AutoProvisionUsers` é `false`. | Permita que o utilizador inicie sessão uma vez com o aprovisionamento automático ativado ou ative-o. |
+| `login.external-rejected`, "user disabled" | A conta existe, mas está desativada no ContextIndex. | Ative-a em Utilizadores e acesso. |
+| Sem entrada de auditoria | O fornecedor de identidade não enviou nenhuma declaração de sujeito (`sub`). | Configure o fornecedor para enviar `sub` (padrão no OpenID Connect). |
+| Registo: `External user provisioning failed: …` | Não foi possível criar a conta. | Leia a linha do registo. |
+
+Outros factos que explicam comportamentos inesperados:
+
+- **As contas estão vinculadas ao emissor e ao sujeito**, nunca ao nome de utilizador ou ao endereço de e-mail. Alterar `Authority` (outro inquilino ou
+  domínio) cria novas contas; as contas locais nunca são associadas a contas SSO.
+- **A função é definida a partir dos grupos em cada início de sessão**: Administrador se um grupo estiver em `AdministratorGroups`, caso contrário Responsável de manutenção se um
+  estiver em `MaintainerGroups`, caso contrário Leitor. Uma função definida manualmente no ContextIndex é substituída no início de sessão seguinte. Os grupos provêm da
+  declaração indicada em `GroupsClaim` (predefinição: `groups`); solicite o âmbito que a fornece.
+- **Terminar a sessão no ContextIndex não termina a sessão no fornecedor de identidade.** O início de sessão da empresa seguinte pode ser bem-sucedido sem pedir
+  uma palavra-passe.
+- **Erro de arranque** `ContextIndex:Oidc requires Authority and ClientId when enabled.`: complete a configuração.
+
+## A configuração inicial {#the-first-run-setup}
+
+| Mensagem ou sintoma | Solução |
+|---|---|
+| <span class="ci-msg">O token de configuração é inválido.</span> | Qualquer configuração requer o token de utilização única, mesmo na própria máquina. Copie o token **mais recente** da mensagem de destaque na consola ou do registo (`ContextIndex has no users yet. First-run setup token: …`); pedir um novo token substitui o anterior. |
+| <span class="ci-msg">O token de configuração expirou. Peça um novo e introduza-o.</span> | Os tokens são válidos durante 30 minutos. Selecione <span class="ci-ui">Pedir um novo token</span> (o novo aparece na consola e no registo) ou execute `contextindex setup-token --new` no servidor com a conta que o executa. |
+| Sem token no registo | Consulte o local onde o servidor escreve: o terminal, `journalctl -u contextindex`, o Registo de Eventos do Windows (*Application*, origem `ContextIndex`), `docker logs`. Ou emita um com `contextindex setup-token --new`. [O token de configuração](../getting-started/first-run-setup#the-setup-token). |
+| A página de início de sessão abre em vez da configuração | Já existe um administrador (criado noutro separador ou com `contextindex setup-admin`). Inicie sessão ou reponha a palavra-passe com a CLI. |
+| A configuração aparece novamente apesar de ter criado um administrador | O ContextIndex está agora a utilizar outro diretório de dados ou outra base de dados (outra conta, outro `ContextIndex__DataDirectory`, um novo volume Docker). Volte a configurá-lo para utilizar o original. |
+
+Todos os campos e mensagens da configuração: [Configuração inicial](../getting-started/first-run-setup#messages-and-solutions).
+
+## As chaves de API e os clientes MCP são recusados {#api-keys-and-mcp-clients-are-refused}
+
+Os agentes e os scripts não utilizam a página de início de sessão; enviam uma chave de API ou um token OAuth. Os respetivos erros:
+
+| Resposta | Causa | Solução |
+|---|---|---|
+| `401` *Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.* | Não há chave, a chave é inválida, expirou ou foi revogada, ou o proprietário da chave está desativado. | Crie uma nova chave em **Programadores → Acesso à API**; envie-a como `Authorization: Bearer cix_…` ou `X-Api-Key: cix_…`. |
+| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | As chaves de API só permitem leitura; os endpoints de gestão requerem uma sessão de navegador ou outra função. | Utilize a interface web para fazer alterações ou peça a permissão. |
+| `401` em `/mcp` com `WWW-Authenticate: Bearer resource_metadata="…"` | O cliente MCP não enviou credenciais. Os clientes com suporte para OAuth iniciam o início de sessão a partir daqui. | Configure um cabeçalho de chave de API ou permita que o cliente inicie sessão através de OAuth. |
+| `invalid_token`: *The access token is invalid, expired or revoked.* | O token OAuth expirou (1 hora) ou foi revogado: a palavra-passe do utilizador foi alterada, a função foi alterada ou a conta foi desativada ou bloqueada. | Permita que o cliente inicie sessão novamente. |
+| `429` *Too many requests. Wait before retrying.* | O limite por chave (240 pedidos por minuto por predefinição). | Reduza a frequência dos pedidos ou aumente `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |
+
+O servidor MCP local (`contextindex mcp`) não precisa de chave: lê diretamente o diretório de dados. Os seus problemas estão listados em
+[Atualização → Mensagens](../installation/upgrading#messages).
+
+## Páginas relacionadas {#related-pages}
+
+- [Utilizadores e acesso](../administration/users-and-access)
+- [Início de sessão único](../administration/single-sign-on)
+- [contextindex reset-password e unlock](../cli/users)
+- [Início de sessão e segurança da conta](../user-guide/signing-in)
+- [Recuperação da palavra-passe](../administration/password-recovery) e [Métodos de início de sessão](../administration/sign-in-methods)
+- [Configuração inicial](../getting-started/first-run-setup)
