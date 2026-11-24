@@ -15,7 +15,7 @@ public sealed class OnnxAccelerationTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    /// <summary>True when this build contains the DirectML execution provider (Windows build with -p:ContextIndexDirectML=true).</summary>
+    /// <summary>True when this build contains the DirectML execution provider (a Windows build, unless made with -p:ContextIndexDirectML=false).</summary>
     private static bool DirectMLBuild => OrtEnv.Instance().GetAvailableProviders().Contains("DmlExecutionProvider");
 
     [Theory]
@@ -184,7 +184,7 @@ public sealed class OnnxAccelerationTests
     /// <summary>
     /// Measures passage throughput of the installed catalog models on the CPU and on every GPU (chunks of the repository's docs, 1,000
     /// characters each). Opt-in: CONTEXTINDEX_TEST_MEASURE_HARDWARE=1 and CONTEXTINDEX_TEST_MODELS_ROOT (the data directory's models folder).
-    /// Run it once with the CPU build and once with -p:ContextIndexDirectML=true to compare the ONNX Runtime builds.
+    /// Run it once with the DirectML build (the default on Windows) and once with -p:ContextIndexDirectML=false to compare the ONNX Runtime builds.
     /// </summary>
     [Fact]
     public async Task Measure_cpu_and_gpu_throughput()
