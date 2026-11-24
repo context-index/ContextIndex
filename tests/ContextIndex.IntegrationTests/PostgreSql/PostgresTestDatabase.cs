@@ -34,12 +34,7 @@ public sealed class PostgresTestDatabase : IAsyncLifetime
     {
         if (ServerConnectionString is not { } server) return;
         databaseName = "ci_test_" + Guid.NewGuid().ToString("N")[..12];
-        await using (var admin = new NpgsqlConnection(server))
-        {
-            await admin.OpenAsync(TestContext.Current.CancellationToken);
-            await using var create = new NpgsqlCommand($"CREATE DATABASE \"{databaseName}\"", admin);
-            await create.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
-        }
+        await PostgresTestServer.CreateDatabaseAsync(server, databaseName, TestContext.Current.CancellationToken);
         ConnectionString = new NpgsqlConnectionStringBuilder(server) { Database = databaseName }.ToString();
 
         await using var db = CreateDbContext();
@@ -67,11 +62,7 @@ public sealed class PostgresTestDatabase : IAsyncLifetime
     public async ValueTask DisposeAsync()
     {
         if (databaseName is null || ServerConnectionString is not { } server) return;
-        NpgsqlConnection.ClearAllPools();
-        await using var admin = new NpgsqlConnection(server);
-        await admin.OpenAsync(CancellationToken.None);
-        await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{databaseName}\" WITH (FORCE)", admin);
-        await drop.ExecuteNonQueryAsync(CancellationToken.None);
+        await PostgresTestServer.DropDatabaseAsync(server, databaseName, ConnectionString);
     }
 }
 

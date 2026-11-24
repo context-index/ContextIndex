@@ -101,6 +101,10 @@ jobs:
             export CONTEXTINDEX_TEST_POSTGRES_ADMIN="Host=127.0.0.1;Port=55433;Database=postgres;Username=postgres;Password=ci-only-password"
           fi
           dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
+      # The server side of PostgreSQL failures (connection limits, crashes, slow checkpoints); only the failed step's log is at hand otherwise.
+      - name: PostgreSQL service log
+        if: failure() && matrix.os == 'ubuntu-latest'
+        run: docker logs --tail 300 "${{ job.services.postgres.id }}" 2>&1 || true
       - name: Blazor component tests
         run: dotnet test --project tests/ContextIndex.Web.Tests -c Release --no-build
       # Chromium is cached per runner OS, architecture and Playwright version (playwright install skips a browser that is present; the
