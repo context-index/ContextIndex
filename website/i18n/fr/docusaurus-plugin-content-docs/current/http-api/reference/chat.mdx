@@ -1,6 +1,6 @@
 ---
 title: Chat
-description: Les points de terminaison Chat de la HTTP API de ContextIndex avec les accès, les paramètres, les corps des requêtes et des réponses, les codes de statut et des exemples curl.
+description: Les points de terminaison Chat de l'API HTTP de ContextIndex avec les accès, les paramètres, les corps des requêtes et des réponses, les codes de statut et des exemples curl.
 toc_max_heading_level: 2
 ---
 
@@ -28,16 +28,16 @@ Pour savoir comment lire cette page et les exemples `curl` : [Référence de l'
 | [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Arrêtez la réponse en cours de génération (la réponse partielle est enregistrée avec le statut stopped). | Session |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Marquez la conversation comme vue : sa dernière réponse n'est plus considérée comme non vue (la liste des conversations et le badge du chat sont mis à jour en conséquence). | Session |
 | [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | Les notes de mémoire de la conversation (Markdown) et une indication précisant si elles sont transmises au modèle. | Session |
-| [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | Activez ou désactivez la mémoire de la conversation et/ou remplacez son contenu Markdown (un texte vide l'efface). Les valeurs ressemblant à des secrets sont remplacées avant l'enregistrement (redacted=true dans la réponse) ; 20,000 caractères au maximum. | Session |
+| [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | Activez ou désactivez la mémoire de la conversation et/ou remplacez son contenu Markdown (un texte vide l'efface). Les valeurs ressemblant à des secrets sont remplacées avant l'enregistrement (redacted=true dans la réponse) ; 20 000 caractères au maximum. | Session |
 | [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | Exportez la mémoire de la conversation sous forme de fichier Markdown. | Session |
 | [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Acceptez la note qu'une réponse propose d'ajouter à la mémoire (après une question comme « souvenez-vous que ... ») : elle est ajoutée et la mémoire est activée. | Session |
 | [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | Rejetez une note de mémoire proposée (rien n'est enregistré). | Session |
 | [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Autorisez (allow=true ; projectIds : certains des projets répertoriés, null ou vide = tous les projets accessibles en lecture ; once=true : pour cette réponse uniquement, sans mémorisation) ou refusez une demande d'accès en attente ('consent-required'). L'autorisation entraîne une nouvelle vérification des autorisations et fait passer la conversation à « Mes projets » avec ce périmètre (une autorisation ponctuelle laisse le périmètre de la conversation inchangé) ; demandez ensuite une nouvelle réponse à la question avec consentMessageId sur POST .../messages. | Session |
 | [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | Évaluez une réponse comme utile ('up') ou inutile ('down') ; une valeur vide retire l'évaluation. | Session |
 | [`GET /api/v1/chat/memory`](#get-chat-memory) | La mémoire de l'appelant pour toutes les conversations (utilisée uniquement lorsqu'un administrateur autorise la mémoire utilisateur). | Session |
-| [`PUT /api/v1/chat/memory`](#put-chat-memory) | Activez ou désactivez la mémoire de l'appelant pour toutes les conversations et/ou remplacez son contenu Markdown (secrets masqués, 20,000 caractères au maximum). | Session |
+| [`PUT /api/v1/chat/memory`](#put-chat-memory) | Activez ou désactivez la mémoire de l'appelant pour toutes les conversations et/ou remplacez son contenu Markdown (secrets masqués, 20 000 caractères au maximum). | Session |
 | [`GET /api/v1/chat/memory.md`](#get-chat-memory-md) | Exportez la mémoire de l'appelant pour toutes les conversations sous forme de fichier Markdown. | Session |
-| [`GET /api/v1/chat/usage`](#get-chat-usage) | L'utilisation du chat par l'appelant lui-même (conversations, questions, tokens, tokens par seconde, latence, erreurs, évaluations, appels d'outils, recherches web) par modèle et par jour. | Session |
+| [`GET /api/v1/chat/usage`](#get-chat-usage) | L'utilisation du chat par l'appelant lui-même (conversations, questions, jetons, jetons par seconde, latence, erreurs, évaluations, appels d'outils, recherches web) par modèle et par jour. | Session |
 | [`GET /api/v1/chat/usage.csv`](#get-chat-usage-csv) | L'utilisation du chat par l'appelant lui-même, par jour et par modèle, au format CSV (sans le texte des questions ni des réponses). | Session |
 
 ## `GET /api/v1/chat/status` {#get-chat-status}
@@ -514,7 +514,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/chat/conversations/{id}/memory` {#put-chat-conversations-id-memory}
 
-Activez ou désactivez la mémoire de la conversation et/ou remplacez son contenu Markdown (un texte vide l'efface). Les valeurs ressemblant à des secrets sont remplacées avant l'enregistrement (redacted=true dans la réponse) ; 20,000 caractères au maximum.
+Activez ou désactivez la mémoire de la conversation et/ou remplacez son contenu Markdown (un texte vide l'efface). Les valeurs ressemblant à des secrets sont remplacées avant l'enregistrement (redacted=true dans la réponse) ; 20 000 caractères au maximum.
 
 | | |
 |---|---|
@@ -825,7 +825,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/chat/memory` {#put-chat-memory}
 
-Activez ou désactivez la mémoire de l'appelant pour toutes les conversations et/ou remplacez son contenu Markdown (expurgé, limité à 20,000 caractères).
+Activez ou désactivez la mémoire de l'appelant pour toutes les conversations et/ou remplacez son contenu Markdown (expurgé, limité à 20 000 caractères).
 
 | | |
 |---|---|

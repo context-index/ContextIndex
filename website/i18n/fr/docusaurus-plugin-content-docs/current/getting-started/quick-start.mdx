@@ -6,7 +6,7 @@ description: "Du téléchargement à la première recherche et à la connexion d
 import Screenshot from '@site/src/components/Screenshot';
 
 Cette page présente le chemin le plus court : l'archive de version sur votre propre machine, SQLite et le mode Local. Les étapes prennent environ cinq minutes ;
-l'indexation prend plus de temps pour les dépôts volumineux (quelques secondes pour un petit dépôt, environ trois minutes pour un dépôt de 6,000 fichiers).
+l'indexation prend plus de temps pour les dépôts volumineux (quelques secondes pour un petit dépôt, environ trois minutes pour un dépôt de 6 000 fichiers).
 Pour Docker, consultez [Docker et Docker Compose](../installation/docker) ; pour tous les détails propres à une plateforme, consultez [Installation](../installation/).
 
 ## 1. Télécharger {#1-download}
@@ -57,7 +57,7 @@ xattr -dr com.apple.quarantine ~/Applications/contextindex-<version>-osx-arm64
 ~/Applications/contextindex-<version>-osx-arm64/web/ContextIndex.Web
 ```
 
-Sur Linux, installez `libgomp1` une seule fois si vous souhaitez utiliser le chat IA local par la suite (`sudo apt install libgomp1`).
+Sous Linux, installez `libgomp1` une seule fois si vous souhaitez utiliser le chat IA local par la suite (`sudo apt install libgomp1`).
 
 Le terminal indique où les données sont stockées et sur quelle adresse le serveur écoute :
 
@@ -112,7 +112,7 @@ Tous les champs et messages de cette page : [Configuration au premier démarrag
 La recherche par mots-clés fonctionne sans modèle. Pour la recherche sémantique et hybride, téléchargez une seule fois le modèle d'embedding par défaut :
 
 1. Ouvrez **IA → Modèles et embeddings** dans la navigation.
-2. Dans le catalogue de modèles, sélectionnez <span class="ci-ui">Télécharger</span> pour **multilingual-e5-small** (environ 135 MB ; le fichier est vérifié
+2. Dans le catalogue de modèles, sélectionnez <span class="ci-ui">Télécharger</span> pour **multilingual-e5-small** (environ 135 Mo ; le fichier est vérifié
    par SHA-256).
 
 Faites-le avant de lancer l'indexation : les embeddings des projets indexés après le téléchargement sont générés immédiatement. Pour les projets indexés auparavant,
@@ -150,7 +150,7 @@ Votre agent de programmation démarre lui-même le serveur MCP local de ContextI
 pas besoin d'être en cours d'exécution pour cela, mais il maintient l'index à jour.
 
 Ouvrez **Développeurs → Intégrations et MCP**. L'onglet <span class="ci-ui">Local · stdio</span> affiche des extraits prêts à l'emploi avec le chemin de
-votre répertoire de données. Utilisez le **chemin absolu** de `cli/contextindex` (`cli\contextindex.exe` sur Windows) dans le dossier que vous avez extrait.
+votre répertoire de données. Utilisez le **chemin absolu** de `cli/contextindex` (`cli\contextindex.exe` sous Windows) dans le dossier que vous avez extrait.
 
 **Claude Code :**
 

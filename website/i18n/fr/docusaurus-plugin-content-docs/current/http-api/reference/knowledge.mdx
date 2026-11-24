@@ -1,12 +1,12 @@
 ---
 title: Connaissances
-description: Les points de terminaison Knowledge de l'HTTP API de ContextIndex avec les accès, les paramètres, les corps des requêtes et des réponses, les codes de statut et des exemples curl.
+description: Les points de terminaison Knowledge de l'API HTTP de ContextIndex avec les accès, les paramètres, les corps des requêtes et des réponses, les codes de statut et des exemples curl.
 toc_max_heading_level: 2
 ---
 
 Accès en lecture seule aux connaissances indexées : recherche, documents, hiérarchie de la documentation, entités, détails des tables, traces de dépendances,
 analyse d'impact, diagrammes Mermaid, projets et état de leur indexation. Ces points de terminaison acceptent les clés d'API et les jetons d'accès OAuth ainsi que
-la session du navigateur ; les scripts, les tâches CI et d'autres outils les utilisent. Exemples pratiques : [HTTP API](../../http-api#examples). Les mêmes
+la session du navigateur ; les scripts, les tâches CI et d'autres outils les utilisent. Exemples pratiques : [API HTTP](../../http-api#examples). Les mêmes
 fonctionnalités dans l'interface web : [Recherche](../../user-guide/search), [Explorateur de connaissances](../../user-guide/knowledge-explorer) et
 [Analyse d'impact](../../user-guide/impact-analysis).
 
@@ -54,7 +54,7 @@ Mode hybride par défaut, 10 résultats par page (maximum 50). Pour chaque proje
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé à partir de cette branche Git (les faits sont pris en compte lorsqu'au moins un document de preuve provient de cette branche). |
 | `pathPrefix` | requête | chaîne | non |  | Uniquement les documents dont le chemin (source/relative/path) commence par ce préfixe. |
 | `includeLinked` | requête | booléen | non | `false` | Recherchez également dans les projets liés aux projets demandés (dépendances documentées entre projets). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de dossiers source approuvés (gérés de manière centralisée) ; les copies de travail locales sont ignorées. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de dossiers sources approuvés (gérés de manière centralisée) ; les copies de travail locales sont ignorées. |
 | `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de contenu Git ayant fait l'objet d'un commit ; les modifications non commitées des copies de travail sont ignorées. |
 | `page` | requête | entier (int32) | non | `1` | Page de résultats, à partir de 1.<br/>Plage : de 1 à la limite du serveur. |
 | `pageSize` | requête | entier (int32) | non | `10` | Résultats par page (10 par défaut, au maximum 50 par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures sont ramenées à cette limite.<br/>Plage : de 1 à 50. |
@@ -256,7 +256,7 @@ branch, approvedOnly et committedOnly ne conservent que les entités ayant au mo
 | `page` | requête | entier (int32) | non | `1` | Page de résultats, à partir de 1.<br/>Plage : de 1 à la limite du serveur. |
 | `pageSize` | requête | entier (int32) | non | `25` | Entités par page.<br/>Plage : de 1 à 100. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé à partir de cette branche Git (les faits sont pris en compte lorsqu'au moins un document de preuve provient de cette branche). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de dossiers source approuvés (gérés de manière centralisée) ; les copies de travail locales sont ignorées. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de dossiers sources approuvés (gérés de manière centralisée) ; les copies de travail locales sont ignorées. |
 | `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de contenu Git ayant fait l'objet d'un commit ; les modifications non commitées des copies de travail sont ignorées. |
 
 **Réponses**
@@ -298,7 +298,7 @@ Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertai
 | `includeInferred` | requête | booléen | non | `false` | Utilisez également les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
 | `limit` | requête | entier (int32) | non | `50` | Nombre maximal de relations par direction.<br/>Plage : de 1 à la limite du serveur. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé à partir de cette branche Git (les faits sont pris en compte lorsqu'au moins un document de preuve provient de cette branche). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de dossiers source approuvés (gérés de manière centralisée) ; les copies de travail locales sont ignorées. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de dossiers sources approuvés (gérés de manière centralisée) ; les copies de travail locales sont ignorées. |
 | `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de contenu Git ayant fait l'objet d'un commit ; les modifications non commitées des copies de travail sont ignorées. |
 | `minimumCertainty` | requête | chaîne, parmi `verified`, `documented`, `inferred` | non | `documented` | Niveau minimal de certitude des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified` : Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented` : Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred` : Également les faits déduits (conventions de nommage, heuristiques) ; prévaut sur includeInferred. |
 
@@ -338,11 +338,11 @@ Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertai
 |---|---|---|---|---|---|
 | `name` | chemin | chaîne | oui |  | Nom de la table ou de la vue, éventuellement avec le schéma. |
 | `project` | requête | tableau de chaînes | non |  | Identifiant du projet (slug en minuscules). Répétez le paramètre pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous êtes autorisé à lire. |
-| `includeInferred` | requête | booléen | non | `false` | Utilisez également les faits inférés (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
+| `includeInferred` | requête | booléen | non | `false` | Utilisez également les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé à partir de cette branche Git (les faits sont retenus lorsqu'au moins un document de preuve provient de la branche). |
 | `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de dossiers sources approuvés (gérés de manière centralisée) ; les copies de travail locales sont ignorées. |
 | `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `minimumCertainty` | requête | chaîne, parmi `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified` : Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented` : Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred` : Également les faits inférés (conventions de nommage, heuristiques) ; prévaut sur includeInferred. |
+| `minimumCertainty` | requête | chaîne, parmi `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified` : Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented` : Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred` : Également les faits déduits (conventions de nommage, heuristiques) ; prévaut sur includeInferred. |
 
 **Réponses**
 
@@ -382,14 +382,14 @@ Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertai
 | `direction` | requête | chaîne, parmi `downstream`, `upstream`, `both` | non | `downstream` | Sens dans lequel parcourir les relations.<br/>Valeurs autorisées :<br/>- `downstream` : Ce dont dépend l'entité (appels, lectures, références).<br/>- `upstream` : Ce qui dépend de l'entité (appelants, lecteurs).<br/>- `both` : Les deux sens. |
 | `depth` | requête | entier (int32) | non |  | Nombre de niveaux de relations à suivre depuis le point de départ (par défaut 3 pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures sont ramenées à cette limite.<br/>Plage : de 1 à 8. |
 | `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez le paramètre), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls` : Appels de méthodes<br/>- `reads` : Lectures de tables ou de vues<br/>- `writes` : Écritures dans des tables<br/>- `references` : Références à des types et à des symboles<br/>- `foreign_key` : Clés étrangères entre tables<br/>- `depends_on` : Dépendances déclarées |
-| `includeInferred` | requête | booléen | non | `false` | Utilisez également les faits inférés (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
+| `includeInferred` | requête | booléen | non | `false` | Utilisez également les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
 | `includeUnresolved` | requête | booléen | non | `false` | Suivez également les relations dont la cible n'a pas pu être résolue en une entité. |
 | `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures sont ramenées à cette limite.<br/>Plage : de 1 à 1000. |
 | `project` | requête | tableau de chaînes | non |  | Identifiant du projet (slug en minuscules). Répétez le paramètre pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous êtes autorisé à lire. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé à partir de cette branche Git (les faits sont retenus lorsqu'au moins un document de preuve provient de la branche). |
 | `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de dossiers sources approuvés (gérés de manière centralisée) ; les copies de travail locales sont ignorées. |
 | `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `minimumCertainty` | requête | chaîne, parmi `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified` : Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented` : Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred` : Également les faits inférés (conventions de nommage, heuristiques) ; prévaut sur includeInferred. |
+| `minimumCertainty` | requête | chaîne, parmi `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified` : Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented` : Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred` : Également les faits déduits (conventions de nommage, heuristiques) ; prévaut sur includeInferred. |
 
 **Réponses**
 
@@ -427,14 +427,14 @@ Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertai
 |---|---|---|---|---|---|
 | `key` | requête | chaîne | oui |  | Clé de l'entité (key dans les résultats de /entities, par exemple table:sales.orders) ou nom d'entité non ambigu. |
 | `depth` | requête | entier (int32) | non |  | Nombre de niveaux de relations à suivre depuis le point de départ (par défaut 3 pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures sont ramenées à cette limite.<br/>Plage : de 1 à 8. |
-| `includeInferred` | requête | booléen | non | `false` | Utilisez également les faits inférés (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
+| `includeInferred` | requête | booléen | non | `false` | Utilisez également les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
 | `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures sont ramenées à cette limite.<br/>Plage : de 1 à 1000. |
 | `diagram` | requête | booléen | non | `false` | Renvoyez également un diagramme Mermaid de l'impact. |
 | `project` | requête | tableau de chaînes | non |  | Identifiant du projet (slug en minuscules). Répétez le paramètre pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous êtes autorisé à lire. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé à partir de cette branche Git (les faits sont retenus lorsqu'au moins un document de preuve provient de la branche). |
 | `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de dossiers sources approuvés (gérés de manière centralisée) ; les copies de travail locales sont ignorées. |
 | `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `minimumCertainty` | requête | chaîne, parmi `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified` : Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented` : Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred` : Également les faits inférés (conventions de nommage, heuristiques) ; prévaut sur includeInferred. |
+| `minimumCertainty` | requête | chaîne, parmi `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified` : Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented` : Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred` : Également les faits déduits (conventions de nommage, heuristiques) ; prévaut sur includeInferred. |
 
 **Réponses**
 
@@ -473,12 +473,12 @@ Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertai
 | `key` | requête | chaîne | oui |  | Clé de l'entité (key dans les résultats de /entities, par exemple table:sales.orders) ou nom d'entité non ambigu. |
 | `direction` | requête | chaîne, parmi `upstream`, `downstream`, `both` | non | `upstream` | Sens dans lequel parcourir les relations.<br/>Valeurs autorisées :<br/>- `upstream` : Ce qui dépend de l'entité (par défaut).<br/>- `downstream` : Ce dont dépend l'entité.<br/>- `both` : Les deux sens. |
 | `depth` | requête | entier (int32) | non |  | Nombre de niveaux de relations à suivre depuis le point de départ (par défaut 3 pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures sont ramenées à cette limite.<br/>Plage : de 1 à 8. |
-| `includeInferred` | requête | booléen | non | `false` | Utilisez également les faits inférés (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
+| `includeInferred` | requête | booléen | non | `false` | Utilisez également les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
 | `project` | requête | tableau de chaînes | non |  | Identifiant du projet (slug en minuscules). Répétez le paramètre pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous êtes autorisé à lire. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé à partir de cette branche Git (les faits sont retenus lorsqu'au moins un document de preuve provient de la branche). |
 | `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de dossiers sources approuvés (gérés de manière centralisée) ; les copies de travail locales sont ignorées. |
 | `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves provenant de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `minimumCertainty` | requête | chaîne, parmi `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified` : Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented` : Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred` : Également les faits inférés (conventions de nommage, heuristiques) ; prévaut sur includeInferred. |
+| `minimumCertainty` | requête | chaîne, parmi `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified` : Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented` : Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred` : Également les faits déduits (conventions de nommage, heuristiques) ; prévaut sur includeInferred. |
 
 **Réponses**
 

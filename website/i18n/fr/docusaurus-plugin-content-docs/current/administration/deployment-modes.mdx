@@ -79,7 +79,7 @@ Tout le reste est identique dans les deux modes : les mêmes utilisateurs, rôl
 
 :::tip[Mode Central avec SQLite]
 
-Le mode Central fonctionne avec SQLite, mais le paquet de diagnostics signale alors <span class="ci-msg">Central mode on SQLite: PostgreSQL is
+Le mode Central fonctionne avec SQLite, mais le paquet de diagnostic signale alors <span class="ci-msg">Central mode on SQLite: PostgreSQL is
 recommended for concurrent users and indexing.</span> SQLite autorise une seule exécution d'indexation à la fois ; PostgreSQL en autorise deux par défaut. Voir
 [Base de données](./database) et [PostgreSQL](../installation/postgresql).
 
@@ -140,7 +140,7 @@ s'appliquent alors au client réel, et non au proxy. Une entrée incorrecte emp�
 | <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | Le mode Central écoute sur `http://` à une adresse réseau sans `AllowInsecureHttp`. | Utilisez HTTPS, ou placez un proxy TLS devant le serveur et définissez `AllowInsecureHttp=true`. |
 | <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Le mode Central est utilisé avec le serveur OAuth activé, mais sans `PublicBaseUrl` ni liste `AllowedHosts` explicite. Les points de terminaison OAuth sont refusés. | Définissez `ContextIndex:PublicBaseUrl`. |
 
-Le [paquet de diagnostics](./monitoring#the-diagnostics-package) répertorie également les constats relatifs à la configuration, par exemple
+Le [paquet de diagnostic](./monitoring#the-diagnostics-package) répertorie également les constats relatifs à la configuration, par exemple
 <span class="ci-msg">Central mode without AllowedSourceRoots: no local source folders can be registered.</span>,
 <span class="ci-msg">AllowInsecureHttp is enabled; make sure a TLS-terminating reverse proxy is in front of the server.</span> et
 <span class="ci-msg">The OAuth server is enabled in central mode without PublicBaseUrl; metadata URLs are derived from requests.</span>

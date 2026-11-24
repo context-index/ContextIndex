@@ -98,14 +98,14 @@ Actions, qui est activé lorsque le dépôt devient public.
 - Modifications des bases de données : prévoyez des migrations pour les deux fournisseurs et l'historique enregistré ([Migrations des bases de données](./database-migrations.md)).
 - Textes de l'interface : dans `SharedResource.resx` et les huit traductions ([Localisation](./localization.md)) ; les composants de l'interface suivent le
   [système de conception](./design-system.md).
-- La version de chaque package figure dans `Directory.Packages.props` (gestion centralisée des packages) ; toute nouvelle dépendance nécessite une licence compatible et une
+- La version de chaque paquet figure dans `Directory.Packages.props` (gestion centralisée des paquets) ; toute nouvelle dépendance nécessite une licence compatible et une
   entrée dans `THIRD-PARTY-NOTICES.md`.
 - Les modifications visibles par les utilisateurs reçoivent une entrée dans `CHANGELOG.md` sous `## [Unreleased]` ([notes de version](#release-notes)).
 
 ## Gestion des versions {#versioning}
 
 ContextIndex suit [Semantic Versioning 2.0.0](https://semver.org). Une seule version décrit l'ensemble du produit : chaque assembly, l'interface
-web, l'HTTP API, les deux transports MCP, la CLI (archive et packages d'outil .NET), le package du SDK de plugins et l'image de conteneur d'une
+web, l'API HTTP, les deux transports MCP, la CLI (archive et paquets d'outil .NET), le paquet du SDK de plugins et l'image de conteneur d'une
 compilation portent la même version.
 
 | Compilation | Version | Canal | Méthode |
@@ -162,7 +162,7 @@ la cohérence de toutes ces informations.
 
 ### Numérotation des versions {#release-numbering}
 
-- **MAJOR** : modifications incompatibles de l'HTTP API, des outils MCP, de la configuration ou de l'API des plugins ; modifications nécessitant une
+- **MAJOR** : modifications incompatibles de l'API HTTP, des outils MCP, de la configuration ou de l'API des plugins ; modifications nécessitant une
   migration manuelle.
 - **MINOR** : nouvelles fonctionnalités ; de nouvelles migrations de schéma sont autorisées.
 - **PATCH** : correctifs uniquement ; une migration n'est admise que si elle corrige des problèmes de données ou de schéma.
@@ -225,8 +225,8 @@ Une exécution est lancée avec **Exécuter le workflow** dans l'onglet Actions 
    *action* `prerelease`, *version* `0.9.0-beta.2`, *commit* vide (le dernier commit de la branche) ou un commit antérieur de cette branche, et *Simulation*
    décochée. L'exécution apparaît sous le nom « Prerelease 0.9.0-beta.2 ».
 3. **L'étape test s'exécute automatiquement** : le plan ; toute la CI sur ce commit ; les archives autonomes des quatre plateformes (chacune doit
-   indiquer la version) ; le package du SDK de plugins ; les packages de l'outil .NET de la CLI (tâche *Test · CLI .NET tool packages* : créés, vérifiés par
-   `scripts/release/check-cli-tool-packages.py`, installés uniquement à partir de ces packages, puis exécutés) ; les SBOM SPDX ; l'image de conteneur (compilée, vérifiée quant à la version et à l'utilisateur non root, analysée par
+   indiquer la version) ; le paquet du SDK de plugins ; les paquets de l'outil .NET de la CLI (tâche *Test · CLI .NET tool packages* : créés, vérifiés par
+   `scripts/release/check-cli-tool-packages.py`, installés uniquement à partir de ces paquets, puis exécutés) ; les SBOM SPDX ; l'image de conteneur (compilée, vérifiée quant à la version et à l'utilisateur non root, analysée par
    Trivy ; les vulnérabilités de gravité élevée ou critique pouvant être corrigées provoquent un échec). Ensuite, `SHA256SUMS.txt` est écrit pour tous les fichiers de publication, vérifié pour s'assurer qu'il répertorie exactement
    la version complète (`scripts/release/check-checksums.py`), signé sans clé avec cosign (`SHA256SUMS.txt.sigstore.json`), puis la
    signature est immédiatement vérifiée ([Sommes de contrôle et signatures](#checksums-and-signatures)). Les fichiers, le fichier de sommes de contrôle et sa signature
@@ -294,9 +294,9 @@ sa création.
 | La section du journal des modifications n'est pas vide et commence par `### Highlights` lorsqu'elle contient des points forts | `scripts/release/changelog-notes.sh` |
 | Une version GitHub publiée n'est jamais modifiée ; le brouillon d'une exécution échouée est remplacé | `scripts/release/github-release.sh` |
 | Seule une bêta publiée dont les fichiers et l'image portent les sommes de contrôle, les signatures et la provenance de compilation de ce dépôt est promue | *Test · verify the beta* |
-| `SHA256SUMS.txt` répertorie chaque fichier avec son SHA-256, sans omission ni ajout, et la version est complète (4 archives, package du SDK, packages de l'outil CLI, un SBOM pour chacun) | `scripts/release/check-checksums.py` : à l'étape test, à nouveau dans la tâche de publication, sur les fichiers joints au brouillon avant publication (`github-release.sh`) et sur la bêta avant une promotion |
+| `SHA256SUMS.txt` répertorie chaque fichier avec son SHA-256, sans omission ni ajout, et la version est complète (4 archives, paquet du SDK, paquets de l'outil CLI, un SBOM pour chacun) | `scripts/release/check-checksums.py` : à l'étape test, à nouveau dans la tâche de publication, sur les fichiers joints au brouillon avant publication (`github-release.sh`) et sur la bêta avant une promotion |
 | `SHA256SUMS.txt` et l'image (par son empreinte) sont signés sans clé et vérifiés dans la même exécution avec l'identité que les utilisateurs vérifient ; une signature invalide fait échouer l'exécution avant toute publication | `scripts/release/sigstore.sh`, *Test · SHA256SUMS.txt and its keyless signature*, les tâches de publication |
-| Chaque programme, package et image compilé indique la version publiée | `build-artifact.sh`, les tâches du SDK et de l'image |
+| Chaque programme, paquet et image compilé indique la version publiée | `build-artifact.sh`, les tâches du SDK et de l'image |
 | Une seule publication par tag à la fois | `concurrency` du workflow et de la tâche |
 
 `scripts/release/self-test.sh` (exécuté par la CI) teste ces scripts avec un dépôt Git temporaire et un substitut de `gh` : il teste également la vérification
@@ -356,18 +356,18 @@ sans avertissement et que `[Unreleased]` commence par 3 à 10 points forts.
 | Fichier ou image | Contenu |
 |---|---|
 | `contextindex-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | `web/` (hôte web), `cli/` (CLI et MCP sur stdio), `LICENSE.md`, `THIRD-PARTY-NOTICES.md`, `README.md`, `CHANGELOG.md`, `VERSION`. Autonome (aucune installation de .NET nécessaire), sans regroupement en fichier unique. |
-| `ContextIndex.Plugins.Sdk.<version>.nupkg` | Le package du SDK de plugins (à partir du fichier ou d'un flux privé ; pas sur nuget.org). |
-| `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI sous forme d'outil .NET (commande `contextindex`) : un package de redirection et un package dépendant du framework par RID (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`), contenant uniquement les bibliothèques natives de cette plateforme (environ 32 MB chacun ; un package indépendant de la plateforme contiendrait les bibliothèques natives de toutes les plateformes, soit environ 230 MB). Aucun apphost : l'outil s'exécute avec `dotnet contextindex.dll`. Installation avec `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ([Référence de la CLI](../cli/index.md#net-tool)) ; pas sur nuget.org. |
-| `*.spdx.json` | SBOM SPDX 2.3 de chaque archive et package. |
+| `ContextIndex.Plugins.Sdk.<version>.nupkg` | Le paquet du SDK de plugins (à partir du fichier ou d'un flux privé ; pas sur nuget.org). |
+| `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI sous forme d'outil .NET (commande `contextindex`) : un paquet de redirection et un paquet dépendant du framework par RID (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`), contenant uniquement les bibliothèques natives de cette plateforme (environ 32 Mo chacun ; un paquet indépendant de la plateforme contiendrait les bibliothèques natives de toutes les plateformes, soit environ 230 Mo). Aucun apphost : l'outil s'exécute avec `dotnet contextindex.dll`. Installation avec `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ([Référence de la CLI](../cli/index.md#net-tool)) ; pas sur nuget.org. |
+| `*.spdx.json` | SBOM SPDX 2.3 de chaque archive et paquet. |
 | `SHA256SUMS.txt` | SHA-256 de chaque fichier (format `sha256sum`, trié) ; `scripts/release/check-checksums.py` vérifie qu'il répertorie exactement les fichiers joints. |
 | `SHA256SUMS.txt.sigstore.json` | La signature Sigstore sans clé de `SHA256SUMS.txt` (ensemble cosign : signature, certificat, entrée du journal de transparence). |
 | `ghcr.io/<owner>/contextindex:<version>` | linux/amd64 et linux/arm64 ; SBOM et provenance BuildKit, attestation de provenance GitHub, signature cosign par empreinte. |
 
-**La publication sur nuget.org relève d'une décision ultérieure du propriétaire.** Le SDK de plugins et les packages de l'outil CLI sont uniquement des fichiers de publication ; aucun workflow ne les pousse
+**La publication sur nuget.org relève d'une décision ultérieure du propriétaire.** Le SDK de plugins et les paquets de l'outil CLI sont uniquement des fichiers de publication ; aucun workflow ne les pousse
 vers un flux et le pipeline ne possède aucune clé d'API NuGet. Leur publication nécessiterait d'abord la décision du propriétaire, puis : la réservation du
-préfixe d'identifiant `ContextIndex.*`, une clé d'API limitée à ces identifiants de packages et stockée comme secret uniquement dans l'environnement `release`, une étape de poussée dans les
+préfixe d'identifiant `ContextIndex.*`, une clé d'API limitée à ces identifiants de paquets et stockée comme secret uniquement dans l'environnement `release`, une étape de poussée dans les
 tâches de publication (après la publication GitHub, `dotnet nuget push` des fichiers testés exactement, `--skip-duplicate`) et une vérification de politique dans
-`scripts/ci/check-workflows.py`. Les packages de la CLI sont largement en dessous de la limite de 250 MB de nuget.org, ce que `check-cli-tool-packages.py` vérifie
+`scripts/ci/check-workflows.py`. Les paquets de la CLI sont largement en dessous de la limite de 250 Mo de nuget.org, ce que `check-cli-tool-packages.py` vérifie
 également. En attendant, les utilisateurs les installent avec `--source <folder>`.
 
 Le guide utilisateur, qui couvre les commandes Windows, macOS et Linux, SmartScreen et Gatekeeper, l'outil .NET et Docker, se trouve dans
@@ -391,7 +391,7 @@ limitations sont documentées (pas de signature de code payante ; des sommes de
 ### Sommes de contrôle et signatures {#checksums-and-signatures}
 
 - **Un fichier de sommes de contrôle, une signature.** L'étape test écrit `SHA256SUMS.txt` (`scripts/release/checksums.sh`) pour tous les fichiers : les quatre
-  archives, le package du SDK de plugins, les packages de l'outil CLI et leurs SBOM. `scripts/release/check-checksums.py --version <version>`
+  archives, le paquet du SDK de plugins, les paquets de l'outil CLI et leurs SBOM. `scripts/release/check-checksums.py --version <version>`
   exige exactement cet ensemble : chaque fichier répertorié avec un SHA-256 correspondant, aucun fichier sans ligne, aucune ligne sans fichier, aucun élément
   extérieur à la publication. cosign signe le fichier de sommes de contrôle (`cosign sign-blob --yes --bundle SHA256SUMS.txt.sigstore.json`) ; une seule signature
   couvre tous les fichiers répertoriés.
@@ -419,7 +419,7 @@ Contenu de chaque archive (décision du propriétaire : des embeddings sur GPU 
 |---|---|---|
 | `win-x64` (et `win-arm64` lorsqu'elle est compilée) | Version DirectML, 1.24.4 (`-p:ContextIndexDirectML=true`) | DirectML sur tout GPU DirectX 12. Windows 11 fournit une version suffisamment récente de `DirectML.dll` ; sous Windows 10 (et les anciennes versions de Windows 11), le redistribuable de Microsoft peut être installé depuis l'onglet Matériel. |
 | `osx-arm64` | Paquet CPU, 1.32 (il contient le fournisseur d'exécution CoreML) | CoreML (*GPU Apple / Neural Engine*), uniquement lorsqu'un administrateur le choisit ; **pas encore vérifié sur du matériel réel**, tout échec entraîne un repli sur le CPU. |
-| `linux-x64`, `linux-arm64`, l'image de conteneur | Paquet CPU, 1.32 | Aucun : CUDA nécessiterait l'installation de CUDA 12 et cuDNN 9 par l'utilisateur, ainsi que des paquets GPU de plusieurs centaines de MB. |
+| `linux-x64`, `linux-arm64`, l'image de conteneur | Paquet CPU, 1.32 | Aucun : CUDA nécessiterait l'installation de CUDA 12 et cuDNN 9 par l'utilisateur, ainsi que des paquets GPU de plusieurs centaines de Mo. |
 | Paquets de l'outil .NET CLI | Paquet CPU, 1.32 | Aucun (paquets indépendants du RID). |
 
 `scripts/release/onnx-flavor.sh <rid>` détermine la version (`directml` pour `win-*`, `cpu` sinon) ; `build-artifact.sh` transmet
@@ -428,7 +428,7 @@ Contenu de chaque archive (décision du propriétaire : des embeddings sur GPU 
 l'environnement de `build-artifact.sh` : `auto` (valeur par défaut, définie par `release.yml`), `true` (même effet) ou `false` (la version CPU également pour `win-*`,
 par exemple pour une archive locale de développeur). `scripts/release/self-test.sh` couvre les deux scripts.
 
-**`DirectML.dll` n'est jamais fourni.** Le redistribuable (`Microsoft.AI.DirectML`, 18.5 MB par architecture) n'est pas sous licence MIT
+**`DirectML.dll` n'est jamais fourni.** Le redistribuable (`Microsoft.AI.DirectML`, 18,5 Mo par architecture) n'est pas sous licence MIT
 (`THIRD-PARTY-NOTICES.md` dans le dépôt) ; il est référencé avec `ExcludeAssets="all"` uniquement pour que NuGet ne le copie pas.
 ONNX Runtime charge `DirectML.dll` par son nom lors de la création de la première session DirectML ; la copie de Windows est donc utilisée, sauf si un module
 portant ce nom est déjà chargé.
@@ -441,7 +441,7 @@ DirectML 1.0/1.1, Windows 11 21H2 la version 1.4. L'onglet Matériel lit la vers
 **Windows 10 : le redistribuable, installé à l'exécution** ([guide de l'utilisateur](../user-guide/models-and-embeddings#directml-on-windows-10)) :
 
 1. *Téléchargement* (`POST /api/v1/admin/embedding-hardware/directml/download`, consigné dans le journal d'audit sous `embedding-hardware.directml-downloaded`) : le paquet
-   `Microsoft.AI.DirectML` 1.15.4 (la version contre laquelle ONNX Runtime 1.24.4 est compilé, environ 193 MB) provient du flux NuGet
+   `Microsoft.AI.DirectML` 1.15.4 (la version contre laquelle ONNX Runtime 1.24.4 est compilé, environ 193 Mo) provient du flux NuGet
    (`ContextIndex:Embeddings:DirectMlFeed`, nuget.org par défaut ; un miroir interne, ou `off`). Son SHA-512 est lu dans l'entrée du catalogue du flux
    (sur nuget.org, il doit aussi correspondre à l'empreinte épinglée), l'empreinte du téléchargement est calculée pendant son écriture et le fichier est supprimé en cas de non-correspondance.
    La licence est lue dans le paquet et renvoyée avec son SHA-256 ; le paquet reste en attente dans `<data>/native/directml/download`.
@@ -459,7 +459,7 @@ Mesures effectuées sur un ordinateur portable (Ryzen AI 9 HX 370, RTX 5080 Lapt
 
 | | Version CPU (1.32.0) | Version DirectML (1.24.4) |
 |---|---|---|
-| `onnxruntime.dll` (win-x64) | 20.6 MB | 17.3 MB (aucun téléchargement supplémentaire sous Windows 11) |
+| `onnxruntime.dll` (win-x64) | 20,6 Mo | 17,3 Mo (aucun téléchargement supplémentaire sous Windows 11) |
 | Modèle int8 sur le CPU | 50–55 fragments/s | 46–50 fragments/s |
 | Modèle fp16 sur le CPU | 25–32 fragments/s | 25–26 fragments/s |
 | Modèle int8 sur la RTX 5080 | – | 146–160 fragments/s (sélectionnable, avec un avertissement) |
@@ -486,7 +486,7 @@ dotnet build ContextIndex.sln -c Release                                        
 
 Autres solutions examinées : le fournisseur d'exécution du plugin WebGPU (en préversion ; sur la machine utilisée pour les mesures, il a arrêté le processus pendant la création d'une session
 pour le modèle fp16 ; à tester de nouveau à sa sortie de préversion, il permettrait aussi d'utiliser un GPU sous Linux sans CUDA), CUDA/TensorRT (plusieurs centaines de
-MB et CUDA/cuDNN installés par l'utilisateur) et Windows ML (nécessite Windows 11 24H2 et le Windows App SDK).
+Mo et CUDA/cuDNN installés par l'utilisateur) et Windows ML (nécessite Windows 11 24H2 et le Windows App SDK).
 
 ### Sécurité du pipeline {#security-of-the-pipeline}
 

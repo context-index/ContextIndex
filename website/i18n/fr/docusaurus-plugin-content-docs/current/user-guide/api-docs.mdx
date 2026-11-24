@@ -1,17 +1,17 @@
 ---
 title: "Documentation de l'API"
-description: "La référence interactive de la HTTP API à l'adresse /api/docs : qui peut y accéder, comment les requêtes envoyées depuis la page sont authentifiées, sa langue et le document OpenAPI sur lequel elle repose."
+description: "La référence interactive de l'API HTTP à l'adresse /api/docs : qui peut y accéder, comment les requêtes envoyées depuis la page sont authentifiées, sa langue et le document OpenAPI sur lequel elle repose."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
 
-La **Documentation de l'API** est la référence interactive de la HTTP API de ContextIndex : elle présente chaque point de terminaison avec ses paramètres, des exemples de requêtes et de réponses
+La **Documentation de l'API** est la référence interactive de l'API HTTP de ContextIndex : elle présente chaque point de terminaison avec ses paramètres, des exemples de requêtes et de réponses
 et les réponses d'erreur, ainsi qu'un client qui envoie de vraies requêtes à ce serveur depuis la page. Elle est générée à partir du
 document OpenAPI du serveur lui-même et décrit donc toujours exactement la version que vous exécutez. Pour consulter la référence sans serveur en cours d'exécution, utilisez la
 [Référence de l'API](../http-api/reference) de cette documentation, générée à partir du même document OpenAPI.
 
 Ouvrez-la dans la barre latérale sous **Développeurs → Documentation de l'API** (adresse `/api/docs`) ; elle s'ouvre dans un nouvel onglet. La page
-[Intégrations et MCP](./integrations) propose également un lien vers celle-ci (<span class="ci-ui">Documentation de l'API</span> dans le panneau *HTTP API*). Tout
+[Intégrations et MCP](./integrations) propose également un lien vers celle-ci (<span class="ci-ui">Documentation de l'API</span> dans le panneau *API HTTP*). Tout
 utilisateur connecté peut y accéder.
 
 <Screenshot
@@ -98,10 +98,10 @@ l'API dans des outils comme Postman. Le lien <span class="ci-ui">OpenAPI (JSON)<
 | Une requête `POST` avec la session renvoie 403. | `X-Requested-With: ContextIndex` a été retiré de la requête. | Envoyez l'en-tête (il est prérempli). |
 | La référence est en anglais alors que l'interface ne l'est pas. | Le cookie de langue n'est pas défini dans ce navigateur (par exemple, dans un nouvel onglet d'une fenêtre de navigation privée). | Choisissez une fois la langue dans ContextIndex, puis ouvrez à nouveau la référence. |
 
-## Pages associées {#related-pages}
+## Pages connexes {#related-pages}
 
 - [Intégrations et MCP](./integrations) : l'URL de base et des exemples prêts à copier.
 - [Accès API](./api-access) : les clés d'API.
-- [HTTP API](../http-api), [Authentification](../http-api/authentication), [Erreurs](../http-api/errors),
+- [API HTTP](../http-api), [Authentification](../http-api/authentication), [Erreurs](../http-api/errors),
   [Gestion des versions et limites](../http-api/versioning).
 - [Référence de l'API](../http-api/reference) : chaque point de terminaison avec ses paramètres, ses corps de requête et de réponse, ses codes d'état et un exemple `curl`.

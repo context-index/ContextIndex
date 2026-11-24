@@ -144,7 +144,7 @@ l'erreur OAuth `access_denied` au client. Lorsque la requête est mal formée ou
 | Jeton d'actualisation | 14 jours, renouvelés à chaque utilisation | `ContextIndex:OAuth:RefreshTokenLifetimeDays` (1–365) |
 
 - Les jetons d'accès sont **liés à la ressource** `<base URL>/mcp` (leur audience) et contiennent `contextindex.read`. Ils fonctionnent sur `/mcp`
-  et sur les points de terminaison de lecture de l'[HTTP API](../http-api/authentication.md), jamais sur les points de terminaison de gestion ou d'administration.
+  et sur les points de terminaison de lecture de l'[API HTTP](../http-api/authentication.md), jamais sur les points de terminaison de gestion ou d'administration.
 - Chaque requête vérifie à nouveau l'utilisateur. **La désactivation, le verrouillage ou la suppression du compte, un changement de mot de passe ou de rôle** invalide immédiatement
   tous les jetons et jetons d'actualisation de l'utilisateur (le jeton contient une empreinte de l'estampille de sécurité du compte).
 - **La suppression du client** sous <span class="ci-ui">Clients OAuth</span> révoque ses consentements et tous ses jetons.
@@ -208,18 +208,18 @@ Les erreurs sont des documents d'erreur OAuth avec le statut `400` :
 
 | Cible | Limite | Partition | Paramètres |
 |---|---|---|---|
-| `/mcp` et l'HTTP API | Seau à jetons : réapprovisionné à raison de 240 requêtes par minute, pics jusqu'à 240 (une minute entière), jusqu'à 20 requêtes en attente dans une file | Clé d'API, sinon utilisateur, sinon adresse client | `ContextIndex:RemoteMcp:RequestsPerMinute`, ou `ContextIndex:RateLimiting:ApiRequestsPerMinute`, `ApiBurst` (par défaut : le nombre de requêtes par minute), `ApiQueueLimit` (20) |
+| `/mcp` et l'API HTTP | Seau à jetons : réapprovisionné à raison de 240 requêtes par minute, pics jusqu'à 240 (une minute entière), jusqu'à 20 requêtes en attente dans une file | Clé d'API, sinon utilisateur, sinon adresse client | `ContextIndex:RemoteMcp:RequestsPerMinute`, ou `ContextIndex:RateLimiting:ApiRequestsPerMinute`, `ApiBurst` (par défaut : le nombre de requêtes par minute), `ApiQueueLimit` (20) |
 | `/connect/authorize`, `/connect/token`, `/connect/revoke` | 60 par minute | Adresse client | – |
 | `/connect/register` (et connexion) | 10 par période de 5 minutes | Adresse client | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
 
 Une requête rejetée reçoit `429 Too Many Requests` avec `Retry-After` (secondes) et un document de problème : titre
 <span class="ci-msg">Too many requests</span>, détail <span class="ci-msg">Too many requests. Wait before retrying.</span> Le serveur
-stdio local n'a pas de limite de débit. Consultez [Gestion des versions et limites](../http-api/versioning.md) pour l'HTTP API.
+stdio local n'a pas de limite de débit. Consultez [Gestion des versions et limites](../http-api/versioning.md) pour l'API HTTP.
 
 ## Analyse {#analytics}
 
 Chaque appel d'outil, sur les deux transports, est enregistré pour l'[Analyse MCP](../user-guide/mcp-analytics.mdx) : nom de l'outil, transport (`http` ou
-`stdio`), résultat (réussite, erreur, annulation), durée, tailles des arguments et du résultat, nombre estimé de tokens du résultat
+`stdio`), résultat (réussite, erreur, annulation), durée, tailles des arguments et du résultat, nombre estimé de jetons du résultat
 (caractères ÷ 4), ainsi que le projet lorsque l'appel en désigne exactement un. L'appelant est identifié uniquement à partir des informations d'authentification validées :
 ID utilisateur, **ID** de la clé d'API, ID client OAuth et méthode d'authentification. **Les arguments et les résultats ne sont jamais stockés.**
 
@@ -264,5 +264,5 @@ Dans les variables d'environnement, `:` devient `__` (par exemple `ContextIndex_
 - [Connecter un agent de programmation](./connect-a-client.md).
 - [Référence des outils](./tools.md).
 - [Accès API](../user-guide/api-access.mdx) et [Clients OAuth](../administration/oauth-clients.mdx).
-- [Authentification de l'HTTP API](../http-api/authentication.md).
+- [Authentification de l'API HTTP](../http-api/authentication.md).
 - [Renforcement de la sécurité](../administration/security-hardening.md).

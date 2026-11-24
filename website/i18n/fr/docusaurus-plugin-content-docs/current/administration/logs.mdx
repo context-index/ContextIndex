@@ -200,7 +200,7 @@ Une rupture signifie qu'une ligne a été modifiée, supprimée ou déplacée en
 |---|---|
 | Dossier | `<data directory>/logs/` par défaut, ou le dossier défini dans [Observabilité](./observability#local-log-store) (local, lecteur réseau mappé ou partage UNC). Le journal de sécurité se trouve dans son sous-dossier `security/`. |
 | Fichiers | `contextindex-yyyyMMdd-NNN.jsonl` (application) et `security/security-yyyyMMdd-NNN.jsonl` ; chaque fichier contient les entrées d'un seul jour UTC. |
-| Rotation | À minuit (UTC) et au seuil *Rotation à* (32 MB par défaut) ; les fichiers fermés sont compressés en `.jsonl.gz`. |
+| Rotation | À minuit (UTC) et au seuil *Rotation à* (32 Mo par défaut) ; les fichiers fermés sont compressés en `.jsonl.gz`. |
 | Format | JSON Lines, un objet par entrée : `ts` (UTC), `level`, `category`, `message`, `exception`, `eventId`, `eventName`, `traceId`, `spanId`, `requestId`, `userId` (ou `anonymous`), `projectId`, `channel` (ui, api, mcp, oauth, background) et d'autres valeurs de portée dans `scope` ; dans le journal de sécurité, également `prev` et `hash`. |
 | Expurgation | Les messages, exceptions et valeurs sont expurgés (clés d'API, identifiants d'authentification bearer et basic, mots de passe dans les chaînes de connexion, paramètres de requête ressemblant à des jetons) ; les secrets ne sont pas journalisés à la source. |
 | Écriture | Via une file d'attente de capacité limitée sur un seul thread d'arrière-plan : la journalisation n'attend jamais le disque. |
@@ -247,12 +247,12 @@ Chaque export, téléchargement, envoi par e-mail et suppression est consigné d
 | `logs.deleted` | Fichiers du journal de l'application supprimés : période, fichiers, entrées. |
 | `logs.security-deleted` | Fichiers du journal de sécurité supprimés : période, fichiers, entrées et hachage de la dernière entrée supprimée. |
 
-Les suppressions notifient également les administrateurs, comme les autres modifications administratives. L'HTTP API se trouve sous `/api/v1/admin/logs` (recherche, `newer`,
+Les suppressions notifient également les administrateurs, comme les autres modifications administratives. L'API HTTP se trouve sous `/api/v1/admin/logs` (recherche, `newer`,
 `status`, `folder-check`, `export`, `files`, `email`, `delete`, `security/verify`) : consultez la [référence de l'API](../http-api/reference/logs).
 
 ## Pages connexes {#related-pages}
 
 - [Observabilité](./observability) : les paramètres du stockage des journaux et l'export vers les backends OpenTelemetry.
 - [Sécurité et audit](./security-and-audit) : le journal d'audit dans la base de données.
-- [Diagnostics](./diagnostics) et le [paquet de diagnostics](./monitoring#the-diagnostics-package) pour l'assistance.
+- [Diagnostics](./diagnostics) et le [paquet de diagnostic](./monitoring#the-diagnostics-package) pour l'assistance.
 - [Le répertoire de données](./data-directory).

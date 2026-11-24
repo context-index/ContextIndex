@@ -6,7 +6,7 @@ toc_max_heading_level: 2
 
 La supervision de toute l'installation : paramètres et rétention, tableau de bord d'exploitation, ressources de l'hôte et du processus avec leur
 historique, analyse des requêtes et de MCP, statistiques d'indexation de chaque projet, qualité de la recherche et requêtes de référence, performances des modèles
-d'embedding, budgets, package de diagnostics et évaluation des alertes. Session d'administrateur uniquement. Dans l'interface web :
+d'embedding, budgets, paquet de diagnostic et évaluation des alertes. Session d'administrateur uniquement. Dans l'interface web :
 [Tableau de bord d'exploitation](../../user-guide/operations-dashboard), [Moniteur système](../../user-guide/system-monitor),
 [Analyse de l'API](../../user-guide/api-analytics), [Analyse MCP](../../user-guide/mcp-analytics),
 [Qualité de la recherche](../../user-guide/search-quality), [Performances des modèles](../../user-guide/model-performance) et
@@ -38,7 +38,7 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | [`POST /api/v1/admin/monitoring/reference-queries/evaluate`](#post-admin-monitoring-reference-queries-evaluate) | Exécutez chaque requête de référence sur l'index actif (10 premiers résultats) et enregistrez le rang et la latence. | Administrateur |
 | [`GET /api/v1/admin/monitoring/models`](#get-admin-monitoring-models) | Performances des modèles d'embedding : dimensions, débit, latence des requêtes, mémoire, couverture et besoins de réindexation (check=true teste la disponibilité). | Administrateur |
 | [`GET /api/v1/admin/monitoring/budgets`](#get-admin-monitoring-budgets) | Budgets d'utilisation et de ressources en vigueur (concurrence d'indexation et budgets CPU/mémoire, processus de travail d'embedding, limites de débit, tailles des réponses). | Administrateur |
-| [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Téléchargez un package de diagnostics expurgé : format=zip (par défaut : diagnostics.json et fichiers CSV), html (un rapport autonome) ou pdf (le même rapport). Masquage identique dans tous les formats. | Administrateur |
+| [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Téléchargez un paquet de diagnostic expurgé : format=zip (par défaut : diagnostics.json et fichiers CSV), html (un rapport autonome) ou pdf (le même rapport). Masquage identique dans tous les formats. | Administrateur |
 | [`POST /api/v1/admin/monitoring/alerts/evaluate`](#post-admin-monitoring-alerts-evaluate) | Évaluez les seuils d'alerte maintenant et renvoyez les notifications ouvertes. | Administrateur |
 | [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | Appliquez la rétention de la supervision maintenant (sinon, elle est appliquée quotidiennement). | Administrateur |
 
@@ -336,7 +336,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/requests` {#get-admin-monitoring-requests}
 
-Analyse des requêtes HTTP API (et MCP) : totaux, débit, codes de statut, percentiles de latence, tailles des charges utiles, limites de débit et échecs d'authentification, regroupés selon une dimension.
+Analyse des requêtes de l'API HTTP (et MCP) : totaux, débit, codes de statut, percentiles de latence, tailles des charges utiles, limites de débit et échecs d'authentification, regroupés selon une dimension.
 
 | | |
 |---|---|
@@ -348,7 +348,7 @@ Analyse des requêtes HTTP API (et MCP) : totaux, débit, codes de statut, perc
 
 | Nom | Dans | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `channel` | requête | tableau de chaînes | non |  | Canaux de requêtes à inclure (répétez le paramètre).<br/>Valeurs courantes :<br/>- `api` : HTTP API<br/>- `mcp-http` : MCP distant sur HTTP<br/>- `mcp` : MCP local (stdio) |
+| `channel` | requête | tableau de chaînes | non |  | Canaux de requêtes à inclure (répétez le paramètre).<br/>Valeurs courantes :<br/>- `api` : API HTTP<br/>- `mcp-http` : MCP distant sur HTTP<br/>- `mcp` : MCP local (stdio) |
 | `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou fournissez from et to à la place).<br/>Valeurs courantes :<br/>- `15m` : 15 dernières minutes<br/>- `1h` : Dernière heure<br/>- `6h` : 6 dernières heures<br/>- `24h` : 24 dernières heures<br/>- `7d` : 7 derniers jours<br/>- `30d` : 30 derniers jours<br/>- `90d` : 90 derniers jours<br/>- `1y` : Dernière année |
 | `from` | requête | chaîne (date-heure) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
 | `to` | requête | chaîne (date-heure) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; maintenant par défaut. |
@@ -395,7 +395,7 @@ Exportez les données agrégées d'analyse des requêtes au format CSV ou JSON (
 
 | Nom | Dans | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `channel` | requête | tableau de chaînes | non |  | Canaux de requêtes à inclure (répétez le paramètre).<br/>Valeurs courantes :<br/>- `api` : HTTP API<br/>- `mcp-http` : MCP distant sur HTTP<br/>- `mcp` : MCP local (stdio) |
+| `channel` | requête | tableau de chaînes | non |  | Canaux de requêtes à inclure (répétez le paramètre).<br/>Valeurs courantes :<br/>- `api` : API HTTP<br/>- `mcp-http` : MCP distant sur HTTP<br/>- `mcp` : MCP local (stdio) |
 | `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou fournissez from et to à la place).<br/>Valeurs courantes :<br/>- `15m` : 15 dernières minutes<br/>- `1h` : Dernière heure<br/>- `6h` : 6 dernières heures<br/>- `24h` : 24 dernières heures<br/>- `7d` : 7 derniers jours<br/>- `30d` : 30 derniers jours<br/>- `90d` : 90 derniers jours<br/>- `1y` : Dernière année |
 | `from` | requête | chaîne (date-heure) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
 | `to` | requête | chaîne (date-heure) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; maintenant par défaut. |
@@ -798,7 +798,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/diagnostics-package` {#get-admin-monitoring-diagnostics-package}
 
-Téléchargez un paquet de diagnostics dont les données sensibles ont été masquées : format=zip (par défaut : diagnostics.json et fichiers CSV), html (un rapport autonome) ou pdf (le même rapport). Le masquage est identique dans tous les formats.
+Téléchargez un paquet de diagnostic dont les données sensibles ont été masquées : format=zip (par défaut : diagnostics.json et fichiers CSV), html (un rapport autonome) ou pdf (le même rapport). Le masquage est identique dans tous les formats.
 
 | | |
 |---|---|

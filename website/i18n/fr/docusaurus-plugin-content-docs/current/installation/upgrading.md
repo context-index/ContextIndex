@@ -72,7 +72,7 @@ base de données de gestion PostgreSQL) : la recherche par mots-clés y effectu
   `AutomaticUpgrade=Always`), comme indiqué [ci-dessous](#postgresql-direct-installation-or-server). D'ici là, l'hôte web refuse les anciennes
   bases de données et la version précédente continue de fonctionner.
 - Cette étape **ajoute seulement deux colonnes** ; elle est donc rapide et ne maintient aucun verrou longtemps. Ensuite, le serveur remplit les fragments existants en
-  arrière-plan, à raison de 1,000 par transaction, et construit le nouvel index de manière concurrente. La recherche reste opérationnelle pendant toute l'opération : la recherche par mots-clés continue d'utiliser la
+  arrière-plan, à raison de 1 000 par transaction, et construit le nouvel index de manière concurrente. La recherche reste opérationnelle pendant toute l'opération : la recherche par mots-clés continue d'utiliser la
   colonne précédente jusqu'à la fin du remplissage. Si le remplissage est interrompu, il reprend avec les fragments encore vides.
 - Les bases de données **SQLite** enregistrent la version 2 sans aucune modification ni copie de sauvegarde.
 - Aucune extension autre que pgvector n'est nécessaire.
@@ -94,7 +94,7 @@ continuent de fonctionner.
   la documentation, C#, SQL et Dart conservent leur empreinte. Les déclarations détectées uniquement en raison d'erreurs des motifs de ligne (dans des
   chaînes, fonctions locales) disparaissent, et les méthodes que les motifs n'avaient pas détectées apparaissent. La révision 5 des valeurs par défaut ajoute `.hs` et `.jl` aux extensions
   de code enregistrées une seule fois (une liste enregistrée par un administrateur avec cette version n'est plus modifiée), de sorte que l'exécution suivante d'un dossier de code
-  indexe également ses fichiers Haskell et Julia. Les archives de version compressées augmentent d'environ 4 à 5 MB par plateforme pour les neuf nouvelles grammaires.
+  indexe également ses fichiers Haskell et Julia. Les archives de version compressées augmentent d'environ 4 à 5 Mo par plateforme pour les neuf nouvelles grammaires.
 - **Pour conserver l'analyse précédente**, définissez `CONTEXTINDEX_TREE_SITTER=0` pour l'hôte web et la CLI (l'exécution suivante analyse alors à nouveau ces
   fichiers, de manière structurelle). *Administration → Plugins → Langages pris en charge* indique le niveau qui s'applique
   ([Plugins](../administration/plugins#supported-languages)).
@@ -111,7 +111,7 @@ Il s'agit de l'installation locale par défaut (Windows, Linux, macOS).
 4. **Faites pointer tous les éléments vers le nouveau dossier** : la tâche planifiée, le service Windows (`sc.exe config ContextIndex binPath= …`, consultez
    [Exécution en tant que service](../administration/running-as-a-service.md#windows-service)), le lien `current` de l'unité systemd ou l'agent launchd ; l'entrée `PATH` ou le lien symbolique de la
    CLI ; la commande dans la configuration de votre client MCP. Si vous utilisez la CLI comme [outil .NET](../cli/index.md#net-tool), mettez-la à jour vers la
-   même version à partir des packages de la nouvelle version (téléchargés dans leur propre dossier) :
+   même version à partir des paquets de la nouvelle version (téléchargés dans leur propre dossier) :
    `dotnet tool update -g ContextIndex.Cli --version <new version> --source <folder>`. L'outil et l'hôte web doivent avoir la même version :
    une CLI plus ancienne ou plus récente refuse la base de données.
 5. **Démarrez le nouvel hôte web.** Il sauvegarde, vérifie et met à niveau les bases de données, puis consigne ces opérations dans les journaux :
@@ -202,13 +202,13 @@ Stockez les fichiers de sauvegarde en dehors des volumes Docker.
 
 ### PostgreSQL dans Docker : passage à un rôle dédié à l'application {#postgresql-in-docker-switch-to-a-dedicated-application-role}
 
-Les fichiers de surcharge Compose actuels créent un **rôle dédié à l'application** lors de l'initialisation d'un volume PostgreSQL (consultez
+Les fichiers de surcouche Compose actuels créent un **rôle dédié à l'application** lors de l'initialisation d'un volume PostgreSQL (consultez
 [Docker](./docker#what-the-init-script-creates)) : ContextIndex se connecte en tant que `contextindex` avec `CREATEDB`, mais sans droits de superutilisateur,
 et le superutilisateur `postgres` possède son propre mot de passe (`CONTEXTINDEX_DB_SUPERUSER_PASSWORD`).
 
 Les volumes créés **avant** ce changement continuent de fonctionner, mais ContextIndex s'y connecte toujours en tant que superutilisateur `contextindex` (le
-superutilisateur d'amorçage de l'image ; PostgreSQL ne peut pas lui retirer son droit de superutilisateur, et les scripts d'initialisation ne s'exécutent jamais sur un volume existant). Le
-contrôle <span class="ci-ui">Privilège de création de base de données</span> de la connexion enregistrée affiche alors
+superutilisateur d'amorçage de l'image ; PostgreSQL ne peut pas lui retirer son droit de superutilisateur, et les scripts d'initialisation ne s'exécutent jamais sur un volume existant). La
+vérification <span class="ci-ui">Privilège de création de base de données</span> de la connexion enregistrée affiche alors
 <span class="ci-ui">'contextindex' est un superutilisateur (un rôle disposant uniquement de CREATEDB suffit et est plus sûr).</span> Pour faire passer un tel volume à un
 rôle distinct pour l'application, par exemple `contextindex_app` :
 
@@ -237,7 +237,7 @@ Ensuite :
    variable n'est lue que lors de l'initialisation d'un volume).
 2. Redémarrez : `docker compose $F up -d`.
 3. Modifiez la connexion PostgreSQL enregistrée (**Administration → Connexions aux bases de données**) : <span class="ci-ui">Utilisateur de provisionnement</span>
-   `contextindex_app` avec le nouveau mot de passe, puis <span class="ci-ui">Retester la connexion enregistrée</span>. Tous les contrôles réussissent, et la
+   `contextindex_app` avec le nouveau mot de passe, puis <span class="ci-ui">Retester la connexion enregistrée</span>. Toutes les vérifications réussissent, et la
    remarque concernant le superutilisateur disparaît.
 4. Vous pouvez également modifier le mot de passe du superutilisateur (`ALTER ROLE contextindex PASSWORD '…'`), puisque ContextIndex le connaissait jusqu'à présent.
 
