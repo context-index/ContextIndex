@@ -1,0 +1,467 @@
+---
+title: "Ειδοποιήσεις"
+description: "Email, Telegram και webhooks για ειδοποιήσεις και συμβάντα: τα κανάλια και τα κουμπιά δοκιμής τους, οι κανόνες ανά κανάλι και τύπο συμβάντος, η εξάλειψη διπλοτύπων και οι επαναλήψεις προσπαθειών, καθώς και το αρχείο παραδόσεων με κάθε κατάσταση και σφάλμα."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Ρυθμίστε την παράδοση στα κανάλια. Οι **Κανόνες** ορίζουν τους παραλήπτες και τα προεπιλεγμένα κανάλια ανά τύπο συμβάντος. Το **Ιστορικό παράδοσης** δείχνει τις προσπάθειες αποστολής. Αναζητήστε στα **Πρότυπα** τα μηνύματα ενσωματωμένων συμβάντων και πρόσθετων.
+
+Οι **Ειδοποιήσεις** καθορίζουν πώς το ContextIndex ενημερώνει τους χρήστες για ειδοποιήσεις και συμβάντα: μέσω email (SMTP), Telegram, webhooks (Microsoft Teams,
+Slack, Mattermost, Discord, οποιοσδήποτε δέκτης JSON) και ως προσωπικές καταχωρίσεις στο καμπανάκι ειδοποιήσεων. Ανοίξτε τη σελίδα από την πλαϊνή στήλη στην ενότητα
+**Διαχείριση → Ειδοποιήσεις** (διεύθυνση `/admin/notifications`). Εμφανίζεται μόνο στους διαχειριστές. Υπότιτλος: <span class="ci-ui" data-key="NtfAdminSubtitle">Email, Telegram και webhooks για ειδοποιήσεις κινδύνου και συμβάντα: κανάλια, ποιος λαμβάνει τι και το αρχείο παραδόσεων.</span>
+
+<Screenshot
+  name="notifications/page"
+  alt="Η σελίδα Ειδοποιήσεις: Οι ειδοποιήσεις μου, οι μετρητές, οι καρτέλες, η ενότητα Γενικά και η ενότητα email"
+  marks={[
+    {n: 1, region: 'my'},
+    {n: 2, region: 'counts'},
+    {n: 3, region: 'tabs'},
+    {n: 4, region: 'general'},
+    {n: 5, region: 'email'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NavMyNotifications">Οι ειδοποιήσεις μου</span>: οι δικές σας συνδρομές και οι προορισμοί σας ([Οι ειδοποιήσεις μου](../user-guide/my-notifications)).
+2. <span class="ci-ui">… σε αναμονή</span> (παραδόσεις που αναμένουν αποστολή) και <span class="ci-ui">… απέτυχαν σε 24 ώρες</span> (με κόκκινο χρώμα όταν ο αριθμός δεν είναι 0).
+3. Οι καρτέλες <span class="ci-ui" data-key="NtfTabChannels">Κανάλια</span>, <span class="ci-ui" data-key="NtfTabRules">Κανόνες</span>, <span class="ci-ui" data-key="NtfTabHistory">Ιστορικό παράδοσης</span> και
+   <span class="ci-ui" data-key="NtfTabTemplates">Πρότυπα</span>.
+4. <span class="ci-ui" data-key="ChatModeGeneral">Γενικά</span> ([παρακάτω](#general)).
+5. <span class="ci-ui" data-key="NtfEmailSection">Email (SMTP)</span> ([παρακάτω](#e-mail-smtp)).
+
+:::info[Η διαδρομή μιας ειδοποίησης]
+
+Μια λειτουργική μονάδα δημιουργεί ένα **συμβάν** (μια εκτέλεση ευρετηρίασης απέτυχε, ο δίσκος είναι σχεδόν πλήρης, δημιουργήθηκε νέο κλειδί API …). Το ContextIndex καθορίζει ποιοι
+επιτρέπεται να το λάβουν — οι διαχειριστές· για συμβάντα που αφορούν ένα έργο, και οι αναγνώστες του· για συμβάντα που αφορούν έναν χρήστη, και ο ίδιος ο χρήστης — και μέσω ποιων
+καναλιών, βάσει των [κανόνων τύπων συμβάντων](#event-types) και των προσωπικών επιλογών κάθε παραλήπτη. Κάθε μήνυμα συντάσσεται στη γλώσσα του παραλήπτη
+και αποθηκεύεται σε μια μόνιμη ουρά εξερχομένων, από την οποία αποστέλλεται, γίνονται επαναλήψεις αποστολής και καταγράφεται. Τα μηνύματα περιέχουν έναν τίτλο, ένα σύντομο κείμενο και έναν σύνδεσμο,
+**ποτέ περιεχόμενο έργου ή μυστικά**.
+
+:::
+
+## Κανάλια {#channels}
+
+Η καρτέλα **Κανάλια** περιέχει τις ρυθμίσεις καναλιών. Μια αλλαγή εμφανίζει στο κάτω μέρος τη γραμμή αποθήκευσης (<span class="ci-ui" data-key="UnsavedChanges">Μη αποθηκευμένες αλλαγές</span>,
+<span class="ci-ui" data-key="DiscardChanges">Απόρριψη αλλαγών</span>, <span class="ci-ui" data-key="Save">Αποθήκευση</span>)· η αποθήκευση τις αποθηκεύει όλες
+(<span class="ci-ui" data-key="NtfSaved">Οι ρυθμίσεις ειδοποιήσεων αποθηκεύτηκαν.</span>). Αν φύγετε από τη σελίδα με μη αποθηκευμένες αλλαγές, ερωτάστε πρώτα. Τα μυστικά (κωδικός πρόσβασης SMTP, token bot, URL και κλειδιά webhook) αποθηκεύονται
+κρυπτογραφημένα και είναι διαθέσιμα **μόνο για εγγραφή**: η σελίδα εμφανίζει μόνο <span class="ci-ui" data-key="NtfSecretStored">Αποθηκευμένο – αφήστε το κενό για να διατηρηθεί</span>. Όταν μια τιμή δεν είναι έγκυρη, η γραμμή αποθήκευσης δείχνει <span class="ci-ui" data-key="ValidationProblemsOne">1 πρόβλημα χρειάζεται διόρθωση</span> ή <span class="ci-ui" data-key="ValidationProblemsMany">… προβλήματα χρειάζονται διόρθωση</span>· ένα κλικ μεταβαίνει στο πεδίο.
+
+### Γενικά {#general}
+
+<span class="ci-ui" data-key="NtfGeneralHint">Η δημόσια διεύθυνση κάνει τους συνδέσμους στα μηνύματα ενεργούς. Τα μηνύματα περιέχουν μόνο τίτλους και συνδέσμους, ποτέ περιεχόμενο έργων ή μυστικά.</span>
+
+| Ρύθμιση | Προεπιλογή | Αποτέλεσμα |
+|---|---|---|
+| <span class="ci-ui" data-key="NtfEnabled">Παράδοση ειδοποιήσεων</span> | ενεργοποιημένο | <span class="ci-ui" data-key="NtfEnabledHint">Απενεργοποιημένο: δεν αποστέλλεται τίποτα μέσω email, Telegram, webhooks ή ως προσωπικά μηνύματα εντός της εφαρμογής.</span> Η σελίδα τότε εμφανίζει <span class="ci-ui" data-key="NtfDisabledHint">Οι ειδοποιήσεις είναι απενεργοποιημένες: τα συμβάντα δεν παραδίδονται σε κανένα κανάλι, εκτός από τις ειδοποιήσεις στο καμπανάκι ειδοποιήσεων.</span> |
+| <span class="ci-ui" data-key="NtfPublicBaseUrl">Δημόσια διεύθυνση του ContextIndex</span> | κενό | <span class="ci-ui" data-key="NtfPublicBaseUrlHint">Για παράδειγμα https://contextindex.example.com. Κενό: η ρυθμισμένη τιμή ContextIndex:PublicBaseUrl· χωρίς αυτήν, τα μηνύματα δεν έχουν συνδέσμους.</span> Μη έγκυρη τιμή: <span class="ci-msg" data-key="Svc_NtfBaseUrlInvalid">Η δημόσια διεύθυνση πρέπει να είναι απόλυτη διεύθυνση URL http ή https χωρίς παραμέτρους ερωτήματος.</span> |
+
+### Email (SMTP) {#e-mail-smtp}
+
+<span class="ci-ui" data-key="NtfEmailHint">Τα μηνύματα αποστέλλονται μέσω του διακομιστή SMTP σας με ένα τμήμα HTML και ένα τμήμα απλού κειμένου, στη γλώσσα κάθε παραλήπτη.</span>
+Όλα χρησιμοποιούν μία [διάταξη email](#e-mail-layout). Το ίδιο κανάλι αποστέλλει επίσης τα email ασφαλείας του ContextIndex: συνδέσμους επαναφοράς κωδικού πρόσβασης,
+κωδικούς σύνδεσης και συνδέσμους σύνδεσης ([παρακάτω](#password-reset-by-e-mail)).
+
+<Screenshot
+  name="notifications/email"
+  alt="Η ενότητα email: ο διακόπτης, ο διακομιστής SMTP, η θύρα, η ασφάλεια σύνδεσης, ο χρήστης, ο κωδικός πρόσβασης, ο αποστολέας, το πεδίο δοκιμής και μια αποτυχημένη δοκιμή"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'host'},
+    {n: 3, region: 'port'},
+    {n: 4, region: 'security'},
+    {n: 5, region: 'user'},
+    {n: 6, region: 'password'},
+    {n: 7, region: 'from'},
+    {n: 8, region: 'from-name'},
+    {n: 9, region: 'test'},
+    {n: 10, region: 'result'},
+  ]}
+/>
+
+| # | Πεδίο | Προεπιλογή | Σημειώσεις |
+|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="NtfEmailEnabled">Αποστολή email</span> | απενεργοποιημένο | Απαιτούνται διακομιστής και αποστολέας: <span class="ci-msg" data-key="Svc_NtfSmtpHostRequired">Απαιτείται διακομιστής SMTP όταν το email είναι ενεργοποιημένο.</span>, <span class="ci-msg" data-key="Svc_NtfSenderRequired">Απαιτείται διεύθυνση αποστολέα όταν το email είναι ενεργοποιημένο.</span> |
+| 2 | <span class="ci-ui" data-key="NtfSmtpHost">Διακομιστής SMTP</span> | | Όνομα host ή διεύθυνση, έως 255 χαρακτήρες, χωρίς κενά (<span class="ci-msg" data-key="Svc_NtfSmtpHostInvalid">Το όνομα του διακομιστή SMTP δεν είναι έγκυρο.</span>). |
+| 3 | <span class="ci-ui" data-key="NtfSmtpPort">Θύρα</span> | 587 | 1–65535 (<span class="ci-msg" data-key="Svc_ConnectorPortRange">Η θύρα πρέπει να είναι μεταξύ 1 και 65535.</span>). |
+| 4 | <span class="ci-ui" data-key="NtfSmtpSecurity">Ασφάλεια σύνδεσης</span> | <span class="ci-ui" data-key="NtfSmtpStartTls">STARTTLS (υποχρεωτικό)</span> | Επίσης <span class="ci-ui" data-key="NtfSmtpTls">TLS (σιωπηρό, SMTPS)</span> και <span class="ci-ui" data-key="NtfSmtpNone">Καμία (χωρίς κρυπτογράφηση)</span>. <span class="ci-ui" data-key="NtfSmtpSecurityHint">STARTTLS: συνήθως θύρα 587. TLS (σιωπηρό): συνήθως θύρα 465.</span> Με την επιλογή Καμία: <span class="ci-ui" data-key="NtfSmtpNoneWarning">Χωρίς κρυπτογράφηση, ο κωδικός πρόσβασης και τα μηνύματα μεταδίδονται ως απλό κείμενο. Χρησιμοποιήστε αυτή την επιλογή μόνο για αναμεταδότη (relay) στο ίδιο μηχάνημα ή σε αξιόπιστο δίκτυο.</span> |
+| 5 | <span class="ci-ui" data-key="NtfSmtpUser">Όνομα χρήστη</span> | | Προαιρετικό (έως 256 χαρακτήρες)· κενό για διακομιστή αναμετάδοσης χωρίς έλεγχο ταυτότητας. |
+| 6 | <span class="ci-ui" data-key="NtfSmtpPassword">Κωδικός πρόσβασης</span> | | <span class="ci-ui" data-key="NtfSecretWriteOnly">Αποθηκεύεται κρυπτογραφημένο. Δεν εμφανίζεται ποτέ ξανά και δεν επιστρέφεται από το API.</span> Η επιλογή <span class="ci-ui" data-key="NtfRemoveSecret">Αφαίρεση του αποθηκευμένου μυστικού</span> το διαγράφει. Έως 512 χαρακτήρες. |
+| 7 | <span class="ci-ui" data-key="NtfSmtpFrom">Διεύθυνση αποστολέα</span> | | Για παράδειγμα `contextindex@example.com` (<span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Εισαγάγετε μια έγκυρη διεύθυνση email.</span>). |
+| 8 | <span class="ci-ui" data-key="NtfSmtpFromName">Όνομα αποστολέα</span> | `ContextIndex` | Έως 100 χαρακτήρες. |
+| 9 | <span class="ci-ui" data-key="NtfTestRecipient">Παραλήπτης δοκιμής</span> και <span class="ci-ui" data-key="NtfSendTestEmail">Αποστολή δοκιμαστικού email</span> | <span class="ci-ui" data-key="NtfTestRecipientDefault">Η δική σας διεύθυνση email</span> | Αποστέλλει δοκιμαστικό μήνυμα με τις **αποθηκευμένες** ρυθμίσεις. |
+| 10 | Το αποτέλεσμα | | <span class="ci-ui" data-key="NtfTestSent">Το δοκιμαστικό μήνυμα στάλθηκε.</span> ή <span class="ci-msg">Δεν ήταν δυνατή η αποστολή του δοκιμαστικού μηνύματος: …</span> |
+
+Τα email αποστέλλονται στη διεύθυνση του προφίλ κάθε παραλήπτη ([Χρήστες & πρόσβαση](./users-and-access)). Ένας παραλήπτης χωρίς διεύθυνση δεν λαμβάνει
+email· η δοκιμή τότε εμφανίζει <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">Το προφίλ σας δεν έχει διεύθυνση email· ζητήστε από έναν διαχειριστή να προσθέσει μία.</span> Για τη δοκιμή
+απαιτείται επίσης να είναι ενεργοποιημένο το email και να έχουν αποθηκευτεί οι ρυθμίσεις: <span class="ci-msg">Το κανάλι email δεν έχει ρυθμιστεί από διαχειριστή.</span>
+
+**Η δοκιμή έχει σημασία.** Το ContextIndex διατηρεί το αποτέλεσμα του τελευταίου δοκιμαστικού μηνύματος μαζί με τις ρυθμίσεις με τις οποίες στάλθηκε (διακομιστής,
+θύρα, ασφάλεια, χρήστης και αποστολέας). Οι λειτουργίες που εξαρτώνται από τη σωστή λειτουργία του email (επαναφορά κωδικού πρόσβασης μέσω email, κωδικοί μέσω email, σύνδεσμοι σύνδεσης)
+διατίθενται μόνο εφόσον η τελευταία δοκιμή **πέτυχε με τις τρέχουσες ρυθμίσεις**: μετά την αλλαγή οποιασδήποτε από αυτές ή την αποθήκευση νέου κωδικού πρόσβασης SMTP,
+στείλτε νέα δοκιμή. Κάθε δοκιμή καταγράφεται στο αρχείο ελέγχου ως `notifications.email-tested` μαζί με το αποτέλεσμά της. Το προαιρετικό βήμα email της
+[αρχικής ρύθμισης](../getting-started/first-run-setup#step-3--e-mail-optional) αποθηκεύει τις ίδιες ρυθμίσεις και αποστέλλει την ίδια δοκιμή.
+
+#### Επαναφορά κωδικού πρόσβασης μέσω email {#password-reset-by-e-mail}
+
+Ο διακόπτης <span class="ci-ui" data-key="NtfEmailPasswordReset">Επαναφορά κωδικού πρόσβασης μέσω email</span> (ενεργοποιημένος από προεπιλογή) δίπλα στο <span class="ci-ui" data-key="NtfEmailEnabled">Αποστολή email</span>:
+<span class="ci-ui" data-key="NtfEmailPasswordResetHint">Το «Ξεχάσατε τον κωδικό πρόσβασης;» στη σελίδα σύνδεσης στέλνει σύνδεσμο στους τοπικούς λογαριασμούς με διεύθυνση email. Προσφέρεται μόνο μετά από επιτυχές δοκιμαστικό μήνυμα με τις τρέχουσες ρυθμίσεις.</span> Η σελίδα σύνδεσης εμφανίζει την επιλογή <span class="ci-ui" data-key="ForgotPassword">Ξεχάσατε τον κωδικό πρόσβασης;</span> μόνο εφόσον
+
+1. το κανάλι email είναι ενεργοποιημένο, με διακομιστή και αποστολέα·
+2. αυτός ο διακόπτης είναι ενεργοποιημένος·
+3. το τελευταίο δοκιμαστικό μήνυμα με τις τρέχουσες ρυθμίσεις ήταν επιτυχές·
+4. είναι γνωστή μια δημόσια διεύθυνση για τον σύνδεσμο: <span class="ci-ui" data-key="NtfPublicBaseUrl">Δημόσια διεύθυνση του ContextIndex</span> ([Γενικά](#general)) ή
+   `ContextIndex:PublicBaseUrl`. Στη λειτουργία Local, ένα αίτημα από το ίδιο το σύστημα χρησιμοποιεί τη δική του διεύθυνση.
+
+Οι σύνδεσμοι επαναφοράς ισχύουν για 30 λεπτά και λειτουργούν μία φορά. Αυτοί, οι κωδικοί σύνδεσης και οι σύνδεσμοι σύνδεσης αποστέλλονται **απευθείας**, χωρίς να περνούν από την
+ουρά εξερχομένων, οπότε δεν εμφανίζονται ποτέ στο [αρχείο παραδόσεων](#delivery-log) και δεν γίνονται επαναλήψεις αποστολής τους. Όταν δεν πληρούται κάποια από τις προϋποθέσεις,
+η σελίδα [Χρήστες & πρόσβαση](./users-and-access#password-reset-by-e-mail-is-not-available) εμφανίζει στους διαχειριστές την αιτία. Λεπτομέρειες:
+[Ανάκτηση κωδικού πρόσβασης](./password-recovery#reset-link-by-e-mail).
+
+| Σφάλμα δοκιμής (απόσπασμα) | Αιτία | Λύση |
+|---|---|---|
+| `The SMTP server is not reachable: …` | Λανθασμένο όνομα host ή θύρα, τείχος προστασίας ή ο διακομιστής είναι εκτός λειτουργίας. Το στιγμιότυπο οθόνης το δείχνει για ένα όνομα host που δεν επιλύεται. | Ελέγξτε το όνομα host και τη θύρα· δοκιμάστε τη σύνδεση από τον διακομιστή. Η παράδοση επαναλαμβάνεται. |
+| Σφάλμα ελέγχου ταυτότητας | Λανθασμένο όνομα χρήστη ή κωδικός πρόσβασης ή ο διακομιστής απαιτεί άλλη μέθοδο. | Διορθώστε τα διαπιστευτήρια. |
+| Σφάλμα TLS | Η λειτουργία ασφάλειας δεν αντιστοιχεί στη θύρα ή το πιστοποιητικό δεν είναι έμπιστο. | 587 με STARTTLS, 465 με TLS. |
+| `5.7.x` και άλλες απαντήσεις SMTP | Ο διακομιστής απορρίπτει τον αποστολέα ή τον παραλήπτη (δεν επιτρέπεται η αναμετάδοση, ο αποστολέας δεν έχει επαληθευτεί). | Επιτρέψτε το ContextIndex ως αποστολέα στον διακομιστή αλληλογραφίας. |
+
+### Διάταξη email {#e-mail-layout}
+
+Κάθε email του ContextIndex (ειδοποιήσεις όλων των τύπων, το δοκιμαστικό μήνυμα, σύνδεσμοι επαναφοράς κωδικού πρόσβασης, κωδικοί σύνδεσης και σύνδεσμοι σύνδεσης)
+χρησιμοποιεί μία διάταξη, με εναλλακτική έκδοση απλού κειμένου για εφαρμογές αλληλογραφίας που δεν εμφανίζουν HTML.
+
+<Screenshot
+  name="notifications/email-layout"
+  alt="Ένα email ειδοποίησης στη διάταξη του ContextIndex: η κεφαλίδα με την επωνυμία, η έγχρωμη γραμμή σοβαρότητας, η σοβαρότητα και ο τύπος πάνω από τον τίτλο, το κείμενο, το κουμπί και το υποσέλιδο"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'severity'},
+    {n: 3, region: 'body'},
+    {n: 4, region: 'button'},
+    {n: 5, region: 'footer'},
+  ]}
+/>
+
+1. Η κεφαλίδα της επωνυμίας με το λογότυπο του ContextIndex.
+2. Μια έγχρωμη γραμμή ανάλογα με τη σοβαρότητα (πληροφορία σε πετρόλ, προειδοποίηση σε κεχριμπαρί, κρίσιμη σε κόκκινο), καθώς και η σοβαρότητα και ο τύπος πάνω από τον τίτλο.
+3. Το κείμενο, με στοιχεία όπου είναι χρήσιμα (για παράδειγμα ο λογαριασμός και η διάρκεια ισχύος ενός συνδέσμου επαναφοράς).
+4. Ένα κουμπί για τον σύνδεσμο και η διεύθυνση ως κείμενο από κάτω, για εφαρμογές αλληλογραφίας που αποκλείουν τα κουμπιά.
+5. Το υποσέλιδο: `Sent by ContextIndex on <name>` (`ContextIndex:Monitoring:InstanceName`, διαφορετικά το όνομα του συστήματος), ο λόγος για τον οποίο ο παραλήπτης λαμβάνει
+   το email και ο σύνδεσμος προς τις ρυθμίσεις ειδοποιήσεων.
+
+- **Λειτουργεί σε κάθε εφαρμογή αλληλογραφίας**: διάταξη πίνακα με ενσωματωμένα στυλ (Outlook, Gmail, Apple Mail), με μέγιστο πλάτος 600 pixel και πλήρες
+  πλάτος στα τηλέφωνα.
+- **Σκοτεινή λειτουργία** σε εφαρμογές αλληλογραφίας που την υποστηρίζουν και κατεύθυνση **από δεξιά προς τα αριστερά**, με δεξιά στοίχιση, για τα αραβικά. Όλα τα κείμενα είναι στη γλώσσα του παραλήπτη.
+- **Εκτός σύνδεσης και με προστασία απορρήτου**: το λογότυπο είναι ενσωματωμένο στο μήνυμα· δεν φορτώνεται τίποτα από εξωτερικές πηγές (ούτε απομακρυσμένες εικόνες, γραμματοσειρές ή στοιχεία παρακολούθησης).
+- **Για προγραμματιστές**: το πρότυπο είναι το `layout.html` στη λειτουργική μονάδα ειδοποιήσεων. Το `{{name}}` εισάγει μια τιμή με κωδικοποίηση HTML, ενώ το `{{{name}}}`
+  ένα απόσπασμα που ο ίδιος ο κώδικας του προτύπου δημιούργησε από κωδικοποιημένες τιμές· ένα άγνωστο σύμβολο υποκατάστασης αποτελεί σφάλμα. Σύνδεσμοι εισάγονται μόνο για
+  διευθύνσεις `http` και `https`.
+
+:::tip[Δείτε τα email χωρίς διακομιστή αλληλογραφίας]
+
+[Ηλεκτρονικό ταχυδρομείο κατά την ανάπτυξη](../developer-guide/visual-studio#development-mail-server-maildev). Επιλέξτε `capture` για τοπικά εισερχόμενα, `saved` για τον αποθηκευμένο διακομιστή SMTP ή `off` για απενεργοποίηση της αποστολής.
+
+<Screenshot name="notifications/mail-capture" alt="Ηλεκτρονικό ταχυδρομείο κατά την ανάπτυξη — MailDev" />
+
+:::
+
+### Telegram {#telegram}
+
+<span class="ci-ui" data-key="NtfTelegramHint">Ένα bot του Telegram στέλνει τα μηνύματα μέσω HTTPS. Οι χρήστες συνδέουν τη συνομιλία τους με έναν κωδικό μίας χρήσης ή ένας διαχειριστής εισάγει το αναγνωριστικό συνομιλίας.</span>
+
+<Screenshot
+  name="notifications/telegram"
+  alt="Η ενότητα Telegram: το token του bot, η δοκιμή του bot, οι συνδεδεμένες συνομιλίες και ο ορισμός αναγνωριστικού συνομιλίας για έναν χρήστη"
+  marks={[
+    {n: 1, region: 'token'},
+    {n: 2, region: 'test'},
+    {n: 3, region: 'chats'},
+    {n: 4, region: 'set-chat'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NtfTelegramToken">Token του bot</span>: <span class="ci-ui" data-key="NtfTelegramTokenHint">Από το @BotFather. Αποθηκεύεται κρυπτογραφημένο και δεν εμφανίζεται ποτέ ξανά.</span> Αναμενόμενη
+   μορφή `123456789:AA…` (<span class="ci-msg" data-key="Svc_NtfTelegramTokenInvalid">Το token του bot έχει μη αναμενόμενη μορφή (αναμενόταν 123456789:AA...).</span>).
+   Η <span class="ci-ui" data-key="NtfTelegramEnabled">Αποστολή μηνυμάτων Telegram</span> απαιτεί token (<span class="ci-msg" data-key="Svc_NtfTelegramTokenRequired">Απαιτείται token του bot όταν το Telegram είναι
+   ενεργοποιημένο.</span>).
+2. <span class="ci-ui" data-key="NtfTestChatId">Αναγνωριστικό συνομιλίας δοκιμής</span> και <span class="ci-ui" data-key="NtfSendTestTelegram">Έλεγχος bot και αποστολή δοκιμής</span>: ελέγχει το token και εμφανίζει
+   <span class="ci-ui" data-key="NtfTelegramBot">Bot:</span> με το όνομα του bot. Χωρίς αναγνωριστικό συνομιλίας χρησιμοποιεί τη συνδεδεμένη συνομιλία σας· αν δεν υπάρχει:
+   <span class="ci-ui">Το bot … λειτουργεί. Συνδέστε μια συνομιλία για να λάβετε δοκιμαστικό μήνυμα.</span>
+3. <span class="ci-ui" data-key="NtfTelegramRecipients">Συνδεδεμένες συνομιλίες</span>: οι χρήστες και τα αναγνωριστικά συνομιλίας τους, <span class="ci-ui" data-key="NtfVerifiedByCode">συνδέθηκε με κωδικό μίας χρήσης</span> ή
+   <span class="ci-ui">καταχωρίστηκε από …</span>. Αν δεν υπάρχει καμία ακόμη: <span class="ci-ui" data-key="NtfTelegramNoRecipients">Κανένας χρήστης δεν έχει συνδέσει ακόμη συνομιλία Telegram.</span>
+4. <span class="ci-ui" data-key="GroupBy_user">Χρήστης</span>, <span class="ci-ui" data-key="NtfTelegramChatId">Αναγνωριστικό συνομιλίας</span> και <span class="ci-ui" data-key="NtfSetChatId">Ορισμός αναγνωριστικού συνομιλίας</span>:
+   <span class="ci-ui" data-key="NtfTelegramUserHint">Εισαγάγετε αναγνωριστικό συνομιλίας για χρήστη που δεν μπορεί να στείλει ο ίδιος τον κωδικό. Αφήστε το αναγνωριστικό συνομιλίας κενό για να καταργηθεί η σύνδεση.</span> Το αναγνωριστικό συνομιλίας είναι αριθμός (οι ομάδες και τα κανάλια αρχίζουν με `-`) ή το `@name` ενός δημόσιου καναλιού
+   (<span class="ci-msg" data-key="Svc_NtfTelegramChatIdInvalid">Ένα αναγνωριστικό συνομιλίας Telegram είναι αριθμός (οι ομάδες και τα κανάλια αρχίζουν με -) ή το @όνομα ενός δημόσιου καναλιού.</span>).
+
+Οι χρήστες συνδέουν τη δική τους συνομιλία στη σελίδα [Οι ειδοποιήσεις μου](../user-guide/my-notifications) με κωδικό μίας χρήσης. Ένας αυτοφιλοξενούμενος διακομιστής Telegram Bot API
+μπορεί να χρησιμοποιηθεί με το `ContextIndex:Notifications:TelegramApiBaseUrl`.
+
+### Webhooks {#webhooks}
+
+<span class="ci-ui" data-key="NtfWebhookHint">Τα webhooks συστήματος λαμβάνουν τους επιλεγμένους τύπους συμβάντων, για παράδειγμα σε κανάλι Microsoft Teams, Slack, Mattermost ή Discord.</span>
+
+<Screenshot
+  name="notifications/webhooks"
+  alt="Η ενότητα webhook: οι διακόπτες πολιτικής και το χρονικό όριο, η Προσθήκη webhook και η λίστα των webhooks συστήματος"
+  marks={[
+    {n: 1, region: 'policy'},
+    {n: 2, region: 'add'},
+    {n: 3, region: 'list'},
+  ]}
+/>
+
+1. Η πολιτική webhook:
+
+   | Ρύθμιση | Προεπιλογή | Αποτέλεσμα |
+   |---|---|---|
+   | <span class="ci-ui" data-key="NtfAllowInternal">Να επιτρέπονται εσωτερικοί προορισμοί webhook</span> | ανενεργό | <span class="ci-ui" data-key="NtfAllowInternalHint">Επιτρέπει διευθύνσεις loopback, ιδιωτικές και link-local (Teams ή Mattermost σε τοπική εγκατάσταση).</span> Όταν είναι ενεργό, η σελίδα προειδοποιεί: <span class="ci-ui" data-key="NtfAllowInternalWarning">Οι προορισμοί webhook μπορούν πλέον να είναι εσωτερικές υπηρεσίες του δικτύου σας. Μόνο οι διαχειριστές μπορούν να προσθέτουν webhooks συστήματος· τα προσωπικά webhooks ακολουθούν τον ίδιο κανόνα.</span> Τα προσωπικά webhooks των χρηστών δεν έχουν ποτέ πρόσβαση σε εσωτερικές διευθύνσεις. |
+   | <span class="ci-ui" data-key="NtfAllowHttp">Να επιτρέπεται http</span> | ανενεργό | <span class="ci-ui" data-key="NtfAllowHttpHint">Διαφορετικά γίνονται δεκτές μόνο διευθύνσεις URL https.</span> |
+   | <span class="ci-ui" data-key="NtfAllowPersonal">Να επιτρέπονται προσωπικά webhooks</span> | ανενεργό | <span class="ci-ui" data-key="NtfAllowPersonalHint">Οι χρήστες μπορούν να προσθέσουν ένα δικό τους webhook ως προορισμό ειδοποιήσεων.</span> |
+   | <span class="ci-ui" data-key="NtfWebhookTimeout">Χρονικό όριο</span> | 10 s | 2–60 s ανά αίτημα. |
+
+2. Η <span class="ci-ui" data-key="NtfAddWebhook">Προσθήκη webhook</span> ανοίγει το παράθυρο επεξεργασίας ([παρακάτω](#the-webhook-editor)).
+3. <span class="ci-ui" data-key="NtfSystemWebhooks">Webhooks συστήματος</span>: <span class="ci-ui" data-key="DiagRptName">Όνομα</span>, <span class="ci-ui" data-key="Target">Στόχος</span> (μόνο σχήμα, όνομα host
+   και θύρα: οι διαδρομές συχνά περιέχουν token), <span class="ci-ui" data-key="NtfWebhookFormat">Μορφή</span>, <span class="ci-ui" data-key="NtfEventTypes">Τύποι συμβάντων</span>
+   (<span class="ci-ui" data-key="NtfAllTypes">Όλοι οι τύποι συμβάντων</span> ή <span class="ci-ui">… τύποι συμβάντων</span>, με `≥` την ελάχιστη σοβαρότητα) και
+   <span class="ci-ui" data-key="AiStatus">Κατάσταση</span>: <span class="ci-ui" data-key="NtfNotUsedYet">Δεν έχει χρησιμοποιηθεί ακόμη</span>, <span class="ci-ui" data-key="NtfLastOk">Η τελευταία προσπάθεια στάλθηκε</span>,
+   <span class="ci-ui" data-key="NtfLastFailed">Η τελευταία προσπάθεια απέτυχε</span> (το σφάλμα ως επεξήγηση εργαλείου) ή <span class="ci-ui" data-key="Disabled">Απενεργοποιημένο</span>. Τα κουμπιά της γραμμής είναι
+   <span class="ci-ui" data-key="NtfTest">Δοκιμή</span>, <span class="ci-ui" data-key="Edit">Επεξεργασία</span> και <span class="ci-ui" data-key="Delete">Διαγραφή</span> (<span class="ci-ui">Αφαίρεση του webhook …;</span> — <span class="ci-ui" data-key="NtfDeleteWebhookText">Δεν θα αποστέλλονται πλέον μηνύματα σε αυτό. Οι καταχωρίσεις του αρχείου παραδόσεων διατηρούνται.</span>).
+   Αν δεν υπάρχει κανένα ακόμη: <span class="ci-ui" data-key="NtfNoWebhooks">Δεν υπάρχουν ακόμη webhooks συστήματος.</span>
+
+#### Το παράθυρο επεξεργασίας webhook {#the-webhook-editor}
+
+<Screenshot
+  name="notifications/webhook-editor"
+  alt="Το παράθυρο επεξεργασίας ενός webhook Microsoft Teams: όνομα, μορφή, URL, υπόδειξη για το Teams, μυστική κεφαλίδα, κλειδί υπογραφής, ελάχιστη σοβαρότητα, γλώσσα και τύποι συμβάντων"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'format'},
+    {n: 3, region: 'url'},
+    {n: 4, region: 'teams'},
+    {n: 5, region: 'header'},
+    {n: 6, region: 'signing'},
+    {n: 7, region: 'severity'},
+    {n: 8, region: 'language'},
+    {n: 9, region: 'types'},
+  ]}
+/>
+
+| # | Πεδίο | Σημειώσεις |
+|---|---|---|
+| 1 | <span class="ci-ui" data-key="DiagRptName">Όνομα</span> | Υποχρεωτικό, έως 100 χαρακτήρες (<span class="ci-msg" data-key="Svc_ApiKeyNameRequired">Απαιτείται όνομα 1-100 χαρακτήρων.</span>). |
+| 2 | <span class="ci-ui" data-key="NtfWebhookFormat">Μορφή</span> | <span class="ci-ui" data-key="NtfFormat_generic">Γενικό JSON</span>, <span class="ci-ui" data-key="NtfFormat_teams">Microsoft Teams (Workflows)</span>, <span class="ci-ui" data-key="NtfFormat_slack">Συμβατό με Slack</span> (και Mattermost) ή <span class="ci-ui" data-key="NtfFormat_discord">Discord</span>. |
+| 3 | <span class="ci-ui" data-key="NtfWebhookUrl">URL του webhook</span> | Υποχρεωτικό για νέο webhook. <span class="ci-ui" data-key="NtfWebhookUrlHint">Αποθηκεύεται κρυπτογραφημένο (τα URL των webhooks συχνά περιέχουν token). Ελέγχεται με βάση τους κανόνες για εσωτερικούς προορισμούς κατά την αποθήκευση και πριν από κάθε αίτημα.</span> Κατά την επεξεργασία: <span class="ci-ui">Αποθηκευμένο (…) – αφήστε το κενό για να διατηρηθεί</span>. |
+| 4 | Υπόδειξη για το Teams | <span class="ci-ui" data-key="NtfTeamsHint">Microsoft Teams: στο κανάλι, δημιουργήστε μια ροή εργασιών από το πρότυπο "Post to a channel when a webhook request is received" και επικολλήστε εδώ το URL της. Οι καταργημένοι connectors του Office 365 δεν υποστηρίζονται.</span> |
+| 5 | <span class="ci-ui" data-key="NtfSecretHeaderName">Όνομα μυστικής κεφαλίδας</span> και <span class="ci-ui" data-key="NtfSecretHeaderValue">Τιμή μυστικής κεφαλίδας</span> | Μια πρόσθετη κεφαλίδα, για παράδειγμα `X-Webhook-Token`, για παραλήπτες που ελέγχουν ένα κοινό μυστικό. |
+| 6 | <span class="ci-ui" data-key="NtfSigningKey">Κλειδί υπογραφής (HMAC-SHA256)</span> | <span class="ci-ui" data-key="NtfSigningKeyHint">Προσθέτει X-ContextIndex-Signature: sha256=… επί του "timestamp.body" και X-ContextIndex-Timestamp.</span> |
+| 7 | <span class="ci-ui" data-key="MinimumSeverity">Ελάχιστη σοβαρότητα</span> | <span class="ci-ui" data-key="SeverityInfo">Πληροφορία</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Προειδοποίηση</span> (προεπιλογή) ή <span class="ci-ui" data-key="LogLevel_Critical">Κρίσιμο</span>. |
+| 8 | <span class="ci-ui" data-key="NtfMessageLanguage">Γλώσσα μηνυμάτων</span> | Μία από τις εννέα γλώσσες του περιβάλλοντος χρήστη. |
+| 9 | <span class="ci-ui" data-key="NtfEventTypes">Τύποι συμβάντων</span> | <span class="ci-ui" data-key="NtfAllTypes">Όλοι οι τύποι συμβάντων</span> ή οι επιλεγμένοι τύποι, ομαδοποιημένοι. |
+
+Ο διακόπτης <span class="ci-ui" data-key="Enabled">Ενεργοποιημένο</span> απενεργοποιεί ένα webhook χωρίς να το διαγράφει. Η επιλογή <span class="ci-ui" data-key="NtfRemoveWebhookSecrets">Αφαίρεση της αποθηκευμένης τιμής κεφαλίδας και
+του κλειδιού υπογραφής</span> διαγράφει και τα δύο μυστικά. Κατά την αποθήκευση: <span class="ci-ui" data-key="NtfWebhookSaved">Το webhook αποθηκεύτηκε.</span>
+
+| Μήνυμα | Αιτία | Λύση |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Εισαγάγετε απόλυτη διεύθυνση URL https χωρίς όνομα χρήστη ή κωδικό πρόσβασης.</span> | Δεν είναι URL ή περιέχει `user:password@`. | Επικολλήστε την πλήρη διεύθυνση URL. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Δεν επιτρέπονται διευθύνσεις URL webhook με απλό http· χρησιμοποιήστε https ή ζητήστε από έναν διαχειριστή να επιτρέψει το http.</span> | Διεύθυνση URL `http://` ενώ η ρύθμιση *Να επιτρέπεται http* είναι ανενεργή. | Χρησιμοποιήστε https ή επιτρέψτε το http. |
+| <span class="ci-msg">Δεν ήταν δυνατή η επίλυση του host ….</span> | Το όνομα host δεν επιλύεται (ελέγχεται κατά την αποθήκευση, εντός 10 δευτερολέπτων). | Ελέγξτε το όνομα host και το DNS του διακομιστή. |
+| <span class="ci-msg">Ο host … αντιστοιχεί σε εσωτερική διεύθυνση και οι εσωτερικοί προορισμοί webhook δεν επιτρέπονται.</span> | <span class="ci-ui" data-key="NtfWebhookTarget">Προορισμός</span> loopback, ιδιωτικός ή link-local. | Ενεργοποιήστε τη ρύθμιση *Να επιτρέπονται εσωτερικοί προορισμοί webhook* για τα webhooks συστήματος. |
+| <span class="ci-msg" data-key="Svc_NtfHeaderNameInvalid">Το όνομα της κεφαλίδας μπορεί να περιέχει μόνο γράμματα, ψηφία και '-' και δεν πρέπει να είναι τυπική κεφαλίδα.</span> | | Χρησιμοποιήστε ένα προσαρμοσμένο όνομα, όπως `X-Webhook-Token`. |
+| <span class="ci-msg" data-key="Svc_NtfHeaderValueInvalid">Η τιμή της κεφαλίδας δεν πρέπει να περιέχει αλλαγές γραμμής ή χαρακτήρες ελέγχου.</span> | | |
+| <span class="ci-msg" data-key="Svc_NtfSecretTooLong">Τα μυστικά περιορίζονται σε 512 χαρακτήρες.</span> | | |
+
+Ακόμη και όταν επιτρέπονται εσωτερικοί προορισμοί, οι μη καθορισμένες διευθύνσεις, οι διευθύνσεις link-local (μεταδεδομένα cloud), πολλαπλής διανομής και ευρείας εκπομπής απορρίπτονται πάντα.
+
+### Παράδοση {#delivery}
+
+<span class="ci-ui" data-key="NtfDeliveryHint">Η αφαίρεση διπλοτύπων, το όριο ρυθμού και οι επαναλήψεις ισχύουν για κάθε κανάλι εκτός από τις ειδοποιήσεις εντός εφαρμογής.</span>
+
+<Screenshot
+  name="notifications/delivery"
+  alt="Η ενότητα Παράδοση: παράθυρο αφαίρεσης διπλοτύπων, μηνύματα ανά παραλήπτη και ώρα, προσπάθειες και διάρκεια διατήρησης του αρχείου παραδόσεων"
+/>
+
+| Ρύθμιση | Προεπιλογή | Εύρος | Αποτέλεσμα |
+|---|---|---|---|
+| <span class="ci-ui" data-key="NtfDedupWindow">Παράθυρο αφαίρεσης διπλοτύπων</span> | 30 min | 0–10080 | <span class="ci-ui" data-key="NtfDedupWindowHint">Το ίδιο συμβάν φτάνει σε έναν παραλήπτη το πολύ μία φορά μέσα σε αυτό το διάστημα (0 = ανενεργό).</span> |
+| <span class="ci-ui" data-key="NtfRateLimit">Μηνύματα ανά παραλήπτη και ώρα</span> | 30 | 1–1000 | <span class="ci-ui" data-key="NtfRateLimitHint">Τα επιπλέον μηνύματα καταστέλλονται και καταγράφονται· τα κρίσιμα συμβάντα αποστέλλονται πάντα.</span> |
+| <span class="ci-ui" data-key="NtfMaxAttempts">Προσπάθειες</span> | 6 | 1–12 | <span class="ci-ui" data-key="NtfMaxAttemptsHint">Οι προσωρινές αποτυχίες επαναλαμβάνονται μετά από 30 s, 1, 2, 4 … λεπτά (το πολύ 1 ώρα).</span> |
+| <span class="ci-ui" data-key="NtfRetention">Διατήρηση του αρχείου παραδόσεων</span> | 30 d | 1–365 | Οι ολοκληρωμένες παραδόσεις που είναι παλαιότερες από αυτό το διάστημα διαγράφονται. |
+
+Εκτός εύρους: <span class="ci-msg">Η τιμή πρέπει να είναι μεταξύ … και ….</span>
+
+## Κανόνες {#event-types}
+
+Η καρτέλα **Κανόνες** ορίζει ποιοι μπορούν να λαμβάνουν τι και σε ποια κανάλια από προεπιλογή· το πεδίο <span class="ci-ui" data-key="Search">Αναζήτηση</span> φιλτράρει τους τύπους συμβάντων. Έχει
+δική της γραμμή αποθήκευσης, ξεχωριστή από τις ρυθμίσεις καναλιών. Η <span class="ci-ui" data-key="NtfResetDefaults">Επαναφορά προεπιλογών</span> επαναφέρει τις προεπιλογές του καταλόγου (αποθηκεύστε στη συνέχεια).
+
+<Screenshot
+  name="notifications/channel-rules"
+  alt="Οι κανόνες καναλιών: για κάθε κανάλι, αν μπορούν να το χρησιμοποιούν οι χρήστες και η ελάχιστη σοβαρότητά του"
+/>
+
+<span class="ci-ui" data-key="NtfChannelPolicies">Κανόνες καναλιών</span>: <span class="ci-ui" data-key="NtfChannelPoliciesHint">Ένα κανάλι που προορίζεται για διαχειριστές δεν προσφέρεται σε άλλους χρήστες. Τα συμβάντα κάτω από την ελάχιστη σοβαρότητα δεν αποστέλλονται ποτέ στο κανάλι.</span>
+
+| Κανάλι | <span class="ci-ui" data-key="NtfAllowUsers">Οι χρήστες μπορούν να το χρησιμοποιούν</span> | <span class="ci-ui" data-key="MinimumSeverity">Ελάχιστη σοβαρότητα</span> (προεπιλογή) |
+|---|---|---|
+| <span class="ci-ui" data-key="NtfChannel_inapp">Εντός εφαρμογής</span> | ενεργό | <span class="ci-ui" data-key="SeverityInfo">Πληροφορία</span> |
+| <span class="ci-ui" data-key="Email">Email</span> | ενεργό | <span class="ci-ui" data-key="SeverityInfo">Πληροφορία</span> |
+| <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span> | ενεργό | <span class="ci-ui" data-key="HfEmbLevelWarning">Προειδοποίηση</span> |
+| <span class="ci-ui" data-key="NtfChannel_webhook">Webhook</span> | ενεργό | <span class="ci-ui" data-key="SeverityInfo">Πληροφορία</span> |
+
+<Screenshot
+  name="notifications/types"
+  alt="Ο πίνακας τύπων συμβάντων: μια επικεφαλίδα ομάδας, η γραμμή Διοικητική αλλαγή με Email από προεπιλογή και η υποχρεωτική γραμμή Κλείδωμα σύνδεσης"
+  marks={[
+    {n: 1, region: 'group'},
+    {n: 2, region: 'admin-change'},
+    {n: 3, region: 'lockout'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfTypeMatrix">Τύποι συμβάντων και προεπιλογές</span>: <span class="ci-ui" data-key="NtfTypeMatrixHint">Οι προεπιλογές ισχύουν μέχρι να τις αλλάξει ένας παραλήπτης. Μόνο διαχειριστές: οι άλλοι χρήστες ούτε βλέπουν ούτε λαμβάνουν τον τύπο. Υποχρεωτικό: οι παραλήπτες δεν μπορούν να απενεργοποιήσουν τα προεπιλεγμένα κανάλια του.</span>
+
+1. Μια ομάδα: <span class="ci-ui" data-key="AuditChannelSystem">Σύστημα</span>, <span class="ci-ui" data-key="DiagRptResources">Πόροι</span>, <span class="ci-ui" data-key="NtfGroup_usage">Χρήση</span>,
+   <span class="ci-ui" data-key="NtfGroup_ai">Μοντέλα AI</span>, <span class="ci-ui" data-key="NavUpdates">Ενημερώσεις</span>, <span class="ci-ui" data-key="NtfGroup_licenses">Άδειες χρήσης</span>, <span class="ci-ui" data-key="NtfGroup_security">Ασφάλεια</span>.
+2. Ένας τύπος με το όνομα και το αναγνωριστικό του, τις επιλογές <span class="ci-ui" data-key="NtfAdminsOnly">Μόνο διαχειριστές</span>, <span class="ci-ui" data-key="NtfMandatory">Υποχρεωτικό</span> και έναν διακόπτη ανά
+   κανάλι για τα προεπιλεγμένα κανάλια. Στο στιγμιότυπο οθόνης, η *Διοικητική αλλαγή* αποστέλλεται και μέσω Email.
+3. Ένας υποχρεωτικός τύπος: οι παραλήπτες δεν μπορούν να απενεργοποιήσουν τα προεπιλεγμένα κανάλια του.
+
+| Ομάδα | Τύπος συμβάντος (αναγνωριστικό) | Συνήθης σοβαρότητα | Μόνο διαχειριστές | Προεπιλεγμένα κανάλια |
+|---|---|---|---|---|
+| Σύστημα | Η υπηρεσία ξεκίνησε (`system.started`) | Πληροφορία | ναι | Εντός εφαρμογής |
+| Σύστημα | Η υπηρεσία τερματίζεται (`system.stopping`) | Πληροφορία | ναι | Εντός εφαρμογής |
+| Σύστημα | Ανάκαμψη μετά από απρόσμενη διακοπή (`system.crash_recovered`) | Προειδοποίηση | ναι | Εντός εφαρμογής, Email |
+| Σύστημα | Η βάση δεδομένων δεν είναι προσβάσιμη (`database.unreachable`) | Κρίσιμη | ναι | Εντός εφαρμογής, Email |
+| Σύστημα | Η αλλαγή βάσης δεδομένων του έργου απέτυχε (`storage.change_failed`) | Προειδοποίηση | ναι | Εντός εφαρμογής, Email |
+| Σύστημα | Μεγάλο έργο SQLite (`storage.large_sqlite`) | Πληροφορία | ναι | Εντός εφαρμογής |
+| Σύστημα | Ο έλεγχος σύνδεσης PostgreSQL απέτυχε (`storage.connector_check_failed`) | Προειδοποίηση | ναι | Εντός εφαρμογής, Email |
+| Σύστημα | Απαιτείται εκκαθάριση αποθήκευσης (`storage.cleanup_needed`) | Προειδοποίηση | ναι | Εντός εφαρμογής, Email |
+| Σύστημα | Η ευρετηρίαση απέτυχε (`indexing.failed`) | Κρίσιμη | όχι (αναγνώστες του έργου) | Εντός εφαρμογής, Email |
+| Σύστημα | Αποτυχία ευρετηρίασης αρχείων (`indexing.file_errors`) | Προειδοποίηση | όχι (αναγνώστες του έργου) | Εντός εφαρμογής |
+| Σύστημα | Παρωχημένο ευρετήριο (`index.stale`) | Προειδοποίηση | όχι (αναγνώστες του έργου) | Εντός εφαρμογής |
+| Σύστημα | Αποτυχία παρακολούθησης αλλαγών (`indexing.watch_failed`) | Προειδοποίηση | όχι (αναγνώστες του έργου) | Εντός εφαρμογής |
+| Πόροι | Υψηλή χρήση CPU, Υψηλή χρήση μνήμης, Απασχολημένος δίσκος, Σφάλματα δικτύου, Η μνήμη GPU έχει σχεδόν γεμίσει, Υψηλή θερμοκρασία (`resource.*`) | Προειδοποίηση | ναι | Εντός εφαρμογής |
+| Πόροι | Χαμηλός ελεύθερος χώρος στον δίσκο (`resource.disk`) | Προειδοποίηση | ναι | Εντός εφαρμογής, Email |
+| Χρήση | Αιχμή σφαλμάτων HTTP API (`api.error_spike`), Απορριφθέντα αιτήματα MCP (`mcp.auth_failures`), Συμπληρώθηκαν τα όρια ρυθμού (`usage.rate_limited`) | Προειδοποίηση | ναι | Εντός εφαρμογής |
+| Μοντέλα AI | Το μοντέλο ενσωματώσεων δεν είναι διαθέσιμο (`embedding.unavailable`) | Προειδοποίηση | ναι | Εντός εφαρμογής |
+| Μοντέλα AI | Παύση ενσωμάτωσης (συνέπεια διανυσμάτων) (`embedding.paused`) | Προειδοποίηση | ναι | Εντός εφαρμογής |
+| Μοντέλα AI | Συνέχιση ενσωμάτωσης (`embedding.resumed`) | Πληροφορία | ναι | Εντός εφαρμογής |
+| Μοντέλα AI | Αλλαγή διανυσμάτων σε συσκευή (συνέπεια διανυσμάτων) (`embedding.vectors_drifted`) | Προειδοποίηση | ναι | Εντός εφαρμογής |
+| Μοντέλα AI | Ο διανυσματικός χώρος χρειάζεται απόφαση (`embedding.decision_needed`) | Προειδοποίηση | ναι | Εντός εφαρμογής |
+| Μοντέλα AI | Το μοντέλο AI φορτώθηκε, Το μοντέλο AI αποφορτώθηκε, Το μοντέλο AI αποφορτώθηκε για εξοικονόμηση ενέργειας (`ai.model.*`) | Πληροφορία | ναι | κανένα |
+| Μοντέλα AI | Αποτυχία φόρτωσης μοντέλου AI (`ai.model.load_failed`) | Προειδοποίηση | ναι | Εντός εφαρμογής |
+| Μοντέλα AI | Ανεπαρκής μνήμη για μοντέλο AI (`ai.model.out_of_memory`) | Κρίσιμη | ναι | Εντός εφαρμογής, Email |
+| Μοντέλα AI | Η λήψη του μοντέλου ολοκληρώθηκε, Η λήψη του μοντέλου απέτυχε (`ai.model.download_*`) | Πληροφορία, Προειδοποίηση | ναι | Εντός εφαρμογής |
+| Ενημερώσεις | Διαθέσιμη νέα έκδοση (`update.available`): μία φορά ανά έκδοση· προειδοποίηση όταν μια νεότερη έκδοση είναι [έκδοση ασφαλείας](./updates#security-releases) | Πληροφορία (Προειδοποίηση για έκδοση ασφαλείας) | ναι | Εντός εφαρμογής, Email |
+| Ενημερώσεις | Νέο πρόσθετο στο κατάστημα (`plugin.new`): μία φορά ανά πρόσθετο, από το [ContextIndex Cloud](./contextindex-cloud#new-plugins-in-the-store)· εμφανίζεται μόνο όσο ο διακόπτης διάθεσης είναι ενεργοποιημένος | Πληροφορία | ναι | Εντός εφαρμογής |
+| Άδειες χρήσης | Άδεια πρόσθετου που λήγει σύντομα (`plugin.license_expiring`): στο ρυθμισμένο διάστημα προειδοποίησης, 7 ημέρες και 1 ημέρα πριν | Πληροφορία, Προειδοποίηση | ναι | Εντός εφαρμογής, Email |
+| Άδειες χρήσης | Πρόβλημα άδειας πρόσθετου (`plugin.license_problem`): περίοδος χάριτος, έληξε, μη ενεργοποιημένη θέση, αναντιστοιχία e-mail, ρολόι πίσω, μη έγκυρη υπογραφή· το πολύ μία φορά την ημέρα ανά κατάσταση | Προειδοποίηση, Κρίσιμο | ναι | Εντός εφαρμογής, Email |
+| Ασφάλεια | Κλείδωμα σύνδεσης (`security.lockout`) | Προειδοποίηση | ναι | Εντός εφαρμογής, Email |
+| Ασφάλεια | Δημιουργήθηκε νέο κλειδί API (`security.api_key_created`) | Πληροφορία | ναι | Εντός εφαρμογής |
+| Ασφάλεια | Διοικητική αλλαγή (`security.admin_change`) | Πληροφορία | ναι | Εντός εφαρμογής |
+
+Η απενεργοποίηση της επιλογής *Μόνο διαχειριστές* καθιστά έναν τύπο διαθέσιμο στους χρήστες που αφορά: στους αναγνώστες του έργου για συμβάντα έργου, στον χρήστη
+που αφορά για συμβάντα σχετικά με έναν χρήστη (κλείδωμα, νέο κλειδί API, λήψη που ξεκίνησε ο ίδιος), σε όλους για συμβάντα συστήματος. Τα συμβάντα πόρων και χρήσης δημιουργούνται από τα [όρια ειδοποιήσεων](./monitoring#alert-thresholds). Οι ειδοποιήσεις που εμφανίζονται ήδη στο κουδούνι ειδοποιήσεων
+δεν προστίθενται δεύτερη φορά ως προσωπικές καταχωρίσεις εντός εφαρμογής.
+
+### Τύποι ειδοποιήσεων από πρόσθετα {#plugin-types}
+
+Τα πρόσθετα μπορούν να φέρουν δικούς τους τύπους ειδοποιήσεων (σημείο επέκτασης `notification-types`, δείτε
+[Πρόσθετα](./plugins)), για παράδειγμα μια εβδομαδιαία σύνοψη της εξοικονόμησης tokens.
+Εμφανίζονται στον πίνακα στην ομάδα που ορίζει το πρόσθετο (συνήθως <span class="ci-ui" data-key="NtfGroup_plugins">Πρόσθετα</span>) με το
+όνομα και την περιγραφή του προσθέτου, τη γραμμή <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">Από το πρόσθετο</span> και
+το αναγνωριστικό τους `plugins.<plugin id>.<type id>`, και παραδίδονται όπως οι ενσωματωμένοι τύποι σε κάθε κανάλι, με τους ίδιους κανόνες, συνδρομές,
+ώρες ησυχίας και όρια.
+
+<Screenshot
+  name="plugin-ui/notification-type-admin"
+  alt="Ένας τύπος ειδοποίησης προσθέτου στον πίνακα τύπων συμβάντων: το όνομά του, το αναγνωριστικό του, το πρόσθετο από το οποίο προέρχεται και τα προεπιλεγμένα κανάλια του"
+/>
+
+Οι τύποι ενός προσθέτου προσφέρονται μόνο όσο το πρόσθετο είναι **χρησιμοποιήσιμο**: εγκατεστημένο, εγκεκριμένο, ενεργοποιημένο, επιλεγμένο στα
+[Πρόσθετα: Σημεία επέκτασης](./plugins.mdx#extension-points) και δωρεάν ή με άδεια. Όταν παύει να είναι χρησιμοποιήσιμο (έληξε η άδεια,
+αφαιρέθηκε η άδεια, το πρόσθετο απενεργοποιήθηκε ή απεγκαταστάθηκε):
+
+- δεν παραδίδεται πλέον τίποτα από τους τύπους του, ούτε μηνύματα που βρίσκονταν ήδη στην ουρά·
+- ο πίνακας και οι ρυθμίσεις κάθε χρήστη κρατούν τις γραμμές, απενεργοποιημένες, με την αιτία, για παράδειγμα *Μη διαθέσιμο: η άδεια του … δεν το επιτρέπει
+  αυτή τη στιγμή. …*·
+- οι τύποι δεν μπορούν να ενεργοποιηθούν ή να αλλάξουν μέχρι το πρόσθετο να γίνει ξανά χρησιμοποιήσιμο·
+- οι αποθηκευμένες ρυθμίσεις (οι προεπιλογές του πίνακα, οι συνδρομές κάθε χρήστη, οι τύποι συμβάντων των webhooks) διατηρούνται και ισχύουν ξανά μόλις
+  το πρόσθετο γίνει ξανά χρησιμοποιήσιμο.
+
+Κάθε ειδοποίηση που δημιουργεί ένα πρόσθετο καταγράφεται στο αρχείο ελέγχου (`plugin.notification-raised`, ακόμη και όταν απορρίπτεται), όπως και ένας νέος τύπος
+(`notification-type.registered`) και κάθε αλλαγή στη διαθεσιμότητα ενός τύπου (`notification-type.availability-changed`, παλιά → νέα τιμή με την
+αιτία). Ένα πρόσθετο μπορεί να δημιουργήσει το πολύ 60 ειδοποιήσεις ανά λεπτό.
+
+## Ιστορικό παράδοσης {#delivery-log}
+
+Η καρτέλα **Ιστορικό παράδοσης** περιέχει την ενότητα <span class="ci-ui" data-key="NtfDeliveryLog">Αρχείο παραδόσεων</span>.
+
+<Screenshot
+  name="notifications/log"
+  alt="Το αρχείο παραδόσεων: τα φίλτρα, οι μετρήσεις ανά κατάσταση των τελευταίων 24 ωρών και οι παραδόσεις με κανάλι, παραλήπτη, κατάσταση, προσπάθειες και σφάλμα"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'counts'},
+    {n: 3, region: 'table'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfDeliveryLogHint">Κάθε μήνυμα με την κατάσταση, τις προσπάθειες και το σφάλμα του. Τα μηνύματα και τα σφάλματα δεν περιέχουν ποτέ μυστικά.</span>
+
+1. Φίλτρα: <span class="ci-ui" data-key="AiStatus">Κατάσταση</span>, <span class="ci-ui" data-key="Channel">Κανάλι</span>, <span class="ci-ui" data-key="NtfEventType">Τύπος συμβάντος</span> (το καθένα με
+   <span class="ci-ui" data-key="AiRtFilterAll">Όλα</span> από προεπιλογή· το *Δοκιμαστικό μήνυμα* αποτελεί ξεχωριστό τύπο).
+2. <span class="ci-ui" data-key="NtfLast24h">Τελευταίες 24 ώρες:</span> ο αριθμός παραδόσεων ανά κατάσταση.
+3. Οι παραδόσεις, με τις νεότερες πρώτες, 100 κάθε φορά (η <span class="ci-ui" data-key="NtfLoadMore">Εμφάνιση περισσότερων</span> φορτώνει περισσότερες): <span class="ci-ui" data-key="LogsTimeRange">Χρόνος</span>,
+   <span class="ci-ui" data-key="NtfEventType">Τύπος συμβάντος</span> με τον τίτλο, <span class="ci-ui" data-key="Channel">Κανάλι</span>, <span class="ci-ui" data-key="NtfRecipient">Παραλήπτης</span> (όνομα
+   χρήστη και διεύθυνση, αναγνωριστικό συνομιλίας ή webhook), <span class="ci-ui" data-key="AiStatus">Κατάσταση</span>, <span class="ci-ui" data-key="NtfAttempts">Προσπάθειες</span>,
+   <span class="ci-ui" data-key="Error">Σφάλμα</span>. Η <span class="ci-ui" data-key="Refresh">Ανανέωση</span> διαβάζει ξανά το αρχείο.
+
+| Κατάσταση | Σημασία |
+|---|---|
+| <span class="ci-ui" data-key="JobQueued">Σε αναμονή</span> | Αναμονή για τον μηχανισμό αποστολής (εκτελείται κάθε λίγα δευτερόλεπτα, `ContextIndex:Notifications:DispatchIntervalSeconds`, προεπιλογή 5). |
+| <span class="ci-ui" data-key="NtfStatus_sending">Αποστέλλεται</span> | Η αποστολή βρίσκεται σε εξέλιξη. |
+| <span class="ci-ui" data-key="NtfStatus_retrying">Νέα προσπάθεια</span> | Προσωρινή αποτυχία· η ένδειξη <span class="ci-ui">Επόμενη προσπάθεια …</span> αναφέρει πότε. |
+| <span class="ci-ui" data-key="MonSent">Απεσταλμένα</span> | Παραδόθηκε στο κανάλι. |
+| <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span> | Μόνιμη αποτυχία ή αποτυχία της τελευταίας προσπάθειας. |
+| <span class="ci-ui" data-key="NtfStatus_suppressed">Καταστάλθηκε</span> | Δεν εστάλη: `Duplicate: already delivered within … minutes.` ή `Rate limit: … messages per hour reached.` |
+
+Η <span class="ci-ui" data-key="NtfRetry">Εκ νέου αποστολή</span> εμφανίζεται για παραδόσεις που απέτυχαν, καταστάλθηκαν ή βρίσκονται σε νέα προσπάθεια και τις θέτει ξανά σε αναμονή
+(<span class="ci-ui" data-key="NtfRetryQueued">Η παράδοση τέθηκε ξανά σε αναμονή.</span>· ενέργεια ελέγχου `notifications.delivery-retried`). Χωρίς αντιστοιχία:
+<span class="ci-ui" data-key="NtfNoDeliveries">Καμία παράδοση δεν ταιριάζει με τα φίλτρα.</span>
+
+## Πρότυπα {#templates}
+
+Η καρτέλα **Πρότυπα** παραθέτει τους τύπους συμβάντων με την προέλευσή τους (ενσωματωμένη ή ένα πρόσθετο) και το κείμενο του μηνύματος· το πεδίο <span class="ci-ui" data-key="Search">Αναζήτηση</span>
+φιλτράρει τη λίστα. Εκεί δεν αλλάζει τίποτα.
+
+## Διαμόρφωση {#configuration}
+
+| Κλειδί | Προεπιλογή | Αποτέλεσμα |
+|---|---|---|
+| `ContextIndex:Notifications:Enabled` | `true` | Η τιμή `false` απενεργοποιεί πλήρως την παράδοση (χωρίς μηχανισμό αποστολής· τα συμβάντα απορρίπτονται). |
+| `ContextIndex:Notifications:TelegramApiBaseUrl` | `https://api.telegram.org` | Ένας αυτοφιλοξενούμενος διακομιστής Telegram Bot API. |
+| `ContextIndex:Notifications:DispatchIntervalSeconds` | `5` | Πόσο συχνά ο μηχανισμός αποστολής αναζητά παραδόσεις των οποίων έχει έρθει η ώρα (1–300). |
+| `ContextIndex:PublicBaseUrl` | δεν έχει οριστεί | Η προεπιλεγμένη δημόσια διεύθυνση για συνδέσμους. |
+
+## Περιπτώσεις χρήσης {#use-cases}
+
+- **Ειδοποιήσεις στο κανάλι λειτουργιών.** Προσθέστε ένα webhook Teams (Workflows) ή Slack με ελάχιστη σοβαρότητα *Προειδοποίηση* και τις ομάδες
+  *Σύστημα* και *Πόροι*.
+- **Κρίσιμα συμβάντα στο τηλέφωνο.** Ρυθμίστε το Telegram· η ελάχιστη σοβαρότητα του Telegram είναι *Προειδοποίηση* από προεπιλογή.
+- **Αποτυχίες ευρετηρίασης στην ομάδα του έργου.** Ο τύπος *Η ευρετηρίαση απέτυχε* είναι διαθέσιμος στους αναγνώστες του έργου και αποστέλλεται μέσω Email από προεπιλογή:
+  δώστε στην ομάδα πρόσβαση ανάγνωσης και μια διεύθυνση Email.
+- **Έλεγχος μέσω Email.** Ενεργοποιήστε το Email για τη *Διοικητική αλλαγή* στους τύπους συμβάντων, όπως στο στιγμιότυπο οθόνης.
+- **Υπερβολικά πολλά Email.** Αυξήστε το χρονικό παράθυρο αποφυγής διπλοτύπων ή μειώστε την τιμή *Μηνύματα ανά παραλήπτη και ώρα*.
+
+## Σχετικές σελίδες {#related-pages}
+
+- [Οι ειδοποιήσεις μου](../user-guide/my-notifications): οι προσωπικές επιλογές και οι ώρες ησυχίας κάθε χρήστη.
+- [Ρυθμίσεις παρακολούθησης](./monitoring): τα όρια ειδοποιήσεων.
+- [Ασφάλεια & έλεγχος](./security-and-audit).
