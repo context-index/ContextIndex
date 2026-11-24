@@ -136,6 +136,8 @@ public static class ServiceMessages
     public const string EmbeddingDeviceNotLocal = "Only local (ONNX) embedding models run on this machine's hardware; a server's models use the hardware chosen on that server.";
     public const string EmbeddingDeviceNotDetected = "The GPU '{0}' was not detected on this machine.";
     public const string EmbeddingGpuUnavailable = "GPU embeddings are not available: {0}.";
+    public const string EmbeddingSpeedAdminOnly = "Only administrators can see the expected indexing speed of embedding models.";
+    public const string EmbeddingSpeedModelInvalid = "Describe the model with an id of at most 200 characters, up to 1 trillion weights, up to 4 TB of files and up to 65,536 dimensions.";
 
     // ------------------------------------------------------------------ watching folders for changes (projects in watch mode)
     public const string WatchLimitReached = "The folder '{0}' cannot be watched for changes: the operating system's limit of file watches is reached (Linux: raise fs.inotify.max_user_watches and fs.inotify.max_user_instances). Until it is watched, changes are indexed by manual runs.";

@@ -4739,7 +4739,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Usate solo per statistiche e per migliorare il prodotto.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex conta localmente per ora e invia i conteggi una volta al giorno in un unico rapporto.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Cosa viene inviato</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>Conteggi orari (ricerche per modalità, richieste dell'API HTTP per area, chiamate di strumenti MCP, indicizzazioni, chunk con embedding e relativi token, risposte della chat e token generati, caricamenti dei modelli locali per posizionamento e classe di dimensione del modello), gli id di catalogo dei modelli in uso e classi di questa installazione: versione, sistema operativo, core del processore, memoria, produttore e classe della GPU, modelli di chat locali per impostazione di posizionamento, modelli di embedding locali per scelta dell'hardware, classe di dispositivo e motivo di un ripiego, tipo di database, numero di progetti e totali approssimativi dei file indicizzati.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Conteggi orari (ricerche per modalità, richieste dell'API HTTP per area, chiamate di strumenti MCP, indicizzazioni, chunk con embedding e relativi token, risposte della chat e token generati, caricamenti dei modelli locali per posizionamento e classe di dimensione del modello, classi di velocità degli embedding per classe di dispositivo, modello e precisione), gli id di catalogo dei modelli in uso e classi di questa installazione: versione, sistema operativo, core del processore, memoria, produttore e classe della GPU, modelli di chat locali per impostazione di posizionamento, modelli di embedding locali per scelta dell'hardware, classe di dispositivo e motivo di un ripiego, tipo di database, numero di progetti e totali approssimativi dei file indicizzati.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Cosa non viene mai inviato</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Nessun dato personale, nessun contenuto di file, nessun nome di progetto o di file, nessun percorso, nessuna query di ricerca o prompt, nessun nome utente. Gli indirizzi IP non vengono memorizzati: il ricevitore ricava dalla connessione solo paese e continente.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Le ore memorizzate sono concatenate tramite hash e ogni rapporto è firmato, quindi le modifiche alle statistiche memorizzate vengono rilevate. Un client il cui codice sorgente è pubblico non può essere reso del tutto a prova di manomissione; la vera protezione sono i controlli del ricevitore.</value></data>
@@ -5554,10 +5554,39 @@
   <data name="EmbHwCompatGpuNo" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="EmbHwCompatNoGpu" xml:space="preserve"><value>GPU: {0}</value></data>
   <data name="EmbHwCompatWithDefault" xml:space="preserve"><value>Con l'impostazione predefinita attuale viene eseguito su {0}.</value></data>
+  <data name="EmbSpeedTitle" xml:space="preserve"><value>Velocità di indicizzazione prevista</value></data>
+  <data name="EmbSpeedTypicalAverage" xml:space="preserve"><value>Tempi per {0} chunk: la media {1, plural, one {di # progetto indicizzato} other {di # progetti indicizzati}} qui</value></data>
+  <data name="EmbSpeedTypicalExample" xml:space="preserve"><value>Tempi per un progetto di esempio di {0} chunk (nessun progetto è ancora indicizzato)</value></data>
+  <data name="EmbSpeedEstimatedValue" xml:space="preserve"><value>≈ {0} chunk/s</value></data>
+  <data name="EmbSpeedMeasuredValue" xml:space="preserve"><value>{0} chunk/s</value></data>
+  <data name="EmbSpeedConfMeasured" xml:space="preserve"><value>Misurata qui</value></data>
+  <data name="EmbSpeedConfEstimated" xml:space="preserve"><value>Stimata</value></data>
+  <data name="EmbSpeedConfRough" xml:space="preserve"><value>Stima approssimativa</value></data>
+  <data name="EmbSpeedConfMeasuredHint" xml:space="preserve"><value>Misurata su questa macchina durante l'indicizzazione ({0} chunk).</value></data>
+  <data name="EmbSpeedConfEstimatedHint" xml:space="preserve"><value>Stimata da una misurazione di questo modello su hardware simile, riportata a questa macchina. Non ancora misurata qui.</value></data>
+  <data name="EmbSpeedConfRoughHint" xml:space="preserve"><value>Stima approssimativa dalla dimensione del modello e dal tipo di dispositivo. Non ancora misurata qui.</value></data>
+  <data name="EmbSpeedCalibrated" xml:space="preserve"><value>Corretta in base alle velocità raggiunte qui da altri modelli su questo dispositivo.</value></data>
+  <data name="EmbSpeedFastest" xml:space="preserve"><value>Il più veloce</value></data>
+  <data name="EmbSpeedNotAvailable" xml:space="preserve"><value>non disponibile: {0}</value></data>
+  <data name="EmbSpeedGpuAny" xml:space="preserve"><value>GPU</value></data>
+  <data name="EmbSpeedUnavailable" xml:space="preserve"><value>La velocità prevista non è disponibile.</value></data>
+  <data name="EmbSpeedProfilesTitle" xml:space="preserve"><value>Velocità di indicizzazione</value></data>
+  <data name="EmbSpeedProfilesHint" xml:space="preserve"><value>Dove gira il modello di ogni profilo locale, la velocità prevista lì e quella misurata lì durante l'indicizzazione su questa macchina. Quando sono stati elaborati abbastanza chunk, la misurazione sostituisce la stima.</value></data>
+  <data name="EmbSpeedColDevice" xml:space="preserve"><value>Gira su</value></data>
+  <data name="EmbSpeedColExpected" xml:space="preserve"><value>Prevista</value></data>
+  <data name="EmbSpeedColMeasured" xml:space="preserve"><value>Misurata qui</value></data>
+  <data name="EmbSpeedColTypical" xml:space="preserve"><value>Progetto tipico</value></data>
+  <data name="EmbSpeedFasterOn" xml:space="preserve"><value>Più veloce su {0}: {1}</value></data>
+  <data name="EmbSpeedMeasuredChunks" xml:space="preserve"><value>su {0} chunk</value></data>
+  <data name="EmbSpeedMeasuredTooFew" xml:space="preserve"><value>solo {0} chunk finora: non ancora conteggiata</value></data>
+  <data name="EmbSpeedNotMeasured" xml:space="preserve"><value>Non ancora misurata</value></data>
+  <data name="EmbSpeedNoLocalProfiles" xml:space="preserve"><value>Nessun profilo locale</value></data>
   <data name="Svc_EmbeddingHardwareAdminOnly" xml:space="preserve"><value>Solo gli amministratori possono modificare l'hardware dei modelli di embedding.</value></data>
   <data name="Svc_EmbeddingDeviceInvalid" xml:space="preserve"><value>Scegli "auto", "cpu" oppure "gpu:&lt;id&gt;" di una GPU rilevata.</value></data>
   <data name="Svc_EmbeddingDeviceNotLocal" xml:space="preserve"><value>Solo i modelli di embedding locali (ONNX) vengono eseguiti sull'hardware di questa macchina; i modelli di un server usano l'hardware scelto su quel server.</value></data>
   <data name="Svc_EmbeddingDeviceNotDetected" xml:space="preserve"><value>La GPU '{0}' non è stata rilevata su questa macchina.</value></data>
   <data name="Svc_EmbeddingGpuUnavailable" xml:space="preserve"><value>Gli embedding su GPU non sono disponibili: {0}.</value></data>
+  <data name="Svc_EmbeddingSpeedAdminOnly" xml:space="preserve"><value>Solo gli amministratori possono vedere la velocità di indicizzazione prevista dei modelli di embedding.</value></data>
+  <data name="Svc_EmbeddingSpeedModelInvalid" xml:space="preserve"><value>Descrivi il modello con un id di al massimo 200 caratteri, fino a 1.000 miliardi di pesi, fino a 4 TB di file e fino a 65.536 dimensioni.</value></data>
   <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>non utilizzabile: accelerazione GPU disattivata</value></data>
 </root>

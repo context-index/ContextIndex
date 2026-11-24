@@ -70,6 +70,12 @@ public static partial class UsageMetrics
     /// servers that return their usage, estimated otherwise (<see cref="ContextIndex.Core.Indexing.EmbeddingTokenSource"/>).
     /// </summary>
     public const string EmbeddingTokens = "embedding.tokens_embedded";
+    /// <summary>
+    /// Measured indexing throughput of local embedding models: one count per hour with at least 64 embedded chunks, model and device class,
+    /// <c>le</c> (chunks per second: <see cref="UsageClasses.ChunksPerSecondBounds"/>, inf), <c>device</c> (<c>cpu</c> or
+    /// <c>gpu-&lt;vendor&gt;-&lt;kind&gt;</c>), <c>model</c> (embedding catalog id or custom), <c>precision</c> (int8, q4, fp16, fp32).
+    /// </summary>
+    public const string EmbeddingThroughput = "embedding.throughput";
     /// <summary>Chat answers: <c>model</c> (chat catalog id, local-custom, ollama, openai-compatible, other), <c>status</c>.</summary>
     public const string ChatAnswers = "chat.answers";
     /// <summary>New chat conversations: <c>model</c>.</summary>
@@ -109,6 +115,7 @@ public static partial class UsageMetrics
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
     {
+        EmbeddingThroughput,
         ApiRequests, McpToolCalls, McpToolErrors, McpHttpRequests, SearchRequests, SearchFailures, SearchLatency, IndexRuns, IndexRunsFailed,
         IndexDurationMs, IndexFiles, IndexChunks, EmbeddingChunks, EmbeddingTokens, ChatAnswers, ChatConversations, ChatTokensGenerated, ChatPromptTokens,
         ChatTokensPerSecond, ChatTools, ModelLoads, ModelLoadFailures, ModelLoadPlacements, ModelLoadNoSingleGpuFit, ModelLoadFitsCombinedGpus, ModelDownloads,
@@ -401,4 +408,7 @@ public static partial class UsageClasses
 
     public static readonly IReadOnlyList<double> SearchLatencyBoundsMs = [50, 100, 250, 500, 1000, 2500];
     public static readonly IReadOnlyList<double> TokensPerSecondBounds = [5, 10, 20, 40, 80];
+
+    /// <summary>Upper bounds of the embedding throughput classes (chunks per second).</summary>
+    public static readonly IReadOnlyList<double> ChunksPerSecondBounds = [2, 5, 10, 20, 50, 100, 200, 500];
 }

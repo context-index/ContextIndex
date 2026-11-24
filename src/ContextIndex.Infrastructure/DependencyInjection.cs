@@ -198,6 +198,9 @@ public static class DependencyInjection
         services.AddSingleton<EmbeddingHardwareProbe>();
         services.AddSingleton<IEmbeddingDevicePlanner, EmbeddingDevicePlanner>();
         services.AddScoped<EmbeddingHardwareService>();
+        services.AddSingleton<EmbeddingSpeedRecorder>();
+        services.AddScoped<EmbeddingSpeedService>();
+        if (host is ContextIndexHostKind.Web or ContextIndexHostKind.Cli) services.AddHostedService<EmbeddingSpeedFlushService>();
         services.AddSingleton<IEmbeddingProviderFactory, OnnxEmbeddingProviderFactory>();
         services.AddSingleton<IEmbeddingProviderFactory, OllamaEmbeddingProviderFactory>();
         services.AddSingleton<IEmbeddingProviderFactory, OpenAiCompatibleEmbeddingProviderFactory>();

@@ -82,8 +82,11 @@
                                 @if (model.HybridRecallAt10 is { } recall && model.HybridMrrAt10 is { } mrr)
                                 {
                                     <p class="ci-m0 ci-muted ci-xs" data-testid="model-measured">
-                                        @L["ModelMeasured", recall.ToString("P1", System.Globalization.CultureInfo.CurrentCulture), mrr.ToString("0.000", System.Globalization.CultureInfo.CurrentCulture)] ·
-                                        @L["ModelSpeed", ModelAdvice.EstimatedChunksPerSecond(model).ToString("N1", System.Globalization.CultureInfo.CurrentCulture), model.ReferenceChunksPerSecond.ToString("N1", System.Globalization.CultureInfo.CurrentCulture)]
+                                        @L["ModelMeasured", recall.ToString("P1", System.Globalization.CultureInfo.CurrentCulture), mrr.ToString("0.000", System.Globalization.CultureInfo.CurrentCulture)]
+                                        @if (speedsUnavailable)
+                                        {
+                                            <span> · @L["ModelSpeed", ModelAdvice.EstimatedChunksPerSecond(model).ToString("N1", System.Globalization.CultureInfo.CurrentCulture), model.ReferenceChunksPerSecond.ToString("N1", System.Globalization.CultureInfo.CurrentCulture)]</span>
+                                        }
                                     </p>
                                 }
                                 @if (users.Count > 0)
@@ -93,6 +96,10 @@
                                 @if (hardware?.Catalog.FirstOrDefault(c => c.ModelId == model.Id) is { } compatibility)
                                 {
                                     <ModelHardwareCompatibility Compatibility="compatibility" Threads="hardware.CpuThreads" GpuUnavailableReason="@hardware.GpuUnavailableReason" />
+                                }
+                                @if (speeds?.Models.FirstOrDefault(s => s.ModelId == model.Id) is { } speed)
+                                {
+                                    <EmbeddingSpeedBlock Speed="speed" />
                                 }
                             </div>
                             <div class="ci-cluster ci-cluster-end">
@@ -234,7 +241,7 @@
     </div>
     </TabPanel>
     <TabPanel Key="@HardwareTab" Title="@L["EmbeddingTabHardware"]" Icon="@Icons.Chip">
-        <EmbeddingHardwarePanel Overview="hardware" Error="@hardwareError" Refreshing="hardwareRefreshing" Busy="hardwareBusy" LoadResults="hardwareLoads"
+        <EmbeddingHardwarePanel Overview="hardware" Speeds="speeds" Error="@hardwareError" Refreshing="hardwareRefreshing" Busy="hardwareBusy" LoadResults="hardwareLoads"
                                 OnDefaultChange="DefaultDeviceChangedAsync" OnProfileChange="ProfileDeviceChangedAsync" OnLoad="LoadNowAsync"
                                 OnRefresh="() => LoadHardwareAsync(refresh: true)" />
     </TabPanel>
@@ -745,9 +752,29 @@
         {
             hardwareRefreshing = false;
         }
+        await LoadSpeedsAsync();
 #pragma warning disable BL0012
         StateHasChanged();
 #pragma warning restore BL0012
+    }
+
+    // ---- Expected indexing speed of every catalog model and local profile (with the hardware; a failure only hides it) ----
+    private EmbeddingSpeedOverview? speeds;
+    /// <summary>The speeds could not be loaded: the catalog cards fall back to the reference estimate of the CPU.</summary>
+    private bool speedsUnavailable;
+
+    private async Task LoadSpeedsAsync()
+    {
+        try
+        {
+            speeds = await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingSpeedService>().GetOverviewAsync(scope, ct));
+            speedsUnavailable = false;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            speeds = null;
+            speedsUnavailable = true;
+        }
     }
 
     private Task DefaultDeviceChangedAsync(string device) =>
@@ -877,8 +904,11 @@
 
     private EmbeddingProfileUsage? UsageOf(EmbeddingProfile profile) => usage.FirstOrDefault(u => u.Profile.Id == profile.Id);
 
+    /// <summary>The time to embed <paramref name="chunks"/>: at the speed expected (or measured) where the profile's model runs, else the CPU estimate.</summary>
     private string EstimateText(EmbeddingProfile profile, long chunks) =>
-        ModelAdvice.EstimateDuration(profile, chunks) is { } duration ? Durations.Estimate(L, duration) : L["EstimateUnknown"].Value;
+        speeds?.Profiles.FirstOrDefault(p => p.ProfileId == profile.Id && p.Model == profile.Model)?.Planned?.ChunksPerSecond is > 0 and var speed
+            ? EmbeddingUi.Estimate(L, speed, chunks)
+            : ModelAdvice.EstimateDuration(profile, chunks) is { } duration ? Durations.Estimate(L, duration) : L["EstimateUnknown"].Value;
 
     private async Task LoadUsageAsync()
     {
