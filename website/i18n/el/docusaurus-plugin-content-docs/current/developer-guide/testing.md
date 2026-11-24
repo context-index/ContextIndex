@@ -12,7 +12,7 @@ description: "Τα τέσσερα σύνολα δοκιμών, πώς να τα 
 | Σύνολο δοκιμών | Τι ελέγχει | Σημειώσεις |
 |---|---|---|
 | `tests/ContextIndex.UnitTests` | Τους αναλυτές (C#, SQL, Markdown, Mermaid, HTML, Dart, τον αναλυτή δομής κώδικα, τη διαμόρφωση, τα αρχεία δήλωσης), τη διαχείριση εκδόσεων, μικρές βοηθητικές λειτουργίες ασφάλειας | **Δεν πρέπει να αναφέρεται στο EF Core**: οι δοκιμές του αναλυτή C# βασίζονται στην αδυναμία επίλυσης των τύπων του EF Core. Επομένως, οι γρήγορες δοκιμές των λειτουργικών μονάδων βρίσκονται στις δοκιμές ενοποίησης (`Modules/`). |
-| `tests/ContextIndex.IntegrationTests` | Λειτουργικές μονάδες, αναζήτηση και συνάφεια, τους χώρους αποθήκευσης γνώσης σε SQLite και PostgreSQL, MCP (και τον πραγματικό διακομιστή stdio), Git, πρόσθετα και το εργαλείο προγραμματιστή προσθέτων, OAuth, ασφάλεια, το έγγραφο OpenAPI, αναβαθμίσεις και μεταναστεύσεις, συνομιλία, ειδοποιήσεις, παρακολούθηση, στατιστικά χρήσης | Εκκινεί το CLI και το `contextindex-plugin-dev` ως θυγατρικές διεργασίες· η εφαρμογή web εκτελείται στην ίδια διεργασία (`WebTestFactory`). Οι φάκελοι ονομάζονται σύμφωνα με την περιοχή (`Mcp/`, `Git/`, `Upgrades/`, `Relevance/`, `Performance/`, …). |
+| `tests/ContextIndex.IntegrationTests` | Λειτουργικές μονάδες, αναζήτηση και συνάφεια, τους χώρους αποθήκευσης γνώσης σε SQLite και PostgreSQL, MCP (και τον πραγματικό διακομιστή stdio), Git, πρόσθετα και το εργαλείο προγραμματιστή προσθέτων, OAuth, ασφάλεια, το έγγραφο OpenAPI, αναβαθμίσεις και μετεγκαταστάσεις, συνομιλία, ειδοποιήσεις, παρακολούθηση, στατιστικά χρήσης | Εκκινεί το CLI και το `contextindex-plugin-dev` ως θυγατρικές διεργασίες· η εφαρμογή web εκτελείται στην ίδια διεργασία (`WebTestFactory`). Οι φάκελοι ονομάζονται σύμφωνα με την περιοχή (`Mcp/`, `Git/`, `Upgrades/`, `Relevance/`, `Performance/`, …). |
 | `tests/ContextIndex.Web.Tests` | Στοιχεία Blazor με bUnit, τα αρχεία πόρων και των εννέα γλωσσών | Γρήγορες δοκιμές, χωρίς πρόγραμμα περιήγησης. |
 | `tests/ContextIndex.E2ETests` | Την πραγματική εφαρμογή web σε Chromium χωρίς γραφικό περιβάλλον, με Playwright για .NET | Κάθε κλάση δοκιμών εκκινεί τον δικό της διακομιστή (τη σύνθεση παραγωγής σε ελεύθερη θύρα loopback, έναν προσωρινό κατάλογο δεδομένων, ντετερμινιστικές ενσωματώσεις δοκιμών εκτός αν μια δοκιμή χρειάζεται το πραγματικό μοντέλο)· κάθε δοκιμή αποκτά νέο περιβάλλον προγράμματος περιήγησης. Εκτελεί συλλογές δοκιμών παράλληλα με έως 4 νήματα (`xunit.runner.json`). |
 
@@ -60,7 +60,7 @@ dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait 
 ## Προαιρετικές δοκιμές και οι μεταβλητές τους {#opt-in-variables}
 
 Οι δοκιμές που χρειάζονται κάτι που δεν διαθέτει το προεπιλεγμένο σύστημα **παραλείπονται με αιτιολογία** όταν δεν έχει οριστεί η μεταβλητή τους (για παράδειγμα
-<span class="ci-msg">Ορίστε το CONTEXTINDEX_TEST_POSTGRES σε μια συμβολοσειρά σύνδεσης PostgreSQL (με pgvector) για να εκτελέσετε αυτή τη δοκιμή.</span>). Μια
+<span class="ci-msg">Set CONTEXTINDEX_TEST_POSTGRES to a PostgreSQL (with pgvector) connection string to run this test.</span>). Μια
 δοκιμή που παραλείφθηκε δεν είναι επιτυχής δοκιμή: αναφέρετε στο pull request ποια προαιρετικά σύνολα δοκιμών εκτελέστηκαν.
 
 ### Δοκιμές PostgreSQL {#postgresql-tests}
@@ -114,7 +114,7 @@ dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait 
 | `CONTEXTINDEX_API_EXAMPLES` | Ένα αρχείο για τα καταγεγραμμένα παραδείγματα του API αποθήκευσης. |
 | `CONTEXTINDEX_E2E_SCREENSHOTS` | Ένας φάκελος: εκτελεί τις δοκιμές στιγμιότυπων οθόνης του συνόλου E2E. Το `CONTEXTINDEX_GS_SCREENSHOTS` κάνει το ίδιο για την καθολική αναζήτηση. |
 | `CONTEXTINDEX_E2E_HEADED=1` | Εμφανίζει το πρόγραμμα περιήγησης κατά την εκτέλεση των δοκιμών E2E. |
-| `CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1` | Καταγράφει τις τιμές κατακερματισμού των μεταναστεύσεων ([Μεταναστεύσεις βάσης δεδομένων](./database-migrations.md#the-recorded-migration-history)). |
+| `CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1` | Καταγράφει τις τιμές κατακερματισμού των μετεγκαταστάσεων ([Μετεγκαταστάσεις βάσης δεδομένων](./database-migrations.md#the-recorded-migration-history)). |
 
 Τα στιγμιότυπα οθόνης της τεκμηρίωσης δεν είναι δοκιμές: προέρχονται από τη γεννήτρια στο `tools/showcase` ([Τεκμηρίωση και
 στιγμιότυπα οθόνης](./documentation.md)).
@@ -162,7 +162,7 @@ dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait 
 |---|---|
 | Τοπικοί λογαριασμοί, πολιτική κωδικών πρόσβασης, κλείδωμα, ανάκτηση μέσω CLI | `AuthenticationSecurityTests`, `CentralModeAuthenticationTests`, `CliAccountRecoveryTests` |
 | Ρύθμιση πρώτης εκτέλεσης | `SetupSecurityTests` |
-| Συνεδρίες, cookies, CSRF, προστασία από πλαστογράφηση αιτημάτων | `SessionSecurityTests`, `HttpHardeningTests`, `CentralModeHardeningTests`, `AuthenticationSecurityTests` |
+| Συνεδρίες, cookie, CSRF, προστασία από πλαστογράφηση αιτημάτων | `SessionSecurityTests`, `HttpHardeningTests`, `CentralModeHardeningTests`, `AuthenticationSecurityTests` |
 | Εξουσιοδότηση, απομόνωση έργων, επανέλεγχοι διαχειριστή | `ProjectIsolationTests`, `AuthorizationMatrixTests`, `WebSecurityTests`, `LinkAndPathExposureTests`, `Reports/ReportTests`, UnitTests `Security/AccessScopeTests` |
 | Κλειδιά API | `ApiKeySecurityTests`, `WebSecurityTests` |
 | Διακομιστής OAuth, εξωτερικό OpenID Connect | `OAuth/OAuthAuthorizationServerTests`, `OAuth/OAuthDynamicRegistrationTests`, `OAuth/ExternalOidcSignInTests` |
@@ -172,7 +172,7 @@ dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait 
 | Πολιτική πηγών, ενίσχυση ασφάλειας του Git, πηγές μόνο για ανάγνωση, ανοιγμένα αρχεία | `SourcePolicyTests`, `Git/GitHardeningTests`, `Git/GitSourceTests`, `IndexingRobustnessTests`, `Indexing/IndexingLeaseAndReadOnlyTests`, UnitTests `Security/OpenedFilesTests` |
 | Εργαλεία MCP μόνο για ανάγνωση | `Mcp/McpHttpProtocolTests`, `Mcp/McpStdioProtocolTests` |
 | Πρόσθετα | `PluginLoaderTests`, `PluginIntegrityTests`, `Indexing/SecureDefaultsTests` |
-| Προστασία συλλογής κλειδιών, μυστικά στα αρχεία καταγραφής, έλεγχος | `DataProtectionKeyTests`, `OAuth/SecretLoggingTests`, `Audit/AuditCoverageTests`, `Audit/ConfigurationAuditTests` |
+| Προστασία κλειδοθήκης, μυστικά στα αρχεία καταγραφής, έλεγχος | `DataProtectionKeyTests`, `OAuth/SecretLoggingTests`, `Audit/AuditCoverageTests`, `Audit/ConfigurationAuditTests` |
 | Εξερχόμενες συνδέσεις (μοντέλα, ενσωματώσεις) | `OutboundConnectionTests`, `Indexing/SecureDefaultsTests` |
 | Συνομιλία AI: απομόνωση, εξουσιοδότηση, παραπομπές, έγχυση προτροπών, απόκρυψη ευαίσθητων πληροφοριών, λήψεις, συγκατάθεση για απομακρυσμένα τελικά σημεία | `Chat/ChatPipelineTests`, `Chat/ChatDownloadTests`, `Chat/ChatRagUnitTests`, `Chat/ChatConcurrencyTests`, `OpenApi/OpenApiDocumentTests`, Web.Tests `ChatUiTests` |
 | Συνομιλία AI: τρόποι απάντησης, απόδοση σε πηγές, αναζήτηση στον ιστό, μνήμη | `Chat/ChatModesTests`, `Chat/ChatWebSearchTests`, `Chat/ChatAttributionTests`, `OutboundConnectionTests` |

@@ -1,9 +1,9 @@
 ---
 title: "contextindex service"
-description: "Καταχωρίστε την εφαρμογή φιλοξενίας web ως υπηρεσία Windows ή υπηρεσία systemd, αφαιρέστε την και εμφανίστε την κατάστασή της: επιλογές, ενέργειες κάθε βήματος, έξοδος, σημειώσεις για τον κατάλογο δεδομένων και κωδικοί εξόδου."
+description: "Καταχωρίστε τον web host ως υπηρεσία Windows ή υπηρεσία systemd, αφαιρέστε την και εμφανίστε την κατάστασή της: επιλογές, ενέργειες κάθε βήματος, έξοδος, σημειώσεις για τον κατάλογο δεδομένων και κωδικοί εξόδου."
 ---
 
-Η εντολή `contextindex service` καταχωρίζει την **εφαρμογή φιλοξενίας web** ενός αρχείου διανομής έκδοσης ως υπηρεσία του λειτουργικού συστήματος, την αφαιρεί και εμφανίζει την
+Η εντολή `contextindex service` καταχωρίζει τον **web host** ενός αρχείου διανομής έκδοσης ως υπηρεσία του λειτουργικού συστήματος, την αφαιρεί και εμφανίζει την
 κατάστασή της. Λειτουργεί με **υπηρεσίες Windows** και το **systemd** (Linux). Στο macOS δεν υπάρχει εντολή `service`: χρησιμοποιήστε το δείγμα launchd του
 αρχείου διανομής έκδοσης ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
 
@@ -22,7 +22,7 @@ contextindex service status [--name <name>]
 
 | Επιλογή | Αποτέλεσμα | Προεπιλογή |
 |---|---|---|
-| `--web <path>` | Το εκτελέσιμο της εφαρμογής φιλοξενίας web που εκκινεί η υπηρεσία. | `web/ContextIndex.Web[.exe]` δίπλα στον φάκελο `cli/` του αρχείου διανομής έκδοσης στο οποίο ανήκει αυτό το CLI |
+| `--web <path>` | Το εκτελέσιμο του web host που εκκινεί η υπηρεσία. | `web/ContextIndex.Web[.exe]` δίπλα στον φάκελο `cli/` του αρχείου διανομής έκδοσης στο οποίο ανήκει αυτό το CLI |
 | `--data <dir>` | Ο κατάλογος δεδομένων της υπηρεσίας, ο οποίος ορίζεται ρητά στο περιβάλλον της υπηρεσίας (`ContextIndex__DataDirectory`). | Windows `%ProgramData%\ContextIndex` (`C:\ProgramData\ContextIndex`), Linux `/var/lib/contextindex` |
 | `--name <name>` | Το όνομα της υπηρεσίας. Η μονάδα systemd έχει το ίδιο όνομα με πεζά γράμματα. | `ContextIndex` (μονάδα `contextindex.service`) |
 | `--account <account>` | Windows: ο λογαριασμός της υπηρεσίας, `LocalService`, `NetworkService` ή `LocalSystem`. | `LocalService` |
@@ -36,10 +36,10 @@ contextindex service status [--name <name>]
 ## Windows {#windows}
 
 Εκτελέστε την σε τερματικό **με αυξημένα δικαιώματα** (*Εκτέλεση ως διαχειριστής*). Χωρίς δικαιώματα διαχειριστή, οι `install` και `uninstall` σταματούν με το μήνυμα
-<span class="ci-msg">σφάλμα: Η εγκατάσταση μιας υπηρεσίας Windows απαιτεί δικαιώματα διαχειριστή. Εκτελέστε αυτή την εντολή σε τερματικό με αυξημένα δικαιώματα (Εκτέλεση ως
-διαχειριστής).</span> (ή <span class="ci-msg">Η αφαίρεση μιας υπηρεσίας Windows …</span>). Αποσυμπιέστε το αρχείο διανομής έκδοσης σε έναν φάκελο προσβάσιμο σε επίπεδο
+<span class="ci-msg">error: Installing a Windows service requires administrator rights. Run this command in an elevated terminal (Run as
+administrator).</span> (ή <span class="ci-msg">Removing a Windows service …</span>). Αποσυμπιέστε το αρχείο διανομής έκδοσης σε έναν φάκελο προσβάσιμο σε επίπεδο
 συστήματος, όπως ο `C:\Program Files\ContextIndex`: ο λογαριασμός της υπηρεσίας συνήθως δεν μπορεί να διαβάσει φακέλους μέσα σε προφίλ χρήστη και η εντολή
-εμφανίζει προειδοποίηση όταν η εφαρμογή φιλοξενίας web βρίσκεται κάτω από το `C:\Users\`.
+εμφανίζει προειδοποίηση όταν ο web host βρίσκεται κάτω από το `C:\Users\`.
 
 ```powershell
 & "C:\Program Files\ContextIndex\contextindex-1.2.3-win-x64\cli\contextindex.exe" service install
@@ -68,16 +68,16 @@ Installed the Windows service 'ContextIndex': C:\Program Files\ContextIndex\cont
 Started. Open http://127.0.0.1:5184 (default address) to complete the first-run setup of a new installation.
 ```
 
-Υπάρχει ήδη υπηρεσία με το ίδιο όνομα: <span class="ci-msg">σφάλμα: Υπάρχει ήδη υπηρεσία με όνομα «ContextIndex». Αφαιρέστε την πρώτα:
+Υπάρχει ήδη υπηρεσία με το ίδιο όνομα: <span class="ci-msg">error: A service named 'ContextIndex' already exists. Remove it first:
 contextindex service uninstall</span>. Μια υπηρεσία που καταχωρίστηκε αλλά δεν ξεκίνησε εμφανίζει το μήνυμα
-<span class="ci-msg">σφάλμα: η υπηρεσία εγκαταστάθηκε αλλά δεν ξεκίνησε: …</span> και τη συμβουλή να ελέγξετε το αρχείο καταγραφής *Εφαρμογή* (προελεύσεις
+<span class="ci-msg">error: the service was installed but did not start: …</span> και τη συμβουλή να ελέγξετε το αρχείο καταγραφής *Εφαρμογή* (προελεύσεις
 `ContextIndex` και `.NET Runtime`) και να την εκκινήσετε με την `sc.exe start ContextIndex`.
 
 ### uninstall {#windows-uninstall}
 
 Διακόπτει την υπηρεσία (ομαλά: οι εκτελούμενες εκτελέσεις ευρετηρίασης τερματίζονται με κατάσταση *Διακόπηκε*), τη διαγράφει με την `sc.exe delete` και αφαιρεί την προέλευση του αρχείου καταγραφής
 συμβάντων, εφόσον δεν τη χρησιμοποιεί άλλη υπηρεσία ContextIndex. Τα συμβάντα που έχουν ήδη καταγραφεί παραμένουν στο αρχείο καταγραφής *Εφαρμογή* και **ο κατάλογος δεδομένων
-διατηρείται**: <span class="ci-msg">Ο κατάλογος δεδομένων C:\ProgramData\ContextIndex διατηρήθηκε· διαγράψτε τον εσείς αν δεν χρειάζεται πλέον.</span>
+διατηρείται**: <span class="ci-msg">The data directory C:\ProgramData\ContextIndex was kept; delete it yourself if it is no longer needed.</span>
 
 ### status {#windows-status}
 
@@ -127,7 +127,7 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
 3. **Ο κατάλογος δεδομένων** (`--data`, προεπιλογή `/var/lib/contextindex`) δημιουργείται με δικαιώματα `0700` για τον χρήστη της υπηρεσίας. Οι γονικοί φάκελοι
    ενός καταλόγου δεδομένων μέσα στον προσωπικό κατάλογο υπάρχοντος χρήστη δημιουργούνται για αυτόν τον χρήστη.
 4. **Η μονάδα** `/etc/systemd/system/contextindex.service` γράφεται με βάση το δείγμα μονάδας του αρχείου διανομής έκδοσης
-   (`contrib/systemd/contextindex.service`), με την εφαρμογή φιλοξενίας web, τον χρήστη, την ομάδα και τον κατάλογο δεδομένων αυτής της εγκατάστασης. Για κατάλογο δεδομένων
+   (`contrib/systemd/contextindex.service`), με τον web host, τον χρήστη, την ομάδα και τον κατάλογο δεδομένων αυτής της εγκατάστασης. Για κατάλογο δεδομένων
    διαφορετικό από τον `/var/lib/contextindex`, το `ReadWritePaths=` της μονάδας τον προσδιορίζει, ώστε να παραμένει εγγράψιμος παρά το `ProtectHome=read-only`.
 5. `systemctl daemon-reload` και `systemctl enable --now contextindex.service` (με `--no-start`: μόνο `enable`). Κάθε εντολή
    εμφανίζεται με ένα `+` στην αρχή.
@@ -137,11 +137,11 @@ Installed and started contextindex.service as user 'contextindex' with the data 
 Log: journalctl -u contextindex.service -f. Open http://127.0.0.1:5184 (default address) to complete the first-run setup of a new installation.
 ```
 
-Η εντολή σταματά όταν το systemd δεν εκτελείται (<span class="ci-msg">σφάλμα: Το systemd δεν εκτελείται σε αυτό το σύστημα. Εκτελέστε την εφαρμογή φιλοξενίας web
-απευθείας ή μέσω του συστήματος init που χρησιμοποιείτε (docs/DEPLOYMENT.md).</span>), όταν η μονάδα υπάρχει ήδη (<span class="ci-msg">σφάλμα:
-Το /etc/systemd/system/contextindex.service υπάρχει ήδη. Αφαιρέστε πρώτα την υπηρεσία: contextindex service uninstall</span>) και όταν αποτυγχάνει ένα
-βήμα `systemctl` (αναφέρει το βήμα και τον κωδικό εξόδου του και προτείνει τις `systemctl status` και `journalctl -xeu`). Εμφανίζει προειδοποίηση όταν η
-εφαρμογή φιλοξενίας web βρίσκεται κάτω από το `/home` ή το `/root`, όπου ο χρήστης της υπηρεσίας ενδέχεται να μην μπορεί να τη διαβάσει.
+Η εντολή σταματά όταν το systemd δεν εκτελείται (<span class="ci-msg">error: systemd is not running on this machine. Run the web host
+directly or under your init system (docs/DEPLOYMENT.md).</span>), όταν η μονάδα υπάρχει ήδη (<span class="ci-msg">error:
+/etc/systemd/system/contextindex.service already exists. Remove the service first: contextindex service uninstall</span>) και όταν αποτυγχάνει ένα
+βήμα `systemctl` (αναφέρει το βήμα και τον κωδικό εξόδου του και προτείνει τις `systemctl status` και `journalctl -xeu`). Εμφανίζει προειδοποίηση όταν ο
+web host βρίσκεται κάτω από το `/home` ή το `/root`, όπου ο χρήστης της υπηρεσίας ενδέχεται να μην μπορεί να τον διαβάσει.
 
 ### uninstall {#linux-uninstall}
 
@@ -168,12 +168,12 @@ Service contextindex.service: active (running)
 
 Η υπηρεσία δεν χρησιμοποιεί ποτέ τον κατάλογο δεδομένων του **δικού σας** λογαριασμού χρήστη. Η `install` αναφέρει τι θα βρει η υπηρεσία στον κατάλογο δεδομένων της:
 
-- <span class="ci-msg">Ο κατάλογος δεδομένων … περιέχει ήδη μια εγκατάσταση ContextIndex· η υπηρεσία την εξυπηρετεί.</span> Στα Windows
-  προσθέτει ότι η συλλογή κλειδιών αυτού του φακέλου είναι κρυπτογραφημένη με DPAPI για τον λογαριασμό που τη δημιούργησε: αν αυτός δεν είναι ο λογαριασμός της υπηρεσίας,
+- <span class="ci-msg">The data directory … already contains a ContextIndex installation; the service serves it.</span> Στα Windows
+  προσθέτει ότι η κλειδοθήκη αυτού του φακέλου είναι κρυπτογραφημένη με DPAPI για τον λογαριασμό που τη δημιούργησε: αν αυτός δεν είναι ο λογαριασμός της υπηρεσίας,
   οι χρήστες συνδέονται ξανά και οι αποθηκευμένοι κωδικοί πρόσβασης των συνδέσεων βάσεων δεδομένων πρέπει να καταχωριστούν ξανά.
-- <span class="ci-msg">Η υπηρεσία χρησιμοποιεί τον κατάλογο δεδομένων …. Δεν περιέχει ακόμη εγκατάσταση: η πρώτη εκκίνηση δημιουργεί μια νέα με
-  τη δική της αρχική ρύθμιση.</span> Όταν ο δικός σας λογαριασμός έχει εγκατάσταση στον προεπιλεγμένο κατάλογο δεδομένων του, η επόμενη γραμμή το αναφέρει:
-  <span class="ci-msg">Η εγκατάσταση του λογαριασμού χρήστη σας στο … ΔΕΝ χρησιμοποιείται από την υπηρεσία.</span>
+- <span class="ci-msg">The service uses the data directory …. It contains no installation yet: the first start creates a new one with
+  its own first-run setup.</span> Όταν ο δικός σας λογαριασμός έχει εγκατάσταση στον προεπιλεγμένο κατάλογο δεδομένων του, η επόμενη γραμμή το αναφέρει:
+  <span class="ci-msg">Your user account's installation in … is NOT used by the service.</span>
 
 Για να εξυπηρετείται η εγκατάσταση που δημιουργήσατε διαδραστικά, εκτελέστε την υπηρεσία με τον δικό σας λογαριασμό και τον δικό σας κατάλογο δεδομένων ή μετακινήστε την
 εγκατάσταση: [Υπάρχουσα εγκατάσταση](../administration/running-as-a-service.md#existing-installation).
@@ -183,7 +183,7 @@ Service contextindex.service: active (running)
 | Κωδικός | `install`, `uninstall` | `status` |
 |---|---|---|
 | `0` | Ολοκληρώθηκε (επίσης: δεν υπάρχει τίποτα προς αφαίρεση) | Η υπηρεσία εκτελείται (systemd: `active`) |
-| `2` | Μια γραμμή `error:` αναφέρει την αιτία: δεν υπάρχουν δικαιώματα διαχειριστή, η υπηρεσία υπάρχει, η εφαρμογή φιλοξενίας web δεν βρέθηκε, το systemd δεν εκτελείται, ένα βήμα απέτυχε | Δεν ήταν δυνατή η ανάγνωση της κατάστασης |
+| `2` | Μια γραμμή `error:` αναφέρει την αιτία: δεν υπάρχουν δικαιώματα διαχειριστή, η υπηρεσία υπάρχει, ο web host δεν βρέθηκε, το systemd δεν εκτελείται, ένα βήμα απέτυχε | Δεν ήταν δυνατή η ανάγνωση της κατάστασης |
 | `3` | – | Εγκατεστημένη, αλλά δεν εκτελείται |
 | `4` | – | Δεν έχει εγκατασταθεί |
 

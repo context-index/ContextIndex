@@ -26,7 +26,7 @@ description: "Η εντολή contextindex: από πού προέρχεται, 
 | `migrate [status]` | Εμφανίζει ή εφαρμόζει μετεγκαταστάσεις σχήματος | [contextindex migrate](./migrate.md) |
 | `backup`, `backup verify` | Δημιουργεί και ελέγχει επαληθευμένα αντίγραφα ασφαλείας | [contextindex backup](./backup.md) |
 | `info`, `version`, `--version` | Στοιχεία εγκατάστασης και έκδοση | [info και version](./info.md) |
-| `service install`, `uninstall`, `status` | Εκτελεί τον διακομιστή ιστού ως υπηρεσία Windows ή υπηρεσία systemd | [contextindex service](./service.md) |
+| `service install`, `uninstall`, `status` | Εκτελεί τον web host ως υπηρεσία Windows ή υπηρεσία systemd | [contextindex service](./service.md) |
 | `help`, `--help`, `-h` | Εκτυπώνει το κείμενο χρήσης | [παρακάτω](#usage-text) |
 
 ## Από πού μπορείτε να το αποκτήσετε {#where-to-get-it}
@@ -62,8 +62,8 @@ description: "Η εντολή contextindex: από πού προέρχεται, 
 όνομα από άλλη πηγή πακέτων. Το `--add-source <folder>` λειτουργεί επίσης, αλλά υποβάλλει ερωτήματα και στις διαμορφωμένες πηγές πακέτων, όπως το nuget.org· τα πακέτα
 δεν δημοσιεύονται εκεί. Το `--tool-path <dir>` αντί του `-g` εγκαθιστά σε φάκελο της επιλογής σας.
 
-Το εργαλείο χρησιμοποιεί τον ίδιο κατάλογο δεδομένων με τον διακομιστή ιστού και το CLI της αρχειοθήκης (`--data`, `ContextIndex__DataDirectory` ή την προεπιλογή
-της πλατφόρμας). Διατηρείτε το εργαλείο και τον διακομιστή ιστού στην **ίδια έκδοση**: οι συνήθεις εντολές και ο διακομιστής MCP μέσω stdio δεν αναβαθμίζουν ποτέ ένα
+Το εργαλείο χρησιμοποιεί τον ίδιο κατάλογο δεδομένων με τον web host και το CLI της αρχειοθήκης (`--data`, `ContextIndex__DataDirectory` ή την προεπιλογή
+της πλατφόρμας). Διατηρείτε το εργαλείο και τον web host στην **ίδια έκδοση**: οι συνήθεις εντολές και ο διακομιστής MCP μέσω stdio δεν αναβαθμίζουν ποτέ ένα
 υπάρχον σχήμα βάσης δεδομένων και απορρίπτουν ένα νεότερο ([Κανόνες σχήματος](#schema-rules), [Αναβάθμιση](../installation/upgrading.md)). Για άλλες
 πλατφόρμες (για παράδειγμα `win-arm64` ή Alpine/musl) δεν υπάρχει πακέτο εργαλείου· χρησιμοποιήστε τις αρχειοθήκες ή εκτελέστε δόμηση από τον πηγαίο κώδικα.
 
@@ -101,9 +101,9 @@ contextindex <command> [arguments] [--data <data-directory>]
 - **Οι άγνωστες επιλογές είναι σφάλματα.** Κάθε εντολή δέχεται μόνο τις δικές της επιλογές (μαζί με τα `--data` και `--help`). Οποιαδήποτε άλλη επιλογή, καθώς και μια
   επιλογή χωρίς την τιμή της (`--project` στο τέλος, `--data` χωρίς κατάλογο), σταματά την εντολή πριν εκτελέσει οποιαδήποτε ενέργεια, με
   το κείμενο χρήσης και κωδικό εξόδου `2`:
-  <span class="ci-msg">σφάλμα: Άγνωστη επιλογή «--projct» για το «search». Οι επιλογές του: --project, --mode, --limit.</span>,
-  <span class="ci-msg">σφάλμα: Άγνωστη επιλογή «--full»: το «mcp» δεν έχει επιλογές.</span> ή
-  <span class="ci-msg">σφάλμα: Η επιλογή «--project» χρειάζεται μια τιμή.</span> Οι προηγούμενες εκδόσεις αγνοούσαν τις άγνωστες επιλογές, οπότε
+  <span class="ci-msg">error: Unknown option '--projct' for 'search'. Its options: --project, --mode, --limit.</span>,
+  <span class="ci-msg">error: Unknown option '--full': 'mcp' has no options.</span> ή
+  <span class="ci-msg">error: The option '--project' needs a value.</span> Οι προηγούμενες εκδόσεις αγνοούσαν τις άγνωστες επιλογές, οπότε
   το `contextindex index --project shop` ευρετηρίαζε κάθε έργο.
 - Το `--help` (ή το `-h`) μετά από μια εντολή εκτυπώνει επίσης το κείμενο χρήσης, με κωδικό εξόδου `0`.
 - Οι επιλογές μπορούν να βρίσκονται οπουδήποτε, πριν ή μετά την εντολή και τα ορίσματά της.
@@ -139,7 +139,7 @@ PowerShell και στο bash, ένα `;` εκτός εισαγωγικών τε
 
 Τα `contextindex help`, `contextindex --help` και `contextindex -h` εκτυπώνουν το παρακάτω κείμενο χρήσης και τερματίζονται με κωδικό εξόδου `0`.
 Το `contextindex` χωρίς εντολή το εκτυπώνει επίσης, αλλά τερματίζεται με κωδικό εξόδου `1`. Μια άγνωστη εντολή εκτυπώνει
-<span class="ci-msg">σφάλμα: Άγνωστη εντολή «&lt;command&gt;».</span> και στη συνέχεια το κείμενο χρήσης, με κωδικό εξόδου `2`.
+<span class="ci-msg">error: Unknown command '&lt;command&gt;'.</span> και στη συνέχεια το κείμενο χρήσης, με κωδικό εξόδου `2`.
 
 ```text
 ContextIndex command-line tool
@@ -206,10 +206,10 @@ says why); 3 a server could not be reached or did not answer in time (database s
 | `ContextIndex__DataDirectory` | Ο κατάλογος δεδομένων (παρακάμπτεται από το `--data`). Οι `%VARIABLES%` που περιέχει αντικαθίστανται με τις τιμές τους. |
 | `CONTEXTINDEX_DATA` | Ο κατάλογος δεδομένων όταν δεν έχει οριστεί ούτε το `--data` ούτε το `ContextIndex__DataDirectory`. |
 | `ContextIndex__Database__Provider` | `Sqlite` ή `PostgreSql`. Ο ορισμός της (ή μιας συμβολοσειράς σύνδεσης) καθιστά τη βάση δεδομένων «ορισμένη μέσω διαμόρφωσης». |
-| `ContextIndex__Database__ConnectionString` | Η βάση δεδομένων διαχείρισης. Απαιτείται για το `PostgreSql`· χωρίς αυτήν, το CLI σταματά με το μήνυμα <span class="ci-msg">Απαιτείται μια συμβολοσειρά σύνδεσης για την PostgreSQL (ContextIndex__Database__ConnectionString).</span> |
+| `ContextIndex__Database__ConnectionString` | Η βάση δεδομένων διαχείρισης. Απαιτείται για το `PostgreSql`· χωρίς αυτήν, το CLI σταματά με το μήνυμα <span class="ci-msg">A connection string is required for PostgreSQL (ContextIndex__Database__ConnectionString).</span> |
 | `ContextIndex__Database__Migrations__BackupDirectory` | Πού αποθηκεύονται τα αντίγραφα ασφαλείας του `backup` και τα αντίγραφα ασφαλείας πριν από την αναβάθμιση του `migrate` (προεπιλογή `<data>/backups`). |
 | `ContextIndex__Database__Migrations__LockTimeoutSeconds` | Πόσο περιμένει το `migrate` για μια άλλη διεργασία που αλλάζει το σχήμα (προεπιλογή `120`). |
-| `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | Το πιστοποιητικό PFX που κρυπτογραφεί τη συλλογή κλειδιών κατά την αποθήκευση. Πρέπει να είναι το ίδιο με εκείνο της εφαρμογής ιστού. |
+| `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | Το πιστοποιητικό PFX που κρυπτογραφεί την κλειδοθήκη κατά την αποθήκευση. Πρέπει να είναι το ίδιο με εκείνο της εφαρμογής ιστού. |
 | `ContextIndex__Plugins__Enabled` | Πρέπει να είναι `true` για το `plugins install`. |
 | `ContextIndex__AllowedSourceRoots__0`, `__1`, … | Οι επιτρεπόμενοι ριζικοί κατάλογοι πηγών βάσει των οποίων το `projects add` ελέγχει τους φακέλους. |
 | `ContextIndex__Models__DownloadBaseUrl` | Ένας κατοπτρικός διακομιστής για το `models download`. |
@@ -236,16 +236,16 @@ says why); 3 a server could not be reached or did not answer in time (database s
 
 1. **Ρυθμίσεις**: έχουν οριστεί τα `ContextIndex__Database__Provider` και/ή `ContextIndex__Database__ConnectionString`;
 2. **`database.json`** στον κατάλογο δεδομένων: η επιλογή που αποθηκεύτηκε κατά την αρχική ρύθμιση ή στην ενότητα *Διαχείριση → Βάση δεδομένων*. Η
-   συμβολοσειρά σύνδεσής της κρυπτογραφείται με τη δέσμη κλειδιών στο `<data>/keys`;
+   συμβολοσειρά σύνδεσής της κρυπτογραφείται με την κλειδοθήκη στο `<data>/keys`;
 3. **Προεπιλογή**: SQLite στο `<data>/contextindex.db`.
 
 Το `contextindex info` εμφανίζει ποια από τις τρεις περιπτώσεις ισχύει (`databaseSource`: `configuration`, `database.json` ή `default`).
 
 :::warning[Ίδιος λογαριασμός, ίδια κλειδιά]
 
-Το CLI αποκρυπτογραφεί το `database.json` με τη δέσμη κλειδιών της εγκατάστασης. Στα Windows τα κλειδιά προστατεύονται με DPAPI για τον **λογαριασμό
+Το CLI αποκρυπτογραφεί το `database.json` με την κλειδοθήκη της εγκατάστασης. Στα Windows τα κλειδιά προστατεύονται με DPAPI για τον **λογαριασμό
 χρήστη** που τα δημιούργησε (εκτός αν έχει ρυθμιστεί πιστοποιητικό): εκτελέστε το CLI με τον λογαριασμό της υπηρεσίας της εφαρμογής ιστού, διαφορετικά
-η δέσμη κλειδιών δεν μπορεί να διαβαστεί. Στο Linux και στο macOS, ρυθμίστε το ίδιο `ContextIndex__DataProtection__CertificatePath` όπως και για την εφαρμογή
+η κλειδοθήκη δεν μπορεί να διαβαστεί. Στο Linux και στο macOS, ρυθμίστε το ίδιο `ContextIndex__DataProtection__CertificatePath` όπως και για την εφαρμογή
 ιστού.
 
 :::
@@ -253,8 +253,9 @@ says why); 3 a server could not be reached or did not answer in time (database s
 ### Κανόνες σχήματος {#schema-rules}
 
 Οι περισσότερες εντολές μπορούν να **δημιουργήσουν** μια νέα, κενή βάση δεδομένων, αλλά ποτέ να **αναβαθμίσουν** μια υπάρχουσα. Αν η βάση δεδομένων έχει εγγραφεί από παλαιότερη
-έκδοση, σταματούν με το μήνυμα <span class="ci-msg">Το σχήμα της βάσης δεδομένων είναι παλαιότερο από αυτήν την έκδοση του ContextIndex (&lt;version&gt;· εκκρεμείς
-μετεγκαταστάσεις: &lt;list&gt;). Οι συνήθεις εντολές δεν αναβαθμίζουν ποτέ μια υπάρχουσα βάση δεδομένων: εκτελέστε πρώτα το 'contextindex migrate' (ή εκκινήστε το σύστημα φιλοξενίας ιστού).</span> Μια βάση δεδομένων από **νεότερη** έκδοση απορρίπτεται από κάθε εντολή. Μόνο το `migrate` (και η εφαρμογή ιστού) πραγματοποιεί αναβάθμιση·
+έκδοση, σταματούν με το μήνυμα <span class="ci-msg">The database schema is older than this ContextIndex version (&lt;version&gt;; pending
+migrations: &lt;list&gt;). Ordinary commands never upgrade an existing database: run 'contextindex migrate' (or start the web host)
+first.</span> Μια βάση δεδομένων από **νεότερη** έκδοση απορρίπτεται από κάθε εντολή. Μόνο το `migrate` (και η εφαρμογή ιστού) πραγματοποιεί αναβάθμιση·
 τα `migrate status` και `backup` λειτουργούν σε παλιές, νέες και μη αρχικοποιημένες ακόμη βάσεις δεδομένων. Το `mcp` δεν δημιουργεί ούτε τροποποιεί ποτέ βάση δεδομένων. Λεπτομέρειες
 στη σελίδα [contextindex migrate](./migrate.md).
 
@@ -273,7 +274,7 @@ says why); 3 a server could not be reached or did not answer in time (database s
 | `0` | Επιτυχία. Επίσης: `help`, `--help`, `-h`· αναζήτηση χωρίς αποτελέσματα· `index` όταν κάθε έργο ολοκληρώθηκε με κατάσταση *Succeeded* ή *CompletedWithErrors*. |
 | `1` | Δεν δόθηκε εντολή (εμφανίζεται το κείμενο χρήσης). `index`: τουλάχιστον ένα έργο απέτυχε, ακυρώθηκε ή ευρετηριαζόταν από άλλη διεργασία. `models verify`: ένα αρχείο λείπει ή έχει λανθασμένο άθροισμα ελέγχου. `models delete`: το μοντέλο δεν είναι εγκατεστημένο. `migrate`: δεν ήταν δυνατός ο έλεγχος ή η αναβάθμιση μιας βάσης δεδομένων έργου. |
 | `2` | Δεν ήταν δυνατή η εκτέλεση της εντολής· μια γραμμή `error: …` εξηγεί την αιτία (άγνωστη εντολή, άγνωστη επιλογή ή επιλογή χωρίς την τιμή της, όρισμα που λείπει, σφάλμα επικύρωσης, άγνωστος χρήστης ή μοντέλο, απόρριψη μετεγκατάστασης, αποτυχία δημιουργίας αντιγράφου ασφαλείας, άλλο σφάλμα βάσης δεδομένων, κατάσταση σφάλματος HTTP από σύστημα λήψεων, …). `migrate status`: η βάση δεδομένων προέρχεται από νεότερη έκδοση. |
-| `3` | **Δεν ήταν δυνατή η επικοινωνία με έναν διακομιστή** ή δεν απάντησε εγκαίρως: ο διακομιστής της βάσης δεδομένων PostgreSQL ή το σύστημα λήψης μοντέλων. Μια γραμμή `error:` αναφέρει με ποιο σύστημα δεν ήταν δυνατή η επικοινωνία και τι πρέπει να ελέγξετε, για παράδειγμα <span class="ci-msg">error: Δεν είναι δυνατή η επικοινωνία με τον διακομιστή της βάσης δεδομένων: …. Ελέγξτε ότι ο διακομιστής εκτελείται και είναι προσβάσιμος, καθώς και τις ρυθμίσεις σύνδεσης (ContextIndex__Database__ConnectionString ή database.json στον κατάλογο δεδομένων) και, στη συνέχεια, δοκιμάστε ξανά.</span> ή <span class="ci-msg">error: Σφάλμα δικτύου: …. Ελέγξτε τη σύνδεση δικτύου και τις ρυθμίσεις διακομιστή μεσολάβησης (HTTPS_PROXY) και, στη συνέχεια, δοκιμάστε ξανά.</span> Μια νέα προσπάθεια αργότερα μπορεί να βοηθήσει. |
+| `3` | **Δεν ήταν δυνατή η επικοινωνία με έναν διακομιστή** ή δεν απάντησε εγκαίρως: ο διακομιστής της βάσης δεδομένων PostgreSQL ή το σύστημα λήψης μοντέλων. Μια γραμμή `error:` αναφέρει με ποιο σύστημα δεν ήταν δυνατή η επικοινωνία και τι πρέπει να ελέγξετε, για παράδειγμα <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> ή <span class="ci-msg">error: Network error: …. Check the network connection and the proxy settings (HTTPS_PROXY), then try again.</span> Μια νέα προσπάθεια αργότερα μπορεί να βοηθήσει. |
 | `service status` | `3`: εγκατεστημένη αλλά δεν εκτελείται· `4`: δεν είναι εγκατεστημένη (δείτε [contextindex service](./service.md#exit-codes)). |
 
 Τα σφάλματα δικτύου δεν καταλήγουν πλέον σε μη χειριζόμενη εξαίρεση με ίχνος στοίβας. Τα script μπορούν να βασίζονται στο `0` για επιτυχία, να επαναλαμβάνουν την προσπάθεια στο `3` και να διαβάζουν
@@ -295,5 +296,5 @@ says why); 3 a server could not be reached or did not answer in time (database s
 - [Εκτέλεση του ContextIndex από το Visual Studio](developer-guide/visual-studio#contextindexcli-and-the-mcp-stdio-server): εκτέλεση του CLI
   από τη λύση.
 - [Σύνδεση ενός πράκτορα προγραμματισμού](../mcp/connect-a-client.md): ρυθμίσεις πελάτη για το `contextindex mcp`.
-- [Αναφορά ρυθμίσεων](../administration/configuration-reference.mdx).
+- [Αναφορά διαμόρφωσης](../administration/configuration-reference.mdx).
 - [Αναβάθμιση](../installation/upgrading.md) και [Δημιουργία αντιγράφων ασφαλείας και επαναφορά](../installation/backup-and-restore.md).

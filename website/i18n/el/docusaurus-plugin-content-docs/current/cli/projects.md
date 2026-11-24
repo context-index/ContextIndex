@@ -14,7 +14,7 @@ contextindex projects remove <id>
 ```
 
 Η εντολή `contextindex projects` χωρίς υποεντολή ισοδυναμεί με `projects list`. Κάθε άλλη υποεντολή αποτυγχάνει με
-<span class="ci-msg">σφάλμα: Άγνωστη υποεντολή projects. Χρησιμοποιήστε list, add ή remove.</span> (κωδικός εξόδου `2`).
+<span class="ci-msg">error: Unknown projects sub-command. Use list, add or remove.</span> (κωδικός εξόδου `2`).
 
 ## projects list {#projects-list}
 
@@ -51,13 +51,13 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 |---|---|---|
 | `name=path` | απαιτείται, πρώτο | Το Όνομα φακέλου (1–63 πεζά λατινικά γράμματα, ψηφία, `-` ή `_`, μοναδικό στο έργο· τα κεφαλαία μετατρέπονται σε πεζά) και η **απόλυτη** διαδρομή του όπως τη βλέπει αυτό το σύστημα (ή ο περιέκτης). Για ένα απομακρυσμένο κατοπτρικό αντίγραφο αφήστε τη διαδρομή κενή: `mirror=`. |
 | `kind=` | `documentation` | `documentation`, `code` ή `mixed`. |
-| `ref=` | – | Ένας κλάδος, μια ετικέτα ή ένα commit: ευρετηριάζει αυτό το ref από αντικείμενα Git, με Λειτουργία Git `Ref`, ποτέ από το δέντρο εργασίας. |
-| `remote=` | – | Το URL ενός απομακρυσμένου αποθετηρίου (`https://`, `ssh://` ή `git@host:path`, χωρίς διαπιστευτήρια): το ContextIndex διατηρεί ένα ιδιωτικό κατοπτρικό αντίγραφο στον κατάλογο δεδομένων και ευρετηριάζει το ref, με Λειτουργία Git `RemoteMirror`. Απαιτεί `ref=` (πριν ή μετά από αυτό). |
+| `ref=` | – | Ένας κλάδος, μια ετικέτα ή ένα commit: ευρετηριάζει αυτό το ref από αντικείμενα Git, με λειτουργία Git `Ref`, ποτέ από το δέντρο εργασίας. |
+| `remote=` | – | Το URL ενός απομακρυσμένου αποθετηρίου (`https://`, `ssh://` ή `git@host:path`, χωρίς διαπιστευτήρια): το ContextIndex διατηρεί ένα ιδιωτικό κατοπτρικό αντίγραφο στον κατάλογο δεδομένων και ευρετηριάζει το ref, με λειτουργία Git `RemoteMirror`. Απαιτεί `ref=` (πριν ή μετά από αυτό). |
 | `scope=` | `local` | `local` ή `approved`. Οι εγκεκριμένες πηγές είναι αυτές που λαμβάνουν οι πράκτορες με `approvedOnly=true`. |
 | `git=` | προκύπτει από τα υπόλοιπα τμήματα, δείτε παρακάτω | Ρητός ορισμός για τη Λειτουργία Git: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror` ή `None` (απλό σύστημα αρχείων ακόμη και μέσα σε αποθετήριο). |
 
 Τα τμήματα διαχωρίζονται με `;`, τα κενά γύρω τους αφαιρούνται και στις τιμές δεν γίνεται διάκριση πεζών-κεφαλαίων (εκτός από τα ονόματα, τις διαδρομές, τα ref και τα
-URL). Το `name=path` προηγείται· **τα υπόλοιπα τμήματα μπορούν να εμφανίζονται με οποιαδήποτε σειρά**, το καθένα το πολύ μία φορά. Η Λειτουργία Git προκύπτει από τα τμήματα,
+URL). Το `name=path` προηγείται· **τα υπόλοιπα τμήματα μπορούν να εμφανίζονται με οποιαδήποτε σειρά**, το καθένα το πολύ μία φορά. Η λειτουργία Git προκύπτει από τα τμήματα,
 όχι από τη σειρά τους:
 
 1. `git=` όταν δίνεται·
@@ -69,41 +69,41 @@ URL). Το `name=path` προηγείται· **τα υπόλοιπα τμήμα
 δεξιά και το τελευταίο από τα `ref=` και `remote=` καθόριζε τη λειτουργία.) Τα μοτίβα συμπερίληψης και εξαίρεσης, το μέγιστο μέγεθος αρχείου και ο χειρισμός του `.gitignore`
 διατηρούν τις προεπιλογές τους· αλλάξτε τα στην εφαρμογή ιστού.
 
-Σε περίπτωση επιτυχίας: <span class="ci-msg">Το έργο «&lt;id&gt;» δημιουργήθηκε με &lt;n&gt; φάκελο(-ους).</span> Το έργο δεν έχει ευρετηριαστεί ακόμη: εκτελέστε
+Σε περίπτωση επιτυχίας: <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> Το έργο δεν έχει ευρετηριαστεί ακόμη: εκτελέστε
 [`contextindex index <id>`](./index-command.md) ή αφήστε την ευρετηρίαση να εκτελεστεί μέσω του χρονοδιαγράμματός του στην εφαρμογή ιστού.
 
 ### Μηνύματα επικύρωσης {#validation-messages}
 
-Τα σφάλματα επικύρωσης ξεκινούν με <span class="ci-msg">σφάλμα: Η επικύρωση απέτυχε:</span> και ακολουθούν ζεύγη `field: message`, διαχωρισμένα με
+Τα σφάλματα επικύρωσης ξεκινούν με <span class="ci-msg">error: Validation failed:</span> και ακολουθούν ζεύγη `field: message`, διαχωρισμένα με
 `;`. Κωδικός εξόδου `2`.
 
 | Μήνυμα | Αιτία |
 |---|---|
-| <span class="ci-msg">Id: Χρησιμοποιήστε 1-63 πεζά λατινικά γράμματα, ψηφία, '-' ή '_' (με αρχικό χαρακτήρα γράμμα ή ψηφίο).</span> | Το αναγνωριστικό περιέχει κενά ή άλλους χαρακτήρες, ξεκινά με `-` ή `_` ή είναι πολύ μεγάλο. |
-| <span class="ci-msg">Id: Υπάρχει ήδη έργο με αναγνωριστικό «&lt;id&gt;».</span> | Το αναγνωριστικό χρησιμοποιείται ήδη. |
-| <span class="ci-msg">Name: Απαιτείται όνομα 1-120 χαρακτήρων.</span> | Το `--name` είναι κενό ή πολύ μεγάλο. |
-| <span class="ci-msg">Folders: Ένα έργο μπορεί να έχει έως 64 φακέλους πηγών.</span> | Υπερβολικά πολλές επιλογές `--folder`. |
-| <span class="ci-msg">Folders: Το όνομα φακέλου «&lt;name&gt;» χρησιμοποιείται δύο φορές.</span> | Δύο φάκελοι με το ίδιο όνομα. |
-| <span class="ci-msg">Folders: Ο φάκελος «&lt;path&gt;» έχει ρυθμιστεί περισσότερες από μία φορές με την ίδια λειτουργία.</span> | Η ίδια διαδρομή δύο φορές με την ίδια λειτουργία Git και το ίδιο ref. |
-| <span class="ci-msg">Folders[&lt;name&gt;].Name: Χρησιμοποιήστε 1-63 πεζά λατινικά γράμματα, ψηφία, '-' ή '_'.</span> | Μη έγκυρο όνομα φακέλου. |
-| <span class="ci-msg">Folders[&lt;name&gt;].Path: Η διαδρομή πρέπει να είναι απόλυτη (όπως τη βλέπει ο διακομιστής).</span> | Σχετική διαδρομή όπως `./docs`. |
-| <span class="ci-msg">Folders[&lt;name&gt;].Path: Ο φάκελος δεν υπάρχει ή δεν είναι προσβάσιμος από τον διακομιστή.</span> | Λανθασμένη διαδρομή ή έλλειψη δικαιωμάτων για τον χρήστη που εκτελεί το CLI. |
-| <span class="ci-msg">Folders[&lt;name&gt;].GitRef: Απαιτείται κλάδος, ετικέτα ή commit κατά την ευρετηρίαση ενός Git ref.</span> | `git=Ref` χωρίς `ref=`. |
-| <span class="ci-msg">Folders[&lt;name&gt;].GitRef: Απαιτείται κλάδος, ετικέτα ή commit για απομακρυσμένα κατοπτρικά αντίγραφα.</span> | `remote=` χωρίς `ref=`. |
-| <span class="ci-msg">Folders[&lt;name&gt;].GitRef: Το Git ref περιέχει μη υποστηριζόμενους χαρακτήρες.</span> | Ένα ref που ξεκινά με `-`, περιέχει `..` ή έχει άλλη μη ασφαλή μορφή. |
-| <span class="ci-msg">Folders[&lt;name&gt;].RemoteUrl: Απαιτείται URL απομακρυσμένου αποθετηρίου (https://host/path, ssh://host/path ή git@host:path) χωρίς ενσωματωμένα διαπιστευτήρια.</span> | Μη υποστηριζόμενο URL ή URL που περιέχει κωδικό πρόσβασης. |
+| <span class="ci-msg">Id: Use 1-63 lowercase letters, digits, '-' or '_' (starting with a letter or digit).</span> | Το αναγνωριστικό περιέχει κενά ή άλλους χαρακτήρες, ξεκινά με `-` ή `_` ή είναι πολύ μεγάλο. |
+| <span class="ci-msg">Id: A project with id '&lt;id&gt;' already exists.</span> | Το αναγνωριστικό χρησιμοποιείται ήδη. |
+| <span class="ci-msg">Name: A name of 1-120 characters is required.</span> | Το `--name` είναι κενό ή πολύ μεγάλο. |
+| <span class="ci-msg">Folders: A project can have at most 64 source folders.</span> | Υπερβολικά πολλές επιλογές `--folder`. |
+| <span class="ci-msg">Folders: Folder name '&lt;name&gt;' is used twice.</span> | Δύο φάκελοι με το ίδιο όνομα. |
+| <span class="ci-msg">Folders: The folder '&lt;path&gt;' is configured more than once with the same mode.</span> | Η ίδια διαδρομή δύο φορές με την ίδια λειτουργία Git και το ίδιο ref. |
+| <span class="ci-msg">Folders[&lt;name&gt;].Name: Use 1-63 lowercase letters, digits, '-' or '_'.</span> | Μη έγκυρο όνομα φακέλου. |
+| <span class="ci-msg">Folders[&lt;name&gt;].Path: The path must be absolute (as seen by the server).</span> | Σχετική διαδρομή όπως `./docs`. |
+| <span class="ci-msg">Folders[&lt;name&gt;].Path: The folder does not exist or is not accessible to the server.</span> | Λανθασμένη διαδρομή ή έλλειψη δικαιωμάτων για τον χρήστη που εκτελεί το CLI. |
+| <span class="ci-msg">Folders[&lt;name&gt;].GitRef: A branch, tag or commit is required when indexing a Git ref.</span> | `git=Ref` χωρίς `ref=`. |
+| <span class="ci-msg">Folders[&lt;name&gt;].GitRef: A branch, tag or commit is required for remote mirrors.</span> | `remote=` χωρίς `ref=`. |
+| <span class="ci-msg">Folders[&lt;name&gt;].GitRef: The Git ref contains unsupported characters.</span> | Ένα ref που ξεκινά με `-`, περιέχει `..` ή έχει άλλη μη ασφαλή μορφή. |
+| <span class="ci-msg">Folders[&lt;name&gt;].RemoteUrl: A remote repository URL (https://host/path, ssh://host/path or git@host:path) without embedded credentials is required.</span> | Μη υποστηριζόμενο URL ή URL που περιέχει κωδικό πρόσβασης. |
 
 Άλλα σφάλματα:
 
 | Μήνυμα | Αιτία |
 |---|---|
-| <span class="ci-msg">σφάλμα: Χρήση: contextindex projects add &lt;id&gt; [--name N] [--schedule Manual\|Interval\|Watch\|Inherit] --folder name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode] ...</span> | Δεν δόθηκε αναγνωριστικό. |
-| <span class="ci-msg">σφάλμα: Ο φάκελος «&lt;spec&gt;» πρέπει να ξεκινά με name=path (name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode]).</span> | Το πρώτο τμήμα μιας τιμής `--folder` δεν περιέχει `=` ή όνομα. |
-| <span class="ci-msg">σφάλμα: Φάκελος «&lt;spec&gt;»: το «&lt;part&gt;» πρέπει να έχει τη μορφή key=value (…).</span> | Ένα μεταγενέστερο τμήμα χωρίς `=` ή χωρίς τιμή (οι προηγούμενες εκδόσεις τερματίζονταν απροσδόκητα σε αυτό το σημείο). |
-| <span class="ci-msg">σφάλμα: Φάκελος «&lt;spec&gt;»: το «&lt;key&gt;=» δίνεται δύο φορές.</span> | Ένα τμήμα εμφανίζεται δύο φορές. |
-| <span class="ci-msg">σφάλμα: Φάκελος «&lt;spec&gt;»: άγνωστο τμήμα «&lt;key&gt;=». Χρησιμοποιήστε kind=, ref=, remote=, scope= ή git= (…).</span> | Ένα τμήμα με ορθογραφικό λάθος. |
-| <span class="ci-msg">σφάλμα: Φάκελος «&lt;spec&gt;»: το «&lt;value&gt;» δεν είναι έγκυρη τιμή kind=. Χρησιμοποιήστε μία από τις τιμές: documentation, code, mixed.</span> | Άγνωστη τιμή `kind=`· το ίδιο ισχύει για τα `scope=` (`local, approved`) και `git=` (`Auto, WorkingTree, Ref, RemoteMirror, None`). |
-| Ένα μήνυμα πολιτικής πηγών, για παράδειγμα <span class="ci-msg">Οι διαδρομές δικτύου (UNC) γίνονται αποδεκτές μόνο κάτω από μια ρητά επιτρεπόμενη ρίζα UNC. …</span> | Η διαδρομή βρίσκεται εκτός των επιτρεπόμενων ριζών πηγών (`ContextIndex__AllowedSourceRoots__*`), είναι διαδρομή συσκευής, μη έγκυρος σύνδεσμος ή ο ίδιος ο κατάλογος δεδομένων, ή το απομακρυσμένο σύστημα δεν επιτρέπεται (`ContextIndex__Git__AllowedRemoteHosts__*`). Το μήνυμα αναφέρει την καταχώριση ρύθμισης που θα το επέτρεπε. Δείτε την [Ενίσχυση ασφάλειας](../administration/security-hardening.md). |
+| <span class="ci-msg">error: Usage: contextindex projects add &lt;id&gt; [--name N] [--schedule Manual\|Interval\|Watch\|Inherit] --folder name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode] ...</span> | Δεν δόθηκε αναγνωριστικό. |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;' must start with name=path (name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode]).</span> | Το πρώτο τμήμα μιας τιμής `--folder` δεν περιέχει `=` ή όνομα. |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;part&gt;' must look like key=value (…).</span> | Ένα μεταγενέστερο τμήμα χωρίς `=` ή χωρίς τιμή (οι προηγούμενες εκδόσεις τερματίζονταν απροσδόκητα σε αυτό το σημείο). |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | Ένα τμήμα εμφανίζεται δύο φορές. |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': unknown part '&lt;key&gt;='. Use kind=, ref=, remote=, scope= or git= (…).</span> | Ένα τμήμα με ορθογραφικό λάθος. |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;value&gt;' is not a valid kind= value. Use one of: documentation, code, mixed.</span> | Άγνωστη τιμή `kind=`· το ίδιο ισχύει για τα `scope=` (`local, approved`) και `git=` (`Auto, WorkingTree, Ref, RemoteMirror, None`). |
+| Ένα μήνυμα πολιτικής πηγών, για παράδειγμα <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | Η διαδρομή βρίσκεται εκτός των επιτρεπόμενων ριζών πηγών (`ContextIndex__AllowedSourceRoots__*`), είναι διαδρομή συσκευής, μη έγκυρος σύνδεσμος ή ο ίδιος ο κατάλογος δεδομένων, ή το απομακρυσμένο σύστημα δεν επιτρέπεται (`ContextIndex__Git__AllowedRemoteHosts__*`). Το μήνυμα αναφέρει την καταχώριση ρύθμισης που θα το επέτρεπε. Δείτε την [Ενίσχυση ασφάλειας](../administration/security-hardening.md). |
 
 ## projects remove {#projects-remove}
 
@@ -114,13 +114,13 @@ contextindex projects remove <id>
 Διαγράφει το έργο και τα δεδομένα του ευρετηρίου του και το αφαιρεί από τα δικαιώματα, τα πεδία εφαρμογής κλειδιών API, τους συνδέσμους έργων, τις εκτελέσεις και τα διαγνωστικά. Η
 βάση δεδομένων του έργου χαρακτηρίζεται **Αποσυρμένη**, χωρίς να διαγράφεται: το αρχείο ή η βάση δεδομένων PostgreSQL διατηρείται μέχρι ένας διαχειριστής να την αφαιρέσει από τη διαδρομή
 *Διαχείριση → Συνδέσεις βάσεων δεδομένων*. **Τα αρχεία πηγών και τα αποθετήρια δεν τροποποιούνται ποτέ.** Έξοδος:
-<span class="ci-msg">Αφαιρέθηκε (τα δεδομένα ευρετηρίου διαγράφηκαν· τα αρχεία πηγών παρέμειναν ανέπαφα).</span> Δεν εμφανίζεται προτροπή επιβεβαίωσης· η διαγραφή
+<span class="ci-msg">Removed (index data deleted; source files untouched).</span> Δεν εμφανίζεται προτροπή επιβεβαίωσης· η διαγραφή
 καταγράφεται στο αρχείο ελέγχου.
 
 | Μήνυμα | Αιτία |
 |---|---|
-| <span class="ci-msg">σφάλμα: Χρήση: contextindex projects remove &lt;id&gt;</span> | Δεν δόθηκε αναγνωριστικό. |
-| <span class="ci-msg">σφάλμα: Το έργο «&lt;id&gt;» δεν βρέθηκε.</span> | Λανθασμένο αναγνωριστικό. |
+| <span class="ci-msg">error: Usage: contextindex projects remove &lt;id&gt;</span> | Δεν δόθηκε αναγνωριστικό. |
+| <span class="ci-msg">error: Project '&lt;id&gt;' was not found.</span> | Λανθασμένο αναγνωριστικό. |
 
 ## Παραδείγματα {#examples}
 

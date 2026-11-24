@@ -11,7 +11,7 @@ description: Η σελίδα Ενοποιήσεις & MCP και έτοιμες 
 
 ## Η σελίδα Ενοποιήσεις & MCP {#the-integrations-mcp-page}
 
-Ανοίξτε τη από την πλαϊνή πλοήγηση στην ενότητα <span class="ci-ui">Προγραμματιστές</span> → <span class="ci-ui">Ενοποιήσεις &amp; MCP</span>
+Ανοίξτε την από την πλαϊνή πλοήγηση στην ενότητα <span class="ci-ui">Προγραμματιστές</span> → <span class="ci-ui">Ενοποιήσεις &amp; MCP</span>
 (διεύθυνση `/developers`). Κάθε συνδεδεμένος χρήστης μπορεί να την ανοίξει. Ο τίτλος της είναι <span class="ci-ui">Συνδέστε τους πράκτορες προγραμματισμού σας</span>.
 
 | Τμήμα | Τι εμφανίζει |
@@ -31,14 +31,12 @@ description: Η σελίδα Ενοποιήσεις & MCP και έτοιμες 
 
 <span class="ci-ui">Εκτελεί το ContextIndex ως διακομιστή MCP stdio σε αυτόν τον υπολογιστή. Δεν απαιτείται πρόσβαση στο δίκτυο ούτε κλειδί API.</span>
 
-1. **<span class="ci-ui">Χρήση του ContextIndex CLI</span>**: <span class="ci-ui">Ο διακομιστής MCP εκτελείται ως η εντολή «mcp» του CLI,
-   στον υπολογιστή όπου εκτελείται ο πράκτοράς σας.</span> Το μπλοκ κώδικα <span class="ci-ui">ContextIndex CLI σε αυτόν τον διακομιστή</span> εμφανίζει την
-   πλήρη διαδρομή του `contextindex(.exe)` όταν το CLI έχει εγκατασταθεί μαζί με το σύστημα φιλοξενίας ιστού (δίπλα του, στον υποφάκελό του `cli/` ή στον φάκελο `cli/`
+1. **<span class="ci-ui">Χρήση του ContextIndex CLI</span>**: <span class="ci-ui">Ο διακομιστής MCP εκτελείται ως εντολή "mcp" του CLI, στον υπολογιστή όπου εκτελείται ο πράκτοράς σας.</span> Το μπλοκ κώδικα <span class="ci-ui">ContextIndex CLI σε αυτόν τον διακομιστή</span> εμφανίζει την
+   πλήρη διαδρομή του `contextindex(.exe)` όταν το CLI έχει εγκατασταθεί μαζί με τον web host (δίπλα του, στον υποφάκελό του `cli/` ή στον φάκελο `cli/`
    δίπλα στο `web/` του αρχείου διανομής της έκδοσης), διαφορετικά μόνο το `contextindex` (την εντολή στο `PATH`, όπως παρέχεται από το εργαλείο .NET και την
    εικόνα κοντέινερ), με μια σημείωση που εξηγεί πώς να εγκαταστήσετε το CLI.
 2. **<span class="ci-ui">Καταχωρίστε τον διακομιστή στον πελάτη σας</span>**: οι ρυθμίσεις του επιλεγμένου πελάτη (παρακάτω).
-3. **<span class="ci-ui">Επαλήθευση</span>**: <span class="ci-ui">Ζητήστε από τον πράκτορά σας να παραθέσει τα έργα του ContextIndex
-   (get_project_information). Η κλήση εμφανίζεται στα στατιστικά αιτημάτων MCP.</span>
+3. **<span class="ci-ui">Επαλήθευση</span>**: <span class="ci-ui">Ζητήστε από τον πράκτορά σας να εμφανίσει τα έργα του ContextIndex (get_project_information). Η κλήση εμφανίζεται στα στατιστικά αιτημάτων MCP.</span>
 
 Κάτω από τα βήματα: <span class="ci-ui">Ο τοπικός διακομιστής διαβάζει το ευρετήριο στο &lt;κατάλογος δεδομένων&gt; (μόνο για ανάγνωση, όλα τα έργα).</span> Τα
 αποσπάσματα μεταβιβάζουν αυτόν τον κατάλογο δεδομένων στον διακομιστή ως `ContextIndex__DataDirectory`, ώστε ο πράκτορας να διαβάζει το ίδιο ευρετήριο με τη διεπαφή
@@ -52,8 +50,7 @@ description: Η σελίδα Ενοποιήσεις & MCP και έτοιμες 
 - Όταν το τελικό σημείο είναι απενεργοποιημένο, εμφανίζεται η προειδοποίηση <span class="ci-msg">Το απομακρυσμένο τελικό σημείο MCP είναι απενεργοποιημένο
   (ContextIndex:RemoteMcp:Enabled = false).</span>
 
-1. **<span class="ci-ui">Δημιουργήστε κλειδί API</span>**: <span class="ci-ui">Αντικαταστήστε το cix_YOUR_API_KEY με ένα κλειδί από τη σελίδα Κλειδιά API,
-   ή διατηρήστε το σε μια μεταβλητή περιβάλλοντος.</span> Το κουμπί <span class="ci-ui">Δημιουργία κλειδιού API</span> ανοίγει τη σελίδα
+1. **<span class="ci-ui">Δημιουργήστε κλειδί API</span>**: <span class="ci-ui">Αντικαταστήστε το cix_YOUR_API_KEY με ένα κλειδί από τη σελίδα κλειδιών API ή διατηρήστε το σε μεταβλητή περιβάλλοντος.</span> Το κουμπί <span class="ci-ui">Δημιουργία κλειδιού API</span> ανοίγει τη σελίδα
    [Πρόσβαση API](../user-guide/api-access.mdx). Όταν ο διακομιστής OAuth είναι ενεργοποιημένος (η προεπιλογή), ακολουθεί η υπόδειξη
    <span class="ci-ui">Οι πελάτες που υποστηρίζουν OAuth μπορούν να συνδεθούν αντί να χρησιμοποιούν κλειδί.</span>
 2. **<span class="ci-ui">Καταχωρίστε τον διακομιστή στον πελάτη σας</span>**: οι ρυθμίσεις του επιλεγμένου πελάτη (παρακάτω).
@@ -131,10 +128,9 @@ claude mcp add --transport http contextindex https://contextindex.example.org/mc
 Το Codex CLI διατηρεί τους διακομιστές MCP του στο `~/.codex/config.toml` (σε αξιόπιστο έργο και στο `.codex/config.toml`· η επέκταση Codex για IDE
 διαβάζει το ίδιο αρχείο). Η σελίδα Ενοποιήσεις & MCP διαθέτει μια προρύθμιση **Codex CLI** και στις δύο καρτέλες: ένα μπλοκ <span class="ci-ui">Codex CLI (γραμμή
 εντολών)</span> με την εντολή `codex mcp add`, η οποία γράφει την καταχώριση για εσάς, και την ίδια καταχώριση ως πίνακα `~/.codex/config.toml`
-για επικόλληση. <span class="ci-ui">Το Codex διαβάζει το ~/.codex/config.toml, σε αξιόπιστο έργο και το .codex/config.toml· η επέκταση Codex για IDE
-χρησιμοποιεί το ίδιο αρχείο. Προσθέστε τον πίνακα εκεί ή εκτελέστε την παραπάνω εντολή, η οποία τον γράφει για εσάς.</span>
+για επικόλληση. <span class="ci-ui">Το Codex διαβάζει το ~/.codex/config.toml και, σε έργο που εμπιστεύεστε, επίσης το .codex/config.toml· η επέκταση Codex για IDE χρησιμοποιεί το ίδιο αρχείο. Προσθέστε εκεί τον πίνακα ή εκτελέστε την παραπάνω εντολή, που τον γράφει για εσάς.</span>
 
-**Τοπικά (stdio).** Η εντολή είναι το CLI που έχει εγκατασταθεί μαζί με το σύστημα φιλοξενίας ιστού (επίσης στο `cli/` δίπλα στο `web/` στο αρχείο διανομής της έκδοσης), ή το `contextindex` στο `PATH` (το `cli/` του αρχείου διανομής ή το
+**Τοπικά (stdio).** Η εντολή είναι το CLI που έχει εγκατασταθεί μαζί με τον web host (επίσης στο `cli/` δίπλα στο `web/` στο αρχείο διανομής της έκδοσης), ή το `contextindex` στο `PATH` (το `cli/` του αρχείου διανομής ή το
 [εργαλείο .NET](../cli/index.md#net-tool))· ο κατάλογος δεδομένων είναι αυτός της συγκεκριμένης εγκατάστασης:
 
 ```bash
@@ -166,8 +162,7 @@ url = "https://contextindex.example.org/mcp"
 bearer_token_env_var = "CONTEXTINDEX_API_KEY"
 ```
 
-<span class="ci-ui">Το Codex διαβάζει το κλειδί API από τη μεταβλητή περιβάλλοντος CONTEXTINDEX_API_KEY και το στέλνει ως bearer token, επομένως το
-κλειδί δεν αποθηκεύεται ποτέ στο config.toml. Ορίστε τη μεταβλητή στο περιβάλλον από το οποίο ξεκινά το Codex.</span> Η μεταβλητή περιέχει ένα κλειδί `cix_…` από τη σελίδα
+<span class="ci-ui">Το Codex διαβάζει το κλειδί API από τη μεταβλητή περιβάλλοντος CONTEXTINDEX_API_KEY και το στέλνει ως bearer token, οπότε το κλειδί δεν αποθηκεύεται ποτέ στο config.toml. Ορίστε τη μεταβλητή στο περιβάλλον που εκκινεί το Codex.</span> Η μεταβλητή περιέχει ένα κλειδί `cix_…` από τη σελίδα
 [Πρόσβαση API](../user-guide/api-access.mdx).
 
 Τα ονόματα των επιλογών μπορεί να αλλάζουν μεταξύ εκδόσεων του Codex· η εντολή `codex mcp --help` παραθέτει εκείνα της δικής σας έκδοσης.
@@ -302,7 +297,7 @@ bearer_token_env_var = "CONTEXTINDEX_API_KEY"
 | macOS | `~/Library/Application Support/ContextIndex` |
 | Linux | `$XDG_DATA_HOME/contextindex`, διαφορετικά `~/.local/share/contextindex` |
 
-Αν το σύστημα φιλοξενίας ιστού χρησιμοποιεί την PostgreSQL, ο τοπικός διακομιστής χρειάζεται τις ίδιες ρυθμίσεις βάσης δεδομένων (`ContextIndex__Database__Provider` και
+Αν ο web host χρησιμοποιεί την PostgreSQL, ο τοπικός διακομιστής χρειάζεται τις ίδιες ρυθμίσεις βάσης δεδομένων (`ContextIndex__Database__Provider` και
 `ContextIndex__Database__ConnectionString`, ή το `database.json` του καταλόγου δεδομένων). Δείτε
 [Ο κατάλογος δεδομένων](../administration/data-directory.md).
 
@@ -336,8 +331,8 @@ bearer_token_env_var = "CONTEXTINDEX_API_KEY"
 
 | Πρόβλημα | Αιτία | Λύση |
 |---|---|---|
-| Ο τοπικός διακομιστής τερματίζεται αμέσως με το μήνυμα <span class="ci-msg">Το ContextIndex δεν έχει αρχικοποιηθεί σε αυτόν τον κατάλογο δεδομένων/σε αυτήν τη βάση δεδομένων. Ξεκινήστε μία φορά τον κεντρικό διακομιστή web ή εκτελέστε 'contextindex migrate'· ο διακομιστής MCP μέσω stdio δεν δημιουργεί ούτε τροποποιεί ποτέ μια βάση δεδομένων.</span> | Ο κατάλογος δεδομένων ή η βάση δεδομένων είναι κενά, ή ο διακομιστής αναζητά σε άλλον κατάλογο δεδομένων. | Ελέγξτε το `ContextIndex__DataDirectory`. Ξεκινήστε μία φορά τον κεντρικό διακομιστή web ή εκτελέστε `contextindex migrate`. |
-| <span class="ci-msg">Το σχήμα της βάσης δεδομένων είναι παλαιότερο από αυτήν την έκδοση του ContextIndex (…· εκκρεμείς μετεγκαταστάσεις: …). Ο διακομιστής MCP μέσω stdio δεν αναβαθμίζει ποτέ βάσεις δεδομένων: ξεκινήστε τον κεντρικό διακομιστή web ή εκτελέστε 'contextindex migrate'.</span> | Το CLI είναι νεότερο από τη βάση δεδομένων (για παράδειγμα, μετά από ενημέρωση μόνο του CLI). | Ξεκινήστε μία φορά τον νέο κεντρικό διακομιστή web (αναβαθμίζει τη βάση δεδομένων) ή εκτελέστε `contextindex migrate`· δείτε το [contextindex migrate](../cli/migrate.md). |
+| Ο τοπικός διακομιστής τερματίζεται αμέσως με το μήνυμα <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Ο κατάλογος δεδομένων ή η βάση δεδομένων είναι κενά, ή ο διακομιστής αναζητά σε άλλον κατάλογο δεδομένων. | Ελέγξτε το `ContextIndex__DataDirectory`. Εκκινήστε μία φορά τον web host ή εκτελέστε `contextindex migrate`. |
+| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | Το CLI είναι νεότερο από τη βάση δεδομένων (για παράδειγμα, μετά από ενημέρωση μόνο του CLI). | Εκκινήστε μία φορά τον νέο web host (αναβαθμίζει τη βάση δεδομένων) ή εκτελέστε `contextindex migrate`· δείτε το [contextindex migrate](../cli/migrate.md). |
 | Ο πράκτορας δεν παραθέτει κανένα έργο | Τα έργα είναι απενεργοποιημένα, δεν έχουν ευρετηριαστεί ακόμη ή ο διακομιστής διαβάζει άλλον κατάλογο δεδομένων (για παράδειγμα, το `%LOCALAPPDATA%` άλλου χρήστη). | Συγκρίνετε τη διαδρομή στο <span class="ci-ui">Ο τοπικός διακομιστής διαβάζει το ευρετήριο στο …</span> με το `env` της διαμόρφωσής σας. |
 | Ο πράκτορας αναφέρει υπέρβαση χρονικού ορίου κατά την εκκίνηση | Το `dotnet run` εκτελεί πρώτα τη δόμηση του έργου. | Χρησιμοποιήστε ένα δημοσιευμένο CLI (δείτε [Από αντίγραφο του πηγαίου κώδικα](#from-source)). |
 | `command not found` / `'contextindex' is not recognized` | Το CLI δεν βρίσκεται στο `PATH` του πράκτορα. | Χρησιμοποιήστε την πλήρη διαδρομή του `contextindex(.exe)`. |

@@ -38,7 +38,7 @@ description: Η λύση, ποια έργα να εκκινήσετε, προφ�
   χωρίς εκδόσεις.
 - Το SDK προσθέτων, τα βοηθητικά εργαλεία αδειοδότησης, το εργαλείο ανάπτυξης προσθέτων και τα παραδείγματα προσθέτων δομούνται επίσης για `net10.0`, ώστε τα πρόσθετα
   για την προηγούμενη έκδοση του .NET να εξακολουθούν να μεταγλωττίζονται. Η ίδια η εφαρμογή στοχεύει το `net11.0`. Μη διαγράφετε αυτούς τους φακέλους `bin/*/net10.0`.
-- Επαναφέρετε τα τοπικά εργαλεία μία φορά: `dotnet tool restore` (εγκαθιστά το `dotnet-ef` για τις μεταναστεύσεις).
+- Επαναφέρετε τα τοπικά εργαλεία μία φορά: `dotnet tool restore` (εγκαθιστά το `dotnet-ef` για τις μετεγκαταστάσεις).
 
 :::
 
@@ -49,7 +49,7 @@ description: Η λύση, ποια έργα να εκκινήσετε, προφ�
 | Εργασία στην εφαρμογή | **ContextIndex.Web** (η προεπιλογή) | `ContextIndex (local)` | Η διαδικτυακή εφαρμογή στο `http://127.0.0.1:5184`, μαζί με το πρόγραμμα περιήγησης |
 | Το ίδιο με HTTPS | ContextIndex.Web | `ContextIndex (local, https)` | `https://localhost:7184` και `http://127.0.0.1:5184` |
 | Αρχεία καταγραφής, ίχνη και μετρήσεις σε πίνακα ελέγχου· ηλεκτρονική αλληλογραφία σε τοπικά εισερχόμενα | **ContextIndex.AppHost** | `Aspire (SQLite)` | Ο πίνακας ελέγχου Aspire, το MailDev και η διαδικτυακή εφαρμογή |
-| Το ίδιο με PostgreSQL | ContextIndex.AppHost | `Aspire (PostgreSQL + pgvector, requires Docker)` | Επιπλέον, ένα container PostgreSQL με pgvector |
+| Το ίδιο με PostgreSQL | ContextIndex.AppHost | `Aspire (PostgreSQL + pgvector, requires Docker)` | Επιπλέον, ένα κοντέινερ PostgreSQL με pgvector |
 | Το εργαλείο γραμμής εντολών | **ContextIndex.Cli** | – (χωρίς προφίλ) | Το `contextindex` με τα ορίσματα που δίνετε |
 | Ο τοπικός διακομιστής MCP (stdio) | ContextIndex.Cli | – | `contextindex mcp` |
 
@@ -86,14 +86,14 @@ dotnet run --project src/ContextIndex.Web
 
 Η προαιρετική ενορχήστρωση Aspire. Εκκινεί το διαδικτυακό έργο, τον **πίνακα ελέγχου Aspire** με τα αρχεία καταγραφής, τα ίχνη και τις μετρήσεις του, καθώς και τον
 διακομιστή αλληλογραφίας ανάπτυξης [MailDev](#development-mail-server-maildev). Το Aspire ορίζει το `OTEL_EXPORTER_OTLP_ENDPOINT` και το AppHost ορίζει επίσης
-`ContextIndex__Observability__LogsEnabled=true`, επομένως ο πίνακας ελέγχου λαμβάνει τα ίχνη, τις μετρήσεις **και** τα αρχεία καταγραφής του συστήματος φιλοξενίας της διαδικτυακής εφαρμογής. Οι ρυθμίσεις
+`ContextIndex__Observability__LogsEnabled=true`, επομένως ο πίνακας ελέγχου λαμβάνει τα ίχνη, τις μετρήσεις **και** τα αρχεία καταγραφής του web host. Οι ρυθμίσεις
 που αποθηκεύονται στη [Διαχείριση → Παρατηρησιμότητα](../administration/observability#where-the-settings-come-from) υπερισχύουν αυτής της διαμόρφωσης (για παράδειγμα,
 για αποστολή σε μια τοπική στοίβα Grafana).
 
 | Προφίλ | Πίνακας ελέγχου | Σημειώσεις |
 |---|---|---|
 | `Aspire (SQLite)` | `https://localhost:17184` (http `15184`) | Χωρίς Docker. |
-| `Aspire (PostgreSQL + pgvector, requires Docker)` | το ίδιο | Ορίζει `ContextIndex__UsePostgres=true`: προσθέτει ένα container `pgvector/pgvector:pg17` με τον τόμο δεδομένων `contextindex-postgres` και μια βάση δεδομένων `contextindex` και μεταβιβάζει τη σύνδεση στη διαδικτυακή εφαρμογή. |
+| `Aspire (PostgreSQL + pgvector, requires Docker)` | το ίδιο | Ορίζει `ContextIndex__UsePostgres=true`: προσθέτει ένα κοντέινερ `pgvector/pgvector:pg17` με τον τόμο δεδομένων `contextindex-postgres` και μια βάση δεδομένων `contextindex` και μεταβιβάζει τη σύνδεση στη διαδικτυακή εφαρμογή. |
 
 - Η ίδια η διαδικτυακή εφαρμογή εξακολουθεί να αποκρίνεται στο `http://127.0.0.1:5184`.
 - Οι εκτελέσεις Aspire χρησιμοποιούν **τον δικό τους κατάλογο δεδομένων**, `src/ContextIndex.AppHost/.data` (αγνοείται από το Git), επομένως δεν αναμειγνύονται ποτέ με την
@@ -120,10 +120,10 @@ dotnet run --project src/ContextIndex.AppHost --launch-profile "Aspire (SQLite)"
 - Ο πίνακας ελέγχου παραθέτει τα δύο τελικά σημεία του: **smtp** (`127.0.0.1:1025`) και **ιστός** (`http://127.0.0.1:1080`, τα εισερχόμενα). Και τα δύο ακούνε
   μόνο στη διεύθυνση loopback.
 - Το AppHost μεταβιβάζει τα `ContextIndex__DevMail__SmtpHost`, `ContextIndex__DevMail__SmtpPort` και `ContextIndex__DevMail__WebUrl` στο σύστημα φιλοξενίας της διαδικτυακής
-  εφαρμογής, το οποίο περιμένει να εκκινηθεί το MailDev. Στο περιβάλλον **Ανάπτυξη**, το σύστημα φιλοξενίας της διαδικτυακής εφαρμογής κατευθύνει στη συνέχεια τις ρυθμίσεις ηλεκτρονικής αλληλογραφίας της
+  εφαρμογής, το οποίο περιμένει να εκκινηθεί το MailDev. Στο περιβάλλον **Ανάπτυξη**, ο web host κατευθύνει στη συνέχεια τις ρυθμίσεις ηλεκτρονικής αλληλογραφίας της
   [Διαχείρισης → Ειδοποιήσεις](../administration/notifications) στο MailDev (απλό SMTP, αποστολέας `contextindex@example.test`) **μόνο
   εφόσον δεν έχει αποθηκευτεί Διακομιστής SMTP**: οι ρυθμίσεις που καθορίζουν διακομιστή δεν αλλάζουν ποτέ. Το αρχείο καταγραφής αναφέρει ποιον διακομιστή χρησιμοποιεί η ηλεκτρονική αλληλογραφία.
-- Χωρίς το Node.js, ο πόρος `maildev` αποτυγχάνει να εκκινηθεί και το σύστημα φιλοξενίας της διαδικτυακής εφαρμογής συνεχίζει να τον περιμένει. Παραλείψτε το MailDev με
+- Χωρίς το Node.js, ο πόρος `maildev` αποτυγχάνει να εκκινηθεί και ο web host συνεχίζει να τον περιμένει. Παραλείψτε το MailDev με
   `ContextIndex:DevMail=false`:
 
   ```bash

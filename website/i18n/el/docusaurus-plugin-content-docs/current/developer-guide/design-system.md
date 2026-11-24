@@ -255,7 +255,7 @@ form-action 'self' <form targets>; object-src 'none'
   αποδοθεί (χωρίς γνωρίσματα στυλ· `SafeMarkdown`, `ChatMarkdown`).
 - Το `style-src 'self' 'unsafe-inline'` είναι μόνο η εναλλακτική για προγράμματα περιήγησης χωρίς `style-src-elem` και `style-src-attr` (Chromium πριν από την έκδοση
   75, Firefox πριν από την έκδοση 108, Safari πριν από την έκδοση 15.4).
-- Το `form-action` περιλαμβάνει επίσης την αρχή OIDC και την προέλευση ανακατεύθυνσης ενός Πελάτη OAuth όπου χρειάζεται· το `connect-src` επιτρέπει το
+- Το `form-action` περιλαμβάνει επίσης την αρχή OIDC και την προέλευση ανακατεύθυνσης ενός πελάτη OAuth όπου χρειάζεται· το `connect-src` επιτρέπει το
   WebSocket του κυκλώματος στο όνομα host του αιτήματος.
 
 Οι αναφορές HTML έχουν δικές τους, αυστηρότερες πολιτικές: η συνοπτική αναφορά (`ReportService.HtmlContentSecurityPolicy`) και η αναφορά διαγνωστικών
