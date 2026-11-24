@@ -36,8 +36,8 @@ sin `install`, `uninstall` ni `status` muestra las instrucciones de uso anterior
 ## Windows {#windows}
 
 Ejecútelo en un terminal **con privilegios elevados** (*Ejecutar como administrador*). Sin derechos de administrador, `install` y `uninstall` se detienen con
-<span class="ci-msg">error: La instalación de un servicio de Windows requiere derechos de administrador. Ejecute este comando en un terminal con privilegios elevados (Ejecutar como
-administrador).</span> (o <span class="ci-msg">La eliminación de un servicio de Windows …</span>). Extraiga el archivo de versión en una
+<span class="ci-msg">error: Installing a Windows service requires administrator rights. Run this command in an elevated terminal (Run as
+administrator).</span> (o <span class="ci-msg">Removing a Windows service …</span>). Extraiga el archivo de versión en una
 carpeta común para todo el equipo, como `C:\Program Files\ContextIndex`: la cuenta del servicio normalmente no puede leer las carpetas de un perfil de usuario, y el comando
 muestra una advertencia si el host web se encuentra en `C:\Users\`.
 
@@ -68,16 +68,16 @@ Installed the Windows service 'ContextIndex': C:\Program Files\ContextIndex\cont
 Started. Open http://127.0.0.1:5184 (default address) to complete the first-run setup of a new installation.
 ```
 
-Si ya existe un servicio con el mismo nombre: <span class="ci-msg">error: Ya existe un servicio llamado «ContextIndex». Quítelo primero:
+Si ya existe un servicio con el mismo nombre: <span class="ci-msg">error: A service named 'ContextIndex' already exists. Remove it first:
 contextindex service uninstall</span>. Si el servicio se ha registrado pero no se ha iniciado, se muestra
-<span class="ci-msg">error: el servicio se ha instalado, pero no se ha iniciado: …</span> y se recomienda consultar el registro *Aplicación* (orígenes
+<span class="ci-msg">error: the service was installed but did not start: …</span> y se recomienda consultar el registro *Aplicación* (orígenes
 `ContextIndex` y `.NET Runtime`) e iniciarlo con `sc.exe start ContextIndex`.
 
 ### uninstall {#windows-uninstall}
 
 Detiene el servicio (de forma ordenada: las ejecuciones de indexación en curso terminan como *Interrumpido*), lo elimina con `sc.exe delete` y quita el origen del registro de
 eventos si ningún otro servicio de ContextIndex lo utiliza. Los eventos ya registrados permanecen en el registro *Aplicación* y **se conserva el directorio de
-datos**: <span class="ci-msg">Se ha conservado el directorio de datos C:\ProgramData\ContextIndex; elimínelo si ya no lo necesita.</span>
+datos**: <span class="ci-msg">The data directory C:\ProgramData\ContextIndex was kept; delete it yourself if it is no longer needed.</span>
 
 ### status {#windows-status}
 
@@ -123,7 +123,7 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
 1. **El usuario del servicio** `contextindex` (o el indicado en `--user`) se crea si no existe: un usuario del sistema con su propio grupo, sin shell de inicio de sesión
    y con el directorio de datos como directorio personal (`useradd --system`).
 2. **Acceso a la GPU:** el usuario se añade al grupo `render` (en sistemas donde no existe: `video`), propietario de los nodos de renderizado de la GPU que
-   utiliza el backend Vulkan del Chat de IA.
+   utiliza el backend Vulkan del chat de IA.
 3. **El directorio de datos** (`--data`, de forma predeterminada `/var/lib/contextindex`) se crea con el modo `0700` para el usuario del servicio. Las carpetas superiores
    a un directorio de datos situado dentro del directorio personal de un usuario existente se crean para ese usuario.
 4. **La unidad** `/etc/systemd/system/contextindex.service` se escribe a partir de la unidad de ejemplo del archivo de versión
@@ -137,9 +137,9 @@ Installed and started contextindex.service as user 'contextindex' with the data 
 Log: journalctl -u contextindex.service -f. Open http://127.0.0.1:5184 (default address) to complete the first-run setup of a new installation.
 ```
 
-El comando se detiene si systemd no está en ejecución (<span class="ci-msg">error: systemd no está en ejecución en este equipo. Ejecute el host web
-directamente o mediante su sistema de inicio (docs/DEPLOYMENT.md).</span>), si la unidad ya existe (<span class="ci-msg">error:
-/etc/systemd/system/contextindex.service ya existe. Quite primero el servicio: contextindex service uninstall</span>) y si falla un
+El comando se detiene si systemd no está en ejecución (<span class="ci-msg">error: systemd is not running on this machine. Run the web host directly
+or under your init system (docs/DEPLOYMENT.md).</span>), si la unidad ya existe (<span class="ci-msg">error:
+/etc/systemd/system/contextindex.service already exists. Remove the service first: contextindex service uninstall</span>) y si falla un
 paso de `systemctl` (indica el paso y su código de salida y sugiere `systemctl status` y `journalctl -xeu`). Muestra una advertencia si el
 host web se encuentra en `/home` o `/root`, donde el usuario del servicio podría no tener acceso de lectura.
 
@@ -168,12 +168,12 @@ Service contextindex.service: active (running)
 
 El servicio nunca utiliza el directorio de datos de **su** cuenta de usuario. `install` indica qué encontrará el servicio en su directorio de datos:
 
-- <span class="ci-msg">El directorio de datos … ya contiene una instalación de ContextIndex; el servicio la utiliza.</span> En Windows,
+- <span class="ci-msg">The data directory … already contains a ContextIndex installation; the service serves it.</span> En Windows,
   añade que el anillo de claves de esa carpeta está cifrado con DPAPI para la cuenta que lo creó: si no es la cuenta del servicio,
   los usuarios deberán volver a iniciar sesión y las contraseñas guardadas de los conectores de bases de datos deberán introducirse de nuevo.
-- <span class="ci-msg">El servicio utiliza el directorio de datos …. Todavía no contiene ninguna instalación: el primer inicio crea una nueva con
-  su propia configuración inicial.</span> Si su cuenta tiene una instalación en su directorio de datos predeterminado, la línea siguiente lo indica:
-  <span class="ci-msg">El servicio NO utiliza la instalación de su cuenta de usuario situada en ….</span>
+- <span class="ci-msg">The service uses the data directory …. It contains no installation yet: the first start creates a new one with its own
+  first-run setup.</span> Si su cuenta tiene una instalación en su directorio de datos predeterminado, la línea siguiente lo indica:
+  <span class="ci-msg">Your user account's installation in … is NOT used by the service.</span>
 
 Para utilizar la instalación que creó de forma interactiva, ejecute el servicio con su propia cuenta y su directorio de datos, o traslade la
 instalación: [Instalación existente](../administration/running-as-a-service.md#existing-installation).

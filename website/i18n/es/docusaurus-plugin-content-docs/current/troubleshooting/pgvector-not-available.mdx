@@ -32,7 +32,7 @@ Los mensajes exactos y el significado de cada uno:
 | pgvector disponible | <span class="ci-ui">Error</span> | <span class="ci-msg">La extensión pgvector no está instalada en el servidor. Instale el paquete pgvector para esta versión de PostgreSQL.</span> | El servidor no tiene los archivos de pgvector. [Instale pgvector](#install-pgvector). |
 | pgvector en bases de datos nuevas | <span class="ci-ui">Desconocido – sin probar</span> | <span class="ci-msg">Sin probar (pgvector no está disponible).</span> | Es consecuencia de la línea anterior. |
 | pgvector disponible | <span class="ci-ui">Verificado</span> | <span class="ci-msg">pgvector 0.8.7 está disponible.</span> | Instalado (la versión del servidor). |
-| pgvector en bases de datos nuevas | <span class="ci-ui">Verificado</span> | <span class="ci-msg">pgvector 0.8.7 está instalado en template1: las bases de datos de proyecto nuevas lo heredan.</span> | El estado recomendado para un rol con CREATEDB. |
+| pgvector en bases de datos nuevas | <span class="ci-ui">Verificado</span> | <span class="ci-msg">pgvector 0.8.7 está instalado en template1: las nuevas bases de datos de proyecto lo heredan.</span> | El estado recomendado para un rol con CREATEDB. |
 | pgvector en bases de datos nuevas | <span class="ci-ui">Verificado</span> | <span class="ci-msg">Los superusuarios pueden habilitar pgvector en las bases de datos nuevas.</span> | El usuario de aprovisionamiento es un superusuario. |
 | pgvector en bases de datos nuevas | <span class="ci-ui">Verificado</span> | <span class="ci-msg">pgvector es una extensión de confianza: el propietario de una nueva base de datos de proyecto puede habilitarla.</span> | La extensión se ha marcado como de confianza en este servidor. |
 | pgvector en bases de datos nuevas | <span class="ci-ui">No permitido</span> | <span class="ci-msg">pgvector no es una extensión de confianza en este servidor: solo un superusuario puede habilitarla. Instálela en template1 (las bases de datos nuevas la heredan) o márquela como de confianza.</span> | Está instalada, pero un rol que solo tenga CREATEDB no puede habilitarla. [Habilítela en template1](#enable-pgvector-for-new-databases-template1). |
@@ -166,7 +166,7 @@ CREATE EXTENSION IF NOT EXISTS vector;
 ```
 
 Vuelva a probar la conexión en ContextIndex: <span class="ci-ui">pgvector en bases de datos nuevas</span> ahora indica
-<span class="ci-msg">pgvector 0.8.7 está instalado en template1: las bases de datos de proyecto nuevas lo heredan.</span>
+<span class="ci-msg">pgvector 0.8.7 está instalado en template1: las nuevas bases de datos de proyecto lo heredan.</span>
 
 :::caution[Marcar la extensión como de confianza]
 
@@ -261,4 +261,4 @@ Revise cada comando antes de ejecutarlo y, si puede, ejecútelos primero en un s
 
 - [Configuración inicial](../getting-started/first-run-setup): el paso de la base de datos y sus comprobaciones.
 - [PostgreSQL con pgvector](../installation/postgresql): preparar un servidor para ContextIndex.
-- [Las comprobaciones de conexión PostgreSQL fallan](./postgresql-connection): conectividad, autenticación, TLS y CREATEDB.
+- [Fallan las comprobaciones de la conexión PostgreSQL](./postgresql-connection): conectividad, autenticación, TLS y CREATEDB.

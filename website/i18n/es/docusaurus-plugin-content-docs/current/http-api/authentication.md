@@ -16,7 +16,7 @@ Lo que puede hacer quien realiza la llamada depende del tipo de credencial **y**
 
 El servidor examina cada solicitud en este orden:
 
-1. Si hay un encabezado `X-Api-Key` o un encabezado `Authorization` que comienza por `Bearer cix_`: la solicitud se comprueba como una **Clave de API**.
+1. Si hay un encabezado `X-Api-Key` o un encabezado `Authorization` que comienza por `Bearer cix_`: la solicitud se comprueba como una **clave de API**.
    `X-Api-Key` tiene prioridad cuando ambos están presentes.
 2. En caso contrario, si el servidor OAuth está habilitado (`ContextIndex:OAuth:Enabled`, valor predeterminado `true`) y la solicitud contiene
    `Authorization: Bearer <token>` con un token no vacío: el token se comprueba como un **token de acceso OAuth**.
@@ -32,7 +32,7 @@ Al iniciar sesión en la interfaz web (con una cuenta local en `/account/login` 
 | Propiedad | Valor |
 |---|---|
 | Nombre | `ContextIndex.Auth` |
-| Atributos | `HttpOnly`, `SameSite=Lax`; `Secure` siempre en modo Central (salvo que `ContextIndex:AllowInsecureHttp` sea `true`); en los demás casos, cuando la solicitud utiliza HTTPS |
+| Atributos | `HttpOnly`, `SameSite=Lax`; `Secure` siempre en modo central (salvo que `ContextIndex:AllowInsecureHttp` sea `true`); en los demás casos, cuando la solicitud utiliza HTTPS |
 | Duración | 8 horas, con renovación deslizante (cada uso la prolonga); es una cookie de sesión y no se conserva tras cerrar el navegador |
 | Revalidación | Aproximadamente cada minuto (`ContextIndex:Security:SessionRevalidationInterval`, valor predeterminado `00:01:00`): una cuenta deshabilitada o bloqueada, un cambio de contraseña o el restablecimiento del sello de seguridad ponen fin a la sesión. Cuando un usuario cambia su propia contraseña, se cierran de este modo todas las sesiones de la cuenta, incluida la actual, y se invalidan sus tokens OAuth; las claves de API siguen funcionando. |
 
@@ -55,7 +55,7 @@ WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_desc
 Un token de acceso OAuth no válido en `/mcp` recibe el desafío OAuth con `resource_metadata` ([Tokens de acceso OAuth](#oauth-access-tokens)).
 
 Un script que necesite un endpoint de gestión puede iniciar sesión como el navegador (consulte el ejemplo
-[Desencadenar la indexación](./index.md#example-indexing)). Utilice preferentemente claves de API siempre que el acceso de lectura sea suficiente.
+[Iniciar la indexación](./index.md#example-indexing)). Utilice preferentemente claves de API siempre que el acceso de lectura sea suficiente.
 
 ## El encabezado CSRF {#the-csrf-header}
 
@@ -127,12 +127,12 @@ secreto:
 
 | Mensaje | Estado | Causa | Solución |
 |---|---|---|---|
-| <span class="ci-msg">Se requiere un nombre de 1 a 100 caracteres.</span> | 400 (campo `name`) | El nombre está vacío o tiene más de 100 caracteres | Asigne un nombre corto a la clave. |
-| <span class="ci-msg">La caducidad debe estar entre 1 y 3650 días.</span> | 400 (campo `expiresInDays`) | `expiresInDays` es inferior a 1 o superior a 3650 | Utilice un valor de 1 a 3650 u omítalo para que no caduque. |
-| <span class="ci-msg">Proyectos desconocidos: \{0}</span> | 400 (campo `projectIds`) | Un identificador de proyecto de la lista no existe | Utilice los identificadores de proyecto que se muestran en <span class="ci-ui">Proyectos</span>. |
-| <span class="ci-msg">Solo puede limitar las claves a proyectos que puede leer.</span> | 403 | La lista contiene un proyecto que no puede leer | Quítelo o solicite acceso de lectura a un administrador. |
-| <span class="ci-msg">Solo los usuarios que han iniciado sesión pueden crear claves de API.</span> | 403 | La solicitud se ha realizado con una clave de API o un token OAuth | Cree las claves con una sesión del navegador. |
-| <span class="ci-msg">Solo los administradores pueden crear claves para otros usuarios.</span> | 403 | Se intenta crear una clave para otro usuario sin el rol de administrador | Solicítelo a un administrador. |
+| <span class="ci-msg">A name of 1-100 characters is required.</span> | 400 (campo `name`) | El nombre está vacío o tiene más de 100 caracteres | Asigne un nombre corto a la clave. |
+| <span class="ci-msg">Expiry must be between 1 and 3650 days.</span> | 400 (campo `expiresInDays`) | `expiresInDays` es inferior a 1 o superior a 3650 | Utilice un valor de 1 a 3650 u omítalo para que no caduque. |
+| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Un identificador de proyecto de la lista no existe | Utilice los identificadores de proyecto que se muestran en <span class="ci-ui">Proyectos</span>. |
+| <span class="ci-msg">You can only scope keys to projects you can read.</span> | 403 | La lista contiene un proyecto que no puede leer | Quítelo o solicite acceso de lectura a un administrador. |
+| <span class="ci-msg">API keys can only be created by signed-in users.</span> | 403 | La solicitud se ha realizado con una clave de API o un token OAuth | Cree las claves con una sesión del navegador. |
+| <span class="ci-msg">Only administrators can create keys for other users.</span> | 403 | Se intenta crear una clave para otro usuario sin el rol de administrador | Solicítelo a un administrador. |
 
 ### Listar y revocar {#listing-and-revoking}
 
@@ -142,7 +142,7 @@ secreto:
 | `GET /api/v1/account/api-keys?all=true` | Administradores: las claves de todos los usuarios. |
 | `DELETE /api/v1/account/api-keys/{id}` | Revoca la clave inmediatamente (`204`). Los usuarios pueden revocar sus propias claves; los administradores, cualquier clave. Revocar una clave ya revocada también devuelve `204`. |
 
-Mensajes de revocación: <span class="ci-msg">Clave de API no encontrada.</span> (`404`), <span class="ci-msg">No puede revocar esta clave.</span>
+Mensajes de revocación: <span class="ci-msg">API key not found.</span> (`404`), <span class="ci-msg">You cannot revoke this key.</span>
 (`403`, la clave pertenece a otro usuario y usted no es administrador).
 
 Las claves desconocidas, caducadas y revocadas reciben una respuesta `401`, igual que cuando falta una credencial. La creación y la revocación de claves se registran en el registro
@@ -182,10 +182,10 @@ los tokens de actualización, de 14 días (`ContextIndex:OAuth:RefreshTokenLifet
 
 Las concesiones se otorgan por proyecto o para todos los proyectos, a usuarios, roles o grupos del proveedor de identidad: consulte
 [Usuarios y acceso](../administration/users-and-access.mdx). Los usuarios que no son administradores solo ven los proyectos a los que se les ha concedido acceso (denegación por defecto). El rol
-limita todas las concesiones, sea cual sea la vía por la que lleguen al usuario: para un Lector, una concesión **Administrar**, también si se otorga a un grupo, cuenta como **Lectura**
+limita todas las concesiones, sea cual sea la vía por la que lleguen al usuario: para un Lector, una concesión **Administrar**, también si se otorga a un grupo, cuenta como **Leer**
 ([El rol limita todas las concesiones](../administration/users-and-access.mdx#the-role-caps-every-grant)).
 
-## Quién puede llamar a cada endpoint {#who-may-call-what}
+## Quién puede llamar a qué {#who-may-call-what}
 
 | Endpoints | Sesión del navegador | Clave de API | Token OAuth |
 |---|---|---|---|

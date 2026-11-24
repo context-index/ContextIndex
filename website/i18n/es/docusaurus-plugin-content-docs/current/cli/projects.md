@@ -14,7 +14,7 @@ contextindex projects remove <id>
 ```
 
 `contextindex projects` sin subcomando equivale a `projects list`. Cualquier otro subcomando falla con
-<span class="ci-msg">error: Subcomando de projects desconocido. Use list, add o remove.</span> (código de salida `2`).
+<span class="ci-msg">error: Unknown projects sub-command. Use list, add or remove.</span> (código de salida `2`).
 
 ## projects list {#projects-list}
 
@@ -69,41 +69,41 @@ Por tanto, `ref=main;remote=<url>` y `remote=<url>;ref=main` corresponden a la m
 derecha, y el último de `ref=` y `remote=` determinaba el modo). Los patrones de inclusión y exclusión, el tamaño máximo de archivo y el tratamiento de `.gitignore`
 conservan sus valores predeterminados; cámbielos en la aplicación web.
 
-Si se completa correctamente: <span class="ci-msg">Proyecto «&lt;id&gt;» creado con &lt;n&gt; carpeta(s).</span> El proyecto aún no está indexado: ejecute
+Si se completa correctamente: <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> El proyecto aún no está indexado: ejecute
 [`contextindex index <id>`](./index-command.md), o deje que su programación lo haga en la aplicación web.
 
 ### Mensajes de validación {#validation-messages}
 
-Los errores de validación empiezan con <span class="ci-msg">error: Error de validación:</span> seguido de pares `field: message`, separados por
+Los errores de validación empiezan con <span class="ci-msg">error: Validation failed:</span> seguido de pares `field: message`, separados por
 `;`. Código de salida `2`.
 
 | Mensaje | Causa |
 |---|---|
-| <span class="ci-msg">Id: Use de 1 a 63 letras minúsculas, dígitos, '-' o '_' (empezando por una letra o un dígito).</span> | El id contiene espacios u otros caracteres, empieza por `-` o `_`, o es demasiado largo. |
-| <span class="ci-msg">Id: Ya existe un proyecto con el id «&lt;id&gt;».</span> | El id ya está en uso. |
-| <span class="ci-msg">Name: Se requiere un nombre de 1 a 120 caracteres.</span> | `--name` está vacío o es demasiado largo. |
-| <span class="ci-msg">Folders: Un proyecto puede tener como máximo 64 carpetas de origen.</span> | Demasiadas opciones `--folder`. |
-| <span class="ci-msg">Folders: El nombre de carpeta «&lt;name&gt;» se utiliza dos veces.</span> | Dos carpetas con el mismo nombre. |
-| <span class="ci-msg">Folders: La carpeta «&lt;path&gt;» está configurada más de una vez con el mismo modo.</span> | La misma ruta dos veces con el mismo modo Git y la misma referencia. |
-| <span class="ci-msg">Folders[&lt;name&gt;].Name: Use de 1 a 63 letras minúsculas, dígitos, '-' o '_'.</span> | Nombre de carpeta no válido. |
-| <span class="ci-msg">Folders[&lt;name&gt;].Path: La ruta debe ser absoluta (tal como la ve el servidor).</span> | Una ruta relativa como `./docs`. |
-| <span class="ci-msg">Folders[&lt;name&gt;].Path: La carpeta no existe o el servidor no puede acceder a ella.</span> | Ruta incorrecta, o el usuario que ejecuta la CLI no tiene permisos. |
-| <span class="ci-msg">Folders[&lt;name&gt;].GitRef: Para indexar una referencia de Git se requiere una rama, una etiqueta o un commit.</span> | `git=Ref` sin `ref=`. |
-| <span class="ci-msg">Folders[&lt;name&gt;].GitRef: Las réplicas remotas requieren una rama, una etiqueta o un commit.</span> | `remote=` sin `ref=`. |
-| <span class="ci-msg">Folders[&lt;name&gt;].GitRef: La referencia de Git contiene caracteres no admitidos.</span> | Una referencia que empieza por `-`, contiene `..` o presenta otra forma no segura. |
-| <span class="ci-msg">Folders[&lt;name&gt;].RemoteUrl: Se requiere una URL de repositorio remoto (https://host/path, ssh://host/path o git@host:path) sin credenciales incrustadas.</span> | Una URL no admitida, o una que contiene una contraseña. |
+| <span class="ci-msg">Id: Use 1-63 lowercase letters, digits, '-' or '_' (starting with a letter or digit).</span> | El id contiene espacios u otros caracteres, empieza por `-` o `_`, o es demasiado largo. |
+| <span class="ci-msg">Id: A project with id '&lt;id&gt;' already exists.</span> | El id ya está en uso. |
+| <span class="ci-msg">Name: A name of 1-120 characters is required.</span> | `--name` está vacío o es demasiado largo. |
+| <span class="ci-msg">Folders: A project can have at most 64 source folders.</span> | Demasiadas opciones `--folder`. |
+| <span class="ci-msg">Folders: Folder name '&lt;name&gt;' is used twice.</span> | Dos carpetas con el mismo nombre. |
+| <span class="ci-msg">Folders: The folder '&lt;path&gt;' is configured more than once with the same mode.</span> | La misma ruta dos veces con el mismo modo Git y la misma referencia. |
+| <span class="ci-msg">Folders[&lt;name&gt;].Name: Use 1-63 lowercase letters, digits, '-' or '_'.</span> | Nombre de carpeta no válido. |
+| <span class="ci-msg">Folders[&lt;name&gt;].Path: The path must be absolute (as seen by the server).</span> | Una ruta relativa como `./docs`. |
+| <span class="ci-msg">Folders[&lt;name&gt;].Path: The folder does not exist or is not accessible to the server.</span> | Ruta incorrecta, o el usuario que ejecuta la CLI no tiene permisos. |
+| <span class="ci-msg">Folders[&lt;name&gt;].GitRef: A branch, tag or commit is required when indexing a Git ref.</span> | `git=Ref` sin `ref=`. |
+| <span class="ci-msg">Folders[&lt;name&gt;].GitRef: A branch, tag or commit is required for remote mirrors.</span> | `remote=` sin `ref=`. |
+| <span class="ci-msg">Folders[&lt;name&gt;].GitRef: The Git ref contains unsupported characters.</span> | Una referencia que empieza por `-`, contiene `..` o presenta otra forma no segura. |
+| <span class="ci-msg">Folders[&lt;name&gt;].RemoteUrl: A remote repository URL (https://host/path, ssh://host/path or git@host:path) without embedded credentials is required.</span> | Una URL no admitida, o una que contiene una contraseña. |
 
 Otros errores:
 
 | Mensaje | Causa |
 |---|---|
-| <span class="ci-msg">error: Uso: contextindex projects add &lt;id&gt; [--name N] [--schedule Manual\|Interval\|Watch\|Inherit] --folder name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode] ...</span> | Falta el id. |
-| <span class="ci-msg">error: La carpeta «&lt;spec&gt;» debe empezar por name=path (name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode]).</span> | La primera parte de un valor de `--folder` no tiene `=` o no tiene nombre. |
-| <span class="ci-msg">error: Carpeta «&lt;spec&gt;»: «&lt;part&gt;» debe tener el formato key=value (…).</span> | Una parte posterior sin `=` o sin valor (las versiones anteriores fallaban en este punto). |
-| <span class="ci-msg">error: Carpeta «&lt;spec&gt;»: «&lt;key&gt;=» se ha indicado dos veces.</span> | Una parte aparece dos veces. |
-| <span class="ci-msg">error: Carpeta «&lt;spec&gt;»: parte desconocida «&lt;key&gt;=». Use kind=, ref=, remote=, scope= o git= (…).</span> | Una parte mal escrita. |
-| <span class="ci-msg">error: Carpeta «&lt;spec&gt;»: «&lt;value&gt;» no es un valor válido de kind=. Use uno de los siguientes: documentation, code, mixed.</span> | Un valor desconocido de `kind=`; lo mismo ocurre con `scope=` (`local, approved`) y `git=` (`Auto, WorkingTree, Ref, RemoteMirror, None`). |
-| Un mensaje de la política de orígenes, por ejemplo <span class="ci-msg">Las rutas de red (UNC) solo se aceptan bajo una raíz UNC permitida explícitamente. …</span> | La ruta está fuera de las raíces de origen permitidas (`ContextIndex__AllowedSourceRoots__*`), es una ruta de dispositivo, un enlace roto o el propio directorio de datos, o el host remoto no está permitido (`ContextIndex__Git__AllowedRemoteHosts__*`). El mensaje indica la entrada de configuración que lo permitiría. Consulte [Refuerzo de la seguridad](../administration/security-hardening.md). |
+| <span class="ci-msg">error: Usage: contextindex projects add &lt;id&gt; [--name N] [--schedule Manual\|Interval\|Watch\|Inherit] --folder name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode] ...</span> | Falta el id. |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;' must start with name=path (name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode]).</span> | La primera parte de un valor de `--folder` no tiene `=` o no tiene nombre. |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;part&gt;' must look like key=value (…).</span> | Una parte posterior sin `=` o sin valor (las versiones anteriores fallaban en este punto). |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | Una parte aparece dos veces. |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': unknown part '&lt;key&gt;='. Use kind=, ref=, remote=, scope= or git= (…).</span> | Una parte mal escrita. |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;value&gt;' is not a valid kind= value. Use one of: documentation, code, mixed.</span> | Un valor desconocido de `kind=`; lo mismo ocurre con `scope=` (`local, approved`) y `git=` (`Auto, WorkingTree, Ref, RemoteMirror, None`). |
+| Un mensaje de la directiva de orígenes, por ejemplo <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | La ruta está fuera de las raíces de origen permitidas (`ContextIndex__AllowedSourceRoots__*`), es una ruta de dispositivo, un enlace roto o el propio directorio de datos, o el host remoto no está permitido (`ContextIndex__Git__AllowedRemoteHosts__*`). El mensaje indica la entrada de configuración que lo permitiría. Consulte [Refuerzo de la seguridad](../administration/security-hardening.md). |
 
 ## projects remove {#projects-remove}
 
@@ -114,13 +114,13 @@ contextindex projects remove <id>
 Elimina el proyecto y los datos de su índice, y lo quita de los permisos, los ámbitos de las claves de API, los enlaces entre proyectos, las ejecuciones y los diagnósticos. Su
 base de datos de proyecto se **retira**, no se elimina: el archivo o la base de datos de PostgreSQL se conserva hasta que un administrador lo quite en
 *Administración → Conexiones de base de datos*. **Los archivos de origen y los repositorios nunca se modifican.** Salida:
-<span class="ci-msg">Eliminado (datos del índice eliminados; archivos de origen intactos).</span> No se solicita confirmación; la eliminación se
+<span class="ci-msg">Removed (index data deleted; source files untouched).</span> No se solicita confirmación; la eliminación se
 registra en el registro de auditoría.
 
 | Mensaje | Causa |
 |---|---|
-| <span class="ci-msg">error: Uso: contextindex projects remove &lt;id&gt;</span> | Falta el id. |
-| <span class="ci-msg">error: No se ha encontrado el proyecto «&lt;id&gt;».</span> | Id incorrecto. |
+| <span class="ci-msg">error: Usage: contextindex projects remove &lt;id&gt;</span> | Falta el id. |
+| <span class="ci-msg">error: Project '&lt;id&gt;' was not found.</span> | Id incorrecto. |
 
 ## Ejemplos {#examples}
 

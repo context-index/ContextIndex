@@ -37,8 +37,8 @@ valoración. El texto de la pregunta y de la respuesta no forma parte de este re
    la pestaña Chat de IA. <span class="ci-ui">Actualizar</span>, situado a su lado, vuelve a leer los datos.
 2. El [intervalo de tiempo](#time-range). El valor predeterminado es <span class="ci-ui">30 días</span>.
 3. Las pestañas <span class="ci-ui">Chat de IA</span> y <span class="ci-ui">MCP</span>.
-4. Las cifras principales (consulte la tabla siguiente). Encima de ellas: <span class="ci-ui">Desde … hasta …. Los datos de uso se conservan durante … días (retención
-   de datos de uso).</span>
+4. Las cifras principales (consulte la tabla siguiente). Encima de ellas: <span class="ci-ui">Del … al …. Los datos de uso se conservan … días
+   (retención de uso).</span>
 5. <span class="ci-ui">Tokens a lo largo del tiempo</span>: tokens de prompt y tokens de respuesta, apilados. Debajo, <span class="ci-ui">Por
    modelo</span> (tokens y preguntas por modelo), <span class="ci-ui">Preguntas y errores a lo largo del tiempo</span> y la tabla
    <span class="ci-ui">Por modelo</span>.
@@ -60,8 +60,8 @@ La tabla <span class="ci-ui">Por modelo</span> repite estas cifras para cada mod
 <span class="ci-ui">Errores</span>, <span class="ci-ui">Útil / no útil</span>, <span class="ci-ui">Llamadas a herramientas</span>), con 10, 25
 o 50 filas por página.
 
-Si no hay preguntas en el intervalo: <span class="ci-ui">No hay uso del chat en este periodo</span> — <span class="ci-ui">Aquí se contabiliza cada respuesta del chat de
-IA (tokens, tiempo, valoraciones), sin su texto.</span>
+Si no hay preguntas en el intervalo: <span class="ci-ui">No hay uso del chat en este periodo</span> — <span class="ci-ui">Aquí se cuenta cada respuesta del chat de IA
+(tokens, tiempo, valoraciones), sin su texto.</span>
 
 ## La pestaña MCP {#the-mcp-tab}
 
@@ -79,7 +79,7 @@ IA (tokens, tiempo, valoraciones), sin su texto.</span>
 
 1. <span class="ci-ui">Solicitudes</span>, <span class="ci-ui">Tasa de errores</span>, <span class="ci-ui">P95</span> (la duración por debajo de la cual se mantuvo el 95 %
    de las llamadas) y <span class="ci-ui">Tokens (estimados)</span>: <span class="ci-ui">Texto devuelto a los clientes MCP,
-   aproximadamente 4 caracteres por token</span>.
+   unos 4 caracteres por token</span>.
 2. El análisis de las solicitudes de sus llamadas, agrupadas por <span class="ci-ui">Endpoint / herramienta</span>: totales, <span class="ci-ui">Solicitudes
    y errores</span>, <span class="ci-ui">Tendencia de latencia</span>, <span class="ci-ui">Códigos de estado</span>, las herramientas más lentas y la
    tabla de herramientas. Esta misma vista se explica en detalle en [Análisis de MCP](./mcp-analytics).
@@ -106,8 +106,8 @@ Las llamadas se contabilizan para el usuario propietario de la clave de API o qu
 
 1. Las opciones predefinidas <span class="ci-ui">1 h</span>, <span class="ci-ui">24 h</span>, <span class="ci-ui">7 días</span>,
    <span class="ci-ui">30 días</span>, <span class="ci-ui">90 días</span>, <span class="ci-ui">1 año</span> y
-   <span class="ci-ui">Personalizado</span>. Las opciones que abarcan más tiempo que el historial conservado están deshabilitadas (<span class="ci-ui">Supera la
-   retención de … días</span>).
+   <span class="ci-ui">Personalizado</span>. Las opciones que abarcan más tiempo que el historial conservado están deshabilitadas (<span class="ci-ui">Más largo
+   que la retención de … días</span>).
 2. <span class="ci-ui">Desde</span>: fecha y hora.
 3. <span class="ci-ui">Hasta</span>: fecha y hora; si el fin está en el futuro, se ajusta al momento actual.
 4. <span class="ci-ui">Aplicar</span> o <span class="ci-ui">Cancelar</span>. Debajo: <span class="ci-ui">Horas en …. Hasta … días atrás
@@ -120,8 +120,8 @@ El intervalo se conserva en la dirección (`?range=7d`, o `from` y `to` para un 
 | <span class="ci-msg">Introduzca una fecha y una hora.</span> | Rellene ambos campos. |
 | <span class="ci-msg">El fin debe ser posterior al inicio.</span> | Corrija el orden. |
 | <span class="ci-msg">El inicio no puede estar en el futuro.</span> | Elija un inicio anterior. |
-| <span class="ci-msg">El intervalo puede tener una duración máxima de … días.</span> | Acorte el intervalo. |
-| <span class="ci-msg">Estos datos se conservan durante … días: elija un inicio posterior.</span> | Elija un inicio dentro del periodo de retención. |
+| <span class="ci-msg">El intervalo puede durar como máximo … días.</span> | Acorte el intervalo. |
+| <span class="ci-msg">Estos datos se conservan … días: elija un inicio posterior.</span> | Elija un inicio dentro del periodo de retención. |
 
 ## Cuánto tiempo se conservan los datos {#retention}
 

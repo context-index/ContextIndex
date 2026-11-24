@@ -79,7 +79,7 @@ Línea de comandos:
 dotnet run --project src/ContextIndex.Web
 ```
 
-Sin un perfil de inicio, la aplicación sigue escuchando en `http://127.0.0.1:5184`: en modo Local se vincula a esa dirección siempre que no haya ninguna URL
+Sin un perfil de inicio, la aplicación sigue escuchando en `http://127.0.0.1:5184`: en modo local se vincula a esa dirección siempre que no haya ninguna URL
 configurada (`urls`, `ASPNETCORE_URLS` o `Kestrel:Endpoints:Http:Url`).
 
 ### ContextIndex.AppHost (.NET Aspire) {#contextindexapphost-net-aspire}
@@ -178,7 +178,7 @@ ContextIndex (`ContextIndex__Oidc__Enabled=true`, autoridad, identificador y sec
 
 | Puerto | Usado por | Definido en |
 |---|---|---|
-| `127.0.0.1:5184` | Aplicación web (HTTP) | Perfiles de inicio web; también es el valor predeterminado integrado en modo Local |
+| `127.0.0.1:5184` | Aplicación web (HTTP) | Perfiles de inicio web; también es el valor predeterminado integrado en modo local |
 | `localhost:7184` | Aplicación web (HTTPS) | Perfil `ContextIndex (local, https)` |
 | `localhost:17184` / `15184` | Panel de Aspire (HTTPS / HTTP) | Perfiles de inicio de AppHost |
 | `21184`, `22184` | Endpoint OTLP y servicio de recursos de Aspire | Perfiles de inicio de AppHost |
@@ -301,7 +301,7 @@ Las pruebas de rendimiento llevan el rasgo `Category=Performance`. Exclúyalas c
 | El primer inicio de Aspire se queda bloqueado | Descarga la CLI de Aspire una vez; necesita acceso a la red. |
 | El recurso `maildev` falla y el host web no se inicia | MailDev necesita Node.js con `npx` en `PATH`. Instale Node.js o inicie AppHost con `--ContextIndex:DevMail=false`. |
 | El correo electrónico no llega a MailDev | Ya hay un servidor SMTP guardado en *Administración → Notificaciones*; MailDev solo rellena los ajustes vacíos. Borre el servidor allí (o utilice el buzón del servidor guardado). |
-| Las pruebas E2E fallan con «El ejecutable no existe» | Instale Chromium con el comando `playwright.ps1` anterior (para la configuración que haya compilado). |
+| Las pruebas E2E fallan con «Executable doesn't exist» | Instale Chromium con el comando `playwright.ps1` anterior (para la configuración que haya compilado). |
 | Las pruebas de PostgreSQL se omiten | Es lo previsto si no se ha establecido `CONTEXTINDEX_TEST_POSTGRES`. |
 | La indexación es muy lenta con el depurador | Utilice Release o Ctrl+F5 (sin depurador). |
 

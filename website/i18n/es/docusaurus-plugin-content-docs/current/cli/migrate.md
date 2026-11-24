@@ -80,11 +80,11 @@ Applied 2 migration(s): 20261122005153_SearchQualityDays, 20261122170304_UsageBu
 All project databases are at knowledge schema version 1.
 ```
 
-o, cuando no hay nada pendiente, <span class="ci-msg">La base de datos de gestión está actualizada.</span> Las advertencias se escriben en stderr como
-`warning: …`, por ejemplo <span class="ci-msg">warning: Se ha omitido la copia de seguridad previa a la actualización (--skip-backup).</span>,
-<span class="ci-msg">warning: ContextIndex no ha realizado una copia de seguridad de la base de datos PostgreSQL antes de actualizarla (copia de seguridad confirmada por el
-operador).</span> y <span class="ci-msg">warning: Se ha eliminado un bloqueo de migración obsoleto de EF Core que había quedado tras una actualización
-interrumpida.</span>
+o, cuando no hay nada pendiente, <span class="ci-msg">The management database is up to date.</span> Las advertencias se escriben en stderr como
+`warning: …`, por ejemplo <span class="ci-msg">warning: The pre-upgrade backup was skipped (--skip-backup).</span>,
+<span class="ci-msg">warning: ContextIndex did not back up the PostgreSQL database before upgrading it (backup confirmed by the
+operator).</span> y <span class="ci-msg">warning: Removed a stale EF Core migration lock left behind by an interrupted
+upgrade.</span>
 
 Códigos de salida: `0` cuando todo está actualizado; `1` cuando no se ha podido comprobar o actualizar una base de datos de proyecto; `2` cuando se ha rechazado
 la base de datos de gestión o no se ha podido actualizar.
@@ -93,11 +93,11 @@ la base de datos de gestión o no se ha podido actualizar.
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">error: Migraciones pendientes: &lt;list&gt;. ContextIndex no puede realizar copias de seguridad de bases de datos PostgreSQL. Realice una copia de seguridad de la base de datos de gestión y de las bases de datos de proyecto (pg_dump -Fc) y, a continuación, repita la operación con --confirm-backup.</span> | Actualización de PostgreSQL sin `--confirm-backup`. | Realice una copia de seguridad de cada base de datos y, a continuación, ejecute `contextindex migrate --confirm-backup`. |
-| <span class="ci-msg">error: Una versión más reciente de ContextIndex ha actualizado la base de datos de gestión: contiene migraciones que esta versión (&lt;version&gt;) no conoce (&lt;list&gt;). No se admite volver a una versión anterior. Instale de nuevo la versión más reciente o restaure la copia de seguridad realizada antes de la actualización (consulte docs/UPGRADING.md, «Reversión»).</span> | Una versión anterior se ejecuta con una base de datos migrada. | Utilice la versión más reciente o restaure la copia de seguridad previa a la actualización ([Copias de seguridad y restauración](../installation/backup-and-restore.md)). |
-| <span class="ci-msg">error: La base de datos configurada contiene tablas, pero no tiene historial de migraciones de ContextIndex. Utilice una base de datos vacía o la base de datos de una instalación de ContextIndex.</span> | La conexión apunta a la base de datos de otra aplicación. | Compruebe `ContextIndex__Database__ConnectionString`. |
-| <span class="ci-msg">error: No hay suficiente espacio libre en disco para la copia de seguridad en &lt;dir&gt;: se necesitan &lt;n&gt; MB y hay &lt;m&gt; MB disponibles. Libere espacio o configure ContextIndex:Database:Migrations:BackupDirectory.</span> | No hay espacio suficiente para la copia de seguridad de SQLite. | Libere espacio o haga que `ContextIndex__Database__Migrations__BackupDirectory` apunte a otro disco. |
-| <span class="ci-msg">error: proyecto «&lt;id&gt;» (&lt;provider&gt;): &lt;reason&gt;</span> y <span class="ci-msg">No se han podido comprobar o actualizar &lt;n&gt; bases de datos de proyecto; los proyectos seguirán sin estar disponibles hasta que se solucione.</span> | Una base de datos de proyecto es inaccesible, es de una versión más reciente, está dañada o es PostgreSQL sin `--confirm-backup`. | Solucione la causa (conexión, confirmación de la copia de seguridad) y vuelva a ejecutar `migrate`. Los demás proyectos funcionan. |
+| <span class="ci-msg">error: Pending migrations: &lt;list&gt;. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | Actualización de PostgreSQL sin `--confirm-backup`. | Realice una copia de seguridad de cada base de datos y, a continuación, ejecute `contextindex migrate --confirm-backup`. |
+| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: it contains migrations this version (&lt;version&gt;) does not know (&lt;list&gt;). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Una versión anterior se ejecuta con una base de datos migrada. | Utilice la versión más reciente o restaure la copia de seguridad previa a la actualización ([Copia de seguridad y restauración](../installation/backup-and-restore.md)). |
+| <span class="ci-msg">error: The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | La conexión apunta a la base de datos de otra aplicación. | Compruebe `ContextIndex__Database__ConnectionString`. |
+| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | No hay espacio suficiente para la copia de seguridad de SQLite. | Libere espacio o haga que `ContextIndex__Database__Migrations__BackupDirectory` apunte a otro disco. |
+| <span class="ci-msg">error: project '&lt;id&gt;' (&lt;provider&gt;): &lt;reason&gt;</span> y <span class="ci-msg">&lt;n&gt; project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.</span> | Una base de datos de proyecto es inaccesible, es de una versión más reciente, está dañada o es PostgreSQL sin `--confirm-backup`. | Solucione la causa (conexión, confirmación de la copia de seguridad) y vuelva a ejecutar `migrate`. Los demás proyectos funcionan. |
 
 ## Procedimientos habituales {#typical-procedures}
 
@@ -139,7 +139,7 @@ antigua.
 
 ## Páginas relacionadas {#related-pages}
 
-- [Actualización](../installation/upgrading.md) y [Copias de seguridad y restauración](../installation/backup-and-restore.md).
+- [Actualización](../installation/upgrading.md) y [Copia de seguridad y restauración](../installation/backup-and-restore.md).
 - [contextindex backup](./backup.md).
 - [Migraciones de bases de datos](../developer-guide/database-migrations.md): añadir una migración (para colaboradores).
 - [Referencia de la CLI](./index.md#schema-rules): las reglas del esquema de los demás comandos.

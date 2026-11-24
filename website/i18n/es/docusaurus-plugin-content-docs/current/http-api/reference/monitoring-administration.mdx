@@ -24,7 +24,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Indicador compacto de recursos en directo (CPU, RAM y GPU si está disponible) para la barra de navegación. | Administrador |
 | [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Recursos actuales del host, el proceso, el contenedor, la GPU, el disco, la red y los sensores. | Administrador |
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Las muestras guardadas en memoria (predeterminado: los últimos 5 minutos, como máximo 15; una por intervalo de muestreo, primero la más antigua). | Administrador |
-| [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Series temporales de recursos: muestras sin procesar hasta 1 h (en memoria), agrupaciones por minuto hasta 2 días, agregados por hora hasta 60 días y agregados diarios para periodos anteriores (intervalo 1h/24h/7d/30d/90d/1y o from/to). | Administrador |
+| [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Series temporales de recursos: muestras sin procesar hasta 1 h (en memoria), intervalos de un minuto hasta 2 días, agregados por hora hasta 60 días y agregados diarios a partir de ahí (intervalo 1h/24h/7d/30d/90d/1y o from/to). | Administrador |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Filas por día, estimación del tamaño de fila y retención de cada tipo de historial almacenado (coste de almacenamiento de las opciones de retención). | Administrador |
 | [`GET /api/v1/admin/monitoring/requests`](#get-admin-monitoring-requests) | Analítica de solicitudes de la API HTTP (y MCP): totales, frecuencia, códigos de estado, percentiles de latencia, tamaños de carga útil, límites de frecuencia y fallos de autenticación, agrupados por una dimensión. | Administrador |
 | [`GET /api/v1/admin/monitoring/requests/export`](#get-admin-monitoring-requests-export) | Exportar la analítica de solicitudes agregada como CSV o JSON (solo agregados, sin solicitudes individuales). | Administrador |
@@ -38,7 +38,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`POST /api/v1/admin/monitoring/reference-queries/evaluate`](#post-admin-monitoring-reference-queries-evaluate) | Ejecutar todas las consultas de referencia contra el índice en vivo (top 10) y almacenar la posición y la latencia. | Administrador |
 | [`GET /api/v1/admin/monitoring/models`](#get-admin-monitoring-models) | Rendimiento de los modelos de embeddings: dimensiones, velocidad de procesamiento, latencia de consulta, memoria, cobertura y necesidad de reindexación (check=true comprueba la disponibilidad). | Administrador |
 | [`GET /api/v1/admin/monitoring/budgets`](#get-admin-monitoring-budgets) | Presupuestos de uso y de recursos vigentes (simultaneidad de indexación y presupuestos de CPU/memoria, trabajos de embeddings, límites de frecuencia, tamaños de respuesta). | Administrador |
-| [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Descargar un paquete de diagnóstico con los datos sensibles suprimidos: format=zip (predeterminado: diagnostics.json y archivos CSV), html (un informe autocontenido) o pdf (el mismo informe). La supresión de datos sensibles es idéntica en todos los formatos. | Administrador |
+| [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Descargar un paquete de diagnóstico saneado: format=zip (predeterminado: diagnostics.json y archivos CSV), html (un informe autónomo) o pdf (el mismo informe). La ocultación de datos es idéntica en todos los formatos. | Administrador |
 | [`POST /api/v1/admin/monitoring/alerts/evaluate`](#post-admin-monitoring-alerts-evaluate) | Evaluar ahora los umbrales de alerta y devolver las notificaciones abiertas. | Administrador |
 | [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | Aplicar ahora la retención de la supervisión (de lo contrario, se aplica a diario). | Administrador |
 
@@ -248,7 +248,7 @@ Las muestras guardadas en memoria (predeterminado: los últimos 5 minutos, como 
 
 | Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `seconds` | consulta | integer (int32) | no | `300` | Cuántos segundos de muestras en memoria se devuelven (1-900).<br/>Rango: de 1 a 900. |
+| `seconds` | consulta | integer (int32) | no | `300` | Cuántos segundos de muestras en memoria se devuelven (1-900).<br/>Intervalo: 1 a 900. |
 
 **Respuestas**
 
@@ -270,7 +270,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resources/history` {#get-admin-monitoring-resources-history}
 
-Series temporales de recursos: muestras sin procesar hasta 1 h (en memoria), agrupaciones por minuto hasta 2 días, agregados por hora hasta 60 días y agregados diarios para periodos anteriores (intervalo 1h/24h/7d/30d/90d/1y o from/to).
+Series temporales de recursos: muestras sin procesar hasta 1 h (en memoria), intervalos de un minuto hasta 2 días, agregados por hora hasta 60 días y agregados diarios a partir de ahí (intervalo 1h/24h/7d/30d/90d/1y o from/to).
 
 | | |
 |---|---|
@@ -361,7 +361,7 @@ Analítica de solicitudes de la API HTTP (y MCP): totales, frecuencia, códigos 
 | `instance` | consulta | string | no |  | Solo esta instancia del host web (nombre del equipo; varias en modo central). |
 | `operation` | consulta | string | no |  | Solo esta operación: plantilla de ruta de un endpoint o nombre de una herramienta MCP. |
 | `transport` | consulta | string | no |  | Solo este transporte.<br/>Valores habituales:<br/>- `http`: HTTP<br/>- `stdio`: MCP local sobre stdio |
-| `maxGroups` | consulta | integer (int32) | no | `100` | Número máximo de grupos que se devuelven (el resto se suma como other).<br/>Rango: de 1 al límite del servidor. |
+| `maxGroups` | consulta | integer (int32) | no | `100` | Número máximo de grupos que se devuelven (el resto se suma como other).<br/>Intervalo: 1 al límite del servidor. |
 
 **Respuestas**
 
@@ -451,7 +451,7 @@ Analítica de MCP: llamadas a herramientas por herramienta, transporte (HTTP/std
 | `apiKeyId` | consulta | string | no |  | Solo esta clave de API (id de la clave). |
 | `clientId` | consulta | string | no |  | Solo este cliente OAuth/MCP (id del cliente). |
 | `transport` | consulta | string | no |  | Solo este transporte.<br/>Valores habituales:<br/>- `http`: HTTP<br/>- `stdio`: MCP local sobre stdio |
-| `maxGroups` | consulta | integer (int32) | no | `100` | Número máximo de grupos que se devuelven (el resto se suma como other).<br/>Intervalo: de 1 al límite del servidor. |
+| `maxGroups` | consulta | integer (int32) | no | `100` | Número máximo de grupos que se devuelven (el resto se suma como other).<br/>Intervalo: 1 al límite del servidor. |
 
 **Respuestas**
 
@@ -485,7 +485,7 @@ Estadísticas de indexación y rendimiento de todos los proyectos.
 
 | Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `history` | consulta | integer (int32) | no | `10` | Número de ejecuciones recientes por proyecto en el historial de rendimiento.<br/>Intervalo: de 1 al límite del servidor. |
+| `history` | consulta | integer (int32) | no | `10` | Número de ejecuciones recientes por proyecto en el historial de rendimiento.<br/>Intervalo: 1 al límite del servidor. |
 
 **Respuestas**
 
@@ -639,7 +639,7 @@ Una consulta de referencia con su última evaluación; la Location de una consul
 
 | Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | integer (int64) | sí |  | Id de la consulta de referencia.<br/>Intervalo: de 1 al límite del servidor. |
+| `id` | ruta | integer (int64) | sí |  | Id de la consulta de referencia.<br/>Intervalo: 1 al límite del servidor. |
 
 **Respuestas**
 
@@ -674,7 +674,7 @@ Eliminar una consulta de referencia.
 
 | Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | integer (int64) | sí |  | Id de la consulta de referencia.<br/>Intervalo: de 1 al límite del servidor. |
+| `id` | ruta | integer (int64) | sí |  | Id de la consulta de referencia.<br/>Intervalo: 1 al límite del servidor. |
 | `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
@@ -798,7 +798,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/diagnostics-package` {#get-admin-monitoring-diagnostics-package}
 
-Descargue un paquete de diagnóstico saneado: format=zip (predeterminado: diagnostics.json y archivos CSV), html (un informe autónomo) o pdf (el mismo informe). Se aplica la misma ocultación de datos en todos los formatos.
+Descargar un paquete de diagnóstico saneado: format=zip (predeterminado: diagnostics.json y archivos CSV), html (un informe autónomo) o pdf (el mismo informe). La ocultación de datos es idéntica en todos los formatos.
 
 | | |
 |---|---|

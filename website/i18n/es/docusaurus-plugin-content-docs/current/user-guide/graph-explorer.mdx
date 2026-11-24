@@ -20,20 +20,20 @@ fuentes. Abra <span class="ci-ui">Explorador de arquitectura y grafos</span> en 
   ]}
 />
 
-<span class="ci-ui">Explore archivos, arquitectura, conocimiento y relaciones entre proyectos mediante grafos interactivos, construidos únicamente a partir de
-evidencias indexadas y respaldadas por las fuentes.</span> Cada tarjeta abre una vista mediante <span class="ci-ui">Abrir</span>:
+<span class="ci-ui">Explore archivos, arquitectura, conocimiento y relaciones entre proyectos como grafos interactivos, creados únicamente a partir de evidencias
+indexadas y respaldadas por el código fuente.</span> Cada tarjeta abre una vista mediante <span class="ci-ui">Abrir</span>:
 
-1. <span class="ci-ui">Mapa de arquitectura</span>: <span class="ci-ui">Proyectos, módulos, servicios, endpoints, procesos de trabajo, puntos de entrada y
-   bases de datos, y cómo se comunican.</span>
+1. <span class="ci-ui">Mapa de arquitectura</span>: <span class="ci-ui">Proyectos, módulos, servicios, endpoints, trabajos en segundo plano, puntos de
+   entrada y bases de datos, y cómo se comunican.</span>
 2. <span class="ci-ui">Grafo de archivos</span>: <span class="ci-ui">Directorios y archivos de un proyecto con importaciones, referencias, llamadas, uso de bases de
-   datos y vínculos a documentación.</span>
+   datos y enlaces de documentación.</span>
 3. <span class="ci-ui">Grafo de conocimiento</span>: <span class="ci-ui">El entorno de una entidad: funcionalidades, documentación, clases, métodos, tablas,
    columnas, claves, desencadenadores, endpoints y diagramas.</span>
 4. <span class="ci-ui">Mapa entre proyectos</span>: <span class="ci-ui">Proyectos en sus propias bases de datos, vínculos de proyecto configurados y relaciones
    resueltas entre ellos.</span>
 
-<span class="ci-ui">Cada relación enlaza con sus evidencias (archivo, líneas, certeza). Las relaciones verificadas, documentadas e inferidas se representan
-de forma diferente; la ausencia de una arista no demuestra la ausencia de una dependencia.</span>
+<span class="ci-ui">Cada relación enlaza con sus evidencias (archivo, líneas, certeza). Las relaciones verificadas, documentadas e inferidas se dibujan de
+forma distinta; la ausencia de una arista no demuestra la ausencia de una dependencia.</span>
 
 ## Una vista {#a-view}
 
@@ -60,7 +60,7 @@ de forma diferente; la ausencia de una arista no demuestra la ausencia de una de
 6. El [panel de evidencias](#the-evidence-panel): <span class="ci-ui">Seleccione un nodo o una relación para ver sus evidencias.</span>
 7. La **leyenda**: <span class="ci-ui">Arista verificada</span>, <span class="ci-ui">Solo documentada</span>, <span class="ci-ui">Inferida</span>,
    <span class="ci-ui">Vínculo de proyecto configurado</span>, <span class="ci-ui">En un ciclo</span>, <span class="ci-ui">Grupo contraído</span> y
-   <span class="ci-ui">… nodos · … relaciones mostradas</span> (<span class="ci-ui">… nodos · … relaciones ocultas por los filtros</span>).
+   <span class="ci-ui">Se muestran … nodos · … relaciones</span> (<span class="ci-ui">… nodos · … relaciones ocultos por los filtros</span>).
 
 Debajo de la vista: <span class="ci-ui">Calculado en … ms a partir de … relaciones.</span> Cada vista es un enlace: la dirección contiene la vista y todos los
 parámetros, por lo que puede guardar un grafo en marcadores y compartirlo.
@@ -146,7 +146,7 @@ de destino. Las posiciones se recuerdan para cada vista y proyecto mientras perm
 
 El lienzo necesita una ventana ancha; en una estrecha muestra <span class="ci-ui">El grafo necesita una pantalla más ancha; las mismas relaciones se enumeran
 a continuación.</span> junto con <span class="ci-ui">Mostrar tabla</span>. Si el lienzo no puede iniciarse en el navegador: <span class="ci-ui">No se pudo iniciar el lienzo del grafo
-en este navegador; utilice la vista de tabla.</span>
+en este navegador; use la vista de tabla.</span>
 
 ## La vista de tabla {#the-table-view}
 
@@ -182,7 +182,7 @@ class="ci-ui">Base de datos no disponible</span> cuando corresponda, los datos (
 
 | Acción | Qué hace |
 |---|---|
-| <span class="ci-ui">Expandir salientes</span> / <span class="ci-ui">Expandir entrantes</span> | Carga más relaciones del nodo en el grafo (hasta 40 expansiones: <span class="ci-ui">Se pueden expandir como máximo 40 nodos. Restablezca las expansiones o céntrese en un nodo.</span>) |
+| <span class="ci-ui">Expandir salientes</span> / <span class="ci-ui">Expandir entrantes</span> | Carga más relaciones del nodo en el grafo (hasta 40 expansiones: <span class="ci-ui">Se pueden expandir como máximo 40 nodos. Restablezca las expansiones o centre un nodo.</span>) |
 | <span class="ci-ui">Cargar contenido</span> | Carga los miembros de un grupo (los archivos de una carpeta, los miembros de una clase) |
 | <span class="ci-ui">Contraer grupo</span> / <span class="ci-ui">Expandir grupo</span> | Contrae o abre este grupo |
 | <span class="ci-ui">Centrar aquí</span> | Convierte el nodo en el centro de un nuevo grafo |
@@ -192,9 +192,9 @@ class="ci-ui">Base de datos no disponible</span> cuando corresponda, los datos (
 
 Para una **relación**: <span class="ci-ui">… relaciones</span> combinadas en esta línea, distintivos (<span class="ci-ui">Vínculo configurado</span>,
 <span class="ci-ui">entre proyectos</span>, <span class="ci-ui">Ciclo</span>, <span class="ci-ui">Agregado</span>, <span class="ci-ui">Cruza un
-límite</span>), <span class="ci-ui">Evidencia más sólida: …. Cada fila siguiente corresponde a un lugar donde se encontró la relación.</span> y las
+límite</span>), <span class="ci-ui">Evidencia más sólida: …. Cada fila siguiente es un lugar donde se encontró la relación.</span> y las
 filas de evidencias con el archivo, las líneas y un extracto. Un vínculo de proyecto configurado no tiene filas: <span class="ci-ui">Un administrador configuró este
-vínculo de proyecto; no tiene evidencias en las fuentes.</span> Si hay más filas de las enumeradas: <span class="ci-ui">No se muestran … filas de evidencias adicionales.</span>
+vínculo de proyecto; no tiene evidencias en el código fuente.</span> Si hay más filas de las enumeradas: <span class="ci-ui">No se enumeran … filas de evidencias más.</span>
 
 ## Las cuatro vistas {#the-four-views}
 
@@ -236,8 +236,8 @@ grafo de archivos.</span>
   ]}
 />
 
-El entorno de una entidad hasta la profundidad elegida. Sin una entidad de destino: <span class="ci-ui">Aún no hay grafo</span> — <span class="ci-ui">Introduzca la
-clave o el nombre de una entidad (por ejemplo, table:sales.orders u OrderService) para explorar su entorno.</span> Cuando el nombre coincida con varias
+El entorno de una entidad hasta la profundidad elegida. Sin una entidad de destino: <span class="ci-ui">Aún no hay grafo</span> — <span class="ci-ui">Introduzca una
+clave o un nombre de entidad (por ejemplo, table:sales.orders u OrderService) para explorar su entorno.</span> Cuando el nombre coincida con varias
 entidades, seleccione una de la lista.
 
 ### Mapa entre proyectos {#cross-project-map}
@@ -252,7 +252,7 @@ Los grafos grandes se recortan al alcanzar los límites, y el explorador lo indi
 
 | Nota | Significado |
 |---|---|
-| <span class="ci-msg">Se omitieron … nodos al alcanzar el límite de … nodos. Expanda menos nodos, aplique filtros o aumente el límite.</span> | Se ha alcanzado el valor de *Máx. nodos*. |
+| <span class="ci-msg">Se omitieron … nodos al alcanzar el límite de … nodos. Expanda menos nodos, filtre o aumente el límite.</span> | Se ha alcanzado el valor de *Máx. nodos*. |
 | <span class="ci-msg">Se omitieron … relaciones (límite de aristas … o nodos omitidos).</span> | |
 | <span class="ci-msg">Se alcanzó un límite de examen del servidor para este proyecto grande; abra una carpeta o céntrese en un archivo para ver más.</span> | Utilice *Carpeta* o *Archivo*. |
 | <span class="ci-msg">Se alcanzó el límite de profundidad; puede haber relaciones más lejanas.</span> | |

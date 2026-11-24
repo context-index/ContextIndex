@@ -55,7 +55,7 @@ programación (MCP)</span> ([Integraciones y MCP](./integrations)).
 | Tarjeta | Valor | Línea inferior |
 |---|---|---|
 | <span class="ci-ui">Proyectos</span> | Proyectos que puede leer; al hacer clic se abre la lista de proyectos | <span class="ci-ui">… carpetas de origen</span> |
-| <span class="ci-ui">Archivos indexados</span> | Documentos indexados | <span class="ci-ui">… documentación · … archivos de código fuente</span> |
+| <span class="ci-ui">Archivos indexados</span> | Documentos indexados | <span class="ci-ui">… de documentación · … archivos de código fuente</span> |
 | <span class="ci-ui">Fragmentos · embeddings</span> | Fragmentos con un vector (búsqueda semántica) | <span class="ci-ui">… % de … fragmentos</span> |
 | <span class="ci-ui">Entidades</span> | Clases, funciones, tablas, funcionalidades y otras entidades; al hacer clic se abre el Explorador de conocimiento | <span class="ci-ui">… secciones de documentación</span> |
 | <span class="ci-ui">Relaciones</span> | Relaciones entre entidades | <span class="ci-ui">… % verificado · … % inferido</span>, o <span class="ci-ui">aún no hay relaciones</span> |
@@ -80,10 +80,10 @@ Pase el cursor sobre una barra para ver el proyecto, la hora y las cifras. Las e
 
 | Línea | Muestra | Color |
 |---|---|---|
-| <span class="ci-ui">Almacén de vectores</span> | El proveedor de almacenamiento y <span class="ci-ui">Tamaño de la base de datos …</span> (o <span class="ci-ui">Este proveedor no indica el tamaño</span>). Las rutas del servidor nunca se muestran aquí; los administradores las encontrarán en [Diagnóstico](../administration/diagnostics). | Verde |
+| <span class="ci-ui">Almacén de vectores</span> | El proveedor de almacenamiento y <span class="ci-ui">Tamaño de la base de datos: …</span> (o <span class="ci-ui">Este proveedor no indica el tamaño</span>). Las rutas del servidor nunca se muestran aquí; los administradores las encontrarán en [Diagnóstico](../administration/diagnostics). | Verde |
 | <span class="ci-ui">Cobertura de embeddings</span> | La proporción de fragmentos con un vector y los modelos de embeddings con su número de vectores, o <span class="ci-ui">aún no hay embeddings</span> | Verde cuando está completa; azul en caso contrario |
 | <span class="ci-ui">Embeddings pendientes</span> | <span class="ci-ui">Vacío</span> (<span class="ci-ui">Todos los fragmentos indexados tienen embeddings.</span>) o <span class="ci-ui">… fragmentos</span> (<span class="ci-ui">Los embeddings se crean después de la indexación; hasta entonces, los resultados semánticos están incompletos.</span>) | Verde / azul |
-| <span class="ci-ui">Ejecuciones de indexación</span> | <span class="ci-ui">… en 30 días</span> y <span class="ci-ui">… ejecuciones fallidas · … errores de archivo</span> | Ámbar cuando ha fallado una ejecución |
+| <span class="ci-ui">Ejecuciones de indexación</span> | <span class="ci-ui">… en 30 días</span> y <span class="ci-ui">… ejecuciones con errores · … errores de archivo</span> | Ámbar cuando ha fallado una ejecución |
 | Git | <span class="ci-ui">Disponible</span> (<span class="ci-ui">Se registran ramas, commits y worktrees.</span>) o <span class="ci-ui">No disponible</span> (<span class="ci-ui">Instale Git y haga que esté disponible en el PATH para indexar referencias de Git y mostrar información del repositorio.</span>) | Verde / ámbar |
 | <span class="ci-ui">Solicitudes MCP</span> | Solicitudes MCP de los últimos 30 días | Neutro |
 
@@ -95,9 +95,9 @@ los demás usuarios, <span class="ci-ui">Trabajos de indexación</span>.
 | Columna | Muestra |
 |---|---|
 | <span class="ci-ui">Proyecto</span> | El nombre (un enlace a la [página del proyecto](./projects#the-project-page)) y el principio de su descripción, o su id |
-| <span class="ci-ui">Orígenes</span> | Carpetas de origen: <span class="ci-ui">… código · … documentación · … mixtas</span> |
+| <span class="ci-ui">Orígenes</span> | Carpetas de origen: <span class="ci-ui">… de código · … de documentación · … mixtas</span> |
 | <span class="ci-ui">Rama / worktree</span> | La rama indexada y el commit abreviado de la primera carpeta de Git; `–` si no hay Git |
-| <span class="ci-ui">Estado</span> | <span class="ci-ui">Indexación</span> con el porcentaje mientras una ejecución está activa; en caso contrario, la última ejecución: indexado, parcial (<span class="ci-ui">… falló</span>), error, en cola, cancelado o <span class="ci-ui">nunca indexado</span> |
+| <span class="ci-ui">Estado</span> | <span class="ci-ui">Indexación</span> con el porcentaje mientras una ejecución está activa; en caso contrario, la última ejecución: indexado, parcial (<span class="ci-ui">… con errores</span>), error, en cola, cancelado o <span class="ci-ui">nunca indexado</span> |
 | <span class="ci-ui">Actualizado</span> | Cuándo se indexó correctamente el proyecto por última vez |
 
 Haga clic en el encabezado de una columna para ordenar por ella. <span class="ci-ui">Administrar</span> abre la [lista de proyectos](./projects).
@@ -109,10 +109,10 @@ Hasta seis tarjetas sobre asuntos que requieren una acción, o <span class="ci-u
 | Tarjeta | Causa | Acción |
 |---|---|---|
 | <span class="ci-ui">La última ejecución de indexación falló · …</span> | La última ejecución del proyecto falló o se interrumpió (el servidor se detuvo). Debajo se muestra el primer problema, junto con el archivo. | <span class="ci-ui">Abrir trabajo y reintentar</span> abre [Trabajos de indexación](./indexing-jobs) para el proyecto. |
-| <span class="ci-ui">… archivos fallaron · …</span> | La última ejecución se completó, pero algunos archivos no se pudieron leer o analizar. | <span class="ci-ui">Abrir trabajo y reintentar</span>. |
+| <span class="ci-ui">… archivos con errores · …</span> | La última ejecución se completó, pero algunos archivos no se pudieron leer o analizar. | <span class="ci-ui">Abrir trabajo y reintentar</span>. |
 | <span class="ci-ui">… aún no se ha indexado</span> | Un proyecto sin ninguna ejecución: <span class="ci-ui">Inicie una primera ejecución de indexación para que se pueda buscar en el proyecto.</span> | <span class="ci-ui">Abrir proyecto</span> y, después, <span class="ci-ui">Indexar ahora</span>. |
-| <span class="ci-ui">… carpetas registradas incumplen la directiva de carpetas de origen y no se indexan</span> (administradores) | Carpetas registradas antes de que se aplicara la [directiva de carpetas de origen](../administration/security-hardening) actual, o cuya configuración ha cambiado. Todas las ejecuciones las omiten. | <span class="ci-ui">Diagnóstico</span>: añada las raíces a la configuración y reinicie, o mueva o quite las carpetas. |
-| <span class="ci-ui">… fragmentos están pendientes de embeddings</span> | Fragmentos sin un vector mientras no hay ninguna ejecución activa: <span class="ci-ui">La búsqueda semántica solo abarca la parte con embeddings hasta que se procesen los pendientes.</span> | <span class="ci-ui">Comprobar</span> abre [Modelos y embeddings](./models-and-embeddings) (administradores) o Trabajos de indexación. |
+| <span class="ci-ui">… carpetas registradas infringen la directiva de orígenes y no se indexan</span> (administradores) | Carpetas registradas antes de que se aplicara la [directiva de carpetas de origen](../administration/security-hardening) actual, o cuya configuración ha cambiado. Todas las ejecuciones las omiten. | <span class="ci-ui">Diagnóstico</span>: añada las raíces a la configuración y reinicie, o mueva o quite las carpetas. |
+| <span class="ci-ui">… fragmentos están esperando embeddings</span> | Fragmentos sin un vector mientras no hay ninguna ejecución activa: <span class="ci-ui">La búsqueda semántica solo abarca la parte con embeddings hasta que se procesen los pendientes.</span> | <span class="ci-ui">Comprobar</span> abre [Modelos y embeddings](./models-and-embeddings) (administradores) o Trabajos de indexación. |
 
 Los administradores también ven una sección **Directiva de carpetas de origen** encima de las cifras clave cuando hay carpetas que incumplen la directiva o cuando un servidor
 central no tiene raíces de origen permitidas (<span class="ci-msg">Ninguna configurada: un servidor central no indexa ninguna carpeta local hasta que se
@@ -127,8 +127,8 @@ class="ci-ui">… archivos modificados · … fragmentos con embeddings · …</
 
 Si no hay ningún proyecto, la página muestra <span class="ci-ui">Añada su primer proyecto</span> en lugar de las cifras:
 
-- los administradores ven <span class="ci-ui">Registre carpetas de código y documentación. Los orígenes siguen siendo de solo lectura: ContextIndex solo escribe en
-  su propio índice.</span> con <span class="ci-ui">Añadir proyecto</span> ([el asistente](./projects#add-a-project)) e <span
+- los administradores ven <span class="ci-ui">Registre carpetas de código y documentación. Los orígenes son de solo lectura: ContextIndex solo escribe en su propio
+  índice.</span> con <span class="ci-ui">Añadir proyecto</span> ([el asistente](./projects#add-a-project)) e <span
   class="ci-ui">Integraciones y MCP</span>;
 - los demás usuarios ven <span class="ci-msg">Todavía no se ha compartido ningún proyecto con usted. Pida a un administrador que le conceda acceso a un proyecto.</span>
 

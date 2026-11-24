@@ -29,7 +29,7 @@ principal comienza con la introducción de **ContextIndex API** y después descr
 La introducción situada al principio de la referencia forma parte del documento OpenAPI. Incluye:
 
 - **Para qué sirve la API**: recuperación de conocimiento en modo de solo lectura (búsqueda, documentos, jerarquía, entidades, rastreos del grafo, análisis de impacto, tablas,
-  explorador del grafo) para herramientas y asistentes de IA y, con una sesión del navegador, gestión de proyectos y administración. JSON en camelCase,
+  explorador de grafos) para herramientas y asistentes de IA y, con una sesión del navegador, gestión de proyectos y administración. JSON en camelCase,
   enumeraciones como cadenas y valores nulos omitidos.
 - **Autenticación**, en una tabla con los tres métodos que se indican a continuación.
 - **¿401 o 403?** 401: no hay credenciales válidas (no se ha iniciado sesión, la sesión ha caducado, la clave es desconocida, está revocada o ha caducado). 403: las credenciales son válidas, pero no
@@ -46,7 +46,7 @@ Puede probar cada endpoint con el cliente de solicitudes de la página. Estas so
 | Método | Qué hacer en la página | Qué permite hacer |
 |---|---|---|
 | Sesión del navegador | Nada. Ya ha iniciado sesión; el navegador envía su cookie de sesión (`ContextIndex.Auth`, HttpOnly) con cada solicitud de la página. Deje vacío el campo del token. | Todo lo que permitan sus roles y permisos sobre los proyectos. Es la única forma de llamar a los endpoints de gestión y administración. |
-| Clave de API | Seleccione **Bearer** en el panel de autenticación (es la opción preseleccionada) y pegue la clave (`cix_…`). `X-Api-Key` también funciona. | Solo lectura: los endpoints de conocimiento y del explorador del grafo de los proyectos que la clave permite leer. |
+| Clave de API | Seleccione **Bearer** en el panel de autenticación (es la opción preseleccionada) y pegue la clave (`cix_…`). `X-Api-Key` también funciona. | Solo lectura: los endpoints de conocimiento y del explorador de grafos de los proyectos que la clave permite leer. |
 | Token de acceso OAuth | El mismo encabezado `Authorization: Bearer` con un token emitido para un cliente MCP. | Solo lectura, como una clave de API. |
 
 - Las solicitudes que modifican el estado (`POST`, `PUT`, `PATCH`, `DELETE`) y utilizan la sesión del navegador también deben enviar el encabezado
