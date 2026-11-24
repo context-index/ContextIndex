@@ -141,7 +141,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 توضّح `embedding.indexing_seconds` و`index.concurrency_minutes` و`index.db_write_minutes`، ضمن فئات، الحمل الذي تفرضه الفهرسة على بيئة التثبيت (وهي الأرقام نفسها المعروضة في [الاستخدام المباشر](../user-guide/models-and-embeddings#live-usage) على بطاقات النماذج). تأتي الثواني لكل فئة جهاز من المجاميع بالساعة نفسها المستخدمة للإنتاجية. وتأتي الدقائق من مجموعات البيانات الدقيقة لمراقب النظام، التي تُخزَّن بالفعل (أكبر عدد من التشغيلات خلال الدقيقة؛ وعدد الصفوف في الثانية أثناء الكتابة)، لذا تغيب هذه البيانات عندما لا يجمع مراقب النظام البيانات. لا يُدرج أي اسم لمشروع أو نموذج أو وحدة GPU أو جهاز أو مثيل.
 
-#### موضع تحميل النموذج {#model-placement}
+#### توزيع النماذج {#model-placement}
 
 تُخزّن كل عملية تحميل ناجحة لنموذج محادثة محلي موضع تحميله ضمن فئات مع حدث التحميل؛ وتحتسب مجموعات البيانات بالساعة الفئات فقط، دون النموذج ودون أسماء الأجهزة أو معرّفاتها:
 
@@ -347,7 +347,7 @@ import Screenshot from '@site/src/components/Screenshot';
 (<span class="ci-ui">حذف الإحصاءات المحلية</span>، مع أعداد استخدام الميزات المتخلَّص منها) و`.pruned` (الساعات المرسَلة التي أُزيلت بعد انتهاء
 مدة الاحتفاظ).
 
-## إعدادات {#configuration}
+## إعدادات التكوين {#configuration}
 
 | المفتاح | افتراضي | التأثير |
 |---|---|---|
@@ -365,13 +365,13 @@ import Screenshot from '@site/src/components/Screenshot';
 `usage-statistics-disabled` أو `usage-statistics-no-endpoint`) و`DELETE …/data`. راجع
 [مرجع API](../http-api/reference/administration).
 
-| الرسالة | حل |
+| الرسالة | الحل |
 |---|---|
 | <span class="ci-ui">تعذّر تحميل إحصاءات الاستخدام.</span> | اختر <span class="ci-ui">إعادة المحاولة</span>؛ وتحقّق من سجل الخادم. |
 
 ## صفحات ذات صلة {#related-pages}
 
-- [الإعداد عند التشغيل الأول](../getting-started/first-run-setup): الاختيار عند البدء.
+- [إعداد التشغيل الأول](../getting-started/first-run-setup): الاختيار عند البدء.
 - [الإعدادات](./settings) و[الأمان والتدقيق](./security-and-audit).
 - [التحديثات](./updates): التحقّق من التحديثات، وهو الاتصال الاختياري الآخر بالإنترنت.
 - [مرجع الإعدادات](./configuration-reference).

@@ -82,7 +82,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-index/ContextIndex
 ```
 
-:::note[توقيع الرمز]
+:::note[توقيع الشيفرة]
 
 ملفات macOS التنفيذية موقّعة بأسلوب ad-hoc، ولم تخضع لتوثيق Apple: يمنع macOS تشغيلها إلى أن تزيل سمة الحجر (راجع
 [macOS](./installation/macos#gatekeeper-and-quarantine)). ملفات Windows التنفيذية غير موقّعة باستخدام Authenticode: قد يعرض Windows SmartScreen تحذيرًا عند تشغيلها للمرة الأولى (راجع [Windows](./installation/windows#smartscreen)). تجد شرحًا لكلا التحذيرين في صفحة

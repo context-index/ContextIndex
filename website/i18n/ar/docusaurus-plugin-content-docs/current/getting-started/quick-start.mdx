@@ -145,13 +145,13 @@ info: Microsoft.Hosting.Lifetime[14]
 المشروع والملف وأرقام الأسطر ومقتطفًا؛ اختر نتيجة لقراءة المستند. يجمع البحث الهجين (الافتراضي)
 بين البحث بالكلمات المفتاحية والبحث الدلالي. راجع [البحث](../user-guide/search).
 
-## 7. توصيل وكيل البرمجة (MCP) {#7-connect-your-coding-agent-mcp}
+## 7. ربط وكيل البرمجة (MCP) {#7-connect-your-coding-agent-mcp}
 
 يشغّل وكيل البرمجة خادم MCP المحلي الخاص بـContextIndex بنفسه (`contextindex mcp`، باستخدام stdio)، ويقرأ الفهرس نفسه. لا يلزم تشغيل
 مضيف الويب لهذا الغرض، لكنه يحافظ على تحديث الفهرس.
 
 افتح **المطورون ← عمليات التكامل وMCP**. تعرض علامة التبويب <span class="ci-ui">محلي · stdio</span> مقتطفات جاهزة تتضمن مسار
-مجلد بياناتك. استخدم **المسار المطلق** لـ`cli/contextindex` (أو `cli\contextindex.exe` على Windows) في المجلد الذي فككت ضغطه.
+دليل بياناتك. استخدم **المسار المطلق** لـ`cli/contextindex` (أو `cli\contextindex.exe` على Windows) في المجلد الذي فككت ضغطه.
 
 **Claude Code:**
 
@@ -182,7 +182,7 @@ claude mcp add --transport stdio contextindex -- /path/to/contextindex-<version>
 }
 ```
 
-إذا كان مجلد بياناتك مختلفًا عن المجلد الافتراضي (مثلًا لأنك ضبطت `ContextIndex__DataDirectory`)، فمرّره إلى الخادم
+إذا كان دليل بياناتك مختلفًا عن المجلد الافتراضي (مثلًا لأنك ضبطت `ContextIndex__DataDirectory`)، فمرّره إلى الخادم
 أيضًا: `--env ContextIndex__DataDirectory=<folder>` لـClaude Code، أو `"env": { "ContextIndex__DataDirectory": "<folder>" }` في
 ملفات JSON.
 

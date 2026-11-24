@@ -30,7 +30,7 @@ description: "شغّل ContextIndex في حاوية: الصورة وملفات C
 | الوضع | `ContextIndex__DeploymentMode=Local` |
 | الحزم | `git` و`curl` (لفحص السلامة) و`libgomp1` (لمحادثة الذكاء الاصطناعي المحلية) |
 | فحص السلامة | `curl -fsS http://localhost:8080/health` كل 30 ثانية |
-| CLI | `contextindex` (`/usr/local/bin/contextindex`)، مع مجلد البيانات نفسه |
+| CLI | `contextindex` (`/usr/local/bin/contextindex`)، مع دليل البيانات نفسه |
 
 تعمل محادثة الذكاء الاصطناعي المحلية **على CPU** داخل الحاوية: لا تحتوي الصورة على محمّل Vulkan أو برنامج تشغيل GPU، ولا يُدعم
 تمرير GPU إلى الحاوية. تعمل التضمينات على CPU أيضًا.
@@ -156,7 +156,7 @@ docker compose $F logs contextindex          # the setup token
 ```
 
 ينتظر ContextIndex حتى يجتاز PostgreSQL فحص السلامة. يعرض إعداد التشغيل الأول خطوة قاعدة البيانات للقراءة فقط:
-<span class="ci-msg">تُحدَّد قاعدة البيانات عبر الإعدادات (appsettings أو متغيرات البيئة): PostgreSQL + pgvector.</span>
+<span class="ci-msg">قاعدة البيانات محددة عبر الإعدادات (appsettings أو متغيرات البيئة): PostgreSQL + pgvector.</span>
 (راجع [إعداد التشغيل الأول](../getting-started/first-run-setup#when-the-database-is-set-by-configuration)).
 
 ### ما ينشئه برنامج التهيئة النصي {#what-the-init-script-creates}
@@ -228,7 +228,7 @@ docker compose logs contextindex                                          # the 
 - يحتاج وضع المراقبة إلى أحداث نظام الملفات من المضيف. في Docker Desktop (Windows وmacOS)، قد لا تنقل عمليات الربط المباشر هذه الأحداث بموثوقية؛ استخدم
   وضع *فاصل زمني* هناك.
 
-## الإعدادات {#configuration}
+## إعدادات التكوين {#configuration}
 
 تُحدَّد مفاتيح الإعدادات كمتغيرات بيئة لخدمة `contextindex`، باستخدام `__` فاصلًا:
 
@@ -272,4 +272,4 @@ docker compose logs contextindex                                          # the 
 
 - [إعداد التشغيل الأول](../getting-started/first-run-setup)
 - [PostgreSQL مع pgvector](./postgresql)
-- [الترقية](./upgrading)، [النسخ الاحتياطي والاستعادة](./backup-and-restore)، [إلغاء التثبيت](./uninstall)
+- [الترقية](./upgrading)، [النسخ الاحتياطي والاستعادة](./backup-and-restore)، [إزالة التثبيت](./uninstall)

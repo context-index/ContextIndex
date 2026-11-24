@@ -37,7 +37,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 <span class="ci-ui">ما يُسجَّل. لا يغادر شيء هذا الجهاز ما لم تُعدّ نقطة نهاية OpenTelemetry.</span>
 
-| إعداد | افتراضي | النطاق | التأثير |
+| الإعداد | الافتراضي | النطاق | التأثير |
 |---|---|---|---|
 | <span class="ci-ui">تسجيل تحليلات الطلبات وسجل الموارد</span> | مفعَّل | | <span class="ci-ui">عند الإيقاف: لا يُسجَّل شيء جديد؛ وتُحفظ البيانات الموجودة حتى تزيلها سياسة الاحتفاظ.</span> |
 | <span class="ci-ui">تخزين تسميات عملاء MCP</span> | مفعَّل | | <span class="ci-ui">اسم clientInfo الذي يبلّغ عنه عملاء MCP (مُبلَّغ عنه ذاتيًا، غير موثوق).</span> تُجمَّع تحليلات MCP بحسب العميل باستخدامه. |
@@ -69,7 +69,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 تحت حقل كل مستوى، يعرض <span class="ci-ui">… بمعدل نحو … صف يوميًا</span> حجمه المقدَّر.
 
-| إعداد | افتراضي | النطاق |
+| الإعداد | الافتراضي | النطاق |
 |---|---|---|
 | سجل الموارد · <span class="ci-ui">الفئات الزمنية بالدقيقة</span> | 7 أيام | 1–365 |
 | سجل الموارد · <span class="ci-ui">التجميعات بالساعة</span> | 365 يومًا | مدة الفئات الزمنية بالدقيقة على الأقل، وبحد أقصى 3650 |
@@ -95,7 +95,7 @@ import Screenshot from '@site/src/components/Screenshot';
   alt="قسم عتبات التنبيه بجميع حقول العتبات"
 />
 
-| إعداد | افتراضي | النطاق | التنبيه الذي يُطلَق |
+| الإعداد | الافتراضي | النطاق | التنبيه الذي يُطلَق |
 |---|---|---|---|
 | <span class="ci-ui">إطلاق التنبيهات</span> | مفعَّل | | متوقف: لا تنبيهات جديدة. |
 | <span class="ci-ui">CPU المضيف (متوسط 5 دقائق)</span> | 90 % | 1–100 | استخدام مرتفع لـ CPU |
@@ -128,7 +128,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">تطبيق الاحتفاظ الآن</span>: <span class="ci-ui">طبّق فترات الاحتفاظ الآن بدلًا من انتظار الصيانة اليومية.</span> يطلب التأكيد بالرسالة <span class="ci-ui">هل تريد حذف بيانات المراقبة الأقدم من فترات الاحتفاظ الآن؟ لا يمكن التراجع عن ذلك.</span> ثم يعرض <span class="ci-ui">أُزيل … من الفئات الزمنية بالدقيقة، و… من التجميعات بالساعة، و… من التجميعات اليومية، و… من الإشعارات، و… من تشغيلات الفهرسة؛ ومُسح … من نصوص الاستعلامات.</span> (إجراء التدقيق `monitoring.retention-completed`).
+1. <span class="ci-ui">تطبيق الاحتفاظ الآن</span>: <span class="ci-ui">طبّق فترات الاحتفاظ الآن بدلًا من انتظار الصيانة اليومية.</span> يطلب التأكيد بالرسالة <span class="ci-ui">هل تريد حذف بيانات المراقبة الأقدم من فترات الاحتفاظ الآن؟ لا يمكن التراجع عن ذلك.</span> ثم يعرض <span class="ci-ui">أُزيلت … فئة زمنية بالدقيقة، و… فئة زمنية بالساعة، و… إشعار، و… تشغيل فهرسة؛ ومُسح … نص استعلام.</span> (إجراء التدقيق `monitoring.retention-completed`).
 2. <span class="ci-ui">تقييم التنبيهات الآن</span>: يفحص العتبات فورًا (<span class="ci-ui">تم تقييم التنبيهات.</span>). عند تعطيل المراقبة عبر الإعدادات: <span class="ci-msg">التنبيهات معطَّلة عبر الإعدادات.</span>
 3. <span class="ci-ui">ميزانيات الاستخدام والموارد</span>: <span class="ci-ui">الحدود السارية (للقراءة فقط).</span> يذكر الوصف الوضع، وعدد مرات الإيقاف المؤقت للفهرسة لتقييد استهلاك الموارد حتى الآن، واستخدام CPU، ومجموعة الذاكرة العاملة للعملية.
 
@@ -148,7 +148,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-ui">محاولات تسجيل الدخول في كل نافذة زمنية</span> | 10 لكل 5 دقائق ولكل عنوان | `ContextIndex:RateLimiting:AuthPermitLimit`، `AuthWindow` |
 | <span class="ci-ui">طلبات إدارة المكوّنات الإضافية</span> | 30 في الدقيقة لكل مستخدم | `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` |
 
-غيّر هذه القيم في إعدادات التكوين وأعد التشغيل؛ انظر [مرجع إعدادات التكوين](./configuration-reference)
+غيّر هذه القيم في إعدادات التكوين وأعد التشغيل؛ انظر [مرجع الإعدادات](./configuration-reference)
 و[الإعدادات](./settings).
 
 ## حزمة التشخيص {#the-diagnostics-package}
@@ -167,16 +167,16 @@ import Screenshot from '@site/src/components/Screenshot';
 تُعرَض تسمياتها بلغة الواجهة المحدّدة في ملف تعريف ارتباط الثقافة الذي يضبطه [محدّد اللغة](../user-guide/interface#language)
 (`.AspNetCore.Culture`)، وبالإنجليزية عند غيابه. أُزيل المعلَمان السابقان `?culture=` و`?ui-culture=`: للحصول على الحزمة بلغة أخرى عبر API، أرسل ملف تعريف الارتباط، مثلًا `-b ".AspNetCore.Culture=c=de|uic=de"` مع `curl`.
 
-## إعدادات {#configuration}
+## إعدادات التكوين {#configuration}
 
 تضبط إعدادات هذه الصفحة المراقبة أثناء التشغيل. أما ما يُجمَع أصلًا فتحدّده إعدادات التكوين (تتطلّب إعادة التشغيل):
 
 | المفتاح | افتراضي | التأثير |
 |---|---|---|
 | `ContextIndex:Monitoring:Enabled` | `true` | `false`: لا أخذ عينات، ولا تحليلات طلبات، ولا تنبيهات. |
-| `ContextIndex:Monitoring:InstanceName` | اسم الكمبيوتر | اسم هذا المثيل في المقاييس. |
+| `ContextIndex:Monitoring:InstanceName` | اسم الحاسوب | اسم هذا المثيل في المقاييس. |
 | `ContextIndex:Monitoring:MaxSeriesPerMinute` | `5000` | عدد التركيبات المميّزة في الدقيقة في تحليلات الطلبات؛ وتُدمَج التركيبات الزائدة ضمن `(other)`. |
-| `ContextIndex:Monitoring:SystemMonitor:*` | | GPU والمستشعرات وواجهات الشبكة في مراقب النظام؛ انظر [مرجع إعدادات التكوين](./configuration-reference). |
+| `ContextIndex:Monitoring:SystemMonitor:*` | | GPU والمستشعرات وواجهات الشبكة في مراقب النظام؛ انظر [مرجع الإعدادات](./configuration-reference). |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | غير معيّن | نقطة نهاية OTLP لتصدير المقاييس والتتبّعات والسجلات ما دامت لا توجد نقطة نهاية محفوظة في [قابلية المراقبة](./observability#where-the-settings-come-from)، حيث يُضبَط التصدير أثناء التشغيل (دون إعادة تشغيل). يتلقّى Prometheus المقاييس عبر OTLP؛ ولا توجد نقطة نهاية `/metrics`. |
 
 ## حالات الاستخدام {#use-cases}

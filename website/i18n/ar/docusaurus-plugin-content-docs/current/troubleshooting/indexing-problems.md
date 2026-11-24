@@ -121,7 +121,7 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 
 | السبب | كيفية التعرّف عليه | الحل |
 |---|---|---|
-| عملية أخرى تفهرس المشروع | تحتفظ CLI (`contextindex index`) أو مضيف ويب آخر يستخدم مجلد البيانات نفسه بقفل المشروع. ينتظر التشغيل ويعيد المحاولة كل 15 ثانية (السجل: `Project … is being indexed by another process; run … waits`). | انتظر انتهاء العملية الأخرى، أو أوقفها. |
+| عملية أخرى تفهرس المشروع | تحتفظ CLI (`contextindex index`) أو مضيف ويب آخر يستخدم دليل البيانات نفسه بقفل المشروع. ينتظر التشغيل ويعيد المحاولة كل 15 ثانية (السجل: `Project … is being indexed by another process; run … waits`). | انتظر انتهاء العملية الأخرى، أو أوقفها. |
 | تشغيلات كثيرة في آن واحد | تُفهرس المشاريع بالتوازي ضمن عدد محدود فقط (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`). | انتظر، أو ارفع الحد. |
 | لا يمكن الكتابة في مجلد `locks` | يظل التشغيل في الانتظار إلى أجل غير مسمى، كما لو أن عملية أخرى تحتفظ بالقفل. | امنح الحساب إذن الكتابة في `<data>/locks`. |
 
@@ -144,8 +144,8 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| `SqliteException: SQLite Error 13: 'database or disk is full'.` | محرك الأقراص الذي يحتوي على مجلد البيانات ممتلئ. | حرّر مساحة (لا تُحذف النسخ الاحتياطية القديمة في `<data>/backups` تلقائيًا أبدًا). |
-| `SQLite Error 5: 'database is locked'.` | يحتفظ برنامج آخر بملف قاعدة البيانات (أداة نسخ احتياطي، أو برنامج فحص فيروسات، أو عميل مزامنة). | استثنِ مجلد البيانات من هذه البرامج. |
+| `SqliteException: SQLite Error 13: 'database or disk is full'.` | محرك الأقراص الذي يحتوي على دليل البيانات ممتلئ. | حرّر مساحة (لا تُحذف النسخ الاحتياطية القديمة في `<data>/backups` تلقائيًا أبدًا). |
+| `SQLite Error 5: 'database is locked'.` | يحتفظ برنامج آخر بملف قاعدة البيانات (أداة نسخ احتياطي، أو برنامج فحص فيروسات، أو عميل مزامنة). | استثنِ دليل البيانات من هذه البرامج. |
 | `The PostgreSQL knowledge database of project '<id>' is unavailable. It was not replaced by another database; check the database server and the connection profile.` | يتعذر الوصول إلى خادم PostgreSQL، أو أن الاتصال المحفوظ غير صحيح. | [فشل فحوص اتصال PostgreSQL](./postgresql-connection). |
 | `The PostgreSQL database of project '<id>' cannot be opened: no PostgreSQL connection profile is configured.` | أُزيل الاتصال من اتصالات قواعد البيانات. | احفظه من جديد. |
 | `Too many PostgreSQL project databases are in use at the same time; try again shortly (ContextIndex:Storage:PostgresMaxOpenDatabases).` | ظلت جميع خانات قواعد البيانات مشغولة لمدة دقيقة. | أعد المحاولة؛ وارفع الحد ضمن [ميزانية الاتصالات](../installation/postgresql#the-connection-budget). |
@@ -159,7 +159,7 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 | `Indexing <id>...` ثم `<id>: Succeeded — …` | 0 | تم (تخرج الحالة `CompletedWithErrors` بالرمز 0 أيضًا). |
 | `<id>: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.` | 1 | يفهرس مضيف الويب المشروع حاليًا؛ وتستمر المشاريع الأخرى. |
 | `<id>: Failed — …` أو `Cancelled` | 1 | راجع الرسالة. |
-| `error: No projects to index. Create one with 'contextindex projects add'.` | 2 | لا يوجد مشروع (مفعَّل) في مجلد البيانات هذا: تحقّق من `--data` / `ContextIndex__DataDirectory`. |
+| `error: No projects to index. Create one with 'contextindex projects add'.` | 2 | لا يوجد مشروع (مفعَّل) في دليل البيانات هذا: تحقّق من `--data` / `ContextIndex__DataDirectory`. |
 | `error: …` | 2 | خطأ في الإعدادات أو قاعدة البيانات، مثل مخطط قديم (نفّذ `contextindex migrate`). |
 
 تظهر تشغيلات CLI في سجل التشغيلات بواجهة الويب، لكن دون عرض مباشر للتقدم. عندما يبدأ مضيف الويب بينما لا يزال تشغيل CLI جاريًا، يعيّن حالة ذلك التشغيل إلى انقطع.
@@ -207,4 +207,4 @@ printf 'fs.inotify.max_user_watches=524288\nfs.inotify.max_user_instances=512\n'
 - [مهام الفهرسة](../user-guide/indexing-jobs)
 - [المشاريع](../user-guide/projects)
 - [الإعدادات](../administration/settings)
-- [لا يُستخدم GPU](./gpu-not-used)، [فشل فحوص اتصال PostgreSQL](./postgresql-connection)
+- [لا تُستخدم GPU](./gpu-not-used)، [فشل فحوص اتصال PostgreSQL](./postgresql-connection)
