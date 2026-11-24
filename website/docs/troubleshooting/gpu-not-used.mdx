@@ -190,8 +190,10 @@ Windows builds made with `-p:ContextIndexDirectML=true` can use a GPU through Di
 
 | Key | Default | Meaning |
 |---|---|---|
-| `ContextIndex:Embeddings:Acceleration` | `Auto` | `Auto`: DirectML for the fp16 catalog model when the build includes DirectML and a GPU is usable, otherwise the CPU. `Cpu`. `DirectML`: the GPU for every model. Always falls back to the CPU. |
-| `ContextIndex:Embeddings:DeviceId` | `0` | The DirectML adapter index. On laptops with two GPUs, check which index is the discrete GPU: integrated GPUs can be slower than the CPU (measured: Radeon 890M ≈ 17 chunks/s). |
+| `ContextIndex:Embeddings:Acceleration` | `Auto` | The deployment's default and limit. `Auto`: *Automatic* uses a discrete GPU for the fp16 model and the CPU for the others. `Cpu`: only the CPU (the GPU options of the Hardware tab are disabled). `DirectML`: *Automatic* uses the GPU for every model. Always falls back to the CPU. |
+| `ContextIndex:Embeddings:DeviceId` | empty | The DirectML adapter *Automatic* uses; empty: the discrete GPU with the most video memory. *Automatic* never uses an integrated GPU (measured: Radeon 890M ≈ 12–17 chunks/s, slower than the CPU); it can be chosen explicitly. |
+
+The hardware of every local embedding model is chosen, and the reason it does not run on a GPU is shown, under [Models & Embeddings → Hardware](../user-guide/models-and-embeddings#hardware).
 
 When DirectML cannot be used, the embedding status reads `CPU (… threads); GPU unavailable: …` with the reason, for example
 `DirectML is only available on Windows` or `this build does not include DirectML (build with -p:ContextIndexDirectML=true)`.

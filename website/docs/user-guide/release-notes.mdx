@@ -64,6 +64,33 @@ After an update, ContextIndex points you here until you open the page: a notice 
 <span class="ci-ui">See what's new</span>, a dot on your account button and <span class="ci-ui">New</span> in the sidebar and the user menu. See
 [What's new after an update](./interface#whats-new). Opening this page clears them.
 
+### New for you {#new-for-you}
+
+On your first visit of the page after an upgrade, the versions since the one you saw last (newer than it, up to the installed one) carry the
+badge <span class="ci-ui">New for you</span>, and their technical changes are open. A summary above them says
+<span class="ci-ui">New since your last visit: the notes of the versions after … are marked below. New versions: ….</span> The marks stay
+until your next session. Like the rest of the page this works offline: the notes come from the build itself. A new account, or the first
+version with this page, is recorded silently: nobody is told about the version they started with.
+
+<Screenshot
+  name="release-notes/new-for-you"
+  alt="Release notes with what is new since your last visit and the New for you badge"
+  marks={[
+    {n: 1, region: 'new-since'},
+    {n: 2, region: 'installed'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'new-for-you'},
+  ]}
+/>
+
+1. <span class="ci-ui">New since your last visit: …</span>: the versions that are new for you.
+2. The installed version (<span class="ci-ui">You are on v…</span>).
+3. The search and the section filters.
+4. The badge <span class="ci-ui">New for you</span> on a release.
+
+A release with a `Security` section shows the <span class="ci-ui">Security</span> section with its badge like the others; administrators
+are warned about a newer [security release](../administration/updates#security-releases) on the Updates page and in the bell.
+
 ## Messages {#messages}
 
 | Message | Meaning |

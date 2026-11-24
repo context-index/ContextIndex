@@ -513,6 +513,13 @@ Invalid arguments and missing knowledge are returned as **tool results with `isE
 | <span class="ci-msg">Authentication is required.</span> | The caller's account became unusable (for example locked) while the credential was still accepted. |
 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> | An unexpected server error; details are only in the server log. |
 
+**How errors are logged and counted.** These errors are caused by the request (an unknown project, document or entity, no access,
+invalid or missing arguments). The server logs them as one **Information** line without a stack trace, so a client that asks for a
+document that does not exist does not fill the [Logs](../administration/logs) page, the log export, the alerts or the error counters with
+errors. The [MCP analytics](../user-guide/mcp-analytics) count them as failed calls with the status the HTTP API uses for the same error
+(400, 401, 403, 404 or 409). Only unexpected server errors are logged at **Error** with the stack trace; they count as status 500, and the
+client gets the generic <span class="ci-msg">The request could not be completed. The error has been logged.</span>
+
 A cancelled call (the client sends `notifications/cancelled` or closes the connection) stops the work on the server and is recorded as
 cancelled in the analytics.
 

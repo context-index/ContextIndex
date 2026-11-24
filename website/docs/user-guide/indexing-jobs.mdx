@@ -71,6 +71,29 @@ themselves (at most every 5 seconds) and once more when it ends.
 
 With no active run the section says <span class="ci-ui">No indexing run is active.</span>
 
+### All running indexing {#all-running-indexing}
+
+Above the running jobs, <span class="ci-ui">All running indexing</span> takes every running run together: <span class="ci-ui">Runs: … ·
+… done</span> and the time left (<span class="ci-ui">about … left</span>, <span class="ci-ui">less than a minute left</span> or
+<span class="ci-ui">time left not known yet</span> while a run has no pace yet), with the database writes of the runs. The time left uses
+each run's pace so far; the slowest run decides. Totals grow while runs discover files, so the estimate is rough at the start. The same
+figures appear on the embedding model cards: [Live usage](./models-and-embeddings#live-usage).
+
+<Screenshot
+  name="indexing/all-running"
+  alt="Indexing now with the bar of all running indexing above the run"
+  marks={[
+    {n: 1, region: 'overall'},
+    {n: 2, region: 'overall-text'},
+    {n: 3, region: 'run'},
+  ]}
+/>
+
+1. <span class="ci-ui">All running indexing</span>: one bar for all runs together.
+2. The runs, the combined percent and the time until the slowest run is done (<span class="ci-ui">time left not known yet</span> while a
+   run is still scanning).
+3. The run itself: project, phase, counters, percent and <span class="ci-ui">Cancel run</span> ([above](#indexing-now)).
+
 ## Project status {#project-status}
 
 The table <span class="ci-ui">Project status</span> has one row per project you may read:

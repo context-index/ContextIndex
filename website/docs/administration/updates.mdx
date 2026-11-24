@@ -43,6 +43,7 @@ The subtitle reads <span class="ci-ui">Installed version, optional update check 
 | <span class="ci-ui">No check has run yet. The periodic check is enabled; use "Check now" to check immediately.</span> | Enabled, but the first check has not run. |
 | <span class="ci-ui">ContextIndex … is up to date.</span> | The last check found nothing newer. |
 | <span class="ci-ui">ContextIndex … is available. Installed: ….</span> | A newer release exists; the [upgrade section](#upgrading) appears. |
+| <span class="ci-ui">ContextIndex … is available and its release notes list security fixes. Installed: …. Plan the upgrade soon.</span> | A newer release (the latest one or one in between) is a [security release](#security-releases); shown as a warning. |
 | <span class="ci-ui">Update checks are disabled by the server configuration (ContextIndex:Updates:Allowed=false). No outbound connection is made.</span> | The deployment forbids checks and downloads. |
 | An error of the last check | See [Check errors](#check-errors). |
 
@@ -54,6 +55,39 @@ Warnings below the message:
 | <span class="ci-ui">The latest version is a new major version: read its release notes for manual migration steps before upgrading.</span> | The major version changes. |
 | <span class="ci-ui">The installed version is not among the published releases (it may have been withdrawn).</span> | Your version is no longer listed on GitHub. |
 | <span class="ci-ui">Some releases have invalid version tags and were ignored.</span> | Tags that are not `vMAJOR.MINOR.PATCH[-PRE]` were skipped. |
+
+## Security releases {#security-releases}
+
+A release whose GitHub release notes have a non-empty `Security` section (the `### Security` section of the changelog, which the release
+workflow publishes as the release body) is a **security release**. When a newer release of the selected channel is one, the update is
+flagged more prominently:
+
+- the availability message is a warning (above), and the release carries the badge <span class="ci-ui">Security</span> in the release
+  notes on this page;
+- the notification bell shows a warning, <span class="ci-ui">Security update available: …</span>, instead of the information;
+- the e-mail, Telegram and webhook notification ([Notifications](./notifications)) has warning severity and the title
+  *Security update: ContextIndex … is available*.
+
+Nothing else is sent or fetched for this: the flag is read from the notes the check already has. Maintainers use the `### Security`
+section only for real security fixes, so the warning keeps its meaning.
+
+<Screenshot
+  name="updates/security-release"
+  alt="The Updates page with a security release available, and the notification bell"
+  marks={[
+    {n: 1, region: 'bell'},
+    {n: 2, region: 'security'},
+    {n: 3, region: 'latest'},
+    {n: 4, region: 'installed'},
+  ]}
+/>
+
+The picture shows an example release from a local release feed.
+
+1. The notification bell: the update notification of administrators, a warning for a security release.
+2. <span class="ci-ui">ContextIndex … is available and its release notes list security fixes. Installed: …. Plan the upgrade soon.</span>
+3. <span class="ci-ui">Latest version (selected channel)</span>: the newest release the check found.
+4. <span class="ci-ui">Installed version</span>.
 
 ## Installed version {#installed-version}
 
