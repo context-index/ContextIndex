@@ -211,7 +211,10 @@ AVX-512 VNNI, AVX-512, AVX2, ARM64), then fp32, then the others. Every check say
 | download limit (`ContextIndex:Chat:MaxDownloadBytes`), free disk space, memory while embedding (weights + activations of the parallel workers) | | memory above 60 % of what is available; a license that is not standard permissive |
 
 Facts are shown as well: normalization (ContextIndex L2-normalizes every vector; for cosine ranking this changes nothing), where the
-file runs best (int8 on the CPU; fp16 and q4f16 on the GPU, DirectML on Windows), the license.
+file runs best (int8 on the CPU; fp16 and q4f16 on the GPU, DirectML on Windows), the license (a conversion that declares none shows its
+base model's license as a hint; the acceptance is still required). Below the checks, the same hardware block as for catalog models
+("Hardware: CPU or GPU") says where the file can run on this machine: the CPU with the memory it needs, every detected GPU with the GPU
+memory it needs or why not, and where it would run with the current default.
 
 **Download.** An incompatible file cannot be downloaded (UI and API refuse it with the reasons). A license that is not a standard
 permissive one must be accepted (audited `model.hf-license-accepted`). The ONNX file, its external weights and `tokenizer.json` are
@@ -228,8 +231,11 @@ removed again and the reason is shown.
 projects' model choice offer them, *Verify* recomputes the SHA-256 of every file, *Delete files* removes them (audited
 `model.hf-deleted`). The model id is `hf-<name>-<precision>-<8 hex characters of SHA-256("org/name/path@commit")>` and the profile's
 revision marker is the commit, so the model key names repository, file and commit: a newer commit or another file is another model
-and switching to it re-embeds like any model change. Half-precision files are tried on the GPU with automatic acceleration, like the
-fp16 catalog model.
+and switching to it re-embeds like any model change. The embedding hardware treats them like catalog models: half-precision files are
+made for the GPU (*Automatic* places them there), the Hardware tab and the per-profile device choice list them with the same gating
+(GPU memory, build, configuration). Query and passage prefixes of profiles hold up to 256 characters (migration `EmbeddingPrefixLength`;
+before, PostgreSQL stored 64, too short for the Qwen3-Embedding instruction). `contextindex models list` lists the installed models with
+their repository, commit and file; they are installed through the web UI or the HTTP API.
 
 **HTTP API** (administrators): `GET /api/v1/admin/models/huggingface/search`, `GET /api/v1/admin/models/huggingface/repository`
 (details and the check of one file), `GET/POST /api/v1/admin/models/huggingface/downloads`, `DELETE

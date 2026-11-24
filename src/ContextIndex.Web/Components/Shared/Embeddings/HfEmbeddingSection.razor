@@ -99,6 +99,10 @@
                             {
                                 <p class="ci-m0 ci-xs ci-success-text">@L["HfEmbTrialOk", test.Execution ?? "CPU"]</p>
                             }
+                            @if (Hardware?.Catalog.FirstOrDefault(c => c.ModelId == model.Id) is { } compatibility)
+                            {
+                                <ModelHardwareCompatibility Compatibility="compatibility" Threads="Hardware.CpuThreads" GpuUnavailableReason="@Hardware.GpuUnavailableReason" />
+                            }
                             @if (verification.TryGetValue(model.Id, out var verified))
                             {
                                 <Callout Tone="@(verified.Valid ? Tone.Success : Tone.Warning)" Dense="true" Live="true">@verified.Message</Callout>
@@ -238,6 +242,11 @@
                         </Callout>
                         <p class="ci-m0 ci-xs ci-muted">@L["HfEmbEstimate", Ui.Bytes(check.DownloadBytes), Ui.Bytes(check.MemoryBytes), check.Device == "gpu" ? L["HfEmbDeviceGpu"] : L["HfEmbDeviceCpu"]]</p>
                         <HfEmbeddingChecks Check="check" />
+                        @if (hardwareCheck is not null)
+                        {
+                            <ModelHardwareCompatibility Compatibility="hardwareCheck" Threads="@(Hardware?.CpuThreads ?? OnnxEmbeddingProvider.DefaultParallelism)"
+                                                        GpuUnavailableReason="@Hardware?.GpuUnavailableReason" />
+                        }
                     </section>
                     @if (check.Compatible && !repository.Permissive)
                     {
@@ -268,6 +277,8 @@
     [Parameter] public EventCallback<CatalogModel> OnUse { get; set; }
     /// <summary>A model was installed or removed (the page refreshes its model lists).</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
+    /// <summary>The embedding hardware overview of the page: where the installed models can run (the same rules as for catalog models).</summary>
+    [Parameter] public EmbeddingHardwareOverview? Hardware { get; set; }
 
     private IReadOnlyList<HfEmbeddingManifest> installed = [];
     private IReadOnlyList<HfEmbeddingDownloadProgress> downloads = [];
@@ -287,6 +298,7 @@
     private string? opening;
     private HfEmbeddingRepository? repository;
     private HfCompatibility? check;
+    private EmbeddingModelCompatibility? hardwareCheck;
     private string? selectedFile;
     private bool checking;
     private bool licenseAccepted;
@@ -377,6 +389,10 @@
             repository = details;
             check = result;
             selectedFile = result?.Path ?? file;
+            // Where the file can run here, by the rules of the embedding hardware (GPU memory per GPU, precision made for the GPU or the CPU).
+            hardwareCheck = result is null ? null : await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingHardwareService>().GetCompatibilityAsync(scope,
+                HfEmbeddingModels.ModelId(details.Id, result.Path, details.Commit, result.Precision),
+                new EmbeddingModelTraits(result.Device == "gpu", result.DownloadBytes), ct));
         });
         checking = false;
     }
@@ -385,6 +401,7 @@
     {
         repository = null;
         check = null;
+        hardwareCheck = null;
     }
 
     private async Task DownloadAsync()

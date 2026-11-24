@@ -169,6 +169,10 @@ public sealed partial class HfEmbeddingClient(IHttpClientFactory httpClientFacto
         // ONNX conversions (transformers.js, onnx-community) often omit the sentence-transformers files: those of the base model they name apply.
         if (st.Modes.Count == 0 && st.Modules.Count == 0 && result.BaseModel is { } baseModel && !string.Equals(baseModel, id, StringComparison.OrdinalIgnoreCase))
             st = await BaseModelSentenceTransformersAsync(baseModel, cancellationToken) ?? st;
+        // A conversion that declares no license: the base model's license as a hint (the acceptance stays required).
+        string? baseLicense = null;
+        if (result.License is null && result.BaseModel is { } licensed && !string.Equals(licensed, id, StringComparison.OrdinalIgnoreCase))
+            baseLicense = await BaseModelLicenseAsync(licensed, cancellationToken);
 
         var dimensions = st.Dimensions;
         var dimensionsSource = st.DimensionsSource;
@@ -206,7 +210,7 @@ public sealed partial class HfEmbeddingClient(IHttpClientFactory httpClientFacto
         {
             PoolingModes = poolingModes, PoolingSource = st.ModesSource, Modules = moduleTypes, Dimensions = dimensions, DimensionsSource = dimensionsSource, MaxSequenceLength = maxLength,
             MaxSequenceLengthSource = maxLengthSource, QueryPrefix = query, PassagePrefix = passage, PrefixSource = prefixSource, ModelType = modelType,
-            TokenizerType = tokenizerType, TokenizerTypeSource = tokenizerSource,
+            TokenizerType = tokenizerType, TokenizerTypeSource = tokenizerSource, BaseModelLicense = baseLicense,
         };
     }
 
@@ -276,6 +280,20 @@ public sealed partial class HfEmbeddingClient(IHttpClientFactory httpClientFacto
         catch (InvalidOperationException)
         {
             // The base model is private, gone or Hugging Face did not answer: the export's own (missing) configuration stands.
+            return null;
+        }
+    }
+
+    /// <summary>The license the base model declares (main branch), null when it declares none or cannot be read.</summary>
+    private async Task<string?> BaseModelLicenseAsync(string baseModel, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var info = await GetJsonAsync($"api/models/{baseModel}/revision/main", cancellationToken);
+            return info is null ? null : ParseHit(info.RootElement)?.License;
+        }
+        catch (InvalidOperationException)
+        {
             return null;
         }
     }

@@ -154,6 +154,7 @@ internal static class HfCheckCatalog
             HfEmbeddingCompatibility.Evaluate(Repo(tokenizer: null!, pooling: [], modules: []) with { TokenizerType = null }, Variant("onnx/model_quantized.onnx"), null, machine, 4),
             HfEmbeddingCompatibility.Evaluate(Repo(pooling: ["lasttoken"]) with { Tokenizer = null }, Variant("onnx/model_q4.onnx"), Onnx(), machine, 4),
             HfEmbeddingCompatibility.Evaluate(Repo(), Variant("onnx/model_weird.onnx"), Onnx(), machine, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo() with { License = null, BaseModel = "acme/base", BaseModelLicense = "mit" }, Variant("onnx/model.onnx"), Onnx(), machine, 4),
         };
         return results.SelectMany(r => r.Checks).DistinctBy(c => (c.Code, c.Level)).ToList();
     }

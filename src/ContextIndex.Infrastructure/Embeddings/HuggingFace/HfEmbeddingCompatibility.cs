@@ -262,6 +262,10 @@ public static class HfEmbeddingCompatibility
                 break;
         }
         if (repository.Permissive) Add("license", HfCheckLevel.Ok, $"License {repository.License} (permissive).", repository.License ?? "");
+        else if (repository.License is null && repository.BaseModelLicense is { } baseLicense)
+            Add("license-base", HfCheckLevel.Warning,
+                $"The repository declares no license; its base model {repository.BaseModel} is licensed {baseLicense}. Read the model card and accept the license before the download.",
+                repository.BaseModel ?? "", baseLicense);
         else Add("license", HfCheckLevel.Warning, $"License {repository.License ?? "unknown"}: read it and accept it before the download.", repository.License ?? "unknown");
 
         return new HfCompatibility

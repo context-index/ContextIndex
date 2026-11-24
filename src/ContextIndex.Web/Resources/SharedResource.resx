@@ -5689,4 +5689,5 @@
   <data name="Svc_EmbeddingGpuUnavailable" xml:space="preserve"><value>GPU embeddings are not available: {0}.</value></data>
   <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>not usable: GPU acceleration is off</value></data>
   <data name="Svc_ProfilePrefixTooLong" xml:space="preserve"><value>The query and passage prefixes are limited to 256 characters each.</value></data>
+  <data name="HfEmbCheck_license_base_Warning" xml:space="preserve"><value>The repository declares no license; its base model {0} is licensed {1}. Read the model card and accept the license before the download.</value></data>
 </root>

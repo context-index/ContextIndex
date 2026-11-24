@@ -95,6 +95,8 @@ public sealed record HfEmbeddingRepository(string Id, string Commit, string? Lic
     public IReadOnlyList<string> Languages { get; init; } = [];
     public bool Multilingual { get; init; }
     public string? BaseModel { get; init; }
+    /// <summary>The license of <see cref="BaseModel"/> when this repository declares none (a hint only: the acceptance is still required).</summary>
+    public string? BaseModelLicense { get; init; }
     public bool Permissive => Chat.HuggingFaceClient.IsPermissive(License);
     public bool Normalize => Modules.Contains("Normalize");
     public int DenseLayers => Modules.Count(m => m == "Dense");

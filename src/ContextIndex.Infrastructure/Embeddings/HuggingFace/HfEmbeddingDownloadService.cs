@@ -252,8 +252,8 @@ public sealed class HfEmbeddingDownloadService(
         }, check);
     }
 
-    /// <summary>Profiles store prefixes of at most 64 characters: a longer prompt is not used (the check warns about missing prefixes).</summary>
-    private static string Prefix(string? value) => value is { Length: > 0 and <= 64 } ? value : "";
+    /// <summary>Profiles store prefixes of at most 256 characters (prompts of the Hub are read up to 200).</summary>
+    private static string Prefix(string? value) => value is { Length: > 0 and <= 256 } ? value : "";
 
     /// <summary>Starts (or resumes) a download in the background. A license that is not standard permissive must be accepted (audited).</summary>
     public async Task<HfEmbeddingDownloadProgress> StartAsync(HfEmbeddingDownloadRequest request, string actor, string? actorId, CancellationToken cancellationToken)
