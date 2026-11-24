@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>Apenas conhecimento aprovado</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# tentativa} other {# tentativas}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Eventos de auditoria</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>Retenção da auditoria (dias)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>Eventos relevantes para a segurança: inícios de sessão, alterações de permissões, chaves de API e configuração.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>Eliminar entradas de auditoria após (dias)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Cada alteração e cada exportação: quem, quando, como, o que mudou (antigo → novo) e o resultado.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# evento} other {# eventos}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>auto</value></data>
   <data name="Available" xml:space="preserve"><value>Disponível</value></data>
@@ -1747,7 +1747,7 @@
   <data name="AllApiKeys" xml:space="preserve"><value>Todas as chaves de API</value></data>
   <data name="AuthMethod" xml:space="preserve"><value>Método de autenticação</value></data>
   <data name="AllAuthMethods" xml:space="preserve"><value>Todos os métodos</value></data>
-  <data name="AuthMethodCookie" xml:space="preserve"><value>Sessão do browser</value></data>
+  <data name="AuthMethodCookie" xml:space="preserve"><value>Sessão do navegador</value></data>
   <data name="AuthMethodApiKey" xml:space="preserve"><value>Chave de API</value></data>
   <data name="AuthMethodOAuth" xml:space="preserve"><value>Token OAuth</value></data>
   <data name="AuthMethodLocal" xml:space="preserve"><value>Local (stdio)</value></data>
@@ -2442,7 +2442,7 @@
   <data name="GxEdgeLabels" xml:space="preserve"><value>Etiquetas das arestas</value></data>
   <data name="GxKeyboardHint" xml:space="preserve"><value>As teclas de seta selecionam, Enter expande, + / - aplicam zoom, 0 ajusta à vista.</value></data>
   <data name="GxGraphRole" xml:space="preserve"><value>grafo</value></data>
-  <data name="GxCanvasUnavailable" xml:space="preserve"><value>Não foi possível iniciar a área do grafo neste browser; utilize a vista de tabela.</value></data>
+  <data name="GxCanvasUnavailable" xml:space="preserve"><value>Não foi possível iniciar a área do grafo neste navegador; utilize a vista de tabela.</value></data>
   <data name="GxEvidenceEmpty" xml:space="preserve"><value>Selecione um nó ou uma relação para ver as respetivas evidências.</value></data>
   <data name="GxRoleCertainty" xml:space="preserve"><value>Função: {0}</value></data>
   <data name="GxProjectFailed" xml:space="preserve"><value>Base de dados indisponível</value></data>
@@ -4202,14 +4202,33 @@
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Tipos de ficheiro nas definições</value></data>
   <data name="AnalysisDepth" xml:space="preserve"><value>Análise</value></data>
   <data name="FileExtensionsAndNames" xml:space="preserve"><value>Extensões e nomes de ficheiro</value></data>
-  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Completa (semântica)</value></data>
-  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Estrutural</value></data>
-  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Configuração</value></data>
-  <data name="LanguageDepth_Text" xml:space="preserve"><value>Texto</value></data>
-  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Análise ao nível do compilador: tipos, membros, referências e chamadas.</value></data>
-  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Declarações com as linhas exatas, importações e herança; segmentos alinhados com as declarações.</value></data>
-  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Segmentos segundo os caminhos das chaves (p. ex. services &gt; web).</value></data>
-  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Segmentos por parágrafos e títulos.</value></data>
+  <data name="CodeLevel_Compiler" xml:space="preserve"><value>Compilador (Roslyn/ScriptDom)</value></data>
+  <data name="CodeLevel_Parser" xml:space="preserve"><value>Analisador da linguagem</value></data>
+  <data name="CodeLevel_Syntax" xml:space="preserve"><value>Sintática (Tree-sitter)</value></data>
+  <data name="CodeLevel_Structural" xml:space="preserve"><value>Estrutural</value></data>
+  <data name="CodeLevel_Configuration" xml:space="preserve"><value>Configuração</value></data>
+  <data name="CodeLevel_Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="CodeLevelHint_Compiler" xml:space="preserve"><value>Front-end de compilador (Roslyn para C#, ScriptDom para T-SQL): tipos, membros, referências e chamadas.</value></data>
+  <data name="CodeLevelHint_Parser" xml:space="preserve"><value>Analisadores léxico e sintático próprios da linguagem: tipos, membros, importações e herança.</value></data>
+  <data name="CodeLevelHint_Syntax" xml:space="preserve"><value>Árvores sintáticas: declarações com os seus intervalos exatos, importações e chamadas dentro dos ficheiros e entre eles.</value></data>
+  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>Declarações com as linhas exatas, importações e herança; segmentos alinhados com as declarações.</value></data>
+  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>Segmentos segundo os caminhos das chaves (p. ex. services &gt; web).</value></data>
+  <data name="CodeLevelHint_Text" xml:space="preserve"><value>Segmentos por parágrafos e títulos.</value></data>
+  <data name="LanguageAnalyzer" xml:space="preserve"><value>Analisador</value></data>
+  <data name="LanguageFeatures" xml:space="preserve"><value>Extrai</value></data>
+  <data name="LanguageFeatureDeclarations" xml:space="preserve"><value>Declarações</value></data>
+  <data name="LanguageFeatureImports" xml:space="preserve"><value>Importações</value></data>
+  <data name="LanguageFeatureCalls" xml:space="preserve"><value>Chamadas</value></data>
+  <data name="LanguageFeatureCrossFileCalls" xml:space="preserve"><value>Chamadas entre ficheiros</value></data>
+  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>Apenas segmentos</value></data>
+  <data name="TreeSitterActive" xml:space="preserve"><value>Tree-sitter ativo</value></data>
+  <data name="TreeSitterActiveHint" xml:space="preserve"><value>A biblioteca nativa e as suas {0} gramáticas foram carregadas neste computador: as linguagens do nível sintático são analisadas com árvores sintáticas.</value></data>
+  <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter desligado</value></data>
+  <data name="TreeSitterOffHint" xml:space="preserve"><value>{0}=0 está definido: as linguagens suportadas pelo Tree-sitter são analisadas de forma estrutural.</value></data>
+  <data name="TreeSitterUnavailable" xml:space="preserve"><value>Tree-sitter parcialmente indisponível</value></data>
+  <data name="TreeSitterUnavailableHint" xml:space="preserve"><value>Foram carregadas {0} de {1} gramáticas neste computador; as linguagens cuja gramática não foi carregada são analisadas de forma estrutural (o motivo aparece na respetiva linha).</value></data>
+  <data name="TreeSitterFallbackOff" xml:space="preserve"><value>O Tree-sitter está desligado</value></data>
+  <data name="TreeSitterFallbackUnavailable" xml:space="preserve"><value>O Tree-sitter não foi carregado</value></data>
   <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
   <data name="AiRtEnergyOffHint" xml:space="preserve"><value>A poupança de energia descarrega os modelos que ninguém usou durante algum tempo para libertar memória e energia; voltam a carregar automaticamente quando são necessários.</value></data>
   <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Definições de poupança de energia</value></data>
@@ -4807,6 +4826,20 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Permitir uma vez</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Apenas para esta resposta. A conversa mantém-se como está e voltarei a perguntar da próxima vez.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Acesso permitido uma vez · Projetos ({0})</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>Área</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>Todas as áreas</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>Todos os canais</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>Interface do utilizador</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>API HTTP</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>Linha de comandos</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>Dias completos em UTC.</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>alterado para</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Eliminar automaticamente as entradas de auditoria</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>As entradas de auditoria com mais de {0} dias serão eliminadas definitivamente todos os dias. A alteração e cada limpeza ficam registadas no registo de auditoria. Eliminá-las automaticamente?</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>0 mantém as entradas de auditoria para sempre (predefinição). Ativar a eliminação requer uma segunda confirmação.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Eliminar automaticamente as entradas de auditoria requer uma segunda confirmação: as entradas mais antigas do que o período de retenção são eliminadas definitivamente todos os dias.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>Primeira execução · passo 2 de 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>Primeira execução · passo 3 de 3 (opcional)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>Cada primeira configuração precisa do token de configuração de utilização única. Nunca é mostrado nesta página. Encontra-o:</value></data>
@@ -4954,7 +4987,7 @@
   <data name="TwoFactorSendFailed" xml:space="preserve"><value>Não foi possível enviar o código. Escolha outro método ou use um código de recuperação.</value></data>
   <data name="PasskeyCancelled" xml:space="preserve"><value>O pedido da chave de acesso foi fechado. Tente novamente quando estiver pronto.</value></data>
   <data name="PasskeyFailed" xml:space="preserve"><value>Não foi possível verificar a chave de acesso. Tente novamente ou escolha outro método.</value></data>
-  <data name="PasskeyUnsupportedBrowser" xml:space="preserve"><value>Este browser não suporta chaves de acesso.</value></data>
+  <data name="PasskeyUnsupportedBrowser" xml:space="preserve"><value>Este navegador não suporta chaves de acesso.</value></data>
   <data name="TwoFactorSetupTitle" xml:space="preserve"><value>Configurar a verificação em dois passos</value></data>
   <data name="TwoFactorSetupIntro" xml:space="preserve"><value>Um administrador exige um segundo fator para a sua conta. Configure um para continuar.</value></data>
   <data name="TwoFactorSetupDone" xml:space="preserve"><value>A sua conta já tem o segundo fator necessário.</value></data>
@@ -5020,7 +5053,7 @@
   <data name="SignInPolicyEmailUnavailable" xml:space="preserve"><value>Requer e-mail operacional (configurado e testado em Notificações).</value></data>
   <data name="SignInPolicySmsHint" xml:space="preserve"><value>O fator mais fraco (troca de cartão SIM, interceção). Nunca é o único segundo fator dos administradores.</value></data>
   <data name="SignInPolicyLinks" xml:space="preserve"><value>Ligações de início de sessão por e-mail</value></data>
-  <data name="SignInPolicyLinksHint" xml:space="preserve"><value>Início de sessão sem palavra-passe com uma ligação de utilização única (15 minutos) que só funciona no browser que a pediu.</value></data>
+  <data name="SignInPolicyLinksHint" xml:space="preserve"><value>Início de sessão sem palavra-passe com uma ligação de utilização única (15 minutos) que só funciona no navegador que a pediu.</value></data>
   <data name="SignInPolicyLinksUnavailable" xml:space="preserve"><value>Requer e-mail operacional e um endereço público deste servidor.</value></data>
   <data name="SignInPolicySaved" xml:space="preserve"><value>A política de início de sessão foi guardada.</value></data>
   <data name="Svc_SignInLocalOnly" xml:space="preserve"><value>Os métodos de início de sessão desta conta são geridos pelo respetivo fornecedor de identidade.</value></data>
@@ -5079,14 +5112,14 @@
   <data name="SignInLinkTitle" xml:space="preserve"><value>Iniciar sessão com uma ligação</value></data>
   <data name="SignInLinkIntro" xml:space="preserve"><value>Introduza o nome de utilizador ou o endereço de e-mail. Se pertencerem a uma conta, é enviada uma ligação de início de sessão para o respetivo endereço de e-mail.</value></data>
   <data name="SignInLinkSend" xml:space="preserve"><value>Enviar a ligação</value></data>
-  <data name="SignInLinkSameBrowser" xml:space="preserve"><value>Abra a ligação neste browser: funciona uma vez, durante 15 minutos, e não noutro browser.</value></data>
+  <data name="SignInLinkSameBrowser" xml:space="preserve"><value>Abra a ligação neste navegador: funciona uma vez, durante 15 minutos, e não noutro navegador.</value></data>
   <data name="SignInLinkSent" xml:space="preserve"><value>Se os dados pertencerem a uma conta com endereço de e-mail, a ligação de início de sessão está a caminho.</value></data>
-  <data name="SignInLinkSentHint" xml:space="preserve"><value>Abra o e-mail neste browser. Não recebeu nada? Verifique a pasta de spam ou inicie sessão com a sua palavra-passe.</value></data>
+  <data name="SignInLinkSentHint" xml:space="preserve"><value>Abra o e-mail neste navegador. Não recebeu nada? Verifique a pasta de spam ou inicie sessão com a sua palavra-passe.</value></data>
   <data name="SignInLinkUnavailable" xml:space="preserve"><value>As ligações de início de sessão não estão disponíveis neste servidor. Inicie sessão com a sua palavra-passe.</value></data>
   <data name="SignInLinkConfirmIntro" xml:space="preserve"><value>Continue o início de sessão com a ligação do seu e-mail. Se a sua conta tiver um segundo fator configurado, este é pedido a seguir.</value></data>
   <data name="SignInLinkContinue" xml:space="preserve"><value>Continuar o início de sessão</value></data>
   <data name="SignInLinkInvalid" xml:space="preserve"><value>Esta ligação de início de sessão não é válida: já foi utilizada, expirou ou está incompleta. Peça uma nova.</value></data>
-  <data name="SignInLinkOtherBrowser" xml:space="preserve"><value>Esta ligação de início de sessão foi pedida noutro browser. Abra-a no browser onde a pediu ou peça uma nova aqui.</value></data>
+  <data name="SignInLinkOtherBrowser" xml:space="preserve"><value>Esta ligação de início de sessão foi pedida noutro navegador. Abra-a no navegador onde a pediu ou peça uma nova aqui.</value></data>
   <data name="SignInLinkRequestNew" xml:space="preserve"><value>Pedir uma nova ligação</value></data>
   <data name="SmsCodeAdd" xml:space="preserve"><value>Adicionar códigos por SMS</value></data>
   <data name="SmsCodeAdded" xml:space="preserve"><value>Os códigos por SMS foram adicionados.</value></data>

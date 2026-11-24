@@ -187,7 +187,8 @@ public sealed class SignInMethodTests
     {
         var before = new SignInPolicy();
         var after = new SignInPolicy { Requirement = TwoFactorRequirement.Administrators, AllowSms = true, RememberDeviceDays = 30 };
-        Assert.Equal(["requirement: optional -> administrators", "allowSms: false -> true", "rememberDeviceDays: 0 -> 30"], SignInPolicy.Changes(before, after));
+        Assert.Equal("requirement: optional → administrators; allowSms: false → true; rememberDeviceDays: 0 → 30", SignInPolicy.Changes(before, after));
+        Assert.Null(SignInPolicy.Changes(before, new SignInPolicy()));
     }
 
     [Theory]

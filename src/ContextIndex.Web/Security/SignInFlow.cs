@@ -44,7 +44,7 @@ public static class SignInFlow
             }
             await IssueTicketAsync(http, user, firstFactor, returnUrl);
             await services.GetRequiredService<IAuditLog>().WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.first-factor-succeeded",
-                Target = user.UserName, Details = $"factor={firstFactor}; the second step follows; channel=ui" });
+                Target = user.UserName, Details = $"factor={firstFactor}; the second step follows" });
             return TwoFactorPath + "?returnUrl=" + Uri.EscapeDataString(returnUrl);
         }
         await CompleteAsync(http, user, firstFactor, null, remember: false);
@@ -97,7 +97,7 @@ public static class SignInFlow
         if (remember && secondFactor is not null)
             remembered = await RememberedDevices.RememberAsync(http, user);
         await services.GetRequiredService<IAuditLog>().WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.succeeded",
-            Details = $"factors: {firstFactor}" + (secondFactor is null ? "" : " + " + secondFactor) + (remembered ? "; this device is remembered" : "") + "; channel=ui" });
+            Details = $"factors: {firstFactor}" + (secondFactor is null ? "" : " + " + secondFactor) + (remembered ? "; this device is remembered" : "") });
     }
 
     /// <summary>The time of the sign-in of a session (null: unknown), for "recently signed in" confirmations.</summary>

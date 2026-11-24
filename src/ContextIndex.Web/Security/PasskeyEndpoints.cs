@@ -162,13 +162,13 @@ public static class PasskeyEndpoints
             if (result is not { Succeeded: true } || result.User is not { } user || !user.IsEnabled || user.ExternalProvider is not null || await users.IsLockedOutAsync(user))
             {
                 await audit.WriteAsync(new AuditEvent { Actor = result?.User?.UserName ?? "?", ActorId = result?.User?.Id, Action = "login.failed", Success = false,
-                    Details = "passkey: " + (state is null ? "no pending sign-in (expired or used)" : result is { Succeeded: true } ? "account disabled, external or locked out" : Reason(result?.Failure)) + "; channel=ui" });
+                    Details = "passkey: " + (state is null ? "no pending sign-in (expired or used)" : result is { Succeeded: true } ? "account disabled, external or locked out" : Reason(result?.Failure)) });
                 return Failed();
             }
             await users.AddOrUpdatePasskeyAsync(user, result.Passkey);
             await SignInFlow.CompleteAsync(http, user, "passkey", null, remember: false);
             return Results.Json(new { redirect = AccountEndpoints.SafeReturnUrl(request.ReturnUrl) });
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("login.failed").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         // The passkey as second factor after the password (or a sign-in link).
         passkeys.MapPost("/two-factor/options", async (HttpContext http, IPasskeyHandler<ApplicationUser> handler, PasskeyCeremonies ceremonies) =>
@@ -187,6 +187,7 @@ public static class PasskeyEndpoints
             if (await SignInFlow.ReadTicketAsync(http) is not { } ticket) return Results.Json(new { error = "expired" }, statusCode: StatusCodes.Status401Unauthorized);
             if (!SecondFactorService.Throttle.Allows(ticket.User.Id, DateTimeOffset.UtcNow))
             {
+                await factors.PasskeyFailedAsync(ticket.User, "too many wrong codes (5 in 15 minutes)", http.RequestAborted);
                 await SignInFlow.ClearTicketAsync(http);
                 return Results.Json(new { redirect = "/account/login?error=throttled" });
             }
@@ -194,14 +195,14 @@ public static class PasskeyEndpoints
             var result = state is null ? null : await handler.PerformAssertionAsync(new PasskeyAssertionContext { HttpContext = http, CredentialJson = request.Credential.GetRawText(), AssertionState = state });
             if (result is not { Succeeded: true } || result.User?.Id != ticket.User.Id)
             {
-                await factors.PasskeyFailedAsync(ticket.User, state is null ? "no pending passkey check (expired or used)" : Reason(result?.Failure), "ui", http.RequestAborted);
+                await factors.PasskeyFailedAsync(ticket.User, state is null ? "no pending passkey check (expired or used)" : Reason(result?.Failure), http.RequestAborted);
                 return Failed();
             }
             await users.AddOrUpdatePasskeyAsync(ticket.User, result.Passkey);
             SecondFactorService.Throttle.Reset(ticket.User.Id);
             await SignInFlow.CompleteAsync(http, ticket.User, ticket.FirstFactor, SignInMethodKinds.Passkey, request.Remember);
             return Results.Json(new { redirect = ticket.ReturnUrl });
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("login.second-factor-failed").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         // Adding a passkey (profile or required setup): a confirmation of identity first.
         passkeys.MapPost("/register/options", async (HttpContext http, ProofRequest request, IPasskeyHandler<ApplicationUser> handler, PasskeyCeremonies ceremonies,
@@ -239,7 +240,7 @@ public static class PasskeyEndpoints
             if (result is not { Succeeded: true } || result.UserEntity.Id != user.Id)
             {
                 await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = user.Id, Action = "user.sign-in-method-add-failed", Target = user.UserName, Success = false,
-                    Details = $"kind=passkey; {(state is null ? "no pending registration (expired or used)" : Reason(result?.Failure))}; channel=ui" });
+                    Details = $"kind=passkey; {(state is null ? "no pending registration (expired or used)" : Reason(result?.Failure))}" });
                 return Failed();
             }
             try
@@ -252,7 +253,7 @@ public static class PasskeyEndpoints
                     statusCode: StatusCodes.Status400BadRequest);
             }
             return Results.Json(new { ok = true });
-        }).RequireAuthorization(Modules.Identity.Policies.Interactive);
+        }).Audited("user.sign-in-method-add-failed").RequireAuthorization(Modules.Identity.Policies.Interactive);
 
         // Confirming the identity with a passkey (the profile's changes of sign-in methods).
         passkeys.MapPost("/reauthenticate/options", async (HttpContext http, IPasskeyHandler<ApplicationUser> handler, PasskeyCeremonies ceremonies, UserManager<ApplicationUser> users) =>
@@ -276,13 +277,13 @@ public static class PasskeyEndpoints
             if (result is not { Succeeded: true } || result.User?.Id != user.Id)
             {
                 await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "user.reauthentication-failed", Target = user.UserName, Success = false,
-                    Details = $"passkey: {(state is null ? "no pending check (expired or used)" : Reason(result?.Failure))}; channel=ui" });
+                    Details = $"passkey: {(state is null ? "no pending check (expired or used)" : Reason(result?.Failure))}" });
                 return Failed();
             }
             await users.AddOrUpdatePasskeyAsync(user, result.Passkey);
-            var (token, until) = await methods.ConfirmedWithPasskeyAsync(user, "ui", http.RequestAborted);
+            var (token, until) = await methods.ConfirmedWithPasskeyAsync(user, http.RequestAborted);
             return Results.Json(new { token, validUntil = until });
-        }).RequireAuthorization(Modules.Identity.Policies.Interactive);
+        }).Audited("user.reauthentication-failed").RequireAuthorization(Modules.Identity.Policies.Interactive);
     }
 
     private static IResult Failed() => Results.Json(new { error = "failed" }, statusCode: StatusCodes.Status400BadRequest);

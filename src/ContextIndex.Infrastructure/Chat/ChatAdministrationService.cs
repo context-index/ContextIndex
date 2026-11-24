@@ -241,7 +241,7 @@ public sealed class ChatAdministrationService(
                 await AuditAsync(scope, "chat.model-device-pinned", reference,
                     $"{PinText(before)} -> {PinText(after)}; takes effect at the next load (Reload applies it now)");
             if (before.PlacementStrategy != after.PlacementStrategy)
-                await AuditAsync(scope, "chat.model-placement-strategy", reference, $"{before.PlacementStrategy ?? "automatic"} -> {after.PlacementStrategy ?? "automatic"}");
+                await AuditAsync(scope, "chat.model-placement-strategy-changed", reference, $"{before.PlacementStrategy ?? "automatic"} -> {after.PlacementStrategy ?? "automatic"}");
         }
 
         static string PinText(ModelRuntimeOverride own) => own.Device switch
@@ -401,7 +401,7 @@ public sealed class ChatAdministrationService(
         var current = await settings.GetAsync(cancellationToken);
         if (runtime.Backends.OfType<IAcceleratedBackend>().FirstOrDefault() is not { } accelerated) return null;
         var status = await accelerated.RetryGpuAsync(current, cancellationToken);
-        await AuditAsync(scope, "chat.gpu-retry", "runtime", $"{status.Backend}{(status.DeviceName is { } device ? " " + device : "")}{(status.Reason is { } reason ? "; " + reason : "")}");
+        await AuditAsync(scope, "chat.gpu-retried", "runtime", $"{status.Backend}{(status.DeviceName is { } device ? " " + device : "")}{(status.Reason is { } reason ? "; " + reason : "")}");
         return status;
     }
 
@@ -582,7 +582,7 @@ public sealed class ChatAdministrationService(
         await using var services = scopes.CreateAsyncScope();
         var web = services.ServiceProvider.GetService<WebSearchService>() ?? throw new InvalidOperationException(ServiceMessages.ChatWebSearchDisabled);
         var result = await web.TestAsync(settings, cancellationToken);
-        await AuditAsync(scope, "chat.web-search-test", "web-search", result.Status);
+        await AuditAsync(scope, "chat.web-search-tested", "web-search", result.Status);
         return result;
     }
 

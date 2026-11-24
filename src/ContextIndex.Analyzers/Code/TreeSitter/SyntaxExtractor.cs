@@ -39,7 +39,7 @@ internal abstract class SyntaxExtractor
     public SyntaxFile Extract(Node root, CancellationToken cancellationToken)
     {
         cancellation = cancellationToken;
-        if (root.HasError) CollectErrorLines(root, File.ErrorLines);
+        if (root.HasError) CollectErrorLines(root, File.ErrorLines, ErrorsSpoilParent);
         Walk(root, container: null, caller: null, declarations: true);
         foreach (var declaration in File.Declarations)
             declaration.LeadingLine = CodeStructureParser.LeadingLine(Scanned, Math.Min(declaration.StartLine, Scanned.LineCount), 1);
@@ -51,6 +51,13 @@ internal abstract class SyntaxExtractor
 
     /// <summary>Records calls, imports and variable types of a node that is not a declaration (its children are walked afterwards).</summary>
     protected abstract void OnNode(Node node, string type, CodeDeclaration? container, CodeDeclaration? caller);
+
+    /// <summary>
+    /// A syntax error may change the meaning of the whole enclosing node (C/C++ macros: <c>FMT_BEGIN_NAMESPACE namespace x {</c> parses as
+    /// a function named <c>namespace</c>): the lines of the error's parent count as error lines, so that declarations the structural analyzer
+    /// finds there make the file fall back.
+    /// </summary>
+    protected virtual bool ErrorsSpoilParent => false;
 
     /// <summary>Expressions inside which nothing is a declaration any more (lambdas, anonymous classes, function expressions).</summary>
     protected virtual bool IsDeclarationBarrier(string type) => false;
@@ -72,6 +79,14 @@ internal abstract class SyntaxExtractor
         }
     }
 
+    /// <summary>Walks <paramref name="node"/> itself and its descendants (expression bodies: <c>def f = g()</c>), no declarations.</summary>
+    protected void WalkExpression(Node? node, CodeDeclaration? container, CodeDeclaration? caller)
+    {
+        if (node is null) return;
+        OnNode(node, Grammar.TypeOf(node), container, caller);
+        Walk(node, container, caller, declarations: false);
+    }
+
     private static void PushChildren(Stack<(Node, bool)> stack, Node node, bool declarations)
     {
         var children = node.NamedChildren;
@@ -85,7 +100,7 @@ internal abstract class SyntaxExtractor
     /// <param name="nameNode">The name (its line is the declaration line and gives the header).</param>
     /// <param name="startLine">Overrides the first line (decorators that are siblings of the declaration).</param>
     protected CodeDeclaration Declare(string kind, string name, Node outer, Node? nameNode, CodeDeclaration? parent, bool hasBody,
-        string? owner = null, string? receiver = null, string? keyword = null, string? declaration = null, int? startLine = null)
+        string? owner = null, string? receiver = null, string? keyword = null, string? declaration = null, int? startLine = null, string? trait = null)
     {
         var start = startLine ?? Line(outer);
         var declarationLine = nameNode is null ? Line(outer) : Line(nameNode);
@@ -103,6 +118,7 @@ internal abstract class SyntaxExtractor
             Receiver = receiver,
             Keyword = keyword,
             Declaration = declaration,
+            Trait = trait,
             HasBody = hasBody,
         };
         File.Declarations.Add(result);
@@ -121,11 +137,33 @@ internal abstract class SyntaxExtractor
         var bare = name.TrimStart('~');
         if (typeName is not null && string.Equals(LastSegment(typeName), bare, StringComparison.Ordinal) && Profile.Id is not ("python" or "ruby"))
             return name.StartsWith('~') ? EntityKinds.Method : EntityKinds.Constructor;
-        if (containerType is not null && name is "constructor" or "__init__" or "initialize" or "__construct" or "new") return EntityKinds.Constructor;
+        if (containerType is not null && name is "constructor" or "__init__" or "initialize" or "__construct" or "new" && Profile.Id is not "rust")
+            return EntityKinds.Constructor;
         return containerType is not null || receiver is not null ? EntityKinds.Method : EntityKinds.Function;
     }
 
     protected static bool IsTypeContainer(CodeDeclaration? container) => container is { IsTypeLike: true };
+
+    /// <summary>
+    /// First line of the attribute siblings directly above a declaration (Rust <c>#[derive(…)]</c>): contiguous attribute nodes without
+    /// blank lines or comments between them, as <see cref="CodeStructureParser"/> extends a declaration upwards; null when there are none.
+    /// </summary>
+    protected int? AttributeStart(Node node, string attributeType)
+    {
+        int? start = null;
+        var next = Line(node);
+        for (var sibling = node.PreviousNamedSibling; sibling is not null; sibling = sibling.PreviousNamedSibling)
+        {
+            // A comment at the end of an attribute's line (#[cfg(unix)] // why) does not separate it from the declaration.
+            if (Grammar.TypeOf(sibling) is "line_comment" or "comment" && sibling.PreviousNamedSibling is { } before
+                && Grammar.TypeOf(before) == attributeType && EndLine(before) == Line(sibling))
+                continue;
+            if (Grammar.TypeOf(sibling) != attributeType || EndLine(sibling) < next - 1) break;
+            next = Line(sibling);
+            start = next;
+        }
+        return start;
+    }
 
     /// <summary>File level or directly inside a namespace/module (where the structural analyzer's "top-level" rules apply).</summary>
     protected static bool IsTopLevel(CodeDeclaration? container) => container is null or { IsNamespace: true };
@@ -183,7 +221,7 @@ internal abstract class SyntaxExtractor
     }
 
     /// <summary>Lines covered by the outermost ERROR nodes and by missing nodes.</summary>
-    private static void CollectErrorLines(Node root, HashSet<int> lines)
+    private static void CollectErrorLines(Node root, HashSet<int> lines, bool spoilParent)
     {
         var stack = new Stack<Node>();
         stack.Push(root);
@@ -192,7 +230,8 @@ internal abstract class SyntaxExtractor
             var node = stack.Pop();
             if (node.IsError || node.IsMissing)
             {
-                for (var line = Line(node); line <= EndLine(node); line++) lines.Add(line);
+                var covered = spoilParent && node.Parent is { } parent && parent.Parent is not null ? parent : node;
+                for (var line = Line(covered); line <= EndLine(covered); line++) lines.Add(line);
                 continue;
             }
             if (!node.HasError) continue;

@@ -95,13 +95,13 @@ public sealed class PasswordRecoveryTests
             Assert.False(await users.IsLockedOutAsync(after));
             var db = scope.ServiceProvider.GetRequiredService<IIdentityDb>();
             Assert.Equal(9, await db.RecoveryCodes.CountAsync(c => c.UserId == user.Id && c.UsedAt == null));
-            var audit = await db.AuditEvents.AsNoTracking().SingleAsync(a => a.Action == "user.recovery_code_used");
+            var audit = await db.AuditEvents.AsNoTracking().SingleAsync(a => a.Action == "user.recovery-code-used");
             Assert.Equal("alice", audit.Target);
             Assert.True(audit.Success);
             foreach (var code in set.Codes) Assert.DoesNotContain(code, audit.Details ?? "", StringComparison.OrdinalIgnoreCase);
         }
         // Administrators are notified like for other account changes.
-        var notification = NotifyingAuditLog.ToNotification(new AuditEvent { Action = "user.recovery_code_used", Actor = "alice", Target = "alice" });
+        var notification = NotifyingAuditLog.ToNotification(new AuditEvent { Action = "user.recovery-code-used", Actor = "alice", Target = "alice" });
         Assert.NotNull(notification);
         Assert.Equal(ContextIndex.Core.Notifications.NotificationEventTypes.AdminChange, notification!.Type);
     }
@@ -350,7 +350,7 @@ public sealed class PasswordRecoveryTests
         Assert.Contains(events, e => e.Action == "user.recovery-codes-regenerated" && e.Details!.Contains("by the user", StringComparison.Ordinal));
         Assert.Contains(events, e => e.Action == "user.recovery-codes-regenerated" && e.Details!.Contains("by an administrator", StringComparison.Ordinal));
         Assert.Equal(2, events.Count(e => e.Action == "user.recovery-code-failed" && !e.Success));
-        Assert.Single(events, e => e.Action == "user.recovery_code_used");
+        Assert.Single(events, e => e.Action == "user.recovery-code-used");
         foreach (var e in events)
             foreach (var code in codes)
                 Assert.DoesNotContain(code, e.Details ?? "", StringComparison.OrdinalIgnoreCase);

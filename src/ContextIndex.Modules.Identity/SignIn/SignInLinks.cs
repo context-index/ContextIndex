@@ -77,8 +77,8 @@ public sealed class SignInLinks(IServiceScopeFactory scopes, ILogger<SignInLinks
         var recipients = accounts.Where(u => u.IsEnabled && u.ExternalProvider is null && !string.IsNullOrWhiteSpace(u.Email)).ToList();
         if (recipients.Count == 0)
         {
-            await audit.WriteAsync(new AuditEvent { Actor = Short(request.NameOrEmail), Action = "login.link-requested", Success = false, IpAddress = request.IpAddress,
-                Details = "no enabled local account with an e-mail address matches; nothing sent; channel=ui" }, cancellationToken);
+            await audit.WriteAsync(new AuditEvent { Actor = Short(request.NameOrEmail), Action = "login.link-requested", Success = false, IpAddress = request.IpAddress, Channel = AuditChannels.Ui,
+                Details = "no enabled local account with an e-mail address matches; nothing sent" }, cancellationToken);
             return;
         }
         foreach (var user in recipients)
@@ -87,7 +87,7 @@ public sealed class SignInLinks(IServiceScopeFactory scopes, ILogger<SignInLinks
             if (!PerAccount.Allows(user.Id, now))
             {
                 await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.link-requested", Target = user.UserName, Success = false,
-                    IpAddress = request.IpAddress, Details = "limit reached (3 links in 15 minutes); nothing sent; channel=ui" }, cancellationToken);
+                    IpAddress = request.IpAddress, Channel = AuditChannels.Ui, Details = "limit reached (3 links in 15 minutes); nothing sent" }, cancellationToken);
                 continue;
             }
             PerAccount.RecordFailure(user.Id, now);
@@ -95,9 +95,9 @@ public sealed class SignInLinks(IServiceScopeFactory scopes, ILogger<SignInLinks
             var result = await mailer.SendLinkAsync(user, user.Email!, $"{request.BaseUrl}{ConfirmPath}?token={Uri.EscapeDataString(token)}", request.Culture, cancellationToken);
             if (!result.Success) pending.TryRemove(Key(token), out _);
             await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.link-requested", Target = user.UserName, Success = result.Success,
-                IpAddress = request.IpAddress,
+                IpAddress = request.IpAddress, Channel = AuditChannels.Ui,
                 Details = (result.Success ? $"sign-in link sent by e-mail (valid {(int)Lifetime.TotalMinutes} minutes, this browser only)" : "sending the sign-in link failed: " + result.Error)
-                          + "; channel=ui" }, cancellationToken);
+                          }, cancellationToken);
         }
     }
 

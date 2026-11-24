@@ -4,17 +4,28 @@ using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Modules.Identity;
 
-/// <summary>Persists security-relevant events and mirrors them to the structured log.</summary>
+/// <summary>
+/// Persists audited actions and mirrors them to the structured log. Fills what the writer left empty from the ambient
+/// <see cref="AuditContext"/> (actor, channel, credential, client address; the system when no entry point set one) and masks secrets
+/// in the details whatever the writer passed.
+/// </summary>
 public sealed class AuditLog(IIdentityDb db, ILogger<AuditLog> logger, IHttpContextAccessor? http = null) : IAuditLog
 {
+    public const int MaxDetailsLength = 2000;
+
     public async Task WriteAsync(AuditEvent auditEvent, CancellationToken cancellationToken = default)
     {
+        await AuditContext.CompleteAsync(auditEvent);
         auditEvent.IpAddress ??= http?.HttpContext?.Connection.RemoteIpAddress?.ToString();
-        if (auditEvent.Details?.Length > 2000) auditEvent.Details = auditEvent.Details[..2000];
+        auditEvent.Details = AuditChanges.MaskDetails(auditEvent.Details);
+        if (auditEvent.Details?.Length > MaxDetailsLength) auditEvent.Details = auditEvent.Details[..(MaxDetailsLength - 1)] + "…";
+        if (auditEvent.Target?.Length > 512) auditEvent.Target = auditEvent.Target[..511] + "…";
+        if (auditEvent.Actor.Length > 256) auditEvent.Actor = auditEvent.Actor[..256];
         db.AuditEvents.Add(auditEvent);
         await db.SaveChangesAsync(cancellationToken);
+        AuditContext.NotifyWritten();
         logger.Log(auditEvent.Success ? LogLevel.Information : LogLevel.Warning,
-            "AUDIT {Action} by {Actor} on {Target} success={Success} ip={Ip}",
-            auditEvent.Action, auditEvent.Actor, auditEvent.Target, auditEvent.Success, auditEvent.IpAddress);
+            "AUDIT {Action} by {Actor} via {Channel} on {Target} success={Success} ip={Ip}",
+            auditEvent.Action, auditEvent.Actor, auditEvent.Channel, auditEvent.Target, auditEvent.Success, auditEvent.IpAddress);
     }
 }

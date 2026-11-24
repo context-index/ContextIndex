@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace ContextIndex.Infrastructure.PostgreSql.Migrations;
 
 [DbContext(typeof(ContextIndexDbContext))]
-[Migration("20261123230246_SignInMethods")]
-partial class SignInMethods
+[Migration("20261123231620_AuditChannel")]
+partial class AuditChannel
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -47,6 +47,14 @@ partial class SignInMethods
                 b.Property<string>("ActorId")
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
+
+                b.Property<string>("Channel")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Credential")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
 
                 b.Property<string>("Details")
                     .HasMaxLength(2000)
@@ -1585,9 +1593,6 @@ partial class SignInMethods
                 b.Property<bool>("RecoveryCodesRequired")
                     .HasColumnType("boolean");
 
-                b.Property<DateTimeOffset?>("RememberedDevicesValidFrom")
-                    .HasColumnType("timestamp with time zone");
-
                 b.Property<string>("SecurityStamp")
                     .HasColumnType("text");
 
@@ -1689,51 +1694,6 @@ partial class SignInMethods
                 b.HasIndex("UserId");
 
                 b.ToTable("ci_recovery_codes");
-            });
-
-        modelBuilder.Entity("ContextIndex.Modules.Identity.UserSignInMethod", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("Kind")
-                    .IsRequired()
-                    .HasMaxLength(16)
-                    .HasColumnType("character varying(16)");
-
-                b.Property<long>("LastTimeStep")
-                    .HasColumnType("bigint");
-
-                b.Property<DateTimeOffset?>("LastUsedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasMaxLength(64)
-                    .HasColumnType("character varying(64)");
-
-                b.Property<string>("ProtectedSecret")
-                    .HasMaxLength(1024)
-                    .HasColumnType("character varying(1024)");
-
-                b.Property<string>("Target")
-                    .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
-
-                b.Property<string>("UserId")
-                    .IsRequired()
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)");
-
-                b.HasKey("Id");
-
-                b.HasIndex("UserId", "Kind");
-
-                b.ToTable("ci_user_sign_in_methods");
             });
 
         modelBuilder.Entity("ContextIndex.Modules.Monitoring.MetricSample", b =>
@@ -2428,57 +2388,6 @@ partial class SignInMethods
                 b.ToTable("AspNetUserLogins");
             });
 
-        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserPasskey<string>", b =>
-            {
-                b.Property<byte[]>("CredentialId")
-                    .HasMaxLength(1024)
-                    .HasColumnType("bytea");
-
-                b.Property<string>("UserId")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Data", "Microsoft.AspNetCore.Identity.IdentityUserPasskey<string>.Data#IdentityPasskeyData", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<byte[]>("Aaguid");
-
-                        b1.Property<byte[]>("AttestationObject")
-                            .IsRequired();
-
-                        b1.Property<byte[]>("ClientDataJson")
-                            .IsRequired();
-
-                        b1.Property<DateTimeOffset>("CreatedAt");
-
-                        b1.Property<bool>("IsBackedUp");
-
-                        b1.Property<bool>("IsBackupEligible");
-
-                        b1.Property<bool>("IsUserVerified");
-
-                        b1.Property<string>("Name");
-
-                        b1.Property<byte[]>("PublicKey")
-                            .IsRequired();
-
-                        b1.Property<long>("SignCount");
-
-                        b1.PrimitiveCollection<string>("Transports");
-
-                        b1
-                            .ToJson("Data")
-                            .HasColumnType("jsonb");
-                    });
-
-                b.HasKey("CredentialId");
-
-                b.HasIndex("UserId");
-
-                b.ToTable("AspNetUserPasskeys");
-            });
-
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
             {
                 b.Property<string>("UserId")
@@ -2767,15 +2676,6 @@ partial class SignInMethods
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
-            {
-                b.HasOne("ContextIndex.Modules.Identity.ApplicationUser", null)
-                    .WithMany()
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
-        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserPasskey<string>", b =>
             {
                 b.HasOne("ContextIndex.Modules.Identity.ApplicationUser", null)
                     .WithMany()

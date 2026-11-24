@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ContextIndex.Infrastructure.Sqlite.Migrations;
 
 [DbContext(typeof(ContextIndexDbContext))]
-[Migration("20261123230232_SignInMethods")]
+[Migration("20261124002317_SignInMethods")]
 partial class SignInMethods
 {
     /// <inheritdoc />
@@ -39,6 +39,14 @@ partial class SignInMethods
 
                 b.Property<string>("ActorId")
                     .HasMaxLength(450)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Channel")
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Credential")
+                    .HasMaxLength(128)
                     .HasColumnType("TEXT");
 
                 b.Property<string>("Details")

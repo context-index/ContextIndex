@@ -77,32 +77,42 @@ public sealed class SecondFactorService(
         (await OptionsAsync(user, cancellationToken)).Any(o => o.Kind != SignInMethodKinds.RecoveryCode);
 
     /// <summary>Sends a code by e-mail or SMS to the method <paramref name="methodId"/> (limits per method; see <see cref="OneTimeCodeStore"/>).</summary>
-    public async Task<CodeSendResult> SendCodeAsync(ApplicationUser user, string? methodId, string culture, string channel, CancellationToken cancellationToken)
+    public async Task<CodeSendResult> SendCodeAsync(ApplicationUser user, string? methodId, string culture, CancellationToken cancellationToken)
     {
         var method = await FindCodeMethodAsync(user, methodId, cancellationToken);
         var policy = await policies.GetAsync(cancellationToken);
-        if (method is null || !policy.Allows(method.Kind)) return new CodeSendResult(CodeSendOutcome.NotAvailable, null, 0);
+        if (method is null || !policy.Allows(method.Kind))
+        {
+            await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.code-sent", Target = user.UserName, Success = false,
+                Details = "the method is not set up or not allowed; nothing sent" }, cancellationToken);
+            return new CodeSendResult(CodeSendOutcome.NotAvailable, null, 0);
+        }
         var target = method.Kind == SignInMethodKinds.Sms ? PhoneNumbers.Mask(method.Target!) : EmailMask.Mask(method.Target!);
         var works = method.Kind == SignInMethodKinds.Sms ? await sms.AvailableAsync(cancellationToken) : await mailer.CodesAvailableAsync(cancellationToken);
         if (!works)
         {
             await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.code-sent", Target = user.UserName, Success = false,
-                Details = $"kind={method.Kind}; {(method.Kind == SignInMethodKinds.Sms ? "SMS" : "e-mail")} is not working (not set up or last test failed); nothing sent; channel={channel}" },
+                Details = $"kind={method.Kind}; {(method.Kind == SignInMethodKinds.Sms ? "SMS" : "e-mail")} is not working (not set up or last test failed); nothing sent" },
                 cancellationToken);
             return new CodeSendResult(CodeSendOutcome.NotAvailable, target, 0);
         }
         var key = OneTimeCodeStore.Key(SignInPurpose, user.Id, method.Id.ToString("N"));
         var issue = codes.Issue(key, method.Target!);
         if (issue.Outcome != CodeIssueOutcome.Issued)
-            return new CodeSendResult(issue.Outcome == CodeIssueOutcome.TooSoon ? CodeSendOutcome.TooSoon : CodeSendOutcome.TooMany, target,
-                Math.Max(1, (int)Math.Ceiling(issue.RetryAfter.TotalSeconds)));
+        {
+            var tooSoon = issue.Outcome == CodeIssueOutcome.TooSoon;
+            await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.code-sent", Target = user.UserName, Success = false,
+                Details = $"kind={method.Kind}; to {target}; " + (tooSoon ? "a code was sent less than 30 seconds ago" : "limit reached (5 codes in 15 minutes)") + "; nothing sent" },
+                cancellationToken);
+            return new CodeSendResult(tooSoon ? CodeSendOutcome.TooSoon : CodeSendOutcome.TooMany, target, Math.Max(1, (int)Math.Ceiling(issue.RetryAfter.TotalSeconds)));
+        }
         var result = method.Kind == SignInMethodKinds.Sms
             ? await sms.SendAsync(method.Target!, SmsText.Code(issue.Code!, SignInCodePurpose.SignIn), cancellationToken)
             : await mailer.SendCodeAsync(user, method.Target!, issue.Code!, SignInCodePurpose.SignIn, culture, cancellationToken);
         if (!result.Success) codes.Cancel(key);
         await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.code-sent", Target = user.UserName, Success = result.Success,
-            Details = $"kind={method.Kind}; to {target}" + (result.Success ? $"; valid {(int)OneTimeCodeStore.Lifetime.TotalMinutes} minutes" : "; sending failed: " + result.Error)
-                      + $"; channel={channel}" }, cancellationToken);
+            Details = $"kind={method.Kind}; to {target}" + (result.Success ? $"; valid {(int)OneTimeCodeStore.Lifetime.TotalMinutes} minutes" : "; sending failed: " + result.Error) },
+            cancellationToken);
         return new CodeSendResult(result.Success ? CodeSendOutcome.Sent : CodeSendOutcome.Failed, target, 0);
     }
 
@@ -111,12 +121,12 @@ public sealed class SecondFactorService(
     /// or <see cref="SignInMethodKinds.Sms"/> (the code sent to <paramref name="methodId"/>) or <see cref="SignInMethodKinds.RecoveryCode"/>.
     /// Failures are counted and audited (<c>login.second-factor-failed</c>); the caller audits the completed sign-in.
     /// </summary>
-    public async Task<SecondFactorOutcome> VerifyAsync(ApplicationUser user, string? kind, string? methodId, string? code, string channel, CancellationToken cancellationToken)
+    public async Task<SecondFactorOutcome> VerifyAsync(ApplicationUser user, string? kind, string? methodId, string? code, CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
         if (!Throttle.Allows(user.Id, now))
         {
-            await FailedAsync(user, kind, "too many wrong codes (5 in 15 minutes)", channel, cancellationToken);
+            await FailedAsync(user, kind, "too many wrong codes (5 in 15 minutes)", cancellationToken);
             return SecondFactorOutcome.Throttled;
         }
         var policy = await policies.GetAsync(cancellationToken);
@@ -129,7 +139,11 @@ public sealed class SecondFactorService(
             case SignInMethodKinds.Email or SignInMethodKinds.Sms when policy.Allows(kind):
             {
                 var method = await FindCodeMethodAsync(user, methodId, cancellationToken);
-                if (method is null || method.Kind != kind) return SecondFactorOutcome.NotAvailable;
+                if (method is null || method.Kind != kind)
+                {
+                    await FailedAsync(user, kind, "the method is not set up", cancellationToken);
+                    return SecondFactorOutcome.NotAvailable;
+                }
                 ok = codes.Verify(OneTimeCodeStore.Key(SignInPurpose, user.Id, method.Id.ToString("N")), code, out _);
                 if (ok)
                     await db.SignInMethods.Where(m => m.Id == method.Id).ExecuteUpdateAsync(s => s.SetProperty(m => m.LastUsedAt, (DateTimeOffset?)now), cancellationToken);
@@ -142,10 +156,11 @@ public sealed class SecondFactorService(
                 if (ok)
                     await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.recovery-code-used", Target = user.UserName,
                         Details = $"a recovery code replaced the second factor; {left} unused code(s) left" + (left == 0 ? "; a new set is shown after the sign-in" : "")
-                                  + $"; channel={channel}" }, cancellationToken);
+                                  }, cancellationToken);
                 break;
             }
             default:
+                await FailedAsync(user, kind, "the method is not set up or not allowed", cancellationToken);
                 return SecondFactorOutcome.NotAvailable;
         }
         if (ok)
@@ -154,20 +169,20 @@ public sealed class SecondFactorService(
             return SecondFactorOutcome.Succeeded;
         }
         Throttle.RecordFailure(user.Id, now);
-        await FailedAsync(user, kind, "wrong, used or expired code", channel, cancellationToken);
+        await FailedAsync(user, kind, "wrong, used or expired code", cancellationToken);
         return SecondFactorOutcome.Invalid;
     }
 
     /// <summary>A failed passkey assertion in the second step counts like a wrong code.</summary>
-    public async Task PasskeyFailedAsync(ApplicationUser user, string reason, string channel, CancellationToken cancellationToken)
+    public async Task PasskeyFailedAsync(ApplicationUser user, string reason, CancellationToken cancellationToken)
     {
         Throttle.RecordFailure(user.Id, DateTimeOffset.UtcNow);
-        await FailedAsync(user, SignInMethodKinds.Passkey, reason, channel, cancellationToken);
+        await FailedAsync(user, SignInMethodKinds.Passkey, reason, cancellationToken);
     }
 
-    private Task FailedAsync(ApplicationUser user, string? kind, string reason, string channel, CancellationToken cancellationToken) =>
+    private Task FailedAsync(ApplicationUser user, string? kind, string reason, CancellationToken cancellationToken) =>
         audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.second-factor-failed", Target = user.UserName, Success = false,
-            Details = $"kind={(SignInMethodKinds.IsSecondFactor(kind) || kind == SignInMethodKinds.RecoveryCode ? kind : "unknown")}; {reason}; channel={channel}" },
+            Details = $"kind={(SignInMethodKinds.IsSecondFactor(kind) || kind == SignInMethodKinds.RecoveryCode ? kind : "unknown")}; {reason}" },
             cancellationToken);
 
     /// <summary>Checks the code against every authenticator app of the account; the matched step is stored atomically (a code works once).</summary>

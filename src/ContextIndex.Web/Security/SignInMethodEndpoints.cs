@@ -24,8 +24,8 @@ public static class SignInMethodEndpoints
         account.MapPost("/two-factor", async (HttpContext http, SecondFactorService factors, [FromForm] string? method, [FromForm] string? methodId,
             [FromForm] string? code, [FromForm] string? remember) =>
         {
-            if (await SignInFlow.ReadTicketAsync(http) is not { } ticket) return Results.LocalRedirect("/account/login?error=expired");
-            var outcome = await factors.VerifyAsync(ticket.User, method, methodId, code, "ui", http.RequestAborted);
+            if (await SignInFlow.ReadTicketAsync(http) is not { } ticket) return await ExpiredAsync(http, "login.second-factor-failed");
+            var outcome = await factors.VerifyAsync(ticket.User, method, methodId, code, http.RequestAborted);
             switch (outcome)
             {
                 case SecondFactorOutcome.Succeeded:
@@ -38,13 +38,13 @@ public static class SignInMethodEndpoints
                 default:
                     return Results.LocalRedirect(TwoFactorUrl(method, methodId, outcome == SecondFactorOutcome.NotAvailable ? "unavailable" : "invalid"));
             }
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("login.second-factor-failed").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         // Sends a code by e-mail or SMS for the second step.
         account.MapPost("/two-factor/send", async (HttpContext http, SecondFactorService factors, [FromForm] string? method, [FromForm] string? methodId) =>
         {
-            if (await SignInFlow.ReadTicketAsync(http) is not { } ticket) return Results.LocalRedirect("/account/login?error=expired");
-            var result = await factors.SendCodeAsync(ticket.User, methodId, CultureInfo.CurrentUICulture.Name, "ui", http.RequestAborted);
+            if (await SignInFlow.ReadTicketAsync(http) is not { } ticket) return await ExpiredAsync(http, "login.code-sent");
+            var result = await factors.SendCodeAsync(ticket.User, methodId, CultureInfo.CurrentUICulture.Name, http.RequestAborted);
             var url = TwoFactorUrl(method, methodId, result.Outcome switch
             {
                 CodeSendOutcome.Sent => null,
@@ -56,17 +56,17 @@ public static class SignInMethodEndpoints
             if (result.Outcome == CodeSendOutcome.Sent) url += "&sent=1";
             if (result.RetryAfterSeconds > 0) url += "&retry=" + result.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture);
             return Results.LocalRedirect(url);
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("login.code-sent").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         // "Sign in as someone else": ends the pending second step.
         account.MapPost("/two-factor/cancel", async (HttpContext http, IAuditLog audit) =>
         {
             if (await SignInFlow.ReadTicketAsync(http) is { } ticket)
                 await audit.WriteAsync(new AuditEvent { Actor = ticket.User.UserName!, ActorId = ticket.User.Id, Action = "login.second-factor-cancelled",
-                    Target = ticket.User.UserName, Success = false, Details = "the second step was cancelled; channel=ui" });
+                    Target = ticket.User.UserName, Success = false, Details = "the second step was cancelled" });
             await SignInFlow.ClearTicketAsync(http);
             return Results.LocalRedirect("/account/login");
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("login.second-factor-cancelled").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         // Forced setup (the policy requires a second factor): an authenticator app confirmed with its first code.
         account.MapPost("/two-factor/setup/authenticator", async (HttpContext http, SignInMethodService methods, SetupDatabaseResults results,
@@ -84,7 +84,7 @@ public static class SignInMethodEndpoints
             {
                 return Results.LocalRedirect(back + "&details=" + results.Add(new SetupDatabaseEntry { Errors = ex.Errors.SelectMany(e => e.Value).Distinct().ToList() }));
             }
-        }).RequireAuthorization(Modules.Identity.Policies.Interactive).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("user.sign-in-method-add-failed").RequireAuthorization(Modules.Identity.Policies.Interactive).RequireRateLimiting(RateLimiting.AuthPolicy);
 
         // Forced setup: e-mail codes, confirmed with a code sent to the account's address.
         account.MapPost("/two-factor/setup/email", async (HttpContext http, SignInMethodService methods, SetupDatabaseResults results,
@@ -102,7 +102,7 @@ public static class SignInMethodEndpoints
             {
                 return Results.LocalRedirect(back + "&details=" + results.Add(new SetupDatabaseEntry { Errors = ex.Errors.SelectMany(e => e.Value).Distinct().ToList() }));
             }
-        }).RequireAuthorization(Modules.Identity.Policies.Interactive).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("user.sign-in-method-add-failed").RequireAuthorization(Modules.Identity.Policies.Interactive).RequireRateLimiting(RateLimiting.AuthPolicy);
 
         account.MapPost("/two-factor/setup/email/confirm", async (HttpContext http, SignInMethodService methods, SetupDatabaseResults results,
             [FromForm] string? code, [FromForm] string? returnUrl) =>
@@ -118,7 +118,7 @@ public static class SignInMethodEndpoints
             {
                 return Results.LocalRedirect(back + "&step=email-sent&details=" + results.Add(new SetupDatabaseEntry { Errors = ex.Errors.SelectMany(e => e.Value).Distinct().ToList() }));
             }
-        }).RequireAuthorization(Modules.Identity.Policies.Interactive).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("user.sign-in-method-add-failed").RequireAuthorization(Modules.Identity.Policies.Interactive).RequireRateLimiting(RateLimiting.AuthPolicy);
 
         // Sign-in links: the same answer whether an account exists or not; the browser gets the nonce the link is bound to.
         account.MapPost("/sign-in-link", async (HttpContext http, SignInLinks links, ContextIndexOptions options, IAuditLog audit, [FromForm] string? nameOrEmail) =>
@@ -129,15 +129,17 @@ public static class SignInMethodEndpoints
             if (!queued)
             {
                 await audit.WriteAsync(new AuditEvent { Actor = Short(nameOrEmail), Action = "login.link-requested", Success = false,
-                    Details = "sign-in links are not available (switched off, or e-mail not working); nothing sent; channel=ui" });
+                    Details = "sign-in links are not available (switched off, or e-mail not working); nothing sent" });
                 return Results.LocalRedirect(SignInLinkPath + "?error=unavailable");
             }
             http.Response.Cookies.Append(SignInLinkCookie, nonce, new CookieOptions
             {
                 HttpOnly = true, IsEssential = true, SameSite = SameSiteMode.Lax, Secure = http.Request.IsHttps, Path = "/account/sign-in-link", MaxAge = SignInLinks.Lifetime,
             });
+            // The sending itself is audited in the background (sent, not sent, limited); this entry records the request and its client address.
+            await audit.WriteAsync(new AuditEvent { Actor = Short(nameOrEmail), Action = "login.link-requested", Details = "request accepted; handled in the background" });
             return Results.LocalRedirect(SignInLinkPath + "?sent=1");
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("login.link-requested").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         account.MapPost("/sign-in-link/confirm", async (HttpContext http, SignInLinks links, UserManager<ApplicationUser> users, SignInPolicyStore policies, IAuditLog audit,
             [FromForm] string? token) =>
@@ -154,13 +156,23 @@ public static class SignInMethodEndpoints
                         SignInLinkOutcome.OtherBrowser => "the link was opened in another browser than the one that asked for it (forwarded?); it stays valid there",
                         SignInLinkOutcome.Accepted => "account disabled, external or locked out",
                         _ => "unknown, used or expired link, or sign-in links are switched off",
-                    }) + "; channel=ui" });
+                    }) });
                 return Results.LocalRedirect(SignInLinks.ConfirmPath + "?error=" + (outcome == SignInLinkOutcome.OtherBrowser ? "browser" : "invalid"));
             }
             http.Response.Cookies.Delete(SignInLinkCookie, new CookieOptions { Path = "/account/sign-in-link" });
             // The link is the first factor: a second factor that is set up is still asked.
             return Results.LocalRedirect(await SignInFlow.AfterFirstFactorAsync(http, user, "sign-in link", "/"));
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("login.link-failed").RequireRateLimiting(RateLimiting.AuthPolicy);
+    }
+
+    /// <summary>The ticket of the second step expired or is missing: audited as a failure of <paramref name="action"/>, back to the sign-in.</summary>
+    private static async Task<IResult> ExpiredAsync(HttpContext http, string action)
+    {
+        await http.RequestServices.GetRequiredService<IAuditLog>().WriteAsync(new AuditEvent
+        {
+            Actor = "?", Action = action, Success = false, Details = "no pending sign-in (the second step expired after 10 minutes or was not started)",
+        });
+        return Results.LocalRedirect("/account/login?error=expired");
     }
 
     public const string SignInLinkPath = "/account/sign-in-link";
