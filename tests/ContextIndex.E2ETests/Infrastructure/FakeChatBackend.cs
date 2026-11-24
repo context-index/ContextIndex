@@ -19,6 +19,12 @@ public sealed partial class FakeChatBackend : IChatBackend
     public const string Thinker = "fake:thinker";
     public string Provider => "fake";
 
+    /// <summary>
+    /// Set by a test that checks the thinking phase: <c>fake:thinker</c> stays in it (the reasoning so far is shown) until the task completes,
+    /// so the test sees the phase however slowly the page renders on a busy machine (after 30 s without release the answer fails).
+    /// </summary>
+    public TaskCompletionSource? HoldThinking { get; set; }
+
     public Task<IReadOnlyList<ChatModelOption>> ListModelsAsync(ChatSettings settings, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<ChatModelOption>>(
         [
@@ -44,8 +50,11 @@ public sealed partial class FakeChatBackend : IChatBackend
             if (request.Thinking == true)
                 pieces.AddRange(["<think>", "First I read the project data. ", "Then I count what was asked. ", "Done thinking.", "</think>\n\n"]);
             pieces.Add(data.Success ? $"According to the project data: {data.Groups["text"].Value.Split('\n')[0].Trim()} [{data.Groups["id"].Value}]." : "A short answer from model knowledge.");
+            var hold = HoldThinking;
             foreach (var piece in pieces)
             {
+                if (piece.StartsWith("</think>", StringComparison.Ordinal) && hold is not null)
+                    await hold.Task.WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
                 await Task.Delay(request.Thinking == true ? 250 : 15, cancellationToken);
                 stats.CompletionTokens++;
                 yield return piece;
