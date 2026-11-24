@@ -42,6 +42,9 @@ public sealed class FakeNuGetFeed : HttpMessageHandler
         Package = stream.ToArray();
     }
 
+    /// <summary>A feed that serves <paramref name="package"/> (the real redistributable from the NuGet cache in the opt-in hardware test).</summary>
+    public FakeNuGetFeed(byte[] package) => Package = package;
+
     public byte[] Package { get; }
     public string Sha512 => Convert.ToBase64String(SHA512.HashData(Package));
     /// <summary>Serve a package that differs from the catalog's hash.</summary>
@@ -279,5 +282,84 @@ public sealed class DirectMlRedistributableTests(DirectMlRedistributableTests.Fi
         DirectMlRedistributable.ApplyPendingRemoval(data);
         Assert.False(Directory.Exists(directory));
         Assert.False(File.Exists(Path.Combine(DirectMlRedistributable.Root(data), "remove-pending")));
+    }
+}
+
+/// <summary>
+/// The real redistributable on real hardware (opt-in: <c>CONTEXTINDEX_TEST_DIRECTML_REDIST=1</c>, a DirectML build on Windows, the package in the
+/// NuGet cache, nothing DirectML-related loaded before; run this class alone): installed through the API from a feed that serves the cached
+/// microsoft.ai.directml.1.15.4.nupkg, it is loaded from the data directory instead of Windows' own DirectML and a GPU session works with it.
+/// </summary>
+public sealed class DirectMlRedistributableHardwareTests : IAsyncLifetime
+{
+    private static readonly string Cached = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages", "microsoft.ai.directml",
+        "1.15.4", "microsoft.ai.directml.1.15.4.nupkg");
+
+    private sealed class Factory(byte[] package) : WebTestFactory
+    {
+        public FakeNuGetFeed Feed { get; } = new(package);
+
+        protected override IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?> { ["ContextIndex:Embeddings:DirectMlFeed"] = FakeNuGetFeed.Index };
+
+        protected override void ConfigureTestServices(IServiceCollection services)
+        {
+            base.ConfigureTestServices(services);
+            services.RemoveAll<IEmbeddingGpuDetector>();
+            services.AddSingleton<IEmbeddingGpuDetector, OutdatedDirectMlDetector>();
+            services.AddHttpClient(DirectMlRedistributableService.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Feed);
+        }
+    }
+
+    private Factory? factory;
+
+    public ValueTask InitializeAsync()
+    {
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_DIRECTML_REDIST") == "1" && File.Exists(Cached)) factory = new Factory(File.ReadAllBytes(Cached));
+        return ValueTask.CompletedTask;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (factory is not null) await factory.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task The_installed_redistributable_is_loaded_from_the_data_directory_and_runs_a_gpu_session()
+    {
+        Assert.SkipUnless(factory is not null, "Set CONTEXTINDEX_TEST_DIRECTML_REDIST=1 (the package must be in the NuGet cache).");
+        Assert.SkipUnless(OperatingSystem.IsWindows() && EmbeddingGpuSupport.DirectMlProvider, "Needs a DirectML build on Windows.");
+        Assert.SkipWhen(DirectMlRuntime.LoadedPath() is not null, "DirectML is loaded already in this process: run this class alone.");
+        var ct = TestContext.Current.CancellationToken;
+        await factory!.EnsureAdminAsync();
+        var admin = await factory.LoginAsync("admin", WebTestFactory.AdminPassword);
+        using var download = await admin.PostAsync("/api/v1/admin/embedding-hardware/directml/download", null, ct);
+        var body = await download.Content.ReadAsStringAsync(ct);
+        Assert.True(download.IsSuccessStatusCode, body);
+        var license = JsonDocument.Parse(body).RootElement;
+        Assert.Contains("MICROSOFT DIRECTX MACHINE LEARNING", license.GetProperty("licenseText").GetString(), StringComparison.Ordinal);
+        Assert.Equal(DirectMlRuntime.PackageSha512, license.GetProperty("packageSha512").GetString());
+        using var install = await admin.PostAsJsonAsync("/api/v1/admin/embedding-hardware/directml/install",
+            new { licenseAccepted = true, licenseSha256 = license.GetProperty("licenseSha256").GetString() }, ct);
+        body = await install.Content.ReadAsStringAsync(ct);
+        Assert.True(install.IsSuccessStatusCode, body);
+        Assert.False(JsonDocument.Parse(body).RootElement.GetProperty("restartRequired").GetBoolean(), body);
+
+        var installed = Path.Combine(DirectMlRedistributable.VersionDirectory(factory.DataDirectory), DirectMlRuntime.FileName);
+        Assert.Equal(Path.GetFullPath(installed), Path.GetFullPath(DirectMlRuntime.LoadedPath()!), ignoreCase: true);
+        var library = DirectMlRuntime.Current(installed);
+        Assert.Equal((DirectMlSource.Installed, "1.15.4", true), (library.Source, library.Version, library.Sufficient));
+
+        // ONNX Runtime now creates its DirectML device with this DLL: the fp16 model runs on the GPU.
+        var dir = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_FP16_MODEL_DIR");
+        Assert.SkipWhen(dir is null || !File.Exists(Path.Combine(dir, "model.onnx")), "Set CONTEXTINDEX_TEST_FP16_MODEL_DIR to check a GPU session.");
+        var profile = ModelCatalog.CreateDefaultProfile();
+        profile.Model = Path.GetFileName(dir!);
+        using var provider = new OnnxEmbeddingProvider(profile, Path.GetDirectoryName(dir)!, OnnxEmbeddingProvider.DefaultParallelism,
+            new ContextIndex.Infrastructure.Configuration.EmbeddingOptions { Acceleration = ContextIndex.Infrastructure.Configuration.EmbeddingAcceleration.DirectML });
+        var vectors = await provider.EmbedAsync(["Bestellungen werden nachts archiviert.", "Orders are archived at night."], ContextIndex.Core.Plugins.EmbeddingPurpose.Passage, ct);
+        Assert.Equal(2, vectors.Count);
+        Assert.True(provider.UsesGpu, provider.ExecutionStatus);
+        TestContext.Current.TestOutputHelper?.WriteLine($"{provider.ExecutionStatus}; DirectML loaded from {DirectMlRuntime.LoadedPath()}");
+        Assert.Equal(Path.GetFullPath(installed), Path.GetFullPath(DirectMlRuntime.LoadedPath()!), ignoreCase: true);
     }
 }
