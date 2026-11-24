@@ -81,8 +81,8 @@ namespace ContextIndex.Showcase
         public IReadOnlyList<string>? ChatModels { get; init; }
         /// <summary>Docs scenario steps (setup, models); null: all.</summary>
         public IReadOnlySet<string>? DocsSteps { get; init; }
-        /// <summary>Visual style of the documentation screenshots (templates/docs/styles.css): classic (default), aurora, studio, spotlight.</summary>
-        public string DocsStyle { get; init; } = "classic";
+        /// <summary>Visual style of the documentation screenshots (templates/docs/styles.css): aurora (default, the published look), classic, studio, spotlight.</summary>
+        public string DocsStyle { get; init; } = "aurora";
         /// <summary>Screenshot names (prefixes) whose small marked controls get zoomed close-ups under the window (not classic).</summary>
         public IReadOnlyList<string>? DocsInsets { get; init; }
         /// <summary>Image format of the documentation screenshots: webp (default, quality 0.80) or png (lossless, for reviews).</summary>

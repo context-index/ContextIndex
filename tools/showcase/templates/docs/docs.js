@@ -5,8 +5,8 @@ import { placeMarkers, validateMarkers } from "./markers.js";
 // text run and control ("obstacles"). The composer screenshots #stage at 2x once body[data-ready] is set.
 const params = new URLSearchParams(location.search);
 const key = params.get("key");
-// The visual style (styles.css): classic (default), aurora, studio or spotlight. The marker geometry is the same in every style.
-const style = params.get("style") || "classic";
+// The visual style (styles.css): aurora (default, the published look), classic, studio or spotlight. The marker geometry is the same in every style.
+const style = params.get("style") || "aurora";
 const modern = style !== "classic";
 // Zoomed close-ups of the small marked controls of a page view, in a strip under the window (aurora, studio, spotlight).
 const wantInsets = modern && params.get("insets") === "1";
