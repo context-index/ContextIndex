@@ -34,6 +34,8 @@ public static class ContextIndexClaims
     public const string AuthMethod = "contextindex:auth_method";
     /// <summary>When an external (OIDC) sign-in happened (Unix seconds): the session ends after the configured absolute lifetime.</summary>
     public const string ExternalAuthenticatedAt = "contextindex:external_auth_at";
+    /// <summary>When the session signed in (Unix seconds): changes of sign-in methods shortly after a sign-in need no new confirmation.</summary>
+    public const string AuthenticatedAt = "contextindex:auth_at";
 }
 
 public enum AccessLevel { None = 0, Read = 1, Manage = 2 }

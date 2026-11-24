@@ -73,6 +73,7 @@ public static class NavCatalog
         new("Administration",
         [
             new("NavUsersAccess", "/admin/users", Icons.Users, AdminOnly: true),
+            new("NavSignInMethods", "/admin/sign-in", Icons.Fingerprint, AdminOnly: true),
             new("NavSecurityAudit", "/admin/audit", Icons.Shield, AdminOnly: true),
             new("Diagnostics", "/admin/diagnostics", Icons.Pulse, AdminOnly: true),
             new("NavMonitoringSettings", "/admin/monitoring", Icons.Bell, AdminOnly: true),

@@ -4916,4 +4916,230 @@
   <data name="MailResetReason" xml:space="preserve"><value>Λαμβάνετε αυτό το email επειδή ζητήθηκε επαναφορά κωδικού πρόσβασης για τον λογαριασμό σας. Τα email ασφαλείας δεν μπορούν να απενεργοποιηθούν.</value></data>
   <data name="SetupTokenAccepted" xml:space="preserve"><value>Το token ρύθμισης έγινε δεκτό σε αυτό το πρόγραμμα περιήγησης: μπορείτε να αφήσετε το πεδίο κενό.</value></data>
   <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Επιβεβαίωση με τον κωδικό πρόσβασής σας</value></data>
+  <data name="NavSignInMethods" xml:space="preserve"><value>Μέθοδοι σύνδεσης</value></data>
+  <data name="LoginSecondStepExpired" xml:space="preserve"><value>Η σύνδεση διήρκεσε πολύ. Συνδεθείτε ξανά.</value></data>
+  <data name="LoginSecondStepThrottled" xml:space="preserve"><value>Πάρα πολλοί λανθασμένοι κωδικοί. Περιμένετε 15 λεπτά και συνδεθείτε ξανά.</value></data>
+  <data name="SignInKindPasskey" xml:space="preserve"><value>Κλειδί πρόσβασης</value></data>
+  <data name="SignInKindAuthenticator" xml:space="preserve"><value>Εφαρμογή ελέγχου ταυτότητας</value></data>
+  <data name="SignInKindEmail" xml:space="preserve"><value>Κωδικός μέσω email</value></data>
+  <data name="SignInKindSms" xml:space="preserve"><value>Κωδικός μέσω SMS</value></data>
+  <data name="SignInMethodName" xml:space="preserve"><value>Όνομα (προαιρετικά)</value></data>
+  <data name="SignInManagedByProvider" xml:space="preserve"><value>Τη σύνδεσή σας τη διαχειρίζεται ο πάροχος ταυτότητάς σας. Ρυθμίστε εκεί κλειδιά πρόσβασης ή επαλήθευση σε δύο βήματα.</value></data>
+  <data name="TwoFactorTitle" xml:space="preserve"><value>Επαλήθευση σε δύο βήματα</value></data>
+  <data name="TwoFactorIntro" xml:space="preserve"><value>Ο κωδικός πρόσβασης για {0} ήταν σωστός. Επιβεβαιώστε τη σύνδεση με τον δεύτερο παράγοντα.</value></data>
+  <data name="TwoFactorUsePasskey" xml:space="preserve"><value>Χρήση κλειδιού πρόσβασης</value></data>
+  <data name="TwoFactorAuthenticatorCode" xml:space="preserve"><value>Κωδικός από την εφαρμογή ελέγχου ταυτότητας</value></data>
+  <data name="TwoFactorAuthenticatorHelp" xml:space="preserve"><value>6 ψηφία· η εφαρμογή εμφανίζει νέο κωδικό κάθε 30 δευτερόλεπτα.</value></data>
+  <data name="TwoFactorReceivedCode" xml:space="preserve"><value>Κωδικός</value></data>
+  <data name="TwoFactorReceivedHelp" xml:space="preserve"><value>6 ψηφία, ισχύει για {0, plural, one {# λεπτό} other {# λεπτά}}, μία φορά.</value></data>
+  <data name="TwoFactorRecoveryHelp" xml:space="preserve"><value>Ένας από τους κωδικούς ανάκτησης που αποθηκεύσατε (xxxxx-xxxxx). Κάθε κωδικός ισχύει μία φορά.</value></data>
+  <data name="TwoFactorRemember" xml:space="preserve"><value>Απομνημόνευση αυτής της συσκευής για {0, plural, one {# ημέρα} other {# ημέρες}}</value></data>
+  <data name="TwoFactorVerify" xml:space="preserve"><value>Επαλήθευση</value></data>
+  <data name="TwoFactorResend" xml:space="preserve"><value>Αποστολή νέου κωδικού</value></data>
+  <data name="TwoFactorSendEmail" xml:space="preserve"><value>Αποστολή κωδικού στο {0}</value></data>
+  <data name="TwoFactorSendSms" xml:space="preserve"><value>Αποστολή κωδικού μέσω SMS στο {0}</value></data>
+  <data name="TwoFactorEmailSent" xml:space="preserve"><value>Στάλθηκε κωδικός στο {0}.</value></data>
+  <data name="TwoFactorSmsSent" xml:space="preserve"><value>Στάλθηκε κωδικός μέσω SMS στο {0}.</value></data>
+  <data name="TwoFactorOtherWays" xml:space="preserve"><value>Άλλοι τρόποι επιβεβαίωσης</value></data>
+  <data name="TwoFactorWayAuthenticator" xml:space="preserve"><value>Κωδικός από την εφαρμογή ελέγχου ταυτότητας</value></data>
+  <data name="TwoFactorWayEmail" xml:space="preserve"><value>Κωδικός μέσω email στο {0}</value></data>
+  <data name="TwoFactorWaySms" xml:space="preserve"><value>Κωδικός μέσω SMS στο {0}</value></data>
+  <data name="TwoFactorWayRecoveryCode" xml:space="preserve"><value>Χρήση κωδικού ανάκτησης</value></data>
+  <data name="TwoFactorNotYou" xml:space="preserve"><value>Δεν είστε εσείς;</value></data>
+  <data name="TwoFactorCancel" xml:space="preserve"><value>Σύνδεση με άλλον λογαριασμό</value></data>
+  <data name="TwoFactorInvalid" xml:space="preserve"><value>Ο κωδικός δεν είναι έγκυρος. Ελέγξτε τον και δοκιμάστε ξανά.</value></data>
+  <data name="TwoFactorUnavailable" xml:space="preserve"><value>Αυτή η μέθοδος δεν μπορεί να χρησιμοποιηθεί αυτή τη στιγμή. Επιλέξτε άλλη ή χρησιμοποιήστε κωδικό ανάκτησης.</value></data>
+  <data name="TwoFactorTooSoon" xml:space="preserve"><value>Μόλις στάλθηκε κωδικός. Περιμένετε {0, plural, one {# δευτερόλεπτο} other {# δευτερόλεπτα}} πριν ζητήσετε άλλον.</value></data>
+  <data name="TwoFactorTooMany" xml:space="preserve"><value>Στάλθηκαν πάρα πολλοί κωδικοί. Δοκιμάστε ξανά σε {0, plural, one {# λεπτό} other {# λεπτά}} ή επιλέξτε άλλη μέθοδο.</value></data>
+  <data name="TwoFactorSendFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποστολή του κωδικού. Επιλέξτε άλλη μέθοδο ή χρησιμοποιήστε κωδικό ανάκτησης.</value></data>
+  <data name="PasskeyCancelled" xml:space="preserve"><value>Το παράθυρο του κλειδιού πρόσβασης έκλεισε. Δοκιμάστε ξανά όταν είστε έτοιμοι.</value></data>
+  <data name="PasskeyFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η επαλήθευση του κλειδιού πρόσβασης. Δοκιμάστε ξανά ή επιλέξτε άλλη μέθοδο.</value></data>
+  <data name="PasskeyUnsupportedBrowser" xml:space="preserve"><value>Αυτό το πρόγραμμα περιήγησης δεν υποστηρίζει κλειδιά πρόσβασης.</value></data>
+  <data name="TwoFactorSetupTitle" xml:space="preserve"><value>Ρύθμιση επαλήθευσης σε δύο βήματα</value></data>
+  <data name="TwoFactorSetupIntro" xml:space="preserve"><value>Ένας διαχειριστής απαιτεί δεύτερο παράγοντα για τον λογαριασμό σας. Ρυθμίστε έναν για να συνεχίσετε.</value></data>
+  <data name="TwoFactorSetupDone" xml:space="preserve"><value>Ο λογαριασμός σας έχει τον απαιτούμενο δεύτερο παράγοντα.</value></data>
+  <data name="TwoFactorSetupAdded" xml:space="preserve"><value>Ο δεύτερος παράγοντας προστέθηκε. Από εδώ και πέρα θα ζητείται μετά τον κωδικό πρόσβασης.</value></data>
+  <data name="TwoFactorSetupSignOutHint" xml:space="preserve"><value>Μπορείτε να συνεχίσετε μόνο αφού ρυθμίσετε δεύτερο παράγοντα.</value></data>
+  <data name="AuthenticatorStepInstall" xml:space="preserve"><value>Εγκαταστήστε μια εφαρμογή ελέγχου ταυτότητας στο τηλέφωνό σας (για παράδειγμα Microsoft Authenticator, Google Authenticator, Aegis ή έναν διαχειριστή κωδικών πρόσβασης).</value></data>
+  <data name="AuthenticatorStepScan" xml:space="preserve"><value>Σαρώστε τον κωδικό QR με την εφαρμογή ή εισαγάγετε το κλειδί χειροκίνητα.</value></data>
+  <data name="AuthenticatorStepCode" xml:space="preserve"><value>Εισαγάγετε τον 6ψήφιο κωδικό που εμφανίζει η εφαρμογή για επιβεβαίωση.</value></data>
+  <data name="AuthenticatorQrLabel" xml:space="preserve"><value>Κωδικός QR του νέου κλειδιού ελέγχου ταυτότητας</value></data>
+  <data name="AuthenticatorManualKey" xml:space="preserve"><value>Κλειδί για χειροκίνητη εισαγωγή</value></data>
+  <data name="AuthenticatorManualDetails" xml:space="preserve"><value>Βάσει χρόνου, 6 ψηφία, κάθε 30 δευτερόλεπτα (SHA-1).</value></data>
+  <data name="AuthenticatorNamePlaceholder" xml:space="preserve"><value>π.χ. Τηλέφωνο</value></data>
+  <data name="AuthenticatorConfirm" xml:space="preserve"><value>Επιβεβαίωση και προσθήκη</value></data>
+  <data name="AuthenticatorAdd" xml:space="preserve"><value>Προσθήκη εφαρμογής ελέγχου ταυτότητας</value></data>
+  <data name="AuthenticatorAdded" xml:space="preserve"><value>Η εφαρμογή ελέγχου ταυτότητας προστέθηκε.</value></data>
+  <data name="SecuritySection" xml:space="preserve"><value>Ασφάλεια</value></data>
+  <data name="SecuritySectionHint" xml:space="preserve"><value>Κλειδιά πρόσβασης και δεύτεροι παράγοντες του λογαριασμού σας. Ο δεύτερος παράγοντας ζητείται μετά τον κωδικό πρόσβασης· οι κωδικοί ανάκτησης λειτουργούν πάντα στη θέση του.</value></data>
+  <data name="SecurityRequiredEveryone" xml:space="preserve"><value>Ένας διαχειριστής απαιτεί δεύτερο παράγοντα για κάθε λογαριασμό.</value></data>
+  <data name="SecurityRequiredAdministrators" xml:space="preserve"><value>Ένας διαχειριστής απαιτεί δεύτερο παράγοντα για τους διαχειριστές (το SMS δεν μετράει).</value></data>
+  <data name="SecurityTwoStepOn" xml:space="preserve"><value>Η επαλήθευση σε δύο βήματα είναι ενεργή: ζητείται δεύτερος παράγοντας μετά τον κωδικό πρόσβασης.</value></data>
+  <data name="SecurityTwoStepOff" xml:space="preserve"><value>Η επαλήθευση σε δύο βήματα είναι ανενεργή: συνδέεστε μόνο με τον κωδικό πρόσβασης.</value></data>
+  <data name="SecurityConfirmIntro" xml:space="preserve"><value>Επιβεβαιώστε την ταυτότητά σας για να προσθέσετε, να μετονομάσετε ή να αφαιρέσετε μεθόδους σύνδεσης.</value></data>
+  <data name="SecurityConfirm" xml:space="preserve"><value>Επιβεβαίωση</value></data>
+  <data name="SecurityConfirmedUntil" xml:space="preserve"><value>Η ταυτότητα επιβεβαιώθηκε: οι αλλαγές είναι δυνατές έως {0}.</value></data>
+  <data name="SecurityNoMethods" xml:space="preserve"><value>Δεν υπάρχουν ακόμη κλειδιά πρόσβασης ή δεύτεροι παράγοντες.</value></data>
+  <data name="SecurityAdded" xml:space="preserve"><value>προστέθηκε: {0}</value></data>
+  <data name="SecurityLastUsed" xml:space="preserve"><value>τελευταία χρήση: {0}</value></data>
+  <data name="SecurityRename" xml:space="preserve"><value>Μετονομασία</value></data>
+  <data name="SecurityRenameNamed" xml:space="preserve"><value>Μετονομασία {0}</value></data>
+  <data name="SecurityRenamed" xml:space="preserve"><value>Η μέθοδος σύνδεσης μετονομάστηκε.</value></data>
+  <data name="SecurityRemove" xml:space="preserve"><value>Αφαίρεση</value></data>
+  <data name="SecurityRemoveNamed" xml:space="preserve"><value>Αφαίρεση {0}</value></data>
+  <data name="SecurityRemoveConfirm" xml:space="preserve"><value>Αφαίρεση του {0}; Η μέθοδος δεν θα μπορεί πλέον να χρησιμοποιηθεί για σύνδεση. Οι απομνημονευμένες συσκευές θα ζητήσουν ξανά δεύτερο παράγοντα.</value></data>
+  <data name="SecurityRemoved" xml:space="preserve"><value>Η μέθοδος σύνδεσης αφαιρέθηκε.</value></data>
+  <data name="SecurityRememberedDevices" xml:space="preserve"><value>Οι συσκευές που επιλέξατε να απομνημονευτούν παραλείπουν το δεύτερο βήμα για έως {0, plural, one {# ημέρα} other {# ημέρες}}.</value></data>
+  <data name="SecurityForgetDevices" xml:space="preserve"><value>Κατάργηση απομνημονευμένων συσκευών</value></data>
+  <data name="SecurityDevicesForgotten" xml:space="preserve"><value>Όλες οι απομνημονευμένες συσκευές ζητούν ξανά δεύτερο παράγοντα.</value></data>
+  <data name="SignInMethodsColumn" xml:space="preserve"><value>Μέθοδοι σύνδεσης</value></data>
+  <data name="SignInMethodsAtProvider" xml:space="preserve"><value>Στον πάροχο ταυτότητας</value></data>
+  <data name="SignInMethodsPasswordOnly" xml:space="preserve"><value>Μόνο κωδικός πρόσβασης</value></data>
+  <data name="ResetSignInMethods" xml:space="preserve"><value>Επαναφορά μεθόδων σύνδεσης</value></data>
+  <data name="ResetSignInMethodsFor" xml:space="preserve"><value>Επαναφορά μεθόδων σύνδεσης του {0}</value></data>
+  <data name="ResetSignInMethodsConfirm" xml:space="preserve"><value>Αφαίρεση όλων των κλειδιών πρόσβασης και δεύτερων παραγόντων του {0}; Οι συνεδρίες του λήγουν· στην επόμενη σύνδεση αποθηκεύει νέους κωδικούς ανάκτησης και ρυθμίζει ξανά δεύτερο παράγοντα, αν απαιτείται.</value></data>
+  <data name="SignInMethodsReset" xml:space="preserve"><value>Οι μέθοδοι σύνδεσης του {0} επαναφέρθηκαν.</value></data>
+  <data name="SignInPolicySubtitle" xml:space="preserve"><value>Επαλήθευση σε δύο βήματα, κλειδιά πρόσβασης και σύνδεσμοι σύνδεσης για τοπικούς λογαριασμούς.</value></data>
+  <data name="SignInPolicyRequirement" xml:space="preserve"><value>Ποιος χρειάζεται δεύτερο παράγοντα</value></data>
+  <data name="SignInPolicyRequirementHint" xml:space="preserve"><value>Οι λογαριασμοί χωρίς τον απαιτούμενο δεύτερο παράγοντα ρυθμίζουν έναν στην επόμενη σύνδεσή τους.</value></data>
+  <data name="SignInRequirementOptional" xml:space="preserve"><value>Προαιρετικό</value></data>
+  <data name="SignInRequirementOptionalHint" xml:space="preserve"><value>Αποφασίζουν οι χρήστες. Ένας δεύτερος παράγοντας που έχουν ρυθμίσει ζητείται πάντα.</value></data>
+  <data name="SignInRequirementAdministrators" xml:space="preserve"><value>Διαχειριστές</value></data>
+  <data name="SignInRequirementAdministratorsHint" xml:space="preserve"><value>Οι διαχειριστές πρέπει να χρησιμοποιούν δεύτερο παράγοντα εκτός από SMS.</value></data>
+  <data name="SignInRequirementEveryone" xml:space="preserve"><value>Όλοι</value></data>
+  <data name="SignInRequirementEveryoneHint" xml:space="preserve"><value>Κάθε τοπικός λογαριασμός πρέπει να χρησιμοποιεί δεύτερο παράγοντα.</value></data>
+  <data name="SignInPolicyRememberDays" xml:space="preserve"><value>Απομνημόνευση συσκευών (ημέρες)</value></data>
+  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>Το 0 απενεργοποιεί την "Απομνημόνευση αυτής της συσκευής". Έως 90 ημέρες.</value></data>
+  <data name="SignInPolicyCoverage" xml:space="preserve"><value>Τοπικοί λογαριασμοί με δεύτερο παράγοντα: {0} από {1}.</value></data>
+  <data name="SignInPolicyScope" xml:space="preserve"><value>Ισχύει μόνο για τοπικούς λογαριασμούς. Οι λογαριασμοί του παρόχου ταυτότητας συνδέονται εκεί· τα κλειδιά API και τα tokens OAuth των πελατών MCP δεν επηρεάζονται.</value></data>
+  <data name="SignInPolicyMethods" xml:space="preserve"><value>Επιτρεπόμενες μέθοδοι</value></data>
+  <data name="SignInPolicyMethodsHint" xml:space="preserve"><value>Μέθοδοι που μπορούν να ρυθμίσουν και να χρησιμοποιήσουν οι χρήστες. Οι κωδικοί ανάκτησης γίνονται πάντα δεκτοί αντί για δεύτερο παράγοντα.</value></data>
+  <data name="SignInPolicyAuthenticatorHint" xml:space="preserve"><value>Κωδικοί από εφαρμογή στο τηλέφωνο (TOTP). Λειτουργεί εκτός σύνδεσης.</value></data>
+  <data name="SignInPolicyPasskeysHint" xml:space="preserve"><value>Σύνδεση ανθεκτική στο phishing με το κλείδωμα οθόνης της συσκευής ή ένα κλειδί ασφαλείας. Απαιτεί HTTPS ή localhost.</value></data>
+  <data name="SignInPolicyEmailHint" xml:space="preserve"><value>6ψήφιοι κωδικοί μέσω email, ισχύουν 10 λεπτά.</value></data>
+  <data name="SignInPolicyEmailUnavailable" xml:space="preserve"><value>Απαιτεί λειτουργικό email (ρυθμισμένο και δοκιμασμένο στις Ειδοποιήσεις).</value></data>
+  <data name="SignInPolicySmsHint" xml:space="preserve"><value>Ο πιο αδύναμος παράγοντας (SIM swapping, υποκλοπή). Ποτέ ο μοναδικός δεύτερος παράγοντας των διαχειριστών.</value></data>
+  <data name="SignInPolicyLinks" xml:space="preserve"><value>Σύνδεσμοι σύνδεσης μέσω email</value></data>
+  <data name="SignInPolicyLinksHint" xml:space="preserve"><value>Σύνδεση χωρίς κωδικό πρόσβασης με σύνδεσμο μίας χρήσης (15 λεπτά) που λειτουργεί μόνο στο πρόγραμμα περιήγησης που τον ζήτησε.</value></data>
+  <data name="SignInPolicyLinksUnavailable" xml:space="preserve"><value>Απαιτεί λειτουργικό email και δημόσια διεύθυνση αυτού του διακομιστή.</value></data>
+  <data name="SignInPolicySaved" xml:space="preserve"><value>Η πολιτική σύνδεσης αποθηκεύτηκε.</value></data>
+  <data name="Svc_SignInLocalOnly" xml:space="preserve"><value>Τις μεθόδους σύνδεσης αυτού του λογαριασμού τις διαχειρίζεται ο πάροχος ταυτότητάς του.</value></data>
+  <data name="Svc_SignInConfirmIdentity" xml:space="preserve"><value>Επιβεβαιώστε πρώτα την ταυτότητά σας με τον τρέχοντα κωδικό πρόσβασης ή ένα κλειδί πρόσβασης.</value></data>
+  <data name="Svc_SignInMethodNotAllowed" xml:space="preserve"><value>Αυτή η μέθοδος σύνδεσης δεν επιτρέπεται από διαχειριστή.</value></data>
+  <data name="Svc_SignInSetupExpired" xml:space="preserve"><value>Η ρύθμιση έληξε. Ξεκινήστε ξανά.</value></data>
+  <data name="Svc_SignInCodeInvalid" xml:space="preserve"><value>Ο κωδικός δεν είναι έγκυρος. Ελέγξτε τον και δοκιμάστε ξανά.</value></data>
+  <data name="Svc_SignInCodeThrottled" xml:space="preserve"><value>Πάρα πολλοί λανθασμένοι κωδικοί. Δοκιμάστε ξανά σε 15 λεπτά.</value></data>
+  <data name="Svc_SignInNameInvalid" xml:space="preserve"><value>Εισαγάγετε όνομα 1-64 χαρακτήρων.</value></data>
+  <data name="Svc_SignInMethodNotFound" xml:space="preserve"><value>Η μέθοδος σύνδεσης δεν βρέθηκε.</value></data>
+  <data name="Svc_SignInTooMany" xml:space="preserve"><value>Μπορούν να ρυθμιστούν έως {0} μέθοδοι αυτού του τύπου.</value></data>
+  <data name="Svc_SignInLastRequiredFactor" xml:space="preserve"><value>Ο λογαριασμός σας απαιτεί δεύτερο παράγοντα: προσθέστε άλλον πριν αφαιρέσετε αυτόν.</value></data>
+  <data name="Svc_SignInAdminSmsNotAlone" xml:space="preserve"><value>Οι διαχειριστές χρειάζονται και άλλον δεύτερο παράγοντα εκτός από SMS (εφαρμογή ελέγχου ταυτότητας, κλειδί πρόσβασης ή κωδικό μέσω email).</value></data>
+  <data name="Svc_SignInAlreadySetUp" xml:space="preserve"><value>Αυτή η διεύθυνση ή ο αριθμός έχει ήδη ρυθμιστεί.</value></data>
+  <data name="Svc_SignInEmailUnavailable" xml:space="preserve"><value>Το email δεν λειτουργεί σε αυτόν τον διακομιστή, οπότε δεν μπορούν να σταλούν κωδικοί μέσω email.</value></data>
+  <data name="Svc_SignInNoEmailAddress" xml:space="preserve"><value>Ο λογαριασμός σας δεν έχει διεύθυνση email· ζητήστε από διαχειριστή να προσθέσει μία.</value></data>
+  <data name="Svc_SignInSmsUnavailable" xml:space="preserve"><value>Το SMS δεν έχει ρυθμιστεί σε αυτόν τον διακομιστή.</value></data>
+  <data name="Svc_SignInPhoneInvalid" xml:space="preserve"><value>Εισαγάγετε τον αριθμό τηλεφώνου σε διεθνή μορφή, π.χ. +41 79 123 45 67.</value></data>
+  <data name="Svc_SignInCodeTooSoon" xml:space="preserve"><value>Μόλις στάλθηκε κωδικός. Περιμένετε {0} δευτερόλεπτα πριν ζητήσετε άλλον.</value></data>
+  <data name="Svc_SignInCodeTooMany" xml:space="preserve"><value>Στάλθηκαν πάρα πολλοί κωδικοί. Δοκιμάστε ξανά σε {0} λεπτά.</value></data>
+  <data name="Svc_SignInCodeSendFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποστολή του κωδικού: {0}</value></data>
+  <data name="Svc_SignInPasskeyFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η επαλήθευση του κλειδιού πρόσβασης.</value></data>
+  <data name="Svc_SignInRequirementInvalid" xml:space="preserve"><value>Επιλέξτε ποιος χρειάζεται δεύτερο παράγοντα: κανείς, οι διαχειριστές ή όλοι.</value></data>
+  <data name="Svc_SignInRequirementNeedsMethod" xml:space="preserve"><value>Επιτρέψτε τουλάχιστον έναν δεύτερο παράγοντα για να μπορείτε να τον απαιτήσετε.</value></data>
+  <data name="Svc_SignInSmsNotAlone" xml:space="preserve"><value>Το SMS δεν μπορεί να είναι ο μοναδικός επιτρεπόμενος δεύτερος παράγοντας: επιτρέψτε επίσης εφαρμογές ελέγχου ταυτότητας, κλειδιά πρόσβασης ή κωδικούς μέσω email.</value></data>
+  <data name="Svc_SmsProviderInvalid" xml:space="preserve"><value>Επιλέξτε κανέναν πάροχο, Twilio ή πύλη HTTP.</value></data>
+  <data name="Svc_SmsTwilioAccountInvalid" xml:space="preserve"><value>Εισαγάγετε το SID του λογαριασμού Twilio (ξεκινά με AC).</value></data>
+  <data name="Svc_SmsTwilioFromInvalid" xml:space="preserve"><value>Εισαγάγετε τον αποστολέα ως αριθμό τηλεφώνου σε διεθνή μορφή ή ως SID υπηρεσίας μηνυμάτων (MG…).</value></data>
+  <data name="Svc_SmsHttpUrlInvalid" xml:space="preserve"><value>Εισαγάγετε απόλυτη διεύθυνση URL https χωρίς όνομα χρήστη ή κωδικό πρόσβασης (http μόνο για αυτόν τον υπολογιστή).</value></data>
+  <data name="Svc_SmsHttpHeaderInvalid" xml:space="preserve"><value>Το όνομα της κεφαλίδας μπορεί να περιέχει μόνο γράμματα, ψηφία, '-' και '_'.</value></data>
+  <data name="Svc_SmsHttpNeedsPlaceholders" xml:space="preserve"><value>Η διεύθυνση URL ή το σώμα πρέπει να περιέχει και τα δύο σύμβολα κράτησης θέσης: τον αριθμό τηλεφώνου και το κείμενο.</value></data>
+  <data name="Svc_SmsSecretInvalid" xml:space="preserve"><value>Το μυστικό δεν πρέπει να περιέχει αλλαγές γραμμής ή χαρακτήρες ελέγχου.</value></data>
+  <data name="Svc_SmsTestFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποστολή του δοκιμαστικού SMS: {0}</value></data>
+  <data name="SignInWithPasskey" xml:space="preserve"><value>Σύνδεση με κλειδί πρόσβασης</value></data>
+  <data name="PasskeySignInFailed" xml:space="preserve"><value>Το κλειδί πρόσβασης δεν σας συνέδεσε. Ίσως ανήκει σε άλλον διακομιστή ή λογαριασμό ή έχει αφαιρεθεί. Συνδεθείτε με τον κωδικό πρόσβασης.</value></data>
+  <data name="PasskeyUseLocalhost" xml:space="preserve"><value>Τα κλειδιά πρόσβασης δεν λειτουργούν με διεύθυνση IP. Ανοίξτε το ContextIndex στη διεύθυνση {0} για να τα χρησιμοποιήσετε.</value></data>
+  <data name="PasskeyNeedsHostName" xml:space="preserve"><value>Τα κλειδιά πρόσβασης χρειάζονται όνομα κεντρικού υπολογιστή, όχι διεύθυνση IP. Ανοίξτε το ContextIndex με το όνομα τομέα του μέσω HTTPS.</value></data>
+  <data name="PasskeyWrongHost" xml:space="preserve"><value>Τα κλειδιά πρόσβασης αυτού του διακομιστή ανήκουν στο {0}. Ανοίξτε το ContextIndex σε αυτή τη διεύθυνση για να τα χρησιμοποιήσετε.</value></data>
+  <data name="PasskeyNeedsHttps" xml:space="preserve"><value>Τα κλειδιά πρόσβασης χρειάζονται HTTPS (ή http://localhost σε αυτόν τον υπολογιστή). Ζητήστε από διαχειριστή να ρυθμίσει HTTPS.</value></data>
+  <data name="PasskeyExplanation" xml:space="preserve"><value>Ένα κλειδί πρόσβασης σας συνδέει με το κλείδωμα οθόνης της συσκευής σας (δακτυλικό αποτύπωμα, πρόσωπο ή PIN) ή με ένα κλειδί ασφαλείας. Δεν υποκλέπτεται με phishing και δεν χρειάζεται κωδικό πρόσβασης.</value></data>
+  <data name="PasskeyNamePlaceholder" xml:space="preserve"><value>π.χ. Φορητός υπολογιστής ή YubiKey</value></data>
+  <data name="PasskeyAdd" xml:space="preserve"><value>Προσθήκη κλειδιού πρόσβασης</value></data>
+  <data name="PasskeyCreate" xml:space="preserve"><value>Δημιουργία κλειδιού πρόσβασης</value></data>
+  <data name="PasskeyAdded" xml:space="preserve"><value>Το κλειδί πρόσβασης προστέθηκε.</value></data>
+  <data name="PasskeyProofRequired" xml:space="preserve"><value>Επιβεβαιώστε πρώτα την ταυτότητά σας: εισαγάγετε σωστά τον τρέχοντα κωδικό πρόσβασης.</value></data>
+  <data name="SecurityConfirmWithPasskey" xml:space="preserve"><value>Επιβεβαίωση με κλειδί πρόσβασης</value></data>
+  <data name="EmailCodeAdd" xml:space="preserve"><value>Προσθήκη κωδικών μέσω email</value></data>
+  <data name="EmailCodeAdded" xml:space="preserve"><value>Οι κωδικοί μέσω email προστέθηκαν.</value></data>
+  <data name="EmailCodeConfirm" xml:space="preserve"><value>Επιβεβαίωση και προσθήκη</value></data>
+  <data name="EmailCodeExplanation" xml:space="preserve"><value>Σε κάθε σύνδεση στέλνεται 6ψήφιος κωδικός στη διεύθυνση email του λογαριασμού σας. Επιβεβαιώστε πρώτα ότι η διεύθυνση τον λαμβάνει.</value></data>
+  <data name="EmailCodeNoAddress" xml:space="preserve"><value>Οι κωδικοί μέσω email χρειάζονται διεύθυνση email στον λογαριασμό σας. Ζητήστε από διαχειριστή να προσθέσει μία.</value></data>
+  <data name="EmailCodeSend" xml:space="preserve"><value>Αποστολή κωδικού επιβεβαίωσης</value></data>
+  <data name="EmailCodeSentTo" xml:space="preserve"><value>Στάλθηκε κωδικός στο {0}. Εισαγάγετέ τον για να επιβεβαιώσετε τη διεύθυνση.</value></data>
+  <data name="EmailCodeUnavailable" xml:space="preserve"><value>Οι κωδικοί μέσω email δεν είναι διαθέσιμοι: το email δεν λειτουργεί σε αυτόν τον διακομιστή.</value></data>
+  <data name="SignInLinkOffer" xml:space="preserve"><value>Αποστολή συνδέσμου σύνδεσης μέσω email</value></data>
+  <data name="SignInLinkTitle" xml:space="preserve"><value>Σύνδεση με σύνδεσμο</value></data>
+  <data name="SignInLinkIntro" xml:space="preserve"><value>Εισαγάγετε το όνομα χρήστη ή τη διεύθυνση email σας. Αν ανήκουν σε λογαριασμό, στέλνεται σύνδεσμος σύνδεσης στη διεύθυνση email του.</value></data>
+  <data name="SignInLinkSend" xml:space="preserve"><value>Αποστολή συνδέσμου</value></data>
+  <data name="SignInLinkSameBrowser" xml:space="preserve"><value>Ανοίξτε τον σύνδεσμο σε αυτό το πρόγραμμα περιήγησης: λειτουργεί μία φορά, για 15 λεπτά, και όχι σε άλλο πρόγραμμα περιήγησης.</value></data>
+  <data name="SignInLinkSent" xml:space="preserve"><value>Αν τα στοιχεία ανήκουν σε λογαριασμό με διεύθυνση email, ο σύνδεσμος σύνδεσης είναι καθ' οδόν.</value></data>
+  <data name="SignInLinkSentHint" xml:space="preserve"><value>Ανοίξτε το email σε αυτό το πρόγραμμα περιήγησης. Δεν ήρθε email; Ελέγξτε τον φάκελο ανεπιθύμητων ή συνδεθείτε με τον κωδικό πρόσβασης.</value></data>
+  <data name="SignInLinkUnavailable" xml:space="preserve"><value>Οι σύνδεσμοι σύνδεσης δεν είναι διαθέσιμοι σε αυτόν τον διακομιστή. Συνδεθείτε με τον κωδικό πρόσβασης.</value></data>
+  <data name="SignInLinkConfirmIntro" xml:space="preserve"><value>Συνεχίστε τη σύνδεση με τον σύνδεσμο από το email σας. Αν έχει ρυθμιστεί δεύτερος παράγοντας για τον λογαριασμό σας, θα ζητηθεί στη συνέχεια.</value></data>
+  <data name="SignInLinkContinue" xml:space="preserve"><value>Συνέχεια σύνδεσης</value></data>
+  <data name="SignInLinkInvalid" xml:space="preserve"><value>Αυτός ο σύνδεσμος σύνδεσης δεν είναι έγκυρος: έχει ήδη χρησιμοποιηθεί, έχει λήξει ή είναι ελλιπής. Ζητήστε νέο.</value></data>
+  <data name="SignInLinkOtherBrowser" xml:space="preserve"><value>Αυτός ο σύνδεσμος σύνδεσης ζητήθηκε σε άλλο πρόγραμμα περιήγησης. Ανοίξτε τον στο πρόγραμμα περιήγησης όπου τον ζητήσατε ή ζητήστε νέο εδώ.</value></data>
+  <data name="SignInLinkRequestNew" xml:space="preserve"><value>Αίτημα νέου συνδέσμου</value></data>
+  <data name="SmsCodeAdd" xml:space="preserve"><value>Προσθήκη κωδικών μέσω SMS</value></data>
+  <data name="SmsCodeAdded" xml:space="preserve"><value>Οι κωδικοί μέσω SMS προστέθηκαν.</value></data>
+  <data name="SmsCodeConfirm" xml:space="preserve"><value>Επιβεβαίωση και προσθήκη</value></data>
+  <data name="SmsCodeExplanation" xml:space="preserve"><value>Σε κάθε σύνδεση στέλνεται 6ψήφιος κωδικός μέσω SMS στο τηλέφωνό σας. Το SMS είναι ο πιο αδύναμος δεύτερος παράγοντας: προτιμήστε κλειδί πρόσβασης ή εφαρμογή ελέγχου ταυτότητας.</value></data>
+  <data name="SmsCodeSend" xml:space="preserve"><value>Αποστολή κωδικού επιβεβαίωσης</value></data>
+  <data name="SmsCodeSentTo" xml:space="preserve"><value>Στάλθηκε κωδικός μέσω SMS στο {0}. Εισαγάγετέ τον για να επιβεβαιώσετε τον αριθμό.</value></data>
+  <data name="SmsCodeUnavailable" xml:space="preserve"><value>Οι κωδικοί μέσω SMS δεν είναι διαθέσιμοι: κανένας πάροχος SMS δεν λειτουργεί σε αυτόν τον διακομιστή.</value></data>
+  <data name="SmsWeakestHint" xml:space="preserve"><value>Το SMS είναι ο πιο αδύναμος δεύτερος παράγοντας (SIM swapping, υποκλοπή). Οι διαχειριστές χρειάζονται και άλλον παράγοντα εκτός από SMS.</value></data>
+  <data name="SmsPhoneNumber" xml:space="preserve"><value>Αριθμός κινητού τηλεφώνου</value></data>
+  <data name="SmsPhoneHint" xml:space="preserve"><value>Διεθνής μορφή με κωδικό χώρας, π.χ. +41 79 123 45 67.</value></data>
+  <data name="SmsProviderTitle" xml:space="preserve"><value>Πάροχος SMS</value></data>
+  <data name="SmsProviderHint" xml:space="preserve"><value>Στέλνει κωδικούς SMS. Οι κωδικοί μέσω SMS προσφέρονται μόνο αφού πετύχει ένα δοκιμαστικό SMS με τις τρέχουσες ρυθμίσεις.</value></data>
+  <data name="SmsWeakestFactor" xml:space="preserve"><value>Το SMS είναι ο πιο αδύναμος δεύτερος παράγοντας: οι αριθμοί μπορούν να υποκλαπούν (SIM swapping) και τα μηνύματα να αναχαιτιστούν. Είναι απενεργοποιημένο από προεπιλογή και ποτέ ο μοναδικός δεύτερος παράγοντας των διαχειριστών.</value></data>
+  <data name="SmsProvider" xml:space="preserve"><value>Πάροχος</value></data>
+  <data name="SmsProviderNone" xml:space="preserve"><value>Κανένας (SMS ανενεργό)</value></data>
+  <data name="SmsProviderHttp" xml:space="preserve"><value>Πύλη HTTP</value></data>
+  <data name="SmsTwilioAccountSid" xml:space="preserve"><value>SID λογαριασμού</value></data>
+  <data name="SmsTwilioFrom" xml:space="preserve"><value>Αποστολέας</value></data>
+  <data name="SmsTwilioFromHint" xml:space="preserve"><value>Ένας αριθμός τηλεφώνου Twilio (+…) ή SID υπηρεσίας μηνυμάτων (MG…).</value></data>
+  <data name="SmsTwilioToken" xml:space="preserve"><value>Token ελέγχου ταυτότητας</value></data>
+  <data name="SmsSecretStored" xml:space="preserve"><value>Αποθηκεύεται κρυπτογραφημένο. Αφήστε το κενό για να διατηρηθεί.</value></data>
+  <data name="SmsSecretMissing" xml:space="preserve"><value>Δεν έχει αποθηκευτεί ακόμη.</value></data>
+  <data name="SmsHttpUrl" xml:space="preserve"><value>URL πύλης</value></data>
+  <data name="SmsHttpPlaceholders" xml:space="preserve"><value>Σύμβολα κράτησης θέσης: αντικαθίστανται τα {0} (ο αριθμός τηλεφώνου) και {1} (το κείμενο).</value></data>
+  <data name="SmsHttpMethod" xml:space="preserve"><value>Μέθοδος</value></data>
+  <data name="SmsHttpContentType" xml:space="preserve"><value>Τύπος περιεχομένου</value></data>
+  <data name="SmsHttpAuthHeader" xml:space="preserve"><value>Κεφαλίδα εξουσιοδότησης (προαιρετικά)</value></data>
+  <data name="SmsHttpAuthValue" xml:space="preserve"><value>Τιμή κεφαλίδας</value></data>
+  <data name="SmsHttpBody" xml:space="preserve"><value>Σώμα αιτήματος (προαιρετικά)</value></data>
+  <data name="SmsTestTo" xml:space="preserve"><value>Αριθμός δοκιμής</value></data>
+  <data name="SmsTest" xml:space="preserve"><value>Αποστολή δοκιμαστικού SMS</value></data>
+  <data name="SmsTestSent" xml:space="preserve"><value>Το δοκιμαστικό SMS στάλθηκε.</value></data>
+  <data name="SmsTestSucceeded" xml:space="preserve"><value>Τελευταία δοκιμή {0}: στάλθηκε.</value></data>
+  <data name="SmsTestFailed" xml:space="preserve"><value>Η τελευταία δοκιμή {0} απέτυχε: {1}</value></data>
+  <data name="SmsTestRequired" xml:space="preserve"><value>Αποθηκεύστε πρώτα τις ρυθμίσεις· κάθε αλλαγή απαιτεί νέο δοκιμαστικό SMS πριν προσφερθούν κωδικοί μέσω SMS.</value></data>
+  <data name="MailCodeSubject" xml:space="preserve"><value>Ο κωδικός σύνδεσής σας στο ContextIndex</value></data>
+  <data name="MailCodeTitle" xml:space="preserve"><value>Ο κωδικός σύνδεσής σας</value></data>
+  <data name="MailCodePreheader" xml:space="preserve"><value>Ο κωδικός ισχύει {0} λεπτά, μία φορά.</value></data>
+  <data name="MailCodeBody" xml:space="preserve"><value>Ο κωδικός πρόσβασής σας ήταν σωστός. Εισαγάγετε αυτόν τον κωδικό για να ολοκληρώσετε τη σύνδεση στο ContextIndex:</value></data>
+  <data name="MailCodeLabel" xml:space="preserve"><value>Κωδικός</value></data>
+  <data name="MailCodeValidFor" xml:space="preserve"><value>Ισχύει για</value></data>
+  <data name="MailCodeNote" xml:space="preserve"><value>Μην κοινοποιήσετε ποτέ αυτόν τον κωδικό. Αν δεν συνδεθήκατε μόλις τώρα, κάποιος γνωρίζει τον κωδικό πρόσβασής σας: αλλάξτε τον τώρα.</value></data>
+  <data name="MailCodeReason" xml:space="preserve"><value>Λαμβάνετε αυτό το email επειδή οι κωδικοί μέσω email είναι μέθοδος σύνδεσης του λογαριασμού σας. Τα email ασφαλείας δεν μπορούν να απενεργοποιηθούν.</value></data>
+  <data name="MailVerifySubject" xml:space="preserve"><value>Επιβεβαιώστε τη διεύθυνση email σας για το ContextIndex</value></data>
+  <data name="MailVerifyTitle" xml:space="preserve"><value>Επιβεβαιώστε τη διεύθυνση email σας</value></data>
+  <data name="MailVerifyBody" xml:space="preserve"><value>Εισαγάγετε αυτόν τον κωδικό στο ContextIndex για να λαμβάνετε κωδικούς σύνδεσης σε αυτή τη διεύθυνση:</value></data>
+  <data name="MailVerifyNote" xml:space="preserve"><value>Αν δεν το ζητήσατε, αγνοήστε αυτό το email: δεν αλλάζει τίποτα.</value></data>
+  <data name="MailLinkSubject" xml:space="preserve"><value>Ο σύνδεσμος σύνδεσής σας στο ContextIndex</value></data>
+  <data name="MailLinkTitle" xml:space="preserve"><value>Συνδεθείτε στο ContextIndex</value></data>
+  <data name="MailLinkPreheader" xml:space="preserve"><value>Ο σύνδεσμος ισχύει {0} λεπτά, μία φορά, στο πρόγραμμα περιήγησης που τον ζήτησε.</value></data>
+  <data name="MailLinkBody" xml:space="preserve"><value>Κάποιος ζήτησε σύνδεσμο σύνδεσης για τον λογαριασμό σας στο ContextIndex. Ανοίξτε τον στο ίδιο πρόγραμμα περιήγησης για να συνδεθείτε.</value></data>
+  <data name="MailLinkButton" xml:space="preserve"><value>Σύνδεση</value></data>
+  <data name="MailLinkNote" xml:space="preserve"><value>Ο σύνδεσμος λειτουργεί μόνο στο πρόγραμμα περιήγησης όπου ζητήθηκε. Αν δεν τον ζητήσατε, αγνοήστε αυτό το email.</value></data>
+  <data name="MailLinkReason" xml:space="preserve"><value>Λαμβάνετε αυτό το email επειδή ζητήθηκε σύνδεσμος σύνδεσης για τον λογαριασμό σας. Τα email ασφαλείας δεν μπορούν να απενεργοποιηθούν.</value></data>
 </root>

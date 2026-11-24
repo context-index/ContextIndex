@@ -52,6 +52,7 @@ try
         "setup-admin" => await WithServicesAsync(configuration, sp => SetupAdminAsync(sp, parsed)),
         "setup-token" => await WithServicesAsync(configuration, sp => SetupTokenAsync(sp, parsed)),
         "reset-password" => await WithServicesAsync(configuration, sp => ResetPasswordAsync(sp, parsed)),
+        "reset-sign-in-methods" => await WithServicesAsync(configuration, sp => ResetSignInMethodsAsync(sp, parsed)),
         "unlock" => await WithServicesAsync(configuration, sp => UnlockAsync(sp, parsed)),
         "models" => await WithServicesAsync(configuration, sp => ModelsAsync(sp, parsed)),
         "plugins" => await WithServicesAsync(configuration, sp => PluginCommands.RunAsync(sp, parsed)),
@@ -318,6 +319,21 @@ static async Task<int> ResetPasswordAsync(IServiceProvider services, ParsedComma
     await AuditAsync(scope.ServiceProvider, "user.password-reset", user);
     Console.WriteLine("Password reset; the account is unlocked and existing sessions are signed out.");
     if (user.ExternalProvider is null) Console.WriteLine("At the next sign-in the user saves a new set of recovery codes (the old ones no longer work).");
+    return 0;
+}
+
+// The last resort when a user lost every second factor and the recovery codes (docs/SECURITY.md, "Sign-in methods").
+static async Task<int> ResetSignInMethodsAsync(IServiceProvider services, ParsedCommand parsed)
+{
+    if (parsed.Arguments.Count == 0) return Fail("Usage: contextindex reset-sign-in-methods <user>");
+    using var scope = services.CreateScope();
+    var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    var user = await users.FindByNameAsync(parsed.Arguments[0]) ?? throw new NotFoundException("User not found.");
+    if (user.ExternalProvider is not null) return Fail("The account signs in with an identity provider; its sign-in methods are managed there.");
+    await scope.ServiceProvider.GetRequiredService<ContextIndex.Modules.Identity.SignIn.SignInMethodService>().ResetCoreAsync(user, "cli", null, "cli",
+        "contextindex reset-sign-in-methods (command-line tool)", CancellationToken.None);
+    Console.WriteLine($"The second factors and passkeys of '{user.UserName}' were removed; existing sessions are signed out.");
+    Console.WriteLine("At the next sign-in the user saves a new set of recovery codes and sets up a second factor again if one is required.");
     return 0;
 }
 

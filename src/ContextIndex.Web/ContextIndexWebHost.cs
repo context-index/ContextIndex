@@ -110,6 +110,11 @@ public static class ContextIndexWebHost
             .AddEntityFrameworkStores<ContextIndexDbContext>()
             .AddDefaultTokenProviders();
         // Password reset links by e-mail are valid 30 minutes (and once: the reset changes the security stamp they are bound to).
+        // Passkeys (docs/SECURITY.md, "Passkeys"): relying party id and origins from ContextIndex:Passkeys or the public address.
+        builder.Services.Configure<IdentityPasskeyOptions>(o => PasskeyEnvironment.Configure(o, options));
+        builder.Services.AddSingleton<PasskeyCeremonies>();
+        // Sign-in links by e-mail are sent in the background (the answer of the request never depends on the account).
+        builder.Services.AddHostedService<ContextIndex.Modules.Identity.SignIn.SignInLinkWorker>();
         builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = ContextIndex.Modules.Notifications.PasswordResetMailer.LinkLifetime);
         builder.Services.ConfigureApplicationCookie(o =>
         {
@@ -432,6 +437,8 @@ public static class ContextIndexWebHost
         app.UseAuthorization();
         // Sessions that still have to save recovery codes reach only the recovery codes page (and sign-out).
         app.UseMiddleware<RecoveryCodeGateMiddleware>();
+        // Sessions of accounts that must set up a second factor reach only its setup page (and sign-out).
+        app.UseMiddleware<TwoFactorSetupGateMiddleware>();
         app.UseAntiforgery();
 
         app.MapStaticAssets();

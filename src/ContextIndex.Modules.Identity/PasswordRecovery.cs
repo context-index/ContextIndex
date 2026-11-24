@@ -343,6 +343,40 @@ public sealed class PasswordRecoveryService(
         return PasswordRecoveryResult.Of(PasswordRecoveryOutcome.Succeeded);
     }
 
+    /// <summary>
+    /// The second step of a sign-in with a recovery code instead of the second factor (docs/SECURITY.md, "Sign-in methods"): the code is used up;
+    /// after the last one the account saves a new set right after the sign-in. Every stored code is checked (the same time per account). The
+    /// caller limits attempts and audits.
+    /// </summary>
+    public async Task<(bool Succeeded, int Left)> RedeemForSignInAsync(ApplicationUser user, string? code, CancellationToken cancellationToken)
+    {
+        var normalized = RecoveryCodeFormat.Normalize(code);
+        var codes = user.ExternalProvider is null
+            ? await db.RecoveryCodes.Where(c => c.UserId == user.Id && c.UsedAt == null).ToListAsync(cancellationToken)
+            : [];
+        RecoveryCode? match = null;
+        for (var i = 0; i < Math.Max(codes.Count, RecoveryCodeFormat.Count); i++)
+        {
+            var hash = i < codes.Count ? codes[i].Hash : DummyHash.Value;
+            var verified = users.PasswordHasher.VerifyHashedPassword(user, hash, normalized ?? "-") != PasswordVerificationResult.Failed;
+            if (verified && i < codes.Count && normalized is not null) match ??= codes[i];
+        }
+        if (match is null) return (false, codes.Count);
+        var now = DateTimeOffset.UtcNow;
+        var claimed = await db.RecoveryCodes.Where(c => c.Id == match.Id && c.UsedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.UsedAt, (DateTimeOffset?)now), cancellationToken);
+        if (claimed == 0) return (false, codes.Count);
+        var left = codes.Count - 1;
+        if (left == 0)
+        {
+            // The last code is used: the account saves a new set right after this sign-in.
+            user.RecoveryCodesRequired = true;
+            await users.UpdateAsync(user);
+            gate.Invalidate(user.Id);
+        }
+        return (true, left);
+    }
+
     /// <summary>Completes an e-mail password reset: the link's token is bound to the account's security stamp and expires (30 minutes).</summary>
     public async Task<PasswordRecoveryResult> ResetWithEmailTokenAsync(string? userId, string? token, string? newPassword, CancellationToken cancellationToken)
     {
