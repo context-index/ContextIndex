@@ -52,10 +52,10 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | | SQLite (الافتراضي) | PostgreSQL مع pgvector |
 |---|---|---|
-| التثبيت | مدمج: ملف في [مجلد البيانات](../administration/data-directory) | خادم PostgreSQL (الإصدار 13 أو أحدث) مع امتداد pgvector |
+| التثبيت | مدمج: ملف في [دليل البيانات](../administration/data-directory) | خادم PostgreSQL (الإصدار 13 أو أحدث) مع امتداد pgvector |
 | البيانات المطلوبة أثناء الإعداد | لا شيء | الخادم، والمنفذ، ودور يتمتع بصلاحية CREATEDB، وكلمة المرور، واسم قاعدة البيانات، ووضع TLS |
 | مناسب لـ | جهاز واحد، والاستخدام الشخصي، والتقييم | خوادم الفرق، والمشاريع الكثيرة أو الكبيرة جدًا، والنسخ الاحتياطية المركزية |
-| بيانات المشروع | قاعدة بيانات SQLite واحدة لكل مشروع في مجلد البيانات | يمكن تخصيص قاعدة بيانات PostgreSQL مستقلة لكل مشروع |
+| بيانات المشروع | قاعدة بيانات SQLite واحدة لكل مشروع في دليل البيانات | يمكن تخصيص قاعدة بيانات PostgreSQL مستقلة لكل مشروع |
 
 :::warning[اختر الآن]
 
@@ -179,14 +179,14 @@ ContextIndex، كما يحدث عند [اختيار PostgreSQL](#after-choosing-
 | الفحص | الرسالة | الحل |
 |---|---|---|
 | <span class="ci-ui">TLS</span> | <span class="ci-msg">لم يتفاوض الخادم على TLS: الاتصال غير مشفّر. فعّل ssl على الخادم أو اضبط وضع TLS على require.</span> | لا يمنع المتابعة. إذا كان الخادم بعيدًا، ففعّل `ssl = on` في `postgresql.conf` مع شهادة واختر <span class="ci-ui">اشتراط</span>. مع <span class="ci-ui">تعطيل (غير مشفّر)</span>، يعرض الفحص <span class="ci-ui">TLS معطَّل لهذا الملف التعريفي: تنتقل بيانات الاعتماد والبيانات دون تشفير.</span> |
-| <span class="ci-ui">صلاحية إنشاء قاعدة بيانات</span> | <span class="ci-msg">لا يستطيع 'ctxdocs_user' إنشاء قواعد بيانات. امنحه الصلاحية باستخدام: ALTER ROLE "ctxdocs_user" CREATEDB;</span> | نفّذ العبارة المذكورة بصلاحيات مستخدم فائق، ثم اختبر مجددًا. |
+| <span class="ci-ui">صلاحية إنشاء قاعدة بيانات</span> | <span class="ci-msg">لا يستطيع 'ctxdocs_user' إنشاء قواعد بيانات. امنحه الصلاحية عبر: ALTER ROLE "ctxdocs_user" CREATEDB;</span> | نفّذ العبارة المذكورة بصلاحيات مستخدم فائق، ثم اختبر مجددًا. |
 | <span class="ci-ui">pgvector في قواعد البيانات الجديدة</span> | <span class="ci-msg">pgvector ليس امتدادًا موثوقًا على هذا الخادم: لا يمكن إلا لمستخدم فائق تفعيله. ثبّته في template1 (ترثه قواعد البيانات الجديدة) أو علّمه كموثوق.</span> | انظر [pgvector غير متاح](../troubleshooting/pgvector-not-available#enable-pgvector-for-new-databases-template1). |
 | <span class="ci-ui">صلاحيات المخطط والترحيل</span> | <span class="ci-msg">بدون CREATEDB لا يستطيع هذا الدور امتلاك قواعد بيانات المشاريع ومخططاتها.</span> | تُحل هذه المشكلة بمنح CREATEDB أيضًا. |
 
 :::tip[دور مخصّص لـ ContextIndex]
 
 أنشئ دورًا مخصّصًا يملك CREATEDB بدلًا من استخدام المستخدم الفائق `postgres`. يمكن استخدام مستخدم فائق (ويعرض الفحص حينئذٍ
-<span class="ci-ui">'postgres' مستخدم فائق (يكفي دور يملك CREATEDB فقط، وهو أكثر أمانًا).</span>)، لكن الدور الذي يملك
+<span class="ci-ui">'postgres' مستخدم فائق (superuser) (يكفي دور يملك CREATEDB فقط وهو أكثر أمانًا).</span>)، لكن الدور الذي يملك
 CREATEDB فقط أكثر أمانًا:
 
 ```sql
@@ -222,7 +222,7 @@ CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
 
 عند نجاح كل الفحوص، ينفّذ <span class="ci-ui">اختبار PostgreSQL واستخدامه</span> ما يلي:
 
-1. يحفظ PostgreSQL بوصفه قاعدة بيانات الإدارة في `database.json` داخل مجلد البيانات. تُشفَّر سلسلة الاتصال باستخدام مفاتيح
+1. يحفظ PostgreSQL بوصفه قاعدة بيانات الإدارة في `database.json` داخل دليل البيانات. تُشفَّر سلسلة الاتصال باستخدام مفاتيح
    التثبيت. يملك مستخدم التهيئة قاعدة بيانات الإدارة، لأن عمليات الترحيل تحتاج إلى إنشاء جداولها؛
 2. يحتفظ بنسخة مشفّرة من الاتصال لإعادة التشغيل، ويكتب إدخالًا في سجل التدقيق (`database.selection-saved`)؛
 3. **يعيد تشغيل ContextIndex** داخل العملية نفسها. تعرض الصفحة <span class="ci-ui">إعادة التشغيل بقاعدة البيانات الجديدة</span>
@@ -241,7 +241,7 @@ connection could not be saved under Database connections; enter it there`)، ف�
 
 :::
 
-### عندما تُحدَّد قاعدة البيانات من خلال التكوين {#when-the-database-is-set-by-configuration}
+### عندما تُحدَّد قاعدة البيانات عبر الإعدادات {#when-the-database-is-set-by-configuration}
 
 إذا ضُبط `ContextIndex:Database:Provider` (متغير البيئة `ContextIndex__Database__Provider`) أو سلسلة اتصال
 (`ContextIndex__Database__ConnectionString`) في `appsettings.json` أو في البيئة، فإن التكوين يحدّد قاعدة البيانات.
@@ -253,7 +253,7 @@ connection could not be saved under Database connections; enter it there`)، ف�
   marks={[{n: 1, region: 'configured'}]}
 />
 
-1. <span class="ci-msg">قاعدة البيانات محدَّدة من خلال التكوين (appsettings أو متغيرات البيئة): SQLite (ملف محلي).</span>
+1. <span class="ci-msg">قاعدة البيانات محددة عبر الإعدادات (appsettings أو متغيرات البيئة): SQLite (ملف محلي).</span>
 
 لاستخدام قاعدة بيانات أخرى، غيّر التكوين وأعد تشغيل ContextIndex. هذا هو الإعداد المعتاد لـ Docker Compose
 ولعمليات النشر المُدارة، حيث تكون قاعدة البيانات جزءًا من النشر.
@@ -471,7 +471,7 @@ contextindex setup-token --new      # a new token (the previous one stops workin
 | <span class="ci-msg">حدث خطأ غير متوقع.</span> | خطأ لا تستطيع الصفحة تفسيره (التفاصيل في سجل الخادم). | افحص سجل الخادم؛ وأعد تحميل الصفحة وحاول مرة أخرى. |
 | صفحة خطأ بعد محاولات كثيرة (HTTP 429 Too Many Requests) | تخضع نماذج الإعداد لحد تسجيل الدخول نفسه: 10 محاولات كل 5 دقائق لكل عنوان عميل. | انتظر حتى 5 دقائق. يمكن للمسؤولين تغيير الحد باستخدام `ContextIndex:RateLimiting:AuthPermitLimit` و`AuthWindow`. |
 | تفتح صفحة تسجيل الدخول بدلًا من الإعداد | يوجد مسؤول بالفعل (ربما أُنشئ في علامة تبويب أخرى أو باستخدام CLI). | سجّل الدخول. إذا لم يكن أحد يعرف كلمة المرور، فاستخدم `contextindex reset-password <user>` على الخادم. |
-| تفشل فحوصات PostgreSQL | راجع رسالة الفحص. | [ما الذي يفحصه اختبار الاتصال](#what-test-connection-checks)، [pgvector غير متاح](../troubleshooting/pgvector-not-available)، [فشل فحوصات اتصال PostgreSQL](../troubleshooting/postgresql-connection). |
+| تفشل فحوصات PostgreSQL | راجع رسالة الفحص. | [ما الذي يفحصه اختبار الاتصال](#what-test-connection-checks)، [pgvector غير متاح](../troubleshooting/pgvector-not-available)، [فشل فحوص اتصال PostgreSQL](../troubleshooting/postgresql-connection). |
 | <span class="ci-msg">قاعدة بيانات الإدارة محددة عبر الإعدادات (appsettings أو متغيرات البيئة) ولا يمكن تغييرها هنا.</span> | يحدد التكوين قاعدة البيانات. | [غيّر التكوين](#when-the-database-is-set-by-configuration) وأعد التشغيل. |
 
 ## حالات الاستخدام {#use-cases}
@@ -486,7 +486,7 @@ contextindex setup-token --new      # a new token (the previous one stops workin
 
 ## صفحات ذات صلة {#related-pages}
 
-- [مجلد البيانات](../administration/data-directory): حيث تُخزَّن `database.json` وملفات SQLite والمفاتيح.
+- [دليل البيانات](../administration/data-directory): حيث تُخزَّن `database.json` وملفات SQLite والمفاتيح.
 - [PostgreSQL مع pgvector](../installation/postgresql): تجهيز الخادم.
 - [الوضع المحلي والوضع المركزي](../administration/deployment-modes).
 - [استرداد كلمة المرور](../administration/password-recovery): رمز الإعداد ورموز الاسترداد وجميع طرق استعادة الوصول إلى الحساب.

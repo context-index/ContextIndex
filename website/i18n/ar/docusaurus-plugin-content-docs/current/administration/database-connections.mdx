@@ -72,8 +72,8 @@ import Screenshot from '@site/src/components/Screenshot';
 تجد شرح أوضاع TLS في [إعداد التشغيل الأول](../getting-started/first-run-setup#tls-modes).
 
 **يُجرى الاختبار قبل الحفظ.** لا يُحفظ اتصال جديد إلا إذا كان مستخدم التهيئة يستطيع إنشاء قواعد بيانات؛ وإلا فتظهر الرسالة
-<span class="ci-msg">لم يتم حفظ اتصال PostgreSQL. لا يستطيع '…' إنشاء قواعد بيانات. يمكن أن يحصل كل مشروع على قاعدة بيانات PostgreSQL
-خاصة به، لذا يحتاج هذا الدور إلى CREATEDB. امنحه هذه الصلاحية باستخدام: ALTER ROLE … CREATEDB;</span> وتوضح الفحوص طريقة الإصلاح. عند الحفظ:
+<span class="ci-msg">لم يُحفظ اتصال PostgreSQL. لا يستطيع '…' إنشاء قواعد بيانات. يمكن أن يحصل كل مشروع على قاعدة بيانات PostgreSQL
+خاصة به، لذا يحتاج هذا الدور إلى CREATEDB. امنحه بالأمر: ALTER ROLE … CREATEDB;</span> وتوضح الفحوص طريقة الإصلاح. عند الحفظ:
 <span class="ci-ui">تم حفظ اتصال PostgreSQL.</span>
 
 أسفل الأزرار: <span class="ci-ui">آخر فحص … (…): ….</span>، مثلًا *آخر فحص قبل 5 دقائق (تلقائي): جاهز لتجهيز
@@ -141,10 +141,10 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|
 | <span class="ci-ui">المشروع</span> | معرّف المشروع (يفتح المشروع). |
 | <span class="ci-ui">مزوّد قاعدة البيانات</span> | SQLite أو PostgreSQL أو قاعدة بيانات مشتركة. |
-| <span class="ci-ui">الحالة</span> | <span class="ci-ui">نشط</span> أو <span class="ci-ui">قيد التحضير</span> أو <span class="ci-ui">قيد التهيئة</span> أو <span class="ci-ui">موقوفة</span> (محفوظة بعد تغيير قاعدة البيانات أو حذف المشروع) أو <span class="ci-ui">فشل</span>. |
+| <span class="ci-ui">الحالة</span> | <span class="ci-ui">نشطة</span> أو <span class="ci-ui">قيد التحضير</span> أو <span class="ci-ui">قيد التهيئة</span> أو <span class="ci-ui">موقوفة</span> (محفوظة بعد تغيير قاعدة البيانات أو حذف المشروع) أو <span class="ci-ui">فشلت</span>. |
 | <span class="ci-ui">ملف قاعدة البيانات أو اسمها</span> | ملف SQLite أو اسم قاعدة بيانات PostgreSQL. |
 | <span class="ci-ui">تاريخ الإنشاء</span> | وقت إنشائها. |
-| <span class="ci-ui">صحة قاعدة البيانات</span> | <span class="ci-ui">سليم</span> أو <span class="ci-ui">غير متاح</span> (يظهر الخطأ في تلميح) أو <span class="ci-ui">لم يُفحص</span>. |
+| <span class="ci-ui">صحة قاعدة البيانات</span> | <span class="ci-ui">سليمة</span> أو <span class="ci-ui">غير متاحة</span> (يظهر الخطأ في تلميح) أو <span class="ci-ui">لم يُفحص</span>. |
 
 عند عدم وجود مشاريع: <span class="ci-ui">لا توجد قواعد بيانات مشاريع بعد.</span> يمكنك نقل مشروع إلى قاعدة بيانات أخرى باستخدام *تغيير قاعدة البيانات* في
 صفحة المشروع ([المشاريع](../user-guide/projects)).
@@ -177,7 +177,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-ui">مجمّعات الاتصال</span> | لكل مجمّع (<span class="ci-ui">قاعدة بيانات الإدارة</span>، <span class="ci-ui">جداول المعرفة المشتركة</span>، <span class="ci-ui">قواعد بيانات المشاريع</span>، <span class="ci-ui">مالك المخطط (DDL فقط)</span>): عدد المجمّعات والحجم والمهلات ومدة بقاء الاتصالات الخاملة وتعدد الإرسال واسم التطبيق وعدد الاتصالات قيد الاستخدام / الخاملة وأسوأ حالة. |
 | <span class="ci-ui">جلسات الخادم</span> | <span class="ci-ui">جلسات قواعد بيانات ContextIndex حسب التطبيق والحالة، من جميع العمليات (pg_stat_activity).</span> عند غياب الإذن: <span class="ci-ui">لا يرى هذا الدور حالة جلسات الأدوار الأخرى. امنحه pg_read_all_stats لرؤيتها.</span> |
 
-| الرسالة | حل |
+| الرسالة | الحل |
 |---|---|
 | <span class="ci-ui">أسوأ حالة … اتصالًا لـ … عمليات؛ والخادم يقبل ….</span> | لا يلزم اتخاذ أي إجراء. |
 | <span class="ci-ui">قد تنفد اتصالات الخادم</span> — <span class="ci-ui">في أسوأ الحالات تحتاج … عمليات إلى … اتصالًا، لكن الخادم يقبل … فقط (max_connections مطروحًا منه الاتصالات المحجوزة). عندها تفشل الاتصالات الجديدة برسالة «too many clients».</span> | <span class="ci-ui">خفّض Maximum Pool Size في سلسلة اتصال قاعدة بيانات الإدارة (مثلًا Maximum Pool Size=20).</span> / <span class="ci-ui">خفّض ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (حاليًا …) أو ContextIndex:Storage:PostgresMaxOpenDatabases (حاليًا …).</span> / <span class="ci-ui">ارفع max_connections على الخادم (حاليًا …) أو ضع أمامه مجمّع اتصالات مثل PgBouncer.</span> / <span class="ci-ui">شغّل عددًا أقل من عمليات ContextIndex على هذا الخادم في الوقت نفسه.</span> |
@@ -190,12 +190,12 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## الرسائل والحلول {#messages-and-solutions}
 
-| الرسالة | السبب | حل |
+| الرسالة | السبب | الحل |
 |---|---|---|
 | <span class="ci-msg">أدخل اسم مضيف أو عنوان IP.</span> | اسم المضيف فارغ أو غير صالح. | |
 | <span class="ci-msg">أدخل اسم دور PostgreSQL صالحًا.</span> | اسم المستخدم غير صالح. | 63 حرفًا بحد أقصى. |
 | <span class="ci-msg">كلمة المرور مطلوبة.</span> | اتصال جديد بلا كلمة مرور. | |
-| <span class="ci-msg">يجب أن يختلف دور وقت التشغيل عن دور التهيئة (أو أن يُترك فارغًا).</span> | المستخدم نفسه في الحالتين. | اترك مستخدم التشغيل فارغًا أو استخدم دورًا آخر. |
+| <span class="ci-msg">يجب أن يختلف دور وقت التشغيل عن دور التهيئة (أو أن يُترك فارغًا).</span> | المستخدم نفسه في الحالتين. | اترك مستخدم وقت التشغيل فارغًا أو استخدم دورًا آخر. |
 | <span class="ci-msg">اختر ملف شهادة من مجلد الشهادات في دليل البيانات.</span> | ملف الشهادة الجذرية غير موجود. | ضع الملف في `<data>/certificates` وأعد التحميل. |
 | <span class="ci-msg">يجب أن تكون مهلة الاتصال بين 1 و300 ثانية.</span> | | |
 | <span class="ci-msg">أدخل اسم قاعدة بيانات صالحًا.</span> | قاعدة بيانات الصيانة غير صالحة. | |
