@@ -20,7 +20,7 @@ them.
 cd website
 npm ci
 npm run fetch-screenshots        # the screenshots (branch docs-screenshots) into website/screenshots; again after they change
-npm run start                    # English, http://127.0.0.1:3000/, reloads on every change
+npm run start                    # English, http://127.0.0.1:3000/ContextIndex/, reloads on every change
 npm run start -- --locale ar     # one other language (de, fr, es, it, pt, tr, el, ar); Arabic is right-to-left
 ```
 
@@ -28,7 +28,7 @@ The development server shows one language at a time. To preview the finished sit
 
 ```bash
 npm run build                    # all nine languages into website/build; fails on broken links
-npm run serve                    # http://127.0.0.1:3000/ (German at /de/, Arabic at /ar/, ...)
+npm run serve                    # http://127.0.0.1:3000/ContextIndex/ (German at /ContextIndex/de/, Arabic at /ContextIndex/ar/, ...)
 ```
 
 `npm run build -- --locale en` builds a single language, which is faster while writing.

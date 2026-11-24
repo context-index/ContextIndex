@@ -1,6 +1,7 @@
 name: Docs site
 
-# Builds the documentation site (website/, nine languages) and deploys it to GitHub Pages. Draft: Pages is not set up yet. The build
+# Builds the documentation site (website/, nine languages) and deploys it to GitHub Pages, https://context-index.github.io/ContextIndex/
+# (Settings → Pages → Source: GitHub Actions). Draft: Pages is not set up yet. The build
 # runs on pushes to main that change the site (and by hand); the deployment only while the repository is public (Pages of a private
 # repository would publish the documentation before the product is public).
 #
@@ -54,13 +55,13 @@ jobs:
             fetch --no-tags --depth 1 origin +refs/heads/docs-screenshots:refs/remotes/origin/docs-screenshots
           node scripts/fetch-screenshots.mjs --ref refs/remotes/origin/docs-screenshots
       - name: Configure Pages
-        id: pages
         if: github.event.repository.private == false
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Build (all languages; fails on broken links, missing screenshots and mismatched marks)
         env:
-          DOCS_URL: ${{ steps.pages.outputs.origin || 'https://contextindex.example' }}
-          DOCS_BASE_URL: ${{ steps.pages.outputs.base_path && format('{0}/', steps.pages.outputs.base_path) || '/' }}
+          # The project site of the repository on GitHub Pages (no custom domain yet); also the defaults of docusaurus.config.ts.
+          DOCS_URL: https://context-index.github.io
+          DOCS_BASE_URL: /ContextIndex/
         run: npm run build
       - name: Size of the site
         run: du -sh build build/img/docs

@@ -13,9 +13,12 @@ import type * as Preset from '@docusaurus/preset-classic';
  */
 const LICENSE_URL = 'https://github.com/context-index/ContextIndex/blob/main/LICENSE.md';
 
-/** Public URL and base path of the site; override them for a preview deployment (DOCS_URL, DOCS_BASE_URL). */
-const SITE_URL = process.env.DOCS_URL ?? 'https://contextindex.example';
-const BASE_URL = process.env.DOCS_BASE_URL ?? '/';
+/**
+ * Public URL and base path of the site: GitHub Pages of the repository, https://context-index.github.io/ContextIndex/ (no custom
+ * domain yet). Override them for another deployment (DOCS_URL, DOCS_BASE_URL; the base path starts and ends with a slash).
+ */
+const SITE_URL = process.env.DOCS_URL ?? 'https://context-index.github.io';
+const BASE_URL = process.env.DOCS_BASE_URL ?? '/ContextIndex/';
 
 /** The nine UI languages of the product. English is the source of the documentation. */
 const LOCALES = ['en', 'de', 'fr', 'es', 'it', 'pt', 'tr', 'el', 'ar'];
