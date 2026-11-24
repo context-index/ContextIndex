@@ -57,6 +57,8 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
     private const int GpuLengthBucket = 16;
     /// <summary>Concurrent GPU sessions: one computes while the CPU prepares and pools the other.</summary>
     private const int GpuSessions = 2;
+    /// <summary>Passage calls with fewer texts are not measured (too short to tell the throughput).</summary>
+    internal const int MinMeasuredInputs = 8;
 
     private readonly EmbeddingProfile profile;
     private readonly string modelDirectory;
@@ -168,7 +170,10 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
         var sessions = Acquire(placement);
         try
         {
-            return EmbedAll(sessions, inputs, purpose, cancellationToken);
+            var started = Stopwatch.GetTimestamp();
+            var result = EmbedAll(sessions, inputs, purpose, cancellationToken);
+            Measured(placement, sessions, purpose, inputs.Count, result.Tokens, started);
+            return result;
         }
         catch (OnnxRuntimeException ex) when (sessions.Gpu is not null && !cancellationToken.IsCancellationRequested)
         {
@@ -182,11 +187,34 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
         var cpu = Acquire(placement);
         try
         {
-            return EmbedAll(cpu, inputs, purpose, cancellationToken);
+            var started = Stopwatch.GetTimestamp();
+            var result = EmbedAll(cpu, inputs, purpose, cancellationToken);
+            Measured(placement, cpu, purpose, inputs.Count, result.Tokens, started);
+            return result;
         }
         finally
         {
             Release(cpu);
+        }
+    }
+
+    /// <summary>
+    /// Reports the throughput of a passage call of at least <see cref="MinMeasuredInputs"/> texts (indexing) to the planner: one timestamp per
+    /// call, nothing per text. Loading the model is not part of the time; queries (single texts, latency-bound) are not measured.
+    /// </summary>
+    private void Measured(EmbeddingDevicePlan placement, LoadedSessions sessions, EmbeddingPurpose purpose, int count, long tokens, long started)
+    {
+        if (purpose != EmbeddingPurpose.Passage || count < MinMeasuredInputs) return;
+        var seconds = Stopwatch.GetElapsedTime(started).TotalSeconds;
+        var gpu = sessions.Gpu is not null ? placement.Gpu : null;
+        var threads = gpu is null ? Math.Min(parallelism, IndexingCpuBudget.MaxThreads) : 0;
+        try
+        {
+            planner.Measured(profile, new EmbeddingSpeedSample(profile.Model, gpu, threads, count, tokens, seconds));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "The embedding speed of {Model} could not be recorded", profile.Model);
         }
     }
 

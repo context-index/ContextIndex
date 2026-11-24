@@ -4739,7 +4739,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Χρησιμοποιούνται μόνο για στατιστικούς σκοπούς και για τη βελτίωση του προϊόντος.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>Το ContextIndex μετρά τοπικά ανά ώρα και στέλνει τις μετρήσεις μία φορά την ημέρα ως μία αναφορά.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Τι αποστέλλεται</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>Ωριαίες μετρήσεις (αναζητήσεις ανά λειτουργία, αιτήματα HTTP API ανά περιοχή, κλήσεις εργαλείων MCP, εκτελέσεις ευρετηρίασης, τμήματα με ενσωμάτωση και τα tokens τους, απαντήσεις συνομιλίας και παραγόμενα tokens, φορτώσεις τοπικών μοντέλων ανά τοποθέτηση και κατηγορία μεγέθους μοντέλου), τα αναγνωριστικά καταλόγου των μοντέλων που χρησιμοποιούνται και κατηγορίες αυτής της εγκατάστασης: έκδοση, λειτουργικό σύστημα, πυρήνες επεξεργαστή, μνήμη, κατασκευαστής και κατηγορία GPU, τοπικά μοντέλα συνομιλίας ανά ρύθμιση τοποθέτησης, τοπικά μοντέλα ενσωματώσεων ανά επιλογή υλικού, κατηγορία συσκευής και αιτία εναλλακτικής λύσης, τύπος βάσης δεδομένων, αριθμός έργων και κατά προσέγγιση σύνολα ευρετηριασμένων αρχείων.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Ωριαίες μετρήσεις (αναζητήσεις ανά λειτουργία, αιτήματα HTTP API ανά περιοχή, κλήσεις εργαλείων MCP, εκτελέσεις ευρετηρίασης, τμήματα με ενσωμάτωση και τα tokens τους, απαντήσεις συνομιλίας και παραγόμενα tokens, φορτώσεις τοπικών μοντέλων ανά τοποθέτηση και κατηγορία μεγέθους μοντέλου, κατηγορίες ταχύτητας ενσωματώσεων ανά κατηγορία συσκευής, μοντέλο και ακρίβεια), τα αναγνωριστικά καταλόγου των μοντέλων που χρησιμοποιούνται και κατηγορίες αυτής της εγκατάστασης: έκδοση, λειτουργικό σύστημα, πυρήνες επεξεργαστή, μνήμη, κατασκευαστής και κατηγορία GPU, τοπικά μοντέλα συνομιλίας ανά ρύθμιση τοποθέτησης, τοπικά μοντέλα ενσωματώσεων ανά επιλογή υλικού, κατηγορία συσκευής και αιτία εναλλακτικής λύσης, τύπος βάσης δεδομένων, αριθμός έργων και κατά προσέγγιση σύνολα ευρετηριασμένων αρχείων.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Τι δεν αποστέλλεται ποτέ</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Κανένα προσωπικό δεδομένο, κανένα περιεχόμενο αρχείων, κανένα όνομα έργου ή αρχείου, καμία διαδρομή, κανένα ερώτημα αναζήτησης ή προτροπή, κανένα όνομα χρήστη. Οι διευθύνσεις IP δεν αποθηκεύονται: ο παραλήπτης εξάγει από τη σύνδεση μόνο τη χώρα και την ήπειρο.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Οι αποθηκευμένες ώρες είναι αλυσιδωμένες με hash και κάθε αναφορά υπογράφεται, οπότε οι αλλαγές στα αποθηκευμένα στατιστικά εντοπίζονται. Ένας πελάτης του οποίου ο πηγαίος κώδικας είναι δημόσιος δεν μπορεί να γίνει πλήρως απαραβίαστος· η πραγματική προστασία είναι οι έλεγχοι του παραλήπτη.</value></data>
@@ -5554,10 +5554,39 @@
   <data name="EmbHwCompatGpuNo" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="EmbHwCompatNoGpu" xml:space="preserve"><value>GPU: {0}</value></data>
   <data name="EmbHwCompatWithDefault" xml:space="preserve"><value>Με την τρέχουσα προεπιλογή εκτελείται σε {0}.</value></data>
+  <data name="EmbSpeedTitle" xml:space="preserve"><value>Αναμενόμενη ταχύτητα ευρετηρίασης</value></data>
+  <data name="EmbSpeedTypicalAverage" xml:space="preserve"><value>Χρόνοι για {0} τμήματα: ο μέσος όρος {1, plural, one {# ευρετηριασμένου έργου} other {# ευρετηριασμένων έργων}} εδώ</value></data>
+  <data name="EmbSpeedTypicalExample" xml:space="preserve"><value>Χρόνοι για ένα παράδειγμα έργου {0} τμημάτων (δεν έχει ευρετηριαστεί ακόμη κανένα έργο)</value></data>
+  <data name="EmbSpeedEstimatedValue" xml:space="preserve"><value>≈ {0} τμήματα/s</value></data>
+  <data name="EmbSpeedMeasuredValue" xml:space="preserve"><value>{0} τμήματα/s</value></data>
+  <data name="EmbSpeedConfMeasured" xml:space="preserve"><value>Μετρήθηκε εδώ</value></data>
+  <data name="EmbSpeedConfEstimated" xml:space="preserve"><value>Εκτίμηση</value></data>
+  <data name="EmbSpeedConfRough" xml:space="preserve"><value>Χονδρική εκτίμηση</value></data>
+  <data name="EmbSpeedConfMeasuredHint" xml:space="preserve"><value>Μετρήθηκε σε αυτόν τον υπολογιστή κατά την ευρετηρίαση ({0} τμήματα).</value></data>
+  <data name="EmbSpeedConfEstimatedHint" xml:space="preserve"><value>Εκτίμηση από μέτρηση αυτού του μοντέλου σε παρόμοιο υλικό, προσαρμοσμένη σε αυτόν τον υπολογιστή. Δεν έχει μετρηθεί ακόμη εδώ.</value></data>
+  <data name="EmbSpeedConfRoughHint" xml:space="preserve"><value>Χονδρική εκτίμηση από το μέγεθος του μοντέλου και το είδος της συσκευής. Δεν έχει μετρηθεί ακόμη εδώ.</value></data>
+  <data name="EmbSpeedCalibrated" xml:space="preserve"><value>Διορθωμένη με βάση τις ταχύτητες που πέτυχαν άλλα μοντέλα εδώ σε αυτή τη συσκευή.</value></data>
+  <data name="EmbSpeedFastest" xml:space="preserve"><value>Ταχύτερη</value></data>
+  <data name="EmbSpeedNotAvailable" xml:space="preserve"><value>μη διαθέσιμη: {0}</value></data>
+  <data name="EmbSpeedGpuAny" xml:space="preserve"><value>GPU</value></data>
+  <data name="EmbSpeedUnavailable" xml:space="preserve"><value>Η αναμενόμενη ταχύτητα δεν είναι διαθέσιμη.</value></data>
+  <data name="EmbSpeedProfilesTitle" xml:space="preserve"><value>Ταχύτητα ευρετηρίασης</value></data>
+  <data name="EmbSpeedProfilesHint" xml:space="preserve"><value>Πού εκτελείται το μοντέλο κάθε τοπικού προφίλ, η αναμενόμενη ταχύτητα εκεί και η ταχύτητα που μετρήθηκε εκεί κατά την ευρετηρίαση σε αυτόν τον υπολογιστή. Μόλις ενσωματωθούν αρκετά τμήματα, η μέτρηση αντικαθιστά την εκτίμηση.</value></data>
+  <data name="EmbSpeedColDevice" xml:space="preserve"><value>Εκτελείται σε</value></data>
+  <data name="EmbSpeedColExpected" xml:space="preserve"><value>Αναμενόμενη</value></data>
+  <data name="EmbSpeedColMeasured" xml:space="preserve"><value>Μετρημένη εδώ</value></data>
+  <data name="EmbSpeedColTypical" xml:space="preserve"><value>Τυπικό έργο</value></data>
+  <data name="EmbSpeedFasterOn" xml:space="preserve"><value>Ταχύτερα σε {0}: {1}</value></data>
+  <data name="EmbSpeedMeasuredChunks" xml:space="preserve"><value>σε {0} τμήματα</value></data>
+  <data name="EmbSpeedMeasuredTooFew" xml:space="preserve"><value>μόνο {0} τμήματα μέχρι τώρα: δεν μετρά ακόμη</value></data>
+  <data name="EmbSpeedNotMeasured" xml:space="preserve"><value>Δεν έχει μετρηθεί ακόμη</value></data>
+  <data name="EmbSpeedNoLocalProfiles" xml:space="preserve"><value>Κανένα τοπικό προφίλ</value></data>
   <data name="Svc_EmbeddingHardwareAdminOnly" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να αλλάξουν το υλικό των μοντέλων ενσωματώσεων.</value></data>
   <data name="Svc_EmbeddingDeviceInvalid" xml:space="preserve"><value>Επιλέξτε "auto", "cpu" ή "gpu:&lt;id&gt;" μιας εντοπισμένης GPU.</value></data>
   <data name="Svc_EmbeddingDeviceNotLocal" xml:space="preserve"><value>Μόνο τα τοπικά (ONNX) μοντέλα ενσωματώσεων εκτελούνται στο υλικό αυτού του μηχανήματος· τα μοντέλα ενός διακομιστή χρησιμοποιούν το υλικό που επιλέγεται σε εκείνον.</value></data>
   <data name="Svc_EmbeddingDeviceNotDetected" xml:space="preserve"><value>Η GPU '{0}' δεν εντοπίστηκε σε αυτό το μηχάνημα.</value></data>
   <data name="Svc_EmbeddingGpuUnavailable" xml:space="preserve"><value>Οι ενσωματώσεις σε GPU δεν είναι διαθέσιμες: {0}.</value></data>
+  <data name="Svc_EmbeddingSpeedAdminOnly" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να δουν την αναμενόμενη ταχύτητα ευρετηρίασης των μοντέλων ενσωματώσεων.</value></data>
+  <data name="Svc_EmbeddingSpeedModelInvalid" xml:space="preserve"><value>Περιγράψτε το μοντέλο με αναγνωριστικό έως 200 χαρακτήρες, έως 1 τρισεκατομμύριο βάρη, έως 4 TB αρχείων και έως 65.536 διαστάσεις.</value></data>
   <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>μη χρησιμοποιήσιμη: η επιτάχυνση GPU είναι απενεργοποιημένη</value></data>
 </root>

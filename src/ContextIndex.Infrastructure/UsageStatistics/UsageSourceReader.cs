@@ -17,6 +17,7 @@ namespace ContextIndex.Infrastructure.UsageStatistics;
 /// <item>Searches: the usage events of operation <c>search</c> (mode, channel, success, duration; never the query text).</item>
 /// <item>Indexing and embeddings: the finished index runs (counts, durations, chunks, embedded chunks and their tokens), the embedding
 /// model from the project's profile.</item>
+/// <item>Embedding throughput: the hourly classes the embedding speed recorder stores while the statistics are on (<see cref="EmbeddingThroughputUsage"/>).</item>
 /// <item>Chat: the chat usage records (model, status, token counts, tool counts; no question or answer text).</item>
 /// <item>Local models: the model runtime events (loads with their placement and its classes: outcome, choice, needed memory, fit across
 /// GPUs) and the audited installs of chat models.</item>
@@ -102,6 +103,8 @@ public sealed class UsageSourceReader(ContextIndexDbContext db)
                 set.Add(UsageMetrics.EmbeddingTokens, r.TokensEmbedded, ("model", model));
             }
         }
+
+        await EmbeddingThroughputUsage.AddAsync(db, from, to, For, cancellationToken);
 
         var answers = await db.ChatUsage.AsNoTracking()
             .Where(u => u.Timestamp >= from && u.Timestamp < to)

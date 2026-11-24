@@ -27,6 +27,11 @@ public interface IEmbeddingDevicePlanner
     void Loaded(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingExecution execution)
     {
     }
+
+    /// <summary>A passage call of the profile's model finished (throughput measured here: the expected indexing speed).</summary>
+    void Measured(EmbeddingProfile profile, EmbeddingSpeedSample sample)
+    {
+    }
 }
 
 /// <summary>The hardware choices in <c>ci_settings</c> (key <c>embedding-hardware</c>), cached; one write at a time.</summary>
@@ -210,7 +215,8 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
 /// Plans from the administrators' choices (<see cref="EmbeddingHardwareStore"/>) and the detected hardware; audits a model that could not
 /// use the GPU it was given (<c>embedding-hardware.fell-back</c>) and remembers where each profile's model runs (usage statistics).
 /// </summary>
-public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, EmbeddingHardwareProbe probe, IServiceScopeFactory scopes, ILogger<EmbeddingDevicePlanner> logger)
+public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, EmbeddingHardwareProbe probe, IServiceScopeFactory scopes, ILogger<EmbeddingDevicePlanner> logger,
+    EmbeddingSpeedRecorder? speeds = null)
     : IEmbeddingDevicePlanner
 {
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, EmbeddingExecution> executions = new(StringComparer.Ordinal);
@@ -222,6 +228,8 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
 
     public async ValueTask<EmbeddingDevicePlan> PlanAsync(EmbeddingProfile profile, CancellationToken cancellationToken) =>
         EmbeddingHardwareResolver.Resolve(await probe.GetAsync(false, cancellationToken), await store.GetAsync(cancellationToken), profile.Id, profile.Model);
+
+    public void Measured(EmbeddingProfile profile, EmbeddingSpeedSample sample) => speeds?.Record(sample);
 
     public void Loaded(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingExecution execution)
     {

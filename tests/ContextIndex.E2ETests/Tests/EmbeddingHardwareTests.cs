@@ -122,6 +122,50 @@ public sealed class EmbeddingHardwareTests(EmbeddingHardwareServerFixture fixtur
     }
 
     [Fact]
+    public async Task Every_model_shows_its_expected_indexing_speed_and_each_profile_expected_and_measured()
+    {
+        // The fp16 model measured on the RTX 5080 while indexing (the provider reports its passage calls through the planner): 3,000 chunks in 9 s.
+        var gpu = (await Fixture.Server.Services.GetRequiredService<EmbeddingHardwareProbe>().GetAsync()).Gpus.Single(g => g.VendorId == 0x10DE);
+        Fixture.Server.Services.GetRequiredService<IEmbeddingDevicePlanner>()
+            .Measured(ModelCatalog.CreateDefaultProfile(), new EmbeddingSpeedSample(ModelCatalog.Fp16ModelId, gpu, 0, 3_000, 600_000, 9));
+
+        await GotoAsync("/admin/models");
+        var fp16 = Page.GetByTestId("model-entry").And(Page.Locator($"[data-model='{ModelCatalog.Fp16ModelId}']")).GetByTestId("model-speed");
+        await Expect(fp16).ToContainTextAsync("Expected indexing speed", new() { Timeout = 20_000 });
+        await Expect(fp16.GetByTestId("model-speed-device")).ToHaveCountAsync(3);
+        await Expect(fp16).ToHaveAttributeAsync("data-fastest", Nvidia);
+        var rtx = fp16.Locator($"[data-testid=model-speed-device][data-device='{Nvidia}']");
+        await Expect(rtx).ToHaveAttributeAsync("data-confidence", EmbeddingSpeedConfidence.Measured);
+        await Expect(rtx.GetByTestId("model-speed-value")).ToHaveTextAsync("333 chunks/s");
+        await Expect(rtx.GetByTestId("model-speed-confidence")).ToHaveTextAsync("Measured here");
+        await Expect(rtx.GetByTestId("model-speed-fastest")).ToBeVisibleAsync();
+        // An estimate is never shown as measured: the CPU carries "≈" and its confidence.
+        var cpu = fp16.Locator("[data-testid=model-speed-device][data-device='cpu']");
+        await Expect(cpu.GetByTestId("model-speed-value")).ToContainTextAsync("≈");
+        await Expect(cpu).ToHaveAttributeAsync("data-confidence", EmbeddingSpeedConfidence.Estimated);
+        // BGE-M3 was never measured on a GPU: a rough estimate there.
+        var bge = Page.GetByTestId("model-entry").And(Page.Locator($"[data-model='{ModelCatalog.BgeM3Id}']")).GetByTestId("model-speed");
+        await Expect(bge.Locator($"[data-testid=model-speed-device][data-device='{Nvidia}']")).ToHaveAttributeAsync("data-confidence", EmbeddingSpeedConfidence.Rough);
+        await ShootAsync("embedding-model-speed", Page.GetByTestId("model-entry").And(Page.Locator($"[data-model='{ModelCatalog.Fp16ModelId}']")));
+
+        // Phone width: the rows wrap, nothing scrolls sideways.
+        await Page.SetViewportSizeAsync(390, 844);
+        await Expect(fp16.GetByTestId("model-speed-device").First).ToBeVisibleAsync();
+        Assert.True(await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), "the page scrolls sideways at 390 px");
+        await Page.SetViewportSizeAsync(1440, 1000);
+
+        // The hardware tab: expected and measured speed of every local profile where its model runs.
+        await GotoAsync("/admin/models?tab=hardware");
+        var row = Page.GetByTestId("embedding-speed-profiles").Locator("tbody tr").Filter(new() { Has = Page.Locator($"[data-profile='{ModelCatalog.DefaultProfileId}']") });
+        await Expect(row.GetByTestId("embedding-speed-expected")).ToContainTextAsync("chunks/s", new() { Timeout = 20_000 });
+        await Expect(row.GetByTestId("embedding-speed-expected")).ToHaveAttributeAsync("data-confidence", EmbeddingSpeedConfidence.Estimated);
+        await Expect(row.GetByTestId("embedding-speed-measured")).ToContainTextAsync("Not measured yet");
+        await Expect(Page.GetByTestId("embedding-speed-typical-note")).ToContainTextAsync("chunks");
+        await ShootAsync("embedding-hardware-speed", Page.GetByTestId("embedding-speed-profiles"));
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
     public async Task A_catalog_model_shows_where_it_can_run_before_its_download()
     {
         await GotoAsync("/admin/models");

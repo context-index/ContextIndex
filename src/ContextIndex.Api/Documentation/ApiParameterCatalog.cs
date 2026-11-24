@@ -460,6 +460,34 @@ public static partial class ApiParameterCatalog
         },
         new()
         {
+            Name = "model", In = "query", Routes = ["api/v1/admin/embedding-speed/estimate"], MaxLength = 200,
+            Description = "Embedding model id: a catalog or installed model alone, or the name of a described model (a Hugging Face repository).",
+            RequiredMessage = "The model is required.",
+            Examples = [new("catalog", "A catalog model", "multilingual-e5-small"), new("described", "A Hugging Face model", "BAAI/bge-small-en-v1.5")],
+        },
+        new()
+        {
+            Name = "parameters", In = "query", Routes = ["api/v1/admin/embedding-speed/estimate"], Minimum = 1,
+            Description = "Weights of a described model (embedding table included).", Examples = [new("small", "33 million weights", 33_400_000)],
+        },
+        new()
+        {
+            Name = "bytes", In = "query", Routes = ["api/v1/admin/embedding-speed/estimate"], Minimum = 0,
+            Description = "Size of a described model's ONNX files in bytes (without the tokenizer).", Examples = [new("small", "About 133 MB", 133_000_000)],
+        },
+        new()
+        {
+            Name = "precision", In = "query", Routes = ["api/v1/admin/embedding-speed/estimate"], MaxLength = 200,
+            Description = "Precision of a described model: int8, q4, fp16 or fp32 (a file name such as model_quantized.onnx works too; unknown counts as fp32).",
+            Examples = [new("int8", "Quantized", "int8"), new("fp16", "Half precision", "fp16")],
+        },
+        new()
+        {
+            Name = "dimensions", In = "query", Routes = ["api/v1/admin/embedding-speed/estimate"], Minimum = 1,
+            Description = "Vector size of a described model (used for the size when weights and bytes are unknown).", Examples = [new("small", "384 dimensions", 384)],
+        },
+        new()
+        {
             Name = "id", In = "path", Routes = ["api/v1/admin/models/{id}*"], Description = "Built-in embedding model id (catalog id from GET /api/v1/admin/models).",
             Examples = [new("e5", "Multilingual E5 small", "multilingual-e5-small"), new("gemma", "EmbeddingGemma", "embeddinggemma-300m")],
         },

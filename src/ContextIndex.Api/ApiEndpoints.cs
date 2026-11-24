@@ -321,6 +321,22 @@ public static class ApiEndpoints
             .WithDescription("Only options that can work for the profile's model on this machine are accepted (400 with the reason otherwise); profiles of embedding " +
                              "servers (Ollama, OpenAI-compatible) are refused, their hardware is chosen on the server.")
             .Produces<EmbeddingHardwareChangeResult>();
+        admin.MapGet("/embedding-speed", async (HttpContext http, EmbeddingSpeedService service) =>
+                Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Expected indexing speed of every catalog model and local profile on the CPU and each GPU of this machine, with the measured speed where there is one.")
+            .WithDescription("Per device: chunksPerSecond (the measurement when confidence is measured, else the estimate), estimatedChunksPerSecond, " +
+                             "measuredChunksPerSecond, confidence (measured: measured here; estimated: from a reference measurement on similar hardware or " +
+                             "calibrated by other models measured here; rough: from the model's size or a GPU class nobody measured), typicalSeconds for the " +
+                             "typical project (the average chunk count of this installation's projects, else an example of 10,000 chunks) and fastest. " +
+                             "Devices that cannot run the model here are not available, with the reason, and have no speed.")
+            .Produces<EmbeddingSpeedOverview>();
+        admin.MapGet("/embedding-speed/estimate", async (HttpContext http, EmbeddingSpeedService service, string? model, long? parameters, long? bytes,
+                string? precision, int? dimensions) =>
+                Results.Ok(await service.EstimateAsync(await http.GetAccessScopeAsync(), model, parameters, bytes, precision, dimensions, http.RequestAborted)))
+            .WithSummary("Expected indexing speed of one model on every device here: a catalog model by its id, or a model described by its weights, size, precision and dimensions.")
+            .WithDescription("With model alone a catalog (or installed) model is used. Any of parameters, bytes, precision or dimensions describes a model that is " +
+                             "not installed (a Hugging Face search result): its speed is a rough estimate from its size. Nothing is downloaded or contacted.")
+            .Produces<EmbeddingModelSpeed>();
         admin.MapGet("/project-embeddings", async (HttpContext http, ProjectEmbeddingService service, string? search) =>
                 Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), search, http.RequestAborted)))
             .WithSummary("Embedding model choices and the embedding model of every project (profile, default marker, dimensions, embedded/total/pending chunks, last indexing).")

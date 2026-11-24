@@ -4739,7 +4739,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Yalnızca istatistik ve ürünü geliştirmek için kullanılır.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex yerel olarak saat başına sayar ve sayımları günde bir kez tek bir rapor olarak gönderir.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Neler gönderilir</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>Saatlik sayımlar (moda göre aramalar, alana göre HTTP API istekleri, MCP araç çağrıları, dizinleme çalışmaları, embedding oluşturulan parçalar ve token'ları, sohbet yanıtları ve üretilen token'lar, yerleşime ve model boyutu sınıfına göre yerel model yüklemeleri), kullanılan modellerin katalog kimlikleri ve bu kurulumun sınıfları: sürüm, işletim sistemi, işlemci çekirdekleri, bellek, GPU üreticisi ve sınıfı, yerleşim ayarına göre yerel sohbet modelleri, donanım seçimine, cihaz sınıfına ve geri dönüş nedenine göre yerel embedding modelleri, veritabanı türü, proje sayısı ve dizinlenen dosyaların yaklaşık toplamları.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Saatlik sayımlar (moda göre aramalar, alana göre HTTP API istekleri, MCP araç çağrıları, dizinleme çalışmaları, embedding oluşturulan parçalar ve token'ları, sohbet yanıtları ve üretilen token'lar, yerleşime ve model boyutu sınıfına göre yerel model yüklemeleri, cihaz sınıfına, modele ve hassasiyete göre embedding hızı sınıfları), kullanılan modellerin katalog kimlikleri ve bu kurulumun sınıfları: sürüm, işletim sistemi, işlemci çekirdekleri, bellek, GPU üreticisi ve sınıfı, yerleşim ayarına göre yerel sohbet modelleri, donanım seçimine, cihaz sınıfına ve geri dönüş nedenine göre yerel embedding modelleri, veritabanı türü, proje sayısı ve dizinlenen dosyaların yaklaşık toplamları.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Asla gönderilmeyenler</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Kişisel veri, dosya içeriği, proje veya dosya adı, yol, arama sorgusu veya istem, kullanıcı adı gönderilmez. IP adresleri saklanmaz: alıcı bağlantıdan yalnızca ülkeyi ve kıtayı çıkarır.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Saklanan saatler hash ile zincirlenir ve her rapor imzalanır; bu nedenle saklanan istatistiklerdeki değişiklikler fark edilir. Kaynak kodu herkese açık bir istemci tamamen kurcalamaya dayanıklı yapılamaz; asıl koruma alıcının denetimleridir.</value></data>
@@ -5554,10 +5554,39 @@
   <data name="EmbHwCompatGpuNo" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="EmbHwCompatNoGpu" xml:space="preserve"><value>GPU: {0}</value></data>
   <data name="EmbHwCompatWithDefault" xml:space="preserve"><value>Geçerli varsayılanla şurada çalışır: {0}.</value></data>
+  <data name="EmbSpeedTitle" xml:space="preserve"><value>Beklenen dizinleme hızı</value></data>
+  <data name="EmbSpeedTypicalAverage" xml:space="preserve"><value>{0} parça için süreler: buradaki {1, plural, one {# dizinlenmiş projenin} other {# dizinlenmiş projenin}} ortalaması</value></data>
+  <data name="EmbSpeedTypicalExample" xml:space="preserve"><value>{0} parçalık örnek bir proje için süreler (henüz dizinlenmiş proje yok)</value></data>
+  <data name="EmbSpeedEstimatedValue" xml:space="preserve"><value>≈ {0} parça/s</value></data>
+  <data name="EmbSpeedMeasuredValue" xml:space="preserve"><value>{0} parça/s</value></data>
+  <data name="EmbSpeedConfMeasured" xml:space="preserve"><value>Burada ölçüldü</value></data>
+  <data name="EmbSpeedConfEstimated" xml:space="preserve"><value>Tahmini</value></data>
+  <data name="EmbSpeedConfRough" xml:space="preserve"><value>Kaba tahmin</value></data>
+  <data name="EmbSpeedConfMeasuredHint" xml:space="preserve"><value>Bu makinede dizinleme sırasında ölçüldü ({0} parça).</value></data>
+  <data name="EmbSpeedConfEstimatedHint" xml:space="preserve"><value>Bu modelin benzer donanımdaki bir ölçümünden tahmin edildi ve bu makineye uyarlandı. Burada henüz ölçülmedi.</value></data>
+  <data name="EmbSpeedConfRoughHint" xml:space="preserve"><value>Modelin boyutundan ve cihaz türünden kaba bir tahmin. Burada henüz ölçülmedi.</value></data>
+  <data name="EmbSpeedCalibrated" xml:space="preserve"><value>Diğer modellerin burada bu cihazda ulaştığı hızlara göre düzeltildi.</value></data>
+  <data name="EmbSpeedFastest" xml:space="preserve"><value>En hızlı</value></data>
+  <data name="EmbSpeedNotAvailable" xml:space="preserve"><value>kullanılamaz: {0}</value></data>
+  <data name="EmbSpeedGpuAny" xml:space="preserve"><value>GPU</value></data>
+  <data name="EmbSpeedUnavailable" xml:space="preserve"><value>Beklenen hız kullanılamıyor.</value></data>
+  <data name="EmbSpeedProfilesTitle" xml:space="preserve"><value>Dizinleme hızı</value></data>
+  <data name="EmbSpeedProfilesHint" xml:space="preserve"><value>Her yerel profilin modelinin nerede çalıştığı, orada beklenen hız ve bu makinede dizinleme sırasında orada ölçülen hız. Yeterli parça işlendiğinde ölçüm tahminin yerini alır.</value></data>
+  <data name="EmbSpeedColDevice" xml:space="preserve"><value>Çalıştığı yer</value></data>
+  <data name="EmbSpeedColExpected" xml:space="preserve"><value>Beklenen</value></data>
+  <data name="EmbSpeedColMeasured" xml:space="preserve"><value>Burada ölçülen</value></data>
+  <data name="EmbSpeedColTypical" xml:space="preserve"><value>Tipik proje</value></data>
+  <data name="EmbSpeedFasterOn" xml:space="preserve"><value>{0} üzerinde daha hızlı: {1}</value></data>
+  <data name="EmbSpeedMeasuredChunks" xml:space="preserve"><value>{0} parça üzerinden</value></data>
+  <data name="EmbSpeedMeasuredTooFew" xml:space="preserve"><value>şimdiye kadar yalnızca {0} parça: henüz sayılmıyor</value></data>
+  <data name="EmbSpeedNotMeasured" xml:space="preserve"><value>Henüz ölçülmedi</value></data>
+  <data name="EmbSpeedNoLocalProfiles" xml:space="preserve"><value>Yerel profil yok</value></data>
   <data name="Svc_EmbeddingHardwareAdminOnly" xml:space="preserve"><value>Embedding modellerinin donanımını yalnızca yöneticiler değiştirebilir.</value></data>
   <data name="Svc_EmbeddingDeviceInvalid" xml:space="preserve"><value>Algılanan bir GPU için "auto", "cpu" veya "gpu:&lt;id&gt;" seçin.</value></data>
   <data name="Svc_EmbeddingDeviceNotLocal" xml:space="preserve"><value>Bu makinenin donanımında yalnızca yerel (ONNX) embedding modelleri çalışır; bir sunucunun modelleri o sunucuda seçilen donanımı kullanır.</value></data>
   <data name="Svc_EmbeddingDeviceNotDetected" xml:space="preserve"><value>'{0}' GPU'su bu makinede algılanmadı.</value></data>
   <data name="Svc_EmbeddingGpuUnavailable" xml:space="preserve"><value>GPU embedding'leri kullanılamıyor: {0}.</value></data>
+  <data name="Svc_EmbeddingSpeedAdminOnly" xml:space="preserve"><value>Embedding modellerinin beklenen dizinleme hızını yalnızca yöneticiler görebilir.</value></data>
+  <data name="Svc_EmbeddingSpeedModelInvalid" xml:space="preserve"><value>Modeli en fazla 200 karakterlik bir kimlik, en fazla 1 trilyon ağırlık, en fazla 4 TB dosya ve en fazla 65.536 boyutla tanımlayın.</value></data>
   <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>kullanılamaz: GPU hızlandırma kapalı</value></data>
 </root>

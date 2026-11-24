@@ -115,6 +115,11 @@
                 <EmptyContent><EmptyState Compact="true" Icon="@Icons.Cube" Title="@L["NoProfiles"]" /></EmptyContent>
             </DataTable>
         </Section>
+
+        @if (Speeds is { } speeds)
+        {
+            <EmbeddingProfileSpeeds Overview="speeds" />
+        }
     }
 </div>
 
@@ -123,6 +128,8 @@
     public const string DefaultKey = "*default";
 
     [Parameter] public ContextIndex.Infrastructure.Embeddings.EmbeddingHardwareOverview? Overview { get; set; }
+    /// <summary>The expected and measured indexing speed of every local profile (shown under the profiles when loaded).</summary>
+    [Parameter] public ContextIndex.Infrastructure.Embeddings.EmbeddingSpeedOverview? Speeds { get; set; }
     [Parameter] public string? Error { get; set; }
     [Parameter] public bool Refreshing { get; set; }
     /// <summary>Profiles (and <see cref="DefaultKey"/>) whose change or load is running.</summary>
