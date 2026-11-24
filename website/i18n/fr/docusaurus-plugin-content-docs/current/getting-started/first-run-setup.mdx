@@ -1,0 +1,508 @@
+---
+title: Configuration au premier démarrage
+description: Le jeton de configuration, la base de données et le premier administrateur, les codes de récupération et l'étape facultative de configuration de l'e-mail. Tous les champs, toutes les vérifications et tous les messages de la configuration au premier démarrage.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Au premier démarrage de ContextIndex, aucun utilisateur n'existe. Tant que le premier administrateur n'a pas été créé, chaque page de l'interface web ouvre
+la **page de configuration** (`/account/setup`). La configuration comporte trois étapes :
+
+1. Sur la page de configuration : le **jeton de configuration** à usage unique provenant de la console ou du journal du serveur, la **base de données** qui stocke les utilisateurs, les paramètres et les
+   projets, et le **compte administrateur** (<span class="ci-ui">Premier démarrage · étape 1 sur 3</span>).
+2. Les **codes de récupération** de l'administrateur (<span class="ci-ui">Premier démarrage · étape 2 sur 3</span>).
+3. Facultativement, la configuration de l'**e-mail (SMTP)** avec un message de test (<span class="ci-ui">Premier démarrage · étape 3 sur 3 (facultative)</span>).
+
+La plupart des installations ne nécessitent que le jeton et un mot de passe : SQLite est le choix par défaut et ne demande aucune saisie.
+
+<Screenshot
+  name="setup/page"
+  alt="La page de configuration au premier démarrage : l'étape de la base de données avec SQLite et l'étape du compte administrateur"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'administrator'},
+  ]}
+/>
+
+1. **Base de données** : l'emplacement de stockage des utilisateurs, des paramètres et des projets. SQLite, sauf si vous choisissez PostgreSQL.
+2. **Administrateur** : le premier compte. Il reçoit le rôle Administrateur et la connexion est immédiate.
+
+Au-dessus de ces deux sections, la section <span class="ci-ui">Jeton de configuration</span> indique où trouver le jeton ([ci-dessous](#the-setup-token)).
+
+:::info[Quand la page de configuration apparaît]
+
+- Uniquement tant qu'aucun utilisateur n'existe. Dès que l'administrateur existe, `/account/setup` vous redirige vers la page de connexion.
+- Jusque-là, toutes les pages de l'interface redirigent vers cette page. L'HTTP API (`/api`), le point de terminaison MCP (`/mcp`), `/health` et les fichiers
+  statiques ne sont pas redirigés, ce qui permet aux vérifications de santé de continuer à fonctionner pendant la configuration.
+- L'en-tête de la page affiche <span class="ci-ui">Premier démarrage · étape 1 sur 3</span> et <span class="ci-ui">Bienvenue dans ContextIndex</span> :
+  <span class="ci-ui">Créez le premier compte administrateur. Le mot de passe doit comporter au moins 12 caractères.</span>
+
+:::
+
+## Avant de commencer {#before-you-start}
+
+| Question | Réponse |
+|---|---|
+| Quelle base de données ? | **SQLite** pour une seule machine : rien à installer, rien à saisir. **PostgreSQL avec pgvector** pour un serveur d'équipe ou de nombreux projets volumineux. Consultez [la comparaison](#sqlite-or-postgresql) ci-dessous. |
+| Ai-je besoin du jeton de configuration ? | Oui, toujours, même dans un navigateur sur la même machine. Il se trouve dans la console ou le journal du serveur : consultez [Le jeton de configuration](#the-setup-token). |
+| Quel mot de passe ? | Au moins 12 caractères, dont au moins 4 caractères différents. |
+| Ai-je besoin de l'e-mail ? | Non. Avec un serveur SMTP, ContextIndex envoie des notifications et les utilisateurs peuvent réinitialiser un mot de passe oublié par e-mail ; sans serveur SMTP, les [codes de récupération](#step-2--recovery-codes) fonctionnent toujours. Vous pouvez configurer l'e-mail plus tard. |
+
+### SQLite ou PostgreSQL ? {#sqlite-or-postgresql}
+
+| | SQLite (par défaut) | PostgreSQL avec pgvector |
+|---|---|---|
+| Installation | Intégré : un fichier dans le [répertoire de données](../administration/data-directory) | Un serveur PostgreSQL (13 ou version ultérieure) avec l'extension pgvector |
+| Saisie lors de la configuration | Aucune | Serveur, port, rôle disposant de CREATEDB, mot de passe, nom de la base de données, mode TLS |
+| Adapté à | Une seule machine, usage personnel, évaluation | Serveurs d'équipe, projets nombreux ou très volumineux, sauvegardes centralisées |
+| Données des projets | Une base de données SQLite par projet dans le répertoire de données | Chaque projet peut avoir sa propre base de données PostgreSQL |
+
+:::warning[Choisissez maintenant]
+
+Ce choix ne constitue pas une procédure de migration. Si vous changez de base de données de gestion plus tard (Administration → Base de données), ContextIndex démarre
+avec une base de données **vide** à cet emplacement : les utilisateurs, les paramètres et les projets ne sont pas copiés. Indexez à nouveau les projets après un changement.
+
+:::
+
+## Étape 1 · Base de données {#step-1--database}
+
+### SQLite (par défaut) {#sqlite-the-default}
+
+<Screenshot
+  name="setup/database-sqlite"
+  alt="L'étape de la base de données avec SQLite : la base de données actuelle et le bouton Utiliser PostgreSQL à la place"
+  marks={[
+    {n: 1, region: 'current'},
+    {n: 2, region: 'use-postgres'},
+  ]}
+/>
+
+1. <span class="ci-ui">Les utilisateurs, paramètres et projets sont stockés dans SQLite (fichier local).</span> La base de données utilisée. En dessous :
+   <span class="ci-ui">SQLite est le choix par défaut, recommandé pour une seule machine ; il ne demande aucune saisie. Choisissez maintenant : changer de base de gestion plus tard démarre avec une base vide.</span>
+2. <span class="ci-ui">Utiliser PostgreSQL à la place</span> ouvre le formulaire PostgreSQL. Ce bouton n'apparaît que si cette version inclut le
+   fournisseur PostgreSQL.
+
+Avec SQLite, vous n'avez rien à faire à l'étape 1 : passez à [l'administrateur](#step-2--administrator).
+
+:::note[Utiliser SQLite (par défaut)]
+
+Si PostgreSQL a été sélectionné précédemment et que l'hôte a été redémarré avant la création de l'administrateur, l'étape affiche la base de données actuelle
+(PostgreSQL) et un bouton <span class="ci-ui">Utiliser SQLite (par défaut)</span> à la place. Ce bouton enregistre SQLite comme choix et redémarre
+ContextIndex, comme lors du [choix de PostgreSQL](#after-choosing-postgresql-the-automatic-restart).
+
+:::
+
+### PostgreSQL {#postgresql}
+
+<span class="ci-ui">Utiliser PostgreSQL à la place</span> affiche le formulaire PostgreSQL avec cette indication : <span class="ci-ui">PostgreSQL avec pgvector sur un serveur. L'utilisateur a besoin de CREATEDB, car chaque projet peut avoir sa propre base. Vous ne pouvez continuer que si toutes les vérifications réussissent ; la connexion est aussi enregistrée dans Connexions aux bases de données.</span>
+
+<Screenshot
+  name="setup/postgres-form"
+  alt="Le formulaire PostgreSQL de la configuration : hôte, port, utilisateur de provisionnement, mot de passe, nom de la base de données de gestion, mode TLS et boutons"
+  marks={[
+    {n: 1, region: 'host'},
+    {n: 2, region: 'port'},
+    {n: 3, region: 'user'},
+    {n: 4, region: 'password'},
+    {n: 5, region: 'database'},
+    {n: 6, region: 'tls'},
+    {n: 7, region: 'test'},
+    {n: 8, region: 'use'},
+    {n: 9, region: 'back'},
+  ]}
+/>
+
+| # | Champ ou bouton | Obligatoire | Valeur par défaut | Règles et messages |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Nom d'hôte ou adresse IP</span> | oui | – | Jusqu'à 253 caractères. Valeur invalide ou vide : <span class="ci-msg">Saisissez un nom d'hôte ou une adresse IP.</span> |
+| 2 | <span class="ci-ui">Port</span> | oui | 5432 | De 1 à 65535 : <span class="ci-msg">Le port doit être compris entre 1 et 65535.</span> |
+| 3 | <span class="ci-ui">Utilisateur de provisionnement</span> | oui | – | Un rôle PostgreSQL, jusqu'à 63 caractères. Texte d'aide : <span class="ci-ui">Nécessite CREATEDB ; possède les bases de données de projet et leur schéma.</span> Valeur invalide : <span class="ci-msg">Saisissez un nom de rôle PostgreSQL valide.</span> |
+| 4 | <span class="ci-ui">Mot de passe</span> | oui | – | Jusqu'à 1024 caractères. Champ vide : <span class="ci-msg">Un mot de passe est requis.</span> Trop long : <span class="ci-msg">Le mot de passe est trop long.</span> |
+| 5 | <span class="ci-ui">Nom de la base de données de gestion</span> | oui | `contextindex` | De 1 à 63 caractères : lettres, chiffres, `_` et `-`. Créée par les migrations si elle n'existe pas. Valeur invalide : <span class="ci-msg">Saisissez un nom de base de données valide.</span> |
+| 6 | <span class="ci-ui">Mode SSL/TLS</span> | non | Préférer | Consultez les [modes TLS](#tls-modes). |
+| 7 | <span class="ci-ui">Tester la connexion</span> | | | Exécute [les vérifications](#what-test-connection-checks). N'enregistre rien et ne modifie rien sur le serveur. |
+| 8 | <span class="ci-ui">Tester et utiliser PostgreSQL</span> | | | Exécute à nouveau les vérifications. Lorsque toutes les vérifications requises réussissent, enregistre le choix de PostgreSQL et [redémarre ContextIndex](#after-choosing-postgresql-the-automatic-restart) ; sinon, ce choix est [refusé](#test-and-use-postgresql-was-refused). |
+| 9 | <span class="ci-ui">Revenir à SQLite</span> | | | Revient à la vue SQLite. Rien n'est enregistré. |
+
+Le formulaire comporte un autre champ, <span class="ci-ui">Jeton de configuration</span> (consultez [Le jeton de configuration](#the-setup-token)). Une fois le jeton
+accepté dans ce navigateur, le champ peut rester vide : <span class="ci-ui">Le jeton de configuration a été accepté dans ce navigateur : vous pouvez laisser ce champ vide.</span>
+
+:::tip[Le mot de passe n'est jamais renvoyé]
+
+Après un test, la page affiche à nouveau vos valeurs, à l'exception du mot de passe : <span class="ci-ui">Saisissez à nouveau le mot de passe : il n'est jamais renvoyé au navigateur.</span> Saisissez-le avant chaque nouveau test.
+
+:::
+
+Une valeur incorrecte est signalée au-dessus des vérifications, avant tout test. Exemple : un nom de base de données contenant un espace.
+
+<Screenshot name="setup/postgres-invalid-name" alt="Message de validation : Saisissez un nom de base de données valide." width={520} />
+
+#### Modes TLS {#tls-modes}
+
+| Option | Signification |
+|---|---|
+| <span class="ci-ui">Préférer (TLS lorsqu'il est proposé)</span> | Connexion chiffrée si le serveur propose TLS, sinon non chiffrée. Le certificat du serveur n'est **pas** validé. |
+| <span class="ci-ui">Exiger</span> | Connexion chiffrée, avec validation du certificat et du nom d'hôte. La connexion échoue si le serveur ne possède pas de certificat valide pour ce nom d'hôte. |
+| <span class="ci-ui">Désactiver (non chiffré)</span> | Pas de TLS. Utilisez cette option uniquement pour un serveur sur la même machine ou sur un réseau de confiance. |
+
+### Ce que vérifie Tester la connexion {#what-test-connection-checks}
+
+Le test se connecte à la base de données `postgres` du serveur avec l'utilisateur de provisionnement (délai d'expiration de 15 secondes) et effectue les vérifications suivantes.
+Chaque ligne affiche un état : <span class="ci-ui">Vérifié</span>, <span class="ci-ui">Non autorisé</span>,
+<span class="ci-ui">Échec</span> ou <span class="ci-ui">Inconnu – non testé</span>.
+
+| Vérification | Ce qu'elle vérifie | Requise pour continuer |
+|---|---|---|
+| <span class="ci-ui">Connectivité du serveur</span> | Le serveur répond à l'adresse et au port indiqués. | oui |
+| <span class="ci-ui">Authentification</span> | Le nom d'utilisateur et le mot de passe sont acceptés : <span class="ci-ui">Connecté en tant que '…'.</span> | oui |
+| <span class="ci-ui">Version de PostgreSQL</span> | Version 13 ou ultérieure. Version antérieure : <span class="ci-msg">PostgreSQL … n'est pas pris en charge ; la version 13 ou ultérieure est requise.</span> | oui |
+| <span class="ci-ui">TLS</span> | Si la connexion est chiffrée et comment le certificat est validé. | non (un avertissement) |
+| <span class="ci-ui">Privilège de création de base de données</span> | Le rôle dispose de CREATEDB ou est un superutilisateur. | oui |
+| <span class="ci-ui">pgvector disponible</span> | L'extension pgvector est installée sur le serveur. | oui |
+| <span class="ci-ui">pgvector dans les nouvelles bases de données</span> | Les nouvelles bases de données de projet peuvent activer pgvector (superutilisateur, extension de confiance ou installée dans template1). | oui |
+| <span class="ci-ui">Privilèges de schéma et de migration</span> | Le rôle peut posséder les bases de données de projet et migrer leur schéma (dépend de CREATEDB). | dépend de CREATEDB |
+| <span class="ci-ui">Rôle d'exécution</span> | Toujours <span class="ci-ui">Inconnu – non testé</span> lors de la configuration : aucun rôle d'exécution distinct n'est configuré ici. | ne doit pas échouer |
+| <span class="ci-ui">Bases de données de projet existantes</span> | Toujours inconnu lors de la configuration : aucun projet n'utilise encore le serveur. | non |
+| <span class="ci-ui">Test de provisionnement</span> | Non exécuté lors de la configuration (il créerait une base de données temporaire). | non |
+
+Au-dessus de la liste, un résumé indique si le serveur peut être utilisé :
+<span class="ci-ui">Prêt à provisionner des bases de données de projet (testé en … ms).</span> ou <span class="ci-ui">Les nouvelles bases de données de projet ne peuvent pas encore être provisionnées avec ces paramètres. Vérifiez les éléments ci-dessous.</span>
+
+Exemple : un rôle sans CREATEDB, sur un serveur sans TLS.
+
+<Screenshot
+  name="setup/checks-no-createdb"
+  alt="Résultats de Tester la connexion pour un rôle sans CREATEDB : Privilège de création de base de données est non autorisé"
+/>
+
+Les messages de cet exemple et les mesures à prendre :
+
+| Vérification | Message | Solution |
+|---|---|---|
+| <span class="ci-ui">TLS</span> | <span class="ci-msg">Le serveur n'a pas négocié TLS : la connexion n'est pas chiffrée. Activez ssl sur le serveur ou utilisez le mode TLS require.</span> | Non bloquant. Pour un serveur distant, activez `ssl = on` dans `postgresql.conf` avec un certificat et choisissez <span class="ci-ui">Exiger</span>. Avec <span class="ci-ui">Désactiver (non chiffré)</span>, la vérification affiche <span class="ci-ui">TLS est désactivé pour ce profil : les identifiants et les données transitent sans chiffrement.</span> |
+| <span class="ci-ui">Privilège de création de base de données</span> | <span class="ci-msg">'ctxdocs_user' ne peut pas créer de bases de données. Accordez-lui ce privilège avec : ALTER ROLE "ctxdocs_user" CREATEDB;</span> | Exécutez l'instruction indiquée en tant que superutilisateur, puis testez à nouveau. |
+| <span class="ci-ui">pgvector dans les nouvelles bases de données</span> | <span class="ci-msg">pgvector n'est pas une extension de confiance sur ce serveur : seul un superutilisateur peut l'activer. Installez-la dans template1 (les nouvelles bases de données en héritent) ou marquez-la comme de confiance.</span> | Consultez [pgvector n'est pas disponible](../troubleshooting/pgvector-not-available#enable-pgvector-for-new-databases-template1). |
+| <span class="ci-ui">Privilèges de schéma et de migration</span> | <span class="ci-msg">Sans CREATEDB, ce rôle ne peut pas posséder les bases de données de projet ni leur schéma.</span> | Résolu en même temps que CREATEDB. |
+
+:::tip[Un rôle pour ContextIndex]
+
+Créez un rôle dédié disposant de CREATEDB au lieu d'utiliser le superutilisateur `postgres`. Un superutilisateur fonctionne (la vérification affiche alors
+<span class="ci-ui">'postgres' est un superutilisateur (un rôle disposant uniquement de CREATEDB suffit et est plus sûr).</span>), mais un rôle disposant uniquement de
+CREATEDB est plus sûr :
+
+```sql
+CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
+```
+
+:::
+
+### Refus de Tester et utiliser PostgreSQL {#test-and-use-postgresql-was-refused}
+
+<span class="ci-ui">Tester et utiliser PostgreSQL</span> n'enregistre le choix que si toutes les vérifications requises réussissent. Sinon, rien n'est
+enregistré et la page affiche la raison au-dessus des vérifications :
+
+<Screenshot
+  name="setup/postgres-refused"
+  alt="Tester et utiliser PostgreSQL refusé car le rôle ne dispose pas de CREATEDB"
+  marks={[
+    {n: 1, region: 'password-again'},
+    {n: 2, region: 'refused'},
+    {n: 3, region: 'createdb'},
+  ]}
+/>
+
+1. Le champ du mot de passe est à nouveau vide : saisissez-le pour la prochaine tentative.
+2. <span class="ci-msg">PostgreSQL n'a pas été sélectionné : toutes les vérifications ci-dessous doivent d'abord réussir (corrigez les éléments en échec ou non autorisés).</span> Lorsque CREATEDB manque, un second message explique pourquoi ce privilège est nécessaire : <span class="ci-msg">PostgreSQL ne peut pas encore servir aux nouveaux projets : chaque projet peut avoir sa propre base, l'utilisateur de provisionnement a donc besoin de CREATEDB. Accordez ce droit (voir la vérification CREATEDB) et testez à nouveau.</span>
+3. La vérification à corriger, avec l'instruction qui permet de la corriger.
+
+Si **pgvector** est à l'origine du problème, la vérification <span class="ci-ui">pgvector disponible</span> affiche
+<span class="ci-msg">L'extension pgvector n'est pas installée sur le serveur. Installez le paquet pgvector correspondant à cette version de PostgreSQL.</span> La page [pgvector n'est pas disponible](../troubleshooting/pgvector-not-available) explique l'installation sur chaque
+plateforme.
+
+### Après le choix de PostgreSQL : le redémarrage automatique {#after-choosing-postgresql-the-automatic-restart}
+
+Lorsque toutes les vérifications réussissent, <span class="ci-ui">Tester et utiliser PostgreSQL</span> :
+
+1. enregistre PostgreSQL comme base de données de gestion dans `database.json`, dans le répertoire de données. La chaîne de connexion est chiffrée avec les
+   clés de l'installation. L'utilisateur de provisionnement possède la base de données de gestion, car les migrations doivent créer ses tables ;
+2. conserve une copie chiffrée de la connexion pour le redémarrage et écrit une entrée d'audit (`database.selection-saved`) ;
+3. **redémarre ContextIndex** au sein du même processus. La page affiche <span class="ci-ui">Redémarrage avec la nouvelle base de données</span> et
+   <span class="ci-ui">ContextIndex redémarre et crée la base de gestion. Cette page passe au compte administrateur dès qu'elle est prête.</span> Elle vérifie l'état chaque seconde et passe automatiquement à la suite ;
+4. après le redémarrage, les migrations créent la base de données de gestion (dont le nom est indiqué dans le champ 5) et ses tables, et la connexion est enregistrée
+   sous **Administration → Connexions aux bases de données**, afin que les bases de données de projet puissent être créées sans saisir à nouveau le serveur.
+
+La page de configuration s'ouvre ensuite à nouveau avec PostgreSQL comme base de données actuelle : passez à [l'administrateur](#step-2--administrator).
+
+:::note[Si la page ne passe pas à la suite]
+
+Le redémarrage prend généralement quelques secondes. Si la page reste en attente, sélectionnez <span class="ci-ui">Continuer</span> sous le message.
+Si le journal du serveur indique que la connexion n'a pas pu être enregistrée dans Connexions aux bases de données (`First-run setup: the PostgreSQL
+connection could not be saved under Database connections; enter it there`), la base de données de gestion fonctionne ; ajoutez la connexion
+sous Administration → Connexions aux bases de données après la configuration.
+
+:::
+
+### Lorsque la base de données est définie par la configuration {#when-the-database-is-set-by-configuration}
+
+Si `ContextIndex:Database:Provider` (variable d'environnement `ContextIndex__Database__Provider`) ou une chaîne de connexion
+(`ContextIndex__Database__ConnectionString`) est définie dans `appsettings.json` ou dans l'environnement, la configuration détermine le choix. L'étape
+est alors en lecture seule :
+
+<Screenshot
+  name="setup/central-database"
+  alt="L'étape de la base de données lorsque celle-ci est définie par la configuration"
+  marks={[{n: 1, region: 'configured'}]}
+/>
+
+1. <span class="ci-msg">La base de données est définie par la configuration (appsettings ou variables d'environnement) : SQLite (fichier local).</span>
+
+Pour utiliser une autre base de données, modifiez la configuration et redémarrez ContextIndex. C'est la configuration habituelle pour Docker Compose et pour
+les déploiements gérés, où la base de données fait partie du déploiement.
+
+## Étape 2 · Administrateur {#step-2--administrator}
+
+<Screenshot
+  name="setup/administrator"
+  alt="L'étape du compte administrateur : nom d'utilisateur, nom d'affichage, mot de passe, confirmation et Créer l'administrateur"
+  marks={[
+    {n: 1, region: 'user-name'},
+    {n: 2, region: 'display-name'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'confirm'},
+    {n: 5, region: 'create'},
+  ]}
+/>
+
+| # | Champ ou bouton | Obligatoire | Valeur par défaut | Règles |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Nom d'utilisateur</span> | oui | `admin` | Jusqu'à 64 caractères : lettres, chiffres et `- . _ @ +`. Utilisé pour se connecter. |
+| 2 | <span class="ci-ui">Nom d'affichage</span> | non | `Administrator` | Jusqu'à 120 caractères. Affiché dans l'interface et le journal d'audit. Champ vide : le nom d'utilisateur est utilisé. |
+| 3 | <span class="ci-ui">Mot de passe</span> | oui | – | <span class="ci-ui">Au moins 12 caractères, dont au moins 4 caractères différents.</span> Jusqu'à 256 caractères. |
+| 4 | <span class="ci-ui">Confirmer le mot de passe</span> | oui | – | Le même mot de passe, une seconde fois. |
+| 5 | <span class="ci-ui">Créer l'administrateur</span> | | | Crée le compte avec le rôle Administrateur, vous connecte et ouvre [les codes de récupération](#step-2--recovery-codes). |
+
+Deux autres parties du formulaire ne sont pas repérées dans l'image ci-dessus :
+
+- <span class="ci-ui">Jeton de configuration</span> (obligatoire) : <span class="ci-ui">Le jeton de configuration affiché dans la console ou le journal du serveur (voir « Jeton de configuration » ci-dessus).</span> Format `XXXXX-XXXXX-XXXXX-XXXXX`.
+- <span class="ci-ui">Statistiques d'utilisation anonymes</span> : <span class="ci-ui">Partager des statistiques d'utilisation anonymes</span> et
+  <span class="ci-ui">Inclure l'utilisation des fonctionnalités</span>, deux options présélectionnées (<span class="ci-ui">Recommandé</span>), avec une explication et
+  <span class="ci-ui">Aperçu du prochain rapport</span>, qui ouvre le rapport réel qui serait envoyé (<span class="ci-ui">Prochain rapport (aperçu)</span>, `/account/setup/usage-statistics`) dans un nouvel onglet. Ces deux options peuvent être modifiées plus tard sous Administration → Statistiques d'utilisation
+  ([Statistiques d'utilisation anonymes](../administration/usage-statistics)).
+
+<Screenshot
+  name="setup/administrator-token"
+  alt="L'étape du compte administrateur sous le mot de passe : le champ Jeton de configuration et les deux options des statistiques d'utilisation anonymes"
+  marks={[
+    {n: 1, region: 'token'},
+    {n: 2, region: 'usage'},
+  ]}
+/>
+
+1. <span class="ci-ui">Jeton de configuration</span>.
+2. <span class="ci-ui">Partager des statistiques d'utilisation anonymes</span> et <span class="ci-ui">Inclure l'utilisation des fonctionnalités</span>.
+
+Sous les options se trouve l'explication (ce qui est envoyé, ce qui n'est jamais envoyé), puis :
+
+<Screenshot
+  name="setup/administrator-create"
+  alt="La fin de l'étape du compte administrateur : Aperçu du prochain rapport et Créer l'administrateur"
+  marks={[
+    {n: 1, region: 'preview'},
+    {n: 2, region: 'create'},
+  ]}
+/>
+
+1. <span class="ci-ui">Aperçu du prochain rapport</span>.
+2. <span class="ci-ui">Créer l'administrateur</span>.
+
+Sous le bouton : <span class="ci-ui">Ensuite : enregistrez les codes de récupération du compte, configurez l'e-mail si vous le souhaitez, puis ajoutez un projet avec ses dossiers de code et de documentation et connectez votre agent de code.</span>
+
+:::tip[Utilisez un gestionnaire de mots de passe]
+
+Douze caractères constituent le minimum. Une phrase de passe générée est plus facile à saisir et plus difficile à deviner. Conservez les codes de récupération de l'étape suivante
+dans le même gestionnaire de mots de passe (dans une entrée distincte) : ils vous permettent de retrouver l'accès si vous oubliez le mot de passe.
+
+:::
+
+## Étape 2 · Codes de récupération {#step-2--recovery-codes}
+
+Juste après <span class="ci-ui">Créer l'administrateur</span>, la page <span class="ci-ui">Codes de récupération</span> s'ouvre
+(<span class="ci-ui">Premier démarrage · étape 2 sur 3</span>) : <span class="ci-ui">Le compte administrateur est prêt. Enregistrez ses 10 codes de récupération
+avant de continuer : ils ne sont affichés que maintenant.</span>
+
+<Screenshot
+  name="setup/recovery-codes"
+  alt="Étape 2 de la configuration au premier démarrage : les dix codes de récupération de l'administrateur avec Copier, Télécharger et Imprimer, la confirmation et Continuer"
+  marks={[
+    {n: 1, region: 'codes'},
+    {n: 2, region: 'actions'},
+    {n: 3, region: 'confirm'},
+    {n: 4, region: 'continue'},
+  ]}
+/>
+
+1. Les dix codes (`xxxxx-xxxxx`), chacun utilisable une seule fois.
+2. <span class="ci-ui">Copier</span>, <span class="ci-ui">Télécharger (.txt)</span> et <span class="ci-ui">Imprimer</span>.
+3. <span class="ci-ui">J'ai enregistré mes codes de récupération</span>.
+4. <span class="ci-ui">Continuer</span> : ouvre l'étape de configuration de l'e-mail.
+
+<span class="ci-ui">Si vous oubliez votre mot de passe, vous ne pouvez le réinitialiser qu'avec l'un de ces codes (chacun ne sert qu'une fois), par un administrateur ou
+sur le serveur avec la commande 'contextindex reset-password'. Un lien de réinitialisation par e-mail n'existe que si l'e-mail (SMTP) est configuré.</span>
+
+Tant que vous n'avez pas confirmé, ContextIndex affiche uniquement cette page (et <span class="ci-ui">Se déconnecter</span>). Recharger la page affiche un nouveau jeu de codes ;
+le jeu précédent, non enregistré, cesse de fonctionner. Pour en savoir plus sur les codes : [Connexion et sécurité du compte](../user-guide/signing-in#recovery-codes).
+
+## Étape 3 · E-mail (facultatif) {#step-3--e-mail-optional}
+
+<span class="ci-ui">E-mail (facultatif)</span> (`/account/setup/email`, <span class="ci-ui">Premier démarrage · étape 3 sur 3 (facultative)</span>) :
+<span class="ci-ui">Avec un serveur SMTP, ContextIndex envoie des notifications par e-mail et les utilisateurs peuvent réinitialiser un mot de passe oublié avec un lien
+(« Mot de passe oublié ? » sur la page de connexion). Sans lui, les codes de récupération fonctionnent toujours.</span>
+
+<Screenshot
+  name="setup/email"
+  alt="Étape 3 de la configuration au premier démarrage : Serveur SMTP, Port, Sécurité de la connexion, Nom d'utilisateur, Mot de passe, expéditeur, Votre adresse e-mail, Enregistrer et envoyer un message de test, Passer pour l'instant"
+  marks={[
+    {n: 1, region: 'server'},
+    {n: 2, region: 'credentials'},
+    {n: 3, region: 'sender'},
+    {n: 4, region: 'test-to'},
+    {n: 5, region: 'test'},
+    {n: 6, region: 'skip'},
+  ]}
+/>
+
+1. <span class="ci-ui">Serveur SMTP</span>, <span class="ci-ui">Port</span> et <span class="ci-ui">Sécurité de la connexion</span>
+   (<span class="ci-ui">STARTTLS (obligatoire)</span>, <span class="ci-ui">TLS (implicite, SMTPS)</span> ou <span class="ci-ui">Aucune
+   (non chiffrée)</span> ; <span class="ci-ui">STARTTLS : généralement le port 587. TLS (implicite) : généralement le port 465.</span>).
+2. <span class="ci-ui">Nom d'utilisateur</span> et <span class="ci-ui">Mot de passe</span> du serveur de messagerie (facultatifs ; <span class="ci-ui">Jamais
+   réaffiché. Laissez vide pour conserver un mot de passe enregistré.</span>).
+3. <span class="ci-ui">Adresse de l'expéditeur</span> (obligatoire) et <span class="ci-ui">Nom de l'expéditeur</span>.
+4. <span class="ci-ui">Votre adresse e-mail</span> : <span class="ci-ui">Reçoit le message de test et est enregistrée dans votre compte
+   (notifications, réinitialisation du mot de passe).</span>
+5. <span class="ci-ui">Enregistrer et envoyer un message de test</span> : enregistre les paramètres dans le canal e-mail de
+   [Notifications](../administration/notifications#e-mail-smtp) (et l'active), enregistre votre adresse dans votre compte s'il n'en contient aucune et
+   envoie un message de test.
+6. <span class="ci-ui">Passer pour l'instant</span> : ouvre la Vue d'ensemble sans configurer l'e-mail.
+
+| Résultat | Signification |
+|---|---|
+| <span class="ci-ui">Le message de test a été envoyé à …. L'e-mail fonctionne : les notifications et « Mot de passe oublié ? » sont disponibles.</span> | Sélectionnez ensuite <span class="ci-ui">Continuer vers ContextIndex</span>. |
+| <span class="ci-msg">Le message de test n'a pas pu être envoyé : …</span> | Les paramètres sont enregistrés, mais l'e-mail n'est pas utilisé pour les réinitialisations de mot de passe tant qu'un test n'a pas réussi. Corrigez les paramètres et réessayez, ou passez cette étape ; les messages d'erreur sont expliqués dans [Notifications](../administration/notifications#e-mail-smtp). |
+| Un message de validation (par exemple <span class="ci-msg">Saisissez une adresse e-mail valide.</span>) | Corrigez le champ. |
+
+<span class="ci-ui">Vous pouvez configurer l'e-mail plus tard à tout moment :</span> <span class="ci-ui">Administration → Notifications → Canaux →
+E-mail</span>. Le fait de passer cette étape est consigné dans le journal d'audit (`setup.email-skipped`).
+
+## Le jeton de configuration {#the-setup-token}
+
+Le jeton de configuration protège une nouvelle installation : sans lui, toute personne (ou tout programme) qui accède à la page en premier pourrait créer le
+compte administrateur. **Toute configuration nécessite ce jeton**, en mode Local comme en mode Central, y compris dans un navigateur sur la même machine. Il n'est jamais affiché sur une
+page web ; la page de configuration indique seulement où le trouver.
+
+<Screenshot
+  name="setup/token"
+  alt="La section Jeton de configuration de la page de configuration : où trouver le jeton, jusqu'à quand il est valable et Demander un nouveau jeton"
+  marks={[
+    {n: 1, region: 'places'},
+    {n: 2, region: 'validity'},
+    {n: 3, region: 'request'},
+  ]}
+/>
+
+1. <span class="ci-ui">Chaque premier démarrage nécessite le jeton de configuration à usage unique. Il n'est jamais affiché sur cette page. Vous le trouvez :</span> dans la
+   fenêtre de console ou le terminal ayant démarré ContextIndex (dans un encadré) ; dans le journal du service (`journalctl -u contextindex`,
+   <span class="ci-ui">Observateur d'événements Windows → Application → ContextIndex</span>, `docker logs <container>`) ; ou émettez-en un nouveau sur le
+   serveur avec `contextindex setup-token --new`.
+2. <span class="ci-ui">Le jeton actuel est valable jusqu'à ….</span> Sinon, <span class="ci-ui">Le jeton de configuration a expiré. Demandez-en un
+   nouveau : il apparaît dans la console et le journal.</span> ou <span class="ci-ui">Aucun jeton de configuration n'est actif. Demandez-en un : il apparaît dans la
+   console et le journal.</span>
+3. <span class="ci-ui">Demander un nouveau jeton</span> : <span class="ci-ui">Un nouveau jeton de configuration a été émis. Consultez la console ou le journal du
+   serveur ; l'ancien jeton ne fonctionne plus.</span> Au maximum une fois par minute.
+
+Le champ du jeton dans les formulaires :
+
+<Screenshot
+  name="setup/central-administrator"
+  alt="L'étape de création de l'administrateur avec le champ Jeton de configuration"
+  marks={[{n: 1, region: 'token'}]}
+/>
+
+1. <span class="ci-ui">Jeton de configuration</span> : <span class="ci-ui">Le jeton de configuration affiché dans la console ou le journal du serveur (voir « Jeton de
+   configuration » ci-dessus).</span>
+
+Tous les formulaires de la page le demandent : l'étape de création de l'administrateur, chaque test PostgreSQL et <span class="ci-ui">Utiliser SQLite (par défaut)</span>.
+Une fois le jeton accepté, vous pouvez laisser le champ vide dans ce navigateur pour le reste de la configuration.
+
+**Où le trouver.** Au démarrage, ContextIndex affiche un encadré dans sa console :
+
+```text
++-----------------------------------------------------------------------+
+| ContextIndex first-run setup                                          |
+|                                                                       |
+| Setup token:  K7M2Q-XR4TD-9HPWN-C3VJE                                 |
+| Valid until:  2026-11-24 14:30:00 +01:00 (30 minutes)                 |
+|                                                                       |
+| Enter the token on the setup page. A new token: 'Request a new token' |
+| on the setup page, or run: contextindex setup-token --new             |
++-----------------------------------------------------------------------+
+```
+
+et l'inscrit dans son journal sous forme d'avertissement : `ContextIndex has no users yet. First-run setup token: K7M2Q-XR4TD-9HPWN-C3VJE (valid until …).
+Open /account/setup and enter the token. A new token: 'contextindex setup-token --new'.`
+
+| Mode d'exécution de ContextIndex | Où lire le jeton |
+|---|---|
+| Dans un terminal (l'archive de distribution, `dotnet run`) | L'encadré dans ce terminal. |
+| En tant que service systemd | `journalctl -u contextindex` |
+| En tant que service Windows | Observateur d'événements → *Journaux Windows → Application*, source `ContextIndex` |
+| Dans Docker | `docker logs <container>` ou `docker compose logs contextindex` |
+
+**Validité.** 30 minutes (`ContextIndex:Setup:TokenLifetime`, de 1 minute à 24 heures). Le jeton comporte 20 caractères répartis en quatre groupes. Si le jeton a
+expiré : <span class="ci-msg">Le jeton de configuration a expiré. Demandez-en un nouveau et saisissez-le.</span> Demandez-en un nouveau sur la page ou
+sur le serveur :
+
+```bash
+contextindex setup-token            # is a token valid?
+contextindex setup-token --new      # a new token (the previous one stops working); run it as the account that runs the server
+```
+
+Pour savoir comment le jeton est protégé et comment créer l'administrateur sans navigateur : [Récupération du mot de passe → Le jeton de
+configuration](../administration/password-recovery#the-setup-token).
+
+## Messages et solutions {#messages-and-solutions}
+
+| Message ou symptôme | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">Le jeton de configuration n'est pas valide.</span> | Le jeton est absent, mal saisi ou ancien (un nouveau jeton a été demandé depuis). | Copiez le dernier jeton depuis la console ou le journal, ou sélectionnez <span class="ci-ui">Demander un nouveau jeton</span>. |
+| <span class="ci-msg">Le jeton de configuration a expiré. Demandez-en un nouveau et saisissez-le.</span> | Plus de 30 minutes se sont écoulées depuis l'émission du jeton. | Sélectionnez <span class="ci-ui">Demander un nouveau jeton</span>, ou exécutez `contextindex setup-token --new` sur le serveur. |
+| <span class="ci-ui">Un jeton a été émis il y a moins d'une minute. Patientez un instant avant d'en demander un autre.</span> | <span class="ci-ui">Demander un nouveau jeton</span> a été utilisé au cours de la dernière minute. | Utilisez le jeton qui vient d'être émis ou attendez une minute. |
+| <span class="ci-msg">Les mots de passe ne correspondent pas.</span> | Le mot de passe et sa confirmation sont différents. | Saisissez à nouveau les deux. |
+| <span class="ci-msg">Saisissez un nom d'utilisateur (64 caractères max.).</span> | Le nom d'utilisateur est vide ou dépasse 64 caractères. | Saisissez un nom d'utilisateur plus court. |
+| <span class="ci-msg">Passwords must be at least 12 characters.</span> | Le mot de passe est trop court. | Utilisez au moins 12 caractères. |
+| <span class="ci-msg">Passwords must use at least 4 different characters.</span> | Par exemple `aaaaaaaaaaaa`. | Utilisez au moins quatre caractères différents. |
+| <span class="ci-msg">Username '…' is invalid, can only contain letters or digits.</span> | Le nom d'utilisateur contient un espace ou un autre caractère non autorisé. | Utilisez uniquement des lettres, des chiffres et `- . _ @ +`. |
+| <span class="ci-msg">Une erreur inattendue s'est produite.</span> | Une erreur que la page ne peut pas expliquer (détails dans le journal du serveur). | Consultez le journal du serveur ; rechargez la page et réessayez. |
+| Une page d'erreur après de nombreuses tentatives (HTTP 429 Too Many Requests) | Les formulaires de configuration partagent la limite de connexion : 10 tentatives par période de 5 minutes et par adresse client. | Attendez jusqu'à 5 minutes. Les administrateurs peuvent modifier la limite avec `ContextIndex:RateLimiting:AuthPermitLimit` et `AuthWindow`. |
+| La page de connexion s'ouvre à la place de la configuration | Un administrateur existe déjà (peut-être créé dans un autre onglet du navigateur ou avec la CLI). | Connectez-vous. Si personne ne connaît le mot de passe, utilisez `contextindex reset-password <user>` sur le serveur. |
+| Les vérifications PostgreSQL échouent | Consultez le message de la vérification. | [Ce que vérifie Tester la connexion](#what-test-connection-checks), [pgvector n'est pas disponible](../troubleshooting/pgvector-not-available), [Les vérifications de connexion à PostgreSQL échouent](../troubleshooting/postgresql-connection). |
+| <span class="ci-msg">La base de gestion est définie par la configuration (appsettings ou variables d'environnement) et ne peut pas être modifiée ici.</span> | La configuration définit la base de données. | [Modifiez la configuration](#when-the-database-is-set-by-configuration) et redémarrez. |
+
+## Cas d'utilisation {#use-cases}
+
+- **Votre propre ordinateur portable ou poste de travail.** Copiez le jeton depuis le terminal, conservez SQLite, saisissez un mot de passe, enregistrez les codes de récupération et passez
+  l'étape de l'e-mail. Vous pouvez connecter des agents de programmation immédiatement.
+- **Un serveur d'équipe.** Exécutez ContextIndex en mode Central derrière HTTPS, choisissez PostgreSQL avec un rôle dédié disposant de CREATEDB, gardez le jeton de configuration
+  du journal du serveur à portée de main et configurez l'e-mail à l'étape 3 pour que les utilisateurs puissent réinitialiser les mots de passe oubliés.
+- **Installation automatisée.** Créez l'administrateur sans navigateur avec la CLI sur le serveur :
+  `CONTEXTINDEX_ADMIN_PASSWORD=… contextindex setup-admin admin --display-name "Administrator"`. La commande affiche les codes de récupération de l'administrateur
+  une seule fois. Elle refuse de s'exécuter lorsqu'un administrateur existe déjà.
+
+## Pages connexes {#related-pages}
+
+- [Le répertoire de données](../administration/data-directory) : où sont stockés `database.json`, les fichiers SQLite et les clés.
+- [PostgreSQL avec pgvector](../installation/postgresql) : préparation du serveur.
+- [Modes Local et Central](../administration/deployment-modes).
+- [Récupération du mot de passe](../administration/password-recovery) : le jeton de configuration, les codes de récupération et tous les moyens de retrouver l'accès à un compte.
+- [Notifications](../administration/notifications#e-mail-smtp) : les paramètres d'e-mail de l'étape 3.
+- [Base de données](../administration/database) et [Connexions aux bases de données](../administration/database-connections) : modification de la base de données
+  après la configuration.

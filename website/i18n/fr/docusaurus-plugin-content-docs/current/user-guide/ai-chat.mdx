@@ -1,0 +1,673 @@
+---
+title: Chat IA
+description: Posez des questions sur vos projets ou sur tout autre sujet et obtenez les réponses d'un modèle local, avec des citations. Conversations, zone de saisie, Général / Mes projets / Web, périmètre de recherche, sélecteur de modèle et ses états en temps réel, Réfléchir, données des projets, citations et sources, notes de mémoire, demandes d'accès, options, réponses qui se poursuivent en arrière-plan, copie, régénération, export et chaque erreur avec sa solution.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Le **Chat IA** répond aux questions en langage courant. Posez des questions sur votre code et votre documentation : la réponse est rédigée à partir des
+passages que ContextIndex trouve dans vos projets, avec une citation pour chaque affirmation. Posez une question sur tout autre sujet : il répond comme tout assistant.
+Le modèle s'exécute **sur votre serveur** avec llama.cpp : les questions, les sources et les réponses ne quittent jamais la machine (sauf si un administrateur ajoute un
+modèle externe ou la recherche web ; ces deux cas sont clairement signalés).
+
+Ouvrez <span class="ci-ui">Chat IA</span> dans la barre latérale (adresse `/chat`, une conversation à l'adresse `/chat/<id>`).
+
+:::info[Avant la première question]
+
+Un administrateur active le chat, télécharge un modèle et définit le modèle par défaut dans [Modèles d'IA locaux](./local-ai-models). Jusque-là,
+le chat l'indique en haut de la page :
+
+| Message | Marche à suivre |
+|---|---|
+| <span class="ci-msg">Le chat IA est désactivé. Un administrateur peut l'activer sous Administration > Modèles d'IA locaux.</span> | Adressez-vous à votre administrateur (administrateurs : <span class="ci-ui">Ouvrir Modèles d'IA locaux</span>). |
+| <span class="ci-msg">Le chat IA est désactivé par la configuration du serveur (ContextIndex:Chat:Allowed=false).</span> | Seule la configuration du serveur peut l'autoriser. |
+| <span class="ci-msg">Aucun modèle de chat n'est sélectionné. Un administrateur peut installer un modèle et choisir un modèle par défaut sous Administration > Modèles d'IA locaux.</span> | Choisissez un modèle par défaut. |
+
+:::
+
+<Screenshot
+  name="chat/page"
+  alt="Le Chat IA avec une question sur Gin et une réponse tirée du projet, accompagnée de citations"
+  marks={[
+    {n: 1, region: 'conversations'},
+    {n: 2, region: 'header'},
+    {n: 3, region: 'question'},
+    {n: 4, region: 'answer'},
+    {n: 5, region: 'composer'},
+  ]}
+/>
+
+1. Vos [conversations](#conversations).
+2. L'[en-tête](#the-header) de la conversation ouverte.
+3. Votre question, avec son heure.
+4. La [réponse](#reading-an-answer), avec ses citations et ses sources.
+5. La [zone de saisie](#the-composer) : la provenance de la réponse, Réfléchir, le modèle et votre question.
+
+## Poser une question {#asking}
+
+Saisissez la question et appuyez sur <kbd>Enter</kbd> (<kbd>Shift</kbd> + <kbd>Enter</kbd> ajoute une ligne : <span class="ci-ui">Enter : envoyer, Shift+Enter : nouvelle ligne.</span>). Une question comporte de 1 à 4000 caractères. Une nouvelle conversation prend le nom de sa première question.
+
+Pendant la rédaction de la réponse, l'assistant indique ce qu'il fait, et la réponse apparaît mot par mot :
+
+| Phase | Signification |
+|---|---|
+| <span class="ci-ui">En attente d'une place de discussion libre sur … (position …)</span> | Toutes les places de discussion du modèle sont occupées ; votre question attend dans sa file d'attente. Consultez la section sur l'[attente](#waiting-for-a-slot). |
+| <span class="ci-ui">Chargement du modèle …</span> | Le modèle n'était pas chargé et se charge maintenant, avec l'affichage de sa progression ([ci-dessous](#model-warm-up)). <span class="ci-ui">Chargement du modèle … il avait été déchargé pour économiser de l'énergie après … min d'inactivité</span> ou <span class="ci-ui">Chargement du modèle … il avait été déchargé pour économiser de l'énergie (…)</span> indique pourquoi il avait été déchargé. |
+| <span class="ci-ui">Consultation des données du projet</span> | Des outils en lecture seule recherchent des informations exactes (nombres, listes, fichiers). |
+| <span class="ci-ui">Recherche dans les sources indexées</span> | La recherche dans les projets est en cours. |
+| <span class="ci-ui">Recherche sur le web</span> | Recherche web, lorsqu'elle est activée. |
+| <span class="ci-ui">Lecture de … sources</span> | Le modèle lit les passages. |
+| <span class="ci-ui">Réflexion</span> | Un modèle capable de réfléchir commence par raisonner (consultez [Réfléchir](#think)). |
+| <span class="ci-ui">Rédaction de la réponse</span> | La réponse est en cours de rédaction. |
+
+Chaque phase a sa propre animation : un scintillement sur *Réflexion*, une carte par source qui arrive pendant la recherche et la lecture des sources, et un
+curseur lumineux avec les nouveaux mots qui apparaissent progressivement pendant la rédaction de la réponse. Une réponse qui utilise les outils de projet pendant plus de 8 secondes est entourée d'un
+anneau discret. Lorsque l'option *réduire les animations* est activée dans votre système d'exploitation, ces éléments deviennent statiques : texte simple, cartes qui apparaissent directement,
+curseur immobile, anneau sans lueur ([Animations et réduction des mouvements](./interface#reduced-motion)).
+
+### Pendant le chargement du modèle {#model-warm-up}
+
+Lorsque la question doit attendre le chargement d'un modèle local, la réponse en attente affiche ce chargement :
+
+<Screenshot
+  name="chat/warmup"
+  alt="Une réponse en attente pendant le chargement du modèle : pourcentage et phase, une cellule par couche pour le GPU et le CPU, légende et étapes"
+  marks={[
+    {n: 1, region: 'percent'},
+    {n: 2, region: 'layers'},
+    {n: 3, region: 'legend'},
+    {n: 4, region: 'steps'},
+  ]}
+/>
+
+1. Le pourcentage, la phase (par exemple <span class="ci-ui">Chargement des poids sur le GPU</span>), la mention <span class="ci-ui">estimé</span>
+   lorsque llama.cpp ne signale aucune progression, et le temps restant lorsqu'il est connu.
+2. La **jauge de préparation** : une cellule par couche de transformeur du modèle, qui se remplit à mesure que les poids se chargent. Les couches sur le GPU utilisent la couleur d'accentuation ;
+   les couches sur le CPU sont violettes et hachurées (llama.cpp conserve les premières couches sur le CPU et transfère les dernières sur le GPU).
+3. La légende : <span class="ci-ui">GPU · … couches</span> et <span class="ci-ui">CPU · … couches</span>.
+4. Les étapes : <span class="ci-ui">Charger les couches sur le GPU</span> (ou <span class="ci-ui">Charger les couches en mémoire</span> sans
+   GPU), <span class="ci-ui">Préparer le contexte</span> et, au premier chargement sur un GPU, <span class="ci-ui">Tester le GPU</span>.
+
+Tant que la répartition n'est pas planifiée, le logo se remplit selon le pourcentage à la place des cellules. Les lecteurs d'écran annoncent le chargement à 25, 50, 75 et
+100 % uniquement. La même progression, sur une ligne avec une fine rangée de cellules, figure sur la carte du modèle dans
+[Modèles d'IA locaux](./local-ai-models#loading-progress-and-phases).
+
+<span class="ci-ui">Arrêter</span> (à la place d'Envoyer) met fin à la réponse ; le texte déjà rédigé est conservé et marqué <span
+class="ci-ui">Arrêtée</span>.
+
+<Screenshot
+  name="chat/stop"
+  alt="La zone de saisie pendant la rédaction d'une réponse : Arrêter à la place d'Envoyer, et l'état du modèle en dessous"
+  marks={[
+    {n: 1, region: 'stop'},
+    {n: 2, region: 'state'},
+  ]}
+/>
+
+1. <span class="ci-ui">Arrêter</span>.
+2. La ligne sous le champ : la provenance de la réponse, le modèle et son état (<span class="ci-ui">Répond</span>, <span
+   class="ci-ui">occupé : … discussions</span>, <span class="ci-ui">… en attente</span>).
+
+## Provenance de la réponse {#answer-sources}
+
+<Screenshot
+  name="chat/welcome"
+  alt="Une nouvelle conversation : Comment puis-je vous aider ?, les trois sources de réponse et les suggestions"
+  marks={[
+    {n: 1, region: 'modes'},
+    {n: 2, region: 'suggestions'},
+    {n: 3, region: 'composer'},
+  ]}
+/>
+
+Une nouvelle conversation demande <span class="ci-ui">Comment puis-je vous aider ?</span> et explique le choix actuel.
+
+1. Les **sources de réponse** :
+
+   | Choix | Signification |
+   |---|---|
+   | <span class="ci-ui">Général</span> | <span class="ci-ui">Un assistant classique : répond à partir des connaissances propres du modèle, sans rechercher dans vos projets.</span> |
+   | <span class="ci-ui">Mes projets</span> | <span class="ci-ui">Recherche dans votre code et votre documentation indexés et répond avec des citations ; les connaissances générales comblent les lacunes.</span> Désactivé tant que vous ne pouvez lire aucun projet indexé : <span class="ci-ui">Aucun projet indexé que vous pouvez lire pour l'instant.</span> |
+   | <span class="ci-ui">Web</span> | <span class="ci-ui">Recherche aussi sur le web avec … ; seule votre question est envoyée, jamais le contenu des projets.</span> Uniquement lorsqu'un administrateur a configuré la recherche web. Peut être combiné avec Général ou Mes projets. |
+
+   Général et Mes projets s'excluent mutuellement ; Web s'ajoute à l'un ou à l'autre. Le choix est conservé pour chaque conversation. Les nouvelles conversations utilisent
+   le choix par défaut de l'administrateur (Mes projets activé ou désactivé).
+2. Les **Suggestions** : jusqu'à quatre exemples de questions (par exemple <span class="ci-ui">Donnez-moi un aperçu de …</span>, <span class="ci-ui">Où la gestion des erreurs est-elle implémentée ?</span>, <span class="ci-ui">Expliquez async et await en C#</span>). Cliquez sur une question pour la poser.
+3. La zone de saisie.
+
+Les administrateurs voient un choix <span class="ci-ui">Web</span> désactivé avec <span class="ci-ui">Configurer la recherche web</span> tant que la recherche web n'est pas configurée
+(<span class="ci-ui">La recherche web n'est pas encore configurée. Les administrateurs l'activent avec une instance SearXNG dans les paramètres du chat.</span>) ; les autres utilisateurs ne voient
+aucun choix Web.
+
+L'en-tête et la zone de saisie indiquent toujours la provenance de la réponse : <span class="ci-ui">Réponse à partir de : projets (…) + connaissances du modèle</span>, <span class="ci-ui">Réponse à partir de : web + connaissances du modèle</span> ou <span class="ci-ui">Réponse à partir de : connaissances du modèle</span>.
+
+:::info[La recherche web envoie votre question au fournisseur]
+
+Lorsque Web est activé, la zone de saisie vous le rappelle : <span class="ci-ui">La recherche web est activée : votre question est envoyée à … (…).</span> <span
+class="ci-ui">Le contenu des projets n'est jamais envoyé.</span> Le fournisseur de recherche est une instance SearXNG choisie par l'administrateur. Les résultats web sont
+cités comme les sources des projets, avec le titre et le domaine de la page.
+
+:::
+
+## La zone de saisie {#the-composer}
+
+<Screenshot
+  name="chat/composer"
+  alt="La zone de saisie : sources de réponse, périmètre de recherche, Réfléchir, sélecteur de modèle, champ de question, Envoyer et ligne en dessous"
+  marks={[
+    {n: 1, region: 'modes'},
+    {n: 2, region: 'scope'},
+    {n: 3, region: 'think'},
+    {n: 4, region: 'model'},
+    {n: 5, region: 'input'},
+    {n: 6, region: 'send'},
+    {n: 7, region: 'summary'},
+    {n: 8, region: 'hint'},
+  ]}
+/>
+
+1. Les sources de réponse <span class="ci-ui">Général</span>, <span class="ci-ui">Mes projets</span> et <span class="ci-ui">Web</span>.
+2. Le [périmètre de recherche](#search-scope) de Mes projets.
+3. [Réfléchir](#think).
+4. Le [sélecteur de modèle](#the-model-picker).
+5. La question : le texte indicatif précise ce qui sera recherché (<span class="ci-ui">Posez n'importe quelle question</span>, <span class="ci-ui">Posez une question sur vos projets ou sur tout autre sujet</span>, <span class="ci-ui">Posez n'importe quelle question – le web est également consulté</span>, <span class="ci-ui">Posez une question sur vos projets, le web ou tout autre sujet</span>). Le champ s'agrandit avec le texte.
+6. <span class="ci-ui">Envoyer</span> (désactivé lorsque le champ est vide, qu'une réponse est en cours de rédaction ou que le périmètre ne contient aucun projet).
+7. La provenance de la réponse, le modèle et son état.
+8. <span class="ci-ui">Enter : envoyer, Shift+Enter : nouvelle ligne.</span>
+
+Lorsque vous changez de langue, une question non envoyée est conservée et replacée dans le champ.
+
+### Périmètre de recherche {#search-scope}
+
+<Screenshot
+  name="chat/scope"
+  alt="Le périmètre de recherche : Tous mes projets, Un projet ou Projets sélectionnés, avec la liste des projets"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'project'},
+    {n: 3, region: 'done'},
+  ]}
+/>
+
+Lorsque Mes projets est activé, le bouton adjacent affiche le périmètre (<span class="ci-ui">Tous mes projets</span>, un nom de projet ou <span class="ci-ui">… projets</span>) ; cliquez dessus pour l'ouvrir :
+
+1. <span class="ci-ui">Tous mes projets</span> (<span class="ci-ui">… projets lisibles ; l'accès est vérifié pour chaque question.</span>), <span
+   class="ci-ui">Un projet</span> ou <span class="ci-ui">Projets sélectionnés</span>.
+2. Le projet (<span class="ci-ui">Choisissez un projet</span>) ou les projets à cocher.
+3. <span class="ci-ui">Terminé</span>.
+
+Vos autorisations sont vérifiées à nouveau pour **chaque** question : la recherche ne porte pas sur les projets auxquels vous n'avez plus accès, et les réponses antérieures qui les utilisaient sont
+masquées (<span class="ci-ui">Cette réponse utilisait des sources de projets auxquels vous n'avez plus accès ; elle est masquée.</span>).
+
+### Le sélecteur de modèle {#the-model-picker}
+
+Le sélecteur affiche le modèle de la conversation avec un point d'état coloré, ses capacités et ses places de discussion libres.
+
+<Screenshot
+  name="chat/picker"
+  alt="Le sélecteur de modèle ouvert : le modèle par défaut chargé sur le GPU avec ses places libres, et un second modèle"
+  marks={[
+    {n: 1, region: 'default'},
+    {n: 2, region: 'dot'},
+    {n: 3, region: 'slots'},
+    {n: 4, region: 'other'},
+  ]}
+/>
+
+<span class="ci-ui">Choisir un modèle</span> :
+
+1. Le **modèle par défaut** avec le badge <span class="ci-ui">Par défaut</span>. Le choisir signifie *suivre le modèle par défaut* (<span class="ci-ui">Suit le modèle par défaut</span>) : lorsque l'administrateur change le modèle par défaut, la conversation suit ce changement. Sous le nom : où il s'exécute et la quantité de
+   mémoire qu'il utilise, par exemple `NVIDIA GeForce RTX 5080 Laptop GPU · 2.6 GB`.
+2. Le **point d'état**, expliqué dans son infobulle et annoncé par les lecteurs d'écran :
+
+   | Point | Texte d'état |
+   |---|---|
+   | Vert | <span class="ci-ui">Chargé sur …</span> (le GPU), <span class="ci-ui">Chargé sur le CPU</span> |
+   | Ambre | <span class="ci-ui">Chargement…</span> avec le pourcentage, <span class="ci-ui">En attente de chargement</span>, <span class="ci-ui">Déchargement…</span> |
+   | Gris | <span class="ci-ui">Non chargé — se charge automatiquement à l'envoi</span>, <span class="ci-ui">Non chargé — le chargement automatique est désactivé</span>, <span class="ci-ui">Non disponible</span> |
+   | Rouge | <span class="ci-ui">Échec : …</span>, <span class="ci-ui">Échec du chargement</span> |
+   | Bleu | <span class="ci-ui">S'exécute sur un point de terminaison externe (…)</span> |
+
+3. Les **places de discussion** : les points pleins représentent les discussions occupées, les points creux les places libres, avec `free/total` et `+n` questions en attente. L'infobulle l'exprime
+   en toutes lettres :
+
+   | Texte | Signification |
+   |---|---|
+   | <span class="ci-ui">… discussions libres sur … — les réponses commencent immédiatement</span>, <span class="ci-ui">Libre — les réponses commencent immédiatement (1 discussion à la fois)</span> | Votre réponse commence immédiatement. |
+   | <span class="ci-ui">1 discussion libre sur … — la dernière, les réponses commencent immédiatement</span> | |
+   | <span class="ci-ui">Les … discussions sont occupées — vous devriez attendre (… en file d'attente, position …)</span>, <span class="ci-ui">Occupé (1 discussion à la fois) — vous devriez attendre (position …)</span> | Votre question serait mise en attente (icône d'horloge). |
+   | <span class="ci-ui">La limite du serveur de … réponse(s) simultanée(s) est atteinte — vous devriez attendre</span> | Le modèle dispose d'une place libre, mais le serveur traite déjà le nombre maximal de réponses (icône de serveur). |
+   | <span class="ci-ui">Se charge d'abord (environ … s), puis répond</span> · <span class="ci-ui">… discussions simultanées une fois chargé</span> | Non chargé ; il se charge pour votre question. |
+   | <span class="ci-ui">Un administrateur doit d'abord le charger</span> | Non chargé, chargement automatique désactivé. |
+   | <span class="ci-ui">Les réponses commencent une fois le chargement terminé</span> | Chargement en cours. |
+
+4. Les autres modèles activés par l'administrateur, dans l'ordre défini par celui-ci. Leurs icônes de capacité : l'ampoule pour la réflexion (<span
+   class="ci-ui">Réfléchit étape par étape - Réfléchir est activé</span>, <span class="ci-ui">Peut réfléchir étape par étape — Réfléchir est désactivé</span>, <span
+   class="ci-ui">Réfléchit toujours</span> ; aucune icône : <span class="ci-ui">Ne réfléchit pas étape par étape</span>) et <span class="ci-ui">Peut utiliser les données du projet</span> pour les modèles qui appellent eux-mêmes les outils de projet.
+
+Les états sont actualisés toutes les 5 secondes tant que l'onglet est visible. Le sélecteur s'utilise au clavier : <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Home</kbd>,
+<kbd>End</kbd>, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, saisie des premières lettres, <kbd>Enter</kbd> ou <kbd>Space</kbd> pour choisir,
+<kbd>Esc</kbd> pour fermer. Sur téléphone, il s'ouvre dans un panneau qui occupe toute la largeur.
+
+Lorsque le modèle sélectionné est occupé, le sélecteur propose un modèle qui répondrait immédiatement :
+
+<Screenshot
+  name="chat/picker-busy"
+  alt="Le sélecteur lorsque le modèle par défaut est occupé : l'horloge et la file d'attente, et Libre maintenant avec le second modèle"
+  marks={[
+    {n: 1, region: 'busy'},
+    {n: 2, region: 'free'},
+  ]}
+/>
+
+1. Le modèle occupé, avec votre position si vous posiez une question maintenant.
+2. <span class="ci-ui">Libre maintenant : …</span> (<span class="ci-ui">Ce modèle répond immédiatement — passez à celui-ci</span>).
+
+Deux autres avis peuvent apparaître au-dessus de la conversation : <span class="ci-msg">Ce modèle s'exécute sur une autre machine : votre question et les extraits de sources récupérés y sont envoyés.</span> pour un point de terminaison externe, et un avertissement sur les ressources lorsque la mémoire libre ne suffirait pas à contenir le modèle.
+Lorsque le modèle d'une conversation a été retiré : <span class="ci-msg">Le modèle … de cette conversation n'est plus disponible. Les réponses utilisent désormais le modèle par défaut (…).</span>
+
+### Réfléchir {#think}
+
+**Réfléchir** permet à un modèle capable de raisonner de réfléchir étape par étape avant de répondre : <span class="ci-ui">Le modèle réfléchit étape par étape avant de répondre : mieux pour les questions difficiles, plus lent. Uniquement les modèles qui savent réfléchir. Mémorisé pour vos prochaines conversations.</span> Le raisonnement
+apparaît dans son propre panneau au-dessus de la réponse, jamais dans la réponse elle-même : <span class="ci-ui">Réflexion…</span> pendant la réflexion, puis le panneau se replie sous le libellé
+<span class="ci-ui">A réfléchi pendant …</span>. Un modèle qui réfléchit toujours avant de répondre indique <span class="ci-ui">Ce modèle réfléchit toujours d'abord ; Réfléchir affiche son raisonnement. Mémorisé pour vos prochaines conversations.</span>
+
+Pour un modèle qui ne peut pas réfléchir, Réfléchir apparaît grisé. Appuyez dessus pour savoir pourquoi et comment obtenir un modèle capable de réfléchir :
+
+<Screenshot
+  name="chat/think-hint"
+  alt="Réfléchir après un appui pour un modèle qui ne peut pas réfléchir : l'explication sous la zone de saisie"
+  marks={[
+    {n: 1, region: 'think'},
+    {n: 2, region: 'hint'},
+  ]}
+/>
+
+1. Réfléchir, grisé.
+2. <span class="ci-ui">Ce modèle ne réfléchit pas étape par étape — choisissez un modèle capable de réfléchir.</span> Avec <span class="ci-ui">Utiliser …</span> lorsqu'un
+   autre modèle activé peut réfléchir ; pour les administrateurs, <span class="ci-ui">Obtenir un modèle qui réfléchit (Qwen3)</span> (le catalogue de modèles) ; pour
+   les autres, <span class="ci-ui">Demandez à un administrateur d'en ajouter un, par exemple Qwen3.</span>
+
+Les modèles des captures d'écran (Granite 3.3 2B, Qwen2.5 0.5B) ne réfléchissent pas ; les modèles Qwen3 le font. La réflexion utilise jusqu'à un budget de raisonnement (2048 tokens
+par défaut) en plus de la longueur de la réponse.
+
+## Lire une réponse {#reading-an-answer}
+
+<Screenshot
+  name="chat/answer"
+  alt="Une réponse sur Gin : en-tête, réponse avec citations et étiquettes d'origine, Origine, cartes des sources, boutons et mesures"
+  marks={[
+    {n: 1, region: 'head'},
+    {n: 2, region: 'body'},
+    {n: 3, region: 'from'},
+    {n: 4, region: 'cards'},
+    {n: 5, region: 'sources'},
+    {n: 6, region: 'copy'},
+    {n: 7, region: 'regenerate'},
+    {n: 8, region: 'feedback'},
+    {n: 9, region: 'metrics'},
+  ]}
+/>
+
+1. <span class="ci-ui">Assistant</span>, le modèle et, après la réponse, sa durée. Un statut lorsque la réponse n'est pas allée au bout : <span
+   class="ci-ui">Arrêtée</span>, <span class="ci-ui">Échec</span>, <span class="ci-ui">Interrompue</span> ou <span class="ci-ui">Aucune
+   preuve</span>.
+2. La réponse mise en forme (listes, tableaux, code avec coloration syntaxique et un bouton <span class="ci-ui">Copier le code</span> par bloc). Les **citations**
+   telles que `P2` renvoient au passage sur lequel elles s'appuient. Lorsqu'une réponse combine plusieurs origines, chaque paragraphe porte une petite étiquette : le projet (issu
+   du projet indexé), <span class="ci-ui">Modèle</span> (<span class="ci-ui">Connaissances du modèle, non vérifiées par une source</span>), le domaine
+   web ou <span class="ci-ui">Mémoire</span>.
+3. <span class="ci-ui">Origine :</span> les origines de l'ensemble de la réponse : les projets, les domaines web, <span class="ci-ui">Données du projet</span>, <span
+   class="ci-ui">Notes de version</span>, <span class="ci-ui">Mémoire</span> et <span class="ci-ui">Connaissances du modèle (non vérifiées)</span>.
+4. Les **cartes des sources**, affichées avec <span class="ci-ui">Sources (…)</span> : une par source avec son identifiant, le fichier et le projet ainsi que les lignes.
+   Les sources que la réponse n'a pas citées sont estompées. Une carte ouvre les [sources](#citations-and-sources) sur la source correspondante.
+5. <span class="ci-ui">Sources (…)</span> affiche ou masque les cartes.
+6. <span class="ci-ui">Copier la réponse</span> : la réponse au format Markdown, avec ses identifiants de citation.
+7. <span class="ci-ui">Régénérer</span> (uniquement pour la dernière réponse) : une nouvelle réponse est générée pour la même question ; elle remplace l'ancienne.
+8. <span class="ci-ui">Utile</span> / <span class="ci-ui">Pas utile</span> : votre retour (<span class="ci-ui">Merci pour votre
+   retour.</span>), qu'un second clic annule. Il alimente l'[analyse du chat IA](./chat-analytics).
+9. Les mesures : la durée, <span class="ci-ui">… jetons de prompt / … jetons de réponse</span>, la vitesse d'écriture en <span
+   class="ci-ui">jetons/s</span> et le matériel utilisé pour le calcul (<span class="ci-ui">GPU · …</span> ou <span class="ci-ui">CPU</span>).
+
+Sous les mesures, <span class="ci-ui">… remarques</span> déplie les remarques sur la réponse :
+
+| Remarque | Signification |
+|---|---|
+| <span class="ci-msg">La fenêtre de contexte du modèle est trop petite pour tous les passages récupérés ; les moins bien classés ont été omis.</span> | La question, les sources et l'historique ne tenaient pas dans le contexte du modèle ; consultez [contexte trop petit](#problems). |
+| <span class="ci-msg">La réponse a atteint la longueur maximale et est peut-être tronquée ; demandez la suite ou augmentez la longueur de réponse dans les options du chat.</span> | Augmentez la *Longueur maximale de la réponse* dans les [options](#options). |
+| <span class="ci-msg">La réponse ne cite aucune des sources récupérées ; vérifiez-la à l'aide des preuves avant de vous y fier.</span> | Les petits modèles oublient parfois de citer leurs sources. |
+| <span class="ci-msg">La réponse mentionne des fichiers qui ne font pas partie des preuves récupérées : ….</span> | Le modèle a nommé des fichiers qui ne lui avaient pas été fournis. |
+| <span class="ci-msg">Rien de pertinent n'a été trouvé dans les projets sélectionnés ; la réponse repose sur les connaissances générales du modèle.</span> | Également affiché sous la réponse : <span class="ci-ui">Rien de pertinent n'a été trouvé dans les projets sélectionnés – cette réponse provient des connaissances générales du modèle.</span> |
+| <span class="ci-msg">Les notes de mémoire dépassaient le budget de mémoire et ont été raccourcies pour cette réponse.</span> | Raccourcissez la [mémoire](#memory). |
+| <span class="ci-msg">Le modèle a demandé plus de données de projet qu'une réponse ne le permet ; la réponse utilise les données consultées jusqu'ici.</span> | Posez une question plus ciblée. |
+| <span class="ci-msg">Le modèle '…' de cette conversation n'est plus disponible ; cette réponse a été générée par '…'.</span> | |
+| <span class="ci-msg">La recherche web est activée pour cette conversation, mais un administrateur l'a désactivée ; la réponse n'utilise pas le web.</span> | |
+
+Lorsqu'une réponse cite des identifiants qui ne figuraient pas parmi ses sources : <span class="ci-ui">Citations non vérifiées : …. Ces identifiants ne figuraient pas parmi les sources récupérées ;
+ne vous fiez pas aux affirmations qui les citent.</span>
+
+### Données du projet {#project-data}
+
+Pour les questions factuelles sur vos projets (*combien de classes contient eShop ?*, *listez les tables de PetClinic*, *où se trouve OrderService.cs ?*,
+*affichez docs/setup.md*), ContextIndex recherche les faits avec des **outils en lecture seule** avant que le modèle réponde, quel que soit le modèle. Les modèles capables
+d'appeler des outils (<span class="ci-ui">Peut utiliser les données du projet</span>) peuvent également les solliciter. Au-dessus de la réponse, une ligne par consultation indique ce qui a été fait, par
+exemple <span class="ci-ui">Statistiques de … consultées</span>, <span class="ci-ui">Vos projets ont été listés (…)</span>, <span class="ci-ui">… consultés
+dans …</span>, <span class="ci-ui">Fichiers « … » recherchés dans …</span>, <span class="ci-ui">… lu dans …</span>, <span class="ci-ui">Structure de
+… consultée</span> ou <span class="ci-ui">Notes de version consultées</span> ; <span class="ci-ui">· en échec</span> en cas d'échec. Un clic affiche
+les données exactes. Les questions sur ContextIndex lui-même utilisent les notes de version de la version installée.
+
+## Citations et sources {#citations-and-sources}
+
+Une citation dans la réponse, ou une carte de source, ouvre le volet latéral <span class="ci-ui">Sources</span> contenant le texte fourni au modèle :
+
+<Screenshot
+  name="chat/sources"
+  alt="Le volet latéral Sources : les sources des projets avec le budget de preuves, la source sélectionnée avec son extrait et d'autres sources"
+  marks={[
+    {n: 1, region: 'group'},
+    {n: 2, region: 'budget'},
+    {n: 3, region: 'selected'},
+    {n: 4, region: 'item'},
+  ]}
+/>
+
+1. Les groupes : <span class="ci-ui">Données du projet (…)</span>, <span class="ci-ui">Projets (…)</span>, <span class="ci-ui">Web (…)</span>,
+   <span class="ci-ui">Mémoire</span> (ou <span class="ci-ui">Notes de version (…)</span>).
+2. <span class="ci-ui">Preuves dans le prompt</span> : la part du budget de preuves utilisée par les passages, en jetons.
+3. La source sélectionnée : son identifiant (`P1`, `W1` pour le web, `D1` pour les données du projet), le projet, la façon dont elle a été trouvée (<span class="ci-ui">Mots-clés</span>,
+   <span class="ci-ui">Sémantique</span>, <span class="ci-ui">Hybride</span>, <span class="ci-ui">Relation</span>), <span class="ci-ui">non
+   citée</span>, <span class="ci-ui">Masqué</span> (<span class="ci-ui">Des valeurs ressemblant à des secrets ont été remplacées avant que le passage ne soit transmis au
+   modèle.</span>), <span class="ci-ui">Raccourci</span>, <span class="ci-ui">non commité</span> ; la référence de la source, l'extrait avec les numéros
+   de ligne, ainsi que <span class="ci-ui">Ouvrir à la ligne …</span> et <span class="ci-ui">Copier la citation</span>. Un passage ajouté parce que la question
+   nommait une entité porte la mention <span class="ci-ui">Ajouté via une relation : …</span>
+4. Une autre source : <span class="ci-ui">Afficher l'extrait</span> l'ouvre.
+
+Les sources web affichent le titre de la page, l'adresse (qui s'ouvre dans un nouvel onglet) et indiquent si la page elle-même a été lue (<span class="ci-ui">Page
+lue</span>) ou uniquement l'extrait de recherche (<span class="ci-ui">Extrait uniquement</span>).
+
+## Conversations {#conversations}
+
+<Screenshot
+  name="chat/sidebar"
+  alt="La liste des conversations : Nouveau chat, Rechercher dans les chats, les conversations d'aujourd'hui, leurs actions et le pied de page"
+  marks={[
+    {n: 1, region: 'new'},
+    {n: 2, region: 'search'},
+    {n: 3, region: 'group'},
+    {n: 4, region: 'conversation'},
+    {n: 5, region: 'actions'},
+    {n: 6, region: 'footer'},
+  ]}
+/>
+
+1. <span class="ci-ui">Nouveau chat</span>.
+2. <span class="ci-ui">Rechercher dans les chats</span> : par titre (<span class="ci-ui">Aucun chat ne correspond à votre recherche.</span>). La [recherche
+   globale](./interface#the-global-search) trouve également vos conversations.
+3. Les groupes <span class="ci-ui">Aujourd'hui</span>, <span class="ci-ui">Hier</span>, <span class="ci-ui">7 derniers jours</span> et <span
+   class="ci-ui">Plus anciennes</span>, selon la dernière activité.
+4. Une conversation avec son icône (dossier : Mes projets, globe : web, bulle : général) et son [état](#answers-in-the-background). L'infobulle
+   ajoute l'heure et le nombre de messages.
+5. <span class="ci-ui">Renommer la conversation</span> et <span class="ci-ui">Supprimer la conversation</span> (<span class="ci-ui">Supprimer cette
+   conversation ?</span> — <span class="ci-ui">'…' ainsi que tous ses messages, preuves et citations sont supprimés définitivement.</span>).
+6. <span class="ci-ui">Supprimer toutes les conversations</span> (à partir de deux conversations : <span class="ci-ui">Vos … conversations sont toutes supprimées
+   définitivement.</span>) et <span class="ci-ui">Les conversations sans activité depuis … jours sont supprimées automatiquement.</span> (90 jours par défaut,
+   définis par l'administrateur).
+
+Les conversations sont privées : personne d'autre ne les voit, y compris les administrateurs. En l'absence de conversation : <span class="ci-ui">Aucune conversation pour l'instant. Posez une
+question pour en démarrer une.</span>
+
+Le bouton ☰ de l'en-tête (<span class="ci-ui">Masquer les conversations</span> / <span class="ci-ui">Afficher les conversations</span>) masque la liste ; ce choix
+est mémorisé dans le navigateur. Sur les écrans de moins de 860 pixels de large, la liste s'ouvre dans un volet latéral.
+
+### L'en-tête {#the-header}
+
+<Screenshot
+  name="chat/header"
+  alt="L'en-tête d'une conversation : bouton de la liste, Nouveau chat, titre avec action de renommage, sources de la réponse, Mémoire, export et options"
+  marks={[
+    {n: 1, region: 'sidebar'},
+    {n: 2, region: 'new'},
+    {n: 3, region: 'title'},
+    {n: 4, region: 'mode'},
+    {n: 5, region: 'memory'},
+    {n: 6, region: 'export'},
+    {n: 7, region: 'options'},
+  ]}
+/>
+
+1. Affichez ou masquez les conversations.
+2. <span class="ci-ui">Nouveau chat</span>.
+3. Le titre (<span class="ci-ui">Nouvelle conversation</span> avant la première question) et ✎ <span class="ci-ui">Renommer la conversation</span> (1 à
+   200 caractères : <span class="ci-msg">Le titre doit contenir de 1 à 200 caractères.</span>).
+4. <span class="ci-ui">Réponse à partir de : …</span>
+5. <span class="ci-ui">Mémoire</span> / <span class="ci-ui">Mémoire activée</span> : les [notes de mémoire](#memory).
+6. <span class="ci-ui">Exporter le chat en Markdown</span> : télécharge la conversation avec ses questions, réponses et sources (à partir de la première
+   réponse).
+7. <span class="ci-ui">Options</span> : les [options](#options) de la conversation.
+
+## Réponses en arrière-plan {#answers-in-the-background}
+
+Une réponse ne dépend pas de la page ouverte. Lorsque vous ouvrez une autre conversation, démarrez un nouveau chat, accédez à une autre page ou fermez l'onglet du navigateur
+pendant l'écriture d'une réponse, **la réponse se poursuit sur le serveur et est enregistrée**. Rien n'est perdu.
+
+<Screenshot
+  name="chat/background"
+  alt="La liste des conversations pendant la génération de réponses en arrière-plan : Réponse en cours et En attente d'une place libre"
+  marks={[
+    {n: 1, region: 'answering'},
+    {n: 2, region: 'queued'},
+  ]}
+/>
+
+1. <span class="ci-ui">Réponse en cours…</span> (trois points animés) : la réponse est en cours d'écriture.
+2. <span class="ci-ui">En attente d'une place libre (position …)</span> (une horloge) : la question attend que le modèle soit disponible.
+
+Une fois la réponse terminée, la conversation affiche l'état jusqu'à ce que vous l'ouvriez :
+
+<Screenshot
+  name="chat/unseen"
+  alt="La liste des conversations avec une nouvelle réponse qui n'a pas encore été ouverte"
+  marks={[
+    {n: 1, region: 'unseen'},
+  ]}
+/>
+
+1. <span class="ci-ui">Nouvelle réponse</span>, ou <span class="ci-ui">Échec de la réponse</span>, <span class="ci-ui">Réponse interrompue</span>, <span
+   class="ci-ui">Arrêtée</span> avec leurs icônes respectives.
+
+La barre latérale de ContextIndex compte ces réponses à côté de <span class="ci-ui">Chat IA</span> (<span class="ci-ui">… nouvelle(s)</span>), et les lecteurs d'écran
+annoncent <span class="ci-ui">Réponse prête dans …</span> ou <span class="ci-ui">Échec de la réponse dans …</span>. Les états sont transmis en temps réel, y compris à vos autres
+onglets et appareils.
+
+**À votre retour.** Lorsque vous rouvrez la conversation alors que la réponse est encore en cours d'écriture, vous voyez tout ce qui a déjà été écrit et la suite
+arrive en temps réel, comme si vous n'étiez jamais parti. <span class="ci-ui">Arrêter</span> fonctionne depuis n'importe quel onglet. Une question posée dans un autre onglet de la même
+conversation apparaît également ici.
+
+Limites : une seule réponse par conversation à la fois (<span class="ci-msg">Une réponse est déjà en cours de génération dans cette conversation.</span>), et
+trois réponses par utilisateur à la fois par défaut (<span class="ci-msg">Vous avez déjà … réponse(s) en cours d'écriture. Attendez qu'une soit terminée ou arrêtez-en
+une, puis reposez la question.</span>). Si le serveur redémarre pendant l'écriture d'une réponse, la partie déjà écrite est conservée et la réponse porte le statut
+<span class="ci-ui">Interrompue</span> : <span class="ci-msg">Le serveur a été redémarré pendant l'écriture de cette réponse. La partie écrite jusque-là
+est conservée ; régénérez la réponse pour en obtenir une complète.</span>
+
+### En attente d'une place {#waiting-for-a-slot}
+
+Chaque modèle répond à un nombre limité de chats en même temps (ses *discussions parallèles*, définies par l'administrateur). Les questions supplémentaires attendent dans la
+file d'attente du modèle :
+
+<Screenshot
+  name="chat/queued"
+  alt="Une question en attente d'une place de discussion libre, avec l'indication que le modèle répond à une seule discussion à la fois"
+  marks={[
+    {n: 1, region: 'phase'},
+    {n: 2, region: 'hint'},
+  ]}
+/>
+
+1. <span class="ci-ui">En attente d'une place de discussion libre sur … (position …)</span> ; la position progresse en temps réel.
+2. <span class="ci-ui">Ce modèle répond à une seule discussion à la fois.</span> Les administrateurs disposent de <span class="ci-ui">Augmenter les discussions parallèles</span> (le
+   champ correspondant dans [Modèles d'IA locaux](./local-ai-models)) ; les autres utilisateurs voient <span class="ci-ui">Demandez à votre administrateur d'autoriser davantage de discussions
+   parallèles.</span>
+
+Sélectionner un modèle disponible dans le [sélecteur](#the-model-picker) évite l'attente.
+
+## Accès à vos projets {#access-requests}
+
+Dans une conversation **Général**, le modèle ne voit pas vos projets. Lorsque vous posez tout de même une question à leur sujet (*quels projets ai-je ?*, *combien de
+classes contient eShop ?*), l'assistant ne répond pas « Je ne peux pas voir vos projets » : il demande d'abord l'accès, et le modèle n'est pas sollicité
+avant votre décision.
+
+<Screenshot
+  name="chat/consent"
+  alt="La demande d'accès : Autoriser l'accès à vos projets ? avec les éléments qui seraient lus, les projets et les boutons"
+  marks={[
+    {n: 1, region: 'title'},
+    {n: 2, region: 'reason'},
+    {n: 3, region: 'access'},
+    {n: 4, region: 'projects'},
+    {n: 5, region: 'safe'},
+    {n: 6, region: 'actions'},
+  ]}
+/>
+
+1. <span class="ci-ui">Autoriser l'accès à vos projets ?</span>
+2. La raison : <span class="ci-ui">Pour répondre, je dois consulter vos projets. Cette conversation ne les inclut pas encore.</span> (ou, lorsque le
+   modèle a répondu qu'il n'avait pas accès : <span class="ci-ui">Je n'ai pas pu répondre sans vos projets. Je peux les consulter si vous
+   l'autorisez.</span>)
+3. <span class="ci-ui">Ce que je vais lire</span> : <span class="ci-ui">Noms des projets</span>, <span class="ci-ui">Décomptes et statistiques</span>, <span
+   class="ci-ui">Recherche dans les fichiers et documents indexés</span>, <span class="ci-ui">Courts extraits de fichiers, en lecture seule</span>.
+4. <span class="ci-ui">Tous vos projets (…)</span>.
+5. <span class="ci-ui">Rien n'est modifié. Les fichiers secrets ne sont jamais lus.</span>
+6. Les trois choix. <span class="ci-ui">Choisir des projets</span> limite d'abord l'accès aux projets que vous cochez (<span
+   class="ci-ui">Choisissez au moins un projet.</span>) ; sinon, il couvre tous les projets que vous pouvez lire.
+
+| Choix | Ce qui se passe | Prochaine question sur vos projets |
+|---|---|---|
+| <span class="ci-ui">Autoriser pour cette conversation</span> | La conversation passe à Mes projets avec ce périmètre, et une nouvelle réponse à la même question est générée avec les données du projet (aucune nouvelle question n'est enregistrée). L'en-tête affiche alors « Réponse à partir de : projets (…) ». | Réponse à partir des projets, sans nouvelle demande. |
+| <span class="ci-ui">Autoriser une fois</span> (infobulle : <span class="ci-ui">Pour cette réponse uniquement. La conversation reste telle quelle et je vous redemanderai la prochaine fois.</span>) | Les autorisations sont vérifiées de la même manière, et la même question reçoit une réponse avec les projets choisis (outils et passages des projets). La conversation conserve son périmètre (elle reste une conversation Général) et rien n'est mémorisé. | Nouvelle demande. |
+| <span class="ci-ui">Annuler</span> (également <kbd>Esc</kbd>) | La réponse à la question repose sur les connaissances générales ; le modèle indique en une phrase qu'il ne peut pas voir vos projets. | Nouvelle demande. |
+
+La demande reste dans la conversation avec son résultat : <span class="ci-ui">Accès autorisé · Mes projets (…)</span>, <span
+class="ci-ui">Accès autorisé une fois · Projets (…)</span>, <span class="ci-ui">Accès refusé</span>, ou <span class="ci-ui">Sans
+réponse</span> lorsque vous avez posé une autre question à la place ; l'export Markdown l'affiche également. Chaque décision est enregistrée avec la demande
+(pour *Autoriser une fois* : l'état `allowed-once`, les projets et l'heure) et inscrite dans le
+[journal d'audit](../administration/security-and-audit) : `chat.consent-granted` avec la décision (`allowed` ou `allowed-once`) et les projets,
+ou `chat.consent-declined`. *Autoriser une fois* est le choix adapté à une seule question sur vos projets dans une conversation par ailleurs générale : la
+réponse les utilise, la conversation les exclut de son périmètre et la prochaine question de ce type entraîne une nouvelle demande. Via HTTP API, les
+choix sont `POST …/messages/{messageId}/consent` avec `{"allow": true}` (éventuellement `projectIds`), `{"allow": true, "once": true}` ou
+`{"allow": false}` ([API du chat](../http-api/reference/chat#post-chat-conversations-id-messages-messageid-consent)). Seule la dernière demande peut faire l'objet d'une décision. Un utilisateur
+qui n'a accès à aucun projet voit <span class="ci-ui">Vous n'avez encore accès à aucun projet</span> avec <span class="ci-ui">Ouvrir Projets</span> et
+<span class="ci-ui">Répondre sans les projets</span>.
+
+## Mémoire {#memory}
+
+<Screenshot
+  name="chat/memory"
+  alt="Le volet latéral Mémoire avec les notes de cette conversation"
+/>
+
+Les **notes de mémoire** sont de courtes notes en Markdown transmises au modèle avec chaque question, par exemple *Je préfère des réponses courtes avec des exemples
+de code en C#.*
+
+- <span class="ci-ui">Cette conversation</span> : <span class="ci-ui">Notes pour cette conversation uniquement. Rien n'est ajouté sans vous : lorsque vous demandez
+  de retenir quelque chose, la réponse propose une note que vous acceptez ou rejetez.</span>
+- <span class="ci-ui">Toutes mes conversations</span> (lorsqu'un administrateur l'autorise) : <span class="ci-ui">Notes personnelles transmises au modèle dans toutes
+  vos conversations tant que la mémoire est activée.</span>
+
+Chacune dispose de <span class="ci-ui">Utiliser ces notes dans les réponses</span> (<span class="ci-ui">Les notes sont transmises au modèle avec chaque question (dans la limite
+du budget de mémoire) et signalées par « Mémoire » là où une réponse les utilise.</span>), des <span class="ci-ui">Notes (Markdown)</span>, de <span
+class="ci-ui">… caractères sur …. Les valeurs ressemblant à des secrets (mots de passe, jetons, clés) sont remplacées lors de l'enregistrement.</span> (20,000 caractères au maximum), de <span
+class="ci-ui">Dernière modification : ….</span>, de <span class="ci-ui">Enregistrer</span> (<span class="ci-ui">Mémoire enregistrée.</span>), de <span class="ci-ui">Exporter au format
+.md</span> et de <span class="ci-ui">Effacer la mémoire</span> (<span class="ci-ui">Toutes les notes de cette mémoire seront supprimées. Cette action est irréversible.</span>).
+
+Lorsque vous demandez à l'assistant de retenir quelque chose, la réponse se termine par <span class="ci-ui">Retenir ceci ?</span> et la note proposée : <span
+class="ci-ui">Ajouter à la mémoire</span> (<span class="ci-ui">Ajouté à la mémoire.</span>) ou <span class="ci-ui">Ignorer</span>. Une note enregistrée contenant un
+mot de passe ou un jeton est modifiée : <span class="ci-msg">Des valeurs ressemblant à des secrets ont été remplacées dans la mémoire avant son enregistrement.</span>
+
+## Options {#options}
+
+<Screenshot
+  name="chat/options"
+  alt="Le volet latéral Options : température, longueur maximale de la réponse, budget de preuves, passages de preuves et échanges précédents"
+/>
+
+<span class="ci-ui">Ces valeurs s'appliquent maintenant à cette conversation. Les valeurs « Par défaut » suivent les paramètres de l'administrateur ; modifiez une valeur pour utiliser la
+vôtre, dans les limites de l'administrateur.</span> Chaque ligne affiche <span class="ci-ui">Par défaut</span> ou <span class="ci-ui">Personnalisé</span>, la
+valeur actuelle, <span class="ci-ui">Par défaut : …</span>, la limite (<span class="ci-ui">limite : …</span>) et <span class="ci-ui">Rétablir la valeur
+par défaut</span>.
+
+| Option | Signification | Par défaut |
+|---|---|---|
+| <span class="ci-ui">Température</span> | <span class="ci-ui">Une valeur plus basse donne des réponses plus factuelles et reproductibles.</span> 0 à 2. | 0.2 |
+| <span class="ci-ui">Longueur maximale de la réponse (jetons)</span> | De 16 jusqu'à la limite. | 1024 |
+| <span class="ci-ui">Budget de preuves (jetons)</span> | <span class="ci-ui">Quantité de texte source récupéré que le modèle peut lire par question.</span> À partir de 256. | 3000 |
+| <span class="ci-ui">Passages de preuves</span> | Passages récupérés par question, à partir de 1. | 8 |
+| <span class="ci-ui">Échanges précédents dans le prompt</span> | <span class="ci-ui">Dans la mesure où ils tiennent dans la fenêtre de contexte.</span> À partir de 0. | 6 |
+| <span class="ci-ui">Réfléchir</span> | Uniquement pour les modèles de raisonnement. | Désactivé |
+
+Les valeurs par défaut sont celles de l'administrateur (le tableau présente les valeurs d'une nouvelle installation). <span class="ci-ui">Fenêtre de contexte du modèle : …
+jetons (prompt et réponse).</span> <span class="ci-ui">Tout rétablir par défaut</span> et <span class="ci-ui">Enregistrer</span> (<span class="ci-ui">Options
+enregistrées pour cette conversation.</span>).
+
+| Message | Que faire |
+|---|---|
+| <span class="ci-msg">La température doit être comprise entre 0 et 2.</span> | |
+| <span class="ci-msg">La valeur doit être comprise entre … et ….</span> | Respectez les limites. |
+| <span class="ci-msg">Le budget de preuves plus la longueur maximale de réponse (et 512 jetons pour les instructions) doivent tenir dans la longueur de contexte.</span> | Réduisez l'une des deux valeurs. |
+
+## Problèmes et messages {#problems}
+
+Lorsqu'un modèle ne peut pas répondre, la réponse en échec en indique la raison, puis présente les modèles que vous pouvez utiliser à la place :
+
+<Screenshot
+  name="chat/model-issue"
+  alt="Une réponse en échec : le modèle n'est pas chargé et le chargement automatique est désactivé, avec le modèle chargé vers lequel basculer"
+  marks={[
+    {n: 1, region: 'status'},
+    {n: 2, region: 'error'},
+    {n: 3, region: 'issue'},
+    {n: 4, region: 'alternative'},
+    {n: 5, region: 'admin'},
+  ]}
+/>
+
+1. <span class="ci-ui">Échec</span>.
+2. La raison, ici <span class="ci-msg">Le modèle '…' n'est pas chargé et le chargement automatique est désactivé. Veuillez contacter votre administrateur.</span>
+3. <span class="ci-ui">Ce modèle n'est pas chargé</span> avec la marche à suivre (administrateurs : <span class="ci-ui">Le chargement automatique est désactivé pour ce
+   modèle. Chargez-le dans Modèles d'IA locaux ou passez à un autre modèle.</span>).
+4. <span class="ci-ui">Modèles utilisables maintenant</span>, les modèles chargés en premier avec leur état : <span class="ci-ui">Utiliser …</span> bascule la
+   conversation vers ce modèle et lui fait répondre à nouveau à la question. Si aucun n'est disponible : <span class="ci-ui">Aucun autre modèle n'est disponible pour le moment. Réessayez
+   plus tard.</span>
+5. <span class="ci-ui">Ouvrir Modèles d'IA locaux</span> (administrateurs).
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">Le modèle '…' n'est pas chargé et le chargement automatique est désactivé. Veuillez contacter votre administrateur.</span> | L'administrateur a désactivé le chargement automatique pour ce modèle. | Changez de modèle ou demandez à un administrateur de le charger. |
+| <span class="ci-msg">La mémoire ne suffit pas pour charger le modèle '…' : il lui faut environ …, mais seuls … du budget mémoire pour les modèles sont libres. Choisissez un autre modèle ou réessayez plus tard.</span> (<span class="ci-ui">Pas assez de mémoire pour ce modèle</span>) | D'autres modèles chargés utilisent le budget mémoire. | Passez à un modèle chargé. Les administrateurs peuvent activer *Décharger les modèles inactifs pour faire de la place* (<span class="ci-ui">L'activer</span>). |
+| <span class="ci-msg">Le modèle '…' ne peut pas être chargé maintenant : … modèles sont chargés (la limite) et aucun n'est inactif. Choisissez un autre modèle ou réessayez plus tard.</span> | La limite de modèles chargés est atteinte. | Patientez ou passez à un modèle chargé. |
+| <span class="ci-msg">Le modèle '…' n'a pas pu être chargé : …</span> (<span class="ci-ui">Le modèle n'a pas pu être chargé</span>) | Une défaillance du fichier du modèle, de la mémoire ou du GPU s'est produite. | Changez de modèle ; les administrateurs peuvent consulter les détails dans les [événements du modèle](./local-ai-models#model-events). |
+| <span class="ci-msg">Le modèle est occupé : … question(s) sont déjà en attente. Réessayez dans un instant.</span> | La **file d'attente est pleine** : par défaut, 8 questions peuvent être en attente par modèle. | Réessayez dans un instant ou choisissez un modèle libre. |
+| <span class="ci-msg">La réponse a pris plus de … secondes et a été arrêtée.</span> | La limite de temps d'une réponse (300 secondes par défaut). | Posez une question plus ciblée, réduisez la longueur de la réponse ou utilisez un modèle plus rapide. |
+| <span class="ci-msg">Un administrateur a déchargé le modèle '…' pendant cette réponse.</span> | Le modèle a été éjecté. | Régénérez la réponse. |
+| <span class="ci-msg">La fenêtre de contexte du modèle est trop petite pour tous les passages récupérés ; les moins bien classés ont été omis.</span> | **Contexte trop long** : la question, l'historique et les sources ne tiennent pas dans la fenêtre de contexte (8192 tokens par défaut). Les échanges précédents sont supprimés en premier, puis les passages les moins bien classés. | Réduisez *Passages de preuves*, *Budget de preuves (jetons)* ou *Échanges précédents dans le prompt*, commencez une nouvelle conversation ou demandez à l'administrateur un contexte plus long. |
+| <span class="ci-msg">La réponse a atteint la longueur maximale et est peut-être tronquée ; …</span> | La réponse a atteint la limite de longueur. | Demandez « continuez » ou augmentez la longueur de la réponse. |
+| <span class="ci-msg">La question doit contenir de 1 à 4000 caractères.</span> | | Raccourcissez la question. |
+| <span class="ci-msg">La recherche dans les projets a échoué : …</span> | Une base de données de projet n'a pas répondu. | Consultez la [base de connaissances](./projects#knowledge-database) du projet. |
+| <span class="ci-msg">La recherche web a échoué : …</span>, <span class="ci-msg">La recherche web n'a renvoyé aucun résultat exploitable.</span> | L'instance SearXNG n'a pas répondu ou n'a rien trouvé. | Réessayez ; les administrateurs peuvent tester l'instance dans les paramètres du chat. |
+| <span class="ci-ui">L'instance SearXNG bloque le format JSON.</span> | <span class="ci-ui">La plupart des instances publiques le bloquent. Lancez un SearXNG local avec search.formats: [html, json] (voir le guide d'installation dans les paramètres du chat) et saisissez son URL.</span> | Administrateurs : <span class="ci-ui">Configurer la recherche web</span>. |
+| <span class="ci-msg">Le chat n'a pas pu être chargé.</span> | La base de données n'a pas répondu. | <span class="ci-ui">Réessayer</span>. |
+
+## Cas d'utilisation {#use-cases}
+
+- **Comprenez du code que vous ne connaissez pas.** Mes projets, portée *Un projet* : *Comment Gin associe-t-il le chemin d'une requête à une route avec des paramètres de chemin ? Citez
+  les fichiers.* Suivez les citations pour accéder au code.
+- **Obtenez des faits plutôt que des suppositions.** *Combien de points de terminaison eShop comporte-t-il, et dans quels fichiers ?* Données du projet recherche les chiffres ; la réponse les cite
+  sous la référence `D1`.
+- **Posez une question générale entre deux tâches.** Général : *Expliquez async et await en C#.* Aucun projet n'est interrogé.
+- **Obtenez une longue réponse tout en poursuivant votre travail.** Posez votre question, puis ouvrez une autre page ; le badge Chat IA vous indique quand la réponse est terminée.
+- **Transmettez le résultat.** Utilisez *Exporter le chat en Markdown* et joignez l'export à un ticket ; les citations renvoient au fichier et à la ligne.
+
+## Pages connexes {#related}
+
+- [Modèles d'IA locaux](./local-ai-models) : chargez et ajustez les modèles (administrateurs)
+- [Analyse du chat IA](./chat-analytics) : utilisation, vitesse et retours (administrateurs)
+- [Recherche](./search) : la recherche utilisée par *Mes projets*
+- [MCP](../mcp) : les mêmes connaissances pour les agents de programmation

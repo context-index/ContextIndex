@@ -1,0 +1,107 @@
+---
+title: "Documentation de l'API"
+description: "La référence interactive de la HTTP API à l'adresse /api/docs : qui peut y accéder, comment les requêtes envoyées depuis la page sont authentifiées, sa langue et le document OpenAPI sur lequel elle repose."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+La **Documentation de l'API** est la référence interactive de la HTTP API de ContextIndex : elle présente chaque point de terminaison avec ses paramètres, des exemples de requêtes et de réponses
+et les réponses d'erreur, ainsi qu'un client qui envoie de vraies requêtes à ce serveur depuis la page. Elle est générée à partir du
+document OpenAPI du serveur lui-même et décrit donc toujours exactement la version que vous exécutez. Pour consulter la référence sans serveur en cours d'exécution, utilisez la
+[Référence de l'API](../http-api/reference) de cette documentation, générée à partir du même document OpenAPI.
+
+Ouvrez-la dans la barre latérale sous **Développeurs → Documentation de l'API** (adresse `/api/docs`) ; elle s'ouvre dans un nouvel onglet. La page
+[Intégrations et MCP](./integrations) propose également un lien vers celle-ci (<span class="ci-ui">Documentation de l'API</span> dans le panneau *HTTP API*). Tout
+utilisateur connecté peut y accéder.
+
+<Screenshot
+  name="api-docs/page"
+  alt="La référence de l'API : la navigation entre les points de terminaison sur le côté et la présentation de l'API ContextIndex"
+/>
+
+La page utilise le visualiseur de référence d'API [Scalar](https://scalar.com/), servi par ContextIndex lui-même. La navigation latérale répertorie les
+points de terminaison regroupés par domaine (recherche, documents, graphe de connaissances, projets, administration, etc.) et propose un champ de recherche ; la
+colonne principale commence par la présentation de la **ContextIndex API**, puis décrit chaque point de terminaison. La barre d'outils de développement de Scalar (*Déployer .NET*,
+*Générer un SDK*, *Outils de développement*) est désactivée : elle propose les services en ligne propres à Scalar, qui ne font pas partie de ContextIndex.
+
+## Ce qu'explique l'introduction {#the-introduction}
+
+L'introduction en haut de la référence fait partie du document OpenAPI. Elle présente :
+
+- **À quoi sert l'API** : la consultation des connaissances en lecture seule (recherche, documents, hiérarchie, entités, traces dans le graphe, analyse d'impact, tableaux,
+  explorateur de graphes) pour les outils et les assistants IA et, avec une session de navigateur, la gestion des projets et l'administration. JSON en camelCase,
+  énumérations sous forme de chaînes, valeurs null omises.
+- **Authentification**, sous la forme d'un tableau des trois méthodes ci-dessous.
+- **401 ou 403 ?** 401 : aucun identifiant valide (utilisateur non connecté, session expirée, clé inconnue, révoquée ou expirée). 403 : identifiants valides, mais
+  insuffisants (le point de terminaison nécessite une session de navigateur, un autre rôle, une autorisation sur le projet ou l'en-tête `X-Requested-With: ContextIndex`).
+  Le code 404 est également renvoyé pour les projets que vous ne pouvez pas consulter : leur existence n'est pas révélée.
+- **Erreurs** : chaque erreur est un problème conforme à la RFC 7807 (`application/problem+json`) avec `title`, `status`, `detail` et un `traceId` à communiquer à
+  un administrateur ; le code 400 indique chaque champ invalide dans `errors` ; le code 409 signale un conflit d'état ; le code 429 signale la limite de débit avec `Retry-After`.
+  Détails : [Erreurs](../http-api/errors).
+
+## Envoyer des requêtes depuis la page {#sending-requests}
+
+Vous pouvez tester chaque point de terminaison avec le client de requêtes de la page. Voici les identifiants transmis avec la requête :
+
+| Méthode | Que faire sur la page | Ce qu'elle permet |
+|---|---|---|
+| Session de navigateur | Rien. Vous êtes connecté ; le navigateur envoie votre cookie de session (`ContextIndex.Auth`, HttpOnly) avec chaque requête de la page. Laissez le champ du jeton vide. | Tout ce que vos rôles et vos autorisations sur les projets permettent. C'est le seul moyen d'appeler les points de terminaison de gestion et d'administration. |
+| Clé d'API | Choisissez **Bearer** dans le panneau d'authentification (cette option est présélectionnée) et collez la clé (`cix_…`). `X-Api-Key` fonctionne également. | Lecture seule : les points de terminaison de connaissances et de l'explorateur de graphes des projets que la clé autorise à consulter. |
+| Jeton d'accès OAuth | Le même en-tête `Authorization: Bearer` avec un jeton délivré à un client MCP. | Lecture seule, comme une clé d'API. |
+
+- Les requêtes qui modifient l'état (`POST`, `PUT`, `PATCH`, `DELETE`) et utilisent la session de navigateur doivent également envoyer l'en-tête
+  `X-Requested-With: ContextIndex`. La page le préremplit pour ces opérations ; il protège contre les requêtes intersites.
+- **Rien n'est stocké** : une clé que vous collez n'est pas enregistrée par la page et disparaît lorsque vous la fermez.
+- Les requêtes sont envoyées uniquement à ce serveur. La page ne charge rien depuis l'extérieur du serveur : aucune télémétrie, aucune police web, et l'agent IA
+  ainsi que l'intégration MCP de Scalar sont désactivés.
+
+:::warning[Les requêtes de test sont réelles]
+
+Une requête envoyée depuis la page s'exécute sur votre installation avec vos autorisations. Avec une session d'administrateur, un point de terminaison
+d'administration modifie réellement les paramètres, les utilisateurs ou les projets, et la modification est consignée dans le journal d'audit.
+
+:::
+
+## Langue {#language}
+
+La référence utilise la langue de l'interface que vous avez choisie dans ContextIndex (dans le menu de langue, enregistrée dans le cookie de langue) :
+
+- **Les textes propres à la page** (boutons, libellés du client de requêtes) : Scalar fournit l'anglais, l'allemand, le français, l'espagnol, le portugais et
+  l'arabe ; pour l'italien, le turc et le grec, ContextIndex fournit les traductions. Les textes d'une version plus récente de Scalar qui ne sont pas encore
+  traduits s'affichent en anglais.
+- **Le contenu** (introduction, noms des domaines, résumés et descriptions des points de terminaison, paramètres et schémas, noms des exemples, descriptions
+  des erreurs) : la page charge le document OpenAPI à l'adresse `/openapi/v1.json?lang=<code>`, traduit dans votre langue.
+- **L'arabe** s'affiche de droite à gauche.
+- **Jamais traduits** : les chemins, les identifiants d'opération, les noms des paramètres, les noms des schémas, les valeurs des énumérations et les exemples JSON, afin que ce que vous lisez
+  corresponde à ce que vous envoyez.
+
+Le document **sans** `lang` (ou avec `lang=en`) est toujours en anglais, ce qui garantit sa stabilité pour les générateurs de code.
+
+## Le document OpenAPI {#the-openapi-document}
+
+`/openapi/v1.json` est le document OpenAPI de l'API (titre *ContextIndex API*, version `v1`). Utilisez-le pour générer des clients ou importer
+l'API dans des outils comme Postman. Le lien <span class="ci-ui">OpenAPI (JSON)</span> sur la page [Intégrations et MCP](./integrations) l'ouvre.
+
+| Adresse | Qui peut y accéder |
+|---|---|
+| `/api/docs` | Les utilisateurs connectés (session de navigateur). |
+| `/openapi/v1.json` | Les utilisateurs connectés et les clés d'API (ainsi que les jetons OAuth). |
+| `GET /api/v1/health` | Tout le monde : le seul point de terminaison public. |
+
+## Problèmes et solutions {#problems-and-solutions}
+
+| Problème | Cause | Solution |
+|---|---|---|
+| `/api/docs` ouvre la page de connexion. | Vous n'êtes pas connecté ou la session a expiré. | Connectez-vous ; la page s'ouvre ensuite. |
+| Une requête envoyée depuis la page renvoie 401. | Une clé incorrecte, révoquée ou expirée se trouve dans le champ du jeton. | Corrigez la clé ou videz le champ pour utiliser votre session. |
+| Une requête avec une clé d'API renvoie 403. | Le point de terminaison nécessite une session de navigateur : les clés donnent uniquement un accès en lecture seule. | Videz le champ du jeton et envoyez la requête avec votre session. |
+| Une requête `POST` avec la session renvoie 403. | `X-Requested-With: ContextIndex` a été retiré de la requête. | Envoyez l'en-tête (il est prérempli). |
+| La référence est en anglais alors que l'interface ne l'est pas. | Le cookie de langue n'est pas défini dans ce navigateur (par exemple, dans un nouvel onglet d'une fenêtre de navigation privée). | Choisissez une fois la langue dans ContextIndex, puis ouvrez à nouveau la référence. |
+
+## Pages associées {#related-pages}
+
+- [Intégrations et MCP](./integrations) : l'URL de base et des exemples prêts à copier.
+- [Accès API](./api-access) : les clés d'API.
+- [HTTP API](../http-api), [Authentification](../http-api/authentication), [Erreurs](../http-api/errors),
+  [Gestion des versions et limites](../http-api/versioning).
+- [Référence de l'API](../http-api/reference) : chaque point de terminaison avec ses paramètres, ses corps de requête et de réponse, ses codes d'état et un exemple `curl`.

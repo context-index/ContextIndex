@@ -1,0 +1,143 @@
+---
+title: Vue d'ensemble
+description: Le tableau de bord après la connexion. Le panneau de recherche, les chiffres clés, le débit d'indexation, l'état du système, le tableau des projets, les points nécessitant votre attention et l'activité récente, avec chaque message et la marche à suivre.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+La **Vue d'ensemble** est la première page après la connexion : elle permet de voir d'un coup d'œil l'état de tous les projets que vous pouvez lire et d'accéder rapidement
+à une recherche. Ouvrez-la avec <span class="ci-ui">Vue d'ensemble</span> en haut de la barre latérale ou avec le logo (adresse `/`).
+
+Tout ce qu'elle affiche concerne **les projets que vous pouvez lire** : un lecteur ayant accès à deux projets voit les chiffres de ces deux projets.
+
+<Screenshot
+  name="overview/page"
+  alt="La Vue d'ensemble d'une installation contenant six projets d'exemple"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'summary'},
+    {n: 3, region: 'hero'},
+    {n: 4, region: 'kpis'},
+    {n: 5, region: 'throughput'},
+    {n: 6, region: 'health'},
+    {n: 7, region: 'projects'},
+    {n: 8, region: 'attention'},
+    {n: 9, region: 'activity'},
+  ]}
+/>
+
+1. **Boutons** : <span class="ci-ui">Rapports</span> (rapports exportables, voir [Rapports](./reports)) pour tous ; <span
+   class="ci-ui">Tableau de bord d'exploitation</span> et <span class="ci-ui">Ajouter un projet</span> pour les administrateurs.
+2. **Ligne de synthèse** : <span class="ci-ui">… projets · dernière indexation réussie … · … en cours · … nécessitent une attention</span>.
+3. Le [panneau de recherche](#the-search-panel).
+4. Les [chiffres clés](#key-figures).
+5. Le [débit d'indexation](#indexing-throughput).
+6. L'[état du système](#system-health).
+7. Le [tableau des projets](#the-project-table).
+8. Les [points nécessitant votre attention](#needs-attention).
+9. L'[activité récente](#recent-activity).
+
+La page suit l'indexation en direct : une exécution qui démarre apparaît immédiatement dans le tableau des projets et, lorsqu'une exécution se termine, la page actualise
+ses chiffres.
+
+## Le panneau de recherche {#the-search-panel}
+
+<span class="ci-ui">Interrogez vos systèmes. Obtenez des réponses sourcées au fichier et à la ligne près.</span> Le champ (<span class="ci-ui">Rechercher dans le code,
+la documentation, les tables et les fonctionnalités…</span>) ouvre la [page de recherche](./search) avec vos termes en mode **Hybride**, indiqué par le badge dans le
+champ. <span class="ci-ui">Recherche</span> avec un champ vide ouvre la page de recherche vide.
+
+En dessous se trouvent trois raccourcis : <span class="ci-ui">Explorer les entités et les relations</span> ([Explorateur de connaissances](./knowledge-explorer)),
+<span class="ci-ui">Analyser l'impact d'une modification</span> ([Analyse d'impact](./impact-analysis)) et <span class="ci-ui">Connecter un agent de code
+(MCP)</span> ([Intégrations et MCP](./integrations)).
+
+## Chiffres clés {#key-figures}
+
+| Tuile | Valeur | Ligne en dessous |
+|---|---|---|
+| <span class="ci-ui">Projets</span> | Projets que vous pouvez lire ; un clic ouvre la liste des projets | <span class="ci-ui">… dossiers sources</span> |
+| <span class="ci-ui">Fichiers indexés</span> | Documents indexés | <span class="ci-ui">… documentation · … fichiers source</span> |
+| <span class="ci-ui">Fragments · embeddings</span> | Fragments dotés d'un vecteur (recherche sémantique) | <span class="ci-ui">… % de … fragments</span> |
+| <span class="ci-ui">Entités</span> | Classes, fonctions, tables, fonctionnalités et autres entités ; un clic ouvre l'Explorateur de connaissances | <span class="ci-ui">… sections de documentation</span> |
+| <span class="ci-ui">Relations</span> | Relations entre les entités | <span class="ci-ui">… % vérifiées · … % déduites</span>, ou <span class="ci-ui">aucune relation pour l'instant</span> |
+| <span class="ci-ui">Latence de recherche p95</span> | 95 % des recherches des 30 derniers jours ont été plus rapides que cette valeur ; `–` en l'absence de recherches | <span class="ci-ui">… recherches en … jours</span> |
+
+Les grands nombres sont abrégés (`12.4k`). La signification de *vérifiées* et *déduites* est expliquée dans la section
+[certitude](./knowledge-explorer#certainty).
+
+## Débit d'indexation {#indexing-throughput}
+
+Une barre par exécution d'indexation parmi les 24 dernières exécutions de tous vos projets (<span class="ci-ui">Fichiers modifiés par exécution · … dernières exécutions · tous
+les projets que vous pouvez lire</span>) : la partie verte compte les fichiers ajoutés, modifiés, supprimés ou renommés (<span
+class="ci-ui">Modifiés</span>), la partie rouge les fichiers en échec (<span class="ci-ui">En échec</span>). Une exécution en cours est mise en évidence.
+Survolez une barre pour voir le projet, l'heure et les chiffres. Les exécutions en file d'attente ne sont pas affichées.
+
+## État du système {#system-health}
+
+<Screenshot
+  name="overview/health"
+  alt="La carte de l'état du système : magasin de vecteurs, couverture des embeddings, file d'attente des embeddings, exécutions d'indexation, Git et requêtes MCP"
+/>
+
+| Ligne | Contenu affiché | Couleur |
+|---|---|---|
+| <span class="ci-ui">Magasin de vecteurs</span> | Le fournisseur de stockage et <span class="ci-ui">Taille de la base de données : …</span> (ou <span class="ci-ui">Taille non communiquée par ce fournisseur</span>). Les chemins du serveur ne sont jamais affichés ici ; les administrateurs les trouvent dans [Diagnostics](../administration/diagnostics). | Vert |
+| <span class="ci-ui">Couverture des embeddings</span> | La proportion de fragments dotés d'un vecteur et les modèles d'embedding avec leur nombre de vecteurs, ou <span class="ci-ui">aucun embedding pour l'instant</span> | Vert lorsque la couverture est complète, bleu sinon |
+| <span class="ci-ui">File d'attente des embeddings</span> | <span class="ci-ui">Vide</span> (<span class="ci-ui">Tous les fragments indexés ont des embeddings.</span>) ou <span class="ci-ui">… fragments</span> (<span class="ci-ui">Les embeddings sont créés après l'indexation ; d'ici là, les résultats sémantiques sont incomplets.</span>) | Vert / bleu |
+| <span class="ci-ui">Exécutions d'indexation</span> | <span class="ci-ui">… en 30 jours</span> et <span class="ci-ui">… exécutions en échec · … erreurs de fichiers</span> | Ambre lorsqu'une exécution a échoué |
+| Git | <span class="ci-ui">Disponible</span> (<span class="ci-ui">Les branches, commits et worktrees sont enregistrés.</span>) ou <span class="ci-ui">Non disponible</span> (<span class="ci-ui">Installez Git et rendez-le disponible dans le PATH pour indexer des refs Git et afficher les informations du dépôt.</span>) | Vert / ambre |
+| <span class="ci-ui">Requêtes MCP</span> | Requêtes MCP des 30 derniers jours | Neutre |
+
+En bas, les administrateurs trouvent <span class="ci-ui">Ouvrir le tableau de bord d'exploitation</span> et <span class="ci-ui">Ouvrir les diagnostics</span> ;
+les autres utilisateurs, <span class="ci-ui">Tâches d'indexation</span>.
+
+## Le tableau des projets {#the-project-table}
+
+| Colonne | Contenu affiché |
+|---|---|
+| <span class="ci-ui">Projet</span> | Le nom (un lien vers la [page du projet](./projects#the-project-page)) et le début de sa description, ou son identifiant |
+| <span class="ci-ui">Sources</span> | Les dossiers sources : <span class="ci-ui">… code · … docs · … mixtes</span> |
+| <span class="ci-ui">Branche / worktree</span> | La branche indexée et l'identifiant court du commit du premier dossier Git, `–` en l'absence de Git |
+| <span class="ci-ui">Statut</span> | <span class="ci-ui">Indexation en cours</span> avec le pourcentage lorsqu'une exécution est active ; sinon, la dernière exécution : indexée, partielle (<span class="ci-ui">… en échec</span>), en échec, en file d'attente, annulée, ou <span class="ci-ui">jamais indexé</span> |
+| <span class="ci-ui">Mis à jour</span> | La date de la dernière indexation réussie du projet |
+
+Triez selon une colonne en cliquant sur son en-tête. <span class="ci-ui">Gérer</span> ouvre la [liste des projets](./projects).
+
+## Points nécessitant votre attention {#needs-attention}
+
+Jusqu'à six cartes présentent les points sur lesquels vous devez intervenir, ou <span class="ci-ui">Rien ne requiert votre attention pour le moment.</span>
+
+| Carte | Cause | Action |
+|---|---|---|
+| <span class="ci-ui">Échec de la dernière exécution d'indexation · …</span> | La dernière exécution du projet a échoué ou a été interrompue (le serveur s'est arrêté). Le premier problème est affiché en dessous, avec le fichier. | <span class="ci-ui">Ouvrir la tâche et réessayer</span> ouvre les [Tâches d'indexation](./indexing-jobs) du projet. |
+| <span class="ci-ui">… fichiers en échec · …</span> | La dernière exécution s'est terminée, mais certains fichiers n'ont pas pu être lus ou analysés. | <span class="ci-ui">Ouvrir la tâche et réessayer</span>. |
+| <span class="ci-ui">… n'a pas encore été indexé</span> | Un projet sans aucune exécution : <span class="ci-ui">Lancez une première exécution d'indexation pour rendre le projet consultable par la recherche.</span> | <span class="ci-ui">Ouvrir le projet</span>, puis <span class="ci-ui">Indexer maintenant</span>. |
+| <span class="ci-ui">… dossiers enregistrés enfreignent la politique de sources et ne sont pas indexés</span> (administrateurs) | Des dossiers ont été enregistrés avant l'application de la [politique de sources](../administration/security-hardening) actuelle, ou la configuration a changé. Chaque exécution les ignore. | <span class="ci-ui">Diagnostics</span> : ajoutez les racines à la configuration et redémarrez, ou déplacez ou retirez les dossiers. |
+| <span class="ci-ui">… fragments sont en attente d'embeddings</span> | Des fragments sont sans vecteur alors qu'aucune exécution n'est active : <span class="ci-ui">La recherche sémantique ne couvre que la partie déjà vectorisée tant que la file d'attente n'est pas traitée.</span> | <span class="ci-ui">Vérifier</span> ouvre [Modèles et embeddings](./models-and-embeddings) (administrateurs) ou les Tâches d'indexation. |
+
+Les administrateurs voient aussi une section **Politique des dossiers sources** au-dessus des chiffres clés lorsque des dossiers enfreignent la politique, ou lorsqu'un serveur
+central n'a aucune racine source autorisée (<span class="ci-msg">Aucune configurée : un serveur central n'indexe aucun dossier local tant que
+ContextIndex:AllowedSourceRoots n'est pas défini.</span>).
+
+## Activité récente {#recent-activity}
+
+Les six dernières exécutions d'indexation terminées : l'heure, <span class="ci-ui">… · …</span> (le résultat et le projet) et <span
+class="ci-ui">… fichiers modifiés · … fragments vectorisés · …</span> (la durée). Un clic ouvre l'exécution dans les [Tâches d'indexation](./indexing-jobs).
+
+## Avant le premier projet {#first-run}
+
+En l'absence de projet, la page affiche <span class="ci-ui">Ajoutez votre premier projet</span> à la place des chiffres :
+
+- les administrateurs lisent <span class="ci-ui">Enregistrez des dossiers de code et de documentation. Les sources restent en lecture seule — ContextIndex n'écrit que dans
+  son propre index.</span> avec <span class="ci-ui">Ajouter un projet</span> ([l'assistant](./projects#add-a-project)) et <span
+  class="ci-ui">Intégrations et MCP</span> ;
+- les autres utilisateurs lisent <span class="ci-msg">Aucun projet n'est encore partagé avec vous. Demandez à un administrateur de vous accorder l'accès à un projet.</span>
+
+| Message | Marche à suivre |
+|---|---|
+| <span class="ci-msg">La vue d'ensemble n'a pas pu être chargée.</span> | La base de données n'a pas répondu. <span class="ci-ui">Réessayer</span> ; si le problème persiste, un administrateur consulte [Diagnostics](../administration/diagnostics). |
+
+## Pages associées {#related}
+
+- [Projets](./projects) : ajoutez, configurez et indexez des projets
+- [Tâches d'indexation](./indexing-jobs) : exécutions, progression et erreurs en détail
+- [Tableau de bord d'exploitation](./operations-dashboard) : la vue de l'ensemble de l'installation pour l'administrateur

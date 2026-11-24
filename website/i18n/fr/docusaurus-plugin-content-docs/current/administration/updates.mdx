@@ -1,0 +1,221 @@
+---
+title: "Mises à jour"
+description: "La version installée, la vérification facultative des mises à jour sur GitHub Releases (désactivée par défaut, données envoyées), ses paramètres, les instructions de mise à niveau avec téléchargement vérifié, les notes de version et tous les messages."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Mises à jour** indique quelle version de ContextIndex est installée et, uniquement si vous le souhaitez, si une version plus récente existe, ce qu'elle apporte
+et comment effectuer la mise à niveau. ContextIndex **ne se met jamais à jour lui-même** et n'établit **aucune connexion à internet pour les mises à jour** tant qu'un
+administrateur n'active pas la vérification ou n'appuie pas sur <span class="ci-ui">Vérifier maintenant</span>.
+
+Ouvrez cette page dans la barre latérale sous **Administration → Mises à jour** (adresse `/admin/updates`). Seuls les administrateurs la voient. Lorsque la vérification détecte une
+version plus récente et que les notifications sont activées, l'entrée porte le repère <span class="ci-ui">Nouveau</span>.
+
+<Screenshot
+  name="updates/page"
+  alt="La page Mises à jour : le message de disponibilité, la version installée, la vérification des mises à jour, ses paramètres et les notes de version"
+  marks={[
+    {n: 1, region: 'availability'},
+    {n: 2, region: 'installed'},
+    {n: 3, region: 'check'},
+    {n: 4, region: 'settings'},
+    {n: 5, region: 'notes'},
+  ]}
+/>
+
+1. **Disponibilité** : un message sur l'état de la vérification. Voir [Messages de disponibilité](#availability-messages).
+2. <span class="ci-ui">Version installée</span> : les informations sur ce build. Voir [Version installée](#installed-version).
+3. <span class="ci-ui">Vérification des mises à jour</span> : le résultat de la dernière vérification. Voir [Vérification des mises à jour](#update-check).
+4. <span class="ci-ui">Paramètres de vérification des mises à jour</span> : voir [Paramètres](#settings).
+5. <span class="ci-ui">Notes de version</span> : les notes des versions trouvées lors de la dernière vérification, de la plus récente à la plus ancienne (dix au maximum). Avant la première
+   vérification réussie : <span class="ci-ui">Aucune information de version</span> — <span class="ci-ui">Les notes de version apparaissent après une vérification des mises à jour réussie.</span>
+
+Le sous-titre est <span class="ci-ui">Version installée, vérification facultative des mises à jour et instructions de mise à niveau</span>. Le bouton de l'en-tête
+<span class="ci-ui">Vérifier maintenant</span> lance immédiatement une vérification (désactivé lorsque la configuration interdit les vérifications).
+
+## Messages de disponibilité {#availability-messages}
+
+| Message | Quand |
+|---|---|
+| <span class="ci-ui">La vérification des mises à jour est désactivée : ContextIndex n'établit aucune connexion sortante pour les mises à jour tant que vous ne l'activez pas ci-dessous ou que vous n'appuyez pas sur « Vérifier maintenant ».</span> | État par défaut : aucune vérification effectuée, vérification périodique désactivée. |
+| <span class="ci-ui">Aucune vérification n'a encore été effectuée. La vérification périodique est activée ; utilisez « Vérifier maintenant » pour vérifier immédiatement.</span> | Activée, mais la première vérification n'a pas encore été effectuée. |
+| <span class="ci-ui">ContextIndex … est à jour.</span> | La dernière vérification n'a trouvé aucune version plus récente. |
+| <span class="ci-ui">ContextIndex … est disponible. Installée : ….</span> | Une version plus récente existe ; la [section de mise à niveau](#upgrading) apparaît. |
+| <span class="ci-ui">ContextIndex … est disponible et ses notes de version mentionnent des correctifs de sécurité. Installée : …. Prévoyez la mise à jour rapidement.</span> | Une version plus récente (la dernière ou une version intermédiaire) est une [version de sécurité](#security-releases) ; ce message apparaît sous forme d'avertissement. |
+| <span class="ci-ui">Les vérifications de mises à jour sont désactivées par la configuration du serveur (ContextIndex:Updates:Allowed=false). Aucune connexion sortante n'est établie.</span> | Le déploiement interdit les vérifications et les téléchargements. |
+| Une erreur de la dernière vérification | Voir [Erreurs de vérification](#check-errors). |
+
+Avertissements sous le message :
+
+| Avertissement | Signification |
+|---|---|
+| <span class="ci-ui">Il s'agit d'un build de développement. Il n'est jamais proposé comme version publiée, et les comparaisons de version avec les versions publiées sont approximatives.</span> | Un build compilé à partir des sources (comme dans les captures d'écran). |
+| <span class="ci-ui">La dernière version est une nouvelle version majeure : lisez ses notes de version pour connaître les étapes de migration manuelles avant la mise à niveau.</span> | Le numéro de version majeure change. |
+| <span class="ci-ui">La version installée ne figure pas parmi les versions publiées (elle a peut-être été retirée).</span> | Votre version ne figure plus sur GitHub. |
+| <span class="ci-ui">Certaines versions ont des tags de version non valides et ont été ignorées.</span> | Les tags qui ne respectent pas le format `vMAJOR.MINOR.PATCH[-PRE]` ont été ignorés. |
+
+## Versions de sécurité {#security-releases}
+
+Une version dont les notes de version GitHub comportent une section `Security` non vide (la section `### Security` du journal des modifications, que le workflow
+de publication utilise comme corps de la publication) est une **version de sécurité**. Lorsqu'une version plus récente du canal sélectionné en est une, la mise à jour est
+signalée de façon plus visible :
+
+- le message de disponibilité est un avertissement (ci-dessus), et la version porte le badge <span class="ci-ui">Sécurité</span> dans les notes
+  de version de cette page ;
+- la cloche de notification affiche un avertissement, <span class="ci-ui">Mise à jour de sécurité disponible : …</span>, à la place du message d'information ;
+- la notification par e-mail, Telegram et webhook ([Notifications](./notifications)) a le niveau de gravité avertissement et le titre
+  *Mise à jour de sécurité : ContextIndex … est disponible*.
+
+Aucune autre donnée n'est envoyée ni récupérée pour cela : l'indicateur est lu dans les notes dont la vérification dispose déjà. Les responsables de maintenance utilisent la section `### Security`
+uniquement pour de véritables correctifs de sécurité, afin que l'avertissement conserve son sens.
+
+<Screenshot
+  name="updates/security-release"
+  alt="La page Mises à jour avec une version de sécurité disponible et la cloche de notification"
+  marks={[
+    {n: 1, region: 'bell'},
+    {n: 2, region: 'security'},
+    {n: 3, region: 'latest'},
+    {n: 4, region: 'installed'},
+  ]}
+/>
+
+L'image montre un exemple de version provenant d'un flux local de versions.
+
+1. La cloche de notification : la notification de mise à jour destinée aux administrateurs, un avertissement pour une version de sécurité.
+2. <span class="ci-ui">ContextIndex … est disponible et ses notes de version mentionnent des correctifs de sécurité. Installée : …. Prévoyez la mise à jour rapidement.</span>
+3. <span class="ci-ui">Dernière version (canal sélectionné)</span> : la version la plus récente trouvée par la vérification.
+4. <span class="ci-ui">Version installée</span>.
+
+## Version installée {#installed-version}
+
+| Information | Contenu affiché |
+|---|---|
+| <span class="ci-ui">Version</span> | La version installée, par exemple `0.9.0-beta.1` (un build de développement se termine par `-dev`). |
+| <span class="ci-ui">Canal de publication</span> | <span class="ci-ui">Stable</span>, <span class="ci-ui">Préversion</span> ou <span class="ci-ui">Build de développement</span>. |
+| <span class="ci-ui">Commit</span> | L'identifiant court du commit à partir duquel le build a été compilé, avec un lien vers GitHub lorsque le dépôt est connu. |
+| <span class="ci-ui">Date de build</span> | La date et l'heure de compilation ; pour un build de développement, la date du fichier, accompagnée de la mention <span class="ci-ui">(date du fichier du build de développement)</span>. |
+| <span class="ci-ui">Environnement d'exécution</span> | L'environnement d'exécution .NET et son identifiant (par exemple `win-x64`). |
+| <span class="ci-ui">Déploiement</span> | <span class="ci-ui">Installation directe</span> ou <span class="ci-ui">Image de conteneur</span> ; détermine la procédure de mise à niveau. |
+| <span class="ci-ui">Version de l'API des plugins</span> | L'API des plugins proposée par ce build ([Plugins](./plugins)). |
+
+<span class="ci-ui">Notes de la version installée</span> ouvre [Notes de version](../user-guide/release-notes) : les notes du
+build installé, intégrées à celui-ci, sans aucun accès au réseau.
+
+## Vérification des mises à jour {#update-check}
+
+| Information | Contenu affiché |
+|---|---|
+| <span class="ci-ui">Dernière version (canal sélectionné)</span> | La version la plus récente du canal, ou `–`. |
+| <span class="ci-ui">Dernière vérification</span> | La date et l'heure, ou <span class="ci-ui">Jamais</span>. |
+| <span class="ci-ui">Résultat</span> | <span class="ci-ui">Réussie (… versions publiées)</span> ou l'erreur. |
+| <span class="ci-ui">Prochaine vérification périodique</span> | Une date, <span class="ci-ui">Imminente</span> ou <span class="ci-ui">Désactivée</span>. |
+| <span class="ci-ui">Dépôt</span> | Le dépôt GitHub (`owner/name`) dont les versions sont vérifiées. |
+
+<span class="ci-ui">La vérification envoie une requête HTTPS à l'API GitHub Releases de ce dépôt. Elle ne contient aucune donnée de projet, d'utilisateur ou d'installation.</span>
+Plus précisément : une requête `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` avec un agent utilisateur générique
+(`ContextIndex-UpdateCheck/1`) et un en-tête conditionnel `If-None-Match`, sans identifiants d'authentification. Le résultat est stocké dans la base de données
+de gestion, ce qui permet à la page et au repère *Nouveau* de fonctionner après un redémarrage sans nouvelle requête.
+
+## Paramètres {#settings}
+
+<Screenshot
+  name="updates/settings"
+  alt="Les paramètres de vérification des mises à jour : Vérifier périodiquement, Avertir les administrateurs, Canal, Intervalle de vérification et Enregistrer"
+  marks={[
+    {n: 1, region: 'enable'},
+    {n: 2, region: 'notify'},
+    {n: 3, region: 'channel'},
+    {n: 4, region: 'interval'},
+    {n: 5, region: 'save'},
+  ]}
+/>
+
+<span class="ci-ui">Seuls les administrateurs voient et modifient ces paramètres. Les modifications sont auditées.</span>
+
+| # | Paramètre | Valeur par défaut | Plage | Effet |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Vérifier périodiquement</span> | désactivé | | <span class="ci-ui">Désactivé par défaut. Lorsque cette option est activée, le serveur interroge GitHub Releases à l'intervalle choisi.</span> Désactivé lorsque la configuration interdit les vérifications. |
+| 2 | <span class="ci-ui">Avertir les administrateurs</span> | activé | | <span class="ci-ui">Afficher une notification dans l'application et un repère dans la navigation lorsqu'une version plus récente est disponible.</span> Réservé aux administrateurs, à partir du résultat stocké (sans accès au réseau). |
+| 3 | <span class="ci-ui">Canal</span> | <span class="ci-ui">Stable</span> | <span class="ci-ui">Stable</span>, <span class="ci-ui">Préversion</span> | <span class="ci-ui">Préversion propose également les release candidates et les bêtas.</span> |
+| 4 | <span class="ci-ui">Intervalle de vérification</span> | 24 h | 6–168 h | Fréquence d'exécution de la vérification périodique. |
+| 5 | <span class="ci-ui">Enregistrer</span> | | | Enregistre les quatre paramètres : <span class="ci-ui">Paramètres de mise à jour enregistrés.</span> |
+
+## Mise à niveau {#upgrading}
+
+Lorsqu'une version plus récente existe, la section <span class="ci-ui">Mise à niveau vers …</span> apparaît. Son contenu dépend du déploiement.
+
+**Installation directe :**
+
+1. <span class="ci-ui">Archive</span> et <span class="ci-ui">Taille</span> de l'archive de la version pour cette plateforme.
+2. <span class="ci-ui">Télécharger et vérifier</span> : <span class="ci-ui">Télécharge l'archive en HTTPS depuis GitHub dans le répertoire de données
+   et vérifie sa taille et son SHA-256. Rien n'est installé et la version en cours d'exécution n'est pas modifiée.</span> La barre
+   <span class="ci-ui">Progression du téléchargement</span> avec <span class="ci-ui">Annuler</span> ; puis <span class="ci-ui">L'archive a été téléchargée
+   et son SHA-256 correspond aux sommes de contrôle de la version.</span> avec le <span class="ci-ui">Fichier</span> et son <span class="ci-ui">SHA-256</span>.
+   L'archive est stockée dans `<data>/updates/<version>/`.
+3. <span class="ci-ui">Installation manuelle</span> :
+   1. <span class="ci-ui">Facultatif : vérifiez la provenance de build de l'archive (commande ci-dessous).</span>
+   2. <span class="ci-ui">Effectuez une sauvegarde (contextindex backup) et arrêtez le service.</span>
+   3. <span class="ci-ui">Extrayez l'archive dans un nouveau dossier à côté de l'installation actuelle ; n'écrasez jamais les fichiers en cours d'exécution.</span>
+   4. <span class="ci-ui">Faites pointer le service vers le nouveau dossier et démarrez-le. L'hôte web sauvegarde et met à niveau la base de données au démarrage
+      (PostgreSQL : exécutez d'abord contextindex migrate --confirm-backup).</span>
+
+   <span class="ci-ui">Vérifier le téléchargement</span> affiche `sha256sum -c SHA256SUMS.txt --ignore-missing` et
+   `gh attestation verify <archive> --repo <owner/name>`. La page vérifie le SHA-256 à l'aide du fichier `SHA256SUMS.txt` de la version (et de l'empreinte
+   du fichier fournie par GitHub lorsqu'elle est disponible) ; la provenance du build et la signature Sigstore de `SHA256SUMS.txt` ne sont pas vérifiées par le serveur. La
+   commande `cosign verify-blob` permettant de vérifier la signature figure dans [Vérifier un téléchargement](../installation/verify-download#signature).
+
+**Image de conteneur :** <span class="ci-ui">Cette instance s'exécute à partir d'une image de conteneur. Effectuez la mise à niveau en changeant la version de l'image ; ContextIndex
+ne pilote jamais Docker lui-même.</span> <span class="ci-ui">Commandes (fichiers Compose de production)</span> : définissez `CONTEXTINDEX_VERSION=<version>`
+dans `.env` (une version explicite, jamais `latest`), puis exécutez `contextindex backup` dans le conteneur, `docker compose … pull`, `up -d` et
+`logs`. <span class="ci-ui">Le processus web n'a pas accès au socket Docker ; un administrateur recrée le conteneur.</span>
+
+Les deux se terminent par l'avertissement <span class="ci-ui">Revenir à la version précédente n'annule pas les migrations de base de données : restaurez la
+sauvegarde effectuée avant la mise à niveau (voir docs/UPGRADING.md). Les données persistantes ne sont jamais supprimées par une mise à niveau.</span> Pour en savoir plus :
+[Mise à niveau](../installation/upgrading).
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-ui">Cette version ne contient aucune archive pour cette plateforme (…).</span> | Aucune archive pour cet identifiant d'environnement d'exécution. | Téléchargez manuellement une archive adaptée ou utilisez l'image de conteneur. |
+| <span class="ci-ui">Cette version ne publie aucun fichier SHA256SUMS ; un téléchargement ne pourrait donc pas être vérifié.</span> | Le fichier de sommes de contrôle de la version est absent. | Téléchargez et vérifiez manuellement. |
+| <span class="ci-ui">Le téléchargement a échoué et a été abandonné : …</span> | Problème de réseau, de taille, d'espace disque ou de somme de contrôle. | Réessayez ; vérifiez la raison affichée. |
+| <span class="ci-ui">Le téléchargement a été annulé et le fichier partiel supprimé.</span> | Vous avez appuyé sur *Annuler*. | — |
+
+## Erreurs de vérification {#check-errors}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-ui">GitHub n'a pas pu être atteint (hors ligne ou bloqué). Les dernières versions connues sont affichées ; la vérification sera relancée plus tard.</span> | Absence de connexion internet, proxy ou pare-feu. | Autorisez HTTPS vers `api.github.com` ou désactivez la vérification périodique. |
+| <span class="ci-ui">La limite de débit de l'API GitHub a été atteinte. Prochaine tentative après ….</span> | Trop de requêtes non authentifiées depuis votre adresse (NAT partagé). | Patientez ; la vérification respecte la limite. |
+| <span class="ci-ui">Le dépôt n'existe pas, est privé ou n'a aucune version publiée.</span> | Valeur incorrecte de `ContextIndex:Updates:Repository`, ou aucune version publiée pour le moment. | Corrigez le dépôt. |
+| <span class="ci-ui">Le dépôt a été déplacé. Mettez à jour ContextIndex:Updates:Repository.</span> | Le dépôt a été renommé. | Définissez la nouvelle valeur `owner/name`. |
+| <span class="ci-ui">GitHub a renvoyé une réponse inattendue ; elle a été ignorée.</span> | Une réponse inattendue (provenant par exemple d'un proxy). | Réessayez plus tard. |
+| <span class="ci-ui">Aucun dépôt de publication n'est connu pour ce build. Définissez ContextIndex:Updates:Repository (owner/name).</span> | Un build de développement sans dépôt. | Définissez le dépôt ou ignorez ce message pour un build de développement. |
+| <span class="ci-ui">La vérification des mises à jour a échoué. Réessayez plus tard.</span> | Une autre erreur HTTP. | Réessayez plus tard. |
+| <span class="ci-ui">L'état des mises à jour n'a pas pu être chargé.</span> | La page n'a pas pu lire l'état stocké. | <span class="ci-ui">Réessayer</span> ; consultez le journal du serveur. |
+
+## Configuration {#configuration}
+
+Le déploiement détermine si les vérifications sont possibles (`ContextIndex:Updates`) :
+
+| Clé | Valeur par défaut | Effet |
+|---|---|---|
+| `ContextIndex:Updates:Allowed` | `true` | `false` : aucune vérification et aucun téléchargement (installations isolées du réseau ou gérées de manière centralisée). |
+| `ContextIndex:Updates:Repository` | le dépôt à partir duquel la version a été compilée | `owner/name` dont les versions sont vérifiées. |
+| `ContextIndex:Updates:ApiBaseUrl` | `https://api.github.com` | GitHub Enterprise Server : `https://<host>/api/v3`. |
+| `ContextIndex:Updates:AllowedDownloadHosts` | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Hôtes dont peut provenir une archive de version (après redirections). |
+| `ContextIndex:Updates:MaxDownloadBytes` | `1073741824` (1 GB) | Taille maximale d'une archive téléchargée. |
+| `ContextIndex:Updates:DownloadDirectory` | `<data>/updates` | Emplacement de stockage des archives vérifiées. |
+
+## Cas d'utilisation {#use-cases}
+
+- **Une installation hors ligne.** Laissez la vérification désactivée ; pour vous en assurer, définissez `ContextIndex:Updates:Allowed` sur `false`.
+- **Savoir quand une version est publiée.** Activez *Vérifier périodiquement* et *Avertir les administrateurs* ; le repère *Nouveau* et une notification apparaissent.
+- **Tester les release candidates sur un serveur de préproduction.** Choisissez le canal *Préversion* sur ce serveur et *Stable* en production.
+
+## Pages connexes {#related-pages}
+
+- [Mise à niveau](../installation/upgrading) et [Sauvegarde et restauration](../installation/backup-and-restore).
+- [Notes de version](../user-guide/release-notes).
+- [Statistiques d'utilisation anonymes](./usage-statistics) : une autre connexion sortante, et comment la consulter et la contrôler.
