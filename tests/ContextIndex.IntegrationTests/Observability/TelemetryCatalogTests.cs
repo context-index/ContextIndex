@@ -22,7 +22,10 @@ public sealed class TelemetryCatalogTests
         ProductMetrics.EnsureGauges();
         // Instruments of the static classes are created when the class is first used.
         ProductMetrics.Search("hybrid", "api", true, 3, 0.01);
-        Assert.Contains("contextindex.search.queries", names);
+        // Instruments are published from any thread (parallel tests create them too): read a copy taken under the lock.
+        List<string> published;
+        lock (names) published = [.. names];
+        Assert.Contains("contextindex.search.queries", published);
 
         var expected = new Dictionary<string, string>
         {
@@ -61,7 +64,7 @@ public sealed class TelemetryCatalogTests
             ["contextindex.requests"] = "http.server",
         };
         foreach (var (name, set) in expected) Assert.Equal(set, TelemetryCatalog.SetOf(ContextIndexTelemetry.MeterName, name));
-        foreach (var name in names)
+        foreach (var name in published)
             Assert.True(TelemetryCatalog.IsKnownSet(TelemetryCatalog.SetOf(ContextIndexTelemetry.MeterName, name)), name);
         Assert.Equal("http.server", TelemetryCatalog.SetOf("Microsoft.AspNetCore.Hosting", "http.server.request.duration"));
         Assert.Equal("database.queries", TelemetryCatalog.SetOf("Npgsql", "db.client.operation.duration"));
@@ -91,30 +94,37 @@ public sealed class TelemetryCatalogTests
         listener.SetMeasurementEventCallback<long>((i, v, t, _) => Add(i, v, t));
         listener.Start();
 
+        // The meter is process-wide: tests running in parallel record on it from other threads while this one reads, so the
+        // values are read from a copy taken under the lock, and filtered by a project, tool and model only this test uses.
+        var project = "telemetry-catalog-" + Guid.NewGuid().ToString("N")[..8];
+        var model = "local:" + project;
         var before = TelemetryLabels.IncludeUserNames;
         try
         {
             TelemetryLabels.IncludeUserNames = false;
-            ProductMetrics.ApiRequest("GET", "/api/v1/search", 200, 0.02, "shop", "alice", null);
+            ProductMetrics.ApiRequest("GET", "/api/v1/search", 200, 0.02, project, "alice", null);
             TelemetryLabels.IncludeUserNames = true;
-            ProductMetrics.McpToolCall("search_knowledge", "http", false, false, 0.03, 120, "shop", "alice", null, 200);
+            ProductMetrics.McpToolCall("search_knowledge", "http", false, false, 0.03, 120, project, "alice", null, 200);
         }
         finally
         {
             TelemetryLabels.IncludeUserNames = before;
         }
-        ProductMetrics.ChatAnswer("local:qwen3-4b", "ui", "complete", 1200, 301, 6000, 1000, true, 4, 1, 0);
+        ProductMetrics.ChatAnswer(model, "ui", "complete", 1200, 301, 6000, 1000, true, 4, 1, 0);
 
-        var api = Assert.Single(recorded, r => r.Name == "contextindex.api.request.duration" && Equals(r.Tags.GetValueOrDefault("contextindex.project"), "shop"));
+        List<(string Name, double Value, Dictionary<string, object?> Tags)> mine;
+        lock (recorded)
+            mine = recorded.Where(r => Equals(r.Tags.GetValueOrDefault("contextindex.project"), project) || Equals(r.Tags.GetValueOrDefault("gen_ai.request.model"), model)).ToList();
+        var api = Assert.Single(mine, r => r.Name == "contextindex.api.request.duration");
         Assert.False(api.Tags.ContainsKey("user.name"));
         Assert.Equal("/api/v1/search", api.Tags["http.route"]);
-        var mcp = Assert.Single(recorded, r => r.Name == "mcp.server.operation.duration" && Equals(r.Tags.GetValueOrDefault("gen_ai.tool.name"), "search_knowledge")
-                                               && Equals(r.Tags.GetValueOrDefault("user.name"), "alice"));
+        var mcp = Assert.Single(mine, r => r.Name == "mcp.server.operation.duration" && Equals(r.Tags.GetValueOrDefault("gen_ai.tool.name"), "search_knowledge")
+                                           && Equals(r.Tags.GetValueOrDefault("user.name"), "alice"));
         Assert.Equal("tools/call", mcp.Tags["mcp.method.name"]);
         // Tokens per second as the chat analytics computes them: (completion - 1) / (duration - first token).
-        Assert.Contains(recorded, r => r.Name == "contextindex.chat.generated_tokens" && r.Value == 300);
-        Assert.Contains(recorded, r => r.Name == "contextindex.chat.generation.time" && Math.Abs(r.Value - 5.0) < 1e-9);
-        Assert.Contains(recorded, r => r.Name == "gen_ai.client.token.usage" && Equals(r.Tags["gen_ai.token.type"], "input") && r.Value == 1200);
+        Assert.Contains(mine, r => r.Name == "contextindex.chat.generated_tokens" && r.Value == 300);
+        Assert.Contains(mine, r => r.Name == "contextindex.chat.generation.time" && Math.Abs(r.Value - 5.0) < 1e-9);
+        Assert.Contains(mine, r => r.Name == "gen_ai.client.token.usage" && Equals(r.Tags["gen_ai.token.type"], "input") && r.Value == 1200);
     }
 }
 

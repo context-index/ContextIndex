@@ -22,7 +22,7 @@ public static class ModelPlacementApi
     public const int MaxStatusRows = 24;
     /// <summary>How long <see cref="IModelPlacementStrategy.PlanAsync"/> may take before the host falls back to automatic placement.</summary>
     public static readonly TimeSpan PlanTimeout = TimeSpan.FromSeconds(5);
-    /// <summary>How long a routing or status call may take before the host ignores it.</summary>
+    /// <summary>How long a routing or status call may take before the host ignores it (counted from when the plugin code starts running).</summary>
     public static readonly TimeSpan CallTimeout = TimeSpan.FromMilliseconds(250);
 
     /// <summary>A strategy id: 1-80 lower-case letters and digits separated by '.', '-' or '/', e.g. <c>acme.gpu/layer-split</c>.</summary>

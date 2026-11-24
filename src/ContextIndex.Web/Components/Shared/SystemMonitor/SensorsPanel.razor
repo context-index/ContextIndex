@@ -22,8 +22,8 @@
                 <th scope="col" class="ci-num">@L["MonCritical"]</th>
             </HeaderContent>
             <RowTemplate Context="row">
-                <td class="ci-mono ci-break">@row.Name</td>
-                <td class="ci-mono">@row.Source</td>
+                <td><Truncated Text="@row.Name" Mono="true" /></td>
+                <td><Truncated Text="@row.Source" Mono="true" /></td>
                 <td class="ci-num @(row.CriticalCelsius is { } c && row.Celsius >= c - 5 ? "ci-mon-warn" : null)">@MonitoringUi.Celsius(row.Celsius)</td>
                 <td class="ci-num">@MonitoringUi.Celsius(row.CriticalCelsius)</td>
             </RowTemplate>
