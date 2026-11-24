@@ -5,7 +5,9 @@ using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Storage;
+using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Models;
+using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Modules.Monitoring.SystemResources;
 using ContextIndex.Modules.Monitoring.Telemetry;
 using Microsoft.EntityFrameworkCore;
@@ -86,15 +88,18 @@ public sealed class UsageSnapshotBuilder(IServiceProvider services, ILogger<Usag
             embedding[model] = embedding.GetValueOrDefault(model) + 1;
 
         var chatModels = new SortedSet<string>(StringComparer.Ordinal);
+        var installedChat = new List<InstalledChatModel>();
         try
         {
-            foreach (var model in services.GetRequiredService<IChatModelStore>().List())
+            installedChat.AddRange(services.GetRequiredService<IChatModelStore>().List());
+            foreach (var model in installedChat)
                 chatModels.Add(model.CatalogId is { } id && ChatModelCatalog.Models.Any(m => m.Id == id) ? id : "custom");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             logger.LogDebug(ex, "Installed chat models unavailable for the usage statistics");
         }
+        var placements = await PlacementsAsync(installedChat, cancellationToken);
         var embeddingModels = new List<string>();
         var downloads = services.GetService<ModelDownloadService>();
         if (downloads is not null)
@@ -122,11 +127,42 @@ public sealed class UsageSnapshotBuilder(IServiceProvider services, ILogger<Usag
             EmbeddingModels = embedding,
             InstalledChatModels = chatModels.ToList(),
             InstalledEmbeddingModels = embeddingModels,
+            ChatModelPlacements = placements,
             ApprovedPlugins = await db.PluginApprovals.AsNoTracking().CountAsync(p => p.RevokedAt == null, cancellationToken),
             RequestAnalytics = services.GetService<RequestTelemetry>()?.Enabled ?? false,
         };
         return (installation, state);
     }
+
+    /// <summary>
+    /// Installed local chat models per configured placement (<see cref="ModelPlacementChoices"/>, every class listed, zero included). The
+    /// models' references are only looked up in the settings; neither they nor the pinned devices leave this method.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<string, int>> PlacementsAsync(IReadOnlyList<InstalledChatModel> installed, CancellationToken cancellationToken)
+    {
+        var result = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        foreach (var choice in ModelPlacementChoices.All) result[choice] = 0;
+        if (installed.Count == 0) return result;
+        ChatRuntimeSettings runtime;
+        try
+        {
+            runtime = services.GetService<IChatSettingsStore>() is { } store ? (await store.GetAsync(cancellationToken)).Runtime : new ChatRuntimeSettings();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "Chat settings unavailable for the usage statistics");
+            runtime = new ChatRuntimeSettings();
+        }
+        foreach (var model in installed)
+        {
+            var choice = ModelPlacementChoices.Of(runtime.For(new ChatModelRef(LocalProvider, model.Id).ToString()));
+            result[choice]++;
+        }
+        return result;
+    }
+
+    /// <summary>The provider of installed (local llama.cpp) chat models.</summary>
+    private const string LocalProvider = "local";
 
     private ResourceSnapshot? Sample()
     {

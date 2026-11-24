@@ -16,7 +16,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261124010748_IndexRunTokensEmbedded";
+    public override string LastMigrationId => "20261124113253_ModelLoadPlacementClasses";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1430,7 +1430,25 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(32)
                     .HasColumnType("TEXT");
 
+                b.Property<string>("LoadChoice")
+                    .HasMaxLength(32)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("LoadGpuFit")
+                    .HasMaxLength(32)
+                    .HasColumnType("TEXT");
+
                 b.Property<int?>("LoadMs")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long?>("LoadNeededBytes")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("LoadOutcome")
+                    .HasMaxLength(32)
+                    .HasColumnType("TEXT");
+
+                b.Property<int?>("LoadUsableGpus")
                     .HasColumnType("INTEGER");
 
                 b.Property<int?>("Minutes")
