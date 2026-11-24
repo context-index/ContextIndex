@@ -40,6 +40,10 @@
             <Actions><Button Href="/admin/updates" Variant="ButtonVariant.Secondary" Icon="@Icons.ArrowRight" data-testid="rn-open-updates">@L["RnOpenUpdates"]</Button></Actions>
         </Callout>
     }
+    @if (NewForUserCount > 0)
+    {
+        <Callout Tone="Tone.Accent" Icon="@Icons.Sparkle" data-testid="rn-new-since">@L["RnNewSince", "v" + newSince, NewForUserCount]</Callout>
+    }
     @if (!IsEnglishUi)
     {
         <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Language" data-testid="rn-english-note">@L["RnEnglishOnly"]</Callout>
@@ -110,6 +114,10 @@
                                     @if (installed)
                                     {
                                         <Badge Tone="Tone.Accent" Variant="BadgeVariant.Outline" Icon="@Icons.Check" data-testid="rn-this-version">@L["RnThisVersion"]</Badge>
+                                    }
+                                    @if (Catalog.IsNewSince(release, newSince))
+                                    {
+                                        <Badge Tone="Tone.Accent" Variant="BadgeVariant.Solid" Icon="@Icons.Sparkle" data-testid="rn-new-for-you">@L["RnNewForYou"]</Badge>
                                     }
                                 </div>
                                 <div class="ci-rn-date ci-xs ci-muted">
@@ -192,6 +200,10 @@
     private readonly Dictionary<string, string> normalized = new(StringComparer.Ordinal);
     private string? query;
     private string? newerVersion;
+    private string? newSince;
+
+    /// <summary>Versions the user has not read yet (newer than <see cref="newSince"/>, up to the installed one).</summary>
+    private int NewForUserCount => Catalog.Releases.Count(r => Catalog.IsNewSince(r, newSince));
 
     [CascadingParameter] private Task<AuthenticationState>? Authentication { get; set; }
 
@@ -226,6 +238,11 @@
 
     protected override async Task OnInitializedAsync()
     {
+        // The user's state before this visit (read once per circuit and before the first render marks the notes as seen): the
+        // versions since the notes the user read last are marked and their changes opened.
+        await WhatsNew.LoadAsync(disposal.Token);
+        newSince = WhatsNew.NewSince;
+        foreach (var release in Catalog.Releases.Where(r => Catalog.IsNewSince(r, newSince))) expanded.Add(release.Label);
         if (Authentication is null) return;
         var user = (await Authentication).User;
         if (!user.IsInRole(Roles.Administrator)) return;
