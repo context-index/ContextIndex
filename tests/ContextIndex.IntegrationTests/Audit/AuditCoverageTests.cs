@@ -86,7 +86,7 @@ public sealed class AuditCoverageTests : IClassFixture<AuditCoverageTests.Fixtur
 
         var token = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/profile");
         await client.PostAsync("/account/logout", new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token }));
-        await SingleAsync("logout", actor: "admin");
+        await SingleAsync("login.signed-out", actor: "admin");
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public sealed class AuditCoverageTests : IClassFixture<AuditCoverageTests.Fixtur
         var created = await users.CreateAsync(adminScope, "audited-user", "Audited", null, "Initial-password-1", Roles.Reader, CancellationToken.None);
         Assert.Equal(adminScope.UserId, (await SingleAsync("user.created", "audited-user")).ActorId);
         await users.UpdateAsync(adminScope, created.Id, "Audited", null, true, Roles.Maintainer, CancellationToken.None);
-        Assert.Contains("role=Maintainer", (await SingleAsync("user.updated", "audited-user")).Details, StringComparison.Ordinal);
+        Assert.Contains("→ Maintainer", (await SingleAsync("user.updated", "audited-user")).Details, StringComparison.Ordinal);
         await users.ResetPasswordAsync(adminScope, created.Id, "Reset-password-22", CancellationToken.None);
         await SingleAsync("user.password-reset", "audited-user");
 
@@ -109,7 +109,7 @@ public sealed class AuditCoverageTests : IClassFixture<AuditCoverageTests.Fixtur
         await SingleAsync("user.password-changed", "audited-user");
 
         var grant = await users.GrantAsync(adminScope, "*", PrincipalType.User, created.Id, AccessLevel.Read, CancellationToken.None);
-        Assert.Contains("project=*", (await SingleAsync("permission.granted", "User:" + created.Id)).Details, StringComparison.Ordinal);
+        Assert.Contains("project: *", (await SingleAsync("permission.granted", "User:" + created.Id)).Details, StringComparison.Ordinal);
         await users.RevokePermissionAsync(adminScope, grant.Id, CancellationToken.None);
         await SingleAsync("permission.revoked", "User:" + created.Id);
         await users.DeleteAsync(adminScope, created.Id, CancellationToken.None);
@@ -155,6 +155,116 @@ public sealed class AuditCoverageTests : IClassFixture<AuditCoverageTests.Fixtur
         await SingleAsync("model.download-started", "embeddinggemma-300m");
         Assert.Equal(HttpStatusCode.NotFound, (await admin.DeleteAsync("/api/v1/admin/models/bge-m3")).StatusCode);
         await SingleAsync("model.deleted", "bge-m3");
+    }
+
+    private async Task<HttpClient> ApiClientAsync(string address, string userName = "admin", string password = WebTestFactory.AdminPassword)
+    {
+        var client = fixture.CreateClientFrom(address);
+        Assert.Equal(HttpStatusCode.Redirect, (await WebTestFactory.PostLoginAsync(client, userName, password)).StatusCode);
+        client.DefaultRequestHeaders.Add("X-Requested-With", "ContextIndex");
+        return client;
+    }
+
+    [Fact]
+    public async Task Api_changes_record_channel_user_id_client_address_old_and_new_values_and_failures_with_their_reason()
+    {
+        var admin = await ApiClientAsync("192.0.2.44");
+        var adminId = (await AdminScopeAsync()).UserId;
+
+        // A refused change: the service wrote nothing, the endpoint guard records the failure with the reason.
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync("/api/v1/account/notifications/settings", new { timeZoneId = "Not/AZone" })).StatusCode);
+        var refused = (await EventsAsync()).Last(e => e.Action == "notifications.my-settings-saved");
+        Assert.False(refused.Success);
+        Assert.Contains("timeZone", refused.Details, StringComparison.Ordinal);
+        Assert.Equal(("api", adminId, "192.0.2.44", "Admin"), (refused.Channel, refused.ActorId, refused.IpAddress, refused.Actor));
+
+        // The change itself: old → new values from the service.
+        Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/api/v1/account/notifications/settings", new { quietHoursStart = 60, quietHoursEnd = 120 })).StatusCode);
+        var saved = (await EventsAsync()).Last(e => e.Action == "notifications.my-settings-saved");
+        Assert.True(saved.Success);
+        Assert.Contains("QuietHoursStart: (none) → 60", saved.Details, StringComparison.Ordinal);
+        Assert.Equal(("api", adminId, "192.0.2.44"), (saved.Channel, saved.ActorId, saved.IpAddress));
+        Assert.True(saved.Timestamp.Offset == TimeSpan.Zero && saved.Timestamp > DateTimeOffset.UtcNow.AddMinutes(-5));
+    }
+
+    [Fact]
+    public async Task Refused_administrative_requests_are_audited_as_access_denied()
+    {
+        await fixture.CreateUserAsync("audited-reader", Roles.Reader);
+        var reader = await ApiClientAsync("192.0.2.45", "audited-reader", WebTestFactory.UserPassword);
+        // The administrator policy refuses cookie role claims first; the scope filter refuses demoted administrators (database check).
+        var response = await reader.PutAsJsonAsync("/api/v1/admin/monitoring/settings", new { });
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var demotedId = await fixture.CreateUserAsync("demoted-admin", Roles.Administrator, WebTestFactory.AdminPassword);
+        var client = await ApiClientAsync("192.0.2.46", "demoted-admin");
+        using var scope = fixture.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<UserService>().UpdateAsync(await AdminScopeAsync(), demotedId, "Demoted", null, true, Roles.Reader,
+            CancellationToken.None);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync("/api/v1/admin/monitoring/settings", new { })).StatusCode);
+        var denied = (await EventsAsync()).Last(e => e.Action == "access.denied");
+        Assert.False(denied.Success);
+        Assert.Equal(("Demoted", demotedId, "PUT /api/v1/admin/monitoring/settings", "api"), (denied.Actor, denied.ActorId, denied.Target, denied.Channel));
+    }
+
+    [Fact]
+    public async Task The_audit_log_is_filtered_and_exported_and_the_export_is_audited()
+    {
+        var admin = await ApiClientAsync("192.0.2.47");
+        var logins = await admin.GetFromJsonAsync<List<AuditEvent>>("/api/v1/admin/audit?area=login&channel=ui&limit=500");
+        Assert.NotNull(logins);
+        Assert.NotEmpty(logins);
+        Assert.All(logins, e => Assert.StartsWith("login.", e.Action, StringComparison.Ordinal));
+        Assert.All(logins, e => Assert.Equal("ui", e.Channel));
+        var failures = await admin.GetFromJsonAsync<List<AuditEvent>>("/api/v1/admin/audit?action=login.failed&failuresOnly=true");
+        Assert.All(failures!, e => Assert.Equal(("login.failed", false), (e.Action, e.Success)));
+
+        var csv = await admin.GetAsync("/api/v1/admin/audit/export?format=csv&area=login");
+        Assert.Equal(HttpStatusCode.OK, csv.StatusCode);
+        Assert.Equal("text/csv", csv.Content.Headers.ContentType?.MediaType);
+        var text = await csv.Content.ReadAsStringAsync();
+        Assert.StartsWith("timestamp_utc,actor,actor_id,credential,channel,ip_address,action,target,success,details", text, StringComparison.Ordinal);
+        var exported = (await EventsAsync()).Last(e => e.Action == "audit.exported");
+        Assert.Contains("format: csv", exported.Details, StringComparison.Ordinal);
+        Assert.Contains("area: login", exported.Details, StringComparison.Ordinal);
+
+        var json = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/audit/export?format=json&action=audit.exported");
+        Assert.Contains(json.EnumerateArray(), e => e.GetProperty("action").GetString() == "audit.exported" && e.GetProperty("channel").GetString() == "api");
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.GetAsync("/api/v1/admin/audit/export?format=xml")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Audit_entries_are_kept_unless_a_cleanup_is_turned_on_with_a_second_confirmation()
+    {
+        var admin = await ApiClientAsync("192.0.2.48");
+        using (var scope = fixture.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<IIdentityDb>();
+            db.AuditEvents.Add(new AuditEvent { Actor = "old", Action = "user.created", Target = "ancient", Timestamp = DateTimeOffset.UtcNow.AddDays(-4000), Channel = "ui" });
+            await db.SaveChangesAsync();
+        }
+        var maintenance = ActivatorUtilities.CreateInstance<ContextIndex.Infrastructure.Maintenance.MaintenanceService>(fixture.Services);
+        // Default: nothing is deleted, however old.
+        Assert.Equal(0, (await fixture.Services.GetRequiredService<ContextIndex.Core.Settings.ISettingsStore>().GetAsync()).AuditRetentionDays);
+        await maintenance.RunOnceAsync(CancellationToken.None);
+        Assert.Contains(await EventsAsync(), e => e.Target == "ancient");
+        Assert.Contains(await EventsAsync(), e => e.Action == "maintenance.retention-completed" && e.Channel == "system" && e.Actor == "system");
+
+        var settings = await admin.GetFromJsonAsync<Dictionary<string, JsonElement>>("/api/v1/admin/settings");
+        settings!["auditRetentionDays"] = JsonSerializer.SerializeToElement(3650);
+        var unconfirmed = await admin.PutAsJsonAsync("/api/v1/admin/settings", settings);
+        Assert.Equal(HttpStatusCode.BadRequest, unconfirmed.StatusCode);
+        Assert.Contains("AuditRetentionDays", await unconfirmed.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/api/v1/admin/settings?confirmAuditCleanup=true", settings)).StatusCode);
+        Assert.Contains("AuditRetentionDays: 0 → 3650", (await EventsAsync()).Last(e => e.Action == "settings.updated").Details, StringComparison.Ordinal);
+
+        await maintenance.RunOnceAsync(CancellationToken.None);
+        Assert.DoesNotContain(await EventsAsync(), e => e.Target == "ancient");
+        var purged = (await EventsAsync()).Last(e => e.Action == "audit.purged");
+        Assert.Contains("deleted: 1", purged.Details, StringComparison.Ordinal);
+
+        // Turning the cleanup off again needs no confirmation.
+        settings["auditRetentionDays"] = JsonSerializer.SerializeToElement(0);
+        Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/api/v1/admin/settings", settings)).StatusCode);
     }
 
     private async Task<AccessScope> AdminScopeAsync()

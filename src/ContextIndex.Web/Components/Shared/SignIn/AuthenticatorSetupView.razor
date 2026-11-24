@@ -1,0 +1,23 @@
+@inject IStringLocalizer<SharedResource> L
+@* The new key of an authenticator app: the QR code (encoded on this server, never cached) and the key for manual entry. *@
+<div class="ci-authenticator-setup" data-testid="authenticator-setup">
+    <ol class="ci-authenticator-steps">
+        <li>@L["AuthenticatorStepInstall"]</li>
+        <li>@L["AuthenticatorStepScan"]</li>
+        <li>@L["AuthenticatorStepCode"]</li>
+    </ol>
+    <div class="ci-authenticator-code">
+        <QrCode Value="@Uri" Label="@L["AuthenticatorQrLabel"]" ModulePixels="4" Cache="false" />
+        <div class="ci-stack ci-stack-xs">
+            <span class="ci-small ci-muted">@L["AuthenticatorManualKey"]</span>
+            <code class="ci-mono ci-authenticator-key" dir="ltr" data-testid="authenticator-key">@FormattedKey</code>
+            <span class="ci-small ci-muted">@L["AuthenticatorManualDetails"]</span>
+        </div>
+    </div>
+</div>
+
+@code {
+    /// <summary>The otpauth:// URI of the key.</summary>
+    [Parameter, EditorRequired] public string Uri { get; set; } = "";
+    [Parameter, EditorRequired] public string FormattedKey { get; set; } = "";
+}

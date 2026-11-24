@@ -61,7 +61,7 @@ public static class StorageEndpoints
                 var created = await service.CreateAsync(await http.GetAccessScopeAsync(), type, request, http.RequestAborted);
                 return Results.Created($"/api/v1/admin/database-connectors/{type}", created);
             })
-            .WithSummary("Create the connection profile of a connector type (409 when one already exists: one profile per type).")
+            .Audited("database-connector.created").WithSummary("Create the connection profile of a connector type (409 when one already exists: one profile per type).")
             .WithDescription("The password is encrypted with ASP.NET Core Data Protection. A separate runtime role (without CREATEDB) is optional and recommended. " +
                              "The values are tested before they are saved: when the provisioning role signs in but cannot create databases (no CREATEDB or " +
                              "superuser) nothing is saved and the response is 409 with code create-database-privilege-missing, the role and the fix " +
@@ -70,7 +70,7 @@ public static class StorageEndpoints
 
         connectors.MapPut("/{type}", async (HttpContext http, DatabaseConnectorService service, string type, DatabaseConnectorRequest request) =>
                 Results.Ok(await service.UpdateAsync(await http.GetAccessScopeAsync(), type, request, http.RequestAborted)))
-            .WithSummary("Edit or replace the connection profile (a blank password keeps the stored one; version guards concurrent edits).")
+            .Audited("database-connector.updated").WithSummary("Edit or replace the connection profile (a blank password keeps the stored one; version guards concurrent edits).")
             .WithDescription("Tested before saving like POST: a provisioning role without CREATEDB is refused with 409 (create-database-privilege-missing) " +
                              "unless project databases already use the profile; then the change is saved and the profile stays unable to provision.")
             .Produces<DatabaseConnectorView>();
@@ -80,11 +80,11 @@ public static class StorageEndpoints
                 await service.DeleteAsync(await http.GetAccessScopeAsync(), type, http.RequestAborted);
                 return Results.NoContent();
             })
-            .WithSummary("Remove the connection profile (409 while project databases on the server are in use).").Produces(StatusCodes.Status204NoContent);
+            .Audited("database-connector.removed").WithSummary("Remove the connection profile (409 while project databases on the server are in use).").Produces(StatusCodes.Status204NoContent);
 
         connectors.MapPost("/{type}/test", async (HttpContext http, DatabaseConnectorService service, string type, DatabaseConnectorTestRequest? request) =>
                 Results.Ok(await service.TestAsync(await http.GetAccessScopeAsync(), type, request ?? new DatabaseConnectorTestRequest(), http.RequestAborted)))
-            .WithSummary("Test the saved profile or unsaved values: connectivity, authentication, version, TLS, CREATEDB, pgvector, privileges.")
+            .Audited("database-connector.tested").WithSummary("Test the saved profile or unsaved values: connectivity, authentication, version, TLS, CREATEDB, pgvector, privileges.")
             .WithDescription("Each check is verified, notPermitted, unknown or failed. The server is not modified unless allowProvisioningProbe=true " +
                              "explicitly authorizes creating and removing a temporary database.")
             .Produces<ConnectorTestReport>();
@@ -100,7 +100,7 @@ public static class StorageEndpoints
 
         management.MapPost("/test", async (HttpContext http, ManagementDatabaseService service, ManagementDatabaseRequest request) =>
                 Results.Ok(await service.TestAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
-            .WithSummary("Test a management database: reachable, supported, pgvector and, for PostgreSQL, whether the role can create databases (CREATEDB).")
+            .Audited("database.connection-tested", "management database").WithSummary("Test a management database: reachable, supported, pgvector and, for PostgreSQL, whether the role can create databases (CREATEDB).")
             .WithDescription("success=false with canCreateDatabases=false and privilege (the fix ALTER ROLE ... CREATEDB;) when the PostgreSQL role cannot " +
                              "create databases: each project can get its own database. useSavedConnection=true builds the connection from the saved " +
                              "PostgreSQL connection on the server (the password is never returned).")
@@ -108,7 +108,7 @@ public static class StorageEndpoints
 
         management.MapPut("/selection", async (HttpContext http, ManagementDatabaseService service, ManagementDatabaseRequest request) =>
                 Results.Ok(await service.SaveAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
-            .WithSummary("Select the management database (takes effect after a restart; the new database starts empty, nothing is migrated).")
+            .Audited("database.selection-saved", "management database").WithSummary("Select the management database (takes effect after a restart; the new database starts empty, nothing is migrated).")
             .WithDescription("Users, settings, API keys, projects and history are not moved. A PostgreSQL role that cannot create databases is refused " +
                              "with 409 and code create-database-privilege-missing; 409 also when the database is set by configuration.")
             .Produces<ManagementDatabaseView>();
@@ -144,12 +144,14 @@ public static class StorageEndpoints
                 var scope = await http.GetAccessScopeAsync();
                 // PostgreSQL only with a saved connection whose provisioning role can create databases (409 otherwise).
                 if (provider == ProjectStorageProviders.PostgreSql) await connectors.EnsureUsableForNewProjectsAsync(scope, http.RequestAborted);
+                var previous = (await settings.GetDefaultsAsync(http.RequestAborted)).DefaultProvider;
                 await settings.SaveDefaultsAsync(new ProjectStorageDefaults { DefaultProvider = provider }, scope.DisplayName, http.RequestAborted);
-                await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "storage.defaults-updated", Target = provider },
+                await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "storage.defaults-updated", Target = provider,
+                    Details = AuditChanges.Change("DefaultProvider", previous, provider) ?? "no changes" },
                     http.RequestAborted);
                 return Results.Ok(Defaults(provider, options));
             })
-            .WithSummary("Set the database provider of new projects (sqlite, postgresql, or shared in compatibility mode).")
+            .Audited("storage.defaults-updated", "storage defaults").WithSummary("Set the database provider of new projects (sqlite, postgresql, or shared in compatibility mode).")
             .WithDescription("postgresql requires the saved PostgreSQL connection; when its provisioning role cannot create databases (no CREATEDB) the " +
                              "request is refused with 409 and code create-database-privilege-missing (each project can get its own database).")
             .Produces<StorageDefaultsResponse>();
@@ -164,7 +166,7 @@ public static class StorageEndpoints
                 await jobs.DeleteDatabaseAsync(await http.GetAccessScopeAsync(), id, confirmProjectName, http.RequestAborted);
                 return Results.NoContent();
             })
-            .WithSummary("Permanently remove a retired or failed project database (confirmProjectName must equal the project name).")
+            .Audited("project.storage.database-deleted").WithSummary("Permanently remove a retired or failed project database (confirmProjectName must equal the project name).")
             .Produces(StatusCodes.Status204NoContent);
 
         storage.MapGet("/jobs", async (HttpContext http, StorageJobService jobs, string? projectId, int? limit) =>
@@ -200,7 +202,7 @@ public static class StorageEndpoints
                 var job = await jobs.StartAsync(await http.GetAccessScopeAsync(), projectId, request, http.RequestAborted);
                 return Results.Accepted($"/api/v1/admin/storage/jobs/{job.Id}", job);
             })
-            .WithSummary("Move the project to a new database: copy (migrate data) or reindex (rebuild from sources), as a background job.")
+            .Audited("project.storage.change-started").WithSummary("Move the project to a new database: copy (migrate data) or reindex (rebuild from sources), as a background job.")
             .WithDescription("Requires confirmed=true and confirmProjectName equal to the project name. The original database stays active until the " +
                              "new one is validated, the switch is atomic, failures roll back, and the original database is never deleted automatically.")
             .Produces<StorageJobView>(StatusCodes.Status202Accepted);
@@ -210,7 +212,7 @@ public static class StorageEndpoints
                 await jobs.RevertAsync(await http.GetAccessScopeAsync(), projectId, request.StorageId, request.ConfirmProjectName, http.RequestAborted);
                 return Results.NoContent();
             })
-            .WithSummary("Roll back to a retired database of the project (or the shared database when storageId is null); an indexing run catches up.")
+            .Audited("project.storage.reverted").WithSummary("Roll back to a retired database of the project (or the shared database when storageId is null); an indexing run catches up.")
             .Produces(StatusCodes.Status204NoContent);
 
         change.MapPost("/purge-shared-copy", async (HttpContext http, StorageJobService jobs, string projectId, StorageConfirmationRequest request) =>
@@ -218,7 +220,7 @@ public static class StorageEndpoints
                 await jobs.PurgeSharedCopyAsync(await http.GetAccessScopeAsync(), projectId, request.ConfirmProjectName, http.RequestAborted);
                 return Results.NoContent();
             })
-            .WithSummary("Remove the rows a project left in the shared database after moving to its own database.").Produces(StatusCodes.Status204NoContent);
+            .Audited("project.storage.shared-copy-removed").WithSummary("Remove the rows a project left in the shared database after moving to its own database.").Produces(StatusCodes.Status204NoContent);
         return app;
     }
 

@@ -244,7 +244,7 @@ internal static class CodeModules
     }
 
     /// <summary>Resolves a path relative to the importing file to a module id key; null for empty or variable-only paths.</summary>
-    private static string? RelativeKey(string specifier, string path, LanguageProfile profile, bool stripVariables)
+    internal static string? RelativeKey(string specifier, string path, LanguageProfile profile, bool stripVariables)
     {
         var spec = specifier.Trim().Trim('"', '\'').Replace('\\', '/');
         if (stripVariables)

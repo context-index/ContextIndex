@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>المعرفة المعتمدة فقط</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, zero {# محاولة} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولةً} other {# محاولة}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>أحداث التدقيق</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>مدة الاحتفاظ بسجل التدقيق (بالأيام)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>الأحداث المتعلقة بالأمان: عمليات تسجيل الدخول، وتغييرات الأذونات، ومفاتيح API، والإعدادات.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>حذف سجلات التدقيق بعد (أيام)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>كل تغيير وكل تصدير: من ومتى وكيف وما الذي تغيّر (القديم → الجديد) والنتيجة.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, zero {# حدث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>تلقائي</value></data>
   <data name="Available" xml:space="preserve"><value>متاح</value></data>
@@ -4202,14 +4202,33 @@
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>أنواع الملفات في الإعدادات</value></data>
   <data name="AnalysisDepth" xml:space="preserve"><value>التحليل</value></data>
   <data name="FileExtensionsAndNames" xml:space="preserve"><value>الامتدادات وأسماء الملفات</value></data>
-  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>كامل (دلالي)</value></data>
-  <data name="LanguageDepth_Structural" xml:space="preserve"><value>بنيوي</value></data>
-  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>إعدادات</value></data>
-  <data name="LanguageDepth_Text" xml:space="preserve"><value>نص</value></data>
-  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>تحليل بمستوى المترجم: الأنواع والأعضاء والمراجع والاستدعاءات.</value></data>
-  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>التعريفات بأسطرها بالضبط، والاستيرادات والوراثة؛ تقسيم حسب التعريفات.</value></data>
-  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>تقسيم حسب مسارات المفاتيح (مثل services &gt; web).</value></data>
-  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>تقسيم حسب الفقرات والعناوين.</value></data>
+  <data name="CodeLevel_Compiler" xml:space="preserve"><value>المترجم (Roslyn/ScriptDom)</value></data>
+  <data name="CodeLevel_Parser" xml:space="preserve"><value>محلّل اللغة</value></data>
+  <data name="CodeLevel_Syntax" xml:space="preserve"><value>نحوي (Tree-sitter)</value></data>
+  <data name="CodeLevel_Structural" xml:space="preserve"><value>بنيوي</value></data>
+  <data name="CodeLevel_Configuration" xml:space="preserve"><value>إعدادات</value></data>
+  <data name="CodeLevel_Text" xml:space="preserve"><value>نص</value></data>
+  <data name="CodeLevelHint_Compiler" xml:space="preserve"><value>واجهة مترجم (Roslyn لـ C#‏، وScriptDom لـ T-SQL): الأنواع والأعضاء والمراجع والاستدعاءات.</value></data>
+  <data name="CodeLevelHint_Parser" xml:space="preserve"><value>محلّل معجمي ونحوي خاص باللغة: الأنواع والأعضاء والاستيرادات والوراثة.</value></data>
+  <data name="CodeLevelHint_Syntax" xml:space="preserve"><value>أشجار نحوية: التعريفات بنطاقاتها الدقيقة، والاستيرادات، والاستدعاءات داخل الملفات وفيما بينها.</value></data>
+  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>التعريفات بأسطرها بالضبط، والاستيرادات والوراثة؛ تقسيم حسب التعريفات.</value></data>
+  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>تقسيم حسب مسارات المفاتيح (مثل services &gt; web).</value></data>
+  <data name="CodeLevelHint_Text" xml:space="preserve"><value>تقسيم حسب الفقرات والعناوين.</value></data>
+  <data name="LanguageAnalyzer" xml:space="preserve"><value>المحلِّل</value></data>
+  <data name="LanguageFeatures" xml:space="preserve"><value>ما يُستخرج</value></data>
+  <data name="LanguageFeatureDeclarations" xml:space="preserve"><value>التعريفات</value></data>
+  <data name="LanguageFeatureImports" xml:space="preserve"><value>الاستيرادات</value></data>
+  <data name="LanguageFeatureCalls" xml:space="preserve"><value>الاستدعاءات</value></data>
+  <data name="LanguageFeatureCrossFileCalls" xml:space="preserve"><value>الاستدعاءات بين الملفات</value></data>
+  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>مقاطع فقط</value></data>
+  <data name="TreeSitterActive" xml:space="preserve"><value>Tree-sitter مفعّل</value></data>
+  <data name="TreeSitterActiveHint" xml:space="preserve"><value>حُمِّلت المكتبة الأصلية وقواعدها النحوية ({0}) على هذا الجهاز: تُحلَّل اللغات ذات المستوى النحوي بأشجار نحوية.</value></data>
+  <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter متوقف</value></data>
+  <data name="TreeSitterOffHint" xml:space="preserve"><value>المتغيّر {0}=0 مضبوط: تُحلَّل اللغات التي يدعمها Tree-sitter تحليلًا بنيويًا.</value></data>
+  <data name="TreeSitterUnavailable" xml:space="preserve"><value>Tree-sitter غير متاح جزئيًا</value></data>
+  <data name="TreeSitterUnavailableHint" xml:space="preserve"><value>حُمِّلت {0} من {1} قواعد نحوية على هذا الجهاز؛ وتُحلَّل اللغات التي لم تُحمَّل قواعدها تحليلًا بنيويًا (السبب مذكور في صفّها).</value></data>
+  <data name="TreeSitterFallbackOff" xml:space="preserve"><value>أُوقف Tree-sitter</value></data>
+  <data name="TreeSitterFallbackUnavailable" xml:space="preserve"><value>لم يُحمَّل Tree-sitter</value></data>
   <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
   <data name="AiRtEnergyOffHint" xml:space="preserve"><value>يُزيل توفير الطاقة من الذاكرة النماذجَ التي لم يستخدمها أحد منذ مدة لتوفير الذاكرة والطاقة؛ وتُحمَّل مجددًا تلقائيًا عند الحاجة.</value></data>
   <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>إعدادات توفير الطاقة</value></data>
@@ -4807,6 +4826,300 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>السماح مرة واحدة</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>لهذه الإجابة فقط. تبقى المحادثة كما هي، وسأسأل مجددًا في المرة القادمة.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>تم السماح بالوصول مرة واحدة · المشاريع ({0})</value></data>
+  <data name="NavObservability" xml:space="preserve"><value>قابلية المراقبة</value></data>
+  <data name="NavLogs" xml:space="preserve"><value>السجلات</value></data>
+  <data name="ObsSubtitle" xml:space="preserve"><value>أرسل المقاييس والتتبّعات والسجلات إلى Grafana أو Prometheus أو Loki أو Tempo أو أي خلفية OpenTelemetry، واحتفظ بمخزن سجلات محلي للتحقيقات. تُطبَّق التغييرات فورًا دون إعادة تشغيل.</value></data>
+  <data name="ObsOpenLogs" xml:space="preserve"><value>فتح السجلات</value></data>
+  <data name="ObsExportStatus" xml:space="preserve"><value>تصدير بيانات القياس عن بُعد</value></data>
+  <data name="ObsExportActive" xml:space="preserve"><value>جارٍ التصدير</value></data>
+  <data name="ObsExportFailing" xml:space="preserve"><value>التصدير يفشل</value></data>
+  <data name="ObsEndpoint" xml:space="preserve"><value>نقطة نهاية OTLP</value></data>
+  <data name="ObsProtocol" xml:space="preserve"><value>البروتوكول</value></data>
+  <data name="ObsSource" xml:space="preserve"><value>مصدر الإعداد</value></data>
+  <data name="ObsSourceEnvironment" xml:space="preserve"><value>البيئة (OTEL_EXPORTER_OTLP_ENDPOINT)</value></data>
+  <data name="ObsSourceDashboard" xml:space="preserve"><value>هذه الصفحة</value></data>
+  <data name="ObsSignals" xml:space="preserve"><value>الإشارات</value></data>
+  <data name="ObsLastSuccess" xml:space="preserve"><value>آخر تصدير ناجح</value></data>
+  <data name="ObsLastError" xml:space="preserve"><value>آخر خطأ</value></data>
+  <data name="ObsSavedInDashboard" xml:space="preserve"><value>تُطبَّق الإعدادات الموجودة في هذه الصفحة. القيم المتروكة فارغة هنا (نقطة النهاية، البروتوكول، الترويسات) تُؤخذ من متغيرات البيئة OTEL_EXPORTER_OTLP_*.</value></data>
+  <data name="ObsFromConfiguration" xml:space="preserve"><value>لا توجد إعدادات محفوظة هنا بعد: يُطبَّق ملف الإعداد (ContextIndex:Observability ومتغيرات البيئة OTEL_EXPORTER_OTLP_*). حفظ هذه الصفحة يتجاوزه.</value></data>
+  <data name="ObsLogStoreStatus" xml:space="preserve"><value>مخزن السجلات</value></data>
+  <data name="ObsLogFolder" xml:space="preserve"><value>مجلد السجلات</value></data>
+  <data name="ObsStreamFacts" xml:space="preserve"><value>{0} في {1} ملفات، أقدم يوم {2}</value></data>
+  <data name="ObsFreeSpace" xml:space="preserve"><value>المساحة الحرة</value></data>
+  <data name="ObsFallbackActive" xml:space="preserve"><value>لا يمكن الكتابة في المجلد {0}: تُكتب السجلات في المجلد الافتراضي إلى أن يصبح الوصول إليه ممكنًا من جديد.</value></data>
+  <data name="ObsCapReached" xml:space="preserve"><value>تم بلوغ الحد الأقصى للحجم: لا تُخزَّن الإدخالات الجديدة (لكنها تظل تصل إلى وحدة التحكم أو سجل الخدمة).</value></data>
+  <data name="ObsDiskLow" xml:space="preserve"><value>مساحة القرص الحرة قليلة على وحدة التخزين التي تضم مجلد السجلات.</value></data>
+  <data name="ObsExportTitle" xml:space="preserve"><value>التصدير إلى OpenTelemetry</value></data>
+  <data name="ObsExportHint" xml:space="preserve"><value>OTLP عبر gRPC أو HTTP، مثلًا إلى Grafana Cloud أو OpenTelemetry Collector أو Grafana Alloy. لا يغادر أي شيء الخادم دون نقطة نهاية.</value></data>
+  <data name="ObsExportEnabled" xml:space="preserve"><value>إرسال بيانات القياس عن بُعد</value></data>
+  <data name="ObsExportEnabledHint" xml:space="preserve"><value>يشغّل التصدير بالكامل أو يوقفه؛ ولا يتأثر مخزن السجلات المحلي بذلك.</value></data>
+  <data name="ObsEndpointHint" xml:space="preserve"><value>gRPC: http://collector:4317. HTTP: عنوان URL الأساسي (http://collector:4318 أو عنوان OTLP URL الخاص بـ Grafana Cloud)؛ وتُضاف /v1/metrics و/v1/traces و/v1/logs.</value></data>
+  <data name="ObsEndpointEnvHint" xml:space="preserve"><value>فارغ: يُستخدم {0} (OTEL_EXPORTER_OTLP_ENDPOINT).</value></data>
+  <data name="ObsProtocolHint" xml:space="preserve"><value>يستخدم Grafana Cloud بروتوكول HTTP؛ وتقبل المجمِّعات وAlloy كليهما.</value></data>
+  <data name="ObsProtocolAutomatic" xml:space="preserve"><value>تلقائي (OTEL_EXPORTER_OTLP_PROTOCOL أو gRPC)</value></data>
+  <data name="ObsProtocolGrpc" xml:space="preserve"><value>gRPC</value></data>
+  <data name="ObsProtocolHttp" xml:space="preserve"><value>HTTP (protobuf)</value></data>
+  <data name="ObsInterval" xml:space="preserve"><value>فاصل التصدير</value></data>
+  <data name="ObsIntervalHint" xml:space="preserve"><value>من 1 إلى 60 ثانية؛ و10 ث قيمة افتراضية جيدة للوحات المعلومات المباشرة. الفواصل الأقصر تكلّف حركة شبكة أكثر وتخزينًا أكبر في Prometheus واستهلاكًا أعلى لـ CPU.</value></data>
+  <data name="ObsIntervalWarning" xml:space="preserve"><value>الفاصل الأقل من 5 ثوانٍ يضاعف حركة الشبكة والتخزين في Prometheus أو Grafana Cloud واستهلاك CPU المستخدم في التصدير. يحدّث Grafana لوحات المعلومات كل 5 ثوانٍ على الأكثر ما لم يُخفَّض min_refresh_interval. يطلب الحفظ تأكيدًا ثانيًا ويُسجَّل في سجل التدقيق.</value></data>
+  <data name="ObsHeaders" xml:space="preserve"><value>الترويسات</value></data>
+  <data name="ObsHeadersHint" xml:space="preserve"><value>لمفاتيح API والرموز المميزة (Grafana Cloud: Authorization=Basic …). تُخزَّن مشفّرة ولا تُعرض مرة أخرى أبدًا؛ وتُدرج أسماؤها فقط.</value></data>
+  <data name="ObsNewHeaders" xml:space="preserve"><value>ترويسات جديدة</value></data>
+  <data name="ObsNewHeadersHint" xml:space="preserve"><value>واحدة في كل سطر أو مفصولة بفواصل: name=value. اتركه فارغًا للإبقاء على الترويسات المخزَّنة.</value></data>
+  <data name="ObsRemoveHeaders" xml:space="preserve"><value>إزالة الترويسات المخزَّنة</value></data>
+  <data name="ObsTestConnection" xml:space="preserve"><value>اختبار الاتصال</value></data>
+  <data name="ObsTestHint" xml:space="preserve"><value>يرسل إشارة اختبار واحدة لكل إشارة محددة بقيم هذا النموذج (غير المحفوظة بعد).</value></data>
+  <data name="ObsTestOk" xml:space="preserve"><value>قبلت نقطة النهاية إشارات الاختبار.</value></data>
+  <data name="ObsTestFailed" xml:space="preserve"><value>فشل الاختبار.</value></data>
+  <data name="ObsTestSignalOk" xml:space="preserve"><value>مقبولة</value></data>
+  <data name="ObsTestSignalFailed" xml:space="preserve"><value>فشلت</value></data>
+  <data name="ObsTestNoEndpoint" xml:space="preserve"><value>أدخل نقطة نهاية أولًا (أو اضبط OTEL_EXPORTER_OTLP_ENDPOINT).</value></data>
+  <data name="ObsSignalMetrics" xml:space="preserve"><value>المقاييس</value></data>
+  <data name="ObsSignalTraces" xml:space="preserve"><value>التتبّعات</value></data>
+  <data name="ObsSignalLogs" xml:space="preserve"><value>السجلات</value></data>
+  <data name="ObsMetricsTitle" xml:space="preserve"><value>المقاييس</value></data>
+  <data name="ObsMetricsHint" xml:space="preserve"><value>اختر ما يُرسَل. يمكن تشغيل كل مجموعة أو إيقافها بالكامل، أو فتحها لاختيار أجزائها. التسميات قليلة التنوع: معرّفات المشاريع والنماذج والقنوات؛ ولا تتضمن أبدًا نصوص الاستعلامات أو الموجِّهات أو محتويات الملفات أو الأسرار.</value></data>
+  <data name="ObsMetricsEnabled" xml:space="preserve"><value>إرسال المقاييس</value></data>
+  <data name="ObsSetsSelected" xml:space="preserve"><value>{0} من {1}</value></data>
+  <data name="ObsTracesTitle" xml:space="preserve"><value>التتبّعات</value></data>
+  <data name="ObsTracesHint" xml:space="preserve"><value>نطاق (span) واحد لكل طلب إلى واجهة الويب وHTTP API وMCP، ولكل استدعاء HTTP صادر. تحتفظ عناوين URL بقالب المسار فقط؛ ولا تُرسَل سلاسل الاستعلام أبدًا.</value></data>
+  <data name="ObsTracesEnabled" xml:space="preserve"><value>إرسال التتبّعات</value></data>
+  <data name="ObsSampleRatio" xml:space="preserve"><value>الطلبات المأخوذة كعيّنة</value></data>
+  <data name="ObsSampleRatioHint" xml:space="preserve"><value>نسبة الطلبات التي تُتتبَّع (100% = كل طلب).</value></data>
+  <data name="ObsOtlpLogsTitle" xml:space="preserve"><value>السجلات إلى OpenTelemetry</value></data>
+  <data name="ObsOtlpLogsHint" xml:space="preserve"><value>يرسل سجل التطبيق إلى Loki أو Seq أو أي خلفية سجلات OTLP، إضافة إلى مخزن السجلات المحلي. تُنقَّح الرسائل من البيانات الحساسة.</value></data>
+  <data name="ObsOtlpLogsEnabled" xml:space="preserve"><value>إرسال السجلات</value></data>
+  <data name="ObsMinimumLevel" xml:space="preserve"><value>الحد الأدنى للمستوى</value></data>
+  <data name="ObsMinimumLevelHint" xml:space="preserve"><value>تُطبَّق مستويات التسجيل في ملف الإعداد (Logging:LogLevel) أولًا.</value></data>
+  <data name="ObsPrivacyTitle" xml:space="preserve"><value>الخصوصية</value></data>
+  <data name="ObsPrivacyHint" xml:space="preserve"><value>لا يُصدَّر أبدًا: الأسرار ومفاتيح API والرموز المميزة ونصوص الاستعلامات والموجِّهات والإجابات ومحتويات الملفات.</value></data>
+  <data name="ObsIncludeUserNames" xml:space="preserve"><value>أسماء المستخدمين في تسميات المقاييس</value></data>
+  <data name="ObsIncludeUserNamesHint" xml:space="preserve"><value>عند الإيقاف: تحمل مقاييس HTTP API وMCP معرّفات المشاريع فقط. عند التشغيل: تحمل أيضًا اسم المستخدم (user.name)، الذي قد يكشف هوية الأشخاص.</value></data>
+  <data name="ObsLogStoreTitle" xml:space="preserve"><value>مخزن السجلات المحلي</value></data>
+  <data name="ObsLogStoreHint" xml:space="preserve"><value>سجلات منظَّمة (JSON Lines) على القرص للتحقيق في الحوادث، يمكن البحث فيها ضمن «السجلات». تُدوَّر الملفات يوميًا أو عند بلوغ حجم معين وتُضغط. لا يُحذف أي شيء تلقائيًا ما لم تضبط أدناه مدة احتفاظ أو «حذف أقدم الملفات».</value></data>
+  <data name="ObsLogStoreEnabled" xml:space="preserve"><value>تخزين السجلات</value></data>
+  <data name="ObsLogStoreEnabledHint" xml:space="preserve"><value>تستمر وحدة التحكم وWindows Event Log وjournald في تلقي السجل كما من قبل في جميع الأحوال.</value></data>
+  <data name="ObsLogFolderHint" xml:space="preserve"><value>فارغ: مجلد السجلات في دليل البيانات. مجلد محلي أو محرك أقراص معيَّن أو مشاركة UNC (\\server\logs\contextindex). إذا تعذّرت الكتابة فيه، يُستخدم المجلد الافتراضي ويُعرض تحذير.</value></data>
+  <data name="ObsStoreLevelHint" xml:space="preserve"><value>لا تُخزَّن الإدخالات التي تقل عن هذا المستوى. تُخزَّن إدخالات الأمان دائمًا.</value></data>
+  <data name="ObsMaxFileSize" xml:space="preserve"><value>التدوير عند</value></data>
+  <data name="ObsMaxFileSizeHint" xml:space="preserve"><value>يُغلق الملف ويُضغط عند بلوغه هذا الحجم وعند منتصف الليل (UTC).</value></data>
+  <data name="ObsDiskWarning" xml:space="preserve"><value>التحذير عند أقل من</value></data>
+  <data name="ObsDiskWarningHint" xml:space="preserve"><value>المساحة الحرة على وحدة تخزين مجلد السجلات التي يُطلق تحذير عند النزول تحتها (0 = متوقف).</value></data>
+  <data name="ObsCheckFolder" xml:space="preserve"><value>فحص المجلد</value></data>
+  <data name="ObsFolderWritable" xml:space="preserve"><value>قابل للكتابة، المساحة الحرة {0}</value></data>
+  <data name="ObsFolderNotWritable" xml:space="preserve"><value>غير قابل للكتابة: {0}</value></data>
+  <data name="ObsAppRetention" xml:space="preserve"><value>سجل التطبيق</value></data>
+  <data name="ObsSecurityRetention" xml:space="preserve"><value>سجل الأمان</value></data>
+  <data name="ObsRetentionDays" xml:space="preserve"><value>الاحتفاظ لمدة</value></data>
+  <data name="ObsRetentionDaysHint" xml:space="preserve"><value>0 = الاحتفاظ إلى الأبد (افتراضي). تُحذف الملفات الأقدم.</value></data>
+  <data name="ObsSizeCap" xml:space="preserve"><value>الحد الأقصى للحجم</value></data>
+  <data name="ObsSizeCapHint" xml:space="preserve"><value>0 = بلا حد (افتراضي).</value></data>
+  <data name="ObsSizeCapAction" xml:space="preserve"><value>عند بلوغ الحد</value></data>
+  <data name="ObsSizeCapActionHint" xml:space="preserve"><value>الافتراضي: إيقاف تخزين الإدخالات الجديدة والتحذير؛ لا يُحذف أي شيء.</value></data>
+  <data name="ObsCapStop" xml:space="preserve"><value>الإيقاف والتحذير</value></data>
+  <data name="ObsCapDeleteOldest" xml:space="preserve"><value>حذف أقدم الملفات</value></data>
+  <data name="ObsAutoDeleteWarning" xml:space="preserve"><value>ستُحذف ملفات السجلات تلقائيًا. لا يمكن استعادة السجلات المحذوفة، وقد تكون مفقودة عند إجراء تحقيق.</value></data>
+  <data name="ObsShortIntervalConfirmTitle" xml:space="preserve"><value>هل تريد التصدير كل {0} ثانية؟</value></data>
+  <data name="ObsShortIntervalConfirm" xml:space="preserve"><value>فاصل تصدير مدته {0} ثانية يكلّف حركة شبكة وتخزينًا في Prometheus أو Grafana Cloud واستهلاكًا لـ CPU أكثر بكثير. يُسجَّل التغيير في سجل التدقيق باسمك.</value></data>
+  <data name="ObsConfirmShortInterval" xml:space="preserve"><value>استخدام الفاصل القصير</value></data>
+  <data name="ObsAutoDeleteConfirmTitle" xml:space="preserve"><value>هل تريد حذف السجلات تلقائيًا؟</value></data>
+  <data name="ObsAutoDeleteConfirm" xml:space="preserve"><value>مع مدة احتفاظ أو «حذف أقدم الملفات»، تُحذف ملفات السجلات دون سؤال. لا يمكن استعادة السجلات المحذوفة. يُسجَّل التغيير في سجل التدقيق باسمك.</value></data>
+  <data name="ObsConfirmAutoDelete" xml:space="preserve"><value>الحذف تلقائيًا</value></data>
+  <data name="ObsSaved" xml:space="preserve"><value>تم حفظ إعدادات قابلية المراقبة وتطبيقها.</value></data>
+  <data name="ObsLoadFailed" xml:space="preserve"><value>تعذّر تحميل إعدادات قابلية المراقبة.</value></data>
+  <data name="ObsEndpointError" xml:space="preserve"><value>أدخل عنوان URL يبدأ بـ http:// أو https:// دون بيانات اعتماد أو سلسلة استعلام.</value></data>
+  <data name="ObsProtocolError" xml:space="preserve"><value>اختر gRPC أو HTTP.</value></data>
+  <data name="ObsHeadersError" xml:space="preserve"><value>اكتب كل ترويسة بالشكل name=value (أحرف وأرقام و- _ . في الأسماء؛ دون فواصل أسطر في القيم).</value></data>
+  <data name="ObsLogFolderError" xml:space="preserve"><value>أدخل مسارًا مطلقًا (مثل D:\logs أو /var/log/contextindex أو \\server\logs).</value></data>
+  <data name="ObsSizeCapError" xml:space="preserve"><value>0 (بلا حد) أو بين 16 MB و1 TB، وملف واحد على الأقل.</value></data>
+  <data name="ObsInactiveDisabled" xml:space="preserve"><value>متوقف</value></data>
+  <data name="ObsInactiveNoEndpoint" xml:space="preserve"><value>متوقف: لا توجد نقطة نهاية</value></data>
+  <data name="ObsInactiveNothing" xml:space="preserve"><value>متوقف: لم يُحدَّد شيء</value></data>
+  <data name="ObsInactiveError" xml:space="preserve"><value>متوقف: تعذّر بدء التصدير (راجع السجل)</value></data>
+  <data name="ObsLogStoreOn" xml:space="preserve"><value>تخزين السجلات قيد التشغيل</value></data>
+  <data name="ObsLogStoreOff" xml:space="preserve"><value>مخزن السجلات متوقف.</value></data>
+  <data name="ObsLogStoreNotWritable" xml:space="preserve"><value>لا يمكن الكتابة في مجلد السجلات</value></data>
+  <data name="ObsApplicationLog" xml:space="preserve"><value>سجل التطبيق</value></data>
+  <data name="ObsSecurityLog" xml:space="preserve"><value>سجل الأمان</value></data>
+  <data name="LogLevel_Trace" xml:space="preserve"><value>تتبّع</value></data>
+  <data name="LogLevel_Critical" xml:space="preserve"><value>حرج</value></data>
+  <data name="ObsGroup_http" xml:space="preserve"><value>طلبات HTTP</value></data>
+  <data name="ObsGroupHint_http" xml:space="preserve"><value>طلبات واجهة الويب وHTTP API وMCP وOAuth حسب القناة والمسار والحالة (4xx/5xx)، والاستثناءات غير المعالَجة، والاستدعاءات الصادرة.</value></data>
+  <data name="ObsGroup_api" xml:space="preserve"><value>نقاط نهاية HTTP API</value></data>
+  <data name="ObsGroupHint_api" xml:space="preserve"><value>المدة والحالة لكل مسار API ومشروع؛ واختياريًا لكل مفتاح API.</value></data>
+  <data name="ObsGroup_mcp" xml:space="preserve"><value>استدعاءات أدوات MCP</value></data>
+  <data name="ObsGroupHint_mcp" xml:space="preserve"><value>الاستدعاءات والمدة والأخطاء لكل أداة؛ والرموز المُرجَعة (تقديرية).</value></data>
+  <data name="ObsGroup_auth" xml:space="preserve"><value>تسجيل الدخول والجلسات</value></data>
+  <data name="ObsGroupHint_auth" xml:space="preserve"><value>عمليات تسجيل الدخول وإخفاقاتها، وعمليات القفل، وأحداث كلمات المرور والاسترداد، والجلسات النشطة، ورموز OAuth، وحالات الرفض بسبب حد المعدل.</value></data>
+  <data name="ObsGroup_search" xml:space="preserve"><value>البحث</value></data>
+  <data name="ObsGroupHint_search" xml:space="preserve"><value>الاستعلامات حسب الوضع، وزمن الاستجابة، والنتائج، وعمليات البحث بلا نتائج؛ ودرجات الاستعلامات المرجعية.</value></data>
+  <data name="ObsGroup_chat" xml:space="preserve"><value>محادثة الذكاء الاصطناعي</value></data>
+  <data name="ObsGroupHint_chat" xml:space="preserve"><value>الرموز الداخلة والخارجة لكل نموذج، والرموز في الثانية، والوقت حتى أول رمز، والإجابات، والمحادثات، والمقاطع النصية، وقرارات الموافقة، وعمليات تحميل النماذج، والتوزيع، والتنزيلات.</value></data>
+  <data name="ObsGroup_indexing" xml:space="preserve"><value>الفهرسة</value></data>
+  <data name="ObsGroupHint_indexing" xml:space="preserve"><value>التشغيلات المبدوءة والمنتهية حسب المشغّل والحالة، والمدة والمراحل، والملفات والمقاطع، والأخطاء، وقائمة الانتظار، وأحداث المراقبة وإخفاقاتها.</value></data>
+  <data name="ObsGroup_knowledge" xml:space="preserve"><value>حجم المعرفة</value></data>
+  <data name="ObsGroupHint_knowledge" xml:space="preserve"><value>المستندات والمقاطع والكيانات والعلاقات لكل مشروع.</value></data>
+  <data name="ObsGroup_embeddings" xml:space="preserve"><value>التضمينات</value></data>
+  <data name="ObsGroupHint_embeddings" xml:space="preserve"><value>التضمينات في الثانية ولكل نموذج، ومدة الدفعات، والإخفاقات، والمقاطع المعلّقة.</value></data>
+  <data name="ObsGroup_notifications" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="ObsGroupHint_notifications" xml:space="preserve"><value>عمليات التسليم المرسَلة والمعاد محاولتها والفاشلة لكل قناة (البريد الإلكتروني وTelegram وWebhooks) ومدتها.</value></data>
+  <data name="ObsGroup_plugins" xml:space="preserve"><value>المكوّنات الإضافية</value></data>
+  <data name="ObsGroupHint_plugins" xml:space="preserve"><value>المكوّنات الإضافية المحمَّلة والفاشلة، وعمليات التحميل وإعادة التحميل.</value></data>
+  <data name="ObsGroup_operations" xml:space="preserve"><value>العمليات</value></data>
+  <data name="ObsGroupHint_operations" xml:space="preserve"><value>النسخ الاحتياطية، وترحيلات قاعدة البيانات، وتقارير إحصاءات الاستخدام.</value></data>
+  <data name="ObsGroup_database" xml:space="preserve"><value>قاعدة البيانات</value></data>
+  <data name="ObsGroupHint_database" xml:space="preserve"><value>مجمّعات الاتصال (PostgreSQL)، ومدة الاستعلامات، وحجم قاعدة البيانات.</value></data>
+  <data name="ObsGroup_system" xml:space="preserve"><value>موارد النظام</value></data>
+  <data name="ObsGroupHint_system" xml:space="preserve"><value>CPU (كما يعرضها مراقب نظام التشغيل)، والذاكرة، وGPU إن وُجدت، وقرص دليل البيانات، والشبكة.</value></data>
+  <data name="ObsGroup_process" xml:space="preserve"><value>العملية وبيئة التشغيل</value></data>
+  <data name="ObsGroupHint_process" xml:space="preserve"><value>الحالة الصحية، ومدة التشغيل، والإصدار، وجمع البيانات المهملة في .NET، والكومة (heap)، ومؤشرات الترابط، والاستثناءات.</value></data>
+  <data name="ObsSet_http_server" xml:space="preserve"><value>الطلبات الواردة</value></data>
+  <data name="ObsSetHint_http_server" xml:space="preserve"><value>http.server.* حسب القناة والمسار والحالة؛ والاستثناءات غير المعالَجة؛ ودوائر Blazor.</value></data>
+  <data name="ObsSet_http_client" xml:space="preserve"><value>الطلبات الصادرة</value></data>
+  <data name="ObsSetHint_http_client" xml:space="preserve"><value>http.client.* لاستدعاءات خوادم النماذج وHugging Face وWebhooks (عناوين URL دون سلاسل الاستعلام).</value></data>
+  <data name="ObsSet_api_endpoints" xml:space="preserve"><value>مسارات API</value></data>
+  <data name="ObsSetHint_api_endpoints" xml:space="preserve"><value>المدة والحالة لكل مسار وطريقة ومشروع.</value></data>
+  <data name="ObsSet_api_keys" xml:space="preserve"><value>لكل مفتاح API</value></data>
+  <data name="ObsSetHint_api_keys" xml:space="preserve"><value>الطلبات لكل معرّف مفتاح API (متوقف افتراضيًا: سلسلة زمنية واحدة لكل مفتاح).</value></data>
+  <data name="ObsSet_mcp_tools" xml:space="preserve"><value>استدعاءات الأدوات</value></data>
+  <data name="ObsSetHint_mcp_tools" xml:space="preserve"><value>mcp.server.operation.duration لكل أداة مع الأخطاء؛ والرموز المُرجَعة.</value></data>
+  <data name="ObsSet_auth_signin" xml:space="preserve"><value>عمليات تسجيل الدخول والجلسات</value></data>
+  <data name="ObsSetHint_auth_signin" xml:space="preserve"><value>عمليات تسجيل الدخول، والإخفاقات، وعمليات القفل، وأحداث كلمات المرور والاسترداد، والجلسات النشطة.</value></data>
+  <data name="ObsSet_auth_oauth" xml:space="preserve"><value>رموز OAuth</value></data>
+  <data name="ObsSetHint_auth_oauth" xml:space="preserve"><value>الرموز الصادرة والمجدَّدة والمُبطَلة والمرفوضة.</value></data>
+  <data name="ObsSet_auth_ratelimit" xml:space="preserve"><value>حدود المعدل</value></data>
+  <data name="ObsSetHint_auth_ratelimit" xml:space="preserve"><value>الطلبات المرفوضة بالرمز 429 لكل قناة.</value></data>
+  <data name="ObsSet_search_queries" xml:space="preserve"><value>الاستعلامات</value></data>
+  <data name="ObsSetHint_search_queries" xml:space="preserve"><value>الاستعلامات حسب الوضع والقناة، وزمن الاستجابة، والنتائج، وعمليات البحث بلا نتائج.</value></data>
+  <data name="ObsSet_search_quality" xml:space="preserve"><value>جودة البحث</value></data>
+  <data name="ObsSetHint_search_quality" xml:space="preserve"><value>معدلات الإصابة ومتوسط الترتيب العكسي للاستعلامات المرجعية.</value></data>
+  <data name="ObsSet_chat_answers" xml:space="preserve"><value>الإجابات والرموز</value></data>
+  <data name="ObsSetHint_chat_answers" xml:space="preserve"><value>الرموز الداخلة والخارجة لكل نموذج، والرموز في الثانية، والوقت حتى أول رمز، والإجابات، والمحادثات، والمقاطع النصية.</value></data>
+  <data name="ObsSet_chat_consent" xml:space="preserve"><value>قرارات الموافقة</value></data>
+  <data name="ObsSetHint_chat_consent" xml:space="preserve"><value>الوصول إلى المشروع مسموح، أو مسموح مرة واحدة، أو مرفوض.</value></data>
+  <data name="ObsSet_chat_models" xml:space="preserve"><value>النماذج</value></data>
+  <data name="ObsSetHint_chat_models" xml:space="preserve"><value>عمليات التحميل والإلغاء من الذاكرة، والإخفاقات، ووقت التحميل، والتوزيع على GPU أو CPU والبدائل الاحتياطية، والتنزيلات.</value></data>
+  <data name="ObsSet_indexing_runs" xml:space="preserve"><value>التشغيلات</value></data>
+  <data name="ObsSetHint_indexing_runs" xml:space="preserve"><value>المبدوءة والمنتهية حسب المشغّل والحالة، والمدة، والمراحل، والتشغيلات النشطة والمنتظرة.</value></data>
+  <data name="ObsSet_indexing_files" xml:space="preserve"><value>الملفات والمقاطع</value></data>
+  <data name="ObsSetHint_indexing_files" xml:space="preserve"><value>الملفات المعالَجة والمتغيرة والمتخطاة والفاشلة؛ والمقاطع المكتوبة والمضمَّنة؛ والأخطاء.</value></data>
+  <data name="ObsSet_indexing_watch" xml:space="preserve"><value>المراقبة</value></data>
+  <data name="ObsSetHint_indexing_watch" xml:space="preserve"><value>التغييرات التي أطلقت الفهرسة، وإخفاقات المراقبة، والمجلدات غير المراقَبة.</value></data>
+  <data name="ObsSet_knowledge_size" xml:space="preserve"><value>لكل مشروع</value></data>
+  <data name="ObsSetHint_knowledge_size" xml:space="preserve"><value>المستندات والمقاطع والكيانات والعلاقات لكل مشروع.</value></data>
+  <data name="ObsSet_embeddings_throughput" xml:space="preserve"><value>الإنتاجية</value></data>
+  <data name="ObsSetHint_embeddings_throughput" xml:space="preserve"><value>التضمينات لكل نموذج وغرض، ومدة الدفعات، والإخفاقات، وقائمة الانتظار.</value></data>
+  <data name="ObsSet_embeddings_cache" xml:space="preserve"><value>ذاكرة التخزين المؤقت للمتجهات</value></data>
+  <data name="ObsSetHint_embeddings_cache" xml:space="preserve"><value>الذاكرة والإصابات في ذاكرة التخزين المؤقت للمتجهات، حيث يُبلغ عنها التخزين.</value></data>
+  <data name="ObsSet_notifications_delivery" xml:space="preserve"><value>عمليات التسليم</value></data>
+  <data name="ObsSetHint_notifications_delivery" xml:space="preserve"><value>المرسَلة والمعاد محاولتها والفاشلة لكل قناة؛ ووقت التسليم.</value></data>
+  <data name="ObsSet_plugins_lifecycle" xml:space="preserve"><value>المكوّنات الإضافية</value></data>
+  <data name="ObsSetHint_plugins_lifecycle" xml:space="preserve"><value>المحمَّلة والفاشلة، وعمليات التحميل وإعادة التحميل.</value></data>
+  <data name="ObsSet_operations_maintenance" xml:space="preserve"><value>النسخ الاحتياطية والترحيلات</value></data>
+  <data name="ObsSetHint_operations_maintenance" xml:space="preserve"><value>النسخ الاحتياطية ومدتها، والترحيلات عند آخر بدء تشغيل، وتقارير إحصاءات الاستخدام.</value></data>
+  <data name="ObsSet_database_pool" xml:space="preserve"><value>مجمّعات الاتصال</value></data>
+  <data name="ObsSetHint_database_pool" xml:space="preserve"><value>db.client.connection.* لمجمّعات PostgreSQL (لا يملك SQLite أيًّا منها).</value></data>
+  <data name="ObsSet_database_queries" xml:space="preserve"><value>الاستعلامات</value></data>
+  <data name="ObsSetHint_database_queries" xml:space="preserve"><value>مدة الأوامر في Npgsql وEF Core حيث يُبلغان عنها.</value></data>
+  <data name="ObsSet_database_size" xml:space="preserve"><value>الحجم</value></data>
+  <data name="ObsSetHint_database_size" xml:space="preserve"><value>حجم قاعدة بيانات الإدارة.</value></data>
+  <data name="ObsSet_system_resources" xml:space="preserve"><value>الموارد</value></data>
+  <data name="ObsSetHint_system_resources" xml:space="preserve"><value>system.cpu وsystem.memory وprocess.* وhw.gpu (عند العثور على GPU)، ووحدة تخزين دليل البيانات، والشبكة.</value></data>
+  <data name="ObsSet_process_runtime" xml:space="preserve"><value>العملية</value></data>
+  <data name="ObsSetHint_process_runtime" xml:space="preserve"><value>الحالة الصحية، ومدة التشغيل، والإصدار، ومقاييس بيئة تشغيل .NET (GC، والكومة، ومؤشرات الترابط، والاستثناءات).</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>ابحث في السجلات المخزَّنة وتابعها وصدّرها. يحتوي سجل الأمان على عمليات تسجيل الدخول وتغييرات الأذونات وأحداث التدقيق الأخرى.</value></data>
+  <data name="LogsLiveTail" xml:space="preserve"><value>المتابعة المباشرة</value></data>
+  <data name="LogsStopTail" xml:space="preserve"><value>إيقاف المتابعة</value></data>
+  <data name="LogsExport" xml:space="preserve"><value>تصدير</value></data>
+  <data name="LogsExportJsonl" xml:space="preserve"><value>JSON Lines</value></data>
+  <data name="LogsExportJsonlHint" xml:space="preserve"><value>الإدخالات المصفّاة، كائن JSON واحد في كل سطر</value></data>
+  <data name="LogsExportCsv" xml:space="preserve"><value>CSV</value></data>
+  <data name="LogsExportCsvHint" xml:space="preserve"><value>الإدخالات المصفّاة لبرنامج Excel وجداول البيانات الأخرى</value></data>
+  <data name="LogsExportZip" xml:space="preserve"><value>الملفات بصيغة ZIP</value></data>
+  <data name="LogsExportZipHint" xml:space="preserve"><value>الملفات الكاملة للأيام المختارة</value></data>
+  <data name="LogsEmail" xml:space="preserve"><value>إرسال بالبريد الإلكتروني</value></data>
+  <data name="LogsDelete" xml:space="preserve"><value>حذف</value></data>
+  <data name="LogsStoreFacts" xml:space="preserve"><value>المجلد {0} · {1} · أقدم إدخال {2} · المساحة الحرة {3} ·</value></data>
+  <data name="LogsSettingsLink" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="LogsText" xml:space="preserve"><value>البحث في النص</value></data>
+  <data name="LogsMinLevel" xml:space="preserve"><value>المستوى</value></data>
+  <data name="LogsAllLevels" xml:space="preserve"><value>جميع المستويات</value></data>
+  <data name="LogsTimeRange" xml:space="preserve"><value>الوقت</value></data>
+  <data name="LogsAllTime" xml:space="preserve"><value>كل الأوقات</value></data>
+  <data name="LogsCustomRange" xml:space="preserve"><value>نطاق مخصص</value></data>
+  <data name="LogsFrom" xml:space="preserve"><value>من</value></data>
+  <data name="LogsTo" xml:space="preserve"><value>إلى</value></data>
+  <data name="LogsMoreFilters" xml:space="preserve"><value>مزيد من عوامل التصفية</value></data>
+  <data name="LogsCategory" xml:space="preserve"><value>الفئة</value></data>
+  <data name="LogsTraceId" xml:space="preserve"><value>معرّف التتبّع</value></data>
+  <data name="LogsRequestId" xml:space="preserve"><value>معرّف الطلب</value></data>
+  <data name="LogsUser" xml:space="preserve"><value>المستخدم</value></data>
+  <data name="LogsProject" xml:space="preserve"><value>المشروع</value></data>
+  <data name="LogsChannel" xml:space="preserve"><value>القناة</value></data>
+  <data name="LogsAllChannels" xml:space="preserve"><value>جميع القنوات</value></data>
+  <data name="LogsChannel_ui" xml:space="preserve"><value>واجهة الويب</value></data>
+  <data name="LogsChannel_api" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="LogsChannel_mcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="LogsChannel_oauth" xml:space="preserve"><value>OAuth</value></data>
+  <data name="LogsChannel_background" xml:space="preserve"><value>الخلفية</value></data>
+  <data name="LogsReset" xml:space="preserve"><value>إعادة تعيين عوامل التصفية</value></data>
+  <data name="LogsVerifyChain" xml:space="preserve"><value>التحقق من السلامة</value></data>
+  <data name="LogsChainIntact" xml:space="preserve"><value>سجل الأمان سليم: تم فحص {0} من الإدخالات.</value></data>
+  <data name="LogsChainBroken" xml:space="preserve"><value>تم تغيير سجل الأمان: {0} من الإدخالات غير مطابقة ({1}).</value></data>
+  <data name="LogsEntries" xml:space="preserve"><value>الإدخالات</value></data>
+  <data name="LogsLevel" xml:space="preserve"><value>المستوى</value></data>
+  <data name="LogsMessage" xml:space="preserve"><value>الرسالة</value></data>
+  <data name="LogsNoEntries" xml:space="preserve"><value>لا توجد إدخالات</value></data>
+  <data name="LogsNoEntriesHint" xml:space="preserve"><value>غيّر عوامل التصفية أو النطاق الزمني.</value></data>
+  <data name="LogsShown" xml:space="preserve"><value>يُعرض {0} من الإدخالات</value></data>
+  <data name="LogsTruncated" xml:space="preserve"><value>توقف البحث مبكرًا؛ حمّل الإدخالات الأقدم للمتابعة</value></data>
+  <data name="LogsLoadOlder" xml:space="preserve"><value>تحميل الإدخالات الأقدم</value></data>
+  <data name="LogsLoadFailed" xml:space="preserve"><value>تعذّرت قراءة السجلات.</value></data>
+  <data name="LogsEntry" xml:space="preserve"><value>إدخال السجل</value></data>
+  <data name="LogsEvent" xml:space="preserve"><value>الحدث</value></data>
+  <data name="LogsHash" xml:space="preserve"><value>التجزئة</value></data>
+  <data name="LogsFile" xml:space="preserve"><value>الملف</value></data>
+  <data name="LogsException" xml:space="preserve"><value>الاستثناء</value></data>
+  <data name="LogsRelated" xml:space="preserve"><value>عرض الإدخالات ذات الصلة</value></data>
+  <data name="LogsCopyJson" xml:space="preserve"><value>نسخ بصيغة JSON</value></data>
+  <data name="LogsEmailTitle" xml:space="preserve"><value>إرسال السجلات بالبريد الإلكتروني</value></data>
+  <data name="LogsEmailHint" xml:space="preserve"><value>مرفق ZIP (بحد أقصى 10 MB) عبر خادم SMTP المحدد في الإدارة → الإشعارات. السجلات منقّحة، لكنها قد تحتوي على مسارات ملفات ومعرّفات مستخدمين.</value></data>
+  <data name="LogsEmailTo" xml:space="preserve"><value>إلى</value></data>
+  <data name="LogsEmailContent" xml:space="preserve"><value>المحتوى</value></data>
+  <data name="LogsEmailFiltered" xml:space="preserve"><value>الإدخالات المصفّاة</value></data>
+  <data name="LogsEmailFiles" xml:space="preserve"><value>الملفات الكاملة للنطاق الزمني</value></data>
+  <data name="LogsEmailSend" xml:space="preserve"><value>إرسال</value></data>
+  <data name="LogsEmailSent" xml:space="preserve"><value>تم الإرسال (مرفق بحجم {0}).</value></data>
+  <data name="LogsDeleteTitle" xml:space="preserve"><value>حذف السجلات</value></data>
+  <data name="LogsDeleteSecurityTitle" xml:space="preserve"><value>حذف سجلات الأمان</value></data>
+  <data name="LogsDeleteHint" xml:space="preserve"><value>لا يمكن استعادة ملفات السجلات المحذوفة. يُسجَّل الحذف في سجل التدقيق.</value></data>
+  <data name="LogsDeleteSecurityHint" xml:space="preserve"><value>لا يمكن استعادة سجلات الأمان المحذوفة. يُسجَّل الحذف في سجل التدقيق مع النطاق وعدد الإدخالات وتجزئة آخر إدخال محذوف.</value></data>
+  <data name="LogsDeleteRange" xml:space="preserve"><value>ما يُحذف</value></data>
+  <data name="LogsDeleteOlder" xml:space="preserve"><value>الملفات السابقة ليوم معيّن</value></data>
+  <data name="LogsDeleteAll" xml:space="preserve"><value>الكل</value></data>
+  <data name="LogsDeleteBefore" xml:space="preserve"><value>حذف ملفات الأيام السابقة لـ</value></data>
+  <data name="LogsDeleteType" xml:space="preserve"><value>اكتب {0} للتأكيد</value></data>
+  <data name="LogsDeleteTypeError" xml:space="preserve"><value>اكتب {0} كما هي تمامًا.</value></data>
+  <data name="LogsDeleteDateError" xml:space="preserve"><value>اختر يومًا.</value></data>
+  <data name="LogsDeleteConfirm" xml:space="preserve"><value>حذف</value></data>
+  <data name="LogsDeleteSecondOlder" xml:space="preserve"><value>هل تريد حقًا حذف جميع ملفات السجلات للأيام السابقة لـ {0}؟</value></data>
+  <data name="LogsDeleteSecondAll" xml:space="preserve"><value>هل تريد حقًا حذف جميع ملفات هذا السجل؟</value></data>
+  <data name="LogsDeleted" xml:space="preserve"><value>تم حذف {0} من الملفات تحتوي على {1} من الإدخالات.</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>المجال</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>كل المجالات</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>كل القنوات</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>واجهة المستخدم</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>واجهة HTTP البرمجية</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>سطر الأوامر</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>النظام</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>أيام كاملة بالتوقيت العالمي المنسق (UTC).</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>تغيّر إلى</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>حذف سجلات التدقيق تلقائيًا</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>ستُحذف سجلات التدقيق الأقدم من {0} يومًا نهائيًا كل يوم. يُسجَّل هذا التغيير وكل عملية تنظيف في سجل التدقيق. هل تريد حذفها تلقائيًا؟</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>القيمة 0 تحتفظ بسجلات التدقيق إلى الأبد (الافتراضي). يتطلب تفعيل الحذف تأكيدًا ثانيًا.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>يتطلب حذف سجلات التدقيق تلقائيًا تأكيدًا ثانيًا: تُحذف السجلات الأقدم من مدة الاحتفاظ نهائيًا كل يوم.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>التشغيل الأول · الخطوة 2 من 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>التشغيل الأول · الخطوة 3 من 3 (اختيارية)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>يحتاج كل إعداد أولي إلى رمز الإعداد الصالح لمرة واحدة. لا يُعرض أبدًا في هذه الصفحة. تجده في:</value></data>
@@ -4916,4 +5229,230 @@
   <data name="MailResetReason" xml:space="preserve"><value>تتلقى هذه الرسالة لأنه طُلبت إعادة تعيين كلمة المرور لحسابك. لا يمكن إيقاف رسائل الأمان.</value></data>
   <data name="SetupTokenAccepted" xml:space="preserve"><value>تم قبول رمز الإعداد في هذا المتصفح: يمكنك ترك هذا الحقل فارغًا.</value></data>
   <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>التأكيد بكلمة المرور الخاصة بك</value></data>
+  <data name="NavSignInMethods" xml:space="preserve"><value>طرق تسجيل الدخول</value></data>
+  <data name="LoginSecondStepExpired" xml:space="preserve"><value>استغرق تسجيل الدخول وقتًا طويلًا جدًا. سجّل الدخول من جديد.</value></data>
+  <data name="LoginSecondStepThrottled" xml:space="preserve"><value>عدد كبير جدًا من الرموز الخاطئة. انتظر 15 دقيقة ثم سجّل الدخول من جديد.</value></data>
+  <data name="SignInKindPasskey" xml:space="preserve"><value>مفتاح مرور</value></data>
+  <data name="SignInKindAuthenticator" xml:space="preserve"><value>تطبيق المصادقة</value></data>
+  <data name="SignInKindEmail" xml:space="preserve"><value>رمز عبر البريد الإلكتروني</value></data>
+  <data name="SignInKindSms" xml:space="preserve"><value>رمز عبر SMS</value></data>
+  <data name="SignInMethodName" xml:space="preserve"><value>الاسم (اختياري)</value></data>
+  <data name="SignInManagedByProvider" xml:space="preserve"><value>يدير موفّر الهوية تسجيل دخولك. اضبط مفاتيح المرور أو التحقق بخطوتين لديه.</value></data>
+  <data name="TwoFactorTitle" xml:space="preserve"><value>التحقق بخطوتين</value></data>
+  <data name="TwoFactorIntro" xml:space="preserve"><value>كلمة المرور الخاصة بـ {0} صحيحة. أكّد تسجيل الدخول بالعامل الثاني.</value></data>
+  <data name="TwoFactorUsePasskey" xml:space="preserve"><value>استخدام مفتاح مرور</value></data>
+  <data name="TwoFactorAuthenticatorCode" xml:space="preserve"><value>الرمز من تطبيق المصادقة</value></data>
+  <data name="TwoFactorAuthenticatorHelp" xml:space="preserve"><value>6 أرقام؛ يعرض التطبيق رمزًا جديدًا كل 30 ثانية.</value></data>
+  <data name="TwoFactorReceivedCode" xml:space="preserve"><value>الرمز</value></data>
+  <data name="TwoFactorReceivedHelp" xml:space="preserve"><value>6 أرقام، صالح لمدة {0, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقةً} other {# دقيقة}} ولمرة واحدة.</value></data>
+  <data name="TwoFactorRecoveryHelp" xml:space="preserve"><value>أحد رموز الاسترداد التي حفظتها (xxxxx-xxxxx). كل رمز يعمل مرة واحدة.</value></data>
+  <data name="TwoFactorRemember" xml:space="preserve"><value>تذكّر هذا الجهاز لمدة {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}</value></data>
+  <data name="TwoFactorVerify" xml:space="preserve"><value>تحقّق</value></data>
+  <data name="TwoFactorResend" xml:space="preserve"><value>إرسال رمز جديد</value></data>
+  <data name="TwoFactorSendEmail" xml:space="preserve"><value>إرسال رمز إلى {0}</value></data>
+  <data name="TwoFactorSendSms" xml:space="preserve"><value>إرسال رمز عبر SMS إلى {0}</value></data>
+  <data name="TwoFactorEmailSent" xml:space="preserve"><value>أُرسل رمز إلى {0}.</value></data>
+  <data name="TwoFactorSmsSent" xml:space="preserve"><value>أُرسل رمز عبر SMS إلى {0}.</value></data>
+  <data name="TwoFactorOtherWays" xml:space="preserve"><value>طرق أخرى للتأكيد</value></data>
+  <data name="TwoFactorWayAuthenticator" xml:space="preserve"><value>الرمز من تطبيق المصادقة</value></data>
+  <data name="TwoFactorWayEmail" xml:space="preserve"><value>رمز عبر البريد الإلكتروني إلى {0}</value></data>
+  <data name="TwoFactorWaySms" xml:space="preserve"><value>رمز عبر SMS إلى {0}</value></data>
+  <data name="TwoFactorWayRecoveryCode" xml:space="preserve"><value>استخدام رمز استرداد</value></data>
+  <data name="TwoFactorNotYou" xml:space="preserve"><value>لست أنت؟</value></data>
+  <data name="TwoFactorCancel" xml:space="preserve"><value>تسجيل الدخول بحساب آخر</value></data>
+  <data name="TwoFactorInvalid" xml:space="preserve"><value>الرمز غير صالح. تحقّق منه وحاول مرة أخرى.</value></data>
+  <data name="TwoFactorUnavailable" xml:space="preserve"><value>لا يمكن استخدام هذه الطريقة الآن. اختر طريقة أخرى أو استخدم رمز استرداد.</value></data>
+  <data name="TwoFactorTooSoon" xml:space="preserve"><value>أُرسل رمز للتو. انتظر {0, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانيةً} other {# ثانية}} قبل طلب رمز آخر.</value></data>
+  <data name="TwoFactorTooMany" xml:space="preserve"><value>أُرسل عدد كبير جدًا من الرموز. حاول مرة أخرى بعد {0, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقةً} other {# دقيقة}} أو اختر طريقة أخرى.</value></data>
+  <data name="TwoFactorSendFailed" xml:space="preserve"><value>تعذّر إرسال الرمز. اختر طريقة أخرى أو استخدم رمز استرداد.</value></data>
+  <data name="PasskeyCancelled" xml:space="preserve"><value>أُغلقت نافذة مفتاح المرور. حاول مرة أخرى عندما تكون جاهزًا.</value></data>
+  <data name="PasskeyFailed" xml:space="preserve"><value>تعذّر التحقق من مفتاح المرور. حاول مرة أخرى أو اختر طريقة أخرى.</value></data>
+  <data name="PasskeyUnsupportedBrowser" xml:space="preserve"><value>هذا المتصفح لا يدعم مفاتيح المرور.</value></data>
+  <data name="TwoFactorSetupTitle" xml:space="preserve"><value>إعداد التحقق بخطوتين</value></data>
+  <data name="TwoFactorSetupIntro" xml:space="preserve"><value>يشترط المسؤول عاملًا ثانيًا لحسابك. اضبط عاملًا ثانيًا للمتابعة.</value></data>
+  <data name="TwoFactorSetupDone" xml:space="preserve"><value>لدى حسابك العامل الثاني المطلوب.</value></data>
+  <data name="TwoFactorSetupAdded" xml:space="preserve"><value>أُضيف العامل الثاني. سيُطلب من الآن فصاعدًا بعد كلمة المرور.</value></data>
+  <data name="TwoFactorSetupSignOutHint" xml:space="preserve"><value>لا يمكنك المتابعة إلا بعد إعداد عامل ثانٍ.</value></data>
+  <data name="AuthenticatorStepInstall" xml:space="preserve"><value>ثبّت تطبيق مصادقة على هاتفك (مثل Microsoft Authenticator أو Google Authenticator أو Aegis أو مدير كلمات مرور).</value></data>
+  <data name="AuthenticatorStepScan" xml:space="preserve"><value>امسح رمز QR بالتطبيق، أو أدخل المفتاح يدويًا.</value></data>
+  <data name="AuthenticatorStepCode" xml:space="preserve"><value>أدخل الرمز المكوّن من 6 أرقام الذي يعرضه التطبيق للتأكيد.</value></data>
+  <data name="AuthenticatorQrLabel" xml:space="preserve"><value>رمز QR لمفتاح المصادقة الجديد</value></data>
+  <data name="AuthenticatorManualKey" xml:space="preserve"><value>مفتاح للإدخال اليدوي</value></data>
+  <data name="AuthenticatorManualDetails" xml:space="preserve"><value>قائم على الوقت، 6 أرقام، كل 30 ثانية (SHA-1).</value></data>
+  <data name="AuthenticatorNamePlaceholder" xml:space="preserve"><value>مثل: الهاتف</value></data>
+  <data name="AuthenticatorConfirm" xml:space="preserve"><value>تأكيد وإضافة</value></data>
+  <data name="AuthenticatorAdd" xml:space="preserve"><value>إضافة تطبيق مصادقة</value></data>
+  <data name="AuthenticatorAdded" xml:space="preserve"><value>أُضيف تطبيق المصادقة.</value></data>
+  <data name="SecuritySection" xml:space="preserve"><value>الأمان</value></data>
+  <data name="SecuritySectionHint" xml:space="preserve"><value>مفاتيح المرور والعوامل الثانية لحسابك. يُطلب العامل الثاني بعد كلمة المرور، وتعمل رموز الاسترداد بدلًا منه دائمًا.</value></data>
+  <data name="SecurityRequiredEveryone" xml:space="preserve"><value>يشترط المسؤول عاملًا ثانيًا لكل حساب.</value></data>
+  <data name="SecurityRequiredAdministrators" xml:space="preserve"><value>يشترط المسؤول عاملًا ثانيًا للمسؤولين (لا تُحتسب SMS).</value></data>
+  <data name="SecurityTwoStepOn" xml:space="preserve"><value>التحقق بخطوتين مفعّل: يُطلب عامل ثانٍ بعد كلمة المرور.</value></data>
+  <data name="SecurityTwoStepOff" xml:space="preserve"><value>التحقق بخطوتين معطّل: تكفي كلمة المرور وحدها لتسجيل دخولك.</value></data>
+  <data name="SecurityConfirmIntro" xml:space="preserve"><value>أكّد هويتك لإضافة طرق تسجيل الدخول أو إعادة تسميتها أو إزالتها.</value></data>
+  <data name="SecurityConfirm" xml:space="preserve"><value>تأكيد</value></data>
+  <data name="SecurityConfirmedUntil" xml:space="preserve"><value>تم تأكيد الهوية: يمكن إجراء التغييرات حتى {0}.</value></data>
+  <data name="SecurityNoMethods" xml:space="preserve"><value>لا توجد مفاتيح مرور أو عوامل ثانية بعد.</value></data>
+  <data name="SecurityAdded" xml:space="preserve"><value>تاريخ الإضافة: {0}</value></data>
+  <data name="SecurityLastUsed" xml:space="preserve"><value>آخر استخدام: {0}</value></data>
+  <data name="SecurityRename" xml:space="preserve"><value>إعادة تسمية</value></data>
+  <data name="SecurityRenameNamed" xml:space="preserve"><value>إعادة تسمية {0}</value></data>
+  <data name="SecurityRenamed" xml:space="preserve"><value>أُعيدت تسمية طريقة تسجيل الدخول.</value></data>
+  <data name="SecurityRemove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="SecurityRemoveNamed" xml:space="preserve"><value>إزالة {0}</value></data>
+  <data name="SecurityRemoveConfirm" xml:space="preserve"><value>هل تريد إزالة {0}؟ لن تعود هذه الطريقة صالحة لتسجيل الدخول، وستطلب الأجهزة المتذكَّرة عاملًا ثانيًا من جديد.</value></data>
+  <data name="SecurityRemoved" xml:space="preserve"><value>أُزيلت طريقة تسجيل الدخول.</value></data>
+  <data name="SecurityRememberedDevices" xml:space="preserve"><value>تتخطى الأجهزة التي اخترت تذكّرها الخطوة الثانية لمدة تصل إلى {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.</value></data>
+  <data name="SecurityForgetDevices" xml:space="preserve"><value>نسيان الأجهزة المتذكَّرة</value></data>
+  <data name="SecurityDevicesForgotten" xml:space="preserve"><value>ستطلب جميع الأجهزة المتذكَّرة عاملًا ثانيًا من جديد.</value></data>
+  <data name="SignInMethodsColumn" xml:space="preserve"><value>طرق تسجيل الدخول</value></data>
+  <data name="SignInMethodsAtProvider" xml:space="preserve"><value>لدى موفّر الهوية</value></data>
+  <data name="SignInMethodsPasswordOnly" xml:space="preserve"><value>كلمة المرور فقط</value></data>
+  <data name="ResetSignInMethods" xml:space="preserve"><value>إعادة تعيين طرق تسجيل الدخول</value></data>
+  <data name="ResetSignInMethodsFor" xml:space="preserve"><value>إعادة تعيين طرق تسجيل الدخول لـ {0}</value></data>
+  <data name="ResetSignInMethodsConfirm" xml:space="preserve"><value>هل تريد إزالة جميع مفاتيح المرور والعوامل الثانية لـ {0}؟ تنتهي جلساته، ويحفظ رموز استرداد جديدة عند تسجيل الدخول التالي، ويضبط عاملًا ثانيًا من جديد إذا كان مطلوبًا.</value></data>
+  <data name="SignInMethodsReset" xml:space="preserve"><value>أُعيد تعيين طرق تسجيل الدخول لـ {0}.</value></data>
+  <data name="SignInPolicySubtitle" xml:space="preserve"><value>التحقق بخطوتين ومفاتيح المرور وروابط تسجيل الدخول للحسابات المحلية.</value></data>
+  <data name="SignInPolicyRequirement" xml:space="preserve"><value>من يحتاج إلى عامل ثانٍ</value></data>
+  <data name="SignInPolicyRequirementHint" xml:space="preserve"><value>تضبط الحسابات التي ينقصها العامل الثاني المطلوب عاملًا ثانيًا عند تسجيل دخولها التالي.</value></data>
+  <data name="SignInRequirementOptional" xml:space="preserve"><value>اختياري</value></data>
+  <data name="SignInRequirementOptionalHint" xml:space="preserve"><value>يقرر المستخدمون بأنفسهم. ويُطلب دائمًا أي عامل ثانٍ يضبطونه.</value></data>
+  <data name="SignInRequirementAdministrators" xml:space="preserve"><value>المسؤولون</value></data>
+  <data name="SignInRequirementAdministratorsHint" xml:space="preserve"><value>يجب على المسؤولين استخدام عامل ثانٍ غير SMS.</value></data>
+  <data name="SignInRequirementEveryone" xml:space="preserve"><value>الجميع</value></data>
+  <data name="SignInRequirementEveryoneHint" xml:space="preserve"><value>يجب على كل حساب محلي استخدام عامل ثانٍ.</value></data>
+  <data name="SignInPolicyRememberDays" xml:space="preserve"><value>تذكّر الأجهزة (بالأيام)</value></data>
+  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>القيمة 0 تعطّل "تذكّر هذا الجهاز". 90 يومًا كحد أقصى.</value></data>
+  <data name="SignInPolicyCoverage" xml:space="preserve"><value>الحسابات المحلية التي لديها عامل ثانٍ: {0} من {1}.</value></data>
+  <data name="SignInPolicyScope" xml:space="preserve"><value>ينطبق على الحسابات المحلية فقط. تسجّل حسابات موفّر الهوية الدخول لديه، ولا تتأثر مفاتيح API ورموز OAuth الخاصة بعملاء MCP.</value></data>
+  <data name="SignInPolicyMethods" xml:space="preserve"><value>الطرق المسموح بها</value></data>
+  <data name="SignInPolicyMethodsHint" xml:space="preserve"><value>الطرق التي يمكن للمستخدمين إعدادها واستخدامها. تُقبل رموز الاسترداد دائمًا بدلًا من العامل الثاني.</value></data>
+  <data name="SignInPolicyAuthenticatorHint" xml:space="preserve"><value>رموز من تطبيق على الهاتف (TOTP). يعمل دون اتصال.</value></data>
+  <data name="SignInPolicyPasskeysHint" xml:space="preserve"><value>تسجيل دخول مقاوم للتصيّد باستخدام قفل شاشة الجهاز أو مفتاح أمان. يتطلب HTTPS أو localhost.</value></data>
+  <data name="SignInPolicyEmailHint" xml:space="preserve"><value>رموز من 6 أرقام عبر البريد الإلكتروني، صالحة لمدة 10 دقائق.</value></data>
+  <data name="SignInPolicyEmailUnavailable" xml:space="preserve"><value>يتطلب بريدًا إلكترونيًا يعمل (مضبوطًا ومختبَرًا في الإشعارات).</value></data>
+  <data name="SignInPolicySmsHint" xml:space="preserve"><value>أضعف العوامل (تبديل شريحة SIM، والاعتراض). لا يكون أبدًا العامل الثاني الوحيد للمسؤولين.</value></data>
+  <data name="SignInPolicyLinks" xml:space="preserve"><value>روابط تسجيل الدخول عبر البريد الإلكتروني</value></data>
+  <data name="SignInPolicyLinksHint" xml:space="preserve"><value>تسجيل دخول بلا كلمة مرور برابط يُستخدم مرة واحدة (15 دقيقة) ولا يعمل إلا في المتصفح الذي طلبه.</value></data>
+  <data name="SignInPolicyLinksUnavailable" xml:space="preserve"><value>يتطلب بريدًا إلكترونيًا يعمل وعنوانًا عامًا لهذا الخادم.</value></data>
+  <data name="SignInPolicySaved" xml:space="preserve"><value>حُفظت سياسة تسجيل الدخول.</value></data>
+  <data name="Svc_SignInLocalOnly" xml:space="preserve"><value>يدير موفّر الهوية طرق تسجيل الدخول لهذا الحساب.</value></data>
+  <data name="Svc_SignInConfirmIdentity" xml:space="preserve"><value>أكّد هويتك أولًا بكلمة المرور الحالية أو بمفتاح مرور.</value></data>
+  <data name="Svc_SignInMethodNotAllowed" xml:space="preserve"><value>لم يسمح المسؤول بطريقة تسجيل الدخول هذه.</value></data>
+  <data name="Svc_SignInSetupExpired" xml:space="preserve"><value>انتهت صلاحية الإعداد. ابدأ من جديد.</value></data>
+  <data name="Svc_SignInCodeInvalid" xml:space="preserve"><value>الرمز غير صالح. تحقّق منه وحاول مرة أخرى.</value></data>
+  <data name="Svc_SignInCodeThrottled" xml:space="preserve"><value>عدد كبير جدًا من الرموز الخاطئة. حاول مرة أخرى بعد 15 دقيقة.</value></data>
+  <data name="Svc_SignInNameInvalid" xml:space="preserve"><value>أدخل اسمًا من 1-64 حرفًا.</value></data>
+  <data name="Svc_SignInMethodNotFound" xml:space="preserve"><value>لم يُعثر على طريقة تسجيل الدخول.</value></data>
+  <data name="Svc_SignInTooMany" xml:space="preserve"><value>الحد الأقصى لعدد الطرق التي يمكن إعدادها من هذا النوع هو {0}.</value></data>
+  <data name="Svc_SignInLastRequiredFactor" xml:space="preserve"><value>حسابك يتطلب عاملًا ثانيًا: أضف عاملًا آخر قبل إزالة هذا العامل.</value></data>
+  <data name="Svc_SignInAdminSmsNotAlone" xml:space="preserve"><value>يحتاج المسؤولون إلى عامل ثانٍ آخر إلى جانب SMS (تطبيق مصادقة أو مفتاح مرور أو رمز عبر البريد الإلكتروني).</value></data>
+  <data name="Svc_SignInAlreadySetUp" xml:space="preserve"><value>هذا العنوان أو الرقم مُعَدّ بالفعل.</value></data>
+  <data name="Svc_SignInEmailUnavailable" xml:space="preserve"><value>البريد الإلكتروني لا يعمل على هذا الخادم، لذا لا يمكن إرسال الرموز عبره.</value></data>
+  <data name="Svc_SignInNoEmailAddress" xml:space="preserve"><value>لا يوجد عنوان بريد إلكتروني لحسابك؛ اطلب من المسؤول إضافة عنوان.</value></data>
+  <data name="Svc_SignInSmsUnavailable" xml:space="preserve"><value>لم يتم إعداد SMS على هذا الخادم.</value></data>
+  <data name="Svc_SignInPhoneInvalid" xml:space="preserve"><value>أدخل رقم الهاتف بالتنسيق الدولي، مثل +41 79 123 45 67.</value></data>
+  <data name="Svc_SignInCodeTooSoon" xml:space="preserve"><value>أُرسل رمز للتو. انتظر {0} ثانية قبل طلب رمز آخر.</value></data>
+  <data name="Svc_SignInCodeTooMany" xml:space="preserve"><value>أُرسل عدد كبير جدًا من الرموز. حاول مرة أخرى بعد {0} دقيقة.</value></data>
+  <data name="Svc_SignInCodeSendFailed" xml:space="preserve"><value>تعذّر إرسال الرمز: {0}</value></data>
+  <data name="Svc_SignInPasskeyFailed" xml:space="preserve"><value>تعذّر التحقق من مفتاح المرور.</value></data>
+  <data name="Svc_SignInRequirementInvalid" xml:space="preserve"><value>اختر من يحتاج إلى عامل ثانٍ: لا أحد، أو المسؤولون، أو الجميع.</value></data>
+  <data name="Svc_SignInRequirementNeedsMethod" xml:space="preserve"><value>اسمح بعامل ثانٍ واحد على الأقل لتتمكن من اشتراطه.</value></data>
+  <data name="Svc_SignInSmsNotAlone" xml:space="preserve"><value>لا يمكن أن تكون SMS العامل الثاني الوحيد المسموح به: اسمح أيضًا بتطبيقات المصادقة أو مفاتيح المرور أو الرموز عبر البريد الإلكتروني.</value></data>
+  <data name="Svc_SmsProviderInvalid" xml:space="preserve"><value>اختر بلا موفّر، أو Twilio، أو بوابة HTTP.</value></data>
+  <data name="Svc_SmsTwilioAccountInvalid" xml:space="preserve"><value>أدخل معرّف SID لحساب Twilio (يبدأ بـ AC).</value></data>
+  <data name="Svc_SmsTwilioFromInvalid" xml:space="preserve"><value>أدخل المرسل كرقم هاتف بالتنسيق الدولي أو كمعرّف SID لخدمة مراسلة (MG…).</value></data>
+  <data name="Svc_SmsHttpUrlInvalid" xml:space="preserve"><value>أدخل عنوان URL مطلقًا من نوع https بدون اسم مستخدم أو كلمة مرور (http لهذا الجهاز فقط).</value></data>
+  <data name="Svc_SmsHttpHeaderInvalid" xml:space="preserve"><value>يمكن أن يحتوي اسم الترويسة على أحرف وأرقام و'-' و'_' فقط.</value></data>
+  <data name="Svc_SmsHttpNeedsPlaceholders" xml:space="preserve"><value>يجب أن يحتوي عنوان URL أو المتن على العنصرين النائبين كليهما: رقم الهاتف والنص.</value></data>
+  <data name="Svc_SmsSecretInvalid" xml:space="preserve"><value>يجب ألا يحتوي السر على فواصل أسطر أو أحرف تحكم.</value></data>
+  <data name="Svc_SmsTestFailed" xml:space="preserve"><value>تعذّر إرسال رسالة SMS التجريبية: {0}</value></data>
+  <data name="SignInWithPasskey" xml:space="preserve"><value>تسجيل الدخول بمفتاح مرور</value></data>
+  <data name="PasskeySignInFailed" xml:space="preserve"><value>لم يُسجّل مفتاح المرور دخولك. ربما يخص خادمًا أو حسابًا آخر، أو ربما أُزيل. سجّل الدخول بكلمة المرور بدلًا من ذلك.</value></data>
+  <data name="PasskeyUseLocalhost" xml:space="preserve"><value>لا تعمل مفاتيح المرور مع عنوان IP. افتح ContextIndex على {0} لاستخدامها.</value></data>
+  <data name="PasskeyNeedsHostName" xml:space="preserve"><value>تحتاج مفاتيح المرور إلى اسم مضيف، لا إلى عنوان IP. افتح ContextIndex باسم نطاقه عبر HTTPS.</value></data>
+  <data name="PasskeyWrongHost" xml:space="preserve"><value>مفاتيح المرور لهذا الخادم تخص {0}. افتح ContextIndex على هذا العنوان لاستخدامها.</value></data>
+  <data name="PasskeyNeedsHttps" xml:space="preserve"><value>تحتاج مفاتيح المرور إلى HTTPS (أو http://localhost على هذا الجهاز). اطلب من المسؤول إعداد HTTPS.</value></data>
+  <data name="PasskeyExplanation" xml:space="preserve"><value>يسجّل مفتاح المرور دخولك باستخدام قفل شاشة جهازك (بصمة الإصبع أو الوجه أو PIN) أو مفتاح أمان. لا يمكن سرقته بالتصيّد ولا يحتاج إلى كلمة مرور.</value></data>
+  <data name="PasskeyNamePlaceholder" xml:space="preserve"><value>مثل: الحاسوب المحمول أو YubiKey</value></data>
+  <data name="PasskeyAdd" xml:space="preserve"><value>إضافة مفتاح مرور</value></data>
+  <data name="PasskeyCreate" xml:space="preserve"><value>إنشاء مفتاح المرور</value></data>
+  <data name="PasskeyAdded" xml:space="preserve"><value>أُضيف مفتاح المرور.</value></data>
+  <data name="PasskeyProofRequired" xml:space="preserve"><value>أكّد هويتك أولًا: أدخل كلمة المرور الحالية بشكل صحيح.</value></data>
+  <data name="SecurityConfirmWithPasskey" xml:space="preserve"><value>التأكيد بمفتاح مرور</value></data>
+  <data name="EmailCodeAdd" xml:space="preserve"><value>إضافة الرموز عبر البريد الإلكتروني</value></data>
+  <data name="EmailCodeAdded" xml:space="preserve"><value>أُضيفت الرموز عبر البريد الإلكتروني.</value></data>
+  <data name="EmailCodeConfirm" xml:space="preserve"><value>تأكيد وإضافة</value></data>
+  <data name="EmailCodeExplanation" xml:space="preserve"><value>يُرسل رمز من 6 أرقام إلى عنوان البريد الإلكتروني لحسابك عند كل تسجيل دخول. أكّد أولًا أن العنوان يستقبله.</value></data>
+  <data name="EmailCodeNoAddress" xml:space="preserve"><value>تتطلب الرموز عبر البريد الإلكتروني وجود عنوان بريد إلكتروني في حسابك. اطلب من المسؤول إضافة عنوان.</value></data>
+  <data name="EmailCodeSend" xml:space="preserve"><value>إرسال رمز تأكيد</value></data>
+  <data name="EmailCodeSentTo" xml:space="preserve"><value>أُرسل رمز إلى {0}. أدخله لتأكيد العنوان.</value></data>
+  <data name="EmailCodeUnavailable" xml:space="preserve"><value>الرموز عبر البريد الإلكتروني غير متاحة: البريد الإلكتروني لا يعمل على هذا الخادم.</value></data>
+  <data name="SignInLinkOffer" xml:space="preserve"><value>أرسل لي رابط تسجيل الدخول بالبريد الإلكتروني</value></data>
+  <data name="SignInLinkTitle" xml:space="preserve"><value>تسجيل الدخول برابط</value></data>
+  <data name="SignInLinkIntro" xml:space="preserve"><value>أدخل اسم المستخدم أو عنوان البريد الإلكتروني. إذا كانا يخصان حسابًا، يُرسل رابط تسجيل الدخول إلى عنوان بريده الإلكتروني.</value></data>
+  <data name="SignInLinkSend" xml:space="preserve"><value>إرسال الرابط</value></data>
+  <data name="SignInLinkSameBrowser" xml:space="preserve"><value>افتح الرابط في هذا المتصفح: يعمل مرة واحدة لمدة 15 دقيقة، ولا يعمل في متصفح آخر.</value></data>
+  <data name="SignInLinkSent" xml:space="preserve"><value>إذا كانت البيانات تخص حسابًا له عنوان بريد إلكتروني، فرابط تسجيل الدخول في طريقه إليك.</value></data>
+  <data name="SignInLinkSentHint" xml:space="preserve"><value>افتح الرسالة في هذا المتصفح. لم تصل رسالة؟ تحقّق من مجلد الرسائل غير المرغوب فيها أو سجّل الدخول بكلمة المرور.</value></data>
+  <data name="SignInLinkUnavailable" xml:space="preserve"><value>روابط تسجيل الدخول غير متاحة على هذا الخادم. سجّل الدخول بكلمة المرور.</value></data>
+  <data name="SignInLinkConfirmIntro" xml:space="preserve"><value>تابع تسجيل الدخول بالرابط الوارد في رسالتك. إذا كان لحسابك عامل ثانٍ، فسيُطلب بعد ذلك.</value></data>
+  <data name="SignInLinkContinue" xml:space="preserve"><value>متابعة تسجيل الدخول</value></data>
+  <data name="SignInLinkInvalid" xml:space="preserve"><value>رابط تسجيل الدخول هذا غير صالح: سبق استخدامه أو انتهت صلاحيته أو أنه غير مكتمل. اطلب رابطًا جديدًا.</value></data>
+  <data name="SignInLinkOtherBrowser" xml:space="preserve"><value>طُلب رابط تسجيل الدخول هذا في متصفح آخر. افتحه في المتصفح الذي طلبته منه، أو اطلب رابطًا جديدًا هنا.</value></data>
+  <data name="SignInLinkRequestNew" xml:space="preserve"><value>طلب رابط جديد</value></data>
+  <data name="SmsCodeAdd" xml:space="preserve"><value>إضافة الرموز عبر SMS</value></data>
+  <data name="SmsCodeAdded" xml:space="preserve"><value>أُضيفت الرموز عبر SMS.</value></data>
+  <data name="SmsCodeConfirm" xml:space="preserve"><value>تأكيد وإضافة</value></data>
+  <data name="SmsCodeExplanation" xml:space="preserve"><value>يُرسل رمز من 6 أرقام عبر SMS إلى هاتفك عند كل تسجيل دخول. SMS هي أضعف عامل ثانٍ: يُفضَّل استخدام مفتاح مرور أو تطبيق مصادقة.</value></data>
+  <data name="SmsCodeSend" xml:space="preserve"><value>إرسال رمز تأكيد</value></data>
+  <data name="SmsCodeSentTo" xml:space="preserve"><value>أُرسل رمز عبر SMS إلى {0}. أدخله لتأكيد الرقم.</value></data>
+  <data name="SmsCodeUnavailable" xml:space="preserve"><value>الرموز عبر SMS غير متاحة: لا يعمل أي موفّر SMS على هذا الخادم.</value></data>
+  <data name="SmsWeakestHint" xml:space="preserve"><value>SMS هي أضعف عامل ثانٍ (تبديل شريحة SIM، والاعتراض). يحتاج المسؤولون إلى عامل آخر إلى جانب SMS.</value></data>
+  <data name="SmsPhoneNumber" xml:space="preserve"><value>رقم الهاتف المحمول</value></data>
+  <data name="SmsPhoneHint" xml:space="preserve"><value>بالتنسيق الدولي مع رمز البلد، مثل +41 79 123 45 67.</value></data>
+  <data name="SmsProviderTitle" xml:space="preserve"><value>موفّر SMS</value></data>
+  <data name="SmsProviderHint" xml:space="preserve"><value>يرسل رموز SMS. لا تُعرض الرموز عبر SMS إلا بعد نجاح رسالة SMS تجريبية بالإعدادات الحالية.</value></data>
+  <data name="SmsWeakestFactor" xml:space="preserve"><value>SMS هي أضعف عامل ثانٍ: يمكن الاستيلاء على الأرقام (تبديل شريحة SIM) واعتراض الرسائل. وهي معطّلة افتراضيًا ولا تكون أبدًا العامل الثاني الوحيد للمسؤولين.</value></data>
+  <data name="SmsProvider" xml:space="preserve"><value>الموفّر</value></data>
+  <data name="SmsProviderNone" xml:space="preserve"><value>لا شيء (SMS معطّلة)</value></data>
+  <data name="SmsProviderHttp" xml:space="preserve"><value>بوابة HTTP</value></data>
+  <data name="SmsTwilioAccountSid" xml:space="preserve"><value>SID الحساب</value></data>
+  <data name="SmsTwilioFrom" xml:space="preserve"><value>المرسل</value></data>
+  <data name="SmsTwilioFromHint" xml:space="preserve"><value>رقم هاتف من Twilio ‏(+…) أو معرّف SID لخدمة مراسلة (MG…).</value></data>
+  <data name="SmsTwilioToken" xml:space="preserve"><value>رمز المصادقة</value></data>
+  <data name="SmsSecretStored" xml:space="preserve"><value>مخزَّن مشفّرًا. اتركه فارغًا للإبقاء عليه.</value></data>
+  <data name="SmsSecretMissing" xml:space="preserve"><value>لم يُخزَّن بعد.</value></data>
+  <data name="SmsHttpUrl" xml:space="preserve"><value>عنوان URL للبوابة</value></data>
+  <data name="SmsHttpPlaceholders" xml:space="preserve"><value>العناصر النائبة: يُستبدل {0} (رقم الهاتف) و{1} (النص).</value></data>
+  <data name="SmsHttpMethod" xml:space="preserve"><value>الطريقة</value></data>
+  <data name="SmsHttpContentType" xml:space="preserve"><value>نوع المحتوى</value></data>
+  <data name="SmsHttpAuthHeader" xml:space="preserve"><value>ترويسة التفويض (اختيارية)</value></data>
+  <data name="SmsHttpAuthValue" xml:space="preserve"><value>قيمة الترويسة</value></data>
+  <data name="SmsHttpBody" xml:space="preserve"><value>متن الطلب (اختياري)</value></data>
+  <data name="SmsTestTo" xml:space="preserve"><value>رقم الاختبار</value></data>
+  <data name="SmsTest" xml:space="preserve"><value>إرسال SMS تجريبية</value></data>
+  <data name="SmsTestSent" xml:space="preserve"><value>أُرسلت رسالة SMS التجريبية.</value></data>
+  <data name="SmsTestSucceeded" xml:space="preserve"><value>آخر اختبار {0}: أُرسلت.</value></data>
+  <data name="SmsTestFailed" xml:space="preserve"><value>فشل آخر اختبار {0}: {1}</value></data>
+  <data name="SmsTestRequired" xml:space="preserve"><value>احفظ الإعدادات أولًا؛ فكل تغيير يتطلب رسالة SMS تجريبية جديدة قبل عرض الرموز عبر SMS.</value></data>
+  <data name="MailCodeSubject" xml:space="preserve"><value>رمز تسجيل الدخول إلى ContextIndex</value></data>
+  <data name="MailCodeTitle" xml:space="preserve"><value>رمز تسجيل الدخول</value></data>
+  <data name="MailCodePreheader" xml:space="preserve"><value>الرمز صالح لمدة {0} دقيقة ولمرة واحدة.</value></data>
+  <data name="MailCodeBody" xml:space="preserve"><value>كلمة المرور صحيحة. أدخل هذا الرمز لإكمال تسجيل الدخول إلى ContextIndex:</value></data>
+  <data name="MailCodeLabel" xml:space="preserve"><value>الرمز</value></data>
+  <data name="MailCodeValidFor" xml:space="preserve"><value>مدة الصلاحية</value></data>
+  <data name="MailCodeNote" xml:space="preserve"><value>لا تشارك هذا الرمز أبدًا. إذا لم تكن قد سجّلت الدخول للتو، فهناك من يعرف كلمة المرور الخاصة بك: غيّرها الآن.</value></data>
+  <data name="MailCodeReason" xml:space="preserve"><value>تتلقى هذه الرسالة لأن الرموز عبر البريد الإلكتروني إحدى طرق تسجيل الدخول لحسابك. لا يمكن إيقاف رسائل الأمان.</value></data>
+  <data name="MailVerifySubject" xml:space="preserve"><value>أكّد عنوان بريدك الإلكتروني لـ ContextIndex</value></data>
+  <data name="MailVerifyTitle" xml:space="preserve"><value>أكّد عنوان بريدك الإلكتروني</value></data>
+  <data name="MailVerifyBody" xml:space="preserve"><value>أدخل هذا الرمز في ContextIndex لتلقّي رموز تسجيل الدخول على هذا العنوان:</value></data>
+  <data name="MailVerifyNote" xml:space="preserve"><value>إذا لم تطلب ذلك، فتجاهل هذه الرسالة: لن يتغير شيء.</value></data>
+  <data name="MailLinkSubject" xml:space="preserve"><value>رابط تسجيل الدخول إلى ContextIndex</value></data>
+  <data name="MailLinkTitle" xml:space="preserve"><value>تسجيل الدخول إلى ContextIndex</value></data>
+  <data name="MailLinkPreheader" xml:space="preserve"><value>الرابط صالح لمدة {0} دقيقة، لمرة واحدة، وفي المتصفح الذي طلبه فقط.</value></data>
+  <data name="MailLinkBody" xml:space="preserve"><value>طلب أحدهم رابط تسجيل الدخول لحسابك في ContextIndex. افتحه في المتصفح نفسه لتسجيل الدخول.</value></data>
+  <data name="MailLinkButton" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="MailLinkNote" xml:space="preserve"><value>لا يعمل الرابط إلا في المتصفح الذي طُلب منه. إذا لم تطلبه، فتجاهل هذه الرسالة.</value></data>
+  <data name="MailLinkReason" xml:space="preserve"><value>تتلقى هذه الرسالة لأنه طُلب رابط تسجيل دخول لحسابك. لا يمكن إيقاف رسائل الأمان.</value></data>
 </root>

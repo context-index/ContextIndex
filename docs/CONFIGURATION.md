@@ -20,7 +20,9 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `DataProtection:CertificatePath` / `CertificatePassword` | – | PFX certificate that encrypts the Data Protection key ring (recommended on Linux/macOS; Windows uses DPAPI). |
 | `Setup:TokenLifetime` | `00:30:00` | How long a first-run setup token is valid (1 minute to 24 hours; other values fall back to 30 minutes). The token is always required; see [SECURITY.md](SECURITY.md#first-run-setup) and [DEPLOYMENT.md](DEPLOYMENT.md#first-run-setup-token). |
 | `Security:SessionRevalidationInterval` | `00:01:00` | How often cookies and UI circuits are re-validated against the user database (security stamp, enabled, roles). |
-| `RateLimiting:AuthPermitLimit` / `AuthWindow` | `10` / `00:05:00` | Sign-in, setup (setup token), recovery code, "Forgot password?" and reset form posts per client address. |
+| `RateLimiting:AuthPermitLimit` / `AuthWindow` | `10` / `00:05:00` | Sign-in, setup (setup token), recovery code, "Forgot password?" and reset form posts per client address; also the second sign-in step, sign-in links and the anonymous passkey endpoints. |
+| `Passkeys:ServerDomain` | host of `PublicBaseUrl`, else the request's host | Relying party id of passkeys: the host name they are bound to (e.g. `contextindex.example.com`, or a parent domain such as `example.com`). Must be the page's host or a parent of it; never an IP address. Changing it later makes registered passkeys unusable. See [Passkeys behind a reverse proxy](#passkeys-behind-a-reverse-proxy). |
+| `Passkeys:Origins` | origin of `PublicBaseUrl`, else the request's origin | Origins a passkey response may come from (e.g. `["https://contextindex.example.com"]`). |
 | `RateLimiting:ApiRequestsPerMinute` / `ApiBurst` / `ApiQueueLimit` | `RemoteMcp:RequestsPerMinute` / `ApiRequestsPerMinute` / `20` | API/MCP token bucket per API key, user or client address: it holds `ApiBurst` requests (by default a whole minute, 240) and refills continuously at `ApiRequestsPerMinute`; up to `ApiQueueLimit` further requests wait, then `429` with `Retry-After`. |
 | `RateLimiting:InteractiveConcurrency` | `4` | Concurrent UI queries (search, impact, reports) per user. |
 | `RateLimiting:PluginAdminRequestsPerMinute` | `30` | Requests per minute and user to `/api/v1/admin/plugins` (approving and re-scanning hash and load files). |
@@ -55,6 +57,24 @@ Root-level `AllowedHosts` (ASP.NET Core host filtering): in **local mode** the d
 `localhost;127.0.0.1;[::1]` (DNS-rebinding protection; other `Host` headers get 400). To reach a local-mode instance under another
 name, set `AllowedHosts` to the explicit names (e.g. `localhost;contextindex.lan`). Central mode uses the configured value.
 | `Oidc:*` | disabled | External OpenID Connect sign-in, see below. |
+
+### Passkeys behind a reverse proxy
+
+Passkeys (WebAuthn) work only in a secure context with a host name: **HTTPS**, or `http://localhost` on the machine itself. The local-mode
+default address `http://127.0.0.1:5184` is an IP address, so open `http://localhost:5184` to use passkeys there (the pages say so). In
+central mode behind a TLS-terminating proxy:
+
+- set `PublicBaseUrl` (e.g. `https://contextindex.example.com`): the relying party id becomes its host and the only allowed origin its
+  origin; or set `Passkeys:ServerDomain` and `Passkeys:Origins` explicitly (for several host names of one installation, list every
+  origin and use their common parent domain as `ServerDomain`);
+- forward `Host`/`X-Forwarded-Host` and `X-Forwarded-Proto` and list the proxy in `TrustedProxies`/`TrustedNetworks`, so that the
+  request's scheme is https;
+- choose the relying party id before users register passkeys: passkeys are bound to it.
+
+The other sign-in methods (authenticator apps, codes by e-mail and SMS, sign-in links), the policy and the SMS provider are runtime
+settings under *Administration → Sign-in methods* ([SECURITY.md](SECURITY.md#sign-in-methods)). Sign-in links and e-mail codes need working
+e-mail (*Administration → Notifications*); links also need `PublicBaseUrl` or the public address of the notification settings (in local mode a
+direct loopback request uses its own address).
 
 ### External sign-in (OpenID Connect)
 
@@ -217,8 +237,8 @@ can additionally be restricted with `branch`, `approvedOnly` and `committedOnly`
 ## Monitoring
 
 Resource monitor, request analytics, alerts and budgets; details in [OBSERVABILITY.md](OBSERVABILITY.md). Collection is local:
-data stays in the application database; only a configured OTLP endpoint (`OTEL_EXPORTER_OTLP_ENDPOINT`) receives telemetry
-(including the `ContextIndex` meter).
+data stays in the application database; only a configured OTLP endpoint (see [Observability](#observability-opentelemetry-export-and-log-store))
+receives telemetry.
 
 Host settings (`ContextIndex:Monitoring`):
 
@@ -261,6 +281,37 @@ Runtime settings (administrators, `GET/PUT /api/v1/admin/monitoring/settings`, s
 | `mcpAuthFailureWarningCount` | `20` | Rejected (401/403) MCP requests in 15 minutes. |
 | `slowRequestWarningMs` | `3000` | P95 latency warning in the analytics responses. |
 | `staleIndexHours` | `72` | Scheduled/watched projects without a successful run for this long are reported as stale. |
+
+## Observability (OpenTelemetry export and log store)
+
+Configured under Administration → Observability ([OBSERVABILITY.md](OBSERVABILITY.md#opentelemetry-export)); applied at once without a
+restart. **Precedence:** settings saved in the dashboard win; until the first save the `ContextIndex:Observability` section applies; an
+empty endpoint, protocol or header list falls back to the standard OpenTelemetry variables.
+
+| Key | Default | Description |
+|---|---|---|
+| `Observability:ExportEnabled` | `true` | OTLP export on or off (nothing is sent without an endpoint). |
+| `Observability:Endpoint` | – | OTLP endpoint; empty: `OTEL_EXPORTER_OTLP_ENDPOINT`. |
+| `Observability:Protocol` | – | `grpc` or `http/protobuf`; empty: `OTEL_EXPORTER_OTLP_PROTOCOL`, else gRPC. |
+| `Observability:ExportIntervalSeconds` | `10` | 1–60; before the first save also `OTEL_METRIC_EXPORT_INTERVAL` (ms). |
+| `Observability:MetricsEnabled`, `Observability:Metrics:<set>` | `true`, every set except `api.keys` | Metric sets, e.g. `Observability__Metrics__api.keys=true`, `Observability__Metrics__system.resources=false` (sets: [OBSERVABILITY.md](OBSERVABILITY.md#metrics)). |
+| `Observability:TracesEnabled`, `Observability:TraceSampleRatio` | `true`, `1` | Traces and their sample ratio (0.01–1). |
+| `Observability:LogsEnabled`, `Observability:LogMinimumLevel` | `false`, `Information` | OTLP log export. |
+| `Observability:IncludeUserNames` | `false` | `user.name` in API, MCP and chat metrics. |
+| `Observability:LocalLogs:Enabled` | `true` | The local log store (JSON Lines). |
+| `Observability:LocalLogs:Directory` | `<data>/logs` | Folder (local, mapped drive, UNC share). |
+| `Observability:LocalLogs:MinimumLevel`, `:MaxFileSizeMb`, `:DiskFreeWarningMb` | `Information`, `32`, `2048` | Level, rotation size, free space warning. |
+| `Observability:LocalLogs:Retention:RetentionDays`, `:MaxTotalSizeMb`, `:SizeCapAction` | `0` (forever), `0` (no cap), `stop` | Application log limits; `delete-oldest` deletes the oldest files at the cap. |
+| `Observability:LocalLogs:SecurityRetention:…` | same | The security log's limits. |
+
+Standard variables read as fallbacks: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_EXPORTER_OTLP_HEADERS` (secret: only
+passed to the exporter), `OTEL_METRIC_EXPORT_INTERVAL`, `OTEL_SERVICE_NAME` (default `contextindex`), `OTEL_RESOURCE_ATTRIBUTES`.
+Headers saved in the dashboard are encrypted with the Data Protection key ring. `Logging:LogLevel` applies to the log store and the OTLP
+log export first (provider aliases `LogStore` and `OpenTelemetry`, for example `Logging:LogStore:LogLevel:Default`).
+
+Development (the Aspire AppHost sets these): `ContextIndex:DevMail:SmtpHost`, `:SmtpPort`, `:WebUrl` — in the Development environment
+the e-mail settings of Administration → Notifications are pointed at that server while they name no SMTP server
+([DEPLOYMENT.md](DEPLOYMENT.md#development-mail-server-maildev)).
 
 ## Notifications
 
@@ -310,8 +361,10 @@ Recall@10 96.4 % / MRR@10 0.675, hybrid 96.4 % / 0.691; int8 semantic 91.9 % / 0
 
 ## Code analysis
 
-TypeScript, JavaScript, Python, Java and Go are analyzed with Tree-sitter syntax trees when the native library loads on the platform
-([ANALYZERS.md](ANALYZERS.md#tree-sitter)). `CONTEXTINDEX_TREE_SITTER=0` (environment variable of the web host and the CLI; also `false`,
+TypeScript, JavaScript, the scripts of Vue and Svelte components, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, shell scripts,
+Haskell and Julia are analyzed with Tree-sitter syntax trees when the native library loads on the platform
+([ANALYZERS.md](ANALYZERS.md#tree-sitter)); *Administration → Plugins → Supported languages* shows the level that applies on the
+machine and, for a language that fell back to the structural analyzer, why. `CONTEXTINDEX_TREE_SITTER=0` (environment variable of the web host and the CLI; also `false`,
 `off`, `no`) turns it off: these files are then analyzed by the structural analyzer, without call relations.
 
 ## Git

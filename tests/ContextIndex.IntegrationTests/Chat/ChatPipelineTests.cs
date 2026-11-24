@@ -498,7 +498,7 @@ public sealed class ChatPipelineTests(ChatFixture fixture) : IClassFixture<ChatF
             Assert.Equal("admin", saved!.RemoteEndpointsConsentBy);
             using var scope = Factory.Services.CreateScope();
             var audit = scope.ServiceProvider.GetRequiredService<Infrastructure.Persistence.ContextIndexDbContext>().AuditEvents;
-            Assert.True(await audit.AnyAsync(a => a.Action == "chat.remote-endpoints-consent"));
+            Assert.True(await audit.AnyAsync(a => a.Action == "chat.remote-endpoints-consented"));
         }
         finally
         {

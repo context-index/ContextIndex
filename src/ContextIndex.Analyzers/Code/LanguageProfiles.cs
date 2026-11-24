@@ -115,7 +115,10 @@ internal static class LanguageProfiles
         };
 
         // ── JVM languages ──
-        const string Annotations = @"(?:@[\w.]+(?:\([^)]*\))?\s+)*";
+        // Annotations with arguments, also nested ones (@Deprecated("x", ReplaceWith("y"))).
+        const string Annotations = @"(?:@[\w.:]+(?:\((?:[^()]|\([^()]*\))*\))?\s+)*";
+        // Type parameters and arguments with two nesting levels (<reified T : Enum<T>>, Map<String, Set<T>>).
+        const string Generic = @"<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>";
         const string JavaMods = @"(?:(?:public|protected|private|static|final|abstract|sealed|non-sealed|strictfp|synchronized|native|default|transient|volatile)\s+)*";
         var jvmImports = new ImportRule[] { new(M(@"^[ \t]*import\s+(?:static\s+)?(?<module>\w+(?:\.\w+)*(?:\.\*|\._|\.\{[^}\n]*\})?)(?:\s+as\s+\w+)?"), ImportStyle.JvmType) };
         var packageStatement = X(@"^\s*package\s+(?<name>[\w.]+)\s*;?\s*$");
@@ -140,9 +143,9 @@ internal static class LanguageProfiles
             Declarations =
             [
                 R(@"^\s*" + Annotations + @"(?:(?:private|internal|public|protected)\s+)?companion\s+object\b", "companion", RuleScope.Member),
-                R(@"^\s*" + Annotations + KotlinMods + @"(?<kw>fun\s+interface|class|interface|object)\s+(?<name>[A-Za-z_]\w*)(?<rest>.*)$", "$kw"),
+                R(@"^\s*" + Annotations + KotlinMods + @"(?<kw>fun\s+interface|class|interface|object)\s+(?<name>[A-Za-z_]\w*|`[^`]+`)(?<rest>.*)$", "$kw"),
                 R(@"^\s*" + Annotations + @"(?:(?:public|private|internal|protected)\s+)?typealias\s+(?<name>[A-Za-z_]\w*)", Typedef),
-                R(@"^\s*" + Annotations + KotlinFunMods + @"fun\s+(?:<[^>]*>\s*)?(?:(?<owner>[\w.]+(?:<[^>]*>)?)\.)?(?<name>[A-Za-z_]\w*|`[^`]+`)\s*\(", "function"),
+                R(@"^\s*" + Annotations + KotlinFunMods + @"fun\s+(?:" + Generic + @"\s*)?(?:(?<owner>[\w.]+(?:" + Generic + @")?\??)\.)?(?<name>[A-Za-z_]\w*|`[^`]+`)\s*\(", "function"),
                 R(@"^\s*" + Annotations + @"(?:(?:public|private|internal|protected)\s+)?constructor\s*\(", EntityKinds.Constructor, RuleScope.Member),
             ],
         };
@@ -375,6 +378,45 @@ internal static class LanguageProfiles
                 R(@"^\s*(?:local\s+)?(?:(?<owner>[A-Za-z_][\w.]*)\.)?(?<name>[A-Za-z_]\w*)\s*=\s*function\s*\(", "function"),
             ],
             Imports = [new(M(@"\brequire\s*\(?\s*[""'](?<module>[^""'\n]+)[""']"), ImportStyle.DottedModule)],
+        };
+
+        // ── Haskell (the structural fallback of the Tree-sitter analyzer: top-level declarations at column 0) ──
+        yield return new LanguageProfile
+        {
+            Id = "haskell",
+            Syntax = new SyntaxSpec { LineComments = ["--"], BlockComments = [("{-", "-}")], NestedBlockComments = true, Quotes = ['"'] },
+            Blocks = BlockStyle.Indentation, ModuleRoots = ["src", "app", "lib", "test"], Reserved = Words("module", "import", "where", "let", "in", "case", "of", "do"),
+            ImportExtensions = [".hs"],
+            Declarations =
+            [
+                new(X(@"^(?<kw>data|newtype)\s+(?:instance\s+)?(?:\([^)]*\)\s*=>\s*|\w+\s+\w+\s*=>\s*)?(?<name>[A-Z][\w']*)"), EntityKinds.Class, RuleScope.TopLevel) { Declaration = "data" },
+                new(X(@"^type\s+(?:family\s+|instance\s+)?(?<name>[A-Z][\w']*)"), Typedef, RuleScope.TopLevel) { Declaration = "type alias" },
+                new(X(@"^class\s+(?:\([^)]*\)\s*=>\s*|[\w\s]+=>\s*)?(?<name>[A-Z][\w']*)"), EntityKinds.Interface, RuleScope.TopLevel) { Declaration = "type class" },
+                R(@"^(?<name>[a-z_][\w']*)\s*::", EntityKinds.Function, RuleScope.TopLevel),
+            ],
+            Imports = [new(M(@"^[ \t]*import\s+(?:qualified\s+)?(?<module>[A-Z][\w.]*)"), ImportStyle.DottedModule)],
+        };
+
+        // ── Julia (the structural fallback of the Tree-sitter analyzer) ──
+        yield return new LanguageProfile
+        {
+            Id = "julia",
+            Syntax = new SyntaxSpec { LineComments = ["#"], BlockComments = [("#=", "=#")], NestedBlockComments = true, StringBlocks = [("\"\"\"", "\"\"\"")], Quotes = ['"'] },
+            Blocks = BlockStyle.KeywordEnd, OpenKeywords = ["function", "macro", "struct", "module", "baremodule", "begin", "if", "for", "while", "let", "quote", "try", "do"],
+            CloseKeywords = ["end"], ModuleRoots = ["src"], Reserved = CommonReserved, ImportExtensions = [".jl"],
+            Declarations =
+            [
+                R(@"^\s*(?:bare)?module\s+(?<name>[A-Za-z_]\w*)", EntityKinds.Namespace, RuleScope.TopLevel),
+                R(@"^\s*(?:mutable\s+)?struct\s+(?<name>[A-Za-z_]\w*)", EntityKinds.Struct, RuleScope.TopLevel),
+                new(X(@"^\s*abstract\s+type\s+(?<name>[A-Za-z_]\w*)"), EntityKinds.Interface, RuleScope.TopLevel) { Declaration = "abstract type" },
+                R(@"^\s*(?:function|macro)\s+(?:[\w.]+\.)?(?<name>[A-Za-z_][\w!]*)\s*[({]", EntityKinds.Function, RuleScope.TopLevel),
+                R(@"^\s*(?:[\w.]+\.)?(?<name>[A-Za-z_][\w!]*)\s*\([^()]*\)\s*(?:where\s+[^=]+)?=(?!=)", EntityKinds.Function, RuleScope.TopLevel),
+            ],
+            Imports =
+            [
+                new(M(@"^[ \t]*(?:using|import)\s+(?<module>[A-Za-z_][\w.]*)"), ImportStyle.DottedModule),
+                new(M(@"\binclude\(\s*""(?<module>[^""\n]+)""\s*\)"), ImportStyle.RelativePath),
+            ],
         };
 
         // ── Perl ──

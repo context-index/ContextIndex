@@ -52,13 +52,16 @@ public sealed class NotifyingAuditLog(Modules.Identity.AuditLog inner, INotifica
     /// <summary>Audited actions reported as "administrative change".</summary>
     public static readonly IReadOnlySet<string> AdminActions = new HashSet<string>(StringComparer.Ordinal)
     {
-        "user.created", "user.updated", "user.deleted", "user.password-reset", "user.unlocked", "user.recovery_code_used",
+        "user.created", "user.updated", "user.deleted", "user.password-reset", "user.unlocked", "user.recovery-code-used",
         "user.recovery-codes-regenerated", "user.password-reset-by-email", "user.provisioned-external", "setup.administrator-created",
         "permission.granted", "permission.revoked", "settings.updated", "monitoring-settings.updated", "storage.defaults-updated",
         "oauth.client-created", "oauth.client-updated", "oauth.client-deleted", "oauth.client-registered", "chat.settings-changed",
         "notifications.settings-updated", "notifications.secret-stored", "notifications.secret-removed", "notifications.webhook-created",
         "notifications.webhook-updated", "notifications.webhook-deleted", "project.created", "project.deleted", "embedding-profile.created",
         "usage-statistics.enabled", "usage-statistics.disabled", "usage-statistics.deleted",
+        "observability.settings-updated", "observability.headers-stored", "observability.headers-removed", "observability.short-interval-confirmed",
+        "logs.auto-delete-enabled", "logs.deleted", "logs.security-deleted",
+        "sign-in.policy-updated", "sign-in.secret-stored", "sign-in.secret-removed", "user.sign-in-methods-reset",
     };
 
     public async Task WriteAsync(AuditEvent auditEvent, CancellationToken cancellationToken = default)

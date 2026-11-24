@@ -31,6 +31,9 @@ public static class NotificationsModule
         services.TryAddSingleton<NotificationPublisher>();
         services.TryAddSingleton<NotificationDispatcher>();
         services.TryAddSingleton<PasswordResetMailer>();
+        // Codes and sign-in links of the sign-in methods (replaces the Identity module's "not available").
+        services.TryAddSingleton<SignInMailer>();
+        services.Replace(ServiceDescriptor.Singleton<Identity.SignIn.ISignInMailer>(sp => sp.GetRequiredService<SignInMailer>()));
         // Password reset e-mails are sent by the web host (the sign-in page), also when notifications are switched off in the configuration.
         if (dispatcher) services.AddHostedService<PasswordResetMailWorker>();
         if (dispatcher && options.Enabled)

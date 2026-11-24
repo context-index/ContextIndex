@@ -52,8 +52,71 @@ public sealed class ResourceMonitor : BackgroundService
         ContextIndexMetrics.Meter.CreateObservableGauge("contextindex.host.network.receive", () => active?.Latest?.NetworkReceiveBytesPerSecond ?? 0, "By/s", "Received bytes per second (shown interfaces).");
         ContextIndexMetrics.Meter.CreateObservableGauge("contextindex.host.network.send", () => active?.Latest?.NetworkSendBytesPerSecond ?? 0, "By/s", "Sent bytes per second (shown interfaces).");
         ContextIndexMetrics.Meter.CreateObservableGauge("contextindex.host.disk.active", () => active?.Latest?.DiskActivePercent ?? 0, "%", "Active time of the busiest physical disk.");
+        // OpenTelemetry semantic conventions (system.*, process.*, hw.*), from the same samples as the system monitor: the CPU value is the
+        // one Task Manager, Activity Monitor and the Linux monitors show. Values a platform does not report are left out.
+        var meter = ContextIndexMetrics.Meter;
+        meter.CreateObservableGauge("system.cpu.utilization", () => Ratio(active?.Latest?.Cpu.HostPercent), "1", "Host CPU use (0-1, as the operating system's monitor).");
+        meter.CreateObservableGauge("process.cpu.utilization", () => Ratio(active?.Latest?.Cpu.ProcessPercent), "1", "ContextIndex process CPU use (0-1 of all logical processors).");
+        meter.CreateObservableGauge("system.memory.usage", Memory, "By", "Host memory by state (used, free, cached).");
+        meter.CreateObservableGauge("system.memory.limit", () => Bytes(active?.Latest?.Memory.HostTotalBytes), "By", "Host memory in total.");
+        meter.CreateObservableGauge("process.memory.usage", () => Bytes(active?.Latest?.Memory.ProcessWorkingSetBytes), "By", "Working set of the ContextIndex process.");
+        meter.CreateObservableGauge("system.filesystem.usage", DataVolume, "By", "Used and free space of the data directory's volume.");
+        meter.CreateObservableGauge("system.filesystem.limit", () => active?.Latest?.Disk is { TotalBytes: { } total } disk
+            ? [new Measurement<long>(total, new KeyValuePair<string, object?>("system.filesystem.mountpoint", disk.Volume))] : Array.Empty<Measurement<long>>(), "By",
+            "Size of the data directory's volume.");
+        meter.CreateObservableGauge("hw.gpu.utilization", () => Gpus(g => g.UtilizationPercent is { } p ? p / 100.0 : null), "1", "GPU (and NPU) use, busiest engine (0-1).");
+        meter.CreateObservableGauge("hw.gpu.memory.usage", () => Gpus(g => g.MemoryUsedBytes), "By", "Dedicated GPU memory in use.");
+        meter.CreateObservableGauge("hw.gpu.memory.limit", () => Gpus(g => g.MemoryTotalBytes), "By", "Dedicated GPU memory in total.");
+        meter.CreateObservableGauge("hw.temperature", Temperatures, "Cel", "GPU and sensor temperatures where the driver reports them.");
         return true;
     });
+
+    private static IEnumerable<Measurement<double>> Ratio(double? percent) => percent is { } p ? [new Measurement<double>(Math.Clamp(p / 100.0, 0, 1))] : [];
+
+    private static IEnumerable<Measurement<long>> Bytes(long? value) => value is { } v ? [new Measurement<long>(v)] : [];
+
+    private static IEnumerable<Measurement<long>> Memory()
+    {
+        if (active?.Latest?.Memory is not { } memory) yield break;
+        if (memory.HostUsedBytes is { } used) yield return new(used, new KeyValuePair<string, object?>("system.memory.state", "used"));
+        if (memory.HostFreeBytes is { } free) yield return new(free, new KeyValuePair<string, object?>("system.memory.state", "free"));
+        if (memory.HostCachedBytes is { } cached) yield return new(cached, new KeyValuePair<string, object?>("system.memory.state", "cached"));
+    }
+
+    private static IEnumerable<Measurement<long>> DataVolume()
+    {
+        if (active?.Latest?.Disk is not { TotalBytes: { } total, FreeBytes: { } free } disk) yield break;
+        var mount = new KeyValuePair<string, object?>("system.filesystem.mountpoint", disk.Volume);
+        yield return new(Math.Max(0, total - free), mount, new("system.filesystem.state", "used"));
+        yield return new(free, mount, new("system.filesystem.state", "free"));
+    }
+
+    private static IEnumerable<Measurement<double>> Gpus(Func<GpuMetrics, double?> value)
+    {
+        var gpus = active?.Latest?.Gpus ?? [];
+        for (var i = 0; i < gpus.Count; i++)
+            if (value(gpus[i]) is { } v)
+                yield return new(v, new("hw.id", i.ToString(System.Globalization.CultureInfo.InvariantCulture)), new("hw.name", gpus[i].Name), new("hw.type", gpus[i].Kind));
+    }
+
+    private static IEnumerable<Measurement<long>> Gpus(Func<GpuMetrics, long?> value)
+    {
+        var gpus = active?.Latest?.Gpus ?? [];
+        for (var i = 0; i < gpus.Count; i++)
+            if (value(gpus[i]) is { } v)
+                yield return new(v, new("hw.id", i.ToString(System.Globalization.CultureInfo.InvariantCulture)), new("hw.name", gpus[i].Name), new("hw.type", gpus[i].Kind));
+    }
+
+    private static IEnumerable<Measurement<double>> Temperatures()
+    {
+        var latest = active?.Latest;
+        if (latest is null) yield break;
+        for (var i = 0; i < latest.Gpus.Count; i++)
+            if (latest.Gpus[i].TemperatureCelsius is { } celsius)
+                yield return new(celsius, new("hw.id", "gpu" + i.ToString(System.Globalization.CultureInfo.InvariantCulture)), new("hw.type", "gpu"));
+        foreach (var sensor in latest.Temperatures)
+            yield return new(sensor.Celsius, new("hw.id", sensor.Name), new("hw.type", "temperature"));
+    }
 
     /// <summary>The most recent sample (null before the first sample or when monitoring is disabled).</summary>
     public ResourceSnapshot? Latest

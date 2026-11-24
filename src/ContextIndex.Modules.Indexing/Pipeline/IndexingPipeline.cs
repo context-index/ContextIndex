@@ -46,6 +46,7 @@ public sealed class IndexingPipeline(
     public async Task ExecuteAsync(IndexRun run, CancellationToken cancellationToken)
     {
         var state = new RunState(run, progress);
+        ContextIndex.Core.Diagnostics.ProductMetrics.RunStarted(run.ProjectId, run.Trigger.ToString().ToLowerInvariant());
         try
         {
             var project = await projectsDb.Projects.Include(p => p.Folders)
@@ -127,6 +128,19 @@ public sealed class IndexingPipeline(
         finally
         {
             state.CompleteMetrics();
+            ContextIndex.Core.Diagnostics.ProductMetrics.RunFinished(run.ProjectId, run.Trigger.ToString().ToLowerInvariant(), run.Status.ToString().ToLowerInvariant(),
+                state.Elapsed.TotalSeconds,
+                new Dictionary<string, int>
+                {
+                    ["added"] = run.FilesAdded, ["changed"] = run.FilesChanged, ["renamed"] = run.FilesRenamed, ["unchanged"] = run.FilesUnchanged,
+                    ["deleted"] = run.FilesDeleted, ["failed"] = run.FilesFailed, ["skipped"] = run.FilesSkipped,
+                },
+                new Dictionary<string, double>
+                {
+                    ["scan"] = run.ScanMs / 1000.0, ["read"] = run.ReadMs / 1000.0, ["parse"] = run.ParseMs / 1000.0, ["store"] = run.StoreMs / 1000.0,
+                    ["corpus"] = run.CorpusMs / 1000.0, ["link"] = run.LinkMs / 1000.0, ["embed"] = run.EmbedMs / 1000.0,
+                },
+                run.ChunksEmbedded);
             try { await FlushDiagnosticsAsync(state, CancellationToken.None); }
             catch (Exception ex) { logger.LogWarning(ex, "Could not persist indexing diagnostics"); }
             progress.Report(state.Snapshot(run.Status == IndexRunStatus.Failed ? IndexPhases.Failed : IndexPhases.Completed));
@@ -303,6 +317,7 @@ public sealed class IndexingPipeline(
                 else if (existing is null) run.FilesAdded++;
                 else run.FilesChanged++;
                 run.ChunksWritten += write.Chunks.Count;
+                ContextIndex.Core.Diagnostics.ProductMetrics.ChunksWritten(project.Id, write.Chunks.Count);
                 run.EntitiesExtracted += write.Entities.Count;
                 run.RelationsExtracted += write.Relations.Count;
                 foreach (var corpus in analyzers.CorpusAnalyzersFor(descriptor))
@@ -574,6 +589,7 @@ public sealed class IndexingPipeline(
 
         public void FileDone()
         {
+            ContextIndex.Core.Diagnostics.ProductMetrics.FileProcessed(Run.ProjectId);
             // Sampling the working set costs microseconds; every 32 files is enough for the peak of a run.
             if (++filesProcessed % 32 == 0) peakWorkingSet = Math.Max(peakWorkingSet, Environment.WorkingSet);
         }
@@ -618,7 +634,7 @@ public sealed class IndexingPipeline(
         public void Diagnostic(Guid? sourceId, string? path, string stage, string? component, DiagnosticSeverity severity, string message,
             int? line = null, int attempts = 1)
         {
-            if (severity == DiagnosticSeverity.Error) ErrorCount++;
+            if (severity == DiagnosticSeverity.Error) { ErrorCount++; ContextIndex.Core.Diagnostics.ProductMetrics.IndexingError(stage); }
             totalDiagnostics++;
             if (totalDiagnostics > MaxDiagnosticsPerRun) return;
             pending.Add(new IndexDiagnostic

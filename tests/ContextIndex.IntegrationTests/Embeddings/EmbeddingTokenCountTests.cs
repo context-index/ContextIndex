@@ -116,11 +116,15 @@ public sealed class EmbeddingTokenCountTests
         Assert.Equal(texts.Sum(t => (long)EmbeddingText.EstimateTokens(t)), run.TokensEmbedded);
         Assert.Equal(run.TokensEmbedded, await StoredTokensAsync(env, run.Id));
 
+        // The service wraps every provider for its metrics; the wrapper passes the inner provider's count on (here: the estimate).
         var provider = await env.WithScopeAsync(sp => sp.GetRequiredService<IEmbeddingService>().GetProviderForProjectAsync("tokens", Ct));
-        Assert.IsNotAssignableFrom<ITokenCountingEmbeddingProvider>(provider);
-        var call = await EmbeddingIndexer.EmbedBatchAsync(provider!, ["abcdefgh", "abc"], Ct);
-        Assert.Equal((EmbeddingTokenSource.Estimate, 2L + 1), (call.TokenSource, call.Tokens));
-        Assert.Equal(2, call.Vectors.Count);
+        Assert.IsNotAssignableFrom<ITokenCountingEmbeddingProvider>(MeteredEmbeddingProvider.Unwrap(provider));
+        foreach (var candidate in new[] { provider!, MeteredEmbeddingProvider.Unwrap(provider)! })
+        {
+            var call = await EmbeddingIndexer.EmbedBatchAsync(candidate, ["abcdefgh", "abc"], Ct);
+            Assert.Equal((EmbeddingTokenSource.Estimate, 2L + 1), (call.TokenSource, call.Tokens));
+            Assert.Equal(2, call.Vectors.Count);
+        }
     }
 
     /// <summary>Creates project <c>tokens</c> with short and long documents.</summary>
