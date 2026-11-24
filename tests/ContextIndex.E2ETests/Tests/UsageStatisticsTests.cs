@@ -63,6 +63,9 @@ public sealed class UsageStatisticsTests(SeededServerFixture fixture, Playwright
         await Expect(Page.Locator("[data-testid=usage-send-now-hint]")).ToContainTextAsync("needs a receiver");
         await Expect(Page.Locator("[data-testid=usage-preview] code")).ToContainTextAsync("\"schema\": 2");
         await Expect(Page.Locator("[data-testid=usage-preview] code")).ToContainTextAsync("\"page:/admin/settings\"");
+        // The placement setting of the installed chat models, as counts per class (no model names).
+        await Expect(Page.Locator("[data-testid=usage-preview] code")).ToContainTextAsync("\"chatModelPlacements\"");
+        await Expect(Page.Locator("[data-testid=usage-preview] code")).ToContainTextAsync("\"pinned-gpu\": 0");
         await Expect(Page.Locator("[data-testid=usage-feature-usage]")).ToBeCheckedAsync();
         await Expect(Page.Locator("[data-testid=usage-chain]")).ToHaveAttributeAsync("data-verified", "true");
 

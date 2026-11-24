@@ -186,6 +186,8 @@ public sealed record ModelRuntimeEvent
     public int? LoadMs { get; init; }
     /// <summary>The instance the event is about (null: the whole model).</summary>
     public string? InstanceId { get; init; }
+    /// <summary>A successful load of the whole model: its placement as classes (outcome, choice, needed memory, fit across GPUs).</summary>
+    public ModelLoadSignal? Signal { get; init; }
 }
 
 /// <summary>The live state of one instance of a model (its own device, slots, memory and events).</summary>

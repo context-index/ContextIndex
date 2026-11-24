@@ -581,6 +581,9 @@ public sealed partial class ChatModelRuntime
                     continue;
                 }
                 var ms = (int)watch.ElapsedMilliseconds;
+                var signal = ModelLoadSignals.Classify(loadedPlacements,
+                    resolved.FromPlugin ? ModelPlacementChoices.Plugin : ModelPlacementChoices.Of(current.Runtime.For(state.Key) with { PlacementStrategy = null }),
+                    current.GpuLayers, resolved.Shape, slots, resolved.Budgets);
                 var detail = (loadedPlacements.Count == 1 ? Describe(loadedPlacements[0])
                                  : string.Join("; ", loadedPlacements.Select(p => $"instance {p.InstanceId}: {Describe(p)}")))
                              + (resolved.FromPlugin ? $"; placement {resolved.StrategyName ?? resolved.StrategyId}" : "") + $"; load {ms} ms";
@@ -616,7 +619,7 @@ public sealed partial class ChatModelRuntime
                     state.Instances.AddRange(instances);
                     state.Memory = Sum(state.Instances.Select(i => i.Memory!).ToList(), slots) with { SlotBytes = estimate.SlotBytes };
                     state.LastLoadMs = ms;
-                    RecordLocked(state, new ModelRuntimeEvent { At = now, Kind = kind, Actor = actor, Reason = reason, Detail = detail, LoadMs = ms });
+                    RecordLocked(state, new ModelRuntimeEvent { At = now, Kind = kind, Actor = actor, Reason = reason, Detail = detail, LoadMs = ms, Signal = signal });
                     if (state.Instances.Count > 1)
                         foreach (var instance in state.Instances)
                             RecordInstanceLocked(instance, new ModelRuntimeEvent
@@ -807,10 +810,10 @@ public sealed partial class ChatModelRuntime
             others = models.Values.Where(m => !ReferenceEquals(m, state) && m.Resident is not null && m.Loaded)
                 .SelectMany(m => m.Instances.Where(i => i.Loaded).Select(i => new PlacementCurrentInstance(m.Key, i.Id, i.Target.ToSdk(), i.Memory?.RamBytes ?? 0, VramOf(i))))
                 .ToList();
-        return await placements.ResolveAsync(new PlacementInput
+        return (await placements.ResolveAsync(new PlacementInput
         {
             Model = state.Model, Settings = current, Shape = shape, Slots = slots, Devices = devices, Current = others, ForceAutomatic = forceAutomatic,
-        }, cancellationToken);
+        }, cancellationToken)) with { Budgets = devices, Shape = shape };
     }
 
     /// <summary>A plugin fallback or an unusable pinned GPU: in the model's events, the log and the audit log (the card shows the reason).</summary>

@@ -478,6 +478,9 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(m => m.Schedule).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.ScheduleLength);
             e.Property(m => m.ForModel).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.ModelLength);
             e.Property(m => m.InstanceId).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.InstanceLength);
+            e.Property(m => m.LoadOutcome).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.ClassLength);
+            e.Property(m => m.LoadChoice).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.ClassLength);
+            e.Property(m => m.LoadGpuFit).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.ClassLength);
             e.HasIndex(m => m.At);
             e.HasIndex(m => new { m.Model, m.At });
             e.HasIndex(m => new { m.Kind, m.At });
