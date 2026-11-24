@@ -13,6 +13,9 @@ namespace ContextIndex.E2ETests.Tests;
 public sealed class MotionTests(AssistantServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<AssistantServerFixture>(fixture, playwright), IClassFixture<AssistantServerFixture>
 {
+    /// <summary>These tests check the full animations (and emulate reduced motion where they check the reduced versions).</summary>
+    protected override ReducedMotion Motion => ReducedMotion.NoPreference;
+
     private static string? Screenshots => Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } directory ? directory : null;
 
     private static readonly string[] Ids = ["A1", "A2", "A3", "A4", "A5", "A6", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9"];
@@ -231,23 +234,18 @@ public sealed class MotionTests(AssistantServerFixture fixture, PlaywrightFixtur
         await Page.GotoAsync("/account/login");
         await Page.Locator("#userName").FillAsync(AppServer.AdminUser);
         await Page.Locator("#password").FillAsync("not-the-password");
-        // The post goes to a hidden frame, so this page stays and shows what the user sees until the next page arrives.
-        await Page.EvaluateAsync("""
-            () => {
-                const sink = document.createElement('iframe');
-                sink.name = 'ci-test-sink';
-                sink.hidden = true;
-                document.body.append(sink);
-                document.querySelector('.ci-auth-card form').target = 'ci-test-sink';
-            }
-            """);
+        // The post is answered with 204 No Content, so the browser stays on this page and shows what the user sees until the next page
+        // arrives. (A hidden frame as the form's target raced: when its response arrived before the next navigation, the sign-in page's
+        // frame-ancestors 'none' blocked it and the browser reported an error.)
+        await Page.RouteAsync("**/account/login", route => route.Request.Method == "POST" ? route.FulfillAsync(new() { Status = 204 }) : route.ContinueAsync());
         var submit = Page.Locator(".ci-auth-card form button[type=submit]").First;
         await Expect(submit).Not.ToHaveAttributeAsync("aria-busy", "true");
         await submit.ClickAsync();
         await Expect(submit).ToHaveAttributeAsync("aria-busy", "true");
         await Expect(submit.Locator("[data-motion=frame-sweep]")).ToBeAttachedAsync();
         Assert.Contains("is-mono", await submit.Locator("[data-motion=frame-sweep]").GetAttributeAsync("class"));
-        // A real submission: the next page has a fresh, idle button.
+        // The next page has a fresh, idle button.
+        await Page.UnrouteAllAsync();
         await Page.GotoAsync("/account/login");
         await Expect(Page.Locator(".ci-auth-card form button[type=submit]").First).Not.ToHaveAttributeAsync("aria-busy", "true");
     }

@@ -167,9 +167,7 @@ public sealed class ChatConsentTests(AssistantServerFixture fixture, PlaywrightF
     {
         await Page.SetViewportSizeAsync(1280, 900);
         await StartGeneralAsync();
-        await Page.GetByTestId("language-picker-trigger").ClickAsync();
-        await Page.GetByTestId("language-option-ar").ClickAsync();
-        await WaitForInteractiveAsync();
+        await SwitchLanguageAsync("ar");
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
         await AskAsync("أعطني قائمة بمشاريعي");
         await Expect(Card).ToHaveAttributeAsync("data-state", "pending");
