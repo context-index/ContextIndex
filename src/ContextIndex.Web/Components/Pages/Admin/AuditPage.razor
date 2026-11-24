@@ -38,8 +38,8 @@
                 }
             </Select>
             <TextField Immediate="true" @bind-Value="targetFilter" Label="@L["Target"]" MaxLength="200" />
-            <TextField Type="date" Immediate="true" @bind-Value="fromFilter" Label="@L["From"]" HelperText="@L["AuditDatesUtc"]" Id="audit-from" />
-            <TextField Type="date" Immediate="true" @bind-Value="toFilter" Label="@L["To"]" Id="audit-to" />
+            <TextField Type="date" Immediate="true" @bind-Value="fromFilter" Label="@L["FromDate"]" HelperText="@L["AuditDatesUtc"]" Id="audit-from" />
+            <TextField Type="date" Immediate="true" @bind-Value="toFilter" Label="@L["ToDate"]" Id="audit-to" />
             <Checkbox Switch="true" @bind-Value="failuresOnly" Label="@L["FailuresOnly"]" />
             <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Filter">@L["ApplyFilters"]</Button>
         </form>

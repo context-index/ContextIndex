@@ -171,7 +171,7 @@
   <data name="Create_the_connection_profile_b220cf02" xml:space="preserve"><value>Bir bağlayıcı türünün bağlantı profilini oluştur (zaten varsa 409: tür başına tek profil).</value></data>
   <data name="Created_d70b9e24" xml:space="preserve"><value>Oluşturuldu</value></data>
   <data name="Cross_project_map_projects_5e19479a" xml:space="preserve"><value>Projeler arası harita: projeler, veritabanları, proje bağlantıları ve çözümlenmiş projeler arası ilişkiler.</value></data>
-  <data name="Current_host_process_container_2709ff07" xml:space="preserve"><value>Ana bilgisayar, işlem, konteyner, GPU, disk, ağ ve sensör kaynaklarının güncel durumu.</value></data>
+  <data name="Current_host_process_container_2709ff07" xml:space="preserve"><value>Ana bilgisayar, işlem, kapsayıcı, GPU, disk, ağ ve sensör kaynaklarının güncel durumu.</value></data>
   <data name="Data_access_0ea0a945" xml:space="preserve"><value>Veri erişimi</value></data>
   <data name="Database_change_420dc166" xml:space="preserve"><value>Veritabanı değişikliği</value></data>
   <data name="Database_connections_effective_pool_9822d444" xml:space="preserve"><value>Veritabanı bağlantıları: geçerli havuz ayarları (parolalar asla gösterilmez), kullanımdaki bağlantılar, sunucunun sınırları ve en kötü durumdaki bağlantı bütçesi.</value></data>
@@ -297,7 +297,7 @@
   <data name="HTTP_endpoints_a36187ed" xml:space="preserve"><value>HTTP uç noktaları</value></data>
   <data name="HTTP_or_stdio_23e2d0e6" xml:space="preserve"><value>HTTP veya stdio</value></data>
   <data name="HTTP_status_code_675a568f" xml:space="preserve"><value>HTTP durum kodu</value></data>
-  <data name="Helpful_63c432db" xml:space="preserve"><value>Faydalı</value></data>
+  <data name="Helpful_63c432db" xml:space="preserve"><value>Yararlı</value></data>
   <data name="How_a_folder_is_d3b42e26" xml:space="preserve"><value>Bir klasörün nasıl okunacağı.</value></data>
   <data name="How_many_seconds_of_10c26ef4" xml:space="preserve"><value>Döndürülecek bellek içi örneklerin kaç saniyelik olacağı (1-900).</value></data>
   <data name="How_results_are_found_77fe85d0" xml:space="preserve"><value>Sonuçların nasıl bulunacağı.</value></data>
@@ -406,7 +406,7 @@
   <data name="No_Content_4e47ec92" xml:space="preserve"><value>İçerik Yok</value></data>
   <data name="Node_ids_to_expand_2c043493" xml:space="preserve"><value>Genişletilecek düğüm kimlikleri (tekrarlayın): dizinler ve gruplar, dosyalar, varlıklar (knowledge: tek yön için out: veya in: öneki), projeler (p:{id}). En fazla 40.</value></data>
   <data name="Not_Found_0019dfc4" xml:space="preserve"><value>Bulunamadı</value></data>
-  <data name="Not_helpful_3c4ebf31" xml:space="preserve"><value>Faydalı değil</value></data>
+  <data name="Not_helpful_3c4ebf31" xml:space="preserve"><value>Yararlı değil</value></data>
   <data name="Not_sent_quiet_hours_c0399989" xml:space="preserve"><value>Gönderilmedi (sessiz saatler, devre dışı kanal)</value></data>
   <data name="Not_signed_in_or_027c1505" xml:space="preserve"><value>Oturum açılmamış veya API anahtarı bilinmiyor, iptal edilmiş ya da süresi dolmuş</value></data>
   <data name="Notification_administration_619f097a" xml:space="preserve"><value>Bildirim yönetimi</value></data>
@@ -502,7 +502,7 @@
   <data name="Projects_and_the_relations_03a9d5d5" xml:space="preserve"><value>Projeler ve aralarındaki ilişkiler.</value></data>
   <data name="Provider_id_onnx_ollama_4ac407da" xml:space="preserve"><value>Sağlayıcı kimliği: "onnx", "ollama", "openai-compatible" veya bir eklenti sağlayıcı kimliği.</value></data>
   <data name="Provider_specific_model_name_2310665c" xml:space="preserve"><value>Sağlayıcıya özgü model adı (ör. "multilingual-e5-small", "bge-m3").</value></data>
-  <data name="Queue_a_failed_or_6d28d056" xml:space="preserve"><value>Başarısız veya bastırılmış bir teslimi yeniden kuyruğa al (denetim kaydına alınır).</value></data>
+  <data name="Queue_a_failed_or_6d28d056" xml:space="preserve"><value>Başarısız veya engellenmiş bir teslimi yeniden kuyruğa al (denetim kaydına alınır).</value></data>
   <data name="Queue_a_run_that_8503374f" xml:space="preserve"><value>Bir çalışmanın başarısız dosyalarını yeniden deneyen bir çalışmayı kuyruğa al (proje bakımcıları).</value></data>
   <data name="Queue_an_indexing_run_37c37a2f" xml:space="preserve"><value>Yeni eklenen veya kaldırılan eklenti analizcilerinin dosyalarının yeniden analiz edilmesi için her proje adına bir dizinleme çalışması kuyruğa al.</value></data>
   <data name="Queue_an_indexing_run_55bfb24f" xml:space="preserve"><value>Bir dizinleme çalışması kuyruğa al.</value></data>
@@ -510,7 +510,7 @@
   <data name="Quiet_hours_minutes_after_fb0b66f9" xml:space="preserve"><value>Sessiz saatler (gece yarısından sonraki dakikalar, saat dilimi) ve iletilerin dili.</value></data>
   <data name="Qwen_instruct_models_fd36d41d" xml:space="preserve"><value>Qwen instruct modelleri</value></data>
   <data name="Range_0_to_1_a7935811" xml:space="preserve"><value>Aralık: {0} ile {1} arası.</value></data>
-  <data name="Rate_an_answer_as_da326487" xml:space="preserve"><value>Bir yanıtı faydalı ('up') veya faydalı değil ('down') olarak derecelendir; boş değer derecelendirmeyi kaldırır.</value></data>
+  <data name="Rate_an_answer_as_da326487" xml:space="preserve"><value>Bir yanıtı yararlı ('up') veya yararlı değil ('down') olarak derecelendir; boş değer derecelendirmeyi kaldırır.</value></data>
   <data name="Rate_limit_reached_see_310f949f" xml:space="preserve"><value>Hız sınırına ulaşıldı (bkz. Retry-After)</value></data>
   <data name="Re_read_every_file_e1b95c20" xml:space="preserve"><value>Yalnızca değişenleri değil, tüm dosyaları yeniden oku.</value></data>
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Eklentiler dizinini yeniden tara, yüklenmemiş onaylı eklentileri etkinleştir ve onayı olmayan eklentileri devre dışı bırak.</value></data>
@@ -590,7 +590,7 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Request_channels_to_include_4611356a" xml:space="preserve"><value>Dahil edilecek istek kanalları (tekrarlayın).</value></data>
   <data name="Requires_confirmed_true_and_6cbcdc3c" xml:space="preserve"><value>confirmed=true ve proje adıyla aynı bir confirmProjectName gerektirir. Özgün veritabanı yenisi doğrulanana kadar etkin kalır, geçiş atomiktir, hatalarda değişiklikler geri alınır ve özgün veritabanı asla otomatik olarak silinmez.</value></data>
   <data name="Resolve_a_catalog_id_c50180ac" xml:space="preserve"><value>Bir katalog kimliğini, depo dosyasını veya Hugging Face bağlantısını sabitlenmiş commit, boyut, SHA-256 ve lisans bilgisine çözümle (lisans kabulünden önce gösterilir).</value></data>
-  <data name="Resource_time_series_raw_0e0f8459" xml:space="preserve"><value>Kaynak zaman serileri: 1 saate kadar ham örnekler (bellekte), 2 güne kadar dakikalık kovalar, 60 güne kadar saatlik özetler, daha eskisi için günlük özetler (aralık 1h/24h/7d/30d/90d/1y veya from/to).</value></data>
+  <data name="Resource_time_series_raw_0e0f8459" xml:space="preserve"><value>Kaynak zaman serileri: 1 saate kadar ham örnekler (bellekte), 2 güne kadar dakikalık dilimler, 60 güne kadar saatlik özetler, daha eskisi için günlük özetler (aralık 1h/24h/7d/30d/90d/1y veya from/to).</value></data>
   <data name="Result_page_starting_at_2b2f3a5b" xml:space="preserve"><value>Sonuç sayfası (1 ile başlar).</value></data>
   <data name="Results_per_page_default_86e1b32a" xml:space="preserve"><value>Sayfa başına sonuç sayısı (varsayılan 10, varsayılan ayarlarla en fazla 50). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.</value></data>
   <data name="Retry_GPU_forget_a_b27101aa" xml:space="preserve"><value>GPU'yu yeniden dene: hatırlanan bir GPU hatasını unut (başarısız başlatma, başarısız veya daha yavaş öz test, kaybolan cihaz) ve Vulkan cihazlarını yeniden yokla; bir sonraki model yüklemesi yeniden planlanır (denetim kaydına alınır).</value></data>
@@ -623,7 +623,7 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Set_the_database_provider_3618e2ac" xml:space="preserve"><value>Yeni projelerin veritabanı sağlayıcısını ayarla (sqlite, postgresql veya uyumluluk modunda shared).</value></data>
   <data name="Set_the_personal_webhook_4196bd31" xml:space="preserve"><value>Kişisel webhook'u ayarla (yalnızca bir yönetici kişisel webhook'lara izin veriyorsa).</value></data>
   <data name="Several_projects_a030b6c1" xml:space="preserve"><value>Birden fazla proje</value></data>
-  <data name="Shared_runtime_running_and_2939ffd1" xml:space="preserve"><value>Paylaşılan çalışma zamanı: çalışan ve kuyruktaki üretimler, yüklü model, yerel (native) kütüphane, sağlayıcı başına son işlem hızı ve hatalar.</value></data>
+  <data name="Shared_runtime_running_and_2939ffd1" xml:space="preserve"><value>Paylaşılan çalışma zamanı: çalışan ve kuyruktaki üretimler, yüklü model, yerel (native) kitaplık, sağlayıcı başına son işlem hızı ve hatalar.</value></data>
   <data name="Short_unique_per_project_47bf99ed" xml:space="preserve"><value>Belge yollarında kullanılan kısa, (proje içinde) benzersiz slug, ör. "docs" veya "backend".</value></data>
   <data name="Show_the_fingerprint_of_5bd740b7" xml:space="preserve"><value>Bir anahtarın parmak izini göster</value></data>
   <data name="Six_levels_6fcff542" xml:space="preserve"><value>Altı düzey</value></data>
@@ -717,7 +717,7 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Unload_when_idle_723f2b38" xml:space="preserve"><value>Boştayken kaldır</value></data>
   <data name="Update_a_client_s_92751252" xml:space="preserve"><value>Bir istemcinin görünen adını ve yönlendirme URI'lerini güncelle.</value></data>
   <data name="Update_a_project_settings_f47924d4" xml:space="preserve"><value>Bir projeyi güncelle (ayarlar, klasörler, bağlantılar).</value></data>
-  <data name="Usage_and_resource_budgets_13f0e412" xml:space="preserve"><value>Geçerli kullanım ve kaynak bütçeleri (dizinleme eşzamanlılığı ve CPU/bellek bütçeleri, embedding işçileri, hız sınırları, yanıt boyutları).</value></data>
+  <data name="Usage_and_resource_budgets_13f0e412" xml:space="preserve"><value>Geçerli kullanım ve kaynak bütçeleri (dizinleme eşzamanlılığı ve CPU/bellek bütçeleri, embedding çalışanları, hız sınırları, yanıt boyutları).</value></data>
   <data name="User_b512d97e" xml:space="preserve"><value>Kullanıcı</value></data>
   <data name="User_id_29e0fd90" xml:space="preserve"><value>Kullanıcı kimliği.</value></data>
   <data name="User_key_or_client_cf429c8d" xml:space="preserve"><value>Kullanıcı, anahtar veya istemci</value></data>
@@ -766,12 +766,12 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="the_server_limit_1f01fda2" xml:space="preserve"><value>sunucu sınırı</value></data>
   <data name="Usage_statistics_on_or_2319e047" xml:space="preserve"><value>Kullanım istatistikleri: açık veya kapalı, alıcı, bekleyen ve gönderilen saatlik dilimler, zincir denetimi ve son gönderim.</value></data>
   <data name="The_next_report_exactly_efc17ee8" xml:space="preserve"><value>Sonraki rapor, gönderileceği haliyle: yalnızca sayaçlar, sınıflar ve katalog kimlikleri (ad, yol, sorgu veya istem yok).</value></data>
-  <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>Kullanım istatistiklerini aç veya kapat (denetlenir). Kapalı, toplamayı ve göndermeyi hemen durdurur.</value></data>
-  <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Bekleyen dilimleri şimdi gönder (denetlenir). usage-statistics-disabled veya usage-statistics-no-endpoint koduyla 409.</value></data>
-  <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Yerel kullanım istatistiklerini sil (gönderilmiş ve gönderilmemiş dilimler) ve yeni bir zincir başlat (denetlenir).</value></data>
+  <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>Kullanım istatistiklerini aç veya kapat (denetim kaydına alınır). Kapalı, toplamayı ve göndermeyi hemen durdurur.</value></data>
+  <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Bekleyen dilimleri şimdi gönder (denetim kaydına alınır). usage-statistics-disabled veya usage-statistics-no-endpoint koduyla 409.</value></data>
+  <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Yerel kullanım istatistiklerini sil (gönderilmiş ve gönderilmemiş dilimler) ve yeni bir zincir başlat (denetim kaydına alınır).</value></data>
   <data name="Basic_statistics_only_62ec686c" xml:space="preserve"><value>Yalnızca temel istatistikler</value></data>
   <data name="Include_feature_usage_7612a4c2" xml:space="preserve"><value>Özellik kullanımını dahil et</value></data>
-  <data name="Include_feature_usage_in_c7ce3c1f" xml:space="preserve"><value>Özellik kullanımını raporlara dahil et veya etme (denetlenir; varsayılan olarak açık). Kapalıyken özellik kullanımı sayımları hemen silinir; temel istatistikler sürer.</value></data>
+  <data name="Include_feature_usage_in_c7ce3c1f" xml:space="preserve"><value>Özellik kullanımını raporlara dahil et veya etme (denetim kaydına alınır; varsayılan olarak açık). Kapalıyken özellik kullanımı sayımları hemen silinir; temel istatistikler sürer.</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>Devre dışı</value></data>
   <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>Tek bir proje yapılandırması (klasör yolları yalnızca çağıran projeyi yönetebiliyorsa); oluşturulan bir projenin Location değeri.</value></data>
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>Location başlığı GET /api/v1/monitoring/indexing/runs/{runId} adresini gösterir: çalışmanın durumu, süreleri ve canlı ilerlemesi.</value></data>
@@ -828,8 +828,8 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Whole_files_of_a_faab28f4" xml:space="preserve"><value>Bir haftanın dosyalarının tamamı</value></data>
   <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Denetim günlüğü (en yeni önce); aktör, eylem, alan, kanal, hedef ve zamana göre filtrelenebilir.</value></data>
   <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor, target: metnin bir parçası (büyük/küçük harf duyarsız; actor ayrıca kullanıcı kimliğiyle tam eşleşir); action: katalogdaki bir eylem (yeniden adlandırmadan önceki adıyla kaydedilmiş kayıtları da bulur) ya da bir adın parçası; area: user, project, chat, ...; channel: ui|api|mcp|cli|system; from/to: UTC (to hariç); failuresOnly=true. X-Total-Count eşleşme sayısını içerir.</value></data>
-  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Denetim günlüğünü GET /admin/audit filtreleriyle CSV (varsayılan) veya JSON olarak dışa aktarır (en yeni önce, en fazla 100.000 kayıt; denetlenir).</value></data>
-  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: 0 (varsayılan) denetim kayıtlarını süresiz saklar. Otomatik silmeyi açmak veya süresini kısaltmak ikinci onay olan confirmAuditCleanup=true gerektirir (olmadan: AuditRetentionDays için 400); değişiklik ve her temizlik denetlenir.</value></data>
+  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Denetim günlüğünü GET /admin/audit filtreleriyle CSV (varsayılan) veya JSON olarak dışa aktar (en yeni önce, en fazla 100.000 kayıt; denetim kaydına alınır).</value></data>
+  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: 0 (varsayılan) denetim kayıtlarını süresiz saklar. Otomatik silmeyi açmak veya süresini kısaltmak ikinci onay olan confirmAuditCleanup=true gerektirir (olmadan: AuditRetentionDays için 400); değişiklik ve her temizlik denetim kaydına alınır.</value></data>
   <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>Yalnızca aktörü bu metni içeren veya kullanıcı kimliği bu değer olan kayıtlar.</value></data>
   <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>Katalogdaki bir eylem (yeniden adlandırmadan önceki adı da) veya bir eylem adının parçası.</value></data>
   <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>Bir alanın tüm eylemleri (user, project, chat, ...).</value></data>

@@ -115,7 +115,7 @@
   <data name="Built_in_embedding_model_89f31910" xml:space="preserve"><value>Zu verwendendes integriertes Embedding-Modell (Katalog-ID); sein vordefiniertes Profil wird angelegt, wenn es noch kein Profil verwendet.</value></data>
   <data name="Built_in_embedding_model_eb8387d2" xml:space="preserve"><value>ID des integrierten Embedding-Modells (Katalog-ID aus GET /api/v1/admin/models).</value></data>
   <data name="Built_in_embedding_models_0e7b4340" xml:space="preserve"><value>Integrierte Embedding-Modelle und ihr Download-Status.</value></data>
-  <data name="By_default_verified_and_ccd7f30b" xml:space="preserve"><value>Standardmässig werden bestätigte und dokumentierte Fakten verwendet; minimumCertainty=verified|documented|inferred (oder includeInferred=true) ändert das. branch, approvedOnly und committedOnly filtern Fakten nach ihren Belegdokumenten: Ein Fakt zählt, wenn mindestens ein Belegdokument den Filter besteht, und nur passende Belege werden zurückgegeben. Belegstellen enthalten scope (local/approved), branch, commit und uncommitted; Ergebnisse, die nur durch nicht committete oder lokale Belege gestützt sind, werden als uncommittedOnly / localOnly gekennzeichnet.</value></data>
+  <data name="By_default_verified_and_ccd7f30b" xml:space="preserve"><value>Standardmässig werden verifizierte und dokumentierte Fakten verwendet; minimumCertainty=verified|documented|inferred (oder includeInferred=true) ändert das. branch, approvedOnly und committedOnly filtern Fakten nach ihren Belegdokumenten: Ein Fakt zählt, wenn mindestens ein Belegdokument den Filter besteht, und nur passende Belege werden zurückgegeben. Belegstellen enthalten scope (local/approved), branch, commit und uncommitted; Ergebnisse, die nur durch nicht committete oder lokale Belege gestützt sind, werden als uncommittedOnly / localOnly gekennzeichnet.</value></data>
   <data name="CPU_db9a4c7d" xml:space="preserve"><value>CPU</value></data>
   <data name="CPU_only_978da783" xml:space="preserve"><value>Nur CPU</value></data>
   <data name="CSRF_protection_of_the_25ff721c" xml:space="preserve"><value>CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt).</value></data>
@@ -149,17 +149,17 @@
   <data name="Classes_and_interfaces_08cc35fb" xml:space="preserve"><value>Klassen und Interfaces</value></data>
   <data name="Client_name_b6626cd7" xml:space="preserve"><value>Client-Name</value></data>
   <data name="Code_repository_on_the_bfb7075d" xml:space="preserve"><value>Code-Repository auf dem Branch main, mit der Dokumentation verknüpft</value></data>
-  <data name="Command_line_c925a118" xml:space="preserve"><value>Befehlszeile</value></data>
+  <data name="Command_line_c925a118" xml:space="preserve"><value>Kommandozeile</value></data>
   <data name="Common_values_dca21555" xml:space="preserve"><value>Übliche Werte:</value></data>
   <data name="Compact_live_resource_indicator_5b117214" xml:space="preserve"><value>Kompakte Live-Ressourcenanzeige (CPU, RAM, GPU falls verfügbar) für die Navigationsleiste.</value></data>
-  <data name="Components_grouped_by_project_f16f7dc3" xml:space="preserve"><value>Komponenten, gruppiert nach Projekt und Modul (oberster Ordner), mit Rollen, die bestätigt (aufgelöster Framework-Basistyp), dokumentiert oder abgeleitet (Namenskonvention) sind, und der Kommunikation zwischen ihnen, zusammengefasst aus den Beziehungen ihrer Mitglieder. crossBoundary markiert Kanten zwischen Modulen oder Projekten. Grosse Module werden eingeklappt (per ID aufklappen). Begrenzt: depth, maxNodes und maxEdges werden durch die Graph-Grenzen des Servers gedeckelt; completeness meldet Kürzungen, ausgelassene Knoten und Kanten, Scan-Grenzen, unaufgelöste Verweise, ausgeschlossene abgeleitete Beziehungen und Zyklen. Knoten haben stabile, projektqualifizierte IDs (Entitäten verschiedener Projekte werden nie zusammengeführt); übergib Knoten-IDs in expand, um bei Bedarf mehr nachzuladen. Kanten fassen Beziehungen zusammen (count) und tragen ihren stärksten Beleg (Dokument, Zeilen, Sicherheit, Auflösung, Herkunft). Projekte, deren Datenbank fehlschlägt, stehen in failedProjects (Teilergebnis).</value></data>
+  <data name="Components_grouped_by_project_f16f7dc3" xml:space="preserve"><value>Komponenten, gruppiert nach Projekt und Modul (oberster Ordner), mit Rollen, die verifiziert (aufgelöster Framework-Basistyp), dokumentiert oder abgeleitet (Namenskonvention) sind, und der Kommunikation zwischen ihnen, zusammengefasst aus den Beziehungen ihrer Mitglieder. crossBoundary markiert Kanten zwischen Modulen oder Projekten. Grosse Module werden eingeklappt (per ID aufklappen). Begrenzt: depth, maxNodes und maxEdges werden durch die Graph-Grenzen des Servers gedeckelt; completeness meldet Kürzungen, ausgelassene Knoten und Kanten, Scan-Grenzen, unaufgelöste Verweise, ausgeschlossene abgeleitete Beziehungen und Zyklen. Knoten haben stabile, projektqualifizierte IDs (Entitäten verschiedener Projekte werden nie zusammengeführt); übergib Knoten-IDs in expand, um bei Bedarf mehr nachzuladen. Kanten fassen Beziehungen zusammen (count) und tragen ihren stärksten Beleg (Dokument, Zeilen, Sicherheit, Auflösung, Herkunft). Projekte, deren Datenbank fehlschlägt, stehen in failedProjects (Teilergebnis).</value></data>
   <data name="Compute_the_SHA_256_d8ee8ef5" xml:space="preserve"><value>Den SHA-256 eines installierten Modells berechnen; eine manuell kopierte Katalogdatei wird so zu einer geprüften Installation.</value></data>
   <data name="Compute_the_fingerprint_and_f49819a3" xml:space="preserve"><value>Fingerabdruck und Algorithmus eines öffentlichen Herausgeberschlüssels berechnen, bevor du ihm vertraust.</value></data>
   <data name="Confirm_with_the_project_fefcd279" xml:space="preserve"><value>Mit dem Projektnamen bestätigen</value></data>
   <data name="Conflict_014659ab" xml:space="preserve"><value>Konflikt</value></data>
   <data name="Connector_type_43d07ec5" xml:space="preserve"><value>Konnektortyp.</value></data>
   <data name="Connector_types_with_their_890a42d8" xml:space="preserve"><value>Konnektortypen mit ihrem jeweils einzigen Verbindungsprofil (Passwörter werden nie zurückgegeben).</value></data>
-  <data name="Consolidated_table_view_details_acbcc8b8" xml:space="preserve"><value>Zusammengeführte Details einer Tabelle/View.</value></data>
+  <data name="Consolidated_table_view_details_acbcc8b8" xml:space="preserve"><value>Zusammengeführte Details einer Tabelle/Sicht.</value></data>
   <data name="ContextIndex_processes_that_connect_7aa04df2" xml:space="preserve"><value>ContextIndex-Prozesse, die sich mit denselben Servern verbinden (Web-Hosts, CLI-Befehle im Hintergrund, stdio-MCP-Server); jeder hat eigene Pools.</value></data>
   <data name="Conversation_id_94b9d68a" xml:space="preserve"><value>Unterhaltungs-ID.</value></data>
   <data name="Copy_the_data_to_f034b899" xml:space="preserve"><value>Die Daten nach PostgreSQL kopieren</value></data>
@@ -187,7 +187,7 @@
   <data name="Default_mode_hybrid_10_e94fbc31" xml:space="preserve"><value>Standardmodus hybrid, 10 Ergebnisse pro Seite (max. 50). Jedes Projekt wird einzeln autorisiert und in seiner eigenen Datenbank (SQLite oder PostgreSQL) durchsucht; die Rankings verschiedener Datenbanken werden zusammengeführt, ohne inkompatible Scores zu vergleichen. Ergebnisse enthalten Projekt, Speicher, Zitat, Pfad, Zeilenbereich und einen kompakten Auszug; den Volltext holst du über /documents. failedProjects listet Projekte, deren Datenbank nicht durchsucht werden konnte (Teilergebnis). collapseDuplicates=true führt identische Passagen verschiedener Projekte zusammen.</value></data>
   <data name="Defaults_610b7468" xml:space="preserve"><value>Standardwerte</value></data>
   <data name="Defaults_stored_secrets_are_9ecc6314" xml:space="preserve"><value>Standardwerte (gespeicherte Geheimnisse bleiben erhalten)</value></data>
-  <data name="Delete_a_client_and_34295bac" xml:space="preserve"><value>Einen Client löschen und seine Einwilligungen und Tokens widerrufen.</value></data>
+  <data name="Delete_a_client_and_34295bac" xml:space="preserve"><value>Einen Client löschen und seine Zustimmungen und Tokens widerrufen.</value></data>
   <data name="Delete_a_conversation_with_432e2dcb" xml:space="preserve"><value>Eine Unterhaltung mit allen Nachrichten löschen.</value></data>
   <data name="Delete_a_project_and_1d03872e" xml:space="preserve"><value>Ein Projekt und seine Indexdaten löschen (Quelldateien werden nie angetastet).</value></data>
   <data name="Delete_a_reference_query_6f853ec2" xml:space="preserve"><value>Eine Referenzanfrage löschen.</value></data>
@@ -387,7 +387,7 @@
   <data name="Methods_and_functions_72be3156" xml:space="preserve"><value>Methoden und Funktionen</value></data>
   <data name="Metrics_to_return_repeat_748afa33" xml:space="preserve"><value>Zurückzugebende Metriken (wiederholbar), zum Beispiel host.cpu.percent, process.cpu.percent, host.memory.used_percent.</value></data>
   <data name="Microsoft_Teams_channel_warnings_3fcd3441" xml:space="preserve"><value>Microsoft-Teams-Kanal, Warnungen und Fehler</value></data>
-  <data name="Minimum_log_level_3db95fba" xml:space="preserve"><value>Minimales Log-Level.</value></data>
+  <data name="Minimum_log_level_3db95fba" xml:space="preserve"><value>Minimale Protokollstufe.</value></data>
   <data name="Minimum_severity_of_the_3354221a" xml:space="preserve"><value>Minimaler Schweregrad der zurückzugebenden Diagnosen.</value></data>
   <data name="Model_revision_version_marker_852a1cad" xml:space="preserve"><value>Revisions-/Versionsmarker des Modells; Teil der Identität des Vektorraums.</value></data>
   <data name="Modules_services_endpoints_workers_42752596" xml:space="preserve"><value>Module, Dienste, Endpunkte, Worker und Datenbanken.</value></data>
@@ -439,7 +439,7 @@
   <data name="Only_entries_whose_message_26b18d98" xml:space="preserve"><value>Nur Einträge, deren Meldung oder Pfad diesen Text enthält (ohne Beachtung der Gross-/Kleinschreibung).</value></data>
   <data name="Only_evidence_from_approved_fc923a1c" xml:space="preserve"><value>Nur Belege aus freigegebenen (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert.</value></data>
   <data name="Only_evidence_from_committed_4dd84b01" xml:space="preserve"><value>Nur Belege aus committetem Git-Inhalt; nicht committete Änderungen in Arbeitskopien werden ignoriert.</value></data>
-  <data name="Only_facts_verified_from_9a364d62" xml:space="preserve"><value>Nur aus Code oder Schema bestätigte Fakten (aufgelöste Symbole, Fremdschlüssel).</value></data>
+  <data name="Only_facts_verified_from_9a364d62" xml:space="preserve"><value>Nur aus Code oder Schema verifizierte Fakten (aufgelöste Symbole, Fremdschlüssel).</value></data>
   <data name="Only_files_with_this_ed988e5a" xml:space="preserve"><value>Nur Dateien mit dieser Quantisierung (GGUF-Typ).</value></data>
   <data name="Only_models_for_this_d57db334" xml:space="preserve"><value>Nur Modelle für diese Hugging-Face-Aufgabe.</value></data>
   <data name="Only_models_tagged_with_76be1f4d" xml:space="preserve"><value>Nur Modelle mit diesem Sprach-Tag (ISO 639-1).</value></data>
@@ -554,7 +554,7 @@ einem Administrator nennen kannst. Ungültige Parameter und Bodys ergeben eine *
 Zeile und Position genannt. Eine **409** meldet einen widersprüchlichen Zustand (mit `candidates` bei mehrdeutigen Namen), eine **429** die Ratenbegrenzung
 (`Retry-After`). Antworten enthalten nie Stacktraces, Anfrage-Header oder Cookies; unerwartete Fehler werden auf dem
 Server protokolliert und mit einer generischen **500** beantwortet.</value></data>
-  <data name="Reads_of_tables_or_5b64bca3" xml:space="preserve"><value>Lesezugriffe auf Tabellen oder Views</value></data>
+  <data name="Reads_of_tables_or_5b64bca3" xml:space="preserve"><value>Lesezugriffe auf Tabellen oder Sichten</value></data>
   <data name="Rebuild_95aefb08" xml:space="preserve"><value>Neu aufbauen</value></data>
   <data name="Rebuild_in_SQLite_from_2d798332" xml:space="preserve"><value>In SQLite aus den Quellen neu aufbauen</value></data>
   <data name="Rebuild_the_whole_index_596146c9" xml:space="preserve"><value>Den ganzen Index neu aufbauen</value></data>
@@ -590,7 +590,7 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="Request_channels_to_include_4611356a" xml:space="preserve"><value>Einzubeziehende Anfragekanäle (wiederholbar).</value></data>
   <data name="Requires_confirmed_true_and_6cbcdc3c" xml:space="preserve"><value>Erfordert confirmed=true und confirmProjectName gleich dem Projektnamen. Die ursprüngliche Datenbank bleibt aktiv, bis die neue validiert ist, der Wechsel ist atomar, Fehler werden zurückgerollt, und die ursprüngliche Datenbank wird nie automatisch gelöscht.</value></data>
   <data name="Resolve_a_catalog_id_c50180ac" xml:space="preserve"><value>Eine Katalog-ID, Repository-Datei oder einen Hugging-Face-Link zu festgelegtem Commit, Grösse, SHA-256 und Lizenz auflösen (wird vor dem Akzeptieren der Lizenz angezeigt).</value></data>
-  <data name="Resource_time_series_raw_0e0f8459" xml:space="preserve"><value>Ressourcen-Zeitreihen: Rohwerte bis 1 h (im Arbeitsspeicher), Minuten-Buckets bis 2 Tage, stündliche Verdichtungen bis 60 Tage, darüber hinaus tägliche Verdichtungen (Zeitraum 1h/24h/7d/30d/90d/1y oder from/to).</value></data>
+  <data name="Resource_time_series_raw_0e0f8459" xml:space="preserve"><value>Ressourcen-Zeitreihen: Rohwerte bis 1 h (im Arbeitsspeicher), Minutenwerte bis 2 Tage, Stundenwerte bis 60 Tage, darüber hinaus Tageswerte (Zeitraum 1h/24h/7d/30d/90d/1y oder from/to).</value></data>
   <data name="Result_page_starting_at_2b2f3a5b" xml:space="preserve"><value>Ergebnisseite, beginnend bei 1.</value></data>
   <data name="Results_per_page_default_86e1b32a" xml:space="preserve"><value>Ergebnisse pro Seite (Standard 10, standardmässig höchstens 50). Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.</value></data>
   <data name="Retry_GPU_forget_a_b27101aa" xml:space="preserve"><value>GPU erneut versuchen: einen gemerkten GPU-Fehler vergessen (fehlgeschlagene Initialisierung, fehlgeschlagener oder langsamerer Selbsttest, Gerät verloren) und die Vulkan-Geräte erneut prüfen; das nächste Laden eines Modells plant neu (auditiert).</value></data>
@@ -607,7 +607,7 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="Save_channels_delivery_rules_784322a1" xml:space="preserve"><value>Kanäle, Zustellregeln, Kanalrichtlinien und die Matrix der Ereignistypen speichern. Geheimnisse sind nur schreibbar: null behält, "" entfernt (auditiert ohne Werte).</value></data>
   <data name="Search_Hugging_Face_for_8d1e29a8" xml:space="preserve"><value>Hugging Face nach GGUF-Repositorys durchsuchen (eine ausgehende HTTPS-Anfrage).</value></data>
   <data name="Search_Hugging_Face_for_99549f81" xml:space="preserve"><value>Hugging Face nach GGUF-Modellen durchsuchen, mit Filtern: Parameter (Milliarden), Quantisierung, Dateigrösse, passt in den Speicher dieses Rechners, freizügige Lizenz, Sprache, Chat-/Instruct-Aufgabe; sortiert nach Downloads, Likes, Aktualisierung oder Trend (eine ausgehende HTTPS-Anfrage).</value></data>
-  <data name="Search_quality_signals_last_757ebd69" xml:space="preserve"><value>Signale zur Suchqualität (letzte Tage oder from/to): Suchen ohne Treffer, mit geringer Konfidenz und im eingeschränkten Modus, Latenz nach Modus, Aktualität des Index und Ergebnisse der Referenzanfragen.</value></data>
+  <data name="Search_quality_signals_last_757ebd69" xml:space="preserve"><value>Signale zur Suchqualität (letzte Tage oder from/to): Suchen ohne Treffer, mit geringer Sicherheit und im eingeschränkten Modus, Latenz nach Modus, Aktualität des Index und Ergebnisse der Referenzanfragen.</value></data>
   <data name="Search_text_for_Hugging_e277a5c0" xml:space="preserve"><value>Suchtext für Hugging Face (Modellfamilie, Grösse, Autor).</value></data>
   <data name="Search_text_words_a_026fdf8e" xml:space="preserve"><value>Suchtext: Wörter, eine Phrase, ein Bezeichner oder ein Fehlercode. Die hybride Suche kombiniert Treffer der Stichwortsuche (Volltext) und der semantischen Suche (Embedding).</value></data>
   <data name="Second_page_eefc4955" xml:space="preserve"><value>Zweite Seite</value></data>
@@ -642,15 +642,15 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="Store_a_token_319ada7c" xml:space="preserve"><value>Ein Token speichern</value></data>
   <data name="Summary_report_as_HTML_9fa89ca9" xml:space="preserve"><value>Zusammenfassender Bericht als HTML.</value></data>
   <data name="Summary_report_as_PDF_855cee12" xml:space="preserve"><value>Zusammenfassender Bericht als PDF.</value></data>
-  <data name="Switch_the_caller_s_9afb4770" xml:space="preserve"><value>Das Gedächtnis des Aufrufers für alle Unterhaltungen ein- oder ausschalten und/oder sein Markdown ersetzen (bereinigt, höchstens 20'000 Zeichen).</value></data>
-  <data name="Switch_the_conversation_s_4695eba3" xml:space="preserve"><value>Das Gedächtnis der Unterhaltung ein- oder ausschalten und/oder sein Markdown ersetzen (ein leerer Text leert es). Geheimnisartige Werte werden vor dem Speichern ersetzt (redacted=true in der Antwort); höchstens 20'000 Zeichen.</value></data>
+  <data name="Switch_the_caller_s_9afb4770" xml:space="preserve"><value>Das Gedächtnis des Aufrufers für alle Unterhaltungen ein- oder ausschalten und/oder sein Markdown ersetzen (bereinigt, höchstens 20.000 Zeichen).</value></data>
+  <data name="Switch_the_conversation_s_4695eba3" xml:space="preserve"><value>Das Gedächtnis der Unterhaltung ein- oder ausschalten und/oder sein Markdown ersetzen (ein leerer Text leert es). Geheimnisartige Werte werden vor dem Speichern ersetzt (redacted=true in der Antwort); höchstens 20.000 Zeichen.</value></data>
   <data name="Switch_the_memory_off_c250ba52" xml:space="preserve"><value>Das Gedächtnis ausschalten</value></data>
   <data name="System_6725e7bb" xml:space="preserve"><value>System</value></data>
   <data name="System_settings_2bf91b76" xml:space="preserve"><value>Systemeinstellungen.</value></data>
   <data name="System_webhook_id_d3efd748" xml:space="preserve"><value>ID des System-Webhooks.</value></data>
   <data name="System_webhooks_never_the_ccd02e05" xml:space="preserve"><value>System-Webhooks (nie die URL oder Geheimnisse).</value></data>
-  <data name="Table_or_view_name_2cc27de0" xml:space="preserve"><value>Name der Tabelle oder View, optional mit Schema.</value></data>
-  <data name="Tables_and_views_22d4be3d" xml:space="preserve"><value>Tabellen und Views</value></data>
+  <data name="Table_or_view_name_2cc27de0" xml:space="preserve"><value>Name der Tabelle oder Sicht, optional mit Schema.</value></data>
+  <data name="Tables_and_views_22d4be3d" xml:space="preserve"><value>Tabellen und Sichten</value></data>
   <data name="Tables_e3fe2a3f" xml:space="preserve"><value>Tabellen</value></data>
   <data name="Telegram_acdd1e73" xml:space="preserve"><value>Telegram</value></data>
   <data name="Ten_entities_6704c413" xml:space="preserve"><value>Zehn Entitäten</value></data>
@@ -724,9 +724,9 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="Users_settings_API_keys_dd90b73c" xml:space="preserve"><value>Benutzer, Einstellungen, API-Schlüssel, Projekte und Verlauf werden nicht übertragen. Eine PostgreSQL-Rolle, die keine Datenbanken anlegen darf, wird mit 409 und dem Code create-database-privilege-missing abgelehnt; 409 auch, wenn die Datenbank durch die Konfiguration festgelegt ist.</value></data>
   <data name="Users_with_a_connected_04e9c6ae" xml:space="preserve"><value>Benutzer mit verbundenem Telegram-Chat.</value></data>
   <data name="Users_with_roles_e43a2803" xml:space="preserve"><value>Benutzer mit Rollen.</value></data>
-  <data name="Verified_and_documented_default_549a55b6" xml:space="preserve"><value>Bestätigt und dokumentiert (Standard)</value></data>
-  <data name="Verified_facts_and_facts_6d4a37b2" xml:space="preserve"><value>Bestätigte Fakten und in der Dokumentation genannte Fakten (Standard).</value></data>
-  <data name="Verified_only_2002c7d2" xml:space="preserve"><value>Nur bestätigt</value></data>
+  <data name="Verified_and_documented_default_549a55b6" xml:space="preserve"><value>Verifiziert und dokumentiert (Standard)</value></data>
+  <data name="Verified_facts_and_facts_6d4a37b2" xml:space="preserve"><value>Verifizierte Fakten und in der Dokumentation genannte Fakten (Standard).</value></data>
+  <data name="Verified_only_2002c7d2" xml:space="preserve"><value>Nur verifiziert</value></data>
   <data name="Version_control_information_about_62231bcd" xml:space="preserve"><value>Versionskontrollinformationen zu einer Quelle zum Zeitpunkt des Lesens.</value></data>
   <data name="Waiting_6e293a8c" xml:space="preserve"><value>Wartet</value></data>
   <data name="Waiting_to_be_sent_267024f8" xml:space="preserve"><value>Wartet auf Versand</value></data>
@@ -766,12 +766,12 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="the_server_limit_1f01fda2" xml:space="preserve"><value>die Servergrenze</value></data>
   <data name="Usage_statistics_on_or_2319e047" xml:space="preserve"><value>Nutzungsstatistik: an oder aus, der Empfänger, die ausstehenden und gesendeten Stundenwerte, die Kettenprüfung und der letzte Versand.</value></data>
   <data name="The_next_report_exactly_efc17ee8" xml:space="preserve"><value>Der nächste Bericht genau so, wie er gesendet würde: nur Zähler, Klassen und Katalog-IDs (keine Namen, Pfade, Suchanfragen oder Prompts).</value></data>
-  <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>Nutzungsstatistik ein- oder ausschalten (protokolliert). Aus beendet Erfassung und Versand sofort.</value></data>
-  <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Die ausstehenden Stundenwerte jetzt senden (protokolliert). 409 mit dem Code usage-statistics-disabled oder usage-statistics-no-endpoint.</value></data>
-  <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Die lokale Nutzungsstatistik löschen (gesendete und nicht gesendete Stundenwerte) und eine neue Kette beginnen (protokolliert).</value></data>
+  <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>Nutzungsstatistik ein- oder ausschalten (auditiert). Aus beendet Erfassung und Versand sofort.</value></data>
+  <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Die ausstehenden Stundenwerte jetzt senden (auditiert). 409 mit dem Code usage-statistics-disabled oder usage-statistics-no-endpoint.</value></data>
+  <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Die lokale Nutzungsstatistik löschen (gesendete und nicht gesendete Stundenwerte) und eine neue Kette beginnen (auditiert).</value></data>
   <data name="Basic_statistics_only_62ec686c" xml:space="preserve"><value>Nur Basisstatistik</value></data>
   <data name="Include_feature_usage_7612a4c2" xml:space="preserve"><value>Funktionsnutzung einbeziehen</value></data>
-  <data name="Include_feature_usage_in_c7ce3c1f" xml:space="preserve"><value>Funktionsnutzung in die Berichte einbeziehen oder nicht (protokolliert; standardmässig ein). Aus verwirft die Zählungen der Funktionsnutzung sofort; die Basisstatistik läuft weiter.</value></data>
+  <data name="Include_feature_usage_in_c7ce3c1f" xml:space="preserve"><value>Funktionsnutzung in die Berichte einbeziehen oder nicht (auditiert; standardmässig ein). Aus verwirft die Zählungen der Funktionsnutzung sofort; die Basisstatistik läuft weiter.</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>Deaktiviert</value></data>
   <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>Eine Projektkonfiguration (Ordnerpfade nur, wenn der Aufrufer das Projekt verwalten darf); die Location eines erstellten Projekts.</value></data>
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>Der Location-Header verweist auf GET /api/v1/monitoring/indexing/runs/{runId}: Status, Zeiten und Live-Fortschritt des Laufs.</value></data>
@@ -828,14 +828,14 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="Whole_files_of_a_faab28f4" xml:space="preserve"><value>Vollständige Dateien einer Woche</value></data>
   <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Audit-Protokoll (neueste zuerst), filterbar nach Akteur, Aktion, Bereich, Kanal, Ziel und Zeit.</value></data>
   <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor, target: Teil des Texts (ohne Gross-/Kleinschreibung; actor passt auch genau auf die Benutzer-ID); action: eine Aktion des Katalogs (findet auch Einträge, die vor einer Umbenennung unter ihrem alten Namen gespeichert wurden) oder ein Teil eines Namens; area: user, project, chat, ...; channel: ui|api|mcp|cli|system; from/to: UTC (to ausschliesslich); failuresOnly=true. X-Total-Count enthält die Anzahl der Treffer.</value></data>
-  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Das Audit-Protokoll als CSV (Standard) oder JSON mit den Filtern von GET /admin/audit exportieren (neueste zuerst, höchstens 100'000 Einträge; wird auditiert).</value></data>
+  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Das Audit-Protokoll als CSV (Standard) oder JSON mit den Filtern von GET /admin/audit exportieren (neueste zuerst, höchstens 100.000 Einträge; wird auditiert).</value></data>
   <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: 0 (Standard) behält Audit-Einträge für immer. Ihr automatisches Löschen einzuschalten oder zu verkürzen braucht die zweite Bestätigung confirmAuditCleanup=true (ohne sie: 400 auf AuditRetentionDays); die Änderung und jede Bereinigung werden auditiert.</value></data>
   <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>Nur Einträge, deren Akteur diesen Text enthält oder deren Benutzer-ID genau dieser Wert ist.</value></data>
   <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>Eine Aktion des Katalogs (auch ihr Name vor einer Umbenennung) oder ein Teil eines Aktionsnamens.</value></data>
   <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>Alle Aktionen eines Bereichs (user, project, chat, ...).</value></data>
   <data name="Only_entries_that_arrived_8f01cbde" xml:space="preserve"><value>Nur Einträge, die über diesen Kanal kamen.</value></data>
   <data name="User_interface_493fbaf2" xml:space="preserve"><value>Benutzeroberfläche</value></data>
-  <data name="Command_line_tool_b616e6d2" xml:space="preserve"><value>Befehlszeilenwerkzeug</value></data>
+  <data name="Command_line_tool_b616e6d2" xml:space="preserve"><value>Kommandozeilen-Tool</value></data>
   <data name="Scheduler_background_services_and_71ada2af" xml:space="preserve"><value>Zeitplaner, Hintergrunddienste und Start</value></data>
   <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>Nur Einträge, deren Ziel diesen Text enthält.</value></data>
   <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>Nur fehlgeschlagene Aktionen.</value></data>

@@ -34,7 +34,7 @@
   <data name="A_custom_profile_7b0267da" xml:space="preserve"><value>Ένα προσαρμοσμένο προφίλ</value></data>
   <data name="A_documentation_folder_93a404a7" xml:space="preserve"><value>Ένας φάκελος τεκμηρίωσης</value></data>
   <data name="A_documentation_project_86edc024" xml:space="preserve"><value>Ένα έργο τεκμηρίωσης</value></data>
-  <data name="A_feature_branch_adf5de52" xml:space="preserve"><value>Ένας feature branch</value></data>
+  <data name="A_feature_branch_adf5de52" xml:space="preserve"><value>Ένας κλάδος feature</value></data>
   <data name="A_file_file_graph_9ae704eb" xml:space="preserve"><value>Ένα αρχείο (γράφος αρχείων)</value></data>
   <data name="A_folder_or_Git_41eef400" xml:space="preserve"><value>Ένας φάκελος (ή Git ref) που ευρετηριάζεται μόνο για ανάγνωση.</value></data>
   <data name="A_license_file_e0d0e43d" xml:space="preserve"><value>Ένα αρχείο άδειας</value></data>
@@ -50,7 +50,7 @@
   <data name="A_source_file_d3f16fa7" xml:space="preserve"><value>Ένα αρχείο πηγαίου κώδικα</value></data>
   <data name="A_table_c4d52f91" xml:space="preserve"><value>Ένας πίνακας</value></data>
   <data name="A_typed_settings_field_863bf770" xml:space="preserve"><value>Ένα τυποποιημένο πεδίο ρυθμίσεων που προσθέτει μια στρατηγική στις ρυθμίσεις εκτέλεσης του μοντέλου· η εφαρμογή-ξενιστής το εμφανίζει και το επικυρώνει.</value></data>
-  <data name="Accept_SQLite_after_a_2554f12c" xml:space="preserve"><value>Αποδοχή του SQLite μετά από απάντηση 409 storage-unavailable για το PostgreSQL (με καταγραφή ελέγχου).</value></data>
+  <data name="Accept_SQLite_after_a_2554f12c" xml:space="preserve"><value>Αποδοχή της SQLite μετά από απάντηση 409 storage-unavailable για την PostgreSQL (με καταγραφή ελέγχου).</value></data>
   <data name="Accept_the_model_s_05accf6f" xml:space="preserve"><value>Αποδοχή των όρων άδειας του μοντέλου (απαιτείται για μοντέλα με όρους άδειας· με καταγραφή ελέγχου).</value></data>
   <data name="Accept_the_note_an_5dc4a58d" xml:space="preserve"><value>Αποδοχή της σημείωσης που προτείνει μια απάντηση για τη μνήμη (μετά από ερώτηση όπως 'θυμήσου ότι ...'): προστίθεται και η μνήμη ενεργοποιείται.</value></data>
   <data name="Accepted_a00fb0c5" xml:space="preserve"><value>Έγινε αποδεκτό</value></data>
@@ -160,10 +160,10 @@
   <data name="Connector_type_43d07ec5" xml:space="preserve"><value>Τύπος συνδέσμου.</value></data>
   <data name="Connector_types_with_their_890a42d8" xml:space="preserve"><value>Τύποι συνδέσμων με το μοναδικό προφίλ σύνδεσής τους (οι κωδικοί πρόσβασης δεν επιστρέφονται ποτέ).</value></data>
   <data name="Consolidated_table_view_details_acbcc8b8" xml:space="preserve"><value>Ενοποιημένες λεπτομέρειες πίνακα/προβολής.</value></data>
-  <data name="ContextIndex_processes_that_connect_7aa04df2" xml:space="preserve"><value>Διεργασίες ContextIndex που συνδέονται στους ίδιους διακομιστές (web hosts, εντολές CLI στο παρασκήνιο, διακομιστές MCP stdio)· η καθεμία έχει τα δικά της pools.</value></data>
+  <data name="ContextIndex_processes_that_connect_7aa04df2" xml:space="preserve"><value>Διεργασίες ContextIndex που συνδέονται στους ίδιους διακομιστές (web hosts, εντολές CLI στο παρασκήνιο, διακομιστές MCP stdio)· η καθεμία έχει τις δικές της δεξαμενές.</value></data>
   <data name="Conversation_id_94b9d68a" xml:space="preserve"><value>Αναγνωριστικό συνομιλίας.</value></data>
-  <data name="Copy_the_data_to_f034b899" xml:space="preserve"><value>Αντιγραφή των δεδομένων στο PostgreSQL</value></data>
-  <data name="Copy_to_PostgreSQL_18c1e292" xml:space="preserve"><value>Αντιγραφή στο PostgreSQL</value></data>
+  <data name="Copy_the_data_to_f034b899" xml:space="preserve"><value>Αντιγραφή των δεδομένων στην PostgreSQL</value></data>
+  <data name="Copy_to_PostgreSQL_18c1e292" xml:space="preserve"><value>Αντιγραφή στην PostgreSQL</value></data>
   <data name="Create_a_conversation_with_42d22baa" xml:space="preserve"><value>Δημιουργία συνομιλίας με εύρος (project: ένα έργο, projects: πολλά, all: κάθε αναγνώσιμο έργο), τις λειτουργίες απάντησης (projectSearch, webSearch· null = οι προεπιλογές του διαχειριστή), ένα προαιρετικό (ενεργοποιημένο) μοντέλο και επιλογές εντός των ορίων του διαχειριστή.</value></data>
   <data name="Create_a_project_and_c4e5f0a0" xml:space="preserve"><value>Δημιουργία ενός έργου και της βάσης δεδομένων γνώσης του.</value></data>
   <data name="Create_a_read_only_3cab1352" xml:space="preserve"><value>Δημιουργία κλειδιού API μόνο για ανάγνωση. Το μυστικό επιστρέφεται μία φορά.</value></data>
@@ -171,14 +171,14 @@
   <data name="Create_the_connection_profile_b220cf02" xml:space="preserve"><value>Δημιουργία του προφίλ σύνδεσης ενός τύπου συνδέσμου (409 όταν υπάρχει ήδη: ένα προφίλ ανά τύπο).</value></data>
   <data name="Created_d70b9e24" xml:space="preserve"><value>Δημιουργήθηκε</value></data>
   <data name="Cross_project_map_projects_5e19479a" xml:space="preserve"><value>Χάρτης μεταξύ έργων: έργα, οι βάσεις δεδομένων τους, συνδέσεις έργων και επιλυμένες σχέσεις μεταξύ έργων.</value></data>
-  <data name="Current_host_process_container_2709ff07" xml:space="preserve"><value>Τρέχοντες πόροι υπολογιστή, διεργασίας, container, GPU, δίσκου, δικτύου και αισθητήρων.</value></data>
+  <data name="Current_host_process_container_2709ff07" xml:space="preserve"><value>Τρέχοντες πόροι υπολογιστή, διεργασίας, κοντέινερ, GPU, δίσκου, δικτύου και αισθητήρων.</value></data>
   <data name="Data_access_0ea0a945" xml:space="preserve"><value>Πρόσβαση δεδομένων</value></data>
   <data name="Database_change_420dc166" xml:space="preserve"><value>Αλλαγή βάσης δεδομένων</value></data>
-  <data name="Database_connections_effective_pool_9822d444" xml:space="preserve"><value>Συνδέσεις βάσεων δεδομένων: οι ισχύουσες ρυθμίσεις pool (ποτέ κωδικοί πρόσβασης), οι συνδέσεις σε χρήση, τα όρια του διακομιστή και ο προϋπολογισμός συνδέσεων στη χειρότερη περίπτωση.</value></data>
+  <data name="Database_connections_effective_pool_9822d444" xml:space="preserve"><value>Συνδέσεις βάσεων δεδομένων: οι ισχύουσες ρυθμίσεις δεξαμενών (ποτέ κωδικοί πρόσβασης), οι συνδέσεις σε χρήση, τα όρια του διακομιστή και ο προϋπολογισμός συνδέσεων στη χειρότερη περίπτωση.</value></data>
   <data name="Database_connectors_d9dd557b" xml:space="preserve"><value>Σύνδεσμοι βάσεων δεδομένων</value></data>
-  <data name="Database_migrations_and_reindexing_0fad5b79" xml:space="preserve"><value>Μετεγκαταστάσεις βάσεων δεδομένων και εργασίες επανευρετηρίασης (οι νεότερες πρώτα).</value></data>
+  <data name="Database_migrations_and_reindexing_0fad5b79" xml:space="preserve"><value>Μεταβάσεις βάσεων δεδομένων και εργασίες επανευρετηρίασης (οι νεότερες πρώτα).</value></data>
   <data name="Database_of_the_new_e4160caa" xml:space="preserve"><value>Βάση δεδομένων του νέου έργου (προεπιλογή: η προεπιλογή της εγκατάστασης στο Διαχείριση &gt; Συνδέσεις βάσεων δεδομένων).</value></data>
-  <data name="Database_provider_health_size_c4e12e73" xml:space="preserve"><value>Πάροχος βάσης δεδομένων, υγεία, μέγεθος, τελευταίος έλεγχος σύνδεσης, κατάσταση ευρετηρίασης και μετεγκατάστασης ενός έργου (τοποθεσία: μόνο για διαχειριστές).</value></data>
+  <data name="Database_provider_health_size_c4e12e73" xml:space="preserve"><value>Πάροχος βάσης δεδομένων, υγεία, μέγεθος, τελευταίος έλεγχος σύνδεσης, κατάσταση ευρετηρίασης και μετάβασης ενός έργου (τοποθεσία: μόνο για διαχειριστές).</value></data>
   <data name="Database_tables_47faee61" xml:space="preserve"><value>Πίνακες βάσης δεδομένων</value></data>
   <data name="Declared_dependencies_e7166b75" xml:space="preserve"><value>Δηλωμένες εξαρτήσεις</value></data>
   <data name="Decline_a2d285b3" xml:space="preserve"><value>Απόρριψη</value></data>
@@ -220,7 +220,7 @@
   <data name="Download_a_release_d3fd65fa" xml:space="preserve"><value>Λήψη μιας έκδοσης</value></data>
   <data name="Download_a_sanitized_diagnostics_89ebdc5b" xml:space="preserve"><value>Λήψη ενός πακέτου διαγνωστικών χωρίς ευαίσθητα στοιχεία: format=zip (προεπιλογή: diagnostics.json και αρχεία CSV), html (μια αυτόνομη αναφορά) ή pdf (η ίδια αναφορά). Ίδια απόκρυψη σε κάθε μορφή.</value></data>
   <data name="Download_and_verify_SHA256SUMS_a8176d9c" xml:space="preserve"><value>Λήψη και επαλήθευση (SHA256SUMS, μέγεθος, επιτρεπόμενοι hosts HTTPS) του αρχείου αυτής της πλατφόρμας από μια ελεγμένη έκδοση. Δεν το εγκαθιστά ποτέ.</value></data>
-  <data name="E_mail_2550d962" xml:space="preserve"><value>E-mail</value></data>
+  <data name="E_mail_2550d962" xml:space="preserve"><value>Email</value></data>
   <data name="Each_SSE_event_carries_f011c029" xml:space="preserve"><value>Κάθε συμβάν SSE φέρει ένα JSON ChatStreamEvent. Η ερώτηση αποθηκεύεται πρώτα· η απάντηση αποθηκεύεται όταν τελειώσει η ροή (και όταν ο πελάτης αποσυνδεθεί ή τη διακόψει: status stopped). Το uiLanguage (προαιρετικό, κωδικός δύο γραμμάτων) είναι η γλώσσα για σύντομες ή αμφίσημες ερωτήσεις· μια γλώσσα που ζητά ο χρήστης διατηρείται για τη συνομιλία. Με το projectSearch, τα εργαλεία έργου μόνο για ανάγνωση προσθέτουν δεδομένα έργων ([D1], ...: έργα στο εύρος, στατιστικά, οντότητες, αρχεία, αποσπάσματα· συμβάντα tool). Με το showReasoning, τα μοντέλα που συλλογίζονται μεταδίδουν τη σκέψη τους ως συμβάντα reasoning (ποτέ μέρος της απάντησης). Το τι χρησιμοποιεί η απάντηση ακολουθεί τη συνομιλία: γενική συνομιλία (πάντα), projectSearch (αποσπάσματα έργων [P1], [P2], ...), webSearch (αποτελέσματα ιστού [W1], ... - μόνο όσο ένας διαχειριστής έχει ενεργοποιήσει την αναζήτηση στον ιστό) και σημειώσεις μνήμης ([M1], [M2]). Οι παραπομπές επικυρώνονται έναντι όσων δόθηκαν στο μοντέλο· τα άγνωστα id αναφέρονται στο invalidCitations. Το τελικό μήνυμα φέρει attribution: την προέλευση κάθε παραγράφου (project, web, memory, model, mixed) με έργα και domains, καθώς και μια σύνοψη. Χωρίς projectSearch, μια ερώτηση για τα έργα του ίδιου του χρήστη δεν δίνεται στο μοντέλο: η ροή τελειώνει με ένα συμβάν consent-required (ένα αίτημα πρόσβασης που απαριθμεί τα αναγνώσιμα έργα και τι θα διαβαστεί) και done· μετά το POST .../messages/{messageId}/consent, το consentMessageId την απαντά. Τα σφάλματα πριν ξεκινήσει η ροή είναι απαντήσεις problem (404 άγνωστη συνομιλία, 409 απενεργοποιημένη συνομιλία / μη διαθέσιμο μοντέλο / παραγωγή ήδη σε εξέλιξη, 400 μη έγκυρη ερώτηση).</value></data>
   <data name="Each_check_is_verified_9a29ac6b" xml:space="preserve"><value>Κάθε έλεγχος είναι verified, notPermitted, unknown ή failed. Ο διακομιστής δεν τροποποιείται, εκτός αν το allowProvisioningProbe=true εξουσιοδοτεί ρητά τη δημιουργία και διαγραφή μιας προσωρινής βάσης δεδομένων.</value></data>
   <data name="Edit_or_replace_the_9c61f66e" xml:space="preserve"><value>Επεξεργασία ή αντικατάσταση του προφίλ σύνδεσης (ένας κενός κωδικός πρόσβασης διατηρεί τον αποθηκευμένο· το version προστατεύει από ταυτόχρονες επεξεργασίες).</value></data>
@@ -232,7 +232,7 @@
   <data name="Embedding_profile_id_default_e8fc6782" xml:space="preserve"><value>Αναγνωριστικό προφίλ ενσωματώσεων (προεπιλογή είναι το προεπιλεγμένο προφίλ του συστήματος).</value></data>
   <data name="Embedding_similarity_only_meaning_7d517df3" xml:space="preserve"><value>Μόνο ομοιότητα ενσωματώσεων (νόημα, παραφράσεις, άλλες γλώσσες).</value></data>
   <data name="Enable_or_disable_the_6b8863be" xml:space="preserve"><value>Ενεργοποίηση ή απενεργοποίηση του περιοδικού ελέγχου (απενεργοποιημένος από προεπιλογή), επιλογή καναλιού (stable/prerelease), διαστήματος και ειδοποιήσεων (με καταγραφή ελέγχου).</value></data>
-  <data name="Enable_the_chat_default_54698b38" xml:space="preserve"><value>Ενεργοποίηση της συνομιλίας· προεπιλεγμένα, ενεργοποιημένα και ανά έργο μοντέλα· προεπιλογές παραγωγής και όρια ανά συνομιλία, context, CPU/GPU, ταυτοχρονισμός, ουρά, χρονικό όριο, διατήρηση, μνήμη, αναζήτηση στον ιστό και ρυθμίσεις τελικών σημείων (με καταγραφή ελέγχου). Η αποδοχή απομακρυσμένων τελικών σημείων απαιτεί remoteEndpointsConsent=true· η ενεργοποίηση της αναζήτησης στον ιστό απαιτεί webSearchConsent=true.</value></data>
+  <data name="Enable_the_chat_default_54698b38" xml:space="preserve"><value>Ενεργοποίηση της συνομιλίας· προεπιλεγμένα, ενεργοποιημένα και ανά έργο μοντέλα· προεπιλογές παραγωγής και όρια ανά συνομιλία, περιβάλλον, CPU/GPU, ταυτοχρονισμός, ουρά, χρονικό όριο, διατήρηση, μνήμη, αναζήτηση στον ιστό και ρυθμίσεις τελικών σημείων (με καταγραφή ελέγχου). Η αποδοχή απομακρυσμένων τελικών σημείων απαιτεί remoteEndpointsConsent=true· η ενεργοποίηση της αναζήτησης στον ιστό απαιτεί webSearchConsent=true.</value></data>
   <data name="Enabled_92c1cdfd" xml:space="preserve"><value>Ενεργοποιημένο</value></data>
   <data name="End_of_the_time_8cc3fead" xml:space="preserve"><value>Τέλος του χρονικού παραθύρου (ISO 8601)· προεπιλογή τώρα.</value></data>
   <data name="Endpoint_or_MCP_tool_46a34d60" xml:space="preserve"><value>Τελικό σημείο ή εργαλείο MCP</value></data>
@@ -262,7 +262,7 @@
   <data name="Export_the_conversation_s_2a13e263" xml:space="preserve"><value>Εξαγωγή της μνήμης της συνομιλίας ως αρχείο Markdown.</value></data>
   <data name="Export_the_log_of_3eba488c" xml:space="preserve"><value>Εξαγωγή του αρχείου καταγραφής μιας εκτέλεσης ευρετηρίασης ως JSON ή CSV (οι διαδρομές του διακομιστή αποκρύπτονται).</value></data>
   <data name="Failed_031a8f0f" xml:space="preserve"><value>Απέτυχε</value></data>
-  <data name="Failed_indexing_runs_by_dda0c025" xml:space="preserve"><value>Αποτυχημένες εκτελέσεις ευρετηρίασης μέσω e-mail</value></data>
+  <data name="Failed_indexing_runs_by_dda0c025" xml:space="preserve"><value>Αποτυχημένες εκτελέσεις ευρετηρίασης μέσω email</value></data>
   <data name="Failed_retried_later_190f6ea1" xml:space="preserve"><value>Απέτυχε, νέα προσπάθεια αργότερα</value></data>
   <data name="File_extensions_with_leading_974bc8c2" xml:space="preserve"><value>Επεκτάσεις αρχείων (με αρχική τελεία) που περιλαμβάνονται. Κενό = προεπιλογές για το SourceKind SourceFolder.Kind.</value></data>
   <data name="File_graph_of_one_8e62a3e9" xml:space="preserve"><value>Γράφος αρχείων ενός έργου: κατάλογοι, αρχεία και οι εξαρτήσεις τους.</value></data>
@@ -309,7 +309,7 @@
   <data name="Impact_analysis_upstream_dependents_d7d00401" xml:space="preserve"><value>Ανάλυση επιπτώσεων (εξαρτώμενα προς τα πάνω με διαδρομές, βεβαιότητα και πληρότητα).</value></data>
   <data name="In_app_notifications_health_75d13780" xml:space="preserve"><value>Ειδοποιήσεις εντός εφαρμογής (ειδοποιήσεις υγείας) ορατές στον καλούντα: ειδοποιήσεις έργου για τους αναγνώστες του έργου, ειδοποιήσεις συστήματος για τους διαχειριστές.</value></data>
   <data name="In_progress_c1f88e9d" xml:space="preserve"><value>Σε εξέλιξη</value></data>
-  <data name="In_the_web_UI_ec8acfdd" xml:space="preserve"><value>Στο web UI</value></data>
+  <data name="In_the_web_UI_ec8acfdd" xml:space="preserve"><value>Στη διεπαφή web</value></data>
   <data name="Include_the_document_outline_87537277" xml:space="preserve"><value>Περιλαμβάνεται η διάρθρωση του εγγράφου (επικεφαλίδες με αριθμούς γραμμών).</value></data>
   <data name="Index_and_usage_statistics_98a1711c" xml:space="preserve"><value>Στατιστικά ευρετηρίου και χρήσης για τα έργα του καλούντος.</value></data>
   <data name="Index_changed_files_2fb8b3d6" xml:space="preserve"><value>Ευρετηρίαση αρχείων που άλλαξαν</value></data>
@@ -321,7 +321,7 @@
   <data name="Indexing_statistics_and_performance_8b00704c" xml:space="preserve"><value>Στατιστικά και απόδοση ευρετηρίασης κάθε έργου.</value></data>
   <data name="Indexing_statistics_of_a_d14c9b2f" xml:space="preserve"><value>Στατιστικά ευρετηρίασης ενός έργου: αρχεία, περιεχόμενο, διάρκειες, ρυθμαπόδοση, επικαιρότητα, μοντέλο ενσωματώσεων, εκτίμηση επανευρετηρίασης και ιστορικό απόδοσης εκτελέσεων.</value></data>
   <data name="Indexing_status_and_recent_854d5c1b" xml:space="preserve"><value>Κατάσταση ευρετηρίασης και πρόσφατες εκτελέσεις.</value></data>
-  <data name="Information_and_above_22048b8a" xml:space="preserve"><value>Information και πάνω</value></data>
+  <data name="Information_and_above_22048b8a" xml:space="preserve"><value>Πληροφορίες και άνω</value></data>
   <data name="Install_or_replace_the_8565fb9f" xml:space="preserve"><value>Εγκατάσταση (ή αντικατάσταση) του αρχείου άδειας ενός προσθέτου· το πρόσθετο ελέγχει ξανά την άδειά του αμέσως.</value></data>
   <data name="Install_or_update_a_65d7a163" xml:space="preserve"><value>Εγκατάσταση ή ενημέρωση ενός πακέτου προσθέτου (.cipkg) χωρίς επανεκκίνηση· στη συνέχεια το πακέτο πρέπει να εγκριθεί για να εκτελεστεί.</value></data>
   <data name="Installed_version_update_settings_99cd6ee7" xml:space="preserve"><value>Εγκατεστημένη έκδοση, ρυθμίσεις ενημερώσεων και το αποτέλεσμα του τελευταίου ελέγχου (χωρίς εξερχόμενο αίτημα).</value></data>
@@ -362,7 +362,7 @@
   <data name="Local_MCP_over_stdio_504eb193" xml:space="preserve"><value>Τοπικό MCP μέσω stdio</value></data>
   <data name="Local_MCP_stdio_13d980ab" xml:space="preserve"><value>Τοπικό MCP (stdio)</value></data>
   <data name="Local_Ollama_server_89d7e8ce" xml:space="preserve"><value>Τοπικός διακομιστής Ollama</value></data>
-  <data name="Local_PostgreSQL_without_TLS_33b7cfa4" xml:space="preserve"><value>Τοπικό PostgreSQL χωρίς TLS</value></data>
+  <data name="Local_PostgreSQL_without_TLS_33b7cfa4" xml:space="preserve"><value>Τοπική PostgreSQL χωρίς TLS</value></data>
   <data name="Look_for_the_code_1fd05965" xml:space="preserve"><value>Αναζήτηση του κωδικού στα πρόσφατα μηνύματα του bot τώρα (γίνεται επίσης στο παρασκήνιο κάθε 10 δευτερόλεπτα).</value></data>
   <data name="MCP_analytics_tool_calls_6ed518e2" xml:space="preserve"><value>Αναλυτικά στοιχεία MCP: κλήσεις εργαλείων ανά εργαλείο, μεταφορά (HTTP/stdio), πελάτη, χρήστη και έργο· αποτυχίες πιστοποίησης τελικών σημείων και ενεργές συνεδρίες.</value></data>
   <data name="MCP_only_e4f15351" xml:space="preserve"><value>Μόνο MCP</value></data>
@@ -385,7 +385,7 @@
   <data name="Message_id_the_answer_c34430ea" xml:space="preserve"><value>Αναγνωριστικό μηνύματος (της απάντησης) μέσα στη συνομιλία.</value></data>
   <data name="Method_calls_01ffc5d0" xml:space="preserve"><value>Κλήσεις μεθόδων</value></data>
   <data name="Methods_and_functions_72be3156" xml:space="preserve"><value>Μέθοδοι και συναρτήσεις</value></data>
-  <data name="Metrics_to_return_repeat_748afa33" xml:space="preserve"><value>Μετρικές προς επιστροφή (επαναλάβετε), για παράδειγμα host.cpu.percent, process.cpu.percent, host.memory.used_percent.</value></data>
+  <data name="Metrics_to_return_repeat_748afa33" xml:space="preserve"><value>Μετρήσεις προς επιστροφή (επαναλάβετε), για παράδειγμα host.cpu.percent, process.cpu.percent, host.memory.used_percent.</value></data>
   <data name="Microsoft_Teams_channel_warnings_3fcd3441" xml:space="preserve"><value>Κανάλι Microsoft Teams, προειδοποιήσεις και σφάλματα</value></data>
   <data name="Minimum_log_level_3db95fba" xml:space="preserve"><value>Ελάχιστο επίπεδο καταγραφής.</value></data>
   <data name="Minimum_severity_of_the_3354221a" xml:space="preserve"><value>Ελάχιστη σοβαρότητα των διαγνωστικών προς επιστροφή.</value></data>
@@ -420,7 +420,7 @@
   <data name="OAuth_client_id_e8f3154f" xml:space="preserve"><value>Αναγνωριστικό πελάτη OAuth.</value></data>
   <data name="OK_565339bc" xml:space="preserve"><value>OK</value></data>
   <data name="One_hundred_items_0138d7e4" xml:space="preserve"><value>Εκατό στοιχεία</value></data>
-  <data name="One_indexing_run_metrics_d2452d29" xml:space="preserve"><value>Μία εκτέλεση ευρετηρίασης: μετρικές, χρόνοι, ζωντανή πρόοδος και πλήθος διαγνωστικών.</value></data>
+  <data name="One_indexing_run_metrics_d2452d29" xml:space="preserve"><value>Μία εκτέλεση ευρετηρίασης: μετρήσεις, χρόνοι, ζωντανή πρόοδος και πλήθος διαγνωστικών.</value></data>
   <data name="One_minute_c903cd55" xml:space="preserve"><value>Ένα λεπτό</value></data>
   <data name="One_node_per_readable_3e213f49" xml:space="preserve"><value>Ένας κόμβος ανά αναγνώσιμο έργο με τη βάση δεδομένων του (sqlite, postgresql, shared-*). Ακμές: διαμορφωμένες συνδέσεις έργων (declared) και σχέσεις που επέλυσε ο linker από ένα έργο σε άλλο, συγκεντρωμένες ανά ζεύγος έργων· το focus ή το expand=p:{id} τις δείχνει οντότητα προς οντότητα. Οι σχέσεις που επιλύθηκαν μόνο βάσει ονόματος και οι αντιστοιχίσεις συμβολαίων τελικών σημείων μεταξύ συνδεδεμένων έργων αναφέρονται ως inferred. Περιορισμένο: τα depth, maxNodes και maxEdges περιορίζονται από τα όρια γράφων του διακομιστή· το completeness αναφέρει περικοπή, κόμβους και ακμές που παραλείφθηκαν, όρια σάρωσης, ανεπίλυτες αναφορές, εξαιρεμένες συναγόμενες σχέσεις και κύκλους. Οι κόμβοι έχουν σταθερά αναγνωριστικά που περιλαμβάνουν το έργο (οντότητες διαφορετικών έργων δεν συγχωνεύονται ποτέ)· δώστε αναγνωριστικά κόμβων στο expand για σταδιακή φόρτωση περισσότερων. Οι ακμές συγκεντρώνουν σχέσεις (count) και φέρουν το ισχυρότερο τεκμήριό τους (document, lines, certainty, resolution, provenance). Τα έργα των οποίων η βάση δεδομένων αποτυγχάνει αναφέρονται στο failedProjects (μερικό αποτέλεσμα).</value></data>
   <data name="One_of_PluginLicenseStates_23b79bd9" xml:space="preserve"><value>Μία από τις PluginLicenseStates.</value></data>
@@ -444,7 +444,7 @@
   <data name="Only_models_for_this_d57db334" xml:space="preserve"><value>Μόνο μοντέλα για αυτή την εργασία του Hugging Face.</value></data>
   <data name="Only_models_tagged_with_76be1f4d" xml:space="preserve"><value>Μόνο μοντέλα με ετικέτα αυτής της γλώσσας (ISO 639-1).</value></data>
   <data name="Only_models_whose_file_5a1106bf" xml:space="preserve"><value>Μόνο μοντέλα των οποίων το αρχείο χωράει στην ελεύθερη μνήμη (RAM ή VRAM) αυτού του διακομιστή.</value></data>
-  <data name="Only_models_with_a_88a46291" xml:space="preserve"><value>Μόνο μοντέλα με επιτρεπτική άδεια (Apache-2.0, MIT, ...).</value></data>
+  <data name="Only_models_with_a_88a46291" xml:space="preserve"><value>Μόνο μοντέλα με ελαστική άδεια (Apache-2.0, MIT, ...).</value></data>
   <data name="Only_nodes_of_these_9b799304" xml:space="preserve"><value>Μόνο κόμβοι αυτών των ειδών (επαναλάβετε): είδη οντοτήτων (table, class, service, endpoint, ...) ή, στον γράφο αρχείων, είδη αρχείων (csharp, markdown, ...). Το focus διατηρείται πάντα.</value></data>
   <data name="Only_relations_of_these_462f63c1" xml:space="preserve"><value>Μόνο σχέσεις αυτών των ειδών (επαναλάβετε), για παράδειγμα calls, reads, writes, references, foreign_key, depends_on.</value></data>
   <data name="Only_requests_authenticated_this_88d3624c" xml:space="preserve"><value>Μόνο αιτήματα που πιστοποιήθηκαν με αυτόν τον τρόπο.</value></data>
@@ -460,9 +460,9 @@
   <data name="Only_this_project_project_0a2e3faf" xml:space="preserve"><value>Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση.</value></data>
   <data name="Only_this_transport_c75555c0" xml:space="preserve"><value>Μόνο αυτή η μεταφορά.</value></data>
   <data name="Only_this_user_user_2bbec486" xml:space="preserve"><value>Μόνο αυτός ο χρήστης (id χρήστη).</value></data>
-  <data name="Only_this_web_host_45fc43ba" xml:space="preserve"><value>Μόνο αυτή η παρουσία web host (όνομα μηχανήματος· πολλές σε κεντρική λειτουργία).</value></data>
+  <data name="Only_this_web_host_45fc43ba" xml:space="preserve"><value>Μόνο αυτή η εγκατάσταση web host (όνομα μηχανήματος· πολλές σε κεντρική λειτουργία).</value></data>
   <data name="Open_a_directory_100179d9" xml:space="preserve"><value>Άνοιγμα καταλόγου</value></data>
-  <data name="Operations_dashboard_projects_knowledge_cdd7fa3c" xml:space="preserve"><value>Πίνακας λειτουργιών: έργα, γνώση, υγεία ευρετηρίου, δραστηριότητα API/MCP, πόροι, αποθηκευτικός χώρος και ανοιχτές ειδοποιήσεις.</value></data>
+  <data name="Operations_dashboard_projects_knowledge_cdd7fa3c" xml:space="preserve"><value>Πίνακας ελέγχου λειτουργιών: έργα, γνώση, υγεία ευρετηρίου, δραστηριότητα API/MCP, πόροι, αποθηκευτικός χώρος και ανοιχτές ειδοποιήσεις.</value></data>
   <data name="Order_of_the_Hugging_88c946e7" xml:space="preserve"><value>Σειρά των αποτελεσμάτων του Hugging Face.</value></data>
   <data name="Original_file_name_of_ef342238" xml:space="preserve"><value>Αρχικό όνομα αρχείου του πακέτου ή της άδειας που μεταφορτώθηκε (για μηνύματα και το αρχείο ελέγχου).</value></data>
   <data name="Outgoing_and_incoming_default_4a7a036d" xml:space="preserve"><value>Εξερχόμενες και εισερχόμενες (προεπιλογή).</value></data>
@@ -479,7 +479,7 @@
   <data name="Plugin_id_id_in_e10ccd2a" xml:space="preserve"><value>Αναγνωριστικό προσθέτου (id στο manifest του προσθέτου).</value></data>
   <data name="Plugins_contributing_source_connectors_4bc8f05e" xml:space="preserve"><value>Τα πρόσθετα που παρέχουν συνδέσμους πηγών ή παρόχους ενσωματώσεων παραμένουν ενεργά μέχρι την επανεκκίνηση. Η άδεια και τα προστατευμένα δεδομένα του προσθέτου διατηρούνται.</value></data>
   <data name="PostgreSQL_database_31c8bd45" xml:space="preserve"><value>Βάση δεδομένων PostgreSQL</value></data>
-  <data name="PostgreSQL_per_server_the_c75e3283" xml:space="preserve"><value>PostgreSQL: ανά διακομιστή, τα pools αυτής της διεργασίας (βάση δεδομένων διαχείρισης, κοινόχρηστοι πίνακες γνώσης, βάσεις δεδομένων έργων, κάτοχος σχήματος) με Max/Min Pool Size, χρονικά όρια, multiplexing και τις συνδέσεις σε χρήση και σε αδράνεια (στατιστικά pool του Npgsql), max_connections, superuser_reserved_connections και reserved_connections, καθώς και τις συνεδρίες των βάσεων δεδομένων του ContextIndex ανά εφαρμογή και κατάσταση (pg_stat_activity). Το budgets συγκρίνει τη χειρότερη περίπτωση (μεγέθη pool x διεργασίες) με τις διαθέσιμες συνδέσεις· το canExceed=true σημαίνει ότι ο διακομιστής μπορεί να εξαντλήσει τις συνδέσεις του. SQLite: το αρχείο της βάσης δεδομένων διαχείρισης, η λειτουργία journal και το busy timeout.</value></data>
+  <data name="PostgreSQL_per_server_the_c75e3283" xml:space="preserve"><value>PostgreSQL: ανά διακομιστή, τις δεξαμενές αυτής της διεργασίας (βάση δεδομένων διαχείρισης, κοινόχρηστοι πίνακες γνώσης, βάσεις δεδομένων έργων, κάτοχος σχήματος) με Max/Min Pool Size, χρονικά όρια, multiplexing και τις συνδέσεις σε χρήση και σε αδράνεια (στατιστικά δεξαμενών του Npgsql), max_connections, superuser_reserved_connections και reserved_connections, καθώς και τις συνεδρίες των βάσεων δεδομένων του ContextIndex ανά εφαρμογή και κατάσταση (pg_stat_activity). Το budgets συγκρίνει τη χειρότερη περίπτωση (μεγέθη δεξαμενών x διεργασίες) με τις διαθέσιμες συνδέσεις· το canExceed=true σημαίνει ότι ο διακομιστής μπορεί να εξαντλήσει τις συνδέσεις του. SQLite: το αρχείο της βάσης δεδομένων διαχείρισης, η λειτουργία journal και το busy timeout.</value></data>
   <data name="PostgreSQL_server_with_pgvector_b2312816" xml:space="preserve"><value>Διακομιστής PostgreSQL με pgvector.</value></data>
   <data name="PostgreSQL_through_the_saved_bc3b5c4e" xml:space="preserve"><value>PostgreSQL μέσω της αποθηκευμένης σύνδεσης</value></data>
   <data name="PostgreSQL_with_TLS_and_7dcbef7a" xml:space="preserve"><value>PostgreSQL με TLS και ξεχωριστό ρόλο εκτέλεσης</value></data>
@@ -491,7 +491,7 @@
   <data name="Project_configurations_visible_to_06101759" xml:space="preserve"><value>Διαμορφώσεις έργων ορατές στον καλούντα (διαδρομές φακέλων μόνο για έργα που μπορεί να διαχειριστεί ο καλών).</value></data>
   <data name="Project_database_id_id_46d45c11" xml:space="preserve"><value>Αναγνωριστικό βάσης δεδομένων έργου (id στο GET /api/v1/admin/storage/databases).</value></data>
   <data name="Project_databases_666e6f0b" xml:space="preserve"><value>Βάσεις δεδομένων έργων</value></data>
-  <data name="Project_databases_active_retired_e042eafa" xml:space="preserve"><value>Βάσεις δεδομένων έργων (ενεργές, αποσυρμένες μετά από μετεγκατάσταση, αποτυχημένες) με πάροχο, τοποθεσία και υγεία.</value></data>
+  <data name="Project_databases_active_retired_e042eafa" xml:space="preserve"><value>Βάσεις δεδομένων έργων (ενεργές, αποσυρμένες μετά από μετάβαση, αποτυχημένες) με πάροχο, τοποθεσία και υγεία.</value></data>
   <data name="Project_details_436170c9" xml:space="preserve"><value>Λεπτομέρειες έργου.</value></data>
   <data name="Project_id_lowercase_slug_3fd8b40b" xml:space="preserve"><value>Αναγνωριστικό έργου (slug με πεζά).</value></data>
   <data name="Project_id_lowercase_slug_87516c92" xml:space="preserve"><value>Αναγνωριστικό έργου (slug με πεζά). Επαναλάβετε για περισσότερα έργα (project=a&amp;project=b)· παραλείψτε το για κάθε έργο που μπορείτε να διαβάσετε.</value></data>
@@ -516,7 +516,7 @@
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Νέα σάρωση του καταλόγου προσθέτων, ενεργοποίηση εγκεκριμένων προσθέτων που δεν έχουν φορτωθεί και απενεργοποίηση προσθέτων χωρίς έγκριση.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>Ανάγνωση εγγράφου βάσει έργου και διαδρομής.</value></data>
   <data name="Read_a_document_line_c38018fc" xml:space="preserve"><value>Ανάγνωση εγγράφου (σελιδοποίηση ανά εύρος γραμμών).</value></data>
-  <data name="Read_only_API_key_251c36cd" xml:space="preserve"><value>Κλειδί API μόνο για ανάγνωση ως 'Authorization: Bearer cix_...' (δημιουργήστε ένα στην Πρόσβαση API στο web UI· το μυστικό εμφανίζεται μία φορά). Μόνο τελικά σημεία γνώσης και εξερευνητή γράφων· τα tokens πρόσβασης OAuth των πελατών MCP χρησιμοποιούν την ίδια κεφαλίδα.</value></data>
+  <data name="Read_only_API_key_251c36cd" xml:space="preserve"><value>Κλειδί API μόνο για ανάγνωση ως 'Authorization: Bearer cix_...' (δημιουργήστε ένα στην Πρόσβαση API στη διεπαφή web· το μυστικό εμφανίζεται μία φορά). Μόνο τελικά σημεία γνώσης και εξερευνητή γράφων· τα tokens πρόσβασης OAuth των πελατών MCP χρησιμοποιούν την ίδια κεφαλίδα.</value></data>
   <data name="Read_only_API_key_46dbcbda" xml:space="preserve"><value>Κλειδί API μόνο για ανάγνωση (cix_...) στην κεφαλίδα X-Api-Key. Τα ίδια κλειδιά με το σχήμα Bearer· μόνο τελικά σημεία γνώσης και εξερευνητή γράφων.</value></data>
   <data name="Read_only_knowledge_retrieval_fb957027" xml:space="preserve"><value>Ανάκτηση γνώσης μόνο για ανάγνωση (αναζήτηση, έγγραφα, ιεραρχία, οντότητες, ιχνηλατήσεις γράφου, ανάλυση επιπτώσεων, πίνακες, εξερευνητής γράφων) για
 εργαλεία και βοηθούς AI και — με συνεδρία προγράμματος περιήγησης — διαχείριση έργων και διαχείριση συστήματος. JSON σε camelCase, enums ως
@@ -530,7 +530,7 @@ strings, οι τιμές null παραλείπονται.
 | Κλειδί API | `Authorization: Bearer cix_...` — επιλέξτε **Bearer** στο πλαίσιο πιστοποίησης αυτής της σελίδας και επικολλήστε το κλειδί. Λειτουργεί επίσης το `X-Api-Key: cix_...`. | **Μόνο για ανάγνωση**: τελικά σημεία γνώσης και εξερευνητή γράφων των έργων που μπορεί να διαβάσει το κλειδί (τα έργα του κατόχου, προαιρετικά περιορισμένα ανά κλειδί). Ποτέ διαχείριση έργων ή διαχείριση συστήματος. |
 | Token πρόσβασης OAuth | `Authorization: Bearer &lt;access token&gt;` που εκδίδεται από τον ενσωματωμένο διακομιστή εξουσιοδότησης (απομακρυσμένοι πελάτες MCP). | Μόνο για ανάγνωση, όπως τα κλειδιά API. |
 
-**Δημιουργία κλειδιού API:** στο web UI ανοίξτε την **Πρόσβαση API** (`/account/api-keys`) → *Δημιουργία κλειδιού API*, επιλέξτε όνομα, προαιρετικά
+**Δημιουργία κλειδιού API:** στη διεπαφή web ανοίξτε την **Πρόσβαση API** (`/account/api-keys`) → *Δημιουργία κλειδιού API*, επιλέξτε όνομα, προαιρετικά
 έργα και λήξη, και αντιγράψτε το μυστικό — εμφανίζεται μία φορά και αποθηκεύεται μόνο ως hash. Με συνεδρία προγράμματος περιήγησης το ίδιο γίνεται με
 `POST /api/v1/account/api-keys`. Τα κλειδιά μπορούν να ανακληθούν οποιαδήποτε στιγμή (`DELETE /api/v1/account/api-keys/{id}`).
 
@@ -590,30 +590,30 @@ strings, οι τιμές null παραλείπονται.
   <data name="Request_channels_to_include_4611356a" xml:space="preserve"><value>Κανάλια αιτημάτων που περιλαμβάνονται (επαναλάβετε).</value></data>
   <data name="Requires_confirmed_true_and_6cbcdc3c" xml:space="preserve"><value>Απαιτεί confirmed=true και confirmProjectName ίσο με το όνομα του έργου. Η αρχική βάση δεδομένων παραμένει ενεργή μέχρι να επικυρωθεί η νέα, η μετάβαση είναι ατομική, οι αποτυχίες αναιρούνται και η αρχική βάση δεδομένων δεν διαγράφεται ποτέ αυτόματα.</value></data>
   <data name="Resolve_a_catalog_id_c50180ac" xml:space="preserve"><value>Επίλυση ενός id καταλόγου, αρχείου αποθετηρίου ή συνδέσμου Hugging Face στο καρφιτσωμένο commit, μέγεθος, SHA-256 και άδεια (εμφανίζονται πριν από την αποδοχή της άδειας).</value></data>
-  <data name="Resource_time_series_raw_0e0f8459" xml:space="preserve"><value>Χρονοσειρές πόρων: ακατέργαστα δείγματα έως 1 h (στη μνήμη), κάδοι λεπτού έως 2 ημέρες, ωριαίες συναθροίσεις έως 60 ημέρες, ημερήσιες συναθροίσεις πέραν αυτών (εύρος 1h/24h/7d/30d/90d/1y ή from/to).</value></data>
+  <data name="Resource_time_series_raw_0e0f8459" xml:space="preserve"><value>Χρονοσειρές πόρων: ακατέργαστα δείγματα έως 1 h (στη μνήμη), διαστήματα ανά λεπτό έως 2 ημέρες, ωριαίες συγκεντρώσεις έως 60 ημέρες, ημερήσιες συγκεντρώσεις πέραν αυτών (εύρος 1h/24h/7d/30d/90d/1y ή from/to).</value></data>
   <data name="Result_page_starting_at_2b2f3a5b" xml:space="preserve"><value>Σελίδα αποτελεσμάτων, αρχίζοντας από το 1.</value></data>
   <data name="Results_per_page_default_86e1b32a" xml:space="preserve"><value>Αποτελέσματα ανά σελίδα (προεπιλογή 10, έως 50 από προεπιλογή). Ισχύει το όριο του διακομιστή (ρυθμίσεις συστήματος)· μεγαλύτερες τιμές μειώνονται σε αυτό.</value></data>
   <data name="Retry_GPU_forget_a_b27101aa" xml:space="preserve"><value>Νέα προσπάθεια GPU: παράβλεψη μιας αποθηκευμένης αποτυχίας GPU (αποτυχημένη αρχικοποίηση, αποτυχημένος ή πιο αργός αυτοέλεγχος, απώλεια συσκευής) και νέος έλεγχος των συσκευών Vulkan· η επόμενη φόρτωση μοντέλου σχεδιάζεται ξανά (με καταγραφή ελέγχου).</value></data>
   <data name="Revoke_an_API_key_6b5588dd" xml:space="preserve"><value>Άμεση ανάκληση ενός κλειδιού API.</value></data>
-  <data name="Revoke_the_database_approval_6b7bbcac" xml:space="preserve"><value>Ανάκληση της έγκρισης βάσης δεδομένων ενός προσθέτου (βάσει του SHA-256 της κύριας assembly του) και απενεργοποίησή του.</value></data>
+  <data name="Revoke_the_database_approval_6b7bbcac" xml:space="preserve"><value>Ανάκληση της έγκρισης βάσης δεδομένων ενός προσθέτου (βάσει του SHA-256 του κύριου συγκροτήματος του) και απενεργοποίησή του.</value></data>
   <data name="Roll_back_to_a_ab95a169" xml:space="preserve"><value>Επαναφορά σε μια αποσυρμένη βάση δεδομένων του έργου (ή στην κοινόχρηστη βάση δεδομένων όταν το storageId είναι null)· μια εκτέλεση ευρετηρίασης καλύπτει τη διαφορά.</value></data>
   <data name="Rows_per_day_row_0d0c5ccd" xml:space="preserve"><value>Γραμμές ανά ημέρα, εκτίμηση μεγέθους γραμμής και διατήρηση κάθε είδους αποθηκευμένου ιστορικού (κόστος αποθήκευσης των επιλογών διατήρησης).</value></data>
   <data name="Run_every_reference_query_b8f7819d" xml:space="preserve"><value>Εκτέλεση κάθε ερωτήματος αναφοράς στο ζωντανό ευρετήριο (κορυφαία 10) και αποθήκευση κατάταξης και καθυστέρησης.</value></data>
   <data name="Running_paused_resumable_failed_d2e4a3e3" xml:space="preserve"><value>Λήψεις σε εξέλιξη, σε παύση (με δυνατότητα συνέχισης), αποτυχημένες και ολοκληρωμένες.</value></data>
-  <data name="SHA_256_hex_of_8b4d4817" xml:space="preserve"><value>SHA-256 (hex) της κύριας assembly του προσθέτου.</value></data>
+  <data name="SHA_256_hex_of_8b4d4817" xml:space="preserve"><value>SHA-256 (hex) του κύριου συγκροτήματος του προσθέτου.</value></data>
   <data name="SQL_scripts_and_schemas_86580ce8" xml:space="preserve"><value>Σενάρια SQL και σχήματα</value></data>
   <data name="SQLite_file_6531212d" xml:space="preserve"><value>Αρχείο SQLite</value></data>
   <data name="Same_parameters_as_the_5263a085" xml:space="preserve"><value>Ίδιες παράμετροι με την προβολή· οι ομάδες γίνονται υπογράφοι. Συνεχή βέλη: επαληθευμένα/τεκμηριωμένα· διακεκομμένα: συναγόμενα· '?': άγνωστα.</value></data>
   <data name="Save_channels_delivery_rules_784322a1" xml:space="preserve"><value>Αποθήκευση καναλιών, κανόνων παράδοσης, πολιτικών καναλιών και του πίνακα τύπων συμβάντων. Τα μυστικά είναι μόνο για εγγραφή: null διατηρεί, "" αφαιρεί (καταγράφεται στο αρχείο ελέγχου χωρίς τιμές).</value></data>
   <data name="Search_Hugging_Face_for_8d1e29a8" xml:space="preserve"><value>Αναζήτηση αποθετηρίων GGUF στο Hugging Face (ένα εξερχόμενο αίτημα HTTPS).</value></data>
-  <data name="Search_Hugging_Face_for_99549f81" xml:space="preserve"><value>Αναζήτηση μοντέλων GGUF στο Hugging Face με φίλτρα: παράμετροι (δισεκατομμύρια), κβαντισμός, μέγεθος αρχείου, χωράει στη μνήμη αυτού του μηχανήματος, επιτρεπτική άδεια, γλώσσα, εργασία chat/instruct· ταξινόμηση κατά λήψεις, likes, ενημέρωση ή τάση (ένα εξερχόμενο αίτημα HTTPS).</value></data>
-  <data name="Search_quality_signals_last_757ebd69" xml:space="preserve"><value>Σήματα ποιότητας αναζήτησης (τελευταίες ημέρες, ή from/to): αναζητήσεις χωρίς αποτελέσματα, χαμηλής εμπιστοσύνης και υποβαθμισμένες, καθυστέρηση ανά λειτουργία, επικαιρότητα ευρετηρίου και αποτελέσματα ερωτημάτων αναφοράς.</value></data>
+  <data name="Search_Hugging_Face_for_99549f81" xml:space="preserve"><value>Αναζήτηση μοντέλων GGUF στο Hugging Face με φίλτρα: παράμετροι (δισεκατομμύρια), κβαντισμός, μέγεθος αρχείου, χωράει στη μνήμη αυτού του μηχανήματος, ελαστική άδεια, γλώσσα, εργασία chat/instruct· ταξινόμηση κατά λήψεις, likes, ενημέρωση ή τάση (ένα εξερχόμενο αίτημα HTTPS).</value></data>
+  <data name="Search_quality_signals_last_757ebd69" xml:space="preserve"><value>Σήματα ποιότητας αναζήτησης (τελευταίες ημέρες, ή from/to): αναζητήσεις χωρίς αποτελέσματα, χαμηλής βεβαιότητας και υποβαθμισμένες, καθυστέρηση ανά λειτουργία, επικαιρότητα ευρετηρίου και αποτελέσματα ερωτημάτων αναφοράς.</value></data>
   <data name="Search_text_for_Hugging_e277a5c0" xml:space="preserve"><value>Κείμενο αναζήτησης για το Hugging Face (οικογένεια μοντέλου, μέγεθος, δημιουργός).</value></data>
   <data name="Search_text_words_a_026fdf8e" xml:space="preserve"><value>Κείμενο αναζήτησης: λέξεις, μια φράση, ένα αναγνωριστικό ή ένας κωδικός σφάλματος. Η υβριδική αναζήτηση συνδυάζει αντιστοιχίσεις λέξεων-κλειδιών (πλήρες κείμενο) και σημασιολογικές (ενσωματώσεις).</value></data>
   <data name="Second_page_eefc4955" xml:space="preserve"><value>Δεύτερη σελίδα</value></data>
   <data name="Secret_name_d78ff5ef" xml:space="preserve"><value>Όνομα μυστικού.</value></data>
   <data name="Select_the_management_database_c0696ada" xml:space="preserve"><value>Επιλογή της βάσης δεδομένων διαχείρισης (ισχύει μετά από επανεκκίνηση· η νέα βάση δεδομένων ξεκινά κενή και δεν μεταφέρεται τίποτα).</value></data>
-  <data name="Send_a_test_e_e5db5f5d" xml:space="preserve"><value>Αποστολή δοκιμαστικού e-mail με τις αποθηκευμένες ρυθμίσεις SMTP (προεπιλεγμένος παραλήπτης: η διεύθυνση του ίδιου του διαχειριστή).</value></data>
+  <data name="Send_a_test_e_e5db5f5d" xml:space="preserve"><value>Αποστολή δοκιμαστικού email με τις αποθηκευμένες ρυθμίσεις SMTP (προεπιλεγμένος παραλήπτης: η διεύθυνση του ίδιου του διαχειριστή).</value></data>
   <data name="Send_a_test_message_cfa60e8e" xml:space="preserve"><value>Αποστολή δοκιμαστικού μηνύματος σε ένα webhook συστήματος τώρα.</value></data>
   <data name="Send_a_test_message_ebc1b4fd" xml:space="preserve"><value>Αποστολή δοκιμαστικού μηνύματος στον δικό του προορισμό του καλούντος σε ένα κανάλι.</value></data>
   <data name="Services_and_endpoints_c532363c" xml:space="preserve"><value>Υπηρεσίες και τελικά σημεία</value></data>
@@ -657,7 +657,7 @@ strings, οι τιμές null παραλείπονται.
   <data name="Ten_results_4507cfa5" xml:space="preserve"><value>Δέκα αποτελέσματα</value></data>
   <data name="Ten_runs_aaa028ff" xml:space="preserve"><value>Δέκα εκτελέσεις</value></data>
   <data name="Test_a_management_database_ee369297" xml:space="preserve"><value>Έλεγχος μιας βάσης δεδομένων διαχείρισης: προσβασιμότητα, υποστήριξη, pgvector και, για PostgreSQL, αν ο ρόλος μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB).</value></data>
-  <data name="Test_e_mail_to_7dc24eb9" xml:space="preserve"><value>Δοκιμαστικό e-mail σε μια διεύθυνση</value></data>
+  <data name="Test_e_mail_to_7dc24eb9" xml:space="preserve"><value>Δοκιμαστικό email σε μια διεύθυνση</value></data>
   <data name="Test_the_saved_profile_29602a20" xml:space="preserve"><value>Δοκιμή του αποθηκευμένου προφίλ (έλεγχοι μόνο για ανάγνωση)</value></data>
   <data name="Test_the_saved_profile_2f4a5131" xml:space="preserve"><value>Δοκιμή του αποθηκευμένου προφίλ ή μη αποθηκευμένων τιμών: συνδεσιμότητα, πιστοποίηση, έκδοση, TLS, CREATEDB, pgvector, δικαιώματα.</value></data>
   <data name="Test_the_web_search_d001a4f4" xml:space="preserve"><value>Δοκιμή του παρόχου αναζήτησης στον ιστό με το ερώτημα "test" (οι ρυθμίσεις δεν χρειάζεται να έχουν αποθηκευτεί): απενεργοποιημένη μορφή JSON, όριο ρυθμού, μη προσβάσιμος ή ο αριθμός των αποτελεσμάτων.</value></data>
@@ -691,7 +691,7 @@ strings, οι τιμές null παραλείπονται.
   <data name="The_samples_kept_in_f78290a5" xml:space="preserve"><value>Τα δείγματα που διατηρούνται στη μνήμη (προεπιλογή τα τελευταία 5 λεπτά, έως 15· ένα ανά διάστημα δειγματοληψίας, πρώτα τα παλαιότερα).</value></data>
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>Οι κοινόχρηστοι πίνακες της βάσης δεδομένων διαχείρισης (λειτουργία συμβατότητας· πρέπει να επιτρέπεται).</value></data>
   <data name="Three_levels_8acf2152" xml:space="preserve"><value>Τρία επίπεδα</value></data>
-  <data name="Three_web_instances_and_05ee5ac8" xml:space="preserve"><value>Τρεις παρουσίες web και δύο εργασίες CLI</value></data>
+  <data name="Three_web_instances_and_05ee5ac8" xml:space="preserve"><value>Τρεις εγκαταστάσεις web και δύο εργασίες CLI</value></data>
   <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Χρονικό παράθυρο που λήγει τώρα (ή δώστε from και to).</value></data>
   <data name="Too_Many_Requests_3850dfdb" xml:space="preserve"><value>Πάρα πολλά αιτήματα</value></data>
   <data name="Top_ten_2b9fa24f" xml:space="preserve"><value>Κορυφαία δέκα</value></data>
@@ -733,7 +733,7 @@ strings, οι τιμές null παραλείπονται.
   <data name="Warnings_and_errors_671eb978" xml:space="preserve"><value>Προειδοποιήσεις και σφάλματα</value></data>
   <data name="Warnings_and_errors_f7c3789a" xml:space="preserve"><value>Προειδοποιήσεις και σφάλματα.</value></data>
   <data name="Web_host_and_one_872bb2c2" xml:space="preserve"><value>Web host και μία διεργασία CLI ή MCP</value></data>
-  <data name="Web_host_instance_89a25b6b" xml:space="preserve"><value>Παρουσία web host</value></data>
+  <data name="Web_host_instance_89a25b6b" xml:space="preserve"><value>Εγκατάσταση web host</value></data>
   <data name="Webhook_4814f62c" xml:space="preserve"><value>Webhook</value></data>
   <data name="What_depends_on_the_a26ad0cd" xml:space="preserve"><value>Τι εξαρτάται από την οντότητα (καλούντες, αναγνώστες).</value></data>
   <data name="What_depends_on_the_fae6a104" xml:space="preserve"><value>Τι εξαρτάται από την οντότητα (προεπιλογή).</value></data>
@@ -761,11 +761,11 @@ strings, οι τιμές null παραλείπονται.
   <data name="knowledge_view_also_follow_c77c344e" xml:space="preserve"><value>Προβολή knowledge: ακολουθείται επίσης η σχέση περιεχομένου (πίνακας προς στήλες, κλάση προς μέλη, έγγραφο προς ενότητες).</value></data>
   <data name="postgresql_requires_the_saved_a309c992" xml:space="preserve"><value>Το postgresql απαιτεί την αποθηκευμένη σύνδεση PostgreSQL· αν ο ρόλος παροχής της δεν μπορεί να δημιουργεί βάσεις δεδομένων (χωρίς CREATEDB), το αίτημα απορρίπτεται με 409 και τον κωδικό create-database-privilege-missing (κάθε έργο μπορεί να έχει τη δική του βάση δεδομένων).</value></data>
   <data name="search_filters_by_project_6d8ce397" xml:space="preserve"><value>Το search φιλτράρει κατά όνομα ή id έργου, προφίλ, πάροχο ή μοντέλο. Το choices απαριθμεί την προεπιλογή (έργα χωρίς δικό τους προφίλ), κάθε προφίλ και κάθε μοντέλο καταλόγου χωρίς προφίλ (installed=false: κατεβάστε το πρώτα).</value></data>
-  <data name="storage_sqlite_postgresql_shared_f4f64e60" xml:space="preserve"><value>Το storage=sqlite|postgresql|shared επιλέγει τη βάση δεδομένων (προεπιλογή: η προεπιλογή της εγκατάστασης). Όταν το PostgreSQL δεν μπορεί να δημιουργήσει τη βάση δεδομένων, δεν δημιουργείται τίποτα και το 409 storage-unavailable απαριθμεί τους λόγους· επαναλάβετε με storage=sqlite&amp;fallbackConfirmed=true (και fallbackReason) για να χρησιμοποιηθεί SQLite αντί γι' αυτό. Η εναλλακτική λύση καταγράφεται στο αρχείο ελέγχου και στο έργο. Μοντέλο ενσωματώσεων: το embeddingProfileId στο σώμα επιλέγει ένα προφίλ (null: η προεπιλογή του συστήματος)· το embeddingModel=&lt;catalog model id&gt; επιλέγει αντί γι' αυτό ένα εγκατεστημένο μοντέλο καταλόγου (το προκαθορισμένο προφίλ του δημιουργείται όταν κανένα προφίλ δεν χρησιμοποιεί ακόμη το μοντέλο).</value></data>
+  <data name="storage_sqlite_postgresql_shared_f4f64e60" xml:space="preserve"><value>Το storage=sqlite|postgresql|shared επιλέγει τη βάση δεδομένων (προεπιλογή: η προεπιλογή της εγκατάστασης). Όταν η PostgreSQL δεν μπορεί να δημιουργήσει τη βάση δεδομένων, δεν δημιουργείται τίποτα και το 409 storage-unavailable απαριθμεί τους λόγους· επαναλάβετε με storage=sqlite&amp;fallbackConfirmed=true (και fallbackReason) για να χρησιμοποιηθεί SQLite αντί γι' αυτό. Η εναλλακτική λύση καταγράφεται στο αρχείο ελέγχου και στο έργο. Μοντέλο ενσωματώσεων: το embeddingProfileId στο σώμα επιλέγει ένα προφίλ (null: η προεπιλογή του συστήματος)· το embeddingModel=&lt;catalog model id&gt; επιλέγει αντί γι' αυτό ένα εγκατεστημένο μοντέλο καταλόγου (το προκαθορισμένο προφίλ του δημιουργείται όταν κανένα προφίλ δεν χρησιμοποιεί ακόμη το μοντέλο).</value></data>
   <data name="success_false_with_canCreateDatabases_16ebfac5" xml:space="preserve"><value>success=false με canCreateDatabases=false και privilege (η διόρθωση ALTER ROLE ... CREATEDB;) όταν ο ρόλος PostgreSQL δεν μπορεί να δημιουργεί βάσεις δεδομένων: κάθε έργο μπορεί να έχει τη δική του βάση δεδομένων. Το useSavedConnection=true δημιουργεί τη σύνδεση στον διακομιστή από την αποθηκευμένη σύνδεση PostgreSQL (ο κωδικός πρόσβασης δεν επιστρέφεται ποτέ).</value></data>
   <data name="the_server_limit_1f01fda2" xml:space="preserve"><value>το όριο του διακομιστή</value></data>
   <data name="Usage_statistics_on_or_2319e047" xml:space="preserve"><value>Στατιστικά χρήσης: ενεργά ή όχι, ο παραλήπτης, τα ωριαία διαστήματα σε αναμονή και τα σταλμένα, ο έλεγχος της αλυσίδας και η τελευταία αποστολή.</value></data>
-  <data name="The_next_report_exactly_efc17ee8" xml:space="preserve"><value>Η επόμενη αναφορά ακριβώς όπως θα σταλεί: μόνο μετρητές, κατηγορίες και αναγνωριστικά καταλόγου (χωρίς ονόματα, διαδρομές, ερωτήματα ή prompts).</value></data>
+  <data name="The_next_report_exactly_efc17ee8" xml:space="preserve"><value>Η επόμενη αναφορά ακριβώς όπως θα σταλεί: μόνο μετρητές, κατηγορίες και αναγνωριστικά καταλόγου (χωρίς ονόματα, διαδρομές, ερωτήματα ή προτροπές).</value></data>
   <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>Ενεργοποίηση ή απενεργοποίηση των στατιστικών χρήσης (καταγράφεται). Η απενεργοποίηση σταματά αμέσως τη συλλογή και την αποστολή.</value></data>
   <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Αποστολή τώρα των διαστημάτων σε αναμονή (καταγράφεται). 409 με τον κωδικό usage-statistics-disabled ή usage-statistics-no-endpoint.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Διαγραφή των τοπικών στατιστικών χρήσης (σταλμένα και μη σταλμένα διαστήματα) και έναρξη νέας αλυσίδας (καταγράφεται).</value></data>
@@ -807,7 +807,7 @@ strings, οι τιμές null παραλείπονται.
   <data name="OAuth_27f8943c" xml:space="preserve"><value>OAuth</value></data>
   <data name="Observability_a37c9310" xml:space="preserve"><value>Παρατηρησιμότητα</value></data>
   <data name="Only_entries_of_requests_8272b573" xml:space="preserve"><value>Μόνο καταχωρίσεις αιτημάτων αυτού του καναλιού.</value></data>
-  <data name="Only_entries_of_this_33f30adf" xml:space="preserve"><value>Μόνο καταχωρίσεις αυτού του χρήστη (id χρήστη· στο αρχείο καταγραφής ασφαλείας και το όνομα του δράστη).</value></data>
+  <data name="Only_entries_of_this_33f30adf" xml:space="preserve"><value>Μόνο καταχωρίσεις αυτού του χρήστη (id χρήστη· στο αρχείο καταγραφής ασφαλείας και το όνομα του εκτελούντος).</value></data>
   <data name="Only_entries_of_this_70b9a404" xml:space="preserve"><value>Μόνο καταχωρίσεις αυτού του ίχνους (id ίχνους W3C): ό,τι κατέγραψε ένα αίτημα.</value></data>
   <data name="Only_entries_of_this_a70fbc80" xml:space="preserve"><value>Μόνο καταχωρίσεις αυτού του id αιτήματος ASP.NET Core.</value></data>
   <data name="Only_entries_whose_category_c45b12f8" xml:space="preserve"><value>Μόνο καταχωρίσεις των οποίων η κατηγορία αρχίζει με αυτό το κείμενο.</value></data>
@@ -816,7 +816,7 @@ strings, οι τιμές null παραλείπονται.
   <data name="Search_the_stored_log_2a89a260" xml:space="preserve"><value>Αναζήτηση στις αποθηκευμένες καταχωρίσεις αρχείων καταγραφής, οι νεότερες πρώτα (next: ο δρομέας της επόμενης σελίδας).</value></data>
   <data name="Security_log_audit_events_bd3510d4" xml:space="preserve"><value>Αρχείο καταγραφής ασφαλείας (συμβάντα ελέγχου, συνδέσεις)</value></data>
   <data name="Send_a_test_signal_a56580ee" xml:space="preserve"><value>Αποστολή ενός δοκιμαστικού σήματος ανά επιλεγμένο σήμα στο τελικό σημείο των δοσμένων ρυθμίσεων και αναφορά της επιτυχίας ή του σφάλματος (με καταγραφή ελέγχου).</value></data>
-  <data name="Send_filtered_entries_or_45b0b2cd" xml:space="preserve"><value>Αποστολή φιλτραρισμένων καταχωρίσεων ή πλήρων αρχείων με e-mail ως ZIP (SMTP από Διαχείριση → Ειδοποιήσεις, έως 10 MB)· με καταγραφή ελέγχου.</value></data>
+  <data name="Send_filtered_entries_or_45b0b2cd" xml:space="preserve"><value>Αποστολή φιλτραρισμένων καταχωρίσεων ή πλήρων αρχείων με email ως ZIP (SMTP από Διαχείριση → Ειδοποιήσεις, έως 10 MB)· με καταγραφή ελέγχου.</value></data>
   <data name="Telemetry_export_and_log_41e769cc" xml:space="preserve"><value>Ρυθμίσεις εξαγωγής τηλεμετρίας και αποθήκης αρχείων καταγραφής με την κατάστασή τους (οι τιμές των κεφαλίδων δεν επιστρέφονται ποτέ).</value></data>
   <data name="Test_a_local_collector_aac6162a" xml:space="preserve"><value>Δοκιμή ενός τοπικού collector</value></data>
   <data name="The_whole_security_log_612426ff" xml:space="preserve"><value>Ολόκληρο το αρχείο καταγραφής ασφαλείας</value></data>
@@ -826,11 +826,11 @@ strings, οι τιμές null παραλείπονται.
   <data name="Whether_a_folder_local_f22b5a11" xml:space="preserve"><value>Αν ένας φάκελος (τοπικός, αντιστοιχισμένη μονάδα δίσκου ή κοινόχρηστος πόρος UNC) είναι εγγράψιμος, και ο ελεύθερος χώρος του.</value></data>
   <data name="Which_log_the_application_c26809c0" xml:space="preserve"><value>Ποιο αρχείο καταγραφής: το αρχείο καταγραφής εφαρμογής ή το αρχείο καταγραφής ασφαλείας.</value></data>
   <data name="Whole_files_of_a_faab28f4" xml:space="preserve"><value>Πλήρη αρχεία μιας εβδομάδας</value></data>
-  <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Αρχείο ελέγχου (τα νεότερα πρώτα), με φίλτρα κατά δράστη, ενέργεια, περιοχή, κανάλι, στόχο και χρόνο.</value></data>
+  <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Αρχείο ελέγχου (τα νεότερα πρώτα), με φίλτρα κατά εκτελούντα, ενέργεια, περιοχή, κανάλι, στόχο και χρόνο.</value></data>
   <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor, target: μέρος του κειμένου (χωρίς διάκριση πεζών-κεφαλαίων· το actor ταιριάζει και ακριβώς με το αναγνωριστικό χρήστη)· action: μια ενέργεια του καταλόγου (βρίσκει και εγγραφές που αποθηκεύτηκαν με το όνομά της πριν από μετονομασία) ή μέρος ονόματος· area: user, project, chat, ...· channel: ui|api|mcp|cli|system· from/to: UTC (το to εξαιρείται)· failuresOnly=true. Το X-Total-Count περιέχει τον αριθμό των αποτελεσμάτων.</value></data>
   <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Εξαγωγή του αρχείου ελέγχου ως CSV (προεπιλογή) ή JSON με τα φίλτρα του GET /admin/audit (τα νεότερα πρώτα, έως 100.000 εγγραφές· καταγράφεται στον έλεγχο).</value></data>
   <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: το 0 (προεπιλογή) διατηρεί τις εγγραφές ελέγχου για πάντα. Η ενεργοποίηση ή η σύντμηση της αυτόματης διαγραφής τους απαιτεί τη δεύτερη επιβεβαίωση confirmAuditCleanup=true (χωρίς αυτήν: 400 στο AuditRetentionDays)· η αλλαγή και κάθε εκκαθάριση καταγράφονται.</value></data>
-  <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>Μόνο εγγραφές των οποίων ο δράστης περιέχει αυτό το κείμενο ή το αναγνωριστικό χρήστη είναι αυτή η τιμή.</value></data>
+  <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>Μόνο εγγραφές των οποίων ο εκτελών περιέχει αυτό το κείμενο ή το αναγνωριστικό χρήστη είναι αυτή η τιμή.</value></data>
   <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>Μια ενέργεια του καταλόγου (και το όνομά της πριν από μετονομασία) ή μέρος ονόματος ενέργειας.</value></data>
   <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>Όλες οι ενέργειες μιας περιοχής (user, project, chat, ...).</value></data>
   <data name="Only_entries_that_arrived_8f01cbde" xml:space="preserve"><value>Μόνο εγγραφές που έφτασαν μέσω αυτού του καναλιού.</value></data>

@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="actions.copied" xml:space="preserve"><value>Αντιγράφηκε</value></data>
   <data name="actions.copyAsMarkdown" xml:space="preserve"><value>Αντιγραφή ως Markdown</value></data>
-  <data name="actions.copyEndpointUrl" xml:space="preserve"><value>Αντιγραφή URL endpoint</value></data>
+  <data name="actions.copyEndpointUrl" xml:space="preserve"><value>Αντιγραφή URL τελικού σημείου</value></data>
   <data name="actions.copyLink" xml:space="preserve"><value>Αντιγραφή συνδέσμου</value></data>
   <data name="actions.copyLinkTo" xml:space="preserve"><value>Αντιγραφή συνδέσμου προς {name}</value></data>
   <data name="actions.copyMarkdownFailed" xml:space="preserve"><value>Η αντιγραφή του Markdown απέτυχε</value></data>
@@ -34,18 +34,18 @@
   <data name="apiClient.authOptions.httpBearer" xml:space="preserve"><value>HTTP Bearer</value></data>
   <data name="apiClient.authOptions.oauth2AuthorizationFlow" xml:space="preserve"><value>Oauth2 Authorization Code</value></data>
   <data name="apiClient.authOptions.oauth2ClientCredentials" xml:space="preserve"><value>Oauth2 Client Credentials</value></data>
-  <data name="apiClient.authOptions.oauth2DeviceAuthorization" xml:space="preserve"><value>OAuth2 Εξουσιοδότηση συσκευής</value></data>
+  <data name="apiClient.authOptions.oauth2DeviceAuthorization" xml:space="preserve"><value>Εξουσιοδότηση συσκευής OAuth2</value></data>
   <data name="apiClient.authOptions.oauth2Implicit" xml:space="preserve"><value>Oauth2 Implicit Flow</value></data>
   <data name="apiClient.authOptions.oauth2Password" xml:space="preserve"><value>Oauth2 Password Flow</value></data>
   <data name="apiClient.authSelector.addGroup" xml:space="preserve"><value>Προσθήκη νέου ελέγχου ταυτότητας</value></data>
   <data name="apiClient.authSelector.availableGroup" xml:space="preserve"><value>Διαθέσιμος έλεγχος ταυτότητας</value></data>
   <data name="apiClient.authSelector.deleteScheme" xml:space="preserve"><value>Διαγραφή {name}</value></data>
-  <data name="apiClient.authSelector.multipleTypes" xml:space="preserve"><value>Επιλέχθηκαν πολλοί τύποι ταυτοποίησης</value></data>
+  <data name="apiClient.authSelector.multipleTypes" xml:space="preserve"><value>Επιλέχθηκαν πολλοί τύποι ελέγχου ταυτότητας</value></data>
   <data name="apiClient.authSelector.optional" xml:space="preserve"><value>Προαιρετικό</value></data>
   <data name="apiClient.authSelector.required" xml:space="preserve"><value>Υποχρεωτικό</value></data>
   <data name="apiClient.authSelector.requiredGroup" xml:space="preserve"><value>Απαιτούμενος έλεγχος ταυτότητας</value></data>
-  <data name="apiClient.authSelector.selectType" xml:space="preserve"><value>Επιλογή τύπου ταυτοποίησης</value></data>
-  <data name="apiClient.authSelector.selectedType" xml:space="preserve"><value>Επιλεγμένος τύπος ταυτοποίησης: {type}</value></data>
+  <data name="apiClient.authSelector.selectType" xml:space="preserve"><value>Επιλογή τύπου ελέγχου ταυτότητας</value></data>
+  <data name="apiClient.authSelector.selectedType" xml:space="preserve"><value>Επιλεγμένος τύπος ελέγχου ταυτότητας: {type}</value></data>
   <data name="apiClient.codeInput.exitHint" xml:space="preserve"><value>Πατήστε {escape} και μετά {tab} για έξοδο</value></data>
   <data name="apiClient.codeInput.required" xml:space="preserve"><value>Υποχρεωτικό</value></data>
   <data name="apiClient.codeInputLite.required" xml:space="preserve"><value>Υποχρεωτικό</value></data>
@@ -151,7 +151,7 @@
   <data name="apiClient.oauth2.waitingForAuthorization" xml:space="preserve"><value>Αναμονή για εξουσιοδότηση…</value></data>
   <data name="apiClient.oauthScopesAddModal.add" xml:space="preserve"><value>Προσθήκη εμβέλειας</value></data>
   <data name="apiClient.oauthScopesAddModal.description" xml:space="preserve"><value>Περιγραφή:</value></data>
-  <data name="apiClient.oauthScopesAddModal.duplicate" xml:space="preserve"><value>Υπάρχει ήδη εμβέλεια με όνομα "{name}".</value></data>
+  <data name="apiClient.oauthScopesAddModal.duplicate" xml:space="preserve"><value>Υπάρχει ήδη εμβέλεια με όνομα «{name}».</value></data>
   <data name="apiClient.oauthScopesAddModal.edit" xml:space="preserve"><value>Επεξεργασία εμβέλειας</value></data>
   <data name="apiClient.oauthScopesAddModal.name" xml:space="preserve"><value>Όνομα:</value></data>
   <data name="apiClient.oauthScopesAddModal.readUserData" xml:space="preserve"><value>Ανάγνωση δεδομένων χρήστη</value></data>
@@ -317,9 +317,9 @@
   <data name="authentication.accepts" xml:space="preserve"><value>Αποδέχεται</value></data>
   <data name="authentication.allOf" xml:space="preserve"><value>όλα από:</value></data>
   <data name="authentication.apiKey" xml:space="preserve"><value>Κλειδί API</value></data>
-  <data name="authentication.apiKeyCookie" xml:space="preserve"><value>Αποστείλετε το κλειδί API στο cookie «{name}».</value></data>
-  <data name="authentication.apiKeyHeader" xml:space="preserve"><value>Αποστείλετε το κλειδί API στην κεφαλίδα «{name}».</value></data>
-  <data name="authentication.apiKeyQuery" xml:space="preserve"><value>Αποστείλετε το κλειδί API στην παράμετρο ερωτήματος «{name}».</value></data>
+  <data name="authentication.apiKeyCookie" xml:space="preserve"><value>Στείλτε το κλειδί API στο cookie «{name}».</value></data>
+  <data name="authentication.apiKeyHeader" xml:space="preserve"><value>Στείλτε το κλειδί API στην κεφαλίδα «{name}».</value></data>
+  <data name="authentication.apiKeyQuery" xml:space="preserve"><value>Στείλτε το κλειδί API στην παράμετρο ερωτήματος «{name}».</value></data>
   <data name="authentication.authentication" xml:space="preserve"><value>έλεγχος ταυτότητας</value></data>
   <data name="authentication.detailsOptional" xml:space="preserve"><value>Προαιρετικός έλεγχος ταυτότητας</value></data>
   <data name="authentication.detailsRequired" xml:space="preserve"><value>Απαιτείται έλεγχος ταυτότητας</value></data>
@@ -376,9 +376,9 @@
   <data name="developerTools.hostingDeploysDescription" xml:space="preserve"><value>Προεπισκοπήσεις για pull requests, αρχεία καταγραφής και μετρήσεις, καθώς και ιδιωτική δικτύωση με τις άλλες υπηρεσίες σας.</value></data>
   <data name="developerTools.hostingDeploysTitle" xml:space="preserve"><value>Ανάπτυξη σε κάθε push</value></data>
   <data name="developerTools.hostingIdleDescription" xml:space="preserve"><value>Χρέωση ανά δευτερόλεπτο για ό,τι εκτελείται. Χωρίς χρεώσεις ανά αίτημα.</value></data>
-  <data name="developerTools.hostingIdleTitle" xml:space="preserve"><value>Σε αδράνεια όταν δεν χρησιμοποιείται, $0</value></data>
+  <data name="developerTools.hostingIdleTitle" xml:space="preserve"><value>Αναστολή σε αδράνεια, $0</value></data>
   <data name="developerTools.hostingPlans" xml:space="preserve"><value>Στη συνέχεια $1/μήνα στο Free · Hobby $5/μήνα με $5 χρήσης συμπεριλαμβανόμενα · Pro $20/μήνα</value></data>
-  <data name="developerTools.hostingScaleDescription" xml:space="preserve"><value>Από 1 vCPU · 0.5 GB έως 48 vCPU · 48 GB.</value></data>
+  <data name="developerTools.hostingScaleDescription" xml:space="preserve"><value>Από 1 vCPU · 0,5 GB έως 48 vCPU · 48 GB.</value></data>
   <data name="developerTools.hostingScaleTitle" xml:space="preserve"><value>Κλιμακώνεται με την κίνησή σας</value></data>
   <data name="developerTools.hostingSeePlans" xml:space="preserve"><value>Δείτε τα πακέτα</value></data>
   <data name="developerTools.intro" xml:space="preserve"><value>Τα εργαλεία προγραμματιστή σάς επιτρέπουν να προσαρμόσετε την εμφάνιση και τη συμπεριφορά της τεκμηρίωσής σας. Μπορείτε επίσης να μοιραστείτε την τεκμηρίωσή σας μέσω του Scalar Registry.</value></data>
@@ -408,7 +408,7 @@
   <data name="developerTools.title" xml:space="preserve"><value>Εργαλεία προγραμματιστή</value></data>
   <data name="developerTools.unableToExportDocument" xml:space="preserve"><value>Δεν ήταν δυνατή η εξαγωγή του ενεργού εγγράφου</value></data>
   <data name="developerTools.unknownError" xml:space="preserve"><value>Παρουσιάστηκε άγνωστο σφάλμα</value></data>
-  <data name="developerTools.uploadDocument" xml:space="preserve"><value>Αποστολή εγγράφου</value></data>
+  <data name="developerTools.uploadDocument" xml:space="preserve"><value>Μεταφόρτωση εγγράφου</value></data>
   <data name="developerTools.waitlistBack" xml:space="preserve"><value>Πίσω</value></data>
   <data name="developerTools.waitlistEmail" xml:space="preserve"><value>Email</value></data>
   <data name="developerTools.waitlistError" xml:space="preserve"><value>Ωχ! Κάτι πήγε στραβά, δοκιμάστε ξανά</value></data>
@@ -444,7 +444,7 @@
   <data name="gettingStarted.features" xml:space="preserve"><value>Δυνατότητες</value></data>
   <data name="gettingStarted.hosting" xml:space="preserve"><value>Φιλοξενία</value></data>
   <data name="gettingStarted.hostingDescription" xml:space="preserve"><value>Δωρεάν φιλοξενία σε υποτομέα στο https://apidocumentation.com</value></data>
-  <data name="gettingStarted.integrations" xml:space="preserve"><value>ΕΝΣΩΜΑΤΩΣΕΙΣ</value></data>
+  <data name="gettingStarted.integrations" xml:space="preserve"><value>ΕΝΟΠΟΙΗΣΕΙΣ</value></data>
   <data name="gettingStarted.openApiSwagger" xml:space="preserve"><value>OpenAPI &amp; Swagger</value></data>
   <data name="gettingStarted.openApiSwaggerDescription" xml:space="preserve"><value>Υποστήριξη για OpenAPI 3.1, OpenAPI 3.0 και Swagger 2.0</value></data>
   <data name="gettingStarted.search" xml:space="preserve"><value>Αναζήτηση</value></data>
@@ -454,7 +454,7 @@
   <data name="gettingStarted.testing" xml:space="preserve"><value>Δοκιμές</value></data>
   <data name="gettingStarted.testingDescription" xml:space="preserve"><value>Ένας πλήρως ενσωματωμένος πελάτης Rest API (επίσης δωρεάν)</value></data>
   <data name="gettingStarted.theming" xml:space="preserve"><value>ΘΕΜΑΤΑ</value></data>
-  <data name="gettingStarted.uploadFile" xml:space="preserve"><value>Αποστολή αρχείου</value></data>
+  <data name="gettingStarted.uploadFile" xml:space="preserve"><value>Μεταφόρτωση αρχείου</value></data>
   <data name="info.termsOfService" xml:space="preserve"><value>Όροι χρήσης</value></data>
   <data name="mcp.connect" xml:space="preserve"><value>Σύνδεση MCP</value></data>
   <data name="mcp.generate" xml:space="preserve"><value>Δημιουργία MCP</value></data>
@@ -463,13 +463,13 @@
   <data name="navigation.closeGroup" xml:space="preserve"><value>Κλείσιμο ομάδας</value></data>
   <data name="navigation.closeMenu" xml:space="preserve"><value>Κλείσιμο μενού</value></data>
   <data name="navigation.collapsed" xml:space="preserve"><value>Συμπτυγμένο</value></data>
-  <data name="navigation.endpoints" xml:space="preserve"><value>Endpoints {name}</value></data>
+  <data name="navigation.endpoints" xml:space="preserve"><value>Τελικά σημεία {name}</value></data>
   <data name="navigation.introduction" xml:space="preserve"><value>Εισαγωγή</value></data>
   <data name="navigation.mainContent" xml:space="preserve"><value>Τεκμηρίωση API για {name}</value></data>
   <data name="navigation.openGroup" xml:space="preserve"><value>Άνοιγμα ομάδας</value></data>
   <data name="navigation.openMenu" xml:space="preserve"><value>Άνοιγμα μενού</value></data>
   <data name="navigation.operations" xml:space="preserve"><value>Λειτουργίες</value></data>
-  <data name="navigation.showAllEndpoints" xml:space="preserve"><value>Εμφάνιση όλων των endpoints {name}</value></data>
+  <data name="navigation.showAllEndpoints" xml:space="preserve"><value>Εμφάνιση όλων των τελικών σημείων {name}</value></data>
   <data name="navigation.sidebarFor" xml:space="preserve"><value>Πλευρική στήλη για {name}</value></data>
   <data name="navigation.webhooks" xml:space="preserve"><value>Webhooks</value></data>
   <data name="operation.audience" xml:space="preserve"><value>Κοινό</value></data>
@@ -500,7 +500,7 @@
   <data name="schema.default" xml:space="preserve"><value>Προεπιλογή</value></data>
   <data name="schema.deprecated" xml:space="preserve"><value>καταργημένο</value></data>
   <data name="schema.discriminator" xml:space="preserve"><value>Διακριτής</value></data>
-  <data name="schema.discriminatorValue" xml:space="preserve"><value>Τιμή διακριτή</value></data>
+  <data name="schema.discriminatorValue" xml:space="preserve"><value>Τιμή του διακριτή</value></data>
   <data name="schema.emptyObject" xml:space="preserve"><value>Κενό αντικείμενο</value></data>
   <data name="schema.enum" xml:space="preserve"><value>enum</value></data>
   <data name="schema.example" xml:space="preserve"><value>Παράδειγμα</value></data>

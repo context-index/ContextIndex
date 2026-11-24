@@ -95,7 +95,7 @@
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>Hacer una pregunta</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>Hacer una pregunta (o regenerate=true: sustituir la última respuesta); la respuesta se transmite como server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>Eventos de auditoría que se devuelven (primero los más recientes, 1-2000).</value></data>
-  <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>Autenticado, pero falta el rol, el permiso del proyecto, la sesión o la cabecera CSRF</value></data>
+  <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>Autenticado, pero falta el rol, el permiso del proyecto, la sesión o el encabezado CSRF</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>Automático</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>Automático (GPU predeterminada)</value></data>
   <data name="BGE_M3_e839b222" xml:space="preserve"><value>BGE-M3</value></data>
@@ -118,7 +118,7 @@
   <data name="By_default_verified_and_ccd7f30b" xml:space="preserve"><value>De forma predeterminada se usan hechos verificados y documentados; minimumCertainty=verified|documented|inferred (o includeInferred=true) lo cambia. branch, approvedOnly y committedOnly filtran los hechos por sus documentos de evidencia: un hecho cuenta cuando al menos un documento de evidencia cumple el filtro, y solo se devuelven las evidencias que lo cumplen. Las ubicaciones de las evidencias incluyen scope (local/approved), branch, commit y uncommitted; los resultados respaldados solo por evidencias sin confirmar o locales se etiquetan como uncommittedOnly / localOnly.</value></data>
   <data name="CPU_db9a4c7d" xml:space="preserve"><value>CPU</value></data>
   <data name="CPU_only_978da783" xml:space="preserve"><value>Solo CPU</value></data>
-  <data name="CSRF_protection_of_the_25ff721c" xml:space="preserve"><value>Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente esta cabecera y este valor (ya rellenados aquí).</value></data>
+  <data name="CSRF_protection_of_the_25ff721c" xml:space="preserve"><value>Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí).</value></data>
   <data name="CSV_with_a_header_51a86ab9" xml:space="preserve"><value>CSV con fila de encabezado</value></data>
   <data name="C_and_SQL_059cf533" xml:space="preserve"><value>C# y SQL</value></data>
   <data name="C_files_1daa60b9" xml:space="preserve"><value>Archivos C#</value></data>
@@ -213,7 +213,7 @@
   <data name="Document_kinds_to_include_ed79b64a" xml:space="preserve"><value>Tipos de documento que se incluyen (repita el parámetro para varios), por ejemplo markdown, csharp, sql, typescript, yaml.</value></data>
   <data name="Document_path_source_relative_4f915492" xml:space="preserve"><value>Ruta del documento: source/relative/path o relative/path dentro del proyecto.</value></data>
   <data name="Documentation_folder_indexed_every_8c3225f4" xml:space="preserve"><value>Carpeta de documentación, indexada cada hora</value></data>
-  <data name="Documentation_hierarchy_with_missing_c9410e4f" xml:space="preserve"><value>Jerarquía de la documentación con detección de padres ausentes o ambiguos.</value></data>
+  <data name="Documentation_hierarchy_with_missing_c9410e4f" xml:space="preserve"><value>Jerarquía de la documentación con detección de capítulos superiores ausentes o ambiguos.</value></data>
   <data name="Documentation_only_4ef8be60" xml:space="preserve"><value>Solo documentación</value></data>
   <data name="Documented_features_255ae4e3" xml:space="preserve"><value>Funcionalidades documentadas</value></data>
   <data name="Documents_per_page_at_80c974fa" xml:space="preserve"><value>Documentos por página (como máximo 500).</value></data>
@@ -221,7 +221,7 @@
   <data name="Download_a_sanitized_diagnostics_89ebdc5b" xml:space="preserve"><value>Descargar un paquete de diagnóstico saneado: format=zip (predeterminado: diagnostics.json y archivos CSV), html (un informe autónomo) o pdf (el mismo informe). La ocultación de datos es idéntica en todos los formatos.</value></data>
   <data name="Download_and_verify_SHA256SUMS_a8176d9c" xml:space="preserve"><value>Descargar y verificar (SHA256SUMS, tamaño, hosts HTTPS permitidos) el archivo comprimido de esta plataforma de una versión comprobada. Nunca lo instala.</value></data>
   <data name="E_mail_2550d962" xml:space="preserve"><value>Correo electrónico</value></data>
-  <data name="Each_SSE_event_carries_f011c029" xml:space="preserve"><value>Cada evento SSE lleva un ChatStreamEvent en JSON. La pregunta se almacena primero; la respuesta se almacena cuando termina el flujo (también cuando el cliente se desconecta o lo detiene: estado stopped). uiLanguage (opcional, código de dos letras) es el idioma para preguntas cortas o ambiguas; el idioma que pida el usuario se mantiene durante la conversación. Con projectSearch, las herramientas de proyecto de solo lectura añaden datos del proyecto ([D1], ...: proyectos del ámbito, estadísticas, entidades, archivos, extractos; eventos tool). Con showReasoning, los modelos que razonan transmiten su razonamiento como eventos reasoning (nunca forma parte de la respuesta). Lo que usa la respuesta depende de la conversación: chat general (siempre), projectSearch (pasajes de proyectos [P1], [P2], ...), webSearch (resultados web [W1], ... - solo mientras un administrador tenga habilitada la búsqueda web) y notas de memoria ([M1], [M2]). Las citas se validan con lo que se proporcionó al modelo; los ids desconocidos se enumeran en invalidCitations. El mensaje final incluye la atribución: el origen de cada párrafo (project, web, memory, model, mixed) con proyectos y dominios, y un resumen. Sin projectSearch, una pregunta sobre los propios proyectos del usuario no se pasa al modelo: el flujo termina con un evento consent-required (una solicitud de acceso que enumera los proyectos legibles y lo que se leería) y done; tras POST .../messages/{messageId}/consent, consentMessageId la responde. Los errores anteriores al inicio del flujo son respuestas problem (404 conversación desconocida, 409 chat deshabilitado / modelo no disponible / ya hay una generación en curso, 400 pregunta no válida).</value></data>
+  <data name="Each_SSE_event_carries_f011c029" xml:space="preserve"><value>Cada evento SSE lleva un ChatStreamEvent en JSON. La pregunta se almacena primero; la respuesta se almacena cuando termina el flujo (también cuando el cliente se desconecta o lo detiene: estado stopped). uiLanguage (opcional, código de dos letras) es el idioma para preguntas cortas o ambiguas; el idioma que pida el usuario se mantiene durante la conversación. Con projectSearch, las herramientas de proyecto de solo lectura añaden datos del proyecto ([D1], ...: proyectos del ámbito, estadísticas, entidades, archivos, extractos; eventos tool). Con showReasoning, los modelos que razonan transmiten su razonamiento como eventos reasoning (nunca forma parte de la respuesta). Lo que usa la respuesta depende de la conversación: chat general (siempre), projectSearch (pasajes de proyectos [P1], [P2], ...), webSearch (resultados web [W1], ...; solo mientras un administrador tenga habilitada la búsqueda web) y notas de memoria ([M1], [M2]). Las citas se validan con lo que se proporcionó al modelo; los ids desconocidos se enumeran en invalidCitations. El mensaje final incluye la atribución: el origen de cada párrafo (project, web, memory, model, mixed) con proyectos y dominios, y un resumen. Sin projectSearch, una pregunta sobre los propios proyectos del usuario no se pasa al modelo: el flujo termina con un evento consent-required (una solicitud de acceso que enumera los proyectos legibles y lo que se leería) y done; tras POST .../messages/{messageId}/consent, consentMessageId la responde. Los errores anteriores al inicio del flujo son respuestas problem (404 conversación desconocida, 409 chat deshabilitado / modelo no disponible / ya hay una generación en curso, 400 pregunta no válida).</value></data>
   <data name="Each_check_is_verified_9a29ac6b" xml:space="preserve"><value>Cada comprobación es verified, notPermitted, unknown o failed. El servidor no se modifica salvo que allowProvisioningProbe=true autorice explícitamente crear y eliminar una base de datos temporal.</value></data>
   <data name="Edit_or_replace_the_9c61f66e" xml:space="preserve"><value>Editar o sustituir el perfil de conexión (una contraseña en blanco conserva la almacenada; version protege frente a ediciones simultáneas).</value></data>
   <data name="Effective_source_folder_policy_53c22459" xml:space="preserve"><value>Directiva de orígenes efectiva (raíces permitidas, directorio de datos denegado, hosts remotos) y las carpetas registradas que la infringen, con la configuración que lo corrige.</value></data>
@@ -321,7 +321,7 @@
   <data name="Indexing_statistics_and_performance_8b00704c" xml:space="preserve"><value>Estadísticas de indexación y rendimiento de todos los proyectos.</value></data>
   <data name="Indexing_statistics_of_a_d14c9b2f" xml:space="preserve"><value>Estadísticas de indexación de un proyecto: archivos, contenido, duraciones, velocidad de procesamiento, actualidad, modelo de embeddings, estimación de reindexación e historial de rendimiento de las ejecuciones.</value></data>
   <data name="Indexing_status_and_recent_854d5c1b" xml:space="preserve"><value>Estado de la indexación y ejecuciones recientes.</value></data>
-  <data name="Information_and_above_22048b8a" xml:space="preserve"><value>Information y niveles superiores</value></data>
+  <data name="Information_and_above_22048b8a" xml:space="preserve"><value>Información y niveles superiores</value></data>
   <data name="Install_or_replace_the_8565fb9f" xml:space="preserve"><value>Instalar (o sustituir) el archivo de licencia de un plugin; el plugin vuelve a comprobar su licencia de inmediato.</value></data>
   <data name="Install_or_update_a_65d7a163" xml:space="preserve"><value>Instalar o actualizar un paquete de plugin (.cipkg) sin reiniciar; después, el paquete debe aprobarse para poder ejecutarse.</value></data>
   <data name="Installed_version_update_settings_99cd6ee7" xml:space="preserve"><value>Versión instalada, configuración de actualizaciones y resultado de la última comprobación (sin solicitud saliente).</value></data>
@@ -366,7 +366,7 @@
   <data name="Look_for_the_code_1fd05965" xml:space="preserve"><value>Buscar ahora el código entre los mensajes recientes del bot (también se hace en segundo plano cada 10 segundos).</value></data>
   <data name="MCP_analytics_tool_calls_6ed518e2" xml:space="preserve"><value>Analítica de MCP: llamadas a herramientas por herramienta, transporte (HTTP/stdio), cliente, usuario y proyecto; fallos de autenticación del endpoint y sesiones activas.</value></data>
   <data name="MCP_only_e4f15351" xml:space="preserve"><value>Solo MCP</value></data>
-  <data name="Management_database_5bebcfbb" xml:space="preserve"><value>Base de datos de administración</value></data>
+  <data name="Management_database_5bebcfbb" xml:space="preserve"><value>Base de datos de gestión</value></data>
   <data name="Mark_the_conversation_as_36543b2d" xml:space="preserve"><value>Marcar la conversación como vista: su última respuesta deja de figurar como no vista (la lista de conversaciones y el distintivo del chat se actualizan).</value></data>
   <data name="Markdown_documentation_5fb87b86" xml:space="preserve"><value>Documentación Markdown</value></data>
   <data name="Markdown_documents_66343d4a" xml:space="preserve"><value>Documentos Markdown</value></data>
@@ -479,7 +479,7 @@
   <data name="Plugin_id_id_in_e10ccd2a" xml:space="preserve"><value>Id del plugin (id en el manifiesto del plugin).</value></data>
   <data name="Plugins_contributing_source_connectors_4bc8f05e" xml:space="preserve"><value>Los plugins que aportan conectores de origen o proveedores de embeddings siguen activos hasta un reinicio. La licencia del plugin y sus datos protegidos se conservan.</value></data>
   <data name="PostgreSQL_database_31c8bd45" xml:space="preserve"><value>Base de datos PostgreSQL</value></data>
-  <data name="PostgreSQL_per_server_the_c75e3283" xml:space="preserve"><value>PostgreSQL: por servidor, los pools de este proceso (base de datos de administración, tablas de conocimiento compartidas, bases de datos de proyectos, propietario del esquema) con Max/Min Pool Size, tiempos de espera, multiplexación y las conexiones en uso e inactivas (estadísticas de pools de Npgsql), max_connections, superuser_reserved_connections y reserved_connections, y las sesiones de las bases de datos de ContextIndex por aplicación y estado (pg_stat_activity). budgets compara el peor caso (tamaños de pool x procesos) con las conexiones disponibles; canExceed=true significa que el servidor puede quedarse sin conexiones. SQLite: el archivo de la base de datos de administración, el modo de diario y el tiempo de espera por bloqueo (busy timeout).</value></data>
+  <data name="PostgreSQL_per_server_the_c75e3283" xml:space="preserve"><value>PostgreSQL: por servidor, los pools de este proceso (base de datos de gestión, tablas de conocimiento compartidas, bases de datos de proyectos, propietario del esquema) con Max/Min Pool Size, tiempos de espera, multiplexación y las conexiones en uso e inactivas (estadísticas de pools de Npgsql), max_connections, superuser_reserved_connections y reserved_connections, y las sesiones de las bases de datos de ContextIndex por aplicación y estado (pg_stat_activity). budgets compara el peor caso (tamaños de pool x procesos) con las conexiones disponibles; canExceed=true significa que el servidor puede quedarse sin conexiones. SQLite: el archivo de la base de datos de gestión, el modo de diario y el tiempo de espera por bloqueo (busy timeout).</value></data>
   <data name="PostgreSQL_server_with_pgvector_b2312816" xml:space="preserve"><value>Servidor PostgreSQL con pgvector.</value></data>
   <data name="PostgreSQL_through_the_saved_bc3b5c4e" xml:space="preserve"><value>PostgreSQL mediante la conexión guardada</value></data>
   <data name="PostgreSQL_with_TLS_and_7dcbef7a" xml:space="preserve"><value>PostgreSQL con TLS y un rol en tiempo de ejecución independiente</value></data>
@@ -516,8 +516,8 @@
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Volver a examinar el directorio de plugins, activar los plugins aprobados que no están cargados y desactivar los plugins sin aprobación.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>Leer un documento por proyecto y ruta.</value></data>
   <data name="Read_a_document_line_c38018fc" xml:space="preserve"><value>Leer un documento (paginación por rango de líneas).</value></data>
-  <data name="Read_only_API_key_251c36cd" xml:space="preserve"><value>Clave de API de solo lectura como 'Authorization: Bearer cix_...' (cree una en Acceso a la API en la interfaz web; el secreto se muestra una sola vez). Solo endpoints de conocimiento y del explorador de grafos; los tokens de acceso OAuth de los clientes MCP usan la misma cabecera.</value></data>
-  <data name="Read_only_API_key_46dbcbda" xml:space="preserve"><value>Clave de API de solo lectura (cix_...) en la cabecera X-Api-Key. Las mismas claves que en el esquema Bearer; solo endpoints de conocimiento y del explorador de grafos.</value></data>
+  <data name="Read_only_API_key_251c36cd" xml:space="preserve"><value>Clave de API de solo lectura como 'Authorization: Bearer cix_...' (cree una en Acceso a la API en la interfaz web; el secreto se muestra una sola vez). Solo endpoints de conocimiento y del explorador de grafos; los tokens de acceso OAuth de los clientes MCP usan el mismo encabezado.</value></data>
+  <data name="Read_only_API_key_46dbcbda" xml:space="preserve"><value>Clave de API de solo lectura (cix_...) en el encabezado X-Api-Key. Las mismas claves que en el esquema Bearer; solo endpoints de conocimiento y del explorador de grafos.</value></data>
   <data name="Read_only_knowledge_retrieval_fb957027" xml:space="preserve"><value>Recuperación de conocimiento de solo lectura (búsqueda, documentos, jerarquía, entidades, trazas del grafo, análisis de impacto, tablas, explorador de grafos) para
 herramientas y asistentes de IA y, con una sesión del navegador, gestión de proyectos y administración. JSON en camelCase, enums como
 cadenas, valores null omitidos.
@@ -526,7 +526,7 @@ cadenas, valores null omitidos.
 
 | Método | Cómo enviarlo | Qué permite |
 |---|---|---|
-| Sesión del navegador | No hay que introducir nada: si ha iniciado sesión en ContextIndex en este navegador, cada solicitud enviada desde esta página lleva automáticamente su cookie de sesión (`ContextIndex.Auth`, HttpOnly). | Todo lo que permitan sus roles y permisos de proyecto. Es la única forma de llamar a los endpoints de gestión y administración. Las solicitudes que modifican el estado (POST, PUT, PATCH, DELETE) también deben enviar `X-Requested-With: ContextIndex`; la cabecera ya está rellenada en esas operaciones. |
+| Sesión del navegador | No hay que introducir nada: si ha iniciado sesión en ContextIndex en este navegador, cada solicitud enviada desde esta página lleva automáticamente su cookie de sesión (`ContextIndex.Auth`, HttpOnly). | Todo lo que permitan sus roles y permisos de proyecto. Es la única forma de llamar a los endpoints de gestión y administración. Las solicitudes que modifican el estado (POST, PUT, PATCH, DELETE) también deben enviar `X-Requested-With: ContextIndex`; el encabezado ya está rellenado en esas operaciones. |
 | Clave de API | `Authorization: Bearer cix_...` — elija **Bearer** en el panel de autenticación de esta página y pegue la clave. `X-Api-Key: cix_...` también funciona. | **Solo lectura**: endpoints de conocimiento y del explorador de grafos de los proyectos que la clave puede leer (los proyectos del propietario, opcionalmente restringidos por clave). Nunca gestión ni administración. |
 | Token de acceso OAuth | `Authorization: Bearer &lt;access token&gt;` emitido por el servidor de autorización integrado (clientes MCP remotos). | Solo lectura, como las claves de API. |
 
@@ -542,7 +542,7 @@ proyectos opcionales y una caducidad, y copie el secreto: se muestra una sola ve
 - **401 Unauthorized** — no hay credenciales válidas: no ha iniciado sesión, la sesión ha caducado o la clave de API es desconocida, está revocada o
   ha caducado. Vuelva a iniciar sesión o envíe una clave válida.
 - **403 Forbidden** — las credenciales son válidas, pero no suficientes: el endpoint necesita una sesión del navegador (las claves de API y los
-  tokens OAuth son de solo lectura), otro rol (administrador, gestor de proyectos), permiso sobre el proyecto, o falta la cabecera
+  tokens OAuth son de solo lectura), otro rol (administrador, gestor de proyectos), permiso sobre el proyecto, o falta el encabezado
   `X-Requested-With: ContextIndex`.
 - **404 Not found** — también para los proyectos que usted no puede leer: no se revela su existencia.
 
@@ -552,7 +552,7 @@ Todos los errores son un problem de RFC 7807 (`application/problem+json`) con `t
 a un administrador. Los parámetros y cuerpos no válidos son un **400** cuyo objeto `errors` nombra cada campo, por ejemplo
 `{"detail": "q: The search text is required.", "errors": {"q": ["The search text is required."]}}`; el JSON mal formado indica la
 línea y la posición. Un **409** notifica un estado en conflicto (con `candidates` para nombres ambiguos) y un **429**, el límite de frecuencia
-(`Retry-After`). Las respuestas nunca contienen trazas de pila, cabeceras de solicitud ni cookies; los errores inesperados se registran en el
+(`Retry-After`). Las respuestas nunca contienen trazas de pila, encabezados de solicitud ni cookies; los errores inesperados se registran en el
 servidor y se responden con un **500** genérico.</value></data>
   <data name="Reads_of_tables_or_5b64bca3" xml:space="preserve"><value>Lecturas de tablas o vistas</value></data>
   <data name="Rebuild_95aefb08" xml:space="preserve"><value>Reconstruir</value></data>
@@ -612,7 +612,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="Search_text_words_a_026fdf8e" xml:space="preserve"><value>Texto de búsqueda: palabras, una frase, un identificador o un código de error. La búsqueda híbrida combina coincidencias por palabras clave (texto completo) y semánticas (embeddings).</value></data>
   <data name="Second_page_eefc4955" xml:space="preserve"><value>Segunda página</value></data>
   <data name="Secret_name_d78ff5ef" xml:space="preserve"><value>Nombre del secreto.</value></data>
-  <data name="Select_the_management_database_c0696ada" xml:space="preserve"><value>Seleccionar la base de datos de administración (se aplica tras un reinicio; la nueva base de datos empieza vacía y no se migra nada).</value></data>
+  <data name="Select_the_management_database_c0696ada" xml:space="preserve"><value>Seleccionar la base de datos de gestión (se aplica tras un reinicio; la nueva base de datos empieza vacía y no se migra nada).</value></data>
   <data name="Send_a_test_e_e5db5f5d" xml:space="preserve"><value>Enviar un correo electrónico de prueba con la configuración SMTP guardada (destinatario predeterminado: la dirección del propio administrador).</value></data>
   <data name="Send_a_test_message_cfa60e8e" xml:space="preserve"><value>Enviar ahora un mensaje de prueba a un webhook del sistema.</value></data>
   <data name="Send_a_test_message_ebc1b4fd" xml:space="preserve"><value>Enviar un mensaje de prueba al destino propio del autor de la llamada en un canal.</value></data>
@@ -656,7 +656,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="Ten_entities_6704c413" xml:space="preserve"><value>Diez entidades</value></data>
   <data name="Ten_results_4507cfa5" xml:space="preserve"><value>Diez resultados</value></data>
   <data name="Ten_runs_aaa028ff" xml:space="preserve"><value>Diez ejecuciones</value></data>
-  <data name="Test_a_management_database_ee369297" xml:space="preserve"><value>Probar una base de datos de administración: accesible, compatible, pgvector y, en PostgreSQL, si el rol puede crear bases de datos (CREATEDB).</value></data>
+  <data name="Test_a_management_database_ee369297" xml:space="preserve"><value>Probar una base de datos de gestión: accesible, compatible, pgvector y, en PostgreSQL, si el rol puede crear bases de datos (CREATEDB).</value></data>
   <data name="Test_e_mail_to_7dc24eb9" xml:space="preserve"><value>Correo electrónico de prueba a una dirección</value></data>
   <data name="Test_the_saved_profile_29602a20" xml:space="preserve"><value>Probar el perfil guardado (comprobaciones de solo lectura)</value></data>
   <data name="Test_the_saved_profile_2f4a5131" xml:space="preserve"><value>Probar el perfil guardado o valores sin guardar: conectividad, autenticación, versión, TLS, CREATEDB, pgvector, privilegios.</value></data>
@@ -681,7 +681,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="The_last_7_days_57160a32" xml:space="preserve"><value>Los últimos 7 días</value></data>
   <data name="The_license_file_installed_ff2f6cb2" xml:space="preserve"><value>El archivo de licencia instalado para un plugin y el estado de licencia que notificó el plugin.</value></data>
   <data name="The_main_branch_7f3c8908" xml:space="preserve"><value>La rama principal</value></data>
-  <data name="The_management_database_in_c95b4a41" xml:space="preserve"><value>La base de datos de administración en uso y una selección guardada pendiente de un reinicio (nunca una cadena de conexión).</value></data>
+  <data name="The_management_database_in_c95b4a41" xml:space="preserve"><value>La base de datos de gestión en uso y una selección guardada pendiente de un reinicio (nunca una cadena de conexión).</value></data>
   <data name="The_neighbourhood_of_one_3ab9f6ac" xml:space="preserve"><value>El vecindario de una entidad (focus).</value></data>
   <data name="The_next_page_of_9086ba11" xml:space="preserve"><value>La siguiente página de 100</value></data>
   <data name="The_password_is_encrypted_0a0d9506" xml:space="preserve"><value>La contraseña se cifra con ASP.NET Core Data Protection. Un rol en tiempo de ejecución independiente (sin CREATEDB) es opcional y recomendable. Los valores se prueban antes de guardarse: si el rol de aprovisionamiento inicia sesión pero no puede crear bases de datos (ni CREATEDB ni superusuario), no se guarda nada y la respuesta es 409 con el código create-database-privilege-missing, el rol y la corrección (ALTER ROLE ... CREATEDB;). Un servidor inaccesible se guarda con su prueba fallida.</value></data>
@@ -689,7 +689,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="The_request_body_is_362aaa0b" xml:space="preserve"><value>El cuerpo de la solicitud es el archivo del paquete (ZIP). Se valida por completo (rutas, tipos de archivo, tamaños, manifiesto, compatibilidad con el host, firma del editor, directiva de paquetes) antes de moverlo a &lt;plugins&gt;/&lt;plugin id&gt;/. Una actualización mantiene activa la versión en ejecución hasta que se aprueba la nueva; al aprobarla, se sustituye sin reiniciar. Los rechazos devuelven 400 y se auditan. Mientras no haya plugins publicados (ContextIndex:Plugins:PackageInstallAvailable está desactivado, el valor predeterminado), el endpoint devuelve 409 con el código de problema plugin-install-unavailable y, si se conoce, la página de versiones (releasesUrl) donde se anuncian los nuevos plugins.</value></data>
   <data name="The_same_report_as_346e883d" xml:space="preserve"><value>El mismo informe en PDF</value></data>
   <data name="The_samples_kept_in_f78290a5" xml:space="preserve"><value>Las muestras guardadas en memoria (predeterminado: los últimos 5 minutos, como máximo 15; una por intervalo de muestreo, primero la más antigua).</value></data>
-  <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>Las tablas compartidas de la base de datos de administración (modo de compatibilidad; debe estar permitido).</value></data>
+  <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>Las tablas compartidas de la base de datos de gestión (modo de compatibilidad; debe estar permitido).</value></data>
   <data name="Three_levels_8acf2152" xml:space="preserve"><value>Tres niveles</value></data>
   <data name="Three_web_instances_and_05ee5ac8" xml:space="preserve"><value>Tres instancias web y dos trabajos de CLI</value></data>
   <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Intervalo de tiempo que termina ahora (o indique from y to en su lugar).</value></data>
@@ -771,10 +771,10 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Eliminar las estadísticas de uso locales (intervalos enviados y no enviados) y empezar una nueva cadena (auditado).</value></data>
   <data name="Basic_statistics_only_62ec686c" xml:space="preserve"><value>Solo estadísticas básicas</value></data>
   <data name="Include_feature_usage_7612a4c2" xml:space="preserve"><value>Incluir el uso de funciones</value></data>
-  <data name="Include_feature_usage_in_c7ce3c1f" xml:space="preserve"><value>Incluir o no el uso de funciones en los informes (auditado; activado por defecto). Desactivado, los recuentos de uso de funciones se descartan al instante; las estadísticas básicas continúan.</value></data>
+  <data name="Include_feature_usage_in_c7ce3c1f" xml:space="preserve"><value>Incluir o no el uso de funciones en los informes (auditado; activado de forma predeterminada). Desactivado, los recuentos de uso de funciones se descartan al instante; las estadísticas básicas continúan.</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>Desactivado</value></data>
   <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>Una configuración de proyecto (rutas de carpetas solo si el autor de la llamada puede gestionar el proyecto); la Location de un proyecto creado.</value></data>
-  <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>La cabecera Location apunta a GET /api/v1/monitoring/indexing/runs/{runId}: el estado, los tiempos y el progreso en directo de la ejecución.</value></data>
+  <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>El encabezado Location apunta a GET /api/v1/monitoring/indexing/runs/{runId}: el estado, los tiempos y el progreso en directo de la ejecución.</value></data>
   <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>Una consulta de referencia con su última evaluación; la Location de una consulta de referencia creada.</value></data>
   <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>Un webhook del sistema (nunca la URL ni los secretos); la Location de un webhook creado.</value></data>
   <data name="A_local_OpenTelemetry_Collector_53dbba02" xml:space="preserve"><value>Un OpenTelemetry Collector local, con los encabezados conservados</value></data>
@@ -787,7 +787,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="CSV_for_spreadsheets_24d1fd3a" xml:space="preserve"><value>CSV para hojas de cálculo</value></data>
   <data name="Critical_errors_only_dc996ab7" xml:space="preserve"><value>Solo errores críticos</value></data>
   <data name="Cursor_of_the_newest_6f0c0ea9" xml:space="preserve"><value>Cursor de la entrada más reciente ya mostrada (latest de la llamada anterior); omítalo para el archivo más reciente.</value></data>
-  <data name="Debug_and_above_cf06b014" xml:space="preserve"><value>Depuración y superiores</value></data>
+  <data name="Debug_and_above_cf06b014" xml:space="preserve"><value>Depuración y niveles superiores</value></data>
   <data name="Delete_log_files_all_40a2ee4d" xml:space="preserve"><value>Eliminar archivos de registro (todos o los de los días anteriores a olderThan) tras escribir la confirmación "DELETE"; queda registrado en el registro de auditoría.</value></data>
   <data name="Download_the_filtered_entries_5cbc878e" xml:space="preserve"><value>Descargar las entradas filtradas como JSON Lines (format=jsonl) o CSV para hojas de cálculo (format=csv); auditado.</value></data>
   <data name="Download_the_whole_log_f934ee6d" xml:space="preserve"><value>Descargar en ZIP los archivos de registro completos de un flujo y un intervalo de días; auditado.</value></data>
@@ -828,7 +828,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="Whole_files_of_a_faab28f4" xml:space="preserve"><value>Archivos completos de una semana</value></data>
   <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Registro de auditoría (los más recientes primero), filtrable por actor, acción, área, canal, destino y hora.</value></data>
   <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor, target: parte del texto (sin distinguir mayúsculas; actor también coincide exactamente con el id de usuario); action: una acción del catálogo (también encuentra entradas guardadas con su nombre anterior a un cambio de nombre) o parte de un nombre; area: user, project, chat, ...; channel: ui|api|mcp|cli|system; from/to: UTC (to excluido); failuresOnly=true. X-Total-Count contiene el número de coincidencias.</value></data>
-  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Exporta el registro de auditoría como CSV (predeterminado) o JSON con los filtros de GET /admin/audit (los más recientes primero, como máximo 100.000 entradas; auditado).</value></data>
+  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Exportar el registro de auditoría como CSV (predeterminado) o JSON con los filtros de GET /admin/audit (los más recientes primero, como máximo 100.000 entradas; auditado).</value></data>
   <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: 0 (predeterminado) conserva las entradas de auditoría para siempre. Activar su eliminación automática, o acortarla, requiere la segunda confirmación confirmAuditCleanup=true (sin ella: 400 en AuditRetentionDays); el cambio y cada limpieza se auditan.</value></data>
   <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>Solo entradas cuyo actor contiene este texto o cuyo id de usuario es este valor.</value></data>
   <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>Una acción del catálogo (también su nombre anterior a un cambio de nombre) o parte del nombre de una acción.</value></data>
