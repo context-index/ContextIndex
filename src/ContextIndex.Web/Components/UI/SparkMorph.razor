@@ -1,0 +1,51 @@
+@* A5 Spark morph (css/motion.css, docs/design-system.md#motion) - an answer starts: in the AI chat the brand mark's dot turns into the
+   assistant's sparkle (SVG path morph) when an answer begins, then the sparkle keeps the assistant's pulse (Pulse) while it is written.
+   Loop repeats dot -> sparkle -> dot (the UI kit). Decorative by default (the chat's phase line says what happens); with Label it is an
+   image with that name. Reduced motion: the static assistant mark. *@
+<svg class="ci-motion ci-spark @(Pulse && !Loop ? "is-pulse" : null) @(Reduced ? "is-reduced" : null) @Class" width="@Size" height="@Size" viewBox="0 0 64 64" focusable="false"
+     data-motion="spark-morph" data-testid="@TestId" aria-hidden="@(string.IsNullOrEmpty(Label) ? "true" : null)" role="@(string.IsNullOrEmpty(Label) ? null : "img")"
+     aria-label="@Label">
+    @if (Small)
+    {
+        <path class="ci-mo-f" stroke-width="8" d="@MarkGeometry.FrameSmall" />
+        <path class="ci-mo-l" stroke-width="7" d="@MarkGeometry.LineSmallAssistant" />
+    }
+    else
+    {
+        <path class="ci-mo-f" stroke-width="6" d="@MarkGeometry.Frame" />
+        <path class="ci-mo-l" stroke-width="4" d="@string.Concat(MarkGeometry.Lines)" />
+    }
+    <path class="ci-mo-d still" d="@Sparkle" />
+    <path class="ci-mo-d anim" d="@(Loop ? Dot : Sparkle)">
+        @if (Loop)
+        {
+            <animate attributeName="d" dur="2.6s" repeatCount="indefinite" values="@($"{Dot};{Dot};{Sparkle};{Sparkle};{Dot}")" keyTimes="0;.18;.4;.78;1"
+                     calcMode="spline" keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1" />
+        }
+        else
+        {
+            @* Played once when the mark appears (the answer starts) and held as the sparkle. *@
+            <animate attributeName="d" dur="0.9s" begin="0s" repeatCount="1" fill="freeze" values="@($"{Dot};{Dot};{Sparkle}")" keyTimes="0;.25;1"
+                     calcMode="spline" keySplines=".4 0 .2 1;.4 0 .2 1" />
+        }
+    </path>
+</svg>
+
+@code {
+    [Parameter] public int Size { get; set; } = 30;
+    /// <summary>After the morph, the sparkle pulses (the assistant is writing).</summary>
+    [Parameter] public bool Pulse { get; set; } = true;
+    /// <summary>Morphs back and forth without end (demonstrations) instead of once.</summary>
+    [Parameter] public bool Loop { get; set; }
+    /// <summary>Accessible name; when empty the mark is hidden from assistive technology.</summary>
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool Reduced { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private bool Small => Size <= 20;
+
+    private string Dot => Small ? MarkGeometry.DotAsCurvesSmall : MarkGeometry.DotAsCurves;
+
+    private string Sparkle => Small ? AssistantMark.SimplifiedSparkle : AssistantMark.FullSparkle;
+}

@@ -35,7 +35,7 @@
         }
         else
         {
-            <Card><Skeleton Lines="6" /></Card>
+            <Card><IndexScan Block="true" Size="40" /></Card>
         }
     }
     else
@@ -729,7 +729,7 @@
     {
         if (resolving)
         {
-            <Skeleton Lines="4" />
+            <IndexScan Block="true" Size="40" />
         }
         else if (resolved is not null)
         {

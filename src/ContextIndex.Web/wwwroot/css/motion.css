@@ -1,0 +1,342 @@
+/* Motion catalogue (docs/design-system.md#motion): fifteen animations, each with one fixed meaning, used only through the components
+   in Components/UI (IndexScan, FrameSweep, Breathe, Orbit, SparkMorph, Assemble, ThinkingShimmer, SourcesFlyIn, Constellation,
+   StreamCaret, Skeleton, TypingIndicator, ModelWarmupMeter, LogoProgress, AuraBorder).
+   - Built from the real mark geometry (docs/brand: 64-unit grid; the simplified favicon geometry at 32 px and below) and the --ci-* tokens.
+     The brand rule "no effects on the mark" has one exception, accepted for loading states: these animations move parts of the mark
+     while something loads. The static logo (BrandMark, BrandLogo, AssistantMark) never animates.
+   - Pure CSS and SVG; SMIL only for Orbit (animateMotion) and SparkMorph (path morph).
+   - Reduced motion: the gallery's reduced versions apply under prefers-reduced-motion (js/theme-init.js and js/motion.js set
+     html.ci-rm), on any component with Reduced="true" and inside any element with .is-reduced. Without scripts, base.css stops every
+     animation.
+   - Off-screen and hidden tabs: js/motion.js marks .ci-motion roots that are off-screen (data-offscreen) and the document while the tab
+     is hidden (html.ci-tab-hidden); their CSS animations pause and SMIL timelines are paused.
+   - Compositor-friendly properties (transform, opacity) wherever the effect allows; no animation changes layout. */
+
+/* ---------- Shared: mark parts, pausing ---------- */
+.ci-mo-f { fill: none; stroke: var(--ci-brand-frame); stroke-linecap: round; }
+.ci-mo-l { fill: none; stroke: var(--ci-brand-lines); stroke-linecap: round; }
+.ci-mo-d { fill: var(--ci-brand-dot); }
+/* One colour (currentColor), e.g. inside filled buttons where the teal frame would disappear: the mono variant of the mark. */
+.ci-motion.is-mono .ci-mo-f, .ci-motion.is-mono .ci-mo-l { stroke: currentColor; }
+.ci-motion.is-mono .ci-mo-d { fill: currentColor; }
+.ci-mo-svg { display: block; flex: none; overflow: visible; }
+.ci-mo-label { min-width: 0; }
+
+.ci-motion[data-offscreen], .ci-motion[data-offscreen] *, .ci-motion[data-offscreen]::before, .ci-motion[data-offscreen]::after,
+.ci-motion[data-offscreen] *::before, .ci-motion[data-offscreen] *::after,
+.ci-tab-hidden .ci-motion, .ci-tab-hidden .ci-motion *, .ci-tab-hidden .ci-motion::before, .ci-tab-hidden .ci-motion::after,
+.ci-tab-hidden .ci-motion *::before, .ci-tab-hidden .ci-motion *::after { animation-play-state: paused !important; }
+
+/* ---------- A1 Index scan: generic loading (pages, sections, the first load after sign-in) ---------- */
+.ci-scan { display: inline-flex; align-items: center; gap: 8px; color: var(--ci-text-2); font-size: var(--ci-text-sm); }
+.ci-scan.is-block { display: flex; flex-direction: column; justify-content: center; gap: 12px; width: 100%; min-height: 140px; padding: 28px 16px; text-align: center; }
+.ci-scan .g { opacity: .2; }
+.ci-scan .k { stroke-dasharray: 100 100; animation: ci-scan 1.8s cubic-bezier(.4, 0, .2, 1) infinite backwards; }
+.ci-scan .k2 { animation-delay: .15s; }
+.ci-scan .k3 { animation-delay: .3s; }
+@keyframes ci-scan {
+    0% { stroke-dashoffset: 100; opacity: 0; }
+    6% { opacity: 1; }
+    42%, 72% { stroke-dashoffset: 0; opacity: 1; }
+    92%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+/* Reduced: no drawing, a slow brightness wave across the lines. */
+.ci-scan:is(.ci-rm *, .is-reduced, .is-reduced *) .k {
+    stroke-dasharray: none;
+    animation-name: ci-scan-r !important;
+    animation-duration: 2.4s !important;
+    animation-timing-function: ease-in-out !important;
+    animation-iteration-count: infinite !important;
+}
+@keyframes ci-scan-r { 0%, 100% { opacity: .3; } 45%, 60% { opacity: 1; } }
+
+/* ---------- A2 Frame sweep: busy button, inline wait ---------- */
+.ci-sweep .g { opacity: .22; }
+.ci-sweep .k { animation: ci-sweep 1.6s linear infinite; }
+@keyframes ci-sweep {
+    0% { stroke-dasharray: 0 200; stroke-dashoffset: 0; opacity: 0; }
+    8% { opacity: 1; }
+    25% { stroke-dasharray: 46 200; stroke-dashoffset: -6; }
+    50% { stroke-dasharray: 55 200; stroke-dashoffset: -25; }
+    75% { stroke-dasharray: 36 200; stroke-dashoffset: -58; }
+    92% { opacity: 1; }
+    100% { stroke-dasharray: 0 200; stroke-dashoffset: -100; opacity: 0; }
+}
+/* Reduced: the static mark. */
+.ci-sweep:is(.ci-rm *, .is-reduced, .is-reduced *) .k { animation: none; stroke-dasharray: none; opacity: 1; }
+.ci-sweep-wrap { display: inline-flex; align-items: center; gap: 8px; color: var(--ci-text-2); font-size: var(--ci-text-sm); }
+
+/* ---------- A3 Breathe: live / healthy ---------- */
+.ci-breathe { display: inline-flex; align-items: center; gap: 7px; color: var(--ci-text-2); font-size: var(--ci-text-sm); }
+.ci-breathe .ci-mo-d, .ci-breathe .rp { transform-box: fill-box; transform-origin: center; }
+.ci-breathe .ci-mo-d { animation: ci-breathe-dot 1.6s ease-in-out infinite; }
+.ci-breathe .rp { fill: none; stroke: var(--ci-brand-dot); animation: ci-breathe-ring 1.6s cubic-bezier(.2, .6, .3, 1) infinite; }
+.ci-breathe.is-idle .ci-mo-d, .ci-breathe.is-idle .rp { animation: none; }
+.ci-breathe.is-idle .rp { display: none; }
+@keyframes ci-breathe-dot { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.28); } }
+@keyframes ci-breathe-ring { 0% { transform: scale(1); opacity: .65; } 80%, 100% { transform: scale(2.3); opacity: 0; } }
+/* Reduced: opacity only (the dot dims and returns), no scaling, no ring. */
+.ci-breathe:is(.ci-rm *, .is-reduced, .is-reduced *):not(.is-idle) .ci-mo-d {
+    animation-name: ci-breathe-o !important;
+    animation-duration: 2.4s !important;
+    animation-iteration-count: infinite !important;
+}
+.ci-breathe:is(.ci-rm *, .is-reduced, .is-reduced *) .rp { display: none; }
+@keyframes ci-breathe-o { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+
+/* ---------- A4 Orbit: background activity (SVG animateMotion) ---------- */
+.ci-orbit { display: inline-flex; align-items: center; gap: 7px; }
+.ci-orbit .still { display: none; }
+/* Reduced: the dot stays home (static mark). SMIL cannot be paused from CSS, so the static dot is swapped in. */
+.ci-orbit:is(.ci-rm *, .is-reduced, .is-reduced *) .still { display: inline; }
+.ci-orbit:is(.ci-rm *, .is-reduced, .is-reduced *) .anim { display: none; }
+
+/* ---------- A5 Spark morph: the answer starts (SVG path morph, dot -> sparkle) ---------- */
+.ci-spark { display: block; flex: none; }
+.ci-spark .still { display: none; }
+.ci-spark .anim { transform-box: fill-box; transform-origin: center; }
+/* After the morph the sparkle keeps the assistant's pulse (AssistantMark Active) while the answer is written. */
+.ci-spark.is-pulse .anim { animation: ci-spark-pulse 1.6s ease-in-out 1s infinite; }
+@keyframes ci-spark-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.72); opacity: .55; } }
+/* Reduced: the static assistant mark (sparkle). */
+.ci-spark:is(.ci-rm *, .is-reduced, .is-reduced *) .still { display: inline; }
+.ci-spark:is(.ci-rm *, .is-reduced, .is-reduced *) .anim { display: none; }
+
+/* ---------- A6 Assemble: app start, first-run setup, after an update ---------- */
+.ci-assemble { display: flex; flex-direction: column; align-items: center; gap: 14px; color: var(--ci-text-2); text-align: center; }
+.ci-assemble.is-start { align-items: flex-start; text-align: start; }
+.ci-assemble .grp { animation: ci-asm-g 2.8s ease infinite; }
+.ci-assemble .ci-mo-f, .ci-assemble .ci-mo-l { stroke-dasharray: 100 100; }
+.ci-assemble .ci-mo-f { animation: ci-asm-f 2.8s cubic-bezier(.65, 0, .35, 1) infinite; }
+.ci-assemble .k1 { animation: ci-asm-a 2.8s cubic-bezier(.2, .7, .3, 1) infinite; }
+.ci-assemble .k2 { animation: ci-asm-b 2.8s cubic-bezier(.2, .7, .3, 1) infinite; }
+.ci-assemble .k3 { animation: ci-asm-c 2.8s cubic-bezier(.2, .7, .3, 1) infinite; }
+.ci-assemble .ci-mo-d { transform-box: fill-box; transform-origin: center; animation: ci-asm-d 2.8s ease-out infinite; }
+@keyframes ci-asm-g { 0%, 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes ci-asm-f { 0% { stroke-dashoffset: 100; } 30%, 100% { stroke-dashoffset: 0; } }
+@keyframes ci-asm-a { 0%, 24% { stroke-dashoffset: 100; opacity: 0; } 25% { opacity: 1; } 42%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes ci-asm-b { 0%, 30% { stroke-dashoffset: 100; opacity: 0; } 31% { opacity: 1; } 48%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes ci-asm-c { 0%, 36% { stroke-dashoffset: 100; opacity: 0; } 37% { opacity: 1; } 54%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes ci-asm-d { 0%, 54% { transform: scale(0); } 62% { transform: scale(1.3); } 70%, 100% { transform: scale(1); } }
+/* Reduced: the finished mark, no build. */
+.ci-assemble:is(.ci-rm *, .is-reduced, .is-reduced *) :is(.grp, .ci-mo-f, .ci-mo-l, .ci-mo-d) { animation: none; stroke-dasharray: none; transform: none; opacity: 1; }
+
+/* ---------- B1 Shimmer "Thinking": the model reasons ---------- */
+.ci-thinking {
+    background: linear-gradient(100deg, var(--ci-text-muted) 0 38%, var(--ci-text-strong) 50%, var(--ci-text-muted) 62% 100%);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: ci-thinking 2.2s linear infinite;
+}
+@keyframes ci-thinking { from { background-position: 100% 0; } to { background-position: 0 0; } }
+/* The light band follows the reading direction. */
+[dir="rtl"] .ci-thinking { animation-direction: reverse; }
+.ci-thinking:is(.ci-rm *, .is-reduced, .is-reduced *) { animation: none; background: none; color: var(--ci-text-2); }
+@media (forced-colors: active) { .ci-thinking { animation: none; background: none; color: CanvasText; } }
+
+/* ---------- B2 Sources fly in: retrieval (one card per retrieved source, played once, never looped) ---------- */
+.ci-sources { display: grid; gap: 8px; min-width: 0; }
+.ci-sources-status { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ci-text-2); font-size: var(--ci-text-sm); }
+.ci-sources-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.ci-sources-card {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 5px 10px 5px 6px;
+    border-radius: var(--ci-radius-md);
+    background: var(--ci-inset);
+    border: 1px solid var(--ci-border);
+    font-size: var(--ci-text-sm);
+    animation: ci-source-in .45s cubic-bezier(.2, .8, .2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms);
+}
+.ci-sources-ic {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    color: var(--ci-accent-text);
+    background: var(--ci-accent-soft);
+}
+.ci-sources-ic.is-web { color: var(--ci-accent-2-text); background: var(--ci-accent-2-soft); }
+.ci-sources-name { min-width: 0; max-width: 26ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ci-text-strong); font-weight: 550; }
+.ci-sources-meta { flex: none; color: var(--ci-text-muted); font-size: 11.5px; }
+.ci-sources-more { align-self: center; color: var(--ci-text-muted); font-size: var(--ci-text-sm); }
+@keyframes ci-source-in { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+.ci-sources:is(.ci-rm *, .is-reduced, .is-reduced *) .ci-sources-card { animation: none; }
+
+/* ---------- B3 Constellation: a graph is being computed ---------- */
+@property --ci-cst { syntax: "<number>"; inherits: true; initial-value: 0; }
+.ci-constellation { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 24px 16px; color: var(--ci-text-2); font-size: var(--ci-text-sm); text-align: center; }
+.ci-constellation svg { display: block; width: 100%; max-width: 340px; height: auto; animation: ci-cst 3.8s linear infinite; }
+.ci-constellation .lit { animation: ci-cst-o 3.8s ease infinite; }
+.ci-constellation .e0 { stroke: var(--ci-border-strong); stroke-width: 1; }
+.ci-constellation .e { stroke: var(--ci-accent); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: clamp(0, 1 - (var(--ci-cst) - var(--d)) / .4, 1); }
+.ci-constellation .n0 { fill: var(--ci-surface); stroke: var(--ci-border-strong); stroke-width: 1.2; }
+.ci-constellation .n { fill: var(--ci-accent); transform-box: fill-box; transform-origin: center; transform: scale(clamp(0, (var(--ci-cst) - var(--d)) / .22, 1)); }
+.ci-constellation .q { fill: var(--ci-accent-2); transform: none; }
+@keyframes ci-cst { from { --ci-cst: 0; } to { --ci-cst: 3.8; } }
+@keyframes ci-cst-o { 0%, 84% { opacity: 1; } 95%, 100% { opacity: 0; } }
+/* The question node starts on the reading side. */
+[dir="rtl"] .ci-constellation svg { transform: scaleX(-1); }
+/* Reduced: the graph fully drawn, static. */
+.ci-constellation:is(.ci-rm *, .is-reduced, .is-reduced *) :is(svg, .lit) { animation: none; --ci-cst: 3; }
+
+/* ---------- B4 Stream + glowing caret: the answer is streamed ---------- */
+.ci-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.15em;
+    margin-inline-start: 2px;
+    vertical-align: -.2em;
+    border-radius: 1px;
+    background: var(--ci-accent);
+    box-shadow: 0 0 8px 1px color-mix(in srgb, var(--ci-accent) 55%, transparent);
+    animation: ci-caret 1.1s ease-in-out infinite;
+}
+@keyframes ci-caret { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+/* The text that arrived since the last render fades in from a slight blur (only the newest words: older text is not wrapped). */
+.ci-stream-new { animation: ci-stream-in .26s ease-out both; }
+@keyframes ci-stream-in { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: none; } }
+:is(.ci-rm, .is-reduced) :is(.ci-caret, .ci-stream-new), .ci-caret.is-reduced { animation: none; }
+@media (forced-colors: active) { .ci-caret { background: CanvasText; box-shadow: none; } }
+
+/* ---------- B5 Skeleton shimmer: tables, reports and analytics are loading ---------- */
+.ci-skeleton { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.ci-skeleton-line { position: relative; display: block; border-radius: 6px; overflow: hidden; background: var(--ci-surface-3); }
+.ci-skeleton-line::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, var(--ci-motion-shine), transparent);
+    animation: ci-sheen 1.7s ease-in-out infinite;
+}
+.ci-skeleton-line:nth-child(3)::after { animation-delay: .1s; }
+.ci-skeleton-line:nth-child(4)::after { animation-delay: .2s; }
+@keyframes ci-sheen { 60%, 100% { transform: translateX(100%); } }
+@keyframes ci-sheen-rtl { 0% { transform: translateX(100%); } 60%, 100% { transform: translateX(-100%); } }
+[dir="rtl"] .ci-skeleton-line::after { animation-name: ci-sheen-rtl; }
+/* Reduced: static grey lines. */
+.ci-skeleton:is(.ci-rm *, .is-reduced, .is-reduced *) .ci-skeleton-line::after { animation: none; display: none; }
+
+/* ---------- B6 Index-line typing indicator: the model is writing ---------- */
+.ci-typing-wrap { display: inline-flex; align-items: center; flex: none; }
+.ci-typing { display: block; flex: none; overflow: visible; color: var(--ci-text-2); }
+.ci-typing .ln { fill: none; stroke: currentColor; stroke-linecap: round; stroke-dasharray: 1 1; animation: ci-typing 1.3s ease-in-out infinite; }
+.ci-typing .ln:nth-child(2) { animation-delay: .14s; }
+.ci-typing .ln:nth-child(3) { animation-delay: .28s; }
+.ci-typing .dt { fill: var(--ci-accent-2); transform-box: fill-box; transform-origin: center; animation: ci-typing-dot 1.3s ease-in-out .42s infinite; }
+@keyframes ci-typing { 0%, 100% { stroke-dashoffset: .45; opacity: .5; } 50% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes ci-typing-dot { 0%, 100% { transform: scale(.6); opacity: .5; } 50% { transform: scale(1); opacity: 1; } }
+.ci-typing-bubble {
+    display: inline-grid;
+    place-items: center;
+    padding: 9px 12px;
+    border-radius: 14px;
+    border-start-start-radius: 4px;
+    background: var(--ci-surface-2);
+    border: 1px solid var(--ci-border-subtle);
+}
+/* Reduced: the lines hold still. */
+.ci-typing:is(.ci-rm *, .is-reduced, .is-reduced *) :is(.ln, .dt) { animation: none; }
+:is(.ci-rm, .is-reduced) .ci-typing :is(.ln, .dt) { animation: none; }
+
+/* ---------- B7 Model warm-up meter: a local model loads (one cell per layer, coloured by device) ---------- */
+.ci-warmup { display: grid; gap: 10px; min-width: 0; }
+.ci-warmup-grid { display: grid; grid-template-columns: repeat(var(--ci-warmup-cols, 18), minmax(0, 1fr)); gap: 3px; }
+.ci-warmup-cell { display: block; height: 10px; border-radius: 3px; background: var(--ci-track); }
+.ci-warmup-cell.is-done { background: var(--ci-accent); }
+.ci-warmup-cell.is-cpu.is-done { background: var(--ci-accent-2); }
+/* The newest filled layer flashes once. */
+.ci-warmup-cell.is-new { animation: ci-warmup-new .6s ease-out 1; }
+@keyframes ci-warmup-new {
+    from { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ci-accent) 35%, transparent); }
+    to { box-shadow: 0 0 0 2px transparent; }
+}
+.ci-warmup-cell.is-cpu.is-new { animation-name: ci-warmup-new-cpu; }
+@keyframes ci-warmup-new-cpu {
+    from { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ci-accent-2) 35%, transparent); }
+    to { box-shadow: 0 0 0 2px transparent; }
+}
+/* Compact: one thin row of cells in a model card's fixed-height row (the height of the former bar). */
+.ci-warmup.is-compact .ci-warmup-grid { gap: 1px; }
+.ci-warmup.is-compact .ci-warmup-cell { height: 5px; border-radius: 1px; }
+.ci-warmup-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--ci-text-2); font-size: var(--ci-text-sm); }
+.ci-warmup-swatch { display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 2px; background: var(--ci-accent); }
+.ci-warmup-swatch.is-cpu { background: var(--ci-accent-2); }
+/* Hatched CPU cells and swatch: the device is never told by colour alone (the legend names it too). */
+.ci-warmup-cell.is-cpu.is-done, .ci-warmup-swatch.is-cpu {
+    background-image: repeating-linear-gradient(135deg, transparent 0 2px, color-mix(in srgb, var(--ci-surface) 45%, transparent) 2px 3px);
+}
+.ci-warmup-steps { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; color: var(--ci-text-muted); font-size: var(--ci-text-sm); }
+.ci-warmup-steps li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ci-warmup-steps .is-done { color: var(--ci-text-2); }
+.ci-warmup-steps .is-now { color: var(--ci-text-strong); font-weight: 550; }
+.ci-warmup-step-icon { flex: none; display: grid; place-items: center; width: 14px; height: 14px; }
+.ci-warmup-step-icon.is-done { color: var(--ci-accent-text); }
+.ci-warmup-step-ring { width: 12px; height: 12px; border-radius: 50%; border: 1.4px dashed var(--ci-border-strong); }
+.ci-warmup:is(.ci-rm *, .is-reduced, .is-reduced *) .ci-warmup-cell { animation: none; }
+
+/* ---------- B8 Logo progress: determinate progress (the open frame is the track) ---------- */
+.ci-logo-progress { --p: 0; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ci-logo-progress .g { opacity: .2; }
+.ci-logo-progress .k { stroke-dasharray: var(--p) 200; transition: stroke-dasharray .3s var(--ci-ease); }
+.ci-logo-progress .l1 { opacity: clamp(.18, (var(--p) - 30) / 4, 1); }
+.ci-logo-progress .l2 { opacity: clamp(.18, (var(--p) - 63) / 4, 1); }
+.ci-logo-progress .l3 { opacity: clamp(.18, (var(--p) - 96) / 4, 1); }
+.ci-logo-progress .ci-mo-d { transform-box: fill-box; transform-origin: center; transform: scale(clamp(0, (var(--p) - 96) / 4, 1)); transition: transform .3s var(--ci-ease); }
+.ci-logo-progress-text { display: grid; gap: 1px; min-width: 0; color: var(--ci-text-muted); font-size: var(--ci-text-sm); }
+.ci-logo-progress-title { color: var(--ci-text-strong); font-size: var(--ci-text-md); font-weight: 600; overflow-wrap: anywhere; }
+.ci-logo-progress-detail { overflow-wrap: anywhere; }
+.ci-logo-progress-pct { flex: none; margin-inline-start: auto; color: var(--ci-text-strong); font-size: var(--ci-text-xl); font-weight: 650; font-variant-numeric: tabular-nums; }
+.ci-logo-progress.is-compact {
+    display: inline-flex;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px 0 7px;
+    border-radius: var(--ci-radius-pill);
+    background: var(--ci-surface-2);
+    border: 1px solid var(--ci-border);
+    color: var(--ci-text-2);
+    font-size: var(--ci-text-sm);
+}
+.ci-logo-progress.is-compact .ci-logo-progress-pct { margin: 0; font-size: var(--ci-text-sm); }
+.ci-logo-progress.is-bare { display: inline-flex; }
+.ci-logo-progress .ci-scan { display: block; }
+.ci-logo-progress-title-compact { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-logo-progress:is(.ci-rm *, .is-reduced, .is-reduced *) :is(.k, .ci-mo-d) { transition: none; }
+
+/* ---------- B9 Aura border: a long task (agent work); the costliest animation, one at a time ---------- */
+@property --ci-aura-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.ci-aura { position: relative; min-width: 0; }
+.ci-aura.is-active { isolation: isolate; }
+.ci-aura.is-active::before, .ci-aura.is-active::after {
+    content: "";
+    position: absolute;
+    inset: -8px -10px;
+    border-radius: var(--ci-radius-lg);
+    pointer-events: none;
+    background: conic-gradient(from var(--ci-aura-a), transparent 0 50%, var(--ci-accent) 72%, var(--ci-accent-2) 88%, transparent 100%);
+    animation: ci-aura-spin 3.6s linear infinite, ci-aura-in .8s ease var(--ci-aura-delay, 0s) backwards;
+}
+/* The ring: only the border of the gradient box (1 px; the glow: a 6 px band, blurred), so the content stays clear. */
+.ci-aura.is-active::before, .ci-aura.is-active::after {
+    padding: 1px;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.ci-aura.is-active::after { z-index: -1; padding: 6px; inset: -11px -13px; filter: blur(8px); opacity: calc(var(--ci-motion-glow) * .55); }
+@keyframes ci-aura-spin { to { --ci-aura-a: 360deg; } }
+@keyframes ci-aura-in { from { opacity: 0; } }
+/* Reduced: a static gradient ring, no glow. */
+.ci-aura.is-active:is(.ci-rm *, .is-reduced, .is-reduced *)::before { animation: ci-aura-in .8s ease var(--ci-aura-delay, 0s) backwards; --ci-aura-a: 200deg; }
+.ci-aura.is-active:is(.ci-rm *, .is-reduced, .is-reduced *)::after { display: none; }
+@media (forced-colors: active) { .ci-aura.is-active::before, .ci-aura.is-active::after { display: none; } }

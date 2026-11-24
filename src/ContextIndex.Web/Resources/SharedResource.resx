@@ -4929,4 +4929,37 @@
   <data name="MailResetReason" xml:space="preserve"><value>You receive this e-mail because a password reset was requested for your account. Security e-mails cannot be turned off.</value></data>
   <data name="SetupTokenAccepted" xml:space="preserve"><value>The setup token was accepted in this browser: you can leave this field empty.</value></data>
   <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Confirm with your password</value></data>
+  <data name="MotionStarting" xml:space="preserve"><value>Starting ContextIndex…</value></data>
+  <data name="MotionGraphComputing" xml:space="preserve"><value>Computing the graph…</value></data>
+  <data name="MotionMoreSources" xml:space="preserve"><value>+{0} more</value></data>
+  <data name="MotionStepDone" xml:space="preserve"><value>Done</value></data>
+  <data name="MotionStepCurrent" xml:space="preserve"><value>In progress</value></data>
+  <data name="MotionStepPending" xml:space="preserve"><value>Not started</value></data>
+  <data name="WarmupGpuLayers" xml:space="preserve"><value>GPU · {0, plural, one {# layer} other {# layers}}</value></data>
+  <data name="WarmupCpuLayers" xml:space="preserve"><value>CPU · {0, plural, one {# layer} other {# layers}}</value></data>
+  <data name="WarmupStepGpu" xml:space="preserve"><value>Load the layers onto the GPU</value></data>
+  <data name="WarmupStepMemory" xml:space="preserve"><value>Load the layers into memory</value></data>
+  <data name="WarmupStepContext" xml:space="preserve"><value>Prepare the context</value></data>
+  <data name="WarmupStepSelfTest" xml:space="preserve"><value>Test the GPU</value></data>
+  <data name="ProgressPercent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="WatchActive" xml:space="preserve"><value>Watching for changes</value></data>
+  <data name="McpListening" xml:space="preserve"><value>Listening for MCP clients</value></data>
+  <data name="KitMotion" xml:space="preserve"><value>Animations</value></data>
+  <data name="KitMotionHint" xml:space="preserve"><value>Each animation has one meaning; “Reduced” shows its version for reduced motion.</value></data>
+  <data name="KitMotionReduced" xml:space="preserve"><value>Reduced</value></data>
+  <data name="KitMotionA1" xml:space="preserve"><value>Loading</value></data>
+  <data name="KitMotionA2" xml:space="preserve"><value>Busy button</value></data>
+  <data name="KitMotionA3" xml:space="preserve"><value>Live / healthy</value></data>
+  <data name="KitMotionA4" xml:space="preserve"><value>Background activity</value></data>
+  <data name="KitMotionA5" xml:space="preserve"><value>An answer starts</value></data>
+  <data name="KitMotionA6" xml:space="preserve"><value>App start</value></data>
+  <data name="KitMotionB1" xml:space="preserve"><value>Model reasoning</value></data>
+  <data name="KitMotionB2" xml:space="preserve"><value>Retrieval</value></data>
+  <data name="KitMotionB3" xml:space="preserve"><value>Graph computing</value></data>
+  <data name="KitMotionB4" xml:space="preserve"><value>Streaming</value></data>
+  <data name="KitMotionB5" xml:space="preserve"><value>Data loading</value></data>
+  <data name="KitMotionB6" xml:space="preserve"><value>Typing</value></data>
+  <data name="KitMotionB7" xml:space="preserve"><value>Model loading</value></data>
+  <data name="KitMotionB8" xml:space="preserve"><value>Progress</value></data>
+  <data name="KitMotionB9" xml:space="preserve"><value>Long task</value></data>
 </root>

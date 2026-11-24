@@ -51,15 +51,6 @@
 }
 .ci-btn:disabled { pointer-events: auto; }
 
-.ci-btn-spinner {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    animation: ci-spin .8s linear infinite;
-}
-@keyframes ci-spin { to { transform: rotate(360deg); } }
 
 /* Toggle buttons (Pressed): the on state is shown by a border and background and, in the components that use it, a check mark. */
 .ci-btn[aria-pressed="true"] { background: var(--ci-accent-soft); border-color: var(--ci-accent-soft-border); color: var(--ci-text-strong); }

@@ -4916,4 +4916,37 @@
   <data name="MailResetReason" xml:space="preserve"><value>Vous recevez cet e-mail parce qu'une réinitialisation du mot de passe a été demandée pour votre compte. Les e-mails de sécurité ne peuvent pas être désactivés.</value></data>
   <data name="SetupTokenAccepted" xml:space="preserve"><value>Le jeton de configuration a été accepté dans ce navigateur : vous pouvez laisser ce champ vide.</value></data>
   <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Confirmer avec votre mot de passe</value></data>
+  <data name="MotionStarting" xml:space="preserve"><value>Démarrage de ContextIndex…</value></data>
+  <data name="MotionGraphComputing" xml:space="preserve"><value>Calcul du graphe…</value></data>
+  <data name="MotionMoreSources" xml:space="preserve"><value>{0, plural, one {+# autre} other {+# autres}}</value></data>
+  <data name="MotionStepDone" xml:space="preserve"><value>Terminé</value></data>
+  <data name="MotionStepCurrent" xml:space="preserve"><value>En cours</value></data>
+  <data name="MotionStepPending" xml:space="preserve"><value>Pas commencé</value></data>
+  <data name="WarmupGpuLayers" xml:space="preserve"><value>GPU · {0, plural, one {# couche} other {# couches}}</value></data>
+  <data name="WarmupCpuLayers" xml:space="preserve"><value>CPU · {0, plural, one {# couche} other {# couches}}</value></data>
+  <data name="WarmupStepGpu" xml:space="preserve"><value>Charger les couches sur le GPU</value></data>
+  <data name="WarmupStepMemory" xml:space="preserve"><value>Charger les couches en mémoire</value></data>
+  <data name="WarmupStepContext" xml:space="preserve"><value>Préparer le contexte</value></data>
+  <data name="WarmupStepSelfTest" xml:space="preserve"><value>Tester le GPU</value></data>
+  <data name="ProgressPercent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="WatchActive" xml:space="preserve"><value>Surveillance des modifications</value></data>
+  <data name="McpListening" xml:space="preserve"><value>À l’écoute des clients MCP</value></data>
+  <data name="KitMotion" xml:space="preserve"><value>Animations</value></data>
+  <data name="KitMotionHint" xml:space="preserve"><value>Chaque animation a une seule signification ; « Réduite » montre sa version à mouvement réduit.</value></data>
+  <data name="KitMotionReduced" xml:space="preserve"><value>Réduite</value></data>
+  <data name="KitMotionA1" xml:space="preserve"><value>Chargement</value></data>
+  <data name="KitMotionA2" xml:space="preserve"><value>Bouton occupé</value></data>
+  <data name="KitMotionA3" xml:space="preserve"><value>En direct / sain</value></data>
+  <data name="KitMotionA4" xml:space="preserve"><value>Activité en arrière-plan</value></data>
+  <data name="KitMotionA5" xml:space="preserve"><value>Début de réponse</value></data>
+  <data name="KitMotionA6" xml:space="preserve"><value>Démarrage de l’application</value></data>
+  <data name="KitMotionB1" xml:space="preserve"><value>Raisonnement du modèle</value></data>
+  <data name="KitMotionB2" xml:space="preserve"><value>Recherche des sources</value></data>
+  <data name="KitMotionB3" xml:space="preserve"><value>Calcul du graphe</value></data>
+  <data name="KitMotionB4" xml:space="preserve"><value>Diffusion</value></data>
+  <data name="KitMotionB5" xml:space="preserve"><value>Chargement des données</value></data>
+  <data name="KitMotionB6" xml:space="preserve"><value>Saisie</value></data>
+  <data name="KitMotionB7" xml:space="preserve"><value>Chargement du modèle</value></data>
+  <data name="KitMotionB8" xml:space="preserve"><value>Progression</value></data>
+  <data name="KitMotionB9" xml:space="preserve"><value>Tâche longue</value></data>
 </root>

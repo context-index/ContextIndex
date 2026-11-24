@@ -26,7 +26,7 @@
         }
         else
         {
-            <Card><Skeleton Lines="6" /></Card>
+            <Card><IndexScan Block="true" Size="40" /></Card>
         }
     }
     else
@@ -150,8 +150,8 @@
                         </dl>
                         @if (download.State == DownloadState.Downloading && download.Version == target.Version)
                         {
-                            <ProgressBar Value="@(download.TotalBytes is > 0 ? 100.0 * download.BytesReceived / download.TotalBytes.Value : null)" Label="@L["UpdDownloadProgress"]"
-                                         TestId="update-download-progress" />
+                            <LogoProgress Value="@(download.TotalBytes is > 0 ? 100.0 * download.BytesReceived / download.TotalBytes.Value : null)" Title="@L["UpdDownloadProgress"]"
+                                          TestId="update-download-progress" />
                             <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Stop" OnClick="CancelDownload">@L["Cancel"]</Button>
                         }
                         else

@@ -118,8 +118,8 @@
                         </div>
                         @if (state.Downloading)
                         {
-                            <ProgressBar Value="@(state.Progress * 100)" Label="@L["DownloadProgress"]" />
-                            <p class="ci-m0 ci-muted ci-xs ci-mono">@Ui.Bytes(state.InstalledBytes) / @Ui.Bytes(model.TotalBytes)</p>
+                            <LogoProgress Value="@(state.Progress * 100)" Label="@L["DownloadProgress"]" Detail="@($"{Ui.Bytes(state.InstalledBytes)} / {Ui.Bytes(model.TotalBytes)}")"
+                                          TestId="model-download-progress" />
                         }
                         @if (!string.IsNullOrEmpty(state.Error))
                         {
@@ -198,8 +198,7 @@
                         {
                             <div class="ci-stack-xs">
                                 <span class="ci-xs">@L["ProfileEmbedded", u.Embedded.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), u.Chunks.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), u.ProjectIds.Count]</span>
-                                <ProgressBar Value="@(u.Chunks == 0 ? 100 : 100.0 * u.Embedded / u.Chunks)" Size="ControlSize.Small" Animated="false"
-                                             Tone="@(u.Pending == 0 ? Tone.Success : Tone.Info)" Label="@L["EmbeddingProgressNamed", context.DisplayName]" />
+                                <LogoProgress Value="@(u.Chunks == 0 ? 100 : 100.0 * u.Embedded / u.Chunks)" Compact="true" Label="@L["EmbeddingProgressNamed", context.DisplayName]" />
                                 @if (u.Pending > 0)
                                 {
                                     <span class="ci-muted ci-xs">@L["ProfilePendingEstimate", u.Pending.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), EstimateText(context, u.Pending)]</span>

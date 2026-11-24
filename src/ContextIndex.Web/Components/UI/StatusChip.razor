@@ -1,10 +1,15 @@
 @inject IStringLocalizer<SharedResource> L
-@* Status with icon + text (never color only). Running shows a pulse and, when measurable, a progress bar. *@
+@* Status with icon + text (never color only). Running is background activity (A4 Orbit, docs/design-system.md#motion); with ShowBar and a
+   measurable Progress the mark shows the share done instead (B8 Logo progress, role progressbar). *@
 <span class="ci-status ci-status-@Tone @Class" data-status="@Kind.ToString().ToLowerInvariant()" title="@Title" @attributes="AdditionalAttributes">
     <span class="ci-status-line">
-        @if (Kind == StatusKind.Running)
+        @if (Kind == StatusKind.Running && ShowBar && Progress is not null)
         {
-            <span class="ci-status-pulse" aria-hidden="true"></span>
+            <LogoProgress Value="Progress" Bare="true" Size="14" Label="@Text" Class="ci-status-bar" />
+        }
+        else if (Kind == StatusKind.Running)
+        {
+            <Orbit Size="14" Class="ci-status-orbit" />
         }
         else
         {
@@ -12,10 +17,6 @@
         }
         <span>@Text</span>
     </span>
-    @if (Kind == StatusKind.Running && ShowBar)
-    {
-        <ProgressBar Value="Progress" Size="ControlSize.Small" Label="@Text" Class="ci-status-bar" />
-    }
 </span>
 
 @code {

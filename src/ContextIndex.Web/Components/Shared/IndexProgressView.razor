@@ -1,13 +1,19 @@
 @using ContextIndex.Core.Indexing
 @inject IStringLocalizer<SharedResource> L
 
+@* A running indexing run: the logo progress (B8, docs/design-system.md#motion: the open frame fills with the share done; role progressbar),
+   the phase, the file and embedding counters, the percent and the current file. *@
 <div class="ci-progress-view" data-testid="index-progress">
     <div class="ci-progress-line">
         @if (ShowProject)
         {
             <a href="@Ui.ProjectUrl(Progress.ProjectId)" class="ci-strong">@(ProjectName ?? Progress.ProjectId)</a>
         }
-        <StatusChip Kind="StatusKind.Running" Label="@PhaseLabel" />
+        <span class="ci-progress-phase">
+            <LogoProgress Value="Progress.Percent" Bare="true" Size="20" Label="@L["IndexingProgressOf", ProjectName ?? Progress.ProjectId]"
+                          ValueText="@($"{Progress.Percent:0} %")" TestId="index-progress-bar" />
+            <span>@PhaseLabel</span>
+        </span>
         <span class="ci-text-2">@L["FilesProgress", Progress.FilesProcessed, Progress.FilesTotal]</span>
         @if (Progress.EmbeddingsTotal > 0)
         {
@@ -23,7 +29,6 @@
             <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="() => OnCancel.InvokeAsync(Progress.RunId)">@L["CancelRun"]</Button>
         }
     </div>
-    <ProgressBar Value="Progress.Percent" Label="@L["IndexingProgressOf", ProjectName ?? Progress.ProjectId]" ValueText="@($"{Progress.Percent:0} %")" />
     @if (!string.IsNullOrEmpty(Progress.CurrentFile))
     {
         <div class="ci-progress-file">@($"{Progress.CurrentSource}/{Progress.CurrentFile}")</div>

@@ -16,7 +16,7 @@
         <span class="ci-path-state" id="@(InputId + "-state")">
             @if (State == PathState.Checking)
             {
-                <span class="ci-path-spinner" aria-hidden="true"></span>
+                <FrameSweep Size="12" Mono="true" />
             }
             else if (State != PathState.Unknown)
             {

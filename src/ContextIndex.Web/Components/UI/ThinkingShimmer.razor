@@ -1,0 +1,13 @@
+@* B1 Shimmer "Thinking" (css/motion.css, docs/design-system.md#motion) - the model reasons: a soft light band runs through the words (in the
+   reading direction). The words are real text, so screen readers read them; the surrounding status region announces the state. Reduced
+   motion and forced colours: plain text. *@
+<span class="ci-motion ci-thinking @(Reduced ? "is-reduced" : null) @Class" data-motion="thinking" data-testid="@TestId">@if (ChildContent is not null){@ChildContent}else{@Text}</span>
+
+@code {
+    /// <summary>The state in words ("Thinking").</summary>
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Reduced { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

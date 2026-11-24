@@ -339,6 +339,8 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             (next, probed) = await PlanAsync(settings, shape, null, excluded, model.Id, cancellationToken);
             attempt = await TryGpuAsync(model, settings, shape, next, probed, native, progress, cancellationToken);
         }
+        // Where the layers go, for the warm-up meter: all on the CPU when no GPU session was made.
+        if (attempt.Session is null) progress?.Layers(shape.Layers, 0);
         var session = attempt.Session ?? await LoadOnCpuAsync(model, progress, cancellationToken);
         // The weights are in: the placement is completed (video memory measured) before the first answer creates its context.
         progress?.Phase(ModelLoadPhases.CreatingContext);
@@ -428,6 +430,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 ILlamaModel? onGpu = null;
                 // The first load on this device runs the self-test after the weights: the bar leaves room for it.
                 if (known is null) progress?.ExpectSelfTest();
+                progress?.Layers(shape.Layers, next.AllLayers ? shape.Layers : Math.Min(next.GpuLayers, shape.Layers));
                 progress?.Phase(ModelLoadPhases.Offloading);
                 guard.Begin("load");
                 try
@@ -507,6 +510,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         }
         var main = Math.Max(0, parts.FindIndex(p => p.Device.StableId == target.Main?.StableId));
         ILlamaModel session;
+        progress?.Layers(shape.Layers, shape.Layers);
         progress?.Phase(ModelLoadPhases.Offloading);
         guard.Begin("load");
         try

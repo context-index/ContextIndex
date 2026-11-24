@@ -1,0 +1,45 @@
+@* A4 Orbit (css/motion.css, docs/design-system.md#motion) - background activity: an indexing run (also a scheduled one), a synchronisation,
+   a plugin reload. The dot leaves home and circles the frame through its open side with a short trail (SVG animateMotion, 2 s per lap).
+   Always with its text (visible, or for screen readers only). Reduced motion: the dot stays home (the static mark is swapped in, since
+   SMIL cannot be stopped from CSS); js/motion.js pauses the timeline while the mark is off-screen or the tab is hidden. *@
+<span class="ci-motion ci-orbit @(Reduced ? "is-reduced" : null) @Class" data-motion="orbit" data-testid="@TestId" @attributes="AdditionalAttributes">
+    <svg class="ci-mo-svg" width="@Size" height="@Size" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        @if (Small)
+        {
+            <path class="ci-mo-f" stroke-width="8" d="@MarkGeometry.FrameSmall" />
+            <path class="ci-mo-l" stroke-width="7" d="@MarkGeometry.LineSmall" />
+            <circle class="ci-mo-d still" cx="50" cy="32" r="5.5" />
+        }
+        else
+        {
+            <path class="ci-mo-f" stroke-width="6" d="@MarkGeometry.Frame" />
+            <path class="ci-mo-l" stroke-width="4" d="@string.Concat(MarkGeometry.Lines)" />
+            <circle class="ci-mo-d still" cx="43" cy="40" r="3.6" />
+        }
+        <g class="anim">
+            @* The leader runs ahead; two fainter trail dots follow 0.07 s apart. *@
+            <circle class="ci-mo-d" r="@(Small ? "3.2" : "2.1")" opacity=".25"><animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="@OrbitPath" /></circle>
+            <circle class="ci-mo-d" r="@(Small ? "4.3" : "2.8")" opacity=".5"><animateMotion dur="2s" repeatCount="indefinite" begin="-0.07s" path="@OrbitPath" /></circle>
+            <circle class="ci-mo-d" r="@(Small ? "5.5" : "3.6")"><animateMotion dur="2s" repeatCount="indefinite" begin="-0.14s" path="@OrbitPath" /></circle>
+        </g>
+    </svg>
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <span class="@(ShowLabel ? "ci-mo-label" : "visually-hidden")">@Label</span>
+    }
+</span>
+
+@code {
+    [Parameter] public int Size { get; set; } = 16;
+    /// <summary>What runs in the background ("Indexing", "Running").</summary>
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool ShowLabel { get; set; } = true;
+    [Parameter] public bool Reduced { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private bool Small => MarkGeometry.IsSimplified(Size);
+
+    private string OrbitPath => Small ? MarkGeometry.OrbitPathSmall : MarkGeometry.OrbitPath;
+}

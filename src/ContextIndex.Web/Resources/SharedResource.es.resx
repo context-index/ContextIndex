@@ -4916,4 +4916,37 @@
   <data name="MailResetReason" xml:space="preserve"><value>Recibe este correo porque se solicitó restablecer la contraseña de su cuenta. Los correos de seguridad no se pueden desactivar.</value></data>
   <data name="SetupTokenAccepted" xml:space="preserve"><value>El token de configuración se aceptó en este navegador: puede dejar este campo vacío.</value></data>
   <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Confirme con su contraseña</value></data>
+  <data name="MotionStarting" xml:space="preserve"><value>Iniciando ContextIndex…</value></data>
+  <data name="MotionGraphComputing" xml:space="preserve"><value>Calculando el grafo…</value></data>
+  <data name="MotionMoreSources" xml:space="preserve"><value>+{0} más</value></data>
+  <data name="MotionStepDone" xml:space="preserve"><value>Hecho</value></data>
+  <data name="MotionStepCurrent" xml:space="preserve"><value>En curso</value></data>
+  <data name="MotionStepPending" xml:space="preserve"><value>Sin empezar</value></data>
+  <data name="WarmupGpuLayers" xml:space="preserve"><value>GPU · {0, plural, one {# capa} other {# capas}}</value></data>
+  <data name="WarmupCpuLayers" xml:space="preserve"><value>CPU · {0, plural, one {# capa} other {# capas}}</value></data>
+  <data name="WarmupStepGpu" xml:space="preserve"><value>Cargar las capas en la GPU</value></data>
+  <data name="WarmupStepMemory" xml:space="preserve"><value>Cargar las capas en la memoria</value></data>
+  <data name="WarmupStepContext" xml:space="preserve"><value>Preparar el contexto</value></data>
+  <data name="WarmupStepSelfTest" xml:space="preserve"><value>Probar la GPU</value></data>
+  <data name="ProgressPercent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="WatchActive" xml:space="preserve"><value>Vigilando cambios</value></data>
+  <data name="McpListening" xml:space="preserve"><value>Escuchando a clientes MCP</value></data>
+  <data name="KitMotion" xml:space="preserve"><value>Animaciones</value></data>
+  <data name="KitMotionHint" xml:space="preserve"><value>Cada animación tiene un único significado; «Reducida» muestra su versión con movimiento reducido.</value></data>
+  <data name="KitMotionReduced" xml:space="preserve"><value>Reducida</value></data>
+  <data name="KitMotionA1" xml:space="preserve"><value>Carga</value></data>
+  <data name="KitMotionA2" xml:space="preserve"><value>Botón ocupado</value></data>
+  <data name="KitMotionA3" xml:space="preserve"><value>En vivo / correcto</value></data>
+  <data name="KitMotionA4" xml:space="preserve"><value>Actividad en segundo plano</value></data>
+  <data name="KitMotionA5" xml:space="preserve"><value>Empieza una respuesta</value></data>
+  <data name="KitMotionA6" xml:space="preserve"><value>Inicio de la aplicación</value></data>
+  <data name="KitMotionB1" xml:space="preserve"><value>Razonamiento del modelo</value></data>
+  <data name="KitMotionB2" xml:space="preserve"><value>Recuperación</value></data>
+  <data name="KitMotionB3" xml:space="preserve"><value>Cálculo del grafo</value></data>
+  <data name="KitMotionB4" xml:space="preserve"><value>Transmisión</value></data>
+  <data name="KitMotionB5" xml:space="preserve"><value>Carga de datos</value></data>
+  <data name="KitMotionB6" xml:space="preserve"><value>Escribiendo</value></data>
+  <data name="KitMotionB7" xml:space="preserve"><value>Carga del modelo</value></data>
+  <data name="KitMotionB8" xml:space="preserve"><value>Progreso</value></data>
+  <data name="KitMotionB9" xml:space="preserve"><value>Tarea larga</value></data>
 </root>

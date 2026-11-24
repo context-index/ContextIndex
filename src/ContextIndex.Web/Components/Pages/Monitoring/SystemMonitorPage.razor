@@ -45,7 +45,7 @@
     {
         var view = View(snapshot);
         <p class="ci-xs ci-muted ci-mon-status" aria-live="off" data-testid="sample-time">
-            <span class="ci-mon-dot @(LiveRunning ? "ci-mon-dot-on" : "")" aria-hidden="true"></span>
+            <Breathe Size="16" Active="LiveRunning" TestId="monitor-live" />
             <span>@StatusText</span>
         </p>
         @if (pollError)

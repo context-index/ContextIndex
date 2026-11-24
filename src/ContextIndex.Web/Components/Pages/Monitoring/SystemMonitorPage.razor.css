@@ -1,9 +1,5 @@
-/* Status line: a dot that pulses while live samples arrive (static when paused, hidden or showing history). */
+/* Status line: the mark breathes while live samples arrive (A3, still when paused, hidden or showing history). */
 .ci-mon-status { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
-.ci-mon-dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--ci-text-dim); flex: none; }
-.ci-mon-dot-on { background: var(--ci-success); box-shadow: 0 0 0 0 color-mix(in srgb, var(--ci-success) 60%, transparent); animation: ci-mon-pulse 2s infinite; }
-@keyframes ci-mon-pulse { 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-@media (prefers-reduced-motion: reduce) { .ci-mon-dot-on { animation: none; } }
 
 /* In-page section links (wrap on phones). */
 .ci-mon-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--ci-text-sm); padding: 4px 0; border-bottom: 1px solid var(--ci-border-subtle); }

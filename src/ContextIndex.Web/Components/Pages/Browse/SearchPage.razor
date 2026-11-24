@@ -107,7 +107,7 @@
 
     @if (searching && response is null)
     {
-        <div class="ci-stack" data-testid="search-loading"><Card><Skeleton Lines="4" /></Card><Card><Skeleton Lines="4" /></Card></div>
+        <div class="ci-stack" data-testid="search-loading"><Card><IndexScan Block="true" Size="40" /></Card></div>
     }
     else if (failed)
     {
