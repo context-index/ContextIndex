@@ -1,0 +1,139 @@
+---
+title: "Desinstalar"
+description: "Quite ContextIndex: deténgalo, quite el programa y decida qué hacer con el directorio de datos, los modelos, las copias de seguridad, las bases de datos PostgreSQL y los volúmenes de Docker."
+---
+
+La desinstalación de ContextIndex consta de dos partes independientes: quitar el **programa** (una carpeta o un contenedor) y, si lo desea, eliminar los
+**datos** (el directorio de datos, las bases de datos PostgreSQL, los volúmenes de Docker). Puede quitar el programa en cualquier momento sin perder datos: una
+instalación posterior con el mismo directorio de datos continuará donde lo dejó. **Sus carpetas de origen nunca se modifican**: ContextIndex
+solo las ha leído.
+
+:::tip[Haga primero una copia de seguridad si cree que podría volver]
+
+`contextindex backup` guarda los usuarios, la configuración, los proyectos y el anillo de claves. Consulte [Copia de seguridad y restauración](./backup-and-restore).
+
+:::
+
+## 1. Detenga ContextIndex {#1-stop-contextindex}
+
+| Instalación | Detener y quitar el inicio automático |
+|---|---|
+| Inicio manual | Cierre la ventana de la consola o pulse <kbd>Ctrl</kbd>+<kbd>C</kbd>. |
+| Tarea programada de Windows | `Stop-ScheduledTask ContextIndex; Unregister-ScheduledTask ContextIndex -Confirm:$false` (y `'ContextIndex backup'` si la creó) |
+| Servicio de Windows | `contextindex service uninstall` en un terminal con privilegios elevados (detiene y quita el servicio; se conserva el directorio de datos `C:\ProgramData\ContextIndex`). Si el servicio se configuró con un wrapper, quítelo con las herramientas del wrapper. |
+| Servicio de usuario de Linux | `systemctl --user disable --now contextindex; rm ~/.config/systemd/user/contextindex.service` |
+| Servicio del sistema de Linux | `sudo contextindex service uninstall`, o manualmente con `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. El usuario de servicio `contextindex` y `/var/lib/contextindex` se conservan: ejecute `sudo userdel contextindex` y elimine el directorio de datos como se indica más abajo. |
+| Agente de inicio de macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` (en el ejemplo incluido en el archivo: `local.contextindex` y `local.contextindex.plist`) |
+| Docker | `docker compose -f compose.release.yaml down` (añada el archivo de configuración adicional de PostgreSQL si lo utiliza) |
+
+Quite también ContextIndex de la configuración de MCP de sus agentes de programación (para Claude Code: `claude mcp remove contextindex`), o
+intentarán iniciar `contextindex mcp`.
+
+## 2. Quite el programa {#2-remove-the-program}
+
+Elimine la carpeta en la que extrajo el archivo (todas las versiones):
+
+| Plataforma | Carpeta habitual |
+|---|---|
+| Windows | `%LOCALAPPDATA%\Programs\ContextIndex\` |
+| Linux | `~/.local/opt/contextindex-<version>-<platform>/`, o `/opt/contextindex/` para un servidor |
+| macOS | `~/Applications/ContextIndex/` |
+
+A continuación, quite lo que haya añadido para el programa: la entrada de la carpeta `cli` en `PATH` (Windows: *Editar las variables de entorno de su cuenta*), el
+enlace simbólico `~/.local/bin/contextindex`, las variables de entorno `ContextIndex__*`, `/etc/contextindex/` y el usuario de servicio
+(`sudo userdel contextindex`) en un servidor.
+
+ContextIndex no escribe entradas en el registro, no instala controladores ni añade servicios del sistema por sí solo. En Docker, quite la imagen con
+`docker image rm ghcr.io/<owner>/contextindex:<version>`.
+
+## 3. Elimine los datos (opcional) {#3-remove-the-data-optional}
+
+:::danger[Esta acción no se puede deshacer]
+
+Al eliminar el directorio de datos se eliminan todos los usuarios, las claves de API, la configuración, los proyectos, los índices, los modelos descargados y las **copias de seguridad** almacenadas en
+él, así como el anillo de claves que permite descifrarlas. Las copias de seguridad almacenadas en otras ubicaciones no se pueden descifrar sin una copia de ese anillo de claves.
+
+:::
+
+### El directorio de datos {#the-data-directory}
+
+| Plataforma | Directorio de datos predeterminado |
+|---|---|
+| Windows | `%LOCALAPPDATA%\ContextIndex` |
+| macOS | `~/Library/Application Support/ContextIndex` |
+| Linux | `$XDG_DATA_HOME/contextindex` o `~/.local/share/contextindex` (`/var/lib/contextindex` para la estructura de directorios del servidor) |
+| Otra ubicación | La ubicación a la que apuntara `ContextIndex__DataDirectory` o `CONTEXTINDEX_DATA` |
+
+`contextindex info` muestra el directorio de datos antes de que quite el programa. Su contenido:
+
+| Carpeta o archivo | Contenido | Tamaño |
+|---|---|---|
+| `contextindex.db` (+ `-wal`, `-shm`) | Base de datos de gestión (SQLite) | pequeño o mediano |
+| `projects/` | Bases de datos de proyectos SQLite y sus copias previas a las actualizaciones | la mayor parte: hasta varios GB por proyecto grande |
+| `models/`, `chat-models/` | Modelos de embeddings (de 135 MB a 2.4 GB cada uno) y modelos de chat (de 0.5 a 4.7 GB cada uno) | grande |
+| `backups/` | Copias de seguridad de `contextindex backup` y previas a las actualizaciones | cada una contiene una copia de las bases de datos |
+| `keys/`, `database.json` | Anillo de claves y selección de la base de datos | muy pequeño |
+| `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Réplicas de repositorios remotos, plugins, informes, archivos de actualización descargados, certificados, archivos de bloqueo | variable |
+
+Algunas ubicaciones se pueden configurar fuera del directorio de datos; revise los valores de `ContextIndex:Chat:ModelsDirectory`,
+`ContextIndex:Storage:SqliteDirectory`, `ContextIndex:Database:Migrations:BackupDirectory`, `ContextIndex:Updates:DownloadDirectory` y
+`ContextIndex:Plugins:Directory` en su configuración.
+
+```powershell
+# Windows
+Remove-Item -Recurse -Force "$env:LOCALAPPDATA\ContextIndex"
+```
+
+```bash
+# Linux (personal installation) / macOS
+rm -rf ~/.local/share/contextindex
+rm -rf ~/Library/Application\ Support/ContextIndex
+```
+
+**Solo los modelos:** para liberar espacio y conservar todo lo demás, elimine los modelos en IA → Modelos y embeddings e IA → Modelos de IA locales
+(o con `contextindex models delete <model>`); puede volver a descargarlos.
+
+### Bases de datos PostgreSQL {#postgresql-databases}
+
+Con PostgreSQL, los datos residen en el servidor, no en el directorio de datos. Enumere las bases de datos de esta instalación:
+
+```sql
+SELECT datname FROM pg_database WHERE datname = 'contextindex' OR datname LIKE 'ci\_%';
+```
+
+`contextindex` es el nombre predeterminado de la base de datos de gestión (el suyo puede ser distinto); `ci_<project>_<hash>` son las bases de datos de los proyectos,
+incluidas las de los proyectos eliminados, que ContextIndex conserva hasta que un administrador las elimina. Elimínelas como superusuario o
+como su propietario, y elimine también los roles si nadie más los utiliza:
+
+```sql
+DROP DATABASE "ci_orders_3f2a9c1b07";     -- once per project database
+DROP DATABASE contextindex;
+DROP ROLE contextindex_runtime;           -- if you created a runtime role
+DROP ROLE contextindex;
+```
+
+Compruebe primero que las bases de datos `ci_` pertenecen a esta instalación: varias instalaciones pueden compartir un mismo servidor.
+
+### Volúmenes de Docker {#docker-volumes}
+
+```bash
+docker compose -f compose.release.yaml down --volumes                                         # SQLite: data and models
+docker compose -f compose.release.yaml -f compose.release.postgres.yaml down --volumes        # also the PostgreSQL volume
+```
+
+`--volumes` elimina los volúmenes con nombre del proyecto de Compose (`contextindex-data`, `contextindex-models`, `contextindex-postgres`).
+Sin esta opción, `down` los conserva y una ejecución posterior de `up` continúa con los mismos datos.
+
+## Otros rastros {#other-traces}
+
+| Qué | Dónde | Quitar |
+|---|---|---|
+| Las cookies del navegador y la configuración guardada para `127.0.0.1:5184` | Su navegador | Elimine los datos del sitio en el navegador, si lo desea. |
+| Configuración del cliente MCP | `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`, configuración de Claude Code | Quite la entrada `contextindex`. |
+| Claves de API y tokens OAuth proporcionados a agentes en otros equipos | Su configuración | Quítelos; sin el servidor, ya no funcionan de todos modos. |
+| Registros | La consola, el diario de systemd, `~/Library/Logs/ContextIndex.log` (si lo configuró), el registro de Docker | Elimine el archivo de registro si creó uno. |
+
+## Páginas relacionadas {#related-pages}
+
+- [Copia de seguridad y restauración](./backup-and-restore)
+- [El directorio de datos](../administration/data-directory)

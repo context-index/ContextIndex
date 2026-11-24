@@ -1,0 +1,198 @@
+---
+title: "contextindex service"
+description: "Registre el host web como servicio de Windows o de systemd, elimínelo y consulte su estado: opciones, qué hace cada paso, la salida, las notas sobre el directorio de datos y los códigos de salida."
+---
+
+`contextindex service` registra el **host web** de un archivo de versión como servicio del sistema operativo, permite quitarlo y muestra su
+estado. Funciona con **servicios de Windows** y **systemd** (Linux). En macOS no existe el comando `service`: utilice el ejemplo de launchd del
+archivo de versión ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
+
+```text
+contextindex service install [--web <path>] [--data <dir>] [--name <name>] [--account LocalService|NetworkService|LocalSystem]
+                             [--user <user>] [--no-start]
+contextindex service uninstall [--name <name>]
+contextindex service status [--name <name>]
+```
+
+A diferencia de los demás comandos, `service` no abre ninguna base de datos ni necesita un directorio de datos propio. Ejecuta las herramientas del sistema operativo
+(`sc.exe`, el registro, `useradd`, `systemctl`). El funcionamiento del servicio una vez iniciado y las reglas del directorio de datos que determinan los
+valores predeterminados se explican en [Ejecución como servicio](../administration/running-as-a-service.md).
+
+## Opciones {#options}
+
+| Opción | Efecto | Valor predeterminado |
+|---|---|---|
+| `--web <path>` | El ejecutable del host web que inicia el servicio. | `web/ContextIndex.Web[.exe]` junto a la carpeta `cli/` del archivo de versión al que pertenece esta CLI |
+| `--data <dir>` | El directorio de datos del servicio, establecido explícitamente en el entorno del servicio (`ContextIndex__DataDirectory`). | Windows `%ProgramData%\ContextIndex` (`C:\ProgramData\ContextIndex`); Linux `/var/lib/contextindex` |
+| `--name <name>` | El nombre del servicio. La unidad de systemd utiliza ese nombre en minúsculas. | `ContextIndex` (unidad `contextindex.service`) |
+| `--account <account>` | Windows: la cuenta del servicio, `LocalService`, `NetworkService` o `LocalSystem`. | `LocalService` |
+| `--user <user>` | Linux: el usuario del sistema dedicado (se crea si no existe). | `contextindex` |
+| `--no-start` | Registra (y habilita) el servicio sin iniciarlo, por ejemplo, para cambiar primero su cuenta. | se inicia el servicio |
+
+`--data` es la opción global de todos los comandos; en `service install` indica el directorio de datos **del servicio**, no aquel sobre el que actúa esta
+invocación de la CLI. Cualquier otra opción provoca un error (consulte [Argumentos y opciones](./index.md#arguments-and-options)). `contextindex service`
+sin `install`, `uninstall` ni `status` muestra las instrucciones de uso anteriores y termina con el código de salida `2`.
+
+## Windows {#windows}
+
+Ejecútelo en un terminal **con privilegios elevados** (*Ejecutar como administrador*). Sin derechos de administrador, `install` y `uninstall` se detienen con
+<span class="ci-msg">error: La instalación de un servicio de Windows requiere derechos de administrador. Ejecute este comando en un terminal con privilegios elevados (Ejecutar como
+administrador).</span> (o <span class="ci-msg">La eliminación de un servicio de Windows …</span>). Extraiga el archivo de versión en una
+carpeta común para todo el equipo, como `C:\Program Files\ContextIndex`: la cuenta del servicio normalmente no puede leer las carpetas de un perfil de usuario, y el comando
+muestra una advertencia si el host web se encuentra en `C:\Users\`.
+
+```powershell
+& "C:\Program Files\ContextIndex\contextindex-1.2.3-win-x64\cli\contextindex.exe" service install
+contextindex service status
+contextindex service uninstall
+```
+
+### install {#windows-install}
+
+1. **El directorio de datos** (`--data`, de forma predeterminada `C:\ProgramData\ContextIndex`) se crea con acceso únicamente para SYSTEM, Administradores y la
+   cuenta del servicio. Si el directorio ya existe, conserva sus permisos y se añade la cuenta del servicio. Un directorio de datos dentro de un perfil de
+   usuario se deja intacto: el comando indica que el servicio debe ejecutarse con ese usuario (`services.msc`, pestaña *Iniciar sesión*) antes de iniciarse.
+2. **El servicio** se registra con `sc.exe create`: tipo de inicio *Automático (inicio retrasado)*, la cuenta `NT AUTHORITY\LocalService`
+   (o la indicada en `--account`) y **acciones de recuperación**: reinicio tras 5 segundos, 30 segundos y, después, cada 60 segundos, con el contador de errores
+   restablecido al cabo de un día, también cuando el código de salida indica un error (`sc.exe failure … reset= 86400 actions= restart/5000/restart/30000/restart/60000`
+   y `sc.exe failureflag … 1`).
+3. **El entorno** del servicio recibe `ContextIndex__DataDirectory=<data directory>` (el valor del registro `Environment` del
+   servicio).
+4. Se registra **el origen del registro de eventos** `ContextIndex` (registro *Aplicación*), para que las advertencias y los errores aparezcan en el Visor de eventos.
+5. **Se inicia el servicio**, salvo que se indique `--no-start`.
+
+```text
+Installed the Windows service 'ContextIndex': C:\Program Files\ContextIndex\contextindex-1.2.3-win-x64\web\ContextIndex.Web.exe
+  account NT AUTHORITY\LocalService, start automatic (delayed), restarts after failures, data directory C:\ProgramData\ContextIndex
+  logs: Event Viewer > Windows Logs > Application, source ContextIndex (warnings and errors)
+Started. Open http://127.0.0.1:5184 (default address) to complete the first-run setup of a new installation.
+```
+
+Si ya existe un servicio con el mismo nombre: <span class="ci-msg">error: Ya existe un servicio llamado «ContextIndex». Quítelo primero:
+contextindex service uninstall</span>. Si el servicio se ha registrado pero no se ha iniciado, se muestra
+<span class="ci-msg">error: el servicio se ha instalado, pero no se ha iniciado: …</span> y se recomienda consultar el registro *Aplicación* (orígenes
+`ContextIndex` y `.NET Runtime`) e iniciarlo con `sc.exe start ContextIndex`.
+
+### uninstall {#windows-uninstall}
+
+Detiene el servicio (de forma ordenada: las ejecuciones de indexación en curso terminan como *Interrumpido*), lo elimina con `sc.exe delete` y quita el origen del registro de
+eventos si ningún otro servicio de ContextIndex lo utiliza. Los eventos ya registrados permanecen en el registro *Aplicación* y **se conserva el directorio de
+datos**: <span class="ci-msg">Se ha conservado el directorio de datos C:\ProgramData\ContextIndex; elimínelo si ya no lo necesita.</span>
+
+### status {#windows-status}
+
+```text
+Service 'ContextIndex': Running
+  start:          automatic (delayed)
+  account:        NT AUTHORITY\LocalService
+  executable:     "C:\Program Files\ContextIndex\contextindex-1.2.3-win-x64\web\ContextIndex.Web.exe"
+  data directory: C:\ProgramData\ContextIndex
+  Event Log:      source ContextIndex (Application)
+```
+
+`status` no necesita privilegios elevados. Un servicio registrado sin la variable muestra `data directory: not configured (the service account's
+default)`.
+
+## Linux (systemd) {#linux}
+
+Como **root**, el comando instala e inicia el servicio. Sin root, escribe el archivo de unidad en la carpeta actual y muestra los
+comandos que debe ejecutar con `sudo`:
+
+```text
+Wrote /home/ada/contextindex.service. Installing a systemd service needs root; run:
+  sudo useradd --system --user-group --home-dir /var/lib/contextindex --no-create-home --shell /usr/sbin/nologin contextindex
+  sudo usermod --append --groups render contextindex
+  sudo install -d -m 0700 -o contextindex -g contextindex /var/lib/contextindex
+  sudo install -m 0644 /home/ada/contextindex.service /etc/systemd/system/contextindex.service
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now contextindex.service
+Then: systemctl status contextindex.service; journalctl -u contextindex.service -f (the log shows the one-time setup token of a new installation).
+```
+
+Indique `--web` con una ruta estable, por ejemplo, el enlace `current` de la [estructura recomendada](../administration/running-as-a-service.md#linux-systemd):
+sin esta opción, la unidad apunta a la carpeta con número de versión desde la que se ejecuta la CLI, y una actualización requeriría una nueva unidad.
+
+```bash
+sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
+contextindex service status
+sudo /opt/contextindex/current/cli/contextindex service uninstall
+```
+
+### install {#linux-install}
+
+1. **El usuario del servicio** `contextindex` (o el indicado en `--user`) se crea si no existe: un usuario del sistema con su propio grupo, sin shell de inicio de sesión
+   y con el directorio de datos como directorio personal (`useradd --system`).
+2. **Acceso a la GPU:** el usuario se añade al grupo `render` (en sistemas donde no existe: `video`), propietario de los nodos de renderizado de la GPU que
+   utiliza el backend Vulkan del Chat de IA.
+3. **El directorio de datos** (`--data`, de forma predeterminada `/var/lib/contextindex`) se crea con el modo `0700` para el usuario del servicio. Las carpetas superiores
+   a un directorio de datos situado dentro del directorio personal de un usuario existente se crean para ese usuario.
+4. **La unidad** `/etc/systemd/system/contextindex.service` se escribe a partir de la unidad de ejemplo del archivo de versión
+   (`contrib/systemd/contextindex.service`), con el host web, el usuario, el grupo y el directorio de datos de esta instalación. Si el directorio de datos
+   es distinto de `/var/lib/contextindex`, `ReadWritePaths=` de la unidad lo especifica, para que siga admitiendo escritura a pesar de `ProtectHome=read-only`.
+5. `systemctl daemon-reload` y `systemctl enable --now contextindex.service` (con `--no-start`: solo `enable`). Cada comando se
+   muestra precedido de `+`.
+
+```text
+Installed and started contextindex.service as user 'contextindex' with the data directory /var/lib/contextindex.
+Log: journalctl -u contextindex.service -f. Open http://127.0.0.1:5184 (default address) to complete the first-run setup of a new installation.
+```
+
+El comando se detiene si systemd no está en ejecución (<span class="ci-msg">error: systemd no está en ejecución en este equipo. Ejecute el host web
+directamente o mediante su sistema de inicio (docs/DEPLOYMENT.md).</span>), si la unidad ya existe (<span class="ci-msg">error:
+/etc/systemd/system/contextindex.service ya existe. Quite primero el servicio: contextindex service uninstall</span>) y si falla un
+paso de `systemctl` (indica el paso y su código de salida y sugiere `systemctl status` y `journalctl -xeu`). Muestra una advertencia si el
+host web se encuentra en `/home` o `/root`, donde el usuario del servicio podría no tener acceso de lectura.
+
+### uninstall {#linux-uninstall}
+
+Como root: `systemctl disable --now contextindex.service`, `rm -f /etc/systemd/system/contextindex.service` y
+`systemctl daemon-reload`. **Se conservan el usuario del servicio y el directorio de
+datos** (elimínelos con `userdel` y `rm -r` cuando ya no los necesite). Sin root, muestra los comandos para
+`sudo`.
+
+### status {#linux-status}
+
+```text
+Service contextindex.service: active (running)
+  enabled:        enabled
+  unit file:      /etc/systemd/system/contextindex.service
+  user:           contextindex
+  main process:   48213 (last exit status 0, restarts 0)
+  data directory: /var/lib/contextindex
+  log:            journalctl -u contextindex.service
+```
+
+`status` no necesita root.
+
+## Qué instalación utiliza el servicio {#which-installation}
+
+El servicio nunca utiliza el directorio de datos de **su** cuenta de usuario. `install` indica qué encontrará el servicio en su directorio de datos:
+
+- <span class="ci-msg">El directorio de datos … ya contiene una instalación de ContextIndex; el servicio la utiliza.</span> En Windows,
+  añade que el anillo de claves de esa carpeta está cifrado con DPAPI para la cuenta que lo creó: si no es la cuenta del servicio,
+  los usuarios deberán volver a iniciar sesión y las contraseñas guardadas de los conectores de bases de datos deberán introducirse de nuevo.
+- <span class="ci-msg">El servicio utiliza el directorio de datos …. Todavía no contiene ninguna instalación: el primer inicio crea una nueva con
+  su propia configuración inicial.</span> Si su cuenta tiene una instalación en su directorio de datos predeterminado, la línea siguiente lo indica:
+  <span class="ci-msg">El servicio NO utiliza la instalación de su cuenta de usuario situada en ….</span>
+
+Para utilizar la instalación que creó de forma interactiva, ejecute el servicio con su propia cuenta y su directorio de datos, o traslade la
+instalación: [Instalación existente](../administration/running-as-a-service.md#existing-installation).
+
+## Códigos de salida {#exit-codes}
+
+| Código | `install`, `uninstall` | `status` |
+|---|---|---|
+| `0` | Listo (también: no hay nada que quitar) | El servicio está en ejecución (systemd: `active`) |
+| `2` | Una línea `error:` indica el motivo: no hay derechos de administrador, el servicio existe, no se ha encontrado el host web, systemd no está en ejecución, ha fallado un paso | No se ha podido leer el estado |
+| `3` | – | Instalado, pero no está en ejecución |
+| `4` | – | No instalado |
+
+Los códigos de `status` siguen los de `systemctl status` y la convención LSB, por lo que los scripts pueden comprobarlos directamente.
+
+## Páginas relacionadas {#related-pages}
+
+- [Ejecución como servicio](../administration/running-as-a-service.md): la integración con el gestor de servicios, las reglas del directorio de datos, la
+  unidad de systemd y su refuerzo de seguridad, el acceso a la GPU y el ejemplo de launchd.
+- [El directorio de datos](../administration/data-directory.md).
+- Instalación en [Windows](../installation/windows.md), [Linux](../installation/linux.md) y [macOS](../installation/macos.md).
+- [Referencia de la CLI](./index.md).

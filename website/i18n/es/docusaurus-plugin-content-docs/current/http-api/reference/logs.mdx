@@ -1,0 +1,559 @@
+---
+title: Registros
+description: Los endpoints de Registros de la API HTTP de ContextIndex con acceso, parámetros, cuerpos de solicitud y respuesta, códigos de estado y ejemplos de curl.
+toc_max_heading_level: 2
+---
+
+Búsqueda, seguimiento en directo, exportación, envío por correo electrónico y eliminación del registro de la aplicación y del registro de seguridad, y comprobación de la integridad de la cadena
+de hashes del registro de seguridad. Solo con sesión de administrador. Las exportaciones, descargas, envíos por correo electrónico y eliminaciones quedan registrados en el
+[registro de auditoría](../../administration/security-and-audit); para eliminar, es necesario escribir la confirmación `DELETE`. En la interfaz web:
+[Registros](../../administration/logs). Cómo leer esta página: [Referencia de la API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Resumen | Acceso |
+|---|---|---|
+| [`GET /api/v1/admin/logs`](#get-admin-logs) | Buscar en las entradas de registro almacenadas, primero las más recientes (next: el cursor de la página siguiente). | Administrador |
+| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | Seguimiento en directo: entradas posteriores al cursor 'after' (primero las más recientes) y el cursor de la entrada más reciente. | Administrador |
+| [`GET /api/v1/admin/logs/status`](#get-admin-logs-status) | Carpeta, tamaños, archivos, día más antiguo, espacio libre y advertencias del almacén de registros. | Administrador |
+| [`GET /api/v1/admin/logs/folder-check`](#get-admin-logs-folder-check) | Si se puede escribir en una carpeta (local, unidad asignada o recurso compartido UNC) y su espacio libre. | Administrador |
+| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Descargar las entradas filtradas como JSON Lines (format=jsonl) o CSV para hojas de cálculo (format=csv); auditado. | Administrador |
+| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Descargar en ZIP los archivos de registro completos de un flujo y un intervalo de días; auditado. | Administrador |
+| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Enviar por correo electrónico entradas filtradas o archivos completos en un ZIP (SMTP de Administración → Notificaciones, 10 MB como máximo); auditado. | Administrador |
+| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | Eliminar archivos de registro (todos o los de los días anteriores a olderThan) tras escribir la confirmación "DELETE"; queda registrado en el registro de auditoría. | Administrador |
+| [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | Verificar la cadena de hashes del registro de seguridad (las roturas indican el archivo y la línea). | Administrador |
+
+## `GET /api/v1/admin/logs` {#get-admin-logs}
+
+Buscar en las entradas de registro almacenadas, primero las más recientes (next: el cursor de la página siguiente).
+
+| | |
+|---|---|
+| Acceso | Administrador: el rol de administrador. |
+| Autenticación | Solo sesión del navegador (cookie `ContextIndex.Auth`): las claves de API y los tokens OAuth reciben `403` |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `stream` | consulta | string, one of `app`, `security` | no | `app` | Qué registro: el registro de la aplicación o el registro de seguridad.<br/>Valores permitidos:<br/>- `app`: Registro de la aplicación<br/>- `security`: Registro de seguridad (eventos de auditoría, inicios de sesión) |
+| `text` | consulta | string | no |  | Texto completo: entradas cuyo mensaje, excepción, categoría o valores contienen este texto (sin distinguir mayúsculas y minúsculas). |
+| `minLevel` | consulta | string, one of `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Nivel más bajo de las entradas.<br/>Valores permitidos:<br/>- `Trace`: Todo<br/>- `Debug`: Depuración y niveles superiores<br/>- `Information`: Información y niveles superiores<br/>- `Warning`: Advertencias y errores<br/>- `Error`: Errores<br/>- `Critical`: Solo errores críticos |
+| `from` | consulta | string (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
+| `to` | consulta | string (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
+| `category` | consulta | string | no |  | Solo entradas cuya categoría empieza por este texto. |
+| `traceId` | consulta | string | no |  | Solo entradas de esta traza (id de traza W3C): todo lo que registró una solicitud. |
+| `requestId` | consulta | string | no |  | Solo entradas de este id de solicitud de ASP.NET Core. |
+| `userId` | consulta | string | no |  | Solo entradas de este usuario (id de usuario; en el registro de seguridad, también el nombre del actor). |
+| `projectId` | consulta | string | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `channel` | consulta | string | no |  | Solo entradas de solicitudes de este canal.<br/>Valores habituales:<br/>- `ui`: Interfaz web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabajo en segundo plano |
+| `cursor` | consulta | string | no |  | Cursor de paginación: entradas más antiguas tras la página que lo devolvió como next. |
+| `pageSize` | consulta | integer (int32) | no | `100` | Entradas por página.<br/>Intervalo: de 1 a 500. |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`LogPage`](#schema-logpage) |
+| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs"
+```
+
+## `GET /api/v1/admin/logs/newer` {#get-admin-logs-newer}
+
+Seguimiento en directo: entradas posteriores al cursor 'after' (primero las más recientes) y el cursor de la entrada más reciente.
+
+| | |
+|---|---|
+| Acceso | Administrador: el rol de administrador. |
+| Autenticación | Solo sesión del navegador (cookie `ContextIndex.Auth`): las claves de API y los tokens OAuth reciben `403` |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `stream` | consulta | string, one of `app`, `security` | no | `app` | Qué registro: el registro de la aplicación o el registro de seguridad.<br/>Valores permitidos:<br/>- `app`: Registro de la aplicación<br/>- `security`: Registro de seguridad (eventos de auditoría, inicios de sesión) |
+| `text` | consulta | string | no |  | Texto completo: entradas cuyo mensaje, excepción, categoría o valores contienen este texto (sin distinguir mayúsculas y minúsculas). |
+| `minLevel` | consulta | string, one of `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Nivel más bajo de las entradas.<br/>Valores permitidos:<br/>- `Trace`: Todo<br/>- `Debug`: Depuración y niveles superiores<br/>- `Information`: Información y niveles superiores<br/>- `Warning`: Advertencias y errores<br/>- `Error`: Errores<br/>- `Critical`: Solo errores críticos |
+| `from` | consulta | string (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
+| `to` | consulta | string (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
+| `category` | consulta | string | no |  | Solo entradas cuya categoría empieza por este texto. |
+| `traceId` | consulta | string | no |  | Solo entradas de esta traza (id de traza W3C): todo lo que registró una solicitud. |
+| `requestId` | consulta | string | no |  | Solo entradas de este id de solicitud de ASP.NET Core. |
+| `userId` | consulta | string | no |  | Solo entradas de este usuario (id de usuario; en el registro de seguridad, también el nombre del actor). |
+| `projectId` | consulta | string | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `channel` | consulta | string | no |  | Solo entradas de solicitudes de este canal.<br/>Valores habituales:<br/>- `ui`: Interfaz web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabajo en segundo plano |
+| `after` | consulta | string | no |  | Cursor de la entrada más reciente ya mostrada (latest de la llamada anterior); omítalo para el archivo más reciente. |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`LogTail`](#schema-logtail) |
+| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/newer"
+```
+
+## `GET /api/v1/admin/logs/status` {#get-admin-logs-status}
+
+Carpeta, tamaños, archivos, día más antiguo, espacio libre y advertencias del almacén de registros.
+
+| | |
+|---|---|
+| Acceso | Administrador: el rol de administrador. |
+| Autenticación | Solo sesión del navegador (cookie `ContextIndex.Auth`): las claves de API y los tokens OAuth reciben `403` |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`LogStoreStatus`](#schema-logstorestatus) |
+| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/status"
+```
+
+## `GET /api/v1/admin/logs/folder-check` {#get-admin-logs-folder-check}
+
+Si se puede escribir en una carpeta (local, unidad asignada o recurso compartido UNC) y su espacio libre.
+
+| | |
+|---|---|
+| Acceso | Administrador: el rol de administrador. |
+| Autenticación | Solo sesión del navegador (cookie `ContextIndex.Auth`): las claves de API y los tokens OAuth reciben `403` |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `folder` | consulta | string | no |  | Ruta absoluta de la carpeta (local, unidad asignada o recurso compartido UNC); omítala para usar la carpeta predeterminada. |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`LogFolderCheck`](#schema-logfoldercheck) |
+| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/folder-check"
+```
+
+## `GET /api/v1/admin/logs/export` {#get-admin-logs-export}
+
+Descargar las entradas filtradas como JSON Lines (format=jsonl) o CSV para hojas de cálculo (format=csv); auditado.
+
+| | |
+|---|---|
+| Acceso | Administrador: el rol de administrador. |
+| Autenticación | Solo sesión del navegador (cookie `ContextIndex.Auth`): las claves de API y los tokens OAuth reciben `403` |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `stream` | consulta | string, one of `app`, `security` | no | `app` | Qué registro: el registro de la aplicación o el registro de seguridad.<br/>Valores permitidos:<br/>- `app`: Registro de la aplicación<br/>- `security`: Registro de seguridad (eventos de auditoría, inicios de sesión) |
+| `text` | consulta | string | no |  | Texto completo: entradas cuyo mensaje, excepción, categoría o valores contienen este texto (sin distinguir mayúsculas y minúsculas). |
+| `minLevel` | consulta | string, one of `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Nivel más bajo de las entradas.<br/>Valores permitidos:<br/>- `Trace`: Todo<br/>- `Debug`: Depuración y niveles superiores<br/>- `Information`: Información y niveles superiores<br/>- `Warning`: Advertencias y errores<br/>- `Error`: Errores<br/>- `Critical`: Solo errores críticos |
+| `from` | consulta | string (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
+| `to` | consulta | string (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
+| `category` | consulta | string | no |  | Solo entradas cuya categoría empieza por este texto. |
+| `traceId` | consulta | string | no |  | Solo entradas de esta traza (id de traza W3C): todo lo que registró una solicitud. |
+| `requestId` | consulta | string | no |  | Solo entradas de este id de solicitud de ASP.NET Core. |
+| `userId` | consulta | string | no |  | Solo entradas de este usuario (id de usuario; en el registro de seguridad, también el nombre del actor). |
+| `projectId` | consulta | string | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `channel` | consulta | string | no |  | Solo entradas de solicitudes de este canal.<br/>Valores habituales:<br/>- `ui`: Interfaz web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabajo en segundo plano |
+| `format` | consulta | string, one of `jsonl`, `csv` | no | `jsonl` | Formato de exportación.<br/>Valores permitidos:<br/>- `jsonl`: JSON Lines (una entrada por línea)<br/>- `csv`: CSV para hojas de cálculo |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | Sin cuerpo |
+| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/export"
+```
+
+## `GET /api/v1/admin/logs/files` {#get-admin-logs-files}
+
+Descargar en ZIP los archivos de registro completos de un flujo y un intervalo de días; auditado.
+
+| | |
+|---|---|
+| Acceso | Administrador: el rol de administrador. |
+| Autenticación | Solo sesión del navegador (cookie `ContextIndex.Auth`): las claves de API y los tokens OAuth reciben `403` |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `stream` | consulta | string, one of `app`, `security` | no | `app` | Qué registro: el registro de la aplicación o el registro de seguridad.<br/>Valores permitidos:<br/>- `app`: Registro de la aplicación<br/>- `security`: Registro de seguridad (eventos de auditoría, inicios de sesión) |
+| `from` | consulta | string (date) | no |  | Primer día (yyyy-MM-dd, UTC) de los archivos. |
+| `to` | consulta | string (date) | no |  | Último día (yyyy-MM-dd, UTC) de los archivos. |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | Sin cuerpo |
+| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/files"
+```
+
+## `POST /api/v1/admin/logs/email` {#post-admin-logs-email}
+
+Enviar por correo electrónico entradas filtradas o archivos completos en un ZIP (SMTP de Administración → Notificaciones, 10 MB como máximo); auditado.
+
+| | |
+|---|---|
+| Acceso | Administrador: el rol de administrador. |
+| Autenticación | Solo sesión del navegador (cookie `ContextIndex.Auth`): las claves de API y los tokens OAuth reciben `403` |
+| Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+
+**Cuerpo de la solicitud** (obligatorio)
+
+| Tipo de contenido | Esquema |
+|---|---|
+| `application/json` | [`LogMailRequest`](#schema-logmailrequest) |
+
+Ejemplo (Errores de hoy):
+
+```json
+{
+  "to": "ops@example.org",
+  "query": {
+    "stream": "app",
+    "minLevel": "Error",
+    "from": "2026-11-22T00:00:00+00:00"
+  }
+}
+```
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`LogMailResult`](#schema-logmailresult) |
+| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"ops@example.org","query":{"stream":"app","minLevel":"Error","from":"2026-11-22T00:00:00+00:00"}}' \
+  "http://127.0.0.1:5184/api/v1/admin/logs/email"
+```
+
+## `POST /api/v1/admin/logs/delete` {#post-admin-logs-delete}
+
+Eliminar archivos de registro (todos o los de los días anteriores a olderThan) tras escribir la confirmación "DELETE"; queda registrado en el registro de auditoría.
+
+| | |
+|---|---|
+| Acceso | Administrador: el rol de administrador. |
+| Autenticación | Solo sesión del navegador (cookie `ContextIndex.Auth`): las claves de API y los tokens OAuth reciben `403` |
+| Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+
+**Cuerpo de la solicitud** (obligatorio)
+
+| Tipo de contenido | Esquema |
+|---|---|
+| `application/json` | [`LogDeleteRequest`](#schema-logdeleterequest) |
+
+Ejemplo (Archivos del registro de la aplicación anteriores a un día):
+
+```json
+{
+  "stream": "app",
+  "olderThan": "2026-01-01",
+  "confirmation": "DELETE"
+}
+```
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`LogDeletionResult`](#schema-logdeletionresult) |
+| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"stream":"app","olderThan":"2026-01-01","confirmation":"DELETE"}' \
+  "http://127.0.0.1:5184/api/v1/admin/logs/delete"
+```
+
+## `GET /api/v1/admin/logs/security/verify` {#get-admin-logs-security-verify}
+
+Verificar la cadena de hashes del registro de seguridad (las roturas indican el archivo y la línea).
+
+| | |
+|---|---|
+| Acceso | Administrador: el rol de administrador. |
+| Autenticación | Solo sesión del navegador (cookie `ContextIndex.Auth`): las claves de API y los tokens OAuth reciben `403` |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`SecurityChainReport`](#schema-securitychainreport) |
+| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/security/verify"
+```
+
+## Esquemas {#schemas}
+
+Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de las propiedades usan `camelCase`; las propiedades cuyo valor es `null` se omiten en las respuestas.
+
+### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `type` | string, nullable | no |  |
+| `title` | string, nullable | no |  |
+| `status` | integer (int32), nullable | no |  |
+| `detail` | string, nullable | no |  |
+| `instance` | string, nullable | no |  |
+| `errors` | map of string to array of string | no |  |
+
+### `LogDeleteRequest` {#schema-logdeleterequest}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `stream` | string | sí |  |
+| `olderThan` | string (date), nullable | sí |  |
+| `confirmation` | string | sí |  |
+
+### `LogDeletionResult` {#schema-logdeletionresult}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `stream` | string | sí |  |
+| `files` | integer (int32) | sí |  |
+| `entries` | integer (int64) | sí |  |
+| `firstDay` | string (date), nullable | sí |  |
+| `lastDay` | string (date), nullable | sí |  |
+| `lastDeletedHash` | string, nullable | sí |  |
+
+### `LogEntry` {#schema-logentry}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `timestamp` | string (date-time) | no |  |
+| `level` | string | no |  |
+| `category` | string | no |  |
+| `message` | string | no |  |
+| `exception` | string, nullable | no |  |
+| `eventId` | integer (int32) | no |  |
+| `eventName` | string, nullable | no |  |
+| `traceId` | string, nullable | no |  |
+| `spanId` | string, nullable | no |  |
+| `requestId` | string, nullable | no |  |
+| `userId` | string, nullable | no |  |
+| `projectId` | string, nullable | no |  |
+| `channel` | string, nullable | no |  |
+| `scope` | map of string to string | no |  |
+| `action` | string, nullable | no |  |
+| `actor` | string, nullable | no |  |
+| `target` | string, nullable | no |  |
+| `success` | boolean, nullable | no |  |
+| `ipAddress` | string, nullable | no |  |
+| `credential` | string, nullable | no |  |
+| `hash` | string, nullable | no |  |
+| `previousHash` | string, nullable | no |  |
+| `file` | string | no |  |
+| `line` | integer (int64) | no |  |
+
+### `LogFolderCheck` {#schema-logfoldercheck}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `folder` | string | sí |  |
+| `writable` | boolean | sí |  |
+| `problem` | string, nullable | sí |  |
+| `freeBytes` | integer (int64), nullable | sí |  |
+
+### `LogMailRequest` {#schema-logmailrequest}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `to` | string | sí |  |
+| `query` | [`LogQuery`](#schema-logquery), nullable | no |  |
+| `filesStream` | string, nullable | no |  |
+| `filesFrom` | string (date), nullable | no |  |
+| `filesTo` | string (date), nullable | no |  |
+
+### `LogMailResult` {#schema-logmailresult}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `sent` | boolean | sí |  |
+| `error` | string, nullable | sí |  |
+| `attachmentBytes` | integer (int64) | sí |  |
+
+### `LogPage` {#schema-logpage}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `entries` | array of [`LogEntry`](#schema-logentry) | sí |  |
+| `next` | string, nullable | sí |  |
+| `truncated` | boolean | sí |  |
+| `scannedLines` | integer (int64) | sí |  |
+
+### `LogQuery` {#schema-logquery}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `stream` | string | no |  |
+| `text` | string, nullable | no |  |
+| `minLevel` | string, nullable | no |  |
+| `from` | string (date-time), nullable | no |  |
+| `to` | string (date-time), nullable | no |  |
+| `category` | string, nullable | no |  |
+| `traceId` | string, nullable | no |  |
+| `requestId` | string, nullable | no |  |
+| `userId` | string, nullable | no |  |
+| `projectId` | string, nullable | no |  |
+| `channel` | string, nullable | no |  |
+
+### `LogStoreStatus` {#schema-logstorestatus}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `enabled` | boolean | no |  |
+| `folder` | string | sí |  |
+| `configuredFolder` | string | sí |  |
+| `fallbackActive` | boolean | no |  |
+| `writable` | boolean | no |  |
+| `error` | string, nullable | no |  |
+| `freeBytes` | integer (int64), nullable | no |  |
+| `diskLow` | boolean | no |  |
+| `streams` | array of [`LogStreamStatus`](#schema-logstreamstatus) | sí |  |
+
+### `LogStreamStatus` {#schema-logstreamstatus}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `stream` | string | sí |  |
+| `folder` | string | sí |  |
+| `activeFile` | string, nullable | no |  |
+| `totalBytes` | integer (int64) | no |  |
+| `files` | integer (int32) | no |  |
+| `oldestDay` | string (date), nullable | no |  |
+| `capReached` | boolean | no |  |
+| `dropped` | integer (int64) | no |  |
+
+### `LogTail` {#schema-logtail}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `entries` | array of [`LogEntry`](#schema-logentry) | sí |  |
+| `latest` | string, nullable | sí |  |
+
+### `SecurityChainReport` {#schema-securitychainreport}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `entries` | integer (int64) | sí |  |
+| `breaks` | array of string | sí |  |
+| `anchorHash` | string, nullable | sí |  |
+| `intact` | boolean | no |  |
+
+{/* END GENERATED API REFERENCE */}
