@@ -31,6 +31,8 @@ public static class NotificationsModule
         services.TryAddSingleton<NotificationPublisher>();
         services.TryAddSingleton<NotificationDispatcher>();
         services.TryAddSingleton<PasswordResetMailer>();
+        // The limit of reset e-mails per account (shared with the Identity module when the host has it).
+        services.TryAddSingleton<Identity.AccountThrottles>();
         // Codes and sign-in links of the sign-in methods (replaces the Identity module's "not available").
         services.TryAddSingleton<SignInMailer>();
         services.Replace(ServiceDescriptor.Singleton<Identity.SignIn.ISignInMailer>(sp => sp.GetRequiredService<SignInMailer>()));

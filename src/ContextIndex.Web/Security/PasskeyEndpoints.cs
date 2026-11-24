@@ -181,11 +181,11 @@ public static class PasskeyEndpoints
         }).RequireRateLimiting(RateLimiting.AuthPolicy);
 
         passkeys.MapPost("/two-factor", async (HttpContext http, CredentialRequest request, IPasskeyHandler<ApplicationUser> handler, PasskeyCeremonies ceremonies,
-            UserManager<ApplicationUser> users, SecondFactorService factors) =>
+            UserManager<ApplicationUser> users, SecondFactorService factors, AccountThrottles throttles) =>
         {
             if (await UnavailableAsync(http) is { } unavailable) return unavailable;
             if (await SignInFlow.ReadTicketAsync(http) is not { } ticket) return Results.Json(new { error = "expired" }, statusCode: StatusCodes.Status401Unauthorized);
-            if (!SecondFactorService.Throttle.Allows(ticket.User.Id, DateTimeOffset.UtcNow))
+            if (!throttles.SecondFactor.Allows(ticket.User.Id, DateTimeOffset.UtcNow))
             {
                 await factors.PasskeyFailedAsync(ticket.User, "too many wrong codes (5 in 15 minutes)", http.RequestAborted);
                 await SignInFlow.ClearTicketAsync(http);
@@ -199,7 +199,7 @@ public static class PasskeyEndpoints
                 return Failed();
             }
             await users.AddOrUpdatePasskeyAsync(ticket.User, result.Passkey);
-            SecondFactorService.Throttle.Reset(ticket.User.Id);
+            throttles.SecondFactor.Reset(ticket.User.Id);
             await SignInFlow.CompleteAsync(http, ticket.User, ticket.FirstFactor, SignInMethodKinds.Passkey, request.Remember);
             return Results.Json(new { redirect = ticket.ReturnUrl });
         }).Audited("login.second-factor-failed").RequireRateLimiting(RateLimiting.AuthPolicy);

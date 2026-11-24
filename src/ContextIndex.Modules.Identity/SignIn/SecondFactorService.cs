@@ -29,7 +29,7 @@ public sealed record CodeSendResult(CodeSendOutcome Outcome, string? Target, int
 /// <summary>
 /// The second step of a sign-in (docs/SECURITY.md, "Sign-in methods"): which second factors a local account can use now, sending e-mail and SMS
 /// codes, and checking a code of an authenticator app, an e-mail or SMS, or a recovery code. Wrong codes are limited per account
-/// (<see cref="Throttle"/>: 5 in 15 minutes, together with the codes that confirm a new method); the sign-in rate limit per client address
+/// (<see cref="AccountThrottles.SecondFactor"/>: 5 in 15 minutes, together with the codes that confirm a new method); the sign-in rate limit per client address
 /// applies to the forms as well. Every failure and every code sent is audited, never the code.
 /// </summary>
 public sealed class SecondFactorService(
@@ -40,10 +40,9 @@ public sealed class SecondFactorService(
     ISignInSecretProtector protector,
     ISignInMailer mailer,
     ISmsSender sms,
-    PasswordRecoveryService recovery)
+    PasswordRecoveryService recovery,
+    AccountThrottles throttles)
 {
-    /// <summary>Wrong second-step codes per account: 5 in 15 minutes.</summary>
-    public static readonly AttemptThrottle Throttle = new(5, TimeSpan.FromMinutes(15));
     internal const string SignInPurpose = "sign-in";
 
     /// <summary>
@@ -124,7 +123,7 @@ public sealed class SecondFactorService(
     public async Task<SecondFactorOutcome> VerifyAsync(ApplicationUser user, string? kind, string? methodId, string? code, CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
-        if (!Throttle.Allows(user.Id, now))
+        if (!throttles.SecondFactor.Allows(user.Id, now))
         {
             await FailedAsync(user, kind, "too many wrong codes (5 in 15 minutes)", cancellationToken);
             return SecondFactorOutcome.Throttled;
@@ -165,10 +164,10 @@ public sealed class SecondFactorService(
         }
         if (ok)
         {
-            Throttle.Reset(user.Id);
+            throttles.SecondFactor.Reset(user.Id);
             return SecondFactorOutcome.Succeeded;
         }
-        Throttle.RecordFailure(user.Id, now);
+        throttles.SecondFactor.RecordFailure(user.Id, now);
         await FailedAsync(user, kind, "wrong, used or expired code", cancellationToken);
         return SecondFactorOutcome.Invalid;
     }
@@ -176,7 +175,7 @@ public sealed class SecondFactorService(
     /// <summary>A failed passkey assertion in the second step counts like a wrong code.</summary>
     public async Task PasskeyFailedAsync(ApplicationUser user, string reason, CancellationToken cancellationToken)
     {
-        Throttle.RecordFailure(user.Id, DateTimeOffset.UtcNow);
+        throttles.SecondFactor.RecordFailure(user.Id, DateTimeOffset.UtcNow);
         await FailedAsync(user, SignInMethodKinds.Passkey, reason, cancellationToken);
     }
 

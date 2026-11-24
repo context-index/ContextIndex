@@ -69,6 +69,29 @@ public sealed class AttemptThrottle(int maxFailures, TimeSpan window)
 }
 
 /// <summary>
+/// The per-account limits of failed attempts, one instance per host (a singleton): every host counts its own attempts. They were static
+/// fields before, shared by every host of a process: the test hosts of one test run counted the wrong codes of each other's accounts of
+/// the same name and refused a right code as "too many attempts".
+/// </summary>
+public sealed class AccountThrottles
+{
+    /// <summary>Wrong recovery codes per account name: 5 in 15 minutes (the sign-in rate limit per client address applies as well).</summary>
+    public AttemptThrottle RecoveryCodes { get; } = new(5, TimeSpan.FromMinutes(15));
+
+    /// <summary>Wrong second-step codes per account (also the codes that confirm a new method and failed passkey checks): 5 in 15 minutes.</summary>
+    public AttemptThrottle SecondFactor { get; } = new(5, TimeSpan.FromMinutes(15));
+
+    /// <summary>Wrong current passwords per account (password changes, new recovery codes, confirmations of identity): 5 in 15 minutes.</summary>
+    public AttemptThrottle CurrentPassword { get; } = new(5, TimeSpan.FromMinutes(15));
+
+    /// <summary>Sign-in links per account: 3 in 15 minutes.</summary>
+    public AttemptThrottle SignInLinks { get; } = new(3, TimeSpan.FromMinutes(15));
+
+    /// <summary>Password reset e-mails per account: 3 per hour.</summary>
+    public AttemptThrottle PasswordResetMails { get; } = new(3, TimeSpan.FromHours(1));
+}
+
+/// <summary>
 /// Whether a signed-in user still has to save recovery codes (<see cref="ApplicationUser.RecoveryCodesRequired"/>), cached for a few
 /// seconds per user; changes made in this process invalidate the entry at once, the command-line tool's changes take effect after the
 /// cache time.
@@ -127,11 +150,9 @@ public sealed class PasswordRecoveryService(
     UserManager<ApplicationUser> users,
     IAuditLog audit,
     AccessScopeResolver resolver,
-    RecoveryCodeGate gate)
+    RecoveryCodeGate gate,
+    AccountThrottles throttles)
 {
-    /// <summary>Wrong recovery codes per account name: 5 in 15 minutes (the sign-in rate limit per client address applies as well).</summary>
-    internal static readonly AttemptThrottle CodeThrottle = new(5, TimeSpan.FromMinutes(15));
-
     private static readonly Lazy<string> DummyHash = new(() =>
         new PasswordHasher<ApplicationUser>().HashPassword(new ApplicationUser(), RecoveryCodeFormat.NewCode()));
 
@@ -244,16 +265,16 @@ public sealed class PasswordRecoveryService(
         if (scope.UserId is null || scope.ApiKeyId is not null) throw new AccessDeniedException(ServiceMessages.PasswordChangeSignIn);
         var user = await users.FindByIdAsync(scope.UserId) ?? throw new NotFoundException(ServiceMessages.UserNotFound);
         if (user.ExternalProvider is not null) throw ValidationException.For("user", ServiceMessages.RecoveryCodesLocalOnly);
-        if (!UserService.PasswordChangeThrottle.Allows(user.Id, DateTimeOffset.UtcNow))
+        if (!throttles.CurrentPassword.Allows(user.Id, DateTimeOffset.UtcNow))
             throw ValidationException.For("recoveryPassword", ServiceMessages.PasswordChangeThrottled);
         if (!await users.CheckPasswordAsync(user, currentPassword ?? ""))
         {
-            UserService.PasswordChangeThrottle.RecordFailure(user.Id, DateTimeOffset.UtcNow);
+            throttles.CurrentPassword.RecordFailure(user.Id, DateTimeOffset.UtcNow);
             await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.recovery-codes-regenerate-failed", Target = user.UserName,
                 Success = false, Details = $"wrong current password; channel={scope.Channel}" }, cancellationToken);
             throw ValidationException.For("recoveryPassword", ServiceMessages.WrongCurrentPassword);
         }
-        UserService.PasswordChangeThrottle.Reset(user.Id);
+        throttles.CurrentPassword.Reset(user.Id);
         var unused = await db.RecoveryCodes.CountAsync(c => c.UserId == user.Id && c.UsedAt == null, cancellationToken);
         var set = await GenerateCoreAsync(user, cancellationToken);
         if (user.RecoveryCodesRequired)
@@ -284,7 +305,7 @@ public sealed class PasswordRecoveryService(
                 Details = "the new password breaks the password rules (the code was not checked)" }, cancellationToken);
             return new PasswordRecoveryResult(PasswordRecoveryOutcome.PasswordRejected, rules);
         }
-        if (!CodeThrottle.Allows(key, now))
+        if (!throttles.RecoveryCodes.Allows(key, now))
         {
             await audit.WriteAsync(new AuditEvent { Actor = Short(name), Action = "user.recovery-code-failed", Success = false, Details = "too many attempts" }, cancellationToken);
             return PasswordRecoveryResult.Of(PasswordRecoveryOutcome.Throttled);
@@ -312,7 +333,7 @@ public sealed class PasswordRecoveryService(
         }
         if (user is null || match is null)
         {
-            CodeThrottle.RecordFailure(key, now);
+            throttles.RecoveryCodes.RecordFailure(key, now);
             await audit.WriteAsync(new AuditEvent { Actor = Short(name.Length == 0 ? "?" : name), ActorId = user?.Id, Action = "user.recovery-code-failed", Success = false,
                 Details = user is null ? "unknown or disabled user" : "wrong or used recovery code" }, cancellationToken);
             return PasswordRecoveryResult.Of(PasswordRecoveryOutcome.Invalid);
@@ -337,7 +358,7 @@ public sealed class PasswordRecoveryService(
             await users.UpdateAsync(user);
             gate.Invalidate(user.Id);
         }
-        CodeThrottle.Reset(key);
+        throttles.RecoveryCodes.Reset(key);
         await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "user.recovery-code-used", Target = user.UserName,
             Details = $"password reset with a recovery code; {left} unused code(s) left; all sessions ended" }, cancellationToken);
         return PasswordRecoveryResult.Of(PasswordRecoveryOutcome.Succeeded);
