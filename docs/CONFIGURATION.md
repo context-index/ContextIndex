@@ -367,7 +367,9 @@ stable id (the same id as a chat model's device pin), never by its position.
 
 **Changes apply without a restart.** A loaded model whose placement changes is loaded again on the new hardware at its next
 embedding call; calls that are running finish on the old sessions, so a running indexing run continues on the new hardware.
-The tab shows where each model will run (and why not on a GPU) and where the loaded model runs now; *Load now* loads it.
+The tab shows where each model will run (and why not on a GPU) and where the loaded model runs now; *Load now* loads it. It and the catalog
+model cards also show the expected indexing speed on the CPU and each GPU, measured here where possible
+([EMBEDDINGS.md](EMBEDDINGS.md#expected-indexing-speed)).
 
 The provider logs the hardware it uses ("Embedding model … runs on DirectML (GPU 0: NVIDIA …)") and shows it in the model's
 availability message. If DirectML is missing from the build, no adapter is usable, the model does not fit the GPU memory, or

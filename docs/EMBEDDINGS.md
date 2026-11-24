@@ -203,6 +203,52 @@ The int8 models are made for the CPU; a fast discrete GPU still runs them about 
 fp16 model is the one *Automatic* puts on a discrete GPU (10–15× the CPU here; the int8 model on the DirectML build's CPU path measured within 10 % of the CPU build). A GPU that fails during embedding is not used
 again for that model until its hardware choice changes; the embedding continues on the CPU.
 
+## Expected indexing speed
+
+Every catalog model card and the **Hardware** tab show how fast a local model is expected to embed on this machine: chunks per
+second on the CPU and on each GPU, the time for a typical project (the average chunk count of this installation's indexed
+projects, or an example of 10,000 chunks when none is indexed yet) and the fastest device. A GPU that cannot run the model here
+(no DirectML in the build, not Windows, `Embeddings:Acceleration = Cpu`, too little GPU memory) shows *not available* with the
+reason instead of a speed. The Hardware tab lists every local profile with the device its model is to run on, the speed expected
+there, the speed measured there while indexing, and a faster device when there is one. Every number carries its confidence;
+estimates are marked "≈" and are never shown as measurements:
+
+| Confidence | Meaning |
+|---|---|
+| *Measured here* | Measured on this machine with this model on this device while indexing (at least 200 chunks; on the CPU with the current thread count). |
+| *Estimated* | From a reference measurement of this model on the same kind of device (the catalog's CPU measurement, or the GPU measurements in the table above for the same GPU vendor and kind), scaled to this machine; or calibrated by models of the same precision measured on this device here. |
+| *Rough estimate* | From the model's size and the kind of device: a model nobody measured (a Hugging Face model) or a GPU class without a reference measurement. |
+
+**The estimate.** CPU: `reference × threads / 12 × isa`. The reference is the catalog's measured throughput (24 logical processors,
+12 workers, AVX-512); *threads* are the CPU threads that embed while indexing (one per physical core, within the indexing CPU
+budget of Administration → Settings); *isa* is 1 for AVX-512, 0.9 for AVX2 with VNNI, 0.7 (int8) or 0.85 (other precisions) for AVX2,
+0.7 for ARM64 and 0.4 without AVX2. A model without a reference gets `65.9 × precision / (weights / 118 M)^1.2`: scaled from
+multilingual-e5-small int8 (65.9 chunks/s, 118 M weights) by its weights (the exponent fits the catalog's int8 and fp32
+measurements within 10–25 %) and its precision on the CPU (int8 1, 4-bit 0.8, fp16 0.55, fp32 0.38: measured ratios). Weights that
+are not known come from the file size (bytes per weight of the precision), else from the dimensions.
+
+GPU (DirectML): `400 × class × precision / work`, anchored on the fp16 model on the RTX 5080 Laptop GPU (320–470 chunks/s). *class*
+is the vendor (NVIDIA 1, AMD 0.7, Intel and others 0.5) times the video memory (≥ 20 GB 1.3, ≥ 15 GB 1, ≥ 11 GB 0.8, ≥ 7 GB 0.55,
+≥ 3.5 GB 0.35, less 0.2) for discrete GPUs, and 0.082 (AMD; others 0.057) for integrated ones (the Radeon 890M: 12–13 chunks/s with
+int8). *precision* on the GPU is fp16 1, fp32 0.5, int8 0.38 (DirectML dequantizes int8: 146–160 chunks/s on the RTX 5080), 4-bit
+0.3. *work* is the model's cost relative to multilingual-e5-small at the same precision (from its CPU reference, else from its
+weights). These classes are coarse: DXGI reports no compute performance, so two GPUs with the same memory can differ a lot.
+
+**Measurements correct the estimate.** The built-in provider reports every indexing call of at least eight texts (the texts, their
+tokens, the device and the wall time; one timestamp per call, no work per text; queries are not measured). The sums are kept in
+memory and stored every five minutes in the management database (`ci_settings` key `embedding-speed`, per machine under a hash of
+its name, so servers that share the database keep their own); recent calls count more (beyond 20,000 chunks older sums are scaled
+down) and a CPU measurement restarts when the indexing thread count changes. A model measured on a device shows the measurement;
+the models measured on a device also calibrate the estimates of the other models there (geometric mean of measured / estimated,
+limited to 0.25–4). The time per call includes everything an indexing run waits for while embedding, including other runs that
+share the indexing CPU budget, so it is the speed indexing really reaches, not the model's peak.
+
+**API.** `GET /api/v1/admin/embedding-speed` returns the speed of every catalog model and local profile;
+`GET /api/v1/admin/embedding-speed/estimate?model=…` the speed of one model: a catalog or installed model by its id, or a model
+described by `parameters`, `bytes`, `precision` and `dimensions` (a Hugging Face search result; a rough estimate). Nothing is
+downloaded or contacted. Model searches show the same block with `EmbeddingSpeedEstimate` (a model description from
+`EmbeddingSpeedModel.Describe`) or `EmbeddingSpeedBlock` (an estimate from `EmbeddingSpeedService.EstimateAsync`).
+
 ## Servers instead of the built-in provider
 
 For GPU servers or models outside the catalog, create a profile with the **Ollama** provider (e.g. `bge-m3`,

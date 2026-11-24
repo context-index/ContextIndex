@@ -40,7 +40,7 @@ One JSON document per report, signed with the installation's secret (`X-ContextI
 | `installationId` | A random id issued by the receiver at the first send (`null` before). |
 | `installation` | Version, channel, operating system, architecture, container, deployment mode (`local`/`central`), management database (`sqlite`/`postgresql`), CPU core class, memory class, GPUs as vendor/kind/memory class (never the model name), users per UI language. |
 | `state` | Number of projects, projects per knowledge database, files/chunks/entities/relations as classes (`0`, `1-9`, … `10m+`), projects per embedding model (catalog ids, `custom`, `none`), installed chat and embedding models (catalog ids, `custom`), installed local chat models per placement setting (`chatModelPlacements`: `automatic`, `pinned-gpu`, `pinned-cpu`, `plugin`, counts only), the local (ONNX) embedding profiles in use per hardware choice (`embeddingDeviceChoices`: `default-auto`, `default-cpu`, `default-gpu`, `own-auto`, `own-cpu`, `own-gpu`), per device class they run on (`embeddingDevices`: `cpu` or `gpu-<vendor>-<kind>` with vendor `nvidia`, `amd`, `intel`, `other` and kind `discrete`, `integrated`, `other`) and, for those that wanted a GPU but do not run on it, per reason (`embeddingFallbacks`: `unsupported-os`, `no-directml`, `no-device`, `device-missing`, `load-failed`, `device-lost`, `gpu-memory`); counts only, every class listed, no profile, model or GPU name or id; number of approved plugins, whether request analytics are on. |
-| `buckets` | Hourly counters of closed hours (searches by channel and mode, API requests by route group and status class, MCP tool calls, index runs, embedded chunks and tokens per embedding model, chat answers and tokens per catalog model, model loads; see [Hourly counters](#hourly-counters)), hash-chained (`sequence`, `hour`, `previousHash`, `hash`). |
+| `buckets` | Hourly counters of closed hours (searches by channel and mode, API requests by route group and status class, MCP tool calls, index runs, embedded chunks and tokens per embedding model, measured embedding throughput classes, chat answers and tokens per catalog model, model loads; see [Hourly counters](#hourly-counters)), hash-chained (`sequence`, `hour`, `previousHash`, `hash`). |
 | `chain` | The client's own check of the stored chain. |
 | `features` | Schema 2 only: the feature usage of a period, see below. |
 
@@ -62,6 +62,7 @@ else is only its kind, never a model name: chat models `local-custom`, `ollama`,
 | `index.runs_failed`, `index.duration_ms`, `index.files_processed`, `index.chunks_written` | none | Failed runs, summed run time, files added/changed/renamed/deleted, chunks written |
 | `embedding.chunks_embedded` | `model` | Chunks embedded by the runs |
 | `embedding.tokens_embedded` | `model` | Tokens sent to the embedding model for those chunks (below) |
+| `embedding.throughput` | `device`, `le`, `model`, `precision` | Measured indexing throughput of local embedding models (below) |
 | `chat.answers` | `model`, `status` | Chat answers |
 | `chat.conversations`, `chat.tokens_generated`, `chat.prompt_tokens` | `model` | New conversations, generated and prompt tokens |
 | `chat.tokens_per_second` | `le`, `model` | Generation speed histogram (5, 10, 20, 40, 80, inf) |
@@ -71,6 +72,14 @@ else is only its kind, never a model name: chat models `local-custom`, `ollama`,
 | `ai.model_load_no_single_gpu_fit` | `fit`, `gpus`, `outcome`, `size` | Loads whose model did not fit the chosen GPU, so layers went to the CPU |
 | `ai.model_load_fits_combined_gpus` | `gpus`, `memory`, `outcome`, `size` | Those of them that no single GPU but the GPUs together would have held |
 | `ai.model_load_failures`, `ai.model_downloads` | `model` | Failed loads and installed chat models |
+
+**Embedding throughput** (`embedding.throughput`): the local (ONNX) provider measures its indexing calls for the expected indexing speed
+([EMBEDDINGS.md](EMBEDDINGS.md#expected-indexing-speed)); while the statistics are on, it also keeps per hour, model, device class and
+precision the chunks and the time, already as classes. Each hour with at least 64 chunks of one combination counts once in its class:
+`le` chunks per second (2, 5, 10, 20, 50, 100, 200, 500, inf), `device` `cpu` or `gpu-<vendor>-<kind>` (as `embeddingDevices`),
+`model` a catalog id, `huggingface` or `custom`, `precision` `int8`, `q4`, `fp16` or `fp32`. No model, repository, GPU or machine name
+or id. They show which hardware embeds how fast in practice, so the defaults (*Automatic*) and the estimates can follow real
+installations. While the statistics are off, nothing is kept for them (the local measurement for the expected speed still is).
 
 **Embedding tokens** are the tokens of the inputs the model actually received (prefixes such as `passage: ` included), counted where they
 are known anyway, so counting costs nothing:
@@ -164,6 +173,7 @@ not know). Nothing else is ever counted. Tests check that every page route, MCP 
       "ai.model_load_no_single_gpu_fit{fit=free,gpus=2,outcome=gpu-partial,size=16-23gb}": 1,
       "ai.model_load_placements{choice=automatic,outcome=gpu-partial,size=16-23gb}": 1, "ai.model_loads{device=vulkan-nvidia,model=local-custom}": 1,
       "embedding.chunks_embedded{model=multilingual-e5-small}": 120,
+      "embedding.throughput{device=cpu,le=100,model=multilingual-e5-small,precision=int8}": 1,
       "embedding.tokens_embedded{model=multilingual-e5-small}": 31744, "search.requests{channel=ui,mode=hybrid}": 4 } }],
   "chain": { "verified": true },
   "features": {
@@ -199,7 +209,7 @@ not know). Nothing else is ever counted. Tests check that every page route, MCP 
   tries schema 2 again. The administration page says so (*The receiver does not accept feature usage yet …*).
 - **Older apps** keep sending schema 1; the receiver accepts both.
 - **New counters and optional fields within a schema:** receivers check the counter key grammar and value ranges, not a list of metric
-  names, so new counters (such as the model placement counters) are stored without a receiver update. A new optional field of a section
+  names, so new counters (such as the model placement or embedding throughput counters) are stored without a receiver update. A new optional field of a section
   (such as `state.chatModelPlacements` or the `state.embedding*` hardware counts) is accepted by every receiver; one that does not know it yet ignores it and stores the rest.
 
 ## Audit
