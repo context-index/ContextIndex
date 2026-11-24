@@ -162,43 +162,18 @@ public sealed partial class HfEmbeddingClient(IHttpClientFactory httpClientFacto
         result = WithFiles(result, files);
 
         // Small configuration files at the pinned commit (only those that exist: no requests that would fail).
-        async Task<JsonDocument?> Config(string path) =>
-            files.TryGetValue(path, out var file) && file.SizeBytes <= MaxConfigBytes ? await GetFileJsonAsync(id, commit, path, cancellationToken) : null;
-        using var modules = await Config("modules.json");
-        var moduleTypes = new List<string>();
-        var poolingPath = "1_Pooling";
-        if (modules?.RootElement is { ValueKind: JsonValueKind.Array } moduleList)
-            foreach (var module in moduleList.EnumerateArray().Take(20))
-            {
-                var type = String(module, "type") ?? "";
-                var kind = type[(type.LastIndexOf('.') + 1)..];
-                if (kind.Length is 0 or > 40) continue;
-                moduleTypes.Add(kind);
-                if (kind == "Pooling" && String(module, "path") is { Length: > 0 and < 100 } path && !path.Contains("..", StringComparison.Ordinal)) poolingPath = path.Trim('/');
-            }
-        using var pooling = await Config(poolingPath + "/config.json");
-        using var bertConfig = await Config("sentence_bert_config.json");
-        using var stConfig = await Config("config_sentence_transformers.json");
-        using var modelConfig = await Config("config.json");
-        using var tokenizerConfig = await Config(files.ContainsKey("onnx/tokenizer_config.json") && !files.ContainsKey("tokenizer_config.json") ? "onnx/tokenizer_config.json" : "tokenizer_config.json");
+        var st = await ReadSentenceTransformersAsync(id, commit, files, "", cancellationToken);
+        using var modelConfig = await ConfigAsync(id, commit, files, "config.json", cancellationToken);
+        using var tokenizerConfig = await ConfigAsync(id, commit, files,
+            files.ContainsKey("onnx/tokenizer_config.json") && !files.ContainsKey("tokenizer_config.json") ? "onnx/tokenizer_config.json" : "tokenizer_config.json", cancellationToken);
+        // ONNX conversions (transformers.js, onnx-community) often omit the sentence-transformers files: those of the base model they name apply.
+        if (st.Modes.Count == 0 && st.Modules.Count == 0 && result.BaseModel is { } baseModel && !string.Equals(baseModel, id, StringComparison.OrdinalIgnoreCase))
+            st = await BaseModelSentenceTransformersAsync(baseModel, cancellationToken) ?? st;
 
-        var poolingModes = new List<string>();
-        int? dimensions = null;
-        string? dimensionsSource = null;
-        if (pooling?.RootElement is { ValueKind: JsonValueKind.Object } poolingRoot)
-        {
-            foreach (var (key, mode) in new[]
-                     {
-                         ("pooling_mode_cls_token", "cls"), ("pooling_mode_mean_tokens", "mean"), ("pooling_mode_max_tokens", "max"),
-                         ("pooling_mode_mean_sqrt_len_tokens", "mean_sqrt_len"), ("pooling_mode_weightedmean_tokens", "weightedmean"), ("pooling_mode_lasttoken", "lasttoken"),
-                     })
-                if (poolingRoot.TryGetProperty(key, out var flag) && flag.ValueKind == JsonValueKind.True) poolingModes.Add(mode);
-            if (Int(poolingRoot, "word_embedding_dimension") is { } d and > 0 and <= 16384) (dimensions, dimensionsSource) = (d, poolingPath + "/config.json");
-        }
-        int? maxLength = null;
-        string? maxLengthSource = null;
-        if (bertConfig?.RootElement is { ValueKind: JsonValueKind.Object } bert && Int(bert, "max_seq_length") is { } seq and > 0 and <= 1_000_000)
-            (maxLength, maxLengthSource) = (seq, "sentence_bert_config.json");
+        var dimensions = st.Dimensions;
+        var dimensionsSource = st.DimensionsSource;
+        var maxLength = st.MaxLength;
+        var maxLengthSource = st.MaxLengthSource;
         var modelType = result.ModelType;
         if (modelConfig?.RootElement is { ValueKind: JsonValueKind.Object } cfg)
         {
@@ -211,15 +186,11 @@ public sealed partial class HfEmbeddingClient(IHttpClientFactory httpClientFacto
         if (tokenizerConfig?.RootElement is { ValueKind: JsonValueKind.Object } tokCfg && maxLength is null
             && tokCfg.TryGetProperty("model_max_length", out var mml) && mml.TryGetInt64(out var tokMax) && tokMax is > 0 and <= 1_000_000)
             (maxLength, maxLengthSource) = ((int)tokMax, "tokenizer_config.json");
-        string? query = null, passage = null, prefixSource = null;
-        if (stConfig?.RootElement is { ValueKind: JsonValueKind.Object } st && st.TryGetProperty("prompts", out var prompts) && prompts.ValueKind == JsonValueKind.Object)
-        {
-            query = Prompt(prompts, "query");
-            passage = Prompt(prompts, "document") ?? Prompt(prompts, "passage") ?? Prompt(prompts, "corpus");
-            if (query is not null || passage is not null) prefixSource = "config_sentence_transformers.json";
-        }
+        var (query, passage, prefixSource) = (st.Query, st.Passage, st.PrefixSource);
         if (prefixSource is null && (HfEmbeddingNames.FamilyPrefixes(id) ?? (result.BaseModel is { } b ? HfEmbeddingNames.FamilyPrefixes(b) : null)) is { } family)
             (query, passage, prefixSource) = (family.Query, family.Passage, "family");
+        var poolingModes = st.Modes;
+        var moduleTypes = st.Modules;
 
         // The tokenizer type: from the beginning of tokenizer.json (its model section precedes the vocabulary), else from tokenizer_config.json.
         string? tokenizerType = null, tokenizerSource = null;
@@ -233,11 +204,84 @@ public sealed partial class HfEmbeddingClient(IHttpClientFactory httpClientFacto
             (tokenizerType, tokenizerSource) = (fromClass, "tokenizer_config.json");
         return result with
         {
-            PoolingModes = poolingModes, Modules = moduleTypes, Dimensions = dimensions, DimensionsSource = dimensionsSource, MaxSequenceLength = maxLength,
+            PoolingModes = poolingModes, PoolingSource = st.ModesSource, Modules = moduleTypes, Dimensions = dimensions, DimensionsSource = dimensionsSource, MaxSequenceLength = maxLength,
             MaxSequenceLengthSource = maxLengthSource, QueryPrefix = query, PassagePrefix = passage, PrefixSource = prefixSource, ModelType = modelType,
             TokenizerType = tokenizerType, TokenizerTypeSource = tokenizerSource,
         };
     }
+
+    /// <summary>The sentence-transformers configuration of a repository: modules, pooling, vector size, maximum sequence length, prompts.</summary>
+    private sealed record SentenceTransformersConfig(List<string> Modes, string? ModesSource, List<string> Modules, int? Dimensions, string? DimensionsSource,
+        int? MaxLength, string? MaxLengthSource, string? Query, string? Passage, string? PrefixSource);
+
+    private async Task<SentenceTransformersConfig> ReadSentenceTransformersAsync(string id, string commit, IReadOnlyDictionary<string, HfRepoFile> files, string sourcePrefix,
+        CancellationToken cancellationToken)
+    {
+        using var modules = await ConfigAsync(id, commit, files, "modules.json", cancellationToken);
+        var moduleTypes = new List<string>();
+        var poolingPath = "1_Pooling";
+        if (modules?.RootElement is { ValueKind: JsonValueKind.Array } moduleList)
+            foreach (var module in moduleList.EnumerateArray().Take(20))
+            {
+                var type = String(module, "type") ?? "";
+                var kind = type[(type.LastIndexOf('.') + 1)..];
+                if (kind.Length is 0 or > 40) continue;
+                moduleTypes.Add(kind);
+                if (kind == "Pooling" && String(module, "path") is { Length: > 0 and < 100 } path && !path.Contains("..", StringComparison.Ordinal)) poolingPath = path.Trim('/');
+            }
+        using var pooling = await ConfigAsync(id, commit, files, poolingPath + "/config.json", cancellationToken);
+        using var bertConfig = await ConfigAsync(id, commit, files, "sentence_bert_config.json", cancellationToken);
+        using var stConfig = await ConfigAsync(id, commit, files, "config_sentence_transformers.json", cancellationToken);
+        var poolingModes = new List<string>();
+        int? dimensions = null;
+        string? dimensionsSource = null;
+        if (pooling?.RootElement is { ValueKind: JsonValueKind.Object } poolingRoot)
+        {
+            foreach (var (key, mode) in new[]
+                     {
+                         ("pooling_mode_cls_token", "cls"), ("pooling_mode_mean_tokens", "mean"), ("pooling_mode_max_tokens", "max"),
+                         ("pooling_mode_mean_sqrt_len_tokens", "mean_sqrt_len"), ("pooling_mode_weightedmean_tokens", "weightedmean"), ("pooling_mode_lasttoken", "lasttoken"),
+                     })
+                if (poolingRoot.TryGetProperty(key, out var flag) && flag.ValueKind == JsonValueKind.True) poolingModes.Add(mode);
+            if (Int(poolingRoot, "word_embedding_dimension") is { } d and > 0 and <= 16384) (dimensions, dimensionsSource) = (d, sourcePrefix + poolingPath + "/config.json");
+        }
+        int? maxLength = null;
+        string? maxLengthSource = null;
+        if (bertConfig?.RootElement is { ValueKind: JsonValueKind.Object } bert && Int(bert, "max_seq_length") is { } seq and > 0 and <= 1_000_000)
+            (maxLength, maxLengthSource) = (seq, sourcePrefix + "sentence_bert_config.json");
+        string? query = null, passage = null, prefixSource = null;
+        if (stConfig?.RootElement is { ValueKind: JsonValueKind.Object } st && st.TryGetProperty("prompts", out var prompts) && prompts.ValueKind == JsonValueKind.Object)
+        {
+            query = Prompt(prompts, "query");
+            passage = Prompt(prompts, "document") ?? Prompt(prompts, "passage") ?? Prompt(prompts, "corpus");
+            if (query is not null || passage is not null) prefixSource = sourcePrefix + "config_sentence_transformers.json";
+        }
+        return new SentenceTransformersConfig(poolingModes, poolingModes.Count > 0 ? sourcePrefix + poolingPath + "/config.json" : null, moduleTypes, dimensions,
+            dimensionsSource, maxLength, maxLengthSource, query, passage, prefixSource);
+    }
+
+    /// <summary>The sentence-transformers configuration of the base model (its main branch); null when it has none or cannot be read.</summary>
+    private async Task<SentenceTransformersConfig?> BaseModelSentenceTransformersAsync(string baseModel, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var info = await GetJsonAsync($"api/models/{baseModel}/revision/main", cancellationToken);
+            var commit = info is null ? null : String(info.RootElement, "sha");
+            if (commit is null || !HuggingFaceClient.CommitPattern().IsMatch(commit)) return null;
+            using var tree = await GetJsonAsync($"api/models/{baseModel}/tree/{commit}?recursive=true", cancellationToken, allowForbidden: true);
+            if (tree is null) return null;
+            var config = await ReadSentenceTransformersAsync(baseModel, commit, ParseTree(tree.RootElement), baseModel + ": ", cancellationToken);
+            return config.Modes.Count > 0 || config.Modules.Count > 0 ? config : null;
+        }
+        catch (InvalidOperationException)
+        {
+            // The base model is private, gone or Hugging Face did not answer: the export's own (missing) configuration stands.
+            return null;
+        }
+    }
+
+    private async Task<JsonDocument?> ConfigAsync(string id, string commit, IReadOnlyDictionary<string, HfRepoFile> files, string path, CancellationToken cancellationToken) =>
+        files.TryGetValue(path, out var file) && file.SizeBytes <= MaxConfigBytes ? await GetFileJsonAsync(id, commit, path, cancellationToken) : null;
 
     /// <summary>
     /// Reads the declarations of an ONNX file: completely when it is small (external weights, small models: exact inputs, outputs, operator

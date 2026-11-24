@@ -148,8 +148,12 @@ public sealed class HfEmbeddingRulesTests
         Assert.Equal("tokenizer.json", repository.Tokenizer!.Path);
         Assert.Null(repository.Tokenizer.Sha256);
         Assert.Equal("cb202bfe2e3c98645018a6d12f182a434c9d3e02", repository.Tokenizer.GitSha1);
-        // The recommendation for the CPU: the generic int8 export first, then AVX2.
-        Assert.Equal("onnx/model_quint8_avx2.onnx", HfEmbeddingDownloadService.Recommend(repository.Variants)!.Path);
+        // The recommendation follows the CPU: the export quantized for an instruction set it has (VNNI, AVX-512, AVX2), else fp32.
+        Assert.Equal("onnx/model_quint8_avx2.onnx", HfEmbeddingDownloadService.Recommend(repository.Variants, Machine)!.Path);
+        Assert.Equal("onnx/model_qint8_avx512_vnni.onnx", HfEmbeddingDownloadService.Recommend(repository.Variants, Machine with { Avx512 = true, Vnni = true })!.Path);
+        Assert.Equal("onnx/model_qint8_arm64.onnx",
+            HfEmbeddingDownloadService.Recommend(repository.Variants, Machine with { Architecture = Architecture.Arm64, Avx2 = false })!.Path);
+        Assert.Equal("onnx/model.onnx", HfEmbeddingDownloadService.Recommend(repository.Variants.Where(v => v.Optimization is null or "avx512"), Machine)!.Path);
     }
 
     [Fact]

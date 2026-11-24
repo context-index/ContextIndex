@@ -5581,7 +5581,7 @@
   <data name="HfEmbCheck_pooling_dense_Warning" xml:space="preserve"><value>El modelo tiene una proyección Dense después del pooling; solo se usa si el grafo ONNX la incluye (salida sentence_embedding), lo que comprueba la inferencia de prueba.</value></data>
   <data name="HfEmbCheck_pooling_dense_Blocked" xml:space="preserve"><value>El modelo tiene una proyección Dense después del pooling que esta exportación ONNX no incluye: sus vectores serían distintos de los del modelo.</value></data>
   <data name="HfEmbCheck_pooling_graph_Ok" xml:space="preserve"><value>Pooling dentro del grafo (salida sentence_embedding).</value></data>
-  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>Pooling: {0} (1_Pooling/config.json).</value></data>
+  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>Pooling: {0} ({1}).</value></data>
   <data name="HfEmbCheck_pooling_Blocked" xml:space="preserve"><value>Pooling no compatible: {0} (compatibles: mean, cls, lasttoken).</value></data>
   <data name="HfEmbCheck_pooling_none_Warning" xml:space="preserve"><value>Sin configuración de pooling (sin archivos de sentence-transformers): se supone mean pooling. Consulte la ficha del modelo.</value></data>
   <data name="HfEmbCheck_normalize_model_Info" xml:space="preserve"><value>El modelo normaliza sus vectores; ContextIndex también normaliza cada vector (L2).</value></data>

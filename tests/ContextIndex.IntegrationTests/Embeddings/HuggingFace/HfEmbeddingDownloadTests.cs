@@ -97,6 +97,19 @@ public sealed class HfEmbeddingDownloadTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task An_onnx_conversion_without_sentence_transformers_files_uses_those_of_its_base_model()
+    {
+        var (repository, check) = await Downloads.CheckAsync(FakeEmbeddingHub.ExportRepository, null, "onnx/model.onnx", CancellationToken.None);
+        Assert.Equal(FakeEmbeddingHub.Repository, repository.BaseModel);
+        Assert.Equal(["mean"], repository.PoolingModes);
+        Assert.Equal($"{FakeEmbeddingHub.Repository}: 1_Pooling/config.json", repository.PoolingSource);
+        Assert.Equal(128, repository.MaxSequenceLength);
+        Assert.Equal("query: ", repository.QueryPrefix);
+        Assert.Contains(FakeEmbeddingHub.Repository, Assert.Single(check!.Checks, c => c.Code == "pooling").Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(check.Checks, c => c.Code == "pooling-none");
+    }
+
+    [Fact]
     public async Task An_incompatible_file_is_refused_before_anything_is_downloaded()
     {
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>

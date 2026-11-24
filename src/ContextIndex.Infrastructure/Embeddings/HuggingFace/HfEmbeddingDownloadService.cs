@@ -152,7 +152,7 @@ public sealed class HfEmbeddingDownloadService(
         var variant = file is { Length: > 0 }
             ? details.Variants.FirstOrDefault(v => string.Equals(v.Path, file, StringComparison.Ordinal))
               ?? throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatDownloadFileNotFound, file))
-            : Recommend(details.Variants);
+            : Recommend(details.Variants, Machine());
         if (variant is null) return (details, null);
         var onnx = variant.Problem is null ? await client.InspectOnnxAsync(details, variant, cancellationToken) : null;
         return (details, HfEmbeddingCompatibility.Evaluate(details, variant, onnx, Machine(), OnnxEmbeddingProvider.DefaultParallelism));
@@ -161,21 +161,32 @@ public sealed class HfEmbeddingDownloadService(
     public HfMachine Machine() => HfMachine.Current(paths.ModelsDirectory, options.Chat.MaxDownloadBytes);
 
     /// <summary>
-    /// The export to suggest on this machine: int8 for the CPU (the generic one before instruction-set specific ones, AVX2 before AVX-512
-    /// and ARM), then fp32, then the other precisions; files that cannot be used come last.
+    /// The export to suggest on this machine: int8 for the CPU (the generic one, else one quantized for an instruction set this CPU has:
+    /// AVX-512 VNNI, AVX-512, AVX2, ARM64), then fp32, then 4-bit, int8 for an instruction set this CPU lacks, fp16; files that cannot be used
+    /// come last.
     /// </summary>
-    public static HfOnnxVariant? Recommend(IEnumerable<HfOnnxVariant> variants)
+    public static HfOnnxVariant? Recommend(IEnumerable<HfOnnxVariant> variants, HfMachine machine)
     {
-        static int Rank(HfOnnxVariant v) => (v.Precision, v.Optimization) switch
+        bool Has(string isa) => isa switch
+        {
+            "avx512_vnni" => machine.Avx512 && machine.Vnni,
+            "avx512" => machine.Avx512,
+            "avx2" => machine.Avx2,
+            "arm64" => machine.Architecture == System.Runtime.InteropServices.Architecture.Arm64,
+            _ => false,
+        };
+        int Rank(HfOnnxVariant v) => (v.Precision, v.Optimization) switch
         {
             ("int8" or "uint8", null) => 0,
-            ("int8" or "uint8", "avx2") => 1,
-            ("fp32", null) => 2,
-            ("fp32", _) => 3,
-            ("int8" or "uint8", _) => 4,
-            ("q4" or "bnb4", _) => 5,
-            ("fp16", null) => 6,
-            _ => 7,
+            ("int8" or "uint8", "avx512_vnni" or "arm64") when Has(v.Optimization!) => 1,
+            ("int8" or "uint8", "avx512") when Has("avx512") => 2,
+            ("int8" or "uint8", "avx2") when Has("avx2") => 3,
+            ("fp32", null) => 4,
+            ("fp32", _) => 5,
+            ("q4" or "bnb4", _) => 6,
+            ("int8" or "uint8", _) => 7,
+            ("fp16", null) => 8,
+            _ => 9,
         };
         return variants.Where(v => v.Problem is null).OrderBy(Rank).ThenBy(v => v.TotalBytes).FirstOrDefault()
                ?? variants.FirstOrDefault();

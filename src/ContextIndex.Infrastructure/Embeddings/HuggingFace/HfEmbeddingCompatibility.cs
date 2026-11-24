@@ -184,7 +184,8 @@ public static class HfEmbeddingCompatibility
         else if (modes.Count == 1 && modes[0] is "mean" or "cls" or "lasttoken")
         {
             pooling = modes[0] switch { "cls" => EmbeddingPooling.Cls, "lasttoken" => EmbeddingPooling.LastToken, _ => EmbeddingPooling.Mean };
-            Add("pooling", HfCheckLevel.Ok, $"Pooling: {modes[0]} (1_Pooling/config.json).", modes[0]);
+            Add("pooling", HfCheckLevel.Ok, $"Pooling: {modes[0]} ({repository.PoolingSource ?? "1_Pooling/config.json"}).", modes[0],
+                repository.PoolingSource ?? "1_Pooling/config.json");
         }
         else if (modes.Count > 0)
             Add("pooling", HfCheckLevel.Blocked, $"Unsupported pooling: {string.Join(" + ", modes)} (supported: mean, cls, lasttoken).", string.Join(" + ", modes));
@@ -239,7 +240,7 @@ public static class HfEmbeddingCompatibility
                 Add("device-fp16", HfCheckLevel.Info, "Half precision: suited to the GPU (DirectML on Windows); on the CPU it runs, but slower than fp32 or int8.");
                 break;
             case ("int8" or "uint8", "arm64") when machine.Architecture != Architecture.Arm64:
-                Add("device-arm64", HfCheckLevel.Warning, "Quantized for ARM64 processors; this server is x64: it runs, possibly slower or less accurate. Prefer an AVX2 or avx512 file.");
+                Add("device-arm64", HfCheckLevel.Warning, "Quantized for ARM64 processors; this server is x64: it runs, possibly slower or less accurate. Prefer an AVX2 or AVX-512 file.");
                 break;
             case ("int8" or "uint8", { } isa) when isa.Contains("avx512", StringComparison.Ordinal) && (!machine.Avx512 || (isa.Contains("vnni", StringComparison.Ordinal) && !machine.Vnni)):
                 Add("device-isa", HfCheckLevel.Warning, $"Quantized for {isa.Replace('_', ' ').ToUpperInvariant()}; this CPU lacks it: it runs, possibly slower. Prefer the AVX2 file.", isa.Replace('_', ' ').ToUpperInvariant());
