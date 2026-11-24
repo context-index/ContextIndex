@@ -1,0 +1,165 @@
+---
+title: "Yerel ve Merkezi mod"
+description: "Tek bir makinede kişisel kurulum veya paylaşılan bir ekip sunucusu: dağıtım modunun neleri değiştirdiği, nasıl yapılandırıldığı ve Merkezi modun bir ters proxy arkasında nasıl çalıştırıldığı."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex iki **dağıtım modundan** birinde çalışır. Mod yalnızca yapılandırmayla belirlenir, arayüzden değiştirilemez ve
+bir sonraki başlatmada yürürlüğe girer:
+
+| Mod | Kullanım amacı | Yapılandırma |
+|---|---|---|
+| **Yerel** (varsayılan) | Kendi bilgisayarında çalışan tek bir kişi: sunucu yalnızca bu makinede dinler ve klavye başındaki kişiye güvenilir. | `ContextIndex:DeploymentMode=Local` veya hiçbir ayar |
+| **Merkezi** | Diğer bilgisayarların ağ üzerinden eriştiği, genellikle HTTPS kullanan bir ters proxy arkasındaki ekip sunucusu. | `ContextIndex:DeploymentMode=Central` |
+
+```json title="appsettings.json"
+{
+  "ContextIndex": {
+    "DeploymentMode": "Central",
+    "PublicBaseUrl": "https://contextindex.example.org",
+    "AllowedSourceRoots": [ "/srv/sources" ]
+  }
+}
+```
+
+Ortam değişkenleriyle aynı yapılandırma (Docker ve hizmetler için): `ContextIndex__DeploymentMode=Central`,
+`ContextIndex__PublicBaseUrl=https://contextindex.example.org`, `ContextIndex__AllowedSourceRoots__0=/srv/sources`. Tüm anahtarlar
+[yapılandırma başvurusunda](./configuration-reference) listelenmiştir.
+
+## Modu nerede görebilirsiniz {#where-you-see-the-mode}
+
+<Screenshot
+  name="deployment/central-brand"
+  alt="Merkezi kurulumun kenar çubuğunun üst kısmı: logo ve Merkezi · ekip örneği etiketi"
+/>
+
+Kenar çubuğunda logonun altındaki etikette <span class="ci-ui">Yerel örnek</span> veya <span class="ci-ui">Merkezi · ekip
+örneği</span> yazar. Yöneticiler modu **Yönetim → Tanılama** sayfasında da görebilir:
+
+<Screenshot
+  name="deployment/central-system"
+  alt="Merkezi modda Tanılama sayfasındaki sistem bilgileri: dağıtım modu, genel temel URL, uzak MCP ve harici oturum açma"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'base-url'},
+    {n: 3, region: 'remote-mcp'},
+    {n: 4, region: 'oidc'},
+  ]}
+/>
+
+1. <span class="ci-ui">Dağıtım modu</span>: `Local` veya `Central`.
+2. <span class="ci-ui">Genel temel URL</span>: `ContextIndex:PublicBaseUrl` veya ayarlanmamışsa `–`.
+3. <span class="ci-ui">Uzak MCP (Streamable HTTP)</span>: `/mcp` uç noktasının sunulup sunulmadığı (`ContextIndex:RemoteMcp:Enabled`) ve
+   sınırı; örneğin <span class="ci-ui">Etkin · 240 istek/dakika</span>.
+4. <span class="ci-ui">Harici oturum açma (OIDC)</span>: <span class="ci-ui">Devre dışı</span> veya düğme metni ve kimlik sağlayıcısıyla
+   birlikte <span class="ci-ui">Etkin</span> (bkz. [Tek oturum açma](./single-sign-on)).
+
+**Yönetim → İzleme ayarları** sayfasındaki kullanım ve kaynak bütçeleri de modla başlar; örneğin
+<span class="ci-ui">Merkezi mod · 0 dizinleme kısıtlama duraklaması · …</span>.
+
+## Mod neleri değiştirir {#what-the-mode-changes}
+
+| Alan | Yerel | Merkezi |
+|---|---|---|
+| Dinleme adresi | Bir adres yapılandırılmadıkça (`urls`, `ASPNETCORE_URLS` veya `Kestrel:Endpoints:Http:Url`) `http://127.0.0.1:5184`. Sunucuya yanlışlıkla diğer bilgisayarlardan erişilemez. | Yapılandırılan adresler. |
+| Kabul edilen ana bilgisayar adları | `AllowedHosts` boş veya `*` olduğunda `localhost`, `127.0.0.1` ve `[::1]` (DNS yeniden bağlama saldırılarına karşı koruma). | Yapılandırıldığı şekliyle `AllowedHosts`. |
+| İlk çalıştırma kurulumu | Aynı makinedeki bir tarayıcıda da [kurulum token'ı](../getting-started/first-run-setup#the-setup-token) gereklidir. | Aynı. |
+| Başarısız oturum açma girişimleri | Aynı makineden gelen doğrudan istekler hesabı hiçbir zaman kilitlemez (klavye başındaki kişi kendi erişimini engelleyemez). Diğer bilgisayarlardan gelen istekler hesabı kilitleyebilir. | 5 yanlış parola, yerel hesabı 15 dakika boyunca kilitler. |
+| Oturum açma çerezi | HTTP ve HTTPS üzerinden gönderilir. | `ContextIndex:AllowInsecureHttp=true` olmadıkça *Secure* olarak işaretlenir (yalnızca HTTPS). |
+| HSTS | Hayır. | HTTPS yanıtlarında `Strict-Transport-Security` üst bilgisi. |
+| Ters proxy üst bilgileri | Yok sayılır. | Güvenilir proxy'lerden gelen `X-Forwarded-For`, `X-Forwarded-Proto` ve `X-Forwarded-Host` (aşağıya bakın). |
+| Kaynak klasörler | `AllowedSourceRoots` olmadan: makinenin yerel sabit sürücüsündeki herhangi bir klasör (veri dizini hariç). | Yalnızca `AllowedSourceRoots` altındaki klasörler. Kökler belirtilmediğinde hiçbir yerel klasör dizinlenemez. |
+| Tek bir projede Git çalışma ağaçlarını karıştırma ("Otomatik") | İzin verilir ve uyarı gösterilir. | Engellenir. Bkz. [Ayarlar](./settings). |
+| Proje sihirbazı | <span class="ci-ui">Yerel mod: bu makinedeki klasörler</span> | <span class="ci-ui">Merkezi mod: sunucu yolları</span> (<span class="ci-ui">Yollar, bilgisayarınızdaki değil ContextIndex sunucusundaki klasörlerdir. Yalnızca AllowedSourceRoots içindeki klasörler eklenebilir.</span>) |
+| API ve MCP hız sınırları | <span class="ci-ui">Yerel mod: sunucu yalnızca geri döngü adresinde dinler; hız sınırları, kontrolden çıkan yerel istemcilere karşı koruma sağlar.</span> | <span class="ci-ui">Merkezi mod: API ve MCP sınırları önce API anahtarı başına, ardından kullanıcı başına, sonra istemci adresi başına uygulanır.</span> |
+| Uzak MCP istemcileri için OAuth sunucusu | Geri döngü üzerinden çalışır. | `ContextIndex:PublicBaseUrl` (veya açıkça belirtilmiş bir `AllowedHosts` listesi) gerektirir; aşağıya bakın. |
+
+Diğer her şey her iki modda da aynıdır: aynı kullanıcılar, roller ve izinler, aynı veritabanı seçenekleri ve aynı sayfalar.
+
+:::tip[SQLite üzerinde Merkezi mod]
+
+Merkezi mod SQLite ile çalışır, ancak bu durumda tanılama paketi <span class="ci-msg">Central mode on SQLite: PostgreSQL is
+recommended for concurrent users and indexing.</span> mesajını bildirir. SQLite aynı anda bir dizinleme çalışmasına, PostgreSQL ise varsayılan olarak iki çalışmaya izin verir. Bkz.
+[Veritabanı](./database) ve [PostgreSQL](../installation/postgresql).
+
+:::
+
+## Kaynak politikası {#the-source-policy}
+
+<Screenshot
+  name="deployment/central-policy"
+  alt="Merkezi kurulumun kaynak klasör politikası: mod, izin verilen kaynak kökleri, asla dizinlenmeyenler ve izin verilen uzak ana bilgisayarlar"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'roots'},
+    {n: 3, region: 'denied'},
+    {n: 4, region: 'hosts'},
+  ]}
+/>
+
+**Yönetim → Tanılama → Kaynak klasör politikası**, bu sunucunun neleri dizinleyebileceğini gösterir:
+
+1. <span class="ci-ui">Dağıtım modu</span>.
+2. <span class="ci-ui">İzin verilen kaynak kökleri</span>: `ContextIndex:AllowedSourceRoots`. Kökler belirtilmediğinde Yerel modda
+   <span class="ci-ui">herhangi bir yerel sabit yol (yerel mod, ContextIndex:AllowedSourceRoots boş)</span>, Merkezi modda ise
+   <span class="ci-msg">Hiçbiri yapılandırılmamış: merkezi bir sunucu, ContextIndex:AllowedSourceRoots ayarlanana kadar hiçbir yerel klasörü dizinlemez.</span>
+   yazar.
+3. <span class="ci-ui">Asla dizinlenmez</span>: veri dizini; <span class="ci-ui">veri dizini, üst klasörleri ve alt klasörleri</span>
+   notuyla birlikte.
+4. <span class="ci-ui">İzin verilen uzak ana bilgisayarlar</span>: uzak Git aynaları için `ContextIndex:Git:AllowedRemoteHosts` veya
+   <span class="ci-ui">herhangi bir ana bilgisayar</span>.
+
+Ağ (UNC) yolları yalnızca kendisi de UNC yolu olan bir kökün altında kabul edilir. Politika uygulanmadan önce kaydedilmiş klasörler,
+bunlara izin verecek yapılandırmayla birlikte aynı sayfada listelenir; bkz. [Tanılama](./diagnostics#source-folder-policy).
+
+## Ters proxy arkasında Merkezi mod {#central-mode-behind-a-reverse-proxy}
+
+Yaygın kurulum, HTTPS bağlantısını sonlandıran ve istekleri dahili bir adres üzerinden HTTP ile ContextIndex'e ileten
+bir ters proxy (nginx, Caddy, Traefik, IIS, bulut yük dengeleyicisi) kullanır.
+
+| Anahtar | Ayarlanacak değer |
+|---|---|
+| `ContextIndex:DeploymentMode` | `Central` |
+| `ContextIndex:PublicBaseUrl` | Kullanıcıların yazdığı adres; örneğin `https://contextindex.example.org`. Uzak MCP istemcilerinin OAuth meta verileri için ve bildirimlerdeki bağlantıların varsayılan adresi olarak kullanılır. |
+| `ContextIndex:AllowInsecureHttp` | Yalnızca TLS proxy'de sonlandırıldığında ve ContextIndex'e düz HTTP üzerinden erişildiğinde `true`. |
+| `ContextIndex:TrustedProxies` | İletme üst bilgilerine güvenilen proxy'lerin IP adresleri; örneğin `[ "10.0.0.5" ]`. |
+| `ContextIndex:TrustedNetworks` | Güvenilir proxy'lerin CIDR gösterimindeki ağları; örneğin `[ "10.0.0.0/8" ]`. |
+| `AllowedHosts` | Genel ana bilgisayar adı; örneğin `contextindex.example.org` (ASP.NET Core ana bilgisayar filtrelemesi). |
+| `urls` veya `ASPNETCORE_URLS` | ContextIndex'in dinlediği dahili adres; örneğin `http://0.0.0.0:8080`. |
+
+Yalnızca güvenilir proxy'lerin iletme üst bilgileri uygulanır: böylece denetim günlüğündeki istemci adresi, hız sınırları ve oturum açma
+kilidi gerçek istemciye ait olur, proxy'ye değil. Geçersiz bir girdi, başlatmayı
+<span class="ci-msg">ContextIndex:TrustedProxies: '…' is not an IP address.</span> veya <span class="ci-msg">ContextIndex:TrustedNetworks:
+'…' is not a CIDR network (e.g. 10.0.0.0/8).</span> mesajıyla durdurur.
+
+### Başlatma sırasında gösterilen mesajlar {#messages-at-startup}
+
+| Mesaj (sunucu günlüğü) | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | Merkezi mod, `AllowInsecureHttp` olmadan bir ağ adresinde `http://` üzerinden dinler. | HTTPS kullanın veya önüne bir TLS proxy yerleştirip `AllowInsecureHttp=true` olarak ayarlayın. |
+| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Merkezi modda OAuth sunucusu açık, ancak ne `PublicBaseUrl` ne de açıkça belirtilmiş bir `AllowedHosts` listesi var. OAuth uç noktalarına erişim reddedilir. | `ContextIndex:PublicBaseUrl` ayarını belirleyin. |
+
+[Tanılama paketi](./monitoring#the-diagnostics-package) yapılandırma bulgularını da listeler; örneğin
+<span class="ci-msg">Central mode without AllowedSourceRoots: no local source folders can be registered.</span>,
+<span class="ci-msg">AllowInsecureHttp is enabled; make sure a TLS-terminating reverse proxy is in front of the server.</span> ve
+<span class="ci-msg">The OAuth server is enabled in central mode without PublicBaseUrl; metadata URLs are derived from requests.</span>
+
+## Kullanım senaryoları {#use-cases}
+
+- **Bir geliştiricinin dizüstü bilgisayarı.** Varsayılan ayarı koruyun. Yapılandırılacak bir şey yoktur; sunucuya yalnızca bu makineden erişilebilir ve aynı makinedeki yapay zekâ sohbeti,
+  arama ve MCP istemcileri doğrudan çalışır.
+- **Tek bir sunucuda küçük bir ekip.** Merkezi modu, PostgreSQL'i ve HTTPS kullanan bir ters proxy'yi kullanın; `PublicBaseUrl` ayarını belirleyin ve
+  `AllowedSourceRoots` ayarını depoların çalışma kopyalarının bulunduğu klasöre ayarlayın. Kullanıcıları
+  [Kullanıcılar ve Erişim](./users-and-access) sayfasından ekleyin veya şirketin kimlik sağlayıcısını [tek oturum açma](./single-sign-on) ile bağlayın.
+- **Docker.** Konteyner imajı Yerel modda çalışır ve konteynerin 8080 numaralı bağlantı noktasında dinler (`ASPNETCORE_URLS=http://+:8080`).
+  Her ilk çalıştırma kurulumunda olduğu gibi, ilk yöneticinin konteyner günlüğündeki kurulum token'ını kullanması gerekir (`docker compose logs contextindex`).
+  Bir ekip için `ContextIndex__DeploymentMode=Central` olarak ayarlayın. Bkz. [Docker](../installation/docker).
+
+## İlgili sayfalar {#related-pages}
+
+- [İlk çalıştırma kurulumu](../getting-started/first-run-setup): kurulum token'ı.
+- [Tek oturum açma](./single-sign-on).
+- [Güvenliği güçlendirme](./security-hardening).
+- [Yapılandırma başvurusu](./configuration-reference).
+- [Hizmet olarak çalıştırma](./running-as-a-service): web sunucusunu Windows hizmeti, systemd hizmeti veya launchd aracısı olarak çalıştırma.

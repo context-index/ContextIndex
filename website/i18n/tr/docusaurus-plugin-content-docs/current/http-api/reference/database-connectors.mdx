@@ -1,0 +1,467 @@
+---
+title: Veritabanı bağlayıcıları
+description: ContextIndex HTTP API veritabanı bağlayıcısı uç noktaları; erişim, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleri.
+toc_max_heading_level: 2
+---
+
+ContextIndex'in proje veritabanlarını oluşturmak için kullandığı PostgreSQL bağlantısı: bağlayıcı türü başına bir bağlantı profili, bir profilin kullanabileceği güvenilen
+kök sertifikalar ve bağlantı testi. Yalnızca yönetici oturumu ile erişilebilir; parolalar hiçbir zaman döndürülmez. Web
+arayüzünde: [Veritabanı bağlantıları](../../administration/database-connections).
+
+Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Uç nokta | Özet | Erişim |
+|---|---|---|
+| [`GET /api/v1/admin/database-connectors`](#get-admin-database-connectors) | Tek bağlantı profilleriyle birlikte bağlayıcı türleri (parolalar hiçbir zaman döndürülmez). | Yönetici |
+| [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | Bir profilin başvurabileceği güvenilen kök sertifika dosyaları (veri dizininin sertifikalar klasöründen). | Yönetici |
+| [`GET /api/v1/admin/database-connectors/{type}`](#get-admin-database-connectors-type) | Bir bağlayıcı türünün bağlantı profili. | Yönetici |
+| [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | Bir bağlayıcı türünün bağlantı profilini oluşturun (zaten varsa 409: tür başına bir profil). | Yönetici |
+| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Bağlantı profilini düzenleyin veya değiştirin (parolanın boş bırakılması kayıtlı parolayı korur; sürüm eşzamanlı düzenlemelere karşı koruma sağlar). | Yönetici |
+| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Bağlantı profilini kaldırın (sunucudaki proje veritabanları kullanımdayken 409). | Yönetici |
+| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Kayıtlı profili veya kaydedilmemiş değerleri test edin: bağlantı, kimlik doğrulama, sürüm, TLS, CREATEDB, pgvector, yetkiler. | Yönetici |
+
+## `GET /api/v1/admin/database-connectors` {#get-admin-database-connectors}
+
+Tek bağlantı profilleriyle birlikte bağlayıcı türleri (parolalar hiçbir zaman döndürülmez).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | `application/json`: [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) dizisi |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors"
+```
+
+## `GET /api/v1/admin/database-connectors/root-certificates` {#get-admin-database-connectors-root-certificates}
+
+Bir profilin başvurabileceği güvenilen kök sertifika dosyaları (veri dizininin sertifikalar klasöründen).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | `application/json`: dize dizisi |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/root-certificates"
+```
+
+## `GET /api/v1/admin/database-connectors/{type}` {#get-admin-database-connectors-type}
+
+Bir bağlayıcı türünün bağlantı profili.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `type` | yol | dize | evet |  | Bağlayıcı türü.<br/>Yaygın değerler:<br/>- `postgresql`: pgvector içeren PostgreSQL sunucusu. |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `POST /api/v1/admin/database-connectors/{type}` {#post-admin-database-connectors-type}
+
+Bir bağlayıcı türünün bağlantı profilini oluşturun (zaten varsa 409: tür başına bir profil).
+
+Parola, ASP.NET Core Data Protection ile şifrelenir. Ayrı bir çalışma zamanı rolü (CREATEDB yetkisi olmayan) isteğe bağlıdır ve önerilir. Değerler kaydedilmeden önce test edilir: veritabanı oluşturma rolü oturum açabildiği hâlde veritabanı oluşturamıyorsa (CREATEDB veya süper kullanıcı yetkisi yoksa) hiçbir şey kaydedilmez ve yanıt, create-database-privilege-missing kodu, rol ve çözüm (ALTER ROLE ... CREATEDB;) ile birlikte 409 olur. Erişilemeyen bir sunucu, başarısız test sonucuyla birlikte kaydedilir.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `type` | yol | dize | evet |  | Bağlayıcı türü.<br/>Yaygın değerler:<br/>- `postgresql`: pgvector içeren PostgreSQL sunucusu. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
+
+Örnek (TLS ve ayrı bir çalışma zamanı rolü ile PostgreSQL):
+
+```json
+{
+  "name": "PostgreSQL",
+  "host": "db.example.internal",
+  "port": 5432,
+  "username": "contextindex_admin",
+  "password": "change-me",
+  "runtimeUsername": "contextindex_app",
+  "runtimePassword": "change-me-too",
+  "clearRuntimeRole": false,
+  "sslMode": "require",
+  "certificateValidation": "full",
+  "connectTimeoutSeconds": 15,
+  "commandTimeoutSeconds": 120,
+  "maintenanceDatabase": "postgres"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `201` | Oluşturuldu | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"PostgreSQL","host":"db.example.internal","port":5432,"username":"contextindex_admin","password":"change-me","runtimeUsername":"contextindex_app","runtimePassword":"change-me-too","clearRuntimeRole":false,"sslMode":"require","certificateValidation":"full","connectTimeoutSeconds":15,"commandTimeoutSeconds":120,"maintenanceDatabase":"postgres"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `PUT /api/v1/admin/database-connectors/{type}` {#put-admin-database-connectors-type}
+
+Bağlantı profilini düzenleyin veya değiştirin (parolanın boş bırakılması kayıtlı parolayı korur; sürüm eşzamanlı düzenlemelere karşı koruma sağlar).
+
+POST gibi kaydetmeden önce test edilir: proje veritabanları profili zaten kullanmıyorsa CREATEDB yetkisi olmayan bir veritabanı oluşturma rolü 409 (create-database-privilege-missing) ile reddedilir; kullanıyorsa değişiklik kaydedilir ve profil veritabanı oluşturamaz durumda kalır.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `type` | yol | dize | evet |  | Bağlayıcı türü.<br/>Yaygın değerler:<br/>- `postgresql`: pgvector içeren PostgreSQL sunucusu. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
+
+Örnek (TLS ve ayrı bir çalışma zamanı rolü ile PostgreSQL):
+
+```json
+{
+  "name": "PostgreSQL",
+  "host": "db.example.internal",
+  "port": 5432,
+  "username": "contextindex_admin",
+  "password": "change-me",
+  "runtimeUsername": "contextindex_app",
+  "runtimePassword": "change-me-too",
+  "clearRuntimeRole": false,
+  "sslMode": "require",
+  "certificateValidation": "full",
+  "connectTimeoutSeconds": 15,
+  "commandTimeoutSeconds": 120,
+  "maintenanceDatabase": "postgres"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"PostgreSQL","host":"db.example.internal","port":5432,"username":"contextindex_admin","password":"change-me","runtimeUsername":"contextindex_app","runtimePassword":"change-me-too","clearRuntimeRole":false,"sslMode":"require","certificateValidation":"full","connectTimeoutSeconds":15,"commandTimeoutSeconds":120,"maintenanceDatabase":"postgres"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `DELETE /api/v1/admin/database-connectors/{type}` {#delete-admin-database-connectors-type}
+
+Bağlantı profilini kaldırın (sunucudaki proje veritabanları kullanımdayken 409).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `type` | yol | dize | evet |  | Bağlayıcı türü.<br/>Yaygın değerler:<br/>- `postgresql`: pgvector içeren PostgreSQL sunucusu. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `POST /api/v1/admin/database-connectors/{type}/test` {#post-admin-database-connectors-type-test}
+
+Kayıtlı profili veya kaydedilmemiş değerleri test edin: bağlantı, kimlik doğrulama, sürüm, TLS, CREATEDB, pgvector, yetkiler.
+
+Her kontrolün durumu verified, notPermitted, unknown veya failed olur. allowProvisioningProbe=true ile geçici bir veritabanı oluşturulmasına ve kaldırılmasına açıkça izin verilmedikçe sunucuda değişiklik yapılmaz.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `type` | yol | dize | evet |  | Bağlayıcı türü.<br/>Yaygın değerler:<br/>- `postgresql`: pgvector içeren PostgreSQL sunucusu. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (isteğe bağlı)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`DatabaseConnectorTestRequest`](#schema-databaseconnectortestrequest), null olabilir |
+
+Örnek (Kayıtlı profili test edin (salt okunur kontroller)):
+
+```json
+{
+  "allowProvisioningProbe": false
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | `application/json`: [`ConnectorTestReport`](#schema-connectortestreport) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"allowProvisioningProbe":false}' \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql/test"
+```
+
+## Şemalar {#schemas}
+
+Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+
+### `CheckStatus` {#schema-checkstatus}
+
+Tür: şu değerlerden biri: `Verified`, `NotPermitted`, `Unknown`, `Failed`.
+
+### `ConnectorCheck` {#schema-connectorcheck}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize | evet |  |
+| `status` | [`CheckStatus`](#schema-checkstatus) | evet |  |
+| `message` | dize | evet |  |
+| `detail` | dize, null olabilir | hayır |  |
+
+### `ConnectorTestReport` {#schema-connectortestreport}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `checks` | [`ConnectorCheck`](#schema-connectorcheck) dizisi | evet |  |
+| `serverVersion` | dize, null olabilir | hayır |  |
+| `elapsedMs` | tamsayı (int64) | hayır |  |
+| `testedAt` | dize (date-time) | hayır |  |
+| `trigger` | dize, null olabilir | hayır |  |
+| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), null olabilir | hayır |  |
+| `lacksCreateDatabase` | mantıksal | hayır |  |
+| `canProvision` | mantıksal | hayır |  |
+| `reachable` | mantıksal | hayır |  |
+
+### `DatabaseConnectorRequest` {#schema-databaseconnectorrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `name` | dize, null olabilir | hayır |  |
+| `host` | dize, null olabilir | hayır |  |
+| `port` | tamsayı (int32) | hayır |  |
+| `username` | dize, null olabilir | hayır |  |
+| `password` | dize, null olabilir | hayır |  |
+| `runtimeUsername` | dize, null olabilir | hayır |  |
+| `runtimePassword` | dize, null olabilir | hayır |  |
+| `clearRuntimeRole` | mantıksal | hayır |  |
+| `sslMode` | dize | hayır |  |
+| `certificateValidation` | dize | hayır |  |
+| `rootCertificateFile` | dize, null olabilir | hayır |  |
+| `connectTimeoutSeconds` | tamsayı (int32) | hayır |  |
+| `commandTimeoutSeconds` | tamsayı (int32) | hayır |  |
+| `maintenanceDatabase` | dize, null olabilir | hayır |  |
+| `version` | dize, null olabilir | hayır |  |
+
+### `DatabaseConnectorSummary` {#schema-databaseconnectorsummary}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `connectorType` | dize | evet |  |
+| `supported` | mantıksal | evet |  |
+| `profile` | [`DatabaseConnectorView`](#schema-databaseconnectorview), null olabilir | evet |  |
+
+### `DatabaseConnectorTestRequest` {#schema-databaseconnectortestrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `draft` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest), null olabilir | hayır |  |
+| `allowProvisioningProbe` | mantıksal | hayır |  |
+
+### `DatabaseConnectorView` {#schema-databaseconnectorview}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize (uuid) | evet |  |
+| `connectorType` | dize | evet |  |
+| `name` | dize | evet |  |
+| `host` | dize | evet |  |
+| `port` | tamsayı (int32) | hayır |  |
+| `username` | dize | evet |  |
+| `hasPassword` | mantıksal | hayır |  |
+| `runtimeUsername` | dize, null olabilir | hayır |  |
+| `hasRuntimePassword` | mantıksal | hayır |  |
+| `sslMode` | dize | evet |  |
+| `certificateValidation` | dize | evet |  |
+| `rootCertificateFile` | dize, null olabilir | hayır |  |
+| `connectTimeoutSeconds` | tamsayı (int32) | hayır |  |
+| `commandTimeoutSeconds` | tamsayı (int32) | hayır |  |
+| `maintenanceDatabase` | dize | evet |  |
+| `createdAt` | dize (date-time) | hayır |  |
+| `createdBy` | dize, null olabilir | hayır |  |
+| `updatedAt` | dize (date-time) | hayır |  |
+| `updatedBy` | dize, null olabilir | hayır |  |
+| `lastTestedAt` | dize (date-time), null olabilir | hayır |  |
+| `lastTestSucceeded` | mantıksal, null olabilir | hayır |  |
+| `lastTest` | [`ConnectorTestReport`](#schema-connectortestreport), null olabilir | hayır |  |
+| `projectDatabaseCount` | tamsayı (int32) | hayır |  |
+| `version` | dize | evet |  |
+
+### `PostgresSetupFacts` {#schema-postgressetupfacts}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `majorVersion` | tamsayı (int32) | hayır |  |
+| `version` | dize | hayır |  |
+| `versionText` | dize, null olabilir | hayır |  |
+| `platform` | dize, null olabilir | hayır |  |
+| `operatingSystem` | dize | hayır |  |
+| `distribution` | dize, null olabilir | hayır |  |
+| `managedService` | dize, null olabilir | hayır |  |
+| `role` | dize, null olabilir | hayır |  |
+| `superuser` | mantıksal | hayır |  |
+| `pgvectorStatus` | dize | hayır |  |
+| `pgvectorVersion` | dize, null olabilir | hayır |  |
+| `pgvectorTrusted` | mantıksal, null olabilir | hayır |  |
+| `pgvectorInTemplate1` | mantıksal, null olabilir | hayır |  |
+| `host` | dize, null olabilir | hayır |  |
+| `port` | tamsayı (int32) | hayır |  |
+
+{/* END GENERATED API REFERENCE */}

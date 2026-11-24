@@ -1,0 +1,98 @@
+---
+title: Model performansı
+description: Her embedding profilinin kapsamı, bekleyen parçaları, embedding işlem hızı, sorgu gecikmesi, kullanılabilirliği ve belleği ile artık kullanılmayan modellerin vektörleri.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Model performansı**, embedding modellerinin nasıl çalıştığını gösterir: her profilin projelerinin ne kadarı için embedding oluşturulduğunu, dizinleme
+çalışmalarında embedding'lerin ne hızda oluşturulduğunu, anlamsal aramaların ne hızda yanıtlandığını, her modelin kullanılabilir olup olmadığını ve ne kadar bellek ve disk alanı kullandığını.
+Sayfa yalnızca okuma yapar; modeller ve profiller [Modeller ve Embedding'ler](./models-and-embeddings) sayfasında değiştirilir.
+
+Kenar çubuğunda **Yapay zekâ → Model performansı** altında açın (adres `/monitoring/models`). Sayfayı yalnızca yöneticiler görür. Sayfada
+<span class="ci-ui">Embedding profilleri: kapsam, yeniden dizinleme gereksinimleri, dizinleme işlem hızı, sorgu gecikmesi ve bellek
+(salt okunur).</span> yazar.
+
+:::note[Sohbet modelleri]
+
+Bu sayfa, aramada kullanılan embedding modelleriyle ilgilidir. [Yapay zekâ sohbeti](./ai-chat) dil modellerinin anlık verileri
+[Yerel yapay zekâ modelleri](./local-ai-models) sayfasında, yükleme ve bellekten kaldırma geçmişi ise [Model olayları](./local-ai-models#model-events) bölümünde yer alır;
+token kullanımları [Yapay zekâ sohbet analizi](./chat-analytics) sayfasındadır.
+
+:::
+
+## Sayfa {#the-page}
+
+<Screenshot
+  name="model-performance/page"
+  alt="Kullanılabilirliği denetle işleminden sonra Model performansı: düğmeler, dört kutucuk, embedding profilleri tablosu ve kullanılmayan modellerin vektörleri"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'tiles'},
+    {n: 3, region: 'profiles'},
+    {n: 4, region: 'inactive'},
+  ]}
+/>
+
+1. Düğmeler:
+   - <span class="ci-ui">Kullanılabilirliği denetle</span>, etkin her profilin sağlayıcısının çalışıp çalışmadığını sorgular (ONNX modelinin
+     yüklenebilmesi, sunucunun yanıt vermesi) ve *Kullanılabilirlik* sütununu doldurur;
+   - <span class="ci-ui">Yenile</span>, denetim yapmadan verileri yeniden okur;
+   - <span class="ci-ui">Embedding modellerini yönet</span>, [Modeller ve Embedding'ler](./models-and-embeddings) sayfasını açar.
+2. [Kutucuklar](#tiles).
+3. [Embedding profilleri](#the-profiles) tablosu.
+4. <span class="ci-ui">Kullanılmayan modellerin vektörleri</span>: <span class="ci-ui">Artık hiçbir profilin kullanmadığı model anahtarlarına ait
+   saklanan vektörler; günlük bakım bunları kaldırır.</span> Her model anahtarı için vektör sayısını gösteren bir çubuk veya <span class="ci-ui">Kullanılmayan modellere
+   ait vektör yok.</span>
+
+En altta: <span class="ci-ui">İşlem içi ONNX modelleri işlem belleğini paylaşır; çalışma kümesi bunları içerir. İşlem hızı dizinleme
+çalışmalarından, gecikme anlamsal ve hibrit aramalardan gelir.</span>
+
+## Kutucuklar {#tiles}
+
+| Kutucuk | Gösterdiği |
+|---|---|
+| <span class="ci-ui">Embedding profilleri</span> | Profil sayısı; altında <span class="ci-ui">… profilde bekleyen parçalar için embedding gerekiyor</span>. |
+| <span class="ci-ui">ContextIndex belleği</span> | ContextIndex işleminin çalışma kümesi; <span class="ci-ui">İşlem içi modeller bu belleği paylaşır</span>. |
+| <span class="ci-ui">Embedding çalışanları</span> | Yerel ONNX çalışma zamanının aynı anda embedding oluşturduğu metin sayısı: mantıksal işlemci sayısının yarısı, 1 ile 16 arasında. Altında <span class="ci-ui">Hızlandırma: …</span>, `ContextIndex:Embeddings:Acceleration` ayarının değeri (`Auto`, `Cpu` veya `DirectML`). |
+| <span class="ci-ui">Modeller</span> | Modeller klasörünün diskteki boyutu. |
+
+## Profiller {#the-profiles}
+
+| Sütun | Gösterdiği |
+|---|---|
+| <span class="ci-ui">Profil</span> | Ad ve kimlik, <span class="ci-ui">Varsayılan</span> ve <span class="ci-ui">Devre dışı</span> rozetleri ve <span class="ci-ui">Projeler: …</span> veya <span class="ci-ui">Bu profili kullanan proje yok.</span> |
+| <span class="ci-ui">Model</span> | Sağlayıcı · model, altında model anahtarı (vektör uzayı). |
+| <span class="ci-ui">Boyutlar</span> | Vektör boyutu; ilk kullanımda algılanırken `–`. |
+| <span class="ci-ui">Kullanılabilirlik</span> | <span class="ci-ui">Kullanılabilirliği denetle</span> işlemine kadar <span class="ci-ui">Denetlenmedi</span>; ardından sağlayıcının mesajıyla birlikte (araç ipucu olarak da gösterilir) <span class="ci-ui">Kullanılabilir</span> veya <span class="ci-ui">Kullanılamıyor</span>. Devre dışı profiller denetlenmez. |
+| <span class="ci-ui">Embedding kapsamı</span> | Projelerin parçaları arasında bu profilin modeline ait bir vektörü bulunanların oranı; <span class="ci-ui">… parçanın … tanesi için embedding oluşturuldu</span> metniyle ve bekleyen parçalar olduğunda <span class="ci-ui">… bekliyor</span> rozetiyle birlikte. |
+| <span class="ci-ui">Embedding/s</span> | Profilin projelerindeki son 30 günlük dizinleme çalışmaları genelinde, embedding oluşturma süresinin her saniyesinde embedding oluşturulan parça sayısı. Böyle bir çalışma yoksa boştur. |
+| <span class="ci-ui">Sorgu gecikmesi</span> | Profilin projelerinde son 30 günde yapılan başarılı anlamsal ve hibrit aramaların <span class="ci-ui">ort. … · P95 …</span> değerleri ve <span class="ci-ui">… sorgu</span>. |
+| <span class="ci-ui">Model dosyaları</span> | Modelin klasörünün boyutu (yalnızca yerel ONNX modelleri). |
+
+Bir proje, seçtiği profil için veya hiçbir profil seçmediyse varsayılan profil için sayılır.
+
+## Mesajlar {#messages}
+
+| Mesaj | Neden | Çözüm |
+|---|---|---|
+| Sağlayıcının mesajıyla birlikte <span class="ci-ui">Kullanılamıyor</span> | ONNX dosyaları eksik veya hasarlı ya da sunucu yanıt vermiyor. | Katalogdan bir model için Modeller ve Embedding'ler sayfasında <span class="ci-ui">Doğrula</span> düğmesini kullanın veya modeli yeniden indirin; bir sunucu için profilin uç noktasında çalıştığını denetleyin. |
+| *The availability check timed out.* | Sağlayıcı zamanında yanıt vermedi. | Sunucuyu ve ağı denetleyin. |
+| *The availability check failed.* | Sağlayıcı bir hatayla başarısız oldu (sunucu günlüğüne bakın). | Modeller ve Embedding'ler sayfasında <span class="ci-ui">Test et</span> düğmesiyle profilin ayarlarını denetleyin. |
+| <span class="ci-ui">Model performansı yüklenemedi.</span> | Veritabanı okunamadı. | Yeniden deneyin; sunucu günlüğünü denetleyin. |
+| <span class="ci-ui">Embedding profili yok.</span> | Profil yok. | Modeller ve Embedding'ler sayfasında bir profil oluşturun. |
+
+## Kullanım durumları {#use-cases}
+
+- **Model değişikliğinden sonra.** *bekliyor* rozeti kaybolana kadar yeni profilin *Embedding kapsamı* değerini takip edin; o zamana kadar bu projelerdeki anlamsal
+  arama eksiktir.
+- **Daha büyük bir model kullanmaya değer mi?** Farklı projelere hizmet veren iki profilin *Embedding/s* (dizinleme süresi) ve *Sorgu gecikmesi* değerlerini
+  karşılaştırın.
+- **Disk alanı.** *Kullanılmayan modellerin vektörleri*, bir geçişten sonra bir sonraki bakımın ne kadar alan boşaltacağını gösterir; bakımdan önce geri dönülürse
+  yeniden embedding oluşturmak gerekmez.
+
+## İlgili sayfalar {#related-pages}
+
+- [Modeller ve Embedding'ler](./models-and-embeddings): katalog, profiller, yeniden embedding oluşturma.
+- [Arama kalitesi](./search-quality): arama sonuçlarının ne kadar iyi olduğu.
+- [Dizinleme İşleri](./indexing-jobs): işlem hızının temelini oluşturan çalışmalar.

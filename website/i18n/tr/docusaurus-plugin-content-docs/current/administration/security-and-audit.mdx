@@ -1,0 +1,772 @@
+---
+title: "Güvenlik ve Denetim"
+description: "Denetim günlüğü: durumu değiştiren her eylem, eylemi kimin, ne zaman, hangi kanal üzerinden ve hangi adresten gerçekleştirdiği, gizli bilgiler maskelenmiş eski → yeni değerler, filtreler, dışa aktarma, kayıtların ne kadar süreyle saklandığı ve denetlenen her eylem."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Denetim günlüğü**, kim gerçekleştirirse gerçekleştirsin (kullanıcılar, yöneticiler, sistem ve sistemin
+zamanlayıcısı) ve hangi yoldan gelirse gelsin (web arayüzü, HTTP API, MCP, komut satırı), **durumu değiştiren her eylemi**
+ve güvenlik açısından önemli okuma işlemlerini, yani verilerin dışa aktarılmasını ve indirilmesini kaydeder. Yan çubukta **Yönetim → Güvenlik ve Denetim** altında açın (adres: `/admin/audit`). Yalnızca yöneticiler görebilir.
+Sayfanın başlığı <span class="ci-ui" data-key="Audit">Denetim günlüğü</span>, alt başlığı ise <span class="ci-ui" data-key="AuditSubtitle">Her değişiklik ve her dışa aktarma: kim, ne zaman, nasıl, neyin değiştiği
+(eski → yeni) ve sonuç.</span>
+
+<Screenshot
+  name="audit/page"
+  alt="Denetim günlüğü: Yenile düğmesi, filtreler ve en yeni denetim olayları"
+  marks={[
+    {n: 1, region: 'refresh'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'table'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="Refresh">Yenile</span>: listeyi yeniden okur (liste otomatik olarak yenilenmez). Yanındaki
+   <span class="ci-ui" data-key="ExportCsv">CSV olarak dışa aktar</span> ve <span class="ci-ui" data-key="ExportJson">JSON olarak dışa aktar</span>, uygulanan filtrelerle eşleşen kayıtları indirir
+   ([Dışa aktarma](#export)).
+2. Filtreler ([aşağıda](#filters)).
+3. <span class="ci-ui" data-key="AuditEvents">Denetim olayları</span>: en yeniler önce gösterilir, sayfa başına 50 kayıt bulunur.
+
+## Her kaydın içerdiği bilgiler {#what-every-entry-records}
+
+- **Kim:** kullanıcının adı ve kimliği; bir oturum açma oturumu kullanılmadığında kimlik bilgisi (`apikey:<id>`, `oauth:<client id>`); zamanlayıcı,
+  arka plan hizmetleri ve sunucunun başlatılması için `system`; komut satırı için `cli:<operating-system user>`.
+- **Ne zaman:** UTC olarak saklanan zaman.
+- **Nasıl:** kanal (web arayüzü, HTTP API, MCP, komut satırı, sistem) ve varsa istemci adresi.
+- **Ne:** eylem (`area.action`, geçmiş zamanda, örneğin `project.updated`) ve hedefi.
+- **Değişiklik:** eski ve yeni değerler (`Setting: old → new`; liste öğeleri `+added` ve `-removed` olarak).
+- **Sonuç:** başarı veya başarısızlık; başarısızlık durumunda nedeni.
+
+**Gizli bilgiler asla yazılmaz.** Parola, token, API anahtarı, özel anahtar, bağlantı dizesi veya başka bir gizli bilgi yalnızca `***` ya da
+"değiştirildi" olarak görünür; adreslerdeki kullanıcı bilgileri kaldırılır; son bir maskeleme adımı da kodun
+ilettiği değer ne olursa olsun, adı gizli bilgiye işaret eden her değeri değiştirir. **İçerik de asla denetlenmez**: kod, arama sorguları, sohbet soruları veya yanıtları, başlıklar ya da bellek metinleri kaydedilmez (yalnızca bir
+belleğin veya başlığın değiştiği kaydedilir). Kurulum token'ı, kurtarma kodları ve parola sıfırlama bağlantıları asla kaydedilmez; yalnızca bunların oluşturulduğu,
+kullanıldığı veya reddedildiği kaydedilir.
+
+## Sütunlar {#the-columns}
+
+| Sütun | İçerik |
+|---|---|
+| <span class="ci-ui" data-key="Time">Zaman</span> | Olayın gerçekleştiği zaman, sunucunun saat diliminde gösterilir; araç ipucu UTC zamanını gösterir. |
+| <span class="ci-ui" data-key="Actor">Gerçekleştiren</span> | Eylemi gerçekleştiren: kullanıcının görünen adı; bir oturum açma oturumu kullanılmadığında altında kimlik bilgisi (`apikey:…`, `oauth:…`); sunucu eylemleri için `system`; komut satırı için `cli:<user>`; başarısız oturum açmalarda girilen kullanıcı adı (bilinmiyorsa `?`). |
+| <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="AuditChannelUi">Kullanıcı arayüzü</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Komut satırı</span> veya <span class="ci-ui" data-key="AuditChannelSystem">Sistem</span>; kanallar kaydedilmeye başlamadan önce yazılan kayıtlar için `–`. |
+| <span class="ci-ui" data-key="Action">Eylem</span> | `login.failed` veya `permission.granted` gibi sabit bir kimlik; araç ipucu neyi kaydettiğini açıklar ([tüm eylemler](#audited-actions)). |
+| <span class="ci-ui" data-key="Target">Hedef</span> | Eylemin uygulandığı öğe: bir kullanıcı adı, proje, güvenlik sorumlusu (`User:…`, `Role:…`, `Group:…`), API anahtarı, ayar veya `–`. |
+| <span class="ci-ui" data-key="Result">Sonuç</span> | <span class="ci-ui" data-key="Success">Başarılı</span> veya <span class="ci-ui" data-key="Failure">Başarısız</span>. |
+| <span class="ci-ui" data-key="IpAddress">IP adresi</span> | İstemci adresi (ters proxy arkasında, bir [güvenilen proxy](./deployment-modes#central-mode-behind-a-reverse-proxy) tarafından iletilen adres) veya isteğe bağlı olmayan eylemler için `–`. |
+| <span class="ci-ui" data-key="Details">Ayrıntılar</span> | Her bilgi için bir satır. Değişiklikler *ad: eski → yeni* biçiminde (ekran okuyucular "olarak değiştirildi" ifadesini okur), diğer bilgiler metin olarak gösterilir; örneğin `role: Reader` veya `project=eshop; level=Manage`. Parolalar, gizli bilgiler veya içerikler asla gösterilmez. En fazla 2000 karakter. |
+
+Tablonun altında: filtrelerle eşleşen kayıtların sayısı (<span class="ci-ui">… olay</span>) ve sayfalar.
+
+## Filtreler {#filters}
+
+<Screenshot
+  name="audit/failures"
+  alt="Yalnızca hataları gösterecek şekilde filtrelenmiş denetim günlüğü: eylem ve gerçekleştiren alanları, Yalnızca hatalar anahtarı, Filtreleri uygula düğmesi, başarısız bir kayıt ve olay sayısı"
+  marks={[
+    {n: 1, region: 'action'},
+    {n: 2, region: 'actor'},
+    {n: 3, region: 'failures'},
+    {n: 4, region: 'apply'},
+    {n: 5, region: 'result'},
+    {n: 6, region: 'total'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="Action">Eylem</span>: eylem kimliğinin bir bölümü; örneğin `login`, `project.` veya `apikey.` (en fazla 100 karakter).
+   Alan, siz yazdıkça bilinen tüm eylemleri açıklamalarıyla birlikte önerir.
+2. <span class="ci-ui" data-key="Actor">Gerçekleştiren</span>: gerçekleştirenin adının bir bölümü.
+3. <span class="ci-ui" data-key="FailuresOnly">Yalnızca hatalar</span>: yalnızca sonucu Başarısız olan kayıtlar.
+4. <span class="ci-ui" data-key="ApplyFilters">Filtreleri uygula</span>: filtreleri uygular (Enter ile de uygulanabilir) ve ilk sayfaya döner.
+5. Başarısız bir kayıt: <span class="ci-ui" data-key="Failure">Başarısız</span>.
+6. Eşleşen olayların sayısı.
+
+Formda bunların yanında başka filtreler de bulunur:
+
+- <span class="ci-ui" data-key="AuditArea">Alan</span>: eylemin ilk noktadan önceki bölümü (`login`, `user`, `project`, `chat`, …; varsayılan olarak <span
+  class="ci-ui" data-key="AuditAllAreas">Tüm alanlar</span>).
+- <span class="ci-ui" data-key="Channel">Kanal</span>: tek bir kanal veya <span class="ci-ui" data-key="AuditAllChannels">Tüm kanallar</span>.
+- <span class="ci-ui" data-key="Target">Hedef</span>: hedefin bir bölümü (en fazla 200 karakter).
+- <span class="ci-ui" data-key="FromDate">Başlangıç</span> ve <span class="ci-ui" data-key="ToDate">Bitiş</span>: <span class="ci-ui" data-key="AuditDatesUtc">UTC'ye göre tam günler.</span> Bitiş günü
+  dahildir.
+
+Metin filtreleri büyük/küçük harf ayrımı yapmaz. Eşleşme yoksa: <span class="ci-ui" data-key="NoAuditEvents">Filtrelerle eşleşen denetim olayı yok.</span> Yeniden adlandırılan
+eylemler her iki adla da bulunur ([aşağıda](#audited-actions)).
+
+## Dışa aktarma {#export}
+
+<span class="ci-ui" data-key="ExportCsv">CSV olarak dışa aktar</span> ve <span class="ci-ui" data-key="ExportJson">JSON olarak dışa aktar</span>, **uygulanan** filtrelerle eşleşen kayıtları indirir (tüm
+sayfalar). Dışa aktarma işleminin kendisi `audit.exported` olarak denetlenir. Aynı işlev HTTP API üzerinden de kullanılabilir: `GET /api/v1/admin/audit` (aynı
+filtreler: `actor`, `action`, `area`, `channel`, `target`, `from`, `to`, `failuresOnly`; toplam sayı `X-Total-Count` içinde) ve
+`GET /api/v1/admin/audit/export?format=csv|json` ([API başvurusu](../http-api/reference/administration)).
+
+Her kayıt ayrıca sunucunun günlüğüne (`AUDIT <action> by <actor> on <target> success=<result> ip=<address>`; başarısızlıklar
+uyarı olarak) ve hash zincirli [güvenlik günlüğüne](./logs#the-two-logs) yazılır; böylece bir günlük toplayıcı bunları veritabanı dışında saklayabilir.
+
+:::info[Denetim ve bildirimler]
+
+Bazı eylemler yöneticiler için bir [bildirim](./notifications) de oluşturur: oturum açmanın kilitlenmesi, yeni bir API anahtarı, bir projenin başarısız veritabanı
+değişikliği, oturum açma yöntemlerindeki değişiklikler ve her yönetim değişikliği (kullanıcılar, izinler, ayarlar, oturum açma politikası, OAuth
+istemcileri, bildirim kanalları, projeler ve embedding profilleri).
+
+:::
+
+## Kayıtların ne kadar süreyle saklandığı {#how-long-entries-are-kept}
+
+Denetim kayıtları varsayılan olarak **süresiz saklanır**: [Ayarlar](./settings) sayfasındaki <span class="ci-ui" data-key="AuditRetentionDays">Denetim kayıtlarını şu süreden sonra sil (gün)</span>
+değeri `0` olarak ayarlanmıştır. Otomatik silmeyi açmak veya saklama süresini kısaltmak için ikinci bir onay gerekir (<span class="ci-ui" data-key="AuditCleanupConfirmTitle">Denetim kayıtlarını
+otomatik sil</span>: <span class="ci-msg">… günden eski denetim kayıtları her gün kalıcı olarak silinecek. Bu değişiklik ve her
+temizlik denetim günlüğüne kaydedilir. Otomatik olarak silinsin mi?</span>); HTTP API üzerinden bunun için `confirmAuditCleanup=true` gerekir.
+Değişiklik (`settings.updated`) ve her temizlik (`audit.purged`, kayıt sayısı ve kesim sınırı ile birlikte) denetlenir.
+Kayıtları 365 gün sonra silen bir sürümden yükseltilen kurulumlar, bundan sonra kayıtları saklar.
+[İzleme ayarları](./monitoring#retention) sayfasındaki depolama tahmini, denetim günlüğünün ne kadar alan kapladığını gösterir.
+
+## Nasıl çalışır {#how-it-works}
+
+- Her giriş noktası, gerçekleştiren bilgisini bir kez ayarlar: HTTP işlem hattı her istek için, web arayüzündeki tarayıcı oturumu her eylem için,
+  komut satırı her komut için. Hizmetler kayıtları eski → yeni değerleriyle yazar.
+- Durumu değiştiren her HTTP uç noktası, denetim eylemiyle işaretlenir. Bir istek kendi kaydını yazmadığında (reddedilen veya başarısız bir
+  istek), uç nokta bu eylemi çağıran, rota değerleri ve sonuçla birlikte yazar. İzin eksikliği nedeniyle reddedilen yönetim
+  istekleri `access.denied` olarak denetlenir.
+- Bir test, çalışan uygulamanın tüm uç noktalarını listeler ve bir `POST`, `PUT`, `PATCH` veya `DELETE` uç noktası
+  denetlenmiyorsa ve gerekçesiyle birlikte kısa bir izin listesinde yer almıyorsa başarısız olur (salt okunur önizlemeler ve kontroller, her
+  sonucu kendileri denetleyen OAuth protokolü uç noktaları, MCP taşıma katmanı). Ayrıca güvenlik açısından önemli indirmelerin denetlendiğini, her MCP aracının
+  salt okunur olduğunu, her komut satırı komutunun denetlendiğini veya açıklamasının bulunduğunu ve aşağıdaki listenin kodun kataloğuyla eşleştiğini kontrol eder.
+
+**Denetlenmeyenler** (paylaşılan veri veya izinlerde değişiklik yoktur): okuma işlemleri (arama, belgeler, graf, istatistikler), kullanıcıya özgü görüntüleme durumu (bir
+konuşmanın "görüntülendi" işareti, "yenilikler" duyuruları), telemetri ve istek analizi (bunlar kendi kayıtlarını oluşturur), izleme
+özetleri, veritabanı bağlantılarının sağlık izleyicisi, uyarıların oluşturduğu veya çözüldü olarak işaretlediği bildirimler (bunlar kaydın kendisidir) ve
+yeni, boş bir yönetim veritabanının oluşturulması (ardından gelen kurulum denetlenir).
+
+## İnceleme {#investigate}
+
+- **"Oturum açamıyorum."** `login` alanına ve gerçekleştirenin kullanıcı adına göre filtreleyin. `unknown or disabled user` içeren `login.failed`,
+  adın yanlış veya hesabın devre dışı olduğunu belirtir; `login.locked-out`, 5 yanlış parola girildiğini belirtir (hesap 15 dakika kilitlenir);
+  `login.second-factor-failed`, ikinci adıma işaret eder. Tek oturum açma hataları
+  [Tek oturum açma](./single-sign-on#messages-and-solutions) sayfasında, diğer durumlar [Oturum açma sorunları](../troubleshooting/sign-in-problems) sayfasında açıklanır.
+- **"Bu kullanıcıya kim erişim verdi?"** `permission` alanına göre filtreleyin ve kullanıcıyı *Hedef* sütununda arayın.
+- **"Bu ayarı kim değiştirdi?"** `settings.updated` eylemine (veya `observability` ya da
+  `notifications` gibi sayfanın alanına) göre filtreleyin; *Ayrıntılar* eski ve yeni değeri gösterir.
+- **"Bu API anahtarı nereden geliyor?"** `apikey.created` eylemine göre filtreleyin; gerçekleştiren, anahtarın sahibidir.
+- **"Bu ajan ne yaptı?"** <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> veya <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> kanalına göre filtreleyin; gerçekleştirenin
+  kimlik bilgisi (`apikey:…`, `oauth:…`), anahtarın veya istemcinin adını belirtir.
+- **Dışarıdan yoklama girişimleri.** *Yalnızca hatalar* seçeneğini açın: tek bir IP adresinden gelen çok sayıda `login.failed`, `setup.token-rejected` veya `oauth.token-rejected` kaydı,
+  tahmin girişimlerine işaret eder. Oturum açma hız sınırları (varsayılan olarak istemci adresi başına 5 dakikada 10 deneme) ve hesap kilitleme,
+  bunları durdurur; [Güvenliği sıkılaştırma](./security-hardening) sayfasına bakın. Bir isteğin bağlamını görmek için [Günlükler](./logs) sayfasında isteğin zamanını arayın.
+
+## Denetlenen eylemler {#audited-actions}
+
+Liste, koddaki katalogdan (`AuditActions`) oluşturulur; liste katalogdan farklı olduğunda bir test başarısız olur. *(okuma)* ile işaretlenen girdiler, denetlenen
+okuma işlemleridir (dışa aktarma ve indirme).
+
+{/* audit-actions:start */}
+
+**login**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `login.succeeded` | Bir kullanıcı oturum açtı (faktörler: parola, geçiş anahtarı veya oturum açma bağlantısı ve ikinci faktör veya hatırlanan bir cihaz). |
+| `login.failed` | Oturum açma başarısız oldu (bilinmeyen kullanıcı, yanlış parola, devre dışı hesap, doğrulanamayan geçiş anahtarı). |
+| `login.first-factor-succeeded` | Parola veya oturum açma bağlantısı doğruydu; ardından ikinci adım gelir. |
+| `login.second-factor-failed` | İkinci adım başarısız oldu (yanlış, kullanılmış veya süresi dolmuş kod, doğrulanamayan geçiş anahtarı, çok fazla deneme); kod asla kaydedilmez. |
+| `login.second-factor-cancelled` | Bir kullanıcı ikinci adımı iptal etti (başka biri olarak oturum açtı). |
+| `login.recovery-code-used` | Oturum açma sırasında ikinci faktör yerine bir kurtarma kodu kullanıldı (kod asla kaydedilmez). |
+| `login.code-sent` | E-posta veya SMS ile bir oturum açma kodu gönderildi (maskelenmiş adres veya numara) ya da gönderilmedi ve nedeni kaydedildi; kod asla kaydedilmez. |
+| `login.link-requested` | E-posta ile bir oturum açma bağlantısı istendi; gönderildiği, gönderilmediği veya hesap bazında sınırlandığı kaydedilir (bağlantı asla kaydedilmez). |
+| `login.link-failed` | Bir oturum açma bağlantısı reddedildi (bilinmiyor, kullanılmış veya süresi dolmuş ya da isteğin yapıldığı tarayıcıdan farklı bir tarayıcıda açılmış). |
+| `login.locked-out` | Tekrarlanan başarısız oturum açma denemelerinden sonra bir hesap kilitlendi. |
+| `login.signed-out` | Bir kullanıcı oturumunu kapattı. |
+| `login.external-succeeded` | Bir kullanıcı harici kimlik sağlayıcısı üzerinden oturum açtı. |
+| `login.external-failed` | Harici oturum açma başarısız oldu. |
+| `login.external-denied` | Harici oturum açma reddedildi (hesap devre dışı veya izin verilmiyor). |
+| `login.external-rejected` | Harici oturum açma reddedildi (issuer veya talepler kabul edilmedi). |
+
+**access**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `access.denied` | Bir yönetim uç noktası, yönetici izni olmayan bir çağıranı reddetti. |
+
+**setup**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `setup.administrator-created` | Kurulum sırasında ilk yönetici oluşturuldu. |
+| `setup.completed` | İlk çalıştırma kurulumu tamamlandı. |
+| `setup.token-issued` | Tek kullanımlık bir kurulum token'ı oluşturuldu (web barındırıcısının başlatılması veya contextindex setup-token --new); token asla kaydedilmez. |
+| `setup.token-issue-refused` | Yeni bir kurulum token'ı oluşturma isteği reddedildi. |
+| `setup.token-rejected` | Kurulum token'ı eksik, yanlış veya süresi dolmuş olan bir kurulum isteği reddedildi. |
+| `setup.email-skipped` | İlk çalıştırma kurulumunun e-posta adımı atlandı. |
+
+**user**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `user.created` | Bir kullanıcı oluşturuldu (rol). |
+| `user.updated` | Bir kullanıcı değiştirildi (görünen ad, e-posta, rol, etkinlik durumu: eski → yeni). |
+| `user.deleted` | Bir kullanıcı silindi. |
+| `user.password-reset` | Bir yönetici veya CLI, bir kullanıcının parolasını sıfırladı. |
+| `user.citation-links-changed` | Bir kullanıcı kodlama asistanlarındaki kaynak bağlantısı tercihini değiştirdi. |
+| `user.password-changed` | Bir kullanıcı kendi parolasını değiştirdi. |
+| `user.password-change-failed` | Bir kullanıcının kendi parolasını değiştirme işlemi başarısız oldu (yanlış geçerli parola veya politika). |
+| `user.unlocked` | Kilitli bir hesabın kilidi açıldı. |
+| `user.provisioned-external` | İlk harici oturum açma sırasında bir kullanıcı oluşturuldu. |
+| `user.external-issuer-bound` | Mevcut bir kullanıcı harici kimlik sağlayıcısına bağlandı. |
+| `user.language-changed` | Bir kullanıcı arayüzün ve bildirimlerinin dilini değiştirdi. |
+| `user.email-changed` | Bir kullanıcının e-posta adresi değiştirildi. |
+| `user.password-reset-requested` | E-posta ile parola sıfırlama istendi (bağlantı asla kaydedilmez). |
+| `user.password-reset-by-email` | E-posta ile gönderilen bir bağlantı kullanılarak parola sıfırlandı. |
+| `user.password-reset-link-failed` | Bir parola sıfırlama bağlantısı reddedildi (geçersiz, süresi dolmuş veya zaten kullanılmış). |
+| `user.recovery-code-used` | Bir kurtarma kodu kullanılarak parola sıfırlandı (kod asla kaydedilmez). |
+| `user.recovery-code-failed` | Bir kurtarma kodu reddedildi. |
+| `user.recovery-codes-generated` | Kurtarma kodları oluşturuldu. |
+| `user.recovery-codes-saved` | Bir kullanıcı kurtarma kodlarının kaydedildiğini onayladı. |
+| `user.recovery-codes-save-failed` | Kurtarma kodlarının kaydedildiğini onaylama işlemi başarısız oldu. |
+| `user.recovery-codes-regenerated` | Bir kullanıcının kurtarma kodları yeniden oluşturuldu (eski kodlar artık çalışmaz). |
+| `user.recovery-codes-regenerate-failed` | Kurtarma kodlarını yeniden oluşturma işlemi başarısız oldu. |
+| `user.recovery-codes-invalidated` | Bir kullanıcının kurtarma kodları geçersiz kılındı. |
+| `user.reauthenticated` | Bir kullanıcı, oturum açma yöntemlerinde değişiklik yapmak için kimliğini doğruladı (geçerli parola veya geçiş anahtarı). |
+| `user.reauthentication-failed` | Kimliği doğrulama işlemi başarısız oldu (yanlış geçerli parola, çok fazla deneme, doğrulanamayan geçiş anahtarı). |
+| `user.verification-code-sent` | Oturum açma kodları için yeni bir e-posta adresini veya telefon numarasını doğrulamak üzere bir kod gönderildi (maskelenmiş); kod asla kaydedilmez. |
+| `user.sign-in-method-added` | Bir kullanıcı bir oturum açma yöntemi ekledi (geçiş anahtarı, kimlik doğrulayıcı uygulaması, e-posta veya SMS ile kodlar: tür, ad, maskelenmiş hedef); anahtar asla kaydedilmez. |
+| `user.sign-in-method-add-failed` | Oturum açma yöntemi ekleme isteği reddedildi (yanlış ilk kod, kimlik doğrulanmamış, izin verilmiyor, doğrulama başarısız). |
+| `user.sign-in-method-renamed` | Bir oturum açma yöntemi yeniden adlandırıldı (ad: eski → yeni). |
+| `user.sign-in-method-removed` | Bir oturum açma yöntemi kaldırıldı (yöntemler: eski → yeni); hatırlanan cihazlar unutulur. |
+| `user.sign-in-method-change-failed` | Bir oturum açma yöntemini yeniden adlandırma veya kaldırma isteği reddedildi (örneğin, politikanın gerektirdiği son ikinci faktör). |
+| `user.remembered-devices-forgotten` | Bir kullanıcı, hatırlanan tüm cihazlarda ikinci faktörün yeniden istenmesini sağladı. |
+| `user.sign-in-methods-reset` | Bir yönetici veya CLI, bir kullanıcının tüm ikinci faktörlerini ve geçiş anahtarlarını kaldırdı (yöntemler: eski → yok); oturumlar sona erer. |
+
+**permission**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `permission.granted` | Bir proje izni verildi veya değiştirildi (eski → yeni düzey). |
+| `permission.revoked` | Bir proje izni iptal edildi. |
+
+**apikey**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `apikey.created` | Bir API anahtarı oluşturuldu (projeler, sona erme zamanı); gizli değer asla kaydedilmez. |
+| `apikey.revoked` | Bir API anahtarı iptal edildi. |
+
+**sign-in**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `sign-in.policy-updated` | Oturum açma politikası değiştirildi (ikinci faktör gereksinimi, izin verilen yöntemler, hatırlanan cihazlar, SMS sağlayıcısı: eski → yeni). |
+| `sign-in.secret-stored` | Bir SMS sağlayıcısının gizli değeri (Twilio kimlik doğrulama token'ı, ağ geçidi üst bilgi değeri) saklandı; değer asla kaydedilmez. |
+| `sign-in.secret-removed` | Bir SMS sağlayıcısının gizli değeri kaldırıldı. |
+| `sign-in.sms-tested` | Sağlayıcı ayarlarıyla bir test SMS'i gönderildi (maskelenmiş numara) ve sonucu kaydedildi. |
+
+**oauth**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `oauth.client-created` | Bir yönetici bir OAuth istemcisini kaydetti. |
+| `oauth.client-registered` | Bir istemci kendisini kaydetti (dinamik istemci kaydı). |
+| `oauth.client-updated` | Bir OAuth istemcisi değiştirildi (eski → yeni). |
+| `oauth.client-deleted` | Bir OAuth istemcisi silindi. |
+| `oauth.consent-granted` | Bir kullanıcı bir OAuth istemcisinin ContextIndex'e erişmesine izin verdi. |
+| `oauth.consent-denied` | Bir kullanıcı bir OAuth istemcisinin isteğini reddetti. |
+| `oauth.code-issued` | Bir yetkilendirme kodu oluşturuldu. |
+| `oauth.token-issued` | Bir erişim token'ı oluşturuldu. |
+| `oauth.token-rejected` | Bir token isteği reddedildi. |
+| `oauth.token-revoked` | Bir token iptal edildi. |
+
+**project**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `project.created` | Bir proje oluşturuldu (klasörler, zamanlama, embedding profili, depolama). |
+| `project.updated` | Bir proje değiştirildi (ad, açıklama, klasörler, bağlantılar, zamanlama, filtreler, embedding profili: eski → yeni). |
+| `project.file-size-limit-changed` | Bir projenin ya da kaynak klasörlerinden birinin maksimum dosya boyutu değiştirildi (eski → yeni), örneğin çalışma sayfasındaki “Yükselt” ile. |
+| `project.deletion-requested` | Bir projenin silinmesi istendi (proje gizlenir ve kilitlenir; yinelenen bir istek ona katılır veya onu yeniden dener). |
+| `project.deleted` | Bir proje, veritabanları ve dizin verileri silindi ya da silme işlemi nedeniyle birlikte başarısız oldu (kaynak dosyalara asla dokunulmaz). |
+| `project.access-removed` | Silinen bir proje için verilen erişim izinleri kaldırıldı. |
+| `project.embedding-changed` | Bir projenin embedding profili değiştirildi (eski → yeni). |
+| `project.embedding-bulk-changed` | Birden fazla projenin embedding profili aynı anda değiştirildi. |
+| `project.storage.provisioned` | Bir projenin veritabanı oluşturuldu. |
+| `project.storage.fallback-confirmed` | PostgreSQL bir proje veritabanı oluşturamadığında, yedek seçenek olarak SQLite kullanılması onaylandı. |
+| `project.storage.shared` | Bir proje paylaşılan veritabanına yerleştirildi. |
+| `project.storage.retired` | Bir projenin veritabanı kullanımdan kaldırıldı. |
+| `project.storage.change-started` | Bir projenin veritabanını değiştirme işlemi başlatıldı. |
+| `project.storage.changed` | Bir projenin veritabanını değiştirme işlemi tamamlandı. |
+| `project.storage.change-failed` | Bir projenin veritabanını değiştirme işlemi başarısız oldu (proje önceki veritabanında kalır). |
+| `project.storage.reverted` | Bir proje önceki veritabanına geri geçirildi. |
+| `project.storage.database-deleted` | Kullanımdan kaldırılmış bir proje veritabanı silindi. |
+| `project.storage.shared-copy-removed` | Bir projenin paylaşılan veritabanındaki kopyası kaldırıldı. |
+| `project.storage.orphan-removed` | Sahipsiz bir proje veritabanı (projesi olmayan bir dosya veya veritabanı ya da projesi olmayan bir satır) depolama temizliği tarafından kaldırıldı. |
+| `project.storage.deletion-scheduled` | Depolama temizliği veya bir proje silme işlemi onu kaldırdığında bir SQLite proje veritabanı dosyası hâlâ kullanımdaydı; işaretlendi ve sunucunun bir sonraki başlatılmasında silinir. |
+| `project.storage.pending-deletion-completed` | Başlatma denetimi, silinmek üzere işaretlenmiş bir SQLite proje veritabanı dosyasını sildi (veya henüz silemedi). |
+
+**attachment**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `attachment.download-link-issued` | *(okuma)* Bir ek (PDF, Office dosyası, görsel) için kısa ömürlü bir indirme bağlantısı oluşturuldu: dosya, tarayıcıda açılıp açılmadığı, ne kadar süre geçerli olduğu (bağlantının kendisi asla kaydedilmez). |
+| `attachment.downloaded` | *(okuma)* Bir ek indirildi (oturum veya API anahtarıyla ya da bir indirme bağlantısıyla): dosya ve boyutu. Görsellerin ve PDF dosyalarının tarayıcıdaki önizlemeleri denetim kaydına alınmaz. |
+
+**indexing**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `indexing.run-queued` | Bir dizinleme çalışması kuyruğa alındı (tetikleyici: elle, API, zamanlama, izleyici, başlatma, yapılandırma değişikliği, CLI; tam yeniden oluşturma; başarısız dosyaların yeniden denenmesi). |
+| `indexing.run-cancelled` | Bir dizinleme çalışması iptal edildi. |
+| `indexing.run-finished` | Bir dizinleme çalışması sona erdi (durum, tetikleyici, dosyalar, süre). |
+| `indexing.run-paused` | Çalışan bir dizinleme çalışması duraklatıldı (işlemdeki işi yazıldı; kaldığı yerden devam eder). |
+| `indexing.run-resumed` | Duraklatılmış bir dizinleme çalışması sürdürüldü (istek üzerine veya proje için yeni bir dizinleme isteğiyle). |
+| `indexing.embedding-scheduler-fell-back` | Bir dizinleme motoru eklentisinin yapılandırılmış embedding zamanlayıcısı kullanılamadı (eksik, lisanssız); yerleşik zamanlayıcı çalıştı. |
+| `indexing.embedding-device-pool-changed` | Embedding cihaz havuzlarının kullanabileceği cihazlar değiştirildi (tüm uygun cihazlar veya bir seçim: eski → yeni). |
+| `indexing.embedding-device-pool-used` | Bir dizinleme çalıştırması bir cihaz havuzunda (aynı anda birden çok cihaz) embedding oluşturdu: her cihazın metinleri, işlem hızı ve payı ile reddedilen veya başarısız olan cihazlar. |
+| `indexing.embedding-device-failed` | Bir embedding cihaz havuzunun bir cihazı çalışırken başarısız oldu veya duraklatıldı ve çalıştırmadan çıkarıldı; grupları diğer cihazlara gitti. |
+| `indexing.log-exported` | *(okuma)* Bir dizinleme çalışmasının günlüğü dışa aktarıldı (JSON veya CSV). |
+| `indexing.run-deferred` | Kuyruktaki bir dizinleme çalışması dizinleme zamanlama eklentisi tarafından ertelendi (neden, yeniden deneme zamanı); bir çalışmanın ilk ertelenmesi için yazılır. |
+
+**reference-query**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `reference-query.created` | Arama kalitesi değerlendirmesi için bir referans sorgusu eklendi. |
+| `reference-query.deleted` | Bir referans sorgusu silindi. |
+| `reference-query.evaluated` | Referans sorguları değerlendirildi ve sonuçlar saklandı. |
+
+**monitoring-settings**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `monitoring-settings.updated` | İzleme ayarları değiştirildi (eski → yeni). |
+
+**monitoring**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `monitoring.retention-completed` | Bir yönetici saklama sürelerinden daha eski izleme verilerini sildi. |
+| `monitoring.alerts-evaluated` | Bir yönetici uyarı kurallarını değerlendirdi (bildirim oluşturabilir veya mevcut bildirimleri çözümlenmiş duruma getirebilir). |
+| `monitoring.requests-exported` | *(okuma)* API veya MCP istek analizi dışa aktarıldı (CSV veya JSON). |
+
+**diagnostics**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `diagnostics.exported` | *(okuma)* Tanılama paketi indirildi. |
+
+**observability**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `observability.settings-updated` | Telemetri dışa aktarma veya günlük deposu ayarları değiştirildi (eski → yeni; üst bilgi değerleri asla kaydedilmez). |
+| `observability.headers-stored` | OTLP üst bilgileri (API anahtarları) şifrelenerek saklandı; yalnızca adları kaydedilir. |
+| `observability.headers-removed` | Saklanan OTLP üst bilgileri kaldırıldı. |
+| `observability.short-interval-confirmed` | 5 saniyenin altında bir dışa aktarma aralığı onaylandı (eski → yeni). |
+| `observability.connection-tested` | Bir OTLP uç noktasına test sinyali gönderildi (uç nokta, protokol, her sinyalin sonucu). |
+
+**logs**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `logs.auto-delete-enabled` | Günlük dosyalarının otomatik silinmesi etkinleştirildi (saklama süresine göre veya boyut sınırına ulaşıldığında en eskilerin silinmesi; iki kez onaylandı). |
+| `logs.exported` | *(okuma)* Günlük girdileri dışa aktarıldı (JSON Lines veya CSV; filtrelerin adları belirtilir, metin filtreleri tekrarlanmaz). |
+| `logs.downloaded` | *(okuma)* Bir gün aralığındaki günlük dosyalarının tamamı ZIP olarak indirildi. |
+| `logs.emailed` | Günlük girdileri veya dosyaları ZIP olarak e-posta ile gönderildi (alıcı, boyut, filtreler). |
+| `logs.deleted` | Uygulama günlük dosyaları silindi (aralık, dosyalar, girdiler; iki kez onaylandı). |
+| `logs.security-deleted` | Güvenlik günlük dosyaları silindi (aralık, dosyalar, girdiler ve silinen son girdinin özeti; iki kez onaylandı). |
+
+**reports**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `reports.summary-exported` | *(okuma)* Özet rapor indirildi (HTML veya PDF). |
+
+**maintenance**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `maintenance.retention-completed` | Günlük bakım, saklama sürelerinden daha eski verileri sildi (türe göre sayılar; denetim girdileri asla otomatik olarak silinmez). |
+
+**audit**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `audit.exported` | *(okuma)* Denetim günlüğü dışa aktarıldı (CSV veya JSON). |
+| `audit.purged` | Bir yönetici bir tarihten daha eski denetim girdilerini sildi (isteğe bağlı, iki kez onaylandı). |
+
+**settings**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `settings.updated` | Sistem ayarları değiştirildi (eski → yeni). |
+| `settings.infrastructure-api-keys-changed` | ContextIndex:Api:AllowInfrastructureWithApiKeys yapılandırmada açıldı veya kapatıldı (eski → yeni, başlangıçta kaydedilir). |
+
+**storage**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `storage.defaults-updated` | Yeni projelerin varsayılan veritabanı değiştirildi (eski → yeni). |
+
+**database**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `database.selection-saved` | Yönetim veritabanı seçildi (yeniden başlatıldıktan sonra geçerli olur). |
+| `database.selection-refused` | Bir yönetim veritabanı seçimi reddedildi. |
+| `database.connection-tested` | Bir yönetim veritabanı bağlantısı test edildi (kurulum veya yönetim). |
+| `database.schema-upgraded` | Yönetim veritabanı şeması yükseltildi (başlatma veya CLI migrate). |
+
+**database-connector**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `database-connector.created` | Bir PostgreSQL bağlayıcısı oluşturuldu. |
+| `database-connector.updated` | Bir PostgreSQL bağlayıcısı değiştirildi (eski → yeni; parola için yalnızca değiştiği kaydedilir). |
+| `database-connector.removed` | Bir PostgreSQL bağlayıcısı kaldırıldı. |
+| `database-connector.save-refused` | Bir PostgreSQL bağlayıcısını kaydetme isteği reddedildi. |
+| `database-connector.tested` | Bir PostgreSQL bağlayıcısı test edildi. |
+| `database-connector.tested-with-probe` | Bir PostgreSQL bağlayıcısı, veritabanı oluşturma denemesi de dahil olmak üzere test edildi. |
+
+**backup**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `backup.created` | Kurulumun bir yedeği oluşturuldu (elle veya yükseltme öncesinde). |
+
+**model**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `model.license-accepted` | Bir embedding modelinin lisansı kabul edildi. |
+| `model.download-started` | Bir embedding modelinin indirilmesi başlatıldı. |
+| `model.download-completed` | Bir embedding modeli indirildi ve doğrulandı. |
+| `model.download-failed` | Bir embedding modelinin indirilmesi başarısız oldu. |
+| `model.verified` | Bir embedding modelinin dosyaları doğrulandı. |
+| `model.deleted` | Bir embedding modelinin dosyaları silindi. |
+| `model.hf-license-accepted` | Hugging Face'ten alınan bir embedding modelinin lisansı kabul edildi (depo, lisans). |
+| `model.hf-download-started` | Hugging Face'ten bir embedding modelinin indirilmesi başlatıldı (depo, sabitlenmiş commit, ONNX dosyası, boyut). |
+| `model.hf-download-cancelled` | Hugging Face'ten bir embedding modelinin indirilmesi iptal edildi (devam etmek için doğrulanmış ve kısmi dosyalar korundu). |
+| `model.hf-download-discarded` | Hugging Face'ten bir embedding modelinin indirilmesi iptal edildi ve kısmi dosyaları silindi. |
+| `model.hf-download-failed` | Hugging Face'ten bir embedding modelinin indirilmesi başarısız oldu (sağlama toplamı, boyut, ağ veya kurulumdan sonraki deneme çıkarımı). |
+| `model.hf-installed` | Hugging Face'ten bir embedding modeli indirildi, doğrulandı, kuruldu ve deneme çıkarımını geçti. |
+| `model.hf-deleted` | Hugging Face'ten kurulmuş bir embedding modeli silindi. |
+
+**embedding-profile**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `embedding-profile.created` | Bir embedding profili oluşturuldu. |
+| `embedding-profile.updated` | Bir embedding profili değiştirildi (eski → yeni). |
+| `embedding-profile.deleted` | Bir embedding profili silindi. |
+| `embedding-profile.tested` | Bir embedding profili, sağlayıcısıyla test edildi. |
+| `embedding-profile.reembed-queued` | Bir profille yeniden embedding oluşturma işlemi, ilgili projeler için kuyruğa alındı. |
+| `embedding-profile.model-unloaded` | Yerel bir embedding profilinin modeli bellekten kaldırıldı (çalıştığı yer → yüklü değil); bir yönetici tarafından veya sistem tarafından boşta kalma süresinden sonra ya da bir sohbet modeli için GPU'yu boşaltmak üzere (neden ayrıntılardadır); bir sonraki kullanımda yeniden yüklenir. |
+| `embedding-profile.model-load-cancelled` | Bir yönetici, yerel bir embedding profilinin modelinin yüklenmesini iptal etti (ne kadar süredir yüklendiği; yükleniyor → yüklü değil, belleği ONNX Runtime döndüğünde serbest bırakılır); model bir sonraki kullanımında yeniden yüklenir. |
+| `embedding-profile.vector-space-switched` | Bir yerel embedding profili, bir yönetici veya switch-space ilkesi tarafından başka bir cihazın vektör uzayına taşındı (eski model anahtarı → yeni; her parçanın embedding'i yeniden oluşturulur). |
+| `embedding-profile.vector-space-decided` | Cihazı kaybolduktan veya makine değiştikten sonra bir yönetici bir vektör uzayının kararını yanıtladı (burada yeniden embedding oluştur, devam et ve işaretle, beklemeye devam et). |
+
+**embedding-hardware**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `embedding-hardware.calibrated` | Otomatik cihaz seçimi CPU ve GPU üzerinde indeksleme hızını karşılaştırdı ve seçilen cihazı kaydetti. |
+| `embedding-hardware.default-changed` | Yerel embedding modellerinin varsayılan donanımı değiştirildi (otomatik, CPU veya bir GPU: eski → yeni). |
+| `embedding-hardware.profile-changed` | Bir yerel embedding profilinin donanımı değiştirildi (varsayılan, otomatik, CPU veya bir GPU: eski → yeni). |
+| `embedding-hardware.idle-unload-changed` | Yüklü yerel embedding modellerinin bellekten kaldırılacağı boşta kalma süresi değiştirildi (dakika, hiçbir zaman veya yapılandırılmış varsayılan: eski → yeni). |
+| `embedding-hardware.directml-downloaded` | DirectML yeniden dağıtılabilir paketi (Microsoft.AI.DirectML), NuGet akışından indirildi ve katalogdaki SHA-512 özetiyle karşılaştırılarak denetlendi (veya denetim başarısız oldu). |
+| `embedding-hardware.directml-installed` | DirectML yeniden dağıtılabilir paketi, lisansı kabul edildikten sonra veri dizinine kuruldu (paket, özet, lisans özeti). |
+| `embedding-hardware.directml-removed` | DirectML yeniden dağıtılabilir paketi (veya kurulmayı bekleyen indirilmiş paketi) veri dizininden kaldırıldı. |
+| `embedding-hardware.fell-back` | Bir yerel embedding modeli kendisine atanan GPU'yu kullanamadı (GPU mevcut değil, bellek yetersiz, üzerindeki sohbet modelleri onun belleğine ihtiyaç duyuyor, yükleme veya GPU başarısız oldu) ve başka bir donanımda çalışıyor. |
+| `embedding-hardware.consistency-changed` | Yerel embedding modellerinin vektör uzayı yedek ilkesi (pause, continue-mark, switch-space) veya tutarlılık eşiği değiştirildi (eski → yeni). |
+| `embedding-hardware.sessions-changed` | Yerel embedding modellerinin GPU başına ONNX Runtime oturumları değiştirildi (otomatik veya 1-4: eski → yeni). |
+| `embedding-hardware.placement-strategy-changed` | Bir yerel embedding profilinin embedding yerleşim stratejisi değiştirildi (yerleşik veya bir eklentinin stratejisi, ayarlarıyla: eski → yeni). |
+| `embedding-hardware.placement-fell-back` | Bir profilin embedding yerleşim eklentisi kullanılmadı (eksik, lisanssız, çok yavaş, başarısız veya geçersiz bir plan); yerleşik yerleşim kullanılır. |
+| `embedding-hardware.vector-spaces-recorded` | İzlenmeye başlamadan önce var olan vektör uzayları, vektörlerini üreten cihazla birlikte kaydedildi (bir kez, sistem tarafından). |
+| `embedding-hardware.vector-space-established` | Bir yerel embedding profilinin vektör uzayı ilk vektörlerini aldı: bunları üreten cihaz kaydedilir (yok → cihaz). |
+| `embedding-hardware.vector-fallback` | Bir yerel embedding modeli, vektörleri vektör uzayınınkilerden farklı olan bir cihazda embedding oluşturmak zorunda kaldı (tutarlılık denetimi eşiğin altında); yedek ilke uygulandı (duraklatıldı, işaretlendi veya geçiş yapılıyor). |
+| `embedding-hardware.resumed` | Duraklatılmış veya işaretleme yapan bir yerel embedding modeli, vektör uzayını üreten cihaza geri döndü (mevcut cihaz → özgün cihaz); dizinleme çalışmaları kuyruğa alındı. |
+| `embedding-hardware.vectors-repaired` | Bir yedek cihazda oluşturulan vektörler, vektör uzayını üreten cihazda embedding'leri yeniden oluşturulmak üzere silindi (işaretli → silindi). |
+| `embedding-hardware.vector-checks-changed` | Yüklü yerel embedding modellerinin örnek denetimi aralığı veya bir karar istenmeden önce eksik bir cihazın yok olabileceği gün sayısı değiştirildi (eski → yeni). |
+| `embedding-hardware.reprobed` | Bir cihazın sürücüsü, ONNX Runtime, işletim sistemi veya makine değiştiği için sınama metinlerinin embedding'leri o cihazda yeniden oluşturuldu ve uzayın içerdiği vektörlerle karşılaştırıldı (eski → yeni, eşleşme veya uygulanan ilke). |
+| `embedding-hardware.spot-checked` | Periyodik veya bir yöneticinin başlattığı örnek denetim, sınama metinlerinin embedding'lerini yerel bir modelin çalıştığı cihazda yeniden oluşturdu ve uzayının içerdiği vektörlerle karşılaştırdı (eşleşme veya uygulanan ilke). |
+| `embedding-hardware.machine-changed` | Bir vektör uzayının vektörleri başka bir makinede üretildi (veri klasörü taşındı): burada aynı vektörleri üreten bir cihaz devraldı veya bir karar isteniyor. |
+| `embedding-hardware.device-gone` | Bir vektör uzayının vektörlerini üreten cihaz, yapılandırılan gün sayısı boyunca eksik: yöneticilerden burada yeniden embedding oluşturmaları, devam edip işaretlemeleri veya beklemeye devam etmeleri isteniyor. |
+
+**npu**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `npu.provider-installed` | Bir yöneticinin isteği üzerine bir NPU yürütme sağlayıcısı kuruldu (Windows ML kataloğu, Microsoft Store); önceki ve sonraki durumla ya da neden başarısız olduğuyla. |
+| `npu.model-preparation-started` | Bir embedding modelinin NPU için hazırlanması başladı (NPU, yürütme sağlayıcısı ve derlenecek giriş şekilleri). |
+| `npu.model-prepared` | Bir embedding modelinin NPU için hazırlanması sona erdi: supported, unsupported veya failed; neden, derleme süresi, hız, NPU'daki zaman payı ve şekil başına CPU'ya karşı kosinüsle. |
+| `npu.model-preparation-removed` | Bir embedding modelinin NPU hazırlığı ve derlenmiş şekilleri kaldırıldı (model yeniden GPU'da veya CPU'da çalışır). |
+
+**chat**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `chat.conversation-created` | Bir sohbet konuşması oluşturuldu (model, kapsam). |
+| `chat.conversation-updated` | Bir konuşmanın ayarları değiştirildi (model, projeler, web araması, akıl yürütme, seçenekler: eski → yeni; yeni bir başlık için yalnızca değiştiği kaydedilir). |
+| `chat.conversation-deleted` | Bir konuşma silindi. |
+| `chat.conversations-deleted` | Bir kullanıcı tüm konuşmalarını sildi. |
+| `chat.question-asked` | Bir soru gönderildi veya bir yanıt yeniden oluşturuldu (model, metin yok). |
+| `chat.answer-stopped` | Oluşturulmakta olan bir yanıt durduruldu. |
+| `chat.consent-granted` | Bir kullanıcı sohbetin ek projelerde arama yapmasına izin verdi (her zaman veya bir kez). |
+| `chat.consent-declined` | Bir kullanıcı sohbetin projeye erişim isteğini reddetti. |
+| `chat.feedback-saved` | Bir kullanıcı bir yanıtı değerlendirdi (yalnızca değerlendirme). |
+| `chat.memory-updated` | Bir konuşmanın veya kullanıcının belleği değiştirildi veya temizlendi (metin yok). |
+| `chat.memory-proposal-accepted` | Önerilen bir bellek girdisi kabul edildi. |
+| `chat.memory-proposal-dismissed` | Önerilen bir bellek girdisi reddedildi. |
+| `chat.memory-exported` | *(okuma)* Bir konuşmanın veya kullanıcının belleği dışa aktarıldı. |
+| `chat.usage-exported` | *(okuma)* Bir kullanıcı sohbet kullanımını dışa aktardı (CSV). |
+| `chat.analytics-exported` | *(okuma)* Bir yönetici sohbet analizini dışa aktardı (CSV). |
+| `chat.settings-changed` | Sohbet ayarları değiştirildi (eski → yeni). |
+| `chat.remote-endpoints-consented` | Bir yönetici, soruların ve alıntıların başka makinelerdeki model uç noktalarına gönderilmesine onay verdi. |
+| `chat.web-search-consented` | Bir yönetici, soruların web araması sağlayıcısına gönderilmesine onay verdi. |
+| `chat.web-search-tested` | Web araması sağlayıcısı test edildi. |
+| `chat.secret-stored` | Bir sohbet gizli değeri (Hugging Face token'ı, OpenAI anahtarı) saklandı; değer asla kaydedilmez. |
+| `chat.secret-removed` | Bir sohbet gizli değeri kaldırıldı. |
+| `chat.gpu-retried` | Bir yönetici bir hatadan sonra GPU'yu yeniden denedi. |
+| `chat.model-license-accepted` | Bir sohbet modelinin lisansı kabul edildi. |
+| `chat.model-download-started` | Bir sohbet modelinin indirilmesi başlatıldı. |
+| `chat.model-download-cancelled` | Bir sohbet modelinin indirilmesi iptal edildi (kısmi dosya korundu). |
+| `chat.model-download-discarded` | Bir sohbet modelinin indirilmesi iptal edildi ve kısmi dosyası silindi. |
+| `chat.model-download-failed` | Bir sohbet modelinin indirilmesi başarısız oldu. |
+| `chat.model-installed` | Bir sohbet modeli indirildi ve doğrulandı. |
+| `chat.model-deleted` | Kurulu bir sohbet modeli silindi. |
+| `chat.model-verified` | Bir sohbet modeli dosyası doğrulandı. |
+| `chat.model-loaded` | Bir sohbet modeli yüklendi. |
+| `chat.model-auto-loaded` | Bir sohbet modeli otomatik olarak yüklendi. |
+| `chat.model-reloaded` | Bir sohbet modeli yeniden yüklendi. |
+| `chat.model-load-failed` | Bir sohbet modelinin yüklenmesi başarısız oldu. |
+| `chat.model-unloaded` | Bir sohbet modeli bellekten çıkarıldı (bir yönetici tarafından, boşta kalma zaman aşımı, enerji tasarrufu zamanlaması veya yer açmak için). |
+| `chat.model-eject-requested` | Yanıtlar oluşturulurken bir sohbet modelinin bellekten çıkarılması istendi. |
+| `chat.model-load-cancelled` | Bir yönetici, sürmekte olan bir sohbet modeli yüklemesini iptal etti (ulaşılan aşama ve pay, durdurmanın ne kadar sürdüğü; yükleniyor → yüklü değil, belleği serbest bırakıldı). |
+| `chat.model-device-pinned` | Bir sohbet modeli bir cihaza sabitlendi (eski → yeni). |
+| `chat.model-device-pin-fell-back` | Sabitlenen cihaz kullanılamadı; model otomatik olarak yerleştirildi. |
+| `chat.model-placement-fell-back` | Bir sohbet modelinin tercih edilen yerleşimi kullanılamadı. |
+| `chat.model-placement-strategy-changed` | Sohbet modellerinin yerleşim stratejisi değiştirildi. |
+
+**token-analytics**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `token-analytics.exported` | *(okuma)* Bir yönetici token analizini dışa aktardı (tek tek kayıtlar veya günlük toplamlar, CSV veya JSON; dönem, filtreler, satırlar). |
+| `token-analytics.deleted` | Bir yönetici bir dönemin veya tamamının token analizini sildi (tek tek kayıtlar ve günlük toplamlar; kaç tanesinin kaldırıldığı). |
+
+**plugin**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `plugin.approved` | Bir eklenti onaylandı. |
+| `plugin.revoked` | Bir eklentinin onayı iptal edildi. |
+| `plugin.loaded` | Bir eklenti yüklendi. |
+| `plugin.load-failed` | Bir eklentinin yüklenmesi başarısız oldu. |
+| `plugin.unloaded` | Bir eklenti bellekten çıkarıldı. |
+| `plugin.restart-required` | Bir eklenti değişikliği yeniden başlatıldıktan sonra geçerli olur. |
+| `plugin.update-rolled-back` | Bir eklenti güncellemesi geri alındı. |
+| `plugin.rescanned` | Eklenti dizini yeniden tarandı. |
+| `plugin.acceleration-suggestion-dismissed` | Bir kullanıcı, bu makinenin bir GPU veya NPU’sunu destekleyen hızlandırma eklentisini kurma önerisini bir süreliğine (şimdi değil) ya da kalıcı olarak gizledi (eski → yeni). |
+| `plugin.acceleration-suggestion-reset` | Bir kullanıcı gizlenen hızlandırma eklentisi önerilerini yeniden gösterdi (gizlenen öneri sayısı, eski → yeni). |
+| `plugin.reindex-requested` | Bir eklenti değişikliğinden sonra tüm projelerin yeniden dizinlenmesi istendi. |
+| `plugin.package.installed` | Bir eklenti paketi kuruldu. |
+| `plugin.package.updated` | Bir eklenti paketi güncellendi. |
+| `plugin.package.unchanged` | Karşıya yüklenen bir eklenti paketi kurulu sürümü içeriyordu. |
+| `plugin.package.rejected` | Bir eklenti paketi reddedildi (imza, politika veya içerik). |
+| `plugin.package.uninstalled` | Bir eklenti paketi kaldırıldı. |
+| `plugin.license.uploaded` | Bir eklenti lisansı karşıya yüklendi. |
+| `plugin.license.checked` | Bir eklentinin lisans kontrolü etkinleştirildikten sonra, başlangıçta veya saatlik turda çalıştı (bildirdiği durum veya yanıt yok; ücretsiz bir eklenti için ayrıca ana sistemin ücretsiz lisansına ilişkin kararı); aktör sistem. |
+| `plugin.free-license.state-changed` | Ana sistemin ücretsiz bir eklentinin lisansına ilişkin kararı değişti (eski → yeni durum): geçerli bir lisans olmadan ücretsiz eklenti yüklüdür ancak etkin değildir, lisansla yeniden çalışır; aktör sistem. |
+| `plugin.license.removed` | Bir eklenti lisansı kaldırıldı. |
+| `plugin.license.renewed` | Bir eklenti lisansı eklenti yeniden kurulmadan yenilendi veya genişletildi (eski → yeni lisans, bitiş tarihi ve koltuklar). |
+| `plugin.license.seat-activated` | Bir eklenti lisansının ayrılmış koltuğu bu kurulumda yerel olarak etkinleştirildi (yalnızca çevrimdışı etkinleştirme). |
+| `plugin.license.seat-activated-online` | Bir eklenti lisansının koltuğu yayıncının lisans hizmeti üzerinden çevrimiçi etkinleştirildi veya deneme başarısız oldu (sonuç, hizmet kodu; asla donanım değerleri değil). |
+| `plugin.license.seat-transferred` | Başka bir donanıma bağlı bir koltuk çevrimiçi olarak bu makineye taşındı veya deneme başarısız oldu (sonuç, hizmet kodu; asla donanım değerleri değil). |
+| `plugin.license.seat-request-exported` | Bir koltuk etkinleştirme isteği yayıncı için dışa aktarıldı veya yayıncının lisans hizmetine gönderildi. |
+| `plugin.license.seat-certificate-imported` | Yayıncının bir koltuk sertifikası içe aktarıldı (dosya veya çevrimiçi), yerini aldığı sertifikalarla birlikte. |
+| `plugin.license.seat-deactivated` | Bir eklenti lisansının koltuğu bu kurulumda serbest bırakıldı; imzalı bir serbest bırakma makbuzu oluşturuldu. |
+| `plugin.license.settings-changed` | Eklenti lisans ayarları (bitiş uyarısı, e-posta eşleştirme kuralı) değiştirildi (eski → yeni). |
+| `plugin.data.written` | Bir eklenti veri deposuna bir kayıt yazdı (eklenti API 1.6): kim (eklentinin adına çalıştığı kullanıcı, çağıran veya eklenti), eklenti, proje, koleksiyon, anahtar, sürüm, tür, boyut ve SHA-256 olarak değer eski → yeni (içerik asla), etiketler ve sona erme. |
+| `plugin.data.deleted` | Bir eklenti veri deposundan bir kayıt sildi: kim, eklenti, proje, koleksiyon, anahtar, sürüm ve tuttuğu değer tür, boyut ve SHA-256 olarak (içerik asla). |
+| `plugin.data.expired` | Saklama temizliği bir eklentinin veri deposundan süresi dolmuş kayıtları kaldırdı (kaydın veya koleksiyonunun yaşam süresi): sayı, boyut ve ilk anahtarlar. |
+| `plugin.data.retention-changed` | Bir eklenti veri deposundaki bir koleksiyonun saklama süresini (yaşam süresi) değiştirdi (eski → yeni). |
+| `plugin.data.purged` | Bir yönetici bir eklentinin verilerini sildi (tamamını veya bir projeninkini) ya da silinmiş bir projenin verileri kaldırıldı: eklenti, proje, kayıtlar ve boyut eski → 0. |
+| `plugin.data.quota-changed` | Bir yönetici bir eklentinin veri deposu kotasını değiştirdi (en büyük boyut ve kayıt sayısı, eski → yeni; varsayılanlara dönüş). |
+| `plugin.data.exported` | *(okuma)* Bir eklentinin verileri dışa aktarıldı (JSON Lines olarak yönetim dışa aktarması veya MCP dışa aktarması): eklenti, proje, kayıt sayısı, kanal. |
+| `plugin.publisher-key.added` | Bir yayıncı anahtarı güvenilir olarak kabul edildi. |
+| `plugin.publisher-key.removed` | Bir yayıncı anahtarı kaldırıldı. |
+| `plugin.package-policy.changed` | Eklenti paketi politikası (imzasız paketler) değiştirildi (eski → yeni). |
+| `plugin.permission.granted` | Bir eklentinin bildirdiği bir izne (ağ ana bilgisayarı, kimlik bilgisi, hassas yetenek) onayla birlikte veya sonradan izin verildi (eski → yeni durum, kapsam). |
+| `plugin.permission.denied` | Bir eklentinin bildirdiği bir izin reddedildi (eski → yeni durum); reddedilen zorunlu bir izin eklentiyi devre dışı tutar. |
+| `plugin.permission.used` | Bir eklenti, izin verilmiş bir izni kullandı (ağ ana bilgisayarı, kimlik bilgisi, yetenek); eklenti ve izin başına her 15 dakikada en fazla bir girdi, kullanım sayısıyla birlikte. |
+| `plugin.permission.refused` | Bir eklenti, bildirmediği veya izin verilmemiş bir izni kullanmaya çalıştı (reddedildi); plugin.permission.used gibi sıklığı sınırlandırılır. |
+| `plugin.credential.set` | Bir eklentinin bildirdiği bir kimlik bilgisi girildi veya değiştirildi (şifreli; değer asla kaydedilmez). |
+| `plugin.credential.removed` | Bir eklenti kimlik bilgisi kaldırıldı. |
+| `plugin.catalog.settings-changed` | Eklenti kataloğu açıldı veya kapatıldı ya da adresi değiştirildi (eski → yeni). |
+| `plugin.catalog.settings-configured` | Eklenti kataloğu ayarı yapılandırmadan (`ContextIndex:Plugins:Catalog` veya resmî kapsayıcının adres kuralı) alındı ve veritabanına yazıldı (eski → yeni); aktör `configuration`. |
+| `plugin.catalog.refreshed` | İmzalı eklenti kataloğu alındı ve doğrulandı (girdiler, yayıncı) ya da alma veya doğrulama başarısız oldu. |
+| `plugin.catalog.installed` | Bir eklenti doğrulanmış katalogdan indirildi, SHA-256 değeriyle karşılaştırılarak denetlendi ve kuruldu (yine de onay gerekir) ya da indirme, denetim veya kurulum başarısız oldu. |
+| `plugin.catalog.stale-retry` | Katalogdan bir indirme kayıtlı katalogla eşleşmedi: katalog yeniden yüklendi ve kurulum onun girdisiyle yeniden denendi (başarılı) ya da yine eşleşmedi (başarısız; hiçbir şey kurulmadı). |
+| `plugin.compatibility.blocked` | Bu ContextIndex ile uyumlu olmayan bir eklentinin indirilmesi, kurulması, ücretsiz lisansı veya yüklenmesi nedeniyle birlikte reddedildi (eklenti API'si eksik, hostVersion içermeyen birinci taraf paket, imzalı kataloğun iptal ettiği, geri çektiği veya en düşük sürümünün altında kalan birinci taraf sürüm, işletim sistemi, mimari veya donanım). |
+| `plugin.compatibility.untested-acknowledged` | Bir yönetici, bu ContextIndex sürümüyle test edilmemiş kurulu birinci taraf eklentilerin çalışmaya devam ettiğini onayladı (eklenti başına: sürüm, derlendiği sürüm, sunulmaya devam eden güncelleme). |
+| `plugin.host-version.updated` | Yöneticinin onayından sonra bu ContextIndex ile yayımlanan eklenti sürümleri ContextIndex Cloud'dan indirildi ve kuruldu (eklenti başına: eski → yeni ve sonuç). |
+| `plugin.free-terms.accepted` | Bir yönetici, kurmadan önce ücretsiz eklenti koşullarını (bu koşulları olan ücretsiz bir eklentinin) kabul etti: koşulların sürümü ve metni, karşıya yükleme veya katalog ve metnin bağlantı verdiği lisans koşullarının sürümü (varsa). |
+| `plugin.notification-raised` | Bir eklenti kendi bildirim türlerinden birinde bildirim oluşturdu (tür, önem derecesi, ilgili proje veya kullanıcı, başlık; ya da neden reddedildiği). |
+| `plugin.mcp-tool-called` | Bir eklentinin MCP aracı çağrıldı (araç, eklenti, etki, sonuç ve bildirdiği değişiklikler: eski → yeni). |
+| `plugin.mcp-tool-denied` | Bir eklentinin MCP aracına yapılan çağrı reddedildi (kapalı, lisanssız veya kimlik bilgisinde mcp:write kapsamı yok). |
+
+**plugin-store**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `plugin-store.favorite-changed` | Bir yönetici, eklenti mağazasındaki bir eklentiyi favorilere ekledi veya favorilerden kaldırdı (kendi tercihi; eski → yeni). |
+
+**cloud**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `cloud.link-started` | Kurulumun bir ContextIndex Cloud hesabına bağlanması başlatıldı (cihaz akışı: kullanıcı kodu ve onay adresi, asla cihaz kodu değil) ya da bulut bunu reddetti. |
+| `cloud.linked` | Kurulum bir ContextIndex Cloud hesabına bağlandı (eski → yeni hesap, kapsamlar; örnek token'ı şifrelenmiş olarak saklanır ve asla kaydedilmez). |
+| `cloud.link-failed` | Bir ContextIndex Cloud hesabına bağlama başarısız sona erdi (tarayıcıda reddedildi, kodun süresi doldu). |
+| `cloud.unlinked` | Kurulumun ContextIndex Cloud hesabıyla bağlantısı kaldırıldı ya da süren bir bağlama iptal edildi (eski → yeni; bulutun bilgilendirilip bilgilendirilmediği). |
+| `cloud.settings-changed` | ContextIndex Cloud ayarları değişti (koltukların etkinleştirildiği lisans e-postası: eski → yeni). |
+| `cloud.catalog-refreshed` | Bu ContextIndex sürümünün imzalı bulut kataloğu alındı ve bulutun lisans anahtarıyla doğrulandı (eklentiler, anahtar) ya da alma veya doğrulama başarısız oldu. |
+| `cloud.free-license.requested` | ContextIndex Cloud'dan ticari olmayan kullanım onayıyla (koşulların sürümü) ücretsiz bir Personal lisansı istendi, kuruldu ve koltuğu etkinleştirildi (eski → yeni lisans, bitiş, yenileme) ya da bulut reddetti (kod). |
+| `cloud.free-license.renewed` | Ücretsiz bir Personal lisansı çevrimiçiyken otomatik olarak yenilendi (eski → yeni lisans ve bitiş) ya da yenileme başarısız oldu (bağlantı yok, yeniden onay gerekiyor). |
+| `cloud.free-plugin-license.requested` | Ücretsiz bir eklentinin ücretsiz eklenti lisansı (ticari kullanım dahil, onay gerekmeden) ContextIndex Cloud'dan istendi - kurulumda veya başlangıçta otomatik olarak ya da bir yönetici tarafından -, kuruldu ve koltuğu etkinleştirildi (eski → yeni lisans ve tür, bitiş, çevrimdışı ek süre, yenileme) ya da bulut reddetti (kod). |
+| `cloud.free-plugin-license.renewed` | Ücretsiz bir eklentinin ücretsiz eklenti lisansı çevrimiçiyken otomatik olarak yenilendi (eski → yeni lisans ve bitiş) ya da yenileme başarısız oldu (bağlantı yok). |
+| `cloud.package.installed` | Eklentinin tam olarak bu ContextIndex sürümüne ait paketi ContextIndex Cloud mağazasından indirildi (indirme oturumu, imzalı katalogla karşılaştırılarak denetlenen parçalar) ve kuruldu (yine de onay gerekir) ya da oturum, indirme, denetim veya kurulum başarısız oldu. |
+| `cloud.licenses-synced` | Bağlı ContextIndex Cloud hesabının lisansları alındı ve kuruldu veya yenilendi (sayılar ve lisans başına sonuç) ya da alma başarısız oldu. |
+| `cloud.download.started` | ContextIndex Cloud'da bir indirme oturumu oluşturuldu (yapıt, tür, parçalar, baytlar), veya bulut bunu reddetti (hak yok, başka bir sürüm). |
+| `cloud.download.completed` | Bir indirme her parçası SHA-256 ile doğrulanarak tamamlandı (yenilenen bağlantılar, dosya adı), veya kesintiye uğradı (daha sonra sürdürülür) ya da başarısız oldu. |
+| `cloud.download.cancelled` | Bir indirme iptal edildi veya dosyalarıyla birlikte listeden kaldırıldı (eski durum). |
+
+**extension-point**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `extension-point.selection-changed` | Bir genişletme noktası için seçilen katkılar genel olarak veya bir proje için değişti (eski → yeni; boş: yerleşik). |
+| `extension-point.fell-back` | Seçilen bir genişletme noktası katkısı kullanılmadı (lisanssız, çok yavaş, başarısız veya geçersiz bir yanıt); yerleşik davranış çalıştı (katkı ve neden başına saatte en çok bir kez). |
+
+**top-bar**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `top-bar.settings-changed` | Bir kullanıcı, bir eklentinin üst çubuktaki göstergelerine ilişkin ayarlarını değiştirdi (örneğin hangi GPU'ların gösterildiği), eski → yeni. |
+
+**ui-contribution**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `ui-contribution.visibility-changed` | Bir yönetici bir eklentinin arayüz katkısını (sayfa, bölüm, kart, üst çubuk öğesi, ayarlar bölümü veya tema) herkes için gizledi veya yeniden gösterdi (eski → yeni). |
+| `ui-contribution.action` | Bir kullanıcı bir eklentinin arayüz katkısındaki bir düğmeye bastı (eylem kimliği, eklentinin bildirdiği değişiklikler, başarı veya hata). |
+| `ui-contribution.settings-changed` | Bir kullanıcı bir eklentinin ayarlar bölümünü değiştirdi: kendi değerlerini veya yönetici olarak kurulumunkileri (eski → yeni). |
+| `ui-contribution.file-downloaded` | *(okuma)* Bir kullanıcı, bir eklentinin düğmesinin oluşturduğu dosyayı indirdi (eklenti, dosya adı, medya türü, boyut ve SHA-256; asla içerik). |
+
+**notification-type**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `notification-type.registered` | Bir eklentinin bildirim türü ilk kez göründü (eklenti, ad, grup, hedef kitle, varsayılan kanallar). |
+| `notification-type.availability-changed` | Bir eklentinin bildirim türü kullanılamaz hâle geldi (lisans, kapatıldı, kaldırıldı) veya yeniden kullanılabilir oldu (eski → yeni, nedeniyle birlikte). |
+
+**execution-provider**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `execution-provider.device-selection-changed` | Bir GPU'nun yürütme sağlayıcısı değişti: otomatik, yerleşik olan veya bir hızlandırma paketinin sağlayıcısı (eski → yeni). |
+| `execution-provider.license-accepted` | Bir yönetici, bir hızlandırma paketinin bileşenini kurmadan önce üretici lisanslarını kabul etti (lisans adları ve adresleri, bileşen ve sürüm). |
+| `execution-provider.component-installed` | Bir hızlandırma paketi bir bileşen kurdu (indirilip doğrulanmış bir üretici çalışma zamanı, bir Windows ML sağlayıcısı) ya da kurulum başarısız oldu ve nedeni. |
+| `execution-provider.offer-state-changed` | Bir hızlandırma paketinin bir GPU için sağlayıcısının durumu değişti (eski → yeni, ortam ve paketin gerekçesi): örneğin WSL 2'de CUDA kullanılamıyor, bir kurulumdan sonra hazır ya da başarısız. |
+
+**vector-space**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `vector-space.version-created` | Bir embedding profili için bir projenin yeni bir vektör uzayı sürümü oluşturuldu (bir eklenti tarafından arka planda oluşturulur). |
+| `vector-space.build-cancelled` | Bir vektör uzayı sürümünün oluşturulması iptal edildi. |
+| `vector-space.version-ready` | Bir vektör uzayı sürümünde projenin her metni için bir vektör var. |
+| `vector-space.version-failed` | Bir vektör uzayı sürümünün oluşturulması başarısız oldu (neden). |
+| `vector-space.version-activated` | Bir vektör uzayı sürümü projenin etkin sürümü oldu; öncekisi geri alma için saklandı (eski → yeni profil). |
+| `vector-space.rolled-back` | Bir proje önceki vektör uzayı sürümüne döndü (eski → yeni profil). |
+| `vector-space.version-removed` | Devre dışı bırakılmış veya başarısız bir vektör uzayı sürümü kaldırıldı; vektörleri bir sonraki bakımda silinir. |
+
+**project-composition**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `project-composition.saved` | Bir proje bileşimi (birlikte aranan üyeler) oluşturuldu veya değiştirildi (eski → yeni üyeler). |
+| `project-composition.deleted` | Bir proje bileşimi silindi (üye projeler kalır). |
+
+**notifications**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `notifications.settings-updated` | Bildirim kanalları ve politikaları değiştirildi (eski → yeni; gizli bilgiler için yalnızca değişiklik bilgisi). |
+| `notifications.secret-stored` | Bir bildirim gizli bilgisi (SMTP parolası, bot token'ı) saklandı; değer hiçbir zaman kaydedilmez. |
+| `notifications.secret-removed` | Bir bildirim gizli bilgisi kaldırıldı. |
+| `notifications.test-sent` | Bir test bildirimi gönderildi (Telegram, webhook veya kullanıcının kendi kanalı; başarısızlıklar nedeniyle birlikte; SMTP testi notifications.email-tested olarak kaydedilir). |
+| `notifications.email-tested` | SMTP ayarları bir mesaj gönderilerek test edildi (kurulum veya yönetim sırasında) ve sonuç kaydedildi. |
+| `notifications.webhook-created` | Bir webhook oluşturuldu (sistem veya kişisel). |
+| `notifications.webhook-updated` | Bir webhook değiştirildi (eski → yeni; gizli bilgi için yalnızca değişiklik bilgisi). |
+| `notifications.webhook-deleted` | Bir webhook silindi. |
+| `notifications.telegram-set` | Bir yönetici, bir kullanıcının Telegram sohbetini ayarladı. |
+| `notifications.telegram-removed` | Bir Telegram sohbetinin bağlantısı kesildi. |
+| `notifications.telegram-code-created` | Bir kullanıcı, Telegram bağlantı kodu oluşturdu. |
+| `notifications.telegram-linked` | Bir kullanıcı, Telegram sohbetini bağladı. |
+| `notifications.preferences-saved` | Bir kullanıcı, bildirim aboneliklerini değiştirdi (eski → yeni). |
+| `notifications.preferences-reset` | Bir kullanıcı, bildirim aboneliklerini varsayılanlara sıfırladı. |
+| `notifications.my-settings-saved` | Bir kullanıcı, bildirim ayarlarını değiştirdi (sessiz saatler, saat dilimi, dil: eski → yeni). |
+| `notifications.acknowledged` | Bir bildirim onaylandı. |
+| `notifications.delivery-retried` | Bir yönetici, başarısız olan bir teslimi yeniden denedi. |
+| `notifications.delivery-failed` | Bir bildirim teslimi kalıcı olarak başarısız oldu (kanal, neden). |
+| `notifications.deliveries-pruned` | Eski bildirim teslimleri silindi. |
+
+**updates**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `updates.checked` | Güncelleme denetimi çalıştırıldı (bir yönetici veya zamanlayıcı tarafından). |
+| `updates.settings-changed` | Güncelleme ayarları değiştirildi (eski → yeni). |
+| `updates.download-started` | Bir sürümün indirilmesi başlatıldı. |
+| `updates.download-verified` | İndirilen bir sürüm doğrulandı. |
+| `updates.download-failed` | Bir sürümün indirilmesi başarısız oldu. |
+| `updates.download-cancelled` | Bir sürümün indirilmesi iptal edildi. |
+| `updates.download-cancel-requested` | Bir yönetici, sürümün indirilmesinin iptal edilmesini istedi. |
+| `updates.install-started` | Bir yönetici, bir sürümün uygulamadan kurulumunu başlattı (kurulu sürüm → yeni sürüm). |
+| `updates.install-prepared` | Bir sürüm indirildi, doğrulandı, kurulumun yanına çıkarıldı ve deneme amaçlı başlatıldı; yeniden başlatmayı bekliyor. |
+| `updates.install-cancelled` | Uygulamadan kurulumun hazırlığı iptal edildi veya hazırlanan sürüm atıldı. |
+| `updates.restart-requested` | Bir yönetici, hazırlanan bir sürümü kurmak için sunucuyu yeniden başlattı (kurulu sürüm → yeni sürüm). |
+| `updates.installed` | Uygulamadan kurulan bir sürüm başladı ve istekleri yanıtlıyor (yeni sürüm tarafından kaydedilir). |
+| `updates.install-failed` | Uygulamadan kurulum başarısız oldu (hazırlık, program dosyalarının değiştirilmesi veya geri alınamayan bir başlatma). |
+| `updates.rolled-back` | Uygulamadan kurulan bir sürüm başlamadı; önceki sürüm geri getirildi (ve veritabanı geri yüklendi). |
+
+**usage-statistics**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `usage-statistics.enabled` | Anonim kullanım istatistikleri etkinleştirildi. |
+| `usage-statistics.disabled` | Anonim kullanım istatistikleri devre dışı bırakıldı. |
+| `usage-statistics.sent` | Kullanım istatistikleri raporu gönderildi. |
+| `usage-statistics.deleted` | Yerel kullanım istatistikleri verileri silindi. |
+| `usage-statistics.feature-usage-enabled` | Kullanım istatistiklerinde hangi özelliklerin kullanıldığının sayılması etkinleştirildi. |
+| `usage-statistics.feature-usage-disabled` | Kullanım istatistiklerinde hangi özelliklerin kullanıldığının sayılması devre dışı bırakıldı. |
+| `usage-statistics.plugin-usage-enabled` | Bir eklentinin kullanım istatistikleri yeniden kullanım istatistikleri raporunda paylaşılıyor (genel ayarı izler). |
+| `usage-statistics.plugin-usage-disabled` | Bir eklentinin kullanım istatistikleri kullanım istatistikleri raporundan hariç tutuldu. |
+| `usage-statistics.registered` | Kurulum, kullanım istatistikleri alıcısına kaydoldu. |
+| `usage-statistics.registration-failed` | Kullanım istatistikleri alıcısına kaydolma başarısız oldu. |
+| `usage-statistics.send-failed` | Kullanım istatistikleri raporunun gönderilmesi başarısız oldu. |
+| `usage-statistics.pruned` | Saklama süresini aşan kullanım istatistikleri verileri silindi. |
+
+Yeniden adlandırılan eylemler (eski kayıtlar eski adı korur; filtreler her ikisini de bulur): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
+
+{/* audit-actions:end */}
+
+## İlgili sayfalar {#related-pages}
+
+- [Kullanıcılar ve Erişim](./users-and-access).
+- [Günlükler](./logs): hash zinciriyle birlikte güvenlik günlüğü ve uygulama günlüğü.
+- [Oturum açma yöntemleri](./sign-in-methods) ve [Parola kurtarma](./password-recovery).
+- [Bildirimler](./notifications): güvenlik olaylarının iletilmesi.
+- [Güvenliği sıkılaştırma](./security-hardening).

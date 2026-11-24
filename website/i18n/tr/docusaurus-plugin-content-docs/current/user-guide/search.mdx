@@ -1,0 +1,274 @@
+---
+title: Ara
+description: Arama sayfası. Üç mod, arama kapsamı, tüm filtreler, sonuç türleri, bir sonucun ve alıntısının nasıl okunacağı, ilgili varlıklar, belge görünümü, klavye ve mesajlar.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Ara**, okuyabildiğiniz tüm projelerde, herhangi bir dilde kod ve dokümantasyon pasajlarını bulur ve her birinin dosyasını
+ve satırlarını kaynak olarak belirtir. Kenar çubuğunda <span class="ci-ui">Ara</span> sayfasını açın (adres `/search`), [Genel Bakış](./overview#the-search-panel)
+sayfasındaki arama panelini kullanın veya [genel aramada](./interface#the-global-search)
+<span class="ci-ui">Tüm sonuçları göster: “…”</span> seçeneğini seçin.
+
+<Screenshot
+  name="search/page"
+  alt="Gin hakkında bir soru içeren arama sayfası: sorgu, mod, kapsam, filtreler, sonuç türleri, ilk sonuç, ilgili varlıklar ve açıklamalar"
+  marks={[
+    {n: 1, region: 'query'},
+    {n: 2, region: 'mode'},
+    {n: 3, region: 'scope'},
+    {n: 4, region: 'filters'},
+    {n: 5, region: 'tabs'},
+    {n: 6, region: 'result'},
+    {n: 7, region: 'related'},
+    {n: 8, region: 'legend'},
+  ]}
+/>
+
+1. **Sorgu** (<span class="ci-ui">ör. bir sipariş nasıl iptal edilir?</span>, en fazla 1000 karakter) ve <span class="ci-ui">Ara</span>. Sözcüklerle
+   sorun, bir tanımlayıcı yapıştırın veya ikisini birlikte kullanın.
+2. **Mod**: [Hibrit, Anahtar kelime veya Anlamsal](#search-modes); seçilen modun tek satırlık açıklamasıyla birlikte.
+3. <span class="ci-ui">Arama kapsamı</span>: [nerede aranacağı](#where-to-search).
+4. Etiketler halinde etkin [filtreler](#filters) ve tümünü açmak için <span class="ci-ui">Filtreler</span>.
+5. **Sonuç türleri** (<span class="ci-ui">Tümü</span>, <span class="ci-ui">Dokümantasyon</span>, <span class="ci-ui">Kod</span>, <span
+   class="ci-ui">Şema</span>), süre (<span class="ci-ui">… ms</span>) ve <span class="ci-ui">… projede arandı</span> bilgisiyle birlikte. Altında:
+   <span class="ci-ui">"…" için … sonuç</span> ve kullanılan mod.
+6. Bir [sonuç](#reading-a-result).
+7. <span class="ci-ui">İlgili varlıklar</span>: <span class="ci-ui">Sonuçlarda tanımlanan veya sonuçlarca başvurulan varlıklar.</span>
+8. <span class="ci-ui">Sonuçlar nasıl okunur</span>: rozetlerin açıklamaları.
+
+Her arama bir bağlantıdır: adres, sorguyu ve tüm seçimleri içerir (`/search?q=…&mode=keyword&project=gin`). Yer imi olarak kaydedin, paylaşın
+veya önceki sonuçlara dönmek için tarayıcının geri düğmesini kullanın. Varsayılanlarla aynı olan değerler adrese eklenmez.
+
+## Arama modları {#search-modes}
+
+| Mod | Buldukları | Kullanım alanı |
+|---|---|---|
+| <span class="ci-ui">Hibrit</span> (varsayılan) | <span class="ci-ui">Tam tanımlayıcılar + anlam + ilişkiler. Önerilir.</span> Anahtar kelime ve anlamsal arama sonuçları birleştirilir ve sorguda adı geçen varlıklarla ilgili pasajlar eklenir. | Neredeyse her şey |
+| <span class="ci-ui">Anahtar kelime</span> | <span class="ci-ui">Yalnızca tam sözcükler, tanımlayıcılar ve simgeler.</span> | Sınıf adları, hata kodları, yapılandırma anahtarları |
+| <span class="ci-ui">Anlamsal</span> | <span class="ci-ui">Yalnızca anlam, diller arası; bir embedding modeli gerektirir.</span> | Kaynaklardan farklı bir dildeki sorular, farklı ifadeler |
+
+Varsayılan mod ve sayfa başına sonuç sayısı, bir yönetici tarafından [Ayarlar](../administration/settings) altında belirlenir (arama
+varsayılanları).
+
+### Sonuçlar nasıl sıralanır {#ranking}
+
+Her mod, arama sayfası, genel arama, HTTP API, MCP ve yapay zekâ sohbetinin kanıtları için aynı adımlarla
+**pasajları** (parçaları) sıralar; dosyaların tamamını değil:
+
+1. **Anahtar kelimeyle getirme**, sorgunun sözcüklerini içeren pasajları bulur ve BM25 ile sıralar: nadir sözcükler yaygın olanlardan,
+   tekrarlanan sözcükler tek bir kullanımdan daha fazla ağırlık taşır; uzun pasajlara uzunlukları nedeniyle öncelik verilmez. SQLite tam metin dizinini (FTS5),
+   PostgreSQL ise aynı tür ağırlıklandırmayla tam metin aramasını kullanır. Tanımlayıcılar da bileşenlerine ayrılır; böylece
+   `CustomerId` sorgusu, müşteri kimliğiyle ilgili pasajları da bulur.
+2. **Anlamsal getirme** (Hibrit ve Anlamsal), projelerin embedding modeliyle sorgunun embedding'ini oluşturur ve modelin bildiği herhangi
+   bir dilde, anlamı en yakın olan pasajları bulur (vektörlerin kosinüs benzerliği). Farklı embedding modelleri kullanan projelerde
+   arama, model bazında yapılır.
+3. **Birleştirme.** Hibrit arama, listeleri ham puanlarına göre değil, **sıralarına** göre birleştirir (karşılıklı sıra birleştirmesi: her liste,
+   bir pasaja 1 ÷ (60 + sıra) ekler). Bu nedenle hem sözcükleriyle hem de anlamıyla bulunan bir pasaj, yalnızca bunlardan biriyle bulunan
+   bir pasajdan daha üst sırada yer alır ve BM25 değeri hiçbir zaman bir benzerlik değeriyle karşılaştırılmaz. Farklı veritabanlarının
+   (SQLite ve PostgreSQL projeleri, farklı embedding modelleri) sonuçları da aynı şekilde birleştirilir.
+4. **Varlıklar.** Sorguda dizinlenmiş bir varlığın adı (tam olarak bu adı taşıyan bir sınıf, fonksiyon, tablo …) geçtiğinde, onu tanımlayan
+   dosyaların pasajlarına küçük bir ek ağırlık verilir ve varlık, ilgili varlıklar arasında görünür.
+5. **Test dosyaları**, sorguda bir kaynak dosyanın tanımladığı bir simgenin adı geçtiğinde puanlarının bir kısmını kaybeder ([aşağıda](#definitions-before-tests)).
+6. **Dosya başına tek sonuç**: bir dosyayı en iyi pasajı temsil eder (<span class="ci-ui">Bu belgede +… eşleşme daha</span>) ve
+   *Aynı pasajları birleştir* açıkken birden fazla projedeki aynı pasajlar tek sonuç haline gelir.
+
+Bir sonuçta gösterilen **puan** görecelidir: aramanın en iyi sonucu `1.000` değerini alır, diğerleri ise buna oranlarını. Tek bir aramanın
+sonuçlarını sıralar ve farklı aramalar arasında karşılaştırılamaz. Bir sonucun mod rozeti, nasıl bulunduğunu belirtir: <span class="ci-ui">Anahtar kelime</span>,
+<span class="ci-ui">Anlamsal</span> veya <span class="ci-ui">Hibrit</span> (her ikisiyle). Hibrit aramanın en iyi sonucu yalnızca
+bunlardan biriyle bulunduğunda, arama [Arama kalitesi](./search-quality) sayfasında **düşük güvenli** olarak sayılır.
+
+### Testlerinden önce tanımlar {#definitions-before-tests}
+
+Bir simge araması, çoğu zaman test dosyalarıyla da onu tanımlayan dosya kadar güçlü eşleşir: `OrderServiceTests.cs` dosyasında
+`OrderService` adı, `OrderService.cs` dosyasındaki kadar sık geçer. Tanımın önce gelmesi için her arama (arama sayfası, genel
+arama, HTTP API, MCP ve yapay zekâ sohbetinin kanıtları) hafif bir **test dosyası öncelik ağırlığı** uygular:
+
+- Bu, sorguda bir simgenin adı geçtiğinde (`OrderService` veya `order_service` gibi tanımlayıcı biçiminde bir terim) ve ilk sonuçlar
+  arasındaki bir kaynak dosya onu tanımladığında uygulanır: dosya adı eşleşir (`OrderService.cs`, `order_service.go`) veya dosya,
+  bu adı taşıyan dizinlenmiş bir varlık içerir.
+- Ardından test dosyalarındaki sonuçlar puanlarının bir kısmını kaybeder: varsayılan olarak %10. Yöneticiler bunu
+  [Ayarlar → Arama varsayılanları](../administration/settings#search-defaults) altında <span class="ci-ui">Test dosyası sıralama cezası</span> olarak ayarlar (%0–50; 0 kapatır).
+- Testlerle ilgili sorgular etkilenmez: `test`, `tests`, `spec`, `mock`, `fixture` gibi bir sözcük ya da test çerçevesi
+  adı (`xunit`, `pytest`, `jest`, …) içeren bir sorgu, "OrderService tests", "OrderServiceTests" veya "test_cart" eskisi gibi sıralanır.
+- Test dosyaları sonuçlardan hiçbir zaman kaldırılmaz; yalnızca biraz aşağıya taşınır.
+
+Test dosyaları, yaygın dillerin ve test çerçevelerinin kurallarına göre yollarından tanınır:
+
+| Tür | Örnekler |
+|---|---|
+| Test klasörleri | `test/`, `tests/`, `__tests__/`, `spec/`, `specs/`, `testing/`, `testdata/`, `test-data/`, `e2e/`, `unittests/` |
+| .NET test projeleri | `Shop.Tests/`, `Shop.UnitTests/`, `Shop.IntegrationTests/`, `Shop_Tests/`, `ShopTests/` |
+| Gradle ve Kotlin kaynak kümeleri | `src/test/`, `androidTest/`, `jvmTest/`, `commonTest/` |
+| Dosya adları | `OrderServiceTests.cs`, `OrderServiceTest.java`, `OrderServiceIT.java`, `OrderServiceSpec.scala`, `order_service_test.go`, `test_order_service.py`, `order_service_test.py`, `conftest.py`, `order-service.spec.ts`, `order.test.js`, `orders.e2e-spec.ts`, `order.cy.ts`, `order_spec.rb`, `order_test.dart`, `order_unittest.cc` |
+
+`Latest.cs`, `Contest.java` veya `AUDIT.md` gibi adlar test dosyası değildir: `Test`, `Spec` ve `IT` yalnızca adın sonunda
+bağımsız bir sözcük olarak yer aldıklarında sayılır.
+
+:::warning[Yalnızca anahtar kelime sonuçları]
+
+Anlamsal arama kullanılamadığında (embedding modeli yoksa veya model hâlâ yükleniyorsa), ContextIndex hata vermez:
+anahtar kelimeyle arar ve bunu belirtir: <span class="ci-ui">Yalnızca anahtar kelime sonuçları</span> — <span class="ci-ui">Anlamsal arama kullanılamıyor; bu nedenle sonuçlar yalnızca anahtar kelime eşleşmesinden gelir. Tam tanımlayıcılar yine eşleşir; farklı ifadeler ve diğer diller eşleşmeyebilir.</span>;
+bunun yanında <span class="ci-ui">Arama modu … kullanılamadı; bunun yerine … modu kullanıldı.</span> gösterilir.
+Yöneticiler <span class="ci-ui">Modeller ve embedding'leri aç</span> seçeneğini görür. Bkz. [Modeller ve Embedding'ler](./models-and-embeddings).
+
+:::
+
+## Nerede aranır {#where-to-search}
+
+| Seçim | Arananlar |
+|---|---|
+| <span class="ci-ui">Geçerli proje (…)</span> | En son açılan proje (bkz. [proje seçici](./interface#the-project-switcher)); henüz bir proje yokken devre dışıdır |
+| <span class="ci-ui">Seçili projeler</span> | Filtrelerde işaretlenen projeler (filtreleri açar) |
+| <span class="ci-ui">Tüm projelerim</span> | Okuyabildiğiniz tüm projeler |
+
+<span class="ci-ui">Projeler: …</span> düğmesi seçimi (<span class="ci-ui">Tüm projeler</span> veya adlar) gösterir; bağlantılı projeler dahil edildiğinde yanında <span
+class="ci-ui">+ bağlantılı</span> görünür.
+
+## Filtreler {#filters}
+
+<Screenshot
+  name="search/filters"
+  alt="Açık filtreler: projeler, belge türleri, dal, yol öneki, sayfa başına sonuç sayısı, anahtarlar ve düğmeler"
+  marks={[
+    {n: 1, region: 'projects'},
+    {n: 2, region: 'kinds'},
+    {n: 3, region: 'fields'},
+    {n: 4, region: 'switches'},
+    {n: 5, region: 'actions'},
+  ]}
+/>
+
+1. Her biri veritabanıyla birlikte <span class="ci-ui">Projeler</span> (<span class="ci-ui">Boş = okuyabildiğiniz tüm projeler</span>) ve <span
+   class="ci-ui">Bağlantılı projeleri dahil et</span>: seçilen projelere [bağlı](./projects#linked-projects) projeler de dahil edilir.
+2. <span class="ci-ui">Belge türleri</span> (<span class="ci-ui">Boş = tüm türler</span>): `markdown`, `text`, `html`, `svg`, `mermaid` ve
+   desteklenen tüm diller (`csharp`, `sql`, `go`, `python`, `java`, `typescript`, …).
+3. <span class="ci-ui">Dal</span> (örneğin `main`): yalnızca bu daldan dizinlenen pasajlar. <span class="ci-ui">Yol öneki</span> (örneğin
+   `docs/orders`): yalnızca kaynak klasörlerindeki bu yolun altında bulunan dosyalar. <span class="ci-ui">Sayfa başına</span>: 10, 20, 30 veya 50 (ve
+   yöneticinin belirlediği varsayılan).
+4. <span class="ci-ui">Yalnızca onaylı bilgi</span>: yalnızca kapsamı *onaylı* olan klasörler. <span class="ci-ui">Commit edilmemiş değişiklikleri hariç tut</span>:
+   çalışma ağacındaki commit edilmemiş dosyalardan pasaj alınmaz. <span class="ci-ui">Aynı pasajları birleştir</span>: <span
+   class="ci-ui">Birden fazla projede aynı şekilde geçen pasajlar, diğer konumlarıyla birlikte bir kez gösterilir.</span>
+5. <span class="ci-ui">Filtreleri sıfırla</span> ve <span class="ci-ui">Filtreleri uygula</span>.
+
+Etkin filtreler, sonuçların üzerinde etiketler halinde görünür kalır; etiketteki ✕, o filtreyi kaldırır ve yeniden arar. Adreste ayarlanan
+filtreler, filtre panelini açar.
+
+Sonuçların üzerindeki **sonuç türleri**, tür filtrelerinin kısayollarıdır: <span class="ci-ui">Dokümantasyon</span> (Markdown, metin, HTML,
+Mermaid, SVG), <span class="ci-ui">Kod</span> (SQL dışındaki tüm kod dilleri) ve <span class="ci-ui">Şema</span> (SQL). Etkin tür,
+sonuç sayısını gösterir.
+
+## Bir sonucu okuma {#reading-a-result}
+
+<Screenshot
+  name="search/result"
+  alt="Bir arama sonucu: sıra numarası ve başlık, puan, kaynak bilgisi, alıntı pasajı ve düğmeler"
+  marks={[
+    {n: 1, region: 'title'},
+    {n: 2, region: 'score'},
+    {n: 3, region: 'reference'},
+    {n: 4, region: 'excerpt'},
+    {n: 5, region: 'actions'},
+  ]}
+/>
+
+1. Sıra (<span class="ci-ui">[1]</span>), başlık (bir bölüm başlığı, simge veya dosya) ve rozetler: nasıl bulunduğu
+   (<span class="ci-ui">Hibrit</span>, <span class="ci-ui">Anahtar kelime</span>, <span class="ci-ui">Anlamsal</span>), belge türü,
+   veritabanı, <span class="ci-ui">commit edilmemiş</span> (<span class="ci-ui">Commit edilmemiş değişiklikler içeren bir çalışma kopyasından.</span>) ve <span
+   class="ci-ui">onaylı</span>.
+2. **Puan** (yüksek olması daha iyidir; yalnızca aynı aramanın sonuçlarını karşılaştırır).
+3. **Kaynak bilgisi**: proje, `source folder/path`, satırlar, commit ve dal.
+4. **Alıntı pasajı**; bir dokümantasyon pasajıysa üzerinde başlık yolu bulunur. *Aynı pasajları birleştir* açıkken <span class="ci-ui">Aynı pasaj şuralarda da var:</span>,
+   diğer konumları listeler.
+5. <span class="ci-ui">…. satırda aç</span>, [belgeyi](#the-document-view) pasajın bulunduğu yerde açar; <span class="ci-ui">Belgenin tamamını getir</span>,
+   belgeyi başından açar; <span class="ci-ui">Alıntıyı kopyala</span>, alıntıyı kopyalar; <span class="ci-ui">Bu belgede +… eşleşme daha</span>,
+   aynı dosyanın başka pasajlarının da eşleştiğini belirtir.
+
+**Alıntı**, `project/source/path:lines @ commit` biçimindedir; örneğin `gin/code/tree.go:412-468 @ 73726dc`. Bu,
+[yapay zekâ sohbetinin](./ai-chat#citations-and-sources) ve MCP araçlarının kullandığı biçimle aynıdır; böylece bir alıntı, bir iş kaydına veya sohbete yapıştırılıp
+yeniden bulunabilir.
+
+Sonuçların yanındaki **ilgili varlıklar**, sonuçlarda tanımlanan veya sonuçların başvurduğu sınıflar, fonksiyonlar, tablolar ve diğer
+varlıklardır; türleri, projeleri, konumları ve sonuçlarla ilişkileriyle birlikte gösterilir. Her birinde <span class="ci-ui">Etki Analizi</span>;
+tablo veya görünüm olanlarda ayrıca <span class="ci-ui">Tablo görünümü</span> bulunur. Hiçbiri yoksa: <span class="ci-ui">Bu sonuçlara bağlı varlık yok.</span>
+
+Sonuçlar sayfalara ayrılır (<span class="ci-ui">Arama sonucu sayfaları</span>); sayfa, adresin bir parçasıdır.
+
+## Belge görünümü {#the-document-view}
+
+<Screenshot
+  name="search/document"
+  alt="Bir arama sonucundan açılan belge: üst bilgi, araç çubuğu, bilgiler ve ana hat"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'toolbar'},
+    {n: 3, region: 'facts'},
+    {n: 4, region: 'outline'},
+  ]}
+/>
+
+Bir sonuç, dizinlenmiş belgeyi (`/documents/<id>`) açar; *Satırda aç* seçeneğini kullandığınızda pasajın bulunduğu yerde açılır.
+
+1. Kaynak bilgisiyle (proje, `source/path`, commit, <span class="ci-ui">commit edilmemiş</span>) birlikte dosya adı ve <span
+   class="ci-ui">Yolu kopyala</span>, <span class="ci-ui">Alıntıyı kopyala</span>, <span class="ci-ui">Hiyerarşi</span> ([dokümantasyon
+   hiyerarşisi](./knowledge-explorer#documentation-hierarchy)) ve <span class="ci-ui">Proje</span> düğmeleri.
+2. Araç çubuğu: <span class="ci-ui">Satır …–… / …</span>, vurgulanan satır (`L412`) ve görünüm daha aşağıdan başladığında
+   <span class="ci-ui">Önceki satırları yükle</span>.
+3. <span class="ci-ui">Ayrıntılar</span>: <span class="ci-ui">Proje</span>, <span class="ci-ui">Kaynak klasör</span>, <span
+   class="ci-ui">Yol</span>, <span class="ci-ui">Tür</span>, <span class="ci-ui">Dil</span>, <span class="ci-ui">Numaralandırma</span>, <span
+   class="ci-ui">Satırlar</span> ve boyut, <span class="ci-ui">Dal</span>, <span class="ci-ui">Commit</span>, <span class="ci-ui">Çalışma kopyası</span>
+   (<span class="ci-ui">Commit edildi</span> veya <span class="ci-ui">commit edilmemiş</span>), <span class="ci-ui">Kapsam</span>, <span
+   class="ci-ui">Değiştirilme</span>, <span class="ci-ui">Dizinlenme</span> ve <span class="ci-ui">Analiz durumu</span>.
+4. Bir dokümantasyon dosyasının <span class="ci-ui">Ana hat</span> bölümü: numaralandırma ve satır bilgisiyle birlikte başlıkları; tıklandığında oraya atlanır.
+
+İçerik, satır numaralarıyla gösterilir ve pasaj vurgulanır. Uzun dosyalar parçalar halinde yüklenir: sonda <span class="ci-ui">Daha fazla yükle (… satır kaldı)</span>
+bulunur. Belge artık yoksa: <span class="ci-msg">Belge bulunamadı veya belgeye erişiminiz yok.</span> — <span
+class="ci-msg">Belge daha sonraki bir dizinleme çalışmasıyla kaldırılmış olabilir veya projesine erişiminiz olmayabilir.</span>
+
+## Klavye {#keyboard}
+
+| Tuşlar | İşlevleri |
+|---|---|
+| <kbd>/</kbd> | İmleci sorgu alanına yerleştirir (sayfanın herhangi bir yerinde, diğer alanların dışındayken). Boş sayfada şu ipucu gösterilir: <span class="ci-ui">arama alanına odaklanır</span>. |
+| <kbd>Enter</kbd> | Arar. |
+| <kbd>←</kbd> <kbd>→</kbd> | Modlar, kapsamlar ve sonuç türleri arasında geçiş yapar. |
+| <kbd>Ctrl</kbd> + <kbd>K</kbd> | Üst çubuğun [genel araması](./interface#the-global-search). |
+
+<Screenshot
+  name="search/empty"
+  alt="Boş arama sayfası: Ne arıyorsunuz? ve eğik çizgi ipucu"
+  marks={[
+    {n: 1, region: 'panel'},
+    {n: 2, region: 'hint'},
+  ]}
+/>
+
+İlk aramadan önce sayfada <span class="ci-ui">Ne arıyorsunuz?</span> — <span class="ci-ui">Dokümantasyon ve kodda herhangi bir dilde arayın. Proje, tür, dal veya yola göre daraltmak için filtreleri kullanın.</span>
+(1) ve <kbd>/</kbd> ipucu (2) gösterilir.
+
+## Mesajlar {#messages}
+
+| Mesaj | Neden | Yapılacaklar |
+|---|---|---|
+| <span class="ci-msg">Sonuç yok.</span> · <span class="ci-msg">Daha az sözcük, başka bir arama modu veya daha az filtre deneyin.</span> | Hiçbir şey eşleşmedi. | Hemen orada sunulan <span class="ci-ui">Filtreleri sıfırla</span> veya <span class="ci-ui">Hibrit aramayı deneyin</span> seçeneklerinden birini kullanın. |
+| <span class="ci-msg">… projenin … tanesinde arama yapılamadı – sonuçlar eksik</span> | Bir proje veritabanı yanıt vermedi (PostgreSQL çalışmıyor, bir dosya kilitli); neden, proje bazında listelenir. | Diğer projelerin sonuçları gösterilir. Projenin [bilgi veritabanını](./projects#knowledge-database) kontrol edin. |
+| <span class="ci-msg">Arama tamamlanamadı</span> · <span class="ci-msg">Yeniden deneyin. Sorun devam ederse dizinleme durumunu ve embedding modellerini kontrol edin.</span> | Aramanın tamamı başarısız oldu. | <span class="ci-ui">Yeniden dene</span>; ardından [Dizinleme İşleri](./indexing-jobs) ve [Modeller ve Embedding'ler](./models-and-embeddings). |
+| <span class="ci-msg">Yalnızca anahtar kelime sonuçları</span> | Kullanılabilir embedding modeli yok. | Bkz. [yukarıda](#search-modes). |
+
+Büyük bir SQLite projesindeki ilk anlamsal arama, vektörlerini belleğe yükler ve birkaç saniye sürebilir; sayfa hemen açılır
+ve sonuçlar hazır olduğunda gösterilir. Büyük projeler [PostgreSQL](./projects#change-database) üzerinde daha hızlıdır.
+
+## Kullanım örnekleri {#use-cases}
+
+- **Bu nerede uygulanmış?** Hibrit, kendi sözcüklerinizle bir soru: *Gin, yol parametreleri içeren bir rotayı nasıl eşleştirir?*
+- **Bir tanımlayıcının tüm kullanımları.** Anahtar kelime, tam ad: `MudDataGrid`, `ERR_TIMEOUT`, `ConnectionStrings:Default`.
+- **Başka bir dildeki dokümantasyon.** Anlamsal: Almanca bir soru İngilizce dokümantasyonu bulur.
+- **Bir dalın yalnızca commit edilmiş durumu.** Dal `main` ve *Commit edilmemiş değişiklikleri hariç tut*.
+- **Şema.** *Şema* türü, ardından ilgili bir tabloda *Tablo görünümü*.
+
+## İlgili sayfalar {#related}
+
+- [Bilgi Gezgini](./knowledge-explorer): varlıklar ve ilişkileri
+- [Yapay zekâ sohbeti](./ai-chat): arama sonuçlarından yazılan, alıntılar içeren yanıtlar
+- [Arama kalitesi](./search-quality): aramaların ne kadar iyi sonuç verdiği (yöneticiler)
+- [Modeller ve Embedding'ler](./models-and-embeddings): anlamsal aramanın gereksinimleri

@@ -1,0 +1,125 @@
+---
+title: Raporlar
+description: Tüm projelerin veya tek bir projenin 7 ila 365 günlük bilgi, dizinleme ve kullanım istatistikleri ile HTML ve PDF raporu.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Raporlar**, ContextIndex'in bildiklerini ve nasıl kullanıldığını özetler: belirli bir dönemde tüm projeler veya tek bir proje için
+dizinin boyutu, embedding kapsamı, aramalar ve MCP araç çağrıları, dizinleme çalışmaları ve dosya hataları. Aynı sayılar,
+başkalarıyla paylaşılabilecek bir HTML sayfası ve PDF olarak da sunulur.
+
+Kenar çubuğunda **İzleme → Raporlar** yolundan açın (adres `/reports`). Oturum açmış her kullanıcı, okuma izni olan projelerle
+birlikte bu sayfayı görür.
+
+## Sayfa {#the-page}
+
+<Screenshot
+  name="reports/page"
+  alt="Dışa aktarma düğmeleri, proje ve dönem seçimi, temel sayılar, günlük aramalar, dağılımlar ve proje bazında tablo içeren Raporlar sayfası"
+  marks={[
+    {n: 1, region: 'export'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'tiles'},
+    {n: 4, region: 'searches'},
+    {n: 5, region: 'breakdowns'},
+    {n: 6, region: 'per-project'},
+  ]}
+/>
+
+1. <span class="ci-ui">HTML raporunu aç</span>, geçerli seçimin raporunu yeni bir sekmede açar; <span class="ci-ui">PDF
+   indir</span>, raporu `contextindex-report-<date>.pdf` adıyla indirir. Bkz. [HTML ve PDF raporu](#the-html-and-pdf-report).
+2. Seçim: <span class="ci-ui">Proje</span> (<span class="ci-ui">Tüm projeler</span> veya tek bir proje) ve
+   <span class="ci-ui">Dönem</span> (<span class="ci-ui">7 gün</span>, <span class="ci-ui">30 gün</span> (varsayılan),
+   <span class="ci-ui">90 gün</span>, <span class="ci-ui">365 gün</span>). Sağda: <span class="ci-ui">Oluşturulma: …</span>.
+3. [Temel sayılar](#key-figures).
+4. <span class="ci-ui">Günlük aramalar</span>: <span class="ci-ui">Seçili dönemde günlük arama istekleri.</span> Günün arama sayısını
+   ve ortalama süresini görmek için fare işaretçisini bir çubuğun üzerine getirin (`Ø …`, milisaniye cinsinden; bir saniye ve üzeri için saniye cinsinden). Arama yoksa: <span class="ci-ui">Bu dönemde arama yok.</span>
+5. [Dağılımlar](#breakdowns).
+6. <span class="ci-ui">Proje bazında</span>: her proje için bir satır (bkz. [tablo](#per-project)).
+
+Adres seçimi korur: `/reports?project=gin&days=90`, Gin için 90 günlük sayfayı açar.
+
+## Temel sayılar {#key-figures}
+
+<Screenshot name="reports/tiles" alt="Raporlar sayfasındaki on iki temel sayı" />
+
+| Kutucuk | Gösterilen | Dönem |
+|---|---|---|
+| <span class="ci-ui">Projeler</span> | Seçimdeki projeler. | |
+| <span class="ci-ui">Dizinlenen dosyalar</span> | Dizindeki belgeler; altında <span class="ci-ui">… Markdown · … kaynak dosya</span>. | |
+| <span class="ci-ui">Bölümler</span> | Belgelerin bölümleri; altında <span class="ci-ui">… parça</span> (arama yapılan ve embedding oluşturulan parçalar). | |
+| <span class="ci-ui">Varlıklar</span> | Bulunan sınıflar, metotlar, tablolar, uç noktalar ve diğer varlıklar. | |
+| <span class="ci-ui">İlişkiler</span> | Varlıklar arasındaki ilişkiler; altında <span class="ci-ui">… çözümlenmemiş</span>. | |
+| <span class="ci-ui">Embedding'ler</span> | Vektörü olan parçaların oranı; altında vektörü olan parçalar / tüm parçalar. | |
+| <span class="ci-ui">Arama istekleri</span> | Aramalar; altında <span class="ci-ui">Ø … ms · p95 … ms</span>. | evet |
+| <span class="ci-ui">MCP istekleri</span> | MCP istemcilerinin araç çağrıları. | evet |
+| <span class="ci-ui">Dizinleme çalışmaları</span> | Dönem içinde kuyruğa alınan çalışmalar; altında <span class="ci-ui">… başarısız</span>. | evet |
+| <span class="ci-ui">Dosya hataları</span> | Dönem içinde kaydedilen, önem derecesi *Hata* olan tanılama kayıtları. | evet |
+| <span class="ci-ui">Son başarılı dizinleme</span> | Son başarılı çalışmanın ne kadar süre önce tamamlandığı (ipucu olarak tarih). | |
+| <span class="ci-ui">Depolama</span> | Veritabanının boyutu veya boyut bilinmiyorsa veritabanının türü; ipucu olarak türü. | |
+
+Döneme bağlı olmayan sayılar, dizinin şu anki durumunu gösterir.
+
+## Dağılımlar {#breakdowns}
+
+| Panel | Gösterilen |
+|---|---|
+| <span class="ci-ui">Türe göre belgeler</span> | Türe göre belgeler (örneğin Markdown, C#, Python, SQL). |
+| <span class="ci-ui">Türe göre varlıklar</span> | Türe göre varlıklar. |
+| <span class="ci-ui">Kesinliğe göre ilişkiler</span> | Kesinliğe göre ilişkiler: <span class="ci-ui">doğrulanmış</span> (bir ayrıştırıcı veya derleyici tarafından kanıtlanmış), <span class="ci-ui">belgelenmiş</span> (belgelerde belirtilmiş), <span class="ci-ui">çıkarımsal</span> (sezgisel yöntemlerle türetilmiş, yalnızca olası bir ilişki) ve <span class="ci-ui">bilinmiyor</span>. |
+| <span class="ci-ui">Kanala göre istekler</span> | Dönem içinde kaydedilen, kanala göre istekler: <span class="ci-ui">Web arayüzü</span> (yapay zekâ sohbeti dahil), <span class="ci-ui">HTTP API</span>, <span class="ci-ui">MCP (yapay zekâ ajanları)</span> ve <span class="ci-ui">Komut satırı (CLI)</span>. |
+| <span class="ci-ui">MCP araç çağrıları</span> | Dönem içindeki MCP çağrıları, araca göre. |
+| <span class="ci-ui">Duruma göre çalışmalar</span> | Dönemin çalışmaları, duruma göre. |
+| <span class="ci-ui">Modele göre embedding'ler</span> | Henüz kaldırılmamış önceki bir modelin vektörleri dahil, embedding modeline (vektör uzayına) göre vektörler. |
+
+Veri içermeyen bir panelde <span class="ci-ui">Veri yok.</span> yazar.
+
+## Proje bazında {#per-project}
+
+| Sütun | Gösterilen |
+|---|---|
+| <span class="ci-ui">Proje</span> | Proje adı (projeye bağlantı). |
+| <span class="ci-ui">Dizinlenen dosyalar</span>, <span class="ci-ui">Varlıklar</span>, <span class="ci-ui">İlişkiler</span>, <span class="ci-ui">Çözümlenmemiş</span> | Temel sayılardakiyle aynı bilgiler, bu proje için. |
+| <span class="ci-ui">Embedding'ler</span> | Yüzde olarak embedding kapsamı. |
+| <span class="ci-ui">İçerik</span> | Dizinlenen metnin boyutu. |
+| <span class="ci-ui">Başarısız çalışmalar</span> | Dönemin *Başarısız* durumundaki çalışmaları. |
+| <span class="ci-ui">Dosya hataları</span> | Dönem içinde kaydedilen hatalar. |
+| <span class="ci-ui">Son başarılı dizinleme</span> | Tarih ve saat. |
+
+Her sütuna göre sıralama yapılabilir.
+
+## Kim neyi görür {#who-sees-what}
+
+- Her sayı, yalnızca okuma izniniz olan projeleri hesaba katar.
+- Kullanım (aramalar, MCP istekleri, kanallar): bir proje seçildiğinde o projenin kullanımı. <span class="ci-ui">Tüm
+  projeler</span> seçildiğinde yöneticiler tüm kullanımı görür; diğer kullanıcılar okuma izni olan projelerin kullanımını ve kendi etkinliklerini görür.
+- Okuma izniniz olmayan bir projeyi seçerseniz (örneğin eski bir bağlantı üzerinden) işlem *"…" projesi bulunamadı veya projeye
+  erişiminiz yok.* mesajıyla başarısız olur.
+
+## HTML ve PDF raporu {#the-html-and-pdf-report}
+
+Her ikisi de geçerli seçimin (proje ve dönem) sayılarını içerir ve sayfayla aynı verilerden oluşturulur:
+
+| Biçim | Adres | Notlar |
+|---|---|---|
+| HTML | `/api/v1/reports/summary.html?days=30&projectId=…` | Yeni bir sekmede açılır. Sayfa etkileşimsizdir (betik içermez, korumalı alanda çalışır), bu nedenle kaydedilip başkalarına iletilebilir. |
+| PDF | `/api/v1/reports/summary.pdf?days=30&projectId=…` | Dosya adı `contextindex-report-<yyyyMMdd>.pdf`. |
+| JSON | `/api/v1/reports/statistics?days=30&projectId=…` | Bir API anahtarıyla, betiklerde kullanılabilecek sayılar (bkz. [API Erişimi](./api-access)). |
+
+`days` değeri 1–365 ile sınırlıdır (varsayılan 30); `projectId` belirtilmezse okuma izni olan tüm projeler dahil edilir.
+
+## Kullanım örnekleri {#use-cases}
+
+- **Aylık durum raporu.** <span class="ci-ui">30 gün</span> seçeneğini, ardından <span class="ci-ui">PDF indir</span> seçeneğini seçin.
+- **Anlamsal arama tamamlandı mı?** <span class="ci-ui">Embedding'ler</span> değerini kontrol edin: % 100 değerinin altındaysa bazı parçaların henüz vektörü yoktur.
+  Proje bazında <span class="ci-ui">Embedding'ler</span> sütunu, hangi proje olduğunu gösterir; [Dizinleme İşleri](./indexing-jobs) ise bir çalışmanın
+  hâlâ embedding oluşturup oluşturmadığını gösterir.
+- **Ajanlar ne kadar kullanıyor?** <span class="ci-ui">MCP istekleri</span> ve <span class="ci-ui">MCP araç çağrıları</span>; ayrıntılar
+  [MCP analizi](./mcp-analytics) sayfasındadır.
+
+## İlgili sayfalar {#related-pages}
+
+- [Dizinleme İşleri](./indexing-jobs): dizinleme sayılarının arkasındaki çalışmalar.
+- [Arama kalitesi](./search-quality) ve [API analizi](./api-analytics): ayrıntılı kullanım (yöneticiler).
+- [Kullanımım](./my-usage): kendi sohbet ve MCP kullanımınız.
