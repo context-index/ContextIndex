@@ -4,22 +4,27 @@ using System.Text.Json.Serialization;
 namespace ContextIndex.Infrastructure.UsageStatistics;
 
 /// <summary>
-/// One report of the anonymous usage statistics, schema version 1: exactly the JSON that is sent to the receiver
-/// (<c>POST {endpoint}/v1/report</c>) and shown by "Preview the next report". The JSON schema is <c>usage-report.schema.json</c> next to
-/// this file. Everything is a count, a class (bucketed value) or an id from a built-in list; the report never contains a name, path,
-/// query, prompt, answer, file content, user name, e-mail or network address. The receiver derives the country from the request and
-/// discards the IP address; the client never sends a location.
+/// One report of the anonymous usage statistics: exactly the JSON that is sent to the receiver (<c>POST {endpoint}/v1/report</c>) and shown
+/// by "Preview the next report". The JSON schema is <c>usage-report.schema.json</c> next to this file. Everything is a count, a class
+/// (bucketed value) or an id from a built-in list; the report never contains a name, path, query, prompt, answer, file content, user name,
+/// e-mail or network address. The receiver derives the country from the request and discards the IP address; the client never sends a
+/// location.
 /// </summary>
 /// <remarks>
-/// Compatibility: new optional fields may be added under schema 1 (receivers ignore unknown fields); removing or changing the meaning of
-/// a field requires schema 2.
+/// Schema 1: installation, state, hourly buckets and the chain check. Schema 2 = schema 1 plus <see cref="Features"/> (aggregated feature
+/// usage counts, sent only while "Include feature usage" is on). A receiver that refuses schema 2 gets the same report as schema 1 (the
+/// client falls back and retries schema 2 after <see cref="UsageStatisticsService.FeatureRetryAfter"/>). New optional fields may be added
+/// within a schema (receivers ignore unknown fields); removing or changing the meaning of a field requires a new schema.
 /// </remarks>
 public sealed record UsageReport
 {
-    public const int CurrentSchema = 1;
+    /// <summary>The schema of reports with feature usage.</summary>
+    public const int CurrentSchema = 2;
+    /// <summary>The schema of reports without feature usage (and of the registration request, unchanged since schema 1).</summary>
+    public const int BasicSchema = 1;
 
-    /// <summary>Schema version (1).</summary>
-    public int Schema { get; init; } = CurrentSchema;
+    /// <summary>Schema version: 2 with <see cref="Features"/>, else 1.</summary>
+    public int Schema { get; init; } = BasicSchema;
     /// <summary>Random id of this report (UUID). A report that is sent again after a lost answer keeps its id, so the receiver counts it once.</summary>
     public string? BatchId { get; init; }
     /// <summary>Random installation id issued by the receiver at the first registration; null in a preview before the first registration.</summary>
@@ -34,6 +39,45 @@ public sealed record UsageReport
     public required IReadOnlyList<UsageReportBucket> Buckets { get; init; }
     /// <summary>The result of the client's own chain check before sending.</summary>
     public required UsageChainInfo Chain { get; init; }
+    /// <summary>Schema 2: aggregated feature usage since the previous report that carried it (absent in schema 1).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public UsageFeatures? Features { get; init; }
+}
+
+/// <summary>
+/// Aggregated feature usage of a period (schema 2): how often allow-listed pages, features, MCP tools, API areas and CLI commands were used,
+/// plus a few settings as kinds and ranges. Counts only: no click positions, no session recording, no times of single uses, no page
+/// addresses with ids, no names.
+/// </summary>
+public sealed record UsageFeatures
+{
+    /// <summary>Start of the counting period (UTC, ISO 8601, seconds): the end of the previous period, or when counting started.</summary>
+    public required string From { get; init; }
+    /// <summary>End of the counting period (UTC): when the counts were taken for this report.</summary>
+    public required string To { get; init; }
+    /// <summary>
+    /// <c>category:name</c> → uses in the period, keys from the allow-list <c>ContextIndex.Core/Usage/feature-usage-keys.json</c> in ordinal
+    /// order, zero counts omitted: <c>page:</c> route templates, <c>feature:</c> features, <c>mcp:</c> built-in MCP tools, <c>api:</c> HTTP API
+    /// route groups, <c>cli:</c> CLI commands, <c>error:</c> kinds of errors shown in the UI, <c>theme:</c> and <c>language:</c> interactive
+    /// sessions by theme and UI language.
+    /// </summary>
+    public required IReadOnlyDictionary<string, long> Counts { get; init; }
+    public required UsageFeatureSettings Settings { get; init; }
+}
+
+/// <summary>Settings of the installation as kinds and ranges (taken when the period ends).</summary>
+public sealed record UsageFeatureSettings
+{
+    /// <summary>Sign-in through an external identity provider (OIDC) is on.</summary>
+    public bool Sso { get; init; }
+    /// <summary>Kinds of configured notification channels: <c>email</c>, <c>telegram</c>, <c>webhook-generic</c>, <c>webhook-teams</c>, <c>webhook-slack</c>, <c>webhook-discord</c>.</summary>
+    public required IReadOnlyList<string> NotificationChannels { get; init; }
+    /// <summary>Number of projects as a range: <c>0</c>, <c>1</c>, <c>2-5</c>, <c>6-20</c>, <c>21-100</c>, <c>101-500</c>, <c>501+</c>.</summary>
+    public required string Projects { get; init; }
+    /// <summary>Number of user accounts as a range.</summary>
+    public required string Users { get; init; }
+    /// <summary>Number of approved plugins as a range (no names).</summary>
+    public required string Plugins { get; init; }
 }
 
 /// <summary>Software and hardware classes of the installation. No exact model strings (GPU or CPU names could fingerprint a machine).</summary>

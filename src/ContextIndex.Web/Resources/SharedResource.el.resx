@@ -207,8 +207,8 @@
   <data name="ActiveFilters" xml:space="preserve"><value>Ενεργά φίλτρα</value></data>
   <data name="SizeUnknown" xml:space="preserve"><value>Το μέγεθος δεν αναφέρεται από αυτόν τον πάροχο</value></data>
   <data name="DatabaseSize" xml:space="preserve"><value>Μέγεθος βάσης δεδομένων {0}</value></data>
-  <data name="SetupNextSteps" xml:space="preserve"><value>Στη συνέχεια: συνδεθείτε, προσθέστε ένα έργο με τους φακέλους κώδικα και τεκμηρίωσής του και, έπειτα, συνδέστε τον πράκτορα προγραμματισμού σας.</value></data>
-  <data name="SetupStep" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 1 από 2</value></data>
+  <data name="SetupNextSteps" xml:space="preserve"><value>Στη συνέχεια: αποθηκεύστε τους κωδικούς ανάκτησης του λογαριασμού, ρυθμίστε προαιρετικά το email και, έπειτα, προσθέστε ένα έργο με τους φακέλους κώδικα και τεκμηρίωσής του και συνδέστε τον πράκτορα προγραμματισμού σας.</value></data>
+  <data name="SetupStep" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 1 από 3</value></data>
   <data name="AgoDays" xml:space="preserve"><value>πριν από {0} ημ.</value></data>
   <data name="AgoHours" xml:space="preserve"><value>πριν από {0} ώρ.</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>πριν από {0} λεπ.</value></data>
@@ -416,7 +416,7 @@
   <data name="SetupTitle" xml:space="preserve"><value>Καλώς ορίσατε στο ContextIndex</value></data>
   <data name="SetupIntro" xml:space="preserve"><value>Δημιουργήστε τον πρώτο λογαριασμό διαχειριστή. Ο κωδικός πρόσβασης πρέπει να έχει τουλάχιστον 12 χαρακτήρες.</value></data>
   <data name="SetupToken" xml:space="preserve"><value>Token ρύθμισης</value></data>
-  <data name="SetupTokenHint" xml:space="preserve"><value>Η ρύθμιση από άλλον υπολογιστή απαιτεί το token μίας χρήσης που εμφανίζεται στο αρχείο καταγραφής του διακομιστή.</value></data>
+  <data name="SetupTokenHint" xml:space="preserve"><value>Το token ρύθμισης από την κονσόλα ή το αρχείο καταγραφής του διακομιστή (δείτε «Token ρύθμισης» παραπάνω).</value></data>
   <data name="SetupTokenInvalid" xml:space="preserve"><value>Το token ρύθμισης δεν είναι έγκυρο.</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>Οι κωδικοί πρόσβασης δεν ταιριάζουν.</value></data>
   <data name="UserNameInvalid" xml:space="preserve"><value>Εισαγάγετε όνομα χρήστη (έως 64 χαρακτήρες).</value></data>
@@ -4763,6 +4763,16 @@
   <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Ανανέωση προεπισκόπησης</value></data>
   <data name="UsageStatsOpen" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Ανώνυμες μετρήσεις που βοηθούν να βελτιωθεί το ContextIndex: δείτε ακριβώς τι αποστέλλεται, στείλτε τώρα ή απενεργοποιήστε.</value></data>
+  <data name="UsageStatsFeatureUsage" xml:space="preserve"><value>Συμπερίληψη χρήσης λειτουργιών</value></data>
+  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>Μετρά πόσο συχνά χρησιμοποιούνται σελίδες, λειτουργίες, εργαλεία MCP, περιοχές του API και εντολές CLI. Όταν είναι απενεργοποιημένο, τα βασικά στατιστικά συνεχίζονται και οι μετρήσεις λειτουργιών διαγράφονται αμέσως.</value></data>
+  <data name="UsageStatsFeatureUsageSetupHint" xml:space="preserve"><value>Συνιστάται. Μετρά ποιες σελίδες και λειτουργίες χρησιμοποιούνται· χωρίς κλικ και χωρίς περιεχόμενο. Ισχύει μόνο όταν τα στατιστικά χρήσης κοινοποιούνται.</value></data>
+  <data name="UsageStatsFeatureRefused" xml:space="preserve"><value>Ο παραλήπτης δεν δέχεται ακόμη τη χρήση λειτουργιών: οι αναφορές στέλνονται χωρίς αυτήν έως τις {0}.</value></data>
+  <data name="UsageStatsFeatureUsageSince" xml:space="preserve"><value>Χρήση λειτουργιών μετρημένη από</value></data>
+  <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>Δεν περιλαμβάνεται</value></data>
+  <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>Η χρήση λειτουργιών περιλαμβάνεται.</value></data>
+  <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>Η χρήση λειτουργιών δεν περιλαμβάνεται πλέον· οι μετρήσεις της διαγράφηκαν.</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>Με τη χρήση λειτουργιών: πόσο συχνά χρησιμοποιήθηκε κάθε σελίδα (ως μοτίβο διεύθυνσης, χωρίς αναγνωριστικά), λειτουργία (αναζήτηση ανά λειτουργία, συνομιλία AI με τοπικό ή απομακρυσμένο μοντέλο, εξερευνητές, ανάλυση επιπτώσεων, αναφορές, εξαγωγή PDF, εκτελέσεις ευρετηρίασης ανά έναυσμα), εργαλείο MCP, περιοχή του HTTP API και εντολή CLI, τα είδη των σφαλμάτων που εμφανίστηκαν, το θέμα και η γλώσσα των συνεδριών, καθώς και ρυθμίσεις ως είδη και εύρη (SSO ενεργό ή όχι, είδη καναλιών ειδοποιήσεων, αριθμοί έργων, χρηστών και πρόσθετων).</value></data>
+  <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>Καμία παρακολούθηση κλικ: καμία θέση κλικ, καμία καταγραφή συνεδριών, καμία ώρα μεμονωμένων ενεργειών, καμία διεύθυνση με αναγνωριστικά.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>Ξεκλείδωμα</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>Ξεκλείδωμα του {0}</value></data>
@@ -5077,4 +5087,113 @@
   <data name="LogsDeleteSecondOlder" xml:space="preserve"><value>Να διαγραφούν πράγματι όλα τα αρχεία καταγραφής των ημερών πριν από {0};</value></data>
   <data name="LogsDeleteSecondAll" xml:space="preserve"><value>Να διαγραφούν πράγματι όλα τα αρχεία αυτής της καταγραφής;</value></data>
   <data name="LogsDeleted" xml:space="preserve"><value>Διαγράφηκαν {0} αρχεία με {1} καταχωρίσεις.</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 2 από 3</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 3 από 3 (προαιρετικό)</value></data>
+  <data name="SetupTokenWhere" xml:space="preserve"><value>Κάθε αρχική ρύθμιση χρειάζεται το token ρύθμισης μίας χρήσης. Δεν εμφανίζεται ποτέ σε αυτή τη σελίδα. Θα το βρείτε:</value></data>
+  <data name="SetupTokenConsole" xml:space="preserve"><value>στο παράθυρο κονσόλας ή στο τερματικό που ξεκίνησε το ContextIndex (ένα πλαίσιο)·</value></data>
+  <data name="SetupTokenLog" xml:space="preserve"><value>στο αρχείο καταγραφής της υπηρεσίας:</value></data>
+  <data name="SetupTokenEventViewer" xml:space="preserve"><value>Πρόγραμμα προβολής συμβάντων των Windows → Εφαρμογή → ContextIndex</value></data>
+  <data name="SetupTokenCli" xml:space="preserve"><value>ή εκδώστε ένα νέο στον διακομιστή:</value></data>
+  <data name="SetupTokenValidUntil" xml:space="preserve"><value>Το τρέχον token ισχύει έως τις {0}.</value></data>
+  <data name="SetupTokenExpiredNotice" xml:space="preserve"><value>Το token ρύθμισης έληξε. Ζητήστε νέο: εμφανίζεται στην κονσόλα και στο αρχείο καταγραφής.</value></data>
+  <data name="SetupTokenMissingNotice" xml:space="preserve"><value>Δεν υπάρχει ενεργό token ρύθμισης. Ζητήστε ένα: εμφανίζεται στην κονσόλα και στο αρχείο καταγραφής.</value></data>
+  <data name="SetupTokenIssued" xml:space="preserve"><value>Εκδόθηκε νέο token ρύθμισης. Δείτε την κονσόλα ή το αρχείο καταγραφής του διακομιστή· το προηγούμενο δεν ισχύει πλέον.</value></data>
+  <data name="SetupTokenWait" xml:space="preserve"><value>Εκδόθηκε token πριν από λιγότερο από ένα λεπτό. Περιμένετε λίγο πριν ζητήσετε άλλο.</value></data>
+  <data name="SetupTokenRequest" xml:space="preserve"><value>Αίτηση νέου token</value></data>
+  <data name="SetupTokenExpired" xml:space="preserve"><value>Το token ρύθμισης έληξε. Ζητήστε νέο και εισαγάγετέ το.</value></data>
+  <data name="RecoveryCodesTitle" xml:space="preserve"><value>Κωδικοί ανάκτησης</value></data>
+  <data name="RecoveryCodesIntro" xml:space="preserve"><value>Αποθηκεύστε αυτούς τους 10 κωδικούς ανάκτησης πριν συνεχίσετε. Εμφανίζονται μόνο τώρα.</value></data>
+  <data name="RecoveryCodesIntroSetup" xml:space="preserve"><value>Ο λογαριασμός διαχειριστή είναι έτοιμος. Αποθηκεύστε τους 10 κωδικούς ανάκτησής του πριν συνεχίσετε: εμφανίζονται μόνο τώρα.</value></data>
+  <data name="RecoveryCodesExplanation" xml:space="preserve"><value>Αν ξεχάσετε τον κωδικό πρόσβασης, μπορείτε να τον επαναφέρετε μόνο με έναν από αυτούς τους κωδικούς (ο καθένας ισχύει μία φορά), μέσω διαχειριστή ή στον διακομιστή με την εντολή 'contextindex reset-password'. Σύνδεσμος επαναφοράς μέσω email υπάρχει μόνο όταν έχει ρυθμιστεί email (SMTP).</value></data>
+  <data name="RecoveryCodesSavedCheck" xml:space="preserve"><value>Έχω αποθηκεύσει τους κωδικούς ανάκτησής μου</value></data>
+  <data name="RecoveryCodesSignOutHint" xml:space="preserve"><value>Όχι τώρα;</value></data>
+  <data name="RecoveryCodesConfirmRequired" xml:space="preserve"><value>Επιβεβαιώστε ότι αποθηκεύσατε τους κωδικούς. Δημιουργήθηκαν νέοι κωδικοί· αποθηκεύστε αυτούς.</value></data>
+  <data name="RecoveryCodesOutdated" xml:space="preserve"><value>Αυτοί οι κωδικοί αντικαταστάθηκαν (για παράδειγμα σε άλλη καρτέλα). Αποθηκεύστε αντί γι' αυτούς αυτούς τους νέους κωδικούς· οι προηγούμενοι δεν λειτουργούν.</value></data>
+  <data name="RecoveryCodesAlreadySaved" xml:space="preserve"><value>Οι κωδικοί ανάκτησής σας έχουν αποθηκευτεί. Αχρησιμοποίητοι κωδικοί: {0}.</value></data>
+  <data name="RecoveryCodesRegenerateInProfile" xml:space="preserve"><value>Μπορείτε να δημιουργήσετε νέο σύνολο οποιαδήποτε στιγμή στο προφίλ σας.</value></data>
+  <data name="RecoveryCodesPrintTitle" xml:space="preserve"><value>Κωδικοί ανάκτησης ContextIndex · {0}</value></data>
+  <data name="RecoveryCodesDownload" xml:space="preserve"><value>Λήψη (.txt)</value></data>
+  <data name="RecoveryCodesPrint" xml:space="preserve"><value>Εκτύπωση</value></data>
+  <data name="RecoveryCodesDownloaded" xml:space="preserve"><value>Το αρχείο με τους κωδικούς λήφθηκε.</value></data>
+  <data name="RecoveryCodesFileTitle" xml:space="preserve"><value>Κωδικοί ανάκτησης ContextIndex</value></data>
+  <data name="RecoveryCodesFileAccount" xml:space="preserve"><value>Λογαριασμός: {0}</value></data>
+  <data name="RecoveryCodesFileCreated" xml:space="preserve"><value>Δημιουργήθηκαν: {0}</value></data>
+  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Κάθε κωδικός ισχύει μία φορά. Ξεχάσατε τον κωδικό πρόσβασης; Στη σελίδα σύνδεσης επιλέξτε «Χρήση κωδικού ανάκτησης» και εισαγάγετε το όνομα χρήστη, έναν κωδικό και νέο κωδικό πρόσβασης. Φυλάξτε αυτούς τους κωδικούς χωριστά από τον κωδικό πρόσβασης.</value></data>
+  <data name="PasswordChangedSignIn" xml:space="preserve"><value>Ο κωδικός πρόσβασής σας άλλαξε και όλες οι συνεδρίες τερματίστηκαν. Συνδεθείτε με τον νέο κωδικό πρόσβασης.</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Ξεχάσατε τον κωδικό πρόσβασης;</value></data>
+  <data name="UseRecoveryCode" xml:space="preserve"><value>Χρήση κωδικού ανάκτησης</value></data>
+  <data name="RecoverTitle" xml:space="preserve"><value>Επαναφορά κωδικού πρόσβασης με κωδικό ανάκτησης</value></data>
+  <data name="RecoverIntro" xml:space="preserve"><value>Εισαγάγετε το όνομα χρήστη, έναν από τους κωδικούς ανάκτησης και νέο κωδικό πρόσβασης. Κάθε κωδικός ισχύει μία φορά.</value></data>
+  <data name="RecoveryCode" xml:space="preserve"><value>Κωδικός ανάκτησης</value></data>
+  <data name="RecoveryCodeHint" xml:space="preserve"><value>10 χαρακτήρες, για παράδειγμα abcde-fgh23 (κεφαλαία και παύλες δεν έχουν σημασία).</value></data>
+  <data name="SetNewPassword" xml:space="preserve"><value>Ορισμός νέου κωδικού πρόσβασης</value></data>
+  <data name="RecoverSessionsEnd" xml:space="preserve"><value>Ο ορισμός νέου κωδικού πρόσβασης σας αποσυνδέει από όλες τις συσκευές και άρει ένα κλείδωμα.</value></data>
+  <data name="RecoverExternalHint" xml:space="preserve"><value>Οι λογαριασμοί που συνδέονται με {0} επαναφέρουν τον κωδικό πρόσβασης στον πάροχο ταυτότητας.</value></data>
+  <data name="RecoverNoCodes" xml:space="preserve"><value>Δεν έχετε άλλους κωδικούς; Ένας διαχειριστής μπορεί να επαναφέρει τον κωδικό πρόσβασης, ή εκτελέστε 'contextindex reset-password' στον διακομιστή.</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Επιστροφή στη σύνδεση</value></data>
+  <data name="RecoverInvalid" xml:space="preserve"><value>Το όνομα χρήστη ή ο κωδικός ανάκτησης δεν είναι έγκυρος ή ο κωδικός έχει ήδη χρησιμοποιηθεί.</value></data>
+  <data name="RecoverExternalAccount" xml:space="preserve"><value>Αυτός ο λογαριασμός συνδέεται μέσω παρόχου ταυτότητας: επαναφέρετε τον κωδικό πρόσβασης στον πάροχο ταυτότητάς σας.</value></data>
+  <data name="RecoverThrottled" xml:space="preserve"><value>Πάρα πολλές προσπάθειες για αυτόν τον λογαριασμό. Δοκιμάστε ξανά σε 15 λεπτά.</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Επαναφορά κωδικού πρόσβασης μέσω email</value></data>
+  <data name="ForgotPasswordIntro" xml:space="preserve"><value>Εισαγάγετε το όνομα χρήστη ή τη διεύθυνση email σας. Θα λάβετε σύνδεσμο για να επιλέξετε νέο κωδικό πρόσβασης.</value></data>
+  <data name="UserNameOrEmail" xml:space="preserve"><value>Όνομα χρήστη ή διεύθυνση email</value></data>
+  <data name="SendResetLink" xml:space="preserve"><value>Αποστολή συνδέσμου</value></data>
+  <data name="ForgotPasswordLocalOnly" xml:space="preserve"><value>Σύνδεσμο λαμβάνουν μόνο οι τοπικοί λογαριασμοί με διεύθυνση email. Οι λογαριασμοί παρόχου ταυτότητας επαναφέρουν τον κωδικό εκεί.</value></data>
+  <data name="ForgotPasswordSent" xml:space="preserve"><value>Αν υπάρχει λογαριασμός για αυτό το όνομα ή τη διεύθυνση, στείλαμε σύνδεσμο στη διεύθυνση email του.</value></data>
+  <data name="ForgotPasswordSentHint" xml:space="preserve"><value>Ο σύνδεσμος ισχύει 30 λεπτά και λειτουργεί μία φορά. Δεν ήρθε τίποτα; Ελέγξτε τον φάκελο ανεπιθύμητων ή χρησιμοποιήστε κωδικό ανάκτησης.</value></data>
+  <data name="ForgotPasswordUnavailable" xml:space="preserve"><value>Η επαναφορά μέσω email δεν είναι διαθέσιμη σε αυτόν τον διακομιστή. Χρησιμοποιήστε κωδικό ανάκτησης ή ζητήστε από διαχειριστή να επαναφέρει τον κωδικό σας.</value></data>
+  <data name="ResetPasswordTitle" xml:space="preserve"><value>Επιλογή νέου κωδικού πρόσβασης</value></data>
+  <data name="ResetPasswordIntro" xml:space="preserve"><value>Εισαγάγετε τον νέο κωδικό πρόσβασης δύο φορές. Ισχύουν οι κανόνες κωδικών πρόσβασης.</value></data>
+  <data name="ResetLinkInvalid" xml:space="preserve"><value>Αυτός ο σύνδεσμος δεν είναι έγκυρος, έχει ήδη χρησιμοποιηθεί ή έχει λήξει (οι σύνδεσμοι ισχύουν 30 λεπτά).</value></data>
+  <data name="RequestNewLink" xml:space="preserve"><value>Αίτηση νέου συνδέσμου</value></data>
+  <data name="SetupEmailTitle" xml:space="preserve"><value>Email (προαιρετικό)</value></data>
+  <data name="SetupEmailIntro" xml:space="preserve"><value>Με διακομιστή SMTP το ContextIndex στέλνει ειδοποιήσεις μέσω email και οι χρήστες μπορούν να επαναφέρουν ξεχασμένο κωδικό πρόσβασης με σύνδεσμο («Ξεχάσατε τον κωδικό πρόσβασης;» στη σελίδα σύνδεσης). Χωρίς αυτόν, οι κωδικοί ανάκτησης εξακολουθούν να λειτουργούν.</value></data>
+  <data name="SetupEmailPasswordHint" xml:space="preserve"><value>Δεν εμφανίζεται ξανά. Αφήστε το κενό για να διατηρηθεί ένας αποθηκευμένος κωδικός.</value></data>
+  <data name="SetupEmailYourAddress" xml:space="preserve"><value>Η διεύθυνση email σας</value></data>
+  <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>Λαμβάνει το δοκιμαστικό μήνυμα και αποθηκεύεται στον λογαριασμό σας (ειδοποιήσεις, επαναφορά κωδικού).</value></data>
+  <data name="SetupEmailTest" xml:space="preserve"><value>Αποθήκευση και αποστολή δοκιμαστικού μηνύματος</value></data>
+  <data name="SetupEmailSkip" xml:space="preserve"><value>Παράλειψη προς το παρόν</value></data>
+  <data name="SetupEmailLater" xml:space="preserve"><value>Μπορείτε να ρυθμίσετε το email οποιαδήποτε στιγμή αργότερα:</value></data>
+  <data name="SetupEmailLaterLink" xml:space="preserve"><value>Διαχείριση → Ειδοποιήσεις → Κανάλια → Email</value></data>
+  <data name="SetupEmailSuccess" xml:space="preserve"><value>Το δοκιμαστικό μήνυμα στάλθηκε στο {0}. Το email λειτουργεί: οι ειδοποιήσεις και το «Ξεχάσατε τον κωδικό πρόσβασης;» είναι διαθέσιμα.</value></data>
+  <data name="SetupEmailFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποστολή του δοκιμαστικού μηνύματος: {0}</value></data>
+  <data name="SetupEmailContinue" xml:space="preserve"><value>Συνέχεια στο ContextIndex</value></data>
+  <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>Κωδικοί μίας χρήσης για επαναφορά ξεχασμένου κωδικού πρόσβασης χωρίς email.</value></data>
+  <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>Ο λογαριασμός σας συνδέεται μέσω παρόχου ταυτότητας. Επαναφέρετε εκεί έναν ξεχασμένο κωδικό· οι κωδικοί ανάκτησης δεν χρησιμοποιούνται.</value></data>
+  <data name="RecoveryCodesLeft" xml:space="preserve"><value>Αχρησιμοποίητοι κωδικοί ανάκτησης: {0} από 10.</value></data>
+  <data name="RecoveryCodesLow" xml:space="preserve"><value>Απομένουν λίγοι κωδικοί ανάκτησης. Δημιουργήστε τώρα νέο σύνολο για να μη χάσετε την πρόσβαση.</value></data>
+  <data name="RecoveryCodesRegenerateHint" xml:space="preserve"><value>Ένα νέο σύνολο αντικαθιστά όλους τους τρέχοντες κωδικούς: οι παλιοί παύουν να λειτουργούν.</value></data>
+  <data name="RecoveryCodesRegenerate" xml:space="preserve"><value>Δημιουργία νέων κωδικών ανάκτησης</value></data>
+  <data name="RecoveryCodesNewShownOnce" xml:space="preserve"><value>Δημιουργήθηκαν νέοι κωδικοί ανάκτησης· οι προηγούμενοι δεν λειτουργούν πλέον. Αποθηκεύστε τους τώρα: εμφανίζονται μόνο μία φορά.</value></data>
+  <data name="RecoveryCodesDone" xml:space="preserve"><value>Τους αποθήκευσα</value></data>
+  <data name="EmailResetUnavailableAdmin" xml:space="preserve"><value>Η επαναφορά μέσω email δεν είναι διαθέσιμη: το email (SMTP) δεν έχει ρυθμιστεί, η τελευταία δοκιμή απέτυχε ή η επαναφορά είναι απενεργοποιημένη. Οι χρήστες μπορούν ακόμη να χρησιμοποιούν κωδικούς ανάκτησης.</value></data>
+  <data name="EmailResetSmtpSettings" xml:space="preserve"><value>Ρυθμίσεις email</value></data>
+  <data name="RecoveryCodesPending" xml:space="preserve"><value>Κωδικοί σε αναμονή</value></data>
+  <data name="RecoveryCodesPendingHint" xml:space="preserve"><value>Ο χρήστης αποθηκεύει νέο σύνολο κωδικών ανάκτησης στην επόμενη σύνδεση.</value></data>
+  <data name="RecoveryCodesFew" xml:space="preserve"><value>Απομένουν {0} κωδικοί</value></data>
+  <data name="RegenerateRecoveryCodes" xml:space="preserve"><value>Αναδημιουργία κωδικών ανάκτησης</value></data>
+  <data name="RegenerateRecoveryCodesFor" xml:space="preserve"><value>Αναδημιουργία κωδικών ανάκτησης του {0}</value></data>
+  <data name="RegenerateRecoveryCodesConfirm" xml:space="preserve"><value>Οι τρέχοντες κωδικοί ανάκτησης του {0} παύουν αμέσως να λειτουργούν. Ο {0} βλέπει και αποθηκεύει νέο σύνολο στην επόμενη σύνδεση.</value></data>
+  <data name="RecoveryCodesRegenerated" xml:space="preserve"><value>Οι κωδικοί ανάκτησης του {0} ακυρώθηκαν· οι νέοι εμφανίζονται στην επόμενη σύνδεση.</value></data>
+  <data name="NtfEmailPasswordReset" xml:space="preserve"><value>Επαναφορά κωδικού πρόσβασης μέσω email</value></data>
+  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>Το «Ξεχάσατε τον κωδικό πρόσβασης;» στη σελίδα σύνδεσης στέλνει σύνδεσμο στους τοπικούς λογαριασμούς με διεύθυνση email. Προσφέρεται μόνο μετά από επιτυχές δοκιμαστικό μήνυμα με τις τρέχουσες ρυθμίσεις.</value></data>
+  <data name="Svc_WrongCurrentPassword" xml:space="preserve"><value>Ο τρέχων κωδικός πρόσβασης δεν είναι σωστός.</value></data>
+  <data name="Svc_RecoveryCodesLocalOnly" xml:space="preserve"><value>Οι κωδικοί ανάκτησης είναι διαθέσιμοι μόνο για τοπικούς λογαριασμούς· οι λογαριασμοί παρόχου ταυτότητας επαναφέρουν τον κωδικό τους εκεί.</value></data>
+  <data name="MailSentBy" xml:space="preserve"><value>Στάλθηκε από το ContextIndex στο {0}</value></data>
+  <data name="MailLinkFallback" xml:space="preserve"><value>Αν το κουμπί δεν λειτουργεί, αντιγράψτε αυτή τη διεύθυνση στο πρόγραμμα περιήγησης:</value></data>
+  <data name="MailTestReason" xml:space="preserve"><value>Λαμβάνετε αυτό το μήνυμα επειδή ένας διαχειριστής έστειλε δοκιμαστικό μήνυμα σε αυτή τη διεύθυνση.</value></data>
+  <data name="MailResetSubject" xml:space="preserve"><value>Επαναφέρετε τον κωδικό πρόσβασης του ContextIndex</value></data>
+  <data name="MailResetTitle" xml:space="preserve"><value>Επαναφέρετε τον κωδικό πρόσβασης</value></data>
+  <data name="MailResetEyebrow" xml:space="preserve"><value>Ασφάλεια λογαριασμού</value></data>
+  <data name="MailResetPreheader" xml:space="preserve"><value>Επιλέξτε νέο κωδικό πρόσβασης. Ο σύνδεσμος ισχύει 30 λεπτά.</value></data>
+  <data name="MailResetGreeting" xml:space="preserve"><value>Γεια σας {0},</value></data>
+  <data name="MailResetBody" xml:space="preserve"><value>Κάποιος ζήτησε επαναφορά του κωδικού πρόσβασης του λογαριασμού σας στο ContextIndex. Επιλέξτε νέο κωδικό με το παρακάτω κουμπί.</value></data>
+  <data name="MailResetAccount" xml:space="preserve"><value>Λογαριασμός</value></data>
+  <data name="MailResetValidFor" xml:space="preserve"><value>Ο σύνδεσμος ισχύει για</value></data>
+  <data name="MailResetMinutes" xml:space="preserve"><value>{0} λεπτά, μία φορά</value></data>
+  <data name="MailResetButton" xml:space="preserve"><value>Επιλογή νέου κωδικού πρόσβασης</value></data>
+  <data name="MailResetNote" xml:space="preserve"><value>Ο ορισμός νέου κωδικού σας αποσυνδέει από όλες τις συσκευές. Αν δεν το ζητήσατε, αγνοήστε αυτό το email: ο κωδικός σας μένει ως έχει.</value></data>
+  <data name="MailResetReason" xml:space="preserve"><value>Λαμβάνετε αυτό το email επειδή ζητήθηκε επαναφορά κωδικού πρόσβασης για τον λογαριασμό σας. Τα email ασφαλείας δεν μπορούν να απενεργοποιηθούν.</value></data>
+  <data name="SetupTokenAccepted" xml:space="preserve"><value>Το token ρύθμισης έγινε δεκτό σε αυτό το πρόγραμμα περιήγησης: μπορείτε να αφήσετε το πεδίο κενό.</value></data>
+  <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Επιβεβαίωση με τον κωδικό πρόσβασής σας</value></data>
 </root>

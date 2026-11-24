@@ -45,6 +45,17 @@ public sealed class ContextIndexOptions
     public ContextIndex.Modules.Notifications.NotificationOptions Notifications { get; set; } = new();
     /// <summary>Anonymous usage statistics (<c>ContextIndex:UsageStatistics</c>): the receiver and retention. On or off is the administrator's setting.</summary>
     public UsageStatistics.UsageStatisticsOptions UsageStatistics { get; set; } = new();
+    /// <summary>First-run setup (<c>ContextIndex:Setup</c>, docs/SECURITY.md#first-run-setup).</summary>
+    public SetupOptions Setup { get; set; } = new();
+}
+
+public sealed class SetupOptions
+{
+    /// <summary>How long a first-run setup token is valid (default 30 minutes; 1 minute to 24 hours).</summary>
+    public TimeSpan TokenLifetime { get; set; } = TimeSpan.FromMinutes(30);
+
+    public TimeSpan EffectiveTokenLifetime => TokenLifetime < TimeSpan.FromMinutes(1) || TokenLifetime > TimeSpan.FromHours(24)
+        ? TimeSpan.FromMinutes(30) : TokenLifetime;
 }
 
 public sealed class GitOptions

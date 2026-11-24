@@ -54,7 +54,7 @@ public sealed class SetupDatabaseResults(TimeProvider? timeProvider = null)
 
 /// <summary>
 /// The database step of the first-run setup (<c>/account/setup</c>): only while no user exists, antiforgery-protected forms,
-/// the setup token for remote requests and the sign-in rate limit, like the administrator form. Choosing another database
+/// the setup token and the sign-in rate limit, like the administrator form. Choosing another database
 /// saves the selection and restarts the host in the same process (<see cref="HostRestart"/>); the page waits for the new host.
 /// </summary>
 public static class SetupDatabaseStep
@@ -65,13 +65,16 @@ public static class SetupDatabaseStep
 
     public static void MapSetupDatabaseEndpoints(this RouteGroupBuilder account)
     {
-        account.MapPost("/setup/database", async (HttpContext http, SetupService setup, SetupToken token, FirstRunDatabaseSetup databases,
-            SetupDatabaseResults results, HostRestart restart, ContextIndexOptions options, [FromForm] string? intent, [FromForm] string? host, [FromForm] string? port,
+        account.MapPost("/setup/database", async (HttpContext http, SetupService setup, ISetupTokenStore tokens, FirstRunDatabaseSetup databases,
+            SetupDatabaseResults results, HostRestart restart, ContextIndexOptions options, Core.Auditing.IAuditLog audit, [FromForm] string? intent, [FromForm] string? host, [FromForm] string? port,
             [FromForm] string? username, [FromForm] string? password, [FromForm] string? databaseName, [FromForm] string? sslMode,
             [FromForm] string? setupToken) =>
         {
             if (!await setup.IsSetupRequiredAsync()) return Results.LocalRedirect("/account/login");
-            if (!AccountEndpoints.SetupTokenNotRequired(http, options) && !token.Matches(setupToken)) return Results.Redirect("/account/setup?error=token");
+            var candidate = SetupTokenProof.Candidate(http, setupToken);
+            if (await AccountEndpoints.RejectSetupTokenAsync(tokens.Verify(candidate), audit, "database step") is { } tokenError)
+                return Results.Redirect("/account/setup?error=" + tokenError);
+            SetupTokenProof.Remember(http, candidate!);
             if (databases.LockedByConfiguration) return Results.LocalRedirect("/account/setup");
             if (intent == IntentSqlite)
             {

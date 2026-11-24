@@ -58,9 +58,9 @@ public sealed class OtlpLogForwarder : ILoggerProvider
                     attributes.Add(new(key, value switch
                     {
                         null => null,
-                        string s => LogRedactor.Redact(s),
+                        string s => LogRedactor.RedactValue(key, s),
                         bool or int or long or double or float or decimal or short or byte or Guid or DateTime or DateTimeOffset or TimeSpan => value,
-                        _ => LogRedactor.Redact(value.ToString()),
+                        _ => LogRedactor.RedactValue(key, value.ToString()),
                     }));
                 }
             }

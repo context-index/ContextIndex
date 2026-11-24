@@ -22,29 +22,29 @@ flowchart LR
     subgraph test ["Stage test (automatic)"]
         direction TB
         plan["plan: version, commit, branch,<br/>CHANGELOG section"]
-        build["CI on the commit · archives (4 RIDs)<br/>SDK package · CLI tool packages · SBOMs<br/>multi-arch image: build, check, Trivy"]
+        build["CI on the commit · archives (4 RIDs)<br/>SDK package · CLI tool packages · SBOMs<br/>SHA256SUMS.txt + keyless signature<br/>multi-arch image: build, check, Trivy"]
         plan --> build
     end
     subgraph pre ["Stage prerelease (approval)"]
-        prerel["tag v0.9.0-beta.2 · image :0.9.0-beta.2<br/>attestations · signature · GitHub prerelease"]
+        prerel["tag v0.9.0-beta.2 · image :0.9.0-beta.2<br/>attestations · image signature · GitHub prerelease"]
     end
     start --> test -->|Approve| pre
     promote(["Run workflow<br/>action: promote<br/>version v0.9.0-beta.2"])
     subgraph test2 ["Stage test (automatic)"]
         direction TB
         verify["plan (CHANGELOG [0.9.0] required)<br/>verify the published beta"]
-        rebuild["the beta's commit rebuilt as 0.9.0:<br/>CI · archives · SDK · CLI tool · SBOMs<br/>image: build, check, Trivy"]
+        rebuild["the beta's commit rebuilt as 0.9.0:<br/>CI · archives · SDK · CLI tool · SBOMs<br/>SHA256SUMS.txt + signature · image: build, check, Trivy"]
         verify --> rebuild
     end
     subgraph rel ["Stage release (approval)"]
-        stable["tag v0.9.0 on the SAME commit<br/>image :0.9.0 (+ :0.9 :latest when newest)<br/>attestations · signature · stable release"]
+        stable["tag v0.9.0 on the SAME commit<br/>image :0.9.0 (+ :0.9 :latest when newest)<br/>attestations · image signature · stable release"]
     end
     pre -.->|beta has proven itself| promote --> test2 -->|Approve| rel
 ```
 
 | Stage | Environment | Starts | Jobs (as shown in the run) | Permissions |
 |---|---|---|---|---|
-| test | `test` (no reviewers) | automatically | *Test · plan*, *Test · CI on the release commit* (the whole `ci.yml`), *Test · archive* win-x64 / linux-x64 / linux-arm64 / osx-arm64, *Test · plugin SDK package*, *Test · CLI .NET tool packages*, *Test · SBOMs*, *Test · container image*; a promotion also runs *Test · verify the beta* first | `contents: read` (verification also `packages: read`, `attestations: read`) |
+| test | `test` (no reviewers) | automatically | *Test · plan*, *Test · CI on the release commit* (the whole `ci.yml`), *Test · archive* win-x64 / linux-x64 / linux-arm64 / osx-arm64, *Test · plugin SDK package*, *Test · CLI .NET tool packages*, *Test · SBOMs*, *Test · SHA256SUMS.txt and its keyless signature*, *Test · container image*; a promotion also runs *Test · verify the beta* first | `contents: read` (verification also `packages: read`, `attestations: read`; the signing job `id-token: write` only, see [Security of the pipeline](#security-of-the-pipeline)) |
 | prerelease | `prerelease` (required reviewers) | after **Approve** | *Prerelease · tag, image X.Y.Z-PRE, GitHub prerelease* | `contents`, `packages`, `id-token`, `attestations: write` |
 | release | `release` (required reviewers) | after **Approve** in a separate *promote* run | *Release · tag vX.Y.Z on the beta's commit, image X.Y.Z, stable release* | `contents`, `packages`, `id-token`, `attestations: write` |
 
@@ -84,8 +84,12 @@ How a run is started:
 3. **Stage test runs on its own** (the longest part is the CI): the plan, the whole CI on that commit (all test suites on Windows, Linux x64
    and arm64, macOS; Docker and Compose; Aspire), the self-contained archives of all four platforms (each must report the version),
    the plugin SDK package, the CLI's .NET tool packages (checked, installed from the packages alone and run), SPDX SBOMs, the container image (linux/amd64 built, checked for version and non-root user and scanned by
-   Trivy - fixable High/Critical findings fail; linux/amd64 + linux/arm64 built into the build cache). The archives, the package and
-   the SBOMs are uploaded as run artifacts; these exact files are published later. Nothing leaves the run.
+   Trivy - fixable High/Critical findings fail; linux/amd64 + linux/arm64 built into the build cache). Then `SHA256SUMS.txt` is written
+   for every asset, checked to list exactly the complete release (`scripts/release/check-checksums.py`), signed keyless with cosign
+   (`SHA256SUMS.txt.sigstore.json`) and the signature verified right away
+   ([Checksums and signatures](#checksums-and-signatures)). The archives, the packages, the SBOMs, the checksum file and its signature
+   are uploaded as run artifacts; these exact files are published later. Nothing else leaves the run (the signature is recorded in
+   Sigstore's public transparency log).
 4. **Review.** The run's *Summary* shows the release plan (tag, commit, branch, dry run or not) and the exact release notes. The jobs,
    the Trivy table and the artifacts are there to look at.
 
@@ -96,11 +100,13 @@ How a run is started:
 
    > [Screenshot: "Review pending deployments" dialog with the environment prerelease checked]
 
-6. **Stage prerelease** creates the annotated tag `v0.9.0-beta.2` on the tested commit (or reuses a pushed one), computes
-   `SHA256SUMS`, attests the build provenance of every asset, builds and pushes the multi-arch image from the test stage's build cache
-   (same commit, same inputs) as `ghcr.io/<owner>/contextindex:0.9.0-beta.2` (never `latest`, never `0.9`), checks that the pushed
-   image reports the version and runs as non-root, attests and signs it (cosign, keyless), and publishes the GitHub **prerelease** (created as a draft, published when complete) with the notes, the highlights first. The
-   environment links to the release.
+6. **Stage prerelease** checks the assets against the signed `SHA256SUMS.txt` of the test stage again and verifies its signature,
+   attests the build provenance of every asset, creates the annotated tag `v0.9.0-beta.2` on the tested commit (or reuses a pushed one),
+   builds and pushes the multi-arch image from the test stage's build cache (same commit, same inputs) as
+   `ghcr.io/<owner>/contextindex:0.9.0-beta.2` (never `latest`, never `0.9`), checks that the pushed image reports the version and runs
+   as non-root, attests it, signs it by digest (cosign, keyless) and verifies that signature, and publishes the GitHub **prerelease**:
+   created as a draft, its attached assets downloaded again and checked against `SHA256SUMS.txt`, published only when they match, with
+   the notes (highlights first) and the verification commands. The environment links to the release.
 
 After a beta, `ContextIndexVersionPrefix` in `Directory.Build.props` stays (`0.9.0` covers `v0.9.0-beta.1` … `v0.9.0-rc.N` and `v0.9.0`;
 the plan warns when it does not match).
@@ -119,16 +125,18 @@ the plan warns when it does not match).
 
 3. **Stage test verifies the beta, then rebuilds and retests.** Preconditions: `v0.9.0-beta.2` exists and is a published GitHub
    prerelease; its commit is on the branch (an ancestor of `main` or `release/0.9`); `v0.9.0` does not exist (or, after a failed run,
-   already points at the same commit) and has no published release; the `## [0.9.0]` section exists; every asset of the beta matches its
-   `SHA256SUMS` and has a valid build-provenance attestation of this repository, and so has the image digest recorded in the beta's
-   release. Then the **beta's commit is built again with the version `0.9.0`** and tested exactly like a beta: the whole CI on that
-   commit, the archives of all four platforms (each must report `0.9.0`), the SDK package, the CLI tool packages, the SBOMs, and the image (version and
-   non-root checks, Trivy).
+   already points at the same commit) and has no published release; the `## [0.9.0]` section exists; the beta's assets are complete and
+   match its `SHA256SUMS.txt`, whose Sigstore signature is this pipeline's, every asset has a valid build-provenance attestation of
+   this repository, and the image digest recorded in the beta's release is signed by this pipeline and has its attestation too. Then
+   the **beta's commit is built again with the version `0.9.0`** and tested exactly like a beta: the whole CI on that commit,
+   the archives of all four platforms (each must report `0.9.0`), the SDK package, the CLI tool packages, the SBOMs, the signed
+   `SHA256SUMS.txt`, and the image (version and non-root checks, Trivy).
 4. **Approve** the deployment to **release** (as above).
 5. **Stage release** creates the tag `v0.9.0` on the **same commit** as the beta, publishes exactly the archives, packages and SBOMs
-   built and tested in this run (with `SHA256SUMS` and build-provenance attestations), pushes the image from this run's build cache as
-   `0.9.0`, plus `0.9` when it is the newest `0.9.x` and `latest` when it is the newest stable version, checks, attests and signs it,
-   and publishes the stable GitHub release. It becomes the repository's *Latest release* only when it is the newest stable version.
+   built and tested in this run (with the `SHA256SUMS.txt` and signature of this run's test stage, checked again, and build-provenance
+   attestations), pushes the image from this run's build cache as `0.9.0`, plus `0.9` when it is the newest `0.9.x` and `latest` when it
+   is the newest stable version, checks, attests, signs and verifies it, and publishes the stable GitHub release (draft first, attached
+   assets checked). It becomes the repository's *Latest release* only when it is the newest stable version.
 6. **Afterwards:** raise `ContextIndexVersionPrefix` to the next planned version (a pull request), for example `0.9.1` or `0.10.0`.
 
 ### What a promoted release contains
@@ -170,18 +178,27 @@ The workflow file and the release scripts used are those of the selected branch,
 | `latest` / `X.Y` / *Latest release* move only for the newest version (version order, not text order) | `plan.sh`, `github-release.sh` |
 | The CHANGELOG section is not empty and starts with `### Highlights` when it has highlights | `scripts/release/changelog-notes.sh` |
 | A published GitHub release is never changed; a draft of a failed run is replaced | `scripts/release/github-release.sh` |
-| Only a published beta whose assets and image carry this repository's checksums and build provenance is promoted | *Test · verify the beta* |
+| Only a published beta whose assets and image carry this repository's checksums, signatures and build provenance is promoted | *Test · verify the beta* |
+| `SHA256SUMS.txt` lists every asset with its SHA-256, nothing missing, nothing extra, and the release is complete (4 archives, SDK package, CLI tool packages, one SBOM each) | `scripts/release/check-checksums.py`: test stage, again in the publishing job, on the draft's attached assets before publishing (`github-release.sh`), and on the beta before a promotion |
+| `SHA256SUMS.txt` and the image (by digest) are signed keyless and verified in the same run with the identity users check; a broken signature fails the run before anything is published | `scripts/release/sigstore.sh`, *Test · SHA256SUMS.txt and its keyless signature*, the publishing jobs |
 | Every built program, package and image reports the release version | `build-artifact.sh`, the SDK, CLI tool and image jobs, the publish jobs |
 | The CLI tool packages are complete: pointer package plus one package per RID, tool settings, runner `dotnet`, that platform's native libraries only | `scripts/release/check-cli-tool-packages.py` |
 | One publication per tag at a time; runs of the same version wait for each other | workflow and job `concurrency` |
 
 `scripts/release/self-test.sh` (run by CI) tests these scripts, the promotion, release-notes and hotfix rules included, against a
-scratch Git repository and a stub of `gh`.
+scratch Git repository and a stub of `gh`: also the checksum check (a complete release folder passes; a changed, extra or missing asset,
+a missing or invalid signature bundle, an incomplete release and each malformed `SHA256SUMS.txt` fail), the signing identity (accepted
+and refused workflow refs), and that a draft whose attached assets differ from the signed ones is never published.
 
 ## Dry runs
 
 - On GitHub: *Run workflow* with **Dry run** checked runs the whole test stage (for a promotion: the plan, the verification of the
   beta when it is published, and the rebuild with the stable version) and stops. Until `RELEASE_PUBLISHING_ENABLED` is `true`, every run is a dry run.
+
+  | In a dry run | |
+  |---|---|
+  | **runs** | every build and test of the test stage; `SHA256SUMS.txt` and the completeness check; the keyless signature of `SHA256SUMS.txt` and its verification (also that a changed file fails). The checksum file and its bundle are run artifacts (`integrity`); the signature is recorded in Sigstore's public transparency log with the repository, workflow and ref, which is intended and contains no secret |
+  | **skipped** (they publish) | build-provenance attestations, the image push, the image signature and its verification, the tag, the GitHub release and the check of its attached assets |
 - Locally, nothing leaves the machine:
 
   ```bash
@@ -190,7 +207,9 @@ scratch Git repository and a stub of `gh`.
   scripts/release/plan.sh promote v0.9.0-beta.2 main            # needs the beta tag and a [0.9.0] section on main
   scripts/release/changelog-notes.sh Unreleased                 # or a version
   scripts/release/build-artifact.sh 1.2.3-local.1 <rid> dist    # any valid version
-  scripts/release/checksums.sh dist
+  scripts/release/checksums.sh dist                             # writes SHA256SUMS.txt
+  python3 scripts/release/check-checksums.py dist [--version 1.2.3-local.1]   # listed, matching, nothing extra (and complete)
+  scripts/release/sigstore.sh identity <owner>/<repo>           # the certificate identity the signatures are verified with
   dotnet pack src/ContextIndex.Cli -c Release -o dist -p:ContextIndexReleaseVersion=1.2.3-local.1   # CLI tool packages
   python3 scripts/release/check-cli-tool-packages.py dist 1.2.3-local.1
   scripts/release/self-test.sh
@@ -282,7 +301,8 @@ is done, every run of the Release pipeline stays a dry run.
        tags can no longer be changed. The pipeline uploads everything to a draft first, which this setting allows.
 
 No secrets are needed: GHCR, attestations and cosign use the workflow's `GITHUB_TOKEN` and its OIDC identity, and only the jobs of the
-protected stages get write permissions.
+protected stages get write permissions (plus `id-token: write` for the signing job of the test stage, which runs in the environment
+`test`).
 
 ### Environments `test`, `prerelease`, `release`
 
@@ -380,7 +400,13 @@ runners are fresh virtual machines that are discarded after every job.
   of this, and that write permissions exist only in `release.yml` jobs that run in the `prerelease` or `release` environment and only when publishing was decided.
 - **Credentials are scoped per job.** The top-level token is `contents: read`. Only the prerelease and release jobs get `contents`,
   `packages`, `id-token` and `attestations: write`; the GHCR login uses that job's `GITHUB_TOKEN`. Both jobs run in protected
-  environments. The release pipeline uses no stored secrets (the only secret, `PERSONAL_ACCESS_TOKEN`, belongs to
+  environments. One test-stage job, *Test · SHA256SUMS.txt and its keyless signature*, gets `id-token: write` and nothing else: the
+  OIDC token is all a keyless signature needs, and signing in the test stage lets a dry run sign and verify too. It runs in the
+  environment `test` (its deployment rules admit only `main`, `release/*` and `v*`), uses no stored secrets and publishes nothing; it
+  refuses to sign when the run's identity would not match the documented one. `scripts/ci/check-workflows.py` allows `id-token: write`
+  outside the protected environments only for such a job (no other write permission, environment `test`, no secrets, `cosign
+  sign-blob` and `cosign verify-blob`), and `scripts/ci/test-check-workflows.py` proves that each widening fails. The release pipeline
+  uses no stored secrets (the only secret, `PERSONAL_ACCESS_TOKEN`, belongs to
   the contributor agreement check below).
 - **No secrets in logs.** The token reaches tools only through `docker/login-action` (Docker config) and the `GH_TOKEN` variable, never
   on a command line; scripts do not trace (`set -x`); GitHub masks the token in all output. Inputs reach scripts as environment
@@ -417,8 +443,9 @@ unpinned or different action, second job, other file) fails. Updating the action
 | `ContextIndex.Plugins.Sdk.<version>.nupkg` | plugin SDK package (install from the file or a private feed; not on nuget.org) |
 | `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | the CLI as a .NET tool (command `contextindex`): a pointer package plus one framework-dependent package per RID (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) with only that platform's native libraries; `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ([DEPLOYMENT.md](DEPLOYMENT.md#cli-as-a-net-tool)); not on nuget.org |
 | `*.spdx.json` | SPDX 2.3 SBOM of each archive/package |
-| `SHA256SUMS` | SHA-256 of every asset |
-| image `ghcr.io/<owner>/contextindex:<version>` | linux/amd64 + linux/arm64; tag `X.Y.Z-PRE` for prereleases; `X.Y.Z`, and for the newest versions `X.Y` and `latest`, for stable releases; BuildKit SBOM and provenance in the image index; GitHub provenance attestation; cosign signature |
+| `SHA256SUMS.txt` | SHA-256 of every asset (`sha256sum` format, sorted); `scripts/release/check-checksums.py` checks it lists exactly the attached files |
+| `SHA256SUMS.txt.sigstore.json` | keyless Sigstore signature of `SHA256SUMS.txt` (cosign bundle: signature, certificate, transparency log entry) |
+| image `ghcr.io/<owner>/contextindex:<version>` | linux/amd64 + linux/arm64; tag `X.Y.Z-PRE` for prereleases; `X.Y.Z`, and for the newest versions `X.Y` and `latest`, for stable releases; BuildKit SBOM and provenance in the image index; GitHub provenance attestation; cosign signature by digest |
 
 **nuget.org is a later owner decision.** The plugin SDK and the CLI tool packages are release assets only; no workflow pushes them to
 a feed and the pipeline has no NuGet API key. Publishing them on nuget.org would need the owner's decision first, then: reserving the
@@ -430,24 +457,54 @@ publishing jobs (after the GitHub release, `dotnet nuget push` of exactly the te
 Archives are **self-contained** (no .NET installation needed) and not single-file (plugins and the ONNX Runtime native libraries load
 from disk). The container image is framework-dependent on `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04, pinned digest).
 
+The user guide, with Windows, macOS and Linux commands, SmartScreen and Gatekeeper, the .NET tool and Docker, is
+[VERIFY-DOWNLOAD.md](VERIFY-DOWNLOAD.md); each release body repeats the commands with the image digest. For maintainers:
+
 ```bash
-sha256sum -c SHA256SUMS --ignore-missing
+sha256sum -c SHA256SUMS.txt --ignore-missing
+cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json \
+  --certificate-identity-regexp "$(scripts/release/sigstore.sh identity <owner>/<repo>)" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
+  --certificate-identity-regexp "$(scripts/release/sigstore.sh identity <owner>/<repo>)" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 gh attestation verify contextindex-1.2.3-linux-x64.tar.gz --repo <owner>/<repo>
 gh attestation verify oci://ghcr.io/<owner>/contextindex:1.2.3 --repo <owner>/<repo>
-cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
-  --certificate-identity-regexp '^https://github.com/<owner>/<repo>/' --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 macOS: the `osx-arm64` binaries are ad-hoc signed by the SDK, not notarized; Gatekeeper requires `xattr -dr com.apple.quarantine <folder>`
-(or running from a terminal). Windows binaries are not Authenticode-signed. Both are documented limitations.
+(or running from a terminal). Windows binaries are not Authenticode-signed. Both are documented limitations (no paid code signing;
+checksums and keyless signatures instead).
+
+### Checksums and signatures
+
+- **One checksum file, one signature.** The test stage writes `SHA256SUMS.txt` (`scripts/release/checksums.sh`) for all assets: the four
+  archives, the plugin SDK package, the CLI tool packages and their SBOMs. `scripts/release/check-checksums.py --version <version>`
+  requires exactly that set: every file listed with a matching SHA-256, no file without a line, no line without a file, nothing that is
+  not part of the release. cosign signs the checksum file (`cosign sign-blob --yes --bundle SHA256SUMS.txt.sigstore.json`); one signature
+  covers every listed file.
+- **Keyless.** cosign gets a short-lived certificate from Sigstore's Fulcio for the job's GitHub OIDC token; there is no key to store,
+  rotate or leak, and the signature is recorded in the public Rekor log. The certificate names the workflow at the ref the run was started
+  from. Releases are started from `main`, a `release/X.Y` branch (*Run workflow*) or a pushed prerelease tag, so the identity users check
+  is the regexp of `scripts/release/sigstore.sh identity` (for this repository:
+  `^https://github\.com/context-index/ContextIndex/\.github/workflows/release\.yml@refs/(heads/main|heads/release/[0-9]+\.[0-9]+|tags/v[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+)$`) with the issuer `https://token.actions.githubusercontent.com`. An identity restricted to
+  `refs/tags/v…` would reject every release started with *Run workflow*, which runs on a branch. Before signing, the job checks that
+  its own identity (`GITHUB_WORKFLOW_REF`) matches that regexp.
+- **Verified in the same run.** Right after signing, the test stage verifies the bundle with that identity and the run's commit
+  (`--certificate-github-workflow-sha`) and checks that a changed `SHA256SUMS.txt` fails. The publishing job checks the downloaded
+  assets and verifies the signature again before it attests or tags anything, signs the pushed image by digest (`cosign sign --yes
+  <image>@sha256:<digest>`, never a tag) and verifies it with `cosign verify`, and `scripts/release/github-release.sh` publishes the draft
+  only when its attached assets match the signed checksum file byte for byte. Any failure stops the run; nothing is published.
+- **Tools.** `sigstore/cosign-installer` (pinned by commit SHA, installs cosign 3.x and checks its checksum); `actions/attest-build-provenance`
+  for the GitHub attestations (publishing jobs only).
 
 ## Supply chain policy
 
 - Third-party actions are pinned to full commit SHAs with the version as a comment; `scripts/ci/check-workflows.py` (CI) refuses unpinned
   actions, missing top-level `permissions`, write permissions outside the protected jobs of `release.yml`, self-hosted runners and the
   privileged triggers. Dependabot proposes updates; review the diff of the action before merging.
-- Every job starts with `contents: read`; only the prerelease and release jobs get write permissions (above). Checkouts never persist
-  credentials.
+- Every job starts with `contents: read`; only the prerelease and release jobs get write permissions (above), and the test-stage signing
+  job `id-token: write` alone. Checkouts never persist credentials.
 - Base images (`docker/Dockerfile`) and the PostgreSQL image of `compose.release.postgres.yaml` are pinned by digest.
 - `scripts/ci/check-vulnerable-packages.sh` fails CI on High/Critical NuGet advisories (direct and transitive); restore audits as well.
 - PDFsharp-MigraDoc stays on the MIT 6.2.x line (6.5+ is AGPL); Dependabot ignores the newer versions.

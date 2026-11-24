@@ -1,5 +1,6 @@
 using ContextIndex.Analyzers;
 using ContextIndex.Analyzers.Code;
+using ContextIndex.Analyzers.Code.TreeSitter;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Plugins;
@@ -116,8 +117,9 @@ public sealed class LanguageSupportIndexingTests
     public void Analyzer_fingerprints_change_only_for_the_newly_supported_files()
     {
         var all = BuiltInAnalyzers.ContentAnalyzers();
-        var before = new AnalyzerRegistry(all.Where(a => a is not (GenericCodeAnalyzer or ConfigFileAnalyzer)), BuiltInAnalyzers.CorpusAnalyzers(),
-            BuiltInAnalyzers.DiagramParsers(), BuiltInAnalyzers.FragmentAnalyzers(), NullLogger<AnalyzerRegistry>.Instance);
+        var before = new AnalyzerRegistry(all.Where(a => a is not (GenericCodeAnalyzer or ConfigFileAnalyzer or TreeSitterCodeAnalyzer)),
+            BuiltInAnalyzers.CorpusAnalyzers().Where(a => a is not TreeSitterCallGraphAnalyzer), BuiltInAnalyzers.DiagramParsers(), BuiltInAnalyzers.FragmentAnalyzers(),
+            NullLogger<AnalyzerRegistry>.Instance);
         var after = new AnalyzerRegistry(all, BuiltInAnalyzers.CorpusAnalyzers(), BuiltInAnalyzers.DiagramParsers(), BuiltInAnalyzers.FragmentAnalyzers(),
             NullLogger<AnalyzerRegistry>.Instance);
         static SourceFileDescriptor File(string path) => new(path, System.IO.Path.GetExtension(path), 100, SourceKind.Mixed);

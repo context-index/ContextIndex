@@ -56,6 +56,8 @@ public sealed class TelemetryExportTests(TelemetryExportFactory factory) : IClas
         await client.GetAsync("/api/v1/projects?query=SECRET-QUERY-TEXT-1234");
         await client.GetAsync("/health");
         factory.Services.GetRequiredService<ILoggerFactory>().CreateLogger("ContextIndex.Tests.Export").LogWarning("Export test entry {Value}", "visible-value");
+        factory.Services.GetRequiredService<ILoggerFactory>().CreateLogger("ContextIndex.Tests.Export")
+            .LogWarning("First-run setup token: {SetupToken}", "PLMOK-NIJBU-HVYGC-TFXRD");
         Assert.True(await receiver.WaitForAsync(() => receiver.Contains("metrics", "http.server.request.duration", "http"), Wait), "ASP.NET Core metrics");
         Assert.True(await receiver.WaitForAsync(() => receiver.Contains("metrics", "contextindex.channel", "http"), Wait), "channel label");
         Assert.True(await receiver.WaitForAsync(() => receiver.Contains("traces", "/api/v1/projects", "http"), Wait), "server span with the route");
@@ -84,6 +86,7 @@ public sealed class TelemetryExportTests(TelemetryExportFactory factory) : IClas
 
         // Query strings never leave the server (spans keep the route template only).
         Assert.False(receiver.AnyContains("SECRET-QUERY-TEXT-1234"));
+        Assert.False(receiver.AnyContains("PLMOK-NIJBU-HVYGC-TFXRD"), "setup token exported");
     }
 
     [Fact]

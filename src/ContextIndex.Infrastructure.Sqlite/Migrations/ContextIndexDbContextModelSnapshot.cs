@@ -15,7 +15,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261123120542_KnowledgeSchemaV2";
+    public override string LastMigrationId => "20261123213547_FeatureUsageCounts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1028,6 +1028,20 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ci_storage_jobs");
             });
 
+        modelBuilder.Entity("ContextIndex.Infrastructure.UsageStatistics.FeatureUsageCount", b =>
+            {
+                b.Property<string>("Key")
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("Count")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Key");
+
+                b.ToTable("ci_feature_usage");
+            });
+
         modelBuilder.Entity("ContextIndex.Infrastructure.UsageStatistics.UsageBucket", b =>
             {
                 b.Property<long>("Id")
@@ -1550,6 +1564,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("PhoneNumberConfirmed")
                     .HasColumnType("INTEGER");
 
+                b.Property<bool>("RecoveryCodesRequired")
+                    .HasColumnType("INTEGER");
+
                 b.Property<string>("SecurityStamp")
                     .HasColumnType("TEXT");
 
@@ -1613,6 +1630,40 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("ci_project_permissions");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.Identity.RecoveryCode", b =>
+            {
+                b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("BatchId")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Hash")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("UsedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("ci_recovery_codes");
             });
 
         modelBuilder.Entity("ContextIndex.Modules.Monitoring.MetricSample", b =>

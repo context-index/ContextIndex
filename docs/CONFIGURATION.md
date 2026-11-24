@@ -18,8 +18,9 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `Git:AllowedRemoteHosts` | `[]` | Host names remote mirrors may use (empty = any). |
 | `Git:SshCommand` | `ssh -o BatchMode=yes -o IdentityAgent=none` | `GIT_SSH_COMMAND` for remote mirrors, e.g. `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`. |
 | `DataProtection:CertificatePath` / `CertificatePassword` | – | PFX certificate that encrypts the Data Protection key ring (recommended on Linux/macOS; Windows uses DPAPI). |
+| `Setup:TokenLifetime` | `00:30:00` | How long a first-run setup token is valid (1 minute to 24 hours; other values fall back to 30 minutes). The token is always required; see [SECURITY.md](SECURITY.md#first-run-setup) and [DEPLOYMENT.md](DEPLOYMENT.md#first-run-setup-token). |
 | `Security:SessionRevalidationInterval` | `00:01:00` | How often cookies and UI circuits are re-validated against the user database (security stamp, enabled, roles). |
-| `RateLimiting:AuthPermitLimit` / `AuthWindow` | `10` / `00:05:00` | Sign-in/setup attempts per client address. |
+| `RateLimiting:AuthPermitLimit` / `AuthWindow` | `10` / `00:05:00` | Sign-in, setup (setup token), recovery code, "Forgot password?" and reset form posts per client address. |
 | `RateLimiting:ApiRequestsPerMinute` / `ApiBurst` / `ApiQueueLimit` | `RemoteMcp:RequestsPerMinute` / `ApiRequestsPerMinute` / `20` | API/MCP token bucket per API key, user or client address: it holds `ApiBurst` requests (by default a whole minute, 240) and refills continuously at `ApiRequestsPerMinute`; up to `ApiQueueLimit` further requests wait, then `429` with `Retry-After`. |
 | `RateLimiting:InteractiveConcurrency` | `4` | Concurrent UI queries (search, impact, reports) per user. |
 | `RateLimiting:PluginAdminRequestsPerMinute` | `30` | Requests per minute and user to `/api/v1/admin/plugins` (approving and re-scanning hash and load files). |
@@ -299,6 +300,12 @@ server; default `https://api.telegram.org`), `DispatchIntervalSeconds` (default 
 the UI (Administration → Notifications) and stored in the database; links in messages use `ContextIndex:PublicBaseUrl` unless the settings
 name another address. See [NOTIFICATIONS.md](NOTIFICATIONS.md).
 
+E-mail runtime setting (Administration → Notifications → Channels → E-mail, also in the optional e-mail step of the first-run setup):
+**Password reset by e-mail** (on by default). "Forgot password?" on the sign-in page is offered only while it is on, the e-mail channel
+is on and its last test message with the current SMTP settings succeeded, and a public address for links is known
+(`ContextIndex:PublicBaseUrl` or the notification settings; in local mode a direct loopback request uses its own address). Reset links
+are valid 30 minutes and work once. Recovery codes need no configuration. See [SECURITY.md](SECURITY.md#forgotten-passwords).
+
 ## Embeddings
 
 The default profile uses the built-in ONNX model `multilingual-e5-small` (download once under **Administration → Embedding
@@ -331,6 +338,12 @@ message. If DirectML is missing from the build, no adapter is usable, or the fir
 why. The fp16 model gives the same vectors on the GPU and on the CPU (minimum cosine 0.99999), so a fallback never mixes vector
 spaces; on the CPU it is slower than the int8 model. Measured quality (retrieval-quality gate, 111 queries): fp16 semantic
 Recall@10 96.4 % / MRR@10 0.675, hybrid 96.4 % / 0.691; int8 semantic 91.9 % / 0.680, hybrid 95.5 % / 0.687.
+
+## Code analysis
+
+TypeScript, JavaScript, Python, Java and Go are analyzed with Tree-sitter syntax trees when the native library loads on the platform
+([ANALYZERS.md](ANALYZERS.md#tree-sitter)). `CONTEXTINDEX_TREE_SITTER=0` (environment variable of the web host and the CLI; also `false`,
+`off`, `no`) turns it off: these files are then analyzed by the structural analyzer, without call relations.
 
 ## Git
 

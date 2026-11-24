@@ -252,6 +252,36 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
     protected ILocator SelectedOption(string label, ILocator? scope = null) =>
         (scope ?? Page.Locator("body")).GetByRole(AriaRole.Combobox, new() { Name = label, Exact = true }).Locator("option:checked");
 
+    /// <summary>
+    /// The steps of the first-run setup after the administrator form: save the recovery codes (tick the confirmation, continue), then skip
+    /// the optional e-mail step. Ends on the dashboard. Returns the codes that were shown.
+    /// </summary>
+    protected async Task<IReadOnlyList<string>> CompleteSetupAfterAdministratorAsync()
+    {
+        await Expect(Page).ToHaveURLAsync(new Regex(@"/account/recovery-codes\?setup=1$"));
+        var codes = await Page.GetByTestId("recovery-code").AllTextContentsAsync();
+        await Page.GetByTestId("recovery-codes-saved-check").CheckAsync();
+        await Page.GetByTestId("recovery-codes-continue").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/account/setup/email$"));
+        await Page.GetByTestId("setup-email-skip").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/$"));
+        return codes;
+    }
+
+    /// <summary>
+    /// Saves the recovery codes a new user (or one whose codes an administrator renewed) has to save first: opens the page when not on it,
+    /// ticks the confirmation and continues. Returns the codes that were shown.
+    /// </summary>
+    protected async Task<IReadOnlyList<string>> SaveRecoveryCodesAsync()
+    {
+        if (!Page.Url.Contains("/account/recovery-codes", StringComparison.Ordinal)) await Page.GotoAsync("/account/recovery-codes");
+        var codes = await Page.GetByTestId("recovery-code").AllTextContentsAsync();
+        await Page.GetByTestId("recovery-codes-saved-check").CheckAsync();
+        await Page.GetByTestId("recovery-codes-continue").ClickAsync();
+        await Page.WaitForURLAsync(url => !url.Contains("/account/recovery-codes", StringComparison.Ordinal));
+        return codes;
+    }
+
     /// <summary>Signs out through the user menu (a form POST with an antiforgery token).</summary>
     protected async Task SignOutAsync()
     {

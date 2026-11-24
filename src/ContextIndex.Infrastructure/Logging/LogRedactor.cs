@@ -26,6 +26,10 @@ public static partial class LogRedactor
         return false;
     }
 
+    /// <summary>A structured value: removed when its name denotes a secret (SetupToken, Password, ApiKey, …), otherwise redacted like text.</summary>
+    public static string RedactValue(string name, string? value) =>
+        SensitiveName().IsMatch(name) ? SecretRedactor.Placeholder : Redact(value);
+
     public static string Redact(string? text)
     {
         if (string.IsNullOrEmpty(text)) return text ?? "";
@@ -39,6 +43,9 @@ public static partial class LogRedactor
 
     [GeneratedRegex(@"\b(?<scheme>Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 1000)]
     private static partial Regex Authorization();
+
+    [GeneratedRegex(@"token|secret|password|passwd|pwd|api_?key|credential|cookie|authorization", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 1000)]
+    private static partial Regex SensitiveName();
 
     [GeneratedRegex(@"://[^/\s:@]+:[^/\s@]+@", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex UrlCredentials();

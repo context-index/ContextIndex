@@ -1,0 +1,17 @@
+.ci-recovery { display: flex; flex-direction: column; gap: var(--ci-space-3, 12px); }
+.ci-recovery-print-title { display: none; margin: 0; font-weight: 600; }
+.ci-recovery-codes {
+    margin: 0; padding: var(--ci-space-4, 16px); list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px;
+    border: 1px solid var(--ci-border); border-radius: var(--ci-radius-md, 8px); background: var(--ci-surface-2, var(--ci-surface));
+    counter-reset: code;
+}
+.ci-recovery-codes li { counter-increment: code; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.ci-recovery-codes li::before { content: counter(code) "."; min-width: 2ch; text-align: end; color: var(--ci-text-muted); font-size: var(--ci-text-sm); }
+.ci-recovery-codes code { font-size: 1.05rem; letter-spacing: 0.04em; color: var(--ci-text-strong); user-select: all; }
+.ci-recovery-actions { align-items: center; }
+@media (max-width: 420px) { .ci-recovery-codes { grid-template-columns: 1fr; } }
+@media print {
+    .ci-recovery-print-title { display: block; }
+    .ci-recovery-codes { border-color: #000; background: #fff; }
+    .ci-recovery-codes code { color: #000; }
+}

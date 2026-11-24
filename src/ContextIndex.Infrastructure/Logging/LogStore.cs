@@ -357,7 +357,7 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
                         case "RequestId": requestId = text; break;
                         case "TraceId" or "SpanId" or "ParentId" or "ConnectionId": break;
                         default:
-                            if (key.Length <= 64) (scope ??= new Dictionary<string, string?>(StringComparer.Ordinal))[key] = text is null ? null : LogRedactor.Redact(text);
+                            if (key.Length <= 64) (scope ??= new Dictionary<string, string?>(StringComparer.Ordinal))[key] = text is null ? null : LogRedactor.RedactValue(key, text);
                             break;
                     }
                 }

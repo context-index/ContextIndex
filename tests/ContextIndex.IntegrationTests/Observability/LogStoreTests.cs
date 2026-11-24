@@ -65,6 +65,9 @@ public sealed class LogStoreTests
         {
             logger.LogWarning(new EventId(7, "Seven"), "Calling with key {Key} and Bearer abcdefghijklmnop1234 password=hunter2hunter2", "cix_abcdefghijklmnopqrstuvwx");
             logger.LogWarning("Setup from a non-local address requires this one-time token: b5822244bbba851064d70610c45dd039");
+            // The first-run setup token as the setup (item 121) announces it: message and structured value.
+            ContextIndex.Infrastructure.Setup.SetupTokenBanner.Show(new ContextIndex.Modules.Identity.IssuedSetupToken("QWERT-ZUIOP-ASDFG-HJKLY", DateTimeOffset.UtcNow,
+                DateTimeOffset.UtcNow.AddMinutes(30)), "/account/setup", h.Factory.CreateLogger("ContextIndex.Web.Security.SetupTokenAnnouncer"), null, colors: false);
             logger.LogError(new InvalidOperationException("token sk-proj-abcdefghijklmnopqrstuvwxyz in exception"), "Failed");
         }
         h.Factory.CreateLogger("System.Net.Http.HttpClient.Default.LogicalHandler").LogWarning("GET https://example.org/?key=secret");
@@ -77,10 +80,12 @@ public sealed class LogStoreTests
         Assert.DoesNotContain("abcdefghijklmnop1234", text);
         Assert.DoesNotContain("hunter2hunter2", text);
         Assert.DoesNotContain("b5822244bbba851064d70610c45dd039", text);
+        Assert.DoesNotContain("QWERT-ZUIOP-ASDFG-HJKLY", text);
+        Assert.Contains("First-run setup token: [REDACTED]", text);
         Assert.DoesNotContain("sk-proj-abcdefghijklmnopqrstuvwxyz", text);
         Assert.DoesNotContain("example.org", text);
         Assert.DoesNotContain("below the minimum", text);
-        Assert.Contains("one-time token: [REDACTED]", Assert.Single(h.Reader.Query(new LogQuery { Text = "token:" }, null, 10).Entries).Message);
+        Assert.Contains("one-time token: [REDACTED]", Assert.Single(h.Reader.Query(new LogQuery { Text = "one-time token" }, null, 10).Entries).Message);
         var error = Assert.Single(h.Reader.Query(new LogQuery { MinLevel = "Error" }, null, 10).Entries);
         Assert.Equal("Error", error.Level);
         Assert.Contains("InvalidOperationException", error.Exception);
