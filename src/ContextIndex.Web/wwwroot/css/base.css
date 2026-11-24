@@ -77,11 +77,14 @@ mark { background: var(--ci-mark-bg); color: var(--ci-mark-text); border-radius:
     100% { box-shadow: 0 0 0 3px transparent, 0 0 0 1px transparent; }
 }
 
+/* Reduced motion: animations end at once (css/motion.css has the reduced versions of the loading animations); transitions are off.
+   Not 0.01ms for transitions: transition-property is "all" by default, so every element would start a transition on every style
+   change, and the new value would only show from the next frame on (nothing here waits for transitionend). */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        transition-duration: 0s !important;
         scroll-behavior: auto !important;
     }
 }

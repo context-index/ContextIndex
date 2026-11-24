@@ -149,18 +149,14 @@ public sealed class RealAssistantModelTests(RealAssistantFixture fixture, Playwr
         var english = await AskAsync("hi", "hi (English UI)");
         await NewChatAsync(projects: false);
         var arabic = await AskAsync("مرحبا", "مرحبا (English UI)");
-        await Page.GetByTestId("language-picker-trigger").ClickAsync();
-        await Page.GetByTestId("language-option-de").ClickAsync();
-        await WaitForInteractiveAsync();
+        await SwitchLanguageAsync("de");
         await NewChatAsync(projects: false);
         var german = await AskAsync("hi", "hi (German UI)");
         await ShootAsync("real-language-de");
         Assert.Matches(new Regex("[A-Za-z]"), english);
         Assert.Matches(new Regex("[\\u0600-\\u06FF]"), arabic);
         Assert.Matches(new Regex("(?i)\\b(hallo|ich|dir|du|kann|helfen|wie)\\b"), german);
-        await Page.GetByTestId("language-picker-trigger").ClickAsync();
-        await Page.GetByTestId("language-option-en").ClickAsync();
-        await WaitForInteractiveAsync();
+        await SwitchLanguageAsync("en");
     }
 
     /// <summary>

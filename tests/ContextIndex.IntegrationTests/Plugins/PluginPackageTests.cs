@@ -380,7 +380,10 @@ public sealed class PluginPackageTests : IAsyncLifetime
         var revoke = await admin.DeleteAsync($"/api/v1/admin/plugins/approvals/{plugin.GetProperty("sha256").GetString()}", Ct);
         Assert.Equal(HttpStatusCode.OK, revoke.StatusCode);
         Assert.DoesNotContain(Analyzers(), a => a.Id == "lines");
-        var pending = Assert.Single(await WaitForUnloadAsync());
+        // One pass of the runtime's collections (as the plugins page runs them), not WaitForUnloadAsync: waiting for an unload that cannot
+        // happen ran 50 passes - 150 forced full garbage collections, each stopping every thread of the shared test process (the other
+        // tests' servers froze for half a minute on CI and requests timed out).
+        var pending = Assert.Single(Runtime.PendingUnloads(collect: true));
         Assert.Equal(id, pending.PluginId);
         Assert.Contains((await OverviewAsync()).GetProperty("pendingUnloads").EnumerateArray(), u => u.GetProperty("pluginId").GetString() == id);
     }

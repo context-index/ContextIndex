@@ -53,7 +53,7 @@ public class ServerFixture : IAsyncLifetime
         try
         {
             if (storageStates.TryGetValue(userName, out cached)) return cached;
-            await using var context = await browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = Server.BaseUrl });
+            await using var context = await browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = Server.BaseUrl, ReducedMotion = ReducedMotion.Reduce });
             var page = await context.NewPageAsync();
             await page.GotoAsync("/account/login");
             await page.GetByLabel("User name").FillAsync(userName);
