@@ -107,6 +107,8 @@ public static class ContextIndexWebHost
             })
             .AddEntityFrameworkStores<ContextIndexDbContext>()
             .AddDefaultTokenProviders();
+        // Password reset links by e-mail are valid 30 minutes (and once: the reset changes the security stamp they are bound to).
+        builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = ContextIndex.Modules.Notifications.PasswordResetMailer.LinkLifetime);
         builder.Services.ConfigureApplicationCookie(o =>
         {
             o.Cookie.Name = "ContextIndex.Auth";
@@ -190,6 +192,9 @@ public static class ContextIndexWebHost
         builder.Services.AddSingleton<SetupState>();
         builder.Services.AddSingleton<HostRestart>();
         builder.Services.AddSingleton<SetupDatabaseResults>();
+        builder.Services.AddSingleton<SetupEmailResults>();
+        builder.Services.AddSingleton<SetupTokenAnnouncer>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<SetupTokenAnnouncer>());
 
         // ---------------------------------------------------------------- rate limiting
         builder.Services.AddContextIndexRateLimiting(builder.Configuration, options);
@@ -219,6 +224,8 @@ public static class ContextIndexWebHost
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ToastService>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ConfirmService>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ShellState>();
+        // Per circuit: the theme and UI language of an interactive session are counted once (anonymous usage statistics).
+        builder.Services.AddScoped<ContextIndex.Web.Components.Layout.FeatureUsageSession>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.PageVisibility>();
         // Global search in the top bar (docs/design-system.md, "Global search").
         builder.Services.AddSingleton<ContextIndex.Web.QuickSearch.QuickSearchCatalog>();
@@ -427,6 +434,8 @@ public static class ContextIndexWebHost
         // Request analytics of /api, /mcp and /connect (route templates only), before authentication and rate limiting so
         // rejected requests are counted.
         app.UseMiddleware<HttpTelemetryMiddleware>();
+        // Feature usage of the anonymous usage statistics: successful API calls per route group (a counter per request, no database write).
+        app.UseMiddleware<FeatureUsageMiddleware>();
         // Inside the telemetry middleware (which starts the response when the endpoint returns): body-less API error statuses
         // (401, 403, 404, 405, ...) get a problem body.
         app.UseWhen(context => ApiProblems.IsApiPath(context.Request.Path), api => api.UseMiddleware<StatusProblemMiddleware>());
@@ -440,6 +449,8 @@ public static class ContextIndexWebHost
         // After authentication so API/MCP limits are partitioned per API key / user (client address for anonymous requests).
         app.UseWhen(context => !RateLimiting.IsAnonymousPolicyEndpoint(context), limited => limited.UseRateLimiter());
         app.UseAuthorization();
+        // Sessions that still have to save recovery codes reach only the recovery codes page (and sign-out).
+        app.UseMiddleware<RecoveryCodeGateMiddleware>();
         app.UseAntiforgery();
 
         app.MapStaticAssets();

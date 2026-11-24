@@ -53,7 +53,8 @@ public sealed class ChatService(
     WebSearchService? webSearch = null,
     ProjectKnowledgeTools? tools = null,
     IReleaseNotesSource? releaseNotes = null,
-    ChatAnswerManager? answers = null)
+    ChatAnswerManager? answers = null,
+    ContextIndex.Core.Usage.FeatureUsageCounters? featureUsage = null)
 {
     public const int MaxQuestionLength = 4000;
     public const int MaxTitleLength = 200;
@@ -1140,6 +1141,8 @@ public sealed class ChatService(
             usageRecord.MessageId = message.Id;
             usageRecord.Timestamp = DateTimeOffset.UtcNow;
             db.ChatUsage.Add(usageRecord);
+            // Anonymous usage statistics: one answer of a local or a remote model (the kind only, never the model's name).
+            featureUsage?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Chat(usageRecord.Model));
             await db.SaveChangesAsync(CancellationToken.None);
         }
         catch (DbUpdateException ex)

@@ -771,6 +771,9 @@ server and answered with a generic **500**.</value></data>
   <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>Turn usage statistics on or off (audited). Off stops collecting and sending at once.</value></data>
   <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Send the pending buckets now (audited). 409 with the code usage-statistics-disabled or usage-statistics-no-endpoint.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Delete the local usage statistics (sent and unsent buckets) and start a new chain (audited).</value></data>
+  <data name="Basic_statistics_only_62ec686c" xml:space="preserve"><value>Basic statistics only</value></data>
+  <data name="Include_feature_usage_7612a4c2" xml:space="preserve"><value>Include feature usage</value></data>
+  <data name="Include_feature_usage_in_c7ce3c1f" xml:space="preserve"><value>Include feature usage in the reports or not (audited; on by default). Off discards the feature usage counts at once; the basic statistics continue.</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>Disabled</value></data>
   <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>One project configuration (folder paths only when the caller can manage the project); the Location of a created project.</value></data>
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>The Location header points to GET /api/v1/monitoring/indexing/runs/{runId}: the run's status, timings and live progress.</value></data>

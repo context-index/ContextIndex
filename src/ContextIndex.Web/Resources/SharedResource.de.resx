@@ -207,8 +207,8 @@
   <data name="ActiveFilters" xml:space="preserve"><value>Aktive Filter</value></data>
   <data name="SizeUnknown" xml:space="preserve"><value>Grösse wird von diesem Anbieter nicht gemeldet</value></data>
   <data name="DatabaseSize" xml:space="preserve"><value>Datenbankgrösse {0}</value></data>
-  <data name="SetupNextSteps" xml:space="preserve"><value>Danach: anmelden, ein Projekt mit Code- und Dokumentationsordnern hinzufügen und den Coding-Agenten verbinden.</value></data>
-  <data name="SetupStep" xml:space="preserve"><value>Ersteinrichtung · Schritt 1 von 2</value></data>
+  <data name="SetupNextSteps" xml:space="preserve"><value>Danach: die Wiederherstellungscodes des Kontos speichern, optional E-Mail einrichten, dann ein Projekt mit Code- und Dokumentationsordnern hinzufügen und den Coding-Agenten verbinden.</value></data>
+  <data name="SetupStep" xml:space="preserve"><value>Ersteinrichtung · Schritt 1 von 3</value></data>
   <data name="AgoDays" xml:space="preserve"><value>vor {0} T.</value></data>
   <data name="AgoHours" xml:space="preserve"><value>vor {0} Std.</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>vor {0} Min.</value></data>
@@ -416,7 +416,7 @@
   <data name="SetupTitle" xml:space="preserve"><value>Willkommen bei ContextIndex</value></data>
   <data name="SetupIntro" xml:space="preserve"><value>Lege das erste Administratorkonto an. Das Passwort muss mindestens 12 Zeichen lang sein.</value></data>
   <data name="SetupToken" xml:space="preserve"><value>Einrichtungs-Token</value></data>
-  <data name="SetupTokenHint" xml:space="preserve"><value>Die Einrichtung von einem anderen Rechner erfordert das einmalige Token aus dem Serverprotokoll.</value></data>
+  <data name="SetupTokenHint" xml:space="preserve"><value>Das Einrichtungs-Token aus der Konsole oder dem Protokoll des Servers (siehe «Einrichtungs-Token» oben).</value></data>
   <data name="SetupTokenInvalid" xml:space="preserve"><value>Das Einrichtungs-Token ist ungültig.</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>Die Passwörter stimmen nicht überein.</value></data>
   <data name="UserNameInvalid" xml:space="preserve"><value>Gib einen Benutzernamen ein (max. 64 Zeichen).</value></data>
@@ -4763,6 +4763,16 @@
   <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Vorschau aktualisieren</value></data>
   <data name="UsageStatsOpen" xml:space="preserve"><value>Nutzungsstatistik</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Anonyme Zählungen, die helfen, ContextIndex zu verbessern: genau sehen, was gesendet wird, jetzt senden oder ausschalten.</value></data>
+  <data name="UsageStatsFeatureUsage" xml:space="preserve"><value>Funktionsnutzung einbeziehen</value></data>
+  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>Zählt, wie oft Seiten, Funktionen, MCP-Tools, API-Bereiche und CLI-Befehle verwendet werden. Aus behält die Basisstatistik und löscht die Funktionszählungen sofort.</value></data>
+  <data name="UsageStatsFeatureUsageSetupHint" xml:space="preserve"><value>Empfohlen. Zählt, welche Seiten und Funktionen verwendet werden; keine Klicks und keine Inhalte. Gilt nur, wenn du die Nutzungsstatistik teilst.</value></data>
+  <data name="UsageStatsFeatureRefused" xml:space="preserve"><value>Der Empfänger nimmt die Funktionsnutzung noch nicht an: Berichte werden bis {0} ohne sie gesendet.</value></data>
+  <data name="UsageStatsFeatureUsageSince" xml:space="preserve"><value>Funktionsnutzung gezählt seit</value></data>
+  <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>Nicht einbezogen</value></data>
+  <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>Die Funktionsnutzung wird einbezogen.</value></data>
+  <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>Die Funktionsnutzung wird nicht mehr einbezogen; ihre Zählungen wurden gelöscht.</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>Mit Funktionsnutzung: wie oft jede Seite (als Adressmuster, ohne IDs), jede Funktion (Suche nach Modus, KI-Chat mit lokalem oder entferntem Modell, Explorer, Auswirkungsanalyse, Berichte, PDF-Export, Indexläufe nach Auslöser), jedes MCP-Tool, jeder HTTP-API-Bereich und jeder CLI-Befehl verwendet wurde, die Arten der angezeigten Fehler, Design und Sprache der Sitzungen sowie Einstellungen als Arten und Bereiche (SSO ein oder aus, Arten der Benachrichtigungskanäle, Anzahl Projekte, Benutzer und Plugins).</value></data>
+  <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>Kein Klick-Tracking: keine Klickpositionen, keine Sitzungsaufzeichnungen, keine Zeitpunkte einzelner Aktionen, keine Adressen mit IDs.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Nutzungsstatistiken</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>Entsperren</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>{0} entsperren</value></data>
@@ -5077,4 +5087,113 @@
   <data name="LogsDeleteSecondOlder" xml:space="preserve"><value>Wirklich alle Protokolldateien der Tage vor {0} löschen?</value></data>
   <data name="LogsDeleteSecondAll" xml:space="preserve"><value>Wirklich alle Protokolldateien dieses Protokolls löschen?</value></data>
   <data name="LogsDeleted" xml:space="preserve"><value>{0} Dateien mit {1} Einträgen gelöscht.</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>Ersteinrichtung · Schritt 2 von 3</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>Ersteinrichtung · Schritt 3 von 3 (optional)</value></data>
+  <data name="SetupTokenWhere" xml:space="preserve"><value>Jede Ersteinrichtung braucht das einmalige Einrichtungs-Token. Es wird nie auf dieser Seite angezeigt. Du findest es:</value></data>
+  <data name="SetupTokenConsole" xml:space="preserve"><value>im Konsolenfenster oder Terminal, in dem ContextIndex gestartet wurde (ein eingerahmter Hinweis);</value></data>
+  <data name="SetupTokenLog" xml:space="preserve"><value>im Protokoll des Dienstes:</value></data>
+  <data name="SetupTokenEventViewer" xml:space="preserve"><value>Windows-Ereignisanzeige → Anwendung → ContextIndex</value></data>
+  <data name="SetupTokenCli" xml:space="preserve"><value>oder stelle auf dem Server ein neues aus:</value></data>
+  <data name="SetupTokenValidUntil" xml:space="preserve"><value>Das aktuelle Token ist bis {0} gültig.</value></data>
+  <data name="SetupTokenExpiredNotice" xml:space="preserve"><value>Das Einrichtungs-Token ist abgelaufen. Fordere ein neues an: Es erscheint in der Konsole und im Protokoll.</value></data>
+  <data name="SetupTokenMissingNotice" xml:space="preserve"><value>Kein Einrichtungs-Token ist aktiv. Fordere eines an: Es erscheint in der Konsole und im Protokoll.</value></data>
+  <data name="SetupTokenIssued" xml:space="preserve"><value>Ein neues Einrichtungs-Token wurde ausgestellt. Schau in die Konsole oder das Protokoll des Servers; das bisherige Token gilt nicht mehr.</value></data>
+  <data name="SetupTokenWait" xml:space="preserve"><value>Vor weniger als einer Minute wurde ein Token ausgestellt. Warte einen Moment, bevor du ein weiteres anforderst.</value></data>
+  <data name="SetupTokenRequest" xml:space="preserve"><value>Neues Token anfordern</value></data>
+  <data name="SetupTokenExpired" xml:space="preserve"><value>Das Einrichtungs-Token ist abgelaufen. Fordere ein neues an und gib es ein.</value></data>
+  <data name="RecoveryCodesTitle" xml:space="preserve"><value>Wiederherstellungscodes</value></data>
+  <data name="RecoveryCodesIntro" xml:space="preserve"><value>Speichere diese 10 Wiederherstellungscodes, bevor du weitermachst. Die Codes werden nur jetzt angezeigt.</value></data>
+  <data name="RecoveryCodesIntroSetup" xml:space="preserve"><value>Das Administratorkonto ist bereit. Speichere seine 10 Wiederherstellungscodes, bevor du weitermachst: Die Codes werden nur jetzt angezeigt.</value></data>
+  <data name="RecoveryCodesExplanation" xml:space="preserve"><value>Wenn du dein Passwort vergisst, kannst du es nur mit einem dieser Codes (jeder gilt einmal), durch einen Administrator oder auf dem Server mit dem Befehl 'contextindex reset-password' zurücksetzen. Einen Link per E-Mail gibt es nur, wenn E-Mail (SMTP) eingerichtet ist.</value></data>
+  <data name="RecoveryCodesSavedCheck" xml:space="preserve"><value>Ich habe meine Wiederherstellungscodes gespeichert</value></data>
+  <data name="RecoveryCodesSignOutHint" xml:space="preserve"><value>Nicht jetzt?</value></data>
+  <data name="RecoveryCodesConfirmRequired" xml:space="preserve"><value>Bestätige, dass du die Codes gespeichert hast. Es wurden neue Codes erstellt; speichere diese.</value></data>
+  <data name="RecoveryCodesOutdated" xml:space="preserve"><value>Diese Codes wurden ersetzt (zum Beispiel in einem anderen Tab). Speichere stattdessen diese neuen Codes; die früheren funktionieren nicht.</value></data>
+  <data name="RecoveryCodesAlreadySaved" xml:space="preserve"><value>Deine Wiederherstellungscodes sind gespeichert. Unbenutzte Codes: {0}.</value></data>
+  <data name="RecoveryCodesRegenerateInProfile" xml:space="preserve"><value>Einen neuen Satz kannst du jederzeit in deinem Profil erstellen.</value></data>
+  <data name="RecoveryCodesPrintTitle" xml:space="preserve"><value>ContextIndex-Wiederherstellungscodes · {0}</value></data>
+  <data name="RecoveryCodesDownload" xml:space="preserve"><value>Herunterladen (.txt)</value></data>
+  <data name="RecoveryCodesPrint" xml:space="preserve"><value>Drucken</value></data>
+  <data name="RecoveryCodesDownloaded" xml:space="preserve"><value>Die Datei mit den Codes wurde heruntergeladen.</value></data>
+  <data name="RecoveryCodesFileTitle" xml:space="preserve"><value>ContextIndex-Wiederherstellungscodes</value></data>
+  <data name="RecoveryCodesFileAccount" xml:space="preserve"><value>Konto: {0}</value></data>
+  <data name="RecoveryCodesFileCreated" xml:space="preserve"><value>Erstellt: {0}</value></data>
+  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Jeder Code gilt einmal. Passwort vergessen? Wähle auf der Anmeldeseite «Wiederherstellungscode verwenden» und gib deinen Benutzernamen, einen Code und ein neues Passwort ein. Bewahre die Codes getrennt vom Passwort auf.</value></data>
+  <data name="PasswordChangedSignIn" xml:space="preserve"><value>Dein Passwort wurde geändert und alle Sitzungen wurden beendet. Melde dich mit dem neuen Passwort an.</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Passwort vergessen?</value></data>
+  <data name="UseRecoveryCode" xml:space="preserve"><value>Wiederherstellungscode verwenden</value></data>
+  <data name="RecoverTitle" xml:space="preserve"><value>Passwort mit einem Wiederherstellungscode zurücksetzen</value></data>
+  <data name="RecoverIntro" xml:space="preserve"><value>Gib deinen Benutzernamen, einen deiner Wiederherstellungscodes und ein neues Passwort ein. Jeder Code gilt einmal.</value></data>
+  <data name="RecoveryCode" xml:space="preserve"><value>Wiederherstellungscode</value></data>
+  <data name="RecoveryCodeHint" xml:space="preserve"><value>10 Zeichen, zum Beispiel abcde-fgh23 (Gross-/Kleinschreibung und Bindestriche spielen keine Rolle).</value></data>
+  <data name="SetNewPassword" xml:space="preserve"><value>Neues Passwort festlegen</value></data>
+  <data name="RecoverSessionsEnd" xml:space="preserve"><value>Ein neues Passwort meldet dich auf allen Geräten ab und hebt eine Sperre auf.</value></data>
+  <data name="RecoverExternalHint" xml:space="preserve"><value>Konten, die sich mit {0} anmelden, setzen ihr Passwort beim Identitätsanbieter zurück.</value></data>
+  <data name="RecoverNoCodes" xml:space="preserve"><value>Keine Codes mehr? Ein Administrator kann dein Passwort zurücksetzen, oder führe auf dem Server 'contextindex reset-password' aus.</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Zurück zur Anmeldung</value></data>
+  <data name="RecoverInvalid" xml:space="preserve"><value>Der Benutzername oder der Wiederherstellungscode ist ungültig, oder der Code wurde bereits verwendet.</value></data>
+  <data name="RecoverExternalAccount" xml:space="preserve"><value>Dieses Konto meldet sich über einen Identitätsanbieter an: Setze das Passwort bei deinem Identitätsanbieter zurück.</value></data>
+  <data name="RecoverThrottled" xml:space="preserve"><value>Zu viele Versuche für dieses Konto. Versuche es in 15 Minuten wieder.</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Passwort per E-Mail zurücksetzen</value></data>
+  <data name="ForgotPasswordIntro" xml:space="preserve"><value>Gib deinen Benutzernamen oder deine E-Mail-Adresse ein. Du erhältst einen Link, mit dem du ein neues Passwort wählst.</value></data>
+  <data name="UserNameOrEmail" xml:space="preserve"><value>Benutzername oder E-Mail-Adresse</value></data>
+  <data name="SendResetLink" xml:space="preserve"><value>Link senden</value></data>
+  <data name="ForgotPasswordLocalOnly" xml:space="preserve"><value>Nur lokale Konten mit E-Mail-Adresse erhalten einen Link. Konten eines Identitätsanbieters setzen das Passwort dort zurück.</value></data>
+  <data name="ForgotPasswordSent" xml:space="preserve"><value>Falls für diesen Namen oder diese Adresse ein Konto existiert, haben wir einen Link an seine E-Mail-Adresse gesendet.</value></data>
+  <data name="ForgotPasswordSentHint" xml:space="preserve"><value>Der Link ist 30 Minuten gültig und funktioniert einmal. Nichts angekommen? Prüfe den Spam-Ordner oder verwende einen Wiederherstellungscode.</value></data>
+  <data name="ForgotPasswordUnavailable" xml:space="preserve"><value>Das Zurücksetzen per E-Mail ist auf diesem Server nicht verfügbar. Verwende einen Wiederherstellungscode oder bitte einen Administrator, dein Passwort zurückzusetzen.</value></data>
+  <data name="ResetPasswordTitle" xml:space="preserve"><value>Neues Passwort wählen</value></data>
+  <data name="ResetPasswordIntro" xml:space="preserve"><value>Gib das neue Passwort zweimal ein. Es gelten die Passwortregeln.</value></data>
+  <data name="ResetLinkInvalid" xml:space="preserve"><value>Dieser Link ist ungültig, wurde bereits verwendet oder ist abgelaufen (Links gelten 30 Minuten).</value></data>
+  <data name="RequestNewLink" xml:space="preserve"><value>Neuen Link anfordern</value></data>
+  <data name="SetupEmailTitle" xml:space="preserve"><value>E-Mail (optional)</value></data>
+  <data name="SetupEmailIntro" xml:space="preserve"><value>Mit einem SMTP-Server sendet ContextIndex Benachrichtigungen per E-Mail, und Benutzer können ein vergessenes Passwort per Link zurücksetzen («Passwort vergessen?» auf der Anmeldeseite). Ohne SMTP funktionieren die Wiederherstellungscodes trotzdem.</value></data>
+  <data name="SetupEmailPasswordHint" xml:space="preserve"><value>Wird nie wieder angezeigt. Leer lassen, um ein gespeichertes Passwort zu behalten.</value></data>
+  <data name="SetupEmailYourAddress" xml:space="preserve"><value>Deine E-Mail-Adresse</value></data>
+  <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>Erhält die Testnachricht und wird in deinem Konto gespeichert (Benachrichtigungen, Zurücksetzen des Passworts).</value></data>
+  <data name="SetupEmailTest" xml:space="preserve"><value>Speichern und Testnachricht senden</value></data>
+  <data name="SetupEmailSkip" xml:space="preserve"><value>Vorerst überspringen</value></data>
+  <data name="SetupEmailLater" xml:space="preserve"><value>Du kannst E-Mail jederzeit später einrichten:</value></data>
+  <data name="SetupEmailLaterLink" xml:space="preserve"><value>Administration → Benachrichtigungen → Kanäle → E-Mail</value></data>
+  <data name="SetupEmailSuccess" xml:space="preserve"><value>Die Testnachricht wurde an {0} gesendet. E-Mail funktioniert: Benachrichtigungen und «Passwort vergessen?» sind verfügbar.</value></data>
+  <data name="SetupEmailFailed" xml:space="preserve"><value>Die Testnachricht konnte nicht gesendet werden: {0}</value></data>
+  <data name="SetupEmailContinue" xml:space="preserve"><value>Weiter zu ContextIndex</value></data>
+  <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>Einmalcodes, um ein vergessenes Passwort ohne E-Mail zurückzusetzen.</value></data>
+  <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>Dein Konto meldet sich über einen Identitätsanbieter an. Ein vergessenes Passwort setzt du dort zurück; Wiederherstellungscodes werden nicht verwendet.</value></data>
+  <data name="RecoveryCodesLeft" xml:space="preserve"><value>Unbenutzte Wiederherstellungscodes: {0} von 10.</value></data>
+  <data name="RecoveryCodesLow" xml:space="preserve"><value>Es sind nur noch wenige Wiederherstellungscodes übrig. Erstelle jetzt einen neuen Satz, damit du dich nicht aussperrst.</value></data>
+  <data name="RecoveryCodesRegenerateHint" xml:space="preserve"><value>Ein neuer Satz ersetzt alle aktuellen Codes: Die alten funktionieren nicht mehr.</value></data>
+  <data name="RecoveryCodesRegenerate" xml:space="preserve"><value>Neue Wiederherstellungscodes erstellen</value></data>
+  <data name="RecoveryCodesNewShownOnce" xml:space="preserve"><value>Neue Wiederherstellungscodes wurden erstellt; die bisherigen funktionieren nicht mehr. Speichere sie jetzt: Die Codes werden nur einmal angezeigt.</value></data>
+  <data name="RecoveryCodesDone" xml:space="preserve"><value>Ich habe sie gespeichert</value></data>
+  <data name="EmailResetUnavailableAdmin" xml:space="preserve"><value>Das Zurücksetzen per E-Mail ist nicht verfügbar: E-Mail (SMTP) ist nicht eingerichtet, der letzte Test ist fehlgeschlagen oder das Zurücksetzen ist ausgeschaltet. Benutzer können weiterhin Wiederherstellungscodes verwenden.</value></data>
+  <data name="EmailResetSmtpSettings" xml:space="preserve"><value>E-Mail-Einstellungen</value></data>
+  <data name="RecoveryCodesPending" xml:space="preserve"><value>Codes ausstehend</value></data>
+  <data name="RecoveryCodesPendingHint" xml:space="preserve"><value>Der Benutzer speichert bei der nächsten Anmeldung einen neuen Satz Wiederherstellungscodes.</value></data>
+  <data name="RecoveryCodesFew" xml:space="preserve"><value>Noch {0} Codes</value></data>
+  <data name="RegenerateRecoveryCodes" xml:space="preserve"><value>Wiederherstellungscodes neu erstellen</value></data>
+  <data name="RegenerateRecoveryCodesFor" xml:space="preserve"><value>Wiederherstellungscodes von {0} neu erstellen</value></data>
+  <data name="RegenerateRecoveryCodesConfirm" xml:space="preserve"><value>Die aktuellen Wiederherstellungscodes von {0} funktionieren sofort nicht mehr. {0} sieht und speichert bei der nächsten Anmeldung einen neuen Satz.</value></data>
+  <data name="RecoveryCodesRegenerated" xml:space="preserve"><value>Die Wiederherstellungscodes von {0} wurden ungültig gemacht; neue werden bei der nächsten Anmeldung angezeigt.</value></data>
+  <data name="NtfEmailPasswordReset" xml:space="preserve"><value>Zurücksetzen des Passworts per E-Mail</value></data>
+  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>«Passwort vergessen?» auf der Anmeldeseite sendet lokalen Konten mit E-Mail-Adresse einen Link. Nur verfügbar nach einer erfolgreichen Testnachricht mit den aktuellen Einstellungen.</value></data>
+  <data name="Svc_WrongCurrentPassword" xml:space="preserve"><value>Das aktuelle Passwort ist nicht korrekt.</value></data>
+  <data name="Svc_RecoveryCodesLocalOnly" xml:space="preserve"><value>Wiederherstellungscodes gibt es nur für lokale Konten; Konten eines Identitätsanbieters setzen ihr Passwort dort zurück.</value></data>
+  <data name="MailSentBy" xml:space="preserve"><value>Gesendet von ContextIndex auf {0}</value></data>
+  <data name="MailLinkFallback" xml:space="preserve"><value>Falls die Schaltfläche nicht funktioniert, kopiere diese Adresse in deinen Browser:</value></data>
+  <data name="MailTestReason" xml:space="preserve"><value>Du erhältst diese Nachricht, weil ein Administrator eine Testnachricht an diese Adresse gesendet hat.</value></data>
+  <data name="MailResetSubject" xml:space="preserve"><value>Setze dein ContextIndex-Passwort zurück</value></data>
+  <data name="MailResetTitle" xml:space="preserve"><value>Passwort zurücksetzen</value></data>
+  <data name="MailResetEyebrow" xml:space="preserve"><value>Kontosicherheit</value></data>
+  <data name="MailResetPreheader" xml:space="preserve"><value>Wähle ein neues Passwort. Der Link ist 30 Minuten gültig.</value></data>
+  <data name="MailResetGreeting" xml:space="preserve"><value>Hallo {0}</value></data>
+  <data name="MailResetBody" xml:space="preserve"><value>Jemand hat das Zurücksetzen des Passworts deines ContextIndex-Kontos angefordert. Wähle mit der Schaltfläche unten ein neues Passwort.</value></data>
+  <data name="MailResetAccount" xml:space="preserve"><value>Konto</value></data>
+  <data name="MailResetValidFor" xml:space="preserve"><value>Link gültig für</value></data>
+  <data name="MailResetMinutes" xml:space="preserve"><value>{0} Minuten, einmal</value></data>
+  <data name="MailResetButton" xml:space="preserve"><value>Neues Passwort wählen</value></data>
+  <data name="MailResetNote" xml:space="preserve"><value>Ein neues Passwort meldet dich auf allen Geräten ab. Wenn du das nicht angefordert hast, ignoriere diese E-Mail: Dein Passwort bleibt, wie es ist.</value></data>
+  <data name="MailResetReason" xml:space="preserve"><value>Du erhältst diese E-Mail, weil für dein Konto ein Zurücksetzen des Passworts angefordert wurde. Sicherheits-E-Mails lassen sich nicht abbestellen.</value></data>
+  <data name="SetupTokenAccepted" xml:space="preserve"><value>Das Einrichtungs-Token wurde in diesem Browser akzeptiert: Du kannst dieses Feld leer lassen.</value></data>
+  <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Mit deinem Passwort bestätigen</value></data>
 </root>

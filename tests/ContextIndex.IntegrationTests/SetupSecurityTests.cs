@@ -78,24 +78,28 @@ public sealed class SetupSecurityTests
         using (var scope = factory.Services.CreateScope())
             Assert.True(await scope.ServiceProvider.GetRequiredService<SetupService>().IsSetupRequiredAsync());
 
-        var ok = await PostSetupAsync(factory, "owner", factory.Services.GetRequiredService<SetupToken>().Value);
-        Assert.Equal("/", ok.Headers.Location?.ToString());
+        var ok = await PostSetupAsync(factory, "owner", factory.IssueSetupToken());
+        Assert.Equal(WebTestFactory.AfterSetupLocation, ok.Headers.Location?.ToString());
     }
 
+    /// <summary>The setup token is required for every setup, also for a direct loopback request on the same machine.</summary>
     [Theory]
-    [InlineData(null, true)]
-    [InlineData("X-Forwarded-For", false)]
-    public async Task Direct_loopback_setup_needs_no_token_but_proxied_setup_does(string? forwardingHeader, bool succeeds)
+    [InlineData(null)]
+    [InlineData("X-Forwarded-For")]
+    public async Task Loopback_setup_requires_the_token_too(string? forwardingHeader)
     {
         await using var factory = new WebTestFactory();
         await factory.InitializeDatabaseAsync();
         var client = factory.CreateClientFrom("127.0.0.1", "localhost");
         if (forwardingHeader is not null) client.DefaultRequestHeaders.Add(forwardingHeader, "203.0.113.7");
+        var page = await (await client.GetAsync("/account/setup")).Content.ReadAsStringAsync();
+        Assert.Contains("name=\"setupToken\"", page, StringComparison.Ordinal);
         var token = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/setup");
-        var response = await PostSetupAsync(client, token, "local-owner", null);
-        Assert.Equal(succeeds ? "/" : "/account/setup?error=token", response.Headers.Location?.ToString());
-        using var scope = factory.Services.CreateScope();
-        Assert.Equal(!succeeds, await scope.ServiceProvider.GetRequiredService<SetupService>().IsSetupRequiredAsync());
+        Assert.Equal("/account/setup?error=token", (await PostSetupAsync(client, token, "local-owner", null)).Headers.Location?.ToString());
+        using (var scope = factory.Services.CreateScope())
+            Assert.True(await scope.ServiceProvider.GetRequiredService<SetupService>().IsSetupRequiredAsync());
+        var response = await PostSetupAsync(client, token, "local-owner", factory.IssueSetupToken());
+        Assert.Equal(WebTestFactory.AfterSetupLocation, response.Headers.Location?.ToString());
     }
 
     /// <summary>Central mode: a reverse proxy on the same machine may relay remote clients without forwarding headers.</summary>
@@ -128,8 +132,8 @@ public sealed class SetupSecurityTests
         using (var scope = factory.Services.CreateScope())
             Assert.True(await scope.ServiceProvider.GetRequiredService<SetupService>().IsSetupRequiredAsync());
 
-        var ok = await PostSetupAsync(client, token, "local-owner", factory.Services.GetRequiredService<SetupToken>().Value);
-        Assert.Equal("/", ok.Headers.Location?.ToString());
+        var ok = await PostSetupAsync(client, token, "local-owner", factory.IssueSetupToken());
+        Assert.Equal(WebTestFactory.AfterSetupLocation, ok.Headers.Location?.ToString());
     }
 
     [Fact]
@@ -148,6 +152,7 @@ public sealed class SetupSecurityTests
         var weak = await client.PostAsync("/account/setup", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token, ["userName"] = "owner", ["displayName"] = "owner", ["password"] = "short", ["confirmPassword"] = "short",
+            ["setupToken"] = factory.IssueSetupToken(),
         }));
         var location = weak.Headers.Location?.ToString() ?? "";
         Assert.StartsWith("/account/setup?error=validation&details=", location, StringComparison.Ordinal);
@@ -165,7 +170,7 @@ public sealed class SetupSecurityTests
         // The setup page redirects; a forged submission (with a valid antiforgery token from the login page) creates nothing.
         Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync("/account/setup")).StatusCode);
         var token = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/login");
-        var response = await PostSetupAsync(client, token, "second-owner", factory.Services.GetRequiredService<SetupToken>().Value);
+        var response = await PostSetupAsync(client, token, "second-owner", factory.IssueSetupToken());
         Assert.Equal("/account/login", response.Headers.Location?.ToString());
         using var scope = factory.Services.CreateScope();
         Assert.Null(await scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>().FindByNameAsync("second-owner"));
@@ -176,12 +181,12 @@ public sealed class SetupSecurityTests
     {
         await using var factory = new WebTestFactory();
         await factory.InitializeDatabaseAsync();
-        var token = factory.Services.GetRequiredService<SetupToken>().Value;
+        var token = factory.IssueSetupToken();
         // Fetch all forms first (the setup page redirects once setup is complete), then submit them concurrently.
         var prepared = new List<(HttpClient Client, string Token)>();
         for (var i = 0; i < 6; i++) prepared.Add(await PrepareSetupAsync(factory));
         var responses = await Task.WhenAll(prepared.Select((p, i) => PostSetupAsync(p.Client, p.Token, "admin" + i, token)));
-        Assert.Equal(1, responses.Count(r => r.Headers.Location?.ToString() == "/"));
+        Assert.Equal(1, responses.Count(r => r.Headers.Location?.ToString() == WebTestFactory.AfterSetupLocation));
         using var scope = factory.Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         Assert.Single(users.Users.ToList());

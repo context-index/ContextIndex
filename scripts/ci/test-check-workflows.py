@@ -1,6 +1,9 @@
-"""Self-test of scripts/ci/check-workflows.py: the narrow pull_request_target exception for cla.yml.
-The real cla.yml must pass; every change that could fetch or run pull request code with the repository's privileges must fail,
-and no other workflow may use pull_request_target.
+"""Self-test of scripts/ci/check-workflows.py: the narrow exceptions of the policy.
+- pull_request_target for cla.yml: the real cla.yml must pass; every change that could fetch or run pull request code with the
+  repository's privileges must fail, and no other workflow may use pull_request_target.
+- id-token: write in the test stage of release.yml (the keyless signature of SHA256SUMS.txt, also in dry runs): the real release.yml
+  must pass; any other write permission, another or no environment, a stored secret, signing nothing or without verifying, id-token in
+  another job or at the top level must fail (and so must a publishing job without the publishing decision).
 Usage: python3 scripts/ci/test-check-workflows.py"""
 import pathlib
 import subprocess
@@ -10,6 +13,7 @@ import tempfile
 here = pathlib.Path(__file__).resolve().parent
 check = here / "check-workflows.py"
 cla = (here.parent.parent / ".github" / "workflows" / "cla.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
+release = (here.parent.parent / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
 step = "      - name: Contributor Copyright Assignment Agreement\n"
 
 
@@ -33,7 +37,42 @@ cases = {
     "a different action": cla.replace("contributor-assistant/github-action@", "someone-else/github-action@"),
     "a second job": cla + "  other:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1\n",
 }
+
+
+def in_signing_job(old, new):
+    """release.yml with a change inside the test-stage signing job only."""
+    start = release.index("\n  integrity:\n")
+    end = release.index("\n  image:\n", start)
+    return release[:start] + release[start:end].replace(old, new) + release[end:]
+
+
+signing_permissions = "    permissions:\n      contents: read\n      id-token: write # keyless signing of SHA256SUMS.txt (OIDC); nothing else\n"
+test_environment = "    environment:\n      name: test\n"
+release_cases = {
+    "contents: write in the signing job": in_signing_job("      contents: read\n      id-token: write", "      contents: write\n      id-token: write"),
+    "packages: write in the signing job": in_signing_job(signing_permissions, signing_permissions + "      packages: write\n"),
+    "actions: write in the signing job": in_signing_job(signing_permissions, signing_permissions + "      actions: write\n"),
+    "the signing job without the environment test": in_signing_job(test_environment + signing_permissions, signing_permissions),
+    "the signing job in another environment": in_signing_job(test_environment, "    environment:\n      name: staging\n"),
+    "a stored secret in the signing job": in_signing_job("        run: cosign sign-blob", "        env:\n          EXTRA: ${{ secrets.SOMETHING }}\n        run: cosign sign-blob"),
+    "a signing job that does not verify": in_signing_job("verify-blob", "verify-nothing"),
+    "id-token without signing": in_signing_job("cosign sign-blob", "cosign version"),
+    "id-token in another test-stage job": release.replace(
+        "    needs: [plan, archives, sdk-package, cli-tool]\n    runs-on: ubuntu-latest\n",
+        "    needs: [plan, archives, sdk-package, cli-tool]\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      id-token: write\n", 1),
+    "a top-level write permission": release.replace("permissions:\n  contents: read\n\nconcurrency:", "permissions:\n  contents: read\n  id-token: write\n\nconcurrency:", 1),
+    "a publishing job without the publish condition": release.replace(
+        "if: needs.plan.outputs.action == 'prerelease' && needs.plan.outputs.publish == 'true'", "if: needs.plan.outputs.action == 'prerelease'", 1),
+}
 failures = []
+ok, output = passes({"release.yml": release})
+if not ok:
+    failures.append(f"the real release.yml must pass:\n{output}")
+for label, text in release_cases.items():
+    if text == release:
+        failures.append(f"case '{label}' did not change release.yml (the test is out of date)")
+    elif passes({"release.yml": text})[0]:
+        failures.append(f"release.yml with {label} must fail")
 ok, output = passes({"cla.yml": cla})
 if not ok:
     failures.append(f"the real cla.yml must pass:\n{output}")
@@ -48,4 +87,4 @@ for failure in failures:
     print("FAIL:", failure)
 if failures:
     sys.exit(1)
-print(f"workflow policy self-test OK ({len(cases) + 2} cases)")
+print(f"workflow policy self-test OK ({len(cases) + 2 + len(release_cases) + 1} cases)")

@@ -43,6 +43,10 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Workspaces.Common" Version="5.12.0" />
     <PackageVersion Include="Microsoft.SqlServer.TransactSql.ScriptDom" Version="180.154.0" />
+    <!-- Tree-sitter syntax trees for TypeScript/TSX, JavaScript, Python, Java and Go (docs/ANALYZERS.md, "Tree-sitter"): the MIT-licensed
+         .NET binding with the native tree-sitter runtime and grammars (MIT). Only the grammars the analyzer uses, and only the target runtime's
+         copies, are shipped (Directory.Build.targets, ContextIndexTrimTreeSitterNatives). -->
+    <PackageVersion Include="TreeSitter.DotNet" Version="1.3.0" />
     <PackageVersion Include="Microsoft.Extensions.FileSystemGlobbing" Version="$(MicrosoftExtensionsVersion)" />
     <!-- Embeddings -->
     <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />

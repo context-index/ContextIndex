@@ -15,6 +15,10 @@
     <AssemblyMetadata Include="ContextIndex.Repository" Value="$(ContextIndexRepository)" Condition="'$(ContextIndexRepository)' != ''" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The allow-list of the feature usage counts of the anonymous usage statistics (copied verbatim into the receiver). -->
+    <EmbeddedResource Include="Usage\feature-usage-keys.json" LogicalName="ContextIndex.Core.Usage.feature-usage-keys.json" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.UnitTests" />
   </ItemGroup>
 </Project>

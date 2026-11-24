@@ -1,0 +1,49 @@
+@using System.Globalization
+@inject IStringLocalizer<SharedResource> L
+@* A set of recovery codes, shown once: the codes, and Copy / Download (.txt) / Print (js/ci.js, document-level handlers, so the buttons
+   work on static pages and in the interactive profile alike). The text file holds the codes with a short explanation. *@
+<div class="ci-recovery" id="@Id" data-testid="recovery-code-set">
+    <p class="ci-recovery-print-title">@L["RecoveryCodesPrintTitle", UserName]</p>
+    <ol class="ci-recovery-codes" data-testid="recovery-codes" dir="ltr">
+        @foreach (var item in Codes)
+        {
+            <li><code class="ci-mono" data-testid="recovery-code">@item</code></li>
+        }
+    </ol>
+    <pre id="@(Id)-file" class="ci-recovery-file" hidden>@FileText</pre>
+    <div class="ci-cluster ci-recovery-actions">
+        <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Copy" data-ci-recovery-copy="@(Id + "-file")"
+                data-testid="recovery-copy">@L["Copy"]</Button>
+        <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Download" data-ci-recovery-download="@(Id + "-file")"
+                data-ci-file-name="@FileName" data-testid="recovery-download">@L["RecoveryCodesDownload"]</Button>
+        <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.FileText" data-ci-recovery-print="@Id"
+                data-testid="recovery-print">@L["RecoveryCodesPrint"]</Button>
+        <span class="ci-small ci-muted ci-recovery-done" role="status" aria-live="polite" data-ci-recovery-status
+              data-copied="@L["CopiedToClipboard"]" data-downloaded="@L["RecoveryCodesDownloaded"]"></span>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<string> Codes { get; set; } = [];
+    [Parameter, EditorRequired] public string UserName { get; set; } = "";
+    [Parameter] public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    [Parameter] public string Id { get; set; } = "recovery-codes";
+
+    private string FileName => "contextindex-recovery-codes-" + new string(UserName.Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.').Take(40).ToArray()) + ".txt";
+
+    private string FileText
+    {
+        get
+        {
+            var text = new System.Text.StringBuilder();
+            text.AppendLine(L["RecoveryCodesFileTitle"]);
+            text.AppendLine(L["RecoveryCodesFileAccount", UserName]);
+            text.AppendLine(L["RecoveryCodesFileCreated", CreatedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)]);
+            text.AppendLine();
+            text.AppendLine(L["RecoveryCodesFileHelp"]);
+            text.AppendLine();
+            for (var i = 0; i < Codes.Count; i++) text.Append((i + 1).ToString(CultureInfo.InvariantCulture).PadLeft(2)).Append(". ").AppendLine(Codes[i]);
+            return text.ToString();
+        }
+    }
+}

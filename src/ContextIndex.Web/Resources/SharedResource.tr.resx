@@ -207,8 +207,8 @@
   <data name="ActiveFilters" xml:space="preserve"><value>Etkin filtreler</value></data>
   <data name="SizeUnknown" xml:space="preserve"><value>Boyut bu sağlayıcı tarafından bildirilmiyor</value></data>
   <data name="DatabaseSize" xml:space="preserve"><value>Veritabanı boyutu {0}</value></data>
-  <data name="SetupNextSteps" xml:space="preserve"><value>Sonraki adımlar: oturum açın, kod ve dokümantasyon klasörleriyle bir proje ekleyin, ardından kodlama ajanınızı bağlayın.</value></data>
-  <data name="SetupStep" xml:space="preserve"><value>İlk çalıştırma · adım 1 / 2</value></data>
+  <data name="SetupNextSteps" xml:space="preserve"><value>Sonraki adımlar: hesabın kurtarma kodlarını kaydedin, isteğe bağlı olarak e-postayı ayarlayın, ardından kod ve dokümantasyon klasörleriyle bir proje ekleyip kodlama ajanınızı bağlayın.</value></data>
+  <data name="SetupStep" xml:space="preserve"><value>İlk çalıştırma · adım 1/3</value></data>
   <data name="AgoDays" xml:space="preserve"><value>{0} gün önce</value></data>
   <data name="AgoHours" xml:space="preserve"><value>{0} sa önce</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>{0} dk önce</value></data>
@@ -416,7 +416,7 @@
   <data name="SetupTitle" xml:space="preserve"><value>ContextIndex'e hoş geldiniz</value></data>
   <data name="SetupIntro" xml:space="preserve"><value>İlk yönetici hesabını oluşturun. Parola en az 12 karakter olmalıdır.</value></data>
   <data name="SetupToken" xml:space="preserve"><value>Kurulum token'ı</value></data>
-  <data name="SetupTokenHint" xml:space="preserve"><value>Başka bir bilgisayardan kurulum, sunucu günlüğünde yazdırılan tek kullanımlık token'ı gerektirir.</value></data>
+  <data name="SetupTokenHint" xml:space="preserve"><value>Sunucunun konsolundaki veya günlüğündeki kurulum token'ı (yukarıdaki «Kurulum token'ı» bölümüne bakın).</value></data>
   <data name="SetupTokenInvalid" xml:space="preserve"><value>Kurulum token'ı geçersiz.</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>Parolalar eşleşmiyor.</value></data>
   <data name="UserNameInvalid" xml:space="preserve"><value>Bir kullanıcı adı girin (en fazla 64 karakter).</value></data>
@@ -4763,6 +4763,16 @@
   <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Önizlemeyi yenile</value></data>
   <data name="UsageStatsOpen" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>ContextIndex'i geliştirmeye yardımcı olan anonim sayımlar: tam olarak neyin gönderildiğini görün, şimdi gönderin veya kapatın.</value></data>
+  <data name="UsageStatsFeatureUsage" xml:space="preserve"><value>Özellik kullanımını dahil et</value></data>
+  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>Sayfaların, özelliklerin, MCP araçlarının, API alanlarının ve CLI komutlarının ne sıklıkta kullanıldığını sayar. Kapalıyken temel istatistikler sürer ve özellik sayımları hemen silinir.</value></data>
+  <data name="UsageStatsFeatureUsageSetupHint" xml:space="preserve"><value>Önerilir. Hangi sayfaların ve özelliklerin kullanıldığını sayar; tıklama ve içerik yok. Yalnızca kullanım istatistikleri paylaşılıyorsa geçerlidir.</value></data>
+  <data name="UsageStatsFeatureRefused" xml:space="preserve"><value>Alıcı özellik kullanımını henüz kabul etmiyor: raporlar {0} tarihine kadar onsuz gönderilir.</value></data>
+  <data name="UsageStatsFeatureUsageSince" xml:space="preserve"><value>Özellik kullanımının sayıldığı başlangıç</value></data>
+  <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>Dahil değil</value></data>
+  <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>Özellik kullanımı dahil.</value></data>
+  <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>Özellik kullanımı artık dahil değil; sayımları silindi.</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>Özellik kullanımıyla: her sayfanın (kimlik içermeyen adres kalıbı olarak), özelliğin (moda göre arama, yerel veya uzak modelle yapay zekâ sohbeti, gezginler, etki analizi, raporlar, PDF dışa aktarma, tetikleyiciye göre dizinleme çalıştırmaları), MCP aracının, HTTP API alanının ve CLI komutunun ne sıklıkta kullanıldığı, gösterilen hata türleri, oturumların teması ve dili, ayrıca tür ve aralık olarak ayarlar (SSO açık veya kapalı, bildirim kanalı türleri, proje, kullanıcı ve eklenti sayıları).</value></data>
+  <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>Tıklama takibi yok: tıklama konumu yok, oturum kaydı yok, tek tek işlemlerin zamanı yok, kimlik içeren adres yok.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>Kilidi aç</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>{0} kilidini aç</value></data>
@@ -5077,4 +5087,113 @@
   <data name="LogsDeleteSecondOlder" xml:space="preserve"><value>{0} tarihinden önceki günlerin tüm günlük dosyaları gerçekten silinsin mi?</value></data>
   <data name="LogsDeleteSecondAll" xml:space="preserve"><value>Bu günlüğün tüm dosyaları gerçekten silinsin mi?</value></data>
   <data name="LogsDeleted" xml:space="preserve"><value>{1} kayıt içeren {0} dosya silindi.</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>İlk çalıştırma · adım 2/3</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>İlk çalıştırma · adım 3/3 (isteğe bağlı)</value></data>
+  <data name="SetupTokenWhere" xml:space="preserve"><value>Her ilk kurulum tek kullanımlık kurulum token'ını gerektirir. Bu sayfada asla gösterilmez. Şuralarda bulabilirsiniz:</value></data>
+  <data name="SetupTokenConsole" xml:space="preserve"><value>ContextIndex'i başlatan konsol penceresinde veya terminalde (çerçeveli bir duyuru);</value></data>
+  <data name="SetupTokenLog" xml:space="preserve"><value>hizmetin günlüğünde:</value></data>
+  <data name="SetupTokenEventViewer" xml:space="preserve"><value>Windows Olay Görüntüleyicisi → Uygulama → ContextIndex</value></data>
+  <data name="SetupTokenCli" xml:space="preserve"><value>ya da sunucuda yenisini oluşturun:</value></data>
+  <data name="SetupTokenValidUntil" xml:space="preserve"><value>Geçerli token {0} saatine kadar geçerlidir.</value></data>
+  <data name="SetupTokenExpiredNotice" xml:space="preserve"><value>Kurulum token'ının süresi doldu. Yenisini isteyin: konsolda ve günlükte görünür.</value></data>
+  <data name="SetupTokenMissingNotice" xml:space="preserve"><value>Etkin bir kurulum token'ı yok. Bir tane isteyin: konsolda ve günlükte görünür.</value></data>
+  <data name="SetupTokenIssued" xml:space="preserve"><value>Yeni bir kurulum token'ı oluşturuldu. Sunucunun konsoluna veya günlüğüne bakın; önceki token artık çalışmıyor.</value></data>
+  <data name="SetupTokenWait" xml:space="preserve"><value>Bir dakikadan kısa süre önce bir token oluşturuldu. Yenisini istemeden önce biraz bekleyin.</value></data>
+  <data name="SetupTokenRequest" xml:space="preserve"><value>Yeni token iste</value></data>
+  <data name="SetupTokenExpired" xml:space="preserve"><value>Kurulum token'ının süresi doldu. Yenisini isteyip girin.</value></data>
+  <data name="RecoveryCodesTitle" xml:space="preserve"><value>Kurtarma kodları</value></data>
+  <data name="RecoveryCodesIntro" xml:space="preserve"><value>Devam etmeden önce bu 10 kurtarma kodunu kaydedin. Yalnızca şimdi gösterilirler.</value></data>
+  <data name="RecoveryCodesIntroSetup" xml:space="preserve"><value>Yönetici hesabı hazır. Devam etmeden önce 10 kurtarma kodunu kaydedin: yalnızca şimdi gösterilirler.</value></data>
+  <data name="RecoveryCodesExplanation" xml:space="preserve"><value>Parolanızı unutursanız, onu yalnızca bu kodlardan biriyle (her biri bir kez çalışır), bir yönetici aracılığıyla veya sunucuda 'contextindex reset-password' komutuyla sıfırlayabilirsiniz. E-posta ile sıfırlama bağlantısı yalnızca e-posta (SMTP) ayarlandığında vardır.</value></data>
+  <data name="RecoveryCodesSavedCheck" xml:space="preserve"><value>Kurtarma kodlarımı kaydettim</value></data>
+  <data name="RecoveryCodesSignOutHint" xml:space="preserve"><value>Şimdi değil mi?</value></data>
+  <data name="RecoveryCodesConfirmRequired" xml:space="preserve"><value>Kodları kaydettiğinizi onaylayın. Yeni kodlar oluşturuldu; bunları kaydedin.</value></data>
+  <data name="RecoveryCodesOutdated" xml:space="preserve"><value>Bu kodlar değiştirildi (örneğin başka bir sekmede). Bunun yerine bu yeni kodları kaydedin; öncekiler çalışmaz.</value></data>
+  <data name="RecoveryCodesAlreadySaved" xml:space="preserve"><value>Kurtarma kodlarınız kaydedildi. Kullanılmamış kodlar: {0}.</value></data>
+  <data name="RecoveryCodesRegenerateInProfile" xml:space="preserve"><value>Profilinizde istediğiniz zaman yeni bir set oluşturabilirsiniz.</value></data>
+  <data name="RecoveryCodesPrintTitle" xml:space="preserve"><value>ContextIndex kurtarma kodları · {0}</value></data>
+  <data name="RecoveryCodesDownload" xml:space="preserve"><value>İndir (.txt)</value></data>
+  <data name="RecoveryCodesPrint" xml:space="preserve"><value>Yazdır</value></data>
+  <data name="RecoveryCodesDownloaded" xml:space="preserve"><value>Kodları içeren dosya indirildi.</value></data>
+  <data name="RecoveryCodesFileTitle" xml:space="preserve"><value>ContextIndex kurtarma kodları</value></data>
+  <data name="RecoveryCodesFileAccount" xml:space="preserve"><value>Hesap: {0}</value></data>
+  <data name="RecoveryCodesFileCreated" xml:space="preserve"><value>Oluşturulma: {0}</value></data>
+  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Her kod bir kez çalışır. Parolanızı mı unuttunuz? Oturum açma sayfasında «Kurtarma kodu kullan» seçeneğini seçin; kullanıcı adınızı, bir kodu ve yeni bir parola girin. Bu kodları parolanızdan ayrı saklayın.</value></data>
+  <data name="PasswordChangedSignIn" xml:space="preserve"><value>Parolanız değiştirildi ve tüm oturumlar sonlandırıldı. Yeni parolayla oturum açın.</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Parolanızı mı unuttunuz?</value></data>
+  <data name="UseRecoveryCode" xml:space="preserve"><value>Kurtarma kodu kullan</value></data>
+  <data name="RecoverTitle" xml:space="preserve"><value>Parolayı kurtarma koduyla sıfırla</value></data>
+  <data name="RecoverIntro" xml:space="preserve"><value>Kullanıcı adınızı, kurtarma kodlarınızdan birini ve yeni bir parola girin. Her kod bir kez çalışır.</value></data>
+  <data name="RecoveryCode" xml:space="preserve"><value>Kurtarma kodu</value></data>
+  <data name="RecoveryCodeHint" xml:space="preserve"><value>10 karakter, örneğin abcde-fgh23 (büyük/küçük harf ve tireler önemli değildir).</value></data>
+  <data name="SetNewPassword" xml:space="preserve"><value>Yeni parolayı belirle</value></data>
+  <data name="RecoverSessionsEnd" xml:space="preserve"><value>Yeni parola belirlemek tüm cihazlarda oturumunuzu kapatır ve bir kilitlemeyi kaldırır.</value></data>
+  <data name="RecoverExternalHint" xml:space="preserve"><value>{0} ile oturum açan hesaplar parolalarını kimlik sağlayıcıda sıfırlar.</value></data>
+  <data name="RecoverNoCodes" xml:space="preserve"><value>Kodunuz kalmadı mı? Bir yönetici parolanızı sıfırlayabilir veya sunucuda 'contextindex reset-password' komutunu çalıştırın.</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Oturum açmaya dön</value></data>
+  <data name="RecoverInvalid" xml:space="preserve"><value>Kullanıcı adı veya kurtarma kodu geçersiz ya da kod zaten kullanılmış.</value></data>
+  <data name="RecoverExternalAccount" xml:space="preserve"><value>Bu hesap bir kimlik sağlayıcıyla oturum açar: parolayı kimlik sağlayıcınızda sıfırlayın.</value></data>
+  <data name="RecoverThrottled" xml:space="preserve"><value>Bu hesap için çok fazla deneme yapıldı. 15 dakika sonra yeniden deneyin.</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Parolayı e-postayla sıfırla</value></data>
+  <data name="ForgotPasswordIntro" xml:space="preserve"><value>Kullanıcı adınızı veya e-posta adresinizi girin. Yeni bir parola seçmeniz için bir bağlantı alırsınız.</value></data>
+  <data name="UserNameOrEmail" xml:space="preserve"><value>Kullanıcı adı veya e-posta adresi</value></data>
+  <data name="SendResetLink" xml:space="preserve"><value>Bağlantıyı gönder</value></data>
+  <data name="ForgotPasswordLocalOnly" xml:space="preserve"><value>Yalnızca e-posta adresi olan yerel hesaplar bağlantı alır. Kimlik sağlayıcı hesapları parolayı orada sıfırlar.</value></data>
+  <data name="ForgotPasswordSent" xml:space="preserve"><value>Bu ad veya adres için bir hesap varsa, e-posta adresine bir bağlantı gönderdik.</value></data>
+  <data name="ForgotPasswordSentHint" xml:space="preserve"><value>Bağlantı 30 dakika geçerlidir ve bir kez çalışır. Bir şey gelmedi mi? İstenmeyen klasörünü kontrol edin veya bir kurtarma kodu kullanın.</value></data>
+  <data name="ForgotPasswordUnavailable" xml:space="preserve"><value>E-postayla sıfırlama bu sunucuda kullanılamıyor. Bir kurtarma kodu kullanın veya bir yöneticiden parolanızı sıfırlamasını isteyin.</value></data>
+  <data name="ResetPasswordTitle" xml:space="preserve"><value>Yeni parola seçin</value></data>
+  <data name="ResetPasswordIntro" xml:space="preserve"><value>Yeni parolayı iki kez girin. Parola kuralları geçerlidir.</value></data>
+  <data name="ResetLinkInvalid" xml:space="preserve"><value>Bu bağlantı geçersiz, zaten kullanılmış veya süresi dolmuş (bağlantılar 30 dakika geçerlidir).</value></data>
+  <data name="RequestNewLink" xml:space="preserve"><value>Yeni bağlantı iste</value></data>
+  <data name="SetupEmailTitle" xml:space="preserve"><value>E-posta (isteğe bağlı)</value></data>
+  <data name="SetupEmailIntro" xml:space="preserve"><value>Bir SMTP sunucusuyla ContextIndex bildirimleri e-postayla gönderir ve kullanıcılar unutulan parolayı bir bağlantıyla sıfırlayabilir (oturum açma sayfasında «Parolanızı mı unuttunuz?»). Olmadan da kurtarma kodları çalışır.</value></data>
+  <data name="SetupEmailPasswordHint" xml:space="preserve"><value>Bir daha gösterilmez. Kayıtlı bir parolayı korumak için boş bırakın.</value></data>
+  <data name="SetupEmailYourAddress" xml:space="preserve"><value>E-posta adresiniz</value></data>
+  <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>Test iletisini alır ve hesabınıza kaydedilir (bildirimler, parola sıfırlama).</value></data>
+  <data name="SetupEmailTest" xml:space="preserve"><value>Kaydet ve test iletisi gönder</value></data>
+  <data name="SetupEmailSkip" xml:space="preserve"><value>Şimdilik atla</value></data>
+  <data name="SetupEmailLater" xml:space="preserve"><value>E-postayı daha sonra istediğiniz zaman ayarlayabilirsiniz:</value></data>
+  <data name="SetupEmailLaterLink" xml:space="preserve"><value>Yönetim → Bildirimler → Kanallar → E-posta</value></data>
+  <data name="SetupEmailSuccess" xml:space="preserve"><value>Test iletisi {0} adresine gönderildi. E-posta çalışıyor: bildirimler ve «Parolanızı mı unuttunuz?» kullanılabilir.</value></data>
+  <data name="SetupEmailFailed" xml:space="preserve"><value>Test iletisi gönderilemedi: {0}</value></data>
+  <data name="SetupEmailContinue" xml:space="preserve"><value>ContextIndex'e devam et</value></data>
+  <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>E-posta olmadan unutulan parolayı sıfırlamak için tek kullanımlık kodlar.</value></data>
+  <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>Hesabınız bir kimlik sağlayıcıyla oturum açar. Unutulan parolayı orada sıfırlayın; kurtarma kodları kullanılmaz.</value></data>
+  <data name="RecoveryCodesLeft" xml:space="preserve"><value>Kullanılmamış kurtarma kodları: 10 kodun {0} tanesi.</value></data>
+  <data name="RecoveryCodesLow" xml:space="preserve"><value>Yalnızca birkaç kurtarma kodu kaldı. Erişimi kaybetmemek için şimdi yeni bir set oluşturun.</value></data>
+  <data name="RecoveryCodesRegenerateHint" xml:space="preserve"><value>Yeni bir set mevcut tüm kodların yerini alır: eskileri artık çalışmaz.</value></data>
+  <data name="RecoveryCodesRegenerate" xml:space="preserve"><value>Yeni kurtarma kodları oluştur</value></data>
+  <data name="RecoveryCodesNewShownOnce" xml:space="preserve"><value>Yeni kurtarma kodları oluşturuldu; öncekiler artık çalışmıyor. Bunları şimdi kaydedin: yalnızca bir kez gösterilirler.</value></data>
+  <data name="RecoveryCodesDone" xml:space="preserve"><value>Kaydettim</value></data>
+  <data name="EmailResetUnavailableAdmin" xml:space="preserve"><value>E-postayla sıfırlama kullanılamıyor: e-posta (SMTP) ayarlanmamış, son testi başarısız olmuş veya sıfırlama kapatılmış. Kullanıcılar kurtarma kodlarını yine de kullanabilir.</value></data>
+  <data name="EmailResetSmtpSettings" xml:space="preserve"><value>E-posta ayarları</value></data>
+  <data name="RecoveryCodesPending" xml:space="preserve"><value>Kodlar bekliyor</value></data>
+  <data name="RecoveryCodesPendingHint" xml:space="preserve"><value>Kullanıcı bir sonraki oturum açışında yeni bir kurtarma kodu seti kaydeder.</value></data>
+  <data name="RecoveryCodesFew" xml:space="preserve"><value>{0} kod kaldı</value></data>
+  <data name="RegenerateRecoveryCodes" xml:space="preserve"><value>Kurtarma kodlarını yeniden oluştur</value></data>
+  <data name="RegenerateRecoveryCodesFor" xml:space="preserve"><value>{0} için kurtarma kodlarını yeniden oluştur</value></data>
+  <data name="RegenerateRecoveryCodesConfirm" xml:space="preserve"><value>{0} kullanıcısının mevcut kurtarma kodları hemen çalışmayı bırakır. {0} bir sonraki oturum açışında yeni bir set görür ve kaydeder.</value></data>
+  <data name="RecoveryCodesRegenerated" xml:space="preserve"><value>{0} kullanıcısının kurtarma kodları geçersiz kılındı; yenileri bir sonraki oturum açışta gösterilir.</value></data>
+  <data name="NtfEmailPasswordReset" xml:space="preserve"><value>E-postayla parola sıfırlama</value></data>
+  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>Oturum açma sayfasındaki «Parolanızı mı unuttunuz?» e-posta adresi olan yerel hesaplara bir bağlantı gönderir. Yalnızca geçerli ayarlarla başarılı bir test iletisinden sonra sunulur.</value></data>
+  <data name="Svc_WrongCurrentPassword" xml:space="preserve"><value>Geçerli parola doğru değil.</value></data>
+  <data name="Svc_RecoveryCodesLocalOnly" xml:space="preserve"><value>Kurtarma kodları yalnızca yerel hesaplar için kullanılabilir; kimlik sağlayıcı hesapları parolalarını orada sıfırlar.</value></data>
+  <data name="MailSentBy" xml:space="preserve"><value>{0} üzerindeki ContextIndex tarafından gönderildi</value></data>
+  <data name="MailLinkFallback" xml:space="preserve"><value>Düğme çalışmazsa bu adresi tarayıcınıza kopyalayın:</value></data>
+  <data name="MailTestReason" xml:space="preserve"><value>Bu iletiyi, bir yönetici bu adrese test iletisi gönderdiği için alıyorsunuz.</value></data>
+  <data name="MailResetSubject" xml:space="preserve"><value>ContextIndex parolanızı sıfırlayın</value></data>
+  <data name="MailResetTitle" xml:space="preserve"><value>Parolanızı sıfırlayın</value></data>
+  <data name="MailResetEyebrow" xml:space="preserve"><value>Hesap güvenliği</value></data>
+  <data name="MailResetPreheader" xml:space="preserve"><value>Yeni bir parola seçin. Bağlantı 30 dakika geçerlidir.</value></data>
+  <data name="MailResetGreeting" xml:space="preserve"><value>Merhaba {0},</value></data>
+  <data name="MailResetBody" xml:space="preserve"><value>Birisi ContextIndex hesabınızın parolasının sıfırlanmasını istedi. Aşağıdaki düğmeyle yeni bir parola seçin.</value></data>
+  <data name="MailResetAccount" xml:space="preserve"><value>Hesap</value></data>
+  <data name="MailResetValidFor" xml:space="preserve"><value>Bağlantı geçerlilik süresi</value></data>
+  <data name="MailResetMinutes" xml:space="preserve"><value>{0} dakika, bir kez</value></data>
+  <data name="MailResetButton" xml:space="preserve"><value>Yeni parola seç</value></data>
+  <data name="MailResetNote" xml:space="preserve"><value>Yeni bir parola belirlemek tüm cihazlarda oturumunuzu kapatır. Bunu siz istemediyseniz bu e-postayı yok sayın: parolanız olduğu gibi kalır.</value></data>
+  <data name="MailResetReason" xml:space="preserve"><value>Bu e-postayı, hesabınız için parola sıfırlama istendiği için alıyorsunuz. Güvenlik e-postaları kapatılamaz.</value></data>
+  <data name="SetupTokenAccepted" xml:space="preserve"><value>Kurulum token'ı bu tarayıcıda kabul edildi: bu alanı boş bırakabilirsiniz.</value></data>
+  <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Parolanızla onaylayın</value></data>
 </root>

@@ -10,6 +10,14 @@
         <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus" OnClick="OpenCreate">@L["NewUser"]</Button>
     </PageHeader>
 
+    @if (emailReset is { } availability && availability != ContextIndex.Modules.Notifications.EmailResetAvailability.Available)
+    {
+        @* Administrators see why "Forgot password?" is missing on the sign-in page; recovery codes work regardless. *@
+        <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Mail" data-testid="email-reset-unavailable">
+            @L["EmailResetUnavailableAdmin"] <a href="/admin/notifications" data-testid="email-reset-smtp-link">@L["EmailResetSmtpSettings"]</a>
+        </Callout>
+    }
+
     <Section Title="@L["UserAccounts"]" Flush="true">
         <DataTable Items="users" Caption="@L["UserAccounts"]" MinWidth="900px" Loading="loading" Key="u => u.Id">
             <HeaderContent>
@@ -63,6 +71,14 @@
                         {
                             <Badge Icon="@Icons.Globe">@L["ExternalAccount"]</Badge>
                         }
+                        else if (context.RecoveryCodesRequired)
+                        {
+                            <Badge Tone="Tone.Info" Icon="@Icons.Shield" Title="@L["RecoveryCodesPendingHint"]" data-testid="recovery-codes-pending">@L["RecoveryCodesPending"]</Badge>
+                        }
+                        else if (context.RecoveryCodesLeft <= 2)
+                        {
+                            <Badge Tone="Tone.Warning" Icon="@Icons.Shield" data-testid="recovery-codes-few">@L["RecoveryCodesFew", context.RecoveryCodesLeft]</Badge>
+                        }
                     </div>
                 </td>
                 <td class="ci-nowrap">@Ui.Date(context.LastLoginAt)</td>
@@ -78,6 +94,8 @@
                         @if (string.IsNullOrEmpty(context.ExternalProvider))
                         {
                             <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Key" OnClick="() => OpenReset(context)" AriaLabel="@L["ResetPasswordFor", context.UserName]" Title="@L["ResetPassword"]" />
+                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Shield" OnClick="() => RegenerateCodesAsync(context)"
+                                    AriaLabel="@L["RegenerateRecoveryCodesFor", context.UserName]" Title="@L["RegenerateRecoveryCodes"]" data-testid="regenerate-recovery-codes" />
                         }
                         <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Trash" OnClick="() => DeleteAsync(context)"
                                 Disabled="@(context.Id == CurrentScope?.UserId)" AriaLabel="@L["DeleteNamed", context.UserName]" Title="@L["Delete"]" />
@@ -246,7 +264,27 @@
 
     private bool ResetMismatch => !string.IsNullOrEmpty(resetConfirm) && resetPassword != resetConfirm;
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    private ContextIndex.Modules.Notifications.EmailResetAvailability? emailReset;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        var baseUri = Navigation.BaseUri.TrimEnd('/');
+        await TryAsync(async () => emailReset = await WithServicesAsync((sp, ct) =>
+        {
+            // In local mode the sign-in page links to this server's own address when no public address is configured.
+            var local = sp.Get<ContextIndex.Infrastructure.Configuration.ContextIndexOptions>().DeploymentMode == ContextIndex.Core.Settings.DeploymentMode.Local;
+            return sp.Get<ContextIndex.Modules.Notifications.PasswordResetMailer>().AvailabilityAsync(local ? baseUri : null, ct);
+        }));
+    }
+
+    private async Task RegenerateCodesAsync(UserSummary user)
+    {
+        if (!await Confirm.AskAsync(L["RegenerateRecoveryCodes"], L["RegenerateRecoveryCodesConfirm", user.UserName], L["RegenerateRecoveryCodes"], L["Cancel"])) return;
+        if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<PasswordRecoveryService>().RegenerateForUserAsync(scope, user.Id, ct)),
+                L["RecoveryCodesRegenerated", user.UserName]))
+            await LoadAsync();
+    }
 
     private async Task LoadAsync()
     {

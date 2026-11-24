@@ -6,6 +6,7 @@ using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
 using ContextIndex.Modules.Monitoring.SystemResources;
 using ContextIndex.Modules.Notifications;
+using ContextIndex.Modules.Notifications.Channels;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -169,7 +170,7 @@ public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAudi
                 $"The attachment would be {attachment.Length / 1_048_576.0:0.0} MB; at most {MaxAttachmentBytes / 1_048_576} MB can be sent. Narrow the filters or the time range."), attachment.Length);
         }
         var password = string.IsNullOrEmpty(settings.UserName) ? null : await mailSettings.GetSecretAsync(NotificationSecrets.SmtpPassword, cancellationToken);
-        var error = await SendAsync(settings, password, request.To.Trim(), attachment.ToArray(), cancellationToken);
+        var error = await SendAsync(settings, password, request.To.Trim(), attachment.ToArray(), description, scope.DisplayName, cancellationToken);
         await AuditAsync(scope, "logs.emailed", request.To.Trim(), (error is null ? "" : "failed: " + error + "; ") + $"attachment={attachment.Length / 1024} KB; {description}",
             cancellationToken, success: error is null);
         return new LogMailResult(error is null, error, attachment.Length);
@@ -179,16 +180,30 @@ public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAudi
     /// Sends the ZIP with MailKit and the notification SMTP settings. EmailSender (notifications) has no attachments; this is the same
     /// connection logic (plain, STARTTLS, implicit TLS) for one administrative message.
     /// </summary>
-    private static async Task<string?> SendAsync(EmailChannelSettings settings, string? password, string to, byte[] zip, CancellationToken cancellationToken)
+    private static async Task<string?> SendAsync(EmailChannelSettings settings, string? password, string to, byte[] zip, string description, string requestedBy,
+        CancellationToken cancellationToken)
     {
         var message = new MimeMessage();
         message.From.Add(new MailboxAddress(settings.FromName, settings.FromAddress!));
         message.To.Add(MailboxAddress.Parse(to));
-        message.Subject = "ContextIndex logs " + DateTimeOffset.UtcNow.ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture);
+        var subject = "ContextIndex logs " + DateTimeOffset.UtcNow.ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture);
+        message.Subject = subject;
         message.Headers.Add("Auto-Submitted", "auto-generated");
-        var body = new BodyBuilder { TextBody = "The requested ContextIndex log entries are attached (ZIP, JSON Lines). Log entries are redacted but may contain file paths and user ids; handle them as confidential." };
-        body.Attachments.Add("contextindex-logs-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmm", CultureInfo.InvariantCulture) + ".zip", zip, new ContentType("application", "zip"));
-        message.Body = body.ToMessageBody();
+        // The layout of every ContextIndex e-mail (EmailLayout: HTML with a plain-text alternative) plus the ZIP as an attachment.
+        var content = new EmailContent
+        {
+            Culture = "en", Subject = subject, Title = "Log entries attached", Eyebrow = "Administration · Logs",
+            Paragraphs = ["The requested log entries are attached as a ZIP file (JSON Lines)."],
+            Facts = [new("Content", description), new("Requested by", requestedBy), new("Attachment", Math.Max(1, zip.Length / 1024).ToString(CultureInfo.InvariantCulture) + " KB")],
+            Note = "Log entries are redacted but can contain file paths and user ids: handle them as confidential.",
+            SentBy = "Sent by ContextIndex on " + Environment.MachineName,
+        };
+        var attachment = new MimePart("application", "zip")
+        {
+            Content = new MimeContent(new MemoryStream(zip)), ContentDisposition = new ContentDisposition(ContentDisposition.Attachment),
+            ContentTransferEncoding = ContentEncoding.Base64, FileName = "contextindex-logs-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmm", CultureInfo.InvariantCulture) + ".zip",
+        };
+        message.Body = new Multipart("mixed") { EmailLayout.Body(content), attachment };
         using var client = new SmtpClient { Timeout = 60_000 };
         try
         {
