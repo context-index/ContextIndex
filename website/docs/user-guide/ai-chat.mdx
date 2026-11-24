@@ -53,13 +53,46 @@ While the answer is written, the assistant shows what it is doing, and the answe
 | Phase | Meaning |
 |---|---|
 | <span class="ci-ui">Waiting for a free chat slot on … (position …)</span> | Every chat slot of the model is busy; your question waits in its queue. See [waiting](#waiting-for-a-slot). |
-| <span class="ci-ui">Loading the model …</span> | The model was not loaded and loads now, with a progress bar. <span class="ci-ui">Loading the model … it was unloaded to save energy after … min idle</span> or <span class="ci-ui">Loading the model … it was unloaded to save energy (…)</span> says why it was unloaded. |
+| <span class="ci-ui">Loading the model …</span> | The model was not loaded and loads now, with its progress ([below](#model-warm-up)). <span class="ci-ui">Loading the model … it was unloaded to save energy after … min idle</span> or <span class="ci-ui">Loading the model … it was unloaded to save energy (…)</span> says why it was unloaded. |
 | <span class="ci-ui">Looking up project data</span> | Read-only tools look up exact facts (counts, lists, files). |
 | <span class="ci-ui">Searching the indexed sources</span> | The project search runs. |
 | <span class="ci-ui">Searching the web</span> | Web search, when switched on. |
 | <span class="ci-ui">Reading … sources</span> | The model reads the passages. |
 | <span class="ci-ui">Thinking</span> | A thinking model reasons first (see [Think](#think)). |
 | <span class="ci-ui">Writing the answer</span> | The answer is being written. |
+
+Each phase has its own animation: a shimmer over *Thinking*, one card per source flying in while sources are searched and read, and a
+glowing caret with the newest words fading in while the answer is written. An answer that uses project tools for longer than 8 seconds gets a
+soft ring around it. With *reduce motion* turned on in your operating system, they become still: plain text, the cards simply appear, a still
+caret, a ring without glow ([Animations and reduced motion](./interface#reduced-motion)).
+
+### While the model loads {#model-warm-up}
+
+When the question has to wait for a local model to load, the waiting answer shows the load:
+
+<Screenshot
+  name="chat/warmup"
+  pending
+  alt="A waiting answer while the model loads: percent and phase, one cell per layer for GPU and CPU, the legend and the steps"
+  marks={[
+    {n: 1, region: 'percent'},
+    {n: 2, region: 'layers'},
+    {n: 3, region: 'legend'},
+    {n: 4, region: 'steps'},
+  ]}
+/>
+
+1. The percentage, the phase (for example <span class="ci-ui">Loading the weights onto the GPU</span>), <span class="ci-ui">estimated</span>
+   when llama.cpp reports no progress, and the time left when it is known.
+2. The **warm-up meter**: one cell per transformer layer of the model, filled as the weights load. GPU layers are in the accent colour;
+   CPU layers are violet and hatched (llama.cpp keeps the first layers on the CPU and offloads the last ones).
+3. The legend: <span class="ci-ui">GPU · … layers</span> and <span class="ci-ui">CPU · … layers</span>.
+4. The steps: <span class="ci-ui">Load the layers onto the GPU</span> (or <span class="ci-ui">Load the layers into memory</span> without a
+   GPU), <span class="ci-ui">Prepare the context</span> and, at the first load on a GPU, <span class="ci-ui">Test the GPU</span>.
+
+Until the placement is planned, the logo fills up with the percentage instead of the cells. Screen readers hear the load at 25, 50, 75 and
+100 % only. The same progress, as one line with a thin row of cells, is on the model's card on
+[Local AI models](./local-ai-models#loading-progress-and-phases).
 
 <span class="ci-ui">Stop</span> (in place of Send) ends the answer; what was written so far is kept and marked <span
 class="ci-ui">Stopped</span>.
@@ -529,7 +562,10 @@ until you decide.
 The request stays in the conversation with its outcome: <span class="ci-ui">Access allowed · My projects (…)</span>, <span
 class="ci-ui">Access allowed once · Projects (…)</span>, <span class="ci-ui">Access declined</span>, or <span class="ci-ui">Not
 answered</span> when you asked something else instead; the Markdown export shows it too. Every decision is stored with the request
-(for *Allow once*: the state `allowed-once`, the projects and the time) and written to the application log. Through the HTTP API the
+(for *Allow once*: the state `allowed-once`, the projects and the time) and written to the
+[audit log](../administration/security-and-audit): `chat.consent-granted` with the decision (`allowed` or `allowed-once`) and the projects,
+or `chat.consent-declined`. *Allow once* is the choice for a single question about your projects in an otherwise general conversation: the
+answer uses them, the conversation does not, and the next such question asks again. Through the HTTP API the
 choices are `POST …/messages/{messageId}/consent` with `{"allow": true}` (optionally `projectIds`), `{"allow": true, "once": true}` or
 `{"allow": false}` ([Chat API](../http-api/reference/chat#post-chat-conversations-id-messages-messageid-consent)). Only the last request can be decided. A user
 without any project gets <span class="ci-ui">You don't have access to any project yet</span> with <span class="ci-ui">Open Projects</span> and
