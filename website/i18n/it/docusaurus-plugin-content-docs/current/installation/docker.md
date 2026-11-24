@@ -157,7 +157,7 @@ docker compose $F logs contextindex          # the setup token
 
 ContextIndex attende che PostgreSQL superi il controllo di integrità. La configurazione iniziale mostra il passaggio relativo al database in sola lettura:
 <span class="ci-msg">Il database è impostato tramite configurazione (appsettings o variabili di ambiente): PostgreSQL + pgvector.</span>
-(vedi [Configurazione iniziale](../getting-started/first-run-setup#when-the-database-is-set-by-configuration)).
+(vedi [Configurazione al primo avvio](../getting-started/first-run-setup#when-the-database-is-set-by-configuration)).
 
 ### Cosa crea lo script di inizializzazione {#what-the-init-script-creates}
 
@@ -222,7 +222,7 @@ opzioni di sicurezza rafforzata né un volume separato per i modelli; usalo per 
 
 - Monta i sorgenti **in sola lettura** (`:ro`) e registra i percorsi nel container (`/sources/...`).
 - Git rifiuta i repository i cui file appartengono a un utente diverso da quello del container (UID 1654), con il messaggio «dubious ownership». In quel caso, una
-  cartella dell'albero di lavoro viene letta come semplici file (senza branch, commit o indicatori di modifiche non incluse in un commit). Esegui il container con
+  cartella della directory di lavoro viene letta come semplici file (senza branch, commit o indicatori di modifiche non incluse in un commit). Esegui il container con
   l'UID del proprietario (`user: "1000:1000"` nel servizio), oppure, **solo per i repository attendibili**, aggiungi
   `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` alla sezione `environment` del servizio. L'immagine non lo imposta.
 - La modalità di monitoraggio richiede eventi del file system dall'host. Su Docker Desktop (Windows, macOS), i bind mount potrebbero non trasmetterli in modo affidabile; usa
@@ -239,7 +239,7 @@ Le chiavi di configurazione sono variabili di ambiente del servizio `contextinde
 ```
 
 La CLI nel container (`docker compose exec contextindex contextindex …`) vede le stesse variabili. Per nomi host diversi da
-`localhost` e `127.0.0.1` in modalità Local, imposta `AllowedHosts`. Un server per il team viene eseguito in modalità Central dietro un reverse proxy: vedi
+`localhost` e `127.0.0.1` in modalità locale, imposta `AllowedHosts`. Un server per il team viene eseguito in modalità centralizzata dietro un reverse proxy: vedi
 [Modalità di distribuzione](../administration/deployment-modes).
 
 ## Passaggi di versione, backup e aggiornamenti {#upgrades-backups-and-updates}
@@ -264,7 +264,7 @@ La CLI nel container (`docker compose exec contextindex contextindex …`) vede 
 | La modifica di `CONTEXTINDEX_DB_PASSWORD` impedisce l'accesso a ContextIndex | La password del ruolo è stata impostata una sola volta durante l'inizializzazione. | Modificala anche in PostgreSQL: `ALTER ROLE contextindex PASSWORD '…'` (come `postgres`), poi riavvia. |
 | Una cartella montata non viene indicizzata | Montaggio assente, percorso nel container errato oppure permesso di lettura mancante per l'UID 1654. | Controlla la sezione `volumes`, registra `/sources/...`, verifica i permessi. |
 | Mancano le informazioni Git per un repository | Controllo della proprietà da parte di Git. | Vedi [Sorgenti e Git](#sources-and-git). |
-| *400 Richiesta non valida* | Apertura con un altro nome host in modalità Local. | Usa `http://127.0.0.1:5184` oppure imposta `AllowedHosts`. |
+| *400 Richiesta non valida* | Apertura con un altro nome host in modalità locale. | Usa `http://127.0.0.1:5184` oppure imposta `AllowedHosts`. |
 
 Per saperne di più: [Risoluzione dei problemi](../troubleshooting/).
 

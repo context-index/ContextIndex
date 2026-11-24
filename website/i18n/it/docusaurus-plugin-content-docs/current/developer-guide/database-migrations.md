@@ -96,16 +96,16 @@ CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 dotnet test --project tests/ContextIndex
 
 Con la variabile impostata, il test scrive gli hash di tutte le migrazioni nel file sorgente
 `tests/ContextIndex.IntegrationTests/TestData/migration-history.json` e viene segnalato come ignorato con
-<span class="ci-msg">Registrati N hash delle migrazioni in …</span>. Eseguilo di nuovo senza la variabile: deve superare il controllo. Esamina il diff del
+<span class="ci-msg">Recorded N migration hashes in …</span>. Eseguilo di nuovo senza la variabile: deve superare il controllo. Esamina il diff del
 file JSON: devono comparire solo le nuove voci.
 
 I messaggi del test e il loro significato:
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
-| <span class="ci-msg">Le nuove migrazioni devono essere registrate (esegui il test una volta con CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 e includi TestData/migration-history.json nel commit): …</span> | Una migrazione non ha ancora un hash registrato. | Registralo come descritto sopra e includi il file nel commit. |
-| <span class="ci-msg">L'SQL della migrazione rilasciata … è cambiato. Le migrazioni rilasciate non devono mai cambiare; aggiungi invece una nuova migrazione (un aggiornamento di EF Core che modifica la generazione SQL richiede una revisione, poi una nuova registrazione con CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | Una migrazione rilasciata è stata modificata oppure un aggiornamento di EF Core genera SQL diverso. | Annulla la modifica e aggiungi una nuova migrazione. Dopo un aggiornamento di EF Core, esamina le differenze nell'SQL prima di registrare nuovamente gli hash. |
-| <span class="ci-msg">La migrazione rilasciata … non esiste più. Le migrazioni rilasciate non devono mai essere rimosse.</span> | Una migrazione rilasciata è stata eliminata o rinominata. | Ripristinala. |
+| <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | Una migrazione non ha ancora un hash registrato. | Registralo come descritto sopra e includi il file nel commit. |
+| <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | Una migrazione rilasciata è stata modificata oppure un aggiornamento di EF Core genera SQL diverso. | Annulla la modifica e aggiungi una nuova migrazione. Dopo un aggiornamento di EF Core, esamina le differenze nell'SQL prima di registrare nuovamente gli hash. |
+| <span class="ci-msg">The released migration … no longer exists. Released migrations must never be removed.</span> | Una migrazione rilasciata è stata eliminata o rinominata. | Ripristinala. |
 
 I dettagli di gestione interna di EF Core non fanno parte del confronto: lo script che crea `__EFMigrationsHistory` e la versione di EF Core scritta
 nella riga della cronologia vengono normalizzati nella forma usata per registrare le voci (EF Core 10.0.15), quindi un aggiornamento di EF Core mantiene

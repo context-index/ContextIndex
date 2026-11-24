@@ -31,7 +31,7 @@ globale](./interface#the-global-search).
 3. <span class="ci-ui">Cerca in</span>: [dove cercare](#where-to-search).
 4. I [filtri](#filters) attivi sotto forma di chip e <span class="ci-ui">Filtri</span> per aprirli tutti.
 5. **Tipi di risultato** (<span class="ci-ui">Tutti</span>, <span class="ci-ui">Documentazione</span>, <span class="ci-ui">Codice</span>, <span
-   class="ci-ui">Schema</span>) con il tempo (<span class="ci-ui">… ms</span>) e <span class="ci-ui">… progetti cercati</span>. Sotto:
+   class="ci-ui">Schema</span>) con il tempo (<span class="ci-ui">… ms</span>) e <span class="ci-ui">… progetti esaminati</span>. Sotto:
    <span class="ci-ui">… risultati per «…»</span> e la modalità utilizzata.
 6. Un [risultato](#reading-a-result).
 7. <span class="ci-ui">Entità correlate</span>: <span class="ci-ui">Entità definite nei risultati o referenziate da essi.</span>
@@ -109,7 +109,7 @@ alla fine del nome.
 
 Quando la ricerca semantica non è disponibile (nessun modello di embedding, oppure il modello è ancora in fase di installazione), ContextIndex continua a funzionare:
 cerca per parole chiave e lo segnala: <span class="ci-ui">Risultati solo per parole chiave</span> — <span class="ci-ui">La ricerca semantica non è disponibile, quindi i risultati derivano solo dalla corrispondenza per parole chiave. Gli identificatori esatti corrispondono comunque; parafrasi e altre lingue potrebbero non corrispondere.</span>, insieme a
-<span class="ci-ui">La ricerca … non era disponibile; è stata usata la ricerca … al suo posto.</span> Gli amministratori vedono <span class="ci-ui">Apri modelli ed embedding</span>.
+<span class="ci-ui">La ricerca … non era disponibile; è stata usata invece la ricerca ….</span> Gli amministratori vedono <span class="ci-ui">Apri modelli ed embedding</span>.
 Vedi [Modelli ed embedding](./models-and-embeddings).
 
 :::
@@ -147,7 +147,7 @@ class="ci-ui">+ collegati</span> quando sono inclusi i progetti collegati.
    esempio `docs/orders`): solo i file sotto quel percorso nella rispettiva cartella sorgente. <span class="ci-ui">Per pagina</span>: 10, 20, 30 o 50 (e il
    valore predefinito dell'amministratore).
 4. <span class="ci-ui">Solo conoscenza approvata</span>: solo le cartelle con ambito *approvato*. <span class="ci-ui">Escludi modifiche non sottoposte a commit</span>:
-   nessun passaggio da file non sottoposti a commit in un albero di lavoro. <span class="ci-ui">Unisci passaggi identici</span>: <span
+   nessun passaggio da file non sottoposti a commit in una directory di lavoro. <span class="ci-ui">Unisci passaggi identici</span>: <span
    class="ci-ui">I passaggi presenti in forma identica in più progetti vengono mostrati una sola volta, con le altre posizioni.</span>
 5. <span class="ci-ui">Reimposta filtri</span> e <span class="ci-ui">Applica filtri</span>.
 

@@ -52,11 +52,11 @@ Durante la scrittura della risposta, l'assistente mostra cosa sta facendo e la r
 | Fase | Significato |
 |---|---|
 | <span class="ci-ui">In attesa di uno slot di chat libero su … (posizione …)</span> | Tutti gli slot di chat del modello sono occupati; la tua domanda è in coda. Vedi [attesa](#waiting-for-a-slot). |
-| <span class="ci-ui">Caricamento del modello …</span> | Il modello non era caricato e viene caricato ora, con l'indicazione dell'avanzamento ([di seguito](#model-warm-up)). <span class="ci-ui">Caricamento del modello … era stato scaricato dalla memoria per risparmiare energia dopo … min di inattività</span> o <span class="ci-ui">Caricamento del modello … era stato scaricato dalla memoria per risparmiare energia (…)</span> indica perché era stato scaricato dalla memoria. |
+| <span class="ci-ui">Caricamento del modello …</span> | Il modello non era caricato e viene caricato ora, con l'indicazione dell'avanzamento ([di seguito](#model-warm-up)). <span class="ci-ui">Caricamento del modello … era stato scaricato per risparmiare energia dopo … min di inattività</span> o <span class="ci-ui">Caricamento del modello … era stato scaricato dalla memoria per risparmiare energia (…)</span> indica perché era stato scaricato dalla memoria. |
 | <span class="ci-ui">Consultazione dei dati del progetto</span> | Gli strumenti in sola lettura cercano dati esatti (conteggi, elenchi, file). |
 | <span class="ci-ui">Ricerca nelle sorgenti indicizzate</span> | È in corso la ricerca nei progetti. |
 | <span class="ci-ui">Ricerca sul web</span> | Ricerca web, quando è attivata. |
-| <span class="ci-ui">Lettura di … sorgenti</span> | Il modello legge i passaggi. |
+| <span class="ci-ui">Lettura di … fonti</span> | Il modello legge i passaggi. |
 | <span class="ci-ui">Ragionamento in corso</span> | Un modello di ragionamento ragiona prima di rispondere (vedi [Ragiona](#think)). |
 | <span class="ci-ui">Scrittura della risposta</span> | La risposta viene scritta. |
 
@@ -128,7 +128,7 @@ Una nuova conversazione chiede <span class="ci-ui">Come posso aiutarti?</span> e
    |---|---|
    | <span class="ci-ui">Generale</span> | <span class="ci-ui">Un normale assistente: risponde con le conoscenze proprie del modello, senza cercare nei tuoi progetti.</span> |
    | <span class="ci-ui">I miei progetti</span> | <span class="ci-ui">Cerca nel codice e nella documentazione indicizzati e risponde con citazioni; le conoscenze generali colmano le lacune.</span> Disattivata finché non puoi leggere almeno un progetto indicizzato: <span class="ci-ui">Non ci sono ancora progetti indicizzati che puoi leggere.</span> |
-   | <span class="ci-ui">Web</span> | <span class="ci-ui">Cerca anche sul web con …; viene inviata solo la tua domanda, mai il contenuto dei progetti.</span> Disponibile solo quando un amministratore ha configurato la ricerca web. Può essere combinata con Generale o I miei progetti. |
+   | <span class="ci-ui">Web</span> | <span class="ci-ui">Cerca anche sul web con …; viene inviata solo la domanda, mai il contenuto dei progetti.</span> Disponibile solo quando un amministratore ha configurato la ricerca web. Può essere combinata con Generale o I miei progetti. |
 
    Generale e I miei progetti si escludono a vicenda; Web si aggiunge all'una o all'altra. La scelta viene conservata per ogni conversazione. Le nuove conversazioni iniziano con
    l'impostazione predefinita dell'amministratore (I miei progetti attivato o disattivato).
@@ -238,7 +238,7 @@ Il selettore mostra il modello della conversazione con un indicatore di stato co
    | <span class="ci-ui">1 chat libera su … — l'ultima, le risposte iniziano subito</span> | |
    | <span class="ci-ui">Tutte le … chat occupate — dovresti attendere (… in coda, posizione …)</span>, <span class="ci-ui">Occupato (1 chat alla volta) — dovresti attendere (posizione …)</span> | La tua domanda resterebbe in attesa (icona di un orologio). |
    | <span class="ci-ui">Raggiunto il limite del server di … risposte alla volta — dovresti attendere</span> | Il modello ha un posto libero, ma il server sta già generando il numero massimo di risposte (icona di un server). |
-   | <span class="ci-ui">Prima si carica (circa … s), poi risponde</span> · <span class="ci-ui">… chat alla volta a caricamento completato</span> | Non è caricato; si carica per rispondere alla tua domanda. |
+   | <span class="ci-ui">Prima si carica (circa … s), poi risponde</span> · <span class="ci-ui">… chat alla volta una volta caricato</span> | Non è caricato; si carica per rispondere alla tua domanda. |
    | <span class="ci-ui">Un amministratore deve prima caricarlo</span> | Non è caricato e il caricamento automatico è disattivato. |
    | <span class="ci-ui">Le risposte iniziano a caricamento completato</span> | Caricamento in corso. |
 
@@ -351,7 +351,7 @@ Quando una risposta cita ID che non erano tra le sue sorgenti: <span class="ci-u
 Per domande su dati concreti dei tuoi progetti (*quante classi ci sono in eShop?*, *elenca le tabelle di PetClinic*, *dove si trova OrderService.cs?*,
 *mostra docs/setup.md*), ContextIndex consulta i dati con **strumenti di sola lettura** prima che il modello risponda, per ogni modello. I modelli che possono
 chiamare strumenti (<span class="ci-ui">Può usare i dati del progetto</span>) possono anche richiederne l'uso. Sopra la risposta, una riga per ogni consultazione descrive l'operazione eseguita, ad
-esempio <span class="ci-ui">Consultate le statistiche per …</span>, <span class="ci-ui">Elencati i tuoi progetti (…)</span>, <span class="ci-ui">Cercato … in …</span>,
+esempio <span class="ci-ui">Consultate le statistiche di …</span>, <span class="ci-ui">Elencati i tuoi progetti (…)</span>, <span class="ci-ui">Consultati … in …</span>,
 <span class="ci-ui">Cercati i file «…» in …</span>, <span class="ci-ui">Letto … in …</span>, <span class="ci-ui">Consultata la struttura di …</span>
 o <span class="ci-ui">Consultate le note di rilascio</span>; <span class="ci-ui">· non riuscito</span> se l'operazione non è riuscita. Un clic mostra
 i dati esatti. Le domande su ContextIndex stesso usano le note di rilascio della versione installata.
@@ -408,7 +408,7 @@ o solo l'estratto del risultato di ricerca (<span class="ci-ui">Solo estratto</s
 4. Una conversazione con la sua icona (cartella: I miei progetti, globo: web, fumetto: generale) e il suo [stato](#answers-in-the-background). Il suggerimento
    aggiunge l'ora e il numero di messaggi.
 5. <span class="ci-ui">Rinomina conversazione</span> ed <span class="ci-ui">Elimina conversazione</span> (<span class="ci-ui">Eliminare questa conversazione?</span>
-   — <span class="ci-ui">«…» e tutti i suoi messaggi, le evidenze e le citazioni vengono eliminati definitivamente.</span>).
+   — <span class="ci-ui">'…' e tutti i relativi messaggi, evidenze e citazioni vengono eliminati definitivamente.</span>).
 6. <span class="ci-ui">Elimina tutte le conversazioni</span> (a partire da due conversazioni: <span class="ci-ui">Tutte le tue … conversazioni vengono eliminate definitivamente.</span>)
    e <span class="ci-ui">Le conversazioni senza attività da … giorni vengono eliminate automaticamente.</span> (90 giorni per impostazione predefinita,
    configurati dall'amministratore).
@@ -483,8 +483,7 @@ arriva in tempo reale, come se non fossi mai uscito. <span class="ci-ui">Interro
 conversazione appare anche qui.
 
 Limiti: una risposta alla volta per conversazione (<span class="ci-msg">In questa conversazione è già in corso la generazione di una risposta.</span>) e,
-per impostazione predefinita, tre risposte alla volta per utente (<span class="ci-msg">Hai già … risposte in corso di scrittura. Attendi che una sia terminata o interrompine
-una, poi riprova a chiedere.</span>). Se il server si riavvia mentre viene scritta una risposta, la parte già scritta viene mantenuta e la risposta viene contrassegnata come
+per impostazione predefinita, tre risposte alla volta per utente (<span class="ci-msg">Hai già … risposta/e in fase di scrittura. Attendi che una finisca o interrompine una, poi chiedi di nuovo.</span>). Se il server si riavvia mentre viene scritta una risposta, la parte già scritta viene mantenuta e la risposta viene contrassegnata come
 <span class="ci-ui">Interrotta</span>: <span class="ci-msg">Il server è stato riavviato mentre questa risposta veniva scritta. La parte scritta fino ad allora
 viene mantenuta; rigenera la risposta per ottenerne una completa.</span>
 
@@ -603,7 +602,7 @@ token (prompt e risposta).</span> <span class="ci-ui">Ripristina tutti i predefi
 |---|---|
 | <span class="ci-msg">La temperatura deve essere compresa tra 0 e 2.</span> | |
 | <span class="ci-msg">Il valore deve essere compreso tra … e ….</span> | Rispetta i limiti. |
-| <span class="ci-msg">Il budget per il contesto più la lunghezza massima della risposta (e 512 token per le istruzioni) devono rientrare nella lunghezza del contesto.</span> | Riduci uno dei due valori. |
+| <span class="ci-msg">Il budget per le evidenze più la lunghezza massima della risposta (e 512 token per le istruzioni) deve rientrare nella lunghezza del contesto.</span> | Riduci uno dei due valori. |
 
 ## Problemi e messaggi {#problems}
 
@@ -622,7 +621,7 @@ Quando un modello non riesce a rispondere, la risposta non riuscita mostra il mo
 />
 
 1. <span class="ci-ui">Non riuscito</span>.
-2. Il motivo, in questo caso <span class="ci-msg">Il modello «…» non è caricato e il caricamento automatico è disattivato. Contatta il tuo amministratore.</span>
+2. Il motivo, in questo caso <span class="ci-msg">Il modello '…' non è caricato e il caricamento automatico è disattivato. Contatta il tuo amministratore.</span>
 3. <span class="ci-ui">Questo modello non è caricato</span> con le istruzioni su cosa fare (per gli amministratori: <span class="ci-ui">Il caricamento automatico è disattivato per questo modello. Caricalo in Modelli IA locali o passa a un altro modello.</span>).
 4. <span class="ci-ui">Modelli che puoi usare ora</span>, prima quelli caricati, con il relativo stato: <span class="ci-ui">Usa …</span> passa la
    conversazione al modello scelto e genera di nuovo la risposta alla domanda. Se non ce ne sono: <span class="ci-ui">Al momento non è disponibile nessun altro modello. Riprova più tardi.</span>
@@ -630,15 +629,15 @@ Quando un modello non riesce a rispondere, la risposta non riuscita mostra il mo
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
-| <span class="ci-msg">Il modello «…» non è caricato e il caricamento automatico è disattivato. Contatta il tuo amministratore.</span> | L'amministratore ha disattivato il caricamento automatico per questo modello. | Passa a un altro modello oppure chiedi a un amministratore di caricarlo. |
+| <span class="ci-msg">Il modello '…' non è caricato e il caricamento automatico è disattivato. Contatta il tuo amministratore.</span> | L'amministratore ha disattivato il caricamento automatico per questo modello. | Passa a un altro modello oppure chiedi a un amministratore di caricarlo. |
 | <span class="ci-msg">Memoria insufficiente per caricare il modello «…»: richiede circa …, ma sono disponibili solo … della memoria riservata ai modelli. Scegli un altro modello o riprova più tardi.</span> (<span class="ci-ui">Memoria insufficiente per questo modello</span>) | Gli altri modelli caricati occupano la memoria riservata ai modelli. | Passa a un modello caricato. Gli amministratori possono attivare *Scarica i modelli inattivi per fare spazio* (<span class="ci-ui">Attivalo</span>). |
 | <span class="ci-msg">Al momento non è possibile caricare il modello «…»: sono caricati … modelli (il limite massimo) e nessuno è inattivo. Scegli un altro modello o riprova più tardi.</span> | È stato raggiunto il limite di modelli caricati. | Attendi oppure passa a un modello caricato. |
 | <span class="ci-msg">Non è stato possibile caricare il modello «…»: …</span> (<span class="ci-ui">Non è stato possibile caricare il modello</span>) | Si è verificato un problema con il file del modello, la memoria o la GPU. | Passa a un altro modello; gli amministratori possono consultare i dettagli negli [eventi del modello](./local-ai-models#model-events). |
 | <span class="ci-msg">Il modello è occupato: ci sono già … domande in attesa. Riprova tra poco.</span> | La **coda è piena**: per impostazione predefinita, ogni modello può avere 8 domande in attesa. | Riprova tra poco o scegli un modello libero. |
-| <span class="ci-msg">La generazione della risposta ha superato … secondi ed è stata interrotta.</span> | È stato raggiunto il limite di tempo per una risposta (300 secondi per impostazione predefinita). | Fai una domanda più circoscritta, riduci la lunghezza della risposta o usa un modello più veloce. |
-| <span class="ci-msg">Un amministratore ha scaricato il modello «…» durante la generazione di questa risposta.</span> | Il modello è stato rimosso dalla memoria. | Rigenera. |
+| <span class="ci-msg">La risposta ha richiesto più di … secondi ed è stata interrotta.</span> | È stato raggiunto il limite di tempo per una risposta (300 secondi per impostazione predefinita). | Fai una domanda più circoscritta, riduci la lunghezza della risposta o usa un modello più veloce. |
+| <span class="ci-msg">Un amministratore ha scaricato il modello '…' durante questa risposta.</span> | Il modello è stato rimosso dalla memoria. | Rigenera. |
 | <span class="ci-msg">La finestra di contesto del modello è troppo piccola per tutti i passaggi recuperati; quelli con il punteggio più basso sono stati esclusi.</span> | **Contesto troppo lungo**: la domanda, la cronologia e le fonti non rientrano nella finestra di contesto (8192 token per impostazione predefinita). Vengono esclusi prima i turni meno recenti, poi i passaggi con il punteggio più basso. | Riduci *Passaggi di evidenza*, *Budget delle evidenze* o *Turni precedenti*, avvia una nuova conversazione oppure chiedi all'amministratore di aumentare la finestra di contesto. |
-| <span class="ci-msg">La risposta ha raggiunto la lunghezza massima e potrebbe essere incompleta; …</span> | La risposta ha raggiunto il limite di lunghezza. | Chiedi «continua» oppure aumenta la lunghezza della risposta. |
+| <span class="ci-msg">La risposta ha raggiunto la lunghezza massima e potrebbe essere troncata; …</span> | La risposta ha raggiunto il limite di lunghezza. | Chiedi «continua» oppure aumenta la lunghezza della risposta. |
 | <span class="ci-msg">La domanda deve contenere da 1 a 4000 caratteri.</span> | | Accorcia la domanda. |
 | <span class="ci-msg">La ricerca nei progetti non è riuscita: …</span> | Il database di un progetto non ha risposto. | Consulta il [database della conoscenza](./projects#knowledge-database) del progetto. |
 | <span class="ci-msg">La ricerca web non è riuscita: …</span>, <span class="ci-msg">La ricerca web non ha restituito risultati utilizzabili.</span> | L'istanza SearXNG non ha risposto o non ha trovato nulla. | Riprova; gli amministratori possono verificare l'istanza nelle impostazioni della chat. |

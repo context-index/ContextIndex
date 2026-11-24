@@ -33,7 +33,7 @@ contemporaneamente (vedi [Esecuzione insieme all'app web](#running-next-to-the-w
 
 | Installazione | La CLI | Come eseguirla |
 |---|---|---|
-| Archivio della release (Windows, Linux, macOS) | La cartella `cli/` dell'archivio, accanto a `web/`. Autonoma: non richiede l'installazione di .NET. | `cli/contextindex` (Windows: `cli\contextindex.exe`) |
+| Archivio di rilascio (Windows, Linux, macOS) | La cartella `cli/` dell'archivio, accanto a `web/`. Autonoma: non richiede l'installazione di .NET. | `cli/contextindex` (Windows: `cli\contextindex.exe`) |
 | Strumento .NET (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) | I pacchetti `ContextIndex.Cli*.nupkg` della release, installati con `dotnet tool install` ([più avanti](#net-tool)). Dipende dal framework: richiede l'SDK di .NET 11. | `contextindex` (nel `PATH` dopo un'installazione globale) |
 | Immagine Docker | Inclusa in `/app/cli`, con un wrapper `contextindex` nel `PATH` del container | `docker compose exec contextindex contextindex <command>` |
 | Dal sorgente | Il progetto `src/ContextIndex.Cli` (nome dell'assembly `contextindex`) | `dotnet run --project src/ContextIndex.Cli -- <command>` |
@@ -101,9 +101,9 @@ Il parser è volutamente essenziale e non ha dipendenze:
 - **Le opzioni sconosciute sono errori.** Ogni comando accetta solo le proprie opzioni (oltre a `--data` e `--help`). Qualsiasi altra opzione, così come
   un'opzione priva del relativo valore (`--project` alla fine, `--data` senza una directory), interrompe il comando prima che esegua qualsiasi operazione, con
   il testo di utilizzo e il codice di uscita `2`:
-  <span class="ci-msg">errore: Opzione sconosciuta '--projct' per 'search'. Opzioni disponibili: --project, --mode, --limit.</span>,
-  <span class="ci-msg">errore: Opzione sconosciuta '--full': 'mcp' non ha opzioni.</span> oppure
-  <span class="ci-msg">errore: L'opzione '--project' richiede un valore.</span> Le versioni precedenti ignoravano le opzioni sconosciute, quindi
+  <span class="ci-msg">error: Unknown option '--projct' for 'search'. Its options: --project, --mode, --limit.</span>,
+  <span class="ci-msg">error: Unknown option '--full': 'mcp' has no options.</span> oppure
+  <span class="ci-msg">error: The option '--project' needs a value.</span> Le versioni precedenti ignoravano le opzioni sconosciute, quindi
   `contextindex index --project shop` indicizzava tutti i progetti.
 - Anche `--help` (o `-h`) dopo un comando stampa il testo di utilizzo, con codice di uscita `0`.
 - Le opzioni possono trovarsi ovunque, prima o dopo il comando e i suoi argomenti.
@@ -139,7 +139,7 @@ PowerShell e bash, un `;` non racchiuso tra virgolette termina il comando.
 
 `contextindex help`, `contextindex --help` e `contextindex -h` stampano il testo di utilizzo seguente e terminano con il codice di uscita `0`.
 Anche `contextindex` senza un comando lo stampa, ma termina con il codice di uscita `1`. Un comando sconosciuto stampa
-<span class="ci-msg">errore: Comando sconosciuto '&lt;command&gt;'.</span> seguito dal testo di utilizzo, con codice di uscita `2`.
+<span class="ci-msg">error: Unknown command '&lt;command&gt;'.</span> seguito dal testo di utilizzo, con codice di uscita `2`.
 
 ```text
 ContextIndex command-line tool
@@ -206,7 +206,7 @@ la CLI sono:
 | `ContextIndex__DataDirectory` | La directory dei dati (`--data` ha la precedenza). Le espressioni `%VARIABLES%` al suo interno vengono espanse. |
 | `CONTEXTINDEX_DATA` | La directory dei dati quando non sono impostati né `--data` né `ContextIndex__DataDirectory`. |
 | `ContextIndex__Database__Provider` | `Sqlite` o `PostgreSql`. Se la imposti (o imposti una stringa di connessione), il database viene considerato «impostato tramite configurazione». |
-| `ContextIndex__Database__ConnectionString` | Il database di gestione. Obbligatoria per `PostgreSql`; in sua assenza la CLI si interrompe con <span class="ci-msg">È richiesta una stringa di connessione per PostgreSQL (ContextIndex__Database__ConnectionString).</span> |
+| `ContextIndex__Database__ConnectionString` | Il database di gestione. Obbligatoria per `PostgreSql`; in sua assenza la CLI si interrompe con <span class="ci-msg">A connection string is required for PostgreSQL (ContextIndex__Database__ConnectionString).</span> |
 | `ContextIndex__Database__Migrations__BackupDirectory` | Dove vengono salvati i backup di `backup` e quelli precedenti all'aggiornamento creati da `migrate` (valore predefinito `<data>/backups`). |
 | `ContextIndex__Database__Migrations__LockTimeoutSeconds` | Quanto tempo `migrate` attende un altro processo che modifica lo schema (valore predefinito `120`). |
 | `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | Il certificato PFX che crittografa il portachiavi a riposo. Deve essere lo stesso dell'app web. |
@@ -253,8 +253,9 @@ web.
 ### Regole per lo schema {#schema-rules}
 
 La maggior parte dei comandi può **creare** un nuovo database vuoto, ma non **aggiorna** mai un database esistente. Se il database è stato scritto da una
-versione precedente, i comandi si interrompono con <span class="ci-msg">Lo schema del database è precedente a questa versione di ContextIndex (&lt;version&gt;; migrazioni
-in sospeso: &lt;list&gt;). I comandi ordinari non aggiornano mai un database esistente: esegui prima «contextindex migrate» (o avvia l'host web).</span> Un database di una versione **più recente** viene rifiutato da ogni comando. Solo `migrate` (e l'app web) esegue l'aggiornamento;
+versione precedente, i comandi si interrompono con <span class="ci-msg">The database schema is older than this ContextIndex version (&lt;version&gt;; pending
+migrations: &lt;list&gt;). Ordinary commands never upgrade an existing database: run 'contextindex migrate' (or start the web host)
+first.</span> Un database di una versione **più recente** viene rifiutato da ogni comando. Solo `migrate` (e l'app web) esegue l'aggiornamento;
 `migrate status` e `backup` funzionano con database di versioni precedenti, più recenti e non ancora inizializzati. `mcp` non crea né modifica mai un database. Dettagli
 su [contextindex migrate](./migrate.md).
 
@@ -273,7 +274,7 @@ su [contextindex migrate](./migrate.md).
 | `0` | Operazione riuscita. Anche: `help`, `--help`, `-h`; una ricerca senza risultati; `index` quando ogni progetto termina con lo stato *Riuscito* o *Completato con errori*. |
 | `1` | Nessun comando specificato (viene stampato il testo di utilizzo). `index`: almeno un progetto non è riuscito, è stato annullato o era in fase di indicizzazione da parte di un altro processo. `models verify`: un file è mancante o ha un checksum errato. `models delete`: il modello è non installato. `migrate`: non è stato possibile verificare o aggiornare il database di un progetto. |
 | `2` | Non è stato possibile eseguire il comando; una riga `error: …` ne spiega il motivo (comando sconosciuto, opzione sconosciuta o priva del relativo valore, argomento mancante, errore di validazione, utente o modello sconosciuto, migrazione rifiutata, backup non riuscito, altro errore del database, codice di stato di errore HTTP restituito da un host di download, …). `migrate status`: il database proviene da una versione più recente. |
-| `3` | Un **server non è raggiungibile** o non ha risposto in tempo: il server del database PostgreSQL o l'host di download del modello. Una riga `error:` indica cosa non è stato possibile raggiungere e cosa controllare, ad esempio <span class="ci-msg">error: Impossibile raggiungere il server del database: …. Verifica che il server sia in esecuzione e raggiungibile e controlla le impostazioni di connessione (ContextIndex__Database__ConnectionString, oppure database.json nella directory dei dati), quindi riprova.</span> oppure <span class="ci-msg">error: Errore di rete: …. Controlla la connessione di rete e le impostazioni del proxy (HTTPS_PROXY), quindi riprova.</span> Riprovare più tardi può essere utile. |
+| `3` | Un **server non è raggiungibile** o non ha risposto in tempo: il server del database PostgreSQL o l'host di download del modello. Una riga `error:` indica cosa non è stato possibile raggiungere e cosa controllare, ad esempio <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> oppure <span class="ci-msg">error: Network error: …. Check the network connection and the proxy settings (HTTPS_PROXY), then try again.</span> Riprovare più tardi può essere utile. |
 | `service status` | `3`: installato ma non in esecuzione; `4`: non installato (vedi [contextindex service](./service.md#exit-codes)). |
 
 Gli errori di rete non causano più un'eccezione non gestita con una traccia dello stack. Gli script possono interpretare `0` come esito positivo, riprovare con `3` e leggere

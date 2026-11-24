@@ -201,7 +201,7 @@ flowchart LR
     F --> G[(Project database)]
 ```
 
-1. **Sorgenti.** Un connettore elenca i file di una cartella: un albero di lavoro Git (`git ls-files`, rispetta `.gitignore`, segnala i file
+1. **Sorgenti.** Un connettore elenca i file di una cartella: una directory di lavoro Git (`git ls-files`, rispetta `.gitignore`, segnala i file
    con modifiche non sottoposte a commit, supporta i worktree collegati), un ref Git o un mirror privato di un repository remoto (legge i blob sottoposti a commit, mai l'albero
    di lavoro) oppure il normale file system (con analisi di `.gitignore`). La selezione dei file (`FileSelection/FileFilter.cs`) applica gli elenchi di estensioni, le
    esclusioni e le regole per i file contenenti segreti.

@@ -49,8 +49,8 @@ Le note del manifesto seguono come righe `note: …`:
 
 | Nota | Quando |
 |---|---|
-| <span class="ci-msg">nota: Il database di gestione PostgreSQL e i database di progetto PostgreSQL NON sono inclusi. Eseguine il backup con pg_dump.</span> | Il database di gestione è PostgreSQL. |
-| <span class="ci-msg">nota: Non era presente alcun key ring (keys/).</span> | La cartella `keys/` non esisteva ancora. |
+| <span class="ci-msg">note: The PostgreSQL management database and PostgreSQL project databases are NOT included. Back them up with pg_dump.</span> | Il database di gestione è PostgreSQL. |
+| <span class="ci-msg">note: No key ring (keys/) existed.</span> | La cartella `keys/` non esisteva ancora. |
 
 :::danger[Un backup contiene dati sensibili quanto la directory dei dati]
 
@@ -82,19 +82,19 @@ Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (
 
 | Messaggio | Codice di uscita | Causa |
 |---|---|---|
-| <span class="ci-msg">errore: Uso: contextindex backup verify &lt;backup-directory&gt;</span> | `2` | Nessuna cartella specificata. |
-| <span class="ci-msg">errore: &lt;dir&gt; non è un backup di ContextIndex (manifest.json assente).</span> | `2` | Cartella errata (indica la cartella del backup stesso, non `backups/`), oppure una cartella `.partial` incompleta. |
-| <span class="ci-msg">errore: Il manifesto del backup è vuoto.</span> | `2` | Manifesto danneggiato. |
-| <span class="ci-msg">errore: Il backup è incompleto: manca &lt;file&gt;.</span> | `2` | Un file è stato eliminato. |
-| <span class="ci-msg">errore: &lt;file&gt; è stato modificato dopo la creazione del backup.</span> | `2` | L'hash è diverso. |
-| <span class="ci-msg">errore: La copia del database di gestione non corrisponde alla cronologia delle migrazioni registrata nel manifesto.</span> | `2` | La copia del database è stata sostituita o danneggiata. |
+| <span class="ci-msg">error: Usage: contextindex backup verify &lt;backup-directory&gt;</span> | `2` | Nessuna cartella specificata. |
+| <span class="ci-msg">error: &lt;dir&gt; is not a ContextIndex backup (no manifest.json).</span> | `2` | Cartella errata (indica la cartella del backup stesso, non `backups/`), oppure una cartella `.partial` incompleta. |
+| <span class="ci-msg">error: The backup manifest is empty.</span> | `2` | Manifesto danneggiato. |
+| <span class="ci-msg">error: The backup is incomplete: &lt;file&gt; is missing.</span> | `2` | Un file è stato eliminato. |
+| <span class="ci-msg">error: &lt;file&gt; was modified after the backup was made.</span> | `2` | L'hash è diverso. |
+| <span class="ci-msg">error: The management database copy does not match the migration history recorded in the manifest.</span> | `2` | La copia del database è stata sostituita o danneggiata. |
 
 ## Errori di backup {#backup-errors}
 
 | Messaggio | Soluzione |
 |---|---|
-| <span class="ci-msg">errore: Spazio libero su disco insufficiente per il backup in &lt;dir&gt;: &lt;n&gt; MB necessari, &lt;m&gt; MB disponibili. Libera spazio o imposta ContextIndex:Database:Migrations:BackupDirectory.</span> | Libera spazio oppure usa `--output` per scegliere un altro disco. |
-| <span class="ci-msg">errore: La copia di backup non contiene la stessa cronologia delle migrazioni del database.</span> | Non è stato possibile verificare la copia; non è stato conservato nulla. Esegui di nuovo il comando; controlla il disco. |
+| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | Libera spazio oppure usa `--output` per scegliere un altro disco. |
+| <span class="ci-msg">error: The backup copy does not contain the same migration history as the database.</span> | Non è stato possibile verificare la copia; non è stato conservato nulla. Esegui di nuovo il comando; controlla il disco. |
 
 ## Esempi {#examples}
 
