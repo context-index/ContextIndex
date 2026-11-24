@@ -10,6 +10,10 @@ body .scalar-app .markdown table { table-layout: auto; }
 body .scalar-app .markdown :is(td, th) { word-break: normal; overflow-wrap: break-word; }
 /* Code (headers, identifiers) may break anywhere: on a phone its longest token would otherwise widen the table past the screen. */
 body .scalar-app .markdown :is(td, th) code { overflow-wrap: anywhere; }
+/* On a phone the longest words of all columns together can still be wider than the screen; by how much depends on the fonts (Linux:
+   25 px at 390 px). Automatic layout never makes a column narrower than its longest word, so the cells after the first may break a word
+   where nothing else fits: the table never widens the page, the first column keeps its words whole, and wider screens break nothing. */
+body .scalar-app .markdown td:not(:first-child) { overflow-wrap: anywhere; }
 
 /* Right-to-left (Arabic): Scalar's table styles are written for left-to-right. The headers start on the right, the column
    lines sit between the columns (not on the table's right edge) and the header's rounded corners follow the table's. */
