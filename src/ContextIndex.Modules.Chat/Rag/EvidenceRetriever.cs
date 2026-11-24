@@ -209,7 +209,14 @@ public sealed class EvidenceRetriever(SearchService search, IKnowledgeIndexReade
     {
         var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
         var keep = lines.Length;
-        while (keep > 1 && count(string.Join('\n', lines[..keep])) > budget) keep = Math.Max(1, keep * 3 / 4);
+        // The most lines that fit (a binary search; cutting a quarter at a time could drop far more than needed).
+        int low = 1, high = lines.Length;
+        while (low < high)
+        {
+            var mid = (low + high + 1) / 2;
+            if (count(string.Join('\n', lines[..mid])) <= budget) low = mid; else high = mid - 1;
+        }
+        keep = low;
         var result = string.Join('\n', lines[..keep]);
         if (count(result) > budget) result = result[..Math.Max(1, Math.Min(result.Length, budget * 3))];
         return (result, startLine + keep - 1);
