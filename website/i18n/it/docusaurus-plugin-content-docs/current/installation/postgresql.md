@@ -66,7 +66,7 @@ CREATE EXTENSION IF NOT EXISTS vector;
 | Utente di runtime (`contextindex_runtime`, facoltativo) | Solo `LOGIN` | Tutte le letture e scritture dei database di progetto. Per ogni nuovo database di progetto, ContextIndex gli concede `CONNECT` (revocato a `PUBLIC`), `SELECT, INSERT, UPDATE, DELETE` sulle tabelle e `USAGE, SELECT` sulle sequenze, anche come privilegi predefiniti. Nessun privilegio DDL. |
 
 Senza un utente di runtime, l'utente di provisioning esegue tutte le operazioni. Puoi usare anche un superutente come utente di provisioning, ma in quel caso la verifica mostra
-<span class="ci-ui">'postgres' è un superutente (un ruolo con il solo privilegio CREATEDB è sufficiente e più sicuro).</span> ContextIndex non concede mai
+<span class="ci-ui">'postgres' è un superutente (un ruolo con il solo CREATEDB è sufficiente e più sicuro).</span> ContextIndex non concede mai
 `CREATEDB` o privilegi di superutente a nessuno.
 
 ## 3. Consenti la connessione {#3-allow-the-connection}
@@ -105,7 +105,7 @@ tramite l'archivio certificati attendibili del sistema operativo; puoi scegliere
 
 Scegli <span class="ci-ui">Usa invece PostgreSQL</span>, inserisci host, porta, utente di provisioning, relativa password, nome del database
 di gestione e modalità TLS, quindi seleziona <span class="ci-ui">Verifica e usa PostgreSQL</span>. Ogni campo e verifica è spiegato in
-[Configurazione iniziale](../getting-started/first-run-setup#postgresql).
+[Configurazione al primo avvio](../getting-started/first-run-setup#postgresql).
 
 ### Tramite configurazione {#by-configuration}
 

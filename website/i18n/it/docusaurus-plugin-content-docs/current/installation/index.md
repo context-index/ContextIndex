@@ -101,7 +101,7 @@ avvii per la prima volta (vedi [Windows](./installation/windows#smartscreen)). E
 2. Avvia l'host web e apri `http://127.0.0.1:5184`.
 3. Completa la [configurazione iniziale](./getting-started/first-run-setup): scegli il database e crea l'amministratore.
 4. Facoltativo: scarica il modello di embedding (IA → Modelli ed embedding) per la ricerca semantica.
-5. Aggiungi progetti, indicizzali e collega i tuoi agenti di programmazione ([Guida rapida](./getting-started/quick-start)).
+5. Aggiungi progetti, indicizzali e collega i tuoi agenti di programmazione ([Avvio rapido](./getting-started/quick-start)).
 6. Per un utilizzo continuativo: esegui ContextIndex [come servizio](./administration/running-as-a-service) (`contextindex service install` su
    Windows e Linux) oppure all'accesso e pianifica i [backup](./installation/backup-and-restore).
 

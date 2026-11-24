@@ -80,7 +80,7 @@ quindi questo ruolo richiede CREATEDB. Concedilo con: ALTER ROLE … CREATEDB;</
 Sotto i pulsanti: <span class="ci-ui">Ultima verifica … (…): ….</span>, ad esempio *Ultima verifica 5 min fa (automatico): pronto a creare i database dei progetti.*
 (<span class="ci-ui">automatico</span>, <span class="ci-ui">al salvataggio</span> o <span class="ci-ui">test manuale</span>;
 <span class="ci-ui">pronto a creare i database dei progetti</span> oppure <span class="ci-ui">non pronto (vedi i controlli)</span>),
-e <span class="ci-ui">Verifica automatica ogni … minuti; gli amministratori ricevono una notifica se un controllo non riesce.</span>
+e <span class="ci-ui">Controllata automaticamente ogni … minuti; gli amministratori ricevono una notifica se un controllo fallisce.</span>
 L'intervallo è `ContextIndex:Storage:ConnectorCheckIntervalMinutes` (valore predefinito 60, minimo 5); con 0:
 <span class="ci-ui">I controlli automatici sono disattivati (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</span> Un controllo automatico non riuscito
 genera la notifica *Controllo della connessione PostgreSQL non riuscito* ([Notifiche](./notifications#event-types)).
@@ -119,8 +119,7 @@ Gli stessi passaggi, con maggiori spiegazioni, sono disponibili in [pgvector non
 
 ### Rimuovere la connessione {#remove-the-connection}
 
-<span class="ci-ui">Rimuovi connessione</span> chiede <span class="ci-ui">Rimuovere la connessione PostgreSQL? Può essere rimossa solo se nessun progetto usa un database PostgreSQL.</span> Se è ancora usata da progetti: <span class="ci-msg">Il profilo di connessione è usato da … progetti
-(…). Spostali prima in un altro database.</span> Dopo la rimozione: <span class="ci-ui">La connessione PostgreSQL è stata rimossa.</span>
+<span class="ci-ui">Rimuovi connessione</span> chiede <span class="ci-ui">Rimuovere la connessione PostgreSQL? Può essere rimossa solo se nessun progetto usa un database PostgreSQL.</span> Se è ancora usata da progetti: <span class="ci-msg">Il profilo di connessione è usato da … progetti (…). Spostarli prima in un altro database.</span> Dopo la rimozione: <span class="ci-ui">La connessione PostgreSQL è stata rimossa.</span>
 
 ## Nuovi progetti {#new-projects}
 
@@ -187,9 +186,9 @@ Quando PostgreSQL è in uso, ogni server ha un blocco <span class="ci-ui">Server
 
 | Messaggio | Soluzione |
 |---|---|
-| <span class="ci-ui">Nel caso peggiore … connessioni per … processi; il server ne accetta ….</span> | Nessuna azione necessaria. |
-| <span class="ci-ui">Il server può esaurire le connessioni</span> — <span class="ci-ui">Nel caso peggiore … processi richiedono … connessioni, ma il server ne accetta solo … (max_connections meno le connessioni riservate). Le nuove connessioni falliscono quindi con «too many clients».</span> | <span class="ci-ui">Riduci Maximum Pool Size nella stringa di connessione del database di gestione (ad esempio Maximum Pool Size=20).</span> / <span class="ci-ui">Riduci ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (attualmente …) o ContextIndex:Storage:PostgresMaxOpenDatabases (attualmente …).</span> / <span class="ci-ui">Aumenta max_connections sul server (attualmente …) oppure anteponigli un gestore di pool di connessioni come PgBouncer.</span> / <span class="ci-ui">Esegui meno processi ContextIndex contemporaneamente su questo server.</span> |
-| <span class="ci-ui">Al momento sono in uso … delle … connessioni disponibili del server.</span> | L'80 % o più delle connessioni è in uso: controlla gli altri client del server. |
+| <span class="ci-ui">Caso peggiore … connessioni per … processi; il server ne accetta ….</span> | Nessuna azione necessaria. |
+| <span class="ci-ui">Il server può esaurire le connessioni</span> — <span class="ci-ui">Nel caso peggiore … processi richiedono … connessioni, ma il server ne accetta solo … (max_connections meno le connessioni riservate). Le nuove connessioni falliscono allora con «too many clients».</span> | <span class="ci-ui">Riduci Maximum Pool Size nella stringa di connessione del database di gestione (ad esempio Maximum Pool Size=20).</span> / <span class="ci-ui">Riduci ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (ora …) o ContextIndex:Storage:PostgresMaxOpenDatabases (ora …).</span> / <span class="ci-ui">Aumenta max_connections sul server (attualmente …) oppure anteponigli un gestore di pool di connessioni come PgBouncer.</span> / <span class="ci-ui">Esegui meno processi ContextIndex contemporaneamente su questo server.</span> |
+| <span class="ci-ui">… delle … connessioni disponibili del server sono in uso adesso.</span> | L'80 % o più delle connessioni è in uso: controlla gli altri client del server. |
 | <span class="ci-ui">Non è stato possibile leggere le statistiche di connessione del server. I dettagli sono nel log del server.</span> | Controlla il log del server. |
 
 Con i valori predefiniti, un processo usa al massimo 14 database di progetto × (5 connessioni nel pool + 1) = 84 connessioni per i database di progetto
@@ -207,7 +206,7 @@ al di sotto del valore predefinito di PostgreSQL di 100 per `max_connections`.
 | <span class="ci-msg">Selezionare un file di certificato dalla cartella dei certificati della directory dei dati.</span> | Il file del certificato radice non esiste. | Inserisci il file in `<data>/certificates` e ricarica. |
 | <span class="ci-msg">Il timeout di connessione deve essere compreso tra 1 e 300 secondi.</span> | | |
 | <span class="ci-msg">Inserire un nome di database valido.</span> | Database di manutenzione non valido. | |
-| <span class="ci-msg">Esiste già un profilo di connessione …. Modificalo o sostituiscilo; non è consentito un secondo profilo.</span> | Due amministratori ne hanno creato uno contemporaneamente. | Ricarica la pagina. |
+| <span class="ci-msg">Esiste già un profilo di connessione …. Modificarlo o sostituirlo; non è consentito un secondo profilo.</span> | Due amministratori ne hanno creato uno contemporaneamente. | Ricarica la pagina. |
 | <span class="ci-msg">Il profilo di connessione è stato modificato da un altro utente. Ricaricarlo e applicare di nuovo le modifiche.</span> | Una modifica simultanea. | Ricarica. |
 | <span class="ci-msg">Per gestire le connessioni ai database è richiesto il permesso di amministratore.</span> | L'utente non è un amministratore. | |
 

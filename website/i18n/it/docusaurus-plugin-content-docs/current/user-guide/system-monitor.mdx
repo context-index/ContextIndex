@@ -57,11 +57,11 @@ monitoraggio](../administration/monitoring):
 
 | Avviso | Quando |
 |---|---|
-| <span class="ci-ui">Utilizzo elevato della CPU</span> — <span class="ci-msg">La CPU del computer è al … (soglia …); ContextIndex ne utilizza ….</span> | La CPU raggiunge o supera la soglia CPU (predefinita: 90 %). |
+| <span class="ci-ui">Utilizzo elevato della CPU</span> — <span class="ci-msg">La CPU del computer è al … (soglia …); ContextIndex ne usa ….</span> | La CPU raggiunge o supera la soglia CPU (predefinita: 90 %). |
 | <span class="ci-ui">Utilizzo elevato della memoria</span> — <span class="ci-msg">La memoria dell'host è al … (soglia …).</span> | La memoria raggiunge o supera la soglia di memoria (predefinita: 90 %). |
 | <span class="ci-ui">Spazio su disco insufficiente</span> — <span class="ci-msg">Solo … del volume dei dati è libero (soglia …).</span> | Lo spazio libero sul volume della directory dei dati raggiunge o scende sotto la soglia (predefinita: 10 %). |
 | <span class="ci-ui">Limite di memoria del container quasi raggiunto</span> — <span class="ci-msg">Il container utilizza … del suo limite di ….</span> | In un container, la memoria raggiunge o supera la percentuale del limite indicata dalla soglia di memoria. |
-| <span class="ci-ui">Temperatura elevata</span> — <span class="ci-msg">Il sensore più caldo rileva … (soglia …).</span> | È impostata una soglia di temperatura (disattivata per impostazione predefinita) e viene raggiunta. |
+| <span class="ci-ui">Temperatura elevata</span> — <span class="ci-msg">Il sensore più caldo indica … (soglia …).</span> | È impostata una soglia di temperatura (disattivata per impostazione predefinita) e viene raggiunta. |
 
 Questi avvisi descrivono il campione visualizzato. Gli allarmi (notifiche agli amministratori) vengono valutati separatamente dal server: vedi
 [Notifiche](../administration/notifications).
@@ -255,7 +255,7 @@ dati: <span class="ci-ui">Versione cgroup</span>, <span class="ci-ui">Limite CPU
 1. <span class="ci-ui">CPU di ContextIndex</span> e <span class="ci-ui">Memoria di ContextIndex</span> (working set, byte privati,
    heap gestito) nell'intervallo di tempo.
 2. I dati: <span class="ci-ui">CPU di ContextIndex</span>, <span class="ci-ui">Working set del processo</span>,
-   <span class="ci-ui">Byte privati del processo</span>, <span class="ci-ui">Heap gestito</span> (<span class="ci-ui">memoria impegnata …</span>),
+   <span class="ci-ui">Byte privati del processo</span>, <span class="ci-ui">Heap gestito</span> (<span class="ci-ui">allocati …</span>),
    <span class="ci-ui">Thread</span>, <span class="ci-ui">Handle</span>, <span class="ci-ui">Pool di thread</span>
    (<span class="ci-ui">… thread · … elementi di lavoro in coda</span>), <span class="ci-ui">Garbage collection</span>,
    <span class="ci-ui">Tempo di pausa del GC</span> (con la velocità di allocazione), <span class="ci-ui">I/O del processo</span>,
@@ -282,7 +282,7 @@ Quando i dati più dettagliati di un intervallo non sono più disponibili, viene
 e la conservazione si configurano nelle [impostazioni di monitoraggio](../administration/monitoring). I suggerimenti degli intervalli basati sulla cronologia salvata mostrano anche
 il minimo, il massimo e il 95° percentile di ciascun punto, così i picchi di un secondo non si perdono nelle medie.
 
-Quando più istanze di ContextIndex scrivono nello stesso database (modalità centrale), l'elenco <span class="ci-ui">Istanza</span>
+Quando più istanze di ContextIndex scrivono nello stesso database (modalità centralizzata), l'elenco <span class="ci-ui">Istanza</span>
 sotto le sezioni ti permette di scegliere di quale istanza visualizzare la cronologia. La vista in tempo reale si riferisce sempre a questo server. Il nome dell'istanza è
 `ContextIndex:Monitoring:InstanceName` (predefinito: il nome del computer).
 
@@ -291,7 +291,7 @@ sotto le sezioni ti permette di scegliere di quale istanza visualizzare la crono
 | Messaggio | Causa | Soluzione |
 |---|---|---|
 | <span class="ci-ui">Il monitoraggio è disattivato</span> — <span class="ci-msg">Il monitoraggio delle risorse è disattivato dalla configurazione (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | Rimuovi l'impostazione o impostala su `true` e riavvia. |
-| <span class="ci-msg">Impossibile caricare i dati sulle risorse.</span> | Non è stato possibile leggere il primo campione o le impostazioni. | <span class="ci-ui">Riprova</span>; controlla il registro del server. |
+| <span class="ci-msg">Impossibile caricare i dati sulle risorse.</span> | Non è stato possibile leggere il primo campione o le impostazioni. | <span class="ci-ui">Riprova</span>; controlla il log del server. |
 | <span class="ci-msg">Impossibile caricare la cronologia delle risorse.</span> | Non è stato possibile leggere la cronologia salvata. | <span class="ci-ui">Riprova</span> oppure scegli un altro intervallo. |
 | <span class="ci-msg">L'ultimo aggiornamento automatico non è riuscito; i valori mostrati potrebbero non essere aggiornati.</span> | Un aggiornamento in tempo reale non ha potuto verificare nuovamente il ruolo di amministratore o leggere i dati. | Ricarica la pagina; verifica che il server sia in esecuzione. |
 | <span class="ci-ui">In attesa di campioni…</span> | La finestra in tempo reale è ancora vuota. | Attendi un secondo. |
@@ -300,7 +300,7 @@ sotto le sezioni ti permette di scegliere di quale istanza visualizzare la crono
 | <span class="ci-ui">Il sistema operativo non ne segnala.</span> | Nessun elemento di questo tipo (nessuna area di swap, nessun sensore). | È il comportamento previsto. |
 | <span class="ci-ui">Disattivato nella configurazione.</span> | `CollectGpu` o `CollectSensors` è impostato su `false`. | Impostalo su `true` se ti servono i valori. |
 | <span class="ci-ui">In attesa della seconda misurazione (le velocità ne richiedono due).</span> | Per calcolare le velocità servono due campioni. | Attendi il prossimo campione. |
-| <span class="ci-ui">Impossibile leggere.</span> | Si è verificato un errore nell'interfaccia del sistema operativo. | Controlla il registro del server. |
+| <span class="ci-ui">Impossibile leggere.</span> | Si è verificato un errore nell'interfaccia del sistema operativo. | Controlla il log del server. |
 
 ## Privacy {#privacy}
 

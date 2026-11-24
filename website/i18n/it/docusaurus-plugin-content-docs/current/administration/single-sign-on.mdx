@@ -8,7 +8,7 @@ import Screenshot from '@site/src/components/Screenshot';
 ContextIndex consente agli utenti di accedere con un provider di identità **OpenID Connect** esterno (Microsoft Entra ID, Keycloak, Okta, Auth0,
 Google Workspace, Authentik, ADFS e altri). Gli account locali continuano a funzionare anche con il single sign-on attivo. Il single sign-on si configura in
 `appsettings.json` o tramite variabili di ambiente, non nell'interfaccia, e la configurazione ha effetto dopo un riavvio. È particolarmente utile in
-[modalità Central](./deployment-modes).
+[modalità centralizzata](./deployment-modes).
 
 <Screenshot
   name="sso/login"
@@ -76,7 +76,7 @@ archivio dei segreti.
 | `ContextIndex:Oidc:MaxSessionLifetime` | `1.00:00:00` (24 ore) | Durata massima assoluta di una sessione avviata tramite single sign-on (formato `d.hh:mm:ss`). Alla scadenza, l'utente accede di nuovo presso il provider. Zero o meno: si applica il valore predefinito. |
 
 Con `Enabled` attivo ma senza `Authority` o `ClientId`, il server non si avvia:
-<span class="ci-msg">ContextIndex:Oidc richiede Authority e ClientId quando è abilitato.</span>
+<span class="ci-msg">ContextIndex:Oidc requires Authority and ClientId when enabled.</span>
 
 Il modulo di accesso della pagina può inviare richieste POST solo a ContextIndex e all'authority configurata (Content-Security-Policy `form-action`).
 
@@ -144,6 +144,6 @@ confermando ciò che il server ha letto dalla configurazione. Per ulteriore assi
 ## Pagine correlate {#related-pages}
 
 - [Utenti e accessi](./users-and-access): ruoli e concessioni ai gruppi.
-- [Modalità locale e centrale](./deployment-modes).
+- [Modalità locale e centralizzata](./deployment-modes).
 - [Client OAuth](./oauth-clients): accesso dei client MCP remoti (un meccanismo diverso: in quel caso ContextIndex è il server di autorizzazione).
 - [Riferimento della configurazione](./configuration-reference).

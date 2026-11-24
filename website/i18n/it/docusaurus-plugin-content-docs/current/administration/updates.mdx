@@ -147,7 +147,7 @@ Quando esiste una release più recente, compare la sezione <span class="ci-ui">A
 
 **Installazione diretta:**
 
-1. <span class="ci-ui">Archivio</span> e <span class="ci-ui">Dimensione</span> dell'archivio della release per questa piattaforma.
+1. <span class="ci-ui">Archivio</span> e <span class="ci-ui">Dimensione</span> dell'archivio di rilascio per questa piattaforma.
 2. <span class="ci-ui">Scarica e verifica</span>: <span class="ci-ui">Scarica l'archivio tramite HTTPS da GitHub nella directory dei dati e ne verifica dimensione e SHA-256. Non viene installato nulla e la versione in esecuzione non viene modificata.</span> La barra di avanzamento
    <span class="ci-ui">Avanzamento del download</span> con <span class="ci-ui">Annulla</span>; quindi <span class="ci-ui">L'archivio è stato scaricato e il suo SHA-256 corrisponde ai checksum della release.</span> con il <span class="ci-ui">File</span> e il relativo <span class="ci-ui">SHA-256</span>.
    L'archivio viene memorizzato in `<data>/updates/<version>/`.
@@ -171,7 +171,7 @@ Entrambe le modalità terminano con l'avviso <span class="ci-ui">Il ritorno alla
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
-| <span class="ci-ui">Questa release non ha un archivio per questa piattaforma (…).</span> | Nessun archivio per questo identificatore del runtime. | Scarica manualmente un archivio adatto oppure usa l'immagine container. |
+| <span class="ci-ui">Questa release non contiene un archivio per questa piattaforma (…).</span> | Nessun archivio per questo identificatore del runtime. | Scarica manualmente un archivio adatto oppure usa l'immagine container. |
 | <span class="ci-ui">Questa release non pubblica un file SHA256SUMS, quindi non è possibile verificare un download.</span> | La release non contiene il file dei checksum. | Scarica e verifica manualmente. |
 | <span class="ci-ui">Il download non è riuscito e il file è stato eliminato: …</span> | Problema di rete, dimensione, spazio su disco o checksum. | Riprova; controlla il motivo indicato. |
 | <span class="ci-ui">Il download è stato annullato e il file parziale eliminato.</span> | Hai premuto *Annulla*. | — |
@@ -181,7 +181,7 @@ Entrambe le modalità terminano con l'avviso <span class="ci-ui">Il ritorno alla
 | Messaggio | Causa | Soluzione |
 |---|---|---|
 | <span class="ci-ui">GitHub non è raggiungibile (offline o bloccato). Vengono mostrate le ultime release conosciute; la verifica verrà ripetuta più tardi.</span> | Connessione a Internet assente, un proxy o un firewall. | Consenti le connessioni HTTPS a `api.github.com` oppure disattiva la verifica periodica. |
-| <span class="ci-ui">È stato raggiunto il limite di richieste dell'API di GitHub. Prossimo tentativo dopo ….</span> | Troppe richieste non autenticate dal tuo indirizzo (NAT condiviso). | Attendi; la verifica rispetta il limite. |
+| <span class="ci-ui">È stato raggiunto il limite di frequenza dell'API di GitHub. Prossimo tentativo dopo ….</span> | Troppe richieste non autenticate dal tuo indirizzo (NAT condiviso). | Attendi; la verifica rispetta il limite. |
 | <span class="ci-ui">Il repository non esiste, è privato o non ha release pubblicate.</span> | `ContextIndex:Updates:Repository` errato oppure nessuna release ancora pubblicata. | Correggi il repository. |
 | <span class="ci-ui">Il repository è stato spostato. Aggiornare ContextIndex:Updates:Repository.</span> | Il repository è stato rinominato. | Imposta il nuovo `owner/name`. |
 | <span class="ci-ui">GitHub ha restituito una risposta inattesa, che è stata ignorata.</span> | Una risposta inattesa (ad esempio da un proxy). | Riprova più tardi. |
@@ -198,7 +198,7 @@ La distribuzione determina se le verifiche sono consentite (`ContextIndex:Update
 | `ContextIndex:Updates:Allowed` | `true` | `false`: nessuna verifica e nessun download (installazioni isolate dalla rete o gestite centralmente). |
 | `ContextIndex:Updates:Repository` | il repository da cui è stata compilata la release | `owner/name` di cui vengono verificate le release. |
 | `ContextIndex:Updates:ApiBaseUrl` | `https://api.github.com` | GitHub Enterprise Server: `https://<host>/api/v3`. |
-| `ContextIndex:Updates:AllowedDownloadHosts` | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Host da cui può provenire un archivio di release (dopo i reindirizzamenti). |
+| `ContextIndex:Updates:AllowedDownloadHosts` | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Host da cui può provenire un archivio di rilascio (dopo i reindirizzamenti). |
 | `ContextIndex:Updates:MaxDownloadBytes` | `1073741824` (1 GB) | La dimensione massima dell'archivio da scaricare. |
 | `ContextIndex:Updates:DownloadDirectory` | `<data>/updates` | Dove vengono memorizzati gli archivi verificati. |
 

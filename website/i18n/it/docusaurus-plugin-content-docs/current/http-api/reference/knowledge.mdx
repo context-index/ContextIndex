@@ -41,7 +41,7 @@ Modalità predefinita ibrida, 10 risultati per pagina (massimo 50). Per ogni pro
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -86,13 +86,13 @@ Leggere un documento (paginazione per intervallo di righe).
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | path | intero (int64) | sì |  | Id del documento (documentId nei risultati di ricerca).<br/>Intervallo: da 1 al limite del server. |
+| `id` | percorso | intero (int64) | sì |  | Id del documento (documentId nei risultati di ricerca).<br/>Intervallo: da 1 al limite del server. |
 | `startLine` | query | intero (int32) | no | `1` | Prima riga da restituire (a partire da 1).<br/>Intervallo: da 1 al limite del server. |
 | `endLine` | query | intero (int32) | no |  | Ultima riga da restituire (inclusa). Ometti per leggere maxLines righe a partire da startLine.<br/>Intervallo: da 1 al limite del server. |
 | `maxLines` | query | intero (int32) | no | `400` | Righe per pagina quando endLine è omesso (valore predefinito 400, massimo 2000).<br/>Intervallo: da 1 a 2000. |
@@ -124,7 +124,7 @@ Leggere un documento tramite progetto e percorso.
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -163,7 +163,7 @@ Elencare i documenti indicizzati di un progetto.
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -202,7 +202,7 @@ Gerarchia della documentazione con rilevamento di genitori mancanti o ambigui.
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -243,7 +243,7 @@ branch, approvedOnly e committedOnly mantengono solo le entità con almeno una d
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -253,7 +253,7 @@ branch, approvedOnly e committedOnly mantengono solo le entità con almeno una d
 | `kind` | query | array di stringhe | no |  | Tipi di entità da includere (ripeti il parametro per specificarne diversi), ad esempio table, view, class, interface, method, endpoint, feature.<br/>Valori comuni:<br/>- `table`: Tabelle del database<br/>- `class`: Classi<br/>- `method`: Metodi e funzioni<br/>- `endpoint`: Endpoint HTTP<br/>- `feature`: Funzionalità documentate |
 | `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripeti il parametro per specificare più progetti (project=a&project=b); omettilo per includere tutti i progetti per cui hai il permesso di lettura. |
 | `exact` | query | booleano | no | `false` | Cerca una corrispondenza con il nome completo anziché con una sua parte. |
-| `page` | query | intero (int32) | no | `1` | Pagina dei risultati, a partire da 1.<br/>Intervallo: da 1 fino al limite del server. |
+| `page` | query | intero (int32) | no | `1` | Pagina dei risultati, a partire da 1.<br/>Intervallo: da 1 al limite del server. |
 | `pageSize` | query | intero (int32) | no | `25` | Entità per pagina.<br/>Intervallo: da 1 a 100. |
 | `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
 | `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
@@ -287,7 +287,7 @@ Per impostazione predefinita vengono usati fatti verificati e documentati; minim
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -296,7 +296,7 @@ Per impostazione predefinita vengono usati fatti verificati e documentati; minim
 | `key` | query | stringa | sì |  | Chiave dell'entità (key nei risultati di /entities, ad esempio table:sales.orders) o nome univoco dell'entità. |
 | `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripeti il parametro per specificare più progetti (project=a&project=b); omettilo per includere tutti i progetti per cui hai il permesso di lettura. |
 | `includeInferred` | query | booleano | no | `false` | Usa anche i fatti dedotti (convenzioni di denominazione, corrispondenze non risolte). Equivale a minimumCertainty=inferred. |
-| `limit` | query | intero (int32) | no | `50` | Numero massimo di relazioni per direzione.<br/>Intervallo: da 1 fino al limite del server. |
+| `limit` | query | intero (int32) | no | `50` | Numero massimo di relazioni per direzione.<br/>Intervallo: da 1 al limite del server. |
 | `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
 | `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
 | `committedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da contenuti Git inclusi in un commit; le modifiche delle copie di lavoro non incluse in un commit vengono ignorate. |
@@ -330,13 +330,13 @@ Per impostazione predefinita vengono usati fatti verificati e documentati; minim
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `name` | path | stringa | sì |  | Nome della tabella o della vista, facoltativamente con lo schema. |
+| `name` | percorso | stringa | sì |  | Nome della tabella o della vista, facoltativamente con lo schema. |
 | `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripeti il parametro per specificare più progetti (project=a&project=b); omettilo per includere tutti i progetti per cui hai il permesso di lettura. |
 | `includeInferred` | query | booleano | no | `false` | Usa anche i fatti dedotti (convenzioni di denominazione, corrispondenze non risolte). Equivale a minimumCertainty=inferred. |
 | `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
@@ -372,7 +372,7 @@ Per impostazione predefinita vengono usati fatti verificati e documentati; minim
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -411,7 +411,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/graph/impact` {#get-graph-impact}
 
-Analisi dell'impatto (entità dipendenti a monte con percorsi, certezza e completezza).
+Analisi d'impatto (elementi dipendenti a monte con percorsi, certezza e completezza).
 
 Per impostazione predefinita vengono usati i fatti verificati e documentati; minimumCertainty=verified|documented|inferred (o includeInferred=true) modifica questo comportamento. branch, approvedOnly e committedOnly filtrano i fatti in base ai documenti che forniscono le evidenze: un fatto viene incluso quando almeno un documento soddisfa i filtri e vengono restituite solo le evidenze che li soddisfano. Le posizioni delle evidenze riportano ambito (local/approved), branch, commit e uncommitted; i risultati supportati esclusivamente da evidenze relative a modifiche non incluse in un commit o da evidenze locali sono contrassegnati rispettivamente con uncommittedOnly / localOnly.
 
@@ -419,7 +419,7 @@ Per impostazione predefinita vengono usati i fatti verificati e documentati; min
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -464,7 +464,7 @@ Per impostazione predefinita vengono usati i fatti verificati e documentati; min
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -506,7 +506,7 @@ Progetti accessibili con statistiche.
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -534,7 +534,7 @@ Dettagli del progetto.
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -568,7 +568,7 @@ Stato dell'indicizzazione ed esecuzioni recenti.
 |---|---|
 | Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
 | Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -986,9 +986,9 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `relations` | intero (int64) | no |  |
 | `unresolvedRelations` | intero (int64) | no |  |
 | `embeddedChunks` | intero (int64) | no |  |
-| `documentsByKind` | mappa da stringhe a interi (int64) | no |  |
-| `entitiesByKind` | mappa da stringhe a interi (int64) | no |  |
-| `relationsByCertainty` | mappa da stringhe a interi (int64) | no |  |
+| `documentsByKind` | mappa da stringa a intero (int64) | no |  |
+| `entitiesByKind` | mappa da stringa a intero (int64) | no |  |
+| `relationsByCertainty` | mappa da stringa a intero (int64) | no |  |
 | `lastIndexedAt` | stringa (date-time), ammette null | no |  |
 | `lastRunStatus` | stringa, ammette null | no |  |
 | `embeddingModel` | stringa, ammette null | no |  |

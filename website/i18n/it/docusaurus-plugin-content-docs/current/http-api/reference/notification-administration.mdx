@@ -15,19 +15,19 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
 | [`GET /api/v1/admin/notifications`](#get-admin-notifications) | Impostazioni dei canali (segreti indicati solo tramite hasSmtpPassword/hasTelegramToken), matrice dei tipi di evento, webhook di sistema e conteggi della coda. | Amministratore |
-| [`PUT /api/v1/admin/notifications/settings`](#put-admin-notifications-settings) | Salva i canali, le regole di consegna, i criteri dei canali e la matrice dei tipi di evento. I segreti sono di sola scrittura: null mantiene, "" rimuove (operazione registrata nel registro di audit senza i valori). | Amministratore |
-| [`POST /api/v1/admin/notifications/test/email`](#post-admin-notifications-test-email) | Invia un'e-mail di prova con le impostazioni SMTP salvate (destinatario predefinito: l'indirizzo dell'amministratore stesso). | Amministratore |
-| [`POST /api/v1/admin/notifications/test/telegram`](#post-admin-notifications-test-telegram) | Verifica il token del bot (getMe) e invia un messaggio di prova a un ID chat (valore predefinito: la chat collegata dell'amministratore). | Amministratore |
+| [`PUT /api/v1/admin/notifications/settings`](#put-admin-notifications-settings) | Salvare i canali, le regole di consegna, i criteri dei canali e la matrice dei tipi di evento. I segreti sono di sola scrittura: null mantiene, "" rimuove (operazione registrata nel registro di audit senza i valori). | Amministratore |
+| [`POST /api/v1/admin/notifications/test/email`](#post-admin-notifications-test-email) | Inviare un'e-mail di prova con le impostazioni SMTP salvate (destinatario predefinito: l'indirizzo dell'amministratore stesso). | Amministratore |
+| [`POST /api/v1/admin/notifications/test/telegram`](#post-admin-notifications-test-telegram) | Verificare il token del bot (getMe) e inviare un messaggio di prova a un ID chat (valore predefinito: la chat collegata dell'amministratore). | Amministratore |
 | [`GET /api/v1/admin/notifications/webhooks`](#get-admin-notifications-webhooks) | Webhook di sistema (mai l'URL o i segreti). | Amministratore |
-| [`POST /api/v1/admin/notifications/webhooks`](#post-admin-notifications-webhooks) | Aggiungi un webhook di sistema (URL verificato rispetto alle regole SSRF; URL e segreti memorizzati in forma crittografata). | Amministratore |
+| [`POST /api/v1/admin/notifications/webhooks`](#post-admin-notifications-webhooks) | Aggiungere un webhook di sistema (URL verificato rispetto alle regole SSRF; URL e segreti memorizzati in forma crittografata). | Amministratore |
 | [`GET /api/v1/admin/notifications/webhooks/{id}`](#get-admin-notifications-webhooks-id) | Un singolo webhook di sistema (mai l'URL o i segreti); il valore di Location di un webhook creato. | Amministratore |
-| [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | Modifica un webhook di sistema (url null mantiene l'URL; segreti: null mantiene, "" rimuove). | Amministratore |
+| [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | Modificare un webhook di sistema (url null mantiene l'URL; segreti: null mantiene, "" rimuove). | Amministratore |
 | [`DELETE /api/v1/admin/notifications/webhooks/{id}`](#delete-admin-notifications-webhooks-id) | Rimuovere un webhook di sistema. | Amministratore |
-| [`POST /api/v1/admin/notifications/webhooks/{id}/test`](#post-admin-notifications-webhooks-id-test) | Invia subito un messaggio di prova a un webhook di sistema. | Amministratore |
+| [`POST /api/v1/admin/notifications/webhooks/{id}/test`](#post-admin-notifications-webhooks-id-test) | Inviare subito un messaggio di prova a un webhook di sistema. | Amministratore |
 | [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Registro delle consegne, dalle più recenti (stato, tentativi, errore ripulito dai dati sensibili; mai i segreti dei messaggi). Paginazione con ?before=&lt;nextBeforeId>. | Amministratore |
-| [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | Rimetti in coda una consegna non riuscita o soppressa (operazione registrata nel registro di audit). | Amministratore |
+| [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | Rimettere in coda una consegna non riuscita o soppressa (operazione registrata nel registro di audit). | Amministratore |
 | [`GET /api/v1/admin/notifications/telegram`](#get-admin-notifications-telegram) | Utenti con una chat Telegram collegata. | Amministratore |
-| [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | Imposta (o rimuovi con null) l'ID della chat Telegram di un utente, verificato dall'amministratore (operazione registrata nel registro di audit). | Amministratore |
+| [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | Impostare (o rimuovere con null) l'ID della chat Telegram di un utente, verificato dall'amministratore (operazione registrata nel registro di audit). | Amministratore |
 
 ## `GET /api/v1/admin/notifications` {#get-admin-notifications}
 
@@ -37,7 +37,7 @@ Impostazioni dei canali (segreti indicati solo tramite hasSmtpPassword/hasTelegr
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -59,14 +59,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/notifications/settings` {#put-admin-notifications-settings}
 
-Salva i canali, le regole di consegna, i criteri dei canali e la matrice dei tipi di evento. I segreti sono di sola scrittura: null mantiene, "" rimuove (operazione registrata nel registro di audit senza i valori).
+Salvare i canali, le regole di consegna, i criteri dei canali e la matrice dei tipi di evento. I segreti sono di sola scrittura: null mantiene, "" rimuove (operazione registrata nel registro di audit senza i valori).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -138,14 +138,14 @@ curl -X PUT \
 
 ## `POST /api/v1/admin/notifications/test/email` {#post-admin-notifications-test-email}
 
-Invia un'e-mail di prova con le impostazioni SMTP salvate (destinatario predefinito: l'indirizzo dell'amministratore stesso).
+Inviare un'e-mail di prova con le impostazioni SMTP salvate (destinatario predefinito: l'indirizzo dell'amministratore stesso).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -192,14 +192,14 @@ curl -X POST \
 
 ## `POST /api/v1/admin/notifications/test/telegram` {#post-admin-notifications-test-telegram}
 
-Verifica il token del bot (getMe) e invia un messaggio di prova a un ID chat (valore predefinito: la chat collegata dell'amministratore).
+Verificare il token del bot (getMe) e inviare un messaggio di prova a un ID chat (valore predefinito: la chat collegata dell'amministratore).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -252,7 +252,7 @@ Webhook di sistema (mai l'URL o i segreti).
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -274,14 +274,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/notifications/webhooks` {#post-admin-notifications-webhooks}
 
-Aggiungi un webhook di sistema (URL verificato rispetto alle regole SSRF; URL e segreti memorizzati in forma crittografata).
+Aggiungere un webhook di sistema (URL verificato rispetto alle regole SSRF; URL e segreti memorizzati in forma crittografata).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -335,13 +335,13 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/webhooks/{id}` {#get-admin-notifications-webhooks-id}
 
-Un singolo webhook di sistema (senza mai includere l'URL o i segreti); il valore di Location di un webhook creato.
+Un singolo webhook di sistema (mai l'URL o i segreti); il valore di Location di un webhook creato.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -369,14 +369,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/notifications/webhooks/{id}` {#put-admin-notifications-webhooks-id}
 
-Modifica un webhook di sistema (url con valore null mantiene l'URL; per i segreti: null mantiene il valore, "" lo rimuove).
+Modificare un webhook di sistema (url null mantiene l'URL; segreti: null mantiene, "" rimuove).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -438,7 +438,7 @@ Rimuovere un webhook di sistema.
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -469,14 +469,14 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/notifications/webhooks/{id}/test` {#post-admin-notifications-webhooks-id-test}
 
-Invia subito un messaggio di prova a un webhook di sistema.
+Inviare subito un messaggio di prova a un webhook di sistema.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -507,13 +507,13 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/deliveries` {#get-admin-notifications-deliveries}
 
-Registro delle consegne, dalle più recenti (stato, tentativi, errore ripulito dai dati sensibili; senza mai includere i segreti dei messaggi). Usa ?before=&lt;nextBeforeId> per la paginazione.
+Registro delle consegne, dalle più recenti (stato, tentativi, errore ripulito dai dati sensibili; mai i segreti dei messaggi). Paginazione con ?before=&lt;nextBeforeId>.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -524,7 +524,7 @@ Registro delle consegne, dalle più recenti (stato, tentativi, errore ripulito d
 | `type` | query | stringa | no |  | Solo le consegne di questo tipo di notifica. |
 | `userId` | query | stringa | no |  | Solo questo utente (id dell'utente). |
 | `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: da 1 al limite del server. |
-| `before` | query | intero (int64) | no |  | Cursore di paginazione: solo le consegne precedenti a questo id (nextBefore della pagina precedente).<br/>Intervallo: da 1 fino a il limite del server. |
+| `before` | query | intero (int64) | no |  | Cursore di paginazione: solo le consegne precedenti a questo id (nextBefore della pagina precedente).<br/>Intervallo: da 1 al limite del server. |
 
 **Risposte**
 
@@ -546,20 +546,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/notifications/deliveries/{id}/retry` {#post-admin-notifications-deliveries-id-retry}
 
-Rimetti in coda una consegna non riuscita o soppressa (operazione registrata nel registro di audit).
+Rimettere in coda una consegna non riuscita o soppressa (operazione registrata nel registro di audit).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | intero (int64) | sì |  | Id della consegna.<br/>Intervallo: da 1 fino a il limite del server. |
+| `id` | percorso | intero (int64) | sì |  | Id della consegna.<br/>Intervallo: da 1 al limite del server. |
 | `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
 
 **Risposte**
@@ -590,7 +590,7 @@ Utenti con una chat Telegram collegata.
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -612,14 +612,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/notifications/users/{userId}/telegram` {#put-admin-notifications-users-userid-telegram}
 
-Imposta (o rimuovi con null) l'id della chat Telegram di un utente, verificato dall'amministratore (operazione registrata nel registro di audit).
+Impostare (o rimuovere con null) l'ID della chat Telegram di un utente, verificato dall'amministratore (operazione registrata nel registro di audit).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -725,7 +725,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
 | `enabled` | booleano | no |  |
-| `host` | stringa, può essere null | no |  |
+| `host` | stringa, ammette null | no |  |
 | `port` | intero (int32) | no |  |
 | `security` | stringa | no |  |
 | `userName` | stringa, ammette null | no |  |
@@ -863,7 +863,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `enabled` | booleano | no |  |
 | `personal` | booleano | no |  |
 | `createdAt` | stringa (date-time) | no |  |
-| `lastSuccessAt` | stringa (data e ora), ammette null | no |  |
+| `lastSuccessAt` | stringa (date-time), ammette null | no |  |
 | `lastFailureAt` | stringa (date-time), ammette null | no |  |
 | `lastError` | stringa, ammette null | no |  |
 
