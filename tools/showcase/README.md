@@ -81,15 +81,22 @@ Every composed image is checked before it is written: each number beside its ele
 text or another number, never at the image edge. A failure names the image, the number and its region. The capture refuses a
 numbered region that is missing, hidden, zero-size, scrolled out of view or outside the crop, and a table that is cut off at the side.
 
+**Regions** are CSS selectors; a region is its first match, or with the prefix `union:` the box around all of its matches (fields
+that are explained together, such as server, port and security of a mail server). E-mail is set up against `Docs/LocalMailbox.cs`, a
+local SMTP server in the role of MailDev that keeps the messages in memory (the notification e-mail is shown as received). The admin
+step's areas can be limited with `CONTEXTINDEX_DOCS_AREAS` (`user guide`, `monitoring`, `developers`, `administration`, `settings`,
+`observability`, or `main` for all of them; the hosts of their own: `central`, `sign-in`, `mail`), its variants with
+`CONTEXTINDEX_DOCS_VARIANTS` (`en.light`, …); the other captures are kept.
+
 **Adding a screenshot:** add `shots.PageAsync` or `shots.DetailAsync` with the name `<area>/<shot>` and its `Regions` to the step's
 capture code (`Docs/DocsScenario.cs`, `Docs/DocsPartC*.cs` or `Docs/DocsWorkspace.cs`); run that step with `--only <area>/<shot>`;
 use it in the page with `<Screenshot name="<area>/<shot>" marks={[{n: 1, region: '…'}, …]} />` followed by a numbered list in the same
 order, in English and in every translation (the site build fails when the marks differ from the image's).
 
-**Styles** (`--docs-style`, `templates/docs/styles.css`): `classic` (default, the published look), `aurora` (brand-tinted backdrop
-with film grain, refined window frame with layered shadows, glow rings, raised teal numbers with a white ring, leader lines from gutter
-numbers, frameless parts on a panel), `studio` (paper backdrop with a dot grid, hairline frame, flat numbers) and `spotlight` (aurora
-with everything outside the explained parts dimmed). The marker geometry is the same in every style, so the placement rules and
+**Styles** (`--docs-style`, `templates/docs/styles.css`): `aurora` (default, the published look: brand-tinted backdrop with film
+grain, refined window frame with layered shadows, glow rings, raised teal numbers with a white ring, leader lines from gutter numbers,
+frameless parts on a panel), `classic` (the earlier look: flat backdrop with a faint grid, flat numbers), `studio` (paper backdrop with
+a dot grid, hairline frame, flat numbers) and `spotlight` (aurora with everything outside the explained parts dimmed). The marker geometry is the same in every style, so the placement rules and
 `--check-markers` hold for all of them; the new styles also keep every ring at least 4 px inside the picture (a ring whose content
 reaches the edge runs just inside it) and 8 px apart from its neighbours. `--docs-insets projects/list,…` adds zoomed close-ups of the
 small marked controls of those page views under the window; `--docs-format png` writes lossless PNG instead of WebP (for reviews).
