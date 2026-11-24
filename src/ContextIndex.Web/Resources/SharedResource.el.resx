@@ -5581,7 +5581,7 @@
   <data name="HfEmbCheck_pooling_dense_Warning" xml:space="preserve"><value>Το μοντέλο έχει προβολή Dense μετά το pooling· χρησιμοποιείται μόνο αν ο γράφος ONNX την περιλαμβάνει (έξοδος sentence_embedding), κάτι που ελέγχει η δοκιμαστική εκτέλεση.</value></data>
   <data name="HfEmbCheck_pooling_dense_Blocked" xml:space="preserve"><value>Το μοντέλο έχει προβολή Dense μετά το pooling που αυτή η εξαγωγή ONNX δεν περιλαμβάνει: τα διανύσματά της θα διέφεραν από του μοντέλου.</value></data>
   <data name="HfEmbCheck_pooling_graph_Ok" xml:space="preserve"><value>Pooling μέσα στον γράφο (έξοδος sentence_embedding).</value></data>
-  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>Pooling: {0} (1_Pooling/config.json).</value></data>
+  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>Pooling: {0} ({1}).</value></data>
   <data name="HfEmbCheck_pooling_Blocked" xml:space="preserve"><value>Μη υποστηριζόμενο pooling: {0} (υποστηρίζονται: mean, cls, lasttoken).</value></data>
   <data name="HfEmbCheck_pooling_none_Warning" xml:space="preserve"><value>Δεν υπάρχει ρύθμιση pooling (χωρίς αρχεία sentence-transformers): θεωρείται mean pooling. Ελέγξτε την κάρτα του μοντέλου.</value></data>
   <data name="HfEmbCheck_normalize_model_Info" xml:space="preserve"><value>Το μοντέλο κανονικοποιεί τα διανύσματά του· το ContextIndex κανονικοποιεί επίσης κάθε διάνυσμα (L2).</value></data>

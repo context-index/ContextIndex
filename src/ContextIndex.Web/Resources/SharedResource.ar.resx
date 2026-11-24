@@ -5581,7 +5581,7 @@
   <data name="HfEmbCheck_pooling_dense_Warning" xml:space="preserve"><value>يحتوي النموذج على إسقاط Dense بعد التجميع؛ ولا يُستخدم إلا إذا تضمّنه رسم ONNX البياني (المُخرَج sentence_embedding)، وهو ما يفحصه الاستدلال التجريبي.</value></data>
   <data name="HfEmbCheck_pooling_dense_Blocked" xml:space="preserve"><value>يحتوي النموذج على إسقاط Dense بعد التجميع لا يتضمّنه تصدير ONNX هذا: ستختلف متجهاته عن متجهات النموذج.</value></data>
   <data name="HfEmbCheck_pooling_graph_Ok" xml:space="preserve"><value>التجميع داخل الرسم البياني (المُخرَج sentence_embedding).</value></data>
-  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>التجميع: {0} (1_Pooling/config.json).</value></data>
+  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>التجميع: {0} ({1}).</value></data>
   <data name="HfEmbCheck_pooling_Blocked" xml:space="preserve"><value>تجميع غير مدعوم: {0} (المدعومة: mean وcls وlasttoken).</value></data>
   <data name="HfEmbCheck_pooling_none_Warning" xml:space="preserve"><value>لا يوجد إعداد للتجميع (لا توجد ملفات sentence-transformers): يُفترض التجميع بالمتوسط. راجع بطاقة النموذج.</value></data>
   <data name="HfEmbCheck_normalize_model_Info" xml:space="preserve"><value>يطبّع النموذج متجهاته؛ ويطبّع ContextIndex كل متجه أيضًا (L2).</value></data>

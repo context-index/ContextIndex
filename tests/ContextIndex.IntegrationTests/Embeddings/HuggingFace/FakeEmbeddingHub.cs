@@ -15,6 +15,8 @@ namespace ContextIndex.IntegrationTests.Embeddings.HuggingFace;
 public sealed class FakeEmbeddingHub : HttpMessageHandler
 {
     public const string Repository = "acme/tiny-embed";
+    /// <summary>An ONNX conversion without sentence-transformers files that names <see cref="Repository"/> as its base model.</summary>
+    public const string ExportRepository = "acme/tiny-embed-onnx";
     public const string Commit = "abcdefabcdefabcdefabcdefabcdefabcdefabcd";
     public const string Cdn = "us.aws.cdn.hf.co";
 
@@ -56,6 +58,10 @@ public sealed class FakeEmbeddingHub : HttpMessageHandler
         ["config.json"] = """{"model_type": "bert", "hidden_size": 8, "max_position_embeddings": 512}"""u8.ToArray(),
     };
 
+    private Dictionary<string, byte[]> FilesOf(string repository) => repository == ExportRepository
+        ? Files.Where(f => f.Key is "onnx/model.onnx" or "tokenizer.json" or "config.json").ToDictionary(f => f.Key, f => f.Value, StringComparer.Ordinal)
+        : Files;
+
     /// <summary>Files stored in LFS (SHA-256 object ids); the others are plain git files (blob SHA-1).</summary>
     private static bool Lfs(string path) => path.EndsWith(".onnx", StringComparison.Ordinal) || path.EndsWith("_data", StringComparison.Ordinal);
 
@@ -83,42 +89,48 @@ public sealed class FakeEmbeddingHub : HttpMessageHandler
                   "config":{"model_type":"bert"},"safetensors":{"total":256},"siblings":[{{files}}]}]
                 """);
         }
-        if (uri.Host == "huggingface.co" && (path == $"/api/models/{Repository}/revision/main" || path == $"/api/models/{Repository}/revision/{Commit}"))
+        foreach (var repository in new[] { Repository, ExportRepository })
         {
-            var siblings = string.Join(",", Files.Keys.Select(k => $$"""{"rfilename":"{{k}}"}"""));
-            return Json($$"""
-                {"id":"{{Repository}}","sha":"{{Commit}}","gated":{{(Gated ? "\"manual\"" : "false")}},"pipeline_tag":"sentence-similarity",
-                 "library_name":"sentence-transformers","downloads":1234,"likes":56,"lastModified":"2026-10-01T10:00:00.000Z",
-                 "tags":["sentence-transformers","onnx","bert","sentence-similarity","en","de","license:{{License}}"],
-                 "config":{"model_type":"bert"},"siblings":[{{siblings}}]}
-                """);
-        }
-        if (uri.Host == "huggingface.co" && path == $"/api/models/{Repository}/tree/{Commit}")
-        {
-            if (Gated && request.Headers.Authorization is null) return new HttpResponseMessage(HttpStatusCode.Forbidden);
-            var entries = Files.Select(f => Lfs(f.Key)
-                ? $$"""{"type":"file","oid":"{{GitSha1(f.Value)}}","size":{{f.Value.Length}},"lfs":{"oid":"{{Sha256(f.Value)}}","size":{{f.Value.Length}},"pointerSize":133},"path":"{{f.Key}}"}"""
-                : $$"""{"type":"file","oid":"{{GitSha1(f.Value)}}","size":{{f.Value.Length}},"path":"{{f.Key}}"}""");
-            return Json("[" + string.Join(",", entries.Append("""{"type":"directory","oid":"0000000000000000000000000000000000000000","size":0,"path":"onnx"}""")) + "]");
-        }
-        var prefix = $"/{Repository}/resolve/{Commit}/";
-        if (uri.Host == "huggingface.co" && path.StartsWith(prefix, StringComparison.Ordinal))
-        {
-            var file = path[prefix.Length..];
-            if (!Files.TryGetValue(file, out var data)) return new HttpResponseMessage(HttpStatusCode.NotFound);
-            if (Gated && request.Headers.Authorization is null) return new HttpResponseMessage(HttpStatusCode.Unauthorized);
-            if (Lfs(file))
+            var files = FilesOf(repository);
+            if (uri.Host == "huggingface.co" && (path == $"/api/models/{repository}/revision/main" || path == $"/api/models/{repository}/revision/{Commit}"))
             {
-                var redirect = new HttpResponseMessage(HttpStatusCode.Found) { Headers = { Location = new Uri(CdnBase + Sha256(data)) } };
-                redirect.Headers.TryAddWithoutValidation("X-Linked-ETag", $"\"{Sha256(data)}\"");
-                return redirect;
+                var siblings = string.Join(",", files.Keys.Select(k => $$"""{"rfilename":"{{k}}"}"""));
+                var export = repository == ExportRepository;
+                return Json($$"""
+                    {"id":"{{repository}}","sha":"{{Commit}}","gated":{{(Gated ? "\"manual\"" : "false")}},"pipeline_tag":"{{(export ? "feature-extraction" : "sentence-similarity")}}",
+                     "library_name":"{{(export ? "transformers.js" : "sentence-transformers")}}","downloads":1234,"likes":56,"lastModified":"2026-10-01T10:00:00.000Z",
+                     "tags":["onnx","bert","en","de","license:{{License}}"{{(export ? $",\"base_model:{Repository}\"" : "")}}],
+                     "config":{"model_type":"bert"},"siblings":[{{siblings}}]}
+                    """);
             }
-            return new HttpResponseMessage(HttpStatusCode.TemporaryRedirect) { Headers = { Location = new Uri("/api/resolve-cache/models/" + Repository + "/" + Commit + "/" + Uri.EscapeDataString(file), UriKind.Relative) } };
-        }
-        if (uri.Host == "huggingface.co" && path.StartsWith($"/api/resolve-cache/models/{Repository}/{Commit}/", StringComparison.Ordinal))
-        {
-            var file = path[$"/api/resolve-cache/models/{Repository}/{Commit}/".Length..];
-            return Files.TryGetValue(file, out var data) ? Serve(request, data, stall: false) : new HttpResponseMessage(HttpStatusCode.NotFound);
+            if (uri.Host == "huggingface.co" && path == $"/api/models/{repository}/tree/{Commit}")
+            {
+                if (Gated && request.Headers.Authorization is null) return new HttpResponseMessage(HttpStatusCode.Forbidden);
+                var entries = files.Select(f => Lfs(f.Key)
+                    ? $$"""{"type":"file","oid":"{{GitSha1(f.Value)}}","size":{{f.Value.Length}},"lfs":{"oid":"{{Sha256(f.Value)}}","size":{{f.Value.Length}},"pointerSize":133},"path":"{{f.Key}}"}"""
+                    : $$"""{"type":"file","oid":"{{GitSha1(f.Value)}}","size":{{f.Value.Length}},"path":"{{f.Key}}"}""");
+                return Json("[" + string.Join(",", entries.Append("""{"type":"directory","oid":"0000000000000000000000000000000000000000","size":0,"path":"onnx"}""")) + "]");
+            }
+            var prefix = $"/{repository}/resolve/{Commit}/";
+            if (uri.Host == "huggingface.co" && path.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                var file = path[prefix.Length..];
+                if (!files.TryGetValue(file, out var data)) return new HttpResponseMessage(HttpStatusCode.NotFound);
+                if (Gated && request.Headers.Authorization is null) return new HttpResponseMessage(HttpStatusCode.Unauthorized);
+                if (Lfs(file))
+                {
+                    var redirect = new HttpResponseMessage(HttpStatusCode.Found) { Headers = { Location = new Uri(CdnBase + Sha256(data)) } };
+                    redirect.Headers.TryAddWithoutValidation("X-Linked-ETag", $"\"{Sha256(data)}\"");
+                    return redirect;
+                }
+                return new HttpResponseMessage(HttpStatusCode.TemporaryRedirect)
+                {
+                    Headers = { Location = new Uri("/api/resolve-cache/models/" + repository + "/" + Commit + "/" + Uri.EscapeDataString(file), UriKind.Relative) },
+                };
+            }
+            var cache = $"/api/resolve-cache/models/{repository}/{Commit}/";
+            if (uri.Host == "huggingface.co" && path.StartsWith(cache, StringComparison.Ordinal))
+                return files.TryGetValue(path[cache.Length..], out var data) ? Serve(request, data, stall: false) : new HttpResponseMessage(HttpStatusCode.NotFound);
         }
         if (uri.Host == Cdn)
         {

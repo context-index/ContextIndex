@@ -73,6 +73,8 @@ public sealed record HfEmbeddingRepository(string Id, string Commit, string? Lic
     public string? TokenizerTypeSource { get; init; }
     /// <summary>Pooling modes of <c>1_Pooling/config.json</c> (cls, mean, max, lasttoken, mean_sqrt_len, weightedmean); empty: no configuration.</summary>
     public IReadOnlyList<string> PoolingModes { get; init; } = [];
+    /// <summary>Where <see cref="PoolingModes"/> come from (<c>1_Pooling/config.json</c>, or the base model's: <c>org/name: 1_Pooling/config.json</c>).</summary>
+    public string? PoolingSource { get; init; }
     /// <summary>The sentence-transformers modules (Transformer, Pooling, Dense, Normalize, ...); empty when the repository has none.</summary>
     public IReadOnlyList<string> Modules { get; init; } = [];
     public int? Dimensions { get; init; }

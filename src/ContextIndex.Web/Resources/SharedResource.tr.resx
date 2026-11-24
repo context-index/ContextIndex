@@ -5581,7 +5581,7 @@
   <data name="HfEmbCheck_pooling_dense_Warning" xml:space="preserve"><value>Modelde pooling'den sonra bir Dense izdüşümü var; yalnızca ONNX grafı onu içeriyorsa (sentence_embedding çıkışı) kullanılır, bunu deneme çıkarımı denetler.</value></data>
   <data name="HfEmbCheck_pooling_dense_Blocked" xml:space="preserve"><value>Modelde pooling'den sonra bu ONNX dışa aktarımının içermediği bir Dense izdüşümü var: vektörleri modelinkinden farklı olurdu.</value></data>
   <data name="HfEmbCheck_pooling_graph_Ok" xml:space="preserve"><value>Pooling grafın içinde (sentence_embedding çıkışı).</value></data>
-  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>Pooling: {0} (1_Pooling/config.json).</value></data>
+  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>Pooling: {0} ({1}).</value></data>
   <data name="HfEmbCheck_pooling_Blocked" xml:space="preserve"><value>Desteklenmeyen pooling: {0} (desteklenenler: mean, cls, lasttoken).</value></data>
   <data name="HfEmbCheck_pooling_none_Warning" xml:space="preserve"><value>Pooling yapılandırması yok (sentence-transformers dosyası yok): mean pooling varsayılır. Model kartını kontrol edin.</value></data>
   <data name="HfEmbCheck_normalize_model_Info" xml:space="preserve"><value>Model vektörlerini normalleştirir; ContextIndex de her vektörü L2 ile normalleştirir.</value></data>
