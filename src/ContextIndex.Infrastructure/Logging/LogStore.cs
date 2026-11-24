@@ -74,7 +74,7 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
     private readonly NotificationCenter? notifications;
     private readonly TimeProvider time;
     private readonly string defaultFolder;
-    private readonly Task writer;
+    private readonly Thread writer;
     private readonly CancellationTokenSource stopping = new();
     private IExternalScopeProvider? scopes;
     private volatile LocalLogSettings settings;
@@ -100,7 +100,10 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
         folder = settings.Directory ?? defaultFolder;
         app = new StreamWriterState(LogStreams.Application);
         security = new StreamWriterState(LogStreams.Security);
-        writer = Task.Factory.StartNew(() => RunAsync(stopping.Token), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default).Unwrap();
+        // A thread of its own: the loop waits and writes files synchronously, so it never takes (or waits for) a thread-pool thread that
+        // serves requests, and disposing the store never waits for the thread pool either.
+        writer = new Thread(() => Run(stopping.Token)) { IsBackground = true, Name = "ContextIndex log store" };
+        writer.Start();
     }
 
     public LocalLogSettings Settings => settings;
@@ -153,7 +156,7 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
     {
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         control.Enqueue((action, done));
-        return writer.IsCompleted ? Task.CompletedTask : done.Task;
+        return writer.IsAlive ? done.Task : Task.CompletedTask;
     }
 
     /// <summary>The active file of a stream (readers open it shared).</summary>
@@ -244,17 +247,19 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
 
     private StreamWriterState Writer(string stream) => stream == LogStreams.Security ? security : app;
 
-    private async Task RunAsync(CancellationToken token)
+    private void Run(CancellationToken token)
     {
         var buffer = new ArrayBufferWriter<byte>(4096);
+        Task<bool>? wait = null;
         while (!token.IsCancellationRequested)
         {
+            // Wakes for new entries, and at least twice a second for control actions, the status and maintenance.
             try
             {
-                var wait = queue.Reader.WaitToReadAsync(token).AsTask();
-                await Task.WhenAny(wait, Task.Delay(500, token));
+                wait ??= queue.Reader.WaitToReadAsync(token).AsTask();
+                if (wait.Wait(500)) wait = null;
             }
-            catch (OperationCanceledException) { break; }
+            catch (AggregateException) { break; }
             try
             {
                 var written = 0;
@@ -637,7 +642,7 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
     {
         if (stopping.IsCancellationRequested) return;
         stopping.Cancel();
-        try { writer.Wait(TimeSpan.FromSeconds(10)); } catch (AggregateException) { }
+        writer.Join(TimeSpan.FromSeconds(10));
         stopping.Dispose();
     }
 }
