@@ -1,9 +1,11 @@
 using System.Globalization;
+using ContextIndex.Core.Projects;
 using ContextIndex.E2ETests.Infrastructure;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Monitoring;
 using ContextIndex.Modules.Monitoring.SystemResources;
 using ContextIndex.Modules.Monitoring.Telemetry;
+using ContextIndex.Modules.Projects;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,14 +23,34 @@ namespace ContextIndex.E2ETests.Tests;
 public sealed class ResponsiveTableTests(ResponsiveTableTests.TablesServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<ResponsiveTableTests.TablesServerFixture>(fixture, playwright), IClassFixture<ResponsiveTableTests.TablesServerFixture>
 {
-    /// <summary>The seeded server whose resource probe adds long host-provided names to the real samples.</summary>
+    /// <summary>
+    /// The seeded server whose resource probe adds long host-provided names to the real samples, with a project whose description
+    /// contains a long URL (unbreakable text in a cell's secondary line used to set the column's minimum width: the projects list
+    /// needed a 1298 px window at 1200 px).
+    /// </summary>
     public sealed class TablesServerFixture : SeededServerFixture
     {
+        public const string LongDescriptionProject = "long-description";
+
         protected override AppServerOptions Options => new()
         {
             ConfigureServices = services => services.AddSingleton<IResourceProbe>(sp =>
                 new LongHostNamesProbe(new ResourceProbe(sp.GetRequiredService<MonitoringOptions>().SystemMonitor))),
         };
+
+        protected override async Task SeedAsync(AppServer app)
+        {
+            await base.SeedAsync(app);
+            var folder = Directory.CreateDirectory(Path.Combine(app.Root, "sources", LongDescriptionProject)).FullName;
+            // 135 characters (the list shows up to 140), most of them one token without a break opportunity.
+            var token = string.Concat(Enumerable.Repeat("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", 2))[..111];
+            await app.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().CreateAsync(AppServer.AdminScope, new Project
+            {
+                Id = LongDescriptionProject, Name = "Long description", Description = "See https://example.com/" + token,
+                IndexingMode = IndexingMode.Manual,
+                Folders = [new SourceFolder { Name = "docs", Path = folder, Kind = SourceKind.Documentation, GitMode = GitMode.None }],
+            }));
+        }
     }
 
     /// <summary>The pages with tables; {run}, {entity} are replaced with the seeded index run and the sales.Orders table entity.</summary>
