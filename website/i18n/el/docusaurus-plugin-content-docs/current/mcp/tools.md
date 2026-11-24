@@ -1,0 +1,547 @@
+---
+title: Αναφορά εργαλείων
+description: Κάθε εργαλείο MCP του ContextIndex με τα ορίσματά του (τύπος, προεπιλογή, όρια), τα πεδία αποτελεσμάτων και τα μηνύματα σφάλματός του, καθώς και τα κλειδιά οντοτήτων, τη βεβαιότητα και τα κοινά φίλτρα τεκμηρίων των εργαλείων γράφων.
+---
+
+Το ContextIndex καταχωρίζει **15 εργαλεία μόνο για ανάγνωση**. Είναι τα ίδια στον τοπικό διακομιστή stdio και στο απομακρυσμένο τελικό σημείο `/mcp`, και η
+σελίδα [Ενοποιήσεις &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) τα παραθέτει στην ενότητα <span class="ci-ui">Εργαλεία MCP</span>.
+Αυτή η σελίδα περιγράφει κάθε όρισμα και κάθε πεδίο αποτελέσματος όπως τα υλοποιεί ο διακομιστής. Οι περιγραφές των εργαλείων σε εισαγωγικά είναι αυτές
+που λαμβάνουν οι πράκτορες μέσω του `tools/list`.
+
+## Με μια ματιά {#at-a-glance}
+
+| Εργαλείο | Απαντήσεις | Τυπική ερώτηση |
+|---|---|---|
+| [`search_knowledge`](#search_knowledge) | Αποσπάσματα τεκμηρίωσης και κώδικα, με παραπομπές | «Πού αλλάζει η κατάσταση της παραγγελίας;» |
+| [`get_document`](#get_document) | Το κείμενο ενός εγγράφου, ανά εύρος γραμμών | «Εμφανίστε τις γραμμές 40–80 του schema.sql.» |
+| [`get_document_hierarchy`](#get_document_hierarchy) | Το αριθμημένο δέντρο τεκμηρίωσης (1, 1.1, 1.1.2 …) | «Τι περιλαμβάνεται στο κεφάλαιο 1.2;» |
+| [`get_table_details`](#get_table_details) | Στήλες, κλειδιά, ευρετήρια, εναύσματα, χρήσεις ενός πίνακα ή μιας προβολής | «Ποια είναι η δομή του πίνακα Orders και ποιος γράφει σε αυτόν;» |
+| [`find_entities`](#find_entities) | Οντότητες κατά όνομα: πίνακες, κλάσεις, μέθοδοι, τελικά σημεία, λειτουργίες … | «Υπάρχει κλάση με το όνομα PaymentService;» |
+| [`get_entity_relationships`](#get_entity_relationships) | Οι ορισμοί και οι άμεσες σχέσεις μιας οντότητας | «Τι καλεί το OrderService και τι το καλεί;» |
+| [`trace_dependencies`](#trace_dependencies) | Γράφος εξαρτήσεων πολλών επιπέδων | «Από τι εξαρτάται η ολοκλήρωση αγοράς, σε βάθος τριών επιπέδων;» |
+| [`analyze_impact`](#analyze_impact) | Τι μπορεί να επηρεαστεί από μια αλλαγή, ομαδοποιημένο κατά είδος | «Τι παύει να λειτουργεί αν αλλάξω τον πίνακα Orders;» |
+| [`get_impact_diagram`](#get_impact_diagram) | Διάγραμμα ροής Mermaid των σχέσεων | «Σχεδιάστε τι χρησιμοποιεί το Orders.» |
+| [`get_project_structure`](#get_project_structure) | Υποέργα, λύσεις, εξαρτήσεις, σημεία εισόδου, δοκιμές, δέντρο φακέλων | «Ποια έργα περιλαμβάνονται στη λύση;» |
+| [`get_project_information`](#get_project_information) | Έργα, φάκελοι πηγών, κατάσταση Git, σύνδεσμοι, στατιστικά | «Ποια έργα έχουν ευρετηριαστεί;» |
+| [`get_indexing_status`](#get_indexing_status) | Ενεργές και πρόσφατες εκτελέσεις ευρετηρίασης, εκκρεμείς ενσωματώσεις, προβλήματα | «Είναι ενημερωμένο το ευρετήριο;» |
+| [`get_architecture_map`](#get_architecture_map) | Μονάδες, υπηρεσίες, ελεγκτές, πρόσβαση σε δεδομένα και η μεταξύ τους επικοινωνία | «Εμφανίστε την αρχιτεκτονική του backend.» |
+| [`get_file_dependencies`](#get_file_dependencies) | Από τι εξαρτάται ένα αρχείο και τι εξαρτάται από αυτό | «Ποιος χρησιμοποιεί το Orders.cs;» |
+| [`get_cross_project_map`](#get_cross_project_map) | Σχέσεις μεταξύ έργων | «Πώς συνδέονται η εφαρμογή για κινητά και το API;» |
+
+Δεν υπάρχουν πόροι MCP ούτε προτροπές.
+
+## Πώς επιστρέφονται τα αποτελέσματα {#result-format}
+
+- Κάθε κλήση επιστρέφει **ένα μπλοκ περιεχομένου κειμένου** με ένα έγγραφο JSON (ονόματα σε camelCase, τιμές απαρίθμησης με πεζά γράμματα). Τα πεδία των οποίων η τιμή
+  είναι `null` παραλείπονται. Το `get_impact_diagram` αποτελεί εξαίρεση: το κείμενό του είναι η ίδια η πηγή Mermaid.
+- Δεν υπάρχουν `structuredContent` ή `outputSchema`· αναλύστε το κείμενο JSON.
+- Κάθε τοποθεσία περιλαμβάνει το έργο, τον φάκελο πηγών (`source`), τη διαδρομή ως προς αυτόν τον φάκελο και γραμμές με αρίθμηση από το 1. Τα αποτελέσματα αναζήτησης
+  περιλαμβάνουν επίσης μια έτοιμη παραπομπή `citation` (`project/source/path:start-end`).
+- Τα αποτελέσματα περιλαμβάνουν μόνο έργα που επιτρέπεται να διαβάσει ο καλών (όλα τα ενεργοποιημένα έργα για τον τοπικό διακομιστή stdio).
+
+## Κοινές έννοιες {#common-concepts}
+
+### Κλειδιά και ονόματα οντοτήτων {#entity-keys}
+
+Τα εργαλεία γράφων δέχονται ένα `entity` (ή `table`): είτε ένα **Κλειδί** όπως επιστρέφεται από άλλα εργαλεία είτε ένα **Όνομα**.
+
+| Είσοδος | Παράδειγμα | Επίλυση |
+|---|---|---|
+| Κλειδί | `table:sales.orders`, `type:shop.backend.order`, `endpoint:get /api/orders/{id}`, `feature:order management`, `module:billing` | Ακριβές κλειδί. Τα κλειδιά SQL κανονικοποιούνται (`table:dbo.Orders` → `table:dbo.orders`). Τα κλειδιά μπορεί να περιέχουν κενά. |
+| Όνομα | `Orders`, `OrderService` | Αντιστοίχιση ονόματος χωρίς διάκριση πεζών-κεφαλαίων. Αν δεν βρεθεί αντιστοιχία, το όνομα δοκιμάζεται ως κλειδί πίνακα, προβολής, τύπου και λειτουργίας. |
+| Πλήρως προσδιορισμένο όνομα | `dbo.Orders`, `sales.Orders` | Αντιστοίχιση με το τελευταίο τμήμα και, στη συνέχεια, σύγκριση με το τελικό μέρος του πλήρως προσδιορισμένου ονόματος. |
+
+Τα έγγραφα και οι ενότητες δεν επιλύονται κατά όνομα. Όταν ένα όνομα αντιστοιχεί σε πολλές οντότητες και καμία δεν αποτελεί σαφώς τον ισχυρότερο ορισμό, η
+κλήση αποτυγχάνει και επιστρέφει τις υποψήφιες οντότητες, για παράδειγμα:
+<span class="ci-msg">Το «Orders» αντιστοιχεί σε 2 οντότητες. Χρησιμοποιήστε ένα από τα κλειδιά. Υποψήφιες οντότητες: table:archive.orders (table, schema.sql:3), table:sales.orders (table, schema.sql:9)</span>
+(έως 25 υποψήφιες οντότητες). Καλέστε ξανά με ένα από τα κλειδιά ή περιορίστε το `projectIds`. Ένα κλειδί ή όνομα οντότητας πρέπει να έχει από 1 έως 512 χαρακτήρες.
+
+### Βεβαιότητα {#certainty}
+
+| Τιμή | Σημασία |
+|---|---|
+| `verified` | Αποδεδειγμένο από αναλυτή ή μεταγλωττιστή (περιορισμός DDL, επιλυμένο σύμβολο Roslyn, δηλωτικό build) |
+| `documented` | Δηλώνεται ρητά στην τεκμηρίωση (δομημένοι πίνακες, διαγράμματα, μεταδεδομένα κεφαλίδας, τεκμηριωμένο DDL, σύνδεσμοι) |
+| `inferred` | Ευρετικό συμπέρασμα (αντιστοίχιση ονόματος, αναφορά σε κείμενο, σύμβαση ονοματοδοσίας): μόνο πιθανή σχέση |
+| `unknown` | Απροσδιόριστος στόχος ή φύση: ανεπίλυτες ή αμφίσημες αναφορές |
+
+Από προεπιλογή, τα εργαλεία γράφων χρησιμοποιούν **Επαληθευμένες και τεκμηριωμένες** πληροφορίες. Το `includeInferred=true` προσθέτει όσες προκύπτουν από συμπεράσματα·
+το `minimumCertainty` (`verified`, `documented` ή `inferred`) ορίζει ρητά τη χαμηλότερη αποδεκτή βεβαιότητα και **υπερισχύει** του `includeInferred`.
+Το `minimumCertainty=verified` διατηρεί μόνο πληροφορίες αποδεδειγμένες από κώδικα ή DDL· οι πληροφορίες που εξαιρούνται καταμετρώνται στις σημειώσεις πληρότητας. Κάθε
+αποτέλεσμα γράφου δηλώνει τι χρησιμοποίησε στο `includedCertainty` (για παράδειγμα `verified,documented`).
+
+Οι σχέσεις περιλαμβάνουν επίσης ένα `resolution`: `exact`, `name` (επίλυση μόνο κατά όνομα), `ambiguous`, `unresolved`, `external` ή `pending`.
+
+### Φίλτρα τεκμηρίων {#common-filters}
+
+Τα περισσότερα εργαλεία δέχονται τα ίδια τρία φίλτρα. Εφαρμόζονται στα **έγγραφα τεκμηρίων** μιας πληροφορίας: οι οντότητες και οι σχέσεις αποθηκεύονται
+μία φορά για κάθε έγγραφο στο οποίο βρέθηκαν, και μια πληροφορία λαμβάνεται υπόψη όταν τουλάχιστον ένα από τα έγγραφα τεκμηρίων της πληροί τα κριτήρια. Επομένως, μια σχέση που βρέθηκε σε ένα
+αρχείο με commit και σε ένα αντίγραφο χωρίς commit πληροί το `committedOnly` μέσω του αρχείου με commit, και επιστρέφονται μόνο τα τεκμήρια
+αυτού του αρχείου.
+
+| Όρισμα | Τύπος | Προεπιλογή | Επίδραση |
+|---|---|---|---|
+| `branch` | string | – | Μόνο πληροφορίες με τεκμήρια από έγγραφα που ευρετηριάστηκαν από αυτόν τον κλάδο Git. |
+| `approvedOnly` | boolean | `false` | Μόνο πληροφορίες με τεκμήρια από εγκεκριμένους (κεντρικούς) φακέλους πηγών· εξαιρούνται τα τοπικά αντίγραφα εργασίας. |
+| `committedOnly` | boolean | `false` | Μόνο πληροφορίες με τεκμήρια από περιεχόμενο με commit· εξαιρούνται οι τοπικές αλλαγές χωρίς commit. |
+
+Κάθε τοποθεσία τεκμηρίων (`evidence`, `location`, `primaryLocation`) περιλαμβάνει τα `scope` (`local` ή `approved`), `branch`, `commit` και
+`uncommitted`. Τα αποτελέσματα των οποίων τα τεκμήρια είναι **αποκλειστικά** χωρίς commit επισημαίνονται με `uncommittedOnly: true`, τα αποτελέσματα με αποκλειστικά τοπικά τεκμήρια
+με `localOnly: true`, και τα στοιχεία επιπτώσεων που προσεγγίζονται μόνο μέσω τέτοιων σχέσεων με `pathUncommitted: true`. Χωρίς φίλτρα, περιλαμβάνονται και
+επισημαίνονται οι τοπικές πληροφορίες και οι πληροφορίες χωρίς commit, ώστε ο προγραμματιστής να βλέπει την επίδραση του αντιγράφου εργασίας του· οι πράκτορες που πρέπει να βασίζονται σε ελεγμένη
+γνώση περνούν `approvedOnly=true` ή/και `committedOnly=true`.
+
+### Κοινά αντικείμενα αποτελεσμάτων {#shared-objects}
+
+**Τοποθεσία** (`primaryLocation`, `location`, `evidence`): `documentId`, `projectId`, `source`, `path`, `startLine`, `endLine`,
+`certainty`, `scope`, `branch`, `commit`, `uncommitted`.
+
+**Σύνοψη οντότητας** (στα `find_entities`, `get_entity_relationships`, `get_table_details`): `key`, `kind`, `name`, `qualifiedName`,
+`projects`, `primaryLocation`, `definitions` (αριθμός ορισμών), `certainty` (η ισχυρότερη), `uncommittedOnly`, `localOnly`.
+
+**Ορισμός**: `location`, `signature`, `description`, `properties` (για παράδειγμα `{"schema": "sales"}`), `origin`.
+
+**Σχέση** (στα `get_entity_relationships`, `get_table_details`): `kind` (για παράδειγμα `foreign_key`, `calls`, `reads`, `writes`,
+`maps_to`, `on_table`), `direction` (`outgoing` ή `incoming`), `otherKey`, `otherName`, `otherKind`, `certainty`, `resolution`,
+`evidence`, `description`, `crossProject`, `uncommittedOnly`, `localOnly`.
+
+**Κόμβος γράφου** (στα `trace_dependencies`, `analyze_impact`): `key`, `kind`, `name`, `projects`, `distance` (βήματα από την αρχή),
+`resolved`, `location`, `uncommittedOnly`, `localOnly`.
+
+**Ακμή γράφου**: `from`, `to`, `kind`, `certainty`, `resolution`, `evidence`, `crossProject`, `uncommittedOnly`, `localOnly`.
+
+**Πληρότητα** (εργαλεία γράφων): `truncated`, `unresolvedReferences`, `ambiguousReferences`, `excludedInferredEdges`, `cyclesDetected`,
+`notes` (επεξηγήσεις σε απλή γλώσσα, όπως <span class="ci-msg">Συμπληρώθηκε το όριο κόμβων· το αποτέλεσμα έχει περικοπεί.</span>) και
+`isComplete` (true όταν τίποτα δεν έχει περικοπεί, παραμείνει ανεπίλυτο ή αμφίσημο).
+
+**Γράφος εξερευνητή** (`get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`):
+
+| Πεδίο | Περιεχόμενο |
+|---|---|
+| `view` | `architecture`, `files` ή `cross-project` |
+| `nodes[]` | `id` (σταθερό εντός της προβολής, για παράδειγμα `m:shop/backend`· περάστε το στο `expand`), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (μέλη κατά είδος), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
+| `edges[]` | `id`, `source`, `target`, `kind`, `certainty`, `verified`, `inferredOnly`, `resolution`, `count` (σχέσεις που συγκεντρώνονται στην ακμή), `aggregated`, `crossProject`, `crossBoundary` (μεταξύ μονάδων ή έργων), `inCycle`, `declared`, `uncommittedOnly`, `localOnly`, `evidence[]` (`location`, `fromKey`, `toKey`, `fromName`, `toName`, `kind`, `certainty`, `resolution`, `origin`, `description`) |
+| `focusId` | Ο κόμβος του αρχείου ή του έργου στο οποίο έχει γίνει εστίαση |
+| `cycles` | Λίστες αναγνωριστικών κόμβων που σχηματίζουν κύκλο |
+| `completeness` | `truncated`, `nodeLimit`, `edgeLimit`, `omittedNodes`, `omittedEdges`, `filteredNodes`, `depthLimitReached`, `scanLimitReached`, `unresolvedReferences`, `excludedInferred`, `cyclesDetected`, `notes`, `isComplete` |
+| `includedCertainty` | Τα επίπεδα βεβαιότητας που χρησιμοποιήθηκαν |
+| `projects`, `failedProjects`, `partial` | Τα έργα που περιλαμβάνονται (`id`, `name`, `storage`, `status`: `searched` ή `failed`), εκείνα των οποίων η βάση δεδομένων παρουσίασε αστοχία και αν το αποτέλεσμα είναι μερικό |
+| `nodeKinds`, `relationKinds`, `branches` | Τα είδη και οι κλάδοι που υπάρχουν (για φιλτράρισμα) |
+| `elapsedMs`, `generation` | Η διάρκεια και η γενιά του ευρετηρίου από την οποία δημιουργήθηκε το αποτέλεσμα |
+
+### Όρια {#limits}
+
+| Όριο | Προεπιλογή | Μέγιστο | Ρύθμιση |
+|---|---|---|---|
+| Αποτελέσματα αναζήτησης ανά σελίδα | 10 | 50 | `SearchDefaultPageSize`, `SearchMaxPageSize` |
+| Αποτελέσματα αναζήτησης διαθέσιμα μέσω σελιδοποίησης | – | τα πρώτα 1000 | – |
+| `find_entities` ανά σελίδα | 25 | 100 | – |
+| Βάθος γράφου (`trace_dependencies`, `analyze_impact`, `get_impact_diagram`) | 3 | 8 | `GraphDefaultDepth`, `GraphMaxDepth` |
+| Κόμβοι γράφου (`trace_dependencies`, `analyze_impact`) | 100 | 1000 | `GraphDefaultNodeLimit`, `GraphMaxNodeLimit` |
+| Κόμβοι εξερευνητή (`get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`) | 150 | 1000 (`GraphMaxNodeLimit`) | ακμές: τέσσερις ανά κόμβο |
+| `get_entity_relationships` ανά κατεύθυνση | 50 | 500 | – |
+| Γραμμές `get_document` ανά κλήση | 400 | 2000 | – |
+| Κόμβοι / βάθος `get_document_hierarchy` | 300 / 6 | 5000 / 20 | – |
+| Υποέργα και φάκελοι `get_project_structure` | 200 | 1000 | – |
+
+Οι τιμές που υπερβαίνουν το μέγιστο μειώνονται σε αυτό (χωρίς σφάλμα)· οι τιμές κάτω από 1 αυξάνονται σε 1. Οι ρυθμίσεις είναι ρυθμίσεις συστήματος που διαχειρίζονται οι
+διαχειριστές (βλ. [Ρυθμίσεις](../administration/settings.mdx)).
+
+## search_knowledge {#search_knowledge}
+
+> Αναζητήστε ευρετηριασμένη τεκμηρίωση και πηγαίο κώδικα (υβριδική αναζήτηση με λέξεις-κλειδιά + σημασιολογική αναζήτηση από προεπιλογή) σε ένα, περισσότερα ή όλα τα προσβάσιμα έργα, ακόμη και
+> όταν χρησιμοποιούν διαφορετικές βάσεις δεδομένων. Κάθε αποτέλεσμα αναφέρει το έργο προέλευσής του (projectId, projectName), την πηγή, τη διαδρομή, τους ακριβείς αριθμούς
+> γραμμών και μια παραπομπή· το failedProjects παραθέτει τα έργα στις βάσεις δεδομένων των οποίων δεν ήταν δυνατή η αναζήτηση (μερικό αποτέλεσμα). Χρησιμοποιήστε το get_document για
+> το πλήρες κείμενο. Τα ερωτήματα μπορούν να είναι σε οποιαδήποτε γλώσσα υποστηρίζει το μοντέλο ενσωματώσεων (π.χ. Αγγλικά, Γερμανικά, Γαλλικά, Ιταλικά).
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `query` | συμβολοσειρά | **Υποχρεωτικό** | 1 έως 1000 χαρακτήρες (με αφαίρεση των κενών στην αρχή και στο τέλος). |
+| `projectIds` | συμβολοσειρά[] | όλα τα έργα με δικαίωμα ανάγνωσης | Άγνωστα ή απενεργοποιημένα αναγνωριστικά, ή αναγνωριστικά έργων χωρίς δικαίωμα ανάγνωσης, προκαλούν αποτυχία της κλήσης. |
+| `mode` | συμβολοσειρά | `hybrid` | `hybrid`, `keyword` ή `semantic`. |
+| `page` | ακέραιος | `1` | Με αρίθμηση από το 1. |
+| `pageSize` | ακέραιος | `10` | Περιορίζεται στο εύρος 1–50 (το διαμορφωμένο μέγιστο). |
+| `documentKinds` | συμβολοσειρά[] | – | Για παράδειγμα `markdown`, `text`, `csharp`, `sql`, `dart`, `html`, `svg`, `mermaid`. |
+| `branch` | συμβολοσειρά | – | Μόνο έγγραφα που έχουν ευρετηριαστεί από αυτόν τον κλάδο Git. |
+| `pathPrefix` | συμβολοσειρά | – | Μόνο διαδρομές που αρχίζουν με αυτό το πρόθεμα (`docs/` ή `source/docs/`· γίνονται δεκτές οι ανάστροφες κάθετοι). |
+| `includeLinkedProjects` | λογική τιμή | `false` | Αναζήτηση και στα έργα που συνδέονται από τα επιλεγμένα. |
+| `approvedOnly` | λογική τιμή | `false` | Μόνο εγκεκριμένες (κεντρικές) πηγές. |
+| `committedOnly` | λογική τιμή | `false` | Εξαίρεση εγγράφων με τοπικές αλλαγές που δεν έχουν καταχωριστεί σε commit. |
+| `collapseDuplicates` | λογική τιμή | `false` | Συγχώνευση πανομοιότυπων αποσπασμάτων που βρίσκονται σε περισσότερα έργα σε ένα αποτέλεσμα· οι υπόλοιπες θέσεις παρατίθενται στο `alsoFoundIn`. |
+
+**Αποτέλεσμα.** `query`, `modeRequested`, `modeUsed`, `page`, `pageSize`, `totalResults`, `hasMore`, `projectsSearched`, `results[]`,
+`relatedEntities[]`, `warnings[]`, `elapsedMs`, `projects[]` (`id`, `name`, `storage`, `status`: `searched` ή `failed`, `error`),
+`failedProjects[]` (`projectId`, `reason`) και `partial`.
+
+Κάθε αποτέλεσμα: `documentId`, `chunkId`, `projectId`, `projectName`, `storage` (`sqlite`, `postgresql`, `shared-sqlite` ή
+`shared-postgresql`), `source`, `path`, `title`, `kind`, `headingPath`, `startLine`, `endLine`, `excerpt` (έως 8 γραμμές),
+`excerptStartLine`, `excerptEndLine`, `score`, `matchedBy` (`keyword`, `semantic` ή `hybrid` και για τα δύο), `branch`, `commit`,
+`uncommitted`, `scope`, `otherMatchesInDocument`, `citation`, `alsoFoundIn[]` (`projectId`, `source`, `path`, `startLine`,
+`documentId`). `relatedEntities[]`: `key`, `kind`, `name`, `projectId`, `documentId`, `location` (`path:line`), `relations`.
+
+```json
+{
+  "query": "order status", "modeRequested": "keyword", "modeUsed": "keyword",
+  "page": 1, "pageSize": 2, "totalResults": 4, "hasMore": true, "projectsSearched": ["shop"],
+  "results": [{
+    "documentId": 1099511627778, "chunkId": 1099511627789, "projectId": "shop", "projectName": "Shop system",
+    "storage": "sqlite", "source": "database", "path": "schema.sql", "kind": "sql",
+    "headingPath": "CREATE PROCEDURE sales.usp_CloseOrder", "startLine": 45, "endLine": 50,
+    "excerpt": "BEGIN\n    UPDATE sales.Orders SET Status = 'Closed' WHERE Id = @OrderId;\n…",
+    "excerptStartLine": 47, "excerptEndLine": 50, "matchedBy": "keyword", "scope": "local",
+    "citation": "shop/database/schema.sql:45-50", "alsoFoundIn": []
+  }]
+}
+```
+
+Το `modeUsed` διαφέρει από το `modeRequested` όταν η υβριδική αναζήτηση δεν διαθέτει διανύσματα για τα επιλεγμένα έργα: η αναζήτηση εκτελείται μόνο με λέξεις-κλειδιά και
+το `warnings` αναφέρει <span class="ci-msg">Η σημασιολογική αναζήτηση δεν είναι διαθέσιμη για τα επιλεγμένα έργα· τα αποτελέσματα βασίζονται μόνο σε λέξεις-κλειδιά.</span> Άλλες
+προειδοποιήσεις αναφέρουν έργα χωρίς μοντέλο ενσωματώσεων, ένα μη διαθέσιμο μοντέλο ή έργα των οποίων η βάση δεδομένων παρουσίασε αποτυχία (τα αποτελέσματά τους λείπουν
+και το `partial` είναι true). Χωρίς έργα με δικαίωμα ανάγνωσης, το αποτέλεσμα είναι κενό με την προειδοποίηση <span class="ci-msg">Κανένα έργο με δικαίωμα ανάγνωσης δεν αντιστοιχεί
+στο αίτημα.</span>
+
+## get_document {#get_document}
+
+> Διαβάστε ένα ευρετηριασμένο έγγραφο (με documentId ή projectId + path) με σελιδοποίηση βάσει εύρους γραμμών. Το περιεχόμενο επιστρέφεται ακριβώς όπως ευρετηριάστηκε, με
+> τη γραμμή έναρξής του να αριθμείται από το 1.
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `documentId` | ακέραιος | – | Από ένα αποτέλεσμα αναζήτησης. Είτε αυτό είτε το `projectId` μαζί με το `path`. |
+| `projectId` | συμβολοσειρά | – | Μαζί με το `path`. |
+| `path` | συμβολοσειρά | – | Σχετική με τον φάκελο πηγών, προαιρετικά με πρόθεμα το όνομα της πηγής (`docs/orders.md`). |
+| `startLine` | ακέραιος | `1` | Πρώτη γραμμή (με αρίθμηση από το 1). |
+| `endLine` | ακέραιος | – | Τελευταία γραμμή. |
+| `maxLines` | ακέραιος | `400` | Περιορίζεται στο εύρος 1–2000. |
+| `includeOutline` | λογική τιμή | `false` | Προσθήκη της διάρθρωσης των επικεφαλίδων. |
+
+**Αποτέλεσμα.** `document` (`documentId`, `projectId`, `source`, `path`, `title`, `kind`, `numbering`, `language`, `lineCount`, `sizeBytes`,
+`branch`, `commit`, `uncommitted`, `scope`, `indexedAt`, `modifiedAt`, `analysisStatus`), `startLine`, `endLine`, `totalLines`,
+`truncated`, `nextStartLine` (όταν υπάρχει περικοπή: η γραμμή που θα ζητήσετε στη συνέχεια), `content` και, κατόπιν αιτήματος, `outline[]` (`numbering`, `title`,
+`level`, `startLine`, `endLine`).
+
+Σφάλματα: <span class="ci-msg">Καθορίστε ένα documentId ή ένα projectId μαζί με μια διαδρομή (source/relative/path.md).</span> ·
+<span class="ci-msg">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span>
+
+## get_document_hierarchy {#get_document_hierarchy}
+
+> Ιεραρχία τεκμηρίωσης που προκύπτει από αριθμημένες επικεφαλίδες (π.χ. 1.2.3) και τη δομή των εγγράφων, με εντοπισμό γονικών ενοτήτων που λείπουν ή είναι αμφίσημες.
+> Δεν είναι γράφος εξαρτήσεων κώδικα.
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | **Υποχρεωτικό** | |
+| `documentId` | ακέραιος | – | Μόνο ένα έγγραφο (τότε συμπεριλαμβάνονται και οι επικεφαλίδες χωρίς αρίθμηση). |
+| `numberingPrefix` | συμβολοσειρά | – | Μόνο το υποδέντρο αυτής της αρίθμησης, για παράδειγμα `1.2`. |
+| `includeUnnumbered` | λογική τιμή | `false` | Συμπερίληψη επικεφαλίδων χωρίς αρίθμηση. |
+| `maxDepth` | ακέραιος | `6` | Περιορίζεται στο εύρος 1–20. |
+| `maxNodes` | ακέραιος | `300` | Περιορίζεται στο εύρος 1–5000. |
+
+**Αποτέλεσμα.** `projectId`, `roots[]`, `issues[]`, `totalSections`, `returnedNodes`, `truncated` και η `note` <span class="ci-msg">Ιεραρχία
+τεκμηρίωσης που προκύπτει από την αρίθμηση των επικεφαλίδων και τη δομή των εγγράφων. Δεν είναι γράφος εξαρτήσεων κώδικα.</span> Κάθε κόμβος: `sectionId`,
+`documentId`, `path`, `numbering`, `title`, `level`, `startLine`, `endLine`, `parentResolution` (`structural` = ίδιο έγγραφο,
+`same-directory`, `source` = ίδιος φάκελος πηγών, `none` = ρίζα ή απουσία γονικής ενότητας), `issues` και `children[]`. Κάθε ζήτημα: `type` (για
+παράδειγμα `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span class="ci-msg">Δεν υπάρχει ενότητα με αρίθμηση 1 για την
+1.1.</span>, <span class="ci-msg">Η γονική ενότητα 1.2 της 1.2.3 είναι αμφίσημη (2 υποψήφιες).</span>), `candidates`.
+
+## get_table_details {#get_table_details}
+
+> Συγκεντρωτικές λεπτομέρειες πίνακα/προβολής βάσης δεδομένων: στήλες, πρωτεύοντα/ξένα κλειδιά, ευρετήρια, εναύσματα, κώδικας και SQL που διαβάζουν ή γράφουν σε αυτόν, και
+> τεκμηρίωση — καθένα με στοιχεία προέλευσης πηγής (πεδίο εφαρμογής, κλάδος, commit, αλλαγές που δεν έχουν καταχωριστεί σε commit) και βεβαιότητα.
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `table` | συμβολοσειρά | **Υποχρεωτικό** | Όνομα ή κλειδί: `Orders`, `dbo.Orders`, `table:dbo.orders`. |
+| `projectIds` | συμβολοσειρά[] | όλα τα έργα με δικαίωμα ανάγνωσης | |
+| `includeInferred` | λογική τιμή | `false` | Συμπερίληψη πιθανών χρήσεων, όπως αναφορές στο κείμενο. |
+| `minimumCertainty` | συμβολοσειρά | – | Δείτε [Βεβαιότητα](#certainty). |
+| `branch`, `approvedOnly`, `committedOnly` | | | Δείτε [Φίλτρα τεκμηρίων](#common-filters). |
+
+**Αποτέλεσμα.** `table` (σύνοψη οντότητας), `definitions[]`, `columns[]` (`name`, `dataType`, `nullable`, `primaryKey`, `foreignKey`,
+`references` – το κλειδί της στήλης στην οποία γίνεται αναφορά, `description`, `sources` όπως `database/schema.sql:10 (verified, uncommitted)`),
+`foreignKeys[]`, `referencedBy[]`, `indexes[]`, `triggers[]`, `usedBy[]` (κώδικας και SQL που διαβάζουν ή γράφουν στον πίνακα), `documentation[]`
+(όλα ως σχέσεις) και `notes[]` (για παράδειγμα, ότι εξαιρέθηκαν οι χρήσεις που προέκυψαν από συμπεράσματα).
+
+## find_entities {#find_entities}
+
+> Βρείτε τεχνικές οντότητες (πίνακες, στήλες, εναύσματα, διαδικασίες, κλάσεις, μεθόδους, τελικά σημεία, λειτουργίες, υπηρεσίες, ...) βάσει ονόματος.
+> Οι θέσεις περιλαμβάνουν πεδίο εφαρμογής (τοπικό/εγκεκριμένο), κλάδο, commit και ένδειξη αλλαγών που δεν έχουν καταχωριστεί σε commit· οι οντότητες που ορίζονται μόνο σε αρχεία με αλλαγές που δεν έχουν καταχωριστεί σε commit επισημαίνονται ως
+> uncommittedOnly.
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `name` | συμβολοσειρά | **Υποχρεωτικό** | Ένα όνομα ή μέρος ονόματος (χωρίς διάκριση πεζών-κεφαλαίων). |
+| `kinds` | συμβολοσειρά[] | όλα | Για παράδειγμα `table`, `view`, `trigger`, `procedure`, `class`, `interface`, `method`, `endpoint`, `feature`, `service`. |
+| `projectIds` | συμβολοσειρά[] | όλα τα έργα με δικαίωμα ανάγνωσης | |
+| `exact` | λογική τιμή | `false` | Ακριβής αντιστοίχιση ονόματος, χωρίς διάκριση πεζών-κεφαλαίων. |
+| `page` | ακέραιος | `1` | |
+| `pageSize` | ακέραιος | `25` | Περιορίζεται στο εύρος 1–100. |
+| `branch`, `approvedOnly`, `committedOnly` | | | Δείτε [Φίλτρα τεκμηρίων](#common-filters). |
+
+**Αποτέλεσμα.** `page`, `pageSize`, `hasMore` και `entities[]` (συνόψεις οντοτήτων). Οι ακριβείς αντιστοιχίσεις ονόματος εμφανίζονται πρώτες και ακολουθούν οι υπόλοιπες κατά είδος (εφαρμογή,
+λειτουργία, υπηρεσία, λειτουργική μονάδα, τελικό σημείο, κλάσεις … πίνακες, στήλες … έγγραφα) και όνομα. Η απουσία αντιστοίχισης επιστρέφει κενή λίστα, όχι σφάλμα.
+
+## get_entity_relationships {#get_entity_relationships}
+
+> Οι ορισμοί μιας οντότητας και οι άμεσες εισερχόμενες/εξερχόμενες σχέσεις της, με βεβαιότητα (επαληθευμένη, τεκμηριωμένη, συναγόμενη, άγνωστη) και
+> θέσεις τεκμηρίων (πεδίο εφαρμογής, κλάδος, commit, αλλαγές που δεν έχουν καταχωριστεί σε commit). Μόνο επαληθευμένες και τεκμηριωμένες, εκτός εάν οριστεί includeInferred ή
+> minimumCertainty=inferred.
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `entity` | συμβολοσειρά | **Υποχρεωτικό** | Κλειδί ή όνομα· δείτε [Κλειδιά οντοτήτων](#entity-keys). |
+| `projectIds` | συμβολοσειρά[] | όλα τα έργα με δικαίωμα ανάγνωσης | |
+| `includeInferred` | λογική τιμή | `false` | Όταν ενεργοποιείται, παρατίθενται και οι ανεπίλυτες αναφορές. |
+| `limit` | ακέραιος | `50` | Σχέσεις ανά κατεύθυνση, με περιορισμό στο εύρος 1–500. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+
+**Αποτέλεσμα.** `entity` (σύνοψη), `definitions[]`, `outgoing[]`, `incoming[]` (σχέσεις), `children[]` (περιεχόμενες οντότητες, όπως οι
+στήλες ενός πίνακα), `truncated` (περισσότερες σχέσεις από το `limit`) και `notes[]`.
+
+## trace_dependencies {#trace_dependencies}
+
+> Διάσχιση εξαρτήσεων πολλαπλών επιπέδων από μια οντότητα: προς τα κατάντη (από τι εξαρτάται), προς τα ανάντη (τι εξαρτάται από αυτήν) ή και προς τις δύο κατευθύνσεις. Οριοθετημένη,
+> ντετερμινιστική, με εντοπισμό κύκλων και σημειώσεις πληρότητας. Οι ακμές που υποστηρίζονται μόνο από τοπικές αλλαγές που δεν έχουν καταχωριστεί σε commit επισημαίνονται ως
+> uncommittedOnly.
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `entity` | συμβολοσειρά | **Υποχρεωτικό** | Κλειδί ή όνομα. |
+| `direction` | συμβολοσειρά | `downstream` | `downstream` (επίσης `outgoing`), `upstream` (επίσης `incoming`, `reverse`) ή `both`. |
+| `depth` | ακέραιος | `3` | Περιορίζεται στο εύρος 1–8. |
+| `relationKinds` | συμβολοσειρά[] | όλα | Για παράδειγμα `calls`, `reads`, `writes`, `foreign_key`, `references`, `depends_on`. |
+| `includeInferred` | λογική τιμή | `false` | |
+| `includeUnresolved` | λογική τιμή | `false` | Προσθήκη ανεπίλυτων αναφορών ως κόμβων. |
+| `maxNodes` | ακέραιος | `100` | Περιορίζεται στο εύρος 1–1000. |
+| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+
+**Αποτέλεσμα.** `root` (κόμβος), `direction`, `depth` (όπως εφαρμόστηκε), `nodes[]`, `edges[]`, `cycles[]` (λίστες κλειδιών), `unresolvedEdges[]`
+(έως 100), `completeness` και `includedCertainty`. Το `trace_dependencies` στο `module:<name>` ακολουθεί τις σχέσεις `depends_on` μεταξύ υποέργων.
+
+## analyze_impact {#analyze_impact}
+
+> Ποιες εφαρμογές, υπηρεσίες, κλάσεις, τελικά σημεία, πίνακες, εναύσματα, διαδικασίες, λειτουργίες και έγγραφα ενδέχεται να επηρεαστούν από την αλλαγή μιας
+> οντότητας. Ομαδοποιημένα ανά είδος, με διαδρομές εξαρτήσεων, βεβαιότητα βάσει του ασθενέστερου κρίκου, τεκμήρια και ρητή αξιολόγηση πληρότητας. Οι συναγόμενες
+> σχέσεις περιλαμβάνονται μόνο κατόπιν αιτήματος· τα στοιχεία που προσεγγίζονται μόνο μέσω τοπικών αλλαγών χωρίς commit επισημαίνονται ως pathUncommitted.
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `entity` | string | **Υποχρεωτικό** | Κλειδί ή όνομα, για παράδειγμα `table:dbo.orders` ή `Orders`. |
+| `projectIds` | string[] | όλα τα αναγνώσιμα | |
+| `depth` | integer | `3` | Περιορίζεται στο εύρος 1–8. |
+| `includeInferred` | boolean | `false` | |
+| `maxNodes` | integer | `100` | Επηρεαζόμενες οντότητες, περιορίζεται στο εύρος 1–1000. |
+| `includeDiagram` | boolean | `false` | Επιστρέφει επίσης ένα διάγραμμα Mermaid στο `mermaid`. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+
+Μια αλλαγή σε μια οντότητα αλλάζει και τα μέρη της: η ανάλυση ξεκινά από την οντότητα **και** τα μέρη που περιέχει (τις στήλες ενός πίνακα, τα
+μέλη μιας κλάσης), τα οποία παρατίθενται στο `includedParts`.
+
+**Αποτέλεσμα.** `target` (κόμβος), `includedParts[]`, `affectedProjects[]`, `groups[]` (`kind`, `count`, `items[]`), `unresolvedEdges[]`,
+`cycles[]`, `completeness`, `includedCertainty`, `mermaid` (κατόπιν αιτήματος) και το `disclaimer` <span class="ci-msg">Προκύπτει μόνο από ευρετηριασμένα
+τεκμήρια που υποστηρίζονται από πηγές. Η απουσία αποτελέσματος δεν αποδεικνύει την απουσία εξάρτησης.</span> Κάθε στοιχείο: `entity` (κόμβος), `distance`,
+`pathCertainty` (η χαμηλότερη βεβαιότητα κατά μήκος της διαδρομής), `pathUncommitted`, `explanation` (η αλυσίδα εξαρτήσεων με λόγια) και `path[]`
+(ακμές).
+
+## get_impact_diagram {#get_impact_diagram}
+
+> Διάγραμμα ροής Mermaid του γράφου σχέσεων μιας οντότητας (συνεχής γραμμή = επαληθευμένη/τεκμηριωμένη, διακεκομμένη γραμμή = συναγόμενη/ανεπίλυτη).
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `entity` | string | **Υποχρεωτικό** | Κλειδί ή όνομα. |
+| `direction` | string | `upstream` | `upstream`, `downstream` ή `both` (προσέξτε τη διαφορετική προεπιλογή). |
+| `depth` | integer | `3` | Περιορίζεται στο εύρος 1–8. |
+| `includeInferred` | boolean | `false` | |
+| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+
+**Αποτέλεσμα.** Κείμενο πηγής Mermaid (όχι JSON), για παράδειγμα:
+
+```text
+flowchart LR
+    n0[("table: Orders")]
+    n1(["feature: Order Management"])
+    n4[["procedure: usp_CloseOrder"]]
+    n1 -->|"reads"| n0
+    n4 -->|"writes"| n0
+    classDef root fill:#1f6feb,color:#fff,stroke:#0b3d91;
+```
+
+## get_project_structure {#get_project_structure}
+
+> Η δομή ενός έργου: τα υποέργα του (τα έργα μιας λύσης .NET, τα πακέτα ενός χώρου εργασίας npm/pnpm/yarn, τα πακέτα Dart/Flutter,
+> οι λειτουργικές μονάδες Go, τα crates Cargo, οι λειτουργικές μονάδες Maven/Gradle, τα πακέτα Python) με τύπο (web, worker, console, desktop, app, library,
+> test), πλαίσιο προορισμού, διαδρομή και πλήθος αρχείων· εξαρτήσεις μεταξύ έργων (dependsOn/usedBy)· σημεία εισόδου· έργα δοκιμών·
+> λύσεις και χώροι εργασίας με τα μέλη τους και τους φακέλους λύσης· ένα συνοπτικό δέντρο φακέλων με τα ευρετηριασμένα αρχεία ανά είδος· και τους φακέλους
+> πηγών που έχουν ρυθμιστεί στο ContextIndex. […] Τα δεδομένα προέρχονται από τα ευρετηριασμένα αρχεία δήλωσης δόμησης (.sln/.slnx, .csproj, package.json,
+> pubspec.yaml, go.mod/go.work, Cargo.toml, pom.xml, settings.gradle, pyproject.toml) και είναι επαληθευμένα. Περιορισμένο σε μέγεθος και οικονομικό ως προς τα token·
+> προσθέστε includePackages για να συμπεριλάβετε τα εξωτερικά πακέτα με τις εκδόσεις τους.
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `projectId` | string | κάθε αναγνώσιμο έργο (έως 10) | Αναγνωριστικό ή όνομα. |
+| `depth` | integer | `2` | Βάθος του δέντρου φακέλων, 0–4· το `0` το παραλείπει. |
+| `includePackages` | boolean | `false` | Παραθέτει τα εξωτερικά πακέτα κάθε υποέργου με τις εκδόσεις τους (διαφορετικά μόνο το πλήθος τους). |
+| `maxNodes` | integer | `200` | Υποέργα και κόμβοι φακέλων ανά έργο, 1–1000. |
+
+**Αποτέλεσμα.** `projects[]` και `notes[]` (για παράδειγμα <span class="ci-msg">Περιγράφονται μόνο τα πρώτα 10 από τα 12 αναγνώσιμα έργα· δώστε
+projectId για κάποιο άλλο.</span>). Ανά έργο: `projectId`, `projectName`, `subProjectCount`, `solutions[]` (`key`, `name`, `kind`:
+`solution` ή `workspace`, `ecosystem`, `manifest`, `members` – μέλη της λύσης ως `folder/name`), `subProjects[]`, `dependencies[]`
+(`from`, `to`, `external`), `entryPoints[]` (`name`, `type`, `certainty`: επαληθευμένη από το αρχείο δήλωσης ή συναγόμενη από μια συνάρτηση `main` ή
+κλάση `Program`, `location`), `testProjects[]`, `folderTree[]` (`path`, `depth`, `files`, `kinds`, `subProject`), `sourceFolders[]`
+(`name`, `kind`, `enabled`, `gitMode`, `gitRef`, `path` – μόνο για υπευθύνους διαχείρισης, `lastIndexedAt`), `indexedFiles`, `truncated`, `notes[]`.
+
+Κάθε υποέργο: `key`, `name`, `ecosystem`, `type` (`web`, `worker`, `console`, `desktop`, `app`, `apphost`, `library`, `test`),
+`frameworks`, `sdk`, `outputType`, `assemblyName`, `language`, `version`, `description`, `path`, `manifest`, `manifestLine`,
+`certainty`, `files`, `filesByKind`, `dependsOn[]`, `usedBy[]`, `packageCount` και, με το `includePackages`, `packages[]` (`name`,
+`version`, `scope`).
+
+:::tip[Ερωτήσεις για τη δομή]
+
+Οι ερωτήσεις «Έχει το X υποέργα;», «ποια έργα περιλαμβάνονται στη λύση;», «ποιες είναι οι λειτουργικές μονάδες;», «τι εξαρτάται από το Y;» και «πώς είναι
+οργανωμένο το X;» απαντώνται από το `get_project_structure`. Το `get_project_information` παραθέτει τους **φακέλους πηγών που έχουν ρυθμιστεί στο
+ContextIndex**, οι οποίοι δεν είναι τα υποέργα του έργου. Το `get_architecture_map` εμφανίζει τα ίδια υποέργα ως κόμβους `module` σε έναν
+γράφο μαζί με υπηρεσίες, ελεγκτές και πρόσβαση σε δεδομένα.
+
+:::
+
+## get_project_information {#get_project_information}
+
+> Χωρίς projectId: παραθέτει τα προσβάσιμα έργα με στατιστικά. Με projectId: φακέλους πηγών, κλάδο/commit Git, συνδέσεις με άλλα
+> έργα, στατιστικά εγγράφων/οντοτήτων/σχέσεων, μοντέλο ενσωματώσεων και μια σύντομη σύνοψη subProjects (ονόματα και τύπους των
+> υποέργων που βρέθηκαν στα αρχεία δήλωσης δόμησης). Οι ρυθμισμένοι φάκελοι πηγών δεν είναι τα υποέργα του έργου: για υποέργα,
+> λύσεις, λειτουργικές μονάδες, εξαρτήσεις μεταξύ τους και τη δομή φακέλων καλέστε το get_project_structure.
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `projectId` | string | – | Χωρίς αυτό: λίστα όλων των αναγνώσιμων έργων. |
+
+**Αποτέλεσμα.** Μια λίστα έργων, ή ένα έργο, με: `id`, `name`, `enabled`, `indexingMode`, `folders[]` (`id`, `name`, `kind`,
+`enabled`, `path` – μόνο για υπευθύνους διαχείρισης, `gitMode`, `gitRef`, `scope`, `lastIndexedAt`, `lastIndexedBranch`, `lastIndexedCommit`),
+`linkedProjects[]`, `documents`, `chunks`, `entities`, `relations`, `unresolvedRelations`, `embeddedChunks`, `documentsByKind`,
+`entitiesByKind`, `relationsByCertainty`, `lastIndexedAt`, `lastRunStatus` και `storage`. Με το `projectId` επίσης `embeddingModel` και
+`subProjects` (`count`, `items[]` με `name`, `type`, `ecosystem` και ένα `hint` για κλήση του `get_project_structure`).
+
+## get_indexing_status {#get_indexing_status}
+
+> Κατάσταση ευρετηρίασης: εργασίες σε εξέλιξη με την πρόοδό τους, τελευταίες (επιτυχείς) εκτελέσεις, ενσωματώσεις σε εκκρεμότητα, ανεπίλυτες σχέσεις και πρόσφατα προβλήματα.
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `projectId` | string | όλα τα αναγνώσιμα έργα | |
+
+**Αποτέλεσμα.** `projects[]` με `projectId`, `running`, `lastRun`, `lastSuccessfulRun`, `queuedRuns`, `documents`, `chunks`,
+`embeddedChunks`, `unresolvedRelations` και `recentProblems[]` (`id`, `runId`, `stage`, `component`, `severity`, `message`, `attempts`,
+`createdAt`), και `recentRuns[]` (οι τελευταίες 10). Μια εκτέλεση: `id`, `projectId`, `status`, `trigger`, `fullRebuild`, `queuedAt`, `startedAt`,
+`finishedAt`, `durationSeconds`, `filesDiscovered`, `filesAdded`, `filesChanged`, `filesUnchanged`, `filesDeleted`, `filesRenamed`,
+`filesFailed`, `filesSkipped`, `chunksEmbedded`, `embeddingsPending`, `entitiesExtracted`, `relationsExtracted`, `summary`, `requestedBy`
+και `timings` (διάρκεια σταδίων σε χιλιοστά του δευτερολέπτου, byte που διαβάστηκαν, χρόνος και ποσοστό CPU, μέγιστη μνήμη ενεργού συνόλου, αρχεία και ενσωματώσεις ανά δευτερόλεπτο).
+
+## get_architecture_map {#get_architecture_map}
+
+> Χάρτης αρχιτεκτονικής ενός ή περισσότερων έργων ως γράφος: εφαρμογές, λειτουργικές μονάδες (φάκελοι ανώτατου επιπέδου και τα υποέργα από τα αρχεία δήλωσης
+> δόμησης), υπηρεσίες, διεργασίες παρασκηνίου, ελεγκτές API με τα τελικά σημεία τους, σημεία εισόδου, πρόσβαση σε δεδομένα, αντικείμενα βάσης δεδομένων και λειτουργίες, με
+> την επικοινωνία μεταξύ τους (συγκεντρωτικές σχέσεις με πλήθος και τεκμήρια). Οι ρόλοι επισημαίνονται ως επαληθευμένοι (επιλυμένος βασικός
+> τύπος πλαισίου), τεκμηριωμένοι ή συναγόμενοι (σύμβαση ονομασίας)· το crossBoundary επισημαίνει την επικοινωνία μεταξύ λειτουργικών μονάδων ή έργων. Περιορισμένο σε μέγεθος· οι μεγάλες
+> λειτουργικές μονάδες συμπτύσσονται (δώστε τα αναγνωριστικά τους στο expand). Για μια συνοπτική λίστα υποέργων, των εξαρτήσεών τους, των σημείων εισόδου και των δοκιμών χρησιμοποιήστε το
+> get_project_structure.
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `projectIds` | string[] | όλα τα αναγνώσιμα | |
+| `expand` | string[] | – | Αναγνωριστικά κόμβων λειτουργικών μονάδων ή ομάδων προς ανάπτυξη, από προηγούμενο αποτέλεσμα (για παράδειγμα `m:shop/backend`). |
+| `maxNodes` | integer | `150` | Περιορίζεται στο εύρος 1–1000. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+
+**Αποτέλεσμα.** Ένας [γράφος εξερεύνησης](#shared-objects) με `view: "architecture"`. Οι κόμβοι λειτουργικών μονάδων περιλαμβάνουν `role`, `roleCertainty`
+(`verified`, `documented` ή `inferred`) και `properties.boundary` (`folder` για φακέλους ανώτατου επιπέδου).
+
+## get_file_dependencies {#get_file_dependencies}
+
+> Οι εξαρτήσεις ενός αρχείου σε επίπεδο αρχείων: τα αρχεία από τα οποία εξαρτάται (εισαγωγές, αναφορές, κλήσεις, κληρονομικότητα, αντιστοιχίσεις, σύνδεσμοι τεκμηρίωσης),
+> τα αντικείμενα βάσης δεδομένων από τα οποία διαβάζει ή στα οποία γράφει, και τα αρχεία και συνδεδεμένα έργα που εξαρτώνται από αυτό. Κάθε ακμή συγκεντρώνει σχέσεις οντοτήτων
+> με το πλήθος τους και τα ισχυρότερα τεκμήριά της (διαδρομή, γραμμές, βεβαιότητα).
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `projectId` | string | **Υποχρεωτικό** | |
+| `path` | string | **Υποχρεωτικό** | `source/path`, μια διαδρομή ή ένα κλειδί εγγράφου. |
+| `direction` | string | `both` | `both`, `outgoing` (επίσης `downstream`) ή `incoming` (επίσης `upstream`). Διαφορετικά: <span class="ci-msg">Το direction πρέπει να είναι both, outgoing ή incoming.</span> |
+| `maxNodes` | integer | `150` | Περιορίζεται στο εύρος 1–1000. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+
+**Αποτέλεσμα.** Ένας [γράφος εξερεύνησης](#shared-objects) με `view: "files"` και `focusId` (ο κόμβος του αρχείου, για παράδειγμα
+`f:shop/backend/Orders.cs`). Οι φάκελοι πηγών εμφανίζονται ως κόμβοι ομάδων.
+
+## get_cross_project_map {#get_cross_project_map}
+
+> Χάρτης μεταξύ έργων: τα αναγνώσιμα έργα (καθένα στη δική του βάση δεδομένων), οι συνδέσεις έργων που έχουν ρυθμιστεί μεταξύ τους και οι σχέσεις που
+> επέλυσε ο μηχανισμός σύνδεσης από ένα έργο σε άλλο, συγκεντρωμένες ανά ζεύγος έργων και είδος. Με το focusProjectId οι σχέσεις μεταξύ έργων
+> του συγκεκριμένου έργου παρατίθενται ανά οντότητα. Οι οντότητες διαφορετικών έργων δεν συγχωνεύονται ποτέ· οι επιλύσεις που βασίζονται μόνο στο όνομα και οι
+> αντιστοιχίσεις συμβολαίων τελικών σημείων είναι συναγόμενες.
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `projectIds` | string[] | όλα τα αναγνώσιμα | |
+| `focusProjectId` | string | – | Παραθέτει τις σχέσεις μεταξύ έργων του συγκεκριμένου έργου ανά οντότητα. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+
+**Αποτέλεσμα.** Ένας [γράφος εξερεύνησης](#shared-objects) με `view: "cross-project"`· οι κόμβοι έργων περιλαμβάνουν `storage`, `status` και `counts`
+(`documents`, `entities`, `relations`). Με ένα μόνο αναγνώσιμο έργο, μια σημείωση αναφέρει <span class="ci-msg">Μόνο ένα έργο είναι αναγνώσιμο
+ή επιλεγμένο: δεν υπάρχουν σχέσεις μεταξύ έργων για εμφάνιση.</span>
+
+## Σφάλματα {#errors}
+
+Τα μη έγκυρα ορίσματα και η έλλειψη γνώσης επιστρέφονται ως **αποτελέσματα εργαλείων με `isError: true`**, όχι ως σφάλματα πρωτοκόλλου. Το κείμενο είναι
+`An error occurred invoking '<tool>': <message>`, για παράδειγμα
+<span class="ci-msg">Παρουσιάστηκε σφάλμα κατά την κλήση του 'search_knowledge': Το Mode πρέπει να είναι hybrid, keyword ή semantic.</span>
+
+| Μήνυμα | Αιτία |
+|---|---|
+| <span class="ci-msg">Καμία ευρετηριασμένη οντότητα δεν αντιστοιχεί στο «…».</span> | Δεν υπάρχει οντότητα με αυτό το κλειδί ή όνομα (στα έργα με πρόσβαση ανάγνωσης, μετά την εφαρμογή των φίλτρων). |
+| <span class="ci-msg">Το «…» αντιστοιχεί σε N οντότητες. Χρησιμοποιήστε ένα από τα κλειδιά. Υποψήφιες οντότητες: …</span> | Αμφίσημο όνομα· δείτε τα [Κλειδιά οντοτήτων](#entity-keys). |
+| <span class="ci-msg">Απαιτείται κλειδί ή όνομα οντότητας μήκους 1-512 χαρακτήρων.</span> | Κενό ή υπερβολικά μεγάλο `entity`. |
+| <span class="ci-msg">Το έργο «…» δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span> | Άγνωστο ή απενεργοποιημένο έργο ή έργο χωρίς πρόσβαση ανάγνωσης. |
+| <span class="ci-msg">Το ερώτημα πρέπει να περιέχει 1-1000 χαρακτήρες.</span> | Κενό ή υπερβολικά μεγάλο `query`. |
+| <span class="ci-msg">Το Mode πρέπει να είναι hybrid, keyword ή semantic.</span> | Μη έγκυρο `mode`. |
+| <span class="ci-msg">Η σελιδοποίηση περιορίζεται στα πρώτα 1000 αποτελέσματα· εξειδικεύστε το ερώτημα.</span> | Το `page` υπερβαίνει το όριο. |
+| <span class="ci-msg">Το direction πρέπει να είναι downstream, upstream ή both.</span> | Μη έγκυρο `direction` (`trace_dependencies`, `get_impact_diagram`). |
+| <span class="ci-msg">Το direction πρέπει να είναι both, outgoing ή incoming.</span> | Μη έγκυρο `direction` (`get_file_dependencies`). |
+| <span class="ci-msg">Το minimumCertainty πρέπει να είναι verified, documented ή inferred.</span> | Μη έγκυρο `minimumCertainty`. |
+| <span class="ci-msg">Καθορίστε ένα documentId ή ένα projectId μαζί με μια διαδρομή (source/relative/path.md).</span> | `get_document` χωρίς καθορισμένο έγγραφο. |
+| <span class="ci-msg">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span> | Άγνωστο έγγραφο ή έγγραφο χωρίς πρόσβαση ανάγνωσης. |
+| <span class="ci-msg">Απαιτείται έλεγχος ταυτότητας.</span> | Ο λογαριασμός του καλούντος κατέστη μη χρησιμοποιήσιμος (για παράδειγμα, κλειδώθηκε), ενώ το διαπιστευτήριο εξακολουθούσε να γίνεται αποδεκτό. |
+| <span class="ci-msg">Δεν ήταν δυνατή η ολοκλήρωση του αιτήματος. Το σφάλμα έχει καταγραφεί.</span> | Μη αναμενόμενο σφάλμα διακομιστή· οι λεπτομέρειες βρίσκονται μόνο στο αρχείο καταγραφής του διακομιστή. |
+
+**Πώς καταγράφονται και προσμετρώνται τα σφάλματα.** Αυτά τα σφάλματα προκαλούνται από το αίτημα (άγνωστο έργο, έγγραφο ή οντότητα, έλλειψη πρόσβασης,
+μη έγκυρα ορίσματα ή ορίσματα που λείπουν). Ο διακομιστής τα καταγράφει ως μία γραμμή επιπέδου **Πληροφορίες** χωρίς ίχνος στοίβας, ώστε ένας πελάτης που ζητά ένα
+έγγραφο που δεν υπάρχει να μη γεμίζει τη σελίδα [Αρχεία καταγραφής](../administration/logs), την εξαγωγή αρχείων καταγραφής, τις ειδοποιήσεις ή τους μετρητές σφαλμάτων με
+σφάλματα. Τα [Αναλυτικά στοιχεία MCP](../user-guide/mcp-analytics) τα προσμετρούν ως αποτυχημένες κλήσεις με τον κωδικό κατάστασης που χρησιμοποιεί το HTTP API για το ίδιο σφάλμα
+(400, 401, 403, 404 ή 409). Μόνο τα μη αναμενόμενα σφάλματα διακομιστή καταγράφονται στο επίπεδο **Σφάλμα** με το ίχνος στοίβας· προσμετρώνται με κωδικό κατάστασης 500 και ο
+πελάτης λαμβάνει το γενικό μήνυμα <span class="ci-msg">Δεν ήταν δυνατή η ολοκλήρωση του αιτήματος. Το σφάλμα έχει καταγραφεί.</span>
+
+Μια ακυρωμένη κλήση (ο πελάτης στέλνει `notifications/cancelled` ή κλείνει τη σύνδεση) διακόπτει την εργασία στον διακομιστή και καταγράφεται ως
+ακυρωμένη στα αναλυτικά στοιχεία.
+
+## Αλλαγές σε σχέση με το πρωτότυπο {#changes-from-the-prototype}
+
+Οι πράκτορες ή οι προτροπές που γράφτηκαν για τον χειροκίνητα υλοποιημένο διακομιστή stdio του πρωτοτύπου (πριν από την έκδοση 1) χρησιμοποιούν διαφορετικά ονόματα:
+
+| Πρωτότυπο | Τρέχουσα έκδοση |
+|---|---|
+| `trace_relations` (`entityId`· άμεσες, τεκμηριωμένες υποψήφιες σχέσεις) | `get_entity_relationships` (άμεσες σχέσεις με βεβαιότητα και τεκμήρια) ή `trace_dependencies` (πολλαπλών επιπέδων) |
+| `get_index_statistics` | `get_project_information` (στατιστικά) και `get_indexing_status` (εκτελέσεις, ενσωματώσεις σε εκκρεμότητα, προβλήματα) |
+| `allProjects=true` στο `search_knowledge` | Παραλείψτε το `projectIds`: γίνεται αναζήτηση σε κάθε έργο με πρόσβαση ανάγνωσης |
+| `projectId` στα `search_knowledge` / `find_entities`, με αυτόματη προσθήκη σχετικών έργων | `projectIds` (πίνακας)· συνδεδεμένα έργα μόνο με `includeLinkedProjects=true` |
+| `includeCandidates` στα `analyze_impact` / `get_impact_diagram` | `includeInferred` |
+| `entityId` (`<project>:table:<name>`) | `entity`: ένα κλειδί (`table:sales.orders`) ή ένα όνομα· περιορίστε τα έργα με το `projectIds` |
+| `limit` | `pageSize` + `page` (αναζήτηση, `find_entities`), `maxNodes` (εργαλεία γράφων), `limit` (`get_entity_relationships`) |
+| `get_document` με `id` / `full` | `documentId` ή `projectId` + `path`, με `startLine` / `endLine` / `maxLines` |
+| Σφάλματα ως `{ "error": … }` με `isError: false` | Σφάλματα ως αποτελέσματα εργαλείων με `isError: true` |
+
+## Σχετικές σελίδες {#related-pages}
+
+- [MCP](./index.md) και [Σύνδεση πράκτορα προγραμματισμού](./connect-a-client.md).
+- [Απομακρυσμένο MCP μέσω HTTP](./remote-mcp.md): έλεγχος ταυτότητας, όρια και σφάλματα HTTP.
+- [Έννοιες](../getting-started/concepts.md): έργα, πηγές, οντότητες και σχέσεις.
+- [HTTP API](../http-api/index.md): η ίδια γνώση μέσω REST.

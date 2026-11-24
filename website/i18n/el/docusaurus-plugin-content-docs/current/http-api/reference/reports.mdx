@@ -1,0 +1,205 @@
+---
+title: Αναφορές
+description: Τα τελικά σημεία Αναφορών του HTTP API του ContextIndex με πρόσβαση, παραμέτρους, σώματα αιτημάτων και αποκρίσεων, κωδικούς κατάστασης και παραδείγματα curl.
+toc_max_heading_level: 2
+---
+
+Τα στατιστικά των έργων σας και η συνοπτική αναφορά ως HTML ή PDF, όπως στη σελίδα [Αναφορές](../../user-guide/reports). Μόνο μέσω συνεδρίας
+προγράμματος περιήγησης· οι αναφορές καλύπτουν τα έργα που μπορείτε να διαβάσετε.
+
+Πώς να διαβάσετε αυτή τη σελίδα και τα παραδείγματα `curl`: [Αναφορά API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Τελικό σημείο | Σύνοψη | Πρόσβαση |
+|---|---|---|
+| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | Στατιστικά ευρετηρίου και χρήσης για τα έργα του καλούντος. | Συνεδρία |
+| [`GET /api/v1/reports/summary.html`](#get-reports-summary-html) | Συνοπτική αναφορά ως HTML. | Συνεδρία |
+| [`GET /api/v1/reports/summary.pdf`](#get-reports-summary-pdf) | Συνοπτική αναφορά ως PDF. | Συνεδρία |
+
+## `GET /api/v1/reports/statistics` {#get-reports-statistics}
+
+Στατιστικά ευρετηρίου και χρήσης για τα έργα του καλούντος.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά Κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | query | string | όχι |  | Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση. |
+| `days` | query | integer (int32) | όχι | `30` | Αριθμός ημερών πίσω από σήμερα.<br/>Εύρος: 1 έως 3660. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`DashboardStatistics`](#schema-dashboardstatistics) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/reports/statistics"
+```
+
+## `GET /api/v1/reports/summary.html` {#get-reports-summary-html}
+
+Συνοπτική αναφορά ως HTML.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά Κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | query | string | όχι |  | Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση. |
+| `days` | query | integer (int32) | όχι | `30` | Αριθμός ημερών πίσω από σήμερα.<br/>Εύρος: 1 έως 3660. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `text/html`: string |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/reports/summary.html"
+```
+
+## `GET /api/v1/reports/summary.pdf` {#get-reports-summary-pdf}
+
+Συνοπτική αναφορά ως PDF.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά Κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | query | string | όχι |  | Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση. |
+| `days` | query | integer (int32) | όχι | `30` | Αριθμός ημερών πίσω από σήμερα.<br/>Εύρος: 1 έως 3660. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/pdf`: string (byte) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  -o summary.pdf \
+  "http://127.0.0.1:5184/api/v1/reports/summary.pdf"
+```
+
+## Σχήματα {#schemas}
+
+Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+
+### `CountItem` {#schema-countitem}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `name` | string | ναι |  |
+| `count` | integer (int64) | ναι |  |
+
+### `DailyPoint` {#schema-dailypoint}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `day` | string (date) | ναι |  |
+| `count` | integer (int64) | ναι |  |
+| `averageMs` | number (double) | ναι |  |
+
+### `DashboardStatistics` {#schema-dashboardstatistics}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `generatedAt` | string (date-time) | όχι |  |
+| `periodDays` | integer (int32) | όχι |  |
+| `projectFilter` | string, με δυνατότητα τιμής null | όχι |  |
+| `projects` | integer (int32) | όχι |  |
+| `documents` | integer (int64) | όχι |  |
+| `markdownDocuments` | integer (int64) | όχι |  |
+| `sourceCodeFiles` | integer (int64) | όχι |  |
+| `chunks` | integer (int64) | όχι |  |
+| `entities` | integer (int64) | όχι |  |
+| `relations` | integer (int64) | όχι |  |
+| `unresolvedRelations` | integer (int64) | όχι |  |
+| `embeddedChunks` | integer (int64) | όχι |  |
+| `sections` | integer (int64) | όχι |  |
+| `documentsByKind` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
+| `entitiesByKind` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
+| `relationsByCertainty` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
+| `embeddingsByModel` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
+| `perProject` | πίνακας από [`ProjectStatisticsRow`](#schema-projectstatisticsrow) | όχι |  |
+| `runsInPeriod` | integer (int32) | όχι |  |
+| `failedRunsInPeriod` | integer (int32) | όχι |  |
+| `fileErrorsInPeriod` | integer (int32) | όχι |  |
+| `runsByStatus` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
+| `lastSuccessfulIndex` | string (date-time), με δυνατότητα τιμής null | όχι |  |
+| `searchRequests` | integer (int64) | όχι |  |
+| `searchAverageMs` | number (double) | όχι |  |
+| `searchP95Ms` | number (double) | όχι |  |
+| `mcpRequests` | integer (int64) | όχι |  |
+| `mcpByOperation` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
+| `requestsByChannel` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
+| `searchesPerDay` | πίνακας από [`DailyPoint`](#schema-dailypoint) | όχι |  |
+| `databaseSizeBytes` | integer (int64), με δυνατότητα τιμής null | όχι |  |
+| `storageProvider` | string | όχι |  |
+| `storageDescription` | string | όχι |  |
+
+### `ProjectStatisticsRow` {#schema-projectstatisticsrow}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | string | ναι |  |
+| `name` | string | ναι |  |
+| `enabled` | boolean | όχι |  |
+| `documents` | integer (int64) | όχι |  |
+| `markdownDocuments` | integer (int64) | όχι |  |
+| `sourceCodeFiles` | integer (int64) | όχι |  |
+| `chunks` | integer (int64) | όχι |  |
+| `entities` | integer (int64) | όχι |  |
+| `relations` | integer (int64) | όχι |  |
+| `unresolvedRelations` | integer (int64) | όχι |  |
+| `embeddedChunks` | integer (int64) | όχι |  |
+| `embeddingCoverage` | number (double) | όχι |  |
+| `contentBytes` | integer (int64) | όχι |  |
+| `lastSuccessfulIndex` | string (date-time), με δυνατότητα τιμής null | όχι |  |
+| `lastRunStatus` | string, με δυνατότητα τιμής null | όχι |  |
+| `failedRuns` | integer (int32) | όχι |  |
+| `fileErrors` | integer (int32) | όχι |  |
+
+{/* END GENERATED API REFERENCE */}

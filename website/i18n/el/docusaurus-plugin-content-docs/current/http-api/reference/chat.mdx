@@ -1,0 +1,1463 @@
+---
+title: Συνομιλία
+description: Τα τελικά σημεία συνομιλίας του HTTP API του ContextIndex με πρόσβαση, παραμέτρους, σώματα αιτημάτων και αποκρίσεων, κωδικούς κατάστασης και παραδείγματα curl.
+toc_max_heading_level: 2
+---
+
+Η Συνομιλία AI του συνδεδεμένου χρήστη: η κατάσταση και τα μοντέλα της συνομιλίας, συνομιλίες, ερωτήσεις (η απάντηση μεταδίδεται ως ροή `text/event-stream`,
+με ένα [`ChatStreamEvent`](#schema-chatstreamevent) ανά συμβάν), διακοπή απάντησης, αξιολογήσεις, συναίνεση για έργα, μνήμη και η δική σας χρήση
+συνομιλίας. Οι συνομιλίες είναι ιδιωτικές: οι άλλοι χρήστες, συμπεριλαμβανομένων των διαχειριστών, λαμβάνουν `404`. Στη διεπαφή ιστού:
+[Συνομιλία AI](../../user-guide/ai-chat) και [Η χρήση μου](../../user-guide/my-usage)· οι κωδικοί σφαλμάτων της ροής:
+[Σφάλματα](../errors#chat-stream-codes).
+
+Πώς να διαβάσετε αυτή τη σελίδα και τα παραδείγματα `curl`: [Αναφορά API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Τελικό σημείο | Σύνοψη | Πρόσβαση |
+|---|---|---|
+| [`GET /api/v1/chat/status`](#get-chat-status) | Αν η συνομιλία είναι ενεργοποιημένη, τα μοντέλα που μπορείτε να επιλέξετε (με διαθεσιμότητα, προειδοποιήσεις πόρων και κατάσταση φόρτωσης), οι προεπιλογές και η διατήρηση. | Συνεδρία |
+| [`GET /api/v1/chat/models/states`](#get-chat-models-states) | Η κατάσταση των μοντέλων που μπορείτε να επιλέξετε σε πραγματικό χρόνο: αν έχουν φορτωθεί, φορτώνονται ή όχι, απαντήσεις σε εξέλιξη και σε αναμονή, παράλληλες συνομιλίες (τα μοντέλα που το περιβάλλον εκτέλεσης δεν έχει συναντήσει ακόμη δεν είναι φορτωμένα). | Συνεδρία |
+| [`GET /api/v1/chat/conversations`](#get-chat-conversations) | Οι συνομιλίες του καλούντος, πρώτα οι πιο πρόσφατα ενημερωμένες (οι συνομιλίες είναι ιδιωτικές για τον κάτοχό τους). | Συνεδρία |
+| [`POST /api/v1/chat/conversations`](#post-chat-conversations) | Δημιουργία συνομιλίας με πεδίο εφαρμογής (project: ένα έργο, projects: πολλά, all: κάθε αναγνώσιμο έργο), τρόπους απάντησης (projectSearch, webSearch· null = οι προεπιλογές του διαχειριστή), προαιρετικό (ενεργοποιημένο) μοντέλο και επιλογές εντός των ορίων του διαχειριστή. | Συνεδρία |
+| [`DELETE /api/v1/chat/conversations`](#delete-chat-conversations) | Διαγραφή όλων των συνομιλιών του καλούντος. | Συνεδρία |
+| [`GET /api/v1/chat/conversations/{id}`](#get-chat-conversations-id) | Μια συνομιλία με τα μηνύματά της, τα τεκμήρια και τις επικυρωμένες παραπομπές. Τα τεκμήρια έργων που ο καλών δεν μπορεί πλέον να διαβάσει αποκρύπτονται. | Συνεδρία |
+| [`PATCH /api/v1/chat/conversations/{id}`](#patch-chat-conversations-id) | Μετονομασία συνομιλίας ή αλλαγή του μοντέλου, του πεδίου εφαρμογής, των τρόπων απάντησης (projectSearch, webSearch) ή των επιλογών παραγωγής της (τα πεδία με τιμή null παραμένουν αμετάβλητα· μια κενή τιμή μοντέλου επιλέγει το προεπιλεγμένο· το επιλεγμένο μοντέλο προεπιλέγεται για την επόμενη συνομιλία του καλούντος). | Συνεδρία |
+| [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | Διαγραφή μιας συνομιλίας με όλα τα μηνύματά της. | Συνεδρία |
+| [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | Υποβολή ερώτησης (ή regenerate=true: αντικατάσταση της τελευταίας απάντησης)· η απάντηση μεταδίδεται ως ροή συμβάντων που αποστέλλονται από τον διακομιστή (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Συνεδρία |
+| [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Διακοπή της απάντησης που παράγεται (η μερική απάντηση αποθηκεύεται με status stopped). | Συνεδρία |
+| [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Σήμανση της συνομιλίας ως αναγνωσμένης: η τελευταία απάντησή της δεν θεωρείται πλέον αδιάβαστη (η λίστα συνομιλιών και το σήμα της συνομιλίας ενημερώνονται ανάλογα). | Συνεδρία |
+| [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | Οι σημειώσεις μνήμης της συνομιλίας (Markdown) και αν δίνονται στο μοντέλο. | Συνεδρία |
+| [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | Ενεργοποίηση ή απενεργοποίηση της μνήμης της συνομιλίας ή/και αντικατάσταση του Markdown της (το κενό κείμενο την εκκαθαρίζει). Οι τιμές που μοιάζουν με μυστικά αντικαθίστανται πριν από την αποθήκευση (redacted=true στην απόκριση)· έως 20.000 χαρακτήρες. | Συνεδρία |
+| [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | Εξαγωγή της μνήμης της συνομιλίας ως αρχείο Markdown. | Συνεδρία |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Αποδοχή της σημείωσης που προτείνει μια απάντηση για τη μνήμη (μετά από ερώτηση όπως «να θυμάστε ότι ...»): η σημείωση προστίθεται στο τέλος και η μνήμη ενεργοποιείται. | Συνεδρία |
+| [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | Απόρριψη μιας προτεινόμενης σημείωσης μνήμης (δεν αποθηκεύεται τίποτα). | Συνεδρία |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Αποδοχή (allow=true· projectIds: ορισμένα από τα αναφερόμενα έργα, null ή κενό = όλα τα αναγνώσιμα έργα· once=true: μόνο για αυτή την απάντηση, χωρίς απομνημόνευση) ή απόρριψη εκκρεμούς αιτήματος πρόσβασης ('consent-required'). Η αποδοχή ελέγχει ξανά τα δικαιώματα και αλλάζει τη συνομιλία σε «Τα έργα μου» με αυτό το πεδίο εφαρμογής (η αποδοχή για μία μόνο φορά αφήνει το πεδίο εφαρμογής της συνομιλίας αμετάβλητο)· στη συνέχεια, απαντήστε ξανά στην ερώτηση με consentMessageId στο POST .../messages. | Συνεδρία |
+| [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | Αξιολόγηση μιας απάντησης ως χρήσιμης ('up') ή μη χρήσιμης ('down')· μια κενή τιμή αφαιρεί την αξιολόγηση. | Συνεδρία |
+| [`GET /api/v1/chat/memory`](#get-chat-memory) | Η μνήμη του καλούντος για όλες τις συνομιλίες (χρησιμοποιείται μόνο όσο ένας διαχειριστής επιτρέπει τη μνήμη χρηστών). | Συνεδρία |
+| [`PUT /api/v1/chat/memory`](#put-chat-memory) | Ενεργοποίηση ή απενεργοποίηση της μνήμης του καλούντος για όλες τις συνομιλίες ή/και αντικατάσταση του Markdown της (με απόκρυψη ευαίσθητων τιμών, έως 20.000 χαρακτήρες). | Συνεδρία |
+| [`GET /api/v1/chat/memory.md`](#get-chat-memory-md) | Εξαγωγή της μνήμης του καλούντος για όλες τις συνομιλίες ως αρχείο Markdown. | Συνεδρία |
+| [`GET /api/v1/chat/usage`](#get-chat-usage) | Η χρήση συνομιλιών του ίδιου του καλούντος (συνομιλίες, ερωτήσεις, token, token ανά δευτερόλεπτο, καθυστέρηση, σφάλματα, αξιολογήσεις, κλήσεις εργαλείων, αναζητήσεις στον ιστό) ανά μοντέλο και ημέρα. | Συνεδρία |
+| [`GET /api/v1/chat/usage.csv`](#get-chat-usage-csv) | Η χρήση συνομιλιών του ίδιου του καλούντος ανά ημέρα και μοντέλο ως CSV (χωρίς κείμενο ερωτήσεων ή απαντήσεων). | Συνεδρία |
+
+## `GET /api/v1/chat/status` {#get-chat-status}
+
+Αν η συνομιλία είναι ενεργοποιημένη, τα μοντέλα που μπορείτε να επιλέξετε (με διαθεσιμότητα, προειδοποιήσεις πόρων και κατάσταση φόρτωσης), οι προεπιλογές και η διατήρηση.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`ChatStatus`](#schema-chatstatus) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/status"
+```
+
+## `GET /api/v1/chat/models/states` {#get-chat-models-states}
+
+Η κατάσταση των μοντέλων που μπορείτε να επιλέξετε σε πραγματικό χρόνο: αν έχουν φορτωθεί, φορτώνονται ή όχι, απαντήσεις σε εξέλιξη και σε αναμονή, παράλληλες συνομιλίες (τα μοντέλα που το περιβάλλον εκτέλεσης δεν έχει συναντήσει ακόμη δεν είναι φορτωμένα).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: αντιστοίχιση συμβολοσειρών σε [`ModelLoadState`](#schema-modelloadstate) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/models/states"
+```
+
+## `GET /api/v1/chat/conversations` {#get-chat-conversations}
+
+Οι συνομιλίες του καλούντος, πρώτα οι πιο πρόσφατα ενημερωμένες (οι συνομιλίες είναι ιδιωτικές για τον κάτοχό τους).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: πίνακας από [`ChatConversationSummary`](#schema-chatconversationsummary) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations"
+```
+
+## `POST /api/v1/chat/conversations` {#post-chat-conversations}
+
+Δημιουργία συνομιλίας με πεδίο εφαρμογής (project: ένα έργο, projects: πολλά, all: κάθε αναγνώσιμο έργο), τρόπους απάντησης (projectSearch, webSearch· null = οι προεπιλογές του διαχειριστή), προαιρετικό (ενεργοποιημένο) μοντέλο και επιλογές εντός των ορίων του διαχειριστή.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`CreateConversationRequest`](#schema-createconversationrequest) |
+
+Παράδειγμα (Κάθε αναγνώσιμο έργο):
+
+```json
+{
+  "title": "Order cancellation",
+  "scopeMode": "all"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `201` | Δημιουργήθηκε | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Order cancellation","scopeMode":"all"}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations"
+```
+
+## `DELETE /api/v1/chat/conversations` {#delete-chat-conversations}
+
+Διαγραφή όλων των συνομιλιών του καλούντος.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`DeletedCount`](#schema-deletedcount) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations"
+```
+
+## `GET /api/v1/chat/conversations/{id}` {#get-chat-conversations-id}
+
+Μια συνομιλία με τα μηνύματα, τα τεκμήρια και τις επικυρωμένες παραπομπές της. Τα τεκμήρια από έργα που ο καλών δεν μπορεί πλέον να διαβάσει αποκρύπτονται.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `PATCH /api/v1/chat/conversations/{id}` {#patch-chat-conversations-id}
+
+Μετονομάστε μια συνομιλία ή αλλάξτε το μοντέλο της, το πεδίο εφαρμογής, τις λειτουργίες απάντησης (projectSearch, webSearch) ή τις επιλογές παραγωγής (τα πεδία με τιμή null παραμένουν αμετάβλητα· μια κενή τιμή μοντέλου επιλέγει το προεπιλεγμένο μοντέλο· το επιλεγμένο μοντέλο προεπιλέγεται για την επόμενη συνομιλία του καλούντος).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`UpdateConversationRequest`](#schema-updateconversationrequest) |
+
+Παράδειγμα (Μετονομασία):
+
+```json
+{
+  "title": "Order cancellation (refunds)"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PATCH \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Order cancellation (refunds)"}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `DELETE /api/v1/chat/conversations/{id}` {#delete-chat-conversations-id}
+
+Διαγραφή μιας συνομιλίας με όλα τα μηνύματά της.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `POST /api/v1/chat/conversations/{id}/messages` {#post-chat-conversations-id-messages}
+
+Υποβολή ερώτησης (ή regenerate=true: αντικατάσταση της τελευταίας απάντησης)· η απάντηση μεταδίδεται σε ροή ως συμβάντα που αποστέλλονται από τον διακομιστή (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).
+
+Κάθε συμβάν SSE μεταφέρει ένα ChatStreamEvent σε μορφή JSON. Η ερώτηση αποθηκεύεται πρώτα· η απάντηση αποθηκεύεται όταν ολοκληρωθεί η ροή (ακόμη και όταν ο πελάτης αποσυνδεθεί ή τη διακόψει: status stopped). Το uiLanguage (προαιρετικό, κωδικός δύο γραμμάτων) είναι η γλώσσα για σύντομες ή αμφίσημες ερωτήσεις· αν ο χρήστης ζητήσει μια γλώσσα, αυτή διατηρείται για τη συνομιλία. Με το projectSearch, τα εργαλεία έργου μόνο για ανάγνωση προσθέτουν δεδομένα έργου ([D1], ...: έργα εντός του πεδίου εφαρμογής, στατιστικά, οντότητες, αρχεία, αποσπάσματα· συμβάντα tool). Με το showReasoning, τα μοντέλα που εκτελούν συλλογιστική μεταδίδουν τη σκέψη τους σε ροή ως συμβάντα reasoning (ποτέ ως μέρος της απάντησης). Τα στοιχεία που χρησιμοποιεί η απάντηση καθορίζονται από τη συνομιλία: γενική συνομιλία (πάντα), projectSearch (αποσπάσματα έργων [P1], [P2], ...), webSearch (αποτελέσματα ιστού [W1], ... - μόνο όσο ένας διαχειριστής έχει ενεργοποιημένη την αναζήτηση στον ιστό) και σημειώσεις μνήμης ([M1], [M2]). Οι παραπομπές επικυρώνονται με βάση όσα δόθηκαν στο μοντέλο· τα άγνωστα αναγνωριστικά παρατίθενται στο invalidCitations. Το τελικό μήνυμα περιλαμβάνει στοιχεία απόδοσης προέλευσης: την προέλευση κάθε παραγράφου (project, web, memory, model, mixed), με έργα και τομείς, καθώς και μια σύνοψη. Χωρίς το projectSearch, μια ερώτηση σχετικά με τα έργα του ίδιου του χρήστη δεν δίνεται στο μοντέλο: η ροή ολοκληρώνεται με ένα συμβάν consent-required (ένα αίτημα πρόσβασης που παραθέτει τα έργα με δικαίωμα ανάγνωσης και τα στοιχεία που θα διαβαστούν) και done· μετά το POST .../messages/\{messageId\}/consent, το consentMessageId παρέχει την απάντηση στο αίτημα πρόσβασης. Τα σφάλματα πριν από την έναρξη της ροής είναι αποκρίσεις προβλήματος (404 άγνωστη συνομιλία, 409 απενεργοποιημένη συνομιλία / μη διαθέσιμο μοντέλο / παραγωγή ήδη σε εξέλιξη, 400 μη έγκυρη ερώτηση).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`AskRequest`](#schema-askrequest) |
+
+Παράδειγμα (Υποβολή ερώτησης):
+
+```json
+{
+  "question": "Which tables does the order cancellation write to?",
+  "regenerate": false,
+  "uiLanguage": "en"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `text/event-stream`: [`ChatStreamEvent`](#schema-chatstreamevent) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Which tables does the order cancellation write to?","regenerate":false,"uiLanguage":"en"}' \
+  -N \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages"
+```
+
+## `POST /api/v1/chat/conversations/{id}/stop` {#post-chat-conversations-id-stop}
+
+Διακοπή της απάντησης που παράγεται (η μερική απάντηση αποθηκεύεται με status stopped).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/stop"
+```
+
+## `POST /api/v1/chat/conversations/{id}/viewed` {#post-chat-conversations-id-viewed}
+
+Σήμανση της συνομιλίας ως αναγνωσμένης: η τελευταία απάντησή της δεν θεωρείται πλέον αδιάβαστη (η λίστα συνομιλιών και το σήμα της συνομιλίας ενημερώνονται ανάλογα).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/viewed"
+```
+
+## `GET /api/v1/chat/conversations/{id}/memory` {#get-chat-conversations-id-memory}
+
+Οι σημειώσεις μνήμης της συνομιλίας (Markdown) και αν δίνονται στο μοντέλο.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory"
+```
+
+## `PUT /api/v1/chat/conversations/{id}/memory` {#put-chat-conversations-id-memory}
+
+Ενεργοποιήστε ή απενεργοποιήστε τη μνήμη της συνομιλίας ή/και αντικαταστήστε το περιεχόμενό της σε Markdown (το κενό κείμενο τη διαγράφει). Οι τιμές που μοιάζουν με μυστικά αντικαθίστανται πριν από την αποθήκευση (redacted=true στην απόκριση)· έως 20.000 χαρακτήρες.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`UpdateMemoryRequest`](#schema-updatememoryrequest) |
+
+Παράδειγμα (Αντικατάσταση της μνήμης):
+
+```json
+{
+  "enabled": true,
+  "memory": "- Our main database is PostgreSQL 16.\n- Answer in short bullet points."
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled":true,"memory":"- Our main database is PostgreSQL 16.\n- Answer in short bullet points."}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory"
+```
+
+## `GET /api/v1/chat/conversations/{id}/memory.md` {#get-chat-conversations-id-memory-md}
+
+Εξαγωγή της μνήμης της συνομιλίας ως αρχείο Markdown.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `text/markdown`: συμβολοσειρά |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory.md"
+```
+
+## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal` {#post-chat-conversations-id-messages-messageid-memory-proposal}
+
+Αποδεχτείτε τη σημείωση που προτείνει μια απάντηση για τη μνήμη (μετά από μια ερώτηση όπως «να θυμάστε ότι ...»): η σημείωση προστίθεται στο τέλος και η μνήμη ενεργοποιείται.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+| `messageId` | διαδρομή | ακέραιος (int64) | ναι |  | Αναγνωριστικό μηνύματος (της απάντησης) μέσα στη συνομιλία.<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/memory-proposal"
+```
+
+## `DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal` {#delete-chat-conversations-id-messages-messageid-memory-proposal}
+
+Απόρριψη μιας προτεινόμενης σημείωσης μνήμης (δεν αποθηκεύεται τίποτα).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+| `messageId` | διαδρομή | ακέραιος (int64) | ναι |  | Αναγνωριστικό μηνύματος (της απάντησης) μέσα στη συνομιλία.<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/memory-proposal"
+```
+
+## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent` {#post-chat-conversations-id-messages-messageid-consent}
+
+Επιτρέψτε (allow=true· projectIds: ορισμένα από τα έργα που παρατίθενται, null ή κενό = όλα τα έργα με δικαίωμα ανάγνωσης· once=true: μόνο για αυτή την απάντηση, χωρίς απομνημόνευση) ή απορρίψτε ένα εκκρεμές αίτημα πρόσβασης ('consent-required'). Με την έγκριση ελέγχονται ξανά τα δικαιώματα και η συνομιλία μεταβαίνει στην επιλογή «Τα έργα μου» με αυτό το εύρος (η εφάπαξ έγκριση αφήνει το εύρος της συνομιλίας αμετάβλητο)· στη συνέχεια, υποβάλετε ξανά την ερώτηση με consentMessageId στο POST .../messages.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | string (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+| `messageId` | διαδρομή | integer (int64) | ναι |  | Αναγνωριστικό μηνύματος (της απάντησης) μέσα στη συνομιλία.<br/>Εύρος: από 1 έως το όριο του διακομιστή. |
+| `X-Requested-With` | κεφαλίδα | string, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`ChatConsentRequest`](#schema-chatconsentrequest) |
+
+Παράδειγμα (Να επιτρέπεται η αναζήτηση σε δύο έργα):
+
+```json
+{
+  "allow": true,
+  "projectIds": [
+    "shop-backend",
+    "shop-docs"
+  ],
+  "once": false
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"allow":true,"projectIds":["shop-backend","shop-docs"],"once":false}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/consent"
+```
+
+## `PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback` {#put-chat-conversations-id-messages-messageid-feedback}
+
+Αξιολόγηση μιας απάντησης ως χρήσιμης ('up') ή μη χρήσιμης ('down')· μια κενή τιμή αφαιρεί την αξιολόγηση.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | string (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+| `messageId` | διαδρομή | integer (int64) | ναι |  | Αναγνωριστικό μηνύματος (της απάντησης) μέσα στη συνομιλία.<br/>Εύρος: από 1 έως το όριο του διακομιστή. |
+| `X-Requested-With` | κεφαλίδα | string, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`ChatFeedbackRequest`](#schema-chatfeedbackrequest) |
+
+Παράδειγμα (Χρήσιμη):
+
+```json
+{
+  "feedback": "up"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatMessageView`](#schema-chatmessageview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"feedback":"up"}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/feedback"
+```
+
+## `GET /api/v1/chat/memory` {#get-chat-memory}
+
+Η μνήμη του καλούντος για όλες τις συνομιλίες (χρησιμοποιείται μόνο όσο ένας διαχειριστής επιτρέπει τη μνήμη χρηστών).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/memory"
+```
+
+## `PUT /api/v1/chat/memory` {#put-chat-memory}
+
+Ενεργοποιήστε ή απενεργοποιήστε τη μνήμη του καλούντος για όλες τις συνομιλίες ή/και αντικαταστήστε το περιεχόμενό της σε Markdown (με απόκρυψη ευαίσθητων δεδομένων, έως 20.000 χαρακτήρες).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | string, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`UpdateMemoryRequest`](#schema-updatememoryrequest) |
+
+Παράδειγμα (Αντικατάσταση της μνήμης):
+
+```json
+{
+  "enabled": true,
+  "memory": "- Our main database is PostgreSQL 16.\n- Answer in short bullet points."
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled":true,"memory":"- Our main database is PostgreSQL 16.\n- Answer in short bullet points."}' \
+  "http://127.0.0.1:5184/api/v1/chat/memory"
+```
+
+## `GET /api/v1/chat/memory.md` {#get-chat-memory-md}
+
+Εξαγωγή της μνήμης του καλούντος για όλες τις συνομιλίες ως αρχείο Markdown.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `text/markdown`: string |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/memory.md"
+```
+
+## `GET /api/v1/chat/usage` {#get-chat-usage}
+
+Η χρήση συνομιλίας του ίδιου του καλούντος (συνομιλίες, ερωτήσεις, token, token ανά δευτερόλεπτο, καθυστέρηση, σφάλματα, αξιολογήσεις, κλήσεις εργαλείων, αναζητήσεις στον ιστό) ανά μοντέλο και ημέρα.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `range` | ερώτημα | string | όχι | `30d` | Χρονικό παράθυρο που λήγει τώρα (ή δώστε from και to).<br/>Συνήθεις τιμές:<br/>- `1h`: Τελευταία ώρα<br/>- `24h`: Τελευταίες 24 ώρες<br/>- `7d`: Τελευταίες 7 ημέρες<br/>- `30d`: Τελευταίες 30 ημέρες<br/>- `90d`: Τελευταίες 90 ημέρες<br/>- `365d`: Τελευταίο έτος |
+| `model` | ερώτημα | string | όχι |  | Μόνο αυτό το μοντέλο συνομιλίας (id μοντέλου). |
+| `from` | ερώτημα | string (date-time) | όχι |  | Αρχή του χρονικού παραθύρου (ISO 8601, συνιστάται UTC). |
+| `to` | ερώτημα | string (date-time) | όχι |  | Τέλος του χρονικού παραθύρου (ISO 8601)· προεπιλογή τώρα. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatUsageReport`](#schema-chatusagereport) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/usage"
+```
+
+## `GET /api/v1/chat/usage.csv` {#get-chat-usage-csv}
+
+Η χρήση συνομιλιών του ίδιου του καλούντος ανά ημέρα και μοντέλο ως CSV (χωρίς κείμενο ερωτήσεων ή απαντήσεων).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `range` | query | string | όχι | `30d` | Χρονικό παράθυρο που λήγει τώρα (ή δώστε from και to).<br/>Συνήθεις τιμές:<br/>- `1h`: Τελευταία ώρα<br/>- `24h`: Τελευταίες 24 ώρες<br/>- `7d`: Τελευταίες 7 ημέρες<br/>- `30d`: Τελευταίες 30 ημέρες<br/>- `90d`: Τελευταίες 90 ημέρες<br/>- `365d`: Τελευταίο έτος |
+| `model` | query | string | όχι |  | Μόνο αυτό το μοντέλο συνομιλίας (id μοντέλου). |
+| `from` | query | string (date-time) | όχι |  | Αρχή του χρονικού παραθύρου (ISO 8601, συνιστάται UTC). |
+| `to` | query | string (date-time) | όχι |  | Τέλος του χρονικού παραθύρου (ISO 8601)· προεπιλογή τώρα. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `text/csv`: string |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/usage.csv"
+```
+
+## Σχήματα {#schemas}
+
+Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+
+### `AskRequest` {#schema-askrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `question` | string | όχι |  |
+| `regenerate` | boolean | όχι |  |
+| `uiLanguage` | string, nullable | όχι |  |
+| `consentMessageId` | integer (int64), nullable | όχι |  |
+
+### `ChatAttribution` {#schema-chatattribution}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `origin` | string | ναι |  |
+| `paragraphs` | πίνακας από [`ChatParagraphAttribution`](#schema-chatparagraphattribution) | όχι |  |
+| `projects` | πίνακας από [`ChatOriginProject`](#schema-chatoriginproject) | όχι |  |
+| `domains` | πίνακας από string | όχι |  |
+| `memory` | boolean | όχι |  |
+| `projectData` | boolean | όχι |  |
+| `modelKnowledge` | boolean | όχι |  |
+| `projectSearch` | boolean | όχι |  |
+| `webSearch` | boolean | όχι |  |
+| `noProjectEvidence` | boolean | όχι |  |
+| `noWebResults` | boolean | όχι |  |
+
+### `ChatCitation` {#schema-chatcitation}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | string | ναι |  |
+| `projectId` | string | ναι |  |
+| `documentId` | integer (int64) | ναι |  |
+| `source` | string | ναι |  |
+| `path` | string | ναι |  |
+| `startLine` | integer (int32) | ναι |  |
+| `endLine` | integer (int32) | ναι |  |
+| `occurrences` | integer (int32) | ναι |  |
+
+### `ChatConsent` {#schema-chatconsent}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `state` | string | όχι |  |
+| `reason` | string | όχι |  |
+| `projects` | πίνακας από [`ChatConsentProject`](#schema-chatconsentproject) | όχι |  |
+| `access` | πίνακας από string | όχι |  |
+| `allowedProjectIds` | πίνακας από string | όχι |  |
+| `allProjects` | boolean | όχι |  |
+| `decidedAt` | string (date-time), nullable | όχι |  |
+
+### `ChatConsentProject` {#schema-chatconsentproject}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | string | ναι |  |
+| `name` | string | ναι |  |
+
+### `ChatConsentRequest` {#schema-chatconsentrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `allow` | boolean | όχι |  |
+| `projectIds` | πίνακας από string, nullable | όχι |  |
+| `once` | boolean | όχι |  |
+
+### `ChatConversationDetails` {#schema-chatconversationdetails}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `conversation` | [`ChatConversationSummary`](#schema-chatconversationsummary) | ναι |  |
+| `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions) | όχι |  |
+| `messages` | πίνακας από [`ChatMessageView`](#schema-chatmessageview) | όχι |  |
+| `modelUnavailable` | boolean | όχι |  |
+
+### `ChatConversationSummary` {#schema-chatconversationsummary}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | string (uuid) | ναι |  |
+| `title` | string | ναι |  |
+| `model` | string, nullable | ναι |  |
+| `scopeMode` | string | ναι |  |
+| `projectIds` | πίνακας από string | ναι |  |
+| `createdAt` | string (date-time) | ναι |  |
+| `updatedAt` | string (date-time) | ναι |  |
+| `messageCount` | integer (int32) | ναι |  |
+| `projectSearch` | boolean | όχι |  |
+| `webSearch` | boolean | όχι |  |
+| `memoryEnabled` | boolean | όχι |  |
+| `showReasoning` | boolean | όχι |  |
+| `generating` | boolean | όχι |  |
+| `lastAnswerStatus` | string, nullable | όχι |  |
+| `lastAnswerAt` | string (date-time), nullable | όχι |  |
+| `unseen` | boolean | όχι |  |
+
+### `ChatEvidence` {#schema-chatevidence}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | string | ναι |  |
+| `projectId` | string | ναι |  |
+| `projectName` | string, nullable | όχι |  |
+| `documentId` | integer (int64) | ναι |  |
+| `chunkId` | integer (int64) | όχι |  |
+| `source` | string | ναι |  |
+| `path` | string | ναι |  |
+| `title` | string, nullable | όχι |  |
+| `headingPath` | string, nullable | όχι |  |
+| `startLine` | integer (int32) | όχι |  |
+| `endLine` | integer (int32) | όχι |  |
+| `text` | string | ναι |  |
+| `matchedBy` | string | ναι |  |
+| `score` | number (double) | όχι |  |
+| `branch` | string, nullable | όχι |  |
+| `commit` | string, nullable | όχι |  |
+| `uncommitted` | boolean | όχι |  |
+| `reason` | string, nullable | όχι |  |
+| `estimatedTokens` | integer (int32) | όχι |  |
+| `truncated` | boolean | όχι |  |
+| `redacted` | boolean | όχι |  |
+| `citation` | string | όχι |  |
+
+### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `feedback` | string, nullable | όχι |  |
+
+### `ChatGenerationOptions` {#schema-chatgenerationoptions}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `temperature` | number (double), nullable | όχι |  |
+| `maxOutputTokens` | integer (int32), nullable | όχι |  |
+| `contextBudgetTokens` | integer (int32), nullable | όχι |  |
+| `maxEvidence` | integer (int32), nullable | όχι |  |
+| `historyTurns` | integer (int32), nullable | όχι |  |
+
+### `ChatLoadReason` {#schema-chatloadreason}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `kind` | string | ναι |  |
+| `idleMinutes` | integer (int32), nullable | όχι |  |
+| `schedule` | string, nullable | όχι |  |
+
+### `ChatMemorySource` {#schema-chatmemorysource}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | string | ναι |  |
+| `scope` | string | ναι |  |
+| `text` | string | ναι |  |
+| `estimatedTokens` | integer (int32) | όχι |  |
+| `truncated` | boolean | όχι |  |
+
+### `ChatMemoryView` {#schema-chatmemoryview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `scope` | string | ναι |  |
+| `enabled` | boolean | όχι |  |
+| `memory` | string | όχι |  |
+| `updatedAt` | string (date-time), nullable | όχι |  |
+| `allowed` | boolean | όχι |  |
+| `redacted` | boolean | όχι |  |
+| `maxLength` | integer (int32) | όχι |  |
+
+### `ChatMessageView` {#schema-chatmessageview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | integer (int64) | ναι |  |
+| `role` | string | ναι |  |
+| `content` | string | ναι |  |
+| `status` | string | ναι |  |
+| `error` | string, nullable | όχι |  |
+| `model` | string, nullable | όχι |  |
+| `evidence` | πίνακας από [`ChatEvidence`](#schema-chatevidence) | όχι |  |
+| `citations` | πίνακας από [`ChatCitation`](#schema-chatcitation) | όχι |  |
+| `invalidCitations` | πίνακας από string | όχι |  |
+| `warnings` | πίνακας από string | όχι |  |
+| `projectIds` | πίνακας από string | όχι |  |
+| `webSources` | πίνακας από [`ChatWebSource`](#schema-chatwebsource) | όχι |  |
+| `memory` | πίνακας από [`ChatMemorySource`](#schema-chatmemorysource) | όχι |  |
+| `projectData` | πίνακας από [`ChatProjectData`](#schema-chatprojectdata) | όχι |  |
+| `reasoning` | string, nullable | όχι |  |
+| `reasoningMs` | integer (int32) | όχι |  |
+| `consent` | [`ChatConsent`](#schema-chatconsent), nullable | όχι |  |
+| `attribution` | [`ChatAttribution`](#schema-chatattribution), nullable | όχι |  |
+| `memoryProposal` | string, nullable | όχι |  |
+| `feedback` | string, nullable | όχι |  |
+| `promptTokens` | integer (int32) | όχι |  |
+| `completionTokens` | integer (int32) | όχι |  |
+| `durationMs` | integer (int32) | όχι |  |
+| `firstTokenMs` | integer (int32) | όχι |  |
+| `accelerator` | string, nullable | όχι |  |
+| `createdAt` | string (date-time) | όχι |  |
+| `evidenceHidden` | boolean | όχι |  |
+| `tokensPerSecond` | number (double) | όχι |  |
+
+### `ChatModelAlternative` {#schema-chatmodelalternative}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `ref` | string | ναι |  |
+| `displayName` | string | ναι |  |
+| `state` | string | ναι |  |
+| `running` | integer (int32) | όχι |  |
+
+### `ChatModelOption` {#schema-chatmodeloption}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `ref` | string | ναι |  |
+| `displayName` | string | ναι |  |
+| `provider` | string | ναι |  |
+| `available` | boolean | όχι |  |
+| `message` | string, nullable | όχι |  |
+| `contextLength` | integer (int32), nullable | όχι |  |
+| `remote` | boolean | όχι |  |
+| `resourceWarning` | string, nullable | όχι |  |
+| `reasoning` | boolean | όχι |  |
+| `reasoningSwitch` | boolean | όχι |  |
+| `tools` | boolean | όχι |  |
+| `load` | [`ModelLoadState`](#schema-modelloadstate), nullable | όχι |  |
+
+### `ChatOriginProject` {#schema-chatoriginproject}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | string | ναι |  |
+| `name` | string | ναι |  |
+
+### `ChatParagraphAttribution` {#schema-chatparagraphattribution}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `index` | integer (int32) | όχι |  |
+| `start` | integer (int32) | όχι |  |
+| `length` | integer (int32) | όχι |  |
+| `kind` | string | ναι |  |
+| `origin` | string | ναι |  |
+| `citations` | πίνακας από string | όχι |  |
+| `invalidCitations` | πίνακας από string | όχι |  |
+| `projects` | πίνακας από string | όχι |  |
+| `domains` | πίνακας από string | όχι |  |
+| `memory` | boolean | όχι |  |
+| `projectData` | boolean | όχι |  |
+| `inherited` | boolean | όχι |  |
+
+### `ChatProjectData` {#schema-chatprojectdata}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | string | ναι |  |
+| `tool` | string | ναι |  |
+| `trigger` | string | όχι |  |
+| `projectId` | string, nullable | όχι |  |
+| `projectName` | string, nullable | όχι |  |
+| `projectIds` | πίνακας από string | όχι |  |
+| `arguments` | string, nullable | όχι |  |
+| `subject` | string, nullable | όχι |  |
+| `text` | string | ναι |  |
+| `resultCount` | integer (int32) | όχι |  |
+| `error` | string, nullable | όχι |  |
+| `durationMs` | integer (int32) | όχι |  |
+| `estimatedTokens` | integer (int32) | όχι |  |
+| `truncated` | boolean | όχι |  |
+| `redacted` | boolean | όχι |  |
+
+### `ChatStatus` {#schema-chatstatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `enabled` | λογική τιμή | όχι |  |
+| `allowedByConfiguration` | λογική τιμή | όχι |  |
+| `defaultModel` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `models` | πίνακας από [`ChatModelOption`](#schema-chatmodeloption) | όχι |  |
+| `defaults` | [`ChatGenerationOptions`](#schema-chatgenerationoptions) | όχι |  |
+| `contextLength` | ακέραιος (int32) | όχι |  |
+| `retentionDays` | ακέραιος (int32) | όχι |  |
+| `warnings` | πίνακας συμβολοσειρών | όχι |  |
+| `defaultProjectSearch` | λογική τιμή | όχι |  |
+| `defaultWebSearch` | λογική τιμή | όχι |  |
+| `webSearchAvailable` | λογική τιμή | όχι |  |
+| `webSearchProvider` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `webSearchHost` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `preferredModel` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `preferredShowReasoning` | λογική τιμή | όχι |  |
+| `limits` | [`ChatUserLimits`](#schema-chatuserlimits) | όχι |  |
+| `conversationMemoryAllowed` | λογική τιμή | όχι |  |
+| `userMemoryAllowed` | λογική τιμή | όχι |  |
+| `defaultShowReasoning` | λογική τιμή | όχι |  |
+| `webSearchCanBeEnabled` | λογική τιμή | όχι |  |
+| `projectTools` | λογική τιμή | όχι |  |
+| `unloadIdleForRoom` | λογική τιμή | όχι |  |
+
+### `ChatStreamEvent` {#schema-chatstreamevent}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `type` | συμβολοσειρά | ναι |  |
+| `conversationId` | συμβολοσειρά (uuid) | όχι |  |
+| `text` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `evidence` | πίνακας από [`ChatEvidence`](#schema-chatevidence), με δυνατότητα null | όχι |  |
+| `webSources` | πίνακας από [`ChatWebSource`](#schema-chatwebsource), με δυνατότητα null | όχι |  |
+| `projectData` | [`ChatProjectData`](#schema-chatprojectdata), με δυνατότητα null | όχι |  |
+| `queuePosition` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `parallelChats` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `ownParallelChats` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `serverLimit` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `loadReason` | [`ChatLoadReason`](#schema-chatloadreason), με δυνατότητα null | όχι |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), με δυνατότητα null | όχι |  |
+| `model` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `projectIds` | πίνακας συμβολοσειρών, με δυνατότητα null | όχι |  |
+| `warnings` | πίνακας συμβολοσειρών, με δυνατότητα null | όχι |  |
+| `message` | [`ChatMessageView`](#schema-chatmessageview), με δυνατότητα null | όχι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `code` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `alternatives` | πίνακας από [`ChatModelAlternative`](#schema-chatmodelalternative), με δυνατότητα null | όχι |  |
+| `consent` | [`ChatConsent`](#schema-chatconsent), με δυνατότητα null | όχι |  |
+
+### `ChatUsageDay` {#schema-chatusageday}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `day` | συμβολοσειρά (date-time) | ναι |  |
+| `questions` | ακέραιος (int64) | ναι |  |
+| `promptTokens` | ακέραιος (int64) | ναι |  |
+| `completionTokens` | ακέραιος (int64) | ναι |  |
+| `errors` | ακέραιος (int64) | ναι |  |
+
+### `ChatUsageGroup` {#schema-chatusagegroup}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `key` | συμβολοσειρά | ναι |  |
+| `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | ναι |  |
+
+### `ChatUsageReport` {#schema-chatusagereport}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `range` | συμβολοσειρά | ναι |  |
+| `from` | συμβολοσειρά (date-time) | όχι |  |
+| `to` | συμβολοσειρά (date-time) | όχι |  |
+| `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | ναι |  |
+| `byUser` | πίνακας από [`ChatUsageGroup`](#schema-chatusagegroup) | όχι |  |
+| `byModel` | πίνακας από [`ChatUsageGroup`](#schema-chatusagegroup) | όχι |  |
+| `byDay` | πίνακας από [`ChatUsageDay`](#schema-chatusageday) | όχι |  |
+| `ownOnly` | λογική τιμή | όχι |  |
+| `models` | πίνακας συμβολοσειρών | όχι |  |
+| `truncated` | λογική τιμή | όχι |  |
+
+### `ChatUsageTotals` {#schema-chatusagetotals}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `conversations` | ακέραιος (int64) | όχι |  |
+| `questions` | ακέραιος (int64) | όχι |  |
+| `promptTokens` | ακέραιος (int64) | όχι |  |
+| `completionTokens` | ακέραιος (int64) | όχι |  |
+| `totalTokens` | ακέραιος (int64) | όχι |  |
+| `tokensPerSecond` | αριθμός (double) | όχι |  |
+| `averageLatencyMs` | αριθμός (double) | όχι |  |
+| `p95LatencyMs` | αριθμός (double) | όχι |  |
+| `averageFirstTokenMs` | αριθμός (double) | όχι |  |
+| `errors` | ακέραιος (int64) | όχι |  |
+| `stopped` | ακέραιος (int64) | όχι |  |
+| `feedbackUp` | ακέραιος (int64) | όχι |  |
+| `feedbackDown` | ακέραιος (int64) | όχι |  |
+| `toolCalls` | ακέραιος (int64) | όχι |  |
+| `webSearches` | ακέραιος (int64) | όχι |  |
+| `reasoningAnswers` | ακέραιος (int64) | όχι |  |
+| `users` | ακέραιος (int32) | όχι |  |
+
+### `ChatUserLimits` {#schema-chatuserlimits}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `maxOutputTokens` | ακέραιος (int32) | όχι |  |
+| `maxContextBudgetTokens` | ακέραιος (int32) | όχι |  |
+| `maxEvidence` | ακέραιος (int32) | όχι |  |
+| `maxHistoryTurns` | ακέραιος (int32) | όχι |  |
+
+### `ChatWebSource` {#schema-chatwebsource}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `url` | συμβολοσειρά | ναι |  |
+| `domain` | συμβολοσειρά | ναι |  |
+| `title` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `snippet` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `text` | συμβολοσειρά | ναι |  |
+| `fetched` | λογική τιμή | όχι |  |
+| `fetchError` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `provider` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `estimatedTokens` | ακέραιος (int32) | όχι |  |
+| `truncated` | λογική τιμή | όχι |  |
+| `redacted` | λογική τιμή | όχι |  |
+| `retrievedAt` | συμβολοσειρά (date-time) | όχι |  |
+
+### `CreateConversationRequest` {#schema-createconversationrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `title` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `model` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `scopeMode` | συμβολοσειρά | όχι |  |
+| `projectIds` | πίνακας συμβολοσειρών, με δυνατότητα null | όχι |  |
+| `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions), με δυνατότητα null | όχι |  |
+| `projectSearch` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `webSearch` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `showReasoning` | λογική τιμή, με δυνατότητα null | όχι |  |
+
+### `DeletedCount` {#schema-deletedcount}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `deleted` | ακέραιος (int32) | ναι |  |
+
+### `ModelLoadProgress` {#schema-modelloadprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `phase` | συμβολοσειρά | ναι |  |
+| `percent` | ακέραιος (int32) | όχι |  |
+| `fraction` | αριθμός (double) | όχι |  |
+| `estimated` | λογική τιμή | όχι |  |
+| `elapsedSeconds` | αριθμός (double) | όχι |  |
+| `remainingSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `selfTest` | λογική τιμή | όχι |  |
+| `instanceId` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `totalLayers` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `gpuLayers` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+
+### `ModelLoadState` {#schema-modelloadstate}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `state` | συμβολοσειρά | ναι |  |
+| `running` | ακέραιος (int32) | ναι |  |
+| `queued` | ακέραιος (int32) | ναι |  |
+| `maxParallel` | ακέραιος (int32) | ναι |  |
+| `device` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `onCpu` | λογική τιμή | όχι |  |
+| `memoryBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `autoLoad` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `lastLoadMs` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `serverRunning` | ακέραιος (int32) | όχι |  |
+| `serverMaxConcurrent` | ακέραιος (int32) | όχι |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), με δυνατότητα null | όχι |  |
+
+### `UpdateConversationRequest` {#schema-updateconversationrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `title` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `model` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `scopeMode` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `projectIds` | πίνακας συμβολοσειρών, με δυνατότητα null | όχι |  |
+| `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions), με δυνατότητα null | όχι |  |
+| `projectSearch` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `webSearch` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `showReasoning` | λογική τιμή, με δυνατότητα null | όχι |  |
+
+### `UpdateMemoryRequest` {#schema-updatememoryrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `enabled` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `memory` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+{/* END GENERATED API REFERENCE */}

@@ -1,0 +1,314 @@
+---
+title: Εκτέλεση του ContextIndex από το Visual Studio
+description: Η λύση, ποια έργα να εκκινήσετε, προφίλ εκκίνησης και θύρες, .NET Aspire, ο κατάλογος δεδομένων, Debug έναντι Release και οι τέσσερις σουίτες δοκιμών.
+---
+
+Αυτή η σελίδα καθοδηγεί έναν νέο προγραμματιστή από ένα νέο αντίγραφο του αποθετηρίου έως την εκτέλεση του ContextIndex στο Visual Studio και εξηγεί τι κάνει κάθε
+έργο που μπορεί να εκκινηθεί. Όλα όσα περιγράφονται εδώ λειτουργούν και από τη γραμμή εντολών· οι αντίστοιχες εντολές παρατίθενται δίπλα σε κάθε βήμα.
+
+## Προαπαιτούμενα {#prerequisites}
+
+| Τι | Έκδοση και σημειώσεις |
+|---|---|
+| .NET SDK | **11.0.100** ή μεταγενέστερη ζώνη δυνατοτήτων της 11.0. Το `global.json` καθορίζει την `11.0.100` με `rollForward: latestFeature` και χωρίς προεκδόσεις. Ελέγξτε με `dotnet --list-sdks`. |
+| IDE | **Visual Studio 2026** με τον φόρτο εργασίας *ASP.NET και ανάπτυξη για τον ιστό*. Λειτουργούν επίσης το VS Code με το C# Dev Kit και το JetBrains Rider. |
+| .NET Aspire | **Δεν απαιτείται φόρτος εργασίας.** Το AppHost λαμβάνει το αντίστοιχο Aspire CLI με το `dotnet dnx` κατά την πρώτη εκκίνησή του (απαιτείται πρόσβαση στο δίκτυο μία φορά· αποθηκεύεται στην προσωρινή μνήμη στο `~/.aspire`). |
+| Git | Συνιστάται: ο μηχανισμός ευρετηρίασης διαβάζει το ιστορικό του Git και ορισμένες δοκιμές παραλείπονται χωρίς την εντολή `git`. |
+| Docker ή Podman | Μόνο για το προφίλ Aspire με PostgreSQL και για τα αρχεία Compose. Δεν απαιτείται για την κανονική εκκίνηση. |
+| Node.js | **Δεν απαιτείται** για τη διαδικτυακή εφαρμογή: οι βιβλιοθήκες της διαδικτυακής διεπαφής περιλαμβάνονται στο αποθετήριο, στο `src/ContextIndex.Web/wwwroot/lib`, και το πακέτο Playwright των δοκιμών προγράμματος περιήγησης περιλαμβάνει το δικό του πρόγραμμα οδήγησης. Απαιτείται (με το `npx`) για τον [διακομιστή αλληλογραφίας ανάπτυξης](#development-mail-server-maildev) του AppHost, εκτός αν τον απενεργοποιήσετε, και για τη δόμηση αυτού του ιστοτόπου τεκμηρίωσης στο `website/`. |
+| GPU | Προαιρετική. Η τοπική AI χρησιμοποιεί το σύστημα υποστήριξης Vulkan του llama.cpp σε Windows και Linux x64 με ενημερωμένο πρόγραμμα οδήγησης GPU· χωρίς αυτό, τα μοντέλα εκτελούνται στη CPU. |
+
+## Η λύση {#the-solution}
+
+Ανοίξτε το **`ContextIndex.sln`** στη ρίζα του αποθετηρίου. Οι φάκελοι της λύσης:
+
+| Φάκελος | Έργα |
+|---|---|
+| `src` | Η εφαρμογή: `ContextIndex.Web` (το έργο φιλοξενίας), `ContextIndex.Core`, `ContextIndex.Analyzers`, οι λειτουργικές μονάδες `ContextIndex.Modules.*` (Projects, Indexing, Knowledge, Identity, Reports, Monitoring, Chat, Notifications), η υποδομή `ContextIndex.Infrastructure`, `.Sqlite`, `.PostgreSql`, `.LlamaCpp`, `ContextIndex.Mcp`, `ContextIndex.Api`, `ContextIndex.Cli`, `ContextIndex.AppHost`, `ContextIndex.Plugins.Sdk`, `ContextIndex.Plugins.Licensing` |
+| `tests` | `ContextIndex.UnitTests`, `ContextIndex.IntegrationTests`, `ContextIndex.Web.Tests`, `ContextIndex.E2ETests` και `ContextIndex.TestIdentityProvider` (βοηθητικό εργαλείο δοκιμών, όχι σουίτα δοκιμών) |
+| `tools` | `ContextIndex.PluginDevTool` (το εργαλείο ανάπτυξης προσθέτων `contextindex-plugin-dev`) |
+| `samples` | `ContextIndex.Samples.ProtoAnalyzer`, `ContextIndex.Samples.LicensedAnalyzer` (παραδείγματα προσθέτων) |
+
+Το εργαλείο δημιουργίας στιγμιότυπων οθόνης `tools/showcase` **δεν** περιλαμβάνεται σκόπιμα στη λύση· εκτελείται με `dotnet run --project tools/showcase`.
+
+:::info[Σημαντικές ρυθμίσεις δόμησης]
+
+- **Οι προειδοποιήσεις θεωρούνται σφάλματα** (`TreatWarningsAsErrors` στο `Directory.Build.props`). Μια νέα προειδοποίηση προκαλεί αποτυχία της δόμησης.
+- **Κεντρική διαχείριση πακέτων**: η έκδοση κάθε πακέτου βρίσκεται στο `Directory.Packages.props`· τα αρχεία έργων αναφέρονται στα πακέτα
+  χωρίς εκδόσεις.
+- Το SDK προσθέτων, τα βοηθητικά εργαλεία αδειοδότησης, το εργαλείο ανάπτυξης προσθέτων και τα παραδείγματα προσθέτων δομούνται επίσης για `net10.0`, ώστε τα πρόσθετα
+  για την προηγούμενη έκδοση του .NET να εξακολουθούν να μεταγλωττίζονται. Η ίδια η εφαρμογή στοχεύει το `net11.0`. Μη διαγράφετε αυτούς τους φακέλους `bin/*/net10.0`.
+- Επαναφέρετε τα τοπικά εργαλεία μία φορά: `dotnet tool restore` (εγκαθιστά το `dotnet-ef` για τις μεταναστεύσεις).
+
+:::
+
+## Ποιο έργο να εκκινήσετε {#which-project-to-start}
+
+| Στόχος | Έργο εκκίνησης | Προφίλ εκκίνησης | Τι εκκινείται |
+|---|---|---|---|
+| Εργασία στην εφαρμογή | **ContextIndex.Web** (η προεπιλογή) | `ContextIndex (local)` | Η διαδικτυακή εφαρμογή στο `http://127.0.0.1:5184`, μαζί με το πρόγραμμα περιήγησης |
+| Το ίδιο με HTTPS | ContextIndex.Web | `ContextIndex (local, https)` | `https://localhost:7184` και `http://127.0.0.1:5184` |
+| Αρχεία καταγραφής, ίχνη και μετρήσεις σε πίνακα ελέγχου· ηλεκτρονική αλληλογραφία σε τοπικά εισερχόμενα | **ContextIndex.AppHost** | `Aspire (SQLite)` | Ο πίνακας ελέγχου Aspire, το MailDev και η διαδικτυακή εφαρμογή |
+| Το ίδιο με PostgreSQL | ContextIndex.AppHost | `Aspire (PostgreSQL + pgvector, requires Docker)` | Επιπλέον, ένα container PostgreSQL με pgvector |
+| Το εργαλείο γραμμής εντολών | **ContextIndex.Cli** | – (χωρίς προφίλ) | Το `contextindex` με τα ορίσματα που δίνετε |
+| Ο τοπικός διακομιστής MCP (stdio) | ContextIndex.Cli | – | `contextindex mcp` |
+
+Το `ContextIndex.Web` είναι το πρώτο έργο της λύσης, επομένως το Visual Studio το εκκινεί από προεπιλογή. Για να το αλλάξετε, κάντε δεξί κλικ σε ένα έργο
+→ **Ορισμός ως έργου εκκίνησης** και, στη συνέχεια, επιλέξτε το προφίλ στην αναπτυσσόμενη λίστα δίπλα στο κουμπί εκκίνησης.
+
+:::tip[Δύο έτοιμες διαμορφώσεις εκκίνησης]
+
+Το `ContextIndex.slnLaunch` ορίζει δύο προφίλ εκκίνησης πολλών έργων που εμφανίζονται στην αναπτυσσόμενη λίστα εκκίνησης:
+**ContextIndex (web, SQLite)** (η διαδικτυακή εφαρμογή με το προφίλ `ContextIndex (local)`) και **ContextIndex (Aspire)** (το AppHost με
+`Aspire (SQLite)`).
+
+:::
+
+### ContextIndex.Web {#contextindexweb}
+
+Το έργο που φιλοξενεί όλα όσα βλέπει ο χρήστης: τη διεπαφή Blazor, το HTTP API στο `/api/v1` με την τεκμηρίωση αναφοράς του στο `/api/docs`, το απομακρυσμένο
+Τελικό σημείο MCP `/mcp`, το `/health` και την ευρετηρίαση στο παρασκήνιο.
+
+Και τα δύο προφίλ ορίζουν `ASPNETCORE_ENVIRONMENT=Development` και ανοίγουν το πρόγραμμα περιήγησης. Πατήστε **F5** (με το πρόγραμμα εντοπισμού σφαλμάτων) ή **Ctrl+F5**
+(χωρίς αυτό). Η πρώτη εκκίνηση εμφανίζει την [αρχική ρύθμιση](../getting-started/first-run-setup): αντιγράψτε το token ρύθμισης από το πλαισιωμένο πλαίσιο μηνύματος στο
+παράθυρο της κονσόλας (ή από το αρχείο καταγραφής κονσόλας του `web` στον πίνακα ελέγχου Aspire).
+
+Γραμμή εντολών:
+
+```bash
+dotnet run --project src/ContextIndex.Web
+```
+
+Χωρίς προφίλ εκκίνησης, η εφαρμογή εξακολουθεί να ακούει στο `http://127.0.0.1:5184`: σε λειτουργία Local δεσμεύεται σε αυτή τη διεύθυνση όταν δεν έχει διαμορφωθεί URL
+(`urls`, `ASPNETCORE_URLS` ή `Kestrel:Endpoints:Http:Url`).
+
+### ContextIndex.AppHost (.NET Aspire) {#contextindexapphost-net-aspire}
+
+Η προαιρετική ενορχήστρωση Aspire. Εκκινεί το διαδικτυακό έργο, τον **πίνακα ελέγχου Aspire** με τα αρχεία καταγραφής, τα ίχνη και τις μετρήσεις του, καθώς και τον
+διακομιστή αλληλογραφίας ανάπτυξης [MailDev](#development-mail-server-maildev). Το Aspire ορίζει το `OTEL_EXPORTER_OTLP_ENDPOINT` και το AppHost ορίζει επίσης
+`ContextIndex__Observability__LogsEnabled=true`, επομένως ο πίνακας ελέγχου λαμβάνει τα ίχνη, τις μετρήσεις **και** τα αρχεία καταγραφής του συστήματος φιλοξενίας της διαδικτυακής εφαρμογής. Οι ρυθμίσεις
+που αποθηκεύονται στη [Διαχείριση → Παρατηρησιμότητα](../administration/observability#where-the-settings-come-from) υπερισχύουν αυτής της διαμόρφωσης (για παράδειγμα,
+για αποστολή σε μια τοπική στοίβα Grafana).
+
+| Προφίλ | Πίνακας ελέγχου | Σημειώσεις |
+|---|---|---|
+| `Aspire (SQLite)` | `https://localhost:17184` (http `15184`) | Χωρίς Docker. |
+| `Aspire (PostgreSQL + pgvector, requires Docker)` | το ίδιο | Ορίζει `ContextIndex__UsePostgres=true`: προσθέτει ένα container `pgvector/pgvector:pg17` με τον τόμο δεδομένων `contextindex-postgres` και μια βάση δεδομένων `contextindex` και μεταβιβάζει τη σύνδεση στη διαδικτυακή εφαρμογή. |
+
+- Η ίδια η διαδικτυακή εφαρμογή εξακολουθεί να αποκρίνεται στο `http://127.0.0.1:5184`.
+- Οι εκτελέσεις Aspire χρησιμοποιούν **τον δικό τους κατάλογο δεδομένων**, `src/ContextIndex.AppHost/.data` (αγνοείται από το Git), επομένως δεν αναμειγνύονται ποτέ με την
+  κανονική εγκατάστασή σας.
+- Με την PostgreSQL, η βάση δεδομένων ορίζεται μέσω διαμόρφωσης: η αρχική ρύθμιση εμφανίζει το βήμα της βάσης δεδομένων
+  [μόνο για ανάγνωση](../getting-started/first-run-setup#when-the-database-is-set-by-configuration).
+- Ο πίνακας ελέγχου χρησιμοποιεί HTTPS: ορίστε ως αξιόπιστο το πιστοποιητικό ανάπτυξης μία φορά με `dotnet dev-certs https --trust`.
+- Άλλες θύρες των προφίλ: `21184` (το Τελικό σημείο OTLP του πίνακα ελέγχου) και `22184` (η υπηρεσία πόρων του).
+- Το MailDev ακούει στο `127.0.0.1:1025` (SMTP) και στο `http://127.0.0.1:1080` (τα εισερχόμενά του)· δείτε [παρακάτω](#development-mail-server-maildev).
+
+Γραμμή εντολών:
+
+```bash
+dotnet run --project src/ContextIndex.AppHost --launch-profile "Aspire (SQLite)"
+```
+
+#### Διακομιστής αλληλογραφίας ανάπτυξης (MailDev) {#development-mail-server-maildev}
+
+Το AppHost εκκινεί το [MailDev](https://github.com/maildev/maildev) ως εκτελέσιμο πόρο (`npx --yes maildev@2.2.1`, χωρίς Docker), ώστε
+η ηλεκτρονική αλληλογραφία να λειτουργεί αμέσως κατά την ανάπτυξη: οι ειδοποιήσεις, το δοκιμαστικό μήνυμα, τα μηνύματα επαναφοράς κωδικού πρόσβασης και σύνδεσης, καθώς και τα μηνύματα αρχείων καταγραφής
+καταλήγουν όλα σε ένα σύνολο τοπικών εισερχομένων αντί για ένα πραγματικό γραμματοκιβώτιο.
+
+- Απαιτεί **Node.js** (με το `npx`) στο `PATH`. Η πρώτη εκκίνηση λαμβάνει το MailDev στην προσωρινή μνήμη npm.
+- Ο πίνακας ελέγχου παραθέτει τα δύο τελικά σημεία του: **smtp** (`127.0.0.1:1025`) και **ιστός** (`http://127.0.0.1:1080`, τα εισερχόμενα). Και τα δύο ακούνε
+  μόνο στη διεύθυνση loopback.
+- Το AppHost μεταβιβάζει τα `ContextIndex__DevMail__SmtpHost`, `ContextIndex__DevMail__SmtpPort` και `ContextIndex__DevMail__WebUrl` στο σύστημα φιλοξενίας της διαδικτυακής
+  εφαρμογής, το οποίο περιμένει να εκκινηθεί το MailDev. Στο περιβάλλον **Ανάπτυξη**, το σύστημα φιλοξενίας της διαδικτυακής εφαρμογής κατευθύνει στη συνέχεια τις ρυθμίσεις ηλεκτρονικής αλληλογραφίας της
+  [Διαχείρισης → Ειδοποιήσεις](../administration/notifications) στο MailDev (απλό SMTP, αποστολέας `contextindex@example.test`) **μόνο
+  εφόσον δεν έχει αποθηκευτεί Διακομιστής SMTP**: οι ρυθμίσεις που καθορίζουν διακομιστή δεν αλλάζουν ποτέ. Το αρχείο καταγραφής αναφέρει ποιον διακομιστή χρησιμοποιεί η ηλεκτρονική αλληλογραφία.
+- Χωρίς το Node.js, ο πόρος `maildev` αποτυγχάνει να εκκινηθεί και το σύστημα φιλοξενίας της διαδικτυακής εφαρμογής συνεχίζει να τον περιμένει. Παραλείψτε το MailDev με
+  `ContextIndex:DevMail=false`:
+
+  ```bash
+  dotnet run --project src/ContextIndex.AppHost -- --ContextIndex:DevMail=false
+  ```
+
+Εκτός του περιβάλλοντος Development, τα κλειδιά `ContextIndex:DevMail:*` δεν έχουν καμία επίδραση.
+
+### ContextIndex.Cli και ο διακομιστής MCP stdio {#contextindexcli-and-the-mcp-stdio-server}
+
+Το εργαλείο γραμμής εντολών `contextindex` λειτουργεί απευθείας στον κατάλογο δεδομένων και στη βάση δεδομένων, εντός της ίδιας διεργασίας· δεν επικοινωνεί με
+διαδικτυακή εφαρμογή που εκτελείται. Διαβάζει τη διαμόρφωσή του από μεταβλητές περιβάλλοντος και το `--data`, όχι από το `appsettings.json`.
+
+Στο Visual Studio, ορίστε τα ορίσματα στην περιοχή **Έργο → Ιδιότητες ContextIndex.Cli → Εντοπισμός σφαλμάτων → Άνοιγμα περιβάλλοντος προφίλ εκκίνησης εντοπισμού σφαλμάτων →
+Ορίσματα γραμμής εντολών**, για παράδειγμα `info` ή `search "token validation" --mode hybrid`.
+
+```bash
+dotnet run --project src/ContextIndex.Cli -- help
+dotnet run --project src/ContextIndex.Cli -- info
+```
+
+Ο **τοπικός διακομιστής MCP** είναι η εντολή CLI `contextindex mcp`. Επικοινωνεί μέσω του Model Context Protocol στα stdin και stdout (τα αρχεία καταγραφής αποστέλλονται
+στο stderr), ανοίγει το ευρετήριο **μόνο για ανάγνωση** και δεν αλλάζει ποτέ το σχήμα. Το ίδιο το `ContextIndex.Mcp` είναι μια βιβλιοθήκη κλάσεων με τα εργαλεία·
+χρησιμοποιείται τόσο από τον διακομιστή stdio όσο και από το τελικό σημείο `/mcp` της διαδικτυακής εφαρμογής. Ένας πράκτορας προγραμματισμού το εκκινεί ως εξής:
+
+```json
+{
+  "mcpServers": {
+    "contextindex": {
+      "command": "dotnet",
+      "args": ["run", "--project", "<repo>/src/ContextIndex.Cli", "--", "mcp"]
+    }
+  }
+}
+```
+
+Αν το ευρετήριο δεν βρίσκεται στον προεπιλεγμένο κατάλογο δεδομένων, προσθέστε `"env": {"ContextIndex__DataDirectory": "<path>"}`.
+
+### ContextIndex.TestIdentityProvider {#contextindextestidentityprovider}
+
+Ένας προσομοιωμένος πάροχος OpenID Connect για να δοκιμάσετε τοπικά την ενιαία σύνδεση. Δεν προορίζεται για παραγωγή.
+
+```bash
+dotnet run --project tests/ContextIndex.TestIdentityProvider
+```
+
+Ακούει στο `http://127.0.0.1:5199`, αναμένει το ContextIndex στο `http://127.0.0.1:5184/signin-oidc`, εμφανίζει τις ρυθμίσεις που πρέπει να ορίσετε στο
+ContextIndex (`ContextIndex__Oidc__Enabled=true`, αρχή έκδοσης, αναγνωριστικό και μυστικό πελάτη) και αναγνωρίζει τους χρήστες `alice`, `bob`, `carol` και
+`dave` (κωδικός πρόσβασης = όνομα χρήστη).
+
+## Οι θύρες με μια ματιά {#ports-at-a-glance}
+
+| Θύρα | Χρησιμοποιείται από | Ορίζεται σε |
+|---|---|---|
+| `127.0.0.1:5184` | Διαδικτυακή εφαρμογή (HTTP) | Προφίλ εκκίνησης της διαδικτυακής εφαρμογής· επίσης η ενσωματωμένη προεπιλογή στη λειτουργία Local |
+| `localhost:7184` | Διαδικτυακή εφαρμογή (HTTPS) | Προφίλ `ContextIndex (local, https)` |
+| `localhost:17184` / `15184` | Πίνακας ελέγχου Aspire (HTTPS / HTTP) | Προφίλ εκκίνησης του AppHost |
+| `21184`, `22184` | Τελικό σημείο OTLP και υπηρεσία πόρων του Aspire | Προφίλ εκκίνησης του AppHost |
+| `127.0.0.1:1025`, `127.0.0.1:1080` | SMTP και εισερχόμενα του MailDev (διακομιστής αλληλογραφίας ανάπτυξης) | `src/ContextIndex.AppHost/Program.cs` |
+| `127.0.0.1:5199` | Δοκιμαστικός πάροχος ταυτότητας | Η προεπιλογή του |
+
+## Ο κατάλογος δεδομένων {#the-data-directory}
+
+Το ContextIndex διατηρεί τις βάσεις δεδομένων, τα μοντέλα, τα κλειδιά και τα πρόσθετά του σε έναν φάκελο. Ο φάκελος επιλέγεται με την εξής σειρά:
+
+1. η τιμή ρύθμισης `ContextIndex:DataDirectory` (μεταβλητή περιβάλλοντος `ContextIndex__DataDirectory` ή `--data` για το
+   CLI)· οι μεταβλητές `%VARIABLES%` που περιέχει αντικαθίστανται με τις τιμές τους·
+2. η μεταβλητή περιβάλλοντος `CONTEXTINDEX_DATA`·
+3. η προεπιλογή της πλατφόρμας:
+
+| Πλατφόρμα | Προεπιλογή |
+|---|---|
+| Windows | `%LOCALAPPDATA%\ContextIndex` |
+| macOS | `~/Library/Application Support/ContextIndex` |
+| Linux | `$XDG_DATA_HOME/contextindex`, διαφορετικά `~/.local/share/contextindex` |
+
+Τα build Debug και Release χρησιμοποιούν τον **ίδιο** κατάλογο δεδομένων· μόνο το Aspire χρησιμοποιεί τον δικό του (`src/ContextIndex.AppHost/.data`).
+
+:::warning[Διατηρείτε χωριστά τα δεδομένα ανάπτυξης]
+
+Αν χρησιμοποιείτε επίσης το ContextIndex για πραγματική εργασία στο ίδιο σύστημα, ορίστε ξεχωριστό φάκελο για τις εκτελέσεις ανάπτυξης. Προσθέστε μια μεταβλητή
+περιβάλλοντος στο προφίλ εκκίνησης στο `src/ContextIndex.Web/Properties/launchSettings.json` (μην συμπεριλάβετε την αλλαγή σε commit) ή ορίστε τη για
+το κέλυφος:
+
+```json
+"environmentVariables": {
+  "ASPNETCORE_ENVIRONMENT": "Development",
+  "ContextIndex__DataDirectory": "C:\\dev\\contextindex-data"
+}
+```
+
+:::
+
+## Debug ή Release {#debug-or-release}
+
+Τα αρχεία έργων δεν έχουν ειδικές ρυθμίσεις για Debug ή Release· η διαφορά έγκειται στη βελτιστοποίηση του μεταγλωττιστή και στο πρόγραμμα εντοπισμού σφαλμάτων.
+
+- Το **Debug με συνδεδεμένο πρόγραμμα εντοπισμού σφαλμάτων (F5)** είναι πολύ πιο αργό κατά την ευρετηρίαση μεγάλων αποθετηρίων: οι εξαιρέσεις πρώτης ευκαιρίας, οι φορτώσεις λειτουργικών μονάδων και
+  τα διαγνωστικά εργαλεία απαιτούν χρόνο, ενώ ο κώδικας δεν είναι βελτιστοποιημένος. Χρησιμοποιήστε το για εκτέλεση του κώδικα βήμα προς βήμα.
+- Χρησιμοποιήστε το **Release** για καθημερινή χρήση, μετρήσεις και στιγμιότυπα οθόνης: `dotnet build -c Release` ή αλλάξτε τη διαμόρφωση στη γραμμή εργαλείων.
+  Τα σενάρια επαλήθευσης και η συνεχής ενοποίηση εκτελούν build Release.
+- Το `ASPNETCORE_ENVIRONMENT=Development` (ορίζεται από τα προφίλ) παρακάμπτει τις φιλικές σελίδες σφαλμάτων της διεπαφής, ώστε οι εξαιρέσεις να εμφανίζονται
+  με λεπτομέρειες. Το HTTP API απαντά με λεπτομέρειες προβλήματος σε κάθε περιβάλλον.
+
+## Δοκιμές {#tests}
+
+Και οι τέσσερις σουίτες χρησιμοποιούν **xUnit v3** στο **Microsoft.Testing.Platform** (`global.json`). Στο Visual Studio εμφανίζονται στον **Εξερευνητή
+δοκιμών** μετά από ένα build. Στη γραμμή εντολών, εκτελέστε build μία φορά και εκτελέστε κάθε σουίτα:
+
+```bash
+dotnet build ContextIndex.sln -c Release
+dotnet test --project tests/ContextIndex.UnitTests -c Release --no-build
+dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
+dotnet test --project tests/ContextIndex.Web.Tests -c Release --no-build
+dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
+```
+
+| Σουίτα | Τι ελέγχει | Σημειώσεις |
+|---|---|---|
+| `ContextIndex.UnitTests` | Τους αναλυτές (C#, SQL, Markdown και τις άλλες γλώσσες) | Δεν πρέπει να έχει αναφορά στο EF Core: οι δοκιμές του αναλυτή C# βασίζονται στην αδυναμία επίλυσης των τύπων EF. |
+| `ContextIndex.IntegrationTests` | Λειτουργικές μονάδες, αναζήτηση, MCP (και τον πραγματικό διακομιστή stdio), Git, πρόσθετα, το έγγραφο OpenAPI, συνάφεια | Εκκινεί το CLI και το εργαλείο ανάπτυξης προσθέτων ως θυγατρικές διεργασίες. |
+| `ContextIndex.Web.Tests` | Στοιχεία Blazor με bUnit | Γρήγορη, χωρίς πρόγραμμα περιήγησης. |
+| `ContextIndex.E2ETests` | Την πραγματική εφαρμογή ιστού στο Chromium με Playwright | Κάθε κλάση δοκιμών εκκινεί τον δικό της διακομιστή σε μια ελεύθερη θύρα loopback με προσωρινό κατάλογο δεδομένων. |
+
+Όλα μαζί: `pwsh ./scripts/verify.ps1` (Windows PowerShell 5.1:
+`powershell -ExecutionPolicy Bypass -File scripts\verify.ps1`) ή `bash scripts/verify.sh`. Τα σενάρια επαναφέρουν τα εργαλεία, εκτελούν build Release
+και εκτελούν τις σουίτες. Ορίστε `CONTEXTINDEX_SKIP_E2E=1` για να παραλείψετε τις δοκιμές προγράμματος περιήγησης.
+
+### Δοκιμές προγράμματος περιήγησης (E2E) {#browser-tests-e2e}
+
+Εγκαταστήστε το Chromium για το Playwright μία φορά, μετά από ένα build (το σενάριο βρίσκεται στα αποτελέσματα του build και απαιτεί PowerShell 7):
+
+```bash
+pwsh tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright.ps1 install chromium
+```
+
+Στο Linux προσθέστε `--with-deps`. Σε περίπτωση αποτυχίας, η δοκιμή αποθηκεύει ένα στιγμιότυπο οθόνης και ένα ίχνος στο
+`tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`. Το `CONTEXTINDEX_E2E_HEADED=1` εμφανίζει το πρόγραμμα περιήγησης κατά
+την εκτέλεση των δοκιμών.
+
+### Δοκιμές PostgreSQL {#postgresql-tests}
+
+Οι δοκιμές που χρειάζονται την PostgreSQL **παραλείπονται**, εκτός αν το `CONTEXTINDEX_TEST_POSTGRES` περιέχει μια συμβολοσειρά σύνδεσης. Η αιτιολογία παράλειψης είναι
+`Set CONTEXTINDEX_TEST_POSTGRES to a PostgreSQL (pgvector) connection string to run PostgreSQL tests.`
+
+```powershell
+$env:CONTEXTINDEX_TEST_POSTGRES = "Host=127.0.0.1;Port=5432;Database=contextindex_test;Username=postgres;Password=<password>"
+dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
+```
+
+Ο χρήστης χρειάζεται το δικαίωμα CREATEDB και πρέπει να μπορεί να ενεργοποιήσει το pgvector (βλ. [Το pgvector δεν είναι διαθέσιμο](../troubleshooting/pgvector-not-available)).
+Κάθε κλάση δοκιμών δημιουργεί τη δική της βάση δεδομένων `ci_test_<random>` και τη διαγράφει στη συνέχεια. Ένας τοπικός διακομιστής σε Docker:
+`docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=<password> pgvector/pgvector:pg17`.
+
+### Άλλες ρυθμίσεις προαιρετικής ενεργοποίησης δοκιμών {#other-opt-in-test-settings}
+
+| Μεταβλητή | Αποτέλεσμα |
+|---|---|
+| `CONTEXTINDEX_TEST_POSTGRES_ADMIN` | Σύνδεση υπερχρήστη για τις δοκιμές συνδέσμων και ρόλων. |
+| `CONTEXTINDEX_TEST_MODEL_DIR` | Φάκελος με τα `model.onnx` και `tokenizer.json` του multilingual-e5-small: εκτελεί τις δοκιμές με το πραγματικό μοντέλο ενσωματώσεων. |
+| `CONTEXTINDEX_TEST_GPU=1` με `CONTEXTINDEX_TEST_REASONING_MODELS_DIR` | Εκτελεί τις δοκιμές με πραγματική GPU και πραγματικά μοντέλα συνομιλίας. |
+| `CONTEXTINDEX_E2E_SCREENSHOTS=<dir>` | Εκτελεί τις δοκιμές στιγμιότυπων οθόνης. |
+
+Οι δοκιμές απόδοσης φέρουν το χαρακτηριστικό `Category=Performance`. Εξαιρέστε τις με `-- --filter-not-trait "Category=Performance"`.
+
+## Αντιμετώπιση προβλημάτων {#troubleshooting}
+
+| Πρόβλημα | Λύση |
+|---|---|
+| `A compatible .NET SDK was not found` / σφάλματα του `global.json` | Εγκαταστήστε το .NET 11 SDK (11.0.100 ή νεότερο). Η έκδοση του Visual Studio πρέπει να υποστηρίζει το .NET 11. |
+| Το build αποτυγχάνει λόγω προειδοποίησης | Οι προειδοποιήσεις αντιμετωπίζονται ως σφάλματα εκ σχεδιασμού: διορθώστε την προειδοποίηση. |
+| Η θύρα 5184 χρησιμοποιείται ήδη | Εκτελείται άλλο ContextIndex (ίσως μια εγκατεστημένη έκδοση ή μια προηγούμενη συνεδρία εντοπισμού σφαλμάτων). Σταματήστε το ή εκκινήστε το τρέχον με άλλο URL: `dotnet run --project src/ContextIndex.Web -- --urls http://127.0.0.1:5285`. |
+| Το πρόγραμμα περιήγησης εμφανίζει προειδοποίηση για το πιστοποιητικό στο `https://localhost:7184` ή στον πίνακα ελέγχου του Aspire | Εκτελέστε μία φορά το `dotnet dev-certs https --trust`. |
+| Το προφίλ PostgreSQL του Aspire αποτυγχάνει | Το Docker (ή το Podman) πρέπει να εκτελείται. Το προφίλ SQLite δεν χρειάζεται κανένα από τα δύο. |
+| Η πρώτη εκκίνηση του Aspire κολλάει | Πραγματοποιεί λήψη του Aspire CLI μία φορά· χρειάζεται πρόσβαση στο δίκτυο. |
+| Ο πόρος `maildev` αποτυγχάνει και η εφαρμογή ιστού δεν εκκινείται | Το MailDev χρειάζεται το Node.js με το `npx` στο `PATH`. Εγκαταστήστε το Node.js ή εκκινήστε το AppHost με `--ContextIndex:DevMail=false`. |
+| Τα μηνύματα ηλεκτρονικού ταχυδρομείου δεν φτάνουν στο MailDev | Έχει ήδη αποθηκευτεί ένας Διακομιστής SMTP στην ενότητα *Διαχείριση → Ειδοποιήσεις*· το MailDev συμπληρώνει μόνο κενές ρυθμίσεις. Εκκαθαρίστε τον διακομιστή εκεί (ή χρησιμοποιήστε το γραμματοκιβώτιο του αποθηκευμένου διακομιστή). |
+| Οι δοκιμές E2E αποτυγχάνουν με το μήνυμα «Executable doesn't exist» | Εγκαταστήστε το Chromium με την παραπάνω εντολή `playwright.ps1` (για τη διαμόρφωση της οποίας εκτελέσατε build). |
+| Οι δοκιμές PostgreSQL παραλείπονται | Αναμενόμενο χωρίς το `CONTEXTINDEX_TEST_POSTGRES`. |
+| Η ευρετηρίαση είναι πολύ αργή με το πρόγραμμα εντοπισμού σφαλμάτων | Χρησιμοποιήστε το Release ή Ctrl+F5 (χωρίς πρόγραμμα εντοπισμού σφαλμάτων). |
+
+## Σχετικές σελίδες {#related-pages}
+
+- [Αρχιτεκτονική](./architecture): τα έργα και οι εξαρτήσεις τους.
+- [Δοκιμές](./testing): συγγραφή δοκιμών.
+- [Ρύθμιση πρώτης εκτέλεσης](../getting-started/first-run-setup).
+- [Ο κατάλογος δεδομένων](../administration/data-directory).
+- [Αναφορά CLI](../cli) και [MCP](../mcp).

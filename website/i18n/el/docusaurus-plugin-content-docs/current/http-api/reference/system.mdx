@@ -1,0 +1,54 @@
+---
+title: Σύστημα
+description: Το τελικό σημείο συστήματος του HTTP API του ContextIndex, ο έλεγχος ζωντάνιας /api/v1/health, με την απόκρισή του και ένα παράδειγμα curl.
+toc_max_heading_level: 2
+---
+
+Ο έλεγχος ζωντάνιας (liveness probe). Το `GET /api/v1/health` είναι το μοναδικό τελικό σημείο του API χωρίς διαπιστευτήρια και χωρίς όριο ρυθμού αιτημάτων: χρησιμοποιήστε το για
+εξισορροπητές φορτίου, ελέγχους εύρυθμης λειτουργίας container και συστήματα παρακολούθησης διαθεσιμότητας. Απαντά με `ok` και την έκδοση όσο ο διακομιστής εξυπηρετεί αιτήματα·
+δεν ελέγχει τη βάση δεδομένων. Ο έλεγχος εύρυθμης λειτουργίας που ελέγχει και τη βάση δεδομένων διαχείρισης είναι το `/health`, δείτε
+[Το τελικό σημείο ελέγχου εύρυθμης λειτουργίας](../../administration/diagnostics#the-health-endpoint).
+
+Πώς να διαβάσετε αυτήν τη σελίδα και τα παραδείγματα `curl`: [Αναφορά API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Τελικό σημείο | Σύνοψη | Πρόσβαση |
+|---|---|---|
+| [`GET /api/v1/health`](#get-health) | Έλεγχος ζωντάνιας (liveness probe). | Δημόσια |
+
+## `GET /api/v1/health` {#get-health}
+
+Έλεγχος ζωντάνιας (liveness probe).
+
+| | |
+|---|---|
+| Πρόσβαση | Δημόσια: δεν απαιτούνται διαπιστευτήρια. |
+| Έλεγχος ταυτότητας | Κανένας |
+| Όριο ρυθμού αιτημάτων | Κανένα |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`HealthResponse`](#schema-healthresponse) |
+
+**Παράδειγμα**
+
+```bash
+curl "http://127.0.0.1:5184/api/v1/health"
+```
+
+## Σχήματα {#schemas}
+
+Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων σε αυτήν τη σελίδα. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+
+### `HealthResponse` {#schema-healthresponse}
+
+| Ιδιότητα | Τύπος | Υποχρεωτική | Περιγραφή |
+|---|---|---|---|
+| `status` | string | ναι |  |
+| `product` | string | ναι |  |
+| `version` | string | ναι |  |
+
+{/* END GENERATED API REFERENCE */}
