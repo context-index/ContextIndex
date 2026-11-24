@@ -1,6 +1,6 @@
 ---
 title: تشغيل ContextIndex من Visual Studio
-description: الحل البرمجي، والمشاريع التي ينبغي بدء تشغيلها، وملفات تعريف التشغيل والمنافذ، و.NET Aspire، ومجلد البيانات، والمقارنة بين Debug وRelease، ومجموعات الاختبارات الأربع.
+description: الحل البرمجي، والمشاريع التي ينبغي بدء تشغيلها، وملفات تعريف التشغيل والمنافذ، و.NET Aspire، ودليل البيانات، والمقارنة بين Debug وRelease، ومجموعات الاختبارات الأربع.
 ---
 
 ترشدك هذه الصفحة بصفتك مطورًا جديدًا من استنساخ المستودع إلى تشغيل ContextIndex في Visual Studio، وتشرح وظيفة كل مشروع قابل لبدء التشغيل. ويمكنك تنفيذ كل ما ورد هنا من سطر الأوامر أيضًا؛ إذ تَرِد الأوامر المكافئة بجوار كل خطوة.
@@ -88,7 +88,7 @@ dotnet run --project src/ContextIndex.Web
 | `Aspire (PostgreSQL + pgvector, requires Docker)` | نفسها | يضبط `ContextIndex__UsePostgres=true`: يضيف حاوية `pgvector/pgvector:pg17` مع وحدة تخزين البيانات `contextindex-postgres` وقاعدة بيانات `contextindex`، ويمرّر الاتصال إلى تطبيق الويب. |
 
 - يظل تطبيق الويب نفسه يستجيب على `http://127.0.0.1:5184`.
-- تستخدم تشغيلات Aspire **مجلد بيانات خاصًا بها**، وهو `src/ContextIndex.AppHost/.data` (يتجاهله Git)، لذا لا تختلط بياناتها أبدًا ببيانات تثبيتك العادي.
+- تستخدم تشغيلات Aspire **دليل بيانات خاصًا بها**، وهو `src/ContextIndex.AppHost/.data` (يتجاهله Git)، لذا لا تختلط بياناتها أبدًا ببيانات تثبيتك العادي.
 - عند استخدام PostgreSQL، تُحدَّد قاعدة البيانات بالتكوين: يعرض إعداد التشغيل الأول خطوة قاعدة البيانات
   [للقراءة فقط](../getting-started/first-run-setup#when-the-database-is-set-by-configuration).
 - تستخدم لوحة المعلومات HTTPS: امنح الثقة لشهادة التطوير مرة واحدة باستخدام `dotnet dev-certs https --trust`.
@@ -120,7 +120,7 @@ dotnet run --project src/ContextIndex.AppHost --launch-profile "Aspire (SQLite)"
 
 ### ContextIndex.Cli وخادم MCP عبر stdio {#contextindexcli-and-the-mcp-stdio-server}
 
-تعمل أداة سطر الأوامر `contextindex` مباشرة على مجلد البيانات وقاعدة البيانات، ضمن العملية نفسها؛ ولا تتواصل مع تطبيق ويب قيد التشغيل. وتقرأ تكوينها من متغيرات البيئة و`--data`، وليس من `appsettings.json`.
+تعمل أداة سطر الأوامر `contextindex` مباشرة على دليل البيانات وقاعدة البيانات، ضمن العملية نفسها؛ ولا تتواصل مع تطبيق ويب قيد التشغيل. وتقرأ تكوينها من متغيرات البيئة و`--data`، وليس من `appsettings.json`.
 
 في Visual Studio، اضبط الوسيطات ضمن **المشروع ← خصائص ContextIndex.Cli ← تصحيح ← فتح واجهة ملفات تعريف تشغيل التصحيح ←
 وسيطات سطر الأوامر**، مثل `info` أو `search "token validation" --mode hybrid`.
@@ -143,7 +143,7 @@ dotnet run --project src/ContextIndex.Cli -- info
 }
 ```
 
-إذا لم يكن الفهرس في مجلد البيانات الافتراضي، فأضف `"env": {"ContextIndex__DataDirectory": "<path>"}`.
+إذا لم يكن الفهرس في دليل البيانات الافتراضي، فأضف `"env": {"ContextIndex__DataDirectory": "<path>"}`.
 
 ### ContextIndex.TestIdentityProvider {#contextindextestidentityprovider}
 
@@ -167,7 +167,7 @@ ContextIndex (`ContextIndex__Oidc__Enabled=true`، وعنوان الجهة ال�
 | `127.0.0.1:1025`، `127.0.0.1:1080` | SMTP وصندوق الوارد في MailDev (خادم بريد التطوير) | `src/ContextIndex.AppHost/Program.cs` |
 | `127.0.0.1:5199` | موفّر هوية الاختبار | قيمته الافتراضية |
 
-## مجلد البيانات {#the-data-directory}
+## دليل البيانات {#the-data-directory}
 
 يحتفظ ContextIndex بقواعد بياناته ونماذجه ومفاتيحه ومكوّناته الإضافية في مجلد واحد. ويُختار وفق هذا الترتيب:
 
@@ -182,11 +182,11 @@ ContextIndex (`ContextIndex__Oidc__Enabled=true`، وعنوان الجهة ال�
 | macOS | `~/Library/Application Support/ContextIndex` |
 | Linux | `$XDG_DATA_HOME/contextindex`، وإلا `~/.local/share/contextindex` |
 
-تستخدم بنيتا Debug وRelease مجلد البيانات **نفسه**؛ ولا يستخدم مجلدًا خاصًا به إلا Aspire (`src/ContextIndex.AppHost/.data`).
+تستخدم بنيتا Debug وRelease دليل البيانات **نفسه**؛ ولا يستخدم مجلدًا خاصًا به إلا Aspire (`src/ContextIndex.AppHost/.data`).
 
 :::warning[احتفظ ببيانات التطوير منفصلة]
 
-إذا كنت تستخدم ContextIndex أيضًا للعمل الفعلي على الجهاز نفسه، فخصّص مجلدًا مستقلًا لتشغيلات التطوير. أضف متغير بيئة إلى ملف تعريف التشغيل في `src/ContextIndex.Web/Properties/launchSettings.json` (لا تُدرج التغيير في التزام Git)، أو اضبطه لجلسة سطر الأوامر:
+إذا كنت تستخدم ContextIndex أيضًا للعمل الفعلي على الجهاز نفسه، فخصّص مجلدًا مستقلًا لتشغيلات التطوير. أضف متغير بيئة إلى ملف تعريف التشغيل في `src/ContextIndex.Web/Properties/launchSettings.json` (لا تُدرج التغيير في إيداع Git)، أو اضبطه لجلسة سطر الأوامر:
 
 ```json
 "environmentVariables": {
@@ -201,7 +201,7 @@ ContextIndex (`ContextIndex__Oidc__Enabled=true`، وعنوان الجهة ال�
 
 لا تحتوي ملفات المشاريع على إعدادات خاصة بـDebug أو Release؛ ويكمن الفرق في تحسينات المترجم ومصحح الأخطاء.
 
-- **Debug مع إرفاق مصحح الأخطاء (F5)** أبطأ بكثير عند فهرسة المستودعات الكبيرة: تستغرق الاستثناءات عند طرحها لأول مرة، وتحميل الوحدات، وأدوات التشخيص وقتًا، كما أن الرمز غير محسَّن. استخدمه للتنقل في الرمز خطوة بخطوة.
+- **Debug مع إرفاق مصحح الأخطاء (F5)** أبطأ بكثير عند فهرسة المستودعات الكبيرة: تستغرق الاستثناءات عند طرحها لأول مرة، وتحميل الوحدات، وأدوات التشخيص وقتًا، كما أن الرمز غير محسَّن. استخدمه للتنقل في الشيفرة خطوة بخطوة.
 - **Release** للاستخدام اليومي والقياسات ولقطات الشاشة: `dotnet build -c Release`، أو بدّل التكوين من شريط الأدوات.
   تستخدم برامج التحقق النصية والتكامل المستمر تكوين Release للبناء.
 - يتجاوز `ASPNETCORE_ENVIRONMENT=Development` (الذي تضبطه الملفات التعريفية) صفحات الأخطاء المبسَّطة في الواجهة، فتظهر الاستثناءات بتفاصيلها. ويستجيب HTTP API بتفاصيل المشكلة في كل البيئات.
@@ -223,7 +223,7 @@ dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
 | `ContextIndex.UnitTests` | المحلّلات (C# وSQL وMarkdown واللغات الأخرى) | يجب ألا تتضمن مرجعًا إلى EF Core؛ إذ تعتمد اختبارات محلّل C# على تعذّر حلّ مراجع أنواع EF. |
 | `ContextIndex.IntegrationTests` | الوحدات، والبحث، وMCP (بما في ذلك خادم stdio الفعلي)، وGit، والمكوّنات الإضافية، ومستند OpenAPI، ومدى صلة النتائج | تشغّل CLI وأداة مطوّر المكوّنات الإضافية كعمليتين فرعيتين. |
 | `ContextIndex.Web.Tests` | مكوّنات Blazor باستخدام bUnit | سريعة، ولا تحتاج إلى متصفح. |
-| `ContextIndex.E2ETests` | تطبيق الويب الفعلي في Chromium باستخدام Playwright | تبدأ كل فئة اختبارات خادمًا خاصًا بها على منفذ استرجاع محلي متاح، مع مجلد بيانات مؤقت. |
+| `ContextIndex.E2ETests` | تطبيق الويب الفعلي في Chromium باستخدام Playwright | تبدأ كل فئة اختبارات خادمًا خاصًا بها على منفذ استرجاع محلي متاح، مع دليل بيانات مؤقت. |
 
 لتشغيل الكل دفعة واحدة: `pwsh ./scripts/verify.ps1` (في Windows PowerShell 5.1:
 `powershell -ExecutionPolicy Bypass -File scripts\verify.ps1`) أو `bash scripts/verify.sh`. تستعيد هذه البرامج النصية الأدوات، وتنفّذ البناء بتكوين Release،
@@ -284,8 +284,8 @@ dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
 
 ## صفحات ذات صلة {#related-pages}
 
-- [البنية](./architecture): المشاريع واعتمادياتها.
+- [البنية](./architecture): المشاريع وتبعياتها.
 - [الاختبارات](./testing): كتابة الاختبارات.
 - [إعداد التشغيل الأول](../getting-started/first-run-setup).
-- [مجلد البيانات](../administration/data-directory).
+- [دليل البيانات](../administration/data-directory).
 - [مرجع CLI](../cli) و[MCP](../mcp).

@@ -60,7 +60,7 @@ CREATE EXTENSION IF NOT EXISTS vector;
 | مستخدم التهيئة (`contextindex`) | `LOGIN CREATEDB` | إنشاء قواعد بيانات المشاريع، وامتلاكها، وترحيل مخططاتها (مخطط المعرفة، وفهرس HNSW لكل نموذج تضمين). عند استخدام PostgreSQL لقاعدة بيانات الإدارة، يملك هذا الدور قاعدة البيانات تلك أيضًا. |
 | مستخدم وقت التشغيل (`contextindex_runtime`، اختياري) | `LOGIN` فقط | جميع عمليات القراءة والكتابة في قواعد بيانات المشاريع. يمنحه ContextIndex، لكل قاعدة بيانات مشروع جديدة، صلاحية `CONNECT` (المسحوبة من `PUBLIC`)، وصلاحيات `SELECT, INSERT, UPDATE, DELETE` على الجداول، و`USAGE, SELECT` على التسلسلات، ويضبطها أيضًا كصلاحيات افتراضية. لا يملك صلاحيات DDL. |
 
-عند عدم تحديد مستخدم وقت التشغيل، يتولى مستخدم التهيئة كل شيء. يمكن أيضًا استخدام مستخدم فائق كمستخدم تهيئة، لكن الفحص يعرض حينها <span class="ci-ui">'postgres' مستخدم فائق (يكفي دور لديه صلاحية CREATEDB فقط، وهو أكثر أمانًا).</span> لا يمنح ContextIndex صلاحية `CREATEDB` أو صلاحيات المستخدم الفائق لأي أحد مطلقًا.
+عند عدم تحديد مستخدم وقت التشغيل، يتولى مستخدم التهيئة كل شيء. يمكن أيضًا استخدام مستخدم فائق كمستخدم تهيئة، لكن الفحص يعرض حينها <span class="ci-ui">'postgres' مستخدم فائق (superuser) (يكفي دور يملك CREATEDB فقط وهو أكثر أمانًا).</span> لا يمنح ContextIndex صلاحية `CREATEDB` أو صلاحيات المستخدم الفائق لأي أحد مطلقًا.
 
 ## 3. السماح بالاتصال {#3-allow-the-connection}
 
@@ -123,7 +123,7 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 | <span class="ci-ui">مهلة الاتصال</span> | 15 s | من 1 إلى 300 s |
 | <span class="ci-ui">قاعدة بيانات الصيانة</span> | `postgres` | <span class="ci-ui">تُستخدم للفحوصات على مستوى الخادم ولـ CREATE DATABASE (عادةً postgres).</span> |
 
-ينفّذ <span class="ci-ui">اختبار الاتصال</span> أحد عشر فحصًا دون تغيير أي شيء على الخادم. ويضيف <span class="ci-ui">السماح باختبار التهيئة</span> إنشاء قاعدة بيانات مؤقتة باسم `ci_probe_…`، وتفعيل pgvector، واستخدام جدول (بصفة مستخدم وقت التشغيل)، ثم إزالة قاعدة البيانات المؤقتة. يجري <span class="ci-ui">حفظ التغييرات</span> الاختبار أولًا، ويرفض حفظ مستخدم تهيئة لا يملك صلاحية CREATEDB. تجد كل فحص ورسالة مع الحل في [فشل فحوصات اتصال PostgreSQL](../troubleshooting/postgresql-connection). والصفحة نفسها: [اتصالات قواعد البيانات](../administration/database-connections).
+ينفّذ <span class="ci-ui">اختبار الاتصال</span> أحد عشر فحصًا دون تغيير أي شيء على الخادم. ويضيف <span class="ci-ui">السماح باختبار التهيئة</span> إنشاء قاعدة بيانات مؤقتة باسم `ci_probe_…`، وتفعيل pgvector، واستخدام جدول (بصفة مستخدم وقت التشغيل)، ثم إزالة قاعدة البيانات المؤقتة. يجري <span class="ci-ui">حفظ التغييرات</span> الاختبار أولًا، ويرفض حفظ مستخدم تهيئة لا يملك صلاحية CREATEDB. تجد كل فحص ورسالة مع الحل في [فشل فحوص اتصال PostgreSQL](../troubleshooting/postgresql-connection). والصفحة نفسها: [اتصالات قواعد البيانات](../administration/database-connections).
 
 بعد ذلك، اختر PostgreSQL كخيار افتراضي للمشاريع الجديدة في قسم *المشاريع الجديدة* من الصفحة نفسها، أو لكل مشروع في معالج المشروع (<span class="ci-ui">قاعدة بيانات المعرفة</span>).
 
@@ -153,6 +153,6 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 ## صفحات ذات صلة {#related-pages}
 
 - [pgvector غير متاح](../troubleshooting/pgvector-not-available)
-- [فشل فحوصات اتصال PostgreSQL](../troubleshooting/postgresql-connection)
+- [فشل فحوص اتصال PostgreSQL](../troubleshooting/postgresql-connection)
 - [Docker وDocker Compose](./docker)
 - [اتصالات قواعد البيانات](../administration/database-connections) و[قاعدة البيانات](../administration/database)

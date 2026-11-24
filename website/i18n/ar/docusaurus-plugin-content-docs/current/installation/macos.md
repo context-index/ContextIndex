@@ -146,4 +146,4 @@ tail -f ~/Library/Logs/ContextIndex.log                       # the log
 ## صفحات ذات صلة {#related-pages}
 
 - [البدء السريع](../getting-started/quick-start)
-- [الترقية](./upgrading)، [النسخ الاحتياطي والاستعادة](./backup-and-restore)، [إلغاء التثبيت](./uninstall)
+- [الترقية](./upgrading)، [النسخ الاحتياطي والاستعادة](./backup-and-restore)، [إزالة التثبيت](./uninstall)

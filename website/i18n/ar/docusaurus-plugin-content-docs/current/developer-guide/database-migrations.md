@@ -35,7 +35,7 @@ description: "المخططان (الإدارة والمعرفة)، وترحيل�
 
 تتبع قواعد بيانات المعرفة القواعد نفسها عند فتحها: إذا كانت قيمة `kn_meta.schema_version` أحدث أو غير صالحة، يصبح ذلك المشروع وحده غير متاح (تُدرجه عمليات البحث في `failedProjects`؛ ولا تُعدَّل قاعدة البيانات مطلقًا). لا يرقّي الإصدار الأقدم إلا مضيف الويب أو `contextindex migrate`: تُرقّى ملفات SQLite بعد التحقّق من نسخة أُنشئت باستخدام `VACUUM INTO` في `<data>/projects/backups/`، ولا تُرقّى قواعد بيانات PostgreSQL إلا بعد استخدام `--confirm-backup` (أو `AutomaticUpgrade=Always`). تُنفَّذ كل ترقية للمعرفة في معاملة واحدة تحت قفل، لذا تترك الترقية المنقطعة الإصدار السابق سليمًا.
 
-ترد مفاتيح التكوين (`ContextIndex:Database:Migrations:AutomaticUpgrade`، و`BackupDirectory`، و`LockTimeoutSeconds`) في [مرجع التكوين](../administration/configuration-reference.mdx).
+ترد مفاتيح التكوين (`ContextIndex:Database:Migrations:AutomaticUpgrade`، و`BackupDirectory`، و`LockTimeoutSeconds`) في [مرجع الإعدادات](../administration/configuration-reference.mdx).
 
 ## إضافة ترحيل إلى مخطط الإدارة {#adding-a-migration}
 
@@ -59,7 +59,7 @@ description: "المخططان (الإدارة والمعرفة)، وترحيل�
    ```
 
    يعرض `dotnet ef migrations list --no-connect --project <provider project>` ترحيلات موفر دون الحاجة إلى قاعدة بيانات.
-5. **سجّل سجل الترحيلات** (القسم التالي)، وأدرج ملف `migration-history.json` مع الترحيلات في التزام Git.
+5. **سجّل سجل الترحيلات** (القسم التالي)، وأدرج ملف `migration-history.json` مع الترحيلات في إيداع Git.
 6. شغّل اختبارات الترقية (أدناه)، وعلى PostgreSQL أيضًا (`CONTEXTINDEX_TEST_POSTGRES`، راجع [اختبارات](./testing.md#postgresql-tests)).
 
 ### سجل الترحيلات المسجَّل {#the-recorded-migration-history}
@@ -79,7 +79,7 @@ CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 dotnet test --project tests/ContextIndex
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | لا توجد قيمة تجزئة مسجَّلة لأحد الترحيلات بعد. | سجّلها كما هو موضَّح أعلاه، وأدرج الملف في التزام Git. |
+| <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | لا توجد قيمة تجزئة مسجَّلة لأحد الترحيلات بعد. | سجّلها كما هو موضَّح أعلاه، وأدرج الملف في إيداع Git. |
 | <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | عُدّل ترحيل صادر، أو أصبح تحديث EF Core يولّد SQL مختلفًا. | تراجع عن التعديل وأضف ترحيلًا جديدًا. بعد تحديث EF Core، راجع الفرق في SQL قبل إعادة التسجيل. |
 | <span class="ci-msg">The released migration … no longer exists. Released migrations must never be removed.</span> | حُذف ترحيل صادر أو أُعيدت تسميته. | استعِده. |
 
@@ -123,4 +123,4 @@ CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 dotnet test --project tests/ContextIndex
 - [`contextindex migrate`](../cli/migrate.md) و[`contextindex backup`](../cli/backup.md)
 - [الترقية](../installation/upgrading.md)
 - [البنية: التخزين](./architecture.md#storage)
-- [اختبارات](./testing.md)
+- [الاختبارات](./testing.md)
