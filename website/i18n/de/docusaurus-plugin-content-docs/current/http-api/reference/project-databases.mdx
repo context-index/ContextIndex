@@ -1,6 +1,6 @@
 ---
 title: Projektdatenbanken
-description: Die Endpunkte für Projektdatenbanken der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+description: Die Endpunkte für Projektdatenbanken der ContextIndex-HTTP-API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
 toc_max_heading_level: 2
 ---
 
@@ -45,7 +45,7 @@ PostgreSQL: pro Server die Pools dieses Prozesses (Verwaltungsdatenbank, gemeins
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `processes` | query | integer (int32) | nein | `2` | ContextIndex-Prozesse, die sich mit denselben Servern verbinden (Webhosts, CLI-Befehle im Hintergrund, stdio-MCP-Server); jeder hat eigene Pools.<br/>Bereich: 1 bis 1000. |
+| `processes` | Abfrage | Ganzzahl (int32) | nein | `2` | ContextIndex-Prozesse, die sich mit denselben Servern verbinden (Webhosts, CLI-Befehle im Hintergrund, stdio-MCP-Server); jeder hat eigene Pools.<br/>Bereich: 1 bis 1000. |
 
 **Antworten**
 
@@ -112,7 +112,7 @@ postgresql erfordert die gespeicherte PostgreSQL-Verbindung; wenn deren Bereitst
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -165,7 +165,7 @@ Projektdatenbanken (aktiv, nach einer Migration ausser Betrieb genommen, fehlges
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | query | string | nein |  | Nur dieses Projekt (Projekt-ID). Lasse den Parameter weg, um alle Projekte abzurufen, auf die du Zugriff hast. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Lasse den Parameter weg, um alle Projekte abzurufen, auf die du Zugriff hast. |
 
 **Antworten**
 
@@ -201,9 +201,9 @@ Eine ausser Betrieb genommene oder fehlgeschlagene Projektdatenbank dauerhaft en
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | ja |  | ID der Projektdatenbank (id in GET /api/v1/admin/storage/databases). |
-| `confirmProjectName` | query | string | nein |  | Der Name des Projekts, zur Bestätigung der dauerhaften Entfernung erneut eingegeben. |
-| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Projektdatenbank (id in GET /api/v1/admin/storage/databases). |
+| `confirmProjectName` | Abfrage | Zeichenfolge | nein |  | Der Name des Projekts, zur Bestätigung der dauerhaften Entfernung erneut eingegeben. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -240,8 +240,8 @@ Datenbankmigrationen und Jobs zur Neuindizierung (neueste zuerst).
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | query | string | nein |  | Nur dieses Projekt (Projekt-ID). Lasse den Parameter weg, um alle Projekte abzurufen, auf die du Zugriff hast. |
-| `limit` | query | integer (int32) | nein |  | Maximale Anzahl zurückzugebender Einträge.<br/>Bereich: 1 bis zum Serverlimit. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Lasse den Parameter weg, um alle Projekte abzurufen, auf die du Zugriff hast. |
+| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl zurückzugebender Einträge.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
@@ -276,7 +276,7 @@ Fortschritt, Validierungsbericht und Fehler eines Datenbankwechsels.
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | ja |  | ID des Speicherjobs (Datenbankwechsel oder Neuindizierung). |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID des Speicherjobs (Datenbankwechsel oder Neuindizierung). |
 
 **Antworten**
 
@@ -311,7 +311,7 @@ Datenbankanbieter, Zustand, Grösse, letzte Verbindungsprüfung sowie Indizierun
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | path | string | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+| `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
 
 **Antworten**
 
@@ -347,8 +347,8 @@ Die Verbindung zur Datenbank des Projekts jetzt prüfen.
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | path | string | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
-| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -386,8 +386,8 @@ Vor dem Wechsel der Projektdatenbank das Ziel prüfen, Grösse und Dauer schätz
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | path | string | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
-| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -429,16 +429,16 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/change` {#post-manage-projects-projectid-storage-change}
 
-Verschiebe das Projekt als Hintergrundjob in eine neue Datenbank: durch Kopieren (Daten migrieren) oder Neuindizierung (aus den Quellen neu aufbauen).
+Das Projekt als Hintergrundjob in eine neue Datenbank verschieben: kopieren (Daten migrieren) oder neu indizieren (aus den Quellen neu aufbauen).
 
-Erfordert confirmed=true und confirmProjectName muss dem Projektnamen entsprechen. Die ursprüngliche Datenbank bleibt aktiv, bis die neue validiert ist. Die Umschaltung erfolgt atomar, bei Fehlern wird der Vorgang zurückgerollt, und die ursprüngliche Datenbank wird nie automatisch gelöscht.
+Erfordert confirmed=true und einen confirmProjectName, der dem Projektnamen entspricht. Die ursprüngliche Datenbank bleibt aktiv, bis die neue validiert ist. Die Umschaltung erfolgt atomar, bei Fehlern wird der Vorgang zurückgerollt, und die ursprüngliche Datenbank wird nie automatisch gelöscht.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
@@ -489,14 +489,14 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/revert` {#post-manage-projects-projectid-storage-revert}
 
-Kehre zu einer ausser Betrieb genommenen Datenbank des Projekts zurück (oder zur gemeinsam genutzten Datenbank, wenn storageId null ist); ein Indizierungslauf holt die Änderungen nach.
+Zu einer ausser Betrieb genommenen Datenbank des Projekts zurückkehren (oder zur gemeinsamen Datenbank, wenn storageId null ist); ein Indizierungslauf bringt die Daten auf den aktuellen Stand.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
@@ -545,14 +545,14 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` {#post-manage-projects-projectid-storage-purge-shared-copy}
 
-Entferne die Zeilen, die ein Projekt nach dem Wechsel zu einer eigenen Datenbank in der gemeinsam genutzten Datenbank hinterlassen hat.
+Die Zeilen entfernen, die ein Projekt nach dem Wechsel in eine eigene Datenbank in der gemeinsamen Datenbank hinterlassen hat.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
@@ -630,7 +630,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 |---|---|---|---|
 | `managementProvider` | Zeichenfolge | ja |  |
 | `sqlite` | [`SqliteDatabaseView`](#schema-sqlitedatabaseview), null zulässig | nein |  |
-| `servers` | Array aus [`PostgresServerConnections`](#schema-postgresserverconnections) | nein |  |
+| `servers` | Array von [`PostgresServerConnections`](#schema-postgresserverconnections) | nein |  |
 | `postgresProjectDatabases` | Ganzzahl (int32) | nein |  |
 | `postgresMaxOpenDatabases` | Ganzzahl (int32) | nein |  |
 | `postgresMaxPoolSizePerDatabase` | Ganzzahl (int32) | nein |  |
@@ -642,7 +642,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | ja |  |
-| `budgets` | Zuordnung von Zeichenfolge zu [`ConnectionBudget`](#schema-connectionbudget) | ja |  |
+| `budgets` | Zuordnung von Zeichenfolgen zu [`ConnectionBudget`](#schema-connectionbudget) | ja |  |
 
 ### `KnowledgeCounts` {#schema-knowledgecounts}
 
@@ -654,7 +654,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `entities` | Ganzzahl (int64) | nein |  |
 | `relations` | Ganzzahl (int64) | nein |  |
 | `resolvedRelations` | Ganzzahl (int64) | nein |  |
-| `embeddingsByModel` | Zuordnung von Zeichenfolge zu Ganzzahl (int64) | nein |  |
+| `embeddingsByModel` | Zuordnung von Zeichenfolgen zu Ganzzahlen (int64) | nein |  |
 | `contentBytes` | Ganzzahl (int64) | nein |  |
 | `documentFingerprint` | Zeichenfolge | nein |  |
 
@@ -677,7 +677,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `server` | Zeichenfolge | ja |  |
-| `pools` | Array aus [`ConnectionPoolView`](#schema-connectionpoolview) | nein |  |
+| `pools` | Array von [`ConnectionPoolView`](#schema-connectionpoolview) | nein |  |
 | `facts` | [`PostgresServerFacts`](#schema-postgresserverfacts), null zulässig | nein |  |
 | `error` | Zeichenfolge, null zulässig | nein |  |
 | `available` | Ganzzahl (int32), null zulässig | nein |  |
@@ -693,7 +693,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `superuserReservedConnections` | Ganzzahl (int32) | nein |  |
 | `reservedConnections` | Ganzzahl (int32) | nein |  |
 | `clientConnections` | Ganzzahl (int32) | nein |  |
-| `activity` | Array aus [`ServerActivityRow`](#schema-serveractivityrow) | nein |  |
+| `activity` | Array von [`ServerActivityRow`](#schema-serveractivityrow) | nein |  |
 | `version` | Zeichenfolge, null zulässig | nein |  |
 
 ### `ProjectDatabaseView` {#schema-projectdatabaseview}
@@ -790,13 +790,13 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `targetProvider` | Zeichenfolge | ja |  |
 | `method` | Zeichenfolge | ja |  |
 | `canStart` | boolesch | nein |  |
-| `blockers` | Array aus Zeichenfolgen | nein |  |
-| `warnings` | Array aus Zeichenfolgen | nein |  |
+| `blockers` | Array von Zeichenfolgen | nein |  |
+| `warnings` | Array von Zeichenfolgen | nein |  |
 | `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | ja |  |
 | `estimatedBytes` | Ganzzahl (int64) | nein |  |
 | `freeBytes` | Ganzzahl (int64), null zulässig | nein |  |
 | `estimatedSeconds` | Ganzzahl (int32) | nein |  |
-| `embeddingModels` | Array aus Zeichenfolgen | nein |  |
+| `embeddingModels` | Array von Zeichenfolgen | nein |  |
 
 ### `StorageChangeRequest` {#schema-storagechangerequest}
 
@@ -819,7 +819,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 |---|---|---|---|
 | `defaultProvider` | Zeichenfolge | ja |  |
 | `sharedStorageAllowed` | boolesch | ja |  |
-| `providers` | Array aus Zeichenfolgen | ja |  |
+| `providers` | Array von Zeichenfolgen | ja |  |
 
 ### `StorageJobView` {#schema-storagejobview}
 
@@ -878,7 +878,7 @@ Typ: einer der Werte `Sqlite`, `PostgreSql`.
 |---|---|---|---|
 | `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | ja |  |
 | `target` | [`KnowledgeCounts`](#schema-knowledgecounts) | ja |  |
-| `checks` | Array aus [`StorageValidationCheck`](#schema-storagevalidationcheck) | nein |  |
+| `checks` | Array von [`StorageValidationCheck`](#schema-storagevalidationcheck) | nein |  |
 | `passed` | boolesch | nein |  |
 
 {/* END GENERATED API REFERENCE */}

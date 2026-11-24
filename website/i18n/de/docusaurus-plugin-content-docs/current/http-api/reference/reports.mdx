@@ -1,6 +1,6 @@
 ---
 title: Berichte
-description: Die Endpunkte für Berichte der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+description: Die Endpunkte für Berichte der ContextIndex-HTTP-API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
 toc_max_heading_level: 2
 ---
 
@@ -25,14 +25,14 @@ Index- und Nutzungsstatistik für die Projekte des Aufrufers.
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | query | string | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen, um alle Projekte einzubeziehen, auf die du zugreifen kannst. |
-| `days` | query | integer (int32) | nein | `30` | Anzahl der Tage, vom aktuellen Zeitpunkt zurückgerechnet.<br/>Bereich: 1 bis 3660. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen, um alle Projekte einzubeziehen, auf die du zugreifen kannst. |
+| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl der Tage, vom aktuellen Zeitpunkt zurückgerechnet.<br/>Bereich: 1 bis 3660. |
 
 **Antworten**
 
@@ -60,14 +60,14 @@ Zusammenfassender Bericht als HTML.
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | query | string | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen, um alle Projekte einzubeziehen, auf die du zugreifen kannst. |
-| `days` | query | integer (int32) | nein | `30` | Anzahl der Tage, vom aktuellen Zeitpunkt zurückgerechnet.<br/>Bereich: 1 bis 3660. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen, um alle Projekte einzubeziehen, auf die du zugreifen kannst. |
+| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl der Tage, vom aktuellen Zeitpunkt zurückgerechnet.<br/>Bereich: 1 bis 3660. |
 
 **Antworten**
 
@@ -95,14 +95,14 @@ Zusammenfassender Bericht als PDF.
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | query | string | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen, um alle Projekte einzubeziehen, auf die du zugreifen kannst. |
-| `days` | query | integer (int32) | nein | `30` | Anzahl der Tage, vom aktuellen Zeitpunkt zurückgerechnet.<br/>Bereich: 1 bis 3660. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen, um alle Projekte einzubeziehen, auf die du zugreifen kannst. |
+| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl der Tage, vom aktuellen Zeitpunkt zurückgerechnet.<br/>Bereich: 1 bis 3660. |
 
 **Antworten**
 
@@ -131,75 +131,75 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `name` | string | ja |  |
-| `count` | integer (int64) | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `count` | Ganzzahl (int64) | ja |  |
 
 ### `DailyPoint` {#schema-dailypoint}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `day` | string (date) | ja |  |
-| `count` | integer (int64) | ja |  |
-| `averageMs` | number (double) | ja |  |
+| `day` | Zeichenfolge (date) | ja |  |
+| `count` | Ganzzahl (int64) | ja |  |
+| `averageMs` | Zahl (double) | ja |  |
 
 ### `DashboardStatistics` {#schema-dashboardstatistics}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `generatedAt` | string (date-time) | nein |  |
-| `periodDays` | integer (int32) | nein |  |
-| `projectFilter` | string, null zulässig | nein |  |
-| `projects` | integer (int32) | nein |  |
-| `documents` | integer (int64) | nein |  |
-| `markdownDocuments` | integer (int64) | nein |  |
-| `sourceCodeFiles` | integer (int64) | nein |  |
-| `chunks` | integer (int64) | nein |  |
-| `entities` | integer (int64) | nein |  |
-| `relations` | integer (int64) | nein |  |
-| `unresolvedRelations` | integer (int64) | nein |  |
-| `embeddedChunks` | integer (int64) | nein |  |
-| `sections` | integer (int64) | nein |  |
+| `generatedAt` | Zeichenfolge (date-time) | nein |  |
+| `periodDays` | Ganzzahl (int32) | nein |  |
+| `projectFilter` | Zeichenfolge, null zulässig | nein |  |
+| `projects` | Ganzzahl (int32) | nein |  |
+| `documents` | Ganzzahl (int64) | nein |  |
+| `markdownDocuments` | Ganzzahl (int64) | nein |  |
+| `sourceCodeFiles` | Ganzzahl (int64) | nein |  |
+| `chunks` | Ganzzahl (int64) | nein |  |
+| `entities` | Ganzzahl (int64) | nein |  |
+| `relations` | Ganzzahl (int64) | nein |  |
+| `unresolvedRelations` | Ganzzahl (int64) | nein |  |
+| `embeddedChunks` | Ganzzahl (int64) | nein |  |
+| `sections` | Ganzzahl (int64) | nein |  |
 | `documentsByKind` | Array von [`CountItem`](#schema-countitem) | nein |  |
 | `entitiesByKind` | Array von [`CountItem`](#schema-countitem) | nein |  |
 | `relationsByCertainty` | Array von [`CountItem`](#schema-countitem) | nein |  |
 | `embeddingsByModel` | Array von [`CountItem`](#schema-countitem) | nein |  |
 | `perProject` | Array von [`ProjectStatisticsRow`](#schema-projectstatisticsrow) | nein |  |
-| `runsInPeriod` | integer (int32) | nein |  |
-| `failedRunsInPeriod` | integer (int32) | nein |  |
-| `fileErrorsInPeriod` | integer (int32) | nein |  |
+| `runsInPeriod` | Ganzzahl (int32) | nein |  |
+| `failedRunsInPeriod` | Ganzzahl (int32) | nein |  |
+| `fileErrorsInPeriod` | Ganzzahl (int32) | nein |  |
 | `runsByStatus` | Array von [`CountItem`](#schema-countitem) | nein |  |
-| `lastSuccessfulIndex` | string (date-time), null zulässig | nein |  |
-| `searchRequests` | integer (int64) | nein |  |
-| `searchAverageMs` | number (double) | nein |  |
-| `searchP95Ms` | number (double) | nein |  |
-| `mcpRequests` | integer (int64) | nein |  |
+| `lastSuccessfulIndex` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `searchRequests` | Ganzzahl (int64) | nein |  |
+| `searchAverageMs` | Zahl (double) | nein |  |
+| `searchP95Ms` | Zahl (double) | nein |  |
+| `mcpRequests` | Ganzzahl (int64) | nein |  |
 | `mcpByOperation` | Array von [`CountItem`](#schema-countitem) | nein |  |
 | `requestsByChannel` | Array von [`CountItem`](#schema-countitem) | nein |  |
 | `searchesPerDay` | Array von [`DailyPoint`](#schema-dailypoint) | nein |  |
-| `databaseSizeBytes` | integer (int64), null zulässig | nein |  |
-| `storageProvider` | string | nein |  |
-| `storageDescription` | string | nein |  |
+| `databaseSizeBytes` | Ganzzahl (int64), null zulässig | nein |  |
+| `storageProvider` | Zeichenfolge | nein |  |
+| `storageDescription` | Zeichenfolge | nein |  |
 
 ### `ProjectStatisticsRow` {#schema-projectstatisticsrow}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `projectId` | string | ja |  |
-| `name` | string | ja |  |
-| `enabled` | boolean | nein |  |
-| `documents` | integer (int64) | nein |  |
-| `markdownDocuments` | integer (int64) | nein |  |
-| `sourceCodeFiles` | integer (int64) | nein |  |
-| `chunks` | integer (int64) | nein |  |
-| `entities` | integer (int64) | nein |  |
-| `relations` | integer (int64) | nein |  |
-| `unresolvedRelations` | integer (int64) | nein |  |
-| `embeddedChunks` | integer (int64) | nein |  |
-| `embeddingCoverage` | number (double) | nein |  |
-| `contentBytes` | integer (int64) | nein |  |
-| `lastSuccessfulIndex` | string (date-time), null zulässig | nein |  |
-| `lastRunStatus` | string, null zulässig | nein |  |
-| `failedRuns` | integer (int32) | nein |  |
-| `fileErrors` | integer (int32) | nein |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `enabled` | boolesch | nein |  |
+| `documents` | Ganzzahl (int64) | nein |  |
+| `markdownDocuments` | Ganzzahl (int64) | nein |  |
+| `sourceCodeFiles` | Ganzzahl (int64) | nein |  |
+| `chunks` | Ganzzahl (int64) | nein |  |
+| `entities` | Ganzzahl (int64) | nein |  |
+| `relations` | Ganzzahl (int64) | nein |  |
+| `unresolvedRelations` | Ganzzahl (int64) | nein |  |
+| `embeddedChunks` | Ganzzahl (int64) | nein |  |
+| `embeddingCoverage` | Zahl (double) | nein |  |
+| `contentBytes` | Ganzzahl (int64) | nein |  |
+| `lastSuccessfulIndex` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `lastRunStatus` | Zeichenfolge, null zulässig | nein |  |
+| `failedRuns` | Ganzzahl (int32) | nein |  |
+| `fileErrors` | Ganzzahl (int32) | nein |  |
 
 {/* END GENERATED API REFERENCE */}

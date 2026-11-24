@@ -1,6 +1,6 @@
 ---
 title: "contextindex index"
-description: "Projekte über die Befehlszeile indizieren: inkrementelle und vollständige Läufe, die mit der Web-App geteilte Sperre, die Zusammenfassungszeile und Exit-Codes."
+description: "Projekte über die Befehlszeile indizieren: inkrementelle und vollständige Läufe, die mit der Web-App geteilte Sperre, die Zusammenfassungszeile und Exitcodes."
 ---
 
 `contextindex index` indiziert Projekte **in diesem Prozess** mit derselben Indizierungspipeline wie die Web-App: Der Befehl liest die Quellordner,
@@ -35,7 +35,7 @@ Für jedes Projekt:
 
 **Inkrementell** ausgeführte Läufe (Standard) verwenden Inhalts-Hashes und Git-Blob-IDs: Unveränderte Dateien werden übersprungen, umbenannte und gelöschte Dateien werden
 erkannt, und für unveränderten Text werden nie erneut Embeddings erstellt. Ein zweiter Lauf ohne Änderungen meldet daher nur Dateien mit dem Status `unchanged`. Verwende
-`--full`, nachdem du Einstellungen für die Analysatoren geändert hast oder wenn du ein Projekt vollständig neu aufbauen möchtest.
+`--full`, nachdem du Einstellungen für die Analyzer geändert hast oder wenn du ein Projekt vollständig neu aufbauen möchtest.
 
 **Embeddings:** Der Lauf erstellt Embeddings für die neuen Chunks mit dem Embedding-Modell des Projekts, wenn dieses Modell im Datenverzeichnis installiert ist.
 Andernfalls bleiben die Chunks ausstehend (`… chunks embedded, N pending`), und die Stichwortsuche funktioniert bereits; installiere das Modell mit
@@ -48,7 +48,7 @@ Der Zeitplan eines Projekts (*Manuell*, *Intervall*, *Überwachen*) spielt hier 
 **Ctrl+C** bricht das aktuelle Projekt sauber ab: Der Lauf wird als `Cancelled` aufgezeichnet, und der nächste Lauf setzt die Indizierung inkrementell fort. Die
 verbleibenden Projekte desselben Aufrufs werden weiterhin gestartet; drücke für jedes erneut Ctrl+C oder beende den Prozess.
 
-## Exit-Codes {#exit-codes}
+## Exitcodes {#exit-codes}
 
 | Code | Wann |
 |---|---|
@@ -101,4 +101,4 @@ Der erste Lauf eines grossen Repositorys ist durch die CPU-Leistung begrenzt. We
 - [contextindex projects](./projects.md): die zu indizierenden Projekte erstellen.
 - [contextindex models](./models.md): das Embedding-Modell für die semantische Suche.
 - [Indizierungsjobs](../user-guide/indexing-jobs.mdx) und [Projekte](../user-guide/projects.mdx) im Benutzerhandbuch.
-- [CLI-Referenz](./index.md): Konfiguration, Datenverzeichnis, Exit-Codes.
+- [CLI-Referenz](./index.md): Konfiguration, Datenverzeichnis, Exitcodes.

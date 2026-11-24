@@ -1,6 +1,6 @@
 ---
 title: "Konzepte und Glossar"
-description: "Projekte, Quellordner, Indizierungsläufe, Chunks, Embeddings, Entitäten, Beziehungen und ihre Gewissheit, Verwaltungs- und Wissensdatenbanken, die Modi Local und Central, MCP: Was die einzelnen Begriffe in ContextIndex bedeuten."
+description: "Projekte, Quellordner, Indizierungsläufe, Chunks, Embeddings, Entitäten, Beziehungen und ihre Sicherheit, Verwaltungs- und Wissensdatenbanken, Local- und Central-Modus, MCP: Was die einzelnen Begriffe in ContextIndex bedeuten."
 ---
 
 Diese Seite erklärt die Begriffe, die überall in ContextIndex und in dieser Dokumentation verwendet werden. Lies den ersten Abschnitt einmal durch; nutze das
@@ -96,9 +96,9 @@ und nach dem Herunterladen eines Embedding-Modells.
 **Diagnosemeldung.** Eine Meldung eines Indizierungslaufs zu einer Datei, einem Ordner oder einer Phase, mit einem Schweregrad (Information, Warnung, Fehler). Angezeigt unter
 Überwachung → Indizierungsjobs.
 
-**Analysator.** Der Bestandteil, der eine bestimmte Dateiart versteht: Roslyn für C#, ein T-SQL- und DDL-Parser für SQL, ein Dart-Parser, Parser für Markdown,
-Mermaid und HTML-/SVG-Diagramme, ein Strukturanalysator für 25+ weitere Sprachen und ein Analysator für Konfigurationsdateien, der
-Schlüsselpfade berücksichtigt. Plugins können Analysatoren hinzufügen.
+**Analyzer.** Der Bestandteil, der eine bestimmte Dateiart versteht: Roslyn für C#, ein T-SQL- und DDL-Parser für SQL, ein Dart-Parser, Parser für Markdown,
+Mermaid und HTML-/SVG-Diagramme, ein struktureller Analyzer für 25+ weitere Sprachen und ein Analyzer für Konfigurationsdateien, der
+Schlüsselpfade berücksichtigt. Plugins können Analyzer hinzufügen.
 
 ## Dokumente, Chunks und Embeddings {#documents-chunks-and-embeddings}
 
@@ -129,14 +129,14 @@ findet sie; die semantische Suche erst, wenn ihre Embeddings berechnet wurden.
 
 ## Entitäten, Beziehungen und Belege {#entities-relationships-and-evidence}
 
-**Entität.** Etwas, das die Analysatoren erkannt haben: eine Anwendung, ein Dienst, eine Funktion, eine Klasse, eine Methode, ein Endpunkt, eine Tabelle, eine
+**Entität.** Etwas, das die Analyzer erkannt haben: eine Anwendung, ein Dienst, eine Funktion, eine Klasse, eine Methode, ein Endpunkt, eine Tabelle, eine
 Spalte, ein Schlüssel, ein Index, ein Trigger, eine Prozedur, eine Datei. Entitäten haben einen Schlüssel wie `table:sales.orders`.
 
 **Beziehung.** Eine gerichtete Verbindung zwischen zwei Entitäten: ein Aufruf, eine Vererbung, ein Import, eine Referenz, ein Fremdschlüssel, ein
 Trigger auf einer Tabelle, ein Dokumentationslink. Jede Beziehung enthält ihre **Belege** (die Datei und die Zeilen, in denen sie gefunden wurde) und eine
-**Gewissheit**:
+**Sicherheit**:
 
-| Gewissheit | Bedeutung | Standardmässig angezeigt |
+| Sicherheit | Bedeutung | Standardmässig angezeigt |
 |---|---|---|
 | **verifiziert** | Durch einen Parser oder Compiler anhand eines Quellartefakts nachgewiesen (eine DDL-Einschränkung, ein aufgelöstes C#-Symbol). | ja |
 | **dokumentiert** | Explizit in der Dokumentation angegeben (strukturierte Tabellen, Diagramme, Frontmatter, Links). | ja |
@@ -173,11 +173,11 @@ Sicherungen. Siehe [Das Datenverzeichnis](../administration/data-directory).
 
 ## Bereitstellung {#deployment}
 
-**Modus Local** (Standard). Eine persönliche Installation: Der Webhost lauscht nur auf `127.0.0.1:5184`, akzeptiert nur die Hostnamen
+**Local-Modus** (Standard). Eine persönliche Installation: Der Webhost lauscht nur auf `127.0.0.1:5184`, akzeptiert nur die Hostnamen
 `localhost`, `127.0.0.1` und `[::1]`, und jeder lokale Ordner kann indiziert werden.
 
-**Modus Central.** Ein Teamserver: HTTPS hinter einem Reverse Proxy (sichere Cookies, HSTS, weitergeleitete Header von vertrauenswürdigen Proxys); nur
-Ordner unter den konfigurierten Quellstammverzeichnissen (`ContextIndex:AllowedSourceRoots`) können indiziert werden. Siehe [Bereitstellungsmodi](../administration/deployment-modes).
+**Central-Modus.** Ein Teamserver: HTTPS hinter einem Reverse Proxy (sichere Cookies, HSTS, weitergeleitete Header von vertrauenswürdigen Proxys); nur
+Ordner unter den konfigurierten Quell-Stammordnern (`ContextIndex:AllowedSourceRoots`) können indiziert werden. Siehe [Betriebsmodi](../administration/deployment-modes).
 
 **Einrichtungs-Token.** Ein einmaliger Code, der auf der Konsole und im Protokoll des Servers ausgegeben wird, solange kein Benutzer existiert, und 30 Minuten gültig ist. Jede
 Ersteinrichtung benötigt ihn, auch auf demselben Rechner, damit nur jemand mit Zugriff auf den Server den ersten Administrator erstellen kann.
@@ -199,13 +199,13 @@ Sperrdatei pro Projekt stellt sicher, dass jeweils nur einer von beiden ein Proj
 **Projektberechtigung** (Freigabe). Lese- oder Verwaltungszugriff auf ein Projekt (oder `*` für alle Projekte) für einen Benutzer, eine Rolle oder eine Gruppe des
 Identitätsanbieters.
 
-**API-Schlüssel.** Ein schreibgeschützter Schlüssel (`cix_…`) für die HTTP API und Remote-MCP, der einem Benutzer gehört und auf dessen Projekte beschränkt ist. Widerrufbar.
+**API-Schlüssel.** Ein schreibgeschützter Schlüssel (`cix_…`) für die HTTP-API und Remote-MCP, der einem Benutzer gehört und auf dessen Projekte beschränkt ist. Widerrufbar.
 
 **Single Sign-on (OIDC).** Anmeldung über den Identitätsanbieter des Unternehmens mit OpenID Connect, zusätzlich zu den lokalen Konten.
 
 ## KI {#ai}
 
-**MCP (Model Context Protocol).** Die Standardschnittstelle, über die Programmieragenten Tools aufrufen. ContextIndex bietet 16 schreibgeschützte Tools,
+**MCP (Model Context Protocol).** Die Standardschnittstelle, über die Coding-Agenten Tools aufrufen. ContextIndex bietet 16 schreibgeschützte Tools,
 lokal über **stdio** (`contextindex mcp`, vom Agenten gestartet) und remote über **Streamable HTTP** unter `/mcp` (API-Schlüssel oder OAuth).
 
 **KI-Chat.** Optional, standardmässig ausgeschaltet. Ein lokales Sprachmodell beantwortet Fragen zu deinen Projekten anhand der Belege, die
@@ -220,11 +220,11 @@ Granite) heruntergeladen und von **llama.cpp** innerhalb von ContextIndex ausgef
 
 | Begriff | Kurzdefinition | Abschnitt |
 |---|---|---|
-| Analysator | Versteht eine Dateiart und extrahiert Chunks und Entitäten | [Indizierung](#indexing) |
-| API-Schlüssel | Schreibgeschützter `cix_…`-Schlüssel für die API und Remote-MCP | [Benutzer und Zugriff](#users-and-access) |
+| Analyzer | Versteht eine Dateiart und extrahiert Chunks und Entitäten | [Indizierung](#indexing) |
+| API-Schlüssel | Schreibgeschützter `cix_…`-Schlüssel für die API und Remote-MCP | [Benutzer & Zugriff](#users-and-access) |
 | Freigegeben (Wissensbereich) | Geprüfte, zentrale Inhalte eines Ordners | [Projekte und Quellen](#projects-and-sources) |
-| Modus Central | Teamserver-Modus hinter HTTPS | [Bereitstellung](#deployment) |
-| Gewissheit | verifiziert, dokumentiert, abgeleitet, unbekannt | [Entitäten, Beziehungen und Belege](#entities-relationships-and-evidence) |
+| Central-Modus | Teamserver-Modus hinter HTTPS | [Bereitstellung](#deployment) |
+| Sicherheit | verifiziert, dokumentiert, abgeleitet, unbekannt | [Entitäten, Beziehungen und Belege](#entities-relationships-and-evidence) |
 | Chunk | Durchsuchbarer, zitierbarer Abschnitt eines Dokuments | [Dokumente, Chunks und Embeddings](#documents-chunks-and-embeddings) |
 | Datenverzeichnis | Lokaler Ordner mit Datenbanken, Schlüsseln und Modellen | [Datenbanken und Speicherung](#databases-and-storage) |
 | Diagnosemeldung | Meldung eines Indizierungslaufs | [Indizierung](#indexing) |
@@ -239,9 +239,9 @@ Granite) heruntergeladen und von **llama.cpp** innerhalb von ContextIndex ausgef
 | Indizierungslauf | Ein Durchlauf durch die Ordner eines Projekts | [Indizierung](#indexing) |
 | Schlüsselbund | Schlüssel in `keys/`, die Geheimnisse und Cookies verschlüsseln | [Datenbanken und Speicherung](#databases-and-storage) |
 | Wissensdatenbank | Eigene Datenbank eines Projekts | [Datenbanken und Speicherung](#databases-and-storage) |
-| Modus Local | Persönlicher Modus, nur Loopback | [Bereitstellung](#deployment) |
+| Local-Modus | Persönlicher Modus, nur Loopback | [Bereitstellung](#deployment) |
 | Verwaltungsdatenbank | Benutzer, Einstellungen, Projekte, Läufe | [Datenbanken und Speicherung](#databases-and-storage) |
-| MCP | Tool-Schnittstelle für Programmieragenten | [KI](#ai) |
+| MCP | Tool-Schnittstelle für Coding-Agenten | [KI](#ai) |
 | pgvector | PostgreSQL-Erweiterung für Vektoren | [Datenbanken und Speicherung](#databases-and-storage) |
 | Projekt | Einheit für Indizierung, Berechtigungen und Suche | [Projekte und Quellen](#projects-and-sources) |
 | Projektverknüpfung | Dokumentierte Abhängigkeit zwischen Projekten | [Projekte und Quellen](#projects-and-sources) |
@@ -252,9 +252,9 @@ Granite) heruntergeladen und von **llama.cpp** innerhalb von ContextIndex ausgef
 | Quellordner | Ein Ordner oder Repository eines Projekts | [Projekte und Quellen](#projects-and-sources) |
 | Teilprojekt | Ein Projekt, das in einem Build-Manifest gefunden wird | [Projekte und Quellen](#projects-and-sources) |
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Was ist ContextIndex?](./what-is-contextindex)
 - [Projekte](../user-guide/projects) und [Suche](../user-guide/search)
-- [Bereitstellungsmodi](../administration/deployment-modes)
+- [Betriebsmodi](../administration/deployment-modes)
 - [Das Datenverzeichnis](../administration/data-directory)

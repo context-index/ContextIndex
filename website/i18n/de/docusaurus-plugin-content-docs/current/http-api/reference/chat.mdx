@@ -1,6 +1,6 @@
 ---
 title: Chat
-description: Die Chat-Endpunkte der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+description: Die Chat-Endpunkte der ContextIndex-HTTP-API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
 toc_max_heading_level: 2
 ---
 
@@ -26,7 +26,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | Lösche eine Unterhaltung mit allen ihren Nachrichten. | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | Stelle eine Frage (oder ersetze mit regenerate=true die letzte Antwort); die Antwort wird als Server-Sent Events gestreamt (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Stoppe die Antwort, die gerade generiert wird (die Teilantwort wird mit dem Status stopped gespeichert). | Sitzung |
-| [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Markiere die Unterhaltung als gesehen: Ihre letzte Antwort gilt nicht mehr als ungesehen (die Unterhaltungsliste und der Chat-Indikator werden entsprechend aktualisiert). | Sitzung |
+| [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Markiere die Unterhaltung als gesehen: Deren letzte Antwort gilt nicht mehr als ungesehen (die Unterhaltungsliste und der Chat-Indikator werden entsprechend aktualisiert). | Sitzung |
 | [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | Die Gedächtnisnotizen der Unterhaltung (Markdown) und ob sie dem Modell übergeben werden. | Sitzung |
 | [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | Schalte das Gedächtnis der Unterhaltung ein oder aus und/oder ersetze seinen Markdown-Inhalt (ein leerer Text leert es). Werte, die wie Geheimnisse aussehen, werden vor dem Speichern ersetzt (redacted=true in der Antwort); höchstens 20,000 Zeichen. | Sitzung |
 | [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | Exportiere das Gedächtnis der Unterhaltung als Markdown-Datei. | Sitzung |
@@ -139,7 +139,7 @@ Erstelle eine Unterhaltung mit einem Geltungsbereich (project: ein Projekt, proj
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -193,7 +193,7 @@ Lösche alle Unterhaltungen des Aufrufers.
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -229,7 +229,7 @@ Eine Unterhaltung mit ihren Nachrichten, Belegen und validierten Quellenangaben.
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | ja |  | ID der Unterhaltung. |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Unterhaltung. |
 
 **Antworten**
 
@@ -264,8 +264,8 @@ Benenne eine Unterhaltung um oder ändere ihr Modell, ihren Geltungsbereich, ihr
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | ja |  | ID der Unterhaltung. |
-| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Unterhaltung. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -318,8 +318,8 @@ Lösche eine Unterhaltung mit allen ihren Nachrichten.
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | ja |  | ID der Unterhaltung. |
-| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Unterhaltung. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -352,14 +352,14 @@ Jedes SSE-Ereignis enthält ein JSON-Objekt vom Typ ChatStreamEvent. Die Frage w
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
-| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Unterhaltung. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -384,7 +384,7 @@ Beispiel (Eine Frage stellen):
 | `200` | OK | `text/event-stream`: [`ChatStreamEvent`](#schema-chatstreamevent) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -410,14 +410,14 @@ Stoppe die Antwort, die gerade generiert wird (die Teilantwort wird mit dem Stat
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
-| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Unterhaltung. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -426,7 +426,7 @@ Stoppe die Antwort, die gerade generiert wird (die Teilantwort wird mit dem Stat
 | `204` | Kein Inhalt | Kein Antwortinhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -442,21 +442,21 @@ curl -X POST \
 
 ## `POST /api/v1/chat/conversations/{id}/viewed` {#post-chat-conversations-id-viewed}
 
-Markiere die Unterhaltung als gesehen: Ihre letzte Antwort gilt nicht mehr als ungesehen (die Unterhaltungsliste und der Chat-Badge werden entsprechend aktualisiert).
+Markiere die Unterhaltung als gesehen: Deren letzte Antwort gilt nicht mehr als ungesehen (die Unterhaltungsliste und der Chat-Indikator werden entsprechend aktualisiert).
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
-| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Unterhaltung. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -465,7 +465,7 @@ Markiere die Unterhaltung als gesehen: Ihre letzte Antwort gilt nicht mehr als u
 | `204` | Kein Inhalt | Kein Antwortinhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
@@ -480,19 +480,19 @@ curl -X POST \
 
 ## `GET /api/v1/chat/conversations/{id}/memory` {#get-chat-conversations-id-memory}
 
-Die Gedächtnisnotizen der Unterhaltung (Markdown) und die Angabe, ob diese an das Modell weitergegeben werden.
+Die Gedächtnisnotizen der Unterhaltung (Markdown) und ob sie dem Modell übergeben werden.
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Unterhaltung. |
 
 **Antworten**
 
@@ -501,7 +501,7 @@ Die Gedächtnisnotizen der Unterhaltung (Markdown) und die Angabe, ob diese an d
 | `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
@@ -514,21 +514,21 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/chat/conversations/{id}/memory` {#put-chat-conversations-id-memory}
 
-Schalte das Gedächtnis der Unterhaltung ein oder aus und/oder ersetze seinen Markdown-Inhalt (ein leerer Text löscht den Inhalt). Werte, die wie Geheimnisse aussehen, werden vor dem Speichern ersetzt (redacted=true in der Antwort); höchstens 20,000 Zeichen.
+Schalte das Gedächtnis der Unterhaltung ein oder aus und/oder ersetze seinen Markdown-Inhalt (ein leerer Text leert es). Werte, die wie Geheimnisse aussehen, werden vor dem Speichern ersetzt (redacted=true in der Antwort); höchstens 20,000 Zeichen.
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
-| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Unterhaltung. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -552,7 +552,7 @@ Beispiel (Das Gedächtnis ersetzen):
 | `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -576,13 +576,13 @@ Exportiere das Gedächtnis der Unterhaltung als Markdown-Datei.
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Unterhaltung. |
 
 **Antworten**
 
@@ -591,7 +591,7 @@ Exportiere das Gedächtnis der Unterhaltung als Markdown-Datei.
 | `200` | OK | `text/markdown`: string |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
@@ -604,22 +604,22 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal` {#post-chat-conversations-id-messages-messageid-memory-proposal}
 
-Übernimm die Notiz, die eine Antwort für das Gedächtnis vorschlägt (nach einer Frage wie „merke dir, dass ...“): Die Notiz wird angehängt und das Gedächtnis eingeschaltet.
+Übernimm die Notiz, die eine Antwort für das Gedächtnis vorschlägt (nach einer Frage wie „Merke dir, dass ...“): Die Notiz wird angehängt und das Gedächtnis eingeschaltet.
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
-| `messageId` | Pfad | integer (int64) | ja |  | ID der Nachricht (der Antwort) innerhalb der Unterhaltung.<br/>Bereich: 1 bis zum Serverlimit. |
-| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Unterhaltung. |
+| `messageId` | Pfad | Ganzzahl (int64) | ja |  | ID der Nachricht (der Antwort) innerhalb der Unterhaltung.<br/>Bereich: 1 bis zum Serverlimit. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -628,7 +628,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 | `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
@@ -650,15 +650,15 @@ Verwirf eine vorgeschlagene Gedächtnisnotiz (es wird nichts gespeichert).
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
-| `messageId` | Pfad | integer (int64) | ja |  | ID der Nachricht (der Antwort) innerhalb der Unterhaltung.<br/>Bereich: 1 bis zum Serverlimit. |
-| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Unterhaltung. |
+| `messageId` | Pfad | Ganzzahl (int64) | ja |  | ID der Nachricht (der Antwort) innerhalb der Unterhaltung.<br/>Bereich: 1 bis zum Serverlimit. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -667,7 +667,7 @@ Verwirf eine vorgeschlagene Gedächtnisnotiz (es wird nichts gespeichert).
 | `204` | Kein Inhalt | Kein Antwortinhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
@@ -682,22 +682,22 @@ curl -X DELETE \
 
 ## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent` {#post-chat-conversations-id-messages-messageid-consent}
 
-Erlaube (allow=true; projectIds: einige der aufgeführten Projekte, null oder leer = alle lesbaren Projekte; once=true: nur für diese Antwort, wird nicht gespeichert) oder lehne eine offene Zugriffsanfrage ab („consent-required“). Beim Erlauben werden die Berechtigungen erneut geprüft und die Unterhaltung mit diesem Geltungsbereich auf „Meine Projekte“ umgestellt (bei einmaliger Erlaubnis bleibt der Geltungsbereich der Unterhaltung unverändert); lasse die Frage anschliessend mit consentMessageId über POST .../messages erneut beantworten.
+Erlaube eine offene Zugriffsanfrage (allow=true; projectIds: einige der aufgeführten Projekte, null oder leer = alle lesbaren Projekte; once=true: nur für diese Antwort, wird nicht gespeichert) oder lehne sie ab („consent-required“). Beim Erlauben werden die Berechtigungen erneut geprüft und die Unterhaltung mit diesem Geltungsbereich auf „Meine Projekte“ umgestellt (bei einmaligem Erlauben bleibt der Geltungsbereich der Unterhaltung unverändert); lass die Frage anschliessend erneut beantworten, mit consentMessageId bei POST .../messages.
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
-| `messageId` | Pfad | integer (int64) | ja |  | ID der Nachricht (der Antwort) innerhalb der Unterhaltung.<br/>Bereich: 1 bis zum Serverlimit. |
-| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Unterhaltung. |
+| `messageId` | Pfad | Ganzzahl (int64) | ja |  | ID der Nachricht (der Antwort) innerhalb der Unterhaltung.<br/>Bereich: 1 bis zum Serverlimit. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -725,7 +725,7 @@ Beispiel (Das Durchsuchen zweier Projekte erlauben):
 | `200` | OK | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
@@ -742,24 +742,24 @@ curl -X POST \
 
 ## `PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback` {#put-chat-conversations-id-messages-messageid-feedback}
 
-Bewerte eine Antwort als hilfreich ('up') oder nicht hilfreich ('down'); ein leerer Wert entfernt die Bewertung.
+Bewerte eine Antwort als hilfreich („up“) oder nicht hilfreich („down“); ein leerer Wert entfernt die Bewertung.
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standard | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
-| `messageId` | Pfad | integer (int64) | ja |  | ID der Nachricht (der Antwort) innerhalb der Unterhaltung.<br/>Bereich: 1 bis zum Serverlimit. |
-| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Unterhaltung. |
+| `messageId` | Pfad | Ganzzahl (int64) | ja |  | ID der Nachricht (der Antwort) innerhalb der Unterhaltung.<br/>Bereich: 1 bis zum Serverlimit. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
-**Anfragetext** (erforderlich)
+**Anfrageinhalt** (erforderlich)
 
 | Inhaltstyp | Schema |
 |---|---|
@@ -775,11 +775,11 @@ Beispiel (Hilfreich):
 
 **Antworten**
 
-| Status | Bedeutung | Antworttext |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`ChatMessageView`](#schema-chatmessageview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -797,21 +797,21 @@ curl -X PUT \
 
 ## `GET /api/v1/chat/memory` {#get-chat-memory}
 
-Das Gedächtnis des aufrufenden Benutzers für alle Unterhaltungen (wird nur verwendet, solange ein Administrator das Benutzergedächtnis zulässt).
+Das Gedächtnis des Aufrufers für alle Unterhaltungen (wird nur verwendet, solange ein Administrator das Benutzergedächtnis erlaubt).
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
-| Status | Bedeutung | Antworttext |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -825,22 +825,22 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/chat/memory` {#put-chat-memory}
 
-Aktiviere oder deaktiviere das Gedächtnis des aufrufenden Benutzers für alle Unterhaltungen und/oder ersetze dessen Markdown-Inhalt (geschwärzt, höchstens 20,000 Zeichen).
+Schalte das Gedächtnis des Aufrufers für alle Unterhaltungen ein oder aus und/oder ersetze seinen Markdown-Inhalt (geschwärzt, höchstens 20,000 Zeichen).
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standard | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
-**Anfragetext** (erforderlich)
+**Anfrageinhalt** (erforderlich)
 
 | Inhaltstyp | Schema |
 |---|---|
@@ -857,11 +857,11 @@ Beispiel (Gedächtnis ersetzen):
 
 **Antworten**
 
-| Status | Bedeutung | Antworttext |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -880,21 +880,21 @@ curl -X PUT \
 
 ## `GET /api/v1/chat/memory.md` {#get-chat-memory-md}
 
-Exportiere das Gedächtnis des aufrufenden Benutzers für alle Unterhaltungen als Markdown-Datei.
+Exportiere das Gedächtnis des Aufrufers für alle Unterhaltungen als Markdown-Datei.
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
-| Status | Bedeutung | Antworttext |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `text/markdown`: string |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -908,30 +908,30 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/chat/usage` {#get-chat-usage}
 
-Die eigene Chat-Nutzung des aufrufenden Benutzers (Unterhaltungen, Fragen, Token, Token pro Sekunde, Latenz, Fehler, Bewertungen, Tool-Aufrufe, Websuchen) pro Modell und Tag.
+Die eigene Chat-Nutzung des Aufrufers (Unterhaltungen, Fragen, Token, Token pro Sekunde, Latenz, Fehler, Bewertungen, Tool-Aufrufe, Websuchen) pro Modell und Tag.
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standard | Beschreibung |
 |---|---|---|---|---|---|
-| `range` | Abfrage | string | nein | `30d` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Übliche Werte:<br/>- `1h`: Letzte Stunde<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `365d`: Letztes Jahr |
-| `model` | Abfrage | string | nein |  | Nur dieses Chat-Modell (Modell-ID). |
-| `from` | Abfrage | string (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | string (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `range` | Abfrage | Zeichenfolge | nein | `30d` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Übliche Werte:<br/>- `1h`: Letzte Stunde<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `365d`: Letztes Jahr |
+| `model` | Abfrage | Zeichenfolge | nein |  | Nur dieses Chat-Modell (Modell-ID). |
+| `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
 
 **Antworten**
 
-| Status | Bedeutung | Antworttext |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`ChatUsageReport`](#schema-chatusagereport) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -945,30 +945,30 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/chat/usage.csv` {#get-chat-usage-csv}
 
-Die eigene Chat-Nutzung des aufrufenden Benutzers pro Tag und Modell als CSV (ohne Frage- oder Antworttext).
+Die eigene Chat-Nutzung des Aufrufers pro Tag und Modell als CSV (ohne Frage- oder Antworttexte).
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standard | Beschreibung |
 |---|---|---|---|---|---|
-| `range` | Abfrage | string | nein | `30d` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Übliche Werte:<br/>- `1h`: Letzte Stunde<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `365d`: Letztes Jahr |
-| `model` | Abfrage | string | nein |  | Nur dieses Chat-Modell (Modell-ID). |
-| `from` | Abfrage | string (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | string (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `range` | Abfrage | Zeichenfolge | nein | `30d` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Übliche Werte:<br/>- `1h`: Letzte Stunde<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `365d`: Letztes Jahr |
+| `model` | Abfrage | Zeichenfolge | nein |  | Nur dieses Chat-Modell (Modell-ID). |
+| `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
 
 **Antworten**
 
-| Status | Bedeutung | Antworttext |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `text/csv`: string |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |

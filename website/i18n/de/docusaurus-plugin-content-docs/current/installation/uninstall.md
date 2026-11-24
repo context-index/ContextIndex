@@ -10,7 +10,7 @@ hat sie lediglich gelesen.
 
 :::tip[Erstelle zuerst ein Backup, falls du später zurückkehren möchtest]
 
-`contextindex backup` sichert die Benutzer, Einstellungen, Projekte und den Schlüsselbund. Siehe [Backup und Wiederherstellung](./backup-and-restore).
+`contextindex backup` sichert die Benutzer, Einstellungen, Projekte und den Schlüsselbund. Siehe [Sicherung und Wiederherstellung](./backup-and-restore).
 
 :::
 
@@ -70,10 +70,10 @@ sowie den Schlüsselbund, mit dem sie entschlüsselt werden. Backups an anderen 
 |---|---|---|
 | `contextindex.db` (+ `-wal`, `-shm`) | Verwaltungsdatenbank (SQLite) | klein bis mittel |
 | `projects/` | SQLite-Projektdatenbanken und ihre vor Upgrades erstellten Kopien | der grösste Teil: bis zu mehreren GB pro grossem Projekt |
-| `models/`, `chat-models/` | Embedding-Modelle (jeweils 135 MB bis 2.4 GB) und Chatmodelle (jeweils 0.5 bis 4.7 GB) | gross |
+| `models/`, `chat-models/` | Embedding-Modelle (jeweils 135 MB bis 2.4 GB) und Chat-Modelle (jeweils 0.5 bis 4.7 GB) | gross |
 | `backups/` | Backups von `contextindex backup` und vor Upgrades erstellte Backups | jeweils eine Kopie der Datenbanken |
 | `keys/`, `database.json` | Schlüsselbund und Datenbankauswahl | sehr klein |
-| `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Spiegelungen entfernter Repositorys, Plugins, Berichte, heruntergeladene Update-Archive, Zertifikate, Sperrdateien | unterschiedlich |
+| `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Spiegel entfernter Repositorys, Plugins, Berichte, heruntergeladene Update-Archive, Zertifikate, Sperrdateien | unterschiedlich |
 
 Einige Speicherorte können ausserhalb des Datenverzeichnisses konfiguriert sein; prüfe deine Konfiguration auf `ContextIndex:Chat:ModelsDirectory`,
 `ContextIndex:Storage:SqliteDirectory`, `ContextIndex:Database:Migrations:BackupDirectory`, `ContextIndex:Updates:DownloadDirectory` und
@@ -133,7 +133,7 @@ Ohne diese Option behält `down` die Volumes, und ein späteres `up` setzt mit d
 | API-Schlüssel und OAuth-Token, die du Agenten auf anderen Rechnern gegeben hast | Deren Konfiguration | Entferne sie; nach dem Entfernen des Servers funktionieren sie ohnehin nicht mehr. |
 | Protokolle | Die Konsole, das systemd-Journal, `~/Library/Logs/ContextIndex.log` (falls du dies konfiguriert hast), das Docker-Protokoll | Lösche die Protokolldatei, falls du eine erstellt hast. |
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
-- [Backup und Wiederherstellung](./backup-and-restore)
+- [Sicherung und Wiederherstellung](./backup-and-restore)
 - [Das Datenverzeichnis](../administration/data-directory)

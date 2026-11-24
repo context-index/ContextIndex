@@ -35,7 +35,7 @@ fehlt dann der Link <span class="ci-ui">Passwort vergessen?</span>. Eine der fol
 | <span class="ci-ui">Zurücksetzen des Passworts per E-Mail</span> ist ausgeschaltet. | Aktiviere die Option im selben Abschnitt. |
 | Mit den aktuellen Einstellungen wurde keine Testnachricht gesendet, oder eine Einstellung oder das SMTP-Passwort wurde seitdem geändert. | <span class="ci-ui">Test-E-Mail senden</span>. |
 | Der letzte Test ist fehlgeschlagen. | Korrigiere die Einstellungen und teste erneut. |
-| Es ist keine öffentliche Adresse für den Link bekannt (Modus Central). | Lege `ContextIndex:PublicBaseUrl` oder die <span class="ci-ui">Öffentliche Adresse von ContextIndex</span> unter Benachrichtigungen → Allgemein fest. |
+| Es ist keine öffentliche Adresse für den Link bekannt (Central-Modus). | Lege `ContextIndex:PublicBaseUrl` oder die <span class="ci-ui">Öffentliche Adresse von ContextIndex</span> unter Benachrichtigungen → Allgemein fest. |
 
 Wiederherstellungscodes, das Zurücksetzen durch Administratoren und die Befehlszeile funktionieren unabhängig davon ([Passwortwiederherstellung](./password-recovery)).
 
@@ -113,7 +113,7 @@ Die Spalten <span class="ci-ui">Benutzername</span>, <span class="ci-ui">Anzeige
 |---|---|---|
 | <span class="ci-ui">Aktiv</span> | Das Konto kann sich anmelden. | |
 | <span class="ci-ui">Deaktiviert</span> | Ein Administrator hat das Konto deaktiviert. Es kann sich nicht anmelden, seine API-Schlüssel funktionieren nicht mehr, und eine offene Sitzung endet bei der nächsten Prüfung (innerhalb einer Minute). | <span class="ci-ui">Bearbeiten</span> → <span class="ci-ui">Aktiviert</span>. |
-| <span class="ci-ui">Gesperrt</span> | 5 falsche Passworteingaben in Folge; das Konto ist für 15 Minuten gesperrt. Im Modus Local führen Anmeldungen vom selben Rechner nie zu einer Kontosperre. | Warte 15 Minuten oder wähle <span class="ci-ui">Entsperren</span> ([unten](#unlock-an-account)). Auf dem Server bewirkt [`contextindex unlock <user>`](../cli/users) dasselbe (`contextindex reset-password` entsperrt das Konto ebenfalls). Das Zurücksetzen des Passworts auf dieser Seite hebt die Sperre ebenfalls auf und setzt den Zähler für fehlgeschlagene Anmeldungen zurück. |
+| <span class="ci-ui">Gesperrt</span> | 5 falsche Passworteingaben in Folge; das Konto ist für 15 Minuten gesperrt. Im Local-Modus führen Anmeldungen vom selben Rechner nie zu einer Kontosperre. | Warte 15 Minuten oder wähle <span class="ci-ui">Entsperren</span> ([unten](#unlock-an-account)). Auf dem Server bewirkt [`contextindex unlock <user>`](../cli/users) dasselbe (`contextindex reset-password` entsperrt das Konto ebenfalls). Das Zurücksetzen des Passworts auf dieser Seite hebt die Sperre ebenfalls auf und setzt den Zähler für fehlgeschlagene Anmeldungen zurück. |
 
 ## Ein Konto entsperren {#unlock-an-account}
 
@@ -164,7 +164,7 @@ Ein neuer Benutzer sieht kein Projekt, bis du eine [Projektberechtigung](#projec
 
 1. <span class="ci-ui">Benutzername</span>: schreibgeschützt.
 2. <span class="ci-ui">Rolle</span>: gilt sofort; offene Sitzungen des Benutzers werden bei der nächsten Prüfung abgemeldet.
-3. <span class="ci-ui">Aktiviert</span>: Ausgeschaltet deaktiviert den Schalter das Konto (Status <span class="ci-ui">Deaktiviert</span>).
+3. <span class="ci-ui">Aktiviert</span>: Ist der Schalter ausgeschaltet, ist das Konto deaktiviert (Status <span class="ci-ui">Deaktiviert</span>).
 
 <span class="ci-ui">Anzeigename</span> und <span class="ci-ui">E-Mail</span> können ebenfalls geändert werden. Das Speichern wird bestätigt mit
 <span class="ci-ui">Benutzer … aktualisiert.</span>
@@ -254,7 +254,7 @@ Um eine Stufe herabzusetzen, gewähre demselben Berechtigten dasselbe Projekt er
 - **Die Rolle begrenzt jede Freigabe** ([unten](#the-role-caps-every-grant)): Maintainer verwalten die Projekte, für die sie eine Verwalten-Freigabe haben;
   für einen Leser zählt jede Verwalten-Freigabe als Lesen.
 
-Dieselbe Regel gilt bei der Zugriffsprüfung, die die Weboberfläche, die HTTP API und MCP gemeinsam verwenden. API-Schlüssel und OAuth-Token erlauben niemals
+Dieselbe Regel gilt bei der Zugriffsprüfung, die die Weboberfläche, die HTTP-API und MCP gemeinsam verwenden. API-Schlüssel und OAuth-Token erlauben niemals
 die Verwaltung; ihr Projektzugriff ergibt sich aus den Benutzer- und Rollenfreigaben ihres Besitzers (Gruppenfreigaben gelten nur für die interaktive Sitzung).
 
 ### Die Rolle begrenzt jede Freigabe {#the-role-caps-every-grant}
@@ -280,7 +280,7 @@ Die Seite zeigt dies an den relevanten Stellen:
 - **Das Freigabeformular** warnt, bevor du einem Benutzer mit der Rolle Leser, der Rolle Leser oder einer Gruppe Verwalten gewährst (die Texte stehen in der Tabelle
   [oben](#project-permissions)).
 - **Der Rollenhinweis** für Leser im Benutzerformular weist ebenfalls darauf hin.
-- **Die HTTP API**: `GET /api/v1/admin/permissions` gibt jede Freigabe mit ihrem `level`, dem `effectiveLevel` nach Anwendung der Obergrenze und
+- **Die HTTP-API**: `GET /api/v1/admin/permissions` gibt jede Freigabe mit ihrem `level`, dem `effectiveLevel` nach Anwendung der Obergrenze und
   `ceiling` zurück: `None`, `Role` (mit der begrenzenden `ceilingRole`) oder `MemberRole` (eine Verwalten-Freigabe für eine Gruppe, die nur Mitgliedern die Verwaltung erlaubt,
   deren Rolle dies zulässt). Siehe die [API-Referenz](../http-api/reference/administration).
 - **Das Audit-Protokoll**: Beim Herabstufen eines Benutzers auf Leser wird protokolliert, wie viele seiner Verwalten-Freigaben nun auf Lesen begrenzt sind (`user.updated`,

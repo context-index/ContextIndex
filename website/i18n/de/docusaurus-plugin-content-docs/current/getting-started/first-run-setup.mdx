@@ -32,7 +32,7 @@ Bei den meisten Installationen brauchst du nur das Token und ein Passwort: SQLit
 :::info[Wann die Einrichtungsseite erscheint]
 
 - Nur solange noch kein Benutzer vorhanden ist. Sobald der Administrator angelegt ist, leitet dich `/account/setup` zur Anmeldeseite weiter.
-- Bis dahin leitet jede Seite der Oberfläche hierher weiter. Die HTTP API (`/api`), der MCP-Endpunkt (`/mcp`), `/health` und statische
+- Bis dahin leitet jede Seite der Oberfläche hierher weiter. Die HTTP-API (`/api`), der MCP-Endpunkt (`/mcp`), `/health` und statische
   Dateien werden nicht weitergeleitet, damit Zustandsprüfungen während der Einrichtung weiterhin funktionieren.
 - Im Seitenkopf stehen <span class="ci-ui">Ersteinrichtung · Schritt 1 von 3</span> und <span class="ci-ui">Willkommen bei ContextIndex</span>:
   <span class="ci-ui">Lege das erste Administratorkonto an. Das Passwort muss mindestens 12 Zeichen lang sein.</span>
@@ -410,7 +410,7 @@ E-Mail</span>. Das Überspringen wird im Audit-Protokoll festgehalten (`setup.em
 ## Das Einrichtungs-Token {#the-setup-token}
 
 Das Einrichtungs-Token schützt eine neue Installation: Ohne dieses Token könnte jede Person (oder jedes Programm), die zuerst auf die Seite zugreift, den
-Administrator anlegen. **Jede Einrichtung benötigt es**, im Modus Local und Central, auch in einem Browser auf demselben Rechner. Es wird nie auf einer
+Administrator anlegen. **Jede Einrichtung benötigt es**, im Local- und Central-Modus, auch in einem Browser auf demselben Rechner. Es wird nie auf einer
 Webseite angezeigt; die Einrichtungsseite gibt nur an, wo du es findest.
 
 <Screenshot
@@ -495,7 +495,7 @@ Wie das Token geschützt wird und wie du den Administrator ohne Browser anlegst:
 | <span class="ci-msg">Passwords must use at least 4 different characters.</span> | Zum Beispiel `aaaaaaaaaaaa`. | Verwende mindestens vier unterschiedliche Zeichen. |
 | <span class="ci-msg">Username '…' is invalid, can only contain letters or digits.</span> | Der Benutzername enthält ein Leerzeichen oder ein anderes unzulässiges Zeichen. | Verwende nur Buchstaben, Ziffern und `- . _ @ +`. |
 | <span class="ci-msg">Ein unerwarteter Fehler ist aufgetreten.</span> | Ein Fehler, den die Seite nicht erklären kann (Details im Serverprotokoll). | Prüfe das Serverprotokoll; lade die Seite neu und versuche es erneut. |
-| Eine Fehlerseite nach vielen Versuchen (HTTP 429 Too Many Requests) | Für die Einrichtungsformulare gilt dieselbe Begrenzung wie für die Anmeldung: 10 Versuche pro 5 Minuten und Client-Adresse. | Warte bis zu 5 Minuten. Administratoren können die Begrenzung mit `ContextIndex:RateLimiting:AuthPermitLimit` und `AuthWindow` ändern. |
+| Eine Fehlerseite nach vielen Versuchen (HTTP 429 Too Many Requests) | Für die Einrichtungsformulare gilt dieselbe Begrenzung wie für die Anmeldung: 10 Versuche pro 5 Minuten und Clientadresse. | Warte bis zu 5 Minuten. Administratoren können die Begrenzung mit `ContextIndex:RateLimiting:AuthPermitLimit` und `AuthWindow` ändern. |
 | Statt der Einrichtung öffnet sich die Anmeldeseite | Ein Administrator ist bereits vorhanden (vielleicht in einem anderen Browser-Tab oder mit der CLI angelegt). | Melde dich an. Wenn niemand das Passwort kennt, verwende `contextindex reset-password <user>` auf dem Server. |
 | PostgreSQL-Prüfungen schlagen fehl | Siehe die Meldung der Prüfung. | [Was Verbindung testen prüft](#what-test-connection-checks), [pgvector ist nicht verfügbar](../troubleshooting/pgvector-not-available), [PostgreSQL-Verbindungsprüfungen schlagen fehl](../troubleshooting/postgresql-connection). |
 | <span class="ci-msg">Die Verwaltungsdatenbank ist durch die Konfiguration festgelegt (appsettings oder Umgebungsvariablen) und kann hier nicht geändert werden.</span> | Die Konfiguration legt die Datenbank fest. | [Ändere die Konfiguration](#when-the-database-is-set-by-configuration) und starte neu. |
@@ -504,7 +504,7 @@ Wie das Token geschützt wird und wie du den Administrator ohne Browser anlegst:
 
 - **Dein eigener Laptop oder Arbeitsplatzrechner.** Kopiere das Token aus dem Terminal, behalte SQLite bei, gib ein Passwort ein, speichere die Wiederherstellungscodes und überspringe
   E-Mail. Du kannst sofort Coding-Agenten verbinden.
-- **Ein Teamserver.** Betreibe ihn im Modus Central hinter HTTPS, wähle PostgreSQL mit einer eigenen Rolle mit CREATEDB, halte das Einrichtungs-Token
+- **Ein Teamserver.** Betreibe ihn im Central-Modus hinter HTTPS, wähle PostgreSQL mit einer eigenen Rolle mit CREATEDB, halte das Einrichtungs-Token
   aus dem Serverprotokoll bereit und richte in Schritt 3 E-Mail ein, damit Benutzer vergessene Passwörter zurücksetzen können.
 - **Automatisierte Installation.** Lege den Administrator ohne Browser mit der CLI auf dem Server an:
   `CONTEXTINDEX_ADMIN_PASSWORD=… contextindex setup-admin admin --display-name "Administrator"`. Der Befehl gibt die Wiederherstellungscodes des Administrators
@@ -514,7 +514,7 @@ Wie das Token geschützt wird und wie du den Administrator ohne Browser anlegst:
 
 - [Das Datenverzeichnis](../administration/data-directory): wo `database.json`, die SQLite-Dateien und die Schlüssel gespeichert werden.
 - [PostgreSQL mit pgvector](../installation/postgresql): den Server vorbereiten.
-- [Modus Local und Central](../administration/deployment-modes).
+- [Local- und Central-Modus](../administration/deployment-modes).
 - [Passwortwiederherstellung](../administration/password-recovery): das Einrichtungs-Token, Wiederherstellungscodes und alle Wege zurück in ein Konto.
 - [Benachrichtigungen](../administration/notifications#e-mail-smtp): die E-Mail-Einstellungen aus Schritt 3.
 - [Datenbank](../administration/database) und [Datenbankverbindungen](../administration/database-connections): die Datenbank

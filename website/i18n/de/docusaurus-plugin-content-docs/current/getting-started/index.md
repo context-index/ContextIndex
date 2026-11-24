@@ -13,7 +13,7 @@ fragt ContextIndex, statt deine Dateien einzeln zu lesen.
 | 1. Verstehe, was ContextIndex ist und was es mit deinen Dateien macht | [Was ist ContextIndex?](./getting-started/what-is-contextindex) | 3 Minuten |
 | 2. Prüfe, ob dein Rechner geeignet ist | [Systemanforderungen](./getting-started/system-requirements) | 2 Minuten |
 | 3. Herunterladen, starten, den Administrator anlegen, ein Projekt indizieren, suchen, einen Agenten verbinden | [Schnellstart](./getting-started/quick-start) | 5 bis 10 Minuten plus Indizierung |
-| 4. Die Einrichtungsseite im Detail: SQLite oder PostgreSQL, das Einrichtungs-Token | [Einrichtung beim ersten Start](./getting-started/first-run-setup) | bei Bedarf |
+| 4. Die Einrichtungsseite im Detail: SQLite oder PostgreSQL, das Einrichtungs-Token | [Ersteinrichtung](./getting-started/first-run-setup) | bei Bedarf |
 | 5. Lerne die Begriffe kennen, die überall verwendet werden: Projekte, Quellordner, Chunks, Embeddings, Entitäten | [Konzepte und Glossar](./getting-started/concepts) | 5 Minuten |
 
 ## Welche Installation? {#which-installation}
@@ -24,7 +24,7 @@ fragt ContextIndex, statt deine Dateien einzeln zu lesen.
 | Deine eigene Linux-Workstation | [Linux](./installation/linux) | SQLite |
 | Ein Mac mit Apple Silicon | [macOS](./installation/macos) | SQLite |
 | Container oder ein kurzer Test, ohne etwas zu installieren | [Docker](./installation/docker) | SQLite oder PostgreSQL mit dem Overlay |
-| Ein Server für ein Team | [Linux](./installation/linux) oder [Docker](./installation/docker), Modus Central | [PostgreSQL mit pgvector](./installation/postgresql) |
+| Ein Server für ein Team | [Linux](./installation/linux) oder [Docker](./installation/docker), Central-Modus | [PostgreSQL mit pgvector](./installation/postgresql) |
 
 Alle Installationen bieten dieselben Funktionen. Nur die GPU-Beschleunigung des lokalen KI-Chats hängt von der Plattform ab (Windows und Linux auf
 x64; siehe [Systemanforderungen](./getting-started/system-requirements#gpu-optional)).

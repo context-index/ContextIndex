@@ -1,6 +1,6 @@
 ---
 title: Datenbankkonnektoren
-description: Die Endpunkte für Datenbankkonnektoren der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+description: Die Endpunkte für Datenbankkonnektoren der ContextIndex-HTTP-API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
 toc_max_heading_level: 2
 ---
 
@@ -30,16 +30,16 @@ Konnektortypen mit ihrem jeweils einzigen Verbindungsprofil (Passwörter werden 
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -59,16 +59,16 @@ Vertrauenswürdige Stammzertifikatsdateien, auf die ein Profil verweisen kann (a
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: Array von Zeichenfolgen |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -88,7 +88,7 @@ Das Verbindungsprofil eines Konnektortyps.
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
@@ -98,12 +98,12 @@ Das Verbindungsprofil eines Konnektortyps.
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -126,7 +126,7 @@ Das Passwort wird mit ASP.NET Core Data Protection verschlüsselt. Eine separate
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
@@ -163,12 +163,12 @@ Beispiel (PostgreSQL mit TLS und einer separaten Laufzeitrolle):
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `201` | Erstellt | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -195,7 +195,7 @@ Wird wie bei POST vor dem Speichern getestet: Eine Bereitstellungsrolle ohne CRE
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
@@ -232,12 +232,12 @@ Beispiel (PostgreSQL mit TLS und einer separaten Laufzeitrolle):
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -262,7 +262,7 @@ Das Verbindungsprofil entfernen (409, solange Projektdatenbanken auf dem Server 
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
@@ -273,12 +273,12 @@ Das Verbindungsprofil entfernen (409, solange Projektdatenbanken auf dem Server 
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `204` | Kein Inhalt | Kein Antwortinhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -303,7 +303,7 @@ Jede Prüfung hat den Status verified, notPermitted, unknown oder failed. Der Se
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
@@ -328,12 +328,12 @@ Beispiel (Gespeichertes Profil testen (nur lesende Prüfungen)):
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`ConnectorTestReport`](#schema-connectortestreport) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -376,9 +376,9 @@ Typ: einer der Werte `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | `testedAt` | Zeichenfolge (date-time) | nein |  |
 | `trigger` | Zeichenfolge, null zulässig | nein |  |
 | `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), null zulässig | nein |  |
-| `lacksCreateDatabase` | Boolescher Wert | nein |  |
-| `canProvision` | Boolescher Wert | nein |  |
-| `reachable` | Boolescher Wert | nein |  |
+| `lacksCreateDatabase` | boolesch | nein |  |
+| `canProvision` | boolesch | nein |  |
+| `reachable` | boolesch | nein |  |
 
 ### `DatabaseConnectorRequest` {#schema-databaseconnectorrequest}
 
@@ -391,7 +391,7 @@ Typ: einer der Werte `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | `password` | Zeichenfolge, null zulässig | nein |  |
 | `runtimeUsername` | Zeichenfolge, null zulässig | nein |  |
 | `runtimePassword` | Zeichenfolge, null zulässig | nein |  |
-| `clearRuntimeRole` | Boolescher Wert | nein |  |
+| `clearRuntimeRole` | boolesch | nein |  |
 | `sslMode` | Zeichenfolge | nein |  |
 | `certificateValidation` | Zeichenfolge | nein |  |
 | `rootCertificateFile` | Zeichenfolge, null zulässig | nein |  |
@@ -405,7 +405,7 @@ Typ: einer der Werte `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `connectorType` | Zeichenfolge | ja |  |
-| `supported` | Boolescher Wert | ja |  |
+| `supported` | boolesch | ja |  |
 | `profile` | [`DatabaseConnectorView`](#schema-databaseconnectorview), null zulässig | ja |  |
 
 ### `DatabaseConnectorTestRequest` {#schema-databaseconnectortestrequest}
@@ -413,7 +413,7 @@ Typ: einer der Werte `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `draft` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest), null zulässig | nein |  |
-| `allowProvisioningProbe` | Boolescher Wert | nein |  |
+| `allowProvisioningProbe` | boolesch | nein |  |
 
 ### `DatabaseConnectorView` {#schema-databaseconnectorview}
 
@@ -425,9 +425,9 @@ Typ: einer der Werte `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | `host` | Zeichenfolge | ja |  |
 | `port` | Ganzzahl (int32) | nein |  |
 | `username` | Zeichenfolge | ja |  |
-| `hasPassword` | Boolescher Wert | nein |  |
+| `hasPassword` | boolesch | nein |  |
 | `runtimeUsername` | Zeichenfolge, null zulässig | nein |  |
-| `hasRuntimePassword` | Boolescher Wert | nein |  |
+| `hasRuntimePassword` | boolesch | nein |  |
 | `sslMode` | Zeichenfolge | ja |  |
 | `certificateValidation` | Zeichenfolge | ja |  |
 | `rootCertificateFile` | Zeichenfolge, null zulässig | nein |  |
@@ -439,7 +439,7 @@ Typ: einer der Werte `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | `updatedAt` | Zeichenfolge (date-time) | nein |  |
 | `updatedBy` | Zeichenfolge, null zulässig | nein |  |
 | `lastTestedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
-| `lastTestSucceeded` | Boolescher Wert, null zulässig | nein |  |
+| `lastTestSucceeded` | boolesch, null zulässig | nein |  |
 | `lastTest` | [`ConnectorTestReport`](#schema-connectortestreport), null zulässig | nein |  |
 | `projectDatabaseCount` | Ganzzahl (int32) | nein |  |
 | `version` | Zeichenfolge | ja |  |
@@ -456,11 +456,11 @@ Typ: einer der Werte `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | `distribution` | Zeichenfolge, null zulässig | nein |  |
 | `managedService` | Zeichenfolge, null zulässig | nein |  |
 | `role` | Zeichenfolge, null zulässig | nein |  |
-| `superuser` | Boolescher Wert | nein |  |
+| `superuser` | boolesch | nein |  |
 | `pgvectorStatus` | Zeichenfolge | nein |  |
 | `pgvectorVersion` | Zeichenfolge, null zulässig | nein |  |
-| `pgvectorTrusted` | Boolescher Wert, null zulässig | nein |  |
-| `pgvectorInTemplate1` | Boolescher Wert, null zulässig | nein |  |
+| `pgvectorTrusted` | boolesch, null zulässig | nein |  |
+| `pgvectorInTemplate1` | boolesch, null zulässig | nein |  |
 | `host` | Zeichenfolge, null zulässig | nein |  |
 | `port` | Ganzzahl (int32) | nein |  |
 

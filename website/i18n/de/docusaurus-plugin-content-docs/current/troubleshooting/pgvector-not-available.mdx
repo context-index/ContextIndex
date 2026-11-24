@@ -148,8 +148,8 @@ Administratorrolle des Anbieters aktiviert werden, da diese Rolle kein echter Su
   Serverparameter erlauben);
 - verbinde dich mit der Administratorrolle des Anbieters und führe `CREATE EXTENSION vector;` in `template1` aus, sofern der Anbieter dies erlaubt (siehe den
   nächsten Abschnitt), andernfalls in jeder Datenbank;
-- wenn neue Datenbanken die Erweiterung nicht übernehmen können, gib ContextIndex die Administratorrolle des Anbieters als Benutzer für die Bereitstellung an oder erstelle die Projekt-
-  datenbanken mit der Erweiterung im Voraus.
+- wenn neue Datenbanken die Erweiterung nicht übernehmen können, gib ContextIndex die Administratorrolle des Anbieters als Benutzer für die Bereitstellung an oder erstelle die Projektdatenbanken
+  mit der Erweiterung im Voraus.
 
 ## pgvector für neue Datenbanken aktivieren (template1) {#enable-pgvector-for-new-databases-template1}
 
@@ -213,7 +213,7 @@ SELECT extversion FROM pg_extension WHERE extname = 'vector';
 ## Einen KI-Assistenten fragen {#ask-an-ai-assistant}
 
 Die Serveradministration unterscheidet sich je nach System. Ein KI-Assistent kann dir helfen, diese Schritte an dein System anzupassen. Verwende ein aktuelles **grosses
-Allzweckmodell**. Kleine lokale Modelle (mit weniger als etwa 14 Milliarden Parametern) sind für die Serveradministration nicht zuverlässig: Sie
+Allzweckmodell**. Kleine lokale Modelle (mit weniger als etwa 14 Milliarden Parametern) sind für die Serveradministration nicht zuverlässig: Diese Modelle
 erfinden selbstsicher Paketnamen und Optionen.
 
 :::danger[Niemals Geheimnisse einfügen]
@@ -256,7 +256,7 @@ Prüfe jeden Befehl, bevor du ihn ausführst, und führe die Befehle nach Mögli
 | Docker: Auch nach dem Wechsel des Images fehlt pgvector weiterhin | Der Container läuft noch mit dem alten Image. | Erstelle den Container neu (`docker compose up -d --force-recreate`) und behalte dabei das Daten-Volume bei. |
 | Verwaltete Cloud: `extension "vector" is not allow-listed` oder ähnlich | Der Anbieter verlangt, dass die Erweiterung zuerst freigeschaltet wird. | Schalte `vector` in den Einstellungen des Anbieters frei und erstelle danach die Erweiterung. |
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Ersteinrichtung](../getting-started/first-run-setup): der Datenbankschritt und seine Prüfungen.
 - [PostgreSQL mit pgvector](../installation/postgresql): einen Server für ContextIndex vorbereiten.

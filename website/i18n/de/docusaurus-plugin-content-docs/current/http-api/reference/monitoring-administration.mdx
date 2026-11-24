@@ -1,11 +1,11 @@
 ---
 title: Administration der Überwachung
-description: Die Endpunkte zur Administration der Überwachung der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+description: Die Endpunkte zur Administration der Überwachung der ContextIndex-HTTP-API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
 toc_max_heading_level: 2
 ---
 
 Die Überwachung der gesamten Installation: Einstellungen und Aufbewahrung, die Betriebsübersicht, Host- und Prozessressourcen mit ihrem
-Verlauf, Anfrage- und MCP-Analyse, Indizierungsstatistiken aller Projekte, Suchqualität und Referenzabfragen, Leistung der Embedding-Modelle,
+Verlauf, Anfrage- und MCP-Analyse, Indizierungsstatistiken aller Projekte, Suchqualität und Referenzanfragen, Leistung der Embedding-Modelle,
 Budgets, das Diagnosepaket und die Auswertung von Warnungen. Nur mit Administratorsitzung. In der Weboberfläche:
 [Betriebsübersicht](../../user-guide/operations-dashboard), [Systemmonitor](../../user-guide/system-monitor),
 [API-Analyse](../../user-guide/api-analytics), [MCP-Analyse](../../user-guide/mcp-analytics),
@@ -26,16 +26,16 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Die im Arbeitsspeicher vorgehaltenen Messwerte (standardmässig die letzten 5 Minuten, höchstens 15; einer pro Abtastintervall, älteste zuerst). | Administrator |
 | [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Ressourcenzeitreihen: Rohmesswerte bis zu 1 h (im Arbeitsspeicher), Minutenaggregate bis zu 2 Tagen, Stundenaggregate bis zu 60 Tagen, darüber hinaus Tagesaggregate (Zeitraum 1h/24h/7d/30d/90d/1y oder from/to). | Administrator |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Zeilen pro Tag, geschätzte Zeilengrösse und Aufbewahrung jeder Art gespeicherter Verlaufsdaten (Speicherbedarf der gewählten Aufbewahrung). | Administrator |
-| [`GET /api/v1/admin/monitoring/requests`](#get-admin-monitoring-requests) | Analyse der HTTP API-Anfragen (und MCP-Anfragen): Gesamtzahlen, Rate, Statuscodes, Latenzperzentile, Nutzdatengrössen, Ratenbegrenzungen und Authentifizierungsfehler, nach einer Dimension gruppiert. | Administrator |
+| [`GET /api/v1/admin/monitoring/requests`](#get-admin-monitoring-requests) | Analyse der HTTP-API-Anfragen (und MCP-Anfragen): Gesamtzahlen, Rate, Statuscodes, Latenzperzentile, Nutzdatengrössen, Ratenbegrenzungen und Authentifizierungsfehler, nach einer Dimension gruppiert. | Administrator |
 | [`GET /api/v1/admin/monitoring/requests/export`](#get-admin-monitoring-requests-export) | Aggregierte Anfrageanalyse als CSV oder JSON exportieren (nur Aggregate, keine einzelnen Anfragen). | Administrator |
 | [`GET /api/v1/admin/monitoring/mcp`](#get-admin-monitoring-mcp) | MCP-Analyse: Tool-Aufrufe nach Tool, Transport (HTTP/stdio), Client, Benutzer und Projekt; Authentifizierungsfehler am Endpunkt und aktive Sitzungen. | Administrator |
 | [`GET /api/v1/admin/monitoring/indexing`](#get-admin-monitoring-indexing) | Indizierungsstatistiken und Leistung aller Projekte. | Administrator |
-| [`GET /api/v1/admin/monitoring/search-quality`](#get-admin-monitoring-search-quality) | Signale zur Suchqualität (letzte Tage oder from/to): Suchen ohne Ergebnisse, mit geringer Konfidenz und mit eingeschränkter Qualität, Latenz nach Modus, Indexaktualität und Ergebnisse der Referenzabfragen. | Administrator |
-| [`GET /api/v1/admin/monitoring/reference-queries`](#get-admin-monitoring-reference-queries) | Referenzabfragen der Suchqualitätsprüfung. | Administrator |
-| [`POST /api/v1/admin/monitoring/reference-queries`](#post-admin-monitoring-reference-queries) | Eine Referenzabfrage hinzufügen (Abfrage, erwarteter Dokumentpfad, optional Projekt und Modus). | Administrator |
-| [`GET /api/v1/admin/monitoring/reference-queries/{id}`](#get-admin-monitoring-reference-queries-id) | Eine Referenzabfrage mit ihrer letzten Auswertung; die Location einer erstellten Referenzabfrage. | Administrator |
-| [`DELETE /api/v1/admin/monitoring/reference-queries/{id}`](#delete-admin-monitoring-reference-queries-id) | Eine Referenzabfrage löschen. | Administrator |
-| [`POST /api/v1/admin/monitoring/reference-queries/evaluate`](#post-admin-monitoring-reference-queries-evaluate) | Alle Referenzabfragen gegen den aktuellen Index ausführen (Top 10) und Rang und Latenz speichern. | Administrator |
+| [`GET /api/v1/admin/monitoring/search-quality`](#get-admin-monitoring-search-quality) | Signale zur Suchqualität (letzte Tage oder from/to): Suchen ohne Ergebnisse, mit geringer Sicherheit und mit eingeschränktem Suchmodus, Latenz nach Modus, Indexaktualität und Ergebnisse der Referenzanfragen. | Administrator |
+| [`GET /api/v1/admin/monitoring/reference-queries`](#get-admin-monitoring-reference-queries) | Referenzanfragen der Suchqualitätsprüfung. | Administrator |
+| [`POST /api/v1/admin/monitoring/reference-queries`](#post-admin-monitoring-reference-queries) | Eine Referenzanfrage hinzufügen (Abfrage, erwarteter Dokumentpfad, optional Projekt und Modus). | Administrator |
+| [`GET /api/v1/admin/monitoring/reference-queries/{id}`](#get-admin-monitoring-reference-queries-id) | Eine Referenzanfrage mit ihrer letzten Auswertung; die Location einer erstellten Referenzanfrage. | Administrator |
+| [`DELETE /api/v1/admin/monitoring/reference-queries/{id}`](#delete-admin-monitoring-reference-queries-id) | Eine Referenzanfrage löschen. | Administrator |
+| [`POST /api/v1/admin/monitoring/reference-queries/evaluate`](#post-admin-monitoring-reference-queries-evaluate) | Alle Referenzanfragen gegen den aktuellen Index ausführen (Top 10) und Rang und Latenz speichern. | Administrator |
 | [`GET /api/v1/admin/monitoring/models`](#get-admin-monitoring-models) | Leistung der Embedding-Modelle: Dimensionen, Durchsatz, Abfragelatenz, Arbeitsspeicher, Abdeckung und Anforderungen an die Neuindizierung (check=true prüft die Verfügbarkeit). | Administrator |
 | [`GET /api/v1/admin/monitoring/budgets`](#get-admin-monitoring-budgets) | Wirksame Nutzungs- und Ressourcenbudgets (Parallelität der Indizierung und CPU-/Arbeitsspeicherbudgets, Embedding-Worker, Ratenbegrenzungen, Antwortgrössen). | Administrator |
 | [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Ein bereinigtes Diagnosepaket herunterladen: format=zip (Standard: diagnostics.json und CSV-Dateien), html (ein eigenständiger Bericht) oder pdf (derselbe Bericht). Identische Schwärzung in jedem Format. | Administrator |
@@ -50,7 +50,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
@@ -79,13 +79,13 @@ Die Überwachungseinstellungen ersetzen (validiert, im Audit-Protokoll erfasst).
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standard | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -158,7 +158,7 @@ Betriebsübersicht: Projekte, Wissen, Indexzustand, API/MCP-Aktivität, Ressourc
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
@@ -186,7 +186,7 @@ Kompakte Live-Ressourcenanzeige (CPU, RAM, GPU, sofern verfügbar) für die Navi
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
@@ -214,7 +214,7 @@ Aktuelle Host-, Prozess-, Container-, GPU-, Datenträger-, Netzwerk- und Sensorr
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
@@ -242,13 +242,13 @@ Die im Arbeitsspeicher vorgehaltenen Messwerte (standardmässig die letzten 5 Mi
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standard | Beschreibung |
 |---|---|---|---|---|---|
-| `seconds` | query | Ganzzahl (int32) | nein | `300` | Für wie viele Sekunden im Arbeitsspeicher vorgehaltene Messwerte zurückgegeben werden sollen (1-900).<br/>Bereich: 1 bis 900. |
+| `seconds` | Abfrage | Ganzzahl (int32) | nein | `300` | Für wie viele Sekunden im Arbeitsspeicher vorgehaltene Messwerte zurückgegeben werden sollen (1-900).<br/>Bereich: 1 bis 900. |
 
 **Antworten**
 
@@ -276,17 +276,17 @@ Ressourcenzeitreihen: Rohmesswerte bis zu 1 h (im Arbeitsspeicher), Minutenaggre
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standard | Beschreibung |
 |---|---|---|---|---|---|
-| `metric` | query | Array von Zeichenfolgen | nein |  | Zurückzugebende Metriken (Parameter wiederholen), zum Beispiel host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
-| `range` | query | Zeichenfolge | nein | `24h` | Zeitfenster, das jetzt endet (oder stattdessen from und to übergeben).<br/>Gängige Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
-| `from` | query | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | query | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
-| `instance` | query | Zeichenfolge | nein |  | Nur diese Webhost-Instanz (Rechnername; mehrere im Modus Central). |
+| `metric` | Abfrage | Array von Zeichenfolgen | nein |  | Zurückzugebende Metriken (Parameter wiederholen), zum Beispiel host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
+| `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster, das jetzt endet (oder stattdessen from und to übergeben).<br/>Gängige Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
+| `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `instance` | Abfrage | Zeichenfolge | nein |  | Nur diese Webhost-Instanz (Rechnername; mehrere im Central-Modus). |
 
 **Antworten**
 
@@ -314,7 +314,7 @@ Zeilen pro Tag, geschätzte Zeilengrösse und Aufbewahrung jeder Art gespeichert
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
@@ -336,36 +336,36 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/requests` {#get-admin-monitoring-requests}
 
-Analyse von HTTP API- und MCP-Anfragen: Gesamtzahlen, Anfragerate, Statuscodes, Latenzperzentile, Nutzdatengrössen, Ratenbegrenzungen und Authentifizierungsfehler, gruppiert nach einer Dimension.
+Analyse der HTTP-API-Anfragen (und MCP-Anfragen): Gesamtzahlen, Rate, Statuscodes, Latenzperzentile, Nutzdatengrössen, Ratenbegrenzungen und Authentifizierungsfehler, nach einer Dimension gruppiert.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `channel` | Abfrage | Array von Zeichenfolgen | nein |  | Einzubeziehende Anfragekanäle (Parameter wiederholen).<br/>Gängige Werte:<br/>- `api`: HTTP API<br/>- `mcp-http`: Remote-MCP über HTTP<br/>- `mcp`: Lokales MCP (stdio) |
+| `channel` | Abfrage | Array von Zeichenfolgen | nein |  | Einzubeziehende Anfragekanäle (Parameter wiederholen).<br/>Gängige Werte:<br/>- `api`: HTTP-API<br/>- `mcp-http`: Remote-MCP über HTTP<br/>- `mcp`: Lokales MCP (stdio) |
 | `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Gängige Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
-| `from` | Abfrage | Zeichenfolge (Datum/Uhrzeit) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (Datum/Uhrzeit) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
 | `groupBy` | Abfrage | Zeichenfolge | nein | `operation` | Dimension für die Gruppierung.<br/>Gängige Werte:<br/>- `operation`: Endpunkt (Routenvorlage) oder MCP-Tool<br/>- `status`: HTTP-Statuscode<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP oder stdio<br/>- `user`: Benutzer<br/>- `apiKey`: API-Schlüssel<br/>- `client`: OAuth/MCP-Client<br/>- `clientLabel`: Clientname<br/>- `caller`: Benutzer, Schlüssel oder Client<br/>- `project`: Projekt<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Webhost-Instanz |
 | `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Lass den Parameter weg, um alle Projekte einzubeziehen, auf die du Zugriff hast. |
 | `userId` | Abfrage | Zeichenfolge | nein |  | Nur dieser Benutzer (Benutzer-ID). |
 | `apiKeyId` | Abfrage | Zeichenfolge | nein |  | Nur dieser API-Schlüssel (Schlüssel-ID). |
 | `clientId` | Abfrage | Zeichenfolge | nein |  | Nur dieser OAuth/MCP-Client (Client-ID). |
 | `authMethod` | Abfrage | Zeichenfolge | nein |  | Nur Anfragen, die auf diese Weise authentifiziert wurden.<br/>Gängige Werte:<br/>- `cookie`: Browsersitzung<br/>- `api_key`: API-Schlüssel<br/>- `oauth`: OAuth-Zugriffstoken<br/>- `anonymous`: Nicht authentifiziert |
-| `instance` | Abfrage | Zeichenfolge | nein |  | Nur diese Webhost-Instanz (Rechnername; mehrere im zentralen Modus). |
+| `instance` | Abfrage | Zeichenfolge | nein |  | Nur diese Webhost-Instanz (Rechnername; mehrere im Central-Modus). |
 | `operation` | Abfrage | Zeichenfolge | nein |  | Nur diese Operation: Routenvorlage eines Endpunkts oder Name eines MCP-Tools. |
 | `transport` | Abfrage | Zeichenfolge | nein |  | Nur dieser Transport.<br/>Gängige Werte:<br/>- `http`: HTTP<br/>- `stdio`: Lokales MCP über stdio |
-| `maxGroups` | Abfrage | Ganzzahl (int32) | nein | `100` | Maximale Anzahl zurückzugebender Gruppen (der Rest wird als Sonstige zusammengefasst).<br/>Wertebereich: 1 bis zum Serverlimit. |
+| `maxGroups` | Abfrage | Ganzzahl (int32) | nein | `100` | Maximale Anzahl zurückzugebender Gruppen (der Rest wird als Sonstige zusammengefasst).<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
-| Status | Bedeutung | Body |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`RequestAnalytics`](#schema-requestanalytics) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -383,36 +383,36 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/requests/export` {#get-admin-monitoring-requests-export}
 
-Exportiere aggregierte Anfrageanalysen als CSV oder JSON (nur Aggregate, keine einzelnen Anfragen).
+Aggregierte Anfrageanalyse als CSV oder JSON exportieren (nur Aggregate, keine einzelnen Anfragen).
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `channel` | Abfrage | Array von Zeichenfolgen | nein |  | Einzubeziehende Anfragekanäle (Parameter wiederholen).<br/>Gängige Werte:<br/>- `api`: HTTP API<br/>- `mcp-http`: Remote-MCP über HTTP<br/>- `mcp`: Lokales MCP (stdio) |
+| `channel` | Abfrage | Array von Zeichenfolgen | nein |  | Einzubeziehende Anfragekanäle (Parameter wiederholen).<br/>Gängige Werte:<br/>- `api`: HTTP-API<br/>- `mcp-http`: Remote-MCP über HTTP<br/>- `mcp`: Lokales MCP (stdio) |
 | `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Gängige Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
-| `from` | Abfrage | Zeichenfolge (Datum/Uhrzeit) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (Datum/Uhrzeit) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
 | `groupBy` | Abfrage | Zeichenfolge | nein | `operation` | Dimension für die Gruppierung.<br/>Gängige Werte:<br/>- `operation`: Endpunkt (Routenvorlage) oder MCP-Tool<br/>- `status`: HTTP-Statuscode<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP oder stdio<br/>- `user`: Benutzer<br/>- `apiKey`: API-Schlüssel<br/>- `client`: OAuth/MCP-Client<br/>- `clientLabel`: Clientname<br/>- `caller`: Benutzer, Schlüssel oder Client<br/>- `project`: Projekt<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Webhost-Instanz |
 | `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Lass den Parameter weg, um alle Projekte einzubeziehen, auf die du Zugriff hast. |
 | `userId` | Abfrage | Zeichenfolge | nein |  | Nur dieser Benutzer (Benutzer-ID). |
 | `apiKeyId` | Abfrage | Zeichenfolge | nein |  | Nur dieser API-Schlüssel (Schlüssel-ID). |
 | `clientId` | Abfrage | Zeichenfolge | nein |  | Nur dieser OAuth/MCP-Client (Client-ID). |
 | `authMethod` | Abfrage | Zeichenfolge | nein |  | Nur Anfragen, die auf diese Weise authentifiziert wurden.<br/>Gängige Werte:<br/>- `cookie`: Browsersitzung<br/>- `api_key`: API-Schlüssel<br/>- `oauth`: OAuth-Zugriffstoken<br/>- `anonymous`: Nicht authentifiziert |
-| `instance` | Abfrage | Zeichenfolge | nein |  | Nur diese Webhost-Instanz (Rechnername; mehrere im zentralen Modus). |
+| `instance` | Abfrage | Zeichenfolge | nein |  | Nur diese Webhost-Instanz (Rechnername; mehrere im Central-Modus). |
 | `operation` | Abfrage | Zeichenfolge | nein |  | Nur diese Operation: Routenvorlage eines Endpunkts oder Name eines MCP-Tools. |
 | `transport` | Abfrage | Zeichenfolge | nein |  | Nur dieser Transport.<br/>Gängige Werte:<br/>- `http`: HTTP<br/>- `stdio`: Lokales MCP über stdio |
 | `format` | Abfrage | Zeichenfolge, einer der Werte `csv`, `json` | nein | `csv` | Exportformat.<br/>Zulässige Werte:<br/>- `csv`: CSV mit Kopfzeile<br/>- `json`: JSON |
 
 **Antworten**
 
-| Status | Bedeutung | Body |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `text/csv`: Zeichenfolge<br/>`application/json`: Zeichenfolge |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -430,32 +430,32 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/mcp` {#get-admin-monitoring-mcp}
 
-MCP-Analyse: Tool-Aufrufe pro Tool, Transport (HTTP/stdio), Client, Benutzer und Projekt; Authentifizierungsfehler am Endpunkt und aktive Sitzungen.
+MCP-Analyse: Tool-Aufrufe nach Tool, Transport (HTTP/stdio), Client, Benutzer und Projekt; Authentifizierungsfehler am Endpunkt und aktive Sitzungen.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Gängige Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
-| `from` | Abfrage | Zeichenfolge (Datum/Uhrzeit) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (Datum/Uhrzeit) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
 | `groupBy` | Abfrage | Zeichenfolge | nein | `operation` | Dimension für die Gruppierung.<br/>Gängige Werte:<br/>- `operation`: Endpunkt (Routenvorlage) oder MCP-Tool<br/>- `status`: HTTP-Statuscode<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP oder stdio<br/>- `user`: Benutzer<br/>- `apiKey`: API-Schlüssel<br/>- `client`: OAuth/MCP-Client<br/>- `clientLabel`: Clientname<br/>- `caller`: Benutzer, Schlüssel oder Client<br/>- `project`: Projekt<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Webhost-Instanz |
 | `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Lass den Parameter weg, um alle Projekte einzubeziehen, auf die du Zugriff hast. |
 | `userId` | Abfrage | Zeichenfolge | nein |  | Nur dieser Benutzer (Benutzer-ID). |
 | `apiKeyId` | Abfrage | Zeichenfolge | nein |  | Nur dieser API-Schlüssel (Schlüssel-ID). |
 | `clientId` | Abfrage | Zeichenfolge | nein |  | Nur dieser OAuth/MCP-Client (Client-ID). |
 | `transport` | Abfrage | Zeichenfolge | nein |  | Nur dieser Transport.<br/>Gängige Werte:<br/>- `http`: HTTP<br/>- `stdio`: Lokales MCP über stdio |
-| `maxGroups` | Abfrage | Ganzzahl (int32) | nein | `100` | Maximale Anzahl zurückzugebender Gruppen (der Rest wird als Sonstige zusammengefasst).<br/>Wertebereich: 1 bis zum Serverlimit. |
+| `maxGroups` | Abfrage | Ganzzahl (int32) | nein | `100` | Maximale Anzahl zurückzugebender Gruppen (der Rest wird als Sonstige zusammengefasst).<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
-| Status | Bedeutung | Body |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`McpAnalytics`](#schema-mcpanalytics) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -473,23 +473,23 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/indexing` {#get-admin-monitoring-indexing}
 
-Indizierungsstatistiken und Leistung jedes Projekts.
+Indizierungsstatistiken und Leistung aller Projekte.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `history` | Abfrage | Ganzzahl (int32) | nein | `10` | Anzahl der letzten Indizierungsläufe pro Projekt im Leistungsverlauf.<br/>Wertebereich: 1 bis zum Serverlimit. |
+| `history` | Abfrage | Ganzzahl (int32) | nein | `10` | Anzahl der letzten Indizierungsläufe pro Projekt im Leistungsverlauf.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
-| Status | Bedeutung | Body |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -507,25 +507,25 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/search-quality` {#get-admin-monitoring-search-quality}
 
-Indikatoren für die Suchqualität (letzte Tage oder from/to): Suchen ohne Ergebnisse, mit geringer Konfidenz und mit eingeschränkter Funktion, Latenz nach Modus, Aktualität des Index und Ergebnisse von Referenzabfragen.
+Signale zur Suchqualität (letzte Tage oder from/to): Suchen ohne Ergebnisse, mit geringer Sicherheit und mit eingeschränktem Suchmodus, Latenz nach Modus, Indexaktualität und Ergebnisse der Referenzanfragen.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl der Tage rückwärts ab jetzt.<br/>Wertebereich: 1 bis 3660. |
-| `from` | Abfrage | Zeichenfolge (Datum/Uhrzeit) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (Datum/Uhrzeit) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl der Tage rückwärts ab jetzt.<br/>Bereich: 1 bis 3660. |
+| `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
 
 **Antworten**
 
-| Status | Bedeutung | Body |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`SearchQualityReport`](#schema-searchqualityreport) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -543,17 +543,17 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/reference-queries` {#get-admin-monitoring-reference-queries}
 
-Referenzabfragen der Suchqualitätsprüfung.
+Referenzanfragen der Suchqualitätsprüfung.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
-| Status | Bedeutung | Body |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`ReferenceQueryResult`](#schema-referencequeryresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -571,14 +571,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/monitoring/reference-queries` {#post-admin-monitoring-reference-queries}
 
-Füge eine Referenzabfrage hinzu (Abfrage, erwarteter Dokumentpfad, optional Projekt und Modus).
+Eine Referenzanfrage hinzufügen (Abfrage, erwarteter Dokumentpfad, optional Projekt und Modus).
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
@@ -586,7 +586,7 @@ Füge eine Referenzabfrage hinzu (Abfrage, erwarteter Dokumentpfad, optional Pro
 |---|---|---|---|---|---|
 | `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
-**Anfragebody** (erforderlich)
+**Anfrageinhalt** (erforderlich)
 
 | Inhaltstyp | Schema |
 |---|---|
@@ -605,7 +605,7 @@ Beispiel (ein Dokument für eine Frage erwarten):
 
 **Antworten**
 
-| Status | Bedeutung | Body |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `201` | Erstellt | `application/json`: [`ReferenceQueryResult`](#schema-referencequeryresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -627,23 +627,23 @@ curl -X POST \
 
 ## `GET /api/v1/admin/monitoring/reference-queries/{id}` {#get-admin-monitoring-reference-queries-id}
 
-Eine Referenzabfrage mit ihrer letzten Auswertung; die Location einer erstellten Referenzabfrage.
+Eine Referenzanfrage mit ihrer letzten Auswertung; die Location einer erstellten Referenzanfrage.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | Pfad | Ganzzahl (int64) | ja |  | ID der Referenzabfrage.<br/>Wertebereich: 1 bis zum Serverlimit. |
+| `id` | Pfad | Ganzzahl (int64) | ja |  | ID der Referenzanfrage.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
-| Status | Bedeutung | Body |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`ReferenceQueryResult`](#schema-referencequeryresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -661,27 +661,27 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `DELETE /api/v1/admin/monitoring/reference-queries/{id}` {#delete-admin-monitoring-reference-queries-id}
 
-Lösche eine Referenzabfrage.
+Eine Referenzanfrage löschen.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | Pfad | Ganzzahl (int64) | ja |  | ID der Referenzabfrage.<br/>Wertebereich: 1 bis zum Serverlimit. |
+| `id` | Pfad | Ganzzahl (int64) | ja |  | ID der Referenzanfrage.<br/>Bereich: 1 bis zum Serverlimit. |
 | `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
-| Status | Bedeutung | Body |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Body |
+| `204` | Kein Inhalt | Kein Antwortinhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -699,14 +699,14 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/monitoring/reference-queries/evaluate` {#post-admin-monitoring-reference-queries-evaluate}
 
-Führe jede Referenzabfrage gegen den aktuellen Index aus (Top 10) und speichere Rang und Latenz.
+Alle Referenzanfragen gegen den aktuellen Index ausführen (Top 10) und Rang und Latenz speichern.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
@@ -716,7 +716,7 @@ Führe jede Referenzabfrage gegen den aktuellen Index aus (Top 10) und speichere
 
 **Antworten**
 
-| Status | Bedeutung | Body |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`ReferenceEvaluationSummary`](#schema-referenceevaluationsummary) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -736,23 +736,23 @@ curl -X POST \
 
 ## `GET /api/v1/admin/monitoring/models` {#get-admin-monitoring-models}
 
-Leistung der Embedding-Modelle: Dimensionen, Durchsatz, Abfragelatenz, Speicher, Abdeckung und Anforderungen an die Neuindizierung (check=true prüft die Verfügbarkeit).
+Leistung der Embedding-Modelle: Dimensionen, Durchsatz, Abfragelatenz, Arbeitsspeicher, Abdeckung und Anforderungen an die Neuindizierung (check=true prüft die Verfügbarkeit).
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `check` | query | boolean | nein | `false` | Prüft zusätzlich, ob jedes Modell geladen werden kann und für einen Beispieltext ein Embedding erzeugt. |
+| `check` | Abfrage | boolesch | nein | `false` | Prüft zusätzlich, ob jedes Modell geladen werden kann und für einen Beispieltext ein Embedding erzeugt. |
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`ModelPerformanceReport`](#schema-modelperformancereport) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -770,17 +770,17 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/budgets` {#get-admin-monitoring-budgets}
 
-Geltende Nutzungs- und Ressourcenbudgets (Parallelität der Indizierung und CPU-/Speicherbudgets, Embedding-Worker, Ratenbegrenzungen, Antwortgrössen).
+Wirksame Nutzungs- und Ressourcenbudgets (Parallelität der Indizierung und CPU-/Arbeitsspeicherbudgets, Embedding-Worker, Ratenbegrenzungen, Antwortgrössen).
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`BudgetReport`](#schema-budgetreport) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -798,23 +798,23 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/diagnostics-package` {#get-admin-monitoring-diagnostics-package}
 
-Lade ein bereinigtes Diagnosepaket herunter: format=zip (Standard: diagnostics.json und CSV-Dateien), html (ein eigenständiger Bericht) oder pdf (derselbe Bericht). Sensible Angaben werden in jedem Format identisch unkenntlich gemacht.
+Ein bereinigtes Diagnosepaket herunterladen: format=zip (Standard: diagnostics.json und CSV-Dateien), html (ein eigenständiger Bericht) oder pdf (derselbe Bericht). Identische Schwärzung in jedem Format.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `format` | query | string, einer der Werte `zip`, `html`, `pdf` | nein | `zip` | Paketformat.<br/>Zulässige Werte:<br/>- `zip`: diagnostics.json und CSV-Dateien<br/>- `html`: Ein eigenständiger HTML-Bericht<br/>- `pdf`: Derselbe Bericht als PDF |
+| `format` | Abfrage | Zeichenfolge, einer der Werte `zip`, `html`, `pdf` | nein | `zip` | Paketformat.<br/>Zulässige Werte:<br/>- `zip`: diagnostics.json und CSV-Dateien<br/>- `html`: Ein eigenständiger HTML-Bericht<br/>- `pdf`: Derselbe Bericht als PDF |
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/zip`: string (byte)<br/>`text/html`: string (byte)<br/>`application/pdf`: string (byte) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -833,24 +833,24 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/monitoring/alerts/evaluate` {#post-admin-monitoring-alerts-evaluate}
 
-Werte die Alarmschwellenwerte jetzt aus und gib die offenen Benachrichtigungen zurück.
+Die Warnschwellen jetzt auswerten und die offenen Benachrichtigungen zurückgeben.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationList`](#schema-notificationlist) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -871,24 +871,24 @@ curl -X POST \
 
 ## `POST /api/v1/admin/monitoring/retention/run` {#post-admin-monitoring-retention-run}
 
-Wende die Aufbewahrungsregeln für die Überwachung jetzt an (sonst täglich).
+Die Aufbewahrungsregeln der Überwachung jetzt anwenden (ansonsten täglich).
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
 | Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`MonitoringCleanupResult`](#schema-monitoringcleanupresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -947,7 +947,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `inContainer` | Boolescher Wert | nein |  |
+| `inContainer` | boolesch | nein |  |
 | `cgroupVersion` | Ganzzahl (int32), null zulässig | nein |  |
 | `cpuLimitCores` | Zahl (double), null zulässig | nein |  |
 | `cpuUsageCores` | Zahl (double), null zulässig | nein |  |
@@ -997,7 +997,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `activePercent` | Zahl (double), null zulässig | nein |  |
 | `queueLength` | Zahl (double), null zulässig | nein |  |
 | `latencyMilliseconds` | Zahl (double), null zulässig | nein |  |
-| `holdsDataDirectory` | Boolescher Wert | nein |  |
+| `holdsDataDirectory` | boolesch | nein |  |
 
 ### `DiskMetrics` {#schema-diskmetrics}
 
@@ -1171,15 +1171,15 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `model` | Zeichenfolge | ja |  |
 | `modelKey` | Zeichenfolge | ja |  |
 | `dimensions` | Ganzzahl (int32), null zulässig | nein |  |
-| `enabled` | Boolescher Wert | nein |  |
-| `isDefault` | Boolescher Wert | nein |  |
+| `enabled` | boolesch | nein |  |
+| `isDefault` | boolesch | nein |  |
 | `projects` | Array von Zeichenfolgen | nein |  |
-| `available` | Boolescher Wert, null zulässig | nein |  |
+| `available` | boolesch, null zulässig | nein |  |
 | `availabilityMessage` | Zeichenfolge, null zulässig | nein |  |
 | `chunks` | Ganzzahl (int64) | nein |  |
 | `embeddedChunks` | Ganzzahl (int64) | nein |  |
 | `pendingChunks` | Ganzzahl (int64) | nein |  |
-| `reindexRequired` | Boolescher Wert | nein |  |
+| `reindexRequired` | boolesch | nein |  |
 | `embeddingsPerSecond` | Zahl (double), null zulässig | nein |  |
 | `queryAverageMs` | Zahl (double), null zulässig | nein |  |
 | `queryP95Ms` | Zahl (double), null zulässig | nein |  |
@@ -1217,7 +1217,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `collectionEnabled` | Boolescher Wert | nein |  |
+| `collectionEnabled` | boolesch | nein |  |
 | `resourceSampleIntervalSeconds` | Ganzzahl (int32) | nein |  |
 | `rawMetricsRetentionDays` | Ganzzahl (int32) | nein |  |
 | `rollupRetentionDays` | Ganzzahl (int32) | nein |  |
@@ -1228,12 +1228,12 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `indexRunRetentionDays` | Ganzzahl (int32) | nein |  |
 | `notificationRetentionDays` | Ganzzahl (int32) | nein |  |
 | `queryTextRetentionDays` | Ganzzahl (int32) | nein |  |
-| `storeMcpClientLabels` | Boolescher Wert | nein |  |
-| `alertsEnabled` | Boolescher Wert | nein |  |
+| `storeMcpClientLabels` | boolesch | nein |  |
+| `alertsEnabled` | boolesch | nein |  |
 | `cpuWarningPercent` | Zahl (double) | nein |  |
 | `memoryWarningPercent` | Zahl (double) | nein |  |
 | `diskFreeWarningPercent` | Zahl (double) | nein |  |
-| `diskFreeAllVolumes` | Boolescher Wert | nein |  |
+| `diskFreeAllVolumes` | boolesch | nein |  |
 | `diskActiveWarningPercent` | Zahl (double) | nein |  |
 | `networkErrorsWarningPerMinute` | Zahl (double) | nein |  |
 | `gpuMemoryWarningPercent` | Zahl (double) | nein |  |
@@ -1260,7 +1260,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `name` | Zeichenfolge | ja |  |
 | `description` | Zeichenfolge, null zulässig | nein |  |
 | `kind` | Zeichenfolge | nein |  |
-| `up` | Boolescher Wert | nein |  |
+| `up` | boolesch | nein |  |
 | `receiveBytesPerSecond` | Zahl (double), null zulässig | nein |  |
 | `sendBytesPerSecond` | Zahl (double), null zulässig | nein |  |
 | `receivePacketsPerSecond` | Zahl (double), null zulässig | nein |  |
@@ -1285,8 +1285,8 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `resolvedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 | `acknowledgedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 | `acknowledgedBy` | Zeichenfolge, null zulässig | nein |  |
-| `transient` | Boolescher Wert | nein |  |
-| `personal` | Boolescher Wert | nein |  |
+| `transient` | boolesch | nein |  |
+| `personal` | boolesch | nein |  |
 | `link` | Zeichenfolge, null zulässig | nein |  |
 
 ### `NotificationList` {#schema-notificationlist}
@@ -1306,7 +1306,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `version` | Zeichenfolge | ja |  |
 | `deploymentMode` | Zeichenfolge | ja |  |
 | `uptimeSeconds` | Zahl (double) | nein |  |
-| `monitoringEnabled` | Boolescher Wert | nein |  |
+| `monitoringEnabled` | boolesch | nein |  |
 | `projects` | [`ProjectsOverview`](#schema-projectsoverview) | ja |  |
 | `knowledge` | [`KnowledgeTotals`](#schema-knowledgetotals) | ja |  |
 | `indexing` | [`IndexHealth`](#schema-indexhealth) | ja |  |
@@ -1371,8 +1371,8 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `model` | Zeichenfolge, null zulässig | ja |  |
 | `dimensions` | Ganzzahl (int32), null zulässig | ja |  |
 | `modelKey` | Zeichenfolge, null zulässig | ja |  |
-| `usesDefault` | Boolescher Wert | ja |  |
-| `enabled` | Boolescher Wert | ja |  |
+| `usesDefault` | boolesch | ja |  |
+| `enabled` | boolesch | ja |  |
 
 ### `ProjectFileCounts` {#schema-projectfilecounts}
 
@@ -1393,9 +1393,9 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 |---|---|---|---|
 | `lastSuccessfulIndex` | Zeichenfolge (date-time), null zulässig | nein |  |
 | `ageHours` | Zahl (double), null zulässig | nein |  |
-| `stale` | Boolescher Wert | nein |  |
+| `stale` | boolesch | nein |  |
 | `lastRunStatus` | Zeichenfolge, null zulässig | nein |  |
-| `running` | Boolescher Wert | nein |  |
+| `running` | boolesch | nein |  |
 | `queuedRuns` | Ganzzahl (int32) | nein |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), null zulässig | nein |  |
 | `effectiveIndexingMode` | Zeichenfolge | nein |  |
@@ -1407,7 +1407,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `projectId` | Zeichenfolge | ja |  |
 | `lastSuccessfulIndex` | Zeichenfolge (date-time), null zulässig | ja |  |
 | `ageHours` | Zahl (double), null zulässig | ja |  |
-| `stale` | Boolescher Wert | ja |  |
+| `stale` | boolesch | ja |  |
 
 ### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}
 
@@ -1415,7 +1415,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 |---|---|---|---|
 | `projectId` | Zeichenfolge | ja |  |
 | `name` | Zeichenfolge | ja |  |
-| `enabled` | Boolescher Wert | nein |  |
+| `enabled` | boolesch | nein |  |
 | `files` | [`ProjectFileCounts`](#schema-projectfilecounts) | ja |  |
 | `content` | [`ProjectContentStatistics`](#schema-projectcontentstatistics) | ja |  |
 | `durations` | [`ProjectDurations`](#schema-projectdurations) | ja |  |

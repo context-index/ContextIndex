@@ -1,6 +1,6 @@
 ---
 title: "Benutzer: setup-admin, setup-token, reset-password, reset-sign-in-methods, unlock"
-description: "Erstelle den ersten Administrator ohne Browser, stelle einen neuen Einrichtungs-Token aus, setze ein vergessenes Passwort oder verlorene Anmeldemethoden zurück und hebe eine Anmeldesperre über die Befehlszeile auf."
+description: "Erstelle den ersten Administrator ohne Browser, stelle ein neues Einrichtungs-Token aus, setze ein vergessenes Passwort oder verlorene Anmeldemethoden zurück und hebe eine Anmeldesperre über die Befehlszeile auf."
 ---
 
 Diese Befehle verwalten lokale Konten mit direktem Zugriff auf das Datenverzeichnis: für Installationen ohne grafische Oberfläche, skriptgesteuerte Einrichtungen und
@@ -66,7 +66,7 @@ If you forget your password, you can reset it only with one of these codes (each
 A reset link by e-mail exists only when e-mail (SMTP) is set up under Administration > Notifications.
 ```
 
-Danach zeigt die Web-App die Anmeldeseite anstelle der Einrichtungsseite; der Einrichtungs-Token wird nicht mehr benötigt. Speichere die Codes bei der Verwendung von Skripten
+Danach zeigt die Web-App die Anmeldeseite anstelle der Einrichtungsseite; das Einrichtungs-Token wird nicht mehr benötigt. Speichere die Codes bei der Verwendung von Skripten
 in deinem Geheimnisspeicher statt in einem Build-Protokoll.
 
 :::info[Was die Einrichtung im Browser zusätzlich abgefragt hätte]
@@ -98,13 +98,13 @@ docker compose exec contextindex contextindex setup-admin admin --display-name "
 
 ## setup-token {#setup-token}
 
-Zeigt den Status des einmaligen **Einrichtungs-Tokens** einer neuen Installation an oder erneuert ihn ([Ersteinrichtung](../getting-started/first-run-setup#the-setup-token)).
-Nützlich, wenn der Token im Protokoll abgelaufen oder das Protokoll nicht zugänglich ist.
+Zeigt den Status des einmaligen **Einrichtungs-Tokens** einer neuen Installation an oder erneuert es ([Ersteinrichtung](../getting-started/first-run-setup#the-setup-token)).
+Nützlich, wenn das Token im Protokoll abgelaufen oder das Protokoll nicht zugänglich ist.
 
 | Befehl | Wirkung |
 |---|---|
-| `contextindex setup-token` | Gibt an, ob ein Token gültig ist: <span class="ci-msg">A setup token is valid until ….</span>, <span class="ci-msg">The last setup token has expired.</span> oder <span class="ci-msg">No setup token has been issued yet.</span>, und wo der Server ihn ausgibt. Nur der Hash wird gespeichert, daher kann der Token selbst nicht erneut angezeigt werden. |
-| `contextindex setup-token --new` | Stellt einen neuen Token aus und gibt ihn im selben umrahmten Banner wie der Server aus (mit der Einrichtungsadresse, wenn `ContextIndex:PublicBaseUrl` gesetzt ist). Der vorherige Token verliert seine Gültigkeit. Wird als `setup.token-issued` im Audit-Protokoll erfasst (niemals der Wert). |
+| `contextindex setup-token` | Gibt an, ob ein Token gültig ist: <span class="ci-msg">A setup token is valid until ….</span>, <span class="ci-msg">The last setup token has expired.</span> oder <span class="ci-msg">No setup token has been issued yet.</span>, und wo der Server es ausgibt. Nur der Hash wird gespeichert, daher kann das Token selbst nicht erneut angezeigt werden. |
+| `contextindex setup-token --new` | Stellt ein neues Token aus und gibt es im selben umrahmten Banner wie der Server aus (mit der Einrichtungsadresse, wenn `ContextIndex:PublicBaseUrl` gesetzt ist). Das vorherige Token verliert seine Gültigkeit. Wird als `setup.token-issued` im Audit-Protokoll erfasst (niemals der Wert). |
 
 ```bash
 sudo -u contextindex contextindex setup-token --new --data /var/lib/contextindex   # Linux service
@@ -181,10 +181,10 @@ Jeder, der die CLI mit Zugriff auf das Datenverzeichnis und die Datenbank ausfü
 wenn sich kein Administrator mehr anmelden kann. Schütze das Datenverzeichnis (und die PostgreSQL-Zugangsdaten) entsprechend; siehe
 [Sicherheit und Audit](../administration/security-and-audit.mdx).
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Ersteinrichtung](../getting-started/first-run-setup).
 - [Passwortwiederherstellung](../administration/password-recovery.mdx): alle Wege zurück in ein Konto.
-- [Benutzer und Zugriff](../administration/users-and-access.mdx).
+- [Benutzer & Zugriff](../administration/users-and-access.mdx).
 - [Anmeldeprobleme](../troubleshooting/sign-in-problems.mdx).
 - [CLI-Referenz](./index.md): Datenverzeichnis, Datenbank und Exitcodes.

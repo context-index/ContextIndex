@@ -57,7 +57,7 @@ Was Benutzer sehen und tun (der zweite Schritt, Methoden im Profil hinzufügen):
 | <span class="ci-ui">Alle</span> | <span class="ci-ui">Jedes lokale Konto muss einen zweiten Faktor verwenden.</span> |
 
 Ein Konto, dem ein erforderlicher Faktor fehlt, wird bei der nächsten Anmeldung zu <span class="ci-ui">Zweistufige Verifizierung einrichten</span> geführt. Bis ein
-Faktor eingerichtet ist, kann diese Browsersitzung nur die Einrichtungsseite und die Abmeldung aufrufen; die HTTP API, MCP und die interaktiven Seiten antworten für die
+Faktor eingerichtet ist, kann diese Browsersitzung nur die Einrichtungsseite und die Abmeldung aufrufen; die HTTP-API, MCP und die interaktiven Seiten antworten für die
 Sitzung mit `403`. Unter den Optionen steht: <span class="ci-ui">Lokale Konten mit zweitem Faktor: … von ….</span>
 
 **Warum SMS für Administratoren nie zählt.** SMS ist der schwächste Faktor: Nummern können übernommen (SIM-Swapping) und Nachrichten
@@ -140,7 +140,7 @@ Wähle für jeden anderen Anbieter <span class="ci-ui">HTTP-Gateway</span>:
 | <span class="ci-ui">Request-Body (optional)</span> | Eine Vorlage mit denselben Platzhaltern. Die URL oder der Body muss beide enthalten. |
 
 <span class="ci-ui">Speichere zuerst die Einstellungen; nach jeder Änderung braucht es eine neue Test-SMS, bevor Codes per SMS angeboten werden.</span> Eine geänderte Einstellung
-oder ein geändertes Geheimnis gilt als ungetestet. Der Twilio-Auth-Token und der Header-Wert werden mit den Data-Protection-Schlüsseln der Installation verschlüsselt und
+oder ein geändertes Geheimnis gilt als ungetestet. Das Twilio-Auth-Token und der Header-Wert werden mit den Data-Protection-Schlüsseln der Installation verschlüsselt und
 nie angezeigt, zurückgegeben oder im Audit-Protokoll erfasst.
 
 | Meldung | Ursache |
@@ -191,7 +191,7 @@ fordern einen neuen Code oder Link an). Mehrere Webhosts hinter einem Load Balan
 
 :::
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Anmeldung und Kontosicherheit](../user-guide/signing-in): aus Sicht des Benutzers.
 - [Passwortwiederherstellung](./password-recovery).

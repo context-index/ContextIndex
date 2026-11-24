@@ -34,7 +34,7 @@ nach dem genauen Wortlaut der Meldung oder gehe vom passenden Symptom unten aus.
 
 1. **Die genaue Meldung**, als Text kopiert (nicht nur als Screenshot), und wo sie angezeigt wurde.
 2. **Die Version**: `contextindex version` (Version, Laufzeit, Plattform).
-3. **Die Installation**: Release-Archiv, Docker oder ein Build aus dem Quellcode; die Plattform; Modus Local oder Central; SQLite oder PostgreSQL.
+3. **Die Installation**: Release-Archiv, Docker oder ein Build aus dem Quellcode; die Plattform; Local- oder Central-Modus; SQLite oder PostgreSQL.
 4. **Das Protokoll** zum Zeitpunkt des Problems: die Konsole, `journalctl -u contextindex` oder `docker compose logs contextindex`.
 5. **`contextindex info`**: Version, Datenverzeichnis, Datenbank und Modelle als JSON (die Verbindungszeichenfolge ist unkenntlich gemacht).
 6. Bei der Indizierung: die Diagnose des Laufs (Überwachung → Indizierungsjobs, wähle den Lauf aus). Bei der GPU: die Begründung und die technischen Details
@@ -50,7 +50,7 @@ das Einrichtungs-Token und private Hostnamen. Backups und der Ordner `keys` enth
 
 :::
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Installation](./installation)
 - [Administration & Konfiguration](./administration)

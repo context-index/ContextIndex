@@ -1,6 +1,6 @@
 ---
 title: "Architektur"
-description: "Der modulare Monolith: die Projekte und ihre Abhängigkeiten, das Speicherrouting, die Indizierungspipeline, Suche und Graph, die Chat-Laufzeit, MCP, die HTTP API und der Plugin-Host."
+description: "Der modulare Monolith: die Projekte und ihre Abhängigkeiten, das Speicherrouting, die Indizierungspipeline, Suche und Graph, die Chat-Laufzeit, MCP, die HTTP-API und der Plugin-Host."
 ---
 
 ContextIndex ist ein **modularer Monolith** im Stil von Clean Architecture: ein Plugin-SDK und ein Domänenkern ohne Abhängigkeiten, Anwendungsmodule
@@ -18,27 +18,27 @@ weiterhin kompilieren ([Plugin-SDK](./plugin-sdk.md)).
 
 | Projekt | Schicht | Zuständigkeit |
 |---|---|---|
-| `ContextIndex.Plugins.Sdk` | Verträge | Plugin-Verträge (Analysatoren, Diagrammparser, Quellkonnektoren, Embedding-Anbieter, Modellplatzierung), das Analysemodell, das Manifest, SemVer. Keine Abhängigkeiten. |
+| `ContextIndex.Plugins.Sdk` | Verträge | Plugin-Verträge (Analyzer, Diagrammparser, Quellkonnektoren, Embedding-Anbieter, Modellplatzierung), das Analysemodell, das Manifest, SemVer. Keine Abhängigkeiten. |
 | `ContextIndex.Plugins.Licensing` | Verträge | Helfer für lizenzierte Plugins (Lizenzdateien, Signaturen, Schutz vor dem Zurückstellen der Uhr). |
 | `ContextIndex.Core` | Domäne | Domänenmodell, Ports (Schnittstellen wie `IKnowledgeIndexReader`), Domänenereignisse, Produktversion (`ProductInfo`), der Changelog-Parser. Leitet die Plugin-Verträge an das SDK weiter. |
-| `ContextIndex.Analyzers` | Domäne | Die integrierten Analysatoren: Markdown, Text, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart, der Tree-sitter-Analysator und sein Aufrufgraph, der strukturelle Codeanalysator, Konfigurations- und Build-Manifeste ([Analysatoren und Sprachen](./analyzers.md)). |
+| `ContextIndex.Analyzers` | Domäne | Die integrierten Analyzer: Markdown, Text, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart, der Tree-sitter-Analyzer und sein Aufrufgraph, der strukturelle Codeanalyzer, Konfigurations- und Build-Manifeste ([Analyzer und Sprachen](./analyzers.md)). |
 | `ContextIndex.Modules.Projects` | Modul | Projekte, Quellordner, Projektverknüpfungen: Validierung, Audit, Ereignisse. |
-| `ContextIndex.Modules.Indexing` | Modul | Die Indizierungspipeline, Änderungserkennung, die Analysatorregistrierung, der Linker, Embeddings, der Koordinator (Warteschlange und Zeitplanung). |
+| `ContextIndex.Modules.Indexing` | Modul | Die Indizierungspipeline, Änderungserkennung, die Analyzer-Registrierung, der Linker, Embeddings, der Koordinator (Warteschlange und Zeitplanung). |
 | `ContextIndex.Modules.Knowledge` | Modul | Suche, Dokumente, Hierarchie, Graphtraversierung, Auswirkungsanalyse, Tabellen, der Graph-Explorer. |
 | `ContextIndex.Modules.Identity` | Modul | Benutzer, Rollen, Projektberechtigungen, API-Schlüssel, Zugriffsumfänge, Audit, Ersteinrichtung. |
 | `ContextIndex.Modules.Reports` | Modul | Nutzungsmetriken, Statistiken, HTML- und PDF-Berichte. |
 | `ContextIndex.Modules.Monitoring` | Modul | Ressourcenüberwachung, Anfrage- und MCP-Analyse, Indizierungsprotokolle, Suchqualität, Alarme, Aggregationen. |
 | `ContextIndex.Modules.Chat` | Modul | KI-Chat: Unterhaltungen, die RAG-Pipeline, Projekt-Tools, Websuche, die gemeinsame Modelllaufzeit, der Modellkatalog. |
 | `ContextIndex.Modules.Notifications` | Modul | Ereigniskatalog, Abonnements und Berechtigungen, der Outbox-Dispatcher, Kanäle für E-Mail, Telegram, Webhooks und In-App-Benachrichtigungen. |
-| `ContextIndex.Infrastructure` | Infrastruktur | Der EF Core-Kontext und die Verwaltungsdatenbank, Einstellungen, der Ereignis-Publisher, Git, Konnektoren, Embedding-Anbieter, die Plugin-Laufzeit, Speicherrouting, die Backends der Chat-Endpunkte, Updates, Nutzungsstatistik. |
-| `ContextIndex.Infrastructure.Sqlite` | Infrastruktur | SQLite: der Wissensspeicher (FTS5, prozessinterne SIMD-Vektorsuche) und die EF Core-Migrationen des SQLite-Anbieters. |
-| `ContextIndex.Infrastructure.PostgreSql` | Infrastruktur | PostgreSQL: der Wissensspeicher (`tsvector`, pgvector HNSW), der Serverkonnektor und die EF Core-Migrationen des PostgreSQL-Anbieters. |
-| `ContextIndex.Infrastructure.LlamaCpp` | Infrastruktur | Lokale GGUF-Chatmodelle mit llama.cpp über LLamaSharp; die native Laufzeit wird bei der ersten Generierung geladen, niemals beim Start. |
-| `ContextIndex.Api` | Host-Teil | Die versionierte HTTP API (Minimal APIs) und ihr OpenAPI-Dokument ([HTTP API](../http-api/index.md)). |
+| `ContextIndex.Infrastructure` | Infrastruktur | Der EF-Core-Kontext und die Verwaltungsdatenbank, Einstellungen, der Ereignis-Publisher, Git, Konnektoren, Embedding-Anbieter, die Plugin-Laufzeit, Speicherrouting, die Backends der Chat-Endpunkte, Updates, Nutzungsstatistik. |
+| `ContextIndex.Infrastructure.Sqlite` | Infrastruktur | SQLite: der Wissensspeicher (FTS5, prozessinterne SIMD-Vektorsuche) und die EF-Core-Migrationen des SQLite-Anbieters. |
+| `ContextIndex.Infrastructure.PostgreSql` | Infrastruktur | PostgreSQL: der Wissensspeicher (`tsvector`, pgvector HNSW), der Serverkonnektor und die EF-Core-Migrationen des PostgreSQL-Anbieters. |
+| `ContextIndex.Infrastructure.LlamaCpp` | Infrastruktur | Lokale GGUF-Chat-Modelle mit llama.cpp über LLamaSharp; die native Laufzeit wird bei der ersten Generierung geladen, niemals beim Start. |
+| `ContextIndex.Api` | Host-Teil | Die versionierte HTTP-API (Minimal APIs) und ihr OpenAPI-Dokument ([HTTP-API](../http-api/index.md)). |
 | `ContextIndex.Mcp` | Host-Teil | Die schreibgeschützten MCP-Tools (`KnowledgeTools`), die von beiden Transportarten verwendet werden ([MCP](../mcp/index.md)). |
-| `ContextIndex.Web` | Host | Blazor Server-Oberfläche, die API, der entfernte MCP-Endpunkt, Authentifizierung, Hintergrundarbeit. |
+| `ContextIndex.Web` | Host | Blazor-Server-Oberfläche, die API, der Remote-MCP-Endpunkt, Authentifizierung, Hintergrundarbeit. |
 | `ContextIndex.Cli` | Host | Das Befehlszeilentool: der stdio-MCP-Server, Indizierung ohne Benutzeroberfläche, Administration ([CLI-Referenz](../cli/index.md)). |
-| `ContextIndex.AppHost` | Host | Optionale .NET Aspire-Orchestrierung ([Aus Visual Studio starten](./visual-studio#contextindexapphost-net-aspire)). |
+| `ContextIndex.AppHost` | Host | Optionale .NET-Aspire-Orchestrierung ([Aus Visual Studio starten](./visual-studio#contextindexapphost-net-aspire)). |
 
 ### Projektabhängigkeiten {#project-dependencies}
 
@@ -88,7 +88,7 @@ flowchart TD
 Regeln, die diese Struktur erhalten (auch unter [Mitwirken](./contributing.md#code-guidelines)):
 
 - Core hat ausser dem SDK keine Abhängigkeiten; Module hängen von den Ports in Core ab; die Infrastruktur implementiert diese.
-- `ContextIndex.UnitTests` enthält die Analysatortests und darf EF Core nicht referenzieren: Die Tests des C#-Analysators setzen voraus, dass EF Core-Typen
+- `ContextIndex.UnitTests` enthält die Analyzer-Tests und darf EF Core nicht referenzieren: Die Tests des C#-Analyzers setzen voraus, dass EF-Core-Typen
   nicht aufgelöst werden können ([Tests](./testing.md#the-four-suites)).
 - In indizierte Quellen wird niemals geschrieben: Nur die eigenen Datenbanken von ContextIndex ändern sich.
 
@@ -103,9 +103,9 @@ Host-Art (`ContextIndexHostKind`):
 | `Cli` | `contextindex <command>` | Die Module innerhalb des Prozesses, **ohne** Zeitplanung im Hintergrund: `contextindex index` führt die Pipeline direkt aus. |
 | `McpStdio` | `contextindex mcp` | Schreibgeschützter Abruf. Der lokale MCP-Server erstellt oder aktualisiert niemals ein Schema ([Datenbankmigrationen](./database-migrations.md#who-applies-migrations)). |
 
-### Hintergrundarbeit im Web-Host {#background-work-in-the-web-host}
+### Hintergrundarbeit im Webhost {#background-work-in-the-web-host}
 
-Nur der Web-Host führt gehostete Dienste aus:
+Nur der Webhost führt gehostete Dienste aus:
 
 | Dienst | Zweck |
 |---|---|
@@ -115,7 +115,7 @@ Nur der Web-Host führt gehostete Dienste aus:
 | `NotificationDispatcher` | Die dauerhafte Outbox `ci_notification_deliveries` mit Wiederholungsversuchen und zunehmenden Wartezeiten. |
 | `ResourceMonitor`, `AlertEvaluator`, `MetricRollupService`, `TelemetryFlushService` | Systemressourcen, Alarme, Metrikaggregationen und Anfrage-/MCP-Telemetrie. |
 | `UsageFlushService`, `UsageStatisticsBackgroundService` | Nutzungsmetriken; die anonyme Nutzungsstatistik. |
-| `ChatRuntimeMaintenanceService`, `ModelEventFlushService` | Energiesparen und Wartung geladener Chatmodelle; das Modellereignisprotokoll. |
+| `ChatRuntimeMaintenanceService`, `ModelEventFlushService` | Energiesparen und Wartung geladener Chat-Modelle; das Modellereignisprotokoll. |
 | `UpdateCheckBackgroundService` | Die optionale Update-Prüfung. |
 | `MaintenanceService` | Tägliche Wartung zur Aufbewahrung. |
 | `PluginAuditFlushService`, `ServiceLifecycleNotifier` | Plugin-Ereignisse, die vor der Bereitschaft der Datenbank aufgezeichnet wurden; Benachrichtigungen zum Starten und Beenden des Dienstes. |
@@ -142,8 +142,8 @@ jeden Klick dieses Benutzers aufhalten. Deshalb führen Seiten niemals Dienstarb
 ## Speicherung: eine Verwaltungsdatenbank, eine Datenbank pro Projekt {#storage}
 
 Eine **Verwaltungsdatenbank** (SQLite oder PostgreSQL, eine pro Installation) enthält Benutzer, Rollen, Berechtigungen, API-Schlüssel, OAuth-Daten
-(OpenIddict), Projekte, Quellordner, Projektverknüpfungen, Indizierungsläufe, Diagnosedaten, Audit-Daten, Nutzungsdaten, Einstellungen, Plugin-Genehmigungen, das
-Datenbankkonnektorprofil, die Datenbankzuordnungen pro Projekt und Speicherjobs. Ihr Schema wird durch EF Core-Migrationen versioniert
+(OpenIddict), Projekte, Quellordner, Projektverknüpfungen, Indizierungsläufe, Diagnosedaten, Audit-Daten, Nutzungsdaten, Einstellungen, Plugin-Freigaben, das
+Datenbankkonnektorprofil, die Datenbankzuordnungen pro Projekt und Speicherjobs. Das Schema der Verwaltungsdatenbank wird durch EF-Core-Migrationen versioniert
 ([Datenbankmigrationen](./database-migrations.md)).
 
 **Projektwissen** (Dokumente, Chunks, Abschnitte, Entitäten, Beziehungen, Vektoren) liegt in einer Datenbank pro Projekt: einer verwalteten SQLite-Datei
@@ -189,7 +189,7 @@ Die Auswahl zwischen beiden, die Verbindung, die Bereitstellung und das Verschie
 ## Die Indizierungspipeline {#the-indexing-pipeline}
 
 `IndexingPipeline` (`ContextIndex.Modules.Indexing/Pipeline`) wandelt die Dateien der Quellordner eines Projekts in Wissen um. Eine
-Lease pro Projekt (`ProjectIndexLease`) stellt sicher, dass ein Projekt jeweils nur durch einen Lauf indiziert wird, auch über den Web-Host und die CLI hinweg.
+Lease pro Projekt (`ProjectIndexLease`) stellt sicher, dass ein Projekt jeweils nur durch einen Lauf indiziert wird, auch über den Webhost und die CLI hinweg.
 
 ```mermaid
 flowchart LR
@@ -207,14 +207,14 @@ flowchart LR
    Ausschlüsse und die Regeln für Dateien mit Geheimnissen an.
 2. **Änderungserkennung.** Git-Blob-IDs oder Grösse und Änderungszeit ermöglichen das Überspringen unveränderter Dateien; ein SHA-256-Hash des Inhalts bestätigt eine Änderung. Gelöschte
    Dateien werden erst nach einem vollständigen Scan entfernt; Umbenennungen werden anhand des Inhaltshashs erkannt (ihre Embeddings werden wiederverwendet).
-3. **Analyse.** Die zutreffenden Analysatoren laufen isoliert, mit Zeitlimits und einem Circuit Breaker. Eingezäunte Codeblöcke und HTML-Blöcke in
-   der Dokumentation werden an Fragmentanalysatoren weitergeleitet (SQL, Mermaid, HTML). Korpusanalysatoren (C# mit Roslyn, Build-Manifeste) sehen einen ganzen
-   Ordner. Jeder Analysator meldet Entitäten, Beziehungen mit ihrer Sicherheit, Abschnitte und Chunks mit exakten Zeilenbereichen. Sprachen mit einer
-   Tree-sitter-Grammatik (TypeScript, Python, Java, Go, Rust, C/C++, ...) werden vom Analysator `tree-sitter` verarbeitet, ihre dateiübergreifenden Aufrufe
-   vom Korpusanalysator `tree-sitter-calls`; die übrigen Sprachen (Kotlin, Swift, PowerShell, ...) vom strukturellen Analysator `code`,
-   der auch als Rückfalloption für den Tree-sitter-Analysator dient, und Konfigurationsformate vom Analysator `config`. Die Analysatorversion
-   ist Teil des Fingerabdrucks jedes Dokuments, sodass eine neue Analysatorversion dessen Dateien erneut analysiert. Details:
-   [Analysatoren und Sprachen](./analyzers.md).
+3. **Analyse.** Die zutreffenden Analyzer laufen isoliert, mit Zeitlimits und einem Circuit Breaker. Eingezäunte Codeblöcke und HTML-Blöcke in
+   der Dokumentation werden an Fragmentanalyzer weitergeleitet (SQL, Mermaid, HTML). Korpusanalyzer (C# mit Roslyn, Build-Manifeste) sehen einen ganzen
+   Ordner. Jeder Analyzer meldet Entitäten, Beziehungen mit ihrer Sicherheit, Abschnitte und Chunks mit exakten Zeilenbereichen. Sprachen mit einer
+   Tree-sitter-Grammatik (TypeScript, Python, Java, Go, Rust, C/C++, ...) werden vom Analyzer `tree-sitter` verarbeitet, ihre dateiübergreifenden Aufrufe
+   vom Korpusanalyzer `tree-sitter-calls`; die übrigen Sprachen (Kotlin, Swift, PowerShell, ...) vom strukturellen Analyzer `code`,
+   der auch als Rückfalloption für den Tree-sitter-Analyzer dient, und Konfigurationsformate vom Analyzer `config`. Die Analyzer-Version
+   ist Teil des Fingerabdrucks jedes Dokuments, sodass eine neue Analyzer-Version dessen Dateien erneut analysiert. Details:
+   [Analyzer und Sprachen](./analyzers.md).
 4. **Speicherung.** Ein Dokument wird zusammen mit seinen Chunks, Abschnitten und Fakten atomar ersetzt. Fakten werden nach Ursprung abgegrenzt (`file`,
    `corpus:<analyzer>`, `linker:mentions`).
 5. **Verknüpfen** (`KnowledgeLinker`, `EntityResolver`). Beziehungsziele werden innerhalb des Projekts und seiner verknüpften Projekte aufgelöst: zuerst anhand des exakten
@@ -228,9 +228,9 @@ flowchart LR
 Wiederholungsversuche (`RetryPolicy`), Abbruch, Fortschritt (`IndexProgressTracker`, das Ereignis `IndexRunProgressed`) und Diagnosedaten pro Datei sind Teil
 der Pipeline; das CPU-Budget für die Indizierung drosselt sie (`IIndexingThrottle`).
 
-### Der inkrementelle C#-Korpusanalysator {#the-incremental-c-corpus-analyzer}
+### Der inkrementelle C#-Korpusanalyzer {#the-incremental-c-corpus-analyzer}
 
-Der C#-Korpusanalysator arbeitet inkrementell (`IIncrementalCorpusAnalyzer`). Er kompiliert weiterhin jede Datei des Ordners, extrahiert nach einer Änderung
+Der C#-Korpusanalyzer arbeitet inkrementell (`IIncrementalCorpusAnalyzer`). Er kompiliert weiterhin jede Datei des Ordners, extrahiert nach einer Änderung
 Fakten aber nur für die geänderten Dateien und die Dateien erneut, die eine geänderte Deklaration namentlich referenzieren:
 
 - Er vergleicht die vorherige und die aktuelle **Deklarationsoberfläche** (Signaturen, Attribute, Feldinitialisierer; keine Implementierungsrümpfe, Kommentare oder
@@ -239,7 +239,7 @@ Fakten aber nur für die geänderten Dateien und die Dateien erneut, die eine ge
 - Änderungen, deren Wirkung sich nicht anhand des Namens verfolgen lässt, lösen eine vollständige Analyse aus: Basistypen, Operatoren, Indexer und Delegaten, globale Usings,
   über Sprachmuster gebundene Member (`GetEnumerator`, `Deconstruct`, Abfrageoperatoren, …), Änderungen am Deklarationskopf von Typen, von denen andere Typen erben,
   sowie Änderungen, die mehr als die Hälfte der Dateien betreffen.
-- EF Core-Fakten (Entitäten, `ToTable`- / `[Table]`-Zuordnungen) werden pro Datei im Analysatorzustand gespeichert (`kn_meta`, Schlüssel
+- EF-Core-Fakten (Entitäten, `ToTable`- / `[Table]`-Zuordnungen) werden pro Datei im Analyzer-Zustand gespeichert (`kn_meta`, Schlüssel
   `corpus-state:<analyzer>:<folder>`); wenn sie sich ändern, werden die deklarierenden Dateien und alle DbContexts erneut analysiert. Der Zustand wird
   während des Schreibens von Fakten und bei einer fehlgeschlagenen Analyse gelöscht, sodass auf einen unterbrochenen Lauf eine vollständige Analyse folgt; ein Neuaufbau ignoriert ihn.
 
@@ -259,13 +259,13 @@ Neuaufbau leitet alles erneut ab. Diagnosedaten von Dateien, die nicht erneut an
 
 ## Suche und Abruf {#search-and-retrieval}
 
-Die Schlüsselwortsuche (FTS5 auf SQLite, `tsvector` auf PostgreSQL) und die semantische Suche (ein exakter SIMD-Scan der Vektor-Snapshots im Arbeitsspeicher auf
+Die Stichwortsuche (FTS5 auf SQLite, `tsvector` auf PostgreSQL) und die semantische Suche (ein exakter SIMD-Scan der Vektor-Snapshots im Arbeitsspeicher auf
 SQLite, pgvector auf PostgreSQL) werden pro Projektdatenbank ausgeführt. Der Hybridmodus führt die beiden Listen mit Reciprocal Rank Fusion zusammen. Wenn die Abfrage
 ein Symbol nennt, das eine Quelldatei unter den Ergebnissen definiert (deren Dateiname oder eine indizierte Entität), verlieren Treffer in Testdateien einen kleinen,
 konfigurierbaren Anteil ihres Werts (*Einstellungen → Suchstandards → Abwertung von Testdateien*, standardmässig 10 %, 0 = aus), damit die Definition
 vor ihren Tests erscheint; Abfragen zu Tests sind nicht betroffen (`TestFiles`, [Definitionen vor ihren Tests](../user-guide/search.mdx#definitions-before-tests)).
 Ergebnisse werden pro Dokument gruppiert und seitenweise angezeigt; projektübergreifend führt der Router die Ranglisten der einzelnen Datenbanken wie [oben](#storage) beschrieben zusammen. Graphabfragen
-(Abhängigkeiten, Auswirkungsanalyse, Beziehungen zwischen Entitäten) durchlaufen aufgelöste Beziehungen mit Gewissheitsfiltern per Breitensuche und mit
+(Abhängigkeiten, Auswirkungsanalyse, Beziehungen zwischen Entitäten) durchlaufen aufgelöste Beziehungen mit Sicherheitsfiltern per Breitensuche und mit
 Grenzen für Tiefe und Knotenzahl.
 
 ### Der Graph-Explorer {#the-graph-explorer}
@@ -353,12 +353,12 @@ Frage werden die Projektberechtigungen erneut geprüft.
 
 Die Tools, ihre Parameter und Ergebnisse: [Tool-Referenz](../mcp/tools.md); Clients verbinden: [Einen Coding-Agenten verbinden](../mcp/connect-a-client.md).
 
-## Die HTTP API {#the-http-api}
+## Die HTTP-API {#the-http-api}
 
 `ContextIndex.Api` stellt die versionierte API unter `/api/v1` als Minimal APIs bereit (`ApiEndpoints.cs` und eine Datei pro Bereich), validiert
 Parameter, beantwortet Fehler als Problem Details (`ApiProblems.cs`) und beschreibt sich selbst als OpenAPI-Dokument (`/openapi/v1.json`, die
 lokalisierte Referenz unter `/api/docs`). Die Authentifizierung (Sitzungscookie, API-Schlüssel, OAuth-Bearer-Token) und die CSRF-Regel werden vom Webhost
-behandelt (`src/ContextIndex.Web/Security`). Siehe [HTTP API](../http-api/index.md).
+behandelt (`src/ContextIndex.Web/Security`). Siehe [HTTP-API](../http-api/index.md).
 
 ## Der Plugin-Host {#the-plugin-host}
 
@@ -367,14 +367,14 @@ Plugins sind standardmässig deaktiviert. Die Hostseite befindet sich in `Contex
 | Typ | Rolle |
 |---|---|
 | `PluginPackageScanner` | Erkennt Pakete und liest deren Metadaten; es wird kein Plugin-Code ausgeführt. |
-| `PluginApproval`, `PluginApprovalBootstrap`, `PluginTrustStore` | Genehmigung anhand des SHA-256 des gesamten Pakets (Konfiguration oder *Administration → Plugins*), vertrauenswürdige Herausgeberschlüssel und Signaturen. |
-| `PluginLoader` | Lädt ein genehmigtes Plugin aus verifizierten Bytes in seinen eigenen entladbaren Ladekontext. |
+| `PluginApproval`, `PluginApprovalBootstrap`, `PluginTrustStore` | Freigabe anhand des SHA-256 des gesamten Pakets (Konfiguration oder *Administration → Plugins*), vertrauenswürdige Herausgeberschlüssel und Signaturen. |
+| `PluginLoader` | Lädt ein freigegebenes Plugin aus verifizierten Bytes in seinen eigenen entladbaren Ladekontext. |
 | `PluginRuntime` | Verwaltet die geladenen Plugins. Beiträge von Analyzern (Inhalts-, Korpus- und Fragment-Analyzer, Diagrammparser) werden als unveränderliche Snapshots in der `AnalyzerRegistry` veröffentlicht und können zur Laufzeit aktiviert und deaktiviert werden; Quellkonnektoren und Embedding-Anbieter werden beim Start als Dienste für die Dependency Injection registriert, sodass Plugins, die diese beitragen, nach einem Neustart wirksam werden. |
 | `PluginPackageInstaller`, `PluginLicenseService`, `PluginAdministrationService` | Installieren, Aktualisieren und Entfernen von Paketen, Lizenzen lizenzierter Plugins, die Administrations-API. |
 | `PluginPlacementStrategySource` | Strategien aktiver Plugins zur Modellplatzierung für die Chat-Laufzeit. |
 
 Plugin-Ausführungen werden durch Zeitüberschreitungen und Circuit Breaker isoliert; Plugins laufen weiterhin mit den Berechtigungen von ContextIndex, daher darf nur vertrauenswürdiger Code
-genehmigt werden. Plugins schreiben: [Plugin-SDK](./plugin-sdk.md) (nur autorisierte Entwickler). Plugins genehmigen: [Plugins](../administration/plugins.mdx).
+freigegeben werden. Plugins schreiben: [Plugin-SDK](./plugin-sdk.md) (nur autorisierte Entwickler). Plugins freigeben: [Plugins](../administration/plugins.mdx).
 
 ## Benachrichtigungen für Entwickler {#notifications-for-developers}
 
@@ -411,4 +411,4 @@ Die Kanäle, Berechtigungen und Zustelleinstellungen sind Administrationsthemen:
 - [Tests](./testing.md)
 - [Aus Visual Studio starten](./visual-studio)
 - [Plugin-SDK](./plugin-sdk.md)
-- [MCP-Tool-Referenz](../mcp/tools.md) und [HTTP API](../http-api/index.md)
+- [Tool-Referenz](../mcp/tools.md) und [HTTP-API](../http-api/index.md)

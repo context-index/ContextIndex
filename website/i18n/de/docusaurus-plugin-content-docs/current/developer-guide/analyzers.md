@@ -1,20 +1,20 @@
 ---
-title: "Analysatoren und Sprachen"
-description: "Welcher Analysator welche Datei verarbeitet, die Analysetiefe je Sprache, Entitätsschlüssel und Imports, Build-Manifeste und Unterprojekte, Chunks, Dateien mit Geheimnissen und erneute Analyse."
+title: "Analyzer und Sprachen"
+description: "Welcher Analyzer welche Datei verarbeitet, die Analysetiefe je Sprache, Entitätsschlüssel und Imports, Build-Manifeste und Unterprojekte, Chunks, Dateien mit Geheimnissen und erneute Analyse."
 ---
 
 Jede indizierte Datei wird in ein Dokument mit Chunks (Abrufeinheiten mit exakten Zeilenbereichen), Abschnitten und, je nach
-Sprache, Entitäten (Klassen, Funktionen, Tabellen, ...) und Beziehungen (Imports, Vererbung, Aufrufe, ...) umgewandelt. Welcher Analysator eine
+Sprache, Entitäten (Klassen, Funktionen, Tabellen, ...) und Beziehungen (Imports, Vererbung, Aufrufe, ...) umgewandelt. Welcher Analyzer eine
 Datei verarbeitet, hängt von ihrem Namen und ihrer Erweiterung ab; die Dokumentart (Filter `kind` in der Suche, in MCP und in der API) entspricht der unten angegebenen Sprach-ID.
 
 ## Analysetiefe {#depth}
 
 | Analysetiefe | Bedeutung |
 |---|---|
-| **Semantisch** | Analyse auf Compiler-Niveau: aufgelöste Typen, Member, Aufrufe, Endpunkte, EF Core-Zuordnungen (C# mit Roslyn), DDL, Trigger und Prozeduren (SQL), der Dart/Flutter-Parser. Fakten sind *verifiziert*. |
-| **Syntax (Tree-sitter)** | Der Tree-sitter-Analysator (`tree-sitter`: TypeScript/TSX, JavaScript, Vue- und Svelte-Skripte, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, Shell, Haskell, Julia): Ein Syntaxbaum liefert exakte Deklarationsbereiche (Dekoratoren, Annotationen, mehrzeilige Deklarationsköpfe und Typparameter, verschachtelte Typen), keine Deklarationen aus Kommentaren, Zeichenfolgen oder lokalen Gültigkeitsbereichen sowie `calls`-/`uses`-Beziehungen zwischen Deklarationen – innerhalb einer Datei und über den Aufrufgraph-Analysator (`tree-sitter-calls`) auch über die Dateien eines Quellordners hinweg. Dieselben Schlüssel, Abschnitte und Chunks wie beim strukturellen Analysator, auf den bei Bedarf pro Datei zurückgegriffen wird ([Tree-sitter](#tree-sitter)). Für Fakten gilt dasselbe wie beim strukturellen Analysator. |
-| **Strukturell** | Der generische Code-Analysator (`code`): Ein Lexer maskiert Kommentare und Zeichenfolgen, sprachspezifische Deklarationsmuster finden Typen, Funktionen, Methoden und Konstruktoren mit ihren Zeilenbereichen (geschweifte Klammern, Einrückung oder `end`-Schlüsselwörter), Imports werden zu Graphkanten und Chunks folgen den Deklarationen. Typen oder Aufrufe werden nicht aufgelöst; Überladungen teilen sich einen Schlüssel. Fakten sind in Codeordnern *verifiziert* (sie werden aus dem Quelltext gelesen), in Dokumentationsordnern *dokumentiert*. |
-| **Konfiguration** | Der Konfigurationsanalysator (`config`): Chunks, die Schlüsselpfade berücksichtigen (`services > web > environment`), und Abschnitte für die Schlüssel der obersten und zweiten Ebene; keine Entitäten. |
+| **Semantisch** | Analyse auf Compiler-Niveau: aufgelöste Typen, Member, Aufrufe, Endpunkte, EF-Core-Zuordnungen (C# mit Roslyn), DDL, Trigger und Prozeduren (SQL), der Dart/Flutter-Parser. Fakten sind *verifiziert*. |
+| **Syntax (Tree-sitter)** | Der Tree-sitter-Analyzer (`tree-sitter`: TypeScript/TSX, JavaScript, Vue- und Svelte-Skripte, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, Shell, Haskell, Julia): Ein Syntaxbaum liefert exakte Deklarationsbereiche (Dekoratoren, Annotationen, mehrzeilige Deklarationsköpfe und Typparameter, verschachtelte Typen), keine Deklarationen aus Kommentaren, Zeichenfolgen oder lokalen Gültigkeitsbereichen sowie `calls`-/`uses`-Beziehungen zwischen Deklarationen – innerhalb einer Datei und über den Aufrufgraph-Analyzer (`tree-sitter-calls`) auch über die Dateien eines Quellordners hinweg. Dieselben Schlüssel, Abschnitte und Chunks wie beim strukturellen Analyzer, auf den bei Bedarf pro Datei zurückgegriffen wird ([Tree-sitter](#tree-sitter)). Für Fakten gilt dasselbe wie beim strukturellen Analyzer. |
+| **Strukturell** | Der generische Code-Analyzer (`code`): Ein Lexer maskiert Kommentare und Zeichenfolgen, sprachspezifische Deklarationsmuster finden Typen, Funktionen, Methoden und Konstruktoren mit ihren Zeilenbereichen (geschweifte Klammern, Einrückung oder `end`-Schlüsselwörter), Imports werden zu Graphkanten und Chunks folgen den Deklarationen. Typen oder Aufrufe werden nicht aufgelöst; Überladungen teilen sich einen Schlüssel. Fakten sind in Codeordnern *verifiziert* (sie werden aus dem Quelltext gelesen), in Dokumentationsordnern *dokumentiert*. |
+| **Konfiguration** | Der Konfigurationsanalyzer (`config`): Chunks, die Schlüsselpfade berücksichtigen (`services > web > environment`), und Abschnitte für die Schlüssel der obersten und zweiten Ebene; keine Entitäten. |
 | **Text** | Nur Chunks anhand von Absätzen und Überschriften. |
 
 ## Sprachen {#languages}
@@ -54,15 +54,15 @@ Datei verarbeitet, hängt von ihrem Namen und ihrer Erweiterung ab; die Dokument
 | YAML (`yaml`), JSON (`json`), TOML (`toml`), INI/Properties (`ini`) | `.yml` `.yaml`, `.json` `.jsonc`, `.toml`, `.ini` `.cfg` `.conf` `.properties` `.editorconfig` | Konfiguration | — | — |
 | .env-Vorlagen (`dotenv`) | `.env.example`, `.env.sample`, `.env.template`, `.env.dist` | Konfiguration | — | — |
 | Build-Manifeste (`msbuild`, `solution`, `gomod`, `maven`) | `.csproj` `.fsproj` `.vbproj` `.props` `.targets`, `.sln` `.slnx`, `go.mod` `go.work`, `pom.xml` | Konfiguration + Build-Manifeste | Unterprojekte (siehe unten) | Projekt- und Paketabhängigkeiten |
-| Markdown (`markdown`), Text (`text`), HTML (`html`), SVG (`svg`), Mermaid (`mermaid`) | siehe [Architektur](./architecture.md#the-indexing-pipeline) | Dokumentationsanalysatoren | Abschnitte, dokumentierte Tabellen und Beziehungen, Diagramme, Links | Links |
+| Markdown (`markdown`), Text (`text`), HTML (`html`), SVG (`svg`), Mermaid (`mermaid`) | siehe [Architektur](./architecture.md#the-indexing-pipeline) | Dokumentationsanalyzer | Abschnitte, dokumentierte Tabellen und Beziehungen, Diagramme, Links | Links |
 
 Erkennungsreihenfolge: bekannter Dateiname (`Dockerfile`, `Makefile`, `CMakeLists.txt`, `Gemfile`, ...), dann die Erweiterung, dann –
 bei Dateien ohne Erweiterung in `scripts/`, `script/` und Git-Hook-Ordnern – der Shebang (`#!/usr/bin/env python3`).
 
-Plugins können Analysatoren für weitere Sprachen hinzufügen ([Plugin SDK](./plugin-sdk.md)); Protocol Buffers (`.proto`) sind das Beispiel-Plugin
-(`samples/ContextIndex.Samples.ProtoAnalyzer`, [Plugins](../administration/plugins.mdx)) und werden von keinem integrierten Analysator analysiert. Ein Plugin-Analysator mit höherer Priorität als
-der integrierte generische Analysator (50) liefert den Titel, die Abschnitte und die Chunks einer Datei; Entitäten und Beziehungen aller anwendbaren
-Analysatoren werden zusammengeführt.
+Plugins können Analyzer für weitere Sprachen hinzufügen ([Plugin-SDK](./plugin-sdk.md)); Protocol Buffers (`.proto`) sind das Beispiel-Plugin
+(`samples/ContextIndex.Samples.ProtoAnalyzer`, [Plugins](../administration/plugins.mdx)) und werden von keinem integrierten Analyzer analysiert. Ein Plugin-Analyzer mit höherer Priorität als
+der integrierte generische Analyzer (50) liefert den Titel, die Abschnitte und die Chunks einer Datei; Entitäten und Beziehungen aller anwendbaren
+Analyzer werden zusammengeführt.
 
 ## Schlüssel und der Graph {#keys-and-the-graph}
 
@@ -80,7 +80,7 @@ Analysatoren werden zusammengeführt.
   `node`, `python`, `go`, `rust`, `swift`, `c`, `jvm`, `docker`, `nuget`) und gelten als *extern*, nicht als unaufgelöst.
 - `inherits`- / `implements`-Beziehungen führen von einem Typ anhand des Namens zu seinen Basistypen und werden vom Linker aufgelöst.
 - `calls`-Beziehungen (zu Funktionen, Methoden und Konstruktoren) und `uses`-Beziehungen (instanziierte Typen) der Tree-sitter-Sprachen führen von der
-  aufrufenden Deklaration (oder bei Code auf Dateiebene von der Bibliothek der Datei) zum exakten Schlüssel des Ziels. Es sind dieselben Beziehungsarten, die der C#-Analysator
+  aufrufenden Deklaration (oder bei Code auf Dateiebene von der Bibliothek der Datei) zum exakten Schlüssel des Ziels. Es sind dieselben Beziehungsarten, die der C#-Analyzer
   schreibt, sodass die Auswirkungsanalyse und `trace_dependencies` ihnen folgen. Diese Beziehungen werden nur geschrieben, wenn das Ziel existiert, und erscheinen daher nie
   als unaufgelöst ([Tree-sitter](#tree-sitter)).
 
@@ -88,7 +88,7 @@ Der Dateigraph (`/graph/files`, MCP `get_file_dependencies`) zeigt diese Imports
 
 ## Build-Manifeste und Projektstruktur {#build-manifests-and-project-structure}
 
-Der Build-Manifest-Analysator (`manifests`, ein Korpusanalysator: Er sieht alle Manifeste eines Quellordners auf einmal) wandelt Solutions,
+Der Build-Manifest-Analyzer (`manifests`, ein Korpusanalyzer: Er sieht alle Manifeste eines Quellordners auf einmal) wandelt Solutions,
 Projektdateien und Paketmanifeste in **Unterprojekte** und deren Abhängigkeiten um. Er arbeitet deterministisch: Es werden weder Build-Tools noch Paketmanager
 noch Gradle ausgeführt, nichts wird heruntergeladen, Bedingungen werden nicht ausgewertet (ein bedingungsloser Wert hat Vorrang) und nur einfache `$(Property)`- /
 `${property}`-Referenzen werden ersetzt. Fehlerhafte Dateien liefern das, was noch erkennbar ist, und eine Warnung.
@@ -133,8 +133,8 @@ indiziert (Chunks anhand von Schlüsselpfaden; XML-Dateien anhand von Elementen)
 Melos) werden indiziert: Der standardmässige Ausschluss `**/packages/*.[0-9]*.[0-9]*/` blendet nur die Paketordner des alten NuGet-Ordners
 `packages/` aus (`packages/Newtonsoft.Json.13.0.1/`, benannt nach `<Id>.<Version>`); ein mit `-ExcludeVersion` wiederhergestellter NuGet-Ordner
 (`packages/Newtonsoft.Json/`) benötigt einen eigenen Ausschluss. Gradle-Logik jenseits der erkannten Muster (Versionskataloge, Konventions-Plugins, `buildSrc`),
-MSBuild-Bedingungen, andere Imports als `Directory.*.props` und Einstiegspunkte, die nur aus dem Code hervorgehen (eine Rust-Datei `src/main.rs`, ein Go-
-`package main`), werden nicht abgedeckt; `get_project_structure` ergänzt *abgeleitete* Einstiegspunkte aus `main`-Funktionen und `Program`-Klassen innerhalb eines
+MSBuild-Bedingungen, andere Imports als `Directory.*.props` und Einstiegspunkte, die nur aus dem Code hervorgehen (eine Rust-Datei `src/main.rs`, ein Go-`package
+main`), werden nicht abgedeckt; `get_project_structure` ergänzt *abgeleitete* Einstiegspunkte aus `main`-Funktionen und `Program`-Klassen innerhalb eines
 Unterprojekts.
 
 ## Chunks {#chunks}
@@ -157,13 +157,13 @@ Dateien unter `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, `.m2/` sowie Kon
 
 ## Erneute Analyse nach einem Upgrade {#re-analysis-after-an-upgrade}
 
-Analysatorversionen sind Teil des Analysator-Fingerabdrucks jedes Dokuments. Dateien der neu unterstützten Sprachen werden beim
-nächsten Lauf analysiert; Dateien der Formate mit eigenen Analysatoren (C#, SQL, Dart, Markdown, Text, HTML/SVG, Mermaid) behalten ihren Fingerabdruck
-und werden nicht erneut analysiert. Die Version mit dem Tree-sitter-Analysator analysiert die TypeScript-, JavaScript-, Python-, Java- und Go-Dateien einmal erneut
-(ihre Analysatoren wurden von `code` auf `tree-sitter` und `tree-sitter-calls` umgestellt); alle anderen Dateien behalten ihren Fingerabdruck. Die Version mit
+Analyzer-Versionen sind Teil des Analyzer-Fingerabdrucks jedes Dokuments. Dateien der neu unterstützten Sprachen werden beim
+nächsten Lauf analysiert; Dateien der Formate mit eigenen Analyzern (C#, SQL, Dart, Markdown, Text, HTML/SVG, Mermaid) behalten ihren Fingerabdruck
+und werden nicht erneut analysiert. Die Version mit dem Tree-sitter-Analyzer analysiert die TypeScript-, JavaScript-, Python-, Java- und Go-Dateien einmal erneut
+(ihre Analyzer wurden von `code` auf `tree-sitter` und `tree-sitter-calls` umgestellt); alle anderen Dateien behalten ihren Fingerabdruck. Die Version mit
 Tree-sitter für alle Sprachen (`tree-sitter` und `tree-sitter-calls` 1.1.0, `code` 1.1.0) analysiert jede Codedatei einmal erneut, auch die
 der Sprachen, deren Analyse strukturell bleibt; Konfigurations-, Dokumentations-, C#-, SQL- und Dart-Dateien behalten ihren Fingerabdruck. Wird der
-Analysator deaktiviert (`CONTEXTINDEX_TREE_SITTER=0`) oder fehlt auf einer Plattform die native Bibliothek, werden diese Dateien erneut strukturell analysiert, wiederum einmal. Der Build-Manifest-Analysator gilt nur für Manifestdateien: Nach dem Upgrade analysiert der nächste Lauf die
+Analyzer deaktiviert (`CONTEXTINDEX_TREE_SITTER=0`) oder fehlt auf einer Plattform die native Bibliothek, werden diese Dateien erneut strukturell analysiert, wiederum einmal. Der Build-Manifest-Analyzer gilt nur für Manifestdateien: Nach dem Upgrade analysiert der nächste Lauf die
 `package.json`-, `Cargo.toml`-, `pyproject.toml`-, `pubspec.yaml`- und Gradle-Dateien noch einmal und fügt die neuen Manifestdateien hinzu (`.sln`,
 `.csproj`, `.props`, `go.mod`, `pom.xml`); jede andere Datei behält ihren Fingerabdruck. Die Einstellungsänderung bei einem solchen Upgrade wird unter [Upgrade](../installation/upgrading.md) beschrieben.
 
@@ -196,8 +196,8 @@ weiterhin. Was sich ändert:
   werden gefunden.
 - **Mehr Deklarationen**: Go-Typdefinitionen in `type ( … )`-Gruppen, JavaScript-CommonJS-Funktionen (`exports.parse = function …`,
   `app.listen = function listen() …`, mit dem Schlüssel `function:{module}.app.listen`), Rust-`default`-Methoden und impl-Blöcke, deren Kopf sich über
-  mehrere Zeilen erstreckt, PHP-Methoden auf derselben Zeile wie ihr Interface oder Trait, Ruby-Setter (`def total=`) und `private def`, C++-Template-
-  Spezialisierungen (mit demselben Schlüssel wie ihr Template) und Konvertierungsoperatoren, Haskell-Instanzmethoden, Julia-Kurzfunktionen (`f(x) = …`).
+  mehrere Zeilen erstreckt, PHP-Methoden auf derselben Zeile wie ihr Interface oder Trait, Ruby-Setter (`def total=`) und `private def`, C++-Template-Spezialisierungen
+  (mit demselben Schlüssel wie ihr Template) und Konvertierungsoperatoren, Haskell-Instanzmethoden, Julia-Kurzfunktionen (`f(x) = …`).
 - **Komponenten**: Die Skriptblöcke einer Vue- oder Svelte-Komponente werden als TypeScript (`lang="ts"`/`"tsx"`) oder JavaScript geparst; die anderen
   Zeilen sind für den Parser leer. Dadurch entsprechen die Zeilennummern denen der Komponente, und Template, Skript und Stil bleiben Abschnitte und Chunks (das
   Template als Text). Imports zwischen Komponenten und Modulen (`import Row from './Row.vue'`) werden in beide Richtungen aufgelöst.
@@ -239,8 +239,8 @@ Express); alle Dateien der fünf Sprachen, vorher der strukturelle Analyzer, nac
 | Express, JavaScript (142) | 79 → 126: 71 CommonJS-Funktionen gefunden, 24 lokale Funktionen entfallen | 0 | 318 innerhalb von Dateien, 20 dateiübergreifend | 1 von 7 Abfragen besser, 1 schlechter (`lib/view.js` von Rang 1 auf 2, hinter dem `app.render`-Chunk, der Views sucht) |
 
 Keine Importbeziehung hat sich geändert. Die Chunks von FastAPI, Gin und PetClinic behalten ihre Anzahl und Grösse; Hono hat 14 % weniger, grössere Chunks (Mittelwert
-822 → 959 Zeichen, 95. Perzentil 2,312 → 2,332), da lokale Funktionen keine Chunks mehr beginnen, Express 6 % mehr (die CommonJS-
-Funktionen beginnen Chunks). Weniger Chunks tragen nur den Dateinamen als Überschrift (Hono 32 % → 23 %, Express 37 % → 31 %, FastAPI 21 % → 19 %):
+822 → 959 Zeichen, 95. Perzentil 2,312 → 2,332), da lokale Funktionen keine Chunks mehr beginnen, Express 6 % mehr (die CommonJS-Funktionen
+beginnen Chunks). Weniger Chunks tragen nur den Dateinamen als Überschrift (Hono 32 % → 23 %, Express 37 % → 31 %, FastAPI 21 % → 19 %):
 Die Chunks der korrigierten Deklarationen tragen ihren Deklarationspfad. Die Suche lief im Stichwortmodus (Rang der erwarteten Datei und
 Rang des Chunks, der eine bestimmte Deklaration enthält). Eine anhand der Quellcodezeilen geprüfte Stichprobe von 30 Beziehungen war durchgehend korrekt.
 
@@ -276,10 +276,10 @@ Die Ränge bei der Stichwortsuche (Rang des Chunks mit einer bestimmten Deklarat
 os-lib und VitePress) änderten sich nicht. Bei der Prüfung von 30 stichprobenartig ausgewählten Aufrufbeziehungen pro Projekt (15 für VitePress) war das Ziel in
 jedem Fall auf der Quellcodezeile genannt; manuelle Prüfungen der Receiver-Typen (Rust `self.wtr.get_mut()` über `RefCell<CounterWriter<W>>`, PHP
 `$this->billing->charge()`, C++ `o->total()` von `auto o = new Order()`) waren korrekt. Die Analyse dauert etwa 2- bis 6-mal so lange wie die
-strukturelle Analyse (0.3 bis 1.8 s für diese Projekte, Julia am langsamsten mit 30 µs pro Zeile), der Aufrufgraph 0.01 bis 0.3 s; die Index-
-datenbanken wuchsen um 0 bis 15 % (die neuen Beziehungen). Releases wachsen durch die neun Grammatiken: 21 bis 22 MB entpackt pro Exemplar (Web und CLI: etwa
-42 bis 44 MB pro Archiv) und 2.0 bis 2.5 MB gepackt pro Exemplar (etwa 4 bis 5 MB pro Archiv; win-x64 am grössten); die RID-spezifischen CLI-Tool-
-pakete um 21 bis 22 MB installiert und 2.0 bis 2.5 MB gepackt. Pro Grammatik auf linux-x64: C++ 5.2 MB, Scala 3.9 MB, Haskell 3.7 MB, Julia
+strukturelle Analyse (0.3 bis 1.8 s für diese Projekte, Julia am langsamsten mit 30 µs pro Zeile), der Aufrufgraph 0.01 bis 0.3 s; die Indexdatenbanken
+wuchsen um 0 bis 15 % (die neuen Beziehungen). Releases wachsen durch die neun Grammatiken: 21 bis 22 MB entpackt pro Exemplar (Web und CLI: etwa
+42 bis 44 MB pro Archiv) und 2.0 bis 2.5 MB gepackt pro Exemplar (etwa 4 bis 5 MB pro Archiv; win-x64 am grössten); die RID-spezifischen CLI-Tool-Pakete
+um 21 bis 22 MB installiert und 2.0 bis 2.5 MB gepackt. Pro Grammatik auf linux-x64: C++ 5.2 MB, Scala 3.9 MB, Haskell 3.7 MB, Julia
 2.5 MB, Ruby 2.0 MB, Bash 1.3 MB, Rust 1.1 MB, PHP 1.1 MB, C 0.6 MB.
 
 **Sprachen, die unverändert bleiben**, und warum:
@@ -318,11 +318,11 @@ pakete um 21 bis 22 MB installiert und 2.0 bis 2.5 MB gepackt. Pro Grammatik auf
 `BuiltInAnalyzers` (`src/ContextIndex.Analyzers/BuiltInAnalyzers.cs`) listet die integrierten Inhalts-, Korpus- und Fragmentanalyzer sowie
 Diagrammparser auf; die Hosts registrieren sie wie Plugins über die `AnalyzerRegistry` des Indizierungsmoduls. Wenn du einen
 Analyzer änderst, erhöhe seine `Version`, damit bestehende Dokumente erneut analysiert werden, halte Entitätsschlüssel stabil und füge Tests mit exakten Zeilennummern
-und Gewissheitswerten in `tests/ContextIndex.UnitTests/Analyzers` hinzu ([Tests](./testing.md)).
+und Sicherheitswerten in `tests/ContextIndex.UnitTests/Analyzers` hinzu ([Tests](./testing.md)).
 
 ## Verwandte Seiten {#related-pages}
 
 - [Architektur: die Indizierungspipeline](./architecture.md#the-indexing-pipeline)
 - [Plugin-SDK](./plugin-sdk.md): Analyzer für weitere Sprachen
-- [MCP-Toolreferenz](../mcp/tools.md)
+- [Tool-Referenz](../mcp/tools.md)
 - [Suche](../user-guide/search.mdx)

@@ -5,7 +5,7 @@ description: "Vom Download bis zur ersten Suche und zum ersten verbundenen Codin
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Diese Seite zeigt den kürzesten Weg: das Release-Archiv auf deinem eigenen Rechner, SQLite, Modus Local. Die Schritte dauern etwa fünf Minuten;
+Diese Seite zeigt den kürzesten Weg: das Release-Archiv auf deinem eigenen Rechner, SQLite, Local-Modus. Die Schritte dauern etwa fünf Minuten;
 bei grossen Repositorys dauert die Indizierung länger (wenige Sekunden bei einem kleinen Repository, etwa drei Minuten bei einem Repository mit 6,000 Dateien).
 Für Docker siehe [Docker und Docker Compose](../installation/docker); alle Details zu den einzelnen Plattformen findest du unter [Installation](../installation/).
 
@@ -79,8 +79,8 @@ info: Microsoft.Hosting.Lifetime[14]
 +-----------------------------------------------------------------------+
 ```
 
-Der eingerahmte Hinweis zeigt den einmaligen **Einrichtungs-Token**, den du im nächsten Schritt benötigst (der Token oben ist ein Beispiel). Er ist 30
-Minuten gültig; über die Einrichtungsseite kannst du einen neuen anfordern.
+Der eingerahmte Hinweis zeigt das einmalige **Einrichtungs-Token**, das du im nächsten Schritt benötigst (das Token oben ist ein Beispiel). Es ist 30
+Minuten gültig; über die Einrichtungsseite kannst du ein neues anfordern.
 
 Lass das Fenster offen: Wenn du es schliesst, wird ContextIndex beendet. Wie du es im Hintergrund oder beim Systemstart ausführst, erfährst du auf der Seite deiner Plattform unter
 [Installation](../installation/).
@@ -100,7 +100,7 @@ Lass das Fenster offen: Wenn du es schliesst, wird ContextIndex beendet. Wie du 
 
 1. **Datenbank**: Behalte SQLite bei. Du musst nichts eingeben.
 2. **Administrator**: Behalte den Benutzernamen `admin` bei, gib zweimal ein Passwort mit mindestens 12 Zeichen (darunter mindestens 4 verschiedene
-   Zeichen) ein, kopiere den <span class="ci-ui">Einrichtungs-Token</span> aus dem Terminal und wähle
+   Zeichen) ein, kopiere das <span class="ci-ui">Einrichtungs-Token</span> aus dem Terminal und wähle
    <span class="ci-ui">Administrator anlegen</span>.
 
 Speichere anschliessend die 10 **Wiederherstellungscodes** des Administrators (herunterladen, kopieren oder ausdrucken: Damit erhältst du wieder Zugriff, wenn du das Passwort
@@ -123,11 +123,11 @@ werden die Embeddings automatisch beim nächsten Indizierungslauf nach dem Downl
 1. Öffne **Projekte** und wähle <span class="ci-ui">Neues Projekt</span>. Der Assistent hat vier Schritte:
    <span class="ci-ui">Details</span>, <span class="ci-ui">Quellen</span>, <span class="ci-ui">Indizierung</span> und
    <span class="ci-ui">Überprüfen</span>.
-2. **Details**: eine <span class="ci-ui">Projekt-ID</span> (Kleinbuchstaben, Ziffern, `-` oder `_`; sie lässt sich später nicht ändern) und ein
-   <span class="ci-ui">Name</span>.
+2. **Details**: eine <span class="ci-ui">Projekt-ID</span> (Kleinbuchstaben, Ziffern, `-` oder `_`; sie lässt sich später nicht ändern) und einen
+   Namen (<span class="ci-ui">Name</span>).
 3. **Quellen**: Wähle unter <span class="ci-ui">Codeordner</span> oder <span class="ci-ui">Dokumentationsordner</span>
-   <span class="ci-ui">Ordner hinzufügen</span> und gib einen <span class="ci-ui">Ordnername</span> (einen kurzen Slug wie `src` oder `docs`)
-   sowie den Pfad im Feld <span class="ci-ui">Absoluter Pfad</span> eines Ordners auf diesem Rechner ein, zum Beispiel `C:\src\my-service` oder
+   <span class="ci-ui">Ordner hinzufügen</span> und gib im Feld <span class="ci-ui">Ordnername</span> einen kurzen Slug wie `src` oder `docs`
+   und im Feld <span class="ci-ui">Absoluter Pfad</span> den Pfad eines Ordners auf diesem Rechner ein, zum Beispiel `C:\src\my-service` oder
    `/home/me/src/my-service`. Ein Git-Repository wird automatisch erkannt. Der Ordner wird nur gelesen, niemals verändert.
 4. **Indizierung**: Behalte den Zeitplan <span class="ci-ui">Systemstandard</span> bei (ab Werk alle 30 Minuten, nur geänderte Dateien)
    oder wähle <span class="ci-ui">Bei Änderung</span>, um kurz nach jeder Änderung zu indizieren.
@@ -136,7 +136,7 @@ werden die Embeddings automatisch beim nächsten Indizierungslauf nach dem Downl
 Verfolge den Fortschritt unter **Überwachung → Indizierungsjobs**: Dateien, Embeddings und Fehler werden laufend gezählt. Sobald der Lauf den Status
 <span class="ci-ui">Erfolgreich</span> anzeigt, ist das Projekt durchsuchbar. <span class="ci-ui">Mit Fehlern abgeschlossen</span> bedeutet, dass es
 durchsuchbar ist, einige Dateien oder Ordner jedoch nicht gelesen werden konnten: Die Diagnose zeigt, welche das sind (siehe
-[Probleme bei der Indizierung](../troubleshooting/indexing-problems)).
+[Indizierungsprobleme](../troubleshooting/indexing-problems)).
 
 ## 6. Suchen {#6-search}
 
@@ -195,12 +195,12 @@ Der Tab <span class="ci-ui">Remote · HTTP</span> auf derselben Seite enthält d
 
 :::
 
-## Wie weiter? {#what-next}
+## Wie geht es weiter? {#what-next}
 
 | Ziel | Seite |
 |---|---|
 | ContextIndex im Hintergrund oder beim Systemstart ausführen | [Windows](../installation/windows), [Linux](../installation/linux), [macOS](../installation/macos) |
 | Projekte, Ordner, Chunks und den Graphen verstehen | [Konzepte und Glossar](./concepts) |
 | In einem Chat mit einem lokalen Modell Fragen stellen | [Lokale KI-Modelle](../user-guide/local-ai-models), [KI-Chat](../user-guide/ai-chat) |
-| Einen Server für ein Team einrichten | [Bereitstellungsmodi](../administration/deployment-modes), [PostgreSQL mit pgvector](../installation/postgresql) |
+| Einen Server für ein Team einrichten | [Betriebsmodi](../administration/deployment-modes), [PostgreSQL mit pgvector](../installation/postgresql) |
 | Deine Installation sichern | [Sicherung und Wiederherstellung](../installation/backup-and-restore) |

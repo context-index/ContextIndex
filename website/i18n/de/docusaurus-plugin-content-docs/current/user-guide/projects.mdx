@@ -139,8 +139,8 @@ Eine ungültige ID wird während der Eingabe gemeldet; fehlende Angaben erst nac
   ]}
 />
 
-1. <span class="ci-ui">Wo die Quellen liegen</span>. Im lokalen Modus: <span class="ci-ui">Lokaler Modus: Ordner auf diesem Rechner</span> –
-   <span class="ci-ui">Pfade sind Ordner auf dem Rechner, auf dem ContextIndex läuft. Diese Ordner werden gelesen, nie verändert.</span> Im zentralen Modus:
+1. <span class="ci-ui">Wo die Quellen liegen</span>. Im Local-Modus: <span class="ci-ui">Lokaler Modus: Ordner auf diesem Rechner</span> –
+   <span class="ci-ui">Pfade sind Ordner auf dem Rechner, auf dem ContextIndex läuft. Diese Ordner werden gelesen, nie verändert.</span> Im Central-Modus:
    <span class="ci-ui">Zentraler Modus: Serverpfade</span> – <span class="ci-ui">Pfade sind Ordner auf dem ContextIndex-Server, nicht auf deinem
    Computer. Nur Ordner innerhalb von AllowedSourceRoots können hinzugefügt werden.</span> Darunter stehen die <span class="ci-ui">Erlaubte Quell-Stammordner</span> des
    Servers oder <span class="ci-ui">jeder lokale Festplattenpfad (lokaler Modus, ContextIndex:AllowedSourceRoots ist leer)</span>.
@@ -198,7 +198,7 @@ Die Meldungen der Quellrichtlinie:
 | <span class="ci-msg">Der Pfad enthält ungültige Zeichen.</span> | Entferne die Zeichen, die das Betriebssystem nicht erlaubt. |
 | <span class="ci-msg">Der Ordner existiert nicht oder ist für den Server nicht zugänglich.</span> | Prüfe den Pfad auf dem Server und ob das Konto, unter dem ContextIndex läuft, ihn lesen darf. |
 | <span class="ci-msg">Der Server kann den Pfad nicht auflösen: Ein symbolischer Link oder eine Junction darin ist defekt oder nicht zugänglich. Repariere den Link oder registriere direkt den Zielordner.</span> | Repariere den Link oder verwende den Zielordner. |
-| <span class="ci-msg">Gerätepfade (\\?\…, \\.\…) werden nicht akzeptiert. Gib den Ordner als Laufwerkspfad (C:\…) oder, falls erlaubt, als UNC-Pfad (\\server\share\…) an.</span> | Verwende einen Laufwerkspfad. |
+| <span class="ci-msg">Gerätepfade (\\?\…, \\.\…) werden nicht akzeptiert. Gib den Ordner als Laufwerkspfad (C:\…) oder, falls erlaubt, als UNC-Pfad (\\server\freigabe\…) an.</span> | Verwende einen Laufwerkspfad. |
 | <span class="ci-msg">Der Ordner liegt in keinem erlaubten Quell-Stammordner dieses Servers. Erlaubte Stammordner: …. Um ihn zu erlauben, trägt ein Administrator einen Stammordner in ContextIndex:AllowedSourceRoots ein, z. B. …, und startet den Server neu.</span> | Verwende einen Ordner innerhalb eines Stammordners oder füge einen Stammordner hinzu ([Sicherheitshärtung](../administration/security-hardening)). |
 | <span class="ci-msg">Zentrale Installationen indizieren nur Ordner unterhalb von ContextIndex:AllowedSourceRoots, und es sind keine Stammordner konfiguriert. Ein Administrator muss einen eintragen, z. B. …, und den Server neu starten.</span> | Konfiguriere die Stammordner. |
 | <span class="ci-msg">Netzwerkpfade (UNC) werden nur unterhalb eines ausdrücklich erlaubten UNC-Stammordners akzeptiert. …</span> | Füge die Freigabe als Stammordner hinzu. |
@@ -353,7 +353,7 @@ und die indizierten Daten. Quellordner und Repositorys sind für ContextIndex sc
 
 Im Überwachungsmodus wird ein Ordner, dessen Änderungen nicht überwacht werden können (zum Beispiel wenn das inotify-Limit unter Linux erreicht ist) oder dessen Überwachung
 beendet wurde, oben auf der Projektseite mit <span class="ci-ui">Änderungen werden nicht überwacht.</span> und dem Grund angezeigt. Die Leser
-des Projekts erhalten eine Benachrichtigung. Siehe [Überwachung von Änderungen fehlgeschlagen](../troubleshooting/indexing-problems#watch-failed).
+des Projekts erhalten eine Benachrichtigung. Siehe [Überwachung auf Änderungen fehlgeschlagen](../troubleshooting/indexing-problems#watch-failed).
 
 Wenn du ein anderes Embedding-Modell auswählst, erklärt ein Hinweis vor dem Speichern die Folgen, zum Beispiel <span class="ci-ui">Der Wechsel zu … erfordert
 neue Vektoren für … Chunks dieses Projekts (≈ … auf diesem Rechner). Alte Vektoren bleiben bis zur Wartung erhalten; bis dahin findet die semantische Suche dieses Projekts

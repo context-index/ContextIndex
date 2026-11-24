@@ -249,7 +249,7 @@ Die Auswahl zeigt das Modell der Unterhaltung mit einem farbigen Zustandspunkt, 
    | <span class="ci-ui">Ein Administrator muss es zuerst laden</span> | Nicht geladen, automatisches Laden aus. |
    | <span class="ci-ui">Antworten starten, sobald es geladen ist</span> | Wird geladen. |
 
-4. Weitere Modelle, die der Administrator aktiviert hat, in der vom Administrator festgelegten Reihenfolge. Ihre Fähigkeitssymbole: die Glühbirne für Denken (<span
+4. Weitere Modelle, die der Administrator aktiviert hat, in der vom Administrator festgelegten Reihenfolge. Deren Fähigkeitssymbole: die Glühbirne für Denken (<span
    class="ci-ui">Denkt Schritt für Schritt - Denken ist an</span>, <span class="ci-ui">Kann Schritt für Schritt denken – Denken ist aus</span>, <span
    class="ci-ui">Denkt immer</span>; kein Symbol: <span class="ci-ui">Denkt nicht Schritt für Schritt</span>) und <span class="ci-ui">Kann Projektdaten
    nutzen</span> für Modelle, die die Projekt-Tools selbst aufrufen.
@@ -326,8 +326,8 @@ Die Modelle der Screenshots (Granite 3.3 2B, Qwen2.5 0.5B) denken nicht; Qwen3-M
    Belege</span>.
 2. Die formatierte Antwort (Listen, Tabellen, Code mit Hervorhebung und einer Schaltfläche <span class="ci-ui">Code kopieren</span> pro Block). **Zitate**
    wie `P2` verlinken auf die Stelle, auf die sie sich stützen. Wenn eine Antwort verschiedene Quellenarten mischt, trägt jeder Absatz eine kleine Kennzeichnung: das Projekt (aus
-   dem indizierten Projekt), <span class="ci-ui">Modell</span> (<span class="ci-ui">Modellwissen, nicht anhand einer Quelle geprüft</span>), die Web-
-   Domain oder <span class="ci-ui">Gedächtnis</span>.
+   dem indizierten Projekt), <span class="ci-ui">Modell</span> (<span class="ci-ui">Modellwissen, nicht anhand einer Quelle geprüft</span>), die Web-Domain
+   oder <span class="ci-ui">Gedächtnis</span>.
 3. <span class="ci-ui">Aus:</span> die Herkunft der gesamten Antwort: die Projekte, Web-Domains, <span class="ci-ui">Projektdaten</span>, <span
    class="ci-ui">Versionshinweise</span>, <span class="ci-ui">Gedächtnis</span> und <span class="ci-ui">Modellwissen (nicht geprüft)</span>.
 4. Die **Quellenkarten**, die du mit <span class="ci-ui">Quellen (…)</span> einblendest: eine pro Quelle mit ihrer Kennung, der Datei und dem Projekt samt Zeilenangaben.
@@ -458,8 +458,8 @@ Einstellung wird im Browser gespeichert. Auf Bildschirmen mit weniger als 860 Pi
 
 ## Antworten im Hintergrund {#answers-in-the-background}
 
-Eine Antwort hängt nicht davon ab, ob die Seite geöffnet ist. Wenn du eine andere Unterhaltung öffnest, einen neuen Chat beginnst, auf eine andere Seite wechselst oder den Browser-
-Tab schliesst, während eine Antwort geschrieben wird, **läuft die Antwort auf dem Server weiter und wird gespeichert**. Nichts geht verloren.
+Eine Antwort hängt nicht davon ab, ob die Seite geöffnet ist. Wenn du eine andere Unterhaltung öffnest, einen neuen Chat beginnst, auf eine andere Seite wechselst oder den Browser-Tab
+schliesst, während eine Antwort geschrieben wird, **läuft die Antwort auf dem Server weiter und wird gespeichert**. Nichts geht verloren.
 
 <Screenshot
   name="chat/background"
@@ -563,7 +563,7 @@ beantwortet</span>, wenn du stattdessen etwas anderes gefragt hast; der Markdown
 (bei *Einmal erlauben*: der Status `allowed-once`, die Projekte und der Zeitpunkt) und in das
 [Audit-Protokoll](../administration/security-and-audit) geschrieben: `chat.consent-granted` mit der Entscheidung (`allowed` oder `allowed-once`) und den Projekten
 oder `chat.consent-declined`. *Einmal erlauben* ist die Wahl für eine einzelne Frage zu deinen Projekten in einer ansonsten allgemeinen Unterhaltung: Die
-Antwort verwendet sie, die Unterhaltung nicht, und die nächste solche Frage fragt erneut nach dem Zugriff. Über die HTTP API lauten die
+Antwort verwendet sie, die Unterhaltung nicht, und die nächste solche Frage fragt erneut nach dem Zugriff. Über die HTTP-API lauten die
 Möglichkeiten `POST …/messages/{messageId}/consent` mit `{"allow": true}` (optional `projectIds`), `{"allow": true, "once": true}` oder
 `{"allow": false}` ([Chat-API](../http-api/reference/chat#post-chat-conversations-id-messages-messageid-consent)). Nur die letzte Anfrage kann entschieden werden. Ein Benutzer
 ohne Projekt sieht <span class="ci-ui">Du hast noch auf kein Projekt Zugriff</span> mit <span class="ci-ui">Projekte öffnen</span> und
@@ -576,8 +576,8 @@ ohne Projekt sieht <span class="ci-ui">Du hast noch auf kein Projekt Zugriff</sp
   alt="Der Seitenbereich Gedächtnis mit den Notizen dieser Unterhaltung"
 />
 
-**Gedächtnisnotizen** sind kurze Notizen in Markdown, die dem Modell mit jeder Frage gegeben werden, zum Beispiel *Ich bevorzuge kurze Antworten mit Code-
-Beispielen in C#.*
+**Gedächtnisnotizen** sind kurze Notizen in Markdown, die dem Modell mit jeder Frage gegeben werden, zum Beispiel *Ich bevorzuge kurze Antworten mit Code-Beispielen
+in C#.*
 
 - <span class="ci-ui">Diese Unterhaltung</span>: <span class="ci-ui">Notizen nur für diese Unterhaltung. Nichts wird ohne dich hinzugefügt: Wenn du bittest,
   sich etwas zu merken, schlägt die Antwort eine Notiz vor, die du annimmst oder verwirfst.</span>

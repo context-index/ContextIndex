@@ -238,9 +238,9 @@ Konfigurationsschlüssel werden als Umgebungsvariablen des Dienstes `contextinde
       ContextIndex__Chat__Allowed: "false"          # example: remove the AI chat
 ```
 
-Die CLI im Container (`docker compose exec contextindex contextindex …`) sieht dieselben Variablen. Setze im Modus Local für andere Hostnamen als
-`localhost` und `127.0.0.1` die Einstellung `AllowedHosts`. Ein Teamserver läuft im Modus Central hinter einem Reverse Proxy: siehe
-[Bereitstellungsmodi](../administration/deployment-modes).
+Die CLI im Container (`docker compose exec contextindex contextindex …`) sieht dieselben Variablen. Setze im Local-Modus für andere Hostnamen als
+`localhost` und `127.0.0.1` die Einstellung `AllowedHosts`. Ein Teamserver läuft im Central-Modus hinter einem Reverse Proxy: siehe
+[Betriebsmodi](../administration/deployment-modes).
 
 ## Upgrades, Backups und Updates {#upgrades-backups-and-updates}
 
@@ -248,7 +248,7 @@ Die CLI im Container (`docker compose exec contextindex contextindex …`) sieht
   PostgreSQL benötigt zuerst ein `pg_dump` und `contextindex migrate --confirm-backup`. Siehe [Upgrade](./upgrading#docker).
 - **Backup:** `docker compose -f compose.release.yaml exec contextindex contextindex backup` schreibt ein verifiziertes Backup nach
   `/data/backups`; kopiere es mit `docker compose -f compose.release.yaml cp contextindex:/data/backups ./backups` heraus. Siehe
-  [Backup und Wiederherstellung](./backup-and-restore#docker).
+  [Sicherung und Wiederherstellung](./backup-and-restore#docker).
 - **Administration → Updates** zeigt neue Versionen an, kann sie in einem Container aber nicht herunterladen (der Container wird erkannt); das Update führst
   immer du mit den obigen Befehlen durch. ContextIndex hat keinen Zugriff auf den Docker-Socket.
 
@@ -264,7 +264,7 @@ Die CLI im Container (`docker compose exec contextindex contextindex …`) sieht
 | Eine Änderung von `CONTEXTINDEX_DB_PASSWORD` verhindert den Zugriff von ContextIndex | Das Passwort der Rolle wurde einmalig bei der Initialisierung gesetzt. | Ändere es auch in PostgreSQL: `ALTER ROLE contextindex PASSWORD '…'` (als `postgres`), und starte anschliessend neu. |
 | Ein eingebundener Ordner wird nicht indiziert | Nicht eingebunden, falscher Container-Pfad oder keine Leseberechtigung für UID 1654. | Prüfe die `volumes`, registriere `/sources/...` und prüfe die Berechtigungen. |
 | Git-Informationen für ein Repository fehlen | Eigentümerprüfung von Git. | Siehe [Quellen und Git](#sources-and-git). |
-| *400 Bad Request* | Im Modus Local unter einem anderen Hostnamen geöffnet. | Verwende `http://127.0.0.1:5184` oder setze `AllowedHosts`. |
+| *400 Bad Request* | Im Local-Modus unter einem anderen Hostnamen geöffnet. | Verwende `http://127.0.0.1:5184` oder setze `AllowedHosts`. |
 
 Mehr: [Fehlerbehebung](../troubleshooting/).
 
@@ -272,4 +272,4 @@ Mehr: [Fehlerbehebung](../troubleshooting/).
 
 - [Ersteinrichtung](../getting-started/first-run-setup)
 - [PostgreSQL mit pgvector](./postgresql)
-- [Upgrade](./upgrading), [Backup und Wiederherstellung](./backup-and-restore), [Deinstallation](./uninstall)
+- [Upgrade](./upgrading), [Sicherung und Wiederherstellung](./backup-and-restore), [Deinstallation](./uninstall)

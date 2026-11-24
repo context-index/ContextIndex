@@ -14,7 +14,7 @@ contextindex plugins uninstall <plugin-id>
 ```
 
 Jeder andere Unterbefehl oder ein fehlendes Argument gibt <span class="ci-msg">error: Usage: contextindex plugins list | install
-&lt;package.cipkg&gt; [--allow-unverified] | uninstall &lt;plugin-id&gt;</span> aus (Exit-Code `2`).
+&lt;package.cipkg&gt; [--allow-unverified] | uninstall &lt;plugin-id&gt;</span> aus (Exitcode `2`).
 
 :::danger[Plugins werden mit den Berechtigungen von ContextIndex ausgeführt]
 
@@ -88,7 +88,7 @@ plugins directory (&lt;path&gt;); remove it so that only one version can be appr
 
 ### Installationsfehler {#install-errors}
 
-Alle mit Exit-Code `2`; ein abgelehntes Paket wird im Audit-Protokoll erfasst.
+Alle mit Exitcode `2`; ein abgelehntes Paket wird im Audit-Protokoll erfasst.
 
 | Meldung | Ursache und Lösung |
 |---|---|
@@ -114,7 +114,7 @@ geschützten Daten bleiben erhalten, sodass eine erneute Installation ein lizenz
 | <span class="ci-msg">The plugin was removed and deactivated without a restart. Its license and protected data are kept.</span> | Erledigt. |
 | <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Starte die Web-App neu, um es zu entladen. |
 
-| Fehler (Exit-Code `2`) | Ursache |
+| Fehler (Exitcode `2`) | Ursache |
 |---|---|
 | <span class="ci-msg">error: No installed plugin has this id.</span> | Falsche ID; `plugins list` zeigt die IDs an. |
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | Ein von Hand in das Stammverzeichnis kopiertes Plugin. |
@@ -136,7 +136,7 @@ $env:ContextIndex__Plugins__Enabled = "true"
 contextindex plugins install .\acme-proto-1.2.0.cipkg
 ```
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Plugins](../administration/plugins.mdx): Freigabe, vertrauenswürdige Herausgeber und Lizenzen in der Web-App.
 - [Plugin-SDK](../developer-guide/plugin-sdk.md): Pakete erstellen und signieren (autorisierte Plugin-Entwickler).

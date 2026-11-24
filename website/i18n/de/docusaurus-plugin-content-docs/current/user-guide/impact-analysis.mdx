@@ -71,7 +71,7 @@ eines Features oder einer anderen Entität ein, um zu sehen, was davon abhängt.
    unvollständig</span> / <span class="ci-ui">Vollständig, mit Hinweisen</span>, mit den Gründen und den einbezogenen Sicherheitsstufen (<span
    class="ci-ui">einbezogen: …</span>).
 2. Die Zusammenfassung: <span class="ci-ui">… potenziell betroffene Entitäten</span>, <span class="ci-ui">… bestätigt</span>, <span class="ci-ui">…
-   möglich</span> und die <span class="ci-ui">Betroffene Projekte</span>. <span class="ci-ui">Umfasst … Bestandteile</span> listet die Bestandteile auf,
+   möglich</span> sowie <span class="ci-ui">Betroffene Projekte</span>. <span class="ci-ui">Umfasst … Bestandteile</span> listet die Bestandteile auf,
    die zum Ziel gehören (zum Beispiel die Spalten einer Tabelle) und zusammen mit ihm analysiert werden.
 3. <span class="ci-ui">Bestätigte Auswirkungen</span>: <span class="ci-ui">Jede Beziehung auf dem Abhängigkeitspfad ist in Code oder Schema verifiziert.</span>
 4. <span class="ci-ui">Mögliche Auswirkungen</span>: <span class="ci-ui">Mindestens eine Beziehung auf dem Pfad ist nur dokumentiert oder abgeleitet. Prüfe die
@@ -108,10 +108,10 @@ Entität. Das beweist nicht, dass nichts von ihr abhängt.</span> Versuche es mi
 
 ## Anwendungsfälle {#use-cases}
 
-- **Vor einer Schemaänderung.** Ziel `table:orders`, Mindestsicherheit *verifiziert*: der Code, der die Tabelle liest oder beschreibt, bestätigt durch den
+- **Vor einer Schemaänderung.** Ziel `table:orders`, Mindestsicherheit *verifiziert*: der Code, der die Tabelle liest oder in sie schreibt, bestätigt durch den
   Parser. Anschliessend *dokumentiert* für die Berichte und Dokumente, die sie beschreiben.
 - **Vor dem Entfernen einer Klasse.** Verwende den Schlüssel der Klasse als Ziel, Tiefe 3, *Upstream*: alles, was sie aufruft oder von ihr erbt, auch in verknüpften Projekten.
-- **Für eine Review oder einen Änderungsantrag.** Wähle *Mermaid kopieren* und füge das Diagramm in das Ticket ein.
+- **Für ein Review oder einen Änderungsantrag.** Wähle *Mermaid kopieren* und füge das Diagramm in das Ticket ein.
 
 ## Verwandte Seiten {#related}
 

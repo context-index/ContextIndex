@@ -14,7 +14,7 @@ Datei genau diejenige ist, die von der Release-Pipeline des Projekts erstellt wu
 | Signatur des Container-Images (`cosign verify`) | Das Image `ghcr.io/context-index/contextindex` wurde von derselben Pipeline hochgeladen und signiert, anhand seines Digests. |
 
 Die Programme von ContextIndex sind **nicht mit einem kostenpflichtigen Codesignaturzertifikat signiert** (keine Windows-Authenticode-Signatur, keine Apple Developer ID
-und keine Beglaubigung). Das ist eine bewusste Entscheidung für ein kostenloses Produkt; das Programm funktioniert in beiden Fällen gleich. Die sichtbare Folge ist eine
+und keine Notarisierung). Das ist eine bewusste Entscheidung für ein kostenloses Produkt; das Programm funktioniert in beiden Fällen gleich. Die sichtbare Folge ist eine
 Warnung von Windows SmartScreen oder macOS Gatekeeper, wenn du ein Programm aus einem heruntergeladenen Archiv zum ersten Mal startest
 ([siehe unten](#windows-smartscreen)). Die Prüfungen auf dieser Seite ersetzen das Vertrauen, das dir ein Zertifikat geben würde.
 
@@ -69,7 +69,7 @@ nicht übereinstimmt, verwende die Datei nicht und [melde das Problem](../develo
 
 Eine Prüfsumme allein beweist nur, dass die Datei mit `SHA256SUMS.txt` übereinstimmt. Die Signatur beweist, dass `SHA256SUMS.txt` selbst von der
 Release-Pipeline des Repositorys erstellt wurde. Zusammen decken beide Prüfungen daher jede Datei des Releases ab. Die Signatur ist *schlüssellos*: Sie wurde mit einem
-kurzlebigen Zertifikat erstellt, das für den GitHub Actions-Workflow-Lauf ausgestellt wurde, und ist im öffentlichen Transparenzprotokoll von Sigstore verzeichnet
+kurzlebigen Zertifikat erstellt, das für den GitHub-Actions-Workflow-Lauf ausgestellt wurde, und ist im öffentlichen Transparenzprotokoll von Sigstore verzeichnet
 ([Rekor](https://search.sigstore.dev/)). Es gibt keinen Projektschlüssel, den du herunterladen oder dem du vertrauen musst.
 
 Installiere [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 3.0 oder neuer (zum Beispiel mit `brew install cosign` oder mit der
@@ -123,7 +123,7 @@ nicht allein für ContextIndex empfohlen.
 
 ## macOS Gatekeeper {#macos-gatekeeper}
 
-Die Programme im Archiv `osx-arm64` sind ad hoc signiert (wie von Apple Silicon verlangt), aber nicht von Apple beglaubigt. Wenn das Archiv über einen Browser
+Die Programme im Archiv `osx-arm64` sind ad hoc signiert (wie von Apple Silicon verlangt), aber nicht von Apple notarisiert. Wenn das Archiv über einen Browser
 heruntergeladen wurde, markiert macOS es als unter Quarantäne gestellt. Beim Start von `web/ContextIndex.Web` oder `cli/contextindex` erscheint eine Meldung wie diese:
 
 > **"contextindex" Not Opened** - Apple could not verify "contextindex" is free of malware that may harm your Mac or compromise your
@@ -180,7 +180,7 @@ Die Prüfungen beweisen, dass eine Datei oder ein Image unverändert ist und von
 Repositorys erstellt wurde. Die Prüfungen sind keine Sicherheitsüberprüfung des Codes. Wie Releases erstellt und freigegeben werden:
 [Mitwirken und Releases](../developer-guide/contributing#checksums-and-signatures).
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Installation](./index.md): die Dateien eines Releases.
 - [Windows](./windows), [Linux](./linux), [macOS](./macos), [Docker](./docker).
