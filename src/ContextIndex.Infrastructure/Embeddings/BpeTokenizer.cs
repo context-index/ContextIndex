@@ -394,7 +394,7 @@ public sealed class BpeTokenizer : IEmbeddingTokenizer
         });
     }
 
-    private static (int[] Prefix, int[] Suffix) ParsePostProcessor(JsonElement post, Dictionary<string, int> vocab)
+    internal static (int[] Prefix, int[] Suffix) ParsePostProcessor(JsonElement post, Dictionary<string, int> vocab)
     {
         foreach (var step in Steps(post, "processors"))
         {
@@ -433,7 +433,7 @@ public sealed class BpeTokenizer : IEmbeddingTokenizer
     }
 
     /// <summary>Splits text at added tokens (leftmost-longest match), like the reference added-vocabulary split.</summary>
-    private sealed class AddedTokenMatcher
+    internal sealed class AddedTokenMatcher
     {
         private readonly Dictionary<char, (string Content, int Id)[]> byFirstChar;
 
