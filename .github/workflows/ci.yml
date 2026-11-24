@@ -150,6 +150,11 @@ jobs:
           path: tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright-artifacts/
           if-no-files-found: ignore
           retention-days: 7
+      # The Windows release archives use the DirectML build of ONNX Runtime (scripts/release/onnx-flavor.sh); the tests above run the CPU build.
+      # Compile-only check of the DirectML build (after the tests: it replaces the CPU build's outputs), about two minutes on Windows only.
+      - name: Compile the DirectML build (Windows release flavour)
+        if: matrix.os == 'windows-latest'
+        run: dotnet build src/ContextIndex.Web/ContextIndex.Web.csproj -c Release -p:ContextIndexDirectML=true
 
   supply-chain:
     name: Dependencies, release scripts, plugin SDK package
