@@ -440,6 +440,7 @@ public static partial class ApiParameterCatalog
             Examples = [new("warning", "Warnings and errors", "warning"), new("error", "Errors only", "error")],
         },
         Flag("all", "Administrators: list the keys of every user instead of only your own."),
+        Flag("refresh", "Detect the GPUs again instead of using the last detection."),
         new()
         {
             Name = "id", In = "path", Routes = ["api/v1/account/api-keys/{id}"], Description = "API key id (id in the key list; not the secret).",
@@ -449,7 +450,8 @@ public static partial class ApiParameterCatalog
         // ------------------------------------------------------------------ administration
         new()
         {
-            Name = "id", In = "path", Routes = ["api/v1/admin/embedding-profiles/{id}"], Description = "Embedding profile id (default is the system default profile).",
+            Name = "id", In = "path", Routes = ["api/v1/admin/embedding-profiles/{id}", "api/v1/admin/embedding-hardware/profiles/{id}"],
+            Description = "Embedding profile id (default is the system default profile).",
             Examples = [new("default", "The default profile", "default"), new("custom", "A custom profile", "bge-m3-1024")],
         },
         new()

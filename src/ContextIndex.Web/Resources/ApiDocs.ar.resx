@@ -862,4 +862,11 @@
   <data name="The_int8_export_of_aa3624ab" xml:space="preserve"><value>تصدير int8 لـ multilingual-e5-small (MIT، لا يلزم القبول)</value></data>
   <data name="all_MiniLM_L6_v2_07db4e1f" xml:space="preserve"><value>all-MiniLM-L6-v2</value></data>
   <data name="Xenova_multilingual_e5_small_48f3ea70" xml:space="preserve"><value>Xenova/multilingual-e5-small</value></data>
+  <data name="Automatic_uses_a_discrete_109eb807" xml:space="preserve"><value>يستخدم الوضع التلقائي وحدة GPU منفصلة للنماذج المصممة لها (نموذج fp16) وإلا المعالج المركزي CPU. وعند اختيار وحدة GPU افتراضيًا، تعمل النماذج التي لا يمكنها استخدامها على CPU. ينتقل النموذج المحمَّل عند استدعاء التضمين التالي دون إعادة تشغيل؛ ويبيّن الحقل applies متى يسري التغيير.</value></data>
+  <data name="Only_options_that_can_7bb34147" xml:space="preserve"><value>لا تُقبل إلا الخيارات التي يمكن أن تعمل لنموذج الملف التعريفي على هذا الجهاز (وإلا 400 مع السبب)؛ وتُرفض ملفات خوادم التضمين (Ollama، المتوافقة مع OpenAI)، إذ يُختار عتادها على الخادم.</value></data>
+  <data name="Set_the_default_hardware_b1de2e62" xml:space="preserve"><value>تعيين العتاد الافتراضي لجميع نماذج التضمين المحلية: "auto" أو "cpu" أو "gpu:&lt;stable id&gt;" لوحدة GPU مكتشفة (مع التحقق والتدقيق).</value></data>
+  <data name="Set_the_hardware_of_5aad820c" xml:space="preserve"><value>تعيين عتاد ملف تضمين محلي واحد: null (اتباع الإعداد الافتراضي) أو "auto" أو "cpu" أو "gpu:&lt;stable id&gt;" (مع التحقق والتدقيق).</value></data>
+  <data name="Where_the_local_embedding_886a46e9" xml:space="preserve"><value>أين تعمل نماذج التضمين المحلية: دعم GPU في هذا الإصدار، ووحدات GPU المكتشفة، والإعداد الافتراضي، واختيار كل ملف تعريفي وخطته وجهازه الحالي، وأين يمكن أن يعمل كل نموذج في الكتالوج.</value></data>
+  <data name="refresh_true_detects_the_967fdfb6" xml:space="preserve"><value>يكتشف refresh=true وحدات GPU من جديد. يبيّن كل خيار ما إذا كان يمكن أن يعمل هنا (enabled)، وإلا السبب (unsupported-os، no-directml، configuration-cpu، gpu-memory)، وتحذيرًا حيث يعمل لكنه أبطأ عادةً (integrated-gpu، cpu-model، untested-model)، والموضع الذي يمنحه للنموذج. معرّفات GPU معرّفات ثابتة (gpu:&lt;id&gt;)، وهي نفسها في نماذج المحادثة؛ وadapterIndex هو معرّف الجهاز في DirectML.</value></data>
+  <data name="Detect_the_GPUs_again_ff04b882" xml:space="preserve"><value>إعادة اكتشاف وحدات GPU بدلًا من استخدام آخر اكتشاف.</value></data>
 </root>

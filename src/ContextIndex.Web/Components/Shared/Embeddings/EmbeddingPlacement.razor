@@ -1,0 +1,38 @@
+@using ContextIndex.Infrastructure.Embeddings
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* Where a local embedding model runs: the plan (where it will run) or the loaded model (where it runs now), with the reason when it does not run
+   on the GPU it was given or when the CPU is the better choice; a fallback (a GPU was wanted but cannot be used) is shown as a warning. *@
+<div class="ci-stack-xs" data-testid="@TestId" data-device="@(OnGpu ? "gpu" : "cpu")" data-reason="@(ReasonCode ?? "")">
+    <span class="ci-cluster">
+        <Badge Tone="@(Fallback ? Tone.Warning : OnGpu ? Tone.Success : Tone.Neutral)" Icon="@(Fallback ? Icons.Warning : OnGpu ? Icons.Sparkle : Icons.Chip)">@Where</Badge>
+        @if (Plan is { Source: EmbeddingDeviceSource.Profile } && Execution is null)
+        {
+            <span class="ci-muted ci-xs">@L["EmbHwSourceProfile"]</span>
+        }
+    </span>
+    @if (ReasonCode is { Length: > 0 } reason)
+    {
+        <span class="@(Fallback ? "ci-warning-text" : "ci-muted") ci-xs" dir="auto">@EmbeddingHardwareUi.Reason(L, reason)</span>
+    }
+    @if (Execution?.Detail is { Length: > 0 } detail)
+    {
+        <span class="ci-muted ci-xs ci-break" dir="auto">@L["EmbHwDetail", detail]</span>
+    }
+</div>
+
+@code {
+    /// <summary>Where the model is to run (used when <see cref="Execution"/> is null).</summary>
+    [Parameter] public EmbeddingDevicePlan? Plan { get; set; }
+    /// <summary>Where the loaded model runs now.</summary>
+    [Parameter] public EmbeddingExecution? Execution { get; set; }
+    [Parameter] public int Threads { get; set; }
+    [Parameter] public string TestId { get; set; } = "embedding-placement";
+
+    private bool OnGpu => Execution?.OnGpu ?? Plan?.UsesGpu ?? false;
+    private string? ReasonCode => Execution is { } execution ? execution.Reason : Plan?.Reason;
+    private bool Fallback => EmbeddingHardwareReasons.IsFallback(ReasonCode);
+
+    private string Where => Execution is { } execution ? EmbeddingHardwareUi.Running(L, execution)
+        : Plan is { } plan ? EmbeddingHardwareUi.Placement(L, plan, Threads) : "–";
+}

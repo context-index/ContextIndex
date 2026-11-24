@@ -4739,7 +4739,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>تُستخدم للإحصاء وتحسين المنتج فقط.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>يحسب ContextIndex محليًا لكل ساعة ويرسل الأعداد مرة واحدة يوميًا في تقرير واحد.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>ما الذي يُرسَل</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>أعداد كل ساعة (عمليات البحث حسب الوضع، وطلبات واجهة HTTP API حسب المجال، واستدعاءات أدوات MCP، وعمليات الفهرسة، والمقاطع المضمَّنة ورموزها، وإجابات المحادثة والرموز المولَّدة، وعمليات تحميل النماذج المحلية حسب التوزيع وفئة حجم النموذج، وتنزيلات نماذج التضمين حسب المصدر: الكتالوج أو Hugging Face)، ومعرّفات الكتالوج للنماذج المستخدمة (نموذج من Hugging Face فقط بوصفه "huggingface"، وليس باسمه أبدًا)، وفئات هذا التثبيت: الإصدار، ونظام التشغيل، وأنوية المعالج، والذاكرة، والشركة المصنّعة للمعالج الرسومي وفئته، ونماذج المحادثة المحلية حسب إعداد التوزيع، ونوع قاعدة البيانات، وعدد المشاريع، والمجاميع التقريبية للملفات المفهرسة.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>أعداد كل ساعة (عمليات البحث حسب الوضع، وطلبات واجهة HTTP API حسب المجال، واستدعاءات أدوات MCP، وعمليات الفهرسة، والمقاطع المضمَّنة ورموزها، وإجابات المحادثة والرموز المولَّدة، وعمليات تحميل النماذج المحلية حسب التوزيع وفئة حجم النموذج، وتنزيلات نماذج التضمين حسب المصدر: الكتالوج أو Hugging Face)، ومعرّفات الكتالوج للنماذج المستخدمة (نموذج من Hugging Face فقط بوصفه "huggingface"، وليس باسمه أبدًا)، وفئات هذا التثبيت: الإصدار، ونظام التشغيل، وأنوية المعالج، والذاكرة، والشركة المصنّعة للمعالج الرسومي وفئته، ونماذج المحادثة المحلية حسب إعداد التوزيع، ونماذج التضمين المحلية حسب اختيار العتاد وفئة الجهاز وسبب التراجع، ونوع قاعدة البيانات، وعدد المشاريع، والمجاميع التقريبية للملفات المفهرسة.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>ما الذي لا يُرسَل أبدًا</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>لا بيانات شخصية، ولا محتوى ملفات، ولا أسماء مشاريع أو ملفات، ولا مسارات، ولا استعلامات بحث أو موجّهات، ولا أسماء مستخدمين. لا تُخزَّن عناوين IP: يستنتج المستقبِل من الاتصال البلد والقارة فقط.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>الساعات المخزَّنة مرتبطة بسلسلة تجزئة وكل تقرير موقَّع، لذا تُكتشف التعديلات على الإحصاءات المخزَّنة. لا يمكن جعل عميلٍ شيفرته المصدرية علنية محصّنًا تمامًا من العبث؛ الحماية الحقيقية هي فحوص المستقبِل.</value></data>
@@ -5609,4 +5609,70 @@
   <data name="HfEmbCheck_device_Unknown" xml:space="preserve"><value>لا يمكن معرفة الدقة من اسم الملف.</value></data>
   <data name="HfEmbCheck_license_Ok" xml:space="preserve"><value>الترخيص {0} (متساهل).</value></data>
   <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>الترخيص {0}: اقرأه واقبله قبل التنزيل.</value></data>
+  <data name="EmbeddingTabHardware" xml:space="preserve"><value>العتاد</value></data>
+  <data name="EmbHwHint" xml:space="preserve"><value>تعمل نماذج التضمين المحلية (ONNX) على هذا الجهاز، على المعالج المركزي CPU أو على وحدة GPU. اختر إعدادًا افتراضيًا لجميع النماذج، وعند الحاجة عتادًا خاصًا بملف تعريفي. الخيارات التي لا يمكن أن تعمل هنا معطَّلة مع ذكر السبب. تسري التغييرات دون إعادة تشغيل: يُعاد تحميل النموذج المحمَّل على العتاد الجديد عند استخدامه التالي، وتستمر عملية الفهرسة الجارية هناك.</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>تستخدم التضمينات على GPU تقنية DirectML المتوفرة على Windows فقط. على نظام التشغيل هذا تعمل نماذج التضمين المحلية على المعالج المركزي CPU.</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>يحسب هذا الإصدار التضمينات على المعالج المركزي CPU فقط: لا يتضمن ONNX Runtime فيه تقنية DirectML. يمكن لإصدارات Windows المزودة بتقنية DirectML استخدام GPU (docs/CONFIGURATION.md، تسريع GPU).</value></data>
+  <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>يسمح التثبيت باستخدام المعالج المركزي CPU فقط للتضمينات (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
+  <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>لم يُعثر على وحدة GPU يمكن لتقنية DirectML استخدامها، لذلك تعمل نماذج التضمين المحلية على المعالج المركزي CPU.</value></data>
+  <data name="EmbHwGpus" xml:space="preserve"><value>وحدات GPU المكتشفة</value></data>
+  <data name="EmbHwGpusHint" xml:space="preserve"><value>تُرقّم DirectML وحدات GPU بترتيب المحوّلات في Windows، وقد يختلف عن ترتيب بيئة تشغيل المحادثة (Vulkan)؛ ويُعرض كلاهما.</value></data>
+  <data name="EmbHwGpuAdapter" xml:space="preserve"><value>محوّل DirectML رقم {0}</value></data>
+  <data name="EmbHwGpuVulkan" xml:space="preserve"><value>جهاز المحادثة رقم {0} (Vulkan)</value></data>
+  <data name="EmbHwGpuNoVulkan" xml:space="preserve"><value>لم تعثر عليها بيئة تشغيل المحادثة (Vulkan)</value></data>
+  <data name="EmbHwGpuMemoryShared" xml:space="preserve"><value>{0} + {1} مشتركة</value></data>
+  <data name="EmbHwNoGpus" xml:space="preserve"><value>لم تُكتشف أي وحدة GPU.</value></data>
+  <data name="EmbHwDetectAgain" xml:space="preserve"><value>إعادة الاكتشاف</value></data>
+  <data name="EmbHwDefault" xml:space="preserve"><value>الافتراضي لجميع النماذج</value></data>
+  <data name="EmbHwDefaultHint" xml:space="preserve"><value>يستخدم الوضع التلقائي وحدة GPU منفصلة للنماذج المصممة لها (نموذج fp16) والمعالج المركزي CPU لغيرها. وعند اختيار وحدة GPU افتراضيًا، تعمل النماذج التي لا يمكنها استخدامها على المعالج المركزي CPU.</value></data>
+  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>حاليًا {0}</value></data>
+  <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>حاليًا المعالج المركزي CPU</value></data>
+  <data name="EmbHwOptionAuto" xml:space="preserve"><value>تلقائي</value></data>
+  <data name="EmbHwOptionAutoGives" xml:space="preserve"><value>تلقائي ({0})</value></data>
+  <data name="EmbHwOptionGpu" xml:space="preserve"><value>GPU رقم {0}: {1}</value></data>
+  <data name="EmbHwOptionInherit" xml:space="preserve"><value>الافتراضي: {0}</value></data>
+  <data name="EmbHwOptionMissing" xml:space="preserve"><value>{0} (غير مكتشفة)</value></data>
+  <data name="EmbHwOnGpu" xml:space="preserve"><value>GPU رقم {0}: {1}</value></data>
+  <data name="EmbHwOnCpu" xml:space="preserve"><value>CPU ({0, plural, zero {# مؤشر ترابط} one {مؤشر ترابط واحد} two {مؤشرا ترابط} few {# مؤشرات ترابط} many {# مؤشر ترابط} other {# مؤشر ترابط}})</value></data>
+  <data name="EmbHwProfiles" xml:space="preserve"><value>ملفات التضمين التعريفية</value></data>
+  <data name="EmbHwProfilesHint" xml:space="preserve"><value>يتبع كل ملف تعريفي الإعداد الافتراضي ما لم يكن له عتاد خاص. المخطَّط: أين سيعمل نموذجه. يعمل الآن: أين يعمل النموذج المحمَّل.</value></data>
+  <data name="EmbHwColProfile" xml:space="preserve"><value>الملف التعريفي</value></data>
+  <data name="EmbHwColHardware" xml:space="preserve"><value>العتاد</value></data>
+  <data name="EmbHwColPlanned" xml:space="preserve"><value>المخطَّط</value></data>
+  <data name="EmbHwColRunning" xml:space="preserve"><value>يعمل الآن</value></data>
+  <data name="EmbHwFor" xml:space="preserve"><value>عتاد {0}</value></data>
+  <data name="EmbHwNotLoaded" xml:space="preserve"><value>غير محمَّل</value></data>
+  <data name="EmbHwServer" xml:space="preserve"><value>يعمل على خادمه ({0})؛ ويُختار عتاده هناك.</value></data>
+  <data name="EmbHwLoadNow" xml:space="preserve"><value>التحميل الآن</value></data>
+  <data name="EmbHwLoadNowNamed" xml:space="preserve"><value>تحميل {0} الآن</value></data>
+  <data name="EmbHwSourceProfile" xml:space="preserve"><value>اختيار خاص</value></data>
+  <data name="EmbHwDetail" xml:space="preserve"><value>التفاصيل: {0}</value></data>
+  <data name="EmbHwAppliesReload" xml:space="preserve"><value>تم الحفظ. ينتقل النموذج المحمَّل عند استخدامه التالي؛ وتستمر عملية الفهرسة الجارية على العتاد الجديد.</value></data>
+  <data name="EmbHwAppliesNextUse" xml:space="preserve"><value>تم الحفظ. يسري ذلك عند تحميل النموذج في المرة القادمة.</value></data>
+  <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>اختير المعالج المركزي CPU.</value></data>
+  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>يعمل هذا النموذج بأقصى سرعة على المعالج المركزي CPU؛ ولا يستخدم الوضع التلقائي وحدة GPU إلا للنماذج المصممة لها.</value></data>
+  <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>لا يسمح الإعداد إلا بالمعالج المركزي CPU.</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>يتطلب Windows (DirectML).</value></data>
+  <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>غير متاح في هذا الإصدار (دون DirectML).</value></data>
+  <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>لم يُعثر على وحدة GPU.</value></data>
+  <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>لم يُعثر على وحدة GPU المختارة.</value></data>
+  <data name="EmbHwReasonLoadFailed" xml:space="preserve"><value>فشل التحميل على وحدة GPU.</value></data>
+  <data name="EmbHwReasonDeviceLost" xml:space="preserve"><value>تعطّلت وحدة GPU أثناء حساب التضمينات؛ ويُستخدم المعالج المركزي CPU حتى يُغيَّر العتاد.</value></data>
+  <data name="EmbHwReasonGpuMemory" xml:space="preserve"><value>ذاكرة GPU غير كافية لهذا النموذج.</value></data>
+  <data name="EmbHwReasonAutoNoDiscrete" xml:space="preserve"><value>لا يستخدم الوضع التلقائي إلا وحدات GPU المنفصلة؛ اختر وحدة GPU المدمجة بنفسك.</value></data>
+  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>وحدة GPU مدمجة: تشارك ذاكرة النظام وتكون عادةً أبطأ من المعالج المركزي CPU.</value></data>
+  <data name="EmbHwWarningCpuModel" xml:space="preserve"><value>صُمِّم هذا النموذج للمعالج المركزي CPU (int8): قد تكون وحدة GPU منفصلة سريعة أسرع مع ذلك، أما الصغيرة فأبطأ.</value></data>
+  <data name="EmbHwWarningUntestedModel" xml:space="preserve"><value>لم يُختبر هذا النموذج على وحدة GPU.</value></data>
+  <data name="EmbHwCompatTitle" xml:space="preserve"><value>على هذا الجهاز</value></data>
+  <data name="EmbHwCompatCpu" xml:space="preserve"><value>CPU: نحو {0} من الذاكرة</value></data>
+  <data name="EmbHwCompatGpu" xml:space="preserve"><value>{0}: نحو {1} من {2}</value></data>
+  <data name="EmbHwCompatGpuNo" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="EmbHwCompatNoGpu" xml:space="preserve"><value>GPU: {0}</value></data>
+  <data name="EmbHwCompatWithDefault" xml:space="preserve"><value>مع الإعداد الافتراضي الحالي يعمل على {0}.</value></data>
+  <data name="Svc_EmbeddingHardwareAdminOnly" xml:space="preserve"><value>لا يمكن إلا للمسؤولين تغيير عتاد نماذج التضمين.</value></data>
+  <data name="Svc_EmbeddingDeviceInvalid" xml:space="preserve"><value>اختر "auto" أو "cpu" أو "gpu:&lt;id&gt;" لوحدة GPU مكتشفة.</value></data>
+  <data name="Svc_EmbeddingDeviceNotLocal" xml:space="preserve"><value>لا تعمل على عتاد هذا الجهاز إلا نماذج التضمين المحلية (ONNX)؛ أما نماذج الخادم فتستخدم العتاد المختار على ذلك الخادم.</value></data>
+  <data name="Svc_EmbeddingDeviceNotDetected" xml:space="preserve"><value>لم تُكتشف وحدة GPU '{0}' على هذا الجهاز.</value></data>
+  <data name="Svc_EmbeddingGpuUnavailable" xml:space="preserve"><value>التضمينات على GPU غير متاحة: {0}.</value></data>
+  <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>غير قابل للاستخدام: تسريع GPU متوقف</value></data>
 </root>
