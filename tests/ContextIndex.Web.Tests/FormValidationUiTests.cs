@@ -69,11 +69,16 @@ public sealed class FormValidationUiTests : IAsyncDisposable
         var cut = context.Render<ProjectCreatePage>();
         // The loading runs on the thread pool and re-renders the page when it ends. Interacting before that raced with the re-render
         // under load (a button found before it and clicked after it carried a stale event handler, and the late re-render replaced the
-        // markup the assertions read), so the tests wait for the end of the loading - the toast of the failed load and the render that
-        // follows it (the first render shows the page while it loads, the second one ends the initialization) - not only for the first render.
+        // markup the assertions read), so the tests wait for the end of the initialization, not only for the first render. How many
+        // renders that takes is not fixed: when the failed load has already ended at the page's first await (a busy test thread), the
+        // initialization completes synchronously and the page renders once; otherwise once while it loads and once at the end. Waiting
+        // for a second render therefore waited forever in the first case. The toast is raised by the initialization on the renderer's
+        // dispatcher, and the rest of the initialization and its render follow in the same dispatcher work item; an empty work item
+        // dispatched once the toast is there runs after them, in both cases.
         var toasts = context.Services.GetRequiredService<ToastService>();
-        cut.WaitForState(() => toasts.Items.Count > 0 && cut.RenderCount >= 2, TimeSpan.FromSeconds(30));
-        cut.WaitForAssertion(() => Assert.Single(All(cut, "#project-name")), TimeSpan.FromSeconds(30));
+        cut.WaitForState(() => toasts.Items.Count > 0, TestHost.Wait);
+        Assert.True(cut.InvokeAsync(() => { }).Wait(TestHost.Wait), "The renderer's dispatcher did not get to an empty work item.");
+        cut.WaitForAssertion(() => Assert.Single(All(cut, "#project-name")), TestHost.Wait);
         return cut;
     }
 
