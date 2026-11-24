@@ -129,6 +129,17 @@ public sealed partial class TranslationStyleTests
         Assert.True(findings.Count == 0, $"{code}: {rule}:\n" + string.Join("\n", findings));
     }
 
+    /// <summary>
+    /// Arabic says "code" as "الكود البرمجي" (later in the same text "الكود") and "source code" as "الكود المصدري", never
+    /// "شيفرة" in any form (الشيفرة، شيفرته …).
+    /// </summary>
+    [Fact]
+    public void Arabic_says_code_and_never_shifra()
+    {
+        var findings = Values("ar").Where(v => Shifra().IsMatch(v.Text)).Select(v => $"{v.Set} {v.Key}: '{v.Text}'").ToList();
+        Assert.True(findings.Count == 0, "ar: use الكود البرمجي / الكود / الكود المصدري instead of شيفرة:\n" + string.Join("\n", findings));
+    }
+
     [Theory]
     [MemberData(nameof(Translations))]
     public void The_ellipsis_character_is_kept(string code)
@@ -161,4 +172,8 @@ public sealed partial class TranslationStyleTests
 
     [GeneratedRegex(@"[.!?]\s")]
     private static partial Regex SentenceBoundary();
+
+    /// <summary>"شيفرة" and its forms with a suffix ("شيفرته", "شيفرتها").</summary>
+    [GeneratedRegex("شيفر[ةت]")]
+    private static partial Regex Shifra();
 }
