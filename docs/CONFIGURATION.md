@@ -39,7 +39,8 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `Plugins:ApprovedSha256` | `[]` | SHA-256 hashes of plugin assemblies and dependency files approved by configuration (read-only in the UI). Administrators can also approve plugins under *Administration → Plugins* (stored in the database). |
 | `Chat:*` | chat off until enabled in the UI | Optional AI chat with local models ([CHAT.md](CHAT.md)): `Allowed` (`true`; `false` disables the chat and model administration entirely), `ModelsDirectory` (`<data>/chat-models`), `DownloadBaseUrl` (mirror for catalog chat models; HTTPS, plain HTTP only on loopback), `AllowedDownloadHosts` (default `huggingface.co`, `*.huggingface.co`, `*.hf.co`), `MaxDownloadBytes` (40 GB), `AdditionalCatalog` (operator catalog entries with pinned revision and SHA-256), `WebSearchAllowed` (`true`; `false` removes web search entirely - administrators cannot enable it). Models (default, activated, per project), answer-mode defaults, per-conversation limits, memory, web search (SearXNG URL, results, pages, limits), generation, CPU/GPU, queue, timeout, retention and endpoint settings are runtime settings in the UI (GPU acceleration Auto/Off, GPU, GPU layers: no configuration keys; the standard `GGML_VK_VISIBLE_DEVICES` environment variable hides Vulkan devices, the build property `-p:ContextIndexLlamaVulkan=false` builds without the Vulkan backend, see [CHAT.md](CHAT.md#gpu-acceleration)). |
 | `Models:DownloadBaseUrl` | upstream (Hugging Face) | Mirror for catalog model downloads with the Hugging Face path layout (`{base}/{org}/{repo}/resolve/{revision}/{file}`), e.g. an internal artifact proxy. Files are still verified by SHA-256. |
-| `Embeddings:Acceleration` | `Auto` | The deployment's default and limit for the built-in ONNX provider; administrators choose the hardware per model under *Administration → Embedding models → Hardware* (stored in the database). `Auto`: *Automatic* uses a discrete GPU (DirectML) for models made for it (the fp16 catalog model) and the CPU for the others. `Cpu`: only the CPU, whatever is chosen in the UI (GPU options are disabled there). `DirectML`: *Automatic* uses the GPU for every model. Always falls back to the CPU; see [GPU acceleration](#gpu-acceleration-windows-optional). |
+| `Embeddings:Acceleration` | `Auto` | The deployment's default and limit for the built-in ONNX provider; administrators choose the hardware per model under *Administration → Embedding models → Hardware* (stored in the database). `Auto`: *Automatic* uses a discrete GPU (DirectML) for models made for it (the fp16 catalog model) and the CPU for the others. `Cpu`: only the CPU, whatever is chosen in the UI (GPU options are disabled there). `DirectML`: *Automatic* uses the GPU for every model (on a Mac with Apple Silicon the CoreML device). Always falls back to the CPU; see [GPU acceleration](#gpu-acceleration). |
+| `Embeddings:DirectMlFeed` | nuget.org | NuGet v3 feed (service index URL) the DirectML redistributable is downloaded from where Windows' own DirectML is too old for GPU embeddings (Windows 10): empty for `https://api.nuget.org/v3/index.json`, an internal mirror's URL, or `off` to offer no download (the Hardware tab then says GPU embeddings need Windows 11). The package must match the SHA-512 of the feed's catalog (on nuget.org also the hash ContextIndex expects). |
 | `Embeddings:DeviceId` | empty | DirectML adapter index (DXGI order, `0` = the adapter of the main display) that *Automatic* uses; empty: the discrete GPU with the most video memory. A GPU chosen in the UI wins. |
 | `Search:WarmUp` | `Auto` | What the web host prepares in the background after it started, so that the first search is not slow: `Auto` (a keyword search over the enabled projects - databases, full-text indexes, queries, compiled code - and the local ONNX embedding models the projects use with their vectors, the models only on machines with at least 4 GB of memory and enough free memory for them; models of embedding servers are never called), `Keyword` (no models or vectors; for machines with little memory), `Off`. Startup and requests never wait for it; it stops after 3 minutes. |
 | `RemoteMcp:Enabled` | `true` | Expose authenticated Streamable HTTP MCP at `/mcp`. |
@@ -340,23 +341,44 @@ Projects**, see [EMBEDDINGS.md](EMBEDDINGS.md#embedding-model-per-project)); cha
 the next run. **Settings → Index automatically after a model download** (default on) queues
 indexing runs for the projects that use a freshly downloaded model and still have chunks without vectors.
 
-### GPU acceleration (Windows, optional)
+### GPU acceleration
 
-The int8 default model runs on the CPU on every platform (Linux x64/ARM64, macOS ARM64, Windows). GPU embeddings use the DirectML
-execution provider of ONNX Runtime, which exists only on Windows and only in builds made with it:
+The int8 default model runs on the CPU on every platform (Linux x64/ARM64, macOS ARM64, Windows). GPU embeddings use an execution
+provider of ONNX Runtime that needs no extra installation:
 
-1. Build or publish with `-p:ContextIndexDirectML=true` (e.g. `dotnet publish src/ContextIndex.Web -c Release -r win-x64
-   -p:ContextIndexDirectML=true`). This replaces the CPU build of ONNX Runtime with its DirectML build (1.24.4, the last
-   DirectML release) and uses the `DirectML.dll` that ships with Windows 10/11; the DirectML redistributable is not bundled.
-   Default builds and the released archives are unchanged (CPU only; see [RELEASING.md](RELEASING.md#gpu-embeddings-in-the-windows-archive)).
+| Platform | Execution provider | Where it comes from |
+|---|---|---|
+| Windows (x64, ARM64) | DirectML, any DirectX 12 GPU | The Windows release archives use the DirectML build of ONNX Runtime (1.24.4, the last DirectML release). A build from source needs `-p:ContextIndexDirectML=true` (e.g. `dotnet publish src/ContextIndex.Web -c Release -r win-x64 -p:ContextIndexDirectML=true`); without it the build embeds on the CPU only and the Hardware tab says so. |
+| macOS on Apple Silicon | CoreML (GPU, Neural Engine, CPU) | Part of the normal ONNX Runtime package. One device, *Apple GPU / Neural Engine (CoreML)* (`gpu:coreml`), used only when an administrator chooses it. **Not verified on real hardware yet**: loading or embedding that fails falls back to the CPU. |
+| Linux, Intel Macs, the container | none | The CPU only: GPU builds of ONNX Runtime for Linux need CUDA 12 and cuDNN 9 installed by the user and are not included. |
+
+**DirectML on Windows 10.** ContextIndex never ships `DirectML.dll`; ONNX Runtime uses the one of Windows, which must be DirectML
+1.14.0 or newer (measured with ONNX Runtime 1.24.4; Windows 11 brings 1.15.x, Windows 10 1.0-1.1). The Hardware tab shows the
+version in use; when it is too old (`directml-outdated`) the GPUs are listed but cannot be chosen and the models run on the CPU. Either
+update to the current Windows 11, or install Microsoft's DirectML redistributable from the Hardware tab: ContextIndex downloads the
+official NuGet package `Microsoft.AI.DirectML` 1.15.4 (about 193 MB) from `Embeddings:DirectMlFeed`, checks it against the SHA-512 of
+the NuGet catalog, shows its license from the package and, after you accept it, keeps only `DirectML.dll` of this architecture and the
+license in `<data>/native/directml/1.15.4` (about 18 MB) and loads it from there. It takes effect without a restart unless another
+DirectML was loaded before; *Remove DirectML* deletes it (when it is in use, at the next start). The same as API:
+`POST /api/v1/admin/embedding-hardware/directml/download` (returns the license and its SHA-256), `POST .../directml/install`
+(`{"licenseAccepted": true, "licenseSha256": "…"}`), `DELETE .../directml`; audited as `embedding-hardware.directml-downloaded`,
+`embedding-hardware.directml-installed` and `embedding-hardware.directml-removed`.
+
+To use a GPU:
+
+1. Run a Windows release archive (or a build with `-p:ContextIndexDirectML=true`), or the macOS arm64 archive.
 2. Download the catalog model **multilingual-e5-small (fp16)** (`contextindex models download multilingual-e5-small-fp16`) and
    select it in the embedding profile. It is a different vector space (own model key), so switching re-embeds all chunks once.
 3. Choose the hardware under **Administration → Embedding models → Hardware**: a default for all local models (*Automatic*, *CPU*
    or one GPU) and, per embedding profile, *Default* or its own choice. *Automatic* uses a discrete GPU for the fp16 model and the
-   CPU for the int8 models; it never uses an integrated GPU (measured several times slower than the CPU, and large batches can hit
-   Windows' GPU timeout), which can be chosen explicitly. Options that cannot work on the machine are disabled with the reason
-   (no DirectML in this build, not Windows, `Embeddings:Acceleration = Cpu`, too little GPU memory for the model); options that
-   work but are usually slower carry a warning. The same is available as `GET /api/v1/admin/embedding-hardware`,
+   CPU for the int8 models; it never uses an integrated GPU (measured several times slower than the CPU) or the CoreML device (not
+   verified yet), which can be chosen explicitly. Half-precision (fp16) models are never put on an integrated GPU used through
+   DirectML: one batch can take longer than Windows' GPU timeout (TDR, 2 s), and Windows then resets the GPU (measured on a Radeon
+   890M, `887A0006`); the option is disabled with that explanation and a choice stored before runs on the CPU (`integrated-fp16`).
+   int8 models can use an integrated GPU, with a warning. Options that cannot work on the machine are disabled with the reason
+   (no DirectML or CoreML in this build, Linux, a DirectML older than 1.14.0, `Embeddings:Acceleration = Cpu`, too little GPU memory
+   for the model, fp16 on an integrated GPU); options that work but are usually slower or not verified carry a warning (an integrated
+   GPU, a model made for the CPU on a GPU, CoreML). The same is available as `GET /api/v1/admin/embedding-hardware`,
    `PUT .../default` and `PUT .../profiles/{id}`; every change is audited (`embedding-hardware.default-changed`,
    `embedding-hardware.profile-changed`).
 
@@ -371,8 +393,8 @@ The tab shows where each model will run (and why not on a GPU) and where the loa
 model cards also show the expected indexing speed on the CPU and each GPU, measured here where possible
 ([EMBEDDINGS.md](EMBEDDINGS.md#expected-indexing-speed)).
 
-The provider logs the hardware it uses ("Embedding model … runs on DirectML (GPU 0: NVIDIA …)") and shows it in the model's
-availability message. If DirectML is missing from the build, no adapter is usable, the model does not fit the GPU memory, or
+The provider logs the hardware it uses ("Embedding model … runs on DirectML (GPU 0: NVIDIA …)", "… runs on CoreML (…)") and shows it in
+the model's availability message. If DirectML or CoreML is missing from the build, DirectML is too old, no adapter is usable, the model does not fit the GPU memory, or
 loading or the first inference fails, it uses the CPU and logs why; a GPU that fails during embedding (driver reset, device
 removed) is not used again until the hardware choice changes (audited as `embedding-hardware.fell-back`). The fp16 model gives the same vectors on the GPU and on the CPU (minimum cosine 0.99999), so a fallback never mixes vector
 spaces; on the CPU it is slower than the int8 model. Measured quality (retrieval-quality gate, 111 queries): fp16 semantic

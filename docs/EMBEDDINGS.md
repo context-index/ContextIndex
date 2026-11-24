@@ -260,12 +260,23 @@ downloads the model only after an administrator ticks the acceptance box; the CL
 
 ## Hardware: CPU or GPU
 
-Local (ONNX) models run on the CPU or, in Windows builds with DirectML, on a GPU. **Administration → Embedding models → Hardware**
+Local (ONNX) models run on the CPU or on a GPU where the system allows it without extra installations:
+
+| System | GPU embeddings |
+|---|---|
+| Windows 11 | DirectML (the Windows release archives), any DirectX 12 GPU; the DirectML of Windows is used |
+| Windows 10 (and Windows 11 versions with a DirectML older than 1.14.0) | DirectML after installing Microsoft's DirectML redistributable from the Hardware tab (download from nuget.org, checked against the catalog's SHA-512, license shown and accepted; kept in the data directory); until then the CPU |
+| macOS on Apple Silicon | CoreML (*Apple GPU / Neural Engine*), when an administrator chooses it; **not verified on real hardware yet**, any failure falls back to the CPU |
+| Linux, Intel Macs, the container | the CPU only (a GPU would need CUDA, which needs extra installations and is not included) |
+
+**Administration → Embedding models → Hardware**
 sets a default for all local models (*Automatic*, *CPU* or one GPU) and, per embedding profile, its own choice; it lists the
-detected GPUs with their DirectML adapter and chat (Vulkan) device, where each profile's model will run (with the reason when not
-on a GPU) and where the loaded model runs now. Options that cannot work here are disabled with the reason; each catalog model
+detected GPUs with their DirectML adapter and chat (Vulkan) device (on a Mac the CoreML device), the DirectML library in use, where
+each profile's model will run (with the reason when not on a GPU) and where the loaded model runs now. Options that cannot work here
+are disabled with the reason; half-precision (fp16) models are never put on an integrated GPU of Windows (one batch can exceed Windows'
+GPU timeout and reset the GPU), int8 models can use it with a warning; each catalog model
 also shows, before its download, where it could run on this machine (CPU memory, GPU memory needed per GPU). Changes apply
-without a restart. Details: [CONFIGURATION.md](CONFIGURATION.md#gpu-acceleration-windows-optional).
+without a restart. Details: [CONFIGURATION.md](CONFIGURATION.md#gpu-acceleration).
 
 **Live usage.** The same tab (section *Live usage*) and every catalog card of a model in use show live whether a profile is indexing
 (with its projects, their combined progress and time left) or answering search queries, where its model runs (the GPU with its vendor's
@@ -279,7 +290,7 @@ characters from this repository's docs; other programs were running, so expect �
 | Model | CPU | RTX 5080 (DirectML) | Radeon 890M (DirectML) |
 |---|---|---|---|
 | multilingual-e5-small int8 | 46–57 chunks/s | 146–160 chunks/s | 12–13 chunks/s |
-| multilingual-e5-small fp16 | 25–32 chunks/s | 320–470 chunks/s | GPU reset ("GPU will not respond") on full batches; the model continues on the CPU |
+| multilingual-e5-small fp16 | 25–32 chunks/s | 320–470 chunks/s | GPU reset ("GPU will not respond") on full batches; therefore not allowed |
 
 The int8 models are made for the CPU; a fast discrete GPU still runs them about 3× faster, an integrated GPU about 4× slower. The
 fp16 model is the one *Automatic* puts on a discrete GPU (10–15× the CPU here; the int8 model on the DirectML build's CPU path measured within 10 % of the CPU build). A GPU that fails during embedding is not used
@@ -290,7 +301,8 @@ again for that model until its hardware choice changes; the embedding continues 
 Every catalog model card and the **Hardware** tab show how fast a local model is expected to embed on this machine: chunks per
 second on the CPU and on each GPU, the time for a typical project (the average chunk count of this installation's indexed
 projects, or an example of 10,000 chunks when none is indexed yet) and the fastest device. A GPU that cannot run the model here
-(no DirectML in the build, not Windows, `Embeddings:Acceleration = Cpu`, too little GPU memory) shows *not available* with the
+(no DirectML or CoreML in the build, Linux, a DirectML older than 1.14.0, `Embeddings:Acceleration = Cpu`, too little GPU memory, an
+fp16 model on an integrated GPU) shows *not available* with the
 reason instead of a speed. The Hardware tab lists every local profile with the device its model is to run on, the speed expected
 there, the speed measured there while indexing, and a faster device when there is one. Every number carries its confidence;
 estimates are marked "≈" and are never shown as measurements:
