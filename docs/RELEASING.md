@@ -474,31 +474,92 @@ gh attestation verify contextindex-1.2.3-linux-x64.tar.gz --repo <owner>/<repo>
 gh attestation verify oci://ghcr.io/<owner>/contextindex:1.2.3 --repo <owner>/<repo>
 ```
 
-### GPU embeddings in the Windows archive
+### GPU embeddings in the release archives
 
-The released archives embed on the CPU only: they use the CPU build of ONNX Runtime (1.32), whose Windows, Linux and macOS packages
-contain no GPU execution provider ContextIndex uses. The Hardware tab of *Administration → Embedding models* says so ("This build
-embeds on the CPU only") and disables the GPU options. `CONTEXTINDEX_DIRECTML=true` in the environment of
-`scripts/release/build-artifact.sh` builds the `win-*` archives with the DirectML build of ONNX Runtime instead (off by default; turning
-it on is an owner decision). Measured on one laptop (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Radeon 890M; other programs were running):
+What each archive gets (owner decision of 2026-11-24: GPU embeddings wherever they work without extra installs):
+
+| Archive | ONNX Runtime | GPU embeddings |
+|---|---|---|
+| `win-x64` (and `win-arm64` when built) | DirectML build, 1.24.4 (`-p:ContextIndexDirectML=true`) | DirectML on any DirectX 12 GPU. Windows 11 brings a recent enough `DirectML.dll`; Windows 10 (and older Windows 11 versions) can install Microsoft's redistributable from the Hardware tab |
+| `osx-arm64` | CPU package, 1.32 (it contains the CoreML execution provider) | CoreML ("Apple GPU / Neural Engine"), only when an administrator chooses it; **not verified on real hardware yet**, every failure falls back to the CPU |
+| `linux-x64`, `linux-arm64`, the container image | CPU package, 1.32 | none: CUDA would need CUDA 12 and cuDNN 9 installed by the user and GPU packages of several hundred MB |
+| CLI .NET tool packages | CPU package, 1.32 | none (RID-agnostic packages) |
+
+`scripts/release/onnx-flavor.sh <rid>` decides (`directml` for `win-*`, `cpu` otherwise); `build-artifact.sh` passes
+`-p:ContextIndexDirectML=true` for `directml` and then runs `scripts/release/check-onnx-runtime.sh`, which fails the build when `web/` or
+`cli/` has the other build of `onnxruntime.dll` (the DirectML build imports `DirectML.dll`, the CPU build does not mention it) or when any
+`DirectML*.dll` is part of the archive. `CONTEXTINDEX_DIRECTML` in the environment of `build-artifact.sh`: `auto` (default; what
+`release.yml` sets), `true` (the same, kept for older callers) or `false` (the CPU build for `win-*` too, e.g. a local developer
+archive). `scripts/release/self-test.sh` covers both scripts.
+
+**DirectML.dll is never shipped.** The redistributable (`Microsoft.AI.DirectML`, 18.5 MB per architecture) is not MIT-licensed
+(THIRD-PARTY-NOTICES.md); `Microsoft.AI.DirectML` is referenced with `ExcludeAssets="all"` only so that NuGet does not copy it. ONNX
+Runtime loads `DirectML.dll` by name when it creates the first DirectML session (a delay-loaded import), so Windows' own copy in System32
+is used, unless a module with that name is already loaded, which the loader then uses wherever it lies.
+
+**Minimum DirectML version: 1.14.0** (`DirectMlRuntime.MinimumVersion`), measured with ONNX Runtime 1.24.4 on the catalog models
+(multilingual-e5-small int8 and fp16, embeddinggemma-300m) by loading each redistributable by its full path before the session: 1.9.0,
+1.10.0, 1.12.1 and 1.13.1 create the session but fail the first inference (`LayerNormalization`: `E_INVALIDARG`); 1.14.0, 1.14.1,
+1.15.0 and Windows 11's in-box 1.15.6 work. Windows 10 ships DirectML 1.0/1.1 (its file version is the Windows version, `10.0.x`),
+Windows 11 21H2 1.4. The Hardware tab reads the version of the DLL that would be used and shows `directml-outdated` below 1.14.0: the
+GPUs are listed but cannot be chosen, and the model runs on the CPU.
+
+**Windows 10: the redistributable, installed at runtime.** Where Windows' DirectML is too old, an administrator can install the official
+NuGet package `Microsoft.AI.DirectML` 1.15.4 (the version ONNX Runtime 1.24.4 is built against) from the Hardware tab or the API:
+
+1. *Download* (`POST /api/v1/admin/embedding-hardware/directml/download`, audited `embedding-hardware.directml-downloaded`): the package
+   (about 193 MB; it also contains Xbox, Linux, debug and symbol files) comes from the NuGet feed (`ContextIndex:Embeddings:DirectMlFeed`,
+   nuget.org by default; an internal mirror, or `off`). Its SHA-512 is read from the feed's catalog entry (on nuget.org it must also equal
+   the pinned hash of 1.15.4), the download is hashed while it is written and deleted when it does not match. The license is read from
+   the package (`LICENSE.txt`, named by the nuspec) and returned with its SHA-256; the package waits in `<data>/native/directml/download`.
+2. *Install* (`POST …/directml/install` with `licenseAccepted` and the `licenseSha256` that was shown; audited
+   `embedding-hardware.directml-installed`): the package is hashed again, only `bin/<arch>-win/DirectML.dll` and the license are
+   extracted (fixed names, nothing else from the package reaches the disk) into `<data>/native/directml/1.15.4` with an `install.json`
+   (package, hash, license hash, who, when), and the DLL is loaded by its full path. GPU embeddings then work without a restart, unless
+   another DirectML was loaded earlier in the process (then after a restart; at every start the redistributable is loaded before any
+   DirectML session exists).
+3. *Remove* (`DELETE …/directml`, audited `embedding-hardware.directml-removed`): deletes it and a waiting download; a loaded copy is
+   marked and deleted at the next start.
+
+This is robust because nothing outside the data directory changes, the package is verified against the catalog, the license is the one
+in the verified package and accepted by its hash, and every GPU failure still falls back to the CPU. Measured on the owner's laptop (DirectML
+build): the cached 1.15.4 package installed through the API is loaded from the data directory instead of Windows' 1.15.6 and runs the
+fp16 model on the RTX 5080 (`DirectMlRedistributableHardwareTests`, opt-in with `CONTEXTINDEX_TEST_DIRECTML_REDIST=1`).
+
+Measured on one laptop (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Radeon 890M; other programs were running):
 
 | | CPU build (1.32.0) | DirectML build (1.24.4) |
 |---|---|---|
-| `onnxruntime.dll` (win-x64) | 20.6 MB | 17.3 MB (no extra download: `DirectML.dll` ships with Windows) |
+| `onnxruntime.dll` (win-x64) | 20.6 MB | 17.3 MB (no extra download on Windows 11: `DirectML.dll` ships with Windows) |
 | int8 model on the CPU | 50–55 chunks/s | 46–50 chunks/s (about 8 % slower, within the noise of a shared machine) |
 | fp16 model on the CPU | 25–32 chunks/s | 25–26 chunks/s (full graph optimization fails on fp16 graphs; basic optimization is used) |
+| int8 model on the RTX 5080 | – | 146–160 chunks/s (selectable, with the warning that the model is made for the CPU) |
 | fp16 model on the RTX 5080 | – | 320–470 chunks/s |
-| fp16 model on the Radeon 890M | – | the GPU resets ("GPU will not respond"); the model continues on the CPU |
+| int8 model on the Radeon 890M | – | 12–13 chunks/s (selectable, with the warning that an integrated GPU is usually slower) |
+| fp16 model on the Radeon 890M | – | the GPU resets (`887A0006`, "GPU will not respond"); **disabled** since: half-precision models are never put on an integrated GPU used through DirectML |
 
-One archive serves both: the DirectML build contains the CPU execution provider, and every GPU failure falls back to the CPU with the
-reason on the Hardware tab. The costs:
+One archive serves every Windows machine: the DirectML build contains the CPU execution provider, and every GPU failure falls back to the
+CPU with the reason on the Hardware tab. The remaining costs:
 
-- **ONNX Runtime 1.24.4 is the last DirectML release.** Windows would stay on it while Linux, macOS and the container move on (1.32
-  today): two runtime versions, Windows without later fixes, and CI tests only the CPU build.
-- **The DirectML in Windows.** `DirectML.dll` in System32 exists since Windows 10 1903; its version depends on the Windows build
-  (1.15.6 on the measured machine). An older one can fail to create the DirectML session, which falls back to the CPU. Bundling the
-  redistributable (`Microsoft.AI.DirectML` 1.15.4, 18.5 MB per architecture) would make it uniform, but it is not MIT-licensed
-  (THIRD-PARTY-NOTICES.md) and needs a license review.
+- **ONNX Runtime 1.24.4 is the last DirectML release.** Windows stays on it while Linux, macOS and the container move on (1.32 today):
+  two runtime versions and Windows without later fixes. CI runs the tests on the CPU build and compiles the DirectML build on Windows
+  (`ci.yml`, after the tests, about two minutes); the DirectML build's tests run locally (below).
+- **CoreML is untested.** It is offered as one device, never chosen automatically, marked "not verified on real hardware yet" in the UI
+  and API (`coreml-unverified`), uses the ML Program format on all compute units and falls back to the CPU on any failure. Remove the mark
+  once it was measured on a Mac.
+
+**Checking the DirectML build locally** (Windows; CI only compiles it):
+
+```bash
+dotnet build ContextIndex.sln -c Release -p:ContextIndexDirectML=true        # 0 warnings expected
+export CONTEXTINDEX_TEST_MODEL_DIR="$LOCALAPPDATA/ContextIndex/models/multilingual-e5-small"
+export CONTEXTINDEX_TEST_FP16_MODEL_DIR="$LOCALAPPDATA/ContextIndex/models/multilingual-e5-small-fp16"
+dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build      # GPU equivalence and fallback tests run on a real GPU
+CONTEXTINDEX_TEST_DIRECTML_REDIST=1 dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build \
+  -- --filter-class "*DirectMlRedistributableHardwareTests"                         # alone: the redistributable from the NuGet cache
+CONTEXTINDEX_DIRECTML=auto scripts/release/build-artifact.sh dev win-x64 dist     # the archive as released (checks onnxruntime.dll)
+dotnet build ContextIndex.sln -c Release                                          # back to the CPU build before other tests
+```
 
 Alternatives, measured or checked:
 
@@ -506,12 +567,9 @@ Alternatives, measured or checked:
   one runtime version on Windows (Direct3D 12), Linux (Vulkan, `libvulkan.so.1` from the GPU driver) and macOS (Metal); 14 MB
   (+ 18 MB `dxcompiler.dll` on Windows, + 11.5 MB of the preview D3D12 Agility SDK in 0.6, which needs Windows Developer Mode) per
   platform. On the measured machine both versions found both GPUs but ended the process while creating a session for the fp16 model.
-  Not usable yet; worth re-testing when it leaves preview.
+  Not usable yet; worth re-testing when it leaves preview (it would also give Linux a GPU without CUDA).
 - **CUDA / TensorRT (Linux, Windows):** the GPU packages are several hundred MB and need CUDA 12 and cuDNN 9 installed by the user.
   Not without extra installs; a separate GPU download at best.
-- **CoreML (macOS):** the osx-arm64 package already contains the CoreML execution provider (`AppendExecutionProvider_CoreML`), so
-  no download is needed; it supports only part of the transformer operators with dynamic shapes and was not tested (no Mac here).
-  Candidate for a later, measured step.
 - **Windows ML (Windows App SDK 1.8):** a system-wide ONNX Runtime with vendor execution providers downloaded on demand; needs Windows
   11 24H2 and the Windows App SDK runtime. A larger change of the deployment, not done.
 

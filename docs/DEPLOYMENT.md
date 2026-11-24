@@ -49,6 +49,13 @@ service](#running-as-a-service): Windows service, systemd, launchd). The data di
 for the schema upgrade and rollback rules. *Administration → Updates* shows new releases (opt-in) and can download and verify the
 archive for this platform; installing it remains a manual step.
 
+**GPU embeddings by archive** ([CONFIGURATION.md](CONFIGURATION.md#gpu-acceleration)): `win-x64` contains the DirectML build of ONNX
+Runtime and embeds on any DirectX 12 GPU with Windows' own DirectML (Windows 11). On Windows 10 the DirectML of the system is too old;
+*Administration → Embedding models → Hardware* offers Microsoft's DirectML redistributable (downloaded from nuget.org or the mirror in
+`ContextIndex__Embeddings__DirectMlFeed`, about 193 MB once; 18 MB stay in `<data>/native/directml`; outgoing HTTPS to `api.nuget.org`
+needed, or set the feed to `off`). `osx-arm64` can use CoreML on Apple Silicon (not verified on real hardware yet). `linux-x64`,
+`linux-arm64`, the container image and the CLI .NET tool embed on the CPU. Every GPU failure falls back to the CPU.
+
 ### CLI as a .NET tool
 
 Where the .NET 11 SDK is installed (developer machines), the CLI and stdio MCP server can also be installed as a .NET tool, command
@@ -360,11 +367,13 @@ physical core; plan CPU headroom for searches during the initial embedding of a 
 
 On the CPU (all platforms) the int8 default model is the fastest option measured: the fp32 and fp16 exports of the same model
 (28–36 chunks/s), Intel's AVX-512-VNNI int8 export (47 chunks/s), more workers (16/24: 54 chunks/s), two intra-operator threads
-per text (23 chunks/s) and disabling the memory arena or memory patterns (29/36 chunks/s) were all slower. A GPU is only used in
-Windows builds with DirectML (see [CONFIGURATION.md](CONFIGURATION.md#gpu-acceleration-windows-optional)); with the fp16 model it
+per text (23 chunks/s) and disabling the memory arena or memory patterns (29/36 chunks/s) were all slower. A GPU is used with
+DirectML on Windows (the Windows release archives; Windows 10 needs the DirectML redistributable, installable from the Hardware tab)
+and, not verified yet, with CoreML on Macs with Apple Silicon; Linux and the container embed on the CPU (see
+[CONFIGURATION.md](CONFIGURATION.md#gpu-acceleration)). With the fp16 model on a discrete GPU it
 embeds a large corpus about 4× faster than the CPU, e.g. ≈ 5 minutes instead of ≈ 21 minutes for dotnet/efcore's 72,340 chunks
-(extrapolated from the subset). Integrated GPUs can be slower than the CPU (Radeon 890M: ≈ 12–17 chunks/s), so *Automatic*
-uses only discrete GPUs; the hardware of each model is chosen under *Administration → Embedding models → Hardware*.
+(extrapolated from the subset). Integrated GPUs can be slower than the CPU (Radeon 890M: ≈ 12–17 chunks/s with int8), so *Automatic*
+uses only discrete GPUs, and fp16 models are not allowed on them (GPU resets); the hardware of each model is chosen under *Administration → Embedding models → Hardware*.
 
 ## Upgrading to 1.0: source roots
 
