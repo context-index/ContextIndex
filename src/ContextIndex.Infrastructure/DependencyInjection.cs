@@ -193,6 +193,10 @@ public static class DependencyInjection
         foreach (var connector in plugins.StartupSourceConnectors) services.AddSingleton(connector);
 
         // Embeddings
+        services.AddSingleton<EmbeddingHardwareStore>();
+        services.AddSingleton<EmbeddingHardwareProbe>();
+        services.AddSingleton<IEmbeddingDevicePlanner, EmbeddingDevicePlanner>();
+        services.AddScoped<EmbeddingHardwareService>();
         services.AddSingleton<IEmbeddingProviderFactory, OnnxEmbeddingProviderFactory>();
         services.AddSingleton<IEmbeddingProviderFactory, OllamaEmbeddingProviderFactory>();
         services.AddSingleton<IEmbeddingProviderFactory, OpenAiCompatibleEmbeddingProviderFactory>();

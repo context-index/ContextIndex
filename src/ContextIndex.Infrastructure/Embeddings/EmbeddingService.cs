@@ -9,14 +9,17 @@ using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Infrastructure.Embeddings;
 
-/// <summary>Built-in local ONNX provider; hardware acceleration from <c>ContextIndex:Embeddings</c>.</summary>
-public sealed class OnnxEmbeddingProviderFactory(ContextIndexOptions options, ILoggerFactory loggers) : IEmbeddingProviderFactory
+/// <summary>
+/// Built-in local ONNX provider. The hardware comes from the administrators' choices (<see cref="IEmbeddingDevicePlanner"/>) within the
+/// limits of <c>ContextIndex:Embeddings</c>.
+/// </summary>
+public sealed class OnnxEmbeddingProviderFactory(ContextIndexOptions options, ILoggerFactory loggers, IEmbeddingDevicePlanner? planner = null) : IEmbeddingProviderFactory
 {
     public string ProviderId => "onnx";
     public string DisplayName => "Local ONNX model (offline)";
     public IEmbeddingProvider Create(EmbeddingProfile profile, EmbeddingProviderContext context) =>
         new OnnxEmbeddingProvider(profile, context.ModelsDirectory, OnnxEmbeddingProvider.DefaultParallelism, options.Embeddings,
-            loggers.CreateLogger<OnnxEmbeddingProvider>());
+            loggers.CreateLogger<OnnxEmbeddingProvider>(), planner);
 }
 
 public sealed class OllamaEmbeddingProviderFactory(IHttpClientFactory http) : IEmbeddingProviderFactory
@@ -74,6 +77,9 @@ public sealed class EmbeddingService(IServiceScopeFactory scopeFactory, IEnumera
         var used = await db.Projects.AsNoTracking().Where(p => p.EmbeddingProfileId != null).Select(p => p.EmbeddingProfileId!).Distinct().ToListAsync(cancellationToken);
         return all.Where(p => p.Enabled && (p.IsDefault || used.Contains(p.Id))).Select(p => p.ModelKey).Distinct().ToList();
     }
+
+    /// <summary>The provider instance of a profile when one was created (nothing is created or loaded).</summary>
+    public IEmbeddingProvider? Cached(string profileId) => providers.TryGetValue(profileId, out var entry) ? entry.Provider : null;
 
     public void Invalidate()
     {

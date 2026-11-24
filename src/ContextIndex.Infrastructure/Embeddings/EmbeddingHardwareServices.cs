@@ -1,0 +1,545 @@
+using System.Text.Json;
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
+using ContextIndex.Core.Text;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.Projects;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.ML.OnnxRuntime;
+
+namespace ContextIndex.Infrastructure.Embeddings;
+
+/// <summary>Where the local embedding models run: the provider asks for a profile's placement before it loads the model.</summary>
+public interface IEmbeddingDevicePlanner
+{
+    /// <summary>Changes whenever a choice or the detected hardware changes: a loaded model whose placement differs is then reloaded.</summary>
+    long Version { get; }
+
+    ValueTask<EmbeddingDevicePlan> PlanAsync(EmbeddingProfile profile, CancellationToken cancellationToken);
+
+    /// <summary>The provider loaded the profile's model (where it runs and, for a fallback, why): audit and usage statistics.</summary>
+    void Loaded(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingExecution execution)
+    {
+    }
+}
+
+/// <summary>The hardware choices in <c>ci_settings</c> (key <c>embedding-hardware</c>), cached; one write at a time.</summary>
+public sealed class EmbeddingHardwareStore(IServiceScopeFactory scopeFactory)
+{
+    public const string Key = "embedding-hardware";
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private readonly SemaphoreSlim writeGate = new(1, 1);
+    private EmbeddingHardwareSettings? cached;
+    private long version;
+
+    /// <summary>Incremented by every save.</summary>
+    public long Version => Interlocked.Read(ref version);
+
+    public async Task<EmbeddingHardwareSettings> GetAsync(CancellationToken cancellationToken = default)
+    {
+        if (cached is { } current) return current;
+        var before = Version;
+        using var scope = scopeFactory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var read = Read((await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == Key, cancellationToken))?.Value);
+        // A read that raced with a save does not cache the older value.
+        if (Version == before) cached = read;
+        return read;
+    }
+
+    /// <summary>Changes the stored choices atomically (<paramref name="change"/> receives the stored value and may throw to refuse).</summary>
+    public async Task<(EmbeddingHardwareSettings Previous, EmbeddingHardwareSettings Saved)> UpdateAsync(
+        Func<EmbeddingHardwareSettings, EmbeddingHardwareSettings> change, string actor, CancellationToken cancellationToken = default)
+    {
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+            var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == Key, cancellationToken);
+            var previous = Read(row?.Value);
+            var saved = change(previous);
+            var json = JsonSerializer.Serialize(saved, Json);
+            if (row is null) db.Settings.Add(new SettingEntry { Key = Key, Value = json, UpdatedBy = actor });
+            else
+            {
+                row.Value = json;
+                row.UpdatedAt = DateTimeOffset.UtcNow;
+                row.UpdatedBy = actor;
+            }
+            await db.SaveChangesAsync(cancellationToken);
+            cached = saved;
+            Interlocked.Increment(ref version);
+            return (previous, saved);
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
+    internal static EmbeddingHardwareSettings Read(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return new EmbeddingHardwareSettings();
+        try
+        {
+            var read = JsonSerializer.Deserialize<EmbeddingHardwareSettings>(json, Json) ?? new EmbeddingHardwareSettings();
+            // Values edited by hand that are not valid fall back to the default (automatic), never to an exception at load time.
+            return read with
+            {
+                Default = EmbeddingDeviceChoices.IsValid(read.Default) ? read.Default : EmbeddingDeviceChoices.Auto,
+                Profiles = (read.Profiles ?? new Dictionary<string, EmbeddingDeviceSetting>())
+                    .Where(p => EmbeddingDeviceChoices.IsValid(p.Value?.Device))
+                    .ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
+            };
+        }
+        catch (JsonException)
+        {
+            return new EmbeddingHardwareSettings();
+        }
+    }
+}
+
+/// <summary>
+/// Detects what this build and machine offer for GPU embeddings: DirectML in the ONNX Runtime build, Windows, and the DXGI adapters
+/// matched to the chat runtime's Vulkan devices (when the Vulkan probe is registered). Detected once; <c>refresh</c> detects again.
+/// </summary>
+public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IServiceProvider services, ILogger<EmbeddingHardwareProbe> logger)
+{
+    private readonly SemaphoreSlim gate = new(1, 1);
+    private EmbeddingHardwareEnvironment? last;
+    private long version;
+
+    /// <summary>Incremented when a detection finds other GPUs than before.</summary>
+    public long Version => Interlocked.Read(ref version);
+
+    /// <summary>The last detection, or null before the first.</summary>
+    public EmbeddingHardwareEnvironment? Last => last;
+
+    public async Task<EmbeddingHardwareEnvironment> GetAsync(bool refresh = false, CancellationToken cancellationToken = default)
+    {
+        if (!refresh && last is { } cached) return cached;
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            if (!refresh && last is { } current) return current;
+            IReadOnlyList<GpuDevice> vulkan = [];
+            var unsupported = GpuUnsupported();
+            IReadOnlyList<EmbeddingGpu> gpus = [];
+            if (unsupported is null)
+            {
+                if (services.GetService<IGpuProbe>() is { } probe)
+                {
+                    try { vulkan = (await probe.ProbeAsync(refresh, cancellationToken)).Devices; }
+                    catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException) { vulkan = []; }
+                }
+                gpus = EmbeddingHardwareResolver.Match(await Task.Run(DxgiAdapters.Enumerate, cancellationToken), vulkan);
+            }
+            var detected = Environment(options.Embeddings, unsupported, gpus);
+            if (last is null || !last.Gpus.SequenceEqual(detected.Gpus) || last.GpuUnsupported != detected.GpuUnsupported)
+            {
+                if (last is not null) Interlocked.Increment(ref version);
+                logger.LogInformation("Embedding hardware: {Gpus}", detected.GpuUnsupported is { } reason
+                    ? "CPU only (" + EmbeddingHardwareReasons.Describe(reason) + ")"
+                    : detected.Gpus.Count == 0 ? "no GPU adapter"
+                    : string.Join("; ", detected.Gpus.Select(g => $"DirectML adapter {g.AdapterIndex}: {g.Name} ({g.StableId})")));
+            }
+            last = detected;
+            return detected;
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    internal static EmbeddingHardwareEnvironment Environment(EmbeddingOptions configured, string? unsupported, IReadOnlyList<EmbeddingGpu> gpus) => new()
+    {
+        GpuUnsupported = unsupported, Gpus = unsupported is null ? gpus : [], Configured = configured.Acceleration, ConfiguredAdapter = configured.DeviceId,
+        CpuThreads = OnnxEmbeddingProvider.DefaultParallelism,
+    };
+
+    /// <summary>Null when this process can run DirectML; otherwise why not (Windows only; the ONNX Runtime build must contain DirectML).</summary>
+    public static string? GpuUnsupported()
+    {
+        if (!OperatingSystem.IsWindows()) return EmbeddingHardwareReasons.UnsupportedOs;
+        return DirectMlBuild ? null : EmbeddingHardwareReasons.NoDirectMl;
+    }
+
+    /// <summary>True when the loaded ONNX Runtime contains the DirectML execution provider (Windows build with -p:ContextIndexDirectML=true).</summary>
+    public static bool DirectMlBuild { get; } = HasDirectMl();
+
+    private static bool HasDirectMl()
+    {
+        try
+        {
+            return OrtEnv.Instance().GetAvailableProviders().Contains("DmlExecutionProvider", StringComparer.Ordinal);
+        }
+        catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or TypeInitializationException)
+        {
+            return false;
+        }
+    }
+}
+
+/// <summary>
+/// Plans from the administrators' choices (<see cref="EmbeddingHardwareStore"/>) and the detected hardware; audits a model that could not
+/// use the GPU it was given (<c>embedding-hardware.fell-back</c>) and remembers where each profile's model runs (usage statistics).
+/// </summary>
+public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, EmbeddingHardwareProbe probe, IServiceScopeFactory scopes, ILogger<EmbeddingDevicePlanner> logger)
+    : IEmbeddingDevicePlanner
+{
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, EmbeddingExecution> executions = new(StringComparer.Ordinal);
+
+    public long Version => store.Version * 1_000_000 + probe.Version;
+
+    /// <summary>Where each profile's model ran when it was last loaded in this process.</summary>
+    public IReadOnlyDictionary<string, EmbeddingExecution> Executions => executions;
+
+    public async ValueTask<EmbeddingDevicePlan> PlanAsync(EmbeddingProfile profile, CancellationToken cancellationToken) =>
+        EmbeddingHardwareResolver.Resolve(await probe.GetAsync(false, cancellationToken), await store.GetAsync(cancellationToken), profile.Id, profile.Model);
+
+    public void Loaded(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingExecution execution)
+    {
+        executions[profile.Id] = execution;
+        if (execution.Reason is not (EmbeddingHardwareReasons.LoadFailed or EmbeddingHardwareReasons.DeviceLost or EmbeddingHardwareReasons.DeviceMissing
+            or EmbeddingHardwareReasons.GpuMemory)) return;
+        var details = $"{plan.Choice} ({plan.Source.ToString().ToLowerInvariant()}): {EmbeddingHardwareReasons.Describe(execution.Reason)}" +
+                      (execution.Detail is { Length: > 0 } detail ? $" ({detail})" : "") + $"; runs on {execution.Status}";
+        // The provider loads under its lock: the audit entry is written in the background.
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await using var scope = scopes.CreateAsyncScope();
+                if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
+                    await audit.WriteAsync(new AuditEvent
+                    {
+                        Actor = "system", Action = "embedding-hardware.fell-back", Target = profile.Id, Success = false,
+                        Details = details.Length > 1000 ? details[..1000] : details,
+                    }, CancellationToken.None);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogWarning(ex, "The embedding hardware fallback of {Profile} could not be audited", profile.Id);
+            }
+        });
+    }
+}
+
+/// <summary>
+/// Plans from <c>ContextIndex:Embeddings</c> alone (no management database; the CLI, tools and tests that create a provider directly):
+/// the automatic choice with the configured acceleration and adapter.
+/// </summary>
+public sealed class ConfiguredEmbeddingDevicePlanner(EmbeddingOptions options) : IEmbeddingDevicePlanner
+{
+    private readonly Lazy<EmbeddingHardwareEnvironment> environment = new(() =>
+    {
+        var unsupported = options.Acceleration == EmbeddingAcceleration.Cpu ? null : EmbeddingHardwareProbe.GpuUnsupported();
+        var gpus = unsupported is null && options.Acceleration != EmbeddingAcceleration.Cpu ? EmbeddingHardwareResolver.Match(DxgiAdapters.Enumerate(), []) : [];
+        return EmbeddingHardwareProbe.Environment(options, unsupported, gpus);
+    });
+
+    public long Version => 0;
+
+    public ValueTask<EmbeddingDevicePlan> PlanAsync(EmbeddingProfile profile, CancellationToken cancellationToken) =>
+        ValueTask.FromResult(EmbeddingHardwareResolver.Resolve(environment.Value, new EmbeddingHardwareSettings(), profile.Id, profile.Model));
+}
+
+/// <summary>Where a loaded local model runs now (null fields before it is loaded).</summary>
+public sealed record EmbeddingExecution
+{
+    public bool Loaded { get; init; }
+    public bool OnGpu { get; init; }
+    /// <summary>DirectML's adapter index when on the GPU.</summary>
+    public int? AdapterIndex { get; init; }
+    public string? DeviceName { get; init; }
+    public int Threads { get; init; }
+    /// <summary><see cref="EmbeddingHardwareReasons"/> when the model runs on the CPU (or not on the chosen GPU).</summary>
+    public string? Reason { get; init; }
+    /// <summary>Technical detail of a failure (English, from ONNX Runtime).</summary>
+    public string? Detail { get; init; }
+    /// <summary>"CPU (12 threads)", "DirectML (GPU 1: …)", with the reason of a fallback; English, as in the log.</summary>
+    public string Status { get; init; } = "not loaded";
+}
+
+/// <summary>One embedding profile on the hardware page.</summary>
+public sealed record EmbeddingProfileHardware
+{
+    public required string ProfileId { get; init; }
+    public required string DisplayName { get; init; }
+    public string Provider { get; init; } = "";
+    public string Model { get; init; } = "";
+    /// <summary>The built-in ONNX provider runs on this machine; other providers run on their server, whose hardware is chosen there.</summary>
+    public bool Local { get; init; }
+    public bool Enabled { get; init; }
+    public bool IsDefault { get; init; }
+    public string? Endpoint { get; init; }
+    /// <summary>The profile's own choice; null: it follows the default.</summary>
+    public string? Device { get; init; }
+    public string? DeviceName { get; init; }
+    /// <summary>Where the model is to run (local profiles).</summary>
+    public EmbeddingDevicePlan? Plan { get; init; }
+    /// <summary>Where it runs now (a loaded local model), else null.</summary>
+    public EmbeddingExecution? Running { get; init; }
+    /// <summary>The options of the profile's own choice (besides following the default), each enabled only where it can work.</summary>
+    public IReadOnlyList<EmbeddingDeviceOption> Options { get; init; } = [];
+}
+
+/// <summary>Where a catalog model can run on this machine (also before it is downloaded): its sizes and every device option.</summary>
+public sealed record EmbeddingModelCompatibility
+{
+    public required string ModelId { get; init; }
+    public bool Installed { get; init; }
+    public long DownloadBytes { get; init; }
+    /// <summary>Estimated memory on the CPU (the session takes about twice the model's files).</summary>
+    public long CpuMemoryBytes { get; init; }
+    /// <summary>Estimated GPU memory (<see cref="EmbeddingHardwareResolver.GpuMemoryNeeded"/>).</summary>
+    public long GpuMemoryBytes { get; init; }
+    /// <summary>The catalog marks the model for the GPU (fp16).</summary>
+    public bool GpuRecommended { get; init; }
+    /// <summary>Where the model runs with the current default.</summary>
+    public required EmbeddingDevicePlan WithDefault { get; init; }
+    public IReadOnlyList<EmbeddingDeviceOption> Options { get; init; } = [];
+}
+
+/// <summary>The hardware of the local embedding models: what this build and machine offer, the default and every profile's placement.</summary>
+public sealed record EmbeddingHardwareOverview
+{
+    public string Default { get; init; } = EmbeddingDeviceChoices.Auto;
+    public string? DefaultDeviceName { get; init; }
+    /// <summary>A GPU can be chosen now.</summary>
+    public bool GpuSelectable { get; init; }
+    /// <summary>
+    /// Why no GPU can be chosen: <see cref="EmbeddingHardwareReasons.UnsupportedOs"/>, <see cref="EmbeddingHardwareReasons.NoDirectMl"/>,
+    /// <see cref="EmbeddingHardwareReasons.ConfigurationCpu"/> or <see cref="EmbeddingHardwareReasons.NoDevice"/>; null when one can.
+    /// </summary>
+    public string? GpuUnavailableReason { get; init; }
+    /// <summary>This build contains the DirectML execution provider.</summary>
+    public bool DirectMlBuild { get; init; }
+    /// <summary><c>ContextIndex:Embeddings:Acceleration</c> (Auto, Cpu, DirectML).</summary>
+    public string Configured { get; init; } = nameof(EmbeddingAcceleration.Auto);
+    public int? ConfiguredAdapter { get; init; }
+    public int CpuThreads { get; init; }
+    public IReadOnlyList<EmbeddingGpu> Gpus { get; init; } = [];
+    /// <summary>The GPU the automatic choice uses, when a GPU can be chosen.</summary>
+    public string? AutomaticGpu { get; init; }
+    public IReadOnlyList<EmbeddingProfileHardware> Profiles { get; init; } = [];
+    /// <summary>The options of the default (GPU options enabled when a GPU can be chosen; models that cannot use it run on the CPU).</summary>
+    public IReadOnlyList<EmbeddingDeviceOption> DefaultOptions { get; init; } = [];
+    /// <summary>Every catalog model: where it can run here, installed or not.</summary>
+    public IReadOnlyList<EmbeddingModelCompatibility> Catalog { get; init; } = [];
+}
+
+/// <summary>When a hardware change takes effect.</summary>
+public static class EmbeddingHardwareApplies
+{
+    /// <summary>Nothing changed.</summary>
+    public const string Unchanged = "unchanged";
+    /// <summary>No affected model is loaded: the next use loads it on the new hardware.</summary>
+    public const string NextUse = "next-use";
+    /// <summary>A loaded model moves: it is reloaded at its next embedding call (a running indexing run continues on the new hardware).</summary>
+    public const string Reload = "reload";
+}
+
+/// <summary>The result of a hardware change.</summary>
+public sealed record EmbeddingHardwareChangeResult
+{
+    public string? Device { get; init; }
+    public string? DeviceName { get; init; }
+    public bool Changed { get; init; }
+    /// <summary><see cref="EmbeddingHardwareApplies"/>.</summary>
+    public string Applies { get; init; } = EmbeddingHardwareApplies.Unchanged;
+}
+
+/// <summary>A device choice in a request: "auto", "cpu", "gpu:&lt;stable id&gt;" or (a profile) null to follow the default.</summary>
+public sealed record SetEmbeddingDeviceRequest(string? Device);
+
+/// <summary>
+/// The administrators' view and changes of the embedding hardware (the "Hardware" tab of Administration › Embedding models and
+/// <c>/api/v1/admin/embedding-hardware</c>). Changes are validated against what the build and machine offer and audited
+/// (<c>embedding-hardware.default-changed</c>, <c>embedding-hardware.profile-changed</c>); they apply without a restart.
+/// </summary>
+public sealed class EmbeddingHardwareService(
+    EmbeddingHardwareStore store, EmbeddingHardwareProbe probe, IEmbeddingProfileStore profiles, EmbeddingService embeddings, IAuditLog audit,
+    ModelDownloadService downloads)
+{
+    public async Task<EmbeddingHardwareOverview> GetOverviewAsync(AccessScope scope, bool refresh, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        var environment = await probe.GetAsync(refresh, cancellationToken);
+        var settings = await store.GetAsync(cancellationToken);
+        var rows = new List<EmbeddingProfileHardware>();
+        foreach (var profile in await profiles.ListAsync(cancellationToken))
+        {
+            var local = IsLocal(profile);
+            var own = local && settings.Profiles.TryGetValue(profile.Id, out var setting) ? setting : null;
+            var running = local && MeteredEmbeddingProvider.Unwrap(embeddings.Cached(profile.Id)) is OnnxEmbeddingProvider provider && provider.Execution.Loaded
+                ? provider.Execution : null;
+            rows.Add(new EmbeddingProfileHardware
+            {
+                ProfileId = profile.Id, DisplayName = profile.DisplayName, Provider = profile.Provider, Model = profile.Model, Local = local,
+                Enabled = profile.Enabled, IsDefault = profile.IsDefault, Endpoint = local ? null : profile.Endpoint,
+                Device = own?.Device, DeviceName = own?.DeviceName,
+                Plan = local ? EmbeddingHardwareResolver.Resolve(environment, settings, profile.Id, profile.Model) : null, Running = running,
+                Options = local ? EmbeddingHardwareResolver.Options(environment, profile.Model) : [],
+            });
+        }
+        var catalog = ModelCatalog.Models.Select(model => new EmbeddingModelCompatibility
+        {
+            ModelId = model.Id, Installed = Installed(model.Id), DownloadBytes = model.TotalBytes, CpuMemoryBytes = 2 * model.TotalBytes,
+            GpuMemoryBytes = EmbeddingHardwareResolver.GpuMemoryNeeded(model.TotalBytes), GpuRecommended = model.PreferGpu,
+            WithDefault = EmbeddingHardwareResolver.Resolve(environment, settings.Default, EmbeddingDeviceSource.Default, model.Id),
+            Options = EmbeddingHardwareResolver.Options(environment, model.Id),
+        }).ToList();
+        return new EmbeddingHardwareOverview
+        {
+            Default = settings.Default, DefaultDeviceName = settings.DefaultDeviceName, GpuSelectable = environment.GpuSelectable,
+            GpuUnavailableReason = UnavailableReason(environment), DirectMlBuild = EmbeddingHardwareProbe.DirectMlBuild,
+            Configured = environment.Configured.ToString(), ConfiguredAdapter = environment.ConfiguredAdapter, CpuThreads = environment.CpuThreads,
+            Gpus = environment.Gpus, AutomaticGpu = environment.GpuSelectable ? environment.AutomaticGpu?.Name : null, Profiles = rows,
+            DefaultOptions = EmbeddingHardwareResolver.Options(environment, null), Catalog = catalog,
+        };
+    }
+
+    private bool Installed(string modelId)
+    {
+        try { return downloads.GetState(modelId).Installed; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>Sets the default of all local embedding models ("auto", "cpu" or "gpu:&lt;id&gt;").</summary>
+    public async Task<EmbeddingHardwareChangeResult> SetDefaultAsync(AccessScope scope, string? device, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        var choice = EmbeddingDeviceChoices.Normalize(device) ?? throw Invalid("device", ServiceMessages.EmbeddingDeviceInvalid);
+        var settings = await store.GetAsync(cancellationToken);
+        var name = await ValidateAsync(choice, null, settings.Default, settings.DefaultDeviceName, "device", cancellationToken);
+        var (previous, saved) = await store.UpdateAsync(current => current with { Default = choice, DefaultDeviceName = name }, scope.DisplayName, cancellationToken);
+        var changed = previous.Default != saved.Default;
+        if (changed)
+        {
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-hardware.default-changed", Target = "embeddings",
+                Details = $"{Describe(previous.Default, previous.DefaultDeviceName)} → {Describe(saved.Default, saved.DefaultDeviceName)}",
+            }, cancellationToken);
+        }
+        return new EmbeddingHardwareChangeResult
+        {
+            Device = saved.Default, DeviceName = saved.DefaultDeviceName, Changed = changed,
+            Applies = !changed ? EmbeddingHardwareApplies.Unchanged : await AppliesAsync(previous, saved, null, cancellationToken),
+        };
+    }
+
+    /// <summary>Sets one local profile's own choice; null follows the default.</summary>
+    public async Task<EmbeddingHardwareChangeResult> SetProfileAsync(AccessScope scope, string profileId, string? device, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        var profile = await profiles.GetAsync(profileId, cancellationToken)
+                      ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectEmbeddingProfileUnknown, profileId));
+        if (!IsLocal(profile)) throw Invalid("profileId", ServiceMessages.EmbeddingDeviceNotLocal);
+        var choice = EmbeddingDeviceChoices.Normalize(device);
+        var settings = await store.GetAsync(cancellationToken);
+        var stored = settings.Profiles.GetValueOrDefault(profile.Id);
+        string? name = null;
+        if (choice is not null) name = await ValidateAsync(choice, profile.Model, stored?.Device, stored?.DeviceName, "device", cancellationToken);
+        var (previous, saved) = await store.UpdateAsync(current =>
+        {
+            var own = new Dictionary<string, EmbeddingDeviceSetting>(current.Profiles, StringComparer.Ordinal);
+            if (choice is null) own.Remove(profile.Id);
+            else own[profile.Id] = new EmbeddingDeviceSetting { Device = choice, DeviceName = name };
+            return current with { Profiles = own };
+        }, scope.DisplayName, cancellationToken);
+        var before = previous.Profiles.GetValueOrDefault(profile.Id);
+        var after = saved.Profiles.GetValueOrDefault(profile.Id);
+        var changed = before?.Device != after?.Device;
+        if (changed)
+        {
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-hardware.profile-changed", Target = profile.Id,
+                Details = $"{Describe(before?.Device, before?.DeviceName)} → {Describe(after?.Device, after?.DeviceName)}",
+            }, cancellationToken);
+        }
+        return new EmbeddingHardwareChangeResult
+        {
+            Device = after?.Device, DeviceName = after?.DeviceName, Changed = changed,
+            Applies = !changed ? EmbeddingHardwareApplies.Unchanged : await AppliesAsync(previous, saved, profile.Id, cancellationToken),
+        };
+    }
+
+    /// <summary>Forgets the own choice of a deleted profile (a new profile with the same id starts with the default).</summary>
+    public async Task ForgetProfileAsync(string profileId, string actor, CancellationToken cancellationToken)
+    {
+        if ((await store.GetAsync(cancellationToken)).For(profileId) is null) return;
+        await store.UpdateAsync(current => current with
+        {
+            Profiles = current.Profiles.Where(p => p.Key != profileId).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
+        }, actor, cancellationToken);
+    }
+
+    /// <summary>Whether a loaded model moves to other hardware (it is then reloaded at its next call) or the change waits for the next use.</summary>
+    private async Task<string> AppliesAsync(EmbeddingHardwareSettings previous, EmbeddingHardwareSettings saved, string? onlyProfile, CancellationToken cancellationToken)
+    {
+        var environment = await probe.GetAsync(false, cancellationToken);
+        foreach (var profile in await profiles.ListAsync(cancellationToken))
+        {
+            if (!IsLocal(profile) || (onlyProfile is not null && profile.Id != onlyProfile)) continue;
+            if (MeteredEmbeddingProvider.Unwrap(embeddings.Cached(profile.Id)) is not OnnxEmbeddingProvider { Execution.Loaded: true }) continue;
+            var before = EmbeddingHardwareResolver.Resolve(environment, previous, profile.Id, profile.Model).PlacementKey;
+            var after = EmbeddingHardwareResolver.Resolve(environment, saved, profile.Id, profile.Model).PlacementKey;
+            if (before != after) return EmbeddingHardwareApplies.Reload;
+        }
+        return EmbeddingHardwareApplies.NextUse;
+    }
+
+    /// <summary>
+    /// Checks a choice against the build, the configuration, the detected GPUs and (for a profile) the model: only options that can work
+    /// are accepted. Returns the GPU's name for a GPU choice.
+    /// </summary>
+    private async Task<string?> ValidateAsync(string choice, string? model, string? stored, string? storedName, string field, CancellationToken cancellationToken)
+    {
+        if (!EmbeddingDeviceChoices.IsValid(choice)) throw Invalid(field, ServiceMessages.EmbeddingDeviceInvalid);
+        if (EmbeddingDeviceChoices.DeviceIdOf(choice) is not { } id) return null;
+        var environment = await probe.GetAsync(false, cancellationToken);
+        if (environment.Gpus.FirstOrDefault(g => g.StableId == id) is { } gpu)
+        {
+            if (!environment.GpuSelectable) throw Invalid(field, ServiceMessages.Format(ServiceMessages.EmbeddingGpuUnavailable, EmbeddingHardwareReasons.Describe(UnavailableReason(environment))));
+            if (EmbeddingHardwareResolver.Options(environment, model).FirstOrDefault(o => o.Choice == choice) is { Enabled: false, Reason: { } reason })
+                throw Invalid(field, ServiceMessages.Format(ServiceMessages.EmbeddingGpuUnavailable, EmbeddingHardwareReasons.Describe(reason)));
+            return gpu.Name;
+        }
+        // A chosen GPU that is missing now (removed, not detected) may stay chosen; it cannot be chosen anew.
+        if (choice == stored) return storedName;
+        if (!environment.GpuSelectable) throw Invalid(field, ServiceMessages.Format(ServiceMessages.EmbeddingGpuUnavailable, EmbeddingHardwareReasons.Describe(UnavailableReason(environment))));
+        throw Invalid(field, ServiceMessages.Format(ServiceMessages.EmbeddingDeviceNotDetected, id));
+    }
+
+    private static string? UnavailableReason(EmbeddingHardwareEnvironment environment) =>
+        environment.GpuUnsupported ?? (environment.Configured == EmbeddingAcceleration.Cpu ? EmbeddingHardwareReasons.ConfigurationCpu
+            : environment.Gpus.Count == 0 ? EmbeddingHardwareReasons.NoDevice : null);
+
+    private static bool IsLocal(EmbeddingProfile profile) => string.Equals(profile.Provider, "onnx", StringComparison.OrdinalIgnoreCase);
+
+    private static string Describe(string? choice, string? name) => choice switch
+    {
+        null => "default",
+        _ when EmbeddingDeviceChoices.DeviceIdOf(choice) is not null && name is { Length: > 0 } => $"{choice} ({name})",
+        _ => choice,
+    };
+
+    private static void RequireAdministrator(AccessScope scope)
+    {
+        if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.EmbeddingHardwareAdminOnly);
+    }
+
+    private static ValidationException Invalid(string field, string message) =>
+        new(new Dictionary<string, string[]>(StringComparer.Ordinal) { [field] = [message] });
+}

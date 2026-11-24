@@ -64,6 +64,7 @@ public sealed class OnnxAccelerationTests
         Assert.Equal(EmbeddingAcceleration.Cpu, options.Embeddings.Acceleration);
         Assert.Equal(1, options.Embeddings.DeviceId);
         Assert.Equal(EmbeddingAcceleration.Auto, new ContextIndexOptions().Embeddings.Acceleration);
+        Assert.Null(new ContextIndexOptions().Embeddings.DeviceId);
     }
 
     /// <summary>Requesting DirectML never breaks embedding: without it the provider runs on the CPU and says why.</summary>
@@ -104,6 +105,142 @@ public sealed class OnnxAccelerationTests
         var query = await gpu.EmbedAsync(["which tables does the order service write to"], EmbeddingPurpose.Query, Ct);
         var queryCpu = await cpu.EmbedAsync(["which tables does the order service write to"], EmbeddingPurpose.Query, Ct);
         Assert.True(TensorPrimitives.CosineSimilarity(query[0], queryCpu[0]) > 0.999f);
+    }
+
+    /// <summary>
+    /// A changed placement applies without a restart: the next call loads the model on the new hardware, an unchanged placement is not
+    /// reloaded, and a GPU that cannot be used ends on the CPU with the reason. Runs everywhere with CONTEXTINDEX_TEST_MODEL_DIR.
+    /// </summary>
+    [Fact]
+    public async Task A_changed_placement_reloads_the_model_at_the_next_call()
+    {
+        var dir = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODEL_DIR");
+        Assert.SkipWhen(dir is null || !File.Exists(Path.Combine(dir, "model.onnx")), "Set CONTEXTINDEX_TEST_MODEL_DIR to a folder with model.onnx and tokenizer.json.");
+        var planner = new SwitchingPlanner();
+        using var provider = Provider(dir!, EmbeddingAcceleration.Auto, planner);
+        var first = await provider.EmbedAsync(["Bestellungen werden nachts archiviert."], EmbeddingPurpose.Query, Ct);
+        var cpu = provider.Execution;
+        Assert.False(cpu.OnGpu);
+        Assert.Equal(EmbeddingHardwareReasons.ChosenCpu, cpu.Reason);
+
+        planner.Set(planner.Plan with { Reason = EmbeddingHardwareReasons.ChosenCpu });
+        await provider.EmbedAsync(["Orders"], EmbeddingPurpose.Query, Ct);
+        Assert.Same(cpu, provider.Execution);
+
+        // A GPU adapter that does not exist (or a build without DirectML): loaded again, on the CPU with the reason.
+        var missing = new EmbeddingGpu { StableId = "uuid:ff", Name = "Missing GPU", AdapterIndex = 63 };
+        planner.Set(new EmbeddingDevicePlan { Choice = "gpu:uuid:ff", Gpu = missing });
+        var second = await provider.EmbedAsync(["Bestellungen werden nachts archiviert."], EmbeddingPurpose.Query, Ct);
+        Assert.NotSame(cpu, provider.Execution);
+        Assert.False(provider.UsesGpu);
+        Assert.Equal(EmbeddingHardwareReasons.LoadFailed, provider.Execution.Reason);
+        Assert.Contains("GPU unavailable", provider.ExecutionStatus, StringComparison.Ordinal);
+        Assert.True(TensorPrimitives.CosineSimilarity(first[0], second[0]) > 0.9999f);
+    }
+
+    /// <summary>Concurrent calls keep running while the placement changes; the old sessions are disposed after them.</summary>
+    [Fact]
+    public async Task Calls_running_during_a_placement_change_complete()
+    {
+        var dir = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODEL_DIR");
+        Assert.SkipWhen(dir is null || !File.Exists(Path.Combine(dir, "model.onnx")), "Set CONTEXTINDEX_TEST_MODEL_DIR to a folder with model.onnx and tokenizer.json.");
+        var planner = new SwitchingPlanner();
+        using var provider = Provider(dir!, EmbeddingAcceleration.Auto, planner);
+        var passages = OnnxEmbeddingEquivalenceTests.Passages();
+        var calls = Enumerable.Range(0, 6).Select(i => Task.Run(async () =>
+        {
+            if (i == 3) planner.Set(new EmbeddingDevicePlan { Choice = "gpu:uuid:ff", Gpu = new EmbeddingGpu { StableId = "uuid:ff", Name = "Missing GPU", AdapterIndex = 63 } });
+            return await provider.EmbedAsync(passages, EmbeddingPurpose.Passage, Ct);
+        }, Ct)).ToList();
+        foreach (var vectors in await Task.WhenAll(calls))
+            Assert.All(vectors, v => Assert.InRange(TensorPrimitives.Norm(v), 0.999f, 1.001f));
+    }
+
+    /// <summary>
+    /// Every GPU of this machine can be chosen by its DirectML adapter index and the model then runs there (needs the fp16 model in
+    /// CONTEXTINDEX_TEST_FP16_MODEL_DIR and a DirectML build).
+    /// </summary>
+    [Fact]
+    public async Task Each_detected_gpu_runs_the_model_on_its_own_adapter()
+    {
+        var dir = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_FP16_MODEL_DIR");
+        Assert.SkipWhen(dir is null || !File.Exists(Path.Combine(dir, "model.onnx")), "Set CONTEXTINDEX_TEST_FP16_MODEL_DIR to a folder with the fp16 model.");
+        Assert.SkipUnless(OperatingSystem.IsWindows() && DirectMLBuild, "Needs a Windows build with DirectML.");
+        var gpus = EmbeddingHardwareResolver.Match(DxgiAdapters.Enumerate(), []);
+        Assert.SkipWhen(gpus.Count == 0, "No GPU adapter.");
+        foreach (var gpu in gpus)
+        {
+            var planner = new SwitchingPlanner();
+            planner.Set(new EmbeddingDevicePlan { Choice = EmbeddingDeviceChoices.Gpu(gpu), Gpu = gpu });
+            using var provider = Provider(dir!, EmbeddingAcceleration.Auto, planner);
+            await provider.EmbedAsync(["which tables does the order service write to"], EmbeddingPurpose.Query, Ct);
+            TestContext.Current.TestOutputHelper?.WriteLine($"{gpu.AdapterIndex} {gpu.Name}: {provider.ExecutionStatus}");
+            Assert.True(provider.UsesGpu, provider.ExecutionStatus);
+            Assert.Equal(gpu.AdapterIndex, provider.Execution.AdapterIndex);
+            Assert.Contains(gpu.Name, provider.ExecutionStatus, StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>
+    /// Measures passage throughput of the installed catalog models on the CPU and on every GPU (chunks of the repository's docs, 1,000
+    /// characters each). Opt-in: CONTEXTINDEX_TEST_MEASURE_HARDWARE=1 and CONTEXTINDEX_TEST_MODELS_ROOT (the data directory's models folder).
+    /// Run it once with the CPU build and once with -p:ContextIndexDirectML=true to compare the ONNX Runtime builds.
+    /// </summary>
+    [Fact]
+    public async Task Measure_cpu_and_gpu_throughput()
+    {
+        var root = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODELS_ROOT");
+        Assert.SkipUnless(Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MEASURE_HARDWARE") == "1" && root is not null,
+            "Set CONTEXTINDEX_TEST_MEASURE_HARDWARE=1 and CONTEXTINDEX_TEST_MODELS_ROOT to measure.");
+        var docs = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "docs");
+        var text = string.Join(Environment.NewLine, Directory.GetFiles(docs, "*.md").Order(StringComparer.Ordinal).Select(File.ReadAllText));
+        var chunks = Enumerable.Range(0, Math.Min(1500, text.Length / 1000)).Select(i => text.Substring(i * 1000, 1000)).ToList();
+        var build = DirectMLBuild ? "DirectML build (ONNX Runtime " + typeof(OrtEnv).Assembly.GetName().Version + ")" : "CPU build (ONNX Runtime " + typeof(OrtEnv).Assembly.GetName().Version + ")";
+        var gpus = DirectMLBuild ? EmbeddingHardwareResolver.Match(DxgiAdapters.Enumerate(), []) : [];
+        foreach (var id in new[] { ModelCatalog.DefaultModelId, ModelCatalog.Fp16ModelId })
+        {
+            if (!File.Exists(Path.Combine(root!, ModelCatalog.SafeDirectoryName(id), "model.onnx"))) continue;
+            var placements = new List<EmbeddingDevicePlan> { new() { Choice = EmbeddingDeviceChoices.Cpu } };
+            placements.AddRange(gpus.Select(g => new EmbeddingDevicePlan { Choice = EmbeddingDeviceChoices.Gpu(g), Gpu = g }));
+            foreach (var placement in placements)
+            {
+                var planner = new SwitchingPlanner();
+                planner.Set(placement);
+                using var provider = new OnnxEmbeddingProvider(ModelCatalog.CreateProfile(ModelCatalog.Find(id)!, "measure", id), root!,
+                    OnnxEmbeddingProvider.DefaultParallelism, new EmbeddingOptions(), planner: planner);
+                await provider.EmbedAsync(chunks.Take(32).ToList(), EmbeddingPurpose.Passage, Ct);
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                for (var i = 0; i < chunks.Count; i += provider.PreferredBatchSize)
+                    await provider.EmbedAsync(chunks.Skip(i).Take(provider.PreferredBatchSize).ToList(), EmbeddingPurpose.Passage, Ct);
+                var line = $"{build}: {id} on {provider.ExecutionStatus}: {chunks.Count / watch.Elapsed.TotalSeconds:n1} chunks/s ({chunks.Count} chunks, {watch.Elapsed.TotalSeconds:n1} s)";
+                TestContext.Current.SendDiagnosticMessage(line);
+                await File.AppendAllLinesAsync(Path.Combine(Path.GetTempPath(), "contextindex-hardware-throughput.txt"), [line], Ct);
+            }
+        }
+    }
+
+    /// <summary>A planner whose plan the test changes (a new version each time).</summary>
+    private sealed class SwitchingPlanner : IEmbeddingDevicePlanner
+    {
+        private long version;
+        public EmbeddingDevicePlan Plan { get; private set; } = new() { Choice = EmbeddingDeviceChoices.Cpu, Reason = EmbeddingHardwareReasons.ChosenCpu };
+        public long Version => Interlocked.Read(ref version);
+
+        public void Set(EmbeddingDevicePlan plan)
+        {
+            Plan = plan;
+            Interlocked.Increment(ref version);
+        }
+
+        public ValueTask<EmbeddingDevicePlan> PlanAsync(EmbeddingProfile profile, CancellationToken cancellationToken) => ValueTask.FromResult(Plan);
+    }
+
+    private static OnnxEmbeddingProvider Provider(string dir, EmbeddingAcceleration acceleration, IEmbeddingDevicePlanner planner)
+    {
+        var profile = ModelCatalog.CreateDefaultProfile();
+        profile.Model = Path.GetFileName(dir);
+        return new OnnxEmbeddingProvider(profile, Path.GetDirectoryName(dir)!, OnnxEmbeddingProvider.DefaultParallelism,
+            new EmbeddingOptions { Acceleration = acceleration }, planner: planner);
     }
 
     private static OnnxEmbeddingProvider Provider(string dir, EmbeddingAcceleration acceleration)
