@@ -18,6 +18,14 @@ public sealed class GitProjectTests(SeededServerFixture fixture, PlaywrightFixtu
 {
     private static readonly bool GitAvailable = Probe();
 
+    /// <summary>
+    /// How long the page may take to show the Git information. Inspecting a folder starts 11 Git processes in three waves (repository, branch
+    /// and commit; worktrees, branches, remotes and the uncommitted files), most of them bounded by 20 s per command, and two folders are
+    /// inspected at once. On the loaded two-core Windows CI runner a process start takes seconds: 15 s (the default for a DOM change) ended
+    /// while both folders still showed "Loading…". The waits for Git information get three waves of 20 s instead.
+    /// </summary>
+    private static readonly LocatorAssertionsToBeVisibleOptions GitShown = new() { Timeout = 60_000 };
+
     private (string Main, string Feature) CreateRepository(string name)
     {
         var root = Path.Combine(Server.Root, "git-" + name);
@@ -42,11 +50,11 @@ public sealed class GitProjectTests(SeededServerFixture fixture, PlaywrightFixtu
         await GotoAsync("/projects/git-warn");
 
         var mainFolder = Folder("main");
+        await Expect(mainFolder.GetByText("1 uncommitted file")).ToBeVisibleAsync(GitShown);
         await Expect(mainFolder.GetByText("main", new() { Exact = true }).First).ToBeVisibleAsync();
-        await Expect(mainFolder.GetByText("1 uncommitted file")).ToBeVisibleAsync();
         await Expect(mainFolder.GetByRole(AriaRole.Columnheader, new() { Name = "Worktree" })).ToBeVisibleAsync();
         var featureFolder = Folder("feat");
-        await Expect(featureFolder.GetByText("linked worktree")).ToBeVisibleAsync();
+        await Expect(featureFolder.GetByText("linked worktree")).ToBeVisibleAsync(GitShown);
         await Expect(featureFolder.GetByText("feature", new() { Exact = true }).First).ToBeVisibleAsync();
 
         var alert = Page.GetByTestId("worktree-mixing");
@@ -72,15 +80,20 @@ public sealed class GitProjectTests(SeededServerFixture fixture, PlaywrightFixtu
             await added.GetByLabel("Absolute path").FillAsync(feature);
             await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
 
-            await Expect(added.GetByText("this server blocks mixing them in one project", new() { Exact = false })).ToBeVisibleAsync();
+            // Saving checks both folders with Git as well (the policy needs their repositories and branches).
+            await Expect(added.GetByText("this server blocks mixing them in one project", new() { Exact = false })).ToBeVisibleAsync(GitShown);
             await Expect(added.GetByText("Put each worktree/branch into its own project", new() { Exact = false })).ToBeVisibleAsync();
             await ExpectSnackbarAsync("Please correct the highlighted fields.");
             var stored = await Server.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetAsync(AppServer.AdminScope, "git-block"));
             Assert.Single(stored!.Folders);
 
             // The project page explains the block as an error once the Git information is loaded.
-            await Page.GetByRole(AriaRole.Button, new() { Name = "Refresh Git info" }).ClickAsync();
+            // The button is disabled while the Git information of the page load is still loading.
+            var refresh = Page.GetByRole(AriaRole.Button, new() { Name = "Refresh Git info" });
+            await Expect(refresh).ToBeEnabledAsync(new() { Timeout = GitShown.Timeout });
+            await refresh.ClickAsync();
             var alert = Page.GetByTestId("worktree-mixing");
+            await Expect(alert).ToBeVisibleAsync(GitShown);
             await Expect(alert).ToContainTextAsync("This server blocks mixing them in one project");
             await Expect(alert).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("ci-callout-error"));
             await AssertHealthyAsync();
