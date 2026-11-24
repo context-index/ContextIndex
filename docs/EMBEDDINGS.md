@@ -173,6 +173,77 @@ of the new model; queued runs absorb repeated requests and the indexing concurre
 immediately: the daily maintenance removes vectors whose model no profile uses. The HTTP API offers the same
 (`/api/v1/admin/project-embeddings`, see [API.md](API.md)).
 
+## Models from Hugging Face
+
+Beyond the catalog, Administration → Embedding models → **Embedding models from Hugging Face** finds embedding models on Hugging Face
+that the built-in provider can run, checks them on this server and installs them like catalog models. Nothing is contacted until
+an administrator presses *Search* or opens a repository.
+
+**Search.** Two requests to the public Hub API (no token needed): repositories with an ONNX export of the pipelines
+`feature-extraction` and `sentence-similarity`, merged. Filters: language (by the Hub), multilingual (tagged or at least five
+languages), permissive license (Apache-2.0, MIT, BSD, …), largest estimated file (parameters × bytes per weight of the precision;
+models of unknown size stay in the list), precision (int8, fp32, fp16, 4-bit). Sort by downloads, likes or last update. A result shows
+license, gating, languages, popularity, `sentence-transformers` files and the ONNX exports by precision; a repository without
+`tokenizer.json` is marked already in the list.
+
+**Check.** *Check compatibility* pins the repository to its current commit and reads, without downloading the weights:
+
+| What | Where it comes from |
+|---|---|
+| Files, sizes, checksums | the Hub's file list at the commit: SHA-256 of LFS files, the git blob SHA-1 of small files |
+| Pooling, modules (Dense, Normalize), vector size, maximum sequence length, query/passage prompts | `modules.json`, `1_Pooling/config.json`, `sentence_bert_config.json`, `config_sentence_transformers.json`; ONNX conversions without them (transformers.js, onnx-community) use their **base model's** files, and the check names that source |
+| Vector size and length when no sentence-transformers file declares them | `config.json` (`hidden_size`, `max_position_embeddings`, minus the two padding positions of RoBERTa-style models), `tokenizer_config.json` |
+| Tokenizer type | the beginning of `tokenizer.json` (one range request; the model section precedes the vocabulary), else the tokenizer class in `tokenizer_config.json` |
+| Inputs, outputs, operator sets, external weight files | the ONNX graph: files up to 24 MB are read completely; larger ones from their first 64 KB and last 1 MB (two range requests: the graph's position is in the header, the operator sets follow the graph, the inputs and outputs follow the weights) |
+
+The recommended file follows this CPU: an int8 export (the generic one, else one quantized for an instruction set the CPU has:
+AVX-512 VNNI, AVX-512, AVX2, ARM64), then fp32, then the others. Every check says what it found and where:
+
+| Blocks the download | Not known yet (the trial inference decides) | Warned |
+|---|---|---|
+| inputs other than `input_ids`, `attention_mask`, `token_type_ids`, `position_ids` (and a decoder's key/value cache); no `input_ids` | inputs, outputs or operator sets that could not be read; an old export (IR < 4) that lists its weights as inputs | an operator set newer than the verified 23 |
+| no `last_hidden_state`, `token_embeddings` or `sentence_embedding` output | the tokenizer type | the tokenizer type only from `tokenizer_config.json` |
+| operator domains that need ONNX Runtime extensions | the vector size | no pooling configuration: mean pooling assumed |
+| a tokenizer other than Unigram, BPE or WordPiece; no `tokenizer.json` | | no maximum length: 512 tokens assumed |
+| pooling other than mean, CLS or last token (max, weighted mean, mean of square roots) | | prompts guessed from the model family (E5, BGE English v1.5, Nomic, Arctic, mxbai) |
+| a Dense projection after the pooling that the ONNX graph does not contain | | a Dense projection before the graph was read |
+| weight files the graph names that are not next to it; a file without checksum; a gated repository without access | | Optimum O4 (fp16 GPU fusions); an int8 export for an instruction set this CPU lacks; ARM64 exports on x64 |
+| download limit (`ContextIndex:Chat:MaxDownloadBytes`), free disk space, memory while embedding (weights + activations of the parallel workers) | | memory above 60 % of what is available; a license that is not standard permissive |
+
+Facts are shown as well: normalization (ContextIndex L2-normalizes every vector; for cosine ranking this changes nothing), where the
+file runs best (int8 on the CPU; fp16 and q4f16 on the GPU, DirectML on Windows), the license.
+
+**Download.** An incompatible file cannot be downloaded (UI and API refuse it with the reasons). A license that is not a standard
+permissive one must be accepted (audited `model.hf-license-accepted`). The ONNX file, its external weights and `tokenizer.json` are
+downloaded from the pinned commit with the same transport rules as other model downloads: HTTPS to the allowed download hosts
+(`ContextIndex:Chat:AllowedDownloadHosts`, default Hugging Face and its CDN), public addresses only, redirects checked hop by hop, the
+Hugging Face access token (stored for gated repositories under Local AI models › Access tokens) only to huggingface.co; with
+`ContextIndex:Models:DownloadBaseUrl` the files come from that mirror and every hop must stay on it. Sizes and checksums are verified;
+*Cancel* keeps verified and partial files and *Resume* continues with a range request. The files are installed atomically into
+`<data>/models/<id>/` with `contextindex-hf.json` (repository, file, pinned commit, checksums, pooling, prompts, dimensions, license
+acceptance). A **trial inference** on the CPU (one short text) must then succeed and confirms the vector size; otherwise the model is
+removed again and the reason is shown.
+
+**Like a catalog model.** Installed models are read from their manifests at every start: *Use this model*, the profile editor and the
+projects' model choice offer them, *Verify* recomputes the SHA-256 of every file, *Delete files* removes them (audited
+`model.hf-deleted`). The model id is `hf-<name>-<precision>-<8 hex characters of SHA-256("org/name/path@commit")>` and the profile's
+revision marker is the commit, so the model key names repository, file and commit: a newer commit or another file is another model
+and switching to it re-embeds like any model change. Half-precision files are tried on the GPU with automatic acceleration, like the
+fp16 catalog model.
+
+**HTTP API** (administrators): `GET /api/v1/admin/models/huggingface/search`, `GET /api/v1/admin/models/huggingface/repository`
+(details and the check of one file), `GET/POST /api/v1/admin/models/huggingface/downloads`, `DELETE
+/api/v1/admin/models/huggingface/downloads/{id}` (cancel, `discard=true` deletes the partial files),
+`GET /api/v1/admin/models/huggingface/installed`, `DELETE /api/v1/admin/models/huggingface/installed/{id}`.
+
+**Checked against huggingface.co** (November 2026, this machine: x64 with AVX-512 VNNI): `sentence-transformers/all-MiniLM-L6-v2`
+(`onnx/model_qint8_avx512_vnni.onnx`, WordPiece, mean, 384 dimensions, 256 tokens), `Xenova/bge-small-en-v1.5`
+(`onnx/model_int8.onnx`, WordPiece, CLS pooling from the base model `BAAI/bge-small-en-v1.5`, the BGE query instruction; the repository
+declares no license, so it must be accepted) and `intfloat/multilingual-e5-small` (`onnx/model_qint8_avx512_vnni.onnx`, Unigram, mean,
+`query: ` / `passage: `) were compatible, downloaded, verified and passed the trial inference. `nomic-ai/nomic-embed-text-v1.5` and
+`jinaai/jina-embeddings-v2-small-en` check as compatible; `EIDORA/MiniLM_L6_v2_Text` is refused (no `tokenizer.json`, the ONNX output is
+`embedding`, not token states).
+
 ## Licenses
 
 ContextIndex does not ship model weights. multilingual-e5-small and BGE-M3 are MIT-licensed, Qwen3-Embedding-0.6B and Snowflake
@@ -191,9 +262,11 @@ machine unintentionally. Set the query/passage prefixes the model expects (e.g. 
 ## How the built-in provider handles the models
 
 * **Tokenizers** are read from the model's `tokenizer.json`: the SentencePiece Unigram tokenizer of the XLM-RoBERTa family
-  (multilingual-e5, BGE-M3, Arctic Embed) and a BPE tokenizer for Gemma (SentencePiece BPE with byte fallback) and Qwen (byte-level
-  BPE). Both are verified against the reference implementation (Hugging Face `tokenizers`) with golden token ids.
-* **Pooling** comes from the catalog: mean pooling (E5), first token / CLS (BGE-M3, Arctic), last token (Qwen3, the appended
+  (multilingual-e5, BGE-M3, Arctic Embed), a BPE tokenizer for Gemma (SentencePiece BPE with byte fallback) and Qwen (byte-level
+  BPE) and the WordPiece tokenizer of the BERT family (bge, MiniLM, gte, Nomic, Jina v2; BERT normalizer and pre-tokenizer, `##`
+  continuations, `[CLS]` … `[SEP]`). All are verified against the reference implementation (Hugging Face `tokenizers`) with golden
+  token ids.
+* **Pooling** comes from the catalog (models from Hugging Face: from their manifest): mean pooling (E5), first token / CLS (BGE-M3, Arctic), last token (Qwen3, the appended
   end-of-text token) or the model's own `sentence_embedding` output (EmbeddingGemma, whose dense projection is part of the ONNX
   graph); vectors are L2-normalized after an optional Matryoshka truncation. Decoder exports with a key/value cache (Qwen3) get
   position ids and empty past states; weights in external data files are loaded from the model folder.
