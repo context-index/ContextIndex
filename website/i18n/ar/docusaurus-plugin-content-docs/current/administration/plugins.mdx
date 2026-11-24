@@ -1,0 +1,610 @@
+---
+title: "المكوّنات الإضافية"
+description: "يقبل ContextIndex الإضافات التي وقّعها ContextIndex فقط. يراجع المسؤول الأذونات المطلوبة ويوافق على التثبيت أو التحديث قبل تشغيل الإضافة."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+توسّع **المكوّنات الإضافية** إمكانات ContextIndex بإضافة **محلِّلات** أخرى (لمزيد من اللغات وتنسيقات التوثيق)، و**موصلات مصادر**، و**مزوّدي
+تضمين**، وإمكانات **توزيع النماذج** لنماذج الذكاء الاصطناعي المحلية (على عدة وحدات GPU). تعمل المكوّنات الإضافية داخل ContextIndex وبأذوناته، لذا
+لا يُشغَّل أي شيء إلا عند استيفاء شرطين: **أن يسمح إعداد النشر بتحميل المكوّنات الإضافية**، و**أن يعتمد مسؤول الملفات المحددة نفسها**
+(ويرتبط الاعتماد بتجزئات SHA-256 الخاصة بها).
+
+يمكن للمسؤولين فتح صفحة المكوّنات الإضافية من الشريط الجانبي. <span class="ci-ui" data-key="Administration">الإدارة</span> **←** <span class="ci-ui" data-key="Plugins">المكوّنات الإضافية</span> (`/admin/plugins`).
+
+<span class="ci-ui" data-key="PluginsTabInstalled">المثبّتة</span> · [<span class="ci-ui" data-key="PluginsTabStore">المتجر</span>](./plugin-store) · <span class="ci-ui" data-key="PluginFeatures">الميزات</span> · <span class="ci-ui" data-key="PluginsTabSettings">الإعدادات</span>
+
+<Screenshot pending name="plugins/overview" alt="المكوّنات الإضافية" />
+
+:::warning[تستطيع المكوّنات الإضافية فعل كل ما يستطيع ContextIndex فعله]
+
+<span class="ci-ui" data-key="PluginPermissionsWarning">تعمل المكوّنات الإضافية داخل ContextIndex وبأذوناته: يمكنها قراءة كل ملف وكل سر يستطيع ContextIndex قراءته، والوصول إلى الشبكة وقاعدة البيانات. لا تعتمد إلا المكوّنات الإضافية التي راجعت مصدرها وبناءها وتثق بها.</span>
+
+:::
+
+افتح اسم المكوّن الإضافي للاطلاع على النظرة العامة والأذونات والترخيص والبيانات والتفاصيل التقنية.
+
+## متجر المكوّنات الإضافية {#plugin-store}
+
+الإدارة ← المكوّنات الإضافية ← [المتجر](./plugin-store) (`/admin/plugins/store`).
+
+## مصدر الدليل {#catalog-source}
+
+<Screenshot
+  name="plugins/catalog-source"
+  alt="مصدر الدليل: المفتاح، وعنوان الدليل، والزر حفظ"
+  pending
+/>
+
+يحدّد <span class="ci-ui" data-key="PluginCatalogSourceTitle">مصدر الدليل</span> (الإعدادات) مصدرَ
+الدليل الموقَّع الذي يعتمد عليه المتجر: المفتاح <span class="ci-ui" data-key="PluginCatalogEnable">استخدام دليل المكوّنات الإضافية</span>،
+وعنوان https للملف `index.json` (والتوقيع هو الملف `index.json.sig` بجواره)، والزرين <span class="ci-ui" data-key="Save">حفظ</span>
+و<span class="ci-ui" data-key="PluginCatalogRefresh">تحقق من الدليل</span>، ونتيجة آخر تحديث (الناشر الذي وقّعه، أو سبب تعذّر استخدامه).
+وهو معطَّل افتراضيًا، ولا يُنزَّل أي شيء ما دام معطَّلًا. ويحمّل الزر **حفظ** الدليل فورًا عند تفعيله، ويحمّل المتجر في أول زيارة له الدليلَ
+المفعَّل الذي لم يُحمَّل قط، فتظهر مكوّناته الإضافية دون نقرة أخرى، ويُعرض أي فشل هنا وفي المتجر مع سببه.
+
+ويُؤكَّد الحفظ الناجح بالرسالة <span class="ci-msg" data-key="PluginCatalogSaved">حُفظت إعدادات الدليل.</span>
+
+## تحميل المكوّنات الإضافية {#plugin-loading}
+
+<Screenshot
+  name="plugins/loading"
+  alt="تحميل المكوّنات الإضافية: الحالة، والاعتمادات عبر الإعدادات، ودليل المكوّنات الإضافية"
+  marks={[
+    {n: 1, region: 'state'},
+    {n: 2, region: 'approved-hashes'},
+    {n: 3, region: 'directory'},
+  ]}
+/>
+
+1. الحالة: <span class="ci-ui" data-key="PluginLoadingDisabled">معطَّل (ContextIndex:Plugins:Enabled = false)</span> أو <span class="ci-ui" data-key="PluginLoadingEnabled">مفعَّل للتجميعات المعتمدة</span> (الافتراضي).
+2. <span class="ci-ui">… تجزئات معتمدة عبر الإعدادات</span>: عدد تجزئات SHA-256 المدرجة في `ContextIndex:Plugins:ApprovedSha256`.
+3. <span class="ci-ui" data-key="PluginsDirectoryLabel">دليل المكوّنات الإضافية</span>: موضع البحث عن المكوّنات الإضافية، وهو `<data>/plugins` ما لم يحدد
+   `ContextIndex:Plugins:Directory` موضعًا آخر. لا تُحتسب إلا الملفات الموجودة داخله؛ ولا تُتبَع الروابط الرمزية ولا روابط الوصل.
+
+عند التعطيل: <span class="ci-ui" data-key="PluginEnableHowTo">تحميل المكوّنات الإضافية قرار يخص النشر ولا يمكن تفعيله من هنا: اضبط ContextIndex:Plugins:Enabled على true في appsettings.json أو في البيئة وأعد تشغيل ContextIndex. بعد ذلك يمكن اعتماد المكوّنات الإضافية في هذه الصفحة.</span> <span class="ci-ui" data-key="PluginEnvironmentVariable">متغير البيئة</span>: `ContextIndex__Plugins__Enabled=true`، جاهز للنسخ.
+
+:::info[لماذا لا يوجد مفتاح التفعيل في هذه الصفحة]
+
+يقبل ContextIndex الإضافات التي وقّعها ContextIndex فقط. لا يُسمح بالإضافات غير الموقّعة إلا في بيئة `Development`.
+
+:::
+
+### اعتماد مكوّن إضافي {#approving-a-plugin}
+
+<span class="ci-ui" data-key="PluginApprovalSteps">انسخ مجلد المكوّن الإضافي إلى دليل المكوّنات الإضافية، وراجعه، ثم اختر اعتماد. يرتبط الاعتماد بتجزئة SHA-256 للتجميعة ولكل ملف من ملفات التبعيات. تصبح مكوّنات المحلِّلات الإضافية نشطة فورًا؛ أما المكوّنات الإضافية التي تحتوي على موصلات مصادر أو مزوّدي تضمين فبعد إعادة التشغيل. إذا تغيّر ملف، فلن يُحمَّل المكوّن الإضافي حتى يُعتمد مرة أخرى.</span>
+
+<span class="ci-ui" data-key="PluginReindexGuidance">لا ترى المحلِّلات إلا الملفات التي يتضمنها مجلد: أضف امتدادات ملفات المكوّن الإضافي (مثل .proto) إلى المجلدات. يُعاد تحليل الملفات الموجودة في تشغيل الفهرسة التالي (تكتشف التشغيلات التزايدية المحلِّلات المتغيرة)، لذا أعد فهرسة المشاريع بعد اعتماد مكوّن إضافي أو إبطاله.</span>
+
+لا يُشغَّل أي كود برمجي للمكوّن الإضافي قبل الاعتماد، إذ يقرأ ContextIndex معرّف المكوّن الإضافي واسمه وإصداره من البيانات الوصفية للتجميعة دون
+تشغيلها.
+
+يعرض مربع حوار الموافقة الحزمة وناشرها والأذونات التي تطلبها. ويكون التأكيد بإحدى طريقتين: في حزمة تم التحقق منها وتحمل توقيع ناشر موثوق، حدِّد <span class="ci-ui" data-key="PluginFeaturesReviewed">راجعت الحزمة وأذوناتها.</span>؛ وفي أي مكوّن إضافي آخر، املأ <span class="ci-ui" data-key="PluginConfirmIdLabel">اكتب معرّف المكوّن الإضافي "…" للتأكيد</span> بمعرّف المكوّن الإضافي (<span class="ci-ui" data-key="PluginConfirmIdHint">يشمل الاعتماد التجزئات المعروضة أعلاه بالضبط.</span>). ويبقى <span class="ci-ui" data-key="PluginApproveAndActivate">اعتماد</span> معطَّلًا حتى ذلك الحين. يتسع <span class="ci-ui" data-key="PluginApprovalNote">ملاحظة (اختيارية، مثل مرجع المراجعة)</span> لما يصل إلى 1000 حرف ويظهر مع الموافقة. وإذا حدَّدت إذن نقطة نهاية ظهر الحقل <span class="ci-ui" data-key="PluginEndpointAddressFor">عنوان …</span> مع مثال والبروتوكولات المسموح بها؛ ولا يُمنح الإذن إلا بعد إدخال عنوان.
+
+<Screenshot
+  name="plugins/approve-permissions"
+  pending
+  alt="مربع حوار الموافقة مع الأذونات وعنوان نقطة النهاية والتأكيد"
+  marks={[
+    {n: 1, region: 'permissions'},
+    {n: 2, region: 'endpoint'},
+    {n: 3, region: 'confirm'},
+  ]}
+/>
+
+1. الأذونات التي يطلبها المكوّن الإضافي، مربع اختيار لكل منها.
+2. عنوان نقطة النهاية المحدَّدة.
+3. التأكيد الذي يفعِّل الموافقة.
+
+<Screenshot
+  name="plugins/approve-verified"
+  pending
+  alt="مربع حوار الموافقة لحزمة تم التحقق منها مع مربع اختيار المراجعة"
+/>
+
+## تثبيت مكوّن إضافي {#installing-a-plugin}
+
+<Screenshot
+  name="plugins/install"
+  pending
+  alt="تثبيت مكوّن إضافي أو تحديثه: منطقة الرفع"
+/>
+
+يعرض القسم افتراضيًا (`ContextIndex:Plugins:PackageInstallAvailable = true`) منطقة الرفع:
+
+| العنصر | وظيفته |
+|---|---|
+| <span class="ci-ui" data-key="PluginUploadTitle">أفلت حزمة مكوّن إضافي (.cipkg) هنا</span> | أفلت الملف، أو اختر <span class="ci-ui" data-key="PluginUploadChoose">اختيار حزمة…</span>. <span class="ci-ui" data-key="PluginUploadHint">أو اختر ملفًا. يُتحقَّق من صحة الحزمة ومن توقيع ناشرها، ولا يُشغَّل أي شيء حتى تعتمدها. بعد الاعتماد، تحل التحديثات محل الإصدار قيد التشغيل دون إعادة تشغيل.</span> |
+| <span class="ci-ui">الحزم حتى … MB.</span> | `ContextIndex:Plugins:MaxPackageSizeMegabytes`، والقيمة الافتراضية 64 (1–512). عند اختيار ملف أكبر: <span class="ci-msg">حجم الحزمة أكبر من … MB.</span> |
+| التقدم | <span class="ci-ui">جارٍ رفع …: … من …</span>، ثم <span class="ci-ui" data-key="PluginUploadValidating">جارٍ التحقق من صحة الحزمة…</span> |
+| النتيجة | <span class="ci-ui">ثُبّت … …. راجعه واعتمده لتنشيطه.</span>؛ وعند التحديث <span class="ci-ui">ثُبّت الإصدار … من …، ويبقى الإصدار قيد التشغيل نشطًا حتى تعتمد التحديث.</span>؛ وعند تطابق الملفات <span class="ci-ui">… … مثبَّت بالفعل بهذه الملفات نفسها تمامًا.</span> يُفتح مربع حوار الاعتماد فور انتهاء الرفع. |
+| تحذير باللون الأحمر | <span class="ci-ui" data-key="PluginActivationInternetRequired">يتطلب تثبيت هذا المكوّن الإضافي وتفعيله اتصالًا بالإنترنت لإتمام التفعيل، ولا يمكن المطالبة بالمقاعد المحجوزة إلا عبر الإنترنت.</span> يظهر فقط عندما ينطبق: لمكوّن إضافي مرخَّص ليس له ترخيص صالح للاستخدام ولم يُفعَّل مقعده على هذا التثبيت، ما لم يكن التفعيل دون اتصال مسموحًا به على هذا الخادم؛ ولا يظهر أبدًا لمكوّن إضافي مجاني. تُفعِّل المكوّنات الإضافية المرخَّصة مقعدها عبر الإنترنت لدى خدمة الترخيص التابعة للناشر (راجع [المقاعد](#license-seats)). |
+| <span class="ci-ui" data-key="PluginInstanceId">معرّف التثبيت</span> | يظهر عندما يكون تثبيت الحزم متاحًا أو يوجد مكوّن إضافي: <span class="ci-ui" data-key="PluginInstanceIdHint">يربط ناشرو المكوّنات الإضافية التراخيص بهذا المعرّف. وهو يعرّف تثبيت ContextIndex هذا (لا جهازك) وليس سريًا.</span> مع زر للنسخ. |
+
+عند تعطيل تحميل المكوّنات الإضافية، يظهر خيار الرفع لكنه يكون معطَّلًا. يمكنك أيضًا تثبيت الحزم على الخادم باستخدام
+`contextindex plugins install` (راجع [CLI: المكوّنات الإضافية](../cli/plugins)).
+
+**إيقاف التثبيت.** يمكن للمسؤول منع رفع الحزم بالإعداد `ContextIndex:Plugins:PackageInstallAvailable = false`، فيعرض القسم عندئذٍ <span class="ci-ui" data-key="PluginInstallUnavailableTitle">تثبيت المكوّنات الإضافية متوقف</span>: <span class="ci-ui" data-key="PluginInstallUnavailableText">تثبيت حزم المكوّنات الإضافية متوقف على هذا الخادم (ContextIndex:Plugins:PackageInstallAvailable). وتواصل المكوّنات الإضافية المثبَّتة عملها، وتُعلَن المكوّنات الإضافية الجديدة في صفحة الإصدارات.</span> يفتح زر <span class="ci-ui" data-key="PluginReleasePage">صفحة الإصدارات</span> صفحة إصدارات مستودع ContextIndex في علامة تبويب جديدة؛ ويُخفى عند تعطيل روابط الدعم (`ContextIndex:Support:Enabled = false`). ترفض HTTP API عمليات الرفع في هذه الحالة بالرمز `409` ورمز المشكلة `plugin-install-unavailable`. ولا تتأثر المكوّنات الإضافية **المثبَّتة بالفعل**: يمكنك عرضها واعتمادها وإبطال اعتمادها وإزالتها كالمعتاد.
+
+### شروط المكوّنات الإضافية المجانية {#free-plugin-terms}
+
+لا يُثبَّت المكوّن الإضافي المجاني الخاضع لشروط المكوّنات الإضافية المجانية (المعلنة في `pricing` ضمن بيانه، مثل
+المكوّنات الإضافية للتسريع) إلا بعد أن تؤكد <span class="ci-ui" data-key="FreePluginTermsText">هذا المكوّن الإضافي مجاني. وهو يحتاج إلى ترخيص مجاني لهذا الحاسوب يطلبه ContextIndex ويجدّده تلقائيًا ما دمت تستخدم المكوّن الإضافي.</span> فبعد الرفع يعرض القسم هذا النص مع
+مربع اختيار والزر <span class="ci-ui" data-key="PluginUploadInstallAccepted">تثبيت …</span>؛ أما من الدليل فيُعرض قبل تنزيل أي شيء. ويُحفظ تأكيدك (إصدار النص، ومن أكّده، ومتى،
+وهل جاء من الرفع أو من الدليل، وقيمة SHA-256 للحزمة) مع سجل تثبيت المكوّن الإضافي، ويُسجَّل في سجل التدقيق (`plugin.free-terms.accepted`).
+ودونه تُرجع واجهة API الرمز 400 (`acceptFreeTerms=<terms version>` في `POST /api/v1/admin/plugins/packages`، و`--accept-free-terms` في CLI).
+النص المعدَّل يحصل على رقم إصدار جديد يؤكده المسؤول مرة أخرى؛ أما التأكيدات السابقة فتحتفظ بالنص الذي صدرت بشأنه.
+
+ما دامت في ContextIndex Cloud شروط ترخيص منشورة، يتضمن النص رابطًا إليها: <span class="ci-ui" data-key="FreePluginLicenceTermsLink">شروط الترخيص (رقم الإصدار …)</span>. وإن لم تُنشر أي شروط، أو تعذّر الوصول إلى ContextIndex Cloud أو كانت الخدمة موقوفة، يُعرض النص وحده. ويُحفظ رقم إصدار شروط الترخيص المرتبطة مع تأكيدك ويُسجَّل في سجل التدقيق، ويظهر في عرض التفاصيل في متجر المكوّنات الإضافية: <span class="ci-ui" data-key="FreePluginTermsAcceptedLicenceTerms">قبِل … شروط المكوّنات الإضافية المجانية في … (رقم الإصدار …؛ رقم إصدار شروط الترخيص …)</span>.
+
+بعد الرفع، يبقى <span class="ci-ui" data-key="PluginUploadInstallAccepted">تثبيت …</span> معطَّلًا حتى تحدِّد <span class="ci-ui" data-key="FreePluginTermsAccept">قرأت هذا وأريد المتابعة</span>؛ ثم يرسل الملف نفسه مرة أخرى مع رقم إصدار الشروط التي قبلتها.
+
+<Screenshot
+  name="plugins/upload-free-terms"
+  pending
+  alt="مكوّن إضافي مجاني بعد رفعه: شروط المكوّن الإضافي المجاني ومربع الاختيار وزر التثبيت"
+/>
+
+### دليل المكوّنات الإضافية {#plugin-catalog}
+
+عند تفعيل الدليل الموقَّع ([مصدر الدليل](#catalog-source))، تظهر مكوّناته الإضافية في [متجر المكوّنات الإضافية](./plugin-store)، ويبيّن كل مكوّن إضافي **هل يلائم هذا الحاسوب**: *متوافق*، أو
+*غير متوافق* مع الأسباب (نظام التشغيل، وبنية المعالج، وبناء Windows، ووحدة GPU أو NPU التي يحتاجها وما عُثر عليه)، أو
+*لم تُذكر متطلبات*. ويستند الحكم إلى المتطلبات التي يصرّح بها بيان المكوّن الإضافي (`requirements`: أنظمة التشغيل، والبنى، وأقدم بناء من
+Windows، والعتاد الذي يحتاجه). ويُثبَّت المكوّن الإضافي الملائم ذو التنزيل المُتحقَّق منه بالزر **تثبيت** في عرضه التفصيلي: فيُنزَّل ويُتحقَّق منه وفق قيمة
+SHA-256 في الدليل الموقَّع ويُثبَّت كما لو رُفع (`plugin.catalog.installed`)؛ ولا يعمل إلا بعد أن تعتمده. ولا يمكن تثبيت مكوّن إضافي غير ملائم
+من الدليل.
+
+يفتح **التثبيت** أولًا مربع حوار عن الحزمة. ينزِّل <span class="ci-ui" data-key="PluginCatalogInstallButton">تنزيل وتثبيت</span> الحزمة ويتحقق منها ويثبِّتها ثم يؤكد ذلك بالرسالة <span class="ci-msg" data-key="PluginCatalogInstalledToast">تم تثبيت … …. راجع الأذونات المطلوبة في المتجر.</span>؛ وفي مكوّن إضافي له شروط المكوّنات الإضافية المجانية يبقى الزر معطَّلًا حتى تقبلها. أما <span class="ci-ui" data-key="Cancel">إلغاء</span> فيغلق مربع الحوار ولا يُنزَّل شيء.
+
+يجب أن يتوافق رقم إصدار الحزمة مع رقم إصدار ContextIndex المثبّت.
+
+**دليل غير محدَّث.** يعيد المتجر تحميل الدليل عند فتحه إذا كان الدليل المخزَّن أقدم من ساعة (أو لم يُحمَّل قط). وعندما لا يطابق التنزيلُ الدليلَ المخزَّن (أُعيد بناء خادم الدليل بعد أن حمّله هذا الخادم)، يعيد التثبيت تحميل الدليل الموقَّع مرة واحدة، ويتحقق منه، ثم يعيد المحاولة باستخدام إدخاله (`plugin.catalog.stale-retry`، نجاح). ولا يفشل إلا إذا استمر عدم التطابق: <span class="ci-msg" data-key="Svc_PluginCatalogStale">لا تطابق الحزمة المنزَّلة الدليل الموقَّع (SHA-256)، حتى بعد إعادة تحميل الدليل؛ لم يُثبَّت أي شيء. حدّث الدليل وحاول مرة أخرى؛ وإذا استمر الفشل، فقد تغيّرت الحزمة على خادم الدليل بعد توقيع الدليل.</span> تظهر الرسالة مرة واحدة في نافذة التثبيت مع <span class="ci-ui" data-key="PluginCatalogRefresh">تحقق من الدليل</span>، وتجيب واجهة HTTP البرمجية بالرمز `409` ورمز المشكلة `plugin-catalog-stale`. ولا يُثبَّت شيء في هذه الحالة (`plugin.catalog.stale-retry`، فشل). بعد التثبيت، راجع بيانات الناشر والأذونات في اللوحة الجانبية للمتجر. ويعرض تبويب المكوّنات المثبّتة أيضًا الخطوة التالية لكل حزمة.
+
+### دليل المكوّنات الإضافية عبر الإعدادات {#plugin-catalog-by-configuration}
+
+يمكن أن يأتي مفتاح التفعيل والعنوان من الإعدادات أيضًا: `ContextIndex:Plugins:Catalog:Enabled` و`ContextIndex:Plugins:Catalog:Url`. والقيمة المعيَّنة لها الأولوية على الإعداد المحفوظ هنا: تُكتب في قاعدة البيانات عند بدء التشغيل (وتُسجَّل في التدقيق باسم `plugin.catalog.settings-configured` والمنفّذ `configuration`)، ويعرض القسم <span class="ci-ui" data-key="PluginCatalogLockedConfiguration">تحدّد الإعدادات دليلَ المكوّنات الإضافية (ContextIndex:Plugins:Catalog)، لذا فهو للقراءة فقط هنا. غيّره هناك ثم أعد تشغيل ContextIndex.</span> ويُرفض أي تغيير عبر الصفحة أو `PUT /api/v1/admin/plugins/catalog` أو `contextindex plugins catalog-set` بالرمز `409` ورمز المشكلة `plugin-catalog-locked` (مع `setting` و`reason`؛ وتُسجَّل المحاولة المرفوضة في التدقيق). ويعرض `GET /api/v1/admin/plugins/catalog` الحقول `enabledLocked` و`urlLocked` و`urlLockReason` (`configuration` أو `container`).
+
+وفي صورة الحاوية الرسمية (`DOTNET_RUNNING_IN_CONTAINER=true`) يأتي العنوان من الإعدادات وحدها (أو من العنوان الرسمي المدمج متى نُشر)، ويعرض القسم <span class="ci-ui" data-key="PluginCatalogLockedContainer">يعمل ContextIndex في الحاوية الرسمية: يأتي عنوان دليل المكوّنات الإضافية من الإعدادات وحدها (ContextIndex:Plugins:Catalog:Url) ولا يمكن تغييره هنا. ويظل بإمكانك تفعيل الدليل أو تعطيله.</span> راجع [Docker](../installation/docker#plugin-catalog).
+
+لا تُقبل عناوين الدليل والتنزيل إلا عبر https، وتُرفض إعادة التوجيه إلى http. ولدليل تطوير محلي تُقبل العناوين `http://127.0.0.1` و`http://localhost` و`http://[::1]` في بيئة `Development` أو مع `ContextIndex:Plugins:Catalog:AllowLoopbackHttp=true` (القيمة الافتراضية `false`)، ولا تُقبل أبدًا في الحاوية.
+
+### التوافق الفعلي للمكوّنات الإضافية الرسمية {#version-lockstep}
+
+<Screenshot
+  name="plugins/host-version"
+  alt="المكوّنات الإضافية لهذا الإصدار من ContextIndex: المكوّنات الإضافية الرسمية المثبَّتة، والإصدار الذي بُني له كل منها، وحالته مع هذا الإصدار، والإصدار المعروض"
+  marks={[
+    {n: 1, region: 'hint'},
+    {n: 2, region: 'update'},
+  ]}
+/>
+
+1. القاعدة: تصدر المكوّنات الإضافية الرسمية مع كل إصدار من ContextIndex، لكن تحديث ContextIndex لا يفرض تحديث المكوّنات الإضافية؛ فالمكوّن الإضافي المثبَّت يواصل عمله ما دامت واجهة API للمكوّنات الإضافية التي يحتاج إليها متوفرة.
+2. <span class="ci-ui" data-key="PluginHostVersionUpdate">تنزيل الإصدارات المطابقة</span>: يعرض الحزم المعروضة ثم ينزّلها بعد تأكيدك.
+
+يقبل ContextIndex المكوّنات الإضافية التي وقّعها ContextIndex فقط. وتصدر المكوّنات الإضافية الرسمية مع كل إصدار من ContextIndex وبرقم الإصدار نفسه، لكن ما يقرر إن كان المكوّن الإضافي يعمل هو توافقه الفعلي الذي تثبته الاختبارات:
+
+| الحالة | متى |
+|---|---|
+| <span class="ci-ui" data-key="PluginCompatTested">متوافق ومختبَر مع هذا الإصدار</span> | بُني المكوّن الإضافي لهذا الإصدار من ContextIndex، أو اختبرته مهمة الإصدار مع هذا الإصدار (يُدرج الكتالوج الموقَّع هذا الإصدار في `verifiedHosts` الخاصة به). |
+| <span class="ci-ui" data-key="PluginCompatUntested">متوافق، لكنه غير مختبَر مع هذا الإصدار — يوصى بالتحديث</span> | واجهة API للمكوّنات الإضافية التي يحتاج إليها متوفرة (رقم الإصدار الرئيسي نفسه، ومراجعة لا تتجاوز مراجعة هذا المضيف)، لكنه لم يُختبَر مع هذا الإصدار. ويواصل عمله؛ ويُعرض التحديث دون أن يُفرض. |
+| <span class="ci-ui" data-key="PluginCatalogNotCompatible">غير متوافق</span> | واجهة API للمكوّنات الإضافية التي يحتاج إليها غير متوفرة، أو ألغى الكتالوج الموقَّع هذا الإصدار أو سحبه، أو كان الإصدار أقدم من الحد الأدنى لرقم الإصدار في الكتالوج (إصلاح أمني). فلا يُثبَّت ولا يُحمَّل، ويُسجَّل كل رفض في سجل التدقيق (`plugin.compatibility.blocked`). |
+
+لا يعمل مكوّن إضافي أحدث من ContextIndex هذا إلا إذا كانت مراجعة واجهة API للمكوّنات الإضافية التي يحتاج إليها متوفرة. ولا يُعتمد على المضيفات المتحقَّق منها ولا على الإلغاءات والسحوبات والحد الأدنى للإصدار إلا من كتالوج تحقّق توقيعه (كتالوج ContextIndex Cloud لهذا الإصدار، أو كتالوج مكوّنات إضافية موقَّع بمفتاح رسمي)، ولا يُؤخذ بها أبدًا من حزمة. وتُرفض الحزمة الرسمية التي لا تذكر إصدار ContextIndex الذي بُنيت له (`hostVersion` في البيان).
+
+بعد تحديث ContextIndex يسرد القسم **المكوّنات الإضافية لهذا الإصدار من ContextIndex** المكوّنات الإضافية الرسمية المثبَّتة غير المختبَرة معه:
+
+| العمود | ما يعرضه |
+|---|---|
+| المكوّن الإضافي | الاسم، والإصدار المثبَّت، والمعرّف. |
+| مبنيّ لإصدار ContextIndex | إصدار ContextIndex الذي بُنيت له الحزمة (`hostVersion` في البيان). |
+| الإصدار المطابق | الإصدار الصادر مع ContextIndex هذا الذي يعرضه متجر ContextIndex Cloud، أو *غير متاح بعد*. |
+| الحالة | الحالة المذكورة أعلاه؛ ومع *غير متوافق* السبب وما ينبغي فعله. |
+
+وتعرض بطاقات هذه المكوّنات الإضافية الحالة نفسها مع رابط إلى هذا القسم. ويؤكد <span class="ci-ui" data-key="PluginCompatAcknowledge">متابعة التشغيل دون اختبار</span> أن المكوّنات الإضافية غير المختبَرة تواصل عملها مع هذا الإصدار (`plugin.compatibility.untested-acknowledged`): فيتوقف التنبيه عن السؤال حتى يتغير إصدار ContextIndex أو إصدار المكوّن الإضافي، ويبقى التحديث معروضًا. ويسرد <span class="ci-ui" data-key="PluginHostVersionUpdate">تنزيل الإصدارات المطابقة</span> الحزم ولا ينزّلها إلا بعد أن تؤكد **أوافق على تنزيل هذه الحزم من ContextIndex Cloud.** ويُتحقَّق من كل حزمة وفق كتالوج السحابة الموقَّع وتُثبَّت كما لو رُفعت؛ ويواصل الإصدار المثبَّت عمله حتى تعتمد الإصدار الجديد (`plugin.host-version.updated`، `cloud.package.installed`). والتراخيص مستقلة عن الإصدار، فلا حاجة إلى ترخيص جديد. ويتطلب التنزيل أن تكون [ContextIndex Cloud](./contextindex-cloud#after-an-update) مفعّلة وأن يكون الخادم مرتبطًا؛ ودون ذلك ثبّت الحزمة بالرفع.
+
+من واجهة API وواجهة سطر الأوامر: `GET /api/v1/admin/plugins/host-version` (`contextindex plugins host-version`؛ وقيمة `compatibility.state` هي `tested` أو `untested` أو `incompatible`)، و`POST /api/v1/admin/plugins/host-version/acknowledge` (`contextindex plugins host-version-acknowledge [--plugin <id>]`)، و`POST /api/v1/admin/plugins/host-version/update` مع `consent: true` (`contextindex plugins host-version-update --consent [--plugin <id>]`).
+
+تعرض صفحة مثل هذا المكوّن الإضافي تنبيهًا بأن هذا الإصدار لم يُختبر أو غير متوافق؛ وينقل الرابط <span class="ci-ui" data-key="PluginHostVersionShowOffer">عرض الإصدار المطابق</span> إلى هذه القائمة التي تتضمن الإصدار المعروض.
+
+#### كيف يتحقق الإصدار من الإصدارات السابقة للمكوّنات الإضافية {#verified-hosts}
+
+قبل نشر أي إصدار من ContextIndex، تشغّل مهمة الإصدار اختبار العقد والاختبار الأولي للإصدارات السابقة من المكوّنات الإضافية الرسمية (الإصداران السابقان على الأقل) مع ContextIndex الجديد: تُثبَّت كل حزمة، وتُعتمد مع الأذونات التي تعلنها، ويجب أن تُحمَّل. ويشغّل `scripts/release/verify-plugin-compatibility.sh` الاختبار ويكتب ملف التحقق؛ وتضيف أداة الإصدار رقم إصدار ContextIndex الجديد إلى `versions[].verifiedHosts` لكل إصدار نجح (`verified-hosts`) وتوقّع الكتالوج من جديد (`sign-catalog`، والتوقيع المنفصل `index.json.sig`). ويحتفظ الإصدار الذي أخفق بمضيفاته المتحقَّق منها ويظهر غير مختبَر مع ContextIndex الجديد. ولإلغاء إصدار أو سحبه يضبط الكتالوج قيمة `status` الخاصة به على `revoked` أو `withdrawn`؛ وتحظر `minimumVersion` كل إصدار أقدم.
+
+## تجميعات المكوّنات الإضافية {#the-plugin-card}
+
+<Screenshot
+  name="plugins/installed-list"
+  pending
+  alt="تجميعات المكوّنات الإضافية: صف مختصر لكل مكوّن إضافي مثبّت مع البحث وعوامل التصفية والحالة والترخيص باختصار وزر الاعتماد"
+/>
+
+يعرض عامل التصفية <span class="ci-ui" data-key="PluginFilter_all">الكل</span> الحزم المثبّتة إلى جانب المكوّنات التي تأتي مع ContextIndex، حتى عند التثبيت لأول مرة. اختر <span class="ci-ui" data-key="ExtensionPointBuiltIn">مدمج</span> لعرض المحلّلات وموصّلات المصادر وموفّري التضمين وخيارات التسريع ومحرّكات البحث المتجهي والسمة الفاتحة فقط. يمكنك البحث بالاسم أو الفئة. اضغط على اسم المكوّن المدمج لفتح إعداداته. لإعداد مصادر المشروع أو البحث المتجهي، اختر مشروعًا أولًا. صفوف المكوّنات المدمجة للقراءة فقط.
+
+يفتح الزر <span class="ci-ui" data-key="PluginStoreOpen">فتح متجر المكوّنات الإضافية</span> [متجر المكوّنات الإضافية](./plugin-store). وتتيح قائمة ⋯ في كل صف الأمر <span class="ci-ui" data-key="PluginInstalledShowDetails">عرض التفاصيل</span> الذي يفتح صفحة المكوّن الإضافي.
+
+<Screenshot
+  name="plugins/installed-menu"
+  pending
+  alt="قائمة مكوّن إضافي مثبَّت مع أمر إظهار التفاصيل"
+/>
+
+<Screenshot name="plugins/installed-built-in" pending alt="المكوّنات المدمجة في قائمة المكوّنات المثبّتة" />
+
+| الجزء | ما يعرضه |
+|---|---|
+| البحث وعوامل التصفية | ابحث بالاسم أو الناشر أو الميزة. استخدم عوامل التصفية للعثور على المكوّنات الإضافية التي تتطلب الانتباه، ثم افتح الإجراء التالي من الصف. لتثبيت حزمة، استخدم زر الرفع. |
+| الصف | يعرض كل صف اسم الإضافة وإصدارها وناشرها وحالتها الحالية. افتح تفاصيلها للاطلاع على معلومات الترخيص. |
+| التفاصيل التقنية | افتح تبويب التفاصيل التقنية للاطّلاع على المسارات والتجزئات والتبعيات وسجلات الاعتماد. |
+
+<Screenshot
+  name="plugins/installed-details"
+  pending
+  alt="صف مفتوح: الناشر، والقيم المختصرة للتجزئة مع أزرار نسخها، وملفات التبعيات خلف ملخص واحد، والأذونات"
+/>
+
+بعد التثبيت، راجع بيانات الناشر والأذونات في اللوحة الجانبية للمتجر. ويعرض تبويب المكوّنات المثبّتة أيضًا الخطوة التالية لكل حزمة.
+
+**تحديث مباشر.** يتحدّث كل قسم في الصفحة وفي متجر المكوّنات الإضافية تلقائيًا بعد تثبيت مكوّن إضافي أو اعتماده أو إبطاله أو إزالته، أو بعد تغيّر ترخيص أو إذن أو اختيار في نقاط التوسعة، أينما حدث ذلك (هذه الصفحة أو المتجر أو متصفح آخر أو واجهة HTTP البرمجية أو سطر الأوامر)؛ ولا حاجة إلى إعادة تحميل الصفحة.
+
+| الحالة | معناها | ما عليك فعله |
+|---|---|---|
+| <span class="ci-ui" data-key="PluginState_blocked-by-configuration">محظور عبر الإعدادات</span> | تحميل المكوّنات الإضافية معطَّل. | فعّل `ContextIndex:Plugins:Enabled` وأعد التشغيل. |
+| <span class="ci-ui" data-key="NotApproved">غير معتمد</span> | عُثر عليه، ولم يُعتمد من قبل. | راجعه، ثم اختر <span class="ci-ui" data-key="PluginApprove">اعتماد</span>. | بعد الاعتماد توضح الحالة ما إذا كان المكوّن الإضافي جاهزًا أو يحتاج إلى ترخيص أو إعادة تشغيل. ويمكنك فتح التفاصيل التقنية لفحص التجزئات قبل الاعتماد.
+| <span class="ci-ui" data-key="Approved">معتمد</span> | معتمد لكنه غير محمَّل: *Approved but not loaded. Use Re-scan to activate it.* | <span class="ci-ui" data-key="PluginRescan">إعادة الفحص</span>. |
+| <span class="ci-ui" data-key="Active">نشط</span> | محمَّل: *Loaded at startup.* أو *Activated without a restart.* | — |
+| <span class="ci-ui" data-key="PluginState_requires-restart">يلزم إعادة التشغيل</span> | يضيف المكوّن الإضافي موصلات أو مزوّدي تضمين تُسجَّل عند بدء التشغيل، أو أُبطل اعتماده ويظل نشطًا حتى إعادة التشغيل. | أعد تشغيل ContextIndex. |
+| <span class="ci-ui" data-key="PluginState_update-available">التحديث مثبَّت – اعتمده للتبديل</span> | ثُبِّت إصدار جديد؛ ويظل الإصدار قيد التشغيل نشطًا. | راجع الإصدار الجديد واعتمده. |
+| <span class="ci-ui" data-key="PluginState_changed">تغيّر منذ الاعتماد – أعد الاعتماد</span> | يختلف أحد الملفات عن الملف المعتمد، أو أُضيف ملف أو أُزيل. لا يُحمَّل المكوّن الإضافي (يظل أي إصدار حُمِّل قبل التغيير نشطًا حتى يُبطل اعتماده أو يُعاد تشغيل ContextIndex). | تحقّق من سبب تغيّر الملف؛ ثم راجعه واعتمده مرة أخرى. |
+| <span class="ci-ui" data-key="AccelerationState_failed">فاشل</span> | فشل التحميل أو التسجيل؛ وتعرض التفاصيل الخطأ. يبدأ ContextIndex على أي حال. | أصلح المكوّن الإضافي أو أزله. |
+| <span class="ci-ui" data-key="PluginState_permissions-pending">يلزم البتّ في الأذونات</span> | معتمد، لكن لم يُبتّ بعد في إذن يحتاج إليه المكوّن الإضافي (إذن جديد، أو تحديث يطلب المزيد). لا يُحمَّل المكوّن الإضافي. | اسمح به أو ارفضه من البطاقة ([الأذونات](#permissions)). |
+| <span class="ci-ui" data-key="PluginState_permissions-denied">معطَّل (رُفض إذن)</span> | معتمد، لكن رُفض إذن يحتاج إليه المكوّن الإضافي. ويبقى معطَّلًا. | اسمح بالإذن إذا أردت تشغيل المكوّن الإضافي. |
+
+يقبل ContextIndex الإضافات التي وقّعها ContextIndex فقط.
+
+يعرض كل صف وكل صفحة مكوّن إضافي خطوة تالية واحدة تلائم حالة المكوّن: <span class="ci-ui" data-key="PluginNext_approve">مراجعة وموافقة</span> أو <span class="ci-ui" data-key="PluginNext_permissions">تحديد الأذونات</span> أو <span class="ci-ui" data-key="PluginNext_licence">إضافة ترخيص</span> أو <span class="ci-ui" data-key="PluginNext_activate">تفعيل الآن</span> أو <span class="ci-ui" data-key="PluginNext_switch-on">تشغيل</span> أو <span class="ci-ui" data-key="PluginNext_settings">فتح الإعدادات</span> أو <span class="ci-ui" data-key="PluginNext_technical">عرض السبب</span> أو <span class="ci-ui" data-key="PluginNext_update">تحديث</span>. وبعد الموافقة يعرض التأكيد الخطوة التي تليها و<span class="ci-ui" data-key="Close">إغلاق</span>. تحتوي صفحة المكوّن الإضافي على علامات التبويب <span class="ci-ui" data-key="PluginDetailOverview">نظرة عامة</span> و<span class="ci-ui" data-key="PluginStorePermissions">الأذونات</span> و<span class="ci-ui" data-key="PluginStoreLicence">الترخيص</span> و<span class="ci-ui" data-key="PluginDataTitle">بيانات المكوّنات الإضافية</span> و<span class="ci-ui" data-key="PluginDetailTechnical">التفاصيل التقنية</span>. وتحت <span class="ci-ui" data-key="PluginDetailWhere">أماكن الظهور</span> يحدد مفتاح تبديل لكل إسهام المواضع التي يشارك فيها المكوّن.
+
+### الاعتماد والإبطال والإزالة {#approve-revoke-remove}
+
+- يراجع المسؤول الأذونات المطلوبة ويوافق على التثبيت أو التحديث قبل تشغيل الإضافة.
+- يعرض <span class="ci-ui" data-key="Revoke">إبطال</span> السؤال <span class="ci-ui">هل تريد إبطال اعتماد …؟ تُعطَّل مكوّنات المحلِّلات الإضافية فورًا، أما المكوّنات الإضافية التي تحتوي على موصلات أو مزوّدي تضمين فبعد إعادة التشغيل.</span>
+- يعرض <span class="ci-ui" data-key="PluginUninstall">إزالة</span> السؤال <span class="ci-ui">هل تريد إزالة المكوّن الإضافي …؟ يُبطَل اعتماده ويُعطَّل دون إعادة تشغيل وتُحذف ملفاته. يُحتفظ بترخيصه وبياناته.</span> ثم تظهر <span class="ci-ui">أُزيل … دون إعادة تشغيل.</span>، أو <span class="ci-ui">أُزيل …، لكنه يقدّم خدمات فيبقى نشطًا حتى إعادة تشغيل ContextIndex.</span>
+
+بعد تغيير المحلِّلات، تعرض الصفحة الاقتراح <span class="ci-ui" data-key="PluginReindexRecommended">تغيّرت المحلِّلات. أعد فهرسة المشاريع لكي تُحلَّل الملفات الموجودة بالمكوّنات الإضافية الحالية.</span> مع <span class="ci-ui" data-key="PluginReindexAll">إعادة فهرسة جميع المشاريع</span> و<span class="ci-ui" data-key="ChatMemoryDismiss">تجاهل</span>.
+بعد تحديث أو إلغاء اعتماد أو إزالة دون إعادة تشغيل، يبقى الإصدار السابق في الذاكرة حتى إعادة تشغيل ContextIndex، وتعرض الصفحة: <span class="ci-ui" data-key="PluginUnloadPendingTitle">إلغاء التحميل معلّق – يلزم إعادة التشغيل لتحرير الذاكرة.</span>
+
+تُسجَّل كل عملية اعتماد أو إبطال اعتماد أو تحميل أو فشل أو إلغاء تحميل أو إعادة فحص، وكل طلب لإعادة الفهرسة، في
+[سجل التدقيق](./security-and-audit) (`plugin.*`).
+
+### الأذونات {#permissions}
+
+منذ واجهة API للمكوّنات الإضافية 1.6 يعلن المكوّن الإضافي ما يحتاج إليه إلى جانب قراءة المصادر المفهرسة: **مضيفات الشبكة**، و**نقاط الاتصال في
+الشبكة** التي تُدخل أنت عنوانها (مثل عنوان URL لخدمة بحث تستضيفها بنفسك)، و**بيانات الاعتماد**، و**القدرات الحساسة** (تشغيل البرامج، وقراءة الملفات خارج
+مجلداته). وتعرض بطاقته حينئذ قسم <span class="ci-ui" data-key="PluginPermissionsTitle">الأذونات</span> مع كل إذن وغرضه وحالته، إلى جانب ملخّص:
+<span class="ci-ui" data-key="PluginPermissionSummary_granted">كلها مسموح بها</span> أو <span class="ci-ui" data-key="PluginPermissionSummary_limited">محدود</span>
+(إذن اختياري غير مسموح به، فيعمل المكوّن الإضافي دون تلك الميزة) أو <span class="ci-ui" data-key="PluginPermissionSummary_pending">يلزم اتخاذ قرار</span>
+أو <span class="ci-ui" data-key="PluginPermissionSummary_denied">مرفوض</span>.
+
+<Screenshot
+  name="plugins/permissions"
+  alt="أذونات بطاقة مكوّن إضافي: نقطة اتصال لخدمة بحث، ومضيف اختياري، ومفتاح API اختياري، وقدرة اختيارية"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'endpoint'},
+    {n: 3, region: 'host'},
+    {n: 4, region: 'credential'},
+    {n: 5, region: 'capability'},
+  ]}
+/>
+
+1. ملخّص أذونات المكوّن الإضافي، وهو هنا <span class="ci-ui" data-key="PluginPermissionSummary_pending">يلزم اتخاذ قرار</span>.
+2. نقطة اتصال: خدمة البحث التي تُدخل عنوانها عند السماح بها.
+3. مضيف اختياري يمكن للمكوّن الإضافي الوصول إليه (هنا `api.github.com`).
+4. بيانات اعتماد اختيارية (مفتاح API لخدمة البحث)، تُخزَّن مشفّرة.
+5. قدرة اختيارية (هنا `process.start`).
+
+- يسرد مربع حوار الاعتماد كل إذن ينتظر القرار في صورة مربع اختيار، مع حقل للعنوان أسفل كل نقطة اتصال جرى تحديدها؛ ويُبتّ في كل إذن ينتظر القرار
+  مع الاعتماد.
+- يغيّر <span class="ci-ui" data-key="PluginPermissionGrant">سماح</span> و<span class="ci-ui" data-key="PluginPermissionDeny">رفض</span> القرار
+  لاحقًا؛ فالإذن الإلزامي المرفوض يُبقي المكوّن الإضافي معطَّلًا، والإذن الاختياري المرفوض يجعل عمله محدودًا. ويطلب السماح بنقطة اتصال إدخال
+  عنوانها، وينقلها <span class="ci-ui" data-key="PluginEndpointChange">تغيير العنوان</span> إلى خادم آخر.
+- يخزّن <span class="ci-ui" data-key="PluginCredentialSet">إدخال القيمة</span> بيانات الاعتماد مشفّرة؛ ولا تُعرض مرة أخرى أبدًا، ولا تُكتب في
+  السجلات ولا في سجل التدقيق.
+- التحديث الذي يطلب المزيد يصبح بانتظار القرار مجددًا فيما هو جديد فقط؛ وتبقى القرارات السابقة سارية.
+
+هذه طبقة اعتماد وسياسات، وليست بيئة معزولة: تظل المكوّنات الإضافية تعمل داخل ContextIndex وبأذوناته. لا يصل عميل HTTP الذي يوفّره المضيف إلا إلى ما
+سمحت به، ويُسجَّل كل استخدام في سجل التدقيق، لكن المكوّن الإضافي الذي يتجاوز المضيف لا يُمنع.
+
+يفتح منح إذن نقطة نهاية مربع حوار لعنوانها. <span class="ci-ui" data-key="PluginEndpointDialogHint">يتصل المكوّن الإضافي بخادم تختاره أنت. لا يصل عميل HTTP الخاص به إلا إلى البروتوكول والمضيف والمنفذ المحددة في هذا العنوان بالضبط. أدخل أسماء المستخدمين وكلمات المرور والمفاتيح بوصفها بيانات اعتماد، لا ضمن العنوان.</span>
+
+<Screenshot
+  name="plugins/permission-endpoint"
+  pending
+  alt="مربع حوار عنوان نقطة النهاية"
+  marks={[
+    {n: 1, region: 'hint'},
+    {n: 2, region: 'address'},
+    {n: 3, region: 'grant'},
+  ]}
+/>
+
+1. الغرض من العنوان.
+2. <span class="ci-ui" data-key="PluginEndpointAddressLabel">العنوان</span>، مع مثال والبروتوكولات المسموح بها.
+3. يحفظ <span class="ci-ui" data-key="PluginEndpointSave">السماح لهذا العنوان</span> العنوان ويمنح الإذن.
+
+تُحذف بيانات اعتماد مخزَّنة بالأمر <span class="ci-ui" data-key="PluginCredentialRemove">إزالة القيمة</span>: بعد تأكيد السؤال <span class="ci-msg" data-key="PluginCredentialRemoveConfirm">هل تريد إزالة القيمة المخزَّنة لـ …؟</span> تُزال القيمة (<span class="ci-msg" data-key="PluginCredentialRemoved">أُزيلت بيانات الاعتماد.</span>، ويُسجَّل ذلك في سجل التدقيق باسم `plugin.credential.removed`).
+
+<Screenshot
+  name="plugins/credential-remove"
+  pending
+  alt="التأكيد قبل إزالة بيانات اعتماد مخزَّنة"
+/>
+
+## الاعتمادات {#approvals}
+
+يسرد الجدول جميع الاعتمادات: <span class="ci-ui" data-key="Plugin">المكوّن الإضافي</span> (الاسم والمسار)، وSHA-256، و<span class="ci-ui" data-key="PluginApproval">الاعتماد</span>.
+تعرض الاعتمادات الصادرة من الصفحة <span class="ci-ui">اعتمده … في …</span> ويمكن إبطالها؛ أما الاعتمادات الصادرة من الإعدادات فتعرض
+<span class="ci-ui" data-key="PluginApprovedByConfiguration">معتمد عبر الإعدادات</span> و<span class="ci-ui" data-key="PluginConfigurationReadOnly">للقراءة فقط هنا: غيّر ContextIndex:Plugins:ApprovedSha256 وأعد التشغيل.</span> ويعرض الاعتماد الذي لا يطابقه ملف <span class="ci-ui" data-key="PluginApprovalNoFile">لا يوجد ملف مطابق في دليل المكوّنات الإضافية.</span> وعند عدم وجود
+اعتمادات: <span class="ci-ui" data-key="PluginNoApprovals">لا يوجد مكوّن إضافي معتمد.</span>
+
+## التراخيص {#licenses}
+
+يعرض المكوّن الإضافي المرخَّص لوحة <span class="ci-ui" data-key="AiLicense">الترخيص</span> على بطاقته: الحالة (<span class="ci-ui" data-key="PluginLicenseState_valid">صالح</span>،
+<span class="ci-ui" data-key="PluginLicenseState_grace">فترة السماح</span>، <span class="ci-ui" data-key="Expired">منتهي الصلاحية</span>، <span class="ci-ui" data-key="PluginLicenseState_not-yet-valid">غير صالح بعد</span>،
+<span class="ci-ui" data-key="PluginLicenseState_missing">لا يوجد ترخيص</span>، <span class="ci-ui" data-key="PluginLicenseState_invalid">ترخيص غير صالح</span>، <span class="ci-ui" data-key="PluginLicenseState_wrong-instance">تثبيت آخر</span>،
+<span class="ci-ui" data-key="PluginLicenseState_tampering-suspected">يُشتبه في تلاعب</span>، <span class="ci-ui" data-key="PluginLicenseState_refresh-required">يلزم التجديد</span> أو <span class="ci-ui" data-key="PluginLicenseState_unchecked">لم يُتحقَّق منه بعد</span>)،
+والتوقيع (<span class="ci-ui" data-key="PluginLicenseHostSignature_trusted">موقَّع من ناشر موثوق</span>، <span class="ci-ui" data-key="PluginLicenseHostSignature_invalid">تعذّر التحقق من التوقيع</span>،
+<span class="ci-ui" data-key="PluginLicenseHostSignature_unknown">مفتاح التوقيع غير موجود في مخزن الثقة</span>)، و<span class="ci-ui" data-key="PluginLicenseLicensee">المرخَّص له</span>، و<span class="ci-ui" data-key="PluginLicenseValidUntil">صالح حتى</span> (أو <span class="ci-ui" data-key="PluginLicensePerpetual">دائم</span>)، و<span class="ci-ui" data-key="PluginLicenseGraceUntil">فترة السماح حتى</span>، و<span class="ci-ui" data-key="PluginLicenseBound">مرتبط بالتثبيت</span> (معرّف التثبيت، أو <span class="ci-ui" data-key="PluginLicenseAnyInstallation">أي تثبيت</span>)، و<span class="ci-ui" data-key="DiagRptFeatures">الميزات</span>،
+و<span class="ci-ui" data-key="PluginLicenseChecked">وقت التحقق</span>. يقبل <span class="ci-ui" data-key="PluginLicenseUpload">رفع ملف الترخيص</span> (أو <span class="ci-ui" data-key="PluginLicenseReplace">استبدال ملف الترخيص</span>)
+ملفات `.cilic` و`.json` و`.lic` بحجم يصل إلى 64 KB؛ ويزيله <span class="ci-ui" data-key="PluginLicenseRemove">إزالة الترخيص</span>.
+
+عندما يكون الترخيص غير قابل للاستخدام: <span class="ci-ui" data-key="PluginLicenseDegraded">الوظائف المرخَّصة معطَّلة؛ ويُحتفظ بالبيانات الموجودة ونتائج الفهرسة.</span>
+قبل التحقق الأول: <span class="ci-ui" data-key="PluginLicenseNotChecked">لم يتحقق المكوّن الإضافي من ترخيصه بعد (يتحقق منه فور تفعيله، وبعد رفع ملف ترخيص، وكل ساعة).</span>
+
+**التحقق الأول.** يجري التحقق من ترخيص المكوّن الإضافي مرة واحدة فور تفعيله (بعد تثبيته واعتماده، أو تحديثه، أو تحميله عند بدء التشغيل) في الخلفية، ثم بعد كل رفع لملف ترخيص أو إزالته وفي الجولة التي تجري كل ساعة؛ لذا يصبح الترخيص المرفوع قبل الاعتماد صالحًا بمجرد تفعيل المكوّن الإضافي (`plugin.license.checked`، والمنفّذ هو النظام). ويُبيّن المكوّن الإضافي المرخَّص الذي لا ترخيص له أنه يحتاج إلى ترخيص (ارفع ملف ترخيص). أما المكوّن الإضافي **المجاني** (`pricing.model` في البيان هو `free`، مثل الوضع الداكن) فيحتاج إلى [الترخيص المجاني](#free-licence) ما دامت خدمة ContextIndex Cloud قيد التشغيل، ويطلبه ContextIndex نيابةً عنك.
+
+### المكوّنات الإضافية المجانية وترخيصها المجاني {#free-licence}
+
+المكوّن الإضافي المجاني لا يكلّف شيئًا، ويحصل على **ترخيص مجاني لهذا الحاسوب** من [ContextIndex Cloud](./contextindex-cloud): ترخيص المكوّنات الإضافية المجانية، المخصص لها وحدها، للاستخدام **التجاري وغير التجاري**، والمرتبط بعتاد هذا الحاسوب (بقيم التجزئة فقط). ولا يلزمك تأكيد أي شيء أو النقر على أي زر:
+
+- **عند التثبيت** يطلب ContextIndex الترخيص فورًا ويثبّته ويفعّل مقعده (`cloud.free-plugin-license.requested`).
+- **المكوّنات الإضافية المجانية المثبّتة سابقًا** تحصل على ترخيصها عند بدء التشغيل التالي ما دام الخادم متصلًا بالإنترنت.
+- **التجديد:** مدة الترخيص **14 يومًا**، ويُجدَّد تلقائيًا ما دام الخادم متصلًا بالإنترنت وما دام المكوّن الإضافي مجانيًا (`cloud.free-plugin-license.renewed`). وبعد تفعيله يعمل أيضًا **دون اتصال** وفق قواعد التراخيص الأخرى: حتى انتهاء صلاحيته، مضافًا إليها **7 أيام** هي فترة السماح.
+- **إلزامي:** ما دامت خدمة ContextIndex Cloud قيد التشغيل، يُحمَّل المكوّن الإضافي المجاني الذي لا يملك ترخيصًا صالحًا لكنه يبقى **غير نشط**: تظل وظائفه معطّلة (وهي السمة الداكنة في حالة الوضع الداكن)، وتبقى بياناته محفوظة. وتعرض اللوحة السبب وتقدّم <span class="ci-ui" data-key="CloudGetFree">الحصول على الترخيص المجاني</span>، الذي يطلب الترخيص فورًا (`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`، `contextindex cloud free-plugin-license <plugin-id>`). ويُسجَّل في سجل التدقيق كل انتقال بين الحالة النشطة وغير النشطة (`plugin.free-license.state-changed`، من الحالة السابقة إلى الحالة الجديدة).
+
+وتعرض لوحة <span class="ci-ui" data-key="PluginLicenseTitle">الترخيص</span> لمكوّن إضافي مجاني حالة هذا الترخيص:
+
+<Screenshot
+  name="plugins/free-licence"
+  pending
+  alt="لوحة ترخيص مكوّن إضافي مجاني مع حالة ترخيصه المجاني"
+/>
+
+| ما تعرضه اللوحة | المعنى |
+|---|---|
+| <span class="ci-ui" data-key="PluginFreeLicenseActive">مجاني · الترخيص المجاني نشط حتى … (يتجدد تلقائيًا)</span> | الترخيص مثبّت ويتجدد من تلقاء نفسه. |
+| <span class="ci-ui" data-key="PluginFreeLicenseMissing">مجاني · لا يوجد ترخيص مجاني بعد: يظل المكوّن الإضافي غير نشط حتى يحصل على ترخيص (يطلبه ContextIndex تلقائيًا عند الاتصال بالإنترنت)</span> | لا يوجد ترخيص بعد. ويطلبه <span class="ci-ui" data-key="CloudGetFree">الحصول على الترخيص المجاني</span> على الفور. |
+| <span class="ci-ui" data-key="PluginFreeLicenseRequestFailed">مجاني · تعذّر الحصول على الترخيص المجاني حتى الآن (…): يظل المكوّن الإضافي غير نشط حتى يحصل على ترخيص، وسيعيد ContextIndex المحاولة تلقائيًا</span> | فشل الطلب: تعذّر الوصول إلى الخدمة السحابية، أو <span class="ci-ui" data-key="PluginFreeLicenseReason_no-seat-email">لا يوجد في هذا التثبيت حساب ببريد إلكتروني يمكن تفعيل المقعد له</span>، أو رفضت الخدمة السحابية الطلب بالرمز المعروض. ويعيد ContextIndex المحاولة عند التحقق التالي. |
+| <span class="ci-ui" data-key="PluginFreeLicenseFailed">مجاني · تعذّر تجديد الترخيص المجاني: …</span> | فشل التجديد الأخير: تعذّر الوصول إلى الخدمة السحابية، أو لم يعد المكوّن الإضافي مجانيًا، أو رفضت الخدمة السحابية الطلب بالرمز المعروض. ويستمر الترخيص المثبّت حتى انتهائه. |
+| <span class="ci-ui" data-key="PluginFreeLicenseExpired">مجاني · انتهت صلاحية الترخيص المجاني في …: يظل المكوّن الإضافي غير نشط حتى يُجدَّد الترخيص</span> | انتهت صلاحية الترخيص وفترة السماح، مثلًا لأن الخادم بقي دون اتصال. ويعيد التجديد التالي عند الاتصال بالإنترنت تنشيط المكوّن الإضافي. |
+| <span class="ci-ui" data-key="PluginFreeLicenseInstalledUntil">مجاني · الترخيص صالح حتى … (دون تجديد تلقائي)</span> | ملف ترخيص رفعته بنفسك: لا يجدّده ContextIndex. |
+| <span class="ci-ui" data-key="PluginFreeLicenseOff">مجاني · لا يتوفر ترخيص مجاني ما دامت خدمة ContextIndex Cloud متوقفة</span> | خدمة ContextIndex Cloud متوقفة (`ContextIndex:Commerce:Enabled=false`، في التثبيتات غير المتصلة): لا يُطلب ترخيص مجاني ولا يُجدَّد، وتعمل المكوّنات الإضافية المجانية دون ترخيص. |
+| <span class="ci-ui" data-key="PluginFreeLicenseNotOffered">مجاني · لا تقدّم خدمة ContextIndex Cloud ترخيصًا مجانيًا لهذا المكوّن الإضافي</span> | لا يقدّم متجر الخدمة السحابية ترخيصًا مجانيًا لهذا المكوّن الإضافي، مثل مكوّن إضافي مجاني من ناشر آخر. |
+
+ويظهر الترخيص المثبّت الذي لا تاريخ لانتهائه، أو الذي في حالة تتطلب الانتباه، بالصيغة <span class="ci-ui" data-key="PluginFreeLicenseInstalled">مجاني · الترخيص مثبّت</span> أو <span class="ci-ui" data-key="PluginFreeLicenseState">مجاني · الترخيص: …</span>. وتخضع المكوّنات الإضافية المجانية لحالات الترخيص وعمليات التحقق وقواعد العمل دون اتصال نفسها التي تخضع لها المكوّنات الإضافية المرخَّصة؛ ولا يختلف سوى الطلب التلقائي. ويقدّم المكوّن الإضافي المجاني الذي يتحقق من التراخيص رابطًا هادئًا <span class="ci-ui" data-key="PluginLicenseAdd">إضافة ترخيص</span> يعرض أزرار الرفع.
+
+### دورة الحياة والتجديد {#license-lifecycle}
+
+تُظهر شارة الحالة دورة حياة الترخيص: <span class="ci-ui" data-key="PluginLicenseState_valid">صالح</span>، و<span class="ci-ui" data-key="PluginLicenseState_expiring-soon">تنتهي صلاحيته قريبًا</span> (صالح، ويقع
+انتهاء الصلاحية ضمن مهلة التنبيه المحددة في [إعدادات التراخيص](#license-settings))، و<span class="ci-ui" data-key="PluginLicenseState_grace">فترة السماح</span>،
+و<span class="ci-ui" data-key="Expired">منتهي الصلاحية</span> (تُعطَّل الوظائف المرخَّصة ويُحتفظ بالبيانات)، و<span class="ci-ui" data-key="PluginLicenseState_seat-not-activated">المقعد غير مفعَّل</span>،
+و<span class="ci-ui" data-key="PluginLicenseState_email-mismatch">عدم تطابق البريد الإلكتروني</span>، و<span class="ci-ui" data-key="PluginLicenseState_hardware-changed">تغيَّرت الأجهزة</span> (المقعد مرتبط بأجهزة أخرى، راجع
+[الربط بالأجهزة](#license-hardware))، و<span class="ci-ui" data-key="PluginLicenseState_tampering-suspected">يُشتبه في تلاعب</span> (أُعيدت الساعة إلى الوراء)،
+و<span class="ci-ui" data-key="PluginLicenseState_signature-invalid">التوقيع غير صالح</span> (عُدِّل الملف). يحتاج تفعيل المقعد إلى اتصال بالإنترنت مرة واحدة، ثم يعمل المكوّن الإضافي
+دون اتصال حتى تنتهي مدة الترخيص وفترة السماح التالية لها. يُتحقَّق من انتهاء الصلاحية وفترة السماح دون اتصال، فلا يلزم أي اتصال بالشبكة
+لكي ينتهي الترخيص.
+
+التجديد أو المقاعد الإضافية أو تغيير تخصيص المقاعد كلها **ملف ترخيص جديد** من الناشر. طبِّقه عبر <span class="ci-ui" data-key="PluginLicenseReplace">استبدال ملف
+الترخيص</span> أو <span class="ci-ui" data-key="PluginLicensePaste">لصق الترخيص</span> (الصق محتوى ملف `.cilic`، من رسالة بريد إلكتروني مثلًا)، فيعيد المكوّن الإضافي
+التحقق من ترخيصه فورًا ويستمر في العمل دون أن يُعاد تثبيته أبدًا. ويُطبَّق الترخيص الذي يشمل عدة مكوّنات إضافية (حزمة) عليها جميعًا. ويرفض
+ContextIndex ترخيصًا من الاشتراك نفسه صدر قبل الترخيص المثبَّت. وتُسجَّل التجديدات في سجل التدقيق باسم `plugin.license.renewed` مع
+الترخيص القديم والجديد وتاريخ الانتهاء والمقاعد.
+
+### تراخيص الصيغة 2: العميل والمقاعد {#license-seats}
+
+تعرض تراخيص الصيغة 2 <span class="ci-ui" data-key="PluginLicenseCustomer">العميل</span> (الاسم والبريد الإلكتروني)، ومدى مطابقة البريد الإلكتروني لحساب ما
+(<span class="ci-ui">يطابق الحساب …</span> أو <span class="ci-ui" data-key="PluginLicenseEmailMismatch">البريد الإلكتروني لا يطابق أي حساب</span> مع ذكر السبب)،
+و<span class="ci-ui" data-key="CloudEdition">الإصدار</span>، و<span class="ci-ui" data-key="PluginLicenseBundle">المكوّنات الإضافية في الترخيص</span> في حالة الحزمة، و<span class="ci-ui" data-key="PluginLicenseLineage">الترخيص ·
+الاشتراك</span> (معرّف الترخيص، والترخيص الذي يجدده، ومعرّف الاشتراك).
+
+يرتبط الترخيص بالبريد الإلكتروني لصاحب الترخيص، ويجب أن ينتمي إلى حساب في هذا التثبيت (افتراضيًا حساب مسؤول مفعَّل؛ راجع
+[إعدادات التراخيص](#license-settings)). ويمكن أن يتولى حساب ContextIndex السحابي هذا الدور لاحقًا، أما حتى ذلك الحين فالقرار للحسابات
+المحلية. ولكل مقعد كذلك بريد إلكتروني يجب أن ينتمي إلى حساب مفعَّل. أما الترخيص المجاني الذي تصدره سحابة ContextIndex لهذا التثبيت
+دون حساب، فيحمل بدلًا من ذلك بريدًا إلكترونيًا بديلًا يؤكده التثبيت نفسه عبر مقعده المرتبط بالعتاد، فلا يحتاج أي حساب إلى بريد إلكتروني.
+
+يمنح الترخيص عددًا من **المقاعد**، يستخدم كلًّا منها تثبيت واحد (جميع الخوادم التي تتشارك قاعدة بيانات الإدارة) أو، في حالة مقاعد
+الخوادم، خادم واحد. ويعرض جزء <span class="ci-ui" data-key="PluginSeatsTitle">المقاعد</span> في اللوحة المقعدَ الذي يستخدمه هذا الخادم (<span class="ci-ui">المقعد 2
+مفعَّل هنا (شهادة المقعد)</span>) أو <span class="ci-ui" data-key="PluginLicenseState_seat-not-activated">المقعد غير مفعَّل</span> أو <span class="ci-ui" data-key="PluginLicenseState_hardware-changed">تغيَّرت الأجهزة</span>،
+والربط بالأجهزة، والمقاعد التي يخصصها الترخيص، وشهادات المقاعد مع نتيجة التحقق من توقيعها، وإيصالات التحرير.
+
+**تُفعَّل المقاعد عبر الإنترنت.** يمرّ تثبيت المكوّن الإضافي المرخَّص وتفعيله، والمطالبة بأي مقعد (بما في ذلك المقعد المحجوز)، عبر خدمة
+الترخيص التابعة للناشر التي يحددها الترخيص؛ وينبّه إلى ذلك التحذير الأحمر <span class="ci-ui" data-key="PluginActivationInternetRequired">يتطلب تثبيت هذا المكوّن الإضافي وتفعيله اتصالًا بالإنترنت لإتمام التفعيل، ولا يمكن المطالبة بالمقاعد المحجوزة إلا عبر الإنترنت.</span> في لوحة الترخيص وفي مربع حوار التفعيل وعند الرفع.
+وعند غياب الاتصال يفشل التفعيل بعد بضع محاولات برسالة واضحة (<span class="ci-msg">لا يوجد اتصال بخدمة الترخيص …. يتطلب تثبيت هذا المكوّن الإضافي وتفعيله اتصالًا بالإنترنت: صِل هذا الخادم بالإنترنت ثم حاول مرة أخرى.</span>) دون أن يتغير شيء. وبعد التفعيل يعمل المقعد دون
+اتصال حتى ينتهي الترخيص.
+
+| الإجراء | ما يحدث |
+|---|---|
+| (لا شيء) | يصبح المقعد الذي يخصصه الترخيص لهذا التثبيت مفعَّلًا بمجرد تطبيق الترخيص. |
+| <span class="ci-ui" data-key="PluginSeatActivate">تفعيل مقعد</span> ← <span class="ci-ui" data-key="PluginSeatActivateOnline">التفعيل عبر الإنترنت</span> | يرسل إلى خدمة الترخيص طلب تفعيل موقَّعًا بمفتاح هذا التثبيت، لا يحمل من مكوّنات أجهزة هذا الجهاز سوى تجزئاتها، باسم البريد الإلكتروني لحساب مفعَّل ومع رقم مقعد اختياري؛ ثم تُطابَق شهادة المقعد العائدة مع الطلب وتُستورد. ويُسجَّل باسم `plugin.license.seat-activated-online` (وكذلك حالات الفشل مع رمز الخدمة). |
+| <span class="ci-ui" data-key="PluginSeatActivateOnline">التفعيل عبر الإنترنت</span> (بجوار مقعد محجوز) | يطالب عبر الإنترنت بمقعد يحجزه الترخيص لبريد إلكتروني. |
+| <span class="ci-ui" data-key="PluginSeatTransfer">النقل إلى هذه الأجهزة</span> | يظهر مع <span class="ci-ui" data-key="PluginLicenseState_hardware-changed">تغيَّرت الأجهزة</span>، وينقل المقعد إلى هذا الجهاز عبر الإنترنت. ويحدّ الناشر من عدد عمليات النقل في كل فترة؛ فإذا بلغ الحد ذكرت الرسالة الموعد الذي يصبح فيه النقل التالي ممكنًا. ويُسجَّل باسم `plugin.license.seat-transferred`. |
+| <span class="ci-ui" data-key="PluginSeatDeactivate">تحرير المقعد</span> | يوقف العمل المرخَّص على هذا الخادم فورًا (مع الاحتفاظ بالبيانات)، ويُبلغ خدمة الترخيص بالتحرير، ويحتفظ بإيصال تحرير (`.ciseatrcpt`) موقَّع بمفتاح التثبيت. ويُعيد <span class="ci-ui" data-key="PluginSeatReceiptDownload">تنزيل الإيصال</span> تنزيله. |
+
+**التفعيل دون اتصال بالاتفاق فقط.** يمكن السماح للتثبيتات التي لا تملك اتصالًا بالإنترنت بتبادل الملفات مع الناشر بدلًا من ذلك، لكن
+بالاتفاق معه فقط: ويتطلب ذلك إعداد الخادم `ContextIndex:Plugins:Licensing:AllowOfflineActivation` (المعطَّل افتراضيًا) **و**ترخيصًا
+أصدره الناشر للاستخدام دون اتصال. وعندئذٍ فقط تظهر <span class="ci-ui" data-key="PluginSeatRequestExport">تنزيل الطلب</span> (ملف طلب تفعيل، `.ciseatreq`)،
+و<span class="ci-ui" data-key="PluginSeatImport">استيراد شهادة المقعد</span> (الرد، `.ciseat`، بحد أقصى 16 كيلوبايت)، و<span class="ci-ui" data-key="PluginSeatClaim">تفعيل هنا</span> (مقعد
+محجوز، محليًا)، و<span class="ci-ui" data-key="PluginSeatAttachReceipt">إرفاق إيصال التحرير</span>، ولا يظهر التحذير الأحمر. وفي غير ذلك تُرفض هذه الإجراءات
+(<span class="ci-msg">التفعيل دون اتصال معطَّل على هذا الخادم: فعِّل المقعد عبر الإنترنت …</span>، <span class="ci-msg">لا يمكن المطالبة
+بالمقاعد المحجوزة إلا عبر الإنترنت: …</span>).
+
+**نقل مقعد إلى جهاز آخر**: حرِّر المقعد في التثبيت القديم (ويُبلَّغ عن التحرير عبر الإنترنت)، ثم فعِّل مقعدًا في التثبيت الجديد. وإذا فُقد
+الجهاز القديم، يلغي الناشر شهادته في ملف الترخيص التالي.
+
+**تراخيص بعدة مقاعد.** عند تفعيل مقعد من ترخيص ContextIndex Cloud يعرض مربع الحوار <span class="ci-ui" data-key="PluginSeatChooser">مقاعد الاشتراك</span>: يحمل كل مقعد إحدى العلامات <span class="ci-ui" data-key="PluginSeatChooserThis">هذا التثبيت</span> أو <span class="ci-ui" data-key="PluginSeatChooserFree">شاغر</span> أو <span class="ci-ui" data-key="PluginSeatChooserTaken">مستخدَم منذ …</span>، فتختار مقعدًا متاحًا. أما <span class="ci-ui" data-key="PluginSeatClaimOnline">التفعيل عبر الإنترنت</span> بجانب مقعد محجوز فيطالب بذلك المقعد ويؤكد بالرسالة <span class="ci-msg" data-key="PluginSeatActivated">المقعد مفعَّل في هذا التثبيت.</span>
+
+يفتح <span class="ci-ui" data-key="PluginSeatDeactivate">تحرير المقعد</span> مربع الحوار <span class="ci-ui" data-key="PluginSeatDeactivateTitle">تحرير هذا المقعد</span> الذي ينبِّه: <span class="ci-msg" data-key="PluginSeatDeactivateWarning">يتوقف … فورًا عن العمل المرخَّص في هذا التثبيت، مع الاحتفاظ ببياناته. أرسل الإيصال إلى الناشر ليُتاح استخدام المقعد في تثبيت آخر.</span> يمكنك ملء الحقل <span class="ci-ui" data-key="PluginSeatDeactivateReason">السبب (اختياري)</span>، وإذا كان الترخيص يحدِّد خدمة تراخيص أمكنك تحديد <span class="ci-ui" data-key="PluginSeatDeactivateOnline">أبلِغ أيضًا خدمة التراخيص لدى الناشر بالتحرير</span>. يحرِّر <span class="ci-ui" data-key="PluginSeatDeactivateConfirm">التحرير وتنزيل الإيصال</span> المقعد وينزِّل الإيصال (`.ciseatrcpt`، ويُسجَّل في سجل التدقيق باسم `plugin.license.seat-deactivated`). وإذا فشل التنزيل (<span class="ci-msg" data-key="PluginSeatDownloadFailed">تعذَّر تنزيل الملف.</span>) أمكن الحصول على الإيصال لاحقًا بالأمر <span class="ci-ui" data-key="PluginSeatReceiptDownload">تنزيل الإيصال</span>.
+
+### الربط بالأجهزة {#license-hardware}
+
+تعرض تراخيص الناشر الذي يربط المقاعد بالأجهزة <span class="ci-ui">الربط بالأجهزة: يجب أن يتطابق 2 من المكوّنات المرتبطة · هذا الجهاز:
+disk-serial, os-machine-id, system-board</span>. وعند تفعيل مقعد، يقرأ ContextIndex ما يصل إلى أربعة مكوّنات من هذا الجهاز ويرسل
+**تجزئة واحدة لكل مكوّن**، ولا يرسل أبدًا أي قيمة من قيم الأجهزة: PBKDF2-HMAC-SHA256 مع ملح عشوائي خاص بالترخيص ومعرّف التثبيت واسم
+المكوّن، فلا يمكن تتبّع التجزئات للوصول إلى الأرقام التسلسلية، وتختلف من ترخيص إلى آخر ومن تثبيت إلى آخر. وتحفظ شهادة المقعد هذه
+التجزئات، ويعيد كل تحقق من الترخيص حسابها محليًا ويشترط تطابق *k* منها (يحدد الناشر *k*، والافتراضي 2 من 3)، لذا يبقى المقعد قائمًا عند
+استبدال قطعة واحدة (كقرص).
+
+| المكوّن | Windows | Linux | macOS |
+|---|---|---|---|
+| `os-machine-id` | `MachineGuid` (السجل) | `/etc/machine-id` | `IOPlatformUUID` |
+| `system-board` | معرّف UUID للنظام في SMBIOS (الرقم التسلسلي للوحة الأم عند وجود قيم نائبة) | `/sys/class/dmi/id/product_uuid` (للجذر فقط) | `IOPlatformSerialNumber` |
+| `disk-serial` | الرقم التسلسلي للقرص الذي يحمل وحدة تخزين النظام | الرقم التسلسلي للقرص الذي يحمل `/` | الرقم التسلسلي للقرص الداخلي |
+| `instance-key` | مفتاح عشوائي في `<data>/licensing/instance.key`: يُضاف في الحاويات والأجهزة الافتراضية وعندما لا يمكن قراءة سوى أقل من ثلاثة مكوّنات | | |
+
+تستخدم **الحاويات** مكوّن `system-board` الخاص بالمضيف (إن أمكن قراءته) ومفتاح المثيل: احفظ مجلد البيانات على وحدة تخزين دائمة، وإلا
+عُدَّت كل حاوية جديدة أجهزةً جديدة. أما **الأجهزة الافتراضية** فهي أجهزة قائمة بذاتها، ويحتاج كل استنساخ منها إلى مقعد خاص به. وعندما
+يتطابق عدد قليل جدًا من المكوّنات، تصبح الحالة <span class="ci-ui" data-key="PluginLicenseState_hardware-changed">تغيَّرت الأجهزة</span> مع <span class="ci-ui">المقعد … في هذا التثبيت
+مرتبط بأجهزة أخرى: يتطابق … من أصل … من المكوّنات، والمطلوب ….</span> و<span class="ci-ui" data-key="PluginSeatTransfer">النقل إلى هذه الأجهزة</span>.
+
+### قسم التراخيص والإعدادات {#license-settings}
+
+يسرد قسم <span class="ci-ui" data-key="NtfGroup_licenses">التراخيص</span> أسفل بطاقات المكوّنات الإضافية كل ترخيص مثبَّت مع حالته وتاريخ انتهاء صلاحيته (مع الأيام
+المتبقية) ومقعد هذا التثبيت. وتشمل <span class="ci-ui" data-key="PluginLicenseSettings">إعدادات التراخيص</span>:
+
+- <span class="ci-ui" data-key="PluginLicenseWarningDays">التنبيه قبل انتهاء الصلاحية (بالأيام)</span>: من 1 إلى 365 (الافتراضي 30). يُنبَّه المسؤولون حينئذٍ، ثم مجددًا قبل 7 أيام
+  وقبل يوم واحد (إشعار <span class="ci-ui" data-key="NtfType_plugin_license_expiring">ترخيص مكوّن إضافي تنتهي صلاحيته قريبًا</span>)، وعندما يفقد الترخيص صلاحيته الكاملة
+  (<span class="ci-ui" data-key="NtfType_plugin_license_problem">مشكلة في ترخيص مكوّن إضافي</span>).
+- <span class="ci-ui" data-key="PluginLicenseEmailRule">يجب أن يطابق البريد الإلكتروني للترخيص</span>: <span class="ci-ui" data-key="PluginLicenseEmailRule_any-administrator">أي حساب مسؤول</span> أو
+  <span class="ci-ui" data-key="PluginLicenseEmailRule_specific-user">حساب محدد يُختار</span> (ثم <span class="ci-ui" data-key="PluginLicenseEmailUser">الحساب</span>). تعرض القائمة الحسابات المفعَّلة.
+
+<Screenshot
+  name="plugins/license-settings-account"
+  pending
+  alt="إعدادات الترخيص مع خيار حساب محدَّد وقائمة الحسابات"
+/>
+
+يُسجَّل كل تغيير في سجل التدقيق (`plugin.license.settings-changed`، القديم ← الجديد). وتتوفر الإجراءات نفسها في HTTP API
+(`/api/v1/admin/plugins/licenses…`، `/api/v1/admin/plugins/license-settings`) وفي [CLI](../cli/plugins.md#licenses-and-seats).
+
+عندما تكون إحدى قيم هذه الإعدادات غير صالحة، يعرض شريط الحفظ العبارة <span class="ci-ui" data-key="ValidationProblemsOne">مشكلة واحدة تحتاج إلى انتباهك</span> (أو عدد المشكلات)، ويؤدي النقر عليها إلى الانتقال إلى الحقل.
+
+## الميزات {#extension-points}
+
+افتح تبويب الميزات في صفحة المكوّنات الإضافية. ابحث باسم الميزة أو المكوّن أو الاسم التقني. توضّح كل بطاقة السلوك المدمج والخيار الحالي. اختر أحد الخيارات أو استخدم مفتاح التبديل لتطبيق التغيير على الجميع. يمكنك التراجع لاستعادة الخيار السابق، أو مراجعة حزمة وإضافة ترخيصها وتغيير ظهور عناصر واجهتها من الصفحة نفسها.
+
+بعد اعتماد [الوضع الداكن](../plugins/dark-mode.mdx)، افتح قائمة السمات لتفعيله للجميع واستخدامه في هذا المتصفح. يمكنك التراجع عن التغيير من مربع الحوار نفسه.
+
+`/admin/plugins/features?point=ui-contributions` · `extension-point.selection-changed`
+
+<Screenshot name="plugins/features" pending marks={[{n: 1, region: 'search'}, {n: 2, region: 'group'}, {n: 3, region: 'point'}]} alt="الميزات" />
+
+1. <span class="ci-ui" data-key="PluginFeaturesSearch">البحث في الميزات</span> في شريط الأدوات، وإلى جانبه رقاقات التصفية.
+2. مجموعة من الميزات المترابطة.
+3. ميزة واحدة: السلوك المدمج والاختيار الحالي والمكوّنات الإضافية القادرة على تولي المهمة، ولكل منها اسمه التقني.
+
+- يُطبَّق على الفور مفتاح التبديل في ميزة تسمح بعدة مكوّنات إضافية؛ وتتيح رسالة الحفظ التراجع عنه. أما تفعيل أدوات MCP فيسبقه سؤال: <span class="ci-ui" data-key="ExtensionPointsMcpConfirm">هل تريد تفعيل أدوات MCP لهذا المكوّن الإضافي؟ سيتمكن وكلاء البرمجة الذين يملكون مفتاحًا أو رمزًا بالنطاق mcp:write من تغيير البيانات عبره.</span>، ويُؤكَّد بالزر <span class="ci-ui" data-key="ExtensionPointEnable">تفعيل</span>.
+- لا يمكن تفعيل مكوّن إضافي ترخيصه غير صالح للاستخدام.
+- الميزة التي تضم أكثر من خمسة خيارات تعرض <span class="ci-ui" data-key="ExtensionPointShowAll">عرض الكل (…)</span> ثم حقل بحث. وتُدرج الاختيارات المحدَّدة لمشاريع بعينها تحت <span class="ci-ui" data-key="ExtensionPointProjectOverrides">خيارات خاصة بالمشاريع (…)</span>.
+- إذا لم يطابق شيء البحث أو عوامل التصفية، تعرض الصفحة <span class="ci-ui" data-key="NoResults">لا توجد نتائج.</span> و<span class="ci-ui" data-key="ClearFilters">مسح عوامل التصفية</span>.
+
+<Screenshot
+  name="plugins/extension-points-pending"
+  pending
+  alt="ميزة مع مكوّن إضافي ينتظر الموافقة"
+  marks={[
+    {n: 1, region: 'open'},
+  ]}
+/>
+
+1. الزر الذي يفتح المكوّن الإضافي المنتظِر.
+
+<Screenshot
+  name="plugins/features-no-match"
+  pending
+  alt="البحث في الميزات بلا نتائج مع زر مسح عوامل التصفية"
+/>
+
+### فضاءات المتجهات {#vector-spaces}
+
+[فضاءات المتجهات](../user-guide/projects#vector-spaces)
+
+### تركيبات المشاريع {#project-compositions}
+
+[تركيبات المشاريع](../user-guide/projects#project-compositions)
+
+### تسريع GPU {#gpu-acceleration}
+
+[تسريع GPU](../user-guide/local-ai-models#gpu-acceleration)
+
+### التضمين المتوازي {#parallel-embedding}
+
+[التضمين المتوازي](../user-guide/local-ai-models#parallel-embedding)
+
+## سجل المحلِّلات {#analyzer-registry}
+
+[سجل المحلِّلات](./settings#analyzer-registry)
+
+## اللغات المدعومة {#supported-languages}
+
+[اللغات المدعومة](./settings#supported-languages)
+
+## الرسائل والحلول {#messages-and-solutions}
+
+| الرسالة | السبب | الحل |
+|---|---|---|
+| <span class="ci-msg">Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | محاولة الاعتماد أو التثبيت أثناء توقف التحميل. | فعّل تحميل المكوّنات الإضافية وأعد التشغيل. |
+| <span class="ci-msg">Type the plugin id '…' exactly to confirm the approval.</span> | التأكيد غير مطابق. | اكتب المعرّف كما هو معروض. |
+| <span class="ci-msg">The plugin assembly changed since it was displayed (SHA-256 is now …). Review it again before approving.</span> | استُبدل الملف أثناء فتح مربع الحوار. | أعد الفحص، ثم راجع مجددًا. |
+| <span class="ci-msg">The plugin's dependency files changed since they were displayed. Review them again before approving.</span> | تغيّر أحد ملفات التبعيات. | أعد الفحص، ثم راجع مجددًا. |
+| <span class="ci-msg">This plugin is already approved by configuration (ContextIndex:Plugins:ApprovedSha256).</span> | لا يوجد ما يحتاج إلى اعتماد. | — |
+| <span class="ci-msg">The package signature is invalid: the files were modified after the publisher signed them.</span> | عُدِّلت الحزمة. | احصل على الحزمة مجددًا من الناشر. |
+| <span class="ci-msg">This plugin is approved by configuration (ContextIndex:Plugins:ApprovedSha256) and cannot be revoked here.</span> | محاولة إبطال اعتماد ممنوح عبر الإعدادات. | أزل التجزئة من الإعدادات وأعد التشغيل. |
+| <span class="ci-msg">The plugin is not compatible with this ContextIndex: …</span> | تحتاج الحزمة إلى إصدار آخر من API المكوّنات الإضافية أو من المضيف. | استخدم إصدارًا من المكوّن الإضافي مخصّصًا لإصدار ContextIndex هذا. |
+| <span class="ci-msg" data-key="Svc_PluginCatalogStale">لا تطابق الحزمة المنزَّلة الدليل الموقَّع (SHA-256)، حتى بعد إعادة تحميل الدليل؛ لم يُثبَّت أي شيء. حدّث الدليل وحاول مرة أخرى؛ وإذا استمر الفشل، فقد تغيّرت الحزمة على خادم الدليل بعد توقيع الدليل.</span> | لا يزال التنزيل غير مطابق للدليل الموقَّع بعد إعادة تحميل الدليل. | اختر <span class="ci-ui" data-key="PluginCatalogRefresh">تحقق من الدليل</span> وثبّت مرة أخرى؛ وإذا استمر الفشل، فاطلب من ناشر الدليل توقيع الدليل من جديد. |
+
+## إعدادات التكوين {#configuration}
+
+| المفتاح | افتراضي | التأثير |
+|---|---|---|
+| `ContextIndex:Plugins:Enabled` | `true` | السماح بتحميل المكوّنات الإضافية المعتمدة. |
+| `ContextIndex:Plugins:Directory` | `<data>/plugins` | مجلد المكوّنات الإضافية (تُفسَّر المسارات النسبية انطلاقًا من دليل البيانات). |
+| `ContextIndex:Plugins:ApprovedSha256` | فارغ | الاعتمادات الممنوحة عبر الإعدادات (للقراءة فقط في الصفحة). |
+| `ContextIndex:Plugins:RegistrationTimeoutSeconds` | `30` | المدة المسموح بها لبدء تشغيل المكوّن الإضافي قبل التخلي عن تفعيله. |
+| `ContextIndex:Plugins:PackageInstallAvailable` | `true` | إظهار خيار الرفع وقبول الحزم؛ وتمنع القيمة `false` رفع الحزم. |
+| `ContextIndex:Plugins:MaxPackageSizeMegabytes` | `64` | الحد الأقصى لحجم الحزمة، 1–512 MB. |
+| `ContextIndex:Plugins:Signing:TrustedPublisherKeys` | فارغ | يقبل ContextIndex الإضافات التي وقّعها ContextIndex فقط. |
+| `ContextIndex:Plugins:Signing:RequireTrustedSignature` | `false` | لا يُسمح بالإضافات غير الموقّعة إلا في بيئة `Development`. |
+| `ContextIndex:Plugins:Licensing:AllowOfflineActivation` | `false` | السماح بالتفعيل دون اتصال (ملفات الطلب والشهادة، والمطالبة المحلية بالمقاعد المحجوزة). بالاتفاق مع الناشر فقط، للتثبيتات التي لا تملك اتصالًا بالإنترنت؛ ويجب أن يسمح الترخيص بذلك أيضًا. |
+| `ContextIndex:Plugins:Licensing:ServiceTimeoutSeconds` | `15` | المهلة الزمنية لطلب واحد إلى خدمة ترخيص (5–120 ثانية). |
+| `ContextIndex:Plugins:Licensing:ServiceAttempts` | `3` | عدد المحاولات عندما يتعذّر الوصول إلى خدمة الترخيص أو تردّ بالرمز 408 أو 429 أو 5xx (1–5). |
+| `ContextIndex:Plugins:Licensing:ServiceRetryDelayMilliseconds` | `1000` | فترة الانتظار الأولى بين المحاولات (تتضاعف في كل مرة؛ وتُقدَّم قيمة `Retry-After` التي ترسلها الخدمة إذا لم تتجاوز 30 ثانية). |
+
+جميع المفاتيح: [مرجع الإعدادات](./configuration-reference).
+
+## صفحات ذات صلة {#related-pages}
+
+- [الأمان والتدقيق](./security-and-audit): إدخالات التدقيق `plugin.*`.
+- [CLI: المكوّنات الإضافية](../cli/plugins).
+- [نماذج الذكاء الاصطناعي المحلية](../user-guide/local-ai-models): المكوّنات الإضافية لتوزيع النماذج على عدة وحدات GPU.
+
+## حالة البناء
+
+تعرض صفحة التشخيص حالة بناء المضيف. عند بدء التشغيل، يتحقق ContextIndex من توقيع الإصدار وقيم التجزئة للتجميعات والملفات الثابتة الموزّعة معه. يُصنّف البناء على أنه معدّل إذا كانت شهادة البناء مفقودة أو غير صالحة، أو تغيّر أحد الملفات. ويمكن استخدام مفاتيح التطوير عند اختيار بيئة التطوير صراحةً.
+
+القيمة الافتراضية للحقل `builds` في بيان المكوّن الإضافي الموقّع هي `official`، وهي السياسة المعتمدة للوضع الداكن. وإذا وقّع المالك المكوّن الإضافي وضبط القيمة على `any`، فيمكن تشغيله أيضًا على بناء معدّل. يظل المكوّن المرفوض مثبّتًا وغير نشط. ويمكن قراءة الحالة نفسها عبر `GET /api/v1/admin/diagnostics` أو `contextindex diagnostics` أو أداة MCP المخصّصة للقراءة فقط `get_build_state`.
+
+يرسل ContextIndex ملف `build-attestation.json` بعد التحقق منه مع طلبات الترخيص، ويضمّنه في طلب تفعيل المقعد الموقّع. تثق السحابة المحلية وبيئتا التطوير والاختبار المرحلي بمفتاح التطوير. وتقتصر الثقة في بيئة الإنتاج على مفتاح توقيع إصدارات الإنتاج.

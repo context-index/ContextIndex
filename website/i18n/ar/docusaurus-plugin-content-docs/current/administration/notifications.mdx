@@ -1,0 +1,463 @@
+---
+title: "الإشعارات"
+description: "البريد الإلكتروني وTelegram وWebhooks للتنبيهات والأحداث: القنوات وأزرار اختبارها، والقواعد لكل قناة ونوع حدث، ومنع التكرار وإعادة المحاولة، وسجل التسليم بجميع الحالات والأخطاء."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+اضبط التسليم في **القنوات**. تحدد **القواعد** المستلمين والقنوات الافتراضية لكل نوع حدث. يعرض **سجل التسليم** المحاولات وإعادة الإرسال. ابحث في **القوالب** لقراءة نصوص رسائل الأحداث المضمّنة وأحداث الإضافات.
+
+تحدّد **الإشعارات** كيفية إبلاغ ContextIndex للمستخدمين بالتنبيهات والأحداث: عبر البريد الإلكتروني (SMTP) وTelegram وWebhooks (Microsoft Teams،
+Slack، Mattermost، Discord، وأي جهة تستقبل JSON)، وبإدخالات شخصية في جرس الإشعارات. افتحها من الشريط الجانبي ضمن
+**الإدارة ← الإشعارات** (العنوان `/admin/notifications`). لا تظهر إلا للمسؤولين. العنوان الفرعي: <span class="ci-ui" data-key="NtfAdminSubtitle">البريد الإلكتروني وTelegram وWebhooks للتنبيهات والأحداث: القنوات، ومن يتلقى ماذا، وسجل التسليم.</span>
+
+<Screenshot
+  name="notifications/page"
+  alt="صفحة الإشعارات: إشعاراتي والعدادات وعلامات التبويب وقسم عام وقسم البريد الإلكتروني"
+  marks={[
+    {n: 1, region: 'my'},
+    {n: 2, region: 'counts'},
+    {n: 3, region: 'tabs'},
+    {n: 4, region: 'general'},
+    {n: 5, region: 'email'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NavMyNotifications">إشعاراتي</span>: اشتراكاتك ووجهات التسليم التي اخترتها ([إشعاراتي](../user-guide/my-notifications)).
+2. <span class="ci-ui">… في قائمة الانتظار</span> (عمليات تسليم تنتظر الإرسال) و<span class="ci-ui">… إخفاق خلال 24 ساعة</span> (باللون الأحمر عندما لا يكون العدد 0).
+3. علامات التبويب <span class="ci-ui" data-key="NtfTabChannels">القنوات</span> و<span class="ci-ui" data-key="NtfTabRules">القواعد</span> و<span class="ci-ui" data-key="NtfTabHistory">سجل التسليم</span>
+   و<span class="ci-ui" data-key="NtfTabTemplates">القوالب</span>.
+4. <span class="ci-ui" data-key="ChatModeGeneral">عام</span> ([أدناه](#general)).
+5. <span class="ci-ui" data-key="NtfEmailSection">البريد الإلكتروني (SMTP)</span> ([أدناه](#e-mail-smtp)).
+
+:::info[كيف ينتقل الإشعار]
+
+تُصدر إحدى الوحدات **حدثًا** (فشل تشغيل فهرسة، أو امتلاء القرص تقريبًا، أو إنشاء مفتاح API جديد …). يحدّد ContextIndex من
+يحق له تلقيه — المسؤولون؛ وقرّاء المشروع أيضًا للأحداث المتعلقة به؛ والمستخدم المعني أيضًا للأحداث المتعلقة به — وعبر أي
+قنوات، استنادًا إلى [قواعد أنواع الأحداث](#event-types) واختيارات كل مستلم. تُكتب كل رسالة بلغة المستلم
+وتُخزّن في صندوق صادر دائم، تُرسل منه وتُعاد محاولة إرسالها وتُسجّل. تحتوي الرسائل على عنوان ونص قصير ورابط،
+**ولا تحتوي أبدًا على محتوى المشاريع أو الأسرار**.
+
+:::
+
+## القنوات {#channels}
+
+تحتوي علامة التبويب **القنوات** على إعدادات القنوات. يُظهر أي تغيير شريط الحفظ في أسفل الصفحة (<span class="ci-ui" data-key="UnsavedChanges">تغييرات غير محفوظة</span>،
+<span class="ci-ui" data-key="DiscardChanges">تجاهل التغييرات</span>، <span class="ci-ui" data-key="Save">حفظ</span>)، ويحفظ الحفظ جميع هذه الإعدادات
+(<span class="ci-ui" data-key="NtfSaved">حُفظت إعدادات الإشعارات.</span>). وإذا غادرت الصفحة وفيها تغييرات غير محفوظة، تُسأل أولًا. تُخزّن الأسرار (كلمة مرور SMTP ورمز وصول البوت وعناوين URL ومفاتيح Webhooks)
+مشفّرة، وهي **للكتابة فقط**: لا تعرض الصفحة سوى <span class="ci-ui" data-key="NtfSecretStored">محفوظ – اتركه فارغًا للإبقاء عليه</span>. إذا كانت قيمة ما غير صالحة، يعرض شريط الحفظ <span class="ci-ui" data-key="ValidationProblemsOne">مشكلة واحدة تحتاج إلى انتباهك</span> أو <span class="ci-ui" data-key="ValidationProblemsMany">… مشكلات تحتاج إلى انتباهك</span>؛ وتنقلك نقرة إلى الحقل.
+
+### عام {#general}
+
+<span class="ci-ui" data-key="NtfGeneralHint">يجعل العنوان العام الروابط في الرسائل قابلة للنقر. تحتوي الرسائل على العناوين والروابط فقط، ولا تحتوي أبدًا على محتوى المشاريع أو الأسرار.</span>
+
+| الإعداد | الافتراضي | التأثير |
+|---|---|---|
+| <span class="ci-ui" data-key="NtfEnabled">تسليم الإشعارات</span> | مفعَّل | <span class="ci-ui" data-key="NtfEnabledHint">عند الإيقاف: لا يُرسل أي شيء عبر البريد الإلكتروني أو Telegram أو Webhooks أو في صورة رسائل شخصية داخل التطبيق.</span> تعرض الصفحة حينئذٍ <span class="ci-ui" data-key="NtfDisabledHint">الإشعارات متوقفة: لا تُسلَّم الأحداث عبر أي قناة باستثناء التنبيهات في جرس الإشعارات.</span> |
+| <span class="ci-ui" data-key="NtfPublicBaseUrl">العنوان العام لـ ContextIndex</span> | فارغة | <span class="ci-ui" data-key="NtfPublicBaseUrlHint">مثلًا https://contextindex.example.com. إن تُرك فارغًا استُخدم ContextIndex:PublicBaseUrl المُهيّأ، وإن لم يوجد فلن تحتوي الرسائل على روابط.</span> إذا كان غير صالح: <span class="ci-msg" data-key="Svc_NtfBaseUrlInvalid">يجب أن يكون العنوان العام عنوان URL مطلقًا من نوع http أو https دون استعلام.</span> |
+
+### البريد الإلكتروني (SMTP) {#e-mail-smtp}
+
+<span class="ci-ui" data-key="NtfEmailHint">تُرسل الرسائل عبر خادم SMTP المُعدّ بجزء HTML وجزء نص عادي، بلغة كل مستلم.</span>
+تستخدم جميعها [تصميمًا واحدًا للبريد الإلكتروني](#e-mail-layout). وتُرسل القناة نفسها أيضًا رسائل الأمان الخاصة بـ ContextIndex: روابط إعادة تعيين كلمة المرور
+ورموز تسجيل الدخول وروابط تسجيل الدخول ([أدناه](#password-reset-by-e-mail)).
+
+<Screenshot
+  name="notifications/email"
+  alt="قسم البريد الإلكتروني: مفتاح التبديل وخادم SMTP والمنفذ وأمان الاتصال والمستخدم وكلمة المرور والمرسل وحقل الاختبار واختبار فاشل"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'host'},
+    {n: 3, region: 'port'},
+    {n: 4, region: 'security'},
+    {n: 5, region: 'user'},
+    {n: 6, region: 'password'},
+    {n: 7, region: 'from'},
+    {n: 8, region: 'from-name'},
+    {n: 9, region: 'test'},
+    {n: 10, region: 'result'},
+  ]}
+/>
+
+| # | الحقل | افتراضي | ملاحظات |
+|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="NtfEmailEnabled">إرسال البريد الإلكتروني</span> | متوقف | يتطلب خادمًا ومرسلًا: <span class="ci-msg" data-key="Svc_NtfSmtpHostRequired">يلزم خادم SMTP عند تفعيل البريد الإلكتروني.</span>، <span class="ci-msg" data-key="Svc_NtfSenderRequired">يلزم عنوان مرسل عند تفعيل البريد الإلكتروني.</span> |
+| 2 | <span class="ci-ui" data-key="NtfSmtpHost">خادم SMTP</span> | | اسم المضيف أو عنوانه، بحد أقصى 255 حرفًا ودون مسافات (<span class="ci-msg" data-key="Svc_NtfSmtpHostInvalid">اسم خادم SMTP غير صالح.</span>). |
+| 3 | <span class="ci-ui" data-key="NtfSmtpPort">المنفذ</span> | 587 | 1–65535 (<span class="ci-msg" data-key="Svc_ConnectorPortRange">يجب أن يكون المنفذ بين 1 و65535.</span>). |
+| 4 | <span class="ci-ui" data-key="NtfSmtpSecurity">أمان الاتصال</span> | <span class="ci-ui" data-key="NtfSmtpStartTls">STARTTLS (إلزامي)</span> | يتوفر أيضًا <span class="ci-ui" data-key="NtfSmtpTls">TLS (ضمني، SMTPS)</span> و<span class="ci-ui" data-key="NtfSmtpNone">بلا تشفير</span>. <span class="ci-ui" data-key="NtfSmtpSecurityHint">STARTTLS: عادةً المنفذ 587. TLS (ضمني): عادةً المنفذ 465.</span> عند اختيار بلا تشفير: <span class="ci-ui" data-key="NtfSmtpNoneWarning">دون تشفير تنتقل كلمة المرور والرسائل نصًا واضحًا. لا تستخدم هذا الخيار إلا لمُرحِّل على الجهاز نفسه أو على شبكة موثوقة.</span> |
+| 5 | <span class="ci-ui" data-key="NtfSmtpUser">اسم المستخدم</span> | | اختياري (بحد أقصى 256 حرفًا)؛ اتركه فارغًا عند استخدام مُرحِّل دون مصادقة. |
+| 6 | <span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span> | | <span class="ci-ui" data-key="NtfSecretWriteOnly">محفوظ مشفّرًا، ولا يُعرض مرة أخرى أبدًا ولا تُعيده API.</span> يحذفها خيار <span class="ci-ui" data-key="NtfRemoveSecret">إزالة السر المحفوظ</span>. بحد أقصى 512 حرفًا. |
+| 7 | <span class="ci-ui" data-key="NtfSmtpFrom">عنوان المرسل</span> | | مثلًا `contextindex@example.com` (<span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">أدخل عنوان بريد إلكتروني صالحًا.</span>). |
+| 8 | <span class="ci-ui" data-key="NtfSmtpFromName">اسم المرسل</span> | `ContextIndex` | بحد أقصى 100 حرف. |
+| 9 | <span class="ci-ui" data-key="NtfTestRecipient">مستلم الاختبار</span> و<span class="ci-ui" data-key="NtfSendTestEmail">إرسال بريد إلكتروني تجريبي</span> | <span class="ci-ui" data-key="NtfTestRecipientDefault">عنوان بريدك الإلكتروني</span> | يرسل رسالة اختبار باستخدام الإعدادات **المحفوظة**. |
+| 10 | النتيجة | | <span class="ci-ui" data-key="NtfTestSent">أُرسلت رسالة الاختبار.</span> أو <span class="ci-msg">تعذّر إرسال رسالة الاختبار: …</span> |
+
+تُرسل رسائل البريد الإلكتروني إلى العنوان الموجود في الملف التعريفي لكل مستلم ([المستخدمون والوصول](./users-and-access)). لا يتلقى المستلم الذي لا يملك عنوانًا
+أي بريد إلكتروني؛ ويعرض الاختبار حينئذٍ <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">لا يحتوي الملف التعريفي على عنوان بريد إلكتروني؛ اطلب من أحد المسؤولين إضافته.</span> ويتطلب الاختبار
+أيضًا تفعيل البريد الإلكتروني وحفظ الإعدادات: <span class="ci-msg">لم يُعدّ أحد المسؤولين القناة e-mail.</span>
+
+**نتيجة الاختبار مهمة.** يحتفظ ContextIndex بنتيجة آخر رسالة اختبار مع الإعدادات التي أُرسلت بها (الخادم
+والمنفذ وأمان الاتصال والمستخدم والمرسل). لا تُتاح الميزات التي تعتمد على عمل البريد الإلكتروني (إعادة تعيين كلمة المرور بالبريد الإلكتروني ورموز البريد الإلكتروني وروابط تسجيل الدخول)
+إلا ما دام الاختبار الأخير قد **نجح بالإعدادات الحالية**: بعد تغيير أي منها أو حفظ كلمة مرور SMTP جديدة،
+أرسل اختبارًا جديدًا. يُسجّل كل اختبار في سجل التدقيق باسم `notifications.email-tested` مع نتيجته. وتحفظ خطوة البريد الإلكتروني الاختيارية في
+[إعداد التشغيل الأول](../getting-started/first-run-setup#step-3--e-mail-optional) الإعدادات نفسها وتُرسل الاختبار نفسه.
+
+#### إعادة تعيين كلمة المرور بالبريد الإلكتروني {#password-reset-by-e-mail}
+
+مفتاح التبديل <span class="ci-ui" data-key="NtfEmailPasswordReset">إعادة تعيين كلمة المرور بالبريد الإلكتروني</span> (مفعَّل افتراضيًا) بجوار <span class="ci-ui" data-key="NtfEmailEnabled">إرسال البريد الإلكتروني</span>:
+<span class="ci-ui" data-key="NtfEmailPasswordResetHint">يرسل «هل نسيت كلمة المرور؟» في صفحة تسجيل الدخول رابطًا إلى الحسابات المحلية التي لها عنوان بريد إلكتروني. لا يُعرض إلا بعد رسالة اختبار ناجحة بالإعدادات الحالية.</span> تعرض صفحة تسجيل الدخول <span class="ci-ui" data-key="ForgotPassword">هل نسيت كلمة المرور؟</span> فقط عند تحقق ما يلي:
+
+1. قناة البريد الإلكتروني مفعَّلة، ولها خادم ومرسل؛
+2. مفتاح التبديل هذا مفعَّل؛
+3. نجحت آخر رسالة اختبار بالإعدادات الحالية؛
+4. يتوفر عنوان عام للرابط: <span class="ci-ui" data-key="NtfPublicBaseUrl">العنوان العام لـ ContextIndex</span> ([عام](#general)) أو
+   `ContextIndex:PublicBaseUrl`. في الوضع المحلي، يستخدم الطلب الوارد من الجهاز نفسه عنوانه الخاص.
+
+تكون روابط إعادة التعيين صالحة لمدة 30 دقيقة وتعمل مرة واحدة. وتُرسل هي ورموز تسجيل الدخول وروابط تسجيل الدخول **مباشرةً**، دون المرور
+بصندوق الصادر، لذا لا تظهر أبدًا في [سجل التسليم](#delivery-log) ولا تُعاد محاولة إرسالها. عند غياب أحد الشروط،
+تعرض صفحة [المستخدمون والوصول](./users-and-access#password-reset-by-e-mail-is-not-available) السبب للمسؤولين. التفاصيل:
+[استرداد كلمة المرور](./password-recovery#reset-link-by-e-mail).
+
+| خطأ الاختبار (مقتطف) | السبب | الحل |
+|---|---|---|
+| `The SMTP server is not reachable: …` | اسم المضيف أو المنفذ غير صحيح، أو يوجد جدار حماية يمنع الاتصال، أو الخادم متوقف. تعرضه لقطة الشاشة عند استخدام اسم مضيف يتعذّر تحويله إلى عنوان. | تحقّق من المضيف والمنفذ؛ واختبر الاتصال من الخادم. تُعاد محاولة التسليم. |
+| خطأ مصادقة | اسم المستخدم أو كلمة المرور غير صحيحة، أو يتطلب الخادم طريقة أخرى. | صحّح بيانات الاعتماد. |
+| خطأ TLS | وضع أمان الاتصال لا يتوافق مع المنفذ، أو الشهادة غير موثوقة. | 587 مع STARTTLS، و465 مع TLS. |
+| `5.7.x` وردود SMTP الأخرى | يرفض الخادم المرسل أو المستلم (الترحيل غير مسموح به، أو لم يُتحقق من المرسل). | اسمح لـ ContextIndex بالإرسال على خادم البريد. |
+
+### تصميم البريد الإلكتروني {#e-mail-layout}
+
+تستخدم كل رسالة بريد إلكتروني من ContextIndex (الإشعارات بجميع أنواعها ورسالة الاختبار وروابط إعادة تعيين كلمة المرور ورموز تسجيل الدخول وروابط تسجيل الدخول)
+تصميمًا واحدًا، مع بديل بنص عادي لبرامج البريد التي لا تعرض HTML.
+
+<Screenshot
+  name="notifications/email-layout"
+  alt="رسالة إشعار بتصميم ContextIndex: ترويسة العلامة التجارية وخط ملوّن حسب مستوى الخطورة ومستوى الخطورة والنوع فوق العنوان والنص والزر والتذييل"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'severity'},
+    {n: 3, region: 'body'},
+    {n: 4, region: 'button'},
+    {n: 5, region: 'footer'},
+  ]}
+/>
+
+1. ترويسة العلامة التجارية مع شعار ContextIndex.
+2. خط ملوّن حسب مستوى الخطورة (أزرق مخضر للمعلومات، وكهرماني للتحذير، وأحمر للحالات الحرجة)، مع مستوى الخطورة والنوع فوق العنوان.
+3. النص، مع معلومات واقعية حيث تكون مفيدة (مثل الحساب ومدة صلاحية رابط إعادة التعيين).
+4. زر واحد للرابط، والعنوان نصًا أسفله لبرامج البريد التي تحظر الأزرار.
+5. التذييل: `Sent by ContextIndex on <name>` (`ContextIndex:Monitoring:InstanceName`، أو اسم الجهاز عند عدم تعيينه)، وسبب تلقي المستلم
+   للبريد الإلكتروني، ورابط إعدادات الإشعارات.
+
+- **يعمل في كل برنامج بريد**: تصميم قائم على الجداول بأنماط مضمنة (Outlook وGmail وApple Mail)، بعرض لا يتجاوز 600 بكسل، وبكامل
+  العرض على الهواتف.
+- **الوضع الداكن** في برامج البريد التي تدعمه، واتجاه **من اليمين إلى اليسار** مع محاذاة إلى اليمين للعربية. جميع النصوص بلغة المستلم.
+- **يعمل دون اتصال ويحافظ على الخصوصية**: الشعار مضمن في الرسالة؛ ولا يُحمّل أي شيء من الخارج (لا صور بعيدة أو خطوط أو أدوات تتبّع).
+- **للمطورين**: القالب هو `layout.html` في وحدة الإشعارات. يُدرج `{{name}}` قيمة بعد ترميزها لـ HTML، ويُدرج `{{{name}}}`
+  جزءًا أنشأه الكود البرمجي للقالب نفسه من قيم مرمّزة؛ ويُعدّ العنصر النائب غير المعروف خطأً. لا تُدرج الروابط إلا لعناوين
+  `http` و`https`.
+
+:::tip[عرض رسائل البريد الإلكتروني دون خادم بريد]
+
+[البريد الإلكتروني أثناء التطوير](../developer-guide/visual-studio#development-mail-server-maildev). اختر `capture` لصندوق الوارد المحلي أو `saved` لخادم SMTP المحفوظ أو `off` لإيقاف الإرسال.
+
+<Screenshot name="notifications/mail-capture" alt="البريد الإلكتروني أثناء التطوير — MailDev" />
+
+:::
+
+### Telegram {#telegram}
+
+<span class="ci-ui" data-key="NtfTelegramHint">يرسل بوت Telegram الرسائل عبر HTTPS. يربط المستخدمون محادثاتهم برمز لمرة واحدة، أو يُدخل أحد المسؤولين معرّف المحادثة.</span>
+
+<Screenshot
+  name="notifications/telegram"
+  alt="قسم Telegram: رمز وصول البوت واختبار البوت والمحادثات المرتبطة وتعيين معرّف محادثة لمستخدم"
+  marks={[
+    {n: 1, region: 'token'},
+    {n: 2, region: 'test'},
+    {n: 3, region: 'chats'},
+    {n: 4, region: 'set-chat'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NtfTelegramToken">رمز وصول البوت</span>: <span class="ci-ui" data-key="NtfTelegramTokenHint">من @BotFather. يُحفظ مشفّرًا ولا يُعرض مرة أخرى أبدًا.</span> التنسيق
+   المتوقع `123456789:AA…` (<span class="ci-msg" data-key="Svc_NtfTelegramTokenInvalid">رمز وصول البوت بتنسيق غير متوقع (المتوقع 123456789:AA...).</span>).
+   يتطلب <span class="ci-ui" data-key="NtfTelegramEnabled">إرسال رسائل Telegram</span> رمز وصول (<span class="ci-msg" data-key="Svc_NtfTelegramTokenRequired">يلزم رمز وصول البوت عند تفعيل Telegram.</span>).
+2. <span class="ci-ui" data-key="NtfTestChatId">معرّف محادثة الاختبار</span> و<span class="ci-ui" data-key="NtfSendTestTelegram">التحقق من البوت وإرسال اختبار</span>: يتحقّق من رمز الوصول ويعرض
+   <span class="ci-ui" data-key="NtfTelegramBot">البوت:</span> مع اسم البوت. إذا لم تُدخل معرّف محادثة، يستخدم محادثتك المرتبطة؛ وإن لم تكن لديك محادثة مرتبطة:
+   <span class="ci-ui">البوت … يعمل. اربط محادثة لتلقي رسالة اختبار.</span>
+3. <span class="ci-ui" data-key="NtfTelegramRecipients">المحادثات المرتبطة</span>: المستخدمون ومعرّفات محادثاتهم، مع <span class="ci-ui" data-key="NtfVerifiedByCode">مرتبطة برمز لمرة واحدة</span> أو
+   <span class="ci-ui">أدخلها …</span>. إذا لم توجد محادثات بعد: <span class="ci-ui" data-key="NtfTelegramNoRecipients">لم يربط أي مستخدم محادثة Telegram بعد.</span>
+4. <span class="ci-ui" data-key="GroupBy_user">المستخدم</span> و<span class="ci-ui" data-key="NtfTelegramChatId">معرّف المحادثة</span> و<span class="ci-ui" data-key="NtfSetChatId">تعيين معرّف المحادثة</span>:
+   <span class="ci-ui" data-key="NtfTelegramUserHint">أدخل معرّف محادثة لمستخدم لا يستطيع إرسال الرمز بنفسه. اترك معرّف المحادثة فارغًا لإزالة الربط.</span> معرّف المحادثة رقم (تبدأ معرّفات المجموعات والقنوات بـ `-`) أو `@name` لقناة عامة
+   (<span class="ci-msg" data-key="Svc_NtfTelegramChatIdInvalid">معرّف محادثة Telegram هو رقم (تبدأ المجموعات والقنوات بـ -) أو اسم قناة عامة بصيغة @name.</span>).
+
+يربط المستخدمون محادثاتهم من صفحة [إشعاراتي](../user-guide/my-notifications) باستخدام رمز لمرة واحدة. يمكنك استخدام خادم Telegram Bot API
+مستضاف ذاتيًا عبر `ContextIndex:Notifications:TelegramApiBaseUrl`.
+
+### Webhooks {#webhooks}
+
+<span class="ci-ui" data-key="NtfWebhookHint">تتلقى Webhooks النظام أنواع الأحداث المحددة، مثلًا في قناة على Microsoft Teams أو Slack أو Mattermost أو Discord.</span>
+
+<Screenshot
+  name="notifications/webhooks"
+  alt="قسم Webhooks: مفاتيح تبديل السياسة والمهلة، وإضافة Webhook، وقائمة Webhooks النظام"
+  marks={[
+    {n: 1, region: 'policy'},
+    {n: 2, region: 'add'},
+    {n: 3, region: 'list'},
+  ]}
+/>
+
+1. سياسة Webhooks:
+
+   | إعداد | افتراضي | التأثير |
+   |---|---|---|
+   | <span class="ci-ui" data-key="NtfAllowInternal">السماح بوجهات Webhook الداخلية</span> | متوقف | <span class="ci-ui" data-key="NtfAllowInternalHint">يسمح بعناوين الاسترجاع (loopback) والعناوين الخاصة وعناوين الارتباط المحلي (Teams أو Mattermost المستضافة محليًا).</span> عند التفعيل، تعرض الصفحة التحذير: <span class="ci-ui" data-key="NtfAllowInternalWarning">يمكن الآن أن تكون وجهات Webhook خدماتٍ داخلية في شبكتك. لا يستطيع إضافة Webhooks النظام إلا المسؤولون؛ وتخضع Webhooks الشخصية للقاعدة نفسها.</span> لا تصل Webhooks الشخصية للمستخدمين إلى العناوين الداخلية مطلقًا. |
+   | <span class="ci-ui" data-key="NtfAllowHttp">السماح بـ http</span> | متوقف | <span class="ci-ui" data-key="NtfAllowHttpHint">وإلا فلا تُقبل إلا عناوين URL من نوع https.</span> |
+   | <span class="ci-ui" data-key="NtfAllowPersonal">السماح بـ Webhooks الشخصية</span> | متوقف | <span class="ci-ui" data-key="NtfAllowPersonalHint">يمكن للمستخدمين إضافة Webhook خاصًا بهم وجهةً للإشعارات.</span> |
+   | <span class="ci-ui" data-key="NtfWebhookTimeout">المهلة</span> | 10 ث | 2–60 ث لكل طلب. |
+
+2. يفتح <span class="ci-ui" data-key="NtfAddWebhook">إضافة Webhook</span> المحرر ([أدناه](#the-webhook-editor)).
+3. <span class="ci-ui" data-key="NtfSystemWebhooks">Webhooks النظام</span>: <span class="ci-ui" data-key="DiagRptName">الاسم</span>، و<span class="ci-ui" data-key="NtfWebhookTarget">الوجهة</span> (البروتوكول والمضيف
+   والمنفذ فقط؛ إذ غالبًا ما تتضمن المسارات رموز وصول)، و<span class="ci-ui" data-key="NtfWebhookFormat">التنسيق</span>، و<span class="ci-ui" data-key="NtfEventTypes">أنواع الأحداث</span>
+   (<span class="ci-ui" data-key="NtfAllTypes">جميع أنواع الأحداث</span> أو <span class="ci-ui">… أنواع أحداث</span>، مع `≥` للحد الأدنى للخطورة)،
+   و<span class="ci-ui" data-key="AiStatus">الحالة</span>: <span class="ci-ui" data-key="NtfNotUsedYet">لم يُستخدم بعد</span>، أو <span class="ci-ui" data-key="NtfLastOk">نجحت المحاولة الأخيرة</span>،
+   أو <span class="ci-ui" data-key="NtfLastFailed">فشلت المحاولة الأخيرة</span> (ويظهر الخطأ في تلميح)، أو <span class="ci-ui" data-key="Disabled">معطَّل</span>. أزرار الصف هي
+   <span class="ci-ui" data-key="NtfTest">اختبار</span>، و<span class="ci-ui" data-key="Edit">تعديل</span>، و<span class="ci-ui" data-key="Delete">حذف</span> (<span class="ci-ui">هل تريد إزالة Webhook …؟</span> — <span class="ci-ui" data-key="NtfDeleteWebhookText">لن تُرسل إليه الرسائل بعد الآن، وتبقى إدخالات سجل التسليم محفوظة.</span>).
+   إذا لم تُضف أي Webhooks بعد: <span class="ci-ui" data-key="NtfNoWebhooks">لا توجد Webhooks للنظام بعد.</span>
+
+#### محرر Webhook {#the-webhook-editor}
+
+<Screenshot
+  name="notifications/webhook-editor"
+  alt="محرر Webhook لـ Microsoft Teams: الاسم، والتنسيق، وعنوان URL، وتلميح Teams، والترويسة السرية، ومفتاح التوقيع، والحد الأدنى للخطورة، واللغة، وأنواع الأحداث"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'format'},
+    {n: 3, region: 'url'},
+    {n: 4, region: 'teams'},
+    {n: 5, region: 'header'},
+    {n: 6, region: 'signing'},
+    {n: 7, region: 'severity'},
+    {n: 8, region: 'language'},
+    {n: 9, region: 'types'},
+  ]}
+/>
+
+| # | الحقل | ملاحظات |
+|---|---|---|
+| 1 | <span class="ci-ui" data-key="DiagRptName">الاسم</span> | مطلوب، بحد أقصى 100 حرف (<span class="ci-msg" data-key="Svc_ApiKeyNameRequired">يلزم اسم يتكون من 1 إلى 100 حرف.</span>). |
+| 2 | <span class="ci-ui" data-key="NtfWebhookFormat">التنسيق</span> | <span class="ci-ui" data-key="NtfFormat_generic">JSON عام</span>، أو <span class="ci-ui" data-key="NtfFormat_teams">Microsoft Teams (Workflows)</span>، أو <span class="ci-ui" data-key="NtfFormat_slack">متوافق مع Slack</span> (وكذلك Mattermost)، أو <span class="ci-ui" data-key="NtfFormat_discord">Discord</span>. |
+| 3 | <span class="ci-ui" data-key="NtfWebhookUrl">عنوان URL لـ Webhook</span> | مطلوب لـ Webhook جديد. <span class="ci-ui" data-key="NtfWebhookUrlHint">يُحفظ مشفّرًا (غالبًا ما تحتوي عناوين URL لـ Webhook على رمز وصول). يُتحقق منه وفق قواعد الوجهات الداخلية عند الحفظ وقبل كل طلب.</span> عند التعديل: <span class="ci-ui">محفوظ (…) – اتركه فارغًا للإبقاء عليه</span>. |
+| 4 | تلميح Teams | <span class="ci-ui" data-key="NtfTeamsHint">Microsoft Teams: أنشئ في القناة سير عمل من القالب "Post to a channel when a webhook request is received" والصق عنوانه هنا. موصلات Office 365 التي أُوقفت غير مدعومة.</span> |
+| 5 | <span class="ci-ui" data-key="NtfSecretHeaderName">اسم الترويسة السرية</span> و<span class="ci-ui" data-key="NtfSecretHeaderValue">قيمة الترويسة السرية</span> | ترويسة إضافية، مثل `X-Webhook-Token`، للجهات المستقبلة التي تتحقق من سر مشترك. |
+| 6 | <span class="ci-ui" data-key="NtfSigningKey">مفتاح التوقيع (HMAC-SHA256)</span> | <span class="ci-ui" data-key="NtfSigningKeyHint">يضيف X-ContextIndex-Signature: sha256=… على "timestamp.body" وX-ContextIndex-Timestamp.</span> |
+| 7 | <span class="ci-ui" data-key="MinimumSeverity">الحد الأدنى للخطورة</span> | <span class="ci-ui" data-key="SeverityInfo">معلومات</span>، أو <span class="ci-ui" data-key="HfEmbLevelWarning">تحذير</span> (افتراضي)، أو <span class="ci-ui" data-key="LogLevel_Critical">حرج</span>. |
+| 8 | <span class="ci-ui" data-key="NtfMessageLanguage">لغة الرسائل</span> | إحدى لغات الواجهة التسع. |
+| 9 | <span class="ci-ui" data-key="NtfEventTypes">أنواع الأحداث</span> | <span class="ci-ui" data-key="NtfAllTypes">جميع أنواع الأحداث</span>، أو الأنواع المختارة مرتبة في مجموعات. |
+
+يتيح لك <span class="ci-ui" data-key="Enabled">مفعَّل</span> إيقاف Webhook دون حذفه. يحذف <span class="ci-ui" data-key="NtfRemoveWebhookSecrets">إزالة قيمة الترويسة ومفتاح التوقيع المحفوظين</span> كلا السرّين. عند الحفظ: <span class="ci-ui" data-key="NtfWebhookSaved">حُفظ Webhook.</span>
+
+| الرسالة | السبب | الحل |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">أدخل عنوان URL مطلقًا من نوع https دون اسم مستخدم أو كلمة مرور.</span> | القيمة ليست عنوان URL، أو تتضمن `user:password@`. | الصق عنوان URL كاملًا. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">لا يُسمح بعناوين URL لـ Webhook من نوع http غير المشفّر؛ استخدم https أو اطلب من أحد المسؤولين السماح بـ http.</span> | عنوان URL يبدأ بـ `http://` بينما خيار *السماح بـ http* متوقف. | استخدم https، أو اسمح بـ http. |
+| <span class="ci-msg">تعذّر حل اسم المضيف ….</span> | يتعذّر تحويل اسم المضيف إلى عنوان (يُتحقق منه عند الحفظ، خلال 10 ثوانٍ). | تحقق من اسم المضيف وإعدادات DNS للخادم. |
+| <span class="ci-msg">يشير المضيف … إلى عنوان داخلي، ووجهات Webhook الداخلية غير مسموح بها.</span> | الوجهة عنوان استرجاع أو عنوان خاص أو عنوان ارتباط محلي. | فعّل *السماح بوجهات Webhook الداخلية* لـ Webhooks النظام. |
+| <span class="ci-msg" data-key="Svc_NtfHeaderNameInvalid">يمكن أن يحتوي اسم الترويسة على أحرف وأرقام و'-' فقط، ويجب ألا يكون ترويسة قياسية.</span> | | استخدم اسمًا مخصصًا مثل `X-Webhook-Token`. |
+| <span class="ci-msg" data-key="Svc_NtfHeaderValueInvalid">يجب ألا تحتوي قيمة الترويسة على فواصل أسطر أو أحرف تحكم.</span> | | |
+| <span class="ci-msg" data-key="Svc_NtfSecretTooLong">يجب ألا يتجاوز السر 512 حرفًا.</span> | | |
+
+حتى عند السماح بالوجهات الداخلية، تُرفض دائمًا العناوين غير المحددة وعناوين الارتباط المحلي (بيانات تعريف السحابة) وعناوين البث المتعدد والبث العام.
+
+### التسليم {#delivery}
+
+<span class="ci-ui" data-key="NtfDeliveryHint">تنطبق إزالة التكرار وحد المعدل وإعادة المحاولات على كل قناة باستثناء الإشعارات داخل التطبيق.</span>
+
+<Screenshot
+  name="notifications/delivery"
+  alt="قسم التسليم: نافذة إزالة التكرار، والرسائل لكل مستلم في الساعة، والمحاولات، ومدة الاحتفاظ بسجل التسليم"
+/>
+
+| الإعداد | الافتراضي | النطاق | التأثير |
+|---|---|---|---|
+| <span class="ci-ui" data-key="NtfDedupWindow">نافذة إزالة التكرار</span> | 30 دقيقة | 0–10080 | <span class="ci-ui" data-key="NtfDedupWindowHint">يصل الحدث نفسه إلى المستلم مرة واحدة على الأكثر خلال هذه المدة (0 = إيقاف).</span> |
+| <span class="ci-ui" data-key="NtfRateLimit">الرسائل لكل مستلم في الساعة</span> | 30 | 1–1000 | <span class="ci-ui" data-key="NtfRateLimitHint">تُحجب الرسائل الإضافية وتُسجَّل؛ أما الأحداث الحرجة فتُرسل دائمًا.</span> |
+| <span class="ci-ui" data-key="NtfMaxAttempts">المحاولات</span> | 6 | 1–12 | <span class="ci-ui" data-key="NtfMaxAttemptsHint">تُعاد محاولة حالات الفشل المؤقتة بعد 30 ث، ثم 1 و2 و4 … دقائق (ساعة واحدة على الأكثر).</span> |
+| <span class="ci-ui" data-key="NtfRetention">الاحتفاظ بسجل التسليم</span> | 30 يومًا | 1–365 | تُحذف عمليات التسليم المكتملة التي تجاوز عمرها هذه المدة. |
+
+عند الخروج عن النطاق: <span class="ci-msg">يجب أن تكون القيمة بين … و….</span>
+
+## القواعد {#event-types}
+
+تحدد علامة التبويب **القواعد** من يمكنه تلقي أي أحداث وعبر أي قنوات افتراضيًا، ويصفّي حقل <span class="ci-ui" data-key="Search">البحث</span> أنواع الأحداث. ولها شريط حفظ
+خاص بها منفصل عن إعدادات القنوات. ويستعيد <span class="ci-ui" data-key="NtfResetDefaults">إعادة التعيين إلى القيم الافتراضية</span> القيم الافتراضية للكتالوج (احفظ بعد ذلك).
+
+<Screenshot
+  name="notifications/channel-rules"
+  alt="قواعد القنوات: إمكانية استخدام المستخدمين لكل قناة والحد الأدنى للخطورة فيها"
+/>
+
+<span class="ci-ui" data-key="NtfChannelPolicies">قواعد القنوات</span>: <span class="ci-ui" data-key="NtfChannelPoliciesHint">لا تُعرض القناة المخصصة للمسؤولين على المستخدمين الآخرين. ولا تُرسل عبر القناة أبدًا الأحداث التي تقل خطورتها عن الحد الأدنى.</span>
+
+| القناة | <span class="ci-ui" data-key="NtfAllowUsers">يمكن للمستخدمين استخدامها</span> | <span class="ci-ui" data-key="MinimumSeverity">الحد الأدنى للخطورة</span> (افتراضي) |
+|---|---|---|
+| <span class="ci-ui" data-key="NtfChannel_inapp">داخل التطبيق</span> | مفعَّل | <span class="ci-ui" data-key="SeverityInfo">معلومات</span> |
+| <span class="ci-ui" data-key="Email">البريد الإلكتروني</span> | مفعَّل | <span class="ci-ui" data-key="SeverityInfo">معلومات</span> |
+| <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span> | مفعَّل | <span class="ci-ui" data-key="HfEmbLevelWarning">تحذير</span> |
+| <span class="ci-ui" data-key="NtfChannel_webhook">Webhook</span> | مفعَّل | <span class="ci-ui" data-key="SeverityInfo">معلومات</span> |
+
+<Screenshot
+  name="notifications/types"
+  alt="مصفوفة أنواع الأحداث: عنوان مجموعة، وصف تغيير إداري مع البريد الإلكتروني افتراضيًا، وصف قفل تسجيل الدخول الإلزامي"
+  marks={[
+    {n: 1, region: 'group'},
+    {n: 2, region: 'admin-change'},
+    {n: 3, region: 'lockout'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfTypeMatrix">أنواع الأحداث والقيم الافتراضية</span>: <span class="ci-ui" data-key="NtfTypeMatrixHint">تسري القيم الافتراضية إلى أن يغيرها المستلم. للمسؤولين فقط: لا يرى المستخدمون الآخرون هذا النوع ولا يتلقونه. إلزامي: لا يمكن للمستلمين إيقاف قنواته الافتراضية.</span>
+
+1. مجموعة: <span class="ci-ui" data-key="AuditChannelSystem">النظام</span>، أو <span class="ci-ui" data-key="DiagRptResources">الموارد</span>، أو <span class="ci-ui" data-key="NtfGroup_usage">الاستخدام</span>،
+   أو <span class="ci-ui" data-key="NtfGroup_ai">نماذج الذكاء الاصطناعي</span>، أو <span class="ci-ui" data-key="NavUpdates">التحديثات</span>، أو <span class="ci-ui" data-key="NtfGroup_licenses">التراخيص</span>، أو <span class="ci-ui" data-key="NtfGroup_security">الأمان</span>.
+2. نوع مع اسمه ومعرّفه، و<span class="ci-ui" data-key="NtfAdminsOnly">للمسؤولين فقط</span>، و<span class="ci-ui" data-key="NtfMandatory">إلزامي</span>، ومفتاح تبديل لكل
+   قناة لتحديد القنوات الافتراضية. في لقطة الشاشة، يُرسَل *تغيير إداري* أيضًا عبر البريد الإلكتروني.
+3. نوع إلزامي: لا يمكن للمستلمين إيقاف قنواته الافتراضية.
+
+| مجموعة | نوع الحدث (المعرّف) | الخطورة المعتادة | للمسؤولين فقط | القنوات الافتراضية |
+|---|---|---|---|---|
+| النظام | بدء تشغيل الخدمة (`system.started`) | معلومات | نعم | داخل التطبيق |
+| النظام | إيقاف الخدمة (`system.stopping`) | معلومات | نعم | داخل التطبيق |
+| النظام | التعافي بعد توقف مفاجئ (`system.crash_recovered`) | تحذير | نعم | داخل التطبيق، البريد الإلكتروني |
+| النظام | تعذّر الوصول إلى قاعدة البيانات (`database.unreachable`) | حرج | نعم | داخل التطبيق، البريد الإلكتروني |
+| النظام | فشل تغيير قاعدة بيانات المشروع (`storage.change_failed`) | تحذير | نعم | داخل التطبيق، البريد الإلكتروني |
+| النظام | مشروع SQLite كبير (`storage.large_sqlite`) | معلومات | نعم | داخل التطبيق |
+| النظام | فشل فحص اتصال PostgreSQL (`storage.connector_check_failed`) | تحذير | نعم | داخل التطبيق، البريد الإلكتروني |
+| النظام | يلزم تنظيف التخزين (`storage.cleanup_needed`) | تحذير | نعم | داخل التطبيق، البريد الإلكتروني |
+| النظام | فشلت الفهرسة (`indexing.failed`) | حرج | لا (من لديهم إذن قراءة المشروع) | داخل التطبيق، البريد الإلكتروني |
+| النظام | تعذّرت فهرسة ملفات (`indexing.file_errors`) | تحذير | لا (من لديهم إذن قراءة المشروع) | داخل التطبيق |
+| النظام | فهرس قديم (`index.stale`) | تحذير | لا (من لديهم إذن قراءة المشروع) | داخل التطبيق |
+| النظام | فشل مراقبة التغييرات (`indexing.watch_failed`) | تحذير | لا (من لديهم إذن قراءة المشروع) | داخل التطبيق |
+| الموارد | ارتفاع استخدام CPU، وارتفاع استخدام الذاكرة، والقرص مشغول، وأخطاء الشبكة، وذاكرة GPU ممتلئة تقريبًا، ودرجة حرارة مرتفعة (`resource.*`) | تحذير | نعم | داخل التطبيق |
+| الموارد | مساحة القرص منخفضة (`resource.disk`) | تحذير | نعم | داخل التطبيق، البريد الإلكتروني |
+| الاستخدام | ارتفاع حاد في أخطاء HTTP API (`api.error_spike`)، طلبات MCP مرفوضة (`mcp.auth_failures`)، بلوغ حدود المعدل (`usage.rate_limited`) | تحذير | نعم | داخل التطبيق |
+| نماذج الذكاء الاصطناعي | نموذج التضمين غير متاح (`embedding.unavailable`) | تحذير | نعم | داخل التطبيق |
+| نماذج الذكاء الاصطناعي | إيقاف التضمين مؤقتًا (اتساق المتجهات) (`embedding.paused`) | تحذير | نعم | داخل التطبيق |
+| نماذج الذكاء الاصطناعي | استئناف التضمين (`embedding.resumed`) | معلومات | نعم | داخل التطبيق |
+| نماذج الذكاء الاصطناعي | تغيُّر المتجهات على جهاز (اتساق المتجهات) (`embedding.vectors_drifted`) | تحذير | نعم | داخل التطبيق |
+| نماذج الذكاء الاصطناعي | فضاء المتجهات يحتاج إلى قرار (`embedding.decision_needed`) | تحذير | نعم | داخل التطبيق |
+| نماذج الذكاء الاصطناعي | تحميل نموذج الذكاء الاصطناعي، وإلغاء تحميل نموذج الذكاء الاصطناعي، وإلغاء تحميل نموذج الذكاء الاصطناعي لتوفير الطاقة (`ai.model.*`) | معلومات | نعم | لا شيء |
+| نماذج الذكاء الاصطناعي | فشل تحميل نموذج الذكاء الاصطناعي (`ai.model.load_failed`) | تحذير | نعم | داخل التطبيق |
+| نماذج الذكاء الاصطناعي | نفاد الذاكرة لنموذج الذكاء الاصطناعي (`ai.model.out_of_memory`) | حرج | نعم | داخل التطبيق، البريد الإلكتروني |
+| نماذج الذكاء الاصطناعي | اكتمل تنزيل النموذج، فشل تنزيل النموذج (`ai.model.download_*`) | معلومات، تحذير | نعم | داخل التطبيق |
+| التحديثات | يتوفر إصدار جديد (`update.available`): مرة واحدة لكل إصدار؛ ويكون تحذيرًا عندما يكون الإصدار الأحدث [إصدارًا أمنيًا](./updates#security-releases) | معلومات (تحذير للإصدار الأمني) | نعم | داخل التطبيق، البريد الإلكتروني |
+| التحديثات | مكوّن إضافي جديد في المتجر (`plugin.new`): مرة واحدة لكل مكوّن إضافي، من [ContextIndex Cloud](./contextindex-cloud#new-plugins-in-the-store)؛ ولا يُدرج إلا ما دام مفتاح الإطلاق مفعَّلًا | معلومات | نعم | داخل التطبيق |
+| التراخيص | ترخيص مكوّن إضافي تنتهي صلاحيته قريبًا (`plugin.license_expiring`): عند مهلة التنبيه المحددة، وقبل 7 أيام وقبل يوم واحد | معلومات، تحذير | نعم | داخل التطبيق، البريد الإلكتروني |
+| التراخيص | مشكلة في ترخيص مكوّن إضافي (`plugin.license_problem`): فترة السماح، انتهاء الصلاحية، مقعد غير مفعَّل، عدم تطابق البريد الإلكتروني، إعادة الساعة إلى الوراء، توقيع غير صالح؛ مرة يوميًا على الأكثر لكل حالة | تحذير، حرج | نعم | داخل التطبيق، البريد الإلكتروني |
+| الأمان | قفل تسجيل الدخول (`security.lockout`) | تحذير | نعم | داخل التطبيق، البريد الإلكتروني |
+| الأمان | إنشاء مفتاح API جديد (`security.api_key_created`) | معلومات | نعم | داخل التطبيق |
+| الأمان | تغيير إداري (`security.admin_change`) | معلومات | نعم | داخل التطبيق |
+
+يتيح إيقاف *للمسؤولين فقط* النوعَ للمستخدمين المعنيين به: من لديهم إذن قراءة المشروع لأحداث المشروع، والمستخدم المعني
+للأحداث المتعلقة بمستخدم (قفل تسجيل الدخول، أو مفتاح API جديد، أو تنزيل بدأه)، والجميع لأحداث النظام. تنشأ أحداث الموارد والاستخدام عند تجاوز [حدود التنبيه](./monitoring#alert-thresholds). ولا تُضاف التنبيهات التي يعرضها جرس الإشعارات
+بالفعل مرة ثانية في صورة إدخالات شخصية داخل التطبيق.
+
+### أنواع الإشعارات من المكوّنات الإضافية {#plugin-types}
+
+يمكن للمكوّنات الإضافية أن تضيف أنواع إشعارات خاصة بها (نقطة التوسعة `notification-types`، انظر
+[الإضافات](./plugins))، ومن أمثلتها ملخص أسبوعي لما وُفِّر من الوحدات النصية.
+وتظهر في المصفوفة ضمن المجموعة التي يحددها المكوّن الإضافي (وهي عادةً <span class="ci-ui" data-key="NtfGroup_plugins">المكوّنات الإضافية</span>) مع
+اسم المكوّن الإضافي ووصفه، والسطر <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">من المكوّن الإضافي</span>
+ومعرّفها `plugins.<plugin id>.<type id>`، وتُسلَّم مثل الأنواع المدمجة عبر كل القنوات، بالقواعد والاشتراكات وساعات الهدوء والحدود نفسها.
+
+<Screenshot
+  name="plugin-ui/notification-type-admin"
+  alt="نوع إشعار من مكوّن إضافي في مصفوفة أنواع الأحداث: اسمه ومعرّفه والمكوّن الإضافي الذي جاء منه وقنواته الافتراضية"
+/>
+
+لا تُتاح أنواع المكوّن الإضافي إلا ما دام **قابلًا للاستخدام**: أي مثبَّتًا وموافقًا عليه ومفعَّلًا ومحدَّدًا ضمن
+[المكوّنات الإضافية: نقاط التوسعة](./plugins.mdx#extension-points)، ومجانيًا أو مرخَّصًا. وعندما يتوقف عن أن يكون قابلًا للاستخدام (بانتهاء صلاحية
+الترخيص، أو إزالة الترخيص، أو تعطيل المكوّن الإضافي أو إلغاء تثبيته):
+
+- لا يُسلَّم أي شيء من أنواعه بعد ذلك، ولا حتى الرسائل التي كانت في قائمة الانتظار بالفعل؛
+- تحتفظ المصفوفة وإعدادات كل مستخدم بالصفوف معطَّلة مع السبب، ومثال ذلك *غير متاح: لا يسمح ترخيص … بذلك حاليًا. …*؛
+- لا يمكن تفعيل هذه الأنواع ولا تغييرها إلى أن يعود المكوّن الإضافي قابلًا للاستخدام؛
+- تبقى الإعدادات المخزّنة محفوظة (القيم الافتراضية في المصفوفة، واشتراكات كل مستخدم، وأنواع الأحداث في Webhooks)، وتسري من جديد
+  بمجرد أن يعود المكوّن الإضافي قابلًا للاستخدام.
+
+يُسجَّل في سجل التدقيق كل إشعار يُطلقه مكوّن إضافي (`plugin.notification-raised`، حتى عند رفضه)، وكذلك كل نوع جديد
+(`notification-type.registered`) وكل تغيير في إتاحة نوع (`notification-type.availability-changed`، القديم ← الجديد مع السبب). ولا يمكن
+للمكوّن الإضافي أن يُطلق أكثر من 60 إشعارًا في الدقيقة.
+
+## سجل التسليم {#delivery-log}
+
+تحتوي علامة التبويب **سجل التسليم** على القسم <span class="ci-ui" data-key="NtfDeliveryLog">سجل التسليم</span>.
+
+<Screenshot
+  name="notifications/log"
+  alt="سجل التسليم: عوامل التصفية، والأعداد حسب الحالة لآخر 24 ساعة، وعمليات التسليم مع القناة والمستلم والحالة والمحاولات والخطأ"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'counts'},
+    {n: 3, region: 'table'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfDeliveryLogHint">كل رسالة مع حالتها ومحاولاتها وخطئها. لا تحتوي الرسائل والأخطاء أبدًا على أسرار.</span>
+
+1. عوامل التصفية: <span class="ci-ui" data-key="AiStatus">الحالة</span>، و<span class="ci-ui" data-key="Channel">القناة</span>، و<span class="ci-ui" data-key="NtfEventType">نوع الحدث</span> (تكون قيمة كل منها
+   <span class="ci-ui" data-key="AiRtFilterAll">الكل</span> افتراضيًا؛ و*رسالة اختبار* نوع مستقل).
+2. <span class="ci-ui" data-key="NtfLast24h">آخر 24 ساعة:</span> عدد عمليات التسليم لكل حالة.
+3. عمليات التسليم، بدءًا بالأحدث، 100 في كل مرة (يحمّل <span class="ci-ui" data-key="NtfLoadMore">عرض المزيد</span> المزيد): <span class="ci-ui" data-key="LogsTimeRange">الوقت</span>،
+   و<span class="ci-ui" data-key="NtfEventType">نوع الحدث</span> مع العنوان، و<span class="ci-ui" data-key="Channel">القناة</span>، و<span class="ci-ui" data-key="NtfRecipient">المستلم</span> (اسم
+   المستخدم وعنوانه، أو معرّف المحادثة، أو Webhook)، و<span class="ci-ui" data-key="AiStatus">الحالة</span>، و<span class="ci-ui" data-key="NtfAttempts">المحاولات</span>،
+   و<span class="ci-ui" data-key="Error">خطأ</span>. يعيد <span class="ci-ui" data-key="Refresh">تحديث</span> قراءتها.
+
+| الحالة | المعنى |
+|---|---|
+| <span class="ci-ui" data-key="JobQueued">في قائمة الانتظار</span> | في انتظار مكوّن الإرسال (يعمل كل بضع ثوانٍ، `ContextIndex:Notifications:DispatchIntervalSeconds`، والقيمة الافتراضية 5). |
+| <span class="ci-ui" data-key="NtfStatus_sending">جارٍ الإرسال</span> | تُرسَل حاليًا. |
+| <span class="ci-ui" data-key="NtfStatus_retrying">جارٍ إعادة المحاولة</span> | فشل مؤقت؛ يوضح <span class="ci-ui">المحاولة التالية …</span> موعد المحاولة. |
+| <span class="ci-ui" data-key="MonSent">المرسَل</span> | سُلِّمت إلى القناة. |
+| <span class="ci-ui" data-key="AccelerationState_failed">فاشل</span> | فشل دائم، أو فشلت المحاولة الأخيرة. |
+| <span class="ci-ui" data-key="NtfStatus_suppressed">محجوب</span> | لم تُرسَل: `Duplicate: already delivered within … minutes.` أو `Rate limit: … messages per hour reached.` |
+
+يظهر <span class="ci-ui" data-key="NtfRetry">إعادة الإرسال</span> لعمليات التسليم الفاشلة والمحجوبة والتي تُعاد محاولتها، ويُعيدها إلى قائمة الانتظار
+(<span class="ci-ui" data-key="NtfRetryQueued">أُعيد إدراج التسليم في قائمة الانتظار.</span>؛ إجراء التدقيق `notifications.delivery-retried`). عند عدم وجود نتائج مطابقة:
+<span class="ci-ui" data-key="NtfNoDeliveries">لا توجد عمليات تسليم تطابق عوامل التصفية.</span>
+
+## القوالب {#templates}
+
+تعرض علامة التبويب **القوالب** أنواع الأحداث مع مصدرها (مضمّن أو مكوّن إضافي) ونص رسالتها، ويصفّي حقل <span class="ci-ui" data-key="Search">البحث</span>
+القائمة. ولا يمكن تغيير أي شيء فيها.
+
+## إعدادات التكوين {#configuration}
+
+| المفتاح | افتراضي | التأثير |
+|---|---|---|
+| `ContextIndex:Notifications:Enabled` | `true` | تعطّل القيمة `false` التسليم تمامًا (لا يعمل مكوّن الإرسال؛ وتُسقط الأحداث). |
+| `ContextIndex:Notifications:TelegramApiBaseUrl` | `https://api.telegram.org` | خادم Telegram Bot API مستضاف ذاتيًا. |
+| `ContextIndex:Notifications:DispatchIntervalSeconds` | `5` | الفاصل الزمني بين عمليات بحث مكوّن الإرسال عن عمليات التسليم المستحقة (1–300). |
+| `ContextIndex:PublicBaseUrl` | غير محدد | العنوان العام الافتراضي للروابط. |
+
+## حالات الاستخدام {#use-cases}
+
+- **التنبيهات إلى قناة العمليات.** أضف Webhook من نوع Teams (Workflows) أو Slack بالحد الأدنى للخطورة *تحذير* والمجموعتين
+  *النظام* و*الموارد*.
+- **الأحداث الحرجة على الهاتف.** أعدّ Telegram؛ فالحد الأدنى للخطورة في Telegram هو *تحذير* افتراضيًا.
+- **إخفاقات الفهرسة إلى فريق المشروع.** نوع *فشلت الفهرسة* متاح لمن لديهم إذن قراءة المشروع، ويُرسَل عبر البريد الإلكتروني افتراضيًا:
+  امنح أعضاء الفريق إذن القراءة وحدد عنوان بريد إلكتروني لكل منهم.
+- **التدقيق عبر البريد الإلكتروني.** فعّل البريد الإلكتروني لنوع *تغيير إداري* في أنواع الأحداث، كما في لقطة الشاشة.
+- **رسائل بريد إلكتروني كثيرة جدًا.** زِد نافذة إزالة التكرار، أو خفّض قيمة *الرسائل لكل مستلم في الساعة*.
+
+## صفحات ذات صلة {#related-pages}
+
+- [إشعاراتي](../user-guide/my-notifications): خيارات كل مستخدم وساعات الهدوء الخاصة به.
+- [إعدادات المراقبة](./monitoring): عتبات التنبيه.
+- [الأمان والتدقيق](./security-and-audit).

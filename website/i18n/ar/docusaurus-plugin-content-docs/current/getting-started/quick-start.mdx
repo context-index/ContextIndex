@@ -1,0 +1,207 @@
+---
+title: "البدء السريع"
+description: "من التنزيل إلى أول بحث وأول وكيل برمجة متصل: نزّل التطبيق، وشغّله، وأنشئ المسؤول، وفهرِس مشروعًا، وابحث، واتصل عبر MCP."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+تسلك هذه الصفحة أقصر طريق: أرشيف الإصدار على جهازك، وSQLite، والوضع المحلي. تستغرق الخطوات نحو خمس دقائق؛
+وتستغرق الفهرسة وقتًا أطول للمستودعات الكبيرة (بضع ثوانٍ لمستودع صغير، ونحو ثلاث دقائق لمستودع يضم 6,000 ملف).
+لاستخدام Docker، راجع [Docker وDocker Compose](../installation/docker)؛ وللاطلاع على جميع تفاصيل منصة معيّنة، راجع [التثبيت](../installation/).
+
+## 1. التنزيل {#1-download}
+
+نزّل الأرشيف المناسب لنظامك من صفحة **GitHub Releases** الخاصة بالمشروع، مع الملف `SHA256SUMS.txt`:
+
+| النظام | الأرشيف |
+|---|---|
+| Windows x64 | `contextindex-<version>-win-x64.zip` |
+| Linux x64 | `contextindex-<version>-linux-x64.tar.gz` |
+| Linux ARM64 | `contextindex-<version>-linux-arm64.tar.gz` |
+| macOS (Apple Silicon) | `contextindex-<version>-osx-arm64.tar.gz` |
+
+تحقّق من التنزيل (اختياري، موصى به):
+
+```bash
+sha256sum -c SHA256SUMS.txt --ignore-missing      # Linux; macOS: grep '  <archive>$' SHA256SUMS.txt | shasum -a 256 -c
+```
+
+```powershell
+# Windows: compare with the line of your archive in SHA256SUMS.txt
+Get-FileHash .\contextindex-<version>-win-x64.zip -Algorithm SHA256
+```
+
+توقيع `SHA256SUMS.txt`، وصورة Docker، وتحذيرات SmartScreen وGatekeeper: [التحقق من التنزيل](../installation/verify-download).
+
+## 2. فك الضغط والتشغيل {#2-extract-and-start}
+
+فك ضغط الأرشيف في مجلد تختاره. يحتوي الأرشيف على مجلد واحد، `contextindex-<version>-<platform>`، يضم `web/` (مضيف الويب)
+و`cli/` (أداة سطر الأوامر وخادم MCP المحلي).
+
+```powershell
+# Windows (PowerShell)
+Expand-Archive .\contextindex-<version>-win-x64.zip -DestinationPath $env:LOCALAPPDATA\Programs
+& "$env:LOCALAPPDATA\Programs\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
+```
+
+```bash
+# Linux
+tar -xzf contextindex-<version>-linux-x64.tar.gz -C ~/.local/opt   # create the folder first: mkdir -p ~/.local/opt
+~/.local/opt/contextindex-<version>-linux-x64/web/ContextIndex.Web
+```
+
+```bash
+# macOS: remove the download quarantine first (the binaries are not notarized)
+tar -xzf contextindex-<version>-osx-arm64.tar.gz -C ~/Applications
+xattr -dr com.apple.quarantine ~/Applications/contextindex-<version>-osx-arm64
+~/Applications/contextindex-<version>-osx-arm64/web/ContextIndex.Web
+```
+
+على Linux، ثبّت `libgomp1` مرة واحدة إذا أردت استخدام محادثة الذكاء الاصطناعي المحلية لاحقًا (`sudo apt install libgomp1`).
+
+تعرض الطرفية مكان تخزين البيانات والعنوان الذي يستمع عليه الخادم:
+
+```text
+info: ContextIndex.Startup[0]
+      ContextIndex data directory: C:\Users\<you>\AppData\Local\ContextIndex; database: Sqlite (default); deployment mode: Local
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5184
+
++-----------------------------------------------------------------------+
+| ContextIndex first-run setup                                          |
+|                                                                       |
+| Setup token:  7KQ2M-W9XRT-H4NPC-3VD8F                                 |
+| Valid until:  2026-11-24 14:30:00 +01:00 (30 minutes)                 |
+| Setup page:   http://127.0.0.1:5184/account/setup                     |
+|                                                                       |
+| Enter the token on the setup page. A new token: 'Request a new token' |
+| on the setup page, or run: contextindex setup-token --new             |
++-----------------------------------------------------------------------+
+```
+
+تعرض اللافتة المؤطّرة **رمز الإعداد** الذي يُستخدم مرة واحدة وتحتاج إليه في الخطوة التالية (الرمز أعلاه مثال). يظل صالحًا لمدة 30
+دقيقة؛ ويمكن لصفحة الإعداد طلب رمز جديد.
+
+أبقِ النافذة مفتوحة: إغلاقها يوقف ContextIndex. لتشغيله في الخلفية أو عند بدء التشغيل، راجع صفحة منصتك ضمن
+[التثبيت](../installation/).
+
+## 3. إنشاء المسؤول {#3-create-the-administrator}
+
+افتح **http://127.0.0.1:5184** في متصفحك. تفتح كل صفحة إعداد التشغيل الأول إلى أن يُنشأ أول مسؤول.
+
+<Screenshot
+  name="setup/page"
+  alt="صفحة إعداد التشغيل الأول: خطوة قاعدة البيانات مع SQLite وخطوة المسؤول"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'administrator'},
+  ]}
+/>
+
+1. **قاعدة البيانات**: أبقِ SQLite. لا حاجة إلى إدخال أي شيء.
+2. **مسؤول**: أبقِ اسم المستخدم `admin`، وأدخل كلمة مرور لا تقل عن 12 محرفًا (تتضمن 4 محارف مختلفة
+   على الأقل) مرتين، وانسخ <span class="ci-ui">رمز الإعداد</span> من الطرفية، واختر
+   <span class="ci-ui">إنشاء مسؤول</span>.
+
+ثم احفظ **رموز الاسترداد** العشرة الخاصة بالمسؤول (نزّلها أو انسخها أو اطبعها: فهي وسيلتك لاستعادة الوصول عند نسيان كلمة
+المرور)، واضبط البريد الإلكتروني أو تخطَّ تلك الخطوة. تكون قد سجّلت الدخول، وتظهر لك صفحة «نظرة عامة».
+للاطلاع على جميع حقول هذه الصفحة ورسائلها: [إعداد التشغيل الأول](./first-run-setup).
+
+## 4. تنزيل نموذج التضمين (للبحث الدلالي) {#4-download-the-embedding-model-for-semantic-search}
+
+يعمل البحث بالكلمات المفتاحية دون نموذج. وللبحث الدلالي والهجين، نزّل نموذج التضمين الافتراضي مرة واحدة:
+
+1. افتح **الذكاء الاصطناعي ← النماذج والتضمينات** في قائمة التنقل.
+2. في كتالوج النماذج، اختر <span class="ci-ui">تنزيل</span> للنموذج **multilingual-e5-small** (نحو 135 MB؛ يُتحقّق من الملف
+   باستخدام SHA-256).
+
+افعل ذلك قبل الفهرسة: تُنشأ التضمينات مباشرةً للمشاريع التي تُفهرس بعد التنزيل. أما المشاريع التي فُهرست سابقًا،
+فتُنشأ تضميناتها تلقائيًا في تشغيل الفهرسة التالي بعد التنزيل (إعداد <span class="ci-ui">الفهرسة تلقائيًا بعد تنزيل نموذج</span>،
+وهو مفعَّل افتراضيًا).
+
+## 5. إضافة مشروع وفهرسته {#5-add-a-project-and-index-it}
+
+1. افتح **المشاريع** واختر <span class="ci-ui">مشروع جديد</span>. يتألف المعالج من أربع خطوات:
+   <span class="ci-ui">التفاصيل</span>، و<span class="ci-ui">المصادر</span>، و<span class="ci-ui">الفهرسة</span>،
+   و<span class="ci-ui">المراجعة</span>.
+2. **التفاصيل**: أدخل <span class="ci-ui">معرّف المشروع</span> (أحرف لاتينية صغيرة، أو أرقام، أو `-`، أو `_`؛ ولا يمكن تغييره لاحقًا)
+   و<span class="ci-ui">الاسم</span>.
+3. **المصادر**: ضمن <span class="ci-ui">مجلدات الشيفرة</span> أو <span class="ci-ui">مجلدات التوثيق</span>، اختر
+   <span class="ci-ui">إضافة مجلد</span> وأدخل <span class="ci-ui">اسم المجلد</span> (معرّفًا نصيًا قصيرًا مثل `src` أو `docs`)
+   و<span class="ci-ui">المسار المطلق</span> لمجلد على هذا الجهاز، مثل `C:\src\my-service` أو
+   `/home/me/src/my-service`. يُتعرّف على مستودع Git تلقائيًا. يُقرأ المجلد فقط، ولا يُعدّل أبدًا.
+4. **الفهرسة**: أبقِ الجدول الزمني على <span class="ci-ui">الإعداد الافتراضي للنظام</span> (كل 30 دقيقة بالإعدادات الأولية، وللملفات المتغيّرة فقط)
+   أو اختر <span class="ci-ui">عند التغيير</span> لإجراء الفهرسة بعد كل تغيير بوقت قصير.
+5. **المراجعة**: اختر <span class="ci-ui">إنشاء وبدء الفهرسة</span>.
+
+تابع التقدم ضمن **المراقبة ← مهام الفهرسة**: تُحدّث أعداد الملفات والتضمينات والأخطاء لحظيًا. عندما تظهر حالة التشغيل
+<span class="ci-ui">نجح</span>، يصبح المشروع قابلًا للبحث. وتعني الحالة <span class="ci-ui">اكتمل مع أخطاء</span> أنه
+قابل للبحث، لكن تعذّرت قراءة بعض الملفات أو المجلدات: تحدّد معلومات التشخيص أيّها (راجع
+[مشكلات الفهرسة](../troubleshooting/indexing-problems)).
+
+## 6. البحث {#6-search}
+
+افتح **البحث**، واكتب سؤالًا أو اسمًا، مثل `how is an order cancelled` أو `OrderStatus`، واضغط Enter. تعرض النتائج
+المشروع والملف وأرقام الأسطر ومقتطفًا؛ اختر نتيجة لقراءة المستند. يجمع البحث الهجين (الافتراضي)
+بين البحث بالكلمات المفتاحية والبحث الدلالي. راجع [البحث](../user-guide/search).
+
+## 7. توصيل وكيل البرمجة (MCP) {#7-connect-your-coding-agent-mcp}
+
+يشغّل وكيل البرمجة خادم MCP المحلي الخاص بـContextIndex بنفسه (`contextindex mcp`، باستخدام stdio)، ويقرأ الفهرس نفسه. لا يلزم تشغيل
+مضيف الويب لهذا الغرض، لكنه يحافظ على تحديث الفهرس.
+
+افتح **المطورون ← عمليات التكامل وMCP**. تعرض علامة التبويب <span class="ci-ui">محلي · stdio</span> مقتطفات جاهزة تتضمن مسار
+مجلد بياناتك. استخدم **المسار المطلق** لـ`cli/contextindex` (أو `cli\contextindex.exe` على Windows) في المجلد الذي فككت ضغطه.
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport stdio contextindex -- /path/to/contextindex-<version>-linux-x64/cli/contextindex mcp
+```
+
+**أي عميل MCP** (`.mcp.json`، `claude_desktop_config.json`، Cursor):
+
+```json
+{
+  "mcpServers": {
+    "contextindex": {
+      "command": "C:\\Users\\<you>\\AppData\\Local\\Programs\\contextindex-<version>-win-x64\\cli\\contextindex.exe",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+**VS Code** (`.vscode/mcp.json`):
+
+```json
+{
+  "servers": {
+    "contextindex": { "type": "stdio", "command": "/path/to/cli/contextindex", "args": ["mcp"] }
+  }
+}
+```
+
+إذا كان مجلد بياناتك مختلفًا عن المجلد الافتراضي (مثلًا لأنك ضبطت `ContextIndex__DataDirectory`)، فمرّره إلى الخادم
+أيضًا: `--env ContextIndex__DataDirectory=<folder>` لـClaude Code، أو `"env": { "ContextIndex__DataDirectory": "<folder>" }` في
+ملفات JSON.
+
+**تحقّق من الاتصال:** اطلب من وكيلك *«استخدم ContextIndex: ما المشاريع التي تعرفها؟»*. يستدعي الأداة `get_project_information` ويعرض
+مشروعك. من الآن فصاعدًا، يمكنه البحث في شيفرتك وتوثيقك، وتتبّع التبعيات، وتحليل أثر أي تغيير.
+
+:::tip[الوكلاء البعيدون]
+
+يتصل الوكيل الموجود على حاسوب آخر عبر HTTP بالعنوان `http(s)://<host>/mcp` باستخدام مفتاح API (**المطورون ← الوصول عبر API**) أو OAuth.
+تحتوي علامة التبويب <span class="ci-ui">بعيد · HTTP</span> في الصفحة نفسها على المقتطفات. راجع [توصيل عميل](../mcp/connect-a-client).
+
+:::
+
+## ما الخطوة التالية؟ {#what-next}
+
+| الهدف | الصفحة |
+|---|---|
+| تشغيل ContextIndex في الخلفية أو عند بدء التشغيل | [Windows](../installation/windows)، [Linux](../installation/linux)، [macOS](../installation/macos) |
+| فهم المشاريع والمجلدات والمقاطع ورسم المعرفة البياني | [المفاهيم ومسرد المصطلحات](./concepts) |
+| طرح أسئلة في محادثة مع نموذج محلي | [نماذج الذكاء الاصطناعي المحلية](../user-guide/local-ai-models)، [محادثة الذكاء الاصطناعي](../user-guide/ai-chat) |
+| إعداد خادم لفريق | [أوضاع النشر](../administration/deployment-modes)، [PostgreSQL مع pgvector](../installation/postgresql) |
+| نسخ تثبيتك احتياطيًا | [النسخ الاحتياطي والاستعادة](../installation/backup-and-restore) |

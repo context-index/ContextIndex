@@ -1,0 +1,185 @@
+---
+title: مفاتيح API
+description: نقاط نهاية مفاتيح API في واجهة HTTP API لـ ContextIndex، مع تفاصيل الوصول والمعلمات ومحتويات الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+يمكنك إنشاء مفاتيح API وسردها وإبطالها. تُدار المفاتيح عبر جلسة متصفح؛ أما المفاتيح نفسها فهي للقراءة فقط. للاطلاع على صيغة المفتاح وتقييد نطاقه بالمشاريع وجميع الرسائل: [مفاتيح API](../authentication#api-keys)؛ وفي واجهة الويب: [الوصول عبر API](../../user-guide/api-access).
+
+لمعرفة كيفية قراءة هذه الصفحة وأمثلة `curl`: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/account/api-keys`](#get-account-api-keys) | سرد مفاتيح API الخاصة بالمستدعي (المسؤولون: كل المفاتيح مع all=true). | جلسة |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | إنشاء مفتاح API للقراءة فقط. تُرجَع القيمة السرية مرة واحدة. | جلسة |
+| [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | إبطال مفتاح API فورًا. | جلسة |
+
+## `GET /api/v1/account/api-keys` {#get-account-api-keys}
+
+سرد مفاتيح API الخاصة بالمستدعي (المسؤولون: كل المفاتيح مع all=true).
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `all` | query | boolean | لا | `false` | للمسؤولين: سرد مفاتيح جميع المستخدمين بدلًا من مفاتيحك فقط. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من [`ApiKeyResponse`](#schema-apikeyresponse) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/account/api-keys"
+```
+
+## `POST /api/v1/account/api-keys` {#post-account-api-keys}
+
+إنشاء مفتاح API للقراءة فقط. تُرجَع القيمة السرية مرة واحدة.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`CreateApiKeyRequest`](#schema-createapikeyrequest) |
+
+مثال (مفتاح لمسار CI، مشروع واحد، 90 يومًا):
+
+```json
+{
+  "name": "CI pipeline",
+  "projectIds": [
+    "shop-backend"
+  ],
+  "expiresInDays": 90
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`CreatedApiKeyResponse`](#schema-createdapikeyresponse) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"CI pipeline","projectIds":["shop-backend"],"expiresInDays":90}' \
+  "http://127.0.0.1:5184/api/v1/account/api-keys"
+```
+
+## `DELETE /api/v1/account/api-keys/{id}` {#delete-account-api-keys-id}
+
+إبطال مفتاح API فورًا.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف مفتاح API (قيمة id في قائمة المفاتيح؛ وليس القيمة السرية). |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `ApiKeyResponse` {#schema-apikeyresponse}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string (uuid) | نعم |  |
+| `name` | string | نعم |  |
+| `prefix` | string | نعم |  |
+| `ownerUserId` | string | نعم |  |
+| `projectIds` | مصفوفة من string | نعم |  |
+| `createdAt` | string (date-time) | نعم |  |
+| `expiresAt` | string (date-time)، يقبل null | نعم |  |
+| `lastUsedAt` | string (date-time)، يقبل null | نعم |  |
+| `revokedAt` | string (date-time)، يقبل null | نعم |  |
+
+### `CreateApiKeyRequest` {#schema-createapikeyrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | string | نعم |  |
+| `projectIds` | مصفوفة من string، يقبل null | نعم |  |
+| `expiresInDays` | integer (int32)، يقبل null | نعم |  |
+
+### `CreatedApiKeyResponse` {#schema-createdapikeyresponse}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string (uuid) | نعم |  |
+| `name` | string | نعم |  |
+| `prefix` | string | نعم |  |
+| `secret` | string | نعم |  |
+| `expiresAt` | string (date-time)، يقبل null | نعم |  |
+| `projectIds` | مصفوفة من string | نعم |  |
+
+{/* END GENERATED API REFERENCE */}

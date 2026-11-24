@@ -1,0 +1,1721 @@
+---
+title: إدارة المراقبة
+description: نقاط نهاية إدارة المراقبة في واجهة HTTP API الخاصة بـ ContextIndex، مع تفاصيل الوصول والمعلمات وأجسام الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+مراقبة التثبيت بأكمله: الإعدادات والاحتفاظ، ولوحة معلومات العمليات، وموارد المضيف والعملية وسجلها،
+وتحليلات الطلبات وMCP، وإحصاءات الفهرسة لكل مشروع، وجودة البحث والاستعلامات المرجعية، وأداء نموذج التضمين،
+والميزانيات، وحزمة التشخيص، وتقييم التنبيهات. يتطلب الوصول جلسة مسؤول. في واجهة الويب:
+[لوحة معلومات العمليات](../../user-guide/operations-dashboard)، و[مراقب النظام](../../user-guide/system-monitor)،
+و[تحليلات API](../../user-guide/api-analytics)، و[تحليلات MCP](../../user-guide/mcp-analytics)،
+و[جودة البحث](../../user-guide/search-quality)، و[أداء النماذج](../../user-guide/model-performance)،
+و[إعدادات المراقبة](../../administration/monitoring).
+
+كيفية قراءة هذه الصفحة وأمثلة `curl`: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/admin/monitoring/settings`](#get-admin-monitoring-settings) | إعدادات المراقبة (أخذ العينات، والاحتفاظ، وعتبات التنبيه). | مسؤول |
+| [`PUT /api/v1/admin/monitoring/settings`](#put-admin-monitoring-settings) | استبدال إعدادات المراقبة (يُتحقَّق منها، وتُسجَّل في سجل التدقيق). | مسؤول |
+| [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | لوحة العمليات: المشاريع، والمعرفة، وصحة الفهرس، ونشاط API/MCP، والموارد، والتخزين، والإشعارات المفتوحة. | مسؤول |
+| [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | مؤشر موارد مباشر ومختصر (CPU وRAM وGPU عند توفرها) لشريط التنقل. | مسؤول |
+| [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | الموارد الحالية للمضيف والعملية والحاوية وGPU والقرص والشبكة والمستشعرات. | مسؤول |
+| [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | العينات المحفوظة في الذاكرة (الافتراضي آخر 5 دقائق، و15 كحد أقصى؛ عينة واحدة لكل فاصل أخذ عينات، الأقدم أولًا). | مسؤول |
+| [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | سلاسل زمنية للموارد: عينات خام حتى 1 h (في الذاكرة)، وفئات بالدقيقة حتى يومين، وتجميعات بالساعة حتى 60 يومًا، وتجميعات يومية لما بعد ذلك (النطاق 1h/24h/7d/30d/90d/1y أو from/to). | مسؤول |
+| [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | عدد الصفوف يوميًا، وتقدير حجم الصف، ومدة الاحتفاظ لكل نوع من السجل المخزَّن (تكلفة التخزين لخيارات الاحتفاظ). | مسؤول |
+| [`GET /api/v1/admin/monitoring/requests`](#get-admin-monitoring-requests) | تحليلات طلبات واجهة HTTP API (وMCP): الإجماليات، والمعدل، ورموز الحالة، ومئينات زمن الاستجابة، وأحجام الحمولة، وحدود المعدل، وإخفاقات المصادقة، مجمَّعة حسب بُعد ما. | مسؤول |
+| [`GET /api/v1/admin/monitoring/requests/export`](#get-admin-monitoring-requests-export) | تصدير تحليلات الطلبات المجمَّعة بتنسيق CSV أو JSON (القيم المجمَّعة فقط، دون طلبات فردية). | مسؤول |
+| [`GET /api/v1/admin/monitoring/mcp`](#get-admin-monitoring-mcp) | تحليلات MCP: استدعاءات الأدوات حسب الأداة ووسيلة النقل (HTTP/stdio) والعميل والمستخدم والمشروع؛ وإخفاقات المصادقة على نقطة النهاية والجلسات النشطة. | مسؤول |
+| [`GET /api/v1/admin/monitoring/indexing`](#get-admin-monitoring-indexing) | إحصاءات الفهرسة وأداؤها لكل مشروع. | مسؤول |
+| [`GET /api/v1/admin/monitoring/search-quality`](#get-admin-monitoring-search-quality) | مؤشرات جودة البحث (الأيام الأخيرة، أو from/to): عمليات البحث بلا نتائج، ومنخفضة الثقة، والمتدهورة، وزمن الاستجابة حسب الوضع، وحداثة الفهرس، ونتائج الاستعلامات المرجعية. | مسؤول |
+| [`GET /api/v1/admin/monitoring/reference-queries`](#get-admin-monitoring-reference-queries) | الاستعلامات المرجعية لفحص جودة البحث. | مسؤول |
+| [`POST /api/v1/admin/monitoring/reference-queries`](#post-admin-monitoring-reference-queries) | إضافة استعلام مرجعي (الاستعلام، ومسار المستند المتوقَّع، والمشروع والوضع اختياريًا). | مسؤول |
+| [`GET /api/v1/admin/monitoring/reference-queries/{id}`](#get-admin-monitoring-reference-queries-id) | استعلام مرجعي واحد مع آخر تقييم له؛ عنوان Location لاستعلام مرجعي مُنشأ. | مسؤول |
+| [`DELETE /api/v1/admin/monitoring/reference-queries/{id}`](#delete-admin-monitoring-reference-queries-id) | حذف استعلام مرجعي. | مسؤول |
+| [`POST /api/v1/admin/monitoring/reference-queries/evaluate`](#post-admin-monitoring-reference-queries-evaluate) | تشغيل كل استعلام مرجعي على الفهرس الحي (أفضل 10) وتخزين الترتيب وزمن الاستجابة. | مسؤول |
+| [`GET /api/v1/admin/monitoring/models`](#get-admin-monitoring-models) | أداء نموذج التضمين: الأبعاد، والإنتاجية، وزمن استجابة الاستعلام، والذاكرة، والتغطية، ومتطلبات إعادة الفهرسة (يختبر check=true مدى التوفر). | مسؤول |
+| [`GET /api/v1/admin/monitoring/budgets`](#get-admin-monitoring-budgets) | ميزانيات الاستخدام والموارد السارية (تزامن الفهرسة وميزانيات CPU/الذاكرة، وعمّال التضمين، وحدود المعدل، وأحجام الاستجابات). | مسؤول |
+| [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | تنزيل حزمة تشخيص منقَّحة: format=zip (الافتراضي: diagnostics.json وملفات CSV)، أو html (تقرير مستقل بذاته)، أو pdf (التقرير نفسه). التنقيح متطابق في كل التنسيقات. | مسؤول |
+| [`POST /api/v1/admin/monitoring/alerts/evaluate`](#post-admin-monitoring-alerts-evaluate) | تقييم عتبات التنبيه الآن وإرجاع الإشعارات المفتوحة. | مسؤول |
+| [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | تطبيق سياسة الاحتفاظ ببيانات المراقبة الآن (وإلا فتُطبَّق يوميًا). | مسؤول |
+
+## `GET /api/v1/admin/monitoring/settings` {#get-admin-monitoring-settings}
+
+إعدادات المراقبة (أخذ العينات، والاحتفاظ، وعتبات التنبيه).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`MonitoringSettings`](#schema-monitoringsettings) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/settings"
+```
+
+## `PUT /api/v1/admin/monitoring/settings` {#put-admin-monitoring-settings}
+
+استبدال إعدادات المراقبة (يُتحقَّق منها، وتُسجَّل في سجل التدقيق).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`MonitoringSettings`](#schema-monitoringsettings) |
+
+مثال (القيم الافتراضية):
+
+```json
+{
+  "collectionEnabled": true,
+  "resourceSampleIntervalSeconds": 1,
+  "rawMetricsRetentionDays": 7,
+  "rollupRetentionDays": 365,
+  "dayRollupRetentionDays": 1825,
+  "requestMinuteRetentionDays": 7,
+  "requestHourRetentionDays": 90,
+  "requestDayRetentionDays": 1825,
+  "indexRunRetentionDays": 365,
+  "notificationRetentionDays": 90,
+  "queryTextRetentionDays": 7,
+  "storeMcpClientLabels": true,
+  "alertsEnabled": true,
+  "cpuWarningPercent": 90,
+  "memoryWarningPercent": 90,
+  "diskFreeWarningPercent": 10,
+  "diskFreeAllVolumes": false,
+  "diskActiveWarningPercent": 0,
+  "networkErrorsWarningPerMinute": 0,
+  "gpuMemoryWarningPercent": 0,
+  "temperatureWarningCelsius": 0,
+  "apiErrorRateWarningPercent": 10,
+  "apiErrorMinimumRequests": 20,
+  "mcpAuthFailureWarningCount": 20,
+  "rateLimitedWarningCount": 100,
+  "slowRequestWarningMs": 3000,
+  "staleIndexHours": 72,
+  "longestHistoryDays": 1825
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`MonitoringSettings`](#schema-monitoringsettings) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"collectionEnabled":true,"resourceSampleIntervalSeconds":1,"rawMetricsRetentionDays":7,"rollupRetentionDays":365,"dayRollupRetentionDays":1825,"requestMinuteRetentionDays":7,"requestHourRetentionDays":90,"requestDayRetentionDays":1825,"indexRunRetentionDays":365,"notificationRetentionDays":90,"queryTextRetentionDays":7,"storeMcpClientLabels":true,"alertsEnabled":true,"cpuWarningPercent":90,"memoryWarningPercent":90,"diskFreeWarningPercent":10,"diskFreeAllVolumes":false,"diskActiveWarningPercent":0,"networkErrorsWarningPerMinute":0,"gpuMemoryWarningPercent":0,"temperatureWarningCelsius":0,"apiErrorRateWarningPercent":10,"apiErrorMinimumRequests":20,"mcpAuthFailureWarningCount":20,"rateLimitedWarningCount":100,"slowRequestWarningMs":3000,"staleIndexHours":72,"longestHistoryDays":1825}' \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/settings"
+```
+
+## `GET /api/v1/admin/monitoring/dashboard` {#get-admin-monitoring-dashboard}
+
+لوحة العمليات: المشاريع، والمعرفة، وصحة الفهرس، ونشاط API/MCP، والموارد، والتخزين، والإشعارات المفتوحة.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`OperationsDashboard`](#schema-operationsdashboard) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/dashboard"
+```
+
+## `GET /api/v1/admin/monitoring/resource-indicator` {#get-admin-monitoring-resource-indicator}
+
+مؤشر موارد مباشر ومختصر (CPU وRAM وGPU عند توفرها) لشريط التنقل.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ResourceIndicator`](#schema-resourceindicator) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resource-indicator"
+```
+
+## `GET /api/v1/admin/monitoring/resources` {#get-admin-monitoring-resources}
+
+الموارد الحالية للمضيف والعملية والحاوية وGPU والقرص والشبكة والمستشعرات.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ResourceSnapshot`](#schema-resourcesnapshot) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources"
+```
+
+## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
+
+العينات المحفوظة في الذاكرة (الافتراضي آخر 5 دقائق، و15 كحد أقصى؛ عينة واحدة لكل فاصل أخذ عينات، الأقدم أولًا).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `seconds` | query | integer (int32) | لا | `300` | عدد ثواني العينات المحفوظة في الذاكرة المطلوب إرجاعها (1-900).<br/>النطاق: من 1 إلى 900. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من [`ResourceSnapshot`](#schema-resourcesnapshot) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/live"
+```
+
+## `GET /api/v1/admin/monitoring/resources/history` {#get-admin-monitoring-resources-history}
+
+سلاسل زمنية للموارد: عينات خام حتى 1 h (في الذاكرة)، وفئات بالدقيقة حتى يومين، وتجميعات بالساعة حتى 60 يومًا، وتجميعات يومية لما بعد ذلك (النطاق 1h/24h/7d/30d/90d/1y أو from/to).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `metric` | query | مصفوفة من string | لا |  | المقاييس المطلوب إرجاعها (كرّر المعلمة)، مثل host.cpu.percent وprocess.cpu.percent وhost.memory.used_percent. |
+| `range` | query | string | لا | `24h` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `15m`: آخر 15 دقيقة<br/>- `1h`: الساعة الأخيرة<br/>- `6h`: آخر 6 ساعات<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `1y`: السنة الأخيرة |
+| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `instance` | query | string | لا |  | مثيل مضيف الويب هذا فقط (اسم الجهاز؛ قد تتعدد المثيلات في الوضع المركزي). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ResourceHistory`](#schema-resourcehistory) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/history"
+```
+
+## `GET /api/v1/admin/monitoring/storage` {#get-admin-monitoring-storage}
+
+عدد الصفوف يوميًا، وتقدير حجم الصف، ومدة الاحتفاظ لكل نوع من السجل المخزَّن (تكلفة التخزين لخيارات الاحتفاظ).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`StorageEstimate`](#schema-storageestimate) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/storage"
+```
+
+## `GET /api/v1/admin/monitoring/requests` {#get-admin-monitoring-requests}
+
+تحليلات طلبات واجهة HTTP API (وMCP): الإجماليات، والمعدل، ورموز الحالة، ومئينات زمن الاستجابة، وأحجام الحمولة، وحدود المعدل، وإخفاقات المصادقة، مجمَّعة حسب بُعد ما.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `channel` | query | مصفوفة من string | لا |  | قنوات الطلبات المراد تضمينها (كرّر المعلمة).<br/>القيم الشائعة:<br/>- `api`: HTTP API<br/>- `mcp-http`: MCP بعيد عبر HTTP<br/>- `mcp`: MCP محلي (stdio) |
+| `range` | query | string | لا | `24h` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `15m`: آخر 15 دقيقة<br/>- `1h`: الساعة الأخيرة<br/>- `6h`: آخر 6 ساعات<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `1y`: السنة الأخيرة |
+| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `groupBy` | query | string | لا | `operation` | البُعد المستخدم للتجميع.<br/>القيم الشائعة:<br/>- `operation`: نقطة النهاية (قالب المسار) أو أداة MCP<br/>- `status`: رمز حالة HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP أو stdio<br/>- `user`: المستخدم<br/>- `apiKey`: مفتاح API<br/>- `client`: عميل OAuth/MCP<br/>- `clientLabel`: اسم العميل<br/>- `caller`: مستخدم أو مفتاح أو عميل<br/>- `project`: المشروع<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: مثيل مضيف الويب |
+| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `userId` | query | string | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
+| `apiKeyId` | query | string | لا |  | مفتاح API هذا فقط (معرّف المفتاح). |
+| `clientId` | query | string | لا |  | عميل OAuth/MCP هذا فقط (معرّف العميل). |
+| `authMethod` | query | string | لا |  | الطلبات المصادَق عليها بهذه الطريقة فقط.<br/>القيم الشائعة:<br/>- `cookie`: جلسة المتصفح<br/>- `api_key`: مفتاح API<br/>- `oauth`: رمز وصول OAuth<br/>- `anonymous`: غير مصادَق عليه |
+| `instance` | query | string | لا |  | مثيل مضيف الويب هذا فقط (اسم الجهاز؛ قد تتعدد المثيلات في الوضع المركزي). |
+| `operation` | query | string | لا |  | هذه العملية فقط: قالب مسار نقطة نهاية أو اسم أداة MCP. |
+| `transport` | query | string | لا |  | وسيلة النقل هذه فقط.<br/>القيم الشائعة:<br/>- `http`: HTTP<br/>- `stdio`: MCP محلي عبر stdio |
+| `maxGroups` | query | integer (int32) | لا | `100` | الحد الأقصى للمجموعات المُرجَعة (يُجمَع الباقي تحت other).<br/>النطاق: من 1 إلى حد الخادم. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`RequestAnalytics`](#schema-requestanalytics) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/requests"
+```
+
+## `GET /api/v1/admin/monitoring/requests/export` {#get-admin-monitoring-requests-export}
+
+تصدير تحليلات الطلبات المجمَّعة بتنسيق CSV أو JSON (القيم المجمَّعة فقط، دون طلبات فردية).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `channel` | query | مصفوفة من string | لا |  | قنوات الطلبات المراد تضمينها (كرّر المعلمة).<br/>القيم الشائعة:<br/>- `api`: HTTP API<br/>- `mcp-http`: MCP بعيد عبر HTTP<br/>- `mcp`: MCP محلي (stdio) |
+| `range` | query | string | لا | `24h` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `15m`: آخر 15 دقيقة<br/>- `1h`: الساعة الأخيرة<br/>- `6h`: آخر 6 ساعات<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `1y`: السنة الأخيرة |
+| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `groupBy` | query | string | لا | `operation` | البُعد المستخدم للتجميع.<br/>القيم الشائعة:<br/>- `operation`: نقطة النهاية (قالب المسار) أو أداة MCP<br/>- `status`: رمز حالة HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP أو stdio<br/>- `user`: المستخدم<br/>- `apiKey`: مفتاح API<br/>- `client`: عميل OAuth/MCP<br/>- `clientLabel`: اسم العميل<br/>- `caller`: مستخدم أو مفتاح أو عميل<br/>- `project`: المشروع<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: مثيل مضيف الويب |
+| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `userId` | query | string | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
+| `apiKeyId` | query | string | لا |  | مفتاح API هذا فقط (معرّف المفتاح). |
+| `clientId` | query | string | لا |  | عميل OAuth/MCP هذا فقط (معرّف العميل). |
+| `authMethod` | query | string | لا |  | الطلبات المصادَق عليها بهذه الطريقة فقط.<br/>القيم الشائعة:<br/>- `cookie`: جلسة المتصفح<br/>- `api_key`: مفتاح API<br/>- `oauth`: رمز وصول OAuth<br/>- `anonymous`: غير مصادَق عليه |
+| `instance` | query | string | لا |  | مثيل مضيف الويب هذا فقط (اسم الجهاز؛ قد تتعدد المثيلات في الوضع المركزي). |
+| `operation` | query | string | لا |  | هذه العملية فقط: قالب مسار نقطة نهاية أو اسم أداة MCP. |
+| `transport` | query | string | لا |  | وسيلة النقل هذه فقط.<br/>القيم الشائعة:<br/>- `http`: HTTP<br/>- `stdio`: MCP محلي عبر stdio |
+| `format` | query | string، إحدى القيم `csv`، `json` | لا | `csv` | تنسيق التصدير.<br/>القيم المسموح بها:<br/>- `csv`: CSV مع صف ترويسة<br/>- `json`: JSON |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `text/csv`: string<br/>`application/json`: string |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/requests/export"
+```
+
+## `GET /api/v1/admin/monitoring/mcp` {#get-admin-monitoring-mcp}
+
+تحليلات MCP: استدعاءات الأدوات حسب الأداة ووسيلة النقل (HTTP/stdio) والعميل والمستخدم والمشروع؛ وإخفاقات المصادقة على نقطة النهاية والجلسات النشطة.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `range` | query | string | لا | `24h` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `15m`: آخر 15 دقيقة<br/>- `1h`: الساعة الأخيرة<br/>- `6h`: آخر 6 ساعات<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `1y`: السنة الأخيرة |
+| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `groupBy` | query | string | لا | `operation` | البُعد المستخدم للتجميع.<br/>القيم الشائعة:<br/>- `operation`: نقطة النهاية (قالب المسار) أو أداة MCP<br/>- `status`: رمز حالة HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP أو stdio<br/>- `user`: المستخدم<br/>- `apiKey`: مفتاح API<br/>- `client`: عميل OAuth/MCP<br/>- `clientLabel`: اسم العميل<br/>- `caller`: مستخدم أو مفتاح أو عميل<br/>- `project`: المشروع<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: مثيل مضيف الويب |
+| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `userId` | query | string | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
+| `apiKeyId` | query | string | لا |  | مفتاح API هذا فقط (معرّف المفتاح). |
+| `clientId` | query | string | لا |  | عميل OAuth/MCP هذا فقط (معرّف العميل). |
+| `transport` | query | string | لا |  | وسيلة النقل هذه فقط.<br/>القيم الشائعة:<br/>- `http`: HTTP<br/>- `stdio`: MCP محلي عبر stdio |
+| `maxGroups` | query | integer (int32) | لا | `100` | الحد الأقصى للمجموعات المُرجَعة (يُجمَع الباقي تحت other).<br/>النطاق: من 1 إلى حد الخادم. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`McpAnalytics`](#schema-mcpanalytics) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/mcp"
+```
+
+## `GET /api/v1/admin/monitoring/indexing` {#get-admin-monitoring-indexing}
+
+إحصاءات الفهرسة وأداؤها لكل مشروع.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `history` | query | integer (int32) | لا | `10` | عدد التشغيلات الأخيرة لكل مشروع في سجل الأداء.<br/>النطاق: من 1 إلى حد الخادم. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/indexing"
+```
+
+## `GET /api/v1/admin/monitoring/search-quality` {#get-admin-monitoring-search-quality}
+
+مؤشرات جودة البحث (الأيام الأخيرة، أو from/to): عمليات البحث بلا نتائج، ومنخفضة الثقة، والمتدهورة، وزمن الاستجابة حسب الوضع، وحداثة الفهرس، ونتائج الاستعلامات المرجعية.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `days` | query | integer (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
+| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`SearchQualityReport`](#schema-searchqualityreport) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/search-quality"
+```
+
+## `GET /api/v1/admin/monitoring/reference-queries` {#get-admin-monitoring-reference-queries}
+
+الاستعلامات المرجعية لفحص جودة البحث.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من [`ReferenceQueryResult`](#schema-referencequeryresult) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries"
+```
+
+## `POST /api/v1/admin/monitoring/reference-queries` {#post-admin-monitoring-reference-queries}
+
+إضافة استعلام مرجعي (الاستعلام، ومسار المستند المتوقَّع، والمشروع والوضع اختياريًا).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`ReferenceQueryRequest`](#schema-referencequeryrequest) |
+
+مثال (توقُّع مستند لسؤال):
+
+```json
+{
+  "query": "how are orders cancelled",
+  "expectedPath": "docs/architecture/orders.md",
+  "projectId": "shop-docs",
+  "mode": "hybrid"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `201` | تم الإنشاء | `application/json`: [`ReferenceQueryResult`](#schema-referencequeryresult) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"how are orders cancelled","expectedPath":"docs/architecture/orders.md","projectId":"shop-docs","mode":"hybrid"}' \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries"
+```
+
+## `GET /api/v1/admin/monitoring/reference-queries/{id}` {#get-admin-monitoring-reference-queries-id}
+
+استعلام مرجعي واحد مع آخر تقييم له؛ عنوان Location لاستعلام مرجعي مُنشأ.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | integer (int64) | نعم |  | معرّف الاستعلام المرجعي.<br/>النطاق: من 1 إلى حد الخادم. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ReferenceQueryResult`](#schema-referencequeryresult) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries/3"
+```
+
+## `DELETE /api/v1/admin/monitoring/reference-queries/{id}` {#delete-admin-monitoring-reference-queries-id}
+
+حذف استعلام مرجعي.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | integer (int64) | نعم |  | معرّف الاستعلام المرجعي.<br/>النطاق: من 1 إلى حد الخادم. |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries/3"
+```
+
+## `POST /api/v1/admin/monitoring/reference-queries/evaluate` {#post-admin-monitoring-reference-queries-evaluate}
+
+تشغيل كل استعلام مرجعي على الفهرس الحي (أفضل 10) وتخزين الترتيب وزمن الاستجابة.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ReferenceEvaluationSummary`](#schema-referenceevaluationsummary) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries/evaluate"
+```
+
+## `GET /api/v1/admin/monitoring/models` {#get-admin-monitoring-models}
+
+أداء نموذج التضمين: الأبعاد، والإنتاجية، وزمن استجابة الاستعلام، والذاكرة، والتغطية، ومتطلبات إعادة الفهرسة (يختبر check=true مدى التوفر).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `check` | query | boolean | لا | `false` | اختبار إمكانية تحميل كل نموذج وقدرته على تضمين نص تجريبي أيضًا. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ModelPerformanceReport`](#schema-modelperformancereport) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/models"
+```
+
+## `GET /api/v1/admin/monitoring/budgets` {#get-admin-monitoring-budgets}
+
+ميزانيات الاستخدام والموارد السارية (تزامن الفهرسة وميزانيات CPU/الذاكرة، وعمّال التضمين، وحدود المعدل، وأحجام الاستجابات).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`BudgetReport`](#schema-budgetreport) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/budgets"
+```
+
+## `GET /api/v1/admin/monitoring/diagnostics-package` {#get-admin-monitoring-diagnostics-package}
+
+تنزيل حزمة تشخيص منقَّحة: format=zip (الافتراضي: diagnostics.json وملفات CSV)، أو html (تقرير مستقل بذاته)، أو pdf (التقرير نفسه). التنقيح متطابق في كل التنسيقات.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `format` | query | string، إحدى القيم `zip`، `html`، `pdf` | لا | `zip` | تنسيق الحزمة.<br/>القيم المسموح بها:<br/>- `zip`: diagnostics.json وملفات CSV<br/>- `html`: تقرير HTML مستقل بذاته<br/>- `pdf`: التقرير نفسه بتنسيق PDF |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/zip`: string (byte)<br/>`text/html`: string (byte)<br/>`application/pdf`: string (byte) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  -o diagnostics-package.zip \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/diagnostics-package"
+```
+
+## `POST /api/v1/admin/monitoring/alerts/evaluate` {#post-admin-monitoring-alerts-evaluate}
+
+تقييم عتبات التنبيه الآن وإرجاع الإشعارات المفتوحة.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`NotificationList`](#schema-notificationlist) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/alerts/evaluate"
+```
+
+## `POST /api/v1/admin/monitoring/retention/run` {#post-admin-monitoring-retention-run}
+
+تطبيق سياسة الاحتفاظ ببيانات المراقبة الآن (وإلا فتُطبَّق يوميًا).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`MonitoringCleanupResult`](#schema-monitoringcleanupresult) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/retention/run"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `ActivitySummary` {#schema-activitysummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `apiLastHour` | [`RequestStats`](#schema-requeststats) | نعم |  |
+| `mcpLastHour` | [`RequestStats`](#schema-requeststats) | نعم |  |
+| `apiLast24h` | [`RequestStats`](#schema-requeststats) | نعم |  |
+| `mcpLast24h` | [`RequestStats`](#schema-requeststats) | نعم |  |
+| `mcpActiveStdioSessions` | integer (int32) | نعم |  |
+| `mcpActiveHttpClients` | integer (int32) | نعم |  |
+
+### `BudgetItem` {#schema-budgetitem}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `category` | string | نعم |  |
+| `name` | string | نعم |  |
+| `value` | string | نعم |  |
+| `unit` | string، يقبل null | نعم |  |
+| `configuredBy` | string | نعم |  |
+| `description` | string، يقبل null | لا |  |
+
+### `BudgetReport` {#schema-budgetreport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `deploymentMode` | string | نعم |  |
+| `items` | مصفوفة من [`BudgetItem`](#schema-budgetitem) | لا |  |
+| `indexingThrottleWaits` | integer (int64) | لا |  |
+| `processWorkingSetBytes` | integer (int64) | لا |  |
+| `processCpuPercent` | number (double)، يقبل null | لا |  |
+| `notes` | مصفوفة من string | لا |  |
+
+### `ContainerMetrics` {#schema-containermetrics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `inContainer` | boolean | لا |  |
+| `cgroupVersion` | integer (int32)، يقبل null | لا |  |
+| `cpuLimitCores` | number (double)، يقبل null | لا |  |
+| `cpuUsageCores` | number (double)، يقبل null | لا |  |
+| `memoryLimitBytes` | integer (int64)، يقبل null | لا |  |
+| `memoryUsageBytes` | integer (int64)، يقبل null | لا |  |
+| `pidsCurrent` | integer (int64)، يقبل null | لا |  |
+| `pidsLimit` | integer (int64)، يقبل null | لا |  |
+| `hostLogicalCores` | integer (int32) | لا |  |
+| `hostMemoryBytes` | integer (int64)، يقبل null | لا |  |
+
+### `CoreMetrics` {#schema-coremetrics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `index` | integer (int32) | نعم |  |
+| `percent` | number (double) | نعم |  |
+| `frequencyMhz` | number (double)، يقبل null | لا |  |
+
+### `CpuMetrics` {#schema-cpumetrics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `model` | string، يقبل null | لا |  |
+| `physicalCores` | integer (int32)، يقبل null | لا |  |
+| `logicalCores` | integer (int32) | لا |  |
+| `hostPercent` | number (double)، يقبل null | لا |  |
+| `processPercent` | number (double)، يقبل null | لا |  |
+| `cores` | مصفوفة من [`CoreMetrics`](#schema-coremetrics) | لا |  |
+| `userPercent` | number (double)، يقبل null | لا |  |
+| `kernelPercent` | number (double)، يقبل null | لا |  |
+| `interruptPercent` | number (double)، يقبل null | لا |  |
+| `ioWaitPercent` | number (double)، يقبل null | لا |  |
+| `stealPercent` | number (double)، يقبل null | لا |  |
+| `frequencyMhz` | number (double)، يقبل null | لا |  |
+| `baseFrequencyMhz` | number (double)، يقبل null | لا |  |
+| `maxFrequencyMhz` | number (double)، يقبل null | لا |  |
+
+### `DiskDeviceMetrics` {#schema-diskdevicemetrics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | string | نعم |  |
+| `readBytesPerSecond` | number (double)، يقبل null | لا |  |
+| `writeBytesPerSecond` | number (double)، يقبل null | لا |  |
+| `readsPerSecond` | number (double)، يقبل null | لا |  |
+| `writesPerSecond` | number (double)، يقبل null | لا |  |
+| `activePercent` | number (double)، يقبل null | لا |  |
+| `queueLength` | number (double)، يقبل null | لا |  |
+| `latencyMilliseconds` | number (double)، يقبل null | لا |  |
+| `holdsDataDirectory` | boolean | لا |  |
+
+### `DiskMetrics` {#schema-diskmetrics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `volume` | string | نعم |  |
+| `totalBytes` | integer (int64)، يقبل null | لا |  |
+| `freeBytes` | integer (int64)، يقبل null | لا |  |
+| `freePercent` | number (double)، يقبل null | لا |  |
+| `readBytesPerSecond` | number (double)، يقبل null | لا |  |
+| `writeBytesPerSecond` | number (double)، يقبل null | لا |  |
+| `processReadBytesPerSecond` | number (double)، يقبل null | لا |  |
+| `processWriteBytesPerSecond` | number (double)، يقبل null | لا |  |
+
+### `GpuEngineMetrics` {#schema-gpuenginemetrics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | string | نعم |  |
+| `percent` | number (double) | نعم |  |
+
+### `GpuMetrics` {#schema-gpumetrics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | string | نعم |  |
+| `source` | string | نعم |  |
+| `kind` | string | لا |  |
+| `utilizationPercent` | number (double)، يقبل null | لا |  |
+| `engines` | مصفوفة من [`GpuEngineMetrics`](#schema-gpuenginemetrics) | لا |  |
+| `memoryUsedBytes` | integer (int64)، يقبل null | لا |  |
+| `memoryTotalBytes` | integer (int64)، يقبل null | لا |  |
+| `memoryUsedPercent` | number (double)، يقبل null | لا |  |
+| `sharedMemoryUsedBytes` | integer (int64)، يقبل null | لا |  |
+| `sharedMemoryTotalBytes` | integer (int64)، يقبل null | لا |  |
+| `temperatureCelsius` | number (double)، يقبل null | لا |  |
+| `powerWatts` | number (double)، يقبل null | لا |  |
+| `luid` | string، يقبل null | لا |  |
+| `uuid` | string، يقبل null | لا |  |
+| `pciAddress` | string، يقبل null | لا |  |
+
+### `IndexHealth` {#schema-indexhealth}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `runsLast24h` | integer (int32) | نعم |  |
+| `failedRunsLast24h` | integer (int32) | نعم |  |
+| `fileErrorsLast24h` | integer (int32) | نعم |  |
+| `pendingEmbeddings` | integer (int64) | نعم |  |
+| `lastSuccessfulIndex` | string (date-time)، يقبل null | نعم |  |
+
+### `IndexProgress` {#schema-indexprogress}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `runId` | string (uuid) | نعم |  |
+| `projectId` | string | نعم |  |
+| `phase` | string | نعم |  |
+| `currentSource` | string، يقبل null | لا |  |
+| `currentFile` | string، يقبل null | لا |  |
+| `filesTotal` | integer (int32) | لا |  |
+| `filesProcessed` | integer (int32) | لا |  |
+| `embeddingsTotal` | integer (int32) | لا |  |
+| `embeddingsDone` | integer (int32) | لا |  |
+| `errors` | integer (int32) | لا |  |
+| `startedAt` | string (date-time) | لا |  |
+| `updatedAt` | string (date-time) | لا |  |
+| `percent` | number (double) | لا |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `queueWaitMs` | number (double)، يقبل null | لا |  |
+| `scanMs` | integer (int64) | لا |  |
+| `readMs` | integer (int64) | لا |  |
+| `parseMs` | integer (int64) | لا |  |
+| `storeMs` | integer (int64) | لا |  |
+| `corpusMs` | integer (int64) | لا |  |
+| `linkMs` | integer (int64) | لا |  |
+| `embedMs` | integer (int64) | لا |  |
+| `bytesRead` | integer (int64) | لا |  |
+| `cpuTimeMs` | integer (int64) | لا |  |
+| `cpuPercent` | number (double)، يقبل null | لا |  |
+| `peakWorkingSetBytes` | integer (int64) | لا |  |
+| `filesPerSecond` | number (double)، يقبل null | لا |  |
+| `embeddingsPerSecond` | number (double)، يقبل null | لا |  |
+
+### `KnowledgeTotals` {#schema-knowledgetotals}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `documents` | integer (int64) | نعم |  |
+| `chunks` | integer (int64) | نعم |  |
+| `embeddedChunks` | integer (int64) | نعم |  |
+| `entities` | integer (int64) | نعم |  |
+| `relations` | integer (int64) | نعم |  |
+| `unresolvedRelations` | integer (int64) | نعم |  |
+| `contentBytes` | integer (int64) | نعم |  |
+
+### `LatencySummary` {#schema-latencysummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | string | نعم |  |
+| `requests` | integer (int64) | نعم |  |
+| `averageMs` | number (double) | نعم |  |
+| `p50Ms` | number (double) | نعم |  |
+| `p95Ms` | number (double) | نعم |  |
+
+### `McpAnalytics` {#schema-mcpanalytics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `tools` | [`RequestAnalytics`](#schema-requestanalytics) | نعم |  |
+| `endpoint` | [`RequestStats`](#schema-requeststats) | نعم |  |
+| `byTransport` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
+| `byClient` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
+| `byClientLabel` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
+| `byUser` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
+| `byProject` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
+| `activeStdioSessions` | integer (int32) | لا |  |
+| `activeHttpClients` | integer (int32) | لا |  |
+
+### `MemoryMetrics` {#schema-memorymetrics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `hostTotalBytes` | integer (int64)، يقبل null | لا |  |
+| `hostAvailableBytes` | integer (int64)، يقبل null | لا |  |
+| `hostUsedBytes` | integer (int64)، يقبل null | لا |  |
+| `hostUsedPercent` | number (double)، يقبل null | لا |  |
+| `hostFreeBytes` | integer (int64)، يقبل null | لا |  |
+| `hostCachedBytes` | integer (int64)، يقبل null | لا |  |
+| `hostReclaimableBytes` | integer (int64)، يقبل null | لا |  |
+| `committedBytes` | integer (int64)، يقبل null | لا |  |
+| `commitLimitBytes` | integer (int64)، يقبل null | لا |  |
+| `swapTotalBytes` | integer (int64)، يقبل null | لا |  |
+| `swapUsedBytes` | integer (int64)، يقبل null | لا |  |
+| `swapUsedPercent` | number (double)، يقبل null | لا |  |
+| `processWorkingSetBytes` | integer (int64) | لا |  |
+| `processPrivateBytes` | integer (int64)، يقبل null | لا |  |
+| `gcHeapBytes` | integer (int64) | لا |  |
+| `gcCommittedBytes` | integer (int64) | لا |  |
+
+### `MetricPoint` {#schema-metricpoint}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `start` | string (date-time) | نعم |  |
+| `average` | number (double) | نعم |  |
+| `min` | number (double) | نعم |  |
+| `max` | number (double) | نعم |  |
+| `samples` | integer (int32) | نعم |  |
+| `p95` | number (double)، يقبل null | لا |  |
+
+### `MetricSeries` {#schema-metricseries}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `metric` | string | نعم |  |
+| `points` | مصفوفة من [`MetricPoint`](#schema-metricpoint) | نعم |  |
+
+### `ModelPerformance` {#schema-modelperformance}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `profileId` | string | نعم |  |
+| `displayName` | string | نعم |  |
+| `provider` | string | نعم |  |
+| `model` | string | نعم |  |
+| `modelKey` | string | نعم |  |
+| `dimensions` | integer (int32)، يقبل null | لا |  |
+| `enabled` | boolean | لا |  |
+| `isDefault` | boolean | لا |  |
+| `projects` | مصفوفة من string | لا |  |
+| `available` | boolean، يقبل null | لا |  |
+| `availabilityMessage` | string، يقبل null | لا |  |
+| `chunks` | integer (int64) | لا |  |
+| `embeddedChunks` | integer (int64) | لا |  |
+| `pendingChunks` | integer (int64) | لا |  |
+| `reindexRequired` | boolean | لا |  |
+| `embeddingsPerSecond` | number (double)، يقبل null | لا |  |
+| `queryAverageMs` | number (double)، يقبل null | لا |  |
+| `queryP95Ms` | number (double)، يقبل null | لا |  |
+| `queries` | integer (int64) | لا |  |
+| `modelFilesBytes` | integer (int64)، يقبل null | لا |  |
+
+### `ModelPerformanceReport` {#schema-modelperformancereport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `profiles` | مصفوفة من [`ModelPerformance`](#schema-modelperformance) | لا |  |
+| `inactiveModelVectors` | مصفوفة من [`NamedCount`](#schema-namedcount) | لا |  |
+| `processWorkingSetBytes` | integer (int64) | لا |  |
+| `embeddingParallelism` | integer (int32) | لا |  |
+| `embeddingAcceleration` | string | لا |  |
+| `modelsDirectoryBytes` | integer (int64) | لا |  |
+| `note` | string | لا |  |
+
+### `MonitoringCleanupResult` {#schema-monitoringcleanupresult}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `minuteBuckets` | integer (int32) | نعم |  |
+| `hourlyBuckets` | integer (int32) | نعم |  |
+| `requestMinuteBuckets` | integer (int32) | نعم |  |
+| `requestHourlyBuckets` | integer (int32) | نعم |  |
+| `notifications` | integer (int32) | نعم |  |
+| `indexRuns` | integer (int32) | نعم |  |
+| `queryTexts` | integer (int32) | نعم |  |
+| `dailyBuckets` | integer (int32) | لا | القيمة الافتراضية: `0`. |
+| `requestDailyBuckets` | integer (int32) | لا | القيمة الافتراضية: `0`. |
+| `searchRollups` | integer (int32) | لا | القيمة الافتراضية: `0`. |
+
+### `MonitoringSettings` {#schema-monitoringsettings}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `collectionEnabled` | boolean | لا |  |
+| `resourceSampleIntervalSeconds` | integer (int32) | لا |  |
+| `rawMetricsRetentionDays` | integer (int32) | لا |  |
+| `rollupRetentionDays` | integer (int32) | لا |  |
+| `dayRollupRetentionDays` | integer (int32) | لا |  |
+| `requestMinuteRetentionDays` | integer (int32) | لا |  |
+| `requestHourRetentionDays` | integer (int32) | لا |  |
+| `requestDayRetentionDays` | integer (int32) | لا |  |
+| `indexRunRetentionDays` | integer (int32) | لا |  |
+| `notificationRetentionDays` | integer (int32) | لا |  |
+| `queryTextRetentionDays` | integer (int32) | لا |  |
+| `storeMcpClientLabels` | boolean | لا |  |
+| `alertsEnabled` | boolean | لا |  |
+| `cpuWarningPercent` | number (double) | لا |  |
+| `memoryWarningPercent` | number (double) | لا |  |
+| `diskFreeWarningPercent` | number (double) | لا |  |
+| `diskFreeAllVolumes` | boolean | لا |  |
+| `diskActiveWarningPercent` | number (double) | لا |  |
+| `networkErrorsWarningPerMinute` | number (double) | لا |  |
+| `gpuMemoryWarningPercent` | number (double) | لا |  |
+| `temperatureWarningCelsius` | number (double) | لا |  |
+| `apiErrorRateWarningPercent` | number (double) | لا |  |
+| `apiErrorMinimumRequests` | integer (int32) | لا |  |
+| `mcpAuthFailureWarningCount` | integer (int32) | لا |  |
+| `rateLimitedWarningCount` | integer (int32) | لا |  |
+| `slowRequestWarningMs` | number (double) | لا |  |
+| `staleIndexHours` | integer (int32) | لا |  |
+| `longestHistoryDays` | integer (int32) | لا |  |
+
+### `NamedCount` {#schema-namedcount}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | string | نعم |  |
+| `count` | integer (int64) | نعم |  |
+
+### `NetworkInterfaceMetrics` {#schema-networkinterfacemetrics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | string | نعم |  |
+| `description` | string، يقبل null | لا |  |
+| `kind` | string | لا |  |
+| `up` | boolean | لا |  |
+| `receiveBytesPerSecond` | number (double)، يقبل null | لا |  |
+| `sendBytesPerSecond` | number (double)، يقبل null | لا |  |
+| `receivePacketsPerSecond` | number (double)، يقبل null | لا |  |
+| `sendPacketsPerSecond` | number (double)، يقبل null | لا |  |
+| `errorsPerSecond` | number (double)، يقبل null | لا |  |
+| `discardsPerSecond` | number (double)، يقبل null | لا |  |
+| `linkSpeedBitsPerSecond` | integer (int64)، يقبل null | لا |  |
+
+### `NotificationItem` {#schema-notificationitem}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | integer (int64) | لا |  |
+| `kind` | string | نعم |  |
+| `severity` | string | نعم |  |
+| `title` | string | نعم |  |
+| `message` | string | نعم |  |
+| `projectId` | string، يقبل null | لا |  |
+| `createdAt` | string (date-time) | لا |  |
+| `updatedAt` | string (date-time) | لا |  |
+| `occurrences` | integer (int32) | لا |  |
+| `resolvedAt` | string (date-time)، يقبل null | لا |  |
+| `acknowledgedAt` | string (date-time)، يقبل null | لا |  |
+| `acknowledgedBy` | string، يقبل null | لا |  |
+| `transient` | boolean | لا |  |
+| `personal` | boolean | لا |  |
+| `link` | string، يقبل null | لا |  |
+
+### `NotificationList` {#schema-notificationlist}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `open` | integer (int32) | نعم |  |
+| `critical` | integer (int32) | نعم |  |
+| `warning` | integer (int32) | نعم |  |
+| `items` | مصفوفة من [`NotificationItem`](#schema-notificationitem) | نعم |  |
+
+### `OperationsDashboard` {#schema-operationsdashboard}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `generatedAt` | string (date-time) | لا |  |
+| `version` | string | نعم |  |
+| `deploymentMode` | string | نعم |  |
+| `uptimeSeconds` | number (double) | لا |  |
+| `monitoringEnabled` | boolean | لا |  |
+| `projects` | [`ProjectsOverview`](#schema-projectsoverview) | نعم |  |
+| `knowledge` | [`KnowledgeTotals`](#schema-knowledgetotals) | نعم |  |
+| `indexing` | [`IndexHealth`](#schema-indexhealth) | نعم |  |
+| `activity` | [`ActivitySummary`](#schema-activitysummary) | نعم |  |
+| `resources` | [`ResourceIndicator`](#schema-resourceindicator) | نعم |  |
+| `resourceDetails` | [`ResourceSnapshot`](#schema-resourcesnapshot)، يقبل null | لا |  |
+| `storage` | [`StorageSummary`](#schema-storagesummary) | نعم |  |
+| `notifications` | [`NotificationList`](#schema-notificationlist) | نعم |  |
+
+### `ProcessMetrics` {#schema-processmetrics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | integer (int32) | لا |  |
+| `startedAt` | string (date-time) | لا |  |
+| `uptimeSeconds` | number (double) | لا |  |
+| `threads` | integer (int32) | لا |  |
+| `handles` | integer (int32)، يقبل null | لا |  |
+| `threadPoolThreads` | integer (int32) | لا |  |
+| `threadPoolPendingWorkItems` | integer (int64) | لا |  |
+| `gen0Collections` | integer (int32) | لا |  |
+| `gen1Collections` | integer (int32) | لا |  |
+| `gen2Collections` | integer (int32) | لا |  |
+| `gcPausePercent` | number (double)، يقبل null | لا |  |
+| `allocatedBytesPerSecond` | number (double)، يقبل null | لا |  |
+| `version` | string | لا |  |
+
+### `ProjectContentStatistics` {#schema-projectcontentstatistics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `contentBytes` | integer (int64) | لا |  |
+| `chunks` | integer (int64) | لا |  |
+| `embeddedChunks` | integer (int64) | لا |  |
+| `embeddingCoveragePercent` | number (double) | لا |  |
+| `entities` | integer (int64) | لا |  |
+| `relations` | integer (int64) | لا |  |
+| `unresolvedRelations` | integer (int64) | لا |  |
+| `sections` | integer (int64) | لا |  |
+| `documentsByKind` | مصفوفة من [`NamedCount`](#schema-namedcount) | لا |  |
+| `entitiesByKind` | مصفوفة من [`NamedCount`](#schema-namedcount) | لا |  |
+
+### `ProjectDurations` {#schema-projectdurations}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `lastRunSeconds` | number (double)، يقبل null | لا |  |
+| `lastFullRebuildSeconds` | number (double)، يقبل null | لا |  |
+| `averageFullRebuildSeconds` | number (double)، يقبل null | لا |  |
+| `averageIncrementalSeconds` | number (double)، يقبل null | لا |  |
+| `averageQueueWaitSeconds` | number (double)، يقبل null | لا |  |
+| `filesPerSecond` | number (double)، يقبل null | لا |  |
+| `readMegabytesPerSecond` | number (double)، يقبل null | لا |  |
+| `embeddingsPerSecond` | number (double)، يقبل null | لا |  |
+
+### `ProjectEmbeddingInfo` {#schema-projectembeddinginfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `profileId` | string، يقبل null | نعم |  |
+| `provider` | string، يقبل null | نعم |  |
+| `model` | string، يقبل null | نعم |  |
+| `dimensions` | integer (int32)، يقبل null | نعم |  |
+| `modelKey` | string، يقبل null | نعم |  |
+| `usesDefault` | boolean | نعم |  |
+| `enabled` | boolean | نعم |  |
+
+### `ProjectFileCounts` {#schema-projectfilecounts}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `registered` | integer (int32) | لا |  |
+| `indexed` | integer (int64) | لا |  |
+| `documentationFiles` | integer (int64) | لا |  |
+| `codeFiles` | integer (int64) | لا |  |
+| `otherFiles` | integer (int64) | لا |  |
+| `unsupported` | integer (int32) | لا |  |
+| `failed` | integer (int32) | لا |  |
+| `pendingEmbeddings` | integer (int64) | لا |  |
+
+### `ProjectFreshness` {#schema-projectfreshness}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `lastSuccessfulIndex` | string (date-time)، يقبل null | لا |  |
+| `ageHours` | number (double)، يقبل null | لا |  |
+| `stale` | boolean | لا |  |
+| `lastRunStatus` | string، يقبل null | لا |  |
+| `running` | boolean | لا |  |
+| `queuedRuns` | integer (int32) | لا |  |
+| `progress` | [`IndexProgress`](#schema-indexprogress)، يقبل null | لا |  |
+| `effectiveIndexingMode` | string | لا |  |
+
+### `ProjectFreshnessItem` {#schema-projectfreshnessitem}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | string | نعم |  |
+| `lastSuccessfulIndex` | string (date-time)، يقبل null | نعم |  |
+| `ageHours` | number (double)، يقبل null | نعم |  |
+| `stale` | boolean | نعم |  |
+
+### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | string | نعم |  |
+| `name` | string | نعم |  |
+| `enabled` | boolean | لا |  |
+| `files` | [`ProjectFileCounts`](#schema-projectfilecounts) | نعم |  |
+| `content` | [`ProjectContentStatistics`](#schema-projectcontentstatistics) | نعم |  |
+| `durations` | [`ProjectDurations`](#schema-projectdurations) | نعم |  |
+| `freshness` | [`ProjectFreshness`](#schema-projectfreshness) | نعم |  |
+| `embedding` | [`ProjectEmbeddingInfo`](#schema-projectembeddinginfo) | نعم |  |
+| `reindex` | [`ReindexEstimate`](#schema-reindexestimate) | نعم |  |
+| `history` | مصفوفة من [`RunPerformancePoint`](#schema-runperformancepoint) | لا |  |
+
+### `ProjectsOverview` {#schema-projectsoverview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `total` | integer (int32) | نعم |  |
+| `enabled` | integer (int32) | نعم |  |
+| `indexed` | integer (int32) | نعم |  |
+| `stale` | integer (int32) | نعم |  |
+| `failing` | integer (int32) | نعم |  |
+| `running` | integer (int32) | نعم |  |
+| `queued` | integer (int32) | نعم |  |
+
+### `ReferenceEvaluationSummary` {#schema-referenceevaluationsummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `queries` | integer (int32) | لا |  |
+| `evaluated` | integer (int32) | لا |  |
+| `hitAt1Percent` | number (double) | لا |  |
+| `hitAt3Percent` | number (double) | لا |  |
+| `hitAt10Percent` | number (double) | لا |  |
+| `meanReciprocalRank` | number (double) | لا |  |
+| `averageLatencyMs` | number (double) | لا |  |
+| `items` | مصفوفة من [`ReferenceQueryResult`](#schema-referencequeryresult) | لا |  |
+
+### `ReferenceQueryRequest` {#schema-referencequeryrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `query` | string | نعم |  |
+| `expectedPath` | string | نعم |  |
+| `projectId` | string، يقبل null | نعم |  |
+| `mode` | string، يقبل null | نعم |  |
+
+### `ReferenceQueryResult` {#schema-referencequeryresult}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | integer (int64) | نعم |  |
+| `query` | string | نعم |  |
+| `projectId` | string، يقبل null | نعم |  |
+| `expectedPath` | string | نعم |  |
+| `mode` | string | نعم |  |
+| `lastEvaluatedAt` | string (date-time)، يقبل null | نعم |  |
+| `lastRank` | integer (int32)، يقبل null | نعم |  |
+| `lastLatencyMs` | integer (int32)، يقبل null | نعم |  |
+
+### `ReindexEstimate` {#schema-reindexestimate}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `documents` | integer (int64) | نعم |  |
+| `chunks` | integer (int64) | نعم |  |
+| `contentBytes` | integer (int64) | نعم |  |
+| `estimatedSeconds` | number (double)، يقبل null | نعم |  |
+| `basis` | string | نعم |  |
+
+### `RequestAnalytics` {#schema-requestanalytics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `channels` | مصفوفة من string | نعم |  |
+| `range` | string | نعم |  |
+| `from` | string (date-time) | لا |  |
+| `to` | string (date-time) | لا |  |
+| `resolutionMinutes` | integer (int32) | لا |  |
+| `groupBy` | string | لا |  |
+| `totals` | [`RequestStats`](#schema-requeststats) | نعم |  |
+| `statusCodes` | مصفوفة من [`NamedCount`](#schema-namedcount) | لا |  |
+| `groups` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
+| `series` | مصفوفة من [`RequestTimePoint`](#schema-requesttimepoint) | لا |  |
+| `distinctCallers` | integer (int32) | لا |  |
+| `warnings` | مصفوفة من string | لا |  |
+| `truncated` | boolean | لا |  |
+
+### `RequestGroup` {#schema-requestgroup}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | string | نعم |  |
+| `stats` | [`RequestStats`](#schema-requeststats) | نعم |  |
+
+### `RequestStats` {#schema-requeststats}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `requests` | integer (int64) | لا |  |
+| `requestsPerSecond` | number (double) | لا |  |
+| `failures` | integer (int64) | لا |  |
+| `errorRatePercent` | number (double) | لا |  |
+| `timeouts` | integer (int64) | لا |  |
+| `timeoutRatePercent` | number (double) | لا |  |
+| `cancellations` | integer (int64) | لا |  |
+| `rateLimited` | integer (int64) | لا |  |
+| `authFailures` | integer (int64) | لا |  |
+| `averageMs` | number (double) | لا |  |
+| `p50Ms` | number (double) | لا |  |
+| `p95Ms` | number (double) | لا |  |
+| `p99Ms` | number (double) | لا |  |
+| `maxMs` | number (double) | لا |  |
+| `requestBytes` | integer (int64) | لا |  |
+| `responseBytes` | integer (int64) | لا |  |
+| `averageResponseBytes` | number (double) | لا |  |
+| `estimatedTokens` | integer (int64) | لا |  |
+
+### `RequestTimePoint` {#schema-requesttimepoint}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `start` | string (date-time) | نعم |  |
+| `requests` | integer (int64) | نعم |  |
+| `failures` | integer (int64) | نعم |  |
+| `rateLimited` | integer (int64) | نعم |  |
+| `authFailures` | integer (int64) | نعم |  |
+| `averageMs` | number (double) | نعم |  |
+| `p95Ms` | number (double) | نعم |  |
+
+### `ResourceHistory` {#schema-resourcehistory}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `range` | string | نعم |  |
+| `from` | string (date-time) | لا |  |
+| `to` | string (date-time) | لا |  |
+| `resolutionMinutes` | integer (int32) | لا |  |
+| `resolution` | string | لا |  |
+| `instance` | string | نعم |  |
+| `instances` | مصفوفة من string | لا |  |
+| `series` | مصفوفة من [`MetricSeries`](#schema-metricseries) | لا |  |
+| `rowsRead` | integer (int32) | لا |  |
+
+### `ResourceIndicator` {#schema-resourceindicator}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `timestamp` | string (date-time) | لا |  |
+| `cpuPercent` | number (double)، يقبل null | لا |  |
+| `processCpuPercent` | number (double)، يقبل null | لا |  |
+| `memoryUsedPercent` | number (double)، يقبل null | لا |  |
+| `memoryUsedBytes` | integer (int64)، يقبل null | لا |  |
+| `memoryTotalBytes` | integer (int64)، يقبل null | لا |  |
+| `processMemoryBytes` | integer (int64) | لا |  |
+| `gpuPercent` | number (double)، يقبل null | لا |  |
+| `gpuAvailable` | boolean | لا |  |
+| `networkReceiveBytesPerSecond` | number (double)، يقبل null | لا |  |
+| `networkSendBytesPerSecond` | number (double)، يقبل null | لا |  |
+| `diskActivePercent` | number (double)، يقبل null | لا |  |
+| `sampleIntervalSeconds` | integer (int32) | لا |  |
+| `activeIndexingRuns` | integer (int32) | لا |  |
+| `status` | string | لا |  |
+
+### `ResourceSnapshot` {#schema-resourcesnapshot}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `timestamp` | string (date-time) | لا |  |
+| `platform` | string | نعم |  |
+| `architecture` | string | نعم |  |
+| `operatingSystem` | string | نعم |  |
+| `runtime` | string | نعم |  |
+| `cpu` | [`CpuMetrics`](#schema-cpumetrics) | نعم |  |
+| `memory` | [`MemoryMetrics`](#schema-memorymetrics) | نعم |  |
+| `system` | [`SystemMetrics`](#schema-systemmetrics) | لا |  |
+| `container` | [`ContainerMetrics`](#schema-containermetrics)، يقبل null | لا |  |
+| `gpus` | مصفوفة من [`GpuMetrics`](#schema-gpumetrics) | لا |  |
+| `gpuStatus` | string | لا |  |
+| `disk` | [`DiskMetrics`](#schema-diskmetrics)، يقبل null | لا |  |
+| `disks` | مصفوفة من [`DiskDeviceMetrics`](#schema-diskdevicemetrics) | لا |  |
+| `volumes` | مصفوفة من [`VolumeMetrics`](#schema-volumemetrics) | لا |  |
+| `network` | مصفوفة من [`NetworkInterfaceMetrics`](#schema-networkinterfacemetrics) | لا |  |
+| `temperatures` | مصفوفة من [`TemperatureMetrics`](#schema-temperaturemetrics) | لا |  |
+| `process` | [`ProcessMetrics`](#schema-processmetrics) | نعم |  |
+| `unavailable` | خريطة من string إلى string | لا |  |
+| `collectionMilliseconds` | number (double) | لا |  |
+| `gpuUtilizationPercent` | number (double)، يقبل null | لا |  |
+| `networkReceiveBytesPerSecond` | number (double)، يقبل null | لا |  |
+| `networkSendBytesPerSecond` | number (double)، يقبل null | لا |  |
+| `networkErrorsPerSecond` | number (double)، يقبل null | لا |  |
+| `diskActivePercent` | number (double)، يقبل null | لا |  |
+| `temperatureMaxCelsius` | number (double)، يقبل null | لا |  |
+
+### `RetentionItem` {#schema-retentionitem}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | string | نعم |  |
+| `rowsPerDay` | number (double) | لا |  |
+| `bytesPerRow` | integer (int32) | لا |  |
+| `retentionDays` | integer (int32) | لا |  |
+| `measured` | boolean | لا |  |
+| `settingsUrl` | string، يقبل null | لا |  |
+| `rows` | integer (int64) | لا |  |
+
+### `RunPerformancePoint` {#schema-runperformancepoint}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `runId` | string (uuid) | نعم |  |
+| `queuedAt` | string (date-time) | نعم |  |
+| `startedAt` | string (date-time)، يقبل null | نعم |  |
+| `durationSeconds` | number (double)، يقبل null | نعم |  |
+| `fullRebuild` | boolean | نعم |  |
+| `status` | string | نعم |  |
+| `trigger` | string | نعم |  |
+| `filesDiscovered` | integer (int32) | نعم |  |
+| `filesChanged` | integer (int32) | نعم |  |
+| `filesFailed` | integer (int32) | نعم |  |
+| `chunksEmbedded` | integer (int32) | نعم |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings)، يقبل null | نعم |  |
+
+### `SearchQualityDay` {#schema-searchqualityday}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `day` | string (date) | نعم |  |
+| `searches` | integer (int64) | نعم |  |
+| `zeroResults` | integer (int64) | نعم |  |
+| `lowConfidence` | integer (int64) | نعم |  |
+| `degraded` | integer (int64) | نعم |  |
+| `p95Ms` | number (double) | نعم |  |
+
+### `SearchQualityReport` {#schema-searchqualityreport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `periodDays` | integer (int32) | لا |  |
+| `searches` | integer (int64) | لا |  |
+| `failures` | integer (int64) | لا |  |
+| `zeroResults` | integer (int64) | لا |  |
+| `zeroResultPercent` | number (double) | لا |  |
+| `lowConfidence` | integer (int64) | لا |  |
+| `lowConfidencePercent` | number (double) | لا |  |
+| `degraded` | integer (int64) | لا |  |
+| `latencyByMode` | مصفوفة من [`LatencySummary`](#schema-latencysummary) | لا |  |
+| `latencyByChannel` | مصفوفة من [`LatencySummary`](#schema-latencysummary) | لا |  |
+| `days` | مصفوفة من [`SearchQualityDay`](#schema-searchqualityday) | لا |  |
+| `rollupDays` | integer (int32) | لا |  |
+| `topZeroResultQueries` | مصفوفة من [`NamedCount`](#schema-namedcount) | لا |  |
+| `queryTextRecorded` | boolean | لا |  |
+| `freshness` | مصفوفة من [`ProjectFreshnessItem`](#schema-projectfreshnessitem) | لا |  |
+| `referenceQueries` | [`ReferenceEvaluationSummary`](#schema-referenceevaluationsummary)، يقبل null | لا |  |
+
+### `StorageEstimate` {#schema-storageestimate}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `databaseProvider` | string | نعم |  |
+| `items` | مصفوفة من [`RetentionItem`](#schema-retentionitem) | لا |  |
+| `measuredAt` | string (date-time) | لا |  |
+
+### `StorageSummary` {#schema-storagesummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `provider` | string | نعم |  |
+| `databaseSizeBytes` | integer (int64)، يقبل null | نعم |  |
+| `modelsBytes` | integer (int64)، يقبل null | نعم |  |
+| `dataDirectoryFreeBytes` | integer (int64)، يقبل null | نعم |  |
+
+### `SystemMetrics` {#schema-systemmetrics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `uptimeSeconds` | number (double)، يقبل null | لا |  |
+| `bootTime` | string (date-time)، يقبل null | لا |  |
+| `processes` | integer (int32)، يقبل null | لا |  |
+| `threads` | integer (int32)، يقبل null | لا |  |
+| `handles` | integer (int32)، يقبل null | لا |  |
+| `loadAverage1` | number (double)، يقبل null | لا |  |
+| `loadAverage5` | number (double)، يقبل null | لا |  |
+| `loadAverage15` | number (double)، يقبل null | لا |  |
+
+### `TemperatureMetrics` {#schema-temperaturemetrics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | string | نعم |  |
+| `source` | string | نعم |  |
+| `celsius` | number (double) | لا |  |
+| `criticalCelsius` | number (double)، يقبل null | لا |  |
+
+### `VolumeMetrics` {#schema-volumemetrics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | string | نعم |  |
+| `label` | string، يقبل null | لا |  |
+| `format` | string، يقبل null | لا |  |
+| `totalBytes` | integer (int64) | لا |  |
+| `freeBytes` | integer (int64) | لا |  |
+| `usedBytes` | integer (int64) | لا |  |
+| `usedPercent` | number (double) | لا |  |
+| `isDataVolume` | boolean | لا |  |
+
+{/* END GENERATED API REFERENCE */}
