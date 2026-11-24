@@ -359,8 +359,8 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(p => p.Provider).HasMaxLength(64);
             e.Property(p => p.Model).HasMaxLength(256);
             e.Property(p => p.Endpoint).HasMaxLength(512);
-            e.Property(p => p.QueryPrefix).HasMaxLength(64);
-            e.Property(p => p.PassagePrefix).HasMaxLength(64);
+            e.Property(p => p.QueryPrefix).HasMaxLength(256);
+            e.Property(p => p.PassagePrefix).HasMaxLength(256);
             e.Property(p => p.Revision).HasMaxLength(128);
             e.Ignore(p => p.ModelKey);
         });

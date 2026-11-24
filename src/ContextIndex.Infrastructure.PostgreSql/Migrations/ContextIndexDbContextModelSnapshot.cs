@@ -17,7 +17,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261124113309_ModelLoadPlacementClasses";
+    public override string LastMigrationId => "20261124135352_EmbeddingPrefixLength";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -385,8 +385,8 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(256)");
 
                 b.Property<string>("PassagePrefix")
-                    .HasMaxLength(64)
-                    .HasColumnType("character varying(64)");
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
                 b.Property<string>("Provider")
                     .IsRequired()
@@ -394,8 +394,8 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(64)");
 
                 b.Property<string>("QueryPrefix")
-                    .HasMaxLength(64)
-                    .HasColumnType("character varying(64)");
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
                 b.Property<string>("Revision")
                     .HasMaxLength(128)
