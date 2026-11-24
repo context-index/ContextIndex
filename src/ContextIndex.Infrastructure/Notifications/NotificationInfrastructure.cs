@@ -61,6 +61,7 @@ public sealed class NotifyingAuditLog(Modules.Identity.AuditLog inner, INotifica
         "usage-statistics.enabled", "usage-statistics.disabled", "usage-statistics.deleted",
         "observability.settings-updated", "observability.headers-stored", "observability.headers-removed", "observability.short-interval-confirmed",
         "logs.auto-delete-enabled", "logs.deleted", "logs.security-deleted",
+        "sign-in.policy-updated", "sign-in.secret-stored", "sign-in.secret-removed", "user.sign-in-methods-reset",
     };
 
     public async Task WriteAsync(AuditEvent auditEvent, CancellationToken cancellationToken = default)

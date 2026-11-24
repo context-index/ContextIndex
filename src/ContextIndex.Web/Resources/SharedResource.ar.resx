@@ -5229,4 +5229,230 @@
   <data name="MailResetReason" xml:space="preserve"><value>تتلقى هذه الرسالة لأنه طُلبت إعادة تعيين كلمة المرور لحسابك. لا يمكن إيقاف رسائل الأمان.</value></data>
   <data name="SetupTokenAccepted" xml:space="preserve"><value>تم قبول رمز الإعداد في هذا المتصفح: يمكنك ترك هذا الحقل فارغًا.</value></data>
   <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>التأكيد بكلمة المرور الخاصة بك</value></data>
+  <data name="NavSignInMethods" xml:space="preserve"><value>طرق تسجيل الدخول</value></data>
+  <data name="LoginSecondStepExpired" xml:space="preserve"><value>استغرق تسجيل الدخول وقتًا طويلًا جدًا. سجّل الدخول من جديد.</value></data>
+  <data name="LoginSecondStepThrottled" xml:space="preserve"><value>عدد كبير جدًا من الرموز الخاطئة. انتظر 15 دقيقة ثم سجّل الدخول من جديد.</value></data>
+  <data name="SignInKindPasskey" xml:space="preserve"><value>مفتاح مرور</value></data>
+  <data name="SignInKindAuthenticator" xml:space="preserve"><value>تطبيق المصادقة</value></data>
+  <data name="SignInKindEmail" xml:space="preserve"><value>رمز عبر البريد الإلكتروني</value></data>
+  <data name="SignInKindSms" xml:space="preserve"><value>رمز عبر SMS</value></data>
+  <data name="SignInMethodName" xml:space="preserve"><value>الاسم (اختياري)</value></data>
+  <data name="SignInManagedByProvider" xml:space="preserve"><value>يدير موفّر الهوية تسجيل دخولك. اضبط مفاتيح المرور أو التحقق بخطوتين لديه.</value></data>
+  <data name="TwoFactorTitle" xml:space="preserve"><value>التحقق بخطوتين</value></data>
+  <data name="TwoFactorIntro" xml:space="preserve"><value>كلمة المرور الخاصة بـ {0} صحيحة. أكّد تسجيل الدخول بالعامل الثاني.</value></data>
+  <data name="TwoFactorUsePasskey" xml:space="preserve"><value>استخدام مفتاح مرور</value></data>
+  <data name="TwoFactorAuthenticatorCode" xml:space="preserve"><value>الرمز من تطبيق المصادقة</value></data>
+  <data name="TwoFactorAuthenticatorHelp" xml:space="preserve"><value>6 أرقام؛ يعرض التطبيق رمزًا جديدًا كل 30 ثانية.</value></data>
+  <data name="TwoFactorReceivedCode" xml:space="preserve"><value>الرمز</value></data>
+  <data name="TwoFactorReceivedHelp" xml:space="preserve"><value>6 أرقام، صالح لمدة {0, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقةً} other {# دقيقة}} ولمرة واحدة.</value></data>
+  <data name="TwoFactorRecoveryHelp" xml:space="preserve"><value>أحد رموز الاسترداد التي حفظتها (xxxxx-xxxxx). كل رمز يعمل مرة واحدة.</value></data>
+  <data name="TwoFactorRemember" xml:space="preserve"><value>تذكّر هذا الجهاز لمدة {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}</value></data>
+  <data name="TwoFactorVerify" xml:space="preserve"><value>تحقّق</value></data>
+  <data name="TwoFactorResend" xml:space="preserve"><value>إرسال رمز جديد</value></data>
+  <data name="TwoFactorSendEmail" xml:space="preserve"><value>إرسال رمز إلى {0}</value></data>
+  <data name="TwoFactorSendSms" xml:space="preserve"><value>إرسال رمز عبر SMS إلى {0}</value></data>
+  <data name="TwoFactorEmailSent" xml:space="preserve"><value>أُرسل رمز إلى {0}.</value></data>
+  <data name="TwoFactorSmsSent" xml:space="preserve"><value>أُرسل رمز عبر SMS إلى {0}.</value></data>
+  <data name="TwoFactorOtherWays" xml:space="preserve"><value>طرق أخرى للتأكيد</value></data>
+  <data name="TwoFactorWayAuthenticator" xml:space="preserve"><value>الرمز من تطبيق المصادقة</value></data>
+  <data name="TwoFactorWayEmail" xml:space="preserve"><value>رمز عبر البريد الإلكتروني إلى {0}</value></data>
+  <data name="TwoFactorWaySms" xml:space="preserve"><value>رمز عبر SMS إلى {0}</value></data>
+  <data name="TwoFactorWayRecoveryCode" xml:space="preserve"><value>استخدام رمز استرداد</value></data>
+  <data name="TwoFactorNotYou" xml:space="preserve"><value>لست أنت؟</value></data>
+  <data name="TwoFactorCancel" xml:space="preserve"><value>تسجيل الدخول بحساب آخر</value></data>
+  <data name="TwoFactorInvalid" xml:space="preserve"><value>الرمز غير صالح. تحقّق منه وحاول مرة أخرى.</value></data>
+  <data name="TwoFactorUnavailable" xml:space="preserve"><value>لا يمكن استخدام هذه الطريقة الآن. اختر طريقة أخرى أو استخدم رمز استرداد.</value></data>
+  <data name="TwoFactorTooSoon" xml:space="preserve"><value>أُرسل رمز للتو. انتظر {0, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانيةً} other {# ثانية}} قبل طلب رمز آخر.</value></data>
+  <data name="TwoFactorTooMany" xml:space="preserve"><value>أُرسل عدد كبير جدًا من الرموز. حاول مرة أخرى بعد {0, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقةً} other {# دقيقة}} أو اختر طريقة أخرى.</value></data>
+  <data name="TwoFactorSendFailed" xml:space="preserve"><value>تعذّر إرسال الرمز. اختر طريقة أخرى أو استخدم رمز استرداد.</value></data>
+  <data name="PasskeyCancelled" xml:space="preserve"><value>أُغلقت نافذة مفتاح المرور. حاول مرة أخرى عندما تكون جاهزًا.</value></data>
+  <data name="PasskeyFailed" xml:space="preserve"><value>تعذّر التحقق من مفتاح المرور. حاول مرة أخرى أو اختر طريقة أخرى.</value></data>
+  <data name="PasskeyUnsupportedBrowser" xml:space="preserve"><value>هذا المتصفح لا يدعم مفاتيح المرور.</value></data>
+  <data name="TwoFactorSetupTitle" xml:space="preserve"><value>إعداد التحقق بخطوتين</value></data>
+  <data name="TwoFactorSetupIntro" xml:space="preserve"><value>يشترط المسؤول عاملًا ثانيًا لحسابك. اضبط عاملًا ثانيًا للمتابعة.</value></data>
+  <data name="TwoFactorSetupDone" xml:space="preserve"><value>لدى حسابك العامل الثاني المطلوب.</value></data>
+  <data name="TwoFactorSetupAdded" xml:space="preserve"><value>أُضيف العامل الثاني. سيُطلب من الآن فصاعدًا بعد كلمة المرور.</value></data>
+  <data name="TwoFactorSetupSignOutHint" xml:space="preserve"><value>لا يمكنك المتابعة إلا بعد إعداد عامل ثانٍ.</value></data>
+  <data name="AuthenticatorStepInstall" xml:space="preserve"><value>ثبّت تطبيق مصادقة على هاتفك (مثل Microsoft Authenticator أو Google Authenticator أو Aegis أو مدير كلمات مرور).</value></data>
+  <data name="AuthenticatorStepScan" xml:space="preserve"><value>امسح رمز QR بالتطبيق، أو أدخل المفتاح يدويًا.</value></data>
+  <data name="AuthenticatorStepCode" xml:space="preserve"><value>أدخل الرمز المكوّن من 6 أرقام الذي يعرضه التطبيق للتأكيد.</value></data>
+  <data name="AuthenticatorQrLabel" xml:space="preserve"><value>رمز QR لمفتاح المصادقة الجديد</value></data>
+  <data name="AuthenticatorManualKey" xml:space="preserve"><value>مفتاح للإدخال اليدوي</value></data>
+  <data name="AuthenticatorManualDetails" xml:space="preserve"><value>قائم على الوقت، 6 أرقام، كل 30 ثانية (SHA-1).</value></data>
+  <data name="AuthenticatorNamePlaceholder" xml:space="preserve"><value>مثل: الهاتف</value></data>
+  <data name="AuthenticatorConfirm" xml:space="preserve"><value>تأكيد وإضافة</value></data>
+  <data name="AuthenticatorAdd" xml:space="preserve"><value>إضافة تطبيق مصادقة</value></data>
+  <data name="AuthenticatorAdded" xml:space="preserve"><value>أُضيف تطبيق المصادقة.</value></data>
+  <data name="SecuritySection" xml:space="preserve"><value>الأمان</value></data>
+  <data name="SecuritySectionHint" xml:space="preserve"><value>مفاتيح المرور والعوامل الثانية لحسابك. يُطلب العامل الثاني بعد كلمة المرور، وتعمل رموز الاسترداد بدلًا منه دائمًا.</value></data>
+  <data name="SecurityRequiredEveryone" xml:space="preserve"><value>يشترط المسؤول عاملًا ثانيًا لكل حساب.</value></data>
+  <data name="SecurityRequiredAdministrators" xml:space="preserve"><value>يشترط المسؤول عاملًا ثانيًا للمسؤولين (لا تُحتسب SMS).</value></data>
+  <data name="SecurityTwoStepOn" xml:space="preserve"><value>التحقق بخطوتين مفعّل: يُطلب عامل ثانٍ بعد كلمة المرور.</value></data>
+  <data name="SecurityTwoStepOff" xml:space="preserve"><value>التحقق بخطوتين معطّل: تكفي كلمة المرور وحدها لتسجيل دخولك.</value></data>
+  <data name="SecurityConfirmIntro" xml:space="preserve"><value>أكّد هويتك لإضافة طرق تسجيل الدخول أو إعادة تسميتها أو إزالتها.</value></data>
+  <data name="SecurityConfirm" xml:space="preserve"><value>تأكيد</value></data>
+  <data name="SecurityConfirmedUntil" xml:space="preserve"><value>تم تأكيد الهوية: يمكن إجراء التغييرات حتى {0}.</value></data>
+  <data name="SecurityNoMethods" xml:space="preserve"><value>لا توجد مفاتيح مرور أو عوامل ثانية بعد.</value></data>
+  <data name="SecurityAdded" xml:space="preserve"><value>تاريخ الإضافة: {0}</value></data>
+  <data name="SecurityLastUsed" xml:space="preserve"><value>آخر استخدام: {0}</value></data>
+  <data name="SecurityRename" xml:space="preserve"><value>إعادة تسمية</value></data>
+  <data name="SecurityRenameNamed" xml:space="preserve"><value>إعادة تسمية {0}</value></data>
+  <data name="SecurityRenamed" xml:space="preserve"><value>أُعيدت تسمية طريقة تسجيل الدخول.</value></data>
+  <data name="SecurityRemove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="SecurityRemoveNamed" xml:space="preserve"><value>إزالة {0}</value></data>
+  <data name="SecurityRemoveConfirm" xml:space="preserve"><value>هل تريد إزالة {0}؟ لن تعود هذه الطريقة صالحة لتسجيل الدخول، وستطلب الأجهزة المتذكَّرة عاملًا ثانيًا من جديد.</value></data>
+  <data name="SecurityRemoved" xml:space="preserve"><value>أُزيلت طريقة تسجيل الدخول.</value></data>
+  <data name="SecurityRememberedDevices" xml:space="preserve"><value>تتخطى الأجهزة التي اخترت تذكّرها الخطوة الثانية لمدة تصل إلى {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.</value></data>
+  <data name="SecurityForgetDevices" xml:space="preserve"><value>نسيان الأجهزة المتذكَّرة</value></data>
+  <data name="SecurityDevicesForgotten" xml:space="preserve"><value>ستطلب جميع الأجهزة المتذكَّرة عاملًا ثانيًا من جديد.</value></data>
+  <data name="SignInMethodsColumn" xml:space="preserve"><value>طرق تسجيل الدخول</value></data>
+  <data name="SignInMethodsAtProvider" xml:space="preserve"><value>لدى موفّر الهوية</value></data>
+  <data name="SignInMethodsPasswordOnly" xml:space="preserve"><value>كلمة المرور فقط</value></data>
+  <data name="ResetSignInMethods" xml:space="preserve"><value>إعادة تعيين طرق تسجيل الدخول</value></data>
+  <data name="ResetSignInMethodsFor" xml:space="preserve"><value>إعادة تعيين طرق تسجيل الدخول لـ {0}</value></data>
+  <data name="ResetSignInMethodsConfirm" xml:space="preserve"><value>هل تريد إزالة جميع مفاتيح المرور والعوامل الثانية لـ {0}؟ تنتهي جلساته، ويحفظ رموز استرداد جديدة عند تسجيل الدخول التالي، ويضبط عاملًا ثانيًا من جديد إذا كان مطلوبًا.</value></data>
+  <data name="SignInMethodsReset" xml:space="preserve"><value>أُعيد تعيين طرق تسجيل الدخول لـ {0}.</value></data>
+  <data name="SignInPolicySubtitle" xml:space="preserve"><value>التحقق بخطوتين ومفاتيح المرور وروابط تسجيل الدخول للحسابات المحلية.</value></data>
+  <data name="SignInPolicyRequirement" xml:space="preserve"><value>من يحتاج إلى عامل ثانٍ</value></data>
+  <data name="SignInPolicyRequirementHint" xml:space="preserve"><value>تضبط الحسابات التي ينقصها العامل الثاني المطلوب عاملًا ثانيًا عند تسجيل دخولها التالي.</value></data>
+  <data name="SignInRequirementOptional" xml:space="preserve"><value>اختياري</value></data>
+  <data name="SignInRequirementOptionalHint" xml:space="preserve"><value>يقرر المستخدمون بأنفسهم. ويُطلب دائمًا أي عامل ثانٍ يضبطونه.</value></data>
+  <data name="SignInRequirementAdministrators" xml:space="preserve"><value>المسؤولون</value></data>
+  <data name="SignInRequirementAdministratorsHint" xml:space="preserve"><value>يجب على المسؤولين استخدام عامل ثانٍ غير SMS.</value></data>
+  <data name="SignInRequirementEveryone" xml:space="preserve"><value>الجميع</value></data>
+  <data name="SignInRequirementEveryoneHint" xml:space="preserve"><value>يجب على كل حساب محلي استخدام عامل ثانٍ.</value></data>
+  <data name="SignInPolicyRememberDays" xml:space="preserve"><value>تذكّر الأجهزة (بالأيام)</value></data>
+  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>القيمة 0 تعطّل "تذكّر هذا الجهاز". 90 يومًا كحد أقصى.</value></data>
+  <data name="SignInPolicyCoverage" xml:space="preserve"><value>الحسابات المحلية التي لديها عامل ثانٍ: {0} من {1}.</value></data>
+  <data name="SignInPolicyScope" xml:space="preserve"><value>ينطبق على الحسابات المحلية فقط. تسجّل حسابات موفّر الهوية الدخول لديه، ولا تتأثر مفاتيح API ورموز OAuth الخاصة بعملاء MCP.</value></data>
+  <data name="SignInPolicyMethods" xml:space="preserve"><value>الطرق المسموح بها</value></data>
+  <data name="SignInPolicyMethodsHint" xml:space="preserve"><value>الطرق التي يمكن للمستخدمين إعدادها واستخدامها. تُقبل رموز الاسترداد دائمًا بدلًا من العامل الثاني.</value></data>
+  <data name="SignInPolicyAuthenticatorHint" xml:space="preserve"><value>رموز من تطبيق على الهاتف (TOTP). يعمل دون اتصال.</value></data>
+  <data name="SignInPolicyPasskeysHint" xml:space="preserve"><value>تسجيل دخول مقاوم للتصيّد باستخدام قفل شاشة الجهاز أو مفتاح أمان. يتطلب HTTPS أو localhost.</value></data>
+  <data name="SignInPolicyEmailHint" xml:space="preserve"><value>رموز من 6 أرقام عبر البريد الإلكتروني، صالحة لمدة 10 دقائق.</value></data>
+  <data name="SignInPolicyEmailUnavailable" xml:space="preserve"><value>يتطلب بريدًا إلكترونيًا يعمل (مضبوطًا ومختبَرًا في الإشعارات).</value></data>
+  <data name="SignInPolicySmsHint" xml:space="preserve"><value>أضعف العوامل (تبديل شريحة SIM، والاعتراض). لا يكون أبدًا العامل الثاني الوحيد للمسؤولين.</value></data>
+  <data name="SignInPolicyLinks" xml:space="preserve"><value>روابط تسجيل الدخول عبر البريد الإلكتروني</value></data>
+  <data name="SignInPolicyLinksHint" xml:space="preserve"><value>تسجيل دخول بلا كلمة مرور برابط يُستخدم مرة واحدة (15 دقيقة) ولا يعمل إلا في المتصفح الذي طلبه.</value></data>
+  <data name="SignInPolicyLinksUnavailable" xml:space="preserve"><value>يتطلب بريدًا إلكترونيًا يعمل وعنوانًا عامًا لهذا الخادم.</value></data>
+  <data name="SignInPolicySaved" xml:space="preserve"><value>حُفظت سياسة تسجيل الدخول.</value></data>
+  <data name="Svc_SignInLocalOnly" xml:space="preserve"><value>يدير موفّر الهوية طرق تسجيل الدخول لهذا الحساب.</value></data>
+  <data name="Svc_SignInConfirmIdentity" xml:space="preserve"><value>أكّد هويتك أولًا بكلمة المرور الحالية أو بمفتاح مرور.</value></data>
+  <data name="Svc_SignInMethodNotAllowed" xml:space="preserve"><value>لم يسمح المسؤول بطريقة تسجيل الدخول هذه.</value></data>
+  <data name="Svc_SignInSetupExpired" xml:space="preserve"><value>انتهت صلاحية الإعداد. ابدأ من جديد.</value></data>
+  <data name="Svc_SignInCodeInvalid" xml:space="preserve"><value>الرمز غير صالح. تحقّق منه وحاول مرة أخرى.</value></data>
+  <data name="Svc_SignInCodeThrottled" xml:space="preserve"><value>عدد كبير جدًا من الرموز الخاطئة. حاول مرة أخرى بعد 15 دقيقة.</value></data>
+  <data name="Svc_SignInNameInvalid" xml:space="preserve"><value>أدخل اسمًا من 1-64 حرفًا.</value></data>
+  <data name="Svc_SignInMethodNotFound" xml:space="preserve"><value>لم يُعثر على طريقة تسجيل الدخول.</value></data>
+  <data name="Svc_SignInTooMany" xml:space="preserve"><value>الحد الأقصى لعدد الطرق التي يمكن إعدادها من هذا النوع هو {0}.</value></data>
+  <data name="Svc_SignInLastRequiredFactor" xml:space="preserve"><value>حسابك يتطلب عاملًا ثانيًا: أضف عاملًا آخر قبل إزالة هذا العامل.</value></data>
+  <data name="Svc_SignInAdminSmsNotAlone" xml:space="preserve"><value>يحتاج المسؤولون إلى عامل ثانٍ آخر إلى جانب SMS (تطبيق مصادقة أو مفتاح مرور أو رمز عبر البريد الإلكتروني).</value></data>
+  <data name="Svc_SignInAlreadySetUp" xml:space="preserve"><value>هذا العنوان أو الرقم مُعَدّ بالفعل.</value></data>
+  <data name="Svc_SignInEmailUnavailable" xml:space="preserve"><value>البريد الإلكتروني لا يعمل على هذا الخادم، لذا لا يمكن إرسال الرموز عبره.</value></data>
+  <data name="Svc_SignInNoEmailAddress" xml:space="preserve"><value>لا يوجد عنوان بريد إلكتروني لحسابك؛ اطلب من المسؤول إضافة عنوان.</value></data>
+  <data name="Svc_SignInSmsUnavailable" xml:space="preserve"><value>لم يتم إعداد SMS على هذا الخادم.</value></data>
+  <data name="Svc_SignInPhoneInvalid" xml:space="preserve"><value>أدخل رقم الهاتف بالتنسيق الدولي، مثل +41 79 123 45 67.</value></data>
+  <data name="Svc_SignInCodeTooSoon" xml:space="preserve"><value>أُرسل رمز للتو. انتظر {0} ثانية قبل طلب رمز آخر.</value></data>
+  <data name="Svc_SignInCodeTooMany" xml:space="preserve"><value>أُرسل عدد كبير جدًا من الرموز. حاول مرة أخرى بعد {0} دقيقة.</value></data>
+  <data name="Svc_SignInCodeSendFailed" xml:space="preserve"><value>تعذّر إرسال الرمز: {0}</value></data>
+  <data name="Svc_SignInPasskeyFailed" xml:space="preserve"><value>تعذّر التحقق من مفتاح المرور.</value></data>
+  <data name="Svc_SignInRequirementInvalid" xml:space="preserve"><value>اختر من يحتاج إلى عامل ثانٍ: لا أحد، أو المسؤولون، أو الجميع.</value></data>
+  <data name="Svc_SignInRequirementNeedsMethod" xml:space="preserve"><value>اسمح بعامل ثانٍ واحد على الأقل لتتمكن من اشتراطه.</value></data>
+  <data name="Svc_SignInSmsNotAlone" xml:space="preserve"><value>لا يمكن أن تكون SMS العامل الثاني الوحيد المسموح به: اسمح أيضًا بتطبيقات المصادقة أو مفاتيح المرور أو الرموز عبر البريد الإلكتروني.</value></data>
+  <data name="Svc_SmsProviderInvalid" xml:space="preserve"><value>اختر بلا موفّر، أو Twilio، أو بوابة HTTP.</value></data>
+  <data name="Svc_SmsTwilioAccountInvalid" xml:space="preserve"><value>أدخل معرّف SID لحساب Twilio (يبدأ بـ AC).</value></data>
+  <data name="Svc_SmsTwilioFromInvalid" xml:space="preserve"><value>أدخل المرسل كرقم هاتف بالتنسيق الدولي أو كمعرّف SID لخدمة مراسلة (MG…).</value></data>
+  <data name="Svc_SmsHttpUrlInvalid" xml:space="preserve"><value>أدخل عنوان URL مطلقًا من نوع https بدون اسم مستخدم أو كلمة مرور (http لهذا الجهاز فقط).</value></data>
+  <data name="Svc_SmsHttpHeaderInvalid" xml:space="preserve"><value>يمكن أن يحتوي اسم الترويسة على أحرف وأرقام و'-' و'_' فقط.</value></data>
+  <data name="Svc_SmsHttpNeedsPlaceholders" xml:space="preserve"><value>يجب أن يحتوي عنوان URL أو المتن على العنصرين النائبين كليهما: رقم الهاتف والنص.</value></data>
+  <data name="Svc_SmsSecretInvalid" xml:space="preserve"><value>يجب ألا يحتوي السر على فواصل أسطر أو أحرف تحكم.</value></data>
+  <data name="Svc_SmsTestFailed" xml:space="preserve"><value>تعذّر إرسال رسالة SMS التجريبية: {0}</value></data>
+  <data name="SignInWithPasskey" xml:space="preserve"><value>تسجيل الدخول بمفتاح مرور</value></data>
+  <data name="PasskeySignInFailed" xml:space="preserve"><value>لم يُسجّل مفتاح المرور دخولك. ربما يخص خادمًا أو حسابًا آخر، أو ربما أُزيل. سجّل الدخول بكلمة المرور بدلًا من ذلك.</value></data>
+  <data name="PasskeyUseLocalhost" xml:space="preserve"><value>لا تعمل مفاتيح المرور مع عنوان IP. افتح ContextIndex على {0} لاستخدامها.</value></data>
+  <data name="PasskeyNeedsHostName" xml:space="preserve"><value>تحتاج مفاتيح المرور إلى اسم مضيف، لا إلى عنوان IP. افتح ContextIndex باسم نطاقه عبر HTTPS.</value></data>
+  <data name="PasskeyWrongHost" xml:space="preserve"><value>مفاتيح المرور لهذا الخادم تخص {0}. افتح ContextIndex على هذا العنوان لاستخدامها.</value></data>
+  <data name="PasskeyNeedsHttps" xml:space="preserve"><value>تحتاج مفاتيح المرور إلى HTTPS (أو http://localhost على هذا الجهاز). اطلب من المسؤول إعداد HTTPS.</value></data>
+  <data name="PasskeyExplanation" xml:space="preserve"><value>يسجّل مفتاح المرور دخولك باستخدام قفل شاشة جهازك (بصمة الإصبع أو الوجه أو PIN) أو مفتاح أمان. لا يمكن سرقته بالتصيّد ولا يحتاج إلى كلمة مرور.</value></data>
+  <data name="PasskeyNamePlaceholder" xml:space="preserve"><value>مثل: الحاسوب المحمول أو YubiKey</value></data>
+  <data name="PasskeyAdd" xml:space="preserve"><value>إضافة مفتاح مرور</value></data>
+  <data name="PasskeyCreate" xml:space="preserve"><value>إنشاء مفتاح المرور</value></data>
+  <data name="PasskeyAdded" xml:space="preserve"><value>أُضيف مفتاح المرور.</value></data>
+  <data name="PasskeyProofRequired" xml:space="preserve"><value>أكّد هويتك أولًا: أدخل كلمة المرور الحالية بشكل صحيح.</value></data>
+  <data name="SecurityConfirmWithPasskey" xml:space="preserve"><value>التأكيد بمفتاح مرور</value></data>
+  <data name="EmailCodeAdd" xml:space="preserve"><value>إضافة الرموز عبر البريد الإلكتروني</value></data>
+  <data name="EmailCodeAdded" xml:space="preserve"><value>أُضيفت الرموز عبر البريد الإلكتروني.</value></data>
+  <data name="EmailCodeConfirm" xml:space="preserve"><value>تأكيد وإضافة</value></data>
+  <data name="EmailCodeExplanation" xml:space="preserve"><value>يُرسل رمز من 6 أرقام إلى عنوان البريد الإلكتروني لحسابك عند كل تسجيل دخول. أكّد أولًا أن العنوان يستقبله.</value></data>
+  <data name="EmailCodeNoAddress" xml:space="preserve"><value>تتطلب الرموز عبر البريد الإلكتروني وجود عنوان بريد إلكتروني في حسابك. اطلب من المسؤول إضافة عنوان.</value></data>
+  <data name="EmailCodeSend" xml:space="preserve"><value>إرسال رمز تأكيد</value></data>
+  <data name="EmailCodeSentTo" xml:space="preserve"><value>أُرسل رمز إلى {0}. أدخله لتأكيد العنوان.</value></data>
+  <data name="EmailCodeUnavailable" xml:space="preserve"><value>الرموز عبر البريد الإلكتروني غير متاحة: البريد الإلكتروني لا يعمل على هذا الخادم.</value></data>
+  <data name="SignInLinkOffer" xml:space="preserve"><value>أرسل لي رابط تسجيل الدخول بالبريد الإلكتروني</value></data>
+  <data name="SignInLinkTitle" xml:space="preserve"><value>تسجيل الدخول برابط</value></data>
+  <data name="SignInLinkIntro" xml:space="preserve"><value>أدخل اسم المستخدم أو عنوان البريد الإلكتروني. إذا كانا يخصان حسابًا، يُرسل رابط تسجيل الدخول إلى عنوان بريده الإلكتروني.</value></data>
+  <data name="SignInLinkSend" xml:space="preserve"><value>إرسال الرابط</value></data>
+  <data name="SignInLinkSameBrowser" xml:space="preserve"><value>افتح الرابط في هذا المتصفح: يعمل مرة واحدة لمدة 15 دقيقة، ولا يعمل في متصفح آخر.</value></data>
+  <data name="SignInLinkSent" xml:space="preserve"><value>إذا كانت البيانات تخص حسابًا له عنوان بريد إلكتروني، فرابط تسجيل الدخول في طريقه إليك.</value></data>
+  <data name="SignInLinkSentHint" xml:space="preserve"><value>افتح الرسالة في هذا المتصفح. لم تصل رسالة؟ تحقّق من مجلد الرسائل غير المرغوب فيها أو سجّل الدخول بكلمة المرور.</value></data>
+  <data name="SignInLinkUnavailable" xml:space="preserve"><value>روابط تسجيل الدخول غير متاحة على هذا الخادم. سجّل الدخول بكلمة المرور.</value></data>
+  <data name="SignInLinkConfirmIntro" xml:space="preserve"><value>تابع تسجيل الدخول بالرابط الوارد في رسالتك. إذا كان لحسابك عامل ثانٍ، فسيُطلب بعد ذلك.</value></data>
+  <data name="SignInLinkContinue" xml:space="preserve"><value>متابعة تسجيل الدخول</value></data>
+  <data name="SignInLinkInvalid" xml:space="preserve"><value>رابط تسجيل الدخول هذا غير صالح: سبق استخدامه أو انتهت صلاحيته أو أنه غير مكتمل. اطلب رابطًا جديدًا.</value></data>
+  <data name="SignInLinkOtherBrowser" xml:space="preserve"><value>طُلب رابط تسجيل الدخول هذا في متصفح آخر. افتحه في المتصفح الذي طلبته منه، أو اطلب رابطًا جديدًا هنا.</value></data>
+  <data name="SignInLinkRequestNew" xml:space="preserve"><value>طلب رابط جديد</value></data>
+  <data name="SmsCodeAdd" xml:space="preserve"><value>إضافة الرموز عبر SMS</value></data>
+  <data name="SmsCodeAdded" xml:space="preserve"><value>أُضيفت الرموز عبر SMS.</value></data>
+  <data name="SmsCodeConfirm" xml:space="preserve"><value>تأكيد وإضافة</value></data>
+  <data name="SmsCodeExplanation" xml:space="preserve"><value>يُرسل رمز من 6 أرقام عبر SMS إلى هاتفك عند كل تسجيل دخول. SMS هي أضعف عامل ثانٍ: يُفضَّل استخدام مفتاح مرور أو تطبيق مصادقة.</value></data>
+  <data name="SmsCodeSend" xml:space="preserve"><value>إرسال رمز تأكيد</value></data>
+  <data name="SmsCodeSentTo" xml:space="preserve"><value>أُرسل رمز عبر SMS إلى {0}. أدخله لتأكيد الرقم.</value></data>
+  <data name="SmsCodeUnavailable" xml:space="preserve"><value>الرموز عبر SMS غير متاحة: لا يعمل أي موفّر SMS على هذا الخادم.</value></data>
+  <data name="SmsWeakestHint" xml:space="preserve"><value>SMS هي أضعف عامل ثانٍ (تبديل شريحة SIM، والاعتراض). يحتاج المسؤولون إلى عامل آخر إلى جانب SMS.</value></data>
+  <data name="SmsPhoneNumber" xml:space="preserve"><value>رقم الهاتف المحمول</value></data>
+  <data name="SmsPhoneHint" xml:space="preserve"><value>بالتنسيق الدولي مع رمز البلد، مثل +41 79 123 45 67.</value></data>
+  <data name="SmsProviderTitle" xml:space="preserve"><value>موفّر SMS</value></data>
+  <data name="SmsProviderHint" xml:space="preserve"><value>يرسل رموز SMS. لا تُعرض الرموز عبر SMS إلا بعد نجاح رسالة SMS تجريبية بالإعدادات الحالية.</value></data>
+  <data name="SmsWeakestFactor" xml:space="preserve"><value>SMS هي أضعف عامل ثانٍ: يمكن الاستيلاء على الأرقام (تبديل شريحة SIM) واعتراض الرسائل. وهي معطّلة افتراضيًا ولا تكون أبدًا العامل الثاني الوحيد للمسؤولين.</value></data>
+  <data name="SmsProvider" xml:space="preserve"><value>الموفّر</value></data>
+  <data name="SmsProviderNone" xml:space="preserve"><value>لا شيء (SMS معطّلة)</value></data>
+  <data name="SmsProviderHttp" xml:space="preserve"><value>بوابة HTTP</value></data>
+  <data name="SmsTwilioAccountSid" xml:space="preserve"><value>SID الحساب</value></data>
+  <data name="SmsTwilioFrom" xml:space="preserve"><value>المرسل</value></data>
+  <data name="SmsTwilioFromHint" xml:space="preserve"><value>رقم هاتف من Twilio ‏(+…) أو معرّف SID لخدمة مراسلة (MG…).</value></data>
+  <data name="SmsTwilioToken" xml:space="preserve"><value>رمز المصادقة</value></data>
+  <data name="SmsSecretStored" xml:space="preserve"><value>مخزَّن مشفّرًا. اتركه فارغًا للإبقاء عليه.</value></data>
+  <data name="SmsSecretMissing" xml:space="preserve"><value>لم يُخزَّن بعد.</value></data>
+  <data name="SmsHttpUrl" xml:space="preserve"><value>عنوان URL للبوابة</value></data>
+  <data name="SmsHttpPlaceholders" xml:space="preserve"><value>العناصر النائبة: يُستبدل {0} (رقم الهاتف) و{1} (النص).</value></data>
+  <data name="SmsHttpMethod" xml:space="preserve"><value>الطريقة</value></data>
+  <data name="SmsHttpContentType" xml:space="preserve"><value>نوع المحتوى</value></data>
+  <data name="SmsHttpAuthHeader" xml:space="preserve"><value>ترويسة التفويض (اختيارية)</value></data>
+  <data name="SmsHttpAuthValue" xml:space="preserve"><value>قيمة الترويسة</value></data>
+  <data name="SmsHttpBody" xml:space="preserve"><value>متن الطلب (اختياري)</value></data>
+  <data name="SmsTestTo" xml:space="preserve"><value>رقم الاختبار</value></data>
+  <data name="SmsTest" xml:space="preserve"><value>إرسال SMS تجريبية</value></data>
+  <data name="SmsTestSent" xml:space="preserve"><value>أُرسلت رسالة SMS التجريبية.</value></data>
+  <data name="SmsTestSucceeded" xml:space="preserve"><value>آخر اختبار {0}: أُرسلت.</value></data>
+  <data name="SmsTestFailed" xml:space="preserve"><value>فشل آخر اختبار {0}: {1}</value></data>
+  <data name="SmsTestRequired" xml:space="preserve"><value>احفظ الإعدادات أولًا؛ فكل تغيير يتطلب رسالة SMS تجريبية جديدة قبل عرض الرموز عبر SMS.</value></data>
+  <data name="MailCodeSubject" xml:space="preserve"><value>رمز تسجيل الدخول إلى ContextIndex</value></data>
+  <data name="MailCodeTitle" xml:space="preserve"><value>رمز تسجيل الدخول</value></data>
+  <data name="MailCodePreheader" xml:space="preserve"><value>الرمز صالح لمدة {0} دقيقة ولمرة واحدة.</value></data>
+  <data name="MailCodeBody" xml:space="preserve"><value>كلمة المرور صحيحة. أدخل هذا الرمز لإكمال تسجيل الدخول إلى ContextIndex:</value></data>
+  <data name="MailCodeLabel" xml:space="preserve"><value>الرمز</value></data>
+  <data name="MailCodeValidFor" xml:space="preserve"><value>مدة الصلاحية</value></data>
+  <data name="MailCodeNote" xml:space="preserve"><value>لا تشارك هذا الرمز أبدًا. إذا لم تكن قد سجّلت الدخول للتو، فهناك من يعرف كلمة المرور الخاصة بك: غيّرها الآن.</value></data>
+  <data name="MailCodeReason" xml:space="preserve"><value>تتلقى هذه الرسالة لأن الرموز عبر البريد الإلكتروني إحدى طرق تسجيل الدخول لحسابك. لا يمكن إيقاف رسائل الأمان.</value></data>
+  <data name="MailVerifySubject" xml:space="preserve"><value>أكّد عنوان بريدك الإلكتروني لـ ContextIndex</value></data>
+  <data name="MailVerifyTitle" xml:space="preserve"><value>أكّد عنوان بريدك الإلكتروني</value></data>
+  <data name="MailVerifyBody" xml:space="preserve"><value>أدخل هذا الرمز في ContextIndex لتلقّي رموز تسجيل الدخول على هذا العنوان:</value></data>
+  <data name="MailVerifyNote" xml:space="preserve"><value>إذا لم تطلب ذلك، فتجاهل هذه الرسالة: لن يتغير شيء.</value></data>
+  <data name="MailLinkSubject" xml:space="preserve"><value>رابط تسجيل الدخول إلى ContextIndex</value></data>
+  <data name="MailLinkTitle" xml:space="preserve"><value>تسجيل الدخول إلى ContextIndex</value></data>
+  <data name="MailLinkPreheader" xml:space="preserve"><value>الرابط صالح لمدة {0} دقيقة، لمرة واحدة، وفي المتصفح الذي طلبه فقط.</value></data>
+  <data name="MailLinkBody" xml:space="preserve"><value>طلب أحدهم رابط تسجيل الدخول لحسابك في ContextIndex. افتحه في المتصفح نفسه لتسجيل الدخول.</value></data>
+  <data name="MailLinkButton" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="MailLinkNote" xml:space="preserve"><value>لا يعمل الرابط إلا في المتصفح الذي طُلب منه. إذا لم تطلبه، فتجاهل هذه الرسالة.</value></data>
+  <data name="MailLinkReason" xml:space="preserve"><value>تتلقى هذه الرسالة لأنه طُلب رابط تسجيل دخول لحسابك. لا يمكن إيقاف رسائل الأمان.</value></data>
 </root>

@@ -249,6 +249,7 @@ public sealed class UserService(
         foreach (var key in keys) key.RevokedAt = DateTimeOffset.UtcNow;
         db.ProjectPermissions.RemoveRange(db.ProjectPermissions.Where(p => p.PrincipalType == PrincipalType.User && p.PrincipalId == userId));
         db.RecoveryCodes.RemoveRange(db.RecoveryCodes.Where(c => c.UserId == userId));
+        db.SignInMethods.RemoveRange(db.SignInMethods.Where(m => m.UserId == userId));
         await db.SaveChangesAsync(cancellationToken);
         await users.DeleteAsync(user);
         resolver.Invalidate(userId);

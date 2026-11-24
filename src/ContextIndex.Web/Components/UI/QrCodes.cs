@@ -29,9 +29,11 @@ public static class QrCodes
     // The support links come from configuration: a handful of entries per process.
     private static readonly ConcurrentDictionary<string, QrCodeData> Cache = new(StringComparer.Ordinal);
 
-    public static QrCodeData Create(string text)
+    /// <summary>The code of <paramref name="text"/>; with <paramref name="cache"/> false (secrets) it is encoded every time and never kept.</summary>
+    public static QrCodeData Create(string text, bool cache = true)
     {
         ArgumentException.ThrowIfNullOrEmpty(text);
+        if (!cache) return Encode(text);
         return Cache.Count < 64 ? Cache.GetOrAdd(text, Encode) : Encode(text);
     }
 
