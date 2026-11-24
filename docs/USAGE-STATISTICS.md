@@ -39,7 +39,7 @@ One JSON document per report, signed with the installation's secret (`X-ContextI
 | `batchId`, `createdAt` | A random report id (a report sent again after a lost answer keeps it) and when the report was built (UTC). |
 | `installationId` | A random id issued by the receiver at the first send (`null` before). |
 | `installation` | Version, channel, operating system, architecture, container, deployment mode (`local`/`central`), management database (`sqlite`/`postgresql`), CPU core class, memory class, GPUs as vendor/kind/memory class (never the model name), users per UI language. |
-| `state` | Number of projects, projects per knowledge database, files/chunks/entities/relations as classes (`0`, `1-9`, … `10m+`), projects per embedding model (catalog ids, `custom`, `none`), installed chat and embedding models (catalog ids, `custom`), installed local chat models per placement setting (`chatModelPlacements`: `automatic`, `pinned-gpu`, `pinned-cpu`, `plugin`, counts only), number of approved plugins, whether request analytics are on. |
+| `state` | Number of projects, projects per knowledge database, files/chunks/entities/relations as classes (`0`, `1-9`, … `10m+`), projects per embedding model (catalog ids, `custom`, `none`), installed chat and embedding models (catalog ids, `custom`), installed local chat models per placement setting (`chatModelPlacements`: `automatic`, `pinned-gpu`, `pinned-cpu`, `plugin`, counts only), the local (ONNX) embedding profiles in use per hardware choice (`embeddingDeviceChoices`: `default-auto`, `default-cpu`, `default-gpu`, `own-auto`, `own-cpu`, `own-gpu`), per device class they run on (`embeddingDevices`: `cpu` or `gpu-<vendor>-<kind>` with vendor `nvidia`, `amd`, `intel`, `other` and kind `discrete`, `integrated`, `other`) and, for those that wanted a GPU but do not run on it, per reason (`embeddingFallbacks`: `unsupported-os`, `no-directml`, `no-device`, `device-missing`, `load-failed`, `device-lost`, `gpu-memory`); counts only, every class listed, no profile, model or GPU name or id; number of approved plugins, whether request analytics are on. |
 | `buckets` | Hourly counters of closed hours (searches by channel and mode, API requests by route group and status class, MCP tool calls, index runs, embedded chunks and tokens per embedding model, chat answers and tokens per catalog model, model loads; see [Hourly counters](#hourly-counters)), hash-chained (`sequence`, `hour`, `previousHash`, `hash`). |
 | `chain` | The client's own check of the stored chain. |
 | `features` | Schema 2 only: the feature usage of a period, see below. |
@@ -152,7 +152,13 @@ not know). Nothing else is ever counted. Tests check that every page route, MCP 
   "state": { "projects": 3, "projectsByDatabase": { "postgresql": 0, "shared": 0, "sqlite": 3 }, "files": "1k-9k", "chunks": "10k-99k",
     "entities": "10k-99k", "relations": "10k-99k", "embeddingModels": { "multilingual-e5-small": 3 }, "installedChatModels": ["qwen3-4b-q4km"],
     "installedEmbeddingModels": ["multilingual-e5-small"],
-    "chatModelPlacements": { "automatic": 1, "pinned-cpu": 0, "pinned-gpu": 0, "plugin": 0 }, "approvedPlugins": 0, "requestAnalytics": true },
+    "chatModelPlacements": { "automatic": 1, "pinned-cpu": 0, "pinned-gpu": 0, "plugin": 0 },
+    "embeddingDeviceChoices": { "default-auto": 1, "default-cpu": 0, "default-gpu": 0, "own-auto": 0, "own-cpu": 0, "own-gpu": 1 },
+    "embeddingDevices": { "cpu": 1, "gpu-amd-discrete": 0, "gpu-amd-integrated": 0, "gpu-amd-other": 0, "gpu-intel-discrete": 0, "gpu-intel-integrated": 0,
+      "gpu-intel-other": 0, "gpu-nvidia-discrete": 1, "gpu-nvidia-integrated": 0, "gpu-nvidia-other": 0, "gpu-other-discrete": 0, "gpu-other-integrated": 0,
+      "gpu-other-other": 0 },
+    "embeddingFallbacks": { "device-lost": 0, "device-missing": 0, "gpu-memory": 0, "load-failed": 0, "no-device": 0, "no-directml": 0, "unsupported-os": 0 },
+    "approvedPlugins": 0, "requestAnalytics": true },
   "buckets": [{ "sequence": 41, "hour": "2026-11-23T08:00:00Z", "previousHash": "…", "hash": "…",
     "counters": { "ai.model_load_fits_combined_gpus{gpus=2,memory=free,outcome=gpu-partial,size=16-23gb}": 1,
       "ai.model_load_no_single_gpu_fit{fit=free,gpus=2,outcome=gpu-partial,size=16-23gb}": 1,
@@ -194,7 +200,7 @@ not know). Nothing else is ever counted. Tests check that every page route, MCP 
 - **Older apps** keep sending schema 1; the receiver accepts both.
 - **New counters and optional fields within a schema:** receivers check the counter key grammar and value ranges, not a list of metric
   names, so new counters (such as the model placement counters) are stored without a receiver update. A new optional field of a section
-  (such as `state.chatModelPlacements`) is accepted by every receiver; one that does not know it yet ignores it and stores the rest.
+  (such as `state.chatModelPlacements` or the `state.embedding*` hardware counts) is accepted by every receiver; one that does not know it yet ignores it and stores the rest.
 
 ## Audit
 
