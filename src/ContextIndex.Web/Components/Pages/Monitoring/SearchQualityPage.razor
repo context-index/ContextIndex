@@ -58,7 +58,7 @@
                 }
             </Section>
             <Section Title="@L["IndexFreshness"]" Flush="true" data-testid="freshness">
-                <DataTable Items="r.Freshness" Caption="@L["IndexFreshness"]" Dense="true" MinWidth="460px" PageSize="10">
+                <DataTable Items="r.Freshness" Caption="@L["IndexFreshness"]" Dense="true" MinWidth="320px" PageSize="10">
                     <HeaderContent>
                         <SortHeader Title="@L["Project"]" SortBy="f => f.ProjectId" />
                         <SortHeader Title="@L["LastSuccessfulIndex"]" SortBy="f => f.LastSuccessfulIndex" />
@@ -117,22 +117,25 @@
                         </Select>
                         <div class="ci-reference-actions"><Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Plus" Loading="adding">@L["AddReferenceQuery"]</Button></div>
                     </form>
-                    <DataTable Items="references" Caption="@L["ReferenceQueries"]" MinWidth="820px" TestId="reference-table" Key="q => q.Id">
+                    <DataTable Items="references" Caption="@L["ReferenceQueries"]" MinWidth="320px" TestId="reference-table" Key="q => q.Id">
                         <HeaderContent>
                             <SortHeader Title="@L["Query"]" SortBy="q => q.Query" />
                             <SortHeader Title="@L["ExpectedPath"]" SortBy="q => q.ExpectedPath" />
-                            <SortHeader Title="@L["Project"]" SortBy="q => q.ProjectId" />
-                            <th scope="col">@L["Mode"]</th>
+                            <SortHeader Title="@L["Project"]" SortBy="q => q.ProjectId" Class="ci-col-lg" />
+                            <th scope="col" class="ci-col-md">@L["Mode"]</th>
                             <SortHeader Title="@L["LastRank"]" SortBy="q => q.LastRank ?? int.MaxValue" Numeric="true" />
-                            <SortHeader Title="@L["LastLatency"]" SortBy="q => q.LastLatencyMs" Numeric="true" />
-                            <SortHeader Title="@L["LastEvaluated"]" SortBy="q => q.LastEvaluatedAt" />
+                            <SortHeader Title="@L["LastLatency"]" SortBy="q => q.LastLatencyMs" Numeric="true" Class="ci-col-xl" />
+                            <SortHeader Title="@L["LastEvaluated"]" SortBy="q => q.LastEvaluatedAt" Class="ci-col-lg" />
                             <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                         </HeaderContent>
                         <RowTemplate>
-                            <td class="ci-break">@context.Query</td>
+                            <td>
+                                <span class="ci-break">@context.Query</span>
+                                <div class="ci-cell-sub ci-merge-lg"><span class="ci-mono">@(context.ProjectId ?? "–")</span><span class="ci-merge-md"> · @ModeName(context.Mode)</span></div>
+                            </td>
                             <td class="ci-mono ci-small ci-break">@context.ExpectedPath</td>
-                            <td class="ci-mono">@(context.ProjectId ?? "–")</td>
-                            <td>@ModeName(context.Mode)</td>
+                            <td class="ci-mono ci-col-lg">@(context.ProjectId ?? "–")</td>
+                            <td class="ci-col-md">@ModeName(context.Mode)</td>
                             <td class="ci-num">
                                 @if (context.LastEvaluatedAt is null)
                                 {
@@ -147,8 +150,8 @@
                                     <Badge Tone="Tone.Error" Icon="@Icons.Ban">@L["NotInTop10"]</Badge>
                                 }
                             </td>
-                            <td class="ci-num">@(context.LastLatencyMs is { } ms ? Durations.Milliseconds(L, ms) : "–")</td>
-                            <td class="ci-nowrap ci-small">@Ui.Relative(L, context.LastEvaluatedAt)</td>
+                            <td class="ci-num ci-nowrap ci-col-xl">@(context.LastLatencyMs is { } ms ? Durations.Milliseconds(L, ms) : "–")</td>
+                            <td class="ci-nowrap ci-small ci-col-lg">@Ui.Relative(L, context.LastEvaluatedAt)</td>
                             <td class="ci-actions">
                                 <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Trash" AriaLabel="@L["DeleteReferenceQuery", context.Query]"
                                         OnClick="() => DeleteAsync(context)" />
@@ -295,20 +298,20 @@
 
     private RenderFragment LatencyTable(string caption, string nameTitle, IReadOnlyList<LatencySummary> rows, Func<string, string>? label) => __builder =>
     {
-        <DataTable Items="rows" Caption="@caption" Dense="true" Paginate="false" MinWidth="420px">
+        <DataTable Items="rows" Caption="@caption" Dense="true" Paginate="false" MinWidth="320px">
             <HeaderContent>
                 <th scope="col">@nameTitle</th>
                 <th scope="col" class="ci-num">@L["Requests"]</th>
-                <th scope="col" class="ci-num">@L["LatencyAverage"]</th>
-                <th scope="col" class="ci-num">@L["LatencyP50"]</th>
+                <th scope="col" class="ci-num ci-col-sm">@L["LatencyAverage"]</th>
+                <th scope="col" class="ci-num ci-col-sm">@L["LatencyP50"]</th>
                 <th scope="col" class="ci-num">@L["LatencyP95"]</th>
             </HeaderContent>
             <RowTemplate>
                 <td class="@(label is null ? "ci-mono" : null)">@(label?.Invoke(context.Name) ?? context.Name)</td>
                 <td class="ci-num">@MonitoringUi.Number(context.Requests)</td>
-                <td class="ci-num">@Durations.Milliseconds(L, context.AverageMs)</td>
-                <td class="ci-num">@Durations.Milliseconds(L, context.P50Ms)</td>
-                <td class="ci-num">@Durations.Milliseconds(L, context.P95Ms)</td>
+                <td class="ci-num ci-nowrap ci-col-sm">@Durations.Milliseconds(L, context.AverageMs)</td>
+                <td class="ci-num ci-nowrap ci-col-sm">@Durations.Milliseconds(L, context.P50Ms)</td>
+                <td class="ci-num ci-nowrap">@Durations.Milliseconds(L, context.P95Ms)</td>
             </RowTemplate>
             <EmptyContent><span class="ci-muted ci-small">@L["NoSearchesInPeriod"]</span></EmptyContent>
         </DataTable>

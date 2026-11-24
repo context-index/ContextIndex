@@ -59,7 +59,7 @@
                     </div>
                     <RequestAnalyticsView Analytics="mcp.Tools" GroupTitle="@L["GroupBy_operation"]" ShowTokens="true" ShowCallers="false" />
                     <Section Title="@L["MyUsageMcpByClient"]" Level="3" Flush="true" data-testid="my-mcp-by-client">
-                        <DataTable Items="mcp.ByClient" Caption="@L["MyUsageMcpByClient"]" Dense="true" MinWidth="520px" PageSize="10" PageSizeOptions="@([10, 25])">
+                        <DataTable Items="mcp.ByClient" Caption="@L["MyUsageMcpByClient"]" Dense="true" MinWidth="320px" PageSize="10" PageSizeOptions="@([10, 25])">
                             <HeaderContent>
                                 <SortHeader Title="@L["MyUsageMcpClient"]" SortBy="g => g.Key" />
                                 <SortHeader Title="@L["Requests"]" SortBy="g => g.Stats.Requests" Numeric="true" />
