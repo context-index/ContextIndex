@@ -1,0 +1,270 @@
+---
+title: MCP remoto a través de HTTP
+description: El endpoint /mcp del host web - claves de API, el servidor de autorización OAuth 2.1 integrado con descubrimiento, PKCE, consentimiento y registro dinámico de clientes, límites de solicitudes, análisis, configuración y todos los errores.
+---
+
+Un host web de ContextIndex en ejecución ofrece MCP mediante **Streamable HTTP** en `/mcp`, para agentes en otros equipos, en contenedores o para
+todo un equipo. Cada solicitud se autentica, está sujeta a límites de solicitudes y se restringe a los proyectos del usuario que la realiza. Esta página explica cómo
+se autentican los clientes, cuáles son los límites y qué significa cada error.
+
+## El endpoint {#the-endpoint}
+
+| | |
+|---|---|
+| Dirección | `<base URL>/mcp`, por ejemplo, `https://contextindex.example.org/mcp`. El <span class="ci-ui">Endpoint</span> de la página [Integraciones &amp; MCP](./connect-a-client.md#remote-http-tab) muestra el suyo. |
+| Métodos | Solo `POST` (sin estado; `GET` y `DELETE` responden con `405`) |
+| Encabezados de la solicitud | `Content-Type: application/json`, `Accept: application/json, text/event-stream` y las credenciales |
+| Respuesta | `text/event-stream` con un evento `message` por solicitud |
+| Activación | `ContextIndex:RemoteMcp:Enabled` (valor predeterminado: `true`). Cuando es `false`, `/mcp` no existe y la página Desarrolladores muestra una advertencia. |
+
+La URL base es `ContextIndex:PublicBaseUrl` cuando está definida; en caso contrario, se utilizan el esquema y el host de la solicitud. Si utiliza un proxy inverso, configure
+`PublicBaseUrl` (y los proxies de confianza) para que los metadatos de OAuth y los fragmentos generados indiquen la dirección pública; consulte
+[Modos de implementación](../administration/deployment-modes.mdx).
+
+## Quién puede utilizarlo {#authentication}
+
+| Credencial | Cómo se envía | Resultado |
+|---|---|---|
+| **Clave de API** | `Authorization: Bearer cix_…` o `X-Api-Key: cix_…` | El acceso de lectura del propietario de la clave, limitado opcionalmente a los proyectos de la clave |
+| **Token de acceso OAuth** | `Authorization: Bearer <token>` | El acceso de lectura del usuario que ha iniciado sesión, tras dar su consentimiento |
+| Sesión del navegador | La cookie de sesión de la interfaz web | El acceso de lectura del usuario (solo es útil para herramientas basadas en navegador del mismo origen) |
+
+Todas estas credenciales son de **solo lectura** en `/mcp`: no hay herramientas de escritura, y las claves de API y los tokens OAuth nunca otorgan permisos de administrador ni de gestor,
+ni siquiera cuando pertenecen a un administrador. Los cambios de permisos (concesiones, roles, una cuenta deshabilitada) surten efecto en un plazo de 20
+segundos.
+
+### Claves de API {#api-keys}
+
+Las claves de API son la credencial más sencilla para los agentes. Cada usuario crea las suyas en la página
+[Acceso a la API](../user-guide/api-access.mdx) (navegación lateral <span class="ci-ui">Desarrolladores</span> → <span class="ci-ui">Acceso a la API</span>), o mediante `POST /api/v1/account/api-keys` desde una sesión del navegador.
+
+| Propiedad | Regla |
+|---|---|
+| Formato | `cix_` seguido de 43 caracteres aleatorios (32 bytes aleatorios, Base64 URL). Solo se almacena un hash SHA-256. |
+| Visualización | **Una sola vez**, al crear la clave. Después solo es visible su prefijo público (los primeros 12 caracteres). |
+| Nombre | De 1 a 100 caracteres. |
+| Caducidad | De 1 a 3650 días, o nunca. Se rechazan las claves caducadas. |
+| Proyectos | Todos los proyectos que el propietario puede leer, o una selección de ellos. El propietario debe poder leer todos los proyectos seleccionados. |
+| Propietario | Si se deshabilita, bloquea o elimina al propietario, la clave queda inutilizable. |
+| Revocación | Inmediata, en la página Acceso a la API o mediante `DELETE /api/v1/account/api-keys/{id}`; los administradores pueden revocar la clave de cualquier usuario. |
+| Último uso | Se registra como máximo una vez cada 5 minutos; se muestra en las páginas Acceso a la API e Integraciones &amp; MCP. |
+
+Ambas formas del encabezado son equivalentes. `Authorization: Bearer` debe escribirse exactamente así, con la clave comenzando por `cix_`;
+cualquier otro valor en `Authorization: Bearer` se trata como un token OAuth.
+
+:::warning[No incluya claves en los repositorios]
+
+Los archivos de configuración como `.mcp.json` o `.cursor/mcp.json` suelen incluirse en los commits. Haga referencia a la clave mediante una variable de entorno
+(`${CONTEXTINDEX_API_KEY}` en Claude Code, `${input:…}` en VS Code) o mantenga el archivo fuera del repositorio. Si se filtra una clave, revóquela
+en la página Acceso a la API; no es necesario cambiar nada más.
+
+:::
+
+### OAuth {#oauth}
+
+ContextIndex incluye un **servidor de autorización OAuth 2.1** (OpenIddict) que sigue la especificación de autorización de MCP. Los clientes
+compatibles con OAuth de MCP (Claude Code, VS Code y otros) solo necesitan la URL: descubren el servidor, permiten al usuario iniciar sesión a través del
+navegador y actualizan sus tokens por sí mismos. No hay que copiar ninguna clave manualmente. El servidor está activado de forma predeterminada (`ContextIndex:OAuth:Enabled`).
+
+#### Cómo inicia sesión un cliente {#oauth-flow}
+
+1. El cliente realiza una solicitud a `/mcp` sin token y recibe `401` con
+   `WWW-Authenticate: Bearer resource_metadata="<base URL>/.well-known/oauth-protected-resource/mcp"`.
+2. Lee los **metadatos del recurso protegido** (RFC 9728) en esa dirección (también disponibles en
+   `/.well-known/oauth-protected-resource`):
+
+   ```json
+   {
+     "resource": "https://contextindex.example.org/mcp",
+     "authorization_servers": ["https://contextindex.example.org/"],
+     "bearer_methods_supported": ["header"],
+     "scopes_supported": ["contextindex.read"],
+     "resource_name": "ContextIndex",
+     "resource_documentation": "https://contextindex.example.org/developers"
+   }
+   ```
+
+3. Lee los **metadatos del servidor de autorización** en `/.well-known/oauth-authorization-server` (o
+   `/.well-known/openid-configuration`): el emisor, los endpoints, `code_challenge_methods_supported: ["S256"]`, los ámbitos y, cuando el registro
+   dinámico está activado, `registration_endpoint`. Todos los clientes son públicos (PKCE, sin secreto), por lo que `token_endpoint_auth_methods_supported`
+   y `revocation_endpoint_auth_methods_supported` solo incluyen `none`.
+4. Se registra si aún no tiene un ID de cliente y el [registro dinámico](#dynamic-client-registration) está activado.
+5. Abre el navegador en `/connect/authorize` con el **flujo de código de autorización y PKCE** (solo `S256`), los ámbitos y
+   `resource=<base URL>/mcp` (RFC 8707).
+6. El usuario inicia sesión en ContextIndex (con una cuenta local o mediante el inicio de sesión único de la empresa) y responde en la [página de consentimiento](#consent).
+7. El cliente canjea el código en `/connect/token` y recibe un token de acceso y, con `offline_access`, un token de actualización.
+8. Realiza solicitudes a `/mcp` con `Authorization: Bearer <access token>`.
+
+#### Endpoints {#oauth-endpoints}
+
+| Endpoint | Finalidad |
+|---|---|
+| `/.well-known/oauth-protected-resource/mcp`, `/.well-known/oauth-protected-resource` | Metadatos del recurso protegido (RFC 9728) |
+| `/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration` | Metadatos del servidor de autorización |
+| `/.well-known/jwks` | Claves públicas de firma |
+| `/connect/authorize` | Autorización (GET o POST); permite al usuario iniciar sesión y muestra la página de consentimiento |
+| `/connect/token` | Endpoint de tokens: solo admite los tipos de concesión `authorization_code` y `refresh_token` |
+| `/connect/revoke` | Revocación de tokens (RFC 7009) |
+| `/connect/register` | Registro dinámico de clientes (RFC 7591); responde con `404` salvo que esté activado |
+
+#### Ámbitos {#scopes}
+
+| Ámbito | Se muestra en la página de consentimiento como | Significado |
+|---|---|---|
+| `contextindex.read` | <span class="ci-ui">buscar y leer el conocimiento de sus proyectos</span> | El único ámbito de acceso. Siempre se concede, incluso cuando el cliente no lo solicita. Es obligatorio en todos los tokens. |
+| `openid` | <span class="ci-ui">confirmar su identidad</span> | Inicio de sesión con OpenID Connect |
+| `profile` | <span class="ci-ui">su nombre de usuario</span> | El nombre de usuario en el token de identidad |
+| `offline_access` | <span class="ci-ui">permanecer conectado hasta que se revoque (tokens de actualización)</span> | Emite un token de actualización |
+
+Se ignoran los demás ámbitos solicitados.
+
+#### La página de consentimiento {#consent}
+
+Tras iniciar sesión, el usuario ve <span class="ci-ui">Autorizar aplicación</span>:
+
+- <span class="ci-ui">&lt;nombre del cliente&gt; solicita acceso a ContextIndex como &lt;usuario&gt;.</span>
+- <span class="ci-ui">ID de cliente &lt;id&gt;; se le redirigirá a &lt;dirección&gt;.</span>: compruebe que la dirección sea la de su
+  herramienta (para un agente local, `http://127.0.0.1:…` o `http://localhost:…`).
+- Para los clientes que se han registrado por sí mismos, una advertencia: <span class="ci-ui">Esta aplicación se ha registrado por sí misma y no ha sido revisada por un
+  administrador. Continúe solo si ha iniciado usted este inicio de sesión.</span>
+- Los ámbitos solicitados con su significado (tabla anterior).
+- <span class="ci-ui">El acceso es de solo lectura: la aplicación puede buscar y leer los proyectos a los que usted tiene acceso, pero nunca puede modificar
+  datos ni administrar ContextIndex. El acceso finaliza cuando cambia su contraseña o un administrador quita la aplicación.</span>
+- Los botones <span class="ci-ui">Denegar</span> y <span class="ci-ui">Permitir acceso de solo lectura</span>.
+
+La decisión se recuerda para cada combinación de usuario y cliente: el siguiente inicio de sesión del mismo cliente omite la página, salvo que el cliente la solicite
+de nuevo (`prompt=consent`) o se haya registrado por sí mismo (los clientes que se han registrado por sí mismos siempre la solicitan). <span class="ci-ui">Denegar</span> devuelve el
+error OAuth `access_denied` al cliente. Cuando la solicitud no es válida o el cliente es desconocido, la página muestra
+<span class="ci-msg">Esta solicitud de autorización no es válida o la aplicación no está registrada.</span>
+
+#### Tokens {#tokens}
+
+| | Duración | Ajuste |
+|---|---|---|
+| Código de autorización | 2 minutos | – |
+| Token de acceso | 60 minutos | `ContextIndex:OAuth:AccessTokenLifetimeMinutes` (5–1440) |
+| Token de actualización | 14 días, se renueva con cada uso | `ContextIndex:OAuth:RefreshTokenLifetimeDays` (1–365) |
+
+- Los tokens de acceso están **vinculados al recurso** `<base URL>/mcp` (su audiencia) e incluyen `contextindex.read`. Funcionan en `/mcp`
+  y en los endpoints de lectura de la [API HTTP](../http-api/authentication.md), nunca en los endpoints de gestión o administración.
+- Cada solicitud vuelve a comprobar el usuario. **Deshabilitar, bloquear o eliminar la cuenta, cambiar la contraseña o cambiar un rol** invalida todos
+  los tokens y tokens de actualización del usuario a la vez (el token contiene una huella de la marca de seguridad de la cuenta).
+- **Eliminar el cliente** en <span class="ci-ui">Clientes OAuth</span> revoca sus consentimientos y todos sus tokens.
+- Los clientes pueden revocar sus propios tokens en `/connect/revoke`.
+- Los tokens se firman y cifran con claves RSA que ContextIndex genera una sola vez y almacena en `<data directory>/keys/oauth-*.key`,
+  cifradas con ASP.NET Core Data Protection. Los operadores pueden proporcionar certificados PKCS#12 en su lugar (`ContextIndex:OAuth:SigningCertificatePath`,
+  `EncryptionCertificatePath` y sus contraseñas).
+
+#### Clientes registrados {#registered-clients}
+
+Un administrador registra los clientes OAuth en <span class="ci-ui">Desarrolladores</span> → <span class="ci-ui">Clientes OAuth</span>
+(`/admin/oauth-clients`, consulte [Clientes OAuth](../administration/oauth-clients.mdx)) o mediante `POST /api/v1/admin/oauth-clients`. Los clientes
+son **públicos** (sin secreto), deben usar PKCE y solo pueden usar los tipos de concesión de código de autorización y de token de actualización.
+
+| Campo | Regla y mensaje |
+|---|---|
+| ID de cliente | Opcional; si está vacío, se genera como `mcp-` seguido de 20 caracteres hexadecimales. <span class="ci-msg">El ID de cliente debe tener entre 3 y 100 caracteres (letras, dígitos, «.», «_», «:», «-»).</span> Duplicada: <span class="ci-msg">Ya existe un cliente OAuth con el ID «…».</span> |
+| Nombre para mostrar | <span class="ci-msg">Se requiere un nombre para mostrar de entre 1 y 100 caracteres.</span> Se muestra en la página de consentimiento. |
+| URI de redirección | De 1 a 10 (<span class="ci-msg">Se requiere al menos una URI de redirección.</span>, <span class="ci-msg">Se permiten como máximo 10 URI de redirección.</span>). Cada una debe ser absoluta (<span class="ci-msg">«…» no es una URI absoluta.</span>), no debe contener un fragmento ni información de usuario (<span class="ci-msg">«…» no debe contener un fragmento ni información de usuario.</span>) y debe usar `https`, `http://127.0.0.1`, `http://[::1]`, `http://localhost` o un esquema de uso privado basado en un dominio inverso, como `com.example.app:/oauth` (en caso contrario, <span class="ci-msg">«…» no está permitida: utilice https, http://127.0.0.1, http://[::1] o http://localhost, o un esquema de uso privado basado en un dominio inverso.</span>). |
+
+:::tip[URI de redirección de bucle local sin puerto]
+
+Los agentes de línea de comandos escuchan en un puerto local aleatorio para recibir la redirección. Registre la dirección de bucle local **sin puerto**, por ejemplo,
+`http://127.0.0.1/callback` o `http://localhost/callback`: una URI de este tipo acepta cualquier puerto (RFC 8252). Proporcione al agente el ID de cliente si
+no puede registrarse por sí mismo.
+
+:::
+
+#### Registro dinámico de clientes {#dynamic-client-registration}
+
+Muchos clientes MCP se registran por sí mismos (RFC 7591) en lugar de solicitar un ID de cliente. Esta función está **desactivada de forma predeterminada**: los administradores registran
+los clientes de forma explícita. Actívela con `ContextIndex:RemoteMcp:AllowDynamicClientRegistration=true`. Entonces:
+
+- `POST /connect/register` acepta un documento JSON de metadatos del cliente y responde con `201` e incluye `client_id`, `client_id_issued_at`,
+  `client_name`, `redirect_uris`, `grant_types`, `response_types`, `token_endpoint_auth_method: "none"` y `scope`;
+- solo se aceptan clientes públicos (`token_endpoint_auth_method` con valor `none` o ausente), los tipos de concesión `authorization_code` y `refresh_token`, el
+  tipo de respuesta `code` y URI de redirección de bucle local o HTTPS (no se admiten esquemas de uso privado); el nombre predeterminado es `MCP client`
+  y se trunca a 100 caracteres;
+- los registros se limitan por dirección del cliente como los inicios de sesión (10 cada 5 minutos de forma predeterminada), se auditan, se marcan como registrados por sí mismos en
+  la lista de clientes y su página de consentimiento siempre muestra la advertencia.
+
+Los errores son documentos de error OAuth con estado `400`:
+
+| `error` | `error_description` |
+|---|---|
+| `invalid_client_metadata` | <span class="ci-msg">El cuerpo de la solicitud debe ser un documento JSON de metadatos del cliente.</span> · <span class="ci-msg">Se requieren los metadatos del cliente.</span> · <span class="ci-msg">Solo se pueden registrar clientes públicos (token_endpoint_auth_method=none).</span> · <span class="ci-msg">Solo se admiten los tipos de concesión authorization_code y refresh_token.</span> · <span class="ci-msg">Solo se admite el tipo de respuesta code.</span> |
+| `invalid_redirect_uri` | Los mensajes sobre URI de redirección de la tabla anterior |
+
+#### Requisitos de los endpoints de OAuth {#oauth-requirements}
+
+- **HTTPS.** `/connect/*` y `/.well-known/*` solo responden mediante HTTP sin cifrar a clientes de bucle local (modo local, equipos de desarrollo) o cuando
+  `ContextIndex:AllowInsecureHttp=true` (TLS termina en un proxy inverso). En caso contrario: `400` con
+  `{"error":"invalid_request","error_description":"HTTPS is required."}`.
+- **Una dirección pública fija en modo central.** En modo central, sin `ContextIndex:PublicBaseUrl` y sin un valor explícito de
+  `AllowedHosts`, el emisor se obtendría del encabezado `Host`, que cualquier cliente puede elegir. En ese caso, los endpoints de OAuth responden con `503`,
+  `temporarily_unavailable` y <span class="ci-msg">El servidor de autorización OAuth no está disponible: en modo central, su emisor y
+  recurso no deben obtenerse del encabezado Host de la solicitud. Configure ContextIndex:PublicBaseUrl (o AllowedHosts de forma explícita) y
+  reinicie el servidor.</span> El mismo texto se registra como advertencia al iniciar.
+
+## Límites de solicitudes {#rate-limits}
+
+| Qué | Límite | Partición | Configuración |
+|---|---|---|---|
+| `/mcp` y la API HTTP | Depósito de tokens: se repone a razón de 240 solicitudes por minuto, con ráfagas de hasta 240 (un minuto completo); hasta 20 solicitudes esperan en una cola | Clave de API; si no la hay, usuario; si no lo hay, dirección del cliente | `ContextIndex:RemoteMcp:RequestsPerMinute`, o `ContextIndex:RateLimiting:ApiRequestsPerMinute`, `ApiBurst` (valor predeterminado: las solicitudes por minuto), `ApiQueueLimit` (20) |
+| `/connect/authorize`, `/connect/token`, `/connect/revoke` | 60 por minuto | Dirección del cliente | – |
+| `/connect/register` (e inicio de sesión) | 10 cada 5 minutos | Dirección del cliente | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
+
+Una solicitud rechazada recibe `429 Too Many Requests` con `Retry-After` (segundos) y un documento de problema: título
+<span class="ci-msg">Demasiadas solicitudes</span>, detalle <span class="ci-msg">Demasiadas solicitudes. Espere antes de volver a intentarlo.</span> El servidor
+stdio local no tiene límite de solicitudes. Consulte [Versionado y límites](../http-api/versioning.md) para obtener información sobre la API HTTP.
+
+## Análisis {#analytics}
+
+Cada llamada a una herramienta, en ambos transportes, se registra para el [Análisis de MCP](../user-guide/mcp-analytics.mdx): nombre de la herramienta, transporte (`http` o
+`stdio`), resultado (éxito, error, cancelación), duración, tamaños de los argumentos y del resultado, una estimación del número de tokens del resultado
+(caracteres ÷ 4) y el proyecto cuando la llamada especifica exactamente uno. El cliente que realiza la llamada se identifica únicamente a partir de la credencial autenticada:
+ID de usuario, **ID** de la clave de API, Id de cliente OAuth y método de autenticación. **Los argumentos y los resultados nunca se almacenan.**
+
+El nombre de `clientInfo` que un cliente comunica sobre sí mismo se conserva como una etiqueta no fiable mientras <span class="ci-ui">Almacenar etiquetas de clientes MCP</span> está activado (Configuración de supervisión; ASCII imprimible, como máximo 64 caracteres). Las solicitudes MCP rechazadas (401/403) generan una
+notificación de advertencia cuando hay al menos 20 en 15 minutos (`mcpAuthFailureWarningCount`).
+
+## Errores {#errors}
+
+Los problemas de la propia solicitud se indican mediante estados HTTP; los problemas dentro de una llamada a una herramienta son **resultados de la herramienta** con `isError: true` (consulte la
+[referencia de herramientas](./tools.md#errors)).
+
+| Estado | Cuándo | Qué hacer |
+|---|---|---|
+| `401` con `WWW-Authenticate: Bearer resource_metadata="…"` | No hay credenciales | Envíe una clave de API o deje que el cliente ejecute el flujo de OAuth. |
+| `401` con `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Un token OAuth caducado, revocado, emitido para otro recurso, sin `contextindex.read` o cuyo usuario ha cambiado | El cliente actualiza el token o vuelve a iniciar sesión. |
+| `401` con `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Una clave de API desconocida, caducada o revocada, o el propietario de la clave está deshabilitado | Cree una clave nueva. |
+| `404` | `RemoteMcp:Enabled=false`, o un proxy no reenvía `/mcp` | Actívelo o corrija el proxy. |
+| `405` con `Allow: POST` y un cuerpo de problema | `GET` (sin flujo iniciado por el servidor) o `DELETE` (sin sesión que finalizar) en `/mcp` | Los clientes utilizan `POST`; esta es la respuesta que la especificación MCP establece para los servidores sin estado. |
+| `406` | El encabezado `Accept` no incluye `application/json` o `text/event-stream` | Envíe ambos. |
+| `429` | Límite de solicitudes | Espere `Retry-After` segundos. |
+| `400` / `503` en `/connect/*` | Requisito de HTTPS o de `PublicBaseUrl` | Consulte [Requisitos de los endpoints de OAuth](#oauth-requirements). |
+
+## Configuración {#configuration}
+
+| Clave | Predeterminado | Efecto |
+|---|---|---|
+| `ContextIndex:RemoteMcp:Enabled` | `true` | Ofrece `/mcp`. |
+| `ContextIndex:RemoteMcp:RequestsPerMinute` | `240` | Tasa de reposición del depósito de tokens de la API y de MCP. |
+| `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` | `false` | Permite el autorregistro según RFC 7591 en `/connect/register`. |
+| `ContextIndex:OAuth:Enabled` | `true` | El servidor de autorización integrado y los tokens OAuth en `/mcp` y la API de lectura. |
+| `ContextIndex:OAuth:AccessTokenLifetimeMinutes` | `60` | 5–1440. |
+| `ContextIndex:OAuth:RefreshTokenLifetimeDays` | `14` | 1–365. |
+| `ContextIndex:OAuth:SigningCertificatePath` / `…Password`, `EncryptionCertificatePath` / `…Password` | – | Certificados PKCS#12 en lugar de las claves generadas. |
+| `ContextIndex:PublicBaseUrl` | – | Dirección pública; fija el emisor y el recurso `<PublicBaseUrl>/mcp`. Obligatoria para OAuth en modo central, salvo que `AllowedHosts` tenga un valor explícito. |
+| `ContextIndex:AllowInsecureHttp` | `false` | Acepta HTTP sin cifrar en los endpoints de OAuth (TLS en un proxy). |
+
+Como variables de entorno, `:` se convierte en `__` (por ejemplo, `ContextIndex__RemoteMcp__AllowDynamicClientRegistration=true`). Todas las claves:
+[Referencia de configuración](../administration/configuration-reference.mdx).
+
+## Páginas relacionadas {#related-pages}
+
+- [Conectar un agente de programación](./connect-a-client.md).
+- [Referencia de herramientas](./tools.md).
+- [Acceso a la API](../user-guide/api-access.mdx) y [Clientes OAuth](../administration/oauth-clients.mdx).
+- [Autenticación de la API HTTP](../http-api/authentication.md).
+- [Refuerzo de la seguridad](../administration/security-hardening.md).

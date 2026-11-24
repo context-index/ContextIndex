@@ -1,0 +1,359 @@
+---
+title: Trabajos de indexación
+description: Supervise los trabajos de indexación en curso, inicie uno, consulte la cola y el historial de ejecuciones, filtre el historial, abra el registro de una ejecución, expórtelo y reintente los archivos con errores.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Trabajos de indexación** muestra lo que hace el indexador: los trabajos en curso, el estado del índice de cada proyecto, la cola y el
+historial de todas las ejecuciones, y los problemas que ha registrado el indexador. Cada ejecución tiene su propia página con sus tiempos y su registro completo.
+
+Abra la página en la barra lateral, en **Supervisión → Trabajos de indexación** (dirección `/indexing`). Todos los usuarios que han iniciado sesión pueden verla, pero solo para los
+proyectos que tienen permiso para leer. Los botones para iniciar o cancelar una ejecución aparecen únicamente en los proyectos que el usuario puede administrar (los responsables del
+proyecto y los administradores).
+
+:::info[Qué es una ejecución]
+
+Una **ejecución** (un trabajo de indexación) lee las carpetas de origen de un proyecto, analiza los archivos modificados, almacena documentos, fragmentos, entidades y
+relaciones, los vincula y calcula los embeddings para la búsqueda semántica. Una ejecución **incremental** procesa solo lo que ha cambiado desde la
+última ejecución; una **reconstrucción completa** vuelve a leer y analizar todos los archivos y a generar sus embeddings. Las ejecuciones de un mismo proyecto nunca se solapan: las nuevas solicitudes esperan en
+la cola, y las solicitudes de un proyecto que ya tiene una ejecución en cola se integran en ella.
+
+:::
+
+## La página {#the-page}
+
+<Screenshot
+  name="indexing/page"
+  alt="La página Indexación durante una reconstrucción completa: Indexando ahora, estado del proyecto, cola e historial de ejecuciones y diagnóstico"
+  marks={[
+    {n: 1, region: 'now'},
+    {n: 2, region: 'status'},
+    {n: 3, region: 'history'},
+    {n: 4, region: 'diagnostics'},
+  ]}
+/>
+
+1. [Indexando ahora](#indexing-now): las ejecuciones activas en este momento, en directo.
+2. [Estado del proyecto](#project-status): una fila por proyecto con el estado de su índice.
+3. [Cola e historial de ejecuciones](#queue-and-run-history): todas las ejecuciones, con las más recientes primero y con filtros.
+4. [Diagnóstico de indexación](#indexing-diagnostics): los problemas registrados por archivo y fase.
+
+El título de la página es <span class="ci-ui">Indexación</span>, con la línea <span class="ci-ui">Progreso en directo, historial de ejecuciones y
+diagnóstico.</span> <span class="ci-ui">Actualizar</span> vuelve a leer todos los datos. Mientras hay una ejecución activa, las tablas se actualizan
+automáticamente (como máximo cada 5 segundos) y una vez más cuando termina.
+
+## Indexando ahora {#indexing-now}
+
+<Screenshot
+  name="indexing/now"
+  alt="Una reconstrucción completa en curso: proyecto, fase, archivos procesados, porcentaje y botón Cancelar ejecución"
+  marks={[
+    {n: 1, region: 'project'},
+    {n: 2, region: 'phase'},
+    {n: 3, region: 'counts'},
+    {n: 4, region: 'percent'},
+    {n: 5, region: 'cancel'},
+  ]}
+/>
+
+1. El proyecto. El enlace abre la página del proyecto.
+2. La fase: <span class="ci-ui">Examinando</span>, <span class="ci-ui">Indexando archivos</span>, <span class="ci-ui">Analizando
+   código</span>, <span class="ci-ui">Vinculando</span>, <span class="ci-ui">Generando embeddings</span> y, al final,
+   <span class="ci-ui">Completado</span> o <span class="ci-ui">Error</span>.
+3. Los contadores: <span class="ci-ui">… / … archivos</span>, después <span class="ci-ui">… / … embeddings</span> cuando hay fragmentos pendientes de
+   vectores, y <span class="ci-ui">… errores</span> en rojo cuando se han producido errores en los archivos.
+4. El progreso en porcentaje: archivos procesados más embeddings generados, respecto al total de archivos más embeddings. La barra inferior muestra el mismo
+   valor; debajo aparece el archivo que se está procesando, como *carpeta de origen/ruta*.
+5. <span class="ci-ui">Cancelar ejecución</span> detiene la ejecución (en los proyectos que puede administrar). A continuación: <span class="ci-ui">Cancelación
+   solicitada.</span> La ejecución termina con el estado <span class="ci-ui">Cancelado</span>; se conserva lo que haya almacenado hasta ese momento, y la siguiente ejecución continúa
+   desde ahí.
+
+Si no hay ninguna ejecución activa, la sección indica <span class="ci-ui">No hay ninguna ejecución de indexación activa.</span>
+
+### Toda la indexación en curso {#all-running-indexing}
+
+Encima de los trabajos en curso, <span class="ci-ui">Toda la indexación en curso</span> agrupa todas las ejecuciones activas: <span class="ci-ui">Ejecuciones: … ·
+… completado</span> y el tiempo restante (<span class="ci-ui">quedan aproximadamente …</span>, <span class="ci-ui">queda menos de un minuto</span> o
+<span class="ci-ui">tiempo restante aún desconocido</span> mientras aún no se conoce el ritmo de una ejecución), junto con las escrituras en la base de datos de las ejecuciones. El tiempo restante se calcula a partir
+del ritmo de cada ejecución hasta ese momento; la ejecución más lenta determina la estimación. Los totales aumentan a medida que las ejecuciones descubren archivos, por lo que la estimación es aproximada al principio. Las mismas
+cifras aparecen en las tarjetas de los modelos de embeddings: [Uso en directo](./models-and-embeddings#live-usage).
+
+<Screenshot
+  name="indexing/all-running"
+  alt="Indexando ahora con la barra de toda la indexación en curso encima de la ejecución"
+  marks={[
+    {n: 1, region: 'overall'},
+    {n: 2, region: 'overall-text'},
+    {n: 3, region: 'run'},
+  ]}
+/>
+
+1. <span class="ci-ui">Toda la indexación en curso</span>: una barra para el conjunto de todas las ejecuciones.
+2. Las ejecuciones, el porcentaje conjunto y el tiempo hasta que termine la ejecución más lenta (<span class="ci-ui">tiempo restante aún desconocido</span> mientras alguna
+   ejecución sigue examinando archivos).
+3. La ejecución en sí: proyecto, fase, contadores, porcentaje y <span class="ci-ui">Cancelar ejecución</span> ([arriba](#indexing-now)).
+
+## Estado del proyecto {#project-status}
+
+La tabla <span class="ci-ui">Estado del proyecto</span> tiene una fila por cada proyecto que puede leer:
+
+| Columna | Muestra |
+|---|---|
+| <span class="ci-ui">Proyecto</span> | El identificador del proyecto; el enlace abre la página del proyecto. |
+| <span class="ci-ui">Estado</span> | <span class="ci-ui">En ejecución</span> mientras hay una ejecución activa; en caso contrario, el estado de la última ejecución finalizada (véase [Estados de las ejecuciones](#run-statuses)), o <span class="ci-ui">nunca indexado</span>. Una insignia <span class="ci-ui">… en cola</span> indica el número de ejecuciones en espera. |
+| <span class="ci-ui">Último índice correcto</span> | Cuándo terminó la última ejecución con el estado *Correcto* o *Completado con errores*. |
+| <span class="ci-ui">Documentos</span> | Documentos (archivos) en el índice. |
+| <span class="ci-ui">Embeddings</span> | Fragmentos con un vector / todos los fragmentos. Si hay menos vectores que fragmentos, la generación de embeddings no ha terminado o se ha cambiado el modelo de embeddings (véase [Modelos y embeddings](./models-and-embeddings)). |
+| <span class="ci-ui">Sin resolver</span> | Relaciones cuyo destino no se ha podido encontrar (por ejemplo, una llamada a una biblioteca que no está indexada). |
+| <span class="ci-ui">Problemas</span> | Advertencias y errores de la última ejecución y de los últimos 7 días (como máximo 20). Un número superior a 0 es un enlace: filtra el diagnóstico que aparece debajo para mostrar solo este proyecto. |
+| | <span class="ci-ui">Indexar ahora</span> pone en cola una ejecución incremental (en los proyectos que puede administrar). A continuación: <span class="ci-ui">Indexación de … en cola.</span> |
+
+La reconstrucción completa se inicia en la [página del proyecto](./projects) (<span class="ci-ui">Reconstrucción completa</span>, tras la pregunta
+<span class="ci-ui">¿Volver a leer, analizar y generar los embeddings de todos los archivos de este proyecto? En proyectos grandes, puede tardar un rato.</span>).
+
+## Cola e historial de ejecuciones {#queue-and-run-history}
+
+<span class="ci-ui">Cola e historial de ejecuciones</span> enumera las ejecuciones de los proyectos que puede leer, con las más recientes primero: en cola, en curso y
+finalizadas. <span class="ci-ui">Haga clic en una ejecución para mostrar su diagnóstico.</span> Debajo de la tabla: <span class="ci-ui">Se muestran … de … ejecuciones
+coincidentes (más recientes primero).</span> La página carga las 100 ejecuciones coincidentes más recientes y las muestra de 10 en 10.
+
+### Filtros {#filters}
+
+<Screenshot
+  name="indexing/run-filters"
+  alt="Los filtros de ejecuciones: estado, desencadenante, tipo de ejecución, desde, hasta, ruta del archivo y Aplicar filtros"
+  marks={[
+    {n: 1, region: 'status'},
+    {n: 2, region: 'trigger'},
+    {n: 3, region: 'kind'},
+    {n: 4, region: 'from'},
+    {n: 5, region: 'to'},
+    {n: 6, region: 'file'},
+    {n: 7, region: 'apply'},
+  ]}
+/>
+
+1. <span class="ci-ui">Estado</span>: <span class="ci-ui">Todos los estados</span> o un [estado de ejecución](#run-statuses).
+2. <span class="ci-ui">Desencadenante</span>: <span class="ci-ui">Todos los desencadenantes</span> o lo que inició la ejecución (véase [Desencadenadores](#triggers)).
+3. <span class="ci-ui">Tipo de ejecución</span>: <span class="ci-ui">Completas e incrementales</span>, <span class="ci-ui">Reconstrucción completa</span> o
+   <span class="ci-ui">Incremental</span>.
+4. <span class="ci-ui">Desde</span>: ejecuciones puestas en cola ese día o después.
+5. <span class="ci-ui">Hasta</span>: ejecuciones puestas en cola ese día o antes (se incluye el día completo). Los días corresponden a la zona horaria
+   del servidor.
+6. <span class="ci-ui">La ruta del archivo contiene</span> (por ejemplo, <span class="ci-ui">p. ej., orders.sql</span>): solo las ejecuciones que hayan registrado una
+   entrada de diagnóstico para una ruta que contenga este texto. No se distingue entre mayúsculas y minúsculas; `\` y `/` son equivalentes.
+7. <span class="ci-ui">Aplicar filtros</span> aplica el filtro de archivos (los demás filtros se aplican de inmediato). <span class="ci-ui">Borrar
+   filtros</span> aparece cuando hay algún filtro activo.
+
+El proyecto se elige con el selector <span class="ci-ui">Proyecto</span> del [diagnóstico](#indexing-diagnostics): filtra ambas
+tablas. La dirección `/indexing?project=eshop` abre la página filtrada por un proyecto.
+
+### La tabla {#the-table}
+
+<Screenshot
+  name="indexing/runs"
+  alt="La tabla del historial de ejecuciones con estado, proyecto, desencadenante, tiempos, contadores y los botones Registro y Diagnóstico"
+  marks={[
+    {n: 1, region: 'status'},
+    {n: 2, region: 'counts'},
+    {n: 3, region: 'log'},
+    {n: 4, region: 'diagnostics'},
+  ]}
+/>
+
+1. <span class="ci-ui">Estado</span> y la insignia <span class="ci-ui">Reconstrucción completa</span> para las reconstrucciones completas.
+2. Los contadores (véase la tabla siguiente).
+3. <span class="ci-ui">Registro</span> abre la [página de la ejecución](#the-run-page).
+4. <span class="ci-ui">Diagnóstico</span> muestra debajo solo el diagnóstico de esta ejecución (el botón aparece pulsado mientras está seleccionado; púlselo de nuevo para mostrarlo todo).
+
+| Columna | Muestra |
+|---|---|
+| <span class="ci-ui">Proyecto</span> | El identificador del proyecto (enlace al proyecto). |
+| <span class="ci-ui">Desencadenante</span> | Lo que inició la ejecución. |
+| <span class="ci-ui">En cola</span> | Cuándo se solicitó la ejecución. |
+| <span class="ci-ui">Duración</span> | Desde el inicio hasta el final; vacío mientras está en cola. |
+| <span class="ci-ui">Archivos</span> | Archivos encontrados en las carpetas de origen. |
+| <span class="ci-ui">Modificados</span> | Archivos añadidos, modificados, eliminados o renombrados. La información emergente los desglosa: <span class="ci-ui">… añadidos · … modificados · … eliminados · … renombrados · … sin cambios · … omitidos</span>. |
+| <span class="ci-ui">Error</span> | Archivos que no se han podido indexar, en rojo si el número es superior a 0. |
+| <span class="ci-ui">Entidades</span>, <span class="ci-ui">Relaciones</span> | Extraídas en esta ejecución. |
+| <span class="ci-ui">Con embeddings</span> | Fragmentos cuyos embeddings se han generado en esta ejecución; la información emergente indica <span class="ci-ui">… embeddings pendientes</span>. |
+| <span class="ci-ui">Solicitado por</span> | El nombre para mostrar del usuario, o `–`. |
+| | Un icono ⓘ muestra el resumen de la ejecución y un icono rojo muestra su error. <span class="ci-ui">Cancelar ejecución</span> aparece para las ejecuciones en cola y en curso. |
+
+### Estados de las ejecuciones {#run-statuses}
+
+| Estado | Significado |
+|---|---|
+| <span class="ci-ui">En cola</span> | Esperando a que haya una plaza libre. De forma predeterminada, hay dos ejecuciones de proyectos distintos activas a la vez, tanto con SQLite como con PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, véase la [referencia de configuración](../administration/configuration-reference)). Al cancelar una ejecución en cola, esta termina de inmediato con el resumen «Cancelado antes de comenzar.». |
+| <span class="ci-ui">En ejecución</span> | Activa; véase [Indexando ahora](#indexing-now). |
+| <span class="ci-ui">Correcto</span> | Finalizada sin errores. |
+| <span class="ci-ui">Completado con errores</span> | Finalizada, pero se han producido errores en algunos archivos o pasos. El índice se puede utilizar; los archivos con errores se enumeran en el diagnóstico y en el registro de ejecución. |
+| <span class="ci-ui">Error</span> | La ejecución se detuvo por un error (que se muestra como <span class="ci-ui">Error de ejecución</span> en la página de la ejecución). |
+| <span class="ci-ui">Cancelado</span> | Detenida por un usuario. |
+| <span class="ci-ui">Interrumpido</span> | ContextIndex se detuvo o se reinició durante la ejecución («Interrumpido por un reinicio de la aplicación.»). Las ejecuciones en cola se vuelven a iniciar tras un reinicio. |
+
+### Desencadenadores {#triggers}
+
+| Desencadenante | Iniciado por |
+|---|---|
+| <span class="ci-ui">Manual</span> | Un usuario en la interfaz web (Indexar ahora, Reconstrucción completa, un nuevo proyecto, un cambio del modelo de embeddings). |
+| <span class="ci-ui">Programación</span> | La programación de indexación del proyecto. |
+| <span class="ci-ui">Cambio de archivo</span> | El supervisor de archivos de un proyecto que indexa cuando hay cambios. |
+| <span class="ci-ui">Inicio</span> | ContextIndex al iniciarse, para los proyectos que no se indexan manualmente, cuando *Indexar al iniciar* está activado en la [configuración](../administration/settings). *Solicitado por* es `system`. |
+| <span class="ci-ui">API</span> | La [API HTTP](../http-api/index.md). |
+| <span class="ci-ui">CLI</span> | La [línea de comandos](../cli/index-command). |
+| <span class="ci-ui">Cambio de configuración</span> | Un cambio en la configuración del proyecto que requiere una nueva ejecución. |
+| <span class="ci-ui">Cambio de base de datos</span> | El traslado del proyecto a otra base de datos (migración del almacenamiento), que lo indexa en la nueva base de datos. |
+
+El modo de indexación de un proyecto (manual, programada, al cambiar los archivos) se establece en la [página del proyecto](./projects).
+
+## Diagnóstico de indexación {#indexing-diagnostics}
+
+<Screenshot
+  name="indexing/diagnostics"
+  alt="El diagnóstico de una ejecución de eShop: los filtros de proyecto y gravedad, la etiqueta del filtro de ejecución y la tabla"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'run'},
+    {n: 3, region: 'table'},
+  ]}
+/>
+
+1. <span class="ci-ui">Proyecto</span> (<span class="ci-ui">Todos los proyectos</span> o uno) y <span class="ci-ui">Gravedad
+   mínima</span>: <span class="ci-ui">Información</span>, <span class="ci-ui">Advertencia</span> (valor predeterminado) o <span class="ci-ui">Error</span>.
+2. El filtro de ejecución: <span class="ci-ui">Ejecución …</span> con los ocho primeros caracteres del identificador de la ejecución, establecido mediante
+   <span class="ci-ui">Diagnóstico</span> en el historial de ejecuciones; × lo quita. Al seleccionar una ejecución, también se reduce la gravedad mínima a
+   <span class="ci-ui">Información</span>, para que se muestre todo el diagnóstico de la ejecución. Sin una ejecución seleccionada: <span class="ci-ui">Seleccione una ejecución arriba para
+   mostrar solo su diagnóstico.</span>
+3. Las entradas de diagnóstico, con las más recientes primero, 25 por página: <span class="ci-ui">Hora</span>, <span class="ci-ui">Gravedad</span>,
+   <span class="ci-ui">Proyecto</span>, <span class="ci-ui">Fase</span> (con el componente, por ejemplo, un analizador),
+   <span class="ci-ui">Ruta</span> (relativa a la carpeta de origen, con la línea cuando se conoce) y <span class="ci-ui">Mensaje</span>
+   (con <span class="ci-ui">… intentos</span> cuando el mismo problema se ha registrado varias veces). Debajo: <span class="ci-ui">…
+   entradas</span>.
+
+En la captura de pantalla, la ejecución de eShop omitió archivos generados (instantáneas del modelo de Entity Framework, código gRPC); esto se registra como
+*Información*. Cuando no hay coincidencias: <span class="ci-ui">Ninguna entrada de diagnóstico coincide con los filtros.</span>
+
+Las fases son `scan` (enumeración de las carpetas), `read`, `parse`/`analyze`, `store`, `corpus`, `link`, `embed` y `plugin`.
+
+## La página de la ejecución {#the-run-page}
+
+<span class="ci-ui">Registro</span> en el historial de ejecuciones abre la página de una ejecución (dirección `/indexing/runs/<run id>`). La ruta de navegación muestra
+<span class="ci-ui">Ejecución …</span> bajo el proyecto.
+
+<Screenshot
+  name="indexing/run"
+  alt="La página de una reconstrucción completa finalizada de OpenIddict: encabezado, cifras principales, tiempos por fase, resultados y filtros del registro"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'metrics'},
+    {n: 3, region: 'timings'},
+    {n: 4, region: 'results'},
+    {n: 5, region: 'log'},
+  ]}
+/>
+
+1. El encabezado <span class="ci-ui">Ejecución de indexación · …</span>: estado, identificador abreviado de la ejecución (el identificador completo aparece en la información emergente), desencadenante,
+   <span class="ci-ui">Reconstrucción completa</span> o <span class="ci-ui">Incremental</span>, y <span class="ci-ui">en cola … por …</span>.
+   Los botones: <span class="ci-ui">Estadísticas y calidad</span> (las estadísticas del proyecto), <span class="ci-ui">Cancelar ejecución</span>
+   (en cola o en curso) y <span class="ci-ui">Reintentar archivos con errores</span> (véase [más abajo](#retry-failed-files)).
+2. Las cifras principales:
+   - <span class="ci-ui">Duración</span>, con <span class="ci-ui">Espera en cola …</span>;
+   - <span class="ci-ui">Archivos</span>, con el desglose de archivos añadidos, modificados, eliminados, renombrados, sin cambios y omitidos;
+   - <span class="ci-ui">Error</span>, con <span class="ci-ui">… archivos distintos con errores</span>;
+   - <span class="ci-ui">Con embeddings</span>, con <span class="ci-ui">… embeddings pendientes</span>;
+   - <span class="ci-ui">Rendimiento</span>: <span class="ci-ui">… archivos/s</span> y <span class="ci-ui">… embeddings/s</span>;
+   - <span class="ci-ui">CPU y memoria</span>: el uso de CPU del proceso durante la ejecución, con <span class="ci-ui">máximo … · lectura
+     …</span> (máximo de memoria, bytes leídos de los archivos modificados). El tiempo de CPU corresponde a todo el proceso, por lo que se incluye el trabajo simultáneo (búsquedas,
+     chats).
+3. <span class="ci-ui">Tiempos por fase (ms)</span>: <span class="ci-ui">Tiempo empleado en cada fase de la canalización.</span> —
+   <span class="ci-ui">Examen</span>, <span class="ci-ui">Lectura</span>, <span class="ci-ui">Análisis sintáctico y semántico</span>,
+   <span class="ci-ui">Almacenamiento</span>, <span class="ci-ui">Análisis del corpus</span>, <span class="ci-ui">Vinculando</span> y
+   <span class="ci-ui">Generando embeddings</span>. Los tiempos de lectura, análisis sintáctico y almacenamiento se suman para todos los archivos. <span class="ci-ui">No hay tiempos</span>:
+   <span class="ci-ui">La ejecución se registró antes de que se midieran los tiempos por fase, o aún no ha finalizado.</span>
+4. <span class="ci-ui">Resultados</span>: <span class="ci-ui">Entidades</span>, <span class="ci-ui">Relaciones</span>,
+   <span class="ci-ui">Inicio – fin</span>, <span class="ci-ui">Diagnóstico por nivel</span>, <span class="ci-ui">Diagnóstico por
+   fase</span> y el <span class="ci-ui">Resumen</span> de la ejecución.
+5. El [registro de ejecución](#the-run-log).
+
+Mientras la ejecución está activa, la sección <span class="ci-ui">Indexando ahora</span> de esta página muestra su progreso en directo. Una ejecución con errores muestra
+su error en un recuadro rojo <span class="ci-ui">Error de ejecución</span>.
+
+### El registro de ejecución {#the-run-log}
+
+<Screenshot
+  name="indexing/run-log"
+  alt="El registro de ejecución con sus botones de exportación, los filtros y las primeras entradas"
+  marks={[
+    {n: 1, region: 'export'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'stage'},
+    {n: 4, region: 'file'},
+    {n: 5, region: 'text'},
+    {n: 6, region: 'order'},
+    {n: 7, region: 'entry'},
+  ]}
+/>
+
+<span class="ci-ui">Registro de ejecución</span>: <span class="ci-ui">Registro cronológico: ciclo de vida y tiempos por fase (Depuración), en cola/iniciada/finalizada
+(Información), diagnóstico por archivo (Advertencia/Error).</span>
+
+1. <span class="ci-ui">Exportar JSON</span> y <span class="ci-ui">Exportar CSV</span> descargan el registro con los filtros actuales (como máximo
+   20 000 entradas). Las exportaciones nunca contienen rutas absolutas del servidor.
+2. <span class="ci-ui">Nivel mínimo</span>: <span class="ci-ui">Depuración</span> (todo, el valor predeterminado), <span class="ci-ui">Información</span>,
+   <span class="ci-ui">Advertencia</span> o <span class="ci-ui">Error</span>.
+3. <span class="ci-ui">Fase</span>: <span class="ci-ui">Todas las fases</span>, `run`, `scan`, `read`, `parse`, `analyze`, `store`,
+   `corpus`, `link`, `embed`, `plugin` y cualquier otra fase que haya registrado la ejecución.
+4. <span class="ci-ui">La ruta del archivo contiene</span>.
+5. <span class="ci-ui">Buscar texto</span> (<span class="ci-ui">Mensaje o ruta</span>).
+6. <span class="ci-ui">Orden</span>: <span class="ci-ui">Más antiguas primero</span> o <span class="ci-ui">Más recientes primero</span>.
+7. Una entrada: <span class="ci-ui">Hora</span> (con precisión de milisegundos), <span class="ci-ui">Nivel</span>, <span class="ci-ui">Fase</span>,
+   <span class="ci-ui">Ruta</span> y <span class="ci-ui">Mensaje</span>.
+
+Los filtros de archivo y texto se aplican con <span class="ci-ui">Aplicar filtros</span>; los demás, de inmediato. El registro muestra 100 entradas por página;
+debajo aparece: <span class="ci-ui">… entradas</span>. Para los usuarios que pueden leer el proyecto pero no administrarlo, se ocultan las rutas absolutas:
+<span class="ci-ui">Las rutas del servidor están ocultas porque no puede administrar este proyecto.</span>
+
+### Reintentar archivos con errores {#retry-failed-files}
+
+<span class="ci-ui">Reintentar archivos con errores</span> aparece en una ejecución finalizada con archivos con errores, para los usuarios que pueden administrar el proyecto.
+Pregunta <span class="ci-ui">¿Poner en cola una ejecución incremental para este proyecto? Se reintentan los archivos que no se pudieron leer o almacenar (… con errores en esta ejecución);
+los archivos con errores del analizador solo se vuelven a analizar cuando cambian o con una reconstrucción completa.</span> y después muestra
+<span class="ci-ui">Reintento en cola</span>: <span class="ci-ui">Se reintentan … archivos que no se pudieron leer o almacenar; … archivos tuvieron
+errores del analizador.</span> con el enlace <span class="ci-ui">Abrir la ejecución en cola</span>.
+
+## Mensajes {#messages}
+
+| Mensaje | Causa | Solución |
+|---|---|---|
+| <span class="ci-msg">No puede administrar este proyecto.</span> | Indexar ahora, cancelar o reintentar en un proyecto que solo puede leer. | Póngase en contacto con un responsable del proyecto o un administrador. |
+| <span class="ci-msg">La ejecución ya no está en curso ni en cola.</span> | La ejecución terminó antes de que llegara la cancelación. | No es necesario hacer nada. |
+| <span class="ci-ui">Ejecución no encontrada</span> — <span class="ci-ui">La ejecución no existe (ya) o pertenece a un proyecto que usted no puede leer.</span> | Un enlace antiguo (la ejecución se eliminó con su historial) o un proyecto al que no tiene acceso. | <span class="ci-ui">Trabajos de indexación</span> vuelve a la lista. |
+| <span class="ci-msg">No se pudo cargar la ejecución.</span> | No se pudo leer la base de datos. | Vuelva a intentarlo; compruebe el registro del servidor. |
+| *El proyecto no tiene carpetas de origen habilitadas.* (advertencia, fase `scan`) | Todas las carpetas del proyecto están deshabilitadas o se han quitado. | Añada o habilite una carpeta en la página del proyecto. |
+| *Omitido: el proyecto mezcla worktrees o ramas de un mismo repositorio Git, lo que este servidor bloquea.* (error de ejecución) | Dos carpetas del proyecto son worktrees o ramas distintos de un mismo repositorio. | Conserve una de ellas o colóquelas en proyectos separados. |
+
+Más causas y soluciones: [Problemas de indexación](../troubleshooting/indexing-problems).
+
+## Historial y retención {#history-and-retention}
+
+Las ejecuciones y su diagnóstico se conservan durante 365 días de forma predeterminada (*Retención de ejecuciones de indexación* en la
+[configuración de supervisión](../administration/monitoring), de 7 a 3650 días). Al eliminar un proyecto, se eliminan sus ejecuciones.
+
+## Casos de uso {#use-cases}
+
+- **¿Está mi cambio en el índice?** Busque la ejecución más reciente del proyecto en el historial; si su estado es *Correcto* y su hora de *En cola* es
+  posterior a su commit, el cambio está indexado.
+- **¿Por qué falta un archivo?** Introduzca parte de su ruta en <span class="ci-ui">La ruta del archivo contiene</span>, aplique el filtro y abra el registro de la ejecución:
+  la entrada indica si el archivo se omitió (por ejemplo, por ser código generado) o si se produjo un error.
+- **Una ejecución es lenta.** Abra la página de la ejecución: los tiempos por fase muestran si el tiempo se emplea en la lectura, el análisis o la generación de embeddings. La generación de embeddings
+  ocupa la mayor parte del tiempo tras un cambio de modelo de embeddings; un modelo más rápido o una GPU ayudan (véase [Modelos y embeddings](./models-and-embeddings)).
+- **Un informe para una incidencia.** Filtre el historial por el estado <span class="ci-ui">Error</span> y exporte el registro de ejecución como CSV.
+
+## Páginas relacionadas {#related-pages}
+
+- [Proyectos](./projects): carpetas, modo de indexación, reconstrucción completa.
+- [Modelos y embeddings](./models-and-embeddings): el modelo de embeddings y la regeneración de embeddings.
+- [Informes](./reports): estadísticas de indexación durante un periodo.
+- [Problemas de indexación](../troubleshooting/indexing-problems).

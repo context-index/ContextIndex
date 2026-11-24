@@ -1,0 +1,976 @@
+---
+title: Modelos de IA locales
+description: Cargue, supervise y ajuste los modelos de chat locales. La sección de estado, el panel de GPU, cada parte de la tarjeta de un modelo, la configuración de cada modelo y los eventos de los modelos.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Modelos de IA locales** es donde un administrador gestiona los modelos de lenguaje del [Chat de IA](./ai-chat) en este servidor. Los modelos se ejecutan
+dentro de ContextIndex con llama.cpp, en la CPU o en una GPU mediante Vulkan. Nada sale del equipo y no se descarga ni
+se carga nada sin que usted lo solicite.
+
+Abra esta página en la barra lateral, en **IA → Modelos de IA locales** (dirección `/admin/ai-models`). Solo los administradores pueden verla.
+
+En <span class="ci-ui" data-key="AiRtFilterLoaded">Cargados</span> se muestran el estado de ejecución, los detalles de la GPU y las fichas de los modelos. En <span class="ci-ui" data-key="AiInstalled">Instalado</span> puede gestionar los archivos locales y en <span class="ci-ui" data-key="AiModelsTabFind">Buscar modelos</span> puede consultar el catálogo o buscar en Hugging Face. Abra <span class="ci-ui" data-key="AiSettings">Configuración</span> para ver los límites de ejecución, los tokens de acceso, los consentimientos y la instalación sin conexión.
+
+:::info[Qué es un modelo «cargado»]
+
+Un modelo descargado es un archivo en disco (un archivo GGUF). Para responder, debe estar **cargado**: debe leerse y transferirse a la memoria y a la GPU cuando se
+utilice una. La carga tarda entre unos segundos y un minuto; un modelo cargado responde de inmediato. Los modelos cargados consumen memoria incluso cuando nadie pregunta nada, por lo
+que ContextIndex puede **descargar de la memoria los modelos inactivos** para ahorrar memoria y energía (ahorro de energía), y volver a cargarlos cuando sea necesario.
+
+:::
+
+## La sección de estado {#the-status-section}
+
+<Screenshot
+  name="ai-models/status"
+  alt="La sección de estado: el interruptor, los datos, el panel de GPU y los modelos cargados con sus tarjetas"
+  marks={[
+    {n: 1, region: 'enable'},
+    {n: 2, region: 'facts'},
+    {n: 3, region: 'gpu'},
+    {n: 4, region: 'panel'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiEnableChat">Habilitar el chat de IA</span>: el interruptor principal.
+2. Los datos: modelo predeterminado, entorno de ejecución nativo, memoria y procesadores.
+3. El [panel de GPU (Vulkan)](#the-gpu-vulkan-panel).
+4. <span class="ci-ui" data-key="AiRtLoadedModels">Modelos cargados</span>: los [indicadores de resumen](#summary-tiles) y una [tarjeta por modelo](#anatomy-of-a-model-card).
+   Se actualiza cada 2 segundos mientras la pestaña del navegador está visible, y de inmediato cuando un modelo cambia de estado.
+
+La sección se titula <span class="ci-ui" data-key="AiStatus">Estado</span>, con la nota <span class="ci-ui" data-key="AiStatusHint">El chat está desactivado hasta que lo habilite. Mientras
+está desactivado, no se carga ningún modelo ni entorno de ejecución nativo; MCP y la búsqueda no se ven afectados.</span>
+
+### Habilitar el chat de IA {#enable-the-ai-chat}
+
+| Elemento | Qué hace |
+|---|---|
+| <span class="ci-ui" data-key="AiEnableChat">Habilitar el chat de IA</span> | Activa el chat de IA para todos: <span class="ci-ui" data-key="AiEnableChatHint">Los usuarios que hayan iniciado sesión podrán hacer preguntas sobre los proyectos que pueden leer.</span> Está desactivado de forma predeterminada. Al desactivarlo, se descargan de la memoria todos los modelos (cada uno cuando termina sus respuestas en curso). |
+
+El interruptor está deshabilitado y una nota indica <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">El chat de IA está deshabilitado por la configuración del servidor
+(ContextIndex:Chat:Allowed=false).</span> cuando la configuración del servidor prohíbe el chat. Solo se puede cambiar desde la configuración.
+
+### Los datos {#the-facts}
+
+| Dato | Qué muestra |
+|---|---|
+| <span class="ci-ui" data-key="AiDefaultModel">Modelo predeterminado</span> | El modelo que utiliza el chat cuando nadie elige otro, por ejemplo `local:granite-3.3-2b-instruct-q4km`, con su estado. <span class="ci-ui" data-key="AiNoneSelected">Ninguno seleccionado</span> hasta que configure uno. |
+| <span class="ci-ui" data-key="AiNativeRuntime">Entorno de ejecución nativo</span> | La versión de llama.cpp en uso, por ejemplo `llama.cpp Vulkan` o `llama.cpp CPU (AVX512)`. <span class="ci-ui" data-key="AiNativeNotLoaded">no cargado</span> antes de que se cargue el primer modelo. |
+| <span class="ci-ui" data-key="AiMemory">Memoria y CPU</span> | <span class="ci-ui">… disponibles, … procesadores lógicos</span>: la memoria que puede utilizar este proceso (la memoria física o el límite del contenedor) y el número de procesadores lógicos. |
+
+### Los botones {#the-buttons}
+
+| Botón | Cuándo se muestra | Qué hace |
+|---|---|---|
+| <span class="ci-ui" data-key="AiLoadDefault">Cargar modelo predeterminado</span> | Cuando hay un modelo predeterminado configurado y no está cargado | Lo carga en ese momento. Está deshabilitado mientras el chat está desactivado. Después: <span class="ci-ui">… está cargado.</span> |
+| <span class="ci-ui" data-key="AiRtEjectAll">Expulsar todos</span> | Cuando hay más de un modelo cargado | Descarga de la memoria todos los modelos, cada uno cuando termina sus respuestas en curso. |
+| <span class="ci-ui" data-key="Refresh">Actualizar</span> | Siempre | Vuelve a leer el panel de GPU y los datos. No se actualizan automáticamente, a diferencia de las tarjetas. |
+
+## El panel de GPU (Vulkan) {#the-gpu-vulkan-panel}
+
+<Screenshot
+  name="ai-models/gpu-panel"
+  alt="El panel de GPU: backend, dispositivo, capas en la GPU, memoria de vídeo, hilos de CPU, autoprueba y GPU detectadas"
+  marks={[
+    {n: 1, region: 'backend'},
+    {n: 2, region: 'device'},
+    {n: 3, region: 'layers'},
+    {n: 4, region: 'vram'},
+    {n: 5, region: 'threads'},
+    {n: 6, region: 'selftest'},
+    {n: 7, region: 'devices'},
+  ]}
+/>
+
+1. **Backend**: <span class="ci-ui" data-key="AiGpuBackendGpu">GPU (Vulkan)</span> o <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span>, seguido de
+   <span class="ci-ui" data-key="AiGpuEffective">en uso por el modelo cargado</span> (el último modelo cargado) o <span class="ci-ui" data-key="AiGpuPlanned">previsto para la próxima
+   carga</span> (todavía no hay nada cargado: lo que utilizaría la próxima carga del modelo predeterminado). El botón **ⓘ** explica
+   <span class="ci-ui" data-key="AiGpuPlatformInfo">¿Qué sistemas tienen aceleración por GPU?</span>: <span class="ci-ui" data-key="AiGpuPlatformSupport">La aceleración por GPU (Vulkan) funciona en Windows
+   y Linux en equipos x64 con un controlador gráfico actual. En macOS, en dispositivos ARM y en la imagen de contenedor, los modelos se ejecutan en la CPU.</span>
+2. <span class="ci-ui" data-key="AiGpuDeviceLabel">Dispositivo</span>: el nombre completo de la GPU y su tipo (dedicada, integrada (memoria compartida), virtual, renderizador por
+   software).
+3. <span class="ci-ui" data-key="AiGpuLayersLabel">Capas en la GPU</span>: cuántas capas del modelo se ejecutan en la GPU, por ejemplo `41 of 41`. El resto se ejecuta en
+   la CPU. La máxima velocidad se consigue con todas las capas en la GPU.
+4. <span class="ci-ui" data-key="AiGpuVram">Memoria de vídeo</span>: después de la carga, <span class="ci-ui">… en uso · … libres de …</span> (medido); antes,
+   <span class="ci-ui">≈ … necesarios · … libres</span> (estimado).
+5. <span class="ci-ui" data-key="AiGpuThreads">Hilos de CPU</span>: los hilos que utiliza llama.cpp: el valor de *Subprocesos* cuando está configurado; en caso contrario, como máximo 4 si todo el
+   modelo está en la GPU, o la mitad de los procesadores lógicos en los demás casos (aproximadamente los núcleos físicos; todos con 4 o
+   menos; como máximo 32). Debajo del ajuste *Subprocesos* se muestra este número automático para el servidor.
+6. <span class="ci-ui" data-key="AiGpuSelfTest">Autoprueba</span>: <span class="ci-ui">GPU … · CPU … tokens/s</span> y el modelo con el que se realizó la medición (véase
+   más abajo).
+7. <span class="ci-ui">GPU detectadas (n)</span>: todos los dispositivos Vulkan del equipo, con su tipo, versión de Vulkan, memoria, memoria libre y
+   si se pueden utilizar.
+
+### La autoprueba {#the-self-test}
+
+La primera vez que se carga un modelo en una GPU, ContextIndex mide si la GPU aporta una mejora real: hace que el modelo escriba una
+respuesta breve (32 tokens) a una pregunta fija una vez en la GPU y otra en la CPU. La GPU solo se utiliza si alcanza al menos el 90 % de la
+velocidad de la CPU. El resultado se guarda para cada combinación de GPU, versión del controlador y versión de ContextIndex, por lo que la prueba se repite tras una actualización del controlador o
+de la aplicación. Mientras se ejecuta, la fase de carga indica <span class="ci-ui" data-key="ModelLoadPhase_self_test">Probando la GPU (solo en la primera carga)</span>.
+
+### Cuando no se utiliza la GPU {#when-the-gpu-is-not-used}
+
+El panel muestra entonces el motivo, con un detalle técnico debajo:
+
+| Mensaje | Qué hacer |
+|---|---|
+| <span class="ci-msg" data-key="AiGpuReason_off">La aceleración por GPU está desactivada en la configuración.</span> | Establezca *Aceleración por GPU* en Automático en la configuración que aparece más abajo. |
+| <span class="ci-msg" data-key="AiGpuReason_no_backend">Esta plataforma no tiene backend de GPU: solo se aceleran Windows y Linux en x64; macOS, ARM64 y la imagen de contenedor se ejecutan en la CPU.</span> | Es lo previsto en estos sistemas. |
+| <span class="ci-msg" data-key="AiGpuReason_no_loader">No se encontró ningún controlador Vulkan: instale o actualice el controlador de la GPU (incluye Vulkan).</span> | Instale el controlador actualizado del fabricante de la GPU. |
+| <span class="ci-msg" data-key="AiGpuReason_probe_failed">No se pudo inicializar el controlador Vulkan (problema del controlador, sesión de escritorio remoto o una cuenta de servicio sin acceso a la GPU).</span> | Actualice el controlador; ejecute ContextIndex en una sesión normal o con una cuenta que tenga acceso a la GPU. |
+| <span class="ci-msg" data-key="AiGpuReason_probe_timeout">El controlador Vulkan no respondió a tiempo.</span> | Actualice el controlador y, a continuación, seleccione <span class="ci-ui" data-key="AiGpuRetry">Reintentar la GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_no_device">No hay ninguna GPU que llama.cpp pueda usar (ninguna, un renderizador por software o anterior a Vulkan 1.2).</span> | Se requiere una GPU con Vulkan 1.2 o posterior. |
+| <span class="ci-msg" data-key="AiGpuReason_device_missing">No se encontró la GPU elegida; se usa la elección automática.</span> | Seleccione otra GPU en la configuración o en la tarjeta del modelo. |
+| <span class="ci-msg" data-key="AiGpuReason_no_memory">Ni una sola capa cabe en la memoria de vídeo libre.</span> | Cierre otros programas que utilicen la GPU o utilice un modelo más pequeño. |
+| <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU integrada: muy poca memoria del sistema libre (usa la memoria del sistema; el límite es la memoria del sistema libre, no la memoria visible para la GPU).</span> | Libere memoria del sistema o utilice la GPU dedicada. |
+| <span class="ci-msg" data-key="AiGpuReason_few_layers">Menos de la mitad del modelo cabe en la memoria de vídeo libre; eso rara vez es más rápido que la CPU.</span> | Utilice un modelo más pequeño o una cuantización de menor tamaño, o libere memoria de vídeo. |
+| <span class="ci-msg" data-key="AiGpuReason_self_test_failed">La autoprueba de la GPU falló en este dispositivo.</span> / <span class="ci-msg" data-key="AiGpuReason_slower_than_cpu">La GPU fue claramente más lenta que la CPU en la autoprueba.</span> | Actualice el controlador y, a continuación, seleccione <span class="ci-ui" data-key="AiGpuRetry">Reintentar la GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_load_failed">La carga del modelo en la GPU falló (a menudo por poca memoria de vídeo); se ejecuta en la CPU.</span> | Libere memoria de vídeo y, a continuación, seleccione <span class="ci-ui" data-key="AiGpuRetry">Reintentar la GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_device_lost">La GPU falló durante una respuesta (reinicio del controlador o dispositivo retirado); se usa la CPU hasta que lo vuelva a intentar.</span> | Compruebe el controlador y, a continuación, seleccione <span class="ci-ui" data-key="AiGpuRetry">Reintentar la GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_previous_attempt_failed">Un paso anterior de la GPU no terminó (el proceso finalizó durante él). La GPU sigue desactivada hasta que lo vuelva a intentar.</span> | Seleccione <span class="ci-ui" data-key="AiGpuRetry">Reintentar la GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_restart_required">ContextIndex se inició sin una GPU utilizable y ejecuta la versión para CPU de llama.cpp. Reinicie ContextIndex para usar la GPU.</span> | Reinicie ContextIndex. |
+
+<span class="ci-ui" data-key="AiGpuRetry">Reintentar la GPU</span> aparece cuando volver a intentarlo puede ayudar. Borra los fallos y los resultados de las pruebas guardados y
+vuelve a comprobar las GPU; los modelos cargados siguen ejecutándose y utilizan el nuevo plan en su próxima carga. Después:
+<span class="ci-ui" data-key="AiGpuRetried">Se volvió a comprobar la GPU; la próxima carga de un modelo la usará si funciona.</span>
+Más ayuda: [No se utiliza la GPU](../troubleshooting/gpu-not-used).
+
+## Modelos cargados {#loaded-models}
+
+### Indicadores de resumen {#summary-tiles}
+
+<Screenshot
+  name="ai-models/totals"
+  alt="Los indicadores de resumen: respuestas, modelos cargados, memoria para modelos, ahorro de energía y carga del equipo"
+  marks={[
+    {n: 1, region: 'generations'},
+    {n: 2, region: 'loaded'},
+    {n: 3, region: 'memory'},
+    {n: 4, region: 'energy'},
+    {n: 5, region: 'machine'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiRtGenerations">Respuestas (todos los modelos)</span>: las respuestas que se están escribiendo, respecto al límite de *Generaciones simultáneas* (4 de forma predeterminada),
+   y cuántas preguntas están en espera (<span class="ci-ui" data-key="AiRtNoneWaiting">nadie en espera</span> o <span class="ci-ui">… en espera</span>).
+2. <span class="ci-ui" data-key="AiRtLoadedModels">Modelos cargados</span>: los modelos cargados respecto al límite de *Máximo de modelos cargados* (2 de forma predeterminada), y si los modelos
+   se cargan por sí solos: <span class="ci-ui" data-key="AiRtAutoLoadOn">Los modelos se cargan automáticamente cuando hacen falta</span> o <span class="ci-ui" data-key="AiRtAutoLoadOff">La carga automática está
+   desactivada</span>.
+3. <span class="ci-ui" data-key="AiRtMemory">Memoria para modelos</span>: <span class="ci-ui">… reservados de …</span> y <span class="ci-ui">presupuesto de … de
+   memoria</span>. Los modelos cargados reservan su memoria estimada (RAM, no memoria de vídeo) dentro de un presupuesto: de forma predeterminada, el 75 % de la
+   memoria. La barra se vuelve ámbar por encima del 90 %.
+4. <span class="ci-ui" data-key="AiRtEnergy">Ahorro de energía</span>: la regla vigente, por ejemplo <span class="ci-ui">Activado: los modelos inactivos se descargan de memoria tras 30 min;
+   Cada noche (20:00–06:00)</span>, la programación siguiente o activa (<span class="ci-ui">Próxima programación: … el …</span>,
+   <span class="ci-ui">La programación … está activa hasta …</span>) y la zona horaria del servidor, en la que se ejecutan las programaciones. Cuando el ahorro de energía
+   está desactivado: <span class="ci-ui" data-key="AiRtEnergyOff">Desactivado: los modelos siguen cargados hasta que se expulsan</span>. <span class="ci-ui" data-key="Edit">Editar</span> lleva a la
+   configuración.
+5. <span class="ci-ui" data-key="AiRtSystem">Carga del equipo</span>: <span class="ci-ui" data-key="MonProcessCpuChart">CPU de ContextIndex</span>, <span class="ci-ui">CPU del sistema</span> y
+   <span class="ci-ui" data-key="AccelerationDevice">GPU</span> en porcentaje. <span class="ci-ui" data-key="AiRtSystemHint">Totales de este equipo: todos los modelos se ejecutan en el proceso de ContextIndex, por lo que
+   la CPU y la GPU no se pueden atribuir a un solo modelo.</span> El valor de CPU es el mismo que aparece en el monitor del propio sistema operativo.
+
+Cuando ningún modelo tiene tarjeta, el panel indica <span class="ci-ui" data-key="AiRtEmptyAuto">No hay ningún modelo cargado. Un modelo se carga automáticamente para la primera pregunta
+que lo necesita.</span> (o, con la carga automática desactivada, <span class="ci-ui" data-key="AiRtEmptyManual">No hay ningún modelo cargado. La carga automática está desactivada: cargue un modelo
+aquí o en el catálogo.</span>).
+
+Un modelo tiene una tarjeta mientras está cargado, cargándose, descargándose de la memoria o en estado de fallo, mientras se procesan preguntas para él o hay preguntas en espera, y durante las 24 horas posteriores a su
+última actividad (sus eventos recientes siguen visibles). Las tarjetas se ordenan por estado: primero los modelos que están respondiendo, después los cargados, los que se están cargando, los que se están descargando de la memoria, los que han fallado y
+los no cargados.
+
+## Anatomía de una tarjeta de modelo {#anatomy-of-a-model-card}
+
+<Screenshot
+  name="ai-models/card-idle"
+  alt="Una tarjeta de modelo: nombre, indicador de estado, distintivo Predeterminado, dispositivo, plazas, mediciones, ahorro de energía, instancias, eventos recientes y botones"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'chip'},
+    {n: 3, region: 'default'},
+    {n: 4, region: 'device-select'},
+    {n: 5, region: 'activity'},
+    {n: 6, region: 'chats'},
+    {n: 7, region: 'speed'},
+    {n: 8, region: 'uptime'},
+    {n: 9, region: 'per-chat'},
+    {n: 10, region: 'device'},
+    {n: 11, region: 'memory'},
+    {n: 12, region: 'unload'},
+    {n: 13, region: 'energy-rule'},
+    {n: 14, region: 'instances'},
+    {n: 15, region: 'events'},
+    {n: 16, region: 'actions'},
+  ]}
+/>
+
+1. **Nombre y referencia**: el nombre del modelo y su referencia (`local:<id>`), el identificador que se utiliza en la configuración, los registros y la API.
+2. **Indicador de estado**: qué está haciendo el modelo. Consulte [Estados](#states).
+3. **Distintivos**: <span class="ci-ui" data-key="AiIsDefault">Predeterminado</span> para el modelo predeterminado. Más distintivos: consulte [Distintivos](#badges).
+4. <span class="ci-ui" data-key="AiGpuDeviceLabel">Dispositivo</span>: dónde se ejecuta este modelo. Consulte [Dispositivo](#device).
+5. **Actividad**: un cuadrado por chat paralelo; los cuadrados rellenos son respuestas que se están escribiendo y `+n` indica las preguntas en espera. Mientras el modelo
+   se carga, el [progreso de carga](#loading-progress-and-phases) sustituye a los cuadrados.
+6. <span class="ci-ui" data-key="AiRtChats">Chats</span>: <span class="ci-ui">… de … en curso · … en espera</span>. El segundo número es la capacidad del modelo
+   (chats paralelos × instancias).
+7. <span class="ci-ui" data-key="AiRtSpeed">Tokens por segundo</span>: <span class="ci-ui">ahora … · último …</span>. *Ahora* es la velocidad de escritura de las respuestas en
+   curso, sumadas; *última* es la velocidad de la última respuesta finalizada. No se cuenta el tiempo anterior a la primera palabra (lectura de la pregunta y
+   de las fuentes). `–` cuando se desconoce.
+8. <span class="ci-ui" data-key="AiRtUptime">Cargado desde hace</span>: cuánto tiempo lleva cargado el modelo, e <span class="ci-ui">inactivo …</span>: cuánto tiempo ha pasado desde su
+   última respuesta.
+9. <span class="ci-ui" data-key="AiRtPerChat">Por chat paralelo</span>: <span class="ci-ui">≈ … con … tokens</span>: la memoria que necesitaría un chat paralelo más
+   con la longitud de contexto del modelo (su propia caché para el contexto, más unos 300 MB de búferes).
+10. <span class="ci-ui" data-key="AiGpuDeviceLabel">Dispositivo</span> (medido): la GPU y las capas que contiene (<span class="ci-ui">41/41 capas</span>), o
+    <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span>; <span class="ci-ui" data-key="AiPlPinnedShort">fijado</span> cuando el modelo tiene su propio ajuste de dispositivo. Un icono de advertencia
+    significa que el modelo ha pasado a usar la CPU; su descripción emergente indica el motivo.
+11. <span class="ci-ui" data-key="AiRtRamVram">Memoria</span>: <span class="ci-ui">RAM ≈ …</span> y <span class="ci-ui">VRAM … (medida)</span> o
+    <span class="ci-ui">VRAM ≈ …</span> (estimada).
+12. <span class="ci-ui" data-key="AiRtEnergy">Ahorro de energía</span>: la cuenta atrás hasta la descarga automática de memoria. Consulte [Cuenta atrás del ahorro de energía](#energy-saving-countdown).
+13. <span class="ci-ui" data-key="AiRtEnergyRuleLabel">Ahorro de energía de este modelo</span>: la regla que se aplica a este modelo y
+    <span class="ci-ui" data-key="AiRtEnergyModelEdit">Cambiar para este modelo</span>, que abre la [configuración de este modelo](#settings-of-one-model).
+14. <span class="ci-ui">Instancias (1)</span>: las copias del modelo en ejecución. Consulte [Instancias](#instances).
+15. <span class="ci-ui">Eventos recientes (n)</span>: los últimos cinco eventos, del más reciente al más antiguo, y el enlace
+    <span class="ci-ui" data-key="AiRtAllEvents">Todos los eventos de este modelo</span>. Consulte [Eventos de los modelos](#model-events).
+16. **Botones**: expulsar, recargar o cargar, establecer como predeterminado. Consulte [Botones](#buttons).
+
+### Uso en directo {#live-usage}
+
+Cada tarjeta también tiene una **sección en directo**: <span class="ci-ui" data-key="LuAnswering">Respondiendo chats</span> (con animación) mientras se transmite una respuesta,
+<span class="ci-ui" data-key="LuReady">Cargado, inactivo</span> o <span class="ci-ui" data-key="LuIdle">Inactivo</span>; <span class="ci-ui" data-key="EmbSpeedColDevice">Se ejecuta en</span> con el nombre del fabricante de la GPU
+(o la CPU, o el servidor propio del modelo); la <span class="ci-ui" data-key="LuGpuLoad">Carga de la GPU</span> y la memoria de **esa** GPU según el
+[monitor del sistema](./system-monitor) (o <span class="ci-ui" data-key="LuNotAvailable">No disponible en este sistema</span> si el sistema no proporciona estos datos); la
+<span class="ci-ui" data-key="LuProcessCpu">CPU (proceso)</span> del proceso; y la estimación de memoria del modelo junto al conjunto de trabajo del proceso. Las filas son las
+mismas que en las tarjetas de los modelos de embeddings: [Uso en directo](./models-and-embeddings#live-usage).
+
+La imagen de [Respuestas](#answering-running-and-waiting-chats) muestra una tarjeta mientras responde, con su sección en directo.
+
+### Estados {#states}
+
+| Indicador | Significado |
+|---|---|
+| <span class="ci-ui" data-key="AiStateGenerating">Respondiendo</span> | Escribiendo al menos una respuesta. El indicador añade <span class="ci-ui">ocupado: … chats</span> y <span class="ci-ui">… en espera</span>. |
+| <span class="ci-ui" data-key="AiStateLoading">Cargando</span> | Se está cargando; la barra de progreso muestra la fase. |
+| <span class="ci-ui" data-key="AiStateReady">Cargado</span> | Listo. <span class="ci-ui">Cargado · inactivo</span> cuando nadie lo utiliza. |
+| <span class="ci-ui" data-key="AiStateUnloading">Descargando de memoria</span> | Se está descargando de memoria, posiblemente después de que terminen sus respuestas en curso. |
+| <span class="ci-ui" data-key="AiStateFailed">Error al cargar</span> | La última carga falló; la tarjeta muestra el error. |
+| <span class="ci-ui" data-key="AiStateExternal">Endpoint externo</span> | Un modelo servido por Ollama o un servidor compatible con OpenAI; se muestra mientras hay preguntas en curso o en espera. |
+| <span class="ci-ui" data-key="AiStateNotLoaded">No cargado</span> | Instalado, fuera de la memoria. |
+
+La descripción emergente del indicador lo resume: <span class="ci-ui">Cargado: 0 de 2 chats paralelos en curso, 0 en espera</span>. El estado siempre
+se indica con texto, nunca solo mediante el color.
+
+### Distintivos {#badges}
+
+| Distintivo | Significado |
+|---|---|
+| <span class="ci-ui" data-key="AiIsDefault">Predeterminado</span> | El modelo predeterminado del chat. |
+| <span class="ci-ui">Fijado: …</span> | El modelo tiene su propio dispositivo: <span class="ci-ui" data-key="AiPlPinnedCpu">Fijado: CPU</span> o <span class="ci-ui">Fijado: Radeon 890M</span>. <span class="ci-ui" data-key="AiPlPinnedHint">Este modelo tiene su propio ajuste de dispositivo.</span> Una GPU fijada se reconoce por su identidad, no por su posición, por lo que la asignación se conserva tras las actualizaciones del controlador. |
+| <span class="ci-ui">Se descarga de memoria tras … respuestas en curso</span> | Alguien expulsó el modelo mientras respondía; se descarga de memoria cuando terminan esas respuestas. |
+| <span class="ci-ui" data-key="AiRtReloadPending">Recarga pendiente</span> | <span class="ci-ui" data-key="AiRtReloadPendingHint">Se cargó con otros ajustes (contexto, GPU o chats paralelos) y se vuelve a cargar en cuanto esté inactivo y se use de nuevo.</span> |
+| <span class="ci-ui">Ubicación: …</span> | Un plugin de ubicación decidió dónde se ejecuta el modelo (solo si se utiliza un plugin de este tipo). |
+
+### Dispositivo {#device}
+
+La lista <span class="ci-ui" data-key="AiGpuDeviceLabel">Dispositivo</span> de la tarjeta determina dónde se ejecuta este modelo. Se guarda de inmediato.
+
+| Opción | Significado |
+|---|---|
+| <span class="ci-ui">Automático (sigue la configuración global: …)</span> | El valor predeterminado para todos los modelos: la *GPU predeterminada para los modelos en Automático*; si no, la mejor GPU (primero una GPU dedicada y después la que tenga más memoria libre); si no, la CPU. El texto tras los dos puntos indica cuál. |
+| <span class="ci-ui" data-key="AiPlCpuOnly">Solo CPU</span> | Siempre en la CPU. |
+| Una entrada por GPU | Por ejemplo, <span class="ci-ui">Radeon 890M · integrada (memoria compartida) · 14.8 GB libres</span>. Las GPU que no pueden ejecutar modelos aparecen en la lista, pero no se pueden seleccionar (<span class="ci-ui" data-key="AiDevUnusableSoftware">no utilizable: renderizador por software</span>, <span class="ci-ui">no utilizable: necesita Vulkan 1.2 o posterior (tiene …)</span>). |
+| <span class="ci-ui">… (no detectada)</span> | Una GPU fijada que no está disponible en este momento. El modelo utiliza entonces la ubicación automática hasta que la GPU vuelva a estar disponible. |
+
+<Screenshot
+  name="ai-models/card-pinned"
+  alt="Un segundo modelo fijado a la GPU integrada que se ejecuta en la GPU dedicada, con la advertencia, su dispositivo y la indicación de un chat a la vez"
+  marks={[
+    {n: 1, region: 'pinned'},
+    {n: 2, region: 'pin-fallback'},
+    {n: 3, region: 'device'},
+    {n: 4, region: 'one-slot'},
+  ]}
+/>
+
+Este segundo modelo, de pequeño tamaño, se fijó a la GPU integrada para dejar la GPU dedicada al modelo predeterminado:
+
+1. El distintivo <span class="ci-ui">Fijado: Radeon 890M</span>: el modelo tiene su propio dispositivo.
+2. No se pudo utilizar el dispositivo fijado para esta carga y la tarjeta indica el motivo: <span class="ci-ui">Fijado en Radeon 890M, se ejecuta en
+   RTX 5080</span>, en este caso porque la carga en la GPU integrada falló (<span class="ci-msg">Error al cargar el modelo en la GPU (a menudo
+   por falta de memoria de vídeo)</span>; el controlador de este equipo rechazó el dispositivo). Cuando el planificador ya detecta que no hay suficiente memoria, el
+   motivo es <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU integrada: muy poca memoria del sistema libre (usa la memoria del sistema; el límite es la memoria del sistema libre, no la
+   memoria visible para la GPU).</span> Una GPU integrada puede utilizar la memoria libre del sistema menos una reserva para el sistema
+   operativo (20 % de la memoria, al menos 2 GB). <span class="ci-ui" data-key="AiDevChange">Cambiar el dispositivo</span> abre la configuración del modelo; <span class="ci-ui" data-key="AiRtTechnicalDetails">Detalles
+   técnicos</span> muestra los detalles del planificador en inglés. El modelo conserva el dispositivo fijado y vuelve a utilizarlo en una carga posterior cuando hay suficiente
+   memoria libre.
+3. Su lista de dispositivos, que muestra la GPU fijada.
+4. Un modelo con un chat paralelo: <span class="ci-ui" data-key="AiRtOneSlotHint">Solo 1 chat a la vez: las demás solicitudes, suyas o de otros usuarios, esperan en la
+   cola.</span> <span class="ci-ui" data-key="AiRtIncreaseParallel">Aumentar los chats paralelos</span> abre el ajuste y, a continuación, se muestra el coste de un chat más.
+
+Cuando cambia el dispositivo de un modelo cargado, el cambio espera a un momento adecuado; las respuestas en curso nunca se interrumpen:
+
+| Situación | Mensaje |
+|---|---|
+| No cargado | <span class="ci-ui">… usa … a partir de su próxima carga.</span> |
+| Cargado e inactivo | <span class="ci-ui">… usa … tras una recarga: Recargar lo aplica ahora.</span> La tarjeta ofrece <span class="ci-ui" data-key="AiDevReloadPrompt">Recargue ahora para usar el nuevo dispositivo.</span> con un botón <span class="ci-ui" data-key="AiDevReloadNow">Recargar</span>. |
+| Respondiendo o cargando | <span class="ci-ui">… usa … cuando terminen las respuestas en curso.</span> |
+
+| Error | Solución |
+|---|---|
+| <span class="ci-msg">La GPU «…» no se detecta en este servidor: elija Automático, Solo CPU o una GPU detectada.</span> | La GPU no está disponible (controlador, dispositivo retirado). Seleccione otro dispositivo. |
+| <span class="ci-msg">La GPU «…» no puede ejecutar modelos (…): elija otro dispositivo.</span> | La GPU no es utilizable (consulte el motivo). |
+| <span class="ci-msg">El modelo '…' necesita unos … con … chat(s) paralelo(s) y un contexto de … tokens, pero el presupuesto de memoria para modelos es de …. Reduzca sus chats paralelos o la longitud de contexto.</span> | El modelo con su configuración supera el presupuesto de memoria. |
+
+Si no se puede utilizar un dispositivo fijado, la tarjeta muestra <span class="ci-ui">Fijado en …, se ejecuta en …</span> (o, antes de que el modelo esté
+cargado, <span class="ci-ui">Fijado en …, pero no se puede usar ahora</span>) con el motivo y un botón <span class="ci-ui" data-key="AiDevChange">Cambiar el dispositivo</span>,
+como en la captura de pantalla anterior.
+
+### Carga: progreso y fases {#loading-progress-and-phases}
+
+<Screenshot
+  name="ai-models/card-loading"
+  alt="Una tarjeta de modelo mientras se carga: barra de progreso, porcentaje y fase"
+  marks={[
+    {n: 1, region: 'progress'},
+    {n: 2, region: 'phase'},
+  ]}
+/>
+
+1. El progreso: el logotipo de ContextIndex se va rellenando con el porcentaje y, cuando se conoce, <span class="ci-ui">quedan unos … s</span>. Una vez que el
+   proceso de carga sabe dónde se ubicarán las capas, una fila fina debajo muestra **una celda por capa** del modelo, que se rellena a medida que se cargan los pesos: las capas de la GPU en
+   el color de acento y las de la CPU en violeta y con un patrón rayado (el indicador de preparación del modelo; la fila conserva su altura antes de que se conozca la ubicación, para que la
+   tarjeta no se mueva). Una pregunta que espera a que termine la carga muestra el mismo indicador a tamaño completo con sus pasos en el
+   [chat](./ai-chat#model-warm-up).
+2. La fase:
+
+| Fase | Significado |
+|---|---|
+| <span class="ci-ui" data-key="ModelLoadPhase_queued">Esperando para cargar</span> | Otra carga se ejecuta primero, o se están descargando modelos inactivos de la memoria para hacer sitio. Las cargas se ejecutan una tras otra. |
+| <span class="ci-ui" data-key="ModelLoadPhase_reading">Leyendo el archivo del modelo</span> | Cargando en la memoria (sin GPU). |
+| <span class="ci-ui" data-key="ModelLoadPhase_offloading">Cargando los pesos en la GPU</span> | Cargando con capas en la GPU. |
+| <span class="ci-ui" data-key="ModelLoadPhase_creating_context">Preparando el contexto</span> | Preparando la memoria para las respuestas; se mide la memoria de vídeo. |
+| <span class="ci-ui" data-key="ModelLoadPhase_self_test">Probando la GPU (solo en la primera carga)</span> | La [autoprueba](#the-self-test). |
+| <span class="ci-ui" data-key="AccelerationState_ready">Listo</span> | Cargado; los cuadrados de los chats sustituyen a la barra. |
+
+Cuando llama.cpp no informa del progreso, la barra se estima a partir del tiempo de la última carga o del tamaño del archivo y se marca como
+<span class="ci-ui" data-key="ModelLoadEstimated">estimado</span> (<span class="ci-ui" data-key="ModelLoadEstimatedHint">llama.cpp no informó del progreso: estimado a partir de la última duración de carga o del tamaño
+del archivo.</span>). El progreso nunca retrocede, tampoco cuando una carga en la GPU pasa a utilizar la CPU. Los lectores de pantalla lo anuncian solo al 25, 50, 75 y
+100 %; con *reducir movimiento* activado en el sistema operativo, el progreso sigue actualizándose sin transiciones suavizadas
+([Animaciones y movimiento reducido](./interface#reduced-motion)).
+
+### Respuestas: chats en curso y en espera {#answering-running-and-waiting-chats}
+
+<Screenshot
+  name="ai-models/card-generating"
+  alt="El modelo predeterminado respondiendo a dos preguntas mientras una tercera espera"
+  marks={[
+    {n: 1, region: 'chip'},
+    {n: 2, region: 'activity'},
+    {n: 3, region: 'chats'},
+    {n: 4, region: 'speed'},
+  ]}
+/>
+
+Llegaron tres preguntas a la vez para un modelo con dos chats paralelos:
+
+1. <span class="ci-ui">Respondiendo · ocupado: 2 chats · 1 en espera</span>.
+2. Ambos cuadrados están rellenos y `+1` indica la pregunta en espera.
+3. <span class="ci-ui">2 de 2 en curso · 1 en espera</span>.
+4. La velocidad actual (ambas respuestas juntas) y la de la última respuesta finalizada.
+
+La pregunta en espera empieza en cuanto termina una respuesta. Cada modelo mantiene como máximo el número de preguntas de *Preguntas en espera (cola)* (valor predeterminado:
+8); las preguntas adicionales se rechazan con <span class="ci-msg">El modelo está ocupado: ya hay … pregunta(s) en espera. Inténtelo de nuevo en un
+momento.</span>
+
+### Cuenta atrás del ahorro de energía {#energy-saving-countdown}
+
+La fila <span class="ci-ui" data-key="AiRtEnergy">Ahorro de energía</span> indica cuándo se descarga el modelo de memoria por sí solo:
+
+| Texto | Significado |
+|---|---|
+| <span class="ci-ui">Se descarga de memoria en … si sigue inactivo (tras … min)</span> | El modelo está inactivo; la cuenta atrás empieza desde su última respuesta. Cualquier pregunta la reinicia. |
+| <span class="ci-ui">Se descarga de memoria tras … min de inactividad</span> | El modelo está ocupado; la cuenta atrás empieza cuando vuelve a estar inactivo. |
+| <span class="ci-ui" data-key="AiRtNeverUnload">Nunca se descarga de memoria automáticamente</span> | El modelo tiene activado *No descargar nunca de memoria*. |
+| <span class="ci-ui" data-key="AiRtUnloadManual">Solo al expulsarlo</span> | No se aplica ningún tiempo de inactividad (ahorro de energía desactivado y sin tiempo de inactividad propio). |
+| <span class="ci-ui" data-key="AiRtUnloadSchedulesOnly">Solo por las programaciones</span> | Solo las programaciones de ahorro de energía lo descargan de memoria. |
+
+La descarga de memoria se produce en la siguiente comprobación, que se ejecuta cada 30 segundos, por lo que puede tardar hasta medio minuto desde que la cuenta atrás llega a cero.
+La cuenta atrás no incluye las programaciones: dentro del intervalo horario de una programación, los modelos inactivos se descargan de memoria una vez transcurrido el
+tiempo de *Inactivo al menos* de esa programación.
+
+La fila <span class="ci-ui" data-key="AiRtEnergyRuleLabel">Ahorro de energía de este modelo</span> indica la regla:
+<span class="ci-ui">Usa el valor predeterminado: se descarga de memoria tras 30 min sin uso y en las programaciones</span>, <span class="ci-ui">Tiempo propio: se descarga de memoria tras … min sin uso</span>, <span class="ci-ui" data-key="AiRtRuleNever">Nunca se descarga de memoria (ajuste propio)</span> o <span class="ci-ui" data-key="AiRtRuleInheritsOff">Usa el valor predeterminado: el ahorro de
+energía está desactivado y el modelo sigue cargado</span>. El tiempo de inactividad propio de un modelo se aplica incluso cuando el ahorro de energía está desactivado para todos los modelos.
+
+### Instancias {#instances}
+
+<span class="ci-ui">Instancias (1)</span> muestra las copias del modelo en ejecución, con su estado, dispositivo, chats
+(<span class="ci-ui">… de … chats</span>) y velocidad (<span class="ci-ui">… tokens/s</span>). ContextIndex ejecuta una instancia por modelo
+(`#0`). Solo hay varias instancias con un plugin de ubicación que ejecuta réplicas; en ese caso, cada una muestra también su proporción de las preguntas.
+
+### Botones {#buttons}
+
+| Situación | Botones |
+|---|---|
+| Cargando (también mientras espera espacio) | <span class="ci-ui" data-key="AiRtCancelLoad">Cancelar la carga</span> detiene la carga (muestra <span class="ci-ui" data-key="AiRtCancellingLoad">Cancelando…</span> hasta que la carga se ha detenido, normalmente en menos de un segundo), libera la memoria ocupada y deja el modelo sin cargar. Las preguntas que lo esperaban terminan con <span class="ci-msg">Un administrador canceló la carga del modelo «…».</span> También `POST /api/v1/admin/chat/runtime/cancel-load` y `contextindex chat models cancel-load <model>`; auditado como `chat.model-load-cancelled`. |
+| Cargado e inactivo | <span class="ci-ui" data-key="AiRtEject">Expulsar</span> lo descarga de memoria. <span class="ci-ui" data-key="AiDevReloadNow">Recargar</span> vuelve a cargarlo con la configuración actual y un nuevo plan de GPU. |
+| Cargado y respondiendo | <span class="ci-ui" data-key="AiRtEjectWait">Expulsar al terminar</span> (<span class="ci-ui" data-key="AiRtEjectWaitHint">Espera a las respuestas en curso; las preguntas nuevas esperan y vuelven a cargar el modelo si la carga automática lo permite.</span>) y <span class="ci-ui" data-key="AiRtEjectNow">Detener y expulsar</span>. |
+| Expulsión pendiente | Solo <span class="ci-ui" data-key="AiRtEjectNow">Detener y expulsar</span>. |
+| No cargado o con error | <span class="ci-ui" data-key="AiRtLoad">Cargar</span>. |
+| No es el modelo predeterminado | <span class="ci-ui" data-key="AiSetAsDefault">Establecer como predeterminado</span>. |
+
+<span class="ci-ui" data-key="AiRtEjectNow">Detener y expulsar</span> pregunta primero: <span class="ci-ui" data-key="AiRtEjectNowTitle">¿Detener las respuestas en curso?</span> — <span class="ci-ui">… está respondiendo. Sus respuestas en curso se detienen ahora con un mensaje que indica que un administrador descargó el modelo de memoria.</span> Los usuarios ven entonces
+<span class="ci-msg">Un administrador descargó de memoria el modelo '…' durante esta respuesta.</span>
+
+### Advertencias en una tarjeta {#warnings-on-a-card}
+
+| Mensaje | Causa | Solución |
+|---|---|---|
+| <span class="ci-msg">No hay memoria suficiente para cargar el modelo '…': necesita unos …, pero solo quedan libres … del presupuesto de memoria para modelos. Elija otro modelo o inténtelo más tarde.</span> | Los modelos ya cargados utilizan el presupuesto. | Expulse un modelo, aumente el *Presupuesto de memoria para modelos* o active *Descargar de memoria los modelos inactivos para hacer sitio*. |
+| <span class="ci-msg">El modelo '…' no se puede cargar ahora: hay … modelos cargados (el límite) y ninguno está inactivo. Elija otro modelo o inténtelo más tarde.</span> | Se ha alcanzado el *Máximo de modelos cargados*. | Espere, expulse un modelo o aumente el límite. |
+| <span class="ci-ui" data-key="AiRtMakeRoomSuggest">No había espacio para este modelo. Con «Descargar de memoria los modelos inactivos para hacer sitio», los modelos inactivos se descargan de memoria automáticamente para él.</span> | Se rechazó una carga por falta de espacio. | <span class="ci-ui" data-key="AiRtMakeRoomTurnOn">Activarlo</span> lleva al ajuste. |
+| <span class="ci-msg">No se pudo cargar el modelo '…': …</span> | El archivo está dañado, el formato no es compatible o llama.cpp ha fallado. | Verifique el modelo en el catálogo (Verificar), descárguelo de nuevo o consulte el registro del servidor. |
+| <span class="ci-msg">El modelo '…' está generando una respuesta; inténtelo de nuevo cuando termine.</span> | Se ha pulsado <span class="ci-ui" data-key="AiDevReloadNow">Recargar</span> mientras responde. | Espere o utilice <span class="ci-ui" data-key="AiRtEjectWait">Expulsar al terminar</span>. |
+
+## Configuración de un modelo {#settings-of-one-model}
+
+<span class="ci-ui" data-key="AiRtEnergyModelEdit">Cambiar para este modelo</span>, <span class="ci-ui" data-key="AiRtIncreaseParallel">Aumentar los chats paralelos</span> y <span class="ci-ui" data-key="AiDevChange">Cambiar el
+dispositivo</span> en una tarjeta, y *Editar* en la lista *Por modelo* de la configuración, abren el cuadro de diálogo <span class="ci-ui">Ajustes de
+…</span>: <span class="ci-ui" data-key="AiRtModelEditHint">Estos valores solo se aplican a este modelo; los campos vacíos usan los valores predeterminados de todos los modelos.</span>
+
+<Screenshot
+  name="ai-models/model-editor"
+  alt="El cuadro de diálogo de configuración de un modelo: coste, chats paralelos, carga automática, tiempo de inactividad propio, no descargar nunca, programaciones y dispositivo"
+  marks={[
+    {n: 1, region: 'cost'},
+    {n: 2, region: 'parallel'},
+    {n: 3, region: 'auto-load'},
+    {n: 4, region: 'idle'},
+    {n: 5, region: 'never'},
+    {n: 6, region: 'schedules'},
+    {n: 7, region: 'device'},
+  ]}
+/>
+
+| # | Campo | Valores | Efecto |
+|---|---|---|---|
+| 1 | Memoria | <span class="ci-ui">≈ … con … chats paralelos, … por chat</span> | La memoria del modelo con los valores del cuadro de diálogo; cambia a medida que escribe. |
+| 2 | <span class="ci-ui" data-key="AiRtParallel">Chats paralelos</span> | 1–16; vacío = el valor predeterminado (1) | Cuántas respuestas escribe este modelo al mismo tiempo. Cada una necesita su propia caché: consulte *Por chat paralelo* en la tarjeta. Fuera del intervalo: <span class="ci-msg">El valor debe estar entre 1 y 16.</span> |
+| 3 | <span class="ci-ui" data-key="AiRtModelAutoLoad">Cargar automáticamente</span> | <span class="ci-ui" data-key="AiRtDefaultOn">Predeterminado (activado)</span>, <span class="ci-ui" data-key="AiRtOn">Activado</span>, <span class="ci-ui" data-key="AiRtOff">Desactivado</span> | Desactivado: una pregunta para este modelo mientras no está cargado recibe <span class="ci-msg">El modelo '…' no está cargado y la carga automática está desactivada. Contacte con su administrador.</span> |
+| 4 | <span class="ci-ui" data-key="AiRtModelIdle">Tiempo de inactividad propio</span> | 1–10080 minutos; vacío = el valor predeterminado | Descargar de memoria tras este tiempo de inactividad, también cuando el ahorro de energía está desactivado para todos los modelos. Deshabilitado con *No descargar nunca de memoria*. |
+| 5 | <span class="ci-ui" data-key="AiRtNeverUnloadLabel">No descargar nunca de memoria</span> | activado / desactivado | Nunca se descarga de memoria por ahorro de energía ni para hacer sitio; solo se descarga cuando un administrador lo expulsa. |
+| 6 | <span class="ci-ui" data-key="AiRtIgnoreSchedules">No descargado de memoria por las programaciones</span> | activado / desactivado | Las programaciones no afectan a este modelo; el tiempo de inactividad sigue aplicándose. |
+| 7 | <span class="ci-ui" data-key="AiGpuDeviceLabel">Dispositivo</span> | Automático, Solo CPU, una GPU | La misma selección que en la tarjeta. Se aplica en la siguiente carga. |
+
+<span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> guarda **todo el formulario de configuración** de la página, incluidos otros cambios sin guardar, y lo confirma con
+<span class="ci-ui" data-key="AiSettingsSaved">Configuración guardada.</span>. <span class="ci-ui" data-key="Cancel">Cancelar</span>, Escape y el botón de cierre restauran los valores de este modelo.
+Si hay valores no válidos, el cuadro de diálogo permanece abierto y muestra el mensaje debajo del campo.
+
+Con un plugin de colocación de modelos (o una estrategia guardada) el cuadro de diálogo tiene además <span class="ci-ui" data-key="AiPlStrategy">Ubicación</span>: <span class="ci-ui" data-key="AiPlStrategyAutomatic">Automática (integrada)</span> o una estrategia del plugin. <span class="ci-ui" data-key="AiPlStrategyHint">Los plugins de ubicación pueden repartir un modelo entre varias GPU o ejecutar réplicas.</span> Los campos de la estrategia elegida (interruptores, opciones, GPU, números o texto) aparecen debajo y al guardar se comprueban con el plugin y las tarjetas gráficas detectadas. El cambio de estrategia queda registrado en la auditoría (`chat.model-placement-strategy-changed`).
+
+## Eventos de los modelos {#model-events}
+
+Se registra cada carga, descarga de memoria, fallo y uso de una alternativa. La tarjeta muestra los últimos cinco; <span class="ci-ui" data-key="AiRtAllEvents">Todos los eventos de este
+modelo</span> abre **Eventos de los modelos** (`/admin/ai-models/events`).
+
+<Screenshot
+  name="ai-models/events"
+  alt="La página de eventos de los modelos con el intervalo de tiempo, los filtros de modelo y evento y la lista de eventos"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'model'},
+    {n: 3, region: 'kind'},
+    {n: 4, region: 'table'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="TimeRange">Intervalo de tiempo</span>: <span class="ci-ui" data-key="Range24h">24 h</span>, <span class="ci-ui" data-key="Range7d">7 días</span>, <span class="ci-ui" data-key="Range30d">30
+   días</span> (predeterminado), <span class="ci-ui" data-key="Range90d">90 días</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 año</span> o <span class="ci-ui" data-key="RangeCustom">Personalizado</span>.
+   Los intervalos superiores al periodo de retención están deshabilitados.
+2. <span class="ci-ui" data-key="AiRtModelColumn">Modelo</span>: <span class="ci-ui" data-key="ChatUsageAllModels">Todos los modelos</span> o un modelo.
+3. <span class="ci-ui" data-key="AiEventsKind">Evento</span>: <span class="ci-ui" data-key="AiEventsAllKinds">Todos los eventos</span> o un tipo.
+4. Los eventos, del más reciente al más antiguo: <span class="ci-ui" data-key="LogsTimeRange">Periodo</span>, <span class="ci-ui" data-key="AiRtModelColumn">Modelo</span> y <span class="ci-ui" data-key="AiEventsEvent">Qué
+   pasó</span> con detalles (dispositivo, tiempo de carga, error). 50 por página.
+
+| Evento (nombre del filtro) | Texto en la lista |
+|---|---|
+| Cargado por un administrador | <span class="ci-ui">Cargado por …</span> |
+| Cargado automáticamente | <span class="ci-ui" data-key="AiEvtAutoLoaded">Cargado automáticamente para una pregunta</span> |
+| Cargado de nuevo | <span class="ci-ui">Cargado de nuevo (…)</span> |
+| Error al cargar | <span class="ci-ui" data-key="AiEvtKind_load_failed">Falló la carga</span> |
+| Descarga de memoria solicitada | <span class="ci-ui">… pidió descargarlo de memoria: esperando a las respuestas en curso</span> |
+| Descargado de memoria por un administrador | <span class="ci-ui">Descargado de memoria por …</span> |
+| Descargado de memoria, respuestas detenidas | <span class="ci-ui">Descargado de memoria por …; se detuvieron las respuestas en curso</span> |
+| Descargado de memoria por inactividad | <span class="ci-ui">Descargado de memoria tras … min sin uso (ahorro de energía)</span> |
+| Descargado de memoria por una programación | <span class="ci-ui">Descargado de memoria por la programación …</span> |
+| Descargado de memoria para hacer sitio | <span class="ci-ui">Descargado de memoria para hacer sitio a …</span> |
+| Pregunta rechazada | <span class="ci-ui" data-key="AiEvtRefused">No se pudo responder a una pregunta</span> |
+| Plugin de ubicación no usado | <span class="ci-ui" data-key="AiEvtPlacementFallback">Plugin de ubicación no usado: ubicación automática</span> |
+| Dispositivo fijado no usado | <span class="ci-ui" data-key="AiEvtDevicePinFallback">Dispositivo fijado no usado: ubicación automática</span> |
+
+`…` es el nombre para mostrar del administrador, o <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span> cuando ContextIndex ha actuado por sí mismo. Los eventos se
+conservan durante el tiempo que permita *Eliminar eventos de modelos con más de* (valor predeterminado: <span class="ci-ui" data-key="AiEventKeepNever">Nunca</span>) y también se escriben en el registro de
+auditoría.
+
+| Mensaje | Solución |
+|---|---|
+| <span class="ci-ui" data-key="AiEventsNone">No hay eventos en este periodo.</span> | Seleccione un intervalo más amplio o <span class="ci-ui" data-key="AiEventsAllKinds">Todos los eventos</span>. |
+| <span class="ci-msg" data-key="AiEventsLoadFailed">No se pudieron cargar los eventos.</span> | Vuelva a intentarlo; consulte el registro del servidor. |
+| <span class="ci-msg" data-key="RangeErrorOrder">El fin debe ser posterior al inicio.</span>, <span class="ci-msg" data-key="RangeErrorFuture">El inicio no puede estar en el futuro.</span>, <span class="ci-msg">El intervalo puede durar como máximo … días.</span>, <span class="ci-msg">Estos datos se conservan … días: elija un inicio posterior.</span> | Corrija el intervalo personalizado. |
+
+Cuando hay más eventos de los que caben en una página, los botones de debajo de la lista permiten pasar de una página a otra.
+
+## El catálogo {#the-catalog}
+
+Debajo de los modelos cargados, el catálogo enumera todos los modelos de chat que ContextIndex puede descargar, una tarjeta por modelo;
+los modelos instalados aparecen resaltados.
+
+<Screenshot
+  name="ai-models/catalog-entry"
+  pending
+  alt="La tarjeta del catálogo del modelo de chat predeterminado instalado: sus distintivos, la compatibilidad con este equipo y la revisión instalada"
+  marks={[
+    {n: 1, region: 'installed'},
+    {n: 2, region: 'compatibility'},
+    {n: 3, region: 'version'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiInstalled">Instalado</span>, junto a <span class="ci-ui" data-key="AiIsDefault">Predeterminado</span> y
+   <span class="ci-ui" data-key="AiActiveInChat">En el chat</span> cuando corresponden.
+2. Si el modelo es adecuado para este equipo (memoria, GPU), comprobado antes de la descarga.
+3. La revisión instalada, la fecha y si la descarga se verificó.
+
+
+### Activar un modelo para el chat {#activate-for-chat}
+
+En el chat, los usuarios eligen entre el modelo predeterminado y los modelos que usted activa. En la tarjeta de un modelo instalado (y en su
+fila bajo <span class="ci-ui" data-key="AiOtherModels">Otros modelos instalados</span>), <span class="ci-ui" data-key="AiActivate">Activar para el chat</span> lo añade a esa elección y <span class="ci-ui" data-key="AiDeactivate">Quitar del chat</span> lo quita. Ambas acciones se guardan al momento y se
+confirman con <span class="ci-ui" data-key="AiActivated">… está disponible en el chat.</span> o <span class="ci-ui" data-key="AiDeactivated">… ya no se ofrece en el chat.</span> El modelo predeterminado está siempre activo, por lo que no tiene ninguno de los dos
+botones. La misma lista está en la configuración, en <span class="ci-ui" data-key="AiActiveModels">Modelos en el chat</span>.
+
+<Screenshot
+  name="ai-models/catalog-activate"
+  pending
+  alt="La tarjeta de un modelo instalado que no es el predeterminado: establecerlo como predeterminado y activarlo para el chat"
+  marks={[
+    {n: 1, region: 'default'},
+    {n: 2, region: 'activate'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiSetAsDefault">Establecer como predeterminado</span>: lo convierte en el modelo predeterminado del chat.
+2. <span class="ci-ui" data-key="AiActivate">Activar para el chat</span> o <span class="ci-ui" data-key="AiDeactivate">Quitar del chat</span>: si los usuarios pueden elegirlo.
+
+### Aceptar la licencia de una descarga {#license-step}
+
+Cada descarga muestra primero <span class="ci-ui" data-key="AiLicenseTitle">Revise la licencia</span>: el repositorio, la revisión fijada, el archivo, su tamaño, su SHA-256 y la licencia con un
+enlace a su texto. Aparece una advertencia cuando la licencia tiene condiciones que van más allá de una licencia permisiva habitual, y en los
+modelos que no están en la lista seleccionada. Marque <span class="ci-ui" data-key="AiAcceptLicense">He leído la licencia (…) y la acepto para esta instalación.</span>; solo entonces se puede elegir <span class="ci-ui" data-key="AiAcceptAndDownload">Aceptar y descargar</span>.
+
+<Screenshot
+  name="ai-models/license-dialog"
+  pending
+  alt="El diálogo de licencia de una descarga del catálogo: el archivo fijado, la casilla y el botón de descarga"
+  marks={[
+    {n: 1, region: 'accept'},
+    {n: 2, region: 'download'},
+  ]}
+/>
+
+1. La casilla que confirma que ha leído y acepta la licencia.
+2. <span class="ci-ui" data-key="AiAcceptAndDownload">Aceptar y descargar</span> inicia la descarga.
+
+### Modelos que leen imágenes {#models-that-read-images}
+
+Algunos modelos de chat aceptan imágenes además de texto. El distintivo <span class="ci-ui" data-key="ModelReadsImages">Lee imágenes</span> los marca en las
+tarjetas del catálogo, en la tabla de los demás modelos instalados y en los resultados de Hugging Face. El filtro
+<span class="ci-ui" data-key="AiFilterReadsImages">Lee imágenes</span> sobre el catálogo muestra solo esos modelos; junto con <span class="ci-ui" data-key="AiFilterCanThink">Puede pensar</span> se aplican ambos.
+
+<Screenshot
+  name="ai-models/catalog-vision"
+  pending
+  alt="El catálogo filtrado por modelos que leen imágenes: el filtro, el contador y Gemma 3 con su distintivo Lee imágenes"
+  marks={[
+    {n: 1, region: 'filter'},
+    {n: 2, region: 'count'},
+    {n: 3, region: 'badge'},
+  ]}
+/>
+
+1. El filtro <span class="ci-ui" data-key="AiFilterReadsImages">Lee imágenes</span>.
+2. Cuántos modelos del catálogo se muestran.
+3. El distintivo. Su información emergente indica de dónde procede el dato.
+
+El distintivo solo aparece cuando una fuente lo indica, nunca por el nombre de un modelo. Si ninguna fuente dice nada, la capacidad es
+desconocida y no se muestra ningún distintivo.
+
+| Modelo | Fuente | Información emergente |
+|---|---|---|
+| Modelo GGUF local | Un archivo de proyector multimodal (`*mmproj*.gguf`) en la carpeta del modelo, junto al archivo del modelo | <span class="ci-ui" data-key="ModelReadsImagesHint_projector">Acepta imágenes: su archivo de proyector multimodal (mmproj) está junto al archivo del modelo.</span> |
+| Modelo del catálogo | El campo `vision` del catálogo | <span class="ci-ui" data-key="ModelReadsImagesHint_catalog">Acepta imágenes según el catálogo de modelos, en cuanto su archivo de proyector multimodal (mmproj) esté junto al archivo del modelo.</span> |
+| Resultado de Hugging Face | La etiqueta de pipeline `image-text-to-text`, un `vision_config` en la configuración del modelo o un archivo de proyector en el repositorio | <span class="ci-ui" data-key="ModelReadsImagesHint_huggingface">Acepta imágenes según Hugging Face (etiqueta de pipeline, configuración del modelo o un archivo de proyector en el repositorio).</span> |
+| Ollama | Las capacidades del modelo según `/api/show` | <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Acepta imágenes según Ollama (las capacidades del modelo).</span> |
+| Endpoint compatible con OpenAI | La información del modelo de `/v1/models`, cuando el servidor la da (modalidades de entrada, `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">Acepta imágenes según la información del modelo que da el endpoint.</span> |
+
+El catálogo solo descarga el archivo del modelo. Gemma 3 lee imágenes en cuanto su archivo de proyector está en la carpeta del modelo:
+descargue `mmproj-model-f16.gguf` del repositorio del modelo en Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) y cópielo junto al archivo del
+modelo. Hasta entonces la tarjeta indica <span class="ci-ui" data-key="ModelVisionNeedsProjector">Falta el proyector</span>: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Este modelo solo lee imágenes con su archivo de proyector multimodal (mmproj), que no está instalado: colóquelo junto al archivo del modelo, en la carpeta del modelo.</span>
+
+Las listas de modelos de la API HTTP (`GET /api/v1/chat/status`, `GET /api/v1/admin/chat/models`) y de la línea de comandos (`contextindex chat
+status`, `contextindex chat models list`) devuelven la misma información: `vision` (`true`, `false` o `null` si se desconoce) y `visionSource`
+(`projector`, `catalog`, `huggingface`, `ollama` o `endpoint`). Los modelos instalados devuelven además `projectorFileName`.
+
+## Buscar un modelo en Hugging Face {#find-model}
+
+Use esta búsqueda cuando la lista seleccionada no tenga ningún modelo que le convenga. En la pestaña <span class="ci-ui" data-key="AiModelsTabFind">Buscar modelos</span>, <span class="ci-ui" data-key="AiHfOpenSearch">Buscar un modelo en Hugging Face</span>
+abre un diálogo grande: los resultados a un lado y el repositorio seleccionado al otro. Busque por nombre, elija una de las sugerencias o
+escriba un repositorio o un enlace a un archivo en <span class="ci-ui" data-key="AiRepositoryOrLink">Repositorio o enlace a un archivo</span>. Las descargas que inicie allí aparecen en la pestaña. Cuando su
+servidor descarga desde un espejo, en lugar del botón aparece <span class="ci-msg" data-key="Svc_ChatDownloadMirrorCatalogOnly">Hay configurada una réplica de descarga: solo se pueden descargar modelos del catálogo (los repositorios personalizados necesitan la API de Hugging Face).</span>
+
+<Screenshot
+  name="ai-models/hf-search"
+  pending
+  alt="El diálogo de búsqueda en Hugging Face: un resultado con su botón de descarga y los archivos del repositorio seleccionado"
+  marks={[
+    {n: 1, region: 'download'},
+    {n: 2, region: 'files'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiHfDownloadVariant">Descargar … · …</span>: un clic descarga el archivo recomendado del resultado, tras el [paso de la licencia](#license-step), que se abre en
+   el lado de los detalles. Se recomienda la cuantización por la que filtra (si no, `Q4_K_M`) cuando cabe en la memoria; en caso contrario, el
+   archivo más pequeño que quepa. El botón está desactivado mientras se descarga algo de este repositorio y cuando las descargas no están
+   permitidas.
+2. Los archivos del repositorio seleccionado, cada uno con su tamaño, la memoria estimada y su propio botón <span class="ci-ui" data-key="AiDownload">Descargar</span>. <span class="ci-ui" data-key="AiHfDetails">Archivos y detalles</span> en
+   un resultado los muestra, y <span class="ci-ui" data-key="AiHfOpenOnHub">Abrir en Hugging Face</span> abre el repositorio en una pestaña nueva.
+
+En una pantalla estrecha, los detalles sustituyen a la lista; <span class="ci-ui" data-key="AiHfBack">Volver a los resultados</span> vuelve a ella, con el resultado del que venía seleccionado.
+
+<Screenshot
+  name="ai-models/hf-license"
+  pending
+  alt="El paso de la licencia en el lado de los detalles del diálogo de búsqueda"
+  marks={[
+    {n: 1, region: 'accept'},
+    {n: 2, region: 'download'},
+  ]}
+/>
+
+1. Acepte la licencia del repositorio.
+2. <span class="ci-ui" data-key="AiAcceptAndDownload">Aceptar y descargar</span> inicia la descarga; <span class="ci-ui" data-key="Cancel">Cancelar</span> vuelve a los detalles.
+
+### Filtros de búsqueda {#search-filters}
+
+Abra <span class="ci-ui" data-key="AiHfFilters">Filtros</span> bajo el campo de búsqueda para acotar los resultados.
+
+<Screenshot
+  name="ai-models/search-filters"
+  pending
+  alt="Los filtros de la búsqueda en Hugging Face"
+  marks={[
+    {n: 1, region: 'params'},
+    {n: 2, region: 'max-size'},
+    {n: 3, region: 'task'},
+    {n: 4, region: 'fits-memory'},
+    {n: 5, region: 'permissive'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiHfMinParams">Parámetros desde</span> y <span class="ci-ui" data-key="AiHfMaxParams">Parámetros hasta</span>: el tamaño del modelo en miles de millones de parámetros (de 0 a 1000). Si se indica cualquiera de
+   los dos, se excluyen los repositorios cuyo número de parámetros se desconoce.
+2. <span class="ci-ui" data-key="AiHfMaxFileSize">Tamaño de archivo hasta</span>: de 0,1 a 500 GB. Debe caber el archivo ejecutable más pequeño, estimado a partir de los parámetros y la cuantización.
+3. <span class="ci-ui" data-key="AiHfTask">Tarea</span>: <span class="ci-ui" data-key="AiHfTaskChat">Modelos de chat e instrucciones</span> (predeterminado) o <span class="ci-ui" data-key="AiHfTaskAny">Cualquier modelo GGUF</span>.
+4. <span class="ci-ui" data-key="AiHfFitsMemory">Cabe en la memoria de este equipo</span>: solo los resultados cuyo archivo ejecutable más pequeño, estimado con un contexto de 8192 tokens, cabe en la memoria
+   indicada bajo el interruptor (<span class="ci-ui" data-key="AiHfMemoryAvailable">… de memoria disponibles para el servidor</span>).
+5. <span class="ci-ui" data-key="AiHfPermissive">Solo licencias permisivas</span>: solo licencias sin restricciones de uso, como Apache-2.0, MIT o BSD.
+
+También puede ajustar <span class="ci-ui" data-key="AiHfSort">Ordenar por</span>, <span class="ci-ui" data-key="AiHfQuantization">Cuantización</span> y <span class="ci-ui" data-key="AiHfLanguage">Idioma</span>.
+
+## Los ajustes a los que enlazan las tarjetas {#the-settings-behind-the-cards}
+
+Las tarjetas enlazan a estos ajustes, situados más abajo en la página (sección *Configuración*, que se guarda con su botón <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span>
+):
+
+| Ajuste | Predeterminado | Rango | Efecto |
+|---|---|---|---|
+| <span class="ci-ui" data-key="AiMaxConcurrent">Generaciones simultáneas</span> | 4 | 1–64 | Respuestas que se escriben al mismo tiempo entre todos los modelos. |
+| <span class="ci-ui" data-key="AiMaxQueue">Preguntas en espera (cola)</span> | 8 | 0–256 | Por modelo; las preguntas adicionales se rechazan porque el modelo está ocupado. |
+| <span class="ci-ui" data-key="AiRtDefaultParallel">Chats paralelos por modelo</span> | 1 | 1–16 | El valor predeterminado de cada modelo. |
+| <span class="ci-ui" data-key="AiRtMaxLoaded">Máximo de modelos cargados</span> | 2 | 1–16 | |
+| <span class="ci-ui" data-key="AiRtBudget">Presupuesto de memoria para modelos</span> | 75 % | 20–95 % | Porcentaje de memoria que pueden reservar los modelos cargados. |
+| <span class="ci-ui" data-key="AiRtAutoLoad">Cargar modelos automáticamente cuando hagan falta</span> | activado | | Desactivado: se indica a los usuarios que se pongan en contacto con un administrador. |
+| <span class="ci-ui" data-key="AiRtMakeRoom">Descargar de memoria los modelos inactivos para hacer sitio</span> | desactivado | | Activado: cuando un modelo nuevo no cabe, se descarga de memoria el modelo inactivo que lleva más tiempo sin utilizarse. Los modelos que están respondiendo nunca se descargan de memoria. |
+| <span class="ci-ui" data-key="AiRtEnergyEnable">Descargar de memoria los modelos inactivos</span> (ahorro de energía) | activado | | Se aplican el tiempo de inactividad y las programaciones. |
+| <span class="ci-ui" data-key="AiIdleUnload">Descargar de memoria tras inactividad</span> | 30 min | 1–10080 | |
+| <span class="ci-ui" data-key="AiRtSchedules">Programaciones</span> | ninguna | hasta 20 | Franjas horarias (en la zona horaria del servidor) en las que los modelos inactivos se descargan de memoria antes. <span class="ci-ui" data-key="AiRtAddNightly">Añadir noches 20:00–06:00</span> y <span class="ci-ui" data-key="AiRtAddWeekend">Añadir fines de semana</span> crean programaciones habituales. |
+| <span class="ci-ui" data-key="AccelerationTitle">Aceleración por GPU</span> | Automático | Automático, Desactivado | Automático utiliza una GPU cuando resulta beneficioso. |
+| <span class="ci-ui" data-key="AiGpuDefaultDevice">GPU predeterminada para los modelos en Automático</span> | Automático | | Se da prioridad a las GPU dedicadas y, después, a la que tenga más memoria libre. |
+| <span class="ci-ui" data-key="AiEventRetention">Eliminar eventos de modelos con más de</span> | Nunca | de 1 mes a 2 años | |
+
+Configuración del servidor (`appsettings.json` o variables de entorno) que afecta a esta parte de la página:
+
+| Clave | Predeterminado | Efecto |
+|---|---|---|
+| `ContextIndex:Chat:Allowed` | `true` | `false` deshabilita el chat y cualquier carga de modelos. |
+| `ContextIndex:Chat:ModelsDirectory` | `<data>/chat-models` | Donde se almacenan los modelos; los resultados de las autopruebas de GPU también se almacenan allí. |
+| `ContextIndex:Monitoring:Enabled` | `true` | Es necesario para el recuadro *Carga del equipo*. |
+| `ContextIndex:Monitoring:SystemMonitor:CollectGpu` | `true` | El dato de GPU de *Carga del equipo*. |
+| `GGML_VK_VISIBLE_DEVICES` (entorno) | sin definir | Cuando se define, determina qué GPU puede ver llama.cpp, en lugar de que lo haga ContextIndex. |
+
+<span class="ci-ui" data-key="Reset">Restablecer</span> descarta los cambios de los ajustes que aún no se han guardado y vuelve a mostrar los valores almacenados.
+
+## Configuración del chat {#chat-settings}
+
+La pestaña <span class="ci-ui" data-key="AiSettings">Configuración</span> contiene además los ajustes del propio chat. Todos se aplican al guardar el formulario; <span class="ci-ui" data-key="Reset">Restablecer</span> descarta los
+cambios sin guardar.
+
+### Modos de respuesta y límites para los usuarios {#answer-modes-and-limits}
+
+La sección <span class="ci-ui" data-key="AiChatDefaults">Modos de respuesta y límites para los usuarios</span> define cómo empiezan las conversaciones nuevas y qué pueden elegir los usuarios en una conversación.
+
+<Screenshot
+  name="ai-models/chat-defaults"
+  pending
+  alt="Los modos de respuesta y los límites para los usuarios"
+/>
+
+| Ajuste | Predeterminado | Efecto |
+|---|---|---|
+| <span class="ci-ui" data-key="AiDefaultProjectsMode">Iniciar las conversaciones nuevas en el modo «Mis proyectos»</span> | desactivado | Desactivado: las conversaciones nuevas empiezan como chat general y los usuarios pasan a los proyectos con un clic. Activado: buscan desde el principio en los proyectos de su ámbito. |
+| <span class="ci-ui" data-key="AiDefaultShowReasoning">Pensar en conversaciones nuevas</span> | desactivado | El modelo razona paso a paso antes de responder: mejor para preguntas difíciles, pero más lento. Solo en modelos capaces de razonar; los usuarios lo cambian en cada conversación. |
+| <span class="ci-ui" data-key="AiReasoningBudget">Presupuesto para pensar (tokens)</span> | 2048 | Tokens adicionales que un modelo puede dedicar a razonar, de 0 a 16384. |
+| <span class="ci-ui" data-key="AiProjectTools">Herramientas de proyecto</span> | activado | En el modo de proyectos, las respuestas pueden consultar datos de proyecto de solo lectura, como estadísticas, entidades y fragmentos de archivos. Cada consulta se autoriza por proyecto. |
+| <span class="ci-ui" data-key="AiProjectToolsDisk">Leer también las carpetas de origen en el disco</span> | activado | Además cuenta archivos de todos los tipos y muestra fragmentos de archivos no indexados: solo lectura, solo dentro de las carpetas locales registradas, archivos con secretos rechazados, como máximo 1 MB por archivo. Solo con las herramientas de proyecto activadas. |
+| <span class="ci-ui" data-key="AiLimitOutput">Longitud máxima de respuesta que pueden elegir los usuarios</span> | 4096 | Límite superior de la longitud de respuesta, de 16 a 8192 tokens. |
+| <span class="ci-ui" data-key="AiLimitBudget">Presupuesto máximo de evidencias que pueden elegir los usuarios</span> | 16384 | Límite superior del presupuesto de fuentes, de 256 a 65536 tokens. |
+| <span class="ci-ui" data-key="AiLimitEvidence">Número máximo de pasajes que pueden elegir los usuarios</span> | 20 | Límite superior de los pasajes, de 1 a 30. |
+| <span class="ci-ui" data-key="AiLimitHistory">Número máximo de turnos anteriores que pueden elegir los usuarios</span> | 20 | Límite superior de los turnos anteriores en el prompt, de 0 a 20. |
+
+Los límites no pueden ser inferiores a los valores predeterminados de las conversaciones; si lo son, al guardar aparece
+<span class="ci-msg" data-key="Svc_ChatLimitsBelowDefaults">Los límites de las conversaciones no pueden ser inferiores a los valores predeterminados.</span>
+
+### Notas, entidades relacionadas y conversaciones antiguas {#memory-settings}
+
+<Screenshot
+  name="ai-models/memory-settings"
+  pending
+  alt="Los ajustes de memoria del chat"
+/>
+
+| Ajuste | Predeterminado | Efecto |
+|---|---|---|
+| <span class="ci-ui" data-key="AiConversationMemory">Permitir notas de memoria por conversación</span> | activado | Los usuarios pueden guardar [notas de memoria](./ai-chat#memory) para una conversación. Los valores que parecen secretos se sustituyen. |
+| <span class="ci-ui" data-key="AiUserMemory">Permitir memoria para todas las conversaciones de un usuario</span> | desactivado | Cada usuario puede guardar notas personales que se entregan al modelo en todas sus conversaciones. |
+| <span class="ci-ui" data-key="AiMemoryBudget">Presupuesto de memoria (tokens por pregunta)</span> | 600 | Tokens de notas que recibe el modelo por pregunta, de 64 a 8192. |
+| <span class="ci-ui" data-key="AiRelationshipExpansion">Ampliación por relaciones</span> | activado | El modelo recibe también los pasajes que definen las entidades nombradas en la pregunta y las entidades relacionadas con ellas. |
+| <span class="ci-ui" data-key="AiRetentionDays">Eliminar conversaciones tras (días)</span> | 90 | El mantenimiento diario elimina las conversaciones sin actividad durante estos días (de 0 a 3650); con 0 se conservan hasta que el usuario las elimine. |
+
+### Programaciones de ahorro de energía {#energy-schedules}
+
+Las programaciones descargan antes los modelos inactivos en ciertas horas, por ejemplo por la noche. Forman parte de los ajustes de ahorro de
+energía y usan la zona horaria del servidor. <span class="ci-ui" data-key="AiRtAddNightly">Añadir noches 20:00–06:00</span> y <span class="ci-ui" data-key="AiRtAddWeekend">Añadir fines de semana</span> crean las habituales; puede haber hasta 20.
+
+<Screenshot
+  name="ai-models/energy-schedules"
+  pending
+  alt="Los ajustes de ahorro de energía con una programación"
+/>
+
+| Campo | Valores |
+|---|---|
+| <span class="ci-ui" data-key="Name">Nombre</span> | De 1 a 60 caracteres. |
+| <span class="ci-ui" data-key="AiRtFrom">Desde</span> y <span class="ci-ui" data-key="AiRtTo">Hasta</span> | La franja horaria (horas y minutos). Si el final es anterior al inicio, termina al día siguiente; la misma hora significa 24 horas. |
+| <span class="ci-ui" data-key="AiRtMinIdle">Inactivo al menos</span> | De 0 a 1440 minutos sin uso antes de descargar un modelo dentro de la franja. |
+| <span class="ci-ui" data-key="AiRtDays">Días de la semana</span> | Los días en que empieza la franja; al menos uno. |
+| <span class="ci-ui" data-key="AiRtScheduleEnabled">Activa</span> | Desactiva la programación sin eliminarla. |
+| <span class="ci-ui" data-key="Remove">Quitar</span> | Quita la programación del formulario; al guardar, la eliminación es definitiva. |
+
+Bajo cada programación, una línea la resume o indica <span class="ci-msg" data-key="AiRtScheduleIncomplete">Elija al menos un día e introduzca las horas como HH:mm.</span> mientras falte algo. La lista <span class="ci-ui" data-key="AiRtPerModel">Por modelo</span> de debajo
+muestra 10 modelos por página; cámbielo con <span class="ci-ui" data-key="RowsPerPage">Filas por página</span>.
+
+### Un modelo por proyecto {#model-per-project}
+
+Úselo cuando un proyecto necesite otro modelo, por ejemplo uno mayor para una base de código grande. En <span class="ci-ui" data-key="AiProjectModels">Modelo por proyecto</span>, elija un
+<span class="ci-ui" data-key="Project">Proyecto</span> y un <span class="ci-ui" data-key="ChatModel">Modelo</span> y pulse <span class="ci-ui" data-key="Add">Añadir</span>. El modelo responde las conversaciones sobre exactamente ese proyecto que no tengan un modelo
+propio, y está siempre activo en el chat. La cruz junto a una entrada la quita.
+
+<Screenshot
+  name="ai-models/project-models"
+  pending
+  alt="El modelo por proyecto: un proyecto, un modelo y el botón de añadir"
+/>
+
+### Puntos de conexión de modelos opcionales {#model-endpoints}
+
+Además de los modelos locales, el chat puede usar modelos de Ollama o de un servidor compatible con OpenAI (servidor de llama.cpp, LM Studio,
+vLLM). Ambos están desactivados de forma predeterminada. Active uno, escriba su dirección en <span class="ci-ui" data-key="AiEndpointUrl">URL</span> y enumere en
+<span class="ci-ui" data-key="AiEndpointModels">Modelos</span> sus modelos, separados por comas. La clave de API de un servidor compatible con OpenAI se guarda en <span class="ci-ui" data-key="AiSecrets">Tokens de acceso</span>.
+
+<Screenshot
+  name="ai-models/endpoints"
+  pending
+  alt="Los puntos de conexión opcionales con su dirección y sus modelos, y el interruptor para otros equipos"
+/>
+
+Un punto de conexión debe ejecutarse en este equipo mientras no active <span class="ci-ui" data-key="AiAllowRemote">Permitir endpoints en otros equipos</span>. El interruptor abre <span class="ci-ui" data-key="AiRemoteConsentTitle">¿Permitir endpoints de modelos remotos?</span>; marque
+<span class="ci-ui" data-key="AiRemoteConsentCheck">Entiendo que los extractos del código fuente saldrán de este servidor.</span> y confirme con <span class="ci-ui" data-key="AiAllowRemoteConfirm">Permitir</span>; si no, el interruptor vuelve atrás. Los puntos de conexión remotos deben usar
+HTTPS. El consentimiento se registra en la auditoría y la sección muestra después <span class="ci-ui" data-key="AiRemoteConsentBy">Endpoints remotos permitidos por … el ….</span>
+
+<Screenshot
+  name="ai-models/remote-consent"
+  pending
+  alt="El diálogo de confirmación para puntos de conexión en otros equipos"
+/>
+
+### Búsqueda web {#web-search}
+
+La búsqueda web permite a los usuarios añadir resultados de Internet a una respuesta. Es opcional y está desactivada de forma predeterminada, y
+necesita su propia instancia de [SearXNG](https://docs.searxng.org/) con el formato JSON activado; la guía <span class="ci-ui" data-key="AiWebGuideTitle">Configurar una instancia local de SearXNG</span> de la sección
+explica cómo ejecutarla. Al proveedor de búsqueda solo se envía la pregunta del usuario, nunca contenido de los proyectos.
+
+<Screenshot
+  name="ai-models/web-search"
+  pending
+  alt="Los ajustes de la búsqueda web con la dirección de SearXNG, los límites y el botón de prueba"
+/>
+
+Al activar <span class="ci-ui" data-key="AiWebSearchEnable">Habilitar la búsqueda web</span> se abre <span class="ci-ui" data-key="AiWebConsentTitle">¿Enviar preguntas a un proveedor de búsqueda web?</span>: marque <span class="ci-ui" data-key="AiWebConsentCheck">Entiendo que las preguntas salen de este servidor cuando los usuarios activan la búsqueda web.</span> y elija <span class="ci-ui" data-key="AiWebConsentConfirm">Habilitar la búsqueda web</span>; si no, el
+interruptor vuelve atrás. Después guarde el formulario. El consentimiento se registra en la auditoría y la sección muestra <span class="ci-ui" data-key="AiWebConsentBy">Habilitada por … el ….</span>
+La configuración del servidor puede prohibir la búsqueda web (`ContextIndex:Chat:WebSearchAllowed=false`).
+
+<Screenshot
+  name="ai-models/web-consent"
+  pending
+  alt="El diálogo de confirmación de la búsqueda web"
+/>
+
+| Ajuste | Predeterminado | Efecto |
+|---|---|---|
+| <span class="ci-ui" data-key="AiWebProvider">Proveedor de búsqueda</span> | SearXNG | Por ahora, el único proveedor. |
+| <span class="ci-ui" data-key="AiWebEndpoint">URL de SearXNG</span> | vacío | La dirección de su instancia, por ejemplo `http://127.0.0.1:8888`: una dirección HTTP o HTTPS sin credenciales, consulta ni fragmento. |
+| <span class="ci-ui" data-key="AiWebMaxResults">Resultados por pregunta</span> | 5 | Resultados de búsqueda que recibe el modelo, de 1 a 10. |
+| <span class="ci-ui" data-key="AiWebFetchPages">Páginas leídas por pregunta</span> | 3 | Los primeros resultados cuyas páginas se leen, de 0 a 5; los demás aportan su extracto. |
+| <span class="ci-ui" data-key="AiWebTimeout">Tiempo límite por página</span> | 8 segundos | Por página, de 2 a 30. |
+| <span class="ci-ui" data-key="AiWebPageSize">Tamaño límite por página</span> | 1024 KB | Lo que se lee por página, de 16 a 5120. |
+| <span class="ci-ui" data-key="AiWebBudget">Presupuesto de texto web (tokens por pregunta)</span> | 1500 | Tokens de texto web por pregunta, de 128 a 16384. |
+| <span class="ci-ui" data-key="AiDefaultWebSearch">Búsqueda web activada de forma predeterminada</span> | desactivado | Las conversaciones nuevas empiezan con la búsqueda web activada; los usuarios pueden desactivarla. Solo mientras la búsqueda web esté habilitada. |
+| <span class="ci-ui" data-key="AiWebSafeSearch">Búsqueda segura</span> | activado | Pide al proveedor resultados filtrados. |
+| <span class="ci-ui" data-key="AiWebAllowHttp">Leer también páginas HTTP sin cifrar</span> | desactivado | Desactivado: solo se leen páginas HTTPS; los resultados HTTP aportan su extracto. |
+
+<span class="ci-ui" data-key="AiWebTest">Probar SearXNG</span> envía una consulta de prueba a la dirección del formulario, incluso antes de guardar, y muestra si responde. Si la instancia
+rechaza el formato JSON, el resultado añade: <span class="ci-ui" data-key="AiWebTestJsonHint">La mayoría de las instancias públicas bloquean el formato JSON; ejecute una instancia local (consulte la guía de arriba).</span>
+
+## Instalación sin conexión {#offline-installation}
+
+En un servidor sin acceso a Internet, instale un modelo copiando su archivo. La sección <span class="ci-ui" data-key="AiOffline">Instalación sin conexión</span>, al final de la pestaña <span class="ci-ui" data-key="AiSettings">Configuración</span>,
+muestra la carpeta exacta de su instalación:
+
+1. Copie el archivo GGUF en su propia carpeta dentro de la carpeta de modelos (`<carpeta de modelos>/<ID del modelo>/<archivo>.gguf`).
+2. Recargue la página: el modelo aparece en <span class="ci-ui" data-key="AiOtherModels">Otros modelos instalados</span> o en la lista seleccionada.
+3. Elija <span class="ci-ui" data-key="AiVerify">Verificar</span> para calcular el SHA-256. Un archivo que coincide con un modelo seleccionado pasa a ser una instalación verificada.
+
+<Screenshot
+  name="ai-models/offline"
+  pending
+  alt="Las instrucciones de instalación sin conexión con la carpeta de modelos"
+/>
+
+## Casos de uso {#use-cases}
+
+- **Un portátil.** Mantenga activado el ahorro de energía y añada la programación nocturna: el modelo libera memoria y reduce el consumo de energía cuando usted deja de trabajar y se carga
+  de nuevo con la primera pregunta.
+- **Un modelo siempre listo.** Abra su configuración y seleccione *No descargar nunca de memoria*: no tendrá que esperar para hacer la primera pregunta del día.
+- **Varios usuarios a la vez.** Aumente *Chats paralelos* del modelo predeterminado a 2 o 3 y observe *Memoria para modelos*: cada chat consume la
+  cantidad indicada en *Por chat paralelo*.
+- **Dos GPU.** Mantenga el modelo predeterminado grande en la GPU dedicada y asigne un modelo pequeño a la GPU integrada. Una GPU integrada
+  necesita memoria libre del sistema: si no hay suficiente, el modelo se ejecuta en otro dispositivo y la tarjeta lo indica, como en la captura de pantalla anterior.
+- **Una respuesta lenta.** Compare *Tokens por segundo* con la autoprueba del panel de GPU; un modelo en la CPU, o con solo parte de sus
+  capas en la GPU, escribe mucho más despacio.
+
+## Páginas relacionadas {#related-pages}
+
+- [Chat de IA](./ai-chat): cómo hacer preguntas.
+- [No se utiliza la GPU](../troubleshooting/gpu-not-used).
+- [Proyectos de ejemplo](../about/example-projects): los proyectos de las capturas de pantalla.
+
+## Aceleración por GPU {#gpu-acceleration}
+
+<span class="ci-ui" data-key="AccelerationTitle">Aceleración por GPU</span> enumera todas las GPU de este equipo con el proveedor de
+ejecución que usan sus modelos de embeddings locales. Los paquetes de aceleración ([NVIDIA](../plugins/nvidia-acceleration),
+[AMD](../plugins/amd-acceleration), [Intel](../plugins/intel-acceleration)) añaden los proveedores de los fabricantes; varios paquetes funcionan a la vez,
+cada uno para las GPU de su fabricante.
+
+<Screenshot
+  name="plugins/acceleration"
+  pending
+  alt="Aceleración por GPU sin paquete de aceleración: la indicación de dónde obtener uno y cada GPU con el proveedor integrado"
+  marks={[
+    {n: 1, region: 'refresh'},
+    {n: 2, region: 'none'},
+    {n: 3, region: 'provider'},
+    {n: 4, region: 'effective'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AccelerationRefresh">Volver a detectar</span>: vuelve a detectar las GPU y los componentes de los paquetes.
+2. Sin paquete: <span class="ci-ui" data-key="AccelerationNoPack">No hay ningún paquete de aceleración seleccionado. Instale un paquete
+   desde el catálogo de plugins, apruébelo y selecciónelo en Puntos de extensión (aceleración por hardware).</span> con
+   <span class="ci-ui" data-key="AccelerationOpenCatalog">Abrir el catálogo</span>.
+3. <span class="ci-ui" data-key="AccelerationProvider">Proveedor de ejecución</span> por GPU:
+   <span class="ci-ui" data-key="AccelerationAuto">Automático (el primer paquete que pueda usarla)</span>, el proveedor integrado o el
+   proveedor de un paquete. El cambio se audita.
+4. <span class="ci-ui" data-key="AccelerationInEffect">En uso</span>: el proveedor que se ejecuta ahora y por qué no se usa otro.
+
+Con un paquete, cada paquete enumera los componentes que necesita en este equipo (un entorno de ejecución del fabricante, un paquete de
+Windows ML) con su estado e <span class="ci-ui" data-key="AccelerationInstall">Instalar</span>, que muestra las licencias del fabricante
+que hay que aceptar antes de la descarga. Las páginas de los paquetes los describen.
+
+## Embeddings en paralelo {#parallel-embedding}
+
+La sección <span class="ci-ui" data-key="DevicePoolTitle">Embeddings en paralelo: dispositivos</span> aparece en la pestaña <span class="ci-ui" data-key="AiSettings">Configuración</span>, debajo de <span class="ci-ui" data-key="AiSecrets">Tokens de acceso</span>, solo mientras está instalado un plugin con un
+planificador de grupo de dispositivos. Con él, la fase de
+embeddings de una indexación usa varios dispositivos a la vez: el procesador, todas las GPU y una NPU preparada. La línea bajo la introducción
+indica si el planificador está en uso o por qué no, por ejemplo porque hay otro planificador seleccionado o la licencia ha terminado; la
+selección se conserva. El número junto al título cuenta los dispositivos en uso, y <span class="ci-ui" data-key="Refresh">Actualizar</span> vuelve a detectarlos.
+
+<Screenshot
+  name="ai-models/device-pool"
+  alt="Los dispositivos para los embeddings en paralelo con todos los dispositivos aptos en uso"
+/>
+
+- <span class="ci-ui" data-key="DevicePoolAllDevices">Usar todos los dispositivos adecuados</span> (activado de forma predeterminada): se usa todo dispositivo capaz de ejecutar el modelo y de producir los mismos
+  vectores, incluidos los que se añadan después.
+- Desactivado, usted elige los dispositivos con sus casillas, al menos uno (<span class="ci-msg" data-key="DevicePoolChooseOne">Elija al menos un dispositivo.</span>). Los dispositivos que no se pueden
+  usar no se pueden marcar e indican el motivo.
+
+<Screenshot
+  name="ai-models/device-pool-selection"
+  pending
+  alt="Usar todos los dispositivos aptos desactivado: cada dispositivo tiene su propia casilla"
+  marks={[
+    {n: 1, region: 'all'},
+    {n: 2, region: 'devices'},
+  ]}
+/>
+
+1. El interruptor, desactivado.
+2. Una entrada por dispositivo, con su casilla.
+
+| En un dispositivo | Significado |
+|---|---|
+| <span class="ci-ui" data-key="DevicePoolKindCpu">CPU</span>, <span class="ci-ui" data-key="DevicePoolKindGpu">GPU</span> o <span class="ci-ui" data-key="DevicePoolKindNpu">NPU</span>, el fabricante, <span class="ci-ui" data-key="DevicePoolIntegrated">Integrada</span> | Qué tipo de dispositivo es. |
+| <span class="ci-ui" data-key="DevicePoolReference">Espacio vectorial</span> | Este dispositivo creó el espacio vectorial: los demás se comparan con él. |
+| <span class="ci-ui" data-key="DevicePoolVectorsMatch">Mismos vectores</span> o <span class="ci-ui" data-key="DevicePoolVectorsDiffer">Vectores distintos</span> | Si sus vectores coinciden; el texto emergente indica la similitud mínima. Un dispositivo con otros vectores nunca se usa para ese espacio vectorial. |
+| <span class="ci-ui" data-key="DevicePoolMeasured">Última ejecución: … textos/s, … % de los textos (…)</span> | Su rendimiento y su parte en la última ejecución. Antes de la primera: <span class="ci-ui" data-key="DevicePoolNotMeasured">Aún no medido: la primera ejecución con este dispositivo lo mide.</span> |
+| <span class="ci-ui" data-key="DevicePoolLastRun_failed">Falló en la última ejecución</span>, <span class="ci-ui" data-key="DevicePoolLastRun_refused">No se usó en la última ejecución</span>, <span class="ci-ui" data-key="DevicePoolLastRun_paused">En pausa en la última ejecución</span> | Por qué no participó en la última ejecución. |
+
+Una advertencia bajo un dispositivo señala un riesgo, por ejemplo que Windows reinicia una GPU integrada cuyo trabajo tarda demasiado. Los
+cambios se guardan con la barra que aparece bajo la lista (<span class="ci-msg" data-key="DevicePoolSaved">Dispositivos para embeddings en paralelo guardados.</span>) y se registran en la auditoría; la siguiente indexación los
+usa.
+
+<Screenshot
+  name="ai-models/device-pool-save-bar"
+  alt="La barra de guardado de la selección de dispositivos"
+/>

@@ -1,0 +1,424 @@
+---
+title: "Estadísticas de uso anónimas"
+description: "Qué contienen y qué no contienen nunca las estadísticas de uso anónimas, todos los contadores y claves de uso de funciones, la vista previa exacta del informe, los dos interruptores, el estado, Enviar ahora y Eliminar estadísticas locales, cómo se protegen los datos y la configuración."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex puede enviar **estadísticas de uso anónimas**: recuentos de cómo se utiliza (búsquedas, solicitudes de API y MCP, ejecuciones de indexación, respuestas
+del chat, tokens de modelos y embeddings y, opcionalmente, qué páginas y funciones se utilizan) y categorías de la instalación (versión,
+sistema operativo, categorías de hardware, tipo de base de datos). Ayudan a conocer qué funciones y plataformas son relevantes, y nada más. Puede ver
+**exactamente** qué se enviaría antes de que se envíe y desactivar el envío en cualquier momento. Esta página enumera todo lo que puede contener un informe.
+
+Abra la página desde la barra lateral, en **Administración → Estadísticas de uso** (dirección `/admin/usage-statistics`), o desde
+**Administración → Configuración** con el botón <span class="ci-ui">Estadísticas de uso</span>. Solo los administradores pueden verla.
+
+<Screenshot
+  name="usage-statistics/page"
+  alt="La página de estadísticas de uso: qué se envía y qué no se envía nunca, el interruptor, el estado y la vista previa del próximo informe"
+  marks={[
+    {n: 1, region: 'explanation'},
+    {n: 2, region: 'switch'},
+    {n: 3, region: 'status'},
+    {n: 4, region: 'preview'},
+  ]}
+/>
+
+1. Qué se envía, qué no se envía nunca y cómo se protege. Consulte [Qué se envía](#what-is-sent).
+2. <span class="ci-ui">Recopilar y enviar estadísticas de uso anónimas</span> e <span class="ci-ui">Incluir el uso de funciones</span>: los dos
+   interruptores. Consulte [Los interruptores](#the-switches).
+3. <span class="ci-ui">Estado</span>: el receptor, las horas almacenadas, la comprobación de integridad y el último envío. Consulte [Estado](#status).
+4. <span class="ci-ui">Próximo informe (vista previa)</span>: el JSON real del próximo informe. Consulte [La vista previa](#the-preview).
+
+La página se titula <span class="ci-ui">Estadísticas de uso anónimas</span>: <span class="ci-ui">Recuentos anónimos que ayudan a mejorar
+ContextIndex. Puede ver exactamente qué se envía y desactivar el envío en cualquier momento.</span>
+
+:::info[Activadas de forma predeterminada; se eligen durante la configuración]
+
+La [configuración del primer inicio](../getting-started/first-run-setup) ofrece <span class="ci-ui">Compartir estadísticas de uso anónimas</span>
+(<span class="ci-ui">Recomendado. Puede cambiar esta opción en cualquier momento en Administración → Estadísticas de uso.</span>) e
+<span class="ci-ui">Incluir el uso de funciones</span> (<span class="ci-ui">Recomendado. Cuenta qué páginas y funciones se utilizan; sin clics
+ni contenido. Solo se aplica cuando se comparten estadísticas de uso.</span>), ambas marcadas de forma predeterminada. Su enlace
+<span class="ci-ui">Vista previa del próximo informe</span> (`/account/setup/usage-statistics`) muestra el informe real (aún sin recuentos por hora)
+antes de que decida. En una instalación en la que nunca se haya elegido una opción, se consideran **activadas**.
+
+:::
+
+## Qué se envía {#what-is-sent}
+
+<Screenshot
+  name="usage-statistics/settings"
+  alt="Qué se envía, qué no se envía nunca, la nota sobre integridad y el interruptor"
+  marks={[
+    {n: 1, region: 'what'},
+    {n: 2, region: 'never'},
+    {n: 3, region: 'honesty'},
+    {n: 4, region: 'switch'},
+  ]}
+/>
+
+En la parte superior: <span class="ci-ui">Se usan solo para estadísticas y para mejorar el producto.</span> <span class="ci-ui">ContextIndex realiza los recuentos localmente
+por hora y los envía una vez al día en un único informe.</span>
+
+1. <span class="ci-ui">Qué se envía</span>: <span class="ci-ui">Recuentos por hora (búsquedas por modo, solicitudes de API HTTP por área, llamadas a herramientas MCP,
+   ejecuciones de indexación, fragmentos para los que se han generado embeddings y sus tokens, respuestas del chat y tokens generados), los identificadores de catálogo de los modelos en uso y las categorías de
+   esta instalación: versión, sistema operativo, núcleos de procesador, memoria, fabricante y categoría de GPU, tipo de base de datos, número de proyectos y
+   totales aproximados de archivos indexados.</span> Debajo: <span class="ci-ui">Con el uso de funciones: con qué frecuencia se ha utilizado cada página (como patrón de su
+   dirección, sin identificadores), función (búsqueda por modo, chat de IA con un modelo local o remoto, exploradores, análisis de impacto, informes, exportación a PDF,
+   ejecuciones de indexación por desencadenante), herramienta MCP, área de la API HTTP y comando de CLI, los tipos de errores mostrados, el tema y el idioma de la interfaz de las
+   sesiones y la configuración como tipos e intervalos (SSO activado o desactivado, tipos de canales de notificación, números de proyectos, usuarios y
+   plugins).</span>
+2. <span class="ci-ui">Qué no se envía nunca</span>: <span class="ci-ui">Ni datos personales, ni contenidos de archivos, ni nombres de proyectos o archivos, ni
+   rutas, ni consultas de búsqueda o prompts, ni nombres de usuario. Las direcciones IP no se almacenan: el receptor solo deduce el país y el continente
+   a partir de la conexión.</span> <span class="ci-ui">Sin seguimiento de clics: ni posiciones de clics, ni grabaciones de sesiones, ni horas de acciones
+   individuales, ni direcciones con identificadores.</span>
+3. <span class="ci-ui">Las horas almacenadas se encadenan mediante hashes y cada informe se firma, por lo que se detectan los cambios en las estadísticas almacenadas. Un
+   cliente cuyo código fuente es público no puede hacerse totalmente inmune a la manipulación; las comprobaciones del receptor son la protección real.</span>
+4. Los interruptores (consulte [más abajo](#the-switches)).
+
+### Qué no se envía nunca {#what-is-never-sent}
+
+Ni datos personales, ni contenidos de archivos, ni nombres de proyectos o archivos, ni rutas, ni consultas de búsqueda o prompts, ni respuestas, ni nombres de usuario o direcciones de correo
+electrónico, ni nombres de archivos de modelos personalizados. **Sin seguimiento de clics:** ni posiciones de clics, ni grabaciones de sesiones, ni horas de acciones
+individuales, ni direcciones de páginas con identificadores (las páginas se cuentan mediante sus plantillas de ruta, como `/projects/{id}`). Todo lo que contiene un informe es un
+**recuento**, una **categoría** (un intervalo en lugar de un valor exacto) o un **identificador de una lista integrada**; nada procede de datos introducidos por el usuario. El receptor
+deduce el país y el continente a partir de la conexión y no almacena la dirección IP.
+
+### El informe {#the-report}
+
+Cada informe es un documento JSON, firmado con el secreto de la instalación (encabezado `X-ContextIndex-Signature: v1=…`, HMAC-SHA-256). El esquema
+JSON se encuentra en `src/ContextIndex.Infrastructure/UsageStatistics/usage-report.schema.json` en el código fuente.
+
+| Parte | Contenido |
+|---|---|
+| `schema` | `1` sin uso de funciones, `2` con la sección `features`. |
+| `batchId`, `createdAt` | Un identificador aleatorio del informe (un informe reenviado tras perderse una respuesta conserva su identificador, de modo que se cuenta una sola vez) y la hora en que se creó (UTC). |
+| `installationId` | Un identificador aleatorio que el receptor asigna en el primer envío; antes es `null`. Identifica la instalación ante el receptor, no a una persona ni a un equipo. |
+| `installation` | `productVersion` (sin metadatos de compilación), `channel` (`stable`, `prerelease`, `dev`), `os` (`windows`, `linux`, `macos`, `other`), `architecture`, `container` (true/false), `deploymentMode` (`local`, `central`), `managementDatabase` (`sqlite`, `postgresql`), `cpuCores` como categoría (`1-3`, `4-7`, `8-15`, `16-31`, `32-63`, `64+`), `memory` como categoría (`<4gb` … `128gb+`), `gpus` por fabricante (`nvidia`, `amd`, `intel`, `apple`, `qualcomm`, `virtual`, `other`), tipo (`discrete`, `integrated`, `unknown`) y categoría de memoria (nunca el nombre del modelo), `uiLanguages` (usuarios por idioma de la interfaz). |
+| `state` | `projects` (número), proyectos por base de datos de conocimiento (`sqlite`, `postgresql`, `shared`), `files`, `chunks`, `entities` y `relations` indexados como categorías (`0`, `1-9`, `10-99`, … `10m+`), proyectos por modelo de embeddings (identificadores de catálogo, `huggingface`, `custom` o `none`), los modelos de chat y de embeddings instalados (identificadores de catálogo; cualquier otro modelo es `custom`; `huggingface` una vez cuando hay modelos de embeddings de Hugging Face instalados), los [recuentos de hardware](#hardware-counts) de los modelos de chat y de embeddings, el número de plugins aprobados (sin nombres), si el análisis de solicitudes está activado. |
+| `buckets` | Una entrada por cada hora finalizada: `sequence`, `hour` (UTC), `previousHash`, `hash` y los `counters` ([más abajo](#hourly-counters)). |
+| `chain` | `verified`: el resultado de la comprobación de integridad que el propio cliente realiza sobre la cadena almacenada. |
+| `features` | Solo en el esquema 2: el uso de funciones durante un periodo ([más abajo](#feature-usage)). |
+
+### Contadores por hora {#hourly-counters}
+
+Una clave de contador tiene el formato `metric{dimension=value,…}` (dimensiones ordenadas por nombre); los nombres y valores son ASCII en minúsculas de listas integradas, y
+se omiten los recuentos de cero. Las dimensiones de modelo son identificadores de catálogo; cualquier otro modelo se representa solo por su tipo, nunca por un nombre: modelos de chat `local-custom`,
+`ollama`, `openai-compatible`, `other`; modelos de embeddings `huggingface` (un modelo instalado desde Hugging Face: nunca su repositorio, que
+puede ser privado), `custom` (también Ollama, los proveedores compatibles con OpenAI y los proveedores de plugins) o `none`. Las ejecuciones de indexación se cuentan en la hora en que finalizan.
+
+| Contador | Dimensiones | Recuentos |
+|---|---|---|
+| `api.requests` | `group`, `status` | Solicitudes de API HTTP por área (el grupo de rutas, p. ej., `search`) y categoría de estado (`2xx`, `4xx`, `5xx`). |
+| `mcp.tool_calls`, `mcp.tool_errors` | `tool`, `transport` | Llamadas a herramientas MCP y llamadas fallidas, por herramienta y transporte (`stdio`, `http`). |
+| `mcp.http_requests` | `status` | Solicitudes HTTP al endpoint MCP. |
+| `search.requests`, `search.failures` | `channel`, `mode` | Búsquedas y búsquedas fallidas por canal (`ui`, `api`, `mcp`, `cli`) y modo. |
+| `search.latency` | `le`, `mode` | Un histograma de latencia de búsqueda (ms: 50, 100, 250, 500, 1000, 2500, inf). |
+| `index.runs` | `trigger` | Ejecuciones de indexación finalizadas. |
+| `index.runs_failed`, `index.duration_ms`, `index.files_processed`, `index.chunks_written` | ninguna | Ejecuciones con errores, tiempo total de ejecución, archivos añadidos, modificados, renombrados o eliminados, fragmentos escritos. |
+| `embedding.chunks_embedded` | `model` | Fragmentos para los que las ejecuciones han generado embeddings. |
+| `embedding.tokens_embedded` | `model` | Tokens enviados al modelo de embeddings para esos fragmentos ([más abajo](#embedding-tokens)). |
+| `chat.answers` | `model`, `status` | Respuestas del chat. |
+| `chat.conversations`, `chat.tokens_generated`, `chat.prompt_tokens` | `model` | Conversaciones nuevas, tokens generados y tokens de los prompts. |
+| `chat.tokens_per_second` | `le`, `model` | Un histograma de velocidad de generación (5, 10, 20, 40, 80, inf). |
+| `chat.tools` | `kind` | Llamadas a herramientas, búsquedas web y respuestas que han realizado búsquedas en proyectos. |
+| `ai.model_loads` | `device`, `model` | Cargas de modelos de chat locales por categoría de dispositivo. |
+| `ai.model_load_failures`, `ai.model_downloads` | `model` | Cargas fallidas y modelos de chat instalados. |
+| `ai.model_load_placements` | `choice`, `outcome`, `size` | Cargas de modelos de chat locales por ubicación de ejecución ([más abajo](#model-placement)). |
+| `ai.model_load_no_single_gpu_fit` | `fit`, `gpus`, `outcome`, `size` | Cargas cuyo modelo no cabía en la GPU elegida, por lo que algunas capas se asignaron a la CPU. |
+| `ai.model_load_fits_combined_gpus` | `gpus`, `memory`, `outcome`, `size` | De las anteriores, aquellas cuyo modelo no habría cabido en ninguna GPU individual, pero sí en el conjunto de las GPU. |
+| `embedding.model_downloads` | `source` | Modelos de embeddings instalados por origen: `catalog` o `huggingface` (sin nombre de modelo ni de repositorio). |
+| `embedding.throughput` | `device`, `le`, `model`, `precision` | Rendimiento de indexación medido de los modelos de embeddings locales ([más abajo](#embedding-throughput)). |
+| `embedding.indexing_seconds` | `device` | Segundos que los modelos de embeddings locales han dedicado a generar embeddings para la indexación, por categoría de dispositivo ([más abajo](#indexing-load)). |
+| `index.concurrency_minutes` | `runs` | Minutos con ejecuciones de indexación, según el máximo de ejecuciones simultáneas durante el minuto: `1`, `2`, `3`, `4+`. |
+| `index.db_write_minutes` | `le` | Minutos con escrituras en las bases de datos de conocimiento, según las filas por segundo durante la escritura: `10`, `100`, `1000`, `10000`, `inf`. |
+
+#### Tokens de embeddings {#embedding-tokens}
+
+Los tokens de embeddings son los tokens de las entradas que el modelo ha recibido realmente (incluidos prefijos como `passage: `), contados en los puntos donde
+ya se conocen, por lo que el recuento no supone ningún coste:
+
+| Proveedor | Origen del recuento |
+|---|---|
+| Modelos ONNX locales | Exacto: el número de identificadores de token tras truncar la entrada al *máximo de tokens de entrada* del perfil, incluidos los tokens especiales (no se cuenta el relleno de los lotes de GPU). Nada se tokeniza dos veces. |
+| Ollama | `prompt_eval_count` de la respuesta de `/api/embed`. |
+| Servidores compatibles con OpenAI | `usage.prompt_tokens` de la respuesta de `/v1/embeddings` o, en su defecto, `usage.total_tokens`. |
+| Servidores sin campo de uso, proveedores de plugins | Estimado del mismo modo que la estimación de tokens almacenada de los fragmentos: unos cuatro caracteres por token de cada entrada tal como se envía. El servidor puede truncarla aún más, por lo que la estimación puede superar lo que ha procesado. |
+
+Cada ejecución de indexación almacena su recuento; las ejecuciones registradas antes de esta versión cuentan como 0 y no añaden ningún contador.
+
+#### Recuentos de hardware {#hardware-counts}
+
+Parte de `state`, solo recuentos, con todas las categorías enumeradas, sin nombres ni identificadores de perfiles, modelos o GPU:
+
+| Campo | Recuentos |
+|---|---|
+| `chatModelPlacements` | Modelos de chat locales instalados por configuración de ubicación de ejecución: `automatic`, `pinned-gpu`, `pinned-cpu`, `plugin`. |
+| `embeddingDeviceChoices` | Perfiles de embeddings locales (ONNX) en uso por [opción de hardware](../user-guide/models-and-embeddings#hardware): `default-auto`, `default-cpu`, `default-gpu`, `own-auto`, `own-cpu`, `own-gpu`. |
+| `embeddingDevices` | Los mismos perfiles por categoría del dispositivo en el que se ejecutan: `cpu` o `gpu-<vendor>-<kind>` (fabricante `nvidia`, `amd`, `intel`, `other`; tipo `discrete`, `integrated`, `other`). |
+| `embeddingFallbacks` | Los que requerían una GPU pero no se ejecutan en ella, por motivo: `unsupported-os`, `no-directml`, `no-device`, `device-missing`, `load-failed`, `device-lost`, `gpu-memory`. |
+
+#### Rendimiento de embeddings {#embedding-throughput}
+
+El proveedor integrado mide sus llamadas de indexación para calcular la [velocidad de indexación prevista](../user-guide/models-and-embeddings#expected-indexing-speed).
+Mientras las estadísticas están activadas, también conserva, por hora, modelo, categoría de dispositivo y precisión, los fragmentos y el tiempo, ya agrupados en categorías. Cada
+hora con al menos 64 fragmentos de una combinación se cuenta una vez en su categoría: `le` fragmentos por segundo (2, 5, 10, 20, 50, 100, 200, 500, inf),
+`device` `cpu` o `gpu-<vendor>-<kind>`, `model` un identificador de catálogo, `huggingface` o `custom`, `precision` `int8`, `q4`, `fp16` o `fp32`. Sin
+nombres ni identificadores de modelos, repositorios, GPU o equipos. Muestran qué hardware genera embeddings y a qué velocidad en la práctica, de modo que los valores predeterminados y las estimaciones puedan
+ajustarse a instalaciones reales. Mientras las estadísticas están desactivadas, no se conserva nada para ellas (sí se mantiene la medición local de la velocidad prevista).
+
+#### Carga de indexación {#indexing-load}
+
+`embedding.indexing_seconds`, `index.concurrency_minutes` e `index.db_write_minutes` indican, por categorías, la carga que la indexación supone para una instalación
+(las mismas cifras que el [uso en tiempo real](../user-guide/models-and-embeddings#live-usage) de las tarjetas de los modelos). Los segundos por categoría de dispositivo proceden
+de las mismas sumas por hora que el rendimiento. Los minutos proceden de los intervalos de un minuto del monitor del sistema, que ya se almacenan de todos modos (el máximo
+de ejecuciones durante el minuto; las filas por segundo durante la escritura), por lo que no aparecen cuando el monitor del sistema no recopila datos. Sin nombres de proyectos, modelos,
+GPU, equipos o instancias.
+
+#### Ubicación de ejecución del modelo {#model-placement}
+
+Cada carga correcta de un modelo de chat local almacena su ubicación de ejecución por categorías junto con el evento de carga; los intervalos por hora cuentan solo las
+categorías, sin el modelo y sin nombres ni identificadores de dispositivos:
+
+| Dimensión | Valores |
+|---|---|
+| `choice` | Lo que el administrador ha elegido para el modelo: `automatic`, `pinned-gpu`, `pinned-cpu`, `plugin`. |
+| `outcome` | Dónde se ha cargado finalmente: `gpu-full`, `gpu-partial` (el resto de las capas en la CPU porque el modelo no cabía), `gpu-partial-limited` (capas en GPU limitadas por el administrador), `cpu-no-fit`, `cpu` (fijado, aceleración por GPU desactivada, ninguna GPU utilizable, una GPU con errores), `gpu-split` (un plugin ha repartido las capas entre varias GPU), `multi-instance` (réplicas de un plugin). |
+| `size` | La memoria que necesita el modelo completo según la estimación de la ubicación de ejecución: `0-1gb`, `2-3gb`, `4-7gb`, `8-15gb`, `16-23gb`, `24-47gb`, `48-95gb`, `96gb+`, `unknown`. |
+| `gpus` | GPU que la ubicación de ejecución podía utilizar durante la carga: `0`, `1`, `2`, `3`, `4+`. |
+| `fit` | Dónde habría cabido un modelo que no cabía en la GPU elegida, con dos o más GPU utilizables: `single`, `free` (la memoria libre de todas las GPU en conjunto), `total` (solo su memoria total), `none`; `unknown` en los demás casos. |
+| `memory` | `free` o `total`, como en `fit`: solo estas cargas se cuentan en `ai.model_load_fits_combined_gpus`. |
+
+Los receptores aceptan nuevos contadores y nuevos campos opcionales sin necesidad de una actualización: comprueban la gramática de las claves de contador y los intervalos de valores, no una lista
+de nombres, e ignoran los campos que aún no conocen.
+
+### Uso de funciones {#feature-usage}
+
+Con <span class="ci-ui">Incluir el uso de funciones</span> activado, un informe (esquema 2) también incluye recuentos agregados de un periodo. Proceden de
+contadores de bajo coste en memoria (sin escritura en la base de datos por cada uso); cada proceso (host web, servidor MCP stdio, comando de CLI) almacena sus recuentos en la
+base de datos de gestión cada cinco minutos y cuando se detiene. El próximo informe los recoge; un informe reenviado tras perderse una respuesta incluye
+exactamente la misma sección; una vez que el receptor confirma su recepción, los recuentos se eliminan y comienza un nuevo periodo. Solo se cuentan las claves de una
+lista integrada de claves permitidas (como máximo 1024 claves, cada una limitada a 1 000 000 000).
+
+| Campo | Contenido |
+|---|---|
+| `from`, `to` | Inicio y fin del periodo de recuento (UTC, segundos). |
+| `counts` | `category:name` → número de usos durante el periodo (se omiten los recuentos de cero). |
+| `settings.sso` | El inicio de sesión mediante un proveedor de identidad externo (OIDC) está activado (`true`/`false`). |
+| `settings.notificationChannels` | Tipos de canales de notificación configurados: `email`, `telegram`, `webhook-generic`, `webhook-teams`, `webhook-slack`, `webhook-discord`. |
+| `settings.projects`, `settings.users`, `settings.plugins` | Números de proyectos, cuentas de usuario y plugins aprobados como intervalos: `0`, `1`, `2-5`, `6-20`, `21-100`, `101-500`, `501+` (los números pequeños exactos podrían permitir identificar una instalación). |
+
+#### Todas las claves que se pueden enviar {#every-feature-key}
+
+La lista de claves permitidas se encuentra en `src/ContextIndex.Core/Usage/feature-usage-keys.json` en el código fuente; el receptor descarta los recuentos de claves que no conoce.
+Nunca se cuenta nada más. Las pruebas comprueban que todas las rutas de página, herramientas MCP, grupos de rutas de API y comandos de CLI de la compilación estén en ella.
+
+| Categoría | Se cuenta cuando | Nombres |
+|---|---|---|
+| `page:` | Se abre una página (navegación interactiva o una página renderizada en el servidor; el renderizado previo de una página interactiva no se cuenta dos veces; un cambio en la cadena de consulta o el fragmento no constituye una página nueva). | `/`, `/account/api-keys`, `/account/consent`, `/account/denied`, `/account/forgot-password`, `/account/login`, `/account/notifications`, `/account/profile`, `/account/recover`, `/account/recovery-codes`, `/account/reset-password`, `/account/setup`, `/account/setup/email`, `/account/setup/usage-statistics`, `/account/sign-in-link`, `/account/sign-in-link/confirm`, `/account/two-factor`, `/account/two-factor/setup`, `/account/usage`, `/admin/ai-models`, `/admin/ai-models/events`, `/admin/audit`, `/admin/database`, `/admin/database-connections`, `/admin/diagnostics`, `/admin/logs`, `/admin/models`, `/admin/monitoring`, `/admin/notifications`, `/admin/oauth-clients`, `/admin/observability`, `/admin/plugins`, `/admin/settings`, `/admin/sign-in`, `/admin/updates`, `/admin/usage-statistics`, `/admin/users`, `/chat`, `/chat/{conversationid}`, `/developers`, `/documents/{id}`, `/error`, `/error/{statuscode}`, `/explore`, `/explore/entity`, `/explore/hierarchy`, `/explore/table`, `/graph`, `/graph/{view}`, `/impact`, `/indexing`, `/indexing/runs/{runid}`, `/monitoring/api`, `/monitoring/chat`, `/monitoring/mcp`, `/monitoring/models`, `/monitoring/search`, `/monitoring/system`, `/operations`, `/projects`, `/projects/new`, `/projects/{id}`, `/projects/{id}/statistics`, `/release-notes`, `/reports`, `/search`, `/support`, `/ui-kit` |
+| `feature:` | Se utiliza una función desde la interfaz web, la API HTTP o la CLI (los clientes MCP se cuentan por herramienta). | `search.hybrid`, `search.keyword`, `search.semantic`, `search.none` (búsqueda según el modo utilizado realmente), `quick-search` (la búsqueda global, Ctrl+K), `document.open`, `knowledge-explorer.entity`, `knowledge-explorer.dependencies`, `knowledge-explorer.table`, `impact-analysis`, `graph-explorer.files`, `graph-explorer.architecture`, `graph-explorer.knowledge`, `graph-explorer.cross-project`, `huggingface.embedding-search` (una búsqueda de modelos de embeddings en Hugging Face; nunca la consulta), `chat.local` (una respuesta de un modelo ejecutado por ContextIndex), `chat.remote` (Ollama o un endpoint compatible con OpenAI; nunca el nombre del modelo), `report.html`, `report.pdf`, `index.manual`, `index.schedule`, `index.watch`, `index.startup`, `index.api`, `index.cli`, `index.configuration-change`, `index.storage-migration` (ejecuciones de indexación finalizadas por desencadenante) |
+| `mcp:` | Se llama a una herramienta MCP integrada (stdio y HTTP). | `analyze_impact`, `find_entities`, `get_architecture_map`, `get_cross_project_map`, `get_document`, `get_document_hierarchy`, `get_entity_relationships`, `get_file_dependencies`, `get_impact_diagram`, `get_indexing_status`, `get_project_information`, `get_project_structure`, `get_table_details`, `search_knowledge`, `trace_dependencies` |
+| `api:` | Se realiza una llamada correcta (2xx/3xx) a la API HTTP, según el grupo de rutas del endpoint coincidente (nunca la URL). | `account`, `admin`, `chat`, `document`, `documents`, `entities`, `graph`, `health`, `hierarchy`, `indexing`, `manage`, `monitoring`, `projects`, `reports`, `search`, `tables` |
+| `cli:` | Se ejecuta un comando de CLI que abre la base de datos (solo el nombre, nunca sus argumentos; `version` y `service` no se cuentan). | `backup`, `index`, `info`, `mcp`, `migrate`, `models`, `plugins`, `projects`, `reset-password`, `reset-sign-in-methods`, `search`, `setup-admin`, `setup-token`, `unlock` |
+| `error:` | La interfaz web muestra un error, por tipo (nunca el mensaje). | `validation`, `not-found`, `access-denied`, `ambiguous`, `rejected` (otro rechazo por parte de ContextIndex), `unexpected` |
+| `theme:` | Se inicia una sesión interactiva, según su tema. | `dark`, `light` |
+| `language:` | Se inicia una sesión interactiva, según el idioma de su interfaz. | `ar`, `de`, `el`, `en`, `es`, `fr`, `it`, `pt`, `tr` |
+
+El modo de implementación, el tipo de base de datos y los idiomas de la interfaz ya se incluyen en `installation`; las búsquedas por modo, las ejecuciones de indexación por desencadenante y las respuestas del chat por
+modelo también se incluyen en los contadores por hora; la sección de funciones los cuenta con independencia del análisis de solicitudes.
+
+### Ejemplo {#example}
+
+Un informe de esquema 2 (abreviado: un intervalo de una hora):
+
+```json
+{
+  "schema": 2,
+  "batchId": "6f1c2a4e-8b0d-4c4e-9a51-2f7d3c1b9e10",
+  "installationId": "0b7e6a52-3c1d-4f0e-8a2b-9d4c5e6f7a81",
+  "createdAt": "2026-11-23T14:05:12Z",
+  "installation": { "productVersion": "0.9.0", "channel": "stable", "os": "windows", "architecture": "x64", "container": false,
+    "deploymentMode": "local", "managementDatabase": "sqlite", "cpuCores": "8-15", "memory": "32-63gb",
+    "gpus": [{ "vendor": "nvidia", "kind": "discrete", "memory": "8-15gb" }], "uiLanguages": { "de": 1 } },
+  "state": { "projects": 3, "projectsByDatabase": { "postgresql": 0, "shared": 0, "sqlite": 3 }, "files": "1k-9k", "chunks": "10k-99k",
+    "entities": "10k-99k", "relations": "10k-99k", "embeddingModels": { "multilingual-e5-small": 3 }, "installedChatModels": ["qwen3-4b-q4km"],
+    "installedEmbeddingModels": ["multilingual-e5-small"], "approvedPlugins": 0, "requestAnalytics": true },
+  "buckets": [{ "sequence": 41, "hour": "2026-11-23T08:00:00Z", "previousHash": "…", "hash": "…",
+    "counters": { "embedding.chunks_embedded{model=multilingual-e5-small}": 120,
+      "embedding.tokens_embedded{model=multilingual-e5-small}": 31744, "search.requests{channel=ui,mode=hybrid}": 4 } }],
+  "chain": { "verified": true },
+  "features": {
+    "from": "2026-11-22T14:03:40Z",
+    "to": "2026-11-23T14:05:12Z",
+    "counts": {
+      "api:search": 12,
+      "cli:index": 1,
+      "error:validation": 1,
+      "feature:chat.local": 5,
+      "feature:impact-analysis": 2,
+      "feature:index.watch": 9,
+      "feature:report.pdf": 1,
+      "feature:search.hybrid": 17,
+      "language:de": 3,
+      "mcp:search_knowledge": 40,
+      "page:/": 3,
+      "page:/projects/{id}": 7,
+      "page:/search": 6,
+      "theme:dark": 3
+    },
+    "settings": { "sso": false, "notificationChannels": ["email", "webhook-teams"], "projects": "2-5", "users": "1", "plugins": "0" }
+  }
+}
+```
+
+## Los interruptores {#the-switches}
+
+<Screenshot
+  name="usage-statistics/feature-usage"
+  alt="Los dos interruptores: Recopilar y enviar estadísticas de uso anónimas e Incluir el uso de funciones, con Uso de funciones contado desde en el estado"
+  marks={[
+    {n: 1, region: 'enable'},
+    {n: 2, region: 'feature-usage'},
+    {n: 3, region: 'feature-since'},
+  ]}
+/>
+
+1. <span class="ci-ui">Recopilar y enviar estadísticas de uso anónimas</span>: <span class="ci-ui">Al desactivarlo, la recopilación y el envío se detienen de inmediato.
+   Las estadísticas ya almacenadas se conservan hasta que las elimine.</span> La confirmación se muestra con <span class="ci-ui">Las estadísticas de uso están activadas.</span> o
+   <span class="ci-ui">Las estadísticas de uso están desactivadas.</span> Mientras está desactivado: <span class="ci-ui">Las estadísticas de uso están desactivadas: no se
+   recopila ni se envía nada.</span> Al desactivarlo también se eliminan los recuentos de uso de funciones.
+2. <span class="ci-ui">Incluir el uso de funciones</span>: <span class="ci-ui">Cuenta con qué frecuencia se usan las páginas, las funciones, las herramientas MCP, las áreas de la API y los
+   comandos de la CLI. Al desactivarlo, se conservan las estadísticas básicas y se eliminan de inmediato los recuentos de funciones.</span> Solo se puede cambiar mientras las
+   estadísticas están activadas, y la confirmación se muestra con <span class="ci-ui">El uso de funciones está incluido.</span> o <span class="ci-ui">El uso de funciones ya no
+   está incluido; se eliminaron sus recuentos.</span> Mientras está desactivado, los informes usan el esquema 1 y no se cuenta nada.
+3. <span class="ci-ui">Uso de funciones contado desde</span> en el estado: el inicio del periodo de recuento actual, o
+   <span class="ci-ui">No incluido</span>.
+
+| Interruptor | Predeterminado | Efecto |
+|---|---|---|
+| <span class="ci-ui">Recopilar y enviar estadísticas de uso anónimas</span> | activado | Al desactivarlo, la recopilación y el envío se detienen de inmediato y se eliminan los recuentos de uso de funciones. Los recuentos por hora almacenados se conservan hasta que seleccione <span class="ci-ui">Eliminar estadísticas locales</span>. |
+| <span class="ci-ui">Incluir el uso de funciones</span> | activado (mientras las estadísticas están activadas) | Al desactivarlo, se conservan las estadísticas básicas (esquema 1) y se eliminan de inmediato los recuentos de uso de funciones (almacenados y en memoria); no se cuenta nada hasta que vuelva a activarlo. |
+
+Al volver a activar las estadísticas, el recuento empieza en la hora actual; los datos del tiempo que estuvieron desactivadas nunca se completan después. Cada cambio se
+anota en el [registro de auditoría](./security-and-audit) ([más abajo](#audit)).
+
+:::note[Un receptor que aún no reconoce el uso de funciones]
+
+Un receptor que solo acepta el esquema 1 rechaza los informes con el esquema 2. ContextIndex vuelve a enviar el mismo informe (mismo id, mismas horas) con el
+esquema 1, descarta los recuentos de funciones de ese periodo y envía informes con el esquema 1 durante 7 días antes de volver a probar el esquema 2. La página lo indica:
+<span class="ci-ui">El receptor aún no acepta el uso de funciones: los informes se envían sin él hasta …</span>
+
+:::
+
+## Estado {#status}
+
+<Screenshot
+  name="usage-statistics/status"
+  alt="El estado: receptor, horas pendientes de envío, comprobación de integridad, los botones Enviar ahora y Eliminar y la indicación"
+  marks={[
+    {n: 1, region: 'receiver'},
+    {n: 2, region: 'pending'},
+    {n: 3, region: 'chain'},
+    {n: 4, region: 'actions'},
+    {n: 5, region: 'hint'},
+  ]}
+/>
+
+1. <span class="ci-ui">Receptor</span>: el nombre de host del receptor al que se envían los informes, o el motivo por el que no se envía nada:
+
+   | Texto | Significado |
+   |---|---|
+   | Un nombre de host | Los informes se envían a ese destino una vez al día. Las compilaciones de versión envían al receptor que gestiona el proyecto ContextIndex. |
+   | <span class="ci-ui">Esta compilación aún no tiene receptor: no se envía nada.</span> | El receptor integrado no está configurado en esta versión. |
+   | <span class="ci-ui">Compilación de desarrollo: no se usa el receptor integrado, no se envía nada. Configure ContextIndex:UsageStatistics:Endpoint para enviar.</span> | Una compilación a partir del código fuente (como en las capturas de pantalla). |
+   | <span class="ci-ui">El envío está desactivado por la configuración (ContextIndex:UsageStatistics:Endpoint está vacío): no se envía nada.</span> | La configuración ha desactivado el envío. |
+   | <span class="ci-ui">El receptor configurado (ContextIndex:UsageStatistics:Endpoint) no es una dirección HTTPS: no se envía nada.</span> | Una dirección incorrecta en la configuración. |
+
+2. <span class="ci-ui">Horas pendientes de envío</span>: grupos de datos por hora almacenados que aún no se han enviado. Al lado: <span class="ci-ui">Id de
+   instalación</span> (o <span class="ci-ui">Lo asigna el receptor en el primer envío</span>), <span class="ci-ui">Recopilando desde</span>,
+   <span class="ci-ui">Uso de funciones contado desde</span> y <span class="ci-ui">Horas enviadas (conservadas durante … días)</span>.
+3. <span class="ci-ui">Comprobación de integridad</span>: <span class="ci-ui">Intacta</span>, o <span class="ci-ui">Rota en la hora n.º …: las estadísticas
+   almacenadas se modificaron y no se envían. Elimine las estadísticas locales para empezar de nuevo.</span> Otros datos: <span class="ci-ui">Último
+   envío</span> (o <span class="ci-ui">Todavía no</span>), <span class="ci-ui">Resultado</span> y <span class="ci-ui">Próximo envío</span>.
+4. <span class="ci-ui">Enviar ahora</span> envía de una vez todas las horas pendientes (se registra en la auditoría como `usage-statistics.sent`); *Resultado* muestra entonces el
+   resultado del envío (los lectores de pantalla anuncian <span class="ci-ui">Envío finalizado.</span>). <span class="ci-ui">Eliminar estadísticas locales</span> pregunta <span class="ci-ui">¿Desea eliminar todas las estadísticas de uso
+   almacenadas en este servidor? Los informes ya enviados se conservan en el receptor.</span> y confirma con
+   <span class="ci-ui">Se eliminaron las estadísticas de uso locales.</span> (se registra en la auditoría como `usage-statistics.deleted`); se inicia una nueva cadena y
+   también se eliminan los recuentos de funciones.
+5. Por qué está deshabilitado <span class="ci-ui">Enviar ahora</span>: <span class="ci-ui">Active las estadísticas de uso para enviar.</span> o
+   <span class="ci-ui">«Enviar ahora» necesita un receptor (ContextIndex:UsageStatistics:Endpoint).</span>
+
+Los resultados de un envío:
+
+| Resultado | Significado |
+|---|---|
+| <span class="ci-ui">Enviado (… horas)</span> | El receptor almacenó el informe. |
+| <span class="ci-ui">Nada que enviar</span> | No había ninguna hora pendiente. |
+| <span class="ci-ui">No enviado: las estadísticas almacenadas se modificaron</span> | La comprobación de integridad falló; elimine las estadísticas locales. |
+| <span class="ci-ui">No enviado: falló el registro en el receptor; se volverá a intentar más tarde</span> | El primer contacto falló. |
+| <span class="ci-ui">No enviado: el receptor no aceptó la firma; ContextIndex se registra de nuevo</span> | El receptor ya no reconoce la instalación. |
+| <span class="ci-ui">El receptor rechazó un informe (…)</span> | Rechazado de forma definitiva (esquema, cadena, plausibilidad); no se vuelve a enviar. |
+| <span class="ci-ui">No enviado (…); las horas se conservan y se envían más tarde</span> | Error de red, tiempo de espera agotado, límite de solicitudes o error del servidor. |
+
+## La vista previa {#the-preview}
+
+<span class="ci-ui">Este es el JSON real que transmite el próximo envío. La hora en curso se añade cuando termina.</span> La vista previa se
+genera a partir de las horas almacenadas y los recuentos de funciones actuales, exactamente igual que un informe real (con el `batchId` de un informe pendiente de
+reintento o, en caso contrario, `null`). <span class="ci-ui">Actualizar vista previa</span> la vuelve a generar. Léala antes de decidir: lo que ve es todo lo que
+se envía.
+
+## Cómo funciona {#how-it-works}
+
+- **Recuento**: cada hora finalizada (cinco minutos después de su fin) se convierte en un grupo de contadores almacenado, incluidas las horas sin uso (el
+  receptor puede ver así que la instalación estuvo en funcionamiento). No se almacena ningún evento, consulta ni solicitud individual.
+- **Envío**: una vez al día (24 horas más un retraso aleatorio de hasta una hora; la primera vez, entre 5–30 minutos después del inicio), se envían todas las horas
+  pendientes, hasta 168 horas por informe y 10 informes por envío. Tras un fallo, se esperan 15 minutos antes del siguiente intento; ese tiempo se duplica hasta un máximo de 12 horas.
+  No se envía nada mientras el servidor está sin conexión; todo queda pendiente localmente hasta el siguiente informe enviado correctamente.
+- **La conexión**: solo HTTPS, únicamente a direcciones públicas, sin redirecciones ni cookies, con el agente de usuario
+  `ContextIndex-UsageStatistics/1`. El cliente no envía la ubicación.
+- **Registro**: en el primer envío, la instalación se registra en el receptor, que emite el `installationId` y un secreto; a partir de entonces, cada
+  informe se firma con ese secreto (HMAC-SHA-256). Cuando el receptor deja de aceptar la firma, ContextIndex se registra de nuevo.
+- **Protección**: el hash de cada grupo abarca sus contadores y el hash del grupo anterior (una cadena de hashes); un HMAC local con una clave protegida
+  por las claves de Data Protection de la instalación detecta cambios en los grupos almacenados. Un cliente cuyo código fuente es público no puede hacerse
+  completamente resistente a la manipulación; las comprobaciones del receptor (firma por instalación, id de informe contabilizados una sola vez, continuidad de la cadena, plausibilidad y límites
+  de tamaño, la lista estricta de funciones permitidas) constituyen la protección real.
+- **Conservación**: las horas enviadas se conservan localmente durante 30 días (`RetentionDays`) y nunca se vuelven a enviar; las horas que no se han podido enviar se eliminan
+  sin enviar al cabo de 90 días (`UnsentRetentionDays`).
+
+## Auditoría {#audit}
+
+Cada cambio figura en el [registro de auditoría](./security-and-audit) (destino `usage-statistics`, con el canal `ui`, `api`, `setup` o `system`):
+`usage-statistics.enabled` / `.disabled` y `.feature-usage-enabled` / `.feature-usage-disabled` (valor anterior → nuevo, recuentos de funciones
+descartados), `.sent` / `.send-failed` (cada envío que llegó al receptor, realizado por el administrador en el caso de <span class="ci-ui">Enviar ahora</span>, o
+por `system` en los demás casos; por cada informe, el id, las horas, el esquema y los recuentos de funciones que se restablecieron), `.registered` / `.registration-failed`, `.deleted`
+(<span class="ci-ui">Eliminar estadísticas locales</span>, con los recuentos de funciones descartados) y `.pruned` (horas enviadas eliminadas al finalizar el
+periodo de retención).
+
+## Configuración {#configuration}
+
+| Clave | Predeterminado | Efecto |
+|---|---|---|
+| `ContextIndex:UsageStatistics:Endpoint` | sin establecer: el receptor integrado (solo en compilaciones de versión) | La URL base del receptor (HTTPS). Una cadena vacía, `off` o `none`: nunca se envía nada, la vista previa sigue funcionando. |
+| `ContextIndex:UsageStatistics:RetentionDays` | `30` | Días durante los que se conservan localmente las horas enviadas. |
+| `ContextIndex:UsageStatistics:UnsentRetentionDays` | `90` | Días durante los que se conservan las horas no enviadas antes de eliminarlas sin enviar. |
+| `ContextIndex:UsageStatistics:MaxBucketsPerBatch` | `168` | Horas por informe (una semana). |
+| `ContextIndex:UsageStatistics:MaxBatchesPerSend` | `10` | Informes por envío. |
+
+La recopilación de estadísticas y del uso de funciones depende del ajuste que el administrador establece en esta página, no de la configuración. Para asegurarse de que una
+instalación nunca envíe nada, establezca `ContextIndex__UsageStatistics__Endpoint=off`.
+
+Las mismas funciones están disponibles en la API HTTP para administradores (sesión del navegador, todos los cambios se registran en la auditoría):
+`GET /api/v1/admin/usage-statistics`, `GET …/preview`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`409` con
+`usage-statistics-disabled` o `usage-statistics-no-endpoint`) y `DELETE …/data`. Consulte la
+[referencia de la API](../http-api/reference/administration).
+
+| Mensaje | Solución |
+|---|---|
+| <span class="ci-ui">No se pudieron cargar las estadísticas de uso.</span> | <span class="ci-ui">Reintentar</span>; compruebe el registro del servidor. |
+
+## Páginas relacionadas {#related-pages}
+
+- [Configuración inicial](../getting-started/first-run-setup): la elección al inicio.
+- [Configuración](./settings) y [Seguridad y auditoría](./security-and-audit).
+- [Actualizaciones](./updates): la comprobación de actualizaciones, la otra conexión opcional a Internet.
+- [Referencia de configuración](./configuration-reference).

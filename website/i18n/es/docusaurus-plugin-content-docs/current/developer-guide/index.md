@@ -1,0 +1,63 @@
+---
+title: "Guía para desarrolladores"
+description: "Compile, ejecute, pruebe y amplíe ContextIndex: por dónde empezar como nuevo desarrollador, las páginas de esta guía y dónde se han trasladado las antiguas notas para desarrolladores de docs/."
+---
+
+La guía para desarrolladores está dirigida a quienes compilan, modifican, prueban o publican versiones de ContextIndex, y a los desarrolladores de plugins autorizados. Los usuarios y
+administradores encontrarán los temas que les corresponden en la [guía de usuario](../user-guide/index.md) y en [Administración](../administration/index.md); las secciones de referencia
+([CLI](../cli/index.md), [MCP](../mcp/index.md), [API HTTP](../http-api/index.md)) sirven a ambos grupos.
+
+## Por dónde empezar {#where-to-start}
+
+1. **[Ejecutar desde Visual Studio](developer-guide/visual-studio)**: desde un repositorio recién clonado hasta ContextIndex en funcionamiento, los proyectos que se pueden iniciar, los puertos, el directorio
+   de datos, Depuración y Release.
+2. **[Arquitectura](./architecture.md)**: los proyectos y sus dependencias, el enrutamiento del almacenamiento, la canalización de indexación, el entorno de ejecución del chat,
+   MCP, la API y el host de plugins.
+3. **[Pruebas](./testing.md)**: las cuatro baterías de pruebas, las variables para activarlas expresamente y la política sobre pruebas inestables.
+4. **[Contribuciones y versiones](./contributing.md)**: la licencia y el acuerdo de contribución, el flujo de trabajo, el control de versiones y la canalización
+   de publicación de versiones.
+
+## Las páginas de esta guía {#pages}
+
+| Página | Léala cuando… |
+|---|---|
+| [Ejecutar desde Visual Studio](developer-guide/visual-studio) | configure la solución o inicie la aplicación web, el AppHost de Aspire, la CLI o el proveedor de identidades de prueba. |
+| [Arquitectura](./architecture.md) | necesite un mapa del código: módulos, hosts, servicios en segundo plano, almacenamiento, canalización, búsqueda y grafo, chat, MCP, plugins, notificaciones. |
+| [Analizadores y lenguajes](./analyzers.md) | trabaje en un analizador o necesite saber qué extrae ContextIndex de un lenguaje. |
+| [Pruebas](./testing.md) | ejecute, escriba o depure pruebas, o configure PostgreSQL, los modelos o la GPU para las baterías de pruebas opcionales. |
+| [Migraciones de bases de datos](./database-migrations.md) | modifique el esquema de gestión (EF Core, ambos proveedores) o el esquema de conocimiento. |
+| [Localización](./localization.md) | añada o modifique un texto de la interfaz de usuario, un idioma o el comportamiento de derecha a izquierda. |
+| [Sistema de diseño](./design-system.md) | cree o modifique componentes de la interfaz de usuario: tokens, componentes, temas, la política de seguridad de contenido. |
+| [SDK de plugins](./plugin-sdk.md) | escriba un plugin (solo desarrolladores de plugins autorizados, sección 7 de CISAL). |
+| [Documentación y capturas de pantalla](./documentation.md) | escriba páginas de este sitio o regenere sus capturas de pantalla y las imágenes del README. |
+| [Contribuciones y versiones](./contributing.md) | abra una solicitud de incorporación de cambios, firme el acuerdo de contribución o publique una versión beta o estable. |
+
+## Dónde se han trasladado las antiguas notas de `docs/` {#former-notes}
+
+Las notas en Markdown que antes estaban en `docs/`, en la raíz del repositorio, se han trasladado a este sitio. Los archivos que el código, los scripts, las pruebas o
+los textos del producto siguen mencionando se conservan como referencias de una sola línea; los demás se han eliminado.
+
+| Archivo anterior | Ubicación actual |
+|---|---|
+| `ARCHITECTURE.md`, `GRAPH.md` (funcionamiento interno) | [Arquitectura](./architecture.md) |
+| `ANALYZERS.md` | [Analizadores y lenguajes](./analyzers.md) |
+| `PLUGIN-SDK.md`, `LICENSING.md`, las partes de `PLUGINS.md` dirigidas a desarrolladores | [SDK de plugins](./plugin-sdk.md) |
+| `LOCALIZATION.md` | [Localización](./localization.md) |
+| `design-system.md` | [Sistema de diseño](./design-system.md) |
+| `RELEASING.md`, `VERSIONING.md` | [Contribuciones y versiones](./contributing.md) |
+| «Añadir un cambio de esquema» de `UPGRADING.md`, las partes sobre migraciones de `DATABASE.md` | [Migraciones de bases de datos](./database-migrations.md) |
+| Cobertura de las pruebas de seguridad de `SECURITY.md` | [Pruebas](./testing.md#security-regression-tests) |
+| «Para desarrolladores» de `NOTIFICATIONS.md` | [Arquitectura: notificaciones para desarrolladores](./architecture.md#notifications-for-developers) |
+| `MCP.md` | [MCP](../mcp/index.md), [Referencia de herramientas](../mcp/tools.md), [MCP remoto](../mcp/remote-mcp.md), [`contextindex mcp`](../cli/mcp.md) |
+| `API.md` | [API HTTP](../http-api/index.md) y la referencia en `/api/docs` de una instancia |
+| `UPGRADING.md`, `DEPLOYMENT.md` | [Instalación](../installation/index.md) y [Actualización](../installation/upgrading.md); los comandos en [`migrate`](../cli/migrate.md) y [`backup`](../cli/backup.md) |
+| `CONFIGURATION.md`, `DATABASE.md`, `SECURITY.md`, `OBSERVABILITY.md`, `NOTIFICATIONS.md`, `UPDATES.md`, las partes de `PLUGINS.md` dirigidas a administradores | [Administración](../administration/index.md) |
+| `CHAT.md`, `EMBEDDINGS.md`, la interfaz de usuario de `GRAPH.md` | [Guía de usuario](../user-guide/index.md): [Chat de IA](../user-guide/ai-chat.mdx), [Modelos de IA locales](user-guide/local-ai-models), [Modelos y embeddings](../user-guide/models-and-embeddings.mdx), [Explorador del grafo](../user-guide/graph-explorer.mdx) |
+
+`docs/brand` (logotipos) y `docs/images/showcase` (las imágenes del README) permanecen donde están.
+
+## Páginas relacionadas {#related-pages}
+
+- [Primeros pasos](../getting-started/index.md)
+- [Referencia de la CLI](../cli/index.md)
+- [Solución de problemas](../troubleshooting/index.md)
