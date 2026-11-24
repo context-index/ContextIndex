@@ -81,30 +81,30 @@
     private RenderFragment Table(string title, string keyTitle, IReadOnlyList<ChatUsageGroup> groups, Func<string, string> label, string testId) => __builder =>
     {
         <Section Title="@title" Level="3" Flush="true" data-testid="@testId">
-            <DataTable Items="groups" Caption="@title" Dense="true" MinWidth="760px" PageSize="10" PageSizeOptions="@([10, 25, 50])">
+            <DataTable Items="groups" Caption="@title" Dense="true" MinWidth="320px" PageSize="10" PageSizeOptions="@([10, 25, 50])">
                 <HeaderContent>
                     <SortHeader Title="@keyTitle" SortBy="g => g.Key" />
-                    <SortHeader Title="@L["ChatUsageConversations"]" SortBy="g => g.Totals.Conversations" Numeric="true" />
+                    <SortHeader Title="@L["ChatUsageConversations"]" SortBy="g => g.Totals.Conversations" Numeric="true" Class="ci-col-md" />
                     <SortHeader Title="@L["ChatUsageQuestions"]" SortBy="g => g.Totals.Questions" Numeric="true" />
-                    <SortHeader Title="@L["ChatUsagePromptTokens"]" SortBy="g => g.Totals.PromptTokens" Numeric="true" />
-                    <SortHeader Title="@L["ChatUsageAnswerTokens"]" SortBy="g => g.Totals.CompletionTokens" Numeric="true" />
-                    <SortHeader Title="@L["ChatUsageSpeed"]" SortBy="g => g.Totals.TokensPerSecond" Numeric="true" />
-                    <SortHeader Title="@L["ChatUsageLatency"]" SortBy="g => g.Totals.AverageLatencyMs" Numeric="true" />
+                    <SortHeader Title="@L["ChatUsagePromptTokens"]" SortBy="g => g.Totals.PromptTokens" Numeric="true" Class="ci-col-lg" />
+                    <SortHeader Title="@L["ChatUsageAnswerTokens"]" SortBy="g => g.Totals.CompletionTokens" Numeric="true" Class="ci-col-lg" />
+                    <SortHeader Title="@L["ChatUsageSpeed"]" SortBy="g => g.Totals.TokensPerSecond" Numeric="true" Class="ci-col-xl" />
+                    <SortHeader Title="@L["ChatUsageLatency"]" SortBy="g => g.Totals.AverageLatencyMs" Numeric="true" Class="ci-col-md" />
                     <SortHeader Title="@L["ChatUsageErrors"]" SortBy="g => g.Totals.Errors" Numeric="true" />
-                    <SortHeader Title="@L["ChatUsageFeedback"]" SortBy="g => g.Totals.FeedbackUp - g.Totals.FeedbackDown" Numeric="true" />
-                    <SortHeader Title="@L["ChatUsageTools"]" SortBy="g => g.Totals.ToolCalls" Numeric="true" />
+                    <SortHeader Title="@L["ChatUsageFeedback"]" SortBy="g => g.Totals.FeedbackUp - g.Totals.FeedbackDown" Numeric="true" Class="ci-col-xl" />
+                    <SortHeader Title="@L["ChatUsageTools"]" SortBy="g => g.Totals.ToolCalls" Numeric="true" Class="ci-col-xxl" />
                 </HeaderContent>
                 <RowTemplate>
                     <td><span class="ci-mono ci-small ci-break">@label(context.Key)</span></td>
-                    <td class="ci-num">@MonitoringUi.Number(context.Totals.Conversations)</td>
+                    <td class="ci-num ci-nowrap ci-col-md">@MonitoringUi.Number(context.Totals.Conversations)</td>
                     <td class="ci-num">@MonitoringUi.Number(context.Totals.Questions)</td>
-                    <td class="ci-num">@MonitoringUi.Number(context.Totals.PromptTokens)</td>
-                    <td class="ci-num">@MonitoringUi.Number(context.Totals.CompletionTokens)</td>
-                    <td class="ci-num">@context.Totals.TokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)</td>
-                    <td class="ci-num">@Durations.Milliseconds(L, context.Totals.AverageLatencyMs)</td>
+                    <td class="ci-num ci-nowrap ci-col-lg">@MonitoringUi.Number(context.Totals.PromptTokens)</td>
+                    <td class="ci-num ci-nowrap ci-col-lg">@MonitoringUi.Number(context.Totals.CompletionTokens)</td>
+                    <td class="ci-num ci-nowrap ci-col-xl">@context.Totals.TokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)</td>
+                    <td class="ci-num ci-nowrap ci-col-md">@Durations.Milliseconds(L, context.Totals.AverageLatencyMs)</td>
                     <td class="ci-num">@MonitoringUi.Number(context.Totals.Errors)</td>
-                    <td class="ci-num">@($"{context.Totals.FeedbackUp} / {context.Totals.FeedbackDown}")</td>
-                    <td class="ci-num">@MonitoringUi.Number(context.Totals.ToolCalls)</td>
+                    <td class="ci-num ci-nowrap ci-col-xl">@($"{context.Totals.FeedbackUp} / {context.Totals.FeedbackDown}")</td>
+                    <td class="ci-num ci-nowrap ci-col-xxl">@MonitoringUi.Number(context.Totals.ToolCalls)</td>
                 </RowTemplate>
                 <EmptyContent><span class="ci-muted ci-small">@L["NoData"]</span></EmptyContent>
             </DataTable>

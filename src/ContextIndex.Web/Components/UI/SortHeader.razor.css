@@ -9,7 +9,8 @@
     font: inherit;
     text-transform: inherit;
     letter-spacing: inherit;
+    text-align: start;
 }
 .ci-sort-btn:hover { color: var(--ci-text-strong); }
 .ci-sort-th[aria-sort="ascending"], .ci-sort-th[aria-sort="descending"] { color: var(--ci-text-strong); }
-.ci-num .ci-sort-btn { flex-direction: row-reverse; }
+.ci-num .ci-sort-btn { flex-direction: row-reverse; text-align: end; }

@@ -47,29 +47,36 @@
                 <Checkbox Switch="true" @bind-Value="showInactive" Label="@L["ShowRevokedKeys"]" />
             </Actions>
             <ChildContent>
-                <DataTable Items="VisibleKeys" Caption="@L["YourApiKeys"]" MinWidth="880px" Loading="loading" Key="k => k.Id">
+                <DataTable Items="VisibleKeys" Caption="@L["YourApiKeys"]" MinWidth="320px" Loading="loading" Key="k => k.Id">
                     <HeaderContent>
                         <SortHeader Title="@L["Name"]" SortBy="k => k.Name" />
-                        <th scope="col">@L["Prefix"]</th>
+                        <th scope="col" class="ci-col-md">@L["Prefix"]</th>
                         @if (showAll)
                         {
-                            <th scope="col">@L["Owner"]</th>
+                            <th scope="col" class="ci-col-lg">@L["Owner"]</th>
                         }
-                        <th scope="col">@L["Projects"]</th>
-                        <SortHeader Title="@L["Created"]" SortBy="k => k.CreatedAt" />
-                        <SortHeader Title="@L["LastUsed"]" SortBy="k => k.LastUsedAt" />
-                        <SortHeader Title="@L["Expires"]" SortBy="k => k.ExpiresAt" />
+                        <th scope="col" class="ci-col-sm">@L["Projects"]</th>
+                        <SortHeader Title="@L["Created"]" SortBy="k => k.CreatedAt" Class="ci-col-xl" />
+                        <SortHeader Title="@L["LastUsed"]" SortBy="k => k.LastUsedAt" Class="ci-col-lg" />
+                        <SortHeader Title="@L["Expires"]" SortBy="k => k.ExpiresAt" Class="ci-col-md" />
                         <th scope="col">@L["Status"]</th>
                         <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                     </HeaderContent>
                     <RowTemplate>
-                        <td class="ci-cell-title">@context.Name</td>
-                        <td><span class="ci-mono">@context.Prefix…</span></td>
+                        <td>
+                            <span class="ci-cell-title ci-break">@context.Name</span>
+                            <div class="ci-cell-sub ci-merge-md"><span class="ci-mono">@context.Prefix…</span></div>
+                            @if (showAll)
+                            {
+                                <div class="ci-cell-sub ci-merge-lg">@(userNames.GetValueOrDefault(context.OwnerUserId) ?? context.OwnerUserId)</div>
+                            }
+                        </td>
+                        <td class="ci-col-md"><span class="ci-mono">@context.Prefix…</span></td>
                         @if (showAll)
                         {
-                            <td>@(userNames.GetValueOrDefault(context.OwnerUserId) ?? context.OwnerUserId)</td>
+                            <td class="ci-col-lg">@(userNames.GetValueOrDefault(context.OwnerUserId) ?? context.OwnerUserId)</td>
                         }
-                        <td>
+                        <td class="ci-col-sm">
                             @if (context.ProjectIds.Count == 0)
                             {
                                 <span class="ci-muted ci-small">@L["AllAccessibleProjects"]</span>
@@ -81,9 +88,9 @@
                                 }
                             </div>
                         </td>
-                        <td class="ci-nowrap">@Ui.Date(context.CreatedAt)</td>
-                        <td class="ci-nowrap">@(context.LastUsedAt is null ? L["NeverUsed"] : Ui.Relative(L, context.LastUsedAt))</td>
-                        <td class="ci-nowrap">@(context.ExpiresAt is null ? L["Never"] : Ui.Date(context.ExpiresAt))</td>
+                        <td class="ci-nowrap ci-col-xl">@Ui.Date(context.CreatedAt)</td>
+                        <td class="ci-nowrap ci-col-lg">@(context.LastUsedAt is null ? L["NeverUsed"] : Ui.Relative(L, context.LastUsedAt))</td>
+                        <td class="ci-nowrap ci-col-md">@(context.ExpiresAt is null ? L["Never"] : Ui.Date(context.ExpiresAt))</td>
                         <td>
                             @if (context.RevokedAt is not null)
                             {
@@ -101,8 +108,10 @@
                         <td class="ci-actions">
                             @if (context.RevokedAt is null)
                             {
-                                <Button Variant="ButtonVariant.Danger" Size="ControlSize.Small" Icon="@Icons.Ban" OnClick="() => RevokeAsync(context)"
-                                        AriaLabel="@L["RevokeKeyNamed", context.Name]">@L["Revoke"]</Button>
+                                <RowActions LabelsFrom="lg">
+                                    <RowAction Icon="@Icons.Ban" Label="@L["Revoke"]" Variant="ButtonVariant.Danger" OnClick="() => RevokeAsync(context)"
+                                               AriaLabel="@L["RevokeKeyNamed", context.Name]" />
+                                </RowActions>
                             }
                         </td>
                     </RowTemplate>

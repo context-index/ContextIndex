@@ -36,16 +36,16 @@
         </div>
 
         <Section Title="@L["EmbeddingProfiles"]" Flush="true" data-testid="model-profiles">
-            <DataTable Items="r.Profiles" Caption="@L["EmbeddingProfiles"]" MinWidth="1100px" TestId="model-table" Key="p => p.ProfileId">
+            <DataTable Items="r.Profiles" Caption="@L["EmbeddingProfiles"]" MinWidth="320px" TestId="model-table" Key="p => p.ProfileId">
                 <HeaderContent>
                     <SortHeader Title="@L["Profile"]" SortBy="p => p.DisplayName" />
-                    <th scope="col">@L["Model"]</th>
-                    <SortHeader Title="@L["Dimensions"]" SortBy="p => p.Dimensions" Numeric="true" />
+                    <th scope="col" class="ci-col-lg">@L["Model"]</th>
+                    <SortHeader Title="@L["Dimensions"]" SortBy="p => p.Dimensions" Numeric="true" Class="ci-col-xl" />
                     <th scope="col">@L["Availability"]</th>
                     <SortHeader Title="@L["EmbeddingCoverageLabel"]" SortBy="p => p.Chunks == 0 ? 0 : (double)p.EmbeddedChunks / p.Chunks" Numeric="true" />
-                    <SortHeader Title="@L["EmbeddingsPerSecond"]" SortBy="p => p.EmbeddingsPerSecond" Numeric="true" />
-                    <SortHeader Title="@L["QueryLatency"]" SortBy="p => p.QueryP95Ms" Numeric="true" />
-                    <SortHeader Title="@L["ModelFiles"]" SortBy="p => p.ModelFilesBytes" Numeric="true" />
+                    <SortHeader Title="@L["EmbeddingsPerSecond"]" SortBy="p => p.EmbeddingsPerSecond" Numeric="true" Class="ci-col-xl" />
+                    <SortHeader Title="@L["QueryLatency"]" SortBy="p => p.QueryP95Ms" Numeric="true" Class="ci-col-md" />
+                    <SortHeader Title="@L["ModelFiles"]" SortBy="p => p.ModelFilesBytes" Numeric="true" Class="ci-col-xxl" />
                 </HeaderContent>
                 <RowTemplate>
                     <td>
@@ -62,9 +62,10 @@
                             }
                         </div>
                         <div class="ci-help">@(context.Projects.Count == 0 ? L["NoProjectsUseProfile"].Value : L["UsedByProjects", string.Join(", ", context.Projects)].Value)</div>
+                        <div class="ci-help ci-mono ci-break ci-merge-lg">@context.Provider · @context.Model</div>
                     </td>
-                    <td><span class="ci-mono ci-small ci-break">@context.Provider · @context.Model</span><div class="ci-help ci-mono ci-break">@context.ModelKey</div></td>
-                    <td class="ci-num">@(context.Dimensions?.ToString() ?? "–")</td>
+                    <td class="ci-col-lg"><span class="ci-mono ci-small ci-break">@context.Provider · @context.Model</span><div class="ci-help ci-mono ci-break">@context.ModelKey</div></td>
+                    <td class="ci-num ci-col-xl">@(context.Dimensions?.ToString() ?? "–")</td>
                     <td>
                         @if (context.Available is null)
                         {
@@ -88,12 +89,12 @@
                             <Badge Tone="Tone.Warning" Icon="@Icons.Warning">@L["PendingChunksCount", MonitoringUi.Number(context.PendingChunks)]</Badge>
                         }
                     </td>
-                    <td class="ci-num">@MonitoringUi.Rate(context.EmbeddingsPerSecond)</td>
-                    <td class="ci-num">
+                    <td class="ci-num ci-col-xl">@MonitoringUi.Rate(context.EmbeddingsPerSecond)</td>
+                    <td class="ci-num ci-col-md">
                         <div>@L["AverageP95", Durations.Milliseconds(L, context.QueryAverageMs), Durations.Milliseconds(L, context.QueryP95Ms)]</div>
                         <div class="ci-help">@L["QueriesCount", MonitoringUi.Number(context.Queries)]</div>
                     </td>
-                    <td class="ci-num">@MonitoringUi.Bytes(context.ModelFilesBytes)</td>
+                    <td class="ci-num ci-nowrap ci-col-xxl">@MonitoringUi.Bytes(context.ModelFilesBytes)</td>
                 </RowTemplate>
                 <EmptyContent><EmptyState Compact="true" Icon="@Icons.Chip" Title="@L["NoEmbeddingProfiles"]" /></EmptyContent>
             </DataTable>

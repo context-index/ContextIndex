@@ -33,7 +33,7 @@
         }
     </div>
 
-    <DataTable Items="Filtered" Caption="@L["ProjectEmbeddingsTable"]" Loading="Loading" Error="@Error" OnRetry="OnRetry" MinWidth="1080px" Key="r => r.ProjectId"
+    <DataTable Items="Filtered" Caption="@L["ProjectEmbeddingsTable"]" Loading="Loading" Error="@Error" OnRetry="OnRetry" MinWidth="320px" Key="r => r.ProjectId"
                TestId="project-embeddings-table" RowTestId="project-embedding-row" IsSelected="r => selected.Contains(r.ProjectId)" PageSize="25">
         <HeaderContent>
             <th scope="col" class="ci-pe-select">
@@ -42,9 +42,9 @@
             </th>
             <SortHeader Title="@L["Project"]" SortBy="r => r.ProjectName" />
             <SortHeader Title="@L["ProjectEmbeddingsModelColumn"]" SortBy="r => r.EffectiveProfileName" />
-            <SortHeader Title="@L["Dimensions"]" SortBy="r => r.Dimensions" />
+            <SortHeader Title="@L["Dimensions"]" SortBy="r => r.Dimensions" Class="ci-col-xl" />
             <SortHeader Title="@L["EmbeddingProgress"]" SortBy="r => r.PendingChunks" />
-            <SortHeader Title="@L["ProjectEmbeddingsLastIndexing"]" SortBy="r => r.LastIndexedAt" />
+            <SortHeader Title="@L["ProjectEmbeddingsLastIndexing"]" SortBy="r => r.LastIndexedAt" Class="ci-col-lg" />
             <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
         </HeaderContent>
         <RowTemplate>
@@ -82,8 +82,9 @@
                 {
                     <div class="ci-muted ci-xs ci-mono ci-break">@context.Provider · @context.Model</div>
                 }
+                <div class="ci-muted ci-xs ci-mono ci-merge-xl">@EmbeddingUi.Dimensions(L, context.Dimensions)</div>
             </td>
-            <td class="ci-mono ci-small">@EmbeddingUi.Dimensions(L, context.Dimensions)</td>
+            <td class="ci-mono ci-small ci-col-xl">@EmbeddingUi.Dimensions(L, context.Dimensions)</td>
             <td data-testid="project-embedding-progress">
                 @if (context.Chunks == 0)
                 {
@@ -101,7 +102,7 @@
                     </div>
                 }
             </td>
-            <td>
+            <td class="ci-col-lg">
                 <div class="ci-stack-xs">
                     @if (context.IndexingActive)
                     {
@@ -119,8 +120,10 @@
                 </div>
             </td>
             <td class="ci-actions">
-                <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Edit" OnClick="() => OpenSingleAsync(context)"
-                        AriaLabel="@L["ProjectEmbeddingsChangeNamed", context.ProjectName]" data-testid="project-embedding-change">@L["ProjectEmbeddingsChange"]</Button>
+                <RowActions LabelsFrom="lg">
+                    <RowAction Icon="@Icons.Edit" Label="@L["ProjectEmbeddingsChange"]" Variant="ButtonVariant.Secondary" OnClick="() => OpenSingleAsync(context)"
+                               AriaLabel="@L["ProjectEmbeddingsChangeNamed", context.ProjectName]" data-testid="project-embedding-change" />
+                </RowActions>
             </td>
         </RowTemplate>
         <EmptyContent>

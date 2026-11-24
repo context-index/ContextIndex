@@ -48,41 +48,41 @@
     </div>
 
     <Section Title="@L["TopGroups", GroupTitle]" Level="3" Flush="true" Description="@(Analytics.Truncated ? L["AnalyticsTruncated"].Value : null)">
-        <DataTable Items="Analytics.Groups" Caption="@L["TopGroups", GroupTitle]" MinWidth="980px" TestId="analytics-groups" Key="g => g.Key">
+        <DataTable Items="Analytics.Groups" Caption="@L["TopGroups", GroupTitle]" MinWidth="320px" TestId="analytics-groups" Key="g => g.Key">
             <HeaderContent>
                 <SortHeader Title="@GroupTitle" SortBy="g => g.Key" />
                 <SortHeader Title="@L["Requests"]" SortBy="g => g.Stats.Requests" Numeric="true" />
-                <SortHeader Title="@L["PerSecond"]" SortBy="g => g.Stats.RequestsPerSecond" Numeric="true" />
+                <SortHeader Title="@L["PerSecond"]" SortBy="g => g.Stats.RequestsPerSecond" Numeric="true" Class="ci-col-xl" />
                 <SortHeader Title="@L["ErrorRate"]" SortBy="g => g.Stats.ErrorRatePercent" Numeric="true" />
-                <SortHeader Title="@L["LatencyP50"]" SortBy="g => g.Stats.P50Ms" Numeric="true" />
+                <SortHeader Title="@L["LatencyP50"]" SortBy="g => g.Stats.P50Ms" Numeric="true" Class="ci-col-xl" />
                 <SortHeader Title="@L["LatencyP95"]" SortBy="g => g.Stats.P95Ms" Numeric="true" />
-                <SortHeader Title="@L["LatencyP99"]" SortBy="g => g.Stats.P99Ms" Numeric="true" />
-                <SortHeader Title="@L["AverageResponse"]" SortBy="g => g.Stats.AverageResponseBytes" Numeric="true" />
+                <SortHeader Title="@L["LatencyP99"]" SortBy="g => g.Stats.P99Ms" Numeric="true" Class="ci-col-lg" />
+                <SortHeader Title="@L["AverageResponse"]" SortBy="g => g.Stats.AverageResponseBytes" Numeric="true" Class="ci-col-lg" />
                 @if (ShowTokens)
                 {
-                    <SortHeader Title="@L["EstimatedTokens"]" SortBy="g => g.Stats.EstimatedTokens" Numeric="true" />
+                    <SortHeader Title="@L["EstimatedTokens"]" SortBy="g => g.Stats.EstimatedTokens" Numeric="true" Class="ci-col-md" />
                 }
                 else
                 {
-                    <SortHeader Title="@L["RejectedRequests"]" SortBy="g => g.Stats.RateLimited + g.Stats.AuthFailures" Numeric="true" />
+                    <SortHeader Title="@L["RejectedRequests"]" SortBy="g => g.Stats.RateLimited + g.Stats.AuthFailures" Numeric="true" Class="ci-col-md" />
                 }
             </HeaderContent>
             <RowTemplate>
                 <td><span class="ci-mono ci-small ci-break">@Label(context.Key)</span>@if (KeyHint?.Invoke(context.Key) is { } hint){<div class="ci-help">@hint</div>}</td>
                 <td class="ci-num">@MonitoringUi.Number(context.Stats.Requests)</td>
-                <td class="ci-num">@MonitoringUi.Rate(context.Stats.RequestsPerSecond)</td>
+                <td class="ci-num ci-col-xl">@MonitoringUi.Rate(context.Stats.RequestsPerSecond)</td>
                 <td class="ci-num @(context.Stats.ErrorRatePercent > 0 ? "ci-error-text" : "")">@MonitoringUi.Percent(context.Stats.ErrorRatePercent)</td>
-                <td class="ci-num">@Durations.Milliseconds(L, context.Stats.P50Ms)</td>
-                <td class="ci-num">@Durations.Milliseconds(L, context.Stats.P95Ms)</td>
-                <td class="ci-num">@Durations.Milliseconds(L, context.Stats.P99Ms)</td>
-                <td class="ci-num">@MonitoringUi.Bytes(context.Stats.AverageResponseBytes)</td>
+                <td class="ci-num ci-nowrap ci-col-xl">@Durations.Milliseconds(L, context.Stats.P50Ms)</td>
+                <td class="ci-num ci-nowrap">@Durations.Milliseconds(L, context.Stats.P95Ms)</td>
+                <td class="ci-num ci-nowrap ci-col-lg">@Durations.Milliseconds(L, context.Stats.P99Ms)</td>
+                <td class="ci-num ci-nowrap ci-col-lg">@MonitoringUi.Bytes(context.Stats.AverageResponseBytes)</td>
                 @if (ShowTokens)
                 {
-                    <td class="ci-num">@Ui.Compact(context.Stats.EstimatedTokens)</td>
+                    <td class="ci-num ci-col-md">@Ui.Compact(context.Stats.EstimatedTokens)</td>
                 }
                 else
                 {
-                    <td class="ci-num">@MonitoringUi.Number(context.Stats.RateLimited + context.Stats.AuthFailures)</td>
+                    <td class="ci-num ci-col-md">@MonitoringUi.Number(context.Stats.RateLimited + context.Stats.AuthFailures)</td>
                 }
             </RowTemplate>
             <EmptyContent><EmptyState Compact="true" Icon="@Icons.Activity" Title="@L["NoRequestsInPeriod"]" /></EmptyContent>
