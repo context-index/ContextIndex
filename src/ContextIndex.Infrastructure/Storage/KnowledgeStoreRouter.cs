@@ -21,7 +21,8 @@ public sealed class KnowledgeStoreRouter(
     ContextIndexOptions options,
     ProjectDatabaseLocator locator,
     KeyDigestCache digests,
-    ILogger<KnowledgeStoreRouter> logger) : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer
+    ILogger<KnowledgeStoreRouter> logger,
+    KnowledgeWriteMeter? writes = null) : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer
 {
     private const int RrfK = 60;
 
@@ -274,7 +275,9 @@ public sealed class KnowledgeStoreRouter(
             long? existing = document.ExistingId is { } id && KnowledgeIds.SlotOf(id) == slot ? KnowledgeIds.LocalOf(id) : null;
             var write = existing == document.ExistingId ? document : CopyWithExistingId(document, existing);
             digests.Invalidate(slot);
-            return KnowledgeIds.Encode(slot, await handle.Store.UpsertDocumentAsync(write, cancellationToken));
+            var stored = KnowledgeIds.Encode(slot, await handle.Store.UpsertDocumentAsync(write, cancellationToken));
+            writes?.RecordDocument(document);
+            return stored;
         }
     }
 
@@ -305,7 +308,11 @@ public sealed class KnowledgeStoreRouter(
             using (handle)
             {
                 digests.Invalidate(group.Key);
-                await handle.Store.ReplaceAnalysisAsync(group.Select(r => r with { DocumentId = KnowledgeIds.LocalOf(r.DocumentId) }).ToList(), cancellationToken);
+                var local = group.Select(r => r with { DocumentId = KnowledgeIds.LocalOf(r.DocumentId) }).ToList();
+                await handle.Store.ReplaceAnalysisAsync(local, cancellationToken);
+                // Facts of the corpus analyzers and the linker: rows of this database that are not attributed to one project here.
+                var facts = local.Sum(r => (long)r.Entities.Count + r.Relations.Count);
+                writes?.Record(null, facts, 64 * facts);
             }
         }
     }
@@ -366,6 +373,7 @@ public sealed class KnowledgeStoreRouter(
     {
         var (handle, _) = await OpenProjectAsync(projectId, cancellationToken);
         using (handle) await handle.Store.StoreEmbeddingsAsync(projectId, modelKey, dimensions, vectors, cancellationToken);
+        writes?.RecordVectors(projectId, vectors.Count, dimensions);
     }
 
     /// <summary>Prunes the shared tables and every active project database (daily maintenance).</summary>

@@ -59,7 +59,7 @@ public sealed partial class ResourceProbe
                 UtilizationPercent = adapter.Utilization, Engines = adapter.Engines,
                 MemoryUsedBytes = adapter.Dedicated, MemoryTotalBytes = match?.MemoryTotalBytes ?? info?.DedicatedBytes,
                 SharedMemoryUsedBytes = adapter.Shared, SharedMemoryTotalBytes = info?.SharedBytes,
-                TemperatureCelsius = match?.TemperatureCelsius, PowerWatts = match?.PowerWatts,
+                TemperatureCelsius = match?.TemperatureCelsius, PowerWatts = match?.PowerWatts, Luid = adapter.Luid, Uuid = match?.Uuid,
             });
         }
         list.AddRange(nvidia.Where(g => !used.Contains(g)));
@@ -97,11 +97,32 @@ public sealed partial class ResourceProbe
             list.Add(new GpuMetrics
             {
                 Name = $"{vendor} ({Path.GetFileName(card)})", Source = "sysfs", UtilizationPercent = busy, MemoryUsedBytes = usedVram, MemoryTotalBytes = total,
-                TemperatureCelsius = temperature, PowerWatts = power,
+                TemperatureCelsius = temperature, PowerWatts = power, PciAddress = PciAddressOf(device),
             });
         }
         return list;
     }
+
+    /// <summary>"0000:01:00.0" from the card's <c>device</c> link (<c>../../../0000:01:00.0</c>), or null (not a PCI device, no link).</summary>
+    internal static string? PciAddressOf(string device)
+    {
+        try
+        {
+            var target = new DirectoryInfo(device).LinkTarget;
+            return PciAddress(target is null ? null : Path.GetFileName(target.TrimEnd('/')));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The name if it is a PCI address (<c>domain:bus:device.function</c>, lower case), else null.</summary>
+    internal static string? PciAddress(string? name) =>
+        name is { Length: 12 } n && PciName().IsMatch(n) ? n.ToLowerInvariant() : null;
+
+    [System.Text.RegularExpressions.GeneratedRegex("^[0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\\.[0-7]$")]
+    private static partial System.Text.RegularExpressions.Regex PciName();
 
     // ---------------------------------------------------------------- disks
 

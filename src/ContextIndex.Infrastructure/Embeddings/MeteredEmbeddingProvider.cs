@@ -6,10 +6,12 @@ using ContextIndex.Core.Plugins;
 namespace ContextIndex.Infrastructure.Embeddings;
 
 /// <summary>
-/// Counts embeddings and times batches of a provider (contextindex.embeddings.*); everything else is passed through, including the token
+/// Counts embeddings and times batches of a provider (contextindex.embeddings.*) and marks the profile as busy while a call runs
+/// (<see cref="EmbeddingActivity"/>); everything else is passed through, including the token
 /// count of the usage statistics (<see cref="EmbeddingTokenCount"/>: the inner provider's own count, else the estimate).
 /// </summary>
-internal sealed class MeteredEmbeddingProvider(IEmbeddingProvider inner) : ITokenCountingEmbeddingProvider, IDisposable
+internal sealed class MeteredEmbeddingProvider(IEmbeddingProvider inner, string? profileId = null, EmbeddingActivity? activity = null)
+    : ITokenCountingEmbeddingProvider, IDisposable
 {
     public IEmbeddingProvider Inner => inner;
 
@@ -29,6 +31,8 @@ internal sealed class MeteredEmbeddingProvider(IEmbeddingProvider inner) : IToke
 
     private async Task<T> MeasureAsync<T>(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, Func<Task<T>> embed, CancellationToken cancellationToken)
     {
+        // The live model cards: this profile is embedding now (a counter and a timestamp per call).
+        using var running = profileId is not null ? activity?.Begin(profileId, purpose) : null;
         var started = Stopwatch.GetTimestamp();
         var success = false;
         try

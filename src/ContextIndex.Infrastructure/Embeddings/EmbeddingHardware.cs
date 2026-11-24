@@ -77,6 +77,9 @@ public sealed record EmbeddingGpu
     /// <summary>Dedicated video memory (DXGI): a discrete GPU's VRAM, an integrated GPU's carve-out of the system memory.</summary>
     public long DedicatedMemoryBytes { get; init; }
     public long SharedMemoryBytes { get; init; }
+    /// <summary>The adapter LUID (DXGI; the Windows GPU counters name the adapter by it, so its live load is matched exactly). Changes on reboot: never stored.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? Luid { get; init; }
 
     /// <summary>A discrete GPU, or one of unknown kind with at least 2 GB of its own memory.</summary>
     public bool DiscreteLike => Kind == GpuDeviceKind.Discrete || (Kind is GpuDeviceKind.Other && DedicatedMemoryBytes >= 2L << 30);
@@ -316,7 +319,7 @@ public static class EmbeddingHardwareResolver
             {
                 StableId = stableId, Name = adapter.Name, AdapterIndex = adapter.Index, VulkanIndex = device?.Index,
                 Kind = device?.Kind ?? GpuDeviceKind.Other, VendorId = adapter.VendorId,
-                DedicatedMemoryBytes = adapter.DedicatedVideoMemory, SharedMemoryBytes = adapter.SharedSystemMemory,
+                DedicatedMemoryBytes = adapter.DedicatedVideoMemory, SharedMemoryBytes = adapter.SharedSystemMemory, Luid = adapter.Luid,
             });
         }
         return result;
