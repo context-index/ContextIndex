@@ -1,0 +1,122 @@
+---
+title: "Diagnose"
+description: "Version, Umgebung, Speicherpfade, Datenbankzustand, die Richtlinie für Quellordner und die neuesten Indizierungsfehler der Installation auf einer Seite."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Diagnose** beantwortet die Frage „Was ist diese Installation und ist sie fehlerfrei?“ auf einer Seite: Version und Laufzeitumgebung, der konfigurierte Modus und
+die Anmeldung, die Ordner und die Datenbank, die Richtlinie für Quellordner und die neuesten Indizierungsfehler. Öffne die Seite in der Seitenleiste unter
+**Administration → Diagnose** (Adresse `/admin/diagnostics`). Nur Administratoren sehen sie. Untertitel: <span class="ci-ui">Version,
+Umgebung, Speicher und aktuelle Fehler.</span>
+
+<Screenshot
+  name="diagnostics/page"
+  alt="Die Seite Diagnose: die Kacheln mit den Anzahlen, die Angaben unter System und Speicher & Werkzeuge, die Richtlinie für Quellordner und die aktuellen Indizierungsfehler"
+  marks={[
+    {n: 1, region: 'tiles'},
+    {n: 2, region: 'system'},
+    {n: 3, region: 'storage'},
+    {n: 4, region: 'policy'},
+    {n: 5, region: 'errors'},
+  ]}
+/>
+
+1. Die Anzahlen: <span class="ci-ui">Benutzer</span>, <span class="ci-ui">Aktive API-Schlüssel</span>, <span class="ci-ui">Projekte</span> (mit
+   <span class="ci-ui">… Quellordner</span>) und <span class="ci-ui">Audit-Ereignisse</span>. Jede Kachel öffnet die zugehörige Seite.
+2. <span class="ci-ui">System</span> ([unten](#system)).
+3. <span class="ci-ui">Speicher & Werkzeuge</span> ([unten](#storage-and-tools)).
+4. <span class="ci-ui">Richtlinie für Quellordner</span> ([unten](#source-folder-policy)).
+5. <span class="ci-ui">Aktuelle Indizierungsfehler</span> ([unten](#recent-indexing-errors)).
+
+Die Kopfzeile enthält <span class="ci-ui">Aktualisieren</span> (die Seite wird nicht automatisch aktualisiert) und <span class="ci-ui">Health-Endpunkt</span>,
+womit du `/health` in einem neuen Tab öffnest.
+
+## System {#system}
+
+| Angabe | Zeigt |
+|---|---|
+| <span class="ci-ui">Version</span> | Die Version und den Build von ContextIndex. |
+| <span class="ci-ui">Laufzeitumgebung</span> | Die .NET-Laufzeitumgebung, zum Beispiel `.NET 11.0.0`. |
+| <span class="ci-ui">Betriebssystem</span> | Das Betriebssystem und die Prozessorarchitektur. |
+| <span class="ci-ui">Rechner</span> | Den Computernamen. (Die Screenshots zeigen stattdessen den Instanznamen.) |
+| <span class="ci-ui">Laufzeit</span> | Wie lange der Serverprozess läuft. |
+| <span class="ci-ui">Arbeitsspeicher</span> | Den Arbeitsspeicher des Prozesses (Working Set) und seines verwalteten Heaps (`GC`). |
+| <span class="ci-ui">Prozessoren</span> | Die logischen Prozessoren, die der Prozess verwenden darf. |
+| <span class="ci-ui">Betriebsmodus</span> | `Local` oder `Central` ([Modi Local und Central](./deployment-modes)). |
+| <span class="ci-ui">Öffentliche Basis-URL</span> | `ContextIndex:PublicBaseUrl` oder `–`. |
+| <span class="ci-ui">Remote-MCP (Streamable HTTP)</span> | Aktiviert oder deaktiviert, mit <span class="ci-ui">… Anfragen/Minute</span>. |
+| <span class="ci-ui">Externe Anmeldung (OIDC)</span> | Deaktiviert oder aktiviert mit dem Schaltflächentext und der Authority ([Single Sign-on](./single-sign-on)). |
+| <span class="ci-ui">Plugins</span> | Ob das Laden von Plugins aktiviert ist (`ContextIndex:Plugins:Enabled`; siehe [Plugins](./plugins)). |
+
+## Speicher & Werkzeuge {#storage-and-tools}
+
+| Angabe | Zeigt | Bei falschen Angaben |
+|---|---|---|
+| <span class="ci-ui">Datenverzeichnis</span> | Den Ordner mit der Datenbank, den Schlüsseln und den Modellen ([Das Datenverzeichnis](./data-directory)). | Lege `ContextIndex:DataDirectory` oder `CONTEXTINDEX_DATA` fest. |
+| <span class="ci-ui">Modelle</span> | Die Embedding-Modelle (`<data>/models`). | |
+| <span class="ci-ui">Plugins</span> | Den Plugin-Ordner (`<data>/plugins`, sofern nicht anders konfiguriert). | |
+| <span class="ci-ui">Git-Spiegel</span> | Klone von Remote-Repositorys (`<data>/git-mirrors`). | |
+| <span class="ci-ui">Datenbankanbieter</span> | `Sqlite` oder `PostgreSql` und wo dies konfiguriert ist: `configuration`, `database.json` (unter [Datenbank](./database) ausgewählt) oder `default`. | |
+| <span class="ci-ui">Verbindungszeichenfolge</span> | Die Verbindungszeichenfolge der Verwaltungsdatenbank mit ersetztem Passwort. | |
+| <span class="ci-ui">Datenbankzustand</span> | <span class="ci-ui">Erreichbar</span> mit der Dauer einer Testabfrage oder <span class="ci-ui">Fehlerhaft</span> mit dem Fehler. | Siehe [PostgreSQL-Verbindung](../troubleshooting/postgresql-connection). |
+| Git | <span class="ci-ui">Verfügbar</span> oder <span class="ci-ui">Nicht verfügbar</span>: <span class="ci-ui">Installiere Git und stelle es im PATH bereit, um Git-Referenzen zu indizieren und Repository-Informationen anzuzeigen.</span> | Installiere Git; starte ContextIndex neu. |
+| <span class="ci-ui">Laufende Indizierungen</span> | Die aktuell laufenden Indizierungsläufe. | Siehe [Indizierungsjobs](../user-guide/indexing-jobs). |
+
+## Richtlinie für Quellordner {#source-folder-policy}
+
+Die wirksamen Regeln für Quellordner: der Betriebsmodus, <span class="ci-ui">Erlaubte Quell-Stammordner</span>,
+<span class="ci-ui">Nie indiziert</span> (das Datenverzeichnis, seine übergeordneten Ordner und seine Unterordner) und
+<span class="ci-ui">Erlaubte Remote-Hosts</span>. Die Regeln werden unter [Modi Local und Central](./deployment-modes#the-source-policy) erläutert.
+
+Wenn jeder registrierte Ordner den Regeln entspricht: <span class="ci-ui">Alle registrierten Ordner entsprechen der Quellrichtlinie.</span>
+
+Andernfalls werden die betroffenen Ordner in einer Warnung aufgelistet: <span class="ci-ui">… registrierte Ordner verletzen die Quellrichtlinie und werden nicht indiziert</span> –
+<span class="ci-ui">Diese Ordner wurden registriert, bevor die aktuelle Richtlinie galt (zum Beispiel vor dem Upgrade auf 1.0), oder die Konfiguration wurde geändert.
+Jeder Indizierungslauf überspringt sie und meldet einen Fehler. Trage die unten stehenden Stammordner in die Konfiguration ein und starte den Server neu,
+oder verschiebe bzw. entferne die Ordner.</span> Die Tabelle zeigt <span class="ci-ui">Projekt</span>, <span class="ci-ui">Ordnername</span>,
+<span class="ci-ui">Pfad</span>, <span class="ci-ui">Grund und Abhilfe</span> und <span class="ci-ui">Zuletzt von der Indizierung gemeldet</span>
+(<span class="ci-ui">noch kein Lauf</span> vor dem nächsten Lauf).
+
+Unterhalb der Tabelle enthält <span class="ci-ui">Konfiguration, die die Ordner erlaubt</span> die vollständigen Listen als `appsettings.json` und als
+<span class="ci-ui">Umgebungsvariablen</span> (<span class="ci-ui">Vollständige Listen einschliesslich der bereits konfigurierten Stammordner
+(Konfigurations-Arrays werden nach Index zusammengeführt). Verwende eine der Formen und starte dann den Server neu.</span>). Bei einem Ort, den die Konfiguration nicht
+erlauben kann, steht <span class="ci-ui">Die Konfiguration kann diesen Ort nicht erlauben: Ändere den
+Ordnerpfad oder entferne den Ordner.</span>
+
+| Grund (Auszug) | Abhilfe |
+|---|---|
+| <span class="ci-msg">Der Ordner liegt in keinem erlaubten Quell-Stammordner dieses Servers. …</span> | Füge einen Stammordner zu `ContextIndex:AllowedSourceRoots` hinzu oder verschiebe den Ordner. |
+| <span class="ci-msg">Zentrale Installationen indizieren nur Ordner unterhalb von ContextIndex:AllowedSourceRoots, und es sind keine Stammordner konfiguriert. …</span> | Konfiguriere mindestens einen Stammordner. |
+| <span class="ci-msg">Ohne konfigurierte Quell-Stammordner werden nur Ordner auf lokalen Festplatten akzeptiert; dieser Ordner liegt auf einem Netzwerk-, optischen oder unbekannten Laufwerk. …</span> | Füge den Ordner (oder seine Freigabe) als Stammordner hinzu. |
+| <span class="ci-msg">Netzwerkpfade (UNC) werden nur unterhalb eines ausdrücklich erlaubten UNC-Stammordners akzeptiert. …</span> | Füge die Freigabe als UNC-Stammordner hinzu. |
+| <span class="ci-msg">Der Ordner ist ein symbolischer Link oder eine Junction mit dem Ziel …, das ausserhalb der erlaubten Quell-Stammordner (…) liegt. …</span> | Registriere einen Ordner innerhalb eines Stammordners oder erlaube das Linkziel. |
+| <span class="ci-msg">Der Ordner überschneidet sich mit dem ContextIndex-Datenverzeichnis (…), das die Schlüssel, die Datenbank und die Git-Spiegel enthält. …</span> | Wähle einen Ordner ausserhalb des Datenverzeichnisses. |
+| <span class="ci-msg">Der Remote-Host … steht nicht in der Liste der erlaubten Remote-Hosts dieses Servers (…). …</span> | Füge den Host zu `ContextIndex:Git:AllowedRemoteHosts` hinzu. |
+
+## Aktuelle Indizierungsfehler {#recent-indexing-errors}
+
+Die 25 neuesten Fehler aus Indizierungsläufen: <span class="ci-ui">Zeit</span>, <span class="ci-ui">Projekt</span>,
+<span class="ci-ui">Phase</span> (mit dem Analyzer oder der Komponente), <span class="ci-ui">Pfad</span> (Datei und Zeile) und
+<span class="ci-ui">Meldung</span>. <span class="ci-ui">Indizierungsjobs</span> öffnet die Läufe. Wenn keine Fehler vorliegen:
+<span class="ci-ui">Keine aktuellen Indizierungsfehler.</span> Die Fehler werden so lange aufbewahrt, wie es die Aufbewahrungsdauer für Diagnosedaten unter [Einstellungen](./settings)
+zulässt. Ursachen und Lösungen: [Indizierungsprobleme](../troubleshooting/indexing-problems).
+
+## Der Health-Endpunkt {#the-health-endpoint}
+
+`GET /health` antwortet ohne Anmeldung: `Healthy` (HTTP 200), wenn die Verwaltungsdatenbank antwortet, andernfalls `Unhealthy` (HTTP 503). Der Endpunkt
+ist für Load Balancer, Docker-Healthchecks und Überwachungssysteme vorgesehen. Er leitet nicht zur Ersteinrichtung weiter.
+
+## Anwendungsfälle {#use-cases}
+
+- **Eine Supportanfrage.** Notiere die Version, das Betriebssystem und den Datenbankanbieter oder lade das
+  [Diagnosepaket](./monitoring#the-diagnostics-package) herunter, das all diese Angaben ohne Geheimnisse enthält.
+- **Nach einem Upgrade.** Prüfe die Version, den Datenbankzustand und die Richtlinie für Quellordner: Ordner, die vor 1.0 registriert wurden, können
+  gegen die Richtlinie verstossen.
+- **„Git-Referenzen werden nicht indiziert.“** Prüfe den Eintrag Git: <span class="ci-ui">Nicht verfügbar</span> bedeutet, dass Git im PATH des Servers fehlt.
+
+## Weiterführende Seiten {#related-pages}
+
+- [Überwachungseinstellungen](./monitoring): das Diagnosepaket, Aufbewahrung und Warnmeldungen.
+- [Das Datenverzeichnis](./data-directory).
+- [Modi Local und Central](./deployment-modes).

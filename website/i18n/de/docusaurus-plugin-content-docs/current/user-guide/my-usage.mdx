@@ -1,0 +1,145 @@
+---
+title: Meine Nutzung
+description: Deine eigene KI-Chat-Nutzung (Fragen, Tokens, Tempo, Bewertungen, Tool-Aufrufe) und deine eigenen MCP-Tool-Aufrufe pro API-Schlüssel und OAuth-Client über einen Zeitraum.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Meine Nutzung** zeigt, was du selbst genutzt hast: deine Fragen an den [KI-Chat](./ai-chat) mit den zugehörigen Tokens, Antwortzeiten und Bewertungen sowie
+die MCP-Tool-Aufrufe deiner API-Schlüssel, OAuth-Clients und Sitzungen. Hier erscheinen keine Daten anderer Benutzer. Administratoren sehen dieselbe Seite
+für sich selbst; die Nutzung aller Benutzer findest du unter [KI-Chat-Analyse](./chat-analytics) und [MCP-Analyse](./mcp-analytics).
+
+Öffne die Seite in der Seitenleiste unter **Überwachung → Meine Nutzung** (Adresse `/account/usage`). Jeder angemeldete Benutzer sieht diese Seite.
+
+:::info[Was erfasst wird]
+
+Für jede Chat-Antwort speichert ContextIndex einen Nutzungsdatensatz: den Zeitpunkt, das Modell, die Token-Anzahlen, die Zeitdauern, die Tool-Aufrufe und deine
+Bewertung. Der Text der Frage und der Antwort ist nicht darin enthalten. Für MCP wird die Anfragestatistik des HTTP-Endpunkts verwendet
+(Anzahl, Fehler, Zeitdauern, Grösse des zurückgegebenen Texts).
+
+:::
+
+## Der Tab KI-Chat {#the-ai-chat-tab}
+
+<Screenshot
+  name="my-usage/page"
+  alt="Meine Nutzung mit dem Tab KI-Chat: Export, Zeitraum, Tabs, Kennzahlen und Token-Diagramm"
+  marks={[
+    {n: 1, region: 'export'},
+    {n: 2, region: 'range'},
+    {n: 3, region: 'tabs'},
+    {n: 4, region: 'totals'},
+    {n: 5, region: 'charts'},
+  ]}
+/>
+
+1. <span class="ci-ui">CSV exportieren</span> lädt deine Chat-Nutzung im gewählten Zeitraum als `my-chat-usage.csv` herunter (ohne Frage- oder Antworttexte). Wird nur
+   im Tab KI-Chat angezeigt. <span class="ci-ui">Aktualisieren</span> daneben liest die Daten erneut ein.
+2. Der [Zeitraum](#time-range). Standardmässig <span class="ci-ui">30 Tage</span>.
+3. Die Tabs <span class="ci-ui">KI-Chat</span> und <span class="ci-ui">MCP</span>.
+4. Die Kennzahlen (siehe Tabelle unten). Darüber: <span class="ci-ui">Von … bis …. Nutzungsdaten werden … Tage aufbewahrt (Aufbewahrung der
+   Nutzungsdaten).</span>
+5. <span class="ci-ui">Tokens im Zeitverlauf</span>: Prompt-Tokens und Antwort-Tokens, gestapelt. Darunter <span class="ci-ui">Nach
+   Modell</span> (Tokens und Fragen pro Modell), <span class="ci-ui">Fragen und Fehler im Zeitverlauf</span> und die Tabelle
+   <span class="ci-ui">Nach Modell</span>.
+
+| Kachel | Zeigt |
+|---|---|
+| <span class="ci-ui">Unterhaltungen</span> | Unterhaltungen mit mindestens einer Frage im Zeitraum. |
+| <span class="ci-ui">Fragen</span> | Gestellte Fragen. |
+| <span class="ci-ui">Tokens</span> | Alle Tokens; darunter <span class="ci-ui">… Prompt · … Antwort</span>. Der Prompt enthält deine Frage, die bisherige Unterhaltung und die vom Chat gefundenen Textstellen. |
+| <span class="ci-ui">Tempo</span> | Antwort-Tokens pro Sekunde (<span class="ci-ui">Tokens/s</span>). |
+| <span class="ci-ui">Antwortzeit</span> | Durchschnittliche Zeit, bis die Antwort vollständig war; darunter <span class="ci-ui">p95 … · erstes Token …</span>. |
+| <span class="ci-ui">Fehler</span> | Fehlgeschlagene Antworten; darunter <span class="ci-ui">… gestoppt</span> (von dir gestoppte Antworten). |
+| <span class="ci-ui">Hilfreich / nicht hilfreich</span> | Deine Bewertungen (<span class="ci-ui">Bewertungen der Antworten</span>). |
+| <span class="ci-ui">Tool-Aufrufe</span> | Suchen und Abfragen, die der Chat in den Projekten durchgeführt hat; darunter <span class="ci-ui">… Websuchen</span>. |
+
+Die Tabelle <span class="ci-ui">Nach Modell</span> zeigt diese Kennzahlen pro Modell (<span class="ci-ui">Modell</span>,
+<span class="ci-ui">Unterhaltungen</span>, <span class="ci-ui">Fragen</span>, <span class="ci-ui">Prompt-Tokens</span>,
+<span class="ci-ui">Antwort-Tokens</span>, <span class="ci-ui">Tempo</span>, <span class="ci-ui">Antwortzeit</span>,
+<span class="ci-ui">Fehler</span>, <span class="ci-ui">Hilfreich / nicht hilfreich</span>, <span class="ci-ui">Tool-Aufrufe</span>), 10, 25
+oder 50 Zeilen pro Seite.
+
+Ohne Fragen im Zeitraum: <span class="ci-ui">Keine Chat-Nutzung in diesem Zeitraum</span> – <span class="ci-ui">Jede Antwort des KI-Chats
+wird hier gezählt (Tokens, Zeit, Bewertungen), ohne ihren Text.</span>
+
+## Der Tab MCP {#the-mcp-tab}
+
+<Screenshot
+  name="my-usage/mcp"
+  alt="Der Tab MCP: Anfragen, Fehlerquote, P95 und geschätzte Tokens, die Anfrageanalyse und die Tabelle nach API-Schlüssel und OAuth-Client"
+  marks={[
+    {n: 1, region: 'totals'},
+    {n: 2, region: 'analytics'},
+    {n: 3, region: 'clients'},
+  ]}
+/>
+
+<span class="ci-ui">MCP-Tool-Aufrufe deiner API-Schlüssel, OAuth-Clients und Sitzungen (geschätzte Tokens des zurückgegebenen Texts).</span>
+
+1. <span class="ci-ui">Anfragen</span>, <span class="ci-ui">Fehlerquote</span>, <span class="ci-ui">P95</span> (die Dauer, unter der 95 %
+   der Aufrufe lagen) und <span class="ci-ui">Tokens (geschätzt)</span>: <span class="ci-ui">An die MCP-Clients zurückgegebener Text,
+   etwa 4 Zeichen pro Token</span>.
+2. Die Anfrageanalyse deiner Aufrufe, gruppiert nach <span class="ci-ui">Endpunkt / Tool</span>: Gesamtwerte, <span class="ci-ui">Anfragen
+   und Fehler</span>, <span class="ci-ui">Latenzverlauf</span>, <span class="ci-ui">Statuscodes</span>, die langsamsten Tools und die
+   Tabelle der Tools. Dieselbe Ansicht wird unter [MCP-Analyse](./mcp-analytics) ausführlich erklärt.
+3. <span class="ci-ui">Nach API-Schlüssel und OAuth-Client</span>: <span class="ci-ui">Schlüssel oder Client</span> (<span class="ci-ui">API-Schlüssel
+   …</span> mit dem Namen und Präfix des Schlüssels, <span class="ci-ui">OAuth-Client …</span> oder <span class="ci-ui">Angemeldete
+   Sitzung</span>), <span class="ci-ui">Anfragen</span>, <span class="ci-ui">Fehlerquote</span> und <span class="ci-ui">Tokens
+   (geschätzt)</span>.
+
+Aufrufe werden dem Benutzer zugerechnet, dem der API-Schlüssel gehört oder der den OAuth-Client autorisiert hat. Ohne Aufrufe im Zeitraum steht in den Tabellen
+<span class="ci-ui">Keine Daten.</span>
+
+## Zeitraum {#time-range}
+
+<Screenshot
+  name="my-usage/range"
+  alt="Die Zeitraum-Auswahl mit ihren Vorgaben und dem geöffneten eigenen Zeitraum: Von, Bis, Anwenden"
+  marks={[
+    {n: 1, region: 'presets'},
+    {n: 2, region: 'from'},
+    {n: 3, region: 'until'},
+    {n: 4, region: 'apply'},
+  ]}
+/>
+
+1. Die Vorgaben <span class="ci-ui">1 Std.</span>, <span class="ci-ui">24 Std.</span>, <span class="ci-ui">7 Tage</span>,
+   <span class="ci-ui">30 Tage</span>, <span class="ci-ui">90 Tage</span>, <span class="ci-ui">1 Jahr</span> und
+   <span class="ci-ui">Eigener Zeitraum</span>. Eine Vorgabe, die über den aufbewahrten Verlauf hinausgeht, ist deaktiviert (<span class="ci-ui">Länger als die
+   Aufbewahrung von … Tagen</span>).
+2. <span class="ci-ui">Von</span>: Datum und Uhrzeit.
+3. <span class="ci-ui">Bis</span>: Datum und Uhrzeit; ein Ende in der Zukunft wird auf den aktuellen Zeitpunkt gesetzt.
+4. <span class="ci-ui">Anwenden</span> oder <span class="ci-ui">Abbrechen</span>. Darunter: <span class="ci-ui">Zeiten in …. Bis zu … Tage zurück
+   (Aufbewahrung dieser Daten).</span> Ein eigener Zeitraum wird danach als Schaltfläche mit Beginn und Ende angezeigt; wähle diese aus, um ihn zu ändern.
+
+Der Zeitraum wird in der Adresse gespeichert (`?range=7d` oder `from` und `to` für einen eigenen Zeitraum), sodass ein Link dieselbe Ansicht öffnet.
+
+| Meldung | Lösung |
+|---|---|
+| <span class="ci-msg">Gib Datum und Uhrzeit ein.</span> | Fülle beide Felder aus. |
+| <span class="ci-msg">Das Ende muss nach dem Beginn liegen.</span> | Korrigiere die Reihenfolge. |
+| <span class="ci-msg">Der Beginn darf nicht in der Zukunft liegen.</span> | Wähle einen früheren Beginn. |
+| <span class="ci-msg">Der Zeitraum darf höchstens … Tage lang sein.</span> | Verkürze den Zeitraum. |
+| <span class="ci-msg">Diese Daten werden … Tage aufbewahrt: Wähle einen späteren Beginn.</span> | Wähle einen Beginn innerhalb der Aufbewahrungsdauer. |
+
+## Wie lange die Daten aufbewahrt werden {#retention}
+
+| Daten | Aufbewahrungsdauer | Einstellbar unter |
+|---|---|---|
+| Chat-Nutzung | Standardmässig 90 Tage (<span class="ci-ui">Aufbewahrung Nutzung (Tage)</span>, 1–3,650) | [Einstellungen](../administration/settings) |
+| MCP-Anfragestatistik (täglich) | Standardmässig 1,825 Tage | [Überwachungseinstellungen](../administration/monitoring) |
+
+Die Seite lässt die längere der beiden Aufbewahrungsdauern als Zeitraum zu; Chat-Kennzahlen für die Zeit vor der Aufbewahrungsdauer der Nutzungsdaten bleiben einfach leer.
+
+## Anwendungsfälle {#use-cases}
+
+- **Wie viel nutze ich den Chat?** <span class="ci-ui">30 Tage</span>, dann die Kacheln *Fragen* und *Tokens*.
+- **Welcher meiner Agenten ist am aktivsten?** Der Tab MCP, Tabelle <span class="ci-ui">Nach API-Schlüssel und OAuth-Client</span>. Gib jedem Agenten einen eigenen
+  API-Schlüssel (siehe [API-Zugriff](./api-access)), um sie auseinanderzuhalten.
+- **Ist ein Modell für mich schneller?** Vergleiche *Tempo* und *Antwortzeit* in der Tabelle *Nach Modell*.
+
+## Verwandte Seiten {#related-pages}
+
+- [KI-Chat](./ai-chat) und [API-Zugriff](./api-access).
+- [KI-Chat-Analyse](./chat-analytics) und [MCP-Analyse](./mcp-analytics): dieselben Kennzahlen für alle Benutzer (Administratoren).

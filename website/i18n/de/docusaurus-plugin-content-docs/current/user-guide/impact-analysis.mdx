@@ -1,0 +1,120 @@
+---
+title: Auswirkungsanalyse
+description: Was betroffen ist, wenn sich eine Tabelle, Klasse oder ein Feature ändert. Die Parameter, der Abhängigkeitsgraph mit seinen Belegen, der Bericht mit bestätigten und möglichen Auswirkungen, unaufgelöste Verweise, Zyklen, der Mermaid-Export und was das Ergebnis beweist und was nicht.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Die **Auswirkungsanalyse** beantwortet eine Frage: *Wenn ich das ändere, was ist betroffen?* Ausgehend von einer Entität (einer Tabelle, einer Klasse, einem Feature, einem
+Endpunkt, …) folgt sie den indizierten Beziehungen zu allem, was davon abhängt, über alle Projekte hinweg, die du lesen kannst, und unterscheidet
+**bestätigte** Auswirkungen von **möglichen** Auswirkungen.
+
+Öffne <span class="ci-ui">Auswirkungsanalyse</span> in der Seitenleiste (Adresse `/impact`), oder verwende die Schaltfläche Auswirkungen einer Entität, einer Tabelle oder einer
+verwandten Entität eines Suchergebnisses.
+
+<Screenshot
+  name="impact/page"
+  alt="Auswirkungsanalyse der Tabelle owners von Spring PetClinic: die Frage, die Parameter, die Graph-Richtung, der Abhängigkeitsgraph und sein Belegbereich"
+  marks={[
+    {n: 1, region: 'question'},
+    {n: 2, region: 'export'},
+    {n: 3, region: 'parameters'},
+    {n: 4, region: 'direction'},
+    {n: 5, region: 'graph'},
+    {n: 6, region: 'evidence'},
+  ]}
+/>
+
+1. Die Frage mit dem Ziel: <span class="ci-ui">Wenn ich</span> **owners**<span class="ci-ui"> ändere, was ist betroffen?</span> und <span
+   class="ci-ui">Begrenzte Traversierung über … Projekte. Bestätigte und mögliche Auswirkungen werden getrennt.</span>
+2. <span class="ci-ui">Mermaid herunterladen</span> und <span class="ci-ui">Mermaid kopieren</span>: das Auswirkungsdiagramm als Mermaid-Flussdiagramm für
+   Markdown, ein Wiki oder ein Ticket.
+3. Die **Parameter**:
+   - <span class="ci-ui">Zielentität</span> (<span class="ci-ui">table:dbo.orders oder Orders</span>): ein Schlüssel oder ein exakter Name. <kbd>/</kbd>
+     setzt den Cursor in dieses Feld.
+   - <span class="ci-ui">Maximale Tiefe</span>: wie viele Beziehungen weit die Analyse folgt, von 1 bis zum vom Administrator festgelegten Limit (Graph-Limits unter
+     [Einstellungen](../administration/settings)); der Standardwert stammt aus denselben Einstellungen.
+   - <span class="ci-ui">Mindestsicherheit</span>: <span class="ci-ui">verifiziert</span>, <span class="ci-ui">dokumentiert</span> (Standard) oder
+     <span class="ci-ui">abgeleitet</span>. Nur Beziehungen mit mindestens dieser Sicherheit werden verfolgt (siehe [Sicherheit](./knowledge-explorer#certainty)).
+   - <span class="ci-ui">Analysieren</span>.
+4. <span class="ci-ui">Graph-Richtung</span> des unten dargestellten Graphen: <span class="ci-ui">Upstream (verwendet von)</span> (Standard: was vom
+   Ziel abhängt), <span class="ci-ui">Downstream (hängt ab von)</span> oder <span class="ci-ui">Beide Richtungen</span>. Diese Einstellung ändert nur den Graphen, nicht
+   den Bericht.
+5. Der <span class="ci-ui">Abhängigkeitsgraph</span> (<span class="ci-ui">Tiefe ≤ …</span>) mit den Ansichten <span class="ci-ui">Graph</span> und <span
+   class="ci-ui">Liste</span>. Zoome mit − / + und passe die Ansicht mit der Rahmen-Schaltfläche ein; ziehe oder scrolle, um die Ansicht zu verschieben; klicke auf einen Knoten, um ihn auszuwählen. Jeder Knoten
+   zeigt seine Art, seinen Namen, sein Projekt und seine Beziehung zum Ziel. Die Legende darunter benennt die Linienstile (<span class="ci-ui">Verifizierte Kante</span>, <span
+   class="ci-ui">Nur dokumentiert</span>, <span class="ci-ui">Abgeleitet</span>). Darunter: <span class="ci-ui">… Zyklen zusammengefasst</span>, <span class="ci-ui">…
+   Entitäten</span> und <span class="ci-ui">gekürzt</span>, wenn das Limit erreicht wurde.
+6. Die **Belege** des ausgewählten Knotens: seine Beziehungen in der Ansicht (<span class="ci-ui">Keine Beziehungen dieses Knotens in der aktuellen
+   Ansicht.</span>, wenn keine vorhanden sind), jeweils mit Sicherheit, Auflösung und Fundstelle sowie einem Quellausschnitt mit hervorgehobenen Zeilen. Die
+   Schaltflächen: <span class="ci-ui">Datei öffnen</span>, <span class="ci-ui">Entität öffnen</span>, <span class="ci-ui">Verwandtes suchen</span>.
+
+Jede Analyse ist ein Link (`/impact?key=table:owners&depth=4&certainty=verified&direction=both`); Werte, die den Standardwerten entsprechen, werden weggelassen.
+
+Bevor ein Ziel ausgewählt wurde: <span class="ci-ui">Zielentität auswählen</span> – <span class="ci-ui">Gib den Schlüssel oder exakten Namen einer Tabelle, Klasse,
+eines Features oder einer anderen Entität ein, um zu sehen, was davon abhängt.</span>
+
+## Der Bericht {#the-report}
+
+<Screenshot
+  name="impact/report"
+  alt="Der Auswirkungsbericht: Vollständigkeit, die Zusammenfassung mit der Anzahl bestätigter und möglicher Auswirkungen sowie die Tabellen der bestätigten und möglichen Auswirkungen"
+  marks={[
+    {n: 1, region: 'completeness'},
+    {n: 2, region: 'summary'},
+    {n: 3, region: 'confirmed'},
+    {n: 4, region: 'possible'},
+  ]}
+/>
+
+1. **Vollständigkeit**: <span class="ci-ui">Innerhalb der gewählten Grenzen vollständig.</span> oder <span class="ci-ui">Das Ergebnis ist möglicherweise
+   unvollständig</span> / <span class="ci-ui">Vollständig, mit Hinweisen</span>, mit den Gründen und den einbezogenen Sicherheitsstufen (<span
+   class="ci-ui">einbezogen: …</span>).
+2. Die Zusammenfassung: <span class="ci-ui">… potenziell betroffene Entitäten</span>, <span class="ci-ui">… bestätigt</span>, <span class="ci-ui">…
+   möglich</span> und die <span class="ci-ui">Betroffene Projekte</span>. <span class="ci-ui">Umfasst … Bestandteile</span> listet die Bestandteile auf,
+   die zum Ziel gehören (zum Beispiel die Spalten einer Tabelle) und zusammen mit ihm analysiert werden.
+3. <span class="ci-ui">Bestätigte Auswirkungen</span>: <span class="ci-ui">Jede Beziehung auf dem Abhängigkeitspfad ist in Code oder Schema verifiziert.</span>
+4. <span class="ci-ui">Mögliche Auswirkungen</span>: <span class="ci-ui">Mindestens eine Beziehung auf dem Pfad ist nur dokumentiert oder abgeleitet. Prüfe die
+   Belege, bevor du dich darauf verlässt.</span>
+
+Beide Tabellen haben die Spalten <span class="ci-ui">Komponente</span> (mit ihrer Fundstelle und <span class="ci-ui">nicht committet</span>, wenn der Pfad
+durch nicht committete Dateien verläuft), <span class="ci-ui">Art</span>, <span class="ci-ui">Projekt</span>, <span class="ci-ui">Abstand</span>
+(`d2`: zwei Beziehungen vom Ziel entfernt), <span class="ci-ui">Pfadsicherheit</span> (die schwächste Sicherheit auf dem Pfad) und <span
+class="ci-ui">Warum</span>: ein Satz, der die Abhängigkeit erklärt, und <span class="ci-ui">Abhängigkeitspfad (… Beziehungen)</span>, um den
+Pfad Beziehung für Beziehung aufzuklappen, jeweils mit einem Link zu ihrem <span class="ci-ui">Beleg</span>. 20 oder 50 Zeilen pro Seite; eine leere Tabelle zeigt <span
+class="ci-ui">Keine.</span>
+
+Weiter unten: <span class="ci-ui">Unaufgelöste Verweise</span> – <span class="ci-ui">Verweise, die auf das Ziel zeigen könnten, aber nicht
+aufgelöst wurden. Die Analyse ist möglicherweise unvollständig.</span>, die <span class="ci-ui">Zyklen</span>, das <span class="ci-ui">Auswirkungsdiagramm
+(Mermaid)</span> und der Hinweis zu den Aussagegrenzen.
+
+:::warning[Was das Ergebnis beweist]
+
+<span class="ci-ui">Ausschliesslich aus indizierten, durch Quellen gestützten Belegen abgeleitet. Das Ausbleiben eines Ergebnisses beweist nicht, dass keine Abhängigkeit besteht.</span>
+
+Code, der nicht indiziert ist (ein anderes Repository, dynamisches SQL, Reflection, zur Laufzeit gelesene Konfiguration), ist unsichtbar. Wenn nichts gefunden wird:
+<span class="ci-ui">Innerhalb der gewählten Tiefe wurden keine abhängigen Entitäten gefunden.</span> – <span class="ci-ui">Keine indizierte Beziehung mit der gewählten Sicherheit führt zu dieser
+Entität. Das beweist nicht, dass nichts von ihr abhängt.</span> Versuche es mit einer grösseren Tiefe oder *abgeleitet*.
+
+:::
+
+## Meldungen {#messages}
+
+| Meldung | Ursache | Was du tun kannst |
+|---|---|---|
+| Eine Liste <span class="ci-ui">Mehrere Entitäten passen zu diesem Namen.</span> | Der Name passte zu mehreren Entitäten. | Wähle eine aus; die Analyse wird mit ihrem Schlüssel ausgeführt. |
+| Eine nicht gefundene Entität mit <span class="ci-ui">Prüfe die Schreibweise oder suche im Wissens-Explorer nach ähnlichen Entitäten.</span> | Unbekannter Schlüssel oder Name oder ein Projekt, das du nicht lesen kannst. | <span class="ci-ui">Ähnliche Entitäten suchen</span>. |
+| <span class="ci-msg">… hatte … fehlgeschlagene Dateien in der letzten Indizierung; Ergebnisse für dieses Projekt sind möglicherweise unvollständig.</span> | Der letzte Indizierungslauf eines betroffenen Projekts konnte einige Dateien nicht lesen. | Behebe die Probleme mit den Dateien ([Indizierungsjobs](./indexing-jobs)) und indiziere erneut. |
+
+## Anwendungsfälle {#use-cases}
+
+- **Vor einer Schemaänderung.** Ziel `table:orders`, Mindestsicherheit *verifiziert*: der Code, der die Tabelle liest oder beschreibt, bestätigt durch den
+  Parser. Anschliessend *dokumentiert* für die Berichte und Dokumente, die sie beschreiben.
+- **Vor dem Entfernen einer Klasse.** Verwende den Schlüssel der Klasse als Ziel, Tiefe 3, *Upstream*: alles, was sie aufruft oder von ihr erbt, auch in verknüpften Projekten.
+- **Für eine Review oder einen Änderungsantrag.** Wähle *Mermaid kopieren* und füge das Diagramm in das Ticket ein.
+
+## Verwandte Seiten {#related}
+
+- [Wissens-Explorer](./knowledge-explorer): die Entität, ihre Beziehungen und die Registerkarte *Auswirkungen*
+- [Architektur- & Graph-Explorer](./graph-explorer): der Wissensgraph um eine Entität
+- [MCP-Tools](../mcp/tools): `analyze_impact` bietet Coding-Agenten dieselbe Analyse

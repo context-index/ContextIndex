@@ -1,0 +1,292 @@
+---
+title: "Probleme bei der Anmeldung"
+description: "Falsches Passwort, gesperrte Konten, vergessene Passwörter, verlorene Wiederherstellungscodes oder zweite Faktoren, Passkeys, Anmeldelinks und Codes, zu viele Versuche, Abmeldungen, Fehler bei der Unternehmensanmeldung (OIDC), das Einrichtungs-Token und abgelehnte API-Schlüssel: jede Meldung, ihre Ursache und ihre Lösung."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Diese Seite behandelt alles, was Benutzer daran hindert, sich anzumelden oder angemeldet zu bleiben: lokale Konten, Kontosperren, vergessene Passwörter,
+zweistufige Verifizierung, Passkeys und Anmeldelinks, das Anfragelimit, Cookies und Hostnamen, die Unternehmensanmeldung über OpenID Connect, die
+Ersteinrichtung sowie abgelehnte API-Schlüssel und MCP-Clients.
+
+## Die Anmeldeseite {#the-sign-in-page}
+
+Die Anmeldeseite ist `/account/login`. Jede Seite der Benutzeroberfläche leitet dich dorthin weiter, wenn du nicht angemeldet bist.
+
+<Screenshot
+  name="troubleshooting/sign-in-locked"
+  alt="Die Anmeldeseite mit der Meldung, dass das Konto vorübergehend gesperrt ist, den Feldern und der Schaltfläche für die Unternehmensanmeldung"
+  marks={[
+    {n: 1, region: 'error'},
+    {n: 2, region: 'user-name'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'sign-in'},
+    {n: 5, region: 'sso'},
+  ]}
+/>
+
+1. Die Meldung des letzten Versuchs (siehe [die Meldungen](#the-messages)).
+2. <span class="ci-ui">Benutzername</span>: bis zu 64 Zeichen. Weder der Anzeigename noch die E-Mail-Adresse.
+3. <span class="ci-ui">Passwort</span>: bis zu 256 Zeichen.
+4. <span class="ci-ui">Anmelden</span>.
+5. Die Schaltfläche für die Unternehmensanmeldung. Diese wird nur angezeigt, wenn Single Sign-on konfiguriert ist; ihren Text legt der Administrator fest
+   (`ContextIndex:Oidc:DisplayName`, standardmässig <span class="ci-ui">Unternehmensanmeldung</span>).
+
+Das Bild zeigt die Seite ohne die optionalen Elemente. Je nach Server enthält die Seite auch <span class="ci-ui">Mit Passkey anmelden</span>,
+<span class="ci-ui">Passwort vergessen?</span>, <span class="ci-ui">Wiederherstellungscode verwenden</span> (immer) und
+<span class="ci-ui">Anmeldelink per E-Mail senden</span>; alle werden unter [Anmeldung und
+Kontosicherheit](../user-guide/signing-in#the-sign-in-page) erklärt. Es gibt kein *Angemeldet bleiben*: Die Anmeldung gilt, bis du dich abmeldest, den Browser schliesst
+oder 8 Stunden inaktiv bist. (*Dieses Gerät merken* im zweiten Schritt überspringt lediglich den zweiten Faktor.)
+
+## Die Meldungen {#the-messages}
+
+| Meldung | Ursache | Lösung |
+|---|---|---|
+| <span class="ci-msg">Ungültiger Benutzername oder ungültiges Passwort.</span> | Das Passwort ist falsch, **oder** der Benutzername existiert nicht, **oder** das Konto ist deaktiviert. Aus Sicherheitsgründen erscheint in allen drei Fällen dieselbe Meldung. | Prüfe den Benutzernamen (nicht den Anzeigenamen) und die Tastaturbelegung. Ein Administrator sieht unter **Benutzer & Zugriff**, ob das Konto existiert und <span class="ci-ui">Aktiv</span> oder <span class="ci-ui">Deaktiviert</span> ist. |
+| <span class="ci-msg">Das Konto ist nach zu vielen Fehlversuchen vorübergehend gesperrt.</span> | 5 falsche Passwörter in Folge: Das Konto wird für 15 Minuten gesperrt. Während der Sperre erscheint diese Meldung auch mit dem richtigen Passwort. | Warte 15 Minuten oder bitte einen Administrator, [das Konto zu entsperren](#locked-out). |
+| <span class="ci-msg">Die externe Anmeldung ist fehlgeschlagen oder nicht erlaubt.</span> | Die Unternehmensanmeldung ist fehlgeschlagen oder wurde abgelehnt. | Siehe [Unternehmensanmeldung (OIDC)](#company-sign-in-oidc). |
+| <span class="ci-msg">Die Anmeldung hat zu lange gedauert. Melde dich erneut an.</span> | Der zweite Schritt ([zweistufige Verifizierung](#two-step-verification)) wurde nicht innerhalb von 10 Minuten abgeschlossen, oder der Server wurde inzwischen neu gestartet. | Melde dich erneut an. |
+| <span class="ci-msg">Zu viele falsche Codes. Warte 15 Minuten und melde dich dann erneut an.</span> | 5 falsche Codes oder fehlgeschlagene Passkey-Prüfungen im zweiten Schritt innerhalb von 15 Minuten. | Warte 15 Minuten; prüfe bei Authenticator-Codes die Uhrzeit des Telefons; oder verwende einen Wiederherstellungscode. |
+| Eine Fehlerseite *Etwas ist schiefgelaufen* mit <span class="ci-ui">Ein unerwarteter Fehler ist aufgetreten.</span> und einer Anfrage-ID, direkt nach der Auswahl von Anmelden | Zu viele Versuche von deiner Adresse (HTTP 429), oder das Formular war zu alt (sein Sicherheitstoken ist abgelaufen, HTTP 400). | Warte bis zu 5 Minuten; lade die Anmeldeseite neu, bevor du es erneut versuchst. Siehe [Zu viele Versuche](#too-many-attempts). |
+| Die Seite wird ohne Meldung neu geladen, und du bist wieder auf der Anmeldeseite | Der Browser hat das Anmelde-Cookie nicht gespeichert. | Siehe [Angemeldet, aber zurück zur Anmeldeseite geleitet](#signed-in-but-sent-back-to-the-sign-in-page). |
+| <span class="ci-ui">Zugriff verweigert</span>: <span class="ci-ui">Du hast keine Berechtigung für diese Seite.</span> | Du bist angemeldet, aber deine Rolle erlaubt keinen Zugriff auf diese Seite (zum Beispiel eine Administrationsseite für einen Leser). | Bitte einen Administrator um die Rolle oder die Projektberechtigung. <span class="ci-ui">Zurück zur Übersicht</span> führt zurück. |
+
+## Gesperrt {#locked-out}
+
+| Regel | Wert |
+|---|---|
+| Falsche Passwörter bis zur Sperre | 5 in Folge (eine erfolgreiche Anmeldung setzt den Zähler zurück) |
+| Dauer der Sperre | 15 Minuten |
+| Konfigurierbar | nein (fest vorgegeben) |
+| Ausnahme | Eine Anmeldung direkt auf dem Rechner selbst im Modus Local (`http://127.0.0.1:5184`, `localhost`, kein Proxy) wird nie gesperrt. Über eine Portzuordnung von Docker, einen Reverse Proxy oder von einem anderen Computer aus greift die Sperre. |
+
+Solange ein Konto gesperrt ist, enden seine offenen Browsersitzungen innerhalb von etwa einer Minute, und seine OAuth-Token (entfernte MCP-Clients) werden
+abgelehnt. Seine API-Schlüssel funktionieren weiterhin.
+
+**Entsperren.** Die Kontoliste unter **Administration → Benutzer & Zugriff** zeigt den Status <span class="ci-ui">Gesperrt</span> und für
+Administratoren die Schaltfläche <span class="ci-ui">Entsperren</span> in der Zeile des Kontos: Diese hebt die Sperre auf und setzt den Zähler fehlgeschlagener
+Anmeldungen zurück, ohne das Passwort zu ändern oder Sitzungen zu beenden. Als Bestätigung erscheint <span class="ci-ui">… wurde entsperrt und kann sich wieder anmelden.</span>
+([Ein Konto entsperren](../administration/users-and-access#unlock-an-account)). Ein Administrator mit Zugriff auf den Server kann
+dasselbe mit der CLI tun:
+
+```bash
+contextindex unlock <user>
+# User '<user>' unlocked.
+```
+
+Das Zurücksetzen des Passworts (in der Benutzeroberfläche oder mit `contextindex reset-password`) entsperrt das Konto ebenfalls (siehe unten). Andernfalls endet die Sperre
+einfach nach 15 Minuten.
+
+## Ein Passwort zurücksetzen {#reset-a-password}
+
+| Wer | Wie | Wirkung |
+|---|---|---|
+| Der Benutzer mit einem Wiederherstellungscode | Anmeldeseite → <span class="ci-ui">Wiederherstellungscode verwenden</span>: Benutzername, ein Code, neues Passwort zweimal | Neues Passwort, Sperre aufgehoben, jede Sitzung endet. Der Code ist verbraucht. [Details](../user-guide/signing-in#reset-with-a-recovery-code). |
+| Der Benutzer per E-Mail | Anmeldeseite → <span class="ci-ui">Passwort vergessen?</span> (nur solange E-Mail funktioniert, siehe [unten](#forgot-password-is-missing)) | Ein einmalig verwendbarer Link, 30 Minuten gültig; dieselbe Wirkung. |
+| Ein Administrator in der Benutzeroberfläche | **Benutzer & Zugriff**, das Schlüsselsymbol <span class="ci-ui">Passwort zurücksetzen</span> des Benutzers: neues Passwort zweimal | <span class="ci-ui">Das Passwort von … wurde zurückgesetzt.</span> Die Sitzungen des Benutzers enden. Hebt auch eine Sperre auf (die Liste zeigt sofort <span class="ci-ui">Aktiv</span>). Der Benutzer speichert bei der nächsten Anmeldung neue Wiederherstellungscodes. Für externe Konten (SSO) nicht verfügbar. |
+| Ein Administrator auf dem Server | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Entsperrt ebenfalls; neue Wiederherstellungscodes bei der nächsten Anmeldung. Aktiviert kein deaktiviertes Konto. |
+| Der angemeldete Benutzer | Profil → <span class="ci-ui">Passwort ändern</span>: <span class="ci-ui">Aktuelles Passwort</span>, <span class="ci-ui">Neues Passwort</span>, <span class="ci-ui">Passwort bestätigen</span> | <span class="ci-ui">Dein Passwort wurde geändert. Deine Sitzungen enden innerhalb einer Minute, auch diese: Melde dich mit dem neuen Passwort wieder an.</span> Jede Sitzung des Kontos endet innerhalb von etwa einer Minute (bei der Sitzungsprüfung), in jedem Browser. Auch die OAuth-Token verbundener MCP-Clients werden ungültig; API-Schlüssel funktionieren weiterhin. |
+
+`contextindex reset-password` fragt nach dem neuen Passwort (`New password (min. 12 characters): `) oder liest es aus der Umgebungsvariablen
+`CONTEXTINDEX_ADMIN_PASSWORD`. Ohne Terminal (ein Skript, `docker compose exec -T`) ist die Variable erforderlich:
+<span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span>
+
+```bash
+contextindex reset-password admin
+# Docker:
+docker compose -f compose.release.yaml exec contextindex contextindex reset-password admin
+```
+
+:::warning[Führe die CLI mit dem Datenverzeichnis und dem Konto des Servers aus]
+
+Die CLI ändert die Datenbank des Datenverzeichnisses, das sie verwendet. Führe sie unter demselben Benutzer wie den Webhost aus (unter Windows ist der Schlüsselbund an
+das Konto gebunden), mit denselben Werten für `ContextIndex__DataDirectory` und die Datenbankvariablen; andernfalls änderst du eine andere, möglicherweise leere
+Installation (<span class="ci-msg">error: User not found.</span>).
+
+:::
+
+Passwortregeln: mindestens **12 Zeichen** mit mindestens **4 verschiedenen Zeichen**; keine weiteren Regeln. Meldungen:
+
+| Meldung | Ursache |
+|---|---|
+| <span class="ci-msg">Passwords must be at least 12 characters.</span> | Zu kurz. |
+| <span class="ci-msg">Passwords must use at least 4 different characters.</span> | Zum Beispiel `abcabcabcabc`. |
+| <span class="ci-msg">Die Passwörter stimmen nicht überein.</span> | Passwort und Bestätigung unterscheiden sich. |
+| <span class="ci-msg">Incorrect password.</span> | Passwort ändern: Das aktuelle Passwort ist falsch. |
+| <span class="ci-msg">Zu oft ein falsches aktuelles Passwort. Versuche es in 15 Minuten erneut.</span> | Passwort ändern: 5 falsche aktuelle Passwörter innerhalb von 15 Minuten. |
+
+**Niemand kennt ein Administratorpasswort.** Auf dem Server: `contextindex reset-password <administrator>`. Die Benutzeroberfläche selbst
+verhindert den Verlust des letzten Administrators (<span class="ci-msg">Mindestens ein aktiver Administrator ist erforderlich.</span>,
+<span class="ci-msg">Du kannst dein eigenes Konto nicht deaktivieren oder herabstufen.</span>). `contextindex setup-admin` funktioniert nur, solange noch überhaupt kein Benutzer existiert
+(<span class="ci-msg">error: An administrator already exists.</span>).
+
+## „Passwort vergessen?“ fehlt {#forgot-password-is-missing}
+
+Der Link erscheint nur, solange E-Mail funktioniert: Der E-Mail-Kanal ist mit einem Server und einem Absender aktiviert, <span class="ci-ui">Zurücksetzen des Passworts per E-Mail</span>
+ist aktiviert, die letzte Testnachricht mit den **aktuellen** Einstellungen war erfolgreich, und eine öffentliche Adresse für den Link ist bekannt. Eine
+geänderte SMTP-Einstellung oder ein geändertes Passwort gilt als ungetestet. Administratoren sehen den Grund unter
+[Benutzer & Zugriff](../administration/users-and-access#password-reset-by-e-mail-is-not-available) und beheben ihn unter
+[Benachrichtigungen → E-Mail](../administration/notifications#password-reset-by-e-mail) (anschliessend <span class="ci-ui">Test-E-Mail senden</span>).
+Bis dahin verwenden Benutzer einen Wiederherstellungscode.
+
+**Der Link wurde gesendet, aber nichts ist angekommen.** Nur aktive lokale Konten mit einer E-Mail-Adresse erhalten einen Link, höchstens 3 pro Stunde; die Antwort
+auf der Seite ist in jedem Fall dieselbe. Prüfe den Spamordner, die E-Mail-Adresse im Konto und den Audit-Protokolleintrag
+`user.password-reset-requested` (gesendet, nicht gesendet, begrenzt). Bei einem abgelaufenen oder bereits verwendeten Link erscheint <span class="ci-msg">Dieser Link ist ungültig, wurde bereits verwendet oder ist abgelaufen (Links gelten 30 Minuten).</span>
+
+## Wiederherstellungscodes verloren {#lost-recovery-codes}
+
+- **Noch irgendwo angemeldet, oder du kennst das Passwort:** Profil → <span class="ci-ui">Wiederherstellungscodes</span> → <span
+  class="ci-ui">Neue Wiederherstellungscodes erstellen</span> mit deinem Passwort. Die alten Codes funktionieren nicht mehr.
+- **Weder noch:** Bitte einen Administrator, dein Passwort zurückzusetzen (du speicherst dann bei der nächsten Anmeldung neue Codes), oder ein Betreiber führt
+  `contextindex reset-password <user>` auf dem Server aus.
+
+## Zweiten Faktor verloren {#lost-the-second-factor}
+
+Ein neues Telefon, ein verlorener Sicherheitsschlüssel, eine E-Mail-Adresse, die nicht mehr funktioniert:
+
+1. Verwende im zweiten Schritt einen **Wiederherstellungscode**: <span class="ci-ui">Andere Wege zur Bestätigung</span> → <span class="ci-ui">Wiederherstellungscode verwenden</span>.
+   Entferne anschliessend im Abschnitt **Sicherheit** des Profils die verlorene Methode und füge eine neue hinzu.
+2. Auch keine Codes: Ein Administrator wählt <span class="ci-ui">Anmeldemethoden zurücksetzen</span> unter
+   [Benutzer & Zugriff](../administration/users-and-access#reset-sign-in-methods). Alle Passkeys und zweiten Faktoren werden entfernt; du speicherst bei der nächsten Anmeldung neue
+   Wiederherstellungscodes und richtest wieder einen zweiten Faktor ein, falls einer erforderlich ist.
+3. Kein Administrator kann sich anmelden: auf dem Server `contextindex reset-sign-in-methods <user>` ([CLI](../cli/users#reset-sign-in-methods)).
+
+## Zweistufige Verifizierung {#two-step-verification}
+
+| Symptom oder Meldung | Ursache | Lösung |
+|---|---|---|
+| <span class="ci-msg">Der Code ist ungültig. Prüfe ihn und versuche es erneut.</span> bei einer Authenticator-App | Die Uhrzeit des Telefons weicht um mehr als 30 Sekunden ab, oder der Code wurde bereits verwendet. | Aktiviere die automatische Uhrzeiteinstellung auf dem Telefon; warte auf den nächsten Code. |
+| <span class="ci-msg">Der Code konnte nicht gesendet werden. Wähle eine andere Methode oder verwende einen Wiederherstellungscode.</span> | Der Mailserver oder der SMS-Anbieter ist ausgefallen. | Verwende eine andere Methode oder einen Wiederherstellungscode; Administratoren senden einen Test unter Benachrichtigungen oder Anmeldemethoden. |
+| Kein Code per E-Mail oder SMS kommt an | Spamordner; eine falsche Adresse oder Nummer; verzögerte Zustellung durch den Anbieter. Codes gelten 10 Minuten. | <span class="ci-ui">Neuen Code senden</span> nach 30 Sekunden (höchstens 5 in 15 Minuten). |
+| <span class="ci-msg">Diese Methode kann gerade nicht verwendet werden. Wähle eine andere oder verwende einen Wiederherstellungscode.</span> | Ein Administrator hat die Methode untersagt, oder E-Mail oder SMS funktioniert nicht mehr (kein erfolgreicher Test mit den aktuellen Einstellungen). | Eine andere Methode oder ein Wiederherstellungscode; Administratoren prüfen [Anmeldemethoden](../administration/sign-in-methods). |
+| <span class="ci-ui">Zweistufige Verifizierung einrichten</span> erscheint nach dem Passwort, und nichts anderes lässt sich öffnen | Ein Administrator verlangt einen zweiten Faktor, und das Konto hat keinen (bei Administratoren: keinen ausser SMS). | Richte einen ein oder melde dich ab. |
+| *Dieses Gerät merken* fehlt, oder das Gerät fragt erneut nach | Der Administrator hat die Anzahl Tage verringert oder die Funktion ausgeschaltet, das Passwort wurde zurückgesetzt, eine Methode wurde entfernt, oder der Benutzer hat *Gemerkte Geräte vergessen* gewählt. | Bestätige erneut mit dem zweiten Faktor. |
+
+## Passkeys {#passkeys}
+
+| Symptom oder Meldung | Ursache | Lösung |
+|---|---|---|
+| Keine Schaltfläche <span class="ci-ui">Mit Passkey anmelden</span> | Passkeys sind nicht erlaubt, oder die Adresse ist kein sicherer Kontext mit einem Hostnamen. | Öffne ContextIndex über HTTPS oder unter `http://localhost:5184` auf dem Rechner selbst. |
+| <span class="ci-msg">Passkeys funktionieren nicht mit einer IP-Adresse. Öffne ContextIndex unter …, um sie zu verwenden.</span> | Unter `http://127.0.0.1:5184` geöffnet. | Verwende die in der Meldung genannte Adresse (`http://localhost:5184`). |
+| <span class="ci-msg">Passkeys brauchen HTTPS (oder http://localhost auf diesem Rechner). Bitte einen Administrator, HTTPS einzurichten.</span> | Einfaches `http://` mit einem Hostnamen. | HTTPS über einen Reverse Proxy ([Anmeldemethoden](../administration/sign-in-methods#passkeys-behind-a-reverse-proxy)). |
+| <span class="ci-msg">Die Passkeys dieses Servers gehören zu …. Öffne ContextIndex unter dieser Adresse, um sie zu verwenden.</span> | Die Seite wurde unter einem anderen Hostnamen als der Relying-Party-ID geöffnet. | Verwende die genannte Adresse oder korrigiere als Administrator `ContextIndex:Passkeys` / `PublicBaseUrl`, bevor Benutzer Passkeys registrieren. |
+| <span class="ci-msg">Mit diesem Passkey konntest du dich nicht anmelden. Er gehört vielleicht zu einem anderen Server oder Konto oder wurde entfernt. Melde dich stattdessen mit deinem Passwort an.</span> | Der Passkey wurde entfernt, gehört zu einer anderen Installation, oder die Relying-Party-ID hat sich geändert. | Melde dich mit dem Passwort an und füge den Passkey erneut hinzu. |
+| <span class="ci-msg">Die Passkey-Abfrage wurde geschlossen. Versuche es erneut, wenn du bereit bist.</span> | Der Browserdialog wurde abgebrochen. | Versuche es erneut. |
+
+## Anmeldelinks {#sign-in-links}
+
+| Symptom oder Meldung | Ursache | Lösung |
+|---|---|---|
+| Kein <span class="ci-ui">Anmeldelink per E-Mail senden</span> | Anmeldelinks sind ausgeschaltet (die Standardeinstellung), E-Mail funktioniert nicht, oder es ist keine öffentliche Adresse bekannt. | Administratoren: [Anmeldemethoden](../administration/sign-in-methods#allowed-methods). |
+| <span class="ci-msg">Dieser Anmeldelink wurde in einem anderen Browser angefordert. Öffne ihn in dem Browser, in dem du ihn angefordert hast, oder fordere hier einen neuen an.</span> | Der Link ist an den Browser gebunden, der ihn angefordert hat (zum Beispiel auf dem Laptop angefordert, auf dem Telefon geöffnet). | Öffne ihn in jenem Browser oder fordere in diesem einen neuen Link an. |
+| <span class="ci-msg">Dieser Anmeldelink ist ungültig: Er wurde bereits verwendet, ist abgelaufen oder unvollständig. Fordere einen neuen an.</span> | Bereits verwendet, älter als 15 Minuten, vom E-Mail-Programm abgeschnitten, oder der Server wurde neu gestartet. | Fordere einen neuen Link an. |
+| Nach dem Link erscheint der zweite Schritt | Ein Link ersetzt nur das Passwort. | Bestätige mit dem zweiten Faktor. |
+
+## Zu viele Versuche {#too-many-attempts}
+
+Anmelde- und Einrichtungsformulare teilen sich ein Anfragelimit: **10 Versuche pro 5 Minuten pro Clientadresse**, erfolgreiche Versuche eingeschlossen. Dasselbe
+Limit gilt für die Formulare für Wiederherstellungscodes, „Passwort vergessen?“ und das Zurücksetzen des Passworts, den zweiten Schritt, Anmeldelinks und die Passkey-Endpunkte. Weitere Versuche
+werden mit HTTP 429 und der Fehlerseite *Etwas ist schiefgelaufen* beantwortet. Warte bis zu 5 Minuten.
+
+Administratoren ändern das Limit mit `ContextIndex:RateLimiting:AuthPermitLimit` (standardmässig `10`) und `ContextIndex:RateLimiting:AuthWindow`
+(standardmässig `00:05:00`).
+
+:::note[Hinter einem Reverse Proxy teilen sich alle ein Limit]
+
+ContextIndex sieht die Adresse des Proxys, sofern der Proxy nicht als vertrauenswürdig eingestuft ist. Trage ihn im Modus Central unter `ContextIndex:TrustedProxies` (IP-Adressen)
+oder `ContextIndex:TrustedNetworks` (CIDR) ein; andernfalls teilen sich alle Benutzer die 10 Versuche pro 5 Minuten des Proxys, und eine Sperre oder
+ein erreichtes Anfragelimit bei einem Benutzer trifft alle.
+
+:::
+
+## Angemeldet, aber zurück zur Anmeldeseite geleitet {#signed-in-but-sent-back-to-the-sign-in-page}
+
+| Ursache | Erklärung | Lösung |
+|---|---|---|
+| Modus Central über einfaches `http://` | Im Modus Central wird das Anmelde-Cookie nur über HTTPS gesendet. Über HTTP verwirft der Browser es, und jede Seite verlangt ohne Meldung eine erneute Anmeldung. | Verwende HTTPS (einen Reverse Proxy). Nur wenn der Proxy TLS terminiert und mit ContextIndex über einfaches HTTP kommuniziert: `ContextIndex:AllowInsecureHttp=true`. Das Serverprotokoll warnt beim Start: `Central mode is serving plain HTTP on a non-loopback address. …` |
+| Der Proxy ist nicht als vertrauenswürdig eingestuft | ContextIndex erkennt nicht, dass die ursprüngliche Anfrage HTTPS verwendet hat. | Setze `ContextIndex:TrustedProxies` oder `TrustedNetworks` und lasse den Proxy `X-Forwarded-Proto` senden. |
+| Cookies blockiert | Der Browser oder eine Erweiterung blockiert Cookies für diese Website. | Erlaube Cookies für die ContextIndex-Adresse. |
+| Der Schlüsselbund hat sich geändert | Die Cookies werden mit dem Schlüsselbund in `<data>/keys` verschlüsselt. Ein verlorener oder ersetzter Schlüsselbund, ein anderes Datenverzeichnis, ein fehlendes Docker-Volume, ein anderes Windows-Konto oder ein geändertes Zertifikat macht jedes Cookie ungültig. | Melde dich erneut an. Sichere den Schlüsselbund mit deinen Backups und führe ContextIndex unter demselben Konto aus. |
+
+## Unerwartet abgemeldet {#signed-out-unexpectedly}
+
+Du wirst abgemeldet (innerhalb von etwa einer Minute, die Sitzungen werden jede Minute geprüft), wenn:
+
+- ein Administrator dein Konto deaktiviert, deine Rolle geändert, dein Passwort zurückgesetzt oder eine beliebige Änderung in deinem Benutzerdialog gespeichert hat;
+- du dein eigenes Passwort geändert hast (jede Sitzung deines Kontos endet, einschliesslich der Sitzung, in der du es geändert hast; melde dich mit dem neuen
+  Passwort erneut an);
+- dein Konto gesperrt wurde;
+- du 8 Stunden inaktiv warst (die Anmeldung wird erneuert, während du arbeitest);
+- bei der Unternehmensanmeldung: 24 Stunden nach der Anmeldung, auch während du arbeitest (`ContextIndex:Oidc:MaxSessionLifetime`);
+- sich der Schlüsselbund des Servers geändert hat (siehe oben).
+
+Formulare, die in einem anderen Tab geöffnet waren, schlagen dann einmal fehl; lade die Seite neu.
+
+## *400 Bad Request* oder *Invalid Hostname* {#400-bad-request-or-invalid-hostname}
+
+Im **Modus Local** akzeptiert ContextIndex nur die Hostnamen `localhost`, `127.0.0.1` und `[::1]` (Schutz vor DNS-Rebinding).
+Ein Aufruf als `http://mypc:5184` oder über einen anderen Namen führt zu HTTP 400. Verwende `http://127.0.0.1:5184` oder setze `AllowedHosts` auf die
+Namen, die du verwendest (`localhost;127.0.0.1;mypc.lan`). Setze `AllowedHosts` im Modus Central auf den öffentlichen Namen.
+
+## Unternehmensanmeldung (OIDC) {#company-sign-in-oidc}
+
+Single Sign-on wird von einem Administrator im Abschnitt `ContextIndex:Oidc` konfiguriert (siehe
+[Single Sign-on](../administration/single-sign-on)). Jeder Fehler führt zur Anmeldeseite mit
+<span class="ci-msg">Die externe Anmeldung ist fehlgeschlagen oder nicht erlaubt.</span> Der Grund steht im Audit-Protokoll (**Administration → Sicherheit &
+Audit**) und im Serverprotokoll:
+
+| Audit-Aktion und Detail | Ursache | Lösung |
+|---|---|---|
+| `login.external-denied`, "the identity provider returned access_denied" | Der Benutzer hat abgebrochen, oder der Identitätsanbieter hat den Benutzer abgewiesen (der Anwendung nicht zugewiesen). | Weise den Benutzer beim Identitätsanbieter der Anwendung zu. |
+| `login.external-failed` (Protokoll: `External sign-in failed`) | Ein Fehler des Identitätsanbieters oder des Protokolls: ein falsches Client-Geheimnis, eine dem Anbieter unbekannte Umleitungs-URI, ein abgelaufener oder wiederverwendeter Anmeldeversuch, der Anbieter ist vom Server aus nicht erreichbar. | Prüfe `Authority`, `ClientId`, `ClientSecret`; registriere `https://<host>/signin-oidc` als Umleitungs-URI; stelle sicher, dass der Server den Anbieter über HTTPS erreicht. Hinter einem Proxy wird die Umleitungs-URI aus dem weitergeleiteten Host und Schema gebildet: konfiguriere den Proxy als vertrauenswürdig (`TrustedProxies`). |
+| `login.external-rejected`, "auto-provisioning disabled" | Der Benutzer hat noch kein ContextIndex-Konto, und `AutoProvisionUsers` ist `false`. | Lass den Benutzer sich einmal mit aktivierter automatischer Bereitstellung anmelden, oder aktiviere diese. |
+| `login.external-rejected`, "user disabled" | Das Konto existiert, ist aber in ContextIndex deaktiviert. | Aktiviere es unter Benutzer & Zugriff. |
+| Kein Audit-Eintrag | Der Identitätsanbieter hat keinen Subject-Claim (`sub`) gesendet. | Konfiguriere den Anbieter so, dass er `sub` sendet (Standard in OpenID Connect). |
+| Protokoll: `External user provisioning failed: …` | Das Konto konnte nicht erstellt werden. | Lies die Protokollzeile. |
+
+Weitere Fakten, die unerwartetes Verhalten erklären:
+
+- **Konten sind an den Aussteller und das Subjekt gebunden**, niemals an den Benutzernamen oder die E-Mail-Adresse. Eine Änderung von `Authority` (anderer Mandant oder
+  Realm) erstellt neue Konten; lokale Konten werden niemals mit SSO-Konten verknüpft.
+- **Die Rolle wird bei jeder Anmeldung anhand der Gruppen festgelegt**: Administrator, wenn eine Gruppe in `AdministratorGroups` enthalten ist, sonst Maintainer, wenn eine
+  in `MaintainerGroups` enthalten ist, sonst Leser. Eine in ContextIndex manuell festgelegte Rolle wird bei der nächsten Anmeldung überschrieben. Die Gruppen stammen aus dem
+  in `GroupsClaim` angegebenen Claim (Standard `groups`); fordere den Scope an, der ihn liefert.
+- **Wenn du dich von ContextIndex abmeldest, wirst du nicht beim Identitätsanbieter abgemeldet.** Die nächste Unternehmensanmeldung kann erfolgreich sein, ohne
+  ein Passwort abzufragen.
+- **Startfehler** `ContextIndex:Oidc requires Authority and ClientId when enabled.`: vervollständige die Konfiguration.
+
+## Die Ersteinrichtung {#the-first-run-setup}
+
+| Meldung oder Symptom | Lösung |
+|---|---|
+| <span class="ci-msg">Das Einrichtungs-Token ist ungültig.</span> | Jede Einrichtung benötigt das einmalige Token, auch auf demselben Rechner. Kopiere das **neueste** Token aus dem Konsolenbanner oder dem Protokoll (`ContextIndex has no users yet. First-run setup token: …`); ein neu angefordertes Token ersetzt das vorherige. |
+| <span class="ci-msg">Das Einrichtungs-Token ist abgelaufen. Fordere ein neues an und gib es ein.</span> | Tokens sind 30 Minuten gültig. Wähle <span class="ci-ui">Neues Token anfordern</span> (das neue erscheint in der Konsole und im Protokoll), oder führe auf dem Server `contextindex setup-token --new` unter dem Konto aus, unter dem der Server läuft. |
+| Kein Token im Protokoll | Prüfe, wohin der Server schreibt: das Terminal, `journalctl -u contextindex`, das Windows-Ereignisprotokoll (*Anwendung*, Quelle `ContextIndex`), `docker logs`. Oder erstelle eines mit `contextindex setup-token --new`. [Das Einrichtungs-Token](../getting-started/first-run-setup#the-setup-token). |
+| Die Anmeldeseite öffnet sich anstelle der Einrichtung | Ein Administrator existiert bereits (in einem anderen Tab oder mit `contextindex setup-admin` erstellt). Melde dich an, oder setze das Passwort mit der CLI zurück. |
+| Die Einrichtung erscheint erneut, obwohl du einen Administrator erstellt hast | ContextIndex verwendet jetzt ein anderes Datenverzeichnis oder eine andere Datenbank (ein anderes Konto, ein anderes `ContextIndex__DataDirectory`, ein neues Docker-Volume). Verweise wieder auf das ursprüngliche Datenverzeichnis oder die ursprüngliche Datenbank. |
+
+Alle Felder und Meldungen der Einrichtung: [Ersteinrichtung](../getting-started/first-run-setup#messages-and-solutions).
+
+## API-Schlüssel und MCP-Clients werden abgewiesen {#api-keys-and-mcp-clients-are-refused}
+
+Agenten und Skripte verwenden die Anmeldeseite nicht; sie senden einen API-Schlüssel oder ein OAuth-Token. Ihre Fehler:
+
+| Antwort | Ursache | Lösung |
+|---|---|---|
+| `401` *Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.* | Kein Schlüssel, ein ungültiger, abgelaufener oder widerrufener Schlüssel, oder der Besitzer des Schlüssels ist deaktiviert. | Erstelle einen neuen Schlüssel unter **Entwickler → API-Zugriff**; sende ihn als `Authorization: Bearer cix_…` oder `X-Api-Key: cix_…`. |
+| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | API-Schlüssel erlauben nur Lesezugriff; Verwaltungsendpunkte benötigen eine Browsersitzung oder eine andere Rolle. | Verwende für Änderungen die Weboberfläche, oder bitte um die Berechtigung. |
+| `401` auf `/mcp` mit `WWW-Authenticate: Bearer resource_metadata="…"` | Der MCP-Client hat keine Anmeldedaten gesendet. Clients mit OAuth-Unterstützung starten von hier aus die Anmeldung. | Konfiguriere einen Header mit einem API-Schlüssel, oder lass den Client sich über OAuth anmelden. |
+| `invalid_token`: *The access token is invalid, expired or revoked.* | Das OAuth-Token ist abgelaufen (1 Stunde) oder wurde widerrufen: Das Passwort oder die Rolle des Benutzers wurde geändert, das Konto wurde deaktiviert oder gesperrt. | Lass den Client sich erneut anmelden. |
+| `429` *Too many requests. Wait before retrying.* | Das Limit pro Schlüssel (standardmässig 240 Anfragen pro Minute). | Reduziere die Anfragerate, oder erhöhe `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |
+
+Der lokale MCP-Server (`contextindex mcp`) benötigt keinen Schlüssel: Er liest das Datenverzeichnis direkt. Seine Probleme sind unter
+[Upgrade → Meldungen](../installation/upgrading#messages) aufgeführt.
+
+## Verwandte Seiten {#related-pages}
+
+- [Benutzer und Zugriff](../administration/users-and-access)
+- [Single Sign-on](../administration/single-sign-on)
+- [contextindex reset-password und unlock](../cli/users)
+- [Anmeldung und Kontosicherheit](../user-guide/signing-in)
+- [Passwortwiederherstellung](../administration/password-recovery) und [Anmeldemethoden](../administration/sign-in-methods)
+- [Ersteinrichtung](../getting-started/first-run-setup)

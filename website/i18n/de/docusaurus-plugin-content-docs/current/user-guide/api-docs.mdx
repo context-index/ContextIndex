@@ -1,0 +1,107 @@
+---
+title: "API-Dokumentation"
+description: "Die interaktive Referenz der HTTP API unter /api/docs: wer sie öffnen kann, wie Anfragen von der Seite authentifiziert werden, ihre Sprache und das zugrunde liegende OpenAPI-Dokument."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Die **API-Dokumentation** ist die interaktive Referenz der ContextIndex HTTP API: alle Endpunkte mit ihren Parametern, Beispielen für Anfragen und
+Antworten sowie Fehlerantworten und ein Client, der von der Seite aus echte Anfragen an diesen Server sendet. Die Referenz wird aus dem
+OpenAPI-Dokument des Servers erstellt und beschreibt daher immer genau die Version, die du ausführst. Um die Referenz ohne laufenden Server zu lesen, verwende die
+[API-Referenz](../http-api/reference) dieser Dokumentation, die aus demselben OpenAPI-Dokument generiert wird.
+
+Öffne sie in der Seitenleiste unter **Entwickler → API-Dokumentation** (Adresse `/api/docs`); sie wird in einem neuen Tab geöffnet. Die Seite
+[Integrationen & MCP](./integrations) enthält ebenfalls einen Link darauf (<span class="ci-ui">API-Dokumentation</span> im Bereich *HTTP API*). Jeder
+angemeldete Benutzer kann sie öffnen.
+
+<Screenshot
+  name="api-docs/page"
+  alt="Die API-Referenz: die Endpunktnavigation an der Seite und die Einführung zur ContextIndex API"
+/>
+
+Die Seite verwendet den API-Referenzbetrachter [Scalar](https://scalar.com/), der von ContextIndex selbst bereitgestellt wird. Die Navigation an der Seite listet die
+Endpunkte nach Bereichen gruppiert auf (Suche, Dokumente, Wissensgraph, Projekte, Administration und mehr) und bietet ein Suchfeld; die Hauptspalte
+beginnt mit der Einführung zur **ContextIndex API** und beschreibt anschliessend jeden Endpunkt. Die Entwickler-Symbolleiste von Scalar (*.NET bereitstellen*,
+*SDK generieren*, *Entwicklertools*) ist deaktiviert: Sie bietet die eigenen Onlinedienste von Scalar an, die nicht Teil von ContextIndex sind.
+
+## Was die Einführung erklärt {#the-introduction}
+
+Die Einführung oben in der Referenz ist Teil des OpenAPI-Dokuments. Sie behandelt:
+
+- **Wozu die API dient**: ausschliesslich lesender Wissensabruf (Suche, Dokumente, Hierarchie, Entitäten, Graph-Traces, Auswirkungsanalyse, Tabellen,
+  Graph-Explorer) für Tools und KI-Assistenten sowie, mit einer Browsersitzung, Projektverwaltung und Administration. JSON in camelCase,
+  Enums als Zeichenfolgen, null-Werte werden weggelassen.
+- **Anmeldung**, als Tabelle mit den drei unten aufgeführten Methoden.
+- **401 oder 403?** 401: keine gültigen Anmeldedaten (nicht angemeldet, Sitzung abgelaufen, Schlüssel unbekannt, widerrufen oder abgelaufen). 403: gültig, aber nicht
+  ausreichend (der Endpunkt erfordert eine Browsersitzung, eine andere Rolle, eine Berechtigung für das Projekt oder den Header `X-Requested-With: ContextIndex`).
+  404 gilt auch für Projekte, die du nicht lesen darfst: Ihre Existenz wird nicht offengelegt.
+- **Fehler**: Jeder Fehler ist ein Problem nach RFC 7807 (`application/problem+json`) mit `title`, `status`, `detail` und einer `traceId`, die du
+  einem Administrator angeben kannst; 400 nennt jedes ungültige Feld in `errors`; 409 meldet einen widersprüchlichen Zustand; 429 die Ratenbegrenzung mit `Retry-After`.
+  Details: [Fehler](../http-api/errors).
+
+## Anfragen von der Seite senden {#sending-requests}
+
+Jeder Endpunkt lässt sich mit dem Anfrageclient der Seite ausprobieren. Welche Anmeldedaten die Anfrage enthält:
+
+| Methode | Was du auf der Seite tun musst | Was damit möglich ist |
+|---|---|---|
+| Browsersitzung | Nichts. Du bist angemeldet; der Browser sendet dein Sitzungscookie (`ContextIndex.Auth`, HttpOnly) bei jeder Anfrage der Seite mit. Lass das Token-Feld leer. | Alles, was deine Rollen und Projektberechtigungen erlauben. Die einzige Möglichkeit, Endpunkte für Verwaltung und Administration aufzurufen. |
+| API-Schlüssel | Wähle **Bearer** im Anmeldebereich (bereits vorausgewählt) und füge den Schlüssel ein (`cix_…`). `X-Api-Key` funktioniert ebenfalls. | Ausschliesslich lesend: die Endpunkte für Wissen und den Graph-Explorer der Projekte, die der Schlüssel lesen darf. |
+| OAuth-Zugriffstoken | Derselbe Header `Authorization: Bearer` mit einem Token, das für einen MCP-Client ausgestellt wurde. | Ausschliesslich lesend, wie ein API-Schlüssel. |
+
+- Anfragen, die den Zustand ändern (`POST`, `PUT`, `PATCH`, `DELETE`) und die Browsersitzung verwenden, müssen zusätzlich den Header
+  `X-Requested-With: ContextIndex` senden. Die Seite füllt ihn für diese Operationen vorab aus; er schützt vor websiteübergreifenden Anfragen.
+- **Nichts wird gespeichert**: Ein eingefügter Schlüssel wird von der Seite nicht gespeichert und ist nach dem Schliessen der Seite weg.
+- Die Anfragen gehen ausschliesslich an diesen Server. Die Seite lädt nichts von ausserhalb des Servers: keine Telemetrie, keine Web-Schriftarten; der KI-Agent
+  und die MCP-Integration von Scalar sind deaktiviert.
+
+:::warning[Testanfragen sind echt]
+
+Eine von der Seite gesendete Anfrage wird auf deiner Installation mit deinen Berechtigungen ausgeführt. Mit einer Administratorsitzung ändert ein
+Administrationsendpunkt tatsächlich Einstellungen, Benutzer oder Projekte, und die Änderung wird im Audit-Protokoll erfasst.
+
+:::
+
+## Sprache {#language}
+
+Die Referenz verwendet die Sprache, die du in der Benutzeroberfläche von ContextIndex gewählt hast (im Sprachmenü, gespeichert im Sprachcookie):
+
+- **Die eigenen Texte der Seite** (Schaltflächen, Beschriftungen des Anfrageclients): Scalar liefert Englisch, Deutsch, Französisch, Spanisch, Portugiesisch und
+  Arabisch mit; für Italienisch, Türkisch und Griechisch stellt ContextIndex die Übersetzungen bereit. Texte einer neueren Scalar-Version, die noch nicht übersetzt
+  sind, erscheinen auf Englisch.
+- **Der Inhalt** (Einführung, Bereichsnamen, Zusammenfassungen und Beschreibungen von Endpunkten, Parametern und Schemas, Beispielnamen, Fehlerbeschreibungen):
+  Die Seite lädt das OpenAPI-Dokument unter `/openapi/v1.json?lang=<code>`, in deine Sprache übersetzt.
+- **Arabisch** wird von rechts nach links angezeigt.
+- **Nie übersetzt**: Pfade, Operations-IDs, Parameternamen, Schemanamen, Enum-Werte und JSON-Beispiele, damit das, was du liest,
+  dem entspricht, was du sendest.
+
+Das Dokument **ohne** `lang` (oder mit `lang=en`) ist immer auf Englisch und bleibt dadurch für Codegeneratoren stabil.
+
+## Das OpenAPI-Dokument {#the-openapi-document}
+
+`/openapi/v1.json` ist das OpenAPI-Dokument der API (Titel *ContextIndex API*, Version `v1`). Verwende es, um Clients zu generieren oder
+die API in Tools wie Postman zu importieren. <span class="ci-ui">OpenAPI (JSON)</span> auf [Integrationen & MCP](./integrations) öffnet es.
+
+| Adresse | Wer sie öffnen kann |
+|---|---|
+| `/api/docs` | Angemeldete Benutzer (Browsersitzung). |
+| `/openapi/v1.json` | Angemeldete Benutzer und API-Schlüssel (auch OAuth-Token). |
+| `GET /api/v1/health` | Alle: der einzige öffentliche Endpunkt. |
+
+## Probleme und Lösungen {#problems-and-solutions}
+
+| Problem | Ursache | Lösung |
+|---|---|---|
+| `/api/docs` öffnet die Anmeldeseite. | Du bist nicht angemeldet oder die Sitzung ist abgelaufen. | Melde dich an; danach öffnet sich die Seite. |
+| Eine Anfrage von der Seite gibt 401 zurück. | Ein falscher, widerrufener oder abgelaufener Schlüssel im Token-Feld. | Korrigiere den Schlüssel oder leere das Feld, um deine Sitzung zu verwenden. |
+| Eine Anfrage mit einem API-Schlüssel gibt 403 zurück. | Der Endpunkt erfordert eine Browsersitzung: Schlüssel erlauben nur Lesezugriffe. | Leere das Token-Feld und sende die Anfrage mit deiner Sitzung. |
+| Ein `POST` mit der Sitzung gibt 403 zurück. | `X-Requested-With: ContextIndex` wurde aus der Anfrage entfernt. | Sende den Header mit (er ist vorab ausgefüllt). |
+| Die Referenz ist auf Englisch, obwohl die Benutzeroberfläche eine andere Sprache verwendet. | Das Sprachcookie ist in diesem Browser nicht gesetzt (zum Beispiel bei einem neuen Tab in einem privaten Fenster). | Wähle die Sprache einmal in ContextIndex und öffne dann die Referenz erneut. |
+
+## Verwandte Seiten {#related-pages}
+
+- [Integrationen & MCP](./integrations): die Basis-URL und direkt kopierbare Beispiele.
+- [API-Zugriff](./api-access): API-Schlüssel.
+- [HTTP API](../http-api), [Anmeldung](../http-api/authentication), [Fehler](../http-api/errors),
+  [Versionierung und Grenzwerte](../http-api/versioning).
+- [API-Referenz](../http-api/reference): jeder Endpunkt mit seinen Parametern, Anfrage- und Antwortinhalten, Statuscodes und einem `curl`-Beispiel.

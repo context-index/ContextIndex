@@ -1,0 +1,291 @@
+---
+title: Architektur- & Graph-Explorer
+description: Die vier interaktiven Graphen (Architekturkarte, Dateigraph, Wissensgraph, projektübergreifende Karte), ihre Parameter, die Werkzeugleiste, Gruppierung und Filter, die Steuerung und Layouts der Zeichenfläche, die Tabellenansicht, der Belegbereich, das Erweitern von Knoten und der Mermaid-Export.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Der **Architektur- & Graph-Explorer** stellt das Wissen von ContextIndex als interaktive Graphen dar: wie die Teile einer Anwendung miteinander
+kommunizieren, welche Dateien welche importieren, die Umgebung einer Entität und die Beziehungen zwischen Projekten. Jede Linie ist durch Belege in den
+Quellen gestützt. Öffne <span class="ci-ui">Architektur- & Graph-Explorer</span> in der Seitenleiste (Adresse `/graph`).
+
+<Screenshot
+  name="graph/landing"
+  alt="Die Startseite des Graph-Explorers mit den vier Ansichten"
+  marks={[
+    {n: 1, region: 'architecture'},
+    {n: 2, region: 'files'},
+    {n: 3, region: 'knowledge'},
+    {n: 4, region: 'cross'},
+  ]}
+/>
+
+<span class="ci-ui">Dateien, Architektur, Wissen und projektübergreifende Beziehungen als interaktive Graphen erkunden – ausschliesslich aus indizierten,
+belegten Fakten.</span> Jede Karte öffnet mit <span class="ci-ui">Öffnen</span> eine Ansicht:
+
+1. <span class="ci-ui">Architekturkarte</span>: <span class="ci-ui">Projekte, Module, Dienste, Endpunkte, Worker, Einstiegspunkte und
+   Datenbanken – und wie sie miteinander kommunizieren.</span>
+2. <span class="ci-ui">Dateigraph</span>: <span class="ci-ui">Verzeichnisse und Dateien eines Projekts mit Importen, Referenzen, Aufrufen, Datenbanknutzung
+   und Dokumentationslinks.</span>
+3. <span class="ci-ui">Wissensgraph</span>: <span class="ci-ui">Die Umgebung einer Entität: Features, Dokumente, Klassen, Methoden, Tabellen,
+   Spalten, Schlüssel, Trigger, Endpunkte und Diagramme.</span>
+4. <span class="ci-ui">Projektübergreifende Karte</span>: <span class="ci-ui">Projekte in ihren eigenen Datenbanken, konfigurierte Projektverknüpfungen
+   und die zwischen ihnen aufgelösten Beziehungen.</span>
+
+<span class="ci-ui">Jede Beziehung verweist auf ihren Beleg (Datei, Zeilen, Sicherheit). Verifizierte, dokumentierte und abgeleitete Beziehungen werden
+unterschiedlich dargestellt; eine fehlende Kante beweist nicht, dass keine Abhängigkeit besteht.</span>
+
+## Eine Ansicht {#a-view}
+
+<Screenshot
+  name="graph/architecture"
+  alt="Die Architekturkarte von eShop: Ansichtsregisterkarten, Parameter, Werkzeugleiste, Filter, die Graph-Zeichenfläche, der Belegbereich und die Legende"
+  marks={[
+    {n: 1, region: 'views'},
+    {n: 2, region: 'parameters'},
+    {n: 3, region: 'toolbar'},
+    {n: 4, region: 'filters'},
+    {n: 5, region: 'canvas'},
+    {n: 6, region: 'evidence'},
+    {n: 7, region: 'legend'},
+  ]}
+/>
+
+1. Die vier Ansichten als Registerkarten; die aktuelle ist hervorgehoben.
+2. Die [Parameter](#parameters); mit <span class="ci-ui">Graph anzeigen</span> wird der Graph auf dem Server berechnet.
+3. Die [Werkzeugleiste](#the-toolbar): suchen, gruppieren, filtern, einklappen, exportieren, Graph oder Tabelle.
+4. Die **Filter** <span class="ci-ui">Arten</span> und <span class="ci-ui">Projekte</span> (werden angezeigt, wenn es mehr als eines gibt): Ein aktivierter Chip
+   bedeutet, dass die Art oder das Projekt angezeigt wird; ein Klick blendet sie aus.
+5. Die [Zeichenfläche](#canvas-controls).
+6. Der [Belegbereich](#the-evidence-panel): <span class="ci-ui">Wähle einen Knoten oder eine Beziehung, um den Beleg zu sehen.</span>
+7. Die **Legende**: <span class="ci-ui">Verifizierte Kante</span>, <span class="ci-ui">Nur dokumentiert</span>, <span class="ci-ui">Abgeleitet</span>,
+   <span class="ci-ui">Konfigurierte Projektverknüpfung</span>, <span class="ci-ui">In einem Zyklus</span>, <span class="ci-ui">Eingeklappte Gruppe</span> und
+   <span class="ci-ui">… Knoten · … Beziehungen angezeigt</span> (<span class="ci-ui">… Knoten · … Beziehungen durch Filter ausgeblendet</span>).
+
+Unterhalb der Ansicht: <span class="ci-ui">Berechnet in … ms aus Beziehungen der Sicherheit ….</span> Jede Ansicht ist ein Link: Die Adresse enthält die Ansicht und alle
+Parameter, sodass du einen Graphen als Lesezeichen speichern und teilen kannst.
+
+### Parameter {#parameters}
+
+| Parameter | Ansichten | Bedeutung |
+|---|---|---|
+| <span class="ci-ui">Projekt</span> | Alle | Ein Projekt oder <span class="ci-ui">Alle lesbaren Projekte</span> (nicht für den Dateigraphen) |
+| <span class="ci-ui">Zielentität</span> | Wissensgraph | Der Schlüssel oder genaue Name der Entität im Zentrum (`table:sales.orders`, `OrderService`) |
+| <span class="ci-ui">Ordner</span>, <span class="ci-ui">Datei</span> | Dateigraph | Ein Ordner (<span class="ci-ui">Quelle/Ordner (optional)</span>) und eine zu fokussierende Datei (<span class="ci-ui">Quelle/Pfad/Datei.cs (optional)</span>) |
+| <span class="ci-ui">Beziehungen des Projekts</span> | Projektübergreifende Karte | <span class="ci-ui">Nur Übersicht</span> oder ein Projekt, dessen projektübergreifende Beziehungen aufgeführt werden |
+| <span class="ci-ui">Maximale Tiefe</span> | Wissensgraph | Wie viele Beziehungen von der Zielentität aus verfolgt werden (Standard 2) |
+| <span class="ci-ui">Graph-Richtung</span> | Wissensgraph, Dateigraph | <span class="ci-ui">Beide Richtungen</span>, <span class="ci-ui">Ausgehend</span>, <span class="ci-ui">Eingehend</span> |
+| <span class="ci-ui">Mindestsicherheit</span> | Alle | <span class="ci-ui">verifiziert</span>, <span class="ci-ui">dokumentiert</span> oder <span class="ci-ui">abgeleitet</span>. Standardmässig *abgeleitet* für die Architekturkarte und die projektübergreifende Karte, *dokumentiert* für die anderen |
+| <span class="ci-ui">Branch</span> | Alle | <span class="ci-ui">Beliebiger Branch</span> oder einer der indizierten Branches |
+| <span class="ci-ui">Max. Knoten</span> | Alle | 10 bis zum vom Administrator festgelegten Limit (Graph-Limits unter [Einstellungen](../administration/settings)), in Schritten von 10; standardmässig 150 oder der konfigurierte Standardwert |
+| <span class="ci-ui">Struktur einbeziehen</span> | Wissensgraph | <span class="ci-ui">Auch Enthaltensein folgen: Tabelle → Spalten, Klasse → Member.</span> |
+
+Während ein Graph berechnet wird, stoppt <span class="ci-ui">Abbrechen</span> die Berechnung (<span class="ci-ui">Das Laden des Graphen wurde abgebrochen.</span>). Nach
+Erweiterungen (siehe unten) kehrt <span class="ci-ui">… Erweiterungen zurücksetzen</span> zum berechneten Graphen zurück.
+
+## Die Werkzeugleiste {#the-toolbar}
+
+<Screenshot
+  name="graph/toolbar"
+  alt="Die Werkzeugleiste: Knoten finden, Gruppieren nach, Beziehungen anzeigen, Alle einklappen, Alle ausklappen, Mermaid-Export und der Wechsel zwischen Graph und Tabelle"
+  marks={[
+    {n: 1, region: 'find'},
+    {n: 2, region: 'group'},
+    {n: 3, region: 'certainty'},
+    {n: 4, region: 'collapse'},
+    {n: 5, region: 'expand'},
+    {n: 6, region: 'mermaid'},
+    {n: 7, region: 'mode'},
+  ]}
+/>
+
+1. <span class="ci-ui">Knoten finden</span> (<span class="ci-ui">Name, Schlüssel oder Pfad</span>) und <span class="ci-ui">Finden</span>: Die Treffer werden
+   hervorgehoben, <span class="ci-ui">… Treffer</span>.
+2. <span class="ci-ui">Gruppieren nach</span>: <span class="ci-ui">Struktur (Ordner, Module)</span>, <span class="ci-ui">Projekt</span>, <span
+   class="ci-ui">Art</span> oder <span class="ci-ui">Keine Gruppierung</span>. Gruppen werden als Rahmen um ihre Knoten dargestellt.
+3. <span class="ci-ui">Beziehungen anzeigen</span>: <span class="ci-ui">Alle geladenen</span>, <span class="ci-ui">Verifiziert, dokumentiert,
+   abgeleitet</span>, <span class="ci-ui">Verifiziert und dokumentiert</span> oder <span class="ci-ui">Nur verifiziert</span>. Dies filtert die bereits
+   geladenen Daten, ohne den Server erneut abzufragen.
+4. <span class="ci-ui">Alle einklappen</span>: Jede Gruppe wird zu einem einzelnen Kasten (<span class="ci-ui">Eingeklappte Gruppe</span>), dessen Beziehungen
+   zusammengefasst werden.
+5. <span class="ci-ui">Alle ausklappen</span>: Öffnet alle eingeklappten Gruppen.
+6. <span class="ci-ui">Mermaid-Export</span>: siehe [unten](#mermaid-export).
+7. <span class="ci-ui">Graph</span> oder <span class="ci-ui">Tabelle</span>.
+
+Gruppieren, Filtern und Einklappen erfolgen im Browser und wirken sofort.
+
+## Steuerung der Zeichenfläche {#canvas-controls}
+
+<Screenshot
+  name="graph/canvas-toolbar"
+  alt="Die Steuerung der Zeichenfläche: Verkleinern, Zoomstufe, Vergrössern, An Ansicht anpassen, Neu anordnen, Kantenbeschriftungen und der Tastaturhinweis"
+  marks={[
+    {n: 1, region: 'zoom-out'},
+    {n: 2, region: 'zoom'},
+    {n: 3, region: 'zoom-in'},
+    {n: 4, region: 'fit'},
+    {n: 5, region: 'relayout'},
+    {n: 6, region: 'labels'},
+    {n: 7, region: 'hint'},
+  ]}
+/>
+
+1. <span class="ci-ui">Verkleinern</span>, 2. die Zoomstufe in Prozent, 3. <span class="ci-ui">Vergrössern</span> (auch mit dem Mausrad).
+4. <span class="ci-ui">An Ansicht anpassen</span>: Der gesamte Graph wird in der Zeichenfläche angezeigt.
+5. <span class="ci-ui">Neu anordnen</span>: Ordnet die Knoten erneut an.
+6. <span class="ci-ui">Kantenbeschriftungen</span>: Schreibt die Beziehung (*ruft auf*, *importiert*, *liest*, …) auf jede Linie.
+7. <span class="ci-ui">Pfeiltasten wählen, Enter erweitert, + / - zoomen, 0 passt ein.</span>
+
+Mit der Maus: Ziehe den Hintergrund, um den Graphen zu verschieben, ziehe einen Knoten, um ihn zu verschieben, klicke auf einen Knoten oder eine Linie, um ihn oder sie auszuwählen, und doppelklicke auf einen Knoten, um
+ihn zu erweitern. Mit der Tastatur (klicke zuerst auf die Zeichenfläche): Die Pfeiltasten verschieben die Auswahl zum nächstgelegenen Knoten in der jeweiligen Richtung, <kbd>Enter</kbd>
+erweitert den ausgewählten Knoten, <kbd>+</kbd> / <kbd>-</kbd> zoomen, <kbd>0</kbd> passt den Graphen ein, <kbd>Esc</kbd> hebt die Auswahl auf.
+
+**Layouts.** Graphen mit Gruppen (die Architekturkarte, der Dateigraph, die projektübergreifende Karte, ein Wissensgraph mit Struktur) verwenden ein
+kräftebasiertes Layout, das die Mitglieder einer Gruppe zusammenhält. Ein Wissensgraph ohne Gruppen wird in Ringen um die Zielentität
+angeordnet. Die Positionen werden pro Ansicht und Projekt gespeichert, solange du im Browser-Tab bleibst; wenn du zu einer Ansicht zurückkehrst, siehst du daher dasselbe Bild.
+
+Die Zeichenfläche benötigt ein breites Fenster; bei einem schmalen Fenster erscheint <span class="ci-ui">Der Graph benötigt einen breiteren Bildschirm; dieselben Beziehungen sind unten
+aufgeführt.</span> mit <span class="ci-ui">Tabelle anzeigen</span>. Wenn die Zeichenfläche im Browser nicht gestartet werden kann: <span class="ci-ui">Die Graph-Zeichenfläche
+konnte in diesem Browser nicht gestartet werden; verwende die Tabellenansicht.</span>
+
+## Die Tabellenansicht {#the-table-view}
+
+<Screenshot
+  name="graph/table"
+  alt="Der Wissensgraph der Tabelle owners als Tabellen, mit einem ausgewählten Knoten und seinen Belegen"
+  marks={[
+    {n: 1, region: 'table'},
+    {n: 2, region: 'evidence'},
+  ]}
+/>
+
+1. <span class="ci-ui">Knoten (…)</span> mit <span class="ci-ui">Name</span>, <span class="ci-ui">Art</span>, <span class="ci-ui">Gruppe</span>,
+   <span class="ci-ui">Projekt</span>, <span class="ci-ui">Beziehungen</span>, <span class="ci-ui">Sicherheit</span> und <span
+   class="ci-ui">Fundstelle</span>, dann <span class="ci-ui">Beziehungen (…)</span> mit <span class="ci-ui">Von</span>, <span
+   class="ci-ui">Beziehung</span>, <span class="ci-ui">Nach</span>, <span class="ci-ui">Anzahl</span> und Sicherheit. Die Zielentität ist mit <span
+   class="ci-ui">Fokus</span> markiert. Ein Klick auf einen Namen wählt den Eintrag aus, wie auf der Zeichenfläche.
+2. Die Belege zur Auswahl.
+
+Die Tabellen zeigen genau das, was die Zeichenfläche zeigt, sind sortierbar und enthalten 25 Zeilen pro Seite; sie ermöglichen den barrierefreien Zugang zu jedem Graphen.
+
+## Der Belegbereich {#the-evidence-panel}
+
+<Screenshot
+  name="graph/evidence"
+  alt="Der Belegbereich eines ausgewählten Knotens: Fakten, Beziehungen in der Ansicht und die Aktionen"
+/>
+
+Für einen **Knoten**: sein Name und seine Art, seine Rolle mit Sicherheit (<span class="ci-ui">Rolle: …</span>), gegebenenfalls <span class="ci-ui">Unaufgelöst</span> oder <span
+class="ci-ui">Datenbank nicht verfügbar</span>, die Fakten (<span class="ci-ui">Definiert in</span>, <span class="ci-ui">Schlüssel</span>,
+<span class="ci-ui">Datenbank</span>, <span class="ci-ui">Mitglieder</span>), der Inhalt einer Gruppe und <span class="ci-ui">Beziehungen in der Ansicht
+(…)</span>. Die Aktionen:
+
+| Aktion | Funktion |
+|---|---|
+| <span class="ci-ui">Ausgehende erweitern</span> / <span class="ci-ui">Eingehende erweitern</span> | Lädt weitere Beziehungen des Knotens in den Graphen (höchstens 40 Erweiterungen: <span class="ci-ui">Höchstens 40 Knoten können erweitert werden. Setze die Erweiterungen zurück oder fokussiere einen Knoten.</span>) |
+| <span class="ci-ui">Inhalt laden</span> | Lädt die Mitglieder einer Gruppe (die Dateien eines Ordners, die Member einer Klasse) |
+| <span class="ci-ui">Gruppe einklappen</span> / <span class="ci-ui">Gruppe ausklappen</span> | Klappt diese Gruppe ein oder öffnet sie |
+| <span class="ci-ui">Hier fokussieren</span> | Macht den Knoten zum Zentrum eines neuen Graphen |
+| <span class="ci-ui">Datei öffnen</span> | Das [Dokument](./search#the-document-view) an der Definitionsstelle |
+| <span class="ci-ui">Entität öffnen</span> | Die Entität im [Wissens-Explorer](./knowledge-explorer#an-entity) |
+| <span class="ci-ui">Wissensgraph</span> | Der Wissensgraph um diesen Knoten |
+
+Für eine **Beziehung**: <span class="ci-ui">… Beziehungen</span>, die in dieser Linie zusammengefasst sind, Kennzeichnungen (<span class="ci-ui">Konfigurierte Verknüpfung</span>,
+<span class="ci-ui">projektübergreifend</span>, <span class="ci-ui">Zyklus</span>, <span class="ci-ui">Zusammengefasst</span>, <span class="ci-ui">Überschreitet eine
+Grenze</span>), <span class="ci-ui">Stärkster Beleg: …. Jede Zeile unten ist eine Stelle, an der die Beziehung gefunden wurde.</span> und die
+Belegzeilen mit Datei, Zeilen und einem Auszug. Eine konfigurierte Projektverknüpfung hat keine Zeilen: <span class="ci-ui">Diese Projektverknüpfung wurde von einem Administrator
+konfiguriert; sie hat keinen Quellbeleg.</span> Wenn mehr Zeilen vorhanden sind als aufgeführt: <span class="ci-ui">… weitere Belege sind nicht aufgeführt.</span>
+
+## Die vier Ansichten {#the-four-views}
+
+### Architekturkarte {#architecture-map}
+
+Die Teile einer Anwendung und wie sie miteinander kommunizieren: Projekte, Module (bei .NET die Projekte einer Projektmappe), Dienste, Endpunkte,
+Worker, Einstiegspunkte und Datenbanken. Beziehungen werden zusammengefasst: Eine Linie zwischen zwei Modulen steht für alle Aufrufe oder Referenzen zwischen
+ihren Mitgliedern (<span class="ci-ui">Zusammengefasst</span>). Der Abschnitt [Struktur](./projects#structure) eines Projekts öffnet sie über <span
+class="ci-ui">Architekturkarte</span>. Die standardmässige Mindestsicherheit ist *abgeleitet*, sodass auch namensbasierte Verknüpfungen zwischen Teilen sichtbar sind;
+wähle *verifiziert* für das, was der Code belegt.
+
+### Dateigraph {#file-graph}
+
+<Screenshot
+  name="graph/files"
+  alt="Der Dateigraph von Gin: Parameter, die Zeichenfläche mit Ordnern und Dateien und die Legende"
+  marks={[
+    {n: 1, region: 'parameters'},
+    {n: 2, region: 'canvas'},
+    {n: 3, region: 'legend'},
+  ]}
+/>
+
+Verzeichnisse und Dateien eines Projekts (die Ansicht beginnt mit dem [aktuellen Projekt](./interface#the-project-switcher)): Importe, Referenzen, Aufrufe,
+Datenbanknutzung und Dokumentationslinks zwischen Dateien. Gib einen <span class="ci-ui">Ordner</span> ein, um einen Teil eines grossen Projekts zu betrachten, oder eine
+<span class="ci-ui">Datei</span>, um sie ins Zentrum zu stellen. Ohne lesbares Projekt: <span class="ci-msg">Für den Dateigraphen ist kein lesbares Projekt
+verfügbar.</span>
+
+### Wissensgraph {#knowledge-graph}
+
+<Screenshot
+  name="graph/knowledge"
+  alt="Der Wissensgraph um die Tabelle owners von Spring PetClinic mit ihrer Struktur: Parameter, Hinweise zur Vollständigkeit, die Zeichenfläche und der Belegbereich"
+  marks={[
+    {n: 1, region: 'parameters'},
+    {n: 2, region: 'completeness'},
+    {n: 3, region: 'canvas'},
+    {n: 4, region: 'evidence'},
+  ]}
+/>
+
+Die Umgebung einer Entität bis zur gewählten Tiefe. Ohne Zielentität: <span class="ci-ui">Noch kein Graph</span> – <span class="ci-ui">Gib einen
+Entitätsschlüssel oder Namen ein (zum Beispiel table:sales.orders oder OrderService), um seine Umgebung zu erkunden.</span> Wenn der Name auf mehrere
+Entitäten passt, wähle eine aus der Liste.
+
+### Projektübergreifende Karte {#cross-project-map}
+
+Alle deine Projekte, die von einem Administrator konfigurierten [Verknüpfungen](./projects#linked-projects) (gestrichelt, <span class="ci-ui">Konfigurierte
+Projektverknüpfung</span>) und die von ContextIndex aufgelösten Beziehungen zwischen Projekten (ein Client, der den Endpunkt eines Backends aufruft, eine gemeinsam genutzte Tabelle). <span
+class="ci-ui">Beziehungen des Projekts</span> führt die projektübergreifenden Beziehungen eines Projekts im Detail auf.
+
+## Vollständigkeit {#completeness}
+
+Grosse Graphen werden an den Limits abgeschnitten; der Explorer weist oberhalb des Graphen darauf hin:
+
+| Hinweis | Bedeutung |
+|---|---|
+| <span class="ci-msg">… Knoten wurden am Knotenlimit von … weggelassen. Erweitere weniger Knoten, filtere oder erhöhe das Limit.</span> | *Max. Knoten* erreicht. |
+| <span class="ci-msg">… Beziehungen wurden weggelassen (Kantenlimit … oder weggelassene Knoten).</span> | |
+| <span class="ci-msg">Für dieses grosse Projekt wurde ein serverseitiges Abfragelimit erreicht; öffne einen Ordner oder fokussiere eine Datei, um mehr zu sehen.</span> | Verwende *Ordner* oder *Datei*. |
+| <span class="ci-msg">Das Tiefenlimit wurde erreicht; weiter entfernte Beziehungen können existieren.</span> | |
+| <span class="ci-msg">… Referenzen konnten keiner indizierten Entität zugeordnet werden und werden nicht angezeigt.</span> | |
+| <span class="ci-msg">… abgeleitete (mögliche) Beziehungen sind ausgeblendet; wähle Abgeleitet als Mindestsicherheit, um sie zu prüfen.</span> | |
+| <span class="ci-msg">… Knoten sind durch den Art-Filter ausgeblendet.</span> | |
+| <span class="ci-msg">… Abhängigkeitszyklen erkannt (hervorgehoben).</span> | Zyklen werden in einer eigenen Farbe dargestellt. |
+| <span class="ci-msg">Projekt … konnte nicht gelesen werden (…); sein Teil des Graphen fehlt.</span> | Eine Projektdatenbank hat nicht geantwortet. |
+| <span class="ci-ui">Nichts anzuzeigen</span> · <span class="ci-ui">Die Filter blenden alle Knoten aus, oder nichts passt zu den Parametern.</span> | Lockere die Filter. |
+| <span class="ci-ui">Diese Explorer-Ansicht gibt es nicht.</span> | Eine falsche Adresse. |
+
+Wenn ein Graph nicht berechnet werden kann (eine unbekannte Datei, Entität oder ein unbekanntes Projekt), wird die Meldung zusammen mit <span class="ci-ui">Prüfe Projekt, Datei oder
+Entität und versuche es erneut.</span> angezeigt.
+
+## Mermaid-Export {#mermaid-export}
+
+<Screenshot
+  name="graph/mermaid"
+  alt="Der Dialog für den Mermaid-Export mit dem Flussdiagramm-Quelltext, Mermaid kopieren und Mermaid herunterladen"
+/>
+
+<span class="ci-ui">Flussdiagramm genau des angezeigten Ausschnitts (Gruppen werden zu Subgraphen). In Markdown oder einen Mermaid-Editor einfügen.</span> <span
+class="ci-ui">Mermaid kopieren</span> kopiert es, <span class="ci-ui">Mermaid herunterladen</span> speichert es als Datei.
+
+## Anwendungsfälle {#use-cases}
+
+- **Einarbeitung in eine Anwendung.** Architekturkarte des Projekts, nach Struktur gruppiert: die Module und wie sie einander aufrufen.
+- **Einen Ordner entflechten.** Dateigraph mit gesetztem *Ordner*, *Nur verifiziert* und *In einem Zyklus* in der Legende für zyklische Importe.
+- **Alles rund um eine Tabelle.** Wissensgraph mit Zielentität `table:orders`, *Struktur einbeziehen* für ihre Spalten und Schlüssel.
+- **Dokumentation der Systemlandschaft.** Projektübergreifende Karte, *Mermaid-Export*, in das Architekturdokument einfügen.
+
+## Verwandte Seiten {#related}
+
+- [Wissens-Explorer](./knowledge-explorer) und [Auswirkungsanalyse](./impact-analysis)
+- [Projekte](./projects#structure): die Struktur eines Projekts
+- [MCP-Tools](../mcp/tools): `get_architecture_map` und `get_cross_project_map` für Coding-Agenten

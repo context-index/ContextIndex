@@ -1,0 +1,205 @@
+---
+title: Berichte
+description: Die Endpunkte für Berichte der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+toc_max_heading_level: 2
+---
+
+Die Statistiken deiner Projekte und der zusammenfassende Bericht als HTML oder PDF, wie auf der Seite [Berichte](../../user-guide/reports). Nur mit
+Browsersitzung; die Berichte umfassen die Projekte, für die du Leseberechtigung hast.
+
+So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpunkt | Zusammenfassung | Zugriff |
+|---|---|---|
+| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | Index- und Nutzungsstatistik für die Projekte des Aufrufers. | Sitzung |
+| [`GET /api/v1/reports/summary.html`](#get-reports-summary-html) | Zusammenfassender Bericht als HTML. | Sitzung |
+| [`GET /api/v1/reports/summary.pdf`](#get-reports-summary-pdf) | Zusammenfassender Bericht als PDF. | Sitzung |
+
+## `GET /api/v1/reports/statistics` {#get-reports-statistics}
+
+Index- und Nutzungsstatistik für die Projekte des Aufrufers.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | query | string | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen, um alle Projekte einzubeziehen, auf die du zugreifen kannst. |
+| `days` | query | integer (int32) | nein | `30` | Anzahl der Tage, vom aktuellen Zeitpunkt zurückgerechnet.<br/>Bereich: 1 bis 3660. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`DashboardStatistics`](#schema-dashboardstatistics) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/reports/statistics"
+```
+
+## `GET /api/v1/reports/summary.html` {#get-reports-summary-html}
+
+Zusammenfassender Bericht als HTML.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | query | string | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen, um alle Projekte einzubeziehen, auf die du zugreifen kannst. |
+| `days` | query | integer (int32) | nein | `30` | Anzahl der Tage, vom aktuellen Zeitpunkt zurückgerechnet.<br/>Bereich: 1 bis 3660. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `text/html`: string |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/reports/summary.html"
+```
+
+## `GET /api/v1/reports/summary.pdf` {#get-reports-summary-pdf}
+
+Zusammenfassender Bericht als PDF.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | query | string | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen, um alle Projekte einzubeziehen, auf die du zugreifen kannst. |
+| `days` | query | integer (int32) | nein | `30` | Anzahl der Tage, vom aktuellen Zeitpunkt zurückgerechnet.<br/>Bereich: 1 bis 3660. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/pdf`: string (byte) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  -o summary.pdf \
+  "http://127.0.0.1:5184/api/v1/reports/summary.pdf"
+```
+
+## Schemas {#schemas}
+
+Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
+
+### `CountItem` {#schema-countitem}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `name` | string | ja |  |
+| `count` | integer (int64) | ja |  |
+
+### `DailyPoint` {#schema-dailypoint}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `day` | string (date) | ja |  |
+| `count` | integer (int64) | ja |  |
+| `averageMs` | number (double) | ja |  |
+
+### `DashboardStatistics` {#schema-dashboardstatistics}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `generatedAt` | string (date-time) | nein |  |
+| `periodDays` | integer (int32) | nein |  |
+| `projectFilter` | string, null zulässig | nein |  |
+| `projects` | integer (int32) | nein |  |
+| `documents` | integer (int64) | nein |  |
+| `markdownDocuments` | integer (int64) | nein |  |
+| `sourceCodeFiles` | integer (int64) | nein |  |
+| `chunks` | integer (int64) | nein |  |
+| `entities` | integer (int64) | nein |  |
+| `relations` | integer (int64) | nein |  |
+| `unresolvedRelations` | integer (int64) | nein |  |
+| `embeddedChunks` | integer (int64) | nein |  |
+| `sections` | integer (int64) | nein |  |
+| `documentsByKind` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `entitiesByKind` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `relationsByCertainty` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `embeddingsByModel` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `perProject` | Array von [`ProjectStatisticsRow`](#schema-projectstatisticsrow) | nein |  |
+| `runsInPeriod` | integer (int32) | nein |  |
+| `failedRunsInPeriod` | integer (int32) | nein |  |
+| `fileErrorsInPeriod` | integer (int32) | nein |  |
+| `runsByStatus` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `lastSuccessfulIndex` | string (date-time), null zulässig | nein |  |
+| `searchRequests` | integer (int64) | nein |  |
+| `searchAverageMs` | number (double) | nein |  |
+| `searchP95Ms` | number (double) | nein |  |
+| `mcpRequests` | integer (int64) | nein |  |
+| `mcpByOperation` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `requestsByChannel` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `searchesPerDay` | Array von [`DailyPoint`](#schema-dailypoint) | nein |  |
+| `databaseSizeBytes` | integer (int64), null zulässig | nein |  |
+| `storageProvider` | string | nein |  |
+| `storageDescription` | string | nein |  |
+
+### `ProjectStatisticsRow` {#schema-projectstatisticsrow}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | string | ja |  |
+| `name` | string | ja |  |
+| `enabled` | boolean | nein |  |
+| `documents` | integer (int64) | nein |  |
+| `markdownDocuments` | integer (int64) | nein |  |
+| `sourceCodeFiles` | integer (int64) | nein |  |
+| `chunks` | integer (int64) | nein |  |
+| `entities` | integer (int64) | nein |  |
+| `relations` | integer (int64) | nein |  |
+| `unresolvedRelations` | integer (int64) | nein |  |
+| `embeddedChunks` | integer (int64) | nein |  |
+| `embeddingCoverage` | number (double) | nein |  |
+| `contentBytes` | integer (int64) | nein |  |
+| `lastSuccessfulIndex` | string (date-time), null zulässig | nein |  |
+| `lastRunStatus` | string, null zulässig | nein |  |
+| `failedRuns` | integer (int32) | nein |  |
+| `fileErrors` | integer (int32) | nein |  |
+
+{/* END GENERATED API REFERENCE */}
