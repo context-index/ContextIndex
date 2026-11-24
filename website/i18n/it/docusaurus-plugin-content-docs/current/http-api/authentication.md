@@ -32,7 +32,7 @@ L'accesso all'interfaccia web (con un account locale da `/account/login` o trami
 | Proprietà | Valore |
 |---|---|
 | Nome | `ContextIndex.Auth` |
-| Flag | `HttpOnly`, `SameSite=Lax`; `Secure` sempre in modalità Central (a meno che `ContextIndex:AllowInsecureHttp` non sia `true`), altrimenti quando la richiesta usa HTTPS |
+| Flag | `HttpOnly`, `SameSite=Lax`; `Secure` sempre in modalità centralizzata (a meno che `ContextIndex:AllowInsecureHttp` non sia `true`), altrimenti quando la richiesta usa HTTPS |
 | Durata | 8 ore, con rinnovo a ogni utilizzo; è un cookie di sessione, che non viene conservato dopo la chiusura del browser |
 | Nuova convalida | Circa ogni minuto (`ContextIndex:Security:SessionRevalidationInterval`, valore predefinito `00:01:00`): un account disabilitato o bloccato, una password modificata o un contrassegno di sicurezza reimpostato terminano la sessione. Quando un utente modifica la propria password, questo meccanismo termina tutte le sessioni dell'account, compresa quella corrente, e ne invalida i token OAuth; le chiavi API continuano a funzionare. |
 
@@ -127,12 +127,12 @@ segreto:
 
 | Messaggio | Stato | Causa | Soluzione |
 |---|---|---|---|
-| <span class="ci-msg">È richiesto un nome di 1-100 caratteri.</span> | 400 (campo `name`) | Nome vuoto o con più di 100 caratteri | Assegna alla chiave un nome breve. |
-| <span class="ci-msg">La scadenza deve essere compresa tra 1 e 3650 giorni.</span> | 400 (campo `expiresInDays`) | `expiresInDays` inferiore a 1 o superiore a 3650 | Usa un valore da 1 a 3650 oppure omettilo per non impostare una scadenza. |
-| <span class="ci-msg">Progetti sconosciuti: \{0}</span> | 400 (campo `projectIds`) | Un ID di progetto nell'elenco non esiste | Usa gli ID dei progetti mostrati in <span class="ci-ui">Progetti</span>. |
-| <span class="ci-msg">È possibile limitare le chiavi solo ai progetti leggibili.</span> | 403 | L'elenco contiene un progetto che non puoi leggere | Rimuovilo oppure chiedi a un amministratore l'accesso in lettura. |
-| <span class="ci-msg">Le chiavi API possono essere create solo da utenti che hanno effettuato l'accesso.</span> | 403 | La richiesta è stata effettuata con una chiave API o un token OAuth | Crea le chiavi con una sessione del browser. |
-| <span class="ci-msg">Solo gli amministratori possono creare chiavi per altri utenti.</span> | 403 | Creazione di una chiave per un altro utente senza il ruolo di amministratore | Rivolgiti a un amministratore. |
+| <span class="ci-msg">A name of 1-100 characters is required.</span> | 400 (campo `name`) | Nome vuoto o con più di 100 caratteri | Assegna alla chiave un nome breve. |
+| <span class="ci-msg">Expiry must be between 1 and 3650 days.</span> | 400 (campo `expiresInDays`) | `expiresInDays` inferiore a 1 o superiore a 3650 | Usa un valore da 1 a 3650 oppure omettilo per non impostare una scadenza. |
+| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Un ID di progetto nell'elenco non esiste | Usa gli ID dei progetti mostrati in <span class="ci-ui">Progetti</span>. |
+| <span class="ci-msg">You can only scope keys to projects you can read.</span> | 403 | L'elenco contiene un progetto che non puoi leggere | Rimuovilo oppure chiedi a un amministratore l'accesso in lettura. |
+| <span class="ci-msg">API keys can only be created by signed-in users.</span> | 403 | La richiesta è stata effettuata con una chiave API o un token OAuth | Crea le chiavi con una sessione del browser. |
+| <span class="ci-msg">Only administrators can create keys for other users.</span> | 403 | Creazione di una chiave per un altro utente senza il ruolo di amministratore | Rivolgiti a un amministratore. |
 
 ### Elenco e revoca {#listing-and-revoking}
 
@@ -142,7 +142,7 @@ segreto:
 | `GET /api/v1/account/api-keys?all=true` | Amministratori: le chiavi di tutti gli utenti. |
 | `DELETE /api/v1/account/api-keys/{id}` | Revoca immediatamente la chiave (`204`). Puoi revocare le tue chiavi; gli amministratori possono revocare qualsiasi chiave. Anche la revoca di una chiave già revocata restituisce `204`. |
 
-Messaggi di revoca: <span class="ci-msg">Chiave API non trovata.</span> (`404`), <span class="ci-msg">Non è possibile revocare questa chiave.</span>
+Messaggi di revoca: <span class="ci-msg">API key not found.</span> (`404`), <span class="ci-msg">You cannot revoke this key.</span>
 (`403`, la chiave appartiene a un altro utente e non sei un amministratore).
 
 Le chiavi sconosciute, scadute e revocate ricevono una risposta `401`, come in caso di credenziale mancante. La creazione e la revoca delle chiavi vengono registrate nel registro

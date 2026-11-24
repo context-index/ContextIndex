@@ -7,7 +7,7 @@ L'host web supporta nativamente l'esecuzione come **servizio Windows** e **servi
 rileva il gestore di servizi che lo ha avviato. Se avviato da una console, in Docker, da launchd o dai test, si comporta esattamente come
 prima.
 
-| Piattaforma | Come registrarlo | Esempio nell'archivio della release |
+| Piattaforma | Come registrarlo | Esempio nell'archivio di rilascio |
 |---|---|---|
 | Windows | [`contextindex service install`](../cli/service.md) in un terminale con privilegi elevati | – |
 | Linux (systemd) | [`contextindex service install`](../cli/service.md) come root, oppure installa manualmente l'unità di esempio | `contrib/systemd/contextindex.service` |
@@ -21,7 +21,7 @@ prima.
   `C:\Windows\System32`. Gli avvisi e gli errori vengono scritti anche nel registro eventi (*Registri di Windows → Applicazione*, origine `ContextIndex`, registrata da
   `service install`), compreso il token di configurazione monouso di una nuova installazione ([vedi sotto](#the-setup-token-of-a-new-service)).
 - **systemd** (`Type=notify`): l'host segnala di essere pronto quando inizia a gestire le richieste, quindi `systemctl start` e `systemctl enable --now`
-  attendono quel momento, e segnala `STOPPING` durante l'arresto. Il registro viene scritto nel journal con le priorità corrette
+  attendono quel momento, e segnala `STOPPING` durante l'arresto. Il log viene scritto nel journal con le priorità corrette
   (`journalctl -u contextindex -p warning` mostra solo avvisi ed errori).
 - **L'arresto** (`sc.exe stop`, `systemctl stop`, arresto del sistema) è controllato: le esecuzioni di indicizzazione in corso terminano nello stato *Interrotta* e quelle in coda
   rimangono in coda per l'avvio successivo, entro il timeout di arresto dell'host di 30 secondi (`TimeoutStopSec=45` nell'unità lascia il tempo
@@ -34,14 +34,14 @@ prima.
 ## Il token di configurazione di un nuovo servizio {#the-setup-token-of-a-new-service}
 
 Una nuova installazione richiede un **token di configurazione** monouso nella pagina di configurazione, anche se apri il browser sulla stessa macchina
-([Configurazione iniziale](../getting-started/first-run-setup#the-setup-token)). Un servizio non ha una console che puoi consultare, quindi leggi il token
+([Configurazione al primo avvio](../getting-started/first-run-setup#the-setup-token)). Un servizio non ha una console che puoi consultare, quindi leggi il token
 nel suo registro:
 
 | Gestore di servizi | Dove si trova il token |
 |---|---|
 | Servizio Windows | Visualizzatore eventi → *Registri di Windows → Applicazione*, origine `ContextIndex` (un avviso: `ContextIndex has no users yet. First-run setup token: …`) |
 | systemd | `journalctl -u contextindex` |
-| launchd | il file di registro indicato nel plist (`StandardOutPath` / `StandardErrorPath`) |
+| launchd | il file di log indicato nel plist (`StandardOutPath` / `StandardErrorPath`) |
 | Docker | `docker logs <container>` oppure `docker compose logs contextindex` |
 
 Il token è valido per 30 minuti. Per ottenerne uno nuovo, seleziona <span class="ci-ui">Richiedi un nuovo token</span> nella pagina di configurazione (il token appare
@@ -110,7 +110,7 @@ Su Windows il portachiavi appartiene all'account del servizio; usa l'interfaccia
 
 ## Servizio Windows {#windows-service}
 
-In un terminale **con privilegi elevati** (*Esegui come amministratore*; senza questi privilegi il comando si interrompe e lo segnala), dopo aver estratto l'archivio della release in una
+In un terminale **con privilegi elevati** (*Esegui come amministratore*; senza questi privilegi il comando si interrompe e lo segnala), dopo aver estratto l'archivio di rilascio in una
 cartella accessibile a livello di sistema (l'account del servizio non può leggere le cartelle all'interno dei profili utente):
 
 ```powershell
@@ -230,7 +230,7 @@ launchctl bootout gui/$(id -u)/local.contextindex        # stop and unload
 ```
 
 launchd lo riavvia dopo un arresto anomalo o un'uscita con codice diverso da zero (`KeepAlive` con `SuccessfulExit=false`) e lo arresta con `SIGTERM` (arresto regolare,
-entro `ExitTimeOut`, 45 secondi). Il file di registro è `~/Library/Logs/contextindex.log`. L'esempio presuppone che l'archivio sia stato estratto in
+entro `ExitTimeOut`, 45 secondi). Il file di log è `~/Library/Logs/contextindex.log`. L'esempio presuppone che l'archivio sia stato estratto in
 `/opt/contextindex/current`; modifica i percorsi se lo hai estratto altrove.
 
 Un demone a livello di sistema (`/Library/LaunchDaemons`, si avvia senza richiedere l'accesso) necessita anche di una chiave `UserName` e di una directory dei dati di proprietà di tale

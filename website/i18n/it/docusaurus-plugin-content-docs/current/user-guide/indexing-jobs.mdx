@@ -177,7 +177,7 @@ tabelle. L'indirizzo `/indexing?project=eshop` apre la pagina filtrata per un pr
 | <span class="ci-ui">Modificati</span> | File aggiunti, modificati, eliminati o rinominati. Il suggerimento mostra il dettaglio: <span class="ci-ui">… aggiunti · … modificati · … eliminati · … rinominati · … invariati · … ignorati</span>. |
 | <span class="ci-ui">Non riuscito</span> | File che non è stato possibile indicizzare, in rosso se il numero è maggiore di 0. |
 | <span class="ci-ui">Entità</span>, <span class="ci-ui">Relazioni</span> | Estratte da questa esecuzione. |
-| <span class="ci-ui">Con embedding</span> | Chunk per cui questa esecuzione ha calcolato gli embedding; il suggerimento mostra <span class="ci-ui">… embedding in attesa</span>. |
+| <span class="ci-ui">Con embedding</span> | Chunk per cui questa esecuzione ha calcolato gli embedding; il suggerimento mostra <span class="ci-ui">… embedding in sospeso</span>. |
 | <span class="ci-ui">Richiesto da</span> | Il nome visualizzato dell'utente, oppure `–`. |
 | | Un'icona ⓘ mostra il riepilogo dell'esecuzione, un'icona rossa il relativo errore. <span class="ci-ui">Annulla esecuzione</span> compare per le esecuzioni in coda e in corso. |
 
@@ -260,7 +260,7 @@ Le fasi sono `scan` (elenco delle cartelle), `read`, `parse`/`analyze`, `store`,
    - <span class="ci-ui">Durata</span>, con <span class="ci-ui">Attesa in coda …</span>;
    - <span class="ci-ui">File</span>, con la suddivisione in file aggiunti, modificati, eliminati, rinominati, invariati e ignorati;
    - <span class="ci-ui">Non riuscito</span>, con <span class="ci-ui">… file distinti con errori</span>;
-   - <span class="ci-ui">Con embedding</span>, con <span class="ci-ui">… embedding in attesa</span>;
+   - <span class="ci-ui">Con embedding</span>, con <span class="ci-ui">… embedding in sospeso</span>;
    - <span class="ci-ui">Throughput</span>: <span class="ci-ui">… file/s</span> e <span class="ci-ui">… embedding/s</span>;
    - <span class="ci-ui">CPU e memoria</span>: l'utilizzo della CPU da parte del processo durante l'esecuzione, con <span class="ci-ui">picco … · letti
      …</span> (picco di memoria, byte letti dai file modificati). Il tempo CPU è quello dell'intero processo, quindi include le attività simultanee (ricerche,
@@ -314,8 +314,8 @@ sotto compare: <span class="ci-ui">… voci</span>. Per gli utenti che possono l
 ### Riprova file non riusciti {#retry-failed-files}
 
 <span class="ci-ui">Riprova file non riusciti</span> compare nelle esecuzioni terminate con file non riusciti, per gli utenti che possono gestire il progetto.
-Chiede <span class="ci-ui">Mettere in coda un'esecuzione incrementale per questo progetto? Verrà riprovata l'elaborazione dei file che non è stato possibile leggere o memorizzare (… non riusciti in questa esecuzione); i file con errori dell'analizzatore vengono analizzati di nuovo solo quando cambiano o con una ricostruzione completa.</span> e poi mostra
-<span class="ci-ui">Nuovo tentativo in coda</span>: <span class="ci-ui">Verrà riprovata l'elaborazione di … file che non è stato possibile leggere o memorizzare; … file presentavano errori dell'analizzatore.</span> con il link <span class="ci-ui">Apri l'esecuzione in coda</span>.
+Chiede <span class="ci-ui">Mettere in coda un'esecuzione incrementale per questo progetto? I file che non è stato possibile leggere o memorizzare (… non riusciti in questa esecuzione) vengono ritentati; i file con errori dell'analizzatore vengono rianalizzati solo quando cambiano o con una ricostruzione completa.</span> e poi mostra
+<span class="ci-ui">Nuovo tentativo in coda</span>: <span class="ci-ui">… file che non è stato possibile leggere o memorizzare vengono ritentati; … file presentavano errori dell'analizzatore.</span> con il link <span class="ci-ui">Apri l'esecuzione in coda</span>.
 
 ## Messaggi {#messages}
 

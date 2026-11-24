@@ -1,6 +1,6 @@
 ---
 title: "Concetti e glossario"
-description: "Progetti, cartelle sorgente, esecuzioni di indicizzazione, chunk, embedding, entità, relazioni e il loro grado di certezza, database di gestione e della conoscenza, modalità locale e centrale, MCP: il significato di ogni termine in ContextIndex."
+description: "Progetti, cartelle sorgente, esecuzioni di indicizzazione, chunk, embedding, entità, relazioni e il loro grado di certezza, database di gestione e della conoscenza, modalità locale e centralizzata, MCP: il significato di ogni termine in ContextIndex."
 ---
 
 Questa pagina spiega i termini usati in ContextIndex e in questa documentazione. Leggi una volta la prima sezione; usa il
@@ -176,7 +176,7 @@ backup. Vedi [La directory dei dati](../administration/data-directory).
 **Modalità locale** (predefinita). Un'installazione personale: l'host web è in ascolto solo su `127.0.0.1:5184`, accetta solo i nomi host
 `localhost`, `127.0.0.1` e `[::1]` e consente di indicizzare qualsiasi cartella locale.
 
-**Modalità centrale.** Un server del team: HTTPS dietro un reverse proxy (cookie sicuri, HSTS, intestazioni inoltrate da proxy attendibili); è possibile indicizzare solo
+**Modalità centralizzata.** Un server del team: HTTPS dietro un reverse proxy (cookie sicuri, HSTS, intestazioni inoltrate da proxy attendibili); è possibile indicizzare solo
 le cartelle all'interno delle radici sorgente configurate (`ContextIndex:AllowedSourceRoots`). Vedi [Modalità di distribuzione](../administration/deployment-modes).
 
 **Token di configurazione.** Un codice monouso visualizzato nella console e nel log del server finché non esiste alcun utente, valido per 30 minuti. È necessario per ogni configurazione al primo
@@ -223,7 +223,7 @@ Granite) ed eseguito da **llama.cpp** all'interno di ContextIndex, sulla CPU o s
 | Analizzatore | Interpreta un tipo di file ed estrae chunk ed entità | [Indicizzazione](#indexing) |
 | Chiave API | Chiave `cix_…` di sola lettura per l'API e MCP remoto | [Utenti e accesso](#users-and-access) |
 | Approvato (ambito) | Contenuto centrale di una cartella, sottoposto a revisione | [Progetti e sorgenti](#projects-and-sources) |
-| Modalità centrale | Modalità server per il team, accessibile tramite HTTPS | [Distribuzione](#deployment) |
+| Modalità centralizzata | Modalità server per il team, accessibile tramite HTTPS | [Distribuzione](#deployment) |
 | Certezza | verificato, documentato, dedotto, sconosciuto | [Entità, relazioni ed evidenze](#entities-relationships-and-evidence) |
 | Chunk | Sezione di un documento ricercabile e citabile | [Documenti, chunk ed embedding](#documents-chunks-and-embeddings) |
 | Directory dei dati | Cartella locale con database, chiavi e modelli | [Database e archiviazione](#databases-and-storage) |
@@ -255,6 +255,6 @@ Granite) ed eseguito da **llama.cpp** all'interno di ContextIndex, sulla CPU o s
 ## Pagine correlate {#related-pages}
 
 - [Che cos'è ContextIndex?](./what-is-contextindex)
-- [Progetti](../user-guide/projects) e [Ricerca](../user-guide/search)
+- [Progetti](../user-guide/projects) e [Cerca](../user-guide/search)
 - [Modalità di distribuzione](../administration/deployment-modes)
 - [La directory dei dati](../administration/data-directory)

@@ -41,7 +41,7 @@ L'intestazione contiene <span class="ci-ui">Aggiorna</span> (la pagina non si ag
 | <span class="ci-ui">Tempo di attività</span> | Da quanto tempo è in esecuzione il processo del server. |
 | <span class="ci-ui">Memoria</span> | La memoria del processo (working set) e del relativo heap gestito (`GC`). |
 | <span class="ci-ui">Processori</span> | I processori logici che il processo può usare. |
-| <span class="ci-ui">Modalità di distribuzione</span> | `Local` o `Central` ([Modalità Local e Central](./deployment-modes)). |
+| <span class="ci-ui">Modalità di distribuzione</span> | `Local` o `Central` ([Modalità locale e centralizzata](./deployment-modes)). |
 | <span class="ci-ui">URL di base pubblico</span> | `ContextIndex:PublicBaseUrl` o `–`. |
 | <span class="ci-ui">MCP remoto (Streamable HTTP)</span> | Attivato o Disattivato, con <span class="ci-ui">… richieste/minuto</span>. |
 | <span class="ci-ui">Accesso esterno (OIDC)</span> | Disattivato oppure Attivato con il testo del pulsante e l'autorità ([Single sign-on](./single-sign-on)). |
@@ -65,7 +65,7 @@ L'intestazione contiene <span class="ci-ui">Aggiorna</span> (la pagina non si ag
 
 Le regole effettive per le cartelle sorgente: la modalità di distribuzione, <span class="ci-ui">Radici delle sorgenti consentite</span>,
 <span class="ci-ui">Mai indicizzate</span> (la directory dei dati, le sue cartelle superiori e le sue sottocartelle) e
-<span class="ci-ui">Host remoti consentiti</span>. Le regole sono spiegate in [Modalità Local e Central](./deployment-modes#the-source-policy).
+<span class="ci-ui">Host remoti consentiti</span>. Le regole sono spiegate in [Modalità locale e centralizzata](./deployment-modes#the-source-policy).
 
 Quando tutte le cartelle registrate rispettano i criteri: <span class="ci-ui">Tutte le cartelle registrate rispettano i criteri sulle sorgenti.</span>
 
@@ -79,12 +79,12 @@ consentire, viene mostrato <span class="ci-ui">La configurazione non può consen
 | Motivo (estratto) | Soluzione |
 |---|---|
 | <span class="ci-msg">La cartella non si trova all'interno di una radice delle sorgenti consentita su questo server. …</span> | Aggiungi una radice a `ContextIndex:AllowedSourceRoots`, oppure sposta la cartella. |
-| <span class="ci-msg">Le distribuzioni Central indicizzano solo le cartelle sotto ContextIndex:AllowedSourceRoots e non è configurata alcuna radice. …</span> | Configura almeno una radice. |
+| <span class="ci-msg">Le distribuzioni centralizzate indicizzano solo le cartelle sotto ContextIndex:AllowedSourceRoots, e non è configurata alcuna radice. …</span> | Configura almeno una radice. |
 | <span class="ci-msg">Senza radici delle sorgenti configurate, sono accettate solo le cartelle su unità fisse locali; questa cartella si trova su un'unità di rete, ottica o sconosciuta. …</span> | Aggiungi la cartella (o la relativa condivisione) come radice. |
-| <span class="ci-msg">I percorsi di rete (UNC) sono accettati solo sotto una radice UNC esplicitamente consentita. …</span> | Aggiungi la condivisione come radice UNC. |
-| <span class="ci-msg">La cartella è un collegamento simbolico o una giunzione che punta a …, al di fuori delle radici delle sorgenti consentite (…). …</span> | Registra una cartella all'interno di una radice, oppure consenti la destinazione del collegamento. |
+| <span class="ci-msg">I percorsi di rete (UNC) sono accettati solo all'interno di una radice UNC esplicitamente consentita. …</span> | Aggiungi la condivisione come radice UNC. |
+| <span class="ci-msg">La cartella è un collegamento simbolico o una giunzione che si risolve in …, che si trova al di fuori delle radici delle sorgenti consentite (…). …</span> | Registra una cartella all'interno di una radice, oppure consenti la destinazione del collegamento. |
 | <span class="ci-msg">La cartella si sovrappone alla directory dei dati di ContextIndex (…), che contiene le chiavi, il database e i mirror Git. …</span> | Scegli una cartella esterna alla directory dei dati. |
-| <span class="ci-msg">L'host remoto … non è nell'elenco degli host remoti consentiti su questo server (…). …</span> | Aggiungi l'host a `ContextIndex:Git:AllowedRemoteHosts`. |
+| <span class="ci-msg">L'host remoto … non è nell'elenco degli host remoti consentiti di questo server (…). …</span> | Aggiungi l'host a `ContextIndex:Git:AllowedRemoteHosts`. |
 
 ## Errori di indicizzazione recenti {#recent-indexing-errors}
 
@@ -111,4 +111,4 @@ pensato per bilanciatori di carico, controlli di integrità di Docker e sistemi 
 
 - [Impostazioni di monitoraggio](./monitoring): pacchetto diagnostico, conservazione e avvisi.
 - [La directory dei dati](./data-directory).
-- [Modalità locale e centrale](./deployment-modes).
+- [Modalità locale e centralizzata](./deployment-modes).

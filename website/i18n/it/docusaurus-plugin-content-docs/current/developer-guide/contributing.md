@@ -427,7 +427,7 @@ Contenuto di ciascun archivio (decisione del proprietario: embedding su GPU ovun
 di `build-artifact.sh`: `auto` (predefinito; il valore impostato da `release.yml`), `true` (equivalente) o `false` (la build CPU anche per `win-*`,
 ad esempio per un archivio locale destinato allo sviluppo). `scripts/release/self-test.sh` copre entrambi gli script.
 
-**`DirectML.dll` non viene mai distribuita.** Il ridistribuibile (`Microsoft.AI.DirectML`, 18.5 MB per architettura) non è soggetto alla licenza MIT
+**`DirectML.dll` non viene mai distribuita.** Il ridistribuibile (`Microsoft.AI.DirectML`, 18,5 MB per architettura) non è soggetto alla licenza MIT
 (`THIRD-PARTY-NOTICES.md` nel repository); viene referenziato con `ExcludeAssets="all"` solo per impedire a NuGet di copiarlo.
 ONNX Runtime carica `DirectML.dll` per nome quando crea la prima sessione DirectML, quindi viene usata la copia di Windows, a meno che un modulo con
 quel nome non sia già caricato.
@@ -458,7 +458,7 @@ Misurazioni su un singolo portatile (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Rad
 
 | | Build CPU (1.32.0) | Build DirectML (1.24.4) |
 |---|---|---|
-| `onnxruntime.dll` (win-x64) | 20.6 MB | 17.3 MB (nessun download aggiuntivo su Windows 11) |
+| `onnxruntime.dll` (win-x64) | 20,6 MB | 17,3 MB (nessun download aggiuntivo su Windows 11) |
 | Modello int8 sulla CPU | 50–55 chunk/s | 46–50 chunk/s |
 | Modello fp16 sulla CPU | 25–32 chunk/s | 25–26 chunk/s |
 | Modello int8 sulla RTX 5080 | – | 146–160 chunk/s (selezionabile, con un avviso) |

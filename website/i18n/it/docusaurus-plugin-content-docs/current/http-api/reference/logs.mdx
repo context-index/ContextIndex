@@ -13,43 +13,43 @@ di hash del log di sicurezza. Solo con una sessione di amministratore. Esportazi
 
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
-| [`GET /api/v1/admin/logs`](#get-admin-logs) | Cerca nelle voci di log archiviate, dalla più recente (next: il cursore della pagina successiva). | Amministratore |
-| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | Segui in tempo reale: voci successive al cursore «after» (dalla più recente) e cursore della voce più recente. | Amministratore |
+| [`GET /api/v1/admin/logs`](#get-admin-logs) | Cercare nelle voci di log archiviate, dalla più recente (next: il cursore della pagina successiva). | Amministratore |
+| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | Seguire in tempo reale: voci successive al cursore «after» (dalla più recente) e cursore della voce più recente. | Amministratore |
 | [`GET /api/v1/admin/logs/status`](#get-admin-logs-status) | Cartella, dimensioni, file, giorno meno recente, spazio libero e avvisi dell'archivio dei log. | Amministratore |
-| [`GET /api/v1/admin/logs/folder-check`](#get-admin-logs-folder-check) | Indica se una cartella (locale, su unità mappata o condivisione UNC) è scrivibile e quanto spazio libero ha. | Amministratore |
-| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Scarica le voci filtrate in formato JSON Lines (format=jsonl) o CSV per fogli di calcolo (format=csv); operazione registrata nel registro di audit. | Amministratore |
-| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Scarica in formato ZIP i file di log completi di un flusso e di un intervallo di giorni; operazione registrata nel registro di audit. | Amministratore |
-| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Invia tramite e-mail le voci filtrate o i file completi in formato ZIP (SMTP di Amministrazione → Notifiche, massimo 10 MB); operazione registrata nel registro di audit. | Amministratore |
-| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | Elimina i file di log (tutti o quelli dei giorni precedenti a olderThan) dopo aver digitato la conferma «DELETE»; operazione registrata nel registro di audit. | Amministratore |
-| [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | Verifica la catena di hash del log di sicurezza (in caso di interruzioni vengono indicati file e riga). | Amministratore |
+| [`GET /api/v1/admin/logs/folder-check`](#get-admin-logs-folder-check) | Indicare se una cartella (locale, su unità mappata o condivisione UNC) è scrivibile e quanto spazio libero ha. | Amministratore |
+| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Scaricare le voci filtrate in formato JSON Lines (format=jsonl) o CSV per fogli di calcolo (format=csv); operazione registrata nel registro di audit. | Amministratore |
+| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Scaricare in formato ZIP i file di log completi di un flusso e di un intervallo di giorni; operazione registrata nel registro di audit. | Amministratore |
+| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Inviare tramite e-mail le voci filtrate o i file completi in formato ZIP (SMTP di Amministrazione → Notifiche, massimo 10 MB); operazione registrata nel registro di audit. | Amministratore |
+| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | Eliminare i file di log (tutti o quelli dei giorni precedenti a olderThan) dopo aver digitato la conferma «DELETE»; operazione registrata nel registro di audit. | Amministratore |
+| [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | Verificare la catena di hash del log di sicurezza (in caso di interruzioni vengono indicati file e riga). | Amministratore |
 
 ## `GET /api/v1/admin/logs` {#get-admin-logs}
 
-Cerca nelle voci di log archiviate, dalla più recente (next: il cursore della pagina successiva).
+Cercare nelle voci di log archiviate, dalla più recente (next: il cursore della pagina successiva).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `stream` | query | string, uno tra `app`, `security` | no | `app` | Quale log: il log dell'applicazione o il log di sicurezza.<br/>Valori consentiti:<br/>- `app`: Log dell'applicazione<br/>- `security`: Log di sicurezza (eventi di audit, accessi) |
-| `text` | query | string | no |  | Testo completo: voci il cui messaggio, eccezione, categoria o valori contengono questo testo (senza distinzione tra maiuscole e minuscole). |
+| `text` | query | stringa | no |  | Testo completo: voci il cui messaggio, eccezione, categoria o valori contengono questo testo (senza distinzione tra maiuscole e minuscole). |
 | `minLevel` | query | string, uno tra `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Livello più basso delle voci.<br/>Valori consentiti:<br/>- `Trace`: Tutto<br/>- `Debug`: Debug e superiori<br/>- `Information`: Information e superiori<br/>- `Warning`: Avvisi ed errori<br/>- `Error`: Errori<br/>- `Critical`: Solo errori critici |
 | `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
 | `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
-| `category` | query | string | no |  | Solo le voci la cui categoria inizia con questo testo. |
-| `traceId` | query | string | no |  | Solo le voci di questa traccia (ID traccia W3C): tutto ciò che è stato registrato per una singola richiesta. |
-| `requestId` | query | string | no |  | Solo le voci con questo ID richiesta ASP.NET Core. |
-| `userId` | query | string | no |  | Solo le voci di questo utente (ID utente; nel log di sicurezza anche il nome dell'autore dell'azione). |
+| `category` | query | stringa | no |  | Solo le voci la cui categoria inizia con questo testo. |
+| `traceId` | query | stringa | no |  | Solo le voci di questa traccia (ID traccia W3C): tutto ciò che è stato registrato per una singola richiesta. |
+| `requestId` | query | stringa | no |  | Solo le voci con questo ID richiesta ASP.NET Core. |
+| `userId` | query | stringa | no |  | Solo le voci di questo utente (ID utente; nel log di sicurezza anche il nome dell'autore dell'azione). |
 | `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
-| `channel` | query | string | no |  | Solo le voci delle richieste di questo canale.<br/>Valori comuni:<br/>- `ui`: Interfaccia web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Attività in background |
-| `cursor` | query | string | no |  | Cursore di paginazione: voci meno recenti successive alla pagina che lo ha restituito come next. |
-| `pageSize` | query | integer (int32) | no | `100` | Voci per pagina.<br/>Intervallo: da 1 a 500. |
+| `channel` | query | stringa | no |  | Solo le voci delle richieste di questo canale.<br/>Valori comuni:<br/>- `ui`: Interfaccia web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Attività in background |
+| `cursor` | query | stringa | no |  | Cursore di paginazione: voci meno recenti successive alla pagina che lo ha restituito come next. |
+| `pageSize` | query | intero (int32) | no | `100` | Voci per pagina.<br/>Intervallo: da 1 a 500. |
 
 **Risposte**
 
@@ -71,30 +71,30 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/newer` {#get-admin-logs-newer}
 
-Segui in tempo reale: voci successive al cursore «after» (dalla più recente) e cursore della voce più recente.
+Seguire in tempo reale: voci successive al cursore «after» (dalla più recente) e cursore della voce più recente.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `stream` | query | string, uno tra `app`, `security` | no | `app` | Quale log: il log dell'applicazione o il log di sicurezza.<br/>Valori consentiti:<br/>- `app`: Log dell'applicazione<br/>- `security`: Log di sicurezza (eventi di audit, accessi) |
-| `text` | query | string | no |  | Testo completo: voci il cui messaggio, eccezione, categoria o valori contengono questo testo (senza distinzione tra maiuscole e minuscole). |
+| `text` | query | stringa | no |  | Testo completo: voci il cui messaggio, eccezione, categoria o valori contengono questo testo (senza distinzione tra maiuscole e minuscole). |
 | `minLevel` | query | string, uno tra `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Livello più basso delle voci.<br/>Valori consentiti:<br/>- `Trace`: Tutto<br/>- `Debug`: Debug e superiori<br/>- `Information`: Information e superiori<br/>- `Warning`: Avvisi ed errori<br/>- `Error`: Errori<br/>- `Critical`: Solo errori critici |
 | `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
 | `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
-| `category` | query | string | no |  | Solo le voci la cui categoria inizia con questo testo. |
-| `traceId` | query | string | no |  | Solo le voci di questa traccia (ID traccia W3C): tutto ciò che è stato registrato per una singola richiesta. |
-| `requestId` | query | string | no |  | Solo le voci con questo ID richiesta ASP.NET Core. |
-| `userId` | query | string | no |  | Solo le voci di questo utente (ID utente; nel log di sicurezza anche il nome dell'autore dell'azione). |
+| `category` | query | stringa | no |  | Solo le voci la cui categoria inizia con questo testo. |
+| `traceId` | query | stringa | no |  | Solo le voci di questa traccia (ID traccia W3C): tutto ciò che è stato registrato per una singola richiesta. |
+| `requestId` | query | stringa | no |  | Solo le voci con questo ID richiesta ASP.NET Core. |
+| `userId` | query | stringa | no |  | Solo le voci di questo utente (ID utente; nel log di sicurezza anche il nome dell'autore dell'azione). |
 | `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
-| `channel` | query | string | no |  | Solo le voci delle richieste di questo canale.<br/>Valori comuni:<br/>- `ui`: Interfaccia web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Attività in background |
-| `after` | query | string | no |  | Cursore della voce più recente già visualizzata (latest della chiamata precedente); ometti per il file più recente. |
+| `channel` | query | stringa | no |  | Solo le voci delle richieste di questo canale.<br/>Valori comuni:<br/>- `ui`: Interfaccia web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Attività in background |
+| `after` | query | stringa | no |  | Cursore della voce più recente già visualizzata (latest della chiamata precedente); ometti per il file più recente. |
 
 **Risposte**
 
@@ -122,7 +122,7 @@ Cartella, dimensioni, file, giorno meno recente, spazio libero e avvisi dell'arc
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -144,19 +144,19 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/folder-check` {#get-admin-logs-folder-check}
 
-Indica se una cartella (locale, su unità mappata o condivisione UNC) è scrivibile e quanto spazio libero ha.
+Indicare se una cartella (locale, su unità mappata o condivisione UNC) è scrivibile e quanto spazio libero ha.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `folder` | query | string | no |  | Percorso assoluto della cartella (locale, su unità mappata o condivisione UNC); ometti per la cartella predefinita. |
+| `folder` | query | stringa | no |  | Percorso assoluto della cartella (locale, su unità mappata o condivisione UNC); ometti per la cartella predefinita. |
 
 **Risposte**
 
@@ -178,29 +178,29 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/export` {#get-admin-logs-export}
 
-Scarica le voci filtrate in formato JSON Lines (format=jsonl) o CSV per fogli di calcolo (format=csv); operazione registrata nel registro di audit.
+Scaricare le voci filtrate in formato JSON Lines (format=jsonl) o CSV per fogli di calcolo (format=csv); operazione registrata nel registro di audit.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `stream` | query | string, uno tra `app`, `security` | no | `app` | Quale log: il log dell'applicazione o il log di sicurezza.<br/>Valori consentiti:<br/>- `app`: Log dell'applicazione<br/>- `security`: Log di sicurezza (eventi di audit, accessi) |
-| `text` | query | string | no |  | Testo completo: voci il cui messaggio, eccezione, categoria o valori contengono questo testo (senza distinzione tra maiuscole e minuscole). |
+| `text` | query | stringa | no |  | Testo completo: voci il cui messaggio, eccezione, categoria o valori contengono questo testo (senza distinzione tra maiuscole e minuscole). |
 | `minLevel` | query | string, uno tra `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Livello più basso delle voci.<br/>Valori consentiti:<br/>- `Trace`: Tutto<br/>- `Debug`: Debug e superiori<br/>- `Information`: Information e superiori<br/>- `Warning`: Avvisi ed errori<br/>- `Error`: Errori<br/>- `Critical`: Solo errori critici |
 | `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
 | `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
-| `category` | query | string | no |  | Solo le voci la cui categoria inizia con questo testo. |
-| `traceId` | query | string | no |  | Solo le voci di questa traccia (ID traccia W3C): tutto ciò che è stato registrato per una singola richiesta. |
-| `requestId` | query | string | no |  | Solo le voci con questo ID richiesta ASP.NET Core. |
-| `userId` | query | string | no |  | Solo le voci di questo utente (ID utente; nel log di sicurezza anche il nome dell'autore dell'azione). |
+| `category` | query | stringa | no |  | Solo le voci la cui categoria inizia con questo testo. |
+| `traceId` | query | stringa | no |  | Solo le voci di questa traccia (ID traccia W3C): tutto ciò che è stato registrato per una singola richiesta. |
+| `requestId` | query | stringa | no |  | Solo le voci con questo ID richiesta ASP.NET Core. |
+| `userId` | query | stringa | no |  | Solo le voci di questo utente (ID utente; nel log di sicurezza anche il nome dell'autore dell'azione). |
 | `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
-| `channel` | query | string | no |  | Solo le voci delle richieste di questo canale.<br/>Valori comuni:<br/>- `ui`: Interfaccia web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Attività in background |
+| `channel` | query | stringa | no |  | Solo le voci delle richieste di questo canale.<br/>Valori comuni:<br/>- `ui`: Interfaccia web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Attività in background |
 | `format` | query | string, uno tra `jsonl`, `csv` | no | `jsonl` | Formato di esportazione.<br/>Valori consentiti:<br/>- `jsonl`: JSON Lines (una voce per riga)<br/>- `csv`: CSV per fogli di calcolo |
 
 **Risposte**
@@ -223,13 +223,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/files` {#get-admin-logs-files}
 
-Scarica in formato ZIP i file di log completi di un flusso e di un intervallo di giorni; operazione registrata nel registro di audit.
+Scaricare in formato ZIP i file di log completi di un flusso e di un intervallo di giorni; operazione registrata nel registro di audit.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -259,14 +259,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/logs/email` {#post-admin-logs-email}
 
-Invia le voci filtrate o i file interi via e-mail in un archivio ZIP (SMTP configurato in Amministrazione → Notifiche, massimo 10 MB); l'operazione viene registrata nel registro di audit.
+Inviare tramite e-mail le voci filtrate o i file completi in formato ZIP (SMTP di Amministrazione → Notifiche, massimo 10 MB); operazione registrata nel registro di audit.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -317,14 +317,14 @@ curl -X POST \
 
 ## `POST /api/v1/admin/logs/delete` {#post-admin-logs-delete}
 
-Elimina i file di log (tutti, oppure quelli dei giorni precedenti a olderThan) dopo aver digitato la conferma «DELETE»; l'operazione viene registrata nel registro di audit.
+Eliminare i file di log (tutti o quelli dei giorni precedenti a olderThan) dopo aver digitato la conferma «DELETE»; operazione registrata nel registro di audit.
 
 | | |
 |---|---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -372,13 +372,13 @@ curl -X POST \
 
 ## `GET /api/v1/admin/logs/security/verify` {#get-admin-logs-security-verify}
 
-Verifica la catena di hash del log di sicurezza (per ogni interruzione vengono indicati il file e la riga).
+Verificare la catena di hash del log di sicurezza (in caso di interruzioni vengono indicati file e riga).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -504,8 +504,8 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `stream` | stringa | no |  |
 | `text` | stringa, ammette null | no |  |
 | `minLevel` | stringa, ammette null | no |  |
-| `from` | stringa (data e ora), ammette null | no |  |
-| `to` | stringa (data e ora), ammette null | no |  |
+| `from` | stringa (date-time), ammette null | no |  |
+| `to` | stringa (date-time), ammette null | no |  |
 | `category` | stringa, ammette null | no |  |
 | `traceId` | stringa, ammette null | no |  |
 | `requestId` | stringa, ammette null | no |  |

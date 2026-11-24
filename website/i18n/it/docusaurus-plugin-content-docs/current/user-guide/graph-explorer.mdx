@@ -172,7 +172,7 @@ class="ci-ui">Database non disponibile</span> quando pertinente, i dati (<span c
 
 | Azione | Effetto |
 |---|---|
-| <span class="ci-ui">Espandi in uscita</span> / <span class="ci-ui">Espandi in entrata</span> | Carica nel grafo ulteriori relazioni del nodo (al massimo 40 espansioni: <span class="ci-ui">È possibile espandere al massimo 40 nodi. Reimposta le espansioni o metti a fuoco un nodo.</span>) |
+| <span class="ci-ui">Espandi in uscita</span> / <span class="ci-ui">Espandi in entrata</span> | Carica nel grafo ulteriori relazioni del nodo (al massimo 40 espansioni: <span class="ci-ui">È possibile espandere al massimo 40 nodi. Reimpostare le espansioni o mettere a fuoco un nodo.</span>) |
 | <span class="ci-ui">Carica contenuto</span> | Carica i membri di un gruppo (i file di una cartella, i membri di una classe) |
 | <span class="ci-ui">Comprimi gruppo</span> / <span class="ci-ui">Espandi gruppo</span> | Comprime o apre questo gruppo |
 | <span class="ci-ui">Metti a fuoco qui</span> | Rende il nodo il centro di un nuovo grafo |
@@ -182,7 +182,7 @@ class="ci-ui">Database non disponibile</span> quando pertinente, i dati (<span c
 
 Per una **relazione**: <span class="ci-ui">… relazioni</span> combinate in questa linea, indicatori (<span class="ci-ui">Collegamento configurato</span>,
 <span class="ci-ui">tra progetti</span>, <span class="ci-ui">Ciclo</span>, <span class="ci-ui">Aggregato</span>, <span class="ci-ui">Attraversa un confine</span>), <span class="ci-ui">Evidenza più forte: …. Ogni riga qui sotto indica un punto in cui è stata trovata la relazione.</span> e le
-righe delle evidenze con file, righe ed estratto. Un collegamento tra progetti configurato non ha righe: <span class="ci-ui">Un amministratore ha configurato questo collegamento tra progetti; non ha evidenze nelle sorgenti.</span> Se ci sono più righe di quelle elencate: <span class="ci-ui">… ulteriori righe di evidenze non sono elencate.</span>
+righe delle evidenze con file, righe ed estratto. Un collegamento tra progetti configurato non ha righe: <span class="ci-ui">Un amministratore ha configurato questo collegamento tra progetti; non ha evidenze nelle sorgenti.</span> Se ci sono più righe di quelle elencate: <span class="ci-ui">… altre righe di evidenza non sono elencate.</span>
 
 ## Le quattro viste {#the-four-views}
 
@@ -238,14 +238,14 @@ I grafi di grandi dimensioni vengono troncati al raggiungimento dei limiti e l'e
 | Nota | Significato |
 |---|---|
 | <span class="ci-msg">… nodi sono stati omessi al raggiungimento del limite di … nodi. Espandi meno nodi, applica un filtro o aumenta il limite.</span> | Limite *Nodi max.* raggiunto. |
-| <span class="ci-msg">… relazioni sono state omesse (limite di … archi o nodi omessi).</span> | |
+| <span class="ci-msg">… relazioni sono state escluse (limite di archi … o nodi omessi).</span> | |
 | <span class="ci-msg">È stato raggiunto un limite di scansione lato server per questo progetto di grandi dimensioni; aprire una cartella o mettere a fuoco un file per vedere di più.</span> | Usa *Cartella* o *File*. |
 | <span class="ci-msg">È stato raggiunto il limite di profondità; potrebbero esistere relazioni più distanti.</span> | |
-| <span class="ci-msg">… riferimenti non sono stati risolti in un'entità indicizzata e non vengono mostrati.</span> | |
-| <span class="ci-msg">… relazioni inferite (potenziali) sono escluse; scegli Inferita come certezza minima per esaminarle.</span> | |
+| <span class="ci-msg">… riferimenti non hanno potuto essere risolti in un'entità indicizzata e non sono mostrati.</span> | |
+| <span class="ci-msg">… relazioni dedotte (potenziali) sono escluse; scegliere Dedotto come certezza minima per esaminarle.</span> | |
 | <span class="ci-msg">… nodi sono nascosti dal filtro per tipo.</span> | |
 | <span class="ci-msg">… cicli di dipendenze rilevati (evidenziati).</span> | I cicli vengono rappresentati con un colore dedicato. |
-| <span class="ci-msg">Impossibile leggere il progetto … (…); la sua parte del grafo è assente.</span> | Il database di un progetto non ha risposto. |
+| <span class="ci-msg">Impossibile leggere il progetto … (…); la sua parte del grafo è mancante.</span> | Il database di un progetto non ha risposto. |
 | <span class="ci-ui">Nulla da mostrare</span> · <span class="ci-ui">I filtri nascondono tutti i nodi, oppure nulla corrisponde ai parametri.</span> | Rendi i filtri meno restrittivi. |
 | <span class="ci-ui">Questa vista dell'esploratore non esiste.</span> | Un indirizzo errato. |
 

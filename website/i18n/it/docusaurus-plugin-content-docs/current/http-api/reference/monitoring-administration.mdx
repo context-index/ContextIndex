@@ -50,7 +50,7 @@ Impostazioni di monitoraggio (campionamento, conservazione, soglie di avviso).
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -79,7 +79,7 @@ Sostituire le impostazioni di monitoraggio (convalidate, registrate nell'audit).
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -93,7 +93,7 @@ Sostituire le impostazioni di monitoraggio (convalidate, registrate nell'audit).
 |---|---|
 | `application/json` | [`MonitoringSettings`](#schema-monitoringsettings) |
 
-Esempio (valori predefiniti):
+Esempio (Valori predefiniti):
 
 ```json
 {
@@ -158,7 +158,7 @@ Dashboard operativa: progetti, conoscenza, stato dell'indice, attività API/MCP,
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -186,7 +186,7 @@ Indicatore compatto delle risorse in tempo reale (CPU, RAM, GPU se disponibile) 
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -214,7 +214,7 @@ Risorse attuali di host, processo, container, GPU, disco, rete e sensori.
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -242,7 +242,7 @@ I campioni conservati in memoria (per impostazione predefinita gli ultimi 5 minu
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -276,7 +276,7 @@ Serie temporali delle risorse: campioni grezzi fino a 1 h (in memoria), aggregaz
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -286,7 +286,7 @@ Serie temporali delle risorse: campioni grezzi fino a 1 h (in memoria), aggregaz
 | `range` | query | stringa | no | `24h` | Intervallo temporale che termina adesso (in alternativa, passa from e to).<br/>Valori comuni:<br/>- `15m`: Ultimi 15 minuti<br/>- `1h`: Ultima ora<br/>- `6h`: Ultime 6 ore<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `1y`: Ultimo anno |
 | `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
 | `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
-| `instance` | query | stringa | no |  | Solo questa istanza dell'host web (nome della macchina; più istanze in modalità centrale). |
+| `instance` | query | stringa | no |  | Solo questa istanza dell'host web (nome della macchina; più istanze in modalità centralizzata). |
 
 **Risposte**
 
@@ -308,13 +308,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/storage` {#get-admin-monitoring-storage}
 
-Righe al giorno, stima delle dimensioni delle righe e conservazione di ogni tipo di cronologia salvata (costo delle scelte di conservazione in termini di spazio di archiviazione).
+Righe al giorno, stima delle dimensioni delle righe e conservazione di ogni tipo di cronologia salvata (costo di archiviazione delle opzioni di conservazione).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -336,13 +336,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/requests` {#get-admin-monitoring-requests}
 
-Analisi delle richieste API HTTP (e MCP): totali, frequenza, codici di stato, percentili di latenza, dimensioni dei payload, limiti di frequenza ed errori di autenticazione, raggruppati per una dimensione.
+Analisi delle richieste all'API HTTP (e MCP): totali, frequenza, codici di stato, percentili di latenza, dimensioni dei payload, limiti di frequenza ed errori di autenticazione, raggruppati per una dimensione.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -358,7 +358,7 @@ Analisi delle richieste API HTTP (e MCP): totali, frequenza, codici di stato, pe
 | `apiKeyId` | query | stringa | no |  | Solo questa chiave API (id della chiave). |
 | `clientId` | query | stringa | no |  | Solo questo client OAuth/MCP (id del client). |
 | `authMethod` | query | stringa | no |  | Solo le richieste autenticate in questo modo.<br/>Valori comuni:<br/>- `cookie`: Sessione del browser<br/>- `api_key`: Chiave API<br/>- `oauth`: Token di accesso OAuth<br/>- `anonymous`: Non autenticato |
-| `instance` | query | stringa | no |  | Solo questa istanza dell'host web (nome della macchina; più istanze in modalità centrale). |
+| `instance` | query | stringa | no |  | Solo questa istanza dell'host web (nome della macchina; più istanze in modalità centralizzata). |
 | `operation` | query | stringa | no |  | Solo questa operazione: modello di route di un endpoint o nome di uno strumento MCP. |
 | `transport` | query | stringa | no |  | Solo questo trasporto.<br/>Valori comuni:<br/>- `http`: HTTP<br/>- `stdio`: MCP locale tramite stdio |
 | `maxGroups` | query | intero (int32) | no | `100` | Numero massimo di gruppi da restituire (i restanti vengono sommati nella voce «altro»).<br/>Intervallo: da 1 al limite del server. |
@@ -383,13 +383,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/requests/export` {#get-admin-monitoring-requests-export}
 
-Esporta le analisi aggregate delle richieste in formato CSV o JSON (solo dati aggregati, nessuna richiesta individuale).
+Esportare le analisi aggregate delle richieste in formato CSV o JSON (solo aggregati, senza singole richieste).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -405,7 +405,7 @@ Esporta le analisi aggregate delle richieste in formato CSV o JSON (solo dati ag
 | `apiKeyId` | query | stringa | no |  | Solo questa chiave API (id della chiave). |
 | `clientId` | query | stringa | no |  | Solo questo client OAuth/MCP (id del client). |
 | `authMethod` | query | stringa | no |  | Solo le richieste autenticate in questo modo.<br/>Valori comuni:<br/>- `cookie`: Sessione del browser<br/>- `api_key`: Chiave API<br/>- `oauth`: Token di accesso OAuth<br/>- `anonymous`: Non autenticato |
-| `instance` | query | stringa | no |  | Solo questa istanza dell'host web (nome della macchina; più istanze in modalità centrale). |
+| `instance` | query | stringa | no |  | Solo questa istanza dell'host web (nome della macchina; più istanze in modalità centralizzata). |
 | `operation` | query | stringa | no |  | Solo questa operazione: modello di route di un endpoint o nome di uno strumento MCP. |
 | `transport` | query | stringa | no |  | Solo questo trasporto.<br/>Valori comuni:<br/>- `http`: HTTP<br/>- `stdio`: MCP locale tramite stdio |
 | `format` | query | stringa, uno tra `csv`, `json` | no | `csv` | Formato di esportazione.<br/>Valori consentiti:<br/>- `csv`: CSV con riga di intestazione<br/>- `json`: JSON |
@@ -436,7 +436,7 @@ Analisi MCP: chiamate agli strumenti per strumento, trasporto (HTTP/stdio), clie
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -479,7 +479,7 @@ Statistiche e prestazioni di indicizzazione di ogni progetto.
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -507,13 +507,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/search-quality` {#get-admin-monitoring-search-quality}
 
-Indicatori della qualità della ricerca (ultimi giorni o intervallo da/a): ricerche senza risultati, con bassa affidabilità e degradate, latenza per modalità, aggiornamento dell'indice e risultati delle query di riferimento.
+Indicatori della qualità della ricerca (ultimi giorni oppure from/to): ricerche senza risultati, con bassa confidenza e degradate, latenza per modalità, aggiornamento dell'indice e risultati delle query di riferimento.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -549,7 +549,7 @@ Query di riferimento del controllo della qualità della ricerca.
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -571,14 +571,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/monitoring/reference-queries` {#post-admin-monitoring-reference-queries}
 
-Aggiungi una query di riferimento (query, percorso del documento atteso, progetto e modalità facoltativi).
+Aggiungere una query di riferimento (query, percorso del documento atteso, progetto e modalità facoltativi).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -627,13 +627,13 @@ curl -X POST \
 
 ## `GET /api/v1/admin/monitoring/reference-queries/{id}` {#get-admin-monitoring-reference-queries-id}
 
-Una query di riferimento con la sua ultima valutazione; la destinazione dell'intestazione Location di una query di riferimento creata.
+Una query di riferimento con la sua ultima valutazione; il valore di Location di una query di riferimento creata.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -668,7 +668,7 @@ Eliminare una query di riferimento.
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -699,14 +699,14 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/monitoring/reference-queries/evaluate` {#post-admin-monitoring-reference-queries-evaluate}
 
-Esegui ogni query di riferimento sull'indice attuale (primi 10 risultati) e memorizza posizione e latenza.
+Eseguire ogni query di riferimento sull'indice attuale (primi 10 risultati) e salvare posizione e latenza.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -736,13 +736,13 @@ curl -X POST \
 
 ## `GET /api/v1/admin/monitoring/models` {#get-admin-monitoring-models}
 
-Prestazioni dei modelli di embedding: dimensioni, velocità di elaborazione, latenza delle query, memoria, copertura e requisiti di reindicizzazione (check=true ne verifica la disponibilità).
+Prestazioni dei modelli di embedding: dimensioni, velocità di elaborazione, latenza delle query, memoria, copertura e requisiti di reindicizzazione (check=true verifica la disponibilità).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -770,13 +770,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/budgets` {#get-admin-monitoring-budgets}
 
-Budget di utilizzo e risorse in vigore (concorrenza dell'indicizzazione e budget di CPU/memoria, processi di embedding, limiti di richieste, dimensioni delle risposte).
+Budget di utilizzo e risorse in vigore (concorrenza dell'indicizzazione e budget di CPU/memoria, worker di embedding, limiti di frequenza, dimensioni delle risposte).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -798,19 +798,19 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/diagnostics-package` {#get-admin-monitoring-diagnostics-package}
 
-Scarica un pacchetto diagnostico con i dati sensibili oscurati: format=zip (predefinito: diagnostics.json e file CSV), html (un report autonomo) o pdf (lo stesso report). I dati vengono oscurati allo stesso modo in tutti i formati.
+Scaricare un pacchetto diagnostico privo di dati sensibili: format=zip (predefinito: diagnostics.json e file CSV), html (un report autonomo) o pdf (lo stesso report). Gli stessi dati vengono oscurati in ogni formato.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `format` | query | stringa, uno dei valori `zip`, `html`, `pdf` | no | `zip` | Formato del pacchetto.<br/>Valori consentiti:<br/>- `zip`: diagnostics.json e file CSV<br/>- `html`: Un report HTML autonomo<br/>- `pdf`: Lo stesso report in PDF |
+| `format` | query | stringa, uno tra `zip`, `html`, `pdf` | no | `zip` | Formato del pacchetto.<br/>Valori consentiti:<br/>- `zip`: diagnostics.json e file CSV<br/>- `html`: Un report HTML autonomo<br/>- `pdf`: Lo stesso report in PDF |
 
 **Risposte**
 
@@ -833,14 +833,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/monitoring/alerts/evaluate` {#post-admin-monitoring-alerts-evaluate}
 
-Valuta ora le soglie di avviso e restituisce le notifiche aperte.
+Valutare ora le soglie di avviso e restituire le notifiche aperte.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -878,7 +878,7 @@ Applicare ora la conservazione dei dati di monitoraggio (altrimenti avviene ogni
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 

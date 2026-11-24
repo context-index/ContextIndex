@@ -1,11 +1,11 @@
 ---
-title: "Guida rapida"
+title: "Avvio rapido"
 description: "Dal download alla prima ricerca e al primo agente di programmazione connesso: scarica, avvia, crea l'amministratore, indicizza un progetto, cerca, connettiti tramite MCP."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Questa pagina segue il percorso più rapido: l'archivio della versione sul tuo computer, SQLite e modalità Locale. I passaggi richiedono circa cinque minuti;
+Questa pagina segue il percorso più rapido: l'archivio di rilascio sul tuo computer, SQLite e modalità locale. I passaggi richiedono circa cinque minuti;
 l'indicizzazione richiede più tempo per i repository di grandi dimensioni (pochi secondi per uno piccolo, circa tre minuti per un repository con 6.000 file).
 Per Docker, vedi [Docker e Docker Compose](../installation/docker); per tutti i dettagli su una piattaforma, vedi [Installazione](../installation/).
 
@@ -31,7 +31,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing      # Linux; macOS: grep '  <archi
 Get-FileHash .\contextindex-<version>-win-x64.zip -Algorithm SHA256
 ```
 
-Per la firma di `SHA256SUMS.txt`, l'immagine Docker e gli avvisi di SmartScreen e Gatekeeper: [Verifica un download](../installation/verify-download).
+Per la firma di `SHA256SUMS.txt`, l'immagine Docker e gli avvisi di SmartScreen e Gatekeeper: [Verificare un download](../installation/verify-download).
 
 ## 2. Estrai e avvia {#2-extract-and-start}
 
@@ -105,7 +105,7 @@ Apri **http://127.0.0.1:5184** nel browser. Finché non viene creato il primo am
 
 Poi salva i 10 **codici di recupero** dell'amministratore (scaricali, copiali o stampali: ti permettono di accedere di nuovo se dimentichi la
 password) e configura l'e-mail oppure salta questo passaggio. Hai effettuato l'accesso e viene visualizzata la Panoramica.
-Per tutti i campi e i messaggi di questa pagina: [Configurazione iniziale](./first-run-setup).
+Per tutti i campi e i messaggi di questa pagina: [Configurazione al primo avvio](./first-run-setup).
 
 ## 4. Scarica il modello di embedding (per la ricerca semantica) {#4-download-the-embedding-model-for-semantic-search}
 

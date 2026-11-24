@@ -17,28 +17,28 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 |---|---|---|
 | [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Catalogo (repository con versione fissata, revisioni, SHA-256, licenze, stime della memoria, compatibilità), modelli installati, download, stato di salute del runtime e impostazioni. | Amministratore |
 | [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Runtime condiviso: generazioni in corso e in coda, modello caricato, libreria nativa, ultima velocità di elaborazione ed errori per ciascun provider. | Amministratore |
-| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Riprova la GPU: dimentica un errore della GPU memorizzato (inizializzazione non riuscita, autotest non riuscito o più lento, dispositivo perso) e rileva nuovamente i dispositivi Vulkan; al successivo caricamento del modello viene ricalcolato il piano (operazione registrata nel registro di audit). | Amministratore |
-| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Abilita la chat; modelli predefiniti, attivati e per progetto; valori predefiniti di generazione e limiti per conversazione, contesto, CPU/GPU, concorrenza, coda, timeout, conservazione, memoria, ricerca web e impostazioni degli endpoint (operazione registrata nel registro di audit). Per consentire endpoint remoti è richiesto remoteEndpointsConsent=true; per abilitare la ricerca web è richiesto webSearchConsent=true. | Amministratore |
-| [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Risolve un ID del catalogo, un file di repository o un link Hugging Face ottenendo il commit fissato, le dimensioni, SHA-256 e la licenza (mostrati prima dell'accettazione della licenza). | Amministratore |
+| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Riprovare la GPU: dimenticare un errore della GPU memorizzato (inizializzazione non riuscita, autotest non riuscito o più lento, dispositivo perso) e rilevare nuovamente i dispositivi Vulkan; al successivo caricamento del modello viene ricalcolato il piano (operazione registrata nel registro di audit). | Amministratore |
+| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Abilitare la chat; modelli predefiniti, attivati e per progetto; valori predefiniti di generazione e limiti per conversazione, contesto, CPU/GPU, concorrenza, coda, timeout, conservazione, memoria, ricerca web e impostazioni degli endpoint (operazione registrata nel registro di audit). Per consentire endpoint remoti è richiesto remoteEndpointsConsent=true; per abilitare la ricerca web è richiesto webSearchConsent=true. | Amministratore |
+| [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Risolvere un ID del catalogo, un file di repository o un link Hugging Face ottenendo il commit fissato, le dimensioni, SHA-256 e la licenza (mostrati prima dell'accettazione della licenza). | Amministratore |
 | [`GET /api/v1/admin/chat/downloads`](#get-admin-chat-downloads) | Download in corso, in pausa (riprendibili), non riusciti e completati. | Amministratore |
-| [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Avvia o riprende un download (è richiesto licenseAccepted=true; operazione registrata nel registro di audit). Solo HTTPS da Hugging Face, SHA-256 verificato, installazione atomica. | Amministratore |
-| [`DELETE /api/v1/admin/chat/downloads/{modelId}`](#delete-admin-chat-downloads-modelid) | Annulla un download (il file parziale viene conservato per poterlo riprendere) oppure lo elimina (discard=true). | Amministratore |
-| [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | Rimuove un modello installato (prima viene scaricato dalla memoria; operazione rifiutata durante la generazione). | Amministratore |
-| [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | Calcola SHA-256 di un modello installato; un file del catalogo copiato manualmente diventa un'installazione verificata. | Amministratore |
-| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Imposta il dispositivo specifico di un modello: null (automatico: la GPU predefinita per tutti i modelli), "cpu" o "gpu:&lt;stable id>" di una GPU rilevata e utilizzabile. Cambia solo il dispositivo di questo modello (le altre impostazioni del modello e tutte le altre impostazioni restano come memorizzate, anche in caso di salvataggio simultaneo delle impostazioni). Operazione convalidata e registrata nel registro di audit (chat.model-device-pinned). Un modello caricato mantiene il proprio dispositivo fino a Ricarica (o al successivo utilizzo dopo un periodo di inattività); applies indica quando la modifica ha effetto. | Amministratore |
+| [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Avviare o riprendere un download (è richiesto licenseAccepted=true; operazione registrata nel registro di audit). Solo HTTPS da Hugging Face, SHA-256 verificato, installazione atomica. | Amministratore |
+| [`DELETE /api/v1/admin/chat/downloads/{modelId}`](#delete-admin-chat-downloads-modelid) | Annullare un download (il file parziale viene conservato per poterlo riprendere) oppure eliminarlo (discard=true). | Amministratore |
+| [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | Rimuovere un modello installato (prima viene scaricato dalla memoria; operazione rifiutata durante la generazione). | Amministratore |
+| [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | Calcolare SHA-256 di un modello installato; un file del catalogo copiato manualmente diventa un'installazione verificata. | Amministratore |
+| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Impostare il dispositivo specifico di un modello: null (automatico: la GPU predefinita per tutti i modelli), "cpu" o "gpu:&lt;stable id>" di una GPU rilevata e utilizzabile. Cambia solo il dispositivo di questo modello (le altre impostazioni del modello e tutte le altre impostazioni restano come memorizzate, anche in caso di salvataggio simultaneo delle impostazioni). Operazione convalidata e registrata nel registro di audit (chat.model-device-pinned). Un modello caricato mantiene il proprio dispositivo fino a Ricarica (o al successivo utilizzo dopo un periodo di inattività); applies indica quando la modifica ha effetto. | Amministratore |
 | [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | Stato in tempo reale del runtime condiviso: generazioni e coda (per tutti i modelli e per singolo modello), modelli caricati con stato, dispositivo e livelli, memoria (riservata, budget, memoria video), chat parallele, token al secondo attuali e dell'ultima generazione, tempo di attività e di inattività, tempo di inattività prima dello scaricamento dalla memoria, risparmio energetico con il fuso orario del server e la prossima attivazione pianificata, carico della CPU e della GPU della macchina ed eventi recenti di ciascun modello. | Amministratore |
-| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Carica un modello in memoria prima della prima domanda, insieme ai modelli già caricati (entro il limite del numero di modelli caricati e il budget di memoria; i modelli inattivi possono essere scaricati dalla memoria per fare spazio). Operazione registrata nel registro di audit. | Amministratore |
-| [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Carica nuovamente un modello (nuove impostazioni, un nuovo piano per la GPU); operazione rifiutata con 409 durante la generazione. Operazione registrata nel registro di audit. | Amministratore |
-| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Scarica un modello dalla memoria. Attende il completamento delle risposte in corso del modello (le nuove domande attendono e lo caricano nuovamente quando il caricamento automatico lo consente); force=true le interrompe subito con un messaggio chiaro. Operazione registrata nel registro di audit. | Amministratore |
-| [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Scarica dalla memoria tutti i modelli caricati (ciascuno attende il completamento delle proprie risposte in corso). | Amministratore |
-| [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Cerca su Hugging Face repository GGUF (una richiesta HTTPS in uscita). | Amministratore |
-| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Cerca su Hugging Face modelli GGUF con filtri: parametri (miliardi), quantizzazione, dimensioni del file, compatibilità con la memoria disponibile su questa macchina, licenza permissiva, lingua, attività chat/instruct; ordinamento per download, Mi piace, aggiornamento o tendenza (una richiesta HTTPS in uscita). | Amministratore |
-| [`POST /api/v1/admin/chat/web-search/test`](#post-admin-chat-web-search-test) | Testa il provider di ricerca web con la query "test" (non è necessario salvare le impostazioni): formato JSON con stato disabilitato, limite di frequenza raggiunto, irraggiungibile oppure numero di risultati. | Amministratore |
+| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Caricare un modello in memoria prima della prima domanda, insieme ai modelli già caricati (entro il limite del numero di modelli caricati e il budget di memoria; i modelli inattivi possono essere scaricati dalla memoria per fare spazio). Operazione registrata nel registro di audit. | Amministratore |
+| [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Caricare nuovamente un modello (nuove impostazioni, un nuovo piano per la GPU); operazione rifiutata con 409 durante la generazione. Operazione registrata nel registro di audit. | Amministratore |
+| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Scaricare un modello dalla memoria. Attende il completamento delle risposte in corso del modello (le nuove domande attendono e lo caricano nuovamente quando il caricamento automatico lo consente); force=true le interrompe subito con un messaggio chiaro. Operazione registrata nel registro di audit. | Amministratore |
+| [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Scaricare dalla memoria tutti i modelli caricati (ciascuno attende il completamento delle proprie risposte in corso). | Amministratore |
+| [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Cercare su Hugging Face repository GGUF (una richiesta HTTPS in uscita). | Amministratore |
+| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Cercare su Hugging Face modelli GGUF con filtri: parametri (miliardi), quantizzazione, dimensioni del file, compatibilità con la memoria disponibile su questa macchina, licenza permissiva, lingua, attività chat/instruct; ordinamento per download, Mi piace, aggiornamento o tendenza (una richiesta HTTPS in uscita). | Amministratore |
+| [`POST /api/v1/admin/chat/web-search/test`](#post-admin-chat-web-search-test) | Testare il provider di ricerca web con la query "test" (non è necessario salvare le impostazioni): formato JSON con stato disabilitato, limite di frequenza raggiunto, irraggiungibile oppure numero di risultati. | Amministratore |
 | [`GET /api/v1/admin/chat/analytics`](#get-admin-chat-analytics) | Analisi della chat di tutti gli utenti: totali, per utente, per modello e per giorno (senza il testo delle domande o delle risposte). | Amministratore |
 | [`GET /api/v1/admin/chat/analytics.csv`](#get-admin-chat-analytics-csv) | Utilizzo della chat per giorno, utente e modello in formato CSV. | Amministratore |
 | [`GET /api/v1/admin/chat/huggingface/repository`](#get-admin-chat-huggingface-repository) | Commit, licenza, restrizioni di accesso e file GGUF di un repository con dimensioni e SHA-256 (i file suddivisi e i file del proiettore sono contrassegnati come non supportati). | Amministratore |
 | [`GET /api/v1/admin/chat/secrets`](#get-admin-chat-secrets) | Quali segreti sono memorizzati (i valori non vengono mai restituiti). | Amministratore |
-| [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Memorizza un segreto (huggingface-token per i repository con accesso limitato; openai-api-key per l'Endpoint compatibile con OpenAI), in forma crittografata; operazione registrata nel registro di audit senza il valore. | Amministratore |
+| [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Memorizzare un segreto (huggingface-token per i repository con accesso limitato; openai-api-key per l'Endpoint compatibile con OpenAI), in forma crittografata; operazione registrata nel registro di audit senza il valore. | Amministratore |
 | [`DELETE /api/v1/admin/chat/secrets/{name}`](#delete-admin-chat-secrets-name) | Rimuovere un segreto memorizzato. | Amministratore |
 
 ## `GET /api/v1/admin/chat/models` {#get-admin-chat-models}
@@ -49,7 +49,7 @@ Catalogo (repository con versione fissata, revisioni, SHA-256, licenze, stime de
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -77,7 +77,7 @@ Runtime condiviso: generazioni in corso e in coda, modello caricato, libreria na
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -99,14 +99,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/gpu/retry` {#post-admin-chat-gpu-retry}
 
-Riprova la GPU: dimentica un errore della GPU memorizzato (inizializzazione non riuscita, autotest non riuscito o più lento, dispositivo perso) e rileva nuovamente i dispositivi Vulkan; al successivo caricamento del modello viene ricalcolato il piano (operazione registrata nel registro di audit).
+Riprovare la GPU: dimenticare un errore della GPU memorizzato (inizializzazione non riuscita, autotest non riuscito o più lento, dispositivo perso) e rilevare nuovamente i dispositivi Vulkan; al successivo caricamento del modello viene ricalcolato il piano (operazione registrata nel registro di audit).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -136,14 +136,14 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/settings` {#put-admin-chat-settings}
 
-Abilita la chat; configura il modello predefinito, i modelli attivati e quelli per progetto; i valori predefiniti di generazione e i limiti per conversazione, il contesto, CPU/GPU, concorrenza, coda, timeout, conservazione, memoria, ricerca web e impostazioni degli endpoint (con registrazione nel registro di audit). Per consentire gli endpoint remoti è necessario remoteEndpointsConsent=true; per abilitare la ricerca web è necessario webSearchConsent=true.
+Abilitare la chat; modelli predefiniti, attivati e per progetto; valori predefiniti di generazione e limiti per conversazione, contesto, CPU/GPU, concorrenza, coda, timeout, conservazione, memoria, ricerca web e impostazioni degli endpoint (operazione registrata nel registro di audit). Per consentire endpoint remoti è richiesto remoteEndpointsConsent=true; per abilitare la ricerca web è richiesto webSearchConsent=true.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -157,7 +157,7 @@ Abilita la chat; configura il modello predefinito, i modelli attivati e quelli p
 |---|---|
 | `application/json` | [`SaveChatSettingsRequest`](#schema-savechatsettingsrequest) |
 
-Esempio (valori predefiniti):
+Esempio (Valori predefiniti):
 
 ```json
 {
@@ -262,14 +262,14 @@ curl -X PUT \
 
 ## `POST /api/v1/admin/chat/downloads/resolve` {#post-admin-chat-downloads-resolve}
 
-Risolvi un ID del catalogo, un file del repository o un link di Hugging Face per ottenere il commit fissato, le dimensioni, l'hash SHA-256 e la licenza (mostrati prima dell'accettazione della licenza).
+Risolvere un ID del catalogo, un file di repository o un link Hugging Face ottenendo il commit fissato, le dimensioni, SHA-256 e la licenza (mostrati prima dell'accettazione della licenza).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -322,7 +322,7 @@ Download in corso, in pausa (riprendibili), non riusciti e completati.
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -344,14 +344,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/downloads` {#post-admin-chat-downloads}
 
-Avvia o riprendi un download (richiede licenseAccepted=true; con registrazione nel registro di audit). Solo HTTPS da Hugging Face, SHA-256 verificato, installazione atomica.
+Avviare o riprendere un download (è richiesto licenseAccepted=true; operazione registrata nel registro di audit). Solo HTTPS da Hugging Face, SHA-256 verificato, installazione atomica.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -399,14 +399,14 @@ curl -X POST \
 
 ## `DELETE /api/v1/admin/chat/downloads/{modelId}` {#delete-admin-chat-downloads-modelid}
 
-Annulla un download (il file parziale viene conservato per poterlo riprendere) oppure eliminalo (discard=true).
+Annullare un download (il file parziale viene conservato per poterlo riprendere) oppure eliminarlo (discard=true).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -438,14 +438,14 @@ curl -X DELETE \
 
 ## `DELETE /api/v1/admin/chat/models/{modelId}` {#delete-admin-chat-models-modelid}
 
-Rimuovi un modello installato (viene prima scaricato dalla memoria; la rimozione viene rifiutata durante la generazione).
+Rimuovere un modello installato (prima viene scaricato dalla memoria; operazione rifiutata durante la generazione).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -476,14 +476,14 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/chat/models/{modelId}/verify` {#post-admin-chat-models-modelid-verify}
 
-Calcola l'hash SHA-256 di un modello installato; un file del catalogo copiato manualmente diventa un'installazione verificata.
+Calcolare SHA-256 di un modello installato; un file del catalogo copiato manualmente diventa un'installazione verificata.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -514,14 +514,14 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/models/{model}/device` {#put-admin-chat-models-model-device}
 
-Imposta il dispositivo specifico di un modello: null (automatico: la GPU predefinita per tutti i modelli), "cpu" o "gpu:&lt;stable id>" di una GPU rilevata e utilizzabile. Cambia solo il dispositivo di questo modello (le altre impostazioni del modello e tutte le altre impostazioni mantengono i valori memorizzati, anche durante un salvataggio simultaneo delle impostazioni). L'operazione viene convalidata e registrata nel registro di audit (chat.model-device-pinned). Un modello caricato mantiene il proprio dispositivo fino a Ricarica (o al successivo utilizzo dopo un periodo di inattività); applies indica quando la modifica diventa effettiva.
+Impostare il dispositivo specifico di un modello: null (automatico: la GPU predefinita per tutti i modelli), "cpu" o "gpu:&lt;stable id>" di una GPU rilevata e utilizzabile. Cambia solo il dispositivo di questo modello (le altre impostazioni del modello e tutte le altre impostazioni restano come memorizzate, anche in caso di salvataggio simultaneo delle impostazioni). Operazione convalidata e registrata nel registro di audit (chat.model-device-pinned). Un modello caricato mantiene il proprio dispositivo fino a Ricarica (o al successivo utilizzo dopo un periodo di inattività); applies indica quando la modifica ha effetto.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -566,13 +566,13 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/chat/runtime` {#get-admin-chat-runtime}
 
-Stato in tempo reale del runtime condiviso: generazioni e coda (per tutti i modelli e per singolo modello), modelli caricati con stato, dispositivo e livelli, memoria (riservata, budget, memoria video), chat in parallelo, token al secondo attuali e dell'ultima generazione, tempo di attività e di inattività, intervallo di inattività prima della rimozione dalla memoria, risparmio energetico con il fuso orario del server e la prossima attivazione programmata, carico della CPU e della GPU della macchina ed eventi recenti di ciascun modello.
+Stato in tempo reale del runtime condiviso: generazioni e coda (per tutti i modelli e per singolo modello), modelli caricati con stato, dispositivo e livelli, memoria (riservata, budget, memoria video), chat parallele, token al secondo attuali e dell'ultima generazione, tempo di attività e di inattività, tempo di inattività prima dello scaricamento dalla memoria, risparmio energetico con il fuso orario del server e la prossima attivazione pianificata, carico della CPU e della GPU della macchina ed eventi recenti di ciascun modello.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -594,14 +594,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/runtime/load` {#post-admin-chat-runtime-load}
 
-Carica un modello in memoria prima della prima domanda, insieme ai modelli già caricati (entro il limite del numero di modelli caricati e il budget di memoria; i modelli inattivi possono essere rimossi dalla memoria per liberare spazio). L'operazione viene registrata nel registro di audit.
+Caricare un modello in memoria prima della prima domanda, insieme ai modelli già caricati (entro il limite del numero di modelli caricati e il budget di memoria; i modelli inattivi possono essere scaricati dalla memoria per fare spazio). Operazione registrata nel registro di audit.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -647,14 +647,14 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/reload` {#post-admin-chat-runtime-reload}
 
-Ricarica un modello (nuove impostazioni, un nuovo piano di utilizzo della GPU); la richiesta viene rifiutata con 409 se il modello sta generando una risposta. L'operazione viene registrata nel registro di audit.
+Caricare nuovamente un modello (nuove impostazioni, un nuovo piano per la GPU); operazione rifiutata con 409 durante la generazione. Operazione registrata nel registro di audit.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -700,14 +700,14 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/eject` {#post-admin-chat-runtime-eject}
 
-Rimuovi un modello dalla memoria. L'operazione attende il completamento delle risposte in corso del modello (le nuove domande restano in attesa e lo ricaricano quando il caricamento automatico lo consente); force=true le interrompe immediatamente con un messaggio chiaro. L'operazione viene registrata nel registro di audit.
+Scaricare un modello dalla memoria. Attende il completamento delle risposte in corso del modello (le nuove domande attendono e lo caricano nuovamente quando il caricamento automatico lo consente); force=true le interrompe subito con un messaggio chiaro. Operazione registrata nel registro di audit.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -754,14 +754,14 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/unload` {#post-admin-chat-runtime-unload}
 
-Rimuovi dalla memoria tutti i modelli caricati (per ciascuno si attende il completamento delle risposte in corso).
+Scaricare dalla memoria tutti i modelli caricati (ciascuno attende il completamento delle proprie risposte in corso).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -791,13 +791,13 @@ curl -X POST \
 
 ## `GET /api/v1/admin/chat/huggingface/search` {#get-admin-chat-huggingface-search}
 
-Cerca repository GGUF su Hugging Face (una richiesta HTTPS in uscita).
+Cercare su Hugging Face repository GGUF (una richiesta HTTPS in uscita).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -825,13 +825,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/huggingface/models` {#get-admin-chat-huggingface-models}
 
-Cerca su Hugging Face modelli GGUF con filtri per numero di parametri (in miliardi), quantizzazione, dimensione del file, compatibilità con la memoria di questa macchina, licenza permissiva, lingua e task di chat/istruzioni; ordina per download, apprezzamenti, ultimo aggiornamento o tendenza (una richiesta HTTPS in uscita).
+Cercare su Hugging Face modelli GGUF con filtri: parametri (miliardi), quantizzazione, dimensioni del file, compatibilità con la memoria disponibile su questa macchina, licenza permissiva, lingua, attività chat/instruct; ordinamento per download, Mi piace, aggiornamento o tendenza (una richiesta HTTPS in uscita).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -868,14 +868,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/web-search/test` {#post-admin-chat-web-search-test}
 
-Verifica il provider di ricerca web con la query «test» (non è necessario salvare le impostazioni): formato JSON disabilitato, limite di frequenza raggiunto, provider irraggiungibile oppure numero di risultati.
+Testare il provider di ricerca web con la query "test" (non è necessario salvare le impostazioni): formato JSON con stato disabilitato, limite di frequenza raggiunto, irraggiungibile oppure numero di risultati.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -889,7 +889,7 @@ Verifica il provider di ricerca web con la query «test» (non è necessario sal
 |---|---|
 | `application/json` | [`WebSearchSettings`](#schema-websearchsettings) |
 
-Esempio (valori predefiniti):
+Esempio (Valori predefiniti):
 
 ```json
 {
@@ -930,13 +930,13 @@ curl -X POST \
 
 ## `GET /api/v1/admin/chat/analytics` {#get-admin-chat-analytics}
 
-Statistiche di utilizzo della chat di tutti gli utenti: totali, per utente, per modello e per giorno (senza il testo delle domande o delle risposte).
+Analisi della chat di tutti gli utenti: totali, per utente, per modello e per giorno (senza il testo delle domande o delle risposte).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -974,7 +974,7 @@ Utilizzo della chat per giorno, utente e modello in formato CSV.
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -1006,13 +1006,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/huggingface/repository` {#get-admin-chat-huggingface-repository}
 
-Commit, licenza, restrizioni di accesso e file GGUF di un repository, con dimensioni e SHA-256 (i file suddivisi in più parti e i file del proiettore sono contrassegnati come non supportati).
+Commit, licenza, restrizioni di accesso e file GGUF di un repository con dimensioni e SHA-256 (i file suddivisi e i file del proiettore sono contrassegnati come non supportati).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -1047,7 +1047,7 @@ Quali segreti sono memorizzati (i valori non vengono mai restituiti).
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -1069,14 +1069,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/chat/secrets/{name}` {#put-admin-chat-secrets-name}
 
-Memorizza un segreto (huggingface-token per i repository ad accesso limitato; openai-api-key per l'endpoint compatibile con OpenAI) in forma crittografata; l'operazione viene registrata nel registro di audit senza il valore.
+Memorizzare un segreto (huggingface-token per i repository con accesso limitato; openai-api-key per l'Endpoint compatibile con OpenAI), in forma crittografata; operazione registrata nel registro di audit senza il valore.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -1130,7 +1130,7 @@ Rimuovere un segreto memorizzato.
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -1195,16 +1195,16 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `provider` | stringa | sì |  |
 | `loadedModel` | stringa, ammette null | no |  |
 | `loadedModels` | array di stringhe | no |  |
-| `loadedAt` | stringa (date-time), può essere null | no |  |
-| `lastUsedAt` | stringa (data e ora), ammette null | no |  |
+| `loadedAt` | stringa (date-time), ammette null | no |  |
+| `lastUsedAt` | stringa (date-time), ammette null | no |  |
 | `contextLength` | intero (int32), ammette null | no |  |
 | `threads` | intero (int32), ammette null | no |  |
 | `gpuLayers` | intero (int32), ammette null | no |  |
 | `nativeLibrary` | stringa, ammette null | no |  |
 | `nativeRuntimeLoaded` | booleano | no |  |
 | `lastError` | stringa, ammette null | no |  |
-| `lastTokensPerSecond` | numero (double), può essere null | no |  |
-| `lastLoadMs` | intero (int32), può essere null | no |  |
+| `lastTokensPerSecond` | numero (double), ammette null | no |  |
+| `lastLoadMs` | intero (int32), ammette null | no |  |
 | `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus), ammette null | no |  |
 
 ### `ChatCatalogEntryView` {#schema-chatcatalogentryview}
@@ -1295,7 +1295,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
-| `catalogId` | stringa, può essere null | no |  |
+| `catalogId` | stringa, ammette null | no |  |
 | `repository` | stringa, ammette null | no |  |
 | `fileName` | stringa, ammette null | no |  |
 | `revision` | stringa, ammette null | no |  |
@@ -1351,7 +1351,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
-| `generatedAt` | stringa (data e ora) | sì |  |
+| `generatedAt` | stringa (date-time) | sì |  |
 | `timeZoneId` | stringa | sì |  |
 | `timeZoneName` | stringa | sì |  |
 | `utcOffsetMinutes` | intero (int32) | no |  |
@@ -1371,9 +1371,9 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `idleUnloadMinutes` | intero (int32) | no |  |
 | `schedules` | array di stringhe | no |  |
 | `activeSchedule` | stringa, ammette null | no |  |
-| `activeScheduleEndsAt` | stringa (data e ora), ammette null | no |  |
+| `activeScheduleEndsAt` | stringa (date-time), ammette null | no |  |
 | `nextSchedule` | stringa, ammette null | no |  |
-| `nextScheduleAt` | stringa (data e ora), ammette null | no |  |
+| `nextScheduleAt` | stringa (date-time), ammette null | no |  |
 | `system` | [`RuntimeSystemLoad`](#schema-runtimesystemload), ammette null | no |  |
 | `models` | array di [`ModelRuntimeStatus`](#schema-modelruntimestatus) | no |  |
 
@@ -1418,13 +1418,13 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `openAiCompatible` | [`EndpointSettings`](#schema-endpointsettings) | no |  |
 | `allowRemoteEndpoints` | booleano | no |  |
 | `remoteEndpointsConsentBy` | stringa, ammette null | no |  |
-| `remoteEndpointsConsentAt` | stringa (data e ora), ammette null | no |  |
+| `remoteEndpointsConsentAt` | stringa (date-time), ammette null | no |  |
 
 ### `ChatUsageDay` {#schema-chatusageday}
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
-| `day` | stringa (data e ora) | sì |  |
+| `day` | stringa (date-time) | sì |  |
 | `questions` | intero (int64) | sì |  |
 | `promptTokens` | intero (int64) | sì |  |
 | `completionTokens` | intero (int64) | sì |  |
@@ -1485,7 +1485,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 
 ### `DayOfWeek` {#schema-dayofweek}
 
-Tipo: uno dei valori `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturday`.
+Tipo: uno tra `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturday`.
 
 ### `DevicePinNotice` {#schema-devicepinnotice}
 
@@ -1556,14 +1556,14 @@ Tipo: uno dei valori `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Fr
 
 ### `GpuDeviceKind` {#schema-gpudevicekind}
 
-Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
+Tipo: uno tra `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `GpuPlan` {#schema-gpuplan}
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
 | `backend` | stringa | sì |  |
-| `device` | [`GpuDevice`](#schema-gpudevice), può essere null | no |  |
+| `device` | [`GpuDevice`](#schema-gpudevice), ammette null | no |  |
 | `gpuLayers` | intero (int32) | no |  |
 | `totalLayers` | intero (int32) | no |  |
 | `allLayers` | booleano | no |  |
@@ -1592,7 +1592,7 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
 | `path` | stringa | sì |  |
-| `quantization` | stringa, può essere null | sì |  |
+| `quantization` | stringa, ammette null | sì |  |
 | `supported` | booleano | sì |  |
 
 ### `HfModelFile` {#schema-hfmodelfile}
@@ -1602,9 +1602,9 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `path` | stringa | sì |  |
 | `sizeBytes` | intero (int64) | sì |  |
 | `sha256` | stringa, ammette null | sì |  |
-| `quantization` | stringa, può essere null | sì |  |
+| `quantization` | stringa, ammette null | sì |  |
 | `supported` | booleano | sì |  |
-| `problem` | stringa, può essere null | sì |  |
+| `problem` | stringa, ammette null | sì |  |
 
 ### `HfRepository` {#schema-hfrepository}
 
@@ -1613,16 +1613,16 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `id` | stringa | sì |  |
 | `commit` | stringa | sì |  |
 | `license` | stringa, ammette null | sì |  |
-| `gated` | stringa, può essere null | sì |  |
+| `gated` | stringa, ammette null | sì |  |
 | `files` | array di [`HfModelFile`](#schema-hfmodelfile) | sì |  |
 | `hasAccess` | booleano | sì |  |
-| `modelCard` | stringa, può essere null | no |  |
+| `modelCard` | stringa, ammette null | no |  |
 | `parameters` | intero (int64), ammette null | no |  |
-| `architecture` | stringa, può essere null | no |  |
+| `architecture` | stringa, ammette null | no |  |
 | `contextLength` | intero (int32), ammette null | no |  |
 | `downloads` | intero (int64) | no |  |
 | `likes` | intero (int64) | no |  |
-| `lastModified` | stringa (date-time), può essere null | no |  |
+| `lastModified` | stringa (date-time), ammette null | no |  |
 | `languages` | array di stringhe | no |  |
 | `baseModel` | stringa, ammette null | no |  |
 
@@ -1635,10 +1635,10 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `likes` | intero (int64) | sì |  |
 | `license` | stringa, ammette null | sì |  |
 | `gated` | booleano | sì |  |
-| `lastModified` | stringa (date-time), può essere null | sì |  |
-| `pipelineTag` | stringa, può essere null | sì |  |
+| `lastModified` | stringa (date-time), ammette null | sì |  |
+| `pipelineTag` | stringa, ammette null | sì |  |
 | `parameters` | intero (int64), ammette null | no |  |
-| `architecture` | stringa, può essere null | no |  |
+| `architecture` | stringa, ammette null | no |  |
 | `contextLength` | intero (int32), ammette null | no |  |
 | `variants` | array di [`HfFileVariant`](#schema-hffilevariant) | no |  |
 | `languages` | array di stringhe | no |  |
@@ -1664,17 +1664,17 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `filePath` | stringa | sì |  |
 | `sizeBytes` | intero (int64) | sì |  |
 | `source` | stringa | sì |  |
-| `catalogId` | stringa, può essere null | no |  |
+| `catalogId` | stringa, ammette null | no |  |
 | `repository` | stringa, ammette null | no |  |
 | `revision` | stringa, ammette null | no |  |
-| `sha256` | stringa, può essere null | no |  |
+| `sha256` | stringa, ammette null | no |  |
 | `verified` | booleano | no |  |
-| `license` | stringa, può essere null | no |  |
-| `licenseUrl` | stringa, può essere null | no |  |
-| `licenseAcceptedBy` | stringa, può essere null | no |  |
-| `licenseAcceptedAt` | stringa (date-time), può essere null | no |  |
+| `license` | stringa, ammette null | no |  |
+| `licenseUrl` | stringa, ammette null | no |  |
+| `licenseAcceptedBy` | stringa, ammette null | no |  |
+| `licenseAcceptedAt` | stringa (date-time), ammette null | no |  |
 | `installedAt` | stringa (date-time) | no |  |
-| `quantization` | stringa, può essere null | no |  |
+| `quantization` | stringa, ammette null | no |  |
 | `ref` | stringa | no |  |
 
 ### `LoadModelRequest` {#schema-loadmodelrequest}
@@ -1703,14 +1703,14 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `maxParallel` | intero (int32) | no |  |
 | `queueShare` | numero (double) | no |  |
 | `target` | stringa, ammette null | no |  |
-| `placement` | [`ModelPlacement`](#schema-modelplacement), può essere null | no |  |
-| `memory` | [`ModelMemoryEstimate`](#schema-modelmemoryestimate), può essere null | no |  |
-| `loadedAt` | stringa (date-time), può essere null | no |  |
-| `tokensPerSecondNow` | numero (double), può essere null | no |  |
-| `lastTokensPerSecond` | numero (double), può essere null | no |  |
-| `lastLoadMs` | intero (int32), può essere null | no |  |
+| `placement` | [`ModelPlacement`](#schema-modelplacement), ammette null | no |  |
+| `memory` | [`ModelMemoryEstimate`](#schema-modelmemoryestimate), ammette null | no |  |
+| `loadedAt` | stringa (date-time), ammette null | no |  |
+| `tokensPerSecondNow` | numero (double), ammette null | no |  |
+| `lastTokensPerSecond` | numero (double), ammette null | no |  |
+| `lastLoadMs` | intero (int32), ammette null | no |  |
 | `lastError` | stringa, ammette null | no |  |
-| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), può essere null | no |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), ammette null | no |  |
 | `pluginRows` | array di [`PlacementStatusItem`](#schema-placementstatusitem) | no |  |
 | `events` | array di [`ModelRuntimeEvent`](#schema-modelruntimeevent) | no |  |
 
@@ -1723,10 +1723,10 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `fraction` | numero (double) | no |  |
 | `estimated` | booleano | no |  |
 | `elapsedSeconds` | numero (double) | no |  |
-| `remainingSeconds` | numero (double), può essere null | no |  |
+| `remainingSeconds` | numero (double), ammette null | no |  |
 | `selfTest` | booleano | no |  |
 | `instanceId` | stringa, ammette null | no |  |
-| `totalLayers` | intero (int32), può essere null | no |  |
+| `totalLayers` | intero (int32), ammette null | no |  |
 | `gpuLayers` | intero (int32), ammette null | no |  |
 
 ### `ModelLoadSignal` {#schema-modelloadsignal}
@@ -1735,8 +1735,8 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 |---|---|---|---|
 | `outcome` | stringa | sì |  |
 | `choice` | stringa | sì |  |
-| `neededBytes` | intero (int64), può essere null | no |  |
-| `gpuFit` | stringa, può essere null | no |  |
+| `neededBytes` | intero (int64), ammette null | no |  |
+| `gpuFit` | stringa, ammette null | no |  |
 | `usableGpus` | intero (int32) | no |  |
 
 ### `ModelLoadState` {#schema-modelloadstate}
@@ -1749,13 +1749,13 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `maxParallel` | intero (int32) | sì |  |
 | `device` | stringa, ammette null | no |  |
 | `onCpu` | booleano | no |  |
-| `memoryBytes` | intero (int64), può essere null | no |  |
-| `autoLoad` | booleano, può essere null | no |  |
-| `lastLoadMs` | intero (int32), può essere null | no |  |
+| `memoryBytes` | intero (int64), ammette null | no |  |
+| `autoLoad` | booleano, ammette null | no |  |
+| `lastLoadMs` | intero (int32), ammette null | no |  |
 | `error` | stringa, ammette null | no |  |
 | `serverRunning` | intero (int32) | no |  |
 | `serverMaxConcurrent` | intero (int32) | no |  |
-| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), può essere null | no |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), ammette null | no |  |
 
 ### `ModelMemoryEstimate` {#schema-modelmemoryestimate}
 
@@ -1773,7 +1773,7 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 |---|---|---|---|
 | `backend` | stringa | no |  |
 | `deviceName` | stringa, ammette null | no |  |
-| `deviceKind` | [`GpuDeviceKind`](#schema-gpudevicekind), può essere null | no |  |
+| `deviceKind` | [`GpuDeviceKind`](#schema-gpudevicekind), ammette null | no |  |
 | `layersOffloaded` | intero (int32) | no |  |
 | `totalLayers` | intero (int32) | no |  |
 | `ramBytes` | intero (int64) | no |  |
@@ -1784,10 +1784,10 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `slots` | intero (int32) | no |  |
 | `reason` | stringa, ammette null | no |  |
 | `instanceId` | stringa | no |  |
-| `deviceId` | stringa, può essere null | no |  |
+| `deviceId` | stringa, ammette null | no |  |
 | `pinned` | booleano | no |  |
-| `notice` | stringa, può essere null | no |  |
-| `noticeDetail` | stringa, può essere null | no |  |
+| `notice` | stringa, ammette null | no |  |
+| `noticeDetail` | stringa, ammette null | no |  |
 | `split` | array di [`PlacementShare`](#schema-placementshare) | no |  |
 | `usesGpu` | booleano | no |  |
 
@@ -1797,29 +1797,29 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 |---|---|---|---|
 | `at` | stringa (date-time) | sì |  |
 | `kind` | stringa | sì |  |
-| `actor` | stringa, può essere null | no |  |
+| `actor` | stringa, ammette null | no |  |
 | `reason` | stringa, ammette null | no |  |
 | `detail` | stringa, ammette null | no |  |
-| `minutes` | intero (int32), può essere null | no |  |
-| `schedule` | stringa, può essere null | no |  |
-| `forModel` | stringa, può essere null | no |  |
-| `loadMs` | intero (int32), può essere null | no |  |
+| `minutes` | intero (int32), ammette null | no |  |
+| `schedule` | stringa, ammette null | no |  |
+| `forModel` | stringa, ammette null | no |  |
+| `loadMs` | intero (int32), ammette null | no |  |
 | `instanceId` | stringa, ammette null | no |  |
-| `signal` | [`ModelLoadSignal`](#schema-modelloadsignal), può essere null | no |  |
+| `signal` | [`ModelLoadSignal`](#schema-modelloadsignal), ammette null | no |  |
 
 ### `ModelRuntimeOverride` {#schema-modelruntimeoverride}
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
-| `maxParallelChats` | intero (int32), può essere null | no |  |
-| `autoLoad` | booleano, può essere null | no |  |
-| `idleUnloadMinutes` | intero (int32), può essere null | no |  |
+| `maxParallelChats` | intero (int32), ammette null | no |  |
+| `autoLoad` | booleano, ammette null | no |  |
+| `idleUnloadMinutes` | intero (int32), ammette null | no |  |
 | `neverUnload` | booleano | no |  |
 | `ignoreSchedules` | booleano | no |  |
 | `device` | stringa, ammette null | no |  |
 | `deviceName` | stringa, ammette null | no |  |
-| `placementStrategy` | stringa, può essere null | no |  |
-| `placementSettings` | mappa da stringa a stringa, può essere null | no |  |
+| `placementStrategy` | stringa, ammette null | no |  |
+| `placementSettings` | mappa da stringa a stringa, ammette null | no |  |
 | `isEmpty` | booleano | no |  |
 
 ### `ModelRuntimeStatus` {#schema-modelruntimestatus}
@@ -1827,44 +1827,44 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
 | `ref` | stringa | sì |  |
-| `displayName` | stringa, può essere null | no |  |
+| `displayName` | stringa, ammette null | no |  |
 | `provider` | stringa | sì |  |
 | `resident` | booleano | no |  |
 | `state` | stringa | sì |  |
 | `running` | intero (int32) | no |  |
 | `queued` | intero (int32) | no |  |
 | `maxParallel` | intero (int32) | no |  |
-| `loadedAt` | stringa (date-time), può essere null | no |  |
-| `lastUsedAt` | stringa (date-time), può essere null | no |  |
-| `uptimeSeconds` | numero (double), può essere null | no |  |
-| `idleSeconds` | numero (double), può essere null | no |  |
-| `tokensPerSecondNow` | numero (double), può essere null | no |  |
-| `lastTokensPerSecond` | numero (double), può essere null | no |  |
-| `lastLoadMs` | intero (int32), può essere null | no |  |
-| `placement` | [`ModelPlacement`](#schema-modelplacement), può essere null | no |  |
-| `memory` | [`ModelMemoryEstimate`](#schema-modelmemoryestimate), può essere null | no |  |
+| `loadedAt` | stringa (date-time), ammette null | no |  |
+| `lastUsedAt` | stringa (date-time), ammette null | no |  |
+| `uptimeSeconds` | numero (double), ammette null | no |  |
+| `idleSeconds` | numero (double), ammette null | no |  |
+| `tokensPerSecondNow` | numero (double), ammette null | no |  |
+| `lastTokensPerSecond` | numero (double), ammette null | no |  |
+| `lastLoadMs` | intero (int32), ammette null | no |  |
+| `placement` | [`ModelPlacement`](#schema-modelplacement), ammette null | no |  |
+| `memory` | [`ModelMemoryEstimate`](#schema-modelmemoryestimate), ammette null | no |  |
 | `autoLoad` | booleano | no |  |
 | `neverUnload` | booleano | no |  |
 | `ignoresSchedules` | booleano | no |  |
-| `idleUnloadMinutes` | intero (int32), può essere null | no |  |
+| `idleUnloadMinutes` | intero (int32), ammette null | no |  |
 | `ownParallelChats` | booleano | no |  |
 | `ownIdleUnload` | booleano | no |  |
-| `unloadAt` | stringa (date-time), può essere null | no |  |
+| `unloadAt` | stringa (date-time), ammette null | no |  |
 | `ejectPending` | booleano | no |  |
 | `reloadPending` | booleano | no |  |
 | `isDefault` | booleano | no |  |
 | `lastError` | stringa, ammette null | no |  |
-| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), può essere null | no |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), ammette null | no |  |
 | `events` | array di [`ModelRuntimeEvent`](#schema-modelruntimeevent) | no |  |
-| `devicePin` | stringa, può essere null | no |  |
-| `devicePinName` | stringa, può essere null | no |  |
+| `devicePin` | stringa, ammette null | no |  |
+| `devicePinName` | stringa, ammette null | no |  |
 | `devicePending` | booleano | no |  |
-| `loadedDevicePin` | stringa, può essere null | no |  |
-| `pinNotice` | [`DevicePinNotice`](#schema-devicepinnotice), può essere null | no |  |
-| `placementStrategy` | stringa, può essere null | no |  |
-| `placementStrategyName` | stringa, può essere null | no |  |
-| `placementFallback` | [`PlacementFallback`](#schema-placementfallback), può essere null | no |  |
-| `placementNote` | stringa, può essere null | no |  |
+| `loadedDevicePin` | stringa, ammette null | no |  |
+| `pinNotice` | [`DevicePinNotice`](#schema-devicepinnotice), ammette null | no |  |
+| `placementStrategy` | stringa, ammette null | no |  |
+| `placementStrategyName` | stringa, ammette null | no |  |
+| `placementFallback` | [`PlacementFallback`](#schema-placementfallback), ammette null | no |  |
+| `placementNote` | stringa, ammette null | no |  |
 | `instances` | array di [`ModelInstanceStatus`](#schema-modelinstancestatus) | no |  |
 | `pluginRows` | array di [`PlacementStatusItem`](#schema-placementstatusitem) | no |  |
 
@@ -1874,8 +1874,8 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 |---|---|---|---|
 | `reason` | stringa | sì |  |
 | `strategyId` | stringa | sì |  |
-| `pluginName` | stringa, può essere null | sì |  |
-| `detail` | stringa, può essere null | sì |  |
+| `pluginName` | stringa, ammette null | sì |  |
+| `detail` | stringa, ammette null | sì |  |
 
 ### `PlacementSettingChoice` {#schema-placementsettingchoice}
 
@@ -1894,10 +1894,10 @@ Un campo di impostazione tipizzato che una strategia aggiunge alle impostazioni 
 | `label` | stringa | sì |  |
 | `type` | stringa | sì | PlacementSettingTypes. |
 | `description` | stringa, ammette null | no |  |
-| `defaultValue` | stringa, può essere null | no |  |
+| `defaultValue` | stringa, ammette null | no |  |
 | `choices` | array di [`PlacementSettingChoice`](#schema-placementsettingchoice) | no |  |
-| `min` | numero (double), può essere null | no |  |
-| `max` | numero (double), può essere null | no |  |
+| `min` | numero (double), ammette null | no |  |
+| `max` | numero (double), ammette null | no |  |
 | `required` | booleano | no |  |
 
 ### `PlacementShare` {#schema-placementshare}
@@ -1926,7 +1926,7 @@ Un campo di impostazione tipizzato che una strategia aggiunge alle impostazioni 
 | `pluginName` | stringa | sì |  |
 | `settings` | array di [`PlacementSettingField`](#schema-placementsettingfield) | no |  |
 | `licensed` | booleano | no |  |
-| `licenseState` | stringa, può essere null | no |  |
+| `licenseState` | stringa, ammette null | no |  |
 
 ### `ResolvedChatDownload` {#schema-resolvedchatdownload}
 
@@ -1935,19 +1935,19 @@ Un campo di impostazione tipizzato che una strategia aggiunge alle impostazioni 
 | `modelId` | stringa | sì |  |
 | `displayName` | stringa | sì |  |
 | `source` | stringa | sì |  |
-| `catalogId` | stringa, può essere null | no |  |
+| `catalogId` | stringa, ammette null | no |  |
 | `repository` | stringa | sì |  |
 | `revision` | stringa | sì |  |
 | `remotePath` | stringa | sì |  |
 | `fileName` | stringa | sì |  |
 | `sha256` | stringa | sì |  |
 | `sizeBytes` | intero (int64) | sì |  |
-| `license` | stringa, può essere null | no |  |
-| `licenseUrl` | stringa, può essere null | no |  |
-| `quantization` | stringa, può essere null | no |  |
+| `license` | stringa, ammette null | no |  |
+| `licenseUrl` | stringa, ammette null | no |  |
+| `quantization` | stringa, ammette null | no |  |
 | `useMirror` | booleano | no |  |
-| `licenseAcceptedBy` | stringa, può essere null | no |  |
-| `licenseAcceptedAt` | stringa (date-time), può essere null | no |  |
+| `licenseAcceptedBy` | stringa, ammette null | no |  |
+| `licenseAcceptedAt` | stringa (date-time), ammette null | no |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 
@@ -1963,8 +1963,8 @@ Un campo di impostazione tipizzato che una strategia aggiunge alle impostazioni 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
 | `processCpuPercent` | numero (double), ammette null | no |  |
-| `systemCpuPercent` | numero (double), può essere null | no |  |
-| `gpuPercent` | numero (double), può essere null | no |  |
+| `systemCpuPercent` | numero (double), ammette null | no |  |
+| `gpuPercent` | numero (double), ammette null | no |  |
 | `memoryUsedBytes` | intero (int64), ammette null | no |  |
 | `memoryTotalBytes` | intero (int64), ammette null | no |  |
 
@@ -1980,7 +1980,7 @@ Un campo di impostazione tipizzato che una strategia aggiunge alle impostazioni 
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
-| `value` | stringa, può essere null | sì |  |
+| `value` | stringa, ammette null | sì |  |
 
 ### `SecretsStatus` {#schema-secretsstatus}
 

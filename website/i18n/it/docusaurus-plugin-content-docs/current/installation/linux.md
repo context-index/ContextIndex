@@ -172,9 +172,9 @@ ContextIndex__DataProtection__CertificatePassword=<password>
 
 Conserva il certificato insieme ai backup: senza di esso, un portachiavi ripristinato non può essere letto.
 
-### Un server per il team: modalità Central dietro un reverse proxy {#a-team-server-central-mode-behind-a-reverse-proxy}
+### Un server per il team: modalità centralizzata dietro un reverse proxy {#a-team-server-central-mode-behind-a-reverse-proxy}
 
-Per un team, ContextIndex viene eseguito in **modalità Central** dietro un reverse proxy che termina HTTPS. Aggiungi a `contextindex.env` (oppure come
+Per un team, ContextIndex viene eseguito in **modalità centralizzata** dietro un reverse proxy che termina HTTPS. Aggiungi a `contextindex.env` (oppure come
 righe `Environment=` dell'unità):
 
 ```bash
@@ -187,7 +187,7 @@ AllowedHosts=contextindex.example.org
 ASPNETCORE_URLS=http://127.0.0.1:5184
 ```
 
-- La **modalità Central** indicizza solo le cartelle all'interno di `AllowedSourceRoots` e rifiuta qualsiasi percorso locale finché non vengono configurate le cartelle radice. Colloca lì
+- La **modalità centralizzata** indicizza solo le cartelle all'interno di `AllowedSourceRoots` e rifiuta qualsiasi percorso locale finché non vengono configurate le cartelle radice. Colloca lì
   i repository e rendili leggibili dall'utente `contextindex`.
 - Il **proxy** deve inoltrare le connessioni WebSocket (l'interfaccia web mantiene una connessione persistente). Un esempio con nginx:
 
@@ -211,12 +211,12 @@ server {
 ```
 
 Poi scegli PostgreSQL ([PostgreSQL con pgvector](./postgresql)), configura l'accesso Single Sign-On e i permessi dei progetti. I dettagli sulla
-modalità Central si trovano in [Modalità di distribuzione](../administration/deployment-modes) e [Rafforzamento della sicurezza](../administration/security-hardening).
+modalità centralizzata si trovano in [Modalità di distribuzione](../administration/deployment-modes) e [Rafforzamento della sicurezza](../administration/security-hardening).
 
 ## Repository Git di altri utenti {#git-repositories-of-other-users}
 
 Git si rifiuta di operare in un repository di proprietà di un altro utente del sistema operativo (*proprietà dubbia*). Quando l'utente del servizio indicizza
-repository di cui non è proprietario, l'indicizzazione con supporto Git non funziona per quei repository: una cartella dell'albero di lavoro viene quindi letta come un insieme di semplici file (senza branch,
+repository di cui non è proprietario, l'indicizzazione con supporto Git non funziona per quei repository: una cartella della directory di lavoro viene quindi letta come un insieme di semplici file (senza branch,
 commit o indicatori delle modifiche non sottoposte a commit), mentre l'indicizzazione di una cartella con la Modalità Git <span class="ci-ui">Branch / tag / commit</span> non riesce. Puoi
 rendere l'utente del servizio proprietario dei repository (o farglieli clonare) oppure, **solo per i repository attendibili**, impostare
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` per il servizio (il controllo di proprietà di Git viene così disabilitato per ContextIndex).

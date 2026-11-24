@@ -30,7 +30,7 @@ Configurazioni dei progetti visibili al chiamante (percorsi delle cartelle solo 
 |---|---|
 | Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -61,7 +61,7 @@ storage=sqlite|postgresql|shared seleziona il database (valore predefinito: quel
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -142,7 +142,7 @@ Configurazione di un progetto (percorsi delle cartelle solo se il chiamante può
 |---|---|
 | Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -179,7 +179,7 @@ embeddingProfileId seleziona il profilo di embedding del progetto (null: quello 
 | Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -258,7 +258,7 @@ Eliminare un progetto e i dati del suo indice (i file sorgente non vengono mai m
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -298,7 +298,7 @@ L'intestazione Location punta a GET /api/v1/monitoring/indexing/runs/\{runId\}: 
 | Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -311,7 +311,7 @@ L'intestazione Location punta a GET /api/v1/monitoring/indexing/runs/\{runId\}: 
 
 | Tipo di contenuto | Schema |
 |---|---|
-| `application/json` | [`IndexRequest`](#schema-indexrequest), può essere null |
+| `application/json` | [`IndexRequest`](#schema-indexrequest), ammette null |
 
 Esempio (Indicizzare solo i file modificati):
 
@@ -351,7 +351,7 @@ Branch Git, commit, worktree e modifiche non sottoposte a commit delle cartelle 
 |---|---|
 | Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -404,8 +404,8 @@ Tipo: uno tra `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
 | `path` | stringa | sì |  |
-| `branch` | stringa, può essere null | sì |  |
-| `commit` | stringa, può essere null | sì |  |
+| `branch` | stringa, ammette null | sì |  |
+| `commit` | stringa, ammette null | sì |  |
 | `isMain` | booleano | sì |  |
 
 ### `IndexRequest` {#schema-indexrequest}
@@ -482,8 +482,8 @@ Tipo: uno tra `Local`, `Approved`.
 | `description` | stringa, ammette null | no |  |
 | `enabled` | booleano | no |  |
 | `indexingMode` | [`IndexingMode`](#schema-indexingmode) | no |  |
-| `intervalMinutes` | intero (int32), può essere null | no |  |
-| `embeddingProfileId` | stringa, può essere null | no |  |
+| `intervalMinutes` | intero (int32), ammette null | no |  |
+| `embeddingProfileId` | stringa, ammette null | no |  |
 | `createdAt` | stringa (date-time) | no |  |
 | `updatedAt` | stringa (date-time) | no |  |
 | `folders` | array di [`SourceFolder`](#schema-sourcefolder) | no |  |
@@ -516,14 +516,14 @@ Una cartella (o un Ref Git) indicizzata in sola lettura.
 | `includeExtensions` | array di stringhe | no | Estensioni dei file (con il punto iniziale) da includere. Vuoto = valori predefiniti per SourceKind SourceFolder.Kind. |
 | `excludePatterns` | array di stringhe | no | Pattern glob di esclusione aggiuntivi (in stile gitignore), relativi alla stringa SourceFolder.Path. |
 | `gitMode` | [`GitMode`](#schema-gitmode) | no |  |
-| `gitRef` | stringa, può essere null | no | Branch, tag o commit da indicizzare nelle modalità GitMode.Ref / GitMode.RemoteMirror. |
-| `remoteUrl` | stringa, può essere null | no | URL del repository remoto per GitMode.RemoteMirror. |
+| `gitRef` | stringa, ammette null | no | Branch, tag o commit da indicizzare nelle modalità GitMode.Ref / GitMode.RemoteMirror. |
+| `remoteUrl` | stringa, ammette null | no | URL del repository remoto per GitMode.RemoteMirror. |
 | `scope` | [`KnowledgeScope`](#schema-knowledgescope) | no |  |
 | `respectGitIgnore` | booleano | no |  |
 | `maxFileSizeKb` | intero (int32) | no |  |
 | `lastIndexedAt` | stringa (date-time), ammette null | no |  |
-| `lastIndexedCommit` | stringa, può essere null | no |  |
-| `lastIndexedBranch` | stringa, può essere null | no |  |
+| `lastIndexedCommit` | stringa, ammette null | no |  |
+| `lastIndexedBranch` | stringa, ammette null | no |  |
 
 ### `SourceKind` {#schema-sourcekind}
 
@@ -536,12 +536,12 @@ Informazioni sul controllo di versione di una sorgente al momento della lettura.
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
 | `isGitRepository` | booleano | sì |  |
-| `repositoryRoot` | stringa, può essere null | sì |  |
-| `commonGitDirectory` | stringa, può essere null | sì |  |
+| `repositoryRoot` | stringa, ammette null | sì |  |
+| `commonGitDirectory` | stringa, ammette null | sì |  |
 | `isWorktree` | booleano | sì |  |
-| `branch` | stringa, può essere null | sì |  |
-| `commit` | stringa, può essere null | sì |  |
-| `ref` | stringa, può essere null | sì |  |
+| `branch` | stringa, ammette null | sì |  |
+| `commit` | stringa, ammette null | sì |  |
+| `ref` | stringa, ammette null | sì |  |
 | `hasUncommittedChanges` | booleano | sì |  |
 
 {/* END GENERATED API REFERENCE */}

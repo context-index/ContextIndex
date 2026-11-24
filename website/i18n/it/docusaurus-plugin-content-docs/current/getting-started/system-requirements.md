@@ -3,7 +3,7 @@ title: "Requisiti di sistema"
 description: "Sistemi operativi, processore, memoria e disco per l'indicizzazione e i modelli IA locali, accelerazione GPU e database opzionali, con dati misurati."
 ---
 
-ContextIndex funziona su un normale computer da sviluppatore. Serve solo il programma: nessuna installazione di .NET (gli archivi delle versioni
+ContextIndex funziona su un normale computer da sviluppatore. Serve solo il programma: nessuna installazione di .NET (gli archivi di rilascio
 includono il runtime), nessun server di database, nessuna GPU, nessun Docker e nessun servizio cloud. Questa pagina elenca i requisiti di ogni componente, con
 i dati misurati durante lo sviluppo.
 
@@ -16,12 +16,12 @@ i dati misurati durante lo sviluppo.
 | Memoria (RAM) | 4 GB per indicizzazione e ricerca | 16 GB con la chat IA locale (modelli 4B) |
 | Disco | Circa 1 GB per il programma, il modello di embedding predefinito e progetti di piccole dimensioni | Diversi GB per ogni repository di grandi dimensioni, più i modelli di chat (da 0,5 a 5 GB ciascuno) |
 | GPU | Nessuna | Una GPU con Vulkan 1.2 e un driver aggiornato rende la chat IA locale da 5 a 6 volte più veloce |
-| Database | Nessuno (SQLite è integrato) | PostgreSQL 13 o successivo con pgvector per server di team e progetti di grandi dimensioni |
+| Database | Nessuno (SQLite è integrato) | PostgreSQL 13 o successivo con pgvector per server di team e progetti molto grandi ||
 | Browser | Un browser aggiornato | – |
 
 ## Sistemi operativi {#operating-systems}
 
-| Piattaforma | Archivio della versione | Stato |
+| Piattaforma | Archivio di rilascio | Stato |
 |---|---|---|
 | Windows x64 | `win-x64` (`.zip`) | Verificato: compilazione e suite di test complete |
 | Linux x64 (glibc) | `linux-x64` (`.tar.gz`) | Verificato su Ubuntu 26.04 |
@@ -29,10 +29,10 @@ i dati misurati durante lo sviluppo.
 | macOS su Apple Silicon | `osx-arm64` (`.tar.gz`) | Compilato e testato nell'integrazione continua |
 | Docker | Immagine per `linux/amd64` e `linux/arm64` | Compilato e testato nell'integrazione continua |
 
-Per altre combinazioni (Windows ARM64, Mac Intel, Linux con musl come Alpine) non sono disponibili archivi di versione. Puoi compilarle dai sorgenti
+Per altre combinazioni (Windows ARM64, Mac Intel, Linux con musl come Alpine) non sono disponibili archivi di rilascio. Puoi compilarle dai sorgenti
 con `dotnet publish -r <runtime>` e l'SDK .NET 11; non sono testate.
 
-Gli archivi delle versioni sono **autonomi**: contengono il runtime .NET 11. Una compilazione dai sorgenti non autonoma richiede
+Gli archivi di rilascio sono **autonomi**: contengono il runtime .NET 11. Una compilazione dai sorgenti non autonoma richiede
 il runtime ASP.NET Core 11 sulla macchina. Anche la [CLI come strumento .NET](../cli/index.md#net-tool) dipende dal framework:
 richiede l'SDK .NET 11 (che include i runtime .NET 11 e ASP.NET Core 11 su cui viene eseguita) ed è disponibile per `win-x64`, `linux-x64`,
 `linux-arm64` e `osx-arm64`.
@@ -44,7 +44,7 @@ Su Linux vengono usate alcune librerie di sistema:
 | ICU | Globalizzazione di .NET (sempre) | `libicu*` (installato su quasi tutte le distribuzioni) |
 | Runtime OpenMP | La chat IA locale (llama.cpp) | `libgomp1` |
 | Loader Vulkan e un driver GPU | Accelerazione GPU della chat IA locale (opzionale) | `libvulkan1` e Mesa o il driver NVIDIA |
-| Git | Indicizzazione con supporto Git: branch, commit, modifiche non confermate, ref Git e mirror remoti (opzionale, consigliato) | `git` |
+| Git | Indicizzazione con supporto Git: branch, commit, modifiche senza commit, ref Git e mirror remoti (opzionale, consigliato) | `git` |
 
 Git è opzionale anche su Windows e macOS. Senza Git, le cartelle vengono lette come semplici cartelle: la pagina mostra
 <span class="ci-ui">Installare Git e renderlo disponibile nel PATH per indicizzare i ref Git e mostrare le informazioni sul repository.</span>
@@ -81,7 +81,7 @@ stima, non di una misurazione su quella scala; misura le prestazioni con le tue 
 
 Con SQLite, i vettori di un progetto vengono caricati in memoria alla prima ricerca semantica: occupano circa un quarto dello spazio che richiederebbero in formato float (int8),
 ad esempio ≈ 90 MB per 117.000 vettori a 768 dimensioni. Vengono liberati dopo 15 minuti senza ricerche semantiche, o dopo un
-minuto in caso di memoria insufficiente. Per progetti di grandi dimensioni è preferibile [PostgreSQL con pgvector](../installation/postgresql), che mantiene i
+minuto in caso di memoria insufficiente. Per progetti molto grandi è preferibile [PostgreSQL con pgvector](../installation/postgresql), che mantiene i
 vettori nel database.
 
 ### Chat IA locale (opzionale) {#local-ai-chat-optional}
@@ -115,7 +115,7 @@ Una GPU **non è mai necessaria**. ContextIndex la usa in due ambiti:
 | Componente | Supporto GPU | Senza GPU |
 |---|---|---|
 | **Chat IA locale** (llama.cpp) | Vulkan su **Windows x64 e Linux x64**: GPU NVIDIA, AMD e Intel, dedicate o integrate, con Vulkan 1.2 o successivo e un driver aggiornato. Vulkan è incluso nel driver GPU; CUDA e ROCm non sono necessari. | Viene eseguita la versione per CPU. macOS, ARM64, Linux musl e l'immagine del container usano sempre la CPU. |
-| **Embedding** (ONNX) | DirectML su Windows (negli archivi delle versioni Windows, qualsiasi GPU DirectX 12; Windows 10 richiede il pacchetto ridistribuibile DirectML di Microsoft, installabile dalla scheda Hardware di *Modelli ed embedding*). CoreML sui Mac con Apple Silicon, non ancora verificato su hardware reale. Linux, Mac Intel e immagine del container: Solo CPU. | La CPU. Il modello di embedding predefinito (int8) è veloce sulla CPU; *Automatico* usa una GPU dedicata solo per i modelli progettati per usarla. |
+| **Embedding** (ONNX) | DirectML su Windows (negli archivi di rilascio per Windows, qualsiasi GPU DirectX 12; Windows 10 richiede il pacchetto ridistribuibile DirectML di Microsoft, installabile dalla scheda Hardware di *Modelli ed embedding*). CoreML sui Mac con Apple Silicon, non ancora verificato su hardware reale. Linux, Mac Intel e immagine del container: solo CPU. | La CPU. Il modello di embedding predefinito (int8) è veloce sulla CPU; *Automatico* usa una GPU dedicata solo per i modelli progettati per usarla. |
 
 Misurazioni con un portatile di riferimento (AMD Ryzen AI 9 HX 370, 32 GB, NVIDIA GeForce RTX 5080 Laptop GPU con 16 GB):
 
@@ -138,7 +138,7 @@ Se la GPU non viene usata pur essendo installata, consulta [La GPU non viene usa
 
 | Elemento | Dimensioni |
 |---|---|
-| Il programma (archivio della versione, estratto) | Applicazione .NET autonoma con le librerie native della propria piattaforma. Il runtime IA locale aggiunge da 6 MB (macOS ARM64) a 30 MB (Linux x64); il backend GPU Vulkan aggiunge 52 MB (Windows x64) o 55 MB (Linux x64). |
+| Il programma (archivio di rilascio, estratto) | Applicazione .NET autonoma con le librerie native della propria piattaforma. Il runtime IA locale aggiunge da 6 MB (macOS ARM64) a 30 MB (Linux x64); il backend GPU Vulkan aggiunge 52 MB (Windows x64) o 55 MB (Linux x64). |
 | Modello di embedding predefinito (multilingual-e5-small, int8) | Circa 135 MB da scaricare |
 | Altri modelli di embedding del catalogo | Da 217 MB (EmbeddingGemma 300M) a 2,4 GB (Qwen3-Embedding 0.6B) |
 | Modelli di chat | Da 0,46 GB a 4,68 GB ciascuno (vedi la tabella sopra) |
@@ -155,7 +155,7 @@ spazio manca.
 |---|---|---|
 | Installazione | Nessuna: integrato | PostgreSQL **13 o successivo** con l'estensione **pgvector** |
 | Ruolo | – | Un ruolo con **CREATEDB** (ogni progetto ha il proprio database) |
-| Adatto a | Una sola macchina; progetti fino a circa 50.000 chunk o 1 GB per database di progetto | Server di team, molti utenti, progetti di grandi dimensioni |
+| Adatto a | Una sola macchina; progetti fino a circa 50.000 chunk o 1 GB per database di progetto | Server di team, molti utenti, progetti molto grandi ||
 
 ContextIndex consiglia PostgreSQL quando un progetto SQLite supera i 50.000 chunk o 1 GB (lo mostra nella pagina del progetto e
 invia una notifica agli amministratori una sola volta). Consulta [SQLite](../installation/sqlite) e [PostgreSQL con pgvector](../installation/postgresql).
@@ -164,7 +164,7 @@ invia una notifica agli amministratori una sola volta). Consulta [SQLite](../ins
 
 - **La modalità locale** (predefinita) è in ascolto solo su `127.0.0.1:5184`: nulla è raggiungibile da altri computer e non serve alcuna regola del
   firewall.
-- **Un server di team** viene eseguito in modalità centrale dietro un reverse proxy con HTTPS. L'interfaccia web mantiene una connessione persistente (WebSocket);
+- **Un server di team** viene eseguito in modalità centralizzata dietro un reverse proxy con HTTPS. L'interfaccia web mantiene una connessione persistente (WebSocket);
   il proxy deve consentire l'upgrade delle connessioni a WebSocket.
 - **I download** dei modelli richiedono l'accesso HTTPS a `huggingface.co` e alla sua CDN (`*.hf.co`), oppure a un mirror configurato da un amministratore.
   Puoi anche copiare manualmente i modelli sulle macchine senza accesso a Internet.

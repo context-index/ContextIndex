@@ -35,7 +35,7 @@ non mostra il link <span class="ci-ui">Password dimenticata?</span>. Una delle c
 | <span class="ci-ui">Reimpostazione della password via e-mail</span> è disattivata. | Attivala nella stessa sezione. |
 | Non è stato inviato alcun messaggio di prova con le impostazioni attuali oppure, dopo l'invio, è cambiata un'impostazione o la password SMTP. | <span class="ci-ui">Invia e-mail di prova</span>. |
 | L'ultimo test non è riuscito. | Correggi le impostazioni e ripeti il test. |
-| Non è noto alcun indirizzo pubblico da usare per il link (modalità Centrale). | Imposta `ContextIndex:PublicBaseUrl` o <span class="ci-ui">Indirizzo pubblico di ContextIndex</span> in Notifiche → Generali. |
+| Non è noto alcun indirizzo pubblico da usare per il link (modalità centralizzata). | Imposta `ContextIndex:PublicBaseUrl` o <span class="ci-ui">Indirizzo pubblico di ContextIndex</span> in Notifiche → Generali. |
 
 I codici di recupero, la reimpostazione da parte di un amministratore e la riga di comando funzionano comunque ([Recupero della password](./password-recovery)).
 
@@ -113,7 +113,7 @@ Puoi ordinare le colonne <span class="ci-ui">Nome utente</span>, <span class="ci
 |---|---|---|
 | <span class="ci-ui">Attivo</span> | L'account può accedere. | |
 | <span class="ci-ui">Disattivato</span> | Un amministratore lo ha disattivato. Non può accedere, le sue chiavi API smettono di funzionare e una sessione aperta termina al controllo successivo (entro un minuto). | <span class="ci-ui">Modifica</span> → <span class="ci-ui">Attivato</span>. |
-| <span class="ci-ui">Bloccato</span> | 5 password errate consecutive; l'account viene bloccato per 15 minuti. In modalità Locale, gli accessi dalla stessa macchina non bloccano mai un account. | Attendi 15 minuti oppure seleziona <span class="ci-ui">Sblocca</span> ([più avanti](#unlock-an-account)). Sul server, [`contextindex unlock <user>`](../cli/users) ha lo stesso effetto (anche `contextindex reset-password` sblocca l'account). Anche la reimpostazione della password da questa pagina rimuove il blocco e azzera il conteggio degli accessi non riusciti. |
+| <span class="ci-ui">Bloccato</span> | 5 password errate consecutive; l'account viene bloccato per 15 minuti. In modalità locale, gli accessi dalla stessa macchina non bloccano mai un account. | Attendi 15 minuti oppure seleziona <span class="ci-ui">Sblocca</span> ([più avanti](#unlock-an-account)). Sul server, [`contextindex unlock <user>`](../cli/users) ha lo stesso effetto (anche `contextindex reset-password` sblocca l'account). Anche la reimpostazione della password da questa pagina rimuove il blocco e azzera il conteggio degli accessi non riusciti. |
 
 ## Sblocca un account {#unlock-an-account}
 
@@ -195,7 +195,7 @@ sul server ([CLI](../cli/users#reset-sign-in-methods)).
 
 ## Elimina un utente {#delete-a-user}
 
-Il pulsante con il cestino chiede <span class="ci-ui">Eliminare l'utente «…»? Le sue chiavi API verranno revocate.</span> L'eliminazione revoca le chiavi API
+Il pulsante con il cestino chiede <span class="ci-ui">Eliminare l'utente «…»? Le sue chiavi API vengono revocate.</span> L'eliminazione revoca le chiavi API
 dell'utente, rimuove i permessi sui progetti assegnati direttamente all'utente ed è confermata dal messaggio <span class="ci-ui">Utente … eliminato.</span> Le voci del registro di audit relative
 all'utente rimangono. Per conservare la cronologia di un account e impedirne soltanto l'uso, disattivalo.
 
@@ -234,7 +234,7 @@ ha effetto entro pochi secondi, anche sulle sessioni aperte, sulle chiavi API e 
 | 1 | <span class="ci-ui">Progetto</span> | <span class="ci-ui">Tutti i progetti (*)</span> (predefinito) o un singolo progetto, mostrato come `Name (id)`. Tutti i progetti include anche i progetti creati in seguito. |
 | 2 | <span class="ci-ui">Tipo di soggetto</span> | <span class="ci-ui">Utente</span>, <span class="ci-ui">Ruolo</span> o <span class="ci-ui">Gruppo</span>. |
 | 3 | Soggetto | Utente: un account (`user name (display name)`). Ruolo: Manutentore o Lettore (gli amministratori non hanno bisogno di concessioni). Gruppo: il nome del gruppo così come viene inviato dal provider di identità, con il suggerimento <span class="ci-ui">Nome del gruppo dal provider di identità (claim groups).</span>, fino a un massimo di 256 caratteri. |
-| 4 | <span class="ci-ui">Livello di accesso</span> | <span class="ci-ui">Lettura</span> o <span class="ci-ui">Gestisci</span> (Gestisci include Lettura). Con Gestisci, una nota avvisa quando la concessione non consentirà la gestione: per un utente Lettore o per il ruolo Lettore <span class="ci-ui">Il ruolo Lettore consente solo la lettura, quindi questa concessione vale come Lettura. Passa al ruolo Manutentore per consentire la gestione.</span>, per un gruppo <span class="ci-ui">Concede la gestione solo ai membri con ruolo Manutentore o Amministratore; i membri con ruolo Lettore leggono.</span> |
+| 4 | <span class="ci-ui">Livello di accesso</span> | <span class="ci-ui">Lettura</span> o <span class="ci-ui">Gestisci</span> (Gestisci include Lettura). Con Gestisci, una nota avvisa quando la concessione non consentirà la gestione: per un utente Lettore o per il ruolo Lettore <span class="ci-ui">Il ruolo Lettore consente solo la lettura, quindi questa concessione vale come Lettura. Porta il ruolo a Manutentore perché possa gestire.</span>, per un gruppo <span class="ci-ui">Concede la gestione solo ai membri con ruolo Manutentore o Amministratore; i membri con ruolo Lettore leggono.</span> |
 | 5 | <span class="ci-ui">Concedi</span> | Attivo quando viene scelto un soggetto. Segue il messaggio <span class="ci-ui">Permesso concesso.</span> Concedere di nuovo lo stesso progetto allo stesso soggetto modifica il livello. |
 | 6 | L'elenco | <span class="ci-ui">Progetto</span>, <span class="ci-ui">Tipo di soggetto</span>, <span class="ci-ui">Soggetto</span>, <span class="ci-ui">Livello di accesso</span>, <span class="ci-ui">Creato</span> e <span class="ci-ui">Revoca</span>. Una concessione limitata dal ruolo mostra il livello concesso in grigio e il livello effettivo sotto, ad esempio <span class="ci-ui">Effettivo: Lettura. Il ruolo Lettore non consente di più.</span>; una concessione Gestisci a un gruppo mostra <span class="ci-ui">Concede la gestione solo ai membri con ruolo Manutentore o Amministratore; i membri con ruolo Lettore leggono.</span> |
 

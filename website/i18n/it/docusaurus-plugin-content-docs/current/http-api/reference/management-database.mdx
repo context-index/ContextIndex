@@ -14,8 +14,8 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
 | [`GET /api/v1/admin/database`](#get-admin-database) | Il database di gestione in uso e una selezione salvata in attesa di un riavvio (mai una stringa di connessione). | Amministratore |
-| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Verifica un database di gestione: raggiungibilità, compatibilità, pgvector e, per PostgreSQL, se il ruolo può creare database (CREATEDB). | Amministratore |
-| [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | Seleziona il database di gestione (diventa effettivo dopo un riavvio; il nuovo database è inizialmente vuoto, non viene migrato nulla). | Amministratore |
+| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Verificare un database di gestione: raggiungibilità, compatibilità, pgvector e, per PostgreSQL, se il ruolo può creare database (CREATEDB). | Amministratore |
+| [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | Selezionare il database di gestione (diventa effettivo dopo un riavvio; il nuovo database è inizialmente vuoto, non viene migrato nulla). | Amministratore |
 
 ## `GET /api/v1/admin/database` {#get-admin-database}
 
@@ -25,7 +25,7 @@ Il database di gestione in uso e una selezione salvata in attesa di un riavvio (
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -48,7 +48,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/database/test` {#post-admin-database-test}
 
-Verifica un database di gestione: raggiungibilità, compatibilità, pgvector e, per PostgreSQL, se il ruolo può creare database (CREATEDB).
+Verificare un database di gestione: raggiungibilità, compatibilità, pgvector e, per PostgreSQL, se il ruolo può creare database (CREATEDB).
 
 Restituisce success=false con canCreateDatabases=false e privilege (la correzione ALTER ROLE ... CREATEDB;) quando il ruolo PostgreSQL non può creare database: ogni progetto può avere un proprio database. useSavedConnection=true costruisce la connessione a partire dalla Connessione PostgreSQL salvata sul server (la password non viene mai restituita).
 
@@ -57,7 +57,7 @@ Restituisce success=false con canCreateDatabases=false e privilege (la correzion
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -106,7 +106,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/database/selection` {#put-admin-database-selection}
 
-Seleziona il database di gestione (diventa effettivo dopo un riavvio; il nuovo database è inizialmente vuoto, non viene migrato nulla).
+Selezionare il database di gestione (diventa effettivo dopo un riavvio; il nuovo database è inizialmente vuoto, non viene migrato nulla).
 
 Utenti, impostazioni, chiavi API, progetti e cronologia non vengono trasferiti. Un ruolo PostgreSQL che non può creare database viene rifiutato con 409 e il codice create-database-privilege-missing; viene restituito 409 anche quando il database è impostato tramite configurazione.
 
@@ -115,7 +115,7 @@ Utenti, impostazioni, chiavi API, progetti e cronologia non vengono trasferiti. 
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -194,7 +194,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `source` | stringa | sì |  |
 | `lockedByConfiguration` | booleano | no |  |
 | `pendingProvider` | stringa, ammette null | no |  |
-| `pendingSavedAt` | stringa (data e ora), ammette null | no |  |
+| `pendingSavedAt` | stringa (date-time), ammette null | no |  |
 | `pendingSavedBy` | stringa, ammette null | no |  |
 | `restartRequired` | booleano | no |  |
 
@@ -209,13 +209,13 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `operatingSystem` | stringa | no |  |
 | `distribution` | stringa, ammette null | no |  |
 | `managedService` | stringa, ammette null | no |  |
-| `role` | stringa, può essere null | no |  |
+| `role` | stringa, ammette null | no |  |
 | `superuser` | booleano | no |  |
 | `pgvectorStatus` | stringa | no |  |
 | `pgvectorVersion` | stringa, ammette null | no |  |
 | `pgvectorTrusted` | booleano, ammette null | no |  |
 | `pgvectorInTemplate1` | booleano, ammette null | no |  |
-| `host` | stringa, può essere null | no |  |
+| `host` | stringa, ammette null | no |  |
 | `port` | intero (int32) | no |  |
 
 {/* END GENERATED API REFERENCE */}

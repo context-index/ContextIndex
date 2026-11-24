@@ -183,7 +183,7 @@ uno dei codici può impostare una nuova password per il tuo account.
 ## Verifica in due passaggi {#two-step-verification}
 
 Quando il tuo account ha un **secondo fattore**, la password corretta non basta: viene quindi mostrata la pagina <span class="ci-ui">Verifica in due passaggi</span>
-(`/account/two-factor`). <span class="ci-ui">La password per … era corretta. Confermare l'accesso con il secondo fattore.</span> Hai 10 minuti per completare il passaggio.
+(`/account/two-factor`). <span class="ci-ui">La password per … è corretta. Confermare l'accesso con il secondo fattore.</span> Hai 10 minuti per completare il passaggio.
 
 <Screenshot
   name="sign-in/two-factor"
@@ -276,7 +276,7 @@ Se un amministratore li consente, <span class="ci-ui">Inviami un link di accesso
   browser mostra <span class="ci-msg">Questo link di accesso è stato richiesto in un altro browser. Aprirlo nel browser in cui è stato richiesto o richiederne uno nuovo qui.</span>
 - Aprire il link non completa ancora l'accesso: la pagina mostra <span class="ci-ui">Continua l'accesso</span> (così i sistemi di scansione della posta che aprono
   i link non li consumano).
-- Il link sostituisce la password, non il secondo fattore: <span class="ci-ui">Se per il tuo account è configurato un secondo fattore, verrà richiesto nel passaggio successivo.</span>
+- Il link sostituisce la password, non il secondo fattore: <span class="ci-ui">Se per l'account è configurato un secondo fattore, verrà richiesto subito dopo.</span>
 - Al massimo 3 link per account in 15 minuti. Un link già usato o scaduto: <span class="ci-msg">Questo link di accesso non è valido: è già stato usato, è scaduto o è incompleto. Richiederne uno nuovo.</span>
 
 ## Il tuo profilo: sicurezza e codici di recupero {#your-profile}
@@ -323,7 +323,7 @@ sezioni per gli account locali.
    <span class="ci-ui">Password attuale</span> e seleziona <span class="ci-ui">Conferma</span>, oppure <span class="ci-ui">Conferma con una passkey</span>. Nei 10 minuti successivi all'accesso questo passaggio non è necessario. Poi: <span class="ci-ui">Identità confermata: è possibile apportare modifiche fino alle ….</span> (10 minuti).
 2. I tuoi metodi: tipo, nome, indirizzo o numero parzialmente nascosto, data di aggiunta e ultimo utilizzo. Se non ne hai ancora:
    <span class="ci-ui">Ancora nessuna passkey o secondo fattore.</span>
-3. <span class="ci-ui">Rinomina</span> e <span class="ci-ui">Rimuovi</span> (<span class="ci-ui">Rimuovere …? Non sarà più possibile usarlo per accedere. I dispositivi memorizzati richiederanno di nuovo un secondo fattore.</span>). Non puoi rimuovere l'ultimo secondo fattore richiesto dai criteri:
+3. <span class="ci-ui">Rinomina</span> e <span class="ci-ui">Rimuovi</span> (<span class="ci-ui">Rimuovere …? Questo metodo non potrà più essere usato per accedere. I dispositivi memorizzati chiederanno di nuovo un secondo fattore.</span>). Non puoi rimuovere l'ultimo secondo fattore richiesto dai criteri:
    <span class="ci-msg">Per l'account è richiesto un secondo fattore: aggiungerne un altro prima di rimuovere questo.</span>
 4. <span class="ci-ui">Aggiungi una passkey</span>, <span class="ci-ui">Aggiungi un'app di autenticazione</span>, <span class="ci-ui">Aggiungi codici via e-mail</span>, <span class="ci-ui">Aggiungi codici via SMS</span>: solo i tipi consentiti da un amministratore e che funzionano su questo server.
 5. <span class="ci-ui">Dimentica i dispositivi memorizzati</span>: ogni browser memorizzato richiederà di nuovo il secondo fattore. Compare solo quando
