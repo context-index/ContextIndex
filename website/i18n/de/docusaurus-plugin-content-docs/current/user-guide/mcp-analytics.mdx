@@ -1,0 +1,181 @@
+---
+title: MCP-Analyse
+description: "Die MCP-Tool-Aufrufe von Coding-Agenten und anderen MCP-Clients über HTTP und stdio – aktive Sitzungen, der MCP-Endpunkt, Aufrufe, Fehler, Latenz und geschätzte Tokens pro Tool, Client, Benutzer und Projekt."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Die **MCP-Analyse** zeigt, was MCP-Clients (Coding-Agenten, IDE-Assistenten, Chat-Anwendungen) mit ContextIndex tun: welche Tools
+sie aufrufen, wie oft, wie schnell, mit welchen Fehlern und wie viel Text sie zurückerhalten. Sie zählt die Aufrufe des entfernten MCP-Endpunkts
+(`/mcp`, HTTP) und lokaler MCP-Server, die mit `contextindex mcp` (stdio) gestartet werden und dieselbe Datenbank verwenden. Gespeichert werden
+nur aggregierte Daten: Tool-Namen, Ergebnisse, Zeitmessungen und Grössen, niemals die Argumente, Prompts oder Rückgabewerte.
+
+Öffne die Seite in der Seitenleiste unter **Überwachung → MCP-Analyse** (Adresse `/monitoring/mcp`). Nur Administratoren sehen sie. Die
+[Betriebsübersicht](./operations-dashboard) verlinkt über die Kachel *MCP-Aufrufe (1 Std.)* hierher.
+
+## Die Seite {#the-page}
+
+<Screenshot
+  name="mcp-analytics/page"
+  alt="MCP-Analyse: die Filter, die Sitzungen und der MCP-Endpunkt sowie die Kennzahlen der Tool-Aufrufe der letzten Stunde"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'sessions'},
+    {n: 3, region: 'totals'},
+  ]}
+/>
+
+1. Die [Filter](#filters).
+2. [Sitzungen und der MCP-Endpunkt](#sessions-and-the-mcp-endpoint).
+3. Die [Kennzahlen der Tool-Aufrufe](#key-figures), gefolgt von den Diagrammen, der [Tabelle der Tools](#tools) und den
+   [Aufschlüsselungen](#breakdowns).
+
+Die Kopfzeile enthält <span class="ci-ui">CSV exportieren</span> (die aktuelle Ansicht, über
+`GET /api/v1/admin/monitoring/requests/export?format=csv&channel=mcp`) und <span class="ci-ui">Aktualisieren</span>; die Seite
+aktualisiert sich nicht selbst. Beim Öffnen zeigt sie die letzten 24 Stunden, gruppiert nach Tool; die Screenshots zeigen die letzte Stunde (`?range=1h`).
+
+## Filter {#filters}
+
+<Screenshot
+  name="mcp-analytics/filters"
+  alt="Die Filter der MCP-Analyse: Zeitraum, Gruppieren nach, Transport, Benutzer, Projekt, API-Schlüssel, Anmeldeverfahren, OAuth-Client-ID, MCP-Tool und die Schaltflächen"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'group-by'},
+    {n: 3, region: 'transport'},
+    {n: 4, region: 'user'},
+    {n: 5, region: 'project'},
+    {n: 6, region: 'api-key'},
+    {n: 7, region: 'auth-method'},
+    {n: 8, region: 'client'},
+    {n: 9, region: 'tool'},
+    {n: 10, region: 'buttons'},
+  ]}
+/>
+
+| # | Filter | Werte | Wirkung |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Zeitraum</span> | Voreinstellungen und <span class="ci-ui">Eigener Zeitraum</span> | Standardmässig <span class="ci-ui">24 Std.</span>. Siehe [Der Zeitraum](./api-analytics#the-time-range). |
+| 2 | <span class="ci-ui">Gruppieren nach</span> | <span class="ci-ui">Endpunkt / Tool</span> (standardmässig: das Tool), <span class="ci-ui">Transport</span>, <span class="ci-ui">Benutzer</span>, <span class="ci-ui">API-Schlüssel</span>, <span class="ci-ui">OAuth-Client</span>, <span class="ci-ui">Client-Bezeichnung (selbst angegeben)</span>, <span class="ci-ui">Aufrufer</span>, <span class="ci-ui">Projekt</span>, <span class="ci-ui">Statuscode</span>, <span class="ci-ui">Statusklasse</span>, <span class="ci-ui">Anmeldeverfahren</span> | Die Dimension der [Tabelle](#tools). |
+| 3 | <span class="ci-ui">Transport</span> | <span class="ci-ui">Alle Transporte</span>, <span class="ci-ui">HTTP</span>, <span class="ci-ui">stdio (lokal)</span> | Der entfernte Endpunkt oder lokale stdio-Server. |
+| 4 | <span class="ci-ui">Benutzer</span> | <span class="ci-ui">Alle Benutzer</span> oder ein Benutzer | |
+| 5 | <span class="ci-ui">Projekt</span> | <span class="ci-ui">Alle Projekte</span> oder eine Projekt-ID | Aufrufe, die dieses Projekt angegeben haben. |
+| 6 | <span class="ci-ui">API-Schlüssel</span> | <span class="ci-ui">Alle API-Schlüssel</span> oder ein Schlüssel | |
+| 7 | <span class="ci-ui">Anmeldeverfahren</span> | <span class="ci-ui">Alle Verfahren</span>, <span class="ci-ui">API-Schlüssel</span>, <span class="ci-ui">OAuth-Token</span>, <span class="ci-ui">Browsersitzung</span>, <span class="ci-ui">Lokal (stdio)</span>, <span class="ci-ui">Sonstige</span> | *Lokal (stdio)* sind die Aufrufe eines lokalen stdio-Servers, der als lokaler Benutzer ausgeführt wird. |
+| 8 | <span class="ci-ui">OAuth-Client-ID</span> | Text | Die genaue Client-ID eines OAuth-Clients (siehe [OAuth-Clients](../administration/oauth-clients)). |
+| 9 | <span class="ci-ui">MCP-Tool (genauer Name)</span> | Text, zum Beispiel `search_knowledge` | Nur dieses Tool. Die Seite [MCP-Tools](../mcp/tools) listet sie auf. |
+| 10 | <span class="ci-ui">Filter anwenden</span>, <span class="ci-ui">Filter zurücksetzen</span> | | Die Auswahllisten wirken sofort, die Textfelder mit <span class="ci-ui">Filter anwenden</span> oder der Eingabetaste. <span class="ci-ui">Filter zurücksetzen</span> stellt die Standardwerte wieder her. |
+
+## Sitzungen und der MCP-Endpunkt {#sessions-and-the-mcp-endpoint}
+
+<Screenshot
+  name="mcp-analytics/sessions"
+  alt="Aktive stdio-Sitzungen, aktive HTTP-Clients, Anfragen an den MCP-Endpunkt und P95 des MCP-Endpunkts"
+  marks={[
+    {n: 1, region: 'stdio'},
+    {n: 2, region: 'http'},
+    {n: 3, region: 'endpoint'},
+    {n: 4, region: 'endpoint-latency'},
+  ]}
+/>
+
+| # | Kennzahl | Zeigt |
+|---|---|---|
+| 1 | <span class="ci-ui">Aktive stdio-Sitzungen</span> | Lokale stdio-MCP-Server <span class="ci-ui">mit Aufrufen in den letzten 5 Minuten</span>. |
+| 2 | <span class="ci-ui">Aktive HTTP-Clients</span> | Eindeutige authentifizierte Aufrufer von `/mcp` mit erfolgreichen Anfragen in den letzten 5 Minuten. Der HTTP-Transport führt keine Sitzungen, daher werden hier Aufrufer gezählt, keine Verbindungen. |
+| 3 | <span class="ci-ui">Anfragen an den MCP-Endpunkt</span> | Alle HTTP-Anfragen an `/mcp` im Zeitraum (ein Tool-Aufruf kann mehrere Anfragen umfassen), mit <span class="ci-ui">… Authentifizierungsfehler · … durch Ratenbegrenzung</span>. |
+| 4 | <span class="ci-ui">P95 des MCP-Endpunkts</span> | Das 95. Perzentil der Antwortzeit des Endpunkts mit seiner <span class="ci-ui">Fehlerquote …</span>. |
+
+Die Kennzahlen 1 und 2 beschreiben unabhängig vom Zeitraum immer die letzten 5 Minuten. Die Kennzahlen 3 und 4 sind ausgeblendet, solange der Filter *MCP-Tool*
+gesetzt ist, da der Endpunkt die Tools nicht kennt. Die Endpunktanfragen findest du im Detail unter [API-Analyse](./api-analytics)
+mit dem Kanal <span class="ci-ui">MCP-Endpunkt (HTTP)</span>.
+
+## Kennzahlen {#key-figures}
+
+<Screenshot
+  name="mcp-analytics/totals"
+  alt="Die Kennzahlen der Tool-Aufrufe: Anfragen, Fehler, Latenz, durchschnittliche Antwortgrösse, abgewiesene Aufrufe, Zeitüberschreitungen und Abbrüche, eindeutige Aufrufer, geschätzte Tokens"
+  marks={[
+    {n: 1, region: 'requests'},
+    {n: 2, region: 'failures'},
+    {n: 3, region: 'latency'},
+    {n: 4, region: 'payload'},
+    {n: 5, region: 'rejected'},
+    {n: 6, region: 'timeouts'},
+    {n: 7, region: 'callers'},
+    {n: 8, region: 'tokens'},
+  ]}
+/>
+
+Die Kennzahlen 1 bis 7 entsprechen denen der [Anfrageanalyse](./api-analytics#key-figures), gezählt pro **Tool-Aufruf**: Ein Fehler ist ein
+Tool-Aufruf, der mit einem Fehler endete (zum Beispiel wegen eines Dokuments, das nicht existiert). Kennzahl 8:
+
+| # | Kennzahl | Zeigt |
+|---|---|---|
+| 8 | <span class="ci-ui">Geschätzte Tokens</span> | <span class="ci-ui">Zurückgegebene Zeichen / 4 (eine Schätzung)</span>: ungefähr die Textmenge, die die Tools an die Sprachmodelle der Clients zurückgegeben haben. Eine gängige Faustregel für englischen Text, keine Zählung durch einen Tokenizer. |
+
+Unter den Kennzahlen folgen dieselben [Diagramme](./api-analytics#charts) wie in der API-Analyse, pro Tool-Aufruf.
+
+## Tools {#tools}
+
+<Screenshot name="mcp-analytics/tools" alt="Die Tabelle Häufigste nach Endpunkt / Tool: jedes MCP-Tool mit Aufrufen, Rate, Fehlerquote, Latenzperzentilen, durchschnittlicher Antwortgrösse und geschätzten Tokens" />
+
+<span class="ci-ui">Häufigste nach …</span> listet die Gruppen von *Gruppieren nach* auf, standardmässig jedes Tool (`search_knowledge`, `find_entities`,
+`get_document` und so weiter). Die Spalten entsprechen denen der [Tabelle der API-Analyse](./api-analytics#the-table), mit
+<span class="ci-ui">Geschätzte Tokens</span> anstelle der abgewiesenen Anfragen. Bei *Gruppieren nach* <span class="ci-ui">Client-Bezeichnung
+(selbst angegeben)</span> steht in jeder Zeile <span class="ci-ui">selbst angegeben (nicht vertrauenswürdig)</span>.
+
+## Aufschlüsselungen {#breakdowns}
+
+<Screenshot
+  name="mcp-analytics/breakdowns"
+  alt="Die Tool-Aufrufe nach Transport, nach angemeldetem Client, nach Client-Bezeichnung, nach Benutzer und nach Projekt"
+  marks={[
+    {n: 1, region: 'transport'},
+    {n: 2, region: 'caller'},
+    {n: 3, region: 'client-label'},
+    {n: 4, region: 'user'},
+    {n: 5, region: 'project'},
+  ]}
+/>
+
+Fünf kleine Tabellen derselben Aufrufe, jeweils mit <span class="ci-ui">Anfragen</span>, <span class="ci-ui">Fehlerquote</span>,
+<span class="ci-ui">P95</span> und <span class="ci-ui">Tokens (geschätzt)</span>, fünf Zeilen pro Seite:
+
+1. <span class="ci-ui">Nach Transport</span>: `http` und `stdio`.
+2. <span class="ci-ui">Nach angemeldetem Client</span>: <span class="ci-ui">OAuth-Client oder API-Schlüssel (vom Server geprüft).</span>
+   In den Zeilen steht <span class="ci-ui">OAuth-Client …</span>, <span class="ci-ui">API-Schlüssel …</span> (der Name des Schlüssels) oder
+   <span class="ci-ui">Benutzer …</span>.
+3. <span class="ci-ui">Nach Client-Bezeichnung</span>: <span class="ci-ui">Der clientInfo-Name, den der MCP-Client über sich selbst meldet; er wird nicht geprüft.</span>,
+   gekennzeichnet mit <span class="ci-ui">selbst angegeben (nicht vertrauenswürdig)</span>. Im Screenshot haben sich zwei Clients
+   `coding-agent` und `docs-assistant` genannt. Jeder Client kann jeden beliebigen Namen senden, stütze daher niemals eine Entscheidung darauf; die Erfassung lässt sich
+   in den [Überwachungseinstellungen](../administration/monitoring) ausschalten.
+4. <span class="ci-ui">Nach Benutzer</span>.
+5. <span class="ci-ui">Nach Projekt</span>: die Projekte, die die Aufrufe angegeben haben; <span class="ci-ui">(keine)</span> für Aufrufe über alle
+   Projekte hinweg.
+
+## Meldungen {#messages}
+
+| Meldung | Ursache | Lösung |
+|---|---|---|
+| <span class="ci-msg">Die Analyse konnte nicht geladen werden.</span> | Die Datenbank konnte nicht gelesen werden. | <span class="ci-ui">Erneut versuchen</span>; prüfe das Serverprotokoll. |
+| <span class="ci-ui">Keine Anfragen in diesem Zeitraum.</span>, <span class="ci-ui">Keine Daten.</span> | Keine Tool-Aufrufe im Zeitraum oder mit diesen Filtern. | Wähle einen längeren Zeitraum oder <span class="ci-ui">Filter zurücksetzen</span>. Wenn die Aufrufe eines Clients nie erscheinen: Prüfe, ob er sich mit diesem Server verbindet (siehe [Einen Client verbinden](../mcp/connect-a-client)) und ob die Überwachung eingeschaltet ist. |
+| Viele <span class="ci-ui">Abgewiesen (429, 401/403)</span> | Ein Client mit einem falschen, abgelaufenen oder widerrufenen Schlüssel oder Token oder ein Client, der das Ratenlimit überschreitet (`ContextIndex:RateLimiting:ApiRequestsPerMinute`; standardmässig `ContextIndex:RemoteMcp:RequestsPerMinute`, 240 Anfragen pro Minute und API-Schlüssel, Benutzer oder Adresse). | Gib dem Client einen gültigen Schlüssel ([API-Zugriff](./api-access)) oder Token; erhöhe das Limit, wenn die Aufrufe berechtigt sind. |
+
+## Anwendungsfälle {#use-cases}
+
+- **Welche Tools verwenden die Agenten?** Die Standardansicht über <span class="ci-ui">7 Tage</span>: Häufige Aufrufe von `search_knowledge` mit
+  wenigen Aufrufen von `get_document` bedeuten oft, dass die Suchergebnisse die Frage bereits beantworten.
+- **Ein Client mit hohem Token-Verbrauch.** Sortiere die Tools nach <span class="ci-ui">Geschätzte Tokens</span> und filtere dann nach seinem API-Schlüssel: Grosse
+  `get_document`-Ergebnisse kann der Client mit `maxLines` begrenzen.
+- **Wer verwendet noch den lokalen Server?** <span class="ci-ui">Transport</span> <span class="ci-ui">stdio (lokal)</span> und
+  <span class="ci-ui">Aktive stdio-Sitzungen</span>.
+- **Fehler eines einzelnen Tools.** Gib das Tool unter <span class="ci-ui">MCP-Tool (genauer Name)</span> ein und gruppiere nach
+  <span class="ci-ui">Projekt</span>.
+
+## Verwandte Seiten {#related-pages}
+
+- [API-Analyse](./api-analytics): der gemeinsame Zeitraum, die Kennzahlen und Diagramme sowie die HTTP-Anfragen des MCP-Endpunkts.
+- [MCP](../mcp/) und [MCP-Tools](../mcp/tools).
+- [Remote MCP](../mcp/remote-mcp).
+- [Betriebsübersicht](./operations-dashboard).

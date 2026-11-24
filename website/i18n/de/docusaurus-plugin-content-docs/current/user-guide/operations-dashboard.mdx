@@ -1,0 +1,138 @@
+---
+title: Betriebsübersicht
+description: Projekte, Indexzustand, API- und MCP-Aktivität, Ressourcen, Dienstzustand, Indizierungsfehler, Warnungen und Speicher der Installation auf einer Seite – was jede Kachel, jeder Bereich und jeder Status bedeutet und wohin sie führen.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Die **Betriebsübersicht** gibt Administratoren einen Überblick: Sind die Projekte indiziert und aktuell, erreichen Clients ContextIndex,
+ist der Rechner ausgelastet, gibt es Fehler oder offene Warnungen und wie viel Speicherplatz wird belegt? Jeder Bereich verlinkt auf die Seite mit den
+Details.
+
+Öffne sie in der Seitenleiste unter **Überwachung → Betriebsübersicht** (Adresse `/operations`). Nur Administratoren sehen sie. Die Seite aktualisiert
+sich alle 30 Sekunden, solange der Browser-Tab sichtbar ist; <span class="ci-ui">Aktualisieren</span> liest die Daten sofort neu ein und
+<span class="ci-ui">Übersicht</span> führt zurück zur [Übersicht](./overview).
+
+## Die Seite {#the-page}
+
+<Screenshot
+  name="operations/page"
+  alt="Die Betriebsübersicht: Kacheln, Ressourcenauslastung, Indizierungsaktivität, API- und MCP-Verlauf, Dienstzustand, Indizierungsfehler, letzte Ereignisse und Speicher"
+  marks={[
+    {n: 1, region: 'kpis'},
+    {n: 2, region: 'resources'},
+    {n: 3, region: 'indexing'},
+    {n: 4, region: 'trends'},
+    {n: 5, region: 'health'},
+    {n: 6, region: 'errors'},
+    {n: 7, region: 'events'},
+    {n: 8, region: 'storage'},
+  ]}
+/>
+
+1. Die [Kacheln](#tiles).
+2. <span class="ci-ui">Ressourcenauslastung</span> (<span class="ci-ui">Letzte Stunde</span>): <span class="ci-ui">Host-CPU</span>,
+   <span class="ci-ui">ContextIndex-CPU</span> und <span class="ci-ui">Host-Arbeitsspeicher</span> in Prozent. <span class="ci-ui">Systemmonitor</span>
+   öffnet den [Systemmonitor](./system-monitor).
+3. <span class="ci-ui">Indizierungsaktivität</span> (<span class="ci-ui">Geänderte Dateien pro Lauf · letzte … Läufe · alle lesbaren Projekte</span>):
+   ein Balken pro Lauf für die letzten 24 Läufe, mit <span class="ci-ui">Geändert</span> (hinzugefügte, geänderte, gelöschte und umbenannte Dateien)
+   und <span class="ci-ui">Fehler</span> für Dateien mit Fehlern; ein laufender Lauf ist hervorgehoben. <span class="ci-ui">Indizierungsjobs</span> öffnet
+   [Indizierungsjobs](./indexing-jobs).
+4. <span class="ci-ui">API- und MCP-Verlauf</span> (<span class="ci-ui">Letzte 24 Stunden</span>): <span class="ci-ui">Anfragen pro
+   Stunde</span> der <span class="ci-ui">HTTP-API</span> und der <span class="ci-ui">MCP-Toolaufrufe</span> sowie deren
+   <span class="ci-ui">Fehler</span>. Die Schaltflächen öffnen [MCP-Analyse](./mcp-analytics) und [API-Analyse](./api-analytics).
+5. [Dienstzustand](#service-health).
+6. <span class="ci-ui">Indizierungsfehler</span>: die acht neuesten Fehler aller Läufe: <span class="ci-ui">Zeit</span>,
+   <span class="ci-ui">Projekt</span> (öffnet den Lauf) und <span class="ci-ui">Meldung</span> (die Datei oder die Indizierungsphase und der
+   Fehler). <span class="ci-ui">Keine Indizierungsfehler.</span> erscheint, wenn keine vorliegen. <span class="ci-ui">Indizierungsdiagnosen</span> öffnet
+   [Indizierungsjobs](./indexing-jobs).
+7. <span class="ci-ui">Letzte Ereignisse</span>: die fünf zuletzt aktualisierten Warnungen, die noch nicht behoben sind (Schweregrad, Titel, Zeitpunkt;
+   bestätigte Warnungen bleiben hier, bis sie behoben sind), danach die letzten sechs abgeschlossenen
+   Läufe: <span class="ci-ui">… · …</span> (Status und Projekt) mit <span class="ci-ui">… Dateien geändert · … Chunks eingebettet ·
+   …</span> (die Dauer). Jeder Lauf öffnet seine Details. <span class="ci-ui">Noch keine abgeschlossenen Läufe.</span> erscheint bei einer neuen Installation.
+8. <span class="ci-ui">Speicher</span>: <span class="ci-ui">Datenbankanbieter</span>, <span class="ci-ui">Grösse von Datenbank und
+   Index</span>, <span class="ci-ui">Modelle</span> (die Grösse des Modellordners), <span class="ci-ui">Frei auf dem Datenlaufwerk</span>
+   und <span class="ci-ui">Inhaltsgrösse</span> (der Text aller indizierten Dokumente, mit <span class="ci-ui">… von …
+   Chunks eingebettet</span>).
+
+Die Zeile unter dem Titel lautet <span class="ci-ui">Version … · Modus … · läuft seit … · aktualisiert …</span>: die ContextIndex-Version, der
+[Bereitstellungsmodus](../administration/deployment-modes) (Local oder Central), wie lange der Prozess bereits läuft und wann die
+Betriebsübersicht eingelesen wurde. Wenn die Erfassung in den [Überwachungseinstellungen](../administration/monitoring) ausgeschaltet ist, erscheint der Hinweis
+<span class="ci-ui">Die Überwachung ist deaktiviert</span> – <span class="ci-ui">Es werden keine neuen Messwerte erfasst. Aktiviere die Erfassung in den
+Überwachungseinstellungen.</span>
+
+## Kacheln {#tiles}
+
+<Screenshot
+  name="operations/kpis"
+  alt="Die sechs Kacheln: Projekte, Dokumente, Indexzustand, MCP-Aufrufe, API-Anfragen, CPU und RAM"
+  marks={[
+    {n: 1, region: 'projects'},
+    {n: 2, region: 'documents'},
+    {n: 3, region: 'index-health'},
+    {n: 4, region: 'mcp'},
+    {n: 5, region: 'api'},
+    {n: 6, region: 'cpu-ram'},
+  ]}
+/>
+
+| # | Kachel | Wert | Darunter | Öffnet |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Projekte</span> | Alle Projekte | <span class="ci-ui">… indiziert · … veraltet · … fehlerhaft</span> | [Projekte](./projects) |
+| 2 | <span class="ci-ui">Dokumente</span> | Indizierte Dokumente aller Projekte | <span class="ci-ui">… Entitäten · … Beziehungen</span> (des Wissensgraphen) | |
+| 3 | <span class="ci-ui">Indexzustand (24 Std.)</span> | <span class="ci-ui">… fehlgeschlagen</span> für Läufe in den letzten 24 Stunden | <span class="ci-ui">… Läufe · … Dateifehler · … ausstehende Embeddings</span> | [Indizierungsjobs](./indexing-jobs) |
+| 4 | <span class="ci-ui">MCP-Aufrufe (1 Std.)</span> | MCP-Toolaufrufe in der letzten Stunde | <span class="ci-ui">… in 24 Std. · … HTTP-Clients · … stdio-Sitzungen aktiv</span> | [MCP-Analyse](./mcp-analytics) |
+| 5 | <span class="ci-ui">API-Anfragen (1 Std.)</span> | HTTP-API-Anfragen in der letzten Stunde | <span class="ci-ui">… in 24 Std. · Fehlerquote …</span> | [API-Analyse](./api-analytics) |
+| 6 | <span class="ci-ui">CPU · RAM</span> | CPU- und Arbeitsspeicherauslastung des Rechners in Prozent | <span class="ci-ui">… von … Arbeitsspeicher belegt</span> | [Systemmonitor](./system-monitor) |
+
+Was die Projektzahlen bedeuten:
+
+| Zähler | Ein Projekt wird gezählt, wenn |
+|---|---|
+| indiziert | Es mindestens einmal erfolgreich indiziert wurde. |
+| veraltet | Es aktiviert ist, automatisch indiziert wird (nach Zeitplan oder durch Überwachung seiner Ordner, nicht *Manuell*) und sein letzter erfolgreicher Lauf länger zurückliegt als der Schwellenwert für einen veralteten Index in den [Überwachungseinstellungen](../administration/monitoring) (standardmässig 72 Stunden) – oder wenn es noch nie indiziert wurde und seine Erstellung länger zurückliegt als dieser Zeitraum. Ein manuell indiziertes Projekt gilt nie als veraltet. |
+| fehlerhaft | Sein letzter Lauf fehlgeschlagen ist. |
+
+*Ausstehende Embeddings* betreffen Chunks, die gespeichert sind, für die aber noch kein Embedding berechnet wurde: Die semantische Suche findet sie erst, wenn das Embedding
+berechnet ist. *Dateifehler* betreffen Dateien, die nicht indiziert werden konnten (siehe [Indizierungsjobs](./indexing-jobs)).
+
+## Dienstzustand {#service-health}
+
+<Screenshot name="operations/health" alt="Dienstzustand: Datenbank, Überwachung, Indizierungsläufe, Index-Aktualität, Embedding-Rückstand und offene Warnungen, jeweils mit ihrem Status" />
+
+| Zeile | Status | Detail | Öffnet |
+|---|---|---|---|
+| <span class="ci-ui">Datenbank</span> | <span class="ci-ui">Erreichbar</span> | Der Anbieter (SQLite oder PostgreSQL) | [Datenbank](../administration/database) |
+| <span class="ci-ui">Überwachung</span> | <span class="ci-ui">Aktiviert</span> oder <span class="ci-ui">Deaktiviert</span> | <span class="ci-ui">Ressourcen: …</span> – <span class="ci-ui">innerhalb der Schwellen</span>, <span class="ci-ui">Schwelle überschritten</span> (Warnung) oder <span class="ci-ui">noch kein Messwert</span> | [Überwachungseinstellungen](../administration/monitoring) |
+| <span class="ci-ui">Indizierungsläufe</span> | <span class="ci-ui">Fehlerfrei</span> oder <span class="ci-ui">… fehlerhaft</span> (Projekte, deren letzter Lauf fehlgeschlagen ist) | <span class="ci-ui">… laufen · … eingereiht</span> | [Indizierungsjobs](./indexing-jobs) |
+| <span class="ci-ui">Index-Aktualität</span> | <span class="ci-ui">Aktuell</span> oder <span class="ci-ui">… veraltet</span> | <span class="ci-ui">Letzte erfolgreiche Indizierung …</span> | [Projekte](./projects) |
+| <span class="ci-ui">Embedding-Rückstand</span> | <span class="ci-ui">Leer</span> oder <span class="ci-ui">… Chunks</span> | <span class="ci-ui">… von … Chunks eingebettet</span> | [Modell-Leistung](./model-performance) |
+| <span class="ci-ui">Offene Warnungen</span> | <span class="ci-ui">Keine offen</span> oder <span class="ci-ui">… offen</span>: noch nicht behobene Warnungen, unabhängig davon, ob sie bestätigt wurden (rot, wenn eine kritisch ist) | <span class="ci-ui">… kritisch · … Warnungen</span> | |
+
+*Schwelle überschritten* bedeutet, dass der aktuelle Messwert einen der Warnschwellenwerte der Überwachungseinstellungen erreicht oder überschreitet (CPU,
+Arbeitsspeicher, freier Speicherplatz sowie die Schwellenwerte für Temperatur und GPU-Speicher, sofern diese festgelegt sind). Derselbe Status bestimmt die Farbe des CPU-Werts in
+der oberen Leiste.
+
+## Meldungen {#messages}
+
+| Meldung | Ursache | Lösung |
+|---|---|---|
+| <span class="ci-msg">Die Betriebsübersicht konnte nicht geladen werden.</span> | Die Datenbank konnte nicht gelesen werden. | <span class="ci-ui">Erneut versuchen</span>; prüfe das Serverprotokoll und die [Diagnose](../administration/diagnostics). Wenn eine automatische Aktualisierung fehlschlägt, bleibt die letzte Betriebsübersicht erhalten, und nach 30 Sekunden erfolgt ein neuer Versuch. |
+| <span class="ci-ui">Noch keine Messwerte in diesem Zeitraum.</span> | Keine Ressourcenmesswerte in der letzten Stunde (die Überwachung wurde gerade erst gestartet oder ist ausgeschaltet). | Warte eine Minute; prüfe, ob die Überwachung aktiviert ist. |
+| <span class="ci-ui">Keine Anfragen in diesem Zeitraum.</span> | Keine API-Anfragen oder MCP-Aufrufe in den letzten 24 Stunden. | Erwartet, solange sich kein Client verbindet: siehe [Einen Client verbinden](../mcp/connect-a-client). |
+
+## Anwendungsfälle {#use-cases}
+
+- **Die morgendliche Prüfung.** *Indexzustand* bei <span class="ci-ui">0 fehlgeschlagen</span>, *Index-Aktualität* <span class="ci-ui">Aktuell</span>,
+  *Offene Warnungen* <span class="ci-ui">Keine offen</span>: nichts zu tun.
+- **Ein Projekt ist fehlerhaft.** Klicke auf *Projekte* oder die Zeile *Indizierungsläufe*, öffne den fehlgeschlagenen Lauf und lies seine Diagnosen (siehe
+  [Indizierungsprobleme](../troubleshooting/indexing-problems)).
+- **Die Suche findet neue Dokumente nicht.** Ein *Embedding-Rückstand*, der nicht leer ist: Die Embeddings werden noch berechnet; verfolge den Fortschritt unter [Modell-Leistung](./model-performance).
+- **Agenten melden, dass ContextIndex langsam ist.** Vergleiche *API- und MCP-Verlauf* mit *Ressourcenauslastung* und öffne anschliessend [MCP-Analyse](./mcp-analytics).
+- **Speicherplatz.** *Frei auf dem Datenlaufwerk* und *Grösse von Datenbank und Index*: siehe [Das Datenverzeichnis](../administration/data-directory).
+
+## Verwandte Seiten {#related-pages}
+
+- [Systemmonitor](./system-monitor), [API-Analyse](./api-analytics), [MCP-Analyse](./mcp-analytics).
+- [Indizierungsjobs](./indexing-jobs).
+- [Benachrichtigungen](../administration/notifications) und [Überwachungseinstellungen](../administration/monitoring).

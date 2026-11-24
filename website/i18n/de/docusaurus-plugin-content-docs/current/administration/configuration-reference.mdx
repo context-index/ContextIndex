@@ -1,0 +1,501 @@
+---
+title: Konfigurationsreferenz
+description: Jeder Konfigurationsschlüssel von ContextIndex (appsettings.json und Umgebungsvariablen ContextIndex__…) mit Typ, Standardwert, zulässigen Werten und Wirkung.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+Diese Seite listet **jeden Konfigurationsschlüssel** von ContextIndex auf: die Servereinstellungen, die ein Betreiber vor dem Serverstart
+in `appsettings.json`, in Umgebungsvariablen oder auf der Befehlszeile festlegt. Diese Einstellungen bestimmen die Vorgaben der Bereitstellung
+(wo die Daten liegen, welche Datenbank verwendet wird, was heruntergeladen werden darf, was zugänglich gemacht wird). Alles, was ein
+Administrator in der laufenden Anwendung ändert, etwa die Standardeinstellungen für die Indizierung, die Überwachungsschwellenwerte oder die
+Benachrichtigungskanäle, wird hingegen in der Datenbank gespeichert und auf der jeweiligen Seite dokumentiert
+(zum Beispiel [Einstellungen](./settings)).
+
+## Wie die Konfiguration eingelesen wird {#how-configuration-is-read}
+
+Der **Webserver** verwendet die Standardquellen von ASP.NET Core; spätere Quellen überschreiben frühere:
+
+1. `appsettings.json` im Programmverzeichnis, danach `appsettings.<Environment>.json` (`ASPNETCORE_ENVIRONMENT`, standardmässig
+   `Production`);
+2. Benutzergeheimnisse (nur in der Umgebung `Development`);
+3. Umgebungsvariablen;
+4. Befehlszeilenargumente (`--ContextIndex:DeploymentMode=Central`).
+
+Das **Befehlszeilentool** (`contextindex index`, `search`, `mcp`, …) liest **nur Umgebungsvariablen** (und `--data <folder>`), keine
+`appsettings.json`. Einstellungen, die CLI und MCP-Server mit dem Webserver teilen müssen, vor allem das Datenverzeichnis und die
+Datenbank, gehören daher in Umgebungsvariablen.
+
+| Form | Beispiel |
+|---|---|
+| `appsettings.json` | `{ "ContextIndex": { "Database": { "Provider": "PostgreSql" } } }` |
+| Umgebungsvariable | `ContextIndex__Database__Provider=PostgreSql` (zwei Unterstriche für jedes `:`; unter Linux unterscheidet der Name nur in der Shell zwischen Gross- und Kleinschreibung, bei Werten für Schalter und Auswahloptionen spielt die Gross- und Kleinschreibung keine Rolle) |
+| Eine Liste | `ContextIndex__AllowedSourceRoots__0=/srv/repos`, `ContextIndex__AllowedSourceRoots__1=/srv/docs` |
+| Eine Liste von Objekten (`…:n:…` weiter unten) | `ContextIndex__Plugins__Signing__TrustedPublisherKeys__0__Name=ContextIndex` |
+| Befehlszeile | `--ContextIndex:Monitoring:Enabled=false` |
+
+Die Konfiguration wird beim Start eines Prozesses eingelesen: **Starte** nach einer Änderung den Webserver (und die von deinen KI-Clients
+gestarteten MCP-Server) **neu**, damit sie wirksam wird. Führe die CLI unter Windows mit demselben Konto wie den Dienst aus:
+Der Schlüsselbund ist mit DPAPI für dieses Konto geschützt.
+
+So liest du die Tabellen: *boolesch* bedeutet `true` oder `false`; *Zeitspanne* bedeutet `hh:mm:ss` oder `d.hh:mm:ss` (`1.00:00:00`
+ist ein Tag); *(keiner)* bedeutet, dass der Schlüssel nicht gesetzt ist; die Spalte Wirkung beschreibt, was dann gilt; *(leer)* ist ein
+leerer Text. Schlüssel mit Geheimnissen (Verbindungszeichenfolgen, Passwörter, Client-Geheimnisse) gehören in Umgebungsvariablen oder
+einen Geheimnisspeicher, niemals in eine Datei unter Versionskontrolle.
+
+:::info[Was die mitgelieferte appsettings.json festlegt]
+
+Die `appsettings.json` der Version setzt einige Schlüssel ausdrücklich auf die Werte der Tabellen (`DeploymentMode`, `RemoteMcp`, die
+Standardwerte von `Oidc`, `Plugins:Enabled`) sowie die Unterstützungslinks des Projekts (`Support:BuyMeACoffee`, `Support:Stripe`, `Support:GitHubSponsors`; `Support:PayPal` leer,
+`Support:PayPalQrCode=true`). Überschreibe
+diese mit Umgebungsvariablen, statt die Datei zu bearbeiten, damit ein Upgrade deine Werte nicht überschreibt.
+
+:::
+
+## Allgemein {#general}
+
+Der Modus der Installation, ihre Adresse und der Speicherort ihrer Daten.
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:DataDirectory` | Text | (keiner) | Ordner für SQLite-Datenbanken, Modelle, Schlüssel, Plugins, Git-Spiegel und Sicherungen ([Das Datenverzeichnis](./data-directory)). Nicht gesetzt: `CONTEXTINDEX_DATA`, sonst `%LOCALAPPDATA%\ContextIndex` (Windows), `~/Library/Application Support/ContextIndex` (macOS), `$XDG_DATA_HOME/contextindex` oder `~/.local/share/contextindex` (Linux). Umgebungsvariablen im Wert werden aufgelöst. Der Standardpfad gehört zum Konto, unter dem der Prozess läuft: Lege ihn für einen Windows- oder systemd-Dienst ausdrücklich fest ([Als Dienst ausführen](./running-as-a-service#data-directory-of-a-service)). |
+| `ContextIndex:DeploymentMode` | einer von `Local`, `Central` | Local | `Local`: ein Rechner; ohne konfigurierte URLs lauscht der Server nur auf `http://127.0.0.1:5184`, und `AllowedHosts` wird auf `localhost;127.0.0.1;[::1]` eingeschränkt. `Central`: ein Teamserver hinter TLS (sichere Cookies, HSTS, weitergeleitete Header, Quellordner nur unter `AllowedSourceRoots`). Siehe [Local- und Central-Modus](./deployment-modes). |
+| `ContextIndex:PublicBaseUrl` | Text | (keiner) | Die externe Adresse eines zentralen Servers, zum Beispiel `https://contextindex.example.org`. Legt den OAuth-Aussteller und die MCP-Ressource (`<PublicBaseUrl>/mcp`) fest und dient als Standard für Links in Benachrichtigungen; ohne diese Einstellung wird der Host der Anfrage verwendet. |
+| `ContextIndex:AllowInsecureHttp` | boolesch | `false` | Nur im Central-Modus: unverschlüsseltes HTTP zulassen. Verwende dies nur hinter einem Proxy, der TLS terminiert. |
+| `ContextIndex:Api:AllowInfrastructureWithApiKeys` | boolesch | `false` | Erlaubt API-Schlüsseln mit dem Scope `admin`, die Datenbank-Infrastruktur zu ändern: Datenbankverbindungen (anlegen, ändern, löschen, testen), die Verwaltungsdatenbank (testen, auswählen), die Standarddatenbank neuer Projekte und Projektdatenbanken (umziehen, zurückwechseln, entfernen). Aus: Nur Browser-Sitzungen von Administratoren und die CLI im lokalen Modus auf dem Server ändern sie; Lesen ist nicht betroffen. Eine Änderung wird beim Start auditiert (`settings.infrastructure-api-keys-changed`). |
+| `ContextIndex:AllowedSourceRoots` | Liste von Texten | (keiner) | Ordner, unter denen Quellordner registriert werden dürfen. Leer: Der Local-Modus akzeptiert jeden lokalen festen Pfad, der Central-Modus keinen. UNC-Pfade nur unter einem ausdrücklich angegebenen UNC-Stammordner; das Datenverzeichnis wird immer abgelehnt. |
+
+## Datenbank {#database}
+
+Die Verwaltungsdatenbank und ihre Schema-Upgrades ([Datenbank](./database), [Upgrade](../installation/upgrading)).
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Database:Provider` | einer von `Sqlite`, `PostgreSql` | Sqlite | Die Verwaltungsdatenbank. Wenn gesetzt, überschreibt diese Einstellung die Auswahl bei der Ersteinrichtung und unter [Datenbank](./database). |
+| `ContextIndex:Database:ConnectionString` | Text | (keiner) | PostgreSQL: erforderlich. SQLite: eine ausdrückliche Verbindungszeichenfolge anstelle von `<data>/contextindex.db`. Bewahre sie in einer Umgebungsvariablen oder einem Geheimnisspeicher auf. |
+| `ContextIndex:Database:Migrations:AutomaticUpgrade` | einer von `Safe`, `Always`, `Never` | Safe | Was der Webserver mit einem älteren Schema tun darf. `Safe`: erstellt neue Datenbanken, aktualisiert eine bestehende SQLite-Datenbank nach einer überprüften Sicherung und lehnt eine bestehende PostgreSQL-Datenbank ab, bis `contextindex migrate --confirm-backup` ausgeführt wurde. `Always`: aktualisiert auch PostgreSQL (du gewährleistest die Sicherungen). `Never`: Nur `contextindex migrate` ändert das Schema. |
+| `ContextIndex:Database:Migrations:BackupDirectory` | Text | (keiner) | Ordner für Sicherungen vor einem Upgrade und für manuelle Sicherungen. Nicht gesetzt: `<data>/backups`. |
+| `ContextIndex:Database:Migrations:LockTimeoutSeconds` | Ganzzahl | 120 | Wie lange ein Prozess auf einen anderen wartet, der gerade das Schema aktualisiert (1–3600). |
+
+## Projektdatenbanken {#storage}
+
+Jedes Projekt hat seine eigene Datenbank: eine SQLite-Datei oder eine PostgreSQL-Datenbank auf dem Server aus [Datenbankverbindungen](./database-connections).
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Storage:AllowSharedStorage` | boolesch | `false` | Erlaubt neue Projekte in den gemeinsamen Wissenstabellen der Verwaltungsdatenbank (Kompatibilitätsmodus für Server, die keine weiteren Datenbanken erstellen können). Bestehende Projekte in diesen gemeinsamen Tabellen funktionieren unabhängig davon. |
+| `ContextIndex:Storage:SqliteDirectory` | Text | (keiner) | Ordner für die SQLite-Projektdatenbanken. Nicht gesetzt: `<data>/projects`. |
+| `ContextIndex:Storage:MaxOpenDatabases` | Ganzzahl | 64 | Gleichzeitig geöffnete Projektdatenbanken; die am längsten nicht verwendeten werden zuerst geschlossen. |
+| `ContextIndex:Storage:IdleCloseMinutes` | Ganzzahl | 10 | Eine Projektdatenbank, die so lange nicht verwendet wurde, wird geschlossen (Verbindungen, Caches und Vektoren werden freigegeben). |
+| `ContextIndex:Storage:ConnectorCheckIntervalMinutes` | Ganzzahl | 60 | Wie oft die gespeicherte PostgreSQL-Verbindung aus [Datenbankverbindungen](./database-connections) geprüft wird; Administratoren werden benachrichtigt, wenn sie keine Projektdatenbanken mehr erstellen kann. Mindestens 5; `0` schaltet die wiederkehrende Prüfung aus. |
+| `ContextIndex:Storage:VectorCacheIdleMinutes` | Ganzzahl | 15 | Die Vektoren eines SQLite-Projekts werden nach dessen erster semantischer Suche (oder nach dem Aufwärmen beim Start, `ContextIndex:Search:WarmUp`) im Arbeitsspeicher gehalten und nach so vielen Minuten ohne semantische Suche verworfen (bei Speicherknappheit nach einer Minute). `0`: bleiben erhalten, solange die Datenbank geöffnet ist. |
+| `ContextIndex:Storage:LargeSqliteProjectChunks` | Ganzzahl | 50000 | Ein SQLite-Projekt mit mindestens so vielen Chunks gilt als „gross“: PostgreSQL mit pgvector wird empfohlen. `0`: aus. |
+| `ContextIndex:Storage:LargeSqliteProjectSizeMb` | Ganzzahl | 1024 | Eine SQLite-Projektdatenbank mit mindestens dieser Grösse in MB gilt als „gross“. `0`: aus. |
+| `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` | Ganzzahl | 5 | Verbindungen im Pool pro PostgreSQL-Projektdatenbank (eine hybride Suche verwendet drei). Inaktive Verbindungen werden nach 15 Sekunden geschlossen. |
+| `ContextIndex:Storage:PostgresMaxOpenDatabases` | Ganzzahl | 14 | Gleichzeitig verbundene PostgreSQL-Projektdatenbanken. Zusammen mit der Poolgrösse begrenzt dieser Wert die Serververbindungen: höchstens dieser Wert × (Poolgrösse + 1) pro Prozess (14 × 6 = 84). Halte die Summe aller Prozesse unter `max_connections` des Servers. |
+| `ContextIndex:Storage:FederatedQueryConcurrency` | Ganzzahl | 32 | Projektdatenbanken, die von einer projektübergreifenden Suche parallel abgefragt werden. |
+| `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | Ganzzahl | 30 | Zeitlimit für eine einzelne Projektdatenbank innerhalb einer projektübergreifenden Suche; langsamere Projekte werden als Teilausfälle gemeldet. |
+| `ContextIndex:Storage:CatalogRefreshSeconds` | Ganzzahl | 15 | Wie lange die Zuordnung von Projekten zu Datenbanken zwischengespeichert wird (Änderungen dieses Prozesses gelten sofort). |
+
+## Anmeldung, Sitzungen, Proxys und Ratenbegrenzungen {#security}
+
+Direkt vom Webserver eingelesen.
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:RateLimiting:ApiRequestsPerMinute` | Ganzzahl | `ContextIndex:RemoteMcp:RequestsPerMinute` | Token-Bucket für HTTP-API und MCP pro API-Schlüssel, Benutzer oder Clientadresse: Token pro Minute. Weitere Anfragen erhalten `429`. |
+| `ContextIndex:RateLimiting:ApiBurst` | Ganzzahl | `ApiRequestsPerMinute` (240) | Grösse dieses Buckets: gleichzeitig zulässige Anfragen. Standardmässig fasst er eine ganze Minute; ein ausdrücklich gesetzter Wert hat Vorrang. |
+| `ContextIndex:RateLimiting:ApiQueueLimit` | Ganzzahl | 20 | Anfragen, die auf ein Token warten, bevor `429` zurückgegeben wird. |
+| `ContextIndex:RateLimiting:AuthPermitLimit` | Ganzzahl | 10 | POST-Anfragen pro Clientadresse innerhalb von `AuthWindow` für die Formulare zur Anmeldung, Einrichtung (Einrichtungs-Token), Verwendung eines Wiederherstellungscodes, *Passwort vergessen?* und zum Zurücksetzen; ausserdem für den zweiten Anmeldeschritt, Anmeldelinks und die anonymen Passkey-Endpunkte. |
+| `ContextIndex:RateLimiting:AuthWindow` | Zeitspanne | 00:05:00 | Das Zeitfenster von `AuthPermitLimit` (`hh:mm:ss`). |
+| `ContextIndex:RateLimiting:InteractiveConcurrency` | Ganzzahl | 4 | Suchen, Auswirkungsanalysen und Berichte, die ein Benutzer gleichzeitig in der Weboberfläche ausführen darf. |
+| `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` | Ganzzahl | 30 | Anfragen pro Minute und Benutzer an `/api/v1/admin/plugins` (Dateien freigeben und erneut scannen). |
+| `ContextIndex:TrustedProxies` | Liste von IP-Adressen | (keiner) | Central-Modus: Proxy-Adressen, deren `X-Forwarded-*`-Headern vertraut wird. Ein Eintrag, der keine IP-Adresse ist, verhindert den Start. |
+| `ContextIndex:TrustedNetworks` | Liste von CIDR-Netzwerken | (keiner) | Central-Modus: Proxy-Netzwerke in CIDR-Notation (zum Beispiel `10.0.0.0/8`), deren `X-Forwarded-*`-Headern vertraut wird. Ein ungültiger Eintrag verhindert den Start. |
+| `ContextIndex:Setup:TokenLifetime` | Zeitspanne | 00:30:00 | Wie lange ein [Einrichtungs-Token](./password-recovery#the-setup-token) für die Ersteinrichtung gültig ist (1 Minute bis 24 Stunden; bei anderen Werten werden 30 Minuten verwendet). Das Token ist immer erforderlich; es gibt keinen Schalter zum Deaktivieren. |
+| `ContextIndex:Passkeys:ServerDomain` | Text | (keiner) | Die Relying-Party-ID von [Passkeys](./sign-in-methods#passkeys-behind-a-reverse-proxy): der Hostname, an den sie gebunden sind (zum Beispiel `contextindex.example.com` oder eine übergeordnete Domain wie `example.com`). Muss der Host der Seite oder eine übergeordnete Domain davon sein, niemals eine IP-Adresse. Nicht gesetzt: der Host von `PublicBaseUrl`, sonst der Host der Anfrage. Eine spätere Änderung macht registrierte Passkeys unbrauchbar. |
+| `ContextIndex:Passkeys:Origins` | Liste von Texten | (keiner) | Origins, von denen eine Passkey-Antwort stammen darf (zum Beispiel `https://contextindex.example.com`). Nicht gesetzt: die Origin von `PublicBaseUrl`, sonst die Origin der Anfrage. Liste jede Origin auf, wenn eine Installation mehrere Hostnamen hat. |
+| `ContextIndex:Security:SessionRevalidationInterval` | Zeitspanne | 00:01:00 | Wie oft Anmelde-Cookies und offene Browsersitzungen erneut mit der Benutzerdatenbank abgeglichen werden (Sicherheitsstempel, aktiviert, Rolle). Null oder kleiner: der Standardwert. |
+
+## Single Sign-on (OpenID Connect) {#oidc}
+
+Externe Anmeldung beim Identitätsanbieter des Unternehmens ([Single Sign-on](./single-sign-on)).
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Oidc:Enabled` | boolesch | `false` | Externe Anmeldung mit OpenID Connect. Siehe [Single Sign-on](./single-sign-on). |
+| `ContextIndex:Oidc:DisplayName` | Text | `Company sign-in` | Text der Anmeldeschaltfläche. |
+| `ContextIndex:Oidc:Authority` | Text | (keiner) | Der Identitätsanbieter (Aussteller-URL). HTTPS ist erforderlich. |
+| `ContextIndex:Oidc:ClientId` | Text | (keiner) | Der beim Anbieter registrierte Client (Weiterleitungs-URI `https://<host>/signin-oidc`). |
+| `ContextIndex:Oidc:ClientSecret` | Text | (keiner) | Sein Geheimnis. Bewahre es in einer Umgebungsvariablen oder einem Geheimnisspeicher auf. |
+| `ContextIndex:Oidc:Scopes` | Liste von Texten | `openid`, `profile`, `email` | Angeforderte Scopes. |
+| `ContextIndex:Oidc:GroupsClaim` | Text | `groups` | Der Claim, der die Gruppen des Benutzers enthält (ID-Token und userinfo). |
+| `ContextIndex:Oidc:AdministratorGroups` | Liste von Texten | (keiner) | Mitglieder dieser Gruppen werden zu Administratoren (bei jeder Anmeldung). |
+| `ContextIndex:Oidc:MaintainerGroups` | Liste von Texten | (keiner) | Mitglieder dieser Gruppen werden zu Maintainern. Nur Maintainer und Administratoren verwalten Projekte: Die Rolle begrenzt jede Freigabe, auch eine *Verwalten*-Freigabe an eine Gruppe ([Benutzer & Zugriff](./users-and-access#the-role-caps-every-grant)). |
+| `ContextIndex:Oidc:AutoProvisionUsers` | boolesch | `true` | Erstellt bei der ersten externen Anmeldung einen lokalen Benutzer (als Leser, sofern keine Gruppe einer anderen Rolle zugeordnet ist). Aus: Nur Benutzer, die für das Subject des Anbieters bereits existieren, können sich anmelden. |
+| `ContextIndex:Oidc:MaxSessionLifetime` | Zeitspanne | 1.00:00:00 | Absolute Lebensdauer einer Sitzung, die mit einer externen Anmeldung begonnen hat (`d.hh:mm:ss`); danach meldet sich der Benutzer erneut beim Anbieter an, damit entfernte Gruppen und deaktivierte Konten wirksam werden. Null oder kleiner: der Standardwert. |
+
+## Remote-MCP und OAuth {#mcp-and-oauth}
+
+Der HTTP-MCP-Endpunkt und der eingebettete Autorisierungsserver für MCP-Clients ([OAuth-Clients](./oauth-clients)).
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:RemoteMcp:Enabled` | boolesch | `true` | Der authentifizierte Streamable-HTTP-MCP-Endpunkt unter `/mcp`. |
+| `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` | boolesch | `false` | Anonyme Registrierung öffentlicher MCP-OAuth-Clients nach RFC 7591 unter `/connect/register` (nur Loopback- oder HTTPS-Weiterleitungs-URIs). Aus: Administratoren registrieren Clients unter [OAuth-Clients](./oauth-clients). |
+| `ContextIndex:RemoteMcp:RequestsPerMinute` | Ganzzahl | 240 | Anfragen pro Minute pro API-Schlüssel, Benutzer oder Clientadresse für HTTP-API und MCP (der Standardwert von `RateLimiting:ApiRequestsPerMinute`). |
+| `ContextIndex:OAuth:Enabled` | boolesch | `true` | Der eingebettete OAuth-2.1-Autorisierungsserver (`/connect/*`) und OAuth-Bearer-Token auf `/mcp` und der Lese-API. |
+| `ContextIndex:OAuth:AccessTokenLifetimeMinutes` | Ganzzahl | 60 | Lebensdauer eines Zugriffstokens (5–1440). |
+| `ContextIndex:OAuth:RefreshTokenLifetimeDays` | Ganzzahl | 14 | Lebensdauer eines Aktualisierungstokens (1–365); Aktualisierungstoken werden bei Verwendung rotiert. |
+| `ContextIndex:OAuth:SigningCertificatePath` | Text | (keiner) | Ein PKCS#12-Zertifikat für Token-Signaturen. Nicht gesetzt: Ein RSA-Schlüssel wird einmalig in `<data>/keys` erzeugt (mit Data Protection verschlüsselt). |
+| `ContextIndex:OAuth:SigningCertificatePassword` | Text | (keiner) | Sein Passwort. |
+| `ContextIndex:OAuth:EncryptionCertificatePath` | Text | (keiner) | Ein PKCS#12-Zertifikat, das Zugriffstoken verschlüsselt (dieselbe Ersatzlösung wie beim Signaturschlüssel). |
+| `ContextIndex:OAuth:EncryptionCertificatePassword` | Text | (keiner) | Sein Passwort. |
+
+## Data Protection und Git {#data-protection-and-git}
+
+Der Schlüsselbund, der gespeicherte Geheimnisse verschlüsselt, und entfernte Git-Spiegel.
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Git:AllowedRemoteHosts` | Liste von Texten | (keiner) | Hostnamen, von denen entfernte Git-Spiegel geklont werden dürfen. Leer: jeder Host (nur Administratoren). |
+| `ContextIndex:Git:SshCommand` | Text | (keiner) | `GIT_SSH_COMMAND` für entfernte Spiegel. Nicht gesetzt: `ssh -o BatchMode=yes -o IdentityAgent=none` (keine Agent-Weiterleitung des Dienstkontos). Beispiel: `ssh -i /keys/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes`. |
+| `ContextIndex:DataProtection:CertificatePath` | Text | (keiner) | Ein PFX-Zertifikat, das den Data-Protection-Schlüsselbund im Ruhezustand verschlüsselt (unter Linux und macOS empfohlen; Windows verwendet DPAPI). |
+| `ContextIndex:DataProtection:CertificatePassword` | Text | (keiner) | Sein Passwort. |
+
+## Suche {#search}
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Search:WarmUp` | einer von `Auto`, `Keyword`, `Off` | Auto | Was der Webhost und der stdio-MCP-Server (`contextindex mcp`, den Coding-Agents mit jeder Sitzung starten) nach ihrem Start im Hintergrund vorbereiten, damit die erste Suche nach einem Start nicht langsam ist. `Auto`: eine Stichwortsuche über die aktivierten Projekte (ihre Datenbanken, Volltextindizes, Abfragen und kompilierten Code) sowie die von diesen Projekten verwendeten lokalen ONNX-Embedding-Modelle mit ihren Vektoren (SQLite: der Vektorcache im Arbeitsspeicher; PostgreSQL: die pgvector-Indexseiten), wobei ein Modell und seine Vektoren gleichzeitig geladen werden. Ein Modell wird nur auf einem Rechner mit mindestens 4 GB Arbeitsspeicher geladen, auf dem über die doppelte Grösse der Modelldateien hinaus 1 GB frei bleibt; seine Vektoren nur, wenn auch darüber hinaus noch so viel frei bleibt. Andernfalls wird nur der Stichwortteil ausgeführt. Modelle von Embedding-Servern (Ollama, OpenAI-kompatibel) werden nie aufgerufen, und es wird nichts heruntergeladen. `Keyword`: nur der Stichwortteil, niemals Modelle oder Vektoren (für Rechner mit wenig Arbeitsspeicher). `Off`: kein Aufwärmen. Der Start und Anfragen warten nie darauf; es endet nach 3 Minuten, und eine Suche, die etwas noch im Ladevorgang Befindliches benötigt, nutzt denselben Ladevorgang mit. Der Vektorcache wird nach `Storage:VectorCacheIdleMinutes` wieder verworfen. |
+
+## Embedding-Modelle {#embeddings}
+
+Downloads und Hardware der Embedding-Modelle ([Modelle & Embeddings](../user-guide/models-and-embeddings)).
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Models:DownloadBaseUrl` | Text | (keiner) | Ein mit Hugging Face kompatibler Spiegel für den Embedding-Modellkatalog (`{base}/{organization}/{repository}/resolve/{revision}/{file}`), zum Beispiel ein interner Artefakt-Proxy. Dateien werden in jedem Fall mit SHA-256 geprüft. |
+| `ContextIndex:Models:ModelSupportUrl` | text | (none) | Wohin der Link „Unterstützung für dieses Modell anfragen“ eines inkompatiblen Hugging-Face-Embedding-Modells mit einer vorausgefüllten Anfrage führt. Standard: ein neues Issue im GitHub-Repository von ContextIndex. |
+| `ContextIndex:Embeddings:Acceleration` | einer von `Auto`, `Cpu`, `DirectML` | Auto | Standard und Grenze der Bereitstellung für den integrierten ONNX-Embedding-Anbieter; Administratoren wählen die Hardware pro Modell unter [Modelle & Embeddings → Hardware](../user-guide/models-and-embeddings#hardware) (in der Datenbank gespeichert). `Auto`: *Automatisch* nutzt eine dedizierte GPU für jedes fp32-, fp16- und 4-Bit-Modell und die CPU für int8-Modelle (ein Profil, dessen Vektoren auf einem anderen Gerät erzeugt wurden, behält dieses Gerät). `Cpu`: nur die CPU, unabhängig von der Auswahl in der Benutzeroberfläche (die GPU-Optionen sind dort deaktiviert). `DirectML`: *Automatisch* verwendet für jedes Modell die GPU (auf einem Mac mit Apple Silicon das CoreML-Gerät). Fällt immer auf die CPU zurück. |
+| `ContextIndex:Embeddings:DirectMlFeed` | Text | (keiner) | NuGet-v3-Feed (Dienstindex-URL), von dem das DirectML-Redistributable heruntergeladen wird, wenn das Windows-eigene DirectML für GPU-Embeddings zu alt ist (Windows 10): leer für `https://api.nuget.org/v3/index.json`, die URL eines internen Spiegels oder `off`, um keinen Download anzubieten (die Registerkarte Hardware zeigt dann an, dass GPU-Embeddings Windows 11 benötigen). Das Paket muss mit dem SHA-512-Wert aus dem Katalog des Feeds übereinstimmen. Siehe [DirectML unter Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10). |
+| `ContextIndex:Embeddings:DeviceId` | Ganzzahl | (keiner) | DirectML-Adapterindex (DXGI-Reihenfolge, `0` = der Adapter des Hauptbildschirms), den *Automatisch* verwendet; leer: die dedizierte GPU mit dem meisten Grafikspeicher. Eine in der Benutzeroberfläche gewählte GPU hat Vorrang. |
+| `ContextIndex:Embeddings:Npu:Enabled` | boolesch | `true` | Die NPU-Unterstützung lokaler Embedding-Modelle: `false` bietet keine NPU an. Ob ein Modell die NPU nutzt, legt die Option *NPU verwenden* der Ressourcenlimits fest. |
+| `ContextIndex:Embeddings:Npu:PrepareTimeoutMinutes` | Ganzzahl | 60 | Minuten, die die Vorbereitung eines Modells für die NPU (Kompilieren jeder Eingabe-Shape und Prüfen in einem Worker-Prozess) dauern darf, bevor sie abgebrochen wird. |
+| `ContextIndex:Embeddings:Npu:ProviderLibraries` | Zuordnung | (keiner) | Zu registrierende Plugin-Execution-Provider-Bibliotheken der ONNX Runtime, nach Providername, z. B. `OpenVINOExecutionProvider` = der Pfad der Plugin-Bibliothek von OpenVINO für Intel-NPUs unter Linux. |
+| `ContextIndex:Embeddings:IdleUnloadMinutes` | integer | 15 | Ein geladenes lokales (ONNX-)Embedding-Modell wird nach so vielen Minuten ohne Embedding-Aufruf entladen und beim nächsten Einsatz wieder geladen; laufende Aufrufe werden zuerst beendet. `0`: nie; höchstens 10080 (eine Woche). Ein unter [Modelle & Embeddings → Hardware](../user-guide/models-and-embeddings#idle-unload) gesetzter Wert (in der Datenbank gespeichert) hat Vorrang. |
+| `ContextIndex:Embeddings:ShareGpuWithChat` | boolean | `true` | Lokale Embedding-Modelle teilen eine GPU mit den lokalen Chat-Modellen: Ein unbenutztes Embedding-Modell wird entladen, wenn ein Chat-Modell den Speicher dieser GPU braucht, und ein Embedding-Modell lädt auf der CPU, solange die Chat-Modelle ihn brauchen. `false`: Die beiden Modellarten nehmen nie Rücksicht aufeinander. |
+
+## KI-Chat und lokale Modelle {#chat}
+
+Vorgaben für den KI-Chat; alles Weitere dazu (Modelle, Energiesparen, GPU) wird in der Benutzeroberfläche eingestellt ([Lokale KI-Modelle](../user-guide/local-ai-models)).
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Chat:Allowed` | boolesch | `true` | `false` deaktiviert den KI-Chat und die Modellverwaltung vollständig; in der Benutzeroberfläche lässt sich nichts aktivieren. Siehe [Lokale KI-Modelle](../user-guide/local-ai-models). |
+| `ContextIndex:Chat:ModelsDirectory` | Text | (keiner) | Ordner für die lokalen Chat-Modelle (und die Ergebnisse des GPU-Selbsttests). Nicht gesetzt: `<data>/chat-models`. |
+| `ContextIndex:Chat:DownloadBaseUrl` | Text | (keiner) | Ein mit Hugging Face kompatibler Spiegel für Chat-Modelle aus dem Katalog. Wenn gesetzt, können nur Katalogmodelle (festgelegte Prüfsummen) heruntergeladen werden. Unverschlüsseltes HTTP nur für Loopback-Spiegel. |
+| `ContextIndex:Chat:AllowedDownloadHosts` | Liste von Texten | (keiner) | Hosts, die Downloads und ihre Weiterleitungen verwenden dürfen: exakte Namen oder `*.domain`; nur HTTPS; nicht öffentliche Adressen werden immer abgelehnt. Leer: `huggingface.co`, `*.huggingface.co`, `*.hf.co`. |
+| `ContextIndex:Chat:MaxDownloadBytes` | Ganzzahl | 42949672960 | Grösste Modelldatei, die heruntergeladen werden darf (Bytes; 40 GB). |
+| `ContextIndex:Chat:WebSearchAllowed` | boolesch | `true` | `false` entfernt die Websuche vollständig aus dem Chat; Administratoren können sie nicht aktivieren. |
+
+## Zusätzliche Chat-Katalogeinträge {#chat-catalog}
+
+Vom Betreiber gepflegte Katalogeinträge, zum Beispiel intern gespiegelte Modelle: `ContextIndex:Chat:AdditionalCatalog:0:Id`, `…:1:Id` und so weiter, mit den Feldern des integrierten Katalogs. `Id`, `DisplayName`, `Provider`, `Parameters`, `Quantization`, `Description`, `Repository`, `Revision`, `FileName`, `Sha256`, `SizeBytes`, `ContextLength`, `Languages`, `License` und `LicenseUrl` sind erforderlich.
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Chat:AdditionalCatalog:n:Id` | Text | (nicht gesetzt) | Katalog-ID; das Modell wird als `local:<Id>` ausgewählt. |
+| `ContextIndex:Chat:AdditionalCatalog:n:DisplayName` | Text | (nicht gesetzt) | Name im Katalog. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Provider` | Text | (nicht gesetzt) | Wer das Modell trainiert hat. |
+| `ContextIndex:Chat:AdditionalCatalog:n:QuantizedBy` | Text | (nicht gesetzt) | Wer die GGUF-Quantisierung erstellt hat, falls dies nicht der Anbieter war. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Parameters` | Text | (nicht gesetzt) | Grösse, zum Beispiel `3B`. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Quantization` | Text | (nicht gesetzt) | Zum Beispiel `Q4_K_M`. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Description` | Text | (nicht gesetzt) | Text der Katalogkarte. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Repository` | Text | (nicht gesetzt) | `https://huggingface.co/{organization}/{repository}`. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Revision` | Text | (nicht gesetzt) | Vollständiger Commit-SHA, auf den die Datei festgelegt ist. |
+| `ContextIndex:Chat:AdditionalCatalog:n:FileName` | Text | (nicht gesetzt) | Die GGUF-Datei im Repository. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Sha256` | Text | (nicht gesetzt) | SHA-256 der Datei; der Download wird damit überprüft. |
+| `ContextIndex:Chat:AdditionalCatalog:n:SizeBytes` | Ganzzahl | 0 | Dateigrösse in Bytes. |
+| `ContextIndex:Chat:AdditionalCatalog:n:ContextLength` | Ganzzahl | 0 | Kontextlänge, für die das Modell trainiert wurde (Token). |
+| `ContextIndex:Chat:AdditionalCatalog:n:Languages` | Text | (nicht gesetzt) | Sprachen, wie sie im Katalog angezeigt werden. |
+| `ContextIndex:Chat:AdditionalCatalog:n:License` | Text | (nicht gesetzt) | Name der Lizenz. |
+| `ContextIndex:Chat:AdditionalCatalog:n:LicenseUrl` | Text | (nicht gesetzt) | Link zur Lizenz. |
+| `ContextIndex:Chat:AdditionalCatalog:n:SpecialLicenseTerms` | boolesch | `false` | Die Lizenz enthält Bedingungen, die über eine gängige Lizenz wie MIT oder Apache 2.0 hinausgehen, zum Beispiel Nutzungsbeschränkungen (im Lizenzdialog hervorgehoben). |
+| `ContextIndex:Chat:AdditionalCatalog:n:Layers` | Ganzzahl | 0 | Aus der `config.json` des Modells; wird zusammen mit den nächsten beiden Werten nur für Speicherschätzungen verwendet. |
+| `ContextIndex:Chat:AdditionalCatalog:n:KeyValueHeads` | Ganzzahl | 0 | Schlüssel-/Wert-Köpfe. |
+| `ContextIndex:Chat:AdditionalCatalog:n:HeadDimension` | Ganzzahl | 0 | Grösse eines Kopfes. |
+| `ContextIndex:Chat:AdditionalCatalog:n:SlidingWindow` | Ganzzahl | 0 | Sliding-Window-Attention: Fenstergrösse in Token. |
+| `ContextIndex:Chat:AdditionalCatalog:n:SlidingWindowLayerShare` | Zahl | 0 | Anteil der Schichten, die das gleitende Fenster verwenden (0–1). |
+| `ContextIndex:Chat:AdditionalCatalog:n:PromptSuffix` | Text | (nicht gesetzt) | Text, der an den Benutzerbeitrag angehängt wird. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Reasoning` | boolesch | `false` | Das Modell denkt vor der Antwort nach (sein Denkprozess kann angezeigt werden). |
+| `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | boolesch | `false` | Das Nachdenken wird für jede Anfrage im Prompt umgeschaltet (`/think`, `/no_think`). |
+| `ContextIndex:Chat:AdditionalCatalog:n:Tools` | boolesch | `false` | Funktionsaufrufe im Hermes/Qwen-Format (die schreibgeschützten Projekt-Tools). |
+| `ContextIndex:Chat:AdditionalCatalog:n:Vision` | boolesch | (nicht gesetzt) | Das Modell liest Bilder über seine multimodale Projektordatei (`mmproj`): `true` oder `false`, wie es die Modellkarte angibt; nicht gesetzt: unbekannt. Installiert liest das Modell Bilder, sobald seine Projektordatei neben der Modelldatei liegt. |
+| `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | Zahl | (nicht gesetzt) | Sampling beim Nachdenken: Temperatur. |
+| `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | Zahl | (nicht gesetzt) | Sampling beim Nachdenken: Top-p. |
+| `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | boolesch | `true` | Wiederholt die Zitierregel nach der Frage. |
+| `ContextIndex:Chat:AdditionalCatalog:n:ChatTemperature` | Zahl | (nicht gesetzt) | Von den Autoren empfohlene Temperatur für Antworten ohne Quellen. |
+| `ContextIndex:Chat:AdditionalCatalog:n:TopP` | Zahl | (nicht gesetzt) | Empfohlener Top-p-Wert. |
+| `ContextIndex:Chat:AdditionalCatalog:n:TopK` | Ganzzahl | (nicht gesetzt) | Empfohlener Top-k-Wert. |
+| `ContextIndex:Chat:AdditionalCatalog:n:MinP` | Zahl | (nicht gesetzt) | Empfohlener Min-p-Wert. |
+| `ContextIndex:Chat:AdditionalCatalog:n:RepeatPenalty` | Zahl | (nicht gesetzt) | Empfohlene Wiederholungsstrafe. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Recommended` | boolesch | `false` | Als empfohlene erste Wahl gekennzeichnet. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Notes` | Text | (nicht gesetzt) | Weitere im Katalog angezeigte Hinweise. |
+
+## Überwachung {#monitoring}
+
+Der Ressourcenmonitor, die Anfrageanalyse, Warnungen und die Ressourcenbudgets für Hintergrundarbeiten. Alles bleibt in der Datenbank; nur ein konfigurierter OpenTelemetry-Endpunkt ([Observability](#observability)) empfängt Telemetrie. Schwellenwerte und Aufbewahrung werden in der Benutzeroberfläche festgelegt ([Überwachungseinstellungen](./monitoring)).
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Monitoring:Enabled` | boolesch | `true` | Hauptschalter für den Ressourcenmonitor, die Anfrageanalyse und Warnungen. Aus: Es werden keine Daten erfasst oder ausgewertet, und die Überwachungs-APIs liefern leere Daten zurück. |
+| `ContextIndex:Monitoring:InstanceName` | Text | (nicht gesetzt) | Name dieser Instanz in gespeicherten Metriken. Nicht gesetzt: der Rechnername. Nützlich, wenn mehrere zentrale Instanzen eine Datenbank gemeinsam nutzen. |
+| `ContextIndex:Monitoring:MaxSeriesPerMinute` | Ganzzahl | 5000 | Unterschiedliche Dimensionskombinationen pro Minute in der Anfrageanalyse; weitere werden unter `(other)` zusammengefasst. |
+| `ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns` | Ganzzahl | (nicht gesetzt) | Parallele Indizierungsläufe verschiedener Projekte (1–16). Nicht gesetzt oder 0: 2. |
+| `ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent` | Zahl | 0 | Die Indizierung im Hintergrund pausiert zwischen Dateien, solange der ContextIndex-Prozess mehr CPU als diesen Wert verwendet (Prozent aller logischen Prozessoren). `0`: aus. Das *CPU-Limit für die Indizierung* unter [Einstellungen](./settings) begrenzt stattdessen die Indizierungsthreads. |
+| `ContextIndex:Monitoring:Budgets:IndexingMemoryLimitMb` | Ganzzahl | 0 | Die Indizierung im Hintergrund pausiert zwischen Dateien, solange der Arbeitssatz des Prozesses diese Anzahl MB überschreitet. `0`: aus. |
+| `ContextIndex:Monitoring:Budgets:MaxThrottleDelayMs` | Ganzzahl | 2000 | Längste Pause pro Datei, wenn ein Budget überschritten wird (die Indizierung macht immer Fortschritte). |
+| `ContextIndex:Monitoring:SystemMonitor:CollectGpu` | boolesch | `true` | GPU- und NPU-Inventar, Auslastung und Speicher jedes Herstellers (Windows DXCore und GPU-Leistungsindikatoren, NVIDIA-Treiberbibliothek, Linux DRM, accel und fdinfo, macOS IOKit). |
+| `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` | Ganzzahl | 10 | Windows: Die NVIDIA-Treiberbibliothek (Temperatur, Leistung, Gesamtspeicher) wird höchstens in diesem Abstand abgefragt, wenn die GPU-Leistungsindikatoren den Adapter bereits melden (Treiberabfragen können die dedizierte GPU eines Hybrid-Laptops wach halten). `0`: nie. Unter Linux, wo sie die einzige Quelle ist: bei jeder Erfassung. |
+| `ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds` | Ganzzahl | 10 | Windows: Die Kernel-Adapterdaten (die GPU-Temperatur des Task-Managers) werden höchstens in diesem Abstand gelesen. `0`: nie. |
+| `ContextIndex:Monitoring:SystemMonitor:CollectSensors` | boolesch | `true` | Temperaturen (Windows-ACPI-Thermozonen, Linux hwmon und Thermozonen). |
+| `ContextIndex:Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces` | boolesch | `false` | Zeigt auch virtuelle Adapter an (Hyper-V, WSL, Docker-Bridges, VPN- und Tunneladapter, veth). Loopback wird nie angezeigt. |
+| `ContextIndex:Monitoring:SystemMonitor:ExcludedNetworkInterfaces` | Liste von Texten | (nicht gesetzt) | Auszublendende Schnittstellen nach Name oder Beschreibung (ohne Beachtung der Gross-/Kleinschreibung, Platzhalter `*` und `?`), zum Beispiel `vEthernet*`. |
+
+## Observability {#observability}
+
+Der OpenTelemetry-Export und der lokale Protokollspeicher werden unter [Observability](./observability) konfiguriert und gelten sofort, ohne
+Neustart. **Vorrang:** Die auf dieser Seite gespeicherten Einstellungen haben Vorrang; bis zum ersten Speichern gilt der Abschnitt `ContextIndex:Observability` unten;
+bei einem leeren Endpunkt, Protokoll oder einer leeren Header-Liste wird auf die Standardvariablen von OpenTelemetry zurückgegriffen
+([Woher die Einstellungen stammen](./observability#where-the-settings-come-from)).
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Observability:ExportEnabled` | boolesch | `true` | Schaltet den OTLP-Export ein oder aus. Ohne Endpunkt wird nichts gesendet. |
+| `ContextIndex:Observability:Endpoint` | Text | (nicht gesetzt) | Der OTLP-Endpunkt (gRPC: `http://collector:4317`; HTTP: die Basis-URL). Nicht gesetzt: `OTEL_EXPORTER_OTLP_ENDPOINT`. |
+| `ContextIndex:Observability:Protocol` | einer von `grpc`, `http/protobuf` | (nicht gesetzt) | Nicht gesetzt: `OTEL_EXPORTER_OTLP_PROTOCOL`, sonst gRPC. |
+| `ContextIndex:Observability:ExportIntervalSeconds` | Ganzzahl | 10 | Sekunden zwischen Metrikexporten (1–60); vor dem ersten Speichern auch `OTEL_METRIC_EXPORT_INTERVAL` (ms). Siehe [Live-Dashboards](./observability#live-dashboards). |
+| `ContextIndex:Observability:MetricsEnabled` | boolesch | `true` | Schaltet Metriken ein oder aus. |
+| `ContextIndex:Observability:Metrics` | Zuordnung | alle Gruppen ausser `api.keys` | Metrikgruppen nach ID, zum Beispiel `ContextIndex__Observability__Metrics__api.keys=true` oder `ContextIndex__Observability__Metrics__system.resources=false`. Die Gruppen: [Metriken](./observability#metrics). |
+| `ContextIndex:Observability:TracesEnabled` | boolesch | `true` | Schaltet Traces ein oder aus. |
+| `ContextIndex:Observability:TraceSampleRatio` | Zahl | 1 | Anteil der erfassten Traces (0.01–1). |
+| `ContextIndex:Observability:LogsEnabled` | boolesch | `false` | Das Anwendungsprotokoll über OTLP (zusätzlich zum lokalen Protokollspeicher). |
+| `ContextIndex:Observability:LogMinimumLevel` | Text | `Information` | Niedrigste über OTLP exportierte Stufe (`Trace` … `Critical`). |
+| `ContextIndex:Observability:IncludeUserNames` | boolesch | `false` | Fügt `user.name` zu HTTP-API-, MCP- und Chat-Metriken hinzu. Aus: nur Projekt-IDs. |
+| `ContextIndex:Observability:LocalLogs:Enabled` | boolesch | `true` | Der [lokale Protokollspeicher](./observability#local-log-store) (JSON-Lines-Dateien). |
+| `ContextIndex:Observability:LocalLogs:Directory` | Text | (nicht gesetzt) | Ordner der Protokolldateien: ein lokaler Ordner, ein zugeordnetes Laufwerk oder eine UNC-Freigabe. Nicht gesetzt: `<data directory>/logs`. |
+| `ContextIndex:Observability:LocalLogs:MinimumLevel` | Text | `Information` | Niedrigste gespeicherte Stufe. |
+| `ContextIndex:Observability:LocalLogs:MaxFileSizeMb` | Ganzzahl | 32 | Eine Datei wird bei dieser Grösse und mindestens einmal täglich rotiert und komprimiert. |
+| `ContextIndex:Observability:LocalLogs:DiskFreeWarningMb` | Ganzzahl | 2048 | Warnung, wenn das Volume des Protokollordners weniger freien Speicherplatz hat (MB). `0`: aus. |
+| `ContextIndex:Observability:LocalLogs:Retention:RetentionDays` | Ganzzahl | 0 | Anwendungsprotokoll: Dateien, die älter als diese Anzahl Tage sind, werden gelöscht. `0`: unbegrenzt aufbewahren. |
+| `ContextIndex:Observability:LocalLogs:Retention:MaxTotalSizeMb` | Ganzzahl | 0 | Anwendungsprotokoll: Grössenlimit in MB. `0`: kein Limit. |
+| `ContextIndex:Observability:LocalLogs:Retention:SizeCapAction` | einer von `stop`, `delete-oldest` | `stop` | Beim Erreichen des Limits: Speicherung stoppen und warnen oder die ältesten Dateien löschen. |
+| `ContextIndex:Observability:LocalLogs:SecurityRetention:RetentionDays` | Ganzzahl | 0 | Dasselbe für das Sicherheitsprotokoll. |
+| `ContextIndex:Observability:LocalLogs:SecurityRetention:MaxTotalSizeMb` | Ganzzahl | 0 | Dasselbe für das Sicherheitsprotokoll. |
+| `ContextIndex:Observability:LocalLogs:SecurityRetention:SizeCapAction` | einer von `stop`, `delete-oldest` | `stop` | Dasselbe für das Sicherheitsprotokoll. |
+
+Standardvariablen, die als Rückfallwerte gelesen werden: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_EXPORTER_OTLP_HEADERS` (geheim:
+wird nur an den Exporter übergeben), `OTEL_METRIC_EXPORT_INTERVAL`, `OTEL_SERVICE_NAME` (Standardwert `contextindex`), `OTEL_RESOURCE_ATTRIBUTES`.
+Auf der Seite Observability gespeicherte Header werden mit dem Data-Protection-Schlüsselbund verschlüsselt. `Logging:LogLevel` gilt zuerst für den Protokollspeicher und
+den OTLP-Protokollexport (Provider-Aliasse `LogStore` und `OpenTelemetry`, zum Beispiel `Logging:LogStore:LogLevel:Default`).
+
+[E-Mails während der Entwicklung](../developer-guide/visual-studio#development-mail-server-maildev). Wenn du einen Debug-Build in der Umgebung Development startest, leitet `capture` jede ausgehende E-Mail beim Versand an MailDev. SMTP-Einstellungen und Passwort bleiben gespeichert. Mit `saved` versendest du über den gespeicherten SMTP-Server. Mit `off` schaltest du den Versand aus. Release-Builds ignorieren DevMail. Wenn DevMail konfiguriert ist, gilt standardmässig `capture`. Ohne DevMail-Konfiguration verwendet der Host die gespeicherten SMTP-Einstellungen.
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:DevMail:Mode` | Text | capture | Wähle `capture` für den lokalen Posteingang, `saved` für den gespeicherten SMTP-Server oder `off`, um den Versand auszuschalten. |
+| `ContextIndex:DevMail:AutoStart` | boolesch | `false` | MailDev im Modus `capture` automatisch starten. |
+| `ContextIndex:DevMail:SmtpHost` | Text | 127.0.0.1 | Der SMTP-Host des Mailservers für die Entwicklung. |
+| `ContextIndex:DevMail:SmtpPort` | Ganzzahl | 1025 | Sein SMTP-Port. |
+| `ContextIndex:DevMail:WebUrl` | Text | http://127.0.0.1:1080 | Sein im Protokoll genanntes Web-Postfach. |
+
+## Benachrichtigungen {#notifications}
+
+Zustellung von Benachrichtigungen; Kanäle und Regeln werden in der Benutzeroberfläche festgelegt.
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Notifications:Enabled` | boolesch | `true` | `false` deaktiviert die Zustellung: kein Dispatcher, Ereignisse werden verworfen. Kanäle und Regeln werden unter [Benachrichtigungen](./notifications) festgelegt. |
+| `ContextIndex:Notifications:TelegramApiBaseUrl` | Text | (nicht gesetzt) | Ein selbst gehosteter Telegram-Bot-API-Server. Nicht gesetzt: `https://api.telegram.org`. |
+| `ContextIndex:Notifications:DispatchIntervalSeconds` | Ganzzahl | 5 | Wie oft der Dispatcher nach fälligen Zustellungen sucht, wenn er kein Signal erhält (1–300). |
+
+**Zurücksetzen des Passworts per E-Mail** ist eine Laufzeiteinstellung des E-Mail-Kanals (*Administration → Benachrichtigungen → Kanäle → E-Mail*, auch im
+optionalen E-Mail-Schritt der Ersteinrichtung), die standardmässig aktiviert ist. *Passwort vergessen?* auf der Anmeldeseite wird nur angeboten, solange diese Einstellung aktiviert ist,
+der E-Mail-Kanal aktiviert ist, seine letzte Testnachricht mit den aktuellen SMTP-Einstellungen erfolgreich war und eine öffentliche Adresse für Links bekannt ist
+(`ContextIndex:PublicBaseUrl` oder die Benachrichtigungseinstellungen). Links zum Zurücksetzen sind 30 Minuten gültig und können einmal verwendet werden. Wiederherstellungscodes benötigen keine
+Konfiguration. Siehe [Passwortwiederherstellung](./password-recovery#reset-link-by-e-mail) und
+[Benachrichtigungen](./notifications#password-reset-by-e-mail).
+
+## Plugins {#plugins}
+
+Externe Plugins und ihre Pakete ([Plugins](./plugins)).
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Acceleration:ProviderLibraries` | Zuordnung | (keiner) | Execution-Provider-Bibliotheken der ONNX Runtime, die die Beschleunigungs-Plugins verwenden, statt eigene zu installieren, nach Providername, z. B. `MIGraphXExecutionProvider` = der Pfad des MIGraphX-Providers der ONNX Runtime unter Linux. Die Bibliotheken müssen für die ONNX-Runtime-Version dieses ContextIndex gebaut sein. Siehe [NVIDIA-](../plugins/nvidia-acceleration), [AMD-](../plugins/amd-acceleration) und [Intel-Beschleunigung](../plugins/intel-acceleration). |
+| `ContextIndex:Acceleration:AllowDownloads` | boolesch | `true` | Die Beschleunigungs-Plugins dürfen auf Anfrage eines Administrators Runtimes von Herstellern herunterladen (CUDA, cuDNN). `false`: Installationen ohne Internet verwenden Archive, die im Datenverzeichnis abgelegt wurden, konfigurierte Bibliotheken und bereits installierte Windows-ML-Provider. |
+| `ContextIndex:Plugins:Enabled` | boolesch | `true` | Lädt externe Plugins aus dem Plugin-Ordner. Eine Bereitstellungsentscheidung: Die Einstellung kann in der Benutzeroberfläche nicht umgeschaltet werden. Siehe [Plugins](./plugins). `false` lädt keine Plugins. Ein Plugin läuft erst, nachdem ein Administrator es freigegeben hat. |
+| `ContextIndex:Plugins:Directory` | Text | (nicht gesetzt) | Wo Plugins gefunden werden. Nicht gesetzt: `<data>/plugins`; ein relativer Pfad wird ausgehend vom Datenverzeichnis aufgelöst. Symbolischen Links und Junctions wird nicht gefolgt. |
+| `ContextIndex:Plugins:ApprovedSha256` | Liste von Texten | (nicht gesetzt) | SHA-256-Hashes (hexadezimal) von Plugin-Assemblys und Abhängigkeiten, die durch die Konfiguration freigegeben sind (in der Benutzeroberfläche schreibgeschützt). Dateien mit anderen Hashes werden niemals geladen, sofern ein Administrator sie nicht freigibt. |
+| `ContextIndex:Plugins:RegistrationTimeoutSeconds` | Ganzzahl | 30 | Wie lange der Konstruktor und die Registrierung eines Plugins dauern dürfen, bevor seine Aktivierung abgebrochen wird (1–600). |
+| `ContextIndex:Plugins:PackageInstallAvailable` | boolesch | `true` | Installation und Aktualisierung von Plugin-Paketen in der Benutzeroberfläche und mit `POST /api/v1/admin/plugins/packages`. Setze den Wert auf `false`, um das Hochladen von Paketen zu sperren: Die Seite weist dann darauf hin, dass die Installation von Plugins ausgeschaltet ist, und der Endpunkt antwortet mit `409` (`plugin-install-unavailable`). Installierte Plugins sind nicht betroffen. |
+| `ContextIndex:Plugins:MaxPackageSizeMegabytes` | Ganzzahl | 64 | Grösstes zum Hochladen akzeptiertes Plugin-Paket (`.cipkg`) (1–512). |
+| `ContextIndex:Plugins:Signing:TrustedPublisherKeys:n:Name` | Text | (leer) | ContextIndex akzeptiert nur Plugins, die von ContextIndex signiert wurden. |
+| `ContextIndex:Plugins:Signing:TrustedPublisherKeys:n:PublicKey` | Text | (leer) | Sein öffentlicher ECDSA-P-256- oder P-384-Schlüssel: Base64 SubjectPublicKeyInfo oder PEM. |
+| `ContextIndex:Plugins:Signing:RequireTrustedSignature` | boolesch | `false` | Unsignierte Plugins sind nur in der Umgebung `Development` zulässig. |
+| `ContextIndex:Plugins:BuildAttestation:VerifierKeys` | Liste von Texten | (keiner) | Öffentliche Schlüssel für die Build-Prüfung in der Entwicklung (Base64-SPKI oder PEM). Releases verwenden den eingebetteten Produktionsschlüssel. |
+| `ContextIndex:Plugins:Signing:FirstPartyKeyFingerprints` | Liste von Texten | (keiner) | Fingerabdrücke (SHA-256 des Schlüssels, 64 Hexadezimalzeichen; Leerzeichen und Doppelpunkte werden ignoriert) von Herausgeberschlüsseln, deren Pakete Erstanbieter-Plugins sind, zusätzlich zum offiziellen Schlüssel eines offiziellen Release. Ein solches Paket läuft, solange die Plugin-API vorhanden ist, die es braucht; nur der signierte Katalog kann eine Version sperren (siehe [Plugins](./plugins#version-lockstep)). |
+| `ContextIndex:Plugins:Licensing:AllowOfflineActivation` | boolesch | `false` | Erlaubt die Offline-Aktivierung von Plätzen lizenzierter Plugins (Dateien für Aktivierungsanforderung und Platzzertifikat, lokale Aktivierung reservierter Plätze). Nur nach Absprache mit dem Herausgeber, für Installationen ohne Internetzugang; auch die Lizenz muss es erlauben. Aus: Plätze werden online aktiviert. Siehe [Plugins](./plugins#license-seats). |
+| `ContextIndex:Plugins:Licensing:ServiceTimeoutSeconds` | Ganzzahl | 15 | Zeitlimit einer einzelnen Anfrage an den Lizenzdienst eines Herausgebers (5–120 Sekunden). |
+| `ContextIndex:Plugins:Licensing:ServiceAttempts` | Ganzzahl | 3 | Versuche einer Aktivierung oder Freigabe, wenn der Lizenzdienst nicht erreichbar ist oder mit 408, 429 oder 5xx antwortet (1–5). |
+| `ContextIndex:Plugins:Licensing:ServiceRetryDelayMilliseconds` | Ganzzahl | 1000 | Die erste Pause zwischen den Versuchen in Millisekunden (verdoppelt sich jedes Mal, mit Jitter; ein `Retry-After` des Dienstes bis 30 Sekunden hat Vorrang). |
+| `ContextIndex:Plugins:DataStore:DefaultQuotaMegabytes` | Ganzzahl | 256 | Standardkontingent des Datenspeichers eines Plugins in Megabyte (1–1048576); Administratoren legen pro Plugin ein anderes Kontingent fest. Siehe [Plugin-Daten](./plugin-data). |
+| `ContextIndex:Plugins:DataStore:DefaultMaxEntries` | Ganzzahl | 100000 | Standardmässige maximale Anzahl Einträge des Datenspeichers eines Plugins (1–100000000). |
+| `ContextIndex:Plugins:DataStore:MaxValueKilobytes` | Ganzzahl | 4096 | Grösster Wert eines Eintrags im Datenspeicher in Kilobyte (1–16384); ein Kontingent kann ihn nicht erhöhen. |
+| `ContextIndex:Plugins:DataStore:CleanupIntervalMinutes` | Ganzzahl | 60 | Minuten zwischen zwei Läufen des Aufräumens, das abgelaufene Einträge des Datenspeichers entfernt (1–1440). |
+| `ContextIndex:Plugins:Catalog:Enabled` | boolesch | (nicht gesetzt) | Schaltet den signierten Plugin-Katalog per Konfiguration ein (`true`) oder aus (`false`). Nicht gesetzt: die Einstellung der Administratoren (Administration → Plugins, `PUT /api/v1/admin/plugins/catalog`). Ein gesetzter Wert hat Vorrang: Er wird in die Datenbank geschrieben (auditiert als `plugin.catalog.settings-configured`), als durch die Konfiguration festgelegt angezeigt, und eine Änderung in der Benutzeroberfläche oder der API wird mit `409` (`plugin-catalog-locked`) abgelehnt. Siehe [Plugins](./plugins#plugin-catalog-by-configuration). |
+| `ContextIndex:Plugins:Catalog:Url` | Text | (nicht gesetzt) | Die Katalogadresse (`index.json`; die Signatur `index.json.sig` liegt daneben), nur https. Nicht gesetzt: die Einstellung der Administratoren. Ein gesetzter Wert hat Vorrang wie bei `Catalog:Enabled` und kann in der Benutzeroberfläche und der API nicht geändert werden. Im offiziellen Container-Image (`DOTNET_RUNNING_IN_CONTAINER=true`) kommt die Adresse nur aus diesem Schlüssel (oder aus der eingebauten offiziellen Adresse, sobald eine veröffentlicht ist): Administratoren können sie dort weder setzen noch ändern; den Katalog ein- und ausschalten bleibt erlaubt. |
+| `ContextIndex:Plugins:Catalog:AllowLoopbackHttp` | boolesch | `false` | Nur für die Entwicklung: akzeptiert auch die Katalog- und Download-Adressen `http://127.0.0.1`, `http://localhost` und `http://[::1]` (ein lokaler Katalog ohne Zertifikat). In der Umgebung `Development` immer an, im offiziellen Container nie. Weiterleitungen auf http werden in jedem Fall abgelehnt; die Produktion akzeptiert nur https. |
+
+## ContextIndex Cloud {#commerce}
+
+Der Release-Schalter der ContextIndex Cloud: die Verknüpfung mit einem ContextIndex-Cloud-Konto, der Cloud-Store, kostenlose Lizenzen und die
+automatische Installation und Verlängerung von Lizenzen ([ContextIndex Cloud](./contextindex-cloud)).
+
+Die mitgelieferte `appsettings.json` setzt `ContextIndex:Commerce:Enabled` auf `true` und enthält unter `ContextIndex:Commerce:LicenseKeys` den öffentlichen Lizenzschlüssel der Produktionsumgebung. Die Tabelle zeigt, welche Werte gelten, wenn diese Einstellungen fehlen.
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Commerce:Enabled` | boolesch | `false` | Zeigt den Bereich ContextIndex Cloud unter Administration → Plugins und erlaubt seine API und CLI. Die Cloud entscheidet zusätzlich, was angeboten wird. Aus: Die Endpunkte antworten mit `409`. |
+| `ContextIndex:Commerce:CloudUrl` | Text | `https://account.contextindex.ch` | HTTPS-Basisadresse der ContextIndex Cloud. |
+| `ContextIndex:Commerce:LicenseKeys` | Liste von Texten | (keine) | Die öffentlichen Lizenz-Signaturschlüssel der Cloud (Base64 SubjectPublicKeyInfo oder PEM). Mit ihnen wird der signierte Cloud-Katalog geprüft (nicht mit den Herausgeberschlüsseln der Plugin-Pakete), und der Host prüft mit ihnen Cloud-Lizenzen. Leer: Dem Cloud-Katalog wird nie vertraut. |
+| `ContextIndex:Commerce:TimeoutSeconds` | Ganzzahl | 30 | Zeitlimit einer einzelnen Anfrage an die Cloud (5–120 Sekunden). |
+| `ContextIndex:Commerce:CheckIntervalMinutes` | Ganzzahl | 60 | Wie oft der Server seine Lizenzen prüft: verlängert fällige kostenlose Personal-Lizenzen, ruft die Lizenzen des verknüpften Kontos täglich ab (stündlich in ihren letzten 7 Tagen oder in der Kulanzzeit) (5–1440). |
+
+## Updates {#updates}
+
+Die optionale Update-Prüfung über GitHub Releases ([Updates](./updates)).
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Updates:Allowed` | boolesch | `true` | `false`: Die Update-Prüfung und Downloads sind nicht verfügbar (vom Netz getrennte oder zentral verwaltete Installationen). Die Prüfung selbst ist deaktiviert, bis ein Administrator sie unter [Updates](./updates) aktiviert. |
+| `ContextIndex:Updates:Repository` | Text | (nicht gesetzt) | GitHub-Repository (`owner/name`), dessen Releases geprüft werden. Nicht gesetzt: das Repository, aus dem das Release erstellt wurde. |
+| `ContextIndex:Updates:ApiBaseUrl` | Text | `https://api.github.com` | Basis-URL der GitHub-REST-API (HTTPS). GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
+| `ContextIndex:Updates:AllowedDownloadHosts` | Liste von Texten | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Hosts, von denen Release-Dateien heruntergeladen werden dürfen (nach Weiterleitungen). Nur HTTPS. |
+| `ContextIndex:Updates:MaxDownloadBytes` | Ganzzahl | 1073741824 | Grösste Release-Datei, die heruntergeladen wird (Bytes; 1 GB). |
+| `ContextIndex:Updates:DownloadDirectory` | Text | (nicht gesetzt) | Wo überprüfte Downloads gespeichert werden. Nicht gesetzt: `<data>/updates`. |
+| `ContextIndex:Updates:InAppInstall` | boolesch | `true` | `false`: Administratoren können kein Release aus der Anwendung installieren ([Ein Update installieren](./updates#installing-an-update)); zentral verwaltete Installationen. Die Prüfung und der Download bleiben, wie `Allowed` es festlegt. |
+
+## Anonyme Nutzungsstatistik {#usage-statistics}
+
+Der Empfänger und die lokale Aufbewahrung. Ob Statistiken erfasst werden, legt der Administrator mit einem Schalter fest ([Anonyme Nutzungsstatistik](./usage-statistics)).
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:UsageStatistics:Endpoint` | Text | (nicht gesetzt) | Basis-URL des Empfängers der [anonymen Nutzungsstatistik](./usage-statistics). Nicht gesetzt: der integrierte Empfänger (nur in Release-Builds; niemals in Builds aus dem Quellcode). Ein leerer Wert, `off` oder `none`: Es wird niemals etwas gesendet. Nur HTTPS (HTTP für Loopback). |
+| `ContextIndex:UsageStatistics:RetentionDays` | Ganzzahl | 30 | Anzahl Tage, die ein gesendeter Stundenblock lokal aufbewahrt wird (er wird niemals erneut gesendet). |
+| `ContextIndex:UsageStatistics:UnsentRetentionDays` | Ganzzahl | 90 | Anzahl Tage, die ein nicht gesendeter Block aufbewahrt wird (zum Beispiel, solange kein Empfänger konfiguriert ist); ältere werden ungesendet gelöscht. |
+| `ContextIndex:UsageStatistics:MaxBucketsPerBatch` | Ganzzahl | 168 | Stundenblöcke pro Bericht (eine Woche). |
+| `ContextIndex:UsageStatistics:MaxBatchesPerSend` | Ganzzahl | 10 | Berichte pro Sendevorgang; ein Rückstand wird in mehreren Berichten gesendet. |
+
+## Unterstützungsseite {#support}
+
+Die Seite *ContextIndex unterstützen*.
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Support:Enabled` | boolesch | `true` | Zeigt allen angemeldeten Benutzern die Seite *ContextIndex unterstützen* und ihren Navigationseintrag an. `false` blendet sie aus. |
+| `ContextIndex:Support:GitHubSponsors` | Text | (nicht gesetzt) | GitHub-Sponsors-Konto oder `https://github.com/sponsors/…`-URL (eine Schaltfläche auf der Unterstützungsseite). Ein leerer Wert blendet den Kanal aus. |
+| `ContextIndex:Support:PayPal` | Text | (nicht gesetzt) | PayPal.Me-Name oder eine Spenden-URL unter `https://paypal.me/…` / `https://www.paypal.com/…` (eine Schaltfläche). Ein leerer Wert blendet den Kanal aus. |
+| `ContextIndex:Support:PayPalQrCode` | boolesch | `false` | Zeigt den mitgelieferten PayPal-QR-Code als Karte auf der Unterstützungsseite an, nur den QR-Code (kein Link, keine Schaltfläche), solange `PayPal` leer ist. Deaktiviert, wenn nicht gesetzt; die mitgelieferte `appsettings.json` aktiviert ihn. |
+| `ContextIndex:Support:BuyMeACoffee` | Text | (nicht gesetzt) | Seitenname oder URL bei Buy Me a Coffee (eine QR-Karte; der QR-Code wird lokal aus dem Link erzeugt). Ein leerer Wert blendet den Kanal aus. |
+| `ContextIndex:Support:Stripe` | Text | (nicht gesetzt) | Stripe Payment Link (`https://buy.stripe.com/…` oder `https://donate.stripe.com/…`; eine QR-Karte). Ein leerer Wert blendet den Kanal aus. |
+| `ContextIndex:Support:Sponsors:n:Name` | Text | (leer) | Ein auf der Unterstützungsseite angezeigter Sponsor (`n` = 0, 1, …). |
+| `ContextIndex:Support:Sponsors:n:Url` | Text | (nicht gesetzt) | Optionaler HTTPS-Link des Sponsors. |
+| `ContextIndex:Support:Sponsors:n:Tier` | Text | (nicht gesetzt) | `gold`, `silver`, `bronze` oder `backer` (der Standardwert). |
+
+## Link zur Dokumentation {#documentation}
+
+Das Hilfe-Symbol (?) in der oberen Leiste und der Eintrag *Dokumentation* im Benutzermenü ([Die obere Leiste](../user-guide/interface#the-top-bar)).
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Documentation:BaseUrl` | Text | `https://context-index.github.io/ContextIndex/` | Adresse der Dokumentationsseite. Das Hilfe-Symbol öffnet die Seite zum aktuellen Bildschirm in der Sprache des Benutzers (`<BaseUrl>docs/…` auf Englisch, `<BaseUrl>de/docs/…` auf Deutsch und so weiter) in einem neuen Tab; *Dokumentation* öffnet die Startseite der Website. Für ein Netzwerk ohne Internetzugang trägst du hier deine eigene Kopie der Website ein (aus `docs-site/` gebaut). Wo auf diesem Server keine Plugins installiert werden können, öffnet die Schaltfläche <span class="ci-ui" data-key="AccPackSuggestDocsButton">Anleitung lesen</span> eines vorgeschlagenen Beschleunigungs-Plugins dessen Dokumentation auf derselben Website. Ein leerer Wert blendet das Symbol, den Eintrag und diese Schaltfläche aus. Von dieser Adresse wird nichts heruntergeladen: Nur der Browser folgt dem Link. |
+
+## Weitere Umgebungsvariablen und Host-Einstellungen {#other-environment-variables}
+
+| Variable oder Schlüssel | Wirkung |
+|---|---|
+| `CONTEXTINDEX_DATA` | Das Datenverzeichnis, wenn `ContextIndex:DataDirectory` nicht gesetzt ist (alle Hosts, auch die CLI). |
+| `CONTEXTINDEX_ADMIN_PASSWORD` | CLI: das Passwort für `contextindex create-admin` und `contextindex reset-password` anstelle der Eingabeaufforderung (für Skripte). |
+| `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES` | `true` übergibt `safe.directory=*` an Git, sodass Repositorys gelesen werden, die einem anderen Betriebssystembenutzer gehören. Nur für Repositorys, denen du vertraust; im Docker-Image nicht gesetzt. |
+| `GGML_VK_VISIBLE_DEVICES` | Wenn gesetzt, bestimmt diese Variable anstelle von ContextIndex, welche GPUs llama.cpp (die lokalen Chat-Modelle) sieht. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` (und die anderen `OTEL_*`-Variablen) | Rückfallwerte für den [OpenTelemetry-Export](#observability), solange auf der Seite Observability und unter `ContextIndex:Observability` kein Endpunkt angegeben ist. Nirgends gesetzt: Nichts verlässt den Rechner. |
+| `CONTEXTINDEX_TREE_SITTER` | `0` (auch `false`, `off`, `no`) für den Webhost und die CLI deaktiviert die [Tree-sitter-Analyse](../developer-guide/analyzers#tree-sitter): Diese Sprachen werden dann vom strukturellen Analyzer analysiert, ohne Aufrufbeziehungen. *Administration → Plugins → Unterstützte Sprachen* zeigt die geltende Stufe an ([Plugins](./plugins#supported-languages)). |
+| `urls`, `ASPNETCORE_URLS`, `Kestrel:Endpoints:…` | Die Adressen, an denen der Webserver lauscht. Ohne diese Einstellungen lauscht der Local-Modus auf `http://127.0.0.1:5184`. `Kestrel:Certificates:Default:Path` legt das TLS-Zertifikat fest. |
+| `AllowedHosts` | Host-Filterung von ASP.NET Core. Im Local-Modus wird der Standardwert `*` auf `localhost;127.0.0.1;[::1]` eingeschränkt (Schutz vor DNS-Rebinding; andere `Host`-Header erhalten `400`). Um eine lokale Instanz unter einem anderen Namen zu erreichen, liste die Namen auf, zum Beispiel `localhost;contextindex.lan`. Der Central-Modus verwendet den konfigurierten Wert. |
+| `Logging:LogLevel:…` | Protokollstufen, zum Beispiel `Logging__LogLevel__ContextIndex=Information`. Die CLI protokolliert standardmässig Warnungen. |
+| `ASPNETCORE_ENVIRONMENT` | Standardmässig `Production`. `Development` aktiviert Benutzergeheimnisse und erlaubt für lokale Tests eine OpenID-Connect-Autorität mit `http://`. |
+
+## Beispiele {#examples}
+
+Ein Teamserver mit PostgreSQL hinter einem Reverse-Proxy:
+
+```bash
+ContextIndex__DeploymentMode=Central
+ContextIndex__PublicBaseUrl=https://contextindex.example.org
+ContextIndex__AllowInsecureHttp=true            # TLS ends at the proxy
+ContextIndex__TrustedNetworks__0=10.0.0.0/8
+ContextIndex__AllowedSourceRoots__0=/srv/repos
+ContextIndex__Database__Provider=PostgreSql
+ContextIndex__Database__ConnectionString="Host=db;Database=contextindex;Username=contextindex;Password=…"
+urls=http://0.0.0.0:8080
+```
+
+Eine vom Netz getrennte Installation, die Modelle von einem internen Spiegelserver herunterlädt und GitHub niemals kontaktiert:
+
+```json
+{
+  "ContextIndex": {
+    "Models": { "DownloadBaseUrl": "https://artifacts.example.org/huggingface" },
+    "Chat": { "DownloadBaseUrl": "https://artifacts.example.org/huggingface", "WebSearchAllowed": false },
+    "Updates": { "Allowed": false },
+    "UsageStatistics": { "Endpoint": "" }
+  }
+}
+```
+
+## Diese Seite vollständig halten {#keeping-this-page-complete}
+
+Die Schlüsseltabellen werden durch den Test `ConfigurationReferenceTests` (`tests/ContextIndex.Web.Tests`) mit dem Code abgeglichen: Er erfasst
+per Reflection jeden Schlüssel der aus dem Abschnitt `ContextIndex` gebundenen Optionen sowie die Schlüssel, die der Webserver direkt liest, und schlägt fehl,
+wenn für einen Schlüssel hier eine Zeile fehlt, wenn der Standardwert einer Zeile vom Code abweicht oder wenn eine Zeile einen Schlüssel nennt, der nicht mehr existiert. Er
+schlägt auch fehl, wenn der Quellcode einen hier nicht aufgeführten Schlüssel `ContextIndex:…` nennt. Um die Zeilen neuer Schlüssel im Format dieser Seite zu erhalten
+(Schlüssel, Typ und zulässige Werte, Standardwert), führe ihn mit einer Ausgabedatei aus:
+
+```bash
+CONTEXTINDEX_CONFIG_REFERENCE_OUT=keys.md dotnet test tests/ContextIndex.Web.Tests --filter ConfigurationReferenceTests
+```
+
+und ergänze die Wirkung jedes neuen Schlüssels von Hand.
+
+## Verwandte Seiten {#related-pages}
+
+- [Einstellungen](./settings): die Standardwerte, die Administratoren in der laufenden Anwendung ändern.
+- [Das Datenverzeichnis](./data-directory).
+- [Local- und Central-Modus](./deployment-modes).
+- [Sicherheitshärtung](./security-hardening).
+
+## Cloud für die Entwicklung
+
+Verwende `--DevelopmentCloud` beim Start des Webhosts oder von Aspire. Das Standardprofil wählt `off`. Für `local` und `dev` hinterlegst du den passenden öffentlichen Lizenzschlüssel in der angegebenen Datei oder in den Benutzergeheimnissen des Webhosts. Die Auswahl ersetzt die gesamte Liste der Lizenzschlüssel.
+
+| `--DevelopmentCloud` | URL | SPKI |
+| --- | --- | --- |
+| `off` | — | — |
+| `local` | `https://127.0.0.1:8790` | `~/.contextindex/dev-keys/cloud-local/licence.public.txt` / `DevelopmentCloudKeys:local` |
+| `dev` | `https://account-dev.contextindex.ch` | `~/.contextindex/dev-keys/cloud/dev.public.txt` / `DevelopmentCloudKeys:dev` |
+| `staging` | `https://account-staging.contextindex.ch` | `MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkAMwK+StbtMBOnNToDm9xqls6+fl5kzXCXJkHK9edGBa6QaPzvI0UFdhPOQqkRfMHhBwubzJ3Oq4BLDtJt5JRw==` |

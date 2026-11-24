@@ -1,0 +1,209 @@
+---
+title: Indizierung
+description: Die Indizierungsendpunkte der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+toc_max_heading_level: 2
+---
+
+Die letzten Indizierungsläufe und die Indizierungsdiagnose der Projekte, die du verwalten kannst, sowie das Abbrechen eines Laufs. Die Detailansicht eines Laufs
+mit seinen Zeitmessungen und seinem Protokoll findest du in der Gruppe [Überwachung](./monitoring); in der Weboberfläche:
+[Indizierungsjobs](../../user-guide/indexing-jobs).
+
+So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpunkt | Zusammenfassung | Zugriff |
+|---|---|---|
+| [`GET /api/v1/manage/runs`](#get-manage-runs) | Letzte Indizierungsläufe der Projekte, die der Aufrufer verwalten kann. | Sitzung |
+| [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Einen eingereihten oder laufenden Indizierungslauf abbrechen. | Sitzung |
+| [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Indizierungsdiagnose (pro Datei und Phase) der Projekte, die der Aufrufer verwalten kann, filterbar nach Projekt, Lauf und Schweregrad. | Sitzung |
+
+## `GET /api/v1/manage/runs` {#get-manage-runs}
+
+Letzte Indizierungsläufe der Projekte, die der Aufrufer verwalten kann.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du zugreifen kannst, weglassen. |
+| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl der zurückzugebenden Einträge.<br/>Bereich: 1 bis zum Serverlimit. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: Array von [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/manage/runs"
+```
+
+## `POST /api/v1/manage/runs/{runId}/cancel` {#post-manage-runs-runid-cancel}
+
+Einen eingereihten oder laufenden Indizierungslauf abbrechen.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `runId` | Pfad | Zeichenfolge (uuid) | ja |  | ID des Indizierungslaufs. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte: `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `202` | Angenommen | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/cancel"
+```
+
+## `GET /api/v1/manage/runs/diagnostics` {#get-manage-runs-diagnostics}
+
+Indizierungsdiagnose (pro Datei und Phase) der Projekte, die der Aufrufer verwalten kann, filterbar nach Projekt, Lauf und Schweregrad.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du zugreifen kannst, weglassen. |
+| `runId` | Abfrage | Zeichenfolge (uuid) | nein |  | ID des Indizierungslaufs. |
+| `severity` | Abfrage | Zeichenfolge | nein |  | Mindestschweregrad der zurückzugebenden Diagnosemeldungen.<br/>Übliche Werte:<br/>- `info`: Alle Diagnosemeldungen.<br/>- `warning`: Warnungen und Fehler.<br/>- `error`: Nur Fehler. |
+| `offset` | Abfrage | Ganzzahl (int32) | nein | `0` | Anzahl der zu überspringenden Einträge (Seitennavigation).<br/>Bereich: 0 bis zum Serverlimit. |
+| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl der zurückzugebenden Einträge.<br/>Bereich: 1 bis zum Serverlimit. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`DiagnosticsResponse`](#schema-diagnosticsresponse) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/diagnostics"
+```
+
+## Schemas {#schemas}
+
+Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen sind in `camelCase` geschrieben; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
+
+### `DiagnosticSummary` {#schema-diagnosticsummary}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Ganzzahl (int64) | ja |  |
+| `runId` | Zeichenfolge (uuid) | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `path` | Zeichenfolge, null zulässig | ja |  |
+| `stage` | Zeichenfolge | ja |  |
+| `component` | Zeichenfolge, null zulässig | ja |  |
+| `severity` | Zeichenfolge | ja |  |
+| `message` | Zeichenfolge | ja |  |
+| `line` | Ganzzahl (int32), null zulässig | ja |  |
+| `attempts` | Ganzzahl (int32) | ja |  |
+| `createdAt` | Zeichenfolge (date-time) | ja |  |
+
+### `DiagnosticsResponse` {#schema-diagnosticsresponse}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `total` | Ganzzahl (int32) | ja |  |
+| `items` | Array von [`DiagnosticSummary`](#schema-diagnosticsummary) | ja |  |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge (uuid) | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `status` | Zeichenfolge | ja |  |
+| `trigger` | Zeichenfolge | ja |  |
+| `fullRebuild` | Boolescher Wert | nein |  |
+| `queuedAt` | Zeichenfolge (date-time) | nein |  |
+| `startedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `finishedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `durationSeconds` | Zahl (double), null zulässig | nein |  |
+| `filesDiscovered` | Ganzzahl (int32) | nein |  |
+| `filesAdded` | Ganzzahl (int32) | nein |  |
+| `filesChanged` | Ganzzahl (int32) | nein |  |
+| `filesUnchanged` | Ganzzahl (int32) | nein |  |
+| `filesDeleted` | Ganzzahl (int32) | nein |  |
+| `filesRenamed` | Ganzzahl (int32) | nein |  |
+| `filesFailed` | Ganzzahl (int32) | nein |  |
+| `filesSkipped` | Ganzzahl (int32) | nein |  |
+| `chunksEmbedded` | Ganzzahl (int32) | nein |  |
+| `embeddingsPending` | Ganzzahl (int32) | nein |  |
+| `entitiesExtracted` | Ganzzahl (int32) | nein |  |
+| `relationsExtracted` | Ganzzahl (int32) | nein |  |
+| `summary` | Zeichenfolge, null zulässig | nein |  |
+| `error` | Zeichenfolge, null zulässig | nein |  |
+| `requestedBy` | Zeichenfolge, null zulässig | nein |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), null zulässig | nein |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `queueWaitMs` | Zahl (double), null zulässig | nein |  |
+| `scanMs` | Ganzzahl (int64) | nein |  |
+| `readMs` | Ganzzahl (int64) | nein |  |
+| `parseMs` | Ganzzahl (int64) | nein |  |
+| `storeMs` | Ganzzahl (int64) | nein |  |
+| `corpusMs` | Ganzzahl (int64) | nein |  |
+| `linkMs` | Ganzzahl (int64) | nein |  |
+| `embedMs` | Ganzzahl (int64) | nein |  |
+| `bytesRead` | Ganzzahl (int64) | nein |  |
+| `cpuTimeMs` | Ganzzahl (int64) | nein |  |
+| `cpuPercent` | Zahl (double), null zulässig | nein |  |
+| `peakWorkingSetBytes` | Ganzzahl (int64) | nein |  |
+| `filesPerSecond` | Zahl (double), null zulässig | nein |  |
+| `embeddingsPerSecond` | Zahl (double), null zulässig | nein |  |
+
+{/* END GENERATED API REFERENCE */}

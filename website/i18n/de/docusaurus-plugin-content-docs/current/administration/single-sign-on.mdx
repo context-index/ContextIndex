@@ -1,0 +1,148 @@
+---
+title: "Single Sign-on (OpenID Connect)"
+description: "Mit dem Identitätsanbieter des Unternehmens anmelden: die Konfigurationsschlüssel, die Weiterleitungs-URI, die Zuordnung von Gruppen zu Rollen, automatische Konten, die Sitzungsdauer und das Vorgehen bei fehlgeschlagener Anmeldung."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex ermöglicht Benutzern die Anmeldung über einen externen **OpenID Connect**-Identitätsanbieter (Microsoft Entra ID, Keycloak, Okta, Auth0,
+Google Workspace, Authentik, ADFS und andere). Lokale Konten funktionieren weiterhin parallel. Single Sign-on wird in
+`appsettings.json` oder über Umgebungsvariablen konfiguriert, nicht in der Oberfläche, und wird nach einem Neustart wirksam. Besonders nützlich ist es im
+[Central-Modus](./deployment-modes).
+
+<Screenshot
+  name="sso/login"
+  alt="Die Anmeldeseite mit dem lokalen Anmeldeformular und der Schaltfläche für die Unternehmensanmeldung darunter"
+  marks={[
+    {n: 1, region: 'local'},
+    {n: 2, region: 'external'},
+  ]}
+/>
+
+1. Das lokale Anmeldeformular (<span class="ci-ui">Benutzername</span>, <span class="ci-ui">Passwort</span>, <span class="ci-ui">Anmelden</span>): für lokale Konten, auch bei aktiviertem Single Sign-on.
+2. Die Schaltfläche des Identitätsanbieters mit dem Text aus `ContextIndex:Oidc:DisplayName` (Standard `Company sign-in`). Sie wird nur angezeigt,
+   wenn Single Sign-on aktiviert ist.
+
+## Den Identitätsanbieter konfigurieren {#configure-the-identity-provider}
+
+Registriere ContextIndex beim Identitätsanbieter als **Webanwendung** (vertraulicher Client) mit dem Autorisierungscode-Flow:
+
+| Einstellung beim Anbieter | Wert |
+|---|---|
+| Weiterleitungs-URI (Callback) | `https://<your server>/signin-oidc`, zum Beispiel `https://contextindex.example.org/signin-oidc` |
+| Grant-Typ | Autorisierungscode (ContextIndex verwendet PKCE) |
+| Scopes | `openid`, `profile`, `email` (und was dein Anbieter für Gruppen benötigt) |
+| Claims | `sub`, `name`, `preferred_username`, `email` und der Gruppen-Claim, wenn du Gruppen zuordnest |
+
+Notiere die **Aussteller-URL** (Authority), die **Client-ID** und das **Client-Secret**.
+
+## ContextIndex konfigurieren {#configure-contextindex}
+
+```json title="appsettings.json"
+{
+  "ContextIndex": {
+    "DeploymentMode": "Central",
+    "PublicBaseUrl": "https://contextindex.example.org",
+    "Oidc": {
+      "Enabled": true,
+      "DisplayName": "Sign in with Contoso",
+      "Authority": "https://login.example.org/realms/team",
+      "ClientId": "contextindex",
+      "ClientSecret": "<from the identity provider>",
+      "GroupsClaim": "groups",
+      "AdministratorGroups": [ "contextindex-admins" ],
+      "MaintainerGroups": [ "contextindex-maintainers" ]
+    }
+  }
+}
+```
+
+Bewahre das Client-Secret nicht in Dateien auf, die weitergegeben werden: Setze es als Umgebungsvariable `ContextIndex__Oidc__ClientSecret` oder in deinem
+Geheimnisspeicher.
+
+| Schlüssel | Standard | Wirkung |
+|---|---|---|
+| `ContextIndex:Oidc:Enabled` | `false` | Aktiviert Single Sign-on. |
+| `ContextIndex:Oidc:DisplayName` | `Company sign-in` | Der Text der Schaltfläche auf der Anmeldeseite. |
+| `ContextIndex:Oidc:Authority` | – | Die Aussteller-URL des Anbieters. Seine Metadaten (`/.well-known/openid-configuration`) müssen über HTTPS erreichbar sein. Bei aktiviertem Single Sign-on erforderlich. |
+| `ContextIndex:Oidc:ClientId` | – | Die Client-ID. Bei aktiviertem Single Sign-on erforderlich. |
+| `ContextIndex:Oidc:ClientSecret` | – | Das Client-Secret. |
+| `ContextIndex:Oidc:Scopes` | `openid`, `profile`, `email` | Die angeforderten Scopes. Ersetze die gesamte Liste (füge zum Beispiel `groups` hinzu). |
+| `ContextIndex:Oidc:GroupsClaim` | `groups` | Der Claim, der die Gruppen des Benutzers auflistet (aus dem ID-Token oder dem Userinfo-Endpunkt). |
+| `ContextIndex:Oidc:AdministratorGroups` | leer | Mitglieder einer dieser Gruppen werden Administratoren. |
+| `ContextIndex:Oidc:MaintainerGroups` | leer | Mitglieder einer dieser Gruppen werden Maintainer. |
+| `ContextIndex:Oidc:AutoProvisionUsers` | `true` | Erstellt bei der ersten Anmeldung eines unbekannten Benutzers ein Konto. `false`: Nur Benutzer, die bereits ein verknüpftes Konto haben, können sich anmelden. |
+| `ContextIndex:Oidc:MaxSessionLifetime` | `1.00:00:00` (24 Stunden) | Absolute Dauer einer Sitzung, die mit Single Sign-on begonnen hat (Format `d.hh:mm:ss`). Danach meldet sich der Benutzer erneut beim Anbieter an. Null oder kleiner: der Standardwert. |
+
+Mit `Enabled`, aber ohne `Authority` oder `ClientId`, startet der Server nicht:
+<span class="ci-msg">ContextIndex:Oidc requires Authority and ClientId when enabled.</span>
+
+Das Anmeldeformular der Seite darf Formulardaten nur an ContextIndex und an die konfigurierte Authority senden (Content-Security-Policy `form-action`).
+
+## Was bei einer Anmeldung geschieht {#what-happens-at-a-sign-in}
+
+1. Die Schaltfläche öffnet `/account/external`, wodurch der Browser zum Identitätsanbieter weitergeleitet wird.
+2. Nach der dortigen Anmeldung leitet der Anbieter zurück zu `/signin-oidc`. ContextIndex liest die Claims (auch vom Userinfo-Endpunkt).
+3. Das Konto wird anhand von **Aussteller und Subjekt** (`sub`) ermittelt: Dasselbe Subjekt bei einem anderen Anbieter ist eine andere Person.
+4. Ein unbekannter Benutzer erhält ein Konto, wenn `AutoProvisionUsers` aktiviert ist. Sein Benutzername besteht aus `ext-`, 8 zufälligen Hexadezimalzeichen, `-` und
+   den ersten 32 Buchstaben und Ziffern von `preferred_username` (oder `email` oder dem Subjekt), zum Beispiel `ext-3f9c0b6e-jdoe`; der Anzeigename stammt aus `name`, die E-Mail-Adresse
+   aus `email`.
+5. Die **Rolle wird bei jeder Anmeldung** anhand der Gruppen **festgelegt**: eine Gruppe aus `AdministratorGroups` → Administrator, andernfalls eine Gruppe aus
+   `MaintainerGroups` → Maintainer, andernfalls Leser. Gruppennamen werden ohne Berücksichtigung der Gross- und Kleinschreibung verglichen.
+6. Die Gruppen des Benutzers bleiben in der Sitzung erhalten, sodass [Gruppenfreigaben](./users-and-access#project-permissions) gelten. Die Rolle begrenzt sie:
+   Eine Freigabe mit Verwalten für eine Gruppe erlaubt nur Mitgliedern mit der Rolle Maintainer (oder Administrator) die Verwaltung; Mitglieder mit der Rolle Leser können lesen
+   ([Die Rolle begrenzt jede Freigabe](./users-and-access#the-role-caps-every-grant)). Damit jemand verwalten kann, füge die Person einer Gruppe aus
+   `MaintainerGroups` hinzu.
+
+:::warning[Der Anbieter bestimmt die Rolle]
+
+Eine Rolle, die du unter [Benutzer & Zugriff](./users-and-access) für ein Single-Sign-on-Konto änderst, wird bei dessen nächster Anmeldung ersetzt. Ändere stattdessen die
+Gruppenmitgliedschaft beim Anbieter. Um jemandem den Zugriff zu verwehren, deaktiviere das Konto in ContextIndex (es wird auch dann abgewiesen, wenn der
+Anbieter den Benutzer zulässt) oder entferne die Person beim Anbieter.
+
+:::
+
+Single-Sign-on-Konten tragen unter Benutzer & Zugriff die Kennzeichnung <span class="ci-ui">extern</span> und haben weder ein Passwort noch eine
+Schaltfläche <span class="ci-ui">Passwort zurücksetzen</span>.
+
+## Sitzungen {#sessions}
+
+| Sitzung | Dauer |
+|---|---|
+| Lokales Konto | 8 Stunden, wird während der Nutzung der Oberfläche verlängert. |
+| Single Sign-on | Ebenso, aber höchstens `MaxSessionLifetime` (standardmässig 24 Stunden) nach der Anmeldung beim Anbieter. Danach meldet sich der Benutzer erneut an, sodass entfernte Gruppenmitgliedschaften und deaktivierte Konten beim Anbieter wirksam werden. |
+
+Jede Sitzung wird jede Minute erneut geprüft (`ContextIndex:Security:SessionRevalidationInterval`, Standard `00:01:00`): Deaktivierte
+Benutzer, geänderte Rollen und zurückgesetzte Passwörter führen zum Beenden offener Sitzungen.
+
+## Meldungen und Lösungen {#messages-and-solutions}
+
+Jeder Fehler führt zurück zur Anmeldeseite mit der Meldung <span class="ci-msg">Die externe Anmeldung ist fehlgeschlagen oder nicht erlaubt.</span> Das
+[Audit-Protokoll](./security-and-audit) nennt den Grund:
+
+| Audit-Aktion | Ursache | Lösung |
+|---|---|---|
+| `login.external-failed` (mit dem Fehler unter *Details*) | Der Anbieter ist nicht erreichbar, die Weiterleitungs-URI ist nicht registriert, State oder Nonce ist ungültig (zum Beispiel hat die Anmeldung zu lange gedauert oder Cookies werden blockiert), oder das Token wurde abgewiesen. | Prüfe die Weiterleitungs-URI, die Authority und das Client-Secret; prüfe das Serverprotokoll. |
+| `login.external-denied` | Der Anbieter hat mit `access_denied` geantwortet: Der Benutzer hat abgebrochen oder ist der Anwendung nicht zugewiesen. | Weise den Benutzer beim Anbieter der Anwendung zu. |
+| `login.external-rejected` – `auto-provisioning disabled` | Ein unbekannter Benutzer und `AutoProvisionUsers=false`. | Aktiviere automatische Konten oder verknüpfe zuerst das Konto. |
+| `login.external-rejected` – `user disabled` | Das Konto ist in ContextIndex deaktiviert. | Aktiviere es unter Benutzer & Zugriff. |
+| `login.external-succeeded` | Eine erfolgreiche Anmeldung. | |
+| `user.provisioned-external` | Bei der ersten Anmeldung wurde ein Konto erstellt (*Details*: die Rolle). | |
+
+**Administration → Diagnose** zeigt <span class="ci-ui">Externe Anmeldung (OIDC)</span> mit dem Schaltflächentext und der Authority an.
+Damit kannst du prüfen, was der Server aus seiner Konfiguration gelesen hat. Weitere Hilfe: [Anmeldeprobleme](../troubleshooting/sign-in-problems).
+
+## Anwendungsfälle {#use-cases}
+
+- **Alle mit einem Unternehmenskonto dürfen lesen.** Lass `AutoProvisionUsers` aktiviert und erteile unter [Benutzer & Zugriff](./users-and-access#project-permissions) der Gruppe aller Mitarbeitenden (oder für *Alle Projekte*
+  der Rolle Leser) eine Freigabe mit Lesen.
+- **Administratoren über eine Gruppe.** Nimm die ContextIndex-Administratoren beim Anbieter in eine Gruppe auf und trage diese in
+  `AdministratorGroups` ein. Behalte einen lokalen Administrator für den Fall, dass der Anbieter nicht erreichbar ist.
+- **Nur eingeladene Personen.** Setze `AutoProvisionUsers=false`.
+
+## Verwandte Seiten {#related-pages}
+
+- [Benutzer & Zugriff](./users-and-access): Rollen und Gruppenfreigaben.
+- [Local- und Central-Modus](./deployment-modes).
+- [OAuth-Clients](./oauth-clients): Anmeldung entfernter MCP-Clients (ein anderer Mechanismus: ContextIndex ist dort der Autorisierungsserver).
+- [Konfigurationsreferenz](./configuration-reference).
