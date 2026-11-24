@@ -232,11 +232,10 @@ function annotate() {
             }));
         }
 
-        // Rings less than 10 px apart (their lines and glow nearly touch: a row of small parts) would read as one blob: numbers only, as with
-        // more than MAX_RINGS marks.
-        const encloses = (a, b) => a.l <= b.l && a.t <= b.t && a.r >= b.r && a.b >= b.b;
-        if (modern && rings.some((g, i) => rings.some((o, j) => j > i && !encloses(g, o) && !encloses(o, g)
-            && Math.max(o.l - g.r, g.l - o.r, o.t - g.b, g.t - o.b) < 10))) {
+        // Rings side by side less than 10 px apart (their lines and glow nearly touch: a row of small parts) would read as one blob:
+        // numbers only, as with more than MAX_RINGS marks.
+        if (modern && rings.some((g, i) => rings.some((o, j) => j > i && g.t < o.b && o.t < g.b
+            && Math.max(o.l - g.r, g.l - o.r) >= -2 && Math.max(o.l - g.r, g.l - o.r) < 10))) {
             rings = [];
             ringed = false;
         }
