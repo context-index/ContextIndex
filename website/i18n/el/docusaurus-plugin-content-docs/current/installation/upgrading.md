@@ -30,14 +30,14 @@ description: "Αναβαθμίστε το ContextIndex σε νέα έκδοση:
 
 ## Η πολιτική μετεγκατάστασης {#the-migration-policy}
 
-Μόνο δύο διεργασίες αλλάζουν ένα σχήμα: η **υπηρεσία φιλοξενίας web** κατά την εκκίνησή της και το `contextindex migrate`. Κάθε άλλη εντολή, καθώς και ο τοπικός διακομιστής MCP,
+Μόνο δύο διεργασίες αλλάζουν ένα σχήμα: ο **web host** κατά την εκκίνησή του και το `contextindex migrate`. Κάθε άλλη εντολή, καθώς και ο τοπικός διακομιστής MCP,
 αρνείται να λειτουργήσει με βάση δεδομένων που έχει παλαιό σχήμα.
 
 | Διεργασία | Νέα, κενή βάση δεδομένων | Υπάρχουσα βάση δεδομένων, παλαιότερο σχήμα | Βάση δεδομένων νεότερης έκδοσης |
 |---|---|---|---|
-| Υπηρεσία φιλοξενίας web, `AutomaticUpgrade=Safe` (προεπιλογή) | δημιουργείται | SQLite: αναβαθμίζεται μετά από επαληθευμένο αντίγραφο ασφαλείας. PostgreSQL: **άρνηση** με οδηγίες | άρνηση |
-| Υπηρεσία φιλοξενίας web, `AutomaticUpgrade=Always` | δημιουργείται | αναβαθμίζεται· PostgreSQL χωρίς αντίγραφο ασφαλείας από το ContextIndex (δική σας ευθύνη, καταγράφεται) | άρνηση |
-| Υπηρεσία φιλοξενίας web, `AutomaticUpgrade=Never` | άρνηση (εκτελέστε `migrate`) | άρνηση (εκτελέστε `migrate`) | άρνηση |
+| Web host, `AutomaticUpgrade=Safe` (προεπιλογή) | δημιουργείται | SQLite: αναβαθμίζεται μετά από επαληθευμένο αντίγραφο ασφαλείας. PostgreSQL: **άρνηση** με οδηγίες | άρνηση |
+| Web host, `AutomaticUpgrade=Always` | δημιουργείται | αναβαθμίζεται· PostgreSQL χωρίς αντίγραφο ασφαλείας από το ContextIndex (δική σας ευθύνη, καταγράφεται) | άρνηση |
+| Web host, `AutomaticUpgrade=Never` | άρνηση (εκτελέστε `migrate`) | άρνηση (εκτελέστε `migrate`) | άρνηση |
 | `contextindex migrate` | δημιουργείται | SQLite: αναβαθμίζεται μετά από επαληθευμένο αντίγραφο ασφαλείας (`--skip-backup` για παράλειψη). PostgreSQL: απαιτεί `--confirm-backup` | άρνηση |
 | Άλλες εντολές CLI (`index`, `search`, `projects`, `setup-admin`, `models`, `info`, …) | δημιουργείται | **άρνηση** | άρνηση |
 | Τοπικός διακομιστής MCP (`contextindex mcp`) | **άρνηση** | **άρνηση** | άρνηση |
@@ -57,7 +57,7 @@ description: "Αναβαθμίστε το ContextIndex σε νέα έκδοση:
 4. Αφαιρείται τυχόν κλείδωμα μετεγκατάστασης που έχει απομείνει από προηγούμενη αναβάθμιση η οποία τερματίστηκε αναγκαστικά.
 5. Εφαρμόζονται οι μετεγκαταστάσεις, καθεμία στη δική της συναλλαγή, και ελέγχεται το αποτέλεσμα.
 
-Οι **Βάσεις δεδομένων έργων** ακολουθούν τους ίδιους κανόνες όταν ανοίγονται: ένα παλαιότερο σχήμα γνώσης αναβαθμίζεται μόνο από την υπηρεσία φιλοξενίας web ή το
+Οι **βάσεις δεδομένων έργων** ακολουθούν τους ίδιους κανόνες όταν ανοίγονται: ένα παλαιότερο σχήμα γνώσης αναβαθμίζεται μόνο από τον web host ή το
 `contextindex migrate` (τα αρχεία SQLite μετά από αντιγραφή στο `<data>/projects/backups/`, οι βάσεις δεδομένων PostgreSQL μόνο με `--confirm-backup` ή
 `AutomaticUpgrade=Always`), καθεμία σε μία συναλλαγή. Μια βάση δεδομένων έργου νεότερης έκδοσης καθιστά μη διαθέσιμο μόνο το συγκεκριμένο έργο· δεν
 τροποποιείται ποτέ.
@@ -69,7 +69,7 @@ description: "Αναβαθμίστε το ContextIndex σε νέα έκδοση:
 [Αναζήτηση με λέξεις-κλειδιά στην PostgreSQL](../administration/database#keyword-search-on-postgresql).
 
 - Η **PostgreSQL** χρειάζεται τη συνήθη επιβεβαιωμένη αναβάθμιση: δημιουργήστε αντίγραφα ασφαλείας και έπειτα εκτελέστε `contextindex migrate --confirm-backup` (ή
-  ορίστε `AutomaticUpgrade=Always`), όπως περιγράφεται [παρακάτω](#postgresql-direct-installation-or-server). Μέχρι τότε, η υπηρεσία φιλοξενίας web αρνείται να χρησιμοποιήσει τις παλαιότερες
+  ορίστε `AutomaticUpgrade=Always`), όπως περιγράφεται [παρακάτω](#postgresql-direct-installation-or-server). Μέχρι τότε, ο web host αρνείται να χρησιμοποιήσει τις παλαιότερες
   βάσεις δεδομένων και η προηγούμενη έκδοση συνεχίζει να λειτουργεί.
 - Το βήμα **προσθέτει μόνο δύο στήλες**, επομένως είναι γρήγορο και δεν διατηρεί κλείδωμα για μεγάλο χρονικό διάστημα. Στη συνέχεια, ο διακομιστής συμπληρώνει τα υπάρχοντα τμήματα στο
   παρασκήνιο, 1.000 ανά συναλλαγή, και δημιουργεί το νέο ευρετήριο ταυτόχρονα με τις άλλες λειτουργίες. Η αναζήτηση λειτουργεί σε όλη τη διάρκεια: η αναζήτηση με λέξεις-κλειδιά συνεχίζει να χρησιμοποιεί την
@@ -94,7 +94,7 @@ description: "Αναβαθμίστε το ContextIndex σε νέα έκδοση:
   συμβολοσειρές, τοπικές συναρτήσεις) εξαφανίζονται και εμφανίζονται μέθοδοι που τα μοτίβα δεν εντόπιζαν. Η αναθεώρηση 5 των προεπιλογών προσθέτει τα `.hs` και `.jl` στις αποθηκευμένες
   επεκτάσεις αρχείων κώδικα μία φορά (μια λίστα που αποθήκευσε διαχειριστής με αυτήν την έκδοση δεν αλλάζει ξανά), ώστε η επόμενη εκτέλεση ευρετηρίασης ενός φακέλου κώδικα να
   ευρετηριάζει και τα αρχεία Haskell και Julia που περιέχει. Τα συμπιεσμένα αρχεία διανομής αυξάνονται κατά περίπου 4 έως 5 MB ανά πλατφόρμα για τις εννέα νέες γραμματικές.
-- **Για να διατηρήσετε την προηγούμενη ανάλυση**, ορίστε `CONTEXTINDEX_TREE_SITTER=0` για την υπηρεσία φιλοξενίας web και το CLI (η επόμενη εκτέλεση ευρετηρίασης αναλύει τότε αυτά τα
+- **Για να διατηρήσετε την προηγούμενη ανάλυση**, ορίστε `CONTEXTINDEX_TREE_SITTER=0` για τον web host και το CLI (η επόμενη εκτέλεση ευρετηρίασης αναλύει τότε αυτά τα
   αρχεία άλλη μία φορά, δομικά). Η σελίδα *Διαχείριση → Πρόσθετα → Υποστηριζόμενες γλώσσες* εμφανίζει το επίπεδο που ισχύει
   ([Πρόσθετα](../administration/plugins#supported-languages)).
 
@@ -102,18 +102,18 @@ description: "Αναβαθμίστε το ContextIndex σε νέα έκδοση:
 
 Αυτή είναι η προεπιλεγμένη τοπική εγκατάσταση (Windows, Linux, macOS).
 
-1. **Σταματήστε** το ContextIndex: την υπηρεσία φιλοξενίας web και κάθε εντολή `contextindex` ή διακομιστή MCP που χρησιμοποιεί τον ίδιο κατάλογο δεδομένων (κλείστε τη συνεδρία του
+1. **Σταματήστε** το ContextIndex: τον web host και κάθε εντολή `contextindex` ή διακομιστή MCP που χρησιμοποιεί τον ίδιο κατάλογο δεδομένων (κλείστε τη συνεδρία του
    πράκτορα προγραμματισμού σας).
-2. **Δημιουργήστε αντίγραφο ασφαλείας** (συνιστάται· η υπηρεσία φιλοξενίας web δημιουργεί επίσης το δικό της αντίγραφο ασφαλείας πριν από την αναβάθμιση): `contextindex backup`.
+2. **Δημιουργήστε αντίγραφο ασφαλείας** (συνιστάται· ο web host δημιουργεί επίσης το δικό του αντίγραφο ασφαλείας πριν από την αναβάθμιση): `contextindex backup`.
 3. **Εγκαταστήστε τη νέα έκδοση δίπλα στην παλαιά**: αποσυμπιέστε το αρχείο διανομής σε νέο φάκελο. Μην το αποσυμπιέζετε ποτέ πάνω στην εγκατάσταση που
    εκτελείται.
 4. **Κατευθύνετε τα πάντα στον νέο φάκελο**: την προγραμματισμένη εργασία, την υπηρεσία Windows (`sc.exe config ContextIndex binPath= …`, δείτε την ενότητα
    [Εκτέλεση ως υπηρεσία](../administration/running-as-a-service.md#windows-service)), τον σύνδεσμο `current` της μονάδας systemd ή τον πράκτορα εκκίνησης· την καταχώριση `PATH` ή τον συμβολικό σύνδεσμο του
    CLI· την εντολή στις ρυθμίσεις του πελάτη MCP σας. Αν χρησιμοποιείτε το CLI ως [εργαλείο .NET](../cli/index.md#net-tool), ενημερώστε το στην
    ίδια έκδοση από τα πακέτα της νέας έκδοσης (τα οποία έχετε λάβει σε ξεχωριστό φάκελο):
-   `dotnet tool update -g ContextIndex.Cli --version <new version> --source <folder>`. Το εργαλείο και η υπηρεσία φιλοξενίας web πρέπει να έχουν την ίδια έκδοση:
+   `dotnet tool update -g ContextIndex.Cli --version <new version> --source <folder>`. Το εργαλείο και ο web host πρέπει να έχουν την ίδια έκδοση:
    ένα παλαιότερο ή νεότερο CLI αρνείται να χρησιμοποιήσει τη βάση δεδομένων.
-5. **Εκκινήστε τη νέα υπηρεσία φιλοξενίας web.** Δημιουργεί αντίγραφα ασφαλείας, επαληθεύει και αναβαθμίζει τις βάσεις δεδομένων και καταγράφει αυτές τις ενέργειες:
+5. **Εκκινήστε τον νέο web host.** Δημιουργεί αντίγραφα ασφαλείας, επαληθεύει και αναβαθμίζει τις βάσεις δεδομένων και καταγράφει αυτές τις ενέργειες:
 
    ```text
    info: ContextIndex.Infrastructure.Persistence.SchemaMigrator[0]
@@ -122,7 +122,7 @@ description: "Αναβαθμίστε το ContextIndex σε νέα έκδοση:
          Applying <n> database migration(s): <migration>, …
    ```
 
-   Εναλλακτικά, εκτελέστε πρώτα `contextindex migrate` με το νέο CLI και έπειτα εκκινήστε την υπηρεσία.
+   Εναλλακτικά, εκτελέστε πρώτα `contextindex migrate` με το νέο CLI και έπειτα εκκινήστε τον web host.
 6. Διατηρήστε τον παλαιό φάκελο μέχρι να βεβαιωθείτε· σας επιτρέπει να επιστρέψετε στην προηγούμενη έκδοση (δείτε την ενότητα [Επαναφορά προηγούμενης έκδοσης](#rollback)).
 
 Σε Linux με τη διάταξη της [εγκατάστασης διακομιστή](./linux#3-install-as-a-server-systemd-system-service):
@@ -138,7 +138,7 @@ sudo journalctl -u contextindex -f
 
 ## PostgreSQL: άμεση εγκατάσταση ή διακομιστής {#postgresql-direct-installation-or-server}
 
-Το ContextIndex δεν μπορεί να δημιουργήσει αντίγραφα ασφαλείας της PostgreSQL. Επομένως, η υπηρεσία φιλοξενίας web **δεν** αναβαθμίζει από προεπιλογή μια βάση δεδομένων PostgreSQL· αρνείται να εκκινήσει
+Το ContextIndex δεν μπορεί να δημιουργήσει αντίγραφα ασφαλείας της PostgreSQL. Επομένως, ο web host **δεν** αναβαθμίζει από προεπιλογή μια βάση δεδομένων PostgreSQL· αρνείται να εκκινήσει
 και σας ενημερώνει τι πρέπει να κάνετε, ενώ η προηγούμενη έκδοση συνεχίζει να λειτουργεί με την αμετάβλητη βάση δεδομένων.
 
 1. **Σταματήστε όλες τις διεργασίες ContextIndex** που χρησιμοποιούν τη βάση δεδομένων.
@@ -159,14 +159,14 @@ sudo journalctl -u contextindex -f
    contextindex migrate --confirm-backup
    ```
 
-4. **Εκκινήστε** τη νέα υπηρεσία φιλοξενίας web.
+4. **Εκκινήστε** τον νέο web host.
 
 Για διαχειριζόμενες βάσεις δεδομένων με ανάκτηση σε συγκεκριμένη χρονική στιγμή, μπορείτε να ορίσετε `ContextIndex__Database__Migrations__AutomaticUpgrade=Always` αντί για το βήμα 3.
 
 ### Πολλές εγκαταστάσεις ή συστήματα ενορχήστρωσης {#several-instances-or-orchestrators}
 
-- Εκτελέστε τη μετεγκατάσταση **μία φορά**, ως ξεχωριστό βήμα πριν από τη διάθεση των νέων υπηρεσιών φιλοξενίας web (για παράδειγμα, μια εργασία Kubernetes ή ένα βήμα ανάπτυξης
-  με τη νέα εικόνα που εκτελεί `contextindex migrate --confirm-backup`) και ορίστε `AutomaticUpgrade=Never` στις υπηρεσίες φιλοξενίας web.
+- Εκτελέστε τη μετεγκατάσταση **μία φορά**, ως ξεχωριστό βήμα πριν από τη διάθεση των νέων web host (για παράδειγμα, μια εργασία Kubernetes ή ένα βήμα ανάπτυξης
+  με τη νέα εικόνα που εκτελεί `contextindex migrate --confirm-backup`) και ορίστε `AutomaticUpgrade=Never` στους web host.
 - Κατά τη διάρκεια μιας κυλιόμενης ενημέρωσης, οι παλαιές και οι νέες εγκαταστάσεις μοιράζονται για λίγο τη βάση δεδομένων. Μια έκδοση της οποίας η μετεγκατάσταση δεν είναι συμβατή με προηγούμενες εκδόσεις το αναφέρει
   στις σημειώσεις έκδοσής της· σε αυτήν την περίπτωση, σταματήστε όλες τις παλαιές εγκαταστάσεις πριν από τη μετεγκατάσταση.
 - **Η επαναφορά προηγούμενης εικόνας δεν επαναφέρει τη βάση δεδομένων.** Επαναφέρετε το αντίγραφο ασφαλείας και έπειτα εκκινήστε την παλαιά έκδοση.
@@ -201,12 +201,12 @@ docker compose $F up -d
 
 ### PostgreSQL σε Docker: μετάβαση σε αποκλειστικό ρόλο εφαρμογής {#postgresql-in-docker-switch-to-a-dedicated-application-role}
 
-Οι τρέχουσες επικαλύψεις Compose δημιουργούν έναν **αποκλειστικό ρόλο εφαρμογής** κατά την αρχικοποίηση ενός τόμου PostgreSQL (βλ.
+Τα τρέχοντα αρχεία επικάλυψης Compose δημιουργούν έναν **αποκλειστικό ρόλο εφαρμογής** κατά την αρχικοποίηση ενός τόμου PostgreSQL (βλ.
 [Docker](./docker#what-the-init-script-creates)): το ContextIndex συνδέεται ως `contextindex` με `CREATEDB` αλλά χωρίς δικαιώματα υπερχρήστη,
 και ο υπερχρήστης `postgres` έχει δικό του κωδικό πρόσβασης (`CONTEXTINDEX_DB_SUPERUSER_PASSWORD`).
 
 Οι τόμοι που δημιουργήθηκαν **πριν** από αυτή την αλλαγή συνεχίζουν να λειτουργούν, αλλά σε αυτούς το ContextIndex εξακολουθεί να συνδέεται ως ο υπερχρήστης `contextindex` (ο
-υπερχρήστης αρχικής εκκίνησης της εικόνας· η PostgreSQL δεν μπορεί να του αφαιρέσει το δικαίωμα υπερχρήστη και τα σενάρια αρχικοποίησης δεν εκτελούνται ποτέ σε υπάρχοντα τόμο). Ο
+υπερχρήστης αρχικής εκκίνησης της εικόνας· η PostgreSQL δεν μπορεί να του αφαιρέσει το δικαίωμα υπερχρήστη και τα script αρχικοποίησης δεν εκτελούνται ποτέ σε υπάρχοντα τόμο). Ο
 έλεγχος <span class="ci-ui">Δικαίωμα δημιουργίας βάσης δεδομένων</span> της αποθηκευμένης σύνδεσης εμφανίζει τότε το μήνυμα
 <span class="ci-ui">Ο 'contextindex' είναι υπερχρήστης (ένας ρόλος μόνο με CREATEDB είναι επαρκής και ασφαλέστερος).</span> Για να μεταφέρετε έναν τέτοιο τόμο σε
 ξεχωριστό ρόλο εφαρμογής, για παράδειγμα `contextindex_app`:
@@ -243,10 +243,10 @@ done
 Το `docker/postgres/transfer-ownership.sql` μεταβιβάζει την κυριότητα της βάσης δεδομένων, των πινάκων, των προβολών, των ακολουθιών, των συναρτήσεων, των τύπων και των σχημάτων της (όχι των
 αντικειμένων επεκτάσεων όπως το pgvector) και μπορεί να εκτελεστεί ξανά με ασφάλεια.
 
-## Επαναφορά {#rollback}
+## Επαναφορά προηγούμενης έκδοσης {#rollback}
 
 Η επαναφορά αποκαθιστά την κατάσταση πριν από την αναβάθμιση· οι αλλαγές που έγιναν μετά την αναβάθμιση χάνονται. Η παλιά έκδοση απορρίπτει μια αναβαθμισμένη
-βάση δεδομένων (<span class="ci-msg">Η βάση δεδομένων διαχείρισης αναβαθμίστηκε από νεότερη έκδοση του ContextIndex: …</span>), επομένως προηγείται η επαναφορά του αντιγράφου
+βάση δεδομένων (<span class="ci-msg">The management database was upgraded by a newer ContextIndex version: …</span>), επομένως προηγείται η επαναφορά του αντιγράφου
 ασφαλείας.
 
 **SQLite (απευθείας εγκατάσταση ή Docker):** διακόψτε όλες τις διεργασίες και, στη συνέχεια, επαναφέρετε τα δεδομένα από τον φάκελο αντιγράφων ασφαλείας
@@ -267,7 +267,7 @@ cp <backup-folder>/database.json <data>/             # if present
 **PostgreSQL:** διακόψτε όλες τις διεργασίες, επαναφέρετε τα αρχεία εξαγωγής (`pg_restore --clean --if-exists -d contextindex contextindex.dump`, αντίστοιχα για
 κάθε βάση δεδομένων έργου), επαναφέρετε τα `keys/` και `database.json` εάν χρειάζεται και, στη συνέχεια, εκκινήστε την παλιά έκδοση.
 
-## Διακοπείσες αναβαθμίσεις {#interrupted-upgrades}
+## Αναβαθμίσεις που διακόπηκαν {#interrupted-upgrades}
 
 | Διακοπή | Κατάσταση | Τι να κάνετε |
 |---|---|---|
@@ -280,20 +280,20 @@ cp <backup-folder>/database.json <data>/             # if present
 
 | Μήνυμα | Πού εμφανίζεται | Λύση |
 |---|---|---|
-| <span class="ci-msg">Η βάση δεδομένων διαχείρισης PostgreSQL χρειάζεται αναβάθμιση σε αυτή την έκδοση του ContextIndex (…· εκκρεμείς μετεγκαταστάσεις: …). Το ContextIndex δεν μπορεί να δημιουργήσει μόνο του αντίγραφο ασφαλείας της PostgreSQL: δημιουργήστε αντίγραφο ασφαλείας της βάσης δεδομένων (pg_dump -Fc) και, στη συνέχεια, εκτελέστε 'contextindex migrate --confirm-backup' (Docker: docker compose run --rm --entrypoint contextindex contextindex migrate --confirm-backup) ή ορίστε ContextIndex:Database:Migrations:AutomaticUpgrade=Always εάν η δημιουργία αντιγράφων ασφαλείας εξασφαλίζεται με άλλον τρόπο. Η προηγούμενη έκδοση συνεχίζει να λειτουργεί με τη βάση δεδομένων χωρίς αλλαγές.</span> | Σύστημα φιλοξενίας ιστού κατά την εκκίνηση | [Διαδικασία για PostgreSQL](#postgresql-direct-installation-or-server) |
-| <span class="ci-msg">Εκκρεμείς μετεγκαταστάσεις: …. Το ContextIndex δεν μπορεί να δημιουργήσει αντίγραφα ασφαλείας βάσεων δεδομένων PostgreSQL. Δημιουργήστε αντίγραφα ασφαλείας της βάσης δεδομένων διαχείρισης και των βάσεων δεδομένων έργων (pg_dump -Fc) και, στη συνέχεια, επαναλάβετε με --confirm-backup.</span> | `contextindex migrate` | Δημιουργήστε αντίγραφα ασφαλείας και, στη συνέχεια, προσθέστε `--confirm-backup`. |
-| <span class="ci-msg">Το σχήμα της βάσης δεδομένων είναι παλαιότερο από αυτή την έκδοση του ContextIndex (…· εκκρεμείς μετεγκαταστάσεις: …). Οι συνήθεις εντολές δεν αναβαθμίζουν ποτέ μια υπάρχουσα βάση δεδομένων: εκτελέστε πρώτα 'contextindex migrate' (ή εκκινήστε το σύστημα φιλοξενίας ιστού).</span> | Άλλες εντολές CLI | Εκτελέστε `contextindex migrate` ή εκκινήστε το σύστημα φιλοξενίας ιστού μία φορά. |
-| <span class="ci-msg">Το σχήμα της βάσης δεδομένων είναι παλαιότερο από αυτή την έκδοση του ContextIndex (…· εκκρεμείς μετεγκαταστάσεις: …). Ο διακομιστής MCP μέσω stdio δεν αναβαθμίζει ποτέ βάσεις δεδομένων: εκκινήστε το σύστημα φιλοξενίας ιστού ή εκτελέστε 'contextindex migrate'.</span> | Τοπικός διακομιστής MCP | Συνήθως: ο πράκτορας εξακολουθεί να εκκινεί το **νέο** CLI ενώ εκτελείται το σύστημα φιλοξενίας ιστού της παλιάς έκδοσης ή το αντίστροφο. Εκκινήστε το νέο σύστημα φιλοξενίας ιστού μία φορά. |
-| <span class="ci-msg">Το ContextIndex δεν έχει αρχικοποιηθεί σε αυτόν τον κατάλογο δεδομένων/αυτή τη βάση δεδομένων. Εκκινήστε το σύστημα φιλοξενίας ιστού μία φορά ή εκτελέστε 'contextindex migrate'· ο διακομιστής MCP μέσω stdio δεν δημιουργεί ούτε τροποποιεί ποτέ βάση δεδομένων.</span> | Τοπικός διακομιστής MCP | Ο διακομιστής MCP χρησιμοποιεί διαφορετικό κατάλογο δεδομένων από το σύστημα φιλοξενίας ιστού (ορίστε το `ContextIndex__DataDirectory` στη διαμόρφωση MCP) ή το ContextIndex δεν έχει εκκινηθεί ποτέ. |
-| <span class="ci-msg">Το σχήμα της βάσης δεδομένων χρειάζεται αναβάθμιση (εκκρεμείς μετεγκαταστάσεις: …) και οι αυτόματες μετεγκαταστάσεις είναι απενεργοποιημένες (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Εκτελέστε πρώτα 'contextindex migrate'.</span> | Σύστημα φιλοξενίας ιστού με `AutomaticUpgrade=Never` | Εκτελέστε `contextindex migrate`. |
-| <span class="ci-msg">Η βάση δεδομένων διαχείρισης αναβαθμίστηκε από νεότερη έκδοση του ContextIndex: περιέχει μετεγκαταστάσεις που αυτή η έκδοση (…) δεν αναγνωρίζει (…). Η υποβάθμιση δεν υποστηρίζεται. Εγκαταστήστε ξανά τη νεότερη έκδοση ή επαναφέρετε το αντίγραφο ασφαλείας που δημιουργήθηκε πριν από την αναβάθμιση (βλ. docs/UPGRADING.md, «Επαναφορά»).</span> | Κάθε διεργασία παλαιότερης έκδοσης | Χρησιμοποιήστε τη νεότερη έκδοση ή [κάντε επαναφορά](#rollback). |
-| <span class="ci-msg">Η διαμορφωμένη βάση δεδομένων περιέχει πίνακες αλλά δεν διαθέτει ιστορικό μετεγκαταστάσεων του ContextIndex. Χρησιμοποιήστε μια κενή βάση δεδομένων ή τη βάση δεδομένων μιας εγκατάστασης του ContextIndex.</span> | Κάθε διεργασία | Η σύνδεση παραπέμπει σε βάση δεδομένων άλλης εφαρμογής. Χρησιμοποιήστε μια κενή βάση δεδομένων. |
+| <span class="ci-msg">The PostgreSQL management database needs an upgrade to this ContextIndex version (…; pending migrations: …). ContextIndex cannot back up PostgreSQL itself: back up the database (pg_dump -Fc), then run 'contextindex migrate --confirm-backup' (Docker: docker compose run --rm --entrypoint contextindex contextindex migrate --confirm-backup), or set ContextIndex:Database:Migrations:AutomaticUpgrade=Always if backups are guaranteed otherwise. The previous version keeps working with the unchanged database.</span> | Web host κατά την εκκίνηση | [Διαδικασία για PostgreSQL](#postgresql-direct-installation-or-server) |
+| <span class="ci-msg">Pending migrations: …. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | `contextindex migrate` | Δημιουργήστε αντίγραφα ασφαλείας και, στη συνέχεια, προσθέστε `--confirm-backup`. |
+| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). Ordinary commands never upgrade an existing database: run 'contextindex migrate' (or start the web host) first.</span> | Άλλες εντολές CLI | Εκτελέστε `contextindex migrate` ή εκκινήστε τον web host μία φορά. |
+| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | Τοπικός διακομιστής MCP | Συνήθως: ο πράκτορας εξακολουθεί να εκκινεί το **νέο** CLI ενώ εκτελείται ο web host της παλιάς έκδοσης ή το αντίστροφο. Εκκινήστε τον νέο web host μία φορά. |
+| <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Τοπικός διακομιστής MCP | Ο διακομιστής MCP χρησιμοποιεί διαφορετικό κατάλογο δεδομένων από τον web host (ορίστε το `ContextIndex__DataDirectory` στη διαμόρφωση MCP) ή το ContextIndex δεν έχει εκκινηθεί ποτέ. |
+| <span class="ci-msg">The database schema needs an upgrade (pending migrations: …), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.</span> | Web host με `AutomaticUpgrade=Never` | Εκτελέστε `contextindex migrate`. |
+| <span class="ci-msg">The management database was upgraded by a newer ContextIndex version: it contains migrations this version (…) does not know (…). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Κάθε διεργασία παλαιότερης έκδοσης | Χρησιμοποιήστε τη νεότερη έκδοση ή [κάντε επαναφορά](#rollback). |
+| <span class="ci-msg">The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Κάθε διεργασία | Η σύνδεση παραπέμπει σε βάση δεδομένων άλλης εφαρμογής. Χρησιμοποιήστε μια κενή βάση δεδομένων. |
 | `error: project '…' (…): …` και `… project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.` | `contextindex migrate` | Παρουσιάστηκε αποτυχία στις αναφερόμενες βάσεις δεδομένων έργων (μη προσβάσιμες, νεότερες, μη έγκυρες): δείτε το μήνυμα για καθεμία. |
 
 ## Σημειώσεις έκδοσης για την αλλαγή του περιβάλλοντος εκτέλεσης {#release-notes-of-the-runtime-change}
 
 Το ContextIndex εκτελείται σε **.NET 11** (προηγουμένως εκτελούνταν σε .NET 10). Τα αρχεία της έκδοσης περιέχουν το περιβάλλον εκτέλεσης, επομένως δεν αλλάζει τίποτα στο
-σύστημά σας. Η εικόνα του container μεταφέρθηκε από το Ubuntu 24.04 στο Ubuntu 26.04 (`mcr.microsoft.com/dotnet/aspnet:11.0`) και εξακολουθεί να εκτελείται με UID
+σύστημά σας. Η εικόνα του κοντέινερ μεταφέρθηκε από το Ubuntu 24.04 στο Ubuntu 26.04 (`mcr.microsoft.com/dotnet/aspnet:11.0`) και εξακολουθεί να εκτελείται με UID
 1654 στη θύρα 8080 με `/data`· οι τόμοι και τα αρχεία `.env` δεν χρειάζονται αλλαγή. Οι δομήσεις από τον πηγαίο κώδικα απαιτούν το .NET 11 SDK.
 
 ## Σχετικές σελίδες {#related-pages}
