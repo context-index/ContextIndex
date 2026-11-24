@@ -24,7 +24,7 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// padded batches the batch-mates influenced every vector) and reproducible across runs.
 /// </para>
 /// <para>
-/// GPU (DirectML on Windows, in the release archives and builds with <c>-p:ContextIndexDirectML=true</c>; CoreML on macOS with Apple
+/// GPU (DirectML on Windows: the release archives and every Windows build unless made with <c>-p:ContextIndexDirectML=false</c>; CoreML on macOS with Apple
 /// Silicon, not verified on real hardware yet): texts are sorted by length and run in padded
 /// batches of similar length on two sessions, so that the CPU prepares the next batch while the GPU computes. Where a model
 /// runs comes from <see cref="IEmbeddingDevicePlanner"/>: the administrators' choice (automatic, the CPU or one GPU, by
@@ -470,7 +470,7 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
         }
         catch (EntryPointNotFoundException)
         {
-            return "this build does not include DirectML (build with -p:ContextIndexDirectML=true)";
+            return "this build does not include DirectML (it was built with -p:ContextIndexDirectML=false)";
         }
         catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or NotSupportedException or InvalidOperationException)
         {

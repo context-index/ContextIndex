@@ -19,6 +19,20 @@
   </PropertyGroup>
 
   <!--
+    ONNX Runtime of the built-in embedding provider (src/ContextIndex.Infrastructure/ContextIndex.Infrastructure.csproj): Windows builds use the
+    DirectML build (GPU embeddings on any DirectX 12 GPU; the CPU works through it as well), every other build the CPU build. A build on Windows
+    (dotnet build/run/test, Aspire, Visual Studio) and a build for a win-* runtime identifier get DirectML unless -p:ContextIndexDirectML=false
+    is passed; a build for another runtime identifier, or on Linux and macOS, gets the CPU build. The release scripts pass the value explicitly
+    (scripts/release/onnx-flavor.sh); so does a build for Linux or macOS made on Windows (-p:ContextIndexDirectML=false).
+  -->
+  <PropertyGroup>
+    <ContextIndexDirectML Condition="'$(ContextIndexDirectML)' == '' and '$(RuntimeIdentifier)' != '' and $(RuntimeIdentifier.StartsWith('win'))">true</ContextIndexDirectML>
+    <ContextIndexDirectML Condition="'$(ContextIndexDirectML)' == '' and '$(RuntimeIdentifier)' != ''">false</ContextIndexDirectML>
+    <ContextIndexDirectML Condition="'$(ContextIndexDirectML)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">true</ContextIndexDirectML>
+    <ContextIndexDirectML Condition="'$(ContextIndexDirectML)' == ''">false</ContextIndexDirectML>
+  </PropertyGroup>
+
+  <!--
     Product version: the single source of truth for every assembly, the CLI, the web host, both MCP transports, the plugin SDK
     package and the container image (docs/VERSIONING.md).
     * Release builds: the release workflow validates the approved tag vX.Y.Z[-pre] and passes -p:ContextIndexReleaseVersion=X.Y.Z[-pre]

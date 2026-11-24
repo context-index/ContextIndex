@@ -52,7 +52,7 @@
     <PackageVersion Include="Microsoft.Extensions.FileSystemGlobbing" Version="$(MicrosoftExtensionsVersion)" />
     <!-- Embeddings -->
     <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
-    <!-- Optional Windows build with the DirectML execution provider (-p:ContextIndexDirectML=true); 1.24.4 is the last
+    <!-- The Windows build with the DirectML execution provider (the default on Windows, Directory.Build.props); 1.24.4 is the last
          DirectML release of ONNX Runtime. The DirectML redistributable is restored but not copied (ExcludeAssets). -->
     <PackageVersion Include="Microsoft.ML.OnnxRuntime.DirectML" Version="1.24.4" />
     <PackageVersion Include="Microsoft.AI.DirectML" Version="1.15.4" />

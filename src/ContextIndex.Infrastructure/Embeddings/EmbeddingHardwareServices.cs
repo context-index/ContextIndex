@@ -235,7 +235,7 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
     /// <summary>Null when this process can embed on a GPU (DirectML on Windows, CoreML on Apple Silicon); otherwise why not.</summary>
     public static string? GpuUnsupported() => EmbeddingGpuSupport.Evaluate(EmbeddingGpuSupport.Current(DirectMlRuntime.InstalledPath)).Unsupported;
 
-    /// <summary>True when the loaded ONNX Runtime contains the DirectML execution provider (Windows build with -p:ContextIndexDirectML=true).</summary>
+    /// <summary>True when the loaded ONNX Runtime contains the DirectML execution provider (a Windows build; the default there).</summary>
     public static bool DirectMlBuild => EmbeddingGpuSupport.DirectMlProvider;
 }
 

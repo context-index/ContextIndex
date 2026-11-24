@@ -183,7 +183,7 @@ public static class EmbeddingHardwareReasons
         AutoCpu => "this model runs fastest on the CPU",
         ConfigurationCpu => "the configuration allows only the CPU (ContextIndex:Embeddings:Acceleration = Cpu)",
         UnsupportedOs => "GPU embeddings need Windows (DirectML) or macOS on Apple Silicon (CoreML); this system embeds on the CPU",
-        NoDirectMl => "this build does not include DirectML (build with -p:ContextIndexDirectML=true)",
+        NoDirectMl => "this build does not include DirectML (it was built with -p:ContextIndexDirectML=false)",
         DirectMlOutdated => $"the DirectML of this Windows is missing or older than {DirectMlRuntime.MinimumVersion.ToString(3)} (Windows 11 or the DirectML redistributable needed)",
         NoCoreMl => "this build's ONNX Runtime has no CoreML execution provider",
         IntegratedFp16 => "half-precision (fp16) models are not run on integrated GPUs (risk of a GPU reset)",
