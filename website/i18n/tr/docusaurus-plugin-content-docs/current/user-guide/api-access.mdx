@@ -1,0 +1,167 @@
+---
+title: "API Erişimi"
+description: "HTTP API ve uzak MCP istemcileri için kişisel salt okunur API anahtarları: oluşturma, projelerle sınırlandırma, geçerlilik süresi, bir kez gösterilen gizli değer, anahtar listesi ve iptal etme."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**API Erişimi**, kişisel **API anahtarlarınızı** oluşturduğunuz yerdir. Bir anahtar, başka bir makinedeki bir aracın, betiğin veya MCP istemcisinin
+ContextIndex'i sizin adınıza kullanmasını sağlar: okuyabildiğiniz projelerde arama yapar ve bu projeleri okur. Anahtarlar **salt okunurdur**: hiçbir zaman bir projeyi,
+ayarı veya kullanıcıyı değiştiremez ve sunucu yollarını göremezler.
+
+Kenar çubuğunda **Geliştiriciler → API Erişimi** altında açın (adres `/account/api-keys`). Oturum açmış her kullanıcı bu sayfaya erişebilir ve
+kendi anahtarlarını görür; yöneticiler ayrıca tüm kullanıcıların anahtarlarını görebilir. Üst kısımdaki <span class="ci-ui">Entegrasyonlar ve MCP</span> düğmesi
+[ajanlar için kurulum talimatlarını](./integrations) açar.
+
+<Screenshot
+  name="api-access/page"
+  alt="API anahtarları sayfası: anahtar oluşturma formu ve anahtar listesi"
+  marks={[
+    {n: 1, region: 'create'},
+    {n: 2, region: 'list'},
+  ]}
+/>
+
+1. <span class="ci-ui">API anahtarı oluştur</span>: yeni anahtarın adı, projeleri ve geçerlilik süresi. Bkz. [Anahtar oluşturma](#creating-a-key).
+2. <span class="ci-ui">API anahtarları</span>: anahtarlarınız ve durumları. Bkz. [Anahtar listesi](#the-key-list).
+
+Sayfanın başlığı <span class="ci-ui">API anahtarları</span>, alt başlığı ise <span class="ci-ui">HTTP API ve uzak MCP istemcileri için kişisel salt okunur anahtarlar.</span> şeklindedir.
+
+## Anahtar oluşturma {#creating-a-key}
+
+<span class="ci-ui">API anahtarları salt okunurdur. Araçların, betiklerin ve MCP istemcilerinin kimliğini doğrular (X-Api-Key veya Authorization: Bearer).</span>
+
+<Screenshot
+  name="api-access/create"
+  alt="API anahtarı oluşturma formu: ad, projeler, geçerlilik süresi ve API anahtarı oluştur düğmesi"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'projects'},
+    {n: 3, region: 'expiry'},
+    {n: 4, region: 'create'},
+  ]}
+/>
+
+| # | Alan | Değerler | Etki |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Ad</span> | Zorunlu, 1–100 karakter (yer tutucu: <span class="ci-ui">ör. dizüstü bilgisayarımdaki Claude Code</span>) | Yalnızca sizin içindir: listedeki, [Kullanımım](./my-usage) sayfasındaki ve denetim günlüğündeki anahtarları ayırt etmenizi sağlar. İstemciyi ve makineyi belirten bir ad seçin. |
+| 2 | <span class="ci-ui">Projeler</span> | Okuyabildiğiniz her proje için bir onay kutusu | <span class="ci-ui">Boş = okuyabildiğiniz projelerle aynı (her istekte değerlendirilir).</span> Projeler seçildiğinde, siz daha fazlasını okuyabilseniz bile anahtar yalnızca seçili projeleri okuyabilir. |
+| 3 | <span class="ci-ui">Geçerlilik süresi</span> | <span class="ci-ui">30 gün içinde sona eriyor</span>, <span class="ci-ui">90 gün içinde sona eriyor</span> (varsayılan), <span class="ci-ui">180 gün içinde sona eriyor</span>, <span class="ci-ui">365 gün içinde sona eriyor</span>, <span class="ci-ui">Süresi dolmaz</span> | Bu tarihten sonra anahtar çalışmayı durdurur; listede <span class="ci-ui">Süresi doldu</span> durumunda kalır. |
+| 4 | <span class="ci-ui">API anahtarı oluştur</span> | | Bir ad girildiğinde etkinleşir. Anahtarı oluşturur ve gizli değerini gösterir. |
+
+:::tip[Anahtarları ihtiyaç duydukları projelerle sınırlandırın]
+
+Proje seçilmemiş bir anahtar izinlerinizi izler: bir yönetici size yeni bir projeye erişim verdiğinde anahtar da bu projeyi okuyabilir.
+Bir CI işi veya paylaşılan araç için yalnızca ihtiyaç duyduğu projeleri seçin ve bir geçerlilik süresi belirleyin.
+
+:::
+
+### Bir kez gösterilen gizli değer {#the-secret}
+
+<Screenshot
+  name="api-access/secret"
+  alt="API anahtarı oluşturuldu iletişim kutusu: uyarı, gizli değer, Anahtarı kopyala ve Anahtarı sakladım"
+  marks={[
+    {n: 1, region: 'warning'},
+    {n: 2, region: 'secret'},
+    {n: 3, region: 'copy'},
+    {n: 4, region: 'stored'},
+  ]}
+/>
+
+<span class="ci-ui">API anahtarı oluştur</span> düğmesine bastıktan sonra <span class="ci-ui">API anahtarı oluşturuldu</span> iletişim kutusu açılır:
+
+1. <span class="ci-ui">Anahtarı şimdi kopyalayın. Yalnızca bir kez gösterilir ve kurtarılamaz.</span>
+2. Gizli değer: `cix_` ile başlar ve ardından 43 rastgele karakter gelir. Altında: <span class="ci-ui">X-Api-Key veya Authorization: Bearer &lt;key&gt; başlığı olarak gönderin.
+   Bir gizli bilgi deposunda veya ortam değişkeninde saklayın.</span>
+3. <span class="ci-ui">Anahtarı kopyala</span>, gizli değeri panoya kopyalar.
+4. <span class="ci-ui">Anahtarı sakladım</span>, iletişim kutusunu kapatır. Gizli değerin yanlışlıkla kaybolmaması için Escape tuşu iletişim kutusunu kapatmaz.
+
+ContextIndex, gizli değerin yalnızca SHA-256 özetini ve ilk 12 karakterini (**önek**, örneğin `cix_Ab3dE6gH`) saklar. Yönetici dâhil
+hiç kimse gizli değeri yeniden görüntüleyemez. Kaybolan bir gizli değer kurtarılamaz: anahtarı iptal edin ve yeni bir anahtar oluşturun.
+
+## Anahtar listesi {#the-key-list}
+
+<Screenshot
+  name="api-access/list"
+  alt="Anahtarlar, önek, projeler, durum ve İptal et düğmesiyle API anahtarları listesi"
+  marks={[
+    {n: 1, region: 'toggles'},
+    {n: 2, region: 'prefix'},
+    {n: 3, region: 'projects'},
+    {n: 4, region: 'status'},
+    {n: 5, region: 'revoke'},
+  ]}
+/>
+
+1. Açma/kapama anahtarları: <span class="ci-ui">Tüm kullanıcıların anahtarlarını göster</span> (yalnızca yöneticiler için; kullanıcı adını içeren <span class="ci-ui">Sahip</span>
+   sütununu ekler) ve <span class="ci-ui">İptal edilenleri göster</span> (iptal edilen anahtarlar varsayılan olarak gizlenir).
+2. <span class="ci-ui">Önek</span>: gizli değerin ilk 12 karakteri. Bir istemcinin hangi anahtarı kullandığını
+   anlamak için istemcideki anahtarın başlangıcıyla karşılaştırın.
+3. <span class="ci-ui">Projeler</span>: anahtarın sınırlandırıldığı projeler veya <span class="ci-ui">Erişebildiğiniz tüm projeler</span>.
+4. <span class="ci-ui">Durum</span>: <span class="ci-ui">Etkin</span>, <span class="ci-ui">Süresi doldu</span> veya
+   <span class="ci-ui">İptal edildi</span> (iptal tarihi araç ipucu olarak gösterilir).
+5. <span class="ci-ui">İptal et</span>: iptal edilmemiş anahtarlar için gösterilir.
+
+Diğer sütunlar: <span class="ci-ui">Ad</span>, <span class="ci-ui">Oluşturulma</span>, <span class="ci-ui">Son kullanım</span> (göreli
+bir zaman veya <span class="ci-ui">Hiç kullanılmadı</span>; en fazla beş dakikada bir güncellenir) ve
+<span class="ci-ui">Bitiş</span> (bir tarih veya <span class="ci-ui">Hiçbir zaman</span>). *Ad*, *Oluşturulma*, *Son kullanım* ve *Bitiş* sütunlarına göre
+sıralama yapılabilir. Anahtar yoksa: <span class="ci-ui">Henüz API anahtarı yok.</span>
+
+### Anahtarı iptal etme {#revoking-a-key}
+
+<span class="ci-ui">İptal et</span>, <span class="ci-ui">"…" API anahtarı (…) iptal edilsin mi? Bu anahtarı kullanan istemciler erişimi hemen kaybeder.</span> sorusunu sorar
+ve <span class="ci-ui">"…" API anahtarı iptal edildi.</span> mesajıyla işlemi onaylar. Anahtarla yapılan bir sonraki istek reddedilir. İptal edilen bir anahtar yeniden
+etkinleştirilemez; <span class="ci-ui">İptal edilenleri göster</span> seçeneğiyle görünür kalır. Kendi anahtarlarınızı iptal edebilirsiniz; yöneticiler
+tüm anahtarları iptal edebilir (<span class="ci-ui">Tüm kullanıcıların anahtarlarını göster</span> seçeneğiyle). Anahtar oluşturma ve iptal etme işlemleri
+[denetim günlüğüne](../administration/security-and-audit) kaydedilir (`apikey.created`, `apikey.revoked`).
+
+## Anahtar kullanma {#using-a-key}
+
+Anahtarı her istekte, şu iki başlıktan biriyle gönderin:
+
+```http
+X-Api-Key: cix_…
+Authorization: Bearer cix_…
+```
+
+| Nerede | Nasıl |
+|---|---|
+| Uzak MCP istemcileri | [Entegrasyonlar ve MCP](./integrations#remote-http) sayfasındaki yapılandırmalar başlığı zaten içerir. |
+| HTTP API | `curl -H "X-Api-Key: $CONTEXTINDEX_API_KEY" "<base URL>/api/v1/search?q=…"`, bkz. [HTTP API](../http-api). |
+| Etkileşimli [API belgeleri](./api-docs) | Kimlik doğrulama panelinde **Bearer** seçeneğini seçin ve anahtarı yapıştırın. |
+
+Bir anahtar **güncel izinlerinizle** işlem yapar: rolünüz değiştiğinde, bir projeye erişiminizi kaybettiğinizde veya hesabınız
+devre dışı bırakıldığında anahtarın erişimi de buna göre değişir. Bir kullanıcı silindiğinde tüm anahtarları iptal edilir. Anahtar başına istek sayısı sınırlandırılır (`ContextIndex:RateLimiting:ApiRequestsPerMinute`, bkz.
+[yapılandırma başvurusu](../administration/configuration-reference)).
+
+## Mesajlar ve çözümler {#messages-and-solutions}
+
+| Mesaj | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg">1-100 karakterlik bir ad gereklidir.</span> | Ad boş veya çok uzun. | Daha kısa bir ad girin. |
+| <span class="ci-msg">Geçerlilik süresi 1 ile 3650 gün arasında olmalıdır.</span> | Yalnızca API üzerinden: aralık dışında bir geçerlilik süresi belirtilmiş. | 1–3650 gün seçin veya geçerlilik süresi belirlemeyin. |
+| <span class="ci-msg">Bilinmeyen proje(ler): …</span> | Form açıkken bir proje silinmiş veya API üzerinden yanlış bir kimlik gönderilmiş. | Sayfayı yeniden yükleyin ve tekrar seçin. |
+| <span class="ci-msg">Anahtarları yalnızca okuyabildiğiniz projelerle sınırlandırabilirsiniz.</span> | Okuyamadığınız bir proje seçilmiş (API üzerinden). | Yalnızca okuyabildiğiniz projeleri seçin. |
+| <span class="ci-msg">API anahtarları yalnızca oturum açmış kullanıcılar tarafından oluşturulabilir.</span> | Başka bir anahtar oluşturmak için bir anahtar kullanılmış. | Tarayıcıda oturum açarak anahtar oluşturun. |
+| <span class="ci-msg">Diğer kullanıcılar için anahtarları yalnızca yöneticiler oluşturabilir.</span> | API üzerinden başka bir kullanıcı için anahtar istenmiş. | Bir yöneticiye başvurun. |
+| <span class="ci-msg">Bu anahtarı iptal edemezsiniz.</span> | Anahtar başka bir kullanıcıya ait ve yönetici haklarınız yok. | Anahtarın sahibine veya bir yöneticiye başvurun. |
+| <span class="ci-msg">API anahtarı bulunamadı.</span> | Bu kimliğe sahip bir anahtar yok (API üzerinden yanlış bir kimlik gönderilmiş). | Sayfayı yeniden yükleyin. |
+| Bir istemci `401` yanıtı alıyor (*Invalid, expired or revoked API key.*) | Anahtar yanlış, eksik, iptal edilmiş veya süresi dolmuş. | Anahtarın tamamını yeniden kopyalayın veya yeni bir anahtar oluşturun. |
+| Bir istemci `401` yanıtı alıyor (*The API key owner is disabled.*) | Anahtar sahibinin hesabı devre dışı bırakılmış. | Bir yönetici hesabı etkinleştirir veya istemci başka bir kullanıcının anahtarını kullanır. |
+| Bir istemci `403` yanıtı alıyor | Uç nokta bir tarayıcı oturumu gerektiriyor (anahtarlar salt okunurdur) veya anahtarın projeyi okuma izni yok. | Yönetim için tarayıcıyı kullanın; projeyi seçerek bir anahtar oluşturun. |
+
+## Kullanım örnekleri {#use-cases}
+
+- **Dizüstü bilgisayarınızdaki Claude Code ile ekip sunucusuna erişme.** Ad: *Dizüstü bilgisayarımdaki Claude Code*, proje seçilmemiş, 90 gün. Anahtarı
+  [Entegrasyonlar ve MCP](./integrations#remote-http) sayfasındaki komuta yapıştırın.
+- **Her gece çalışan bir CI işi.** Ad: *CI işlem hattı (salt okunur)*, arama yaptığı iki proje seçili, 365 gün. Anahtarı CI gizli bilgisi olarak saklayın.
+- **Bir anahtar sızdırıldı.** Hemen iptal edin (istemci bir sonraki istekte erişimini kaybeder) ve yeni bir anahtar oluşturun.
+- **Kimsenin kullanmadığı bir anahtarı bulma.** *Son kullanım* sütununa göre sıralayın: *Hiç kullanılmadı* yazan veya eski bir tarih gösteren anahtarlar iptal edilebilir.
+
+## İlgili sayfalar {#related-pages}
+
+- [Entegrasyonlar ve MCP](./integrations): kopyalamaya hazır istemci yapılandırmaları.
+- [API belgeleri](./api-docs) ve [HTTP API → Kimlik doğrulama](../http-api/authentication).
+- [OAuth istemcileri](../administration/oauth-clients): OAuth destekleyen MCP istemcileri için anahtarsız oturum açma.
+- [Kullanımım](./my-usage): anahtarlarınızın ne için kullanıldığı.

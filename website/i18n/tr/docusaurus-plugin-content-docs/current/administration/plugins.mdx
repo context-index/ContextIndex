@@ -1,0 +1,640 @@
+---
+title: "Eklentiler"
+description: "ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul eder. Yönetici, eklenti çalıştırılmadan önce istenen izinleri inceler ve kurulumu veya güncellemeyi onaylar."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Eklentiler** ContextIndex'i genişletir: ek **analizciler** (daha fazla dil ve belge biçimi), **kaynak bağlayıcıları**, **embedding
+sağlayıcıları** ve yerel yapay zekâ modelleri için **model yerleşimi** (birden fazla GPU). Eklentiler ContextIndex içinde onun izinleriyle çalışır;
+bu nedenle iki koşul sağlanmadıkça hiçbir şey çalıştırılmaz: **dağıtımın eklenti yüklemeye izin vermesi** ve bir **yöneticinin tam olarak kullanılacak dosyaları onaylaması**
+(SHA-256 özetlerine bağlı olarak).
+
+Yöneticiler yan menüden eklentileri açabilir. <span class="ci-ui" data-key="Administration">Yönetim</span> **→** <span class="ci-ui" data-key="Plugins">Eklentiler</span> (`/admin/plugins`).
+
+<span class="ci-ui" data-key="PluginsTabInstalled">Yüklü</span> · [<span class="ci-ui" data-key="PluginsTabStore">Mağaza</span>](./plugin-store) · <span class="ci-ui" data-key="PluginFeatures">Özellikler</span> · <span class="ci-ui" data-key="PluginsTabSettings">Ayarlar</span>
+
+<Screenshot pending name="plugins/overview" alt="Eklentiler" />
+
+:::warning[Eklentiler ContextIndex'in yapabildiği her şeyi yapabilir]
+
+<span class="ci-ui" data-key="PluginPermissionsWarning">Eklentiler ContextIndex içinde onun izinleriyle çalışır: ContextIndex'in okuyabildiği her dosyayı ve gizli bilgiyi okuyabilir,
+ağa ve veritabanına erişebilirler. Yalnızca kaynak kodunu ve derlemesini incelediğiniz ve güvendiğiniz eklentileri onaylayın.</span>
+
+:::
+
+Genel bakışı, izinleri, lisansı, verileri ve teknik bilgileri görmek için eklentinin adını açın.
+
+## Eklenti mağazası {#plugin-store}
+
+Yönetim → Eklentiler → [Mağaza](./plugin-store) (`/admin/plugins/store`).
+
+## Katalog kaynağı {#catalog-source}
+
+<Screenshot
+  name="plugins/catalog-source"
+  alt="Katalog kaynağı: anahtar, katalog adresi ve Kaydet"
+  pending
+/>
+
+<span class="ci-ui" data-key="PluginCatalogSourceTitle">Katalog kaynağı</span> (Ayarlar), mağazanın imzalı
+kataloğunun nereden geldiğini belirler: <span class="ci-ui" data-key="PluginCatalogEnable">Eklenti kataloğunu kullan</span> anahtarı, kataloğun
+`index.json` dosyasının https adresi (imza, yanındaki `index.json.sig` dosyasıdır), <span class="ci-ui" data-key="Save">Kaydet</span> ve
+<span class="ci-ui" data-key="PluginCatalogRefresh">Kataloğu denetle</span> ile son yenilemenin sonucu (kataloğu hangi yayıncının imzaladığı veya
+neden kullanılamadığı). Varsayılan olarak kapalıdır; kapalıyken hiçbir şey indirilmez. **Kaydet**, katalog açıldığında onu hemen yükler; mağaza
+da açık olup hiç yüklenmemiş bir kataloğu ilk ziyarette yükler, böylece eklentileri ek bir tıklama gerekmeden görünür; bir hata, nedeniyle
+birlikte hem burada hem de mağazada gösterilir.
+
+Başarılı kaydetme <span class="ci-msg" data-key="PluginCatalogSaved">Katalog ayarları kaydedildi.</span> iletisiyle onaylanır.
+
+## Eklenti yükleme {#plugin-loading}
+
+<Screenshot
+  name="plugins/loading"
+  alt="Eklenti yükleme: durum, yapılandırma tarafından verilen onaylar ve eklentiler dizini"
+  marks={[
+    {n: 1, region: 'state'},
+    {n: 2, region: 'approved-hashes'},
+    {n: 3, region: 'directory'},
+  ]}
+/>
+
+1. Durum: <span class="ci-ui" data-key="PluginLoadingDisabled">Devre dışı (ContextIndex:Plugins:Enabled = false)</span> veya <span class="ci-ui" data-key="PluginLoadingEnabled">Onaylı
+   derlemeler için etkin</span> (varsayılan).
+2. <span class="ci-ui">Yapılandırma tarafından onaylanmış … özet</span>: `ContextIndex:Plugins:ApprovedSha256` ayarında
+   listelenen SHA-256 özeti sayısı.
+3. <span class="ci-ui" data-key="PluginsDirectoryLabel">Eklentiler dizini</span>: eklentilerin arandığı konum; `ContextIndex:Plugins:Directory` ayarında
+   aksi belirtilmedikçe `<data>/plugins`. Yalnızca bu dizinin içindeki dosyalar dikkate alınır; sembolik bağlantılar ve birleşim noktaları izlenmez.
+
+Devre dışıyken: <span class="ci-ui" data-key="PluginEnableHowTo">Eklenti yükleme bir dağıtım kararıdır ve burada açılamaz:
+appsettings.json dosyasında veya ortamda ContextIndex:Plugins:Enabled değerini true olarak ayarlayın ve ContextIndex'i yeniden başlatın. Ardından eklentiler
+bu sayfada onaylanabilir.</span> <span class="ci-ui" data-key="PluginEnvironmentVariable">Ortam değişkeni</span>: `ContextIndex__Plugins__Enabled=true`, kopyalamaya hazırdır.
+
+:::info[Anahtar neden bu sayfada değil]
+
+ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul eder. İmzasız eklentilere yalnızca `Development` ortamında izin verilir.
+
+:::
+
+### Bir eklentiyi onaylama {#approving-a-plugin}
+
+<span class="ci-ui" data-key="PluginApprovalSteps">Eklenti klasörünü eklentiler dizinine kopyalayın, inceleyin ve Onayla'yı seçin. Onay, derlemenin ve her bağımlılık
+dosyasının SHA-256 özetine bağlıdır. Analizci eklentileri hemen etkinleşir; kaynak bağlayıcıları veya embedding
+sağlayıcıları içeren eklentiler yeniden başlatmadan sonra etkinleşir. Bir dosya değişirse eklenti, yeniden onaylanana kadar yüklenmez.</span>
+
+<span class="ci-ui" data-key="PluginReindexGuidance">Analizciler yalnızca bir klasörün dahil ettiği dosyaları görür: eklentinin dosya uzantılarını (örneğin .proto)
+klasörlere ekleyin. Mevcut dosyalar bir sonraki dizinleme çalışmasında yeniden analiz edilir (artımlı çalışmalar değişen analizcileri algılar); bu nedenle bir eklentiyi
+onayladıktan veya onayını iptal ettikten sonra projeleri yeniden dizinleyin.</span>
+
+Onaydan önce hiçbir eklenti kodu çalıştırılmaz: ContextIndex eklentinin kimliğini, adını ve sürümünü derlemenin meta verilerinden,
+derlemeyi çalıştırmadan okur.
+
+Onay iletişim kutusu paketi, yayıncısını ve istediği izinleri gösterir. İki yoldan biriyle onaylarsınız: güvenilen bir yayıncı imzası taşıyan doğrulanmış bir pakette <span class="ci-ui" data-key="PluginFeaturesReviewed">Paketi ve izinlerini inceledim.</span> kutusunu işaretleyin; diğer her eklentide <span class="ci-ui" data-key="PluginConfirmIdLabel">Onaylamak için "…" eklenti kimliğini yazın</span> alanını eklentinin kimliğiyle doldurun (<span class="ci-ui" data-key="PluginConfirmIdHint">Onay, tam olarak yukarıda gösterilen özetleri kapsar.</span>). O zamana kadar <span class="ci-ui" data-key="PluginApproveAndActivate">Onayla</span> devre dışı kalır. <span class="ci-ui" data-key="PluginApprovalNote">Not (isteğe bağlı, ör. inceleme referansı)</span> en fazla 1000 karakter alır ve onayla birlikte gösterilir. İşaretlenen bir uç nokta izni, bir örnek ve izin verilen şemalarla <span class="ci-ui" data-key="PluginEndpointAddressFor">… adresi</span> alanını gösterir; izin yalnızca bir adresle verilir.
+
+<Screenshot
+  name="plugins/approve-permissions"
+  pending
+  alt="İzinleri, bir uç noktanın adresini ve onayı gösteren onay iletişim kutusu"
+  marks={[
+    {n: 1, region: 'permissions'},
+    {n: 2, region: 'endpoint'},
+    {n: 3, region: 'confirm'},
+  ]}
+/>
+
+1. Eklentinin istediği izinler; her biri için bir onay kutusu.
+2. İşaretlenen uç noktanın adresi.
+3. Onaylamayı etkinleştiren doğrulama.
+
+<Screenshot
+  name="plugins/approve-verified"
+  pending
+  alt="İnceleme onay kutusuyla doğrulanmış bir paketin onay iletişim kutusu"
+/>
+
+## Eklenti kurma {#installing-a-plugin}
+
+<Screenshot
+  name="plugins/install"
+  pending
+  alt="Eklenti kur veya güncelle: karşıya yükleme alanı"
+/>
+
+Varsayılan olarak (`ContextIndex:Plugins:PackageInstallAvailable = true`) bölümde karşıya yükleme alanı gösterilir:
+
+| Öğe | İşlevi |
+|---|---|
+| <span class="ci-ui" data-key="PluginUploadTitle">Eklenti paketini (.cipkg) buraya bırakın</span> | Dosyayı bırakın veya <span class="ci-ui" data-key="PluginUploadChoose">Paket seç…</span> düğmesini kullanın. <span class="ci-ui" data-key="PluginUploadHint">Veya bir dosya seçin. Paket doğrulanır ve yayıncı imzası denetlenir; siz onaylayana kadar hiçbir şey çalıştırılmaz. Onaylanan güncellemeler, çalışan sürümün yerini yeniden başlatma gerektirmeden alır.</span> |
+| <span class="ci-ui">En fazla … MB boyutunda paketler.</span> | `ContextIndex:Plugins:MaxPackageSizeMegabytes`, varsayılan 64 (1–512). Daha büyük bir dosya için: <span class="ci-msg">Paket boyutu … MB sınırını aşıyor.</span> |
+| İlerleme | <span class="ci-ui">… karşıya yükleniyor: … / …</span>, ardından <span class="ci-ui" data-key="PluginUploadValidating">Paket doğrulanıyor…</span> |
+| Sonuç | <span class="ci-ui">… … kuruldu. Etkinleştirmek için inceleyip onaylayın.</span>; güncelleme için <span class="ci-ui">… için … sürümü kuruldu. Siz güncellemeyi onaylayana kadar çalışan sürüm etkin kalır.</span>; aynı dosyalar için <span class="ci-ui">… … tam olarak bu dosyalarla zaten kurulu.</span> Onay iletişim kutusu, karşıya yüklemenin hemen ardından açılır. |
+| Kırmızı uyarı | <span class="ci-ui" data-key="PluginActivationInternetRequired">Bu eklentinin kurulması ve etkinleştirilmesi için etkinleştirme sırasında internet bağlantısı gerekir; ayrılmış koltuklar yalnızca çevrimiçi talep edilebilir.</span> Yalnızca geçerli olduğunda gösterilir: kullanılabilir lisansı olmayan ve koltuğu bu kurulumda etkin olmayan lisanslı bir eklenti için, bu sunucuda çevrimdışı etkinleştirmeye izin verilmediği sürece; ücretsiz bir eklenti için asla. Lisanslı eklentiler koltuklarını yayıncının lisans hizmetinde çevrimiçi etkinleştirir (bkz. [Koltuklar](#license-seats)). |
+| <span class="ci-ui" data-key="PluginInstanceId">Kurulum kimliği</span> | Paketler kurulabildiğinde veya bir eklenti mevcut olduğunda gösterilir: <span class="ci-ui" data-key="PluginInstanceIdHint">Eklenti yayıncıları lisansları bu kimliğe bağlar. Kimlik, donanımınızı değil bu ContextIndex kurulumunu tanımlar ve gizli değildir.</span> Bir kopyalama düğmesi bulunur. |
+
+Eklenti yükleme devre dışıyken karşıya yükleme alanı gösterilir ancak devre dışıdır. Paketler sunucuda
+`contextindex plugins install` komutuyla da kurulabilir (bkz. [CLI: eklentiler](../cli/plugins)).
+
+**Kurulum kapalı.** Bir yönetici `ContextIndex:Plugins:PackageInstallAvailable = false` ile paket yüklemelerini engelleyebilir. Bu durumda
+bölümde <span class="ci-ui" data-key="PluginInstallUnavailableTitle">Eklenti kurulumu kapalı</span> gösterilir: <span class="ci-ui" data-key="PluginInstallUnavailableText">Bu sunucuda eklenti paketlerinin kurulumu kapalı (ContextIndex:Plugins:PackageInstallAvailable). Kurulu eklentiler çalışmaya devam eder. Yeni eklentiler sürümler sayfasında duyurulur.</span>
+<span class="ci-ui" data-key="PluginReleasePage">Sürümler sayfası</span> düğmesi, ContextIndex deposunun sürümler sayfasını yeni bir sekmede açar; destek bağlantıları
+kapatıldığında (`ContextIndex:Support:Enabled = false`) gizlenir. HTTP API bu durumda karşıya yüklemeleri `409` durum kodu ve
+`plugin-install-unavailable` sorun koduyla reddeder. **Zaten kurulu olan** eklentiler etkilenmez: her zamanki gibi listelenir, onaylanır,
+onayları iptal edilir ve kaldırılır.
+
+### Ücretsiz eklenti koşulları {#free-plugin-terms}
+
+Ücretsiz eklenti koşulları olan ücretsiz bir eklenti (manifestinin `pricing` alanında bildirilir,
+örneğin hızlandırma eklentileri) yalnızca <span class="ci-ui" data-key="FreePluginTermsText">Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığınız sürece bu lisansı otomatik olarak ister ve yeniler.</span> metnini onayladıktan sonra kurulur. Bir karşıya yüklemeden sonra bölüm bu metni bir onay
+kutusu ve <span class="ci-ui" data-key="PluginUploadInstallAccepted">Kur: …</span> ile gösterir; katalogdan kurulumda metin herhangi bir şey indirilmeden önce gösterilir. Onayınız (metnin
+sürümü, kim, ne zaman, karşıya yükleme veya katalog, paketin SHA-256 değeri) eklentinin kurulum kaydıyla birlikte saklanır ve denetim kaydına
+alınır (`plugin.free-terms.accepted`). Onay olmadan API 400 yanıtını verir (`POST /api/v1/admin/plugins/packages` üzerinde
+`acceptFreeTerms=<terms version>`, CLI'da `--accept-free-terms`).
+Değişen metin yeni bir sürüm alır ve bir yönetici bunu bir kez daha onaylar; önceki onaylar, verildikleri metni korur.
+
+ContextIndex Cloud'da yayımlanmış lisans koşulları olduğu sürece metin bunlara bağlantı verir: <span class="ci-ui" data-key="FreePluginLicenceTermsLink">Lisans koşulları (sürüm …)</span>. Yayımlanmış koşul yoksa ya da ContextIndex Cloud kapalıysa veya ona ulaşılamıyorsa metin tek başına gösterilir. Bağlantısı verilen lisans koşullarının sürümü onayınızla birlikte saklanır ve denetim kaydına alınır; eklenti mağazasının ayrıntı görünümü bunu gösterir: <span class="ci-ui" data-key="FreePluginTermsAcceptedLicenceTerms">Ücretsiz eklenti koşulları … tarihinde … tarafından kabul edildi (sürüm …; lisans koşulları sürümü …)</span>.
+
+Yüklemeden sonra <span class="ci-ui" data-key="PluginUploadInstallAccepted">Kur: …</span>, siz <span class="ci-ui" data-key="FreePluginTermsAccept">Bunu okudum ve devam etmek istiyorum</span> kutusunu işaretleyene kadar devre dışı kalır; ardından aynı dosyayı, kabul ettiğiniz koşulların sürümüyle birlikte yeniden gönderir.
+
+<Screenshot
+  name="plugins/upload-free-terms"
+  pending
+  alt="Yüklenen ücretsiz bir eklenti: ücretsiz eklenti koşulları, onay kutusu ve yükleme düğmesi"
+/>
+
+### Eklenti kataloğu {#plugin-catalog}
+
+İmzalı katalog açıkken ([Katalog kaynağı](#catalog-source)) eklentileri [eklenti mağazasında](./plugin-store) gösterilir ve her eklenti **bu bilgisayara uyup uymadığını** gösterir: *Uyumlu*,
+nedenleriyle birlikte *Uyumlu değil* (işletim sistemi, işlemci mimarisi, Windows derlemesi, gerektirdiği GPU veya NPU ve bulunanlar) ya da
+*Gereksinim belirtilmemiş*. Değerlendirme, eklentinin manifestinin bildirdiği gereksinimlerden gelir (`requirements`: işletim sistemleri,
+mimariler, en eski Windows derlemesi, gerektirdiği donanım). Doğrulanmış bir indirmesi olan ve uyan bir eklenti, ayrıntı görünümündeki **Kur** ile kurulur:
+indirilir, imzalı kataloğun SHA-256 değeriyle karşılaştırılarak denetlenir ve bir karşıya yükleme gibi kurulur (`plugin.catalog.installed`);
+yalnızca siz onayladıktan sonra çalışır. Uymayan bir eklenti katalogdan kurulamaz.
+
+**Yükle** önce paketle ilgili bir iletişim kutusu açar. <span class="ci-ui" data-key="PluginCatalogInstallButton">İndir ve kur</span> paketi indirir, doğrular, yükler ve <span class="ci-msg" data-key="PluginCatalogInstalledToast">… … yüklendi. İzinlerini mağazada inceleyin.</span> iletisiyle onaylar; ücretsiz eklenti koşulları olan bir eklentide, koşulları kabul edene kadar düğme devre dışı kalır. <span class="ci-ui" data-key="Cancel">İptal</span> iletişim kutusunu kapatır ve hiçbir şey indirilmez.
+
+Paket, yüklü ContextIndex sürümüyle eşleşmelidir.
+
+**Güncel olmayan bir katalog.** Mağaza, kayıtlı katalog bir saatten eskiyse (veya hiç yüklenmediyse) açılırken kataloğu yeniden yükler. Bir indirme kayıtlı katalogla eşleşmediğinde (katalog sunucusu, bu sunucu kataloğu yükledikten sonra yeniden oluşturulmuştur), kurulum imzalı kataloğu bir kez yeniden yükler, doğrular ve onun girdisiyle yeniden dener (`plugin.catalog.stale-retry`, başarılı). Yalnızca yine eşleşmezse başarısız olur: <span class="ci-msg" data-key="Svc_PluginCatalogStale">İndirilen paket, katalog yeniden yüklendikten sonra da imzalı katalogla (SHA-256) eşleşmiyor; hiçbir şey kurulmadı. Kataloğu yenileyip yeniden deneyin; yine başarısız olursa paket, katalog imzalandıktan sonra katalog sunucusunda değiştirilmiştir.</span> İleti kurulum iletişim kutusunda yalnızca bir kez, <span class="ci-ui" data-key="PluginCatalogRefresh">Kataloğu denetle</span> ile birlikte gösterilir; HTTP API `409` ve `plugin-catalog-stale` sorun koduyla yanıt verir. Bu durumda hiçbir şey kurulmaz (`plugin.catalog.stale-retry`, başarısız). Kurulumdan sonra mağazanın yan panelinde yayıncıyı ve izinleri inceleyin. Yüklü eklentiler sekmesi de her paket için sonraki adımı gösterir.
+
+### Yapılandırma ile eklenti kataloğu {#plugin-catalog-by-configuration}
+
+Açma anahtarı ve adres yapılandırmadan da gelebilir: `ContextIndex:Plugins:Catalog:Enabled` ve `ContextIndex:Plugins:Catalog:Url`. Ayarlanmış bir değer burada kaydedilen ayara göre önceliklidir: başlangıçta veritabanına yazılır (`plugin.catalog.settings-configured` olarak, `configuration` aktörüyle denetlenir), bölümde <span class="ci-ui" data-key="PluginCatalogLockedConfiguration">Eklenti kataloğu yapılandırma tarafından belirlenir (ContextIndex:Plugins:Catalog): burada salt okunurdur. Yapılandırmada değiştirin ve ContextIndex'i yeniden başlatın.</span> gösterilir ve sayfadan, `PUT /api/v1/admin/plugins/catalog` veya `contextindex plugins catalog-set` ile yapılan değişiklikler `409` ve `plugin-catalog-locked` sorun koduyla reddedilir (`setting` ve `reason` ile; reddedilen deneme denetlenir). `GET /api/v1/admin/plugins/catalog`, `enabledLocked`, `urlLocked` ve `urlLockReason` (`configuration` veya `container`) alanlarını gösterir.
+
+Resmî kapsayıcı imajında (`DOTNET_RUNNING_IN_CONTAINER=true`) adres yalnızca yapılandırmadan (veya yayımlandığında yerleşik resmî adresten) gelir ve bölümde <span class="ci-ui" data-key="PluginCatalogLockedContainer">ContextIndex resmî kapsayıcıda çalışıyor: eklenti kataloğunun adresi yalnızca yapılandırmadan (ContextIndex:Plugins:Catalog:Url) gelir ve burada değiştirilemez. Kataloğu yine de açıp kapatabilirsiniz.</span> gösterilir. Bkz. [Docker](../installation/docker#plugin-catalog).
+
+Katalog ve indirme adresleri yalnızca https olabilir ve http'ye yönlendirme reddedilir. Yerel bir geliştirme kataloğu için `http://127.0.0.1`, `http://localhost` ve `http://[::1]`, `Development` ortamında veya `ContextIndex:Plugins:Catalog:AllowLoopbackHttp=true` (varsayılan `false`) ile kabul edilir, kapsayıcıda hiçbir zaman.
+
+### Birinci taraf eklentilerin gerçek uyumluluğu {#version-lockstep}
+
+<Screenshot
+  name="plugins/host-version"
+  alt="Bu ContextIndex sürümü için eklentiler: kurulu birinci taraf eklentiler, her birinin derlendiği sürüm, bu sürümle durumu ve sunulan sürüm"
+  marks={[
+    {n: 1, region: 'hint'},
+    {n: 2, region: 'update'},
+  ]}
+/>
+
+1. Kural: Birinci taraf eklentiler her ContextIndex sürümüyle yayımlanır, ancak ContextIndex güncellemesi eklenti güncellemesini zorunlu kılmaz; kurulu bir eklenti, ihtiyaç duyduğu eklenti API'si mevcut olduğu sürece çalışmaya devam eder.
+2. <span class="ci-ui" data-key="PluginHostVersionUpdate">Eşleşen sürümleri indir</span>: sunulan paketleri listeler ve siz onayladıktan sonra indirir.
+
+ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul eder. Birinci taraf eklentiler her ContextIndex sürümüyle aynı sürüm numarasıyla yayımlanır, ancak bir eklentinin çalışıp çalışamayacağına testlerle kanıtlanmış gerçek uyumluluğu karar verir:
+
+| Durum | Ne zaman |
+|---|---|
+| <span class="ci-ui" data-key="PluginCompatTested">Uyumlu ve bu sürümle test edildi</span> | Eklenti bu ContextIndex sürümü için derlenmiştir veya sürüm işi onu bu sürümle test etmiştir (imzalı katalog bu sürümü `verifiedHosts` alanında listeler). |
+| <span class="ci-ui" data-key="PluginCompatUntested">Uyumlu, bu sürümle test edilmedi — güncelleme önerilir</span> | İhtiyaç duyduğu eklenti API'si mevcuttur (aynı ana sürüm, en fazla bu ana bilgisayarınki kadar bir revizyon), ancak bu sürümle test edilmemiştir. Çalışmaya devam eder; güncelleme sunulur, hiçbir zaman zorunlu tutulmaz. |
+| <span class="ci-ui" data-key="PluginCatalogNotCompatible">Uyumlu değil</span> | İhtiyaç duyduğu eklenti API'si eksiktir veya imzalı katalog bu sürümü iptal etmiş ya da geri çekmiştir veya sürüm, kataloğun en düşük sürümünden eskidir (bir güvenlik düzeltmesi). Kurulmaz ve yüklenmez; her ret denetim kaydına yazılır (`plugin.compatibility.blocked`). |
+
+Bu ContextIndex'ten daha yeni bir eklenti, yalnızca ihtiyaç duyduğu eklenti API'si revizyonu mevcut olduğunda çalışır. Doğrulanmış ana bilgisayarlar, iptaller, geri çekmeler ve en düşük sürüm yalnızca imzası doğrulanan bir katalogdan kabul edilir (bu sürümün ContextIndex Cloud kataloğu veya birinci taraf anahtarla imzalanmış bir eklenti kataloğu), hiçbir zaman bir paketten değil. Derlendiği ContextIndex sürümünü belirtmeyen birinci taraf bir paket (manifest `hostVersion`) reddedilir.
+
+ContextIndex güncellendikten sonra **Bu ContextIndex sürümü için eklentiler** bölümü, onunla test edilmemiş kurulu birinci taraf eklentileri listeler:
+
+| Sütun | Gösterdiği |
+|---|---|
+| Eklenti | Adı, kurulu sürümü ve kimliği. |
+| Derlendiği ContextIndex sürümü | Paketin derlendiği ContextIndex sürümü (manifest `hostVersion`). |
+| Eşleşen sürüm | ContextIndex Cloud mağazasının sunduğu, bu ContextIndex ile yayımlanan sürüm veya *Henüz sunulmuyor*. |
+| Durum | Yukarıdaki durum; *Uyumlu değil* için nedeni ve yapılması gereken. |
+
+Bu eklentilerin kartları aynı durumu bu bölüme giden bir bağlantıyla gösterir. <span class="ci-ui" data-key="PluginCompatAcknowledge">Test edilmeden çalışmaya devam etsin</span>, test edilmemiş eklentilerin bu sürümle çalışmaya devam ettiğini onaylar (`plugin.compatibility.untested-acknowledged`): bildirim, ContextIndex veya eklenti sürümü değişene kadar yeniden sormaz ve güncelleme sunulmaya devam eder. <span class="ci-ui" data-key="PluginHostVersionUpdate">Eşleşen sürümleri indir</span> paketleri listeler ve yalnızca **Bu paketlerin ContextIndex Cloud'dan indirilmesini kabul ediyorum.** seçeneğini onayladıktan sonra indirir. Her paket imzalı bulut kataloğuna göre denetlenir ve yükleme gibi kurulur; kurulu sürüm, yenisini onaylayana kadar çalışmaya devam eder (`plugin.host-version.updated`, `cloud.package.installed`). Lisanslar sürümden bağımsızdır, bu nedenle yeni bir lisans gerekmez. İndirme için [ContextIndex Cloud](./contextindex-cloud#after-an-update) açık ve sunucu bağlı olmalıdır; aksi hâlde paketi yükleyerek kurun.
+
+API ve CLI üzerinden: `GET /api/v1/admin/plugins/host-version` (`contextindex plugins host-version`; `compatibility.state` değeri `tested`, `untested` veya `incompatible` olur), `POST /api/v1/admin/plugins/host-version/acknowledge` (`contextindex plugins host-version-acknowledge [--plugin <id>]`) ve `consent: true` ile `POST /api/v1/admin/plugins/host-version/update` (`contextindex plugins host-version-update --consent [--plugin <id>]`).
+
+Böyle bir eklentinin sayfası, bu sürümün test edilmediğini veya uyumlu olmadığını bildiren bir uyarı gösterir; <span class="ci-ui" data-key="PluginHostVersionShowOffer">Eşleşen sürümü göster</span> bağlantısı, sunulan sürümün yer aldığı bu listeye gider.
+
+#### Bir sürüm, önceki eklenti sürümlerini nasıl doğrular {#verified-hosts}
+
+Bir ContextIndex sürümü yayımlanmadan önce sürüm işi, önceki birinci taraf eklenti sürümlerinin (en az önceki iki sürümün) sözleşme ve duman testini yeni ContextIndex'e karşı çalıştırır: her paket kurulur, bildirdiği izinlerle onaylanır ve yüklenmelidir. `scripts/release/verify-plugin-compatibility.sh` testi çalıştırır ve doğrulama dosyasını yazar; sürüm aracı yeni ContextIndex sürümünü geçen her sürümün `versions[].verifiedHosts` alanına ekler (`verified-hosts`) ve kataloğu yeniden imzalar (`sign-catalog`, ayrık imza `index.json.sig`). Başarısız olan bir sürüm doğrulanmış ana bilgisayarlarını korur ve yeni ContextIndex ile test edilmemiş görünür. Bir sürümü iptal etmek veya geri çekmek için katalog onun `status` değerini `revoked` veya `withdrawn` yapar; `minimumVersion` daha eski her sürümü engeller.
+
+## Eklenti derlemeleri {#the-plugin-card}
+
+<Screenshot
+  name="plugins/installed-list"
+  pending
+  alt="Eklenti derlemeleri: yüklü her eklenti için arama, filtreler, durum, kısa lisans bilgisi ve Onayla düğmesiyle tek bir kompakt satır"
+/>
+
+<span class="ci-ui" data-key="PluginFilter_all">Tümü</span> filtresi, yeni bir kurulumda bile yüklü paketlerle birlikte ContextIndex ile gelen bileşenleri gösterir. Yalnızca çözümleyicileri, kaynak bağlayıcılarını, gömme sağlayıcılarını, hızlandırma seçeneklerini, vektör arama motorlarını ve açık temayı görmek için <span class="ci-ui" data-key="ExtensionPointBuiltIn">Yerleşik</span> filtresini seçin. Ada veya kategoriye göre arama yapabilirsiniz. Her bileşenin adı ilgili ayarları açar. Kaynaklar ve vektör araması için önce bir proje seçin. Yerleşik bileşen satırları salt okunurdur.
+
+<span class="ci-ui" data-key="PluginStoreOpen">Eklenti mağazasını aç</span> düğmesi [eklenti mağazasını](./plugin-store) açar. Bir satırın ⋯ menüsündeki <span class="ci-ui" data-key="PluginInstalledShowDetails">Ayrıntıları göster</span> eklentinin sayfasını açar.
+
+<Screenshot
+  name="plugins/installed-menu"
+  pending
+  alt="Ayrıntıları gösterme seçeneğiyle yüklü bir eklentinin menüsü"
+/>
+
+<Screenshot name="plugins/installed-built-in" pending alt="Yüklü eklentiler listesinde yerleşik bileşenler" />
+
+| Bölüm | Gösterdiği |
+|---|---|
+| Arama ve filtreler | Ada, yayıncıya veya sağlanan özelliğe göre arayın. Filtrelerle işlem gerektiren eklentileri bulun ve satırdaki sonraki işlemi açın. Paket kurmak için yükleme düğmesini kullanın. |
+| Satır | Her satırda eklentinin adı, sürümü, yayıncısı ve durumu gösterilir. Lisans bilgileri için ayrıntıları açın. |
+| Teknik bilgiler | Yolları, karma değerlerini, bağımlılıkları ve onay kayıtlarını teknik sekmede görebilirsiniz. |
+
+<Screenshot
+  name="plugins/installed-details"
+  pending
+  alt="Açılmış bir satır: yayıncı, kopyalama düğmeleriyle kısaltılmış hash değerleri, tek bir özetin arkasındaki bağımlılık dosyaları ve izinler"
+/>
+
+Kurulumdan sonra mağazanın yan panelinde yayıncıyı ve izinleri inceleyin. Yüklü eklentiler sekmesi de her paket için sonraki adımı gösterir.
+
+**Canlı.** Bir eklenti kurulduktan, onaylandıktan, iptal edildikten veya kaldırıldıktan ya da bir lisans, izin veya genişletme noktası seçimi değiştikten sonra sayfanın ve eklenti mağazasının her bölümü, bu nerede olursa olsun (bu sayfa, mağaza, başka bir tarayıcı, HTTP API veya CLI) kendiliğinden güncellenir; sayfayı yeniden yüklemek gerekmez.
+
+| Durum | Anlamı | Yapılacak işlem |
+|---|---|---|
+| <span class="ci-ui" data-key="PluginState_blocked-by-configuration">Yapılandırma tarafından engellendi</span> | Eklenti yükleme devre dışıdır. | `ContextIndex:Plugins:Enabled` ayarını etkinleştirin ve yeniden başlatın. |
+| <span class="ci-ui" data-key="NotApproved">Onaylanmadı</span> | Bulunmuştur, hiç onaylanmamıştır. | İnceleyin, ardından <span class="ci-ui" data-key="PluginApprove">Onayla</span> düğmesini seçin. |
+| <span class="ci-ui" data-key="Approved">Onaylandı</span> | Onaylanmış ancak yüklenmemiştir: *Approved but not loaded. Use Re-scan to activate it.* | <span class="ci-ui" data-key="PluginRescan">Yeniden tara</span>. |
+| <span class="ci-ui" data-key="Active">Etkin</span> | Yüklenmiştir: *Loaded at startup.* veya *Activated without a restart.* | — |
+| <span class="ci-ui" data-key="PluginState_requires-restart">Yeniden başlatma gerekli</span> | Eklenti, başlangıçta kaydedilen bağlayıcılar veya embedding sağlayıcıları ekler ya da onayı iptal edilmiştir ve yeniden başlatılana kadar etkin kalır. | ContextIndex'i yeniden başlatın. |
+| <span class="ci-ui" data-key="PluginState_update-available">Güncelleme kuruldu – geçiş için onaylayın</span> | Yeni bir sürüm kurulmuştur; çalışan sürüm etkin kalır. | Yeni sürümü inceleyin ve onaylayın. |
+| <span class="ci-ui" data-key="PluginState_changed">Onaydan sonra değişti – yeniden onaylayın</span> | Bir dosya onaylanan dosyadan farklıdır ya da bir dosya eklenmiş veya kaldırılmıştır. Eklenti yüklenmez (değişiklikten önce yüklenen bir sürüm, onayı iptal edilene veya ContextIndex yeniden başlatılana kadar etkin kalır). | Dosyanın neden değiştiğini belirleyin; inceleyin ve yeniden onaylayın. |
+| <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span> | Yükleme veya kaydetme başarısız olmuştur; ayrıntıda hata gösterilir. ContextIndex yine de başlar. | Eklentiyi düzeltin veya kaldırın. |
+| <span class="ci-ui" data-key="PluginState_permissions-pending">İzin gerekli</span> | Onaylanmıştır, ancak eklentinin ihtiyaç duyduğu bir izin için henüz karar verilmemiştir (yeni bir izin ya da daha fazlasını isteyen bir güncelleme). Eklenti yüklenmez. | Kartta izin verin veya reddedin ([İzinler](#permissions)). |
+| <span class="ci-ui" data-key="PluginState_permissions-denied">Devre dışı (izin reddedildi)</span> | Onaylanmıştır, ancak eklentinin ihtiyaç duyduğu bir izin reddedilmiştir. Devre dışı kalır. | Eklentinin çalışmasını istiyorsanız izni verin. |
+
+ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul eder.
+
+Her satır ve her eklenti sayfası, eklentinin durumuna uyan bir sonraki adımı sunar: <span class="ci-ui" data-key="PluginNext_approve">İncele ve onayla</span>, <span class="ci-ui" data-key="PluginNext_permissions">İzinleri belirle</span>, <span class="ci-ui" data-key="PluginNext_licence">Lisans ekle</span>, <span class="ci-ui" data-key="PluginNext_activate">Şimdi etkinleştir</span>, <span class="ci-ui" data-key="PluginNext_switch-on">Aç</span>, <span class="ci-ui" data-key="PluginNext_settings">Ayarları aç</span>, <span class="ci-ui" data-key="PluginNext_technical">Nedeni göster</span> veya <span class="ci-ui" data-key="PluginNext_update">Güncelle</span>. Onaydan sonra onay iletisi bir sonraki adımı ve <span class="ci-ui" data-key="Close">Kapat</span> düğmesini sunar. Bir eklentinin sayfasında <span class="ci-ui" data-key="PluginDetailOverview">Genel bakış</span>, <span class="ci-ui" data-key="PluginStorePermissions">İzinler</span>, <span class="ci-ui" data-key="PluginStoreLicence">Lisans</span>, <span class="ci-ui" data-key="PluginDataTitle">Eklenti verileri</span> ve <span class="ci-ui" data-key="PluginDetailTechnical">Teknik bilgiler</span> sekmeleri vardır. <span class="ci-ui" data-key="PluginDetailWhere">Göründüğü yerler</span> altında her katkı için bir anahtar, eklentinin nerede yer alacağını seçer.
+
+### Onaylama, onayı iptal etme, kaldırma {#approve-revoke-remove}
+
+- Yönetici, eklenti çalıştırılmadan önce istenen izinleri inceler ve kurulumu veya güncellemeyi onaylar.
+- <span class="ci-ui" data-key="Revoke">İptal et</span> düğmesi şu soruyu sorar: <span class="ci-ui">… onayı iptal edilsin mi? Analizci eklentileri hemen,
+  bağlayıcı veya embedding sağlayıcısı içeren eklentiler yeniden başlatmadan sonra devre dışı kalır.</span>
+- <span class="ci-ui" data-key="PluginUninstall">Kaldır</span> düğmesi şu soruyu sorar: <span class="ci-ui">'…' eklentisi kaldırılsın mı? Onayı iptal edilir, yeniden başlatma olmadan
+  devre dışı bırakılır ve dosyaları silinir. Lisansı ve verileri korunur.</span> Ardından <span class="ci-ui">… yeniden başlatma olmadan
+  kaldırıldı.</span> veya <span class="ci-ui">… kaldırıldı; hizmet sağladığı için ContextIndex yeniden başlatılana
+  kadar etkin kalır.</span> gösterilir.
+
+Analizciler değiştikten sonra sayfa, <span class="ci-ui" data-key="PluginReindexRecommended">Analizciler değişti. Mevcut dosyaların güncel eklentilerle analiz edilmesi için
+projeleri yeniden dizinleyin.</span> önerisini <span class="ci-ui" data-key="PluginReindexAll">Tüm projeleri yeniden dizinle</span> ve <span class="ci-ui" data-key="ChatMemoryDismiss">Reddet</span> düğmeleriyle gösterir.
+Yeniden başlatma olmadan yapılan bir güncelleme, onay iptali veya kaldırma işleminden sonra önceki sürüm, ContextIndex yeniden başlatılana kadar bellekte kalır; sayfada şu gösterilir: <span class="ci-ui" data-key="PluginUnloadPendingTitle">Bellekten kaldırma bekliyor – belleği boşaltmak için yeniden başlatma gerekli.</span>
+
+Her onay, onay iptali, yükleme, hata, bellekten kaldırma, yeniden tarama ve yeniden dizinleme isteği
+[denetim günlüğüne](./security-and-audit) (`plugin.*`) yazılır.
+
+### İzinler {#permissions}
+
+Eklenti API 1.6'dan itibaren bir eklenti, dizinlenen kaynakları okumanın ötesinde neye ihtiyaç duyduğunu bildirir: **ağ ana bilgisayarları**, adresini
+sizin girdiğiniz **ağ uç noktaları** (örneğin kendi arama hizmetinizin URL'si), **kimlik bilgileri** ve **hassas yetenekler** (program başlatma,
+klasörlerinin dışındaki dosyaları okuma). Bu durumda kartı, her birini amacı ve durumuyla birlikte listeleyen <span class="ci-ui" data-key="PluginPermissionsTitle">İzinler</span> bölümünü ve
+bir özeti gösterir: <span class="ci-ui" data-key="PluginPermissionSummary_granted">Tümüne izin verildi</span>, <span class="ci-ui" data-key="PluginPermissionSummary_limited">Sınırlı</span> (isteğe bağlı bir izin verilmemiştir; eklenti o özellik
+olmadan çalışır), <span class="ci-ui" data-key="PluginPermissionSummary_pending">Karar gerekli</span> veya <span class="ci-ui" data-key="PluginPermissionSummary_denied">Reddedildi</span>.
+
+<Screenshot
+  name="plugins/permissions"
+  alt="Bir eklenti kartının izinleri: bir arama hizmeti uç noktası, isteğe bağlı bir ana bilgisayar, isteğe bağlı bir API anahtarı ve isteğe bağlı bir yetenek"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'endpoint'},
+    {n: 3, region: 'host'},
+    {n: 4, region: 'credential'},
+    {n: 5, region: 'capability'},
+  ]}
+/>
+
+1. Eklentinin izinlerinin özeti, burada <span class="ci-ui" data-key="PluginPermissionSummary_pending">Karar gerekli</span>.
+2. Bir uç nokta: izin verirken adresini girdiğiniz arama hizmeti.
+3. Eklentinin erişebileceği isteğe bağlı bir ana bilgisayar (burada `api.github.com`).
+4. İsteğe bağlı bir kimlik bilgisi (arama hizmetinin API anahtarı), şifreli olarak saklanır.
+5. İsteğe bağlı bir yetenek (burada `process.start`).
+
+- Onay iletişim kutusu, bekleyen her izni bir onay kutusu olarak listeler ve işaretlenen her uç noktanın altında bir adres alanı gösterir; bekleyen
+  her izin onayla birlikte karara bağlanır.
+- <span class="ci-ui" data-key="PluginPermissionGrant">İzin ver</span> ve <span class="ci-ui" data-key="PluginPermissionDeny">Reddet</span> bir kararı sonradan değiştirir; reddedilen zorunlu bir izin eklentiyi devre dışı tutar,
+  reddedilen isteğe bağlı bir izin onu sınırlar. Bir uç noktaya izin vermek adresini sorar; <span class="ci-ui" data-key="PluginEndpointChange">Adresi değiştir</span> onu başka bir sunucuya taşır.
+- <span class="ci-ui" data-key="PluginCredentialSet">Değer gir</span> bir kimlik bilgisini şifreli olarak saklar; bu bilgi bir daha asla gösterilmez, günlüğe kaydedilmez ve denetim günlüğüne
+  yazılmaz.
+- Daha fazlasını isteyen bir güncelleme, yalnızca yeni olan için yeniden bekler; önceki kararlar korunur.
+
+Bu bir onay ve politika katmanıdır, korumalı alan değildir: eklentiler hâlâ ContextIndex içinde, onun izinleriyle çalışır. Ana uygulamanın HTTP istemcisi
+yalnızca izin verdiğiniz yerlere ulaşır ve her kullanım denetim günlüğüne yazılır, ancak ana uygulamayı atlayan bir eklenti durdurulmaz.
+
+Bir uç nokta izni verdiğinizde adresi için bir iletişim kutusu açılır. <span class="ci-ui" data-key="PluginEndpointDialogHint">Eklenti, sizin seçtiğiniz bir sunucuya bağlanır. HTTP istemcisi tam olarak bu adresin şemasına, ana bilgisayarına ve bağlantı noktasına ulaşır. Kullanıcı adlarını, parolaları ve anahtarları adrese değil, kimlik bilgisi olarak girin.</span>
+
+<Screenshot
+  name="plugins/permission-endpoint"
+  pending
+  alt="Bir uç noktanın adresi için iletişim kutusu"
+  marks={[
+    {n: 1, region: 'hint'},
+    {n: 2, region: 'address'},
+    {n: 3, region: 'grant'},
+  ]}
+/>
+
+1. Adresin ne için kullanıldığı.
+2. <span class="ci-ui" data-key="PluginEndpointAddressLabel">Adres</span>; bir örnek ve izin verilen şemalarla.
+3. <span class="ci-ui" data-key="PluginEndpointSave">Bu adres için izin ver</span> adresi kaydeder ve izni verir.
+
+Kayıtlı bir kimlik bilgisi <span class="ci-ui" data-key="PluginCredentialRemove">Değeri kaldır</span> ile silinir: <span class="ci-msg" data-key="PluginCredentialRemoveConfirm">… için kayıtlı değer kaldırılsın mı?</span> sorusunu onayladıktan sonra değer kaldırılır (<span class="ci-msg" data-key="PluginCredentialRemoved">Kimlik bilgisi kaldırıldı.</span>, denetim kaydında `plugin.credential.removed`).
+
+<Screenshot
+  name="plugins/credential-remove"
+  pending
+  alt="Kayıtlı bir kimlik bilgisi kaldırılmadan önceki onay"
+/>
+
+## Onaylar {#approvals}
+
+Tablo tüm onayları listeler: <span class="ci-ui" data-key="Plugin">Eklenti</span> (ad ve yol), SHA-256 ve <span class="ci-ui" data-key="PluginApproval">Onay</span>.
+Sayfadan verilen onaylarda <span class="ci-ui">… tarihinde … tarafından onaylandı</span> gösterilir ve bu onaylar iptal edilebilir; yapılandırmadan verilen onaylarda
+<span class="ci-ui" data-key="PluginApprovedByConfiguration">Yapılandırma tarafından onaylandı</span> ve <span class="ci-ui" data-key="PluginConfigurationReadOnly">Burada salt okunur: ContextIndex:Plugins:ApprovedSha256 değerini değiştirin ve
+yeniden başlatın.</span> gösterilir. Eşleşen dosyası olmayan bir onayda <span class="ci-ui" data-key="PluginApprovalNoFile">Eklentiler dizininde eşleşen dosya yok.</span> yazılır. Onay
+yoksa: <span class="ci-ui" data-key="PluginNoApprovals">Onaylı eklenti yok.</span>
+
+## Lisanslar {#licenses}
+
+Lisanslı bir eklentinin kartında bir <span class="ci-ui" data-key="AiLicense">Lisans</span> paneli gösterilir: durum (<span class="ci-ui" data-key="PluginLicenseState_valid">Geçerli</span>,
+<span class="ci-ui" data-key="PluginLicenseState_grace">Ek süre</span>, <span class="ci-ui" data-key="Expired">Süresi doldu</span>, <span class="ci-ui" data-key="PluginLicenseState_not-yet-valid">Henüz geçerli değil</span>,
+<span class="ci-ui" data-key="PluginLicenseState_missing">Lisans yok</span>, <span class="ci-ui" data-key="PluginLicenseState_invalid">Geçersiz lisans</span>, <span class="ci-ui" data-key="PluginLicenseState_wrong-instance">Başka kurulum</span>,
+<span class="ci-ui" data-key="PluginLicenseState_tampering-suspected">Kurcalama şüphesi</span>, <span class="ci-ui" data-key="PluginLicenseState_refresh-required">Yenileme gerekli</span> veya <span class="ci-ui" data-key="PluginLicenseState_unchecked">Henüz kontrol edilmedi</span>),
+imza (<span class="ci-ui" data-key="PluginLicenseHostSignature_trusted">Güvenilen bir yayıncı tarafından imzalandı</span>, <span class="ci-ui" data-key="PluginLicenseHostSignature_invalid">İmza doğrulanamıyor</span>,
+<span class="ci-ui" data-key="PluginLicenseHostSignature_unknown">İmza anahtarı güven deposunda yok</span>), <span class="ci-ui" data-key="PluginLicenseLicensee">Lisans sahibi</span>, <span class="ci-ui" data-key="PluginLicenseValidUntil">Geçerlilik
+bitişi</span> (veya <span class="ci-ui" data-key="PluginLicensePerpetual">Süresiz</span>), <span class="ci-ui" data-key="PluginLicenseGraceUntil">Ek süre bitişi</span>, <span class="ci-ui" data-key="PluginLicenseBound">Bağlı olduğu
+kurulum</span> (kurulum kimliği veya <span class="ci-ui" data-key="PluginLicenseAnyInstallation">Herhangi bir kurulum</span>), <span class="ci-ui" data-key="DiagRptFeatures">Özellikler</span> ve
+<span class="ci-ui" data-key="PluginLicenseChecked">Kontrol zamanı</span>. <span class="ci-ui" data-key="PluginLicenseUpload">Lisans dosyasını karşıya yükle</span> (veya <span class="ci-ui" data-key="PluginLicenseReplace">Lisans dosyasını değiştir</span>)
+en fazla 64 KB boyutundaki `.cilic`, `.json` ve `.lic` dosyalarını kabul eder; <span class="ci-ui" data-key="PluginLicenseRemove">Lisansı kaldır</span> lisansı kaldırır.
+
+Lisans kullanılamadığında: <span class="ci-ui" data-key="PluginLicenseDegraded">Lisanslı işlevler devre dışı; mevcut veriler ve dizin sonuçları korunur.</span>
+İlk kontrolden önce: <span class="ci-ui" data-key="PluginLicenseNotChecked">Eklenti lisansını henüz kontrol etmedi (bunu etkinleştirildikten hemen sonra, bir karşıya yüklemeden sonra ve saatte bir yapar).</span>
+
+**İlk kontrol.** Bir eklentinin lisans kontrolü, eklenti etkinleştirildikten hemen sonra (kurulup onaylandığında, güncellendiğinde veya başlangıçta yüklendiğinde) arka planda bir kez çalışır; ardından her karşıya yükleme veya kaldırmadan sonra ve saatlik turda yeniden çalışır. Bu nedenle onaydan önce yüklenen bir lisans, eklenti etkin olur olmaz geçerlidir (`plugin.license.checked`, aktör sistem). Lisansı olmayan lisanslı bir eklenti lisansa ihtiyaç duyduğunu belirtir (bir lisans dosyası yükleyin). **Ücretsiz** bir eklenti (bildirimde `pricing.model` `free`; örneğin Dark Mode), ContextIndex Cloud açıkken [ücretsiz lisansına](#free-licence) ihtiyaç duyar; ContextIndex bu lisansı sizin için ister.
+
+### Ücretsiz eklentiler ve ücretsiz lisansları {#free-licence}
+
+Ücretsiz bir eklenti hiçbir şey tutmaz ve [ContextIndex Cloud](./contextindex-cloud) üzerinden **bu bilgisayar için ücretsiz bir lisans** alır: yalnızca ücretsiz eklentiler için, **ticari ve ticari olmayan kullanıma** yönelik, bu bilgisayarın donanımına bağlı (yalnızca özetler) ücretsiz eklenti lisansı. Onaylanacak ya da tıklanacak hiçbir şey yoktur:
+
+- **Kurulumda** ContextIndex lisansı hemen ister, kurar ve koltuğunu etkinleştirir (`cloud.free-plugin-license.requested`).
+- **Daha önce kurulmuş ücretsiz eklentiler** lisanslarını sunucu çevrimiçiyken bir sonraki başlangıçta alır.
+- **Yenileme:** lisans **14 gün** geçerlidir ve sunucu çevrimiçi olduğu ve eklenti hâlâ ücretsiz olduğu sürece otomatik olarak yenilenir (`cloud.free-plugin-license.renewed`). Etkinleştirildikten sonra diğer lisansların kurallarıyla **çevrimdışı** da çalışır: süresi dolana kadar, buna ek olarak **7 günlük** ek süre boyunca.
+- **Zorunlu:** ContextIndex Cloud açıkken geçerli bir lisansı olmayan ücretsiz bir eklenti yüklenir ancak **etkin değildir**: işlevleri (Dark Mode için koyu tema) kapalı kalır, verileri korunur. Panel nedenini gösterir ve lisansı hemen isteyen <span class="ci-ui" data-key="CloudGetFree">Ücretsiz lisansı al</span> seçeneğini sunar (`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`, `contextindex cloud free-plugin-license <plugin-id>`). Etkin ve etkin değil durumları arasındaki her değişiklik denetim kaydına yazılır (`plugin.free-license.state-changed`, eski → yeni).
+
+Ücretsiz bir eklentinin <span class="ci-ui" data-key="PluginLicenseTitle">Lisans</span> paneli bu lisansın durumunu gösterir:
+
+<Screenshot
+  name="plugins/free-licence"
+  pending
+  alt="Ücretsiz bir eklentinin, ücretsiz lisansının durumunu gösteren lisans paneli"
+/>
+
+| Panelde yazan | Anlamı |
+|---|---|
+| <span class="ci-ui" data-key="PluginFreeLicenseActive">Ücretsiz · ücretsiz lisans … tarihine kadar etkin (otomatik yenilenir)</span> | Lisans kurulu ve kendiliğinden yenileniyor. |
+| <span class="ci-ui" data-key="PluginFreeLicenseMissing">Ücretsiz · henüz ücretsiz lisans yok: eklenti bir lisansı olana kadar etkin değildir (ContextIndex çevrimiçiyken lisansı otomatik olarak ister)</span> | Henüz lisans yok. <span class="ci-ui" data-key="CloudGetFree">Ücretsiz lisansı al</span> lisansı hemen ister. |
+| <span class="ci-ui" data-key="PluginFreeLicenseRequestFailed">Ücretsiz · ücretsiz lisans henüz alınamadı (…): eklenti bir lisansı olana kadar etkin değildir; ContextIndex otomatik olarak yeniden dener</span> | İstek başarısız oldu: buluta ulaşılamadı, <span class="ci-ui" data-key="PluginFreeLicenseReason_no-seat-email">bu kurulumdaki hiçbir hesabın koltuk için bir e-posta adresi yok</span> ya da bulut isteği gösterilen kodla reddetti. ContextIndex bir sonraki kontrolde yeniden dener. |
+| <span class="ci-ui" data-key="PluginFreeLicenseFailed">Ücretsiz · ücretsiz lisans yenilenemedi: …</span> | Son yenileme başarısız oldu: buluta ulaşılamadı, eklenti artık ücretsiz değil veya bulut gösterilen kodla reddetti. Kurulu lisans süresi dolana kadar geçerlidir. |
+| <span class="ci-ui" data-key="PluginFreeLicenseExpired">Ücretsiz · ücretsiz lisansın süresi … tarihinde doldu: lisans yenilenene kadar eklenti etkin değildir</span> | Lisansın ve ek sürenin süresi doldu; örneğin sunucu çevrimdışı kaldığı için. Çevrimiçiyken yapılan bir sonraki yenileme eklentiyi yeniden etkinleştirir. |
+| <span class="ci-ui" data-key="PluginFreeLicenseInstalledUntil">Ücretsiz · lisans … tarihine kadar geçerli (otomatik yenilenmez)</span> | Sizin yüklediğiniz bir lisans dosyası: ContextIndex onu yenilemez. |
+| <span class="ci-ui" data-key="PluginFreeLicenseOff">Ücretsiz · ContextIndex Cloud kapalıyken ücretsiz lisans yok</span> | ContextIndex Cloud kapalı (`ContextIndex:Commerce:Enabled=false`, çevrimdışı kurulumlar): ücretsiz lisans istenmez ve yenilenmez; ücretsiz eklentiler lisanssız çalışır. |
+| <span class="ci-ui" data-key="PluginFreeLicenseNotOffered">Ücretsiz · ContextIndex Cloud bu eklenti için ücretsiz lisans sunmuyor</span> | Bulut mağazası bu eklenti için ücretsiz lisans sunmuyor; örneğin başka bir yayıncının ücretsiz eklentisi. |
+
+Bitiş tarihi olmayan veya ilgilenilmesi gereken bir durumdaki kurulu lisans <span class="ci-ui" data-key="PluginFreeLicenseInstalled">Ücretsiz · lisans kurulu</span> veya <span class="ci-ui" data-key="PluginFreeLicenseState">Ücretsiz · lisans: …</span> olarak görünür. Ücretsiz eklentiler, lisanslı eklentilerle aynı lisans durumlarını, kontrolleri ve çevrimdışı kurallarını kullanır; yalnızca otomatik istek farklıdır. Lisans denetleyen ücretsiz bir eklenti, yükleme düğmelerini gösteren sade bir <span class="ci-ui" data-key="PluginLicenseAdd">Lisans ekle</span> bağlantısı sunar.
+
+### Yaşam döngüsü ve yenileme {#license-lifecycle}
+
+Durum etiketi lisansın yaşam döngüsünü gösterir: <span class="ci-ui" data-key="PluginLicenseState_valid">Geçerli</span>, <span class="ci-ui" data-key="PluginLicenseState_expiring-soon">Yakında sona eriyor</span> (geçerli
+ve bitiş tarihi [lisans ayarlarındaki](#license-settings) uyarı süresi içinde), <span class="ci-ui" data-key="PluginLicenseState_grace">Ek süre</span>, <span class="ci-ui" data-key="Expired">Süresi
+doldu</span> (lisanslı işlevler devre dışı bırakılır, veriler korunur), <span class="ci-ui" data-key="PluginLicenseState_seat-not-activated">Koltuk etkinleştirilmedi</span>,
+<span class="ci-ui" data-key="PluginLicenseState_email-mismatch">E-posta uyuşmuyor</span>, <span class="ci-ui" data-key="PluginLicenseState_hardware-changed">Donanım değişti</span> (koltuk başka bir donanıma bağlı, bkz.
+[donanım bağlaması](#license-hardware)), <span class="ci-ui" data-key="PluginLicenseState_tampering-suspected">Kurcalama şüphesi</span> (saat geri alındı) ve <span class="ci-ui" data-key="PluginLicenseState_signature-invalid">İmza
+geçersiz</span> (dosya değiştirildi). Bir koltuğu etkinleştirmek için bir kez internet bağlantısı gerekir; sonrasında eklenti, lisans süresi
+ve ek süresi bitene kadar çevrimdışı çalışır. Bitiş ve ek süre çevrimdışı denetlenir: bir lisansın sona ermesi için ağ erişimi gerekmez.
+
+Bir yenileme, ek koltuklar veya değiştirilmiş bir koltuk ataması yayıncıdan gelen **yeni bir lisans dosyasıdır**. Bunu
+<span class="ci-ui" data-key="PluginLicenseReplace">Lisans dosyasını değiştir</span> veya <span class="ci-ui" data-key="PluginLicensePaste">Lisansı yapıştır</span> ile uygulayın (`.cilic` dosyasının
+içeriğini, örneğin bir e-postadan yapıştırın): eklenti lisansını hemen yeniden denetler ve çalışmaya devam eder; asla yeniden kurulmaz. Birden
+çok eklentiyi kapsayan bir lisans (paket) hepsine uygulanır. ContextIndex, aynı aboneliğin kurulu lisanstan önce düzenlenmiş bir lisansını
+reddeder. Yenilemeler eski ve yeni lisans, bitiş tarihi ve koltuklarla birlikte `plugin.license.renewed` olarak denetim kaydına yazılır.
+
+### Biçim 2 lisansları: müşteri ve koltuklar {#license-seats}
+
+Biçim 2 lisansları <span class="ci-ui" data-key="PluginLicenseCustomer">Müşteri</span> (ad ve e-posta), e-postanın bir hesapla eşleşip eşleşmediğini
+(<span class="ci-ui">… hesabıyla eşleşiyor</span> veya nedeniyle birlikte <span class="ci-ui" data-key="PluginLicenseEmailMismatch">E-posta hiçbir hesapla eşleşmiyor</span>),
+<span class="ci-ui" data-key="CloudEdition">Sürüm</span>, bir paketin <span class="ci-ui" data-key="PluginLicenseBundle">Lisanstaki eklentiler</span> listesini ve <span class="ci-ui" data-key="PluginLicenseLineage">Lisans ·
+abonelik</span> bilgisini (lisans kimliği, yenilediği lisans ve abonelik kimliği) gösterir.
+
+Lisans, lisans sahibinin e-postasına bağlıdır: e-posta bu kurulumdaki bir hesaba ait olmalıdır (varsayılan olarak etkin bir yönetici; bkz.
+[lisans ayarları](#license-settings)). İleride bu görevi bir ContextIndex bulut hesabı üstlenebilir; o zamana kadar yerel hesaplar belirleyicidir.
+Her koltuğun da etkin bir hesaba ait olması gereken bir e-postası vardır. ContextIndex Cloud'un bu kuruluma hesap olmadan verdiği ücretsiz bir
+lisans ise bunun yerine yer tutucu bir e-posta taşır; kurulum bunu donanıma bağlı koltuğu aracılığıyla kendisi doğrular, bu yüzden hiçbir
+hesabın e-postaya ihtiyacı yoktur.
+
+Bir lisans belirli sayıda **koltuk** verir; her biri bir kurulum (yönetim veritabanını paylaşan tüm sunucular) veya sunucu koltuklarında bir
+sunucu tarafından kullanılır. Panelin <span class="ci-ui" data-key="PluginSeatsTitle">Koltuklar</span> bölümü bu sunucunun kullandığı koltuğu (<span class="ci-ui">2.
+koltuk burada etkin (koltuk sertifikası)</span>), <span class="ci-ui" data-key="PluginLicenseState_seat-not-activated">Koltuk etkinleştirilmedi</span> veya <span class="ci-ui" data-key="PluginLicenseState_hardware-changed">Donanım
+değişti</span> durumunu, donanım bağlamasını, lisansın atadığı koltukları, imza denetimiyle birlikte koltuk sertifikalarını ve serbest
+bırakma makbuzlarını gösterir.
+
+**Koltuklar çevrimiçi etkinleştirilir.** Lisanslı bir eklentinin kurulması ve etkinleştirilmesi ile herhangi bir koltuğun (ayrılmış olanlar
+dahil) talep edilmesi, lisansta belirtilen yayıncının lisans hizmeti üzerinden yapılır; lisans panelinde, etkinleştirme iletişim kutusunda
+ve karşıya yüklemede gösterilen kırmızı uyarı <span class="ci-ui" data-key="PluginActivationInternetRequired">Bu eklentinin kurulması ve etkinleştirilmesi için etkinleştirme sırasında
+internet bağlantısı gerekir; ayrılmış koltuklar yalnızca çevrimiçi talep edilebilir.</span> bunu belirtir. Bağlantı yoksa etkinleştirme
+birkaç denemeden sonra anlaşılır bir iletiyle başarısız olur (<span class="ci-msg">… lisans hizmetine bağlantı yok. Bu eklentinin kurulması
+ve etkinleştirilmesi için internet bağlantısı gerekir: bu sunucuyu internete bağlayıp yeniden deneyin.</span>); hiçbir şey değişmez. Bir kez
+etkinleştirilen koltuk, lisans sona erene kadar çevrimdışı çalışır.
+
+| Eylem | Ne olur |
+|---|---|
+| (yok) | Lisansın bu kuruluma atadığı bir koltuk, lisans uygulanır uygulanmaz etkindir. |
+| <span class="ci-ui" data-key="PluginSeatActivate">Koltuk etkinleştir</span> → <span class="ci-ui" data-key="PluginSeatActivateOnline">Çevrimiçi etkinleştir</span> | Etkin bir hesabın e-postası ve isteğe bağlı bir koltuk numarası için, bu kurulumun anahtarıyla imzalanmış ve bu makinenin donanım bileşenlerinin yalnızca karmalarını içeren bir etkinleştirme isteğini lisans hizmetine gönderir; dönen koltuk sertifikası istekle karşılaştırılır ve içe aktarılır. `plugin.license.seat-activated-online` olarak kaydedilir (başarısız denemeler de, hizmetin koduyla birlikte). |
+| <span class="ci-ui" data-key="PluginSeatActivateOnline">Çevrimiçi etkinleştir</span> (ayrılmış bir koltuğun yanında) | Lisansın bir e-posta için ayırdığı bir koltuğu çevrimiçi talep eder. |
+| <span class="ci-ui" data-key="PluginSeatTransfer">Bu donanıma aktar</span> | <span class="ci-ui" data-key="PluginLicenseState_hardware-changed">Donanım değişti</span> durumunda gösterilir: koltuğu çevrimiçi olarak bu makineye taşır. Yayıncı dönem başına aktarım sayısını sınırlar; sınıra ulaşıldığında ileti bir sonraki aktarımın ne zamandan itibaren mümkün olduğunu belirtir. `plugin.license.seat-transferred` olarak kaydedilir. |
+| <span class="ci-ui" data-key="PluginSeatDeactivate">Koltuğu serbest bırak</span> | Bu sunucudaki lisanslı çalışmayı hemen durdurur (veriler korunur), serbest bırakmayı lisans hizmetine bildirir ve kurulum anahtarıyla imzalanmış bir serbest bırakma makbuzu (`.ciseatrcpt`) saklar. <span class="ci-ui" data-key="PluginSeatReceiptDownload">Makbuzu indir</span> onu yeniden indirir. |
+
+**Çevrimdışı etkinleştirme, yalnızca anlaşmayla.** İnternet erişimi olmayan kurulumların bunun yerine yayıncıyla dosya alışverişi yapmasına
+izin verilebilir, ancak yalnızca yayıncıyla anlaşarak: `ContextIndex:Plugins:Licensing:AllowOfflineActivation` sunucu ayarı (varsayılan
+olarak kapalı) **ve** yayıncının çevrimdışı kullanım için düzenlediği bir lisans gerekir. Ancak o zaman <span class="ci-ui" data-key="PluginSeatRequestExport">İsteği
+indir</span> (bir etkinleştirme isteği dosyası, `.ciseatreq`), <span class="ci-ui" data-key="PluginSeatImport">Koltuk sertifikasını içe aktar</span> (yanıt, `.ciseat`,
+en fazla 16 KB), <span class="ci-ui" data-key="PluginSeatClaim">Burada etkinleştir</span> (ayrılmış bir koltuk, yerel olarak) ve <span class="ci-ui" data-key="PluginSeatAttachReceipt">Serbest bırakma
+makbuzunu ekle</span> görünür; kırmızı uyarı gösterilmez. Aksi halde reddedilirler (<span class="ci-msg">Bu sunucuda çevrimdışı
+etkinleştirme kapalı: koltuğu çevrimiçi etkinleştirin …</span>, <span class="ci-msg">Ayrılmış koltuklar yalnızca çevrimiçi talep edilebilir:
+…</span>).
+
+**Bir koltuğu başka bir cihaza taşımak**: koltuğu eski kurulumda serbest bırakın (serbest bırakma çevrimiçi bildirilir), ardından yeni
+kurulumda bir koltuk etkinleştirin. Eski cihaz kaybolduysa yayıncı onun sertifikasını bir sonraki lisans dosyasında iptal eder.
+
+**Birden çok koltuklu lisanslar.** Bir ContextIndex Cloud lisansının koltuğunu etkinleştirirken iletişim kutusu <span class="ci-ui" data-key="PluginSeatChooser">Aboneliğin koltukları</span> listesini gösterir: her koltuk <span class="ci-ui" data-key="PluginSeatChooserThis">bu kurulum</span>, <span class="ci-ui" data-key="PluginSeatChooserFree">boş</span> veya <span class="ci-ui" data-key="PluginSeatChooserTaken">… tarihinden beri kullanımda</span> olarak işaretlidir ve boş olan birini seçersiniz. Ayrılmış bir koltuğun yanındaki <span class="ci-ui" data-key="PluginSeatClaimOnline">Çevrimiçi etkinleştir</span> koltuğu alır ve <span class="ci-msg" data-key="PluginSeatActivated">Koltuk bu kurulumda etkin.</span> iletisiyle onaylar.
+
+<span class="ci-ui" data-key="PluginSeatDeactivate">Koltuğu serbest bırak</span>, <span class="ci-ui" data-key="PluginSeatDeactivateTitle">Bu koltuğu serbest bırak</span> iletişim kutusunu açar; kutu şu uyarıyı verir: <span class="ci-msg" data-key="PluginSeatDeactivateWarning">… bu kurulumdaki lisanslı çalışmayı hemen durdurur; verileri korunur. Koltuğun başka bir kurulumda kullanılabilmesi için makbuzu yayıncıya gönderin.</span> <span class="ci-ui" data-key="PluginSeatDeactivateReason">Neden (isteğe bağlı)</span> alanını doldurabilir ve lisans bir lisans hizmeti belirtiyorsa <span class="ci-ui" data-key="PluginSeatDeactivateOnline">Serbest bırakmayı yayıncının lisans hizmetine de bildir</span> kutusunu işaretleyebilirsiniz. <span class="ci-ui" data-key="PluginSeatDeactivateConfirm">Serbest bırak ve makbuzu indir</span> koltuğu serbest bırakır ve makbuzu indirir (`.ciseatrcpt`, denetim kaydında `plugin.license.seat-deactivated`). İndirme başarısız olursa (<span class="ci-msg" data-key="PluginSeatDownloadFailed">Dosya indirilemedi.</span>), makbuzu daha sonra <span class="ci-ui" data-key="PluginSeatReceiptDownload">Makbuzu indir</span> ile alırsınız.
+
+### Donanım bağlaması {#license-hardware}
+
+Koltukları donanıma bağlayan bir yayıncının lisansları <span class="ci-ui">Donanım bağlaması: bağlı bileşenlerden 2 tanesi eşleşmeli · bu
+makine: disk-serial, os-machine-id, system-board</span> gösterir. Bir koltuk etkinleştirildiğinde ContextIndex bu makinenin en fazla dört
+bileşenini okur ve hiçbir zaman bir donanım değeri değil, **bileşen başına bir karma** gönderir: lisansın rastgele bir tuzu, kurulum kimliği ve
+bileşen adıyla PBKDF2-HMAC-SHA256; böylece karmalar seri numaralarına geri götürülemez ve lisanslar ile kurulumlar arasında farklılık gösterir.
+Koltuk sertifikası bu karmaları saklar; her lisans denetimi bunları yerel olarak yeniden hesaplar ve *k* tanesinin eşleşmesini gerektirir
+(*k* değerini yayıncı belirler, varsayılan 3'te 2), dolayısıyla tek bir parçanın (bir diskin) değiştirilmesi koltuğu kaybettirmez.
+
+| Bileşen | Windows | Linux | macOS |
+|---|---|---|---|
+| `os-machine-id` | `MachineGuid` (kayıt defteri) | `/etc/machine-id` | `IOPlatformUUID` |
+| `system-board` | SMBIOS sistem UUID'si (yer tutucu değerlerde anakart seri numarası) | `/sys/class/dmi/id/product_uuid` (yalnızca root) | `IOPlatformSerialNumber` |
+| `disk-serial` | Sistem birimini barındıran diskin seri numarası | `/` dizinini barındıran diskin seri numarası | Dahili diskin seri numarası |
+| `instance-key` | `<data>/licensing/instance.key` içindeki rastgele bir anahtar: kapsayıcılarda, sanal makinelerde ve üçten az bileşen okunabildiğinde eklenir | | |
+
+**Kapsayıcılar** ana makinenin `system-board` bileşenini (okunabiliyorsa) ve örnek anahtarını kullanır: veri klasörünü kalıcı bir birimde
+tutun, aksi halde her yeni kapsayıcı yeni donanım sayılır. **Sanal makineler** kendi başına birer makinedir; bir klonun kendi koltuğuna ihtiyacı
+vardır. Çok az bileşen eşleştiğinde durum <span class="ci-ui" data-key="PluginLicenseState_hardware-changed">Donanım değişti</span> olur; <span class="ci-ui">Bu kurulumun … numaralı
+koltuğu başka bir donanıma bağlı: … bileşenden … tanesi eşleşiyor, … gerekli.</span> iletisi ve <span class="ci-ui" data-key="PluginSeatTransfer">Bu donanıma aktar</span>
+düğmesi gösterilir.
+
+### Lisanslar bölümü ve ayarlar {#license-settings}
+
+Eklenti kartlarının altındaki <span class="ci-ui" data-key="NtfGroup_licenses">Lisanslar</span> bölümü, kurulu her lisansı durumu, bitiş tarihi (kalan günlerle) ve bu
+kurulumun koltuğuyla listeler. <span class="ci-ui" data-key="PluginLicenseSettings">Lisans ayarları</span>:
+
+- <span class="ci-ui" data-key="PluginLicenseWarningDays">Süre dolmadan önce uyar (gün)</span>: 1 ile 365 arası (varsayılan 30). Yöneticiler o zaman, ayrıca 7 gün ve 1 gün önce
+  (<span class="ci-ui" data-key="NtfType_plugin_license_expiring">Eklenti lisansının süresi yakında doluyor</span> bildirimi) ve bir lisans tam olarak geçerli olmaktan çıktığında
+  (<span class="ci-ui" data-key="NtfType_plugin_license_problem">Eklenti lisansı sorunu</span>) bilgilendirilir.
+- <span class="ci-ui" data-key="PluginLicenseEmailRule">Lisans e-postası şununla eşleşmeli</span>: <span class="ci-ui" data-key="PluginLicenseEmailRule_any-administrator">Herhangi bir yönetici hesabı</span> veya
+  <span class="ci-ui" data-key="PluginLicenseEmailRule_specific-user">Seçilen bir hesap</span> (bu durumda <span class="ci-ui" data-key="PluginLicenseEmailUser">Hesap</span>). Listede etkin hesaplar sunulur.
+
+<Screenshot
+  name="plugins/license-settings-account"
+  pending
+  alt="Seçili tek bir hesap ve hesap listesiyle lisans ayarları"
+/>
+
+Her değişiklik denetim kaydına yazılır (`plugin.license.settings-changed`, eski → yeni). Aynı eylemler HTTP API'de
+(`/api/v1/admin/plugins/licenses…`, `/api/v1/admin/plugins/license-settings`) ve [CLI'da](../cli/plugins.md#licenses-and-seats) bulunur.
+
+Bu ayarlardaki bir değer geçerli değilse kaydetme çubuğu <span class="ci-ui" data-key="ValidationProblemsOne">1 sorunun giderilmesi gerekiyor</span> (veya sorun sayısını) gösterir; üzerine tıklamak alana götürür.
+
+## Özellikler {#extension-points}
+
+Eklentiler sayfasında Özellikler sekmesini açın. Özellik, eklenti veya teknik ada göre arama yapın. Her kart yerleşik davranışı açıklar ve geçerli seçimi gösterir. Değişikliği herkese uygulamak için bir seçenek belirleyin veya anahtarı kullanın. Geri al düğmesiyle önceki seçime dönebilirsiniz. Aynı sayfada paketi inceleyebilir, lisans ekleyebilir ve arayüz öğelerinin görünürlüğünü değiştirebilirsiniz.
+
+[Koyu modu](../plugins/dark-mode.mdx) onayladıktan sonra tema menüsünü açarak bu modu herkes için etkinleştirebilir ve bu tarayıcıda kullanabilirsiniz. Değişikliği aynı iletişim kutusundan geri alabilirsiniz.
+
+`/admin/plugins/features?point=ui-contributions` · `extension-point.selection-changed`
+
+<Screenshot name="plugins/features" pending marks={[{n: 1, region: 'search'}, {n: 2, region: 'group'}, {n: 3, region: 'point'}]} alt="Özellikler" />
+
+1. Araç çubuğundaki <span class="ci-ui" data-key="PluginFeaturesSearch">Özelliklerde ara</span> alanı ve yanındaki filtre düğmeleri.
+2. Birbiriyle ilgili özelliklerden oluşan bir grup.
+3. Tek bir özellik: yerleşik davranış, geçerli seçim ve görevi devralabilecek eklentiler; her biri teknik adıyla.
+
+- Birden çok eklentiye izin veren bir özellikteki anahtar hemen uygulanır; kaydetme iletisi geri alma olanağı sunar. MCP araçlarını açarken önce şu sorulur: <span class="ci-ui" data-key="ExtensionPointsMcpConfirm">Bu eklentinin MCP araçları etkinleştirilsin mi? mcp:write kapsamlı bir anahtara veya belirtece sahip kodlama ajanları bu araçlarla veri değiştirebilir.</span>; <span class="ci-ui" data-key="ExtensionPointEnable">Etkinleştir</span> ile onaylanır.
+- Lisansı kullanılamayan bir eklenti açılamaz.
+- Beşten fazla seçeneği olan bir özellik <span class="ci-ui" data-key="ExtensionPointShowAll">Tümünü göster (…)</span> bağlantısını, ardından bir arama alanını gösterir. Tek tek projeler için yapılan seçimler <span class="ci-ui" data-key="ExtensionPointProjectOverrides">Projeye özgü seçimler (…)</span> altında listelenir.
+- Aramayla veya filtrelerle eşleşen bir şey yoksa sayfa <span class="ci-ui" data-key="NoResults">Sonuç yok.</span> ve <span class="ci-ui" data-key="ClearFilters">Filtreleri temizle</span> gösterir.
+
+<Screenshot
+  name="plugins/extension-points-pending"
+  pending
+  alt="Onay bekleyen bir eklentiye sahip bir özellik"
+  marks={[
+    {n: 1, region: 'open'},
+  ]}
+/>
+
+1. Bekleyen eklentiyi açan düğme.
+
+<Screenshot
+  name="plugins/features-no-match"
+  pending
+  alt="Filtreleri temizleme düğmesiyle sonuçsuz bir özellik araması"
+/>
+
+### Vektör uzayları {#vector-spaces}
+
+[Vektör uzayları](../user-guide/projects#vector-spaces)
+
+### Proje bileşimleri {#project-compositions}
+
+[Proje bileşimleri](../user-guide/projects#project-compositions)
+
+### GPU hızlandırma {#gpu-acceleration}
+
+[GPU hızlandırma](../user-guide/local-ai-models#gpu-acceleration)
+
+### Paralel embedding {#parallel-embedding}
+
+[Paralel embedding](../user-guide/local-ai-models#parallel-embedding)
+
+## Analizci kayıt defteri {#analyzer-registry}
+
+[Analizci kayıt defteri](./settings#analyzer-registry)
+
+## Desteklenen diller {#supported-languages}
+
+[Desteklenen diller](./settings#supported-languages)
+
+## Mesajlar ve çözümler {#messages-and-solutions}
+
+| Mesaj | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg">Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | Yükleme kapalıyken onaylama veya kurma girişimi. | Eklenti yüklemeyi etkinleştirin ve yeniden başlatın. |
+| <span class="ci-msg">Type the plugin id '…' exactly to confirm the approval.</span> | Onay metni eşleşmiyor. | Kimliği gösterildiği gibi yazın. |
+| <span class="ci-msg">The plugin assembly changed since it was displayed (SHA-256 is now …). Review it again before approving.</span> | İletişim kutusu açıkken dosya değiştirildi. | Yeniden tarayın ve tekrar inceleyin. |
+| <span class="ci-msg">The plugin's dependency files changed since they were displayed. Review them again before approving.</span> | Bir bağımlılık dosyası değişti. | Yeniden tarayın ve tekrar inceleyin. |
+| <span class="ci-msg">This plugin is already approved by configuration (ContextIndex:Plugins:ApprovedSha256).</span> | Onaylanacak bir şey yok. | — |
+| <span class="ci-msg">The package signature is invalid: the files were modified after the publisher signed them.</span> | Paket değiştirilmiş. | Paketi yayıncıdan yeniden edinin. |
+| <span class="ci-msg">This plugin is approved by configuration (ContextIndex:Plugins:ApprovedSha256) and cannot be revoked here.</span> | Yapılandırma onayını iptal etme girişimi. | Özeti yapılandırmadan kaldırın ve yeniden başlatın. |
+| <span class="ci-msg">The plugin is not compatible with this ContextIndex: …</span> | Paket, başka bir eklenti API sürümü veya sunucu sürümü gerektiriyor. | Eklentinin bu ContextIndex için uygun bir sürümünü kullanın. |
+| <span class="ci-msg" data-key="Svc_PluginCatalogStale">İndirilen paket, katalog yeniden yüklendikten sonra da imzalı katalogla (SHA-256) eşleşmiyor; hiçbir şey kurulmadı. Kataloğu yenileyip yeniden deneyin; yine başarısız olursa paket, katalog imzalandıktan sonra katalog sunucusunda değiştirilmiştir.</span> | Katalog yeniden yüklendikten sonra da indirme imzalı katalogla eşleşmiyor. | <span class="ci-ui" data-key="PluginCatalogRefresh">Kataloğu denetle</span> seçeneğini seçip yeniden kurun; yine başarısız olursa katalog yayıncısından kataloğu yeniden imzalamasını isteyin. |
+
+## Yapılandırma {#configuration}
+
+| Anahtar | Varsayılan | Etki |
+|---|---|---|
+| `ContextIndex:Plugins:Enabled` | `true` | Onaylı eklentilerin yüklenip yüklenmeyeceğini belirler. |
+| `ContextIndex:Plugins:Directory` | `<data>/plugins` | Eklentiler dizini (göreli yollar veri dizininin altındadır). |
+| `ContextIndex:Plugins:ApprovedSha256` | boş | Yapılandırma ile verilen onaylar (sayfada salt okunur). |
+| `ContextIndex:Plugins:RegistrationTimeoutSeconds` | `30` | Bir eklentinin etkinleştirilmesinden vazgeçilmeden önce başlatılması için tanınan süre. |
+| `ContextIndex:Plugins:PackageInstallAvailable` | `true` | Karşıya yüklemeyi gösterir ve paketleri kabul eder; `false` paket yüklemelerini engeller. |
+| `ContextIndex:Plugins:MaxPackageSizeMegabytes` | `64` | En büyük paket boyutu, 1–512 MB. |
+| `ContextIndex:Plugins:Signing:TrustedPublisherKeys` | boş | ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul eder. |
+| `ContextIndex:Plugins:Signing:RequireTrustedSignature` | `false` | İmzasız eklentilere yalnızca `Development` ortamında izin verilir. |
+| `ContextIndex:Plugins:Licensing:AllowOfflineActivation` | `false` | Çevrimdışı etkinleştirmeye izin verir (istek ve sertifika dosyaları, ayrılmış koltukların yerel olarak talep edilmesi). Yalnızca yayıncıyla anlaşarak, internet erişimi olmayan kurulumlar için; lisansın da buna izin vermesi gerekir. |
+| `ContextIndex:Plugins:Licensing:ServiceTimeoutSeconds` | `15` | Bir lisans hizmetine yapılan tek bir isteğin süre sınırı (5–120 sn). |
+| `ContextIndex:Plugins:Licensing:ServiceAttempts` | `3` | Lisans hizmetine ulaşılamadığında veya hizmet 408, 429 ya da 5xx yanıtı verdiğinde deneme sayısı (1–5). |
+| `ContextIndex:Plugins:Licensing:ServiceRetryDelayMilliseconds` | `1000` | Denemeler arasındaki ilk bekleme (her seferinde iki katına çıkar; hizmetin en fazla 30 sn'lik bir `Retry-After` değeri önceliklidir). |
+
+Tüm anahtarlar: [Yapılandırma başvurusu](./configuration-reference).
+
+## İlgili sayfalar {#related-pages}
+
+- [Güvenlik ve Denetim](./security-and-audit): `plugin.*` denetim kayıtları.
+- [CLI: eklentiler](../cli/plugins).
+- [Yerel yapay zekâ modelleri](../user-guide/local-ai-models): birden fazla GPU için yerleşim eklentileri.
+
+Onaydan sonra durum, eklentinin hazır olduğunu veya lisans ya da yeniden başlatma gerektiğini gösterir.
+
+## Derleme durumu
+
+Tanılama sayfasında sunucunun derleme durumu gösterilir. ContextIndex başlatılırken sürüm imzasını ve dağıtılan derlemeler ile statik dosyaların özetlerini doğrular. Derleme belgesi eksik veya geçersizse ya da bir dosya değişmişse derleme değiştirilmiş olarak işaretlenir. Açıkça seçilen geliştirme ortamında geliştirme anahtarları kullanılabilir.
+
+İmzalı eklenti bildiriminde `builds` alanının varsayılan değeri `official` olur. Koyu mod bu kuralı kullanır. Sahibi tarafından imzalanan ve `builds` değeri `any` olan bir eklenti değiştirilmiş derlemede de çalışabilir. Reddedilen eklenti yüklü kalır ve çalıştırılmaz. Aynı durum `GET /api/v1/admin/diagnostics`, `contextindex diagnostics` ve salt okunur MCP aracı `get_build_state` ile sorgulanabilir.
+
+ContextIndex doğruladığı `build-attestation.json` dosyasını lisans istekleriyle gönderir ve imzalı koltuk etkinleştirme isteğine ekler. Yerel bulut, geliştirme ve hazırlık ortamları geliştirme anahtarına güvenir. Üretim ortamında yalnızca üretim sürümlerinin anahtarı kabul edilir.

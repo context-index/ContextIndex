@@ -1,0 +1,149 @@
+---
+title: "Tek oturum açma (OpenID Connect)"
+description: "Şirketin kimlik sağlayıcısıyla oturum açma: yapılandırma anahtarları, yönlendirme URI'si, grupların rollerle eşleştirilmesi, otomatik hesaplar, oturum ömrü ve oturum açma başarısız olduğunda yapılacaklar."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex, kullanıcıların harici bir **OpenID Connect** kimlik sağlayıcısıyla (Microsoft Entra ID, Keycloak, Okta, Auth0,
+Google Workspace, Authentik, ADFS ve diğerleri) oturum açmasına olanak tanır. Yerel hesaplar da kullanılmaya devam eder. Tek oturum açma,
+arayüzden değil, `appsettings.json` dosyasında veya ortam değişkenleriyle yapılandırılır ve yeniden başlatıldıktan sonra etkinleşir. En çok
+[Merkezi modda](./deployment-modes) yararlıdır.
+
+<Screenshot
+  name="sso/login"
+  alt="Yerel oturum açma formunun ve altında şirket hesabıyla oturum açma düğmesinin bulunduğu oturum açma sayfası"
+  marks={[
+    {n: 1, region: 'local'},
+    {n: 2, region: 'external'},
+  ]}
+/>
+
+1. Yerel oturum açma formu (<span class="ci-ui">Kullanıcı adı</span>, <span class="ci-ui">Parola</span>, <span class="ci-ui">Oturum aç</span>):
+   tek oturum açma etkinken de yerel hesaplar için kullanılır.
+2. Kimlik sağlayıcısının, `ContextIndex:Oidc:DisplayName` ayarındaki metni (varsayılan `Company sign-in`) gösteren düğmesi. Yalnızca
+   tek oturum açma etkinleştirildiğinde gösterilir.
+
+## Kimlik sağlayıcısını yapılandırın {#configure-the-identity-provider}
+
+ContextIndex'i kimlik sağlayıcısına, yetkilendirme kodu akışını kullanan bir **web uygulaması** (gizli istemci) olarak kaydedin:
+
+| Sağlayıcıdaki ayar | Değer |
+|---|---|
+| Yönlendirme URI'si (geri çağrı) | `https://<your server>/signin-oidc`, örneğin `https://contextindex.example.org/signin-oidc` |
+| Yetkilendirme türü | Yetkilendirme kodu (ContextIndex, PKCE kullanır) |
+| Kapsamlar | `openid`, `profile`, `email` (ve sağlayıcınızın gruplar için gerektirdiği diğer kapsamlar) |
+| Beyanlar | `sub`, `name`, `preferred_username`, `email` ve grupları eşleştiriyorsanız grup beyanı |
+
+**Kimliği verenin URL'sini** (authority), **istemci kimliğini** ve **istemci sırrını** not edin.
+
+## ContextIndex'i yapılandırın {#configure-contextindex}
+
+```json title="appsettings.json"
+{
+  "ContextIndex": {
+    "DeploymentMode": "Central",
+    "PublicBaseUrl": "https://contextindex.example.org",
+    "Oidc": {
+      "Enabled": true,
+      "DisplayName": "Sign in with Contoso",
+      "Authority": "https://login.example.org/realms/team",
+      "ClientId": "contextindex",
+      "ClientSecret": "<from the identity provider>",
+      "GroupsClaim": "groups",
+      "AdministratorGroups": [ "contextindex-admins" ],
+      "MaintainerGroups": [ "contextindex-maintainers" ]
+    }
+  }
+}
+```
+
+İstemci sırrını paylaşılan dosyalarda tutmayın: `ContextIndex__Oidc__ClientSecret` ortam değişkeniyle veya
+sır deponuzda ayarlayın.
+
+| Anahtar | Varsayılan | Etkisi |
+|---|---|---|
+| `ContextIndex:Oidc:Enabled` | `false` | Tek oturum açmayı etkinleştirir. |
+| `ContextIndex:Oidc:DisplayName` | `Company sign-in` | Oturum açma sayfasındaki düğmenin metni. |
+| `ContextIndex:Oidc:Authority` | – | Sağlayıcının kimliği veren URL'si. Meta verilerine (`/.well-known/openid-configuration`) HTTPS üzerinden erişilebilmelidir. Etkinleştirildiğinde zorunludur. |
+| `ContextIndex:Oidc:ClientId` | – | İstemci kimliği. Etkinleştirildiğinde zorunludur. |
+| `ContextIndex:Oidc:ClientSecret` | – | İstemci sırrı. |
+| `ContextIndex:Oidc:Scopes` | `openid`, `profile`, `email` | İstenen kapsamlar. Listenin tamamını değiştirin (örneğin `groups` kapsamını ekleyin). |
+| `ContextIndex:Oidc:GroupsClaim` | `groups` | Kullanıcının gruplarını listeleyen beyan (ID token'ından veya userinfo uç noktasından). |
+| `ContextIndex:Oidc:AdministratorGroups` | boş | Bu gruplardan herhangi birinin üyeleri yönetici olur. |
+| `ContextIndex:Oidc:MaintainerGroups` | boş | Bu gruplardan herhangi birinin üyeleri bakımcı olur. |
+| `ContextIndex:Oidc:AutoProvisionUsers` | `true` | Tanınmayan bir kullanıcı ilk kez oturum açtığında hesap oluşturur. `false`: yalnızca zaten bağlı bir hesabı olan kullanıcılar oturum açabilir. |
+| `ContextIndex:Oidc:MaxSessionLifetime` | `1.00:00:00` (24 saat) | Tek oturum açmayla başlatılan bir oturumun mutlak ömrü (`d.hh:mm:ss` biçiminde). Bu süre dolduğunda kullanıcı sağlayıcıda yeniden oturum açar. Sıfır veya daha az: varsayılan değer. |
+
+`Enabled` etkin olduğu hâlde `Authority` veya `ClientId` ayarı yoksa sunucu başlatılmaz:
+<span class="ci-msg">ContextIndex:Oidc requires Authority and ClientId when enabled.</span>
+
+Sayfadaki oturum açma formu yalnızca ContextIndex'e ve yapılandırılan yetkili makama gönderim yapabilir (Content-Security-Policy `form-action`).
+
+## Oturum açma sırasında olanlar {#what-happens-at-a-sign-in}
+
+1. Düğme, tarayıcıyı kimlik sağlayıcısına yönlendiren `/account/external` yolunu açar.
+2. Kullanıcı orada oturum açtıktan sonra sağlayıcı `/signin-oidc` yoluna geri döner. ContextIndex beyanları okur (userinfo uç noktasından da).
+3. Hesap, **kimliği veren ve özne** (`sub`) bilgileriyle bulunur: başka bir sağlayıcıdaki aynı özne, başka bir kişidir.
+4. `AutoProvisionUsers` etkinse tanınmayan kullanıcı için bir hesap oluşturulur. Kullanıcı adı; `ext-`, rastgele 8 onaltılık karakter, `-` ve
+   `preferred_username` (veya `email` ya da özne) değerinin ilk 32 harf ve rakamından oluşur; örneğin `ext-3f9c0b6e-jdoe`. Görünen ad `name` değerinden, e-posta
+   adresi ise `email` değerinden alınır.
+5. **Rol, her oturum açmada** gruplara göre **ayarlanır**: `AdministratorGroups` listesindeki bir grup → Yönetici, değilse
+   `MaintainerGroups` listesindeki bir grup → Bakımcı, bunların dışında Okuyucu. Grup adları büyük/küçük harf ayrımı yapılmadan karşılaştırılır.
+6. Kullanıcının grupları oturum boyunca korunur, böylece [grup izinleri](./users-and-access#project-permissions) uygulanır. Rol, bu izinleri sınırlar:
+   bir gruba verilen Yönetme izniyle yalnızca Bakımcı (veya Yönetici) rolündeki üyeler yönetebilir; Okuyucu rolündeki üyeler okuyabilir
+   ([Rol her izni sınırlar](./users-and-access#the-role-caps-every-grant)). Birinin yönetebilmesini sağlamak için o kişiyi
+   `MaintainerGroups` listesindeki bir gruba ekleyin.
+
+:::warning[Rolü sağlayıcı belirler]
+
+Tek oturum açma hesabı için [Kullanıcılar ve Erişim](./users-and-access) sayfasında değiştirdiğiniz rol, bir sonraki oturum açmada değiştirilir.
+Grup üyeliğini sağlayıcıda değiştirin. Birinin erişimini engellemek için ContextIndex'te hesabını devre dışı bırakın (sağlayıcı kullanıcının
+girişine izin verse bile hesap reddedilir) veya kullanıcıyı sağlayıcıdan kaldırın.
+
+:::
+
+Tek oturum açma hesapları, Kullanıcılar ve Erişim sayfasında <span class="ci-ui">harici</span> rozetini taşır; parolaları ve
+<span class="ci-ui">Parolayı sıfırla</span> düğmeleri yoktur.
+
+## Oturumlar {#sessions}
+
+| Oturum | Ömür |
+|---|---|
+| Yerel hesap | 8 saat, arayüzü kullandığınız sürece yenilenir. |
+| Tek oturum açma | Aynı süre geçerlidir, ancak sağlayıcıda oturum açıldıktan sonra en fazla `MaxSessionLifetime` süresi (varsayılan 24 saat) kadar sürer. Ardından kullanıcı yeniden oturum açar; böylece kaldırılan grup üyelikleri ve devre dışı bırakılan sağlayıcı hesapları etkili olur. |
+
+Her oturum dakikada bir yeniden denetlenir (`ContextIndex:Security:SessionRevalidationInterval`, varsayılan `00:01:00`): kullanıcıların devre dışı
+bırakılması, rollerin değiştirilmesi ve parolaların sıfırlanması açık oturumları sonlandırır.
+
+## Mesajlar ve çözümler {#messages-and-solutions}
+
+Her başarısızlık, oturum açma sayfasında <span class="ci-msg">Harici oturum açma başarısız oldu veya izin verilmiyor.</span> mesajıyla sonuçlanır.
+[Denetim günlüğü](./security-and-audit) nedenini belirtir:
+
+| Denetim eylemi | Neden | Çözüm |
+|---|---|---|
+| `login.external-failed` (*Ayrıntılar* alanında hatayla birlikte) | Sağlayıcıya erişilemiyor, yönlendirme URI'si kayıtlı değil, state veya nonce geçersiz (örneğin oturum açma çok uzun sürdü ya da çerezler engellendi) veya token reddedildi. | Yönlendirme URI'sini, yetkili makamı ve istemci sırrını kontrol edin; sunucu günlüğünü kontrol edin. |
+| `login.external-denied` | Sağlayıcı `access_denied` yanıtını verdi: kullanıcı iptal etti veya uygulamaya atanmamış. | Sağlayıcıda kullanıcıyı uygulamaya atayın. |
+| `login.external-rejected` — `auto-provisioning disabled` | Tanınmayan bir kullanıcı ve `AutoProvisionUsers=false` ayarı. | Otomatik hesap oluşturmayı etkinleştirin veya önce hesabı bağlayın. |
+| `login.external-rejected` — `user disabled` | Hesap ContextIndex'te devre dışı bırakılmış. | Kullanıcılar ve Erişim sayfasında hesabı etkinleştirin. |
+| `login.external-succeeded` | Başarılı bir oturum açma. | |
+| `user.provisioned-external` | İlk oturum açmada bir hesap oluşturuldu (*Ayrıntılar*: rol). | |
+
+**Yönetim → Tanılama**, düğme metni ve yetkili makamla birlikte <span class="ci-ui">Harici oturum açma (OIDC)</span> bilgisini gösterir;
+bu da sunucunun yapılandırmasından ne okuduğunu doğrular. Daha fazla yardım: [Oturum açma sorunları](../troubleshooting/sign-in-problems).
+
+## Kullanım senaryoları {#use-cases}
+
+- **Şirket hesabı olan herkes okuyabilsin.** `AutoProvisionUsers` ayarını etkin bırakın ve [Kullanıcılar ve Erişim](./users-and-access#project-permissions)
+  sayfasında tüm çalışanların grubuna (veya Okuyucu rolü için *Tüm projeler* seçeneğine) Okuma izni verin.
+- **Gruba göre yöneticiler.** ContextIndex yöneticilerini sağlayıcıda tek bir gruba ekleyin ve bu grubu
+  `AdministratorGroups` listesinde belirtin. Sağlayıcıya erişilememesi durumuna karşı bir yerel yönetici hesabı bulundurun.
+- **Yalnızca davet edilen kişiler.** `AutoProvisionUsers=false` ayarını yapın.
+
+## İlgili sayfalar {#related-pages}
+
+- [Kullanıcılar ve Erişim](./users-and-access): roller ve grup izinleri.
+- [Yerel ve Merkezi mod](./deployment-modes).
+- [OAuth istemcileri](./oauth-clients): uzak MCP istemcilerinin oturum açması (farklı bir mekanizma: burada ContextIndex yetkilendirme sunucusudur).
+- [Yapılandırma başvuru kaynağı](./configuration-reference).

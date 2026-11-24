@@ -1,0 +1,219 @@
+---
+title: "Güncellemeler"
+description: "Yüklü sürüm, GitHub Releases üzerinden isteğe bağlı güncelleme denetimi (varsayılan olarak kapalıdır, neler gönderir), ayarları, doğrulanmış indirme ile yükseltme talimatları, sürüm notları ve tüm mesajlar."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Güncellemeler**, ContextIndex'in hangi sürümünün yüklü olduğunu ve yalnızca siz isterseniz daha yeni bir sürümün bulunup bulunmadığını, neler getirdiğini
+ve nasıl yükseltileceğini gösterir. ContextIndex **hiçbir zaman kendini güncellemez** ve bir yönetici denetimi etkinleştirene veya
+<span class="ci-ui">Şimdi denetle</span> düğmesine basana kadar **güncellemeler için internete bağlantı kurmaz**.
+
+Kenar çubuğunda **Yönetim → Güncellemeler** altında açın (adres: `/admin/updates`). Yalnızca yöneticiler görebilir. Denetim daha yeni bir
+sürüm bulduğunda ve bildirimler açık olduğunda, bu öğede <span class="ci-ui">Yeni</span> işareti görünür.
+
+<Screenshot
+  name="updates/page"
+  alt="Güncellemeler sayfası: kullanılabilirlik mesajı, yüklü sürüm, güncelleme denetimi, ayarları ve sürüm notları"
+  marks={[
+    {n: 1, region: 'availability'},
+    {n: 2, region: 'installed'},
+    {n: 3, region: 'check'},
+    {n: 4, region: 'settings'},
+    {n: 5, region: 'notes'},
+  ]}
+/>
+
+1. **Kullanılabilirlik**: denetimin durumuyla ilgili tek bir mesaj. Bkz. [Kullanılabilirlik mesajları](#availability-messages).
+2. <span class="ci-ui">Yüklü sürüm</span>: bu derlemeye ilişkin bilgiler. Bkz. [Yüklü sürüm](#installed-version).
+3. <span class="ci-ui">Güncelleme denetimi</span>: son denetimin sonucu. Bkz. [Güncelleme denetimi](#update-check).
+4. <span class="ci-ui">Güncelleme denetimi ayarları</span>: bkz. [Ayarlar](#settings).
+5. <span class="ci-ui">Sürüm notları</span>: son denetimin bulduğu sürümlerin notları, en yeniden başlayarak (en fazla on). İlk
+   başarılı denetimden önce: <span class="ci-ui">Sürüm bilgisi yok</span> — <span class="ci-ui">Sürüm notları, başarılı bir güncelleme denetiminden sonra görünür.</span>
+
+Alt başlıkta <span class="ci-ui">Yüklü sürüm, isteğe bağlı güncelleme denetimi ve yükseltme talimatları</span> yazar. Başlıktaki
+<span class="ci-ui">Şimdi denetle</span> düğmesi hemen tek bir denetim çalıştırır (yapılandırma denetimleri yasakladığında devre dışıdır).
+
+## Kullanılabilirlik mesajları {#availability-messages}
+
+| Mesaj | Ne zaman |
+|---|---|
+| <span class="ci-ui">Güncelleme denetimi kapalı: siz aşağıdan etkinleştirene veya "Şimdi denetle"ye basana kadar ContextIndex güncellemeler için dışarıya bağlantı kurmaz.</span> | Varsayılan durum: hiç denetlenmemiş, düzenli denetim kapalı. |
+| <span class="ci-ui">Henüz denetim çalışmadı. Düzenli denetim etkin; hemen denetlemek için "Şimdi denetle"yi kullanın.</span> | Etkinleştirilmiş, ancak ilk denetim henüz çalışmamış. |
+| <span class="ci-ui">ContextIndex … güncel.</span> | Son denetim daha yeni bir sürüm bulamadı. |
+| <span class="ci-ui">ContextIndex … kullanılabilir. Yüklü: ….</span> | Daha yeni bir sürüm var; [yükseltme bölümü](#upgrading) görünür. |
+| <span class="ci-ui">ContextIndex … kullanılabilir ve sürüm notları güvenlik düzeltmeleri içeriyor. Yüklü: …. Güncellemeyi yakında planlayın.</span> | Daha yeni bir sürüm (en son sürüm veya aradaki bir sürüm) bir [güvenlik sürümüdür](#security-releases); uyarı olarak gösterilir. |
+| <span class="ci-ui">Güncelleme denetimleri sunucu yapılandırması tarafından devre dışı bırakılmış (ContextIndex:Updates:Allowed=false). Dışarıya bağlantı kurulmaz.</span> | Dağıtım, denetimleri ve indirmeleri yasaklıyor. |
+| Son denetimde oluşan bir hata | Bkz. [Denetim hataları](#check-errors). |
+
+Mesajın altındaki uyarılar:
+
+| Uyarı | Anlamı |
+|---|---|
+| <span class="ci-ui">Bu bir geliştirme derlemesidir. Hiçbir zaman sürüm olarak sunulmaz ve sürümlerle yapılan sürüm karşılaştırmaları yaklaşıktır.</span> | Kaynaktan oluşturulan bir derleme (ekran görüntülerinde olduğu gibi). |
+| <span class="ci-ui">En son sürüm yeni bir ana sürümdür: yükseltmeden önce manuel taşıma adımları için sürüm notlarını okuyun.</span> | Ana sürüm değişiyor. |
+| <span class="ci-ui">Yüklü sürüm yayımlanmış sürümler arasında değil (geri çekilmiş olabilir).</span> | Sürümünüz artık GitHub'da listelenmiyor. |
+| <span class="ci-ui">Bazı sürümlerin sürüm etiketleri geçersiz olduğu için yok sayıldı.</span> | `vMAJOR.MINOR.PATCH[-PRE]` biçiminde olmayan etiketler atlandı. |
+
+## Güvenlik sürümleri {#security-releases}
+
+GitHub sürüm notlarında boş olmayan bir `Security` bölümü (sürüm iş akışının sürüm gövdesi olarak yayımladığı değişiklik günlüğünün
+`### Security` bölümü) bulunan sürüm, **güvenlik sürümüdür**. Seçili kanaldaki daha yeni bir sürüm bu türdeyse güncelleme
+daha belirgin biçimde işaretlenir:
+
+- kullanılabilirlik mesajı bir uyarıdır (yukarıda) ve bu sayfadaki sürüm notlarında sürümün yanında <span class="ci-ui">Güvenlik</span>
+  rozeti görünür;
+- bildirim zili, bilgilendirme yerine <span class="ci-ui">Güvenlik güncellemesi mevcut: …</span> uyarısını gösterir;
+- e-posta, Telegram ve webhook bildiriminin ([Bildirimler](./notifications)) önem düzeyi uyarıdır ve başlığı
+  *Güvenlik güncellemesi: ContextIndex … kullanılabilir* şeklindedir.
+
+Bunun için başka hiçbir şey gönderilmez veya alınmaz: işaret, denetimin zaten elinde bulunan notlardan okunur. Bakım sorumluları `### Security`
+bölümünü yalnızca gerçek güvenlik düzeltmeleri için kullanır; böylece uyarı anlamını korur.
+
+<Screenshot
+  name="updates/security-release"
+  alt="Bir güvenlik sürümü mevcutken Güncellemeler sayfası ve bildirim zili"
+  marks={[
+    {n: 1, region: 'bell'},
+    {n: 2, region: 'security'},
+    {n: 3, region: 'latest'},
+    {n: 4, region: 'installed'},
+  ]}
+/>
+
+Görsel, yerel bir sürüm akışından alınan örnek bir sürümü gösterir.
+
+1. Bildirim zili: yöneticilerin güncelleme bildirimi; güvenlik sürümleri için bir uyarıdır.
+2. <span class="ci-ui">ContextIndex … kullanılabilir ve sürüm notları güvenlik düzeltmeleri içeriyor. Yüklü: …. Güncellemeyi yakında planlayın.</span>
+3. <span class="ci-ui">En son sürüm (seçili kanal)</span>: denetimin bulduğu en yeni sürüm.
+4. <span class="ci-ui">Yüklü sürüm</span>.
+
+## Yüklü sürüm {#installed-version}
+
+| Bilgi | Gösterilen |
+|---|---|
+| <span class="ci-ui">Sürüm</span> | Yüklü sürüm, örneğin `0.9.0-beta.1` (geliştirme derlemesi `-dev` ile biter). |
+| <span class="ci-ui">Sürüm kanalı</span> | <span class="ci-ui">Kararlı</span>, <span class="ci-ui">Ön sürüm</span> veya <span class="ci-ui">Geliştirme derlemesi</span>. |
+| <span class="ci-ui">Commit</span> | Derlemenin oluşturulduğu commit'in kısa kimliği; depo biliniyorsa GitHub bağlantısıyla birlikte. |
+| <span class="ci-ui">Derleme tarihi</span> | Derleme zamanı; geliştirme derlemelerinde dosya zamanı, <span class="ci-ui">(geliştirme derlemesinin dosya zamanı)</span> açıklamasıyla gösterilir. |
+| <span class="ci-ui">Çalışma zamanı</span> | .NET çalışma zamanı ve çalışma zamanı tanımlayıcısı (örneğin `win-x64`). |
+| <span class="ci-ui">Dağıtım</span> | <span class="ci-ui">Doğrudan kurulum</span> veya <span class="ci-ui">Kapsayıcı görüntüsü</span>; yükseltmenin nasıl yapılacağını belirler. |
+| <span class="ci-ui">Eklenti API sürümü</span> | Bu derlemenin sunduğu eklenti API'si ([Eklentiler](./plugins)). |
+
+<span class="ci-ui">Kurulu sürümün sürüm notları</span>, [Sürüm notları](../user-guide/release-notes) sayfasını açar: yüklü derlemeye
+gömülü olan notlar, herhangi bir ağ bağlantısı olmadan gösterilir.
+
+## Güncelleme denetimi {#update-check}
+
+| Bilgi | Gösterilen |
+|---|---|
+| <span class="ci-ui">En son sürüm (seçili kanal)</span> | Kanalın en yeni sürümü veya `–`. |
+| <span class="ci-ui">Son denetim</span> | Ne zaman yapıldığı veya <span class="ci-ui">Hiçbir zaman</span>. |
+| <span class="ci-ui">Sonuç</span> | <span class="ci-ui">Başarılı (… sürüm)</span> veya hata. |
+| <span class="ci-ui">Sonraki düzenli denetim</span> | Bir tarih, <span class="ci-ui">Zamanı geldi</span> veya <span class="ci-ui">Kapalı</span>. |
+| <span class="ci-ui">Depo</span> | Sürümleri denetlenen GitHub deposu (`owner/name`). |
+
+<span class="ci-ui">Denetim, bu deponun GitHub Releases API'sine tek bir HTTPS isteği gönderir. İstek proje, kullanıcı veya kurulum verisi içermez.</span>
+Daha açık olarak: genel bir kullanıcı aracısı (`ContextIndex-UpdateCheck/1`) ve koşullu bir `If-None-Match` başlığıyla, kimlik bilgileri olmadan
+tek bir `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` isteği gönderilir. Sonuç yönetim veritabanında
+saklanır; böylece sayfa ve *Yeni* işareti, yeniden başlatmanın ardından yeni bir istek gönderilmeden çalışır.
+
+## Ayarlar {#settings}
+
+<Screenshot
+  name="updates/settings"
+  alt="Güncelleme denetimi ayarları: Düzenli olarak denetle, Yöneticileri bilgilendir, Kanal, Denetim aralığı ve Kaydet"
+  marks={[
+    {n: 1, region: 'enable'},
+    {n: 2, region: 'notify'},
+    {n: 3, region: 'channel'},
+    {n: 4, region: 'interval'},
+    {n: 5, region: 'save'},
+  ]}
+/>
+
+<span class="ci-ui">Bu ayarları yalnızca yöneticiler görür ve değiştirir. Değişiklikler denetim günlüğüne kaydedilir.</span>
+
+| # | Ayar | Varsayılan | Aralık | Etki |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Düzenli olarak denetle</span> | kapalı | | <span class="ci-ui">Varsayılan olarak kapalı. Açık olduğunda sunucu, seçilen aralıkta GitHub Releases'i denetler.</span> Yapılandırma denetimleri yasakladığında devre dışıdır. |
+| 2 | <span class="ci-ui">Yöneticileri bilgilendir</span> | açık | | <span class="ci-ui">Daha yeni bir sürüm mevcut olduğunda uygulama içi bir bildirim ve gezinmede bir işaret gösterir.</span> Yalnızca yöneticiler için, saklanan sonuçtan (ağ bağlantısı olmadan). |
+| 3 | <span class="ci-ui">Kanal</span> | <span class="ci-ui">Kararlı</span> | <span class="ci-ui">Kararlı</span>, <span class="ci-ui">Ön sürüm</span> | <span class="ci-ui">Ön sürüm kanalı sürüm adaylarını ve beta sürümlerini de sunar.</span> |
+| 4 | <span class="ci-ui">Denetim aralığı</span> | 24 saat | 6–168 saat | Düzenli denetimin ne sıklıkla çalıştığı. |
+| 5 | <span class="ci-ui">Kaydet</span> | | | Dört ayarın tümünü kaydeder: <span class="ci-ui">Güncelleme ayarları kaydedildi.</span> |
+
+## Yükseltme {#upgrading}
+
+Daha yeni bir sürüm bulunduğunda <span class="ci-ui">… sürümüne yükseltme</span> bölümü görünür. Sundukları dağıtıma bağlıdır.
+
+**Doğrudan kurulum:**
+
+1. Bu platforma ait sürüm arşivinin <span class="ci-ui">Arşiv</span> ve <span class="ci-ui">Boyut</span> bilgileri.
+2. <span class="ci-ui">İndir ve doğrula</span>: <span class="ci-ui">Arşivi HTTPS üzerinden GitHub'dan veri dizinine indirir ve boyutunu ve SHA-256 değerini denetler. Hiçbir şey kurulmaz ve çalışan sürüm değiştirilmez.</span>
+   <span class="ci-ui">İndirme ilerlemesi</span> ilerleme çubuğu, <span class="ci-ui">İptal</span> düğmesiyle birlikte gösterilir; ardından <span class="ci-ui">Arşiv indirildi ve SHA-256 değeri sürüm sağlama toplamlarıyla eşleşiyor.</span>
+   mesajı, <span class="ci-ui">Dosya</span> ve dosyanın <span class="ci-ui">SHA-256</span> değeriyle birlikte gösterilir.
+   Arşiv `<data>/updates/<version>/` dizininde saklanır.
+3. <span class="ci-ui">Manuel kurulum</span>:
+   1. <span class="ci-ui">İsteğe bağlı olarak arşivin derleme kökenini doğrulayın (aşağıdaki komut).</span>
+   2. <span class="ci-ui">Yedek alın (contextindex backup) ve hizmeti durdurun.</span>
+   3. <span class="ci-ui">Arşivi mevcut kurulumun yanında yeni bir klasöre çıkarın; çalışan dosyaların üzerine asla yazmayın.</span>
+   4. <span class="ci-ui">Hizmeti yeni klasöre yönlendirin ve başlatın. Web ana uygulaması başlangıçta veritabanını yedekler ve yükseltir (PostgreSQL: önce contextindex migrate --confirm-backup komutunu çalıştırın).</span>
+
+   <span class="ci-ui">İndirmeyi doğrulayın</span>, `sha256sum -c SHA256SUMS.txt --ignore-missing` ve
+   `gh attestation verify <archive> --repo <owner/name>` komutlarını gösterir. Sayfa, SHA-256 değerini sürümün `SHA256SUMS.txt` dosyasıyla (ve bildirildiğinde
+   GitHub'ın varlık özetiyle) karşılaştırır; derleme kökeni ve `SHA256SUMS.txt` dosyasının Sigstore imzası sunucu tarafından doğrulanmaz.
+   İmza için `cosign verify-blob` komutu [İndirmeyi doğrulama](../installation/verify-download#signature) sayfasındadır.
+
+**Kapsayıcı görüntüsü:** <span class="ci-ui">Bu örnek bir kapsayıcı görüntüsünden çalışıyor. Görüntü sürümünü değiştirerek yükseltin; ContextIndex, Docker'ı hiçbir zaman kendisi denetlemez.</span>
+<span class="ci-ui">Komutlar (üretim Compose dosyaları)</span>: `.env` dosyasında `CONTEXTINDEX_VERSION=<version>` ayarını yapın
+(açıkça belirtilmiş bir sürüm, asla `latest` kullanmayın), ardından kapsayıcı içinde `contextindex backup`, sonrasında `docker compose … pull`, `up -d` ve
+`logs` komutlarını çalıştırın. <span class="ci-ui">Web işleminin Docker soketine erişimi yok; kapsayıcıyı bir yönetici yeniden oluşturur.</span>
+
+Her ikisi de şu uyarıyla biter: <span class="ci-ui">Önceki sürüme geri dönmek veritabanı taşımalarını geri almaz: yükseltmeden önce alınan yedeği geri yükleyin (bkz. docs/UPGRADING.md). Kalıcı veriler bir yükseltme ile asla silinmez.</span>
+Daha fazla bilgi:
+[Yükseltme](../installation/upgrading).
+
+| Mesaj | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-ui">Bu sürümde bu platform (…) için arşiv yok.</span> | Bu çalışma zamanı tanımlayıcısı için arşiv yok. | Uygun bir arşivi manuel olarak indirin veya kapsayıcı görüntüsünü kullanın. |
+| <span class="ci-ui">Bu sürüm SHA256SUMS dosyası yayımlamıyor; bu nedenle bir indirme doğrulanamaz.</span> | Sürümün sağlama toplamı dosyası eksik. | Manuel olarak indirip doğrulayın. |
+| <span class="ci-ui">İndirme başarısız oldu ve atıldı: …</span> | Ağ, boyut, disk alanı veya sağlama toplamı sorunu. | Yeniden deneyin; gösterilen nedeni denetleyin. |
+| <span class="ci-ui">İndirme iptal edildi ve kısmi dosya silindi.</span> | *İptal* düğmesine bastınız. | — |
+
+## Denetim hataları {#check-errors}
+
+| Mesaj | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-ui">GitHub'a erişilemedi (çevrimdışı veya engellenmiş). Bilinen son sürümler gösteriliyor; denetim daha sonra yeniden denenir.</span> | İnternet bağlantısı yok, bir proxy veya güvenlik duvarı var. | `api.github.com` adresine HTTPS erişimine izin verin veya düzenli denetimi kapatın. |
+| <span class="ci-ui">GitHub API hız sınırına ulaşıldı. Sonraki deneme: ….</span> | Adresinizden çok fazla kimliği doğrulanmamış istek gönderildi (paylaşılan NAT). | Bekleyin; denetim sınıra uyar. |
+| <span class="ci-ui">Depo mevcut değil, özel veya yayımlanmış sürümü yok.</span> | `ContextIndex:Updates:Repository` ayarı yanlış veya henüz sürüm yok. | Depoyu düzeltin. |
+| <span class="ci-ui">Depo taşındı. ContextIndex:Updates:Repository ayarını güncelleyin.</span> | Deponun adı değiştirildi. | Yeni `owner/name` değerini ayarlayın. |
+| <span class="ci-ui">GitHub beklenmeyen bir yanıt döndürdü; yanıt yok sayıldı.</span> | Beklenmeyen bir yanıt (örneğin bir proxy'den). | Daha sonra yeniden deneyin. |
+| <span class="ci-ui">Bu derleme için bilinen bir sürüm deposu yok. ContextIndex:Updates:Repository (owner/name) ayarını yapın.</span> | Deposu olmayan bir geliştirme derlemesi. | Depoyu ayarlayın veya geliştirme derlemesinde bunu yok sayın. |
+| <span class="ci-ui">Güncelleme denetimi başarısız oldu. Daha sonra yeniden deneyin.</span> | Başka bir HTTP hatası. | Daha sonra yeniden deneyin. |
+| <span class="ci-ui">Güncelleme durumu yüklenemedi.</span> | Sayfa, saklanan durumu okuyamadı. | <span class="ci-ui">Yeniden dene</span> düğmesine basın; sunucu günlüğünü denetleyin. |
+
+## Yapılandırma {#configuration}
+
+Denetimlerin mümkün olup olmadığını dağıtım belirler (`ContextIndex:Updates`):
+
+| Anahtar | Varsayılan | Etki |
+|---|---|---|
+| `ContextIndex:Updates:Allowed` | `true` | `false`: hiçbir denetim ve indirme yapılmaz (ağdan yalıtılmış veya merkezi olarak yönetilen kurulumlar). |
+| `ContextIndex:Updates:Repository` | sürümün derlendiği depo | Sürümleri denetlenen deponun `owner/name` değeri. |
+| `ContextIndex:Updates:ApiBaseUrl` | `https://api.github.com` | GitHub Enterprise Server: `https://<host>/api/v3`. |
+| `ContextIndex:Updates:AllowedDownloadHosts` | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Sürüm arşivinin gelebileceği ana makineler (yönlendirmelerden sonra). |
+| `ContextIndex:Updates:MaxDownloadBytes` | `1073741824` (1 GB) | İndirilebilecek en büyük arşiv. |
+| `ContextIndex:Updates:DownloadDirectory` | `<data>/updates` | Doğrulanmış arşivlerin saklandığı yer. |
+
+## Kullanım senaryoları {#use-cases}
+
+- **Çevrimdışı bir kurulum.** Denetimi kapalı bırakın; emin olmak için `ContextIndex:Updates:Allowed` ayarını `false` olarak ayarlayın.
+- **Bir sürümün yayımlandığından haberdar olun.** *Düzenli olarak denetle* ve *Yöneticileri bilgilendir* seçeneklerini açın; *Yeni* işareti ve bir bildirim görünür.
+- **Sürüm adaylarını bir hazırlık sunucusunda test edin.** Orada *Ön sürüm*, üretimde ise *Kararlı* kanalını seçin.
+
+## İlgili sayfalar {#related-pages}
+
+- [Yükseltme](../installation/upgrading) ve [Yedekleme ve geri yükleme](../installation/backup-and-restore).
+- [Sürüm notları](../user-guide/release-notes).
+- [Anonim kullanım istatistikleri](./usage-statistics): dışarıya kurulan başka bir bağlantı ve bunu nasıl görebileceğiniz ve denetleyebileceğiniz.

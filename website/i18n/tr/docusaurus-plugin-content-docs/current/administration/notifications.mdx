@@ -1,0 +1,475 @@
+---
+title: "Bildirimler"
+description: "Uyarılar ve olaylar için e-posta, Telegram ve webhook'lar: kanallar ve test düğmeleri, kanal ve olay türü başına kurallar, yineleme önleme ve yeniden denemeler ile tüm durumları ve hataları içeren teslim günlüğü."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Teslimatı kanallar sekmesinde yapılandırın. **Kurallar**, her olay için alıcıları ve varsayılan kanalları belirler. **Teslimat geçmişi** gönderim denemelerini gösterir. Yerleşik olayların ve eklenti olaylarının ileti metinlerini **Şablonlar** sekmesinde arayabilirsiniz.
+
+**Bildirimler**, ContextIndex'in kullanıcılara uyarıları ve olayları nasıl bildireceğini belirler: e-posta (SMTP), Telegram, webhook'lar (Microsoft Teams,
+Slack, Mattermost, Discord, herhangi bir JSON alıcısı) ve bildirim zilindeki kişisel kayıtlar aracılığıyla. Kenar çubuğunda
+**Yönetim → Bildirimler** altında açın (adres `/admin/notifications`). Yalnızca yöneticiler görebilir. Alt başlık: <span class="ci-ui" data-key="NtfAdminSubtitle">Uyarılar ve olaylar için e-posta,
+Telegram ve webhook'lar: kanallar, kimin neyi aldığı ve teslim günlüğü.</span>
+
+<Screenshot
+  name="notifications/page"
+  alt="Bildirimler sayfası: Bildirimlerim, sayaçlar, sekmeler, Genel bölümü ve e-posta bölümü"
+  marks={[
+    {n: 1, region: 'my'},
+    {n: 2, region: 'counts'},
+    {n: 3, region: 'tabs'},
+    {n: 4, region: 'general'},
+    {n: 5, region: 'email'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NavMyNotifications">Bildirimlerim</span>: kendi abonelikleriniz ve hedefleriniz ([Bildirimlerim](../user-guide/my-notifications)).
+2. <span class="ci-ui">Kuyrukta: …</span> (gönderilmeyi bekleyen teslimler) ve <span class="ci-ui">24 saatte başarısız: …</span> (0 değilse kırmızı).
+3. <span class="ci-ui" data-key="NtfTabChannels">Kanallar</span>, <span class="ci-ui" data-key="NtfTabRules">Kurallar</span>, <span class="ci-ui" data-key="NtfTabHistory">Teslimat geçmişi</span> ve
+   <span class="ci-ui" data-key="NtfTabTemplates">Şablonlar</span> sekmeleri.
+4. <span class="ci-ui" data-key="ChatModeGeneral">Genel</span> ([aşağıda](#general)).
+5. <span class="ci-ui" data-key="NtfEmailSection">E-posta (SMTP)</span> ([aşağıda](#e-mail-smtp)).
+
+:::info[Bir bildirimin izlediği yol]
+
+Bir modül bir **olay** oluşturur (bir dizinleme çalışması başarısız oldu, disk neredeyse dolu, yeni bir API anahtarı oluşturuldu …). ContextIndex,
+[olay türü kurallarına](#event-types) ve her alıcının kendi tercihlerine göre olayı kimlerin alabileceğine — yöneticiler; projeyle ilgili olaylarda ayrıca projenin okuyucuları;
+kullanıcıyla ilgili olaylarda ayrıca o kullanıcı — ve hangi kanallar üzerinden alacağına karar verir. Her mesaj alıcının
+dilinde yazılır ve kalıcı bir giden kutusunda saklanır; buradan gönderilir, yeniden denenir ve günlüğe kaydedilir. Mesajlar bir başlık, kısa bir metin ve bir bağlantı içerir,
+**asla proje içeriği veya gizli bilgi içermez**.
+
+:::
+
+## Kanallar {#channels}
+
+**Kanallar** sekmesi kanal ayarlarını içerir. Bir değişiklik yapıldığında altta kaydetme çubuğu belirir (<span class="ci-ui" data-key="UnsavedChanges">Kaydedilmemiş değişiklikler</span>,
+<span class="ci-ui" data-key="DiscardChanges">Değişiklikleri at</span>, <span class="ci-ui" data-key="Save">Kaydet</span>); kaydetmek tümünü kaydeder
+(<span class="ci-ui" data-key="NtfSaved">Bildirim ayarları kaydedildi.</span>). Kaydedilmemiş değişikliklerle sayfadan ayrılırsanız önce size sorulur. Gizli bilgiler (SMTP parolası, bot token'ı, webhook URL'leri ve anahtarları)
+şifrelenmiş olarak saklanır ve **yalnızca yazılabilir**: sayfada yalnızca <span class="ci-ui" data-key="NtfSecretStored">Kayıtlı – korumak için boş bırakın</span> yazısı görünür. Bir değer geçersiz olduğunda kaydetme çubuğu <span class="ci-ui" data-key="ValidationProblemsOne">1 sorunun giderilmesi gerekiyor</span> veya <span class="ci-ui" data-key="ValidationProblemsMany">… sorunun giderilmesi gerekiyor</span> gösterir; tıklamak ilgili alana götürür.
+
+### Genel {#general}
+
+<span class="ci-ui" data-key="NtfGeneralHint">Genel adres, mesajlardaki bağlantıları tıklanabilir yapar. Mesajlar yalnızca başlık ve bağlantı içerir; asla proje içeriği
+veya gizli bilgi içermez.</span>
+
+| Ayar | Varsayılan | Etki |
+|---|---|---|
+| <span class="ci-ui" data-key="NtfEnabled">Bildirimleri teslim et</span> | açık | <span class="ci-ui" data-key="NtfEnabledHint">Kapalı: e-posta, Telegram, webhook veya kişisel uygulama içi mesaj olarak hiçbir şey gönderilmez.</span> Bu durumda sayfada <span class="ci-ui" data-key="NtfDisabledHint">Bildirimler kapalı: bildirim zilindeki uyarılar dışında olaylar hiçbir kanalda teslim edilmez.</span> yazısı görünür. |
+| <span class="ci-ui" data-key="NtfPublicBaseUrl">ContextIndex genel adresi</span> | boş | <span class="ci-ui" data-key="NtfPublicBaseUrlHint">Örneğin https://contextindex.example.com. Boş: yapılandırılmış ContextIndex:PublicBaseUrl kullanılır; o da yoksa mesajlarda bağlantı olmaz.</span> Geçersiz olduğunda: <span class="ci-msg" data-key="Svc_NtfBaseUrlInvalid">Genel adres, sorgu içermeyen mutlak bir http veya https URL'si olmalıdır.</span> |
+
+### E-posta (SMTP) {#e-mail-smtp}
+
+<span class="ci-ui" data-key="NtfEmailHint">Mesajlar, her alıcının dilinde bir HTML ve bir düz metin bölümüyle SMTP sunucunuz üzerinden gönderilir.</span>
+Tümünde aynı [e-posta düzeni](#e-mail-layout) kullanılır. Aynı kanal, ContextIndex'in güvenlik e-postalarını da gönderir: parola sıfırlama
+bağlantıları, oturum açma kodları ve oturum açma bağlantıları ([aşağıda](#password-reset-by-e-mail)).
+
+<Screenshot
+  name="notifications/email"
+  alt="E-posta bölümü: anahtar, SMTP sunucusu, port, bağlantı güvenliği, kullanıcı, parola, gönderen, test alanı ve başarısız bir test"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'host'},
+    {n: 3, region: 'port'},
+    {n: 4, region: 'security'},
+    {n: 5, region: 'user'},
+    {n: 6, region: 'password'},
+    {n: 7, region: 'from'},
+    {n: 8, region: 'from-name'},
+    {n: 9, region: 'test'},
+    {n: 10, region: 'result'},
+  ]}
+/>
+
+| # | Alan | Varsayılan | Notlar |
+|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="NtfEmailEnabled">E-posta gönder</span> | kapalı | Bir sunucu ve gönderen gerektirir: <span class="ci-msg" data-key="Svc_NtfSmtpHostRequired">E-posta açıkken bir SMTP sunucusu gereklidir.</span>, <span class="ci-msg" data-key="Svc_NtfSenderRequired">E-posta açıkken bir gönderen adresi gereklidir.</span> |
+| 2 | <span class="ci-ui" data-key="NtfSmtpHost">SMTP sunucusu</span> | | Ana bilgisayar adı veya adresi, en fazla 255 karakter, boşluk içeremez (<span class="ci-msg" data-key="Svc_NtfSmtpHostInvalid">SMTP sunucu adı geçersiz.</span>). |
+| 3 | <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | 587 | 1–65535 (<span class="ci-msg" data-key="Svc_ConnectorPortRange">Port 1 ile 65535 arasında olmalıdır.</span>). |
+| 4 | <span class="ci-ui" data-key="NtfSmtpSecurity">Bağlantı güvenliği</span> | <span class="ci-ui" data-key="NtfSmtpStartTls">STARTTLS (zorunlu)</span> | Ayrıca <span class="ci-ui" data-key="NtfSmtpTls">TLS (örtük, SMTPS)</span> ve <span class="ci-ui" data-key="NtfSmtpNone">Yok (şifrelenmemiş)</span>. <span class="ci-ui" data-key="NtfSmtpSecurityHint">STARTTLS: genellikle 587 numaralı port. TLS (örtük): genellikle 465 numaralı port.</span> Yok seçildiğinde: <span class="ci-ui" data-key="NtfSmtpNoneWarning">Şifreleme olmadan parola ve mesajlar düz metin olarak iletilir. Bunu yalnızca aynı makinedeki bir aktarıcı veya güvenilir bir ağ için kullanın.</span> |
+| 5 | <span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span> | | İsteğe bağlıdır (en fazla 256 karakter); kimlik doğrulaması olmayan bir aktarıcı için boş bırakın. |
+| 6 | <span class="ci-ui" data-key="NtfSmtpPassword">Parola</span> | | <span class="ci-ui" data-key="NtfSecretWriteOnly">Şifrelenmiş olarak saklanır. Bir daha asla gösterilmez ve API tarafından döndürülmez.</span> <span class="ci-ui" data-key="NtfRemoveSecret">Kayıtlı gizli bilgiyi kaldır</span> seçeneği parolayı siler. En fazla 512 karakter. |
+| 7 | <span class="ci-ui" data-key="NtfSmtpFrom">Gönderen adresi</span> | | Örneğin `contextindex@example.com` (<span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Geçerli bir e-posta adresi girin.</span>). |
+| 8 | <span class="ci-ui" data-key="NtfSmtpFromName">Gönderen adı</span> | `ContextIndex` | En fazla 100 karakter. |
+| 9 | <span class="ci-ui" data-key="NtfTestRecipient">Test alıcısı</span> ve <span class="ci-ui" data-key="NtfSendTestEmail">Test e-postası gönder</span> | <span class="ci-ui" data-key="NtfTestRecipientDefault">Kendi e-posta adresiniz</span> | **Kaydedilmiş** ayarlarla bir test mesajı gönderir. |
+| 10 | Sonuç | | <span class="ci-ui" data-key="NtfTestSent">Test mesajı gönderildi.</span> veya <span class="ci-msg">Test mesajı gönderilemedi: …</span> |
+
+E-postalar her alıcının profilindeki adrese gönderilir ([Kullanıcılar ve Erişim](./users-and-access)). Adresi olmayan alıcıya
+e-posta gönderilmez; bu durumda testte <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">Profilinizde e-posta adresi yok; bir yöneticiden eklemesini isteyin.</span> yazısı görünür. Test için
+e-postanın açık ve ayarların kaydedilmiş olması da gerekir: <span class="ci-msg">E-posta kanalı bir yönetici tarafından ayarlanmadı.</span>
+
+**Testin sonucu önemlidir.** ContextIndex, son test mesajının sonucunu gönderim sırasında kullanılan ayarlarla (sunucu,
+port, güvenlik, kullanıcı ve gönderen) birlikte hatırlar. E-postanın çalışmasına bağlı özellikler (e-postayla parola sıfırlama, e-postayla kod gönderme, oturum açma bağlantıları)
+yalnızca son test **geçerli ayarlarla başarılı olduğu** sürece sunulur: bunlardan herhangi birini değiştirdikten veya yeni bir SMTP parolası kaydettikten sonra
+yeni bir test gönderin. Her test, sonucuyla birlikte denetim günlüğüne `notifications.email-tested` olarak kaydedilir.
+[İlk çalıştırma kurulumunun](../getting-started/first-run-setup#step-3--e-mail-optional) isteğe bağlı e-posta adımı aynı ayarları kaydeder ve aynı testi gönderir.
+
+#### E-postayla parola sıfırlama {#password-reset-by-e-mail}
+
+<span class="ci-ui" data-key="NtfEmailEnabled">E-posta gönder</span> seçeneğinin yanındaki <span class="ci-ui" data-key="NtfEmailPasswordReset">E-postayla parola sıfırlama</span> anahtarı (varsayılan olarak açık):
+<span class="ci-ui" data-key="NtfEmailPasswordResetHint">Oturum açma sayfasındaki “Parolanızı mı unuttunuz?” e-posta adresi olan yerel hesaplara bir bağlantı gönderir. Yalnızca geçerli ayarlarla başarılı bir test mesajından sonra sunulur.</span>
+Oturum açma sayfasında <span class="ci-ui" data-key="ForgotPassword">Parolanızı mı unuttunuz?</span> yalnızca şu koşullar sağlandığında görünür:
+
+1. e-posta kanalı açıktır, bir sunucu ve gönderen tanımlanmıştır;
+2. bu anahtar açıktır;
+3. geçerli ayarlarla gönderilen son test mesajı başarılı olmuştur;
+4. bağlantı için genel bir adres bilinmektedir: <span class="ci-ui" data-key="NtfPublicBaseUrl">ContextIndex genel adresi</span> ([Genel](#general)) veya
+   `ContextIndex:PublicBaseUrl` ayarı. Yerel modda makinenin kendisinden yapılan bir istek, kendi adresini kullanır.
+
+Sıfırlama bağlantıları 30 dakika geçerlidir ve bir kez kullanılabilir. Bu bağlantılar, oturum açma kodları ve oturum açma bağlantıları giden kutusu üzerinden değil,
+**doğrudan** gönderilir; bu nedenle [teslim günlüğünde](#delivery-log) hiçbir zaman görünmez ve yeniden denenmez. Koşullardan biri sağlanmadığında,
+[Kullanıcılar ve Erişim](./users-and-access#password-reset-by-e-mail-is-not-available) sayfası yöneticilere nedenini gösterir. Ayrıntılar:
+[Parola kurtarma](./password-recovery#reset-link-by-e-mail).
+
+| Test hatası (alıntı) | Neden | Çözüm |
+|---|---|---|
+| `The SMTP server is not reachable: …` | Yanlış ana bilgisayar adı veya port, güvenlik duvarı ya da sunucunun çalışmaması. Ekran görüntüsü, çözümlenemeyen bir ana bilgisayar adı için bu hatayı gösterir. | Ana bilgisayarı ve portu kontrol edin; bağlantıyı sunucudan test edin. Teslim yeniden denenir. |
+| Kimlik doğrulama hatası | Yanlış kullanıcı adı veya parola ya da sunucu başka bir yöntem gerektiriyor. | Kimlik bilgilerini düzeltin. |
+| TLS hatası | Güvenlik modu portla eşleşmiyor veya sertifikaya güvenilmiyor. | STARTTLS ile 587, TLS ile 465. |
+| `5.7.x` ve diğer SMTP yanıtları | Sunucu, göndereni veya alıcıyı reddediyor (aktarıma izin verilmiyor, gönderen doğrulanmamış). | Posta sunucusunda ContextIndex'in gönderen olmasına izin verin. |
+
+### E-posta düzeni {#e-mail-layout}
+
+ContextIndex'in her e-postası (tüm türlerdeki bildirimler, test mesajı, parola sıfırlama bağlantıları, oturum açma kodları ve oturum açma bağlantıları)
+aynı düzeni kullanır; HTML göstermeyen istemciler için düz metin alternatifi bulunur.
+
+<Screenshot
+  name="notifications/email-layout"
+  alt="ContextIndex düzeninde bir bildirim e-postası: marka üst bilgisi, renkli önem düzeyi çizgisi, başlığın üzerindeki önem düzeyi ve tür, metin, düğme ve alt bilgi"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'severity'},
+    {n: 3, region: 'body'},
+    {n: 4, region: 'button'},
+    {n: 5, region: 'footer'},
+  ]}
+/>
+
+1. ContextIndex logosunu içeren marka üst bilgisi.
+2. Önem düzeyine göre renkli bir çizgi (bilgi için turkuaz, uyarı için kehribar, kritik için kırmızı) ve başlığın üzerinde önem düzeyi ile tür.
+3. Yararlı olduğunda somut bilgiler içeren metin (örneğin hesap ve sıfırlama bağlantısının geçerlilik süresi).
+4. Bağlantı için bir düğme ve düğmeleri engelleyen istemciler için altında metin olarak adres.
+5. Alt bilgi: `Sent by ContextIndex on <name>` (`ContextIndex:Monitoring:InstanceName` ayarı, yoksa makine adı), alıcının e-postayı neden aldığı
+   ve bildirim ayarlarına bağlantı.
+
+- **Her posta istemcisinde çalışır**: satır içi stiller kullanan bir tablo düzeni (Outlook, Gmail, Apple Mail), en fazla 600 piksel genişliğinde ve telefonlarda
+  tam genişlikte.
+- Destekleyen istemcilerde **karanlık mod** ve Arapça için sağa hizalı, **sağdan sola** düzen. Tüm metinler alıcının dilindedir.
+- **Çevrimdışı ve gizli**: logo mesaja gömülüdür; dışarıdan hiçbir şey yüklenmez (uzak görsel, yazı tipi veya izleme yoktur).
+- **Geliştiriciler için**: şablon, bildirim modülündeki `layout.html` dosyasıdır. `{{name}}` yer tutucusu bir değeri HTML kodlamasıyla ekler; `{{{name}}}`
+  yer tutucusu ise şablon kodunun kodlanmış değerlerden kendisinin oluşturduğu bir parçayı ekler; bilinmeyen bir yer tutucu hataya yol açar. Bağlantılar yalnızca
+  `http` ve `https` adresleri için eklenir.
+
+:::tip[Posta sunucusu olmadan e-postaları görüntüleyin]
+
+[Geliştirme sırasında e-posta](../developer-guide/visual-studio#development-mail-server-maildev). Yerel gelen kutusu için `capture`, kayıtlı SMTP sunucusu için `saved`, gönderimi kapatmak için `off` seçin.
+
+<Screenshot name="notifications/mail-capture" alt="Geliştirme sırasında e-posta — MailDev" />
+
+:::
+
+### Telegram {#telegram}
+
+<span class="ci-ui" data-key="NtfTelegramHint">Mesajları bir Telegram botu HTTPS üzerinden gönderir. Kullanıcılar sohbetlerini tek kullanımlık bir kodla bağlar veya bir yönetici
+sohbet kimliğini girer.</span>
+
+<Screenshot
+  name="notifications/telegram"
+  alt="Telegram bölümü: bot token'ı, bot testi, bağlı sohbetler ve bir kullanıcı için sohbet kimliği ayarlama"
+  marks={[
+    {n: 1, region: 'token'},
+    {n: 2, region: 'test'},
+    {n: 3, region: 'chats'},
+    {n: 4, region: 'set-chat'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NtfTelegramToken">Bot token'ı</span>: <span class="ci-ui" data-key="NtfTelegramTokenHint">@BotFather üzerinden alınır. Şifrelenmiş olarak saklanır ve bir daha asla gösterilmez.</span> Beklenen
+   biçim `123456789:AA…` (<span class="ci-msg" data-key="Svc_NtfTelegramTokenInvalid">Bot token'ı beklenmeyen bir biçimde (beklenen: 123456789:AA...).</span>).
+   <span class="ci-ui" data-key="NtfTelegramEnabled">Telegram mesajları gönder</span> seçeneği bir token gerektirir (<span class="ci-msg" data-key="Svc_NtfTelegramTokenRequired">Telegram açıkken bir bot token'ı gereklidir.</span>).
+2. <span class="ci-ui" data-key="NtfTestChatId">Test sohbet kimliği</span> ve <span class="ci-ui" data-key="NtfSendTestTelegram">Botu denetle ve test gönder</span>: token'ı denetler ve
+   <span class="ci-ui" data-key="NtfTelegramBot">Bot:</span> ifadesinin yanında botun adını gösterir. Sohbet kimliği yoksa bağlı sohbetinizi kullanır; bağlı sohbet de yoksa:
+   <span class="ci-ui">Bot çalışıyor: …. Test mesajı almak için bir sohbet bağlayın.</span>
+3. <span class="ci-ui" data-key="NtfTelegramRecipients">Bağlı sohbetler</span>: kullanıcılar ve sohbet kimlikleri, <span class="ci-ui" data-key="NtfVerifiedByCode">tek kullanımlık kodla bağlandı</span> veya
+   <span class="ci-ui">giren: …</span>. Henüz yoksa: <span class="ci-ui" data-key="NtfTelegramNoRecipients">Henüz hiçbir kullanıcı bir Telegram sohbeti bağlamadı.</span>
+4. <span class="ci-ui" data-key="GroupBy_user">Kullanıcı</span>, <span class="ci-ui" data-key="NtfTelegramChatId">Sohbet kimliği</span> ve <span class="ci-ui" data-key="NtfSetChatId">Sohbet kimliğini ayarla</span>:
+   <span class="ci-ui" data-key="NtfTelegramUserHint">Kodu kendisi gönderemeyen bir kullanıcı için bir sohbet kimliği girin. Bağlantıyı kaldırmak için sohbet kimliğini boş bırakın.</span>
+   Sohbet kimliği bir sayıdır (gruplar ve kanallar `-` işaretiyle başlar) veya herkese açık bir kanalın `@name` biçimindeki adıdır
+   (<span class="ci-msg" data-key="Svc_NtfTelegramChatIdInvalid">Telegram sohbet kimliği bir sayıdır (gruplar ve kanallar - ile başlar) veya herkese açık bir kanalın @name biçimindeki adıdır.</span>).
+
+Kullanıcılar, [Bildirimlerim](../user-guide/my-notifications) sayfasında tek kullanımlık bir kodla kendi sohbetlerini bağlar. Kendi barındırdığınız bir Telegram Bot API
+sunucusu, `ContextIndex:Notifications:TelegramApiBaseUrl` ayarıyla kullanılabilir.
+
+### Webhook'lar {#webhooks}
+
+<span class="ci-ui" data-key="NtfWebhookHint">Sistem webhook'ları seçilen olay türlerini alır; örneğin bir Microsoft Teams, Slack, Mattermost veya Discord
+kanalında.</span>
+
+<Screenshot
+  name="notifications/webhooks"
+  alt="Webhook bölümü: politika anahtarları ve zaman aşımı, Webhook ekle ve sistem webhook'ları listesi"
+  marks={[
+    {n: 1, region: 'policy'},
+    {n: 2, region: 'add'},
+    {n: 3, region: 'list'},
+  ]}
+/>
+
+1. Webhook politikası:
+
+   | Ayar | Varsayılan | Etki |
+   |---|---|---|
+   | <span class="ci-ui" data-key="NtfAllowInternal">Dahili webhook hedeflerine izin ver</span> | kapalı | <span class="ci-ui" data-key="NtfAllowInternalHint">Geri döngü (loopback), özel ve bağlantı yerel (link-local) adreslere izin verir (şirket içi Teams veya Mattermost).</span> Açıkken sayfada şu uyarı görünür: <span class="ci-ui" data-key="NtfAllowInternalWarning">Webhook hedefleri artık ağınızdaki dahili hizmetler olabilir. Sistem webhook'larını yalnızca yöneticiler ekleyebilir; kişisel webhook'lar aynı kurala tabidir.</span> Kullanıcıların kişisel webhook'ları dahili adreslere hiçbir zaman erişmez. |
+   | <span class="ci-ui" data-key="NtfAllowHttp">http'ye izin ver</span> | kapalı | <span class="ci-ui" data-key="NtfAllowHttpHint">Aksi halde yalnızca https URL'leri kabul edilir.</span> |
+   | <span class="ci-ui" data-key="NtfAllowPersonal">Kişisel webhook'lara izin ver</span> | kapalı | <span class="ci-ui" data-key="NtfAllowPersonalHint">Kullanıcılar bildirim hedefi olarak kendilerine ait bir webhook ekleyebilir.</span> |
+   | <span class="ci-ui" data-key="NtfWebhookTimeout">Zaman aşımı</span> | 10 sn | İstek başına 2–60 sn. |
+
+2. <span class="ci-ui" data-key="NtfAddWebhook">Webhook ekle</span> düzenleyiciyi açar ([aşağıda](#the-webhook-editor)).
+3. <span class="ci-ui" data-key="NtfSystemWebhooks">Sistem webhook'ları</span>: <span class="ci-ui" data-key="DiagRptName">Ad</span>, <span class="ci-ui" data-key="NtfWebhookTarget">Hedef</span> (yalnızca şema, ana bilgisayar
+   ve port: yollar genellikle token içerir), <span class="ci-ui" data-key="NtfWebhookFormat">Biçim</span>, <span class="ci-ui" data-key="NtfEventTypes">Olay türleri</span>
+   (<span class="ci-ui" data-key="NtfAllTypes">Tüm olay türleri</span> veya <span class="ci-ui">… olay türü</span>; `≥` işaretiyle en düşük önem düzeyi) ve
+   <span class="ci-ui" data-key="AiStatus">Durum</span>: <span class="ci-ui" data-key="NtfNotUsedYet">Henüz kullanılmadı</span>, <span class="ci-ui" data-key="NtfLastOk">Son deneme gönderildi</span>,
+   <span class="ci-ui" data-key="NtfLastFailed">Son deneme başarısız oldu</span> (hata araç ipucu olarak gösterilir) veya <span class="ci-ui" data-key="Disabled">Devre dışı</span>. Satır düğmeleri:
+   <span class="ci-ui" data-key="NtfTest">Test</span>, <span class="ci-ui" data-key="Edit">Düzenle</span> ve <span class="ci-ui" data-key="Delete">Sil</span> (<span class="ci-ui">"…" webhook'u kaldırılsın mı?</span>
+   — <span class="ci-ui" data-key="NtfDeleteWebhookText">Artık buna mesaj gönderilmez. Teslim günlüğü kayıtları korunur.</span>).
+   Henüz yoksa: <span class="ci-ui" data-key="NtfNoWebhooks">Henüz sistem webhook'u yok.</span>
+
+#### Webhook düzenleyicisi {#the-webhook-editor}
+
+<Screenshot
+  name="notifications/webhook-editor"
+  alt="Bir Microsoft Teams webhook'unun düzenleyicisi: ad, biçim, URL, Teams ipucu, gizli başlık, imzalama anahtarı, en düşük önem düzeyi, dil ve olay türleri"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'format'},
+    {n: 3, region: 'url'},
+    {n: 4, region: 'teams'},
+    {n: 5, region: 'header'},
+    {n: 6, region: 'signing'},
+    {n: 7, region: 'severity'},
+    {n: 8, region: 'language'},
+    {n: 9, region: 'types'},
+  ]}
+/>
+
+| # | Alan | Notlar |
+|---|---|---|
+| 1 | <span class="ci-ui" data-key="DiagRptName">Ad</span> | Zorunlu, en fazla 100 karakter (<span class="ci-msg" data-key="Svc_ApiKeyNameRequired">1-100 karakterlik bir ad gereklidir.</span>). |
+| 2 | <span class="ci-ui" data-key="NtfWebhookFormat">Biçim</span> | <span class="ci-ui" data-key="NtfFormat_generic">Genel JSON</span>, <span class="ci-ui" data-key="NtfFormat_teams">Microsoft Teams (Workflows)</span>, <span class="ci-ui" data-key="NtfFormat_slack">Slack uyumlu</span> (Mattermost da dahil) veya <span class="ci-ui" data-key="NtfFormat_discord">Discord</span>. |
+| 3 | <span class="ci-ui" data-key="NtfWebhookUrl">Webhook URL'si</span> | Yeni bir webhook için zorunludur. <span class="ci-ui" data-key="NtfWebhookUrlHint">Şifrelenmiş olarak saklanır (webhook URL'leri çoğu zaman bir token içerir). Kaydederken ve her istekten önce dahili hedef kurallarına göre denetlenir.</span> Düzenlerken: <span class="ci-ui">Kayıtlı (…) – korumak için boş bırakın</span>. |
+| 4 | Teams ipucu | <span class="ci-ui" data-key="NtfTeamsHint">Microsoft Teams: kanalda "Post to a channel when a webhook request is received" şablonundan bir iş akışı oluşturun ve URL'sini buraya yapıştırın. Kullanımdan kaldırılan Office 365 bağlayıcıları desteklenmez.</span> |
+| 5 | <span class="ci-ui" data-key="NtfSecretHeaderName">Gizli başlık adı</span> ve <span class="ci-ui" data-key="NtfSecretHeaderValue">Gizli başlık değeri</span> | Paylaşılan bir gizli bilgiyi denetleyen alıcılar için ek bir üst bilgi, örneğin `X-Webhook-Token`. |
+| 6 | <span class="ci-ui" data-key="NtfSigningKey">İmzalama anahtarı (HMAC-SHA256)</span> | <span class="ci-ui" data-key="NtfSigningKeyHint">"timestamp.body" üzerinden X-ContextIndex-Signature: sha256=… ve X-ContextIndex-Timestamp ekler.</span> |
+| 7 | <span class="ci-ui" data-key="MinimumSeverity">Minimum önem düzeyi</span> | <span class="ci-ui" data-key="SeverityInfo">Bilgi</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Uyarı</span> (varsayılan) veya <span class="ci-ui" data-key="LogLevel_Critical">Kritik</span>. |
+| 8 | <span class="ci-ui" data-key="NtfMessageLanguage">Mesaj dili</span> | Arayüzün dokuz dilinden biri. |
+| 9 | <span class="ci-ui" data-key="NtfEventTypes">Olay türleri</span> | <span class="ci-ui" data-key="NtfAllTypes">Tüm olay türleri</span> veya gruplandırılmış olarak seçilen türler. |
+
+<span class="ci-ui" data-key="Enabled">Etkin</span> seçeneği, webhook'u silmeden kapatmanızı sağlar. <span class="ci-ui" data-key="NtfRemoveWebhookSecrets">Kayıtlı başlık değerini ve imzalama anahtarını kaldır</span>
+her iki gizli bilgiyi siler. Kaydedildiğinde: <span class="ci-ui" data-key="NtfWebhookSaved">Webhook kaydedildi.</span>
+
+| Mesaj | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Kullanıcı adı veya parola içermeyen mutlak bir https URL'si girin.</span> | Bir URL değil veya `user:password@` içeriyor. | Tam URL'yi yapıştırın. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Düz http webhook URL'lerine izin verilmez; https kullanın veya bir yöneticiden http'ye izin vermesini isteyin.</span> | *http'ye izin ver* kapalıyken bir `http://` URL'si kullanılıyor. | https kullanın veya http'ye izin verin. |
+| <span class="ci-msg">Ana bilgisayar çözümlenemedi: ….</span> | Ana bilgisayar adı çözümlenemiyor (kaydederken, 10 saniye içinde denetlenir). | Ana bilgisayar adını ve sunucunun DNS'ini kontrol edin. |
+| <span class="ci-msg">Ana bilgisayar … dahili bir adrese çözümleniyor ve dahili webhook hedeflerine izin verilmiyor.</span> | Geri döngü, özel veya bağlantı yerel bir hedef. | Sistem webhook'ları için *Dahili webhook hedeflerine izin ver* seçeneğini açın. |
+| <span class="ci-msg" data-key="Svc_NtfHeaderNameInvalid">Başlık adı yalnızca harf, rakam ve '-' içerebilir ve standart bir başlık olmamalıdır.</span> | | `X-Webhook-Token` gibi özel bir ad kullanın. |
+| <span class="ci-msg" data-key="Svc_NtfHeaderValueInvalid">Başlık değeri satır sonu veya denetim karakteri içermemelidir.</span> | | |
+| <span class="ci-msg" data-key="Svc_NtfSecretTooLong">Gizli bilgiler en fazla 512 karakter olabilir.</span> | | |
+
+Dahili hedeflere izin verilse bile belirtilmemiş, bağlantı yerel (bulut meta verileri), çok noktaya yayın ve yayın adresleri her zaman reddedilir.
+
+### Teslim {#delivery}
+
+<span class="ci-ui" data-key="NtfDeliveryHint">Yineleme önleme, hız sınırı ve yeniden denemeler uygulama içi dışındaki tüm kanallara uygulanır.</span>
+
+<Screenshot
+  name="notifications/delivery"
+  alt="Teslim bölümü: yineleme önleme penceresi, alıcı ve saat başına mesaj, denemeler ve teslim günlüğünün saklama süresi"
+/>
+
+| Ayar | Varsayılan | Aralık | Etki |
+|---|---|---|---|
+| <span class="ci-ui" data-key="NtfDedupWindow">Yineleme önleme penceresi</span> | 30 dk | 0–10080 | <span class="ci-ui" data-key="NtfDedupWindowHint">Aynı olay bu süre içinde bir alıcıya en fazla bir kez ulaşır (0 = kapalı).</span> |
+| <span class="ci-ui" data-key="NtfRateLimit">Alıcı ve saat başına mesaj</span> | 30 | 1–1000 | <span class="ci-ui" data-key="NtfRateLimitHint">Fazladan mesajlar engellenir ve günlüğe kaydedilir; kritik olaylar her zaman gönderilir.</span> |
+| <span class="ci-ui" data-key="NtfMaxAttempts">Denemeler</span> | 6 | 1–12 | <span class="ci-ui" data-key="NtfMaxAttemptsHint">Geçici hatalar 30 sn, 1, 2, 4 … dakika sonra yeniden denenir (en fazla 1 saat).</span> |
+| <span class="ci-ui" data-key="NtfRetention">Teslim günlüğünü sakla</span> | 30 gün | 1–365 | Bu süreden daha eski tamamlanmış teslimler silinir. |
+
+Aralık dışında: <span class="ci-msg">Değer … ile … arasında olmalıdır.</span>
+
+## Kurallar {#event-types}
+
+**Kurallar** sekmesi, kimin hangi bildirimleri varsayılan olarak hangi kanallardan alabileceğini belirler; <span class="ci-ui" data-key="Search">Ara</span> alanı olay türlerini süzer. Kanal
+ayarlarından ayrı, kendi kaydetme çubuğu vardır. <span class="ci-ui" data-key="NtfResetDefaults">Varsayılanlara sıfırla</span> kataloğun varsayılanlarını geri yükler (ardından kaydedin).
+
+<Screenshot
+  name="notifications/channel-rules"
+  alt="Kanal kuralları: her kanal için kullanıcıların kanalı kullanıp kullanamayacağı ve en düşük önem düzeyi"
+/>
+
+<span class="ci-ui" data-key="NtfChannelPolicies">Kanal kuralları</span>: <span class="ci-ui" data-key="NtfChannelPoliciesHint">Yöneticilere ayrılmış bir kanal diğer kullanıcılara sunulmaz.
+En düşük önem düzeyinin altındaki olaylar bu kanalda asla gönderilmez.</span>
+
+| Kanal | <span class="ci-ui" data-key="NtfAllowUsers">Kullanıcılar kullanabilir</span> | <span class="ci-ui" data-key="MinimumSeverity">Minimum önem düzeyi</span> (varsayılan) |
+|---|---|---|
+| <span class="ci-ui" data-key="NtfChannel_inapp">Uygulama içi</span> | açık | <span class="ci-ui" data-key="SeverityInfo">Bilgi</span> |
+| <span class="ci-ui" data-key="Email">E-posta</span> | açık | <span class="ci-ui" data-key="SeverityInfo">Bilgi</span> |
+| <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span> | açık | <span class="ci-ui" data-key="HfEmbLevelWarning">Uyarı</span> |
+| <span class="ci-ui" data-key="NtfChannel_webhook">Webhook</span> | açık | <span class="ci-ui" data-key="SeverityInfo">Bilgi</span> |
+
+<Screenshot
+  name="notifications/types"
+  alt="Olay türü matrisi: bir grup başlığı, varsayılan olarak e-posta gönderilen Yönetimsel değişiklik satırı ve zorunlu Oturum açma kilidi satırı"
+  marks={[
+    {n: 1, region: 'group'},
+    {n: 2, region: 'admin-change'},
+    {n: 3, region: 'lockout'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfTypeMatrix">Olay türleri ve varsayılanlar</span>: <span class="ci-ui" data-key="NtfTypeMatrixHint">Varsayılanlar, alıcı bunları değiştirene kadar geçerlidir. Yalnızca
+yöneticiler: diğer kullanıcılar bu türü ne görür ne de alır. Zorunlu: alıcılar varsayılan kanallarını kapatamaz.</span>
+
+1. Bir grup: <span class="ci-ui" data-key="AuditChannelSystem">Sistem</span>, <span class="ci-ui" data-key="DiagRptResources">Kaynaklar</span>, <span class="ci-ui" data-key="NtfGroup_usage">Kullanım</span>,
+   <span class="ci-ui" data-key="NtfGroup_ai">Yapay zekâ modelleri</span>, <span class="ci-ui" data-key="NavUpdates">Güncellemeler</span>, <span class="ci-ui" data-key="NtfGroup_licenses">Lisanslar</span>, <span class="ci-ui" data-key="NtfGroup_security">Güvenlik</span>.
+2. Adı ve kimliği, <span class="ci-ui" data-key="NtfAdminsOnly">Yalnızca yöneticiler</span>, <span class="ci-ui" data-key="NtfMandatory">Zorunlu</span> seçenekleri ve varsayılan kanalları
+   belirlemek için her kanala ait bir anahtarla birlikte bir tür. Ekran görüntüsünde *Yönetimsel değişiklik* e-posta ile de gönderilir.
+3. Zorunlu bir tür: alıcılar varsayılan kanallarını kapatamaz.
+
+| Grup | Olay türü (kimlik) | Tipik önem düzeyi | Yalnızca yöneticiler | Varsayılan kanallar |
+|---|---|---|---|---|
+| Sistem | Hizmet başlatıldı (`system.started`) | Bilgi | evet | Uygulama içi |
+| Sistem | Hizmet durduruluyor (`system.stopping`) | Bilgi | evet | Uygulama içi |
+| Sistem | Beklenmeyen duruşun ardından kurtarıldı (`system.crash_recovered`) | Uyarı | evet | Uygulama içi, E-posta |
+| Sistem | Veritabanına erişilemiyor (`database.unreachable`) | Kritik | evet | Uygulama içi, E-posta |
+| Sistem | Proje veritabanı değişikliği başarısız oldu (`storage.change_failed`) | Uyarı | evet | Uygulama içi, E-posta |
+| Sistem | Büyük SQLite projesi (`storage.large_sqlite`) | Bilgi | evet | Uygulama içi |
+| Sistem | PostgreSQL bağlantı denetimi başarısız (`storage.connector_check_failed`) | Uyarı | evet | Uygulama içi, E-posta |
+| Sistem | Depolama temizliği gerekiyor (`storage.cleanup_needed`) | Uyarı | evet | Uygulama içi, E-posta |
+| Sistem | Dizinleme başarısız oldu (`indexing.failed`) | Kritik | hayır (projeye okuma erişimi olanlar) | Uygulama içi, E-posta |
+| Sistem | Dosyalar dizinlenemedi (`indexing.file_errors`) | Uyarı | hayır (projeye okuma erişimi olanlar) | Uygulama içi |
+| Sistem | Güncel olmayan dizin (`index.stale`) | Uyarı | hayır (projeye okuma erişimi olanlar) | Uygulama içi |
+| Sistem | Değişiklik izleme başarısız (`indexing.watch_failed`) | Uyarı | hayır (projeye okuma erişimi olanlar) | Uygulama içi |
+| Kaynaklar | Yüksek CPU kullanımı, Yüksek bellek kullanımı, Disk meşgul, Ağ hataları, GPU belleği neredeyse dolu, Yüksek sıcaklık (`resource.*`) | Uyarı | evet | Uygulama içi |
+| Kaynaklar | Düşük disk alanı (`resource.disk`) | Uyarı | evet | Uygulama içi, E-posta |
+| Kullanım | HTTP API hatalarında ani artış (`api.error_spike`), Reddedilen MCP istekleri (`mcp.auth_failures`), Hız sınırlarına ulaşıldı (`usage.rate_limited`) | Uyarı | evet | Uygulama içi |
+| Yapay zekâ modelleri | Embedding modeli kullanılamıyor (`embedding.unavailable`) | Uyarı | evet | Uygulama içi |
+| Yapay zekâ modelleri | Embedding duraklatıldı (vektör tutarlılığı) (`embedding.paused`) | Uyarı | evet | Uygulama içi |
+| Yapay zekâ modelleri | Embedding sürdürüldü (`embedding.resumed`) | Bilgi | evet | Uygulama içi |
+| Yapay zekâ modelleri | Bir cihazda vektörler değişti (vektör tutarlılığı) (`embedding.vectors_drifted`) | Uyarı | evet | Uygulama içi |
+| Yapay zekâ modelleri | Vektör uzayı karar bekliyor (`embedding.decision_needed`) | Uyarı | evet | Uygulama içi |
+| Yapay zekâ modelleri | Yapay zekâ modeli yüklendi, Yapay zekâ modeli bellekten kaldırıldı, Yapay zekâ modeli enerji tasarrufu için bellekten kaldırıldı (`ai.model.*`) | Bilgi | evet | yok |
+| Yapay zekâ modelleri | Yapay zekâ modeli yüklenemedi (`ai.model.load_failed`) | Uyarı | evet | Uygulama içi |
+| Yapay zekâ modelleri | Yapay zekâ modeli için bellek yetersiz (`ai.model.out_of_memory`) | Kritik | evet | Uygulama içi, E-posta |
+| Yapay zekâ modelleri | Model indirme tamamlandı, Model indirme başarısız oldu (`ai.model.download_*`) | Bilgi, Uyarı | evet | Uygulama içi |
+| Güncellemeler | Yeni sürüm mevcut (`update.available`): her sürüm için bir kez; daha yeni bir sürüm [güvenlik sürümü](./updates#security-releases) olduğunda uyarı | Bilgi (güvenlik sürümü için Uyarı) | evet | Uygulama içi, E-posta |
+| Güncellemeler | Mağazada yeni eklenti (`plugin.new`): eklenti başına bir kez, [ContextIndex Cloud](./contextindex-cloud#new-plugins-in-the-store) üzerinden; yalnızca yayın anahtarı açıkken listelenir | Bilgi | evet | Uygulama içi |
+| Lisanslar | Eklenti lisansının süresi yakında doluyor (`plugin.license_expiring`): ayarlanan uyarı süresinde, 7 gün ve 1 gün önce | Bilgi, Uyarı | evet | Uygulama içi, E-posta |
+| Lisanslar | Eklenti lisansı sorunu (`plugin.license_problem`): ek süre, süresi doldu, koltuk etkinleştirilmedi, e-posta uyuşmuyor, saat geri alındı, imza geçersiz; durum başına en fazla günde bir | Uyarı, Kritik | evet | Uygulama içi, E-posta |
+| Güvenlik | Oturum açma kilidi (`security.lockout`) | Uyarı | evet | Uygulama içi, E-posta |
+| Güvenlik | Yeni API anahtarı oluşturuldu (`security.api_key_created`) | Bilgi | evet | Uygulama içi |
+| Güvenlik | Yönetimsel değişiklik (`security.admin_change`) | Bilgi | evet | Uygulama içi |
+
+*Yalnızca yöneticiler* seçeneğini kapatmak, bir türü ilgili kullanıcılara açar: proje olaylarında projeye okuma erişimi olanlara, bir kullanıcıyla ilgili
+olaylarda (oturum açma kilidi, yeni API anahtarı, başlattığı bir indirme) ilgili kullanıcıya, sistem olaylarında ise herkese. Kaynak ve kullanım olayları [uyarı eşikleri](./monitoring#alert-thresholds) tarafından tetiklenir. Bildirim zilinin
+zaten gösterdiği uyarılar, kişisel uygulama içi kayıtlar olarak ikinci kez eklenmez.
+
+### Eklentilerin bildirim türleri {#plugin-types}
+
+Eklentiler kendi bildirim türlerini getirebilir (genişletme noktası `notification-types`, bkz.
+[Eklentiler](./plugins)); örneğin token tasarruflarının haftalık özeti.
+Bu türler matriste eklentinin belirttiği grupta (genellikle <span class="ci-ui" data-key="NtfGroup_plugins">Eklentiler</span>) eklentinin adı ve
+açıklaması, <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">eklentisinden</span> satırı ve
+`plugins.<plugin id>.<type id>` kimlikleriyle görünür ve yerleşik türler gibi her kanalda, aynı kurallar, abonelikler, sessiz saatler ve
+sınırlarla teslim edilir.
+
+<Screenshot
+  name="plugin-ui/notification-type-admin"
+  alt="Olay türü matrisinde bir eklentinin bildirim türü: adı, kimliği, geldiği eklenti ve varsayılan kanalları"
+/>
+
+Bir eklentinin türleri yalnızca eklenti **kullanılabilir** olduğu sürece sunulur: kurulu, onaylı, açık, [Eklentiler: Genişletme noktaları](./plugins.mdx#extension-points)
+altında seçili ve ücretsiz ya da lisanslı. Kullanılamaz hâle geldiğinde (lisansın süresi doldu, lisans kaldırıldı, eklenti kapatıldı veya
+kaldırıldı):
+
+- türlerinden hiçbir şey artık teslim edilmez, kuyruğa alınmış mesajlar da gönderilmez;
+- matris ve her kullanıcının ayarları satırları devre dışı olarak ve nedeniyle birlikte korur, örneğin *Kullanılamıyor: … lisansı şu anda buna
+  izin vermiyor. …*;
+- türler, eklenti yeniden kullanılabilir olana kadar açılamaz veya değiştirilemez;
+- kaydedilen ayarlar (matrisin varsayılanları, her kullanıcının abonelikleri, webhook'ların olay türleri) korunur ve eklenti yeniden
+  kullanılabilir olur olmaz yeniden geçerli olur.
+
+Bir eklentinin tetiklediği her bildirim denetim günlüğüne kaydedilir (`plugin.notification-raised`, reddedildiğinde de); yeni bir tür
+(`notification-type.registered`) ve bir türün kullanılabilirliğindeki her değişiklik (`notification-type.availability-changed`, nedeniyle birlikte
+eski → yeni) de öyle. Bir eklenti dakikada en fazla 60 bildirim tetikleyebilir.
+
+## Teslimat geçmişi {#delivery-log}
+
+**Teslimat geçmişi** sekmesi <span class="ci-ui" data-key="NtfDeliveryLog">Teslim günlüğü</span> bölümünü içerir.
+
+<Screenshot
+  name="notifications/log"
+  alt="Teslim günlüğü: filtreler, son 24 saatin duruma göre sayıları ve kanal, alıcı, durum, denemeler ve hata bilgileriyle teslimler"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'counts'},
+    {n: 3, region: 'table'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfDeliveryLogHint">Durumu, denemeleri ve hatasıyla birlikte her mesaj. Mesajlar ve hatalar asla gizli bilgi içermez.</span>
+
+1. Filtreler: <span class="ci-ui" data-key="AiStatus">Durum</span>, <span class="ci-ui" data-key="Channel">Kanal</span>, <span class="ci-ui" data-key="NtfEventType">Olay türü</span> (her biri
+   varsayılan olarak <span class="ci-ui" data-key="AiRtFilterAll">Tümü</span>; *Test mesajı* ayrı bir türdür).
+2. <span class="ci-ui" data-key="NtfLast24h">Son 24 saat:</span> her durum için teslim sayısı.
+3. Teslimler, en yenisi ilk sırada olacak şekilde, her seferinde 100 kayıt (<span class="ci-ui" data-key="NtfLoadMore">Daha fazla göster</span> daha fazlasını yükler): <span class="ci-ui" data-key="LogsTimeRange">Zaman</span>,
+   başlığıyla birlikte <span class="ci-ui" data-key="NtfEventType">Olay türü</span>, <span class="ci-ui" data-key="Channel">Kanal</span>, <span class="ci-ui" data-key="NtfRecipient">Alıcı</span> (kullanıcı
+   adı ve adresi, sohbet kimliği veya webhook), <span class="ci-ui" data-key="AiStatus">Durum</span>, <span class="ci-ui" data-key="NtfAttempts">Denemeler</span>,
+   <span class="ci-ui" data-key="Error">Hata</span>. <span class="ci-ui" data-key="Refresh">Yenile</span> verileri yeniden okur.
+
+| Durum | Anlamı |
+|---|---|
+| <span class="ci-ui" data-key="JobQueued">Kuyrukta</span> | Gönderim işleyicisi bekleniyor (birkaç saniyede bir çalışır, `ContextIndex:Notifications:DispatchIntervalSeconds`, varsayılan 5). |
+| <span class="ci-ui" data-key="NtfStatus_sending">Gönderiliyor</span> | Gönderilmekte. |
+| <span class="ci-ui" data-key="NtfStatus_retrying">Yeniden deneniyor</span> | Geçici bir hata; <span class="ci-ui">Sonraki deneme: …</span> ne zaman yeniden deneneceğini belirtir. |
+| <span class="ci-ui" data-key="MonSent">Gönderilen</span> | Kanala teslim edildi. |
+| <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span> | Kalıcı bir hata veya son deneme başarısız oldu. |
+| <span class="ci-ui" data-key="NtfStatus_suppressed">Engellendi</span> | Gönderilmedi: `Duplicate: already delivered within … minutes.` veya `Rate limit: … messages per hour reached.` |
+
+<span class="ci-ui" data-key="NtfRetry">Yeniden gönder</span> başarısız, engellenmiş ve yeniden denenen teslimler için görünür ve bunları bir kez daha kuyruğa alır
+(<span class="ci-ui" data-key="NtfRetryQueued">Teslim yeniden kuyruğa alındı.</span>; denetim eylemi `notifications.delivery-retried`). Eşleşme yoksa:
+<span class="ci-ui" data-key="NtfNoDeliveries">Filtrelerle eşleşen teslim yok.</span>
+
+## Şablonlar {#templates}
+
+**Şablonlar** sekmesi olay türlerini kaynaklarıyla (yerleşik veya bir eklenti) ve ileti metinleriyle listeler; <span class="ci-ui" data-key="Search">Ara</span> alanı
+listeyi süzer. Orada hiçbir şey değiştirilemez.
+
+## Yapılandırma {#configuration}
+
+| Anahtar | Varsayılan | Etkisi |
+|---|---|---|
+| `ContextIndex:Notifications:Enabled` | `true` | `false` değeri teslimi tamamen devre dışı bırakır (gönderim işleyicisi çalışmaz; olaylar atılır). |
+| `ContextIndex:Notifications:TelegramApiBaseUrl` | `https://api.telegram.org` | Kendi barındırdığınız bir Telegram Bot API sunucusu. |
+| `ContextIndex:Notifications:DispatchIntervalSeconds` | `5` | Gönderim işleyicisinin zamanı gelen teslimleri ne sıklıkla kontrol ettiği (1–300). |
+| `ContextIndex:PublicBaseUrl` | ayarlanmamış | Bağlantılar için varsayılan genel adres. |
+
+## Kullanım senaryoları {#use-cases}
+
+- **Uyarıların operasyon kanalına gönderilmesi.** En düşük önem düzeyi *Uyarı* ve grupları
+  *Sistem* ile *Kaynaklar* olan bir Teams (Workflows) veya Slack webhook'u ekleyin.
+- **Kritik olayların telefona iletilmesi.** Telegram'ı kurun; Telegram'ın en düşük önem düzeyi varsayılan olarak *Uyarı* seçilidir.
+- **Dizinleme hatalarının proje ekibine iletilmesi.** *Dizinleme başarısız oldu* türü, projeye okuma erişimi olanlara açıktır ve varsayılan olarak e-posta ile gönderilir:
+  ekibe okuma erişimi ve bir e-posta adresi verin.
+- **E-posta ile denetim.** Ekran görüntüsündeki gibi, olay türlerinde *Yönetimsel değişiklik* için e-postayı açın.
+- **Çok fazla e-posta.** Yinelenen bildirimleri önleme süresini artırın veya *Alıcı ve saat başına mesaj* değerini azaltın.
+
+## İlgili sayfalar {#related-pages}
+
+- [Bildirimlerim](../user-guide/my-notifications): her kullanıcının kendi tercihleri ve sessiz saatleri.
+- [İzleme ayarları](./monitoring): uyarı eşikleri.
+- [Güvenlik ve Denetim](./security-and-audit).
