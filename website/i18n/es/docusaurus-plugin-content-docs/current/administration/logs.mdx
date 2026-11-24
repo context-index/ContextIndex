@@ -1,0 +1,258 @@
+---
+title: "Registros"
+description: "Busque, siga, exporte, envíe por correo y elimine los registros almacenados de la aplicación y de seguridad, verifique la integridad del registro de seguridad e investigue un incidente."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Registros** muestra el registro que ContextIndex conserva en disco, para que pueda investigar un incidente después de que haya ocurrido, en el propio servidor y
+sin otras herramientas. Abra la página en la barra lateral, en **Administración → Registros** (dirección `/admin/logs`). Solo los administradores pueden verla.
+Subtítulo: <span class="ci-ui">Busque, siga y exporte los registros almacenados. El registro de seguridad contiene los inicios de sesión, los cambios de permisos y otros
+eventos de auditoría.</span>
+
+El almacén de registros está activado de forma predeterminada; su carpeta, nivel, rotación y límites se configuran en [Observabilidad](./observability#local-log-store).
+La consola, el registro de eventos de Windows (como servicio) y journald (bajo systemd) también reciben el registro, independientemente de lo que se configure allí.
+
+<Screenshot
+  name="logs/page"
+  alt="La página Registros: las acciones, las pestañas del registro de la aplicación y del registro de seguridad, los filtros, las entradas y el recuento con Cargar entradas más antiguas"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'footer'},
+  ]}
+/>
+
+1. <span class="ci-ui">Seguimiento en directo</span>, <span class="ci-ui">Exportar</span>, <span class="ci-ui">Enviar por correo</span> y
+   <span class="ci-ui">Eliminar</span> ([más abajo](#live-tail)).
+2. <span class="ci-ui">Registro de la aplicación</span> y <span class="ci-ui">Registro de seguridad</span> ([los dos registros](#the-two-logs)). Debajo de las
+   pestañas: la carpeta, el tamaño del registro, su entrada más antigua y el espacio libre (<span class="ci-ui">Carpeta … · … · entrada más antigua … · …
+   libres</span>), con un enlace a la <span class="ci-ui">Configuración</span>. Cuando el almacén de registros está desactivado: <span class="ci-msg">El almacén de registros está
+   desactivado.</span>
+3. Los filtros ([más abajo](#filters)).
+4. <span class="ci-ui">Entradas</span>, de la más reciente a la más antigua: <span class="ci-ui">Hora</span> (la zona horaria del servidor), <span class="ci-ui">Nivel</span>,
+   <span class="ci-ui">Categoría</span> (sus dos últimas partes) y <span class="ci-ui">Mensaje</span> (para las entradas de auditoría: acción, actor y
+   mensaje). Haga clic en un mensaje para abrir la entrada ([más abajo](#an-entry)).
+5. <span class="ci-ui">… entradas mostradas</span> y <span class="ci-ui">Cargar entradas más antiguas</span> cuando haya más.
+
+## Los dos registros {#the-two-logs}
+
+| Registro | Contenido |
+|---|---|
+| <span class="ci-ui">Registro de la aplicación</span> | Todo lo que el servidor registra con un nivel igual o superior al *Nivel mínimo* del almacén (Información de forma predeterminada): indexación, búsqueda, chat, cargas de modelos, plugins, errores con sus excepciones. |
+| <span class="ci-ui">Registro de seguridad</span> | Todos los [eventos de auditoría](./security-and-audit) (inicios de sesión e intentos fallidos, bloqueos y desbloqueos, cambios de contraseñas y códigos de recuperación, cambios de roles y permisos, eventos de claves de API y tokens OAuth, eventos de configuración inicial, cambios de configuración) y los mensajes de ASP.NET Core Identity. Se almacenan siempre, independientemente del nivel mínimo. Cada entrada incluye la acción, el actor, el destino, el resultado y la dirección del cliente. |
+
+El registro de seguridad es un flujo independiente con sus propios límites y una **cadena de hashes**: cada línea incluye el hash de la línea anterior
+(`prev`) y su propio SHA-256 (`hash`), por lo que modificar, quitar o reordenar una línea rompe la cadena. El registro de auditoría de la base de datos sigue siendo la
+referencia; cada evento de auditoría corresponde a una entrada del registro de seguridad.
+
+## Filtros {#filters}
+
+<Screenshot
+  name="logs/filters"
+  alt="Los filtros de la página Registros con Más filtros desplegado: texto de búsqueda, nivel, hora, categoría, id de traza, usuario, proyecto, canal, Buscar y Restablecer filtros"
+  marks={[
+    {n: 1, region: 'text'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'time'},
+    {n: 4, region: 'more'},
+    {n: 5, region: 'channel'},
+    {n: 6, region: 'buttons'},
+  ]}
+/>
+
+1. <span class="ci-ui">Buscar texto</span>: una parte del mensaje, de la excepción o de otro campo.
+2. <span class="ci-ui">Nivel</span>: <span class="ci-ui">Todos los niveles</span> o un mínimo (Rastrear, Depuración, Información, Advertencia, Error,
+   Crítico).
+3. <span class="ci-ui">Hora</span>: 1 h, 24 h (de forma predeterminada), 7 días, 30 días, <span class="ci-ui">Todo el periodo</span> o <span class="ci-ui">Periodo
+   personalizado</span> con <span class="ci-ui">Desde</span> y <span class="ci-ui">Hasta</span>.
+4. <span class="ci-ui">Más filtros</span>: <span class="ci-ui">Categoría</span> (por ejemplo, `ContextIndex.Modules.Indexing`),
+   <span class="ci-ui">Id de traza</span> (una solicitud), <span class="ci-ui">Usuario</span> (el id de usuario) y <span class="ci-ui">Proyecto</span>
+   (el id del proyecto).
+5. <span class="ci-ui">Canal</span>: <span class="ci-ui">Interfaz web</span>, <span class="ci-ui">API HTTP</span>, <span class="ci-ui">MCP</span>,
+   <span class="ci-ui">OAuth</span> o <span class="ci-ui">Segundo plano</span> (programador, indexación, mantenimiento).
+6. <span class="ci-ui">Buscar</span> aplica los filtros y <span class="ci-ui">Restablecer filtros</span> los borra.
+
+La búsqueda nunca carga un registro en memoria: los archivos se leen del más reciente al más antiguo, se omiten los archivos de días fuera del periodo y las
+entradas se transmiten a medida que se leen. Una búsqueda se detiene al alcanzar un límite de lectura (unos tres millones de líneas u ocho segundos); el recuento muestra entonces
+<span class="ci-ui">la búsqueda se detuvo antes de tiempo; cargue entradas más antiguas para continuar</span>. Si no hay coincidencias: <span class="ci-ui">No hay
+entradas</span> – <span class="ci-ui">Cambie los filtros o el periodo.</span> Cuando no se pueden leer los archivos:
+<span class="ci-msg">No se pudieron leer los registros.</span> con un botón para reintentar.
+
+## Una entrada {#an-entry}
+
+<Screenshot
+  name="logs/entry"
+  alt="Una entrada de registro abierta en el panel lateral: sus campos, el mensaje, la excepción con la traza de pila y los botones Mostrar entradas relacionadas y Copiar como JSON"
+  marks={[
+    {n: 1, region: 'facts'},
+    {n: 2, region: 'message'},
+    {n: 3, region: 'exception'},
+    {n: 4, region: 'related'},
+  ]}
+/>
+
+1. Los campos: la hora en UTC (y en la zona horaria del servidor), el nivel, la categoría, el evento, el id de traza, el id de solicitud, el usuario, el proyecto, el canal; para las entradas de auditoría,
+   la acción, el actor, el destino, el resultado y la dirección IP; los demás valores del ámbito; para el registro de seguridad, el hash; y el archivo y la línea
+   de los que se leyó.
+2. <span class="ci-ui">Mensaje</span>.
+3. <span class="ci-ui">Excepción</span>: la excepción con su traza de pila, cuando la haya.
+4. <span class="ci-ui">Mostrar entradas relacionadas</span> enumera todas las entradas con el mismo id de traza (todo lo que registró la misma solicitud);
+   <span class="ci-ui">Copiar como JSON</span> copia la entrada tal como está almacenada.
+
+## Seguimiento en directo {#live-tail}
+
+<span class="ci-ui">Seguimiento en directo</span> añade cada 2 segundos nuevas entradas que coincidan con los filtros, con las más recientes arriba y un indicador «en directo».
+<span class="ci-ui">Detener seguimiento</span> lo detiene.
+
+## Exportar {#export}
+
+<span class="ci-ui">Exportar</span> descarga:
+
+| Opción | Qué obtiene |
+|---|---|
+| <span class="ci-ui">JSON Lines</span> | <span class="ci-ui">Las entradas filtradas, un objeto JSON por línea</span> – para herramientas. |
+| <span class="ci-ui">CSV</span> | <span class="ci-ui">Las entradas filtradas para Excel y otras hojas de cálculo</span>. Se neutralizan las celdas que empiezan por un carácter de fórmula. |
+| <span class="ci-ui">Archivos en ZIP</span> | <span class="ci-ui">Los archivos completos de los días elegidos</span> del registro actual, tal como están almacenados (periodo de los filtros). |
+
+## Enviar por correo {#send-by-e-mail}
+
+<Screenshot
+  name="logs/email-dialog"
+  alt="El cuadro de diálogo Enviar registros por correo: el destinatario, la elección entre las entradas filtradas y los archivos completos, y Enviar"
+  marks={[
+    {n: 1, region: 'to'},
+    {n: 2, region: 'content'},
+    {n: 3, region: 'send'},
+  ]}
+/>
+
+<span class="ci-ui">Un archivo ZIP adjunto (como máximo 10 MB) mediante el servidor SMTP de Administración → Notificaciones. Se ocultan los datos sensibles de los registros, pero estos pueden
+contener rutas de archivos e ids de usuario.</span>
+
+1. <span class="ci-ui">Para</span>: el destinatario, por ejemplo, la persona que investiga.
+2. <span class="ci-ui">Contenido</span>: <span class="ci-ui">Entradas filtradas</span> o <span class="ci-ui">Archivos completos del
+   periodo</span>.
+3. <span class="ci-ui">Enviar</span>: <span class="ci-msg">Enviado (… adjunto).</span>, o el motivo por el que no se ha enviado:
+
+| Mensaje | Solución |
+|---|---|
+| <span class="ci-msg">El correo electrónico no está configurado (Administración → Notificaciones).</span> | Configure el canal de correo electrónico en [Notificaciones](./notifications). |
+| <span class="ci-msg">El archivo adjunto ocuparía … MB; se pueden enviar como máximo 10 MB. Restrinja los filtros o el periodo.</span> | Restrinja los filtros o utilice *Exportar* y comparta el archivo de otra forma. |
+| <span class="ci-msg">La dirección de correo electrónico no es válida.</span> | Corrija la dirección. |
+
+## Eliminar {#delete}
+
+<Screenshot
+  name="logs/delete-dialog"
+  alt="El cuadro de diálogo Eliminar registros: archivos anteriores a un día o todo, el día, el campo para escribir DELETE y el botón Eliminar"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'before'},
+    {n: 3, region: 'confirm'},
+    {n: 4, region: 'delete'},
+  ]}
+/>
+
+<span class="ci-ui">Eliminar</span> elimina los archivos del registro de la pestaña actual: <span class="ci-ui">Los archivos de registro eliminados no se pueden
+restaurar. La eliminación se registra en el registro de auditoría.</span>
+
+1. <span class="ci-ui">Qué</span>: <span class="ci-ui">Archivos anteriores a un día</span> o <span class="ci-ui">Todo</span>.
+2. <span class="ci-ui">Eliminar los archivos de los días anteriores a</span>: el primer día que se conservará (se propone: hace 30 días).
+3. <span class="ci-ui">Escriba DELETE para confirmar</span>: el botón permanece desactivado hasta que se escriba `DELETE` exactamente.
+4. <span class="ci-ui">Eliminar</span> solicita una segunda confirmación (<span class="ci-ui">¿Eliminar realmente todos los archivos de registro de los días anteriores a …?</span>
+   o <span class="ci-ui">¿Eliminar realmente todos los archivos de este registro?</span>) y después informa: <span class="ci-msg">… archivos con … entradas
+   eliminados.</span>
+
+Para el registro de seguridad, el cuadro de diálogo es <span class="ci-ui">Eliminar registros de seguridad</span>: <span class="ci-ui">Los registros de seguridad eliminados no se pueden
+restaurar. La eliminación se registra en el registro de auditoría con el periodo, el número de entradas y el hash de la última entrada
+eliminada.</span> Esa entrada de auditoría también es la primera entrada del nuevo registro de seguridad, por lo que la cadena vuelve a empezar desde un punto registrado. La
+eliminación de registros nunca afecta al registro de auditoría de la base de datos.
+
+No se elimina nada automáticamente a menos que un administrador active la retención o *Eliminar los archivos más antiguos* en
+[Observabilidad](./observability#local-log-store), lo que requiere su propia segunda confirmación.
+
+## Verificar el registro de seguridad {#verify-integrity}
+
+<Screenshot
+  name="logs/security"
+  alt="La pestaña Registro de seguridad: entradas de auditoría, el botón Verificar integridad y el resultado que indica que el registro está intacto"
+  marks={[
+    {n: 1, region: 'tab'},
+    {n: 2, region: 'verify'},
+    {n: 3, region: 'result'},
+  ]}
+/>
+
+1. La pestaña <span class="ci-ui">Registro de seguridad</span>.
+2. <span class="ci-ui">Verificar integridad</span> vuelve a calcular el hash de cada línea y lo compara con la cadena.
+3. El resultado: <span class="ci-msg">El registro de seguridad está intacto: … entradas comprobadas.</span> o <span class="ci-msg">El registro de seguridad se ha
+   modificado: … entradas no coinciden (…).</span>, con el archivo y la línea de las primeras rupturas.
+
+Una ruptura significa que se ha editado, quitado o reordenado una línea fuera de ContextIndex (o que se ha dañado un archivo). Conserve una copia de los archivos
+(*Archivos en ZIP*) antes de hacer cualquier otra cosa y compare las entradas próximas a la ruptura con el [registro de auditoría](./security-and-audit).
+
+## El almacén de registros en disco {#the-log-store-on-disk}
+
+| | |
+|---|---|
+| Carpeta | `<data directory>/logs/` de forma predeterminada, o la carpeta configurada en [Observabilidad](./observability#local-log-store) (local, unidad asignada o recurso compartido UNC). El registro de seguridad está en su subcarpeta `security/`. |
+| Archivos | `contextindex-yyyyMMdd-NNN.jsonl` (aplicación) y `security/security-yyyyMMdd-NNN.jsonl`; cada archivo contiene entradas de un día UTC. |
+| Rotación | A medianoche (UTC) y al alcanzar el valor de *Rotar al alcanzar* (32 MB de forma predeterminada); los archivos cerrados se comprimen en `.jsonl.gz`. |
+| Formato | JSON Lines, un objeto por entrada: `ts` (UTC), `level`, `category`, `message`, `exception`, `eventId`, `eventName`, `traceId`, `spanId`, `requestId`, `userId` (o `anonymous`), `projectId`, `channel` (ui, api, mcp, oauth, background) y otros valores del ámbito en `scope`; en el registro de seguridad, también `prev` y `hash`. |
+| Ocultación de datos sensibles | Se ocultan los datos sensibles de mensajes, excepciones y valores (claves de API, credenciales bearer y basic, contraseñas en cadenas de conexión, parámetros de consulta que parecen tokens); los secretos no llegan a registrarse. |
+| Escritura | Mediante una cola de capacidad limitada en un único hilo en segundo plano: el registro nunca espera al disco. |
+| Límites | Se conservan **para siempre** de forma predeterminada, sin límite de tamaño: solo rotación y compresión. La retención, el límite de tamaño y la acción al alcanzarlo se configuran por registro en [Observabilidad](./observability#local-log-store); al alcanzar un límite, la acción predeterminada es dejar de almacenar y emitir una advertencia. |
+| Problemas | Si no se puede escribir en una carpeta, se utiliza la carpeta predeterminada y se emite una advertencia (se vuelve a intentar cada minuto); si el almacén está lleno o queda poco espacio en disco, aparecen advertencias en la campana de notificaciones. |
+
+Incluya la carpeta de registros en sus copias de seguridad cuando deba conservar los registros; [El directorio de datos](./data-directory) la incluye en su lista.
+
+## Investigar un incidente {#investigating-an-incident}
+
+1. Abra **Registros**, elija el periodo del incidente y <span class="ci-ui">Advertencia</span> como nivel.
+2. Abra un error: se muestran la excepción, el id de traza de la solicitud, el usuario y el proyecto. <span class="ci-ui">Mostrar entradas
+   relacionadas</span> enumera lo que registró esa solicitud antes del error.
+3. En el **Registro de seguridad**, filtre por usuario o texto (`login.failed`) para ver los inicios de sesión, los bloqueos y los cambios administrativos;
+   <span class="ci-ui">Verificar integridad</span> confirma que el registro no se ha modificado.
+4. Exporte las entradas (CSV para una hoja de cálculo, JSON Lines para herramientas) o envíelas por correo electrónico a la persona que investiga.
+5. Si ha exportado las trazas ([Observabilidad](./observability)), busque el mismo id de traza en Tempo o Grafana Cloud para consultar los tiempos de cada
+   paso.
+
+## Almacén local de registros o Grafana Loki {#local-log-store-or-grafana-loki}
+
+| | Almacén local de registros | Grafana Loki |
+|---|---|---|
+| Configuración inicial | Integrada, activada de forma predeterminada | Un servidor Loki o Grafana Cloud, y *Enviar registros* en [Observabilidad](./observability#logs-to-opentelemetry) |
+| Funciona sin conexión, sin otros servidores | Sí | No |
+| Búsqueda | Por instancia, búsqueda con lectura progresiva y filtros | LogQL entre instancias, índices de etiquetas, rapidez con grandes volúmenes |
+| Retención y almacenamiento | Archivos en una carpeta o recurso compartido, rotación, compresión, límites opcionales | Retención de Loki, almacenamiento de objetos (S3, MinIO) |
+| Registro de seguridad con cadena de hashes, eliminación con confirmación escrita, exportación por correo electrónico | Sí | Sin integración incorporada |
+| Correlación | Filtro de id de traza | Enlaces de id de traza a Tempo, paneles y alertas |
+
+Ambos pueden funcionar juntos: el almacén local para investigaciones en el propio servidor (e instalaciones aisladas de la red), y Loki para la búsqueda centralizada,
+las alertas y la correlación con métricas y trazas de varias instancias.
+
+## Auditoría {#audit}
+
+Cada exportación, descarga, envío por correo electrónico y eliminación se anota en el [registro de auditoría](./security-and-audit) con el usuario, el canal y los filtros
+(se indican los nombres de los filtros de texto, sin repetir su contenido):
+
+| Acción | Registros |
+|---|---|
+| `logs.exported` | Entradas exportadas como JSON Lines o CSV. |
+| `logs.downloaded` | Archivos completos de un intervalo de días descargados como ZIP. |
+| `logs.emailed` | Entradas o archivos enviados por correo electrónico: destinatario, tamaño, filtros; un envío rechazado con el motivo. |
+| `logs.deleted` | Archivos del registro de la aplicación eliminados: periodo, archivos, entradas. |
+| `logs.security-deleted` | Archivos del registro de seguridad eliminados: periodo, archivos, entradas y el hash de la última entrada eliminada. |
+
+Las eliminaciones también se notifican a los administradores, como otros cambios administrativos. La API HTTP se encuentra en `/api/v1/admin/logs` (búsqueda, `newer`,
+`status`, `folder-check`, `export`, `files`, `email`, `delete`, `security/verify`): consulte la [referencia de la API](../http-api/reference/logs).
+
+## Páginas relacionadas {#related-pages}
+
+- [Observabilidad](./observability): la configuración del almacén de registros y la exportación a backends de OpenTelemetry.
+- [Seguridad y auditoría](./security-and-audit): el registro de auditoría de la base de datos.
+- [Diagnóstico](./diagnostics) y el [paquete de diagnóstico](./monitoring#the-diagnostics-package) para soporte.
+- [El directorio de datos](./data-directory).

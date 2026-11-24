@@ -1,0 +1,227 @@
+---
+title: "Clientes OAuth"
+description: "Registre los clientes MCP, los agentes de CLI y las extensiones de IDE que pueden iniciar sesiones de usuario con OAuth y obtener acceso de solo lectura: todos los campos, las reglas de las URI de redirección, el registro dinámico, la página de consentimiento y los mensajes."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Clientes OAuth** muestra las aplicaciones (clientes MCP, agentes de CLI, extensiones de IDE) que pueden iniciar sesión en ContextIndex en nombre de un usuario y actuar
+en su nombre con un token de **solo lectura**, sin que el usuario tenga que copiar una clave de API. ContextIndex dispone de su propio servidor de autorización OAuth 2.1
+para ello: el cliente abre el navegador, el usuario inicia sesión y permite el acceso, y el cliente recibe un token para el endpoint MCP y
+la API de lectura.
+
+Abra la página desde la barra lateral, en **Desarrolladores → Clientes OAuth** (dirección `/admin/oauth-clients`). Solo los administradores pueden verla; la
+página [Integraciones y MCP](../user-guide/integrations#your-credentials) incluye un enlace a ella para los administradores.
+
+<Screenshot
+  name="oauth-clients/page"
+  alt="La página Clientes OAuth: el formulario de registro, la información de conexión y los clientes registrados"
+  marks={[
+    {n: 1, region: 'form'},
+    {n: 2, region: 'connection'},
+    {n: 3, region: 'clients'},
+  ]}
+/>
+
+1. <span class="ci-ui">Registrar cliente</span> (o <span class="ci-ui">Editar cliente</span>): el formulario. Consulte
+   [Registrar un cliente](#registering-a-client).
+2. <span class="ci-ui">Conexión de clientes MCP</span>: las direcciones que necesita un cliente. Consulte [Conexión de clientes MCP](#connecting-mcp-clients).
+3. <span class="ci-ui">Clientes registrados</span>: todos los clientes, con sus URI de redirección. Consulte [Clientes registrados](#registered-clients).
+
+El subtítulo indica <span class="ci-ui">Aplicaciones (clientes MCP, agentes de CLI, extensiones de IDE) que pueden solicitar acceso de solo lectura en
+nombre de los usuarios.</span>
+
+:::info[¿Clave de API u OAuth?]
+
+Ambos proporcionan el mismo acceso de solo lectura. El usuario crea una **Clave de API** y la pega en el cliente; funciona con cualquier cliente. **OAuth**
+requiere un cliente compatible (muchos clientes MCP lo son): el usuario inicia sesión a través del navegador, no se copia nada y el acceso finaliza
+cuando el usuario cambia la contraseña o un administrador quita el cliente. Consulte [Acceso a la API](../user-guide/api-access).
+
+:::
+
+## Registrar un cliente {#registering-a-client}
+
+<Screenshot
+  name="oauth-clients/form"
+  alt="El formulario Registrar cliente: nombre para mostrar, ID de cliente, URI de redirección y Guardar"
+  marks={[
+    {n: 1, region: 'display-name'},
+    {n: 2, region: 'client-id'},
+    {n: 3, region: 'redirect-uris'},
+    {n: 4, region: 'save'},
+  ]}
+/>
+
+| # | Campo | Valores | Efecto |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Nombre para mostrar</span> | Obligatorio, 1–100 caracteres | Lo que ven los usuarios en la página de consentimiento (<span class="ci-ui">… solicita acceso a ContextIndex como …</span>). |
+| 2 | <span class="ci-ui">ID de cliente</span> | <span class="ci-ui">Opcional. Se genera si se deja vacío.</span> 3–100 caracteres: letras, dígitos, `.`, `_`, `:`, `-` | El identificador que envía el cliente (`client_id`). Los identificadores generados tienen el formato `mcp-` seguido de 20 caracteres hexadecimales. No se puede modificar tras guardar (el campo se deshabilita al editar). |
+| 3 | <span class="ci-ui">URI de redirección</span> | Obligatorio, una por línea, como máximo 10 | Donde el cliente recibe el resultado del inicio de sesión. <span class="ci-ui">Uno por línea. HTTPS, HTTP de bucle invertido (p. ej., http://127.0.0.1/callback — sin puerto se acepta cualquier puerto) o un esquema de dominio inverso.</span> |
+| 4 | <span class="ci-ui">Guardar</span> | | Se habilita cuando se introducen un nombre y una URI de redirección. Se confirma con <span class="ci-ui">Cliente … guardado.</span> Al editar, <span class="ci-ui">Cancelar</span> vacía el formulario. |
+
+**URI de redirección permitidas:**
+
+| Tipo | Ejemplo | Nota |
+|---|---|---|
+| HTTPS | `https://vscode.dev/redirect` | Cualquier host. |
+| HTTP de bucle invertido | `http://127.0.0.1:33418/callback`, `http://[::1]/callback`, `http://localhost/callback` | Sin puerto, se acepta cualquier puerto (las aplicaciones nativas eligen un puerto libre al iniciar sesión, RFC 8252). |
+| Esquema de uso privado | `com.example.app:/callback` | El esquema debe ser un nombre de dominio inverso (contiene un punto); se rechazan `javascript`, `data`, `file` y `vbscript`. |
+
+Todas las URI deben ser absolutas, sin fragmento (`#…`) ni información de usuario (`user@`).
+
+Todos los clientes registrados aquí tienen las mismas características fijas: un cliente **público** (sin secreto de cliente), inicio de sesión mediante el flujo de **código de autorización** y
+**PKCE** (solo S256), **tokens de actualización** y los ámbitos `contextindex.read` (leer el conocimiento de los proyectos del usuario) y `profile`.
+Siempre se solicita el consentimiento del usuario. La creación, modificación y eliminación de un cliente se registra en el
+[registro de auditoría](./security-and-audit) (`oauth.client-created`, `oauth.client-updated`, `oauth.client-deleted`).
+
+## Conexión de clientes MCP {#connecting-mcp-clients}
+
+<Screenshot
+  name="oauth-clients/connection"
+  alt="Conexión de clientes MCP: el endpoint MCP, los metadatos del servidor de autorización y el estado del registro dinámico"
+  marks={[
+    {n: 1, region: 'mcp-url'},
+    {n: 2, region: 'metadata'},
+    {n: 3, region: 'dcr'},
+  ]}
+/>
+
+<span class="ci-ui">Los clientes descubren el servidor de autorización a partir del endpoint MCP e inician sesión con PKCE. Los tokens son de solo lectura.</span>
+
+1. <span class="ci-ui">Endpoint MCP</span>: `<base URL>/mcp`. Es todo lo que necesitan la mayoría de los clientes: descubren el resto por sí mismos.
+2. <span class="ci-ui">Metadatos del servidor de autorización</span>: `<base URL>/.well-known/oauth-authorization-server`, para los clientes que se
+   configuran manualmente.
+3. El estado del **registro dinámico de clientes**: <span class="ci-ui">El registro dinámico de clientes está deshabilitado; registre los clientes
+   aquí.</span> (predeterminado) o, cuando la configuración lo permite, <span class="ci-ui">El registro dinámico de clientes está habilitado (solo URI de redirección de bucle invertido/HTTPS).</span> (como advertencia).
+
+La URL base es `ContextIndex:PublicBaseUrl` si se ha establecido; de lo contrario, es la dirección con la que se abrió la página.
+
+### Registro dinámico de clientes {#dynamic-client-registration}
+
+Si `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` está establecido en `true`, un cliente MCP puede registrarse por sí mismo en `/connect/register`
+(RFC 7591) sin intervención de un administrador. Estos clientes:
+
+- solo pueden usar URI de redirección HTTPS o HTTP de bucle invertido (sin esquemas de uso privado), y solo se aceptan clientes públicos sin secreto;
+- aparecen en la lista con la etiqueta <span class="ci-ui">dinámico</span> (siguen apareciendo cuando se vuelve a desactivar el registro); el registro de auditoría incluye
+  `oauth.client-registered` con el actor `anonymous`;
+- siempre muestran la página de consentimiento, con una advertencia (véase más abajo), y nunca se recuerda que se les ha permitido el acceso.
+
+Mantenerlo desactivado es la opción más segura: cualquiera que pueda acceder al servidor podría registrar un cliente e intentar engañar a un usuario para que le permita el acceso.
+
+## Clientes registrados {#registered-clients}
+
+<Screenshot
+  name="oauth-clients/list"
+  alt="Los clientes registrados con el nombre para mostrar, la etiqueta dinámico, el ID de cliente, las URI de redirección y los botones de editar y eliminar"
+  marks={[
+    {n: 1, region: 'dynamic'},
+    {n: 2, region: 'client-id'},
+    {n: 3, region: 'redirect-uris'},
+    {n: 4, region: 'actions'},
+  ]}
+/>
+
+Las columnas son <span class="ci-ui">Nombre para mostrar</span>, <span class="ci-ui">ID de cliente</span>, <span class="ci-ui">URI de redirección</span>
+y <span class="ci-ui">Creado</span>, ordenadas por nombre para mostrar.
+
+1. <span class="ci-ui">dinámico</span>: el cliente se ha registrado por sí mismo.
+2. <span class="ci-ui">ID de cliente</span>.
+3. <span class="ci-ui">URI de redirección</span>, una por línea.
+4. **Editar** (lápiz) carga el cliente en el formulario: se pueden modificar el nombre para mostrar y las URI de redirección. **Eliminar** (papelera) pregunta
+   <span class="ci-ui">¿Eliminar …? Sus consentimientos y tokens se revocan inmediatamente.</span> y se confirma con <span class="ci-ui">Cliente …
+   eliminado.</span> Las sesiones de todos los usuarios iniciadas a través de este cliente finalizan de inmediato.
+
+Si no hay clientes: <span class="ci-ui">No hay clientes OAuth registrados.</span>
+
+## Lo que ve el usuario: la página de consentimiento {#the-consent-page}
+
+Cuando un cliente inicia el proceso de inicio de sesión, el usuario inicia sesión en ContextIndex (si es necesario) y ve **Autorizar aplicación**
+(`/account/consent`):
+
+<Screenshot
+  name="oauth-clients/consent"
+  alt="La página de consentimiento: el cliente y la dirección de retorno, los ámbitos solicitados, la nota de solo lectura y Denegar / Permitir acceso de solo lectura"
+  marks={[
+    {n: 1, region: 'client'},
+    {n: 2, region: 'scopes'},
+    {n: 3, region: 'read-only'},
+    {n: 4, region: 'decision'},
+  ]}
+/>
+
+Encima de las marcas: <span class="ci-ui">… solicita acceso a ContextIndex como ….</span> con el nombre para mostrar del cliente y el nombre de usuario.
+
+1. <span class="ci-ui">ID de cliente …; se le redirigirá a ….</span>: el identificador del cliente y el origen de la URI de redirección. Si no es la
+   aplicación que ha iniciado, deniegue el acceso.
+2. Los ámbitos, cada uno con su significado: `contextindex.read` <span class="ci-ui">buscar y leer el conocimiento de sus proyectos</span>, `openid`
+   <span class="ci-ui">confirmar su identidad</span>, `profile` <span class="ci-ui">su nombre de usuario</span>, `offline_access`
+   <span class="ci-ui">permanecer conectado hasta que se revoque (tokens de actualización)</span>. `contextindex.read` siempre forma parte de la solicitud.
+3. <span class="ci-ui">El acceso es de solo lectura: la aplicación puede buscar y leer los proyectos a los que usted tiene acceso, pero nunca puede modificar datos ni
+   administrar ContextIndex. El acceso finaliza cuando cambia su contraseña o un administrador quita la aplicación.</span>
+4. <span class="ci-ui">Denegar</span> o <span class="ci-ui">Permitir acceso de solo lectura</span>.
+
+Un cliente que se ha registrado por sí mismo recibe una advertencia adicional:
+
+<Screenshot
+  name="oauth-clients/consent-dynamic"
+  alt="La página de consentimiento de un cliente que se ha registrado por sí mismo, con la advertencia de que ningún administrador lo ha revisado"
+  marks={[{n: 1, region: 'warning'}]}
+/>
+
+1. <span class="ci-ui">Esta aplicación se ha registrado por sí misma y no ha sido revisada por un administrador. Continúe solo si ha iniciado
+   usted este proceso de inicio de sesión.</span>
+
+Para los clientes registrados por un administrador, ContextIndex recuerda la decisión: en un inicio de sesión posterior con los mismos ámbitos no vuelve a preguntar.
+Si el cliente es desconocido o la URI de redirección no está registrada, se muestra <span class="ci-msg">Esta solicitud de autorización no es válida o la
+aplicación no está registrada.</span> La denegación se registra en el registro de auditoría (`oauth.consent-denied`).
+
+## Tokens {#tokens}
+
+| Token | Duración | Configuración |
+|---|---|---|
+| Token de acceso | 60 minutos (de 5 minutos a 24 horas) | `ContextIndex:OAuth:AccessTokenLifetimeMinutes` |
+| Token de actualización | 14 días (de 1 a 365 días) | `ContextIndex:OAuth:RefreshTokenLifetimeDays` |
+| Código de autorización | 2 minutos | fija |
+
+Los tokens son de solo lectura, como las claves de API. Dejan de funcionar cuando el usuario cambia la contraseña, se deshabilita su cuenta o se le asigna otro rol, y cuando
+se elimina el cliente. Las claves de firma y cifrado se generan una sola vez y se almacenan cifradas en el directorio de datos
+(`keys/oauth-*.key`), salvo que se configuren certificados (`ContextIndex:OAuth:SigningCertificatePath`,
+`ContextIndex:OAuth:EncryptionCertificatePath`).
+
+## Cuando la página no está disponible {#when-not-available}
+
+| Lo que ve | Causa | Solución |
+|---|---|---|
+| <span class="ci-ui">OAuth está deshabilitado</span>: <span class="ci-ui">El servidor de autorización OAuth está deshabilitado (ContextIndex:OAuth:Enabled=false).</span> | La configuración ha desactivado el servidor OAuth. En ese caso, los clientes MCP solo usan claves de API. | Establezca `ContextIndex:OAuth:Enabled` en `true` y reinicie. |
+| Los clientes reciben un error de `/connect/…` en un servidor central: <span class="ci-msg">El servidor de autorización OAuth no está disponible: en modo central, su emisor y su recurso no deben obtenerse del encabezado Host de la solicitud. Configure ContextIndex:PublicBaseUrl (o AllowedHosts de forma explícita) y reinicie el servidor.</span> | Modo central sin una URL base pública. | Establezca `ContextIndex:PublicBaseUrl` (por ejemplo, `https://contextindex.example.org`) y reinicie. |
+| El inicio de sesión falla a través de HTTP sin cifrar desde otro equipo. | Los endpoints OAuth requieren HTTPS, excepto desde el mismo equipo (bucle invertido). | Use HTTPS o, si está detrás de un proxy que termina TLS, establezca `ContextIndex:AllowInsecureHttp`. |
+
+## Mensajes y soluciones {#messages-and-solutions}
+
+| Mensaje | Causa | Solución |
+|---|---|---|
+| <span class="ci-msg">Se requiere un nombre para mostrar de 1-100 caracteres.</span> | El nombre está vacío o es demasiado largo. | Introduzca un nombre más corto. |
+| <span class="ci-msg">El ID de cliente debe tener 3-100 caracteres (letras, dígitos, «.», «_», «:», «-»).</span> | Contiene otro carácter o es demasiado corto. | Corrija el identificador o déjelo vacío. |
+| <span class="ci-msg">Ya existe un cliente OAuth con el ID «…».</span> | El identificador ya está en uso. | Elija otro identificador o edite el cliente existente. |
+| <span class="ci-msg">Se requiere al menos una URI de redirección.</span> | El campo está vacío. | Introduzca la URI de redirección indicada en la documentación del cliente. |
+| <span class="ci-msg">Se permiten como máximo 10 URI de redirección.</span> | Hay más de 10 líneas. | Quite las URI que no se utilicen. |
+| <span class="ci-msg">«…» no es una URI absoluta.</span> | Es una ruta relativa o contiene un error de escritura. | Escriba la URI completa con el esquema y el host. |
+| <span class="ci-msg">«…» no debe contener un fragmento ni información de usuario.</span> | La URI contiene `#…` o `user@`. | Quítelos. |
+| <span class="ci-msg">«…» no está permitida: use https, http://127.0.0.1, http://[::1] o http://localhost, o un esquema de uso privado de dominio inverso.</span> | HTTP sin cifrar a otro host o un esquema no compatible. | Use HTTPS o una dirección de bucle invertido. |
+| <span class="ci-msg">No se ha encontrado el cliente OAuth.</span> | El cliente se ha eliminado entretanto. | Recargue la página. |
+
+## Casos de uso {#use-cases}
+
+- **VS Code para todo el equipo.** Registre *VS Code (MCP)* con el identificador de cliente `vscode-mcp` y su URI de redirección de bucle invertido; cada desarrollador
+  inicia sesión con su propia cuenta y nadie tiene que gestionar una clave.
+- **Un cliente solicita su identificador de cliente.** Regístrelo sin identificador de cliente, copie de la lista el identificador `mcp-…` generado e introdúzcalo en el
+  cliente.
+- **Se ha perdido un portátil.** Elimine el cliente (todos sus tokens dejan de funcionar) o pida al usuario que cambie la contraseña (los tokens de ese usuario dejan de funcionar).
+
+## Páginas relacionadas {#related-pages}
+
+- [Integraciones y MCP](../user-guide/integrations) y [MCP remoto a través de HTTP](../mcp/remote-mcp), cuya sección *Clientes registrados* explica las
+  reglas de los campos del cliente desde la perspectiva del cliente.
+- [Acceso a la API](../user-guide/api-access): claves de API.
+- [Seguridad y auditoría](./security-and-audit): el registro de auditoría.
+- [Referencia de configuración](./configuration-reference): `ContextIndex:OAuth:*`, `ContextIndex:RemoteMcp:*`, `ContextIndex:PublicBaseUrl`.

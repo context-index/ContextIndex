@@ -1,0 +1,149 @@
+---
+title: "Inicio de sesión único (OpenID Connect)"
+description: "Inicie sesión con el proveedor de identidad de la empresa: las claves de configuración, el URI de redirección, la asignación de grupos a roles, las cuentas automáticas, la duración de las sesiones y qué hacer cuando falla el inicio de sesión."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex permite que los usuarios inicien sesión con un proveedor de identidad externo **OpenID Connect** (Microsoft Entra ID, Keycloak, Okta, Auth0,
+Google Workspace, Authentik, ADFS y otros). Las cuentas locales siguen funcionando junto con este método. El inicio de sesión único se configura en
+`appsettings.json` o mediante variables de entorno, no en la interfaz, y surte efecto tras reiniciar. Resulta especialmente útil en el
+[modo Central](./deployment-modes).
+
+<Screenshot
+  name="sso/login"
+  alt="La página de inicio de sesión con el formulario de inicio de sesión local y el botón de inicio de sesión de la empresa debajo"
+  marks={[
+    {n: 1, region: 'local'},
+    {n: 2, region: 'external'},
+  ]}
+/>
+
+1. El formulario de inicio de sesión local (<span class="ci-ui">Nombre de usuario</span>, <span class="ci-ui">Contraseña</span>, <span class="ci-ui">Iniciar sesión</span>):
+   para cuentas locales, también cuando el inicio de sesión único está activado.
+2. El botón del proveedor de identidad, con el texto de `ContextIndex:Oidc:DisplayName` (valor predeterminado: `Company sign-in`). Solo se muestra
+   cuando el inicio de sesión único está habilitado.
+
+## Configure el proveedor de identidad {#configure-the-identity-provider}
+
+Registre ContextIndex en el proveedor de identidad como una **aplicación web** (cliente confidencial) con el flujo de código de autorización:
+
+| Ajuste en el proveedor | Valor |
+|---|---|
+| URI de redirección (callback) | `https://<your server>/signin-oidc`, por ejemplo `https://contextindex.example.org/signin-oidc` |
+| Tipo de concesión | Código de autorización (ContextIndex utiliza PKCE) |
+| Ámbitos | `openid`, `profile`, `email` (y los que necesite su proveedor para los grupos) |
+| Declaraciones | `sub`, `name`, `preferred_username`, `email` y la declaración de grupos si asigna grupos |
+
+Anote la **URL del emisor** (autoridad), el **identificador de cliente** y el **secreto de cliente**.
+
+## Configure ContextIndex {#configure-contextindex}
+
+```json title="appsettings.json"
+{
+  "ContextIndex": {
+    "DeploymentMode": "Central",
+    "PublicBaseUrl": "https://contextindex.example.org",
+    "Oidc": {
+      "Enabled": true,
+      "DisplayName": "Sign in with Contoso",
+      "Authority": "https://login.example.org/realms/team",
+      "ClientId": "contextindex",
+      "ClientSecret": "<from the identity provider>",
+      "GroupsClaim": "groups",
+      "AdministratorGroups": [ "contextindex-admins" ],
+      "MaintainerGroups": [ "contextindex-maintainers" ]
+    }
+  }
+}
+```
+
+Mantenga el secreto de cliente fuera de los archivos compartidos: configúrelo mediante la variable de entorno `ContextIndex__Oidc__ClientSecret` o en su
+almacén de secretos.
+
+| Clave | Predeterminado | Efecto |
+|---|---|---|
+| `ContextIndex:Oidc:Enabled` | `false` | Activa el inicio de sesión único. |
+| `ContextIndex:Oidc:DisplayName` | `Company sign-in` | El texto del botón de la página de inicio de sesión. |
+| `ContextIndex:Oidc:Authority` | – | La URL del emisor del proveedor. Sus metadatos (`/.well-known/openid-configuration`) deben ser accesibles mediante HTTPS. Es obligatoria cuando está habilitado. |
+| `ContextIndex:Oidc:ClientId` | – | El identificador de cliente. Es obligatorio cuando está habilitado. |
+| `ContextIndex:Oidc:ClientSecret` | – | El secreto de cliente. |
+| `ContextIndex:Oidc:Scopes` | `openid`, `profile`, `email` | Los ámbitos solicitados. Sustituya la lista completa (por ejemplo, para añadir `groups`). |
+| `ContextIndex:Oidc:GroupsClaim` | `groups` | La declaración que enumera los grupos del usuario (del token de ID o del endpoint userinfo). |
+| `ContextIndex:Oidc:AdministratorGroups` | vacío | Los miembros de cualquiera de estos grupos pasan a ser administradores. |
+| `ContextIndex:Oidc:MaintainerGroups` | vacío | Los miembros de cualquiera de estos grupos pasan a ser mantenedores. |
+| `ContextIndex:Oidc:AutoProvisionUsers` | `true` | Crea una cuenta cuando un usuario desconocido inicia sesión por primera vez. `false`: solo pueden iniciar sesión los usuarios que ya tengan una cuenta vinculada. |
+| `ContextIndex:Oidc:MaxSessionLifetime` | `1.00:00:00` (24 horas) | Duración absoluta de una sesión iniciada mediante inicio de sesión único (formato `d.hh:mm:ss`). Una vez transcurrida, el usuario vuelve a iniciar sesión en el proveedor. Cero o menos: se utiliza el valor predeterminado. |
+
+Con `Enabled` activado pero sin `Authority` o `ClientId`, el servidor no se inicia:
+<span class="ci-msg">ContextIndex:Oidc requiere Authority y ClientId cuando está habilitado.</span>
+
+El formulario de inicio de sesión de la página solo puede enviar solicitudes POST a ContextIndex y a la autoridad configurada (Content-Security-Policy `form-action`).
+
+## Qué ocurre al iniciar sesión {#what-happens-at-a-sign-in}
+
+1. El botón abre `/account/external`, que dirige el navegador al proveedor de identidad.
+2. Tras iniciar sesión allí, el proveedor vuelve a `/signin-oidc`. ContextIndex lee las declaraciones (también del endpoint userinfo).
+3. La cuenta se busca por **emisor y sujeto** (`sub`): el mismo sujeto en otro proveedor corresponde a otra persona.
+4. Se crea una cuenta para un usuario desconocido cuando `AutoProvisionUsers` está activado. Su nombre de usuario se compone de `ext-`, 8 caracteres hexadecimales aleatorios, `-` y
+   las primeras 32 letras y dígitos de `preferred_username` (o de `email`, o del sujeto), por ejemplo `ext-3f9c0b6e-jdoe`; el nombre para mostrar procede de `name` y la dirección de correo electrónico,
+   de `email`.
+5. El **rol se establece en cada inicio de sesión** a partir de los grupos: un grupo de `AdministratorGroups` → Administrador; en su defecto, un grupo de
+   `MaintainerGroups` → Mantenedor; en cualquier otro caso, Lector. Los nombres de grupo se comparan sin distinguir entre mayúsculas y minúsculas.
+6. Los grupos del usuario se conservan en la sesión, por lo que se aplican las [concesiones de grupo](./users-and-access#project-permissions). El rol las limita:
+   una concesión de Administrar a un grupo solo permite administrar a los miembros con el rol Mantenedor (o Administrador); los miembros con el rol Lector pueden leer
+   ([El rol limita cada concesión](./users-and-access#the-role-caps-every-grant)). Para permitir que alguien administre, añádalo a un grupo de
+   `MaintainerGroups`.
+
+:::warning[El proveedor decide el rol]
+
+Un rol que cambie en [Usuarios y acceso](./users-and-access) para una cuenta de inicio de sesión único se sustituirá en el siguiente inicio de sesión. Cambie
+la pertenencia a grupos en el proveedor. Para impedir el acceso de alguien, deshabilite su cuenta en ContextIndex (se rechazará el acceso aunque el
+proveedor permita al usuario iniciar sesión) o elimínelo del proveedor.
+
+:::
+
+Las cuentas de inicio de sesión único llevan la etiqueta <span class="ci-ui">externa</span> en Usuarios y acceso y no tienen contraseña ni
+botón <span class="ci-ui">Restablecer contraseña</span>.
+
+## Sesiones {#sessions}
+
+| Sesión | Duración |
+|---|---|
+| Cuenta local | 8 horas, con renovación mientras utiliza la interfaz. |
+| Inicio de sesión único | La misma, pero como máximo `MaxSessionLifetime` (24 horas de forma predeterminada) desde el inicio de sesión en el proveedor. Después, el usuario vuelve a iniciar sesión, de modo que surten efecto las pertenencias a grupos eliminadas y las cuentas deshabilitadas en el proveedor. |
+
+Cada sesión se vuelve a comprobar cada minuto (`ContextIndex:Security:SessionRevalidationInterval`, valor predeterminado: `00:01:00`): los usuarios
+deshabilitados, los cambios de rol y los restablecimientos de contraseña ponen fin a las sesiones abiertas.
+
+## Mensajes y soluciones {#messages-and-solutions}
+
+Cualquier fallo lleva a la página de inicio de sesión con el mensaje <span class="ci-msg">El inicio de sesión externo ha fallado o no está permitido.</span> El
+[registro de auditoría](./security-and-audit) indica el motivo:
+
+| Acción de auditoría | Causa | Solución |
+|---|---|---|
+| `login.external-failed` (con el error en *Detalles*) | No se puede acceder al proveedor, el URI de redirección no está registrado, el estado o el nonce no son válidos (por ejemplo, el inicio de sesión ha tardado demasiado o las cookies están bloqueadas) o se ha rechazado el token. | Compruebe el URI de redirección, la autoridad y el secreto de cliente; consulte el registro del servidor. |
+| `login.external-denied` | El proveedor ha respondido `access_denied`: el usuario ha cancelado o no está asignado a la aplicación. | Asigne el usuario a la aplicación en el proveedor. |
+| `login.external-rejected` — `auto-provisioning disabled` | Un usuario desconocido y `AutoProvisionUsers=false`. | Active las cuentas automáticas o vincule primero la cuenta. |
+| `login.external-rejected` — `user disabled` | La cuenta está deshabilitada en ContextIndex. | Habilítela en Usuarios y acceso. |
+| `login.external-succeeded` | Un inicio de sesión correcto. | |
+| `user.provisioned-external` | Se ha creado una cuenta en el primer inicio de sesión (*Detalles*: el rol). | |
+
+**Administración → Diagnóstico** muestra <span class="ci-ui">Inicio de sesión externo (OIDC)</span> con el texto del botón y la autoridad,
+lo que confirma qué ha leído el servidor de su configuración. Más ayuda: [Problemas de inicio de sesión](../troubleshooting/sign-in-problems).
+
+## Casos de uso {#use-cases}
+
+- **Cualquier persona con una cuenta de la empresa puede leer.** Deje `AutoProvisionUsers` activado y otorgue la concesión Lectura al grupo de todos los empleados (o a *Todos los proyectos*
+  para el rol Lector) en [Usuarios y acceso](./users-and-access#project-permissions).
+- **Administradores por grupo.** Incluya a los administradores de ContextIndex en un grupo del proveedor y añádalo a
+  `AdministratorGroups`. Mantenga un administrador local por si no se puede acceder al proveedor.
+- **Solo personas invitadas.** Establezca `AutoProvisionUsers=false`.
+
+## Páginas relacionadas {#related-pages}
+
+- [Usuarios y acceso](./users-and-access): roles y concesiones de grupo.
+- [Modo Local y Central](./deployment-modes).
+- [Clientes OAuth](./oauth-clients): inicio de sesión de clientes MCP remotos (un mecanismo diferente: en ese caso, ContextIndex es el servidor de autorización).
+- [Referencia de configuración](./configuration-reference).

@@ -1,0 +1,352 @@
+---
+title: "Usuarios y acceso"
+description: "Cuentas de usuario, los tres roles, los métodos de inicio de sesión y los códigos de recuperación de cada cuenta, los permisos de proyecto (concesiones) para usuarios, roles y grupos del proveedor de identidades, los restablecimientos de contraseña y todos los mensajes de la página."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Usuarios y acceso** es donde un administrador crea cuentas, les asigna un rol y decide qué proyectos pueden leer o administrar.
+Abra esta página en la barra lateral, en **Administración → Usuarios y acceso** (dirección `/admin/users`). Solo la ven los administradores; el título de la página
+es <span class="ci-ui">Usuarios y acceso</span>, con el subtítulo <span class="ci-ui">Cuentas, roles y permisos de
+proyecto.</span>
+
+<Screenshot
+  name="users/page"
+  alt="La página Usuarios y acceso: el botón Nuevo usuario, las cuentas de usuario y los permisos de proyecto"
+  marks={[
+    {n: 1, region: 'new-user'},
+    {n: 2, region: 'accounts'},
+    {n: 3, region: 'permissions'},
+  ]}
+/>
+
+1. <span class="ci-ui">Nuevo usuario</span>: crea una cuenta local ([más abajo](#create-a-user)).
+2. <span class="ci-ui">Cuentas de usuario</span>: todas las cuentas con su rol, estado y último inicio de sesión ([más abajo](#user-accounts)).
+3. <span class="ci-ui">Permisos de proyecto</span>: quién puede leer o administrar cada proyecto ([más abajo](#project-permissions)).
+
+### «El restablecimiento de contraseña por correo no está disponible» {#password-reset-by-e-mail-is-not-available}
+
+Cuando los usuarios no pueden restablecer por correo una contraseña olvidada, la página muestra un aviso encima de las cuentas:
+<span class="ci-ui">El restablecimiento de contraseña por correo no está disponible: el correo (SMTP) no está configurado, su última prueba falló o el restablecimiento está
+desactivado. Los usuarios pueden seguir usando códigos de recuperación.</span>, con el enlace <span class="ci-ui">Configuración de correo</span>. En ese caso, la página de inicio de sesión
+no tiene el enlace <span class="ci-ui">¿Ha olvidado su contraseña?</span>. Falta uno de estos requisitos:
+
+| Causa | Solución |
+|---|---|
+| El canal de correo está desactivado o no tiene un servidor SMTP o un remitente. | [Notificaciones → Correo electrónico](./notifications#e-mail-smtp): active <span class="ci-ui">Enviar correos</span>, introduzca el servidor y el remitente y guarde. |
+| <span class="ci-ui">Restablecimiento de contraseña por correo</span> está desactivado. | Actívelo en la misma sección. |
+| No se ha enviado ningún mensaje de prueba con la configuración actual, o desde entonces se ha cambiado algún ajuste o la contraseña SMTP. | <span class="ci-ui">Enviar correo de prueba</span>. |
+| La última prueba falló. | Corrija la configuración y repita la prueba. |
+| No se conoce ninguna dirección pública para el enlace (modo Central). | Establezca `ContextIndex:PublicBaseUrl` o la <span class="ci-ui">Dirección pública de ContextIndex</span> en Notificaciones → General. |
+
+Los códigos de recuperación, los restablecimientos realizados por administradores y la línea de comandos funcionan en cualquier caso ([Recuperación de contraseña](./password-recovery)).
+
+## Roles {#roles}
+
+Cada cuenta tiene exactamente un rol. El rol determina qué puede hacer un usuario; los [permisos de proyecto](#project-permissions) determinan en
+qué proyectos.
+
+| Rol | Texto de ayuda del formulario | Qué permite |
+|---|---|---|
+| <span class="ci-ui">Administrador</span> | <span class="ci-ui">Acceso completo, incluidos usuarios, configuración y todos los proyectos.</span> | Todos los proyectos (lectura y administración) sin necesidad de una concesión, y todas las páginas de administrador (Administración, IA y las páginas para administradores de Supervisión y Desarrolladores). |
+| <span class="ci-ui">Mantenedor</span> | <span class="ci-ui">Administra los proyectos con una concesión de administración; lee los proyectos concedidos.</span> | Lee los proyectos con una concesión de Lectura o Administrar; modifica los proyectos, las carpetas y la indexación de los proyectos con una concesión de Administrar. |
+| <span class="ci-ui">Lector</span> | <span class="ci-ui">Lee los proyectos concedidos y nunca administra ninguno: el rol limita cada concesión, también las concesiones de administración a sus grupos del proveedor de identidades.</span> | Lee (búsqueda, explorador, grafo, Chat de IA, API, MCP) los proyectos para los que tiene una concesión. Una concesión de Administrar, también si se otorga a un grupo, solo proporciona acceso de lectura a un lector. |
+
+:::info[Denegación por defecto]
+
+Un usuario que no sea administrador no ve **ningún proyecto** hasta que una concesión le da acceso: <span class="ci-ui">No hay permisos explícitos.
+Los administradores pueden acceder a todo; los demás usuarios necesitan una concesión.</span>
+
+Las claves de API y los tokens OAuth de los clientes MCP remotos son siempre de solo lectura, sea cual sea el rol de su propietario. Una clave de API limitada a
+determinados proyectos solo permite leer aquellos que su propietario aún puede leer. Consulte [Acceso a la API](../user-guide/api-access).
+
+:::
+
+## Cuentas de usuario {#user-accounts}
+
+<Screenshot
+  name="users/accounts"
+  alt="La tabla de cuentas de usuario con el distintivo usted, los roles, una cuenta deshabilitada, el último inicio de sesión y los botones de cada fila"
+  marks={[
+    {n: 1, region: 'you'},
+    {n: 2, region: 'role'},
+    {n: 3, region: 'disabled'},
+    {n: 4, region: 'last-sign-in'},
+    {n: 5, region: 'actions'},
+  ]}
+/>
+
+1. <span class="ci-ui">Nombre de usuario</span>, con la dirección de correo electrónico debajo. Su propia cuenta tiene el distintivo <span class="ci-ui">usted</span>.
+2. <span class="ci-ui">Rol</span>: Administrador (violeta, con un escudo), Mantenedor o Lector.
+3. <span class="ci-ui">Estado</span>: <span class="ci-ui">Activo</span>, <span class="ci-ui">Deshabilitado</span> o
+   <span class="ci-ui">Bloqueado</span>. Las cuentas creadas mediante [inicio de sesión único](./single-sign-on) también llevan el distintivo
+   <span class="ci-ui">externa</span>. Las cuentas locales pueden llevar un distintivo de códigos de recuperación: <span class="ci-ui">Códigos pendientes</span> (<span
+   class="ci-ui">El usuario guardará un nuevo juego de códigos de recuperación en el próximo inicio de sesión.</span>) o, si quedan dos códigos sin usar o menos,
+   <span class="ci-ui">… códigos restantes</span>.
+4. <span class="ci-ui">Último inicio de sesión</span> y <span class="ci-ui">Creado</span>.
+5. Los botones de cada fila: <span class="ci-ui">Desbloquear</span> (solo en una cuenta bloqueada), <span class="ci-ui">Editar</span>,
+   <span class="ci-ui">Restablecer contraseña</span>, <span class="ci-ui">Regenerar los códigos de recuperación</span> y <span class="ci-ui">Restablecer los métodos de inicio de
+   sesión</span> (solo para cuentas locales; el último, solo cuando la cuenta tiene algún método), y <span class="ci-ui">Eliminar</span> (no disponible para
+   su propia cuenta).
+
+La columna <span class="ci-ui">Métodos de inicio de sesión</span> (entre <span class="ci-ui">Estado</span> y <span class="ci-ui">Último inicio de
+sesión</span>) muestra qué tiene una cuenta local además de su contraseña: distintivos con el número de claves de acceso, aplicaciones de autenticación, direcciones para recibir
+códigos por correo y números para recibir SMS, o <span class="ci-ui">Solo contraseña</span>. Las cuentas de inicio de sesión único muestran <span class="ci-ui">En el
+proveedor de identidades</span>. Los métodos permitidos y obligatorios se configuran en [Métodos de inicio de sesión](./sign-in-methods).
+
+<Screenshot
+  name="users/sign-in-methods"
+  alt="Las cuentas de usuario con la columna Métodos de inicio de sesión, los distintivos de códigos de recuperación y los botones de fila Regenerar los códigos de recuperación y Restablecer los métodos de inicio de sesión"
+  marks={[
+    {n: 1, region: 'codes-badge'},
+    {n: 2, region: 'methods'},
+    {n: 3, region: 'password-only'},
+    {n: 4, region: 'regenerate'},
+    {n: 5, region: 'reset-methods'},
+  ]}
+/>
+
+1. Un distintivo de códigos de recuperación: <span class="ci-ui">Códigos pendientes</span> o <span class="ci-ui">… códigos restantes</span>.
+2. Los métodos de la cuenta, un distintivo por tipo con su cantidad (clave de acceso, aplicación de autenticación, código por correo, código por SMS).
+3. <span class="ci-ui">Solo contraseña</span>: sin segundo factor ni clave de acceso.
+4. <span class="ci-ui">Regenerar los códigos de recuperación</span> ([más abajo](#regenerate-recovery-codes)).
+5. <span class="ci-ui">Restablecer los métodos de inicio de sesión</span> ([más abajo](#reset-sign-in-methods)).
+
+Se puede ordenar por las columnas <span class="ci-ui">Nombre de usuario</span>, <span class="ci-ui">Nombre para mostrar</span>, <span class="ci-ui">Último inicio de sesión</span> y
+<span class="ci-ui">Creado</span>.
+
+| Estado | Significado | Qué hacer |
+|---|---|---|
+| <span class="ci-ui">Activo</span> | La cuenta puede iniciar sesión. | |
+| <span class="ci-ui">Deshabilitado</span> | Un administrador la ha deshabilitado. No puede iniciar sesión, sus claves de API dejan de funcionar y cualquier sesión abierta finaliza en la siguiente comprobación (en un plazo de un minuto). | <span class="ci-ui">Editar</span> → <span class="ci-ui">Habilitado</span>. |
+| <span class="ci-ui">Bloqueado</span> | 5 contraseñas incorrectas consecutivas; la cuenta se bloquea durante 15 minutos. En modo Local, los inicios de sesión desde el mismo equipo nunca bloquean una cuenta. | Espere 15 minutos o seleccione <span class="ci-ui">Desbloquear</span> ([más abajo](#unlock-an-account)). En el servidor, [`contextindex unlock <user>`](../cli/users) hace lo mismo (`contextindex reset-password` también desbloquea). Restablecer la contraseña en esta página también elimina el bloqueo y pone a cero el contador de inicios de sesión fallidos. |
+
+## Desbloquear una cuenta {#unlock-an-account}
+
+Una cuenta bloqueada tiene el botón <span class="ci-ui">Desbloquear</span> (un candado; para los lectores de pantalla, <span class="ci-ui">Desbloquear …</span>)
+en su fila. Solo lo ven los administradores. Elimina el bloqueo de inmediato y pone a cero el contador de inicios de sesión fallidos, **sin** cambiar la
+contraseña ni finalizar las sesiones del usuario, exactamente igual que [`contextindex unlock`](../cli/users). La confirmación es
+<span class="ci-ui">Se ha desbloqueado a … y puede volver a iniciar sesión.</span> y el estado cambia a <span class="ci-ui">Activo</span>. La acción
+se guarda en el registro de auditoría como `user.unlocked` y se notifica como un cambio administrativo (`security.admin_change`).
+
+## Crear un usuario {#create-a-user}
+
+<Screenshot
+  name="users/new-user"
+  alt="El cuadro de diálogo Nuevo usuario con el nombre de usuario, el nombre para mostrar, el correo electrónico, el rol, la contraseña y el botón Guardar"
+  marks={[
+    {n: 1, region: 'user-name'},
+    {n: 2, region: 'display-name'},
+    {n: 3, region: 'email'},
+    {n: 4, region: 'role'},
+    {n: 5, region: 'password'},
+    {n: 6, region: 'save'},
+  ]}
+/>
+
+| # | Campo | Reglas | Notas |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Nombre de usuario</span> | Obligatorio, como máximo 64 caracteres; letras, dígitos y `- . _ @ +`; único. | Se utiliza para iniciar sesión. No puede cambiarse después. |
+| 2 | <span class="ci-ui">Nombre para mostrar</span> | Opcional, como máximo 120 caracteres. | Se muestra en la interfaz y en el registro de auditoría. Si está vacío: el nombre de usuario. |
+| 3 | <span class="ci-ui">Correo electrónico</span> | Opcional, como máximo 256 caracteres. | Necesario para las notificaciones por correo. Varias cuentas pueden compartir una dirección. |
+| 4 | <span class="ci-ui">Rol</span> | Administrador, Mantenedor o Lector (por defecto: Lector). | El texto de ayuda bajo el campo explica el rol seleccionado. |
+| 5 | <span class="ci-ui">Contraseña</span> | <span class="ci-ui">Al menos 12 caracteres, con al menos 4 caracteres distintos.</span> | No hay otras reglas: se admiten frases de contraseña largas. |
+| 6 | <span class="ci-ui">Guardar</span> | Se habilita cuando se introducen un nombre de usuario y una contraseña. | Después, <span class="ci-ui">Usuario … creado.</span> |
+
+Un usuario nuevo no ve ningún proyecto hasta que usted añade un [permiso de proyecto](#project-permissions). En el primer inicio de sesión, el usuario guarda 10
+[códigos de recuperación](./password-recovery#recovery-codes) antes de hacer nada más y configura un segundo factor si [Métodos de inicio de
+sesión](./sign-in-methods) lo exige. A la dirección de correo electrónico también se envían los enlaces de restablecimiento de contraseña, los códigos de inicio de sesión y los enlaces de inicio de sesión.
+
+## Editar un usuario {#edit-a-user}
+
+<Screenshot
+  name="users/edit-user"
+  alt="El cuadro de diálogo Editar usuario de una cuenta deshabilitada: el nombre de usuario de solo lectura, el rol y el interruptor Habilitado"
+  marks={[
+    {n: 1, region: 'user-name'},
+    {n: 2, region: 'role'},
+    {n: 3, region: 'enabled'},
+  ]}
+/>
+
+1. <span class="ci-ui">Nombre de usuario</span>: solo lectura.
+2. <span class="ci-ui">Rol</span>: se aplica de inmediato; las sesiones abiertas del usuario se cierran en la siguiente comprobación.
+3. <span class="ci-ui">Habilitado</span>: al desactivarlo, se deshabilita la cuenta (estado <span class="ci-ui">Deshabilitado</span>).
+
+También se pueden cambiar <span class="ci-ui">Nombre para mostrar</span> y <span class="ci-ui">Correo electrónico</span>. Al guardar, aparece la confirmación
+<span class="ci-ui">Usuario … actualizado.</span>
+
+## Restablecer una contraseña {#reset-a-password}
+
+El botón con una llave de una cuenta local abre <span class="ci-ui">Restablecer contraseña de …</span> con <span class="ci-ui">Nueva contraseña</span>
+y <span class="ci-ui">Confirmar contraseña</span> (con las mismas reglas indicadas anteriormente). Si los valores son distintos, se muestra <span class="ci-msg">Las contraseñas
+no coinciden.</span> y <span class="ci-ui">Restablecer contraseña</span> permanece deshabilitado. Después: <span class="ci-ui">Se ha restablecido la contraseña de
+….</span> Las demás sesiones del usuario finalizan en la siguiente comprobación. El restablecimiento también elimina cualquier bloqueo y la lista muestra la cuenta como
+<span class="ci-ui">Activo</span> de inmediato. Los códigos de recuperación del usuario dejan de funcionar: en el próximo inicio de sesión, el usuario guarda un juego nuevo (la
+fila muestra <span class="ci-ui">Códigos pendientes</span> hasta entonces). Los segundos factores se conservan; para quitarlos también, utilice
+[Restablecer los métodos de inicio de sesión](#reset-sign-in-methods).
+
+Las cuentas de [inicio de sesión único](./single-sign-on) no tienen contraseña en ContextIndex ni botón de restablecimiento. Si el único administrador ha
+perdido la contraseña, restablézcala en el servidor con [`contextindex reset-password`](../cli/users).
+
+## Regenerar los códigos de recuperación {#regenerate-recovery-codes}
+
+El botón con un escudo <span class="ci-ui">Regenerar los códigos de recuperación</span> pregunta <span class="ci-ui">Los códigos de recuperación actuales de … dejan de
+funcionar de inmediato. … verá y guardará un juego nuevo en el próximo inicio de sesión.</span> Utilícelo cuando otra persona pueda haber visto los códigos de un usuario.
+Después: <span class="ci-ui">Se han invalidado los códigos de recuperación de …; se mostrarán unos nuevos en el próximo inicio de sesión.</span> Los administradores
+nunca ven los códigos nuevos: solo los ve el usuario. Se registra como `user.recovery-codes-regenerated`.
+
+## Restablecer los métodos de inicio de sesión {#reset-sign-in-methods}
+
+Para un usuario que haya perdido el teléfono o la clave de acceso **y** los códigos de recuperación. El botón con una huella dactilar <span class="ci-ui">Restablecer los métodos de inicio de
+sesión</span> pregunta <span class="ci-ui">¿Quitar todas las claves de acceso y los segundos factores de …? Sus sesiones finalizan, guardará nuevos códigos de recuperación en
+el próximo inicio de sesión y volverá a configurar un segundo factor si es obligatorio.</span> Después: <span class="ci-ui">Se han restablecido los métodos de inicio de sesión de
+….</span> También se olvidan los dispositivos recordados. La contraseña se conserva; restablézcala por separado si es necesario. Se registra como
+`user.sign-in-methods-reset` (métodos: anteriores → ninguno). Cuando nadie pueda iniciar sesión para hacerlo, ejecute `contextindex reset-sign-in-methods <user>`
+en el servidor ([CLI](../cli/users#reset-sign-in-methods)).
+
+## Eliminar un usuario {#delete-a-user}
+
+El botón con una papelera pregunta <span class="ci-ui">¿Eliminar al usuario «…»? Se revocarán sus claves de API.</span> La eliminación revoca las claves de
+API del usuario, quita sus permisos de proyecto propios y muestra la confirmación <span class="ci-ui">Usuario … eliminado.</span> Las entradas de auditoría del
+usuario se conservan. Para conservar el historial de una cuenta y solo impedir su uso, deshabilítela.
+
+## Permisos de proyecto {#project-permissions}
+
+Una **concesión** (un permiso de proyecto) da a una **entidad de seguridad** acceso a un proyecto, o a todos los proyectos con `*`, con un **nivel**:
+
+- **Entidad de seguridad**: un usuario concreto, un rol (todos los usuarios con el rol Mantenedor o Lector) o un grupo del proveedor de identidades (todos los usuarios cuya
+  notificación groups al iniciar sesión contiene el nombre).
+- **Nivel**: <span class="ci-ui">Lectura</span> (búsqueda, explorador, grafo, Chat de IA, API y MCP en el proyecto) o <span
+  class="ci-ui">Administrar</span> (Lectura, además de cambiar la configuración, las carpetas y las exclusiones del proyecto e iniciar la indexación). No hay un
+  nivel de escritura independiente: el contenido indexado solo cambia al indexar los orígenes.
+- **Límite**: el rol del usuario limita lo que puede permitir cada concesión ([más abajo](#the-role-caps-every-grant)). Una concesión limitada por el rol se conserva
+  tal cual y su nivel efectivo se muestra junto a ella.
+
+Sin una concesión, un usuario que no sea administrador no ve ningún proyecto. Las concesiones se comprueban en cada acceso, por lo que una concesión nueva o revocada
+se aplica en cuestión de segundos, también a las sesiones abiertas, las claves de API y los clientes MCP del usuario.
+
+<span class="ci-ui">Conceda acceso de lectura o administración por proyecto (o * para todos los proyectos) a usuarios, roles o grupos del proveedor de identidades. El
+rol de un usuario limita cada concesión: Administrar solo tiene efecto para los mantenedores y cuenta como Lectura para los lectores, también a través de grupos.</span>
+
+<Screenshot
+  name="users/permissions"
+  alt="Los permisos de proyecto: proyecto, tipo de entidad de seguridad, entidad de seguridad, nivel de acceso, el botón Conceder y la lista de concesiones"
+  marks={[
+    {n: 1, region: 'project'},
+    {n: 2, region: 'type'},
+    {n: 3, region: 'principal'},
+    {n: 4, region: 'level'},
+    {n: 5, region: 'grant'},
+    {n: 6, region: 'list'},
+  ]}
+/>
+
+| # | Campo | Valores |
+|---|---|---|
+| 1 | <span class="ci-ui">Proyecto</span> | <span class="ci-ui">Todos los proyectos (*)</span> (por defecto) o un proyecto, mostrado como `Name (id)`. Todos los proyectos incluye los proyectos creados posteriormente. |
+| 2 | <span class="ci-ui">Tipo de entidad de seguridad</span> | <span class="ci-ui">Usuario</span>, <span class="ci-ui">Rol</span> o <span class="ci-ui">Grupo</span>. |
+| 3 | Entidad de seguridad | Usuario: una cuenta (`user name (display name)`). Rol: Mantenedor o Lector (los administradores no necesitan una concesión). Grupo: el nombre del grupo tal como lo envía el proveedor de identidades, con el texto de ayuda <span class="ci-ui">Nombre del grupo del proveedor de identidades (notificación groups).</span>, como máximo 256 caracteres. |
+| 4 | <span class="ci-ui">Nivel de acceso</span> | <span class="ci-ui">Lectura</span> o <span class="ci-ui">Administrar</span> (Administrar incluye Lectura). Con Administrar, una nota advierte cuándo la concesión no permitirá administrar: para un usuario Lector o el rol Lector, <span class="ci-ui">El rol Lector solo permite leer, por lo que esta concesión cuenta como Lectura. Eleve el rol a Mantenedor para permitir la administración.</span>; para un grupo, <span class="ci-ui">Solo administran los miembros cuyo rol es Mantenedor o Administrador; los miembros con el rol Lector leen.</span> |
+| 5 | <span class="ci-ui">Conceder</span> | Se habilita cuando se selecciona una entidad de seguridad. Después, <span class="ci-ui">Permiso concedido.</span> Volver a conceder el mismo proyecto a la misma entidad de seguridad cambia el nivel. |
+| 6 | La lista | <span class="ci-ui">Proyecto</span>, <span class="ci-ui">Tipo de entidad de seguridad</span>, <span class="ci-ui">Entidad de seguridad</span>, <span class="ci-ui">Nivel de acceso</span>, <span class="ci-ui">Creado</span> y <span class="ci-ui">Revocar</span>. Una concesión limitada por el rol muestra el nivel concedido en gris y el nivel efectivo debajo, por ejemplo, <span class="ci-ui">Efectivo: Lectura. El rol Lector no permite más.</span>; una concesión de Administrar a un grupo muestra <span class="ci-ui">Solo administran los miembros cuyo rol es Mantenedor o Administrador; los miembros con el rol Lector leen.</span> |
+
+<span class="ci-ui">Revocar</span> pregunta <span class="ci-ui">¿Revocar el permiso de … en …?</span> y muestra la confirmación
+<span class="ci-ui">Permiso revocado.</span> Los cambios se aplican en cuestión de segundos, también a las sesiones abiertas. La revocación solo quita esa concesión: un
+usuario que también acceda al proyecto mediante otra concesión (propia, de su rol o de un grupo) conserva el acceso de esa otra concesión.
+Para reducir un nivel, vuelva a conceder el mismo proyecto a la misma entidad de seguridad con el otro nivel. Eliminar un proyecto quita sus concesiones
+(`project.access-removed`); eliminar un usuario quita sus concesiones propias. Cada concesión y revocación se registra como
+`permission.granted` (con el nivel anterior → nuevo) o `permission.revoked`.
+
+### Cómo se calcula el acceso {#how-access-is-computed}
+
+- Los **administradores** leen y administran todo; no necesitan concesiones.
+- Los **usuarios** reciben la unión de sus concesiones propias, las concesiones de su rol y, tras un [inicio de sesión único](./single-sign-on), las concesiones
+  de los grupos del proveedor de identidades presentes en su notificación groups (el nombre del grupo debe coincidir exactamente). Varias concesiones se combinan para aplicar el nivel
+  más alto: una concesión de Lectura a un grupo nunca limita una concesión de Administrar al usuario o a otro grupo.
+- **El rol limita cada concesión** ([más abajo](#the-role-caps-every-grant)): los mantenedores administran los proyectos para los que tienen una concesión de Administrar;
+  para un Lector, cada concesión de Administrar cuenta como Lectura.
+
+La misma regla se aplica en la comprobación de acceso que utilizan la interfaz web, la API HTTP y MCP. Las claves de API y los tokens OAuth nunca
+administran nada; su acceso a los proyectos procede de las concesiones al usuario propietario y a su rol (las concesiones a grupos solo se aplican a la sesión interactiva).
+
+### El rol limita cada concesión {#the-role-caps-every-grant}
+
+El **rol del usuario es el límite máximo** de cada concesión que le corresponda, ya sea directamente al usuario, a uno de sus roles o a uno de sus
+grupos del proveedor de identidades:
+
+| Rol | Una concesión de Lectura | Una concesión de Administrar (al usuario, al rol o a un grupo) |
+|---|---|---|
+| Administrador | (no es necesaria) | (no es necesaria: los administradores administran todos los proyectos) |
+| Mantenedor | lee | **administra** |
+| Lector | lee | **solo lee** |
+
+**Ejemplo.** El grupo `ops` tiene una concesión de Administrar sobre el proyecto `shop`. Ada pertenece a `ops` y su rol es Mantenedor: administra `shop`
+(configuración, carpetas, exclusiones, indexación). Ben también pertenece a `ops`, pero su rol es Lector: lee `shop` (búsqueda, explorador, chat, API,
+MCP) y no puede modificarlo ni iniciar la indexación en él.
+
+La página lo muestra donde es relevante:
+
+- **La lista de concesiones**: una concesión de Administrar a un usuario Lector o al rol Lector muestra Administrar en gris y, debajo,
+  <span class="ci-ui">Efectivo: Lectura. El rol Lector no permite más.</span>; una concesión de Administrar a un grupo indica <span
+  class="ci-ui">Solo administran los miembros cuyo rol es Mantenedor o Administrador; los miembros con el rol Lector leen.</span>
+- **El formulario de concesiones** avisa antes de que usted conceda Administrar a un usuario Lector, al rol Lector o a un grupo (los textos están en la tabla
+  [anterior](#project-permissions)).
+- **El texto de ayuda del rol** Lector en el formulario de usuario también lo indica.
+- **La API HTTP**: `GET /api/v1/admin/permissions` devuelve cada concesión con su `level`, el `effectiveLevel` tras aplicar el límite y
+  `ceiling`: `None`, `Role` (con el `ceilingRole` que impone el límite) o `MemberRole` (una concesión de Administrar a un grupo, que solo permite administrar a los miembros
+  cuyo rol lo permite). Consulte la [referencia de la API](../http-api/reference/administration).
+- **El registro de auditoría**: al degradar a un usuario a Lector, se registra cuántas de sus concesiones de Administrar quedan limitadas a Lectura (`user.updated`,
+  `manage grants capped at read=…`).
+
+#### A quién afecta una actualización {#who-is-affected}
+
+Las versiones anteriores permitían que una concesión de Administrar a un grupo del proveedor de identidades convirtiera a **todos** sus miembros en administradores del proyecto, incluidos los lectores.
+Ahora el rol también limita esas concesiones. Esto afecta a los miembros de un grupo del proveedor de identidades con una concesión de Administrar cuyo rol propio es Lector:
+normalmente, usuarios que inician sesión mediante el inicio de sesión único de la empresa y no pertenecen a ningún grupo configurado de mantenedores o administradores. Conservan
+el acceso de **lectura** a esos proyectos, pero ya no pueden cambiar la configuración, las carpetas o las exclusiones ni iniciar la indexación en ellos. No se necesita ninguna migración de datos
+ni se modifica ninguna concesión: los permisos se calculan en cada acceso.
+
+**Para restablecer la administración** a uno de estos usuarios, asígnele el rol **Mantenedor** y conserve la concesión de Administrar (al grupo o directamente al
+usuario); una concesión por sí sola nunca permite administrar a un Lector:
+
+- Las **cuentas con inicio de sesión de empresa** reciben su rol de los grupos del proveedor de identidades en cada inicio de sesión. Añada a la persona a un grupo incluido en
+  `ContextIndex:Oidc:MaintainerGroups`, o incluya su grupo en esa opción ([Inicio de sesión único](./single-sign-on)). Un rol cambiado en esta página
+  se sustituiría en el siguiente inicio de sesión.
+- **Cuentas locales**: <span class="ci-ui">Editar</span> → <span class="ci-ui">Rol</span> → <span class="ci-ui">Mantenedor</span>.
+
+Los administradores siempre administran todos los proyectos, y el último administrador habilitado no puede deshabilitarse, degradarse ni eliminarse, por lo que ningún proyecto
+se queda nunca sin alguien que pueda administrarlo.
+
+## Mensajes y soluciones {#messages-and-solutions}
+
+| Mensaje | Causa | Solución |
+|---|---|---|
+| <span class="ci-msg">No puede deshabilitar ni degradar su propia cuenta.</span> | Ha editado su propia cuenta y ha desactivado *Habilitado* o ha elegido otro rol. | Solicítelo a otro administrador. |
+| <span class="ci-msg">Se requiere al menos un administrador habilitado.</span> | El cambio dejaría el sistema sin ningún administrador habilitado. | Convierta primero otra cuenta en administrador. |
+| <span class="ci-msg">No puede eliminar su propia cuenta.</span> | | Solicítelo a otro administrador. |
+| <span class="ci-msg">Se requiere al menos un administrador.</span> | Ha intentado eliminar al último administrador. | Cree primero otro administrador. |
+| `Passwords must be at least 12 characters.` / `Passwords must use at least 4 different characters.` | La contraseña incumple una regla (mostrada en el campo de contraseña). | Utilice una contraseña más larga. |
+| `Username '…' is already taken.` | El nombre de usuario ya existe. | Elija otro nombre de usuario. |
+| <span class="ci-msg">Se requiere una entidad de seguridad.</span> | No se ha seleccionado ningún usuario, rol o grupo, o el nombre del grupo supera los 256 caracteres. | Elija una entidad de seguridad. |
+| <span class="ci-msg">Usuario desconocido.</span> / <span class="ci-msg">Rol desconocido.</span> | El usuario se ha eliminado entretanto o se ha enviado un rol no válido (API). | Recargue la página. |
+| <span class="ci-msg">Se requiere permiso de administrador.</span> | La solicitud no procede de un administrador. | Inicie sesión como administrador. |
+
+## Casos de uso {#use-cases}
+
+- **Un compañero lee todo.** Cree un Lector y concédale <span class="ci-ui">Todos los proyectos (*)</span> con Lectura.
+- **Un responsable de equipo mantiene dos proyectos.** Cree un Mantenedor y concédale cada proyecto con Administrar.
+- **Un trabajo de CI busca en un proyecto.** Cree un Lector, como `ci-service`, concédale el proyecto con Lectura, inicie sesión una vez como ese usuario y
+  cree una [clave de API](../user-guide/api-access) limitada al proyecto.
+- **Todo un departamento.** Con el [inicio de sesión único](./single-sign-on), otorgue la concesión al grupo del departamento en el proveedor de identidades en lugar de a cada usuario.
+  Para permitir que algunos administren, conceda Administrar al grupo e incluya a esas personas en un grupo de mantenedores (`ContextIndex:Oidc:MaintainerGroups`);
+  los demás leen.
+- **Alguien se marcha.** Deshabilite la cuenta: sus sesiones y claves de API dejan de funcionar de inmediato y el historial se conserva.
+
+## Páginas relacionadas {#related-pages}
+
+- [Inicio de sesión único](./single-sign-on): cuentas y grupos del proveedor de identidad de la empresa.
+- [Métodos de inicio de sesión](./sign-in-methods) y [Recuperación de contraseña](./password-recovery).
+- [Seguridad y auditoría](./security-and-audit): se registra cada cambio realizado en esta página.
+- [Acceso a la API](../user-guide/api-access).
+- [Problemas de inicio de sesión](../troubleshooting/sign-in-problems).

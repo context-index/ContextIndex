@@ -1,0 +1,222 @@
+---
+title: "Actualizaciones"
+description: "La versión instalada, la comprobación opcional de actualizaciones en GitHub Releases (desactivada de forma predeterminada y qué envía), su configuración, las instrucciones de actualización con la descarga verificada, las notas de la versión y todos los mensajes."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Actualizaciones** muestra qué versión de ContextIndex está instalada y, solo si usted lo desea, si existe una versión más reciente, qué novedades incluye
+y cómo actualizar. ContextIndex **nunca se actualiza por sí solo** y **no se conecta a Internet para buscar actualizaciones** hasta que un
+administrador habilita la comprobación o pulsa <span class="ci-ui">Comprobar ahora</span>.
+
+Abra la página desde la barra lateral, en **Administración → Actualizaciones** (dirección `/admin/updates`). Solo los administradores pueden verla. Cuando la comprobación detecta una
+versión más reciente y las notificaciones están activadas, la entrada muestra la marca <span class="ci-ui">Nuevo</span>.
+
+<Screenshot
+  name="updates/page"
+  alt="La página de actualizaciones: el mensaje de disponibilidad, la versión instalada, la comprobación de actualizaciones, su configuración y las notas de la versión"
+  marks={[
+    {n: 1, region: 'availability'},
+    {n: 2, region: 'installed'},
+    {n: 3, region: 'check'},
+    {n: 4, region: 'settings'},
+    {n: 5, region: 'notes'},
+  ]}
+/>
+
+1. **Disponibilidad**: un mensaje sobre el estado de la comprobación. Consulte [Mensajes de disponibilidad](#availability-messages).
+2. <span class="ci-ui">Versión instalada</span>: los datos de esta compilación. Consulte [Versión instalada](#installed-version).
+3. <span class="ci-ui">Comprobación de actualizaciones</span>: el resultado de la última comprobación. Consulte [Comprobación de actualizaciones](#update-check).
+4. <span class="ci-ui">Configuración de actualizaciones</span>: consulte [Configuración](#settings).
+5. <span class="ci-ui">Notas de la versión</span>: las notas de las versiones que encontró la última comprobación, de la más reciente a la más antigua (como máximo diez). Antes de la primera
+   comprobación correcta: <span class="ci-ui">No hay información de versiones</span> — <span class="ci-ui">Las notas de la versión aparecen después de una
+   comprobación de actualizaciones correcta.</span>
+
+El subtítulo es <span class="ci-ui">Versión instalada, comprobación opcional de actualizaciones e instrucciones de actualización</span>. El botón del encabezado
+<span class="ci-ui">Comprobar ahora</span> ejecuta una comprobación de inmediato (está deshabilitado cuando la configuración prohíbe las comprobaciones).
+
+## Mensajes de disponibilidad {#availability-messages}
+
+| Mensaje | Cuándo |
+|---|---|
+| <span class="ci-ui">La comprobación de actualizaciones está desactivada: ContextIndex no realiza ninguna conexión saliente para actualizaciones hasta que la habilite a continuación o pulse «Comprobar ahora».</span> | El estado predeterminado: nunca se ha realizado una comprobación y la comprobación periódica está desactivada. |
+| <span class="ci-ui">Aún no se ha realizado ninguna comprobación. La comprobación periódica está habilitada; use «Comprobar ahora» para comprobar de inmediato.</span> | Está habilitada, pero aún no se ha ejecutado la primera comprobación. |
+| <span class="ci-ui">ContextIndex … está actualizado.</span> | La última comprobación no encontró ninguna versión más reciente. |
+| <span class="ci-ui">ContextIndex … está disponible. Instalado: ….</span> | Existe una versión más reciente; aparece la [sección de actualización](#upgrading). |
+| <span class="ci-ui">ContextIndex … está disponible y sus notas de la versión incluyen correcciones de seguridad. Instalado: …. Planifique la actualización pronto.</span> | Una versión más reciente (la última o una intermedia) es una [versión de seguridad](#security-releases); se muestra como advertencia. |
+| <span class="ci-ui">La comprobación de actualizaciones está deshabilitada por la configuración del servidor (ContextIndex:Updates:Allowed=false). No se realiza ninguna conexión saliente.</span> | La implementación prohíbe las comprobaciones y las descargas. |
+| Un error de la última comprobación | Consulte [Errores de comprobación](#check-errors). |
+
+Advertencias debajo del mensaje:
+
+| Advertencia | Significado |
+|---|---|
+| <span class="ci-ui">Esta es una compilación de desarrollo. Nunca se ofrece como versión publicada y las comparaciones de versión con las publicadas son aproximadas.</span> | Una compilación a partir del código fuente (como en las capturas de pantalla). |
+| <span class="ci-ui">La versión más reciente es una nueva versión principal: lea sus notas de la versión para conocer los pasos de migración manual antes de actualizar.</span> | Cambia la versión principal. |
+| <span class="ci-ui">La versión instalada no figura entre las versiones publicadas (puede que se haya retirado).</span> | Su versión ya no aparece en GitHub. |
+| <span class="ci-ui">Algunas versiones tienen etiquetas de versión no válidas y se han ignorado.</span> | Se omitieron las etiquetas que no siguen el formato `vMAJOR.MINOR.PATCH[-PRE]`. |
+
+## Versiones de seguridad {#security-releases}
+
+Una versión cuyas notas de la versión en GitHub contienen una sección `Security` no vacía (la sección `### Security` del registro de cambios, que el flujo de trabajo de
+publicación utiliza como cuerpo de la versión) es una **versión de seguridad**. Cuando una versión más reciente del canal seleccionado es de este tipo, la actualización se
+destaca más:
+
+- el mensaje de disponibilidad es una advertencia (arriba), y la versión muestra la insignia <span class="ci-ui">Seguridad</span> en las notas de la
+  versión de esta página;
+- la campana de notificaciones muestra una advertencia, <span class="ci-ui">Actualización de seguridad disponible: …</span>, en lugar del mensaje informativo;
+- la notificación por correo electrónico, Telegram y webhook ([Notificaciones](./notifications)) tiene nivel de advertencia y el título
+  *Actualización de seguridad: ContextIndex … está disponible*.
+
+No se envía ni se obtiene nada más para ello: la indicación se lee de las notas que la comprobación ya tiene. Los responsables del mantenimiento utilizan la sección `### Security`
+solo para correcciones de seguridad reales, de modo que la advertencia conserva su significado.
+
+<Screenshot
+  name="updates/security-release"
+  alt="La página Actualizaciones con una versión de seguridad disponible y la campana de notificaciones"
+  marks={[
+    {n: 1, region: 'bell'},
+    {n: 2, region: 'security'},
+    {n: 3, region: 'latest'},
+    {n: 4, region: 'installed'},
+  ]}
+/>
+
+La imagen muestra una versión de ejemplo de una fuente local de versiones.
+
+1. La campana de notificaciones: la notificación de actualización de los administradores, que es una advertencia cuando se trata de una versión de seguridad.
+2. <span class="ci-ui">ContextIndex … está disponible y sus notas de la versión incluyen correcciones de seguridad. Instalado: …. Planifique la actualización pronto.</span>
+3. <span class="ci-ui">Versión más reciente (canal seleccionado)</span>: la versión más reciente que encontró la comprobación.
+4. <span class="ci-ui">Versión instalada</span>.
+
+## Versión instalada {#installed-version}
+
+| Dato | Muestra |
+|---|---|
+| <span class="ci-ui">Versión</span> | La versión instalada, por ejemplo `0.9.0-beta.1` (una compilación de desarrollo termina en `-dev`). |
+| <span class="ci-ui">Canal de publicación</span> | <span class="ci-ui">Estable</span>, <span class="ci-ui">Versión preliminar</span> o <span class="ci-ui">Compilación de desarrollo</span>. |
+| <span class="ci-ui">Commit</span> | El identificador abreviado del commit a partir del cual se creó la compilación, con un enlace a GitHub cuando se conoce el repositorio. |
+| <span class="ci-ui">Fecha de compilación</span> | La fecha y hora de la compilación; para una compilación de desarrollo, la fecha del archivo, marcada como <span class="ci-ui">(fecha del archivo de la compilación de desarrollo)</span>. |
+| <span class="ci-ui">Entorno de ejecución</span> | El entorno de ejecución de .NET y el identificador del entorno de ejecución (por ejemplo `win-x64`). |
+| <span class="ci-ui">Implementación</span> | <span class="ci-ui">Instalación directa</span> o <span class="ci-ui">Imagen de contenedor</span>; determina cómo actualizar. |
+| <span class="ci-ui">Versión de la API de plugins</span> | La API de plugins que ofrece esta compilación ([Plugins](./plugins)). |
+
+<span class="ci-ui">Notas de la versión instalada</span> abre [Notas de la versión](../user-guide/release-notes): las notas de la
+compilación instalada, incluidas en ella, sin utilizar la red.
+
+## Comprobación de actualizaciones {#update-check}
+
+| Dato | Muestra |
+|---|---|
+| <span class="ci-ui">Versión más reciente (canal seleccionado)</span> | La versión más reciente del canal, o `–`. |
+| <span class="ci-ui">Última comprobación</span> | Cuándo se realizó, o <span class="ci-ui">Nunca</span>. |
+| <span class="ci-ui">Resultado</span> | <span class="ci-ui">Correcto (… versiones)</span> o el error. |
+| <span class="ci-ui">Próxima comprobación periódica</span> | Una fecha, <span class="ci-ui">Pendiente</span> o <span class="ci-ui">Desactivado</span>. |
+| <span class="ci-ui">Repositorio</span> | El repositorio de GitHub (`owner/name`) cuyas versiones se comprueban. |
+
+<span class="ci-ui">La comprobación envía una solicitud HTTPS a la API de GitHub Releases de este repositorio. No contiene datos de proyectos, usuarios ni
+de la instalación.</span> Concretamente: una solicitud `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` con un agente de usuario genérico
+(`ContextIndex-UpdateCheck/1`) y un encabezado condicional `If-None-Match`, sin credenciales. El resultado se almacena en la base de datos
+de gestión, por lo que la página y la marca *Nuevo* funcionan después de un reinicio sin realizar otra solicitud.
+
+## Configuración {#settings}
+
+<Screenshot
+  name="updates/settings"
+  alt="La configuración de actualizaciones: Comprobar periódicamente, Notificar a los administradores, Canal, Intervalo de comprobación y Guardar"
+  marks={[
+    {n: 1, region: 'enable'},
+    {n: 2, region: 'notify'},
+    {n: 3, region: 'channel'},
+    {n: 4, region: 'interval'},
+    {n: 5, region: 'save'},
+  ]}
+/>
+
+<span class="ci-ui">Solo los administradores ven y cambian esta configuración. Los cambios se auditan.</span>
+
+| # | Ajuste | Predeterminado | Intervalo | Efecto |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Comprobar periódicamente</span> | desactivado | | <span class="ci-ui">Desactivado de forma predeterminada. Si se activa, el servidor consulta GitHub Releases con el intervalo elegido.</span> Está deshabilitado cuando la configuración prohíbe las comprobaciones. |
+| 2 | <span class="ci-ui">Notificar a los administradores</span> | activado | | <span class="ci-ui">Muestra una notificación en la aplicación y una marca en la navegación cuando hay una versión más reciente disponible.</span> Solo para administradores, a partir del resultado almacenado (sin utilizar la red). |
+| 3 | <span class="ci-ui">Canal</span> | <span class="ci-ui">Estable</span> | <span class="ci-ui">Estable</span>, <span class="ci-ui">Versión preliminar</span> | <span class="ci-ui">Versión preliminar también ofrece versiones candidatas y betas.</span> |
+| 4 | <span class="ci-ui">Intervalo de comprobación</span> | 24 h | 6–168 h | Con qué frecuencia se ejecuta la comprobación periódica. |
+| 5 | <span class="ci-ui">Guardar</span> | | | Guarda los cuatro ajustes: <span class="ci-ui">Configuración de actualizaciones guardada.</span> |
+
+## Actualización {#upgrading}
+
+Cuando existe una versión más reciente, aparece la sección <span class="ci-ui">Actualización a …</span>. Lo que ofrece depende de la implementación.
+
+**Instalación directa:**
+
+1. <span class="ci-ui">Archivo comprimido</span> y <span class="ci-ui">Tamaño</span> del archivo de versión para esta plataforma.
+2. <span class="ci-ui">Descargar y verificar</span>: <span class="ci-ui">Descarga el archivo comprimido por HTTPS desde GitHub al directorio de datos
+   y comprueba el tamaño y SHA-256. No se instala nada ni se cambia la versión en ejecución.</span> La barra
+   <span class="ci-ui">Progreso de la descarga</span> con <span class="ci-ui">Cancelar</span>; después, <span class="ci-ui">Se ha descargado el archivo comprimido
+   y su SHA-256 coincide con las sumas de comprobación de la versión.</span> con el <span class="ci-ui">Archivo</span> y su <span class="ci-ui">SHA-256</span>.
+   El archivo comprimido se almacena en `<data>/updates/<version>/`.
+3. <span class="ci-ui">Instalación manual</span>:
+   1. <span class="ci-ui">Opcionalmente, verifique la procedencia de compilación del archivo comprimido (comando siguiente).</span>
+   2. <span class="ci-ui">Haga una copia de seguridad (contextindex backup) y detenga el servicio.</span>
+   3. <span class="ci-ui">Extraiga el archivo comprimido en una carpeta nueva junto a la instalación actual; nunca sobrescriba los archivos en ejecución.</span>
+   4. <span class="ci-ui">Configure el servicio para que use la carpeta nueva e inícielo. El host web crea una copia de seguridad y actualiza la base de datos al iniciarse
+      (PostgreSQL: ejecute primero contextindex migrate --confirm-backup).</span>
+
+   <span class="ci-ui">Verificar la descarga</span> muestra `sha256sum -c SHA256SUMS.txt --ignore-missing` y
+   `gh attestation verify <archive> --repo <owner/name>`. La página comprueba el SHA-256 con el archivo `SHA256SUMS.txt` de la versión (y con el
+   resumen del recurso de GitHub cuando se proporciona); el servidor no verifica la procedencia de compilación ni la firma de Sigstore de `SHA256SUMS.txt`. El
+   comando `cosign verify-blob` para la firma se encuentra en [Verificar una descarga](../installation/verify-download#signature).
+
+**Imagen de contenedor:** <span class="ci-ui">Esta instancia se ejecuta desde una imagen de contenedor. Actualice cambiando la versión de la imagen; ContextIndex
+nunca controla Docker directamente.</span> <span class="ci-ui">Comandos (archivos Compose de producción)</span>: establezca `CONTEXTINDEX_VERSION=<version>`
+en `.env` (una versión explícita, nunca `latest`); después, ejecute `contextindex backup` dentro del contenedor, `docker compose … pull`, `up -d` y
+`logs`. <span class="ci-ui">El proceso web no tiene acceso al socket de Docker; un administrador vuelve a crear el contenedor.</span>
+
+Ambas opciones terminan con la advertencia <span class="ci-ui">Volver a la versión anterior no revierte las migraciones de la base de datos: restaure la
+copia de seguridad creada antes de la actualización (consulte docs/UPGRADING.md). Una actualización nunca elimina los datos persistentes.</span> Más información:
+[Actualización](../installation/upgrading).
+
+| Mensaje | Causa | Solución |
+|---|---|---|
+| <span class="ci-ui">Esta versión no tiene ningún archivo comprimido para esta plataforma (…).</span> | No hay ningún archivo comprimido para este identificador del entorno de ejecución. | Descargue manualmente un archivo comprimido adecuado o utilice la imagen de contenedor. |
+| <span class="ci-ui">Esta versión no publica ningún archivo SHA256SUMS, por lo que no se podría verificar una descarga.</span> | La versión no incluye su archivo de sumas de comprobación. | Descargue y verifique manualmente. |
+| <span class="ci-ui">La descarga ha fallado y se ha descartado: …</span> | Problema de red, tamaño, espacio en disco o suma de comprobación. | Reintente la descarga; compruebe el motivo indicado. |
+| <span class="ci-ui">Se canceló la descarga y se eliminó el archivo parcial.</span> | Ha pulsado *Cancelar*. | — |
+
+## Errores de comprobación {#check-errors}
+
+| Mensaje | Causa | Solución |
+|---|---|---|
+| <span class="ci-ui">No se pudo acceder a GitHub (sin conexión o bloqueado). Se muestran las últimas versiones conocidas; la comprobación se reintentará más tarde.</span> | No hay conexión a Internet, o hay un proxy o un cortafuegos. | Permita HTTPS a `api.github.com` o desactive la comprobación periódica. |
+| <span class="ci-ui">Se ha alcanzado el límite de solicitudes de la API de GitHub. Próximo intento después de ….</span> | Demasiadas solicitudes sin autenticar desde su dirección (NAT compartido). | Espere; la comprobación respeta el límite. |
+| <span class="ci-ui">El repositorio no existe, es privado o no tiene versiones publicadas.</span> | `ContextIndex:Updates:Repository` es incorrecto o aún no hay ninguna versión. | Corrija el repositorio. |
+| <span class="ci-ui">El repositorio se ha trasladado. Actualice ContextIndex:Updates:Repository.</span> | Se ha cambiado el nombre del repositorio. | Establezca el nuevo `owner/name`. |
+| <span class="ci-ui">GitHub devolvió una respuesta inesperada; se ha ignorado.</span> | Una respuesta inesperada (por ejemplo, de un proxy). | Vuelva a intentarlo más tarde. |
+| <span class="ci-ui">No se conoce ningún repositorio de versiones para esta compilación. Establezca ContextIndex:Updates:Repository (owner/name).</span> | Una compilación de desarrollo sin repositorio. | Establezca el repositorio o ignore el mensaje si se trata de una compilación de desarrollo. |
+| <span class="ci-ui">La comprobación de actualizaciones ha fallado. Inténtelo de nuevo más tarde.</span> | Otro error HTTP. | Vuelva a intentarlo más tarde. |
+| <span class="ci-ui">No se pudo cargar el estado de las actualizaciones.</span> | La página no pudo leer el estado almacenado. | Pulse <span class="ci-ui">Reintentar</span>; compruebe el registro del servidor. |
+
+## Configuración {#configuration}
+
+La implementación determina si se permiten las comprobaciones (`ContextIndex:Updates`):
+
+| Clave | Predeterminado | Efecto |
+|---|---|---|
+| `ContextIndex:Updates:Allowed` | `true` | `false`: no se realiza ninguna comprobación ni descarga (instalaciones aisladas de la red o gestionadas de forma centralizada). |
+| `ContextIndex:Updates:Repository` | el repositorio a partir del cual se creó la versión | `owner/name` cuyas versiones se comprueban. |
+| `ContextIndex:Updates:ApiBaseUrl` | `https://api.github.com` | GitHub Enterprise Server: `https://<host>/api/v3`. |
+| `ContextIndex:Updates:AllowedDownloadHosts` | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Hosts desde los que puede proceder un archivo de versión (tras las redirecciones). |
+| `ContextIndex:Updates:MaxDownloadBytes` | `1073741824` (1 GB) | El tamaño máximo de los archivos comprimidos que se descargan. |
+| `ContextIndex:Updates:DownloadDirectory` | `<data>/updates` | Dónde se almacenan los archivos comprimidos verificados. |
+
+## Casos de uso {#use-cases}
+
+- **Una instalación sin conexión.** Deje la comprobación desactivada; para asegurarse, establezca `ContextIndex:Updates:Allowed` en `false`.
+- **Saber cuándo se publica una versión.** Active *Comprobar periódicamente* y *Notificar a los administradores*; aparecerán la marca *Nuevo* y una notificación.
+- **Probar versiones candidatas en un servidor de preproducción.** Seleccione allí el canal *Versión preliminar* y *Estable* en producción.
+
+## Páginas relacionadas {#related-pages}
+
+- [Actualización](../installation/upgrading) y [Copia de seguridad y restauración](../installation/backup-and-restore).
+- [Notas de la versión](../user-guide/release-notes).
+- [Estadísticas de uso anónimas](./usage-statistics): otra conexión saliente y cómo verla y controlarla.

@@ -1,0 +1,186 @@
+---
+title: Explorador de conocimiento
+description: Encuentre entidades (clases, funciones, tablas, funcionalidades, endpoints y más), abra una entidad con sus relaciones, definiciones, rastreo, impacto y diagrama, la vista de una tabla de base de datos, la jerarquía de la documentación y conozca el significado de la certeza.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Durante la indexación, ContextIndex extrae **entidades** del código y la documentación (aplicaciones, funcionalidades, servicios, módulos, endpoints,
+clases, interfaces, métodos, funciones, tablas, columnas, claves, desencadenadores, secciones de documentación y más) y las **relaciones**
+entre ellas: *llama*, *importa*, *hereda*, *lee*, *escribe*, *describe*, *menciona* y otras. El **Explorador de conocimiento** le permite
+encontrarlas y seguir sus relaciones, cada una respaldada por el archivo y la línea donde se encontró.
+
+Abra <span class="ci-ui">Explorador de conocimiento</span> en la barra lateral (dirección `/explore`).
+
+<Screenshot
+  name="explorer/page"
+  alt="El Explorador de conocimiento: clases llamadas Owner en Spring PetClinic, los accesos directos a la derecha y los resultados"
+  marks={[
+    {n: 1, region: 'find'},
+    {n: 2, region: 'impact'},
+    {n: 3, region: 'hierarchy'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'results'},
+  ]}
+/>
+
+1. <span class="ci-ui">Buscar entidades</span>:
+   - <span class="ci-ui">Nombre o clave</span> (<span class="ci-ui">Orders, OrderService, dbo.Orders</span>): una parte del nombre o una
+     clave completa, como `table:owners`. Déjelo vacío para mostrar las entidades por tipo o proyecto.
+   - <span class="ci-ui">Nombre exacto</span>: solo las entidades con ese nombre exacto.
+   - <span class="ci-ui">Solo conocimiento aprobado</span> y <span class="ci-ui">Excluir cambios sin confirmar</span>, como en
+     [Buscar](./search#filters).
+   - <span class="ci-ui">Tipos de entidad</span> (<span class="ci-ui">Vacío = todos los tipos</span>): `application`, `feature`, `service`,
+     `module`, `endpoint`, `class`, `interface`, `record`, `struct`, `enum`, `widget`, `method`, `function`, `table`, `view`, `column`,
+     `trigger`, `procedure` y más. Las etiquetas pulsadas están activas.
+   - <span class="ci-ui">Proyectos</span> (<span class="ci-ui">Vacío = todos los proyectos que puede leer</span>), que se muestra cuando hay más de un proyecto.
+2. <span class="ci-ui">Análisis de impacto</span>: <span class="ci-ui">¿Qué deja de funcionar si cambia una tabla, una clase o una funcionalidad? El impacto confirmado y el posible
+   se muestran por separado.</span> con <span class="ci-ui">Abrir análisis de impacto</span>.
+3. <span class="ci-ui">Jerarquía de la documentación</span>: <span class="ci-ui">Capítulos derivados de la numeración de los encabezados (p. ej., 1.2.3) con capítulos superiores ausentes o
+   ambiguos.</span> Seleccione el proyecto y <span class="ci-ui">Abrir</span>. Consulte [más abajo](#documentation-hierarchy).
+4. <span class="ci-ui">Detalles de la tabla</span>: <span class="ci-ui">Columnas, claves, índices, desencadenadores, usos y documentación de una tabla
+   o vista de base de datos.</span> Introduzca el <span class="ci-ui">Nombre de la tabla</span> (`dbo.Orders`) y seleccione <span class="ci-ui">Abrir</span>. Consulte [la vista de
+   tabla](#the-table-view).
+5. <span class="ci-ui">Resultados</span>, 25 por página (<span class="ci-ui">Página …</span> con ‹ ›):
+
+   | Columna | Muestra |
+   |---|---|
+   | <span class="ci-ui">Nombre</span> | La entidad (un enlace a su página), <span class="ci-ui">sin confirmar</span> cuando solo existe en archivos sin confirmar, un botón de tabla para tablas y vistas, y el nombre completo debajo |
+   | <span class="ci-ui">Tipo</span> | `class`, `table`, `method`, … |
+   | <span class="ci-ui">Proyectos</span> | Dónde se define |
+   | <span class="ci-ui">Certeza</span> | Cómo se conoce, consulte [Certeza](#certainty) |
+   | <span class="ci-ui">Definiciones</span> | En cuántos lugares se define (una clase parcial, una tabla creada en dos scripts) |
+   | <span class="ci-ui">Ubicación</span> | El archivo y la línea de la primera definición |
+
+   Sin resultados: <span class="ci-ui">No se encontraron entidades.</span>
+
+La búsqueda forma parte de la dirección (`/explore?q=Owner&kind=class&project=spring-petclinic`). <kbd>/</kbd> sitúa el cursor en el campo
+del nombre.
+
+## Certeza {#certainty}
+
+Cada entidad y relación indica cómo se conoce. La etiqueta siempre se muestra con texto, nunca solo mediante el color.
+
+| Certeza | Significado |
+|---|---|
+| <span class="ci-ui">verificado</span> (<span class="ci-ui">Verificado en el código</span>) | <span class="ci-ui">Demostrado por un analizador o compilador a partir de un artefacto de código fuente.</span> |
+| <span class="ci-ui">documentado</span> | <span class="ci-ui">Indicado explícitamente en la documentación (tablas, diagramas, DDL documentado, enlaces).</span> |
+| <span class="ci-ui">inferido</span> | <span class="ci-ui">Deducido de forma heurística (coincidencias de nombres, menciones en texto). Solo una relación potencial.</span> |
+| <span class="ci-ui">desconocido</span> | <span class="ci-ui">No se pudo determinar el destino ni la naturaleza de la relación.</span> |
+
+Las relaciones inferidas se ocultan de forma predeterminada cuando podrían inducir a error; active <span class="ci-ui">Incluir inferidas</span> para verlas.
+
+## Una entidad {#an-entity}
+
+Al hacer clic en una entidad se abre su página (`/explore/entity?key=…`).
+
+<Screenshot
+  name="explorer/entity"
+  alt="La entidad Owner de Spring PetClinic: tipo, certeza y clave, los botones, los filtros de evidencias, las pestañas y las relaciones"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'actions'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'tabs'},
+    {n: 5, region: 'outgoing'},
+    {n: 6, region: 'incoming'},
+    {n: 7, region: 'definitions'},
+  ]}
+/>
+
+1. El nombre, el tipo, la certeza, el nombre completo o la clave y <span class="ci-ui">Proyectos: …</span>.
+2. <span class="ci-ui">Copiar clave</span>, <span class="ci-ui">Vista de tabla</span> (tablas y vistas) y <span class="ci-ui">Análisis de
+   impacto</span>.
+3. <span class="ci-ui">Filtros de evidencias</span>: <span class="ci-ui">Incluir inferidas</span>, <span class="ci-ui">Solo conocimiento aprobado</span>,
+   <span class="ci-ui">Excluir cambios sin confirmar</span>.
+4. Las pestañas <span class="ci-ui">Relaciones</span> (con su número), <span class="ci-ui">Rastrear</span>, <span class="ci-ui">Impacto</span>
+   y <span class="ci-ui">Diagrama</span>.
+5. <span class="ci-ui">Salientes</span>: <span class="ci-ui">Entidades de las que esta depende o a las que apunta.</span>
+6. <span class="ci-ui">Entrantes</span>: <span class="ci-ui">Entidades que hacen referencia a esta.</span> Cada relación tiene su <span
+   class="ci-ui">Relación</span>, la otra entidad (<span class="ci-ui">entre proyectos</span> cuando está en otro proyecto), su <span
+   class="ci-ui">Certeza</span>, su <span class="ci-ui">Resolución</span> y las <span class="ci-ui">Evidencias</span> (archivo y línea).
+7. <span class="ci-ui">Definiciones</span>: cada lugar que define la entidad, con la certeza, el origen, la ubicación, la firma, la
+   descripción y sus propiedades. <span class="ci-ui">Miembros</span> muestra lo que contiene (los métodos de una clase, las columnas de una
+   tabla) con su línea.
+
+Cuando hay muchas relaciones: <span class="ci-ui">Solo se muestran las primeras relaciones.</span>
+
+### Rastrear, Impacto y Diagrama {#trace-impact-diagram}
+
+| Pestaña | Qué hace |
+|---|---|
+| <span class="ci-ui">Rastrear</span> | Sigue las relaciones desde la entidad: <span class="ci-ui">Dirección</span> (<span class="ci-ui">Descendente (depende de)</span>, <span class="ci-ui">Ascendente (usado por)</span>, <span class="ci-ui">Ambas direcciones</span>), <span class="ci-ui">Profundidad</span>, <span class="ci-ui">Tipos de relación</span>, <span class="ci-ui">Incluir sin resolver</span> y, a continuación, <span class="ci-ui">Rastrear</span>. El resultado muestra las entidades con su <span class="ci-ui">Distancia</span>, las relaciones, los <span class="ci-ui">Ciclos</span> y las <span class="ci-ui">Referencias sin resolver</span>. |
+| <span class="ci-ui">Impacto</span> | <span class="ci-ui">Profundidad</span>, <span class="ci-ui">Incluir inferidas</span> y <span class="ci-ui">Analizar impacto</span>: el [informe de impacto](./impact-analysis#the-report) aquí mismo; <span class="ci-ui">Abrir análisis de impacto</span> abre la página completa. |
+| <span class="ci-ui">Diagrama</span> | Dirección y profundidad y, a continuación, <span class="ci-ui">Representar diagrama</span>: un <span class="ci-ui">Grafo de dependencias</span> interactivo (<span class="ci-ui">Haga clic en un nodo para abrir la entidad. Las líneas discontinuas son relaciones inferidas o sin resolver.</span>) y su <span class="ci-ui">Código fuente Mermaid</span> para copiarlo. El código fuente está limitado: <span class="ci-ui">El código fuente Mermaid está limitado a … nodos.</span> |
+
+Un administrador establece la profundidad máxima ([Configuración](../administration/settings), límites del grafo). Cada resultado indica si está
+completo: <span class="ci-ui">Completo dentro de los límites seleccionados.</span>, o <span class="ci-ui">Puede que el resultado esté incompleto</span> con
+los motivos (<span class="ci-ui">Se alcanzó el límite de nodos o de profundidad.</span>, <span class="ci-ui">… referencias no se pudieron resolver a
+entidades indexadas.</span>, <span class="ci-ui">… referencias ambiguas no se pudieron asignar a una única entidad.</span>, <span
+class="ci-ui">… relaciones inferidas se excluyeron.</span>, <span class="ci-ui">Se detectaron ciclos; cada ciclo se muestra una vez.</span>).
+
+### Cuando no se encuentra la entidad {#not-found}
+
+| Mensaje | Significado |
+|---|---|
+| <span class="ci-msg">No se especificó ninguna entidad. Busque una en el explorador de conocimiento.</span> | La dirección no contiene ninguna clave. |
+| <span class="ci-msg">No se encontró ninguna entidad con esta clave o nombre.</span> | No está indexada o se encuentra en un proyecto que no puede leer. <span class="ci-ui">Buscar entidades similares</span> abre el explorador con el nombre. |
+| <span class="ci-ui">Varias entidades coinciden con este nombre.</span> · <span class="ci-ui">… entidades coinciden. Elija la que busca:</span> | Un nombre, en lugar de una clave, coincidió con varias entidades; seleccione una. |
+
+## La vista de tabla {#the-table-view}
+
+<Screenshot
+  name="explorer/table"
+  alt="La tabla owners de Spring PetClinic: columnas con tipos de datos y claves, claves, usos y documentación"
+/>
+
+Una tabla o vista de base de datos (`/explore/table?name=owners`) procedente del SQL de un proyecto, con:
+
+- <span class="ci-ui">Vista de entidad</span> y <span class="ci-ui">Análisis de impacto</span>, y los filtros de evidencias;
+- <span class="ci-ui">Columnas</span>: <span class="ci-ui">Nombre</span>, <span class="ci-ui">Tipo de datos</span>, <span class="ci-ui">Admite valores NULL</span>
+  (<span class="ci-ui">Sí</span> / <span class="ci-ui">No</span>), <span class="ci-ui">Claves</span> (PK <span class="ci-ui">Clave principal</span>, FK
+  <span class="ci-ui">Clave externa</span>), <span class="ci-ui">Descripción</span> y <span class="ci-ui">Orígenes</span>;
+- <span class="ci-ui">Claves externas</span> (con la <span class="ci-ui">Tabla referenciada</span>), <span class="ci-ui">Referenciado por</span>, <span
+  class="ci-ui">Índices</span> y <span class="ci-ui">Desencadenadores</span>;
+- <span class="ci-ui">Usado por</span>: <span class="ci-ui">Código, SQL y procedimientos que leen o escriben en esta tabla.</span>;
+- <span class="ci-ui">Documentación</span> que la describe y sus <span class="ci-ui">Definiciones</span>.
+
+Sin coincidencias: <span class="ci-msg">No se encontró ninguna tabla ni vista con este nombre.</span> — <span class="ci-msg">Puede que la tabla aún no esté
+indexada o que esté definida en un proyecto que no puede leer.</span>; sin columnas: <span class="ci-ui">No se conocen columnas para esta tabla.</span>
+
+## Jerarquía de la documentación {#documentation-hierarchy}
+
+<Screenshot
+  name="explorer/hierarchy"
+  alt="La página de jerarquía de la documentación con sus parámetros"
+/>
+
+La documentación numerada (`1`, `1.2`, `1.2.3` …) forma capítulos, también repartidos entre archivos (una exportación plana de una wiki, con un archivo por capítulo). La
+página de jerarquía (`/explore/hierarchy?project=…`) reconstruye ese árbol:
+
+- <span class="ci-ui">Proyecto</span>, <span class="ci-ui">Prefijo de numeración</span> (por ejemplo, `1.2`: solo ese capítulo), <span
+  class="ci-ui">Profundidad máxima</span> (de 1 a 20), <span class="ci-ui">Incluir encabezados sin numerar</span> y, a continuación, <span class="ci-ui">Mostrar
+  jerarquía</span>.
+- <span class="ci-ui">Secciones</span> (<span class="ci-ui">… de … secciones</span>) en forma de árbol con <span class="ci-ui">Expandir todo</span> y
+  <span class="ci-ui">Contraer todo</span>. <span class="ci-ui">El capítulo superior se encontró en otro documento.</span> señala un capítulo superior situado en
+  otro archivo.
+- <span class="ci-ui">Problemas de jerarquía</span>: <span class="ci-ui">falta el capítulo superior</span> (`1.2.3` sin `1.2`), <span
+  class="ci-ui">capítulo superior ambiguo</span> y <span class="ci-ui">numeración duplicada</span>, con los <span class="ci-ui">Candidatos</span>;
+  o <span class="ci-ui">No se encontraron problemas de jerarquía.</span>
+
+Los proyectos sin encabezados numerados muestran <span class="ci-ui">No se encontraron secciones numeradas.</span>; cuando el árbol se recorta: <span
+class="ci-ui">No se muestran todas las secciones. Aumente la profundidad o filtre por numeración.</span>
+
+## Casos de uso {#use-cases}
+
+- **¿A qué afecta esta clase?** Busque `OrderService`, ábrala y consulte *Salientes*; use *Rastrear* en dirección descendente con profundidad 3 para ver la cadena completa.
+- **¿Quién usa esta tabla?** *Usado por* en la vista de tabla o *Impacto* en la entidad.
+- **¿Está documentado?** Las relaciones *Entrantes* de tipo *describe* o *menciona* proceden de la documentación; el [informe de
+  calidad](./projects#knowledge-quality) enumera las entidades sin documentar.
+- **Una estructura de capítulos clara.** La jerarquía de la documentación muestra los capítulos a los que les falta el capítulo superior antes de que publique una exportación.
+
+## Páginas relacionadas {#related}
+
+- [Análisis de impacto](./impact-analysis)
+- [Explorador de arquitectura y grafos](./graph-explorer): el mismo conocimiento en forma de grafos interactivos
+- [Buscar](./search)

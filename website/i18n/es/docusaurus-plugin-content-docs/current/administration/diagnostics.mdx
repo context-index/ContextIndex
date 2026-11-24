@@ -1,0 +1,122 @@
+---
+title: "Diagnóstico"
+description: "La versión, el entorno, las rutas de almacenamiento, el estado de la base de datos, la directiva de carpetas de origen y los últimos errores de indexación de la instalación en una sola página."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Diagnóstico** responde a «¿qué es esta instalación y funciona correctamente?» en una sola página: la versión y el entorno de ejecución, el modo y el
+inicio de sesión configurados, las carpetas y la base de datos, la directiva de carpetas de origen y los últimos errores de indexación. Ábrala en la barra lateral, en
+**Administración → Diagnóstico** (dirección `/admin/diagnostics`). Solo los administradores pueden verla. Subtítulo: <span class="ci-ui">Versión,
+entorno, almacenamiento y errores recientes.</span>
+
+<Screenshot
+  name="diagnostics/page"
+  alt="La página Diagnóstico: las tarjetas de recuentos, los datos de Sistema y Almacenamiento y herramientas, la directiva de carpetas de origen y los errores de indexación recientes"
+  marks={[
+    {n: 1, region: 'tiles'},
+    {n: 2, region: 'system'},
+    {n: 3, region: 'storage'},
+    {n: 4, region: 'policy'},
+    {n: 5, region: 'errors'},
+  ]}
+/>
+
+1. Los recuentos: <span class="ci-ui">Usuarios</span>, <span class="ci-ui">Claves de API activas</span>, <span class="ci-ui">Proyectos</span> (con
+   <span class="ci-ui">… carpetas de origen</span>) y <span class="ci-ui">Eventos de auditoría</span>. Cada tarjeta abre su página.
+2. <span class="ci-ui">Sistema</span> ([más abajo](#system)).
+3. <span class="ci-ui">Almacenamiento y herramientas</span> ([más abajo](#storage-and-tools)).
+4. <span class="ci-ui">Directiva de carpetas de origen</span> ([más abajo](#source-folder-policy)).
+5. <span class="ci-ui">Errores de indexación recientes</span> ([más abajo](#recent-indexing-errors)).
+
+El encabezado incluye <span class="ci-ui">Actualizar</span> (la página no se actualiza automáticamente) y <span class="ci-ui">Endpoint de
+estado</span>, que abre `/health` en una pestaña nueva.
+
+## Sistema {#system}
+
+| Dato | Muestra |
+|---|---|
+| <span class="ci-ui">Versión</span> | La versión y la compilación de ContextIndex. |
+| <span class="ci-ui">Entorno de ejecución</span> | El entorno de ejecución de .NET, por ejemplo, `.NET 11.0.0`. |
+| <span class="ci-ui">Sistema operativo</span> | El sistema operativo y la arquitectura del procesador. |
+| <span class="ci-ui">Equipo</span> | El nombre del equipo. (Las capturas de pantalla muestran el nombre de la instancia en su lugar). |
+| <span class="ci-ui">Tiempo de actividad</span> | El tiempo que lleva en ejecución el proceso del servidor. |
+| <span class="ci-ui">Memoria</span> | La memoria del proceso (conjunto de trabajo) y de su montón administrado (`GC`). |
+| <span class="ci-ui">Procesadores</span> | Los procesadores lógicos que puede utilizar el proceso. |
+| <span class="ci-ui">Modo de implementación</span> | `Local` o `Central` ([Modos Local y Central](./deployment-modes)). |
+| <span class="ci-ui">URL base pública</span> | `ContextIndex:PublicBaseUrl` o `–`. |
+| <span class="ci-ui">MCP remoto (Streamable HTTP)</span> | Habilitado o Deshabilitado, con <span class="ci-ui">… solicitudes/minuto</span>. |
+| <span class="ci-ui">Inicio de sesión externo (OIDC)</span> | Deshabilitado, o Habilitado con el texto del botón y la autoridad ([Inicio de sesión único](./single-sign-on)). |
+| <span class="ci-ui">Plugins</span> | Indica si la carga de plugins está habilitada (`ContextIndex:Plugins:Enabled`; consulte [Plugins](./plugins)). |
+
+## Almacenamiento y herramientas {#storage-and-tools}
+
+| Dato | Muestra | Si es incorrecto |
+|---|---|---|
+| <span class="ci-ui">Directorio de datos</span> | La carpeta con la base de datos, las claves y los modelos ([El directorio de datos](./data-directory)). | Configure `ContextIndex:DataDirectory` o `CONTEXTINDEX_DATA`. |
+| <span class="ci-ui">Modelos</span> | Los modelos de embeddings (`<data>/models`). | |
+| <span class="ci-ui">Plugins</span> | La carpeta de plugins (`<data>/plugins`, salvo que se configure otra). | |
+| <span class="ci-ui">Réplicas de Git</span> | Clones de repositorios remotos (`<data>/git-mirrors`). | |
+| <span class="ci-ui">Proveedor de base de datos</span> | `Sqlite` o `PostgreSql` y dónde se configura: `configuration`, `database.json` (seleccionado en [Base de datos](./database)) o `default`. | |
+| <span class="ci-ui">Cadena de conexión</span> | La cadena de conexión de la base de datos de gestión con la contraseña sustituida. | |
+| <span class="ci-ui">Estado de la base de datos</span> | <span class="ci-ui">Correcto</span> con la duración de una consulta de prueba, o <span class="ci-ui">Con problemas</span> con el error. | Consulte [Conexión PostgreSQL](../troubleshooting/postgresql-connection). |
+| Git | <span class="ci-ui">Disponible</span> o <span class="ci-ui">No disponible</span>: <span class="ci-ui">Instale Git y haga que esté disponible en el PATH para indexar referencias de Git y mostrar información del repositorio.</span> | Instale Git; reinicie ContextIndex. |
+| <span class="ci-ui">Ejecuciones de indexación en curso</span> | Las ejecuciones en curso en este momento. | Consulte [Trabajos de indexación](../user-guide/indexing-jobs). |
+
+## Directiva de carpetas de origen {#source-folder-policy}
+
+Las reglas efectivas para las carpetas de origen: el modo de implementación, <span class="ci-ui">Raíces de origen permitidas</span>,
+<span class="ci-ui">Nunca se indexa</span> (el directorio de datos, sus carpetas primarias y sus subcarpetas) y
+<span class="ci-ui">Hosts remotos permitidos</span>. Las reglas se explican en [Modos Local y Central](./deployment-modes#the-source-policy).
+
+Cuando todas las carpetas registradas cumplen la directiva: <span class="ci-ui">Todas las carpetas registradas cumplen la directiva de orígenes.</span>
+
+En caso contrario, una advertencia las enumera: <span class="ci-ui">… carpetas registradas infringen la directiva de orígenes y no se indexan</span> —
+<span class="ci-ui">Estas carpetas se registraron antes de que se aplicara la directiva actual (por ejemplo, antes de actualizar a 1.0) o de que
+cambiara la configuración. Cada ejecución de indexación las omite e informa de un error. Añada las raíces indicadas a continuación a la configuración y reinicie el
+servidor, o mueva o quite las carpetas.</span> La tabla muestra <span class="ci-ui">Proyecto</span>, <span class="ci-ui">Nombre de la
+carpeta</span>, <span class="ci-ui">Ruta</span>, <span class="ci-ui">Motivo y solución</span> y <span class="ci-ui">Último informe de
+indexación</span> (<span class="ci-ui">aún no hay ejecuciones</span> antes de la siguiente ejecución).
+
+Debajo de la tabla, <span class="ci-ui">Configuración que permite las carpetas</span> proporciona las listas completas en formato `appsettings.json` y como
+<span class="ci-ui">Variables de entorno</span> (<span class="ci-ui">Listas completas que incluyen las raíces ya configuradas
+(las matrices de configuración se combinan por índice). Utilice uno de los formatos y, a continuación, reinicie el servidor.</span>). Si la configuración no puede
+permitir una ubicación, se muestra <span class="ci-ui">La configuración no puede permitir esta ubicación: cambie la
+ruta de la carpeta o quite la carpeta.</span>
+
+| Motivo (extracto) | Solución |
+|---|---|
+| <span class="ci-msg">La carpeta no está dentro de una raíz de origen permitida de este servidor. …</span> | Añada una raíz a `ContextIndex:AllowedSourceRoots` o mueva la carpeta. |
+| <span class="ci-msg">Las implementaciones Central solo indexan carpetas dentro de ContextIndex:AllowedSourceRoots y no hay raíces configuradas. …</span> | Configure al menos una raíz. |
+| <span class="ci-msg">Sin raíces de origen configuradas, solo se aceptan carpetas en unidades fijas locales; esta carpeta está en una unidad de red, óptica o desconocida. …</span> | Añada la carpeta (o su recurso compartido) como raíz. |
+| <span class="ci-msg">Las rutas de red (UNC) solo se aceptan dentro de una raíz UNC permitida explícitamente. …</span> | Añada el recurso compartido como raíz UNC. |
+| <span class="ci-msg">La carpeta es un enlace simbólico o un punto de unión que se resuelve en …, que está fuera de las raíces de origen permitidas (…). …</span> | Registre una carpeta dentro de una raíz o permita el destino del enlace. |
+| <span class="ci-msg">La carpeta se solapa con el directorio de datos de ContextIndex (…), que contiene las claves, la base de datos y las réplicas de Git. …</span> | Elija una carpeta fuera del directorio de datos. |
+| <span class="ci-msg">El host remoto … no está en la lista de hosts remotos permitidos de este servidor (…). …</span> | Añada el host a `ContextIndex:Git:AllowedRemoteHosts`. |
+
+## Errores de indexación recientes {#recent-indexing-errors}
+
+Los 25 últimos errores de las ejecuciones de indexación: <span class="ci-ui">Hora</span>, <span class="ci-ui">Proyecto</span>,
+<span class="ci-ui">Fase</span> (con el analizador o componente), <span class="ci-ui">Ruta</span> (archivo y línea) y
+<span class="ci-ui">Mensaje</span>. <span class="ci-ui">Trabajos de indexación</span> abre las ejecuciones. Si no hay errores:
+<span class="ci-ui">No hay errores de indexación recientes.</span> Se conservan durante el periodo que permita la retención de diagnóstico de [Configuración](./settings).
+Causas y soluciones: [Problemas de indexación](../troubleshooting/indexing-problems).
+
+## El endpoint de estado {#the-health-endpoint}
+
+`GET /health` responde sin iniciar sesión: `Healthy` (HTTP 200) cuando responde la base de datos de gestión; en caso contrario, `Unhealthy` (HTTP 503). Está
+pensado para equilibradores de carga, comprobaciones de estado de Docker y sistemas de supervisión. No redirige a la configuración inicial.
+
+## Casos de uso {#use-cases}
+
+- **Una solicitud de asistencia.** Anote la versión, el sistema operativo y el proveedor de base de datos, o descargue el
+  [paquete de diagnóstico](./monitoring#the-diagnostics-package), que contiene toda esta información sin secretos.
+- **Después de una actualización.** Compruebe la versión, el estado de la base de datos y la directiva de carpetas de origen: las carpetas registradas antes de 1.0 pueden
+  infringirla.
+- **«Las referencias de Git no se indexan».** Consulte Git: <span class="ci-ui">No disponible</span> significa que Git no está en el PATH del servidor.
+
+## Páginas relacionadas {#related-pages}
+
+- [Configuración de supervisión](./monitoring): el paquete de diagnóstico, la retención y las alertas.
+- [El directorio de datos](./data-directory).
+- [Modos Local y Central](./deployment-modes).

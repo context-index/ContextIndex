@@ -1,0 +1,164 @@
+---
+title: Calidad de la búsqueda
+description: Hasta qué punto las búsquedas encuentran lo que buscan los usuarios - búsquedas sin resultados, con baja confianza y degradadas, latencia por modo y canal, actualidad del índice y consultas de referencia que miden la recuperación con el índice actual.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Calidad de la búsqueda** muestra si las búsquedas de usuarios, agentes y el chat encuentran algo: cuántas no devuelven nada, cuántas
+se basan en uno solo de los dos sistemas de recuperación, la rapidez de cada modo de búsqueda y si los índices están actualizados. Con las **consultas de
+referencia** puede medir la propia recuperación: consultas junto con el documento que deberían encontrar, evaluadas con el índice actual.
+
+Abra la página desde la barra lateral, en **Supervisión → Calidad de la búsqueda** (dirección `/monitoring/search`). Solo los administradores pueden verla.
+
+Las cifras proceden de las búsquedas de todos los canales: la página [Buscar](./search), la API HTTP, las herramientas MCP y el chat de IA. Las
+sugerencias de palabras clave del cuadro de búsqueda global no se contabilizan. De forma predeterminada, solo se guardan recuentos y tiempos, nunca el texto
+de las consultas.
+
+## La página {#the-page}
+
+<Screenshot
+  name="search-quality/page"
+  alt="Calidad de la búsqueda: el intervalo de tiempo, los cuatro indicadores, las búsquedas por día, la latencia por modo y canal, las consultas sin resultados, la actualidad del índice y las consultas de referencia"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'kpis'},
+    {n: 3, region: 'per-day'},
+    {n: 4, region: 'latency'},
+    {n: 5, region: 'zero-results'},
+    {n: 6, region: 'freshness'},
+    {n: 7, region: 'reference'},
+  ]}
+/>
+
+1. El intervalo de tiempo: <span class="ci-ui">24 h</span>, <span class="ci-ui">7 días</span> (predeterminado), <span class="ci-ui">30
+   días</span>, <span class="ci-ui">90 días</span>, <span class="ci-ui">1 año</span> o <span class="ci-ui">Personalizado</span>, hasta
+   donde lleguen los datos de uso conservados (<span class="ci-ui">Retención de datos de uso (días)</span> en la [configuración](../administration/settings),
+   90 de forma predeterminada). Consulte [El intervalo de tiempo](./api-analytics#the-time-range). La opción <span class="ci-ui">Actualizar</span>, situada al lado, vuelve a cargar la
+   página.
+2. Los [indicadores](#figures).
+3. <span class="ci-ui">Búsquedas por día</span>: búsquedas, búsquedas sin resultados, con baja confianza y degradadas
+   (<span class="ci-ui">Totales diarios</span>, por día UTC).
+4. <span class="ci-ui">Latencia por modo</span> (`hybrid`, `keyword`, `semantic`) y <span class="ci-ui">Latencia por canal</span>
+   (<span class="ci-ui">Interfaz web</span>, <span class="ci-ui">API HTTP</span>, <span class="ci-ui">MCP (agentes de IA)</span>, <span class="ci-ui">Línea de comandos (CLI)</span> y <span class="ci-ui">Evaluación de la calidad de búsqueda</span> para las consultas de referencia): <span class="ci-ui">Solicitudes</span>,
+   <span class="ci-ui">Media</span>, <span class="ci-ui">P50</span> y <span class="ci-ui">P95</span>. Estos percentiles son
+   exactos.
+5. <span class="ci-ui">Consultas sin resultados más frecuentes</span>: las 20 consultas más frecuentes que no encontraron nada, con su
+   recuento (se comparan sin distinguir mayúsculas de minúsculas e ignorando los espacios al principio y al final). Solo mientras se registra el texto de las consultas; consulte [más abajo](#query-text).
+6. <span class="ci-ui">Actualidad del índice</span>: para cada proyecto, el <span class="ci-ui">Último índice correcto</span> y
+   <span class="ci-ui">Indexado</span>, <span class="ci-ui">Desactualizado</span> o <span class="ci-ui">nunca indexado</span>. El identificador del proyecto abre
+   sus estadísticas. El estado *Desactualizado* se explica en el [Panel de operaciones](./operations-dashboard#tiles).
+7. Las [consultas de referencia](#reference-queries).
+
+## Indicadores {#figures}
+
+<Screenshot
+  name="search-quality/kpis"
+  alt="Búsquedas, sin resultados, baja confianza y búsquedas degradadas"
+  marks={[
+    {n: 1, region: 'searches'},
+    {n: 2, region: 'zero-results'},
+    {n: 3, region: 'low-confidence'},
+    {n: 4, region: 'degraded'},
+  ]}
+/>
+
+| # | Indicador | Qué muestra | Qué le indica |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Búsquedas</span> | Todas las búsquedas del intervalo, con <span class="ci-ui">… falló</span> (búsquedas que terminaron con un error) | |
+| 2 | <span class="ci-ui">Sin resultados</span> | Búsquedas completadas correctamente que no encontraron nada y su proporción | Los usuarios buscan algo que no está indexado o emplean palabras que no aparecen en los documentos. Consulte las [consultas sin resultados](#query-text). |
+| 3 | <span class="ci-ui">Baja confianza</span> | <span class="ci-ui">… de las búsquedas híbridas cuyo mejor resultado procedía de un solo sistema de recuperación</span> | En una búsqueda híbrida, la búsqueda por palabras clave y la semántica coinciden en el mejor resultado cuando este es sólido. Cuando solo una de ellas lo encuentra, el resultado ofrece menos certeza: a menudo se trata de un nombre poco habitual (solo palabras clave) o de una pregunta vaga (solo semántica). |
+| 4 | <span class="ci-ui">Degradadas</span> | <span class="ci-ui">La búsqueda semántica no estaba disponible</span>: búsquedas atendidas con un modo menos potente que el solicitado | El modelo de embeddings no estaba disponible o falló, por lo que una búsqueda híbrida o semántica recurrió a las palabras clave. Consulte [Modelos y embeddings](./models-and-embeddings). |
+
+## Texto de las consultas {#query-text}
+
+El texto de las consultas solo se registra cuando un administrador activa <span class="ci-ui">Registrar el texto de las búsquedas</span> en la
+[configuración](../administration/settings) (<span class="ci-ui">Desactivado de forma predeterminada: solo se guardan recuentos y tiempos.</span>). Hasta
+entonces, el panel muestra <span class="ci-ui">El texto de las consultas no se registra</span> —
+<span class="ci-ui">Active «Registrar el texto de las búsquedas» en la configuración del sistema para ver las consultas sin resultados (se conservan solo durante el
+periodo de retención configurado).</span> con un enlace a <span class="ci-ui">Configuración</span>.
+
+El texto de las consultas registrado se elimina una vez transcurrido el número de días indicado en <span class="ci-ui">Texto de consultas registrado</span> de la [configuración de
+supervisión](../administration/monitoring) (7 de forma predeterminada, 1–365); los recuentos se conservan. Solo tienen texto las búsquedas realizadas mientras el interruptor está
+activado. En las capturas de pantalla está activado, por lo que se enumeran las búsquedas por palabras clave de términos que no aparecen en ninguno de los proyectos de ejemplo.
+
+## Consultas de referencia {#reference-queries}
+
+<span class="ci-ui">Consultas con el documento que debería encontrarse; evaluadas con el índice actual (posición entre los
+10 primeros).</span>
+
+<Screenshot
+  name="search-quality/reference"
+  alt="Consultas de referencia: Evaluar ahora, el resumen con Hit@1, Hit@3, Hit@10, rango recíproco medio y latencia media, el formulario y la tabla de consultas con su última posición"
+  marks={[
+    {n: 1, region: 'evaluate'},
+    {n: 2, region: 'summary'},
+    {n: 3, region: 'form'},
+    {n: 4, region: 'table'},
+  ]}
+/>
+
+1. <span class="ci-ui">Evaluar ahora</span> ejecuta cada consulta de referencia una vez (los 10 primeros resultados, con sus permisos) y guarda
+   su posición y tiempo: <span class="ci-ui">Consultas de referencia evaluadas.</span> Está deshabilitado mientras no haya consultas de referencia.
+   Nada se ejecuta automáticamente: evalúe después de cambiar los proyectos, el modelo de embeddings o la configuración, y compare.
+2. El resumen de la última evaluación:
+
+   | Indicador | Qué muestra |
+   |---|---|
+   | <span class="ci-ui">Hit@1</span>, <span class="ci-ui">Hit@3</span>, <span class="ci-ui">Hit@10</span> | La proporción de consultas cuyo documento esperado fue el primer resultado, estuvo entre los tres primeros o entre los diez primeros. |
+   | <span class="ci-ui">Rango recíproco medio</span> | La media de 1 ÷ posición (1 para la posición 1, 0.5 para la posición 2, …, 0 si no está entre los 10 primeros): un único número para todo el conjunto; 1.000 es perfecto. |
+   | <span class="ci-ui">Latencia media</span> | El tiempo medio de una consulta, con <span class="ci-ui">… de … consultas evaluadas</span>. |
+
+3. El formulario para añadir una consulta:
+
+   | Campo | Valores | Notas |
+   |---|---|---|
+   | <span class="ci-ui">Consulta</span> | 1–500 caracteres, obligatorio | Lo que preguntaría un usuario. |
+   | <span class="ci-ui">Ruta del documento esperado</span> | 1–512 caracteres, obligatorio, por ejemplo `docs/orders.md` | La ruta del documento que debería encontrarse, relativa a su carpeta de origen, opcionalmente precedida del nombre del origen. Un resultado cuenta cuando su ruta **empieza por** este texto, por lo que una carpeta (`src/Basket.API/`) acepta cualquier documento que contenga. |
+   | <span class="ci-ui">Proyecto</span> | <span class="ci-ui">Todos los proyectos</span> o un proyecto | Dónde busca la consulta. |
+   | <span class="ci-ui">Modo</span> | <span class="ci-ui">Híbrida</span> (predeterminado), <span class="ci-ui">Palabras clave</span>, <span class="ci-ui">Semántica</span> | El modo de búsqueda de la consulta. |
+
+   <span class="ci-ui">Añadir consulta de referencia</span> la añade (<span class="ci-ui">Consulta de referencia añadida.</span>); se evalúa la
+   próxima vez que pulse *Evaluar ahora*.
+4. La tabla: <span class="ci-ui">Consulta</span>, <span class="ci-ui">Ruta del documento esperado</span>, <span class="ci-ui">Proyecto</span>,
+   <span class="ci-ui">Modo</span>, <span class="ci-ui">Última posición</span> (`#1` en verde, `#2`–`#3` en azul, posiciones inferiores en ámbar,
+   <span class="ci-ui">no está entre los 10 primeros</span> en rojo, `–` antes de la primera evaluación), <span class="ci-ui">Última latencia</span>,
+   <span class="ci-ui">Última evaluación</span> y el botón de eliminar. Al eliminar, se pregunta <span class="ci-ui">¿Eliminar la consulta de referencia
+   «…»?</span> y se confirma con <span class="ci-ui">Consulta de referencia eliminada.</span>
+
+Las operaciones de añadir y eliminar consultas de referencia se registran en el [registro de auditoría](../administration/security-and-audit)
+(`reference-query.created`, `reference-query.deleted`). Se pueden conservar como máximo 200 consultas de referencia.
+
+| Mensaje | Causa | Solución |
+|---|---|---|
+| <span class="ci-msg">Introduzca la consulta.</span> | *Consulta* está vacío. | Introduzca la consulta. |
+| <span class="ci-msg">Introduzca la ruta del documento que debería encontrarse.</span> | *Ruta del documento esperado* está vacío. | Introduzca la ruta tal como aparece en los resultados de búsqueda. |
+| <span class="ci-msg">La consulta debe contener 1-500 caracteres.</span>, <span class="ci-msg">La ruta esperada debe contener 1-512 caracteres.</span> | Un valor es demasiado largo. | Acórtelo. |
+| <span class="ci-msg">Se admiten como máximo 200 consultas de referencia.</span> | El conjunto está completo. | Elimine las consultas que ya no necesite. |
+| <span class="ci-msg">Consulta de referencia no encontrada.</span> | Otra persona la ha eliminado entretanto. | No es necesario hacer nada. |
+| <span class="ci-ui">Aún no hay consultas de referencia</span> — <span class="ci-ui">Añada consultas que hacen sus usuarios, con el documento que esperan, para seguir la calidad de la recuperación a lo largo del tiempo.</span> | El conjunto está vacío. | Añada las preguntas que hacen realmente sus usuarios. |
+
+## Mensajes {#messages}
+
+| Mensaje | Causa | Solución |
+|---|---|---|
+| <span class="ci-msg">No se pudo cargar el informe de calidad de la búsqueda.</span> | No se pudo leer la base de datos. | <span class="ci-ui">Reintentar</span>; compruebe el registro del servidor. |
+| <span class="ci-ui">No hay búsquedas en este periodo.</span> | Nadie realizó búsquedas en el intervalo. | Seleccione un intervalo más amplio. |
+
+## Casos de uso {#use-cases}
+
+- **Los usuarios no encuentran documentos.** Active el registro del texto de las consultas durante una semana y, después, consulte *Consultas sin resultados más frecuentes*: indexe la
+  documentación que falta o añádale las palabras que usan los usuarios.
+- **Elegir un modelo de embeddings.** Cree un conjunto de 20–50 consultas de referencia a partir de preguntas reales, pulse *Evaluar ahora*, cambie el modelo en
+  [Modelos y embeddings](./models-and-embeddings), vuelva a generar los embeddings, evalúe de nuevo y compare *Hit@3* y el rango recíproco medio.
+- **La búsqueda se ha vuelto más lenta.** *Latencia por modo*: un modo `semantic` lento apunta al modelo de embeddings o a un proyecto SQLite grande; un
+  canal `mcp` lento apunta a páginas de resultados grandes de los agentes.
+- **Muchas búsquedas degradadas.** La búsqueda semántica no está disponible: compruebe el modelo de embeddings y el [Panel de
+  operaciones](./operations-dashboard).
+
+## Páginas relacionadas {#related-pages}
+
+- [Buscar](./search): los modos de búsqueda.
+- [Modelos y embeddings](./models-and-embeddings).
+- [Configuración](../administration/settings): registro del texto de las consultas y retención de datos de uso.
+- [Configuración de supervisión](../administration/monitoring): retención del texto de las consultas registrado.
