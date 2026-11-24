@@ -104,7 +104,7 @@ jobs:
       - name: Blazor component tests
         run: dotnet test --project tests/ContextIndex.Web.Tests -c Release --no-build
       # Chromium is cached per runner OS, architecture and Playwright version (playwright install skips a browser that is present; the
-      # system packages of --with-deps are installed every time). NuGet packages are deliberately not cached: the restore of this solution
+      # Linux system packages of --with-deps are installed every time). NuGet packages are deliberately not cached: the restore of this solution
       # is a few GB per OS (Playwright drivers, ONNX Runtime, llama.cpp and Tree-sitter natives), four of them would exceed the
       # repository's 10 GB cache and evict each other, and restoring from nuget.org on the hosted runners is about as fast.
       - name: Playwright version
@@ -112,18 +112,32 @@ jobs:
         if: hashFiles('tests/ContextIndex.E2ETests/ContextIndex.E2ETests.csproj') != ''
         shell: bash
         run: echo "version=$(sed -n 's/.*Include="Microsoft.Playwright" Version="\([^"]*\)".*/\1/p' Directory.Packages.props)" >> "$GITHUB_OUTPUT"
-      - name: Cache the Playwright browser
+      # Restore and save are separate steps so the browser is saved right after the install, even when the tests fail afterwards.
+      - name: Restore the Playwright browser
+        id: pwcache
         if: steps.playwright.outputs.version != ''
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.os == 'Linux' && '~/.cache/ms-playwright' || runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || '~\AppData\Local\ms-playwright' }}
+          key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+      # --with-deps only on Linux (system libraries Chromium needs); on Windows it installs the Media Foundation feature (~3 min) and
+      # on macOS nothing headless Chromium needs; the tests use no audio or video.
+      - name: Install the Playwright browser
+        if: steps.playwright.outputs.version != ''
+        shell: pwsh
+        run: |
+          if ($IsLinux) { ./tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright.ps1 install --with-deps chromium }
+          else { ./tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright.ps1 install chromium }
+      - name: Save the Playwright browser
+        if: steps.playwright.outputs.version != '' && steps.pwcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.os == 'Linux' && '~/.cache/ms-playwright' || runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || '~\AppData\Local\ms-playwright' }}
           key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
       - name: Browser end-to-end tests (Playwright)
         if: hashFiles('tests/ContextIndex.E2ETests/ContextIndex.E2ETests.csproj') != ''
         shell: pwsh
-        run: |
-          ./tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
-          dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
+        run: dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
       - name: Upload Playwright screenshots and traces
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
