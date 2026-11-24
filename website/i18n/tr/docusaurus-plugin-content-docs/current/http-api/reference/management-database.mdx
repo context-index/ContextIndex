@@ -1,11 +1,11 @@
 ---
 title: Yönetim veritabanı
-description: ContextIndex HTTP API yönetim veritabanı uç noktaları ile erişim, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleri.
+description: Erişim bilgileri, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API'nin yönetim veritabanı uç noktaları.
 toc_max_heading_level: 2
 ---
 
 Kullanıcıların, ayarların ve projelerin veritabanı: kullanılan veritabanı, başka bir veritabanının test edilmesi ve yeniden başlatmanın
-ardından geçerli olacak yeni bir veritabanının seçilmesi. Yalnızca yönetici oturumu. Ayrıntılar: [Veritabanı](../../administration/database).
+ardından geçerli olacak yeni bir veritabanının seçilmesi. Yalnızca yönetici oturumuyla erişilebilir. Ayrıntılar: [Veritabanı](../../administration/database).
 
 Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../reference).
 
@@ -25,14 +25,14 @@ Kullanılan yönetim veritabanı ve yeniden başlatmayı bekleyen kayıtlı seç
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -56,14 +56,14 @@ PostgreSQL rolü veritabanı oluşturamıyorsa canCreateDatabases=false ve privi
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -71,7 +71,7 @@ PostgreSQL rolü veritabanı oluşturamıyorsa canCreateDatabases=false ve privi
 |---|---|
 | `application/json` | [`ManagementDatabaseRequest`](#schema-managementdatabaserequest) |
 
-Örnek (kayıtlı bağlantı üzerinden PostgreSQL):
+Örnek (Kayıtlı bağlantı üzerinden PostgreSQL):
 
 ```json
 {
@@ -86,7 +86,7 @@ PostgreSQL rolü veritabanı oluşturamıyorsa canCreateDatabases=false ve privi
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ManagementDatabaseTestResult`](#schema-managementdatabasetestresult) |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -114,14 +114,14 @@ Kullanıcılar, ayarlar, API anahtarları, projeler ve geçmiş taşınmaz. Veri
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -129,7 +129,7 @@ Kullanıcılar, ayarlar, API anahtarları, projeler ve geçmiş taşınmaz. Veri
 |---|---|
 | `application/json` | [`ManagementDatabaseRequest`](#schema-managementdatabaserequest) |
 
-Örnek (kayıtlı bağlantı üzerinden PostgreSQL):
+Örnek (Kayıtlı bağlantı üzerinden PostgreSQL):
 
 ```json
 {
@@ -144,7 +144,7 @@ Kullanıcılar, ayarlar, API anahtarları, projeler ve geçmiş taşınmaz. Veri
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -202,7 +202,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `majorVersion` | tamsayı (int32) | hayır |  |
+| `majorVersion` | tam sayı (int32) | hayır |  |
 | `version` | dize | hayır |  |
 | `versionText` | dize, null olabilir | hayır |  |
 | `platform` | dize, null olabilir | hayır |  |
@@ -216,6 +216,6 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `pgvectorTrusted` | mantıksal, null olabilir | hayır |  |
 | `pgvectorInTemplate1` | mantıksal, null olabilir | hayır |  |
 | `host` | dize, null olabilir | hayır |  |
-| `port` | tamsayı (int32) | hayır |  |
+| `port` | tam sayı (int32) | hayır |  |
 
 {/* END GENERATED API REFERENCE */}

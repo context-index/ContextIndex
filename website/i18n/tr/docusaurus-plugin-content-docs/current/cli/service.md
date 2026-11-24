@@ -4,7 +4,7 @@ description: "Web sunucusunu Windows hizmeti veya systemd hizmeti olarak kaydetm
 ---
 
 `contextindex service`, bir sürüm arşivinin **web sunucusunu** işletim sistemi hizmeti olarak kaydeder, kaldırır ve
-durumunu gösterir. **Windows hizmetleri** ve **systemd** (Linux) ile çalışır. macOS'te `service` komutu yoktur: sürüm arşivindeki
+durumunu gösterir. **Windows hizmetleri** ve **systemd** (Linux) ile çalışır. macOS'ta `service` komutu yoktur: sürüm arşivindeki
 launchd örneğini kullanın ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
 
 ```text
@@ -195,4 +195,4 @@ kurulumu taşıyın: [Mevcut kurulum](../administration/running-as-a-service.md#
   systemd birimi ve güvenlik önlemleri, GPU erişimi ve launchd örneği.
 - [Veri dizini](../administration/data-directory.md).
 - [Windows](../installation/windows.md), [Linux](../installation/linux.md) ve [macOS](../installation/macos.md) kurulumu.
-- [CLI başvuru kılavuzu](./index.md).
+- [CLI başvurusu](./index.md).

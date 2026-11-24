@@ -12,4 +12,4 @@ Bu sayfa dokümantasyon planının bir parçasıdır ve sonraki bir adımda tama
 ## Bu sayfanın kapsamı {#what-this-page-will-cover}
 
 - Kılavuzun düzeni (gezinme sırasına göre her ekran için bir sayfa)
-- Roller: okuyucuların, bakım sorumlularının ve yöneticilerin gördükleri
+- Roller: okuyucuların, bakımcıların ve yöneticilerin gördükleri

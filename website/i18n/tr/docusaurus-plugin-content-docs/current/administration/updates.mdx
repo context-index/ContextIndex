@@ -114,7 +114,7 @@ gömülü olan notlar, herhangi bir ağ bağlantısı olmadan gösterilir.
 | <span class="ci-ui">Depo</span> | Sürümleri denetlenen GitHub deposu (`owner/name`). |
 
 <span class="ci-ui">Denetim, bu deponun GitHub Releases API'sine tek bir HTTPS isteği gönderir. İstek proje, kullanıcı veya kurulum verisi içermez.</span>
-Daha açık olarak: genel bir kullanıcı aracısı (`ContextIndex-UpdateCheck/1`) ve koşullu bir `If-None-Match` başlığıyla, kimlik bilgileri olmadan
+Daha açık olarak: genel bir kullanıcı aracısı (`ContextIndex-UpdateCheck/1`) ve koşullu bir `If-None-Match` üst bilgisiyle, kimlik bilgileri olmadan
 tek bir `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` isteği gönderilir. Sonuç yönetim veritabanında
 saklanır; böylece sayfa ve *Yeni* işareti, yeniden başlatmanın ardından yeni bir istek gönderilmeden çalışır.
 
@@ -162,7 +162,7 @@ Daha yeni bir sürüm bulunduğunda <span class="ci-ui">… sürümüne yükselt
    <span class="ci-ui">İndirmeyi doğrulayın</span>, `sha256sum -c SHA256SUMS.txt --ignore-missing` ve
    `gh attestation verify <archive> --repo <owner/name>` komutlarını gösterir. Sayfa, SHA-256 değerini sürümün `SHA256SUMS.txt` dosyasıyla (ve bildirildiğinde
    GitHub'ın varlık özetiyle) karşılaştırır; derleme kökeni ve `SHA256SUMS.txt` dosyasının Sigstore imzası sunucu tarafından doğrulanmaz.
-   İmza için `cosign verify-blob` komutu [İndirmeyi doğrulama](../installation/verify-download#signature) sayfasındadır.
+   İmza için `cosign verify-blob` komutu [İndirilen bir dosyayı doğrulama](../installation/verify-download#signature) sayfasındadır.
 
 **Kapsayıcı görüntüsü:** <span class="ci-ui">Bu örnek bir kapsayıcı görüntüsünden çalışıyor. Görüntü sürümünü değiştirerek yükseltin; ContextIndex, Docker'ı hiçbir zaman kendisi denetlemez.</span>
 <span class="ci-ui">Komutlar (üretim Compose dosyaları)</span>: `.env` dosyasında `CONTEXTINDEX_VERSION=<version>` ayarını yapın
@@ -202,7 +202,7 @@ Denetimlerin mümkün olup olmadığını dağıtım belirler (`ContextIndex:Upd
 | `ContextIndex:Updates:Allowed` | `true` | `false`: hiçbir denetim ve indirme yapılmaz (ağdan yalıtılmış veya merkezi olarak yönetilen kurulumlar). |
 | `ContextIndex:Updates:Repository` | sürümün derlendiği depo | Sürümleri denetlenen deponun `owner/name` değeri. |
 | `ContextIndex:Updates:ApiBaseUrl` | `https://api.github.com` | GitHub Enterprise Server: `https://<host>/api/v3`. |
-| `ContextIndex:Updates:AllowedDownloadHosts` | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Sürüm arşivinin gelebileceği ana makineler (yönlendirmelerden sonra). |
+| `ContextIndex:Updates:AllowedDownloadHosts` | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Sürüm arşivinin gelebileceği ana bilgisayarlar (yönlendirmelerden sonra). |
 | `ContextIndex:Updates:MaxDownloadBytes` | `1073741824` (1 GB) | İndirilebilecek en büyük arşiv. |
 | `ContextIndex:Updates:DownloadDirectory` | `<data>/updates` | Doğrulanmış arşivlerin saklandığı yer. |
 

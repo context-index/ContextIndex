@@ -109,20 +109,20 @@ Diskteki günlük dosyalarının [Gözlemlenebilirlik](./observability#local-log
 | Ayar | Varsayılan | Aralık | Oluşturduğu uyarı |
 |---|---|---|---|
 | <span class="ci-ui">Uyarı oluştur</span> | açık | | Kapalı: yeni uyarı oluşturulmaz. |
-| <span class="ci-ui">Ana bilgisayar CPU (5 dakikalık ortalama)</span> | 90 % | 1–100 | Yüksek CPU kullanımı |
-| <span class="ci-ui">Ana bilgisayar belleği</span> | 90 % | 1–100 | Yüksek bellek kullanımı |
-| <span class="ci-ui">Boş disk alanı şunun altında</span> | 10 % | 0–99 | Az disk alanı (veri dizininin bulunduğu birim) |
+| <span class="ci-ui">Ana bilgisayar CPU (5 dakikalık ortalama)</span> | %90 | 1–100 | Yüksek CPU kullanımı |
+| <span class="ci-ui">Ana bilgisayar belleği</span> | %90 | 1–100 | Yüksek bellek kullanımı |
+| <span class="ci-ui">Boş disk alanı şunun altında</span> | %10 | 0–99 | Düşük disk alanı (veri dizininin bulunduğu birim) |
 | <span class="ci-ui">Tüm birimlerde boş alanı denetle</span> | kapalı | | <span class="ci-ui">Boş alan eşiğini yalnızca veri dizinini içeren birime değil, her sabit birime uygula.</span> |
-| <span class="ci-ui">Disk etkin süresi uyarısı</span> | 0 (kapalı) | 0–100 % | Disk meşgul (5 dakikalık ortalama) |
-| <span class="ci-ui">Ağ hatası uyarısı</span> | 0 (kapalı) | 0–1,000,000 /dk | Ağ hataları (alma ve gönderme, 5 dakikalık ortalama) |
-| <span class="ci-ui">GPU belleği uyarısı</span> | 0 (kapalı) | 0–100 % | GPU belleği neredeyse dolu. Varsayılan olarak kapalıdır: yerel yapay zekâ modelleri genellikle GPU belleğini bilerek doldurur. |
+| <span class="ci-ui">Disk etkin süresi uyarısı</span> | 0 (kapalı) | %0–100 | Disk meşgul (5 dakikalık ortalama) |
+| <span class="ci-ui">Ağ hatası uyarısı</span> | 0 (kapalı) | 0–1.000.000 /dk | Ağ hataları (alma ve gönderme, 5 dakikalık ortalama) |
+| <span class="ci-ui">GPU belleği uyarısı</span> | 0 (kapalı) | %0–100 | GPU belleği neredeyse dolu. Varsayılan olarak kapalıdır: yerel yapay zekâ modelleri genellikle GPU belleğini bilerek doldurur. |
 | <span class="ci-ui">Sıcaklık uyarısı</span> | 0 (kapalı) | 0–150 °C | Yüksek sıcaklık (herhangi bir sensör veya GPU, 5 dakikalık ortalama) |
-| <span class="ci-ui">HTTP API hata oranı (15 dk)</span> | 10 % | 1–100 | HTTP API hatalarında ani artış (5xx ve zaman aşımları) |
-| <span class="ci-ui">Hata oranı için minimum istek sayısı</span> | 20 | 1–1,000,000 | Hata oranı yalnızca 15 dakika içindeki istek sayısı bu değeri aştığında değerlendirilir. |
-| <span class="ci-ui">Reddedilen MCP istekleri (15 dk)</span> | 20 | 1–1,000,000 | Reddedilen MCP istekleri (401/403) |
-| <span class="ci-ui">Hız sınırına takılan istekler (15 dk)</span> | 100 | 0–1,000,000 | Hız sınırlarına ulaşıldı. <span class="ci-ui">Uyarı oluşturan, hız sınırları tarafından reddedilmiş API ve MCP isteği sayısı (0 = kapalı).</span> |
-| <span class="ci-ui">Yavaş istek eşiği (P95)</span> | 3000 ms | 10–600,000 | Uyarı oluşturmaz: analiz sayfaları, 95. yüzdelik değeri bu süreden daha yavaş olan işlemleri işaretler. |
-| <span class="ci-ui">Dizinin güncelliğini yitirme süresi</span> | 72 sa | 1–87,600 | Güncelliğini yitirmiş dizin; zamanlanmış veya izlemeye dayalı dizinlemesi olan ve son başarılı çalışması bu süreden daha eski olan projeler için. |
+| <span class="ci-ui">HTTP API hata oranı (15 dk)</span> | %10 | 1–100 | HTTP API hatalarında ani artış (5xx ve zaman aşımları) |
+| <span class="ci-ui">Hata oranı için minimum istek sayısı</span> | 20 | 1–1.000.000 | Hata oranı yalnızca 15 dakika içindeki istek sayısı bu değeri aştığında değerlendirilir. |
+| <span class="ci-ui">Reddedilen MCP istekleri (15 dk)</span> | 20 | 1–1.000.000 | Reddedilen MCP istekleri (401/403) |
+| <span class="ci-ui">Hız sınırına takılan istekler (15 dk)</span> | 100 | 0–1.000.000 | Hız sınırlarına ulaşıldı. <span class="ci-ui">Uyarı oluşturan, hız sınırları tarafından reddedilmiş API ve MCP isteği sayısı (0 = kapalı).</span> |
+| <span class="ci-ui">Yavaş istek eşiği (P95)</span> | 3000 ms | 10–600.000 | Uyarı oluşturmaz: analiz sayfaları, 95. yüzdelik değeri bu süreden daha yavaş olan işlemleri işaretler. |
+| <span class="ci-ui">Dizinin güncelliğini yitirme süresi</span> | 72 sa | 1–87.600 | Güncel olmayan dizin; zamanlanmış veya izlemeye dayalı dizinlemesi olan ve son başarılı çalışması bu süreden daha eski olan projeler için. |
 
 <span class="ci-ui">0 bu uyarıyı kapatır.</span> ifadesi, kapatılabilen eşikleri belirtir. Uyarılar bildirim zilinde ve
 [İşlemler panosu](../user-guide/operations-dashboard) sayfasında görünür; [Bildirimler](./notifications) sayfasındaki yapılandırmaya göre
@@ -143,7 +143,7 @@ e-posta, Telegram veya webhook'lar aracılığıyla iletilir (*Kaynaklar* ve *Ku
 1. <span class="ci-ui">Saklamayı şimdi uygula</span>: <span class="ci-ui">Günlük bakımı beklemek yerine saklama sürelerini şimdi uygulayın.</span>
    <span class="ci-ui">Saklama sürelerinden daha eski izleme verileri şimdi silinsin mi? Bu işlem geri alınamaz.</span> sorusunu sorar
    ve ardından <span class="ci-ui">… dakikalık dilim, … saatlik ve … günlük özet, … bildirim ve … dizinleme çalışması kaldırıldı; … sorgu metni temizlendi.</span>
-   sonucunu bildirir (denetim işlemi: `monitoring.retention-completed`).
+   sonucunu bildirir (denetim eylemi: `monitoring.retention-completed`).
 2. <span class="ci-ui">Uyarıları şimdi değerlendir</span>: eşikleri hemen denetler (<span class="ci-ui">Uyarılar değerlendirildi.</span>).
    İzleme yapılandırma ile devre dışı bırakıldığında: <span class="ci-msg">Uyarılar yapılandırma ile devre dışı bırakılmış.</span>
 3. <span class="ci-ui">Kullanım ve kaynak bütçeleri</span>: <span class="ci-ui">Geçerli sınırlar (salt okunur).</span> Açıklamada mod,
@@ -199,7 +199,7 @@ Bu sayfadaki ayarlar izlemeyi çalışma zamanında ayarlar. Nelerin toplanacağ
 | `ContextIndex:Monitoring:SystemMonitor:*` | | Sistem izleyicisinin GPU, sensör ve ağ arayüzleri; [yapılandırma başvurusuna](./configuration-reference) bakın. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | ayarlanmamış | [Gözlemlenebilirlik](./observability#where-the-settings-come-from) sayfasında bir uç nokta kaydedilmediğinde metriklerin, izlerin ve günlüklerin dışa aktarımı için kullanılan OTLP uç noktasıdır; bu sayfa dışa aktarımı çalışma zamanında yapılandırır (yeniden başlatma gerekmez). Prometheus metrikleri OTLP üzerinden alır; `/metrics` uç noktası yoktur. |
 
-## Kullanım örnekleri {#use-cases}
+## Kullanım senaryoları {#use-cases}
 
 - **Küçük bir disk.** Saatlik ve günlük özetlerin saklama sürelerini azaltın ve *Tahmini depolama* toplamını izleyin; ardından *Saklamayı şimdi uygula* seçeneğini kullanın.
 - **Yoğun bir GPU sunucusu.** *GPU belleği uyarısı* seçeneğini yalnızca modellerin GPU belleğini doldurmaması gerekiyorsa açın; *Sıcaklık uyarısı* değerini yaklaşık

@@ -108,7 +108,7 @@ Aralık adreste saklanır: `?range=7d` veya `?range=custom&from=2026-11-01T08:00
 görünüm yer imlerine eklenebilir veya paylaşılabilir ve yeniden yüklemeden sonra korunur. Adresteki bilinmeyen veya geçersiz bir aralık, sayfanın
 varsayılanına döner.
 
-| Mesaj | Nedeni | Çözüm |
+| Mesaj | Neden | Çözüm |
 |---|---|---|
 | <span class="ci-msg">Tarih ve saat girin.</span> | Bir alan boş veya geçerli bir tarih ve saat içermiyor. | Her iki alanı da doldurun. |
 | <span class="ci-msg">Bitiş başlangıçtan sonra olmalıdır.</span> | *Bitiş*, *Başlangıç* değerinden sonra değil. | İkisinden birini düzeltin. |
@@ -161,16 +161,16 @@ ekleyen [MCP analizi](./mcp-analytics) sayfasında aynıdır.
 | 6 | <span class="ci-ui">Zaman aşımları / iptaller</span> | Zaman aşımına uğrayan istekler (408 ve 504 durumları dahil) ve istemcinin vazgeçtiği istekler; ayrıca <span class="ci-ui">Zaman aşımı oranı …</span>. |
 | 7 | <span class="ci-ui">Farklı çağıranlar</span> | İstekleri kaç farklı OAuth istemcisinin, API anahtarının veya kullanıcının yaptığı. |
 
-Yüzdelikler gecikme histogramlarından tahmin edilir (zaman dilimi sınırları 1, 2, 5, 10, 20, 50, 100, 200, 300, 500, 750, 1000, 1500,
+Yüzdelikler gecikme histogramlarından tahmin edilir (kova sınırları 1, 2, 5, 10, 20, 50, 100, 200, 300, 500, 750, 1000, 1500,
 2000, 3000, 5000, 10000, 30000 ve 60000 ms). Karşılaştırma için yeterince doğrudurlar ve zaman, örnekler
 ve gruplar arasında doğru şekilde birleştirilirler.
 
 Göstergelerin üzerindeki uyarılar:
 
-| Uyarı | Nedeni |
+| Uyarı | Neden |
 |---|---|
-| <span class="ci-msg">Hata oranı (…), yapılandırılan eşiğin üzerinde.</span> | En az asgari istek sayısına (varsayılan 20) ulaşılması ve hata oranının [izleme ayarlarındaki](../administration/monitoring) eşiğe (varsayılan %10) eşit veya bu eşiğin üzerinde olması. |
-| <span class="ci-msg">P95 gecikmesi (…), yapılandırılan eşiğin üzerinde.</span> | 95. yüzdeliğin yavaş istek eşiğine (varsayılan 3000 ms) eşit veya bu eşiğin üzerinde olması. |
+| <span class="ci-msg">Hata oranı (…) yapılandırılan eşiğin üzerinde.</span> | En az asgari istek sayısına (varsayılan 20) ulaşılması ve hata oranının [izleme ayarlarındaki](../administration/monitoring) eşiğe (varsayılan %10) eşit veya bu eşiğin üzerinde olması. |
+| <span class="ci-msg">P95 gecikmesi (…) yapılandırılan eşiğin üzerinde.</span> | 95. yüzdeliğin yavaş istek eşiğine (varsayılan 3000 ms) eşit veya bu eşiğin üzerinde olması. |
 | <span class="ci-msg">Analiz edilebilecekten daha fazla zaman dilimi eşleşti; eksiksiz sonuçlar için zaman aralığını veya filtreleri daraltın.</span> | Aralıkta çok fazla uç nokta, çağıran ve proje birleşimi olması. Aralığı veya filtreleri daraltın. |
 
 ### Grafikler {#charts}
@@ -220,12 +220,12 @@ sayfayla aynı toplu verileri içerir; istek içeriklerini hiçbir zaman içerme
 
 ## Mesajlar {#messages}
 
-| Mesaj | Nedeni | Çözüm |
+| Mesaj | Neden | Çözüm |
 |---|---|---|
 | <span class="ci-msg">Analiz verileri yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui">Yeniden dene</span>; sunucu günlüğünü ve [Tanılama](../administration/diagnostics) sayfasını kontrol edin. |
-| <span class="ci-ui">Bu dönemde istek yok.</span> | Aralıkta hiçbir istek yapılmadı veya filtreler her şeyi dışlıyor. | Daha uzun bir aralık seçin veya <span class="ci-ui">Filtreleri temizle</span> seçeneğini kullanın. Hiçbir zaman veri kaydedilmiyorsa izlemenin açık olduğunu kontrol edin (`ContextIndex:Monitoring:Enabled` ve [izleme ayarlarındaki](../administration/monitoring) toplama anahtarı). |
+| <span class="ci-ui">Bu dönemde istek yok.</span> | Aralıkta hiçbir istek yapılmadı veya filtreler her şeyi dışlıyor. | Daha uzun bir aralık seçin veya <span class="ci-ui">Filtreleri temizle</span> seçeneğini kullanın. Hiçbir zaman veri kaydedilmiyorsa izlemenin açık olduğunu kontrol edin (`ContextIndex:Monitoring:Enabled` ve [izleme ayarlarındaki](../administration/monitoring) toplama seçeneği). |
 
-## Kullanım örnekleri {#use-cases}
+## Kullanım senaryoları {#use-cases}
 
 - **Bir entegrasyon hata bildiriyor.** API anahtarına göre filtreleyin ve <span class="ci-ui">Durum kodu</span> ile gruplandırın: `401` yanlış veya
   iptal edilmiş bir anahtarı, `403` projeye erişimi olmayan bir anahtarı, `404` var olmayan bir projeyi veya belgeyi, `429` hız sınırını belirtir.

@@ -26,7 +26,7 @@ bunları yalnızca okur.
 | macOS başlatma aracısı | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` (arşivdeki örnek: `local.contextindex` ve `local.contextindex.plist`) |
 | Docker | `docker compose -f compose.release.yaml down` (kullanıyorsanız PostgreSQL ek yapılandırma dosyasını da ekleyin) |
 
-ContextIndex'i kodlama aracılarınızın MCP yapılandırmasından da kaldırın (Claude Code için: `claude mcp remove contextindex`); aksi takdirde
+ContextIndex'i kodlama ajanlarınızın MCP yapılandırmasından da kaldırın (Claude Code için: `claude mcp remove contextindex`); aksi takdirde
 `contextindex mcp` komutunu başlatmayı deneyeceklerdir.
 
 ## 2. Programı kaldırın {#2-remove-the-program}
@@ -43,7 +43,7 @@ Ardından program için eklediklerinizi kaldırın: `cli` klasörünün `PATH` g
 `~/.local/bin/contextindex` sembolik bağlantısı, `ContextIndex__*` ortam değişkenleri, sunucudaki `/etc/contextindex/` dizini ve hizmet kullanıcısı
 (`sudo userdel contextindex`).
 
-ContextIndex kendiliğinden kayıt defteri girdileri yazmaz, sürücü yüklemez ve sistem hizmetleri eklemez. Docker: imajı
+ContextIndex kendiliğinden kayıt defteri girdileri yazmaz, sürücü kurmaz ve sistem hizmetleri eklemez. Docker: görüntüyü
 `docker image rm ghcr.io/<owner>/contextindex:<version>` komutuyla kaldırın.
 
 ## 3. Verileri kaldırın (isteğe bağlı) {#3-remove-the-data-optional}
@@ -70,10 +70,10 @@ Programı kaldırmadan önce `contextindex info` komutu veri dizinini gösterir.
 |---|---|---|
 | `contextindex.db` (+ `-wal`, `-shm`) | Yönetim veritabanı (SQLite) | küçük ile orta arası |
 | `projects/` | SQLite proje veritabanları ve yükseltme öncesi kopyaları | en büyük bölüm: büyük proje başına birkaç GB'a kadar |
-| `models/`, `chat-models/` | Embedding modelleri (her biri 135 MB ile 2.4 GB arası) ve sohbet modelleri (her biri 0.5 ile 4.7 GB arası) | büyük |
+| `models/`, `chat-models/` | Embedding modelleri (her biri 135 MB ile 2,4 GB arası) ve sohbet modelleri (her biri 0,5 ile 4,7 GB arası) | büyük |
 | `backups/` | `contextindex backup` komutuyla ve yükseltmelerden önce oluşturulan yedekler | her biri veritabanlarının bir kopyası |
 | `keys/`, `database.json` | Anahtar halkası ve veritabanı seçimi | çok küçük |
-| `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Uzak depoların aynaları, eklentiler, raporlar, indirilmiş güncelleme arşivleri, sertifikalar, kilit dosyaları | değişken |
+| `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Uzak depoların yansıları, eklentiler, raporlar, indirilmiş güncelleme arşivleri, sertifikalar, kilit dosyaları | değişken |
 
 Bazı konumlar veri dizininin dışında olacak şekilde yapılandırılabilir; yapılandırmanızdaki `ContextIndex:Chat:ModelsDirectory`,
 `ContextIndex:Storage:SqliteDirectory`, `ContextIndex:Database:Migrations:BackupDirectory`, `ContextIndex:Updates:DownloadDirectory` ve
@@ -130,7 +130,7 @@ Bu seçenek olmadan `down` komutu bunları korur ve daha sonra çalıştırılan
 |---|---|---|
 | Tarayıcının `127.0.0.1:5184` için sakladığı çerezler ve ayarlar | Tarayıcınız | İsterseniz tarayıcıdaki site verilerini silin. |
 | MCP istemcisi yapılandırması | `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`, Claude Code ayarları | `contextindex` girdisini kaldırın. |
-| Diğer makinelerdeki aracılara verilen API anahtarları ve OAuth token'ları | Aracıların yapılandırması | Bunları kaldırın; sunucu kaldırıldığında zaten çalışmazlar. |
+| Diğer makinelerdeki ajanlara verilen API anahtarları ve OAuth token'ları | Ajanların yapılandırması | Bunları kaldırın; sunucu kaldırıldığında zaten çalışmazlar. |
 | Günlükler | Konsol, systemd günlüğü, `~/Library/Logs/ContextIndex.log` (yapılandırdıysanız), Docker günlüğü | Oluşturduysanız günlük dosyasını silin. |
 
 ## İlgili sayfalar {#related-pages}
