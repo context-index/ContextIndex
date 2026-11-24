@@ -1,0 +1,205 @@
+---
+title: Relatórios
+description: Os endpoints de Relatórios da HTTP API do ContextIndex com acesso, parâmetros, corpos dos pedidos e das respostas, códigos de estado e exemplos de curl.
+toc_max_heading_level: 2
+---
+
+As estatísticas dos seus projetos e o relatório de síntese em HTML ou PDF, tal como na página [Relatórios](../../user-guide/reports). Apenas com
+sessão do navegador; os relatórios abrangem os projetos que pode ler.
+
+Como ler esta página e os exemplos de `curl`: [Referência da API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Resumo | Acesso |
+|---|---|---|
+| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | Estatísticas do índice e de utilização dos projetos do autor do pedido. | Sessão |
+| [`GET /api/v1/reports/summary.html`](#get-reports-summary-html) | Relatório de síntese em HTML. | Sessão |
+| [`GET /api/v1/reports/summary.pdf`](#get-reports-summary-pdf) | Relatório de síntese em PDF. | Sessão |
+
+## `GET /api/v1/reports/statistics` {#get-reports-statistics}
+
+Estatísticas do índice e de utilização dos projetos do autor do pedido.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário, por utilizador, caso contrário, por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | query | string | não |  | Apenas este projeto (ID do projeto). Omita para incluir todos os projetos a que pode aceder. |
+| `days` | query | integer (int32) | não | `30` | Número de dias anteriores ao momento atual.<br/>Intervalo: 1 a 3660. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`DashboardStatistics`](#schema-dashboardstatistics) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/reports/statistics"
+```
+
+## `GET /api/v1/reports/summary.html` {#get-reports-summary-html}
+
+Relatório de síntese em HTML.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário, por utilizador, caso contrário, por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | query | string | não |  | Apenas este projeto (ID do projeto). Omita para incluir todos os projetos a que pode aceder. |
+| `days` | query | integer (int32) | não | `30` | Número de dias anteriores ao momento atual.<br/>Intervalo: 1 a 3660. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `text/html`: string |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/reports/summary.html"
+```
+
+## `GET /api/v1/reports/summary.pdf` {#get-reports-summary-pdf}
+
+Relatório de síntese em PDF.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário, por utilizador, caso contrário, por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | query | string | não |  | Apenas este projeto (ID do projeto). Omita para incluir todos os projetos a que pode aceder. |
+| `days` | query | integer (int32) | não | `30` | Número de dias anteriores ao momento atual.<br/>Intervalo: 1 a 3660. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/pdf`: string (byte) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  -o summary.pdf \
+  "http://127.0.0.1:5184/api/v1/reports/summary.pdf"
+```
+
+## Esquemas {#schemas}
+
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades seguem o formato `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+
+### `CountItem` {#schema-countitem}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `name` | string | sim |  |
+| `count` | integer (int64) | sim |  |
+
+### `DailyPoint` {#schema-dailypoint}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `day` | string (date) | sim |  |
+| `count` | integer (int64) | sim |  |
+| `averageMs` | number (double) | sim |  |
+
+### `DashboardStatistics` {#schema-dashboardstatistics}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `generatedAt` | string (date-time) | não |  |
+| `periodDays` | integer (int32) | não |  |
+| `projectFilter` | string, anulável | não |  |
+| `projects` | integer (int32) | não |  |
+| `documents` | integer (int64) | não |  |
+| `markdownDocuments` | integer (int64) | não |  |
+| `sourceCodeFiles` | integer (int64) | não |  |
+| `chunks` | integer (int64) | não |  |
+| `entities` | integer (int64) | não |  |
+| `relations` | integer (int64) | não |  |
+| `unresolvedRelations` | integer (int64) | não |  |
+| `embeddedChunks` | integer (int64) | não |  |
+| `sections` | integer (int64) | não |  |
+| `documentsByKind` | array de [`CountItem`](#schema-countitem) | não |  |
+| `entitiesByKind` | array de [`CountItem`](#schema-countitem) | não |  |
+| `relationsByCertainty` | array de [`CountItem`](#schema-countitem) | não |  |
+| `embeddingsByModel` | array de [`CountItem`](#schema-countitem) | não |  |
+| `perProject` | array de [`ProjectStatisticsRow`](#schema-projectstatisticsrow) | não |  |
+| `runsInPeriod` | integer (int32) | não |  |
+| `failedRunsInPeriod` | integer (int32) | não |  |
+| `fileErrorsInPeriod` | integer (int32) | não |  |
+| `runsByStatus` | array de [`CountItem`](#schema-countitem) | não |  |
+| `lastSuccessfulIndex` | string (date-time), anulável | não |  |
+| `searchRequests` | integer (int64) | não |  |
+| `searchAverageMs` | number (double) | não |  |
+| `searchP95Ms` | number (double) | não |  |
+| `mcpRequests` | integer (int64) | não |  |
+| `mcpByOperation` | array de [`CountItem`](#schema-countitem) | não |  |
+| `requestsByChannel` | array de [`CountItem`](#schema-countitem) | não |  |
+| `searchesPerDay` | array de [`DailyPoint`](#schema-dailypoint) | não |  |
+| `databaseSizeBytes` | integer (int64), anulável | não |  |
+| `storageProvider` | string | não |  |
+| `storageDescription` | string | não |  |
+
+### `ProjectStatisticsRow` {#schema-projectstatisticsrow}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `projectId` | string | sim |  |
+| `name` | string | sim |  |
+| `enabled` | boolean | não |  |
+| `documents` | integer (int64) | não |  |
+| `markdownDocuments` | integer (int64) | não |  |
+| `sourceCodeFiles` | integer (int64) | não |  |
+| `chunks` | integer (int64) | não |  |
+| `entities` | integer (int64) | não |  |
+| `relations` | integer (int64) | não |  |
+| `unresolvedRelations` | integer (int64) | não |  |
+| `embeddedChunks` | integer (int64) | não |  |
+| `embeddingCoverage` | number (double) | não |  |
+| `contentBytes` | integer (int64) | não |  |
+| `lastSuccessfulIndex` | string (date-time), anulável | não |  |
+| `lastRunStatus` | string, anulável | não |  |
+| `failedRuns` | integer (int32) | não |  |
+| `fileErrors` | integer (int32) | não |  |
+
+{/* END GENERATED API REFERENCE */}

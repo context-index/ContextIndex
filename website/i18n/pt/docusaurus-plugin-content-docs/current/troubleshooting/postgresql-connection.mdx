@@ -1,0 +1,319 @@
+---
+title: "As verificações da ligação PostgreSQL falham"
+description: "Todas as verificações de um teste de ligação PostgreSQL, todas as mensagens apresentadas, as suas causas e soluções: conectividade, autenticação, versão, TLS, CREATEDB, pgvector, função de execução, bases de dados de projetos e teste de aprovisionamento."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Antes de utilizar um servidor PostgreSQL, o ContextIndex testa-o. As mesmas onze verificações são executadas na
+[configuração inicial](../getting-started/first-run-setup#what-test-connection-checks) e em **Administração → Ligações de base de
+dados** (<span class="ci-ui">Testar ligação</span>, <span class="ci-ui">Testar novamente a ligação guardada</span>,
+<span class="ci-ui">Guardar alterações</span>), e em segundo plano a cada 60 minutos. Esta página apresenta todas as mensagens destas verificações, o que
+significam e como resolver os problemas. O pgvector tem uma página própria: [O pgvector não está disponível](./pgvector-not-available).
+
+## Como interpretar o resultado {#how-to-read-the-result}
+
+<Screenshot
+  name="troubleshooting/checks-ready"
+  alt="Um teste de ligação bem-sucedido com um superutilizador como utilizador de aprovisionamento e uma função de execução separada"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'tls'},
+    {n: 3, region: 'createdb'},
+    {n: 4, region: 'runtime'},
+    {n: 5, region: 'probe'},
+  ]}
+/>
+
+1. **O resumo.** <span class="ci-ui">Pronta para aprovisionar bases de dados de projetos (testada em … ms).</span> quando todas as verificações obrigatórias
+   passaram; caso contrário, <span class="ci-ui">Ainda não é possível aprovisionar novas bases de dados de projetos com estas definições. Verifique os itens
+   abaixo.</span>
+2. **Uma linha por verificação**, com o respetivo estado e mensagem. Aqui, TLS: o servidor não disponibilizou TLS, o que é assinalado, mas não é obrigatório.
+3. Uma verificação que passou com uma nota: o utilizador de aprovisionamento é um superutilizador. Funciona, mas uma função apenas com CREATEDB é mais segura.
+4. A função de execução iniciou sessão e não tem privilégios de criação de bases de dados.
+5. Uma verificação que não foi executada: o teste de aprovisionamento só é executado quando o autoriza.
+
+Cada verificação tem um de quatro estados:
+
+| Estado | Significado |
+|---|---|
+| <span class="ci-ui">Verificado</span> | O requisito é cumprido. A mensagem pode ainda conter uma recomendação. |
+| <span class="ci-ui">Não permitido</span> | O servidor respondeu, mas falta um privilégio à função. |
+| <span class="ci-ui">Falhou</span> | A verificação falhou (sem ligação, palavra-passe incorreta, versão antiga, extensão em falta). |
+| <span class="ci-ui">Desconhecido – não testado</span> | Não foi possível executar a verificação (um passo anterior falhou) ou esta não foi solicitada. |
+
+### Quais as verificações que têm de passar {#which-checks-must-pass}
+
+| # | Verificação | Necessária para «Pronta» |
+|---|---|---|
+| 1 | <span class="ci-ui">Conectividade do servidor</span> | sim (decorre da autenticação) |
+| 2 | <span class="ci-ui">Autenticação</span> | **Verificado** |
+| 3 | <span class="ci-ui">Versão do PostgreSQL</span> | **Verificado** |
+| 4 | <span class="ci-ui">TLS</span> | não |
+| 5 | <span class="ci-ui">Privilégio de criação de bases de dados</span> | **Verificado** |
+| 6 | <span class="ci-ui">pgvector disponível</span> | **Verificado** |
+| 7 | <span class="ci-ui">pgvector em novas bases de dados</span> | **Verificado** |
+| 8 | <span class="ci-ui">Privilégios de esquema e de migração</span> | depende de CREATEDB |
+| 9 | <span class="ci-ui">Função de execução</span> | não pode ter o estado **Falhou** |
+| 10 | <span class="ci-ui">Bases de dados de projetos existentes</span> | não |
+| 11 | <span class="ci-ui">Teste de aprovisionamento</span> | não |
+
+Na configuração inicial, <span class="ci-ui">Testar e usar PostgreSQL</span> só é aceite quando o resumo indica «Pronta». Em
+Ligações de base de dados, <span class="ci-ui">Guardar alterações</span> apenas recusa um utilizador de aprovisionamento sem CREATEDB; é possível guardar um servidor
+inacessível (e essa situação é assinalada).
+
+## Resolva os problemas por esta ordem {#fix-in-this-order}
+
+As verificações dependem umas das outras: sem ligação, nada mais pode ser testado, e todas as verificações seguintes passam a indicar
+<span class="ci-msg">Não testado (sem ligação).</span> Resolva o problema da primeira verificação que falha, teste novamente e continue:
+
+1. Conectividade: anfitrião, porta, firewall, `listen_addresses`.
+2. Autenticação: utilizador, palavra-passe, `pg_hba.conf`.
+3. TLS: o modo TLS e o certificado.
+4. Versão: PostgreSQL 13 ou posterior.
+5. CREATEDB para o utilizador de aprovisionamento.
+6. pgvector: instalado e presente em `template1`.
+7. A função de execução.
+
+## 1. Conectividade do servidor {#1-server-connectivity}
+
+O teste liga-se à **base de dados de manutenção** (`postgres` por predefinição) como utilizador de aprovisionamento, com o tempo limite de ligação do
+formulário (15 s por predefinição).
+
+<Screenshot
+  name="troubleshooting/checks-refused"
+  alt="Ligação recusada: nenhum servidor está à escuta na porta; todas as outras verificações ficam por testar"
+  marks={[
+    {n: 1, region: 'connectivity'},
+    {n: 2, region: 'authentication'},
+  ]}
+/>
+
+1. O motivo pelo qual não foi possível estabelecer a ligação.
+2. Tudo o que precisa de uma ligação tem o estado <span class="ci-ui">Desconhecido – não testado</span>.
+
+| Mensagem | Causa | Solução |
+|---|---|---|
+| <span class="ci-msg">O servidor … aceitou a ligação.</span> | Verificado. | – |
+| <span class="ci-msg">O servidor … está acessível.</span> | Verificado: o servidor respondeu, mas o início de sessão falhou (consulte [Autenticação](#2-authentication)). | – |
+| <span class="ci-msg">A ligação a …:… foi recusada: nenhum servidor PostgreSQL está à escuta nesta porta.</span> | Nada está à escuta neste anfitrião e nesta porta: o PostgreSQL está parado, está à escuta noutra porta ou apenas em `localhost`. | Inicie o PostgreSQL; verifique a porta (`SHOW port;`); para um servidor remoto, defina `listen_addresses = '*'` (ou o endereço do servidor) em `postgresql.conf` e reinicie o PostgreSQL. |
+| <span class="ci-msg">Não foi possível resolver o nome de anfitrião '…'.</span> | O DNS não conhece o nome. | Corrija o nome ou utilize o endereço IP. No Docker Compose, o nome do anfitrião é o nome do serviço (`postgres`). |
+| <span class="ci-msg">A ligação a …:… excedeu o tempo limite. Verifique a firewall e a rota de rede.</span> | O sistema operativo desistiu: os pacotes são descartados pelo caminho. | Abra a porta nas firewalls entre o ContextIndex e o servidor (incluindo os grupos de segurança na cloud); verifique a VPN e o encaminhamento. |
+| <span class="ci-msg">…:… não respondeu dentro de … segundos. Verifique o nome do anfitrião, a porta e a firewall.</span> | Não houve resposta dentro do tempo limite da ligação. | Como acima. Aumente o <span class="ci-ui">Tempo limite da ligação</span> (até 300 s) apenas para ligações lentas. |
+| <span class="ci-msg">…:… não respondeu dentro de … segundos. Verifique o nome do anfitrião, a porta, a firewall e se o PostgreSQL está à escuta neste endereço.</span> | O mesmo problema, detetado pelo limite de tempo do próprio ContextIndex (tempo limite + 2 s). | Como acima. |
+| <span class="ci-msg">Não foi possível ligar a …:…. Verifique o nome do anfitrião, a porta, a firewall e se o PostgreSQL está à escuta neste endereço.</span> | Outro erro de rede, por exemplo, uma falha temporária do DNS. | Teste novamente; verifique a rede. O registo do servidor do ContextIndex contém os detalhes. Os relatórios guardados por versões anteriores apresentam <span class="ci-msg">Não foi possível ligar a …:…: ….</span> com o nome de um tipo de erro. |
+
+Teste a partir da máquina do ContextIndex:
+
+```bash
+pg_isready -h db.example.org -p 5432          # "accepting connections"
+psql "host=db.example.org port=5432 dbname=postgres user=contextindex" -c "select version();"
+```
+
+## 2. Autenticação {#2-authentication}
+
+| Mensagem | Causa | Solução |
+|---|---|---|
+| <span class="ci-msg">Sessão iniciada como '…'.</span> | Verificado. | – |
+| <span class="ci-msg">A autenticação falhou para '…': verifique o nome de utilizador e a palavra-passe (e o pg_hba.conf para este endereço de cliente).</span> | Palavra-passe incorreta (SQLSTATE `28P01`), a função não existe ou `pg_hba.conf` não tem uma linha para este endereço de cliente, base de dados ou utilizador (`28000`). | Verifique a palavra-passe (`ALTER ROLE contextindex PASSWORD '…';`); verifique se a função existe e tem `LOGIN`; adicione uma linha em `pg_hba.conf` para a máquina do ContextIndex e **todas** as bases de dados (cada projeto tem a sua própria), e execute depois `SELECT pg_reload_conf();`. |
+| <span class="ci-msg">A base de dados de manutenção '…' não existe em ….</span> | O campo <span class="ci-ui">Base de dados de manutenção</span> indica uma base de dados que não existe. | Utilize `postgres` (existe em todos os servidores) ou uma base de dados existente à qual a função se possa ligar. |
+| <span class="ci-msg">O servidor rejeitou a ligação: …</span> | Outro erro do servidor, com o seu próprio texto, por exemplo, uma função sem `LOGIN` ou uma base de dados sem o privilégio `CONNECT`. | Leia o texto do servidor; corrija a função (`ALTER ROLE … LOGIN;`) ou o privilégio (`GRANT CONNECT ON DATABASE postgres TO …;`). |
+| <span class="ci-msg">O servidor …:… não aceita mais ligações: foi atingido o limite de ligações do servidor (max_connections) ou desta função (CONNECTION LIMIT). Feche as ligações inativas ou aumente o limite e teste novamente.</span> | O servidor respondeu `too many clients` (SQLSTATE `53300`): atingiu `max_connections`, ou a função atingiu o seu próprio `CONNECTION LIMIT`. A verificação de início de sessão **falha**, embora o servidor esteja acessível. | Consulte [demasiadas ligações](#too-many-connections). |
+| <span class="ci-msg">O servidor …:… não aceita ligações neste momento (está a iniciar, a encerrar ou em recuperação). Teste novamente dentro de instantes.</span> | O servidor respondeu, mas está a iniciar, a encerrar ou em recuperação (SQLSTATE `57P03`). A verificação de início de sessão falha. | Aguarde até o servidor estar operacional (`pg_isready` indica *accepting connections*) e teste novamente. Se continuar em recuperação, verifique o registo do servidor. |
+| <span class="ci-msg">Não testado (não foi possível aceder ao servidor).</span> | **Não foi possível aceder** ao servidor: não há ligação ou o handshake TLS falhou. (Um servidor com o limite de ligações atingido ou a iniciar está acessível e recebe uma das duas mensagens acima.) | Resolva primeiro a [conectividade](#1-server-connectivity) ou o [TLS](#3-tls). |
+
+<Screenshot
+  name="troubleshooting/checks-auth-failed"
+  alt="A autenticação falhou para uma função que não existe; o próprio servidor está acessível"
+  marks={[
+    {n: 1, region: 'connectivity'},
+    {n: 2, region: 'authentication'},
+  ]}
+/>
+
+1. O servidor respondeu: <span class="ci-msg">O servidor … está acessível.</span>
+2. O início de sessão foi rejeitado, neste caso para uma função que não existe no servidor.
+
+:::note[O campo da palavra-passe está novamente vazio]
+
+As palavras-passe nunca são devolvidas ao navegador. Na configuração inicial, introduza novamente a palavra-passe antes de cada teste. Em Ligações de base de
+dados, um campo de palavra-passe vazio mantém a palavra-passe guardada: se a palavra-passe guardada estiver incorreta, introduza a nova antes de selecionar
+<span class="ci-ui">Testar ligação</span>.
+
+:::
+
+## 3. TLS {#3-tls}
+
+| Estado | Mensagem | Significado e solução |
+|---|---|---|
+| Verificado | <span class="ci-msg">Encriptada com … (…); certificado e nome do anfitrião validados.</span> | <span class="ci-ui">Exigir</span> com validação completa: o melhor estado. |
+| Verificado | <span class="ci-msg">Encriptada com … (…); cadeia de certificados validada (nome do anfitrião não verificado).</span> | Validação <span class="ci-ui">Autoridade de certificação</span>. Utilize a validação completa quando o certificado tiver o nome de anfitrião correto. |
+| Verificado | <span class="ci-msg">Encriptada com … (…); encriptada, mas o certificado do servidor NÃO é validado.</span> | Validação <span class="ci-ui">Nenhuma (apenas encriptar)</span>: protege contra a escuta, mas não contra um servidor intermediário. |
+| Verificado | <span class="ci-msg">Encriptada com … (…); encriptada, mas o certificado do servidor NÃO é validado (modo TLS prefer).</span> | <span class="ci-ui">Preferir (TLS quando disponível)</span> e o servidor disponibilizou TLS. Escolha Exigir para um servidor numa rede. |
+| Desconhecido | <span class="ci-msg">O TLS está desativado para este perfil: as credenciais e os dados circulam sem encriptação.</span> | <span class="ci-ui">Desativar (sem encriptação)</span>. Aceitável apenas na mesma máquina ou dentro de uma rede Docker. |
+| Falhou | <span class="ci-msg">O servidor não negociou TLS: a ligação não está encriptada. Ative o ssl no servidor ou utilize o modo TLS require.</span> | Preferir, e o servidor não tem TLS. Não bloqueia. Ative `ssl = on` com um certificado em `postgresql.conf`. |
+| Falhou | <span class="ci-msg">Não foi possível negociar TLS com …:…: … Escolha outro modo TLS ou ative o SSL no servidor.</span> | Exigir, mas o servidor não disponibiliza TLS (por exemplo, *SSL connection requested. No SSL enabled connection from this host is configured.*), ou o handshake falhou. Ative o TLS no servidor ou escolha Preferir ou Desativar para um servidor local. |
+| Falhou | <span class="ci-msg">O handshake TLS com …:… falhou: não foi possível validar o certificado do servidor (…). Selecione o certificado de raiz emissor, utilize um nome de anfitrião que corresponda ao certificado ou flexibilize a validação.</span> | O certificado não é fidedigno, expirou ou foi emitido para outro nome. Coloque o certificado de raiz da sua autoridade de certificação em `<data>/certificates` e selecione-o como <span class="ci-ui">Certificado de raiz</span>; ligue-se com o nome que consta do certificado; escolha uma validação mais fraca apenas como último recurso. |
+
+O TLS nunca bloqueia «Pronta». No entanto, se o handshake TLS falhar no modo Exigir, nada mais pode ser testado.
+
+## 4. Versão do PostgreSQL {#4-postgresql-version}
+
+| Estado | Mensagem | Solução |
+|---|---|---|
+| Verificado | <span class="ci-msg">PostgreSQL ….</span> (o texto da versão do servidor) | – |
+| Falhou | <span class="ci-msg">O PostgreSQL … não é suportado; é necessária a versão 13 ou posterior.</span> | Atualize o PostgreSQL ou utilize outro servidor. As outras verificações continuam a ser executadas, pelo que pode ver tudo o que ainda falta. |
+
+## 5. Privilégio de criação de bases de dados {#5-database-creation-privilege}
+
+Cada projeto tem a sua própria base de dados, criada pelo utilizador de aprovisionamento. Esse utilizador precisa de `CREATEDB`.
+
+| Estado | Mensagem | Solução |
+|---|---|---|
+| Verificado | <span class="ci-msg">'…' tem o privilégio CREATEDB.</span> | – |
+| Verificado | <span class="ci-msg">'…' é um superutilizador (uma função apenas com CREATEDB é suficiente e mais segura).</span> | Funciona. Num servidor também utilizado por outras aplicações, crie uma função apenas com CREATEDB (`CREATE ROLE contextindex LOGIN CREATEDB PASSWORD '…';`) e utilize-a em alternativa. Os volumes Docker criados com ficheiros Compose mais antigos estão neste estado: consulte [a transferência de função](../installation/upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role). |
+| Não permitido | <span class="ci-msg">'…' não pode criar bases de dados. Conceda o privilégio com: ALTER ROLE "…" CREATEDB;</span> | Execute a instrução como superutilizador e teste novamente. |
+
+Aparecem mais duas mensagens quando falta CREATEDB:
+
+- Acima das verificações: <span class="ci-msg">O PostgreSQL ainda não pode ser usado para novos projetos: cada projeto pode ter a sua própria base de dados, por isso o
+  utilizador de aprovisionamento precisa de CREATEDB. Conceda-o (veja a verificação CREATEDB) e teste novamente.</span>
+- Ao guardar em Ligações de base de dados: <span class="ci-msg">A ligação PostgreSQL não foi guardada. '…' não pode criar bases de dados.
+  Cada projeto pode ter a sua própria base de dados PostgreSQL, por isso esta função precisa de CREATEDB. Conceda o privilégio com: ALTER ROLE "…" CREATEDB;</span> (Se
+  já houver projetos a utilizar a ligação, a alteração é guardada na mesma, e a ligação continua assinalada como incapaz de criar bases de dados.)
+
+Os **Privilégios de esquema e de migração** dependem desta verificação: <span class="ci-msg">As bases de dados de projetos pertencem a esta função, pelo que pode criar
+e migrar o respetivo esquema.</span> ou <span class="ci-msg">Sem CREATEDB, esta função não pode ser proprietária das bases de dados de projetos nem do respetivo
+esquema.</span> A solução é a mesma.
+
+## 6. pgvector {#6-pgvector}
+
+<span class="ci-ui">pgvector disponível</span> e <span class="ci-ui">pgvector em novas bases de dados</span>: todas as mensagens e as instruções de instalação do
+pgvector em cada plataforma encontram-se em [O pgvector não está disponível](./pgvector-not-available). A versão resumida:
+
+| Mensagem | Solução |
+|---|---|
+| <span class="ci-msg">A extensão pgvector não está instalada no servidor. Instale o pacote pgvector para esta versão do PostgreSQL.</span> | [Instale o pgvector](./pgvector-not-available#install-pgvector) no servidor de base de dados. |
+| <span class="ci-msg">O pgvector não é uma extensão fidedigna neste servidor: só um superutilizador a pode ativar. Instale-a em template1 (as novas bases de dados herdam-na) ou marque-a como fidedigna.</span> | Como superutilizador: `\c template1` e `CREATE EXTENSION IF NOT EXISTS vector;` |
+| <span class="ci-msg">O pgvector é fidedigno, mas esta função não pode criar (nem ser proprietária de) bases de dados.</span> | Conceda CREATEDB ([acima](#5-database-creation-privilege)). |
+
+## 7. Função de execução {#7-runtime-role}
+
+A função de execução é o segundo utilizador opcional de uma ligação guardada: <span class="ci-ui">Uma função restrita sem CREATEDB para todas as leituras
+e escritas; vazio = o utilizador de aprovisionamento.</span> A verificação inicia sessão com essa função na base de dados de manutenção e lê os seus privilégios. A
+configuração inicial não tem função de execução.
+
+| Estado | Mensagem | Solução |
+|---|---|---|
+| Desconhecido | <span class="ci-msg">Não está configurada uma função de execução separada: a função de aprovisionamento também lê e escreve nas bases de dados de projetos.</span> | Sem problema. Recomenda-se uma função de execução para um servidor de equipa. |
+| Verificado | <span class="ci-msg">'…' iniciou sessão e não tem privilégios de criação de bases de dados (privilégio mínimo).</span> | – |
+| Verificado | <span class="ci-msg">'…' iniciou sessão, mas pode criar bases de dados; uma função de execução não deve ter CREATEDB nem ser superutilizador.</span> | Funciona, mas contraria a sua finalidade: `ALTER ROLE … NOCREATEDB NOSUPERUSER;` |
+| Falhou | <span class="ci-msg">A autenticação falhou para '…': verifique o nome de utilizador e a palavra-passe (e o pg_hba.conf para este endereço de cliente).</span> (ou outra mensagem de ligação) | A palavra-passe de execução está incorreta, a função não existe ou não tem `LOGIN`, ou `pg_hba.conf` não a permite. Uma função de execução com o estado Falhou bloqueia «Pronta». |
+| Falhou | <span class="ci-msg">O servidor …:… não aceita mais ligações: foi atingido o limite de ligações do servidor (max_connections) ou desta função (CONNECTION LIMIT). Feche as ligações inativas ou aumente o limite e teste novamente.</span> | O servidor não tem capacidade para mais ligações, ou a função de execução atingiu o seu `CONNECTION LIMIT`: consulte [demasiadas ligações](#too-many-connections). Os relatórios guardados por versões anteriores apresentam <span class="ci-msg">O servidor … recusou novas ligações (…). Tente novamente mais tarde.</span> com o texto do servidor em inglês. |
+
+Mensagens dos campos: <span class="ci-msg">A função de execução tem de ser diferente da função de aprovisionamento (ou ficar vazia).</span> e
+<span class="ci-msg">Introduza um nome de função PostgreSQL válido.</span>
+
+:::warning[Alterar o nome do utilizador de execução apaga a sua palavra-passe]
+
+Quando altera o nome em <span class="ci-ui">Utilizador de execução (recomendado)</span> sem introduzir uma nova
+<span class="ci-ui">Palavra-passe de execução</span>, a palavra-passe de execução guardada é removida, e o teste seguinte falha com «A autenticação
+falhou». Introduza a palavra-passe juntamente com o novo nome.
+
+:::
+
+## 8. Bases de dados de projetos existentes {#8-existing-project-databases}
+
+Abre e lê cada base de dados de projeto ativa da ligação, como função de execução (ou função de aprovisionamento).
+
+| Estado | Mensagem | Solução |
+|---|---|---|
+| Desconhecido | <span class="ci-msg">Ainda nenhuma base de dados de projeto utiliza este conector.</span> | Nenhum projeto utiliza PostgreSQL ainda. |
+| Verificado | <span class="ci-msg">Todas as … base(s) de dados de projetos estão acessíveis.</span> | – |
+| Falhou | <span class="ci-msg">… de … base(s) de dados de projetos não estão acessíveis: ….</span> (com os respetivos nomes) | Uma base de dados foi eliminada ou o seu nome foi alterado no servidor, o seu privilégio `CONNECT` para a função de execução foi removido, ou `pg_hba.conf` não a permite. Verifique as bases de dados indicadas; restaure-as a partir de uma cópia de segurança ou mova os projetos para outra base de dados. |
+
+Esta verificação só é executada com <span class="ci-ui">Testar ligação</span> e <span class="ci-ui">Testar novamente a ligação guardada</span>. O
+resultado guardado ao guardar, na configuração inicial e na verificação automática indica sempre <span class="ci-msg">Ainda nenhuma base de dados de projeto utiliza
+este conector.</span>, mesmo quando há projetos a utilizar o servidor: selecione <span class="ci-ui">Testar novamente a ligação guardada</span> para os verificar.
+
+## 9. Teste de aprovisionamento {#9-provisioning-test}
+
+Só é executado quando assinala <span class="ci-ui">Autorizar um teste de aprovisionamento</span> e confirma <span class="ci-ui">O teste cria uma
+base de dados temporária no servidor e volta a removê-la. Continuar?</span> Cria uma base de dados com o nome `ci_probe_` seguido de dez carateres aleatórios,
+ativa o pgvector, cria uma tabela, concede acesso à função de execução, escreve e lê uma linha como essa função e volta a eliminar a base de dados.
+
+| Estado | Mensagem | Solução |
+|---|---|---|
+| Desconhecido | <span class="ci-msg">Não executado. Autorize o teste de aprovisionamento para criar e remover uma base de dados temporária.</span> | Não solicitado (sempre na configuração inicial, ao guardar e na verificação automática). |
+| Desconhecido | <span class="ci-msg">Não executado (esta função não pode criar bases de dados).</span> | Falta CREATEDB ou o servidor não estava acessível. Resolva primeiro esses problemas. |
+| Verificado | <span class="ci-msg">Foi criada uma base de dados temporária, ativado o pgvector, criada e utilizada uma tabela e a base de dados foi novamente removida.</span> (com uma função de execução: <span class="ci-msg">… criada uma tabela utilizada pela função de execução …</span>) | Tudo o que um novo projeto precisa funciona. |
+| Falhou | <span class="ci-msg">O aprovisionamento falhou: …</span> | A mensagem do servidor identifica o problema, por exemplo, `permission denied to create extension "vector"` (pgvector ausente de `template1`), uma permissão em falta para a função de execução, uma quota ou o disco cheio. |
+
+Se a eliminação falhar (por exemplo, porque a ligação foi interrompida), pode ficar uma base de dados `ci_probe_…`; apenas o registo do servidor do ContextIndex
+a menciona (`Could not remove the temporary database …`). Elimine-a manualmente: `DROP DATABASE "ci_probe_…";`.
+
+## Demasiadas ligações {#too-many-connections}
+
+O PostgreSQL aceita `max_connections` ligações (100 por predefinição, 3 reservadas para superutilizadores). Cada processo do ContextIndex mantém os seus próprios
+pools: até 84 ligações para as bases de dados de projeto com as predefinições, mais a base de dados de gestão (a predefinição do Npgsql é até 100).
+Quando o servidor está cheio, as novas ligações falham com `sorry, too many clients already` (SQLSTATE `53300`); uma função com o seu próprio
+`CONNECTION LIMIT` recebe o mesmo erro quando o atinge. As verificações de ligação indicam então, no aprovisionamento e no
+início de sessão em tempo de execução: <span class="ci-msg">O servidor … está acessível.</span> e <span class="ci-msg">O servidor … não aceita mais ligações: foi atingido o limite de ligações do servidor (max_connections) ou desta função (CONNECTION LIMIT). Feche as ligações inativas ou aumente o limite e teste novamente.</span> A verificação do início de sessão falha, pelo que a ligação não fica *Pronta* até voltarem a existir ligações livres. Identifique quem as mantém abertas:
+
+```sql
+SELECT usename, datname, state, count(*) FROM pg_stat_activity GROUP BY 1, 2, 3 ORDER BY 4 DESC;
+SELECT rolname, rolconnlimit FROM pg_roles WHERE rolconnlimit <> -1;    -- roles with their own limit
+```
+
+A secção *Ligações* de Ligações de base de dados calcula o pior caso para o número de processos do ContextIndex que introduzir e avisa
+<span class="ci-ui">O servidor pode ficar sem ligações</span>, com as soluções: um valor inferior de `Maximum Pool Size` na cadeia de ligação da
+base de dados de gestão, valores inferiores de `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` ou `PostgresMaxOpenDatabases`, um valor superior de
+`max_connections` (ou PgBouncer) ou menos processos. Consulte [o orçamento de ligações](../installation/postgresql#the-connection-budget).
+
+## A verificação automática e a respetiva notificação {#the-automatic-check-and-its-notification}
+
+A ligação guardada é verificada 30 s após o arranque e depois a cada 60 minutos (`ContextIndex:Storage:ConnectorCheckIntervalMinutes`;
+`0` desativa a verificação, o mínimo é 5). A página mostra <span class="ci-ui">Última verificação … (…): ….</span> Quando uma verificação falha, os administradores
+recebem a notificação <span class="ci-ui">Falha na verificação da ligação PostgreSQL (…)</span> com as mensagens de falha, no idioma do destinatário
+(as versões anteriores apenas indicavam que o teste *não verificou todos os requisitos*), e
+*Não é possível criar novas bases de dados de projeto PostgreSQL até isto ser corrigido (Administração → Ligações de base de dados).* É crítica quando
+os projetos utilizam o servidor e o início de sessão falhou. Resolve-se automaticamente quando uma verificação posterior é bem-sucedida.
+
+## Administração → Base de dados: a base de dados de gestão {#administration--database-the-management-database}
+
+O teste da base de dados de **gestão** em Administração → Base de dados é um teste diferente e mais curto, com um único resultado, no idioma
+da interface:
+
+| Mensagem | Significado e solução |
+|---|---|
+| <span class="ci-msg">PostgreSQL … com pgvector ….</span> | Pronta. |
+| <span class="ci-msg">PostgreSQL …; o pgvector … está disponível e será ativado quando a base de dados for inicializada.</span> | Pronta: a função pode ativar o pgvector. |
+| <span class="ci-msg">A base de dados '…' ainda não existe e será criada quando o ContextIndex iniciar. …</span> | Pronta: as migrações criam-na. |
+| <span class="ci-msg">O PostgreSQL … não é suportado; é necessária a versão 13 ou posterior.</span> | Atualize o servidor. |
+| <span class="ci-msg">O PostgreSQL … está acessível, mas a extensão pgvector não está instalada no servidor.</span> | [Instale o pgvector](./pgvector-not-available#install-pgvector). |
+| <span class="ci-msg">O PostgreSQL … tem o pgvector … disponível, mas esta função não o pode ativar. Peça a um administrador da base de dados que execute: CREATE EXTENSION vector;</span> | Como superutilizador, nessa base de dados (ou em `template1` antes de a base de dados ser criada): `CREATE EXTENSION vector;` |
+| <span class="ci-msg">'…' não pode criar bases de dados. Cada projeto pode ter a sua própria base de dados PostgreSQL, por isso esta função precisa de CREATEDB. Conceda-o com: ALTER ROLE "…" CREATEDB;</span> | Conceda CREATEDB; sem este privilégio, não é possível guardar. |
+| As mensagens de ligação das verificações acima, por exemplo <span class="ci-msg">A autenticação falhou para '…': verifique o nome de utilizador e a palavra-passe (e o pg_hba.conf para este endereço de cliente).</span>, <span class="ci-msg">O servidor … não aceita mais ligações: …</span> ou <span class="ci-msg">A ligação a … foi recusada: nenhum servidor PostgreSQL está à escuta nesta porta.</span> | As mesmas causas que em [Autenticação](#2-authentication) e [Conectividade do servidor](#1-server-connectivity). As versões anteriores mostravam aqui o erro original, em inglês, do controlador da base de dados. |
+| <span class="ci-msg">A cadeia de ligação é inválida: …</span> | Uma cadeia de ligação malformada. | Corrija-a (`Host=…;Port=5432;Database=…;Username=…;Password=…`). |
+
+## Verificar no servidor {#verify-on-the-server}
+
+Execute como superutilizador; cada consulta mostra o que uma verificação vê:
+
+```sql
+SELECT version();                                                   -- PostgreSQL version
+SELECT rolname, rolcanlogin, rolcreatedb, rolsuper FROM pg_roles
+ WHERE rolname IN ('contextindex', 'contextindex_runtime');         -- LOGIN, CREATEDB, superuser
+SHOW ssl;                                                           -- TLS on the server
+SELECT name, default_version FROM pg_available_extensions WHERE name = 'vector';   -- pgvector available
+SHOW max_connections;
+SELECT count(*) FROM pg_stat_activity WHERE backend_type = 'client backend';      -- connections in use
+SELECT * FROM pg_hba_file_rules;                                    -- the pg_hba.conf rules as the server reads them
+```
+
+## Páginas relacionadas {#related-pages}
+
+- [PostgreSQL com pgvector](../installation/postgresql): preparar um servidor.
+- [O pgvector não está disponível](./pgvector-not-available)
+- [Configuração inicial](../getting-started/first-run-setup)
+- [Ligações de base de dados](../administration/database-connections)

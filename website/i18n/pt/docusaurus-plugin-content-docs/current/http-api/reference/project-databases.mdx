@@ -1,0 +1,884 @@
+---
+title: Bases de dados dos projetos
+description: Os endpoints de bases de dados dos projetos da HTTP API do ContextIndex com acesso, parâmetros, corpos de pedido e resposta, códigos de estado e exemplos de curl.
+toc_max_heading_level: 2
+---
+
+A base de dados de cada projeto. Com a permissão Gerir num projeto, pode consultar o estado da respetiva base de dados e verificar a ligação;
+mover um projeto para outra base de dados (planear, alterar, reverter, remover a cópia deixada na base de dados partilhada) exige a função
+de administrador. Os endpoints em `/api/v1/admin/storage` listam todas as bases de dados dos projetos, as ligações, a base de dados dos novos projetos e as
+tarefas de migração. Na interface web: [Ligações de base de dados](../../administration/database-connections).
+
+Como ler esta página e os exemplos de `curl`: [Referência da API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Resumo | Acesso |
+|---|---|---|
+| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | Ligações de base de dados: definições efetivas dos pools (nunca palavras-passe), ligações em utilização, limites do servidor e orçamento de ligações no pior caso. | Administrador |
+| [`GET /api/v1/admin/storage/defaults`](#get-admin-storage-defaults) | O fornecedor de base de dados dos novos projetos. | Administrador |
+| [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Definir o fornecedor de base de dados dos novos projetos (sqlite, postgresql ou shared no modo de compatibilidade). | Administrador |
+| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Bases de dados dos projetos (ativas, desativadas após uma migração, com falha) com fornecedor, localização e estado de funcionamento. | Administrador |
+| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Remover permanentemente uma base de dados de projeto desativada ou com falha (confirmProjectName tem de ser igual ao nome do projeto). | Administrador |
+| [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | Migrações de bases de dados e tarefas de reindexação (mais recentes primeiro). | Administrador |
+| [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Progresso, relatório de validação e erros de uma alteração de base de dados. | Administrador |
+| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Fornecedor de base de dados, estado de funcionamento, tamanho, última verificação da ligação, estado de indexação e migração de um projeto (localização: apenas administradores). | Sessão |
+| [`POST /api/v1/manage/projects/{projectId}/storage/check`](#post-manage-projects-projectid-storage-check) | Verificar agora a ligação à base de dados do projeto. | Sessão |
+| [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | Verificar o destino, estimar o tamanho e a duração e listar os avisos antes de alterar a base de dados do projeto. | Administrador |
+| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Mover o projeto para uma nova base de dados: copiar (migrar dados) ou reindexar (reconstruir a partir das origens), como tarefa em segundo plano. | Administrador |
+| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Reverter para uma base de dados desativada do projeto (ou para a base de dados partilhada quando storageId é null); uma execução de indexação coloca os dados em dia. | Administrador |
+| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Remover as linhas que um projeto deixou na base de dados partilhada depois de ser movido para a sua própria base de dados. | Administrador |
+
+## `GET /api/v1/admin/storage/connections` {#get-admin-storage-connections}
+
+Ligações de base de dados: definições efetivas dos pools (nunca palavras-passe), ligações em utilização, limites do servidor e orçamento de ligações no pior caso.
+
+PostgreSQL: por servidor, os pools deste processo (base de dados de gestão, tabelas de conhecimento partilhadas, bases de dados dos projetos, proprietário do esquema) com Max/Min Pool Size, tempos limite, multiplexagem e ligações em utilização e inativas (estatísticas dos pools Npgsql), max_connections, superuser_reserved_connections e reserved_connections, e as sessões das bases de dados do ContextIndex por aplicação e estado (pg_stat_activity). budgets compara o pior caso (tamanhos dos pools x processos) com as ligações disponíveis; canExceed=true significa que o servidor pode ficar sem ligações disponíveis. SQLite: o ficheiro da base de dados de gestão, o modo de journal e o tempo limite de espera por desbloqueio.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `processes` | consulta | inteiro (int32) | não | `2` | Processos do ContextIndex que se ligam aos mesmos servidores (anfitriões web, comandos da CLI em segundo plano, servidores MCP stdio); cada um tem os seus próprios pools.<br/>Intervalo: 1 a 1000. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`DatabaseConnectionsResponse`](#schema-databaseconnectionsresponse) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/connections"
+```
+
+## `GET /api/v1/admin/storage/defaults` {#get-admin-storage-defaults}
+
+O fornecedor de base de dados dos novos projetos.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/defaults"
+```
+
+## `PUT /api/v1/admin/storage/defaults` {#put-admin-storage-defaults}
+
+Definir o fornecedor de base de dados dos novos projetos (sqlite, postgresql ou shared no modo de compatibilidade).
+
+postgresql exige a ligação PostgreSQL guardada; quando a respetiva função de aprovisionamento não pode criar bases de dados (sem CREATEDB), o pedido é recusado com 409 e o código create-database-privilege-missing (cada projeto pode ter a sua própria base de dados).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`ProjectStorageDefaults`](#schema-projectstoragedefaults) |
+
+Exemplo (os novos projetos utilizam SQLite):
+
+```json
+{
+  "defaultProvider": "sqlite"
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"defaultProvider":"sqlite"}' \
+  "http://127.0.0.1:5184/api/v1/admin/storage/defaults"
+```
+
+## `GET /api/v1/admin/storage/databases` {#get-admin-storage-databases}
+
+Bases de dados dos projetos (ativas, desativadas após uma migração, com falha) com fornecedor, localização e estado de funcionamento.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para incluir todos os projetos a que pode aceder. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: matriz de [`ProjectDatabaseView`](#schema-projectdatabaseview) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/databases"
+```
+
+## `DELETE /api/v1/admin/storage/databases/{id}` {#delete-admin-storage-databases-id}
+
+Remover permanentemente uma base de dados de projeto desativada ou com falha (confirmProjectName tem de ser igual ao nome do projeto).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID da base de dados do projeto (id em GET /api/v1/admin/storage/databases). |
+| `confirmProjectName` | consulta | cadeia de caracteres | não |  | O nome do projeto, introduzido novamente para confirmar a remoção permanente. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/databases/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/admin/storage/jobs` {#get-admin-storage-jobs}
+
+Migrações de bases de dados e tarefas de reindexação (mais recentes primeiro).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para incluir todos os projetos a que pode aceder. |
+| `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: 1 até ao limite do servidor. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: matriz de [`StorageJobView`](#schema-storagejobview) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/jobs"
+```
+
+## `GET /api/v1/admin/storage/jobs/{id}` {#get-admin-storage-jobs-id}
+
+Progresso, relatório de validação e erros de uma alteração de base de dados.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID da tarefa de armazenamento (alteração de base de dados ou reindexação). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageJobView`](#schema-storagejobview) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/jobs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/manage/projects/{projectId}/storage` {#get-manage-projects-projectid-storage}
+
+Fornecedor de base de dados, estado de funcionamento, tamanho, última verificação da ligação, estado de indexação e migração de um projeto (localização: apenas administradores).
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/check` {#post-manage-projects-projectid-storage-check}
+
+Verificar agora a ligação à base de dados do projeto.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/check"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/plan` {#post-manage-projects-projectid-storage-plan}
+
+Verificar o destino, estimar o tamanho e a duração e listar os avisos antes de alterar a base de dados do projeto.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`StoragePlanRequest`](#schema-storageplanrequest) |
+
+Exemplo (copiar para PostgreSQL):
+
+```json
+{
+  "targetProvider": "postgresql",
+  "method": "copy"
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageChangePlan`](#schema-storagechangeplan) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"targetProvider":"postgresql","method":"copy"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/plan"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/change` {#post-manage-projects-projectid-storage-change}
+
+Mover o projeto para uma nova base de dados: copiar (migrar os dados) ou reindexar (reconstruir a partir das origens), como tarefa em segundo plano.
+
+Requer confirmed=true e confirmProjectName igual ao nome do projeto. A base de dados original permanece ativa até que a nova seja validada, a mudança é atómica, as falhas revertem a operação e a base de dados original nunca é eliminada automaticamente.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`StorageChangeRequest`](#schema-storagechangerequest) |
+
+Exemplo (Copiar os dados para PostgreSQL):
+
+```json
+{
+  "targetProvider": "postgresql",
+  "method": "copy",
+  "confirmed": true,
+  "confirmProjectName": "Shop backend"
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `202` | Aceite | `application/json`: [`StorageJobView`](#schema-storagejobview) |
+| `400` | Pedido incorreto | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"targetProvider":"postgresql","method":"copy","confirmed":true,"confirmProjectName":"Shop backend"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/change"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/revert` {#post-manage-projects-projectid-storage-revert}
+
+Reverter para uma base de dados desativada do projeto (ou para a base de dados partilhada quando storageId é null); uma execução de indexação atualiza os dados em falta.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`StorageRevertRequest`](#schema-storagerevertrequest) |
+
+Exemplo (Voltar a uma base de dados desativada):
+
+```json
+{
+  "storageId": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+  "confirmProjectName": "Shop backend"
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido incorreto | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"storageId":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","confirmProjectName":"Shop backend"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/revert"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` {#post-manage-projects-projectid-storage-purge-shared-copy}
+
+Remover as linhas que um projeto deixou na base de dados partilhada após a mudança para a sua própria base de dados.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`StorageConfirmationRequest`](#schema-storageconfirmationrequest) |
+
+Exemplo (Confirmar com o nome do projeto):
+
+```json
+{
+  "confirmProjectName": "Shop backend"
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido incorreto | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"confirmProjectName":"Shop backend"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/purge-shared-copy"
+```
+
+## Esquemas {#schemas}
+
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades seguem a convenção `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+
+### `ConnectionBudget` {#schema-connectionbudget}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `processes` | inteiro (int32) | sim |  |
+| `worstCasePerProcess` | inteiro (int32) | sim |  |
+| `worstCase` | inteiro (int32) | sim |  |
+| `available` | inteiro (int32), anulável | sim |  |
+| `canExceed` | booleano | sim |  |
+
+### `ConnectionPoolView` {#schema-connectionpoolview}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `kind` | cadeia de caracteres | sim |  |
+| `database` | cadeia de caracteres, anulável | não |  |
+| `settings` | [`PoolSettingsView`](#schema-poolsettingsview) | sim |  |
+| `pools` | inteiro (int32) | não |  |
+| `worstCase` | inteiro (int32) | não |  |
+| `inUse` | inteiro (int32), anulável | não |  |
+| `idle` | inteiro (int32), anulável | não |  |
+
+### `DatabaseConnectionsReport` {#schema-databaseconnectionsreport}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `managementProvider` | cadeia de caracteres | sim |  |
+| `sqlite` | [`SqliteDatabaseView`](#schema-sqlitedatabaseview), anulável | não |  |
+| `servers` | matriz de [`PostgresServerConnections`](#schema-postgresserverconnections) | não |  |
+| `postgresProjectDatabases` | inteiro (int32) | não |  |
+| `postgresMaxOpenDatabases` | inteiro (int32) | não |  |
+| `postgresMaxPoolSizePerDatabase` | inteiro (int32) | não |  |
+| `poolStatisticsAvailable` | booleano | não |  |
+| `generatedAt` | cadeia de caracteres (date-time) | não |  |
+
+### `DatabaseConnectionsResponse` {#schema-databaseconnectionsresponse}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | sim |  |
+| `budgets` | mapa de cadeia de caracteres para [`ConnectionBudget`](#schema-connectionbudget) | sim |  |
+
+### `KnowledgeCounts` {#schema-knowledgecounts}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `documents` | inteiro (int64) | não |  |
+| `chunks` | inteiro (int64) | não |  |
+| `sections` | inteiro (int64) | não |  |
+| `entities` | inteiro (int64) | não |  |
+| `relations` | inteiro (int64) | não |  |
+| `resolvedRelations` | inteiro (int64) | não |  |
+| `embeddingsByModel` | mapa de cadeia de caracteres para inteiro (int64) | não |  |
+| `contentBytes` | inteiro (int64) | não |  |
+| `documentFingerprint` | cadeia de caracteres | não |  |
+
+### `PoolSettingsView` {#schema-poolsettingsview}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `pooling` | booleano | não |  |
+| `maxPoolSize` | inteiro (int32) | não |  |
+| `minPoolSize` | inteiro (int32) | não |  |
+| `connectionTimeoutSeconds` | inteiro (int32) | não |  |
+| `commandTimeoutSeconds` | inteiro (int32) | não |  |
+| `connectionIdleLifetimeSeconds` | inteiro (int32) | não |  |
+| `connectionLifetimeSeconds` | inteiro (int32) | não |  |
+| `multiplexing` | booleano | não |  |
+| `applicationName` | cadeia de caracteres, anulável | não |  |
+
+### `PostgresServerConnections` {#schema-postgresserverconnections}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `server` | cadeia de caracteres | sim |  |
+| `pools` | matriz de [`ConnectionPoolView`](#schema-connectionpoolview) | não |  |
+| `facts` | [`PostgresServerFacts`](#schema-postgresserverfacts), anulável | não |  |
+| `error` | cadeia de caracteres, anulável | não |  |
+| `available` | inteiro (int32), anulável | não |  |
+| `worstCasePerProcess` | inteiro (int32) | não |  |
+| `contextIndexConnections` | inteiro (int32), anulável | não |  |
+| `statesHidden` | booleano | não |  |
+
+### `PostgresServerFacts` {#schema-postgresserverfacts}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `maxConnections` | inteiro (int32) | não |  |
+| `superuserReservedConnections` | inteiro (int32) | não |  |
+| `reservedConnections` | inteiro (int32) | não |  |
+| `clientConnections` | inteiro (int32) | não |  |
+| `activity` | matriz de [`ServerActivityRow`](#schema-serveractivityrow) | não |  |
+| `version` | cadeia de caracteres, anulável | não |  |
+
+### `ProjectDatabaseView` {#schema-projectdatabaseview}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres (uuid) | sim |  |
+| `projectId` | cadeia de caracteres | sim |  |
+| `provider` | cadeia de caracteres | sim |  |
+| `state` | cadeia de caracteres | sim |  |
+| `location` | cadeia de caracteres | sim |  |
+| `slot` | inteiro (int32) | não |  |
+| `fallbackReason` | cadeia de caracteres, anulável | não |  |
+| `createdAt` | cadeia de caracteres (date-time) | não |  |
+| `activatedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `retiredAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `retiredReason` | cadeia de caracteres, anulável | não |  |
+| `lastCheckedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `lastCheckHealthy` | booleano, anulável | não |  |
+| `lastCheckMessage` | cadeia de caracteres, anulável | não |  |
+
+### `ProjectStorageDefaults` {#schema-projectstoragedefaults}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `defaultProvider` | cadeia de caracteres | não |  |
+
+### `ProjectStorageInfo` {#schema-projectstorageinfo}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `projectId` | cadeia de caracteres | sim |  |
+| `provider` | [`StorageProviderKind`](#schema-storageproviderkind) | não |  |
+| `layout` | [`StorageLayout`](#schema-storagelayout) | não |  |
+| `storageId` | cadeia de caracteres (uuid), anulável | não |  |
+| `state` | cadeia de caracteres | não |  |
+| `fallbackReason` | cadeia de caracteres, anulável | não |  |
+| `label` | cadeia de caracteres | não |  |
+
+### `ProjectStorageStatus` {#schema-projectstoragestatus}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `projectId` | cadeia de caracteres | sim |  |
+| `storage` | cadeia de caracteres | sim |  |
+| `provider` | cadeia de caracteres | sim |  |
+| `layout` | cadeia de caracteres | sim |  |
+| `state` | cadeia de caracteres | sim |  |
+| `healthy` | booleano, anulável | não |  |
+| `healthMessage` | cadeia de caracteres, anulável | não |  |
+| `lastCheckedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `sizeBytes` | inteiro (int64), anulável | não |  |
+| `location` | cadeia de caracteres, anulável | não |  |
+| `databaseId` | cadeia de caracteres (uuid), anulável | não |  |
+| `fallbackReason` | cadeia de caracteres, anulável | não |  |
+| `activatedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `schemaVersion` | inteiro (int32) | não |  |
+| `indexingRunning` | booleano | não |  |
+| `lastIndexStatus` | cadeia de caracteres, anulável | não |  |
+| `lastIndexedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `migration` | [`StorageJobView`](#schema-storagejobview), anulável | não |  |
+| `sharedCopyDocuments` | inteiro (int64), anulável | não |  |
+| `chunks` | inteiro (int64), anulável | não |  |
+| `largeSqliteTier` | inteiro (int32) | não |  |
+
+### `ServerActivityRow` {#schema-serveractivityrow}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `database` | cadeia de caracteres | sim |  |
+| `applicationName` | cadeia de caracteres | sim |  |
+| `state` | cadeia de caracteres | sim |  |
+| `connections` | inteiro (int32) | sim |  |
+
+### `SqliteDatabaseView` {#schema-sqlitedatabaseview}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `file` | cadeia de caracteres, anulável | não |  |
+| `sizeBytes` | inteiro (int64), anulável | não |  |
+| `journalMode` | cadeia de caracteres, anulável | não |  |
+| `busyTimeoutMilliseconds` | inteiro (int32), anulável | não |  |
+| `commandTimeoutSeconds` | inteiro (int32) | não |  |
+| `projectDatabases` | inteiro (int32) | não |  |
+| `projectDirectory` | cadeia de caracteres, anulável | não |  |
+
+### `StorageChangePlan` {#schema-storagechangeplan}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `projectId` | cadeia de caracteres | sim |  |
+| `projectName` | cadeia de caracteres | sim |  |
+| `current` | [`ProjectStorageInfo`](#schema-projectstorageinfo) | sim |  |
+| `targetProvider` | cadeia de caracteres | sim |  |
+| `method` | cadeia de caracteres | sim |  |
+| `canStart` | booleano | não |  |
+| `blockers` | matriz de cadeias de caracteres | não |  |
+| `warnings` | matriz de cadeias de caracteres | não |  |
+| `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | sim |  |
+| `estimatedBytes` | inteiro (int64) | não |  |
+| `freeBytes` | inteiro (int64), anulável | não |  |
+| `estimatedSeconds` | inteiro (int32) | não |  |
+| `embeddingModels` | matriz de cadeias de caracteres | não |  |
+
+### `StorageChangeRequest` {#schema-storagechangerequest}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `targetProvider` | cadeia de caracteres, anulável | não |  |
+| `method` | cadeia de caracteres, anulável | não |  |
+| `confirmed` | booleano | não |  |
+| `confirmProjectName` | cadeia de caracteres, anulável | não |  |
+
+### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `confirmProjectName` | cadeia de caracteres, anulável | sim |  |
+
+### `StorageDefaultsResponse` {#schema-storagedefaultsresponse}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `defaultProvider` | cadeia de caracteres | sim |  |
+| `sharedStorageAllowed` | booleano | sim |  |
+| `providers` | matriz de cadeias de caracteres | sim |  |
+
+### `StorageJobView` {#schema-storagejobview}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres (uuid) | sim |  |
+| `projectId` | cadeia de caracteres | sim |  |
+| `method` | cadeia de caracteres | sim |  |
+| `status` | cadeia de caracteres | sim |  |
+| `targetProvider` | cadeia de caracteres | sim |  |
+| `sourceStorageId` | cadeia de caracteres (uuid), anulável | não |  |
+| `targetStorageId` | cadeia de caracteres (uuid) | não |  |
+| `progress` | inteiro (int32) | não |  |
+| `phase` | cadeia de caracteres, anulável | não |  |
+| `message` | cadeia de caracteres, anulável | não |  |
+| `error` | cadeia de caracteres, anulável | não |  |
+| `requestedBy` | cadeia de caracteres | sim |  |
+| `createdAt` | cadeia de caracteres (date-time) | não |  |
+| `startedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `finishedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `validation` | [`StorageValidationReport`](#schema-storagevalidationreport), anulável | não |  |
+
+### `StorageLayout` {#schema-storagelayout}
+
+Tipo: um de `Shared`, `Dedicated`.
+
+### `StoragePlanRequest` {#schema-storageplanrequest}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `targetProvider` | cadeia de caracteres, anulável | sim |  |
+| `method` | cadeia de caracteres, anulável | sim |  |
+
+### `StorageProviderKind` {#schema-storageproviderkind}
+
+Tipo: um de `Sqlite`, `PostgreSql`.
+
+### `StorageRevertRequest` {#schema-storagerevertrequest}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `storageId` | cadeia de caracteres (uuid), anulável | sim |  |
+| `confirmProjectName` | cadeia de caracteres, anulável | sim |  |
+
+### `StorageValidationCheck` {#schema-storagevalidationcheck}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `name` | cadeia de caracteres | sim |  |
+| `passed` | booleano | sim |  |
+| `detail` | cadeia de caracteres | sim |  |
+
+### `StorageValidationReport` {#schema-storagevalidationreport}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | sim |  |
+| `target` | [`KnowledgeCounts`](#schema-knowledgecounts) | sim |  |
+| `checks` | matriz de [`StorageValidationCheck`](#schema-storagevalidationcheck) | não |  |
+| `passed` | booleano | não |  |
+
+{/* END GENERATED API REFERENCE */}

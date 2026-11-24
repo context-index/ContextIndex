@@ -1,0 +1,255 @@
+---
+title: "Localização"
+description: "Os nove idiomas da interface: ficheiros de recursos, como é escolhido o idioma, árabe da direita para a esquerda, formatos, tipos de letra, adição de textos e idiomas e os testes que os verificam."
+---
+
+A interface web está disponível em nove idiomas. Esta página explica onde se encontram os textos, como é atribuído um idioma a um pedido, o que
+a disposição da direita para a esquerda implica para a marcação e os estilos e como adicionar um texto ou um idioma completo sem fazer falhar os testes.
+
+A HTTP API, as ferramentas MCP e os registos mantêm-se em **inglês** deliberadamente: as suas mensagens são estáveis e pesquisáveis. A interface apresenta
+as mesmas mensagens dos serviços traduzidas (consulte [Mensagens dos serviços](#service-messages)).
+
+## Os nove idiomas {#the-nine-languages}
+
+A lista é `UiLanguages.All` em `src/ContextIndex.Web/UiLanguages.cs`, pela ordem do seletor de idioma. O middleware de
+localização dos pedidos, o endpoint `/culture/set` e o seletor leem todos esta lista.
+
+| Código | Idioma (nome nativo) | Bandeira no seletor | Direção | Notas |
+|---|---|---|---|---|
+| `en` | English | Estados Unidos (`us.svg`) | da esquerda para a direita | Predefinição e alternativa de recurso (os recursos neutros) |
+| `de` | Deutsch | Suíça (`ch.svg`) | da esquerda para a direita | Tratamento informal «du», ortografia do alemão-padrão suíço |
+| `ar` | العربية | Síria (`sy.svg`, a bandeira atual adotada em 2025) | **da direita para a esquerda** | Árabe-padrão moderno |
+| `tr` | Türkçe | Turquia (`tr.svg`) | da esquerda para a direita | |
+| `fr` | Français | França (`fr.svg`) | da esquerda para a direita | |
+| `es` | Español | Espanha (`es.svg`) | da esquerda para a direita | Espanha |
+| `it` | Italiano | Itália (`it.svg`) | da esquerda para a direita | |
+| `pt` | Português | Portugal (`pt.svg`) | da esquerda para a direita | Português europeu |
+| `el` | Ελληνικά | Grécia (`gr.svg`) | da esquerda para a direita | |
+
+:::note[Traduções assistidas por máquina]
+
+O inglês e o alemão são mantidos pelo projeto. Os restantes idiomas foram traduzidos com assistência de IA e são verificados
+automaticamente (conjunto completo de chaves, marcadores de posição, ausência de valores vazios) e através da revisão da interface, mas ainda não por falantes nativos.
+São bem-vindas correções de falantes nativos: altere `SharedResource.<code>.resx` num pull request (consulte
+[Contribuir](./contributing.md)).
+
+:::
+
+## Onde se encontram os textos {#where-the-texts-live}
+
+Todos os ficheiros de recursos estão em `src/ContextIndex.Web/Resources/`. O inglês é o ficheiro de recursos neutro (sem sufixo de idioma); cada um dos restantes
+idiomas tem um ficheiro por conjunto de recursos.
+
+| Conjunto de recursos | Ficheiros | Lido através de | Contém |
+|---|---|---|---|
+| `SharedResource` | `SharedResource.resx` e `SharedResource.<code>.resx` (oito ficheiros) | `IStringLocalizer<SharedResource>` (o `L[...]` dos componentes) | Todos os textos da interface e as traduções `Svc_<Code>` das mensagens dos serviços |
+| `ApiDocs` | `ApiDocs.resx` e `ApiDocs.<code>.resx` (oito ficheiros) | `ApiDocsLocalizer` | O texto legível por humanos do documento OpenAPI para a referência da API em `/api/docs` |
+| `ScalarUi` | `ScalarUi.resx`, `ScalarUi.it.resx`, `ScalarUi.tr.resx`, `ScalarUi.el.resx` | `ApiReferenceLocalization` | Os textos da interface da referência da API (Scalar) para os idiomas que o Scalar não inclui |
+
+Quando falta uma chave num idioma, é utilizado o texto em inglês. Os testes garantem que isto nunca chega a uma versão publicada (consulte
+[Testes](#tests)).
+
+### Nomes das chaves {#key-names}
+
+As chaves usam PascalCase e começam geralmente com o prefixo da respetiva área, para que os textos relacionados fiquem agrupados na ordenação. Os prefixos mais comuns:
+`Ai` (modelos de IA locais), `Chat`, `Ntf` (notificações), `Plugin`, `Mon` (monitorização), `Gx` (explorador de grafos), `Model`, `Project`,
+`Upd` (atualizações), `Diag` (diagnóstico), `Db`, `Database` e `Storage`, `Rn` (notas de versão), `Gs` (pesquisa global), `Nav`
+(navegação), `Setup` e `Svc_` para as mensagens dos serviços. Escolha o prefixo da página ou do componente a que o texto pertence.
+
+### Contagens e plurais {#counts-and-plurals}
+
+Um texto com uma contagem usa um argumento de plural ao estilo ICU, para apresentar «1 projeto» e «2 projetos», e o árabe ter as suas seis formas:
+
+```xml
+<value>{0, plural, one {# project} other {# projects}}</value>                         <!-- en -->
+<value>{0, plural, zero {# مشروع} one {مشروع واحد} two {مشروعان} few {# مشاريع} many {# مشروعًا} other {# مشروع}}</value>  <!-- ar -->
+```
+
+- `IStringLocalizer<SharedResource>` é `PluralStringLocalizer` (`AddUiLocalization()`): `L["ProjectCount", n]` escolhe a forma segundo
+  as regras de plural do idioma da interface (`Localization/PluralFormat.cs`, CLDR). O inglês, o alemão, o turco, o espanhol, o italiano, o português
+  europeu e o grego têm `one` (exatamente 1) e `other`; o francês tem `one` (0 e 1) e `other`; o árabe tem `zero`, `one`, `two`,
+  `few` (3–10), `many` (11–99) e `other`. Uma forma exata `=0 {…}` tem prioridade sobre as categorias.
+- `#` é a contagem tal como foi passada (formatada como `{0}`); uma forma pode conter outros marcadores de posição (`{1}`). Use um argumento por
+  substantivo contado: `{0, plural, …} · {1, plural, …}`. O argumento pode ser um número ou um número já formatado («1,234»).
+- Cada idioma fornece exatamente as suas categorias e cada forma apresenta `#` (o árabe pode escrever zero, um e dois por extenso: «مشروع واحد»,
+  «مشروعان»). Faça a concordância dos verbos e dos adjetivos dentro da forma («1 ficheiro falhou» / «2 ficheiros falharam»). Nunca escreva «(s)».
+- As notificações usam as mesmas regras no idioma do destinatário (`ResxNotificationTextLocalizer`). As mensagens dos serviços (`Svc_*`) mantêm
+  exatamente o texto em inglês do servidor, porque é usado na correspondência para encontrar a tradução. Os textos que outro módulo formata por si próprio
+  (o relatório de diagnóstico, `DiagRpt*`) mantêm-se como cadeias de formatação simples.
+
+### Mensagens dos serviços {#service-messages}
+
+Os erros de validação e de domínio dos serviços são modelos de texto em inglês em `ContextIndex.Core.Text.ServiceMessages`, por exemplo
+`A project with id '{0}' already exists.` A HTTP API devolve-os em inglês. A interface traduz-os com
+`ServiceMessageLocalizer`: a mensagem é comparada com os modelos em inglês e o recurso `Svc_<Code>` (neste caso,
+`Svc_ProjectIdExists`) é formatado com os argumentos capturados. Uma mensagem sem modelo ou sem recurso é apresentada
+sem alterações. Por isso, um novo modelo em `ServiceMessages` precisa de `Svc_<Code>` nos nove ficheiros `SharedResource`.
+
+## Como é atribuído um idioma a um pedido {#how-a-request-gets-its-language}
+
+`ContextIndexWebHost` chama `UseRequestLocalization` com o inglês como cultura predefinida e os nove idiomas como culturas
+suportadas, e com um único fornecedor de cultura do pedido: o cookie de cultura `.AspNetCore.Culture` definido pelo seletor de idioma. Sem
+o cookie, a interface está em inglês. Nem o cabeçalho `Accept-Language` do navegador nem `?culture=` / `?ui-culture=` na cadeia de
+consulta alteram o idioma, pelo que um navegador configurado para alemão apresenta inglês até o utilizador escolher um idioma. O pacote de diagnóstico
+também segue o cookie; não tem parâmetros de cultura.
+
+Uma cultura que não seja uma das nove (por exemplo, `ja`) recorre ao inglês; uma cultura regional usa o respetivo idioma (`de-CH` usa
+`de`, `ar-SY` usa `ar`).
+
+### O seletor de idioma {#the-language-picker}
+
+O seletor (`Components/UI/LanguageSwitch.razor`) encontra-se na barra superior e nas páginas de início de sessão, configuração e consentimento. Cada idioma é uma
+ligação para `/culture/set?culture=<code>&returnUrl=…` (`Security/AccountEndpoints.cs`), que:
+
+- guarda o cookie de cultura `.AspNetCore.Culture` durante **um ano** (HttpOnly, `SameSite=Lax`, marcado como essencial);
+- para um utilizador com sessão iniciada, guarda também o idioma como **idioma das notificações** do utilizador: as notificações por correio eletrónico, Telegram e webhook
+  são escritas no último idioma que o utilizador escolheu;
+- regressa a `returnUrl` (apenas endereços locais). Um código desconhecido não altera nada.
+
+O seletor é um elemento expansível `<details>`: o botão apresenta a bandeira atual e o código curto (`EN`, `AR` …) e tem o nome
+«Idioma: English» (`LanguagePickerLabel`) para os leitores de ecrã; a lista apresenta a bandeira e o nome nativo de cada idioma. Funciona
+sem scripts; `wwwroot/js/ci.js` acrescenta suporte para as teclas de seta, Home/End, Escape e o fecho ao clicar fora. As bandeiras são decorativas
+(`alt=""`), SVG alojados localmente provenientes de [flag-icons](https://github.com/lipis/flag-icons) (MIT, `wwwroot/lib/flag-icons`, indicados em
+`THIRD-PARTY-NOTICES.md`), porque o Windows não apresenta emojis de bandeiras.
+
+### As atualizações em tempo real mantêm a cultura do utilizador {#live-updates-keep-the-users-culture}
+
+A cultura acompanha o contexto de execução. Caso contrário, um evento emitido por uma thread em segundo plano (o progresso do indexador, a recolha de amostras do sistema, uma
+transferência, um temporizador, uma alteração de outro utilizador) faria com que uma página fosse apresentada com a cultura dessa thread: o idioma e o formato de hora
+do servidor em vez dos do utilizador. `CircuitCulture` captura as culturas do circuito quando um componente é criado, e
+`CultureAwareComponentBase` e `CultureAwareLayoutComponentBase` (em `Components/UI`) aplicam-nas em cada `InvokeAsync`. As páginas obtêm
+este comportamento através de `AppComponentBase`. Derive os novos componentes que apresentam eventos em segundo plano de uma destas bases
+(`CircuitCultureTests`).
+
+## Formatos {#formats}
+
+As datas e os números usam a cultura de formatação do idioma da interface (`UiLanguages.FormattingCulture`). O árabe é a exceção para
+dados técnicos: algarismos latinos (0-9), `.` como separador decimal e `,` como separador de grupos, o calendário gregoriano, datas numéricas
+`dd/MM/yyyy` (`20/11/2026`) e horas no formato de 24 horas (`HH:mm`, `HH:mm:ss`) sem caracteres de controlo bidirecional. A interface
+apresenta sobretudo tamanhos, latências, versões, números de linha e carimbos de data/hora que os utilizadores comparam com registos, código e outras ferramentas.
+
+## Da direita para a esquerda (árabe) {#right-to-left-arabic}
+
+`Components/App.razor` apresenta `<html lang="@UiLanguages.Current.Code" dir="@UiLanguages.Current.Direction">`, pelo que as páginas em árabe têm
+`dir="rtl"`. A disposição espelha-se automaticamente desde que os estilos sigam estas regras:
+
+- **Apenas propriedades lógicas.** `margin-inline-start/end`, `padding-inline`, `inset-inline-start/end`, `border-inline-start/end`,
+  `text-align: start/end`, `float: inline-end`, nunca `left`/`right` para a disposição. A grelha da estrutura coloca então a barra lateral à direita,
+  e os painéis deslizantes, menus, notificações transitórias e listas pendentes abrem do lado espelhado. Os valores físicos são mantidos apenas onde a geometria não deve
+  ser espelhada (números de linha do código, a área do grafo, áreas de traçado dos gráficos, uma sugestão centrada).
+- **Os ícones direcionais são espelhados.** `Icon` acrescenta `ci-icon-flip` às setas, divisas, ícones de recolher/expandir, enviar e terminar sessão
+  (`Icons.IsDirectional`), e `css/rtl.css` espelha-os. Use `ci-flip-rtl` para setas de texto que apontam «para a frente». O separador do
+  percurso de navegação também é espelhado.
+- **Ilhas da esquerda para a direita.** O código (`code`, `pre`, `kbd`, `samp`, blocos de código e o visualizador de código-fonte), os valores monoespaçados (`ci-mono`:
+  caminhos, identificadores, chaves, versões), os números em tabelas (`ci-num`), o indicador de recursos, a área de desenho do grafo e as áreas de traçado dos gráficos mantêm-se
+  da esquerda para a direita (`direction: ltr; unicode-bidi: isolate`). Acrescente `ci-ltr` a outros elementos que não devam ser reordenados. Os excertos
+  de pesquisa e as linhas dos documentos usam `unicode-bidi: plaintext`, para que cada linha assuma a direção do seu próprio texto.
+- **Sem espaçamento entre letras** no texto árabe: separaria as letras ligadas. `css/rtl.css` define `letter-spacing: 0` para
+  tudo exceto código e `ci-mono`, e linhas ligeiramente mais altas. O logótipo tipográfico «ContextIndex» mantém-se em carateres latinos e conserva o seu espaçamento.
+- **Os gráficos e os grafos** mantêm os eixos e a disposição da esquerda para a direita; as legendas, barras de ferramentas e etiquetas seguem a página.
+
+`css/rtl.css` contém apenas o que as propriedades lógicas não conseguem expressar. É carregado após os estilos com âmbito limitado aos componentes.
+
+## Tipos de letra {#fonts}
+
+Os tipos de letra estão alojados localmente em `src/ContextIndex.Web/wwwroot/fonts` (SIL Open Font License 1.1, ficheiros de licença `OFL-*.txt`); a
+interface não carrega nada de um serviço de tipos de letra. `css/fonts.css` declara-os com um `unicode-range`, pelo que o navegador transfere um subconjunto
+apenas quando uma página contém os respetivos carateres.
+
+| Tipo de letra | Subconjuntos | Utilização |
+|---|---|---|
+| Inter | Latim, latim alargado (turco), grego | Texto da interface (`--ci-font-ui`) |
+| JetBrains Mono | Latim, latim alargado, grego | Código e valores monoespaçados (`--ci-font-mono`); a lista de tipos de letra inclui Noto Sans Arabic imediatamente a seguir, para que o texto árabe dentro de um elemento monoespaçado mantenha as letras ligadas, enquanto as letras latinas e os algarismos se mantêm monoespaçados |
+| Noto Sans Arabic | Árabe | Texto árabe |
+| Space Grotesk | Latim, latim alargado | O logótipo tipográfico e o texto de destaque (`--ci-font-display`) |
+
+Os outros sistemas de escrita recorrem aos tipos de letra do sistema. O texto que não é código nem um identificador (contagens, etiquetas) usa o tipo de letra da interface; use
+`font-variant-numeric: tabular-nums` onde os algarismos têm de ficar alinhados.
+
+## Regras de tradução {#translation-rules}
+
+- Mantenha exatamente os marcadores de posição `{0}`, `{1}` … (reordene-os para obter uma ordem natural das palavras), os nomes de produtos e protocolos, os identificadores de código,
+  as chaves de configuração, os nomes de ficheiros, os URL, os `<tokens>` e as teclas (`Ctrl+K`, `Enter`).
+- **Alemão**: o tratamento informal («du», «dein», «dir»; imperativos como «Wähle», «Speichere»; «du» em minúsculas) e a ortografia
+  suíça: nunca «ß» («Grösse», «schliessen»). As formas «Sie», «Ihr» e «Ihnen» com maiúscula não são permitidas em lado nenhum: uma frase que comece
+  com «Sie» no sentido de «eles/elas» deve antes nomear o sujeito («Diese Ordner werden …»), para não poder ser interpretada como tratamento formal.
+- **Italiano** trata o utilizador por «tu» (imperativos como «Seleziona», «puoi», «tuo»); as etiquetas e instruções nas
+  páginas de administração podem usar o infinitivo impessoal.
+- **Francês, espanhol, português, grego e turco** usam o registo formal (vous, usted, a terceira pessoa «Selecione»/«pode»,
+  εσείς, siz). **Árabe** usa o árabe-padrão moderno na segunda pessoa do singular masculino (botões com nomes verbais: حذف، حفظ).
+  `pt` usa vocabulário do português europeu. **Turco**: nunca acrescente um sufixo de caso a um marcador de posição; reformule a frase.
+- Os textos que o utilizador envia a um assistente de IA (prompts sugeridos para conversas, o prompt gerado para pgvector) podem dirigir-se ao assistente
+  de forma informal.
+- Pontuação do idioma: espanhol `¿…?`, grego `;` como ponto de interrogação, árabe `؟ ؛ ،`, francês com espaço inseparável antes de
+  `: ; ? !` nos textos da interface, «…» onde o inglês o utiliza.
+- Mantenha a terminologia das traduções existentes (projeto, pasta de origem, execução de indexação, entidade, evidência, fragmento, embedding …).
+
+## Adicionar ou alterar um texto {#adding-or-changing-a-text}
+
+1. Adicione ou altere o texto em inglês em `SharedResource.resx`, com uma chave que tenha o prefixo da respetiva área.
+2. Adicione a mesma chave, no mesmo pull request, a **todos** os `SharedResource.<code>.resx` com o texto traduzido. Os testes falham
+   quando falta uma chave num idioma, existe uma chave a mais, um valor vazio ou marcadores de posição diferentes.
+3. Use o texto no componente através de `L["Key"]` ou `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Nunca
+   escreva texto em inglês na marcação: `LocalizationTests` falha quando o encontra (os nomes de produtos e protocolos constam de uma pequena lista de permissões). `TranslationStyleTests`
+   falha quando uma tradução mantém prosa em inglês, um idioma mistura formas de tratamento ou o espanhol, o grego ou o árabe não usam os seus próprios
+   pontos de interrogação (no árabe, também a vírgula e o ponto e vírgula).
+4. Execute as verificações dos recursos:
+
+   ```bash
+   dotnet test --project tests/ContextIndex.Web.Tests -c Release -- --filter-class "ContextIndex.Web.Tests.LanguageTests"
+   ```
+
+Um texto da **referência da API** (um resumo ou uma descrição de endpoint, uma descrição de parâmetro ou de esquema) mantém-se em inglês no código
+(resumos de endpoints, `ApiParameterCatalog`, `ApiRequestExamples`, `OpenApiDocumentation`, `OpenApiSecurity`). A sua chave em
+`ApiDocs.resx` é derivada do texto em inglês (as primeiras palavras mais um hash, `ApiDocsLocalizer.KeyOf`), pelo que alterar o texto em inglês
+altera a chave; `ApiDocs.resx` lista todos os textos em inglês sob as respetivas chaves, e `ApiDocsLocalizationTests` identifica os textos que precisam de
+tradução. Consulte [A referência da API](#the-api-reference).
+
+## Adicionar um idioma {#adding-a-language}
+
+1. Copie `SharedResource.resx` para `SharedResource.<code>.resx` (código de duas letras) e traduza todos os valores. Faça o mesmo para
+   `ApiDocs.resx` e para `ScalarUi.resx` se o Scalar não incluir o idioma.
+2. Adicione o idioma a `UiLanguages.All` (código, nome nativo, ficheiro da bandeira, direção da direita para a esquerda) e copie o SVG da respetiva bandeira sem alterações de
+   flag-icons para `wwwroot/lib/flag-icons/flags/4x3/` (registe o seu SHA-256 em `THIRD-PARTY-NOTICES.md`).
+3. Se o sistema de escrita não estiver abrangido pelos tipos de letra alojados localmente (latim, grego, árabe), adicione um subconjunto de um tipo de letra web com licença OFL a `wwwroot/fonts`, uma
+   declaração `@font-face` com o respetivo `unicode-range` a `css/fonts.css` e a família às listas de tipos de letra em `css/tokens.css`; registe a
+   licença.
+4. Para um idioma da direita para a esquerda, verifique as [regras da direita para a esquerda](#right-to-left-arabic) e amplie `css/rtl.css` se necessário.
+   As exceções de formatação (algarismos, calendário) devem ser colocadas em `UiLanguages.FormattingCulture`.
+5. Atualize as expectativas de `LanguageTests` (a lista de idiomas, os nomes nativos e as bandeiras) e execute os testes Web e E2E.
+6. O site de documentação tem a sua própria lista de idiomas (`LOCALES` em `website/docusaurus.config.ts`); consulte
+   [Traduzir páginas](./documentation.md#translating-pages).
+
+## A referência da API {#the-api-reference}
+
+A referência da API em `/api/docs` (Scalar) segue o idioma da interface do pedido (`ApiReferenceLocalization`):
+
+- **O conteúdo**: a página carrega o documento OpenAPI como `/openapi/v1.json?lang=<code>`. `ApiDocsLocalizer` traduz o
+  texto legível por humanos (introdução, nomes de apresentação das etiquetas, resumos e descrições das operações, descrições de parâmetros e esquemas,
+  resumos de exemplos, descrições de respostas e de esquemas de segurança). As partes relevantes para processamento por máquina (caminhos, identificadores de operações, nomes de etiquetas, nomes
+  de esquemas, valores de enumerações, nomes de parâmetros, exemplos JSON) nunca mudam; as etiquetas mantêm os seus nomes e recebem um `x-displayName`.
+- **O documento simples mantém-se em inglês**: `/openapi/v1.json` sem `lang` (ou com `lang=en` ou um código não suportado) está em inglês, e
+  nem o cookie de cultura nem `Accept-Language` o alteram, para que os geradores de código recebam um documento estável.
+- **A própria interface do Scalar**: o Scalar inclui inglês, alemão, francês, espanhol, português e árabe (da direita para a esquerda). Para
+  italiano, turco e grego, todos os textos da interface provêm de `ScalarUi.<code>.resx` (as chaves são os caminhos de tradução do Scalar;
+  `ScalarUi.resx` lista os textos em inglês da versão do Scalar incluída). Os textos que uma versão mais recente do Scalar acrescentar recorrem ao inglês
+  até serem traduzidos.
+
+## Testes {#tests}
+
+| Classe de testes | Conjunto de testes | Verificações |
+|---|---|---|
+| `LanguageTests` | Web (bUnit) | Nove idiomas com bandeiras, nomes nativos e um ficheiro de recursos para cada um; para cada idioma, o mesmo conjunto de chaves do inglês, sem valores vazios e com os mesmos marcadores de posição; todas as cadeias de formatação são apresentadas com argumentos de exemplo (sem `FormatException`; os textos com plurais também com as contagens 0, 1, 2, 3, 11, 100 e 1234); todos os textos com plurais fornecem exatamente as categorias do respetivo idioma; todas as mensagens dos serviços são traduzidas; o alemão usa «du» e a ortografia suíça; as chaves em falta recorrem ao inglês; o árabe usa formatação com algarismos latinos e o calendário gregoriano; o seletor lista todos os idiomas e apresenta o atual; `<html>` tem o idioma e a direção; os ícones direcionais são espelhados; os tipos de letra abrangem grego e árabe |
+| `LocalizationTests` | Web (bUnit) | As mensagens dos serviços têm recursos com os mesmos marcadores de posição e são apresentadas na cultura da interface; a marcação dos componentes não contém inglês escrito diretamente no código |
+| `PageAndResourceTests` | Web (bUnit) | Todas as chaves usadas num componente existem em todos os idiomas |
+| `ApiDocsResourceTests` | Web (bUnit) | `ApiDocs.*.resx` nos nove idiomas com chaves, trechos de código, marcadores de posição e linhas Markdown correspondentes; ortografia suíça no alemão; interface do Scalar incorporada ou fornecida para cada idioma |
+| `CircuitCultureTests` | Web (bUnit) | As atualizações em tempo real provenientes de threads em segundo plano são apresentadas com as culturas do circuito |
+| `ApiDocsLocalizationTests` | Integração | O documento OpenAPI traduzido para cada idioma; o documento simples mantém-se em inglês |
+| `LanguageE2ETests` (ficheiro `Tests/LanguageTests.cs`) | E2E (Playwright) | Todos os idiomas podem ser escolhidos e a escolha é memorizada; o seletor funciona com o teclado e na página de início de sessão; o árabe é disposto da direita para a esquerda a 1440 px e 390 px (barra lateral à direita, painel deslizante a partir da direita nos telemóveis, sem deslocamento horizontal, conteúdo monoespaçado da esquerda para a direita); o grego, o turco e o árabe usam os tipos de letra alojados localmente |
+
+## Páginas relacionadas {#related-pages}
+
+- [Sistema de design](./design-system.md): tokens, componentes e regras da interface.
+- [Documentação e capturas de ecrã](./documentation.md): o site de documentação e as suas traduções.
+- [Testes](./testing.md): executar os conjuntos de testes.
+- [Contribuir e publicar versões](./contributing.md).

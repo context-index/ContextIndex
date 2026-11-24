@@ -1,0 +1,130 @@
+---
+title: Painel de operações
+description: Projetos, estado do índice, atividade da API e do MCP, recursos, estado dos serviços, erros de indexação, alertas e armazenamento da instalação numa só página - o que significa cada cartão, painel e estado e a que página dá acesso.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+O **Painel de operações** é a vista geral do administrador: os projetos estão indexados e atualizados, os clientes conseguem aceder ao ContextIndex,
+a máquina está sob carga, há erros ou alertas em aberto e quanto espaço está a ser utilizado. Cada parte tem uma ligação para a página com os
+detalhes.
+
+Abra-o na barra lateral em **Monitorização → Painel de operações** (endereço `/operations`). Só os administradores o veem. Atualiza-se
+automaticamente a cada 30 segundos enquanto o separador do navegador estiver visível; <span class="ci-ui">Atualizar</span> obtém os dados de imediato e
+<span class="ci-ui">Vista geral</span> volta à [Vista geral](./overview).
+
+## A página {#the-page}
+
+<Screenshot
+  name="operations/page"
+  alt="O painel de operações: os cartões, a utilização de recursos, a atividade de indexação, as tendências da API e do MCP, o estado dos serviços, os erros de indexação, os eventos recentes e o armazenamento"
+  marks={[
+    {n: 1, region: 'kpis'},
+    {n: 2, region: 'resources'},
+    {n: 3, region: 'indexing'},
+    {n: 4, region: 'trends'},
+    {n: 5, region: 'health'},
+    {n: 6, region: 'errors'},
+    {n: 7, region: 'events'},
+    {n: 8, region: 'storage'},
+  ]}
+/>
+
+1. Os [cartões](#tiles).
+2. <span class="ci-ui">Utilização de recursos</span> (<span class="ci-ui">Última hora</span>): <span class="ci-ui">CPU do anfitrião</span>,
+   <span class="ci-ui">CPU do ContextIndex</span> e <span class="ci-ui">Memória do anfitrião</span> em percentagem. <span class="ci-ui">Monitor do sistema</span> abre o [Monitor do sistema](./system-monitor).
+3. <span class="ci-ui">Atividade de indexação</span> (<span class="ci-ui">Ficheiros alterados por execução · últimas … execuções · todos os projetos que pode ler</span>): uma barra por execução das últimas 24 execuções, com os ficheiros <span class="ci-ui">Alterados</span> (ficheiros adicionados, alterados, eliminados e com o nome mudado)
+   e <span class="ci-ui">Com falha</span>; uma execução em curso fica destacada. <span class="ci-ui">Tarefas de indexação</span> abre
+   [Tarefas de indexação](./indexing-jobs).
+4. <span class="ci-ui">Tendências da API e do MCP</span> (<span class="ci-ui">Últimas 24 horas</span>): <span class="ci-ui">Pedidos por hora</span> da <span class="ci-ui">API HTTP</span> e das <span class="ci-ui">Chamadas de ferramentas MCP</span>, e as respetivas
+   <span class="ci-ui">Falhas</span>. Os botões abrem [Análise de MCP](./mcp-analytics) e [Análise da API](./api-analytics).
+5. [Estado dos serviços](#service-health).
+6. <span class="ci-ui">Erros de indexação</span>: os oito erros mais recentes de todas as execuções: <span class="ci-ui">Hora</span>,
+   <span class="ci-ui">Projeto</span> (abre a execução) e <span class="ci-ui">Mensagem</span> (o ficheiro ou a fase de indexação, e o
+   erro). <span class="ci-ui">Sem erros de indexação.</span> quando não há erros. <span class="ci-ui">Diagnóstico da indexação</span> abre
+   [Tarefas de indexação](./indexing-jobs).
+7. <span class="ci-ui">Eventos recentes</span>: os cinco alertas atualizados mais recentemente que ainda não foram resolvidos (gravidade, título, quando;
+   os alertas reconhecidos permanecem aqui até serem resolvidos), seguidos das últimas seis
+   execuções concluídas: <span class="ci-ui">… · …</span> (estado e projeto) com <span class="ci-ui">… ficheiros alterados · … fragmentos com embedding · …</span> (a duração). Cada execução abre os seus detalhes. <span class="ci-ui">Ainda não há execuções concluídas.</span> numa instalação nova.
+8. <span class="ci-ui">Armazenamento</span>: <span class="ci-ui">Fornecedor de base de dados</span>, <span class="ci-ui">Tamanho da base de dados e do índice</span>, <span class="ci-ui">Modelos</span> (o tamanho da pasta dos modelos), <span class="ci-ui">Livre no volume de dados</span> e <span class="ci-ui">Tamanho do conteúdo</span> (o texto de todos os documentos indexados, com <span class="ci-ui">… de … fragmentos com embedding</span>).
+
+A linha sob o título indica <span class="ci-ui">Versão … · modo … · ativo há … · atualizado …</span>: a versão do ContextIndex, o
+[modo de implementação](../administration/deployment-modes) (Local ou Central), há quanto tempo o processo está em execução e quando os dados do
+painel foram obtidos. Quando a recolha está desativada nas [Definições de monitorização](../administration/monitoring), uma nota indica
+<span class="ci-ui">A monitorização está desativada</span> — <span class="ci-ui">Não são registadas novas métricas. Ative a recolha nas definições de monitorização.</span>
+
+## Cartões {#tiles}
+
+<Screenshot
+  name="operations/kpis"
+  alt="Os seis cartões: projetos, documentos, estado do índice, chamadas MCP, pedidos à API, CPU e RAM"
+  marks={[
+    {n: 1, region: 'projects'},
+    {n: 2, region: 'documents'},
+    {n: 3, region: 'index-health'},
+    {n: 4, region: 'mcp'},
+    {n: 5, region: 'api'},
+    {n: 6, region: 'cpu-ram'},
+  ]}
+/>
+
+| # | Cartão | Valor | Por baixo | Abre |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Projetos</span> | Todos os projetos | <span class="ci-ui">… indexados · … desatualizados · … com falhas</span> | [Projetos](./projects) |
+| 2 | <span class="ci-ui">Documentos</span> | Documentos indexados de todos os projetos | <span class="ci-ui">… entidades · … relações</span> (do grafo de conhecimento) | |
+| 3 | <span class="ci-ui">Estado do índice (24 h)</span> | Execuções <span class="ci-ui">… com falha</span> nas últimas 24 horas | <span class="ci-ui">… execuções · … erros de ficheiro · … embeddings pendentes</span> | [Tarefas de indexação](./indexing-jobs) |
+| 4 | <span class="ci-ui">Chamadas MCP (1 h)</span> | Chamadas de ferramentas MCP na última hora | <span class="ci-ui">… em 24 h · … clientes HTTP · … sessões stdio ativas</span> | [Análise de MCP](./mcp-analytics) |
+| 5 | <span class="ci-ui">Pedidos à API (1 h)</span> | Pedidos à HTTP API na última hora | <span class="ci-ui">… em 24 h · taxa de erros …</span> | [Análise da API](./api-analytics) |
+| 6 | <span class="ci-ui">CPU · RAM</span> | CPU e memória do computador, em percentagem | <span class="ci-ui">… de … de memória em utilização</span> | [Monitor do sistema](./system-monitor) |
+
+O que significam as contagens de projetos:
+
+| Contagem | Um projeto é contado quando |
+|---|---|
+| indexado | Foi indexado com êxito pelo menos uma vez. |
+| desatualizado | Está ativado, é indexado automaticamente (por agendamento ou pela monitorização das suas pastas, e não em modo *Manual*), e a sua última execução bem-sucedida é anterior ao limiar de desatualização do índice das [Definições de monitorização](../administration/monitoring) (predefinição: 72 horas) — ou nunca foi indexado e foi criado há mais tempo do que esse período. Um projeto indexado manualmente nunca é considerado desatualizado. |
+| com falhas | A sua última execução falhou. |
+
+Os *embeddings pendentes* correspondem a fragmentos que estão armazenados mas para os quais ainda não foram calculados embeddings: a pesquisa semântica não os encontra até esse cálculo estar
+concluído. Os *erros de ficheiro* correspondem a ficheiros que não foi possível indexar (consulte [Tarefas de indexação](./indexing-jobs)).
+
+## Estado dos serviços {#service-health}
+
+<Screenshot name="operations/health" alt="Estado dos serviços: base de dados, monitorização, execuções de indexação, atualidade do índice, pendentes de embedding e alertas em aberto, cada um com o respetivo estado" />
+
+| Linha | Estado | Detalhe | Abre |
+|---|---|---|---|
+| <span class="ci-ui">Base de dados</span> | <span class="ci-ui">Acessível</span> | O fornecedor (SQLite ou PostgreSQL) | [Base de dados](../administration/database) |
+| <span class="ci-ui">Monitorização</span> | <span class="ci-ui">Ativado</span> ou <span class="ci-ui">Desativado</span> | <span class="ci-ui">Recursos: …</span> — <span class="ci-ui">dentro dos limiares</span>, <span class="ci-ui">limiar excedido</span> (aviso) ou <span class="ci-ui">ainda sem amostra</span> | [Definições de monitorização](../administration/monitoring) |
+| <span class="ci-ui">Execuções de indexação</span> | <span class="ci-ui">Em bom estado</span> ou <span class="ci-ui">… com falhas</span> (projetos cuja última execução falhou) | <span class="ci-ui">… em execução · … em fila</span> | [Tarefas de indexação](./indexing-jobs) |
+| <span class="ci-ui">Atualidade do índice</span> | <span class="ci-ui">Atualizado</span> ou <span class="ci-ui">… desatualizados</span> | <span class="ci-ui">Último índice bem-sucedido …</span> | [Projetos](./projects) |
+| <span class="ci-ui">Pendentes de embedding</span> | <span class="ci-ui">Vazio</span> ou <span class="ci-ui">… fragmentos</span> | <span class="ci-ui">… de … fragmentos com embedding</span> | [Desempenho dos modelos](./model-performance) |
+| <span class="ci-ui">Alertas em aberto</span> | <span class="ci-ui">Nenhum em aberto</span> ou <span class="ci-ui">… em aberto</span>: alertas ainda não resolvidos, reconhecidos ou não (a vermelho quando um deles é crítico) | <span class="ci-ui">… críticos · … avisos</span> | |
+
+*Limiar excedido* significa que a amostra atual é igual ou superior a um dos limiares de alerta das definições de monitorização (CPU,
+memória, espaço livre em disco e os limiares de temperatura e de memória da GPU, quando definidos). O mesmo estado determina a cor do valor da CPU
+na barra superior.
+
+## Mensagens {#messages}
+
+| Mensagem | Causa | Solução |
+|---|---|---|
+| <span class="ci-msg">Não foi possível carregar o painel de operações.</span> | Não foi possível ler a base de dados. | <span class="ci-ui">Tentar novamente</span>; verifique o registo do servidor e o [Diagnóstico](../administration/diagnostics). Se uma atualização automática falhar, mantém os últimos dados do painel e tenta novamente 30 segundos depois. |
+| <span class="ci-ui">Ainda não há amostras neste período.</span> | Não há amostras de recursos na última hora (a monitorização acabou de iniciar ou está desativada). | Aguarde um minuto; verifique se a monitorização está ativada. |
+| <span class="ci-ui">Sem pedidos neste período.</span> | Não há pedidos à API nem chamadas MCP nas últimas 24 horas. | É o esperado até um cliente se ligar: consulte [Ligar um cliente](../mcp/connect-a-client). |
+
+## Casos de utilização {#use-cases}
+
+- **A verificação matinal.** *Estado do índice* com <span class="ci-ui">0 com falha</span>, *Atualidade do índice* <span class="ci-ui">Atualizado</span>,
+  *Alertas em aberto* <span class="ci-ui">Nenhum em aberto</span>: nada a fazer.
+- **Um projeto está com falhas.** Clique em *Projetos* ou na linha *Execuções de indexação*, abra a execução que falhou e leia o respetivo diagnóstico (consulte
+  [Problemas de indexação](../troubleshooting/indexing-problems)).
+- **A pesquisa não encontra documentos novos.** *Pendentes de embedding* não está vazio: os embeddings ainda estão a ser calculados; acompanhe o progresso em [Desempenho dos modelos](./model-performance).
+- **Os agentes dizem que o ContextIndex está lento.** Compare *Tendências da API e do MCP* com *Utilização de recursos* e abra [Análise de MCP](./mcp-analytics).
+- **Espaço.** *Livre no volume de dados* e *Tamanho da base de dados e do índice*: consulte [O diretório de dados](../administration/data-directory).
+
+## Páginas relacionadas {#related-pages}
+
+- [Monitor do sistema](./system-monitor), [Análise da API](./api-analytics), [Análise de MCP](./mcp-analytics).
+- [Tarefas de indexação](./indexing-jobs).
+- [Notificações](../administration/notifications) e [Definições de monitorização](../administration/monitoring).
