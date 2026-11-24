@@ -15,6 +15,11 @@
     </PageHeader>
 
     <Section Title="@L["IndexingNow"]" data-testid="indexing-now">
+        @if (Progress.Current.Count > 0)
+        {
+            @* All runs together, as the live model cards show them (same percent units, the slowest run's time left); outside the live region. *@
+            <LiveIndexingOverall Indexing="@ContextIndex.Infrastructure.LiveUsage.LiveIndexing.Of(Progress.Current, DateTimeOffset.UtcNow)" TestId="indexing-overall" />
+        }
         <div role="status" aria-live="polite" aria-relevant="additions text">
             @if (Progress.Current.Count == 0)
             {

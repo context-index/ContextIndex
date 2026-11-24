@@ -5707,4 +5707,44 @@
   <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>kullanılamaz: GPU hızlandırma kapalı</value></data>
   <data name="Svc_ProfilePrefixTooLong" xml:space="preserve"><value>Sorgu ve pasaj önekleri her biri en çok 256 karakterle sınırlıdır.</value></data>
   <data name="HfEmbCheck_license_base_Warning" xml:space="preserve"><value>Depo bir lisans belirtmiyor; temel modeli {0} {1} lisanslı. İndirmeden önce model kartını okuyun ve lisansı kabul edin.</value></data>
+  <data name="LuTitle" xml:space="preserve"><value>Canlı kullanım</value></data>
+  <data name="LuSectionHint" xml:space="preserve"><value>Her embedding modelinin şu anda ne yaptığı: dizinleme veya arama sorguları, nerede çalıştığı ve o donanımın ne kadar meşgul olduğu. Bir model kullanımdayken her saniye güncellenir; hepsi boştayken veya sekme gizliyken durur.</value></data>
+  <data name="LuIdle" xml:space="preserve"><value>Boşta</value></data>
+  <data name="LuDisabled" xml:space="preserve"><value>Profil kapalı</value></data>
+  <data name="LuIndexing" xml:space="preserve"><value>Dizinleniyor</value></data>
+  <data name="LuSearching" xml:space="preserve"><value>Arama sorgularını yanıtlıyor</value></data>
+  <data name="LuEmbedding" xml:space="preserve"><value>Vektör hesaplıyor</value></data>
+  <data name="LuAnswering" xml:space="preserve"><value>Sohbetleri yanıtlıyor</value></data>
+  <data name="LuReady" xml:space="preserve"><value>Yüklü, boşta</value></data>
+  <data name="LuInUseNow" xml:space="preserve"><value>Şu anda kullanımda</value></data>
+  <data name="LuDevice" xml:space="preserve"><value>Çalıştığı yer</value></data>
+  <data name="LuCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="LuCpuThreads" xml:space="preserve"><value>CPU · {0} iş parçacığı</value></data>
+  <data name="LuNextLoad" xml:space="preserve"><value>bir sonraki yüklemede</value></data>
+  <data name="LuServer" xml:space="preserve"><value>Kendi sunucusu ({0})</value></data>
+  <data name="LuGpuLoad" xml:space="preserve"><value>GPU yükü</value></data>
+  <data name="LuGpuBusy" xml:space="preserve"><value>{0} meşgul</value></data>
+  <data name="LuGpuMemory" xml:space="preserve"><value>{1} belleğin {0} kadarı</value></data>
+  <data name="LuNotAvailable" xml:space="preserve"><value>Bu sistemde kullanılamıyor</value></data>
+  <data name="LuNotMatchedHint" xml:space="preserve"><value>Sistem izleyici bu makinenin GPU'larını bildiriyor, ancak hiçbiri bu GPU olarak ayırt edilemiyor.</value></data>
+  <data name="LuNoGpuMetricsHint" xml:space="preserve"><value>Bu işletim sistemi veya sürücü burada GPU yükü bildirmiyor (örneğin macOS veya bir konteyner).</value></data>
+  <data name="LuMonitoringOff" xml:space="preserve"><value>Sistem izleme kapalı</value></data>
+  <data name="LuRemoteHint" xml:space="preserve"><value>Donanımı buradan görünmüyor.</value></data>
+  <data name="LuProcessCpu" xml:space="preserve"><value>CPU (işlem)</value></data>
+  <data name="LuProcessCpuHint" xml:space="preserve"><value>ContextIndex işleminin tamamı: tüm modeller, dizinleme ve istekler birlikte.</value></data>
+  <data name="LuMemory" xml:space="preserve"><value>Bellek</value></data>
+  <data name="LuMemoryModel" xml:space="preserve"><value>model ≈ {0} (tahmin)</value></data>
+  <data name="LuMemoryProcess" xml:space="preserve"><value>işlem {0} (çalışma kümesi)</value></data>
+  <data name="LuDbWrites" xml:space="preserve"><value>Veritabanı yazmaları</value></data>
+  <data name="LuDbWritesValue" xml:space="preserve"><value>{0} satır/sn · {1}/sn</value></data>
+  <data name="LuDbWritesNone" xml:space="preserve"><value>Şu anda yok</value></data>
+  <data name="LuDbWritesHint" xml:space="preserve"><value>Bu modelle dizinleyen projelerin veritabanlarına saniyede yazılan satırlar ve tahmini veri miktarı (metin ve vektörler, veritabanı ek yükü hariç).</value></data>
+  <data name="LuProjects" xml:space="preserve"><value>Bununla dizinleyen projeler</value></data>
+  <data name="LuSearchesLastMinute" xml:space="preserve"><value>Son dakikadaki arama sorguları: {0}</value></data>
+  <data name="LuOverall" xml:space="preserve"><value>Süren tüm dizinleme</value></data>
+  <data name="LuOverallValue" xml:space="preserve"><value>Çalıştırmalar: {0} · {1} tamamlandı</value></data>
+  <data name="LuRemaining" xml:space="preserve"><value>yaklaşık {0} kaldı</value></data>
+  <data name="LuRemainingUnknown" xml:space="preserve"><value>kalan süre henüz bilinmiyor</value></data>
+  <data name="LuNotIndexing" xml:space="preserve"><value>Şu anda dizinleme yok</value></data>
+  <data name="LuRemainingUnderMinute" xml:space="preserve"><value>bir dakikadan az kaldı</value></data>
 </root>

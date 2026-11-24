@@ -1,0 +1,19 @@
+/* The live part of a chat model's card. Like the rest of the card, no row wraps or moves while the values change (answering ↔ idle, a
+   GPU figure that arrives with the first tick): the activity and the device each on one line, the values on one line each, cut with an
+   ellipsis (the full text is the title). */
+.ci-clu { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 8px 10px; border: 1px solid var(--ci-border-subtle);
+    border-radius: var(--ci-radius-md); background: var(--ci-surface-2); }
+.ci-clu-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
+.ci-clu-activity { display: flex; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; font-size: var(--ci-text-sm); font-weight: 600; }
+.ci-clu-activity ::deep .ci-mo-label { overflow: hidden; text-overflow: ellipsis; }
+.ci-clu[data-state="idle"] .ci-clu-activity, .ci-clu[data-state="ready"] .ci-clu-activity { font-weight: 400; color: var(--ci-text-2); }
+.ci-clu-head ::deep .ci-ldm { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+.ci-clu-head ::deep .ci-ldm-name { overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.ci-clu-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin: 0; }
+.ci-clu-metrics > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ci-clu-metrics .ci-clu-wide { grid-column: 1 / -1; }
+.ci-clu-metrics dt { font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
+.ci-clu-metrics dd { margin: 0; font-size: var(--ci-text-sm); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ci-clu-num { font-variant-numeric: tabular-nums; }
+.ci-clu-nodevice { font-size: var(--ci-text-sm); color: var(--ci-text-muted); line-height: 20px; }
+.ci-clu-head ::deep .ci-ldm, .ci-clu-nodevice { height: 20px; display: flex; align-items: center; }

@@ -128,6 +128,11 @@
                                 }
                             </div>
                         </div>
+                        @if (users.Count > 0 && state.Installed)
+                        {
+                            @* Live: whether a profile of this model indexes or answers search queries now, where it runs and how busy that device is. *@
+                            <EmbeddingLiveUsage Model="@model.Id" ShowProfileName="@(users.Count > 1)" />
+                        }
                         @if (state.Downloading)
                         {
                             <LogoProgress Value="@(state.Progress * 100)" Label="@L["DownloadProgress"]" Detail="@($"{Ui.Bytes(state.InstalledBytes)} / {Ui.Bytes(model.TotalBytes)}")"

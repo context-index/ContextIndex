@@ -1,0 +1,163 @@
+@using ContextIndex.Infrastructure.LiveUsage
+@inherits LiveUsageComponentBase
+@inject IStringLocalizer<SharedResource> L
+@* The live part of an embedding model's card (Administration › Embedding models: a catalog card, the Hardware tab): whether the profile is
+   indexing (Orbit, A4), answering search queries (Breathe, A3) or idle (the still mark), where its model runs (the GPU with its vendor's name,
+   the CPU, or its own server), the load of that GPU, the process's CPU and memory, the database write speed of the projects indexing with it
+   and their combined progress. Every row is always there ("–", or why a value is not available on this system): nothing jumps as a run
+   starts or ends. Reduced motion: the motion components show their still forms. *@
+@if (Live is null)
+{
+    <div class="ci-lu is-waiting" data-testid="live-usage-waiting" aria-busy="true">
+        <span class="ci-lu-title">@L["LuTitle"]</span>
+    </div>
+}
+else
+{
+    @foreach (var usage in Usages)
+    {
+        var state = StateOf(usage);
+        <section class="ci-lu" data-testid="live-usage" data-profile="@usage.ProfileId" data-state="@state" aria-label="@L["LuTitle"]">
+            <div class="ci-lu-head">
+                <span class="ci-lu-activity" data-testid="live-usage-activity" data-state="@state">
+                    @switch (state)
+                    {
+                        case "indexing":
+                            <Orbit Size="16" Label="@L["LuIndexing"]" />
+                            break;
+                        case "embedding":
+                            <Orbit Size="16" Label="@L["LuEmbedding"]" />
+                            break;
+                        case "searching":
+                            <Breathe Size="16" Label="@L["LuSearching"]" />
+                            break;
+                        case "disabled":
+                            <Breathe Size="16" Active="false" Label="@L["LuDisabled"]" />
+                            break;
+                        default:
+                            <Breathe Size="16" Active="false" Label="@L["LuIdle"]" />
+                            break;
+                    }
+                </span>
+                @if (ShowProfileName)
+                {
+                    <span class="ci-lu-profile" dir="auto">@usage.DisplayName</span>
+                }
+                <LiveDeviceMark Device="usage.Device" />
+            </div>
+            <dl class="ci-lu-metrics">
+                @if (usage.Device.Kind == LiveDeviceKinds.Server)
+                {
+                    <div class="ci-lu-wide">
+                        <dt>@L["LuDevice"]</dt>
+                        <dd class="ci-muted" data-testid="live-usage-remote">@L["LuRemoteHint"]</dd>
+                    </div>
+                }
+                else
+                {
+                    @if (usage.Device.Kind == LiveDeviceKinds.Gpu)
+                    {
+                        <div class="ci-lu-wide">
+                            <dt>@L["LuGpuLoad"]</dt>
+                            @if (usage.Gpu is { } gpu)
+                            {
+                                <dd class="ci-lu-num" data-testid="live-usage-gpu" data-available="true">@LiveUsageUi.GpuLoad(L, gpu)</dd>
+                            }
+                            else
+                            {
+                                <dd class="ci-muted" data-testid="live-usage-gpu" data-available="false" data-reason="@usage.GpuUnavailable"
+                                    title="@LiveUsageUi.UnavailableHint(L, usage.GpuUnavailable)">@LiveUsageUi.Unavailable(L, usage.GpuUnavailable)</dd>
+                            }
+                        </div>
+                    }
+                    <div>
+                        <dt title="@L["LuProcessCpuHint"]">@L["LuProcessCpu"]</dt>
+                        @if (Live.System.Unavailable is { } off)
+                        {
+                            <dd class="ci-muted" data-testid="live-usage-cpu" data-available="false">@LiveUsageUi.Unavailable(L, off)</dd>
+                        }
+                        else
+                        {
+                            <dd class="ci-lu-num" data-testid="live-usage-cpu" data-available="@(Live.System.ProcessCpuPercent is null ? "false" : "true")">@(Live.System.ProcessCpuPercent is { } cpu ? LiveUsageUi.Percent(cpu) : L["LuNotAvailable"].Value)</dd>
+                        }
+                    </div>
+                    <div class="ci-lu-wide">
+                        <dt>@L["LuMemory"]</dt>
+                        <dd class="ci-lu-num" data-testid="live-usage-memory">@MemoryText(usage)</dd>
+                    </div>
+                }
+                <div class="ci-lu-wide">
+                    <dt title="@L["LuDbWritesHint"]">@L["LuDbWrites"]</dt>
+                    <dd class="ci-lu-num" data-testid="live-usage-writes" data-writing="@(usage.Writes.Writing ? "true" : "false")">@LiveUsageUi.Writes(L, usage.Writes)</dd>
+                </div>
+                <div class="ci-lu-wide">
+                    <dt>@L["LuProjects"]</dt>
+                    <dd data-testid="live-usage-projects" data-count="@usage.Indexing.ProjectIds.Count">
+                        @if (usage.Indexing.ProjectIds.Count == 0)
+                        {
+                            <span class="ci-muted">@L["LuNotIndexing"]</span>
+                        }
+                        else
+                        {
+                            <span class="ci-lu-num">@usage.Indexing.ProjectIds.Count.ToString(System.Globalization.CultureInfo.CurrentCulture)</span>
+                            <span class="ci-lu-projects">
+                                @foreach (var project in usage.Indexing.ProjectIds.Take(MaxProjects))
+                                {
+                                    <a href="@Ui.ProjectUrl(project)" class="ci-link ci-mono">@project</a>
+                                }
+                                @if (usage.Indexing.ProjectIds.Count > MaxProjects)
+                                {
+                                    <span class="ci-muted">+@(usage.Indexing.ProjectIds.Count - MaxProjects)</span>
+                                }
+                            </span>
+                        }
+                    </dd>
+                </div>
+            </dl>
+            <div class="ci-lu-progress" data-testid="live-usage-progress" data-running="@(usage.Indexing.Running ? "true" : "false")">
+                <ProgressBar Value="@(usage.Indexing.Running ? usage.Indexing.Percent : 0)" Size="ControlSize.Small" Animated="false" Tone="Tone.Accent"
+                             Label="@L["LuProjects"]" ValueText="@ProgressText(usage)" />
+                <span class="ci-help ci-lu-num" data-testid="live-usage-progress-text">@ProgressText(usage)</span>
+            </div>
+        </section>
+    }
+}
+
+@code {
+    private const int MaxProjects = 4;
+
+    /// <summary>One profile.</summary>
+    [Parameter] public string? ProfileId { get; set; }
+    /// <summary>Every local profile of a catalog model (a model card).</summary>
+    [Parameter] public string? Model { get; set; }
+    /// <summary>Name the profile (a model used by several profiles, the hardware tab).</summary>
+    [Parameter] public bool ShowProfileName { get; set; }
+
+    private IReadOnlyList<LiveEmbeddingUsage> Usages =>
+        Live is not { } live ? []
+        : ProfileId is { } id ? live.Embedding(id) is { } one ? [one] : []
+        : Model is { } model ? live.EmbeddingsOfModel(model)
+        : live.Embeddings;
+
+    /// <summary>indexing, embedding (passages outside a run: re-embedding), searching, idle or disabled.</summary>
+    internal static string StateOf(LiveEmbeddingUsage usage) =>
+        !usage.Enabled ? "disabled"
+        : usage.Indexing.Running ? "indexing"
+        : usage.Activity.PassagesInFlight > 0 ? "embedding"
+        : usage.Searching ? "searching"
+        : "idle";
+
+    private string ProgressText(LiveEmbeddingUsage usage) =>
+        usage.Indexing.Running ? LiveUsageUi.Overall(L, usage.Indexing)
+        : usage.Activity.QueriesLastMinute > 0 ? L["LuSearchesLastMinute", usage.Activity.QueriesLastMinute]
+        : L["LuNotIndexing"];
+
+    private string MemoryText(LiveEmbeddingUsage usage)
+    {
+        var parts = new List<string>(2);
+        if (usage.ModelMemoryBytes is { } model) parts.Add(L["LuMemoryModel", Ui.Bytes(model)]);
+        if (Live?.System.ProcessWorkingSetBytes is { } process) parts.Add(L["LuMemoryProcess", Ui.Bytes(process)]);
+        else if (Live?.System.Unavailable is { } off) parts.Add(LiveUsageUi.Unavailable(L, off));
+        return parts.Count == 0 ? L["LuNotAvailable"] : string.Join(" · ", parts);
+    }
+}

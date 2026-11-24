@@ -116,6 +116,22 @@
             </DataTable>
         </Section>
 
+        @if (overview.Profiles.Count > 0)
+        {
+            @* Live: what every profile does now (indexing, search queries), where it runs and how busy that device is (the circuit's live clock). *@
+            <Section Title="@L["LuTitle"]" Description="@L["LuSectionHint"]" data-testid="embedding-live-usage">
+                <div class="ci-stack">
+                    <LiveIndexingOverall />
+                    <div class="ci-ehp-live">
+                        @foreach (var profile in overview.Profiles)
+                        {
+                            <EmbeddingLiveUsage @key="profile.ProfileId" ProfileId="@profile.ProfileId" ShowProfileName="true" />
+                        }
+                    </div>
+                </div>
+            </Section>
+        }
+
         @if (Speeds is { } speeds)
         {
             <EmbeddingProfileSpeeds Overview="speeds" />

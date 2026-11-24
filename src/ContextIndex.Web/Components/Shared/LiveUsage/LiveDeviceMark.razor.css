@@ -1,0 +1,9 @@
+/* The device of a live card: a neutral chip icon, the vendor's name as a small tag, the GPU's short name. Wraps as a whole at 390 px. */
+.ci-ldm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; font-size: var(--ci-text-sm); color: var(--ci-text); }
+.ci-ldm-icon { display: inline-flex; color: var(--ci-text-2); }
+.ci-ldm-vendor {
+    padding: 0 6px; border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-sm); background: var(--ci-surface-2);
+    font-size: var(--ci-text-xs); font-weight: 600; letter-spacing: .02em; color: var(--ci-text-2);
+}
+.ci-ldm-name { min-width: 0; overflow-wrap: anywhere; }
+.ci-ldm-planned { font-size: var(--ci-text-xs); color: var(--ci-text-muted); }

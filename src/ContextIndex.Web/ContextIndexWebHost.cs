@@ -234,6 +234,8 @@ public static class ContextIndexWebHost
         // Per circuit: the theme and UI language of an interactive session are counted once (anonymous usage statistics).
         builder.Services.AddScoped<ContextIndex.Web.Components.Layout.FeatureUsageSession>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.PageVisibility>();
+        // The one clock of the live model cards per circuit (ticks only while a card is shown, the tab is visible and a model is in use).
+        builder.Services.AddScoped<ContextIndex.Web.Components.Shared.LiveUsage.LiveUsageTicker>();
         // Global search in the top bar (docs/design-system.md, "Global search").
         builder.Services.AddSingleton<ContextIndex.Web.QuickSearch.QuickSearchCatalog>();
         builder.Services.AddScoped<ContextIndex.Web.QuickSearch.QuickSearchService>();

@@ -5,3 +5,5 @@
     border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); background: var(--ci-surface-2);
 }
 .ci-ehp-default { max-width: 520px; }
+/* The live usage of every profile: one card each, side by side where there is room. */
+.ci-ehp-live { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }

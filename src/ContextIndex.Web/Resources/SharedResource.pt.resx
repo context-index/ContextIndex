@@ -5707,4 +5707,44 @@
   <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>não utilizável: aceleração por GPU desativada</value></data>
   <data name="Svc_ProfilePrefixTooLong" xml:space="preserve"><value>Os prefixos de consulta e de passagem estão limitados a 256 caracteres cada.</value></data>
   <data name="HfEmbCheck_license_base_Warning" xml:space="preserve"><value>O repositório não declara nenhuma licença; o seu modelo base {0} tem a licença {1}. Leia a ficha do modelo e aceite a licença antes da transferência.</value></data>
+  <data name="LuTitle" xml:space="preserve"><value>Utilização em direto</value></data>
+  <data name="LuSectionHint" xml:space="preserve"><value>O que cada modelo de embedding está a fazer agora: indexação ou pesquisas, onde corre e quão ocupado está esse hardware. Atualiza-se a cada segundo enquanto um modelo está em utilização e para quando todos estão inativos ou o separador está oculto.</value></data>
+  <data name="LuIdle" xml:space="preserve"><value>Inativo</value></data>
+  <data name="LuDisabled" xml:space="preserve"><value>Perfil desativado</value></data>
+  <data name="LuIndexing" xml:space="preserve"><value>A indexar</value></data>
+  <data name="LuSearching" xml:space="preserve"><value>A responder a pesquisas</value></data>
+  <data name="LuEmbedding" xml:space="preserve"><value>A calcular vetores</value></data>
+  <data name="LuAnswering" xml:space="preserve"><value>A responder a conversas</value></data>
+  <data name="LuReady" xml:space="preserve"><value>Carregado, inativo</value></data>
+  <data name="LuInUseNow" xml:space="preserve"><value>Em utilização agora</value></data>
+  <data name="LuDevice" xml:space="preserve"><value>Corre em</value></data>
+  <data name="LuCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="LuCpuThreads" xml:space="preserve"><value>CPU · {0} threads</value></data>
+  <data name="LuNextLoad" xml:space="preserve"><value>no próximo carregamento</value></data>
+  <data name="LuServer" xml:space="preserve"><value>O seu próprio servidor ({0})</value></data>
+  <data name="LuGpuLoad" xml:space="preserve"><value>Carga da GPU</value></data>
+  <data name="LuGpuBusy" xml:space="preserve"><value>{0} ocupada</value></data>
+  <data name="LuGpuMemory" xml:space="preserve"><value>{0} de {1} de memória</value></data>
+  <data name="LuNotAvailable" xml:space="preserve"><value>Não disponível neste sistema</value></data>
+  <data name="LuNotMatchedHint" xml:space="preserve"><value>A monitorização do sistema indica as GPU desta máquina, mas nenhuma pode ser identificada como esta.</value></data>
+  <data name="LuNoGpuMetricsHint" xml:space="preserve"><value>Este sistema operativo ou controlador não indica aqui a carga da GPU (por exemplo, macOS ou um contentor).</value></data>
+  <data name="LuMonitoringOff" xml:space="preserve"><value>A monitorização do sistema está desligada</value></data>
+  <data name="LuRemoteHint" xml:space="preserve"><value>O seu hardware não é visível a partir daqui.</value></data>
+  <data name="LuProcessCpu" xml:space="preserve"><value>CPU (processo)</value></data>
+  <data name="LuProcessCpuHint" xml:space="preserve"><value>Todo o processo do ContextIndex: todos os modelos, a indexação e os pedidos em conjunto.</value></data>
+  <data name="LuMemory" xml:space="preserve"><value>Memória</value></data>
+  <data name="LuMemoryModel" xml:space="preserve"><value>modelo ≈ {0} (estimativa)</value></data>
+  <data name="LuMemoryProcess" xml:space="preserve"><value>processo {0} (conjunto de trabalho)</value></data>
+  <data name="LuDbWrites" xml:space="preserve"><value>Escritas na base de dados</value></data>
+  <data name="LuDbWritesValue" xml:space="preserve"><value>{0} linhas/s · {1}/s</value></data>
+  <data name="LuDbWritesNone" xml:space="preserve"><value>Nenhuma de momento</value></data>
+  <data name="LuDbWritesHint" xml:space="preserve"><value>Linhas escritas por segundo nas bases de dados dos projetos que indexam com este modelo, e o volume estimado (texto e vetores, sem a sobrecarga da base de dados).</value></data>
+  <data name="LuProjects" xml:space="preserve"><value>Projetos a indexar com ele</value></data>
+  <data name="LuSearchesLastMinute" xml:space="preserve"><value>Pesquisas no último minuto: {0}</value></data>
+  <data name="LuOverall" xml:space="preserve"><value>Toda a indexação em curso</value></data>
+  <data name="LuOverallValue" xml:space="preserve"><value>Execuções: {0} · {1} concluído</value></data>
+  <data name="LuRemaining" xml:space="preserve"><value>faltam cerca de {0}</value></data>
+  <data name="LuRemainingUnknown" xml:space="preserve"><value>tempo restante ainda desconhecido</value></data>
+  <data name="LuNotIndexing" xml:space="preserve"><value>Nenhuma indexação de momento</value></data>
+  <data name="LuRemainingUnderMinute" xml:space="preserve"><value>falta menos de um minuto</value></data>
 </root>
