@@ -363,8 +363,8 @@ On the CPU (all platforms) the int8 default model is the fastest option measured
 per text (23 chunks/s) and disabling the memory arena or memory patterns (29/36 chunks/s) were all slower. A GPU is only used in
 Windows builds with DirectML (see [CONFIGURATION.md](CONFIGURATION.md#gpu-acceleration-windows-optional)); with the fp16 model it
 embeds a large corpus about 4× faster than the CPU, e.g. ≈ 5 minutes instead of ≈ 21 minutes for dotnet/efcore's 72,340 chunks
-(extrapolated from the subset). Integrated GPUs can be slower than the CPU (Radeon 890M: ≈ 17 chunks/s), so select the
-discrete adapter with `Embeddings:DeviceId`.
+(extrapolated from the subset). Integrated GPUs can be slower than the CPU (Radeon 890M: ≈ 12–17 chunks/s), so *Automatic*
+uses only discrete GPUs; the hardware of each model is chosen under *Administration → Embedding models → Hardware*.
 
 ## Upgrading to 1.0: source roots
 

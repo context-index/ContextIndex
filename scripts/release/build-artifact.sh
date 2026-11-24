@@ -8,6 +8,8 @@
 # Self-contained: no .NET installation needed on the target. Not single-file (plugins and the ONNX native libraries load from disk).
 # Usage: scripts/release/build-artifact.sh <version> <rid> <output-dir> [commit] [build-timestamp] [repository]
 #   version: X.Y.Z[-pre] for releases, "dev" for a development build (dry runs)
+# CONTEXTINDEX_DIRECTML=true (environment, off by default) builds the win-* archives with the DirectML build of ONNX Runtime
+#   (GPU embeddings, -p:ContextIndexDirectML=true); docs/RELEASING.md, "GPU embeddings in the Windows archive", explains the trade-offs.
 set -euo pipefail
 VERSION=${1:?version}; RID=${2:?rid}; OUT=${3:?output directory}
 COMMIT=${4:-$(git rev-parse HEAD 2>/dev/null || true)}
@@ -22,6 +24,9 @@ STAGE=$(mktemp -d)/$NAME
 mkdir -p "$STAGE"
 PROPS=(-c Release -r "$RID" --self-contained true -p:ContextIndexReleaseVersion="$RELEASE_VERSION" -p:SourceRevisionId="$COMMIT"
        -p:ContextIndexBuildTimestamp="$TIMESTAMP" -p:ContextIndexRepository="$REPOSITORY" -p:ContinuousIntegrationBuild=true)
+if [ "${CONTEXTINDEX_DIRECTML:-false}" = "true" ]; then
+  case "$RID" in win-*) PROPS+=(-p:ContextIndexDirectML=true); echo "building $RID with the DirectML build of ONNX Runtime" ;; esac
+fi
 dotnet publish "$ROOT/src/ContextIndex.Web/ContextIndex.Web.csproj" "${PROPS[@]}" -o "$STAGE/web"
 dotnet publish "$ROOT/src/ContextIndex.Cli/ContextIndex.Cli.csproj" "${PROPS[@]}" -o "$STAGE/cli"
 cp "$ROOT/LICENSE.md" "$ROOT/THIRD-PARTY-NOTICES.md" "$ROOT/README.md" "$ROOT/CHANGELOG.md" "$STAGE/"
