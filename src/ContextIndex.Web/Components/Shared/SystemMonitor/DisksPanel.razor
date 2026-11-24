@@ -1,7 +1,9 @@
 @using ContextIndex.Modules.Monitoring.SystemResources
 @inject IStringLocalizer<SharedResource> L
 @* Disks: throughput and the busiest disk's active time over time, a table per physical disk (rates, IOPS, active time,
-   queue, latency, last-minute trend) and a table of volumes (the data directory's volume first and marked). *@
+   queue, latency, last-minute trend) and a table of volumes (the data directory's volume first and marked). Names come from
+   the host (mount points such as /Library/Developer/CoreSimulator/…, volume GUID paths, device-mapper names) and can be
+   very long: they are cut off with the full name as the tooltip (css/tables.css), so the tables fit on every machine. *@
 <Section Title="@L["MonDisks"]" Description="@L["MonDisksHint"]" Id="disks" data-testid="monitor-disks">
     <div class="ci-grid-2">
         <LineChart Resolution="@View.ResolutionLabel" Title="@L["DiskThroughput"]" Height="140" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
@@ -32,11 +34,13 @@
             </HeaderContent>
             <RowTemplate Context="disk">
                 <td>
-                    <span class="ci-mono">@disk.Name</span>
-                    @if (disk.HoldsDataDirectory)
-                    {
-                        <Badge Tone="Tone.Accent" Class="ci-mon-badge">@L["MonDataDirectory"]</Badge>
-                    }
+                    <div class="ci-mon-name">
+                        <Truncated Text="@disk.Name" Mono="true" />
+                        @if (disk.HoldsDataDirectory)
+                        {
+                            <Badge Tone="Tone.Accent">@L["MonDataDirectory"]</Badge>
+                        }
+                    </div>
                 </td>
                 <td class="ci-num">@MonitoringUi.Percent(disk.ActivePercent)</td>
                 <td class="ci-num">@MonitoringUi.BytesPerSecond(disk.ReadBytesPerSecond)</td>
@@ -58,18 +62,24 @@
             <th scope="col">@L["MonUsedSpace"]</th>
             <th scope="col" class="ci-num">@L["DiskFree"]</th>
             <th scope="col" class="ci-num">@L["Capacity"]</th>
-            <th scope="col">@L["MonFileSystem"]</th>
+            <th scope="col" class="ci-col-md">@L["MonFileSystem"]</th>
         </HeaderContent>
         <RowTemplate Context="volume">
             <td class="@(volume.IsDataVolume ? "ci-mon-highlight" : null)">
-                <span class="ci-mono">@volume.Name</span>
+                <div class="ci-mon-name">
+                    <Truncated Text="@volume.Name" Mono="true" />
+                    @if (volume.IsDataVolume)
+                    {
+                        <Badge Tone="Tone.Accent">@L["MonDataDirectory"]</Badge>
+                    }
+                </div>
                 @if (!string.IsNullOrEmpty(volume.Label))
                 {
-                    <span class="ci-muted"> @volume.Label</span>
+                    <div class="ci-cell-sub"><Truncated Text="@volume.Label" /></div>
                 }
-                @if (volume.IsDataVolume)
+                @if (volume.Format is not null)
                 {
-                    <Badge Tone="Tone.Accent" Class="ci-mon-badge">@L["MonDataDirectory"]</Badge>
+                    <div class="ci-cell-sub ci-merge-md"><Truncated Text="@volume.Format" Mono="true" /></div>
                 }
             </td>
             <td>
@@ -78,7 +88,7 @@
             </td>
             <td class="ci-num">@Ui.Bytes(volume.FreeBytes)</td>
             <td class="ci-num">@Ui.Bytes(volume.TotalBytes)</td>
-            <td class="ci-mono">@(volume.Format ?? "–")</td>
+            <td class="ci-col-md"><Truncated Text="@(volume.Format ?? "–")" Mono="true" /></td>
         </RowTemplate>
     </DataTable>
 

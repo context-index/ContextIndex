@@ -172,6 +172,42 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
         Assert.Equal("1.0 MB", One(cut, "[data-testid=database-size]").TextContent);
     }
 
+    /// <summary>
+    /// Names the host reports can be very long (macOS mount points, Kubernetes volume mounts, volume GUID paths, adapter descriptions):
+    /// every table cell with one cuts it off with the full name as its tooltip (css/tables.css), so no table widens its page; the file
+    /// system column gives way first and its value moves under the volume name.
+    /// </summary>
+    [Fact]
+    public void Long_host_names_are_cut_off_with_the_full_name_as_tooltip()
+    {
+        const string mount = "/Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-8F2C4E1A-6B3D-4A5E-9C7F-1D2E3F4A5B6C";
+        const string device = "luks-3f1c0b8a-9d2e-4f6a-8b0c-1d2e3f4a5b6c";
+        const string adapter = "Intel(R) Ethernet Controller (3) I225-V #2 - Hyper-V-Virtual-Switch-Extension-Adapter-0000";
+        const string sensor = "nvme-pci-0400/Composite(Samsung_SSD_990_PRO_with_Heatsink_4TB)";
+        var view = View();
+        var current = view.Current with
+        {
+            Volumes = [.. view.Current.Volumes, new VolumeMetrics { Name = mount, Label = "Simulator runtime", Format = "apfs", TotalBytes = 17L << 30, FreeBytes = 1L << 30 }],
+            Disks = [.. view.Current.Disks, new DiskDeviceMetrics { Name = device, ActivePercent = 3 }],
+            Network = [.. view.Current.Network, new NetworkInterfaceMetrics { Name = "br-3f1c0b8a9d2e", Description = adapter, Kind = "virtual" }],
+            Temperatures = [.. view.Current.Temperatures, new TemperatureMetrics { Name = sensor, Source = "hwmon", Celsius = 41 }],
+        };
+        var longNames = new MonitorView { Current = current, Live = [current] };
+        static void CutOff(AngleSharp.Dom.IElement row, string text) =>
+            Assert.Contains(row.QuerySelectorAll(".ci-clip"), clip => clip.GetAttribute("title") == text && clip.TextContent.Trim() == text);
+
+        var disks = context.Render<DisksPanel>(p => p.Add(c => c.View, longNames));
+        var volume = All(disks, "[data-testid=volume-table] tbody tr")[1];
+        CutOff(volume, mount);
+        CutOff(volume, "Simulator runtime");
+        Assert.Contains(volume.QuerySelectorAll(".ci-merge-md .ci-clip"), clip => clip.TextContent.Trim() == "apfs");
+        Assert.Equal("ci-col-md", volume.QuerySelectorAll("td")[^1].ClassName);
+        Assert.Contains("ci-col-md", All(disks, "[data-testid=volume-table] thead th")[^1].ClassName, StringComparison.Ordinal);
+        CutOff(All(disks, "[data-testid=disk-table] tbody tr")[1], device);
+        CutOff(All(context.Render<NetworkPanel>(p => p.Add(c => c.View, longNames)), "[data-testid=network-table] tbody tr")[1], adapter);
+        CutOff(All(context.Render<SensorsPanel>(p => p.Add(c => c.View, longNames)), "[data-testid=sensor-table] tbody tr")[1], sensor);
+    }
+
     [Fact]
     public void NetworkPanel_switches_between_bits_and_bytes()
     {

@@ -19,7 +19,9 @@
 .ci-monitor ::deep .ci-mon-figure-hint { font-size: var(--ci-text-xs); color: var(--ci-text-dim); }
 .ci-monitor ::deep .ci-mon-subtitle { margin: 0; font-size: var(--ci-text-sm); font-weight: 600; color: var(--ci-text-2); }
 .ci-monitor ::deep .ci-mon-facts > div { grid-template-columns: minmax(120px, 220px) 1fr; }
-.ci-monitor ::deep .ci-mon-badge { margin-inline-start: 6px; vertical-align: middle; }
+/* A name the host reports (volume, disk, interface) with its badge: the name is cut off (Truncated) before the badge wraps or the column grows. */
+.ci-monitor ::deep .ci-mon-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ci-monitor ::deep .ci-mon-name > .ci-badge { flex: none; }
 .ci-monitor ::deep .ci-mon-highlight { box-shadow: inset 3px 0 0 var(--ci-accent); }
 [dir="rtl"] .ci-monitor ::deep .ci-mon-highlight { box-shadow: inset -3px 0 0 var(--ci-accent); }
 .ci-monitor ::deep .ci-mon-warn { color: var(--ci-warning-text); font-weight: 600; }
