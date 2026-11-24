@@ -107,4 +107,4 @@ gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-ind
 - [Docker وDocker Compose](./installation/docker): الصورة، وملفات Compose، ومتغيرات `.env`، وطبقة PostgreSQL الإضافية.
 - [التحقق من التنزيل](./installation/verify-download): المجاميع الاختبارية، والتوقيع دون مفتاح، ومنشأ البناء، وSmartScreen وGatekeeper.
 - [SQLite](./installation/sqlite) و[PostgreSQL مع pgvector](./installation/postgresql): قواعد البيانات.
-- [الترقية](./installation/upgrading)، [النسخ الاحتياطي والاستعادة](./installation/backup-and-restore)، [إلغاء التثبيت](./installation/uninstall).
+- [الترقية](./installation/upgrading)، [النسخ الاحتياطي والاستعادة](./installation/backup-and-restore)، [إزالة التثبيت](./installation/uninstall).

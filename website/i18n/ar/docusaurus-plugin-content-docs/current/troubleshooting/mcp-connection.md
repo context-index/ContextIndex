@@ -3,8 +3,8 @@ title: "يتعذّر على وكيل البرمجة استخدام ContextIndex"
 description: "خادم MCP لا يبدأ، أو لا يرى الوكيل أدوات أو مشاريع، أو يرى بيانات قديمة، أو يُرفض الاتصال بخادم MCP البعيد: الأسباب والحلول لاتصالات stdio وHTTP."
 ---
 
-تصل وكلاء البرمجة إلى ContextIndex بطريقتين: إما أن تبدأ **خادم MCP المحلي** (`contextindex mcp`، عبر stdio) بنفسها، أو أن
-تتصل **بنقطة نهاية MCP البعيدة** لمضيف ويب قيد التشغيل (`http(s)://<host>/mcp`). راجع [توصيل عميل](../mcp/connect-a-client)
+يصل وكلاء البرمجة إلى ContextIndex بطريقتين: إما أن يبدؤوا **خادم MCP المحلي** (`contextindex mcp`، عبر stdio) بأنفسهم، أو أن
+يتصلوا **بنقطة نهاية MCP البعيدة** لمضيف ويب قيد التشغيل (`http(s)://<host>/mcp`). راجع [ربط عميل](../mcp/connect-a-client)
 لإعداد الاتصال.
 
 ## محلي (stdio) {#local-stdio}
@@ -45,5 +45,5 @@ description: "خادم MCP لا يبدأ، أو لا يرى الوكيل أدو�
 
 ## صفحات ذات صلة {#related-pages}
 
-- [توصيل عميل](../mcp/connect-a-client)، [MCP البعيد](../mcp/remote-mcp)
-- [البدء السريع ← توصيل وكيل البرمجة](../getting-started/quick-start#7-connect-your-coding-agent-mcp)
+- [ربط عميل](../mcp/connect-a-client)، [MCP البعيد](../mcp/remote-mcp)
+- [البدء السريع ← ربط وكيل البرمجة](../getting-started/quick-start#7-connect-your-coding-agent-mcp)
