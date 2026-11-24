@@ -507,7 +507,7 @@
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, zero {# محاولة} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولةً} other {# محاولة}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>أحداث التدقيق</value></data>
   <data name="AuditRetentionDays" xml:space="preserve"><value>حذف سجلات التدقيق بعد (أيام)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>كل تغيير وكل تصدير: من ومتى وكيف وما الذي تغيّر (القديم → الجديد) والنتيجة.</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>كل تغيير وكل تصدير: من ومتى وكيف وما الذي تغيّر (القديم ← الجديد) والنتيجة.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, zero {# حدث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>تلقائي</value></data>
   <data name="Available" xml:space="preserve"><value>متاح</value></data>
@@ -635,7 +635,7 @@
   <data name="EditNamed" xml:space="preserve"><value>تعديل {0}</value></data>
   <data name="EditProfile" xml:space="preserve"><value>تعديل ملف التضمين التعريفي</value></data>
   <data name="EditUser" xml:space="preserve"><value>تعديل المستخدم</value></data>
-  <data name="ElapsedMs" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="ElapsedMs" xml:space="preserve"><value>{0} مللي ث</value></data>
   <data name="Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
   <data name="Embedded" xml:space="preserve"><value>مضمَّن</value></data>
   <data name="EmbeddingModelsSubtitle" xml:space="preserve"><value>نماذج تضمين محلية ومستندة إلى خادم للبحث الدلالي.</value></data>
@@ -737,7 +737,7 @@
   <data name="HierarchyTruncated" xml:space="preserve"><value>لا تُعرض كل الأقسام. زد العمق أو صفِّ حسب الترقيم.</value></data>
   <data name="HowToApprovePlugin" xml:space="preserve"><value>اعتماد مكوّن إضافي</value></data>
   <data name="HowToApprovePluginText" xml:space="preserve"><value>راجع المكوّن الإضافي، ثم أضف تجزئة SHA-256 الخاصة به إلى الإعدادات وفعّل تحميل المكوّنات الإضافية. تسري التغييرات بعد إعادة التشغيل.</value></data>
-  <data name="DevApiDescription" xml:space="preserve"><value>واجهة REST البرمجية لهذا الخادم (البحث والمستندات ومخطط المعرفة وغير ذلك). يصف مستند OpenAPI كل نقطة نهاية.</value></data>
+  <data name="DevApiDescription" xml:space="preserve"><value>واجهة REST البرمجية لهذا الخادم (البحث والمستندات ورسم المعرفة البياني وغير ذلك). يصف مستند OpenAPI كل نقطة نهاية.</value></data>
   <data name="DevApiBaseUrl" xml:space="preserve"><value>عنوان URL الأساسي</value></data>
   <data name="DevApiDocsUrl" xml:space="preserve"><value>التوثيق التفاعلي</value></data>
   <data name="DevApiKeyHint" xml:space="preserve"><value>تحتاج الطلبات إلى مفتاح API في الترويسة X-Api-Key (أو Authorization: Bearer cix_…).</value></data>
@@ -812,12 +812,12 @@
   <data name="MachineName" xml:space="preserve"><value>الجهاز</value></data>
   <data name="MainWorktree" xml:space="preserve"><value>الرئيسية</value></data>
   <data name="ManualInstall" xml:space="preserve"><value>التثبيت دون اتصال: انسخ الملفات إلى {0} ({1}) واستخدم التحقق.</value></data>
-  <data name="MatchedBy" xml:space="preserve"><value>طُوبق بواسطة</value></data>
+  <data name="MatchedBy" xml:space="preserve"><value>طريقة المطابقة</value></data>
   <data name="MaxDepth" xml:space="preserve"><value>الحد الأقصى للعمق</value></data>
   <data name="MaxFileSizeKb" xml:space="preserve"><value>الحد الأقصى لحجم الملف (KB)</value></data>
   <data name="MaxInputTokens" xml:space="preserve"><value>الحد الأقصى لرموز الإدخال</value></data>
   <data name="MaxPageSize" xml:space="preserve"><value>الحد الأقصى لحجم الصفحة</value></data>
-  <data name="MaxRetryAttempts" xml:space="preserve"><value>محاولات إعادة المحاولة</value></data>
+  <data name="MaxRetryAttempts" xml:space="preserve"><value>عدد مرات إعادة المحاولة</value></data>
   <data name="McpByOperation" xml:space="preserve"><value>استدعاءات أدوات MCP</value></data>
   <data name="McpJsonFromSource" xml:space="preserve"><value>من نسخة مصدرية</value></data>
   <data name="McpJsonInstalled" xml:space="preserve"><value>واجهة CLI المثبَّتة</value></data>
@@ -994,13 +994,13 @@
   <data name="RequestsPerMinute" xml:space="preserve"><value>{0} طلب/دقيقة</value></data>
   <data name="ResetPassword" xml:space="preserve"><value>إعادة تعيين كلمة المرور</value></data>
   <data name="ResetPasswordFor" xml:space="preserve"><value>إعادة تعيين كلمة مرور {0}</value></data>
-  <data name="Resolution" xml:space="preserve"><value>الحل</value></data>
+  <data name="Resolution" xml:space="preserve"><value>حالة الحل</value></data>
   <data name="RespectGitIgnore" xml:space="preserve"><value>احترام .gitignore</value></data>
   <data name="RestoreDefaults" xml:space="preserve"><value>استعادة الإعدادات الافتراضية</value></data>
   <data name="RestoreDefaultsConfirm" xml:space="preserve"><value>هل تريد تحميل القيم الافتراضية في النموذج؟ لن يُحفظ شيء حتى تنقر على حفظ.</value></data>
   <data name="Result" xml:space="preserve"><value>النتيجة</value></data>
   <data name="ResultsSummary" xml:space="preserve"><value>{0, plural, zero {# نتيجة} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجةً} other {# نتيجة}} لـ "{1}"</value></data>
-  <data name="ReviewedPluginHash" xml:space="preserve"><value>&lt;SHA-256 of the reviewed plugin assembly&gt;</value></data>
+  <data name="ReviewedPluginHash" xml:space="preserve"><value>&lt;SHA-256 لتجميعة المكوّن الإضافي التي تمت مراجعتها&gt;</value></data>
   <data name="Revision" xml:space="preserve"><value>المراجعة</value></data>
   <data name="RevisionHint" xml:space="preserve"><value>جزء من هوية فضاء المتجهات</value></data>
   <data name="Revoke" xml:space="preserve"><value>إبطال</value></data>
@@ -1034,7 +1034,7 @@
   <data name="SearchDefaults" xml:space="preserve"><value>الإعدادات الافتراضية للبحث</value></data>
   <data name="SearchEmptyHint" xml:space="preserve"><value>ابحث في التوثيق والشيفرة بأي لغة. استخدم عوامل التصفية للتضييق حسب المشروع أو النوع أو الفرع أو المسار.</value></data>
   <data name="SearchEmptyTitle" xml:space="preserve"><value>عمّ تبحث؟</value></data>
-  <data name="SearchLatency" xml:space="preserve"><value>Ø {0} ms · p95 {1} ms</value></data>
+  <data name="SearchLatency" xml:space="preserve"><value>Ø {0} مللي ث · p95 {1} مللي ث</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>مثلًا: كيف يُلغى الطلب؟</value></data>
   <data name="SearchSimilarEntities" xml:space="preserve"><value>البحث عن كيانات مشابهة</value></data>
   <data name="SearchSubtitle" xml:space="preserve"><value>بحث هجين بالكلمات المفتاحية ودلالي عبر التوثيق والشيفرة المصدرية.</value></data>
@@ -1284,7 +1284,7 @@
   <data name="WorktreeMixingAutomatic" xml:space="preserve"><value>تلقائي (حاليًا: {0})</value></data>
   <data name="WorktreeMixingWarn" xml:space="preserve"><value>السماح مع التحذير</value></data>
   <data name="WorktreeMixingBlock" xml:space="preserve"><value>حظر</value></data>
-  <data name="WorktreeMixingBlocked" xml:space="preserve"><value>المجلدات {0} هي أشجار عمل أو فروع مختلفة ({1}) من مستودع Git نفسه. يحظر هذا الخادم خلطها في مشروع واحد: لا يمكن حفظ المشروع ولا تتم فهرسته. استخدم مشاريع منفصلة، أو افهرس الفرع الآخر بوضع Git "Ref"، أو عطّل أحد المجلدات.</value></data>
+  <data name="WorktreeMixingBlocked" xml:space="preserve"><value>المجلدات {0} هي أشجار عمل أو فروع مختلفة ({1}) من مستودع Git نفسه. يحظر هذا الخادم خلطها في مشروع واحد: لا يمكن حفظ المشروع ولا تتم فهرسته. استخدم مشاريع منفصلة، أو فهرِس الفرع الآخر بوضع Git "Ref"، أو عطّل أحد المجلدات.</value></data>
   <data name="Svc_ProjectIdInvalid" xml:space="preserve"><value>استخدم من 1 إلى 63 حرفًا من الأحرف اللاتينية الصغيرة أو الأرقام أو '-' أو '_' (على أن يبدأ بحرف أو رقم).</value></data>
   <data name="Svc_ProjectNameRequired" xml:space="preserve"><value>يلزم اسم يتكون من 1 إلى 120 حرفًا.</value></data>
   <data name="Svc_ProjectDescriptionTooLong" xml:space="preserve"><value>الوصف محدود بـ 2000 حرف.</value></data>
@@ -1311,7 +1311,7 @@
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>لم يُعثر على المشروع '{0}'.</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>لا يمكن إلا للمسؤولين إضافة مجلدات أو تغيير مسارات المجلدات أو أوضاع Git أو عناوين URL البعيدة أو مراجع Git أو الأنواع أو امتدادات الملفات أو التعامل مع .gitignore أو نطاقات المعرفة.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>مشروع غير معروف أو لا يوجد إذن بربطه: {0}</value></data>
-  <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>المجلدات {0} هي أشجار عمل أو فروع مختلفة ({1}) من مستودع Git نفسه، ويحظر هذا الخادم خلطها في مشروع واحد (الإعداد 'خلط أشجار العمل'). ضع كل شجرة عمل/فرع في مشروع خاص به، أو افهرس الفرع الآخر كلقطة مودَعة (وضع Git 'Ref' مع اسم الفرع)، أو عطّل أحد المجلدات.</value></data>
+  <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>المجلدات {0} هي أشجار عمل أو فروع مختلفة ({1}) من مستودع Git نفسه، ويحظر هذا الخادم خلطها في مشروع واحد (الإعداد «خلط أشجار العمل»). ضع كل شجرة عمل/فرع في مشروع خاص به، أو فهرِس الفرع الآخر كلقطة مودَعة (وضع Git 'Ref' مع اسم الفرع)، أو عطّل أحد المجلدات.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>دور غير معروف.</value></data>
   <data name="Svc_UserNotFound" xml:space="preserve"><value>لم يُعثر على المستخدم.</value></data>
   <data name="Svc_UserCannotDemoteSelf" xml:space="preserve"><value>لا يمكنك تعطيل حسابك أو خفض صلاحياته.</value></data>
@@ -1336,7 +1336,7 @@
   <data name="Svc_ApiKeyCannotRevoke" xml:space="preserve"><value>لا يمكنك إبطال هذا المفتاح.</value></data>
   <data name="Svc_SettingsIntervalRange" xml:space="preserve"><value>يجب أن يكون الفاصل الزمني الافتراضي بين 1 و10080 دقيقة.</value></data>
   <data name="Svc_SettingsDebounceRange" xml:space="preserve"><value>يجب أن تكون مهلة تجميع تغييرات المراقبة بين 1 و600 ثانية.</value></data>
-  <data name="Svc_SettingsRetryRange" xml:space="preserve"><value>يجب أن يكون عدد محاولات إعادة المحاولة بين 1 و10.</value></data>
+  <data name="Svc_SettingsRetryRange" xml:space="preserve"><value>يجب أن يكون عدد مرات إعادة المحاولة بين 1 و10.</value></data>
   <data name="Svc_SettingsChunkTargetRange" xml:space="preserve"><value>يجب أن يكون الحجم المستهدف للمقطع بين 200 و8000 حرف.</value></data>
   <data name="Svc_SettingsChunkMaxRange" xml:space="preserve"><value>يجب ألا يقل الحد الأقصى للمقطع عن الحجم المستهدف وألا يزيد على 16000.</value></data>
   <data name="Svc_SettingsPageSizeRange" xml:space="preserve"><value>يجب أن تكون أحجام صفحات البحث بين 1 و50 (الافتراضي ≤ الحد الأقصى).</value></data>
@@ -1441,7 +1441,7 @@
   <data name="AcknowledgedBy" xml:space="preserve"><value>أقرّه {0} · {1}</value></data>
   <data name="NotificationAcknowledged" xml:space="preserve"><value>تم إقرار الإشعار.</value></data>
   <data name="NotificationsOpenSummary" xml:space="preserve"><value>{0, plural, zero {# مفتوح} one {# مفتوح} two {# مفتوحان} few {# مفتوحة} many {# مفتوحًا} other {# مفتوح}} · {1, plural, zero {# حرج} one {# حرج} two {# حرجان} few {# حرجة} many {# حرجًا} other {# حرج}} · {2, plural, zero {# تحذير} one {تحذير واحد} two {تحذيران} few {# تحذيرات} many {# تحذيرًا} other {# تحذير}}</value></data>
-  <data name="NotificationsWithCount" xml:space="preserve"><value>الإشعارات ({0} غير مُقَر)</value></data>
+  <data name="NotificationsWithCount" xml:space="preserve"><value>الإشعارات ({0} دون إقرار)</value></data>
   <data name="NotificationsLoadFailed" xml:space="preserve"><value>تعذّر تحميل الإشعارات.</value></data>
   <data name="NoNotifications" xml:space="preserve"><value>لا توجد إشعارات</value></data>
   <data name="NoNotificationsHint" xml:space="preserve"><value>تظهر هنا تنبيهات الحالة الصحية (فشل الفهرسة، الفهارس القديمة، الموارد، أخطاء API).</value></data>
@@ -1567,7 +1567,7 @@
   <data name="ModelsSize" xml:space="preserve"><value>النماذج</value></data>
   <data name="DataVolumeFree" xml:space="preserve"><value>المساحة الحرة على وحدة تخزين البيانات</value></data>
   <data name="ContentSize" xml:space="preserve"><value>حجم المحتوى</value></data>
-  <data name="ChunksEmbeddedOf" xml:space="preserve"><value>{0} من {1, plural, zero {# مقطع مضمَّن} one {مقطع واحد مضمَّن} two {مقطعين مضمَّنين} few {# مقاطع مضمَّنة} many {# مقطعًا مضمَّنًا} other {# مقطع مضمَّن}}</value></data>
+  <data name="ChunksEmbeddedOf" xml:space="preserve"><value>{0} مضمَّن من {1, plural, zero {# مقطع} one {مقطع واحد} two {مقطعين} few {# مقاطع} many {# مقطعًا} other {# مقطع}}</value></data>
   <data name="ResourceStatusDetail" xml:space="preserve"><value>الموارد: {0}</value></data>
   <data name="ResourceStatusOk" xml:space="preserve"><value>ضمن العتبات</value></data>
   <data name="ResourceStatusWarning" xml:space="preserve"><value>تم تجاوز العتبة</value></data>
@@ -1605,7 +1605,7 @@
   <data name="QueuedAtBy" xml:space="preserve"><value>أُضيف إلى قائمة الانتظار {0} بواسطة {1}</value></data>
   <data name="ProjectStatistics" xml:space="preserve"><value>الإحصاءات والجودة</value></data>
   <data name="RetryFailedFiles" xml:space="preserve"><value>إعادة محاولة الملفات الفاشلة</value></data>
-  <data name="RetryFailedConfirm" xml:space="preserve"><value>هل تريد إضافة تشغيل تزايدي لهذا المشروع إلى قائمة الانتظار؟ يُعاد محاولة الملفات التي تعذّرت قراءتها أو تخزينها ({0} فاشل في هذا التشغيل)؛ أما الملفات التي بها أخطاء في المحلِّل فلا يُعاد تحليلها إلا عند تغيّرها أو عند إعادة بناء كاملة.</value></data>
+  <data name="RetryFailedConfirm" xml:space="preserve"><value>هل تريد إضافة تشغيل تزايدي لهذا المشروع إلى قائمة الانتظار؟ تُعاد محاولة الملفات التي تعذّرت قراءتها أو تخزينها ({0} فاشل في هذا التشغيل)؛ أما الملفات التي بها أخطاء في المحلِّل فلا يُعاد تحليلها إلا عند تغيّرها أو عند إعادة بناء كاملة.</value></data>
   <data name="RetryQueuedTitle" xml:space="preserve"><value>أُضيفت إعادة المحاولة إلى قائمة الانتظار</value></data>
   <data name="RetryQueuedText" xml:space="preserve"><value>تُعاد محاولة {0, plural, zero {# ملف تعذّرت قراءته أو تخزينه} one {ملف واحد تعذّرت قراءته أو تخزينه} two {ملفين تعذّرت قراءتهما أو تخزينهما} few {# ملفات تعذّرت قراءتها أو تخزينها} many {# ملفًا تعذّرت قراءتها أو تخزينها} other {# ملف تعذّرت قراءتها أو تخزينها}}؛ وكان لدى {1, plural, zero {# ملف} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} أخطاء في المحلِّل.</value></data>
   <data name="RetryAnalyzerErrorsHint" xml:space="preserve"><value>خُزّنت الملفات التي بها أخطاء في المحلِّل، ويُعاد تحليلها عند تغيّرها أو عند إعادة بناء كاملة.</value></data>
@@ -1634,7 +1634,7 @@
   <data name="DiagnosticsBySeverity" xml:space="preserve"><value>التشخيص حسب المستوى</value></data>
   <data name="DiagnosticsByStage" xml:space="preserve"><value>التشخيص حسب المرحلة</value></data>
   <data name="RunLogTitle" xml:space="preserve"><value>سجل التشغيل</value></data>
-  <data name="RunLogHint" xml:space="preserve"><value>سجل زمني: دورة الحياة وأزمنة المراحل (Debug)، والإضافة إلى قائمة الانتظار/البدء/الانتهاء (Information)، والتشخيص لكل ملف (Warning/Error).</value></data>
+  <data name="RunLogHint" xml:space="preserve"><value>سجل زمني: دورة الحياة وأزمنة المراحل (تصحيح)، والإضافة إلى قائمة الانتظار/البدء/الانتهاء (معلومات)، والتشخيص لكل ملف (تحذير/خطأ).</value></data>
   <data name="LogFilters" xml:space="preserve"><value>عوامل تصفية السجل</value></data>
   <data name="MinimumLevel" xml:space="preserve"><value>الحد الأدنى للمستوى</value></data>
   <data name="AllStages" xml:space="preserve"><value>جميع المراحل</value></data>
@@ -1674,7 +1674,7 @@
   <data name="ReindexEstimate" xml:space="preserve"><value>تقدير إعادة الفهرسة</value></data>
   <data name="EstimatedDuration" xml:space="preserve"><value>المدة المقدّرة لإعادة البناء الكاملة</value></data>
   <data name="Basis" xml:space="preserve"><value>الأساس</value></data>
-  <data name="ReindexBasisFullRebuild" xml:space="preserve"><value>آخر إعادة بناء كاملة، مقيسة على عدد المستندات الحالي</value></data>
+  <data name="ReindexBasisFullRebuild" xml:space="preserve"><value>آخر إعادة بناء كاملة، محسوبة بالتناسب مع عدد المستندات الحالي</value></data>
   <data name="ReindexBasisThroughput" xml:space="preserve"><value>إنتاجية الملفات والتضمين المقيسة في التشغيلات الأخيرة</value></data>
   <data name="ReindexBasisNone" xml:space="preserve"><value>لا توجد تشغيلات مكتملة بقياسات بعد</value></data>
   <data name="Chunks" xml:space="preserve"><value>المقاطع</value></data>
@@ -1956,7 +1956,7 @@
   <data name="UseModelUpToDate" xml:space="preserve"><value>جميع المقاطع لديها بالفعل متجهات من هذا النموذج.</value></data>
   <data name="UseModelVectorsKept" xml:space="preserve"><value>يؤدي تبديل النموذج إلى إنشاء فضاء متجهات جديد، لذا يجب إعادة تضمين المشاريع المتأثرة. تُحفظ متجهات النموذج السابق حتى تزيل الصيانة اليومية المتجهات التي لا يستخدمها أي ملف تعريفي – والعودة إليه قبل ذلك لا تتطلب إعادة تضمين. وإلى أن توجد المتجهات الجديدة، لا يعثر البحث الدلالي في هذه المشاريع إلا على المقاطع المعاد تضمينها؛ ويستمر البحث بالكلمات المفتاحية في العمل.</value></data>
   <data name="ReembedNow" xml:space="preserve"><value>إعادة التضمين الآن (إضافة تشغيلات فهرسة للمشاريع المتأثرة إلى قائمة الانتظار)</value></data>
-  <data name="UseModelNotInstalled" xml:space="preserve"><value>النموذج غير مثبَّت بعد. نزّله من الكتالوج؛ وبعد ذلك تُضمَّن المشاريع المتأثرة تلقائيًا (الإعداد "الفهرسة تلقائيًا بعد تنزيل نموذج").</value></data>
+  <data name="UseModelNotInstalled" xml:space="preserve"><value>النموذج غير مثبَّت بعد. نزّله من الكتالوج؛ وبعد ذلك تُضمَّن المشاريع المتأثرة تلقائيًا (الإعداد «الفهرسة تلقائيًا بعد تنزيل نموذج»).</value></data>
   <data name="UseModelApply" xml:space="preserve"><value>تطبيق</value></data>
   <data name="EstimateUnknown" xml:space="preserve"><value>غير معروف</value></data>
   <data name="LicenseDialogTitle" xml:space="preserve"><value>ترخيص {0}</value></data>
@@ -1990,7 +1990,7 @@
   <data name="CheckRuntimeRole" xml:space="preserve"><value>دور وقت التشغيل</value></data>
   <data name="CheckSchemaPrivileges" xml:space="preserve"><value>صلاحيات المخطط والترحيل</value></data>
   <data name="CheckServerVersion" xml:space="preserve"><value>إصدار PostgreSQL</value></data>
-  <data name="CheckTarget" xml:space="preserve"><value>هدف الفحص</value></data>
+  <data name="CheckTarget" xml:space="preserve"><value>فحص الهدف</value></data>
   <data name="CheckTls" xml:space="preserve"><value>TLS</value></data>
   <data name="CheckUnknown" xml:space="preserve"><value>غير معروف – لم يُختبر</value></data>
   <data name="CheckVerified" xml:space="preserve"><value>متحقَّق منه</value></data>
@@ -2015,7 +2015,7 @@
   <data name="DatabaseLocation" xml:space="preserve"><value>ملف قاعدة البيانات أو اسمها</value></data>
   <data name="DatabasePreparing" xml:space="preserve"><value>قيد التحضير</value></data>
   <data name="DatabaseProvisioning" xml:space="preserve"><value>قيد التهيئة</value></data>
-  <data name="DatabaseRetired" xml:space="preserve"><value>متقاعدة</value></data>
+  <data name="DatabaseRetired" xml:space="preserve"><value>موقوفة</value></data>
   <data name="DatabaseSizeLabel" xml:space="preserve"><value>حجم قاعدة البيانات</value></data>
   <data name="DatabaseUnhealthy" xml:space="preserve"><value>غير متاحة</value></data>
   <data name="DefaultDatabaseProvider" xml:space="preserve"><value>قاعدة بيانات المشاريع الجديدة</value></data>
@@ -2068,7 +2068,7 @@
   <data name="PasswordStoredPlaceholder" xml:space="preserve"><value>•••••• (مخزَّنة)</value></data>
   <data name="Port" xml:space="preserve"><value>المنفذ</value></data>
   <data name="PostgresConnection" xml:space="preserve"><value>اتصال PostgreSQL</value></data>
-  <data name="PostgresConnectorMissing" xml:space="preserve"><value>يحتاج PostgreSQL إلى اتصال: يُعدّه أحد المسؤولين ضمن اتصالات قواعد البيانات.</value></data>
+  <data name="PostgresConnectorMissing" xml:space="preserve"><value>يحتاج PostgreSQL إلى اتصال: يُعدّه أحد المسؤولين ضمن «اتصالات قواعد البيانات».</value></data>
   <data name="PostgresConnectorNotVerified" xml:space="preserve"><value>لم يجتز اتصال PostgreSQL أي اختبار بعد؛ ويعيد إنشاء المشروع فحصه.</value></data>
   <data name="PostgresConnectorHint" xml:space="preserve"><value>إعدادات الخادم وبيانات الاعتماد وTLS المستخدمة لإنشاء قواعد بيانات المشاريع والوصول إليها.</value></data>
   <data name="PostgresUnavailableText" xml:space="preserve"><value>تعذّر على PostgreSQL تهيئة قاعدة بيانات المشروع، لذا لم يُنشأ المشروع:</value></data>
@@ -2103,7 +2103,7 @@
   <data name="SharedCopyKept" xml:space="preserve"><value>لا يزال {0, plural, zero {# مستند من هذا المشروع في قاعدة البيانات المشتركة (محفوظة بعد النقل)} one {مستند واحد من هذا المشروع في قاعدة البيانات المشتركة (محفوظ بعد النقل)} two {مستندان من هذا المشروع في قاعدة البيانات المشتركة (محفوظان بعد النقل)} few {# مستندات من هذا المشروع في قاعدة البيانات المشتركة (محفوظة بعد النقل)} many {# مستندًا من هذا المشروع في قاعدة البيانات المشتركة (محفوظة بعد النقل)} other {# مستند من هذا المشروع في قاعدة البيانات المشتركة (محفوظة بعد النقل)}}.</value></data>
   <data name="SharedDatabaseSizeNote" xml:space="preserve"><value>قاعدة البيانات المشتركة بأكملها</value></data>
   <data name="SharedStorageDisabledHint" xml:space="preserve"><value>قاعدة البيانات المشتركة متاحة للمشاريع الجديدة في وضع التوافق فقط (ContextIndex:Storage:AllowSharedStorage).</value></data>
-  <data name="SharedStorageHint" xml:space="preserve"><value>لا يزال هذا المشروع يستخدم قاعدة البيانات المشتركة للتثبيت. انقله إلى قاعدة بيانات خاصة به باستخدام تغيير قاعدة البيانات.</value></data>
+  <data name="SharedStorageHint" xml:space="preserve"><value>لا يزال هذا المشروع يستخدم قاعدة البيانات المشتركة للتثبيت. انقله إلى قاعدة بيانات خاصة به باستخدام «تغيير قاعدة البيانات».</value></data>
   <data name="SqliteFallbackRecorded" xml:space="preserve"><value>اختير SQLite بعد أن كان PostgreSQL غير متاح</value></data>
   <data name="StartDatabaseChange" xml:space="preserve"><value>بدء تغيير قاعدة البيانات</value></data>
   <data name="StorageBadgePrefix" xml:space="preserve"><value>قاعدة البيانات:</value></data>
@@ -2153,7 +2153,7 @@
   <data name="Svc_StorageSharedNotAllowed" xml:space="preserve"><value>لا يمكن للمشاريع الجديدة استخدام قاعدة البيانات المشتركة: وضع التوافق غير مفعَّل (ContextIndex:Storage:AllowSharedStorage).</value></data>
   <data name="Svc_StorageSqliteCreateFailed" xml:space="preserve"><value>تعذّر إنشاء قاعدة بيانات SQLite للمشروع. تحقق من مساحة القرص الحرة ومن أذونات دليل البيانات.</value></data>
   <data name="Svc_StoragePostgresNotInBuild" xml:space="preserve"><value>PostgreSQL غير متاح في هذا الإصدار.</value></data>
-  <data name="Svc_StoragePostgresNotConfigured" xml:space="preserve"><value>لم يُعدّ أي اتصال PostgreSQL (الإدارة → اتصالات قواعد البيانات).</value></data>
+  <data name="Svc_StoragePostgresNotConfigured" xml:space="preserve"><value>لم يُعدّ أي اتصال PostgreSQL (الإدارة ← اتصالات قواعد البيانات).</value></data>
   <data name="Svc_StoragePostgresNotVerified" xml:space="preserve"><value>تعذّر التحقق من اتصال PostgreSQL.</value></data>
   <data name="Svc_StorageNoFreeName" xml:space="preserve"><value>تعذّر العثور على اسم قاعدة بيانات متاح على الخادم.</value></data>
   <data name="Svc_StorageProvisioningFailed" xml:space="preserve"><value>فشلت تهيئة قاعدة بيانات PostgreSQL: {0}</value></data>
@@ -2184,11 +2184,11 @@
   <data name="Svc_StorageConfirmName" xml:space="preserve"><value>اكتب اسم المشروع بالضبط للتأكيد.</value></data>
   <data name="Svc_StorageChangeInProgress" xml:space="preserve"><value>يجري تغيير لقاعدة بيانات هذا المشروع.</value></data>
   <data name="Svc_StorageDatabaseNotFound" xml:space="preserve"><value>لم يُعثر على قاعدة البيانات.</value></data>
-  <data name="Svc_StorageOnlyRetiredReactivate" xml:space="preserve"><value>لا يمكن إعادة تنشيط إلا قاعدة بيانات متقاعدة للمشروع.</value></data>
-  <data name="Svc_StorageRetiredMissing" xml:space="preserve"><value>لم تعد قاعدة البيانات المتقاعدة موجودة.</value></data>
+  <data name="Svc_StorageOnlyRetiredReactivate" xml:space="preserve"><value>لا يمكن إعادة تنشيط إلا قاعدة بيانات موقوفة للمشروع.</value></data>
+  <data name="Svc_StorageRetiredMissing" xml:space="preserve"><value>لم تعد قاعدة البيانات الموقوفة موجودة.</value></data>
   <data name="Svc_StorageAlreadyShared" xml:space="preserve"><value>يستخدم المشروع بالفعل قاعدة البيانات المشتركة.</value></data>
   <data name="Svc_StorageProjectIndexing" xml:space="preserve"><value>تجري فهرسة المشروع؛ حاول مرة أخرى عند انتهاء التشغيل.</value></data>
-  <data name="Svc_StorageOnlyRetiredDelete" xml:space="preserve"><value>لا يمكن إزالة إلا قواعد البيانات المتقاعدة أو الفاشلة؛ ولا يمكن حذف قاعدة البيانات النشطة لمشروع.</value></data>
+  <data name="Svc_StorageOnlyRetiredDelete" xml:space="preserve"><value>لا يمكن إزالة إلا قواعد البيانات الموقوفة أو الفاشلة؛ ولا يمكن حذف قاعدة البيانات النشطة لمشروع.</value></data>
   <data name="Svc_StorageStillShared" xml:space="preserve"><value>لا يزال المشروع يستخدم قاعدة البيانات المشتركة.</value></data>
   <data name="Svc_StorageAdministratorRequired" xml:space="preserve"><value>يلزم إذن المسؤول لتغيير قواعد بيانات المشاريع.</value></data>
   <data name="Svc_JobRestarted" xml:space="preserve"><value>أُعيد تشغيل التطبيق أثناء تنفيذ التغيير.</value></data>
@@ -2261,7 +2261,7 @@
   <data name="Svc_PgTlsNotValidated" xml:space="preserve"><value>مشفّر، لكن لم يتم التحقق من شهادة الخادم</value></data>
   <data name="Svc_PgTlsNotValidatedPrefer" xml:space="preserve"><value>مشفّر، لكن لم يتم التحقق من شهادة الخادم (وضع TLS هو prefer)</value></data>
   <data name="Svc_PgTlsDisabled" xml:space="preserve"><value>TLS معطَّل لهذا الملف التعريفي: تنتقل بيانات الاعتماد والبيانات دون تشفير.</value></data>
-  <data name="Svc_PgTlsMissing" xml:space="preserve"><value>لم يتفاوض الخادم على TLS: الاتصال غير مشفّر. فعّل ssl على الخادم أو استخدم وضع TLS هو require.</value></data>
+  <data name="Svc_PgTlsMissing" xml:space="preserve"><value>لم يتفاوض الخادم على TLS: الاتصال غير مشفّر. فعّل ssl على الخادم أو اضبط وضع TLS على require.</value></data>
   <data name="Svc_PgNoRuntimeRole" xml:space="preserve"><value>لم يُعدّ دور منفصل لوقت التشغيل: يقرأ دور التهيئة أيضًا قواعد بيانات المشاريع ويكتب فيها.</value></data>
   <data name="Svc_PgRuntimeCanCreate" xml:space="preserve"><value>سجّل '{0}' الدخول، لكنه يستطيع إنشاء قواعد بيانات؛ يجب ألا يملك دور وقت التشغيل صلاحية CREATEDB أو صلاحية المستخدم الفائق.</value></data>
   <data name="Svc_PgRuntimeLeastPrivilege" xml:space="preserve"><value>سجّل '{0}' الدخول ولا يملك صلاحيات إنشاء قواعد بيانات (أقل امتياز).</value></data>
@@ -2280,8 +2280,8 @@
   <data name="UpdLoadFailed" xml:space="preserve"><value>تعذّر تحميل حالة التحديث.</value></data>
   <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>التحقق من التحديثات معطَّل في إعدادات الخادم (ContextIndex:Updates:Allowed=false). لا يُجرى أي اتصال صادر.</value></data>
   <data name="UpdAvailable" xml:space="preserve"><value>يتوفر ContextIndex {0}. المثبَّت: {1}.</value></data>
-  <data name="UpdNeverChecked" xml:space="preserve"><value>لم يُجرَ أي تحقق بعد. التحقق الدوري مفعَّل؛ استخدم "التحقق الآن" للتحقق فورًا.</value></data>
-  <data name="UpdOffByDefault" xml:space="preserve"><value>التحقق من التحديثات متوقف: لا يجري ContextIndex أي اتصال صادر للتحديثات حتى تفعّله أدناه أو تضغط على "التحقق الآن".</value></data>
+  <data name="UpdNeverChecked" xml:space="preserve"><value>لم يُجرَ أي تحقق بعد. التحقق الدوري مفعَّل؛ استخدم «التحقق الآن» للتحقق فورًا.</value></data>
+  <data name="UpdOffByDefault" xml:space="preserve"><value>التحقق من التحديثات متوقف: لا يجري ContextIndex أي اتصال صادر للتحديثات حتى تفعّله أدناه أو تضغط على «التحقق الآن».</value></data>
   <data name="UpdUpToDate" xml:space="preserve"><value>ContextIndex {0} محدَّث.</value></data>
   <data name="UpdInstalled" xml:space="preserve"><value>الإصدار المثبَّت</value></data>
   <data name="UpdChannel" xml:space="preserve"><value>قناة الإصدار</value></data>
@@ -2390,7 +2390,7 @@
   <data name="GxAnyBranch" xml:space="preserve"><value>أي فرع</value></data>
   <data name="GxMaxNodes" xml:space="preserve"><value>الحد الأقصى للعقد</value></data>
   <data name="GxIncludeStructure" xml:space="preserve"><value>تضمين البنية</value></data>
-  <data name="GxIncludeStructureHint" xml:space="preserve"><value>تتبّع الاحتواء أيضًا: جدول → أعمدة، صنف → أعضاء.</value></data>
+  <data name="GxIncludeStructureHint" xml:space="preserve"><value>تتبّع الاحتواء أيضًا: جدول ← أعمدة، صنف ← أعضاء.</value></data>
   <data name="GxShowGraph" xml:space="preserve"><value>عرض الرسم البياني</value></data>
   <data name="GxResetExpansions" xml:space="preserve"><value>إعادة تعيين {0, plural, zero {# توسيع} one {توسيع واحد} two {توسيعين} few {# توسيعات} many {# توسيعًا} other {# توسيع}}</value></data>
   <data name="GxOutgoing" xml:space="preserve"><value>الصادرة</value></data>
@@ -2406,8 +2406,8 @@
   <data name="GxScanLimit" xml:space="preserve"><value>تم بلوغ حد الفحص من جهة الخادم لهذا المشروع الكبير؛ افتح مجلدًا أو ركّز على ملف لرؤية المزيد.</value></data>
   <data name="GxDepthLimit" xml:space="preserve"><value>تم بلوغ حد العمق؛ قد توجد علاقات أبعد.</value></data>
   <data name="GxUnresolved" xml:space="preserve"><value>تعذّر حل {0, plural, zero {# مرجع إلى كيان مفهرس، ولا تُعرض} one {مرجع واحد إلى كيان مفهرس، ولا يُعرض} two {مرجعين إلى كيان مفهرس، ولا يُعرضان} few {# مراجع إلى كيان مفهرس، ولا تُعرض} many {# مرجعًا إلى كيان مفهرس، ولا تُعرض} other {# مرجع إلى كيان مفهرس، ولا تُعرض}}.</value></data>
-  <data name="GxExcludedInferred" xml:space="preserve"><value>استُبعدت {0, plural, zero {# علاقة مستنتَجة (محتملة)؛ اختر مستنتَج كحد أدنى لدرجة اليقين لمراجعتها} one {علاقة واحدة مستنتَجة (محتملة)؛ اختر مستنتَج كحد أدنى لدرجة اليقين لمراجعتها} two {علاقتان مستنتَجتان (محتملتان)؛ اختر مستنتَج كحد أدنى لدرجة اليقين لمراجعتهما} few {# علاقات مستنتَجة (محتملة)؛ اختر مستنتَج كحد أدنى لدرجة اليقين لمراجعتها} many {# علاقةً مستنتَجةً (محتملةً)؛ اختر مستنتَج كحد أدنى لدرجة اليقين لمراجعتها} other {# علاقة مستنتَجة (محتملة)؛ اختر مستنتَج كحد أدنى لدرجة اليقين لمراجعتها}}.</value></data>
-  <data name="GxFiltered" xml:space="preserve"><value>{0, plural, zero {# عقدة مخفية} one {عقدة واحدة مخفية} two {عقدتان مخفيتان} few {# عقد مخفية} many {# عقدةً مخفية} other {# عقدة مخفية}} بواسطة عامل تصفية النوع.</value></data>
+  <data name="GxExcludedInferred" xml:space="preserve"><value>استُبعدت {0, plural, zero {# علاقة مستنتَجة (محتملة)؛ اختر «مستنتَج» كحد أدنى لدرجة اليقين لمراجعتها} one {علاقة واحدة مستنتَجة (محتملة)؛ اختر «مستنتَج» كحد أدنى لدرجة اليقين لمراجعتها} two {علاقتان مستنتَجتان (محتملتان)؛ اختر «مستنتَج» كحد أدنى لدرجة اليقين لمراجعتهما} few {# علاقات مستنتَجة (محتملة)؛ اختر «مستنتَج» كحد أدنى لدرجة اليقين لمراجعتها} many {# علاقةً مستنتَجةً (محتملةً)؛ اختر «مستنتَج» كحد أدنى لدرجة اليقين لمراجعتها} other {# علاقة مستنتَجة (محتملة)؛ اختر «مستنتَج» كحد أدنى لدرجة اليقين لمراجعتها}}.</value></data>
+  <data name="GxFiltered" xml:space="preserve"><value>{0, plural, zero {# عقدة مخفية} one {عقدة واحدة مخفية} two {عقدتان مخفيتان} few {# عقد مخفية} many {# عقدةً مخفيةً} other {# عقدة مخفية}} بواسطة عامل تصفية النوع.</value></data>
   <data name="GxCycles" xml:space="preserve"><value>اكتُشفت {0, plural, zero {# دورة تبعية (مميَّزة)} one {دورة تبعية واحدة (مميَّزة)} two {دورتا تبعية (مميَّزتان)} few {# دورات تبعية (مميَّزة)} many {# دورة تبعية (مميَّزة)} other {# دورة تبعية (مميَّزة)}}.</value></data>
   <data name="GxFindNode" xml:space="preserve"><value>البحث عن عقدة</value></data>
   <data name="GxFindPlaceholder" xml:space="preserve"><value>الاسم أو المفتاح أو المسار</value></data>
@@ -2419,7 +2419,7 @@
   <data name="GxGroupKind" xml:space="preserve"><value>النوع</value></data>
   <data name="GxGroupNone" xml:space="preserve"><value>دون تجميع</value></data>
   <data name="GxShowCertainty" xml:space="preserve"><value>عرض العلاقات</value></data>
-  <data name="GxCertaintyAllLoaded" xml:space="preserve"><value>كل المحمَّل</value></data>
+  <data name="GxCertaintyAllLoaded" xml:space="preserve"><value>جميع المحمَّلة</value></data>
   <data name="GxCertaintyUpToInferred" xml:space="preserve"><value>متحقَّق منه، موثَّق، مستنتَج</value></data>
   <data name="GxCertaintyUpToDocumented" xml:space="preserve"><value>متحقَّق منه وموثَّق</value></data>
   <data name="GxCertaintyVerifiedOnly" xml:space="preserve"><value>المتحقَّق منه فقط</value></data>
@@ -2597,7 +2597,7 @@
   <data name="AiStatus" xml:space="preserve"><value>الحالة</value></data>
   <data name="AiStatusHint" xml:space="preserve"><value>تبقى المحادثة متوقفة حتى تفعّلها. وأثناء توقفها، لا يُحمَّل أي نموذج ولا أي بيئة تشغيل أصلية؛ ولا يتأثر MCP والبحث.</value></data>
   <data name="AiEnableChat" xml:space="preserve"><value>تفعيل محادثة الذكاء الاصطناعي</value></data>
-  <data name="AiEnableChatHint" xml:space="preserve"><value>يمكن للمستخدمين المسجّلين الدخول بعد ذلك طرح أسئلة عن المشاريع التي يمكنهم قراءتها.</value></data>
+  <data name="AiEnableChatHint" xml:space="preserve"><value>يمكن بعد ذلك للمستخدمين الذين سجّلوا الدخول طرح أسئلة عن المشاريع التي يمكنهم قراءتها.</value></data>
   <data name="AiChatEnabled" xml:space="preserve"><value>محادثة الذكاء الاصطناعي مفعَّلة.</value></data>
   <data name="AiChatDisabled" xml:space="preserve"><value>محادثة الذكاء الاصطناعي معطَّلة.</value></data>
   <data name="AiDefaultModel" xml:space="preserve"><value>النموذج الافتراضي</value></data>
@@ -2688,7 +2688,7 @@
   <data name="AiDiscard" xml:space="preserve"><value>تجاهل</value></data>
   <data name="AiSettings" xml:space="preserve"><value>الإعدادات</value></data>
   <data name="AiSettingsHint" xml:space="preserve"><value>القيم الافتراضية لجميع المحادثات؛ ويمكن للمستخدمين تجاوز درجة الحرارة وطول الإجابة وميزانية الأدلة لكل محادثة.</value></data>
-  <data name="AiHistoryTurns" xml:space="preserve"><value>الأدوار السابقة في الموجّه</value></data>
+  <data name="AiHistoryTurns" xml:space="preserve"><value>جولات المحادثة السابقة في الموجّه</value></data>
   <data name="AiThreads" xml:space="preserve"><value>مؤشرات ترابط CPU</value></data>
   <data name="AiThreadsHint" xml:space="preserve"><value>0 = تلقائي ({0, plural, zero {نحو نصف المعالجات المنطقية البالغ عددها #} one {نحو نصف المعالج المنطقي الوحيد} two {نحو نصف المعالجين المنطقيين} few {نحو نصف المعالجات المنطقية البالغ عددها #} many {نحو نصف المعالجات المنطقية البالغ عددها #} other {نحو نصف المعالجات المنطقية البالغ عددها #}}).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>طبقات GPU</value></data>
@@ -2729,8 +2729,8 @@
   <data name="AiOffline" xml:space="preserve"><value>التثبيت دون اتصال</value></data>
   <data name="AiOfflineHint" xml:space="preserve"><value>في غياب الوصول إلى الإنترنت، انسخ ملفات GGUF إلى مجلد النماذج؛ يُتعرَّف على ملفات الكتالوج بالاسم والحجم ويمكن التحقق منها مقابل SHA-256 المثبَّتة.</value></data>
   <data name="AiOfflineStep1" xml:space="preserve"><value>1. انسخ الملف (مثل Qwen3-4B-Q4_K_M.gguf) إلى مجلد خاص به:</value></data>
-  <data name="AiOfflineStep2" xml:space="preserve"><value>2. أعد تحميل هذه الصفحة: يظهر النموذج ضمن نماذج مثبَّتة أخرى (أو في الكتالوج).</value></data>
-  <data name="AiOfflineStep3" xml:space="preserve"><value>3. اختر التحقق لحساب SHA-256؛ ويصبح ملف الكتالوج المطابق تثبيتًا متحقَّقًا منه.</value></data>
+  <data name="AiOfflineStep2" xml:space="preserve"><value>2. أعد تحميل هذه الصفحة: يظهر النموذج ضمن «نماذج مثبَّتة أخرى» (أو في الكتالوج).</value></data>
+  <data name="AiOfflineStep3" xml:space="preserve"><value>3. اختر «التحقق» لحساب SHA-256؛ ويصبح ملف الكتالوج المطابق تثبيتًا متحقَّقًا منه.</value></data>
   <data name="Svc_ChatTemperatureRange" xml:space="preserve"><value>يجب أن تكون درجة الحرارة بين 0 و2.</value></data>
   <data name="Svc_ChatRange" xml:space="preserve"><value>يجب أن تكون القيمة بين {0} و{1}.</value></data>
   <data name="Svc_ChatBudgetExceedsContext" xml:space="preserve"><value>يجب أن تتسع ميزانية الأدلة مع الحد الأقصى لطول الإجابة (و512 رمزًا للتعليمات) ضمن طول السياق.</value></data>
@@ -2767,7 +2767,7 @@
   <data name="Svc_ChatDownloadTooLarge" xml:space="preserve"><value>حجم الملف {0} بايت؛ والحد الأقصى المسموح {1} بايت.</value></data>
   <data name="Svc_ChatDownloadNoChecksum" xml:space="preserve"><value>لا يُبلغ Hugging Face عن مجموع اختباري SHA-256 لـ '{0}'؛ يتعذّر التحقق من الملف ولم يُنزَّل.</value></data>
   <data name="Svc_ChatDownloadChecksumMismatch" xml:space="preserve"><value>عدم تطابق المجموع الاختباري لـ '{0}': المتوقع {1}، والمستلَم {2}. تم تجاهل الملف.</value></data>
-  <data name="Svc_ChatDownloadSizeMismatch" xml:space="preserve"><value>حجم '{0}' هو {1} بايت بدلًا من {2} المتوقعة. تم تجاهل الملف.</value></data>
+  <data name="Svc_ChatDownloadSizeMismatch" xml:space="preserve"><value>حجم '{0}' هو {1} بايت بدلًا من {2} بايت كما هو متوقع. تم تجاهل الملف.</value></data>
   <data name="Svc_ChatDownloadDiskSpace" xml:space="preserve"><value>لا توجد مساحة قرص حرة كافية: يلزم {0} MB، والمتاح {1} MB.</value></data>
   <data name="Svc_ChatDownloadGated" xml:space="preserve"><value>المستودع '{0}' مقيَّد الوصول: وافق على شروطه في Hugging Face وخزّن رمز وصول إلى Hugging Face، أو نزّل الملف يدويًا.</value></data>
   <data name="Svc_ChatDownloadRepoInvalid" xml:space="preserve"><value>أدخل مستودع Hugging Face بالشكل organization/name أو https://huggingface.co/organization/name.</value></data>
@@ -2825,7 +2825,7 @@
   <data name="PluginInstanceIdCopy" xml:space="preserve"><value>نسخ معرّف التثبيت</value></data>
   <data name="PluginInstanceIdHint" xml:space="preserve"><value>يربط ناشرو المكوّنات الإضافية التراخيص بهذا المعرّف. وهو يعرّف تثبيت ContextIndex هذا (لا جهازك) وليس سريًا.</value></data>
   <data name="PluginUnloadPendingTitle" xml:space="preserve"><value>إلغاء التحميل معلّق – يلزم إعادة التشغيل لتحرير الذاكرة.</value></data>
-  <data name="PluginUnloadPendingText" xml:space="preserve"><value>لم تعد إصدارات المكوّنات الإضافية السابقة هذه مستخدمة، لكن لا تزال هناك مراجع إلى شيفرتها (مثلًا من خيط بدأه المكوّن الإضافي)؛ وتُحرَّر ذاكرتها بإعادة التشغيل: {0}</value></data>
+  <data name="PluginUnloadPendingText" xml:space="preserve"><value>لم تعد إصدارات المكوّنات الإضافية السابقة هذه مستخدمة، لكن لا تزال هناك مراجع إلى شيفرتها (مثلًا من مؤشر ترابط بدأه المكوّن الإضافي)؛ وتُحرَّر ذاكرتها بإعادة التشغيل: {0}</value></data>
   <data name="PluginState_update-available" xml:space="preserve"><value>التحديث مثبَّت – اعتمده للتبديل</value></data>
   <data name="PluginVerification_trusted" xml:space="preserve"><value>ناشر مُتحقَّق منه</value></data>
   <data name="PluginVerification_untrusted" xml:space="preserve"><value>ناشر غير مُتحقَّق منه</value></data>
@@ -2863,7 +2863,7 @@
   <data name="PluginPublisherRemoved" xml:space="preserve"><value>أُزيل مفتاح الناشر.</value></data>
   <data name="CopyFingerprint" xml:space="preserve"><value>نسخ البصمة</value></data>
   <data name="PluginPolicyAllowUnverified" xml:space="preserve"><value>السماح بالحزم غير الموقَّعة وبحزم الناشرين غير المُتحقَّق منهم</value></data>
-  <data name="PluginPolicyAllowUnverifiedHint" xml:space="preserve"><value>إيقاف (موصى به): لا يمكن تثبيت إلا الحزم الموقَّعة من ناشر موثوق. وتحتاج كل حزمة إلى اعتماد في جميع الأحوال.</value></data>
+  <data name="PluginPolicyAllowUnverifiedHint" xml:space="preserve"><value>متوقف (موصى به): لا يمكن تثبيت إلا الحزم الموقَّعة من ناشر موثوق. وتحتاج كل حزمة إلى اعتماد في جميع الأحوال.</value></data>
   <data name="PluginPolicyLocked" xml:space="preserve"><value>يتطلب النشر توقيعات موثوقة (ContextIndex:Plugins:Signing:RequireTrustedSignature).</value></data>
   <data name="PluginPolicyUnverifiedWarning" xml:space="preserve"><value>يمكن تثبيت الحزم غير المُتحقَّق منها. وتُعلَّم بأنها غير مُتحقَّق منها وتظل بحاجة إلى اعتمادك.</value></data>
   <data name="PluginPolicyConfirm" xml:space="preserve"><value>سيصبح بالإمكان عندئذٍ تثبيت الحزم التي ليس لها توقيع موثوق. لا يمكن التحقق من مصدرها؛ راجع كل حزمة منها قبل اعتمادها.</value></data>
@@ -2991,7 +2991,7 @@
   <data name="AiLimitOutput" xml:space="preserve"><value>أقصى طول للإجابة يمكن للمستخدمين اختياره</value></data>
   <data name="AiLimitBudget" xml:space="preserve"><value>أقصى ميزانية أدلة يمكن للمستخدمين اختيارها</value></data>
   <data name="AiLimitEvidence" xml:space="preserve"><value>أقصى عدد من المقاطع النصية يمكن للمستخدمين اختياره</value></data>
-  <data name="AiLimitHistory" xml:space="preserve"><value>أقصى عدد من الأدوار السابقة يمكن للمستخدمين اختياره</value></data>
+  <data name="AiLimitHistory" xml:space="preserve"><value>أقصى عدد من جولات المحادثة السابقة يمكن للمستخدمين اختياره</value></data>
   <data name="AiMemorySettings" xml:space="preserve"><value>الذاكرة</value></data>
   <data name="AiConversationMemory" xml:space="preserve"><value>السماح بملاحظات الذاكرة لكل محادثة</value></data>
   <data name="AiConversationMemoryHint" xml:space="preserve"><value>يمكن للمستخدمين الاحتفاظ بملاحظات Markdown لمحادثة ما تُقدَّم إلى النموذج (يكتبها المستخدم أو يقبلها، مع استبدال القيم التي تشبه الأسرار).</value></data>
@@ -2999,7 +2999,7 @@
   <data name="AiUserMemoryHint" xml:space="preserve"><value>متوقف افتراضيًا. عندئذٍ يمكن لكل مستخدم الاحتفاظ بملاحظات شخصية تُقدَّم إلى النموذج في جميع محادثاته.</value></data>
   <data name="AiMemoryBudget" xml:space="preserve"><value>ميزانية الذاكرة (رموز لكل سؤال)</value></data>
   <data name="AiWebSearch" xml:space="preserve"><value>البحث على الويب</value></data>
-  <data name="AiWebSearchHint" xml:space="preserve"><value>اختياري ومتوقف افتراضيًا. عند تفعيله، يرى المستخدمون مفتاح "البحث على الويب" في المحادثة. لا يُرسَل إلى مزوّد البحث سوى سؤال المستخدم، ولا يُرسَل محتوى المشاريع أبدًا؛ وتُقرأ صفحات النتائج من الإنترنت العام فقط.</value></data>
+  <data name="AiWebSearchHint" xml:space="preserve"><value>اختياري ومتوقف افتراضيًا. عند تفعيله، يرى المستخدمون مفتاح «البحث على الويب» في المحادثة. لا يُرسَل إلى مزوّد البحث سوى سؤال المستخدم، ولا يُرسَل محتوى المشاريع أبدًا؛ وتُقرأ صفحات النتائج من الإنترنت العام فقط.</value></data>
   <data name="AiWebSearchDisabledByConfig" xml:space="preserve"><value>البحث على الويب معطَّل في إعدادات الخادم (ContextIndex:Chat:WebSearchAllowed=false).</value></data>
   <data name="AiWebSearchEnable" xml:space="preserve"><value>تفعيل البحث على الويب</value></data>
   <data name="AiWebSearchEnableHint" xml:space="preserve"><value>يتطلب تأكيد أن الأسئلة تغادر هذا الخادم. يُسجَّل في سجل التدقيق.</value></data>
@@ -3024,7 +3024,7 @@
   <data name="ChatHideSidebar" xml:space="preserve"><value>إخفاء المحادثات</value></data>
   <data name="ChatShowSidebar" xml:space="preserve"><value>إظهار المحادثات</value></data>
   <data name="ChatHistory" xml:space="preserve"><value>السجل</value></data>
-  <data name="ChatHistoryTurns" xml:space="preserve"><value>الأدوار السابقة في الموجّه</value></data>
+  <data name="ChatHistoryTurns" xml:space="preserve"><value>جولات المحادثة السابقة في الموجّه</value></data>
   <data name="ChatHistoryTurnsHint" xml:space="preserve"><value>بقدر ما تتسع له نافذة السياق.</value></data>
   <data name="ChatLimitHint" xml:space="preserve"><value>{0} كحد أقصى (يحدده المسؤول).</value></data>
   <data name="ChatOptionsHint" xml:space="preserve"><value>إعدادات هذه المحادثة؛ تستخدم الحقول الفارغة القيم الافتراضية التي حددها المسؤول.</value></data>
@@ -3033,7 +3033,7 @@
   <data name="ChatMemoryOn" xml:space="preserve"><value>الذاكرة مفعَّلة</value></data>
   <data name="ChatMemoryTitle" xml:space="preserve"><value>الذاكرة</value></data>
   <data name="ChatMemoryUse" xml:space="preserve"><value>استخدام هذه الملاحظات في الإجابات</value></data>
-  <data name="ChatMemoryUseHint" xml:space="preserve"><value>تُقدَّم الملاحظات إلى النموذج مع كل سؤال (ضمن ميزانية الذاكرة)، ويُشار إليها بـ "الذاكرة" حيث تستخدمها الإجابة.</value></data>
+  <data name="ChatMemoryUseHint" xml:space="preserve"><value>تُقدَّم الملاحظات إلى النموذج مع كل سؤال (ضمن ميزانية الذاكرة)، ويُشار إليها بـ «الذاكرة» حيث تستخدمها الإجابة.</value></data>
   <data name="ChatMemoryText" xml:space="preserve"><value>الملاحظات (Markdown)</value></data>
   <data name="ChatMemoryPlaceholder" xml:space="preserve"><value>- أفضّل الإجابات القصيرة مع أمثلة شيفرة بلغة C#.</value></data>
   <data name="ChatMemoryHint" xml:space="preserve"><value>{0} من أصل {1} حرف. تُستبدل القيم التي تشبه الأسرار (كلمات المرور، والرموز، والمفاتيح) عند الحفظ.</value></data>
@@ -3111,7 +3111,7 @@
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>لم تتسع ملاحظات الذاكرة ضمن ميزانية الذاكرة، فاختُصرت لهذه الإجابة.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>لا توجد في هذه المحادثة إجابة يمكن إعادة توليدها.</value></data>
   <data name="IndexingMaxCpuPercent" xml:space="preserve"><value>حد استخدام المعالج للفهرسة</value></data>
-  <data name="IndexingMaxCpuPercentHint" xml:space="preserve"><value>النسبة من كل خيوط المعالج التي يمكن للفهرسة استخدامها مجتمعة (كل المشاريع). البحث والمحادثة والواجهة غير محدودة. الافتراضي 50 %.</value></data>
+  <data name="IndexingMaxCpuPercentHint" xml:space="preserve"><value>النسبة من كل مؤشرات ترابط المعالج التي يمكن للفهرسة استخدامها مجتمعة (كل المشاريع). البحث والمحادثة والواجهة غير محدودة. الافتراضي 50 %.</value></data>
   <!-- AI chat redesign -->
   <data name="ChatModeGroup" xml:space="preserve"><value>الإجابة من</value></data>
   <data name="ChatModeGeneral" xml:space="preserve"><value>عام</value></data>
@@ -3162,7 +3162,7 @@
   <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>لا يوجد اتصال PostgreSQL محفوظ</value></data>
   <data name="DbNoSavedConnection" xml:space="preserve"><value>احفظ الخادم مرة واحدة ضمن اتصالات قواعد البيانات لتختاره هنا دون إدخال كلمة المرور مجددًا، أو أدخل سلسلة اتصال أدناه.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>إنشاء اتصال محفوظ</value></data>
-  <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>على هذا الخادم: {0} من أصل {1, plural, zero {# خيط معالج} one {خيط معالج واحد} two {خيطي معالج} few {# خيوط معالج} many {# خيط معالج} other {# خيط معالج}}.</value></data>
+  <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>على هذا الخادم: {0} من أصل {1, plural, zero {# مؤشر ترابط للمعالج} one {مؤشر ترابط واحد للمعالج} two {مؤشري ترابط للمعالج} few {# مؤشرات ترابط للمعالج} many {# مؤشر ترابط للمعالج} other {# مؤشر ترابط للمعالج}}.</value></data>
   <data name="DiskActiveWarning" xml:space="preserve"><value>تحذير زمن نشاط القرص</value></data>
   <data name="DiskFreeAllVolumes" xml:space="preserve"><value>فحص المساحة الحرة على جميع وحدات التخزين</value></data>
   <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>تطبيق حد المساحة الحرة على كل وحدة تخزين ثابتة، وليس فقط على الوحدة التي تحتوي دليل البيانات.</value></data>
@@ -3221,7 +3221,7 @@
   <data name="MonCpuModesValue" xml:space="preserve"><value>المستخدم {0} · النواة {1} · المقاطعات {2}</value></data>
   <data name="MonIoWaitSteal" xml:space="preserve"><value>انتظار الإدخال/الإخراج {0} · المسروق {1}</value></data>
   <data name="MonTimeBased" xml:space="preserve"><value>قائم على الوقت</value></data>
-  <data name="MonProcessesThreads" xml:space="preserve"><value>العمليات · مسارات التنفيذ · المقابض</value></data>
+  <data name="MonProcessesThreads" xml:space="preserve"><value>العمليات · مؤشرات الترابط · المقابض</value></data>
   <data name="MonProcessesThreadsValue" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
   <data name="MonLoadAverage" xml:space="preserve"><value>متوسط الحمل (1 · 5 · 15 دقيقة)</value></data>
   <data name="MonLoadAverageValue" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
@@ -3294,7 +3294,7 @@
   <data name="MonAcpiHint" xml:space="preserve"><value>يبلغ Windows عن مناطق ACPI الحرارية في اللوحة الأم؛ وهي ليست بالضرورة درجة حرارة أنوية المعالج.</value></data>
   <data name="MonContainerHint" xml:space="preserve"><value>يعمل ContextIndex ضمن مجموعة تحكم Linux (حاوية). تُعرض حدودها بجانب قيم المضيف؛ وتعرض الأقسام الأخرى المضيف بأكمله.</value></data>
   <data name="MonContainerCpu" xml:space="preserve"><value>المعالج الذي تستخدمه الحاوية</value></data>
-  <data name="MonContainerPids" xml:space="preserve"><value>العمليات ومسارات التنفيذ</value></data>
+  <data name="MonContainerPids" xml:space="preserve"><value>العمليات ومؤشرات الترابط</value></data>
   <data name="MonLimitVersusHost" xml:space="preserve"><value>{0} (المضيف: {1})</value></data>
   <data name="MonContainerLimitations" xml:space="preserve"><value>داخل الحاوية لا تظهر عادةً درجات الحرارة ولا العمليات الأخرى ولا أقراص المضيف.</value></data>
   <data name="MonHandles" xml:space="preserve"><value>المقابض</value></data>
@@ -3305,7 +3305,7 @@
   <data name="MonProcessMemoryChart" xml:space="preserve"><value>ذاكرة ContextIndex</value></data>
   <data name="MonCollectionCost" xml:space="preserve"><value>تكلفة المراقبة</value></data>
   <data name="MonCollectionCostValue" xml:space="preserve"><value>{0} لكل قياس، كل {1} ث</value></data>
-  <data name="MonHighCpuText" xml:space="preserve"><value>معالج الحاسوب عند {0} (الحد {1})؛ يستخدم ContextIndex منها {2}.</value></data>
+  <data name="MonHighCpuText" xml:space="preserve"><value>معالج الحاسوب عند {0} (الحد {1})؛ يستخدم ContextIndex منه {2}.</value></data>
   <data name="MonHighTemperatureText" xml:space="preserve"><value>يُبلغ أكثر المستشعرات حرارة عن {0} (الحد {1}).</value></data>
   <data name="MonIndicatorOwn" xml:space="preserve"><value>CI {0}</value></data>
   <data name="MonIndicatorOwnName" xml:space="preserve"><value>يستخدم ContextIndex {0} من المعالج.</value></data>
@@ -3319,7 +3319,7 @@
   <data name="MonNaError" xml:space="preserve"><value>تعذرت القراءة.</value></data>
   <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>المشروع {0} كبير بالنسبة إلى SQLite</value></data>
   <data name="LargeSqliteHintTitle" xml:space="preserve"><value>مشروع كبير على SQLite</value></data>
-  <data name="LargeSqliteHint" xml:space="preserve"><value>يحتوي هذا المشروع على {0} من المقاطع في قاعدة بيانات SQLite بحجم {1}. لمشاريع بهذا الحجم يُنصح باستخدام PostgreSQL مع pgvector: تبقى المتجهات في قاعدة البيانات مع فهرس HNSW بدلاً من تحميلها في الذاكرة للبحث الدلالي.</value></data>
+  <data name="LargeSqliteHint" xml:space="preserve"><value>يحتوي هذا المشروع على {0} من المقاطع في قاعدة بيانات SQLite بحجم {1}. لمشاريع بهذا الحجم يُنصح باستخدام PostgreSQL مع pgvector: تبقى المتجهات في قاعدة البيانات مع فهرس HNSW بدلًا من تحميلها في الذاكرة للبحث الدلالي.</value></data>
   <data name="ValidationProblemsOne" xml:space="preserve"><value>مشكلة واحدة تحتاج إلى انتباهك</value></data>
   <data name="ValidationProblemsMany" xml:space="preserve"><value>{0} مشكلات تحتاج إلى انتباهك</value></data>
   <data name="ProblemCountOne" xml:space="preserve"><value>مشكلة واحدة</value></data>
@@ -3356,9 +3356,9 @@
   <data name="ChatOriginData" xml:space="preserve"><value>بيانات المشروع</value></data>
   <data name="ChatOriginDataHint" xml:space="preserve"><value>أرقام وقوائم دقيقة بحثت عنها أدوات للقراءة فقط في فهرس مشاريعك</value></data>
   <data name="ChatWebSetup" xml:space="preserve"><value>إعداد البحث على الويب</value></data>
-  <data name="ChatWebSetupHint" xml:space="preserve"><value>لم يتم إعداد البحث على الويب بعد. يفعّله المسؤولون باستخدام مثيل SearXNG في إعدادات الدردشة.</value></data>
+  <data name="ChatWebSetupHint" xml:space="preserve"><value>لم يتم إعداد البحث على الويب بعد. يفعّله المسؤولون باستخدام مثيل SearXNG في إعدادات المحادثة.</value></data>
   <data name="ChatWebJsonDisabledTitle" xml:space="preserve"><value>مثيل SearXNG يحظر تنسيق JSON.</value></data>
-  <data name="ChatWebJsonDisabledNote" xml:space="preserve"><value>معظم المثيلات العامة تحظره. شغّل SearXNG محليًا مع search.formats: [html, json] (راجع دليل الإعداد في إعدادات الدردشة) وأدخل عنوانه.</value></data>
+  <data name="ChatWebJsonDisabledNote" xml:space="preserve"><value>معظم المثيلات العامة تحظره. شغّل SearXNG محليًا مع search.formats: [html, json] (راجع دليل الإعداد في إعدادات المحادثة) وأدخل عنوانه.</value></data>
   <data name="ChatWebAskAdmin" xml:space="preserve"><value>اطلب من المسؤول التحقق من إعدادات البحث على الويب.</value></data>
   <data name="ChatOptionsEffectiveHint" xml:space="preserve"><value>تنطبق هذه القيم على هذه المحادثة الآن. القيم «الافتراضية» تتبع إعدادات المسؤول؛ غيّر قيمة لاستخدام قيمتك الخاصة ضمن حدود المسؤول.</value></data>
   <data name="ChatOptionDefault" xml:space="preserve"><value>افتراضي</value></data>
@@ -3367,26 +3367,26 @@
   <data name="ChatOptionLimit" xml:space="preserve"><value>الحد: {0}</value></data>
   <data name="ChatOptionReset" xml:space="preserve"><value>إعادة إلى الافتراضي</value></data>
   <data name="ChatOptionsResetAll" xml:space="preserve"><value>إعادة الكل إلى الافتراضي</value></data>
-  <data name="ChatOptionsContext" xml:space="preserve"><value>نافذة سياق النموذج: {0} رمز (الطلب والإجابة).</value></data>
-  <data name="ChatOptionOn" xml:space="preserve"><value>مُفعّل</value></data>
-  <data name="ChatOptionOff" xml:space="preserve"><value>مُعطّل</value></data>
-  <data name="NavChatAnalytics" xml:space="preserve"><value>تحليلات دردشة الذكاء الاصطناعي</value></data>
+  <data name="ChatOptionsContext" xml:space="preserve"><value>نافذة سياق النموذج: {0} رمز (الموجّه والإجابة).</value></data>
+  <data name="ChatOptionOn" xml:space="preserve"><value>مفعَّل</value></data>
+  <data name="ChatOptionOff" xml:space="preserve"><value>متوقف</value></data>
+  <data name="NavChatAnalytics" xml:space="preserve"><value>تحليلات محادثة الذكاء الاصطناعي</value></data>
   <data name="ChatAnalyticsSubtitle" xml:space="preserve"><value>المحادثات والأسئلة والرموز لجميع المستخدمين لكل نموذج ويوم - دون أي نص للأسئلة أو الإجابات.</value></data>
   <data name="NavMyUsage" xml:space="preserve"><value>استخدامي</value></data>
-  <data name="MyUsageSubtitle" xml:space="preserve"><value>استخدامك الخاص لدردشة الذكاء الاصطناعي وMCP. لا تُعرض هنا بيانات أي شخص آخر.</value></data>
-  <data name="MyUsageChat" xml:space="preserve"><value>دردشة الذكاء الاصطناعي</value></data>
+  <data name="MyUsageSubtitle" xml:space="preserve"><value>استخدامك الخاص لمحادثة الذكاء الاصطناعي وMCP. لا تُعرض هنا بيانات أي شخص آخر.</value></data>
+  <data name="MyUsageChat" xml:space="preserve"><value>محادثة الذكاء الاصطناعي</value></data>
   <data name="MyUsageMcp" xml:space="preserve"><value>MCP</value></data>
   <data name="MyUsageMcpHint" xml:space="preserve"><value>استدعاءات أدوات MCP لمفاتيح API وعملاء OAuth والجلسات الخاصة بك (الرموز المقدّرة للنص المُعاد).</value></data>
   <data name="MyUsageMcpTokens" xml:space="preserve"><value>الرموز (تقديريًا)</value></data>
   <data name="MyUsageMcpTokensHint" xml:space="preserve"><value>النص المُعاد إلى عملاء MCP، نحو 4 أحرف لكل رمز</value></data>
   <data name="MyUsageMcpByClient" xml:space="preserve"><value>حسب مفتاح API وعميل OAuth</value></data>
   <data name="MyUsageMcpClient" xml:space="preserve"><value>المفتاح أو العميل</value></data>
-  <data name="MyUsageMcpSession" xml:space="preserve"><value>جلسة مسجّلة الدخول</value></data>
+  <data name="MyUsageMcpSession" xml:space="preserve"><value>جلسة تسجيل الدخول</value></data>
   <data name="ChatUsageConversations" xml:space="preserve"><value>المحادثات</value></data>
   <data name="ChatUsageQuestions" xml:space="preserve"><value>الأسئلة</value></data>
   <data name="ChatUsageTokens" xml:space="preserve"><value>الرموز</value></data>
-  <data name="ChatUsageTokensSplit" xml:space="preserve"><value>{0} طلب · {1} إجابة</value></data>
-  <data name="ChatUsagePromptTokens" xml:space="preserve"><value>رموز الطلب</value></data>
+  <data name="ChatUsageTokensSplit" xml:space="preserve"><value>{0} للموجّه · {1} للإجابة</value></data>
+  <data name="ChatUsagePromptTokens" xml:space="preserve"><value>رموز الموجّه</value></data>
   <data name="ChatUsageAnswerTokens" xml:space="preserve"><value>رموز الإجابة</value></data>
   <data name="ChatUsageSpeed" xml:space="preserve"><value>السرعة</value></data>
   <data name="ChatUsageLatency" xml:space="preserve"><value>زمن الإجابة</value></data>
@@ -3398,8 +3398,8 @@
   <data name="ChatUsageTools" xml:space="preserve"><value>استدعاءات الأدوات</value></data>
   <data name="ChatUsageWeb" xml:space="preserve"><value>{0, plural, zero {# عملية بحث على الويب} one {عملية بحث واحدة على الويب} two {عمليتا بحث على الويب} few {# عمليات بحث على الويب} many {# عملية بحث على الويب} other {# عملية بحث على الويب}}</value></data>
   <data name="ChatUsageUsers" xml:space="preserve"><value>المستخدمون النشطون</value></data>
-  <data name="ChatUsageEmpty" xml:space="preserve"><value>لا يوجد استخدام للدردشة في هذه الفترة</value></data>
-  <data name="ChatUsageEmptyHint" xml:space="preserve"><value>تُحتسب هنا كل إجابة من دردشة الذكاء الاصطناعي (الرموز والوقت والتقييمات) دون نصها.</value></data>
+  <data name="ChatUsageEmpty" xml:space="preserve"><value>لا يوجد استخدام للمحادثة في هذه الفترة</value></data>
+  <data name="ChatUsageEmptyHint" xml:space="preserve"><value>تُحتسب هنا كل إجابة من محادثة الذكاء الاصطناعي (الرموز والوقت والتقييمات) دون نصها.</value></data>
   <data name="ChatUsageTruncated" xml:space="preserve"><value>تحتوي هذه الفترة على أكثر من {0} إجابة: تشمل الأرقام أول {0} فقط. اختر فترة أقصر للحصول على أرقام كاملة.</value></data>
   <data name="ChatUsageTokensPerDay" xml:space="preserve"><value>الرموز عبر الزمن</value></data>
   <data name="ChatUsageQuestionsPerDay" xml:space="preserve"><value>الأسئلة والأخطاء عبر الزمن</value></data>
@@ -3422,14 +3422,14 @@
   <data name="AiHfLanguage" xml:space="preserve"><value>اللغة</value></data>
   <data name="AiHfAnyLanguage" xml:space="preserve"><value>أي لغة</value></data>
   <data name="AiHfTask" xml:space="preserve"><value>المهمة</value></data>
-  <data name="AiHfTaskChat" xml:space="preserve"><value>نماذج الدردشة والتعليمات</value></data>
+  <data name="AiHfTaskChat" xml:space="preserve"><value>نماذج المحادثة والتعليمات</value></data>
   <data name="AiHfTaskAny" xml:space="preserve"><value>أي نموذج GGUF</value></data>
   <data name="AiHfFitsMemory" xml:space="preserve"><value>يتسع في ذاكرة هذا الجهاز</value></data>
   <data name="AiHfMemoryAvailable" xml:space="preserve"><value>{0} من الذاكرة متاحة للخادم</value></data>
   <data name="AiHfPermissive" xml:space="preserve"><value>التراخيص المتساهلة فقط</value></data>
   <data name="AiHfPermissiveHint" xml:space="preserve"><value>Apache-2.0 وMIT وBSD وتراخيص مماثلة دون قيود على الاستخدام</value></data>
   <data name="AiHfFound" xml:space="preserve"><value>{0} من {1, plural, zero {# نتيجة} one {نتيجة واحدة} two {نتيجتين} few {# نتائج} many {# نتيجةً} other {# نتيجة}} تطابق عوامل التصفية</value></data>
-  <data name="AiHfChatBadge" xml:space="preserve"><value>دردشة</value></data>
+  <data name="AiHfChatBadge" xml:space="preserve"><value>محادثة</value></data>
   <data name="AiHfPermissiveBadge" xml:space="preserve"><value>متساهل · {0}</value></data>
   <data name="AiHfRestrictedHint" xml:space="preserve"><value>اقرأ الترخيص: قد يقيّد الاستخدام التجاري أو يتطلب قبول شروط.</value></data>
   <data name="AiHfArchitecture" xml:space="preserve"><value>البنية</value></data>
@@ -3449,7 +3449,7 @@
   <data name="AiHfOpenOnHub" xml:space="preserve"><value>فتح على Hugging Face</value></data>
   <data name="AiHfModelCard" xml:space="preserve"><value>بطاقة النموذج</value></data>
   <data name="AiHfBaseModel" xml:space="preserve"><value>النموذج الأساسي</value></data>
-  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>فكّر في المحادثات الجديدة</value></data>
+  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>تفعيل «فكّر» في المحادثات الجديدة</value></data>
   <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>يفكّر النموذج خطوة بخطوة قبل الإجابة: أفضل للأسئلة الصعبة، لكنه أبطأ. للنماذج التي تدعم التفكير فقط (مثل Qwen3)؛ يظهر التفكير في لوحة قابلة للطي. يغيّره المستخدمون لكل محادثة.</value></data>
   <data name="AiProjectTools" xml:space="preserve"><value>أدوات المشروع</value></data>
   <data name="AiProjectToolsHint" xml:space="preserve"><value>مع «مشاريعي» يمكن للإجابات البحث في بيانات المشروع للقراءة فقط: المشاريع ضمن النطاق والإحصائيات (الملفات حسب النوع، الأصناف، الجداول، ...) والكيانات وقوائم الملفات ومقتطفات الملفات. يُفوَّض كل استدعاء لكل مشروع.</value></data>
@@ -3465,7 +3465,7 @@
   <data name="AiWebGuideStep2" xml:space="preserve"><value>شغّل SearXNG مربوطًا بهذا الجهاز فقط (Docker؛ أي تثبيت آخر يعمل أيضًا):</value></data>
   <data name="AiWebGuideStep3" xml:space="preserve"><value>تحقّق من أن واجهة JSON تستجيب:</value></data>
   <data name="AiWebGuideStep4" xml:space="preserve"><value>أدخل http://127.0.0.1:8888 كعنوان أدناه، واضغط «اختبار SearXNG»، ثم فعّل البحث على الويب واحفظ.</value></data>
-  <data name="Svc_ChatWebSearchJsonDisabled" xml:space="preserve"><value>رفض مثيل SearXNG تنسيق JSON (HTTP 403). معظم المثيلات العامة تحظره: شغّل مثيلًا محليًا مع search.formats: [html, json] (راجع إعداد البحث على الويب في إعدادات الدردشة).</value></data>
+  <data name="Svc_ChatWebSearchJsonDisabled" xml:space="preserve"><value>رفض مثيل SearXNG تنسيق JSON (HTTP 403). معظم المثيلات العامة تحظره: شغّل مثيلًا محليًا مع search.formats: [html, json] (راجع إعداد البحث على الويب في إعدادات المحادثة).</value></data>
   <data name="Svc_ChatWebSearchRateLimited" xml:space="preserve"><value>رفض مثيل SearXNG الطلب (HTTP 429، المحدِّد). لمثيل خاص اضبط server.limiter: false.</value></data>
   <data name="Svc_ChatWebTestOk" xml:space="preserve"><value>يستجيب SearXNG بتنسيق JSON: {0} نتيجة لاستعلام الاختبار.</value></data>
   <data name="Svc_ChatWebTestNoResults" xml:space="preserve"><value>يستجيب SearXNG بتنسيق JSON لكنه لم يُرجع نتائج لاستعلام الاختبار؛ تحقّق من محركات البحث فيه.</value></data>
@@ -3480,7 +3480,7 @@
   <data name="GsGroupActions" xml:space="preserve"><value>الإجراءات</value></data>
   <data name="GsGroupCode" xml:space="preserve"><value>الشيفرة والتوثيق</value></data>
   <data name="GsGroupEntities" xml:space="preserve"><value>الكيانات والرموز</value></data>
-  <data name="GsGroupConversations" xml:space="preserve"><value>محادثات الدردشة</value></data>
+  <data name="GsGroupConversations" xml:space="preserve"><value>محادثات الذكاء الاصطناعي</value></data>
   <data name="GsGroupModels" xml:space="preserve"><value>النماذج</value></data>
   <data name="GsGroupUsers" xml:space="preserve"><value>المستخدمون</value></data>
   <data name="GsGroupFailed" xml:space="preserve"><value>تعذّر البحث في هذه المجموعة الآن؛ بقية النتائج مكتملة.</value></data>
@@ -3491,7 +3491,7 @@
   <data name="GsNoResults" xml:space="preserve"><value>لا توجد نتائج لـ «{0}»</value></data>
   <data name="GsNoResultsHint" xml:space="preserve"><value>تحقّق من الإملاء أو جرّب كلمات أقل. تعثر صفحة البحث أيضًا على المقاطع حسب معناها.</value></data>
   <data name="GsSearching" xml:space="preserve"><value>جارٍ البحث…</value></data>
-  <data name="GsResultCount" xml:space="preserve"><value>عدد النتائج: {0, plural, zero {#} one {#} two {#} few {#} many {#} other {#}}</value></data>
+  <data name="GsResultCount" xml:space="preserve"><value>{0, plural, zero {# نتيجة} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجةً} other {# نتيجة}}</value></data>
   <data name="GsResultCountOne" xml:space="preserve"><value>نتيجة واحدة</value></data>
   <data name="GsShowAll" xml:space="preserve"><value>عرض الكل في {0}</value></data>
   <data name="GsBackToAll" xml:space="preserve"><value>العودة إلى كل النتائج</value></data>
@@ -3510,7 +3510,7 @@
   <data name="GsNotIndexed" xml:space="preserve"><value>لم يُفهرس بعد</value></data>
   <data name="GsUpdatedAt" xml:space="preserve"><value>حُدّث {0}</value></data>
   <data name="GsCreatedAt" xml:space="preserve"><value>أُنشئ {0}</value></data>
-  <data name="GsChatModel" xml:space="preserve"><value>نموذج الدردشة</value></data>
+  <data name="GsChatModel" xml:space="preserve"><value>نموذج المحادثة</value></data>
   <data name="GsEmbeddingModel" xml:space="preserve"><value>نموذج التضمين</value></data>
   <data name="GsVersion" xml:space="preserve"><value>الإصدار {0}</value></data>
   <data name="GsOAuthDynamic" xml:space="preserve"><value>مُسجّل ديناميكيًا</value></data>
@@ -3528,7 +3528,7 @@
   <data name="ChatThinkHint" xml:space="preserve"><value>يفكّر النموذج خطوة بخطوة قبل الإجابة: أفضل للأسئلة الصعبة، لكنه أبطأ. للنماذج التي تدعم التفكير فقط. يُحفَظ اختيارك لمحادثاتك القادمة.</value></data>
   <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>هذا النموذج يفكّر دائمًا أولًا؛ يعرض «فكّر» تفكيره. يُحفَظ اختيارك لمحادثاتك القادمة.</value></data>
   <data name="ChatThinkUnsupported" xml:space="preserve"><value>هذا النموذج لا يفكّر خطوة بخطوة — اختر نموذجًا قادرًا على التفكير.</value></data>
-  <data name="ChatThinkUseModel" xml:space="preserve"><value>استخدم {0}</value></data>
+  <data name="ChatThinkUseModel" xml:space="preserve"><value>استخدام {0}</value></data>
   <data name="ChatThinkGetModel" xml:space="preserve"><value>احصل على نموذج يفكّر (Qwen3)</value></data>
   <data name="ChatThinkAskAdmin" xml:space="preserve"><value>اطلب من المسؤول إضافة نموذج، مثل Qwen3.</value></data>
   <data name="ChatThinkSlower" xml:space="preserve"><value>يفكّر أولًا – تستغرق الإجابات وقتًا أطول</value></data>
@@ -3573,12 +3573,12 @@
   <data name="AiGpuHint" xml:space="preserve"><value>تعمل النماذج المحلية على GPU عبر واجهة Vulkan الخلفية في llama.cpp (معالجات NVIDIA وAMD وIntel الرسومية مع برنامج تشغيل حديث؛ Windows وLinux على x64). يبقى الوضع التلقائي على CPU كلما كانت GPU غير موجودة أو صغيرة جدًا أو فشلت أو كانت أبطأ من CPU.</value></data>
   <data name="AiGpuMode" xml:space="preserve"><value>تسريع GPU</value></data>
   <data name="AiGpuModeAuto" xml:space="preserve"><value>تلقائي (GPU عندما تفيد، وإلا CPU)</value></data>
-  <data name="AiGpuModeOff" xml:space="preserve"><value>إيقاف (CPU فقط)</value></data>
+  <data name="AiGpuModeOff" xml:space="preserve"><value>متوقف (CPU فقط)</value></data>
   <data name="AiGpuDevice" xml:space="preserve"><value>GPU</value></data>
   <data name="AiGpuDeviceAuto" xml:space="preserve"><value>تلقائي (GPU منفصلة أولًا، ثم الأكثر ذاكرة حرة)</value></data>
   <data name="AiGpuDeviceNotDetected" xml:space="preserve"><value>{0} (غير مكتشفة)</value></data>
   <data name="AiGpuLayersAutoHint" xml:space="preserve"><value>0 = تلقائي: كل الطبقات التي تتسع في ذاكرة الرسوميات الحرة (مع احتياطي)، والباقي على CPU.</value></data>
-  <data name="AiGpuNotProbed" xml:space="preserve"><value>تُكتشف معالجات الرسوميات عند تفعيل الدردشة وتحميل نموذج.</value></data>
+  <data name="AiGpuNotProbed" xml:space="preserve"><value>تُكتشف معالجات الرسوميات عند تفعيل المحادثة وتحميل نموذج.</value></data>
   <data name="AiGpuBackendGpu" xml:space="preserve"><value>GPU (Vulkan)</value></data>
   <data name="AiGpuBackendCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="AiGpuEffective" xml:space="preserve"><value>يستخدمها النموذج المحمّل</value></data>
@@ -3590,7 +3590,7 @@
   <data name="AiGpuVram" xml:space="preserve"><value>ذاكرة الرسوميات</value></data>
   <data name="AiGpuVramValue" xml:space="preserve"><value>{0} مستخدمة · {1} حرة من {2}</value></data>
   <data name="AiGpuVramEstimate" xml:space="preserve"><value>≈ {0} مطلوبة · {1} حرة</value></data>
-  <data name="AiGpuThreads" xml:space="preserve"><value>خيوط CPU</value></data>
+  <data name="AiGpuThreads" xml:space="preserve"><value>مؤشرات ترابط CPU</value></data>
   <data name="AiGpuSelfTest" xml:space="preserve"><value>الاختبار الذاتي</value></data>
   <data name="AiGpuSelfTestValue" xml:space="preserve"><value>GPU {0} · CPU {1} رمز/ث</value></data>
   <data name="AiGpuDevices" xml:space="preserve"><value>معالجات الرسوميات المكتشفة ({0})</value></data>
@@ -3677,9 +3677,9 @@
   <data name="RnVersionLinkTitle" xml:space="preserve"><value>ملاحظات هذا الإصدار</value></data>
   <data name="RnVersionLinkLabel" xml:space="preserve"><value>الإصدار {0}، فتح ملاحظات الإصدار</value></data>
   <data name="RnInstalledNotesLink" xml:space="preserve"><value>ملاحظات الإصدار المثبَّت</value></data>
-  <data name="AiGpuPlatformInfo" xml:space="preserve"><value>ما الأنظمة التي تدعم التسريع بكرت الشاشة؟</value></data>
-  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>يعمل التسريع بكرت الشاشة (Vulkan) على Windows و Linux في أجهزة x64 مع تعريف حديث لكرت الشاشة. على macOS وأجهزة ARM وصورة الحاوية تعمل النماذج على المعالج.</value></data>
-  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>التسريع بكرت الشاشة غير متاح على هذا النظام: تعمل النماذج على المعالج. وهو متاح على Windows و Linux في أجهزة x64.</value></data>
+  <data name="AiGpuPlatformInfo" xml:space="preserve"><value>ما الأنظمة التي تدعم تسريع GPU؟</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>يعمل تسريع GPU (Vulkan) على Windows وLinux في أجهزة x64 مع برنامج تشغيل رسوميات حديث. أما على macOS وأجهزة ARM وصورة الحاوية فتعمل النماذج على CPU.</value></data>
+  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>تسريع GPU غير متاح على هذا النظام: تعمل النماذج على CPU. وهو متاح على Windows وLinux في أجهزة x64.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>امسح الرمز بتطبيق PayPal على هاتفك</value></data>
   <data name="SupportMoreWaysTitle" xml:space="preserve"><value>طرق أخرى للدعم</value></data>
   <data name="SupportBuyMeACoffeeButton" xml:space="preserve"><value>اشترِ لي فنجان قهوة</value></data>
@@ -3689,9 +3689,9 @@
   <data name="AiStateGenerating" xml:space="preserve"><value>يجيب</value></data>
   <data name="AiStateLoading" xml:space="preserve"><value>جارٍ التحميل</value></data>
   <data name="AiStateReady" xml:space="preserve"><value>محمَّل</value></data>
-  <data name="AiStateUnloading" xml:space="preserve"><value>جارٍ الإزالة من الذاكرة</value></data>
+  <data name="AiStateUnloading" xml:space="preserve"><value>جارٍ إلغاء التحميل</value></data>
   <data name="AiStateFailed" xml:space="preserve"><value>فشل التحميل</value></data>
-  <data name="AiStateExternal" xml:space="preserve"><value>نقطة اتصال خارجية</value></data>
+  <data name="AiStateExternal" xml:space="preserve"><value>نقطة نهاية خارجية</value></data>
   <data name="AiStateNotLoaded" xml:space="preserve"><value>غير محمَّل</value></data>
   <data name="AiBusyChats" xml:space="preserve"><value>مشغول: {0, plural, zero {# محادثة} one {محادثة واحدة} two {محادثتان} few {# محادثات} many {# محادثةً} other {# محادثة}}</value></data>
   <data name="AiIdle" xml:space="preserve"><value>خامل</value></data>
@@ -3709,8 +3709,8 @@
   <data name="AiRtMemoryValue" xml:space="preserve"><value>{0} محجوزة من {1}</value></data>
   <data name="AiRtMemoryOf" xml:space="preserve"><value>ميزانية من ذاكرة حجمها {0}</value></data>
   <data name="AiRtEnergy" xml:space="preserve"><value>توفير الطاقة</value></data>
-  <data name="AiRtEnergyOff" xml:space="preserve"><value>متوقف: تبقى النماذج محمَّلة حتى تُزال</value></data>
-  <data name="AiRtEnergyOn" xml:space="preserve"><value>مفعَّل: تُزال النماذج الخاملة بعد {0} دقيقة</value></data>
+  <data name="AiRtEnergyOff" xml:space="preserve"><value>متوقف: تبقى النماذج محمَّلة حتى يُلغى تحميلها يدويًا</value></data>
+  <data name="AiRtEnergyOn" xml:space="preserve"><value>مفعَّل: يُلغى تحميل النماذج الخاملة بعد {0} دقيقة</value></data>
   <data name="AiRtScheduleActive" xml:space="preserve"><value>الجدول {0} نشط حتى {1}</value></data>
   <data name="AiRtScheduleNext" xml:space="preserve"><value>الجدول التالي: {0} في {1}</value></data>
   <data name="AiRtTimeZone" xml:space="preserve"><value>المنطقة الزمنية للخادم: {0} ({1})</value></data>
@@ -3720,8 +3720,8 @@
   <data name="AiRtGpu" xml:space="preserve"><value>GPU {0}</value></data>
   <data name="AiRtSystemHint" xml:space="preserve"><value>إجماليات هذا الجهاز: تعمل كل النماذج داخل عملية ContextIndex، لذلك لا يمكن نسبة استهلاك المعالج وGPU إلى نموذج واحد.</value></data>
   <data name="AiRtEmptyAuto" xml:space="preserve"><value>لا يوجد نموذج محمَّل. يُحمَّل النموذج تلقائيًا لأول سؤال يحتاج إليه.</value></data>
-  <data name="AiRtEmptyManual" xml:space="preserve"><value>لا يوجد نموذج محمَّل. التحميل التلقائي متوقف: حمِّل نموذجًا هنا أو في الفهرس.</value></data>
-  <data name="AiRtEjectPending" xml:space="preserve"><value>يُزال بعد انتهاء {0, plural, zero {# إجابة جارية} one {إجابة واحدة جارية} two {إجابتين جاريتين} few {# إجابات جارية} many {# إجابةً جاريةً} other {# إجابة جارية}}</value></data>
+  <data name="AiRtEmptyManual" xml:space="preserve"><value>لا يوجد نموذج محمَّل. التحميل التلقائي متوقف: حمِّل نموذجًا هنا أو في الكتالوج.</value></data>
+  <data name="AiRtEjectPending" xml:space="preserve"><value>يُلغى تحميله بعد انتهاء {0, plural, zero {# إجابة جارية} one {إجابة واحدة جارية} two {إجابتين جاريتين} few {# إجابات جارية} many {# إجابةً جاريةً} other {# إجابة جارية}}</value></data>
   <data name="AiRtReloadPending" xml:space="preserve"><value>إعادة التحميل معلّقة</value></data>
   <data name="AiRtReloadPendingHint" xml:space="preserve"><value>حُمِّل بإعدادات أخرى (السياق أو GPU أو المحادثات المتوازية) وسيُعاد تحميله عندما يصبح خاملًا ويُستخدم مجددًا.</value></data>
   <data name="AiRtChats" xml:space="preserve"><value>المحادثات</value></data>
@@ -3742,28 +3742,28 @@
   <data name="AiRtUnload" xml:space="preserve"><value>توفير الطاقة</value></data>
   <data name="AiRtEvents" xml:space="preserve"><value>الأحداث الأخيرة ({0})</value></data>
   <data name="AiRtNoEvents" xml:space="preserve"><value>لا توجد أحداث بعد.</value></data>
-  <data name="AiRtEjectWait" xml:space="preserve"><value>أزِله عند الانتهاء</value></data>
+  <data name="AiRtEjectWait" xml:space="preserve"><value>إلغاء التحميل عند الانتهاء</value></data>
   <data name="AiRtEjectWaitHint" xml:space="preserve"><value>ينتظر الإجابات الجارية؛ تنتظر الأسئلة الجديدة وتعيد تحميل النموذج إذا سمح التحميل التلقائي بذلك.</value></data>
-  <data name="AiRtEjectNow" xml:space="preserve"><value>أوقِف وأزِل</value></data>
-  <data name="AiRtEject" xml:space="preserve"><value>إزالة</value></data>
+  <data name="AiRtEjectNow" xml:space="preserve"><value>إيقاف وإلغاء التحميل</value></data>
+  <data name="AiRtEject" xml:space="preserve"><value>إلغاء التحميل</value></data>
   <data name="AiRtReload" xml:space="preserve"><value>إعادة التحميل</value></data>
   <data name="AiRtLoad" xml:space="preserve"><value>تحميل</value></data>
-  <data name="AiRtNeverUnload" xml:space="preserve"><value>لا يُزال تلقائيًا أبدًا</value></data>
-  <data name="AiRtUnloadIn" xml:space="preserve"><value>يُزال خلال {0} إن بقي خاملًا (بعد {1} دقيقة)</value></data>
-  <data name="AiRtUnloadAfterIdle" xml:space="preserve"><value>يُزال بعد {0} دقيقة من الخمول</value></data>
-  <data name="AiRtUnloadManual" xml:space="preserve"><value>فقط عند إزالته يدويًا</value></data>
+  <data name="AiRtNeverUnload" xml:space="preserve"><value>لا يُلغى تحميله تلقائيًا أبدًا</value></data>
+  <data name="AiRtUnloadIn" xml:space="preserve"><value>يُلغى تحميله خلال {0} إن بقي خاملًا (بعد {1} دقيقة)</value></data>
+  <data name="AiRtUnloadAfterIdle" xml:space="preserve"><value>يُلغى تحميله بعد {0} دقيقة من الخمول</value></data>
+  <data name="AiRtUnloadManual" xml:space="preserve"><value>فقط عند إلغاء تحميله يدويًا</value></data>
   <data name="AiRtUnloadSchedulesOnly" xml:space="preserve"><value>فقط بواسطة الجداول</value></data>
   <data name="AiRtSystemActor" xml:space="preserve"><value>ContextIndex</value></data>
   <data name="AiEvtLoaded" xml:space="preserve"><value>حمَّله {0}</value></data>
   <data name="AiEvtAutoLoaded" xml:space="preserve"><value>حُمِّل تلقائيًا لسؤال</value></data>
   <data name="AiEvtReloaded" xml:space="preserve"><value>أُعيد تحميله ({0})</value></data>
   <data name="AiEvtLoadFailed" xml:space="preserve"><value>فشل التحميل</value></data>
-  <data name="AiEvtEjectRequested" xml:space="preserve"><value>طلب {0} إزالته: بانتظار الإجابات الجارية</value></data>
-  <data name="AiEvtEjected" xml:space="preserve"><value>أزاله {0}</value></data>
-  <data name="AiEvtEjectedForced" xml:space="preserve"><value>أزاله {0}؛ وأُوقفت الإجابات الجارية</value></data>
-  <data name="AiEvtUnloadedIdle" xml:space="preserve"><value>أُزيل بعد {0} دقيقة دون استخدام (توفير الطاقة)</value></data>
-  <data name="AiEvtUnloadedSchedule" xml:space="preserve"><value>أُزيل بواسطة الجدول {0}</value></data>
-  <data name="AiEvtUnloadedForRoom" xml:space="preserve"><value>أُزيل لإفساح المجال لـ {0}</value></data>
+  <data name="AiEvtEjectRequested" xml:space="preserve"><value>طلب {0} إلغاء تحميله: بانتظار الإجابات الجارية</value></data>
+  <data name="AiEvtEjected" xml:space="preserve"><value>ألغى {0} تحميله</value></data>
+  <data name="AiEvtEjectedForced" xml:space="preserve"><value>ألغى {0} تحميله؛ وأُوقفت الإجابات الجارية</value></data>
+  <data name="AiEvtUnloadedIdle" xml:space="preserve"><value>أُلغي تحميله بعد {0} دقيقة دون استخدام (توفير الطاقة)</value></data>
+  <data name="AiEvtUnloadedSchedule" xml:space="preserve"><value>أُلغي تحميله وفق الجدول {0}</value></data>
+  <data name="AiEvtUnloadedForRoom" xml:space="preserve"><value>أُلغي تحميله لإفساح المجال لـ {0}</value></data>
   <data name="AiEvtRefused" xml:space="preserve"><value>تعذّرت الإجابة عن سؤال</value></data>
   <data name="AiRtSettings" xml:space="preserve"><value>تشغيل النماذج</value></data>
   <data name="AiRtSettingsHint" xml:space="preserve"><value>كم إجابة تعمل في الوقت نفسه وكم نموذجًا يبقى محمَّلًا. تحتاج كل محادثة متوازية في النموذج إلى ذاكرة تخزين مؤقت خاصة بها للمفاتيح والقيم بطول السياق: المزيد من المحادثات المتوازية يخدم عددًا أكبر من الأشخاص معًا لكنه يحتاج إلى ذاكرة أكبر.</value></data>
@@ -3775,26 +3775,26 @@
   <data name="AiRtMaxLoaded" xml:space="preserve"><value>أقصى عدد للنماذج المحمَّلة</value></data>
   <data name="AiRtBudget" xml:space="preserve"><value>ميزانية الذاكرة للنماذج</value></data>
   <data name="AiRtBudgetHint" xml:space="preserve"><value>{0} من {1}: تحجز النماذج المحمَّلة ذاكرتها المقدَّرة ضمنها.</value></data>
-  <data name="AiRtAutoLoad" xml:space="preserve"><value>حمِّل النماذج تلقائيًا عند الحاجة</value></data>
+  <data name="AiRtAutoLoad" xml:space="preserve"><value>تحميل النماذج تلقائيًا عند الحاجة</value></data>
   <data name="AiRtAutoLoadHint" xml:space="preserve"><value>يُحمَّل النموذج غير المحمَّل للسؤال الذي يحتاج إليه. عند الإيقاف: يُطلب من المستخدمين التواصل مع المسؤول.</value></data>
-  <data name="AiRtMakeRoom" xml:space="preserve"><value>أزِل النماذج الخاملة لإفساح المجال</value></data>
+  <data name="AiRtMakeRoom" xml:space="preserve"><value>إلغاء تحميل النماذج الخاملة لإفساح المجال</value></data>
   <data name="AiRtMakeRoomHint" xml:space="preserve"><value>عند الإيقاف: يُرفض النموذج الذي لا يتسع بجانب النماذج المحمّلة، وتبقى النماذج المحمّلة. فعّله عندما تتنقل بين نماذج أكثر مما تتسع له الذاكرة: عندها يُلغى تحميل النموذج الخامل الأقل استخدامًا مؤخرًا. لا يُلغى أبدًا تحميل نموذج يجيب أو لديه أسئلة منتظرة.</value></data>
   <data name="AiRtEnergySettings" xml:space="preserve"><value>توفير الطاقة</value></data>
-  <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>تُزال النماذج الخاملة لتحرير الذاكرة والطاقة؛ ولا يُزال أبدًا نموذج يجيب. تستخدم الجداول المنطقة الزمنية للخادم: {0}.</value></data>
-  <data name="AiRtEnergyEnable" xml:space="preserve"><value>أزِل النماذج الخاملة</value></data>
-  <data name="AiRtEnergyEnableHint" xml:space="preserve"><value>تسري مدة الخمول أدناه والجداول. تُزال النماذج ذات المدة الخاصة بعدها حتى عند إيقاف هذا الخيار.</value></data>
+  <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>يُلغى تحميل النماذج الخاملة لتحرير الذاكرة والطاقة؛ ولا يُلغى أبدًا تحميل نموذج يجيب. تستخدم الجداول المنطقة الزمنية للخادم: {0}.</value></data>
+  <data name="AiRtEnergyEnable" xml:space="preserve"><value>إلغاء تحميل النماذج الخاملة</value></data>
+  <data name="AiRtEnergyEnableHint" xml:space="preserve"><value>تسري مدة الخمول أدناه والجداول. يُلغى تحميل النماذج ذات المدة الخاصة بعد انقضائها حتى عند إيقاف هذا الخيار.</value></data>
   <data name="AiRtSchedules" xml:space="preserve"><value>الجداول</value></data>
-  <data name="AiRtNoSchedules" xml:space="preserve"><value>لا يوجد جدول. أضف جدولًا لإزالة النماذج الخاملة في أوقات معينة، مثلًا كل ليلة.</value></data>
+  <data name="AiRtNoSchedules" xml:space="preserve"><value>لا يوجد جدول. أضف جدولًا لإلغاء تحميل النماذج الخاملة في أوقات معينة، مثلًا كل ليلة.</value></data>
   <data name="AiRtFrom" xml:space="preserve"><value>من</value></data>
   <data name="AiRtTo" xml:space="preserve"><value>حتى</value></data>
   <data name="AiRtMinIdle" xml:space="preserve"><value>خامل على الأقل</value></data>
   <data name="AiRtDays" xml:space="preserve"><value>أيام الأسبوع</value></data>
   <data name="AiRtScheduleEnabled" xml:space="preserve"><value>نشط</value></data>
-  <data name="AiRtAddNightly" xml:space="preserve"><value>أضف الليالي 20:00–06:00</value></data>
-  <data name="AiRtAddWeekend" xml:space="preserve"><value>أضف عطلات نهاية الأسبوع</value></data>
+  <data name="AiRtAddNightly" xml:space="preserve"><value>إضافة الليالي 20:00–06:00</value></data>
+  <data name="AiRtAddWeekend" xml:space="preserve"><value>إضافة عطلات نهاية الأسبوع</value></data>
   <data name="AiRtNightly" xml:space="preserve"><value>كل ليلة</value></data>
   <data name="AiRtWeekend" xml:space="preserve"><value>عطلات نهاية الأسبوع</value></data>
-  <data name="AiRtScheduleSummary" xml:space="preserve"><value>{0}، {1}–{2}: تُزال النماذج الخاملة بعد {3} دقيقة.</value></data>
+  <data name="AiRtScheduleSummary" xml:space="preserve"><value>{0}، {1}–{2}: يُلغى تحميل النماذج الخاملة بعد {3} دقيقة.</value></data>
   <data name="AiRtScheduleIncomplete" xml:space="preserve"><value>اختر يومًا واحدًا على الأقل وأدخل الأوقات بصيغة HH:mm.</value></data>
   <data name="AiRtPerModel" xml:space="preserve"><value>لكل نموذج</value></data>
   <data name="AiRtPerModelHint" xml:space="preserve"><value>صف لكل نموذج مع ملخص لإعداداته الخاصة والذاكرة التي يحتاجها مع محادثاته المتوازية. «تعديل» يفتح إعدادات النموذج؛ القيم الفارغة تستخدم الإعدادات الافتراضية أعلاه.</value></data>
@@ -3807,12 +3807,12 @@
   <data name="AiRtOn" xml:space="preserve"><value>مفعَّل</value></data>
   <data name="AiRtOff" xml:space="preserve"><value>متوقف</value></data>
   <data name="AiRtModelIdle" xml:space="preserve"><value>مدة خمول خاصة</value></data>
-  <data name="AiRtNeverUnloadLabel" xml:space="preserve"><value>لا تُزِله أبدًا</value></data>
-  <data name="AiRtIgnoreSchedules" xml:space="preserve"><value>لا تُزِله الجداول</value></data>
+  <data name="AiRtNeverUnloadLabel" xml:space="preserve"><value>عدم إلغاء التحميل أبدًا</value></data>
+  <data name="AiRtIgnoreSchedules" xml:space="preserve"><value>لا يُلغى تحميله وفق الجداول</value></data>
   <data name="ChatIssueSwitch" xml:space="preserve"><value>النماذج التي يمكنك استخدامها الآن</value></data>
-  <data name="ChatIssueUse" xml:space="preserve"><value>استخدم {0}</value></data>
+  <data name="ChatIssueUse" xml:space="preserve"><value>استخدام {0}</value></data>
   <data name="ChatIssueNoAlternative" xml:space="preserve"><value>لا يتوفر نموذج آخر حاليًا. حاول لاحقًا.</value></data>
-  <data name="ChatIssueOpenModels" xml:space="preserve"><value>افتح نماذج الذكاء الاصطناعي المحلية</value></data>
+  <data name="ChatIssueOpenModels" xml:space="preserve"><value>فتح نماذج الذكاء الاصطناعي المحلية</value></data>
   <data name="ChatIssueNotLoadedTitle" xml:space="preserve"><value>هذا النموذج غير محمَّل</value></data>
   <data name="ChatIssueNoRoomTitle" xml:space="preserve"><value>الذاكرة لا تكفي لهذا النموذج</value></data>
   <data name="ChatIssueLoadFailedTitle" xml:space="preserve"><value>تعذّر تحميل النموذج</value></data>
@@ -3821,18 +3821,18 @@
   <data name="ChatIssueNoRoom" xml:space="preserve"><value>تشغل النماذج المحمَّلة الذاكرة المخصصة للنماذج. انتقل إلى نموذج محمَّل أو حاول مجددًا عندما يتوفر أحدها.</value></data>
   <data name="ChatIssueLoadFailedAdmin" xml:space="preserve"><value>السبب معروض أعلاه وفي أحداث النموذج ضمن نماذج الذكاء الاصطناعي المحلية. انتقل إلى نموذج آخر للمتابعة.</value></data>
   <data name="ChatIssueLoadFailed" xml:space="preserve"><value>السبب معروض أعلاه. انتقل إلى نموذج آخر للمتابعة أو تواصل مع المسؤول.</value></data>
-  <data name="AiRtEjectAll" xml:space="preserve"><value>أزِل الكل</value></data>
-  <data name="AiRtEjectNowTitle" xml:space="preserve"><value>إيقاف الإجابات الجارية؟</value></data>
-  <data name="AiRtEjectNowMessage" xml:space="preserve"><value>{0} يجيب الآن. ستتوقف إجاباته الجارية فورًا مع رسالة تفيد بأن المسؤول أزال النموذج.</value></data>
-  <data name="AiRtEjected" xml:space="preserve"><value>أُزيل {0}.</value></data>
-  <data name="AiRtEjectWaiting" xml:space="preserve"><value>سيُزال {0} عند انتهاء {1, plural, zero {إجاباته الجارية وعددها #} one {إجابته الجارية الوحيدة} two {إجابتيه الجاريتين} few {إجاباته الجارية وعددها #} many {إجاباته الجارية وعددها #} other {إجاباته الجارية وعددها #}}.</value></data>
+  <data name="AiRtEjectAll" xml:space="preserve"><value>إلغاء تحميل الكل</value></data>
+  <data name="AiRtEjectNowTitle" xml:space="preserve"><value>هل تريد إيقاف الإجابات الجارية؟</value></data>
+  <data name="AiRtEjectNowMessage" xml:space="preserve"><value>{0} يجيب الآن. ستتوقف إجاباته الجارية فورًا مع رسالة تفيد بأن المسؤول ألغى تحميل النموذج.</value></data>
+  <data name="AiRtEjected" xml:space="preserve"><value>أُلغي تحميل {0}.</value></data>
+  <data name="AiRtEjectWaiting" xml:space="preserve"><value>سيُلغى تحميل {0} عند انتهاء {1, plural, zero {إجاباته الجارية وعددها #} one {إجابته الجارية الوحيدة} two {إجابتيه الجاريتين} few {إجاباته الجارية وعددها #} many {إجاباته الجارية وعددها #} other {إجاباته الجارية وعددها #}}.</value></data>
   <data name="AiRtReloaded" xml:space="preserve"><value>أُعيد تحميل {0}.</value></data>
   <data name="ChatPhaseLoadingModel" xml:space="preserve"><value>جارٍ تحميل النموذج …</value></data>
   <data name="Svc_ChatModelNotLoaded" xml:space="preserve"><value>النموذج '{0}' غير محمَّل والتحميل التلقائي متوقف. يُرجى التواصل مع المسؤول.</value></data>
   <data name="Svc_ChatModelNoRoom" xml:space="preserve"><value>الذاكرة لا تكفي لتحميل النموذج '{0}': يحتاج إلى نحو {1}، لكن المتاح من ميزانية الذاكرة للنماذج {2} فقط. اختر نموذجًا آخر أو حاول لاحقًا.</value></data>
   <data name="Svc_ChatModelTooManyLoaded" xml:space="preserve"><value>لا يمكن تحميل النموذج '{0}' الآن: هناك {1} نماذج محمَّلة (الحد الأقصى) ولا يوجد بينها نموذج خامل. اختر نموذجًا آخر أو حاول لاحقًا.</value></data>
   <data name="Svc_ChatModelLoadFailed" xml:space="preserve"><value>تعذّر تحميل النموذج '{0}': {1}</value></data>
-  <data name="Svc_ChatModelEjected" xml:space="preserve"><value>أزال المسؤول النموذج '{0}' أثناء هذه الإجابة.</value></data>
+  <data name="Svc_ChatModelEjected" xml:space="preserve"><value>ألغى المسؤول تحميل النموذج '{0}' أثناء هذه الإجابة.</value></data>
   <data name="Svc_ChatModelNotLoadedNow" xml:space="preserve"><value>النموذج '{0}' غير محمَّل.</value></data>
   <data name="Svc_ChatScheduleInvalid" xml:space="preserve"><value>يحتاج الجدول إلى اسم من 1 إلى 60 حرفًا، ويوم واحد على الأقل، وأوقات بصيغة HH:mm، ومدة خمول دنيا من 0 إلى 1440 دقيقة.</value></data>
   <data name="Svc_ChatParallelTooMuchMemory" xml:space="preserve"><value>يحتاج النموذج '{0}' إلى نحو {1} مع {2} محادثة متوازية بسياق طوله {3} رمز، لكن ميزانية الذاكرة للنماذج {4}. قلّل محادثاته المتوازية أو طول السياق.</value></data>
@@ -3844,7 +3844,7 @@
   <data name="NtfLoadFailed" xml:space="preserve"><value>تعذّر تحميل إعدادات الإشعارات.</value></data>
   <data name="NtfDisabledHint" xml:space="preserve"><value>الإشعارات متوقفة: لا تُسلَّم الأحداث عبر أي قناة باستثناء التنبيهات في جرس الإشعارات.</value></data>
   <data name="NtfQueued" xml:space="preserve"><value>{0} في قائمة الانتظار</value></data>
-  <data name="NtfFailed24h" xml:space="preserve"><value>{0} فشل خلال 24 h</value></data>
+  <data name="NtfFailed24h" xml:space="preserve"><value>{0} فشل خلال 24 ساعة</value></data>
   <data name="NtfTabChannels" xml:space="preserve"><value>القنوات</value></data>
   <data name="NtfTabTypes" xml:space="preserve"><value>أنواع الأحداث</value></data>
   <data name="NtfTabLog" xml:space="preserve"><value>سجل التسليم</value></data>
@@ -3863,7 +3863,7 @@
   <data name="NtfSmtpSecurityHint" xml:space="preserve"><value>STARTTLS: عادةً المنفذ 587. TLS (ضمني): عادةً المنفذ 465.</value></data>
   <data name="NtfSmtpStartTls" xml:space="preserve"><value>STARTTLS (إلزامي)</value></data>
   <data name="NtfSmtpTls" xml:space="preserve"><value>TLS (ضمني، SMTPS)</value></data>
-  <data name="NtfSmtpNone" xml:space="preserve"><value>بلا (غير مشفّر)</value></data>
+  <data name="NtfSmtpNone" xml:space="preserve"><value>بلا تشفير</value></data>
   <data name="NtfSmtpNoneWarning" xml:space="preserve"><value>بدون تشفير تنتقل كلمة المرور والرسائل نصًا واضحًا. استخدم هذا الخيار فقط لمُرحِّل على الجهاز نفسه أو على شبكة موثوقة.</value></data>
   <data name="NtfSmtpUser" xml:space="preserve"><value>اسم المستخدم</value></data>
   <data name="NtfSmtpPassword" xml:space="preserve"><value>كلمة المرور</value></data>
@@ -3924,7 +3924,7 @@
   <data name="NtfSecretHeaderName" xml:space="preserve"><value>اسم الترويسة السرية</value></data>
   <data name="NtfSecretHeaderValue" xml:space="preserve"><value>قيمة الترويسة السرية</value></data>
   <data name="NtfSigningKey" xml:space="preserve"><value>مفتاح التوقيع (HMAC-SHA256)</value></data>
-  <data name="NtfSigningKeyHint" xml:space="preserve"><value>يضيف X-ContextIndex-Signature: sha256=… على "timestamp.body" و X-ContextIndex-Timestamp.</value></data>
+  <data name="NtfSigningKeyHint" xml:space="preserve"><value>يضيف X-ContextIndex-Signature: sha256=… على "timestamp.body" وX-ContextIndex-Timestamp.</value></data>
   <data name="NtfMessageLanguage" xml:space="preserve"><value>لغة الرسائل</value></data>
   <data name="NtfMessageLanguageHint" xml:space="preserve"><value>يضبطها أيضًا منتقي اللغة في الشريط العلوي.</value></data>
   <data name="NtfRemoveWebhookSecrets" xml:space="preserve"><value>إزالة قيمة الترويسة ومفتاح التوقيع المحفوظين</value></data>
@@ -3939,7 +3939,7 @@
   <data name="NtfRateLimit" xml:space="preserve"><value>الرسائل لكل مستلم في الساعة</value></data>
   <data name="NtfRateLimitHint" xml:space="preserve"><value>تُحجب الرسائل الإضافية وتُسجَّل؛ أما الأحداث الحرجة فتُرسل دائمًا.</value></data>
   <data name="NtfMaxAttempts" xml:space="preserve"><value>المحاولات</value></data>
-  <data name="NtfMaxAttemptsHint" xml:space="preserve"><value>تُعاد محاولة حالات الفشل المؤقتة بعد 30 s، ثم 1 و2 و4 … دقائق (ساعة واحدة على الأكثر).</value></data>
+  <data name="NtfMaxAttemptsHint" xml:space="preserve"><value>تُعاد محاولة حالات الفشل المؤقتة بعد 30 ث، ثم 1 و2 و4 … دقائق (ساعة واحدة على الأكثر).</value></data>
   <data name="NtfRetention" xml:space="preserve"><value>الاحتفاظ بسجل التسليم</value></data>
   <data name="NtfSaved" xml:space="preserve"><value>تم حفظ إعدادات الإشعارات.</value></data>
   <data name="NtfChannelPolicies" xml:space="preserve"><value>قواعد القنوات</value></data>
@@ -3984,7 +3984,7 @@
   <data name="NtfDisconnect" xml:space="preserve"><value>فصل</value></data>
   <data name="NtfTelegramStep1" xml:space="preserve"><value>افتح البوت</value></data>
   <data name="NtfTelegramStep2" xml:space="preserve"><value>أرسل إليه هذه الرسالة:</value></data>
-  <data name="NtfTelegramStep3" xml:space="preserve"><value>عُد إلى هنا واختر "تحقق".</value></data>
+  <data name="NtfTelegramStep3" xml:space="preserve"><value>عُد إلى هنا واختر «تحقق».</value></data>
   <data name="NtfTelegramCodeExpires" xml:space="preserve"><value>الرمز صالح حتى {0}.</value></data>
   <data name="NtfOpenTelegram" xml:space="preserve"><value>فتح Telegram</value></data>
   <data name="NtfTelegramCheck" xml:space="preserve"><value>تحقق</value></data>
@@ -4013,7 +4013,7 @@
   <data name="NtfTimeZoneServerDefault" xml:space="preserve"><value>لم تُحفظ منطقة زمنية بعد: تُحسب ساعات الهدوء وفق المنطقة الزمنية للخادم، {0}.</value></data>
   <data name="NtfPersonalItem" xml:space="preserve"><value>لك</value></data>
   <data name="NtfOpenLink" xml:space="preserve"><value>فتح</value></data>
-  <data name="NtfRateLimitedWarning" xml:space="preserve"><value>الطلبات المرفوضة بسبب حدود المعدل (15 min)</value></data>
+  <data name="NtfRateLimitedWarning" xml:space="preserve"><value>الطلبات المرفوضة بسبب حدود المعدل (15 دقيقة)</value></data>
   <data name="NtfRateLimitedWarningHint" xml:space="preserve"><value>عدد طلبات API وMCP المرفوضة بسبب حدود المعدل الذي يُطلق تنبيهًا (0 = إيقاف).</value></data>
   <data name="NtfOpenInApp" xml:space="preserve"><value>فتح في ContextIndex</value></data>
   <data name="NtfEmailFooter" xml:space="preserve"><value>تتلقى هذه الرسالة بسبب إعدادات الإشعارات الخاصة بك في ContextIndex.</value></data>
@@ -4059,7 +4059,7 @@
   <data name="NtfBody_storage_change_failed" xml:space="preserve"><value>يبقى المشروع على قاعدة بياناته السابقة. راجع إعدادات التخزين الخاصة بالمشروع.</value></data>
   <data name="NtfType_storage_large_sqlite" xml:space="preserve"><value>مشروع SQLite كبير</value></data>
   <data name="NtfTitle_storage_large_sqlite" xml:space="preserve"><value>المشروع {0} كبير بالنسبة إلى SQLite</value></data>
-  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1, plural, zero {# مقطع} one {مقطع واحد} two {مقطعان} few {# مقاطع} many {# مقطعًا} other {# مقطع}}. يحتفظ PostgreSQL مع pgvector بالمتجهات في قاعدة البيانات مع فهرس؛ استخدم "تغيير قاعدة البيانات" في صفحة المشروع لنقله.</value></data>
+  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1, plural, zero {# مقطع} one {مقطع واحد} two {مقطعان} few {# مقاطع} many {# مقطعًا} other {# مقطع}}. يحتفظ PostgreSQL مع pgvector بالمتجهات في قاعدة البيانات مع فهرس؛ استخدم «تغيير قاعدة البيانات» في صفحة المشروع لنقله.</value></data>
   <data name="NtfType_indexing_failed" xml:space="preserve"><value>فشلت الفهرسة</value></data>
   <data name="NtfTitle_indexing_failed" xml:space="preserve"><value>فشلت فهرسة {0}</value></data>
   <data name="NtfBody_indexing_failed" xml:space="preserve"><value>فشل تشغيل الفهرسة الأخير. افتح سجل التشغيل للاطلاع على التفاصيل.</value></data>
@@ -4068,7 +4068,7 @@
   <data name="NtfBody_indexing_file_errors" xml:space="preserve"><value>اكتمل تشغيل الفهرسة الأخير مع {1, plural, zero {# ملف فاشل؛ وستُعاد محاولتها} one {ملف واحد فاشل؛ وستُعاد محاولته} two {ملفين فاشلين؛ وستُعاد محاولتهما} few {# ملفات فاشلة؛ وستُعاد محاولتها} many {# ملفًا فاشلًا؛ وستُعاد محاولتها} other {# ملف فاشل؛ وستُعاد محاولتها}} في التشغيل التالي.</value></data>
   <data name="NtfType_index_stale" xml:space="preserve"><value>فهرس قديم</value></data>
   <data name="NtfTitle_index_stale" xml:space="preserve"><value>فهرس {0} قديم</value></data>
-  <data name="NtfBody_index_stale" xml:space="preserve"><value>آخر تشغيل فهرسة ناجح أقدم من الحد المُهيّأ (العمر: {1} h).</value></data>
+  <data name="NtfBody_index_stale" xml:space="preserve"><value>آخر تشغيل فهرسة ناجح أقدم من الحد المُهيّأ (العمر: {1} ساعة).</value></data>
   <data name="NtfType_resource_cpu" xml:space="preserve"><value>استخدام مرتفع لـ CPU</value></data>
   <data name="NtfTitle_resource_cpu" xml:space="preserve"><value>استخدام مرتفع لـ CPU</value></data>
   <data name="NtfBody_resource_cpu" xml:space="preserve"><value>بلغ متوسط استخدام CPU للمضيف {0}% على مدى 5 دقائق (العتبة {1}%). عملية ContextIndex: {2}%.</value></data>
@@ -4148,8 +4148,8 @@
   <data name="Svc_NtfTelegramChatIdInvalid" xml:space="preserve"><value>معرّف محادثة Telegram هو رقم (تبدأ المجموعات والقنوات بـ -) أو اسم قناة عامة بصيغة @name.</value></data>
   <data name="Svc_NtfTelegramNotConnected" xml:space="preserve"><value>لم يتم ربط Telegram بعد.</value></data>
   <data name="Svc_NtfTelegramCodeNotFound" xml:space="preserve"><value>لم يُعثر على الرمز بعد ضمن الرسائل الأخيرة للبوت. أرسله إلى البوت وتحقق مرة أخرى.</value></data>
-  <data name="Svc_NtfUnknownChannel" xml:space="preserve"><value>قناة غير معروفة "{0}".</value></data>
-  <data name="Svc_NtfUnknownType" xml:space="preserve"><value>نوع حدث غير معروف "{0}".</value></data>
+  <data name="Svc_NtfUnknownChannel" xml:space="preserve"><value>قناة غير معروفة '{0}'.</value></data>
+  <data name="Svc_NtfUnknownType" xml:space="preserve"><value>نوع حدث غير معروف '{0}'.</value></data>
   <data name="Svc_NtfSeverityInvalid" xml:space="preserve"><value>يجب أن تكون الخطورة info أو warning أو critical.</value></data>
   <data name="Svc_NtfSecretTooLong" xml:space="preserve"><value>الأسرار محدودة بـ 512 حرفًا.</value></data>
   <data name="Svc_NtfSettingsRequired" xml:space="preserve"><value>الإعدادات مفقودة.</value></data>
@@ -4163,13 +4163,13 @@
   <data name="Svc_NtfPersonalWebhooksDisabled" xml:space="preserve"><value>لا يسمح المسؤول بـ Webhooks الشخصية.</value></data>
   <data name="Svc_NtfHeaderNameInvalid" xml:space="preserve"><value>يمكن أن يحتوي اسم الترويسة على أحرف وأرقام و'-' فقط، ويجب ألا يكون ترويسة قياسية.</value></data>
   <data name="Svc_NtfHeaderValueInvalid" xml:space="preserve"><value>يجب ألا تحتوي قيمة الترويسة على فواصل أسطر أو أحرف تحكم.</value></data>
-  <data name="Svc_NtfLanguageInvalid" xml:space="preserve"><value>لغة غير معروفة "{0}".</value></data>
+  <data name="Svc_NtfLanguageInvalid" xml:space="preserve"><value>لغة غير معروفة '{0}'.</value></data>
   <data name="Svc_NtfChannelNotConfigured" xml:space="preserve"><value>لم يُعدّ أحد المسؤولين القناة {0}.</value></data>
-  <data name="Svc_NtfChannelNotAllowed" xml:space="preserve"><value>القناة "{0}" غير متاحة لك.</value></data>
-  <data name="Svc_NtfTypeNotAllowed" xml:space="preserve"><value>لا يمكنك تلقي إشعارات من النوع "{0}".</value></data>
-  <data name="Svc_NtfMandatory" xml:space="preserve"><value>فرض أحد المسؤولين إشعارات من النوع "{0}" على هذه القناة.</value></data>
+  <data name="Svc_NtfChannelNotAllowed" xml:space="preserve"><value>القناة '{0}' غير متاحة لك.</value></data>
+  <data name="Svc_NtfTypeNotAllowed" xml:space="preserve"><value>لا يمكنك تلقي إشعارات من النوع '{0}'.</value></data>
+  <data name="Svc_NtfMandatory" xml:space="preserve"><value>فرض أحد المسؤولين إشعارات من النوع '{0}' على هذه القناة.</value></data>
   <data name="Svc_NtfQuietHoursInvalid" xml:space="preserve"><value>تتطلب ساعات الهدوء وقت بدء ووقت انتهاء بين 00:00 و23:59.</value></data>
-  <data name="Svc_NtfTimeZoneInvalid" xml:space="preserve"><value>منطقة زمنية غير معروفة "{0}".</value></data>
+  <data name="Svc_NtfTimeZoneInvalid" xml:space="preserve"><value>منطقة زمنية غير معروفة '{0}'.</value></data>
   <data name="Svc_NtfNoEmailAddress" xml:space="preserve"><value>لا يحتوي ملفك الشخصي على عنوان بريد إلكتروني؛ اطلب من أحد المسؤولين إضافته.</value></data>
   <data name="Svc_NtfTestFailed" xml:space="preserve"><value>تعذّر إرسال رسالة الاختبار: {0}</value></data>
   <data name="Svc_NtfDeliveryNotFound" xml:space="preserve"><value>لم يُعثر على عملية التسليم.</value></data>
@@ -4232,9 +4232,9 @@
   <data name="TreeSitterFallbackOff" xml:space="preserve"><value>أُوقف Tree-sitter</value></data>
   <data name="TreeSitterFallbackUnavailable" xml:space="preserve"><value>لم يُحمَّل Tree-sitter</value></data>
   <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
-  <data name="AiRtEnergyOffHint" xml:space="preserve"><value>يُزيل توفير الطاقة من الذاكرة النماذجَ التي لم يستخدمها أحد منذ مدة لتوفير الذاكرة والطاقة؛ وتُحمَّل مجددًا تلقائيًا عند الحاجة.</value></data>
+  <data name="AiRtEnergyOffHint" xml:space="preserve"><value>يُلغي توفير الطاقة تحميل النماذج التي لم يستخدمها أحد منذ مدة لتحرير الذاكرة والطاقة؛ وتُحمَّل مجددًا تلقائيًا عند الحاجة.</value></data>
   <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>إعدادات توفير الطاقة</value></data>
-  <data name="AiRtEnergyOnRule" xml:space="preserve"><value>مُفعَّل: تُزال النماذج غير المستخدمة بعد {0} دقيقة{1}</value></data>
+  <data name="AiRtEnergyOnRule" xml:space="preserve"><value>مُفعَّل: يُلغى تحميل النماذج الخاملة بعد {0} دقيقة{1}</value></data>
   <data name="AiRtEnergyEditLabel" xml:space="preserve"><value>تعديل إعدادات توفير الطاقة</value></data>
   <data name="AiRtOneSlotHint" xml:space="preserve"><value>محادثة واحدة فقط في الوقت نفسه: تنتظر الطلبات الأخرى منك أو من مستخدمين آخرين في قائمة الانتظار.</value></data>
   <data name="AiRtIncreaseParallel" xml:space="preserve"><value>زيادة المحادثات المتوازية</value></data>
@@ -4242,17 +4242,17 @@
   <data name="AiRtEnergyRuleLabel" xml:space="preserve"><value>توفير الطاقة لهذا النموذج</value></data>
   <data name="AiRtEnergyModelEdit" xml:space="preserve"><value>التغيير لهذا النموذج</value></data>
   <data name="AiRtEnergyModelEditLabel" xml:space="preserve"><value>تغيير توفير الطاقة للنموذج {0}</value></data>
-  <data name="AiRtRuleNever" xml:space="preserve"><value>لا يُزال أبدًا (إعداد خاص)</value></data>
-  <data name="AiRtRuleOwn" xml:space="preserve"><value>مهلة خاصة: يُزال بعد {0} دقيقة دون استخدام</value></data>
-  <data name="AiRtRuleInherits" xml:space="preserve"><value>يتبع الإعداد الافتراضي: يُزال بعد {0} دقيقة دون استخدام</value></data>
-  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>يتبع الإعداد الافتراضي: يُزال بعد {0} دقيقة دون استخدام وضمن الجداول الزمنية</value></data>
+  <data name="AiRtRuleNever" xml:space="preserve"><value>لا يُلغى تحميله أبدًا (إعداد خاص)</value></data>
+  <data name="AiRtRuleOwn" xml:space="preserve"><value>مهلة خاصة: يُلغى تحميله بعد {0} دقيقة دون استخدام</value></data>
+  <data name="AiRtRuleInherits" xml:space="preserve"><value>يتبع الإعداد الافتراضي: يُلغى تحميله بعد {0} دقيقة دون استخدام</value></data>
+  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>يتبع الإعداد الافتراضي: يُلغى تحميله بعد {0} دقيقة دون استخدام وضمن الجداول الزمنية</value></data>
   <data name="AiRtRuleInheritsOff" xml:space="preserve"><value>يتبع الإعداد الافتراضي: توفير الطاقة متوقف ويبقى النموذج محمَّلًا</value></data>
   <data name="ChatPhaseQueuedSlot" xml:space="preserve"><value>بانتظار مكان محادثة شاغر على {0} (الترتيب {1})</value></data>
   <data name="ChatQueueOneAtATime" xml:space="preserve"><value>يجيب هذا النموذج عن محادثة واحدة في كل مرة.</value></data>
   <data name="ChatQueueIncrease" xml:space="preserve"><value>زيادة المحادثات المتوازية</value></data>
   <data name="ChatQueueAskAdmin" xml:space="preserve"><value>اطلب من المسؤول السماح بمزيد من المحادثات المتوازية.</value></data>
-  <data name="ChatPhaseLoadingEnergyIdle" xml:space="preserve"><value>جارٍ تحميل النموذج … أُزيل لتوفير الطاقة بعد {0} دقيقة دون استخدام</value></data>
-  <data name="ChatPhaseLoadingEnergySchedule" xml:space="preserve"><value>جارٍ تحميل النموذج … أُزيل لتوفير الطاقة ({0})</value></data>
+  <data name="ChatPhaseLoadingEnergyIdle" xml:space="preserve"><value>جارٍ تحميل النموذج … أُلغي تحميله لتوفير الطاقة بعد {0} دقيقة دون استخدام</value></data>
+  <data name="ChatPhaseLoadingEnergySchedule" xml:space="preserve"><value>جارٍ تحميل النموذج … أُلغي تحميله لتوفير الطاقة ({0})</value></data>
   <data name="ChatOriginReleaseNotes" xml:space="preserve"><value>ملاحظات الإصدار</value></data>
   <data name="ChatOriginReleaseNotesHint" xml:space="preserve"><value>ملاحظات الإصدار لنسخة ContextIndex المثبَّتة</value></data>
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>تم البحث في ملاحظات الإصدار</value></data>
@@ -4267,7 +4267,7 @@
   <data name="ModelPickerUnloading" xml:space="preserve"><value>جارٍ إلغاء التحميل…</value></data>
   <data name="ModelPickerFailed" xml:space="preserve"><value>فشل: {0}</value></data>
   <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>فشل التحميل</value></data>
-  <data name="ModelPickerEndpoint" xml:space="preserve"><value>يعمل على نقطة اتصال خارجية ({0})</value></data>
+  <data name="ModelPickerEndpoint" xml:space="preserve"><value>يعمل على نقطة نهاية خارجية ({0})</value></data>
   <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>غير محمَّل — يُحمَّل تلقائيًا عند الإرسال</value></data>
   <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>غير محمَّل — التحميل التلقائي متوقف</value></data>
   <data name="ModelPickerAbout" xml:space="preserve"><value>نحو {0}</value></data>
@@ -4283,16 +4283,16 @@
   <data name="ModelPickerFull" xml:space="preserve"><value>كل المحادثات الـ{0} مشغولة — ستنتظر (الترتيب {1})</value></data>
   <data name="ModelPickerFullQueue" xml:space="preserve"><value>كل المحادثات الـ{0} مشغولة — ستنتظر ({1} في قائمة الانتظار، الترتيب {2})</value></data>
   <data name="ModelPickerServerFull" xml:space="preserve"><value>بلغ الخادم حدَّه من الإجابات المتزامنة ({0}) — ستنتظر</value></data>
-  <data name="ModelPickerLastFree" xml:space="preserve"><value>محادثة واحدة حرة من {0} — الأخيرة، تبدأ الإجابات فورًا</value></data>
+  <data name="ModelPickerLastFree" xml:space="preserve"><value>محادثة واحدة متاحة من {0} — الأخيرة، تبدأ الإجابات فورًا</value></data>
   <data name="ModelPickerSingleFree" xml:space="preserve"><value>متاح — تبدأ الإجابات فورًا (محادثة واحدة في كل مرة)</value></data>
-  <data name="ModelPickerFree" xml:space="preserve"><value>{0} من {1} محادثات حرة — تبدأ الإجابات فورًا</value></data>
+  <data name="ModelPickerFree" xml:space="preserve"><value>{0} من {1} محادثات متاحة — تبدأ الإجابات فورًا</value></data>
   <data name="ModelPickerThinksAlways" xml:space="preserve"><value>يفكّر دائمًا</value></data>
   <data name="ModelPickerTools" xml:space="preserve"><value>يمكنه استخدام بيانات المشروع</value></data>
   <data name="ModelPickerUnavailable" xml:space="preserve"><value>غير متاح</value></data>
   <data name="ModelPickerFreeNow" xml:space="preserve"><value>متاح الآن: {0}</value></data>
   <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>هذا النموذج يجيب فورًا — انتقل إليه</value></data>
-  <data name="ModelIconThinkOn" xml:space="preserve"><value>يفكّر خطوة بخطوة — التفكير مفعّل</value></data>
-  <data name="ModelIconThinkOff" xml:space="preserve"><value>يمكنه التفكير خطوة بخطوة — التفكير متوقف</value></data>
+  <data name="ModelIconThinkOn" xml:space="preserve"><value>يفكّر خطوة بخطوة — «فكّر» مفعّل</value></data>
+  <data name="ModelIconThinkOff" xml:space="preserve"><value>يمكنه التفكير خطوة بخطوة — «فكّر» متوقف</value></data>
   <data name="ModelIconNoThink" xml:space="preserve"><value>لا يفكّر خطوة بخطوة</value></data>
   <!-- GPU placement: per-model device pinning, placement plugins, instances -->
   <data name="AiPlDevice" xml:space="preserve"><value>الجهاز</value></data>
@@ -4309,9 +4309,9 @@
   <data name="AiPlStrategyAutomatic" xml:space="preserve"><value>تلقائي (مدمج)</value></data>
   <data name="AiPlStrategyOption" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="AiPlStrategyMissingOption" xml:space="preserve"><value>{0} (غير متاح)</value></data>
-  <data name="AiPlStrategyMissingHint" xml:space="preserve"><value>التوزيع {0} غير متاح (الإضافة مفقودة أو معطّلة): يُستخدم التوزيع التلقائي.</value></data>
-  <data name="AiPlStrategyUnlicensedHint" xml:space="preserve"><value>تُبلغ الإضافة أن ترخيصها {0}: يُستخدم التوزيع التلقائي حتى يصبح صالحًا.</value></data>
-  <data name="AiPlStrategyHint" xml:space="preserve"><value>يمكن لإضافات التوزيع تقسيم النموذج على عدة GPU أو تشغيل نسخ متماثلة.</value></data>
+  <data name="AiPlStrategyMissingHint" xml:space="preserve"><value>التوزيع {0} غير متاح (المكوّن الإضافي مفقود أو معطّل): يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiPlStrategyUnlicensedHint" xml:space="preserve"><value>يُبلغ المكوّن الإضافي أن ترخيصه {0}: يُستخدم التوزيع التلقائي حتى يصبح صالحًا.</value></data>
+  <data name="AiPlStrategyHint" xml:space="preserve"><value>يمكن لمكوّنات التوزيع الإضافية تقسيم النموذج على عدة GPU أو تشغيل نسخ متماثلة.</value></data>
   <data name="AiPlPinnedHint" xml:space="preserve"><value>لهذا النموذج إعداد جهاز خاص به.</value></data>
   <data name="AiPlPinnedCpu" xml:space="preserve"><value>مثبّت: CPU</value></data>
   <data name="AiPlPinnedGpu" xml:space="preserve"><value>مثبّت: {0}</value></data>
@@ -4324,17 +4324,17 @@
   <data name="AiPlInstanceChats" xml:space="preserve"><value>{0} من {1} محادثات</value></data>
   <data name="AiPlInstanceShare" xml:space="preserve"><value>{0} % من الأسئلة</value></data>
   <data name="AiPlInstanceSpeed" xml:space="preserve"><value>{0} رمز/ث</value></data>
-  <data name="AiPlFallback_unavailable" xml:space="preserve"><value>الإضافة {0} غير متاحة: يُستخدم التوزيع التلقائي.</value></data>
-  <data name="AiPlFallback_unlicensed" xml:space="preserve"><value>الإضافة {0} غير مرخّصة: يُستخدم التوزيع التلقائي.</value></data>
-  <data name="AiPlFallback_failed" xml:space="preserve"><value>فشلت الإضافة {0}: يُستخدم التوزيع التلقائي.</value></data>
-  <data name="AiPlFallback_timed_out" xml:space="preserve"><value>لم تستجب الإضافة {0} في الوقت المحدد: يُستخدم التوزيع التلقائي.</value></data>
-  <data name="AiPlFallback_invalid" xml:space="preserve"><value>أعادت الإضافة {0} توزيعًا غير صالح: يُستخدم التوزيع التلقائي.</value></data>
-  <data name="AiPlFallback_load_failed" xml:space="preserve"><value>تعذّر تحميل توزيع الإضافة {0}: يُستخدم التوزيع التلقائي.</value></data>
-  <data name="AiEvtPlacementFallback" xml:space="preserve"><value>لم تُستخدم إضافة التوزيع: توزيع تلقائي</value></data>
+  <data name="AiPlFallback_unavailable" xml:space="preserve"><value>المكوّن الإضافي {0} غير متاح: يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiPlFallback_unlicensed" xml:space="preserve"><value>المكوّن الإضافي {0} غير مرخّص: يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiPlFallback_failed" xml:space="preserve"><value>فشل المكوّن الإضافي {0}: يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiPlFallback_timed_out" xml:space="preserve"><value>لم يستجب المكوّن الإضافي {0} في الوقت المحدد: يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiPlFallback_invalid" xml:space="preserve"><value>أعاد المكوّن الإضافي {0} توزيعًا غير صالح: يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiPlFallback_load_failed" xml:space="preserve"><value>تعذّر تحميل توزيع المكوّن الإضافي {0}: يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiEvtPlacementFallback" xml:space="preserve"><value>لم يُستخدم مكوّن التوزيع الإضافي: توزيع تلقائي</value></data>
   <data name="AiEvtDevicePinFallback" xml:space="preserve"><value>لم يُستخدم الجهاز المثبّت: توزيع تلقائي</value></data>
   <data name="AiGpuReason_pinned_cpu" xml:space="preserve"><value>مثبّت على CPU في إعدادات النموذج.</value></data>
   <data name="Svc_ChatDevicePinInvalid" xml:space="preserve"><value>اختر تلقائي أو CPU فقط أو GPU مكتشفة.</value></data>
-  <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>استراتيجية توزيع غير معروفة: اختر تلقائي أو استراتيجية من إضافة model-placement نشطة.</value></data>
+  <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>استراتيجية توزيع غير معروفة: اختر تلقائي أو استراتيجية من مكوّن إضافي نشط لتوزيع النماذج (model-placement).</value></data>
   <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>إعدادات التوزيع غير صالحة: 16 قيمة كحد أقصى بطول يصل إلى 500 حرف ومفاتيح من a-z و0-9 و'.' و'_' و'-'.</value></data>
   <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>قيمة غير صالحة: {0}</value></data>
   <data name="ModelLoadPhase_queued" xml:space="preserve"><value>بانتظار التحميل</value></data>
@@ -4411,7 +4411,7 @@
   <data name="StorageItem_indexRuns" xml:space="preserve"><value>عمليات الفهرسة مع تشخيصاتها</value></data>
   <data name="StorageItem_notifications" xml:space="preserve"><value>الإشعارات</value></data>
   <data name="StorageItem_audit" xml:space="preserve"><value>سجل التدقيق</value></data>
-  <data name="StorageItem_chat_usage" xml:space="preserve"><value>سجلات استخدام دردشة الذكاء الاصطناعي</value></data>
+  <data name="StorageItem_chat_usage" xml:space="preserve"><value>سجلات استخدام محادثة الذكاء الاصطناعي</value></data>
   <data name="StorageItem_chat_conversations" xml:space="preserve"><value>محادثات الذكاء الاصطناعي</value></data>
   <data name="RetentionResultTiers" xml:space="preserve"><value>تمت إزالة {0, plural, zero {# دلو دقائق} one {دلو دقائق واحد} two {دلوي دقائق} few {# دلاء دقائق} many {# دلو دقائق} other {# دلو دقائق}} و{1, plural, zero {# تجميع ساعي} one {تجميع ساعي واحد} two {تجميعين ساعيين} few {# تجميعات ساعية} many {# تجميعًا ساعيًا} other {# تجميع ساعي}} و{2, plural, zero {# تجميع يومي} one {تجميع يومي واحد} two {تجميعين يوميين} few {# تجميعات يومية} many {# تجميعًا يوميًا} other {# تجميع يومي}} و{3, plural, zero {# إشعار} one {إشعار واحد} two {إشعارين} few {# إشعارات} many {# إشعارًا} other {# إشعار}} و{4, plural, zero {# عملية فهرسة} one {عملية فهرسة واحدة} two {عمليتي فهرسة} few {# عمليات فهرسة} many {# عملية فهرسة} other {# عملية فهرسة}}؛ ومسح {5, plural, zero {# نص استعلام} one {نص استعلام واحد} two {نصي استعلام} few {# نصوص استعلام} many {# نص استعلام} other {# نص استعلام}}.</value></data>
   <data name="DiagRptTitle" xml:space="preserve"><value>تقرير تشخيص ContextIndex</value></data>
@@ -4426,7 +4426,7 @@
   <data name="DiagRptAlerts" xml:space="preserve"><value>التنبيهات</value></data>
   <data name="DiagRptResources" xml:space="preserve"><value>الموارد</value></data>
   <data name="DiagRptAiRuntime" xml:space="preserve"><value>بيئة تشغيل الذكاء الاصطناعي ووحدة GPU</value></data>
-  <data name="DiagRptPlugins" xml:space="preserve"><value>المكونات الإضافية</value></data>
+  <data name="DiagRptPlugins" xml:space="preserve"><value>المكوّنات الإضافية</value></data>
   <data name="DiagRptRecentErrors" xml:space="preserve"><value>الأخطاء الأخيرة</value></data>
   <data name="DiagRptVersion" xml:space="preserve"><value>الإصدار</value></data>
   <data name="DiagRptHost" xml:space="preserve"><value>المضيف</value></data>
@@ -4441,7 +4441,7 @@
   <data name="DiagRptNoFindings" xml:space="preserve"><value>لم يُعثر على مشكلات في الإعدادات.</value></data>
   <data name="DiagRptSystemSettings" xml:space="preserve"><value>إعدادات النظام</value></data>
   <data name="DiagRptMonitoringSettings" xml:space="preserve"><value>إعدادات المراقبة</value></data>
-  <data name="DiagRptEmbeddingProfiles" xml:space="preserve"><value>ملفات التضمين</value></data>
+  <data name="DiagRptEmbeddingProfiles" xml:space="preserve"><value>ملفات التضمين التعريفية</value></data>
   <data name="DiagRptEmbeddingProviders" xml:space="preserve"><value>موفرو التضمين</value></data>
   <data name="DiagRptDatabase" xml:space="preserve"><value>قاعدة البيانات</value></data>
   <data name="DiagRptReachable" xml:space="preserve"><value>متاحة</value></data>
@@ -4461,7 +4461,7 @@
   <data name="DiagRptNoGpus" xml:space="preserve"><value>لم يُبلَّغ عن أي وحدة GPU.</value></data>
   <data name="DiagRptModels" xml:space="preserve"><value>النماذج</value></data>
   <data name="DiagRptNoAiRuntime" xml:space="preserve"><value>غير متاح في هذا المضيف.</value></data>
-  <data name="DiagRptNoPlugins" xml:space="preserve"><value>لم يُعثر على مكونات إضافية.</value></data>
+  <data name="DiagRptNoPlugins" xml:space="preserve"><value>لم يُعثر على مكوّنات إضافية.</value></data>
   <data name="DiagRptNoErrors" xml:space="preserve"><value>لا توجد أخطاء حديثة.</value></data>
   <data name="DiagRptErrorsShown" xml:space="preserve"><value>تُعرض أحدث {0} من أصل {1} خطأ؛ وتحتوي حزمة ZIP عليها جميعًا.</value></data>
   <data name="DiagRptYes" xml:space="preserve"><value>نعم</value></data>
@@ -4537,8 +4537,8 @@
   <data name="AiPinReason_load_failed" xml:space="preserve"><value>فشل تحميل النموذج على هذه الـ GPU (غالبًا بسبب قلة ذاكرة الرسوميات).</value></data>
   <data name="AiPinReason_no_device" xml:space="preserve"><value>لا يستطيع llama.cpp استخدام هذه الـ GPU (عارض برمجي، أو أقدم من Vulkan 1.2).</value></data>
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>تفاصيل تقنية</value></data>
-  <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>لم تكن هناك مساحة لهذا النموذج. مع «أزِل النماذج الخاملة لإفساح المجال» يُلغى تحميل النماذج الخاملة تلقائيًا من أجله.</value></data>
-  <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>فعّله</value></data>
+  <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>لم تكن هناك مساحة لهذا النموذج. عند تفعيل «إلغاء تحميل النماذج الخاملة لإفساح المجال» يُلغى تحميل النماذج الخاملة تلقائيًا من أجله.</value></data>
+  <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>تفعيله</value></data>
   <data name="AiEventsTitle" xml:space="preserve"><value>أحداث النماذج</value></data>
   <data name="AiEventsSubtitle" xml:space="preserve"><value>كل تحميل وإلغاء تحميل وفشل وبديل للنماذج المحلية، الأحدث أولًا. {0}</value></data>
   <data name="AiEventsKeptDays" xml:space="preserve"><value>تُحذف الأحداث الأقدم من {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.</value></data>
@@ -4572,7 +4572,7 @@
   <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>أُلغي تحميله حسب جدول</value></data>
   <data name="AiEvtKind_unloaded_room" xml:space="preserve"><value>أُلغي تحميله لإفساح المجال</value></data>
   <data name="AiEvtKind_refused" xml:space="preserve"><value>رُفض سؤال</value></data>
-  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>لم تُستخدم إضافة التوزيع</value></data>
+  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>لم يُستخدم مكوّن التوزيع الإضافي</value></data>
   <data name="AiEvtKind_device_pin_fallback" xml:space="preserve"><value>لم يُستخدم الجهاز المثبّت</value></data>
   <data name="DbConnUsage" xml:space="preserve"><value>الاتصالات</value></data>
   <data name="DbConnUsageHint" xml:space="preserve"><value>مجمّعات الاتصال في هذه العملية والاتصالات المستخدمة وحدود الخادم. لا تُعرض كلمات المرور ولا سلاسل الاتصال أبدًا.</value></data>
@@ -4645,12 +4645,12 @@
   <data name="SetupDatabaseCurrent" xml:space="preserve"><value>تُخزَّن بيانات المستخدمين والإعدادات والمشاريع في {0}.</value></data>
   <data name="SetupDatabaseNote" xml:space="preserve"><value>SQLite هو الخيار الافتراضي والموصى به لجهاز واحد ولا يتطلب أي إدخال. اختر الآن: تغيير قاعدة بيانات الإدارة لاحقًا يبدأ بقاعدة بيانات فارغة.</value></data>
   <data name="SetupDatabaseConfigured" xml:space="preserve"><value>قاعدة البيانات محددة عبر الإعدادات (appsettings أو متغيرات البيئة): {0}.</value></data>
-  <data name="SetupUsePostgres" xml:space="preserve"><value>استخدم PostgreSQL بدلًا من ذلك</value></data>
-  <data name="SetupUseSqlite" xml:space="preserve"><value>استخدم SQLite (الافتراضي)</value></data>
+  <data name="SetupUsePostgres" xml:space="preserve"><value>استخدام PostgreSQL بدلًا من ذلك</value></data>
+  <data name="SetupUseSqlite" xml:space="preserve"><value>استخدام SQLite (الافتراضي)</value></data>
   <data name="SetupBackToSqlite" xml:space="preserve"><value>العودة إلى SQLite</value></data>
   <data name="SetupPostgresHint" xml:space="preserve"><value>PostgreSQL مع pgvector على خادم. يحتاج المستخدم إلى CREATEDB لأن كل مشروع يمكن أن يحصل على قاعدة بيانات خاصة به. لا يمكنك المتابعة إلا إذا نجحت كل الفحوص؛ ويُحفظ الاتصال أيضًا ضمن اتصالات قواعد البيانات.</value></data>
   <data name="SetupPasswordAgain" xml:space="preserve"><value>أدخل كلمة المرور مرة أخرى: لا تُرسل أبدًا إلى المتصفح.</value></data>
-  <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>اختبر واستخدم PostgreSQL</value></data>
+  <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>اختبار PostgreSQL واستخدامه</value></data>
   <data name="SetupPostgresRefused" xml:space="preserve"><value>لم يُختر PostgreSQL: يجب أن تنجح كل الفحوص أدناه أولًا (أصلح البنود المعلَّمة بالفشل أو بعدم السماح).</value></data>
   <data name="SetupRestartingTitle" xml:space="preserve"><value>إعادة التشغيل بقاعدة البيانات الجديدة</value></data>
   <data name="SetupRestarting" xml:space="preserve"><value>يعيد ContextIndex التشغيل وينشئ قاعدة بيانات الإدارة. تتابع هذه الصفحة إلى حساب المسؤول فور جاهزيتها.</value></data>
@@ -4681,7 +4681,7 @@
   <data name="PgvEnablePsql" xml:space="preserve"><value>أو باستخدام psql (يطلب كلمة المرور؛ لا تضع كلمة المرور في الأمر أبدًا):</value></data>
   <data name="PgvEnablePgAdmin" xml:space="preserve"><value>في pgAdmin: افتح Query Tool على قاعدة البيانات template1 ونفّذ SQL أعلاه.</value></data>
   <data name="PgvVerify" xml:space="preserve"><value>تحقّق من النتيجة في template1:</value></data>
-  <data name="PgvRetest" xml:space="preserve"><value>اختبر مجددًا</value></data>
+  <data name="PgvRetest" xml:space="preserve"><value>الاختبار مجددًا</value></data>
   <data name="PgvRetestPasswordHint" xml:space="preserve"><value>أدخل كلمة المرور في النموذج مجددًا أولًا.</value></data>
   <data name="PgvTabWindows" xml:space="preserve"><value>Windows (مثبّت EDB)</value></data>
   <data name="PgvTabDebian" xml:space="preserve"><value>Debian / Ubuntu</value></data>
@@ -4709,8 +4709,8 @@
   <data name="PgvCloudSupabase" xml:space="preserve"><value>Supabase: فعّل "vector" ضمن Database ثم Extensions.</value></data>
   <data name="PgvCloudNeon" xml:space="preserve"><value>Neon: متاح؛ أنشئه باستخدام SQL أدناه.</value></data>
   <data name="PgvCloudNote" xml:space="preserve"><value>إذا كانت الخدمة لا تسمح بتغيير template1، فاسأل دعمها الفني عن كيفية إتاحة pgvector في قواعد البيانات الجديدة.</value></data>
-  <data name="PgvAiIntro" xml:space="preserve"><value>انسخ هذا الطلب إلى مساعد ذكاء اصطناعي. فهو يصف هذا الخادم ويطلب أوامر خطوة بخطوة:</value></data>
-  <data name="PgvAiPromptTitle" xml:space="preserve"><value>الطلب</value></data>
+  <data name="PgvAiIntro" xml:space="preserve"><value>انسخ هذا الموجّه إلى مساعد ذكاء اصطناعي. فهو يصف هذا الخادم ويطلب أوامر خطوة بخطوة:</value></data>
+  <data name="PgvAiPromptTitle" xml:space="preserve"><value>الموجّه</value></data>
   <data name="PgvAiAdvice" xml:space="preserve"><value>استخدم نموذج مساعد حديثًا وقادرًا للأغراض العامة (نموذجًا رائدًا كبيرًا؛ ولوكيل ينفّذ الأوامر على الخادم، نموذجًا يدعم استخدام الأدوات). النماذج المحلية الصغيرة (أقل من 14B معامل تقريبًا، مثل نماذج 4B التي يشغّلها ContextIndex محليًا) غير موثوقة لأوامر إدارة الخوادم. لا تلصق كلمات المرور في المحادثة أبدًا.</value></data>
   <data name="PgvOsUnknown" xml:space="preserve"><value>نظام تشغيل غير معروف</value></data>
   <data name="PgvUnknown" xml:space="preserve"><value>غير معروف</value></data>
@@ -4737,7 +4737,7 @@
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>ما الذي يُرسَل</value></data>
   <data name="UsageStatsWhat" xml:space="preserve"><value>أعداد كل ساعة (عمليات البحث حسب الوضع، وطلبات واجهة HTTP API حسب المجال، واستدعاءات أدوات MCP، وعمليات الفهرسة، والمقاطع المضمَّنة ورموزها، وإجابات المحادثة والرموز المولَّدة)، ومعرّفات الكتالوج للنماذج المستخدمة، وفئات هذا التثبيت: الإصدار، ونظام التشغيل، وأنوية المعالج، والذاكرة، والشركة المصنّعة للمعالج الرسومي وفئته، ونوع قاعدة البيانات، وعدد المشاريع، والمجاميع التقريبية للملفات المفهرسة.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>ما الذي لا يُرسَل أبدًا</value></data>
-  <data name="UsageStatsNever" xml:space="preserve"><value>لا بيانات شخصية، ولا محتوى ملفات، ولا أسماء مشاريع أو ملفات، ولا مسارات، ولا استعلامات بحث أو مطالبات، ولا أسماء مستخدمين. لا تُخزَّن عناوين IP: يستنتج المستقبِل من الاتصال البلد والقارة فقط.</value></data>
+  <data name="UsageStatsNever" xml:space="preserve"><value>لا بيانات شخصية، ولا محتوى ملفات، ولا أسماء مشاريع أو ملفات، ولا مسارات، ولا استعلامات بحث أو موجّهات، ولا أسماء مستخدمين. لا تُخزَّن عناوين IP: يستنتج المستقبِل من الاتصال البلد والقارة فقط.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>الساعات المخزَّنة مرتبطة بسلسلة تجزئة وكل تقرير موقَّع، لذا تُكتشف التعديلات على الإحصاءات المخزَّنة. لا يمكن جعل عميلٍ شيفرته المصدرية علنية محصّنًا تمامًا من العبث؛ الحماية الحقيقية هي فحوص المستقبِل.</value></data>
   <data name="UsageStatsPreviewLink" xml:space="preserve"><value>معاينة التقرير التالي</value></data>
   <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>التقرير التالي (معاينة)</value></data>
@@ -4792,7 +4792,7 @@
   <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>غير مضمَّن</value></data>
   <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>استخدام الميزات مضمَّن.</value></data>
   <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>لم يعد استخدام الميزات مضمَّنًا؛ حُذفت أعداده.</value></data>
-  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>مع استخدام الميزات: عدد مرات استخدام كل صفحة (كنمط عنوان بلا معرّفات)، وكل ميزة (البحث حسب الوضع، ومحادثة الذكاء الاصطناعي بنموذج محلي أو بعيد، والمستكشفات، وتحليل الأثر، والتقارير، والتصدير إلى PDF، وعمليات الفهرسة حسب المشغِّل)، وكل أداة MCP، وكل مجال في واجهة HTTP API، وكل أمر CLI، وأنواع الأخطاء المعروضة، وسمة الجلسات ولغتها، والإعدادات كأنواع ونطاقات (تفعيل SSO أو عدمه، وأنواع قنوات الإشعارات، وأعداد المشاريع والمستخدمين والإضافات).</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>مع استخدام الميزات: عدد مرات استخدام كل صفحة (كنمط عنوان بلا معرّفات)، وكل ميزة (البحث حسب الوضع، ومحادثة الذكاء الاصطناعي بنموذج محلي أو بعيد، والمستكشفات، وتحليل الأثر، والتقارير، والتصدير إلى PDF، وعمليات الفهرسة حسب المشغِّل)، وكل أداة MCP، وكل مجال في واجهة HTTP API، وكل أمر CLI، وأنواع الأخطاء المعروضة، وسمة الجلسات ولغتها، والإعدادات كأنواع ونطاقات (تفعيل SSO أو عدمه، وأنواع قنوات الإشعارات، وأعداد المشاريع والمستخدمين والمكوّنات الإضافية).</value></data>
   <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>لا تتبّع للنقرات: لا مواضع نقر، ولا تسجيل للجلسات، ولا أوقات للإجراءات الفردية، ولا عناوين تحتوي على معرّفات.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>إحصاءات الاستخدام</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>إلغاء القفل</value></data>
@@ -4939,7 +4939,7 @@
   <data name="ObsInactiveNoEndpoint" xml:space="preserve"><value>متوقف: لا توجد نقطة نهاية</value></data>
   <data name="ObsInactiveNothing" xml:space="preserve"><value>متوقف: لم يُحدَّد شيء</value></data>
   <data name="ObsInactiveError" xml:space="preserve"><value>متوقف: تعذّر بدء التصدير (راجع السجل)</value></data>
-  <data name="ObsLogStoreOn" xml:space="preserve"><value>تخزين السجلات قيد التشغيل</value></data>
+  <data name="ObsLogStoreOn" xml:space="preserve"><value>جارٍ تخزين السجلات</value></data>
   <data name="ObsLogStoreOff" xml:space="preserve"><value>مخزن السجلات متوقف.</value></data>
   <data name="ObsLogStoreNotWritable" xml:space="preserve"><value>لا يمكن الكتابة في مجلد السجلات</value></data>
   <data name="ObsApplicationLog" xml:space="preserve"><value>سجل التطبيق</value></data>
@@ -5086,7 +5086,7 @@
   <data name="LogsRelated" xml:space="preserve"><value>عرض الإدخالات ذات الصلة</value></data>
   <data name="LogsCopyJson" xml:space="preserve"><value>نسخ بصيغة JSON</value></data>
   <data name="LogsEmailTitle" xml:space="preserve"><value>إرسال السجلات بالبريد الإلكتروني</value></data>
-  <data name="LogsEmailHint" xml:space="preserve"><value>مرفق ZIP (بحد أقصى 10 MB) عبر خادم SMTP المحدد في الإدارة → الإشعارات. السجلات منقّحة، لكنها قد تحتوي على مسارات ملفات ومعرّفات مستخدمين.</value></data>
+  <data name="LogsEmailHint" xml:space="preserve"><value>مرفق ZIP (بحد أقصى 10 MB) عبر خادم SMTP المحدد في الإدارة ← الإشعارات. السجلات منقّحة، لكنها قد تحتوي على مسارات ملفات ومعرّفات مستخدمين.</value></data>
   <data name="LogsEmailTo" xml:space="preserve"><value>إلى</value></data>
   <data name="LogsEmailContent" xml:space="preserve"><value>المحتوى</value></data>
   <data name="LogsEmailFiltered" xml:space="preserve"><value>الإدخالات المصفّاة</value></data>
@@ -5112,11 +5112,11 @@
   <data name="AuditAllAreas" xml:space="preserve"><value>كل المجالات</value></data>
   <data name="AuditAllChannels" xml:space="preserve"><value>كل القنوات</value></data>
   <data name="AuditChannelUi" xml:space="preserve"><value>واجهة المستخدم</value></data>
-  <data name="AuditChannelApi" xml:space="preserve"><value>واجهة HTTP البرمجية</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>HTTP API</value></data>
   <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
   <data name="AuditChannelCli" xml:space="preserve"><value>سطر الأوامر</value></data>
   <data name="AuditChannelSystem" xml:space="preserve"><value>النظام</value></data>
-  <data name="AuditDatesUtc" xml:space="preserve"><value>أيام كاملة بالتوقيت العالمي المنسق (UTC).</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>أيام كاملة بتوقيت UTC.</value></data>
   <data name="AuditChangedTo" xml:space="preserve"><value>تغيّر إلى</value></data>
   <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>حذف سجلات التدقيق تلقائيًا</value></data>
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>ستُحذف سجلات التدقيق الأقدم من {0} يومًا نهائيًا كل يوم. يُسجَّل هذا التغيير وكل عملية تنظيف في سجل التدقيق. هل تريد حذفها تلقائيًا؟</value></data>
@@ -5124,7 +5124,7 @@
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>يتطلب حذف سجلات التدقيق تلقائيًا تأكيدًا ثانيًا: تُحذف السجلات الأقدم من مدة الاحتفاظ نهائيًا كل يوم.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>التشغيل الأول · الخطوة 2 من 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>التشغيل الأول · الخطوة 3 من 3 (اختيارية)</value></data>
-  <data name="SetupTokenWhere" xml:space="preserve"><value>يحتاج كل إعداد أولي إلى رمز الإعداد الصالح لمرة واحدة. لا يُعرض أبدًا في هذه الصفحة. تجده في:</value></data>
+  <data name="SetupTokenWhere" xml:space="preserve"><value>يحتاج كل إعداد أولي إلى رمز الإعداد الصالح لمرة واحدة. لا يُعرض أبدًا في هذه الصفحة. تجده:</value></data>
   <data name="SetupTokenConsole" xml:space="preserve"><value>في نافذة وحدة التحكم أو الطرفية التي شغّلت ContextIndex (إطار بارز)؛</value></data>
   <data name="SetupTokenLog" xml:space="preserve"><value>في سجل الخدمة:</value></data>
   <data name="SetupTokenEventViewer" xml:space="preserve"><value>عارض أحداث Windows ← التطبيق ← ContextIndex</value></data>
@@ -5164,7 +5164,7 @@
   <data name="SetNewPassword" xml:space="preserve"><value>تعيين كلمة المرور الجديدة</value></data>
   <data name="RecoverSessionsEnd" xml:space="preserve"><value>يؤدي تعيين كلمة مرور جديدة إلى تسجيل خروجك من جميع الأجهزة ويرفع أي قفل.</value></data>
   <data name="RecoverExternalHint" xml:space="preserve"><value>الحسابات التي تسجّل الدخول عبر {0} تعيد تعيين كلمة المرور لدى موفّر الهوية.</value></data>
-  <data name="RecoverNoCodes" xml:space="preserve"><value>لم تبقَ رموز؟ يمكن للمسؤول إعادة تعيين كلمة المرور، أو شغّل 'contextindex reset-password' على الخادم.</value></data>
+  <data name="RecoverNoCodes" xml:space="preserve"><value>لم تبقَ رموز؟ يمكن للمسؤول إعادة تعيين كلمة المرور أو تشغيل 'contextindex reset-password' على الخادم.</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>العودة إلى تسجيل الدخول</value></data>
   <data name="RecoverInvalid" xml:space="preserve"><value>اسم المستخدم أو رمز الاسترداد غير صالح، أو سبق استخدام الرمز.</value></data>
   <data name="RecoverExternalAccount" xml:space="preserve"><value>يسجّل هذا الحساب الدخول عبر موفّر هوية: أعد تعيين كلمة المرور لدى موفّر الهوية الخاص بك.</value></data>
@@ -5187,7 +5187,7 @@
   <data name="SetupEmailYourAddress" xml:space="preserve"><value>عنوان بريدك الإلكتروني</value></data>
   <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>يستقبل رسالة الاختبار ويُحفظ في حسابك (الإشعارات، إعادة تعيين كلمة المرور).</value></data>
   <data name="SetupEmailTest" xml:space="preserve"><value>حفظ وإرسال رسالة اختبار</value></data>
-  <data name="SetupEmailSkip" xml:space="preserve"><value>تخطٍّ الآن</value></data>
+  <data name="SetupEmailSkip" xml:space="preserve"><value>التخطي الآن</value></data>
   <data name="SetupEmailLater" xml:space="preserve"><value>يمكنك إعداد البريد الإلكتروني لاحقًا في أي وقت:</value></data>
   <data name="SetupEmailLaterLink" xml:space="preserve"><value>الإدارة ← الإشعارات ← القنوات ← البريد الإلكتروني</value></data>
   <data name="SetupEmailSuccess" xml:space="preserve"><value>تم إرسال رسالة الاختبار إلى {0}. البريد الإلكتروني يعمل: الإشعارات و«هل نسيت كلمة المرور؟» متاحة.</value></data>
@@ -5282,7 +5282,7 @@
   <data name="TwoFactorReceivedHelp" xml:space="preserve"><value>6 أرقام، صالح لمدة {0, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقةً} other {# دقيقة}} ولمرة واحدة.</value></data>
   <data name="TwoFactorRecoveryHelp" xml:space="preserve"><value>أحد رموز الاسترداد التي حفظتها (xxxxx-xxxxx). كل رمز يعمل مرة واحدة.</value></data>
   <data name="TwoFactorRemember" xml:space="preserve"><value>تذكّر هذا الجهاز لمدة {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}</value></data>
-  <data name="TwoFactorVerify" xml:space="preserve"><value>تحقّق</value></data>
+  <data name="TwoFactorVerify" xml:space="preserve"><value>التحقق</value></data>
   <data name="TwoFactorResend" xml:space="preserve"><value>إرسال رمز جديد</value></data>
   <data name="TwoFactorSendEmail" xml:space="preserve"><value>إرسال رمز إلى {0}</value></data>
   <data name="TwoFactorSendSms" xml:space="preserve"><value>إرسال رمز عبر SMS إلى {0}</value></data>
@@ -5357,7 +5357,7 @@
   <data name="SignInRequirementEveryone" xml:space="preserve"><value>الجميع</value></data>
   <data name="SignInRequirementEveryoneHint" xml:space="preserve"><value>يجب على كل حساب محلي استخدام عامل ثانٍ.</value></data>
   <data name="SignInPolicyRememberDays" xml:space="preserve"><value>تذكّر الأجهزة (بالأيام)</value></data>
-  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>القيمة 0 تعطّل "تذكّر هذا الجهاز". 90 يومًا كحد أقصى.</value></data>
+  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>القيمة 0 تعطّل «تذكّر هذا الجهاز». 90 يومًا كحد أقصى.</value></data>
   <data name="SignInPolicyCoverage" xml:space="preserve"><value>الحسابات المحلية التي لديها عامل ثانٍ: {0} من {1}.</value></data>
   <data name="SignInPolicyScope" xml:space="preserve"><value>ينطبق على الحسابات المحلية فقط. تسجّل حسابات موفّر الهوية الدخول لديه، ولا تتأثر مفاتيح API ورموز OAuth الخاصة بعملاء MCP.</value></data>
   <data name="SignInPolicyMethods" xml:space="preserve"><value>الطرق المسموح بها</value></data>
