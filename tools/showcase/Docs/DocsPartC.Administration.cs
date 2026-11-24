@@ -259,7 +259,7 @@ public sealed partial class DocsPartC
         await page.WaitForTimeoutAsync(400);
 
         // Editing the disabled account.
-        await page.Locator("tr", new() { HasText = "contractor@example.org" }).Locator(".ci-actions button").First.ClickAsync();
+        await ClickRowActionAsync(page.Locator("tr", new() { HasText = "contractor@example.org" }), 0);
         await dialog.WaitForAsync();
         await page.WaitForTimeoutAsync(400);
         await DetailAsync(page, variant, "users/edit-user", "[data-testid=user-dialog]", new Regions
@@ -289,8 +289,8 @@ public sealed partial class DocsPartC
         await page.WaitForTimeoutAsync(900);
         await DetailAsync(page, variant, "audit/failures", ".ci-page", new Regions
         {
-            { "action", ".ci-card .ci-form-row > .ci-field:nth-child(1)" },
-            { "actor", ".ci-card .ci-form-row > .ci-field:nth-child(2)" },
+            { "action", "[data-testid=audit-filters] > .ci-field:has(input[list=audit-actions])" },
+            { "actor", "[data-testid=audit-filters] > div.ci-field:nth-of-type(3)" },
             { "failures", ".ci-card label.ci-check" },
             { "apply", ".ci-card button[type=submit]" },
             { "result", "[data-testid=audit-table] tbody tr:first-child td:nth-child(5)" },

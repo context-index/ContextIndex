@@ -104,8 +104,12 @@ public sealed class DocsShots
             // From a little above the first marked region to a little below the last one.
             var marked = new List<Crop>();
             foreach (var (region, regionSelector) in regions ?? [])
-                if ((marks ?? [region]).Contains(region) && await element.Locator(regionSelector).CountAsync() > 0)
-                    marked.Add(await MeasureAsync(element.Locator(regionSelector).First));
+            {
+                IsUnion(regionSelector, out var selector);
+                if ((marks ?? [region]).Contains(region))
+                    foreach (var part in await element.Locator(selector).AllAsync())
+                        marked.Add(await MeasureAsync(part));
+            }
             if (marked.Count > 0)
             {
                 top = Math.Max(box.Y, marked.Min(m => m.Y) - FocusMargin);
@@ -219,7 +223,7 @@ public sealed class DocsShots
                 }
                 for (const i of document.querySelectorAll('input, textarea, select')) {
                     const r = i.getBoundingClientRect();
-                    if (r.bottom > 0 && r.top < h) out.push(i.value);
+                    if (r.bottom > 0 && r.top < h) out.push(i.value, i.placeholder ?? '');
                 }
                 return out.join('\n');
             }
@@ -295,7 +299,9 @@ public sealed class DocsShots
     {
         Directory.CreateDirectory(directory);
         var sorted = new JsonObject();
-        foreach (var key in manifest.Select(p => p.Key).Order(StringComparer.Ordinal)) sorted[key] = manifest[key]!.DeepClone();
+        // Captures of several variants run at once (one page per variant): the manifest is shared.
+        lock (manifest)
+            foreach (var key in manifest.Select(p => p.Key).Order(StringComparer.Ordinal)) sorted[key] = manifest[key]!.DeepClone();
         File.WriteAllText(ManifestPath(directory), sorted.ToJsonString() + "\n");
     }
 
@@ -310,26 +316,39 @@ public sealed class DocsShots
         foreach (var (region, regionSelector) in regions ?? [])
         {
             var mark = Array.IndexOf(numbered, region);
-            var target = scope is null ? page.Locator(regionSelector).First : scope.Locator(regionSelector).First;
+            var union = IsUnion(regionSelector, out var selector);
+            var all = scope is null ? page.Locator(selector) : scope.Locator(selector);
+            var target = all.First;
             if (await target.CountAsync() == 0)
             {
                 if (mark >= 0) refused.Add($"{image}: marker {mark + 1} (region {region}, {regionSelector}): not found");
                 else log($"    {name} [{variant}]: region {region} ({regionSelector}) not found");
                 continue;
             }
-            // A marked region must be on the picture: shown, not zero-size, not scrolled away inside an overflowing box, in the crop.
-            if (mark >= 0 && await target.EvaluateAsync<string?>(RegionShownScript, new[] { crop.X, crop.Y, crop.Width, crop.Height }) is { } why)
+            // A marked region must be on the picture: shown, not zero-size, not scrolled away inside an overflowing box, in the crop
+            // (a union: every one of its elements).
+            var parts = union ? await all.AllAsync() : [target];
+            string? why = null;
+            if (mark >= 0)
+                foreach (var part in parts)
+                    if ((why = await part.EvaluateAsync<string?>(RegionShownScript, new[] { crop.X, crop.Y, crop.Width, crop.Height })) is not null) break;
+            if (why is not null)
             {
                 refused.Add($"{image}: marker {mark + 1} (region {region}, {regionSelector}): {why}");
                 continue;
             }
             // The part of the region that is on the picture: a long answer scrolled inside the chat ends where its scroll box ends.
-            var v = await target.EvaluateAsync<double[]>(VisibleBoxScript);
-            var r = new Crop(v[0], v[1], v[2], v[3]);
+            double left = double.MaxValue, top = double.MaxValue, right = double.MinValue, bottom = double.MinValue;
+            foreach (var part in parts)
+            {
+                var v = await part.EvaluateAsync<double[]>(VisibleBoxScript);
+                (left, top, right, bottom) = (Math.Min(left, v[0]), Math.Min(top, v[1]), Math.Max(right, v[0] + v[2]), Math.Max(bottom, v[1] + v[3]));
+            }
+            var r = new Crop(left, top, right - left, bottom - top);
             boxes[region] = new JsonArray(Round(r.X - crop.X), Round(r.Y - crop.Y), Round(r.Width), Round(r.Height));
             // A region with a frame of its own (a border, or a background unlike its surroundings: a tile, a callout, a field, a
-            // button): its highlight follows that frame; its padding keeps the highlight off the text.
-            if (await target.EvaluateAsync<bool>("""
+            // button): its highlight follows that frame; its padding keeps the highlight off the text. A union has no frame.
+            if (!union && await target.EvaluateAsync<bool>("""
                 e => {
                     // A faint tint (alpha below 0.2) is not a frame.
                     const visible = c => { const m = /rgba?\(([^)]*)\)/.exec(c || ''); if (!m) return false; const v = m[1].split(',').map(Number); return v.length < 4 || v[3] >= 0.2; };
@@ -351,7 +370,7 @@ public sealed class DocsShots
             refused.Add($"{image}: {table}");
         if (refused.Count > 0)
         {
-            problems.AddRange(refused);
+            lock (problems) problems.AddRange(refused);
             throw new InvalidOperationException(string.Join("; ", refused));
         }
 
@@ -440,7 +459,7 @@ public sealed class DocsShots
         entry["marks"] = new JsonArray(numbered.Select(m => (JsonNode)m).ToArray());
         entry["obstacles"] = new JsonArray(obstacles.Select(o => (JsonNode)new JsonArray(o.Select(v => (JsonNode)v).ToArray())).ToArray());
         entry["texts"] = new JsonArray(texts.Select(o => (JsonNode)new JsonArray(o.Select(v => (JsonNode)v).ToArray())).ToArray());
-        manifest[$"{name}.{variant.Language}.{variant.Theme}"] = entry;
+        lock (manifest) manifest[$"{name}.{variant.Language}.{variant.Theme}"] = entry;
         log($"    captured {file} ({crop.Width:0} x {crop.Height:0}, {numbered.Length} marks)");
     }
 
@@ -606,7 +625,7 @@ public sealed class DocsShots
     private async Task AssertCleanAsync(ILocator element, string name)
     {
         AssertClean(await element.EvaluateAsync<string>(
-            "e => e.innerText + '\\n' + [...e.querySelectorAll('input, textarea, select')].map(i => i.value).join('\\n')"), name);
+            "e => e.innerText + '\\n' + [...e.querySelectorAll('input, textarea, select')].map(i => i.value + '\\n' + (i.placeholder ?? '')).join('\\n')"), name);
     }
 
     private void AssertClean(string text, string name)
@@ -617,6 +636,19 @@ public sealed class DocsShots
     }
 
     private static double Round(double value) => Math.Round(value, 1);
+
+    /// <summary>
+    /// A region selector that starts with <c>union:</c> stands for all the elements it matches, as one region (the box around them, never
+    /// framed): fields that belong together, such as server, port and security of a mail server. Otherwise a region is its first match.
+    /// </summary>
+    public const string UnionPrefix = "union:";
+
+    public static bool IsUnion(string regionSelector, out string selector)
+    {
+        var union = regionSelector.StartsWith(UnionPrefix, StringComparison.Ordinal);
+        selector = union ? regionSelector[UnionPrefix.Length..] : regionSelector;
+        return union;
+    }
 
     private readonly record struct Crop(double X, double Y, double Width, double Height)
     {

@@ -154,7 +154,7 @@ public sealed partial class DocsPartC
         await DetailAsync(page, variant, "api-access/list", "[data-testid=api-key-list]", new Regions
         {
             { "toggles", ".ci-section-actions" },
-            { "prefix", "tbody tr:first-child td:nth-child(2)" },
+            { "prefix", "tbody tr:first-child td:first-child .ci-merge-md" },
             { "projects", "tbody tr:first-child td:nth-child(3)" },
             { "status", "tbody tr:first-child td:nth-last-child(2)" },
             { "revoke", "tbody tr:first-child td.ci-actions" },
@@ -223,8 +223,8 @@ public sealed partial class DocsPartC
         await DetailAsync(page, variant, "oauth-clients/list", clients, new Regions
         {
             { "dynamic", "tbody .ci-badge" },
-            { "client-id", "tbody tr:first-child td:nth-child(2)" },
-            { "redirect-uris", "tbody tr:first-child td:nth-child(3)" },
+            { "client-id", "tbody tr:first-child td:first-child .ci-cell-sub" },
+            { "redirect-uris", "tbody tr:first-child td:nth-child(2)" },
             { "actions", "tbody tr:first-child td.ci-actions" },
         });
 

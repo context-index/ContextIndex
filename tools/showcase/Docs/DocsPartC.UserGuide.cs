@@ -133,7 +133,7 @@ public sealed partial class DocsPartC
                     await DetailAsync(livePage, variant, "indexing/now", "[data-testid=indexing-now]", new Regions
                     {
                         { "project", ".ci-progress-line > a" },
-                        { "phase", ".ci-progress-line > .ci-status" },
+                        { "phase", ".ci-progress-line > .ci-progress-phase" },
                         { "counts", ".ci-progress-line > .ci-text-2" },
                         { "percent", ".ci-progress-line > .ci-push" },
                         { "cancel", ".ci-progress-line > button" },
@@ -404,10 +404,10 @@ public sealed partial class DocsPartC
         });
         await DetailAsync(page, variant, "embeddings/profiles", "[data-testid=profile-table]", new Regions
         {
-            { "profile", "tbody tr:has(.ci-progress) td:first-child" },
-            { "status", "tbody tr:has(.ci-progress) td:nth-child(5)" },
-            { "progress", "tbody tr:has(.ci-progress) [data-testid=profile-progress]" },
-            { "actions", "tbody tr:has(.ci-progress) .ci-actions" },
+            { "profile", "tbody tr:has([data-testid=profile-progress] .ci-stack-xs) td:first-child" },
+            { "status", "tbody tr:has([data-testid=profile-progress] .ci-stack-xs) td:nth-child(5)" },
+            { "progress", "tbody tr:has([data-testid=profile-progress] .ci-stack-xs) [data-testid=profile-progress]" },
+            { "actions", "tbody tr:has([data-testid=profile-progress] .ci-stack-xs) .ci-actions" },
         });
 
         // The license dialog of a model that requires accepting its license (opened by Download; cancelled, nothing is downloaded).

@@ -16,8 +16,8 @@ public sealed class ShownPaths(string workDirectory)
     public const string SourcesRoot = @"D:\src";
 
     /// <summary>
-    /// Replaces the local paths in the page. Both slash forms and any letter case are matched; a data directory is matched with its
-    /// suffix (<c>data-admin</c>), the rest of a path (<c>\gin\docs</c>) is kept.
+    /// Replaces the local paths in the page (texts, field values, placeholders and tooltips). Both slash forms and any letter case are
+    /// matched; a data directory is matched with its suffix (<c>data-admin</c>), the rest of a path (<c>\gin\docs</c>) is kept.
     /// </summary>
     public Task ApplyAsync(IPage page) => page.EvaluateAsync("""
         ([work, data, sources]) => {
@@ -36,6 +36,10 @@ public sealed class ShownPaths(string workDirectory)
             }
             for (const i of document.querySelectorAll('input, textarea')) { const s = swap(i.value); if (s !== i.value) i.value = s; }
             for (const e of document.querySelectorAll('[title]')) { const s = swap(e.title); if (s !== e.title) e.title = s; }
+            for (const e of document.querySelectorAll('[placeholder]')) {
+                const p = e.getAttribute('placeholder'), s = swap(p);
+                if (s !== p) e.setAttribute('placeholder', s);
+            }
         }
         """, new[] { Path.GetFullPath(workDirectory), DataDirectory, SourcesRoot });
 }

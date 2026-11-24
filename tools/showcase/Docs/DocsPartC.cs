@@ -70,6 +70,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             await SeedMonitoringAsync();
             await SeedDevelopersAsync();
             await SeedAdministrationAsync();
+            await SeedObservabilityAsync();
             await SeedSettingsAsync();
 
             await AcknowledgeResourceAlertsAsync();
@@ -78,7 +79,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             // CONTEXTINDEX_DOCS_VARIANTS=ar.light,ar.dark,central limits a run to some variants and the Central-mode host (the captures of
             // the others are kept).
             var only = Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            foreach (var variant in DocsVariant.All.Where(v => only is null || only.Contains(v.ToString())))
+            foreach (var variant in DocsVariant.All.Where(v => only is null || only.Contains(v.ToString())).Where(_ => Area("main")))
             {
                 log($"  capturing {variant}");
                 await using var context = await NewContextAsync(browser, variant, state);
@@ -87,8 +88,10 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
                          {
                              ("user guide", CaptureUserGuideAsync), ("monitoring", CaptureMonitoringAsync), ("developers", CaptureDevelopersAsync),
                              ("administration", CaptureAdministrationAsync), ("settings", CaptureSettingsAsync),
+                             ("observability", CaptureObservabilityAsync),
                          })
                 {
+                    if (!Area(area)) continue;
                     // One failing area (a selector that changed, a state that did not appear) does not stop the others; the run
                     // lists every failure at the end.
                     try { await capture(page, variant); }
@@ -105,14 +108,24 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
         }
         finally
         {
-            try { await host.DisposeAsync(); }
-            finally { await CleanupAdministrationAsync(); }
+            try { await StopObservabilityAsync(); }
+            finally
+            {
+                try { await host.DisposeAsync(); }
+                finally { await CleanupAdministrationAsync(); }
+            }
         }
-        // Central mode with single sign-on configured: its own short-lived host (the login page, the brand and system facts).
-        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is not { } selected || selected.Contains("central", StringComparison.Ordinal))
+        // Hosts of their own, one after the other: Central mode with single sign-on (the login page, the brand and system facts), the
+        // sign-in pages and second factors (a local instance opened as localhost, so passkeys are offered), and a notification e-mail.
+        foreach (var (area, capture) in new (string, Func<IBrowser, Task>)[]
+                 {
+                     ("central", CaptureCentralAsync), ("sign-in", CaptureSignInAsync), ("mail", CaptureEmailLayoutAsync),
+                 })
         {
-            try { await CaptureCentralAsync(browser); }
-            catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException) { Fail("central mode", ex); }
+            if (!Area(area) || Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is { } selected && !selected.Contains(area, StringComparison.Ordinal))
+                continue;
+            try { await capture(browser); }
+            catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException) { Fail(area, ex); }
             shots.Save();
         }
         if (failures.Count > 0)
@@ -123,6 +136,20 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
     }
 
     private readonly List<string> failures = [];
+
+    /// <summary>
+    /// CONTEXTINDEX_DOCS_AREAS=sign-in,observability limits a run to some areas (for work on their captures; the others keep their
+    /// captures): the areas of the main host (user guide, monitoring, developers, administration, settings, observability; "main" for all
+    /// of them) and the hosts of their own (central, sign-in, mail).
+    /// </summary>
+    private static bool Area(string area)
+    {
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_AREAS") is not { Length: > 0 } value) return true;
+        var areas = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var main = area is "user guide" or "monitoring" or "developers" or "administration" or "settings" or "observability";
+        return areas.Contains(area) || area == "main" && areas.Any(a => a is "main" or "user guide" or "monitoring" or "developers" or "administration" or "settings" or "observability")
+               || main && areas.Contains("main");
+    }
 
     private void Fail(string what, Exception ex)
     {
@@ -228,6 +255,22 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
         await PageStyles.AddAsync(page, PageStyles.Capture);
         await page.EvaluateAsync("() => document.fonts.ready");
         await page.WaitForTimeoutAsync(delay);
+    }
+
+    /// <summary>
+    /// Clicks the <paramref name="index"/>-th action of a table row (RowActions): its button in the row while the table has room for
+    /// them, else the item of the row's Actions menu.
+    /// </summary>
+    private static async Task ClickRowActionAsync(ILocator row, int index)
+    {
+        var inline = row.Locator(".ci-row-actions-inline button");
+        if (await inline.CountAsync() > index && await inline.Nth(index).IsVisibleAsync())
+        {
+            await inline.Nth(index).ClickAsync();
+            return;
+        }
+        await row.Locator(".ci-row-actions .ci-menu-trigger").ClickAsync();
+        await row.Locator("[role=menu] [role=menuitem]").Nth(index).ClickAsync();
     }
 
     /// <summary>A style sheet for the capture, with the page's CSP nonce (see <see cref="PageStyles"/>).</summary>
