@@ -5614,7 +5614,7 @@
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>العتاد</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>تعمل نماذج التضمين المحلية (ONNX) على هذا الجهاز، على المعالج المركزي CPU أو على وحدة GPU. اختر إعدادًا افتراضيًا لجميع النماذج، وعند الحاجة عتادًا خاصًا بملف تعريفي. الخيارات التي لا يمكن أن تعمل هنا معطَّلة مع ذكر السبب. تسري التغييرات دون إعادة تشغيل: يُعاد تحميل النموذج المحمَّل على العتاد الجديد عند استخدامه التالي، وتستمر عملية الفهرسة الجارية هناك.</value></data>
   <data name="EmbHwUnavailableOs" xml:space="preserve"><value>تستخدم التضمينات على GPU تقنية DirectML على Windows وتقنية CoreML على أجهزة Mac بمعالج Apple Silicon. على هذا النظام تعمل نماذج التضمين المحلية على المعالج المركزي CPU (على Linux ستحتاج GPU إلى CUDA الذي يتطلب تثبيتات إضافية وغير مضمَّن).</value></data>
-  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>هذا الإصدار يحسب التضمينات على المعالج المركزي CPU فقط: لا يتضمن ONNX Runtime الخاص به DirectML. تتضمن أرشيفات الإصدار لنظام Windows تقنية DirectML؛ أما البناء من الشيفرة المصدرية فيحتاج إلى -p:ContextIndexDirectML=true (docs/CONFIGURATION.md، تسريع GPU).</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>يحسب هذا الإصدار التضمينات على المعالج المركزي CPU فقط: فقد بُني دون DirectML (-p:ContextIndexDirectML=false). تتضمن الإصدارات المبنية على Windows تقنية DirectML افتراضيًا؛ أعد البناء دون هذا الخيار لاستخدام وحدات GPU المدرجة أدناه.</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>يسمح التثبيت باستخدام المعالج المركزي CPU فقط للتضمينات (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>لم يُعثر على وحدة GPU يمكن لتقنية DirectML استخدامها، لذلك تعمل نماذج التضمين المحلية على المعالج المركزي CPU.</value></data>
   <data name="EmbHwGpus" xml:space="preserve"><value>وحدات GPU المكتشفة</value></data>
@@ -5791,4 +5791,24 @@
   <data name="Svc_DirectMlLicenseNotAccepted" xml:space="preserve"><value>وافق على ترخيص حزمة DirectML القابلة لإعادة التوزيع المعروض قبل تثبيتها.</value></data>
   <data name="Svc_DirectMlInstallFailed" xml:space="preserve"><value>تعذّر تثبيت حزمة DirectML القابلة لإعادة التوزيع أو إزالتها: {0}</value></data>
   <data name="EmbHwDirectMlNeededMissing" xml:space="preserve"><value>لا يحتوي Windows هذا على DirectML؛ وتحتاج التضمينات على GPU إلى {0} أو أحدث. حدِّث إلى Windows 11 الحالي أو ثبِّت حزمة DirectML القابلة لإعادة التوزيع من Microsoft.</value></data>
+  <data name="EmbHwGpuNotUsable" xml:space="preserve"><value>التضمينات: {0}</value></data>
+  <data name="EmbHwUnload" xml:space="preserve"><value>إلغاء التحميل</value></data>
+  <data name="EmbHwUnloadNamed" xml:space="preserve"><value>إلغاء تحميل {0} من الذاكرة</value></data>
+  <data name="EmbHwUnloaded" xml:space="preserve"><value>أُلغي تحميل {0} من الذاكرة؛ وسيُحمَّل مجددًا عند استخدامه التالي.</value></data>
+  <data name="EmbHwUnloadNothing" xml:space="preserve"><value>لم يكن {0} محمَّلًا.</value></data>
+  <data name="EmbHwHowItWorks" xml:space="preserve"><value>كيف يعمل اختيار العتاد</value></data>
+  <data name="EmbHwReasonIntegratedFp16Short" xml:space="preserve"><value>ليس لنماذج fp16</value></data>
+  <data name="EmbHwIntegratedFp16Label" xml:space="preserve"><value>لماذا لا تُستخدم وحدات GPU المدمجة لنماذج fp16</value></data>
+  <data name="EmbHwWarningLabel" xml:space="preserve"><value>حول هذا الاختيار</value></data>
+  <data name="EmbHwReasonLabel" xml:space="preserve"><value>لماذا هنا؟</value></data>
+  <data name="EmbHwChipAbout" xml:space="preserve"><value>حول {0}</value></data>
+  <data name="EmbHwCompatDefaultShort" xml:space="preserve"><value>مع الإعداد الافتراضي: {0}</value></data>
+  <data name="EmbSpeedFastestHere" xml:space="preserve"><value>الأسرع هنا: {0}</value></data>
+  <data name="EmbSpeedTypicalShort" xml:space="preserve"><value>{0} لمشروع نموذجي</value></data>
+  <data name="EmbSpeedAbout" xml:space="preserve"><value>حول هذا التقدير</value></data>
+  <data name="EmbSpeedShowAll" xml:space="preserve"><value>عرض كل الأجهزة</value></data>
+  <data name="LuNotLoaded" xml:space="preserve"><value>غير محمَّل</value></data>
+  <data name="LuSummaryInUse" xml:space="preserve"><value>قيد الاستخدام: {0}</value></data>
+  <data name="LuSummaryIdle" xml:space="preserve"><value>خاملة: {0}</value></data>
+  <data name="LuOpenHardware" xml:space="preserve"><value>التفاصيل في علامة تبويب العتاد</value></data>
 </root>

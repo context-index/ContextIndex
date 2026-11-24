@@ -13,7 +13,8 @@ slower. This page explains every reason and what to do about it.
 :::info[Only the AI chat uses the GPU]
 
 Indexing, search and the embeddings for semantic search run on the CPU in the release archives and the container image. GPU
-embeddings (DirectML) exist only in Windows builds made with `-p:ContextIndexDirectML=true`; see [Embeddings on the GPU](#embeddings-on-the-gpu).
+embeddings (DirectML) exist in the Windows builds: the Windows release archives and every build from source on Windows (unless it was made
+with `-p:ContextIndexDirectML=false`); see [Embeddings on the GPU](#embeddings-on-the-gpu).
 
 :::
 
@@ -185,7 +186,7 @@ The embeddings for semantic search are computed by the ONNX runtime. In the rele
 every platform; the default model (multilingual-e5-small, int8) is fastest there anyway (about 56 chunks per second on a 12-core
 laptop).
 
-The Windows release archives (and builds made with `-p:ContextIndexDirectML=true`) can use a GPU through DirectML for the fp16 model of the catalog
+The Windows release archives and builds from source on Windows can use a GPU through DirectML for the fp16 model of the catalog
 (`multilingual-e5-small-fp16`, *Only for GPU acceleration (DirectML)*): about 240 chunks per second on an RTX 5080 laptop GPU. Settings:
 
 | Key | Default | Meaning |
@@ -198,7 +199,8 @@ The hardware of every local embedding model is chosen, and the reason it does no
 On Windows 10 the DirectML of the system is too old (1.14.0 or newer is needed): install Microsoft's DirectML redistributable from the Hardware tab ([DirectML on Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10)) or update to the current Windows 11. Half-precision (fp16) models never run on an integrated GPU (risk of a GPU reset); int8 models can.
 
 When DirectML cannot be used, the embedding status reads `CPU (… threads); GPU unavailable: …` with the reason, for example
-`DirectML is only available on Windows` or `this build does not include DirectML (build with -p:ContextIndexDirectML=true)`.
+`DirectML is only available on Windows` or `this build does not include DirectML (it was built with -p:ContextIndexDirectML=false)`.
+The Hardware tab still lists the machine's GPUs in such a build, each with the reason it cannot be used for embeddings.
 
 ## Collect information before asking for help {#collect-information-before-asking-for-help}
 

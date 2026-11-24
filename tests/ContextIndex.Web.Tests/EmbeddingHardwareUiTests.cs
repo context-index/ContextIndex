@@ -112,7 +112,10 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
         Assert.Equal("Automatic (CPU (4 threads))", options[0].TextContent.Trim());
     }
 
-    /// <summary>fp16 on an integrated GPU is disabled, not only warned about, and the reason (GPU resets) is visible below the choice.</summary>
+    /// <summary>
+    /// fp16 on an integrated GPU is disabled, not only warned about: the option says "not for fp16" and the reason (GPU resets) is an (i) next
+    /// to the select, never a paragraph under every profile.
+    /// </summary>
     [Fact]
     public void Half_precision_models_cannot_be_put_on_an_integrated_gpu_and_the_choice_says_why()
     {
@@ -120,8 +123,11 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
             .Add(s => s.Value, EmbeddingDeviceChoices.Auto).Add(s => s.Threads, 12));
         var igpu = cut.FindAll("option").Single(o => o.GetAttribute("value") == EmbeddingDeviceChoices.Gpu(Igpu));
         Assert.True(igpu.HasAttribute("disabled"));
-        Assert.EndsWith("Disabled for half-precision (fp16) models on an integrated GPU: risk of a GPU reset.", igpu.TextContent.Trim(), StringComparison.Ordinal);
-        var note = One(cut, "[data-testid=embedding-device-igpu-fp16]").TextContent;
+        Assert.EndsWith(" · not for fp16", igpu.TextContent.Trim(), StringComparison.Ordinal);
+        var hint = One(cut, "[data-testid=embedding-device-igpu-fp16]");
+        Assert.NotNull(hint.QuerySelector("button[popovertarget]"));
+        Assert.Empty(cut.FindAll("p"));
+        var note = hint.TextContent;
         Assert.Contains("Windows then resets the GPU", note, StringComparison.Ordinal);
         Assert.Contains("int8 models can still use an integrated GPU", note, StringComparison.Ordinal);
         Assert.False(cut.FindAll("option").Single(o => o.GetAttribute("value") == EmbeddingDeviceChoices.Gpu(Rtx)).HasAttribute("disabled"));
@@ -176,6 +182,56 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
         Assert.Equal("cpu", cut.FindAll("[data-testid=embedding-planned]")[1].GetAttribute("data-device"));
     }
 
+    /// <summary>A build or system that cannot embed on a GPU still lists the machine's GPUs, each with the reason: never "No GPU detected".</summary>
+    [Theory]
+    [InlineData(EmbeddingHardwareReasons.NoDirectMl, "Embeddings: Not available in this build (no DirectML).")]
+    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "Embeddings: Needs Windows (DirectML) or a Mac with Apple Silicon (CoreML).")]
+    public void Gpus_this_build_cannot_use_are_listed_with_the_reason(string reason, string text)
+    {
+        var vulkanOnly = Rtx with { AdapterIndex = -1 };
+        var overview = Overview(Machine(unsupported: reason)) with
+        {
+            DetectedGpus = reason == EmbeddingHardwareReasons.UnsupportedOs ? [vulkanOnly] : [Rtx, Igpu],
+        };
+        var cut = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, overview));
+        Assert.Empty(cut.FindAll("[data-testid=embedding-gpu-none]"));
+        var gpus = cut.FindAll("[data-testid=embedding-gpu]");
+        Assert.Equal(reason == EmbeddingHardwareReasons.UnsupportedOs ? 1 : 2, gpus.Count);
+        Assert.All(gpus, g => Assert.Equal("false", g.GetAttribute("data-usable")));
+        Assert.All(cut.FindAll("[data-testid=embedding-gpu-unusable]"), u => Assert.Equal(text, u.TextContent.Trim()));
+        Assert.Contains("RTX 5080", gpus[0].TextContent, StringComparison.Ordinal);
+        if (reason == EmbeddingHardwareReasons.UnsupportedOs)
+        {
+            // No DirectML adapter on Linux: the chat runtime's device number only.
+            Assert.DoesNotContain("DirectML adapter", gpus[0].TextContent, StringComparison.Ordinal);
+            Assert.Contains("chat device 1 (Vulkan)", gpus[0].TextContent, StringComparison.Ordinal);
+        }
+        // Usable GPUs carry no such line.
+        var usable = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, Overview(Machine()) with { DetectedGpus = [Rtx, Igpu, Tiny] }));
+        Assert.Empty(usable.FindAll("[data-testid=embedding-gpu-unusable]"));
+    }
+
+    /// <summary>Load now and Unload are secondary: in the row's menu, Unload only for a loaded model.</summary>
+    [Fact]
+    public void Load_now_and_unload_are_in_the_row_menu_and_unload_needs_a_loaded_model()
+    {
+        var running = new EmbeddingExecution { Loaded = true, Threads = 12, Status = "CPU (12 threads)", Reason = EmbeddingHardwareReasons.AutoCpu };
+        string? unloaded = null;
+        var cut = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, Overview(Machine(), running: running))
+            .Add(s => s.OnUnload, (string id) => unloaded = id));
+        // No buttons in the row: both actions appear only in the opened menu.
+        Assert.Empty(cut.FindAll("[data-testid=embedding-load-now]"));
+        var menus = cut.FindAll("[data-testid=embedding-row-menu]");
+        Assert.Equal(2, menus.Count);
+        menus[0].Click();
+        var unload = One(cut, "[data-testid=embedding-unload]");
+        Assert.False(unload.HasAttribute("disabled"));
+        unload.Click();
+        Assert.Equal("e5", unloaded);
+        cut.FindAll("[data-testid=embedding-row-menu]")[1].Click();
+        Assert.True(One(cut, "[data-testid=embedding-unload]").HasAttribute("disabled"));
+    }
+
     [Fact]
     public void A_gpu_fallback_is_shown_as_a_warning_with_the_detail()
     {
@@ -183,7 +239,9 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
         var cut = context.Render<EmbeddingPlacement>(p => p.Add(s => s.Execution, running).Add(s => s.Threads, 12));
         Assert.Contains("Loading on the GPU failed.", cut.Markup, StringComparison.Ordinal);
         Assert.Contains("Detail: DXGI_ERROR_DEVICE_REMOVED", cut.Markup, StringComparison.Ordinal);
-        Assert.NotEmpty(cut.FindAll(".ci-warning-text"));
+        // The chip is a warning; the reason and the detail are its (i), not a sentence in the row.
+        Assert.NotEmpty(cut.FindAll(".ci-badge-warning"));
+        Assert.NotNull(One(cut, "[data-testid=embedding-placement-reason]").QuerySelector("[popover]"));
     }
 
     [Fact]
@@ -204,13 +262,21 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
         Assert.Equal(["true", "true", "false"], gpus.Select(g => g.GetAttribute("data-enabled")));
         Assert.Contains("RTX 5080: about", gpus[0].TextContent, StringComparison.Ordinal);
         Assert.Contains("Not enough GPU memory", gpus[2].TextContent, StringComparison.Ordinal);
-        Assert.Contains("With the current default it runs on CPU (12 threads).", cut.Markup, StringComparison.Ordinal);
+        Assert.Equal("With the default: CPU (12 threads)", One(cut, "[data-testid=model-compatibility-default]").TextContent.Trim());
+        // One row of chips: the CPU, ⚠ the RTX 5080 (this model is made for the CPU) and the integrated GPU (usually slower), ✗ the GPU without
+        // enough memory; each has its (i).
+        Assert.Equal(["warn", "warn", "no"], gpus.Select(g => g.GetAttribute("data-tone")));
+        Assert.StartsWith("CPU · ", One(cut, "[data-testid=model-compatibility-cpu]").QuerySelector("span")!.TextContent.Trim(), StringComparison.Ordinal);
+        Assert.Equal(4, cut.FindAll("[data-testid=model-compatibility-hint]").Count);
+        Assert.Equal("true", One(cut, "[data-testid=model-compatibility-cpu]").GetAttribute("data-default"));
 
         var none = context.Render<ModelHardwareCompatibility>(p => p.Add(s => s.Compatibility, compatibility with
         {
             Options = EmbeddingHardwareResolver.Options(Machine(unsupported: EmbeddingHardwareReasons.NoDirectMl), model.Id),
         }).Add(s => s.GpuUnavailableReason, EmbeddingHardwareReasons.NoDirectMl));
-        Assert.Contains("GPU: Not available in this build", One(none, "[data-testid=model-compatibility-no-gpu]").TextContent, StringComparison.Ordinal);
+        var noGpu = One(none, "[data-testid=model-compatibility-no-gpu]");
+        Assert.Equal("no", noGpu.GetAttribute("data-tone"));
+        Assert.Contains("Not available in this build", noGpu.QuerySelector("[data-testid=model-compatibility-hint-text]")!.TextContent, StringComparison.Ordinal);
     }
 
     [Fact]

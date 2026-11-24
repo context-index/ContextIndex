@@ -392,15 +392,18 @@ public sealed partial class DocsPartC
             { "hint", ".ci-tabpanel .ci-callout >> nth=0" },
             { "default-model", defaultCard },
         }, until: "[data-testid=model-entry] >> nth=1", below: 40, fade: true);
+        // The card's facts, quality and offline installation are behind "Details": opened for the picture.
+        await page.Locator($"{defaultCard} [data-testid=model-details-summary]").ClickAsync();
+        await SettleAsync(page);
         await DetailAsync(page, variant, "embeddings/model-card", defaultCard, new Regions
         {
             { "name", "h3.ci-model-name" },
             { "badges", ".ci-model-body > .ci-cluster" },
             { "advice", "[data-testid=model-advice]" },
-            { "facts", ".ci-model-body > p.ci-xs >> nth=0" },
+            { "facts", ".ci-model-details > p.ci-xs >> nth=0" },
             { "measured", "[data-testid=model-measured]" },
             { "actions", ".ci-model-entry > .ci-cluster-end" },
-            { "manual", ".ci-stack-sm > p.ci-mono" },
+            { "manual", "[data-testid=model-offline-install]" },
         });
         await DetailAsync(page, variant, "embeddings/profiles", "[data-testid=profile-table]", new Regions
         {

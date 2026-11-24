@@ -270,6 +270,9 @@ ort_stage "$ORT" libonnxruntime.dylib "Mach-O"
 scripts/release/check-onnx-runtime.sh "$ORT" osx-arm64 cpu >/dev/null || fail "check-onnx-runtime: a macOS archive is rejected"
 grep -q 'onnx-flavor.sh' scripts/release/build-artifact.sh || fail "build-artifact.sh does not choose the ONNX Runtime build with onnx-flavor.sh"
 grep -q 'check-onnx-runtime.sh' scripts/release/build-artifact.sh || fail "build-artifact.sh does not check the ONNX Runtime of the archive"
+# The build's own default follows the build machine (DirectML on Windows, Directory.Build.props): both values are passed explicitly.
+grep -q -- '-p:ContextIndexDirectML=true' scripts/release/build-artifact.sh || fail "build-artifact.sh does not pass ContextIndexDirectML=true for directml"
+grep -q -- '-p:ContextIndexDirectML=false' scripts/release/build-artifact.sh || fail "build-artifact.sh does not pass ContextIndexDirectML=false for cpu"
 if grep -Eq 'CONTEXTINDEX_DIRECTML: *"?false' .github/workflows/release.yml; then fail "release.yml builds the Windows archive without GPU embeddings"; fi
 
 # ---- GitHub steps against a stub of gh (no network) -----------------------------------------------------------------------------------

@@ -107,6 +107,62 @@ public sealed class EmbeddingHardwareApiTests(EmbeddingHardwareApiTests.Fixture 
         Assert.Equal(HttpStatusCode.Forbidden, (await reader.PutAsJsonAsync(Url + "/profiles/eh-fp16", new { device = "cpu" }, Ct)).StatusCode);
     }
 
+    /// <summary>A build without DirectML (or a system without GPU embeddings) still lists the machine's GPUs, with the reason they are not used.</summary>
+    [Fact]
+    public async Task A_build_without_directml_still_detects_the_gpus_of_the_machine()
+    {
+        var admin = await fixture.AdminAsync();
+        fixture.Detector.Unsupported = EmbeddingHardwareReasons.NoDirectMl;
+        try
+        {
+            var overview = await JsonAsync(await admin.GetAsync(Url + "?refresh=true", Ct));
+            Assert.Equal(EmbeddingHardwareReasons.NoDirectMl, overview.GetProperty("gpuUnavailableReason").GetString());
+            Assert.False(overview.GetProperty("gpuSelectable").GetBoolean());
+            Assert.Empty(overview.GetProperty("gpus").EnumerateArray());
+            var detected = overview.GetProperty("detectedGpus").EnumerateArray().ToList();
+            Assert.Equal(["NVIDIA GeForce RTX 5080 Laptop GPU", "AMD Radeon(TM) 890M Graphics"], detected.Select(g => g.GetProperty("name").GetString()));
+            Assert.Equal([0, 1], detected.Select(g => g.GetProperty("adapterIndex").GetInt32()));
+            Assert.Equal("uuid:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2", detected[0].GetProperty("stableId").GetString());
+        }
+        finally
+        {
+            fixture.Detector.Unsupported = null;
+            await JsonAsync(await admin.GetAsync(Url + "?refresh=true", Ct));
+        }
+    }
+
+    /// <summary>Linux and Intel Macs have no DXGI: the chat runtime's Vulkan devices are the machine's GPUs (no CPU or software renderer).</summary>
+    [Fact]
+    public void Without_dxgi_the_vulkan_devices_are_the_machines_gpus()
+    {
+        var gpus = EmbeddingHardwareResolver.FromVulkan(
+        [
+            .. fixture.Vulkan.Result.Devices,
+            new GpuDevice { Index = 2, Name = "llvmpipe (LLVM 17.0.6, 256 bits)", Kind = GpuDeviceKind.Cpu, VendorId = 0x10005 },
+        ]);
+        Assert.Equal(["AMD Radeon(TM) 890M Graphics", "NVIDIA GeForce RTX 5080 Laptop GPU"], gpus.Select(g => g.Name));
+        Assert.All(gpus, g => Assert.Equal(-1, g.AdapterIndex));
+        Assert.Equal([0, 1], gpus.Select(g => g.VulkanIndex ?? -1));
+        Assert.Equal("uuid:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2", gpus[1].StableId);
+    }
+
+    /// <summary>Unload: administrators only, local profiles only, audited also when nothing was loaded (old → new).</summary>
+    [Fact]
+    public async Task Unloading_a_model_is_audited_and_limited_to_local_profiles()
+    {
+        var admin = await fixture.AdminAsync();
+        var reader = await fixture.LoginAsync("eh-reader", WebTestFactory.UserPassword);
+        Assert.Equal(HttpStatusCode.Forbidden, (await reader.PostAsync(Url + "/profiles/eh-fp16/unload", null, Ct)).StatusCode);
+        var result = await JsonAsync(await admin.PostAsync(Url + "/profiles/eh-fp16/unload", null, Ct));
+        Assert.Equal("eh-fp16", result.GetProperty("profileId").GetString());
+        Assert.False(result.GetProperty("unloaded").GetBoolean());
+        var entry = (await AuditAsync("embedding-profile.model-unloaded")).Last(a => a.Target == "eh-fp16");
+        Assert.Equal("admin", entry.Actor);
+        Assert.Contains("not loaded → not loaded", entry.Details, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync(Url + "/profiles/eh-ollama/unload", null, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsync(Url + "/profiles/missing/unload", null, Ct)).StatusCode);
+    }
+
     [Fact]
     public async Task The_overview_lists_the_gpus_in_directml_order_with_the_ids_of_the_chat_runtime()
     {

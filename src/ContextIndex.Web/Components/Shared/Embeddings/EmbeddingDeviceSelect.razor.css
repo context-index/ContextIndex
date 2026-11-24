@@ -1,4 +1,5 @@
-/* The hardware choice of local embedding models: the select and the warning of the selected option. */
-.ci-eds { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.ci-eds ::deep .ci-select { max-width: 100%; text-overflow: ellipsis; }
-.ci-eds-warning { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--ci-warning-text); overflow-wrap: anywhere; }
+/* The hardware choice of local embedding models: the select (at least 15rem, the full label as its tooltip) and its (i) hints in one row. */
+.ci-eds { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ci-eds ::deep .ci-field { flex: 1 1 15rem; min-width: min(100%, 15rem); }
+.ci-eds ::deep .ci-select { inline-size: 100%; max-width: 100%; text-overflow: ellipsis; }
+.ci-eds { max-inline-size: 26rem; }

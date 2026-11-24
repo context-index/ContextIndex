@@ -1,25 +1,29 @@
 @using ContextIndex.Infrastructure.Embeddings
 @using ContextIndex.Modules.Chat.Runtime
 @inject IStringLocalizer<SharedResource> L
-@* Where a local embedding model runs: the plan (where it will run) or the loaded model (where it runs now), with the reason when it does not run
-   on the GPU it was given or when the CPU is the better choice; a fallback (a GPU was wanted but cannot be used) is shown as a warning. *@
-<div class="ci-stack-xs" data-testid="@TestId" data-device="@(OnGpu ? "gpu" : "cpu")" data-reason="@(ReasonCode ?? "")">
-    <span class="ci-cluster">
-        <Badge Tone="@(Fallback ? Tone.Warning : OnGpu ? Tone.Success : Tone.Neutral)" Icon="@(Fallback ? Icons.Warning : OnGpu ? Icons.Sparkle : Icons.Chip)">@Where</Badge>
-        @if (Plan is { Source: EmbeddingDeviceSource.Profile } && Execution is null)
-        {
-            <span class="ci-muted ci-xs">@L["EmbHwSourceProfile"]</span>
-        }
-    </span>
-    @if (ReasonCode is { Length: > 0 } reason)
+@* Where a local embedding model runs: the plan (where it will run) or the loaded model (where it runs now) as one chip ("CPU (12 threads)",
+   "GPU 0: RTX 5080"); the reason (why not on the GPU it was given, or why the CPU is the better choice) and a failure's detail are the
+   chip's (i), not a sentence in the row. A fallback (a GPU was wanted but cannot be used) is a warning chip with a warning (i). *@
+<span class="ci-cluster ci-epl" data-testid="@TestId" data-device="@(OnGpu ? "gpu" : "cpu")" data-reason="@(ReasonCode ?? "")">
+    <Badge Tone="@(Fallback ? Tone.Warning : OnGpu ? Tone.Success : Tone.Neutral)" Icon="@(Fallback ? Icons.Warning : OnGpu ? Icons.Sparkle : Icons.Chip)">@Where</Badge>
+    @if (Plan is { Source: EmbeddingDeviceSource.Profile } && Execution is null)
     {
-        <span class="@(Fallback ? "ci-warning-text" : "ci-muted") ci-xs" dir="auto">@EmbeddingHardwareUi.Reason(L, reason)</span>
+        <span class="ci-muted ci-xs">@L["EmbHwSourceProfile"]</span>
     }
-    @if (Execution?.Detail is { Length: > 0 } detail)
+    @if (ReasonCode is { Length: > 0 } || Execution?.Detail is { Length: > 0 })
     {
-        <span class="ci-muted ci-xs ci-break" dir="auto">@L["EmbHwDetail", detail]</span>
+        <InfoHint Label="@L["EmbHwReasonLabel"]" Tone="@(Fallback ? Tone.Warning : Tone.Neutral)" TestId="@($"{TestId}-reason")">
+            @if (ReasonCode is { Length: > 0 } reason)
+            {
+                <span dir="auto">@EmbeddingHardwareUi.Reason(L, reason)</span>
+            }
+            @if (Execution?.Detail is { Length: > 0 } detail)
+            {
+                <span class="ci-break" dir="auto"> @L["EmbHwDetail", detail]</span>
+            }
+        </InfoHint>
     }
-</div>
+</span>
 
 @code {
     /// <summary>Where the model is to run (used when <see cref="Execution"/> is null).</summary>

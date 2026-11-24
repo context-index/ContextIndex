@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Checks the ONNX Runtime of a staged release archive: web/ and cli/ contain the native library of the expected build (directml or cpu,
 # scripts/release/onnx-flavor.sh), and no DirectML.dll is shipped anywhere (it is not MIT-licensed; Windows' own or the redistributable
-# installed at runtime is used).
+# installed at runtime is used). A build from source on Windows defaults to the DirectML build (Directory.Build.props), so a win-* archive
+# built with the CPU build (CONTEXTINDEX_DIRECTML=false) and a Linux or macOS archive built on Windows are both checked here.
 # Usage: scripts/release/check-onnx-runtime.sh <staged archive folder> <rid> <directml|cpu>
 set -euo pipefail
 STAGE=${1:?staged archive folder}; RID=${2:?rid}; FLAVOR=${3:?flavor}

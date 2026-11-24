@@ -1,0 +1,18 @@
+/* A closed-until-asked section: the summary is one row with a turning chevron (mirrored in right-to-left layouts); quiet summaries look
+   like a small link, the others like a bordered row. The body keeps the page's spacing rhythm. */
+.ci-disclosure { min-width: 0; }
+.ci-disclosure-summary {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0; cursor: pointer; list-style: none; border-radius: var(--ci-radius-sm);
+    font-size: var(--ci-text-sm); color: var(--ci-text-2);
+}
+.ci-disclosure-summary::-webkit-details-marker { display: none; }
+.ci-disclosure-summary:hover { color: var(--ci-text); }
+.ci-disclosure-summary:focus-visible { outline: 2px solid var(--ci-border-focus); outline-offset: 2px; }
+.ci-disclosure-chevron { display: inline-flex; transition: transform var(--ci-duration) var(--ci-ease); }
+[dir="rtl"] .ci-disclosure-chevron { transform: scaleX(-1); }
+.ci-disclosure[open] > .ci-disclosure-summary .ci-disclosure-chevron { transform: rotate(90deg); }
+.ci-disclosure-body { padding-block-start: 8px; min-width: 0; }
+.ci-disclosure:not(.ci-disclosure-quiet) { border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); background: var(--ci-surface-2); }
+.ci-disclosure:not(.ci-disclosure-quiet) > .ci-disclosure-summary { display: flex; padding: 8px 12px; }
+.ci-disclosure:not(.ci-disclosure-quiet) > .ci-disclosure-body { padding: 0 12px 12px; }
+@media (prefers-reduced-motion: reduce) { .ci-disclosure-chevron { transition: none; } }

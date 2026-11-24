@@ -183,7 +183,7 @@ public static class EmbeddingHardwareReasons
         AutoCpu => "this model runs fastest on the CPU",
         ConfigurationCpu => "the configuration allows only the CPU (ContextIndex:Embeddings:Acceleration = Cpu)",
         UnsupportedOs => "GPU embeddings need Windows (DirectML) or macOS on Apple Silicon (CoreML); this system embeds on the CPU",
-        NoDirectMl => "this build does not include DirectML (build with -p:ContextIndexDirectML=true)",
+        NoDirectMl => "this build does not include DirectML (it was built with -p:ContextIndexDirectML=false)",
         DirectMlOutdated => $"the DirectML of this Windows is missing or older than {DirectMlRuntime.MinimumVersion.ToString(3)} (Windows 11 or the DirectML redistributable needed)",
         NoCoreMl => "this build's ONNX Runtime has no CoreML execution provider",
         IntegratedFp16 => "half-precision (fp16) models are not run on integrated GPUs (risk of a GPU reset)",
@@ -220,6 +220,12 @@ public sealed record EmbeddingHardwareEnvironment
     /// CoreML device of a Mac with Apple Silicon; empty otherwise.
     /// </summary>
     public IReadOnlyList<EmbeddingGpu> Gpus { get; init; } = [];
+    /// <summary>
+    /// Every GPU of the machine, also those this build or operating system cannot use for embeddings: <see cref="Gpus"/> when there are
+    /// any, else the DXGI adapters (Windows: a build without DirectML) or the chat runtime's Vulkan devices (Linux, Intel Macs). Shown on
+    /// the Hardware tab with the reason they are not used (<see cref="GpuUnsupported"/>); never offered as a choice.
+    /// </summary>
+    public IReadOnlyList<EmbeddingGpu> SystemGpus { get; init; } = [];
     /// <summary>The DirectML library this process uses or would load (Windows builds with DirectML), else null.</summary>
     public DirectMlLibrary? DirectMl { get; init; }
     /// <summary>The execution provider of the GPUs (DirectML or CoreML) when the platform has one (also with a too old DirectML), else null.</summary>
@@ -394,6 +400,18 @@ public static class EmbeddingHardwareResolver
         }
         return result;
     }
+
+    /// <summary>
+    /// The GPUs the chat runtime's Vulkan probe found (no DXGI: Linux, macOS), as the Hardware tab lists them where embeddings cannot use
+    /// them: same stable ids as the chat models, no DirectML adapter (<see cref="EmbeddingGpu.AdapterIndex"/> -1). CPUs and software
+    /// renderers (llvmpipe) are left out.
+    /// </summary>
+    public static IReadOnlyList<EmbeddingGpu> FromVulkan(IReadOnlyList<GpuDevice> vulkan) =>
+        vulkan.Where(d => d.Kind != GpuDeviceKind.Cpu && d.Supported).Select(d => new EmbeddingGpu
+        {
+            StableId = d.StableId, Name = d.Name, AdapterIndex = -1, VulkanIndex = d.Index, Kind = d.Kind, VendorId = d.VendorId,
+            DedicatedMemoryBytes = d.MemoryBytes, Luid = d.Luid,
+        }).ToList();
 }
 
 /// <summary>Why an option works but may not be a good idea (the UI localizes the codes).</summary>

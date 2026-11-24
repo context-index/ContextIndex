@@ -3,10 +3,12 @@
 @inject IStringLocalizer<SharedResource> L
 @* The hardware of local embedding models (the default of all models or one profile's own choice): automatic, the CPU and every detected GPU.
    Options that cannot work here (this build or operating system, the configuration, too little GPU memory for the model) are listed disabled
-   with the reason; the selected option's warning (an integrated GPU, a model made for the CPU, CoreML not verified yet) is shown below, and
-   why integrated GPUs are disabled for half-precision (fp16) models. A stored GPU that is not detected now stays selectable as "(not detected)". *@
+   with the reason ("not for fp16" for half-precision models on an integrated GPU); the selected option's warning (an integrated GPU, a model
+   made for the CPU, CoreML not verified yet) and why integrated GPUs are disabled for fp16 models are (i) hints next to the select, never
+   paragraphs. The select's tooltip is the full label of the choice. A stored GPU that is not detected now stays selectable as "(not detected)". *@
 <div class="ci-eds" data-testid="@TestId" data-value="@(Value ?? "")">
-    <Select TValue="string" Label="@Label" HideLabel="HideLabel" Value="@(Value ?? "")" ValueChanged="ChangeAsync" Disabled="Busy" data-testid="embedding-device-select">
+    <Select TValue="string" Label="@Label" HideLabel="HideLabel" Value="@(Value ?? "")" ValueChanged="ChangeAsync" Disabled="Busy" data-testid="embedding-device-select"
+            title="@SelectedLabel">
         @if (InheritLabel is not null)
         {
             <SelectOption Value="@("")">@InheritLabel</SelectOption>
@@ -22,18 +24,12 @@
     </Select>
     @if (Selected is { Warning: { } warning })
     {
-        <p class="ci-eds-warning ci-xs" role="note" data-testid="embedding-device-warning">
-            <Icon Path="@Icons.Warning" Size="14" StrokeWidth="2" />
-            <span>@EmbeddingHardwareUi.Warning(L, warning)</span>
-        </p>
+        <InfoHint Label="@L["EmbHwWarningLabel"]" Tone="Tone.Warning" TestId="embedding-device-warning" data-warning="@warning">@EmbeddingHardwareUi.Warning(L, warning)</InfoHint>
     }
     @if (Options.Any(o => o.Reason == EmbeddingHardwareReasons.IntegratedFp16))
     {
-        @* fp16 on an integrated GPU is not only discouraged but disabled: say why, visibly (a disabled option's reason is easy to miss). *@
-        <p class="ci-eds-warning ci-xs" role="note" data-testid="embedding-device-igpu-fp16">
-            <Icon Path="@Icons.Warning" Size="14" StrokeWidth="2" />
-            <span>@L["EmbHwIntegratedFp16Note"]</span>
-        </p>
+        @* fp16 on an integrated GPU is disabled, not only discouraged: the option says "not for fp16", the (i) says why. *@
+        <InfoHint Label="@L["EmbHwIntegratedFp16Label"]" TestId="embedding-device-igpu-fp16">@L["EmbHwIntegratedFp16Note"]</InfoHint>
     }
 </div>
 
@@ -59,6 +55,11 @@
     [Parameter] public EventCallback<string?> OnChange { get; set; }
 
     private EmbeddingDeviceOption? Selected => Options.FirstOrDefault(o => o.Choice == (Value ?? InheritedChoice));
+
+    /// <summary>The selected option's full label (the select's tooltip: a narrow column may cut it).</summary>
+    private string? SelectedLabel => Value is null ? InheritLabel
+        : Options.FirstOrDefault(o => o.Choice == Value) is { } option ? EmbeddingHardwareUi.Option(L, option, Threads, AutomaticNow)
+        : MissingChoice is { } missing ? L["EmbHwOptionMissing", DeviceName ?? missing].Value : null;
 
     private string? MissingChoice => EmbeddingDeviceChoices.DeviceIdOf(Value) is not null && Options.All(o => o.Choice != Value) ? Value : null;
 

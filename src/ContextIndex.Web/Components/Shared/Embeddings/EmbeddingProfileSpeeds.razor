@@ -3,7 +3,9 @@
 @* The Hardware tab's speed section: for every local profile the device its model is to run on, the speed expected there (with its confidence),
    the speed measured there while indexing on this machine and the time for the typical project; when another device would be faster, which
    one. Measurements replace estimates once enough chunks were embedded; an estimate is never shown as a measurement. *@
-<Section Title="@L["EmbSpeedProfilesTitle"]" Description="@L["EmbSpeedProfilesHint"]" Flush="true">
+<Section Flush="true">
+    <TitleContent><span class="ci-esps-title">@L["EmbSpeedProfilesTitle"] <InfoHint Label="@L["Help"]" TestId="embedding-speed-hint">@L["EmbSpeedProfilesHint"]</InfoHint></span></TitleContent>
+    <ChildContent>
     <DataTable Items="Overview.Profiles" Caption="@L["EmbSpeedProfilesTitle"]" MinWidth="320px" Key="p => p.ProfileId" TestId="embedding-speed-profiles" Paginate="false">
         <HeaderContent>
             <th scope="col">@L["EmbHwColProfile"]</th>
@@ -68,6 +70,7 @@
         <EmptyContent><EmptyState Compact="true" Icon="@Icons.Cube" Title="@L["EmbSpeedNoLocalProfiles"]" /></EmptyContent>
     </DataTable>
     <p class="ci-m0 ci-muted ci-xs ci-esps-foot" data-testid="embedding-speed-typical-note">@EmbeddingSpeedUi.Typical(L, Overview.TypicalChunks, Overview.TypicalProjects)</p>
+    </ChildContent>
 </Section>
 
 @code {
