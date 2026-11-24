@@ -1,0 +1,186 @@
+---
+title: Chiavi API
+description: Gli endpoint per le chiavi API dell'API HTTP di ContextIndex, con accesso, parametri, corpi delle richieste e delle risposte, codici di stato ed esempi curl.
+toc_max_heading_level: 2
+---
+
+Crea, elenca e revoca le chiavi API. Le chiavi si gestiscono tramite una sessione del browser; le chiavi stesse consentono solo operazioni di lettura. Il formato delle chiavi, la limitazione dell'accesso ai progetti
+e tutti i messaggi: [Chiavi API](../authentication#api-keys); nell'interfaccia web: [Accesso API](../../user-guide/api-access).
+
+Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Riepilogo | Accesso |
+|---|---|---|
+| [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Elenca le chiavi API di chi effettua la chiamata (amministratori: tutte le chiavi con all=true). | Sessione |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Crea una chiave API di sola lettura. Il segreto viene restituito una sola volta. | Sessione |
+| [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Revocare immediatamente una chiave API. | Sessione |
+
+## `GET /api/v1/account/api-keys` {#get-account-api-keys}
+
+Elenca le chiavi API di chi effettua la chiamata (amministratori: tutte le chiavi con all=true).
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `all` | query | booleano | no | `false` | Amministratori: elenca le chiavi di tutti gli utenti anziché solo le tue. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: array di [`ApiKeyResponse`](#schema-apikeyresponse) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/account/api-keys"
+```
+
+## `POST /api/v1/account/api-keys` {#post-account-api-keys}
+
+Crea una chiave API di sola lettura. Il segreto viene restituito una sola volta.
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Corpo della richiesta** (obbligatorio)
+
+| Tipo di contenuto | Schema |
+|---|---|
+| `application/json` | [`CreateApiKeyRequest`](#schema-createapikeyrequest) |
+
+Esempio (chiave per una pipeline CI, un progetto, 90 giorni):
+
+```json
+{
+  "name": "CI pipeline",
+  "projectIds": [
+    "shop-backend"
+  ],
+  "expiresInDays": 90
+}
+```
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`CreatedApiKeyResponse`](#schema-createdapikeyresponse) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"CI pipeline","projectIds":["shop-backend"],"expiresInDays":90}' \
+  "http://127.0.0.1:5184/api/v1/account/api-keys"
+```
+
+## `DELETE /api/v1/account/api-keys/{id}` {#delete-account-api-keys-id}
+
+Revocare immediatamente una chiave API.
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `id` | percorso | stringa (uuid) | sì |  | ID della chiave API (l'ID nell'elenco delle chiavi; non il segreto). |
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `204` | Nessun contenuto | Nessun corpo |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## Schemi {#schemas}
+
+Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle proprietà sono in `camelCase`; le proprietà con valore `null` vengono omesse dalle risposte.
+
+### `ApiKeyResponse` {#schema-apikeyresponse}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `id` | stringa (uuid) | sì |  |
+| `name` | stringa | sì |  |
+| `prefix` | stringa | sì |  |
+| `ownerUserId` | stringa | sì |  |
+| `projectIds` | array di stringhe | sì |  |
+| `createdAt` | stringa (date-time) | sì |  |
+| `expiresAt` | stringa (date-time), ammette null | sì |  |
+| `lastUsedAt` | stringa (date-time), ammette null | sì |  |
+| `revokedAt` | stringa (date-time), ammette null | sì |  |
+
+### `CreateApiKeyRequest` {#schema-createapikeyrequest}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `name` | stringa | sì |  |
+| `projectIds` | array di stringhe, ammette null | sì |  |
+| `expiresInDays` | intero (int32), ammette null | sì |  |
+
+### `CreatedApiKeyResponse` {#schema-createdapikeyresponse}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `id` | stringa (uuid) | sì |  |
+| `name` | stringa | sì |  |
+| `prefix` | stringa | sì |  |
+| `secret` | stringa | sì |  |
+| `expiresAt` | stringa (date-time), ammette null | sì |  |
+| `projectIds` | array di stringhe | sì |  |
+
+{/* END GENERATED API REFERENCE */}

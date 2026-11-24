@@ -1,0 +1,163 @@
+---
+title: Qualità della ricerca
+description: Quanto sono efficaci le ricerche nel trovare ciò che cercano gli utenti - ricerche senza risultati, a bassa confidenza e degradate, latenza per modalità e canale, aggiornamento dell'indice e query di riferimento che misurano il recupero sull'indice attivo.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Qualità della ricerca** mostra se le ricerche di utenti, agenti e chat trovano qualcosa: quante non restituiscono nulla, quante
+si basano su uno solo dei due sistemi di recupero, quanto è veloce ogni modalità di ricerca e se gli indici sono aggiornati. Con le **query di
+riferimento** misuri il recupero stesso: query abbinate al documento che dovrebbero trovare, valutate sull'indice attivo.
+
+Apri la pagina dalla barra laterale, in **Monitoraggio → Qualità della ricerca** (indirizzo `/monitoring/search`). Solo gli amministratori possono vederla.
+
+I dati provengono dalle ricerche di tutti i canali: la pagina [Ricerca](./search), l'API HTTP, gli strumenti MCP e la Chat IA. I
+suggerimenti per parole chiave della casella di ricerca globale non vengono conteggiati. Per impostazione predefinita vengono conservati solo conteggi e tempi, mai il testo
+delle query.
+
+## La pagina {#the-page}
+
+<Screenshot
+  name="search-quality/page"
+  alt="Qualità della ricerca: l'intervallo temporale, i quattro indicatori, le ricerche al giorno, la latenza per modalità e canale, le query senza risultati, l'aggiornamento dell'indice e le query di riferimento"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'kpis'},
+    {n: 3, region: 'per-day'},
+    {n: 4, region: 'latency'},
+    {n: 5, region: 'zero-results'},
+    {n: 6, region: 'freshness'},
+    {n: 7, region: 'reference'},
+  ]}
+/>
+
+1. L'intervallo temporale: <span class="ci-ui">24 h</span>, <span class="ci-ui">7 giorni</span> (predefinito), <span class="ci-ui">30 giorni</span>,
+   <span class="ci-ui">90 giorni</span>, <span class="ci-ui">1 anno</span> o <span class="ci-ui">Personalizzato</span>, entro
+   il periodo di conservazione dei dati di utilizzo (<span class="ci-ui">Conservazione dei dati di utilizzo (giorni)</span> nelle [impostazioni](../administration/settings),
+   90 per impostazione predefinita). Vedi [L'intervallo temporale](./api-analytics#the-time-range). <span class="ci-ui">Aggiorna</span>, accanto all'intervallo, ricarica la
+   pagina.
+2. Gli [indicatori](#figures).
+3. <span class="ci-ui">Ricerche al giorno</span>: ricerche, ricerche senza risultati, a bassa confidenza e degradate
+   (<span class="ci-ui">Totali giornalieri</span>, per giorno UTC).
+4. <span class="ci-ui">Latenza per modalità</span> (`hybrid`, `keyword`, `semantic`) e <span class="ci-ui">Latenza per canale</span>
+   (<span class="ci-ui">Interfaccia web</span>, <span class="ci-ui">API HTTP</span>, <span class="ci-ui">MCP (agenti IA)</span>, <span class="ci-ui">Riga di comando (CLI)</span> e <span class="ci-ui">Valutazione della qualità di ricerca</span> per le query di riferimento): <span class="ci-ui">Richieste</span>,
+   <span class="ci-ui">Media</span>, <span class="ci-ui">P50</span> e <span class="ci-ui">P95</span>. Questi percentili sono
+   esatti.
+5. <span class="ci-ui">Query senza risultati più frequenti</span>: le 20 query più frequenti che non hanno trovato nulla, con il relativo
+   conteggio (confrontate ignorando maiuscole, minuscole e spazi iniziali e finali). Solo quando il testo delle query viene registrato, vedi [sotto](#query-text).
+6. <span class="ci-ui">Aggiornamento dell'indice</span>: per ogni progetto, <span class="ci-ui">Ultima indicizzazione riuscita</span> e
+   <span class="ci-ui">Indicizzato</span>, <span class="ci-ui">Obsoleto</span> o <span class="ci-ui">mai indicizzato</span>. L'ID del progetto apre
+   le relative statistiche. Lo stato *Obsoleto* è spiegato nella [Dashboard operativa](./operations-dashboard#tiles).
+7. Le [query di riferimento](#reference-queries).
+
+## Indicatori {#figures}
+
+<Screenshot
+  name="search-quality/kpis"
+  alt="Ricerche, ricerche senza risultati, a bassa confidenza e degradate"
+  marks={[
+    {n: 1, region: 'searches'},
+    {n: 2, region: 'zero-results'},
+    {n: 3, region: 'low-confidence'},
+    {n: 4, region: 'degraded'},
+  ]}
+/>
+
+| # | Indicatore | Cosa mostra | Cosa ti dice |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Ricerche</span> | Tutte le ricerche nell'intervallo, con <span class="ci-ui">… non riuscite</span> (ricerche terminate con un errore) | |
+| 2 | <span class="ci-ui">Nessun risultato</span> | Le ricerche riuscite che non hanno trovato nulla e la loro percentuale | Gli utenti cercano qualcosa che non è indicizzato oppure usano parole assenti nei documenti. Esamina le [query senza risultati](#query-text). |
+| 3 | <span class="ci-ui">Bassa confidenza</span> | <span class="ci-ui">… delle ricerche ibride il cui miglior risultato proviene da un solo sistema di recupero</span> | In una ricerca ibrida, la ricerca per parole chiave e quella semantica concordano sul miglior risultato quando questo è affidabile. Quando lo trova solo una delle due, il risultato è meno certo: spesso si tratta di un nome raro (solo parole chiave) o di una domanda vaga (solo semantica). |
+| 4 | <span class="ci-ui">Degradate</span> | <span class="ci-ui">La ricerca semantica non era disponibile</span>: ricerche eseguite in una modalità meno efficace di quella richiesta | Il modello di embedding era assente o ha generato un errore, quindi una ricerca ibrida o semantica ha usato come ripiego la ricerca per parole chiave. Vedi [Modelli ed embedding](./models-and-embeddings). |
+
+## Testo delle query {#query-text}
+
+Il testo delle query viene registrato solo quando un amministratore attiva <span class="ci-ui">Registra il testo delle query di ricerca</span> nelle
+[impostazioni](../administration/settings) (<span class="ci-ui">Disattivato per impostazione predefinita: vengono conservati solo conteggi e tempi.</span>). Fino ad
+allora il pannello mostra <span class="ci-ui">Il testo delle query non viene registrato</span> —
+<span class="ci-ui">Attiva «Registra il testo delle query di ricerca» nelle impostazioni di sistema per vedere le query senza risultati (conservate solo per il periodo
+configurato).</span> con un link alle <span class="ci-ui">Impostazioni</span>.
+
+Il testo delle query registrato viene eliminato dopo il numero di giorni indicato in <span class="ci-ui">Testo delle query registrato</span> nelle [impostazioni di
+monitoraggio](../administration/monitoring) (7 per impostazione predefinita, 1–365); i conteggi restano. Solo le ricerche effettuate mentre l'opzione è attiva hanno un
+testo registrato. Nelle schermate l'opzione è attiva, quindi sono elencate le ricerche per parole chiave con termini che nessuno dei progetti di esempio contiene.
+
+## Query di riferimento {#reference-queries}
+
+<span class="ci-ui">Query con il documento che dovrebbe essere trovato; valutate sull'indice attivo (posizione tra i primi 10).</span>
+
+<Screenshot
+  name="search-quality/reference"
+  alt="Query di riferimento: Valuta ora, il riepilogo con Hit@1, Hit@3, Hit@10, rango reciproco medio e latenza media, il modulo e la tabella delle query con la loro ultima posizione"
+  marks={[
+    {n: 1, region: 'evaluate'},
+    {n: 2, region: 'summary'},
+    {n: 3, region: 'form'},
+    {n: 4, region: 'table'},
+  ]}
+/>
+
+1. <span class="ci-ui">Valuta ora</span> esegue una volta ogni query di riferimento (i primi 10 risultati, con i tuoi permessi) e ne memorizza
+   la posizione e il tempo: <span class="ci-ui">Query di riferimento valutate.</span> Il pulsante è disabilitato finché non ci sono query di riferimento.
+   Nulla viene eseguito automaticamente: esegui la valutazione dopo aver modificato i progetti, il modello di embedding o le impostazioni e confronta i risultati.
+2. Il riepilogo dell'ultima valutazione:
+
+   | Indicatore | Cosa mostra |
+   |---|---|
+   | <span class="ci-ui">Hit@1</span>, <span class="ci-ui">Hit@3</span>, <span class="ci-ui">Hit@10</span> | La percentuale di query il cui documento atteso era il primo risultato, tra i primi tre o tra i primi dieci. |
+   | <span class="ci-ui">Rango reciproco medio</span> | La media di 1 ÷ posizione (1 per la posizione 1, 0,5 per la posizione 2, …, 0 se non è tra i primi 10): un unico valore per l'intero insieme; 1,000 è il valore perfetto. |
+   | <span class="ci-ui">Latenza media</span> | Il tempo medio di una query, con <span class="ci-ui">… di … query valutate</span>. |
+
+3. Il modulo per aggiungere una query:
+
+   | Campo | Valori | Note |
+   |---|---|---|
+   | <span class="ci-ui">Query</span> | 1–500 caratteri, obbligatorio | Ciò che chiederebbe un utente. |
+   | <span class="ci-ui">Percorso del documento atteso</span> | 1–512 caratteri, obbligatorio, ad esempio `docs/orders.md` | Il percorso del documento che dovrebbe essere trovato, relativo alla sua cartella sorgente, eventualmente preceduto dal nome della sorgente. Un risultato viene conteggiato quando il suo percorso **inizia con** questo testo, quindi una cartella (`src/Basket.API/`) accetta qualsiasi documento al suo interno. |
+   | <span class="ci-ui">Progetto</span> | <span class="ci-ui">Tutti i progetti</span> o un progetto | Dove viene eseguita la ricerca della query. |
+   | <span class="ci-ui">Modalità</span> | <span class="ci-ui">Ibrida</span> (predefinita), <span class="ci-ui">Parole chiave</span>, <span class="ci-ui">Semantica</span> | La modalità di ricerca della query. |
+
+   <span class="ci-ui">Aggiungi query di riferimento</span> la aggiunge (<span class="ci-ui">Query di riferimento aggiunta.</span>); verrà valutata alla
+   successiva selezione di *Valuta ora*.
+4. La tabella: <span class="ci-ui">Query</span>, <span class="ci-ui">Percorso del documento atteso</span>, <span class="ci-ui">Progetto</span>,
+   <span class="ci-ui">Modalità</span>, <span class="ci-ui">Ultima posizione</span> (`#1` in verde, `#2`–`#3` in blu, le posizioni successive in ambra,
+   <span class="ci-ui">non tra i primi 10</span> in rosso, `–` prima della prima valutazione), <span class="ci-ui">Ultima latenza</span>,
+   <span class="ci-ui">Ultima valutazione</span> e il pulsante di eliminazione. L'eliminazione richiede conferma con <span class="ci-ui">Eliminare la query di riferimento
+   «…»?</span> e viene confermata con <span class="ci-ui">Query di riferimento eliminata.</span>
+
+L'aggiunta e l'eliminazione delle query di riferimento vengono registrate nel [registro di audit](../administration/security-and-audit)
+(`reference-query.created`, `reference-query.deleted`). Puoi conservare al massimo 200 query di riferimento.
+
+| Messaggio | Causa | Soluzione |
+|---|---|---|
+| <span class="ci-msg">Inserire la query.</span> | Il campo *Query* è vuoto. | Inserisci la query. |
+| <span class="ci-msg">Inserire il percorso del documento che dovrebbe essere trovato.</span> | Il campo *Percorso del documento atteso* è vuoto. | Inserisci il percorso così come appare nei risultati della ricerca. |
+| <span class="ci-msg">La query deve contenere 1-500 caratteri.</span>, <span class="ci-msg">Il percorso atteso deve contenere 1-512 caratteri.</span> | Un valore è troppo lungo. | Accorcialo. |
+| <span class="ci-msg">Sono supportate al massimo 200 query di riferimento.</span> | L'insieme è completo. | Elimina le query che non ti servono più. |
+| <span class="ci-msg">Query di riferimento non trovata.</span> | Qualcun altro l'ha eliminata nel frattempo. | Non devi fare nulla. |
+| <span class="ci-ui">Ancora nessuna query di riferimento</span> — <span class="ci-ui">Aggiungere le domande poste dagli utenti, con il documento atteso, per monitorare nel tempo la qualità del recupero.</span> | L'insieme è vuoto. | Aggiungi le domande che i tuoi utenti pongono davvero. |
+
+## Messaggi {#messages}
+
+| Messaggio | Causa | Soluzione |
+|---|---|---|
+| <span class="ci-msg">Impossibile caricare il report sulla qualità della ricerca.</span> | Non è stato possibile leggere il database. | <span class="ci-ui">Riprova</span>; controlla il log del server. |
+| <span class="ci-ui">Nessuna ricerca in questo periodo.</span> | Nessuno ha eseguito ricerche nell'intervallo. | Scegli un intervallo più lungo. |
+
+## Casi d'uso {#use-cases}
+
+- **Gli utenti non trovano i documenti.** Attiva la registrazione del testo delle query per una settimana, poi leggi *Query senza risultati più frequenti*: indicizza la
+  documentazione mancante oppure aggiungi al testo le parole usate dagli utenti.
+- **Scegliere un modello di embedding.** Crea un insieme di 20–50 query di riferimento a partire da domande reali, seleziona *Valuta ora*, cambia il modello in
+  [Modelli ed embedding](./models-and-embeddings), rigenera gli embedding, valuta di nuovo e confronta *Hit@3* e il rango reciproco medio.
+- **La ricerca è diventata più lenta.** *Latenza per modalità*: una modalità `semantic` lenta indica un possibile problema con il modello di embedding o un progetto SQLite di grandi dimensioni; un
+  canale `mcp` lento indica pagine di risultati degli agenti molto grandi.
+- **Molte ricerche degradate.** La ricerca semantica non è disponibile: controlla il modello di embedding e la [Dashboard
+  operativa](./operations-dashboard).
+
+## Pagine correlate {#related-pages}
+
+- [Ricerca](./search): le modalità di ricerca.
+- [Modelli ed embedding](./models-and-embeddings).
+- [Impostazioni](../administration/settings): registrazione del testo delle query e conservazione dei dati di utilizzo.
+- [Impostazioni di monitoraggio](../administration/monitoring): conservazione del testo delle query registrato.

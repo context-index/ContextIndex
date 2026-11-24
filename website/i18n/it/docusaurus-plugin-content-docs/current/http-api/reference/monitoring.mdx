@@ -1,0 +1,780 @@
+---
+title: Monitoraggio
+description: Gli endpoint di monitoraggio dell'API HTTP di ContextIndex con accesso, parametri, corpi delle richieste e delle risposte, codici di stato ed esempi curl.
+toc_max_heading_level: 2
+---
+
+I dati di monitoraggio dei progetti per cui hai il permesso di lettura: notifiche nell'app (avvisi sullo stato di salute) e relativa presa visione, statistiche di
+indicizzazione, report sulla qualità della conoscenza e utilizzo di API e MCP di un progetto, ed esecuzioni di indicizzazione con i relativi log. Solo tramite sessione
+del browser. Nell'interfaccia web: [Processi di indicizzazione](../../user-guide/indexing-jobs); il monitoraggio dell'intera installazione si trova in
+[Amministrazione del monitoraggio](./monitoring-administration).
+
+Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Riepilogo | Accesso |
+|---|---|---|
+| [`GET /api/v1/monitoring/notifications`](#get-monitoring-notifications) | Notifiche nell'app (avvisi sullo stato di salute) visibili al chiamante: avvisi del progetto per chi ha il permesso di lettura sul progetto, avvisi di sistema per gli amministratori. | Sessione |
+| [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Conferma la presa visione di una notifica (avvisi del progetto: responsabili del progetto; avvisi di sistema: amministratori). | Sessione |
+| [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Statistiche di indicizzazione di un progetto: file, contenuti, durate, velocità di elaborazione, aggiornamento, modello di embedding, stima della reindicizzazione e cronologia delle prestazioni delle esecuzioni. | Sessione |
+| [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Report sulla qualità della conoscenza: relazioni non risolte, riferimenti a documenti non validi, problemi di gerarchia, entità duplicate e prive di documentazione. | Sessione |
+| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Utilizzo di API HTTP e MCP di un progetto (intervallo 15m … 1y, oppure from/to; operazioni e codici di stato, senza suddivisione per utente o per chiave). | Sessione |
+| [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Esecuzioni di indicizzazione dei progetti per cui hai il permesso di lettura, con i tempi delle fasi, filtrabili per progetto, stato, evento di avvio, intervallo di date e file. | Sessione |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Una singola esecuzione di indicizzazione: metriche, tempi, avanzamento in tempo reale e conteggi diagnostici. | Sessione |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Log cronologico di un'esecuzione di indicizzazione, con ricerca (Debug/Information/Warning/Error; filtri per livello, fase, file e testo). | Sessione |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Esporta il log di un'esecuzione di indicizzazione in formato JSON o CSV (con i percorsi del server oscurati). | Sessione |
+| [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Accoda un'esecuzione che ritenta l'elaborazione dei file non riusciti di un'esecuzione precedente (responsabili del progetto). | Sessione |
+
+## `GET /api/v1/monitoring/notifications` {#get-monitoring-notifications}
+
+Notifiche nell'app (avvisi sullo stato di salute) visibili al chiamante: avvisi del progetto per chi ha il permesso di lettura sul progetto, avvisi di sistema per gli amministratori.
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
+| `includeResolved` | query | booleano | no | `false` | Restituire anche le notifiche risolte. |
+| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: da 1 al limite del server. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationList`](#schema-notificationlist) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/notifications"
+```
+
+## `POST /api/v1/monitoring/notifications/{id}/acknowledge` {#post-monitoring-notifications-id-acknowledge}
+
+Conferma la presa visione di una notifica (avvisi del progetto: responsabili del progetto; avvisi di sistema: amministratori).
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `id` | percorso | intero (int64) | sì |  | Id della notifica.<br/>Intervallo: da 1 a il limite del server. |
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationItem`](#schema-notificationitem) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/monitoring/notifications/87/acknowledge"
+```
+
+## `GET /api/v1/monitoring/projects/{projectId}/indexing` {#get-monitoring-projects-projectid-indexing}
+
+Statistiche di indicizzazione di un progetto: file, contenuti, durate, velocità di elaborazione, aggiornamento, modello di embedding, stima della reindicizzazione e cronologia delle prestazioni delle esecuzioni.
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
+| `history` | query | intero (int32) | no | `50` | Numero di esecuzioni recenti nella cronologia delle prestazioni.<br/>Intervallo: da 1 a il limite del server. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/indexing"
+```
+
+## `GET /api/v1/monitoring/projects/{projectId}/quality` {#get-monitoring-projects-projectid-quality}
+
+Report sulla qualità della conoscenza: relazioni non risolte, riferimenti a documenti non validi, problemi di gerarchia, entità duplicate e prive di documentazione.
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`KnowledgeQualityReport`](#schema-knowledgequalityreport) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/quality"
+```
+
+## `GET /api/v1/monitoring/projects/{projectId}/usage` {#get-monitoring-projects-projectid-usage}
+
+Utilizzo di API HTTP e MCP di un progetto (intervallo 15m … 1y, oppure from/to; operazioni e codici di stato, senza suddivisione per utente o per chiave).
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
+| `range` | query | stringa | no | `24h` | Intervallo temporale che termina adesso (in alternativa, passa from e to).<br/>Valori comuni:<br/>- `15m`: Ultimi 15 minuti<br/>- `1h`: Ultima ora<br/>- `6h`: Ultime 6 ore<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `1y`: Ultimo anno |
+| `groupBy` | query | stringa | no | `operation` | Dimensione per cui raggruppare i dati (nessun dato per utente o per chiave).<br/>Valori comuni:<br/>- `operation`: Endpoint o strumento MCP<br/>- `status`: Codice di stato HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP o stdio |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`RequestAnalytics`](#schema-requestanalytics) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/usage"
+```
+
+## `GET /api/v1/monitoring/indexing/runs` {#get-monitoring-indexing-runs}
+
+Esecuzioni di indicizzazione dei progetti per cui hai il permesso di lettura, con i tempi delle fasi, filtrabili per progetto, stato, evento di avvio, intervallo di date e file.
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
+| `status` | query | stringa | no |  | Solo le esecuzioni con questo stato.<br/>Valori comuni:<br/>- `Queued`: In attesa<br/>- `Running`: In corso<br/>- `Succeeded`: Completato<br/>- `CompletedWithErrors`: Completato con errori sui file<br/>- `Failed`: Non riuscito<br/>- `Cancelled`: Annullato<br/>- `Interrupted`: Interrotto da un riavvio |
+| `trigger` | query | stringa | no |  | Solo le esecuzioni avviate in questo modo.<br/>Valori comuni:<br/>- `Manual`: Interfaccia utente<br/>- `Schedule`: Intervallo<br/>- `Watch`: Monitoraggio dei file<br/>- `Startup`: Avvio del server<br/>- `Api`: API HTTP<br/>- `Cli`: Riga di comando<br/>- `ConfigurationChange`: Modifica della configurazione del progetto<br/>- `StorageMigration`: Cambio di database |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
+| `file` | query | stringa | no |  | Solo le voci relative a questo file (percorso o parte di esso). |
+| `fullRebuild` | query | booleano | no | `false` | Rileggi tutti i file anziché solo quelli modificati. |
+| `offset` | query | intero (int32) | no | `0` | Numero di elementi da saltare (paginazione).<br/>Intervallo: da 0 al limite del server. |
+| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: da 1 al limite del server. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexRunPage`](#schema-indexrunpage) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs"
+```
+
+## `GET /api/v1/monitoring/indexing/runs/{runId}` {#get-monitoring-indexing-runs-runid}
+
+Una singola esecuzione di indicizzazione: metriche, tempi, avanzamento in tempo reale e conteggi diagnostici.
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `runId` | percorso | stringa (uuid) | sì |  | Id dell'esecuzione di indicizzazione. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexRunDetail`](#schema-indexrundetail) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/monitoring/indexing/runs/{runId}/log` {#get-monitoring-indexing-runs-runid-log}
+
+Registro cronologico consultabile tramite ricerca di un'esecuzione di indicizzazione (Debug/Information/Warning/Error; filtra per livello, fase, file e testo).
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `runId` | percorso | stringa (uuid) | sì |  | Id dell'esecuzione di indicizzazione. |
+| `level` | query | stringa | no |  | Livello di log minimo.<br/>Valori comuni:<br/>- `debug`: Tutto<br/>- `information`: Information e superiori<br/>- `warning`: Avvisi ed errori<br/>- `error`: Solo errori |
+| `stage` | query | stringa | no |  | Solo le voci di questa fase di indicizzazione, ad esempio lettura, analisi, generazione degli embedding o archiviazione. |
+| `file` | query | stringa | no |  | Solo le voci relative a questo file (percorso o parte di esso). |
+| `q` | query | stringa | no |  | Solo le voci il cui messaggio o percorso contiene questo testo (senza distinzione tra maiuscole e minuscole). |
+| `descending` | query | booleano | no | `false` | Prima le voci più recenti. |
+| `offset` | query | intero (int32) | no | `0` | Numero di elementi da saltare (paginazione).<br/>Intervallo: da 0 al limite del server. |
+| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: da 1 al limite del server. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexLogPage`](#schema-indexlogpage) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/log"
+```
+
+## `GET /api/v1/monitoring/indexing/runs/{runId}/log/export` {#get-monitoring-indexing-runs-runid-log-export}
+
+Esporta il registro di un'esecuzione di indicizzazione in formato JSON o CSV (con i percorsi del server oscurati).
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `runId` | percorso | stringa (uuid) | sì |  | Id dell'esecuzione di indicizzazione. |
+| `format` | query | stringa, uno tra `json`, `csv` | no | `json` | Formato di esportazione.<br/>Valori consentiti:<br/>- `json`: Array JSON<br/>- `csv`: CSV con riga di intestazione |
+| `level` | query | stringa | no |  | Livello di log minimo.<br/>Valori comuni:<br/>- `debug`: Tutto<br/>- `information`: Information e superiori<br/>- `warning`: Avvisi ed errori<br/>- `error`: Solo errori |
+| `stage` | query | stringa | no |  | Solo le voci di questa fase di indicizzazione, ad esempio lettura, analisi, generazione degli embedding o archiviazione. |
+| `file` | query | stringa | no |  | Solo le voci relative a questo file (percorso o parte di esso). |
+| `q` | query | stringa | no |  | Solo le voci il cui messaggio o percorso contiene questo testo (senza distinzione tra maiuscole e minuscole). |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: stringa<br/>`text/csv`: stringa |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/log/export"
+```
+
+## `POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed` {#post-monitoring-indexing-runs-runid-retry-failed}
+
+Metti in coda un'esecuzione che riprova a elaborare i file per cui un'esecuzione non è riuscita (responsabili di progetto).
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `runId` | percorso | stringa (uuid) | sì |  | Id dell'esecuzione di indicizzazione. |
+| `fullRebuild` | query | booleano | no | `false` | Rileggi tutti i file anziché solo quelli modificati. |
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `202` | Accettato | `application/json`: [`RetryFailedResult`](#schema-retryfailedresult) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `409` | Conflitto | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/retry-failed"
+```
+
+## Schemi {#schemas}
+
+Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle proprietà sono in `camelCase`; le proprietà con valore `null` vengono omesse dalle risposte.
+
+### `DuplicateEntity` {#schema-duplicateentity}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `kind` | stringa | sì |  |
+| `name` | stringa | sì |  |
+| `keys` | array di stringhe | sì |  |
+
+### `HierarchyIssueSample` {#schema-hierarchyissuesample}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `type` | stringa | sì |  |
+| `path` | stringa | sì |  |
+| `numbering` | stringa, ammette null | sì |  |
+| `message` | stringa | sì |  |
+
+### `IndexLogEntry` {#schema-indexlogentry}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `timestamp` | stringa (date-time) | no |  |
+| `level` | stringa | sì |  |
+| `stage` | stringa | sì |  |
+| `component` | stringa, ammette null | no |  |
+| `path` | stringa, ammette null | no |  |
+| `line` | intero (int32), ammette null | no |  |
+| `attempts` | intero (int32) | no |  |
+| `message` | stringa | sì |  |
+| `diagnosticId` | intero (int64), ammette null | no |  |
+
+### `IndexLogPage` {#schema-indexlogpage}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `total` | intero (int32) | sì |  |
+| `items` | array di [`IndexLogEntry`](#schema-indexlogentry) | sì |  |
+| `pathsRedacted` | booleano | sì |  |
+
+### `IndexProgress` {#schema-indexprogress}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `runId` | stringa (uuid) | sì |  |
+| `projectId` | stringa | sì |  |
+| `phase` | stringa | sì |  |
+| `currentSource` | stringa, ammette null | no |  |
+| `currentFile` | stringa, ammette null | no |  |
+| `filesTotal` | intero (int32) | no |  |
+| `filesProcessed` | intero (int32) | no |  |
+| `embeddingsTotal` | intero (int32) | no |  |
+| `embeddingsDone` | intero (int32) | no |  |
+| `errors` | intero (int32) | no |  |
+| `startedAt` | stringa (date-time) | no |  |
+| `updatedAt` | stringa (date-time) | no |  |
+| `percent` | numero (double) | no |  |
+
+### `IndexRunDetail` {#schema-indexrundetail}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `run` | [`IndexRunSummary`](#schema-indexrunsummary) | sì |  |
+| `progress` | [`IndexProgress`](#schema-indexprogress), ammette null | no |  |
+| `diagnosticsBySeverity` | array di [`NamedCount`](#schema-namedcount) | no |  |
+| `diagnosticsByStage` | array di [`NamedCount`](#schema-namedcount) | no |  |
+| `failedFiles` | intero (int32) | no |  |
+| `canManage` | booleano | no |  |
+
+### `IndexRunPage` {#schema-indexrunpage}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `total` | intero (int32) | sì |  |
+| `items` | array di [`IndexRunSummary`](#schema-indexrunsummary) | sì |  |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `id` | stringa (uuid) | sì |  |
+| `projectId` | stringa | sì |  |
+| `status` | stringa | sì |  |
+| `trigger` | stringa | sì |  |
+| `fullRebuild` | booleano | no |  |
+| `queuedAt` | stringa (date-time) | no |  |
+| `startedAt` | stringa (date-time), ammette null | no |  |
+| `finishedAt` | stringa (date-time), ammette null | no |  |
+| `durationSeconds` | numero (double), ammette null | no |  |
+| `filesDiscovered` | intero (int32) | no |  |
+| `filesAdded` | intero (int32) | no |  |
+| `filesChanged` | intero (int32) | no |  |
+| `filesUnchanged` | intero (int32) | no |  |
+| `filesDeleted` | intero (int32) | no |  |
+| `filesRenamed` | intero (int32) | no |  |
+| `filesFailed` | intero (int32) | no |  |
+| `filesSkipped` | intero (int32) | no |  |
+| `chunksEmbedded` | intero (int32) | no |  |
+| `embeddingsPending` | intero (int32) | no |  |
+| `entitiesExtracted` | intero (int32) | no |  |
+| `relationsExtracted` | intero (int32) | no |  |
+| `summary` | stringa, ammette null | no |  |
+| `error` | stringa, ammette null | no |  |
+| `requestedBy` | stringa, ammette null | no |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), ammette null | no |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `queueWaitMs` | numero (double), ammette null | no |  |
+| `scanMs` | intero (int64) | no |  |
+| `readMs` | intero (int64) | no |  |
+| `parseMs` | intero (int64) | no |  |
+| `storeMs` | intero (int64) | no |  |
+| `corpusMs` | intero (int64) | no |  |
+| `linkMs` | intero (int64) | no |  |
+| `embedMs` | intero (int64) | no |  |
+| `bytesRead` | intero (int64) | no |  |
+| `cpuTimeMs` | intero (int64) | no |  |
+| `cpuPercent` | numero (double), ammette null | no |  |
+| `peakWorkingSetBytes` | intero (int64) | no |  |
+| `filesPerSecond` | numero (double), ammette null | no |  |
+| `embeddingsPerSecond` | numero (double), ammette null | no |  |
+
+### `KnowledgeQualityReport` {#schema-knowledgequalityreport}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `projectId` | stringa | sì |  |
+| `generatedAt` | stringa (date-time) | no |  |
+| `relations` | intero (int32) | no |  |
+| `unresolvedRelations` | intero (int32) | no |  |
+| `ambiguousRelations` | intero (int32) | no |  |
+| `topUnresolvedTargets` | array di [`QualityIssueGroup`](#schema-qualityissuegroup) | no |  |
+| `brokenDocumentReferences` | intero (int32) | no |  |
+| `brokenDocumentReferenceSamples` | array di [`QualityIssueGroup`](#schema-qualityissuegroup) | no |  |
+| `missingHierarchyParents` | intero (int32) | no |  |
+| `ambiguousHierarchyParents` | intero (int32) | no |  |
+| `duplicateNumberings` | intero (int32) | no |  |
+| `hierarchyIssueSamples` | array di [`HierarchyIssueSample`](#schema-hierarchyissuesample) | no |  |
+| `duplicateEntityNames` | intero (int32) | no |  |
+| `duplicateEntitySamples` | array di [`DuplicateEntity`](#schema-duplicateentity) | no |  |
+| `undocumentedEntities` | intero (int32) | no |  |
+| `undocumentedEntitiesByKind` | array di [`NamedCount`](#schema-namedcount) | no |  |
+| `undocumentedEntitySamples` | array di stringhe | no |  |
+| `entities` | intero (int32) | no |  |
+| `score` | numero (double) | no |  |
+| `note` | stringa | no |  |
+
+### `NamedCount` {#schema-namedcount}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `name` | stringa | sì |  |
+| `count` | intero (int64) | sì |  |
+
+### `NotificationItem` {#schema-notificationitem}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `id` | intero (int64) | no |  |
+| `kind` | stringa | sì |  |
+| `severity` | stringa | sì |  |
+| `title` | stringa | sì |  |
+| `message` | stringa | sì |  |
+| `projectId` | stringa, ammette null | no |  |
+| `createdAt` | stringa (date-time) | no |  |
+| `updatedAt` | stringa (date-time) | no |  |
+| `occurrences` | intero (int32) | no |  |
+| `resolvedAt` | stringa (data e ora), ammette null | no |  |
+| `acknowledgedAt` | stringa (data e ora), ammette null | no |  |
+| `acknowledgedBy` | stringa, ammette null | no |  |
+| `transient` | booleano | no |  |
+| `personal` | booleano | no |  |
+| `link` | stringa, ammette null | no |  |
+
+### `NotificationList` {#schema-notificationlist}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `open` | intero (int32) | sì |  |
+| `critical` | intero (int32) | sì |  |
+| `warning` | intero (int32) | sì |  |
+| `items` | array di [`NotificationItem`](#schema-notificationitem) | sì |  |
+
+### `ProjectContentStatistics` {#schema-projectcontentstatistics}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `contentBytes` | intero (int64) | no |  |
+| `chunks` | intero (int64) | no |  |
+| `embeddedChunks` | intero (int64) | no |  |
+| `embeddingCoveragePercent` | numero (double) | no |  |
+| `entities` | intero (int64) | no |  |
+| `relations` | intero (int64) | no |  |
+| `unresolvedRelations` | intero (int64) | no |  |
+| `sections` | intero (int64) | no |  |
+| `documentsByKind` | array di [`NamedCount`](#schema-namedcount) | no |  |
+| `entitiesByKind` | array di [`NamedCount`](#schema-namedcount) | no |  |
+
+### `ProjectDurations` {#schema-projectdurations}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `lastRunSeconds` | numero (double), ammette null | no |  |
+| `lastFullRebuildSeconds` | numero (double), ammette null | no |  |
+| `averageFullRebuildSeconds` | numero (double), ammette null | no |  |
+| `averageIncrementalSeconds` | numero (double), ammette null | no |  |
+| `averageQueueWaitSeconds` | numero (double), ammette null | no |  |
+| `filesPerSecond` | numero (double), ammette null | no |  |
+| `readMegabytesPerSecond` | numero (double), ammette null | no |  |
+| `embeddingsPerSecond` | numero (double), ammette null | no |  |
+
+### `ProjectEmbeddingInfo` {#schema-projectembeddinginfo}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `profileId` | stringa, ammette null | sì |  |
+| `provider` | stringa, ammette null | sì |  |
+| `model` | stringa, ammette null | sì |  |
+| `dimensions` | intero (int32), ammette null | sì |  |
+| `modelKey` | stringa, ammette null | sì |  |
+| `usesDefault` | booleano | sì |  |
+| `enabled` | booleano | sì |  |
+
+### `ProjectFileCounts` {#schema-projectfilecounts}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `registered` | intero (int32) | no |  |
+| `indexed` | intero (int64) | no |  |
+| `documentationFiles` | intero (int64) | no |  |
+| `codeFiles` | intero (int64) | no |  |
+| `otherFiles` | intero (int64) | no |  |
+| `unsupported` | intero (int32) | no |  |
+| `failed` | intero (int32) | no |  |
+| `pendingEmbeddings` | intero (int64) | no |  |
+
+### `ProjectFreshness` {#schema-projectfreshness}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `lastSuccessfulIndex` | stringa (date-time), ammette null | no |  |
+| `ageHours` | numero (double), ammette null | no |  |
+| `stale` | booleano | no |  |
+| `lastRunStatus` | stringa, ammette null | no |  |
+| `running` | booleano | no |  |
+| `queuedRuns` | intero (int32) | no |  |
+| `progress` | [`IndexProgress`](#schema-indexprogress), ammette null | no |  |
+| `effectiveIndexingMode` | stringa | no |  |
+
+### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `projectId` | stringa | sì |  |
+| `name` | stringa | sì |  |
+| `enabled` | booleano | no |  |
+| `files` | [`ProjectFileCounts`](#schema-projectfilecounts) | sì |  |
+| `content` | [`ProjectContentStatistics`](#schema-projectcontentstatistics) | sì |  |
+| `durations` | [`ProjectDurations`](#schema-projectdurations) | sì |  |
+| `freshness` | [`ProjectFreshness`](#schema-projectfreshness) | sì |  |
+| `embedding` | [`ProjectEmbeddingInfo`](#schema-projectembeddinginfo) | sì |  |
+| `reindex` | [`ReindexEstimate`](#schema-reindexestimate) | sì |  |
+| `history` | array di [`RunPerformancePoint`](#schema-runperformancepoint) | no |  |
+
+### `QualityIssueGroup` {#schema-qualityissuegroup}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `key` | stringa | sì |  |
+| `kind` | stringa | sì |  |
+| `count` | intero (int32) | sì |  |
+
+### `ReindexEstimate` {#schema-reindexestimate}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `documents` | intero (int64) | sì |  |
+| `chunks` | intero (int64) | sì |  |
+| `contentBytes` | intero (int64) | sì |  |
+| `estimatedSeconds` | numero (double), ammette null | sì |  |
+| `basis` | stringa | sì |  |
+
+### `RequestAnalytics` {#schema-requestanalytics}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `channels` | array di stringhe | sì |  |
+| `range` | stringa | sì |  |
+| `from` | stringa (date-time) | no |  |
+| `to` | stringa (date-time) | no |  |
+| `resolutionMinutes` | intero (int32) | no |  |
+| `groupBy` | stringa | no |  |
+| `totals` | [`RequestStats`](#schema-requeststats) | sì |  |
+| `statusCodes` | array di [`NamedCount`](#schema-namedcount) | no |  |
+| `groups` | array di [`RequestGroup`](#schema-requestgroup) | no |  |
+| `series` | array di [`RequestTimePoint`](#schema-requesttimepoint) | no |  |
+| `distinctCallers` | intero (int32) | no |  |
+| `warnings` | array di stringhe | no |  |
+| `truncated` | booleano | no |  |
+
+### `RequestGroup` {#schema-requestgroup}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `key` | stringa | sì |  |
+| `stats` | [`RequestStats`](#schema-requeststats) | sì |  |
+
+### `RequestStats` {#schema-requeststats}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `requests` | intero (int64) | no |  |
+| `requestsPerSecond` | numero (double) | no |  |
+| `failures` | intero (int64) | no |  |
+| `errorRatePercent` | numero (double) | no |  |
+| `timeouts` | intero (int64) | no |  |
+| `timeoutRatePercent` | numero (double) | no |  |
+| `cancellations` | intero (int64) | no |  |
+| `rateLimited` | intero (int64) | no |  |
+| `authFailures` | intero (int64) | no |  |
+| `averageMs` | numero (double) | no |  |
+| `p50Ms` | numero (double) | no |  |
+| `p95Ms` | numero (double) | no |  |
+| `p99Ms` | numero (double) | no |  |
+| `maxMs` | numero (double) | no |  |
+| `requestBytes` | intero (int64) | no |  |
+| `responseBytes` | intero (int64) | no |  |
+| `averageResponseBytes` | numero (double) | no |  |
+| `estimatedTokens` | intero (int64) | no |  |
+
+### `RequestTimePoint` {#schema-requesttimepoint}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `start` | stringa (date-time) | sì |  |
+| `requests` | intero (int64) | sì |  |
+| `failures` | intero (int64) | sì |  |
+| `rateLimited` | intero (int64) | sì |  |
+| `authFailures` | intero (int64) | sì |  |
+| `averageMs` | numero (double) | sì |  |
+| `p95Ms` | numero (double) | sì |  |
+
+### `RetryFailedResult` {#schema-retryfailedresult}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `run` | [`IndexRunSummary`](#schema-indexrunsummary) | sì |  |
+| `retriedFiles` | array di stringhe | sì |  |
+| `analyzerErrorFiles` | array di stringhe | sì |  |
+| `note` | stringa | sì |  |
+
+### `RunPerformancePoint` {#schema-runperformancepoint}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `runId` | stringa (uuid) | sì |  |
+| `queuedAt` | stringa (date-time) | sì |  |
+| `startedAt` | stringa (date-time), ammette null | sì |  |
+| `durationSeconds` | numero (double), ammette null | sì |  |
+| `fullRebuild` | booleano | sì |  |
+| `status` | stringa | sì |  |
+| `trigger` | stringa | sì |  |
+| `filesDiscovered` | intero (int32) | sì |  |
+| `filesChanged` | intero (int32) | sì |  |
+| `filesFailed` | intero (int32) | sì |  |
+| `chunksEmbedded` | intero (int32) | sì |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), ammette null | sì |  |
+
+{/* END GENERATED API REFERENCE */}

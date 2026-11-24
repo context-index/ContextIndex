@@ -1,0 +1,870 @@
+---
+title: Amministrazione delle notifiche
+description: Gli endpoint di Amministrazione delle notifiche dell'API HTTP di ContextIndex con accesso, parametri, corpi delle richieste e delle risposte, codici di stato ed esempi curl.
+toc_max_heading_level: 2
+---
+
+I canali di notifica dell'installazione: e-mail, Telegram e webhook con le relative impostazioni e la matrice dei tipi di evento, messaggi
+di prova, webhook di sistema, il registro delle consegne con i nuovi tentativi e le chat Telegram degli utenti. Solo sessioni di amministratore; password,
+token e URL dei webhook non vengono mai restituiti. Nell'interfaccia web: [Notifiche](../../administration/notifications).
+
+Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Riepilogo | Accesso |
+|---|---|---|
+| [`GET /api/v1/admin/notifications`](#get-admin-notifications) | Impostazioni dei canali (segreti indicati solo tramite hasSmtpPassword/hasTelegramToken), matrice dei tipi di evento, webhook di sistema e conteggi della coda. | Amministratore |
+| [`PUT /api/v1/admin/notifications/settings`](#put-admin-notifications-settings) | Salva i canali, le regole di consegna, i criteri dei canali e la matrice dei tipi di evento. I segreti sono di sola scrittura: null mantiene, "" rimuove (operazione registrata nel registro di audit senza i valori). | Amministratore |
+| [`POST /api/v1/admin/notifications/test/email`](#post-admin-notifications-test-email) | Invia un'e-mail di prova con le impostazioni SMTP salvate (destinatario predefinito: l'indirizzo dell'amministratore stesso). | Amministratore |
+| [`POST /api/v1/admin/notifications/test/telegram`](#post-admin-notifications-test-telegram) | Verifica il token del bot (getMe) e invia un messaggio di prova a un ID chat (valore predefinito: la chat collegata dell'amministratore). | Amministratore |
+| [`GET /api/v1/admin/notifications/webhooks`](#get-admin-notifications-webhooks) | Webhook di sistema (mai l'URL o i segreti). | Amministratore |
+| [`POST /api/v1/admin/notifications/webhooks`](#post-admin-notifications-webhooks) | Aggiungi un webhook di sistema (URL verificato rispetto alle regole SSRF; URL e segreti memorizzati in forma crittografata). | Amministratore |
+| [`GET /api/v1/admin/notifications/webhooks/{id}`](#get-admin-notifications-webhooks-id) | Un singolo webhook di sistema (mai l'URL o i segreti); il valore di Location di un webhook creato. | Amministratore |
+| [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | Modifica un webhook di sistema (url null mantiene l'URL; segreti: null mantiene, "" rimuove). | Amministratore |
+| [`DELETE /api/v1/admin/notifications/webhooks/{id}`](#delete-admin-notifications-webhooks-id) | Rimuovere un webhook di sistema. | Amministratore |
+| [`POST /api/v1/admin/notifications/webhooks/{id}/test`](#post-admin-notifications-webhooks-id-test) | Invia subito un messaggio di prova a un webhook di sistema. | Amministratore |
+| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Registro delle consegne, dalle più recenti (stato, tentativi, errore ripulito dai dati sensibili; mai i segreti dei messaggi). Paginazione con ?before=&lt;nextBeforeId>. | Amministratore |
+| [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | Rimetti in coda una consegna non riuscita o soppressa (operazione registrata nel registro di audit). | Amministratore |
+| [`GET /api/v1/admin/notifications/telegram`](#get-admin-notifications-telegram) | Utenti con una chat Telegram collegata. | Amministratore |
+| [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | Imposta (o rimuovi con null) l'ID della chat Telegram di un utente, verificato dall'amministratore (operazione registrata nel registro di audit). | Amministratore |
+
+## `GET /api/v1/admin/notifications` {#get-admin-notifications}
+
+Impostazioni dei canali (segreti indicati solo tramite hasSmtpPassword/hasTelegramToken), matrice dei tipi di evento, webhook di sistema e conteggi della coda.
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationAdminView`](#schema-notificationadminview) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications"
+```
+
+## `PUT /api/v1/admin/notifications/settings` {#put-admin-notifications-settings}
+
+Salva i canali, le regole di consegna, i criteri dei canali e la matrice dei tipi di evento. I segreti sono di sola scrittura: null mantiene, "" rimuove (operazione registrata nel registro di audit senza i valori).
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Corpo della richiesta** (obbligatorio)
+
+| Tipo di contenuto | Schema |
+|---|---|
+| `application/json` | [`NotificationSettingsUpdate`](#schema-notificationsettingsupdate) |
+
+Esempio (Valori predefiniti (i segreti memorizzati vengono mantenuti)):
+
+```json
+{
+  "settings": {
+    "enabled": true,
+    "email": {
+      "enabled": false,
+      "port": 587,
+      "security": "starttls",
+      "fromName": "ContextIndex",
+      "allowPasswordReset": true
+    },
+    "telegram": {
+      "enabled": false
+    },
+    "webhooks": {
+      "allowInternalTargets": false,
+      "allowHttp": false,
+      "allowPersonalWebhooks": false,
+      "timeoutSeconds": 10
+    },
+    "delivery": {
+      "dedupWindowMinutes": 30,
+      "maxPerRecipientPerHour": 30,
+      "maxAttempts": 6,
+      "retentionDays": 30
+    },
+    "channels": {},
+    "types": {}
+  }
+}
+```
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationAdminView`](#schema-notificationadminview) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"settings":{"enabled":true,"email":{"enabled":false,"port":587,"security":"starttls","fromName":"ContextIndex","allowPasswordReset":true},"telegram":{"enabled":false},"webhooks":{"allowInternalTargets":false,"allowHttp":false,"allowPersonalWebhooks":false,"timeoutSeconds":10},"delivery":{"dedupWindowMinutes":30,"maxPerRecipientPerHour":30,"maxAttempts":6,"retentionDays":30},"channels":{},"types":{}}}' \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/settings"
+```
+
+## `POST /api/v1/admin/notifications/test/email` {#post-admin-notifications-test-email}
+
+Invia un'e-mail di prova con le impostazioni SMTP salvate (destinatario predefinito: l'indirizzo dell'amministratore stesso).
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Corpo della richiesta** (facoltativo)
+
+| Tipo di contenuto | Schema |
+|---|---|
+| `application/json` | [`TestRequest`](#schema-testrequest), ammette null |
+
+Esempio (E-mail di prova a un indirizzo):
+
+```json
+{
+  "channel": "email",
+  "to": "ops@example.com"
+}
+```
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"email","to":"ops@example.com"}' \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/test/email"
+```
+
+## `POST /api/v1/admin/notifications/test/telegram` {#post-admin-notifications-test-telegram}
+
+Verifica il token del bot (getMe) e invia un messaggio di prova a un ID chat (valore predefinito: la chat collegata dell'amministratore).
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Corpo della richiesta** (facoltativo)
+
+| Tipo di contenuto | Schema |
+|---|---|
+| `application/json` | [`TestRequest`](#schema-testrequest), ammette null |
+
+Esempio (E-mail di prova a un indirizzo):
+
+```json
+{
+  "channel": "email",
+  "to": "ops@example.com"
+}
+```
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"email","to":"ops@example.com"}' \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/test/telegram"
+```
+
+## `GET /api/v1/admin/notifications/webhooks` {#get-admin-notifications-webhooks}
+
+Webhook di sistema (mai l'URL o i segreti).
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: array di [`WebhookView`](#schema-webhookview) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks"
+```
+
+## `POST /api/v1/admin/notifications/webhooks` {#post-admin-notifications-webhooks}
+
+Aggiungi un webhook di sistema (URL verificato rispetto alle regole SSRF; URL e segreti memorizzati in forma crittografata).
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Corpo della richiesta** (obbligatorio)
+
+| Tipo di contenuto | Schema |
+|---|---|
+| `application/json` | [`WebhookRequest`](#schema-webhookrequest) |
+
+Esempio (Canale Microsoft Teams, avvisi ed errori):
+
+```json
+{
+  "name": "Ops channel",
+  "url": "https://example.webhook.office.com/webhookb2/abc",
+  "format": "teams",
+  "eventTypes": [
+    "indexing.failed"
+  ],
+  "minSeverity": "warning",
+  "language": "en",
+  "enabled": true
+}
+```
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `201` | Creato | `application/json`: [`WebhookView`](#schema-webhookview) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ops channel","url":"https://example.webhook.office.com/webhookb2/abc","format":"teams","eventTypes":["indexing.failed"],"minSeverity":"warning","language":"en","enabled":true}' \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks"
+```
+
+## `GET /api/v1/admin/notifications/webhooks/{id}` {#get-admin-notifications-webhooks-id}
+
+Un singolo webhook di sistema (senza mai includere l'URL o i segreti); il valore di Location di un webhook creato.
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `id` | percorso | stringa (uuid) | sì |  | Id del webhook di sistema. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`WebhookView`](#schema-webhookview) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `PUT /api/v1/admin/notifications/webhooks/{id}` {#put-admin-notifications-webhooks-id}
+
+Modifica un webhook di sistema (url con valore null mantiene l'URL; per i segreti: null mantiene il valore, "" lo rimuove).
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `id` | percorso | stringa (uuid) | sì |  | Id del webhook di sistema. |
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Corpo della richiesta** (obbligatorio)
+
+| Tipo di contenuto | Schema |
+|---|---|
+| `application/json` | [`WebhookRequest`](#schema-webhookrequest) |
+
+Esempio (Canale Microsoft Teams, avvisi ed errori):
+
+```json
+{
+  "name": "Ops channel",
+  "url": "https://example.webhook.office.com/webhookb2/abc",
+  "format": "teams",
+  "eventTypes": [
+    "indexing.failed"
+  ],
+  "minSeverity": "warning",
+  "language": "en",
+  "enabled": true
+}
+```
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`WebhookView`](#schema-webhookview) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ops channel","url":"https://example.webhook.office.com/webhookb2/abc","format":"teams","eventTypes":["indexing.failed"],"minSeverity":"warning","language":"en","enabled":true}' \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `DELETE /api/v1/admin/notifications/webhooks/{id}` {#delete-admin-notifications-webhooks-id}
+
+Rimuovere un webhook di sistema.
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `id` | percorso | stringa (uuid) | sì |  | Id del webhook di sistema. |
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `204` | Nessun contenuto | Nessun corpo |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `POST /api/v1/admin/notifications/webhooks/{id}/test` {#post-admin-notifications-webhooks-id-test}
+
+Invia subito un messaggio di prova a un webhook di sistema.
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `id` | percorso | stringa (uuid) | sì |  | Id del webhook di sistema. |
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/test"
+```
+
+## `GET /api/v1/admin/notifications/deliveries` {#get-admin-notifications-deliveries}
+
+Registro delle consegne, dalle più recenti (stato, tentativi, errore ripulito dai dati sensibili; senza mai includere i segreti dei messaggi). Usa ?before=&lt;nextBeforeId> per la paginazione.
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `status` | query | stringa | no |  | Solo le consegne con questo stato.<br/>Valori comuni:<br/>- `pending`: In attesa di invio<br/>- `sending`: In invio<br/>- `retrying`: Non riuscito, nuovo tentativo più tardi<br/>- `sent`: Consegnato<br/>- `failed`: Abbandonato<br/>- `suppressed`: Non inviato (ore di silenzio, canale disattivato) |
+| `channel` | query | stringa | no |  | Solo le consegne di questo canale.<br/>Valori comuni:<br/>- `inapp`: Nell'interfaccia web<br/>- `email`: E-mail<br/>- `telegram`: Telegram<br/>- `webhook`: Webhook |
+| `type` | query | stringa | no |  | Solo le consegne di questo tipo di notifica. |
+| `userId` | query | stringa | no |  | Solo questo utente (id dell'utente). |
+| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: da 1 al limite del server. |
+| `before` | query | intero (int64) | no |  | Cursore di paginazione: solo le consegne precedenti a questo id (nextBefore della pagina precedente).<br/>Intervallo: da 1 fino a il limite del server. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`DeliveryPage`](#schema-deliverypage) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/deliveries"
+```
+
+## `POST /api/v1/admin/notifications/deliveries/{id}/retry` {#post-admin-notifications-deliveries-id-retry}
+
+Rimetti in coda una consegna non riuscita o soppressa (operazione registrata nel registro di audit).
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `id` | percorso | intero (int64) | sì |  | Id della consegna.<br/>Intervallo: da 1 fino a il limite del server. |
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`DeliveryView`](#schema-deliveryview) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/deliveries/5120/retry"
+```
+
+## `GET /api/v1/admin/notifications/telegram` {#get-admin-notifications-telegram}
+
+Utenti con una chat Telegram collegata.
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: array di [`TelegramRecipientView`](#schema-telegramrecipientview) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/telegram"
+```
+
+## `PUT /api/v1/admin/notifications/users/{userId}/telegram` {#put-admin-notifications-users-userid-telegram}
+
+Imposta (o rimuovi con null) l'id della chat Telegram di un utente, verificato dall'amministratore (operazione registrata nel registro di audit).
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `userId` | percorso | stringa | sì |  | Id dell'utente. |
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Corpo della richiesta** (obbligatorio)
+
+| Tipo di contenuto | Schema |
+|---|---|
+| `application/json` | [`AdminTelegramRequest`](#schema-admintelegramrequest) |
+
+Esempio (Impostare l'id chat):
+
+```json
+{
+  "chatId": "123456789"
+}
+```
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `204` | Nessun contenuto | Nessun corpo |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"chatId":"123456789"}' \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/users/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/telegram"
+```
+
+## Schemi {#schemas}
+
+Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle proprietà sono in `camelCase`; le proprietà con valore `null` vengono omesse dalle risposte.
+
+### `AdminTelegramRequest` {#schema-admintelegramrequest}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `chatId` | stringa, ammette null | sì |  |
+
+### `ChannelPolicy` {#schema-channelpolicy}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `allowUsers` | booleano | no |  |
+| `minSeverity` | stringa | no |  |
+
+### `DeliveryPage` {#schema-deliverypage}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `items` | array di [`DeliveryView`](#schema-deliveryview) | sì |  |
+| `nextBeforeId` | intero (int64), ammette null | sì |  |
+| `statusCounts` | mappa da stringa a intero (int32) | sì |  |
+
+### `DeliverySettings` {#schema-deliverysettings}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `dedupWindowMinutes` | intero (int32) | no |  |
+| `maxPerRecipientPerHour` | intero (int32) | no |  |
+| `maxAttempts` | intero (int32) | no |  |
+| `retentionDays` | intero (int32) | no |  |
+
+### `DeliveryView` {#schema-deliveryview}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `id` | intero (int64) | no |  |
+| `eventId` | stringa (uuid) | no |  |
+| `eventType` | stringa | sì |  |
+| `severity` | stringa | sì |  |
+| `channel` | stringa | sì |  |
+| `userId` | stringa, ammette null | no |  |
+| `userName` | stringa, ammette null | no |  |
+| `target` | stringa | sì |  |
+| `title` | stringa | sì |  |
+| `status` | stringa | sì |  |
+| `attempts` | intero (int32) | no |  |
+| `lastError` | stringa, ammette null | no |  |
+| `createdAt` | stringa (date-time) | no |  |
+| `updatedAt` | stringa (date-time) | no |  |
+| `sentAt` | stringa (date-time), ammette null | no |  |
+| `nextAttemptAt` | stringa (date-time) | no |  |
+| `culture` | stringa | no |  |
+
+### `EmailChannelSettings` {#schema-emailchannelsettings}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `enabled` | booleano | no |  |
+| `host` | stringa, può essere null | no |  |
+| `port` | intero (int32) | no |  |
+| `security` | stringa | no |  |
+| `userName` | stringa, ammette null | no |  |
+| `fromAddress` | stringa, ammette null | no |  |
+| `fromName` | stringa | no |  |
+| `allowPasswordReset` | booleano | no |  |
+
+### `NotificationAdminView` {#schema-notificationadminview}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `settings` | [`NotificationSettings`](#schema-notificationsettings) | sì |  |
+| `hasSmtpPassword` | booleano | no |  |
+| `hasTelegramToken` | booleano | no |  |
+| `configuredBaseUrl` | stringa, ammette null | no |  |
+| `types` | array di [`NotificationTypeView`](#schema-notificationtypeview) | no |  |
+| `webhooks` | array di [`WebhookView`](#schema-webhookview) | no |  |
+| `pendingDeliveries` | intero (int32) | no |  |
+| `failedDeliveries24h` | intero (int32) | no |  |
+
+### `NotificationSettings` {#schema-notificationsettings}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `enabled` | booleano | no |  |
+| `publicBaseUrl` | stringa, ammette null | no |  |
+| `email` | [`EmailChannelSettings`](#schema-emailchannelsettings) | no |  |
+| `telegram` | [`TelegramChannelSettings`](#schema-telegramchannelsettings) | no |  |
+| `webhooks` | [`WebhookPolicySettings`](#schema-webhookpolicysettings) | no |  |
+| `delivery` | [`DeliverySettings`](#schema-deliverysettings) | no |  |
+| `channels` | mappa da stringa a [`ChannelPolicy`](#schema-channelpolicy) | no |  |
+| `types` | mappa da stringa a [`TypePolicy`](#schema-typepolicy) | no |  |
+
+### `NotificationSettingsUpdate` {#schema-notificationsettingsupdate}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `settings` | [`NotificationSettings`](#schema-notificationsettings) | sì |  |
+| `smtpPassword` | stringa, ammette null | no |  |
+| `telegramBotToken` | stringa, ammette null | no |  |
+
+### `NotificationTestResult` {#schema-notificationtestresult}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `success` | booleano | sì |  |
+| `error` | stringa, ammette null | sì |  |
+| `deliveryId` | intero (int64), ammette null | sì |  |
+| `detail` | stringa, ammette null | no |  |
+
+### `NotificationTypeView` {#schema-notificationtypeview}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `id` | stringa | sì |  |
+| `group` | stringa | sì |  |
+| `typicalSeverity` | stringa | sì |  |
+| `administratorsOnly` | booleano | sì |  |
+| `administratorsOnlyByDefault` | booleano | sì |  |
+| `mandatory` | booleano | sì |  |
+| `defaultChannels` | array di stringhe | sì |  |
+| `catalogDefaultChannels` | array di stringhe | sì |  |
+| `scope` | stringa | sì |  |
+
+### `TelegramChannelSettings` {#schema-telegramchannelsettings}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `enabled` | booleano | no |  |
+| `botUsername` | stringa, ammette null | no |  |
+
+### `TelegramRecipientView` {#schema-telegramrecipientview}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `userId` | stringa | sì |  |
+| `userName` | stringa | sì |  |
+| `chatId` | stringa | sì |  |
+| `verifiedAt` | stringa (date-time), ammette null | sì |  |
+| `verifiedBy` | stringa, ammette null | sì |  |
+
+### `TestRequest` {#schema-testrequest}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `channel` | stringa, ammette null | no |  |
+| `to` | stringa, ammette null | no |  |
+
+### `TypePolicy` {#schema-typepolicy}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `administratorsOnly` | booleano, ammette null | no |  |
+| `mandatory` | booleano | no |  |
+| `channels` | array di stringhe, ammette null | no |  |
+
+### `WebhookPolicySettings` {#schema-webhookpolicysettings}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `allowInternalTargets` | booleano | no |  |
+| `allowHttp` | booleano | no |  |
+| `allowPersonalWebhooks` | booleano | no |  |
+| `timeoutSeconds` | intero (int32) | no |  |
+
+### `WebhookRequest` {#schema-webhookrequest}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `name` | stringa, ammette null | no |  |
+| `url` | stringa, ammette null | no |  |
+| `format` | stringa | no |  |
+| `secretHeaderName` | stringa, ammette null | no |  |
+| `secretHeaderValue` | stringa, ammette null | no |  |
+| `signingKey` | stringa, ammette null | no |  |
+| `eventTypes` | array di stringhe, ammette null | no |  |
+| `minSeverity` | stringa | no |  |
+| `language` | stringa | no |  |
+| `enabled` | booleano | no |  |
+
+### `WebhookView` {#schema-webhookview}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `id` | stringa (uuid) | sì |  |
+| `name` | stringa | sì |  |
+| `display` | stringa | sì |  |
+| `format` | stringa | sì |  |
+| `secretHeaderName` | stringa, ammette null | no |  |
+| `hasSecretHeader` | booleano | no |  |
+| `hasSigningKey` | booleano | no |  |
+| `eventTypes` | array di stringhe | no |  |
+| `minSeverity` | stringa | no |  |
+| `language` | stringa | no |  |
+| `enabled` | booleano | no |  |
+| `personal` | booleano | no |  |
+| `createdAt` | stringa (date-time) | no |  |
+| `lastSuccessAt` | stringa (data e ora), ammette null | no |  |
+| `lastFailureAt` | stringa (date-time), ammette null | no |  |
+| `lastError` | stringa, ammette null | no |  |
+
+{/* END GENERATED API REFERENCE */}

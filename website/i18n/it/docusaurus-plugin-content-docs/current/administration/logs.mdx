@@ -1,0 +1,245 @@
+---
+title: "Log"
+description: "Cerca, segui, esporta, invia per e-mail ed elimina i log dell'applicazione e di sicurezza memorizzati, verifica l'integrità del log di sicurezza e analizza un incidente."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Log** mostra i log che ContextIndex conserva su disco, così puoi analizzare un incidente dopo che si è verificato, direttamente sul server e
+senza altri strumenti. Apri la pagina dalla barra laterale, in **Amministrazione → Log** (indirizzo `/admin/logs`). È visibile solo agli amministratori.
+Sottotitolo: <span class="ci-ui">Cercare, seguire ed esportare i log memorizzati. Il log di sicurezza contiene accessi, modifiche dei permessi e altri eventi di audit.</span>
+
+L'archivio dei log è attivo per impostazione predefinita; la cartella, il livello, la rotazione e i limiti si impostano in [Osservabilità](./observability#local-log-store).
+I log vengono inviati anche alla console, al registro eventi di Windows (quando l'applicazione viene eseguita come servizio) e a journald (sotto systemd), indipendentemente da queste impostazioni.
+
+<Screenshot
+  name="logs/page"
+  alt="La pagina Log: le azioni, le schede del log dell'applicazione e del log di sicurezza, i filtri, le voci e il conteggio con Carica voci più vecchie"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'footer'},
+  ]}
+/>
+
+1. <span class="ci-ui">Segui in tempo reale</span>, <span class="ci-ui">Esporta</span>, <span class="ci-ui">Invia per e-mail</span> ed
+   <span class="ci-ui">Elimina</span> ([più avanti](#live-tail)).
+2. <span class="ci-ui">Log dell'applicazione</span> e <span class="ci-ui">Log di sicurezza</span> ([i due log](#the-two-logs)). Sotto le
+   schede: la cartella, la dimensione del log, la voce più vecchia e lo spazio libero (<span class="ci-ui">Cartella … · … · voce più vecchia … · … liberi</span>), con un link alle <span class="ci-ui">Impostazioni</span>. Quando l'archivio dei log è disattivato: <span class="ci-msg">L'archivio dei log è disattivato.</span>
+3. I filtri ([più avanti](#filters)).
+4. <span class="ci-ui">Voci</span>, dalla più recente: <span class="ci-ui">Ora</span> (nel fuso orario del server), <span class="ci-ui">Livello</span>,
+   <span class="ci-ui">Categoria</span> (le ultime due parti) e <span class="ci-ui">Messaggio</span> (per le voci di audit: azione, autore e
+   messaggio). Fai clic su un messaggio per aprire la voce ([più avanti](#an-entry)).
+5. <span class="ci-ui">… voci mostrate</span> e <span class="ci-ui">Carica voci più vecchie</span> quando ce ne sono altre.
+
+## I due log {#the-two-logs}
+
+| Log | Contenuto |
+|---|---|
+| <span class="ci-ui">Log dell'applicazione</span> | Tutto ciò che il server registra al *Livello minimo* dell'archivio o a un livello superiore (predefinito: Informazione): indicizzazione, ricerca, chat, caricamenti dei modelli, plugin, errori con le relative eccezioni. |
+| <span class="ci-ui">Log di sicurezza</span> | Ogni [evento di audit](./security-and-audit) (accessi e tentativi falliti, blocchi e sblocchi, modifiche delle password e dei codici di recupero, modifiche di ruoli e permessi, eventi relativi a chiavi API e token OAuth, eventi di configurazione, modifiche delle impostazioni) e i messaggi di ASP.NET Core Identity. Viene sempre memorizzato, indipendentemente dal livello minimo. Ogni voce contiene azione, autore, destinatario dell'azione, risultato e indirizzo del client. |
+
+Il log di sicurezza è un flusso separato con limiti propri e una **catena di hash**: ogni riga contiene l'hash della riga precedente
+(`prev`) e il proprio SHA-256 (`hash`), quindi una riga modificata, rimossa o spostata interrompe la catena. Il registro di audit nel database resta il
+riferimento; ogni evento di audit corrisponde a una voce del log di sicurezza.
+
+## Filtri {#filters}
+
+<Screenshot
+  name="logs/filters"
+  alt="I filtri della pagina Log con Altri filtri aperto: Cerca testo, livello, ora, categoria, id della traccia, utente, progetto, canale, Cerca e Reimposta filtri"
+  marks={[
+    {n: 1, region: 'text'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'time'},
+    {n: 4, region: 'more'},
+    {n: 5, region: 'channel'},
+    {n: 6, region: 'buttons'},
+  ]}
+/>
+
+1. <span class="ci-ui">Cerca testo</span>: una parte del messaggio, dell'eccezione o di un altro campo.
+2. <span class="ci-ui">Livello</span>: <span class="ci-ui">Tutti i livelli</span> oppure un livello minimo (Traccia, Debug, Informazione, Avviso, Errore,
+   Critico).
+3. <span class="ci-ui">Ora</span>: 1 h, 24 h (predefinito), 7 giorni, 30 giorni, <span class="ci-ui">Tutto il periodo</span> oppure <span class="ci-ui">Intervallo personalizzato</span> con <span class="ci-ui">Da</span> e <span class="ci-ui">A</span>.
+4. <span class="ci-ui">Altri filtri</span>: <span class="ci-ui">Categoria</span> (ad esempio `ContextIndex.Modules.Indexing`),
+   <span class="ci-ui">Id della traccia</span> (una richiesta), <span class="ci-ui">Utente</span> (l'id utente) e <span class="ci-ui">Progetto</span>
+   (l'id del progetto).
+5. <span class="ci-ui">Canale</span>: <span class="ci-ui">Interfaccia web</span>, <span class="ci-ui">API HTTP</span>, <span class="ci-ui">MCP</span>,
+   <span class="ci-ui">OAuth</span> oppure <span class="ci-ui">In background</span> (pianificatore, indicizzazione, manutenzione).
+6. <span class="ci-ui">Cerca</span> applica i filtri, <span class="ci-ui">Reimposta filtri</span> li cancella.
+
+La ricerca non carica mai un intero log in memoria: i file vengono letti dal più recente, quelli dei giorni esterni al periodo vengono saltati e le
+voci vengono elaborate in streaming. La ricerca si interrompe al raggiungimento di un limite di scansione (circa tre milioni di righe o otto secondi); il conteggio indica quindi
+<span class="ci-ui">la ricerca si è interrotta in anticipo; caricare le voci più vecchie per continuare</span>. Se non ci sono corrispondenze: <span class="ci-ui">Nessuna voce</span> – <span class="ci-ui">Modificare i filtri o il periodo.</span> Quando non è possibile leggere i file:
+<span class="ci-msg">Impossibile leggere i log.</span> con un pulsante per riprovare.
+
+## Una voce {#an-entry}
+
+<Screenshot
+  name="logs/entry"
+  alt="Una voce di log aperta nel pannello laterale: i campi, il messaggio, l'eccezione con la traccia dello stack e i pulsanti Mostra voci correlate e Copia come JSON"
+  marks={[
+    {n: 1, region: 'facts'},
+    {n: 2, region: 'message'},
+    {n: 3, region: 'exception'},
+    {n: 4, region: 'related'},
+  ]}
+/>
+
+1. I campi: l'ora in UTC (e nel fuso orario del server), il livello, la categoria, l'evento, l'id della traccia, l'id della richiesta, l'utente, il progetto, il canale; per le voci di audit,
+   l'azione, l'autore, il destinatario dell'azione, il risultato e l'indirizzo IP; i restanti valori del contesto di registrazione; per il log di sicurezza, l'hash; il file e la riga
+   da cui è stata letta la voce.
+2. <span class="ci-ui">Messaggio</span>.
+3. <span class="ci-ui">Eccezione</span>: l'eccezione con la relativa traccia dello stack, se presente.
+4. <span class="ci-ui">Mostra voci correlate</span> elenca tutte le voci con lo stesso id della traccia (tutto ciò che è stato registrato dalla stessa richiesta);
+   <span class="ci-ui">Copia come JSON</span> copia la voce così come è memorizzata.
+
+## Segui in tempo reale {#live-tail}
+
+<span class="ci-ui">Segui in tempo reale</span> aggiunge ogni 2 secondi le nuove voci che corrispondono ai filtri, con le più recenti in alto e un indicatore «in tempo reale».
+<span class="ci-ui">Interrompi</span> arresta l'aggiornamento.
+
+## Esporta {#export}
+
+<span class="ci-ui">Esporta</span> scarica:
+
+| Scelta | Cosa ottieni |
+|---|---|
+| <span class="ci-ui">JSON Lines</span> | <span class="ci-ui">Le voci filtrate, un oggetto JSON per riga</span> – per gli strumenti. |
+| <span class="ci-ui">CSV</span> | <span class="ci-ui">Le voci filtrate per Excel e altri fogli di calcolo</span>. Le celle che iniziano con un carattere di formula vengono neutralizzate. |
+| <span class="ci-ui">File come ZIP</span> | <span class="ci-ui">I file completi dei giorni scelti</span> del log corrente, così come sono memorizzati (periodo dei filtri). |
+
+## Invia per e-mail {#send-by-e-mail}
+
+<Screenshot
+  name="logs/email-dialog"
+  alt="La finestra Invia i log per e-mail: il destinatario, la scelta tra le voci filtrate e i file completi e Invia"
+  marks={[
+    {n: 1, region: 'to'},
+    {n: 2, region: 'content'},
+    {n: 3, region: 'send'},
+  ]}
+/>
+
+<span class="ci-ui">Un allegato ZIP (al massimo 10 MB) tramite il server SMTP di Amministrazione → Notifiche. I log sono oscurati nelle parti sensibili, ma possono contenere percorsi di file e id utente.</span>
+
+1. <span class="ci-ui">A</span>: il destinatario, ad esempio la persona che analizza l'incidente.
+2. <span class="ci-ui">Contenuto</span>: <span class="ci-ui">Voci filtrate</span> oppure <span class="ci-ui">File completi del periodo</span>.
+3. <span class="ci-ui">Invia</span>: <span class="ci-msg">Inviato (allegato di …).</span>, oppure il motivo del mancato invio:
+
+| Messaggio | Soluzione |
+|---|---|
+| <span class="ci-msg">L'e-mail non è configurata (Amministrazione → Notifiche).</span> | Configura il canale e-mail in [Notifiche](./notifications). |
+| <span class="ci-msg">L'allegato sarebbe di … MB; è possibile inviare al massimo 10 MB. Restringere i filtri o il periodo.</span> | Restringi i filtri oppure usa *Esporta* e condividi il file in un altro modo. |
+| <span class="ci-msg">L'indirizzo e-mail non è valido.</span> | Correggi l'indirizzo. |
+
+## Elimina {#delete}
+
+<Screenshot
+  name="logs/delete-dialog"
+  alt="La finestra Elimina log: file precedenti a un giorno o tutto, il giorno, il campo in cui digitare DELETE e il pulsante Elimina"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'before'},
+    {n: 3, region: 'confirm'},
+    {n: 4, region: 'delete'},
+  ]}
+/>
+
+<span class="ci-ui">Elimina</span> elimina i file del log nella scheda corrente: <span class="ci-ui">I file di log eliminati non possono essere ripristinati. L'eliminazione viene registrata nel registro di audit.</span>
+
+1. <span class="ci-ui">Cosa</span>: <span class="ci-ui">File precedenti a un giorno</span> oppure <span class="ci-ui">Tutto</span>.
+2. <span class="ci-ui">Elimina i file dei giorni precedenti al</span>: il primo giorno da conservare (proposto: 30 giorni fa).
+3. <span class="ci-ui">Digita DELETE per confermare</span>: il pulsante resta disabilitato finché non digiti esattamente `DELETE`.
+4. <span class="ci-ui">Elimina</span> chiede una seconda conferma (<span class="ci-ui">Eliminare davvero tutti i file di log dei giorni precedenti al …?</span>
+   oppure <span class="ci-ui">Eliminare davvero tutti i file di questo log?</span>), quindi mostra <span class="ci-msg">… file con … voci eliminati.</span>
+
+Per il log di sicurezza la finestra è <span class="ci-ui">Elimina log di sicurezza</span>: <span class="ci-ui">I log di sicurezza eliminati non possono essere ripristinati. L'eliminazione viene registrata nel registro di audit con il periodo, il numero di voci e l'hash dell'ultima voce eliminata.</span> Questa voce di audit è anche la prima voce del nuovo log di sicurezza, quindi la catena riparte da un punto registrato. L'eliminazione di un
+log non modifica mai il registro di audit nel database.
+
+Non viene eliminato nulla automaticamente, a meno che un amministratore non attivi un criterio di conservazione o *Elimina i file più vecchi* in
+[Osservabilità](./observability#local-log-store), operazione che richiede una propria seconda conferma.
+
+## Verifica il log di sicurezza {#verify-integrity}
+
+<Screenshot
+  name="logs/security"
+  alt="La scheda Log di sicurezza: le voci di audit, il pulsante Verifica integrità e il risultato che conferma l'integrità del log"
+  marks={[
+    {n: 1, region: 'tab'},
+    {n: 2, region: 'verify'},
+    {n: 3, region: 'result'},
+  ]}
+/>
+
+1. La scheda <span class="ci-ui">Log di sicurezza</span>.
+2. <span class="ci-ui">Verifica integrità</span> ricalcola l'hash di ogni riga e lo confronta con la catena.
+3. Il risultato: <span class="ci-msg">Il log di sicurezza è integro: … voci verificate.</span> oppure <span class="ci-msg">Il log di sicurezza è stato modificato: … voci non corrispondono (…).</span> con il file e la riga delle prime interruzioni.
+
+Un'interruzione indica che una riga è stata modificata, rimossa o spostata al di fuori di ContextIndex (oppure che un file è stato danneggiato). Conserva una copia dei file
+(*File come ZIP*) prima di qualsiasi altra operazione e confronta le voci vicine all'interruzione con il [registro di audit](./security-and-audit).
+
+## L'archivio dei log su disco {#the-log-store-on-disk}
+
+| | |
+|---|---|
+| Cartella | `<data directory>/logs/` per impostazione predefinita, oppure la cartella impostata in [Osservabilità](./observability#local-log-store) (locale, unità mappata o condivisione UNC). Il log di sicurezza si trova nella sottocartella `security/`. |
+| File | `contextindex-yyyyMMdd-NNN.jsonl` (applicazione) e `security/security-yyyyMMdd-NNN.jsonl`; ogni file contiene le voci di un solo giorno UTC. |
+| Rotazione | A mezzanotte (UTC) e al raggiungimento del valore di *Ruota a* (predefinito: 32 MB); i file chiusi vengono compressi in `.jsonl.gz`. |
+| Formato | JSON Lines, un oggetto per voce: `ts` (UTC), `level`, `category`, `message`, `exception`, `eventId`, `eventName`, `traceId`, `spanId`, `requestId`, `userId` (oppure `anonymous`), `projectId`, `channel` (ui, api, mcp, oauth, background) e ulteriori valori del contesto di registrazione in `scope`; nel log di sicurezza anche `prev` e `hash`. |
+| Oscuramento | Le parti sensibili di messaggi, eccezioni e valori vengono oscurate (chiavi API, credenziali bearer e basic, password nelle stringhe di connessione, parametri di query simili a token); i segreti non vengono registrati fin dall'origine. |
+| Scrittura | Tramite una coda a capacità limitata su un unico thread in background: la registrazione non attende mai il disco. |
+| Limiti | Conservazione **per sempre** per impostazione predefinita, senza limite di dimensione: solo rotazione e compressione. La conservazione, il limite di dimensione e l'azione da eseguire al raggiungimento del limite si impostano per ciascun log in [Osservabilità](./observability#local-log-store); al raggiungimento di un limite, l'azione predefinita è interrompere la memorizzazione e mostrare un avviso. |
+| Problemi | Se non è possibile scrivere nella cartella, viene usata come ripiego la cartella predefinita e viene mostrato un avviso (il tentativo viene ripetuto ogni minuto); un archivio pieno e uno spazio su disco insufficiente generano avvisi nella campanella delle notifiche. |
+
+Includi la cartella dei log nei tuoi backup quando i log devono essere conservati; è elencata in [La directory dei dati](./data-directory).
+
+## Analizzare un incidente {#investigating-an-incident}
+
+1. Apri **Log**, scegli il periodo dell'incidente e <span class="ci-ui">Avviso</span> come livello.
+2. Apri un errore: vengono mostrati l'eccezione, l'id della traccia della richiesta, l'utente e il progetto. <span class="ci-ui">Mostra voci correlate</span> elenca ciò che la richiesta ha registrato prima dell'errore.
+3. Nel **Log di sicurezza**, filtra per utente o testo (`login.failed`) per vedere gli accessi, i blocchi e le modifiche amministrative;
+   <span class="ci-ui">Verifica integrità</span> conferma che il log non è stato modificato.
+4. Esporta le voci (CSV per un foglio di calcolo, JSON Lines per gli strumenti) oppure inviale per e-mail alla persona che analizza l'incidente.
+5. Se esporti le tracce ([Osservabilità](./observability)), cerca lo stesso id della traccia in Tempo o Grafana Cloud per conoscere i tempi di ogni
+   passaggio.
+
+## Archivio locale dei log o Grafana Loki {#local-log-store-or-grafana-loki}
+
+| | Archivio locale dei log | Grafana Loki |
+|---|---|---|
+| Configurazione | Integrata, attiva per impostazione predefinita | Un server Loki o Grafana Cloud e *Invia log* in [Osservabilità](./observability#logs-to-opentelemetry) |
+| Funziona offline, senza altri server | Sì | No |
+| Ricerca | Per istanza, ricerca in streaming con filtri | LogQL su più istanze, indici delle etichette, veloce con grandi volumi |
+| Conservazione e archiviazione | File in una cartella o condivisione, rotazione, compressione, limiti facoltativi | Conservazione di Loki, archiviazione a oggetti (S3, MinIO) |
+| Log di sicurezza con catena di hash, eliminazione con conferma digitata, esportazione per e-mail | Sì | Non integrati |
+| Correlazione | Filtro per id della traccia | Link tramite id della traccia a Tempo, dashboard e avvisi |
+
+Entrambi possono funzionare insieme: l'archivio locale per le analisi direttamente sul server (e le installazioni isolate dalla rete), Loki per la ricerca centralizzata,
+gli avvisi e la correlazione con metriche e tracce su più istanze.
+
+## Audit {#audit}
+
+Ogni esportazione, download, invio per e-mail ed eliminazione viene registrato nel [registro di audit](./security-and-audit) con l'utente, il canale e i filtri
+(per i filtri di testo vengono registrati i nomi, senza ripeterne i valori):
+
+| Azione | Dati registrati |
+|---|---|
+| `logs.exported` | Voci esportate in formato JSON Lines o CSV. |
+| `logs.downloaded` | File completi di un intervallo di giorni scaricati come ZIP. |
+| `logs.emailed` | Voci o file inviati per e-mail: destinatario, dimensione, filtri; un invio e-mail rifiutato con il motivo. |
+| `logs.deleted` | File del log dell'applicazione eliminati: periodo, file, voci. |
+| `logs.security-deleted` | File del log di sicurezza eliminati: periodo, file, voci e hash dell'ultima voce eliminata. |
+
+Le eliminazioni vengono anche notificate agli amministratori, come le altre modifiche amministrative. L'API HTTP è disponibile in `/api/v1/admin/logs` (ricerca, `newer`,
+`status`, `folder-check`, `export`, `files`, `email`, `delete`, `security/verify`): vedi la [documentazione di riferimento dell'API](../http-api/reference/logs).
+
+## Pagine correlate {#related-pages}
+
+- [Osservabilità](./observability): le impostazioni dell'archivio dei log e l'esportazione verso backend OpenTelemetry.
+- [Sicurezza e audit](./security-and-audit): il registro di audit nel database.
+- [Diagnostica](./diagnostics) e il [pacchetto di diagnostica](./monitoring#the-diagnostics-package) per l'assistenza.
+- [La directory dei dati](./data-directory).
