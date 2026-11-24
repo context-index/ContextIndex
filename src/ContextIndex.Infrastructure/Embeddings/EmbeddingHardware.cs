@@ -1,0 +1,332 @@
+using System.Text.Json.Serialization;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Modules.Chat.Runtime;
+
+namespace ContextIndex.Infrastructure.Embeddings;
+
+/// <summary>
+/// The hardware a local (ONNX) embedding model runs on, as an administrator chooses it: automatic, the CPU, or one GPU by its stable id
+/// (<c>gpu:&lt;id&gt;</c>, the same ids the chat models' device pins use). A profile's own choice may also be null: it follows the default.
+/// </summary>
+public static class EmbeddingDeviceChoices
+{
+    /// <summary>The GPU for models made for it (the fp16 catalog model) when one is usable, otherwise the CPU.</summary>
+    public const string Auto = "auto";
+    /// <summary>Always the CPU.</summary>
+    public const string Cpu = "cpu";
+    /// <summary>Prefix of a GPU choice: <c>gpu:&lt;stable id&gt;</c>.</summary>
+    public const string GpuPrefix = "gpu:";
+
+    public static string Gpu(EmbeddingGpu gpu) => GpuPrefix + gpu.StableId;
+
+    /// <summary>The stable device id of a GPU choice, else null.</summary>
+    public static string? DeviceIdOf(string? choice) =>
+        choice is { Length: > 4 } c && c.StartsWith(GpuPrefix, StringComparison.Ordinal) ? c[GpuPrefix.Length..] : null;
+
+    /// <summary>"auto", "cpu" or a well-formed GPU choice (an id without spaces or control characters, at most 200 characters).</summary>
+    public static bool IsValid(string? choice) =>
+        choice is Auto or Cpu || DeviceIdOf(choice) is { Length: <= 200 } id && !id.Any(char.IsControl) && !id.Contains(' ');
+
+    /// <summary>Trims the choice and lower-cases the keywords ("Auto", " CPU "); null and blanks stay null.</summary>
+    public static string? Normalize(string? choice)
+    {
+        if (string.IsNullOrWhiteSpace(choice)) return null;
+        var trimmed = choice.Trim();
+        return trimmed.Equals(Auto, StringComparison.OrdinalIgnoreCase) ? Auto
+            : trimmed.Equals(Cpu, StringComparison.OrdinalIgnoreCase) ? Cpu
+            : trimmed;
+    }
+}
+
+/// <summary>A profile's own hardware choice and the name of the GPU when it was chosen (shown when that GPU is missing).</summary>
+public sealed record EmbeddingDeviceSetting
+{
+    public required string Device { get; init; }
+    public string? DeviceName { get; init; }
+}
+
+/// <summary>
+/// The administrators' hardware choices for local embedding models (management database, <c>ci_settings</c> key <c>embedding-hardware</c>):
+/// the default of all models and the own choice of single embedding profiles. <c>ContextIndex:Embeddings</c> stays the deployment's
+/// default and limit (<see cref="EmbeddingAcceleration.Cpu"/> allows only the CPU whatever is chosen here).
+/// </summary>
+public sealed record EmbeddingHardwareSettings
+{
+    public string Default { get; init; } = EmbeddingDeviceChoices.Auto;
+    /// <summary>The GPU's name when <see cref="Default"/> is a GPU.</summary>
+    public string? DefaultDeviceName { get; init; }
+    /// <summary>Own choices by embedding profile id (a profile without an entry follows <see cref="Default"/>).</summary>
+    public IReadOnlyDictionary<string, EmbeddingDeviceSetting> Profiles { get; init; } = new Dictionary<string, EmbeddingDeviceSetting>(StringComparer.Ordinal);
+
+    /// <summary>The profile's own choice, or null when it follows the default.</summary>
+    public string? For(string profileId) => Profiles.TryGetValue(profileId, out var own) ? own.Device : null;
+}
+
+/// <summary>A GPU the DirectML execution provider can use, with the matching Vulkan device of the chat runtime when there is one.</summary>
+public sealed record EmbeddingGpu
+{
+    /// <summary>The id stored in choices: the Vulkan device's <see cref="GpuDevice.StableId"/> when the adapter was matched (by LUID), else a name-based id.</summary>
+    public required string StableId { get; init; }
+    public required string Name { get; init; }
+    /// <summary>DirectML's device id: the adapter's position in DXGI's enumeration (may differ from the Vulkan order of the chat runtime).</summary>
+    public int AdapterIndex { get; init; }
+    /// <summary>The device's index in the Vulkan list of the chat runtime, when it was matched.</summary>
+    public int? VulkanIndex { get; init; }
+    public GpuDeviceKind Kind { get; init; }
+    public uint VendorId { get; init; }
+    /// <summary>Dedicated video memory (DXGI): a discrete GPU's VRAM, an integrated GPU's carve-out of the system memory.</summary>
+    public long DedicatedMemoryBytes { get; init; }
+    public long SharedMemoryBytes { get; init; }
+
+    /// <summary>A discrete GPU, or one of unknown kind with at least 2 GB of its own memory.</summary>
+    public bool DiscreteLike => Kind == GpuDeviceKind.Discrete || (Kind is GpuDeviceKind.Other && DedicatedMemoryBytes >= 2L << 30);
+
+    /// <summary>Memory a model can use: a discrete GPU's video memory; an integrated GPU also shares the system memory.</summary>
+    public long UsableMemoryBytes => DiscreteLike ? DedicatedMemoryBytes : DedicatedMemoryBytes + SharedMemoryBytes;
+}
+
+/// <summary>Why a local embedding model does not run on the GPU (or not on the chosen one). The UI localizes the codes.</summary>
+public static class EmbeddingHardwareReasons
+{
+    /// <summary>The CPU was chosen (not a failure).</summary>
+    public const string ChosenCpu = "chosen-cpu";
+    /// <summary>Automatic: this model runs fastest on the CPU (the int8 models); only models made for the GPU use it automatically.</summary>
+    public const string AutoCpu = "auto-cpu";
+    /// <summary>The deployment configuration (<c>ContextIndex:Embeddings:Acceleration = Cpu</c>) allows only the CPU.</summary>
+    public const string ConfigurationCpu = "configuration-cpu";
+    /// <summary>GPU embeddings use DirectML, which exists only on Windows.</summary>
+    public const string UnsupportedOs = "unsupported-os";
+    /// <summary>This build of ContextIndex has no GPU support for embeddings (ONNX Runtime without DirectML).</summary>
+    public const string NoDirectMl = "no-directml";
+    /// <summary>DirectML is available, but there is no GPU adapter (only the software renderer).</summary>
+    public const string NoDevice = "no-device";
+    /// <summary>The chosen GPU was not found; the automatic GPU is used instead.</summary>
+    public const string DeviceMissing = "device-missing";
+    /// <summary>Creating or testing the model on the GPU failed; it runs on the CPU (the detail says why).</summary>
+    public const string LoadFailed = "load-failed";
+    /// <summary>The GPU failed during embedding (driver reset, device removed); the CPU is used until the hardware choice changes.</summary>
+    public const string DeviceLost = "device-lost";
+    /// <summary>The model does not fit into the GPU's memory (estimated: the weights twice, for two sessions, plus working memory).</summary>
+    public const string GpuMemory = "gpu-memory";
+    /// <summary>Automatic uses only discrete GPUs (an integrated GPU is usually slower than the CPU); it can be chosen explicitly.</summary>
+    public const string AutoNoDiscrete = "auto-no-discrete";
+
+    public static readonly IReadOnlyList<string> All =
+        [ChosenCpu, AutoCpu, ConfigurationCpu, UnsupportedOs, NoDirectMl, NoDevice, DeviceMissing, LoadFailed, DeviceLost, GpuMemory, AutoNoDiscrete];
+
+    /// <summary>The reasons that mean "a GPU was wanted but is not used" (a fallback), as opposed to a CPU that was chosen or is the better choice.</summary>
+    public static bool IsFallback(string? reason) =>
+        reason is UnsupportedOs or NoDirectMl or NoDevice or DeviceMissing or LoadFailed or DeviceLost or GpuMemory;
+
+    /// <summary>The English text of a code (logs and the provider's status line; the UI shows its own translation).</summary>
+    public static string Describe(string? reason) => reason switch
+    {
+        ChosenCpu => "the CPU was chosen",
+        AutoCpu => "this model runs fastest on the CPU",
+        ConfigurationCpu => "the configuration allows only the CPU (ContextIndex:Embeddings:Acceleration = Cpu)",
+        UnsupportedOs => "DirectML is only available on Windows",
+        NoDirectMl => "this build does not include DirectML (build with -p:ContextIndexDirectML=true)",
+        NoDevice => "no GPU adapter was found",
+        DeviceMissing => "the chosen GPU was not found; the automatic GPU is used",
+        LoadFailed => "loading the model on the GPU failed",
+        DeviceLost => "the GPU failed during embedding",
+        GpuMemory => "the model does not fit into the GPU's memory",
+        AutoNoDiscrete => "automatic uses only discrete GPUs",
+        _ => reason ?? "",
+    };
+}
+
+/// <summary>Where the choice that applies to a profile comes from.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<EmbeddingDeviceSource>))]
+public enum EmbeddingDeviceSource
+{
+    /// <summary>The default of all local embedding models.</summary>
+    Default = 0,
+    /// <summary>The profile's own choice.</summary>
+    Profile = 1,
+}
+
+/// <summary>What the machine and this build offer for local embedding models (detected once per process; refreshed on request).</summary>
+public sealed record EmbeddingHardwareEnvironment
+{
+    /// <summary>
+    /// <see cref="EmbeddingHardwareReasons.UnsupportedOs"/> or <see cref="EmbeddingHardwareReasons.NoDirectMl"/> when this build or operating
+    /// system cannot run embeddings on a GPU at all; null when DirectML is available.
+    /// </summary>
+    public string? GpuUnsupported { get; init; }
+    /// <summary>The GPUs DirectML can use (hardware adapters in DXGI order); empty without DirectML.</summary>
+    public IReadOnlyList<EmbeddingGpu> Gpus { get; init; } = [];
+    /// <summary><c>ContextIndex:Embeddings:Acceleration</c>: the deployment's default and limit.</summary>
+    public EmbeddingAcceleration Configured { get; init; } = EmbeddingAcceleration.Auto;
+    /// <summary><c>ContextIndex:Embeddings:DeviceId</c>: the DXGI adapter the automatic choice uses (null: the most capable GPU).</summary>
+    public int? ConfiguredAdapter { get; init; }
+    /// <summary>CPU inference threads of the local provider.</summary>
+    public int CpuThreads { get; init; } = OnnxEmbeddingProvider.DefaultParallelism;
+
+    /// <summary>A GPU can be chosen: the build and the operating system support it, the configuration allows it and a GPU was found.</summary>
+    public bool GpuSelectable => GpuUnsupported is null && Configured != EmbeddingAcceleration.Cpu && Gpus.Count > 0;
+
+    /// <summary>
+    /// The GPUs the automatic choice may use, best first: the configured adapter (any kind), else the discrete GPUs by video memory. An
+    /// integrated GPU is never used automatically: measured, it embeds several times slower than the CPU and can hit Windows' GPU timeout.
+    /// </summary>
+    public IEnumerable<EmbeddingGpu> AutomaticCandidates =>
+        ConfiguredAdapter is { } adapter && Gpus.FirstOrDefault(g => g.AdapterIndex == adapter) is { } configured
+            ? [configured]
+            : Gpus.Where(g => g.DiscreteLike).OrderByDescending(g => g.DedicatedMemoryBytes).ThenBy(g => g.AdapterIndex);
+
+    /// <summary>The GPU of the automatic choice (ignoring the model's size).</summary>
+    public EmbeddingGpu? AutomaticGpu => AutomaticCandidates.FirstOrDefault();
+}
+
+/// <summary>Where a profile's model is to run, and why not on the GPU (or not on the chosen one).</summary>
+public sealed record EmbeddingDevicePlan
+{
+    /// <summary>The choice that applies ("auto", "cpu" or "gpu:&lt;id&gt;").</summary>
+    public required string Choice { get; init; }
+    public EmbeddingDeviceSource Source { get; init; }
+    /// <summary>The GPU to load the model on; null: the CPU.</summary>
+    public EmbeddingGpu? Gpu { get; init; }
+    public bool UsesGpu => Gpu is not null;
+    /// <summary><see cref="EmbeddingHardwareReasons"/>: why the CPU (or, with <see cref="EmbeddingHardwareReasons.DeviceMissing"/>, why another GPU).</summary>
+    public string? Reason { get; init; }
+    /// <summary>The model is one the catalog marks for the GPU (fp16); int8 models are made for the CPU.</summary>
+    public bool GpuRecommended { get; init; }
+    /// <summary>Estimated GPU memory the model needs (0: unknown, a model outside the catalog).</summary>
+    public long GpuMemoryBytes { get; init; }
+
+    /// <summary>Identifies the placement: a session loaded for one key is reloaded when the key changes ("cpu" or "gpu:&lt;adapter&gt;").</summary>
+    public string PlacementKey => Gpu is { } gpu ? $"gpu:{gpu.AdapterIndex}" : "cpu";
+}
+
+/// <summary>Resolves a profile's placement from the choices, the configuration and what the machine and build offer (pure; unit-tested).</summary>
+public static class EmbeddingHardwareResolver
+{
+    public static EmbeddingDevicePlan Resolve(EmbeddingHardwareEnvironment environment, EmbeddingHardwareSettings settings, string profileId, string model)
+    {
+        var own = settings.For(profileId);
+        return Resolve(environment, own ?? settings.Default, own is null ? EmbeddingDeviceSource.Default : EmbeddingDeviceSource.Profile, model);
+    }
+
+    /// <summary>The placement of <paramref name="model"/> with <paramref name="choice"/>.</summary>
+    public static EmbeddingDevicePlan Resolve(EmbeddingHardwareEnvironment environment, string choice, EmbeddingDeviceSource source, string model)
+    {
+        var catalog = ModelCatalog.Find(model);
+        var recommended = catalog?.PreferGpu == true;
+        var needed = GpuMemoryNeeded(catalog?.TotalBytes ?? 0);
+        EmbeddingDevicePlan Cpu(string reason) => new() { Choice = choice, Source = source, Reason = reason, GpuRecommended = recommended, GpuMemoryBytes = needed };
+        EmbeddingDevicePlan On(EmbeddingGpu gpu, string? reason = null) =>
+            new() { Choice = choice, Source = source, Gpu = gpu, Reason = reason, GpuRecommended = recommended, GpuMemoryBytes = needed };
+        bool Fits(EmbeddingGpu gpu) => needed == 0 || gpu.UsableMemoryBytes == 0 || needed <= gpu.UsableMemoryBytes;
+
+        if (choice == EmbeddingDeviceChoices.Cpu) return Cpu(EmbeddingHardwareReasons.ChosenCpu);
+        var pinned = EmbeddingDeviceChoices.DeviceIdOf(choice);
+        // Automatic: the GPU only for models made for it, unless the configuration asks for the GPU for every model.
+        if (pinned is null && environment.Configured != EmbeddingAcceleration.DirectML && !recommended)
+            return Cpu(environment.Configured == EmbeddingAcceleration.Cpu ? EmbeddingHardwareReasons.ConfigurationCpu : EmbeddingHardwareReasons.AutoCpu);
+        if (environment.Configured == EmbeddingAcceleration.Cpu) return Cpu(EmbeddingHardwareReasons.ConfigurationCpu);
+        if (environment.GpuUnsupported is { } unsupported) return Cpu(unsupported);
+        if (environment.Gpus.Count == 0) return Cpu(EmbeddingHardwareReasons.NoDevice);
+        if (pinned is not null && environment.Gpus.FirstOrDefault(g => string.Equals(g.StableId, pinned, StringComparison.Ordinal)) is { } chosen)
+            return Fits(chosen) ? On(chosen) : Cpu(EmbeddingHardwareReasons.GpuMemory);
+        var candidates = environment.AutomaticCandidates.ToList();
+        if (candidates.FirstOrDefault(Fits) is { } automatic) return On(automatic, pinned is null ? null : EmbeddingHardwareReasons.DeviceMissing);
+        return Cpu(pinned is not null ? EmbeddingHardwareReasons.DeviceMissing
+            : candidates.Count == 0 ? EmbeddingHardwareReasons.AutoNoDiscrete : EmbeddingHardwareReasons.GpuMemory);
+    }
+
+    /// <summary>
+    /// GPU memory a model needs: its weights twice (two DirectML sessions keep the GPU busy while the CPU prepares the next batch) plus
+    /// 256 MB of working memory for a batch. 0 when the size is unknown.
+    /// </summary>
+    public static long GpuMemoryNeeded(long modelBytes) => modelBytes <= 0 ? 0 : 2 * modelBytes + (256L << 20);
+
+    /// <summary>
+    /// The options of a device choice for <paramref name="model"/> (null: the default of all models): automatic, the CPU and every detected
+    /// GPU, each enabled only when it can work here (else with the reason), with a warning where it works but is not a good idea, and the
+    /// placement it gives.
+    /// </summary>
+    public static IReadOnlyList<EmbeddingDeviceOption> Options(EmbeddingHardwareEnvironment environment, string? model)
+    {
+        var probe = model ?? "";
+        var catalog = model is null ? null : ModelCatalog.Find(model);
+        var needed = GpuMemoryNeeded(catalog?.TotalBytes ?? 0);
+        var source = model is null ? EmbeddingDeviceSource.Default : EmbeddingDeviceSource.Profile;
+        var options = new List<EmbeddingDeviceOption>
+        {
+            new(EmbeddingDeviceChoices.Auto, null, true, null, null, model is null ? null : Resolve(environment, EmbeddingDeviceChoices.Auto, source, probe)),
+            new(EmbeddingDeviceChoices.Cpu, null, true, null, null, model is null ? null : Resolve(environment, EmbeddingDeviceChoices.Cpu, source, probe)),
+        };
+        var blocked = environment.GpuUnsupported ?? (environment.Configured == EmbeddingAcceleration.Cpu ? EmbeddingHardwareReasons.ConfigurationCpu : null);
+        foreach (var gpu in environment.Gpus)
+        {
+            var reason = blocked ?? (needed > 0 && gpu.UsableMemoryBytes > 0 && needed > gpu.UsableMemoryBytes ? EmbeddingHardwareReasons.GpuMemory : null);
+            string? warning = null;
+            if (reason is null)
+            {
+                if (!gpu.DiscreteLike) warning = EmbeddingDeviceWarnings.IntegratedGpu;
+                else if (catalog is not null && !catalog.PreferGpu) warning = EmbeddingDeviceWarnings.CpuModel;
+                else if (catalog is null && model is not null) warning = EmbeddingDeviceWarnings.UntestedModel;
+            }
+            var choice = EmbeddingDeviceChoices.Gpu(gpu);
+            options.Add(new EmbeddingDeviceOption(choice, gpu, reason is null, reason, warning, model is null ? null : Resolve(environment, choice, source, probe)));
+        }
+        return options;
+    }
+
+    /// <summary>
+    /// The GPUs DirectML can use: the hardware adapters in DXGI order, each matched to the chat runtime's Vulkan device by LUID (or, without
+    /// LUIDs, by vendor, device id and name when that is unambiguous), so both lists use the same stable id for the same GPU.
+    /// </summary>
+    public static IReadOnlyList<EmbeddingGpu> Match(IReadOnlyList<DxgiAdapter> adapters, IReadOnlyList<GpuDevice> vulkan)
+    {
+        var hardware = adapters.Where(a => !a.Software).ToList();
+        // Name-based ids of adapters without a Vulkan match are numbered like the chat runtime numbers identical cards.
+        var unmatched = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var result = new List<EmbeddingGpu>(hardware.Count);
+        foreach (var adapter in hardware)
+        {
+            var device = vulkan.FirstOrDefault(d => d.Luid is { } luid && string.Equals(luid, adapter.Luid, StringComparison.OrdinalIgnoreCase));
+            if (device is null && vulkan.All(d => d.Luid is null))
+            {
+                var candidates = vulkan.Where(d => d.VendorId == adapter.VendorId && d.DeviceId == adapter.DeviceId && d.Kind != GpuDeviceKind.Cpu).ToList();
+                if (candidates.Count == 1 && hardware.Count(a => a.VendorId == adapter.VendorId && a.DeviceId == adapter.DeviceId) == 1) device = candidates[0];
+            }
+            string stableId;
+            if (device is not null) stableId = device.StableId;
+            else
+            {
+                var key = $"{adapter.VendorId}:{adapter.DeviceId}:{adapter.Name}";
+                var ordinal = unmatched[key] = unmatched.GetValueOrDefault(key) + 1;
+                stableId = DeviceIdentity.Of(new GpuDevice { Index = adapter.Index, Name = adapter.Name, VendorId = adapter.VendorId, DeviceId = adapter.DeviceId, NameOrdinal = ordinal });
+            }
+            result.Add(new EmbeddingGpu
+            {
+                StableId = stableId, Name = adapter.Name, AdapterIndex = adapter.Index, VulkanIndex = device?.Index,
+                Kind = device?.Kind ?? GpuDeviceKind.Other, VendorId = adapter.VendorId,
+                DedicatedMemoryBytes = adapter.DedicatedVideoMemory, SharedMemoryBytes = adapter.SharedSystemMemory,
+            });
+        }
+        return result;
+    }
+}
+
+/// <summary>Why an option works but may not be a good idea (the UI localizes the codes).</summary>
+public static class EmbeddingDeviceWarnings
+{
+    /// <summary>An integrated GPU: it shares the system memory and is usually slower than the CPU for embeddings.</summary>
+    public const string IntegratedGpu = "integrated-gpu";
+    /// <summary>A model made for the CPU (int8): a fast discrete GPU can still be faster, a small one is usually slower.</summary>
+    public const string CpuModel = "cpu-model";
+    /// <summary>A model outside the catalog: not tested on the GPU.</summary>
+    public const string UntestedModel = "untested-model";
+}
+
+/// <summary>One option of a device choice: whether it can work here (else why not), a warning, and the placement it gives the model.</summary>
+/// <param name="Choice">"auto", "cpu" or "gpu:&lt;id&gt;".</param>
+/// <param name="Gpu">The GPU of a GPU option.</param>
+/// <param name="Enabled">The option can work on this machine and build for the model.</param>
+/// <param name="Reason"><see cref="EmbeddingHardwareReasons"/> when not enabled.</param>
+/// <param name="Warning"><see cref="EmbeddingDeviceWarnings"/>: works, but is usually slower.</param>
+/// <param name="Plan">Where the model runs with this option (null for the default of all models).</param>
+public sealed record EmbeddingDeviceOption(string Choice, EmbeddingGpu? Gpu, bool Enabled, string? Reason, string? Warning, EmbeddingDevicePlan? Plan);

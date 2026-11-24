@@ -261,8 +261,12 @@ public sealed class EmbeddingOptions
 {
     /// <summary>Execution hardware of the local ONNX provider. Default: <see cref="EmbeddingAcceleration.Auto"/>.</summary>
     public EmbeddingAcceleration Acceleration { get; set; } = EmbeddingAcceleration.Auto;
-    /// <summary>DirectML adapter index (DXGI enumeration order, 0 = first adapter).</summary>
-    public int DeviceId { get; set; }
+    /// <summary>
+    /// DirectML adapter index (DXGI enumeration order, 0 = the adapter of the main display) the automatic choice uses; empty (default): the
+    /// most capable GPU (a discrete GPU first, then the most video memory). Administrators choose a GPU per model under Administration ›
+    /// Embedding models › Hardware.
+    /// </summary>
+    public int? DeviceId { get; set; }
 }
 
 /// <summary>What the web host prepares in the background after it started, so that the first search is not slow (<c>ContextIndex:Search:WarmUp</c>).</summary>

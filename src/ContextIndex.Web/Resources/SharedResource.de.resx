@@ -4739,7 +4739,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Wird nur für Statistiken und zur Verbesserung des Produkts verwendet.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex zählt lokal pro Stunde und sendet die Zählungen einmal am Tag als einen Bericht.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Was gesendet wird</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>Stündliche Zählungen (Suchen nach Modus, HTTP-API-Anfragen nach Bereich, MCP-Toolaufrufe, Indizierungsläufe, eingebettete Chunks und ihre Tokens, Chat-Antworten und erzeugte Tokens, Ladevorgänge lokaler Modelle nach Platzierung und Grössenklasse des Modells), die Katalog-IDs der verwendeten Modelle und Klassen dieser Installation: Version, Betriebssystem, Prozessorkerne, Arbeitsspeicher, GPU-Hersteller und -Klasse, lokale Chat-Modelle pro Platzierungseinstellung, Datenbanktyp, Anzahl der Projekte und ungefähre Summen der indizierten Dateien.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Stündliche Zählungen (Suchen nach Modus, HTTP-API-Anfragen nach Bereich, MCP-Toolaufrufe, Indizierungsläufe, eingebettete Chunks und ihre Tokens, Chat-Antworten und erzeugte Tokens, Ladevorgänge lokaler Modelle nach Platzierung und Grössenklasse des Modells), die Katalog-IDs der verwendeten Modelle und Klassen dieser Installation: Version, Betriebssystem, Prozessorkerne, Arbeitsspeicher, GPU-Hersteller und -Klasse, lokale Chat-Modelle pro Platzierungseinstellung, lokale Embedding-Modelle pro Hardware-Wahl, Geräteklasse und Grund eines Rückfalls, Datenbanktyp, Anzahl der Projekte und ungefähre Summen der indizierten Dateien.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Was nie gesendet wird</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Keine personenbezogenen Daten, keine Dateiinhalte, keine Projekt- oder Dateinamen, keine Pfade, keine Suchanfragen oder Prompts, keine Benutzernamen. IP-Adressen werden nicht gespeichert: Der Empfänger leitet aus der Verbindung nur Land und Kontinent ab.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Gespeicherte Stunden sind per Hash verkettet und jeder Bericht ist signiert, daher werden Änderungen an der gespeicherten Statistik erkannt. Ein Client mit öffentlichem Quellcode lässt sich nicht vollständig manipulationssicher machen; der eigentliche Schutz sind die Prüfungen des Empfängers.</value></data>
@@ -5494,4 +5494,70 @@
   <data name="MailLinkButton" xml:space="preserve"><value>Anmelden</value></data>
   <data name="MailLinkNote" xml:space="preserve"><value>Der Link funktioniert nur in dem Browser, in dem er angefordert wurde. Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail.</value></data>
   <data name="MailLinkReason" xml:space="preserve"><value>Du erhältst diese E-Mail, weil für dein Konto ein Anmeldelink angefordert wurde. Sicherheits-E-Mails lassen sich nicht abbestellen.</value></data>
+  <data name="EmbeddingTabHardware" xml:space="preserve"><value>Hardware</value></data>
+  <data name="EmbHwHint" xml:space="preserve"><value>Lokale (ONNX) Embedding-Modelle laufen auf diesem Rechner, auf der CPU oder einer GPU. Wähle einen Standard für alle Modelle und, wo nötig, eigene Hardware für ein Profil. Optionen, die hier nicht funktionieren, sind mit dem Grund deaktiviert. Änderungen gelten ohne Neustart: Ein geladenes Modell wird bei seiner nächsten Verwendung auf der neuen Hardware neu geladen, und ein laufender Indexlauf geht dort weiter.</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>GPU-Embeddings nutzen DirectML, das es nur unter Windows gibt. Auf diesem Betriebssystem laufen lokale Embedding-Modelle auf der CPU.</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Dieser Build rechnet Embeddings nur auf der CPU: Sein ONNX Runtime enthält kein DirectML. Windows-Builds mit DirectML können die GPU nutzen (docs/CONFIGURATION.md, GPU-Beschleunigung).</value></data>
+  <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>Die Installation erlaubt für Embeddings nur die CPU (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
+  <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>Es wurde keine GPU gefunden, die DirectML nutzen kann, darum laufen lokale Embedding-Modelle auf der CPU.</value></data>
+  <data name="EmbHwGpus" xml:space="preserve"><value>Erkannte GPUs</value></data>
+  <data name="EmbHwGpusHint" xml:space="preserve"><value>DirectML nummeriert die GPUs in der Adapterreihenfolge von Windows, die von der Reihenfolge der Chat-Laufzeit (Vulkan) abweichen kann; beide werden angezeigt.</value></data>
+  <data name="EmbHwGpuAdapter" xml:space="preserve"><value>DirectML-Adapter {0}</value></data>
+  <data name="EmbHwGpuVulkan" xml:space="preserve"><value>Chat-Gerät {0} (Vulkan)</value></data>
+  <data name="EmbHwGpuNoVulkan" xml:space="preserve"><value>von der Chat-Laufzeit (Vulkan) nicht gefunden</value></data>
+  <data name="EmbHwGpuMemoryShared" xml:space="preserve"><value>{0} + {1} geteilt</value></data>
+  <data name="EmbHwNoGpus" xml:space="preserve"><value>Keine GPU erkannt.</value></data>
+  <data name="EmbHwDetectAgain" xml:space="preserve"><value>Erneut erkennen</value></data>
+  <data name="EmbHwDefault" xml:space="preserve"><value>Standard für alle Modelle</value></data>
+  <data name="EmbHwDefaultHint" xml:space="preserve"><value>Automatisch nutzt eine dedizierte GPU für Modelle, die dafür gemacht sind (das fp16-Modell), und die CPU für die anderen. Mit einer GPU als Standard laufen Modelle, die sie nicht nutzen können, auf der CPU.</value></data>
+  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>jetzt {0}</value></data>
+  <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>jetzt die CPU</value></data>
+  <data name="EmbHwOptionAuto" xml:space="preserve"><value>Automatisch</value></data>
+  <data name="EmbHwOptionAutoGives" xml:space="preserve"><value>Automatisch ({0})</value></data>
+  <data name="EmbHwOptionGpu" xml:space="preserve"><value>GPU {0}: {1}</value></data>
+  <data name="EmbHwOptionInherit" xml:space="preserve"><value>Standard: {0}</value></data>
+  <data name="EmbHwOptionMissing" xml:space="preserve"><value>{0} (nicht erkannt)</value></data>
+  <data name="EmbHwOnGpu" xml:space="preserve"><value>GPU {0}: {1}</value></data>
+  <data name="EmbHwOnCpu" xml:space="preserve"><value>CPU ({0, plural, one {# Thread} other {# Threads}})</value></data>
+  <data name="EmbHwProfiles" xml:space="preserve"><value>Embedding-Profile</value></data>
+  <data name="EmbHwProfilesHint" xml:space="preserve"><value>Jedes Profil folgt dem Standard, ausser es hat eigene Hardware. Geplant: wo sein Modell laufen wird. Läuft jetzt: wo das geladene Modell läuft.</value></data>
+  <data name="EmbHwColProfile" xml:space="preserve"><value>Profil</value></data>
+  <data name="EmbHwColHardware" xml:space="preserve"><value>Hardware</value></data>
+  <data name="EmbHwColPlanned" xml:space="preserve"><value>Geplant</value></data>
+  <data name="EmbHwColRunning" xml:space="preserve"><value>Läuft jetzt</value></data>
+  <data name="EmbHwFor" xml:space="preserve"><value>Hardware von {0}</value></data>
+  <data name="EmbHwNotLoaded" xml:space="preserve"><value>Nicht geladen</value></data>
+  <data name="EmbHwServer" xml:space="preserve"><value>Läuft auf seinem Server ({0}); seine Hardware wird dort gewählt.</value></data>
+  <data name="EmbHwLoadNow" xml:space="preserve"><value>Jetzt laden</value></data>
+  <data name="EmbHwLoadNowNamed" xml:space="preserve"><value>{0} jetzt laden</value></data>
+  <data name="EmbHwSourceProfile" xml:space="preserve"><value>eigene Wahl</value></data>
+  <data name="EmbHwDetail" xml:space="preserve"><value>Detail: {0}</value></data>
+  <data name="EmbHwAppliesReload" xml:space="preserve"><value>Gespeichert. Das geladene Modell wechselt bei seiner nächsten Verwendung; ein laufender Indexlauf geht auf der neuen Hardware weiter.</value></data>
+  <data name="EmbHwAppliesNextUse" xml:space="preserve"><value>Gespeichert. Es gilt, wenn das Modell das nächste Mal geladen wird.</value></data>
+  <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>Die CPU wurde gewählt.</value></data>
+  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Dieses Modell läuft auf der CPU am schnellsten; automatisch nutzt eine GPU nur für Modelle, die dafür gemacht sind.</value></data>
+  <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>Die Konfiguration erlaubt nur die CPU.</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Braucht Windows (DirectML).</value></data>
+  <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>In diesem Build nicht verfügbar (kein DirectML).</value></data>
+  <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>Keine GPU gefunden.</value></data>
+  <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>Die gewählte GPU wurde nicht gefunden.</value></data>
+  <data name="EmbHwReasonLoadFailed" xml:space="preserve"><value>Das Laden auf die GPU ist fehlgeschlagen.</value></data>
+  <data name="EmbHwReasonDeviceLost" xml:space="preserve"><value>Die GPU ist beim Embedding ausgefallen; die CPU wird genutzt, bis die Hardware geändert wird.</value></data>
+  <data name="EmbHwReasonGpuMemory" xml:space="preserve"><value>Zu wenig GPU-Speicher für dieses Modell.</value></data>
+  <data name="EmbHwReasonAutoNoDiscrete" xml:space="preserve"><value>Automatisch nutzt nur dedizierte GPUs; eine integrierte GPU wählst du selbst.</value></data>
+  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>Integrierte GPU: Diese GPU teilt den Arbeitsspeicher und ist meist langsamer als die CPU.</value></data>
+  <data name="EmbHwWarningCpuModel" xml:space="preserve"><value>Dieses Modell ist für die CPU gemacht (int8): Eine schnelle dedizierte GPU kann trotzdem schneller sein, eine kleine ist langsamer.</value></data>
+  <data name="EmbHwWarningUntestedModel" xml:space="preserve"><value>Dieses Modell wurde nicht auf einer GPU getestet.</value></data>
+  <data name="EmbHwCompatTitle" xml:space="preserve"><value>Auf diesem Rechner</value></data>
+  <data name="EmbHwCompatCpu" xml:space="preserve"><value>CPU: etwa {0} Arbeitsspeicher</value></data>
+  <data name="EmbHwCompatGpu" xml:space="preserve"><value>{0}: etwa {1} von {2}</value></data>
+  <data name="EmbHwCompatGpuNo" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="EmbHwCompatNoGpu" xml:space="preserve"><value>GPU: {0}</value></data>
+  <data name="EmbHwCompatWithDefault" xml:space="preserve"><value>Mit dem aktuellen Standard läuft es auf {0}.</value></data>
+  <data name="Svc_EmbeddingHardwareAdminOnly" xml:space="preserve"><value>Nur Administratoren können die Hardware von Embedding-Modellen ändern.</value></data>
+  <data name="Svc_EmbeddingDeviceInvalid" xml:space="preserve"><value>Wähle "auto", "cpu" oder "gpu:&lt;id&gt;" einer erkannten GPU.</value></data>
+  <data name="Svc_EmbeddingDeviceNotLocal" xml:space="preserve"><value>Nur lokale (ONNX) Embedding-Modelle laufen auf der Hardware dieses Rechners; die Modelle eines Servers nutzen die dort gewählte Hardware.</value></data>
+  <data name="Svc_EmbeddingDeviceNotDetected" xml:space="preserve"><value>Die GPU '{0}' wurde auf diesem Rechner nicht erkannt.</value></data>
+  <data name="Svc_EmbeddingGpuUnavailable" xml:space="preserve"><value>GPU-Embeddings sind nicht verfügbar: {0}.</value></data>
+  <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>nicht nutzbar: GPU-Beschleunigung ist aus</value></data>
 </root>

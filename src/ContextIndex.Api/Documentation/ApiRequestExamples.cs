@@ -217,6 +217,11 @@ public static class ApiRequestExamples
             new("automatic", "Automatic (default GPU)", new SetModelDeviceRequest(null)),
             new("cpu", "CPU only", new SetModelDeviceRequest("cpu")),
         ],
+        [typeof(SetEmbeddingDeviceRequest)] =
+        [
+            new("automatic", "Automatic", new SetEmbeddingDeviceRequest("auto")),
+            new("cpu", "CPU only", new SetEmbeddingDeviceRequest("cpu")),
+        ],
         [typeof(LoadModelRequest)] = [new("model", "Load a model", new LoadModelRequest("qwen2.5-7b-instruct-q4_k_m"))],
         [typeof(EjectModelRequest)] =
         [
