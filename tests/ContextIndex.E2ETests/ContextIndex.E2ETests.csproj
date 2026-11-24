@@ -31,5 +31,8 @@
   <ItemGroup>
     <!-- The SMTP sink of the notification tests (password reset e-mails). -->
     <Compile Include="../ContextIndex.IntegrationTests/Notifications/FakeSmtpServer.cs" Link="Infrastructure/FakeSmtpServer.cs" />
+    <!-- The simulated Hugging Face Hub with real tiny ONNX embedding models (Hugging Face embedding model search). -->
+    <Compile Include="../ContextIndex.IntegrationTests/Embeddings/HuggingFace/FakeEmbeddingHub.cs" Link="Infrastructure/FakeEmbeddingHub.cs" />
+    <Compile Include="../ContextIndex.IntegrationTests/Embeddings/HuggingFace/TinyOnnx.cs" Link="Infrastructure/TinyOnnx.cs" />
   </ItemGroup>
 </Project>

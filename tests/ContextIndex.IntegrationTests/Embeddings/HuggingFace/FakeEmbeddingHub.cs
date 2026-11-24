@@ -3,11 +3,6 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
-using ContextIndex.Infrastructure.Chat;
-using ContextIndex.Infrastructure.Embeddings;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Http;
 
 namespace ContextIndex.IntegrationTests.Embeddings.HuggingFace;
 
@@ -77,9 +72,18 @@ public sealed class FakeEmbeddingHub : HttpMessageHandler
         if (uri.Host == "huggingface.co" && path == "/api/models")
         {
             var pipeline = System.Web.HttpUtility.ParseQueryString(uri.Query)["pipeline_tag"];
-            return Json(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "TestData", "huggingface", $"search-{pipeline}.json")));
+            var recorded = Path.Combine(AppContext.BaseDirectory, "TestData", "huggingface", $"search-{pipeline}.json");
+            if (File.Exists(recorded)) return Json(File.ReadAllText(recorded));
+            // Without the recorded answers (the browser tests): this repository as the only hit of the sentence-similarity pipeline.
+            if (pipeline != "sentence-similarity") return Json("[]");
+            var files = string.Join(",", Files.Keys.Select(k => $$"""{"rfilename":"{{k}}"}"""));
+            return Json($$"""
+                [{"id":"{{Repository}}","downloads":1234,"likes":56,"lastModified":"2026-10-01T10:00:00.000Z","gated":false,"pipeline_tag":"sentence-similarity",
+                  "library_name":"sentence-transformers","tags":["sentence-transformers","onnx","bert","sentence-similarity","en","de","license:{{License}}"],
+                  "config":{"model_type":"bert"},"safetensors":{"total":256},"siblings":[{{files}}]}]
+                """);
         }
-        if (uri.Host == "huggingface.co" && path == $"/api/models/{Repository}/revision/main")
+        if (uri.Host == "huggingface.co" && (path == $"/api/models/{Repository}/revision/main" || path == $"/api/models/{Repository}/revision/{Commit}"))
         {
             var siblings = string.Join(",", Files.Keys.Select(k => $$"""{"rfilename":"{{k}}"}"""));
             return Json($$"""
@@ -196,34 +200,4 @@ public sealed class FakeEmbeddingHub : HttpMessageHandler
                        "bestellung": 12, "storniert": 13, "contextindex": 14, "trial": 15, ":": 16, "query": 17, "passage": 18 } }
         }
         """;
-}
-
-/// <summary>A web host whose Hugging Face connections go to <see cref="FakeEmbeddingHub"/>.</summary>
-public sealed class HfEmbeddingFactory : WebTestFactory
-{
-    public FakeEmbeddingHub Hub { get; } = new();
-
-    protected override void ConfigureTestServices(IServiceCollection services)
-    {
-        base.ConfigureTestServices(services);
-        services.AddHttpClient(HuggingFaceClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Hub);
-        services.Configure<HttpClientFactoryOptions>(HuggingFaceClient.HttpClientName, o => o.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = Hub));
-    }
-
-    public HfEmbeddingDownloadService Downloads => Services.GetRequiredService<HfEmbeddingDownloadService>();
-
-    public static string ModelId(string file) =>
-        HfEmbeddingModels.ModelId(FakeEmbeddingHub.Repository, file, FakeEmbeddingHub.Commit, HfEmbeddingNames.Precision(file).Precision);
-
-    public async Task<HfEmbeddingDownloadProgress> WaitAsync(string id, params string[] states)
-    {
-        for (var i = 0; i < 800; i++)
-        {
-            if (Downloads.Get(id) is { } progress && states.Contains(progress.State)) return progress;
-            await Task.Delay(25);
-        }
-        throw new TimeoutException($"{id}: {Downloads.Get(id)?.State} {Downloads.Get(id)?.Error}");
-    }
-
-    internal static JsonSerializerOptions Json { get; } = new(JsonSerializerDefaults.Web) { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
 }

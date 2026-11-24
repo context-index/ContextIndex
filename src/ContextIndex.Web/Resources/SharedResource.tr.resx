@@ -5497,4 +5497,116 @@
   <data name="Svc_HfEmbeddingNotOnnxFile" xml:space="preserve"><value>Deponun bir ONNX dışa aktarımını seçin (deponun kökünde veya onnx/ klasöründe model*.onnx).</value></data>
   <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>'{0}' yerleşik ONNX sağlayıcısıyla çalışamaz: {1}</value></data>
   <data name="Svc_HfEmbeddingTrialFailed" xml:space="preserve"><value>Dosyalar doğrulandı ancak deneme çıkarımı başarısız oldu, bu yüzden model yeniden kaldırıldı: {0}</value></data>
+  <data name="HfEmbTitle" xml:space="preserve"><value>Hugging Face'ten embedding modelleri</value></data>
+  <data name="HfEmbHint" xml:space="preserve"><value>Daha fazla embedding modeli: yerleşik sağlayıcının çalıştırabildiği, Hugging Face'teki ONNX dışa aktarımları. Hugging Face'e yalnızca arama yaptığınızda bağlanılır. Her dosya indirmeden önce denetlenir, commit'ine sabitlenir ve sağlama toplamıyla doğrulanır; kurulumdan sonra bir deneme çıkarımı başarılı olmalıdır.</value></data>
+  <data name="HfEmbOpenSearch" xml:space="preserve"><value>Hugging Face'te model bul</value></data>
+  <data name="HfEmbSearchLabel" xml:space="preserve"><value>Embedding modellerinde ara</value></data>
+  <data name="HfEmbMirrorNote" xml:space="preserve"><value>Bir indirme yansısı yapılandırılmış: dosyalar yansıdan gelir; arama ve denetim huggingface.co'yu kullanır.</value></data>
+  <data name="HfEmbNoneInstalled" xml:space="preserve"><value>Henüz Hugging Face'ten kurulmuş bir model yok.</value></data>
+  <data name="HfEmbInstalledTitle" xml:space="preserve"><value>Hugging Face'ten kurulanlar</value></data>
+  <data name="HfEmbInstalledFacts" xml:space="preserve"><value>{0} boyut · en çok {1} giriş token'ı · pooling {2} · {3}</value></data>
+  <data name="HfEmbPrefixesValue" xml:space="preserve"><value>Sorgu öneki "{0}" · pasaj öneki "{1}"</value></data>
+  <data name="HfEmbTrialOk" xml:space="preserve"><value>Deneme çıkarımı başarılı · {0}</value></data>
+  <data name="HfEmbInstalledToast" xml:space="preserve"><value>{0} kuruldu ve test edildi.</value></data>
+  <data name="HfEmbPausedDetail" xml:space="preserve"><value>{1} içinden {0} saklandı; devam ettirmek indirmenin kaldığı yerden sürdürür.</value></data>
+  <data name="HfEmbVerifying" xml:space="preserve"><value>Sağlama toplamları doğrulanıyor</value></data>
+  <data name="HfEmbTesting" xml:space="preserve"><value>Deneme çıkarımı</value></data>
+  <data name="HfEmbFailed" xml:space="preserve"><value>Başarısız</value></data>
+  <data name="HfEmbProfilesMayUse" xml:space="preserve"><value>aşağıdaki profillere bakın</value></data>
+  <data name="HfEmbPrecision" xml:space="preserve"><value>Hassasiyet</value></data>
+  <data name="HfEmbAnyPrecision" xml:space="preserve"><value>Herhangi bir hassasiyet</value></data>
+  <data name="HfEmbPrecisionInt8" xml:space="preserve"><value>int8 (CPU)</value></data>
+  <data name="HfEmbPrecisionFp32" xml:space="preserve"><value>fp32 (tam hassasiyet)</value></data>
+  <data name="HfEmbPrecisionFp16" xml:space="preserve"><value>fp16 (GPU)</value></data>
+  <data name="HfEmbPrecisionQ4" xml:space="preserve"><value>4 bit</value></data>
+  <data name="HfEmbMaxSize" xml:space="preserve"><value>En büyük dosya (tahmini)</value></data>
+  <data name="HfEmbAnySize" xml:space="preserve"><value>Herhangi bir boyut</value></data>
+  <data name="HfEmbMultilingual" xml:space="preserve"><value>Yalnızca çok dilli modeller</value></data>
+  <data name="HfEmbNoResults" xml:space="preserve"><value>ONNX dışa aktarımı olan hiçbir embedding modeli eşleşmiyor. Başka bir ad veya daha az filtre deneyin.</value></data>
+  <data name="HfEmbMultilingualBadge" xml:space="preserve"><value>Çok dilli</value></data>
+  <data name="HfEmbSentenceTransformersHint" xml:space="preserve"><value>Pooling ve normalleştirme sentence-transformers dosyalarında belirtilir ve indirmeden önce bilinir.</value></data>
+  <data name="HfEmbNoTokenizer" xml:space="preserve"><value>tokenizer.json yok</value></data>
+  <data name="HfEmbModelType" xml:space="preserve"><value>Model türü</value></data>
+  <data name="HfEmbUpdated" xml:space="preserve"><value>Güncellendi</value></data>
+  <data name="HfEmbLanguages" xml:space="preserve"><value>Diller</value></data>
+  <data name="HfEmbFiles" xml:space="preserve"><value>ONNX dosyası</value></data>
+  <data name="HfEmbCheckButton" xml:space="preserve"><value>Uyumluluğu denetle</value></data>
+  <data name="HfEmbGatedHint" xml:space="preserve"><value>Bu depo erişime kapalı: koşullarını Hugging Face'te kabul edin ve Yerel yapay zekâ modelleri › Erişim token'ları altında bir Hugging Face erişim token'ı kaydedin.</value></data>
+  <data name="HfEmbCommit" xml:space="preserve"><value>Sabitlenmiş commit</value></data>
+  <data name="HfEmbTokenizer" xml:space="preserve"><value>Tokenizer</value></data>
+  <data name="HfEmbPooling" xml:space="preserve"><value>Pooling</value></data>
+  <data name="HfEmbPoolingGraph" xml:space="preserve"><value>modelin içinde</value></data>
+  <data name="HfEmbDimensions" xml:space="preserve"><value>Boyutlar</value></data>
+  <data name="HfEmbMaxTokens" xml:space="preserve"><value>En çok giriş token'ı</value></data>
+  <data name="HfEmbModules" xml:space="preserve"><value>sentence-transformers modülleri</value></data>
+  <data name="HfEmbPrefixes" xml:space="preserve"><value>Önekler</value></data>
+  <data name="HfEmbChecking" xml:space="preserve"><value>Depo ve ONNX dosyası denetleniyor…</value></data>
+  <data name="HfEmbChecksTitle" xml:space="preserve"><value>Bu sunucudaki uyumluluk</value></data>
+  <data name="HfEmbCompatible" xml:space="preserve"><value>Uyumlu: yerleşik sağlayıcı bu dosyayı çalıştırabilir.</value></data>
+  <data name="HfEmbCompatibleWithWarnings" xml:space="preserve"><value>Uyumlu, uyarılarla: indirmeden önce okuyun. Hâlâ bilinmeyenleri kurulumdan sonraki deneme çıkarımı netleştirir.</value></data>
+  <data name="HfEmbIncompatible" xml:space="preserve"><value>Uyumlu değil: bu dosya yerleşik sağlayıcıyla çalışamaz (nedenler aşağıda).</value></data>
+  <data name="HfEmbEstimate" xml:space="preserve"><value>İndirme {0} · embedding sırasında yaklaşık {1} bellek · en iyisi: {2}</value></data>
+  <data name="HfEmbDeviceCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="HfEmbDeviceGpu" xml:space="preserve"><value>GPU (DirectML)</value></data>
+  <data name="HfEmbLicenseRequired" xml:space="preserve"><value>{0} lisansı standart bir serbest lisans değil: indirmeden önce okuyun ve kabul edin.</value></data>
+  <data name="HfEmbLevelOk" xml:space="preserve"><value>Tamam</value></data>
+  <data name="HfEmbLevelInfo" xml:space="preserve"><value>Not</value></data>
+  <data name="HfEmbLevelUnknown" xml:space="preserve"><value>Henüz bilinmiyor</value></data>
+  <data name="HfEmbLevelWarning" xml:space="preserve"><value>Uyarı</value></data>
+  <data name="HfEmbLevelBlocked" xml:space="preserve"><value>İndirmeyi engeller</value></data>
+  <data name="HfEmbCheck_access_Blocked" xml:space="preserve"><value>Depo erişime kapalı: koşullarını Hugging Face'te kabul edin ve bir erişim token'ı kaydedin.</value></data>
+  <data name="HfEmbCheck_file_Blocked" xml:space="preserve"><value>'{0}' bir cümle embedding dışa aktarımı değil (deponun kökünde veya onnx/ içinde model*.onnx bekleniyor).</value></data>
+  <data name="HfEmbCheck_file_name_Blocked" xml:space="preserve"><value>'{0}' dosyasının harici veri dosyalarından birinin adı güvenle saklanamaz.</value></data>
+  <data name="HfEmbCheck_checksum_Blocked" xml:space="preserve"><value>Hugging Face bir dosya için sağlama toplamı bildirmiyor: doğrulanamaz.</value></data>
+  <data name="HfEmbCheck_checksum_Ok" xml:space="preserve"><value>Her dosyanın SHA-256 değeri Hugging Face LFS meta verilerinden; indirmeden sonra doğrulanır.</value></data>
+  <data name="HfEmbCheck_checksum_git_Ok" xml:space="preserve"><value>LFS dışındaki küçük dosyalar git blob SHA-1 değeriyle, LFS dosyaları SHA-256 ile doğrulanır.</value></data>
+  <data name="HfEmbCheck_inputs_Unknown" xml:space="preserve"><value>Girişler indirmeden önce okunamadı; deneme çıkarımı bunları denetler.</value></data>
+  <data name="HfEmbCheck_inputs_legacy_Unknown" xml:space="preserve"><value>Eski bir dışa aktarım (IR sürümü &lt; 4) ağırlıklarını giriş olarak listeler; girişler deneme çıkarımında denetlenir.</value></data>
+  <data name="HfEmbCheck_inputs_Blocked" xml:space="preserve"><value>Desteklenmeyen model girişleri: {0} (desteklenenler: input_ids, attention_mask, token_type_ids, position_ids).</value></data>
+  <data name="HfEmbCheck_inputs_missing_Blocked" xml:space="preserve"><value>Modelin input_ids girişi yok.</value></data>
+  <data name="HfEmbCheck_inputs_Ok" xml:space="preserve"><value>Girişler: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Ok" xml:space="preserve"><value>Çıkışlar: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Blocked" xml:space="preserve"><value>Embedding çıkışı yok (last_hidden_state, token_embeddings veya sentence_embedding); modelde olanlar: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Unknown" xml:space="preserve"><value>Çıkışlar indirmeden önce okunamadı; deneme çıkarımı bunları denetler.</value></data>
+  <data name="HfEmbCheck_opset_domain_Blocked" xml:space="preserve"><value>Özel operatör alanları ONNX Runtime uzantıları gerektirir: {0}.</value></data>
+  <data name="HfEmbCheck_opset_Warning" xml:space="preserve"><value>{0} operatör kümesi doğrulanmış {1} sürümünden yeni; bu ONNX Runtime'ın destekleyip desteklemediğini deneme çıkarımı gösterir.</value></data>
+  <data name="HfEmbCheck_opset_Ok" xml:space="preserve"><value>Operatör kümesi {0} (IR sürümü {1}).</value></data>
+  <data name="HfEmbCheck_opset_Unknown" xml:space="preserve"><value>Operatör kümesi indirmeden önce okunamadı; deneme çıkarımı bunu denetler.</value></data>
+  <data name="HfEmbCheck_external_data_Blocked" xml:space="preserve"><value>Graf, depoda yanında bulunmayan ağırlık dosyalarına ihtiyaç duyuyor: {0}.</value></data>
+  <data name="HfEmbCheck_tokenizer_missing_Blocked" xml:space="preserve"><value>Depoda tokenizer.json yok (kök veya onnx/).</value></data>
+  <data name="HfEmbCheck_tokenizer_Unknown" xml:space="preserve"><value>Tokenizer türü okunamadı; deneme çıkarımı bunu denetler.</value></data>
+  <data name="HfEmbCheck_tokenizer_Blocked" xml:space="preserve"><value>{0} tokenizer desteklenmiyor (desteklenenler: {1}).</value></data>
+  <data name="HfEmbCheck_tokenizer_Ok" xml:space="preserve"><value>Tokenizer {0} ({1}).</value></data>
+  <data name="HfEmbCheck_tokenizer_Warning" xml:space="preserve"><value>Tokenizer {0}, {1} içindeki tokenizer sınıfından çıkarıldı.</value></data>
+  <data name="HfEmbCheck_pooling_dense_Warning" xml:space="preserve"><value>Modelde pooling'den sonra bir Dense izdüşümü var; yalnızca ONNX grafı onu içeriyorsa (sentence_embedding çıkışı) kullanılır, bunu deneme çıkarımı denetler.</value></data>
+  <data name="HfEmbCheck_pooling_dense_Blocked" xml:space="preserve"><value>Modelde pooling'den sonra bu ONNX dışa aktarımının içermediği bir Dense izdüşümü var: vektörleri modelinkinden farklı olurdu.</value></data>
+  <data name="HfEmbCheck_pooling_graph_Ok" xml:space="preserve"><value>Pooling grafın içinde (sentence_embedding çıkışı).</value></data>
+  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>Pooling: {0} (1_Pooling/config.json).</value></data>
+  <data name="HfEmbCheck_pooling_Blocked" xml:space="preserve"><value>Desteklenmeyen pooling: {0} (desteklenenler: mean, cls, lasttoken).</value></data>
+  <data name="HfEmbCheck_pooling_none_Warning" xml:space="preserve"><value>Pooling yapılandırması yok (sentence-transformers dosyası yok): mean pooling varsayılır. Model kartını kontrol edin.</value></data>
+  <data name="HfEmbCheck_normalize_model_Info" xml:space="preserve"><value>Model vektörlerini normalleştirir; ContextIndex de her vektörü L2 ile normalleştirir.</value></data>
+  <data name="HfEmbCheck_normalize_Info" xml:space="preserve"><value>ContextIndex her vektörü L2 ile normalleştirir (kosinüs benzerliği); normalleştirmesi olmayan modellerde sıralama değişmez.</value></data>
+  <data name="HfEmbCheck_dimensions_Ok" xml:space="preserve"><value>{0} boyut ({1}).</value></data>
+  <data name="HfEmbCheck_dimensions_Unknown" xml:space="preserve"><value>Vektör boyutu belirtilmemiş; deneme çıkarımı bunu belirler.</value></data>
+  <data name="HfEmbCheck_max_tokens_Ok" xml:space="preserve"><value>En çok {0} giriş token'ı ({1}).</value></data>
+  <data name="HfEmbCheck_max_tokens_Warning" xml:space="preserve"><value>En uzun giriş uzunluğu belirtilmemiş: 512 token varsayılır.</value></data>
+  <data name="HfEmbCheck_prefixes_none_Info" xml:space="preserve"><value>Sorgu veya pasaj öneki belirtilmemiş; model kartını kontrol edin (embedding profilinde ayarlanabilirler).</value></data>
+  <data name="HfEmbCheck_prefixes_family_Warning" xml:space="preserve"><value>Model ailesinin önekleri: sorgu "{0}", pasaj "{1}" (profilde düzenlenebilir).</value></data>
+  <data name="HfEmbCheck_prefixes_Ok" xml:space="preserve"><value>config_sentence_transformers.json'dan önekler: sorgu "{0}", pasaj "{1}".</value></data>
+  <data name="HfEmbCheck_size_Blocked" xml:space="preserve"><value>İndirme {0}; en çok {1} izin veriliyor.</value></data>
+  <data name="HfEmbCheck_disk_Blocked" xml:space="preserve"><value>Yeterli boş disk alanı yok: {0} gerekli, {1} kullanılabilir.</value></data>
+  <data name="HfEmbCheck_memory_Blocked" xml:space="preserve"><value>Embedding sırasında yaklaşık {0} bellek gerekli, {1} kullanılabilir.</value></data>
+  <data name="HfEmbCheck_memory_Warning" xml:space="preserve"><value>Embedding sırasında yaklaşık {0} bellek gerekli, {1} kullanılabilir: başka işler için az yer kalır.</value></data>
+  <data name="HfEmbCheck_memory_Ok" xml:space="preserve"><value>Embedding sırasında yaklaşık {0} bellek gerekli ({1} kullanılabilir).</value></data>
+  <data name="HfEmbCheck_device_o4_Warning" xml:space="preserve"><value>Optimum O4 düzeyi: GPU birleştirmeleriyle yarım hassasiyet; CPU'da yavaş olabilir veya yüklenemeyebilir. CPU için model.onnx veya bir int8 dosyasını tercih edin.</value></data>
+  <data name="HfEmbCheck_device_fp16_Info" xml:space="preserve"><value>Yarım hassasiyet: GPU için uygun (Windows'ta DirectML); CPU'da çalışır ama fp32 veya int8'den yavaştır.</value></data>
+  <data name="HfEmbCheck_device_arm64_Warning" xml:space="preserve"><value>ARM64 işlemciler için nicemlenmiş; bu sunucu x64: çalışır, belki daha yavaş veya daha az doğru. Bir AVX2 veya AVX-512 dosyasını tercih edin.</value></data>
+  <data name="HfEmbCheck_device_isa_Warning" xml:space="preserve"><value>{0} için nicemlenmiş; bu CPU'da yok: çalışır, belki daha yavaş. AVX2 dosyasını tercih edin.</value></data>
+  <data name="HfEmbCheck_device_avx2_Warning" xml:space="preserve"><value>AVX2 için nicemlenmiş; bu CPU'da yok: çalışır, belki daha yavaş.</value></data>
+  <data name="HfEmbCheck_device_int8_Ok" xml:space="preserve"><value>8 bit ağırlıklar: CPU'da en iyisi (orada en küçük ve en hızlı).</value></data>
+  <data name="HfEmbCheck_device_q4_Info" xml:space="preserve"><value>4 bit ağırlıklar: küçük indirme; CPU'da genellikle int8'den yavaş.</value></data>
+  <data name="HfEmbCheck_device_fp32_Ok" xml:space="preserve"><value>Tam hassasiyet: CPU'da ve GPU'da çalışır; en büyük dosya.</value></data>
+  <data name="HfEmbCheck_device_Unknown" xml:space="preserve"><value>Hassasiyet dosya adından anlaşılamıyor.</value></data>
+  <data name="HfEmbCheck_license_Ok" xml:space="preserve"><value>Lisans {0} (serbest).</value></data>
+  <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>Lisans {0}: indirmeden önce okuyun ve kabul edin.</value></data>
 </root>
