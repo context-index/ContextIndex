@@ -14,6 +14,7 @@
 .ci-esp-bar > span.is-fastest { opacity: 1; }
 .ci-esp-value { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ci-esp-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.ci-esp-compact { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
 .ci-esp-unavailable { grid-column: 2 / -1; overflow-wrap: anywhere; }
 
 @media (max-width: 640px) {

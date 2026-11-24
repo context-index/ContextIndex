@@ -60,6 +60,11 @@
             </li>
         }
     </ul>
+    @if (ShowSpeed && SpeedModel() is { } speedModel)
+    {
+        @* A rough estimate from the parameter count and the first export by precision; nothing is downloaded. *@
+        <EmbeddingSpeedEstimate Model="speedModel" Compact="true" TestId="hf-emb-hit-speed" />
+    }
     <div class="ci-hfe-actions">
         <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" Loading="Checking" OnClick="() => OnCheck.InvokeAsync(Hit.Id)"
                 data-testid="hf-emb-check-button">@L["HfEmbCheckButton"]</Button>
@@ -76,6 +81,16 @@
     /// <summary>The repository's details are being loaded.</summary>
     [Parameter] public bool Checking { get; set; }
     [Parameter] public EventCallback<string> OnCheck { get; set; }
+    /// <summary>Show the expected indexing speed (loads it through the speed service; off where no services are available).</summary>
+    [Parameter] public bool ShowSpeed { get; set; }
+
+    /// <summary>The hit as a model description for the speed estimate: its weights and the first supported export by precision; null without weights.</summary>
+    private EmbeddingSpeedModel? SpeedModel()
+    {
+        if (Hit.Parameters is not > 0) return null;
+        var precision = Hit.OnnxFiles.Where(f => f.Supported).Select(f => f.Precision).OrderBy(PrecisionOrder).FirstOrDefault();
+        return precision is null ? null : EmbeddingSpeedModel.Describe(Hit.Id, Hit.Parameters, HfEmbeddingNames.EstimateBytes(Hit.Parameters, precision), precision, null);
+    }
 
     internal static int PrecisionOrder(string precision) => precision switch
     {

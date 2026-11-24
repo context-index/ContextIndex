@@ -5,7 +5,7 @@
    (administrators; nothing is downloaded or contacted) and shows EmbeddingSpeedBlock. The extension point of model searches. *@
 @if (speed is { } value)
 {
-    <EmbeddingSpeedBlock Speed="value" TestId="@TestId" />
+    <EmbeddingSpeedBlock Speed="value" TestId="@TestId" Compact="Compact" />
 }
 else if (failed)
 {
@@ -19,6 +19,8 @@ else
 @code {
     [Parameter, EditorRequired] public EmbeddingSpeedModel Model { get; set; } = null!;
     [Parameter] public string TestId { get; set; } = "model-speed";
+    /// <summary>One line with the fastest device (search results).</summary>
+    [Parameter] public bool Compact { get; set; }
 
     private EmbeddingSpeedModel? loaded;
     private EmbeddingModelSpeed? speed;
