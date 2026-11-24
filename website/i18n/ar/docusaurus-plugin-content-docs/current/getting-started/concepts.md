@@ -33,8 +33,8 @@ Management database: users, roles, permissions, projects, folders, settings, ind
 
 | النوع | ما يُفهرس افتراضيًا |
 |---|---|
-| <span class="ci-ui">التوثيق</span> | ملفات Markdown والنصوص وHTML وMermaid وSVG، ونصوص SQL |
-| <span class="ci-ui">الرمز</span> | ملفات الرمز المصدري والإعداد للغات المدعومة، بالإضافة إلى ملفات Markdown والنصوص، وأسماء الملفات المعروفة مثل `Dockerfile` أو `Makefile` |
+| <span class="ci-ui">توثيق</span> | ملفات Markdown والنصوص وHTML وMermaid وSVG، ونصوص SQL |
+| <span class="ci-ui">شيفرة</span> | ملفات الشيفرة المصدرية والإعداد للغات المدعومة، بالإضافة إلى ملفات Markdown والنصوص، وأسماء الملفات المعروفة مثل `Dockerfile` أو `Makefile` |
 | <span class="ci-ui">مختلط</span> | كلاهما |
 
 يمكن تغيير أنواع الملفات لكل مجلد (<span class="ci-ui">الامتدادات المضمَّنة</span>، <span class="ci-ui">أنماط الاستثناء</span>، <span class="ci-ui">الحد الأقصى لحجم الملف (KB)</span>، <span class="ci-ui">احترام .gitignore</span>) وعلى مستوى النظام ضمن
@@ -123,7 +123,7 @@ Management database: users, roles, permissions, projects, folders, settings, ind
 
 ## قواعد البيانات والتخزين {#databases-and-storage}
 
-**قاعدة بيانات الإدارة.** قاعدة واحدة لكل تثبيت. تحتوي على المستخدمين والأدوار والأذونات ومفاتيح API وعملاء OAuth والإعدادات والمشاريع ومجلداتها وتشغيلات الفهرسة والإشعارات والمراقبة وسجل التدقيق. تكون إما SQLite (`contextindex.db` في دليل البيانات) أو قاعدة بيانات PostgreSQL. تُختار أثناء [الإعداد عند التشغيل الأول](./first-run-setup).
+**قاعدة بيانات الإدارة.** قاعدة واحدة لكل تثبيت. تحتوي على المستخدمين والأدوار والأذونات ومفاتيح API وعملاء OAuth والإعدادات والمشاريع ومجلداتها وتشغيلات الفهرسة والإشعارات والمراقبة وسجل التدقيق. تكون إما SQLite (`contextindex.db` في دليل البيانات) أو قاعدة بيانات PostgreSQL. تُختار أثناء [إعداد التشغيل الأول](./first-run-setup).
 
 **قاعدة بيانات المعرفة** (قاعدة بيانات المشروع). قاعدة واحدة لكل مشروع. تحتوي على مستندات المشروع ومقاطعه ومتجهاته وكياناته وعلاقاته. تكون ملفات SQLite في دليل البيانات (`projects/<project-id>-<hash>.db`) أو قواعد بيانات PostgreSQL على الخادم المضبوط
 (`ci_<project-id>_<hash>`). يمكن لكل مشروع استخدام موفّر مختلف؛ ويعمل البحث عبر جميعها.

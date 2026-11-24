@@ -25,7 +25,7 @@ description: "شغّل مضيف الويب في ContextIndex كخدمة Windows 
 
 | مدير الخدمات | مكان الرمز |
 |---|---|
-| خدمة Windows | عارض الأحداث ← *سجلات Windows ← تطبيق*، والمصدر `ContextIndex` (تحذير: `ContextIndex has no users yet. First-run setup token: …`) |
+| خدمة Windows | عارض الأحداث ← *سجلات Windows ← التطبيق*، والمصدر `ContextIndex` (تحذير: `ContextIndex has no users yet. First-run setup token: …`) |
 | systemd | `journalctl -u contextindex` |
 | launchd | ملف السجل المحدد في plist (`StandardOutPath` / `StandardErrorPath`) |
 | Docker | `docker logs <container>` أو `docker compose logs contextindex` |
@@ -155,7 +155,7 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
 
 ### الوصول إلى GPU {#gpu-access}
 
-تشغّل محادثة الذكاء الاصطناعي النماذج المحلية على GPU عبر Vulkan ([لا يُستخدم GPU](../troubleshooting/gpu-not-used.mdx)). تتعمّد الوحدة **عدم** استخدام `PrivateDevices=` أو `ProtectClock=` (تطبّقه إصدارات systemd الأقدم باستخدام قائمة بالأجهزة المسموح بها) أو `DevicePolicy=`، إذ ستحجب هذه الإعدادات `/dev/dri` و`/dev/nvidia*`، كما لا تستخدم `MemoryDenyWriteExecute=` (يحتاج مترجم JIT في .NET إلى تعطيله).
+تشغّل محادثة الذكاء الاصطناعي النماذج المحلية على GPU عبر Vulkan ([لا تُستخدم GPU](../troubleshooting/gpu-not-used.mdx)). تتعمّد الوحدة **عدم** استخدام `PrivateDevices=` أو `ProtectClock=` (تطبّقه إصدارات systemd الأقدم باستخدام قائمة بالأجهزة المسموح بها) أو `DevicePolicy=`، إذ ستحجب هذه الإعدادات `/dev/dri` و`/dev/nvidia*`، كما لا تستخدم `MemoryDenyWriteExecute=` (يحتاج مترجم JIT في .NET إلى تعطيله).
 
 - يحتاج مستخدم الخدمة إلى الانضمام إلى المجموعة المالكة لعُقد التصيير: عادةً `render`، وعلى الأنظمة الأقدم `video` (`ls -l /dev/dri`؛ ثم `sudo usermod -aG render contextindex`، أو `SupplementaryGroups=render` في الوحدة إذا كانت المجموعة موجودة). ينفّذ `service install` ذلك.
 - يستخدم برنامج تشغيل NVIDIA الاحتكاري `/dev/nvidia*`، الذي يكون عادةً متاحًا لكل مستخدم.

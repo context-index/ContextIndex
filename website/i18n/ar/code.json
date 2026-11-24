@@ -1,17 +1,17 @@
 {
   "ci.madeIn.heart": {
-    "message": "حب",
+    "message": "حبّ",
     "description": "Accessible name of the heart in \"Made with ♥ in Switzerland\""
   },
   "ci.madeIn": {
-    "message": "صُنع بكل {heart} في سويسرا",
+    "message": "صُنع بـ {heart} في سويسرا",
     "description": "Header and footer line; {heart} is a heart symbol, keep it in the sentence"
   },
   "home.section.start.title": {
     "message": "الخطوات الأولى"
   },
   "home.section.start.text": {
-    "message": "من التنزيل إلى أول عملية بحث: المتطلبات، والإعداد للتشغيل الأول، والمفاهيم الأساسية للمشاريع والمقاطع والأدلة."
+    "message": "من التنزيل إلى أول عملية بحث: المتطلبات، وإعداد التشغيل الأول، والمفاهيم الأساسية للمشاريع والمقاطع والأدلة."
   },
   "home.section.guide.title": {
     "message": "دليل المستخدم"
@@ -35,7 +35,7 @@
     "message": "دليل المطوّر"
   },
   "home.section.dev.text": {
-    "message": "بنية الحل البرمجي، والمشاريع المطلوب تشغيلها، وAspire، والاختبارات، والمعمارية."
+    "message": "الحل البرمجي، والمشاريع التي يجب تشغيلها، وAspire، والاختبارات، والبنية المعمارية."
   },
   "home.section.cli.title": {
     "message": "مرجع CLI"
@@ -77,7 +77,7 @@
     "message": "ثبّت ContextIndex، واستخدم كل شاشة، وأدِره ووسّع إمكاناته. كُتب بأسلوب دليل تشغيل الأجهزة: كل عنصر تحكم، وكل إعداد، وكل رسالة وحلّها."
   },
   "home.cta.setup": {
-    "message": "الإعداد للتشغيل الأول"
+    "message": "إعداد التشغيل الأول"
   },
   "home.cta.start": {
     "message": "الخطوات الأولى"
@@ -174,7 +174,7 @@
     "description": "The label used to navigate to the next doc"
   },
   "theme.docs.tagDocListPageTitle.nDocsTagged": {
-    "message": "مستند واحد|{count} مستندات",
+    "message": "لا مستندات|مستند واحد|مستندان|{count} مستندات|{count} مستندًا|{count} مستند",
     "description": "Pluralized label for \"{count} docs tagged\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
   },
   "theme.docs.tagDocListPageTitle": {
@@ -305,7 +305,7 @@
     "description": "The ARIA label for the link to full blog posts from excerpts"
   },
   "theme.blog.post.readingTime.plurals": {
-    "message": "دقيقة قراءة واحدة|{readingTime} دقائق قراءة",
+    "message": "أقل من دقيقة قراءة|دقيقة قراءة واحدة|دقيقتا قراءة|{readingTime} دقائق قراءة|{readingTime} دقيقة قراءة|{readingTime} دقيقة قراءة",
     "description": "Pluralized label for \"{readingTime} min read\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
   },
   "theme.CodeBlock.wordWrapToggle": {
@@ -380,7 +380,7 @@
     "message": "في كل مكان"
   },
   "theme.SearchPage.documentsFound.plurals": {
-    "message": "عُثر على مستند واحد|عُثر على {count} مستندات",
+    "message": "لم يُعثر على أي مستند|عُثر على مستند واحد|عُثر على مستندين|عُثر على {count} مستندات|عُثر على {count} مستندًا|عُثر على {count} مستند",
     "description": "Pluralized label for \"{count} documents found\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
   },
   "theme.SearchPage.noResultsText": {
@@ -404,7 +404,7 @@
     "description": "The ARIA label and placeholder for search button"
   },
   "theme.blog.post.plurals": {
-    "message": "مقالة واحدة|{count} مقالات",
+    "message": "لا مقالات|مقالة واحدة|مقالتان|{count} مقالات|{count} مقالة|{count} مقالة",
     "description": "Pluralized label for \"{count} posts\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
   },
   "theme.blog.tagTitle": {
@@ -444,7 +444,7 @@
     "description": "The draft content banner message"
   },
   "theme.docs.DocCard.categoryDescription.plurals": {
-    "message": "عنصر واحد|{count} عناصر",
+    "message": "لا عناصر|عنصر واحد|عنصران|{count} عناصر|{count} عنصرًا|{count} عنصر",
     "description": "The default description for a category card in the generated index about how many items this category includes"
   },
   "theme.ErrorPageContent.tryAgain": {

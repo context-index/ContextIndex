@@ -4,7 +4,7 @@ description: صفحة عمليات التكامل وMCP وإعدادات MCP ج�
 ---
 
 توضح هذه الصفحة كيفية ربط عميل MCP بـ ContextIndex. تُنشئ واجهة الويب الإعدادات لك في صفحة
-**عمليات التكامل وMCP**، وتملؤها بعنوان تثبيتك ومجلد بياناته؛ وتشرح هذه الصفحة تلك الصفحة
+**عمليات التكامل وMCP**، وتملؤها بعنوان تثبيتك ودليل بياناته؛ وتشرح هذه الصفحة تلك الصفحة
 وتوفر المقاطع نفسها لكل عميل، بالإضافة إلى عملاء لا تدرجهم الصفحة.
 
 قبل أن تبدأ، اختر بين الاتصال **المحلي (stdio)** والاتصال **عن بُعد (HTTP)**؛ تجد مقارنة بينهما في [MCP](./index.md#local-or-remote).
@@ -38,8 +38,8 @@ description: صفحة عمليات التكامل وMCP وإعدادات MCP ج�
 2. **<span class="ci-ui">تسجيل الخادم لدى العميل</span>**: إعدادات العميل المحدد (أدناه).
 3. **<span class="ci-ui">التحقق</span>**: <span class="ci-ui">اطلب من وكيلك سرد مشاريع ContextIndex (get_project_information). يظهر الاستدعاء في إحصاءات طلبات MCP.</span>
 
-أسفل الخطوات: <span class="ci-ui">يقرأ الخادم المحلي الفهرس في &lt;مجلد البيانات&gt; (للقراءة فقط، جميع المشاريع).</span>
-تمرّر المقاطع مجلد البيانات هذا إلى الخادم عبر `ContextIndex__DataDirectory`، ليقرأ الوكيل الفهرس نفسه الذي تقرؤه واجهة
+أسفل الخطوات: <span class="ci-ui">يقرأ الخادم المحلي الفهرس في &lt;دليل البيانات&gt; (للقراءة فقط، جميع المشاريع).</span>
+تمرّر المقاطع دليل البيانات هذا إلى الخادم عبر `ContextIndex__DataDirectory`، ليقرأ الوكيل الفهرس نفسه الذي تقرؤه واجهة
 الويب.
 
 ### بعيد · HTTP {#remote-http-tab}
@@ -58,7 +58,7 @@ description: صفحة عمليات التكامل وMCP وإعدادات MCP ج�
 
 ## Claude Code {#claude-code}
 
-**محليًا.** تُنشئ الصفحة هذا الأمر (`<data directory>` هو مجلد بياناتك؛ وتُوضَع المسارات التي تتضمن مسافات بين علامتي اقتباس):
+**محليًا.** تُنشئ الصفحة هذا الأمر (`<data directory>` هو دليل بياناتك؛ وتُوضَع المسارات التي تتضمن مسافات بين علامتي اقتباس):
 
 ```bash
 claude mcp add --transport stdio contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp
@@ -131,7 +131,7 @@ claude mcp add --transport http contextindex https://contextindex.example.org/mc
 `~/.codex/config.toml` للصقه. <span class="ci-ui">يقرأ Codex الملف ~/.codex/config.toml، وفي المشروع الموثوق أيضًا الملف .codex/config.toml؛ وتستخدم إضافة Codex لبيئات التطوير الملف نفسه. أضف الجدول هناك، أو شغّل الأمر أعلاه الذي يكتبه نيابةً عنك.</span>
 
 **محلي (stdio).** يستخدم الأمر واجهة CLI المثبّتة مع مضيف الويب (والموجودة أيضًا في `cli/` بجوار `web/` ضمن أرشيف الإصدار)، أو `contextindex` المتاح عبر `PATH` (من مجلد `cli/` في الأرشيف أو من
-[أداة .NET](../cli/index.md#net-tool))؛ ومجلد البيانات هو مجلد بيانات هذا التثبيت:
+[أداة .NET](../cli/index.md#net-tool))؛ ودليل البيانات هو دليل بيانات هذا التثبيت:
 
 ```bash
 codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp
@@ -286,20 +286,20 @@ bearer_token_env_var = "CONTEXTINDEX_API_KEY"
   }
   ```
 
-## أي مجلد بيانات؟ {#data-directory}
+## أي دليل بيانات؟ {#data-directory}
 
-يقرأ الخادم المحلي الفهرس في مجلد بياناته. في غياب `ContextIndex__DataDirectory`، يستخدم المتغير
+يقرأ الخادم المحلي الفهرس في دليل بياناته. في غياب `ContextIndex__DataDirectory`، يستخدم المتغير
 `CONTEXTINDEX_DATA` أو المسار الافتراضي للمنصة:
 
-| المنصة | مجلد البيانات الافتراضي |
+| المنصة | دليل البيانات الافتراضي |
 |---|---|
 | Windows | `%LOCALAPPDATA%\ContextIndex` |
 | macOS | `~/Library/Application Support/ContextIndex` |
 | Linux | `$XDG_DATA_HOME/contextindex`، وإلا `~/.local/share/contextindex` |
 
 إذا كان مضيف الويب يستخدم PostgreSQL، فسيحتاج الخادم المحلي إلى إعدادات قاعدة البيانات نفسها (`ContextIndex__Database__Provider`
-و`ContextIndex__Database__ConnectionString`، أو ملف `database.json` في مجلد البيانات). راجع
-[مجلد البيانات](../administration/data-directory.md).
+و`ContextIndex__Database__ConnectionString`، أو ملف `database.json` في دليل البيانات). راجع
+[دليل البيانات](../administration/data-directory.md).
 
 ## اختبار الاتصال {#test-the-connection}
 
@@ -332,9 +332,9 @@ bearer_token_env_var = "CONTEXTINDEX_API_KEY"
 
 | المشكلة | السبب | الحل |
 |---|---|---|
-| ينتهي الخادم المحلي فورًا مع الرسالة <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | مجلد البيانات أو قاعدة البيانات فارغ، أو يبحث الخادم في مجلد بيانات آخر. | تحقّق من `ContextIndex__DataDirectory`. ابدأ تشغيل مضيف الويب مرة واحدة، أو شغّل `contextindex migrate`. |
+| ينتهي الخادم المحلي فورًا مع الرسالة <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | دليل البيانات أو قاعدة البيانات فارغ، أو يبحث الخادم في دليل بيانات آخر. | تحقّق من `ContextIndex__DataDirectory`. ابدأ تشغيل مضيف الويب مرة واحدة، أو شغّل `contextindex migrate`. |
 | <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | واجهة CLI أحدث من قاعدة البيانات (مثلًا بعد تحديث واجهة CLI وحدها). | ابدأ تشغيل مضيف الويب الجديد مرة واحدة (لترقية قاعدة البيانات)، أو شغّل `contextindex migrate`؛ راجع [contextindex migrate](../cli/migrate.md). |
-| لا يسرد الوكيل أي مشاريع | المشاريع معطَّلة، أو لم تُفهرس بعد، أو يقرأ الخادم مجلد بيانات آخر (مثل `%LOCALAPPDATA%` لمستخدم آخر). | قارن المسار في <span class="ci-ui">يقرأ الخادم المحلي الفهرس في …</span> مع `env` في إعداداتك. |
+| لا يسرد الوكيل أي مشاريع | المشاريع معطَّلة، أو لم تُفهرس بعد، أو يقرأ الخادم دليل بيانات آخر (مثل `%LOCALAPPDATA%` لمستخدم آخر). | قارن المسار في <span class="ci-ui">يقرأ الخادم المحلي الفهرس في …</span> مع `env` في إعداداتك. |
 | يُبلغ الوكيل عن انتهاء المهلة عند بدء التشغيل | يبني `dotnet run` المشروع أولًا. | استخدم نسخة منشورة من واجهة CLI (راجع [من نسخة مصدرية](#from-source)). |
 | `command not found` / `'contextindex' is not recognized` | واجهة CLI غير متاحة عبر `PATH` الخاص بالوكيل. | استخدم المسار الكامل لـ `contextindex(.exe)`. |
 | عن بُعد: `401 Unauthorized` | مفتاح API مفقود أو غير صحيح أو منتهي الصلاحية أو ملغى، أو رمز OAuth منتهي الصلاحية. | أنشئ مفتاحًا جديدًا؛ وتحقّق من أن الترويسة هي بالضبط `Authorization: Bearer cix_…` أو `X-Api-Key: cix_…`. راجع [MCP عن بُعد عبر HTTP](./remote-mcp.md#errors). |

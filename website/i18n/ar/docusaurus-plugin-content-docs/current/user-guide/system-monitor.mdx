@@ -103,7 +103,7 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
 
 1. شريط واحد للذاكرة بأكملها: <span class="ci-ui">ContextIndex</span>، و<span class="ci-ui">برامج أخرى</span>، و<span class="ci-ui">ذاكرة التخزين المؤقت (متاحة)</span> (ذاكرة يستخدمها النظام للتخزين المؤقت ويتيحها مجددًا فور الحاجة)، و<span class="ci-ui">حرة</span>.
 2. <span class="ci-ui">الذاكرة: قيد الاستخدام وذاكرة التخزين المؤقت المتاحة</span>، في رسم متراكم، بوحدة GB.
-3. المعلومات: <span class="ci-ui">إجمالي المضيف</span>، و<span class="ci-ui">قيد الاستخدام</span>، و<span class="ci-ui">المتاح على المضيف</span>، و<span class="ci-ui">مخزَّنة مؤقتًا (حسب نظام التشغيل)</span>، و<span class="ci-ui">حرة</span>، و<span class="ci-ui">مودَع</span> (مقدار الذاكرة المودَعة من حدها)، و<span class="ci-ui">التبديل / ملف الصفحات</span> (أو <span class="ci-ui">لم تُهيَّأ مساحة تبديل</span>)، و<span class="ci-ui">ContextIndex</span> (<span class="ci-ui">مجموعة العمل … · خاصة … · كومة GC …</span>).
+3. المعلومات: <span class="ci-ui">إجمالي المضيف</span>، و<span class="ci-ui">قيد الاستخدام</span>، و<span class="ci-ui">المتاح على المضيف</span>، و<span class="ci-ui">مخزَّنة مؤقتًا (حسب نظام التشغيل)</span>، و<span class="ci-ui">حرة</span>، و<span class="ci-ui">ملتزَم بها</span> (مقدار الذاكرة المودَعة من حدها)، و<span class="ci-ui">التبديل / ملف الصفحات</span> (أو <span class="ci-ui">لم تُهيَّأ مساحة تبديل</span>)، و<span class="ci-ui">ContextIndex</span> (<span class="ci-ui">مجموعة العمل … · خاصة … · كومة GC …</span>).
 
 ## الأقراص {#disks}
 
@@ -200,7 +200,7 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
 
 <span class="ci-ui">ما يستخدمه ContextIndex نفسه (الأقسام الأخرى تعرض الحاسوب بأكمله).</span>
 
-1. <span class="ci-ui">CPU لـ ContextIndex</span> و<span class="ci-ui">ذاكرة ContextIndex</span> (مجموعة العمل، والبايتات الخاصة،
+1. <span class="ci-ui">معالج ContextIndex</span> و<span class="ci-ui">ذاكرة ContextIndex</span> (مجموعة العمل، والبايتات الخاصة،
    والكومة المُدارة) خلال النطاق الزمني.
 2. البيانات المعروضة: <span class="ci-ui">CPU لـ ContextIndex</span>، و<span class="ci-ui">مجموعة العمل للعملية</span>،
    و<span class="ci-ui">البايتات الخاصة بالعملية</span>، و<span class="ci-ui">الكومة المُدارة</span> (<span class="ci-ui">المحجوز …</span>)، و<span class="ci-ui">مؤشرات الترابط</span>، و<span class="ci-ui">المقابض</span>، و<span class="ci-ui">تجمّع مؤشرات الترابط</span>
@@ -261,7 +261,7 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
   الجزء الأكبر، يكون هناك شيء آخر يحمّل الجهاز.
 - **الفهرسة تبطئ الجهاز.** راقب *ContextIndex* أثناء وجود تشغيل نشط (يظهر ضمن *تشغيلات الفهرسة النشطة*) واضبط
   ميزانية CPU أو الذاكرة للفهرسة (`ContextIndex:Monitoring:Budgets`، راجع [مرجع الإعدادات](../administration/configuration-reference)).
-- **القرص يوشك على الامتلاء.** يميّز قسم *وحدات التخزين* وحدة التخزين التي يوجد عليها مجلد البيانات؛ وتعرض [لوحة معلومات العمليات](./operations-dashboard)
+- **القرص يوشك على الامتلاء.** يميّز قسم *وحدات التخزين* وحدة التخزين التي يوجد عليها دليل البيانات؛ وتعرض [لوحة معلومات العمليات](./operations-dashboard)
   المساحة الخالية أيضًا، ويُطلَق تنبيه عند بلوغ الحد.
 - **قمة الأسبوع الماضي.** اختر <span class="ci-ui">7 أيام</span> ومرّر المؤشر فوق القمة: يعرض التلميح القيمة القصوى لتلك النقطة.
 

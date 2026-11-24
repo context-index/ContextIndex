@@ -30,7 +30,7 @@ import Screenshot from '@site/src/components/Screenshot';
 3. <span class="ci-ui">كلمة المرور</span>: حتى 256 حرفًا.
 4. <span class="ci-ui">تسجيل الدخول</span>.
 5. زر تسجيل الدخول المؤسسي. لا يظهر إلا عند إعداد تسجيل الدخول الموحّد؛ ويحدّد المسؤول نصّه
-   (`ContextIndex:Oidc:DisplayName`، والنص الافتراضي هو <span class="ci-ui">تسجيل الدخول المؤسسي</span>).
+   (`ContextIndex:Oidc:DisplayName`، والنص الافتراضي هو <span class="ci-ui">Company sign-in</span>).
 
 تعرض الصورة الصفحة من دون الأجزاء الاختيارية. بحسب الخادم، قد تتضمن أيضًا <span class="ci-ui">تسجيل الدخول بمفتاح مرور</span>،
 و<span class="ci-ui">هل نسيت كلمة المرور؟</span>، و<span class="ci-ui">استخدام رمز استرداد</span> (دائمًا)،
@@ -97,9 +97,9 @@ contextindex reset-password admin
 docker compose -f compose.release.yaml exec contextindex contextindex reset-password admin
 ```
 
-:::warning[شغّل CLI باستخدام مجلد بيانات الخادم وحسابه]
+:::warning[شغّل CLI باستخدام دليل بيانات الخادم وحسابه]
 
-يُغيّر CLI قاعدة البيانات الموجودة في مجلد البيانات الذي يستخدمه. شغّله بحساب المستخدم نفسه الذي يشغّل مضيف الويب (في Windows، ترتبط حلقة المفاتيح
+يُغيّر CLI قاعدة البيانات الموجودة في دليل البيانات الذي يستخدمه. شغّله بحساب المستخدم نفسه الذي يشغّل مضيف الويب (في Windows، ترتبط حلقة المفاتيح
 بالحساب)، وبالقيمة نفسها لـ `ContextIndex__DataDirectory` ومتغيرات قاعدة البيانات نفسها؛ وإلا فستُغيّر تثبيتًا آخر، قد يكون فارغًا
 (<span class="ci-msg">error: User not found.</span>).
 
@@ -229,7 +229,7 @@ docker compose -f compose.release.yaml exec contextindex contextindex reset-pass
 ويؤدي فتحه باستخدام `http://mypc:5184` أو اسم آخر إلى استجابة HTTP 400. استخدم `http://127.0.0.1:5184`، أو اضبط `AllowedHosts` على
 الأسماء التي تستخدمها (`localhost;127.0.0.1;mypc.lan`). في الوضع المركزي، اضبط `AllowedHosts` على الاسم العام.
 
-## تسجيل الدخول عبر الشركة (OIDC) {#company-sign-in-oidc}
+## تسجيل الدخول المؤسسي (OIDC) {#company-sign-in-oidc}
 
 يضبط مسؤول تسجيل الدخول الموحّد في قسم `ContextIndex:Oidc` (انظر
 [تسجيل الدخول الموحّد](../administration/single-sign-on)). تنتهي كل محاولة فاشلة في صفحة تسجيل الدخول مع الرسالة

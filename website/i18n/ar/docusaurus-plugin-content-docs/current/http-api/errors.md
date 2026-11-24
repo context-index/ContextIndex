@@ -69,14 +69,14 @@ description: تنسيق تفاصيل المشكلة (RFC 9457) لكل خطأ ف�
 |---|---|---|
 | <span class="ci-msg">At most 50 values are allowed for '\{name}'.</span> | أُرسلت معلمة متكررة (`project` أو `kind` أو `relationKind` أو …) أكثر من 50 مرة | أرسل 50 قيمة على الأكثر، أو احذف عامل التصفية لاستخدام جميع القيم. |
 
-### أجسام الطلبات {#request-bodies}
+### متون الطلبات {#request-bodies}
 
 | الحالة | الرسالة | السبب | الحل |
 |---|---|---|---|
 | 400 | <span class="ci-msg">body: The request body is not valid JSON (line 1, position 14).</span> | خطأ في صياغة JSON؛ ويشير الموضع إليه | صحّح JSON. |
 | 400 | <span class="ci-msg">expiresInDays: Expected a whole number (line 1, position 32).</span> | قيمة من نوع غير صحيح؛ ويُذكر اسم الحقل (الحقول المتداخلة بصيغة `options.temperature`، وعناصر القوائم بصيغة `folders[0].path`). النوع المتوقَّع هو أحد الأنواع التالية: عدد صحيح، أو عدد، أو true أو false، أو قيمة نصية (سلسلة JSON)، أو GUID، أو تاريخ ووقت، أو قائمة (مصفوفة JSON)، أو كائن، أو تعداد (<span class="ci-msg">one of: …</span>). | أرسل القيمة بنوع JSON الصحيح. |
 | 400 | <span class="ci-msg">This property is required.</span> (لكل خاصية مفقودة) | خصائص مطلوبة في الجسم مفقودة | أضفها. |
-| 400 | <span class="ci-msg">body: A JSON request body is required.</span> | تحتاج نقطة النهاية إلى جسم طلب، ولم يُرسَل أي جسم | أرسل جسمًا بتنسيق JSON (`{}` عندما تكون جميع الخصائص اختيارية). |
+| 400 | <span class="ci-msg">body: A JSON request body is required.</span> | تحتاج نقطة النهاية إلى متن طلب، ولم يُرسَل أي متن | أرسل متنًا بتنسيق JSON (`{}` عندما تكون جميع الخصائص اختيارية). |
 | 415 | <span class="ci-msg">Send the request body as JSON with the header Content-Type: application/json.</span> (العنوان `Unsupported media type`) | أُرسل الجسم بنوع محتوى آخر | اضبط `Content-Type: application/json`. |
 
 ### القواعد التي تتحقق منها الخدمات {#service-validation}
@@ -177,7 +177,7 @@ description: تنسيق تفاصيل المشكلة (RFC 9457) لكل خطأ ف�
 
 ## كبير جدًا (413) {#too-large}
 
-| التفاصيل | الموضع | حل |
+| التفاصيل | الموضع | الحل |
 |---|---|---|
 | <span class="ci-msg">The request body must not exceed 16384 bytes.</span> (العنوان `Request too large`) | إدارة المكوّنات الإضافية (`/api/v1/admin/plugins`، متون JSON) | أرسل متنًا أصغر. |
 | <span class="ci-msg">The request body must not exceed 64 KB.</span> | ملفات ترخيص المكوّنات الإضافية (`PUT /api/v1/admin/plugins/licenses/{pluginId}`) | تأكد من أنك ترفع ملف الترخيص. |
@@ -202,7 +202,7 @@ Content-Type: application/problem+json
 
 ## أخطاء الخادم (500, 503) {#server-errors}
 
-| الحالة | التفاصيل | السبب | حل |
+| الحالة | التفاصيل | السبب | الحل |
 |---|---|---|---|
 | 500 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> (العنوان `Unexpected error`) | خطأ غير متوقع على الخادم. لا تتوفر تفاصيله إلا في سجل الخادم. | أعد المحاولة مرة واحدة. إذا تكرر الخطأ، فابحث عن `traceId` في سجل الخادم أو حزمة [التشخيص](../administration/diagnostics.mdx) وأبلغ عن المشكلة. |
 | 503 | راجع `project-database-unavailable` | تعذر الوصول إلى قاعدة بيانات أحد المشاريع | راجع [رموز المشكلات](#problem-codes). |

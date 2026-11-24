@@ -21,7 +21,7 @@ info: Microsoft.Hosting.Lifetime[0]
 
 ## الرسائل عند بدء التشغيل {#messages-at-start}
 
-| الرسالة في السجل | السبب | حل |
+| الرسالة في السجل | السبب | الحل |
 |---|---|---|
 | *Failed to bind to address http://127.0.0.1:5184: address already in use.* | يستخدم المنفذ برنامج آخر أو نسخة ثانية من ContextIndex. | أوقفه، أو ابدأ التشغيل باستخدام `--urls http://127.0.0.1:<port>` (أو `ASPNETCORE_URLS`). |
 | `The PostgreSQL management database needs an upgrade to this ContextIndex version (…)` | يجري تشغيل إصدار جديد مع قاعدة بيانات PostgreSQL: لا يرقّي مضيف الويب PostgreSQL دون نسخة احتياطية. | [أنشئ نسخة احتياطية ونفّذ الترحيل](../installation/upgrading#postgresql-direct-installation-or-server). |
@@ -39,7 +39,7 @@ info: Microsoft.Hosting.Lifetime[0]
 
 ## يعمل، لكن الصفحة لا تفتح {#it-runs-but-the-page-does-not-open}
 
-| العَرَض | السبب | حل |
+| العَرَض | السبب | الحل |
 |---|---|---|
 | *This site can't be reached* من حاسوب آخر | يستمع الوضع المحلي على `127.0.0.1` فقط. | استخدم الجهاز نفسه، أو نفق SSH (`ssh -L 5184:127.0.0.1:5184 server`)، أو أعدّ خادمًا ([أوضاع النشر](../administration/deployment-modes)). |
 | *400 Bad Request* | لا يقبل الوضع المحلي سوى `localhost` و`127.0.0.1` و`[::1]` كأسماء للمضيف. | استخدم `http://127.0.0.1:5184` أو اضبط `AllowedHosts`. |

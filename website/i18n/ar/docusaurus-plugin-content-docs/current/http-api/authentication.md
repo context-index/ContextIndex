@@ -129,7 +129,7 @@ curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
 |---|---|---|---|
 | <span class="ci-msg">يلزم اسم يتكون من 1 إلى 100 حرف.</span> | 400 (الحقل `name`) | الاسم فارغ أو يزيد على 100 حرف | أعطِ المفتاح اسمًا قصيرًا. |
 | <span class="ci-msg">يجب أن تكون مدة الصلاحية بين 1 و3650 يومًا.</span> | 400 (الحقل `expiresInDays`) | قيمة `expiresInDays` أقل من 1 أو أكبر من 3650 | استخدم قيمة من 1 إلى 3650، أو احذف الحقل لعدم تحديد انتهاء صلاحية. |
-| <span class="ci-msg">مشروع واحد أو أكثر غير معروف: \{0}</span> | 400 (الحقل `projectIds`) | أحد معرّفات المشاريع في القائمة غير موجود | استخدم معرّفات المشاريع المعروضة ضمن <span class="ci-ui">المشاريع</span>. |
+| <span class="ci-msg">مشاريع غير معروفة: \{0}</span> | 400 (الحقل `projectIds`) | أحد معرّفات المشاريع في القائمة غير موجود | استخدم معرّفات المشاريع المعروضة ضمن <span class="ci-ui">المشاريع</span>. |
 | <span class="ci-msg">لا يمكنك قصر نطاق المفاتيح إلا على المشاريع التي يمكنك قراءتها.</span> | 403 | تتضمن القائمة مشروعًا لا يمكنك قراءته | أزله، أو اطلب من مسؤول منحك إذن القراءة. |
 | <span class="ci-msg">لا يمكن إنشاء مفاتيح API إلا بواسطة المستخدمين المسجّلين الدخول.</span> | 403 | أُرسل الطلب باستخدام مفتاح API أو رمز OAuth | أنشئ المفاتيح باستخدام جلسة المتصفح. |
 | <span class="ci-msg">لا يمكن إلا للمسؤولين إنشاء مفاتيح لمستخدمين آخرين.</span> | 403 | إنشاء مفتاح لمستخدم آخر من دون دور مسؤول | اطلب ذلك من مسؤول. |
@@ -152,7 +152,7 @@ curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
 
 يحصل عملاء MCP الذين يدعمون OAuth (مثل Claude Code أو VS Code) على رموز الوصول من خادم التخويل OAuth 2.1 المضمّن في ContextIndex؛
 يسجّل المستخدم الدخول ويؤكد الوصول مرة واحدة. يرد وصف التدفق، وتسجيل العميل، ونقاط النهاية
-في [MCP بعيد عبر HTTP](../mcp/remote-mcp.md).
+في [MCP عن بُعد عبر HTTP](../mcp/remote-mcp.md).
 
 تقبل نقاط نهاية المعرفة ومستكشف الرسم البياني في HTTP API الرموز نفسها:
 
@@ -218,6 +218,6 @@ curl -H "Authorization: Bearer <access token>" http://127.0.0.1:5184/api/v1/sear
 
 - [HTTP API](./index.md)، [الأخطاء](./errors.md)، [الإصدارات والحدود](./versioning.md).
 - [الوصول عبر API](../user-guide/api-access.mdx): مفاتيح API في واجهة الويب.
-- [MCP بعيد عبر HTTP](../mcp/remote-mcp.md): OAuth لعملاء MCP.
+- [MCP عن بُعد عبر HTTP](../mcp/remote-mcp.md): OAuth لعملاء MCP.
 - [المستخدمون والوصول](../administration/users-and-access.mdx) و[عملاء OAuth](../administration/oauth-clients.mdx).
 - [تعزيز الأمان](../administration/security-hardening.md).

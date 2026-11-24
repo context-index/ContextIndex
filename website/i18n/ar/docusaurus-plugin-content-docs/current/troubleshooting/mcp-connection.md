@@ -9,16 +9,16 @@ description: "خادم MCP لا يبدأ، أو لا يرى الوكيل أدو�
 
 ## محلي (stdio) {#local-stdio}
 
-| العَرَض أو الرسالة | السبب | حل |
+| العَرَض أو الرسالة | السبب | الحل |
 |---|---|---|
 | يبلّغ الوكيل عن فشل بدء الخادم، أو يعرض *command not found* أو *ENOENT* | الأمر غير موجود ضمن `PATH` لعملية الوكيل. تحتوي أرشيفات الإصدار على CLI في `cli/`، بجوار `web/`؛ وتعرض مقتطفات **عمليات التكامل وMCP** عندئذٍ `contextindex` وحده. | استخدم **المسار المطلق** لـ `cli/contextindex` (`cli\contextindex.exe` على Windows) في الإعدادات. |
 | Codex CLI: لا يبدأ الخادم في الوقت المحدد (تظهر مهلة بدء في سجل Codex أو قائمة `/mcp`)، مع أن الأمر يعمل عند تشغيله يدويًا | ينتظر Codex مدة 10 ثوانٍ لبدء خادم stdio. قد يستغرق بدء CLI لأول مرة على جهاز بطيء، أو قرص لم تُخزَّن بياناته مؤقتًا، أو باستخدام `dotnet run` من نسخة محلية من الشيفرة المصدرية وقتًا أطول. | أضف `startup_timeout_sec = 30` إلى جدول `[mcp_servers.contextindex]` في `~/.codex/config.toml`؛ وإذا كنت تستخدم نسخة محلية من الشيفرة المصدرية، فنفّذ بناء CLI أو نشره مرة واحدة مسبقًا. |
 | `contextindex` هو أداة .NET ويرفض قاعدة البيانات (مخططها أقدم أو أحدث) | جرى تحديث الأداة أو تثبيتها بإصدار مختلف عن إصدار مضيف الويب. | `dotnet tool update -g ContextIndex.Cli --version <web host version> --source <folder>` ([أداة .NET](../cli/index.md#net-tool)). |
 | macOS: تُنهى عملية الخادم عند البدء | سمة الحجر المطبّقة على الملفات المنزّلة. | `xattr -dr com.apple.quarantine <folder>` ([macOS](../installation/macos#gatekeeper-and-quarantine)). |
-| <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | يستخدم خادم MCP مجلد بيانات لم يسبق تشغيل ContextIndex فيه، وعادةً ما يكون السبب أن مضيف الويب يستخدم مجلدًا آخر (حساب آخر، أو خدمة، أو `ContextIndex__DataDirectory`). | مرّر مجلد بيانات مضيف الويب: `--env ContextIndex__DataDirectory=<folder>` (Claude Code) أو `"env": { "ContextIndex__DataDirectory": "<folder>" }`. |
+| <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | يستخدم خادم MCP دليل بيانات لم يسبق تشغيل ContextIndex فيه، وعادةً ما يكون السبب أن مضيف الويب يستخدم مجلدًا آخر (حساب آخر، أو خدمة، أو `ContextIndex__DataDirectory`). | مرّر دليل بيانات مضيف الويب: `--env ContextIndex__DataDirectory=<folder>` (Claude Code) أو `"env": { "ContextIndex__DataDirectory": "<folder>" }`. |
 | <span class="ci-msg">The database schema is older than this ContextIndex version (…). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | يبدأ الوكيل إصدارًا من CLI أحدث من إصدار مضيف الويب الذي شُغّل آخر مرة. | شغّل مضيف الويب الجديد مرة واحدة (ليُجري الترقية)، أو وجّه الوكيل إلى CLI من الإصدار نفسه. |
 | <span class="ci-msg">The management database was upgraded by a newer ContextIndex version: …</span> | يبدأ الوكيل إصدارًا أقدم من CLI. | وجّهه إلى مجلد `cli` الخاص بالإصدار الجديد. |
-| تعمل الأدوات، لكن لا تظهر أي مشاريع | يُستخدم مجلد بيانات آخر (راجع أعلاه)، أو أن قاعدة البيانات محددة في إعدادات مضيف الويب وحده (`appsettings.json`)، التي لا يقرؤها CLI. | حدّد قاعدة البيانات باستخدام متغيرات البيئة (`ContextIndex__Database__Provider`، `ContextIndex__Database__ConnectionString`) في إعدادات MCP أيضًا. |
+| تعمل الأدوات، لكن لا تظهر أي مشاريع | يُستخدم دليل بيانات آخر (راجع أعلاه)، أو أن قاعدة البيانات محددة في إعدادات مضيف الويب وحده (`appsettings.json`)، التي لا يقرؤها CLI. | حدّد قاعدة البيانات باستخدام متغيرات البيئة (`ContextIndex__Database__Provider`، `ContextIndex__Database__ConnectionString`) في إعدادات MCP أيضًا. |
 | النتائج قديمة | يقرأ خادم MCP البيانات فقط؛ ولا يُجري الفهرسة. | أبقِ مضيف الويب قيد التشغيل (فهو يُجري الفهرسة وفق جدوله الزمني)، أو نفّذ `contextindex index`. |
 | لا يُرجع البحث الدلالي أي نتائج، بينما يعمل البحث بالكلمات المفتاحية | لا يوجد نموذج تضمين مثبّت، أو أن تضمينات المشروع معلّقة. | نزّل النموذج (الذكاء الاصطناعي ← النماذج والتضمينات) واترك فهرسة المشروع تكتمل. |
 
@@ -30,7 +30,7 @@ description: "خادم MCP لا يبدأ، أو لا يرى الوكيل أدو�
 
 ## بعيد (HTTP) {#remote-http}
 
-| الإجابة | السبب | حل |
+| الإجابة | السبب | الحل |
 |---|---|---|
 | `401` مع `WWW-Authenticate: Bearer resource_metadata="…"` | لا توجد بيانات اعتماد. يبدأ العملاء الذين يدعمون OAuth تسجيل الدخول هنا. | أرسل مفتاح API (`Authorization: Bearer cix_…`)، أو دع العميل يسجّل الدخول عبر OAuth. |
 | `401` *Authentication is required: …* | مفتاح API غير صحيح، أو منتهي الصلاحية، أو مُلغى، أو أن حساب مالكه معطَّل. | أنشئ مفتاحًا جديدًا ضمن **المطورون ← الوصول عبر API**. |
