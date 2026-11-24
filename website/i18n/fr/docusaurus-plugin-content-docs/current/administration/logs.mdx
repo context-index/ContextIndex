@@ -1,0 +1,258 @@
+---
+title: "Journaux"
+description: "Recherchez, suivez, exportez, envoyez par e-mail et supprimez les journaux d'application et de sécurité stockés, vérifiez l'intégrité du journal de sécurité et analysez un incident."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Journaux** affiche le journal que ContextIndex conserve sur disque, afin de pouvoir analyser un incident après sa survenue, directement sur le serveur et
+sans autre outil. Ouvrez cette page dans la barre latérale sous **Administration → Journaux** (adresse `/admin/logs`). Seuls les administrateurs y ont accès.
+Sous-titre : <span class="ci-ui">Recherchez, suivez et exportez les journaux stockés. Le journal de sécurité contient les connexions, les modifications d'autorisations et les autres
+événements d'audit.</span>
+
+Le stockage des journaux est activé par défaut ; son dossier, son niveau, sa rotation et ses limites se définissent dans [Observabilité](./observability#local-log-store).
+La console, le journal des événements Windows (en tant que service) et journald (sous systemd) reçoivent également le journal, quels que soient ces paramètres.
+
+<Screenshot
+  name="logs/page"
+  alt="La page Journaux : les actions, les onglets du journal de l'application et du journal de sécurité, les filtres, les entrées et le compteur avec Charger des entrées plus anciennes"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'footer'},
+  ]}
+/>
+
+1. <span class="ci-ui">Suivi en direct</span>, <span class="ci-ui">Exporter</span>, <span class="ci-ui">Envoyer par e-mail</span> et
+   <span class="ci-ui">Supprimer</span> ([ci-dessous](#live-tail)).
+2. <span class="ci-ui">Journal de l'application</span> et <span class="ci-ui">Journal de sécurité</span> ([les deux journaux](#the-two-logs)). Sous les
+   onglets : le dossier, la taille du journal, son entrée la plus ancienne et l'espace libre (<span class="ci-ui">Dossier … · … · entrée la plus ancienne … · …
+   libre(s)</span>), avec un lien vers les <span class="ci-ui">Paramètres</span>. Lorsque le stockage des journaux est désactivé : <span class="ci-msg">Le stockage des journaux est
+   désactivé.</span>
+3. Les filtres ([ci-dessous](#filters)).
+4. <span class="ci-ui">Entrées</span>, les plus récentes en premier : <span class="ci-ui">Heure</span> (fuseau horaire du serveur), <span class="ci-ui">Niveau</span>,
+   <span class="ci-ui">Catégorie</span> (ses deux dernières parties) et <span class="ci-ui">Message</span> (pour les entrées d'audit : action, acteur et
+   message). Cliquez sur un message pour ouvrir l'entrée ([ci-dessous](#an-entry)).
+5. <span class="ci-ui">… entrées affichées</span>, et <span class="ci-ui">Charger des entrées plus anciennes</span> lorsqu'il en reste d'autres.
+
+## Les deux journaux {#the-two-logs}
+
+| Journal | Contenu |
+|---|---|
+| <span class="ci-ui">Journal de l'application</span> | Tout ce que le serveur journalise au *Niveau minimal* du stockage ou au-dessus (Information par défaut) : indexation, recherche, chat, chargements de modèles, plugins, erreurs avec leurs exceptions. |
+| <span class="ci-ui">Journal de sécurité</span> | Chaque [événement d'audit](./security-and-audit) (connexions et échecs, verrouillages et déverrouillages, modifications de mots de passe et de codes de récupération, modifications de rôles et d'autorisations, événements liés aux clés d'API et aux jetons OAuth, événements de configuration initiale, modifications de paramètres) et les messages d'ASP.NET Core Identity. Toujours stockés, quel que soit le niveau minimal. Chaque entrée contient l'action, l'acteur, la cible, le résultat et l'adresse du client. |
+
+Le journal de sécurité est un flux distinct avec ses propres limites et une **chaîne de hachage** : chaque ligne contient le hachage de la ligne précédente
+(`prev`) et son propre SHA-256 (`hash`), de sorte qu'une ligne modifiée, supprimée ou déplacée rompt la chaîne. Le journal d'audit dans la base de données reste la
+référence ; chaque événement d'audit correspond à une entrée du journal de sécurité.
+
+## Filtres {#filters}
+
+<Screenshot
+  name="logs/filters"
+  alt="Les filtres de la page Journaux avec Plus de filtres ouvert : texte à rechercher, niveau, période, catégorie, ID de trace, utilisateur, projet, canal, Recherche et Réinitialiser les filtres"
+  marks={[
+    {n: 1, region: 'text'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'time'},
+    {n: 4, region: 'more'},
+    {n: 5, region: 'channel'},
+    {n: 6, region: 'buttons'},
+  ]}
+/>
+
+1. <span class="ci-ui">Rechercher du texte</span> : une partie du message, de l'exception ou d'un autre champ.
+2. <span class="ci-ui">Niveau</span> : <span class="ci-ui">Tous les niveaux</span> ou un niveau minimal (Trace, Débogage, Information, Avertissement, Erreur,
+   Critique).
+3. <span class="ci-ui">Période</span> : 1 h, 24 h (par défaut), 7 jours, 30 jours, <span class="ci-ui">Toute la période</span> ou <span class="ci-ui">Période
+   personnalisée</span> avec <span class="ci-ui">Du</span> et <span class="ci-ui">Au</span>.
+4. <span class="ci-ui">Plus de filtres</span> : <span class="ci-ui">Catégorie</span> (par exemple `ContextIndex.Modules.Indexing`),
+   <span class="ci-ui">ID de trace</span> (une requête), <span class="ci-ui">Utilisateur</span> (l'ID de l'utilisateur) et <span class="ci-ui">Projet</span>
+   (l'ID du projet).
+5. <span class="ci-ui">Canal</span> : <span class="ci-ui">Interface web</span>, <span class="ci-ui">API HTTP</span>, <span class="ci-ui">MCP</span>,
+   <span class="ci-ui">OAuth</span> ou <span class="ci-ui">Arrière-plan</span> (planificateur, indexation, maintenance).
+6. <span class="ci-ui">Recherche</span> applique les filtres, <span class="ci-ui">Réinitialiser les filtres</span> les efface.
+
+La recherche ne charge jamais un journal en mémoire : les fichiers sont lus du plus récent au plus ancien, ceux des jours hors de la période sont ignorés et les
+entrées sont transmises en continu. Une recherche s'arrête après avoir atteint une limite de parcours (environ trois millions de lignes ou huit secondes) ; le compteur indique alors
+<span class="ci-ui">la recherche s'est arrêtée prématurément ; chargez des entrées plus anciennes pour continuer</span>. Sans correspondance : <span class="ci-ui">Aucune
+entrée</span> – <span class="ci-ui">Modifiez les filtres ou la période.</span> Lorsque les fichiers ne peuvent pas être lus :
+<span class="ci-msg">Les journaux n'ont pas pu être lus.</span> avec un bouton pour réessayer.
+
+## Une entrée {#an-entry}
+
+<Screenshot
+  name="logs/entry"
+  alt="Une entrée de journal ouverte dans le panneau latéral : ses champs, le message, l'exception avec la trace de pile et les boutons Afficher les entrées liées et Copier en JSON"
+  marks={[
+    {n: 1, region: 'facts'},
+    {n: 2, region: 'message'},
+    {n: 3, region: 'exception'},
+    {n: 4, region: 'related'},
+  ]}
+/>
+
+1. Les champs : l'heure en UTC (et dans le fuseau horaire du serveur), le niveau, la catégorie, l'événement, l'ID de trace, l'ID de requête, l'utilisateur, le projet, le canal, pour les entrées d'audit
+   l'action, l'acteur, la cible, le résultat et l'adresse IP, les autres valeurs de portée, pour le journal de sécurité le hachage, ainsi que le fichier et la ligne
+   d'où l'entrée a été lue.
+2. <span class="ci-ui">Message</span>.
+3. <span class="ci-ui">Exception</span> : l'exception avec sa trace de pile, lorsqu'il y en a une.
+4. <span class="ci-ui">Afficher les entrées liées</span> répertorie toutes les entrées ayant le même ID de trace (tout ce que la même requête a journalisé) ;
+   <span class="ci-ui">Copier en JSON</span> copie l'entrée telle qu'elle est stockée.
+
+## Suivi en direct {#live-tail}
+
+<span class="ci-ui">Suivi en direct</span> ajoute toutes les 2 secondes les nouvelles entrées correspondant aux filtres, les plus récentes en haut, avec un indicateur « en direct ».
+<span class="ci-ui">Arrêter le suivi</span> l'arrête.
+
+## Export {#export}
+
+<span class="ci-ui">Exporter</span> télécharge :
+
+| Choix | Ce que vous obtenez |
+|---|---|
+| <span class="ci-ui">JSON Lines</span> | <span class="ci-ui">Les entrées filtrées, un objet JSON par ligne</span> – pour les outils. |
+| <span class="ci-ui">CSV</span> | <span class="ci-ui">Les entrées filtrées pour Excel et d'autres tableurs</span>. Les cellules commençant par un caractère de formule sont neutralisées. |
+| <span class="ci-ui">Fichiers en ZIP</span> | <span class="ci-ui">Les fichiers complets des jours choisis</span> du journal actuel, tels qu'ils sont stockés (période des filtres). |
+
+## Envoi par e-mail {#send-by-e-mail}
+
+<Screenshot
+  name="logs/email-dialog"
+  alt="La boîte de dialogue Envoyer les journaux par e-mail : le destinataire, le choix entre les entrées filtrées et les fichiers complets, et Envoyer"
+  marks={[
+    {n: 1, region: 'to'},
+    {n: 2, region: 'content'},
+    {n: 3, region: 'send'},
+  ]}
+/>
+
+<span class="ci-ui">Une pièce jointe ZIP (10 Mo au maximum) via le serveur SMTP défini dans Administration → Notifications. Les journaux sont expurgés, mais peuvent
+contenir des chemins de fichiers et des ID d'utilisateur.</span>
+
+1. <span class="ci-ui">À</span> : le destinataire, par exemple la personne chargée de l'analyse.
+2. <span class="ci-ui">Contenu</span> : <span class="ci-ui">Entrées filtrées</span> ou <span class="ci-ui">Fichiers complets de la
+   période</span>.
+3. <span class="ci-ui">Envoyer</span> : <span class="ci-msg">Envoyé (pièce jointe de …).</span>, ou la raison de l'échec :
+
+| Message | Solution |
+|---|---|
+| <span class="ci-msg">E-mail is not configured (Administration → Notifications).</span> | Configurez le canal e-mail dans [Notifications](./notifications). |
+| <span class="ci-msg">The attachment would be … MB; at most 10 MB can be sent. Narrow the filters or the time range.</span> | Affinez les filtres, ou utilisez *Exporter* et partagez le fichier autrement. |
+| <span class="ci-msg">The e-mail address is invalid.</span> | Corrigez l'adresse. |
+
+## Suppression {#delete}
+
+<Screenshot
+  name="logs/delete-dialog"
+  alt="La boîte de dialogue Supprimer des journaux : les fichiers antérieurs à un jour ou tout, le jour, le champ où saisir DELETE et le bouton Supprimer"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'before'},
+    {n: 3, region: 'confirm'},
+    {n: 4, region: 'delete'},
+  ]}
+/>
+
+<span class="ci-ui">Supprimer</span> supprime les fichiers du journal de l'onglet actuel : <span class="ci-ui">Les fichiers journaux supprimés ne peuvent pas être
+restaurés. La suppression est consignée dans le journal d'audit.</span>
+
+1. <span class="ci-ui">Quoi</span> : <span class="ci-ui">Fichiers antérieurs à un jour</span> ou <span class="ci-ui">Tout</span>.
+2. <span class="ci-ui">Supprimer les fichiers des jours antérieurs au</span> : le premier jour à conserver (date proposée : il y a 30 jours).
+3. <span class="ci-ui">Saisissez DELETE pour confirmer</span> : le bouton reste désactivé tant que `DELETE` n'est pas saisi exactement.
+4. <span class="ci-ui">Supprimer</span> demande une seconde confirmation (<span class="ci-ui">Supprimer vraiment tous les fichiers journaux des jours antérieurs au … ?</span>
+   ou <span class="ci-ui">Supprimer vraiment tous les fichiers de ce journal ?</span>), puis indique <span class="ci-msg">… fichiers contenant … entrées
+   supprimés.</span>
+
+Pour le journal de sécurité, la boîte de dialogue est <span class="ci-ui">Supprimer des journaux de sécurité</span> : <span class="ci-ui">Les journaux de sécurité supprimés ne peuvent pas
+être restaurés. La suppression est consignée dans le journal d'audit avec la période, le nombre d'entrées et le hachage de la dernière entrée
+supprimée.</span> Cette entrée d'audit est aussi la première entrée du nouveau journal de sécurité : la chaîne reprend donc à partir d'un point consigné. La
+suppression d'un journal ne touche jamais au journal d'audit dans la base de données.
+
+Rien n'est supprimé automatiquement, sauf si un administrateur active une rétention ou *Supprimer les fichiers les plus anciens* dans
+[Observabilité](./observability#local-log-store), ce qui nécessite une seconde confirmation distincte.
+
+## Vérifier le journal de sécurité {#verify-integrity}
+
+<Screenshot
+  name="logs/security"
+  alt="L'onglet Journal de sécurité : les entrées d'audit, le bouton Vérifier l'intégrité et le résultat indiquant que le journal est intact"
+  marks={[
+    {n: 1, region: 'tab'},
+    {n: 2, region: 'verify'},
+    {n: 3, region: 'result'},
+  ]}
+/>
+
+1. L'onglet <span class="ci-ui">Journal de sécurité</span>.
+2. <span class="ci-ui">Vérifier l'intégrité</span> recalcule le hachage de chaque ligne et le compare à la chaîne.
+3. Le résultat : <span class="ci-msg">Le journal de sécurité est intact : … entrées vérifiées.</span> ou <span class="ci-msg">Le journal de sécurité a été
+   modifié : … entrées ne correspondent pas (…).</span> avec le fichier et la ligne des premières ruptures.
+
+Une rupture signifie qu'une ligne a été modifiée, supprimée ou déplacée en dehors de ContextIndex (ou qu'un fichier a été endommagé). Conservez une copie des fichiers
+(*Fichiers en ZIP*) avant toute autre action, et comparez les entrées autour de la rupture avec le [journal d'audit](./security-and-audit).
+
+## Le stockage des journaux sur disque {#the-log-store-on-disk}
+
+| | |
+|---|---|
+| Dossier | `<data directory>/logs/` par défaut, ou le dossier défini dans [Observabilité](./observability#local-log-store) (local, lecteur réseau mappé ou partage UNC). Le journal de sécurité se trouve dans son sous-dossier `security/`. |
+| Fichiers | `contextindex-yyyyMMdd-NNN.jsonl` (application) et `security/security-yyyyMMdd-NNN.jsonl` ; chaque fichier contient les entrées d'un seul jour UTC. |
+| Rotation | À minuit (UTC) et au seuil *Rotation à* (32 MB par défaut) ; les fichiers fermés sont compressés en `.jsonl.gz`. |
+| Format | JSON Lines, un objet par entrée : `ts` (UTC), `level`, `category`, `message`, `exception`, `eventId`, `eventName`, `traceId`, `spanId`, `requestId`, `userId` (ou `anonymous`), `projectId`, `channel` (ui, api, mcp, oauth, background) et d'autres valeurs de portée dans `scope` ; dans le journal de sécurité, également `prev` et `hash`. |
+| Expurgation | Les messages, exceptions et valeurs sont expurgés (clés d'API, identifiants d'authentification bearer et basic, mots de passe dans les chaînes de connexion, paramètres de requête ressemblant à des jetons) ; les secrets ne sont pas journalisés à la source. |
+| Écriture | Via une file d'attente de capacité limitée sur un seul thread d'arrière-plan : la journalisation n'attend jamais le disque. |
+| Limites | Conservation **indéfinie** par défaut, sans plafond de taille : uniquement rotation et compression. La rétention, le plafond de taille et l'action à ce plafond se définissent par journal dans [Observabilité](./observability#local-log-store) ; lorsque le plafond est atteint, le comportement par défaut consiste à arrêter le stockage et à émettre un avertissement. |
+| Problèmes | Si le dossier n'est pas accessible en écriture, le dossier par défaut est utilisé avec un avertissement (nouvelle tentative chaque minute) ; un stockage plein et un espace disque faible déclenchent des avertissements dans la cloche de notification. |
+
+Incluez le dossier des journaux dans vos sauvegardes lorsque les journaux doivent être conservés ; [Le répertoire de données](./data-directory) le répertorie.
+
+## Analyser un incident {#investigating-an-incident}
+
+1. Ouvrez **Journaux**, choisissez la période de l'incident et <span class="ci-ui">Avertissement</span> comme niveau.
+2. Ouvrez une erreur : l'exception, l'ID de trace de la requête, l'utilisateur et le projet s'affichent. <span class="ci-ui">Afficher les entrées
+   liées</span> répertorie ce que cette requête a journalisé avant l'erreur.
+3. Dans le **Journal de sécurité**, filtrez par utilisateur ou par texte (`login.failed`) pour voir les connexions, les verrouillages et les modifications administratives ;
+   <span class="ci-ui">Vérifier l'intégrité</span> confirme que le journal n'a pas été modifié.
+4. Exportez les entrées (CSV pour un tableur, JSON Lines pour les outils) ou envoyez-les par e-mail à la personne chargée de l'analyse.
+5. Lorsque les traces sont exportées ([Observabilité](./observability)), recherchez le même ID de trace dans Tempo ou Grafana Cloud pour connaître la durée de chaque
+   étape.
+
+## Stockage local des journaux ou Grafana Loki {#local-log-store-or-grafana-loki}
+
+| | Stockage local des journaux | Grafana Loki |
+|---|---|---|
+| Configuration | Intégré, activé par défaut | Un serveur Loki ou Grafana Cloud, et *Envoyer les journaux* dans [Observabilité](./observability#logs-to-opentelemetry) |
+| Fonctionne hors ligne, sans autre serveur | Oui | Non |
+| Recherche | Par instance, recherche en continu avec filtres | LogQL sur plusieurs instances, index d'étiquettes, rapide sur de gros volumes |
+| Rétention et stockage | Fichiers dans un dossier ou un partage, rotation, compression, limites facultatives | Rétention Loki, stockage objet (S3, MinIO) |
+| Journal de sécurité avec chaîne de hachage, suppression confirmée par saisie, export par e-mail | Oui | Non intégré |
+| Corrélation | Filtre par ID de trace | Liens des ID de trace vers Tempo, tableaux de bord et alertes |
+
+Les deux peuvent fonctionner ensemble : le stockage local pour les analyses directement sur le serveur (et les installations isolées du réseau), Loki pour la recherche centralisée,
+les alertes et la corrélation avec les métriques et les traces de plusieurs instances.
+
+## Audit {#audit}
+
+Chaque export, téléchargement, envoi par e-mail et suppression est consigné dans le [journal d'audit](./security-and-audit) avec l'utilisateur, le canal et les filtres
+(les filtres de texte sont nommés, leur contenu n'est pas répété) :
+
+| Action | Informations consignées |
+|---|---|
+| `logs.exported` | Entrées exportées en JSON Lines ou CSV. |
+| `logs.downloaded` | Fichiers complets d'une plage de jours téléchargés en ZIP. |
+| `logs.emailed` | Entrées ou fichiers envoyés par e-mail : destinataire, taille, filtres ; un e-mail refusé avec la raison. |
+| `logs.deleted` | Fichiers du journal de l'application supprimés : période, fichiers, entrées. |
+| `logs.security-deleted` | Fichiers du journal de sécurité supprimés : période, fichiers, entrées et hachage de la dernière entrée supprimée. |
+
+Les suppressions notifient également les administrateurs, comme les autres modifications administratives. L'HTTP API se trouve sous `/api/v1/admin/logs` (recherche, `newer`,
+`status`, `folder-check`, `export`, `files`, `email`, `delete`, `security/verify`) : consultez la [référence de l'API](../http-api/reference/logs).
+
+## Pages connexes {#related-pages}
+
+- [Observabilité](./observability) : les paramètres du stockage des journaux et l'export vers les backends OpenTelemetry.
+- [Sécurité et audit](./security-and-audit) : le journal d'audit dans la base de données.
+- [Diagnostics](./diagnostics) et le [paquet de diagnostics](./monitoring#the-diagnostics-package) pour l'assistance.
+- [Le répertoire de données](./data-directory).

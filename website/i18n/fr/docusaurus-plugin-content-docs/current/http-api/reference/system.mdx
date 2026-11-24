@@ -1,0 +1,54 @@
+---
+title: Système
+description: Le point de terminaison Système de l'HTTP API de ContextIndex, la sonde de vitalité /api/v1/health, avec sa réponse et un exemple curl.
+toc_max_heading_level: 2
+---
+
+La sonde de vitalité. `GET /api/v1/health` est le seul point de terminaison de l'API sans identifiants et sans limite de débit : utilisez-le pour
+les répartiteurs de charge, les contrôles d'état des conteneurs et les outils de surveillance de la disponibilité. Il répond `ok` avec la version tant que le serveur traite les requêtes ;
+il ne vérifie pas la base de données. Le contrôle d'état qui vérifie également la base de données de gestion est `/health`, voir
+[Le point de terminaison de contrôle d'état](../../administration/diagnostics#the-health-endpoint).
+
+Comment lire cette page et les exemples `curl` : [Référence de l'API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Point de terminaison | Résumé | Accès |
+|---|---|---|
+| [`GET /api/v1/health`](#get-health) | Sonde de vitalité. | Public |
+
+## `GET /api/v1/health` {#get-health}
+
+Sonde de vitalité.
+
+| | |
+|---|---|
+| Accès | Public : aucun identifiant requis. |
+| Authentification | Aucune |
+| Limite de débit | Aucune |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`HealthResponse`](#schema-healthresponse) |
+
+**Exemple**
+
+```bash
+curl "http://127.0.0.1:5184/api/v1/health"
+```
+
+## Schémas {#schemas}
+
+Les objets JSON des requêtes et des réponses de cette page. Les noms des propriétés sont en `camelCase` ; les propriétés dont la valeur est `null` sont omises des réponses.
+
+### `HealthResponse` {#schema-healthresponse}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `status` | chaîne | oui |  |
+| `product` | chaîne | oui |  |
+| `version` | chaîne | oui |  |
+
+{/* END GENERATED API REFERENCE */}

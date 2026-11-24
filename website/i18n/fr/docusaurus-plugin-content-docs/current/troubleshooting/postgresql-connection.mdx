@@ -1,0 +1,319 @@
+---
+title: "Échec des vérifications de connexion à PostgreSQL"
+description: "Chaque vérification d'un test de connexion à PostgreSQL, chaque message affiché, sa cause et sa solution : connectivité, authentification, version, TLS, CREATEDB, pgvector, rôle d'exécution, bases de données de projet et test de provisionnement."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Avant d'utiliser un serveur PostgreSQL, ContextIndex le teste. Les mêmes onze vérifications sont effectuées dans la
+[configuration au premier démarrage](../getting-started/first-run-setup#what-test-connection-checks), sous **Administration → Connexions aux bases
+de données** (<span class="ci-ui">Tester la connexion</span>, <span class="ci-ui">Retester la connexion enregistrée</span>,
+<span class="ci-ui">Enregistrer les modifications</span>) et en arrière-plan toutes les 60 minutes. Cette page répertorie tous les messages affichés,
+leur signification et les solutions correspondantes. pgvector dispose de sa propre page : [pgvector n'est pas disponible](./pgvector-not-available).
+
+## Comment lire le résultat {#how-to-read-the-result}
+
+<Screenshot
+  name="troubleshooting/checks-ready"
+  alt="Un test de connexion réussi avec un superutilisateur comme utilisateur de provisionnement et un rôle d'exécution distinct"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'tls'},
+    {n: 3, region: 'createdb'},
+    {n: 4, region: 'runtime'},
+    {n: 5, region: 'probe'},
+  ]}
+/>
+
+1. **Le résumé.** <span class="ci-ui">Prêt à provisionner des bases de données de projet (testé en … ms).</span> lorsque toutes les vérifications requises
+   ont réussi, sinon <span class="ci-ui">Les nouvelles bases de données de projet ne peuvent pas encore être provisionnées avec ces paramètres. Vérifiez les éléments
+   ci-dessous.</span>
+2. **Une ligne par vérification**, avec son statut et son message. Ici, TLS : le serveur ne proposait pas TLS, ce qui est signalé sans être obligatoire.
+3. Une vérification réussie avec une remarque : l'utilisateur de provisionnement est un superutilisateur. Cela fonctionne, mais un rôle disposant uniquement de CREATEDB est plus sûr.
+4. Le rôle d'exécution s'est connecté et ne dispose d'aucun privilège de création de base de données.
+5. Une vérification qui n'a pas été exécutée : le test de provisionnement ne s'exécute que lorsque vous l'autorisez.
+
+Chaque vérification présente l'un des quatre statuts suivants :
+
+| Statut | Signification |
+|---|---|
+| <span class="ci-ui">Vérifié</span> | L'exigence est satisfaite. Le message peut néanmoins contenir une recommandation. |
+| <span class="ci-ui">Non autorisé</span> | Le serveur a répondu, mais il manque un privilège au rôle. |
+| <span class="ci-ui">Échec</span> | La vérification a échoué (aucune connexion, mot de passe incorrect, ancienne version, extension manquante). |
+| <span class="ci-ui">Inconnu – non testé</span> | La vérification n'a pas pu être exécutée (une étape précédente a échoué) ou n'a pas été demandée. |
+
+### Quelles vérifications doivent réussir {#which-checks-must-pass}
+
+| # | Vérification | Requise pour « Prêt » |
+|---|---|---|
+| 1 | <span class="ci-ui">Connectivité du serveur</span> | oui (découle de l'authentification) |
+| 2 | <span class="ci-ui">Authentification</span> | **Vérifié** |
+| 3 | <span class="ci-ui">Version de PostgreSQL</span> | **Vérifié** |
+| 4 | <span class="ci-ui">TLS</span> | non |
+| 5 | <span class="ci-ui">Privilège de création de base de données</span> | **Vérifié** |
+| 6 | <span class="ci-ui">pgvector disponible</span> | **Vérifié** |
+| 7 | <span class="ci-ui">pgvector dans les nouvelles bases de données</span> | **Vérifié** |
+| 8 | <span class="ci-ui">Privilèges de schéma et de migration</span> | dépend de CREATEDB |
+| 9 | <span class="ci-ui">Rôle d'exécution</span> | ne doit pas être en **Échec** |
+| 10 | <span class="ci-ui">Bases de données de projet existantes</span> | non |
+| 11 | <span class="ci-ui">Test de provisionnement</span> | non |
+
+Dans la configuration au premier démarrage, <span class="ci-ui">Tester et utiliser PostgreSQL</span> n'est accepté que lorsque le résumé indique « Prêt ». Sous
+Connexions aux bases de données, <span class="ci-ui">Enregistrer les modifications</span> refuse uniquement un utilisateur de provisionnement sans CREATEDB ; un serveur inaccessible
+peut être enregistré (et est signalé).
+
+## Corrigez les problèmes dans cet ordre {#fix-in-this-order}
+
+Les vérifications dépendent les unes des autres : sans connexion, rien d'autre ne peut être testé et toutes les vérifications suivantes indiquent alors
+<span class="ci-msg">Non testé (aucune connexion).</span> Corrigez la première vérification en échec, relancez le test, puis continuez :
+
+1. Connectivité : hôte, port, pare-feu, `listen_addresses`.
+2. Authentification : utilisateur, mot de passe, `pg_hba.conf`.
+3. TLS : mode TLS et certificat.
+4. Version : PostgreSQL 13 ou version ultérieure.
+5. CREATEDB pour l'utilisateur de provisionnement.
+6. pgvector : installé et présent dans `template1`.
+7. Rôle d'exécution.
+
+## 1. Connectivité du serveur {#1-server-connectivity}
+
+Le test se connecte à la **base de données de maintenance** (`postgres` par défaut) en tant qu'utilisateur de provisionnement, avec le délai de connexion du
+formulaire (15 s par défaut).
+
+<Screenshot
+  name="troubleshooting/checks-refused"
+  alt="Connexion refusée : aucun serveur n'écoute sur le port ; aucune autre vérification n'est effectuée"
+  marks={[
+    {n: 1, region: 'connectivity'},
+    {n: 2, region: 'authentication'},
+  ]}
+/>
+
+1. La raison pour laquelle aucune connexion n'a été possible.
+2. Tout ce qui nécessite une connexion présente le statut <span class="ci-ui">Inconnu – non testé</span>.
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">Le serveur … a accepté la connexion.</span> | Vérifié. | – |
+| <span class="ci-msg">Le serveur … est accessible.</span> | Vérifié : le serveur a répondu, mais la connexion a échoué (voir [Authentification](#2-authentication)). | – |
+| <span class="ci-msg">La connexion à …:… a été refusée : aucun serveur PostgreSQL n'écoute sur ce port.</span> | Rien n'écoute sur cet hôte et ce port : PostgreSQL est arrêté, écoute sur un autre port ou uniquement sur `localhost`. | Démarrez PostgreSQL ; vérifiez le port (`SHOW port;`) ; pour un serveur distant, définissez `listen_addresses = '*'` (ou l'adresse du serveur) dans `postgresql.conf` et redémarrez PostgreSQL. |
+| <span class="ci-msg">Le nom d'hôte '…' n'a pas pu être résolu.</span> | Le DNS ne connaît pas ce nom. | Corrigez le nom ou utilisez l'adresse IP. Dans Docker Compose, le nom d'hôte est le nom du service (`postgres`). |
+| <span class="ci-msg">La connexion à …:… a expiré. Vérifiez le pare-feu et la route réseau.</span> | Le système d'exploitation a abandonné : des paquets sont perdus en chemin. | Ouvrez le port dans les pare-feu entre ContextIndex et le serveur (y compris les groupes de sécurité du cloud) ; vérifiez le VPN et le routage. |
+| <span class="ci-msg">…:… n'a pas répondu dans un délai de … secondes. Vérifiez le nom d'hôte, le port et le pare-feu.</span> | Aucune réponse dans le délai de connexion. | Comme ci-dessus. Augmentez <span class="ci-ui">Délai de connexion</span> (jusqu'à 300 s) uniquement pour les liaisons lentes. |
+| <span class="ci-msg">…:… n'a pas répondu dans un délai de … secondes. Vérifiez le nom d'hôte, le port, le pare-feu et que PostgreSQL écoute sur cette adresse.</span> | Même situation, détectée par la limite de temps propre à ContextIndex (délai de connexion + 2 s). | Comme ci-dessus. |
+| <span class="ci-msg">Impossible de se connecter à …:…. Vérifiez le nom d'hôte, le port, le pare-feu et que PostgreSQL écoute sur cette adresse.</span> | Une autre erreur réseau, par exemple une défaillance temporaire du DNS. | Relancez le test ; vérifiez le réseau. Le journal du serveur ContextIndex contient les détails. Les rapports enregistrés par des versions antérieures affichent <span class="ci-msg">Impossible de se connecter à …:… : ….</span> avec le nom d'un type d'erreur. |
+
+Testez depuis la machine ContextIndex :
+
+```bash
+pg_isready -h db.example.org -p 5432          # "accepting connections"
+psql "host=db.example.org port=5432 dbname=postgres user=contextindex" -c "select version();"
+```
+
+## 2. Authentification {#2-authentication}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">Connecté en tant que '…'.</span> | Vérifié. | – |
+| <span class="ci-msg">Échec de l'authentification pour '…' : vérifiez le nom d'utilisateur et le mot de passe (ainsi que pg_hba.conf pour cette adresse client).</span> | Mot de passe incorrect (SQLSTATE `28P01`), rôle inexistant ou absence de ligne dans `pg_hba.conf` pour cette adresse client, cette base de données ou cet utilisateur (`28000`). | Vérifiez le mot de passe (`ALTER ROLE contextindex PASSWORD '…';`) ; vérifiez que le rôle existe et dispose de `LOGIN` ; ajoutez une ligne dans `pg_hba.conf` pour la machine ContextIndex et **toutes** les bases de données (chaque projet possède la sienne), puis exécutez `SELECT pg_reload_conf();`. |
+| <span class="ci-msg">La base de données de maintenance '…' n'existe pas sur ….</span> | Le champ <span class="ci-ui">Base de données de maintenance</span> désigne une base de données inexistante. | Utilisez `postgres` (elle existe sur chaque serveur) ou une base de données existante à laquelle le rôle peut se connecter. |
+| <span class="ci-msg">Le serveur a rejeté la connexion : …</span> | Une autre erreur du serveur, avec son propre texte, par exemple un rôle sans `LOGIN` ou une base de données sans privilège `CONNECT`. | Lisez le texte du serveur ; corrigez le rôle (`ALTER ROLE … LOGIN;`) ou le privilège (`GRANT CONNECT ON DATABASE postgres TO …;`). |
+| <span class="ci-msg">Le serveur …:… n'accepte plus de connexion : la limite de connexions du serveur (max_connections) ou de ce rôle (CONNECTION LIMIT) est atteinte. Fermez les connexions inactives ou augmentez la limite, puis testez à nouveau.</span> | Le serveur a répondu `too many clients` (SQLSTATE `53300`) : il a atteint `max_connections`, ou le rôle a atteint sa propre `CONNECTION LIMIT`. La vérification de connexion **échoue**, même si le serveur est accessible. | Voir [trop de connexions](#too-many-connections). |
+| <span class="ci-msg">Le serveur …:… n'accepte pas de connexions pour le moment (il démarre, s'arrête ou est en récupération). Testez à nouveau dans un instant.</span> | Le serveur a répondu, mais il démarre, s'arrête ou est en récupération (SQLSTATE `57P03`). La vérification de connexion échoue. | Attendez que le serveur soit opérationnel (`pg_isready` indique *accepting connections*), puis relancez le test. S'il reste en récupération, consultez son journal. |
+| <span class="ci-msg">Non testé (le serveur n'a pas pu être atteint).</span> | Le serveur **n'a pas été atteint** : aucune connexion ou échec de la négociation TLS. (Un serveur saturé ou en cours de démarrage est atteint et produit l'un des deux messages ci-dessus.) | Corrigez d'abord la [connectivité](#1-server-connectivity) ou [TLS](#3-tls). |
+
+<Screenshot
+  name="troubleshooting/checks-auth-failed"
+  alt="Échec de l'authentification pour un rôle inexistant ; le serveur lui-même est accessible"
+  marks={[
+    {n: 1, region: 'connectivity'},
+    {n: 2, region: 'authentication'},
+  ]}
+/>
+
+1. Le serveur a répondu : <span class="ci-msg">Le serveur … est accessible.</span>
+2. La connexion a été rejetée, ici pour un rôle qui n'existe pas sur le serveur.
+
+:::note[Le champ du mot de passe est à nouveau vide]
+
+Les mots de passe ne sont jamais renvoyés au navigateur. Dans la configuration au premier démarrage, saisissez à nouveau le mot de passe avant chaque test. Sous Connexions aux bases
+de données, un champ de mot de passe vide conserve le mot de passe enregistré : si celui-ci est incorrect, saisissez le nouveau avant de sélectionner
+<span class="ci-ui">Tester la connexion</span>.
+
+:::
+
+## 3. TLS {#3-tls}
+
+| Statut | Message | Signification et solution |
+|---|---|---|
+| Vérifié | <span class="ci-msg">Chiffré avec … (…) ; certificat et nom d'hôte validés.</span> | <span class="ci-ui">Exiger</span> avec validation complète : le meilleur état. |
+| Vérifié | <span class="ci-msg">Chiffré avec … (…) ; chaîne de certificats validée (nom d'hôte non vérifié).</span> | Validation <span class="ci-ui">Autorité de certification</span>. Utilisez la validation complète lorsque le certificat contient le bon nom d'hôte. |
+| Vérifié | <span class="ci-msg">Chiffré avec … (…) ; chiffré, mais le certificat du serveur n'est PAS validé.</span> | Validation <span class="ci-ui">Aucune (chiffrement uniquement)</span> : protège contre l'écoute, mais pas contre un serveur interposé. |
+| Vérifié | <span class="ci-msg">Chiffré avec … (…) ; chiffré, mais le certificat du serveur n'est PAS validé (mode TLS prefer).</span> | <span class="ci-ui">Préférer (TLS lorsqu'il est proposé)</span> et le serveur a proposé TLS. Choisissez Exiger pour un serveur sur un réseau. |
+| Inconnu | <span class="ci-msg">TLS est désactivé pour ce profil : les identifiants et les données transitent sans chiffrement.</span> | <span class="ci-ui">Désactiver (non chiffré)</span>. Acceptable uniquement sur la même machine ou au sein d'un réseau Docker. |
+| Échec | <span class="ci-msg">Le serveur n'a pas négocié TLS : la connexion n'est pas chiffrée. Activez ssl sur le serveur ou utilisez le mode TLS require.</span> | Préférer, et le serveur ne dispose pas de TLS. Non bloquant. Activez `ssl = on` avec un certificat dans `postgresql.conf`. |
+| Échec | <span class="ci-msg">TLS n'a pas pu être négocié avec …:… : … Choisissez un autre mode TLS ou activez SSL sur le serveur.</span> | Exiger, mais le serveur ne propose pas TLS (par exemple *SSL connection requested. No SSL enabled connection from this host is configured.*), ou la négociation a échoué. Activez TLS sur le serveur ou choisissez Préférer ou Désactiver pour un serveur local. |
+| Échec | <span class="ci-msg">La négociation TLS avec …:… a échoué : le certificat du serveur n'a pas pu être validé (…). Sélectionnez le certificat racine émetteur, utilisez un nom d'hôte correspondant au certificat ou assouplissez la validation.</span> | Le certificat n'est pas de confiance, a expiré ou a été émis pour un autre nom. Placez le certificat racine de votre autorité de certification dans `<data>/certificates` et sélectionnez-le comme <span class="ci-ui">Certificat racine</span> ; connectez-vous avec le nom figurant dans le certificat ; ne choisissez une validation moins stricte qu'en dernier recours. |
+
+TLS ne bloque jamais l'état « Prêt ». Toutefois, en cas d'échec de la négociation TLS en mode Exiger, rien d'autre ne peut être testé.
+
+## 4. Version de PostgreSQL {#4-postgresql-version}
+
+| Statut | Message | Solution |
+|---|---|---|
+| Vérifié | <span class="ci-msg">PostgreSQL ….</span> (le texte de version du serveur) | – |
+| Échec | <span class="ci-msg">PostgreSQL … n'est pas pris en charge ; la version 13 ou ultérieure est requise.</span> | Mettez PostgreSQL à niveau ou utilisez un autre serveur. Les autres vérifications sont tout de même exécutées pour que vous puissiez voir tout ce qui manque. |
+
+## 5. Privilège de création de base de données {#5-database-creation-privilege}
+
+Chaque projet possède sa propre base de données, créée par l'utilisateur de provisionnement. Cet utilisateur a besoin de `CREATEDB`.
+
+| Statut | Message | Solution |
+|---|---|---|
+| Vérifié | <span class="ci-msg">'…' dispose du privilège CREATEDB.</span> | – |
+| Vérifié | <span class="ci-msg">'…' est un superutilisateur (un rôle disposant uniquement de CREATEDB suffit et est plus sûr).</span> | Cela fonctionne. Pour un serveur utilisé également par d'autres applications, créez un rôle disposant uniquement de CREATEDB (`CREATE ROLE contextindex LOGIN CREATEDB PASSWORD '…';`) et utilisez-le à la place. Les volumes Docker créés avec d'anciens fichiers Compose sont dans cet état : voir [le transfert de rôle](../installation/upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role). |
+| Non autorisé | <span class="ci-msg">'…' ne peut pas créer de bases de données. Accordez-lui ce privilège avec : ALTER ROLE "…" CREATEDB;</span> | Exécutez l'instruction en tant que superutilisateur, puis relancez le test. |
+
+Deux autres messages apparaissent lorsque CREATEDB est absent :
+
+- Au-dessus des vérifications : <span class="ci-msg">PostgreSQL ne peut pas encore servir aux nouveaux projets : chaque projet peut avoir sa propre base, l'utilisateur de
+  provisionnement a donc besoin de CREATEDB. Accordez ce droit (voir la vérification CREATEDB) et testez à nouveau.</span>
+- Lors de l'enregistrement sous Connexions aux bases de données : <span class="ci-msg">La connexion PostgreSQL n'a pas été enregistrée. '…' ne peut pas créer de bases de données.
+  Chaque projet peut avoir sa propre base de données PostgreSQL, ce rôle a donc besoin de CREATEDB. Accordez-lui ce privilège avec : ALTER ROLE "…" CREATEDB;</span> (Si des
+  projets utilisent déjà la connexion, la modification est tout de même enregistrée et la connexion reste signalée comme incapable de créer des bases de données.)
+
+**Privilèges de schéma et de migration** dépend de cette vérification : <span class="ci-msg">Les bases de données de projet appartiennent à ce rôle ; il peut donc créer
+et migrer leur schéma.</span> ou <span class="ci-msg">Sans CREATEDB, ce rôle ne peut pas posséder les bases de données de projet ni leur
+schéma.</span> La solution est la même.
+
+## 6. pgvector {#6-pgvector}
+
+<span class="ci-ui">pgvector disponible</span> et <span class="ci-ui">pgvector dans les nouvelles bases de données</span> : tous les messages et les instructions d'installation de
+pgvector sur chaque plateforme figurent sur la page [pgvector n'est pas disponible](./pgvector-not-available). En bref :
+
+| Message | Solution |
+|---|---|
+| <span class="ci-msg">L'extension pgvector n'est pas installée sur le serveur. Installez le paquet pgvector correspondant à cette version de PostgreSQL.</span> | [Installez pgvector](./pgvector-not-available#install-pgvector) sur le serveur de base de données. |
+| <span class="ci-msg">pgvector n'est pas une extension de confiance sur ce serveur : seul un superutilisateur peut l'activer. Installez-la dans template1 (les nouvelles bases de données en héritent) ou marquez-la comme de confiance.</span> | En tant que superutilisateur : `\c template1` et `CREATE EXTENSION IF NOT EXISTS vector;` |
+| <span class="ci-msg">pgvector est de confiance, mais ce rôle ne peut pas créer (ni posséder) de bases de données.</span> | Accordez CREATEDB ([ci-dessus](#5-database-creation-privilege)). |
+
+## 7. Rôle d'exécution {#7-runtime-role}
+
+Le rôle d'exécution est le second utilisateur facultatif d'une connexion enregistrée : <span class="ci-ui">Un rôle restreint sans CREATEDB pour toutes les lectures
+et écritures ; vide = l'utilisateur de provisionnement.</span> La vérification se connecte avec ce rôle à la base de données de maintenance et lit ses privilèges. La
+configuration au premier démarrage ne comporte pas de rôle d'exécution.
+
+| Statut | Message | Solution |
+|---|---|---|
+| Inconnu | <span class="ci-msg">Aucun rôle d'exécution distinct n'est configuré : le rôle de provisionnement lit et écrit également dans les bases de données de projet.</span> | Cela convient. Un rôle d'exécution est recommandé pour un serveur d'équipe. |
+| Vérifié | <span class="ci-msg">'…' s'est connecté et ne dispose d'aucun privilège de création de base de données (moindre privilège).</span> | – |
+| Vérifié | <span class="ci-msg">'…' s'est connecté, mais il peut créer des bases de données ; un rôle d'exécution ne devrait disposer ni de CREATEDB ni du statut de superutilisateur.</span> | Cela fonctionne, mais annule l'intérêt de ce rôle : `ALTER ROLE … NOCREATEDB NOSUPERUSER;` |
+| Échec | <span class="ci-msg">Échec de l'authentification pour '…' : vérifiez le nom d'utilisateur et le mot de passe (ainsi que pg_hba.conf pour cette adresse client).</span> (ou un autre message de connexion) | Le mot de passe d'exécution est incorrect, le rôle n'existe pas ou ne dispose pas de `LOGIN`, ou `pg_hba.conf` ne l'autorise pas. Un rôle d'exécution en Échec bloque l'état « Prêt ». |
+| Échec | <span class="ci-msg">Le serveur …:… n'accepte plus de connexion : la limite de connexions du serveur (max_connections) ou de ce rôle (CONNECTION LIMIT) est atteinte. Fermez les connexions inactives ou augmentez la limite, puis testez à nouveau.</span> | Le serveur n'a plus de connexions disponibles, ou le rôle d'exécution a atteint sa `CONNECTION LIMIT` : voir [trop de connexions](#too-many-connections). Les rapports enregistrés par des versions antérieures affichent <span class="ci-msg">Le serveur … a refusé de nouvelles connexions (…). Réessayez plus tard.</span> avec le texte anglais du serveur. |
+
+Messages des champs : <span class="ci-msg">Le rôle d'exécution doit être différent du rôle de provisionnement (ou rester vide).</span> et
+<span class="ci-msg">Saisissez un nom de rôle PostgreSQL valide.</span>
+
+:::warning[Renommer l'utilisateur d'exécution efface son mot de passe]
+
+Lorsque vous modifiez le nom dans <span class="ci-ui">Utilisateur d'exécution (recommandé)</span> sans saisir de nouveau
+<span class="ci-ui">Mot de passe d'exécution</span>, le mot de passe d'exécution enregistré est supprimé et le test suivant échoue avec « Échec de
+l'authentification ». Saisissez le mot de passe en même temps que le nouveau nom.
+
+:::
+
+## 8. Bases de données de projet existantes {#8-existing-project-databases}
+
+Ouvre et lit chaque base de données de projet active de la connexion, en tant que rôle d'exécution (ou rôle de provisionnement).
+
+| Statut | Message | Solution |
+|---|---|---|
+| Inconnu | <span class="ci-msg">Aucune base de données de projet n'utilise encore ce connecteur.</span> | Aucun projet n'utilise encore PostgreSQL. |
+| Vérifié | <span class="ci-msg">Les … bases de données de projet sont toutes accessibles.</span> | – |
+| Échec | <span class="ci-msg">… base(s) de données de projet sur … ne sont pas accessibles : ….</span> (avec leurs noms) | Une base de données a été supprimée ou renommée sur le serveur, son privilège `CONNECT` pour le rôle d'exécution a été retiré, ou `pg_hba.conf` ne l'autorise pas. Vérifiez les bases de données indiquées ; restaurez-les à partir d'une sauvegarde ou déplacez les projets vers une autre base de données. |
+
+Cette vérification ne s'exécute que pour <span class="ci-ui">Tester la connexion</span> et <span class="ci-ui">Retester la connexion enregistrée</span>. Le
+résultat enregistré lors d'un enregistrement, de la configuration au premier démarrage ou de la vérification automatique indique toujours <span class="ci-msg">Aucune base de données de projet n'utilise
+encore ce connecteur.</span>, même lorsque des projets utilisent le serveur : sélectionnez <span class="ci-ui">Retester la connexion enregistrée</span> pour les vérifier.
+
+## 9. Test de provisionnement {#9-provisioning-test}
+
+Ne s'exécute que lorsque vous cochez <span class="ci-ui">Autoriser un test de provisionnement</span> et confirmez <span class="ci-ui">Le test crée une base de données
+temporaire sur le serveur, puis la supprime. Continuer ?</span> Il crée une base de données dont le nom est composé de `ci_probe_` suivi de dix caractères aléatoires,
+active pgvector, crée une table, accorde l'accès au rôle d'exécution, écrit et lit une ligne avec ce rôle, puis supprime la base de données.
+
+| Statut | Message | Solution |
+|---|---|---|
+| Inconnu | <span class="ci-msg">Non exécuté. Autorisez le test de provisionnement pour créer et supprimer une base de données temporaire.</span> | Non demandé (toujours le cas dans la configuration au premier démarrage, lors de l'enregistrement et dans la vérification automatique). |
+| Inconnu | <span class="ci-msg">Non exécuté (ce rôle ne peut pas créer de bases de données).</span> | CREATEDB est absent ou le serveur était inaccessible. Corrigez d'abord ces problèmes. |
+| Vérifié | <span class="ci-msg">Une base de données temporaire a été créée, pgvector activé, une table créée et utilisée, puis la base de données supprimée.</span> (avec un rôle d'exécution : <span class="ci-msg">… une table créée et utilisée par le rôle d'exécution, …</span>) | Tout ce dont un nouveau projet a besoin fonctionne. |
+| Échec | <span class="ci-msg">Le provisionnement a échoué : …</span> | Le message du serveur indique le problème, par exemple `permission denied to create extension "vector"` (pgvector absent de `template1`), un droit manquant pour le rôle d'exécution, un quota ou un disque plein. |
+
+Si la suppression échoue (par exemple parce que la connexion a été interrompue), une base de données `ci_probe_…` peut subsister ; seul le journal du serveur ContextIndex
+le mentionne (`Could not remove the temporary database …`). Supprimez-la manuellement : `DROP DATABASE "ci_probe_…";`.
+
+## Trop de connexions {#too-many-connections}
+
+PostgreSQL accepte `max_connections` connexions (100 par défaut, dont 3 réservées aux superutilisateurs). Chaque processus ContextIndex conserve ses propres
+pools : jusqu'à 84 connexions pour les bases de données de projet avec les valeurs par défaut, auxquelles s'ajoutent celles de la base de données de gestion (jusqu'à 100 par défaut avec Npgsql).
+Lorsque le serveur est saturé, les nouvelles connexions échouent avec `sorry, too many clients already` (SQLSTATE `53300`) ; un rôle ayant sa propre
+`CONNECTION LIMIT` reçoit la même erreur lorsqu'il atteint cette limite. Les vérifications de connexion indiquent alors, lors du provisionnement et de la
+connexion du rôle d'exécution : <span class="ci-msg">Le serveur … est accessible.</span> et <span class="ci-msg">Le serveur … n'accepte plus de connexion : la limite de connexions du serveur (max_connections) ou de ce rôle (CONNECTION LIMIT) est atteinte. Fermez les connexions inactives ou augmentez la limite, puis testez à nouveau.</span> La vérification de connexion échoue : la connexion n'est donc pas *Prête* tant que des connexions ne sont pas à nouveau disponibles. Identifiez qui les occupe :
+
+```sql
+SELECT usename, datname, state, count(*) FROM pg_stat_activity GROUP BY 1, 2, 3 ORDER BY 4 DESC;
+SELECT rolname, rolconnlimit FROM pg_roles WHERE rolconnlimit <> -1;    -- roles with their own limit
+```
+
+La section *Connexions* de Connexions aux bases de données calcule le cas le plus défavorable pour le nombre de processus ContextIndex que vous saisissez et affiche l'avertissement
+<span class="ci-ui">Le serveur peut manquer de connexions</span>, avec les solutions suivantes : réduisez `Maximum Pool Size` dans la chaîne de connexion de la base de données de gestion,
+réduisez `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` ou `PostgresMaxOpenDatabases`, augmentez
+`max_connections` (ou utilisez PgBouncer), ou réduisez le nombre de processus. Consultez [le budget de connexions](../installation/postgresql#the-connection-budget).
+
+## La vérification automatique et sa notification {#the-automatic-check-and-its-notification}
+
+La connexion enregistrée est vérifiée 30 s après le démarrage, puis toutes les 60 minutes (`ContextIndex:Storage:ConnectorCheckIntervalMinutes` ;
+`0` désactive cette vérification, le minimum est de 5). La page affiche <span class="ci-ui">Dernière vérification … (…) : ….</span> Lorsqu'une vérification échoue, les administrateurs
+reçoivent la notification <span class="ci-ui">Échec de la vérification de la connexion PostgreSQL (…)</span> avec les messages d'échec, dans la langue du destinataire
+(les versions précédentes indiquaient seulement que le test *n'a pas vérifié toutes les exigences*), ainsi que
+*Aucune nouvelle base de projet PostgreSQL ne peut être créée tant que ce n'est pas corrigé (Administration → Connexions aux bases de données).* La notification est critique lorsque
+des projets utilisent le serveur et que la connexion a échoué. Elle se résout automatiquement lorsqu'une vérification ultérieure réussit.
+
+## Administration → Base de données : la base de données de gestion {#administration--database-the-management-database}
+
+Le test de la base de données de **gestion** sous Administration → Base de données est différent et plus court, avec un seul résultat, dans la langue
+de l'interface :
+
+| Message | Signification et solution |
+|---|---|
+| <span class="ci-msg">PostgreSQL … avec pgvector ….</span> | Prête. |
+| <span class="ci-msg">PostgreSQL … ; pgvector … est disponible et sera activé lors de l'initialisation de la base de données.</span> | Prête : le rôle peut activer pgvector. |
+| <span class="ci-msg">La base de données '…' n'existe pas encore et sera créée au démarrage de ContextIndex. …</span> | Prête : les migrations la créent. |
+| <span class="ci-msg">PostgreSQL … n'est pas pris en charge ; la version 13 ou ultérieure est requise.</span> | Mettez le serveur à niveau. |
+| <span class="ci-msg">PostgreSQL … est joignable, mais l'extension pgvector n'est pas installée sur le serveur.</span> | [Installez pgvector](./pgvector-not-available#install-pgvector). |
+| <span class="ci-msg">PostgreSQL … propose pgvector …, mais ce rôle n'a pas le droit de l'activer. Demandez à un administrateur de base de données d'exécuter : CREATE EXTENSION vector;</span> | En tant que superutilisateur, dans cette base de données (ou dans `template1` avant sa création) : `CREATE EXTENSION vector;` |
+| <span class="ci-msg">'…' ne peut pas créer de bases de données. Chaque projet peut avoir sa propre base PostgreSQL, ce rôle a donc besoin de CREATEDB. Accordez-le avec : ALTER ROLE "…" CREATEDB;</span> | Accordez CREATEDB ; l'enregistrement est refusé sans cet attribut. |
+| Les messages de connexion des vérifications ci-dessus, par exemple <span class="ci-msg">Échec de l'authentification pour '…' : vérifiez le nom d'utilisateur et le mot de passe (ainsi que pg_hba.conf pour cette adresse client).</span>, <span class="ci-msg">Le serveur … n'accepte plus de connexion : …</span> ou <span class="ci-msg">La connexion à … a été refusée : aucun serveur PostgreSQL n'écoute sur ce port.</span> | Les mêmes causes que dans [Authentification](#2-authentication) et [Connectivité du serveur](#1-server-connectivity). Les versions précédentes affichaient ici l'erreur brute en anglais du pilote de base de données. |
+| <span class="ci-msg">La chaîne de connexion n'est pas valide : …</span> | Une chaîne de connexion mal formée. | Corrigez-la (`Host=…;Port=5432;Database=…;Username=…;Password=…`). |
+
+## Vérifier sur le serveur {#verify-on-the-server}
+
+Exécutez ces requêtes en tant que superutilisateur ; chacune montre ce qu'une vérification voit :
+
+```sql
+SELECT version();                                                   -- PostgreSQL version
+SELECT rolname, rolcanlogin, rolcreatedb, rolsuper FROM pg_roles
+ WHERE rolname IN ('contextindex', 'contextindex_runtime');         -- LOGIN, CREATEDB, superuser
+SHOW ssl;                                                           -- TLS on the server
+SELECT name, default_version FROM pg_available_extensions WHERE name = 'vector';   -- pgvector available
+SHOW max_connections;
+SELECT count(*) FROM pg_stat_activity WHERE backend_type = 'client backend';      -- connections in use
+SELECT * FROM pg_hba_file_rules;                                    -- the pg_hba.conf rules as the server reads them
+```
+
+## Pages connexes {#related-pages}
+
+- [PostgreSQL avec pgvector](../installation/postgresql) : préparer un serveur.
+- [pgvector n'est pas disponible](./pgvector-not-available)
+- [Configuration au premier démarrage](../getting-started/first-run-setup)
+- [Connexions aux bases de données](../administration/database-connections)

@@ -1,0 +1,145 @@
+---
+title: Mon utilisation
+description: Votre utilisation du chat IA (questions, jetons, vitesse, évaluations, appels d'outils) et vos appels d'outils MCP par clé d'API et client OAuth, sur une période donnée.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Mon utilisation** présente votre propre utilisation : vos questions au [Chat IA](./ai-chat) avec les jetons, les temps de réponse et les évaluations associés, ainsi que
+les appels d'outils MCP de vos clés d'API, clients OAuth et sessions. Les données des autres utilisateurs n'y apparaissent pas, et les administrateurs voient cette même page
+pour leur propre utilisation ; l'utilisation de tous les utilisateurs figure dans [Analyse du chat IA](./chat-analytics) et [Analyse MCP](./mcp-analytics).
+
+Ouvrez cette page dans la barre latérale sous **Supervision → Mon utilisation** (adresse `/account/usage`). Elle est visible par tout utilisateur connecté.
+
+:::info[Données enregistrées]
+
+Pour chaque réponse du chat, ContextIndex conserve un enregistrement d'utilisation : l'heure, le modèle, le nombre de jetons, les durées, les appels d'outils et votre
+évaluation. Le texte de la question et de la réponse n'en fait pas partie. Pour MCP, les statistiques des requêtes du point de terminaison HTTP sont utilisées
+(nombre, erreurs, durées, taille du texte renvoyé).
+
+:::
+
+## L'onglet Chat IA {#the-ai-chat-tab}
+
+<Screenshot
+  name="my-usage/page"
+  alt="Mon utilisation avec l'onglet Chat IA : export, période, onglets, chiffres clés et graphique des jetons"
+  marks={[
+    {n: 1, region: 'export'},
+    {n: 2, region: 'range'},
+    {n: 3, region: 'tabs'},
+    {n: 4, region: 'totals'},
+    {n: 5, region: 'charts'},
+  ]}
+/>
+
+1. <span class="ci-ui">Exporter en CSV</span> télécharge votre utilisation du chat sur la période sélectionnée dans le fichier `my-chat-usage.csv` (sans le texte des questions ni des réponses). Cette option apparaît
+   uniquement dans l'onglet Chat IA. <span class="ci-ui">Actualiser</span>, à côté, recharge les données.
+2. La [période](#time-range). Par défaut : <span class="ci-ui">30 jours</span>.
+3. Les onglets <span class="ci-ui">Chat IA</span> et <span class="ci-ui">MCP</span>.
+4. Les chiffres clés (voir le tableau ci-dessous). Au-dessus : <span class="ci-ui">Du … au …. Les données d'utilisation sont conservées … jours (rétention des données
+   d'utilisation).</span>
+5. <span class="ci-ui">Jetons dans le temps</span> : jetons du prompt et jetons de la réponse, empilés. En dessous, <span class="ci-ui">Par
+   modèle</span> (jetons et questions par modèle), <span class="ci-ui">Questions et erreurs dans le temps</span> et le tableau
+   <span class="ci-ui">Par modèle</span>.
+
+| Tuile | Contenu |
+|---|---|
+| <span class="ci-ui">Conversations</span> | Conversations comportant au moins une question sur la période. |
+| <span class="ci-ui">Questions</span> | Questions posées. |
+| <span class="ci-ui">Jetons</span> | Tous les jetons ; en dessous, <span class="ci-ui">… prompt · … réponse</span>. Le prompt contient votre question, la conversation jusqu'à présent et les passages trouvés par le chat. |
+| <span class="ci-ui">Vitesse</span> | Jetons de la réponse par seconde (<span class="ci-ui">jetons/s</span>). |
+| <span class="ci-ui">Temps de réponse</span> | Durée moyenne jusqu'à ce que la réponse soit complète ; en dessous, <span class="ci-ui">p95 … · premier jeton …</span>. |
+| <span class="ci-ui">Erreurs</span> | Réponses ayant échoué ; en dessous, <span class="ci-ui">… arrêtées</span> (réponses que vous avez arrêtées). |
+| <span class="ci-ui">Utile / pas utile</span> | Vos évaluations (<span class="ci-ui">Évaluations des réponses</span>). |
+| <span class="ci-ui">Appels d'outils</span> | Recherches et consultations effectuées par le chat dans les projets ; en dessous, <span class="ci-ui">… recherches web</span>. |
+
+Le tableau <span class="ci-ui">Par modèle</span> reprend ces chiffres pour chaque modèle (<span class="ci-ui">Modèle</span>,
+<span class="ci-ui">Conversations</span>, <span class="ci-ui">Questions</span>, <span class="ci-ui">Jetons du prompt</span>,
+<span class="ci-ui">Jetons de la réponse</span>, <span class="ci-ui">Vitesse</span>, <span class="ci-ui">Temps de réponse</span>,
+<span class="ci-ui">Erreurs</span>, <span class="ci-ui">Utile / pas utile</span>, <span class="ci-ui">Appels d'outils</span>), avec 10, 25
+ou 50 lignes par page.
+
+Sans question sur la période : <span class="ci-ui">Aucune utilisation du chat sur cette période</span> — <span class="ci-ui">Chaque réponse du chat IA
+est comptée ici (jetons, durée, évaluations), sans son texte.</span>
+
+## L'onglet MCP {#the-mcp-tab}
+
+<Screenshot
+  name="my-usage/mcp"
+  alt="L'onglet MCP : requêtes, taux d'erreur, P95 et jetons estimés, analyse des requêtes et tableau par clé d'API et client OAuth"
+  marks={[
+    {n: 1, region: 'totals'},
+    {n: 2, region: 'analytics'},
+    {n: 3, region: 'clients'},
+  ]}
+/>
+
+<span class="ci-ui">Appels d'outils MCP de vos clés d'API, clients OAuth et sessions (jetons estimés du texte renvoyé).</span>
+
+1. <span class="ci-ui">Requêtes</span>, <span class="ci-ui">Taux d'erreur</span>, <span class="ci-ui">P95</span> (la durée en dessous de laquelle sont restés 95 %
+   des appels) et <span class="ci-ui">Jetons (estimés)</span> : <span class="ci-ui">Texte renvoyé aux clients MCP,
+   environ 4 caractères par jeton</span>.
+2. L'analyse des requêtes de vos appels, regroupées par <span class="ci-ui">Point de terminaison / outil</span> : totaux, <span class="ci-ui">Requêtes
+   et erreurs</span>, <span class="ci-ui">Tendance de la latence</span>, <span class="ci-ui">Codes de statut</span>, les outils les plus lents et le
+   tableau des outils. Cette même vue est expliquée en détail dans [Analyse MCP](./mcp-analytics).
+3. <span class="ci-ui">Par clé d'API et client OAuth</span> : <span class="ci-ui">Clé ou client</span> (<span class="ci-ui">Clé d'API
+   …</span> avec le nom et le préfixe de la clé, <span class="ci-ui">Client OAuth …</span> ou <span class="ci-ui">Session
+   connectée</span>), <span class="ci-ui">Requêtes</span>, <span class="ci-ui">Taux d'erreur</span> et <span class="ci-ui">Jetons
+   (estimés)</span>.
+
+Les appels sont comptabilisés pour l'utilisateur qui possède la clé d'API ou qui a autorisé le client OAuth. Sans appel sur la période, les tableaux affichent
+<span class="ci-ui">Aucune donnée.</span>
+
+## Période {#time-range}
+
+<Screenshot
+  name="my-usage/range"
+  alt="Le sélecteur de période avec ses périodes prédéfinies et la période personnalisée ouverte : Du, Au, Appliquer"
+  marks={[
+    {n: 1, region: 'presets'},
+    {n: 2, region: 'from'},
+    {n: 3, region: 'until'},
+    {n: 4, region: 'apply'},
+  ]}
+/>
+
+1. Les périodes prédéfinies <span class="ci-ui">1 h</span>, <span class="ci-ui">24 h</span>, <span class="ci-ui">7 jours</span>,
+   <span class="ci-ui">30 jours</span>, <span class="ci-ui">90 jours</span>, <span class="ci-ui">1 an</span> et
+   <span class="ci-ui">Personnalisé</span>. Une période prédéfinie plus longue que l'historique conservé est désactivée (<span class="ci-ui">Plus long que la
+   conservation de … jours</span>).
+2. <span class="ci-ui">Du</span> : date et heure.
+3. <span class="ci-ui">Au</span> : date et heure ; une fin dans le futur est ramenée à l'instant présent.
+4. <span class="ci-ui">Appliquer</span> ou <span class="ci-ui">Annuler</span>. En dessous : <span class="ci-ui">Heures en …. Jusqu'à … jours en arrière
+   (durée de conservation de ces données).</span> Une période personnalisée apparaît ensuite sous forme de bouton avec son début et sa fin ; sélectionnez-le pour la modifier.
+
+La période est conservée dans l'adresse (`?range=7d`, ou `from` et `to` pour une période personnalisée), de sorte qu'un lien ouvre la même vue.
+
+| Message | Solution |
+|---|---|
+| <span class="ci-msg">Saisissez une date et une heure.</span> | Renseignez les deux champs. |
+| <span class="ci-msg">La fin doit être postérieure au début.</span> | Corrigez l'ordre. |
+| <span class="ci-msg">Le début ne peut pas être dans le futur.</span> | Choisissez un début antérieur. |
+| <span class="ci-msg">La période peut durer au plus … jours.</span> | Raccourcissez la période. |
+| <span class="ci-msg">Ces données sont conservées … jours : choisissez un début plus tardif.</span> | Choisissez un début compris dans la durée de rétention. |
+
+## Durée de conservation des données {#retention}
+
+| Données | Durée de conservation | Configuration dans |
+|---|---|---|
+| Utilisation du chat | 90 jours par défaut (<span class="ci-ui">Rétention des données d'utilisation (jours)</span>, 1–3,650) | [Paramètres](../administration/settings) |
+| Statistiques des requêtes MCP (quotidiennes) | 1,825 jours par défaut | [Paramètres de supervision](../administration/monitoring) |
+
+La page permet de sélectionner une période correspondant à la plus longue de ces deux durées ; les chiffres du chat antérieurs à la durée de rétention des données d'utilisation sont simplement vides.
+
+## Cas d'utilisation {#use-cases}
+
+- **Dans quelle mesure est-ce que j'utilise le chat ?** <span class="ci-ui">30 jours</span>, puis les tuiles *Questions* et *Jetons*.
+- **Lequel de mes agents est le plus actif ?** L'onglet MCP, tableau <span class="ci-ui">Par clé d'API et client OAuth</span>. Attribuez à chaque agent sa propre
+  clé d'API (voir [Accès API](./api-access)) pour les distinguer.
+- **Un modèle est-il plus rapide pour moi ?** Comparez *Vitesse* et *Temps de réponse* dans le tableau *Par modèle*.
+
+## Pages connexes {#related-pages}
+
+- [Chat IA](./ai-chat) et [Accès API](./api-access).
+- [Analyse du chat IA](./chat-analytics) et [Analyse MCP](./mcp-analytics) : les mêmes chiffres pour tous les utilisateurs (administrateurs).

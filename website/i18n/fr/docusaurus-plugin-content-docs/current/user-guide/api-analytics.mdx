@@ -1,0 +1,243 @@
+---
+title: Analyse de l'API
+description: "Toutes les requêtes vers l'API HTTP, le point de terminaison MCP et le serveur OAuth, sous forme agrégée : totaux, taux d'erreur, percentiles de latence, codes de statut et points de terminaison les plus lents, avec des filtres, le sélecteur de plage de temps commun et l'export CSV et JSON."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Analyse de l'API** montre comment l'API HTTP de cette installation est utilisée : combien de requêtes arrivent, combien échouent ou sont rejetées,
+à quelle vitesse elles reçoivent une réponse et quels points de terminaison, utilisateurs, clés d'API ou clients OAuth sont concernés. Seules des données agrégées sont conservées : aucune URL
+avec ses paramètres de requête, aucun corps de requête ou de réponse, aucun secret, jeton, adresse IP ou agent utilisateur.
+
+Ouvrez cette page dans la barre latérale sous **Supervision → Analyse de l'API** (adresse `/monitoring/api`). Seuls les administrateurs la voient.
+
+Cette page explique également deux éléments communs à d'autres pages de supervision : le [sélecteur de plage de temps](#the-time-range) et les
+[analyses des requêtes](#the-request-analytics) sous les filtres (également utilisées par [Analyse MCP](./mcp-analytics)).
+
+## La page {#the-page}
+
+<Screenshot
+  name="api-analytics/page"
+  alt="Analyse de l'API : les boutons d'export et d'actualisation, les filtres, la ligne de période et les chiffres clés de la dernière heure"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'period'},
+    {n: 4, region: 'totals'},
+  ]}
+/>
+
+1. <span class="ci-ui">Exporter en CSV</span>, <span class="ci-ui">Exporter en JSON</span> et <span class="ci-ui">Actualiser</span> (voir
+   [Export](#export)). La page ne s'actualise pas automatiquement : <span class="ci-ui">Actualiser</span> relit les chiffres.
+2. Les [filtres](#filters), avec la plage de temps en premier.
+3. La période et le canal affichés : <span class="ci-ui">… – … · API HTTP</span>.
+4. Les [chiffres clés](#key-figures), suivis des [graphiques](#charts) et du [tableau](#the-table).
+
+La page s'ouvre sur les dernières 24 heures de l'API HTTP, regroupées par point de terminaison. Les captures d'écran montrent la dernière heure (`?range=1h`), avec
+un point par minute.
+
+## Filtres {#filters}
+
+<Screenshot
+  name="api-analytics/filters"
+  alt="Les filtres d'Analyse de l'API : plage de temps, canal, regroupement, utilisateur, projet, clé d'API, méthode d'authentification, ID du client OAuth, point de terminaison et boutons"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'channel'},
+    {n: 3, region: 'group-by'},
+    {n: 4, region: 'user'},
+    {n: 5, region: 'project'},
+    {n: 6, region: 'api-key'},
+    {n: 7, region: 'auth-method'},
+    {n: 8, region: 'client'},
+    {n: 9, region: 'endpoint'},
+    {n: 10, region: 'buttons'},
+  ]}
+/>
+
+| # | Filtre | Valeurs | Effet |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Plage de temps</span> | Plages prédéfinies et <span class="ci-ui">Personnalisé</span> | Voir [La plage de temps](#the-time-range). Par défaut : <span class="ci-ui">24 h</span>. |
+| 2 | <span class="ci-ui">Canal</span> | <span class="ci-ui">API HTTP</span> (par défaut), <span class="ci-ui">Point de terminaison MCP (HTTP)</span>, <span class="ci-ui">Serveur OAuth</span> | Les requêtes concernées : l'API HTTP (`/api`), les requêtes HTTP vers le point de terminaison MCP (`/mcp` : authentification, limites de débit, erreurs de transport ; les appels d'outils eux-mêmes figurent sur [Analyse MCP](./mcp-analytics)) ou le serveur d'autorisation OAuth (`/connect`). |
+| 3 | <span class="ci-ui">Regrouper par</span> | <span class="ci-ui">Point de terminaison / outil</span> (par défaut), <span class="ci-ui">Code de statut</span>, <span class="ci-ui">Classe de statut</span>, <span class="ci-ui">Utilisateur</span>, <span class="ci-ui">Clé d'API</span>, <span class="ci-ui">Client OAuth</span>, <span class="ci-ui">Appelant</span>, <span class="ci-ui">Projet</span>, <span class="ci-ui">Méthode d'authentification</span>, <span class="ci-ui">Instance</span> | La dimension du [tableau](#the-table) et de *Les plus lents par*. *Classe de statut* correspond à `2xx`, `4xx`, `5xx`, etc. *Appelant* désigne l'appelant authentifié : le client OAuth, sinon la clé d'API, sinon l'utilisateur. *Instance* distingue les processus lorsque plusieurs écrivent dans la même base de données. |
+| 4 | <span class="ci-ui">Utilisateur</span> | <span class="ci-ui">Tous les utilisateurs</span> ou un utilisateur | Uniquement les requêtes de cet utilisateur. |
+| 5 | <span class="ci-ui">Projet</span> | <span class="ci-ui">Tous les projets</span> ou un ID de projet | Uniquement les requêtes dont la route ou les paramètres de requête désignent ce projet. |
+| 6 | <span class="ci-ui">Clé d'API</span> | <span class="ci-ui">Toutes les clés d'API</span> ou une clé | Uniquement les requêtes authentifiées avec cette clé (l'ID de la clé est enregistré, jamais son secret). |
+| 7 | <span class="ci-ui">Méthode d'authentification</span> | <span class="ci-ui">Toutes les méthodes</span>, <span class="ci-ui">Session du navigateur</span>, <span class="ci-ui">Clé d'API</span>, <span class="ci-ui">Jeton OAuth</span>, <span class="ci-ui">Autre</span> | La manière dont la requête a été authentifiée. |
+| 8 | <span class="ci-ui">ID du client OAuth</span> | Texte | Uniquement les requêtes avec un jeton d'accès de ce client OAuth (l'ID exact du client). |
+| 9 | <span class="ci-ui">Point de terminaison (modèle de route)</span> | Texte, par exemple `GET /api/v1/search` | Uniquement ce point de terminaison. Les analyses enregistrent le **modèle** de route avec la méthode (`GET /api/v1/projects/{projectId}`), et non l'URL ; les requêtes qui ne correspondent à aucune route sont indiquées par `(unmatched)`. |
+| 10 | <span class="ci-ui">Appliquer les filtres</span>, <span class="ci-ui">Effacer les filtres</span> | | Les listes et la plage de temps s'appliquent immédiatement ; les deux champs de texte s'appliquent avec <span class="ci-ui">Appliquer les filtres</span> ou Entrée. <span class="ci-ui">Effacer les filtres</span> rétablit les valeurs par défaut (24 h, API HTTP, par point de terminaison, aucun filtre). |
+
+Seule la plage de temps est conservée dans l'adresse ; les autres filtres retrouvent leurs valeurs par défaut lorsque vous rouvrez la page.
+
+## La plage de temps {#the-time-range}
+
+Toutes les pages de supervision dotées d'un filtre temporel utilisent le même sélecteur : [Moniteur système](./system-monitor), [Analyse MCP](./mcp-analytics),
+[Analyse du chat IA](./chat-analytics), [Qualité de la recherche](./search-quality), cette page et les [événements des
+modèles](./local-ai-models#model-events).
+
+<Screenshot
+  name="api-analytics/custom-range"
+  alt="Le sélecteur de plage de temps avec la plage personnalisée ouverte : les plages prédéfinies, Du, Au, Appliquer et Annuler, et l'indication du fuseau horaire et de la rétention"
+  marks={[
+    {n: 1, region: 'presets'},
+    {n: 2, region: 'from'},
+    {n: 3, region: 'until'},
+    {n: 4, region: 'apply'},
+    {n: 5, region: 'hint'},
+  ]}
+/>
+
+1. Les plages prédéfinies <span class="ci-ui">1 h</span>, <span class="ci-ui">24 h</span>, <span class="ci-ui">7 jours</span>,
+   <span class="ci-ui">30 jours</span>, <span class="ci-ui">90 jours</span>, <span class="ci-ui">1 an</span> et
+   <span class="ci-ui">Personnalisé</span> (<span class="ci-ui">Choisir un début et une fin (date et heure)</span>). Une page peut proposer moins de
+   plages prédéfinies ([Qualité de la recherche](./search-quality) commence à 24 h) ou ajouter <span class="ci-ui">Direct (5 min)</span> au début
+   ([Moniteur système](./system-monitor)). Une plage prédéfinie plus longue que la durée de conservation des données de la page est désactivée, avec l'infobulle
+   <span class="ci-ui">Plus long que la conservation de … jours</span>.
+2. <span class="ci-ui">Du</span> : date et heure du début. Lorsque l'éditeur s'ouvre, il contient la plage actuelle (une plage prédéfinie
+   devient une fenêtre de même durée se terminant maintenant).
+3. <span class="ci-ui">Au</span> : date et heure de la fin. Une fin située dans le futur est ramenée à l'instant présent.
+4. <span class="ci-ui">Appliquer</span> charge la plage ; <span class="ci-ui">Annuler</span> ferme les champs et conserve la plage précédente.
+5. <span class="ci-ui">Heures en …. Jusqu'à … jours en arrière (durée de conservation de ces données).</span> : le fuseau horaire des champs (celui du
+   serveur, comme toutes les heures affichées sur les pages) et jusqu'où remontent les données de cette page.
+
+Après <span class="ci-ui">Appliquer</span>, le sélecteur affiche la plage choisie sous forme de bouton (<span class="ci-ui">… – …</span>) ;
+cliquez dessus pour rouvrir les champs.
+
+La plage est conservée dans l'adresse : `?range=7d`, ou `?range=custom&from=2026-11-01T08:00:00Z&to=2026-11-08T08:00:00Z` (UTC). Une
+vue peut être ajoutée aux favoris ou partagée et elle est conservée après un rechargement. Une plage inconnue ou invalide dans l'adresse est remplacée par la valeur
+par défaut de la page.
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">Saisissez une date et une heure.</span> | Un champ est vide ou ne contient pas une date et une heure valides. | Remplissez les deux champs. |
+| <span class="ci-msg">La fin doit être postérieure au début.</span> | *Au* n'est pas postérieur à *Du*. | Corrigez l'un des deux. |
+| <span class="ci-msg">La période peut durer au plus … jours.</span> | La plage dépasse la durée de conservation des données. | Choisissez une plage plus courte. |
+| <span class="ci-msg">Ces données sont conservées … jours : choisissez un début plus tardif.</span> | *Du* précède les données les plus anciennes encore conservées. | Choisissez un début plus tardif ou conservez les données plus longtemps dans les [Paramètres de supervision](../administration/monitoring). |
+| <span class="ci-msg">Le début ne peut pas être dans le futur.</span> | *Du* est postérieur à l'instant présent. | Choisissez un début plus ancien. |
+
+### Résolution {#resolution}
+
+Plus la plage est longue, plus les points sont espacés, afin qu'une plage longue se charge aussi vite qu'une plage courte. Les analyses des requêtes de cette page et
+d'[Analyse MCP](./mcp-analytics) lisent un point par **minute** jusqu'à 6 heures, un par **heure** jusqu'à 60 jours et un par
+**jour** au-delà. Lorsque les données les plus fines d'une plage ne sont plus conservées ou contiennent un très grand nombre de lignes, la résolution immédiatement moins fine est utilisée. Chaque
+graphique indique sa résolution : <span class="ci-ui">Un point par minute.</span>, <span class="ci-ui">Un point par heure.</span> ou
+<span class="ci-ui">Un point par jour.</span> Le [Moniteur système](./system-monitor#time-range-and-history) dispose de ses propres paliers.
+
+La durée de conservation des données de requêtes par minute, par heure et par jour se règle dans les [Paramètres de supervision](../administration/monitoring)
+(valeurs par défaut : 7, 90 et 1825 jours). Le sélecteur de cette page remonte aussi loin que les données quotidiennes.
+
+## Les analyses des requêtes {#the-request-analytics}
+
+Les chiffres, les graphiques et le tableau sous les filtres sont identiques sur cette page et sur [Analyse MCP](./mcp-analytics), qui
+ajoute l'estimation des jetons.
+
+Le serveur compte les requêtes dès leur arrivée, avant l'authentification et la limitation de débit (les requêtes refusées sont donc également comptées), et
+les écrit dans la base de données toutes les 30 secondes ; la page demande les chiffres les plus récents lorsqu'elle les charge.
+
+### Chiffres clés {#key-figures}
+
+<Screenshot
+  name="api-analytics/totals"
+  alt="Les chiffres clés : requêtes, échecs, latence P50 et P95, taille moyenne des réponses, requêtes rejetées, délais dépassés et annulations, appelants distincts"
+  marks={[
+    {n: 1, region: 'requests'},
+    {n: 2, region: 'failures'},
+    {n: 3, region: 'latency'},
+    {n: 4, region: 'payload'},
+    {n: 5, region: 'rejected'},
+    {n: 6, region: 'timeouts'},
+    {n: 7, region: 'callers'},
+  ]}
+/>
+
+| # | Chiffre | Contenu |
+|---|---|---|
+| 1 | <span class="ci-ui">Requêtes</span> | Toutes les requêtes de la plage, avec <span class="ci-ui">… par seconde</span>. |
+| 2 | <span class="ci-ui">Échecs</span> | Les requêtes ayant échoué : statut 500 ou supérieur, ou requête que le serveur a marquée comme ayant échoué (pour MCP : un appel d'outil qui s'est terminé par une erreur). En dessous : <span class="ci-ui">Taux d'erreur …</span> (échecs ÷ requêtes). Un statut 400 ou 404 **n'est pas** un échec : le serveur a répondu correctement. |
+| 3 | <span class="ci-ui">Latence P50 / P95</span> | La médiane et le 95e percentile du temps de réponse ; en dessous : <span class="ci-ui">P99 … · max … · moy. …</span>. |
+| 4 | <span class="ci-ui">Taille moyenne des réponses</span> | La taille moyenne d'une réponse ; en dessous : <span class="ci-ui">requêtes … · réponses … au total</span>. |
+| 5 | <span class="ci-ui">Rejetées (429, 401/403)</span> | Les requêtes refusées par les limites de débit (429) ou par l'authentification et l'autorisation (401, 403) : <span class="ci-ui">… limitées en débit · … échecs d'authentification/autorisation</span>. |
+| 6 | <span class="ci-ui">Délais dépassés / annulations</span> | Les requêtes dont le délai a été dépassé (y compris les statuts 408 et 504) et celles que le client a abandonnées, avec <span class="ci-ui">Taux de dépassement de délai …</span>. |
+| 7 | <span class="ci-ui">Appelants distincts</span> | Le nombre de clients OAuth, de clés d'API ou d'utilisateurs différents à l'origine des requêtes. |
+
+Les percentiles sont estimés à partir d'histogrammes de latence (limites des intervalles : 1, 2, 5, 10, 20, 50, 100, 200, 300, 500, 750, 1000, 1500,
+2000, 3000, 5000, 10000, 30000 et 60000 ms). Ils sont suffisamment précis pour permettre les comparaisons et s'agrègent correctement entre les périodes, les instances
+et les groupes.
+
+Avertissements au-dessus des chiffres :
+
+| Avertissement | Cause |
+|---|---|
+| <span class="ci-msg">Le taux d'erreur de … dépasse le seuil configuré.</span> | Au moins le nombre minimal de requêtes (20 par défaut) et un taux d'erreur supérieur ou égal au seuil (10 % par défaut) des [Paramètres de supervision](../administration/monitoring). |
+| <span class="ci-msg">La latence P95 de … dépasse le seuil configuré.</span> | Le 95e percentile est supérieur ou égal au seuil de requête lente (3000 ms par défaut). |
+| <span class="ci-msg">Plus d'intervalles correspondent que ce qui peut être analysé ; réduisez la plage de temps ou les filtres pour obtenir des résultats complets.</span> | Un très grand nombre de combinaisons de points de terminaison, d'appelants et de projets dans la plage. Réduisez la plage ou affinez les filtres. |
+
+### Graphiques {#charts}
+
+<Screenshot
+  name="api-analytics/charts"
+  alt="Les requêtes et erreurs au fil du temps, la tendance de la latence, les codes de statut et les points de terminaison les plus lents"
+  marks={[
+    {n: 1, region: 'trend'},
+    {n: 2, region: 'latency'},
+    {n: 3, region: 'status'},
+    {n: 4, region: 'slowest'},
+  ]}
+/>
+
+1. <span class="ci-ui">Requêtes et erreurs</span> : requêtes, échecs et requêtes rejetées par point (voir
+   [Résolution](#resolution)).
+2. <span class="ci-ui">Tendance de la latence</span> : P95 et moyenne par point, avec le <span class="ci-ui">Seuil de requête lente</span>
+   représenté par une ligne.
+3. <span class="ci-ui">Codes de statut</span> : les dix codes de statut les plus fréquents. `499` est libellé <span class="ci-ui">499 (requête fermée par le client)</span>.
+4. <span class="ci-ui">Les plus lents par …</span> : les huit groupes (de *Regrouper par*) présentant le P95 le plus élevé, en millisecondes
+   (<span class="ci-ui">Latence P95 estimée à partir d'histogrammes.</span>).
+
+Survolez un point pour afficher sa valeur. Un graphique sans données indique <span class="ci-ui">Aucune requête sur cette période.</span>
+
+### Le tableau {#the-table}
+
+<Screenshot name="api-analytics/groups" alt="Le tableau Principaux par Point de terminaison / outil avec les requêtes, le débit, le taux d'erreur, P50, P95, P99, la taille moyenne des réponses et les requêtes rejetées" />
+
+<span class="ci-ui">Principaux par …</span> présente les groupes de *Regrouper par* (jusqu'à 200), avec un tri possible sur chaque colonne :
+
+| Colonne | Contenu |
+|---|---|
+| Le groupe | Le point de terminaison (`GET /api/v1/search`), le code de statut, l'utilisateur, le nom de la clé d'API, etc. <span class="ci-ui">(aucun)</span> : les requêtes sans cette dimension (une requête anonyme n'a pas d'utilisateur). <span class="ci-ui">(autres, regroupés)</span> : les combinaisons au-delà de la limite de séries distinctes par minute (`ContextIndex:Monitoring:MaxSeriesPerMinute`, 5000 par défaut). |
+| <span class="ci-ui">Requêtes</span>, <span class="ci-ui">Par seconde</span> | Nombre et débit. |
+| <span class="ci-ui">Taux d'erreur</span> | Échecs ÷ requêtes (en rouge au-dessus de 0). |
+| <span class="ci-ui">P50</span>, <span class="ci-ui">P95</span>, <span class="ci-ui">P99</span> | Percentiles de latence. |
+| <span class="ci-ui">Réponse moy.</span> | Taille moyenne des réponses. |
+| <span class="ci-ui">Rejetées (429, 401/403)</span> | Requêtes limitées en débit et refusées. |
+
+## Export {#export}
+
+<span class="ci-ui">Exporter en CSV</span> et <span class="ci-ui">Exporter en JSON</span> téléchargent la vue actuelle (plage, canal,
+regroupement et filtres) depuis `GET /api/v1/admin/monitoring/requests/export` (`format=csv` ou `format=json`). Les fichiers contiennent les
+mêmes données agrégées que la page, jamais le contenu des requêtes.
+
+## Messages {#messages}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">Les analyses n'ont pas pu être chargées.</span> | La base de données n'a pas pu être lue. | <span class="ci-ui">Réessayer</span> ; consultez le journal du serveur et [Diagnostics](../administration/diagnostics). |
+| <span class="ci-ui">Aucune requête sur cette période.</span> | Aucune requête n'a été effectuée dans la plage, ou les filtres excluent tout. | Choisissez une plage plus longue ou <span class="ci-ui">Effacer les filtres</span>. Si rien n'est jamais enregistré, vérifiez que la supervision est activée (`ContextIndex:Monitoring:Enabled` et le commutateur de collecte des [Paramètres de supervision](../administration/monitoring)). |
+
+## Cas d'utilisation {#use-cases}
+
+- **Une intégration signale des erreurs.** Filtrez sur sa clé d'API et regroupez par <span class="ci-ui">Code de statut</span> : `401` indique une clé incorrecte ou
+  révoquée, `403` une clé sans accès au projet, `404` un projet ou un document inexistant, `429` la limite de débit.
+- **Une intégration lente.** Regroupez par <span class="ci-ui">Point de terminaison / outil</span> et examinez *Les plus lents par* : un point de terminaison de recherche avec un
+  P95 élevé indique généralement des pages de résultats volumineuses ou un projet sur une base de données très sollicitée.
+- **Quelles clés sont encore utilisées ?** Regroupez par <span class="ci-ui">Clé d'API</span> sur <span class="ci-ui">90 jours</span> : une clé
+  sans requêtes peut être révoquée sur [Accès API](./api-access).
+- **Un pic la nuit dernière.** Choisissez *Personnalisé* autour de l'heure concernée et comparez *Requêtes et erreurs* avec la *Tendance de la latence*.
+
+## Pages connexes {#related-pages}
+
+- [Analyse MCP](./mcp-analytics) : les appels d'outils MCP.
+- [Tableau de bord d'exploitation](./operations-dashboard) : la dernière heure d'API et de MCP en un coup d'œil.
+- [Accès API](./api-access) : les clés d'API.
+- [Paramètres de supervision](../administration/monitoring) : rétention, seuils et collecte.
+- [HTTP API](../http-api/).

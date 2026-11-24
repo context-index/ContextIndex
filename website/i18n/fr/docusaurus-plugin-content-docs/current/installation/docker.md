@@ -1,0 +1,275 @@
+---
+title: "Docker et Docker Compose"
+description: "Exécutez ContextIndex dans un conteneur : l'image, les fichiers Compose pour SQLite et PostgreSQL avec pgvector, toutes les variables .env, le rôle PostgreSQL dédié, les ports, les volumes, les sources, les modèles, les sauvegardes et les problèmes."
+---
+
+L'image de conteneur exécute l'hôte web (interface, API, MCP distant, indexation en arrière-plan) et contient la CLI. Le dépôt contient quatre
+fichiers Compose :
+
+| Fichier | Utilisation |
+|---|---|
+| `compose.release.yaml` | Une image **publiée** avec une version explicite, SQLite et des mesures de durcissement (système de fichiers racine en lecture seule, aucune capacité). Pour un usage quotidien. |
+| `compose.release.postgres.yaml` | Surcharge pour `compose.release.yaml` : PostgreSQL avec pgvector, avec un rôle applicatif dédié. |
+| `compose.yaml` | L'image **construite à partir des sources** (`docker/Dockerfile`), SQLite. Pour le développement et les tests. |
+| `compose.postgres.yaml` | Surcharge pour `compose.yaml` : PostgreSQL avec pgvector. |
+
+Les surcharges PostgreSQL montent le script d'initialisation `docker/postgres/initdb/10-contextindex.sh` du dépôt : conservez le dossier `docker/`
+à côté des fichiers Compose. Le moyen le plus simple d'obtenir tous les fichiers au bon endroit est d'utiliser l'archive des sources de la version (ou un
+clone du dépôt au tag de cette version).
+
+## L'image {#the-image}
+
+| Propriété | Valeur |
+|---|---|
+| Nom | `ghcr.io/<owner>/contextindex`, tags `X.Y.Z` (ainsi que `X.Y` et `latest` pour la version stable la plus récente ; les fichiers Compose n'utilisent jamais `latest`) |
+| Plateformes | `linux/amd64`, `linux/arm64` |
+| Base | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), figée par empreinte |
+| Utilisateur | l'utilisateur non root `app` (UID 1654) |
+| Port | `8080` dans le conteneur (`ASPNETCORE_URLS=http://+:8080`) |
+| Données | le volume `/data` (`ContextIndex__DataDirectory=/data`) |
+| Mode | `ContextIndex__DeploymentMode=Local` |
+| Paquets | `git`, `curl` (contrôle de santé), `libgomp1` (chat IA local) |
+| Contrôle de santé | `curl -fsS http://localhost:8080/health` toutes les 30 s |
+| CLI | `contextindex` (`/usr/local/bin/contextindex`), avec le même répertoire de données |
+
+Le chat IA local s'exécute **sur le CPU** dans le conteneur : l'image ne contient ni chargeur Vulkan ni pilote GPU, et l'accès direct au GPU n'est pas
+pris en charge. Les embeddings s'exécutent également sur le CPU.
+
+Vérifiez une image publiée avant de l'utiliser (facultatif) :
+
+```bash
+gh attestation verify oci://ghcr.io/<owner>/contextindex:<version> --repo <owner>/<repository>
+cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
+  --certificate-identity-regexp '^https://github.com/<owner>/<repository>/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+## SQLite : `compose.release.yaml` {#sqlite-composereleaseyaml}
+
+### 1. Le fichier `.env` {#1-the-env-file}
+
+Créez `.env` à côté des fichiers Compose. Ne le commitez jamais.
+
+```bash title=".env"
+CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_VERSION=<version>
+# CONTEXTINDEX_PORT=5184
+```
+
+### 2. Montez vos sources {#2-mount-your-sources}
+
+Modifiez les `volumes` du service `contextindex` et montez chaque dossier à indexer **en lecture seule** sous `/sources` :
+
+```yaml
+    volumes:
+      - contextindex-data:/data
+      - contextindex-models:/data/models
+      - /home/me/src/shop:/sources/shop:ro
+      - /home/me/docs:/sources/docs:ro
+```
+
+Dans ContextIndex, enregistrez ensuite les **chemins du conteneur** (`/sources/shop`), et non ceux de l'hôte.
+
+### 3. Démarrez {#3-start}
+
+```bash
+docker compose -f compose.release.yaml up -d
+docker compose -f compose.release.yaml logs contextindex        # the one-time setup token
+```
+
+Ouvrez **http://127.0.0.1:5184**. Les requêtes atteignent le conteneur via le mappage de ports de Docker et ne sont donc jamais considérées comme locales : la
+configuration au premier démarrage demande le jeton de configuration, comme toute configuration au premier démarrage. Copiez-le depuis le bandeau encadré ou la ligne de journal
+`ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)`. Il est valable 30 minutes ; pour obtenir un nouveau
+jeton : <span class="ci-ui">Demander un nouveau jeton</span> sur la page de configuration, ou
+`docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (le jeton précédent cesse de fonctionner). Consultez
+[Le jeton de configuration](../getting-started/first-run-setup#the-setup-token).
+
+Vous pouvez aussi créer l'administrateur dans le conteneur, sans navigateur :
+
+```bash
+docker compose -f compose.release.yaml exec contextindex contextindex setup-admin admin
+```
+
+### 4. Téléchargez le modèle d'embedding {#4-download-the-embedding-model}
+
+Dans l'interface (IA → Modèles et embeddings), ou :
+
+```bash
+docker compose -f compose.release.yaml exec contextindex contextindex models download
+```
+
+Les modèles sont stockés dans leur propre volume, `contextindex-models`, et sont donc conservés lors d'une réinitialisation du volume de données et des mises à niveau.
+
+### Ce que définit le fichier de version publiée {#what-the-release-file-sets}
+
+| Paramètre | Valeur | Raison |
+|---|---|---|
+| `ports` | `127.0.0.1:${CONTEXTINDEX_PORT:-5184}:8080` | Publication uniquement sur l'interface de bouclage de l'hôte. |
+| `volumes` | `contextindex-data:/data`, `contextindex-models:/data/models` | Les données et les modèles sont conservés. |
+| `read_only: true`, `tmpfs: /tmp` | | Le système de fichiers racine est en lecture seule ; les écritures s'effectuent dans `/data` et `/tmp`. |
+| `security_opt: no-new-privileges:true`, `cap_drop: ALL` | | Aucune élévation de privilèges, aucune capacité Linux. |
+| `restart: unless-stopped`, `stop_grace_period: 30s` | | Redémarrage après un plantage ou un redémarrage de la machine ; 30 s pour s'arrêter proprement. |
+| Contrôle de santé | `/health`, intervalle de 30 s, délai de démarrage de 60 s | |
+
+:::danger[Ports : ne publiez jamais sur toutes les interfaces par inadvertance]
+
+Dans le conteneur, le serveur écoute sur toutes les interfaces du conteneur (ce qui est nécessaire pour la publication des ports). Ce que l'**hôte**
+expose dépend du mappage de ports : `docker run -p 8080:8080 …` publie ContextIndex sur **toutes** les interfaces de l'hôte, et
+les règles de pare-feu propres à Docker contournent les pare-feu de l'hôte tels que `ufw`. Liez toujours le port à l'interface de bouclage (`-p 127.0.0.1:5184:8080`), comme le font les fichiers
+Compose, et placez un proxy inverse avec HTTPS devant le service pour une utilisation en équipe.
+
+:::
+
+## PostgreSQL : `compose.release.postgres.yaml` {#postgresql-composereleasepostgresyaml}
+
+La surcharge ajoute un service `postgres` (l'image officielle `pgvector/pgvector`, version `0.8.7-pg17`, figée par empreinte) et
+configure ContextIndex pour qu'il y utilise sa base de données de gestion.
+
+### Le fichier `.env` {#the-env-file}
+
+```bash title=".env"
+CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_VERSION=<version>
+CONTEXTINDEX_DB_PASSWORD=<random password of the application role>
+CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser postgres>
+```
+
+Générez les mots de passe, par exemple avec `openssl rand -hex 24`. Les deux sont obligatoires : Compose refuse de démarrer sans eux
+(`Set CONTEXTINDEX_DB_PASSWORD in .env`, `Set CONTEXTINDEX_DB_SUPERUSER_PASSWORD in .env`).
+
+| Variable | Valeur par défaut | Signification |
+|---|---|---|
+| `CONTEXTINDEX_IMAGE` | – (obligatoire) | Nom de l'image, par exemple `ghcr.io/<owner>/contextindex` |
+| `CONTEXTINDEX_VERSION` | – (obligatoire) | Une version publiée explicite, jamais `latest` |
+| `CONTEXTINDEX_PORT` | `5184` | Le port sur l'interface de bouclage de l'hôte |
+| `CONTEXTINDEX_DB_PASSWORD` | – (obligatoire) | Mot de passe du **rôle applicatif** avec lequel ContextIndex se connecte |
+| `CONTEXTINDEX_DB_SUPERUSER_PASSWORD` | – (obligatoire) | Mot de passe du superutilisateur `postgres`, uniquement pour l'administration (`psql`, `pg_dump`) ; ContextIndex ne l'utilise jamais |
+| `CONTEXTINDEX_DB_USER` | `contextindex` | Nom du rôle applicatif |
+| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | non définies (en commentaire dans le fichier) | Un rôle d'exécution facultatif sans CREATEDB (voir ci-dessous) |
+
+### Démarrez {#start}
+
+```bash
+F="-f compose.release.yaml -f compose.release.postgres.yaml"
+docker compose $F up -d
+docker compose $F logs contextindex          # the setup token
+```
+
+ContextIndex attend que PostgreSQL soit opérationnel. La configuration au premier démarrage affiche l'étape de base de données en lecture seule :
+<span class="ci-msg">La base de données est définie par la configuration (appsettings ou variables d'environnement) : PostgreSQL + pgvector.</span>
+(voir [Configuration au premier démarrage](../getting-started/first-run-setup#when-the-database-is-set-by-configuration)).
+
+### Ce que crée le script d'initialisation {#what-the-init-script-creates}
+
+`docker/postgres/initdb/10-contextindex.sh` s'exécute **une seule fois**, en tant que superutilisateur, lorsque PostgreSQL initialise un volume **vide** :
+
+1. le rôle applicatif `contextindex` (ou `CONTEXTINDEX_DB_USER`) : `LOGIN CREATEDB`, **sans** privilège de superutilisateur, sans `CREATEROLE`, sans
+   réplication, sans `BYPASSRLS`, avec `CONTEXTINDEX_DB_PASSWORD` ;
+2. pgvector dans `template1`, pour que chaque base de données de projet créée par la suite en dispose ;
+3. la base de données de gestion `contextindex`, appartenant au rôle applicatif, avec pgvector ;
+4. avec `CONTEXTINDEX_DB_RUNTIME_PASSWORD` : un rôle d'exécution (`contextindex_runtime` ou `CONTEXTINDEX_DB_RUNTIME_USER`), avec uniquement `LOGIN`.
+
+Le script refuse de s'exécuter lorsque le rôle applicatif est identique au superutilisateur, lorsque les deux mots de passe sont identiques ou lorsqu'un nom n'est pas composé
+de `a-z`, `0-9` et `_` (63 caractères au maximum, sans commencer par un chiffre). Les mots de passe peuvent aussi être fournis sous forme de fichiers
+(`CONTEXTINDEX_DB_PASSWORD_FILE`, secrets Docker). Modifier les variables ultérieurement ne change rien : le script ne s'exécute plus sur un
+volume existant.
+
+:::info[Volumes créés avant le rôle dédié]
+
+Les volumes créés avec les anciens fichiers Compose n'ont pas de rôle applicatif : ContextIndex s'y connecte en tant que superutilisateur `contextindex`.
+Ils continuent de fonctionner. Pour les migrer vers un rôle applicatif distinct, suivez
+[Mise à niveau → PostgreSQL dans Docker : passer à un rôle applicatif dédié](./upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role).
+
+:::
+
+### Bases de données de projet sur PostgreSQL {#project-databases-on-postgresql}
+
+La surcharge définit uniquement la base de données de **gestion**. Les nouveaux projets utilisent des bases de données SQLite dans `/data` tant que vous n'avez pas enregistré le serveur PostgreSQL
+dans **Administration → Connexions aux bases de données** :
+
+| Champ | Valeur |
+|---|---|
+| <span class="ci-ui">Nom d'hôte ou adresse IP</span> | `postgres` (le nom du service dans le réseau Compose) |
+| <span class="ci-ui">Port</span> | `5432` |
+| <span class="ci-ui">Utilisateur de provisionnement</span> | `contextindex` (le rôle applicatif) |
+| <span class="ci-ui">Mot de passe</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui">Utilisateur d'exécution (recommandé)</span> | `contextindex_runtime` si vous l'avez créé, sinon vide |
+| <span class="ci-ui">Mode SSL/TLS</span> | <span class="ci-ui">Désactiver (non chiffré)</span> : le trafic reste à l'intérieur du réseau Compose |
+| <span class="ci-ui">Base de données de maintenance</span> | `postgres` |
+
+Sélectionnez <span class="ci-ui">Tester la connexion</span> : chaque contrôle doit afficher <span class="ci-ui">Vérifié</span> (TLS affiche
+<span class="ci-ui">Inconnu – non testé</span> lorsque TLS est désactivé). Choisissez ensuite PostgreSQL comme valeur par défaut pour les nouveaux projets sur la même
+page. Consultez [PostgreSQL avec pgvector](./postgresql) et [Échec des contrôles de connexion PostgreSQL](../troubleshooting/postgresql-connection).
+
+Le port PostgreSQL n'est pas publié sur l'hôte. Administrez le serveur via le conteneur :
+
+```bash
+docker compose $F exec postgres psql -U postgres -d contextindex
+```
+
+## À partir des sources : `compose.yaml` {#from-source-composeyaml}
+
+```bash
+docker compose up --build -d                                              # SQLite
+docker compose -f compose.yaml -f compose.postgres.yaml up --build -d     # PostgreSQL (the same .env variables for the database)
+docker compose logs contextindex                                          # the setup token
+```
+
+`compose.yaml` construit l'image `contextindex:local` à partir de `docker/Dockerfile` et la publie sur `127.0.0.1:5184`. Il ne comporte aucune
+option de durcissement ni de volume distinct pour les modèles ; utilisez-le pour le développement et les tests.
+
+## Sources et Git {#sources-and-git}
+
+- Montez les sources **en lecture seule** (`:ro`) et enregistrez les chemins du conteneur (`/sources/...`).
+- Git refuse les dépôts dont les fichiers appartiennent à un autre utilisateur que celui du conteneur (UID 1654), avec le message « dubious ownership ». Dans ce cas, un
+  dossier de copie de travail est lu comme de simples fichiers (sans branches, commits ni indicateurs de modifications non commitées). Exécutez le conteneur avec
+  l'UID du propriétaire (`user: "1000:1000"` dans le service) ou, **uniquement pour les dépôts de confiance**, ajoutez
+  `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` à la section `environment` du service. L'image ne définit pas cette variable.
+- Le mode de surveillance nécessite les événements du système de fichiers de l'hôte. Sur Docker Desktop (Windows, macOS), les montages de liaison peuvent ne pas les transmettre de manière fiable ; utilisez
+  alors le mode *Intervalle*.
+
+## Configuration {#configuration}
+
+Les clés de configuration sont des variables d'environnement du service `contextindex`, avec `__` comme séparateur :
+
+```yaml
+    environment:
+      ContextIndex__DeploymentMode: Local
+      ContextIndex__Chat__Allowed: "false"          # example: remove the AI chat
+```
+
+La CLI dans le conteneur (`docker compose exec contextindex contextindex …`) voit les mêmes variables. Pour les noms d'hôte autres que
+`localhost` et `127.0.0.1` en mode Local, définissez `AllowedHosts`. Un serveur d'équipe s'exécute en mode Central derrière un proxy inverse : consultez
+[Modes de déploiement](../administration/deployment-modes).
+
+## Mises à niveau, sauvegardes et mises à jour {#upgrades-backups-and-updates}
+
+- **Mise à niveau :** définissez `CONTEXTINDEX_VERSION` sur la nouvelle version, puis exécutez `pull` et `up -d`. SQLite est sauvegardé et mis à niveau au démarrage ;
+  PostgreSQL nécessite d'abord un `pg_dump` et `contextindex migrate --confirm-backup`. Consultez [Mise à niveau](./upgrading#docker).
+- **Sauvegarde :** `docker compose -f compose.release.yaml exec contextindex contextindex backup` écrit une sauvegarde vérifiée dans
+  `/data/backups` ; copiez-la hors du conteneur avec `docker compose -f compose.release.yaml cp contextindex:/data/backups ./backups`. Consultez
+  [Sauvegarde et restauration](./backup-and-restore#docker).
+- **Administration → Mises à jour** affiche les nouvelles versions, mais ne peut pas les télécharger dans un conteneur (il détecte le conteneur) ; vous effectuez
+  toujours la mise à jour avec les commandes ci-dessus. ContextIndex n'a pas accès au socket Docker.
+
+## Dépannage {#troubleshooting}
+
+| Symptôme | Cause | Solution |
+|---|---|---|
+| `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` ou `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | La variable est absente de `.env`. | Ajoutez-la ; le fichier doit se trouver à côté des fichiers Compose (ou utilisez `--env-file`). |
+| <span class="ci-msg">Le jeton de configuration n'est pas valide.</span> | Le jeton a été remplacé par un plus récent, ou mal saisi. | Copiez le jeton le plus récent depuis le journal, ou générez-en un : `docker compose $F exec contextindex contextindex setup-token --new`. |
+| <span class="ci-msg">Le jeton de configuration a expiré. Demandez-en un nouveau et saisissez-le.</span> | Le jeton date de plus de 30 minutes. | Sélectionnez <span class="ci-ui">Demander un nouveau jeton</span> sur la page de configuration et copiez-le depuis le journal. |
+| `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` dans le journal de `postgres` | Les deux mots de passe sont identiques. | Choisissez deux mots de passe différents, supprimez le volume (`docker volume rm <project>_contextindex-postgres`, uniquement s'il est nouveau et vide) et redémarrez. |
+| ContextIndex attend `postgres` indéfiniment | Le script d'initialisation a échoué, donc le contrôle de santé ne réussit jamais. | Exécutez `docker compose $F logs postgres` ; corrigez les variables ; une initialisation échouée laisse un volume incomplet, supprimez-le. |
+| La modification de `CONTEXTINDEX_DB_PASSWORD` bloque l'accès de ContextIndex | Le mot de passe du rôle a été défini une seule fois à l'initialisation. | Modifiez-le aussi dans PostgreSQL : `ALTER ROLE contextindex PASSWORD '…'` (en tant que `postgres`), puis redémarrez. |
+| Un dossier monté n'est pas indexé | Il n'est pas monté, le chemin du conteneur est incorrect, ou l'UID 1654 n'a pas l'autorisation de lecture. | Vérifiez les `volumes`, enregistrez `/sources/...`, vérifiez les autorisations. |
+| Informations Git manquantes pour un dépôt | Contrôle de propriété de Git. | Consultez [Sources et Git](#sources-and-git). |
+| *400 Bad Request* | Accès sous un autre nom d'hôte en mode Local. | Utilisez `http://127.0.0.1:5184` ou définissez `AllowedHosts`. |
+
+Pour en savoir plus : [Dépannage](../troubleshooting/).
+
+## Pages associées {#related-pages}
+
+- [Configuration au premier démarrage](../getting-started/first-run-setup)
+- [PostgreSQL avec pgvector](./postgresql)
+- [Mise à niveau](./upgrading), [Sauvegarde et restauration](./backup-and-restore), [Désinstallation](./uninstall)

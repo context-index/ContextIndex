@@ -1,0 +1,218 @@
+---
+title: "Connexions aux bases de données"
+description: "La connexion PostgreSQL qui provisionne les bases de données de projet, la base de données des nouveaux projets, la liste des bases de données de projet et l'utilisation des connexions avec les limites du serveur."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Chaque projet possède sa propre **base de données de projet** contenant son index. Il s'agit d'un fichier SQLite dans le répertoire de données, ou d'une base de données distincte sur
+un serveur PostgreSQL avec pgvector. **Connexions aux bases de données** regroupe l'unique connexion PostgreSQL qui crée et ouvre ces bases de données,
+permet de choisir la base de données des nouveaux projets et répertorie toutes les bases de données de projet avec leur état. Ouvrez cette page dans la barre latérale sous
+**Administration → Connexions aux bases de données** (adresse `/admin/database-connections`). Seuls les administrateurs la voient. Sous-titre :
+<span class="ci-ui">La connexion PostgreSQL qui provisionne les bases de données de projet, la base de données des nouveaux projets et toutes les bases de données de projet.</span>
+
+<Screenshot
+  name="database-connections/page"
+  alt="La page Connexions aux bases de données : la connexion PostgreSQL, la base de données des nouveaux projets et le lien vers la base de données de gestion"
+  marks={[
+    {n: 1, region: 'connection'},
+    {n: 2, region: 'defaults'},
+    {n: 3, region: 'management'},
+  ]}
+/>
+
+1. <span class="ci-ui">Connexion PostgreSQL</span> : le serveur, les rôles et TLS ([ci-dessous](#the-postgresql-connection)). Le badge
+   à droite indique <span class="ci-ui">Non configuré</span>, <span class="ci-ui">Pas encore testée</span> ou <span class="ci-ui">Testée
+   …</span> (vert lorsque le dernier test a réussi).
+2. <span class="ci-ui">Nouveaux projets</span> : <span class="ci-ui">La base de données utilisée par l'assistant de projet et par l'API lorsqu'aucun fournisseur n'est choisi.</span> ([ci-dessous](#new-projects)).
+3. <span class="ci-ui">Base de données de gestion</span> : <span class="ci-ui">Les utilisateurs, projets, autorisations, paramètres, l'audit et les tâches sont stockés séparément des bases de données de projet.</span> <span class="ci-ui">Paramètres de la base de données de gestion</span> ouvre
+   [Base de données](./database).
+
+Plus bas : <span class="ci-ui">Bases de données de projet</span> et <span class="ci-ui">Connexions</span>.
+
+## La connexion PostgreSQL {#the-postgresql-connection}
+
+<span class="ci-ui">Serveur, identifiants et paramètres TLS utilisés pour créer les bases de données de projet et y accéder.</span>
+<span class="ci-ui">ContextIndex conserve exactement une connexion par type de base de données. Modifiez-la ou remplacez-la ici ; une seconde connexion PostgreSQL ne peut pas être créée.</span>
+
+<Screenshot
+  name="database-connections/form"
+  alt="Le formulaire de connexion PostgreSQL : hôte, port, utilisateur de provisionnement, mot de passe, utilisateur d'exécution, mode TLS, validation du certificat, certificat racine, délai, base de données de maintenance, test de provisionnement et boutons"
+  marks={[
+    {n: 1, region: 'host'},
+    {n: 2, region: 'port'},
+    {n: 3, region: 'user'},
+    {n: 4, region: 'password'},
+    {n: 5, region: 'runtime-user'},
+    {n: 6, region: 'tls'},
+    {n: 7, region: 'validation'},
+    {n: 8, region: 'root'},
+    {n: 9, region: 'timeout'},
+    {n: 10, region: 'maintenance'},
+    {n: 11, region: 'probe'},
+    {n: 12, region: 'buttons'},
+  ]}
+/>
+
+| # | Champ | Valeur par défaut | Remarques |
+|---|---|---|---|
+| | <span class="ci-ui">Nom de la connexion</span> | `PostgreSQL` | En lecture seule : <span class="ci-ui">Il existe exactement une connexion PostgreSQL ; elle peut provisionner de nombreuses bases de données de projet.</span> |
+| 1 | <span class="ci-ui">Nom d'hôte ou adresse IP</span> | | Obligatoire, 253 caractères au maximum. |
+| 2 | <span class="ci-ui">Port</span> | 5432 | 1–65535. |
+| 3 | <span class="ci-ui">Utilisateur de provisionnement</span> | | <span class="ci-ui">Nécessite CREATEDB ; possède les bases de données de projet et leur schéma.</span> Un superutilisateur convient, mais n'est pas recommandé. |
+| 4 | <span class="ci-ui">Mot de passe</span> | | <span class="ci-ui">Stocké chiffré ; n'est plus jamais affiché.</span> Après l'enregistrement : <span class="ci-ui">•••••• (enregistré)</span> et <span class="ci-ui">Laissez vide pour conserver le mot de passe enregistré. Les mots de passe enregistrés ne sont plus jamais affichés.</span> |
+| 5 | <span class="ci-ui">Utilisateur d'exécution (recommandé)</span> et <span class="ci-ui">Mot de passe d'exécution</span> | vide | <span class="ci-ui">Un rôle restreint sans CREATEDB pour toutes les lectures et écritures ; vide = l'utilisateur de provisionnement.</span> Il doit être différent de l'utilisateur de provisionnement. |
+| 6 | <span class="ci-ui">Mode SSL/TLS</span> | <span class="ci-ui">Exiger</span> | <span class="ci-ui">Préférer (TLS lorsqu'il est proposé)</span>, <span class="ci-ui">Désactiver (non chiffré)</span>. <span class="ci-ui">Exigez TLS pour les serveurs accessibles via un réseau.</span> |
+| 7 | <span class="ci-ui">Validation du certificat</span> | <span class="ci-ui">Autorité de certification et nom d'hôte</span> | <span class="ci-ui">Autorité de certification</span>, <span class="ci-ui">Aucune (chiffrement uniquement)</span>. Uniquement avec Exiger. |
+| 8 | <span class="ci-ui">Certificat racine</span> | <span class="ci-ui">Magasin de certificats de confiance du système d'exploitation</span> | <span class="ci-ui">Certificats (.crt, .pem, .cer) du dossier certificates du répertoire de données.</span> |
+| 9 | <span class="ci-ui">Délai de connexion</span> | 15 s | 1–300 s. |
+| 10 | <span class="ci-ui">Base de données de maintenance</span> | `postgres` | <span class="ci-ui">Utilisée pour les vérifications au niveau du serveur et pour CREATE DATABASE (généralement postgres).</span> |
+| 11 | <span class="ci-ui">Autoriser un test de provisionnement</span> | désactivé | <span class="ci-ui">Le test crée une base de données temporaire (ci_probe_…), active pgvector, crée et utilise une table, puis supprime à nouveau la base de données. Sans cette autorisation, le serveur n'est jamais modifié.</span> Une confirmation est d'abord demandée : <span class="ci-ui">Le test crée une base de données temporaire sur le serveur, puis la supprime. Continuer ?</span> |
+| 12 | Les boutons | | <span class="ci-ui">Tester la connexion</span> (les valeurs du formulaire, non enregistrées), <span class="ci-ui">Enregistrer les modifications</span> et, après l'enregistrement, <span class="ci-ui">Retester la connexion enregistrée</span> et <span class="ci-ui">Supprimer la connexion</span>. |
+
+Les modes TLS sont expliqués sur la page [Configuration au premier démarrage](../getting-started/first-run-setup#tls-modes).
+
+**L'enregistrement commence par un test.** Une nouvelle connexion n'est enregistrée que si son utilisateur de provisionnement peut créer des bases de données ; sinon,
+<span class="ci-msg">La connexion PostgreSQL n'a pas été enregistrée. '…' ne peut pas créer de bases de données. Chaque projet peut avoir sa propre base PostgreSQL, ce rôle a donc besoin de CREATEDB. Accordez-le avec : ALTER ROLE … CREATEDB;</span> s'affiche et les vérifications indiquent la correction à apporter. Après l'enregistrement :
+<span class="ci-ui">La connexion PostgreSQL a été enregistrée.</span>
+
+Sous les boutons : <span class="ci-ui">Dernière vérification … (…) : ….</span>, par exemple *Dernière vérification il y a 5 min (automatique) : prêt à provisionner des bases de projets.* (<span class="ci-ui">automatique</span>, <span class="ci-ui">à l'enregistrement</span> ou <span class="ci-ui">test manuel</span> ; <span class="ci-ui">prêt à provisionner des bases de projets</span> ou <span class="ci-ui">pas prêt (voir les vérifications)</span>), et <span class="ci-ui">Vérifiée automatiquement toutes les … minutes ; les administrateurs sont avertis en cas d'échec.</span> L'intervalle est défini par `ContextIndex:Storage:ConnectorCheckIntervalMinutes` (60 par défaut, au moins 5) ; avec 0 :
+<span class="ci-ui">Les vérifications automatiques sont désactivées (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</span> L'échec d'une vérification automatique
+déclenche la notification *Échec de la vérification de la connexion PostgreSQL* ([Notifications](./notifications#event-types)).
+
+### Les vérifications {#the-checks}
+
+<Screenshot
+  name="database-connections/checks"
+  alt="Les vérifications de la connexion PostgreSQL enregistrée : connexion, authentification, version, CREATEDB, pgvector, TLS, rôle d'exécution et bases de données de projet"
+/>
+
+Chaque test répertorie les vérifications avec leur résultat : accessibilité, authentification, version, CREATEDB, pgvector, propriété du schéma, TLS, rôle
+d'exécution, bases de données de projet existantes et — lorsqu'il est autorisé — test de provisionnement. Chaque vérification et chaque message sont expliqués sur la page
+[Ce que vérifie Tester la connexion](../getting-started/first-run-setup#what-test-connection-checks) ; l'absence de pgvector est expliquée sur la page
+[pgvector n'est pas disponible](../troubleshooting/pgvector-not-available).
+
+### Le guide pgvector « Comment corriger » {#the-pgvector-how-to-fix-guide}
+
+Lorsqu'un test détecte que pgvector est absent ou ne peut pas être activé dans les nouvelles bases de données, un guide repliable <span class="ci-ui">Comment corriger</span> apparaît sous la vérification en échec :
+
+1. <span class="ci-ui">Détecté : PostgreSQL … sur ….</span> indique également si le rôle connecté est un superutilisateur (les informations que le test a relevées
+   sur le serveur).
+2. <span class="ci-ui">1. Installer pgvector sur le serveur</span>, lorsque pgvector n'est pas installé : un onglet par méthode — Windows,
+   Debian/Ubuntu, RHEL/Fedora, macOS, Docker, un service cloud géré et une demande à un assistant IA — avec
+   <span class="ci-ui">Recommandé pour ce serveur : …</span> en premier et les commandes adaptées à la version de PostgreSQL détectée.
+   <span class="ci-ui">Autres plateformes (FreeBSD, Alpine, conda, compilation depuis les sources) : voir les notes d'installation de pgvector :</span>
+   renvoie au README de pgvector.
+3. <span class="ci-ui">2. L'activer pour les nouvelles bases de données de projet</span> : <span class="ci-ui">En tant que superutilisateur, créez une fois l'extension dans la base de données template1. Chaque nouvelle base de données est copiée de template1 et en hérite :</span> avec le SQL, la commande `psql` pour
+   ce serveur et une requête pour vérifier le résultat (<span class="ci-ui">Vérifiez le résultat dans template1 :</span>). Lorsque pgvector est installé
+   mais inutilisable : <span class="ci-ui">pgvector … est installé sur le serveur, mais les nouvelles bases de données de projet ne peuvent pas encore l'activer : ce n'est pas une extension de confiance, le rôle … n'est pas un superutilisateur et template1 ne le contient pas.</span>
+4. <span class="ci-ui">Tester à nouveau</span> relance le test.
+
+Les mêmes étapes, avec davantage d'explications, figurent sur la page [pgvector n'est pas disponible](../troubleshooting/pgvector-not-available).
+
+### Supprimer la connexion {#remove-the-connection}
+
+<span class="ci-ui">Supprimer la connexion</span> demande <span class="ci-ui">Supprimer la connexion PostgreSQL ? Elle ne peut être supprimée que si aucun projet n'utilise de base de données PostgreSQL.</span> Tant que des projets l'utilisent : <span class="ci-msg">Le profil de connexion est utilisé par … projet(s) (…). Déplacez-les d'abord vers une autre base de données.</span> Après la suppression : <span class="ci-ui">La connexion PostgreSQL a été supprimée.</span>
+
+## Nouveaux projets {#new-projects}
+
+<span class="ci-ui">Base de données des nouveaux projets</span> :
+
+| Option | Indication |
+|---|---|
+| <span class="ci-ui">SQLite</span> (par défaut) | <span class="ci-ui">Un fichier SQLite géré dans le répertoire de données ; aucune configuration requise.</span> |
+| <span class="ci-ui">PostgreSQL</span> | <span class="ci-ui">Une base de données distincte sur le serveur PostgreSQL (pgvector, indexation simultanée).</span> Désactivée jusqu'à l'enregistrement d'une connexion dont l'utilisateur peut créer des bases de données. |
+| <span class="ci-ui">Base de données partagée</span> | <span class="ci-ui">Mode de compatibilité : les tables partagées de la base de données de gestion.</span> Uniquement avec `ContextIndex:Storage:AllowSharedStorage=true` ; sinon : <span class="ci-ui">La base de données partagée n'est disponible pour les nouveaux projets qu'en mode de compatibilité (ContextIndex:Storage:AllowSharedStorage).</span> |
+
+<span class="ci-ui">Enregistrer la valeur par défaut</span> enregistre le choix (<span class="ci-ui">Enregistré.</span>, action d'audit `storage.defaults-updated`).
+Le choix de PostgreSQL déclenche d'abord un test de la connexion. L'assistant de projet permet toujours de choisir une autre base de données pour chaque projet.
+
+## Bases de données de projet {#project-databases}
+
+<Screenshot
+  name="database-connections/project-databases"
+  alt="La liste des bases de données de projet avec le fournisseur, le statut, le fichier, la date de création et l'état"
+/>
+
+<span class="ci-ui">Bases de données actives et bases conservées après un changement ou la suppression d'un projet.</span>
+
+| Colonne | Contenu |
+|---|---|
+| <span class="ci-ui">Projet</span> | L'identifiant du projet (ouvre le projet). |
+| <span class="ci-ui">Fournisseur de base de données</span> | SQLite, PostgreSQL ou Base de données partagée. |
+| <span class="ci-ui">Statut</span> | <span class="ci-ui">Active</span>, <span class="ci-ui">Préparation</span>, <span class="ci-ui">Provisionnement</span>, <span class="ci-ui">Retirée</span> (conservée après un changement de base de données ou la suppression du projet) ou <span class="ci-ui">Échec</span>. |
+| <span class="ci-ui">Fichier ou nom de la base de données</span> | Le fichier SQLite ou le nom de la base de données PostgreSQL. |
+| <span class="ci-ui">Créé</span> | La date de création. |
+| <span class="ci-ui">État de la base de données</span> | <span class="ci-ui">Opérationnelle</span>, <span class="ci-ui">Indisponible</span> (l'erreur apparaît dans une infobulle) ou <span class="ci-ui">Non vérifié</span>. |
+
+En l'absence de projets : <span class="ci-ui">Aucune base de données de projet pour l'instant.</span> Un projet peut être déplacé vers une autre base de données avec *Changer de base de données* sur
+sa page ([Projets](../user-guide/projects)).
+
+## Connexions {#connections}
+
+<Screenshot
+  name="database-connections/usage"
+  alt="La section Connexions avec SQLite : le fichier de la base de données de gestion, sa taille, le mode de journal, les délais et les bases de projets SQLite"
+  marks={[
+    {n: 1, region: 'sqlite'},
+    {n: 2, region: 'journal'},
+    {n: 3, region: 'no-postgres'},
+  ]}
+/>
+
+<span class="ci-ui">Pools de connexions de ce processus, connexions utilisées et limites du serveur. Les mots de passe et les chaînes de connexion ne sont jamais affichés.</span> <span class="ci-ui">Actualiser</span> relit ces informations.
+
+1. <span class="ci-ui">Base de gestion SQLite</span> : <span class="ci-ui">Fichier</span>, <span class="ci-ui">Taille</span>,
+   <span class="ci-ui">Délai d'attente de verrou</span>, <span class="ci-ui">Délai d'exécution des commandes</span> et <span class="ci-ui">Bases de projets SQLite</span> (leur nombre et leur dossier). <span class="ci-ui">SQLite n'a pas de limite de connexions serveur. En mode WAL, les recherches continuent de lire pendant que l'indexation écrit ; une base verrouillée est réessayée jusqu'à l'expiration des délais.</span>
+2. <span class="ci-ui">Mode de journal</span> : `WAL` (vert) est attendu ; toute autre valeur apparaît en orange.
+3. <span class="ci-ui">Aucun serveur PostgreSQL n'est utilisé : la base de gestion et les bases de projets sont des fichiers SQLite.</span>
+
+Lorsque PostgreSQL est utilisé, chaque serveur dispose d'un bloc <span class="ci-ui">Serveur PostgreSQL …</span> avec sa version :
+
+| Partie | Contenu |
+|---|---|
+| <span class="ci-ui">Processus ContextIndex</span> | <span class="ci-ui">Hôtes web, commandes CLI et serveurs MCP stdio connectés en même temps. Chaque processus a ses propres pools ; ses tâches d'arrière-plan les partagent.</span> Saisissez le nombre de processus exécutés simultanément (1–1000) ; le budget ci-dessous utilise cette valeur. |
+| Tuiles | <span class="ci-ui">Connexions maximales</span> (`max_connections`), <span class="ci-ui">Connexions réservées</span>, <span class="ci-ui">Connexions disponibles</span>, <span class="ci-ui">Utilisées sur le serveur</span> (<span class="ci-ui">dont … par ContextIndex</span>) et <span class="ci-ui">Pire des cas par processus</span>. |
+| <span class="ci-ui">Pools de connexions</span> | Pour chaque pool (<span class="ci-ui">Base de gestion</span>, <span class="ci-ui">Tables de connaissances partagées</span>, <span class="ci-ui">Bases de projets</span>, <span class="ci-ui">Propriétaire du schéma (DDL uniquement)</span>) : pools, taille, délais, durée de vie des connexions inactives, multiplexage, nom de l'application, connexions utilisées / inactives et pire des cas. |
+| <span class="ci-ui">Sessions du serveur</span> | <span class="ci-ui">Sessions des bases de ContextIndex par application et état, de tous les processus (pg_stat_activity).</span> Sans le droit nécessaire : <span class="ci-ui">Ce rôle ne voit pas l'état des sessions des autres rôles. Accordez-lui pg_read_all_stats pour le voir.</span> |
+
+| Message | Solution |
+|---|---|
+| <span class="ci-ui">Pire des cas : … connexions pour … processus ; le serveur en accepte ….</span> | Aucune action nécessaire. |
+| <span class="ci-ui">Le serveur peut manquer de connexions</span> — <span class="ci-ui">Dans le pire des cas, … processus ont besoin de … connexions, mais le serveur n'en accepte que … (max_connections moins les connexions réservées). Les nouvelles connexions échouent alors avec « too many clients ».</span> | <span class="ci-ui">Réduisez Maximum Pool Size dans la chaîne de connexion de la base de gestion (par exemple Maximum Pool Size=20).</span> / <span class="ci-ui">Réduisez ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (actuellement …) ou ContextIndex:Storage:PostgresMaxOpenDatabases (actuellement …).</span> / <span class="ci-ui">Augmentez max_connections sur le serveur (actuellement …) ou placez devant lui un pooler de connexions tel que PgBouncer.</span> / <span class="ci-ui">Faites travailler moins de processus ContextIndex en même temps avec ce serveur.</span> |
+| <span class="ci-ui">… des … connexions disponibles du serveur sont utilisées en ce moment.</span> | 80 % ou plus sont utilisées : vérifiez les autres clients du serveur. |
+| <span class="ci-ui">Les statistiques de connexion du serveur n'ont pas pu être lues. Les détails figurent dans le journal du serveur.</span> | Consultez le journal du serveur. |
+
+Avec les valeurs par défaut, un processus utilise au maximum 14 bases de données de projet × (5 connexions dans le pool + 1) = 84 connexions pour les bases de données de projet
+(`ContextIndex:Storage:PostgresMaxOpenDatabases` = 14, `PostgresMaxPoolSizePerDatabase` = 5), ce qui, avec la base de données de gestion, reste inférieur
+à la valeur par défaut de `max_connections` de PostgreSQL, soit 100.
+
+## Messages et solutions {#messages-and-solutions}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">Saisissez un nom d'hôte ou une adresse IP.</span> | Hôte vide ou invalide. | |
+| <span class="ci-msg">Saisissez un nom de rôle PostgreSQL valide.</span> | Nom d'utilisateur invalide. | 63 caractères au maximum. |
+| <span class="ci-msg">Un mot de passe est requis.</span> | Nouvelle connexion sans mot de passe. | |
+| <span class="ci-msg">Le rôle d'exécution doit être différent du rôle de provisionnement (ou rester vide).</span> | Les deux utilisateurs sont identiques. | Laissez l'utilisateur d'exécution vide ou utilisez un autre rôle. |
+| <span class="ci-msg">Sélectionnez un fichier de certificat dans le dossier certificates du répertoire de données.</span> | Le fichier du certificat racine n'existe pas. | Placez le fichier dans `<data>/certificates` et rechargez. |
+| <span class="ci-msg">Le délai de connexion doit être compris entre 1 et 300 secondes.</span> | | |
+| <span class="ci-msg">Saisissez un nom de base de données valide.</span> | Base de données de maintenance invalide. | |
+| <span class="ci-msg">Un profil de connexion … existe déjà. Modifiez-le ou remplacez-le ; un second profil n'est pas autorisé.</span> | Deux administrateurs en ont créé un en même temps. | Rechargez la page. |
+| <span class="ci-msg">Le profil de connexion a été modifié par quelqu'un d'autre. Rechargez-le et appliquez à nouveau vos modifications.</span> | Modification simultanée. | Rechargez. |
+| <span class="ci-msg">L'autorisation d'administrateur est requise pour gérer les connexions aux bases de données.</span> | L'utilisateur n'est pas administrateur. | |
+
+## Cas d'utilisation {#use-cases}
+
+- **Les grands projets sur PostgreSQL, les autres sur SQLite.** Enregistrez la connexion, conservez SQLite comme valeur par défaut et déplacez les grands projets
+  avec *Changer de base de données*. ContextIndex le suggère : la notification *Projet SQLite volumineux* apparaît à partir de 50,000 fragments ou de 1 GB
+  (`ContextIndex:Storage:LargeSqliteProjectChunks`, `LargeSqliteProjectSizeMb`).
+- **Moindre privilège.** Créez un rôle de provisionnement avec `CREATEDB` (sans être superutilisateur) et un rôle d'exécution distinct sans ce privilège.
+- **Un PostgreSQL géré dans le cloud.** Mode TLS Exiger avec validation du certificat, certificat racine du fournisseur dans
+  `<data>/certificates` et pgvector activé ; consultez [PostgreSQL](../installation/postgresql).
+
+## Pages connexes {#related-pages}
+
+- [Base de données](./database) : la base de données de gestion.
+- [Configuration au premier démarrage](../getting-started/first-run-setup#what-test-connection-checks) : chaque vérification et sa solution.
+- [Problèmes de connexion à PostgreSQL](../troubleshooting/postgresql-connection).
