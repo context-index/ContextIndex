@@ -138,8 +138,23 @@ public sealed class PasswordRecoveryTests
         for (var i = 0; i < 5; i++) Assert.Equal(PasswordRecoveryOutcome.Invalid, (await RedeemAsync(factory, name, "aaaaa-bbbbb")).Outcome);
         // Now even the right code is refused until the window has passed.
         Assert.Equal(PasswordRecoveryOutcome.Throttled, (await RedeemAsync(factory, name, set.Codes[0])).Outcome);
-        PasswordRecoveryService.CodeThrottle.Reset(name.ToUpperInvariant());
+        factory.Services.GetRequiredService<AccountThrottles>().RecoveryCodes.Reset(name.ToUpperInvariant());
         Assert.Equal(PasswordRecoveryOutcome.Succeeded, (await RedeemAsync(factory, name, set.Codes[0])).Outcome);
+    }
+
+    [Fact]
+    public async Task Each_host_counts_its_own_wrong_codes()
+    {
+        // The limits belong to the host, not to the process: they were static, so the hosts of one test run counted the wrong codes of
+        // each other's "alice" and refused a right code as too many attempts.
+        await using var first = new WebTestFactory();
+        await UserWithCodesAsync(first, "dora");
+        for (var i = 0; i < 5; i++) Assert.Equal(PasswordRecoveryOutcome.Invalid, (await RedeemAsync(first, "dora", "aaaaa-bbbbb")).Outcome);
+        Assert.Equal(PasswordRecoveryOutcome.Throttled, (await RedeemAsync(first, "dora", "aaaaa-bbbbb")).Outcome);
+
+        await using var second = new WebTestFactory();
+        var (_, set) = await UserWithCodesAsync(second, "dora");
+        Assert.Equal(PasswordRecoveryOutcome.Succeeded, (await RedeemAsync(second, "dora", set.Codes[0])).Outcome);
     }
 
     [Fact]

@@ -166,7 +166,6 @@ public sealed class AuthenticatorSignInTests
         Assert.Equal("/account/login?error=throttled", await SecondStepAsync(third, SignInMethodKinds.RecoveryCode, codes.Codes[4]));
         Assert.Contains(await AuditAsync(factory, "login.recovery-code-used"), e => e.ActorId == id && e.Details!.Contains("9 unused code(s) left", StringComparison.Ordinal));
         Assert.Contains(await AuditAsync(factory, "login.second-factor-failed"), e => e.ActorId == id && e.Details!.Contains("too many wrong codes", StringComparison.Ordinal));
-        SecondFactorService.Throttle.Reset(id);
     }
 
     [Fact]
