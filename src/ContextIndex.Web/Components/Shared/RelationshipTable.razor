@@ -1,13 +1,13 @@
 @using ContextIndex.Modules.Knowledge
 @inject IStringLocalizer<SharedResource> L
 
-<DataTable Items="Items" Caption="@(Caption ?? OtherLabel)" MinWidth="760px" TestId="relationship-table">
+<DataTable Items="Items" Caption="@(Caption ?? OtherLabel)" MinWidth="320px" TestId="relationship-table">
     <HeaderContent>
         <SortHeader Title="@L["RelationKind"]" SortBy="r => r.Kind" />
         <SortHeader Title="@OtherLabel" SortBy="r => r.OtherName ?? r.OtherKey" />
         <SortHeader Title="@L["Certainty"]" SortBy="r => EdgeTable.CertaintyOrder(r.Certainty)" />
-        <SortHeader Title="@L["Resolution"]" SortBy="r => r.Resolution" />
-        <th scope="col">@L["Evidence"]</th>
+        <SortHeader Title="@L["Resolution"]" SortBy="r => r.Resolution" Class="ci-col-md" />
+        <th scope="col" class="ci-col-md">@L["Evidence"]</th>
     </HeaderContent>
     <RowTemplate>
         <td><span class="ci-mono">@context.Kind</span></td>
@@ -32,10 +32,14 @@
             {
                 <div class="ci-cell-sub">@context.Description</div>
             }
+            <div class="ci-merge-md"><LocationLink Location="@context.Evidence" /></div>
         </td>
-        <td><CertaintyBadge Certainty="@context.Certainty" /></td>
-        <td><ResolutionBadge Resolution="@context.Resolution" /></td>
-        <td><LocationLink Location="@context.Evidence" /></td>
+        <td>
+            <CertaintyBadge Certainty="@context.Certainty" />
+            <div class="ci-merge-md"><ResolutionBadge Resolution="@context.Resolution" /></div>
+        </td>
+        <td class="ci-col-md"><ResolutionBadge Resolution="@context.Resolution" /></td>
+        <td class="ci-col-md"><LocationLink Location="@context.Evidence" /></td>
     </RowTemplate>
     <EmptyContent><span class="ci-muted">@(EmptyText ?? L["NoRelationships"])</span></EmptyContent>
 </DataTable>

@@ -8,3 +8,5 @@
 .gx-cell-line { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
 .gx-cell-line ::deep .ci-badge { flex: none; }
 .gx-cell-text { display: inline-block; max-width: 28ch; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+/* In a narrow table box (the table view next to the evidence panel) the names get less room, so From, kind and To fit (css/tables.css). */
+@container ci-table (max-width: 639.98px) { .gx-cell-text { max-width: 18ch; } }
