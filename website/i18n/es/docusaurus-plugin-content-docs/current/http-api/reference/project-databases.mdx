@@ -33,7 +33,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 
 Conexiones de base de datos: configuración efectiva de los pools (nunca contraseñas), conexiones en uso, límites del servidor y presupuesto de conexiones en el peor caso.
 
-PostgreSQL: para cada servidor, los pools de este proceso (base de datos de gestión, tablas de conocimiento compartidas, bases de datos de proyecto, propietario del esquema) con Max/Min Pool Size, tiempos de espera, multiplexación y conexiones en uso e inactivas (estadísticas de los pools de Npgsql), max_connections, superuser_reserved_connections y reserved_connections, y las sesiones de las bases de datos de ContextIndex por aplicación y estado (pg_stat_activity). budgets compara el peor caso (tamaños de los pools x procesos) con las conexiones disponibles; canExceed=true significa que el servidor puede quedarse sin conexiones. SQLite: el archivo de la base de datos de gestión, el modo del diario y el tiempo de espera por bloqueo.
+PostgreSQL: por servidor, los pools de este proceso (base de datos de gestión, tablas de conocimiento compartidas, bases de datos de proyectos, propietario del esquema) con Max/Min Pool Size, tiempos de espera, multiplexación y las conexiones en uso e inactivas (estadísticas de pools de Npgsql), max_connections, superuser_reserved_connections y reserved_connections, y las sesiones de las bases de datos de ContextIndex por aplicación y estado (pg_stat_activity). budgets compara el peor caso (tamaños de pool x procesos) con las conexiones disponibles; canExceed=true significa que el servidor puede quedarse sin conexiones. SQLite: el archivo de la base de datos de gestión, el modo de diario y el tiempo de espera por bloqueo (busy timeout).
 
 | | |
 |---|---|
@@ -99,7 +99,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Establecer el proveedor de base de datos de los proyectos nuevos (sqlite, postgresql o shared en modo de compatibilidad).
 
-postgresql requiere la conexión PostgreSQL guardada; cuando su rol de aprovisionamiento no puede crear bases de datos (sin CREATEDB), la solicitud se rechaza con 409 y el código create-database-privilege-missing (cada proyecto puede disponer de su propia base de datos).
+postgresql requiere la conexión de PostgreSQL guardada; si su rol de aprovisionamiento no puede crear bases de datos (sin CREATEDB), la solicitud se rechaza con 409 y el código create-database-privilege-missing (cada proyecto puede tener su propia base de datos).
 
 | | |
 |---|---|
@@ -431,7 +431,7 @@ curl -X POST \
 
 Trasladar el proyecto a una nueva base de datos: copy (migrar los datos) o reindex (reconstruir desde los orígenes), como trabajo en segundo plano.
 
-Requiere confirmed=true y que confirmProjectName coincida con el nombre del proyecto. La base de datos original permanece activa hasta que se valida la nueva, el cambio es atómico, se revierte en caso de error y la base de datos original nunca se elimina automáticamente.
+Requiere confirmed=true y que confirmProjectName coincida con el nombre del proyecto. La base de datos original sigue activa hasta que se valida la nueva, el cambio es atómico, los fallos se revierten y la base de datos original nunca se elimina automáticamente.
 
 | | |
 |---|---|

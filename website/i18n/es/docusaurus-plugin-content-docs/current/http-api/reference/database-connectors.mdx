@@ -119,7 +119,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Crear el perfil de conexión de un tipo de conector (409 si ya existe uno: un perfil por tipo).
 
-La contraseña se cifra con ASP.NET Core Data Protection. Un rol en tiempo de ejecución independiente (sin CREATEDB) es opcional y se recomienda. Los valores se prueban antes de guardarlos: cuando el rol de aprovisionamiento inicia sesión pero no puede crear bases de datos (no tiene CREATEDB ni es superusuario), no se guarda nada y la respuesta es 409 con el código create-database-privilege-missing, el rol y la solución (ALTER ROLE ... CREATEDB;). Si no se puede acceder al servidor, el perfil se guarda con su prueba fallida.
+La contraseña se cifra con ASP.NET Core Data Protection. Un rol en tiempo de ejecución independiente (sin CREATEDB) es opcional y recomendable. Los valores se prueban antes de guardarse: si el rol de aprovisionamiento inicia sesión pero no puede crear bases de datos (ni CREATEDB ni superusuario), no se guarda nada y la respuesta es 409 con el código create-database-privilege-missing, el rol y la corrección (ALTER ROLE ... CREATEDB;). Un servidor inaccesible se guarda con su prueba fallida.
 
 | | |
 |---|---|
@@ -188,7 +188,7 @@ curl -X POST \
 
 Editar o sustituir el perfil de conexión (una contraseña en blanco conserva la almacenada; version protege frente a ediciones simultáneas).
 
-Se prueba antes de guardar, al igual que en POST: se rechaza un rol de aprovisionamiento sin CREATEDB con 409 (create-database-privilege-missing), salvo que ya haya bases de datos de proyectos que utilicen el perfil; en ese caso, el cambio se guarda y el perfil sigue sin poder realizar el aprovisionamiento.
+Se prueba antes de guardar, como en POST: un rol de aprovisionamiento sin CREATEDB se rechaza con 409 (create-database-privilege-missing), salvo que ya haya bases de datos de proyecto que usen el perfil; en ese caso el cambio se guarda y el perfil sigue sin poder aprovisionar.
 
 | | |
 |---|---|
@@ -296,7 +296,7 @@ curl -X DELETE \
 
 Probar el perfil guardado o valores sin guardar: conectividad, autenticación, versión, TLS, CREATEDB, pgvector, privilegios.
 
-El estado de cada comprobación es verificado, notPermitted, desconocido o falló. El servidor no se modifica salvo que allowProvisioningProbe=true autorice explícitamente la creación y eliminación de una base de datos temporal.
+Cada comprobación es verified, notPermitted, unknown o failed. El servidor no se modifica salvo que allowProvisioningProbe=true autorice explícitamente crear y eliminar una base de datos temporal.
 
 | | |
 |---|---|

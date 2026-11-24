@@ -19,7 +19,7 @@ el índice ni la configuración de ContextIndex.
 | Autenticación | Ninguna: quien pueda leer el directorio de datos puede leer todos los proyectos que contiene | Una [clave de API](./remote-mcp.md#api-keys) o un [token de acceso OAuth](./remote-mcp.md#oauth) de un usuario |
 | Qué puede ver | Todos los proyectos habilitados del índice local | Los proyectos habilitados que el usuario tenga permiso para leer (una clave de API puede limitarse aún más a determinados proyectos) |
 | Base de datos | Abre el índice en modo de solo lectura; nunca crea, actualiza ni modifica una base de datos | La conexión del propio host web |
-| Límite de solicitudes | Ninguno | Cubo de tokens por clave de API, usuario o dirección (`RemoteMcp:RequestsPerMinute`, valor predeterminado 240) |
+| Límite de solicitudes | Ninguno | Cubeta de tokens por clave de API, usuario o dirección (`RemoteMcp:RequestsPerMinute`, valor predeterminado 240) |
 | Análisis | Las llamadas a herramientas se registran con el transporte `stdio` y el autor de la llamada `local` | Las llamadas a herramientas se registran con el transporte `http` y el usuario, el id de clave de API o el id de cliente OAuth |
 | Uso habitual | El equipo de un desarrollador con ContextIndex instalado localmente | Un servidor de equipo (modo central) o un contenedor |
 
@@ -42,17 +42,17 @@ Cuando un cliente se conecta (`initialize`), ContextIndex comunica:
 |---|---|
 | `serverInfo.name` | `contextindex` |
 | `serverInfo.version` | La versión del producto, la misma que muestran `contextindex --version` y la interfaz web (por ejemplo, `0.9.0-beta.1`) |
-| `capabilities` | `tools` y `logging`. No hay recursos MCP ni prompts: `resources/list` y `prompts/list` responden con el error JSON-RPC `-32601` (<span class="ci-msg">El método «resources/list» no está disponible.</span>). |
+| `capabilities` | `tools` y `logging`. No hay recursos MCP ni prompts: `resources/list` y `prompts/list` responden con el error JSON-RPC `-32601` (<span class="ci-msg">Method 'resources/list' is not available.</span>). |
 | `instructions` | Las instrucciones del servidor que figuran a continuación. La mayoría de los agentes las añaden a su prompt del sistema. |
 
 Las instrucciones del servidor, palabra por palabra:
 
-> ContextIndex proporciona conocimiento de solo lectura, respaldado por las fuentes, sobre proyectos de software indexados (documentación, código fuente, esquemas
-> de bases de datos y sus relaciones). Empiece por search_knowledge; abra el texto completo con get_document; utilice get_table_details,
-> get_entity_relationships, trace_dependencies y analyze_impact para preguntas sobre la estructura. Para subproyectos, soluciones, espacios de trabajo,
-> módulos, capas y la organización de un proyecto, llame a get_project_structure (get_project_information enumera carpetas de origen, no
-> subproyectos). Los resultados citan el proyecto, la ruta y los números de línea. Certeza de las relaciones: verificado (demostrado por un analizador sintáctico o compilador),
-> documentado (indicado en la documentación), inferido (potencial; solo cuando includeInferred=true).
+> ContextIndex provides read-only, source-backed knowledge about indexed software projects (documentation, source code, database
+> schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
+> get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
+> modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
+> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
 Todas las herramientas incluyen las anotaciones MCP `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` y
 `openWorldHint: false`. Por tanto, los clientes que piden confirmación antes de utilizar herramientas de «escritura» pueden permitir su ejecución sin solicitarla.
@@ -81,8 +81,8 @@ El transporte HTTP es Streamable HTTP **sin estado**:
 - **Ningún secreto.** Los resultados nunca contienen claves de API, tokens ni cadenas de conexión. Las rutas de las carpetas de origen en el servidor solo se muestran a
   quienes tengan permiso para gestionar el proyecto; las claves de API, los tokens OAuth y el servidor stdio local nunca las ven.
 - **Ninguna información sobre otros proyectos.** Los resultados se limitan a los proyectos que el autor de la llamada tenga permiso para leer. Un proyecto que el autor de la llamada no pueda
-  leer se comunica exactamente igual que uno que no existe: <span class="ci-msg">No se ha encontrado el proyecto «…» o no tiene acceso
-  a él.</span>
+  leer se comunica exactamente igual que uno que no existe: <span class="ci-msg">Project '…' was not found or you do not have access to
+  it.</span>
 - **Ningún argumento almacenado.** Los análisis de MCP registran el nombre de la herramienta, la duración, el resultado de la ejecución y los tamaños, nunca los argumentos ni los resultados devueltos.
 - **El servidor local nunca modifica una base de datos.** `contextindex mcp` se niega a iniciarse si la base de datos no existe o es anterior al
   programa; consulte [contextindex mcp](../cli/mcp.md).
@@ -94,7 +94,7 @@ Cada entidad y relación de un resultado incluye una **certeza**:
 | Certeza | Significado | Se incluye de forma predeterminada |
 |---|---|---|
 | `verified` | Demostrado por un analizador sintáctico o compilador a partir de un artefacto de origen (una restricción DDL, un símbolo de C# resuelto, un manifiesto de compilación) | Sí |
-| `documented` | Indicado explícitamente en la documentación (tablas estructuradas, diagramas, metadatos de cabecera, enlaces) | Sí |
+| `documented` | Indicado explícitamente en la documentación (tablas estructuradas, diagramas, metadatos iniciales, enlaces) | Sí |
 | `inferred` | Deducido mediante heurísticas (coincidencias de nombres, menciones en el texto, convenciones de nomenclatura): solo una relación potencial | No: pase `includeInferred=true` o `minimumCertainty=inferred` |
 | `unknown` | No se ha podido determinar el destino (una referencia sin resolver o ambigua) | No: se comunica como referencia sin resolver |
 

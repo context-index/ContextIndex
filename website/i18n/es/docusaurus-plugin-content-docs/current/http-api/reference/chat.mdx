@@ -19,23 +19,23 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`GET /api/v1/chat/status`](#get-chat-status) | Si el chat está habilitado, los modelos seleccionables (con disponibilidad, advertencias de recursos y estado de carga), los valores predeterminados y la retención. | Sesión |
 | [`GET /api/v1/chat/models/states`](#get-chat-models-states) | Estado en directo de los modelos seleccionables: cargado, cargándose o no cargado, respuestas en curso y en espera, chats en paralelo (los modelos que el entorno de ejecución aún no ha visto no están cargados). | Sesión |
 | [`GET /api/v1/chat/conversations`](#get-chat-conversations) | Las conversaciones del autor de la llamada, primero las actualizadas más recientemente (las conversaciones son privadas de su propietario). | Sesión |
-| [`POST /api/v1/chat/conversations`](#post-chat-conversations) | Crear una conversación con un ámbito (project: un proyecto, projects: varios, all: todos los proyectos legibles), los modos de respuesta (projectSearch, webSearch; null = los valores predeterminados del administrador), un modelo opcional (activado) y opciones dentro de los límites del administrador. | Sesión |
+| [`POST /api/v1/chat/conversations`](#post-chat-conversations) | Crear una conversación con un ámbito (project: un proyecto, projects: varios, all: todos los proyectos legibles), los modos de respuesta (projectSearch, webSearch; null = valores predeterminados del administrador), un modelo opcional (activado) y opciones dentro de los límites del administrador. | Sesión |
 | [`DELETE /api/v1/chat/conversations`](#delete-chat-conversations) | Eliminar todas las conversaciones del autor de la llamada. | Sesión |
 | [`GET /api/v1/chat/conversations/{id}`](#get-chat-conversations-id) | Una conversación con sus mensajes, evidencias y citas validadas. Las evidencias de proyectos que el autor de la llamada ya no puede leer se ocultan. | Sesión |
-| [`PATCH /api/v1/chat/conversations/{id}`](#patch-chat-conversations-id) | Cambiar el nombre de una conversación o cambiar su modelo, ámbito, modos de respuesta (projectSearch, webSearch) u opciones de generación (los campos null no se modifican; un modelo vacío selecciona el predeterminado; el modelo elegido queda preseleccionado para la siguiente conversación del autor de la llamada). | Sesión |
+| [`PATCH /api/v1/chat/conversations/{id}`](#patch-chat-conversations-id) | Cambiar el nombre de una conversación o cambiar su modelo, ámbito, modos de respuesta (projectSearch, webSearch) u opciones de generación (los campos null no cambian; un modelo vacío selecciona el predeterminado; el modelo elegido queda preseleccionado para la siguiente conversación del autor de la llamada). | Sesión |
 | [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | Eliminar una conversación con todos sus mensajes. | Sesión |
 | [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | Hacer una pregunta (o regenerate=true: sustituir la última respuesta); la respuesta se transmite mediante eventos enviados por el servidor (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Sesión |
 | [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Detener la respuesta que se está generando (la respuesta parcial se almacena con el estado stopped). | Sesión |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Marcar la conversación como vista: su última respuesta deja de figurar como no vista (la lista de conversaciones y el distintivo del chat se actualizan). | Sesión |
 | [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | Las notas de memoria de la conversación (Markdown) y si se proporcionan al modelo. | Sesión |
-| [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | Activar o desactivar la memoria de la conversación y/o sustituir su Markdown (un texto vacío la borra). Los valores que parecen secretos se sustituyen antes de guardar (redacted=true en la respuesta); como máximo 20 000 caracteres. | Sesión |
+| [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | Activar o desactivar la memoria de la conversación y/o sustituir su Markdown (un texto vacío la borra). Los valores que parecen secretos se sustituyen antes de guardar (redacted=true en la respuesta); como máximo 20.000 caracteres. | Sesión |
 | [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | Exportar la memoria de la conversación como archivo Markdown. | Sesión |
 | [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Aceptar la nota que una respuesta propone para la memoria (tras una pregunta como «recuerde que ...»): se añade al final y se activa la memoria. | Sesión |
 | [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | Descartar una nota de memoria propuesta (no se almacena nada). | Sesión |
-| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Permitir (allow=true; projectIds: algunos de los proyectos enumerados, null o vacío = todos los proyectos legibles; once=true: solo para esta respuesta, no se recuerda) o rechazar una solicitud de acceso pendiente («consent-required»). Al permitir el acceso se vuelven a comprobar los permisos y la conversación pasa a «Mis proyectos» con ese ámbito (permitirlo una sola vez mantiene el ámbito de la conversación sin cambios); después, vuelva a responder a la pregunta con consentMessageId en POST .../messages. | Sesión |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Permitir (allow=true; projectIds: algunos de los proyectos de la lista, null o vacío = todos los proyectos legibles; once=true: solo para esta respuesta, sin recordarlo) o rechazar una solicitud de acceso abierta ('consent-required'). Al permitirla se vuelven a comprobar los permisos y la conversación pasa a «Mis proyectos» con ese ámbito (permitir una vez no cambia el ámbito de la conversación); después, responda de nuevo a la pregunta con consentMessageId en POST .../messages. | Sesión |
 | [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | Valorar una respuesta como útil ('up') o no útil ('down'); un valor vacío elimina la valoración. | Sesión |
 | [`GET /api/v1/chat/memory`](#get-chat-memory) | La memoria del autor de la llamada para todas las conversaciones (solo se usa mientras un administrador permita la memoria de usuario). | Sesión |
-| [`PUT /api/v1/chat/memory`](#put-chat-memory) | Activar o desactivar la memoria del autor de la llamada para todas las conversaciones y/o sustituir su Markdown (con datos ocultados, como máximo 20 000 caracteres). | Sesión |
+| [`PUT /api/v1/chat/memory`](#put-chat-memory) | Activar o desactivar la memoria del autor de la llamada para todas las conversaciones y/o sustituir su Markdown (con datos ocultados, como máximo 20.000 caracteres). | Sesión |
 | [`GET /api/v1/chat/memory.md`](#get-chat-memory-md) | Exportar la memoria del autor de la llamada para todas las conversaciones como archivo Markdown. | Sesión |
 | [`GET /api/v1/chat/usage`](#get-chat-usage) | El uso propio del chat del autor de la llamada (conversaciones, preguntas, tokens, tokens por segundo, latencia, errores, valoraciones, llamadas a herramientas, búsquedas web) por modelo y día. | Sesión |
 | [`GET /api/v1/chat/usage.csv`](#get-chat-usage-csv) | El uso propio del chat del autor de la llamada por día y modelo en CSV (sin el texto de preguntas ni respuestas). | Sesión |
@@ -126,7 +126,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/chat/conversations` {#post-chat-conversations}
 
-Crear una conversación con un ámbito (project: un proyecto, projects: varios, all: todos los proyectos legibles), los modos de respuesta (projectSearch, webSearch; null = los valores predeterminados del administrador), un modelo opcional (activado) y opciones dentro de los límites del administrador.
+Crear una conversación con un ámbito (project: un proyecto, projects: varios, all: todos los proyectos legibles), los modos de respuesta (projectSearch, webSearch; null = valores predeterminados del administrador), un modelo opcional (activado) y opciones dentro de los límites del administrador.
 
 | | |
 |---|---|
@@ -251,7 +251,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PATCH /api/v1/chat/conversations/{id}` {#patch-chat-conversations-id}
 
-Cambiar el nombre de una conversación o cambiar su modelo, ámbito, modos de respuesta (projectSearch, webSearch) u opciones de generación (los campos null no se modifican; un modelo vacío selecciona el predeterminado; el modelo elegido queda preseleccionado para la siguiente conversación del autor de la llamada).
+Cambiar el nombre de una conversación o cambiar su modelo, ámbito, modos de respuesta (projectSearch, webSearch) u opciones de generación (los campos null no cambian; un modelo vacío selecciona el predeterminado; el modelo elegido queda preseleccionado para la siguiente conversación del autor de la llamada).
 
 | | |
 |---|---|
@@ -343,7 +343,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/chat/conversations/{id}/messages` {#post-chat-conversations-id-messages}
 
-Hacer una pregunta (o regenerate=true: sustituir la última respuesta); la respuesta se transmite mediante eventos enviados por el servidor (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).
+Hacer una pregunta (o regenerate=true: sustituir la última respuesta); la respuesta se transmite como server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).
 
 Cada evento SSE contiene un ChatStreamEvent en JSON. La pregunta se almacena primero; la respuesta se almacena cuando termina la transmisión (también cuando el cliente se desconecta o la detiene: estado stopped). uiLanguage (opcional, código de dos letras) es el idioma para las preguntas breves o ambiguas; el idioma que solicite el usuario se mantiene para la conversación. Con projectSearch, las herramientas de proyecto de solo lectura añaden datos de los proyectos ([D1], ...: proyectos incluidos en el ámbito, estadísticas, entidades, archivos, extractos; eventos tool). Con showReasoning, los modelos que razonan transmiten su razonamiento mediante eventos reasoning (nunca forma parte de la respuesta). Los recursos que utiliza la respuesta dependen de la conversación: chat general (siempre), projectSearch (pasajes de los proyectos [P1], [P2], ...), webSearch (resultados web [W1], ... - solo mientras un administrador tenga habilitada la búsqueda web) y notas de memoria ([M1], [M2]). Las citas se validan con respecto a lo que se ha proporcionado al modelo; los identificadores desconocidos se enumeran en invalidCitations. El mensaje final incluye la atribución: el origen de cada párrafo (project, web, memory, model, mixed) con los proyectos y dominios, y un resumen. Sin projectSearch, una pregunta sobre los proyectos del propio usuario no se proporciona al modelo: la transmisión termina con un evento consent-required (una solicitud de acceso que enumera los proyectos legibles y lo que se leería) y done; después de POST .../messages/\{messageId\}/consent, consentMessageId permite responderla. Los errores anteriores al inicio de la transmisión son respuestas de problema (404 conversación desconocida, 409 chat deshabilitado / modelo no disponible / generación ya en curso, 400 pregunta no válida).
 
@@ -514,7 +514,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/chat/conversations/{id}/memory` {#put-chat-conversations-id-memory}
 
-Activar o desactivar la memoria de la conversación y/o sustituir su Markdown (un texto vacío la borra). Los valores que parecen secretos se sustituyen antes de guardarse (redacted=true en la respuesta); como máximo 20 000 caracteres.
+Activar o desactivar la memoria de la conversación y/o sustituir su Markdown (un texto vacío la borra). Los valores que parecen secretos se sustituyen antes de guardar (redacted=true en la respuesta); como máximo 20.000 caracteres.
 
 | | |
 |---|---|
@@ -682,7 +682,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent` {#post-chat-conversations-id-messages-messageid-consent}
 
-Permitir (allow=true; projectIds: algunos de los proyectos de la lista, null o vacío = todos los proyectos con permiso de lectura; once=true: solo para esta respuesta, no se recuerda) o rechazar una solicitud de acceso pendiente («consent-required»). Al permitir el acceso, se vuelven a comprobar los permisos y la conversación cambia a «Mis proyectos» con ese ámbito (si se permite una sola vez, el ámbito de la conversación no cambia); a continuación, vuelva a responder a la pregunta con consentMessageId en POST .../messages.
+Permitir (allow=true; projectIds: algunos de los proyectos de la lista, null o vacío = todos los proyectos legibles; once=true: solo para esta respuesta, sin recordarlo) o rechazar una solicitud de acceso abierta ('consent-required'). Al permitirla se vuelven a comprobar los permisos y la conversación pasa a «Mis proyectos» con ese ámbito (permitir una vez no cambia el ámbito de la conversación); después, responda de nuevo a la pregunta con consentMessageId en POST .../messages.
 
 | | |
 |---|---|
@@ -825,7 +825,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/chat/memory` {#put-chat-memory}
 
-Activar o desactivar la memoria del autor de la llamada para todas las conversaciones y/o sustituir su Markdown (con datos ocultados, como máximo 20 000 caracteres).
+Activar o desactivar la memoria del autor de la llamada para todas las conversaciones y/o sustituir su Markdown (con datos ocultados, como máximo 20.000 caracteres).
 
 | | |
 |---|---|

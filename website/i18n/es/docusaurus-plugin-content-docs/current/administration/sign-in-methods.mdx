@@ -30,7 +30,7 @@ MCP no se ven afectados.</span> Para las cuentas con inicio de sesión único, c
   ]}
 />
 
-1. <span class="ci-ui">Guardar</span> y <span class="ci-ui">Descartar cambios</span>. Los cambios se aplican al guardar: <span class="ci-ui">Se ha guardado la política de inicio de
+1. <span class="ci-ui">Guardar</span> y <span class="ci-ui">Descartar cambios</span>. Los cambios se aplican al guardar: <span class="ci-ui">Se ha guardado la directiva de inicio de
    sesión.</span>
 2. <span class="ci-ui">Quién necesita un segundo factor</span> y los dispositivos recordados ([más abajo](#who-needs-a-second-factor)).
 3. <span class="ci-ui">Métodos permitidos</span> ([más abajo](#allowed-methods)).
@@ -44,9 +44,9 @@ MCP no se ven afectados.</span> Para las cuentas con inicio de sesión único, c
 | <span class="ci-ui">Clave de acceso</span> (WebAuthn / FIDO2) | inicio de sesión sin contraseña o segundo factor | permitido | HTTPS con un nombre de host o `http://localhost` ([más abajo](#passkeys-behind-a-reverse-proxy)) |
 | <span class="ci-ui">Código por correo</span> | segundo factor | permitido | correo electrónico operativo: configurado y probado correctamente en [Notificaciones](./notifications#e-mail-smtp) |
 | <span class="ci-ui">Enlaces de inicio de sesión por correo</span> | inicio de sesión sin contraseña (sustituye a la contraseña, no al segundo factor) | **desactivado** | correo electrónico operativo y una dirección pública del servidor |
-| <span class="ci-ui">Código por SMS</span> | segundo factor | **desactivado** | un [Proveedor de SMS](#sms-provider) cuyo último SMS de prueba se haya enviado correctamente |
+| <span class="ci-ui">Código por SMS</span> | segundo factor | **desactivado** | un [proveedor de SMS](#sms-provider) cuyo último SMS de prueba se haya enviado correctamente |
 
-Los **Códigos de recuperación** siempre se aceptan en lugar de un segundo factor y no se pueden desactivar ([Recuperación de contraseña](./password-recovery)).
+Los **códigos de recuperación** siempre se aceptan en lugar de un segundo factor y no se pueden desactivar ([Recuperación de contraseña](./password-recovery)).
 
 ## Quién necesita un segundo factor {#who-needs-a-second-factor}
 
@@ -60,7 +60,7 @@ Los **Códigos de recuperación** siempre se aceptan en lugar de un segundo fact
 
 A las cuentas que no disponen del factor exigido se las dirige a <span class="ci-ui">Configurar la verificación en dos pasos</span> en su próximo inicio de sesión. Hasta que
 dispongan de uno, esa sesión del navegador solo permite acceder a la página de configuración y cerrar sesión; la API HTTP, MCP y las páginas interactivas responden con `403` para esa
-sesión. Debajo de las opciones: <span class="ci-ui">Cuentas locales con un segundo factor: … de ….</span>
+sesión. Debajo de las opciones: <span class="ci-ui">Cuentas locales con segundo factor: … de ….</span>
 
 **Por qué el SMS nunca cuenta para los administradores.** El SMS es el factor más débil: es posible hacerse con el control de los números (duplicado de SIM) e interceptar los
 mensajes. Por tanto, un administrador siempre necesita una aplicación de autenticación, una clave de acceso o códigos por correo electrónico: no puede añadir el SMS
@@ -97,7 +97,7 @@ Al desactivar un tipo de método, su uso se interrumpe de inmediato: los método
 |---|---|
 | Aplicación de autenticación | RFC 6238: HMAC-SHA1, 6 dígitos, intervalos de 30 segundos. Se aceptan los códigos del intervalo anterior, del actual y del siguiente (±30 segundos de desfase del reloj), y cada código funciona una sola vez. La clave de 160 bits se almacena cifrada con las claves de Data Protection de la instalación, nunca vuelve a mostrarse ni se registra en la auditoría. El código QR se genera en el servidor. |
 | Clave de acceso | WebAuthn con verificación de usuario obligatoria (bloqueo de pantalla, PIN, biometría); solo se almacenan las claves públicas. Las claves de acceso detectables permiten iniciar sesión sin nombre de usuario. El inicio de sesión con una clave de acceso es completo: no se solicita ningún otro factor. |
-| Código por correo | 6 dígitos aleatorios, válidos durante 10 minutos, de un solo uso, con un máximo de 5 intentos por código; un código nuevo sustituye al anterior; como máximo, un código cada 30 segundos y 5 cada 15 minutos por método. Se envía directamente con el [diseño de correo electrónico](./notifications#e-mail-layout), nunca a través de la bandeja de salida de notificaciones ni de su registro de entregas. |
+| Código por correo | 6 dígitos aleatorios, válidos durante 10 minutos, de un solo uso, con un máximo de 5 intentos por código; un código nuevo sustituye al anterior; como máximo, un código cada 30 segundos y 5 cada 15 minutos por método. Se envía directamente con la [plantilla de correo electrónico](./notifications#e-mail-layout), nunca a través de la bandeja de salida de notificaciones ni de su registro de entregas. |
 | Código por SMS | Como los códigos por correo electrónico, a través del proveedor de SMS. Los números de teléfono se almacenan en formato internacional (E.164) y se confirman con un código. |
 | Enlace de inicio de sesión | Válido durante 15 minutos, de un solo uso, con un máximo de 3 por cuenta en 15 minutos. Se vincula al navegador que lo solicitó mediante un valor aleatorio en una cookie HttpOnly; solo se conservan los hashes. Al abrirlo, solo se muestra *Continuar con el inicio de sesión*. |
 
@@ -107,8 +107,8 @@ El segundo paso debe completarse en un plazo de 10 minutos.
 ## Proveedor de SMS {#sms-provider}
 
 <span class="ci-ui">Envía los códigos SMS. Los códigos por SMS solo se ofrecen después de que un SMS de prueba con la configuración actual haya funcionado.</span> La página
-repite la advertencia: <span class="ci-ui">El SMS es el segundo factor más débil: es posible hacerse con el control de los números (duplicado de SIM) e interceptar los
-mensajes. Está desactivado de forma predeterminada y nunca es el único segundo factor de los administradores.</span>
+repite la advertencia: <span class="ci-ui">El SMS es el segundo factor más débil: los números pueden ser usurpados (duplicado de SIM) y los mensajes interceptados. Está
+desactivado de forma predeterminada y nunca es el único segundo factor de los administradores.</span>
 
 <Screenshot
   name="sign-in-methods/sms"
@@ -135,7 +135,7 @@ Para cualquier otro proveedor, seleccione <span class="ci-ui">Pasarela HTTP</spa
 
 | Campo | Significado |
 |---|---|
-| <span class="ci-ui">URL de la pasarela</span> | Una URL `https` absoluta (`http` solo para este equipo), sin nombre de usuario ni contraseña. <span class="ci-ui">Marcadores de posición:</span> `{to}` <span class="ci-ui">(el número de teléfono) y</span> `{message}` <span class="ci-ui">(el texto) se sustituyen.</span> |
+| <span class="ci-ui">URL de la pasarela</span> | Una URL `https` absoluta (`http` solo para este equipo), sin nombre de usuario ni contraseña. <span class="ci-ui">Marcadores de posición: se sustituyen</span> `{to}` <span class="ci-ui">(el número de teléfono) y</span> `{message}` <span class="ci-ui">(el texto).</span> |
 | <span class="ci-ui">Método</span> | POST o GET. |
 | <span class="ci-ui">Tipo de contenido</span> | `application/json` o `application/x-www-form-urlencoded`. |
 | <span class="ci-ui">Encabezado de autorización (opcional)</span> | El nombre del encabezado, por ejemplo, `Authorization`. |
@@ -152,7 +152,7 @@ nunca se muestran, se devuelven ni se registran en la auditoría.
 | <span class="ci-msg">Introduzca el remitente como número de teléfono en formato internacional o como SID de un servicio de mensajería (MG…).</span> | El remitente es incorrecto. |
 | <span class="ci-msg">Introduzca una URL https absoluta sin nombre de usuario ni contraseña (http solo para este equipo).</span> | La URL de la pasarela es incorrecta. |
 | <span class="ci-msg">La URL o el cuerpo deben contener ambos marcadores de posición: el número de teléfono y el texto.</span> | Falta un marcador de posición. |
-| <span class="ci-msg">No se ha podido enviar el SMS de prueba: …</span> | La respuesta del proveedor; compruebe las credenciales y el remitente. |
+| <span class="ci-msg">No se pudo enviar el SMS de prueba: …</span> | La respuesta del proveedor; compruebe las credenciales y el remitente. |
 
 ## Claves de acceso detrás de un proxy inverso {#passkeys-behind-a-reverse-proxy}
 

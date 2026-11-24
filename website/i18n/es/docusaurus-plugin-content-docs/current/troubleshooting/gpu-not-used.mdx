@@ -23,7 +23,7 @@ Abra **IA → Modelos de IA locales**. La sección de estado contiene el panel d
 
 <Screenshot
   name="ai-models/gpu-panel"
-  alt="El panel de la GPU mientras un modelo se ejecuta en una GPU dedicada: backend, dispositivo, capas, memoria de vídeo, hilos, autoprueba y GPU detectadas"
+  alt="El panel de la GPU mientras un modelo se ejecuta en una GPU dedicada: backend, dispositivo, capas, memoria de vídeo, subprocesos, autoprueba y GPU detectadas"
   marks={[
     {n: 1, region: 'backend'},
     {n: 2, region: 'device'},
@@ -41,7 +41,7 @@ Abra **IA → Modelos de IA locales**. La sección de estado contiene el panel d
 2. La GPU y su tipo: dedicada, integrada (memoria compartida), virtual o renderizador por software.
 3. Cuántas capas del modelo se ejecutan en la GPU. Si no son todas, parte del modelo se ejecuta en la CPU.
 4. La memoria de vídeo utilizada y libre.
-5. Los hilos de CPU que utiliza llama.cpp.
+5. Los subprocesos de CPU que utiliza llama.cpp.
 6. La autoprueba: la velocidad de la GPU y de la CPU al generar la misma respuesta breve.
 7. Todas las GPU que detecta Vulkan y si se pueden utilizar.
 
@@ -84,8 +84,8 @@ de eso, el panel muestra <span class="ci-ui">Las GPU se detectan cuando el chat 
 | Su propia compilación con `-p:ContextIndexLlamaVulkan=false` | no |
 
 En estos sistemas, el panel muestra <span class="ci-msg">La aceleración por GPU no está disponible en este sistema: los modelos se ejecutan en la CPU. Está
-disponible en Windows y Linux en equipos x64.</span> o el motivo <span class="ci-msg">Esta plataforma no tiene backend de GPU: solo Windows
-y Linux en x64 tienen aceleración; macOS, ARM64 y la imagen del contenedor se ejecutan en la CPU.</span> No se puede cambiar nada al respecto: utilice un
+disponible en Windows y Linux en equipos x64.</span> o el motivo <span class="ci-msg">Esta plataforma no tiene backend de GPU: solo se aceleran
+Windows y Linux en x64; macOS, ARM64 y la imagen de contenedor se ejecutan en la CPU.</span> No se puede cambiar nada al respecto: utilice un
 modelo más pequeño para obtener respuestas más rápidas.
 
 Requisitos de la propia GPU: **Vulkan 1.2 o posterior** y un controlador actualizado. Funcionan las GPU de NVIDIA, AMD e Intel, tanto dedicadas como integradas.
@@ -161,7 +161,7 @@ La GPU debe ser accesible desde el proceso que ejecuta ContextIndex:
 - **Un dispositivo por modelo.** Para utilizar dos GPU, fije cada modelo a su propia GPU (tarjeta del modelo → <span class="ci-ui">Dispositivo</span>). La asignación fija
   se guarda según la identidad de la GPU, no su posición, y se conserva tras las actualizaciones del controlador.
 - **Una GPU fijada que no se puede utilizar** nunca bloquea el modelo: se recurre a la asignación automática, la tarjeta muestra
-  <span class="ci-ui">Fijado en …, ejecutándose en …</span> o <span class="ci-ui">Fijado en …, pero no se puede usar ahora</span> con el
+  <span class="ci-ui">Fijado en …, se ejecuta en …</span> o <span class="ci-ui">Fijado en …, pero no se puede usar ahora</span> con el
   motivo, y los eventos de los modelos registran <span class="ci-ui">Dispositivo fijado no usado</span>. Consulte
   [Dispositivo](../user-guide/local-ai-models#device).
 - **Oculte una GPU** a llama.cpp con la variable de entorno estándar `GGML_VK_VISIBLE_DEVICES` (índices de dispositivos Vulkan separados

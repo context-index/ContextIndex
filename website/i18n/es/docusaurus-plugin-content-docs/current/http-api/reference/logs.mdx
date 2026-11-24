@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 Búsqueda, seguimiento en directo, exportación, envío por correo electrónico y eliminación del registro de la aplicación y del registro de seguridad, y comprobación de la integridad de la cadena
 de hashes del registro de seguridad. Solo con sesión de administrador. Las exportaciones, descargas, envíos por correo electrónico y eliminaciones quedan registrados en el
 [registro de auditoría](../../administration/security-and-audit); para eliminar, es necesario escribir la confirmación `DELETE`. En la interfaz web:
-[Registros](../../administration/logs). Cómo leer esta página: [Referencia de la API](../reference).
+[Registros](../../administration/logs). Cómo interpretar esta página: [Referencia de la API](../reference).
 
 {/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
 
@@ -49,7 +49,7 @@ Buscar en las entradas de registro almacenadas, primero las más recientes (next
 | `projectId` | consulta | string | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
 | `channel` | consulta | string | no |  | Solo entradas de solicitudes de este canal.<br/>Valores habituales:<br/>- `ui`: Interfaz web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabajo en segundo plano |
 | `cursor` | consulta | string | no |  | Cursor de paginación: entradas más antiguas tras la página que lo devolvió como next. |
-| `pageSize` | consulta | integer (int32) | no | `100` | Entradas por página.<br/>Intervalo: de 1 a 500. |
+| `pageSize` | consulta | integer (int32) | no | `100` | Entradas por página.<br/>Intervalo: 1 a 500. |
 
 **Respuestas**
 

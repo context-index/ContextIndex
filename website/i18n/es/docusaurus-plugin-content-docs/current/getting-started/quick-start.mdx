@@ -5,7 +5,7 @@ description: "Desde la descarga hasta la primera búsqueda y la conexión del pr
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Esta página sigue el camino más corto: el archivo de versión en su propio equipo, SQLite y el modo Local. Los pasos llevan unos cinco minutos;
+Esta página sigue el camino más corto: el archivo de versión en su propio equipo, SQLite y el modo local. Los pasos llevan unos cinco minutos;
 la indexación tarda más en repositorios grandes (unos segundos para uno pequeño, unos tres minutos para un repositorio con 6000 archivos).
 Para Docker, consulte [Docker y Docker Compose](../installation/docker); para conocer todos los detalles de una plataforma, consulte [Instalación](../installation/).
 
@@ -36,7 +36,7 @@ La firma de `SHA256SUMS.txt`, la imagen de Docker y las advertencias de SmartScr
 ## 2. Extraer e iniciar {#2-extract-and-start}
 
 Extraiga el archivo comprimido en una carpeta de su elección. Contiene una carpeta, `contextindex-<version>-<platform>`, con `web/` (el
-servidor web) y `cli/` (la herramienta de línea de comandos y el servidor MCP local).
+host web) y `cli/` (la herramienta de línea de comandos y el servidor MCP local).
 
 ```powershell
 # Windows (PowerShell)
@@ -79,7 +79,7 @@ info: Microsoft.Hosting.Lifetime[14]
 +-----------------------------------------------------------------------+
 ```
 
-El recuadro muestra el **Token de configuración** de un solo uso que necesita en el siguiente paso (el token anterior es un ejemplo). Es válido durante 30
+El recuadro muestra el **token de configuración** de un solo uso que necesita en el siguiente paso (el token anterior es un ejemplo). Es válido durante 30
 minutos; puede solicitar uno nuevo en la página de configuración inicial.
 
 Mantenga la ventana abierta: al cerrarla, ContextIndex se detiene. Para ejecutarlo en segundo plano o al iniciar el equipo, consulte la página de su plataforma en
@@ -116,7 +116,7 @@ La búsqueda por palabras clave funciona sin un modelo. Para la búsqueda semán
    mediante SHA-256).
 
 Hágalo antes de indexar: los embeddings de los proyectos que se indexan después de la descarga se generan de inmediato. Los embeddings de los proyectos indexados anteriormente se
-generan automáticamente en la siguiente ejecución de indexación tras la descarga (opción <span class="ci-ui">Indexar automáticamente después de descargar un
+generan automáticamente en la siguiente ejecución de indexación tras la descarga (opción <span class="ci-ui">Indexar automáticamente tras descargar un
 modelo</span>, activada de forma predeterminada).
 
 ## 5. Añadir un proyecto e indexarlo {#5-add-a-project-and-index-it}
@@ -130,7 +130,7 @@ modelo</span>, activada de forma predeterminada).
    <span class="ci-ui">Añadir carpeta</span> e introduzca un <span class="ci-ui">Nombre de carpeta</span> (un identificador corto, como `src` o `docs`)
    y la <span class="ci-ui">Ruta absoluta</span> de una carpeta de este equipo, por ejemplo, `C:\src\my-service` o
    `/home/me/src/my-service`. Los repositorios Git se reconocen automáticamente. La carpeta solo se lee, nunca se modifica.
-4. **Indexación**: mantenga la programación <span class="ci-ui">Predeterminado del sistema</span> (con la configuración inicial, cada 30 minutos y solo los archivos modificados)
+4. **Indexación**: mantenga la programación <span class="ci-ui">Predeterminado del sistema</span> (de forma predeterminada, cada 30 minutos y solo los archivos modificados)
    o elija <span class="ci-ui">Al detectar cambios</span> para indexar poco después de cada cambio.
 5. **Revisión**: seleccione <span class="ci-ui">Crear e iniciar la indexación</span>.
 
@@ -147,11 +147,11 @@ la búsqueda por palabras clave y la búsqueda semántica. Consulte [Buscar](../
 
 ## 7. Conectar su agente de programación (MCP) {#7-connect-your-coding-agent-mcp}
 
-Su agente de programación inicia por sí mismo el servidor MCP local de ContextIndex (`contextindex mcp`, stdio) y lee el mismo índice. El servidor web no
+Su agente de programación inicia por sí mismo el servidor MCP local de ContextIndex (`contextindex mcp`, stdio) y lee el mismo índice. El host web no
 necesita estar en ejecución para ello, pero mantiene el índice actualizado.
 
 Abra **Desarrolladores → Integraciones y MCP**. La pestaña <span class="ci-ui">Local · stdio</span> muestra fragmentos listos para usar con la ruta de
-su directorio de datos. Utilice la **Ruta absoluta** de `cli/contextindex` (`cli\contextindex.exe` en Windows) en la carpeta que ha extraído.
+su directorio de datos. Utilice la **ruta absoluta** de `cli/contextindex` (`cli\contextindex.exe` en Windows) en la carpeta que ha extraído.
 
 **Claude Code:**
 

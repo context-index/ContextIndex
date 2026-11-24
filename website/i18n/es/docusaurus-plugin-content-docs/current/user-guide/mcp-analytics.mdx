@@ -83,7 +83,7 @@ se actualiza automáticamente. Al abrirla, muestra las últimas 24 horas agrupad
 |---|---|---|
 | 1 | <span class="ci-ui">Sesiones stdio activas</span> | Servidores MCP stdio locales <span class="ci-ui">con llamadas en los últimos 5 minutos</span>. |
 | 2 | <span class="ci-ui">Clientes HTTP activos</span> | Llamadores autenticados distintos de `/mcp` con solicitudes correctas en los últimos 5 minutos. El transporte HTTP no mantiene sesiones, por lo que se cuentan llamadores, no conexiones. |
-| 3 | <span class="ci-ui">Solicitudes al endpoint MCP</span> | Todas las solicitudes HTTP a `/mcp` en el intervalo (una llamada a una herramienta puede implicar varias solicitudes), con <span class="ci-ui">… fallos de autenticación · … limitadas por frecuencia</span>. |
+| 3 | <span class="ci-ui">Solicitudes al endpoint MCP</span> | Todas las solicitudes HTTP a `/mcp` en el intervalo (una llamada a una herramienta puede implicar varias solicitudes), con <span class="ci-ui">… errores de autenticación · … limitadas por frecuencia</span>. |
 | 4 | <span class="ci-ui">P95 del endpoint MCP</span> | El percentil 95 del tiempo de respuesta del endpoint, con su <span class="ci-ui">Tasa de errores …</span>. |
 
 Las cifras 1 y 2 siempre describen los últimos 5 minutos, sea cual sea el intervalo. Las cifras 3 y 4 se ocultan mientras esté aplicado el filtro *Herramienta MCP*,
@@ -146,8 +146,8 @@ Cinco tablas pequeñas de las mismas llamadas, cada una con <span class="ci-ui">
 2. <span class="ci-ui">Por cliente autenticado</span>: <span class="ci-ui">Cliente OAuth o clave de API (verificados por el servidor).</span>
    Las filas indican <span class="ci-ui">Cliente OAuth …</span>, <span class="ci-ui">Clave de API …</span> (el nombre de la clave) o
    <span class="ci-ui">Usuario …</span>.
-3. <span class="ci-ui">Por etiqueta de cliente</span>: <span class="ci-ui">El nombre clientInfo que el cliente MCP declara sobre sí mismo; no está
-   verificado.</span>, marcado como <span class="ci-ui">autodeclarado (no fiable)</span>. En la captura, dos clientes se identificaron como
+3. <span class="ci-ui">Por etiqueta de cliente</span>: <span class="ci-ui">El nombre clientInfo que el cliente MCP declara sobre sí mismo; no se
+   verifica.</span>, marcado como <span class="ci-ui">autodeclarado (no fiable)</span>. En la captura, dos clientes se identificaron como
    `coding-agent` y `docs-assistant`. Cualquier cliente puede enviar cualquier nombre, por lo que nunca debe basar una decisión en él; su registro se puede
    desactivar en la [configuración de supervisión](../administration/monitoring).
 4. <span class="ci-ui">Por usuario</span>.

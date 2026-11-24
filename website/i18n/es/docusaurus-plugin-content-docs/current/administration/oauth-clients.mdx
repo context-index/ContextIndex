@@ -33,7 +33,7 @@ nombre de los usuarios.</span>
 
 :::info[¿Clave de API u OAuth?]
 
-Ambos proporcionan el mismo acceso de solo lectura. El usuario crea una **Clave de API** y la pega en el cliente; funciona con cualquier cliente. **OAuth**
+Ambos proporcionan el mismo acceso de solo lectura. El usuario crea una **clave de API** y la pega en el cliente; funciona con cualquier cliente. **OAuth**
 requiere un cliente compatible (muchos clientes MCP lo son): el usuario inicia sesión a través del navegador, no se copia nada y el acceso finaliza
 cuando el usuario cambia la contraseña o un administrador quita el cliente. Consulte [Acceso a la API](../user-guide/api-access).
 
@@ -156,8 +156,8 @@ Encima de las marcas: <span class="ci-ui">… solicita acceso a ContextIndex com
 2. Los ámbitos, cada uno con su significado: `contextindex.read` <span class="ci-ui">buscar y leer el conocimiento de sus proyectos</span>, `openid`
    <span class="ci-ui">confirmar su identidad</span>, `profile` <span class="ci-ui">su nombre de usuario</span>, `offline_access`
    <span class="ci-ui">permanecer conectado hasta que se revoque (tokens de actualización)</span>. `contextindex.read` siempre forma parte de la solicitud.
-3. <span class="ci-ui">El acceso es de solo lectura: la aplicación puede buscar y leer los proyectos a los que usted tiene acceso, pero nunca puede modificar datos ni
-   administrar ContextIndex. El acceso finaliza cuando cambia su contraseña o un administrador quita la aplicación.</span>
+3. <span class="ci-ui">El acceso es de solo lectura: la aplicación puede buscar y leer los proyectos a los que usted tiene acceso, pero nunca puede cambiar datos ni
+   administrar ContextIndex. Finaliza cuando usted cambie su contraseña o un administrador elimine la aplicación.</span>
 4. <span class="ci-ui">Denegar</span> o <span class="ci-ui">Permitir acceso de solo lectura</span>.
 
 Un cliente que se ha registrado por sí mismo recibe una advertencia adicional:
@@ -168,8 +168,8 @@ Un cliente que se ha registrado por sí mismo recibe una advertencia adicional:
   marks={[{n: 1, region: 'warning'}]}
 />
 
-1. <span class="ci-ui">Esta aplicación se ha registrado por sí misma y no ha sido revisada por un administrador. Continúe solo si ha iniciado
-   usted este proceso de inicio de sesión.</span>
+1. <span class="ci-ui">Esta aplicación se registró por sí misma y ningún administrador la ha revisado. Continúe solo si usted mismo inició este
+   inicio de sesión.</span>
 
 Para los clientes registrados por un administrador, ContextIndex recuerda la decisión: en un inicio de sesión posterior con los mismos ámbitos no vuelve a preguntar.
 Si el cliente es desconocido o la URI de redirección no está registrada, se muestra <span class="ci-msg">Esta solicitud de autorización no es válida o la
@@ -193,22 +193,22 @@ se elimina el cliente. Las claves de firma y cifrado se generan una sola vez y s
 | Lo que ve | Causa | Solución |
 |---|---|---|
 | <span class="ci-ui">OAuth está deshabilitado</span>: <span class="ci-ui">El servidor de autorización OAuth está deshabilitado (ContextIndex:OAuth:Enabled=false).</span> | La configuración ha desactivado el servidor OAuth. En ese caso, los clientes MCP solo usan claves de API. | Establezca `ContextIndex:OAuth:Enabled` en `true` y reinicie. |
-| Los clientes reciben un error de `/connect/…` en un servidor central: <span class="ci-msg">El servidor de autorización OAuth no está disponible: en modo central, su emisor y su recurso no deben obtenerse del encabezado Host de la solicitud. Configure ContextIndex:PublicBaseUrl (o AllowedHosts de forma explícita) y reinicie el servidor.</span> | Modo central sin una URL base pública. | Establezca `ContextIndex:PublicBaseUrl` (por ejemplo, `https://contextindex.example.org`) y reinicie. |
+| Los clientes reciben un error de `/connect/…` en un servidor central: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Modo central sin una URL base pública. | Establezca `ContextIndex:PublicBaseUrl` (por ejemplo, `https://contextindex.example.org`) y reinicie. |
 | El inicio de sesión falla a través de HTTP sin cifrar desde otro equipo. | Los endpoints OAuth requieren HTTPS, excepto desde el mismo equipo (bucle invertido). | Use HTTPS o, si está detrás de un proxy que termina TLS, establezca `ContextIndex:AllowInsecureHttp`. |
 
 ## Mensajes y soluciones {#messages-and-solutions}
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">Se requiere un nombre para mostrar de 1-100 caracteres.</span> | El nombre está vacío o es demasiado largo. | Introduzca un nombre más corto. |
-| <span class="ci-msg">El ID de cliente debe tener 3-100 caracteres (letras, dígitos, «.», «_», «:», «-»).</span> | Contiene otro carácter o es demasiado corto. | Corrija el identificador o déjelo vacío. |
-| <span class="ci-msg">Ya existe un cliente OAuth con el ID «…».</span> | El identificador ya está en uso. | Elija otro identificador o edite el cliente existente. |
-| <span class="ci-msg">Se requiere al menos una URI de redirección.</span> | El campo está vacío. | Introduzca la URI de redirección indicada en la documentación del cliente. |
-| <span class="ci-msg">Se permiten como máximo 10 URI de redirección.</span> | Hay más de 10 líneas. | Quite las URI que no se utilicen. |
-| <span class="ci-msg">«…» no es una URI absoluta.</span> | Es una ruta relativa o contiene un error de escritura. | Escriba la URI completa con el esquema y el host. |
-| <span class="ci-msg">«…» no debe contener un fragmento ni información de usuario.</span> | La URI contiene `#…` o `user@`. | Quítelos. |
-| <span class="ci-msg">«…» no está permitida: use https, http://127.0.0.1, http://[::1] o http://localhost, o un esquema de uso privado de dominio inverso.</span> | HTTP sin cifrar a otro host o un esquema no compatible. | Use HTTPS o una dirección de bucle invertido. |
-| <span class="ci-msg">No se ha encontrado el cliente OAuth.</span> | El cliente se ha eliminado entretanto. | Recargue la página. |
+| <span class="ci-msg">A display name of 1-100 characters is required.</span> | El nombre está vacío o es demasiado largo. | Introduzca un nombre más corto. |
+| <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> | Contiene otro carácter o es demasiado corto. | Corrija el identificador o déjelo vacío. |
+| <span class="ci-msg">An OAuth client with ID '…' already exists.</span> | El identificador ya está en uso. | Elija otro identificador o edite el cliente existente. |
+| <span class="ci-msg">At least one redirect URI is required.</span> | El campo está vacío. | Introduzca la URI de redirección indicada en la documentación del cliente. |
+| <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | Hay más de 10 líneas. | Quite las URI que no se utilicen. |
+| <span class="ci-msg">'…' is not an absolute URI.</span> | Es una ruta relativa o contiene un error de escritura. | Escriba la URI completa con el esquema y el host. |
+| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | La URI contiene `#…` o `user@`. | Quítelos. |
+| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | HTTP sin cifrar a otro host o un esquema no compatible. | Use HTTPS o una dirección de bucle invertido. |
+| <span class="ci-msg">OAuth client not found.</span> | El cliente se ha eliminado entretanto. | Recargue la página. |
 
 ## Casos de uso {#use-cases}
 

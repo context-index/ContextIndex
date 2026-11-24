@@ -8,7 +8,7 @@ licencias. La lista de referencia se encuentra en
 [`THIRD-PARTY-NOTICES.md`](https://github.com/context-index/ContextIndex/blob/main/THIRD-PARTY-NOTICES.md), en el repositorio; también se
 incluye en cada archivo de versión. Esta página muestra el mismo contenido para esta versión.
 
-ContextIndex es de código disponible bajo la ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`). Utiliza los siguientes componentes de terceros:
+ContextIndex es de código fuente disponible bajo la ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`). Utiliza los siguientes componentes de terceros:
 
 | Componente | Licencia | Uso |
 |---|---|---|
@@ -47,7 +47,7 @@ ContextIndex es de código disponible bajo la ContextIndex Source Available Lice
 
 **Modelos de embeddings (no se distribuyen, un administrador los descarga bajo demanda, revisiones fijadas, verificados mediante SHA-256):**
 
-| Modelo (id. del catálogo) | Repositorio de origen @ revisión | Licencia |
+| Modelo (id del catálogo) | Repositorio de origen @ revisión | Licencia |
 |---|---|---|
 | `multilingual-e5-small`, `multilingual-e5-small-fp16` | `Xenova/multilingual-e5-small` @ `761b726dd34fb83930e26aab4e9ac3899aa1fa78` (conversión a ONNX de `intfloat/multilingual-e5-small`; `onnx/model_quantized.onnx` int8, `onnx/model_fp16.onnx` para el modelo opcional de GPU) | MIT |
 | `embeddinggemma-300m` | `onnx-community/embeddinggemma-300m-ONNX` @ `5090578d9565bb06545b4552f76e6bc2c93e4a66` (de `google/embeddinggemma-300m`) | [Condiciones de uso de Gemma](https://ai.google.dev/gemma/terms) y [Política de usos prohibidos de Gemma](https://ai.google.dev/gemma/prohibited_use_policy) – se muestran en la interfaz; la descarga requiere una aceptación explícita (registrada en la auditoría) |
@@ -57,7 +57,7 @@ ContextIndex es de código disponible bajo la ContextIndex Source Available Lice
 
 **Modelos de chat (no se distribuyen, un administrador los descarga bajo demanda tras aceptar la licencia (aceptación registrada en la auditoría), revisiones fijadas, verificados mediante SHA-256; ContextIndex no ejecuta nada de estos repositorios):**
 
-| Modelo (id. del catálogo) | Repositorio de origen @ revisión, archivo | Licencia |
+| Modelo (id del catálogo) | Repositorio de origen @ revisión, archivo | Licencia |
 |---|---|---|
 | `qwen3-4b-q4km` | `Qwen/Qwen3-4B-GGUF` @ `bc640142c66e1fdd12af0bd68f40445458f3869b`, `Qwen3-4B-Q4_K_M.gguf` (2 497 280 256 bytes) | Apache-2.0 |
 | `qwen3-8b-q4km` | `Qwen/Qwen3-8B-GGUF` @ `7c41481f57cb95916b40956ab2f0b139b296d974`, `Qwen3-8B-Q4_K_M.gguf` (5 027 783 488 bytes; SHA-256 `d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785`) | Apache-2.0 |

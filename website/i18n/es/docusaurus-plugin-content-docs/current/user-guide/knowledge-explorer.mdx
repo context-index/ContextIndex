@@ -34,10 +34,10 @@ Abra <span class="ci-ui">Explorador de conocimiento</span> en la barra lateral (
      `module`, `endpoint`, `class`, `interface`, `record`, `struct`, `enum`, `widget`, `method`, `function`, `table`, `view`, `column`,
      `trigger`, `procedure` y más. Las etiquetas pulsadas están activas.
    - <span class="ci-ui">Proyectos</span> (<span class="ci-ui">Vacío = todos los proyectos que puede leer</span>), que se muestra cuando hay más de un proyecto.
-2. <span class="ci-ui">Análisis de impacto</span>: <span class="ci-ui">¿Qué deja de funcionar si cambia una tabla, una clase o una funcionalidad? El impacto confirmado y el posible
-   se muestran por separado.</span> con <span class="ci-ui">Abrir análisis de impacto</span>.
-3. <span class="ci-ui">Jerarquía de la documentación</span>: <span class="ci-ui">Capítulos derivados de la numeración de los encabezados (p. ej., 1.2.3) con capítulos superiores ausentes o
-   ambiguos.</span> Seleccione el proyecto y <span class="ci-ui">Abrir</span>. Consulte [más abajo](#documentation-hierarchy).
+2. <span class="ci-ui">Análisis de impacto</span>: <span class="ci-ui">¿Qué se rompe si cambia una tabla, una clase o una funcionalidad? El impacto confirmado y el posible se mantienen
+   separados.</span> con <span class="ci-ui">Abrir análisis de impacto</span>.
+3. <span class="ci-ui">Jerarquía de la documentación</span>: <span class="ci-ui">Capítulos derivados de la numeración de encabezados (p. ej., 1.2.3) cuyo capítulo superior falta o es
+   ambiguo.</span> Seleccione el proyecto y <span class="ci-ui">Abrir</span>. Consulte [más abajo](#documentation-hierarchy).
 4. <span class="ci-ui">Detalles de la tabla</span>: <span class="ci-ui">Columnas, claves, índices, desencadenadores, usos y documentación de una tabla
    o vista de base de datos.</span> Introduzca el <span class="ci-ui">Nombre de la tabla</span> (`dbo.Orders`) y seleccione <span class="ci-ui">Abrir</span>. Consulte [la vista de
    tabla](#the-table-view).
@@ -117,7 +117,7 @@ Un administrador establece la profundidad máxima ([Configuración](../administr
 completo: <span class="ci-ui">Completo dentro de los límites seleccionados.</span>, o <span class="ci-ui">Puede que el resultado esté incompleto</span> con
 los motivos (<span class="ci-ui">Se alcanzó el límite de nodos o de profundidad.</span>, <span class="ci-ui">… referencias no se pudieron resolver a
 entidades indexadas.</span>, <span class="ci-ui">… referencias ambiguas no se pudieron asignar a una única entidad.</span>, <span
-class="ci-ui">… relaciones inferidas se excluyeron.</span>, <span class="ci-ui">Se detectaron ciclos; cada ciclo se muestra una vez.</span>).
+class="ci-ui">Se excluyeron … relaciones inferidas.</span>, <span class="ci-ui">Se detectaron ciclos; cada ciclo se muestra una vez.</span>).
 
 ### Cuando no se encuentra la entidad {#not-found}
 
@@ -146,7 +146,7 @@ Una tabla o vista de base de datos (`/explore/table?name=owners`) procedente del
 - <span class="ci-ui">Documentación</span> que la describe y sus <span class="ci-ui">Definiciones</span>.
 
 Sin coincidencias: <span class="ci-msg">No se encontró ninguna tabla ni vista con este nombre.</span> — <span class="ci-msg">Puede que la tabla aún no esté
-indexada o que esté definida en un proyecto que no puede leer.</span>; sin columnas: <span class="ci-ui">No se conocen columnas para esta tabla.</span>
+indexada o que esté definida en un proyecto que usted no puede leer.</span>; sin columnas: <span class="ci-ui">No se conocen columnas para esta tabla.</span>
 
 ## Jerarquía de la documentación {#documentation-hierarchy}
 

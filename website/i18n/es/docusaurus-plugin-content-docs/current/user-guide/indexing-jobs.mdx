@@ -74,7 +74,7 @@ Si no hay ninguna ejecución activa, la sección indica <span class="ci-ui">No h
 ### Toda la indexación en curso {#all-running-indexing}
 
 Encima de los trabajos en curso, <span class="ci-ui">Toda la indexación en curso</span> agrupa todas las ejecuciones activas: <span class="ci-ui">Ejecuciones: … ·
-… completado</span> y el tiempo restante (<span class="ci-ui">quedan aproximadamente …</span>, <span class="ci-ui">queda menos de un minuto</span> o
+… hecho</span> y el tiempo restante (<span class="ci-ui">quedan unos …</span>, <span class="ci-ui">queda menos de un minuto</span> o
 <span class="ci-ui">tiempo restante aún desconocido</span> mientras aún no se conoce el ritmo de una ejecución), junto con las escrituras en la base de datos de las ejecuciones. El tiempo restante se calcula a partir
 del ritmo de cada ejecución hasta ese momento; la ejecución más lenta determina la estimación. Los totales aumentan a medida que las ejecuciones descubren archivos, por lo que la estimación es aproximada al principio. Las mismas
 cifras aparecen en las tarjetas de los modelos de embeddings: [Uso en directo](./models-and-embeddings#live-usage).
@@ -116,7 +116,7 @@ La reconstrucción completa se inicia en la [página del proyecto](./projects) (
 
 <span class="ci-ui">Cola e historial de ejecuciones</span> enumera las ejecuciones de los proyectos que puede leer, con las más recientes primero: en cola, en curso y
 finalizadas. <span class="ci-ui">Haga clic en una ejecución para mostrar su diagnóstico.</span> Debajo de la tabla: <span class="ci-ui">Se muestran … de … ejecuciones
-coincidentes (más recientes primero).</span> La página carga las 100 ejecuciones coincidentes más recientes y las muestra de 10 en 10.
+coincidentes (las más recientes primero).</span> La página carga las 100 ejecuciones coincidentes más recientes y las muestra de 10 en 10.
 
 ### Filtros {#filters}
 
@@ -185,13 +185,13 @@ tablas. La dirección `/indexing?project=eshop` abre la página filtrada por un 
 
 | Estado | Significado |
 |---|---|
-| <span class="ci-ui">En cola</span> | Esperando a que haya una plaza libre. De forma predeterminada, hay dos ejecuciones de proyectos distintos activas a la vez, tanto con SQLite como con PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, véase la [referencia de configuración](../administration/configuration-reference)). Al cancelar una ejecución en cola, esta termina de inmediato con el resumen «Cancelado antes de comenzar.». |
+| <span class="ci-ui">En cola</span> | Esperando a que haya una plaza libre. De forma predeterminada, hay dos ejecuciones de proyectos distintos activas a la vez, tanto con SQLite como con PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, véase la [referencia de configuración](../administration/configuration-reference)). Al cancelar una ejecución en cola, esta termina de inmediato con el resumen «Cancelled before start.». |
 | <span class="ci-ui">En ejecución</span> | Activa; véase [Indexando ahora](#indexing-now). |
 | <span class="ci-ui">Correcto</span> | Finalizada sin errores. |
 | <span class="ci-ui">Completado con errores</span> | Finalizada, pero se han producido errores en algunos archivos o pasos. El índice se puede utilizar; los archivos con errores se enumeran en el diagnóstico y en el registro de ejecución. |
 | <span class="ci-ui">Error</span> | La ejecución se detuvo por un error (que se muestra como <span class="ci-ui">Error de ejecución</span> en la página de la ejecución). |
 | <span class="ci-ui">Cancelado</span> | Detenida por un usuario. |
-| <span class="ci-ui">Interrumpido</span> | ContextIndex se detuvo o se reinició durante la ejecución («Interrumpido por un reinicio de la aplicación.»). Las ejecuciones en cola se vuelven a iniciar tras un reinicio. |
+| <span class="ci-ui">Interrumpido</span> | ContextIndex se detuvo o se reinició durante la ejecución («Interrupted by an application restart.»). Las ejecuciones en cola se vuelven a iniciar tras un reinicio. |
 
 ### Desencadenadores {#triggers}
 
@@ -255,7 +255,7 @@ Las fases son `scan` (enumeración de las carpetas), `read`, `parse`/`analyze`, 
 />
 
 1. El encabezado <span class="ci-ui">Ejecución de indexación · …</span>: estado, identificador abreviado de la ejecución (el identificador completo aparece en la información emergente), desencadenante,
-   <span class="ci-ui">Reconstrucción completa</span> o <span class="ci-ui">Incremental</span>, y <span class="ci-ui">en cola … por …</span>.
+   <span class="ci-ui">Reconstrucción completa</span> o <span class="ci-ui">Incremental</span>, y <span class="ci-ui">puesta en cola … por …</span>.
    Los botones: <span class="ci-ui">Estadísticas y calidad</span> (las estadísticas del proyecto), <span class="ci-ui">Cancelar ejecución</span>
    (en cola o en curso) y <span class="ci-ui">Reintentar archivos con errores</span> (véase [más abajo](#retry-failed-files)).
 2. Las cifras principales:
@@ -264,7 +264,7 @@ Las fases son `scan` (enumeración de las carpetas), `read`, `parse`/`analyze`, 
    - <span class="ci-ui">Error</span>, con <span class="ci-ui">… archivos distintos con errores</span>;
    - <span class="ci-ui">Con embeddings</span>, con <span class="ci-ui">… embeddings pendientes</span>;
    - <span class="ci-ui">Rendimiento</span>: <span class="ci-ui">… archivos/s</span> y <span class="ci-ui">… embeddings/s</span>;
-   - <span class="ci-ui">CPU y memoria</span>: el uso de CPU del proceso durante la ejecución, con <span class="ci-ui">máximo … · lectura
+   - <span class="ci-ui">CPU y memoria</span>: el uso de CPU del proceso durante la ejecución, con <span class="ci-ui">pico … · leído
      …</span> (máximo de memoria, bytes leídos de los archivos modificados). El tiempo de CPU corresponde a todo el proceso, por lo que se incluye el trabajo simultáneo (búsquedas,
      chats).
 3. <span class="ci-ui">Tiempos por fase (ms)</span>: <span class="ci-ui">Tiempo empleado en cada fase de la canalización.</span> —
@@ -318,9 +318,9 @@ debajo aparece: <span class="ci-ui">… entradas</span>. Para los usuarios que p
 ### Reintentar archivos con errores {#retry-failed-files}
 
 <span class="ci-ui">Reintentar archivos con errores</span> aparece en una ejecución finalizada con archivos con errores, para los usuarios que pueden administrar el proyecto.
-Pregunta <span class="ci-ui">¿Poner en cola una ejecución incremental para este proyecto? Se reintentan los archivos que no se pudieron leer o almacenar (… con errores en esta ejecución);
+Pregunta <span class="ci-ui">¿Poner en cola una ejecución incremental para este proyecto? Se reintentan los archivos que no se pudieron leer ni almacenar (… con errores en esta ejecución);
 los archivos con errores del analizador solo se vuelven a analizar cuando cambian o con una reconstrucción completa.</span> y después muestra
-<span class="ci-ui">Reintento en cola</span>: <span class="ci-ui">Se reintentan … archivos que no se pudieron leer o almacenar; … archivos tuvieron
+<span class="ci-ui">Reintento en cola</span>: <span class="ci-ui">Se reintentan … archivos que no se pudieron leer ni almacenar; … archivos tuvieron
 errores del analizador.</span> con el enlace <span class="ci-ui">Abrir la ejecución en cola</span>.
 
 ## Mensajes {#messages}
@@ -331,8 +331,8 @@ errores del analizador.</span> con el enlace <span class="ci-ui">Abrir la ejecuc
 | <span class="ci-msg">La ejecución ya no está en curso ni en cola.</span> | La ejecución terminó antes de que llegara la cancelación. | No es necesario hacer nada. |
 | <span class="ci-ui">Ejecución no encontrada</span> — <span class="ci-ui">La ejecución no existe (ya) o pertenece a un proyecto que usted no puede leer.</span> | Un enlace antiguo (la ejecución se eliminó con su historial) o un proyecto al que no tiene acceso. | <span class="ci-ui">Trabajos de indexación</span> vuelve a la lista. |
 | <span class="ci-msg">No se pudo cargar la ejecución.</span> | No se pudo leer la base de datos. | Vuelva a intentarlo; compruebe el registro del servidor. |
-| *El proyecto no tiene carpetas de origen habilitadas.* (advertencia, fase `scan`) | Todas las carpetas del proyecto están deshabilitadas o se han quitado. | Añada o habilite una carpeta en la página del proyecto. |
-| *Omitido: el proyecto mezcla worktrees o ramas de un mismo repositorio Git, lo que este servidor bloquea.* (error de ejecución) | Dos carpetas del proyecto son worktrees o ramas distintos de un mismo repositorio. | Conserve una de ellas o colóquelas en proyectos separados. |
+| *The project has no enabled source folders.* (advertencia, fase `scan`) | Todas las carpetas del proyecto están deshabilitadas o se han quitado. | Añada o habilite una carpeta en la página del proyecto. |
+| *Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.* (error de ejecución) | Dos carpetas del proyecto son worktrees o ramas distintos de un mismo repositorio. | Conserve una de ellas o colóquelas en proyectos separados. |
 
 Más causas y soluciones: [Problemas de indexación](../troubleshooting/indexing-problems).
 

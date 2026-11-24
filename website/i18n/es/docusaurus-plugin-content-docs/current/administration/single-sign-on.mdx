@@ -1,6 +1,6 @@
 ---
 title: "Inicio de sesión único (OpenID Connect)"
-description: "Inicie sesión con el proveedor de identidad de la empresa: las claves de configuración, el URI de redirección, la asignación de grupos a roles, las cuentas automáticas, la duración de las sesiones y qué hacer cuando falla el inicio de sesión."
+description: "Inicie sesión con el proveedor de identidad de la empresa: las claves de configuración, la URI de redirección, la asignación de grupos a roles, las cuentas automáticas, la duración de las sesiones y qué hacer cuando falla el inicio de sesión."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -8,7 +8,7 @@ import Screenshot from '@site/src/components/Screenshot';
 ContextIndex permite que los usuarios inicien sesión con un proveedor de identidad externo **OpenID Connect** (Microsoft Entra ID, Keycloak, Okta, Auth0,
 Google Workspace, Authentik, ADFS y otros). Las cuentas locales siguen funcionando junto con este método. El inicio de sesión único se configura en
 `appsettings.json` o mediante variables de entorno, no en la interfaz, y surte efecto tras reiniciar. Resulta especialmente útil en el
-[modo Central](./deployment-modes).
+[modo central](./deployment-modes).
 
 <Screenshot
   name="sso/login"
@@ -76,7 +76,7 @@ almacén de secretos.
 | `ContextIndex:Oidc:MaxSessionLifetime` | `1.00:00:00` (24 horas) | Duración absoluta de una sesión iniciada mediante inicio de sesión único (formato `d.hh:mm:ss`). Una vez transcurrida, el usuario vuelve a iniciar sesión en el proveedor. Cero o menos: se utiliza el valor predeterminado. |
 
 Con `Enabled` activado pero sin `Authority` o `ClientId`, el servidor no se inicia:
-<span class="ci-msg">ContextIndex:Oidc requiere Authority y ClientId cuando está habilitado.</span>
+<span class="ci-msg">ContextIndex:Oidc requires Authority and ClientId when enabled.</span>
 
 El formulario de inicio de sesión de la página solo puede enviar solicitudes POST a ContextIndex y a la autoridad configurada (Content-Security-Policy `form-action`).
 
@@ -123,7 +123,7 @@ Cualquier fallo lleva a la página de inicio de sesión con el mensaje <span cla
 
 | Acción de auditoría | Causa | Solución |
 |---|---|---|
-| `login.external-failed` (con el error en *Detalles*) | No se puede acceder al proveedor, el URI de redirección no está registrado, el estado o el nonce no son válidos (por ejemplo, el inicio de sesión ha tardado demasiado o las cookies están bloqueadas) o se ha rechazado el token. | Compruebe el URI de redirección, la autoridad y el secreto de cliente; consulte el registro del servidor. |
+| `login.external-failed` (con el error en *Detalles*) | No se puede acceder al proveedor, la URI de redirección no está registrada, el estado o el nonce no son válidos (por ejemplo, el inicio de sesión ha tardado demasiado o las cookies están bloqueadas) o se ha rechazado el token. | Compruebe la URI de redirección, la autoridad y el secreto de cliente; consulte el registro del servidor. |
 | `login.external-denied` | El proveedor ha respondido `access_denied`: el usuario ha cancelado o no está asignado a la aplicación. | Asigne el usuario a la aplicación en el proveedor. |
 | `login.external-rejected` — `auto-provisioning disabled` | Un usuario desconocido y `AutoProvisionUsers=false`. | Active las cuentas automáticas o vincule primero la cuenta. |
 | `login.external-rejected` — `user disabled` | La cuenta está deshabilitada en ContextIndex. | Habilítela en Usuarios y acceso. |
@@ -135,7 +135,7 @@ lo que confirma qué ha leído el servidor de su configuración. Más ayuda: [Pr
 
 ## Casos de uso {#use-cases}
 
-- **Cualquier persona con una cuenta de la empresa puede leer.** Deje `AutoProvisionUsers` activado y otorgue la concesión Lectura al grupo de todos los empleados (o a *Todos los proyectos*
+- **Cualquier persona con una cuenta de la empresa puede leer.** Deje `AutoProvisionUsers` activado y otorgue la concesión Leer al grupo de todos los empleados (o a *Todos los proyectos*
   para el rol Lector) en [Usuarios y acceso](./users-and-access#project-permissions).
 - **Administradores por grupo.** Incluya a los administradores de ContextIndex en un grupo del proveedor y añádalo a
   `AdministratorGroups`. Mantenga un administrador local por si no se puede acceder al proveedor.
@@ -144,6 +144,6 @@ lo que confirma qué ha leído el servidor de su configuración. Más ayuda: [Pr
 ## Páginas relacionadas {#related-pages}
 
 - [Usuarios y acceso](./users-and-access): roles y concesiones de grupo.
-- [Modo Local y Central](./deployment-modes).
+- [Modos local y central](./deployment-modes).
 - [Clientes OAuth](./oauth-clients): inicio de sesión de clientes MCP remotos (un mecanismo diferente: en ese caso, ContextIndex es el servidor de autorización).
 - [Referencia de configuración](./configuration-reference).

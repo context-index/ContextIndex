@@ -34,7 +34,7 @@ forman parte de los paquetes de diagnóstico.
 contextindex backup [--output <folder>] [--management-only]
 ```
 
-Crea una **copia coherente en línea**: el servidor web puede seguir ejecutándose. Las bases de datos SQLite se copian con `VACUUM INTO` (una copia limpia de una
+Crea una **copia coherente en línea**: el host web puede seguir ejecutándose. Las bases de datos SQLite se copian con `VACUUM INTO` (una copia limpia de una
 base de datos en uso), se copian el anillo de claves y `database.json`, y se registra cada archivo con su SHA-256 y su tamaño en `manifest.json`,
 junto con la versión del producto, las migraciones aplicadas y notas como *Las bases de datos PostgreSQL NO están incluidas*. La copia de seguridad se
 escribe como `<name>.partial` y solo se cambia de nombre después de verificarla.
@@ -65,7 +65,7 @@ Una carpeta de copia de seguridad tiene este aspecto:
 Las copias de seguridad previas a una actualización se crean automáticamente y se llaman `<timestamp>-pre-upgrade-<version>`. Las copias de seguridad **nunca se eliminan
 automáticamente**: elimine usted mismo las antiguas de `<data>/backups` y `<data>/projects/backups`.
 
-Ejecute la CLI con el **mismo directorio de datos y la misma cuenta** que el servidor web (consulte [Linux](./linux#3-install-as-a-server-systemd-system-service)
+Ejecute la CLI con el **mismo directorio de datos y la misma cuenta** que el host web (consulte [Linux](./linux#3-install-as-a-server-systemd-system-service)
 y [Windows](./windows#run-as-a-windows-service)); de lo contrario, hará una copia de seguridad de otro directorio de datos, que podría estar vacío.
 
 ### Verificar una copia de seguridad {#verify-a-backup}
@@ -125,7 +125,7 @@ docker compose -f compose.release.yaml exec contextindex contextindex backup
 docker compose -f compose.release.yaml cp contextindex:/data/backups ./contextindex-backups
 ```
 
-**Configuración superpuesta de PostgreSQL:** cree volcados de las bases de datos desde el contenedor `postgres` (el superusuario es `postgres` en los volúmenes creados con los
+**Archivo complementario de PostgreSQL:** cree volcados de las bases de datos desde el contenedor `postgres` (el superusuario es `postgres` en los volúmenes creados con los
 archivos actuales y `contextindex` en los antiguos) y haga una copia de seguridad del anillo de claves del volumen de datos:
 
 ```bash
@@ -149,7 +149,7 @@ docker compose -f compose.release.yaml start
 
 ### En el mismo equipo (SQLite) {#on-the-same-machine-sqlite}
 
-1. Detenga todos los procesos de ContextIndex (servidor web, CLI, servidores MCP de sus agentes de programación).
+1. Detenga todos los procesos de ContextIndex (host web, CLI, servidores MCP de sus agentes de programación).
 2. Verifique la copia de seguridad: `contextindex backup verify <backup-folder>`.
 3. Copie los archivos a su ubicación original y elimine los archivos WAL antiguos:
 
@@ -211,4 +211,4 @@ contextindex info --data /tmp/ci-restore-test     # after copying a backup into 
 - [Actualización](./upgrading)
 - [contextindex backup](../cli/backup)
 - [El directorio de datos](../administration/data-directory)
-- [Desinstalación](./uninstall)
+- [Desinstalar](./uninstall)
