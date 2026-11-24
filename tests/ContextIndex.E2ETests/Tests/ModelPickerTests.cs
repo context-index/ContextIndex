@@ -194,7 +194,9 @@ public sealed class ModelPickerTests(ModelRuntimeServerFixture fixture, Playwrig
         Assert.True(box.X >= 0 && box.X + box.Width <= 1280 + 1, $"the popup leaves the viewport: {box.X} + {box.Width}");
         Assert.True(Math.Abs(box.X - button.X) < 2, $"the popup is not aligned with the button's left edge in RTL: {box.X} vs {button.X}");
         await ShootAsync(Page, "arabic");
+        // Closing is a round trip: until the list is gone, the click on the button below would close it instead of opening it.
         await Page.Keyboard.PressAsync("Escape");
+        await Expect(Page.GetByTestId("chat-model-popover")).ToHaveCountAsync(0);
 
         // Phone: a full-width sheet at the bottom with a close button; no sideways scrolling.
         await Page.SetViewportSizeAsync(390, 844);

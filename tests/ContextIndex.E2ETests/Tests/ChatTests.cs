@@ -302,7 +302,9 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         await Expect(options.First).ToHaveAttributeAsync("data-ref", FakeChatBackend.Model);
         await Expect(options.First.GetByTestId("chat-model-default-badge")).ToHaveTextAsync("Default");
         await Expect(Page.GetByTestId("chat-model-list").Locator("[role=option][aria-selected=true]")).ToHaveCountAsync(1);
+        // Closing is a round trip: until the list is gone, a click on the button would close it instead of opening it.
         await Page.Keyboard.PressAsync("Escape");
+        await Expect(Page.GetByTestId("chat-model-popover")).ToHaveCountAsync(0);
         await ChooseModelAsync(FakeChatBackend.Second);
         await AskAsync("Which model answers?");
         await AnsweredAsync();
