@@ -98,8 +98,14 @@ A text with a count uses an ICU-style plural argument, so it reads "1 project" a
 2. Translation rules: keep placeholders `{0}`, `{1}` … (reorder them for natural word order), product and protocol
    names, code identifiers, configuration keys, file names, URLs, `<tokens>` and keyboard keys (`Ctrl+K`, `Enter`)
    exactly; German uses the informal address ("du", "dein", "dir"; imperatives such as "Wähle", "Speichere"; "du"
-   lowercase) and Swiss spelling (never "ß": "Grösse", "schliessen"); the other languages use the formal register (vous,
-   usted, Lei/impersonal, siz, εσείς; Modern Standard Arabic); European Portuguese vocabulary for `pt`; Turkish: never attach case suffixes to a placeholder (rephrase instead). Keep the terminology
+   lowercase) and Swiss spelling (never "ß": "Grösse", "schliessen"); Italian addresses the user with "tu" (imperatives
+   such as "Seleziona", "puoi", "tuo"; labels and instructions on administration pages may use the impersonal infinitive);
+   French, Spanish, Portuguese, Greek and Turkish use the formal register (vous, usted, the third person "Selecione"/"pode",
+   εσείς, siz); Arabic is Modern Standard Arabic in the masculine singular second person (buttons as verbal nouns: حذف،
+   حفظ); European Portuguese vocabulary for `pt`; Turkish: never attach case suffixes to a placeholder (rephrase instead).
+   Texts the user sends to an AI assistant (suggested chat prompts, the generated pgvector prompt) may address the
+   assistant informally. Punctuation of the language: Spanish `¿…?`, Greek `;` as question mark, Arabic `؟ ؛ ،`, French
+   non-breaking space before `: ; ? !` in the UI texts, "…" where English has it. Keep the terminology
    of the existing translations (project, source folder, index run, entity, evidence, chunk, embedding …).
 3. Run the resource checks:
 
@@ -112,7 +118,9 @@ A text with a count uses an ICU-style plural argument, so it reads "1 project" a
    1234), every plural text gives exactly the categories of its language, every service message is translated, flags and fonts
    exist, the picker lists all languages, and German contains no "ß" and no formal address (capitalised Sie/Ihr/Ihnen —
    a sentence that starts with "Sie" meaning "they" names its subject instead, so it cannot read as formal). `PageAndResourceTests` checks that every key used in a component exists in
-   every language, `LocalizationTests` that markup contains no hard-coded English.
+   every language, `LocalizationTests` that markup contains no hard-coded English, and `TranslationStyleTests` that no
+   translation keeps English prose, each language uses one form of address, and Spanish, Greek and Arabic use their own
+   question marks (and Arabic its comma and semicolon).
 
 ## Adding a language
 
