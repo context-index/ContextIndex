@@ -25,10 +25,13 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
     internal const string StateKey = "updates.state";
     internal const string NotificationKey = "update.available";
     public const string NotificationKind = "update.available";
+    /// <summary>The in-app notification kind when a newer release has a Security section (shown as a warning).</summary>
+    public const string SecurityNotificationKind = "update.security";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly SemaphoreSlim checkGate = new(1, 1);
     private volatile UpdateStatus? cached;
     private string? announced;
+    private string? raised;
 
     /// <summary>Raised after settings changes and checks (UI refresh of the indicator).</summary>
     public event Action? Changed;
@@ -166,6 +169,7 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
         {
             Installed = installed, RuntimeIdentifier = ProductInfo.RuntimeIdentifier, Deployment = deployment, Settings = settings,
             AllowedByConfiguration = allowed, Repository = repository, LastCheck = state, Latest = latest, UpdateAvailable = newer.Count > 0,
+            SecurityUpdate = newer.Any(r => r.Security),
             Newer = newer, Warnings = warnings, NextCheckAt = NextCheck(settings, state, allowed),
         };
     }
@@ -176,20 +180,31 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
         if (status.UpdateAvailable && status.Settings.Notify && status.Latest is { } latest)
         {
             // E-mail, Telegram and webhooks (docs/NOTIFICATIONS.md): deduplicated per version, so a repeated check does not announce it again.
+            // A newer release whose notes have a Security section (the latest or one in between) is a warning instead of information.
+            var security = status.SecurityUpdate;
             if (channels is not null && announced != latest.Version)
             {
                 announced = latest.Version;
-                _ = channels.PublishAsync(latest.Version, status.Installed.Version, CancellationToken.None);
+                _ = channels.PublishAsync(latest.Version, status.Installed.Version, security, CancellationToken.None);
             }
+            // The notification center keeps an open item's kind and title: a different version or kind replaces the item.
+            var current = (security ? SecurityNotificationKind : NotificationKind) + "|" + latest.Version;
+            if (Interlocked.Exchange(ref raised, current) is { } previous && previous != current) notifications.Resolve(NotificationKey);
             notifications.Raise(NotificationKey, new NotificationItem
             {
-                Kind = NotificationKind, Severity = "info", Title = "ContextIndex " + latest.Version,
-                Message = $"ContextIndex {latest.Version} is available (installed: {status.Installed.Version}).", CreatedAt = time.GetUtcNow(),
+                Kind = security ? SecurityNotificationKind : NotificationKind, Severity = security ? "warning" : "info", Title = "ContextIndex " + latest.Version,
+                Message = security
+                    ? $"ContextIndex {latest.Version} is available and contains security fixes (installed: {status.Installed.Version})."
+                    : $"ContextIndex {latest.Version} is available (installed: {status.Installed.Version}).",
+                CreatedAt = time.GetUtcNow(),
                 UpdatedAt = time.GetUtcNow(), Occurrences = 1, Transient = true,
             });
         }
         else
+        {
+            raised = null;
             notifications.Resolve(NotificationKey);
+        }
     }
 
     private async Task<T?> ReadAsync<T>(string key, CancellationToken cancellationToken) where T : class

@@ -2274,12 +2274,14 @@
   <data name="Svc_PgDatabaseExists" xml:space="preserve"><value>Υπάρχει ήδη βάση δεδομένων με όνομα '{0}' στον διακομιστή.</value></data>
   <data name="NavUpdates" xml:space="preserve"><value>Ενημερώσεις</value></data>
   <data name="NotifyUpdateAvailable" xml:space="preserve"><value>Διαθέσιμη ενημέρωση: {0}</value></data>
+  <data name="NotifySecurityUpdateAvailable" xml:space="preserve"><value>Διαθέσιμη ενημέρωση ασφαλείας: {0}</value></data>
   <data name="UpdBadge" xml:space="preserve"><value>Νέο</value></data>
   <data name="UpdSubtitle" xml:space="preserve"><value>Εγκατεστημένη έκδοση, προαιρετικός έλεγχος ενημερώσεων και οδηγίες αναβάθμισης</value></data>
   <data name="UpdCheckNow" xml:space="preserve"><value>Έλεγχος τώρα</value></data>
   <data name="UpdLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της κατάστασης ενημερώσεων.</value></data>
   <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>Οι έλεγχοι ενημερώσεων είναι απενεργοποιημένοι από τη διαμόρφωση του διακομιστή (ContextIndex:Updates:Allowed=false). Δεν πραγματοποιείται καμία εξερχόμενη σύνδεση.</value></data>
   <data name="UpdAvailable" xml:space="preserve"><value>Το ContextIndex {0} είναι διαθέσιμο. Εγκατεστημένη: {1}.</value></data>
+  <data name="UpdSecurityAvailable" xml:space="preserve"><value>Το ContextIndex {0} είναι διαθέσιμο και οι σημειώσεις έκδοσης αναφέρουν διορθώσεις ασφαλείας. Εγκατεστημένη: {1}. Προγραμματίστε σύντομα την αναβάθμιση.</value></data>
   <data name="UpdNeverChecked" xml:space="preserve"><value>Δεν έχει εκτελεστεί ακόμη έλεγχος. Ο περιοδικός έλεγχος είναι ενεργοποιημένος· χρησιμοποιήστε την επιλογή «Έλεγχος τώρα» για άμεσο έλεγχο.</value></data>
   <data name="UpdOffByDefault" xml:space="preserve"><value>Ο έλεγχος ενημερώσεων είναι απενεργοποιημένος: το ContextIndex δεν πραγματοποιεί εξερχόμενες συνδέσεις για ενημερώσεις μέχρι να τον ενεργοποιήσετε παρακάτω ή να πατήσετε «Έλεγχος τώρα».</value></data>
   <data name="UpdUpToDate" xml:space="preserve"><value>Το ContextIndex {0} είναι ενημερωμένο.</value></data>

@@ -59,6 +59,48 @@ public sealed record ReleaseInfo(
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public SemanticVersion Semantic => SemanticVersion.Parse(Version);
+
+    /// <summary>
+    /// The notes have a non-empty <c>Security</c> section (Keep a Changelog's <c>### Security</c>, which the release workflow copies from
+    /// CHANGELOG.md into the GitHub release): administrators are told more prominently. Derived from <see cref="Notes"/>, never stored.
+    /// </summary>
+    public bool Security => ReleaseNotesText.HasSecuritySection(Notes);
+}
+
+/// <summary>Facts read from release notes (Markdown).</summary>
+public static class ReleaseNotesText
+{
+    /// <summary>
+    /// True when <paramref name="notes"/> have a heading "Security" (any level, outside code blocks) followed by content before the next
+    /// heading of the same or a higher level.
+    /// </summary>
+    public static bool HasSecuritySection(string? notes)
+    {
+        if (string.IsNullOrWhiteSpace(notes)) return false;
+        var inFence = false;
+        var level = 0;
+        foreach (var raw in notes.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.StartsWith("```", StringComparison.Ordinal) || line.StartsWith("~~~", StringComparison.Ordinal))
+            {
+                if (level > 0) return true;
+                inFence = !inFence;
+                continue;
+            }
+            if (inFence) continue;
+            var hashes = 0;
+            while (hashes < line.Length && line[hashes] == '#') hashes++;
+            if (hashes is >= 1 and <= 6 && (line.Length == hashes || line[hashes] == ' '))
+            {
+                if (level > 0 && hashes <= level) level = 0;
+                if (string.Equals(line[hashes..].Trim().TrimEnd('#').Trim(), "Security", StringComparison.OrdinalIgnoreCase)) level = hashes;
+                continue;
+            }
+            if (level > 0 && line.Length > 0) return true;
+        }
+        return false;
+    }
 }
 
 public static class UpdateErrors
@@ -108,6 +150,8 @@ public sealed record UpdateStatus
     /// <summary>Highest release of the selected channel, when a check succeeded.</summary>
     public ReleaseInfo? Latest { get; init; }
     public bool UpdateAvailable { get; init; }
+    /// <summary>At least one of <see cref="Newer"/> has a Security section in its notes (<see cref="ReleaseInfo.Security"/>).</summary>
+    public bool SecurityUpdate { get; init; }
     /// <summary>Releases newer than the installed version in the selected channel (newest first).</summary>
     public IReadOnlyList<ReleaseInfo> Newer { get; init; } = [];
     /// <summary>Warning codes for the UI (see <see cref="UpdateWarnings"/>).</summary>

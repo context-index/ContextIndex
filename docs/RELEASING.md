@@ -248,6 +248,8 @@ Where the notes appear:
   *All changes*. After an upgrade each user sees a dot on the user menu and a one-time notice until they open the page
   ([UPDATES.md](UPDATES.md#release-notes-in-the-app)).
 - **Update check:** administrators see the GitHub release body (with its highlights) of newer releases on *Administration → Updates*.
+  A non-empty `### Security` section marks the release as a security release there: the update notification of administrators becomes
+  a warning ([UPDATES.md](UPDATES.md#notifications)). Use it only for real security fixes, so the warning keeps its meaning.
 
 The parser (`ContextIndex.Core.Versioning.ChangelogParser`) is tolerant: unknown `###` headings are shown as written, malformed version
 headings and dates are skipped with a warning in the web host's log; `ChangelogParserTests` checks that the repository's
