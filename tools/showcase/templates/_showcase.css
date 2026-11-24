@@ -1,0 +1,199 @@
+/* Shared tokens and building blocks of the README showcase compositions (tools/showcase/README.md).
+   Colours and type follow docs/brand/README.md and src/ContextIndex.Web/wwwroot/css/tokens.css; fonts are the product's
+   self-hosted OFL fonts. Each template renders one #stage at a fixed CSS size; the composer screenshots it at 2x. */
+
+@font-face { font-family: "Space Grotesk"; font-weight: 300 700; src: url("/fonts/space-grotesk-latin.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url("/fonts/inter-latin.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400 800; src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans Arabic"; font-weight: 100 900; src: url("/fonts/noto-sans-arabic.woff2") format("woff2"); }
+
+:root,
+:root[data-theme="light"] {
+    --bg: #F3F5F8;
+    --bg-deep: #E9EDF3;
+    --surface: #FFFFFF;
+    --ink: #0F1420;
+    --ink-2: #4A5366;
+    --ink-3: #6B7487;
+    --accent: #0E8F7E;
+    --accent-soft: rgba(14, 143, 126, 0.12);
+    --violet: #6D4FD8;
+    --grid: rgba(15, 20, 32, 0.05);
+    --glow-a: rgba(14, 159, 140, 0.22);
+    --glow-b: rgba(109, 78, 216, 0.16);
+    --shell: rgba(255, 255, 255, 0.55);
+    --shell-line: rgba(15, 20, 32, 0.07);
+    --core-line: rgba(15, 20, 32, 0.08);
+    --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --chrome: #F7F8FA;
+    --chrome-line: #E3E6EC;
+    --dot: #D5DAE2;
+    --pill: #ECEFF3;
+    --shadow-xl: 0 50px 100px -40px rgba(20, 40, 70, 0.38), 0 24px 48px -24px rgba(20, 40, 70, 0.18);
+    --shadow-lg: 0 30px 60px -28px rgba(20, 40, 70, 0.40), 0 12px 24px -14px rgba(20, 40, 70, 0.16);
+    --metal-a: #E9ECF1;
+    --metal-b: #C9CED8;
+    --bezel: #101318;
+}
+
+:root[data-theme="dark"] {
+    --bg: #0A0C10;
+    --bg-deep: #07080B;
+    --surface: #0F1218;
+    --ink: #EEF0F5;
+    --ink-2: #A9B1C2;
+    --ink-3: #838CA0;
+    --accent: #5EEAD4;
+    --accent-soft: rgba(94, 234, 212, 0.12);
+    --violet: #A78BFA;
+    --grid: rgba(255, 255, 255, 0.04);
+    --glow-a: rgba(94, 234, 212, 0.16);
+    --glow-b: rgba(167, 139, 250, 0.16);
+    --shell: rgba(255, 255, 255, 0.035);
+    --shell-line: rgba(255, 255, 255, 0.08);
+    --core-line: rgba(255, 255, 255, 0.07);
+    --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --chrome: #12161E;
+    --chrome-line: #1C2130;
+    --dot: #2A3244;
+    --pill: #0B0E13;
+    --shadow-xl: 0 60px 120px -40px rgba(0, 0, 0, 0.85), 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+    --shadow-lg: 0 34px 70px -26px rgba(0, 0, 0, 0.85), 0 12px 24px -14px rgba(0, 0, 0, 0.5);
+    --metal-a: #3A3F48;
+    --metal-b: #1F232A;
+    --bezel: #07090C;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body { background: transparent; }
+
+body {
+    font-family: "Inter", system-ui, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+    font-feature-settings: "cv11", "ss01";
+}
+
+/* The rendered canvas: rounded so it sits cleanly on GitHub's light and dark page backgrounds. */
+#stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    background: var(--bg);
+    isolation: isolate;
+}
+
+/* The product's own hero treatment (tokens.css --ci-grid-line, --ci-glow): a faint grid fading out from the centre, and two glows. */
+.field::before,
+.field::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.field::before {
+    background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-position: -1px -1px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 20%, transparent 75%);
+}
+
+.field::after {
+    background:
+        radial-gradient(ellipse 45% 40% at var(--glow-a-x, 30%) var(--glow-a-y, 30%), var(--glow-a), transparent 70%),
+        radial-gradient(ellipse 40% 38% at var(--glow-b-x, 72%) var(--glow-b-y, 40%), var(--glow-b), transparent 72%);
+}
+
+.display {
+    font-family: "Space Grotesk", "Inter", sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    color: var(--ink);
+    text-wrap: balance;
+}
+
+.lede {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    letter-spacing: -0.005em;
+    text-wrap: pretty;
+}
+
+.lockup { display: block; height: 34px; width: auto; }
+
+/* Double bezel: an outer shell (hairline, translucent) around the inner core that holds the screenshot. */
+.shell {
+    padding: 7px;
+    border-radius: 22px;
+    background: var(--shell);
+    box-shadow: 0 0 0 1px var(--shell-line), var(--shadow-xl);
+}
+
+.core {
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--core-line), var(--highlight);
+}
+
+.core > img, .shot { display: block; width: 100%; height: auto; }
+
+/* Browser window chrome. */
+.browser-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 38px;
+    padding: 0 14px;
+    background: var(--chrome);
+    border-bottom: 1px solid var(--chrome-line);
+}
+
+.browser-dots { display: flex; gap: 7px; }
+.browser-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
+
+.browser-url {
+    flex: 0 1 340px;
+    margin: 0 auto;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--pill);
+    box-shadow: inset 0 0 0 1px var(--chrome-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    letter-spacing: 0.01em;
+}
+
+.browser-url svg { width: 11px; height: 11px; opacity: 0.7; }
+.browser-spacer { width: 44px; }
+
+/* A floating element crop. */
+.float {
+    position: absolute;
+    padding: 6px;
+    border-radius: 20px;
+    background: var(--shell);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 0 0 1px var(--shell-line), var(--shadow-lg);
+}
+
+.float > img {
+    display: block;
+    border-radius: 14px;
+    box-shadow: 0 0 0 1px var(--core-line);
+}
+
+.title { font-family: "Space Grotesk", "Inter", sans-serif; font-weight: 600; letter-spacing: -0.025em; color: var(--ink); }
+.muted { color: var(--ink-2); }

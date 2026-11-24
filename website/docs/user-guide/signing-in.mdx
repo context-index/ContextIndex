@@ -1,0 +1,370 @@
+---
+title: "Signing in and account security"
+description: "The sign-in page, forgotten passwords, recovery codes, two-step verification with passkeys, authenticator apps and codes, sign-in links, and the Security section of your profile."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+This page is for everybody who signs in to ContextIndex with a **local account** (a user name and a password created in ContextIndex).
+It explains the sign-in page, what to do when you forgot your password, the recovery codes, the second step after the password
+(two-step verification), passkeys and sign-in links, and the **Security** section of your profile.
+
+Accounts of a company identity provider ([single sign-on](../administration/single-sign-on)) sign in at the provider: their password,
+passkeys and two-step verification are managed there, and the pages below do not apply to them. API keys and the OAuth tokens of MCP
+clients are not affected by anything on this page either: they keep working without a second step.
+
+Administrators decide which methods are allowed and who must use a second factor: [Sign-in methods](../administration/sign-in-methods).
+The ways back into an account, for users and administrators: [Password recovery](../administration/password-recovery).
+
+## The sign-in page {#the-sign-in-page}
+
+The sign-in page is `/account/login`: <span class="ci-ui">Sign in to your knowledge workspace.</span> Every page sends you there when you
+are not signed in.
+
+<Screenshot
+  name="sign-in/page"
+  alt="The sign-in page: user name and password, Sign in with a passkey, the recovery links, the sign-in link offer and the company sign-in"
+  marks={[
+    {n: 1, region: 'form'},
+    {n: 2, region: 'passkey'},
+    {n: 3, region: 'recovery-links'},
+    {n: 4, region: 'sign-in-link'},
+    {n: 5, region: 'sso'},
+  ]}
+/>
+
+1. <span class="ci-ui">User name</span> (not the display name or the e-mail address), <span class="ci-ui">Password</span> and
+   <span class="ci-ui">Sign in</span>.
+2. <span class="ci-ui">Sign in with a passkey</span>: only when an administrator allows passkeys **and** the address you use supports them
+   (HTTPS, or `http://localhost` on the machine itself; see [Passkeys](#passkeys)). No user name is needed.
+3. <span class="ci-ui">Forgot password?</span> (only while e-mail works, see [below](#forgot-password)) and
+   <span class="ci-ui">Use a recovery code</span> (always).
+4. <span class="ci-ui">E-mail me a sign-in link</span>: only when an administrator allows [sign-in links](#sign-in-links) and e-mail works.
+5. The company sign-in button, when single sign-on is configured.
+
+While a form is being sent, its button shows a small busy animation instead of its icon; with *reduce motion* turned on in the operating
+system it shows a still mark.
+
+| Message | Meaning |
+|---|---|
+| <span class="ci-msg">Invalid user name or password.</span> | The password is wrong, the user name does not exist or the account is disabled (all three give the same answer). |
+| <span class="ci-msg">The account is temporarily locked after too many failed attempts.</span> | 5 wrong passwords in a row; wait 15 minutes or ask an administrator to unlock the account. |
+| <span class="ci-msg">The sign-in took too long. Sign in again.</span> | The second step was not completed within 10 minutes. |
+| <span class="ci-msg">Too many wrong codes. Wait 15 minutes, then sign in again.</span> | 5 wrong codes in the second step. |
+| <span class="ci-msg">Your password was changed and all sessions were ended. Sign in with the new password.</span> | Shown after a reset with a recovery code or an e-mail link. |
+
+More causes and solutions: [Sign-in problems](../troubleshooting/sign-in-problems).
+
+## Forgot your password? {#forgot-your-password}
+
+There are four ways back in. Which ones exist depends on the server:
+
+| Way | Needs | Where |
+|---|---|---|
+| A **recovery code** | One of your 10 saved codes. Always available for local accounts. | <span class="ci-ui">Use a recovery code</span> ([below](#reset-with-a-recovery-code)) |
+| A **reset link by e-mail** | E-mail set up and tested by an administrator, and an e-mail address in your account. | <span class="ci-ui">Forgot password?</span> ([below](#forgot-password)) |
+| An **administrator** | Another administrator who can sign in. | [Users & Access](../administration/users-and-access#reset-a-password) |
+| The **server** | Access to the server that runs ContextIndex. | [`contextindex reset-password`](../cli/users#reset-password) |
+
+Every one of them sets a new password, ends a lockout and signs the account out on every device.
+
+### Reset with a recovery code {#reset-with-a-recovery-code}
+
+<span class="ci-ui">Use a recovery code</span> opens <span class="ci-ui">Reset the password with a recovery code</span>
+(`/account/recover`): <span class="ci-ui">Enter your user name, one of your recovery codes and a new password. Each code works
+once.</span>
+
+<Screenshot
+  name="sign-in/recover"
+  alt="Reset the password with a recovery code: user name, recovery code, new password, confirmation and the button"
+  marks={[
+    {n: 1, region: 'user-name'},
+    {n: 2, region: 'code'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'confirm'},
+    {n: 5, region: 'submit'},
+  ]}
+/>
+
+1. <span class="ci-ui">User name</span>.
+2. <span class="ci-ui">Recovery code</span>: <span class="ci-ui">10 characters, for example abcde-fgh23 (case and dashes do not
+   matter).</span>
+3. <span class="ci-ui">New password</span>: <span class="ci-ui">At least 12 characters with at least 4 different characters.</span>
+4. <span class="ci-ui">Confirm password</span>.
+5. <span class="ci-ui">Set the new password</span>. Then the sign-in page opens with
+   <span class="ci-msg">Your password was changed and all sessions were ended. Sign in with the new password.</span>
+
+The code is used up. After your last code, ContextIndex shows a new set at your next sign-in.
+
+| Message | Cause |
+|---|---|
+| <span class="ci-msg">The user name or the recovery code is not valid, or the code was already used.</span> | Wrong user name, mistyped or used code. For security the answer does not say which. |
+| <span class="ci-msg">Too many attempts for this account. Try again in 15 minutes.</span> | 5 wrong codes for this user name within 15 minutes. |
+| <span class="ci-msg">This account signs in with an identity provider: reset the password at your identity provider.</span> | Single sign-on accounts have no recovery codes. |
+| <span class="ci-msg">The passwords do not match.</span> | The confirmation differs (the code is not checked and stays valid). |
+
+<span class="ci-ui">No codes left? An administrator can reset your password, or run 'contextindex reset-password' on the server.</span>
+
+### Forgot password? {#forgot-password}
+
+The link <span class="ci-ui">Forgot password?</span> appears on the sign-in page only while an administrator has set up e-mail (SMTP),
+its last test message with the current settings succeeded, *Password reset by e-mail* is on, and ContextIndex knows its public address
+for the link. Otherwise the link is missing; recovery codes still work. Administrators see the reason on
+[Users & Access](../administration/users-and-access#password-reset-by-e-mail-is-not-available).
+
+<Screenshot
+  name="sign-in/forgot-password"
+  alt="Reset the password by e-mail: the user name or e-mail address field, Send the link and the recovery code link"
+  marks={[
+    {n: 1, region: 'name-or-email'},
+    {n: 2, region: 'send'},
+    {n: 3, region: 'links'},
+  ]}
+/>
+
+1. <span class="ci-ui">User name or e-mail address</span>.
+2. <span class="ci-ui">Send the link</span>. The answer is always the same:
+   <span class="ci-ui">If an account exists for this name or address, we have sent a link to its e-mail address.</span>
+   <span class="ci-ui">The link is valid for 30 minutes and works once. Nothing arrived? Check the spam folder or use a recovery
+   code.</span>
+3. <span class="ci-ui">Back to sign-in</span> and <span class="ci-ui">Use a recovery code</span>.
+
+<span class="ci-ui">Only local accounts with an e-mail address receive a link. Accounts of an identity provider reset the password
+there.</span> At most 3 links per account and hour are sent; the e-mail is in your notification language.
+
+The link opens <span class="ci-ui">Choose a new password</span> (`/account/reset-password`): enter the new password twice and select
+<span class="ci-ui">Set the new password</span>. A link that was used, has expired or belongs to an older password shows
+<span class="ci-msg">This link is invalid, was already used or has expired (links are valid for 30 minutes).</span> with
+<span class="ci-ui">Request a new link</span>.
+
+## Recovery codes {#recovery-codes}
+
+Every local account has **10 recovery codes**, each of the form `xxxxx-xxxxx` and each usable once. They are the only way to reset a
+forgotten password without e-mail and without an administrator, and they replace the second step when you lost your phone or passkey.
+
+### Saving the codes {#saving-the-codes}
+
+You see a new set (`/account/recovery-codes`) after:
+
+- the first-run setup (the first administrator, <span class="ci-ui">First run · step 2 of 3</span>);
+- your first sign-in, when an administrator created your account;
+- an administrator regenerated your codes, reset your password or reset your sign-in methods, or `contextindex reset-password` was run;
+- you used your last code;
+- the first sign-in after the upgrade to a version with recovery codes.
+
+Until you confirm, this browser session reaches only this page and <span class="ci-ui">Sign out</span>: other pages lead back here, and
+the HTTP API and MCP answer `403` for the session (API keys and OAuth tokens keep working).
+
+<Screenshot
+  name="sign-in/recovery-codes"
+  alt="The recovery codes page: the explanation, the ten codes, Copy, Download and Print, the confirmation and Continue"
+  marks={[
+    {n: 1, region: 'explanation'},
+    {n: 2, region: 'codes'},
+    {n: 3, region: 'actions'},
+    {n: 4, region: 'confirm'},
+    {n: 5, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-ui">Save these 10 recovery codes before you continue. They are shown only now.</span> and why they matter.
+2. The ten codes.
+3. <span class="ci-ui">Copy</span>, <span class="ci-ui">Download (.txt)</span> (a file `contextindex-recovery-codes-<user>.txt` with the
+   account, the date, a short explanation and the codes) and <span class="ci-ui">Print</span>.
+4. <span class="ci-ui">I have saved my recovery codes</span>.
+5. <span class="ci-ui">Continue</span>. Without the tick: <span class="ci-msg">Confirm that you have saved the codes. New codes were
+   created; save these.</span>
+
+Each visit of the page shows a **new** set and the previous unsaved set stops working. If you saved codes in another tab meanwhile,
+the page says <span class="ci-msg">Those codes were replaced (for example in another tab). Save these new codes instead; the earlier
+ones do not work.</span>
+
+:::tip[Where to keep them]
+
+In a password manager (not next to the password in the same entry, if you can avoid it) or on paper. Anybody with your user name and
+one code can set a new password for your account.
+
+:::
+
+## Two-step verification {#two-step-verification}
+
+When your account has a **second factor**, the correct password is not enough: the page <span class="ci-ui">Two-step verification</span>
+(`/account/two-factor`) follows. <span class="ci-ui">Your password for … was correct. Confirm the sign-in with your second
+factor.</span> You have 10 minutes for it.
+
+<Screenshot
+  name="sign-in/two-factor"
+  alt="Two-step verification: Use a passkey, the code from the authenticator app, Remember this device, Verify and the other ways to confirm"
+  marks={[
+    {n: 1, region: 'passkey'},
+    {n: 2, region: 'code'},
+    {n: 3, region: 'remember'},
+    {n: 4, region: 'verify'},
+    {n: 5, region: 'other-ways'},
+  ]}
+/>
+
+1. <span class="ci-ui">Use a passkey</span>, when you have one.
+2. The code of the selected method: <span class="ci-ui">Code from the authenticator app</span> (<span class="ci-ui">6 digits; the app
+   shows a new code every 30 seconds.</span>), or a code by e-mail or SMS after <span class="ci-ui">Send a code to …</span>
+   (<span class="ci-ui">6 digits, valid for 10 minutes, once.</span>).
+3. <span class="ci-ui">Remember this device for … days</span>: only when an administrator allows it. This browser then skips the second
+   step for that many days.
+4. <span class="ci-ui">Verify</span>.
+5. <span class="ci-ui">Other ways to confirm</span>: your other methods and always <span class="ci-ui">Use a recovery code</span>.
+   <span class="ci-ui">Sign in as someone else</span> cancels the sign-in.
+
+A recovery code used here is used up, like in a password reset. A method whose channel is broken (the mail server is down) is still
+offered and says so: <span class="ci-msg">The code could not be sent. Choose another method or use a recovery code.</span>
+
+| Message | Cause |
+|---|---|
+| <span class="ci-msg">The code is not valid. Check it and try again.</span> | Wrong, used or expired code. Check the time of your phone for authenticator codes. |
+| <span class="ci-msg">A code was just sent. Wait … seconds before asking for another one.</span> | One code per 30 seconds. |
+| <span class="ci-msg">Too many codes were sent. Try again in … minutes or choose another method.</span> | At most 5 codes per 15 minutes and method. |
+| <span class="ci-msg">This method cannot be used right now. Choose another one or use a recovery code.</span> | An administrator disallowed the method, or its channel is not set up. |
+| <span class="ci-msg">The passkey could not be verified. Try again or choose another method.</span> | The passkey belongs to another account or server, or the check failed. |
+
+After 5 wrong codes within 15 minutes the sign-in starts over on the sign-in page.
+
+### When a second factor is required {#when-a-second-factor-is-required}
+
+An administrator can require a second factor for administrators or for everyone. An account without one then sees
+<span class="ci-ui">Set up two-step verification</span> (`/account/two-factor/setup`) after the password:
+<span class="ci-ui">An administrator requires a second factor for your account. Set one up to continue.</span> Until then, this session
+reaches only this page and <span class="ci-ui">Sign out</span>.
+
+<Screenshot
+  name="sign-in/two-factor-setup"
+  alt="Set up two-step verification: the passkey section, the authenticator app with its QR code and the code by e-mail"
+  marks={[
+    {n: 1, region: 'passkey'},
+    {n: 2, region: 'authenticator'},
+    {n: 3, region: 'qr'},
+    {n: 4, region: 'code'},
+    {n: 5, region: 'email'},
+  ]}
+/>
+
+1. <span class="ci-ui">Passkey</span>: a name (optional) and <span class="ci-ui">Add a passkey</span>.
+2. <span class="ci-ui">Authenticator app</span>: install an app (for example Microsoft Authenticator, Google Authenticator, Aegis or a
+   password manager).
+3. The QR code, and the <span class="ci-ui">Key for manual entry</span> (<span class="ci-ui">Time-based, 6 digits, every 30 seconds
+   (SHA-1).</span>).
+4. <span class="ci-ui">Code from the authenticator app</span> and <span class="ci-ui">Confirm and add</span>: the app becomes a method only
+   with its first correct code.
+5. <span class="ci-ui">Code by e-mail</span>: <span class="ci-ui">Send a confirmation code</span>, then enter the code. Offered only when
+   e-mail works and your account has an e-mail address.
+
+Shortly after the sign-in no further confirmation is needed; later the forms ask for your <span class="ci-ui">Current password</span>.
+Administrators need a factor other than SMS. Afterwards: <span class="ci-ui">The second factor was added. From now on it is asked after
+your password.</span>
+
+## Passkeys {#passkeys}
+
+<span class="ci-ui">A passkey signs you in with your device's screen lock (fingerprint, face or PIN) or a security key. It cannot be
+phished and needs no password.</span> A passkey is a complete sign-in: with a passkey no other factor is asked. You can also use it as
+the second step after the password.
+
+Browsers offer passkeys only in a **secure context with a host name**:
+
+| You open ContextIndex at | Passkeys |
+|---|---|
+| `https://contextindex.example.com` | work |
+| `http://localhost:5184` on the machine itself | work |
+| `http://127.0.0.1:5184` (the local default) | not with an IP address: <span class="ci-msg">Passkeys do not work with an IP address. Open ContextIndex at http://localhost:5184 to use them.</span> |
+| `http://…` with another host name | <span class="ci-msg">Passkeys need HTTPS (or http://localhost on this machine). Ask an administrator to set up HTTPS.</span> |
+| Another name than the one the passkeys are bound to | <span class="ci-msg">Passkeys of this server belong to …. Open ContextIndex at that address to use them.</span> |
+
+Where passkeys cannot work, the sign-in page has no passkey button and the other pages explain what to use instead.
+
+## Sign-in links {#sign-in-links}
+
+When an administrator allows them, <span class="ci-ui">E-mail me a sign-in link</span> opens <span class="ci-ui">Sign in with a
+link</span> (`/account/sign-in-link`): enter your <span class="ci-ui">User name or e-mail address</span> and select
+<span class="ci-ui">Send the link</span>. The answer is always <span class="ci-ui">If the details belong to an account with an e-mail
+address, a sign-in link is on its way.</span>
+
+- The link works **once**, for **15 minutes**, and **only in the browser that asked for it**. A forwarded link, or one opened in another
+  browser, shows <span class="ci-msg">This sign-in link was requested in another browser. Open it in the browser where you asked for it,
+  or request a new one here.</span>
+- Opening the link does not sign you in yet: the page shows <span class="ci-ui">Continue signing in</span> (so mail scanners that open
+  links use nothing up).
+- The link replaces the password, not the second factor: <span class="ci-ui">If a second factor is set up for your account, it is asked
+  next.</span>
+- At most 3 links per account in 15 minutes. A used or expired link: <span class="ci-msg">This sign-in link is not valid: it was already
+  used, has expired or is incomplete. Request a new one.</span>
+
+## Your profile: Security and recovery codes {#your-profile}
+
+Open the user menu at the top right → **Profile** (`/account/profile`). Next to <span class="ci-ui">Change password</span> it has two
+sections for local accounts.
+
+### Recovery codes in the profile {#recovery-codes-in-the-profile}
+
+<Screenshot
+  name="profile/recovery-codes"
+  alt="The Recovery codes section of the profile: unused codes, the warning when few are left, the password field and Create new recovery codes"
+  marks={[
+    {n: 1, region: 'left'},
+    {n: 2, region: 'warning'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'create'},
+  ]}
+/>
+
+1. <span class="ci-ui">Unused recovery codes: … of 10.</span>
+2. With two or fewer: <span class="ci-ui">Only a few recovery codes are left. Create a new set now so you do not get locked out.</span>
+3. <span class="ci-ui">Confirm with your password</span>: <span class="ci-ui">A new set replaces all current codes: the old ones stop
+   working.</span> Wrong passwords count like those of a password change (5 within 15 minutes).
+4. <span class="ci-ui">Create new recovery codes</span>: shows the new set once with Copy, Download and Print; save it, then
+   <span class="ci-ui">I have saved them</span>.
+
+### Security: passkeys and second factors {#security}
+
+<span class="ci-ui">Passkeys and second factors of your account. A second factor is asked after your password; recovery codes always
+work instead.</span>
+
+<Screenshot
+  name="profile/security"
+  alt="The Security section of the profile: the confirmation of identity, the list of methods with rename and remove, the add buttons and Forget remembered devices"
+  marks={[
+    {n: 1, region: 'confirm'},
+    {n: 2, region: 'methods'},
+    {n: 3, region: 'method-actions'},
+    {n: 4, region: 'add'},
+    {n: 5, region: 'devices'},
+  ]}
+/>
+
+1. **Confirm your identity** first: <span class="ci-ui">Confirm your identity to add, rename or remove sign-in methods.</span> Enter the
+   <span class="ci-ui">Current password</span> and select <span class="ci-ui">Confirm</span>, or <span class="ci-ui">Confirm with a
+   passkey</span>. Right after a sign-in (10 minutes) this is not needed. Then: <span class="ci-ui">Identity confirmed: changes are
+   possible until ….</span> (10 minutes).
+2. Your methods: kind, name, the masked address or number, when it was added and last used. Without any:
+   <span class="ci-ui">No passkeys or second factors yet.</span>
+3. <span class="ci-ui">Rename</span> and <span class="ci-ui">Remove</span> (<span class="ci-ui">Remove …? It can no longer be used to
+   sign in. Remembered devices will ask for a second factor again.</span>). You cannot remove the last second factor the policy requires:
+   <span class="ci-msg">A second factor is required for your account: add another one before you remove this one.</span>
+4. <span class="ci-ui">Add a passkey</span>, <span class="ci-ui">Add an authenticator app</span>, <span class="ci-ui">Add codes by
+   e-mail</span>, <span class="ci-ui">Add codes by SMS</span>: only the kinds an administrator allows and that work on this server.
+5. <span class="ci-ui">Forget remembered devices</span>: every remembered browser asks for the second factor again. Shown only when
+   remembering devices is allowed.
+
+How each method is added:
+
+| Method | Steps | Notes |
+|---|---|---|
+| <span class="ci-ui">Passkey</span> | A name (optional, <span class="ci-ui">e.g. Laptop or YubiKey</span>), <span class="ci-ui">Create the passkey</span>, then the browser's prompt. | Needs HTTPS or `http://localhost`. Several per account. |
+| <span class="ci-ui">Authenticator app</span> | Scan the QR code (or type the key), enter the first <span class="ci-ui">Code from the authenticator app</span>, <span class="ci-ui">Confirm and add</span>. | Works offline. The key is stored encrypted and never shown again. |
+| <span class="ci-ui">Code by e-mail</span> | <span class="ci-ui">Send a confirmation code</span> to your account's address, enter the code, add. | Needs working e-mail and an e-mail address in your account (<span class="ci-ui">Codes by e-mail need an e-mail address in your account. Ask an administrator to add one.</span>). |
+| <span class="ci-ui">Code by SMS</span> | <span class="ci-ui">Mobile phone number</span> in international format (<span class="ci-ui">+41 79 123 45 67</span>), <span class="ci-ui">Send a confirmation code</span>, enter the code. | <span class="ci-ui">SMS is the weakest second factor (SIM swapping, interception). Administrators need another factor besides SMS.</span> |
+
+Up to 10 methods per kind. Every change is recorded in the [audit log](../administration/security-and-audit), never with a code or a key.
+
+## Related pages {#related-pages}
+
+- [Password recovery](../administration/password-recovery): every way back into an account, for administrators.
+- [Sign-in methods](../administration/sign-in-methods): what administrators allow and require.
+- [Sign-in problems](../troubleshooting/sign-in-problems).
+- [Single sign-on](../administration/single-sign-on).

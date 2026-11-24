@@ -218,16 +218,19 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         Assert.All(AuditActions.Renamed, r => Assert.Null(AuditActions.All.FirstOrDefault(a => a.Name == r.Key)));
     }
 
-    /// <summary>docs/SECURITY.md lists every action (generated from the catalog: CONTEXTINDEX_UPDATE_AUDIT_DOCS=1 rewrites the list).</summary>
+    /// <summary>
+    /// The audit page of the documentation site (website/docs/administration/security-and-audit.mdx) lists every action (generated from the
+    /// catalog: CONTEXTINDEX_UPDATE_AUDIT_DOCS=1 rewrites the list between the MDX comment markers).
+    /// </summary>
     [Fact]
     public void Security_documentation_lists_every_audited_action()
     {
-        var path = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "docs", "SECURITY.md");
+        var path = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "website", "docs", "administration", "security-and-audit.mdx");
         var text = File.ReadAllText(path).ReplaceLineEndings("\n");
-        const string start = "<!-- audit-actions:start -->", end = "<!-- audit-actions:end -->";
+        const string start = "{/* audit-actions:start */}", end = "{/* audit-actions:end */}";
         var from = text.IndexOf(start, StringComparison.Ordinal);
         var to = text.IndexOf(end, StringComparison.Ordinal);
-        Assert.True(from >= 0 && to > from, "docs/SECURITY.md has no audit action list markers.");
+        Assert.True(from >= 0 && to > from, "security-and-audit.mdx has no audit action list markers.");
         var generated = GenerateActionList();
         var current = text[(from + start.Length)..to];
         if (Environment.GetEnvironmentVariable("CONTEXTINDEX_UPDATE_AUDIT_DOCS") == "1" && current != generated)
@@ -235,7 +238,7 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
             File.WriteAllText(path, text[..(from + start.Length)] + generated + text[to..]);
             current = generated;
         }
-        Assert.True(current == generated, "docs/SECURITY.md is out of date: run the test with CONTEXTINDEX_UPDATE_AUDIT_DOCS=1.");
+        Assert.True(current == generated, "security-and-audit.mdx is out of date: run the test with CONTEXTINDEX_UPDATE_AUDIT_DOCS=1.");
     }
 
     /// <summary>The Markdown list of the catalog (one table per area, in catalog order).</summary>

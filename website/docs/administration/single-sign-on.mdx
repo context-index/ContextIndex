@@ -1,0 +1,149 @@
+---
+title: "Single sign-on (OpenID Connect)"
+description: "Sign in with the company identity provider: the configuration keys, the redirect URI, group-to-role mapping, automatic accounts, session lifetime and what to do when the sign-in fails."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex can let users sign in with an external **OpenID Connect** identity provider (Microsoft Entra ID, Keycloak, Okta, Auth0,
+Google Workspace, Authentik, ADFS and others). Local accounts keep working next to it. Single sign-on is configured in
+`appsettings.json` or with environment variables, not in the interface, and takes effect after a restart. It is most useful in
+[Central mode](./deployment-modes).
+
+<Screenshot
+  name="sso/login"
+  alt="The sign-in page with the local sign-in form and the Company sign-in button below it"
+  marks={[
+    {n: 1, region: 'local'},
+    {n: 2, region: 'external'},
+  ]}
+/>
+
+1. The local sign-in form (<span class="ci-ui">User name</span>, <span class="ci-ui">Password</span>, <span class="ci-ui">Sign
+   in</span>): for local accounts, also while single sign-on is on.
+2. The button of the identity provider, with the text of `ContextIndex:Oidc:DisplayName` (default `Company sign-in`). It is shown only
+   when single sign-on is enabled.
+
+## Configure the identity provider {#configure-the-identity-provider}
+
+Register ContextIndex at the identity provider as a **web application** (confidential client) with the authorization code flow:
+
+| Setting at the provider | Value |
+|---|---|
+| Redirect URI (callback) | `https://<your server>/signin-oidc`, for example `https://contextindex.example.org/signin-oidc` |
+| Grant type | Authorization code (ContextIndex uses PKCE) |
+| Scopes | `openid`, `profile`, `email` (and whatever your provider needs for groups) |
+| Claims | `sub`, `name`, `preferred_username`, `email`, and the groups claim if you map groups |
+
+Note the **issuer URL** (authority), the **client id** and the **client secret**.
+
+## Configure ContextIndex {#configure-contextindex}
+
+```json title="appsettings.json"
+{
+  "ContextIndex": {
+    "DeploymentMode": "Central",
+    "PublicBaseUrl": "https://contextindex.example.org",
+    "Oidc": {
+      "Enabled": true,
+      "DisplayName": "Sign in with Contoso",
+      "Authority": "https://login.example.org/realms/team",
+      "ClientId": "contextindex",
+      "ClientSecret": "<from the identity provider>",
+      "GroupsClaim": "groups",
+      "AdministratorGroups": [ "contextindex-admins" ],
+      "MaintainerGroups": [ "contextindex-maintainers" ]
+    }
+  }
+}
+```
+
+Keep the client secret out of files that are shared: set it as the environment variable `ContextIndex__Oidc__ClientSecret` or in your
+secret store.
+
+| Key | Default | Effect |
+|---|---|---|
+| `ContextIndex:Oidc:Enabled` | `false` | Turns single sign-on on. |
+| `ContextIndex:Oidc:DisplayName` | `Company sign-in` | The text of the button on the sign-in page. |
+| `ContextIndex:Oidc:Authority` | – | The issuer URL of the provider. Its metadata (`/.well-known/openid-configuration`) must be reachable over HTTPS. Required when enabled. |
+| `ContextIndex:Oidc:ClientId` | – | The client id. Required when enabled. |
+| `ContextIndex:Oidc:ClientSecret` | – | The client secret. |
+| `ContextIndex:Oidc:Scopes` | `openid`, `profile`, `email` | The scopes requested. Replace the whole list (for example add `groups`). |
+| `ContextIndex:Oidc:GroupsClaim` | `groups` | The claim that lists the user's groups (from the ID token or the userinfo endpoint). |
+| `ContextIndex:Oidc:AdministratorGroups` | empty | Members of any of these groups become administrators. |
+| `ContextIndex:Oidc:MaintainerGroups` | empty | Members of any of these groups become maintainers. |
+| `ContextIndex:Oidc:AutoProvisionUsers` | `true` | Creates an account at the first sign-in of an unknown user. `false`: only users that already have a linked account can sign in. |
+| `ContextIndex:Oidc:MaxSessionLifetime` | `1.00:00:00` (24 hours) | Absolute lifetime of a session that started with single sign-on (format `d.hh:mm:ss`). After it the user signs in at the provider again. Zero or less: the default. |
+
+With `Enabled` but no `Authority` or `ClientId`, the server does not start:
+<span class="ci-msg">ContextIndex:Oidc requires Authority and ClientId when enabled.</span>
+
+The sign-in form of the page may post only to ContextIndex and to the configured authority (Content-Security-Policy `form-action`).
+
+## What happens at a sign-in {#what-happens-at-a-sign-in}
+
+1. The button opens `/account/external`, which sends the browser to the identity provider.
+2. After the sign-in there, the provider returns to `/signin-oidc`. ContextIndex reads the claims (also from the userinfo endpoint).
+3. The account is found by **issuer and subject** (`sub`): the same subject at another provider is another person.
+4. An unknown user gets an account when `AutoProvisionUsers` is on. Its user name is `ext-`, 8 random hexadecimal characters, `-` and
+   the first 32 letters and digits of `preferred_username` (or `email`, or the subject), for example `ext-3f9c0b6e-jdoe`; the display name comes from `name`, the e-mail
+   address from `email`.
+5. The **role is set at every sign-in** from the groups: a group of `AdministratorGroups` → Administrator, else a group of
+   `MaintainerGroups` → Maintainer, else Reader. Group names are compared without regard to case.
+6. The user's groups stay with the session, so [group grants](./users-and-access#project-permissions) apply. The role caps them:
+   a Manage grant to a group lets only members with the Maintainer (or Administrator) role manage; members with the Reader role read
+   ([The role caps every grant](./users-and-access#the-role-caps-every-grant)). To let someone manage, add them to a group of
+   `MaintainerGroups`.
+
+:::warning[The provider decides the role]
+
+A role you change on [Users & Access](./users-and-access) for an account of single sign-on is replaced at its next sign-in. Change the
+group membership at the provider instead. To keep someone out, disable the account in ContextIndex (it is refused even when the
+provider lets the user in) or remove them at the provider.
+
+:::
+
+Accounts of single sign-on carry the badge <span class="ci-ui">external</span> on Users & Access and have no password and no
+<span class="ci-ui">Reset password</span> button.
+
+## Sessions {#sessions}
+
+| Session | Lifetime |
+|---|---|
+| Local account | 8 hours, renewed while you use the interface. |
+| Single sign-on | The same, but at most `MaxSessionLifetime` (default 24 hours) after the sign-in at the provider. Then the user signs in again, so removed group memberships and disabled provider accounts take effect. |
+
+Every session is checked again every minute (`ContextIndex:Security:SessionRevalidationInterval`, default `00:01:00`): disabled
+users, changed roles and reset passwords end open sessions.
+
+## Messages and solutions {#messages-and-solutions}
+
+Every failure ends on the sign-in page with <span class="ci-msg">External sign-in failed or is not permitted.</span> The
+[audit log](./security-and-audit) tells why:
+
+| Audit action | Cause | Solution |
+|---|---|---|
+| `login.external-failed` (with the error in *Details*) | The provider is unreachable, the redirect URI is not registered, the state or nonce is invalid (for example the sign-in took too long or cookies are blocked), or the token was rejected. | Check the redirect URI, the authority and the client secret; check the server log. |
+| `login.external-denied` | The provider answered `access_denied`: the user cancelled or is not assigned to the application. | Assign the user to the application at the provider. |
+| `login.external-rejected` — `auto-provisioning disabled` | An unknown user and `AutoProvisionUsers=false`. | Turn automatic accounts on, or link the account first. |
+| `login.external-rejected` — `user disabled` | The account is disabled in ContextIndex. | Enable it on Users & Access. |
+| `login.external-succeeded` | A successful sign-in. | |
+| `user.provisioned-external` | An account was created at the first sign-in (*Details*: the role). | |
+
+**Administration → Diagnostics** shows <span class="ci-ui">External sign-in (OIDC)</span> with the button text and the authority,
+which confirms what the server read from its configuration. More help: [Sign-in problems](../troubleshooting/sign-in-problems).
+
+## Use cases {#use-cases}
+
+- **Everybody with a company account may read.** Leave `AutoProvisionUsers` on and grant the group of all employees (or *All projects*
+  for the Reader role) with Read on [Users & Access](./users-and-access#project-permissions).
+- **Administrators by group.** Put the ContextIndex administrators in one group at the provider and list it in
+  `AdministratorGroups`. Keep one local administrator for the case that the provider is unreachable.
+- **Only invited people.** Set `AutoProvisionUsers=false`.
+
+## Related pages {#related-pages}
+
+- [Users & Access](./users-and-access): roles and group grants.
+- [Local and Central mode](./deployment-modes).
+- [OAuth clients](./oauth-clients): sign-in of remote MCP clients (a different mechanism: ContextIndex is the authorization server there).
+- [Configuration reference](./configuration-reference).

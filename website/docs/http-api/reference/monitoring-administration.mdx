@@ -1,0 +1,1721 @@
+---
+title: Monitoring administration
+description: The Monitoring administration endpoints of the ContextIndex HTTP API with access, parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+The monitoring of the whole installation: settings and retention, the operations dashboard, host and process resources with their
+history, request and MCP analytics, indexing statistics of every project, search quality and reference queries, embedding model
+performance, budgets, the diagnostics package and the alert evaluation. Administrator session only. In the web interface:
+[Operations dashboard](../../user-guide/operations-dashboard), [System monitor](../../user-guide/system-monitor),
+[API analytics](../../user-guide/api-analytics), [MCP analytics](../../user-guide/mcp-analytics),
+[Search quality](../../user-guide/search-quality), [Model performance](../../user-guide/model-performance) and
+[Monitoring settings](../../administration/monitoring).
+
+How to read this page and the `curl` examples: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/admin/monitoring/settings`](#get-admin-monitoring-settings) | Monitoring settings (sampling, retention, alert thresholds). | Administrator |
+| [`PUT /api/v1/admin/monitoring/settings`](#put-admin-monitoring-settings) | Replace the monitoring settings (validated, audited). | Administrator |
+| [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | Operations dashboard: projects, knowledge, index health, API/MCP activity, resources, storage and open notifications. | Administrator |
+| [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Compact live resource indicator (CPU, RAM, GPU when available) for the navigation bar. | Administrator |
+| [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Current host, process, container, GPU, disk, network and sensor resources. | Administrator |
+| [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | The samples kept in memory (default the last 5 minutes, at most 15; one per sampling interval, oldest first). | Administrator |
+| [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Resource time series: raw samples up to 1 h (in memory), minute buckets up to 2 days, hourly rollups up to 60 days, daily rollups beyond (range 1h/24h/7d/30d/90d/1y or from/to). | Administrator |
+| [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Rows per day, row size estimate and retention of every kind of stored history (storage cost of retention choices). | Administrator |
+| [`GET /api/v1/admin/monitoring/requests`](#get-admin-monitoring-requests) | HTTP API (and MCP) request analytics: totals, rate, status codes, latency percentiles, payload sizes, rate limits and auth failures, grouped by a dimension. | Administrator |
+| [`GET /api/v1/admin/monitoring/requests/export`](#get-admin-monitoring-requests-export) | Export aggregated request analytics as CSV or JSON (aggregates only, no individual requests). | Administrator |
+| [`GET /api/v1/admin/monitoring/mcp`](#get-admin-monitoring-mcp) | MCP analytics: tool calls per tool, transport (HTTP/stdio), client, user and project; endpoint auth failures and active sessions. | Administrator |
+| [`GET /api/v1/admin/monitoring/indexing`](#get-admin-monitoring-indexing) | Indexing statistics and performance of every project. | Administrator |
+| [`GET /api/v1/admin/monitoring/search-quality`](#get-admin-monitoring-search-quality) | Search quality signals (last days, or from/to): zero-result, low-confidence and degraded searches, latency by mode, index freshness and reference query results. | Administrator |
+| [`GET /api/v1/admin/monitoring/reference-queries`](#get-admin-monitoring-reference-queries) | Reference queries of the search quality check. | Administrator |
+| [`POST /api/v1/admin/monitoring/reference-queries`](#post-admin-monitoring-reference-queries) | Add a reference query (query, expected document path, optional project and mode). | Administrator |
+| [`GET /api/v1/admin/monitoring/reference-queries/{id}`](#get-admin-monitoring-reference-queries-id) | One reference query with its last evaluation; the Location of a created reference query. | Administrator |
+| [`DELETE /api/v1/admin/monitoring/reference-queries/{id}`](#delete-admin-monitoring-reference-queries-id) | Delete a reference query. | Administrator |
+| [`POST /api/v1/admin/monitoring/reference-queries/evaluate`](#post-admin-monitoring-reference-queries-evaluate) | Run every reference query against the live index (top 10) and store rank and latency. | Administrator |
+| [`GET /api/v1/admin/monitoring/models`](#get-admin-monitoring-models) | Embedding model performance: dimensions, throughput, query latency, memory, coverage and reindex requirements (check=true tests availability). | Administrator |
+| [`GET /api/v1/admin/monitoring/budgets`](#get-admin-monitoring-budgets) | Usage and resource budgets in effect (indexing concurrency and CPU/memory budgets, embedding workers, rate limits, response sizes). | Administrator |
+| [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Download a sanitized diagnostics package: format=zip (default: diagnostics.json and CSV files), html (a self-contained report) or pdf (the same report). Identical redaction in every format. | Administrator |
+| [`POST /api/v1/admin/monitoring/alerts/evaluate`](#post-admin-monitoring-alerts-evaluate) | Evaluate the alert thresholds now and return the open notifications. | Administrator |
+| [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | Apply the monitoring retention now (otherwise daily). | Administrator |
+
+## `GET /api/v1/admin/monitoring/settings` {#get-admin-monitoring-settings}
+
+Monitoring settings (sampling, retention, alert thresholds).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`MonitoringSettings`](#schema-monitoringsettings) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/settings"
+```
+
+## `PUT /api/v1/admin/monitoring/settings` {#put-admin-monitoring-settings}
+
+Replace the monitoring settings (validated, audited).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`MonitoringSettings`](#schema-monitoringsettings) |
+
+Example (Defaults):
+
+```json
+{
+  "collectionEnabled": true,
+  "resourceSampleIntervalSeconds": 1,
+  "rawMetricsRetentionDays": 7,
+  "rollupRetentionDays": 365,
+  "dayRollupRetentionDays": 1825,
+  "requestMinuteRetentionDays": 7,
+  "requestHourRetentionDays": 90,
+  "requestDayRetentionDays": 1825,
+  "indexRunRetentionDays": 365,
+  "notificationRetentionDays": 90,
+  "queryTextRetentionDays": 7,
+  "storeMcpClientLabels": true,
+  "alertsEnabled": true,
+  "cpuWarningPercent": 90,
+  "memoryWarningPercent": 90,
+  "diskFreeWarningPercent": 10,
+  "diskFreeAllVolumes": false,
+  "diskActiveWarningPercent": 0,
+  "networkErrorsWarningPerMinute": 0,
+  "gpuMemoryWarningPercent": 0,
+  "temperatureWarningCelsius": 0,
+  "apiErrorRateWarningPercent": 10,
+  "apiErrorMinimumRequests": 20,
+  "mcpAuthFailureWarningCount": 20,
+  "rateLimitedWarningCount": 100,
+  "slowRequestWarningMs": 3000,
+  "staleIndexHours": 72,
+  "longestHistoryDays": 1825
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`MonitoringSettings`](#schema-monitoringsettings) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"collectionEnabled":true,"resourceSampleIntervalSeconds":1,"rawMetricsRetentionDays":7,"rollupRetentionDays":365,"dayRollupRetentionDays":1825,"requestMinuteRetentionDays":7,"requestHourRetentionDays":90,"requestDayRetentionDays":1825,"indexRunRetentionDays":365,"notificationRetentionDays":90,"queryTextRetentionDays":7,"storeMcpClientLabels":true,"alertsEnabled":true,"cpuWarningPercent":90,"memoryWarningPercent":90,"diskFreeWarningPercent":10,"diskFreeAllVolumes":false,"diskActiveWarningPercent":0,"networkErrorsWarningPerMinute":0,"gpuMemoryWarningPercent":0,"temperatureWarningCelsius":0,"apiErrorRateWarningPercent":10,"apiErrorMinimumRequests":20,"mcpAuthFailureWarningCount":20,"rateLimitedWarningCount":100,"slowRequestWarningMs":3000,"staleIndexHours":72,"longestHistoryDays":1825}' \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/settings"
+```
+
+## `GET /api/v1/admin/monitoring/dashboard` {#get-admin-monitoring-dashboard}
+
+Operations dashboard: projects, knowledge, index health, API/MCP activity, resources, storage and open notifications.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`OperationsDashboard`](#schema-operationsdashboard) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/dashboard"
+```
+
+## `GET /api/v1/admin/monitoring/resource-indicator` {#get-admin-monitoring-resource-indicator}
+
+Compact live resource indicator (CPU, RAM, GPU when available) for the navigation bar.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ResourceIndicator`](#schema-resourceindicator) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resource-indicator"
+```
+
+## `GET /api/v1/admin/monitoring/resources` {#get-admin-monitoring-resources}
+
+Current host, process, container, GPU, disk, network and sensor resources.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ResourceSnapshot`](#schema-resourcesnapshot) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources"
+```
+
+## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
+
+The samples kept in memory (default the last 5 minutes, at most 15; one per sampling interval, oldest first).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `seconds` | query | integer (int32) | no | `300` | How many seconds of in-memory samples to return (1-900).<br/>Range: 1 to 900. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`ResourceSnapshot`](#schema-resourcesnapshot) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/live"
+```
+
+## `GET /api/v1/admin/monitoring/resources/history` {#get-admin-monitoring-resources-history}
+
+Resource time series: raw samples up to 1 h (in memory), minute buckets up to 2 days, hourly rollups up to 60 days, daily rollups beyond (range 1h/24h/7d/30d/90d/1y or from/to).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `metric` | query | array of string | no |  | Metrics to return (repeat), for example host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
+| `range` | query | string | no | `24h` | Time window ending now (or pass from and to instead).<br/>Common values:<br/>- `15m`: Last 15 minutes<br/>- `1h`: Last hour<br/>- `6h`: Last 6 hours<br/>- `24h`: Last 24 hours<br/>- `7d`: Last 7 days<br/>- `30d`: Last 30 days<br/>- `90d`: Last 90 days<br/>- `1y`: Last year |
+| `from` | query | string (date-time) | no |  | Start of the time window (ISO 8601, UTC recommended). |
+| `to` | query | string (date-time) | no |  | End of the time window (ISO 8601); default now. |
+| `instance` | query | string | no |  | Only this web host instance (machine name; several in central mode). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ResourceHistory`](#schema-resourcehistory) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/history"
+```
+
+## `GET /api/v1/admin/monitoring/storage` {#get-admin-monitoring-storage}
+
+Rows per day, row size estimate and retention of every kind of stored history (storage cost of retention choices).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageEstimate`](#schema-storageestimate) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/storage"
+```
+
+## `GET /api/v1/admin/monitoring/requests` {#get-admin-monitoring-requests}
+
+HTTP API (and MCP) request analytics: totals, rate, status codes, latency percentiles, payload sizes, rate limits and auth failures, grouped by a dimension.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `channel` | query | array of string | no |  | Request channels to include (repeat).<br/>Common values:<br/>- `api`: HTTP API<br/>- `mcp-http`: Remote MCP over HTTP<br/>- `mcp`: Local MCP (stdio) |
+| `range` | query | string | no | `24h` | Time window ending now (or pass from and to instead).<br/>Common values:<br/>- `15m`: Last 15 minutes<br/>- `1h`: Last hour<br/>- `6h`: Last 6 hours<br/>- `24h`: Last 24 hours<br/>- `7d`: Last 7 days<br/>- `30d`: Last 30 days<br/>- `90d`: Last 90 days<br/>- `1y`: Last year |
+| `from` | query | string (date-time) | no |  | Start of the time window (ISO 8601, UTC recommended). |
+| `to` | query | string (date-time) | no |  | End of the time window (ISO 8601); default now. |
+| `groupBy` | query | string | no | `operation` | Dimension to group by.<br/>Common values:<br/>- `operation`: Endpoint (route template) or MCP tool<br/>- `status`: HTTP status code<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP or stdio<br/>- `user`: User<br/>- `apiKey`: API key<br/>- `client`: OAuth/MCP client<br/>- `clientLabel`: Client name<br/>- `caller`: User, key or client<br/>- `project`: Project<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Web host instance |
+| `projectId` | query | string | no |  | Only this project (project id). Omit for every project you can access. |
+| `userId` | query | string | no |  | Only this user (user id). |
+| `apiKeyId` | query | string | no |  | Only this API key (key id). |
+| `clientId` | query | string | no |  | Only this OAuth/MCP client (client id). |
+| `authMethod` | query | string | no |  | Only requests authenticated this way.<br/>Common values:<br/>- `cookie`: Browser session<br/>- `api_key`: API key<br/>- `oauth`: OAuth access token<br/>- `anonymous`: Unauthenticated |
+| `instance` | query | string | no |  | Only this web host instance (machine name; several in central mode). |
+| `operation` | query | string | no |  | Only this operation: route template of an endpoint or MCP tool name. |
+| `transport` | query | string | no |  | Only this transport.<br/>Common values:<br/>- `http`: HTTP<br/>- `stdio`: Local MCP over stdio |
+| `maxGroups` | query | integer (int32) | no | `100` | Maximum groups to return (the rest is summed up as other).<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`RequestAnalytics`](#schema-requestanalytics) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/requests"
+```
+
+## `GET /api/v1/admin/monitoring/requests/export` {#get-admin-monitoring-requests-export}
+
+Export aggregated request analytics as CSV or JSON (aggregates only, no individual requests).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `channel` | query | array of string | no |  | Request channels to include (repeat).<br/>Common values:<br/>- `api`: HTTP API<br/>- `mcp-http`: Remote MCP over HTTP<br/>- `mcp`: Local MCP (stdio) |
+| `range` | query | string | no | `24h` | Time window ending now (or pass from and to instead).<br/>Common values:<br/>- `15m`: Last 15 minutes<br/>- `1h`: Last hour<br/>- `6h`: Last 6 hours<br/>- `24h`: Last 24 hours<br/>- `7d`: Last 7 days<br/>- `30d`: Last 30 days<br/>- `90d`: Last 90 days<br/>- `1y`: Last year |
+| `from` | query | string (date-time) | no |  | Start of the time window (ISO 8601, UTC recommended). |
+| `to` | query | string (date-time) | no |  | End of the time window (ISO 8601); default now. |
+| `groupBy` | query | string | no | `operation` | Dimension to group by.<br/>Common values:<br/>- `operation`: Endpoint (route template) or MCP tool<br/>- `status`: HTTP status code<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP or stdio<br/>- `user`: User<br/>- `apiKey`: API key<br/>- `client`: OAuth/MCP client<br/>- `clientLabel`: Client name<br/>- `caller`: User, key or client<br/>- `project`: Project<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Web host instance |
+| `projectId` | query | string | no |  | Only this project (project id). Omit for every project you can access. |
+| `userId` | query | string | no |  | Only this user (user id). |
+| `apiKeyId` | query | string | no |  | Only this API key (key id). |
+| `clientId` | query | string | no |  | Only this OAuth/MCP client (client id). |
+| `authMethod` | query | string | no |  | Only requests authenticated this way.<br/>Common values:<br/>- `cookie`: Browser session<br/>- `api_key`: API key<br/>- `oauth`: OAuth access token<br/>- `anonymous`: Unauthenticated |
+| `instance` | query | string | no |  | Only this web host instance (machine name; several in central mode). |
+| `operation` | query | string | no |  | Only this operation: route template of an endpoint or MCP tool name. |
+| `transport` | query | string | no |  | Only this transport.<br/>Common values:<br/>- `http`: HTTP<br/>- `stdio`: Local MCP over stdio |
+| `format` | query | string, one of `csv`, `json` | no | `csv` | Export format.<br/>Allowed values:<br/>- `csv`: CSV with a header row<br/>- `json`: JSON |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `text/csv`: string<br/>`application/json`: string |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/requests/export"
+```
+
+## `GET /api/v1/admin/monitoring/mcp` {#get-admin-monitoring-mcp}
+
+MCP analytics: tool calls per tool, transport (HTTP/stdio), client, user and project; endpoint auth failures and active sessions.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `range` | query | string | no | `24h` | Time window ending now (or pass from and to instead).<br/>Common values:<br/>- `15m`: Last 15 minutes<br/>- `1h`: Last hour<br/>- `6h`: Last 6 hours<br/>- `24h`: Last 24 hours<br/>- `7d`: Last 7 days<br/>- `30d`: Last 30 days<br/>- `90d`: Last 90 days<br/>- `1y`: Last year |
+| `from` | query | string (date-time) | no |  | Start of the time window (ISO 8601, UTC recommended). |
+| `to` | query | string (date-time) | no |  | End of the time window (ISO 8601); default now. |
+| `groupBy` | query | string | no | `operation` | Dimension to group by.<br/>Common values:<br/>- `operation`: Endpoint (route template) or MCP tool<br/>- `status`: HTTP status code<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP or stdio<br/>- `user`: User<br/>- `apiKey`: API key<br/>- `client`: OAuth/MCP client<br/>- `clientLabel`: Client name<br/>- `caller`: User, key or client<br/>- `project`: Project<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Web host instance |
+| `projectId` | query | string | no |  | Only this project (project id). Omit for every project you can access. |
+| `userId` | query | string | no |  | Only this user (user id). |
+| `apiKeyId` | query | string | no |  | Only this API key (key id). |
+| `clientId` | query | string | no |  | Only this OAuth/MCP client (client id). |
+| `transport` | query | string | no |  | Only this transport.<br/>Common values:<br/>- `http`: HTTP<br/>- `stdio`: Local MCP over stdio |
+| `maxGroups` | query | integer (int32) | no | `100` | Maximum groups to return (the rest is summed up as other).<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`McpAnalytics`](#schema-mcpanalytics) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/mcp"
+```
+
+## `GET /api/v1/admin/monitoring/indexing` {#get-admin-monitoring-indexing}
+
+Indexing statistics and performance of every project.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `history` | query | integer (int32) | no | `10` | Number of recent runs per project in the performance history.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/indexing"
+```
+
+## `GET /api/v1/admin/monitoring/search-quality` {#get-admin-monitoring-search-quality}
+
+Search quality signals (last days, or from/to): zero-result, low-confidence and degraded searches, latency by mode, index freshness and reference query results.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `days` | query | integer (int32) | no | `30` | Number of days back from now.<br/>Range: 1 to 3660. |
+| `from` | query | string (date-time) | no |  | Start of the time window (ISO 8601, UTC recommended). |
+| `to` | query | string (date-time) | no |  | End of the time window (ISO 8601); default now. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`SearchQualityReport`](#schema-searchqualityreport) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/search-quality"
+```
+
+## `GET /api/v1/admin/monitoring/reference-queries` {#get-admin-monitoring-reference-queries}
+
+Reference queries of the search quality check.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`ReferenceQueryResult`](#schema-referencequeryresult) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries"
+```
+
+## `POST /api/v1/admin/monitoring/reference-queries` {#post-admin-monitoring-reference-queries}
+
+Add a reference query (query, expected document path, optional project and mode).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`ReferenceQueryRequest`](#schema-referencequeryrequest) |
+
+Example (Expect a document for a question):
+
+```json
+{
+  "query": "how are orders cancelled",
+  "expectedPath": "docs/architecture/orders.md",
+  "projectId": "shop-docs",
+  "mode": "hybrid"
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `201` | Created | `application/json`: [`ReferenceQueryResult`](#schema-referencequeryresult) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"how are orders cancelled","expectedPath":"docs/architecture/orders.md","projectId":"shop-docs","mode":"hybrid"}' \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries"
+```
+
+## `GET /api/v1/admin/monitoring/reference-queries/{id}` {#get-admin-monitoring-reference-queries-id}
+
+One reference query with its last evaluation; the Location of a created reference query.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | integer (int64) | yes |  | Reference query id.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ReferenceQueryResult`](#schema-referencequeryresult) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries/3"
+```
+
+## `DELETE /api/v1/admin/monitoring/reference-queries/{id}` {#delete-admin-monitoring-reference-queries-id}
+
+Delete a reference query.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | integer (int64) | yes |  | Reference query id.<br/>Range: 1 to the server limit. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `204` | No Content | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries/3"
+```
+
+## `POST /api/v1/admin/monitoring/reference-queries/evaluate` {#post-admin-monitoring-reference-queries-evaluate}
+
+Run every reference query against the live index (top 10) and store rank and latency.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ReferenceEvaluationSummary`](#schema-referenceevaluationsummary) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries/evaluate"
+```
+
+## `GET /api/v1/admin/monitoring/models` {#get-admin-monitoring-models}
+
+Embedding model performance: dimensions, throughput, query latency, memory, coverage and reindex requirements (check=true tests availability).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `check` | query | boolean | no | `false` | Also test that each model can be loaded and embeds a sample text. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ModelPerformanceReport`](#schema-modelperformancereport) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/models"
+```
+
+## `GET /api/v1/admin/monitoring/budgets` {#get-admin-monitoring-budgets}
+
+Usage and resource budgets in effect (indexing concurrency and CPU/memory budgets, embedding workers, rate limits, response sizes).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`BudgetReport`](#schema-budgetreport) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/budgets"
+```
+
+## `GET /api/v1/admin/monitoring/diagnostics-package` {#get-admin-monitoring-diagnostics-package}
+
+Download a sanitized diagnostics package: format=zip (default: diagnostics.json and CSV files), html (a self-contained report) or pdf (the same report). Identical redaction in every format.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `format` | query | string, one of `zip`, `html`, `pdf` | no | `zip` | Package format.<br/>Allowed values:<br/>- `zip`: diagnostics.json and CSV files<br/>- `html`: A self-contained HTML report<br/>- `pdf`: The same report as PDF |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/zip`: string (byte)<br/>`text/html`: string (byte)<br/>`application/pdf`: string (byte) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  -o diagnostics-package.zip \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/diagnostics-package"
+```
+
+## `POST /api/v1/admin/monitoring/alerts/evaluate` {#post-admin-monitoring-alerts-evaluate}
+
+Evaluate the alert thresholds now and return the open notifications.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationList`](#schema-notificationlist) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/alerts/evaluate"
+```
+
+## `POST /api/v1/admin/monitoring/retention/run` {#post-admin-monitoring-retention-run}
+
+Apply the monitoring retention now (otherwise daily).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`MonitoringCleanupResult`](#schema-monitoringcleanupresult) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/retention/run"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `ActivitySummary` {#schema-activitysummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `apiLastHour` | [`RequestStats`](#schema-requeststats) | yes |  |
+| `mcpLastHour` | [`RequestStats`](#schema-requeststats) | yes |  |
+| `apiLast24h` | [`RequestStats`](#schema-requeststats) | yes |  |
+| `mcpLast24h` | [`RequestStats`](#schema-requeststats) | yes |  |
+| `mcpActiveStdioSessions` | integer (int32) | yes |  |
+| `mcpActiveHttpClients` | integer (int32) | yes |  |
+
+### `BudgetItem` {#schema-budgetitem}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `category` | string | yes |  |
+| `name` | string | yes |  |
+| `value` | string | yes |  |
+| `unit` | string, nullable | yes |  |
+| `configuredBy` | string | yes |  |
+| `description` | string, nullable | no |  |
+
+### `BudgetReport` {#schema-budgetreport}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `deploymentMode` | string | yes |  |
+| `items` | array of [`BudgetItem`](#schema-budgetitem) | no |  |
+| `indexingThrottleWaits` | integer (int64) | no |  |
+| `processWorkingSetBytes` | integer (int64) | no |  |
+| `processCpuPercent` | number (double), nullable | no |  |
+| `notes` | array of string | no |  |
+
+### `ContainerMetrics` {#schema-containermetrics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `inContainer` | boolean | no |  |
+| `cgroupVersion` | integer (int32), nullable | no |  |
+| `cpuLimitCores` | number (double), nullable | no |  |
+| `cpuUsageCores` | number (double), nullable | no |  |
+| `memoryLimitBytes` | integer (int64), nullable | no |  |
+| `memoryUsageBytes` | integer (int64), nullable | no |  |
+| `pidsCurrent` | integer (int64), nullable | no |  |
+| `pidsLimit` | integer (int64), nullable | no |  |
+| `hostLogicalCores` | integer (int32) | no |  |
+| `hostMemoryBytes` | integer (int64), nullable | no |  |
+
+### `CoreMetrics` {#schema-coremetrics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `index` | integer (int32) | yes |  |
+| `percent` | number (double) | yes |  |
+| `frequencyMhz` | number (double), nullable | no |  |
+
+### `CpuMetrics` {#schema-cpumetrics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `model` | string, nullable | no |  |
+| `physicalCores` | integer (int32), nullable | no |  |
+| `logicalCores` | integer (int32) | no |  |
+| `hostPercent` | number (double), nullable | no |  |
+| `processPercent` | number (double), nullable | no |  |
+| `cores` | array of [`CoreMetrics`](#schema-coremetrics) | no |  |
+| `userPercent` | number (double), nullable | no |  |
+| `kernelPercent` | number (double), nullable | no |  |
+| `interruptPercent` | number (double), nullable | no |  |
+| `ioWaitPercent` | number (double), nullable | no |  |
+| `stealPercent` | number (double), nullable | no |  |
+| `frequencyMhz` | number (double), nullable | no |  |
+| `baseFrequencyMhz` | number (double), nullable | no |  |
+| `maxFrequencyMhz` | number (double), nullable | no |  |
+
+### `DiskDeviceMetrics` {#schema-diskdevicemetrics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `readBytesPerSecond` | number (double), nullable | no |  |
+| `writeBytesPerSecond` | number (double), nullable | no |  |
+| `readsPerSecond` | number (double), nullable | no |  |
+| `writesPerSecond` | number (double), nullable | no |  |
+| `activePercent` | number (double), nullable | no |  |
+| `queueLength` | number (double), nullable | no |  |
+| `latencyMilliseconds` | number (double), nullable | no |  |
+| `holdsDataDirectory` | boolean | no |  |
+
+### `DiskMetrics` {#schema-diskmetrics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `volume` | string | yes |  |
+| `totalBytes` | integer (int64), nullable | no |  |
+| `freeBytes` | integer (int64), nullable | no |  |
+| `freePercent` | number (double), nullable | no |  |
+| `readBytesPerSecond` | number (double), nullable | no |  |
+| `writeBytesPerSecond` | number (double), nullable | no |  |
+| `processReadBytesPerSecond` | number (double), nullable | no |  |
+| `processWriteBytesPerSecond` | number (double), nullable | no |  |
+
+### `GpuEngineMetrics` {#schema-gpuenginemetrics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string | yes |  |
+| `percent` | number (double) | yes |  |
+
+### `GpuMetrics` {#schema-gpumetrics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `source` | string | yes |  |
+| `kind` | string | no |  |
+| `utilizationPercent` | number (double), nullable | no |  |
+| `engines` | array of [`GpuEngineMetrics`](#schema-gpuenginemetrics) | no |  |
+| `memoryUsedBytes` | integer (int64), nullable | no |  |
+| `memoryTotalBytes` | integer (int64), nullable | no |  |
+| `memoryUsedPercent` | number (double), nullable | no |  |
+| `sharedMemoryUsedBytes` | integer (int64), nullable | no |  |
+| `sharedMemoryTotalBytes` | integer (int64), nullable | no |  |
+| `temperatureCelsius` | number (double), nullable | no |  |
+| `powerWatts` | number (double), nullable | no |  |
+| `luid` | string, nullable | no |  |
+| `uuid` | string, nullable | no |  |
+| `pciAddress` | string, nullable | no |  |
+
+### `IndexHealth` {#schema-indexhealth}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `runsLast24h` | integer (int32) | yes |  |
+| `failedRunsLast24h` | integer (int32) | yes |  |
+| `fileErrorsLast24h` | integer (int32) | yes |  |
+| `pendingEmbeddings` | integer (int64) | yes |  |
+| `lastSuccessfulIndex` | string (date-time), nullable | yes |  |
+
+### `IndexProgress` {#schema-indexprogress}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `runId` | string (uuid) | yes |  |
+| `projectId` | string | yes |  |
+| `phase` | string | yes |  |
+| `currentSource` | string, nullable | no |  |
+| `currentFile` | string, nullable | no |  |
+| `filesTotal` | integer (int32) | no |  |
+| `filesProcessed` | integer (int32) | no |  |
+| `embeddingsTotal` | integer (int32) | no |  |
+| `embeddingsDone` | integer (int32) | no |  |
+| `errors` | integer (int32) | no |  |
+| `startedAt` | string (date-time) | no |  |
+| `updatedAt` | string (date-time) | no |  |
+| `percent` | number (double) | no |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `queueWaitMs` | number (double), nullable | no |  |
+| `scanMs` | integer (int64) | no |  |
+| `readMs` | integer (int64) | no |  |
+| `parseMs` | integer (int64) | no |  |
+| `storeMs` | integer (int64) | no |  |
+| `corpusMs` | integer (int64) | no |  |
+| `linkMs` | integer (int64) | no |  |
+| `embedMs` | integer (int64) | no |  |
+| `bytesRead` | integer (int64) | no |  |
+| `cpuTimeMs` | integer (int64) | no |  |
+| `cpuPercent` | number (double), nullable | no |  |
+| `peakWorkingSetBytes` | integer (int64) | no |  |
+| `filesPerSecond` | number (double), nullable | no |  |
+| `embeddingsPerSecond` | number (double), nullable | no |  |
+
+### `KnowledgeTotals` {#schema-knowledgetotals}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `documents` | integer (int64) | yes |  |
+| `chunks` | integer (int64) | yes |  |
+| `embeddedChunks` | integer (int64) | yes |  |
+| `entities` | integer (int64) | yes |  |
+| `relations` | integer (int64) | yes |  |
+| `unresolvedRelations` | integer (int64) | yes |  |
+| `contentBytes` | integer (int64) | yes |  |
+
+### `LatencySummary` {#schema-latencysummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `requests` | integer (int64) | yes |  |
+| `averageMs` | number (double) | yes |  |
+| `p50Ms` | number (double) | yes |  |
+| `p95Ms` | number (double) | yes |  |
+
+### `McpAnalytics` {#schema-mcpanalytics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `tools` | [`RequestAnalytics`](#schema-requestanalytics) | yes |  |
+| `endpoint` | [`RequestStats`](#schema-requeststats) | yes |  |
+| `byTransport` | array of [`RequestGroup`](#schema-requestgroup) | no |  |
+| `byClient` | array of [`RequestGroup`](#schema-requestgroup) | no |  |
+| `byClientLabel` | array of [`RequestGroup`](#schema-requestgroup) | no |  |
+| `byUser` | array of [`RequestGroup`](#schema-requestgroup) | no |  |
+| `byProject` | array of [`RequestGroup`](#schema-requestgroup) | no |  |
+| `activeStdioSessions` | integer (int32) | no |  |
+| `activeHttpClients` | integer (int32) | no |  |
+
+### `MemoryMetrics` {#schema-memorymetrics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `hostTotalBytes` | integer (int64), nullable | no |  |
+| `hostAvailableBytes` | integer (int64), nullable | no |  |
+| `hostUsedBytes` | integer (int64), nullable | no |  |
+| `hostUsedPercent` | number (double), nullable | no |  |
+| `hostFreeBytes` | integer (int64), nullable | no |  |
+| `hostCachedBytes` | integer (int64), nullable | no |  |
+| `hostReclaimableBytes` | integer (int64), nullable | no |  |
+| `committedBytes` | integer (int64), nullable | no |  |
+| `commitLimitBytes` | integer (int64), nullable | no |  |
+| `swapTotalBytes` | integer (int64), nullable | no |  |
+| `swapUsedBytes` | integer (int64), nullable | no |  |
+| `swapUsedPercent` | number (double), nullable | no |  |
+| `processWorkingSetBytes` | integer (int64) | no |  |
+| `processPrivateBytes` | integer (int64), nullable | no |  |
+| `gcHeapBytes` | integer (int64) | no |  |
+| `gcCommittedBytes` | integer (int64) | no |  |
+
+### `MetricPoint` {#schema-metricpoint}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `start` | string (date-time) | yes |  |
+| `average` | number (double) | yes |  |
+| `min` | number (double) | yes |  |
+| `max` | number (double) | yes |  |
+| `samples` | integer (int32) | yes |  |
+| `p95` | number (double), nullable | no |  |
+
+### `MetricSeries` {#schema-metricseries}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `metric` | string | yes |  |
+| `points` | array of [`MetricPoint`](#schema-metricpoint) | yes |  |
+
+### `ModelPerformance` {#schema-modelperformance}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `profileId` | string | yes |  |
+| `displayName` | string | yes |  |
+| `provider` | string | yes |  |
+| `model` | string | yes |  |
+| `modelKey` | string | yes |  |
+| `dimensions` | integer (int32), nullable | no |  |
+| `enabled` | boolean | no |  |
+| `isDefault` | boolean | no |  |
+| `projects` | array of string | no |  |
+| `available` | boolean, nullable | no |  |
+| `availabilityMessage` | string, nullable | no |  |
+| `chunks` | integer (int64) | no |  |
+| `embeddedChunks` | integer (int64) | no |  |
+| `pendingChunks` | integer (int64) | no |  |
+| `reindexRequired` | boolean | no |  |
+| `embeddingsPerSecond` | number (double), nullable | no |  |
+| `queryAverageMs` | number (double), nullable | no |  |
+| `queryP95Ms` | number (double), nullable | no |  |
+| `queries` | integer (int64) | no |  |
+| `modelFilesBytes` | integer (int64), nullable | no |  |
+
+### `ModelPerformanceReport` {#schema-modelperformancereport}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `profiles` | array of [`ModelPerformance`](#schema-modelperformance) | no |  |
+| `inactiveModelVectors` | array of [`NamedCount`](#schema-namedcount) | no |  |
+| `processWorkingSetBytes` | integer (int64) | no |  |
+| `embeddingParallelism` | integer (int32) | no |  |
+| `embeddingAcceleration` | string | no |  |
+| `modelsDirectoryBytes` | integer (int64) | no |  |
+| `note` | string | no |  |
+
+### `MonitoringCleanupResult` {#schema-monitoringcleanupresult}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `minuteBuckets` | integer (int32) | yes |  |
+| `hourlyBuckets` | integer (int32) | yes |  |
+| `requestMinuteBuckets` | integer (int32) | yes |  |
+| `requestHourlyBuckets` | integer (int32) | yes |  |
+| `notifications` | integer (int32) | yes |  |
+| `indexRuns` | integer (int32) | yes |  |
+| `queryTexts` | integer (int32) | yes |  |
+| `dailyBuckets` | integer (int32) | no | Default: `0`. |
+| `requestDailyBuckets` | integer (int32) | no | Default: `0`. |
+| `searchRollups` | integer (int32) | no | Default: `0`. |
+
+### `MonitoringSettings` {#schema-monitoringsettings}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `collectionEnabled` | boolean | no |  |
+| `resourceSampleIntervalSeconds` | integer (int32) | no |  |
+| `rawMetricsRetentionDays` | integer (int32) | no |  |
+| `rollupRetentionDays` | integer (int32) | no |  |
+| `dayRollupRetentionDays` | integer (int32) | no |  |
+| `requestMinuteRetentionDays` | integer (int32) | no |  |
+| `requestHourRetentionDays` | integer (int32) | no |  |
+| `requestDayRetentionDays` | integer (int32) | no |  |
+| `indexRunRetentionDays` | integer (int32) | no |  |
+| `notificationRetentionDays` | integer (int32) | no |  |
+| `queryTextRetentionDays` | integer (int32) | no |  |
+| `storeMcpClientLabels` | boolean | no |  |
+| `alertsEnabled` | boolean | no |  |
+| `cpuWarningPercent` | number (double) | no |  |
+| `memoryWarningPercent` | number (double) | no |  |
+| `diskFreeWarningPercent` | number (double) | no |  |
+| `diskFreeAllVolumes` | boolean | no |  |
+| `diskActiveWarningPercent` | number (double) | no |  |
+| `networkErrorsWarningPerMinute` | number (double) | no |  |
+| `gpuMemoryWarningPercent` | number (double) | no |  |
+| `temperatureWarningCelsius` | number (double) | no |  |
+| `apiErrorRateWarningPercent` | number (double) | no |  |
+| `apiErrorMinimumRequests` | integer (int32) | no |  |
+| `mcpAuthFailureWarningCount` | integer (int32) | no |  |
+| `rateLimitedWarningCount` | integer (int32) | no |  |
+| `slowRequestWarningMs` | number (double) | no |  |
+| `staleIndexHours` | integer (int32) | no |  |
+| `longestHistoryDays` | integer (int32) | no |  |
+
+### `NamedCount` {#schema-namedcount}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `count` | integer (int64) | yes |  |
+
+### `NetworkInterfaceMetrics` {#schema-networkinterfacemetrics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `description` | string, nullable | no |  |
+| `kind` | string | no |  |
+| `up` | boolean | no |  |
+| `receiveBytesPerSecond` | number (double), nullable | no |  |
+| `sendBytesPerSecond` | number (double), nullable | no |  |
+| `receivePacketsPerSecond` | number (double), nullable | no |  |
+| `sendPacketsPerSecond` | number (double), nullable | no |  |
+| `errorsPerSecond` | number (double), nullable | no |  |
+| `discardsPerSecond` | number (double), nullable | no |  |
+| `linkSpeedBitsPerSecond` | integer (int64), nullable | no |  |
+
+### `NotificationItem` {#schema-notificationitem}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer (int64) | no |  |
+| `kind` | string | yes |  |
+| `severity` | string | yes |  |
+| `title` | string | yes |  |
+| `message` | string | yes |  |
+| `projectId` | string, nullable | no |  |
+| `createdAt` | string (date-time) | no |  |
+| `updatedAt` | string (date-time) | no |  |
+| `occurrences` | integer (int32) | no |  |
+| `resolvedAt` | string (date-time), nullable | no |  |
+| `acknowledgedAt` | string (date-time), nullable | no |  |
+| `acknowledgedBy` | string, nullable | no |  |
+| `transient` | boolean | no |  |
+| `personal` | boolean | no |  |
+| `link` | string, nullable | no |  |
+
+### `NotificationList` {#schema-notificationlist}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `open` | integer (int32) | yes |  |
+| `critical` | integer (int32) | yes |  |
+| `warning` | integer (int32) | yes |  |
+| `items` | array of [`NotificationItem`](#schema-notificationitem) | yes |  |
+
+### `OperationsDashboard` {#schema-operationsdashboard}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `generatedAt` | string (date-time) | no |  |
+| `version` | string | yes |  |
+| `deploymentMode` | string | yes |  |
+| `uptimeSeconds` | number (double) | no |  |
+| `monitoringEnabled` | boolean | no |  |
+| `projects` | [`ProjectsOverview`](#schema-projectsoverview) | yes |  |
+| `knowledge` | [`KnowledgeTotals`](#schema-knowledgetotals) | yes |  |
+| `indexing` | [`IndexHealth`](#schema-indexhealth) | yes |  |
+| `activity` | [`ActivitySummary`](#schema-activitysummary) | yes |  |
+| `resources` | [`ResourceIndicator`](#schema-resourceindicator) | yes |  |
+| `resourceDetails` | [`ResourceSnapshot`](#schema-resourcesnapshot), nullable | no |  |
+| `storage` | [`StorageSummary`](#schema-storagesummary) | yes |  |
+| `notifications` | [`NotificationList`](#schema-notificationlist) | yes |  |
+
+### `ProcessMetrics` {#schema-processmetrics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer (int32) | no |  |
+| `startedAt` | string (date-time) | no |  |
+| `uptimeSeconds` | number (double) | no |  |
+| `threads` | integer (int32) | no |  |
+| `handles` | integer (int32), nullable | no |  |
+| `threadPoolThreads` | integer (int32) | no |  |
+| `threadPoolPendingWorkItems` | integer (int64) | no |  |
+| `gen0Collections` | integer (int32) | no |  |
+| `gen1Collections` | integer (int32) | no |  |
+| `gen2Collections` | integer (int32) | no |  |
+| `gcPausePercent` | number (double), nullable | no |  |
+| `allocatedBytesPerSecond` | number (double), nullable | no |  |
+| `version` | string | no |  |
+
+### `ProjectContentStatistics` {#schema-projectcontentstatistics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `contentBytes` | integer (int64) | no |  |
+| `chunks` | integer (int64) | no |  |
+| `embeddedChunks` | integer (int64) | no |  |
+| `embeddingCoveragePercent` | number (double) | no |  |
+| `entities` | integer (int64) | no |  |
+| `relations` | integer (int64) | no |  |
+| `unresolvedRelations` | integer (int64) | no |  |
+| `sections` | integer (int64) | no |  |
+| `documentsByKind` | array of [`NamedCount`](#schema-namedcount) | no |  |
+| `entitiesByKind` | array of [`NamedCount`](#schema-namedcount) | no |  |
+
+### `ProjectDurations` {#schema-projectdurations}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `lastRunSeconds` | number (double), nullable | no |  |
+| `lastFullRebuildSeconds` | number (double), nullable | no |  |
+| `averageFullRebuildSeconds` | number (double), nullable | no |  |
+| `averageIncrementalSeconds` | number (double), nullable | no |  |
+| `averageQueueWaitSeconds` | number (double), nullable | no |  |
+| `filesPerSecond` | number (double), nullable | no |  |
+| `readMegabytesPerSecond` | number (double), nullable | no |  |
+| `embeddingsPerSecond` | number (double), nullable | no |  |
+
+### `ProjectEmbeddingInfo` {#schema-projectembeddinginfo}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `profileId` | string, nullable | yes |  |
+| `provider` | string, nullable | yes |  |
+| `model` | string, nullable | yes |  |
+| `dimensions` | integer (int32), nullable | yes |  |
+| `modelKey` | string, nullable | yes |  |
+| `usesDefault` | boolean | yes |  |
+| `enabled` | boolean | yes |  |
+
+### `ProjectFileCounts` {#schema-projectfilecounts}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `registered` | integer (int32) | no |  |
+| `indexed` | integer (int64) | no |  |
+| `documentationFiles` | integer (int64) | no |  |
+| `codeFiles` | integer (int64) | no |  |
+| `otherFiles` | integer (int64) | no |  |
+| `unsupported` | integer (int32) | no |  |
+| `failed` | integer (int32) | no |  |
+| `pendingEmbeddings` | integer (int64) | no |  |
+
+### `ProjectFreshness` {#schema-projectfreshness}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `lastSuccessfulIndex` | string (date-time), nullable | no |  |
+| `ageHours` | number (double), nullable | no |  |
+| `stale` | boolean | no |  |
+| `lastRunStatus` | string, nullable | no |  |
+| `running` | boolean | no |  |
+| `queuedRuns` | integer (int32) | no |  |
+| `progress` | [`IndexProgress`](#schema-indexprogress), nullable | no |  |
+| `effectiveIndexingMode` | string | no |  |
+
+### `ProjectFreshnessItem` {#schema-projectfreshnessitem}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `lastSuccessfulIndex` | string (date-time), nullable | yes |  |
+| `ageHours` | number (double), nullable | yes |  |
+| `stale` | boolean | yes |  |
+
+### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `name` | string | yes |  |
+| `enabled` | boolean | no |  |
+| `files` | [`ProjectFileCounts`](#schema-projectfilecounts) | yes |  |
+| `content` | [`ProjectContentStatistics`](#schema-projectcontentstatistics) | yes |  |
+| `durations` | [`ProjectDurations`](#schema-projectdurations) | yes |  |
+| `freshness` | [`ProjectFreshness`](#schema-projectfreshness) | yes |  |
+| `embedding` | [`ProjectEmbeddingInfo`](#schema-projectembeddinginfo) | yes |  |
+| `reindex` | [`ReindexEstimate`](#schema-reindexestimate) | yes |  |
+| `history` | array of [`RunPerformancePoint`](#schema-runperformancepoint) | no |  |
+
+### `ProjectsOverview` {#schema-projectsoverview}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `total` | integer (int32) | yes |  |
+| `enabled` | integer (int32) | yes |  |
+| `indexed` | integer (int32) | yes |  |
+| `stale` | integer (int32) | yes |  |
+| `failing` | integer (int32) | yes |  |
+| `running` | integer (int32) | yes |  |
+| `queued` | integer (int32) | yes |  |
+
+### `ReferenceEvaluationSummary` {#schema-referenceevaluationsummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `queries` | integer (int32) | no |  |
+| `evaluated` | integer (int32) | no |  |
+| `hitAt1Percent` | number (double) | no |  |
+| `hitAt3Percent` | number (double) | no |  |
+| `hitAt10Percent` | number (double) | no |  |
+| `meanReciprocalRank` | number (double) | no |  |
+| `averageLatencyMs` | number (double) | no |  |
+| `items` | array of [`ReferenceQueryResult`](#schema-referencequeryresult) | no |  |
+
+### `ReferenceQueryRequest` {#schema-referencequeryrequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `query` | string | yes |  |
+| `expectedPath` | string | yes |  |
+| `projectId` | string, nullable | yes |  |
+| `mode` | string, nullable | yes |  |
+
+### `ReferenceQueryResult` {#schema-referencequeryresult}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer (int64) | yes |  |
+| `query` | string | yes |  |
+| `projectId` | string, nullable | yes |  |
+| `expectedPath` | string | yes |  |
+| `mode` | string | yes |  |
+| `lastEvaluatedAt` | string (date-time), nullable | yes |  |
+| `lastRank` | integer (int32), nullable | yes |  |
+| `lastLatencyMs` | integer (int32), nullable | yes |  |
+
+### `ReindexEstimate` {#schema-reindexestimate}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `documents` | integer (int64) | yes |  |
+| `chunks` | integer (int64) | yes |  |
+| `contentBytes` | integer (int64) | yes |  |
+| `estimatedSeconds` | number (double), nullable | yes |  |
+| `basis` | string | yes |  |
+
+### `RequestAnalytics` {#schema-requestanalytics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `channels` | array of string | yes |  |
+| `range` | string | yes |  |
+| `from` | string (date-time) | no |  |
+| `to` | string (date-time) | no |  |
+| `resolutionMinutes` | integer (int32) | no |  |
+| `groupBy` | string | no |  |
+| `totals` | [`RequestStats`](#schema-requeststats) | yes |  |
+| `statusCodes` | array of [`NamedCount`](#schema-namedcount) | no |  |
+| `groups` | array of [`RequestGroup`](#schema-requestgroup) | no |  |
+| `series` | array of [`RequestTimePoint`](#schema-requesttimepoint) | no |  |
+| `distinctCallers` | integer (int32) | no |  |
+| `warnings` | array of string | no |  |
+| `truncated` | boolean | no |  |
+
+### `RequestGroup` {#schema-requestgroup}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `stats` | [`RequestStats`](#schema-requeststats) | yes |  |
+
+### `RequestStats` {#schema-requeststats}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `requests` | integer (int64) | no |  |
+| `requestsPerSecond` | number (double) | no |  |
+| `failures` | integer (int64) | no |  |
+| `errorRatePercent` | number (double) | no |  |
+| `timeouts` | integer (int64) | no |  |
+| `timeoutRatePercent` | number (double) | no |  |
+| `cancellations` | integer (int64) | no |  |
+| `rateLimited` | integer (int64) | no |  |
+| `authFailures` | integer (int64) | no |  |
+| `averageMs` | number (double) | no |  |
+| `p50Ms` | number (double) | no |  |
+| `p95Ms` | number (double) | no |  |
+| `p99Ms` | number (double) | no |  |
+| `maxMs` | number (double) | no |  |
+| `requestBytes` | integer (int64) | no |  |
+| `responseBytes` | integer (int64) | no |  |
+| `averageResponseBytes` | number (double) | no |  |
+| `estimatedTokens` | integer (int64) | no |  |
+
+### `RequestTimePoint` {#schema-requesttimepoint}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `start` | string (date-time) | yes |  |
+| `requests` | integer (int64) | yes |  |
+| `failures` | integer (int64) | yes |  |
+| `rateLimited` | integer (int64) | yes |  |
+| `authFailures` | integer (int64) | yes |  |
+| `averageMs` | number (double) | yes |  |
+| `p95Ms` | number (double) | yes |  |
+
+### `ResourceHistory` {#schema-resourcehistory}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `range` | string | yes |  |
+| `from` | string (date-time) | no |  |
+| `to` | string (date-time) | no |  |
+| `resolutionMinutes` | integer (int32) | no |  |
+| `resolution` | string | no |  |
+| `instance` | string | yes |  |
+| `instances` | array of string | no |  |
+| `series` | array of [`MetricSeries`](#schema-metricseries) | no |  |
+| `rowsRead` | integer (int32) | no |  |
+
+### `ResourceIndicator` {#schema-resourceindicator}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `timestamp` | string (date-time) | no |  |
+| `cpuPercent` | number (double), nullable | no |  |
+| `processCpuPercent` | number (double), nullable | no |  |
+| `memoryUsedPercent` | number (double), nullable | no |  |
+| `memoryUsedBytes` | integer (int64), nullable | no |  |
+| `memoryTotalBytes` | integer (int64), nullable | no |  |
+| `processMemoryBytes` | integer (int64) | no |  |
+| `gpuPercent` | number (double), nullable | no |  |
+| `gpuAvailable` | boolean | no |  |
+| `networkReceiveBytesPerSecond` | number (double), nullable | no |  |
+| `networkSendBytesPerSecond` | number (double), nullable | no |  |
+| `diskActivePercent` | number (double), nullable | no |  |
+| `sampleIntervalSeconds` | integer (int32) | no |  |
+| `activeIndexingRuns` | integer (int32) | no |  |
+| `status` | string | no |  |
+
+### `ResourceSnapshot` {#schema-resourcesnapshot}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `timestamp` | string (date-time) | no |  |
+| `platform` | string | yes |  |
+| `architecture` | string | yes |  |
+| `operatingSystem` | string | yes |  |
+| `runtime` | string | yes |  |
+| `cpu` | [`CpuMetrics`](#schema-cpumetrics) | yes |  |
+| `memory` | [`MemoryMetrics`](#schema-memorymetrics) | yes |  |
+| `system` | [`SystemMetrics`](#schema-systemmetrics) | no |  |
+| `container` | [`ContainerMetrics`](#schema-containermetrics), nullable | no |  |
+| `gpus` | array of [`GpuMetrics`](#schema-gpumetrics) | no |  |
+| `gpuStatus` | string | no |  |
+| `disk` | [`DiskMetrics`](#schema-diskmetrics), nullable | no |  |
+| `disks` | array of [`DiskDeviceMetrics`](#schema-diskdevicemetrics) | no |  |
+| `volumes` | array of [`VolumeMetrics`](#schema-volumemetrics) | no |  |
+| `network` | array of [`NetworkInterfaceMetrics`](#schema-networkinterfacemetrics) | no |  |
+| `temperatures` | array of [`TemperatureMetrics`](#schema-temperaturemetrics) | no |  |
+| `process` | [`ProcessMetrics`](#schema-processmetrics) | yes |  |
+| `unavailable` | map of string to string | no |  |
+| `collectionMilliseconds` | number (double) | no |  |
+| `gpuUtilizationPercent` | number (double), nullable | no |  |
+| `networkReceiveBytesPerSecond` | number (double), nullable | no |  |
+| `networkSendBytesPerSecond` | number (double), nullable | no |  |
+| `networkErrorsPerSecond` | number (double), nullable | no |  |
+| `diskActivePercent` | number (double), nullable | no |  |
+| `temperatureMaxCelsius` | number (double), nullable | no |  |
+
+### `RetentionItem` {#schema-retentionitem}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `rowsPerDay` | number (double) | no |  |
+| `bytesPerRow` | integer (int32) | no |  |
+| `retentionDays` | integer (int32) | no |  |
+| `measured` | boolean | no |  |
+| `settingsUrl` | string, nullable | no |  |
+| `rows` | integer (int64) | no |  |
+
+### `RunPerformancePoint` {#schema-runperformancepoint}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `runId` | string (uuid) | yes |  |
+| `queuedAt` | string (date-time) | yes |  |
+| `startedAt` | string (date-time), nullable | yes |  |
+| `durationSeconds` | number (double), nullable | yes |  |
+| `fullRebuild` | boolean | yes |  |
+| `status` | string | yes |  |
+| `trigger` | string | yes |  |
+| `filesDiscovered` | integer (int32) | yes |  |
+| `filesChanged` | integer (int32) | yes |  |
+| `filesFailed` | integer (int32) | yes |  |
+| `chunksEmbedded` | integer (int32) | yes |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), nullable | yes |  |
+
+### `SearchQualityDay` {#schema-searchqualityday}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `day` | string (date) | yes |  |
+| `searches` | integer (int64) | yes |  |
+| `zeroResults` | integer (int64) | yes |  |
+| `lowConfidence` | integer (int64) | yes |  |
+| `degraded` | integer (int64) | yes |  |
+| `p95Ms` | number (double) | yes |  |
+
+### `SearchQualityReport` {#schema-searchqualityreport}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `periodDays` | integer (int32) | no |  |
+| `searches` | integer (int64) | no |  |
+| `failures` | integer (int64) | no |  |
+| `zeroResults` | integer (int64) | no |  |
+| `zeroResultPercent` | number (double) | no |  |
+| `lowConfidence` | integer (int64) | no |  |
+| `lowConfidencePercent` | number (double) | no |  |
+| `degraded` | integer (int64) | no |  |
+| `latencyByMode` | array of [`LatencySummary`](#schema-latencysummary) | no |  |
+| `latencyByChannel` | array of [`LatencySummary`](#schema-latencysummary) | no |  |
+| `days` | array of [`SearchQualityDay`](#schema-searchqualityday) | no |  |
+| `rollupDays` | integer (int32) | no |  |
+| `topZeroResultQueries` | array of [`NamedCount`](#schema-namedcount) | no |  |
+| `queryTextRecorded` | boolean | no |  |
+| `freshness` | array of [`ProjectFreshnessItem`](#schema-projectfreshnessitem) | no |  |
+| `referenceQueries` | [`ReferenceEvaluationSummary`](#schema-referenceevaluationsummary), nullable | no |  |
+
+### `StorageEstimate` {#schema-storageestimate}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `databaseProvider` | string | yes |  |
+| `items` | array of [`RetentionItem`](#schema-retentionitem) | no |  |
+| `measuredAt` | string (date-time) | no |  |
+
+### `StorageSummary` {#schema-storagesummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `provider` | string | yes |  |
+| `databaseSizeBytes` | integer (int64), nullable | yes |  |
+| `modelsBytes` | integer (int64), nullable | yes |  |
+| `dataDirectoryFreeBytes` | integer (int64), nullable | yes |  |
+
+### `SystemMetrics` {#schema-systemmetrics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `uptimeSeconds` | number (double), nullable | no |  |
+| `bootTime` | string (date-time), nullable | no |  |
+| `processes` | integer (int32), nullable | no |  |
+| `threads` | integer (int32), nullable | no |  |
+| `handles` | integer (int32), nullable | no |  |
+| `loadAverage1` | number (double), nullable | no |  |
+| `loadAverage5` | number (double), nullable | no |  |
+| `loadAverage15` | number (double), nullable | no |  |
+
+### `TemperatureMetrics` {#schema-temperaturemetrics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `source` | string | yes |  |
+| `celsius` | number (double) | no |  |
+| `criticalCelsius` | number (double), nullable | no |  |
+
+### `VolumeMetrics` {#schema-volumemetrics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `label` | string, nullable | no |  |
+| `format` | string, nullable | no |  |
+| `totalBytes` | integer (int64) | no |  |
+| `freeBytes` | integer (int64) | no |  |
+| `usedBytes` | integer (int64) | no |  |
+| `usedPercent` | number (double) | no |  |
+| `isDataVolume` | boolean | no |  |
+
+{/* END GENERATED API REFERENCE */}

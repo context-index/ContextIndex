@@ -1,0 +1,141 @@
+# ContextIndex documentation site
+
+The user, administrator and developer documentation of ContextIndex, built with [Docusaurus](https://docusaurus.io/) 3 (TypeScript),
+in the nine languages of the product. English is the source; the other languages are translations of it.
+
+The repository's `README.md` stays separate (pitch, screenshots, quick install). The developer notes that used to be in `docs/` at the
+repository root now live in this site; the files left in `docs/` are one-line pointers kept because code, scripts or product texts name
+them.
+
+## Requirements
+
+- Node.js 20 or later (Node 24 is used for development). The site is the only part of the repository that needs Node.
+- No network access at runtime: the site loads no fonts, scripts or search services from third parties. Fonts are the product's own
+  files (`src/ContextIndex.Web/wwwroot/fonts`, bundled at build time), search is a local index built with the site
+  ([@easyops-cn/docusaurus-search-local](https://github.com/easyops-cn/docusaurus-search-local)).
+
+## Preview
+
+```bash
+cd website
+npm ci
+npm run start                    # English, http://127.0.0.1:3000/, reloads on every change
+npm run start -- --locale ar     # one other language (de, fr, es, it, pt, tr, el, ar); Arabic is right-to-left
+```
+
+The development server shows one language at a time. To preview the finished site with **all languages** and the language switcher:
+
+```bash
+npm run build                    # all nine languages into website/build; fails on broken links
+npm run serve                    # http://127.0.0.1:3000/ (German at /de/, Arabic at /ar/, ...)
+```
+
+`npm run build -- --locale en` builds a single language, which is faster while writing.
+
+## Structure
+
+| Path | Content |
+|---|---|
+| `docs/` | The English pages, one folder per section: `getting-started`, `installation`, `user-guide`, `administration`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about`. |
+| `sidebars.ts` | The information architecture: every section and page in reading order. Add new pages here. |
+| `i18n/<locale>/` | Translations: `docusaurus-plugin-content-docs/current/` (pages), `code.json` (texts of the React components), `docusaurus-theme-classic/navbar.json` and `footer.json`, `docusaurus-plugin-content-docs/current.json` (sidebar labels). |
+| `src/css/custom.css` | The theme: the product's colour tokens (light and dark), fonts, navigation, tables, admonitions. |
+| `src/components/` | `Screenshot` (theme- and language-aware screenshots; checks their numbered callouts against the page), `MadeInSwitzerland` (footer line with the inline SVG heart and Swiss flag). |
+| `src/theme/` | One small theme extension: the footer bottom line ("Made with ♥ in Switzerland" and the copyright). |
+| `src/pages/` | The home page. |
+| `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Do not edit by hand. |
+| `static/img/docs/` | Written by the screenshot generator: `<name>.<lang>.<theme>.webp`. |
+| `static/img/brand/` | Copies of the logos from `docs/brand`. |
+
+The **License** link of the header and footer opens the published license text, `LICENSE.md` on the repository's main branch
+(`LICENSE_URL` at the top of `docusaurus.config.ts`).
+
+## Writing pages
+
+The documentation is written like the manual of a device: every control of a screen, every setting and every message, with its
+cause and its solution, readable by users and by new developers.
+
+- **Front matter**: `title` and `description` (one sentence; it is the search snippet). Use `.mdx` when the page uses components.
+- **A page per screen** in the user guide, in the order of the product's navigation. Start with what the screen is for and where to
+  find it, then a screenshot with numbered callouts and a numbered list that explains each number, then details, messages and
+  solutions, use cases and related pages.
+- **Quote the product exactly.** Take labels from `src/ContextIndex.Web/Resources/SharedResource.resx` and messages from the code
+  (`ServiceMessages.cs`, the resx). Mark UI labels with `<span class="ci-ui">…</span>` and quoted messages with
+  `<span class="ci-msg">…</span>`.
+- **Admonitions**: `:::tip`, `:::info`, `:::note`, `:::warning`, `:::danger` with a title in brackets, for example
+  `:::warning[Choose now]`.
+- **Unwritten pages** keep the info box "This page is being written" and the list of what they will cover.
+- **Links** between pages are relative Markdown links (`../troubleshooting/pgvector-not-available`). The build fails on broken links
+  and anchors.
+- **Screenshots**:
+
+  ```mdx
+  import Screenshot from '@site/src/components/Screenshot';
+
+  <Screenshot
+    name="ai-models/card-pinned"
+    alt="A second model pinned to the integrated GPU"
+    marks={[{n: 1, region: 'pinned'}, {n: 2, region: 'pin-fallback'}, {n: 3, region: 'device'}, {n: 4, region: 'one-slot'}]}
+  />
+  ```
+
+  `name` is a screenshot of the generator. The images are finished compositions: the numbered highlights are drawn in by the
+  generator, which also decides which regions are numbered (`tools/showcase/Docs/DocsScenario.cs`). `marks` repeats those numbers
+  for the reader of the source, and the build fails when they differ from `src/data/screenshots.json`, so the numbered list below an
+  image always matches it. The component shows the light or dark variant with the site's colour mode, the Arabic capture on Arabic
+  pages and the English capture in every other language, at the image's own size (narrower when the column is narrower).
+
+  A screen the generator does not capture yet gets `pending`: `<Screenshot name="logs/page" pending alt="…" marks={[…]} />`. The
+  page then shows nothing in its place (a dashed placeholder with the name and marks in the development server) instead of failing
+  the build. Add the capture to `DocsScenario.cs` with the same name and marks, run the generator, and remove `pending`.
+
+## Screenshots
+
+All screenshots come from the real application with real public projects (listed on the page *About → Example projects*). They
+are made by the screenshot generator in `tools/showcase` (see `tools/showcase/README.md`, scenario `docs`):
+
+```bash
+dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-admin "Host=127.0.0.1;Port=5432;Username=postgres"
+```
+
+It writes `static/img/docs` and `src/data/screenshots.json` in light and dark, English and Arabic. `--docs-steps setup` or
+`--docs-steps models` renews one part; `--compose-only` renders the images again from the last captures (template work, no app).
+
+Three image types, all on the same calm backdrop (the theme's flat page colour with a faint regular grid; one hairline and one soft
+shadow around the window or the component, 40 px on every side; WebP in full colour):
+
+| Type | Used for | Look |
+|---|---|---|
+| Page view | Where something is on a page (the setup page, Local AI models, Model events) | The page at 1200 × 900 CSS pixels in a browser window with a title bar and the address. Cut at a natural boundary, or faded out where the page goes on. 1100 CSS pixels wide. |
+| Detail view | One component (a model card, the connection checks, a setup step) | The component on its own, at the app's size. A part of a larger card gets a panel in that card's colour. A tall component is cut around its marked parts and faded out. |
+| Annotated | Either of them with numbered callouts | Up to five marks: a ring held off the text and controls (10 pixels, less only where a neighbour is closer) and a light veil over the rest. Six marks and more (forms, the model card): number badges only. Badges sit in the start margin (right in Arabic), level with the first line or control of the marked part, in one column where the layout allows; a control further in gets its badge right before it (right after it when there is no room). Badges never cover text or controls. |
+
+## Translating
+
+English is the source. A translation is a copy of the English file at the same path under `i18n/<locale>/`:
+
+```text
+website/docs/getting-started/first-run-setup.mdx
+website/i18n/de/docusaurus-plugin-content-docs/current/getting-started/first-run-setup.mdx
+```
+
+A page that has no translation yet is shown in English in that language, so a language can be completed page by page.
+
+Conventions:
+
+- **German**: informal "du", Swiss spelling (no "ß": "ss"). **Arabic**: Modern Standard Arabic. The other languages follow the tone
+  of the product's own translation.
+- **UI labels** are written exactly as the product shows them **in that language**: take them from
+  `src/ContextIndex.Web/Resources/SharedResource.<lang>.resx`, so the documentation matches the screen.
+- Keep code, commands, identifiers, configuration keys, file names, URLs, front matter keys, component props (`name`, `region`),
+  heading anchors used by links, admonition types and the Markdown structure unchanged. Translate `title`, `description`, `alt`,
+  `caption`, the admonition titles and the text.
+- After changing the texts of components, the navbar or the footer, refresh the JSON files: `npm run write-translations -- --locale de`
+  (it keeps existing translations and adds new keys with the English text).
+- Review every translation: structure intact, links and anchors still work (`npm run build` checks them), nothing added or left out.
+
+## Upgrading Docusaurus
+
+Versions are pinned exactly (`.npmrc` has `save-exact=true`) and committed with `package-lock.json`. Upgrade deliberately: choose
+versions that are at least two weeks old, update `package.json`, run `npm install`, `npm run build` and check the pages in light, dark
+and Arabic.

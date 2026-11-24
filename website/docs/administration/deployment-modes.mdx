@@ -1,0 +1,165 @@
+---
+title: "Local and Central mode"
+description: "A personal installation on one machine or a shared team server: what the deployment mode changes, how to configure it and how to run Central mode behind a reverse proxy."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex runs in one of two **deployment modes**. The mode is set by configuration only, never in the interface, and takes effect
+at the next start:
+
+| Mode | For | Configuration |
+|---|---|---|
+| **Local** (the default) | One person on their own computer: the server listens on this machine only, and the person at the keyboard is trusted. | `ContextIndex:DeploymentMode=Local` or nothing |
+| **Central** | A team server that other computers reach over the network, usually behind a reverse proxy with HTTPS. | `ContextIndex:DeploymentMode=Central` |
+
+```json title="appsettings.json"
+{
+  "ContextIndex": {
+    "DeploymentMode": "Central",
+    "PublicBaseUrl": "https://contextindex.example.org",
+    "AllowedSourceRoots": [ "/srv/sources" ]
+  }
+}
+```
+
+The same with environment variables (for Docker and services): `ContextIndex__DeploymentMode=Central`,
+`ContextIndex__PublicBaseUrl=https://contextindex.example.org`, `ContextIndex__AllowedSourceRoots__0=/srv/sources`. Every key is listed
+in the [configuration reference](./configuration-reference).
+
+## Where you see the mode {#where-you-see-the-mode}
+
+<Screenshot
+  name="deployment/central-brand"
+  alt="The top of the sidebar of a Central installation: the logo and the label Central · team instance"
+/>
+
+The label under the logo in the sidebar reads <span class="ci-ui">Local instance</span> or <span class="ci-ui">Central · team
+instance</span>. Administrators also find the mode on **Administration → Diagnostics**:
+
+<Screenshot
+  name="deployment/central-system"
+  alt="The System facts of Diagnostics in Central mode: deployment mode, public base URL, remote MCP and external sign-in"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'base-url'},
+    {n: 3, region: 'remote-mcp'},
+    {n: 4, region: 'oidc'},
+  ]}
+/>
+
+1. <span class="ci-ui">Deployment mode</span>: `Local` or `Central`.
+2. <span class="ci-ui">Public base URL</span>: `ContextIndex:PublicBaseUrl`, or `–` when it is not set.
+3. <span class="ci-ui">Remote MCP (Streamable HTTP)</span>: whether `/mcp` is served (`ContextIndex:RemoteMcp:Enabled`) and its
+   limit, for example <span class="ci-ui">Enabled · 240 requests/minute</span>.
+4. <span class="ci-ui">External sign-in (OIDC)</span>: <span class="ci-ui">Disabled</span>, or <span class="ci-ui">Enabled</span>
+   with the button text and the identity provider (see [Single sign-on](./single-sign-on)).
+
+The usage and resource budgets on **Administration → Monitoring settings** start with the mode too, for example
+<span class="ci-ui">Central mode · 0 indexing throttle pauses · …</span>.
+
+## What the mode changes {#what-the-mode-changes}
+
+| Area | Local | Central |
+|---|---|---|
+| Listening address | `http://127.0.0.1:5184` unless an address is configured (`urls`, `ASPNETCORE_URLS` or `Kestrel:Endpoints:Http:Url`). The server is never reachable from other computers by accident. | The configured addresses. |
+| Accepted host names | `localhost`, `127.0.0.1` and `[::1]` when `AllowedHosts` is empty or `*` (protection against DNS rebinding). | `AllowedHosts` as configured. |
+| First-run setup | The [setup token](../getting-started/first-run-setup#the-setup-token) is required, also in a browser on the same machine. | The same. |
+| Failed sign-ins | Direct requests from the same machine never lock an account (the person at the keyboard cannot lock themselves out). Requests from other computers do. | 5 wrong passwords lock a local account for 15 minutes. |
+| Sign-in cookie | Sent over HTTP and HTTPS. | Marked *Secure* (HTTPS only), unless `ContextIndex:AllowInsecureHttp=true`. |
+| HSTS | No. | The `Strict-Transport-Security` header on HTTPS responses. |
+| Reverse proxy headers | Ignored. | `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` from trusted proxies (see below). |
+| Source folders | Without `AllowedSourceRoots`: any folder on a local fixed drive of the machine (not the data directory). | Only folders under `AllowedSourceRoots`. Without roots, no local folder can be indexed. |
+| Mixing Git worktrees in one project ("Automatic") | Allow and warn. | Block. See [Settings](./settings). |
+| Project wizard | <span class="ci-ui">Local mode: folders on this machine</span> | <span class="ci-ui">Central mode: server paths</span> (<span class="ci-ui">Paths are folders on the ContextIndex server, not on your computer. Only folders inside AllowedSourceRoots can be added.</span>) |
+| API and MCP rate limits | <span class="ci-ui">Local mode: the server listens on loopback only; rate limits protect against runaway local clients.</span> | <span class="ci-ui">Central mode: API and MCP limits apply per API key, then per user, then per client address.</span> |
+| OAuth server for remote MCP clients | Works over loopback. | Needs `ContextIndex:PublicBaseUrl` (or an explicit `AllowedHosts` list), see below. |
+
+Everything else is the same in both modes: the same users, roles and permissions, the same database choices and the same pages.
+
+:::tip[Central mode on SQLite]
+
+Central mode works with SQLite, but the diagnostics package then reports <span class="ci-msg">Central mode on SQLite: PostgreSQL is
+recommended for concurrent users and indexing.</span> SQLite allows one indexing run at a time; PostgreSQL two by default. See
+[Database](./database) and [PostgreSQL](../installation/postgresql).
+
+:::
+
+## The source policy {#the-source-policy}
+
+<Screenshot
+  name="deployment/central-policy"
+  alt="The source folder policy of a Central installation: mode, allowed source roots, never indexed and allowed remote hosts"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'roots'},
+    {n: 3, region: 'denied'},
+    {n: 4, region: 'hosts'},
+  ]}
+/>
+
+**Administration → Diagnostics → Source folder policy** shows what this server may index:
+
+1. <span class="ci-ui">Deployment mode</span>.
+2. <span class="ci-ui">Allowed source roots</span>: `ContextIndex:AllowedSourceRoots`. Without roots it reads
+   <span class="ci-ui">any local fixed path (local mode, ContextIndex:AllowedSourceRoots is empty)</span> in Local mode and
+   <span class="ci-msg">None configured: a central server indexes no local folder until ContextIndex:AllowedSourceRoots is set.</span>
+   in Central mode.
+3. <span class="ci-ui">Never indexed</span>: the data directory, with the note <span class="ci-ui">the data directory, its parent
+   folders and its subfolders</span>.
+4. <span class="ci-ui">Allowed remote hosts</span>: `ContextIndex:Git:AllowedRemoteHosts` for remote Git mirrors, or
+   <span class="ci-ui">any host</span>.
+
+Network (UNC) paths are only accepted under a root that is itself a UNC path. Folders registered before the policy applied are listed
+on the same page with the configuration that would allow them; see [Diagnostics](./diagnostics#source-folder-policy).
+
+## Central mode behind a reverse proxy {#central-mode-behind-a-reverse-proxy}
+
+The usual setup is a reverse proxy (nginx, Caddy, Traefik, IIS, a cloud load balancer) that terminates HTTPS and forwards to ContextIndex
+over HTTP on an internal address.
+
+| Key | What to set |
+|---|---|
+| `ContextIndex:DeploymentMode` | `Central` |
+| `ContextIndex:PublicBaseUrl` | The address users type, for example `https://contextindex.example.org`. Used for the OAuth metadata of remote MCP clients and as the default address of links in notifications. |
+| `ContextIndex:AllowInsecureHttp` | `true` only when TLS ends at the proxy and ContextIndex itself is reached over plain HTTP. |
+| `ContextIndex:TrustedProxies` | IP addresses of the proxies whose forwarding headers are trusted, for example `[ "10.0.0.5" ]`. |
+| `ContextIndex:TrustedNetworks` | Networks of trusted proxies in CIDR notation, for example `[ "10.0.0.0/8" ]`. |
+| `AllowedHosts` | The public host name, for example `contextindex.example.org` (host filtering of ASP.NET Core). |
+| `urls` or `ASPNETCORE_URLS` | The internal address ContextIndex listens on, for example `http://0.0.0.0:8080`. |
+
+Only forwarding headers of trusted proxies are applied: the client address in the audit log, the rate limits and the sign-in lockout
+then belong to the real client, not to the proxy. An invalid entry stops the start with
+<span class="ci-msg">ContextIndex:TrustedProxies: '…' is not an IP address.</span> or <span class="ci-msg">ContextIndex:TrustedNetworks:
+'…' is not a CIDR network (e.g. 10.0.0.0/8).</span>
+
+### Messages at startup {#messages-at-startup}
+
+| Message (server log) | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | Central mode listens on `http://` on a network address without `AllowInsecureHttp`. | Serve HTTPS, or put a TLS proxy in front and set `AllowInsecureHttp=true`. |
+| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Central mode with the OAuth server on, but neither `PublicBaseUrl` nor an explicit `AllowedHosts` list. The OAuth endpoints are refused. | Set `ContextIndex:PublicBaseUrl`. |
+
+The [diagnostics package](./monitoring#the-diagnostics-package) also lists configuration findings, for example
+<span class="ci-msg">Central mode without AllowedSourceRoots: no local source folders can be registered.</span>,
+<span class="ci-msg">AllowInsecureHttp is enabled; make sure a TLS-terminating reverse proxy is in front of the server.</span> and
+<span class="ci-msg">The OAuth server is enabled in central mode without PublicBaseUrl; metadata URLs are derived from requests.</span>
+
+## Use cases {#use-cases}
+
+- **A developer laptop.** Keep the default. Nothing to configure; the server is only reachable from this machine, and the AI chat,
+  search and MCP clients on the same machine just work.
+- **A small team on one server.** Central mode, PostgreSQL, a reverse proxy with HTTPS, `PublicBaseUrl` and
+  `AllowedSourceRoots` set to the folder where the repositories are checked out. Add the users under
+  [Users & Access](./users-and-access), or connect the company identity provider with [single sign-on](./single-sign-on).
+- **Docker.** The container image runs in Local mode and listens on port 8080 of the container (`ASPNETCORE_URLS=http://+:8080`).
+  The first administrator needs the setup token from the container's log (`docker compose logs contextindex`), as every first-run
+  setup does. For a team, set `ContextIndex__DeploymentMode=Central`. See [Docker](../installation/docker).
+
+## Related pages {#related-pages}
+
+- [First-run setup](../getting-started/first-run-setup): the setup token.
+- [Single sign-on](./single-sign-on).
+- [Security hardening](./security-hardening).
+- [Configuration reference](./configuration-reference).
+- [Running as a service](./running-as-a-service): the web host as a Windows service, a systemd service or a launchd agent.

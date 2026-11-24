@@ -1,0 +1,686 @@
+---
+title: AI chat
+description: Ask questions about your projects or anything else, answered by a local model with citations. Conversations, the composer, General / My projects / Web, the search scope, the model picker and its live states, Think, project data, citations and sources, memory notes, access requests, options, answers that continue in the background, copy, regenerate, export, and every error with its solution.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+The **AI chat** answers questions in plain language. Ask about your own code and documentation, and the answer is written from the
+passages ContextIndex finds in your projects, with a citation for every statement. Ask anything else, and it answers like any assistant.
+The model runs **on your server** with llama.cpp: questions, sources and answers never leave the machine (unless an administrator adds an
+external model or web search; both are clearly marked).
+
+Open <span class="ci-ui">AI chat</span> in the sidebar (address `/chat`, a conversation at `/chat/<id>`).
+
+:::info[Before the first question]
+
+An administrator enables the chat, downloads a model and sets the default model under [Local AI models](./local-ai-models). Until then
+the chat says so at the top:
+
+| Message | What to do |
+|---|---|
+| <span class="ci-msg">The AI chat is disabled. An administrator can enable it under Administration > Local AI models.</span> | Ask your administrator (administrators: <span class="ci-ui">Open Local AI models</span>). |
+| <span class="ci-msg">The AI chat is disabled by the server configuration (ContextIndex:Chat:Allowed=false).</span> | Only the server configuration can allow it. |
+| <span class="ci-msg">No chat model is selected. An administrator can install a model and choose a default under Administration > Local AI models.</span> | Choose a default model. |
+
+:::
+
+<Screenshot
+  name="chat/page"
+  alt="The AI chat with a question about Gin answered from the project with citations"
+  marks={[
+    {n: 1, region: 'conversations'},
+    {n: 2, region: 'header'},
+    {n: 3, region: 'question'},
+    {n: 4, region: 'answer'},
+    {n: 5, region: 'composer'},
+  ]}
+/>
+
+1. Your [conversations](#conversations).
+2. The [header](#the-header) of the open conversation.
+3. Your question, with its time.
+4. The [answer](#reading-an-answer), with its citations and sources.
+5. The [composer](#the-composer): where the answer comes from, Think, the model, and your question.
+
+## Asking a question {#asking}
+
+Type the question and press <kbd>Enter</kbd> (<kbd>Shift</kbd> + <kbd>Enter</kbd> adds a line: <span class="ci-ui">Enter sends, Shift+Enter adds
+a line.</span>). A question has 1 to 4000 characters. A new conversation is named after its first question.
+
+While the answer is written, the assistant shows what it is doing, and the answer appears word by word:
+
+| Phase | Meaning |
+|---|---|
+| <span class="ci-ui">Waiting for a free chat slot on … (position …)</span> | Every chat slot of the model is busy; your question waits in its queue. See [waiting](#waiting-for-a-slot). |
+| <span class="ci-ui">Loading the model …</span> | The model was not loaded and loads now, with its progress ([below](#model-warm-up)). <span class="ci-ui">Loading the model … it was unloaded to save energy after … min idle</span> or <span class="ci-ui">Loading the model … it was unloaded to save energy (…)</span> says why it was unloaded. |
+| <span class="ci-ui">Looking up project data</span> | Read-only tools look up exact facts (counts, lists, files). |
+| <span class="ci-ui">Searching the indexed sources</span> | The project search runs. |
+| <span class="ci-ui">Searching the web</span> | Web search, when switched on. |
+| <span class="ci-ui">Reading … sources</span> | The model reads the passages. |
+| <span class="ci-ui">Thinking</span> | A thinking model reasons first (see [Think](#think)). |
+| <span class="ci-ui">Writing the answer</span> | The answer is being written. |
+
+Each phase has its own animation: a shimmer over *Thinking*, one card per source flying in while sources are searched and read, and a
+glowing caret with the newest words fading in while the answer is written. An answer that uses project tools for longer than 8 seconds gets a
+soft ring around it. With *reduce motion* turned on in your operating system, they become still: plain text, the cards simply appear, a still
+caret, a ring without glow ([Animations and reduced motion](./interface#reduced-motion)).
+
+### While the model loads {#model-warm-up}
+
+When the question has to wait for a local model to load, the waiting answer shows the load:
+
+<Screenshot
+  name="chat/warmup"
+  alt="A waiting answer while the model loads: percent and phase, one cell per layer for GPU and CPU, the legend and the steps"
+  marks={[
+    {n: 1, region: 'percent'},
+    {n: 2, region: 'layers'},
+    {n: 3, region: 'legend'},
+    {n: 4, region: 'steps'},
+  ]}
+/>
+
+1. The percentage, the phase (for example <span class="ci-ui">Loading the weights onto the GPU</span>), <span class="ci-ui">estimated</span>
+   when llama.cpp reports no progress, and the time left when it is known.
+2. The **warm-up meter**: one cell per transformer layer of the model, filled as the weights load. GPU layers are in the accent colour;
+   CPU layers are violet and hatched (llama.cpp keeps the first layers on the CPU and offloads the last ones).
+3. The legend: <span class="ci-ui">GPU · … layers</span> and <span class="ci-ui">CPU · … layers</span>.
+4. The steps: <span class="ci-ui">Load the layers onto the GPU</span> (or <span class="ci-ui">Load the layers into memory</span> without a
+   GPU), <span class="ci-ui">Prepare the context</span> and, at the first load on a GPU, <span class="ci-ui">Test the GPU</span>.
+
+Until the placement is planned, the logo fills up with the percentage instead of the cells. Screen readers hear the load at 25, 50, 75 and
+100 % only. The same progress, as one line with a thin row of cells, is on the model's card on
+[Local AI models](./local-ai-models#loading-progress-and-phases).
+
+<span class="ci-ui">Stop</span> (in place of Send) ends the answer; what was written so far is kept and marked <span
+class="ci-ui">Stopped</span>.
+
+<Screenshot
+  name="chat/stop"
+  alt="The composer while an answer is written: Stop instead of Send, and the state of the model below"
+  marks={[
+    {n: 1, region: 'stop'},
+    {n: 2, region: 'state'},
+  ]}
+/>
+
+1. <span class="ci-ui">Stop</span>.
+2. The line below the field: where the answer comes from, the model and its state (<span class="ci-ui">Generating</span>, <span
+   class="ci-ui">busy: … chats</span>, <span class="ci-ui">… waiting</span>).
+
+## Where the answer comes from {#answer-sources}
+
+<Screenshot
+  name="chat/welcome"
+  alt="A new conversation: What can I help with?, the three answer sources and suggestions"
+  marks={[
+    {n: 1, region: 'modes'},
+    {n: 2, region: 'suggestions'},
+    {n: 3, region: 'composer'},
+  ]}
+/>
+
+A new conversation asks <span class="ci-ui">What can I help with?</span> and explains the current choice.
+
+1. The **answer sources**:
+
+   | Choice | Meaning |
+   |---|---|
+   | <span class="ci-ui">General</span> | <span class="ci-ui">A normal assistant: answers from the model's own knowledge, without searching your projects.</span> |
+   | <span class="ci-ui">My projects</span> | <span class="ci-ui">Searches your indexed code and documentation and answers with citations; general knowledge fills the gaps.</span> Disabled while you cannot read any indexed project: <span class="ci-ui">There are no indexed projects you can read yet.</span> |
+   | <span class="ci-ui">Web</span> | <span class="ci-ui">Also searches the web with …; only your question is sent, never project content.</span> Only when an administrator set up web search. Can be combined with General or My projects. |
+
+   General and My projects exclude each other; Web is added to either. The choice is kept per conversation. New conversations start with
+   the administrator's default (My projects on or off).
+2. **Suggestions**: up to four example questions (for example <span class="ci-ui">Give me an overview of …</span>, <span class="ci-ui">Where is
+   error handling implemented?</span>, <span class="ci-ui">Explain async and await in C#</span>). A click asks it.
+3. The composer.
+
+Administrators see a disabled <span class="ci-ui">Web</span> with <span class="ci-ui">Set up web search</span> while web search is not set up
+(<span class="ci-ui">Web search is not set up yet. Administrators enable it with a SearXNG instance in the chat settings.</span>); other users see
+no Web choice at all.
+
+The header and the composer always say where the answer comes from: <span class="ci-ui">Answering from: projects (…) + model
+knowledge</span>, <span class="ci-ui">Answering from: web + model knowledge</span> or <span class="ci-ui">Answering from: model
+knowledge</span>.
+
+:::info[Web search sends your question to the provider]
+
+With Web on, the composer reminds you: <span class="ci-ui">Web search is on: your question is sent to … (…).</span> <span
+class="ci-ui">Project content is never sent.</span> The search provider is a SearXNG instance chosen by the administrator. Web results are
+cited like project sources, with the page's title and domain.
+
+:::
+
+## The composer {#the-composer}
+
+<Screenshot
+  name="chat/composer"
+  alt="The composer: answer sources, the search scope, Think, the model picker, the question field, Send and the line below"
+  marks={[
+    {n: 1, region: 'modes'},
+    {n: 2, region: 'scope'},
+    {n: 3, region: 'think'},
+    {n: 4, region: 'model'},
+    {n: 5, region: 'input'},
+    {n: 6, region: 'send'},
+    {n: 7, region: 'summary'},
+    {n: 8, region: 'hint'},
+  ]}
+/>
+
+1. The answer sources <span class="ci-ui">General</span>, <span class="ci-ui">My projects</span> and <span class="ci-ui">Web</span>.
+2. The [search scope](#search-scope) of My projects.
+3. [Think](#think).
+4. The [model picker](#the-model-picker).
+5. The question: the placeholder says what will be searched (<span class="ci-ui">Ask anything</span>, <span class="ci-ui">Ask about your projects
+   or anything else</span>, <span class="ci-ui">Ask anything - the web is searched as well</span>, <span class="ci-ui">Ask about your projects,
+   the web or anything else</span>). The field grows with the text.
+6. <span class="ci-ui">Send</span> (disabled while the field is empty, an answer is written, or the scope has no project).
+7. Where the answer comes from, the model and its state.
+8. <span class="ci-ui">Enter sends, Shift+Enter adds a line.</span>
+
+When you switch the language, an unsent question is kept and put back into the field.
+
+### Search scope {#search-scope}
+
+<Screenshot
+  name="chat/scope"
+  alt="The search scope: All my projects, One project or Selected projects, with the project list"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'project'},
+    {n: 3, region: 'done'},
+  ]}
+/>
+
+With My projects on, the button next to it shows the scope (<span class="ci-ui">All my projects</span>, a project name, or <span class="ci-ui">…
+projects</span>); a click opens it:
+
+1. <span class="ci-ui">All my projects</span> (<span class="ci-ui">… readable projects; access is checked for every question.</span>), <span
+   class="ci-ui">One project</span> or <span class="ci-ui">Selected projects</span>.
+2. The project (<span class="ci-ui">Choose a project</span>) or the projects to tick.
+3. <span class="ci-ui">Done</span>.
+
+Your permissions are checked again for **every** question: a project you lost access to is not searched, and earlier answers that used it are
+hidden (<span class="ci-ui">This answer used sources of projects you can no longer access; it is hidden.</span>).
+
+### The model picker {#the-model-picker}
+
+The picker shows the model of the conversation with a coloured state dot, its capabilities and its free chat slots.
+
+<Screenshot
+  name="chat/picker"
+  alt="The open model picker: the default model loaded on the GPU with its free slots, and a second model"
+  marks={[
+    {n: 1, region: 'default'},
+    {n: 2, region: 'dot'},
+    {n: 3, region: 'slots'},
+    {n: 4, region: 'other'},
+  ]}
+/>
+
+<span class="ci-ui">Choose a model</span>:
+
+1. The **default model** with the badge <span class="ci-ui">Default</span>. Choosing it means *follow the default* (<span class="ci-ui">Follows the
+   default model</span>): when the administrator changes the default, the conversation follows. Below the name: where it runs and how much
+   memory it uses, for example `NVIDIA GeForce RTX 5080 Laptop GPU · 2.6 GB`.
+2. The **state dot**, explained in its tooltip and read out to screen readers:
+
+   | Dot | State text |
+   |---|---|
+   | Green | <span class="ci-ui">Loaded on …</span> (the GPU), <span class="ci-ui">Loaded on the CPU</span> |
+   | Amber | <span class="ci-ui">Loading…</span> with the percentage, <span class="ci-ui">Waiting to load</span>, <span class="ci-ui">Unloading…</span> |
+   | Grey | <span class="ci-ui">Not loaded — loads automatically when you send</span>, <span class="ci-ui">Not loaded — automatic loading is off</span>, <span class="ci-ui">Not available</span> |
+   | Red | <span class="ci-ui">Failed: …</span>, <span class="ci-ui">Loading failed</span> |
+   | Blue | <span class="ci-ui">Runs on an external endpoint (…)</span> |
+
+3. The **chat slots**: filled pips are busy chats, hollow ones free, with `free/total` and `+n` waiting questions. The tooltip says it in
+   words:
+
+   | Text | Meaning |
+   |---|---|
+   | <span class="ci-ui">… of … chats free — answers start immediately</span>, <span class="ci-ui">Free — answers start immediately (1 chat at a time)</span> | Your answer starts at once. |
+   | <span class="ci-ui">1 of … chats free — the last one, answers start immediately</span> | |
+   | <span class="ci-ui">All … chats busy — you would wait (… in queue, position …)</span>, <span class="ci-ui">Busy (1 chat at a time) — you would wait (position …)</span> | Your question would wait (a clock icon). |
+   | <span class="ci-ui">The server's limit of … answer(s) at a time is reached — you would wait</span> | The model has a free slot, but the server runs its maximum of answers (a server icon). |
+   | <span class="ci-ui">Loads first (about … s), then answers</span> · <span class="ci-ui">… chats at a time once loaded</span> | Not loaded; it loads for your question. |
+   | <span class="ci-ui">An administrator has to load it first</span> | Not loaded, automatic loading off. |
+   | <span class="ci-ui">Answers start once it has loaded</span> | Loading. |
+
+4. Further models the administrator activated, in the administrator's order. Their capability icons: the lightbulb for thinking (<span
+   class="ci-ui">Thinks step by step — Think is on</span>, <span class="ci-ui">Can think step by step — Think is off</span>, <span
+   class="ci-ui">Thinks always</span>; no icon: <span class="ci-ui">Doesn't think step by step</span>) and <span class="ci-ui">Can use project
+   data</span> for models that call the project tools themselves.
+
+The states refresh every 5 seconds while the tab is visible. The picker works with the keyboard: <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Home</kbd>,
+<kbd>End</kbd>, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, typing the first letters, <kbd>Enter</kbd> or <kbd>Space</kbd> to choose,
+<kbd>Esc</kbd> to close. On phones it opens as a full-width sheet.
+
+When the selected model is busy, the picker offers a model that would answer at once:
+
+<Screenshot
+  name="chat/picker-busy"
+  alt="The picker while the default model is busy: the clock and the queue, and Free now with the second model"
+  marks={[
+    {n: 1, region: 'busy'},
+    {n: 2, region: 'free'},
+  ]}
+/>
+
+1. The busy model, with your position if you asked now.
+2. <span class="ci-ui">Free now: …</span> (<span class="ci-ui">This model answers immediately — switch to it</span>).
+
+Two more notices can appear above the conversation: <span class="ci-msg">This model runs on another machine: your question and the retrieved
+source excerpts are sent there.</span> for an external endpoint, and a resource warning when the model would not fit into the free memory.
+When the model of a conversation was removed: <span class="ci-msg">The model … of this conversation is no longer available. Answers now use the
+default model (…).</span>
+
+### Think {#think}
+
+**Think** lets a model that can reason think step by step before it answers: <span class="ci-ui">The model thinks step by step before
+answering: better for hard questions, slower. Only models that support thinking. Remembered for your next conversations.</span> The thinking
+appears in its own panel above the answer, never in the answer itself: <span class="ci-ui">Thinking…</span> while it thinks, then collapsed as
+<span class="ci-ui">Thought for …</span>. A model that always thinks first says <span class="ci-ui">This model always thinks first; Think shows
+its thinking. Remembered for your next conversations.</span>
+
+For a model that cannot think, Think is shown dimmed. Pressing it explains why and how to get one:
+
+<Screenshot
+  name="chat/think-hint"
+  alt="Think pressed on a model that cannot think: the explanation under the composer"
+  marks={[
+    {n: 1, region: 'think'},
+    {n: 2, region: 'hint'},
+  ]}
+/>
+
+1. Think, dimmed.
+2. <span class="ci-ui">This model doesn't think step by step — choose a model that can think.</span> With <span class="ci-ui">Use …</span> when
+   another activated model can think; for administrators <span class="ci-ui">Get a thinking model (Qwen3)</span> (the model catalog); for
+   others <span class="ci-ui">Ask an administrator to add one, for example Qwen3.</span>
+
+The models of the screenshots (Granite 3.3 2B, Qwen2.5 0.5B) do not think; Qwen3 models do. Thinking uses up to a reasoning budget (2048 tokens
+by default) on top of the answer length.
+
+## Reading an answer {#reading-an-answer}
+
+<Screenshot
+  name="chat/answer"
+  alt="An answer about Gin: head, the answer with citations and origin labels, From, the source cards, the buttons and the measurements"
+  marks={[
+    {n: 1, region: 'head'},
+    {n: 2, region: 'body'},
+    {n: 3, region: 'from'},
+    {n: 4, region: 'cards'},
+    {n: 5, region: 'sources'},
+    {n: 6, region: 'copy'},
+    {n: 7, region: 'regenerate'},
+    {n: 8, region: 'feedback'},
+    {n: 9, region: 'metrics'},
+  ]}
+/>
+
+1. <span class="ci-ui">Assistant</span>, the model and, after the answer, its time. A status when the answer did not complete: <span
+   class="ci-ui">Stopped</span>, <span class="ci-ui">Failed</span>, <span class="ci-ui">Interrupted</span> or <span class="ci-ui">No
+   evidence</span>.
+2. The answer, formatted (lists, tables, code with highlighting and a <span class="ci-ui">Copy code</span> button per block). **Citations**
+   such as `P2` link to the passage they rely on. When an answer mixes origins, each paragraph carries a small label: the project (from
+   the indexed project), <span class="ci-ui">Model</span> (<span class="ci-ui">Model knowledge, not verified against a source</span>), the web
+   domain or <span class="ci-ui">Memory</span>.
+3. <span class="ci-ui">From:</span> the origins of the whole answer: the projects, web domains, <span class="ci-ui">Project data</span>, <span
+   class="ci-ui">Release notes</span>, <span class="ci-ui">Memory</span> and <span class="ci-ui">Model knowledge (not verified)</span>.
+4. The **source cards**, shown with <span class="ci-ui">Sources (…)</span>: one per source with its id, the file and project with the lines.
+   Sources the answer did not cite are dimmed. A card opens the [sources](#citations-and-sources) at that source.
+5. <span class="ci-ui">Sources (…)</span> shows or hides the cards.
+6. <span class="ci-ui">Copy answer</span>: the answer as Markdown, with its citation ids.
+7. <span class="ci-ui">Regenerate</span> (only the last answer): the same question is answered again; the new answer replaces the old one.
+8. <span class="ci-ui">Helpful</span> / <span class="ci-ui">Not helpful</span>: your feedback (<span class="ci-ui">Thanks for your
+   feedback.</span>), a second click takes it back. It feeds the [AI chat analytics](./chat-analytics).
+9. The measurements: the duration, <span class="ci-ui">… prompt / … answer tokens</span>, the writing speed in <span
+   class="ci-ui">tokens/s</span> and where it was computed (<span class="ci-ui">GPU · …</span> or <span class="ci-ui">CPU</span>).
+
+Below the measurements, <span class="ci-ui">… notes</span> unfolds the notes about the answer:
+
+| Note | Meaning |
+|---|---|
+| <span class="ci-msg">The context window of the model is too small for all retrieved passages; the lowest-ranked ones were left out.</span> | The question, the sources and the history did not fit into the model's context; see [context too small](#problems). |
+| <span class="ci-msg">The answer reached the maximum answer length and may be cut off; ask to continue or raise the answer length in the chat settings.</span> | Raise *Maximum answer length* in the [options](#options). |
+| <span class="ci-msg">The answer cites none of the retrieved sources; verify it against the evidence before relying on it.</span> | Small models sometimes forget to cite. |
+| <span class="ci-msg">The answer mentions files that are not part of the retrieved evidence: ….</span> | The model named files it was not given. |
+| <span class="ci-msg">Nothing relevant was found in the selected projects; the answer is based on the model's general knowledge.</span> | Also shown under the answer: <span class="ci-ui">Nothing relevant was found in the selected projects - this answer comes from the model's general knowledge.</span> |
+| <span class="ci-msg">The memory notes did not fit into the memory budget and were shortened for this answer.</span> | Shorten the [memory](#memory). |
+| <span class="ci-msg">The model asked for more project data than one answer allows; the answer uses the data looked up so far.</span> | Ask a narrower question. |
+| <span class="ci-msg">The model '…' of this conversation is no longer available; this answer was generated by '…'.</span> | |
+| <span class="ci-msg">Web search is on for this conversation but an administrator disabled it; the answer does not use the web.</span> | |
+
+When an answer cites ids that were not among its sources: <span class="ci-ui">Unverified citations: …. These ids were not among the retrieved
+sources; do not rely on the statements that cite them.</span>
+
+### Project data {#project-data}
+
+For questions about facts of your projects (*how many classes are in eShop?*, *list the tables of PetClinic*, *where is OrderService.cs?*,
+*show docs/setup.md*), ContextIndex looks the facts up with **read-only tools** before the model answers, for every model. Models that can
+call tools (<span class="ci-ui">Can use project data</span>) may also request them. Above the answer a line per lookup says what was done, for
+example <span class="ci-ui">Looked up statistics for …</span>, <span class="ci-ui">Listed your projects (…)</span>, <span class="ci-ui">Looked up …
+in …</span>, <span class="ci-ui">Searched files “…” in …</span>, <span class="ci-ui">Read … in …</span>, <span class="ci-ui">Looked up the
+structure of …</span> or <span class="ci-ui">Looked up the release notes</span>; <span class="ci-ui">· failed</span> when it failed. A click shows
+the exact data. Questions about ContextIndex itself use the release notes of the installed version.
+
+## Citations and sources {#citations-and-sources}
+
+A citation in the answer, or a source card, opens the <span class="ci-ui">Sources</span> side sheet with the text the model was given:
+
+<Screenshot
+  name="chat/sources"
+  alt="The Sources side sheet: the project sources with the evidence budget, the selected source with its excerpt, and further sources"
+  marks={[
+    {n: 1, region: 'group'},
+    {n: 2, region: 'budget'},
+    {n: 3, region: 'selected'},
+    {n: 4, region: 'item'},
+  ]}
+/>
+
+1. The groups: <span class="ci-ui">Project data (…)</span>, <span class="ci-ui">Projects (…)</span>, <span class="ci-ui">Web (…)</span>,
+   <span class="ci-ui">Memory</span> (or <span class="ci-ui">Release notes (…)</span>).
+2. <span class="ci-ui">Evidence in the prompt</span>: how much of the evidence budget the passages used, in tokens.
+3. The selected source: its id (`P1`, `W1` for web, `D1` for project data), the project, how it was found (<span class="ci-ui">Keyword</span>,
+   <span class="ci-ui">Semantic</span>, <span class="ci-ui">Hybrid</span>, <span class="ci-ui">Relationship</span>), <span class="ci-ui">not
+   cited</span>, <span class="ci-ui">Redacted</span> (<span class="ci-ui">Secret-like values were replaced before the passage was given to the
+   model.</span>), <span class="ci-ui">Shortened</span>, <span class="ci-ui">uncommitted</span>; the source reference, the excerpt with line
+   numbers, and <span class="ci-ui">Open at line …</span> and <span class="ci-ui">Copy citation</span>. A passage added because the question
+   named an entity says <span class="ci-ui">Added through a relationship: …</span>
+4. Another source: <span class="ci-ui">Show excerpt</span> opens it.
+
+Web sources show the page title, the address (it opens in a new tab), and whether the page itself was read (<span class="ci-ui">Page
+read</span>) or only the search snippet (<span class="ci-ui">Snippet only</span>).
+
+## Conversations {#conversations}
+
+<Screenshot
+  name="chat/sidebar"
+  alt="The conversation list: New chat, Search chats, the conversations of today, their actions and the footer"
+  marks={[
+    {n: 1, region: 'new'},
+    {n: 2, region: 'search'},
+    {n: 3, region: 'group'},
+    {n: 4, region: 'conversation'},
+    {n: 5, region: 'actions'},
+    {n: 6, region: 'footer'},
+  ]}
+/>
+
+1. <span class="ci-ui">New chat</span>.
+2. <span class="ci-ui">Search chats</span>: by title (<span class="ci-ui">No chats match your search.</span>). The [global
+   search](./interface#the-global-search) also finds your conversations.
+3. The groups <span class="ci-ui">Today</span>, <span class="ci-ui">Yesterday</span>, <span class="ci-ui">Previous 7 days</span> and <span
+   class="ci-ui">Older</span>, by the last activity.
+4. A conversation with its icon (folder: My projects, globe: web, bubble: general) and its [state](#answers-in-the-background). The tooltip
+   adds the time and the number of messages.
+5. <span class="ci-ui">Rename conversation</span> and <span class="ci-ui">Delete conversation</span> (<span class="ci-ui">Delete this
+   conversation?</span> — <span class="ci-ui">'…' and all its messages, evidence and citations are deleted permanently.</span>).
+6. <span class="ci-ui">Delete all conversations</span> (from two conversations on: <span class="ci-ui">All … of your conversations are deleted
+   permanently.</span>) and <span class="ci-ui">Conversations without activity for … days are deleted automatically.</span> (90 days by default,
+   set by the administrator).
+
+Conversations are private: nobody else sees them, administrators included. Without any: <span class="ci-ui">No conversations yet. Ask a
+question to start one.</span>
+
+The ☰ button of the header (<span class="ci-ui">Hide conversations</span> / <span class="ci-ui">Show conversations</span>) hides the list; this
+is remembered in the browser. On screens narrower than 860 pixels the list opens as a side sheet.
+
+### The header {#the-header}
+
+<Screenshot
+  name="chat/header"
+  alt="The header of a conversation: the list button, New chat, the title with rename, the answer sources, Memory, export and options"
+  marks={[
+    {n: 1, region: 'sidebar'},
+    {n: 2, region: 'new'},
+    {n: 3, region: 'title'},
+    {n: 4, region: 'mode'},
+    {n: 5, region: 'memory'},
+    {n: 6, region: 'export'},
+    {n: 7, region: 'options'},
+  ]}
+/>
+
+1. Show or hide the conversations.
+2. <span class="ci-ui">New chat</span>.
+3. The title (<span class="ci-ui">New conversation</span> before the first question) and ✎ <span class="ci-ui">Rename conversation</span> (1 to
+   200 characters: <span class="ci-msg">The title must contain 1-200 characters.</span>).
+4. <span class="ci-ui">Answering from: …</span>
+5. <span class="ci-ui">Memory</span> / <span class="ci-ui">Memory on</span>: the [memory notes](#memory).
+6. <span class="ci-ui">Export chat as Markdown</span>: downloads the conversation with its questions, answers and sources (from the first
+   answer on).
+7. <span class="ci-ui">Options</span>: the [options](#options) of the conversation.
+
+## Answers in the background {#answers-in-the-background}
+
+An answer does not depend on the open page. When you open another conversation, start a new chat, go to another page or close the browser
+tab while an answer is written, **the answer continues on the server and is stored**. Nothing is lost.
+
+<Screenshot
+  name="chat/background"
+  alt="The conversation list while answers run in the background: Answering and Waiting for a free slot"
+  marks={[
+    {n: 1, region: 'answering'},
+    {n: 2, region: 'queued'},
+  ]}
+/>
+
+1. <span class="ci-ui">Answering…</span> (three moving dots): the answer is being written.
+2. <span class="ci-ui">Waiting for a free slot (position …)</span> (a clock): the question waits for the model.
+
+When it is done, the conversation shows the state until you open it:
+
+<Screenshot
+  name="chat/unseen"
+  alt="The conversation list with a new answer that was not opened yet"
+  marks={[
+    {n: 1, region: 'unseen'},
+  ]}
+/>
+
+1. <span class="ci-ui">New answer</span>, or <span class="ci-ui">Answer failed</span>, <span class="ci-ui">Answer interrupted</span>, <span
+   class="ci-ui">Stopped</span> with their own icons.
+
+The sidebar of ContextIndex counts these answers at <span class="ci-ui">AI chat</span> (<span class="ci-ui">… new</span>), and screen readers
+hear <span class="ci-ui">Answer ready in …</span> or <span class="ci-ui">Answer failed in …</span>. The states are pushed live, also to your other
+tabs and devices.
+
+**Coming back.** When you open the conversation again while the answer is still written, you see everything written so far and the rest
+arrives live, as if you had never left. <span class="ci-ui">Stop</span> works from any tab. A question asked in another tab of the same
+conversation appears here as well.
+
+Limits: one answer per conversation at a time (<span class="ci-msg">An answer is already being generated in this conversation.</span>), and
+three answers per user at a time by default (<span class="ci-msg">You already have … answer(s) being written. Wait until one has finished or stop
+one, then ask again.</span>). If the server restarts while an answer is written, the part written so far is kept and the answer is marked
+<span class="ci-ui">Interrupted</span>: <span class="ci-msg">The server was restarted while this answer was being written. The part written until then
+is kept; regenerate the answer to get a complete one.</span>
+
+### Waiting for a slot {#waiting-for-a-slot}
+
+Each model answers a limited number of chats at the same time (its *parallel chats*, set by the administrator). Further questions wait in the
+model's queue:
+
+<Screenshot
+  name="chat/queued"
+  alt="A question waiting for a free chat slot, with the hint that the model answers one chat at a time"
+  marks={[
+    {n: 1, region: 'phase'},
+    {n: 2, region: 'hint'},
+  ]}
+/>
+
+1. <span class="ci-ui">Waiting for a free chat slot on … (position …)</span>; the position moves up live.
+2. <span class="ci-ui">This model answers one chat at a time.</span> Administrators get <span class="ci-ui">Increase parallel chats</span> (the
+   exact field on [Local AI models](./local-ai-models)); other users <span class="ci-ui">Ask your administrator to allow more parallel
+   chats.</span>
+
+Switching to a free model in the [picker](#the-model-picker) avoids the wait.
+
+## Access to your projects {#access-requests}
+
+In a **General** conversation the model does not see your projects. When you ask about them anyway (*which projects do I have?*, *how many
+classes are in eShop?*), the assistant does not answer "I can't see your projects": it asks for access first, and the model is not asked
+until you decide.
+
+<Screenshot
+  name="chat/consent"
+  alt="The access request: Allow access to your projects? with what would be read, the projects and the buttons"
+  marks={[
+    {n: 1, region: 'title'},
+    {n: 2, region: 'reason'},
+    {n: 3, region: 'access'},
+    {n: 4, region: 'projects'},
+    {n: 5, region: 'safe'},
+    {n: 6, region: 'actions'},
+  ]}
+/>
+
+1. <span class="ci-ui">Allow access to your projects?</span>
+2. Why: <span class="ci-ui">To answer this, I need to look at your projects. This conversation doesn't include them yet.</span> (or, when the
+   model answered that it lacks access: <span class="ci-ui">I couldn't answer that without your projects. I can look at them if you allow
+   it.</span>)
+3. <span class="ci-ui">What I'll read</span>: <span class="ci-ui">Project names</span>, <span class="ci-ui">Counts and statistics</span>, <span
+   class="ci-ui">Search over the indexed files and documents</span>, <span class="ci-ui">Short read-only excerpts of files</span>.
+4. <span class="ci-ui">All your projects (…)</span>.
+5. <span class="ci-ui">Nothing is changed. Secret files are never read.</span>
+6. The three choices. <span class="ci-ui">Choose projects</span> first limits the access to the projects you tick (<span
+   class="ci-ui">Choose at least one project.</span>); otherwise it covers all your readable projects.
+
+| Choice | What happens | Next question about your projects |
+|---|---|---|
+| <span class="ci-ui">Allow for this conversation</span> | The conversation switches to My projects with that scope, and the same question is answered again with the project data (no new question is stored). The header then reads "Answering from: projects (…)". | Answered from the projects, without asking. |
+| <span class="ci-ui">Allow once</span> (tooltip: <span class="ci-ui">Only for this answer. The conversation stays as it is, and I'll ask again next time.</span>) | The permissions are checked the same way, and the same question is answered with the chosen projects (project tools and passages). The conversation keeps its scope (still a General conversation) and nothing is remembered. | Asks again. |
+| <span class="ci-ui">Cancel</span> (also <kbd>Esc</kbd>) | The question is answered from general knowledge; the model says in one sentence that it cannot see your projects. | Asks again. |
+
+The request stays in the conversation with its outcome: <span class="ci-ui">Access allowed · My projects (…)</span>, <span
+class="ci-ui">Access allowed once · Projects (…)</span>, <span class="ci-ui">Access declined</span>, or <span class="ci-ui">Not
+answered</span> when you asked something else instead; the Markdown export shows it too. Every decision is stored with the request
+(for *Allow once*: the state `allowed-once`, the projects and the time) and written to the
+[audit log](../administration/security-and-audit): `chat.consent-granted` with the decision (`allowed` or `allowed-once`) and the projects,
+or `chat.consent-declined`. *Allow once* is the choice for a single question about your projects in an otherwise general conversation: the
+answer uses them, the conversation does not, and the next such question asks again. Through the HTTP API the
+choices are `POST …/messages/{messageId}/consent` with `{"allow": true}` (optionally `projectIds`), `{"allow": true, "once": true}` or
+`{"allow": false}` ([Chat API](../http-api/reference/chat#post-chat-conversations-id-messages-messageid-consent)). Only the last request can be decided. A user
+without any project gets <span class="ci-ui">You don't have access to any project yet</span> with <span class="ci-ui">Open Projects</span> and
+<span class="ci-ui">Answer without projects</span>.
+
+## Memory {#memory}
+
+<Screenshot
+  name="chat/memory"
+  alt="The Memory side sheet with the notes of this conversation"
+/>
+
+**Memory notes** are short notes in Markdown that are given to the model with every question, for example *I prefer short answers with code
+examples in C#.*
+
+- <span class="ci-ui">This conversation</span>: <span class="ci-ui">Notes for this conversation only. Nothing is added without you: when you ask
+  to remember something, the answer proposes a note that you accept or dismiss.</span>
+- <span class="ci-ui">All my conversations</span> (when an administrator allows it): <span class="ci-ui">Personal notes given to the model in all
+  of your conversations while switched on.</span>
+
+Each has <span class="ci-ui">Use these notes in answers</span> (<span class="ci-ui">The notes are given to the model with every question (within
+the memory budget) and shown as "Memory" where an answer uses them.</span>), the <span class="ci-ui">Notes (Markdown)</span>, <span
+class="ci-ui">… of … characters. Secret-like values (passwords, tokens, keys) are replaced when saving.</span> (20,000 characters at most), <span
+class="ci-ui">Last changed ….</span>, <span class="ci-ui">Save</span> (<span class="ci-ui">Memory saved.</span>), <span class="ci-ui">Export as
+.md</span> and <span class="ci-ui">Clear memory</span> (<span class="ci-ui">All notes of this memory are deleted. This cannot be undone.</span>).
+
+When you ask the assistant to remember something, the answer ends with <span class="ci-ui">Remember this?</span> and the proposed note: <span
+class="ci-ui">Add to memory</span> (<span class="ci-ui">Added to the memory.</span>) or <span class="ci-ui">Dismiss</span>. A saved note with a
+password or token is changed: <span class="ci-msg">Secret-like values were replaced in the memory before it was saved.</span>
+
+## Options {#options}
+
+<Screenshot
+  name="chat/options"
+  alt="The Options side sheet: temperature, maximum answer length, evidence budget, evidence passages and earlier turns"
+/>
+
+<span class="ci-ui">These values apply to this conversation now. “Default” values follow the administrator's settings; change a value to use your
+own, within the administrator's limits.</span> Each row shows <span class="ci-ui">Default</span> or <span class="ci-ui">Custom</span>, the
+current value, <span class="ci-ui">Default: …</span>, the limit (<span class="ci-ui">limit: …</span>) and <span class="ci-ui">Reset to
+default</span>.
+
+| Option | Meaning | Default |
+|---|---|---|
+| <span class="ci-ui">Temperature</span> | <span class="ci-ui">Lower is more factual and repeatable.</span> 0 to 2. | 0.2 |
+| <span class="ci-ui">Maximum answer length (tokens)</span> | From 16 up to the limit. | 1024 |
+| <span class="ci-ui">Evidence budget (tokens)</span> | <span class="ci-ui">How much retrieved source text the model may read per question.</span> From 256. | 3000 |
+| <span class="ci-ui">Evidence passages</span> | Passages retrieved per question, from 1. | 8 |
+| <span class="ci-ui">Earlier turns in the prompt</span> | <span class="ci-ui">As far as they fit into the context window.</span> From 0. | 6 |
+| <span class="ci-ui">Think</span> | Only for thinking models. | Off |
+
+The defaults are the administrator's (the table shows the values of a new installation). <span class="ci-ui">Context window of the model: …
+tokens (prompt and answer).</span> <span class="ci-ui">Reset all to defaults</span> and <span class="ci-ui">Save</span> (<span class="ci-ui">Options
+saved for this conversation.</span>).
+
+| Message | What to do |
+|---|---|
+| <span class="ci-msg">The temperature must be between 0 and 2.</span> | |
+| <span class="ci-msg">The value must be between … and ….</span> | Stay within the limits. |
+| <span class="ci-msg">The context budget plus the maximum answer length (and 512 tokens for instructions) must fit into the context length.</span> | Lower one of them. |
+
+## Problems and messages {#problems}
+
+When a model cannot answer, the failed answer shows the reason, and below it the models you can use instead:
+
+<Screenshot
+  name="chat/model-issue"
+  alt="A failed answer: the model is not loaded and automatic loading is off, with the loaded model to switch to"
+  marks={[
+    {n: 1, region: 'status'},
+    {n: 2, region: 'error'},
+    {n: 3, region: 'issue'},
+    {n: 4, region: 'alternative'},
+    {n: 5, region: 'admin'},
+  ]}
+/>
+
+1. <span class="ci-ui">Failed</span>.
+2. The reason, here <span class="ci-msg">The model '…' is not loaded and automatic loading is off. Please contact your administrator.</span>
+3. <span class="ci-ui">This model is not loaded</span> with what to do (administrators: <span class="ci-ui">Automatic loading is off for this
+   model. Load it under Local AI models, or switch to another model.</span>).
+4. <span class="ci-ui">Models you can use now</span>, loaded ones first with their state: <span class="ci-ui">Use …</span> switches the
+   conversation to it and answers the question again. Without any: <span class="ci-ui">No other model is available right now. Try again
+   later.</span>
+5. <span class="ci-ui">Open Local AI models</span> (administrators).
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">The model '…' is not loaded and automatic loading is off. Please contact your administrator.</span> | The administrator turned automatic loading off for this model. | Switch model, or an administrator loads it. |
+| <span class="ci-msg">There is not enough memory to load the model '…': it needs about …, but only … of the memory budget for models are free. Choose another model or try again later.</span> (<span class="ci-ui">Not enough memory for this model</span>) | Other loaded models use the memory budget. | Switch to a loaded model. Administrators can turn on *Unload idle models to make room* (<span class="ci-ui">Turn it on</span>). |
+| <span class="ci-msg">The model '…' cannot be loaded now: … models are loaded (the limit) and none of them is idle. Choose another model or try again later.</span> | The limit of loaded models is reached. | Wait, or switch to a loaded model. |
+| <span class="ci-msg">The model '…' could not be loaded: …</span> (<span class="ci-ui">The model could not be loaded</span>) | The model file, the memory or the GPU failed. | Switch model; administrators see the details in the [model events](./local-ai-models#model-events). |
+| <span class="ci-msg">The model is busy: … question(s) are already waiting. Try again in a moment.</span> | The **queue is full**: by default 8 questions may wait per model. | Try again shortly or choose a free model. |
+| <span class="ci-msg">The answer took longer than … seconds and was stopped.</span> | The time limit of an answer (300 seconds by default). | Ask a narrower question, lower the answer length, or use a faster model. |
+| <span class="ci-msg">An administrator unloaded the model '…' during this answer.</span> | The model was ejected. | Regenerate. |
+| <span class="ci-msg">The context window of the model is too small for all retrieved passages; the lowest-ranked ones were left out.</span> | **Context too long**: question, history and sources do not fit into the context window (8192 tokens by default). Earlier turns are dropped first, then the lowest-ranked passages. | Lower *Evidence passages*, *Evidence budget* or *Earlier turns*, start a new conversation, or ask the administrator for a longer context. |
+| <span class="ci-msg">The answer reached the maximum answer length and may be cut off; …</span> | The answer hit the length limit. | Ask "continue", or raise the answer length. |
+| <span class="ci-msg">The question must contain 1-4000 characters.</span> | | Shorten the question. |
+| <span class="ci-msg">The project search failed: …</span> | A project database did not answer. | See the project's [knowledge database](./projects#knowledge-database). |
+| <span class="ci-msg">The web search failed: …</span>, <span class="ci-msg">The web search returned no usable results.</span> | The SearXNG instance did not answer or found nothing. | Try again; administrators test the instance in the chat settings. |
+| <span class="ci-ui">The SearXNG instance blocks the JSON format.</span> | <span class="ci-ui">Most public instances block it. Run a local SearXNG with search.formats: [html, json] (see the setup guide in the chat settings) and enter its URL.</span> | Administrators: <span class="ci-ui">Set up web search</span>. |
+| <span class="ci-msg">The chat could not be loaded.</span> | The database did not answer. | <span class="ci-ui">Try again</span>. |
+
+## Use cases {#use-cases}
+
+- **Understand unfamiliar code.** My projects, scope *One project*: *How does Gin match a request path to a route with path parameters? Cite
+  the files.* Follow the citations into the code.
+- **Facts instead of guesses.** *How many endpoints does eShop have, and in which files?* Project data looks up the numbers; the answer cites
+  them as `D1`.
+- **A general question in between.** General: *Explain async and await in C#.* No project is searched.
+- **A long answer while you work on.** Ask, open another page; the AI chat badge tells you when it is done.
+- **Hand over the result.** *Export chat as Markdown* and attach it to a ticket; the citations point to file and line.
+
+## Related pages {#related}
+
+- [Local AI models](./local-ai-models): load and tune the models (administrators)
+- [AI chat analytics](./chat-analytics): usage, speed and feedback (administrators)
+- [Search](./search): the search behind *My projects*
+- [MCP](../mcp): the same knowledge for coding agents

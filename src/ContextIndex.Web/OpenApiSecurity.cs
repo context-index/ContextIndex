@@ -1,6 +1,8 @@
 using ContextIndex.Modules.Identity;
 using Microsoft.AspNetCore.Authorization;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.OpenApi;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.OpenApi;
 
 namespace ContextIndex.Web;
@@ -39,8 +41,10 @@ public static class OpenApiSecurity
         options.AddOperationTransformer((operation, context, _) =>
         {
             var metadata = context.Description.ActionDescriptor.EndpointMetadata;
-            if (metadata.OfType<IAllowAnonymous>().Any()) return Task.CompletedTask;
+            var anonymous = metadata.OfType<IAllowAnonymous>().Any();
             var policies = metadata.OfType<IAuthorizeData>().Select(a => a.Policy).Where(p => p is not null).ToHashSet(StringComparer.Ordinal);
+            AddAccessExtensions(operation, metadata, anonymous, policies);
+            if (anonymous) return Task.CompletedTask;
             if (policies.Count == 0 && !metadata.OfType<IAuthorizeData>().Any()) return Task.CompletedTask;
             var schemes = policies.Overlaps(SessionPolicies) ? SessionSchemes : ReadSchemes;
             operation.Security ??= [];
@@ -49,6 +53,32 @@ public static class OpenApiSecurity
             return Task.CompletedTask;
         });
         return options;
+    }
+
+    /// <summary>
+    /// Extension of every operation naming who may call it, derived from its authorization policies: <c>public</c> (anonymous),
+    /// <c>read</c> (knowledge read access: browser session, API key or OAuth token), <c>session</c> (a signed-in browser session;
+    /// project endpoints also check the permission on the project) or <c>administrator</c> (the administrator role, browser session).
+    /// The API reference of the documentation site is generated from it (ApiReferencePagesTests).
+    /// </summary>
+    public const string AccessExtension = "x-contextindex-access";
+
+    /// <summary>Extension naming the rate limiting policy of the operation (<c>api</c>, <c>plugin-admin</c>); absent when the operation is not rate limited.</summary>
+    public const string RateLimitExtension = "x-contextindex-rate-limit";
+
+    private static void AddAccessExtensions(OpenApiOperation operation, IList<object> metadata, bool anonymous, HashSet<string?> policies)
+    {
+        var access = anonymous ? "public"
+            : policies.Contains(Policies.Administrator) ? "administrator"
+            : policies.Overlaps(SessionPolicies) ? "session"
+            : metadata.OfType<IAuthorizeData>().Any() ? "read"
+            : "public";
+        operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
+        operation.Extensions[AccessExtension] = new JsonNodeExtension(JsonValue.Create(access));
+        // The last rate limiting metadata wins (an endpoint can override its group); DisableRateLimiting turns it off.
+        var rateLimit = metadata.LastOrDefault(m => m is EnableRateLimitingAttribute or DisableRateLimitingAttribute);
+        if (rateLimit is EnableRateLimitingAttribute { PolicyName: { } policy })
+            operation.Extensions[RateLimitExtension] = new JsonNodeExtension(JsonValue.Create(policy));
     }
 
     /// <summary>Adds the ContextIndex security schemes to the document components (descriptions through <paramref name="translate"/>, English without).</summary>

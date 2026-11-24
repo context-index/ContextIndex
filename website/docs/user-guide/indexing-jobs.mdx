@@ -1,0 +1,359 @@
+---
+title: Indexing jobs
+description: Watch running indexing jobs, start one, read the queue and run history, filter it, open the log of a run, export it and retry failed files.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Indexing jobs** shows what the indexer does: the jobs that run right now, the state of every project's index, the queue and the
+history of all runs, and the problems the indexer recorded. Every run has a page of its own with its timings and its full log.
+
+Open it in the sidebar under **Monitoring → Indexing Jobs** (address `/indexing`). Every signed-in user sees it, but only for the
+projects they may read. The buttons that start or cancel a run appear only for projects the user may manage (maintainers of the
+project and administrators).
+
+:::info[What a run is]
+
+A **run** (an indexing job) reads the source folders of one project, analyzes the changed files, stores documents, chunks, entities and
+relationships, links them and computes the embeddings for semantic search. An **incremental** run processes only what changed since the
+last run; a **full rebuild** reads, analyzes and embeds every file again. Runs of the same project never overlap: a new request waits in
+the queue, and a request for a project that already has a queued run is merged into it.
+
+:::
+
+## The page {#the-page}
+
+<Screenshot
+  name="indexing/page"
+  alt="The Indexing page while a full rebuild runs: Indexing now, project status, the queue and run history, and the diagnostics"
+  marks={[
+    {n: 1, region: 'now'},
+    {n: 2, region: 'status'},
+    {n: 3, region: 'history'},
+    {n: 4, region: 'diagnostics'},
+  ]}
+/>
+
+1. [Indexing now](#indexing-now): the runs that are active at this moment, live.
+2. [Project status](#project-status): one row per project with the state of its index.
+3. [Queue and run history](#queue-and-run-history): every run, newest first, with filters.
+4. [Indexing diagnostics](#indexing-diagnostics): the problems recorded per file and stage.
+
+The page title is <span class="ci-ui">Indexing</span>, with the line <span class="ci-ui">Live progress, run history and
+diagnostics.</span> <span class="ci-ui">Refresh</span> reads everything again. While a run is active, the tables refresh by
+themselves (at most every 5 seconds) and once more when it ends.
+
+## Indexing now {#indexing-now}
+
+<Screenshot
+  name="indexing/now"
+  alt="A running full rebuild: project, phase, files processed, percentage and the Cancel run button"
+  marks={[
+    {n: 1, region: 'project'},
+    {n: 2, region: 'phase'},
+    {n: 3, region: 'counts'},
+    {n: 4, region: 'percent'},
+    {n: 5, region: 'cancel'},
+  ]}
+/>
+
+1. The project. The link opens the project page.
+2. The phase: <span class="ci-ui">Scanning</span>, <span class="ci-ui">Indexing files</span>, <span class="ci-ui">Analyzing
+   code</span>, <span class="ci-ui">Linking</span>, <span class="ci-ui">Embedding</span>, and at the end
+   <span class="ci-ui">Completed</span> or <span class="ci-ui">Failed</span>.
+3. The counters: <span class="ci-ui">… / … files</span>, then <span class="ci-ui">… / … embeddings</span> once chunks wait for
+   vectors, and <span class="ci-ui">… errors</span> in red when files failed.
+4. The progress in percent: files processed plus embeddings done, of files plus embeddings in total. The bar below shows the same
+   value; under it the file being processed, as *source folder/path*.
+5. <span class="ci-ui">Cancel run</span> stops the run (for projects you may manage). Then: <span class="ci-ui">Cancellation
+   requested.</span> The run ends as <span class="ci-ui">Cancelled</span>; what it stored so far stays, and the next run continues
+   from there.
+
+With no active run the section says <span class="ci-ui">No indexing run is active.</span>
+
+### All running indexing {#all-running-indexing}
+
+Above the running jobs, <span class="ci-ui">All running indexing</span> takes every running run together: <span class="ci-ui">Runs: … ·
+… done</span> and the time left (<span class="ci-ui">about … left</span>, <span class="ci-ui">less than a minute left</span> or
+<span class="ci-ui">time left not known yet</span> while a run has no pace yet), with the database writes of the runs. The time left uses
+each run's pace so far; the slowest run decides. Totals grow while runs discover files, so the estimate is rough at the start. The same
+figures appear on the embedding model cards: [Live usage](./models-and-embeddings#live-usage).
+
+<Screenshot
+  name="indexing/all-running"
+  alt="Indexing now with the bar of all running indexing above the run"
+  marks={[
+    {n: 1, region: 'overall'},
+    {n: 2, region: 'overall-text'},
+    {n: 3, region: 'run'},
+  ]}
+/>
+
+1. <span class="ci-ui">All running indexing</span>: one bar for all runs together.
+2. The runs, the combined percent and the time until the slowest run is done (<span class="ci-ui">time left not known yet</span> while a
+   run is still scanning).
+3. The run itself: project, phase, counters, percent and <span class="ci-ui">Cancel run</span> ([above](#indexing-now)).
+
+## Project status {#project-status}
+
+The table <span class="ci-ui">Project status</span> has one row per project you may read:
+
+| Column | Shows |
+|---|---|
+| <span class="ci-ui">Project</span> | The project id; the link opens the project page. |
+| <span class="ci-ui">Status</span> | <span class="ci-ui">Running</span> while a run is active, otherwise the status of the last finished run (see [Run statuses](#run-statuses)), or <span class="ci-ui">never indexed</span>. A badge <span class="ci-ui">… queued</span> counts the waiting runs. |
+| <span class="ci-ui">Last successful index</span> | When the last run that ended as *Succeeded* or *Completed with errors* finished. |
+| <span class="ci-ui">Documents</span> | Documents (files) in the index. |
+| <span class="ci-ui">Embeddings</span> | Chunks with a vector / all chunks. Fewer vectors than chunks: the embedding is not finished, or the embedding model was changed (see [Models & Embeddings](./models-and-embeddings)). |
+| <span class="ci-ui">Unresolved</span> | Relationships whose target could not be found (for example a call into a library that is not indexed). |
+| <span class="ci-ui">Problems</span> | Warnings and errors of the last run and of the last 7 days (at most 20). A number above 0 is a link: it filters the diagnostics below to this project. |
+| | <span class="ci-ui">Index now</span> queues an incremental run (for projects you may manage). Then: <span class="ci-ui">Indexing of … queued.</span> |
+
+A full rebuild is started on the [project page](./projects) (<span class="ci-ui">Full rebuild</span>, after the question
+<span class="ci-ui">Re-read, re-analyze and re-embed every file of this project? This can take a while for large projects.</span>).
+
+## Queue and run history {#queue-and-run-history}
+
+<span class="ci-ui">Queue and run history</span> lists the runs of the projects you may read, newest first: queued, running and
+finished ones. <span class="ci-ui">Click a run to show its diagnostics.</span> Below the table: <span class="ci-ui">… of … matching
+runs shown (newest first).</span> The page loads the 100 newest matching runs and shows them 10 per page.
+
+### Filters {#filters}
+
+<Screenshot
+  name="indexing/run-filters"
+  alt="The run filters: status, trigger, run kind, from, to, file path and Apply filters"
+  marks={[
+    {n: 1, region: 'status'},
+    {n: 2, region: 'trigger'},
+    {n: 3, region: 'kind'},
+    {n: 4, region: 'from'},
+    {n: 5, region: 'to'},
+    {n: 6, region: 'file'},
+    {n: 7, region: 'apply'},
+  ]}
+/>
+
+1. <span class="ci-ui">Status</span>: <span class="ci-ui">All statuses</span> or one [run status](#run-statuses).
+2. <span class="ci-ui">Trigger</span>: <span class="ci-ui">All triggers</span> or what started the run (see [Triggers](#triggers)).
+3. <span class="ci-ui">Run kind</span>: <span class="ci-ui">Full and incremental</span>, <span class="ci-ui">Full rebuild</span> or
+   <span class="ci-ui">Incremental</span>.
+4. <span class="ci-ui">From</span>: runs queued on or after this day.
+5. <span class="ci-ui">To</span>: runs queued on or before this day (the whole day counts). The days are days of the server's time
+   zone.
+6. <span class="ci-ui">File path contains</span> (for example <span class="ci-ui">e.g. orders.sql</span>): only runs that recorded a
+   diagnostic for a path containing this text. Upper and lower case do not matter; `\` and `/` are the same.
+7. <span class="ci-ui">Apply filters</span> applies the file filter (the other filters apply at once). <span class="ci-ui">Clear
+   filters</span> appears while a filter is set.
+
+The project is chosen with the <span class="ci-ui">Project</span> selector of the [diagnostics](#indexing-diagnostics): it filters both
+tables. The address `/indexing?project=eshop` opens the page filtered to one project.
+
+### The table {#the-table}
+
+<Screenshot
+  name="indexing/runs"
+  alt="The run history table with status, project, trigger, times, counters and the Log and Diagnostics buttons"
+  marks={[
+    {n: 1, region: 'status'},
+    {n: 2, region: 'counts'},
+    {n: 3, region: 'log'},
+    {n: 4, region: 'diagnostics'},
+  ]}
+/>
+
+1. <span class="ci-ui">Status</span>, and the badge <span class="ci-ui">Full rebuild</span> for full rebuilds.
+2. The counters (see the table below).
+3. <span class="ci-ui">Log</span> opens the [run page](#the-run-page).
+4. <span class="ci-ui">Diagnostics</span> shows only this run's diagnostics below (pressed while selected; press again to show all).
+
+| Column | Shows |
+|---|---|
+| <span class="ci-ui">Project</span> | The project id (link to the project). |
+| <span class="ci-ui">Trigger</span> | What started the run. |
+| <span class="ci-ui">Queued</span> | When the run was requested. |
+| <span class="ci-ui">Duration</span> | From start to end; empty while queued. |
+| <span class="ci-ui">Files</span> | Files found in the source folders. |
+| <span class="ci-ui">Changed</span> | Files added, changed, deleted or renamed. The tooltip splits it: <span class="ci-ui">… added · … changed · … deleted · … renamed · … unchanged · … skipped</span>. |
+| <span class="ci-ui">Failed</span> | Files that could not be indexed, in red when above 0. |
+| <span class="ci-ui">Entities</span>, <span class="ci-ui">Relationships</span> | Extracted by this run. |
+| <span class="ci-ui">Embedded</span> | Chunks embedded by this run; the tooltip says <span class="ci-ui">… embeddings pending</span>. |
+| <span class="ci-ui">Requested by</span> | The display name of the user, or `–`. |
+| | An ⓘ icon shows the run's summary, a red icon its error. <span class="ci-ui">Cancel run</span> appears for queued and running runs. |
+
+### Run statuses {#run-statuses}
+
+| Status | Meaning |
+|---|---|
+| <span class="ci-ui">Queued</span> | Waiting for a free slot. By default two runs of different projects are active at a time, with SQLite and PostgreSQL alike (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, see the [configuration reference](../administration/configuration-reference)). Cancelling a queued run ends it at once with the summary "Cancelled before start." |
+| <span class="ci-ui">Running</span> | Active; see [Indexing now](#indexing-now). |
+| <span class="ci-ui">Succeeded</span> | Finished without errors. |
+| <span class="ci-ui">Completed with errors</span> | Finished, but some files or steps had errors. The index is usable; the failed files are listed in the diagnostics and in the run log. |
+| <span class="ci-ui">Failed</span> | The run stopped with an error (shown as <span class="ci-ui">Run error</span> on the run page). |
+| <span class="ci-ui">Cancelled</span> | Stopped by a user. |
+| <span class="ci-ui">Interrupted</span> | ContextIndex stopped or restarted during the run ("Interrupted by an application restart."). Queued runs are started again after a restart. |
+
+### Triggers {#triggers}
+
+| Trigger | Started by |
+|---|---|
+| <span class="ci-ui">Manual</span> | A user in the web interface (Index now, Full rebuild, a new project, a change of the embedding model). |
+| <span class="ci-ui">Schedule</span> | The project's indexing schedule. |
+| <span class="ci-ui">File change</span> | The file watcher of a project that indexes on changes. |
+| <span class="ci-ui">Startup</span> | ContextIndex at startup, for projects that are not indexed manually, when *Index on startup* is on in the [settings](../administration/settings). *Requested by* is `system`. |
+| <span class="ci-ui">API</span> | The [HTTP API](../http-api/index.md). |
+| <span class="ci-ui">CLI</span> | The [command line](../cli/index-command). |
+| <span class="ci-ui">Configuration change</span> | A change of the project's configuration that needs a new run. |
+| <span class="ci-ui">Database change</span> | A move of the project to another database (storage migration), which indexes it into the new database. |
+
+The indexing mode of a project (manual, scheduled, on file changes) is set on the [project page](./projects).
+
+## Indexing diagnostics {#indexing-diagnostics}
+
+<Screenshot
+  name="indexing/diagnostics"
+  alt="The diagnostics of one eShop run: the project and severity filters, the run filter chip and the table"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'run'},
+    {n: 3, region: 'table'},
+  ]}
+/>
+
+1. <span class="ci-ui">Project</span> (<span class="ci-ui">All projects</span> or one) and <span class="ci-ui">Minimum
+   severity</span>: <span class="ci-ui">Info</span>, <span class="ci-ui">Warning</span> (default) or <span class="ci-ui">Error</span>.
+2. The run filter: <span class="ci-ui">Run …</span> with the first eight characters of the run id, set by
+   <span class="ci-ui">Diagnostics</span> in the run history; × removes it. Selecting a run also lowers the minimum severity to
+   <span class="ci-ui">Info</span>, so that everything of the run is listed. Without a run: <span class="ci-ui">Select a run above to
+   show only its diagnostics.</span>
+3. The diagnostics, newest first, 25 per page: <span class="ci-ui">Time</span>, <span class="ci-ui">Severity</span>,
+   <span class="ci-ui">Project</span>, <span class="ci-ui">Stage</span> (with the component, for example an analyzer),
+   <span class="ci-ui">Path</span> (relative to the source folder, with the line when known) and <span class="ci-ui">Message</span>
+   (with <span class="ci-ui">… attempts</span> when the same problem was recorded several times). Below: <span class="ci-ui">…
+   entries</span>.
+
+In the screenshot, eShop's run skipped generated files (Entity Framework model snapshots, gRPC code); that is recorded as
+*Info*. When nothing matches: <span class="ci-ui">No diagnostics match the filters.</span>
+
+The stages are `scan` (listing the folders), `read`, `parse`/`analyze`, `store`, `corpus`, `link`, `embed` and `plugin`.
+
+## The run page {#the-run-page}
+
+<span class="ci-ui">Log</span> in the run history opens the page of one run (address `/indexing/runs/<run id>`). The breadcrumb shows
+<span class="ci-ui">Run …</span> under the project.
+
+<Screenshot
+  name="indexing/run"
+  alt="The page of a finished full rebuild of OpenIddict: header, key figures, phase timings, results and the log filters"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'metrics'},
+    {n: 3, region: 'timings'},
+    {n: 4, region: 'results'},
+    {n: 5, region: 'log'},
+  ]}
+/>
+
+1. The header <span class="ci-ui">Indexing run · …</span>: status, the short run id (the full id as tooltip), the trigger,
+   <span class="ci-ui">Full rebuild</span> or <span class="ci-ui">Incremental</span>, and <span class="ci-ui">queued … by …</span>.
+   The buttons: <span class="ci-ui">Statistics & quality</span> (the project's statistics), <span class="ci-ui">Cancel run</span>
+   (queued or running) and <span class="ci-ui">Retry failed files</span> (see [below](#retry-failed-files)).
+2. The key figures:
+   - <span class="ci-ui">Duration</span>, with <span class="ci-ui">Queue wait …</span>;
+   - <span class="ci-ui">Files</span>, with the split into added, changed, deleted, renamed, unchanged and skipped files;
+   - <span class="ci-ui">Failed</span>, with <span class="ci-ui">… distinct files with errors</span>;
+   - <span class="ci-ui">Embedded</span>, with <span class="ci-ui">… embeddings pending</span>;
+   - <span class="ci-ui">Throughput</span>: <span class="ci-ui">… files/s</span> and <span class="ci-ui">… embeddings/s</span>;
+   - <span class="ci-ui">CPU and memory</span>: the process's CPU use during the run, with <span class="ci-ui">peak … · read
+     …</span> (highest memory, bytes read from changed files). The CPU time is that of the whole process, so concurrent work (searches,
+     chats) is included.
+3. <span class="ci-ui">Phase timings (ms)</span>: <span class="ci-ui">Time spent in each pipeline phase.</span> —
+   <span class="ci-ui">Scan</span>, <span class="ci-ui">Read</span>, <span class="ci-ui">Parse and analyze</span>,
+   <span class="ci-ui">Store</span>, <span class="ci-ui">Corpus analysis</span>, <span class="ci-ui">Linking</span> and
+   <span class="ci-ui">Embedding</span>. Read, parse and store are summed over files. <span class="ci-ui">No timings</span>:
+   <span class="ci-ui">The run was recorded before phase timings were measured, or it has not finished.</span>
+4. <span class="ci-ui">Results</span>: <span class="ci-ui">Entities</span>, <span class="ci-ui">Relationships</span>,
+   <span class="ci-ui">Started – finished</span>, <span class="ci-ui">Diagnostics by level</span>, <span class="ci-ui">Diagnostics by
+   stage</span> and the run's <span class="ci-ui">Summary</span>.
+5. The [run log](#the-run-log).
+
+While the run is active, the section <span class="ci-ui">Indexing now</span> on this page shows its live progress. A failed run shows
+its error in a red box <span class="ci-ui">Run error</span>.
+
+### The run log {#the-run-log}
+
+<Screenshot
+  name="indexing/run-log"
+  alt="The run log with its export buttons, the filters and the first entries"
+  marks={[
+    {n: 1, region: 'export'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'stage'},
+    {n: 4, region: 'file'},
+    {n: 5, region: 'text'},
+    {n: 6, region: 'order'},
+    {n: 7, region: 'entry'},
+  ]}
+/>
+
+<span class="ci-ui">Run log</span>: <span class="ci-ui">Chronological log: lifecycle and phase timings (Debug), queued/started/finished
+(Information), per-file diagnostics (Warning/Error).</span>
+
+1. <span class="ci-ui">Export JSON</span> and <span class="ci-ui">Export CSV</span> download the log with the current filters (at most
+   20,000 entries). Exports never contain absolute server paths.
+2. <span class="ci-ui">Minimum level</span>: <span class="ci-ui">Debug</span> (everything, the default), <span class="ci-ui">Information</span>,
+   <span class="ci-ui">Warning</span> or <span class="ci-ui">Error</span>.
+3. <span class="ci-ui">Stage</span>: <span class="ci-ui">All stages</span>, `run`, `scan`, `read`, `parse`, `analyze`, `store`,
+   `corpus`, `link`, `embed`, `plugin`, and any other stage the run recorded.
+4. <span class="ci-ui">File path contains</span>.
+5. <span class="ci-ui">Search text</span> (<span class="ci-ui">Message or path</span>).
+6. <span class="ci-ui">Order</span>: <span class="ci-ui">Oldest first</span> or <span class="ci-ui">Newest first</span>.
+7. An entry: <span class="ci-ui">Time</span> (to the millisecond), <span class="ci-ui">Level</span>, <span class="ci-ui">Stage</span>,
+   <span class="ci-ui">Path</span> and <span class="ci-ui">Message</span>.
+
+The file and text filters apply with <span class="ci-ui">Apply filters</span>, the others at once. The log shows 100 entries per page;
+below it: <span class="ci-ui">… entries</span>. For users who may read but not manage the project, absolute paths are hidden:
+<span class="ci-ui">Server paths are hidden because you cannot manage this project.</span>
+
+### Retry failed files {#retry-failed-files}
+
+<span class="ci-ui">Retry failed files</span> appears on a finished run with failed files, for users who may manage the project. It
+asks <span class="ci-ui">Queue an incremental run for this project? Files that could not be read or stored (… failed in this run) are
+retried; files with analyzer errors are only analyzed again when they change or with a full rebuild.</span> and then shows
+<span class="ci-ui">Retry queued</span>: <span class="ci-ui">… files that could not be read or stored are retried; … files had
+analyzer errors.</span> with the link <span class="ci-ui">Open the queued run</span>.
+
+## Messages {#messages}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">You cannot manage this project.</span> | Index now, cancel or retry for a project you may only read. | Ask a maintainer of the project or an administrator. |
+| <span class="ci-msg">The run is no longer running or queued.</span> | The run ended before the cancellation arrived. | Nothing to do. |
+| <span class="ci-ui">Run not found</span> — <span class="ci-ui">The run does not exist (any more) or belongs to a project you cannot read.</span> | An old link (the run was deleted with its history) or a project you have no access to. | <span class="ci-ui">Indexing Jobs</span> goes back to the list. |
+| <span class="ci-msg">The run could not be loaded.</span> | The database could not be read. | Retry; check the server log. |
+| *The project has no enabled source folders.* (warning, stage `scan`) | All folders of the project are disabled or removed. | Add or enable a folder on the project page. |
+| *Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.* (run error) | Two folders of the project are different worktrees or branches of one repository. | Keep one of them, or put them into separate projects. |
+
+More causes and solutions: [Indexing problems](../troubleshooting/indexing-problems).
+
+## History and retention {#history-and-retention}
+
+Runs and their diagnostics are kept for 365 days by default (*Indexing run retention* in the
+[monitoring settings](../administration/monitoring), 7 to 3,650 days). Deleting a project deletes its runs.
+
+## Use cases {#use-cases}
+
+- **Is my change in the index?** Find the newest run of the project in the history; when it is *Succeeded* and its *Queued* time is
+  after your commit, the change is indexed.
+- **Why is a file missing?** Enter part of its path in <span class="ci-ui">File path contains</span>, apply, and open the run's log:
+  the entry says whether the file was skipped (for example as generated code) or failed.
+- **A run is slow.** Open the run page: the phase timings show whether reading, analyzing or embedding takes the time. Embedding
+  dominates after a change of the embedding model; a faster model or a GPU helps (see [Models & Embeddings](./models-and-embeddings)).
+- **A report for an incident.** Filter the history by status <span class="ci-ui">Failed</span> and export the run log as CSV.
+
+## Related pages {#related-pages}
+
+- [Projects](./projects): folders, indexing mode, full rebuild.
+- [Models & Embeddings](./models-and-embeddings): the embedding model and re-embedding.
+- [Reports](./reports): indexing statistics over a period.
+- [Indexing problems](../troubleshooting/indexing-problems).

@@ -1,0 +1,223 @@
+---
+title: Authentication
+description: How the HTTP API recognizes the caller (browser session, API key, OAuth access token), the CSRF header, which endpoints need which role, and 401 versus 403.
+---
+
+Every endpoint of `/api/v1` except `GET /api/v1/health` needs an authenticated caller. ContextIndex accepts three kinds of credentials.
+What a caller may do depends on the kind of credential **and** on the user's role and project permissions.
+
+| Credential | How it is sent | Can do |
+|---|---|---|
+| [Browser session](#browser-session) | The cookie `ContextIndex.Auth` from signing in at `/account/login` | Everything the user's role and project permissions allow. State-changing requests also need the [CSRF header](#the-csrf-header). |
+| [API key](#api-keys) | `X-Api-Key: cix_…` or `Authorization: Bearer cix_…` | **Read only**: knowledge and graph explorer endpoints, the OpenAPI document and `/mcp`, for the owner's projects (optionally fewer). Never management or administration, also not an administrator's key. |
+| [OAuth access token](#oauth-access-tokens) | `Authorization: Bearer <access token>` | **Read only**: the same endpoints as an API key, for the user's projects. Issued to MCP clients by the built-in authorization server. |
+
+## How the credential is chosen {#how-the-credential-is-chosen}
+
+The server looks at each request in this order:
+
+1. An `X-Api-Key` header, or an `Authorization` header that starts with `Bearer cix_`: the request is checked as an **API key**.
+   `X-Api-Key` wins when both are present.
+2. Otherwise, when the OAuth server is enabled (`ContextIndex:OAuth:Enabled`, default `true`) and the request has
+   `Authorization: Bearer <token>` with a non-empty token: the token is checked as an **OAuth access token**.
+3. Otherwise the **session cookie** is used. `Authorization: Bearer` with an empty token is no credential: a client with an empty token
+   field still works with the browser session (this is what the API reference at `/api/docs` relies on).
+
+A credential that is present but invalid is not silently ignored: the request is answered with `401`.
+
+## Browser session {#browser-session}
+
+Signing in to the web interface (local account at `/account/login`, or single sign-on) creates the session cookie.
+
+| Property | Value |
+|---|---|
+| Name | `ContextIndex.Auth` |
+| Flags | `HttpOnly`, `SameSite=Lax`; `Secure` always in Central mode (unless `ContextIndex:AllowInsecureHttp` is `true`), otherwise when the request uses HTTPS |
+| Lifetime | 8 hours, sliding (each use extends it); a session cookie, not stored after the browser closes |
+| Re-validation | About every minute (`ContextIndex:Security:SessionRevalidationInterval`, default `00:01:00`): a disabled or locked-out account, a changed password or reset security stamp ends the session. A user who changes their own password ends every session of the account this way, the current one included, and its OAuth tokens; API keys keep working. |
+
+Only browser sessions pass the **interactive** endpoints (management, chat, monitoring, notifications, administration). API keys and
+OAuth tokens never do, whatever the role of their user.
+
+For unauthenticated calls to `/api`, `/mcp` and `/openapi` the server never redirects to the sign-in page. Every `401` carries a
+`WWW-Authenticate: Bearer` challenge (RFC 9110), whichever part of the server produced it. Without credentials:
+
+```text
+WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="Use an API key (X-Api-Key or Authorization: Bearer cix_...)"
+```
+
+With an API key (`X-Api-Key` or `Authorization: Bearer cix_...`) that is unknown, expired or revoked, or whose owner is disabled:
+
+```text
+WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."
+```
+
+An invalid OAuth access token on `/mcp` gets the OAuth challenge with `resource_metadata` ([OAuth access tokens](#oauth-access-tokens)).
+
+A script that needs a management endpoint can sign in like the browser (see the example
+[Trigger indexing](./index.md#example-indexing)). Prefer API keys wherever read access is enough.
+
+## The CSRF header {#the-csrf-header}
+
+Cookie-authenticated requests that change something (every method except `GET`, `HEAD` and `OPTIONS`) on the management, chat,
+monitoring, notification, project database and administration endpoints must carry:
+
+```text
+X-Requested-With: ContextIndex
+```
+
+Browsers cannot send this header to another site's server without a CORS preflight, and ContextIndex does not enable CORS, so a foreign
+web page cannot make your browser change data in ContextIndex. Requests authenticated with an API key or an OAuth token are exempt (a
+browser never attaches those by itself), but they cannot reach these endpoints anyway.
+
+Without the header the answer is `403`:
+
+```json
+{ "title": "CSRF check failed", "status": 403, "detail": "Missing X-Requested-With: ContextIndex header." }
+```
+
+The API reference at `/api/docs` prefills the header for state-changing operations.
+
+## API keys {#api-keys}
+
+API keys are for scripts, CI jobs and MCP clients that only read. Create and revoke them under <span class="ci-ui">API Access</span> in
+the web interface (see [API access](../user-guide/api-access.mdx)) or with the API itself.
+
+### Format and storage {#key-format}
+
+- A key is `cix_` followed by 43 characters (32 random bytes, Base64url): for example `cix_EXAMPLEonlyNotARealKey000000000000000000000`.
+- The **secret is shown once**, in the response that creates it. ContextIndex stores only its SHA-256 hash and the **prefix** (the
+  first 12 characters, `cix_EXAMPLEo`), which lists show to tell keys apart.
+- Each key has an owner (the user who created it, or another user when an administrator creates it), a name, an optional expiry and an
+  optional list of projects.
+
+### Sending a key {#sending-a-key}
+
+```bash
+curl -H "X-Api-Key: cix_…" http://127.0.0.1:5184/api/v1/projects
+curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
+```
+
+Both headers are equivalent. In `Authorization`, write `Bearer` exactly like this (capital B, one space) before the key.
+
+### What a key can read {#what-a-key-can-read}
+
+- A key is **always read-only**: it reaches the knowledge and graph explorer endpoints, `/openapi/v1.json` and `/mcp`. Every other
+  endpoint answers `403`, also for a key of an administrator.
+- Without a project list, the key reads what its owner can read **now**. With a project list, it reads the **intersection** of the list
+  and the owner's current access: removing a permission from the owner also removes it from the key. Permission changes take effect
+  within about 20 seconds.
+- A key of a disabled user stops working.
+
+### Creating a key with the API {#creating-a-key}
+
+`POST /api/v1/account/api-keys` with a browser session and the CSRF header:
+
+```json
+{ "name": "CI pipeline", "projectIds": ["shop-docs"], "expiresInDays": 90 }
+```
+
+`projectIds` and `expiresInDays` are optional (no list: the owner's access; no expiry: valid until revoked). The response contains the
+secret:
+
+```json
+{ "id": "dc0029b5-1898-4ca1-9d62-4a2e93e4ef55", "name": "CI pipeline", "prefix": "cix_EXAMPLEo",
+  "secret": "cix_EXAMPLEonlyNotARealKey000000000000000000000", "expiresAt": "2027-02-20T21:18:44+00:00", "projectIds": ["shop-docs"] }
+```
+
+| Message | Status | Cause | Solution |
+|---|---|---|---|
+| <span class="ci-msg">A name of 1-100 characters is required.</span> | 400 (field `name`) | Empty name or more than 100 characters | Give the key a short name. |
+| <span class="ci-msg">Expiry must be between 1 and 3650 days.</span> | 400 (field `expiresInDays`) | `expiresInDays` below 1 or above 3650 | Use 1 to 3650, or leave it out for no expiry. |
+| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (field `projectIds`) | A project id in the list does not exist | Use the project ids shown under <span class="ci-ui">Projects</span>. |
+| <span class="ci-msg">You can only scope keys to projects you can read.</span> | 403 | The list contains a project you cannot read | Remove it, or ask an administrator for read access. |
+| <span class="ci-msg">API keys can only be created by signed-in users.</span> | 403 | The request was made with an API key or OAuth token | Create keys with a browser session. |
+| <span class="ci-msg">Only administrators can create keys for other users.</span> | 403 | Creating a key for another user without the administrator role | Ask an administrator. |
+
+### Listing and revoking {#listing-and-revoking}
+
+| Request | Effect |
+|---|---|
+| `GET /api/v1/account/api-keys` | Your keys: `id`, `name`, `prefix`, `ownerUserId`, `projectIds`, `createdAt`, `expiresAt`, `lastUsedAt` (updated at most every 5 minutes), `revokedAt`. Never the secret or its hash. |
+| `GET /api/v1/account/api-keys?all=true` | Administrators: the keys of all users. |
+| `DELETE /api/v1/account/api-keys/{id}` | Revokes the key immediately (`204`). Your own keys; administrators any key. Revoking an already revoked key also answers `204`. |
+
+Revoke messages: <span class="ci-msg">API key not found.</span> (`404`), <span class="ci-msg">You cannot revoke this key.</span>
+(`403`, the key belongs to another user and you are not an administrator).
+
+Unknown, expired and revoked keys are answered with `401` like a missing credential. Creating and revoking keys is written to the audit
+log (`apikey.created`, `apikey.revoked`).
+
+## OAuth access tokens {#oauth-access-tokens}
+
+MCP clients that support OAuth (for example Claude Code or VS Code) get access tokens from ContextIndex's built-in OAuth 2.1
+authorization server; the user signs in and confirms the access once. The flow, the client registration and the endpoints are described
+in [Remote MCP over HTTP](../mcp/remote-mcp.md).
+
+The same tokens are accepted by the knowledge and graph explorer endpoints of the HTTP API:
+
+```bash
+curl -H "Authorization: Bearer <access token>" http://127.0.0.1:5184/api/v1/search?q=orders
+```
+
+A token is accepted when:
+
+- its signature, encryption, lifetime and issuer are valid and it has not been revoked;
+- its audience is the MCP resource of this server, `<base URL>/mcp` (`ContextIndex:PublicBaseUrl` when set, otherwise derived from the
+  request);
+- it has the scope `contextindex.read`;
+- its user still exists, is enabled, is not locked out and has not changed credentials since the token was issued.
+
+Tokens are always read-only (they carry no roles) and live 60 minutes by default (`ContextIndex:OAuth:AccessTokenLifetimeMinutes`);
+refresh tokens 14 days (`ContextIndex:OAuth:RefreshTokenLifetimeDays`). A rejected token gets `401` with
+`WWW-Authenticate: Bearer error="invalid_token", error_description="The access token is invalid, expired or revoked.", resource_metadata="<base URL>/.well-known/oauth-protected-resource/mcp"`.
+
+## Roles and project permissions {#roles-and-project-permissions}
+
+| Role | Meaning |
+|---|---|
+| Administrator | All projects, all administration. Checked again in the database on every administration request, so a demoted or disabled administrator loses access at once. |
+| Maintainer | Reads the projects granted to them and manages (settings, folders, indexing) the projects granted with **Manage**. |
+| Reader | Reads the projects granted to them. |
+
+Grants are made per project or for all projects, to users, roles or groups of the identity provider: see
+[Users and access](../administration/users-and-access.mdx). Non-administrators see only granted projects (deny by default). The role
+caps every grant, whichever way it reaches the user: for a Reader a **Manage** grant, also one to a group, counts as **Read**
+([The role caps every grant](../administration/users-and-access.mdx#the-role-caps-every-grant)).
+
+## Who may call what {#who-may-call-what}
+
+| Endpoints | Browser session | API key | OAuth token |
+|---|---|---|---|
+| `GET /api/v1/health` | yes (anonymous) | yes | yes |
+| Knowledge, graph explorer, `/openapi/v1.json` | readable projects | readable projects, limited by the key's project list | readable projects |
+| `/api/docs` (the reference page) | yes | 403 | 403 |
+| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | projects you can see (folder paths only for projects you can manage) | 403 | 403 |
+| `POST` and `DELETE /api/v1/manage/projects…` (create, delete) | administrators | 403 | 403 |
+| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | projects you can manage | 403 | 403 |
+| `/api/v1/manage/projects/{projectId}/storage` (status, check) | projects you can manage | 403 | 403 |
+| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | administrators | 403 | 403 |
+| `/api/v1/account/api-keys` | own keys; administrators all keys | 403 | 403 |
+| `/api/v1/reports…` | readable projects | 403 | 403 |
+| `/api/v1/chat…` | own conversations only (other users, administrators included, get `404`) | 403 | 403 |
+| `/api/v1/monitoring…` | readable projects; acknowledging project alerts needs manage, system alerts administrator | 403 | 403 |
+| `/api/v1/account/notifications…` | yourself only | 403 | 403 |
+| `/api/v1/admin/…` | administrators | 403 | 403 |
+
+## 401 or 403 {#401-or-403}
+
+| Status | Meaning | Typical causes |
+|---|---|---|
+| `401 Unauthorized` | No valid credential | No header and no session; a mistyped, expired or revoked API key; the key's owner is disabled; an expired or revoked OAuth token |
+| `403 Forbidden` | Valid credential, not allowed | An API key or OAuth token on a management or administration endpoint; a missing role or project permission; a missing CSRF header |
+| `404 Not Found` | Also used for projects and documents you cannot read | So that the existence of other projects is not revealed |
+
+The problem details and their texts are listed on [Errors](./errors.md#authentication-and-authorization).
+
+## Related pages {#related-pages}
+
+- [HTTP API](./index.md), [Errors](./errors.md), [Versioning and limits](./versioning.md).
+- [API access](../user-guide/api-access.mdx): API keys in the web interface.
+- [Remote MCP over HTTP](../mcp/remote-mcp.md): OAuth for MCP clients.
+- [Users and access](../administration/users-and-access.mdx) and [OAuth clients](../administration/oauth-clients.mdx).
+- [Security hardening](../administration/security-hardening.md).

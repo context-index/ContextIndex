@@ -4,7 +4,7 @@ namespace ContextIndex.Core.Auditing;
 
 /// <summary>An audited action: its name ("area.action", past tense) and what it records.</summary>
 /// <param name="Name">The action name stored in <see cref="AuditEvent.Action"/>.</param>
-/// <param name="Description">What happened (English; docs/SECURITY.md lists every action from this catalog).</param>
+/// <param name="Description">What happened (English; the audit page of the documentation site lists every action from this catalog).</param>
 /// <param name="Read">True for the security-relevant reads that are audited (exports and downloads); false for changes.</param>
 public sealed record AuditActionInfo(string Name, string Description, bool Read = false)
 {
@@ -15,7 +15,7 @@ public sealed record AuditActionInfo(string Name, string Description, bool Read 
 /// <summary>
 /// Every audited action. Names are "area.action" in the past tense, lower case with hyphens ("chat.conversation-deleted"; a few areas
 /// have a sub-area: "plugin.package.installed"). Coverage tests check that every action written anywhere in the code, every
-/// <c>Audited(…)</c> HTTP endpoint and every state-changing CLI command is listed here, and docs/SECURITY.md is generated from it.
+/// <c>Audited(…)</c> HTTP endpoint and every state-changing CLI command is listed here, and the action list of website/docs/administration/security-and-audit.mdx is generated from it.
 /// </summary>
 public static partial class AuditActions
 {

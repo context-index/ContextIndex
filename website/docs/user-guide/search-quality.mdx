@@ -1,0 +1,164 @@
+---
+title: Search quality
+description: How well searches find what users look for - searches without results, low-confidence and degraded searches, latency by mode and channel, index freshness, and reference queries that measure retrieval against the live index.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Search quality** shows whether the searches of users, agents and the chat find something: how many return nothing, how many
+rest on only one of the two retrievers, how fast each search mode is, and whether the indexes are current. With **reference
+queries** you measure the retrieval itself: queries together with the document they should find, evaluated against the live index.
+
+Open it in the sidebar under **Monitoring → Search quality** (address `/monitoring/search`). Only administrators see it.
+
+The figures come from the searches of every channel: the [Search](./search) page, the HTTP API, MCP tools and the AI chat. The
+keyword suggestions of the global search box are not counted. By default only counts and timings are kept, never the query
+text.
+
+## The page {#the-page}
+
+<Screenshot
+  name="search-quality/page"
+  alt="Search quality: the time range, the four figures, searches per day, latency by mode and channel, the queries without results, index freshness and the reference queries"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'kpis'},
+    {n: 3, region: 'per-day'},
+    {n: 4, region: 'latency'},
+    {n: 5, region: 'zero-results'},
+    {n: 6, region: 'freshness'},
+    {n: 7, region: 'reference'},
+  ]}
+/>
+
+1. The time range: <span class="ci-ui">24 h</span>, <span class="ci-ui">7 days</span> (default), <span class="ci-ui">30
+   days</span>, <span class="ci-ui">90 days</span>, <span class="ci-ui">1 year</span> or <span class="ci-ui">Custom</span>, as far
+   back as the usage data is kept (<span class="ci-ui">Usage retention (days)</span> in the [settings](../administration/settings),
+   default 90). See [The time range](./api-analytics#the-time-range). <span class="ci-ui">Refresh</span> next to it reads the page
+   again.
+2. The [figures](#figures).
+3. <span class="ci-ui">Searches per day</span>: searches, zero results, low-confidence and degraded searches
+   (<span class="ci-ui">Daily totals</span>, per UTC day).
+4. <span class="ci-ui">Latency by mode</span> (`hybrid`, `keyword`, `semantic`) and <span class="ci-ui">Latency by channel</span>
+   (<span class="ci-ui">Web interface</span>, <span class="ci-ui">HTTP API</span>, <span class="ci-ui">MCP (AI agents)</span>, <span class="ci-ui">Command line (CLI)</span> and <span class="ci-ui">Search-quality evaluation</span> for the reference queries): <span class="ci-ui">Requests</span>,
+   <span class="ci-ui">Average</span>, <span class="ci-ui">P50</span> and <span class="ci-ui">P95</span>. These percentiles are
+   exact.
+5. <span class="ci-ui">Most frequent queries without results</span>: the 20 most frequent queries that found nothing, with their
+   count (compared without case and surrounding spaces). Only while query text is recorded, see [below](#query-text).
+6. <span class="ci-ui">Index freshness</span>: per project the <span class="ci-ui">Last successful index</span> and
+   <span class="ci-ui">Indexed</span>, <span class="ci-ui">Stale</span> or <span class="ci-ui">never indexed</span>. The project id opens
+   its statistics. *Stale* is explained on the [Operations dashboard](./operations-dashboard#tiles).
+7. The [reference queries](#reference-queries).
+
+## Figures {#figures}
+
+<Screenshot
+  name="search-quality/kpis"
+  alt="Searches, zero results, low confidence and degraded searches"
+  marks={[
+    {n: 1, region: 'searches'},
+    {n: 2, region: 'zero-results'},
+    {n: 3, region: 'low-confidence'},
+    {n: 4, region: 'degraded'},
+  ]}
+/>
+
+| # | Figure | Shows | What it tells you |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Searches</span> | All searches of the range, with <span class="ci-ui">… failed</span> (searches that ended with an error) | |
+| 2 | <span class="ci-ui">Zero results</span> | Successful searches that found nothing, and their share | Users look for something that is not indexed, or with words the documents do not use. Look at the [queries without results](#query-text). |
+| 3 | <span class="ci-ui">Low confidence</span> | <span class="ci-ui">… of hybrid searches whose best hit came from only one retriever</span> | In a hybrid search the keyword and the semantic search agree on the best hit when the result is solid. When only one of them found it, the result is less certain: often a rare name (keyword only) or a vague question (semantic only). |
+| 4 | <span class="ci-ui">Degraded</span> | <span class="ci-ui">Semantic search was unavailable</span>: searches answered in a weaker mode than requested | The embedding model was missing or failed, so a hybrid or semantic search fell back to keywords. See [Models & Embeddings](./models-and-embeddings). |
+
+## Query text {#query-text}
+
+The query text is only recorded when an administrator turns on <span class="ci-ui">Record search query text</span> in the
+[settings](../administration/settings) (<span class="ci-ui">Off by default: only counts and timings are kept.</span>). Until
+then the panel says <span class="ci-ui">Query text is not recorded</span> —
+<span class="ci-ui">Enable "Record search query text" in the system settings to see queries without results (kept only for the
+configured retention).</span> with a link to the <span class="ci-ui">Settings</span>.
+
+Recorded query text is deleted after <span class="ci-ui">Recorded query text</span> days of the [monitoring
+settings](../administration/monitoring) (default 7, 1–365); the counts stay. Only searches made while the switch is on have a
+text. In the screenshots it is on, so the keyword searches for terms none of the example projects contains are listed.
+
+## Reference queries {#reference-queries}
+
+<span class="ci-ui">Queries with the document that should be found; evaluated against the live index (rank within the top
+10).</span>
+
+<Screenshot
+  name="search-quality/reference"
+  alt="Reference queries: Evaluate now, the summary with Hit@1, Hit@3, Hit@10, mean reciprocal rank and average latency, the form and the table of queries with their last rank"
+  marks={[
+    {n: 1, region: 'evaluate'},
+    {n: 2, region: 'summary'},
+    {n: 3, region: 'form'},
+    {n: 4, region: 'table'},
+  ]}
+/>
+
+1. <span class="ci-ui">Evaluate now</span> runs every reference query once (the top 10 results, with your permissions) and stores
+   its rank and time: <span class="ci-ui">Reference queries evaluated.</span> Disabled while there are no reference queries.
+   Nothing runs on its own: evaluate after changing projects, the embedding model or the settings, and compare.
+2. The summary of the last evaluation:
+
+   | Figure | Shows |
+   |---|---|
+   | <span class="ci-ui">Hit@1</span>, <span class="ci-ui">Hit@3</span>, <span class="ci-ui">Hit@10</span> | The share of queries whose expected document was the first result, among the first three, among the first ten. |
+   | <span class="ci-ui">Mean reciprocal rank</span> | The average of 1 ÷ rank (1 for rank 1, 0.5 for rank 2, …, 0 when not in the top 10): one number for the whole set, 1.000 is perfect. |
+   | <span class="ci-ui">Average latency</span> | The average time of a query, with <span class="ci-ui">… of … queries evaluated</span>. |
+
+3. The form to add a query:
+
+   | Field | Values | Notes |
+   |---|---|---|
+   | <span class="ci-ui">Query</span> | 1–500 characters, required | What a user would ask. |
+   | <span class="ci-ui">Expected document path</span> | 1–512 characters, required, for example `docs/orders.md` | The path of the document that should be found, relative to its source folder, optionally with the source name in front. A result counts when its path **starts with** this text, so a folder (`src/Basket.API/`) accepts any document in it. |
+   | <span class="ci-ui">Project</span> | <span class="ci-ui">All projects</span> or one project | Where the query searches. |
+   | <span class="ci-ui">Mode</span> | <span class="ci-ui">Hybrid</span> (default), <span class="ci-ui">Keyword</span>, <span class="ci-ui">Semantic</span> | The search mode of the query. |
+
+   <span class="ci-ui">Add reference query</span> adds it (<span class="ci-ui">Reference query added.</span>); it is evaluated with
+   the next *Evaluate now*.
+4. The table: <span class="ci-ui">Query</span>, <span class="ci-ui">Expected document path</span>, <span class="ci-ui">Project</span>,
+   <span class="ci-ui">Mode</span>, <span class="ci-ui">Last rank</span> (`#1` green, `#2`–`#3` blue, further down amber,
+   <span class="ci-ui">not in top 10</span> red, `–` before the first evaluation), <span class="ci-ui">Last latency</span>,
+   <span class="ci-ui">Last evaluated</span> and the delete button. Deleting asks <span class="ci-ui">Delete the reference query
+   "…"?</span> and confirms with <span class="ci-ui">Reference query deleted.</span>
+
+Adding and deleting reference queries are written to the [audit log](../administration/security-and-audit)
+(`reference-query.created`, `reference-query.deleted`). At most 200 reference queries can be kept.
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">Enter the query.</span> | *Query* is empty. | Enter the query. |
+| <span class="ci-msg">Enter the path of the document that should be found.</span> | *Expected document path* is empty. | Enter the path, as shown in the search results. |
+| <span class="ci-msg">The query must contain 1-500 characters.</span>, <span class="ci-msg">The expected path must contain 1-512 characters.</span> | A value is too long. | Shorten it. |
+| <span class="ci-msg">At most 200 reference queries are supported.</span> | The set is full. | Delete queries you no longer need. |
+| <span class="ci-msg">Reference query not found.</span> | Someone else deleted it meanwhile. | Nothing to do. |
+| <span class="ci-ui">No reference queries yet</span> — <span class="ci-ui">Add queries your users ask, with the document they expect, to track retrieval quality over time.</span> | The set is empty. | Add the questions your users really ask. |
+
+## Messages {#messages}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">The search quality report could not be loaded.</span> | The database could not be read. | <span class="ci-ui">Try again</span>; check the server log. |
+| <span class="ci-ui">No searches in this period.</span> | Nobody searched in the range. | Choose a longer range. |
+
+## Use cases {#use-cases}
+
+- **Users miss documents.** Turn on query text for a week, then read *Most frequent queries without results*: index the missing
+  documentation, or add the words users use to it.
+- **Choosing an embedding model.** Build a set of 20–50 reference queries from real questions, *Evaluate now*, change the model on
+  [Models & Embeddings](./models-and-embeddings), re-embed, evaluate again and compare *Hit@3* and the mean reciprocal rank.
+- **Search got slower.** *Latency by mode*: a slow `semantic` mode points at the embedding model or a large SQLite project; a
+  slow `mcp` channel at large result pages of agents.
+- **Many degraded searches.** Semantic search is unavailable: check the embedding model and the [Operations
+  dashboard](./operations-dashboard).
+
+## Related pages {#related-pages}
+
+- [Search](./search): the search modes.
+- [Models & Embeddings](./models-and-embeddings).
+- [Settings](../administration/settings): query text recording and usage retention.
+- [Monitoring settings](../administration/monitoring): retention of the recorded query text.

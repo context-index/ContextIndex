@@ -1,0 +1,207 @@
+---
+title: "Quick start"
+description: "From the download to the first search and the first connected coding agent: download, start, create the administrator, index a project, search, connect over MCP."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+This page takes the shortest way: the release archive on your own machine, SQLite, Local mode. The steps take about five minutes;
+indexing takes longer for large repositories (a few seconds for a small one, about three minutes for a repository with 6,000 files).
+For Docker, see [Docker and Docker Compose](../installation/docker); for every detail of a platform, see [Installation](../installation/).
+
+## 1. Download {#1-download}
+
+Download the archive for your system from the project's **GitHub Releases** page, together with the file `SHA256SUMS.txt`:
+
+| System | Archive |
+|---|---|
+| Windows x64 | `contextindex-<version>-win-x64.zip` |
+| Linux x64 | `contextindex-<version>-linux-x64.tar.gz` |
+| Linux ARM64 | `contextindex-<version>-linux-arm64.tar.gz` |
+| macOS (Apple Silicon) | `contextindex-<version>-osx-arm64.tar.gz` |
+
+Check the download (optional, recommended):
+
+```bash
+sha256sum -c SHA256SUMS.txt --ignore-missing      # Linux; macOS: grep '  <archive>$' SHA256SUMS.txt | shasum -a 256 -c
+```
+
+```powershell
+# Windows: compare with the line of your archive in SHA256SUMS.txt
+Get-FileHash .\contextindex-<version>-win-x64.zip -Algorithm SHA256
+```
+
+The signature of `SHA256SUMS.txt`, the Docker image and the SmartScreen and Gatekeeper warnings: [Verify a download](../installation/verify-download).
+
+## 2. Extract and start {#2-extract-and-start}
+
+Extract the archive into a folder of your choice. It contains one folder, `contextindex-<version>-<platform>`, with `web/` (the web
+host) and `cli/` (the command-line tool and the local MCP server).
+
+```powershell
+# Windows (PowerShell)
+Expand-Archive .\contextindex-<version>-win-x64.zip -DestinationPath $env:LOCALAPPDATA\Programs
+& "$env:LOCALAPPDATA\Programs\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
+```
+
+```bash
+# Linux
+tar -xzf contextindex-<version>-linux-x64.tar.gz -C ~/.local/opt   # create the folder first: mkdir -p ~/.local/opt
+~/.local/opt/contextindex-<version>-linux-x64/web/ContextIndex.Web
+```
+
+```bash
+# macOS: remove the download quarantine first (the binaries are not notarized)
+tar -xzf contextindex-<version>-osx-arm64.tar.gz -C ~/Applications
+xattr -dr com.apple.quarantine ~/Applications/contextindex-<version>-osx-arm64
+~/Applications/contextindex-<version>-osx-arm64/web/ContextIndex.Web
+```
+
+On Linux, install `libgomp1` once if you want to use the local AI chat later (`sudo apt install libgomp1`).
+
+The terminal shows where the data is stored and where the server listens:
+
+```text
+info: ContextIndex.Startup[0]
+      ContextIndex data directory: C:\Users\<you>\AppData\Local\ContextIndex; database: Sqlite (default); deployment mode: Local
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5184
+
++-----------------------------------------------------------------------+
+| ContextIndex first-run setup                                          |
+|                                                                       |
+| Setup token:  7KQ2M-W9XRT-H4NPC-3VD8F                                 |
+| Valid until:  2026-11-24 14:30:00 +01:00 (30 minutes)                 |
+| Setup page:   http://127.0.0.1:5184/account/setup                     |
+|                                                                       |
+| Enter the token on the setup page. A new token: 'Request a new token' |
+| on the setup page, or run: contextindex setup-token --new             |
++-----------------------------------------------------------------------+
+```
+
+The framed banner shows the one-time **setup token** you need in the next step (the token above is an example). It is valid for 30
+minutes; the setup page can request a new one.
+
+Keep the window open: closing it stops ContextIndex. To run it in the background or at startup, see the page of your platform under
+[Installation](../installation/).
+
+## 3. Create the administrator {#3-create-the-administrator}
+
+Open **http://127.0.0.1:5184** in your browser. Every page opens the first-run setup until the first administrator exists.
+
+<Screenshot
+  name="setup/page"
+  alt="The first-run setup page: the database step with SQLite and the administrator step"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'administrator'},
+  ]}
+/>
+
+1. **Database**: keep SQLite. Nothing to enter.
+2. **Administrator**: keep the user name `admin`, enter a password of at least 12 characters (with at least 4 different
+   characters) twice, copy the <span class="ci-ui">Setup token</span> from the terminal, and select
+   <span class="ci-ui">Create administrator</span>.
+
+Then save the 10 **recovery codes** of the administrator (download, copy or print them: they are the way back in when the password is
+forgotten), and set up e-mail or skip that step. You are signed in and see the Overview.
+Every field and message of this page: [First-run setup](./first-run-setup).
+
+## 4. Download the embedding model (for semantic search) {#4-download-the-embedding-model-for-semantic-search}
+
+Keyword search works without a model. For semantic and hybrid search, download the default embedding model once:
+
+1. Open **AI → Models & Embeddings** in the navigation.
+2. In the model catalog, select <span class="ci-ui">Download</span> for **multilingual-e5-small** (about 135 MB; the file is verified
+   by SHA-256).
+
+Do this before you index: projects that are indexed after the download are embedded right away. Projects indexed earlier are
+embedded automatically by the next indexing run after the download (setting <span class="ci-ui">Index automatically after a model
+download</span>, on by default).
+
+## 5. Add a project and index it {#5-add-a-project-and-index-it}
+
+1. Open **Projects** and select <span class="ci-ui">New project</span>. The wizard has four steps:
+   <span class="ci-ui">Details</span>, <span class="ci-ui">Sources</span>, <span class="ci-ui">Indexing</span> and
+   <span class="ci-ui">Review</span>.
+2. **Details**: a <span class="ci-ui">Project id</span> (lower-case letters, digits, `-` or `_`; it cannot be changed later) and a
+   <span class="ci-ui">Name</span>.
+3. **Sources**: under <span class="ci-ui">Code folders</span> or <span class="ci-ui">Documentation folders</span>, select
+   <span class="ci-ui">Add folder</span> and enter a <span class="ci-ui">Folder name</span> (a short slug such as `src` or `docs`)
+   and the <span class="ci-ui">Absolute path</span> of a folder on this machine, for example `C:\src\my-service` or
+   `/home/me/src/my-service`. A Git repository is recognized automatically. The folder is only read, never modified.
+4. **Indexing**: keep the schedule <span class="ci-ui">System default</span> (out of the box every 30 minutes, only changed files)
+   or choose <span class="ci-ui">On change</span> to index shortly after every change.
+5. **Review**: select <span class="ci-ui">Create and start indexing</span>.
+
+Follow the progress under **Monitoring → Indexing Jobs**: files, embeddings and errors are counted live. When the run reads
+<span class="ci-ui">Succeeded</span>, the project is searchable. <span class="ci-ui">Completed with errors</span> means it is
+searchable, but some files or folders could not be read: the diagnostics say which (see
+[Indexing problems](../troubleshooting/indexing-problems)).
+
+## 6. Search {#6-search}
+
+Open **Search**, type a question or a name, for example `how is an order cancelled` or `OrderStatus`, and press Enter. The results
+show the project, the file, the line numbers and an excerpt; select one to read the document. Hybrid search (the default) combines
+keyword and semantic search. See [Search](../user-guide/search).
+
+## 7. Connect your coding agent (MCP) {#7-connect-your-coding-agent-mcp}
+
+Your coding agent starts ContextIndex's local MCP server itself (`contextindex mcp`, stdio) and reads the same index. The web host does
+not need to run for this, but it keeps the index up to date.
+
+Open **Developers → Integrations & MCP**. The tab <span class="ci-ui">Local · stdio</span> shows ready-made snippets with the path of
+your data directory. Use the **absolute path** of `cli/contextindex` (`cli\contextindex.exe` on Windows) in the folder you extracted.
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport stdio contextindex -- /path/to/contextindex-<version>-linux-x64/cli/contextindex mcp
+```
+
+**Any MCP client** (`.mcp.json`, `claude_desktop_config.json`, Cursor):
+
+```json
+{
+  "mcpServers": {
+    "contextindex": {
+      "command": "C:\\Users\\<you>\\AppData\\Local\\Programs\\contextindex-<version>-win-x64\\cli\\contextindex.exe",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+**VS Code** (`.vscode/mcp.json`):
+
+```json
+{
+  "servers": {
+    "contextindex": { "type": "stdio", "command": "/path/to/cli/contextindex", "args": ["mcp"] }
+  }
+}
+```
+
+If your data directory is not the default one (for example because you set `ContextIndex__DataDirectory`), pass it to the server
+too: `--env ContextIndex__DataDirectory=<folder>` for Claude Code, or `"env": { "ContextIndex__DataDirectory": "<folder>" }` in the
+JSON files.
+
+**Check it:** ask your agent *"Use ContextIndex: which projects do you know?"*. It calls the tool `get_project_information` and lists
+your project. From now on it can search your code and documentation, trace dependencies and analyze the impact of a change.
+
+:::tip[Remote agents]
+
+An agent on another computer connects over HTTP to `http(s)://<host>/mcp` with an API key (**Developers → API Access**) or OAuth.
+The tab <span class="ci-ui">Remote · HTTP</span> of the same page has the snippets. See [Connect a client](../mcp/connect-a-client).
+
+:::
+
+## What next? {#what-next}
+
+| Goal | Page |
+|---|---|
+| Run ContextIndex in the background or at startup | [Windows](../installation/windows), [Linux](../installation/linux), [macOS](../installation/macos) |
+| Understand projects, folders, chunks and the graph | [Concepts and glossary](./concepts) |
+| Ask questions in a chat with a local model | [Local AI models](../user-guide/local-ai-models), [AI chat](../user-guide/ai-chat) |
+| Set up a server for a team | [Deployment modes](../administration/deployment-modes), [PostgreSQL with pgvector](../installation/postgresql) |
+| Back up your installation | [Backup and restore](../installation/backup-and-restore) |

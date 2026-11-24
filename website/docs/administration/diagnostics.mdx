@@ -1,0 +1,122 @@
+---
+title: "Diagnostics"
+description: "Version, environment, storage paths, database health, the source folder policy and the latest indexing errors of the installation on one page."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Diagnostics** answers "what is this installation and is it healthy?" on one page: version and runtime, the configured mode and
+sign-in, the folders and the database, the source folder policy and the latest indexing errors. Open it in the sidebar under
+**Administration → Diagnostics** (address `/admin/diagnostics`). Only administrators see it. Subtitle: <span class="ci-ui">Version,
+environment, storage and recent errors.</span>
+
+<Screenshot
+  name="diagnostics/page"
+  alt="The Diagnostics page: the count tiles, the System and Storage & tools facts, the source folder policy and the recent indexing errors"
+  marks={[
+    {n: 1, region: 'tiles'},
+    {n: 2, region: 'system'},
+    {n: 3, region: 'storage'},
+    {n: 4, region: 'policy'},
+    {n: 5, region: 'errors'},
+  ]}
+/>
+
+1. The counts: <span class="ci-ui">Users</span>, <span class="ci-ui">Active API keys</span>, <span class="ci-ui">Projects</span> (with
+   <span class="ci-ui">… source folders</span>) and <span class="ci-ui">Audit events</span>. Each tile opens its page.
+2. <span class="ci-ui">System</span> ([below](#system)).
+3. <span class="ci-ui">Storage & tools</span> ([below](#storage-and-tools)).
+4. <span class="ci-ui">Source folder policy</span> ([below](#source-folder-policy)).
+5. <span class="ci-ui">Recent indexing errors</span> ([below](#recent-indexing-errors)).
+
+The header has <span class="ci-ui">Refresh</span> (the page is not refreshed automatically) and <span class="ci-ui">Health
+endpoint</span>, which opens `/health` in a new tab.
+
+## System {#system}
+
+| Fact | Shows |
+|---|---|
+| <span class="ci-ui">Version</span> | The ContextIndex version and build. |
+| <span class="ci-ui">Runtime</span> | The .NET runtime, for example `.NET 11.0.0`. |
+| <span class="ci-ui">Operating system</span> | The operating system and the processor architecture. |
+| <span class="ci-ui">Machine</span> | The computer name. (The screenshots show the instance name instead.) |
+| <span class="ci-ui">Uptime</span> | How long the server process runs. |
+| <span class="ci-ui">Memory</span> | The memory of the process (working set) and of its managed heap (`GC`). |
+| <span class="ci-ui">Processors</span> | The logical processors the process may use. |
+| <span class="ci-ui">Deployment mode</span> | `Local` or `Central` ([Local and Central mode](./deployment-modes)). |
+| <span class="ci-ui">Public base URL</span> | `ContextIndex:PublicBaseUrl` or `–`. |
+| <span class="ci-ui">Remote MCP (Streamable HTTP)</span> | Enabled or Disabled, with <span class="ci-ui">… requests/minute</span>. |
+| <span class="ci-ui">External sign-in (OIDC)</span> | Disabled, or Enabled with the button text and the authority ([Single sign-on](./single-sign-on)). |
+| <span class="ci-ui">Plugins</span> | Whether plugin loading is enabled (`ContextIndex:Plugins:Enabled`; see [Plugins](./plugins)). |
+
+## Storage & tools {#storage-and-tools}
+
+| Fact | Shows | When it is wrong |
+|---|---|---|
+| <span class="ci-ui">Data directory</span> | The folder with the database, the keys and the models ([The data directory](./data-directory)). | Set `ContextIndex:DataDirectory` or `CONTEXTINDEX_DATA`. |
+| <span class="ci-ui">Models</span> | The embedding models (`<data>/models`). | |
+| <span class="ci-ui">Plugins</span> | The plugin folder (`<data>/plugins` unless configured). | |
+| <span class="ci-ui">Git mirrors</span> | Clones of remote repositories (`<data>/git-mirrors`). | |
+| <span class="ci-ui">Database provider</span> | `Sqlite` or `PostgreSql` and where it is configured: `configuration`, `database.json` (chosen on [Database](./database)) or `default`. | |
+| <span class="ci-ui">Connection string</span> | The connection string of the management database with the password replaced. | |
+| <span class="ci-ui">Database health</span> | <span class="ci-ui">Healthy</span> with the time of a test query, or <span class="ci-ui">Unhealthy</span> with the error. | See [PostgreSQL connection](../troubleshooting/postgresql-connection). |
+| Git | <span class="ci-ui">Available</span> or <span class="ci-ui">Not available</span>: <span class="ci-ui">Install Git and make it available on the PATH to index Git refs and show repository information.</span> | Install Git; restart ContextIndex. |
+| <span class="ci-ui">Running indexing runs</span> | Runs in progress right now. | See [Indexing jobs](../user-guide/indexing-jobs). |
+
+## Source folder policy {#source-folder-policy}
+
+The effective rules for source folders: the deployment mode, <span class="ci-ui">Allowed source roots</span>,
+<span class="ci-ui">Never indexed</span> (the data directory, its parent folders and its subfolders) and
+<span class="ci-ui">Allowed remote hosts</span>. The rules are explained on [Local and Central mode](./deployment-modes#the-source-policy).
+
+When every registered folder complies: <span class="ci-ui">All registered folders comply with the source policy.</span>
+
+Otherwise a warning lists them: <span class="ci-ui">… registered folders violate the source policy and are not indexed</span> —
+<span class="ci-ui">These folders were registered before the current policy applied (for example before upgrading to 1.0) or the
+configuration changed. Every indexing run skips them and reports an error. Add the roots below to the configuration and restart the
+server, or move or remove the folders.</span> The table shows <span class="ci-ui">Project</span>, <span class="ci-ui">Folder
+name</span>, <span class="ci-ui">Path</span>, <span class="ci-ui">Reason and fix</span> and <span class="ci-ui">Last reported by
+indexing</span> (<span class="ci-ui">no run yet</span> before the next run).
+
+Below the table, <span class="ci-ui">Configuration that allows the folders</span> gives the complete lists as `appsettings.json` and as
+<span class="ci-ui">Environment variables</span> (<span class="ci-ui">Complete lists including the roots already configured
+(configuration arrays are merged by index). Use one form, then restart the server.</span>). A location that configuration cannot
+allow says <span class="ci-ui">Configuration cannot allow this location: change the
+folder path or remove the folder.</span>
+
+| Reason (excerpt) | Fix |
+|---|---|
+| <span class="ci-msg">The folder is not inside an allowed source root of this server. …</span> | Add a root to `ContextIndex:AllowedSourceRoots`, or move the folder. |
+| <span class="ci-msg">Central deployments index only folders under ContextIndex:AllowedSourceRoots, and no roots are configured. …</span> | Configure at least one root. |
+| <span class="ci-msg">Without configured source roots only folders on local fixed drives are accepted; this folder is on a network, optical or unknown drive. …</span> | Add the folder (or its share) as a root. |
+| <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | Add the share as a UNC root. |
+| <span class="ci-msg">The folder is a symbolic link or junction that resolves to …, which is outside the allowed source roots (…). …</span> | Register a folder inside a root, or allow the link target. |
+| <span class="ci-msg">The folder overlaps the ContextIndex data directory (…), which holds the keys, the database and the Git mirrors. …</span> | Choose a folder outside the data directory. |
+| <span class="ci-msg">The remote host … is not in the list of allowed remote hosts of this server (…). …</span> | Add the host to `ContextIndex:Git:AllowedRemoteHosts`. |
+
+## Recent indexing errors {#recent-indexing-errors}
+
+The 25 latest errors of indexing runs: <span class="ci-ui">Time</span>, <span class="ci-ui">Project</span>,
+<span class="ci-ui">Stage</span> (with the analyzer or component), <span class="ci-ui">Path</span> (file and line) and
+<span class="ci-ui">Message</span>. <span class="ci-ui">Indexing Jobs</span> opens the runs. Without errors:
+<span class="ci-ui">No recent indexing errors.</span> They are kept as long as the diagnostics retention of [Settings](./settings)
+allows. Causes and solutions: [Indexing problems](../troubleshooting/indexing-problems).
+
+## The health endpoint {#the-health-endpoint}
+
+`GET /health` answers without sign-in: `Healthy` (HTTP 200) when the management database answers, otherwise `Unhealthy` (HTTP 503). It
+is meant for load balancers, Docker health checks and monitoring systems. It is not redirected to the first-run setup.
+
+## Use cases {#use-cases}
+
+- **A support request.** Note the version, the operating system and the database provider, or download the
+  [diagnostics package](./monitoring#the-diagnostics-package), which contains all of this without secrets.
+- **After an upgrade.** Check the version, the database health and the source folder policy: folders registered before 1.0 can
+  violate it.
+- **"Git refs are not indexed."** Look at Git: <span class="ci-ui">Not available</span> means Git is missing on the server's PATH.
+
+## Related pages {#related-pages}
+
+- [Monitoring settings](./monitoring): the diagnostics package, retention and alerts.
+- [The data directory](./data-directory).
+- [Local and Central mode](./deployment-modes).

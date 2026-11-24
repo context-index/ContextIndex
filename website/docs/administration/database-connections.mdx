@@ -1,0 +1,235 @@
+---
+title: "Database connections"
+description: "The PostgreSQL connection that provisions project databases, the database of new projects, the list of project databases and the connection usage with the server's limits."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Every project has its own **project database** with its index. It is a SQLite file in the data directory, or a database of its own on
+a PostgreSQL server with pgvector. **Database connections** holds the one PostgreSQL connection that creates and opens these databases,
+chooses the database of new projects and lists all project databases with their health. Open it in the sidebar under
+**Administration → Database connections** (address `/admin/database-connections`). Only administrators see it. Subtitle:
+<span class="ci-ui">The PostgreSQL connection that provisions project databases, the database of new projects and all project
+databases.</span>
+
+<Screenshot
+  name="database-connections/page"
+  alt="The Database connections page: the PostgreSQL connection, the database of new projects and the link to the management database"
+  marks={[
+    {n: 1, region: 'connection'},
+    {n: 2, region: 'defaults'},
+    {n: 3, region: 'management'},
+  ]}
+/>
+
+1. <span class="ci-ui">PostgreSQL connection</span>: the server, the roles and TLS ([below](#the-postgresql-connection)). The badge
+   on the right says <span class="ci-ui">Not configured</span>, <span class="ci-ui">Not tested yet</span> or <span class="ci-ui">Tested
+   …</span> (green when the last test passed).
+2. <span class="ci-ui">New projects</span>: <span class="ci-ui">The database that the project wizard and the API use when no provider
+   is chosen.</span> ([below](#new-projects)).
+3. <span class="ci-ui">Management database</span>: <span class="ci-ui">Users, projects, permissions, settings, audit and jobs are
+   stored separately from the project databases.</span> <span class="ci-ui">Management database settings</span> opens
+   [Database](./database).
+
+Further down: <span class="ci-ui">Project databases</span> and <span class="ci-ui">Connections</span>.
+
+## The PostgreSQL connection {#the-postgresql-connection}
+
+<span class="ci-ui">Server, credentials and TLS settings used to create and access project databases.</span>
+<span class="ci-ui">ContextIndex keeps exactly one connection per database type. Edit or replace it here; a second PostgreSQL connection
+cannot be created.</span>
+
+<Screenshot
+  name="database-connections/form"
+  alt="The PostgreSQL connection form: host, port, provisioning user, password, runtime user, TLS mode, certificate validation, root certificate, timeout, maintenance database, the provisioning test and the buttons"
+  marks={[
+    {n: 1, region: 'host'},
+    {n: 2, region: 'port'},
+    {n: 3, region: 'user'},
+    {n: 4, region: 'password'},
+    {n: 5, region: 'runtime-user'},
+    {n: 6, region: 'tls'},
+    {n: 7, region: 'validation'},
+    {n: 8, region: 'root'},
+    {n: 9, region: 'timeout'},
+    {n: 10, region: 'maintenance'},
+    {n: 11, region: 'probe'},
+    {n: 12, region: 'buttons'},
+  ]}
+/>
+
+| # | Field | Default | Notes |
+|---|---|---|---|
+| | <span class="ci-ui">Connection name</span> | `PostgreSQL` | Read-only: <span class="ci-ui">There is exactly one PostgreSQL connection; it can provision many project databases.</span> |
+| 1 | <span class="ci-ui">Host name or IP address</span> | | Required, at most 253 characters. |
+| 2 | <span class="ci-ui">Port</span> | 5432 | 1–65535. |
+| 3 | <span class="ci-ui">Provisioning user</span> | | <span class="ci-ui">Needs CREATEDB; owns the project databases and their schema.</span> A superuser works but is not recommended. |
+| 4 | <span class="ci-ui">Password</span> | | <span class="ci-ui">Stored encrypted; never shown again.</span> Once saved: <span class="ci-ui">•••••• (stored)</span> and <span class="ci-ui">Leave empty to keep the stored password. Saved passwords are never shown again.</span> |
+| 5 | <span class="ci-ui">Runtime user (recommended)</span> and <span class="ci-ui">Runtime password</span> | empty | <span class="ci-ui">A restricted role without CREATEDB for all reads and writes; empty = the provisioning user.</span> It must differ from the provisioning user. |
+| 6 | <span class="ci-ui">SSL/TLS mode</span> | <span class="ci-ui">Require</span> | <span class="ci-ui">Prefer (TLS when offered)</span>, <span class="ci-ui">Disable (unencrypted)</span>. <span class="ci-ui">Require TLS for servers reached over a network.</span> |
+| 7 | <span class="ci-ui">Certificate validation</span> | <span class="ci-ui">Certificate authority and host name</span> | <span class="ci-ui">Certificate authority</span>, <span class="ci-ui">None (encrypt only)</span>. Only with Require. |
+| 8 | <span class="ci-ui">Root certificate</span> | <span class="ci-ui">Operating system trust store</span> | <span class="ci-ui">Certificates (.crt, .pem, .cer) in the data directory's certificates folder.</span> |
+| 9 | <span class="ci-ui">Connection timeout</span> | 15 s | 1–300 s. |
+| 10 | <span class="ci-ui">Maintenance database</span> | `postgres` | <span class="ci-ui">Used for server-level checks and CREATE DATABASE (usually postgres).</span> |
+| 11 | <span class="ci-ui">Authorize a provisioning test</span> | off | <span class="ci-ui">The test creates a temporary database (ci_probe_…), enables pgvector, creates and uses a table and removes the database again. Without this the server is never modified.</span> It asks first: <span class="ci-ui">The test creates a temporary database on the server and removes it again. Continue?</span> |
+| 12 | The buttons | | <span class="ci-ui">Test connection</span> (the values in the form, not saved), <span class="ci-ui">Save changes</span>, and once saved <span class="ci-ui">Re-test saved connection</span> and <span class="ci-ui">Remove connection</span>. |
+
+The TLS modes are explained on [First-run setup](../getting-started/first-run-setup#tls-modes).
+
+**Saving tests first.** A new connection is only saved when its provisioning user can create databases; otherwise
+<span class="ci-msg">The PostgreSQL connection was not saved. '…' cannot create databases. Each project can get its own PostgreSQL
+database, so this role needs CREATEDB. Grant it with: ALTER ROLE … CREATEDB;</span> and the checks show the fix. Saved:
+<span class="ci-ui">The PostgreSQL connection was saved.</span>
+
+Below the buttons: <span class="ci-ui">Last check … (…): ….</span>, for example *Last check 5 min ago (automatic): ready to provision
+project databases.* (<span class="ci-ui">automatic</span>, <span class="ci-ui">when saved</span> or <span class="ci-ui">manual
+test</span>; <span class="ci-ui">ready to provision project databases</span> or <span class="ci-ui">not ready (see the
+checks)</span>), and <span class="ci-ui">Checked automatically every … minutes; administrators are notified when a check
+fails.</span> The interval is `ContextIndex:Storage:ConnectorCheckIntervalMinutes` (default 60, at least 5); with 0:
+<span class="ci-ui">Automatic checks are off (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</span> A failed automatic check
+raises the notification *PostgreSQL connection check failed* ([Notifications](./notifications#event-types)).
+
+### The checks {#the-checks}
+
+<Screenshot
+  name="database-connections/checks"
+  alt="The checks of the saved PostgreSQL connection: connection, sign-in, version, CREATEDB, pgvector, TLS, runtime role and project databases"
+/>
+
+Each test lists the checks with their result: reachability, sign-in, version, CREATEDB, pgvector, schema ownership, TLS, the runtime
+role, the existing project databases and — when authorized — the provisioning test. Every check and message is explained on
+[What Test connection checks](../getting-started/first-run-setup#what-test-connection-checks); a missing pgvector on
+[pgvector is not available](../troubleshooting/pgvector-not-available).
+
+### The pgvector "How to fix" guide {#the-pgvector-how-to-fix-guide}
+
+When a test finds that pgvector is missing or cannot be enabled in new databases, a collapsible guide <span class="ci-ui">How to
+fix</span> appears under the failing check:
+
+1. <span class="ci-ui">Detected: PostgreSQL … on ….</span> with whether the signed-in role is a superuser (the facts the test found
+   about the server).
+2. <span class="ci-ui">1. Install pgvector on the server</span>, when pgvector is not installed: one tab per method — Windows,
+   Debian/Ubuntu, RHEL/Fedora, macOS, Docker, a managed cloud service and asking an AI assistant — with
+   <span class="ci-ui">Recommended for this server: …</span> first and the commands for the detected PostgreSQL version.
+   <span class="ci-ui">Other platforms (FreeBSD, Alpine, conda, building from source): see the pgvector installation notes:</span>
+   links to the pgvector README.
+3. <span class="ci-ui">2. Enable it for new project databases</span>: <span class="ci-ui">As a superuser, create the extension in the
+   database template1 once. Every new database is copied from template1 and inherits it:</span> with the SQL, the `psql` command for
+   this server and a query to check the result (<span class="ci-ui">Check the result in template1:</span>). When pgvector is installed
+   but not usable: <span class="ci-ui">pgvector … is installed on the server, but new project databases cannot enable it yet: it is
+   not a trusted extension, the role … is not a superuser and template1 does not contain it.</span>
+4. <span class="ci-ui">Test again</span> runs the test once more.
+
+The same steps, with more background, are on [pgvector is not available](../troubleshooting/pgvector-not-available).
+
+### Remove the connection {#remove-the-connection}
+
+<span class="ci-ui">Remove connection</span> asks <span class="ci-ui">Remove the PostgreSQL connection? It can only be removed while no
+project uses a PostgreSQL database.</span> While projects use it: <span class="ci-msg">The connection profile is used by … project(s)
+(…). Move them to another database first.</span> Removed: <span class="ci-ui">The PostgreSQL connection was removed.</span>
+
+## New projects {#new-projects}
+
+<span class="ci-ui">Database of new projects</span>:
+
+| Option | Hint |
+|---|---|
+| <span class="ci-ui">SQLite</span> (default) | <span class="ci-ui">A managed SQLite file in the data directory; no setup needed.</span> |
+| <span class="ci-ui">PostgreSQL</span> | <span class="ci-ui">A separate database on the PostgreSQL server (pgvector, concurrent indexing).</span> Disabled until a connection is saved whose user can create databases. |
+| <span class="ci-ui">Shared database</span> | <span class="ci-ui">Compatibility mode: the shared tables of the management database.</span> Only with `ContextIndex:Storage:AllowSharedStorage=true`; otherwise: <span class="ci-ui">The shared database is available for new projects only in compatibility mode (ContextIndex:Storage:AllowSharedStorage).</span> |
+
+<span class="ci-ui">Save default</span> saves the choice (<span class="ci-ui">Saved.</span>, audit action `storage.defaults-updated`).
+Choosing PostgreSQL tests the connection first. The project wizard can still choose another database for each project.
+
+## Project databases {#project-databases}
+
+<Screenshot
+  name="database-connections/project-databases"
+  alt="The list of project databases with provider, status, file, creation time and health"
+/>
+
+<span class="ci-ui">Active databases and databases kept after a change or project deletion.</span>
+
+| Column | Content |
+|---|---|
+| <span class="ci-ui">Project</span> | The project id (opens the project). |
+| <span class="ci-ui">Database provider</span> | SQLite, PostgreSQL or Shared. |
+| <span class="ci-ui">Status</span> | <span class="ci-ui">Active</span>, <span class="ci-ui">Preparing</span>, <span class="ci-ui">Provisioning</span>, <span class="ci-ui">Retired</span> (kept after a change of database or the deletion of the project) or <span class="ci-ui">Failed</span>. |
+| <span class="ci-ui">Database file or name</span> | The SQLite file or the PostgreSQL database name. |
+| <span class="ci-ui">Created</span> | When it was created. |
+| <span class="ci-ui">Database health</span> | <span class="ci-ui">Healthy</span>, <span class="ci-ui">Unavailable</span> (the error as tooltip) or <span class="ci-ui">Not checked</span>. |
+
+Without projects: <span class="ci-ui">No project databases yet.</span> A project moves to another database with *Change database* on
+its project page ([Projects](../user-guide/projects)).
+
+## Connections {#connections}
+
+<Screenshot
+  name="database-connections/usage"
+  alt="The Connections section with SQLite: the management database file, its size, the journal mode, the timeouts and the SQLite project databases"
+  marks={[
+    {n: 1, region: 'sqlite'},
+    {n: 2, region: 'journal'},
+    {n: 3, region: 'no-postgres'},
+  ]}
+/>
+
+<span class="ci-ui">Connection pools of this process, the connections in use and the server's limits. Passwords and connection strings
+are never shown.</span> <span class="ci-ui">Refresh</span> reads them again.
+
+1. <span class="ci-ui">SQLite management database</span>: <span class="ci-ui">File</span>, <span class="ci-ui">Size</span>,
+   <span class="ci-ui">Busy timeout</span>, <span class="ci-ui">Command timeout</span> and <span class="ci-ui">SQLite project
+   databases</span> (their number and folder). <span class="ci-ui">SQLite has no server connection limit. In WAL mode searches keep
+   reading while indexing writes; a locked database is retried until the timeouts expire.</span>
+2. <span class="ci-ui">Journal mode</span>: `WAL` (green) is expected; anything else is shown in amber.
+3. <span class="ci-ui">No PostgreSQL server is in use: the management database and the project databases are SQLite files.</span>
+
+When PostgreSQL is in use, each server gets a block <span class="ci-ui">PostgreSQL server …</span> with its version:
+
+| Part | Content |
+|---|---|
+| <span class="ci-ui">ContextIndex processes</span> | <span class="ci-ui">Web hosts, CLI commands and stdio MCP servers that connect at the same time. Each process has its own pools; its background work shares them.</span> Enter how many run at once (1–1000); the budget below uses it. |
+| Tiles | <span class="ci-ui">Maximum connections</span> (`max_connections`), <span class="ci-ui">Reserved connections</span>, <span class="ci-ui">Available connections</span>, <span class="ci-ui">In use on the server</span> (<span class="ci-ui">… of them by ContextIndex</span>) and <span class="ci-ui">Worst case per process</span>. |
+| <span class="ci-ui">Connection pools</span> | Per pool (<span class="ci-ui">Management database</span>, <span class="ci-ui">Shared knowledge tables</span>, <span class="ci-ui">Project databases</span>, <span class="ci-ui">Schema owner (DDL only)</span>): pools, size, timeouts, idle lifetime, multiplexing, application name, in use / idle and the worst case. |
+| <span class="ci-ui">Server sessions</span> | <span class="ci-ui">Sessions of ContextIndex's databases by application and state, from every process (pg_stat_activity).</span> Without the right: <span class="ci-ui">This role cannot see the state of other roles' sessions. Grant it pg_read_all_stats to see them.</span> |
+
+| Message | Solution |
+|---|---|
+| <span class="ci-ui">Worst case … connections for … processes; the server accepts ….</span> | Nothing to do. |
+| <span class="ci-ui">The server can run out of connections</span> — <span class="ci-ui">In the worst case … processes need … connections, but the server accepts only … (max_connections minus the reserved connections). New connections then fail with "too many clients".</span> | <span class="ci-ui">Lower Maximum Pool Size in the connection string of the management database (for example Maximum Pool Size=20).</span> / <span class="ci-ui">Lower ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (now …) or ContextIndex:Storage:PostgresMaxOpenDatabases (now …).</span> / <span class="ci-ui">Raise max_connections on the server (now …) or put a connection pooler such as PgBouncer in front of it.</span> / <span class="ci-ui">Run fewer ContextIndex processes against this server at the same time.</span> |
+| <span class="ci-ui">… of … available connections of the server are in use right now.</span> | 80 % or more are in use: check other clients of the server. |
+| <span class="ci-ui">The server's connection statistics could not be read. The details are in the server log.</span> | Check the server log. |
+
+With the defaults, one process uses at most 14 project databases × (5 pooled connections + 1) = 84 connections for project databases
+(`ContextIndex:Storage:PostgresMaxOpenDatabases` = 14, `PostgresMaxPoolSizePerDatabase` = 5), below PostgreSQL's default
+`max_connections` of 100 together with the management database.
+
+## Messages and solutions {#messages-and-solutions}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">Enter a host name or IP address.</span> | Empty or invalid host. | |
+| <span class="ci-msg">Enter a valid PostgreSQL role name.</span> | Invalid user name. | At most 63 characters. |
+| <span class="ci-msg">A password is required.</span> | A new connection without a password. | |
+| <span class="ci-msg">The runtime role must differ from the provisioning role (or be left empty).</span> | Both users are the same. | Leave the runtime user empty or use another role. |
+| <span class="ci-msg">Select a certificate file from the certificates folder of the data directory.</span> | The root certificate file does not exist. | Put the file into `<data>/certificates` and reload. |
+| <span class="ci-msg">The connection timeout must be between 1 and 300 seconds.</span> | | |
+| <span class="ci-msg">Enter a valid database name.</span> | Invalid maintenance database. | |
+| <span class="ci-msg">A … connection profile already exists. Edit or replace it; a second profile is not allowed.</span> | Two administrators created one at the same time. | Reload the page. |
+| <span class="ci-msg">The connection profile was changed by someone else. Reload it and apply your changes again.</span> | A concurrent change. | Reload. |
+| <span class="ci-msg">Administrator permission is required to manage database connections.</span> | Not an administrator. | |
+
+## Use cases {#use-cases}
+
+- **Large projects on PostgreSQL, the rest on SQLite.** Save the connection, keep SQLite as the default and move the large projects
+  with *Change database*. ContextIndex suggests it: the notification *Large SQLite project* appears from 50,000 chunks or 1 GB
+  (`ContextIndex:Storage:LargeSqliteProjectChunks`, `LargeSqliteProjectSizeMb`).
+- **Least privilege.** Create a provisioning role with `CREATEDB` (no superuser) and a separate runtime role without it.
+- **A managed PostgreSQL in the cloud.** TLS mode Require with certificate validation, the provider's root certificate in
+  `<data>/certificates`, and pgvector enabled; see [PostgreSQL](../installation/postgresql).
+
+## Related pages {#related-pages}
+
+- [Database](./database): the management database.
+- [First-run setup](../getting-started/first-run-setup#what-test-connection-checks): every check and its solution.
+- [PostgreSQL connection problems](../troubleshooting/postgresql-connection).

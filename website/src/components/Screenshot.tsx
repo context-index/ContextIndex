@@ -1,0 +1,115 @@
+import React, {type ReactNode} from 'react';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import clsx from 'clsx';
+import shots from '@site/src/data/screenshots.json';
+import styles from './Screenshot.module.css';
+
+/**
+ * A screenshot of the real application in the reader's theme and language.
+ *
+ * The images are finished compositions of the screenshot generator (tools/showcase, `--scenario docs`): the page in a browser window
+ * or a component floated on a backdrop, with the numbered highlights drawn in. The generator writes
+ * static/img/docs/<name>.<lang>.<theme>.webp and src/data/screenshots.json (CSS size and the numbered marks of every variant). Both
+ * theme variants are rendered; CSS shows the one that matches the site's colour mode (like @theme/ThemedImage). Arabic pages get the
+ * Arabic capture, every other language the English capture.
+ *
+ * `marks` repeats the numbers of the image for the reader of the source: the build fails when they differ from the numbers drawn
+ * into the image, so the numbered list below an image always matches it.
+ *
+ * `pending` marks a screenshot the generator does not make yet (a new screen): until it exists the page shows nothing in its place
+ * (a dashed placeholder with the name in the development server) instead of failing the build. Once the generator writes it, the
+ * image appears and its marks are checked like any other; then remove `pending`.
+ */
+
+type Variant = {src: string; width: number; height: number; kind?: 'page' | 'detail'; marks?: string[]};
+type Shot = Record<string, Record<string, Variant>>;
+
+export type Mark = {
+  /** Number of the badge in the image; matches the numbered list below the image. */
+  n: number;
+  /** Name of the marked region (screenshots.json, `marks`). */
+  region: string;
+};
+
+type Props = {
+  /** Screenshot name, e.g. "ai-models/card-idle". */
+  name: string;
+  alt: string;
+  caption?: ReactNode;
+  /** The numbered marks drawn into the image, in order (checked against the generator's data). */
+  marks?: Mark[];
+  /** Largest display width in CSS pixels (defaults to the image's CSS width, limited by the column). */
+  width?: number;
+  /** Not generated yet: render nothing (a placeholder in development) instead of failing the build. */
+  pending?: boolean;
+};
+
+const data = shots as unknown as Record<string, Shot>;
+
+function checkMarks(name: string, marks: Mark[], shot: Shot): void {
+  const expected = marks
+    .slice()
+    .sort((a, b) => a.n - b.n)
+    .map((mark, index) => {
+      if (mark.n !== index + 1) {
+        throw new Error(`Screenshot "${name}": the marks must be numbered 1, 2, 3, ... (found ${mark.n} at position ${index + 1}).`);
+      }
+      return mark.region;
+    });
+  for (const [language, variants] of Object.entries(shot)) {
+    for (const [theme, variant] of Object.entries(variants)) {
+      const drawn = variant.marks ?? [];
+      if (drawn.join(',') !== expected.join(',')) {
+        throw new Error(
+          `Screenshot "${name}" (${language}, ${theme}) has the numbers ${drawn.map((r, i) => `${i + 1}=${r}`).join(' ') || '(none)'}, ` +
+            `the page declares ${expected.map((r, i) => `${i + 1}=${r}`).join(' ') || '(none)'}. ` +
+            'Change the marks of the page or of the generator (tools/showcase/Docs/DocsScenario.cs) and run it again.',
+        );
+      }
+    }
+  }
+}
+
+function Image({variant, theme, alt, width}: {variant: Variant; theme: string; alt: string; width?: number}): ReactNode {
+  const src = useBaseUrl(variant.src);
+  return (
+    <a
+      href={src}
+      target="_blank"
+      rel="noopener"
+      className={clsx(styles.link, theme === 'dark' ? 'ci-only-dark' : 'ci-only-light')}
+      style={{maxWidth: `${Math.min(width ?? variant.width, variant.width)}px`}}>
+      <img src={src} alt={alt} width={variant.width} height={variant.height} loading="lazy" decoding="async" className={styles.image} />
+    </a>
+  );
+}
+
+export default function Screenshot({name, alt, caption, marks = [], width, pending = false}: Props): ReactNode {
+  const {i18n} = useDocusaurusContext();
+  const shot = data[name];
+  if (!shot?.en && pending) {
+    return process.env.NODE_ENV === 'development' ? (
+      <figure className={clsx(styles.figure, styles.pending)}>
+        <figcaption className={styles.caption}>
+          Screenshot pending: <code>{name}</code>
+          {marks.length > 0 ? ` (${marks.map(mark => `${mark.n}=${mark.region}`).join(', ')})` : ''}
+        </figcaption>
+      </figure>
+    ) : null;
+  }
+  if (!shot?.en) {
+    throw new Error(`Screenshot "${name}" is missing; run the screenshot generator (tools/showcase --scenario docs).`);
+  }
+  checkMarks(name, marks, shot);
+  const language = i18n.currentLocale === 'ar' && shot.ar ? 'ar' : 'en';
+  const variants = shot[language];
+  return (
+    <figure className={styles.figure}>
+      {['light', 'dark'].map(theme =>
+        variants[theme] ? <Image key={theme} variant={variants[theme]} theme={theme} alt={alt} width={width} /> : null,
+      )}
+      {caption ? <figcaption className={styles.caption}>{caption}</figcaption> : null}
+    </figure>
+  );
+}

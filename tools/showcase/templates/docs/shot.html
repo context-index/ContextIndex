@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Documentation screenshot</title>
+<link rel="stylesheet" href="../_showcase.css">
+<style>
+    /* The documentation image types (tools/showcase/README.md, "Documentation screenshots"):
+         page view    the page in a desktop browser window (title bar, hairline, one soft shadow), cut at a natural boundary or faded out;
+         detail view  one component on the backdrop with the same space on every side, one hairline, one soft shadow;
+         annotated    either of them with numbered highlights: a ring held off the content, a badge beside its element or in the
+                      start gutter, never over text (markers.js).
+       The backdrop is the theme's flat page colour with a faint, regular grid: no glows, nothing that could band or blotch. One frame
+       per image: the window or the component itself. Sizes are CSS pixels; the composer renders at 2x and keeps full colour. */
+    :root, :root[data-theme="light"] {
+        --veil: rgba(240, 242, 246, 0.30);
+        --grid-line: rgba(15, 20, 32, 0.045);
+        --hairline: rgba(15, 20, 32, 0.10);
+        --lift: 0 1px 2px rgba(15, 20, 32, 0.05), 0 10px 28px -10px rgba(15, 20, 32, 0.16);
+    }
+    :root[data-theme="dark"] {
+        --veil: rgba(6, 8, 11, 0.36);
+        --grid-line: rgba(255, 255, 255, 0.035);
+        --hairline: rgba(255, 255, 255, 0.09);
+        --lift: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 32px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    #stage { border-radius: 20px; background: var(--bg); }
+    /* A faint, regular grid that fades out towards the edges. */
+    #stage::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image:
+            linear-gradient(var(--grid-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+        background-size: 32px 32px;
+        background-position: center center;
+        mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 90%);
+    }
+
+    .window {
+        position: absolute;
+        overflow: hidden;
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: 0 0 0 1px var(--hairline), var(--lift);
+    }
+    .window.cut { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .window .browser-bar { height: 40px; }
+    .window .browser-url { flex-basis: 380px; font-size: 12px; }
+    .window .browser-url b { font-weight: 500; color: var(--ink-2); }
+    .window img { display: block; }
+
+    .piece {
+        position: absolute;
+        overflow: hidden;
+        box-shadow: var(--lift);
+    }
+    /* A part of a larger card gets the hairline; an exact crop already shows the component's own border. */
+    .piece.padded { box-shadow: 0 0 0 1px var(--hairline), var(--lift); }
+
+    .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; pointer-events: none;
+            background: linear-gradient(to bottom, transparent, var(--bg) 88%); }
+    .fade.top { top: 0; bottom: auto; height: 110px; background: linear-gradient(to top, transparent, var(--bg) 85%); }
+
+    /* Annotation layer. */
+    .veil { position: absolute; pointer-events: none; }
+    .ring {
+        position: absolute;
+        pointer-events: none;
+        box-shadow: 0 0 0 1.5px var(--accent), 0 0 0 4.5px var(--accent-soft);
+    }
+    .badge {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        margin: -11px 0 0 -11px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--bg);
+        font: 700 12px/1 "Inter", system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+        box-shadow: 0 0 0 2px var(--surface), 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+</style>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage"></div>
+<script type="module" src="docs.js"></script>
+</body>
+</html>

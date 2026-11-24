@@ -1,0 +1,214 @@
+/* Visual styles of the documentation screenshots (shot.html?style=…, composer option --docs-style). The geometry of the numbered
+   markers is the same in every style (a 22 px circle with a 2 px outline, markers.js), so the placement rules and the marker check
+   hold whatever the style; a style only changes the look of the backdrop, the frame, the rings, the veil and the badges.
+
+     classic    the original look: flat page colour with a faint grid, one soft shadow, flat badges (shot.html).
+     aurora     brand-tinted backdrop (teal and violet light from two corners) with fine film grain, a refined window frame with
+                layered shadows, a glow ring around each explained part, raised teal badges with a white ring, leader lines from
+                gutter badges, optional zoomed close-ups of small controls.
+     studio     quiet and editorial: an even paper backdrop with grain and a dot grid, hairline frames with a tight shadow, crisp rings,
+                flat badges with a white ring and leader lines.
+     spotlight  the aurora frame, with everything outside the explained parts dimmed (a spotlight). */
+
+/* ------------------------------------------------------------------ shared by the new styles */
+
+:root[data-style="aurora"], :root[data-style="spotlight"], :root[data-style="studio"] {
+    --badge-fill: #0E8F7E;
+    --badge-ink: #FFFFFF;
+    --badge-ring: #FFFFFF;
+    --leader: rgba(14, 143, 126, 0.8);
+}
+:root[data-theme="dark"][data-style="aurora"], :root[data-theme="dark"][data-style="spotlight"], :root[data-theme="dark"][data-style="studio"] {
+    --badge-fill: #5EEAD4;
+    --badge-ink: #04201C;
+    --badge-ring: #F2F4F8;
+    --leader: rgba(94, 234, 212, 0.8);
+}
+
+[data-style]:not([data-style="classic"]) #stage::before { display: none; }
+
+/* Film grain over the backdrop only (the window and the panels sit above it). */
+[data-style]:not([data-style="classic"]) .grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: url("grain.svg") 0 0 / 256px 256px;
+    mix-blend-mode: soft-light;
+    opacity: var(--grain, 0.55);
+}
+
+/* The browser frame of the new styles. */
+[data-style]:not([data-style="classic"]) .window { border-radius: 12px; }
+[data-style]:not([data-style="classic"]) .window .browser-bar {
+    height: 40px;
+    gap: 14px;
+    padding: 0 16px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--bar-line);
+}
+[data-style]:not([data-style="classic"]) .window .browser-dots { gap: 8px; }
+[data-style]:not([data-style="classic"]) .window .browser-dots i {
+    width: 12px; height: 12px;
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.14);
+}
+[data-style]:not([data-style="classic"]) .window .browser-url {
+    flex-basis: 400px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--url);
+    box-shadow: inset 0 0 0 1px var(--bar-line);
+    color: var(--ink-3);
+    font-size: 12px;
+    letter-spacing: 0;
+}
+[data-style]:not([data-style="classic"]) .window .browser-url b { font-weight: 500; color: var(--ink-2); }
+/* A faded page view runs out through a mask, so the window fades into any backdrop (a gradient included). */
+[data-style]:not([data-style="classic"]) .masked-bottom { mask-image: linear-gradient(to bottom, #000 calc(100% - 170px), transparent calc(100% - 6px)); }
+[data-style]:not([data-style="classic"]) .masked-top { mask-image: linear-gradient(to top, #000 calc(100% - 120px), transparent calc(100% - 6px)); }
+[data-style]:not([data-style="classic"]) .masked-both { mask-image: linear-gradient(to bottom, transparent 6px, #000 120px, #000 calc(100% - 170px), transparent calc(100% - 6px)); }
+
+/* Badges: same size and outline as classic (the marker geometry), a raised look. */
+[data-style]:not([data-style="classic"]) .badge,
+.inset-badge {
+    background: var(--badge-fill);
+    color: var(--badge-ink);
+    font: 700 12px/1 "Inter", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+}
+[data-style]:not([data-style="classic"]) .badge::after { content: none; }
+
+/* Leader lines: from every badge to a dot at its element, across no text and no other ring (docs.js, markers.js rule 4). */
+.leader { position: absolute; height: 0; border-top: 1px solid var(--leader); pointer-events: none; }
+.leader::after {
+    content: "";
+    position: absolute;
+    top: -3.5px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--badge-fill);
+    box-shadow: 0 0 0 1.5px var(--badge-ring);
+}
+.leader.to-right::after { right: -3px; }
+.leader.to-left::after { left: -3px; }
+
+/* Zoomed close-ups of small controls (docs.js, "insets"): a strip under the window. */
+.insets-title {
+    position: absolute;
+    font: 600 11px/1 "Inter", system-ui, sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+.inset {
+    position: absolute;
+    border-radius: 12px;
+    background-repeat: no-repeat;
+    background-color: var(--surface);
+    box-shadow: var(--frame-shadow);
+}
+.inset-badge {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 22px; height: 22px;
+    margin: -11px 0 0 -11px;
+    border-radius: 999px;
+    box-shadow: 0 0 0 2px var(--badge-ring), 0 2px 4px rgba(6, 40, 36, 0.22), 0 6px 14px -4px rgba(11, 127, 112, 0.5);
+}
+
+/* ------------------------------------------------------------------ aurora (and spotlight) */
+
+:root[data-style="aurora"], :root[data-style="spotlight"] {
+    --backdrop:
+        radial-gradient(900px 620px at -6% -10%, rgba(14, 159, 140, 0.20), transparent 62%),
+        radial-gradient(820px 620px at 106% 112%, rgba(109, 79, 216, 0.15), transparent 60%),
+        radial-gradient(700px 420px at 70% -20%, rgba(56, 189, 248, 0.08), transparent 65%),
+        linear-gradient(180deg, #F5F8F9 0%, #EEF2F6 100%);
+    --grain: 0.55;
+    --bar: linear-gradient(#FBFCFD, #F4F6F9);
+    --bar-line: rgba(15, 20, 32, 0.08);
+    --url: #EEF1F5;
+    --frame-shadow:
+        0 0 0 1px rgba(15, 20, 32, 0.07),
+        0 1px 2px rgba(15, 20, 32, 0.06),
+        0 6px 14px -6px rgba(15, 20, 32, 0.10),
+        0 24px 48px -16px rgba(12, 52, 64, 0.20),
+        0 60px 90px -40px rgba(14, 143, 126, 0.22);
+    --ring-line: #0E8F7E;
+    --ring-glow: 0 0 0 4px rgba(14, 143, 126, 0.14), 0 0 22px 2px rgba(14, 143, 126, 0.20);
+    --veil: rgba(236, 241, 245, 0.30);
+    --badge-shadow: 0 0 0 2px var(--badge-ring), 0 2px 4px rgba(6, 40, 36, 0.22), 0 6px 14px -4px rgba(11, 127, 112, 0.55);
+    --badge-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%);
+}
+:root[data-theme="dark"][data-style="aurora"], :root[data-theme="dark"][data-style="spotlight"] {
+    --backdrop:
+        radial-gradient(900px 620px at -6% -10%, rgba(45, 212, 191, 0.16), transparent 62%),
+        radial-gradient(820px 620px at 106% 112%, rgba(139, 108, 246, 0.18), transparent 60%),
+        radial-gradient(700px 420px at 70% -20%, rgba(56, 189, 248, 0.06), transparent 65%),
+        linear-gradient(180deg, #0B0E14 0%, #07090D 100%);
+    --grain: 0.35;
+    --bar: linear-gradient(#161B24, #12161E);
+    --bar-line: rgba(255, 255, 255, 0.07);
+    --url: #0C0F15;
+    --frame-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.09),
+        0 1px 2px rgba(0, 0, 0, 0.5),
+        0 10px 24px -8px rgba(0, 0, 0, 0.6),
+        0 36px 72px -20px rgba(0, 0, 0, 0.75),
+        0 60px 100px -40px rgba(94, 234, 212, 0.12);
+    --ring-line: #5EEAD4;
+    --ring-glow: 0 0 0 4px rgba(94, 234, 212, 0.14), 0 0 24px 2px rgba(94, 234, 212, 0.22);
+    --veil: rgba(5, 7, 10, 0.40);
+    --badge-shadow: 0 0 0 2px var(--badge-ring), 0 2px 4px rgba(0, 0, 0, 0.5), 0 0 16px -2px rgba(94, 234, 212, 0.55);
+    --badge-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 60%);
+}
+:root[data-style="spotlight"] { --veil: rgba(15, 22, 34, 0.42); }
+:root[data-theme="dark"][data-style="spotlight"] { --veil: rgba(0, 0, 0, 0.62); }
+
+/* ------------------------------------------------------------------ studio */
+
+:root[data-style="studio"] {
+    --backdrop:
+        radial-gradient(rgba(15, 20, 32, 0.10) 1px, transparent 1.2px) 0 0 / 20px 20px,
+        linear-gradient(180deg, #F6F6F4 0%, #F1F1EE 100%);
+    --grain: 0.45;
+    --bar: #FAFAF9;
+    --bar-line: rgba(15, 20, 32, 0.09);
+    --url: #F1F1EF;
+    --frame-shadow: 0 0 0 1px rgba(15, 20, 32, 0.12), 0 1px 2px rgba(15, 20, 32, 0.06), 0 12px 32px -12px rgba(15, 20, 32, 0.18);
+    --ring-line: #0E8F7E;
+    --ring-glow: 0 0 0 3px rgba(14, 143, 126, 0.10);
+    --veil: rgba(246, 246, 244, 0.40);
+    --badge-shadow: 0 0 0 2px var(--badge-ring), 0 1px 3px rgba(15, 20, 32, 0.30);
+    --badge-gloss: none;
+}
+:root[data-theme="dark"][data-style="studio"] {
+    --backdrop:
+        radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.2px) 0 0 / 20px 20px,
+        linear-gradient(180deg, #0D0F13 0%, #0A0B0E 100%);
+    --grain: 0.30;
+    --bar: #13161C;
+    --bar-line: rgba(255, 255, 255, 0.08);
+    --url: #0D1015;
+    --frame-shadow: 0 0 0 1px rgba(255, 255, 255, 0.11), 0 1px 2px rgba(0, 0, 0, 0.6), 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+    --ring-line: #5EEAD4;
+    --ring-glow: 0 0 0 3px rgba(94, 234, 212, 0.10);
+    --veil: rgba(10, 11, 14, 0.42);
+    --badge-shadow: 0 0 0 2px var(--badge-ring), 0 1px 3px rgba(0, 0, 0, 0.6);
+    --badge-gloss: none;
+}
+
+/* ------------------------------------------------------------------ the parts, for every new style */
+
+[data-style]:not([data-style="classic"]) #stage { background: var(--backdrop); border-radius: 22px; }
+[data-style]:not([data-style="classic"]) .window,
+[data-style]:not([data-style="classic"]) .piece,
+[data-style]:not([data-style="classic"]) .piece.padded { box-shadow: var(--frame-shadow); }
+[data-style]:not([data-style="classic"]) .ring { box-shadow: 0 0 0 1.5px var(--ring-line), var(--ring-glow); }
+[data-style]:not([data-style="classic"]) .badge,
+[data-style]:not([data-style="classic"]) .inset-badge { background: var(--badge-gloss, none), var(--badge-fill); box-shadow: var(--badge-shadow); }
+[data-style]:not([data-style="classic"]) .window .browser-dots i:nth-child(1) { background: #FF5F57; }
+[data-style]:not([data-style="classic"]) .window .browser-dots i:nth-child(2) { background: #FEBC2E; }
+[data-style]:not([data-style="classic"]) .window .browser-dots i:nth-child(3) { background: #28C840; }
+:root[data-style="studio"] .window .browser-dots i:nth-child(n) { background: var(--dot); }

@@ -1,0 +1,168 @@
+---
+title: "API Access"
+description: "Personal read-only API keys for the HTTP API and remote MCP clients: creating, limiting to projects, expiry, the one-time secret, the key list and revoking."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**API Access** is where you create your personal **API keys**. A key lets a tool, a script or an MCP client on another machine use
+ContextIndex in your name: it searches and reads the projects you can read. Keys are **read-only**: they can never change a project,
+a setting or a user, and they never see server paths.
+
+Open it in the sidebar under **Developers → API Access** (address `/account/api-keys`). Every signed-in user has this page and sees
+their own keys; administrators can also see the keys of all users. The button <span class="ci-ui">Integrations & MCP</span> in the
+header opens the [setup instructions for agents](./integrations).
+
+<Screenshot
+  name="api-access/page"
+  alt="The API keys page: the form to create a key and the list of keys"
+  marks={[
+    {n: 1, region: 'create'},
+    {n: 2, region: 'list'},
+  ]}
+/>
+
+1. <span class="ci-ui">Create API key</span>: name, projects and expiry of a new key. See [Creating a key](#creating-a-key).
+2. <span class="ci-ui">API keys</span>: your keys with their state. See [The key list](#the-key-list).
+
+The page is titled <span class="ci-ui">API keys</span>: <span class="ci-ui">Personal read-only keys for the HTTP API and remote MCP
+clients.</span>
+
+## Creating a key {#creating-a-key}
+
+<span class="ci-ui">API keys are read-only. They authenticate tools, scripts and MCP clients (X-Api-Key or Authorization: Bearer).</span>
+
+<Screenshot
+  name="api-access/create"
+  alt="The form to create an API key: name, projects, expiry and the Create API key button"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'projects'},
+    {n: 3, region: 'expiry'},
+    {n: 4, region: 'create'},
+  ]}
+/>
+
+| # | Field | Values | Effect |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Name</span> | Required, 1–100 characters (placeholder <span class="ci-ui">e.g. Claude Code on my laptop</span>) | Only for you: it tells the keys apart in the list, in [My usage](./my-usage) and in the audit log. Choose the client and the machine. |
+| 2 | <span class="ci-ui">Projects</span> | A check box per project you can read | <span class="ci-ui">Empty = the same projects you can read (evaluated on every request).</span> With projects ticked, the key can only read those, even if you can read more. |
+| 3 | <span class="ci-ui">Expiry</span> | <span class="ci-ui">Expires in 30 days</span>, <span class="ci-ui">Expires in 90 days</span> (default), <span class="ci-ui">Expires in 180 days</span>, <span class="ci-ui">Expires in 365 days</span>, <span class="ci-ui">Never expires</span> | After the date the key stops working; it stays in the list as <span class="ci-ui">Expired</span>. |
+| 4 | <span class="ci-ui">Create API key</span> | | Enabled once a name is entered. Creates the key and shows its secret. |
+
+:::tip[Limit keys to what they need]
+
+A key without projects follows your permissions: when an administrator gives you access to a new project, the key can read it too.
+For a CI job or a shared tool, tick only the projects it needs and choose an expiry.
+
+:::
+
+### The secret, shown once {#the-secret}
+
+<Screenshot
+  name="api-access/secret"
+  alt="The API key created dialog: the warning, the secret, Copy key and I have stored the key"
+  marks={[
+    {n: 1, region: 'warning'},
+    {n: 2, region: 'secret'},
+    {n: 3, region: 'copy'},
+    {n: 4, region: 'stored'},
+  ]}
+/>
+
+After <span class="ci-ui">Create API key</span>, the dialog <span class="ci-ui">API key created</span> opens:
+
+1. <span class="ci-ui">Copy the key now. It is shown only once and cannot be recovered.</span>
+2. The secret: `cix_` followed by 43 random characters. Below it: <span class="ci-ui">Send it as header X-Api-Key or Authorization:
+   Bearer &lt;key&gt;. Store it in a secret store or environment variable.</span>
+3. <span class="ci-ui">Copy key</span> copies it to the clipboard.
+4. <span class="ci-ui">I have stored the key</span> closes the dialog. Escape does not close it, so the secret is not lost by accident.
+
+ContextIndex stores only a SHA-256 hash of the secret and its first 12 characters (the **prefix**, for example `cix_Ab3dE6gH`). Nobody,
+not even an administrator, can display the secret again. A lost secret cannot be recovered: revoke the key and create a new one.
+
+## The key list {#the-key-list}
+
+<Screenshot
+  name="api-access/list"
+  alt="The list of API keys with the switches, prefix, projects, status and the Revoke button"
+  marks={[
+    {n: 1, region: 'toggles'},
+    {n: 2, region: 'prefix'},
+    {n: 3, region: 'projects'},
+    {n: 4, region: 'status'},
+    {n: 5, region: 'revoke'},
+  ]}
+/>
+
+1. The switches: <span class="ci-ui">Show all users' keys</span> (administrators only; adds the <span class="ci-ui">Owner</span>
+   column with the user name) and <span class="ci-ui">Show revoked</span> (revoked keys are hidden by default).
+2. <span class="ci-ui">Prefix</span>: the first 12 characters of the secret. Compare it with the beginning of the key in a client to
+   know which key it uses.
+3. <span class="ci-ui">Projects</span>: the projects the key is limited to, or <span class="ci-ui">All projects you can access</span>.
+4. <span class="ci-ui">Status</span>: <span class="ci-ui">Active</span>, <span class="ci-ui">Expired</span> or
+   <span class="ci-ui">Revoked</span> (the revocation date as a tooltip).
+5. <span class="ci-ui">Revoke</span>: shown for keys that are not revoked.
+
+The other columns: <span class="ci-ui">Name</span>, <span class="ci-ui">Created</span>, <span class="ci-ui">Last used</span> (a
+relative time, or <span class="ci-ui">Never used</span>; it is updated at most every five minutes) and
+<span class="ci-ui">Expires</span> (a date, or <span class="ci-ui">Never</span>). *Name*, *Created*, *Last used* and *Expires* can be
+sorted. Without keys: <span class="ci-ui">No API keys yet.</span>
+
+### Revoking a key {#revoking-a-key}
+
+<span class="ci-ui">Revoke</span> asks <span class="ci-ui">Revoke the API key "…" (…)? Clients using it lose access immediately.</span>
+and confirms with <span class="ci-ui">API key "…" revoked.</span> The next request with the key is refused. A revoked key cannot be
+activated again; it stays visible with <span class="ci-ui">Show revoked</span>. You can revoke your own keys; administrators can revoke
+every key (with <span class="ci-ui">Show all users' keys</span>). Creating and revoking keys is recorded in the
+[audit log](../administration/security-and-audit) (`apikey.created`, `apikey.revoked`).
+
+## Using a key {#using-a-key}
+
+Send the key with every request, in one of two headers:
+
+```http
+X-Api-Key: cix_…
+Authorization: Bearer cix_…
+```
+
+| Where | How |
+|---|---|
+| Remote MCP clients | The configurations on [Integrations & MCP](./integrations#remote-http) already contain the header. |
+| HTTP API | `curl -H "X-Api-Key: $CONTEXTINDEX_API_KEY" "<base URL>/api/v1/search?q=…"`, see [HTTP API](../http-api). |
+| The interactive [API docs](./api-docs) | Choose **Bearer** in the authentication panel and paste the key. |
+
+A key acts with **your current permissions**: when your role changes, when you lose access to a project, or when your account is
+disabled, the key changes with it. When a user is deleted, all their keys are revoked. Requests per key are rate-limited (`ContextIndex:RateLimiting:ApiRequestsPerMinute`, see the
+[configuration reference](../administration/configuration-reference)).
+
+## Messages and solutions {#messages-and-solutions}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">A name of 1-100 characters is required.</span> | The name is empty or too long. | Enter a shorter name. |
+| <span class="ci-msg">Expiry must be between 1 and 3650 days.</span> | Only through the API: an expiry outside the range. | Choose 1–3650 days, or none. |
+| <span class="ci-msg">Unknown project(s): …</span> | A project was deleted while the form was open, or a wrong id was sent through the API. | Reload the page and choose again. |
+| <span class="ci-msg">You can only scope keys to projects you can read.</span> | A project you cannot read was chosen (through the API). | Choose only projects you can read. |
+| <span class="ci-msg">API keys can only be created by signed-in users.</span> | A key was used to create another key. | Create keys in the browser, signed in. |
+| <span class="ci-msg">Only administrators can create keys for other users.</span> | A key for another user was requested through the API. | Ask an administrator. |
+| <span class="ci-msg">You cannot revoke this key.</span> | Another user's key, without administrator rights. | Ask the owner or an administrator. |
+| <span class="ci-msg">API key not found.</span> | No key has this id (a wrong id sent through the API). | Reload the page. |
+| A client gets `401` (*Invalid, expired or revoked API key.*) | Wrong, incomplete, revoked or expired key. | Copy the whole key again, or create a new one. |
+| A client gets `401` (*The API key owner is disabled.*) | The owner's account was disabled. | An administrator enables the account, or the client uses another user's key. |
+| A client gets `403` | The endpoint needs a browser session (keys are read-only), or the key may not read the project. | Use the browser for management; create a key with the project. |
+
+## Use cases {#use-cases}
+
+- **Claude Code on your laptop against the team server.** Name *Claude Code on my laptop*, no projects, 90 days. Paste the key into
+  the command on [Integrations & MCP](./integrations#remote-http).
+- **A nightly CI job.** Name *CI pipeline (read-only)*, tick the two projects it searches, 365 days. Store the key as a CI secret.
+- **A key leaked.** Revoke it at once (the client loses access with the next request) and create a new one.
+- **Find a key no one uses.** Sort by *Last used*: keys with *Never used* or an old date can be revoked.
+
+## Related pages {#related-pages}
+
+- [Integrations & MCP](./integrations): copy-ready client configurations.
+- [API docs](./api-docs) and [HTTP API → Authentication](../http-api/authentication).
+- [OAuth clients](../administration/oauth-clients): sign-in without keys for MCP clients that support OAuth.
+- [My usage](./my-usage): what your keys were used for.

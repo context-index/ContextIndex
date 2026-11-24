@@ -1,0 +1,186 @@
+---
+title: Knowledge Explorer
+description: Find entities (classes, functions, tables, features, endpoints and more), open an entity with its relationships, definitions, trace, impact and diagram, the table view of a database table, the documentation hierarchy, and what certainty means.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+While indexing, ContextIndex extracts **entities** from code and documentation (applications, features, services, modules, endpoints,
+classes, interfaces, methods, functions, tables, columns, keys, triggers, documentation sections and more) and the **relationships**
+between them: *calls*, *imports*, *inherits*, *reads*, *writes*, *describes*, *mentions* and others. The **Knowledge Explorer** lets you
+find them and follow their relationships, each backed by the file and line where it was found.
+
+Open <span class="ci-ui">Knowledge Explorer</span> in the sidebar (address `/explore`).
+
+<Screenshot
+  name="explorer/page"
+  alt="The Knowledge Explorer: classes named Owner in Spring PetClinic, the shortcuts on the right and the results"
+  marks={[
+    {n: 1, region: 'find'},
+    {n: 2, region: 'impact'},
+    {n: 3, region: 'hierarchy'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'results'},
+  ]}
+/>
+
+1. <span class="ci-ui">Find entities</span>:
+   - <span class="ci-ui">Name or key</span> (<span class="ci-ui">Orders, OrderService, dbo.Orders</span>): a part of the name, or a full
+     key such as `table:owners`. Leave it empty to list entities by kind or project.
+   - <span class="ci-ui">Exact name</span>: only entities with exactly this name.
+   - <span class="ci-ui">Approved knowledge only</span> and <span class="ci-ui">Exclude uncommitted changes</span>, as in
+     [Search](./search#filters).
+   - <span class="ci-ui">Entity kinds</span> (<span class="ci-ui">Empty = all kinds</span>): `application`, `feature`, `service`,
+     `module`, `endpoint`, `class`, `interface`, `record`, `struct`, `enum`, `widget`, `method`, `function`, `table`, `view`, `column`,
+     `trigger`, `procedure` and more. A pressed chip is active.
+   - <span class="ci-ui">Projects</span> (<span class="ci-ui">Empty = all projects you can read</span>), shown with more than one project.
+2. <span class="ci-ui">Impact Analysis</span>: <span class="ci-ui">What breaks if a table, class or feature changes? Confirmed and possible
+   impact are kept separate.</span> with <span class="ci-ui">Open impact analysis</span>.
+3. <span class="ci-ui">Documentation hierarchy</span>: <span class="ci-ui">Chapters derived from heading numbering (e.g. 1.2.3) with missing or
+   ambiguous parents.</span> Choose the project and <span class="ci-ui">Open</span>. See [below](#documentation-hierarchy).
+4. <span class="ci-ui">Table details</span>: <span class="ci-ui">Columns, keys, indexes, triggers, usages and documentation of a database table
+   or view.</span> Enter the <span class="ci-ui">Table name</span> (`dbo.Orders`) and <span class="ci-ui">Open</span>. See [the table
+   view](#the-table-view).
+5. <span class="ci-ui">Results</span>, 25 per page (<span class="ci-ui">Page …</span> with ‹ ›):
+
+   | Column | Shows |
+   |---|---|
+   | <span class="ci-ui">Name</span> | The entity (a link to its page), <span class="ci-ui">uncommitted</span> when it exists only in uncommitted files, a table button for tables and views, and the qualified name below |
+   | <span class="ci-ui">Kind</span> | `class`, `table`, `method`, … |
+   | <span class="ci-ui">Projects</span> | Where it is defined |
+   | <span class="ci-ui">Certainty</span> | How it is known, see [Certainty](#certainty) |
+   | <span class="ci-ui">Definitions</span> | How many places define it (a partial class, a table created in two scripts) |
+   | <span class="ci-ui">Location</span> | The file and line of the first definition |
+
+   Without results: <span class="ci-ui">No entities found.</span>
+
+The search is part of the address (`/explore?q=Owner&kind=class&project=spring-petclinic`). <kbd>/</kbd> puts the cursor into the name
+field.
+
+## Certainty {#certainty}
+
+Every entity and relationship states how it is known. The badge is always written out, never shown by colour alone.
+
+| Certainty | Meaning |
+|---|---|
+| <span class="ci-ui">verified</span> (<span class="ci-ui">Verified in code</span>) | <span class="ci-ui">Proven by a parser or compiler from a source artifact.</span> |
+| <span class="ci-ui">documented</span> | <span class="ci-ui">Explicitly stated by documentation (tables, diagrams, documented DDL, links).</span> |
+| <span class="ci-ui">inferred</span> | <span class="ci-ui">Derived heuristically (name matches, text mentions). A potential relationship only.</span> |
+| <span class="ci-ui">unknown</span> | <span class="ci-ui">The target or nature of the relationship could not be determined.</span> |
+
+Inferred relationships are hidden by default where they could mislead; switch <span class="ci-ui">Include inferred</span> on to see them.
+
+## An entity {#an-entity}
+
+A click on an entity opens its page (`/explore/entity?key=…`).
+
+<Screenshot
+  name="explorer/entity"
+  alt="The entity Owner of Spring PetClinic: kind, certainty and key, the buttons, the evidence filters, the tabs and the relationships"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'actions'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'tabs'},
+    {n: 5, region: 'outgoing'},
+    {n: 6, region: 'incoming'},
+    {n: 7, region: 'definitions'},
+  ]}
+/>
+
+1. The name, the kind, the certainty, the qualified name or key and <span class="ci-ui">Projects: …</span>.
+2. <span class="ci-ui">Copy key</span>, <span class="ci-ui">Table view</span> (tables and views) and <span class="ci-ui">Impact
+   Analysis</span>.
+3. <span class="ci-ui">Evidence filters</span>: <span class="ci-ui">Include inferred</span>, <span class="ci-ui">Approved knowledge only</span>,
+   <span class="ci-ui">Exclude uncommitted changes</span>.
+4. The tabs <span class="ci-ui">Relationships</span> (with their number), <span class="ci-ui">Trace</span>, <span class="ci-ui">Impact</span>
+   and <span class="ci-ui">Diagram</span>.
+5. <span class="ci-ui">Outgoing</span>: <span class="ci-ui">Entities this one depends on or points to.</span>
+6. <span class="ci-ui">Incoming</span>: <span class="ci-ui">Entities that reference this one.</span> Each relationship has its <span
+   class="ci-ui">Relation</span>, the other entity (<span class="ci-ui">cross-project</span> when it is in another project), its <span
+   class="ci-ui">Certainty</span>, its <span class="ci-ui">Resolution</span> and the <span class="ci-ui">Evidence</span> (file and line).
+7. <span class="ci-ui">Definitions</span>: every place that defines the entity, with certainty, origin, location, the signature, the
+   description and its properties. <span class="ci-ui">Members</span> lists what it contains (the methods of a class, the columns of a
+   table) with their line.
+
+When many relationships exist: <span class="ci-ui">Only the first relationships are shown.</span>
+
+### Trace, Impact and Diagram {#trace-impact-diagram}
+
+| Tab | What it does |
+|---|---|
+| <span class="ci-ui">Trace</span> | Follows relationships from the entity: <span class="ci-ui">Direction</span> (<span class="ci-ui">Downstream (depends on)</span>, <span class="ci-ui">Upstream (used by)</span>, <span class="ci-ui">Both directions</span>), <span class="ci-ui">Depth</span>, <span class="ci-ui">Relation kinds</span>, <span class="ci-ui">Include unresolved</span>, then <span class="ci-ui">Trace</span>. The result lists the entities with their <span class="ci-ui">Distance</span>, the relationships, <span class="ci-ui">Cycles</span> and <span class="ci-ui">Unresolved references</span>. |
+| <span class="ci-ui">Impact</span> | <span class="ci-ui">Depth</span>, <span class="ci-ui">Include inferred</span> and <span class="ci-ui">Analyze impact</span>: the [impact report](./impact-analysis#the-report) right here; <span class="ci-ui">Open impact analysis</span> opens the full page. |
+| <span class="ci-ui">Diagram</span> | Direction and depth, then <span class="ci-ui">Render diagram</span>: an interactive <span class="ci-ui">Dependency graph</span> (<span class="ci-ui">Click a node to open the entity. Dashed lines are inferred or unresolved relationships.</span>) and its <span class="ci-ui">Mermaid source</span> to copy. The source is limited: <span class="ci-ui">The Mermaid source is limited to … nodes.</span> |
+
+The maximum depth is set by an administrator ([Settings](../administration/settings), graph limits). Each result says whether it is
+complete: <span class="ci-ui">Complete within the selected limits.</span>, or <span class="ci-ui">The result may be incomplete</span> with
+the reasons (<span class="ci-ui">The node or depth limit was reached.</span>, <span class="ci-ui">… references could not be resolved to
+indexed entities.</span>, <span class="ci-ui">… ambiguous references could not be assigned to a single entity.</span>, <span
+class="ci-ui">… inferred relationships were excluded.</span>, <span class="ci-ui">Cycles were detected; each cycle is shown once.</span>).
+
+### When the entity is not found {#not-found}
+
+| Message | Meaning |
+|---|---|
+| <span class="ci-msg">No entity was specified. Find one in the knowledge explorer.</span> | The address has no key. |
+| <span class="ci-msg">No entity with this key or name was found.</span> | Not indexed, or in a project you cannot read. <span class="ci-ui">Search similar entities</span> opens the explorer with the name. |
+| <span class="ci-ui">Several entities match this name.</span> · <span class="ci-ui">… entities match. Choose the one you mean:</span> | A name instead of a key matched several entities; choose one. |
+
+## The table view {#the-table-view}
+
+<Screenshot
+  name="explorer/table"
+  alt="The table owners of Spring PetClinic: columns with data types and keys, keys, usages and documentation"
+/>
+
+A database table or view (`/explore/table?name=owners`) from the SQL of a project, with:
+
+- <span class="ci-ui">Entity view</span> and <span class="ci-ui">Impact Analysis</span>, and the evidence filters;
+- <span class="ci-ui">Columns</span>: <span class="ci-ui">Name</span>, <span class="ci-ui">Data type</span>, <span class="ci-ui">Nullable</span>
+  (<span class="ci-ui">Yes</span> / <span class="ci-ui">No</span>), <span class="ci-ui">Keys</span> (PK <span class="ci-ui">Primary key</span>, FK
+  <span class="ci-ui">Foreign key</span>), <span class="ci-ui">Description</span> and <span class="ci-ui">Sources</span>;
+- <span class="ci-ui">Foreign keys</span> (with the <span class="ci-ui">Referenced table</span>), <span class="ci-ui">Referenced by</span>, <span
+  class="ci-ui">Indexes</span> and <span class="ci-ui">Triggers</span>;
+- <span class="ci-ui">Used by</span>: <span class="ci-ui">Code, SQL and procedures that read or write this table.</span>;
+- <span class="ci-ui">Documentation</span> that describes it, and its <span class="ci-ui">Definitions</span>.
+
+Without a match: <span class="ci-msg">No table or view with this name was found.</span> — <span class="ci-msg">The table may not be indexed
+yet, or it is defined in a project you cannot read.</span>; without columns: <span class="ci-ui">No columns are known for this table.</span>
+
+## Documentation hierarchy {#documentation-hierarchy}
+
+<Screenshot
+  name="explorer/hierarchy"
+  alt="The documentation hierarchy page with its parameters"
+/>
+
+Numbered documentation (`1`, `1.2`, `1.2.3` …) forms chapters, also across files (a flat export of a wiki, one file per chapter). The
+hierarchy page (`/explore/hierarchy?project=…`) rebuilds that tree:
+
+- <span class="ci-ui">Project</span>, <span class="ci-ui">Numbering prefix</span> (for example `1.2`: only that chapter), <span
+  class="ci-ui">Maximum depth</span> (1 to 20), <span class="ci-ui">Include unnumbered headings</span>, then <span class="ci-ui">Show
+  hierarchy</span>.
+- <span class="ci-ui">Sections</span> (<span class="ci-ui">… of … sections</span>) as a tree with <span class="ci-ui">Expand all</span> and
+  <span class="ci-ui">Collapse all</span>. <span class="ci-ui">The parent chapter was found in another document.</span> marks a parent in
+  another file.
+- <span class="ci-ui">Hierarchy issues</span>: <span class="ci-ui">missing parent</span> (`1.2.3` without `1.2`), <span
+  class="ci-ui">ambiguous parent</span> and <span class="ci-ui">duplicate numbering</span>, with the <span class="ci-ui">Candidates</span>;
+  or <span class="ci-ui">No hierarchy issues found.</span>
+
+Projects without numbered headings show <span class="ci-ui">No numbered sections found.</span>; when the tree is cut: <span
+class="ci-ui">Not all sections are shown. Increase the depth or filter by numbering.</span>
+
+## Use cases {#use-cases}
+
+- **What does this class touch?** Find `OrderService`, open it, read *Outgoing*; *Trace* downstream with depth 3 for the full chain.
+- **Who uses this table?** The table view's *Used by*, or *Impact* on the entity.
+- **Is this documented?** *Incoming* relations of kind *describes* or *mentions* come from documentation; the [quality
+  report](./projects#knowledge-quality) lists undocumented entities.
+- **A clean chapter structure.** The documentation hierarchy shows chapters whose parent is missing before you publish an export.
+
+## Related pages {#related}
+
+- [Impact Analysis](./impact-analysis)
+- [Architecture & graph explorer](./graph-explorer): the same knowledge as interactive graphs
+- [Search](./search)
