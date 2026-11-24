@@ -626,6 +626,14 @@ The list is generated from `AuditActions` (`CONTEXTINDEX_UPDATE_AUDIT_DOCS=1` wi
 | `embedding-profile.tested` | An embedding profile was tested against its provider. |
 | `embedding-profile.reembed-queued` | Re-embedding with a profile was queued for its projects. |
 
+**embedding-hardware**
+
+| Action | Records |
+|---|---|
+| `embedding-hardware.default-changed` | The default hardware of local embedding models was changed (automatic, CPU or a GPU: old → new). |
+| `embedding-hardware.profile-changed` | The hardware of one local embedding profile was changed (the default, automatic, CPU or a GPU: old → new). |
+| `embedding-hardware.fell-back` | A local embedding model could not use the GPU it was given (missing, too little memory, loading or the GPU failed) and runs elsewhere. |
+
 **chat**
 
 | Action | Records |

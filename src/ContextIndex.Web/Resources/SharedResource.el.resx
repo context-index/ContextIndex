@@ -4739,7 +4739,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Χρησιμοποιούνται μόνο για στατιστικούς σκοπούς και για τη βελτίωση του προϊόντος.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>Το ContextIndex μετρά τοπικά ανά ώρα και στέλνει τις μετρήσεις μία φορά την ημέρα ως μία αναφορά.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Τι αποστέλλεται</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>Ωριαίες μετρήσεις (αναζητήσεις ανά λειτουργία, αιτήματα HTTP API ανά περιοχή, κλήσεις εργαλείων MCP, εκτελέσεις ευρετηρίασης, τμήματα με ενσωμάτωση και τα tokens τους, απαντήσεις συνομιλίας και παραγόμενα tokens, φορτώσεις τοπικών μοντέλων ανά τοποθέτηση και κατηγορία μεγέθους μοντέλου), τα αναγνωριστικά καταλόγου των μοντέλων που χρησιμοποιούνται και κατηγορίες αυτής της εγκατάστασης: έκδοση, λειτουργικό σύστημα, πυρήνες επεξεργαστή, μνήμη, κατασκευαστής και κατηγορία GPU, τοπικά μοντέλα συνομιλίας ανά ρύθμιση τοποθέτησης, τύπος βάσης δεδομένων, αριθμός έργων και κατά προσέγγιση σύνολα ευρετηριασμένων αρχείων.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Ωριαίες μετρήσεις (αναζητήσεις ανά λειτουργία, αιτήματα HTTP API ανά περιοχή, κλήσεις εργαλείων MCP, εκτελέσεις ευρετηρίασης, τμήματα με ενσωμάτωση και τα tokens τους, απαντήσεις συνομιλίας και παραγόμενα tokens, φορτώσεις τοπικών μοντέλων ανά τοποθέτηση και κατηγορία μεγέθους μοντέλου), τα αναγνωριστικά καταλόγου των μοντέλων που χρησιμοποιούνται και κατηγορίες αυτής της εγκατάστασης: έκδοση, λειτουργικό σύστημα, πυρήνες επεξεργαστή, μνήμη, κατασκευαστής και κατηγορία GPU, τοπικά μοντέλα συνομιλίας ανά ρύθμιση τοποθέτησης, τοπικά μοντέλα ενσωματώσεων ανά επιλογή υλικού, κατηγορία συσκευής και αιτία εναλλακτικής λύσης, τύπος βάσης δεδομένων, αριθμός έργων και κατά προσέγγιση σύνολα ευρετηριασμένων αρχείων.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Τι δεν αποστέλλεται ποτέ</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Κανένα προσωπικό δεδομένο, κανένα περιεχόμενο αρχείων, κανένα όνομα έργου ή αρχείου, καμία διαδρομή, κανένα ερώτημα αναζήτησης ή προτροπή, κανένα όνομα χρήστη. Οι διευθύνσεις IP δεν αποθηκεύονται: ο παραλήπτης εξάγει από τη σύνδεση μόνο τη χώρα και την ήπειρο.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Οι αποθηκευμένες ώρες είναι αλυσιδωμένες με hash και κάθε αναφορά υπογράφεται, οπότε οι αλλαγές στα αποθηκευμένα στατιστικά εντοπίζονται. Ένας πελάτης του οποίου ο πηγαίος κώδικας είναι δημόσιος δεν μπορεί να γίνει πλήρως απαραβίαστος· η πραγματική προστασία είναι οι έλεγχοι του παραλήπτη.</value></data>
@@ -5494,4 +5494,70 @@
   <data name="MailLinkButton" xml:space="preserve"><value>Σύνδεση</value></data>
   <data name="MailLinkNote" xml:space="preserve"><value>Ο σύνδεσμος λειτουργεί μόνο στο πρόγραμμα περιήγησης όπου ζητήθηκε. Αν δεν τον ζητήσατε, αγνοήστε αυτό το email.</value></data>
   <data name="MailLinkReason" xml:space="preserve"><value>Λαμβάνετε αυτό το email επειδή ζητήθηκε σύνδεσμος σύνδεσης για τον λογαριασμό σας. Τα email ασφαλείας δεν μπορούν να απενεργοποιηθούν.</value></data>
+  <data name="EmbeddingTabHardware" xml:space="preserve"><value>Υλικό</value></data>
+  <data name="EmbHwHint" xml:space="preserve"><value>Τα τοπικά (ONNX) μοντέλα ενσωματώσεων εκτελούνται σε αυτό το μηχάνημα, στη CPU ή σε μια GPU. Επιλέξτε μια προεπιλογή για όλα τα μοντέλα και, όπου χρειάζεται, δικό του υλικό για ένα προφίλ. Οι επιλογές που δεν μπορούν να λειτουργήσουν εδώ είναι απενεργοποιημένες με την αιτία. Οι αλλαγές ισχύουν χωρίς επανεκκίνηση: ένα φορτωμένο μοντέλο φορτώνεται ξανά στο νέο υλικό στην επόμενη χρήση του και μια ευρετηρίαση σε εξέλιξη συνεχίζει εκεί.</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Οι ενσωματώσεις σε GPU χρησιμοποιούν DirectML, που υπάρχει μόνο στα Windows. Σε αυτό το λειτουργικό σύστημα τα τοπικά μοντέλα ενσωματώσεων εκτελούνται στη CPU.</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Αυτή η έκδοση υπολογίζει ενσωματώσεις μόνο στη CPU: το ONNX Runtime της δεν περιέχει DirectML. Οι εκδόσεις για Windows με DirectML μπορούν να χρησιμοποιήσουν τη GPU (docs/CONFIGURATION.md, επιτάχυνση GPU).</value></data>
+  <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>Η εγκατάσταση επιτρέπει μόνο τη CPU για ενσωματώσεις (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
+  <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>Δεν βρέθηκε GPU που να μπορεί να χρησιμοποιήσει το DirectML, γι' αυτό τα τοπικά μοντέλα ενσωματώσεων εκτελούνται στη CPU.</value></data>
+  <data name="EmbHwGpus" xml:space="preserve"><value>Εντοπισμένες GPU</value></data>
+  <data name="EmbHwGpusHint" xml:space="preserve"><value>Το DirectML αριθμεί τις GPU με τη σειρά προσαρμογέων των Windows, που μπορεί να διαφέρει από τη σειρά του χρόνου εκτέλεσης της συνομιλίας (Vulkan)· εμφανίζονται και οι δύο.</value></data>
+  <data name="EmbHwGpuAdapter" xml:space="preserve"><value>προσαρμογέας DirectML {0}</value></data>
+  <data name="EmbHwGpuVulkan" xml:space="preserve"><value>συσκευή συνομιλίας {0} (Vulkan)</value></data>
+  <data name="EmbHwGpuNoVulkan" xml:space="preserve"><value>δεν βρέθηκε από τον χρόνο εκτέλεσης της συνομιλίας (Vulkan)</value></data>
+  <data name="EmbHwGpuMemoryShared" xml:space="preserve"><value>{0} + {1} κοινόχρηστα</value></data>
+  <data name="EmbHwNoGpus" xml:space="preserve"><value>Δεν εντοπίστηκε GPU.</value></data>
+  <data name="EmbHwDetectAgain" xml:space="preserve"><value>Εντοπισμός ξανά</value></data>
+  <data name="EmbHwDefault" xml:space="preserve"><value>Προεπιλογή για όλα τα μοντέλα</value></data>
+  <data name="EmbHwDefaultHint" xml:space="preserve"><value>Το Αυτόματο χρησιμοποιεί μια αυτόνομη GPU για μοντέλα φτιαγμένα για αυτήν (το μοντέλο fp16) και τη CPU για τα υπόλοιπα. Με μια GPU ως προεπιλογή, τα μοντέλα που δεν μπορούν να τη χρησιμοποιήσουν εκτελούνται στη CPU.</value></data>
+  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>τώρα {0}</value></data>
+  <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>τώρα η CPU</value></data>
+  <data name="EmbHwOptionAuto" xml:space="preserve"><value>Αυτόματο</value></data>
+  <data name="EmbHwOptionAutoGives" xml:space="preserve"><value>Αυτόματο ({0})</value></data>
+  <data name="EmbHwOptionGpu" xml:space="preserve"><value>GPU {0}: {1}</value></data>
+  <data name="EmbHwOptionInherit" xml:space="preserve"><value>Προεπιλογή: {0}</value></data>
+  <data name="EmbHwOptionMissing" xml:space="preserve"><value>{0} (δεν εντοπίστηκε)</value></data>
+  <data name="EmbHwOnGpu" xml:space="preserve"><value>GPU {0}: {1}</value></data>
+  <data name="EmbHwOnCpu" xml:space="preserve"><value>CPU ({0, plural, one {# νήμα} other {# νήματα}})</value></data>
+  <data name="EmbHwProfiles" xml:space="preserve"><value>Προφίλ ενσωματώσεων</value></data>
+  <data name="EmbHwProfilesHint" xml:space="preserve"><value>Κάθε προφίλ ακολουθεί την προεπιλογή, εκτός αν έχει δικό του υλικό. Προγραμματισμένο: πού θα εκτελεστεί το μοντέλο του. Εκτελείται τώρα: πού εκτελείται το φορτωμένο μοντέλο.</value></data>
+  <data name="EmbHwColProfile" xml:space="preserve"><value>Προφίλ</value></data>
+  <data name="EmbHwColHardware" xml:space="preserve"><value>Υλικό</value></data>
+  <data name="EmbHwColPlanned" xml:space="preserve"><value>Προγραμματισμένο</value></data>
+  <data name="EmbHwColRunning" xml:space="preserve"><value>Εκτελείται τώρα</value></data>
+  <data name="EmbHwFor" xml:space="preserve"><value>Υλικό του {0}</value></data>
+  <data name="EmbHwNotLoaded" xml:space="preserve"><value>Δεν έχει φορτωθεί</value></data>
+  <data name="EmbHwServer" xml:space="preserve"><value>Εκτελείται στον διακομιστή του ({0})· το υλικό του επιλέγεται εκεί.</value></data>
+  <data name="EmbHwLoadNow" xml:space="preserve"><value>Φόρτωση τώρα</value></data>
+  <data name="EmbHwLoadNowNamed" xml:space="preserve"><value>Φόρτωση του {0} τώρα</value></data>
+  <data name="EmbHwSourceProfile" xml:space="preserve"><value>δική του επιλογή</value></data>
+  <data name="EmbHwDetail" xml:space="preserve"><value>Λεπτομέρεια: {0}</value></data>
+  <data name="EmbHwAppliesReload" xml:space="preserve"><value>Αποθηκεύτηκε. Το φορτωμένο μοντέλο μετακινείται στην επόμενη χρήση του· μια ευρετηρίαση σε εξέλιξη συνεχίζει στο νέο υλικό.</value></data>
+  <data name="EmbHwAppliesNextUse" xml:space="preserve"><value>Αποθηκεύτηκε. Ισχύει την επόμενη φορά που θα φορτωθεί το μοντέλο.</value></data>
+  <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>Επιλέχθηκε η CPU.</value></data>
+  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Αυτό το μοντέλο είναι ταχύτερο στη CPU· η αυτόματη λειτουργία χρησιμοποιεί GPU μόνο για μοντέλα φτιαγμένα για αυτήν.</value></data>
+  <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>Η διαμόρφωση επιτρέπει μόνο τη CPU.</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Απαιτεί Windows (DirectML).</value></data>
+  <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Μη διαθέσιμο σε αυτή την έκδοση (χωρίς DirectML).</value></data>
+  <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>Δεν βρέθηκε GPU.</value></data>
+  <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>Η επιλεγμένη GPU δεν βρέθηκε.</value></data>
+  <data name="EmbHwReasonLoadFailed" xml:space="preserve"><value>Η φόρτωση στη GPU απέτυχε.</value></data>
+  <data name="EmbHwReasonDeviceLost" xml:space="preserve"><value>Η GPU απέτυχε κατά τον υπολογισμό ενσωματώσεων· χρησιμοποιείται η CPU μέχρι να αλλάξει το υλικό.</value></data>
+  <data name="EmbHwReasonGpuMemory" xml:space="preserve"><value>Ανεπαρκής μνήμη GPU για αυτό το μοντέλο.</value></data>
+  <data name="EmbHwReasonAutoNoDiscrete" xml:space="preserve"><value>Η αυτόματη λειτουργία χρησιμοποιεί μόνο αυτόνομες GPU· επιλέξτε μόνοι σας μια ενσωματωμένη GPU.</value></data>
+  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>Ενσωματωμένη GPU: μοιράζεται τη μνήμη του συστήματος και συνήθως είναι πιο αργή από τη CPU.</value></data>
+  <data name="EmbHwWarningCpuModel" xml:space="preserve"><value>Αυτό το μοντέλο είναι φτιαγμένο για τη CPU (int8): μια γρήγορη αυτόνομη GPU μπορεί παρ' όλα αυτά να είναι ταχύτερη, μια μικρή είναι πιο αργή.</value></data>
+  <data name="EmbHwWarningUntestedModel" xml:space="preserve"><value>Αυτό το μοντέλο δεν έχει δοκιμαστεί σε GPU.</value></data>
+  <data name="EmbHwCompatTitle" xml:space="preserve"><value>Σε αυτό το μηχάνημα</value></data>
+  <data name="EmbHwCompatCpu" xml:space="preserve"><value>CPU: περίπου {0} μνήμης</value></data>
+  <data name="EmbHwCompatGpu" xml:space="preserve"><value>{0}: περίπου {1} από {2}</value></data>
+  <data name="EmbHwCompatGpuNo" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="EmbHwCompatNoGpu" xml:space="preserve"><value>GPU: {0}</value></data>
+  <data name="EmbHwCompatWithDefault" xml:space="preserve"><value>Με την τρέχουσα προεπιλογή εκτελείται σε {0}.</value></data>
+  <data name="Svc_EmbeddingHardwareAdminOnly" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να αλλάξουν το υλικό των μοντέλων ενσωματώσεων.</value></data>
+  <data name="Svc_EmbeddingDeviceInvalid" xml:space="preserve"><value>Επιλέξτε "auto", "cpu" ή "gpu:&lt;id&gt;" μιας εντοπισμένης GPU.</value></data>
+  <data name="Svc_EmbeddingDeviceNotLocal" xml:space="preserve"><value>Μόνο τα τοπικά (ONNX) μοντέλα ενσωματώσεων εκτελούνται στο υλικό αυτού του μηχανήματος· τα μοντέλα ενός διακομιστή χρησιμοποιούν το υλικό που επιλέγεται σε εκείνον.</value></data>
+  <data name="Svc_EmbeddingDeviceNotDetected" xml:space="preserve"><value>Η GPU '{0}' δεν εντοπίστηκε σε αυτό το μηχάνημα.</value></data>
+  <data name="Svc_EmbeddingGpuUnavailable" xml:space="preserve"><value>Οι ενσωματώσεις σε GPU δεν είναι διαθέσιμες: {0}.</value></data>
+  <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>μη χρησιμοποιήσιμη: η επιτάχυνση GPU είναι απενεργοποιημένη</value></data>
 </root>

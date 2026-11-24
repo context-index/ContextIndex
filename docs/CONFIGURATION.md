@@ -39,8 +39,8 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `Plugins:ApprovedSha256` | `[]` | SHA-256 hashes of plugin assemblies and dependency files approved by configuration (read-only in the UI). Administrators can also approve plugins under *Administration → Plugins* (stored in the database). |
 | `Chat:*` | chat off until enabled in the UI | Optional AI chat with local models ([CHAT.md](CHAT.md)): `Allowed` (`true`; `false` disables the chat and model administration entirely), `ModelsDirectory` (`<data>/chat-models`), `DownloadBaseUrl` (mirror for catalog chat models; HTTPS, plain HTTP only on loopback), `AllowedDownloadHosts` (default `huggingface.co`, `*.huggingface.co`, `*.hf.co`), `MaxDownloadBytes` (40 GB), `AdditionalCatalog` (operator catalog entries with pinned revision and SHA-256), `WebSearchAllowed` (`true`; `false` removes web search entirely - administrators cannot enable it). Models (default, activated, per project), answer-mode defaults, per-conversation limits, memory, web search (SearXNG URL, results, pages, limits), generation, CPU/GPU, queue, timeout, retention and endpoint settings are runtime settings in the UI (GPU acceleration Auto/Off, GPU, GPU layers: no configuration keys; the standard `GGML_VK_VISIBLE_DEVICES` environment variable hides Vulkan devices, the build property `-p:ContextIndexLlamaVulkan=false` builds without the Vulkan backend, see [CHAT.md](CHAT.md#gpu-acceleration)). |
 | `Models:DownloadBaseUrl` | upstream (Hugging Face) | Mirror for catalog model downloads with the Hugging Face path layout (`{base}/{org}/{repo}/resolve/{revision}/{file}`), e.g. an internal artifact proxy. Files are still verified by SHA-256. |
-| `Embeddings:Acceleration` | `Auto` | Hardware of the built-in ONNX provider: `Auto` (GPU via DirectML for the fp16 catalog model when the build includes DirectML and a GPU is usable, else CPU; the int8 default model always runs on the CPU), `Cpu`, `DirectML` (GPU for every model). Always falls back to the CPU; see [Embeddings](#embeddings). |
-| `Embeddings:DeviceId` | `0` | DirectML adapter index (DXGI order; on laptops with two GPUs check which index is the discrete GPU). |
+| `Embeddings:Acceleration` | `Auto` | The deployment's default and limit for the built-in ONNX provider; administrators choose the hardware per model under *Administration → Embedding models → Hardware* (stored in the database). `Auto`: *Automatic* uses a discrete GPU (DirectML) for models made for it (the fp16 catalog model) and the CPU for the others. `Cpu`: only the CPU, whatever is chosen in the UI (GPU options are disabled there). `DirectML`: *Automatic* uses the GPU for every model. Always falls back to the CPU; see [GPU acceleration](#gpu-acceleration-windows-optional). |
+| `Embeddings:DeviceId` | empty | DirectML adapter index (DXGI order, `0` = the adapter of the main display) that *Automatic* uses; empty: the discrete GPU with the most video memory. A GPU chosen in the UI wins. |
 | `Search:WarmUp` | `Auto` | What the web host prepares in the background after it started, so that the first search is not slow: `Auto` (a keyword search over the enabled projects - databases, full-text indexes, queries, compiled code - and the local ONNX embedding models the projects use with their vectors, the models only on machines with at least 4 GB of memory and enough free memory for them; models of embedding servers are never called), `Keyword` (no models or vectors; for machines with little memory), `Off`. Startup and requests never wait for it; it stops after 3 minutes. |
 | `RemoteMcp:Enabled` | `true` | Expose authenticated Streamable HTTP MCP at `/mcp`. |
 | `RemoteMcp:RequestsPerMinute` | `240` | Per-user/key rate limit for API and MCP (default for `RateLimiting:ApiRequestsPerMinute`). |
@@ -342,20 +342,37 @@ indexing runs for the projects that use a freshly downloaded model and still hav
 
 ### GPU acceleration (Windows, optional)
 
-The int8 default model is fastest on the CPU and runs there on every platform (Linux x64/ARM64, macOS ARM64, Windows). For a
-GPU on Windows:
+The int8 default model runs on the CPU on every platform (Linux x64/ARM64, macOS ARM64, Windows). GPU embeddings use the DirectML
+execution provider of ONNX Runtime, which exists only on Windows and only in builds made with it:
 
 1. Build or publish with `-p:ContextIndexDirectML=true` (e.g. `dotnet publish src/ContextIndex.Web -c Release -r win-x64
    -p:ContextIndexDirectML=true`). This replaces the CPU build of ONNX Runtime with its DirectML build (1.24.4, the last
    DirectML release) and uses the `DirectML.dll` that ships with Windows 10/11; the DirectML redistributable is not bundled.
-   Default builds are unchanged.
+   Default builds and the released archives are unchanged (CPU only; see [RELEASING.md](RELEASING.md#gpu-embeddings-in-the-windows-archive)).
 2. Download the catalog model **multilingual-e5-small (fp16)** (`contextindex models download multilingual-e5-small-fp16`) and
    select it in the embedding profile. It is a different vector space (own model key), so switching re-embeds all chunks once.
-3. Keep `Embeddings:Acceleration` at `Auto` (or `DirectML`), and set `Embeddings:DeviceId` if the GPU is not adapter 0.
+3. Choose the hardware under **Administration → Embedding models → Hardware**: a default for all local models (*Automatic*, *CPU*
+   or one GPU) and, per embedding profile, *Default* or its own choice. *Automatic* uses a discrete GPU for the fp16 model and the
+   CPU for the int8 models; it never uses an integrated GPU (measured several times slower than the CPU, and large batches can hit
+   Windows' GPU timeout), which can be chosen explicitly. Options that cannot work on the machine are disabled with the reason
+   (no DirectML in this build, not Windows, `Embeddings:Acceleration = Cpu`, too little GPU memory for the model); options that
+   work but are usually slower carry a warning. The same is available as `GET /api/v1/admin/embedding-hardware`,
+   `PUT .../default` and `PUT .../profiles/{id}`; every change is audited (`embedding-hardware.default-changed`,
+   `embedding-hardware.profile-changed`).
 
-The provider logs the hardware it uses ("Embedding model … runs on DirectML (GPU 0)") and shows it in the model's availability
-message. If DirectML is missing from the build, no adapter is usable, or the first inference fails, it uses the CPU and logs
-why. The fp16 model gives the same vectors on the GPU and on the CPU (minimum cosine 0.99999), so a fallback never mixes vector
+**GPU numbering.** DirectML numbers GPUs in Windows' adapter order (DXGI), which can differ from the Vulkan order of the chat
+runtime (on a laptop with an NVIDIA GPU and an AMD iGPU, DXGI may list the NVIDIA GPU first while Vulkan lists the iGPU first).
+ContextIndex matches the two lists by the adapter LUID, shows both numbers on the Hardware tab and stores a choice by the GPU's
+stable id (the same id as a chat model's device pin), never by its position.
+
+**Changes apply without a restart.** A loaded model whose placement changes is loaded again on the new hardware at its next
+embedding call; calls that are running finish on the old sessions, so a running indexing run continues on the new hardware.
+The tab shows where each model will run (and why not on a GPU) and where the loaded model runs now; *Load now* loads it.
+
+The provider logs the hardware it uses ("Embedding model … runs on DirectML (GPU 0: NVIDIA …)") and shows it in the model's
+availability message. If DirectML is missing from the build, no adapter is usable, the model does not fit the GPU memory, or
+loading or the first inference fails, it uses the CPU and logs why; a GPU that fails during embedding (driver reset, device
+removed) is not used again until the hardware choice changes (audited as `embedding-hardware.fell-back`). The fp16 model gives the same vectors on the GPU and on the CPU (minimum cosine 0.99999), so a fallback never mixes vector
 spaces; on the CPU it is slower than the int8 model. Measured quality (retrieval-quality gate, 111 queries): fp16 semantic
 Recall@10 96.4 % / MRR@10 0.675, hybrid 96.4 % / 0.691; int8 semantic 91.9 % / 0.680, hybrid 95.5 % / 0.687.
 
