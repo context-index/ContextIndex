@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text;
+using System.Text.RegularExpressions;
 using ContextIndex.Infrastructure.Logging;
 using ContextIndex.Modules.Monitoring.Notifications;
 using ContextIndex.Modules.Monitoring.Observability;
@@ -127,6 +128,46 @@ public sealed class LogStoreTests
         Assert.Equal(seen.Count, seen.Distinct().Count());
         Assert.Equal("Next day entry", seen[0]);
         Assert.StartsWith("Entry 0 ", seen[^1]);
+    }
+
+    [Fact]
+    public async Task A_flush_covers_every_entry_logged_before_it_while_other_threads_keep_logging()
+    {
+        await using var h = new LogStoreHarness();
+        var noise = h.Factory.CreateLogger("ContextIndex.Tests.Noise");
+        var logger = h.Factory.CreateLogger("ContextIndex.Tests.Flush");
+        using var stop = new CancellationTokenSource();
+        var flood = Task.Run(() =>
+        {
+            for (var n = 0; !stop.IsCancellationRequested; n++)
+            {
+                noise.LogInformation("Noise {Index}", n);
+                if (n % 50 == 0) Thread.Sleep(1);
+            }
+        });
+        try
+        {
+            for (var i = 0; i < 5; i++)
+            {
+                logger.LogInformation("Flush marker {Index}", i);
+                await h.Store.FlushAsync();
+                Assert.Single(h.Reader.Query(new LogQuery { Text = "Flush marker " + i }, null, 10).Entries);
+            }
+        }
+        finally
+        {
+            await stop.CancelAsync();
+            await flood;
+        }
+    }
+
+    [Fact]
+    public void A_redaction_that_times_out_runs_again_and_then_replaces_the_text()
+    {
+        var calls = 0;
+        Assert.Equal("checked", LogRedactor.Guarded("secret", _ => ++calls == 1 ? throw new RegexMatchTimeoutException() : "checked"));
+        Assert.Equal(2, calls);
+        Assert.Equal(LogRedactor.Unchecked, LogRedactor.Guarded("secret", _ => throw new RegexMatchTimeoutException()));
     }
 
     [Fact]

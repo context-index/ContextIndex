@@ -65,9 +65,10 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
     private const int QueueCapacity = 50_000;
     private static readonly string ZeroHash = new('0', 64);
 
+    // Full: TryWrite refuses the entry (counted as dropped) instead of blocking the caller; a flush marker waits for room.
     private readonly Channel<PendingEntry> queue = Channel.CreateBounded<PendingEntry>(new BoundedChannelOptions(QueueCapacity)
     {
-        FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true, SingleWriter = false,
+        FullMode = BoundedChannelFullMode.Wait, SingleReader = true, SingleWriter = false,
     });
     private readonly ConcurrentQueue<(Action Action, TaskCompletionSource Done)> control = new();
     private readonly ConcurrentDictionary<string, StoreLogger> loggers = new(StringComparer.Ordinal);
@@ -140,12 +141,22 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
         });
     }
 
-    /// <summary>Writes everything queued so far (tests, readers, exports).</summary>
+    /// <summary>
+    /// Writes every entry logged before the call and flushes the files (tests, readers, exports): a marker queues behind those entries, and the
+    /// writer completes it once it reaches it, however many entries other threads log meanwhile.
+    /// </summary>
     public async Task FlushAsync()
     {
-        var deadline = DateTime.UtcNow.AddSeconds(10);
-        while (queue.Reader.Count > 0 && DateTime.UtcNow < deadline) await Task.Delay(20);
-        await RunOnWriterAsync(() => { app.Flush(); security.Flush(); });
+        var marker = new PendingEntry { Category = "", Message = "", Flushed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+        try
+        {
+            await queue.Writer.WriteAsync(marker);
+        }
+        catch (ChannelClosedException)
+        {
+            return; // Disposed: the writer has stopped.
+        }
+        await marker.Flushed.Task;
     }
 
     /// <summary>Closes the active files of <paramref name="stream"/> (rotation and compression) on the writer thread.</summary>
@@ -182,6 +193,8 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
         public List<KeyValuePair<string, object?>>? State;
         public bool App;
         public bool Security;
+        /// <summary>A flush marker (<see cref="FlushAsync"/>), not an entry.</summary>
+        public TaskCompletionSource? Flushed;
     }
 
     private sealed class StoreLogger(LogStore owner, string category) : ILogger
@@ -265,7 +278,7 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
                 var written = 0;
                 while (written < 5000 && queue.Reader.TryRead(out var entry))
                 {
-                    Write(entry, buffer);
+                    Process(entry, buffer);
                     written++;
                 }
                 app.Flush();
@@ -278,14 +291,31 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
                 error = ex.Message;
             }
         }
-        // Drain what is left at shutdown.
+        // Drain what is left at shutdown. Completing the queue first refuses later entries and lets a later flush return at once; every
+        // marker still queued is completed, so no flush waits for a writer that has stopped.
+        queue.Writer.TryComplete();
+        while (queue.Reader.TryRead(out var entry))
+        {
+            try { Process(entry, buffer); }
+            catch (Exception) { entry.Flushed?.TrySetResult(); }
+        }
         try
         {
-            while (queue.Reader.TryRead(out var entry)) Write(entry, buffer);
             RunControl();
             CloseAll(compress: false);
         }
         catch (Exception) { }
+    }
+
+    private void Process(PendingEntry entry, ArrayBufferWriter<byte> buffer)
+    {
+        if (entry.Flushed is { } flushed)
+        {
+            app.Flush();
+            security.Flush();
+            flushed.TrySetResult();
+        }
+        else Write(entry, buffer);
     }
 
     private void RunControl()
@@ -318,7 +348,17 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
         if (stream.File is not null && (stream.Day != day || stream.Size >= (long)settings.MaxFileSizeMb * 1024 * 1024)) Rotate(stream);
         if (stream.File is null && !Open(stream, day)) { stream.Dropped++; return; }
         buffer.ResetWrittenCount();
-        Serialize(entry, stream, buffer);
+        try
+        {
+            Serialize(entry, stream, buffer);
+        }
+        catch (Exception ex) when (ex is not (IOException or UnauthorizedAccessException))
+        {
+            // An entry that cannot be serialized is counted as dropped; it neither stops the entries after it nor marks the folder as failing
+            // (file errors of the security chain's state still do).
+            stream.Dropped++;
+            return;
+        }
         try
         {
             stream.File!.Write(buffer.WrittenSpan);
