@@ -232,20 +232,20 @@
             {
                 <div class="ci-untrusted"><Badge Tone="Tone.Warning" Icon="@Icons.Warning">@L["SelfReportedUntrusted"]</Badge></div>
             }
-            <DataTable Items="groups" Caption="@title" Dense="true" MinWidth="520px" PageSize="5" PageSizeOptions="@([5, 10, 25])">
+            <DataTable Items="groups" Caption="@title" Dense="true" MinWidth="320px" PageSize="5" PageSizeOptions="@([5, 10, 25])">
                 <HeaderContent>
                     <SortHeader Title="@GroupName(dimension)" SortBy="g => g.Key" />
                     <SortHeader Title="@L["Requests"]" SortBy="g => g.Stats.Requests" Numeric="true" />
-                    <SortHeader Title="@L["ErrorRate"]" SortBy="g => g.Stats.ErrorRatePercent" Numeric="true" />
+                    <SortHeader Title="@L["ErrorRate"]" SortBy="g => g.Stats.ErrorRatePercent" Numeric="true" Class="ci-col-sm" />
                     <SortHeader Title="@L["LatencyP95"]" SortBy="g => g.Stats.P95Ms" Numeric="true" />
-                    <SortHeader Title="@L["MyUsageMcpTokens"]" SortBy="g => g.Stats.EstimatedTokens" Numeric="true" />
+                    <SortHeader Title="@L["MyUsageMcpTokens"]" SortBy="g => g.Stats.EstimatedTokens" Numeric="true" Class="ci-col-md" />
                 </HeaderContent>
                 <RowTemplate>
                     <td><span class="ci-mono ci-small ci-break">@(context.Key == "(none)" ? L["GroupNone"].Value : directory.Label(L, dimension, context.Key))</span></td>
                     <td class="ci-num">@MonitoringUi.Number(context.Stats.Requests)</td>
-                    <td class="ci-num">@MonitoringUi.Percent(context.Stats.ErrorRatePercent)</td>
-                    <td class="ci-num">@Durations.Milliseconds(L, context.Stats.P95Ms)</td>
-                    <td class="ci-num">@MonitoringUi.Number(context.Stats.EstimatedTokens)</td>
+                    <td class="ci-num ci-col-sm">@MonitoringUi.Percent(context.Stats.ErrorRatePercent)</td>
+                    <td class="ci-num ci-nowrap">@Durations.Milliseconds(L, context.Stats.P95Ms)</td>
+                    <td class="ci-num ci-col-md">@MonitoringUi.Number(context.Stats.EstimatedTokens)</td>
                 </RowTemplate>
                 <EmptyContent><span class="ci-muted ci-small">@L["NoData"]</span></EmptyContent>
             </DataTable>
