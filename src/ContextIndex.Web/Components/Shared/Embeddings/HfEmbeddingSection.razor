@@ -103,6 +103,11 @@
                             {
                                 <ModelHardwareCompatibility Compatibility="compatibility" Threads="Hardware.CpuThreads" GpuUnavailableReason="@Hardware.GpuUnavailableReason" />
                             }
+                            @if (EmbeddingSpeedModel.Find(model.Id) is { } speedModel)
+                            {
+                                @* Installed from Hugging Face: no reference measurement, a rough estimate until indexing measures it here. *@
+                                <EmbeddingSpeedEstimate Model="speedModel" TestId="hf-emb-installed-speed" />
+                            }
                             @if (verification.TryGetValue(model.Id, out var verified))
                             {
                                 <Callout Tone="@(verified.Valid ? Tone.Success : Tone.Warning)" Dense="true" Live="true">@verified.Message</Callout>
@@ -180,7 +185,7 @@
                     <ul class="ci-hfe-hits" role="list" aria-label="@L["HfEmbSearchLabel"]">
                         @foreach (var hit in hits)
                         {
-                            <HfEmbeddingHitCard @key="hit.Id" Hit="hit" Installed="@installed.Any(m => m.Repository == hit.Id)" Checking="@(opening == hit.Id)" OnCheck="OpenRepositoryAsync" />
+                            <HfEmbeddingHitCard @key="hit.Id" Hit="hit" Installed="@installed.Any(m => m.Repository == hit.Id)" Checking="@(opening == hit.Id)" OnCheck="OpenRepositoryAsync" ShowSpeed="true" />
                         }
                     </ul>
                 }
@@ -246,6 +251,9 @@
                         {
                             <ModelHardwareCompatibility Compatibility="hardwareCheck" Threads="@(Hardware?.CpuThreads ?? OnnxEmbeddingProvider.DefaultParallelism)"
                                                         GpuUnavailableReason="@Hardware?.GpuUnavailableReason" />
+                            @* The expected speed of the chosen file before its download: a rough estimate from its weights, size and precision. *@
+                            <EmbeddingSpeedEstimate Model="@EmbeddingSpeedModel.Describe(hardwareCheck.ModelId, repository!.Parameters, check.DownloadBytes, check.Precision, repository!.Dimensions)"
+                                                    TestId="hf-emb-check-speed" />
                         }
                     </section>
                     @if (check.Compatible && !repository.Permissive)

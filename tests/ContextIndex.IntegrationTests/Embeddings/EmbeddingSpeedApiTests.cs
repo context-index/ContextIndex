@@ -186,7 +186,7 @@ public sealed class EmbeddingSpeedApiTests(EmbeddingSpeedApiTests.Fixture fixtur
         var devices = Devices(described);
         Assert.Equal(["cpu", Nvidia, Amd], devices.Keys);
         Assert.All(devices.Values, d => Assert.Equal(EmbeddingSpeedConfidence.Rough, d.GetProperty("confidence").GetString()));
-        Assert.Equal(EmbeddingDeviceWarnings.UntestedModel, devices[Nvidia].GetProperty("warning").GetString());
+        Assert.Equal(EmbeddingDeviceWarnings.CpuModel, devices[Nvidia].GetProperty("warning").GetString());
 
         // Too big for the integrated GPU's memory (a 12 GB fp32 file): not available, with the reason.
         var huge = Devices(await JsonAsync(await admin.GetAsync(Url + "/estimate?model=someone/huge&bytes=12000000000&precision=fp32", Ct)));

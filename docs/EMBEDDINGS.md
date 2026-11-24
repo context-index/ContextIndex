@@ -323,8 +323,10 @@ share the indexing CPU budget, so it is the speed indexing really reaches, not t
 **API.** `GET /api/v1/admin/embedding-speed` returns the speed of every catalog model and local profile;
 `GET /api/v1/admin/embedding-speed/estimate?model=…` the speed of one model: a catalog or installed model by its id, or a model
 described by `parameters`, `bytes`, `precision` and `dimensions` (a Hugging Face search result; a rough estimate). Nothing is
-downloaded or contacted. Model searches show the same block with `EmbeddingSpeedEstimate` (a model description from
-`EmbeddingSpeedModel.Describe`) or `EmbeddingSpeedBlock` (an estimate from `EmbeddingSpeedService.EstimateAsync`).
+downloaded or contacted. The Hugging Face search shows a one-line rough estimate per result (its fastest device, from the parameter
+count and the first export by precision), the check of a file and every installed Hugging Face model the full block; they use
+`EmbeddingSpeedEstimate` with a model description (`EmbeddingSpeedModel.Describe`, or `EmbeddingSpeedModel.Find` for an installed model).
+An installed Hugging Face model stays a rough estimate until indexing measures it here.
 
 ## Servers instead of the built-in provider
 

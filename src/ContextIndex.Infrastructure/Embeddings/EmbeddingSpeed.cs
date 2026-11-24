@@ -393,8 +393,8 @@ public static class EmbeddingSpeedEstimator
 
     /// <summary>
     /// The expected speed of <paramref name="model"/> on the CPU and on every GPU of <paramref name="environment"/>: GPUs that cannot run it
-    /// here are listed as not available with the reason (the hardware gating of <see cref="EmbeddingHardwareResolver.Options"/>, plus the
-    /// memory of a model outside the catalog when its size is known); the others with their speed, confidence and time for the typical project.
+    /// here are listed as not available with the reason (the hardware gating of <see cref="EmbeddingHardwareResolver.Options"/>, with the
+    /// described size and precision of a model outside the catalog); the others with their speed, confidence and time for the typical project.
     /// </summary>
     /// <param name="models">Resolves the models of <paramref name="measurements"/> (calibration); null resolves catalog models.</param>
     public static EmbeddingModelSpeed Estimate(EmbeddingSpeedModel model, EmbeddingHardwareEnvironment environment, EmbeddingSpeedMachine machine,
@@ -402,14 +402,14 @@ public static class EmbeddingSpeedEstimator
     {
         models ??= EmbeddingSpeedModel.Find;
         var rows = new List<EmbeddingDeviceSpeed> { Row(model, null, machine, measurements, models, typical, null) };
-        var catalog = ModelCatalog.Find(model.Id) is not null;
-        var needed = catalog ? 0 : EmbeddingHardwareResolver.GpuMemoryNeeded(model.WeightBytes);
-        foreach (var option in EmbeddingHardwareResolver.Options(environment, model.Id).Where(o => o.Gpu is not null))
+        // A model outside the catalog (a Hugging Face export before its download): the gating uses its described size and precision, like the
+        // compatibility check of the hardware (fp16 is made for the GPU).
+        var traits = ModelCatalog.Find(model.Id) is not null ? null
+            : new EmbeddingModelTraits(model.Precision == EmbeddingPrecisions.Fp16, model.WeightBytes);
+        foreach (var option in EmbeddingHardwareResolver.Options(environment, model.Id, traits).Where(o => o.Gpu is not null))
         {
             var gpu = option.Gpu!;
             var reason = option.Enabled ? null : option.Reason;
-            // A model outside the catalog: the resolver does not know its size; the described size gates the GPU memory.
-            if (reason is null && needed > 0 && gpu.UsableMemoryBytes > 0 && needed > gpu.UsableMemoryBytes) reason = EmbeddingHardwareReasons.GpuMemory;
             rows.Add(reason is null
                 ? Row(model, gpu, machine, measurements, models, typical, option.Warning)
                 : new EmbeddingDeviceSpeed { Device = EmbeddingDeviceChoices.Gpu(gpu), Gpu = gpu, Available = false, Reason = reason });

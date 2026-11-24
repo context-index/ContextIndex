@@ -165,6 +165,32 @@ public sealed class EmbeddingSpeedUiTests : IAsyncDisposable
         Assert.Contains("the average of 1 indexed project here", One(with, "[data-testid=embedding-speed-typical-note]").TextContent, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void The_compact_line_of_a_search_result_shows_the_fastest_device_as_a_rough_estimate()
+    {
+        var model = EmbeddingSpeedModel.Describe("BAAI/bge-small-en-v1.5", 33_400_000, null, "fp16", 384);
+        var speed = EmbeddingSpeedEstimator.Estimate(model, Machine(), Reference, [], EmbeddingTypicalProject.Example);
+        var cut = context.Render<EmbeddingSpeedBlock>(p => p.Add(s => s.Speed, speed).Add(s => s.Compact, true).Add(s => s.TestId, "hf-emb-hit-speed"));
+        var line = One(cut, "[data-testid=hf-emb-hit-speed]");
+        Assert.Equal("true", line.GetAttribute("data-compact"));
+        var device = Assert.Single(All(cut, "[data-testid=model-speed-device]"));
+        Assert.Equal(("gpu:uuid:b2", EmbeddingSpeedConfidence.Rough), (device.GetAttribute("data-device"), device.GetAttribute("data-confidence")));
+        Assert.Matches("^≈ [0-9,]+ chunks/s on GPU 0: RTX 5080$", line.QuerySelector("[data-testid=model-speed-value]")!.TextContent.Trim());
+        Assert.Equal("Rough estimate", line.QuerySelector("[data-testid=model-speed-confidence]")!.TextContent.Trim());
+        Assert.Empty(All(cut, "[data-testid=model-speed-unavailable]"));
+    }
+
+    [Fact]
+    public void A_hugging_face_hit_shows_no_speed_without_the_speed_service()
+    {
+        var hit = new HfEmbeddingHit("BAAI/bge-small-en-v1.5", 10, 1, "mit", false, null, "feature-extraction")
+        {
+            Parameters = 33_400_000, OnnxFiles = [new("onnx/model.onnx", "fp32", null, true)],
+        };
+        var cut = context.Render<HfEmbeddingHitCard>(p => p.Add(c => c.Hit, hit));
+        Assert.Empty(All(cut, "[data-testid=hf-emb-hit-speed]"));
+    }
+
     [Theory]
     [InlineData("de", "Erwartete Indexierungsgeschwindigkeit", "Chunks/s", "Geschätzt")]
     [InlineData("fr", "Vitesse d'indexation attendue", "fragments/s", "Estimée")]

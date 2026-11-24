@@ -48,6 +48,9 @@ public sealed class HfEmbeddingModelsTests(HfEmbeddingServerFixture fixture, Pla
         await Expect(hit).ToBeVisibleAsync();
         await Expect(hit).ToContainTextAsync("Permissive · mit");
         await Expect(hit).ToContainTextAsync("sentence-transformers");
+        // The expected indexing speed of a search result: one line, a rough estimate from its size (never shown as measured).
+        await Expect(hit.Locator("[data-testid=hf-emb-hit-speed] [data-testid=model-speed-device]")).ToHaveAttributeAsync("data-confidence", "rough");
+        await Expect(hit.GetByTestId("hf-emb-hit-speed")).ToContainTextAsync("Rough estimate");
         await ScreenshotAsync(SearchDialog, "embedding-hf-search");
         await hit.GetByTestId("hf-emb-check-button").ClickAsync();
 
@@ -68,6 +71,10 @@ public sealed class HfEmbeddingModelsTests(HfEmbeddingServerFixture fixture, Pla
 
         await details.GetByTestId("hf-emb-file").SelectOptionAsync("onnx/model.onnx");
         await Expect(details.GetByTestId("hf-emb-verdict")).ToHaveAttributeAsync("data-compatible", "true");
+        // The chosen file's expected speed on every device before the download: rough estimates.
+        var checkSpeed = details.GetByTestId("hf-emb-check-speed");
+        await Expect(checkSpeed.Locator("[data-testid=model-speed-device][data-device=cpu]")).ToHaveAttributeAsync("data-confidence", "rough");
+        await Expect(checkSpeed).ToContainTextAsync("Expected indexing speed");
         await ScreenshotAsync(SearchDialog, "embedding-hf-check");
         await SearchDialog.GetByTestId("hf-emb-download-button").ClickAsync();
         await Expect(SearchDialog).ToBeHiddenAsync();
@@ -77,6 +84,8 @@ public sealed class HfEmbeddingModelsTests(HfEmbeddingServerFixture fixture, Pla
         await Expect(installed).ToHaveCountAsync(1, new() { Timeout = 30_000 });
         await Expect(installed.GetByTestId("hf-emb-installed-facts")).ToContainTextAsync("8 dimensions");
         await Expect(installed).ToContainTextAsync("Trial inference passed · CPU");
+        await Expect(installed.Locator("[data-testid=hf-emb-installed-speed] [data-testid=model-speed-device][data-device=cpu]"))
+            .ToHaveAttributeAsync("data-confidence", "rough");
         await Expect(installed).ToContainTextAsync(FakeEmbeddingHub.Repository);
         await ScreenshotAsync(Section, "embedding-hf-installed");
         await installed.GetByTestId("hf-emb-use").ClickAsync();

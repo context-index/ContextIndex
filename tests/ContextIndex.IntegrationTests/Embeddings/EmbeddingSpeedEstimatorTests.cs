@@ -177,7 +177,7 @@ public sealed class EmbeddingSpeedEstimatorTests
         var described = EmbeddingSpeedEstimator.Estimate(big, Laptop(), Reference, [], EmbeddingTypicalProject.Example);
         Assert.Equal(EmbeddingHardwareReasons.GpuMemory, Device(described, Tiny).Reason);
         Assert.True(Device(described, Rtx).Available);
-        Assert.Equal(EmbeddingDeviceWarnings.UntestedModel, Device(described, Rtx).Warning);
+        Assert.Equal(EmbeddingDeviceWarnings.CpuModel, Device(described, Rtx).Warning);
     }
 
     [Fact]

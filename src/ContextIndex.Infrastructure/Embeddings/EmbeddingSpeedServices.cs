@@ -409,7 +409,7 @@ public sealed class EmbeddingSpeedService(
         {
             if (!string.Equals(profile.Provider, "onnx", StringComparison.OrdinalIgnoreCase)) continue;
             var speed = models.FirstOrDefault(m => string.Equals(m.ModelId, profile.Model, StringComparison.OrdinalIgnoreCase))
-                        ?? EmbeddingSpeedEstimator.Estimate(Describe(profile), environment, machine, measurements, typical);
+                        ?? EmbeddingSpeedEstimator.Estimate(EmbeddingSpeedModel.Find(profile.Model) ?? Describe(profile), environment, machine, measurements, typical);
             var plan = EmbeddingHardwareResolver.Resolve(environment, settings, profile.Id, profile.Model);
             var device = EmbeddingSpeedEstimator.DeviceKey(plan.Gpu);
             rows.Add(new EmbeddingProfileSpeed
