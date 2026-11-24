@@ -180,6 +180,9 @@ public sealed class AuthenticatorAppBrowserTests(SignInMethodsServerFixture fixt
             await Page.GetByTestId("two-factor-remember").CheckAsync();
             await Page.GetByTestId("two-factor-verify").ClickAsync();
             await Expect(Page).ToHaveURLAsync(new Regex("/$"));
+            // The page's circuit has to be up before the sign-in cookie goes: a WebSocket that starts without the cookie the circuit was
+            // negotiated with is refused (403), and the browser and Blazor report the failed connection on the console.
+            await WaitForInteractiveAsync();
             var cookies = await Context.CookiesAsync();
             await Page.Context.ClearCookiesAsync(new() { Name = "ContextIndex.Auth" });
             await Page.GotoAsync("/account/login");
@@ -302,6 +305,8 @@ public sealed class PasskeyBrowserTests(PasskeyServerFixture fixture, Playwright
             await page.WaitForURLAsync(url => !url.Contains("/account/login", StringComparison.Ordinal));
             await page.GotoAsync("/account/profile");
             await Expect(page.GetByTestId("profile-security")).ToBeVisibleAsync();
+            // The circuit is up before the sign-in cookie goes (see above: otherwise its WebSocket is refused).
+            await WaitForInteractiveAsync(page);
 
             // After the password, the passkey is the second factor.
             await context.ClearCookiesAsync(new() { Name = "ContextIndex.Auth" });
