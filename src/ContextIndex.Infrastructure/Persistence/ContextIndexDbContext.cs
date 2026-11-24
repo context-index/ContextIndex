@@ -37,6 +37,8 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<ProjectPermission> ProjectPermissions => Set<ProjectPermission>();
     public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
     public DbSet<RecoveryCode> RecoveryCodes => Set<RecoveryCode>();
+    public DbSet<UserSignInMethod> SignInMethods => Set<UserSignInMethod>();
+    DbSet<IdentityUserPasskey<string>> IIdentityDb.UserPasskeys => UserPasskeys;
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<UsageEvent> UsageEvents => Set<UsageEvent>();
     public DbSet<SettingEntry> Settings => Set<SettingEntry>();
@@ -184,6 +186,27 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.HasIndex(k => k.Prefix);
             e.HasIndex(k => k.OwnerUserId);
         });
+        // Passkeys (ASP.NET Core Identity): the table of Identity schema version 3, configured as version 3 configures it. The rest of the
+        // Identity schema stays at version 1 (version 3 would also shorten existing key columns).
+        builder.Entity<IdentityUserPasskey<string>>(e =>
+        {
+            e.ToTable("AspNetUserPasskeys");
+            e.HasKey(p => p.CredentialId);
+            e.Property(p => p.CredentialId).HasMaxLength(1024);
+            e.HasOne<ApplicationUser>().WithMany().HasForeignKey(p => p.UserId).IsRequired().OnDelete(DeleteBehavior.Cascade);
+            e.ComplexProperty(p => p.Data, d => d.ToJson());
+        });
+        builder.Entity<UserSignInMethod>(e =>
+        {
+            e.ToTable("ci_user_sign_in_methods");
+            e.HasKey(m => m.Id);
+            e.Property(m => m.UserId).HasMaxLength(450).IsRequired();
+            e.Property(m => m.Kind).HasMaxLength(16).IsRequired();
+            e.Property(m => m.Name).HasMaxLength(64).IsRequired();
+            e.Property(m => m.ProtectedSecret).HasMaxLength(1024);
+            e.Property(m => m.Target).HasMaxLength(256);
+            e.HasIndex(m => new { m.UserId, m.Kind });
+        });
         builder.Entity<RecoveryCode>(e =>
         {
             e.ToTable("ci_recovery_codes");
@@ -203,6 +226,8 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(a => a.Target).HasMaxLength(512);
             e.Property(a => a.IpAddress).HasMaxLength(64);
             e.Property(a => a.Details).HasMaxLength(2000);
+            e.Property(a => a.Channel).HasMaxLength(16);
+            e.Property(a => a.Credential).HasMaxLength(128);
             e.HasIndex(a => a.Timestamp);
             e.HasIndex(a => a.Action);
         });

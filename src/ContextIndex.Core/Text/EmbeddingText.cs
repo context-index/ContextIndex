@@ -21,6 +21,12 @@ public static class EmbeddingText
         return sb.Length > MaxCharacters ? sb.ToString(0, MaxCharacters) : sb.ToString();
     }
 
+    /// <summary>
+    /// Rough token count of an embedding input (about four characters per token, at least one): the chunks' stored token estimate,
+    /// and the embedding token count when a server returns no usage.
+    /// </summary>
+    public static int EstimateTokens(string text) => Math.Max(1, text.Length / 4);
+
     public static string Hash(string text) => Sha256Hex(text);
 
     public static string Sha256Hex(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));

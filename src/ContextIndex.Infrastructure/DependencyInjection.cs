@@ -232,6 +232,8 @@ public static class DependencyInjection
             services.AddHostedService(sp => sp.GetRequiredService<Search.SearchWarmupService>());
         }
         services.AddIdentityModule();
+        // Authenticator keys and SMS provider secrets are encrypted with the installation's Data Protection key ring (same in every host).
+        services.AddSingleton<ContextIndex.Modules.Identity.SignIn.ISignInSecretProtector, Identity.SignInSecretProtector>();
         // The first-run setup token (hash and expiry in the data directory), shared by the web host and the command-line tool.
         services.AddSingleton<ISetupTokenStore>(sp => new Setup.SetupTokenFile(paths, options, sp.GetService<TimeProvider>()));
         services.AddReportsModule();
@@ -246,6 +248,10 @@ public static class DependencyInjection
         services.AddMonitoringModule(options.Monitoring, instance, backgroundServices: host == ContextIndexHostKind.Web);
         services.AddSingleton<IMonitoringHostInfo>(_ => new MonitoringHostInfo(options, paths, database, host, configuration));
         services.AddScoped<IMonitoringDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
+        // Observability (docs/OBSERVABILITY.md): OpenTelemetry export and the local log store, configured in the dashboard.
+        services.AddSingleton(ObservabilityConfigurationReader.Read(configuration, paths));
+        services.AddSingleton<ContextIndex.Modules.Monitoring.Observability.IObservabilitySecretProtector, ObservabilitySecretProtector>();
+        services.AddSingleton<ContextIndex.Modules.Monitoring.Observability.ObservabilitySettingsStore>();
         services.AddScoped<ContextIndex.Modules.Monitoring.Analytics.IRetentionVolumeSource, ContextIndex.Infrastructure.Monitoring.ChatRetentionVolumeSource>();
         services.AddScoped<ContextIndex.Modules.Monitoring.Diagnostics.IDiagnosticsContributor, ContextIndex.Infrastructure.Monitoring.RuntimeDiagnosticsContributor>();
         // Notifications (docs/NOTIFICATIONS.md): e-mail, Telegram, webhooks and the in-app channel through a durable outbox. Delivered by the web
@@ -297,6 +303,7 @@ public static class DependencyInjection
         if (host == ContextIndexHostKind.Web) services.AddHostedService<MaintenanceService>();
         // Security-relevant audit events also raise notifications (lockouts, API keys, administrative changes).
         services.TryAddScoped<AuditLog>();
+        services.TryAddScoped<Auditing.AuditLogQuery>();
         services.Replace(ServiceDescriptor.Scoped<IAuditLog, NotifyingAuditLog>());
         return new ContextIndexComposition(options, paths, database, plugins, providers);
     }

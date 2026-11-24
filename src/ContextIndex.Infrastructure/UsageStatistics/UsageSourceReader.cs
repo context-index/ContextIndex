@@ -15,7 +15,8 @@ namespace ContextIndex.Infrastructure.UsageStatistics;
 /// <item>HTTP API and MCP: the hourly request analytics of the monitoring module (<c>RequestMetrics</c>, channels api, mcp, mcp-http;
 /// operations are route templates or built-in MCP tool names, never raw paths). Absent while monitoring collection is off.</item>
 /// <item>Searches: the usage events of operation <c>search</c> (mode, channel, success, duration; never the query text).</item>
-/// <item>Indexing and embeddings: the finished index runs (counts, durations, chunks), the embedding model from the project's profile.</item>
+/// <item>Indexing and embeddings: the finished index runs (counts, durations, chunks, embedded chunks and their tokens), the embedding
+/// model from the project's profile.</item>
 /// <item>Chat: the chat usage records (model, status, token counts, tool counts; no question or answer text).</item>
 /// <item>Local models: the model runtime events (loads with their placement) and the audited installs of chat models.</item>
 /// </list>
@@ -81,7 +82,7 @@ public sealed class UsageSourceReader(ContextIndexDbContext db)
             .Select(r => new
             {
                 r.ProjectId, r.Trigger, r.Status, r.StartedAt, r.FinishedAt, r.FilesAdded, r.FilesChanged, r.FilesDeleted, r.FilesRenamed, r.ChunksWritten,
-                r.ChunksEmbedded,
+                r.ChunksEmbedded, r.TokensEmbedded,
             })
             .ToListAsync(cancellationToken);
         if (runs.Count > 0)
@@ -95,7 +96,9 @@ public sealed class UsageSourceReader(ContextIndexDbContext db)
                 if (r.StartedAt is { } started) set.Add(UsageMetrics.IndexDurationMs, (long)Math.Max(0, (r.FinishedAt.Value - started).TotalMilliseconds));
                 set.Add(UsageMetrics.IndexFiles, (long)r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed);
                 set.Add(UsageMetrics.IndexChunks, r.ChunksWritten);
-                set.Add(UsageMetrics.EmbeddingChunks, r.ChunksEmbedded, ("model", models.GetValueOrDefault(r.ProjectId, "custom")));
+                var model = models.GetValueOrDefault(r.ProjectId, "custom");
+                set.Add(UsageMetrics.EmbeddingChunks, r.ChunksEmbedded, ("model", model));
+                set.Add(UsageMetrics.EmbeddingTokens, r.TokensEmbedded, ("model", model));
             }
         }
 

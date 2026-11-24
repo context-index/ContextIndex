@@ -1,0 +1,576 @@
+@page "/admin/logs"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using System.Globalization
+@using ContextIndex.Infrastructure.Logging
+@using ContextIndex.Modules.Monitoring.Analytics
+@using ContextIndex.Modules.Monitoring.Observability
+
+<PageTitle>@L["NavLogs"] · ContextIndex</PageTitle>
+
+<div class="ci-page">
+    <PageHeader Title="@L["NavLogs"]" Subtitle="@L["LogsSubtitle"]">
+        <div class="ci-cluster">
+            <Button Variant="@(tail ? ButtonVariant.Primary : ButtonVariant.Secondary)" Icon="@(tail ? Icons.Stop : Icons.Play)" OnClick="ToggleTailAsync" Pressed="tail" data-testid="logs-tail">
+                @(tail ? L["LogsStopTail"] : L["LogsLiveTail"])
+            </Button>
+            @if (tail)
+            {
+                @* A3 Breathe (live, docs/design-system.md#motion): new entries arrive while the live tail runs. *@
+                <Breathe Label="@L["LogsLiveTail"]" TestId="logs-live" />
+            }
+            <Menu AriaLabel="@L["LogsExport"]" Title="@L["LogsExport"]" TriggerClass="ci-btn ci-btn-secondary ci-btn-md" TestId="logs-export">
+                <Trigger><Icon Path="@Icons.Download" Size="16" /> @L["LogsExport"]</Trigger>
+                <ChildContent>
+                    <MenuItem Href="@ExportUrl("jsonl")" Icon="@Icons.FileText" Description="@L["LogsExportJsonlHint"]" download="" data-testid="logs-export-jsonl">@L["LogsExportJsonl"]</MenuItem>
+                    <MenuItem Href="@ExportUrl("csv")" Icon="@Icons.Table" Description="@L["LogsExportCsvHint"]" download="" data-testid="logs-export-csv">@L["LogsExportCsv"]</MenuItem>
+                    <MenuItem Href="@FilesUrl" Icon="@Icons.Download" Description="@L["LogsExportZipHint"]" download="" data-testid="logs-export-zip">@L["LogsExportZip"]</MenuItem>
+                </ChildContent>
+            </Menu>
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Mail" OnClick="OpenMail" data-testid="logs-email">@L["LogsEmail"]</Button>
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Trash" OnClick="OpenDelete" data-testid="logs-delete">@L["LogsDelete"]</Button>
+        </div>
+    </PageHeader>
+
+    <TabBar Label="@L["NavLogs"]" Items="Tabs" Active="@stream" ActiveChanged="SwitchStreamAsync" IdPrefix="logs-tab" />
+
+    @if (status is { } s)
+    {
+        <p class="ci-help ci-m0" data-testid="logs-store-facts">
+            @L["LogsStoreFacts", s.Folder, Ui.Bytes(s.Streams.FirstOrDefault(x => x.Stream == stream)?.TotalBytes ?? 0), oldest is { } o ? Ui.Date(o) : "–", s.FreeBytes is { } free ? Ui.Bytes(free) : "–"]
+            <a href="/admin/observability">@L["LogsSettingsLink"]</a>
+        </p>
+        @if (!s.Enabled)
+        {
+            <Callout Tone="Tone.Warning" Dense="true">@L["ObsLogStoreOff"]</Callout>
+        }
+    }
+
+    <Card>
+        <form class="ci-stack ci-stack-sm" @onsubmit="SearchAsync" @onsubmit:preventDefault data-testid="logs-filters">
+            <div class="ci-form-grid" style="--ci-min:200px">
+                <TextField Label="@L["LogsText"]" @bind-Value="text" Icon="@Icons.Search" Id="logs-text" MaxLength="500" Immediate="true" />
+                <Select TValue="string" Label="@L["LogsMinLevel"]" Value="@(minLevel ?? "")" ValueChanged="@(v => minLevel = string.IsNullOrEmpty(v) ? null : v)" Id="logs-level">
+                    <SelectOption TValue="string" Value="@("")">@L["LogsAllLevels"]</SelectOption>
+                    @foreach (var level in ObservabilityLogLevels.All)
+                    {
+                        <SelectOption TValue="string" Value="level">@L["LogLevel_" + level]</SelectOption>
+                    }
+                </Select>
+                <Select TValue="string" Label="@L["LogsTimeRange"]" @bind-Value="range" Id="logs-range">
+                    @foreach (var preset in RangePresets)
+                    {
+                        <SelectOption TValue="string" Value="preset">@RangeName(preset)</SelectOption>
+                    }
+                </Select>
+                @if (range == "custom")
+                {
+                    <TextField Label="@L["LogsFrom"]" Type="datetime-local" @bind-Value="fromText" Id="logs-from" />
+                    <TextField Label="@L["LogsTo"]" Type="datetime-local" @bind-Value="toText" Id="logs-to" />
+                }
+            </div>
+            <details class="logs-more" open="@MoreFiltersSet">
+                <summary>@L["LogsMoreFilters"]</summary>
+                <div class="ci-form-grid" style="--ci-min:200px">
+                    <TextField Label="@L["LogsCategory"]" @bind-Value="category" Mono="true" Id="logs-category" MaxLength="300" Placeholder="ContextIndex.Modules.Indexing" />
+                    <TextField Label="@L["LogsTraceId"]" @bind-Value="traceId" Mono="true" Id="logs-trace" MaxLength="64" />
+                    <TextField Label="@L["LogsUser"]" @bind-Value="userId" Mono="true" Id="logs-user" MaxLength="450" />
+                    <TextField Label="@L["LogsProject"]" @bind-Value="projectId" Mono="true" Id="logs-project" MaxLength="63" />
+                    <Select TValue="string" Label="@L["LogsChannel"]" Value="@(channel ?? "")" ValueChanged="@(v => channel = string.IsNullOrEmpty(v) ? null : v)" Id="logs-channel">
+                        <SelectOption TValue="string" Value="@("")">@L["LogsAllChannels"]</SelectOption>
+                        @foreach (var name in Channels)
+                        {
+                            <SelectOption TValue="string" Value="name">@L["LogsChannel_" + name]</SelectOption>
+                        }
+                    </Select>
+                </div>
+            </details>
+            <div class="ci-cluster">
+                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Search" Loading="loading" data-testid="logs-search">@L["Search"]</Button>
+                <Button Variant="ButtonVariant.Ghost" OnClick="ResetAsync">@L["LogsReset"]</Button>
+                @if (stream == LogStreams.Security)
+                {
+                    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.ShieldCheck" OnClick="VerifyAsync" Loading="verifying" Class="ci-push" data-testid="logs-verify">@L["LogsVerifyChain"]</Button>
+                }
+            </div>
+            @if (chain is { } report)
+            {
+                <Callout Tone="@(report.Intact ? Tone.Success : Tone.Error)" Dense="true" Live="true" data-testid="logs-chain-result">
+                    @(report.Intact ? L["LogsChainIntact", report.Entries] : L["LogsChainBroken", report.Breaks.Count, string.Join(", ", report.Breaks.Take(5))])
+                </Callout>
+            }
+        </form>
+    </Card>
+
+    <Section Flush="true" Title="@L["LogsEntries"]">
+        <ChildContent>
+            <DataTable Items="entries" Caption="@L["LogsEntries"]" MinWidth="760px" Loading="loading" Paginate="false" Dense="true" TestId="logs-table" RowTestId="logs-row"
+                       Error="@error" OnRetry="SearchAsync">
+                <HeaderContent>
+                    <th scope="col" class="logs-time">@L["Time"]</th>
+                    <th scope="col">@L["LogsLevel"]</th>
+                    <th scope="col">@L["LogsCategory"]</th>
+                    <th scope="col">@L["LogsMessage"]</th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td class="ci-nowrap ci-mono ci-small" dir="ltr">@Stamp(context.Timestamp)</td>
+                    <td><Badge Tone="@LevelTone(context.Level)">@L["LogLevel_" + context.Level]</Badge></td>
+                    <td class="ci-mono ci-xs ci-break" dir="ltr">@ShortCategory(context.Category)</td>
+                    <td>
+                        <button type="button" class="logs-message" @onclick="() => Show(context)" data-testid="logs-open-entry" dir="auto">
+                            @(context.Action is { } action ? action + " · " + context.Actor + " · " : "")@Shorten(context.Message)
+                        </button>
+                    </td>
+                </RowTemplate>
+                <EmptyContent><EmptyState Compact="true" Icon="@Icons.FileText" Title="@L["LogsNoEntries"]" Description="@L["LogsNoEntriesHint"]" /></EmptyContent>
+            </DataTable>
+        </ChildContent>
+        <Footer>
+            <span class="ci-help" data-testid="logs-count">@L["LogsShown", entries.Count]@(truncated ? " · " + L["LogsTruncated"] : "")</span>
+            @if (next is not null)
+            {
+                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.ChevronDown" OnClick="LoadOlderAsync" Loading="loadingOlder" Class="ci-push" data-testid="logs-older">@L["LogsLoadOlder"]</Button>
+            }
+        </Footer>
+    </Section>
+</div>
+
+<Drawer Open="selected is not null" OpenChanged="@(open => { if (!open) selected = null; })" Title="@L["LogsEntry"]" TestId="logs-entry">
+    @if (selected is { } entry)
+    {
+        <dl class="logs-facts">
+            <dt>@L["Time"]</dt><dd class="ci-mono" dir="ltr">@entry.Timestamp.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff 'UTC'", CultureInfo.InvariantCulture) (@Ui.Date(entry.Timestamp))</dd>
+            <dt>@L["LogsLevel"]</dt><dd>@L["LogLevel_" + entry.Level]</dd>
+            <dt>@L["LogsCategory"]</dt><dd class="ci-mono ci-break" dir="ltr">@entry.Category</dd>
+            @Fact(L["LogsEvent"], entry.EventId == 0 && entry.EventName is null ? null : $"{entry.EventId} {entry.EventName}".Trim())
+            @Fact(L["LogsTraceId"], entry.TraceId)
+            @Fact(L["LogsRequestId"], entry.RequestId)
+            @Fact(L["LogsUser"], entry.UserId)
+            @Fact(L["LogsProject"], entry.ProjectId)
+            @Fact(L["LogsChannel"], entry.Channel is { } c ? ChannelName(c) : null)
+            @Fact(L["Action"], entry.Action)
+            @Fact(L["Actor"], entry.Actor is { } actor ? actor + (entry.Credential is { } credential ? " (" + credential + ")" : "") : null)
+            @Fact(L["Target"], entry.Target)
+            @Fact(L["Result"], entry.Success is { } success ? (success ? L["Success"].Value : L["Failure"].Value) : null)
+            @Fact(L["IpAddress"], entry.IpAddress)
+            @foreach (var (key, value) in entry.Scope)
+            {
+                @Fact(key, value)
+            }
+            @Fact(L["LogsHash"], entry.Hash)
+            <dt>@L["LogsFile"]</dt><dd class="ci-mono ci-xs" dir="ltr">@entry.File:@entry.Line</dd>
+        </dl>
+        <h3 class="ci-subheading">@L["LogsMessage"]</h3>
+        <pre class="logs-pre" dir="auto" data-testid="logs-entry-message">@entry.Message</pre>
+        @if (entry.Exception is { } exception)
+        {
+            <h3 class="ci-subheading">@L["LogsException"]</h3>
+            <pre class="logs-pre" dir="ltr" data-testid="logs-entry-exception">@exception</pre>
+        }
+        <div class="ci-cluster">
+            @if (entry.TraceId is { } trace)
+            {
+                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Relation" OnClick="() => RelatedAsync(trace)" data-testid="logs-related">@L["LogsRelated"]</Button>
+            }
+            <CopyButton Text="@LogStoreService.JsonLine(entry)" Label="@L["LogsCopyJson"]" />
+        </div>
+    }
+</Drawer>
+
+<Dialog Open="mailOpen" OpenChanged="@(v => mailOpen = v)" Title="@L["LogsEmailTitle"]" Description="@L["LogsEmailHint"]" Icon="@Icons.Mail" TestId="logs-email-dialog">
+    <ChildContent>
+        <div class="ci-stack">
+            <TextField Label="@L["LogsEmailTo"]" @bind-Value="mailTo" Type="email" Id="logs-email-to" Required="true" AutoComplete="email" />
+            <SegmentedControl TValue="string" Label="@L["LogsEmailContent"]" Options="MailOptions" @bind-Value="mailMode" />
+            @if (mailResult is { } result)
+            {
+                <Callout Tone="@(result.Sent ? Tone.Success : Tone.Error)" Dense="true" Live="true" data-testid="logs-email-result">
+                    @(result.Sent ? L["LogsEmailSent", Ui.Bytes(result.AttachmentBytes)] : result.Error)
+                </Callout>
+            }
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="() => mailOpen = false">@L["Close"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Send" OnClick="SendMailAsync" Loading="sending" data-testid="logs-email-send">@L["LogsEmailSend"]</Button>
+    </Footer>
+</Dialog>
+
+<Dialog Open="deleteOpen" OpenChanged="@(v => deleteOpen = v)" Title="@(stream == LogStreams.Security ? L["LogsDeleteSecurityTitle"] : L["LogsDeleteTitle"])" Icon="@Icons.Trash" Tone="Tone.Error"
+        Alert="true" TestId="logs-delete-dialog">
+    <ChildContent>
+        <div class="ci-stack">
+            <p class="ci-m0">@(stream == LogStreams.Security ? L["LogsDeleteSecurityHint"] : L["LogsDeleteHint"])</p>
+            <SegmentedControl TValue="string" Label="@L["LogsDeleteRange"]" Options="DeleteOptions" @bind-Value="deleteMode" />
+            @if (deleteMode == "older")
+            {
+                <TextField Label="@L["LogsDeleteBefore"]" Type="date" @bind-Value="deleteBefore" Id="logs-delete-before" />
+            }
+            <TextField Label="@L["LogsDeleteType", LogStoreService.DeleteConfirmation]" @bind-Value="deleteConfirmation" Id="logs-delete-confirm" Mono="true" Immediate="true"
+                       AutoComplete="off" Error="@deleteError" />
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="() => deleteOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Danger" Icon="@Icons.Trash" OnClick="DeleteAsync" Loading="deleting" Disabled="@(deleteConfirmation?.Trim() != LogStoreService.DeleteConfirmation)"
+                data-testid="logs-delete-confirm-button">@L["LogsDeleteConfirm"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    private static readonly string[] RangePresets = ["1h", "24h", "7d", "30d", "all", "custom"];
+    private static readonly string[] Channels = ["ui", "api", "mcp", "oauth", "background"];
+    private const int PageSize = 100;
+
+    private string stream = LogStreams.Application;
+    private string? text, minLevel, category, traceId, userId, projectId, channel, fromText, toText;
+    private string range = "24h";
+    private List<LogEntry> entries = [];
+    private string? next;
+    private string? latest;
+    private bool truncated;
+    private bool loading;
+    private bool loadingOlder;
+    private string? error;
+    private LogEntry? selected;
+    private LogStoreStatus? status;
+    private DateTimeOffset? oldest;
+    private bool tail;
+    private PeriodicTimer? tailTimer;
+    private CancellationTokenSource? tailStop;
+    private SecurityChainReport? chain;
+    private bool verifying;
+    // E-mail
+    private bool mailOpen, sending;
+    private string? mailTo;
+    private string mailMode = "filtered";
+    private LogMailResult? mailResult;
+    // Deletion
+    private bool deleteOpen, deleting;
+    private string deleteMode = "older";
+    private string? deleteBefore, deleteConfirmation, deleteError;
+
+    private IReadOnlyList<TabItem> Tabs => [new(LogStreams.Application, L["ObsApplicationLog"], null, Icons.FileText), new(LogStreams.Security, L["ObsSecurityLog"], null, Icons.Shield)];
+
+    private IReadOnlyList<UiOption<string>> MailOptions => [new("filtered", L["LogsEmailFiltered"]), new("files", L["LogsEmailFiles"])];
+
+    private IReadOnlyList<UiOption<string>> DeleteOptions => [new("older", L["LogsDeleteOlder"]), new("all", L["LogsDeleteAll"])];
+
+    private bool MoreFiltersSet => category is not null || traceId is not null || userId is not null || projectId is not null || channel is not null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shell.SetCrumbs(null);
+        await SearchAsync();
+    }
+
+    private LogQuery Query()
+    {
+        DateTimeOffset? from = null, to = null;
+        var now = DateTimeOffset.UtcNow;
+        if (range == "custom")
+        {
+            from = DisplayTime.FromInput(fromText);
+            to = DisplayTime.FromInput(toText);
+        }
+        else if (range != "all" && TimeRange.SpanOf(range) is { } span) from = now - span;
+        return new LogQuery
+        {
+            Stream = stream, Text = Blank(text), MinLevel = minLevel, From = from, To = to, Category = Blank(category), TraceId = Blank(traceId), UserId = Blank(userId),
+            ProjectId = Blank(projectId), Channel = channel,
+        };
+    }
+
+    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private async Task SearchAsync()
+    {
+        loading = true;
+        error = null;
+        selected = null;
+        var query = Query();
+        try
+        {
+            var (page, latestCursor, store, first) = await QueryAdminAsync(async (sp, scope, _) =>
+            {
+                var service = sp.Get<LogStoreService>();
+                await service.Store.FlushAsync();
+                var result = await Task.Run(() => service.Query(scope, query, null, PageSize));
+                var (_, newest) = service.Reader.Newer(query with { Text = null, MinLevel = null }, null, 1);
+                return (result, newest, service.Status(scope), service.OldestEntry(scope, query.Stream));
+            });
+            entries = page.Entries.ToList();
+            next = page.Next;
+            truncated = page.Truncated;
+            latest = latestCursor;
+            status = store;
+            oldest = first;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            error = L["LogsLoadFailed"];
+        }
+        loading = false;
+    }
+
+    private async Task LoadOlderAsync()
+    {
+        if (next is null) return;
+        loadingOlder = true;
+        var query = Query();
+        var cursor = next;
+        await TryAsync(async () =>
+        {
+            var page = await QueryAdminAsync((sp, scope, _) => Task.Run(() => sp.Get<LogStoreService>().Query(scope, query, cursor, PageSize)));
+            entries.AddRange(page.Entries);
+            next = page.Next;
+            truncated = page.Truncated;
+        });
+        loadingOlder = false;
+    }
+
+    private async Task ResetAsync()
+    {
+        text = minLevel = category = traceId = userId = projectId = channel = fromText = toText = null;
+        range = "24h";
+        await SearchAsync();
+    }
+
+    private async Task SwitchStreamAsync(string value)
+    {
+        stream = value;
+        chain = null;
+        await SearchAsync();
+    }
+
+    private async Task RelatedAsync(string trace)
+    {
+        traceId = trace;
+        text = minLevel = category = userId = projectId = channel = null;
+        range = "all";
+        await SearchAsync();
+    }
+
+    private void Show(LogEntry entry) => selected = entry;
+
+    // ---------------------------------------------------------------- live tail
+
+    private async Task ToggleTailAsync()
+    {
+        if (tail)
+        {
+            StopTail();
+            return;
+        }
+        tail = true;
+        tailStop = new CancellationTokenSource();
+        tailTimer = new PeriodicTimer(TimeSpan.FromSeconds(2));
+        var timer = tailTimer;
+        var token = tailStop.Token;
+        await SearchAsync();
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                while (await timer.WaitForNextTickAsync(token)) await InvokeAsync(PollAsync);
+            }
+            catch (OperationCanceledException) { }
+        });
+    }
+
+    private async Task PollAsync()
+    {
+        if (!tail) return;
+        var query = Query() with { From = null, To = null };
+        var after = latest;
+        try
+        {
+            var (newer, cursor) = await QueryAdminAsync(async (sp, scope, _) =>
+            {
+                var service = sp.Get<LogStoreService>();
+                service.Status(scope);
+                await service.Store.FlushAsync();
+                return service.Reader.Newer(query, after);
+            });
+            if (cursor is not null) latest = cursor;
+            if (newer.Count > 0)
+            {
+                entries.InsertRange(0, newer);
+                if (entries.Count > 1000) entries.RemoveRange(1000, entries.Count - 1000);
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { }
+    }
+
+    private void StopTail()
+    {
+        tail = false;
+        tailStop?.Cancel();
+        tailTimer?.Dispose();
+        tailTimer = null;
+    }
+
+    // ---------------------------------------------------------------- export, e-mail, delete, chain
+
+    private string FilterQueryString(LogQuery query)
+    {
+        var parts = new List<string> { "stream=" + query.Stream };
+        void Add(string name, string? value)
+        {
+            if (!string.IsNullOrEmpty(value)) parts.Add(name + "=" + Uri.EscapeDataString(value));
+        }
+        Add("text", query.Text);
+        Add("minLevel", query.MinLevel);
+        Add("from", query.From?.ToString("O", CultureInfo.InvariantCulture));
+        Add("to", query.To?.ToString("O", CultureInfo.InvariantCulture));
+        Add("category", query.Category);
+        Add("traceId", query.TraceId);
+        Add("userId", query.UserId);
+        Add("projectId", query.ProjectId);
+        Add("channel", query.Channel);
+        return string.Join("&", parts);
+    }
+
+    private string ExportUrl(string format) => "/api/v1/admin/logs/export?format=" + format + "&" + FilterQueryString(Query());
+
+    private string FilesUrl
+    {
+        get
+        {
+            var query = Query();
+            var url = "/api/v1/admin/logs/files?stream=" + stream;
+            if (query.From is { } from) url += "&from=" + from.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if (query.To is { } to) url += "&to=" + to.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            return url;
+        }
+    }
+
+    private void OpenMail()
+    {
+        mailResult = null;
+        mailOpen = true;
+    }
+
+    private async Task SendMailAsync()
+    {
+        if (string.IsNullOrWhiteSpace(mailTo)) return;
+        sending = true;
+        mailResult = null;
+        var query = Query();
+        var request = mailMode == "files"
+            ? new LogMailRequest
+            {
+                To = mailTo, FilesStream = stream, FilesFrom = query.From is { } from ? DateOnly.FromDateTime(from.UtcDateTime) : null,
+                FilesTo = query.To is { } to ? DateOnly.FromDateTime(to.UtcDateTime) : null,
+            }
+            : new LogMailRequest { To = mailTo, Query = query };
+        await TryAsync(async () => mailResult = await QueryAdminAsync((sp, scope, ct) => sp.Get<LogStoreService>().EmailAsync(scope, request, ct)));
+        sending = false;
+    }
+
+    private void OpenDelete()
+    {
+        deleteConfirmation = null;
+        deleteError = null;
+        deleteBefore ??= DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        deleteOpen = true;
+    }
+
+    private async Task DeleteAsync()
+    {
+        deleteError = null;
+        if (deleteConfirmation?.Trim() != LogStoreService.DeleteConfirmation)
+        {
+            deleteError = L["LogsDeleteTypeError", LogStoreService.DeleteConfirmation];
+            return;
+        }
+        DateOnly? before = null;
+        if (deleteMode == "older")
+        {
+            if (!DateOnly.TryParseExact(deleteBefore, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+            {
+                deleteError = L["LogsDeleteDateError"];
+                return;
+            }
+            before = day;
+        }
+        // The second confirmation (the typed DELETE was the first).
+        if (!await Confirm.AskAsync(L["LogsDeleteTitle"], before is { } d ? L["LogsDeleteSecondOlder", d.ToString("d", CultureInfo.CurrentCulture)] : L["LogsDeleteSecondAll"],
+                L["LogsDeleteConfirm"], L["Cancel"], destructive: true))
+            return;
+        deleting = true;
+        var confirmation = deleteConfirmation;
+        var target = stream;
+        LogDeletionResult? result = null;
+        var ok = await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<LogStoreService>().DeleteAsync(scope, target, before, confirmation, ct)));
+        deleting = false;
+        if (ok && result is not null)
+        {
+            Toast.Success(L["LogsDeleted", result.Files, result.Entries]);
+            deleteOpen = false;
+            await SearchAsync();
+        }
+    }
+
+    private async Task VerifyAsync()
+    {
+        verifying = true;
+        await TryAsync(async () => chain = await QueryAdminAsync(async (sp, scope, _) =>
+        {
+            var service = sp.Get<LogStoreService>();
+            service.Status(scope);
+            await service.Store.FlushAsync();
+            return await Task.Run(() => SecurityChain.Verify(service.Store.Status.Folder));
+        }));
+        verifying = false;
+    }
+
+    // ---------------------------------------------------------------- formatting
+
+    private RenderFragment Fact(string label, string? value) => builder =>
+    {
+        if (string.IsNullOrEmpty(value)) return;
+        builder.OpenElement(0, "dt");
+        builder.AddContent(1, label);
+        builder.CloseElement();
+        builder.OpenElement(2, "dd");
+        builder.AddAttribute(3, "class", "ci-mono ci-break");
+        builder.AddAttribute(4, "dir", "ltr");
+        builder.AddContent(5, value);
+        builder.CloseElement();
+    };
+
+    private string ChannelName(string channel) => L["LogsChannel_" + channel] is { ResourceNotFound: false } text ? text.Value : channel;
+
+    private static string Stamp(DateTimeOffset value) => value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+
+    private static string ShortCategory(string category)
+    {
+        var parts = category.Split('.');
+        return parts.Length <= 2 ? category : string.Join('.', parts[^2..]);
+    }
+
+    private static string Shorten(string message) => message.Length <= 300 ? message : message[..300] + "…";
+
+    private static Tone LevelTone(string level) => level switch
+    {
+        "Critical" or "Error" => Tone.Error,
+        "Warning" => Tone.Warning,
+        "Information" => Tone.Info,
+        _ => Tone.Neutral,
+    };
+
+    private string RangeName(string preset) => preset switch
+    {
+        "all" => L["LogsAllTime"],
+        "custom" => L["LogsCustomRange"],
+        _ => TimeRangeSelection.PresetLabel(L, preset),
+    };
+
+    protected override void OnDispose()
+    {
+        StopTail();
+        tailStop?.Dispose();
+    }
+}

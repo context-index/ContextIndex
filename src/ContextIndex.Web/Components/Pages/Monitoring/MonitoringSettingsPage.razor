@@ -326,7 +326,8 @@
         await TryAsync(async () => await ExecuteAdminAsync(async (sp, scope, ct) =>
         {
             cleanup = await sp.Get<MonitoringMaintenance>().RunAsync(ct);
-            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "monitoring.retention-run", Target = "monitoring" }, ct);
+            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "monitoring.retention-completed", Target = "monitoring",
+                Details = $"deleted: {cleanup.MinuteBuckets + cleanup.HourlyBuckets + cleanup.RequestMinuteBuckets + cleanup.RequestHourlyBuckets} buckets, {cleanup.Notifications} notifications, {cleanup.IndexRuns} indexing runs; query texts cleared: {cleanup.QueryTexts}" }, ct);
         }), L["RetentionDone"]);
         runningRetention = false;
     }
@@ -334,11 +335,12 @@
     private async Task EvaluateAlertsAsync()
     {
         evaluatingAlerts = true;
-        await TryAsync(async () => await ExecuteAdminAsync(async (sp, _, ct) =>
+        await TryAsync(async () => await ExecuteAdminAsync(async (sp, scope, ct) =>
         {
             var evaluator = sp.GetServices<IHostedService>().OfType<AlertEvaluator>().FirstOrDefault()
                             ?? throw new InvalidOperationException(L["AlertsDisabledByConfiguration"]);
             await evaluator.EvaluateOnceAsync(ct);
+            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "monitoring.alerts-evaluated", Target = "alerts" }, ct);
         }), L["AlertsEvaluated"]);
         evaluatingAlerts = false;
     }

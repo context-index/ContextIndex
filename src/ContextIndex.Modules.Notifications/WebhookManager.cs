@@ -54,6 +54,7 @@ public sealed class WebhookManager(INotificationsDb db, INotificationSecretProte
         }
         if (errors.Count > 0) throw new ValidationException(errors);
 
+        var before = webhook is null ? null : WebhookAuditState(webhook);
         var created = webhook is null;
         webhook ??= new NotificationWebhook { OwnerUserId = ownerUserId, CreatedBy = actor.DisplayName };
         webhook.Name = name;
@@ -77,10 +78,20 @@ public sealed class WebhookManager(INotificationsDb db, INotificationSecretProte
         await audit.WriteAsync(new AuditEvent
         {
             Actor = actor.DisplayName, ActorId = actor.UserId, Action = created ? "notifications.webhook-created" : "notifications.webhook-updated",
-            Target = $"{webhook.Name} ({webhook.Display})", Details = ownerUserId is null ? "system webhook" : "personal webhook",
+            Target = $"{webhook.Name} ({webhook.Display})", Details = (ownerUserId is null ? "system webhook" : "personal webhook") + "; " +
+                (before is null ? AuditChanges.Values(WebhookAuditState(webhook)) : AuditChanges.Describe(before.Zip(WebhookAuditState(webhook), (b, a) => (b.Name, b.Value, a.Value)).ToArray()) ?? "no changes"),
         }, cancellationToken);
         return webhook;
     }
+
+    /// <summary>The audited fields of a webhook: the URL only as its display (host), secrets only whether they are set.</summary>
+    private static (string Name, object? Value)[] WebhookAuditState(NotificationWebhook w) =>
+    [
+        ("Name", w.Name), ("Target", w.Display), ("Format", w.Format), ("SecretHeaderName", w.SecretHeaderName),
+        ("SecretHeaderValue", w.ProtectedSecretHeaderValue is null ? null : AuditChanges.Masked + "#" + w.ProtectedSecretHeaderValue.GetHashCode(StringComparison.Ordinal)),
+        ("SigningKey", w.ProtectedSigningKey is null ? null : AuditChanges.Masked + "#" + w.ProtectedSigningKey.GetHashCode(StringComparison.Ordinal)),
+        ("EventTypes", w.EventTypesJson), ("MinSeverity", w.MinSeverity), ("Language", w.Language), ("Enabled", w.Enabled),
+    ];
 
     public async Task DeleteAsync(AccessScope actor, Guid id, string? ownerUserId, CancellationToken cancellationToken)
     {

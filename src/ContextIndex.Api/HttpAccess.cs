@@ -30,7 +30,16 @@ public sealed class AdministratorScopeFilter : IEndpointFilter
     {
         var scope = await context.HttpContext.GetAccessScopeAsync();
         if (!scope.IsAdministrator || scope.ApiKeyId is not null)
+        {
+            // A refused administrative request is security-relevant (a demoted administrator, a probing account): audited with the route.
+            if (context.HttpContext.RequestServices.GetService<Core.Auditing.IAuditLog>() is { } audit)
+                await audit.WriteAsync(new Core.Auditing.AuditEvent
+                {
+                    Actor = scope.DisplayName, ActorId = scope.UserId, Action = "access.denied", Success = false,
+                    Target = $"{context.HttpContext.Request.Method} {context.HttpContext.Request.Path}", Details = "administrator permission required",
+                }, CancellationToken.None);
             return Results.Problem("Administrator permission is required.", statusCode: StatusCodes.Status403Forbidden, title: "Forbidden");
+        }
         return await next(context);
     }
 }

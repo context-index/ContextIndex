@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Security.Cryptography;
+using ContextIndex.Api;
 using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
@@ -120,7 +121,7 @@ public static class SetupDatabaseStep
                 entry = entry with { Errors = [ex.Message] };
             }
             return Results.LocalRedirect("/account/setup?database=postgresql&result=" + results.Add(entry));
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("database.selection-saved", "management database").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         // Polled by the restarting page: a different boot id means the new host answers.
         account.MapGet("/setup/status", (HostRestart restart) => Results.Json(new { boot = restart.BootId })).AllowAnonymous();

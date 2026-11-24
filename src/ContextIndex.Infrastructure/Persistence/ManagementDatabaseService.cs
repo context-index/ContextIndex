@@ -85,7 +85,7 @@ public sealed class ManagementDatabaseService(
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TestTimeout);
         var (success, message) = await module.TestConnectionAsync(connectionString, timeout.Token);
-        if (module.Provider != DatabaseProvider.PostgreSql) return new ManagementDatabaseTestResult(success, message, null, null);
+        if (module.Provider != DatabaseProvider.PostgreSql) return await AuditTestAsync(scope, module.Provider, new ManagementDatabaseTestResult(success, message, null, null), cancellationToken);
         // Reported also when another check failed (for example pgvector), so every fix is shown at once.
         var privileges = await module.GetRolePrivilegesAsync(connectionString, timeout.Token);
         // Only for a server that answered (an unreachable one would wait for another connection timeout).
@@ -97,7 +97,20 @@ public sealed class ManagementDatabaseService(
                 ServiceMessages.Format(ServiceMessages.PgCreateDbConfirmed, privileges.Role)),
             _ => new ManagementDatabaseTestResult(false, message, false, DatabaseConnectorService.CreateDatabaseRequired(privileges.Role)),
         };
-        return result with { SetupFacts = facts, PgvectorIssue = PgvectorIssueOf(success, facts) };
+        return await AuditTestAsync(scope, module.Provider, result with { SetupFacts = facts, PgvectorIssue = PgvectorIssueOf(success, facts) }, cancellationToken);
+    }
+
+    /// <summary>A connection test reaches another server with credentials: audited with its outcome (never the connection string).</summary>
+    private async Task<ManagementDatabaseTestResult> AuditTestAsync(AccessScope scope, DatabaseProvider provider, ManagementDatabaseTestResult result,
+        CancellationToken cancellationToken)
+    {
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "database.connection-tested", Target = provider.ToString(), Success = result.Success,
+            Details = "management database" + (result.CanCreateDatabases is { } create ? $"; can create databases: {(create ? "yes" : "no")}" : "") +
+                      (result.PgvectorIssue is { } issue ? "; pgvector: " + issue : "") + (result.Success ? "" : "; " + result.Message),
+        }, cancellationToken);
+        return result;
     }
 
     /// <summary>
@@ -144,7 +157,7 @@ public sealed class ManagementDatabaseService(
         await audit.WriteAsync(new AuditEvent
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = "database.selection-saved", Target = module.Provider.ToString(),
-            Details = server + "Takes effect after a restart; the new management database starts empty (nothing is migrated).",
+            Details = server + $"Previous: {database.Provider}. Takes effect after a restart; the new management database starts empty (nothing is migrated).",
         }, cancellationToken);
         return Get(scope);
     }

@@ -30,6 +30,40 @@
     }
     document.addEventListener("visibilitychange", applyHidden);
 
+    // A form of the static account pages that posts (sign-in, two-factor, recovery, setup): its submit button turns busy (A2 Frame sweep
+    // from the page's <template id="ci-busy-mark">, aria-busy) until the next page arrives; restored when the page comes back from the cache.
+    document.addEventListener("submit", function (event) {
+        var form = event.target;
+        if (!form || !form.closest || !form.closest(".ci-auth-card")) return;
+        var button = event.submitter;
+        setTimeout(function () {
+            if (event.defaultPrevented || !button || !button.classList || !button.classList.contains("ci-btn") || button.getAttribute("aria-busy") === "true") return;
+            button.setAttribute("aria-busy", "true");
+            button.classList.add("ci-btn-loading");
+            var template = document.getElementById("ci-busy-mark");
+            if (!template || !template.content.firstElementChild) return;
+            var mark = template.content.firstElementChild.cloneNode(true);
+            var icon = button.querySelector(".ci-icon");
+            button.__ciIcon = icon;
+            if (icon) icon.replaceWith(mark);
+            else button.insertBefore(mark, button.firstChild);
+            button.__ciMark = mark;
+        }, 0);
+    });
+    window.addEventListener("pageshow", function (event) {
+        if (!event.persisted) return;
+        var busy = document.querySelectorAll(".ci-auth-card .ci-btn[aria-busy=true]");
+        for (var i = 0; i < busy.length; i++) {
+            var button = busy[i];
+            button.removeAttribute("aria-busy");
+            button.classList.remove("ci-btn-loading");
+            if (button.__ciMark) {
+                if (button.__ciIcon) button.__ciMark.replaceWith(button.__ciIcon);
+                else button.__ciMark.remove();
+            }
+        }
+    });
+
     if (!("IntersectionObserver" in window) || !("MutationObserver" in window)) return;
 
     var observer = new IntersectionObserver(function (entries) {

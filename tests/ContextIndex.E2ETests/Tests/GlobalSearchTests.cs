@@ -33,7 +33,7 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
     /// <summary>Opens the global search with Ctrl+K and types the query (as a user would).</summary>
     private async Task SearchAsync(string query, int delay = 20)
     {
-        await Page.Keyboard.PressAsync("Control+K");
+        await Page.Keyboard.PressAsync("ControlOrMeta+K");
         await Expect(Field).ToBeFocusedAsync();
         await Expect(Field).ToHaveAttributeAsync("aria-expanded", "true");
         await Page.Keyboard.TypeAsync(query, new() { Delay = delay });
@@ -79,7 +79,7 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
         await Expect(Field).ToHaveValueAsync("");
 
         // Enter right after typing (nothing selected) opens the full search page with the query.
-        await Page.Keyboard.PressAsync("Control+K");
+        await Page.Keyboard.PressAsync("ControlOrMeta+K");
         await Expect(Field).ToBeFocusedAsync();
         await Expect(Field).ToHaveAttributeAsync("aria-expanded", "true");
         await Page.Keyboard.TypeAsync("invoice archive");
@@ -89,7 +89,7 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
         await Expect(Page.Locator("main h1")).ToBeFocusedAsync();
 
         // The search is remembered: the empty field offers it again.
-        await Page.Keyboard.PressAsync("Control+K");
+        await Page.Keyboard.PressAsync("ControlOrMeta+K");
         await Expect(Page.Locator("[data-group=recent-searches] [role=option]").Filter(new() { HasText = "invoice archive" })).ToBeVisibleAsync();
         await Expect(Page.Locator("[data-group=recent-items] [role=option]").Filter(new() { HasText = "schema.sql" })).ToBeVisibleAsync();
         await Page.Keyboard.PressAsync("Escape");
@@ -101,7 +101,7 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
     public async Task Typing_quickly_cancels_the_previous_queries_and_shows_the_last_one()
     {
         await GotoAsync("/projects");
-        await Page.Keyboard.PressAsync("Control+K");
+        await Page.Keyboard.PressAsync("ControlOrMeta+K");
         // No delay between the keystrokes: every keystroke cancels the query of the previous one.
         await Page.Keyboard.TypeAsync("usp_CloseOrder", new() { Delay = 0 });
         await Expect(Searching).ToHaveCountAsync(0);
@@ -111,7 +111,7 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
         foreach (var mark in await Group("code").Locator("mark").AllInnerTextsAsync())
             Assert.Equal("usp_closeorder", mark.ToLowerInvariant());
         // Backspace to a shorter query and on: the panel follows the field.
-        await Page.Keyboard.PressAsync("Control+A");
+        await Page.Keyboard.PressAsync("ControlOrMeta+A");
         await Page.Keyboard.TypeAsync("legacy", new() { Delay = 0 });
         await Expect(Searching).ToHaveCountAsync(0);
         await Expect(Group("projects").GetByRole(AriaRole.Option).Filter(new() { HasText = "Legacy docs" })).ToBeVisibleAsync();
@@ -157,7 +157,7 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
         await WaitForInteractiveAsync();
         await NavigationFocusAsync();
-        await Page.Keyboard.PressAsync("Control+K");
+        await Page.Keyboard.PressAsync("ControlOrMeta+K");
         await Expect(Field.Or(Page.Locator("[data-ci-gs-input]"))).ToBeFocusedAsync();
         await Page.Keyboard.TypeAsync("usp_CloseOrder", new() { Delay = 20 });
         await Expect(Searching).ToHaveCountAsync(0);
@@ -206,7 +206,7 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
         foreach (var group in administratorGroups) await Expect(Group(group)).ToHaveCountAsync(0);
         await Expect(Listbox.Locator("[role=option]").Filter(new() { HasTextRegex = new Regex("Settings|Security audit|Users & Access") })).ToHaveCountAsync(0);
 
-        await Page.Keyboard.PressAsync("Control+A");
+        await Page.Keyboard.PressAsync("ControlOrMeta+A");
         await Page.Keyboard.TypeAsync("usp_CloseOrder", new() { Delay = 20 });
         await Expect(Searching).ToHaveCountAsync(0);
         await Expect(Group("code")).ToHaveCountAsync(0);
@@ -237,13 +237,13 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
             await Page.Keyboard.PressAsync("ArrowDown");
             await Page.Keyboard.PressAsync("ArrowDown");
             await ShotAsync($"desktop-{theme}-results");
-            await Page.Keyboard.PressAsync("Control+A");
+            await Page.Keyboard.PressAsync("ControlOrMeta+A");
             await Page.Keyboard.PressAsync("Backspace");
             await ShotAsync($"desktop-{theme}-recent");
             await Page.Keyboard.TypeAsync("cpu limit", new() { Delay = 20 });
             await Expect(Searching).ToHaveCountAsync(0);
             await ShotAsync($"desktop-{theme}-setting");
-            await Page.Keyboard.PressAsync("Control+A");
+            await Page.Keyboard.PressAsync("ControlOrMeta+A");
             await Page.Keyboard.TypeAsync("qqzzxx", new() { Delay = 20 });
             await Expect(Searching).ToHaveCountAsync(0);
             await ShotAsync($"desktop-{theme}-no-results");
@@ -253,7 +253,7 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
         await Page.GotoAsync("/culture/set?culture=ar&returnUrl=%2Fprojects");
         await WaitForInteractiveAsync();
         await Page.EvaluateAsync("t => window.ci.theme.set(t)", "dark");
-        await Page.Keyboard.PressAsync("Control+K");
+        await Page.Keyboard.PressAsync("ControlOrMeta+K");
         await Page.Keyboard.TypeAsync("usp_CloseOrder", new() { Delay = 20 });
         await Expect(Searching).ToHaveCountAsync(0);
         await Page.Keyboard.PressAsync("ArrowDown");
@@ -261,7 +261,7 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
         await Page.Keyboard.PressAsync("Escape");
         await Page.SetViewportSizeAsync(390, 844);
         await Page.Locator("[data-ci-gs-input]").ClickAsync();
-        await Page.Keyboard.PressAsync("Control+A");
+        await Page.Keyboard.PressAsync("ControlOrMeta+A");
         await Page.Keyboard.TypeAsync("shop", new() { Delay = 20 });
         await Expect(Searching).ToHaveCountAsync(0);
         await ShotAsync("phone-arabic-results");

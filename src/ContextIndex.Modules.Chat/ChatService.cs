@@ -54,8 +54,30 @@ public sealed class ChatService(
     ProjectKnowledgeTools? tools = null,
     IReleaseNotesSource? releaseNotes = null,
     ChatAnswerManager? answers = null,
-    ContextIndex.Core.Usage.FeatureUsageCounters? featureUsage = null)
+    ContextIndex.Core.Usage.FeatureUsageCounters? featureUsage = null,
+    IAuditLog? audit = null)
 {
+    /// <summary>
+    /// Audits a change of the caller's chat data: which conversation and which settings (old → new), never the text of questions,
+    /// answers, titles or memories.
+    /// </summary>
+    private async Task AuditAsync(AccessScope scope, string action, string? target, string? details, CancellationToken cancellationToken)
+    {
+        if (audit is null) return;
+        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = action, Target = target, Details = details },
+            cancellationToken);
+    }
+
+    /// <summary>The audited settings of a conversation (no title, no text).</summary>
+    private static (string Name, object? Value)[] AuditState(ChatConversation c) =>
+    [
+        ("Model", c.Model ?? "(default)"), ("ScopeMode", c.ScopeMode), ("Projects", c.ProjectIdsJson), ("ProjectSearch", c.ProjectSearch),
+        ("WebSearch", c.WebSearch), ("ShowReasoning", c.ShowReasoning), ("Options", c.OptionsJson),
+    ];
+
+    private static string? DescribeChange((string Name, object? Value)[] before, (string Name, object? Value)[] after) =>
+        AuditChanges.Describe(before.Zip(after, (b, a) => (b.Name, b.Value, a.Value)).ToArray());
+
     public const int MaxQuestionLength = 4000;
     public const int MaxTitleLength = 200;
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -296,6 +318,7 @@ public sealed class ChatService(
         // A choice that differs from the preselection was made by the user (Think switched before the first question): remember it.
         if (request.ShowReasoning is { } chosen && chosen != preferredReasoning) RememberShowReasoning(user, chosen);
         await db.SaveChangesAsync(cancellationToken);
+        await AuditAsync(scope, "chat.conversation-created", conversation.Id.ToString(), AuditChanges.Values(AuditState(conversation)), cancellationToken);
         return await GetAsync(scope, conversation.Id, cancellationToken);
     }
 
@@ -317,6 +340,8 @@ public sealed class ChatService(
     {
         var conversation = await LoadAsync(scope, id, tracking: true, cancellationToken);
         var settings = await settingsStore.GetAsync(cancellationToken);
+        var before = AuditState(conversation);
+        var previousTitle = conversation.Title;
         if (request.Title is not null) conversation.Title = ValidateTitle(request.Title);
         if (request.Model is not null)
         {
@@ -346,6 +371,12 @@ public sealed class ChatService(
         }
         conversation.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
+        // The title is the user's text: only that it changed.
+        var changes = string.Join("; ", new[]
+        {
+            DescribeChange(before, AuditState(conversation)), previousTitle != conversation.Title ? "Title: changed" : null,
+        }.OfType<string>());
+        if (changes.Length > 0) await AuditAsync(scope, "chat.conversation-updated", id.ToString(), changes, cancellationToken);
         return await GetAsync(scope, id, cancellationToken);
     }
 
@@ -356,6 +387,7 @@ public sealed class ChatService(
         await db.ChatMessages.Where(m => m.ConversationId == id).ExecuteDeleteAsync(cancellationToken);
         db.ChatConversations.Remove(conversation);
         await db.SaveChangesAsync(cancellationToken);
+        await AuditAsync(scope, "chat.conversation-deleted", id.ToString(), null, cancellationToken);
     }
 
     /// <summary>Deletes every conversation of the caller.</summary>
@@ -365,7 +397,9 @@ public sealed class ChatService(
         var ids = await db.ChatConversations.Where(c => c.UserId == userId).Select(c => c.Id).ToListAsync(cancellationToken);
         foreach (var id in ids) registry.Stop(id, userId);
         await db.ChatMessages.Where(m => ids.Contains(m.ConversationId)).ExecuteDeleteAsync(cancellationToken);
-        return await db.ChatConversations.Where(c => c.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        var deleted = await db.ChatConversations.Where(c => c.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        await AuditAsync(scope, "chat.conversations-deleted", userId, $"conversations: {deleted}", cancellationToken);
+        return deleted;
     }
 
     /// <summary>Stops the running answer of a conversation (the partial answer is stored as stopped).</summary>
@@ -373,6 +407,7 @@ public sealed class ChatService(
     {
         var conversation = await LoadAsync(scope, id, tracking: false, cancellationToken);
         if (!registry.Stop(id, conversation.UserId)) throw new InvalidOperationException(ServiceMessages.ChatNoGenerationRunning);
+        await AuditAsync(scope, "chat.answer-stopped", id.ToString(), null, cancellationToken);
     }
 
     public bool IsGenerating(Guid id) => registry.IsRunning(id);
@@ -394,6 +429,8 @@ public sealed class ChatService(
         if (!settings.ConversationMemoryAllowed && (request.Enabled == true || !string.IsNullOrWhiteSpace(request.Memory)))
             throw new InvalidOperationException(ServiceMessages.ChatMemoryNotAllowed);
         var redacted = false;
+        var wasEnabled = conversation.MemoryEnabled;
+        var previousMemory = conversation.Memory;
         if (request.Memory is not null)
         {
             conversation.Memory = NullIfEmpty(ValidateMemory(request.Memory, out redacted));
@@ -402,6 +439,8 @@ public sealed class ChatService(
         if (request.Enabled is { } enabled) conversation.MemoryEnabled = enabled;
         conversation.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
+        await AuditAsync(scope, "chat.memory-updated", id.ToString(), MemoryChange(wasEnabled, conversation.MemoryEnabled, previousMemory, conversation.Memory),
+            cancellationToken);
         return ConversationMemory(conversation, settings, redacted);
     }
 
@@ -418,6 +457,7 @@ public sealed class ChatService(
         conversation.MemoryUpdatedAt = conversation.UpdatedAt = DateTimeOffset.UtcNow;
         message.MemoryProposal = null;
         await db.SaveChangesAsync(cancellationToken);
+        await AuditAsync(scope, "chat.memory-proposal-accepted", id.ToString(), $"message: {messageId}", cancellationToken);
         return ConversationMemory(conversation, settings, redacted);
     }
 
@@ -428,6 +468,14 @@ public sealed class ChatService(
                       ?? throw new NotFoundException(ServiceMessages.ChatConversationNotFound);
         message.MemoryProposal = null;
         await db.SaveChangesAsync(cancellationToken);
+        await AuditAsync(scope, "chat.memory-proposal-dismissed", id.ToString(), $"message: {messageId}", cancellationToken);
+    }
+
+    /// <summary>A memory change for the audit log: switched on/off and whether the text changed or was cleared, never the text.</summary>
+    private static string? MemoryChange(bool wasEnabled, bool enabled, string? before, string? after)
+    {
+        var text = before == after ? null : after is null ? "Text: cleared" : "Text: changed";
+        return string.Join("; ", new[] { AuditChanges.Change("Enabled", wasEnabled, enabled), text }.OfType<string>()) is { Length: > 0 } changes ? changes : "no changes";
     }
 
     /// <summary>Rates an answer of the caller's conversation (helpful / not helpful) or removes the rating.</summary>
@@ -438,10 +486,13 @@ public sealed class ChatService(
         if (!ChatFeedback.IsValid(value)) throw ValidationException.For("Feedback", ServiceMessages.ChatFeedbackInvalid);
         var message = await db.ChatMessages.FirstOrDefaultAsync(m => m.ConversationId == id && m.Id == messageId && m.Role == ChatRoles.Assistant, cancellationToken)
                       ?? throw new NotFoundException(ServiceMessages.ChatConversationNotFound);
+        var previousFeedback = message.Feedback;
         message.Feedback = value;
         // The analytics keep the rating (without any text).
         foreach (var record in await db.ChatUsage.Where(u => u.MessageId == messageId).ToListAsync(cancellationToken)) record.Feedback = value;
         await db.SaveChangesAsync(cancellationToken);
+        await AuditAsync(scope, "chat.feedback-saved", id.ToString(),
+            $"message: {messageId}; " + (AuditChanges.Change("Rating", previousFeedback, value) ?? "Rating: unchanged"), cancellationToken);
         return View(message, scope);
     }
 
@@ -462,6 +513,8 @@ public sealed class ChatService(
             throw new InvalidOperationException(ServiceMessages.ChatMemoryNotAllowed);
         var user = await UserSettingsAsync(userId, cancellationToken);
         var redacted = false;
+        var wasEnabled = user.MemoryEnabled;
+        var previousMemory = user.Memory;
         if (request.Memory is not null)
         {
             user.Memory = NullIfEmpty(ValidateMemory(request.Memory, out redacted));
@@ -470,6 +523,7 @@ public sealed class ChatService(
         if (request.Enabled is { } enabled) user.MemoryEnabled = enabled;
         user.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
+        await AuditAsync(scope, "chat.memory-updated", "user memory", MemoryChange(wasEnabled, user.MemoryEnabled, previousMemory, user.Memory), cancellationToken);
         return UserMemory(user, settings, redacted);
     }
 
@@ -538,6 +592,9 @@ public sealed class ChatService(
         var settings = await settingsStore.GetAsync(cancellationToken);
         if (!settings.Enabled) throw new InvalidOperationException(ServiceMessages.ChatDisabled);
         var conversation = await LoadAsync(scope, conversationId, tracking: true, cancellationToken);
+        // Who asked and how (never the question): regenerations and answers to an access request included.
+        await AuditAsync(scope, "chat.question-asked", conversationId.ToString(),
+            request.Regenerate ? "regenerate" : request.ConsentMessageId is { } answered ? $"answer to access request {answered}" : null, cancellationToken);
 
         ChatMessage? regenerated = null;
         List<ChatMessage> replaced = [];
@@ -971,6 +1028,8 @@ public sealed class ChatService(
                 ToolCalls = projectData.Count(d => d.Trigger != ChatToolTriggers.Context), WebSearches = web ? 1 : 0,
             });
             Record(scope, projects, stopwatch, evidence.Count + webSources.Count, success: status != ChatMessageStatus.Error);
+            ContextIndex.Core.Diagnostics.ProductMetrics.ChatAnswer(modelText, scope.Channel is { Length: > 0 and <= 16 } metricChannel ? metricChannel : "ui", status, message.PromptTokens,
+                message.CompletionTokens, message.DurationMs, firstTokenMs, firstAnswer, evidence.Count + webSources.Count, projectData.Count(d => d.Trigger != ChatToolTriggers.Context), web ? 1 : 0);
             // The model answered that it cannot see the user's projects although the question was about them: offer access after the answer.
             // Both signals are required (the question mentions projects, the answer's first sentences say "no access") to keep this rare.
             ChatMessageView? followUp = null;
@@ -1199,6 +1258,10 @@ public sealed class ChatService(
         conversation.UpdatedAt = now;
         await db.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Access request {Message} of conversation {Conversation}: {State}", messageId, id, consent.State);
+        ContextIndex.Core.Diagnostics.ProductMetrics.ConsentDecided(consent.State);
+        await AuditAsync(scope, consent.State == ChatConsentStates.Declined ? "chat.consent-declined" : "chat.consent-granted", id.ToString(),
+            $"message: {messageId}; decision: {consent.State}" + (consent.State == ChatConsentStates.Declined ? "" : consent.AllProjects ? "; projects: all" : $"; projects: {string.Join(", ", consent.AllowedProjectIds ?? [])}"),
+            cancellationToken);
         return await GetAsync(scope, id, cancellationToken);
     }
 

@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>Μόνο εγκεκριμένη γνώση</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# προσπάθεια} other {# προσπάθειες}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Συμβάντα ελέγχου</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>Διατήρηση αρχείου ελέγχου (ημέρες)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>Συμβάντα σχετικά με την ασφάλεια: συνδέσεις, αλλαγές δικαιωμάτων, κλειδιά API και διαμόρφωση.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>Διαγραφή εγγραφών ελέγχου μετά από (ημέρες)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Κάθε αλλαγή και κάθε εξαγωγή: ποιος, πότε, πώς, τι άλλαξε (παλιό → νέο) και το αποτέλεσμα.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# συμβάν} other {# συμβάντα}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>αυτόματα</value></data>
   <data name="Available" xml:space="preserve"><value>Διαθέσιμο</value></data>
@@ -4202,14 +4202,33 @@
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Τύποι αρχείων στις ρυθμίσεις</value></data>
   <data name="AnalysisDepth" xml:space="preserve"><value>Ανάλυση</value></data>
   <data name="FileExtensionsAndNames" xml:space="preserve"><value>Επεκτάσεις και ονόματα αρχείων</value></data>
-  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Πλήρης (σημασιολογική)</value></data>
-  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Δομική</value></data>
-  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Ρυθμίσεις</value></data>
-  <data name="LanguageDepth_Text" xml:space="preserve"><value>Κείμενο</value></data>
-  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Ανάλυση επιπέδου μεταγλωττιστή: τύποι, μέλη, αναφορές και κλήσεις.</value></data>
-  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Δηλώσεις με ακριβείς γραμμές, εισαγωγές και κληρονομικότητα· τμήματα κατά τις δηλώσεις.</value></data>
-  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Τμήματα κατά τις διαδρομές κλειδιών (π.χ. services &gt; web).</value></data>
-  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Τμήματα κατά παραγράφους και επικεφαλίδες.</value></data>
+  <data name="CodeLevel_Compiler" xml:space="preserve"><value>Μεταγλωττιστής (Roslyn/ScriptDom)</value></data>
+  <data name="CodeLevel_Parser" xml:space="preserve"><value>Αναλυτής της γλώσσας</value></data>
+  <data name="CodeLevel_Syntax" xml:space="preserve"><value>Συντακτική (Tree-sitter)</value></data>
+  <data name="CodeLevel_Structural" xml:space="preserve"><value>Δομική</value></data>
+  <data name="CodeLevel_Configuration" xml:space="preserve"><value>Ρυθμίσεις</value></data>
+  <data name="CodeLevel_Text" xml:space="preserve"><value>Κείμενο</value></data>
+  <data name="CodeLevelHint_Compiler" xml:space="preserve"><value>Εμπρόσθιο τμήμα μεταγλωττιστή (Roslyn για C#, ScriptDom για T-SQL): τύποι, μέλη, αναφορές και κλήσεις.</value></data>
+  <data name="CodeLevelHint_Parser" xml:space="preserve"><value>Λεκτικός και συντακτικός αναλυτής της ίδιας της γλώσσας: τύποι, μέλη, εισαγωγές και κληρονομικότητα.</value></data>
+  <data name="CodeLevelHint_Syntax" xml:space="preserve"><value>Συντακτικά δέντρα: δηλώσεις με τα ακριβή τους εύρη, εισαγωγές και κλήσεις μέσα σε αρχεία και μεταξύ αρχείων.</value></data>
+  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>Δηλώσεις με ακριβείς γραμμές, εισαγωγές και κληρονομικότητα· τμήματα κατά τις δηλώσεις.</value></data>
+  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>Τμήματα κατά τις διαδρομές κλειδιών (π.χ. services &gt; web).</value></data>
+  <data name="CodeLevelHint_Text" xml:space="preserve"><value>Τμήματα κατά παραγράφους και επικεφαλίδες.</value></data>
+  <data name="LanguageAnalyzer" xml:space="preserve"><value>Αναλυτής</value></data>
+  <data name="LanguageFeatures" xml:space="preserve"><value>Εξάγονται</value></data>
+  <data name="LanguageFeatureDeclarations" xml:space="preserve"><value>Δηλώσεις</value></data>
+  <data name="LanguageFeatureImports" xml:space="preserve"><value>Εισαγωγές</value></data>
+  <data name="LanguageFeatureCalls" xml:space="preserve"><value>Κλήσεις</value></data>
+  <data name="LanguageFeatureCrossFileCalls" xml:space="preserve"><value>Κλήσεις μεταξύ αρχείων</value></data>
+  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>Μόνο τμήματα</value></data>
+  <data name="TreeSitterActive" xml:space="preserve"><value>Tree-sitter ενεργό</value></data>
+  <data name="TreeSitterActiveHint" xml:space="preserve"><value>Η εγγενής βιβλιοθήκη και οι {0} γραμματικές της φορτώθηκαν σε αυτόν τον υπολογιστή: οι γλώσσες του συντακτικού επιπέδου αναλύονται με συντακτικά δέντρα.</value></data>
+  <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter ανενεργό</value></data>
+  <data name="TreeSitterOffHint" xml:space="preserve"><value>Έχει οριστεί {0}=0: οι γλώσσες με υποστήριξη Tree-sitter αναλύονται δομικά.</value></data>
+  <data name="TreeSitterUnavailable" xml:space="preserve"><value>Tree-sitter εν μέρει μη διαθέσιμο</value></data>
+  <data name="TreeSitterUnavailableHint" xml:space="preserve"><value>Φορτώθηκαν {0} από {1} γραμματικές σε αυτόν τον υπολογιστή· οι γλώσσες των οποίων η γραμματική δεν φορτώθηκε αναλύονται δομικά (η αιτία φαίνεται στη γραμμή τους).</value></data>
+  <data name="TreeSitterFallbackOff" xml:space="preserve"><value>Το Tree-sitter είναι απενεργοποιημένο</value></data>
+  <data name="TreeSitterFallbackUnavailable" xml:space="preserve"><value>Το Tree-sitter δεν φορτώθηκε</value></data>
   <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
   <data name="AiRtEnergyOffHint" xml:space="preserve"><value>Η εξοικονόμηση ενέργειας αφαιρεί από τη μνήμη τα μοντέλα που δεν χρησιμοποίησε κανείς για λίγο, ώστε να ελευθερωθούν μνήμη και ενέργεια· φορτώνονται ξανά αυτόματα όταν χρειαστούν.</value></data>
   <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Ρυθμίσεις εξοικονόμησης ενέργειας</value></data>
@@ -4714,7 +4733,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Χρησιμοποιούνται μόνο για στατιστικούς σκοπούς και για τη βελτίωση του προϊόντος.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>Το ContextIndex μετρά τοπικά ανά ώρα και στέλνει τις μετρήσεις μία φορά την ημέρα ως μία αναφορά.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Τι αποστέλλεται</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>Ωριαίες μετρήσεις (αναζητήσεις ανά λειτουργία, αιτήματα HTTP API ανά περιοχή, κλήσεις εργαλείων MCP, εκτελέσεις ευρετηρίασης, απαντήσεις συνομιλίας και παραγόμενα tokens), τα αναγνωριστικά καταλόγου των μοντέλων που χρησιμοποιούνται και κατηγορίες αυτής της εγκατάστασης: έκδοση, λειτουργικό σύστημα, πυρήνες επεξεργαστή, μνήμη, κατασκευαστής και κατηγορία GPU, τύπος βάσης δεδομένων, αριθμός έργων και κατά προσέγγιση σύνολα ευρετηριασμένων αρχείων.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Ωριαίες μετρήσεις (αναζητήσεις ανά λειτουργία, αιτήματα HTTP API ανά περιοχή, κλήσεις εργαλείων MCP, εκτελέσεις ευρετηρίασης, τμήματα με ενσωμάτωση και τα tokens τους, απαντήσεις συνομιλίας και παραγόμενα tokens), τα αναγνωριστικά καταλόγου των μοντέλων που χρησιμοποιούνται και κατηγορίες αυτής της εγκατάστασης: έκδοση, λειτουργικό σύστημα, πυρήνες επεξεργαστή, μνήμη, κατασκευαστής και κατηγορία GPU, τύπος βάσης δεδομένων, αριθμός έργων και κατά προσέγγιση σύνολα ευρετηριασμένων αρχείων.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Τι δεν αποστέλλεται ποτέ</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Κανένα προσωπικό δεδομένο, κανένα περιεχόμενο αρχείων, κανένα όνομα έργου ή αρχείου, καμία διαδρομή, κανένα ερώτημα αναζήτησης ή prompt, κανένα όνομα χρήστη. Οι διευθύνσεις IP δεν αποθηκεύονται: ο παραλήπτης εξάγει από τη σύνδεση μόνο τη χώρα και την ήπειρο.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Οι αποθηκευμένες ώρες είναι αλυσιδωμένες με hash και κάθε αναφορά υπογράφεται, οπότε οι αλλαγές στα αποθηκευμένα στατιστικά εντοπίζονται. Ένας πελάτης του οποίου ο πηγαίος κώδικας είναι δημόσιος δεν μπορεί να γίνει πλήρως απαραβίαστος· η πραγματική προστασία είναι οι έλεγχοι του παραλήπτη.</value></data>
@@ -4807,6 +4826,300 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Να επιτραπεί μία φορά</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Μόνο για αυτή την απάντηση. Η συνομιλία μένει ως έχει και θα ρωτήσω ξανά την επόμενη φορά.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Επιτράπηκε η πρόσβαση μία φορά · Έργα ({0})</value></data>
+  <data name="NavObservability" xml:space="preserve"><value>Παρατηρησιμότητα</value></data>
+  <data name="NavLogs" xml:space="preserve"><value>Αρχεία καταγραφής</value></data>
+  <data name="ObsSubtitle" xml:space="preserve"><value>Αποστείλετε μετρήσεις, ίχνη και αρχεία καταγραφής στο Grafana, Prometheus, Loki, Tempo ή σε οποιοδήποτε backend OpenTelemetry και διατηρήστε μια τοπική αποθήκη αρχείων καταγραφής για διερευνήσεις. Οι αλλαγές ισχύουν αμέσως, χωρίς επανεκκίνηση.</value></data>
+  <data name="ObsOpenLogs" xml:space="preserve"><value>Άνοιγμα αρχείων καταγραφής</value></data>
+  <data name="ObsExportStatus" xml:space="preserve"><value>Εξαγωγή τηλεμετρίας</value></data>
+  <data name="ObsExportActive" xml:space="preserve"><value>Εξαγωγή σε εξέλιξη</value></data>
+  <data name="ObsExportFailing" xml:space="preserve"><value>Η εξαγωγή αποτυγχάνει</value></data>
+  <data name="ObsEndpoint" xml:space="preserve"><value>Τελικό σημείο OTLP</value></data>
+  <data name="ObsProtocol" xml:space="preserve"><value>Πρωτόκολλο</value></data>
+  <data name="ObsSource" xml:space="preserve"><value>Ρύθμιση από</value></data>
+  <data name="ObsSourceEnvironment" xml:space="preserve"><value>Περιβάλλον (OTEL_EXPORTER_OTLP_ENDPOINT)</value></data>
+  <data name="ObsSourceDashboard" xml:space="preserve"><value>Αυτή η σελίδα</value></data>
+  <data name="ObsSignals" xml:space="preserve"><value>Σήματα</value></data>
+  <data name="ObsLastSuccess" xml:space="preserve"><value>Τελευταία επιτυχής εξαγωγή</value></data>
+  <data name="ObsLastError" xml:space="preserve"><value>Τελευταίο σφάλμα</value></data>
+  <data name="ObsSavedInDashboard" xml:space="preserve"><value>Ισχύουν οι ρυθμίσεις αυτής της σελίδας. Οι τιμές που μένουν κενές εδώ (τελικό σημείο, πρωτόκολλο, κεφαλίδες) προέρχονται από τις μεταβλητές περιβάλλοντος OTEL_EXPORTER_OTLP_*.</value></data>
+  <data name="ObsFromConfiguration" xml:space="preserve"><value>Δεν έχουν αποθηκευτεί ακόμη ρυθμίσεις εδώ: ισχύει η διαμόρφωση (ContextIndex:Observability και οι μεταβλητές περιβάλλοντος OTEL_EXPORTER_OTLP_*). Η αποθήκευση αυτής της σελίδας την αντικαθιστά.</value></data>
+  <data name="ObsLogStoreStatus" xml:space="preserve"><value>Αποθήκη αρχείων καταγραφής</value></data>
+  <data name="ObsLogFolder" xml:space="preserve"><value>Φάκελος αρχείων καταγραφής</value></data>
+  <data name="ObsStreamFacts" xml:space="preserve"><value>{0} σε {1} αρχεία, παλαιότερη ημέρα {2}</value></data>
+  <data name="ObsFreeSpace" xml:space="preserve"><value>Ελεύθερος χώρος</value></data>
+  <data name="ObsFallbackActive" xml:space="preserve"><value>Δεν είναι δυνατή η εγγραφή στον φάκελο {0}: τα αρχεία καταγραφής γράφονται στον προεπιλεγμένο φάκελο μέχρι να γίνει ξανά προσβάσιμος.</value></data>
+  <data name="ObsCapReached" xml:space="preserve"><value>Το όριο μεγέθους συμπληρώθηκε: οι νέες καταχωρίσεις δεν αποθηκεύονται (εξακολουθούν να φτάνουν στην κονσόλα ή στο αρχείο καταγραφής της υπηρεσίας).</value></data>
+  <data name="ObsDiskLow" xml:space="preserve"><value>Λίγος ελεύθερος χώρος δίσκου στον τόμο του φακέλου αρχείων καταγραφής.</value></data>
+  <data name="ObsExportTitle" xml:space="preserve"><value>Εξαγωγή σε OpenTelemetry</value></data>
+  <data name="ObsExportHint" xml:space="preserve"><value>OTLP μέσω gRPC ή HTTP, για παράδειγμα στο Grafana Cloud, σε ένα OpenTelemetry Collector ή στο Grafana Alloy. Χωρίς τελικό σημείο, τίποτα δεν φεύγει από τον διακομιστή.</value></data>
+  <data name="ObsExportEnabled" xml:space="preserve"><value>Αποστολή τηλεμετρίας</value></data>
+  <data name="ObsExportEnabledHint" xml:space="preserve"><value>Ενεργοποιεί ή απενεργοποιεί ολόκληρη την εξαγωγή· η τοπική αποθήκη αρχείων καταγραφής δεν επηρεάζεται.</value></data>
+  <data name="ObsEndpointHint" xml:space="preserve"><value>gRPC: http://collector:4317. HTTP: η βασική διεύθυνση URL (http://collector:4318 ή η διεύθυνση URL OTLP του Grafana Cloud)· προστίθενται τα /v1/metrics, /v1/traces και /v1/logs.</value></data>
+  <data name="ObsEndpointEnvHint" xml:space="preserve"><value>Κενό: χρησιμοποιείται το {0} (OTEL_EXPORTER_OTLP_ENDPOINT).</value></data>
+  <data name="ObsProtocolHint" xml:space="preserve"><value>Το Grafana Cloud χρησιμοποιεί HTTP· οι collectors και το Alloy δέχονται και τα δύο.</value></data>
+  <data name="ObsProtocolAutomatic" xml:space="preserve"><value>Αυτόματο (OTEL_EXPORTER_OTLP_PROTOCOL ή gRPC)</value></data>
+  <data name="ObsProtocolGrpc" xml:space="preserve"><value>gRPC</value></data>
+  <data name="ObsProtocolHttp" xml:space="preserve"><value>HTTP (protobuf)</value></data>
+  <data name="ObsInterval" xml:space="preserve"><value>Διάστημα εξαγωγής</value></data>
+  <data name="ObsIntervalHint" xml:space="preserve"><value>1 έως 60 δευτερόλεπτα· τα 10 δευτ. είναι καλή προεπιλογή για ζωντανούς πίνακες ελέγχου. Τα μικρότερα διαστήματα κοστίζουν περισσότερη κίνηση δικτύου, περισσότερο χώρο στο Prometheus και περισσότερη CPU.</value></data>
+  <data name="ObsIntervalWarning" xml:space="preserve"><value>Ένα διάστημα κάτω από 5 δευτερόλεπτα πολλαπλασιάζει την κίνηση δικτύου, τον αποθηκευτικό χώρο του Prometheus ή του Grafana Cloud και την CPU που χρησιμοποιείται για την εξαγωγή. Το Grafana ανανεώνει τους πίνακες ελέγχου το πολύ κάθε 5 δευτερόλεπτα, εκτός αν μειωθεί το min_refresh_interval. Η αποθήκευση ζητά δεύτερη επιβεβαίωση και καταγράφεται στο αρχείο ελέγχου.</value></data>
+  <data name="ObsHeaders" xml:space="preserve"><value>Κεφαλίδες</value></data>
+  <data name="ObsHeadersHint" xml:space="preserve"><value>Για κλειδιά API και tokens (Grafana Cloud: Authorization=Basic …). Αποθηκεύονται κρυπτογραφημένες και δεν εμφανίζονται ποτέ ξανά· εμφανίζονται μόνο τα ονόματά τους.</value></data>
+  <data name="ObsNewHeaders" xml:space="preserve"><value>Νέες κεφαλίδες</value></data>
+  <data name="ObsNewHeadersHint" xml:space="preserve"><value>Μία ανά γραμμή ή διαχωρισμένες με κόμμα: name=value. Αφήστε κενό για να διατηρηθούν οι αποθηκευμένες κεφαλίδες.</value></data>
+  <data name="ObsRemoveHeaders" xml:space="preserve"><value>Κατάργηση των αποθηκευμένων κεφαλίδων</value></data>
+  <data name="ObsTestConnection" xml:space="preserve"><value>Δοκιμή σύνδεσης</value></data>
+  <data name="ObsTestHint" xml:space="preserve"><value>Στέλνει ένα δοκιμαστικό σήμα για κάθε επιλεγμένο σήμα με τις τιμές αυτής της φόρμας (δεν έχουν αποθηκευτεί ακόμη).</value></data>
+  <data name="ObsTestOk" xml:space="preserve"><value>Το τελικό σημείο αποδέχτηκε τα δοκιμαστικά σήματα.</value></data>
+  <data name="ObsTestFailed" xml:space="preserve"><value>Η δοκιμή απέτυχε.</value></data>
+  <data name="ObsTestSignalOk" xml:space="preserve"><value>έγινε αποδεκτό</value></data>
+  <data name="ObsTestSignalFailed" xml:space="preserve"><value>απέτυχε</value></data>
+  <data name="ObsTestNoEndpoint" xml:space="preserve"><value>Εισαγάγετε πρώτα ένα τελικό σημείο (ή ορίστε το OTEL_EXPORTER_OTLP_ENDPOINT).</value></data>
+  <data name="ObsSignalMetrics" xml:space="preserve"><value>Μετρήσεις</value></data>
+  <data name="ObsSignalTraces" xml:space="preserve"><value>Ίχνη</value></data>
+  <data name="ObsSignalLogs" xml:space="preserve"><value>Αρχεία καταγραφής</value></data>
+  <data name="ObsMetricsTitle" xml:space="preserve"><value>Μετρήσεις</value></data>
+  <data name="ObsMetricsHint" xml:space="preserve"><value>Επιλέξτε τι αποστέλλεται. Κάθε ομάδα μπορεί να ενεργοποιηθεί συνολικά ή να αναπτυχθεί για να επιλέξετε τα μέρη της. Οι ετικέτες έχουν χαμηλή πληθικότητα: αναγνωριστικά έργων, μοντέλα, κανάλια· ποτέ κείμενα ερωτημάτων, prompts, περιεχόμενα αρχείων ή μυστικά.</value></data>
+  <data name="ObsMetricsEnabled" xml:space="preserve"><value>Αποστολή μετρήσεων</value></data>
+  <data name="ObsSetsSelected" xml:space="preserve"><value>{0} από {1}</value></data>
+  <data name="ObsTracesTitle" xml:space="preserve"><value>Ίχνη</value></data>
+  <data name="ObsTracesHint" xml:space="preserve"><value>Ένα span ανά αίτημα της διεπαφής web, του HTTP API και του MCP, και ανά εξερχόμενη κλήση HTTP. Οι διευθύνσεις URL διατηρούν μόνο το πρότυπο διαδρομής τους· οι συμβολοσειρές ερωτήματος δεν αποστέλλονται ποτέ.</value></data>
+  <data name="ObsTracesEnabled" xml:space="preserve"><value>Αποστολή ιχνών</value></data>
+  <data name="ObsSampleRatio" xml:space="preserve"><value>Αιτήματα δείγματος</value></data>
+  <data name="ObsSampleRatioHint" xml:space="preserve"><value>Ποσοστό των αιτημάτων που ιχνηλατούνται (100% = κάθε αίτημα).</value></data>
+  <data name="ObsOtlpLogsTitle" xml:space="preserve"><value>Αρχεία καταγραφής σε OpenTelemetry</value></data>
+  <data name="ObsOtlpLogsHint" xml:space="preserve"><value>Στέλνει το αρχείο καταγραφής της εφαρμογής στο Loki, στο Seq ή σε οποιοδήποτε backend αρχείων καταγραφής OTLP, επιπλέον της τοπικής αποθήκης. Τα ευαίσθητα στοιχεία των μηνυμάτων αποκρύπτονται.</value></data>
+  <data name="ObsOtlpLogsEnabled" xml:space="preserve"><value>Αποστολή αρχείων καταγραφής</value></data>
+  <data name="ObsMinimumLevel" xml:space="preserve"><value>Ελάχιστο επίπεδο</value></data>
+  <data name="ObsMinimumLevelHint" xml:space="preserve"><value>Πρώτα ισχύουν τα επίπεδα καταγραφής της διαμόρφωσης (Logging:LogLevel).</value></data>
+  <data name="ObsPrivacyTitle" xml:space="preserve"><value>Απόρρητο</value></data>
+  <data name="ObsPrivacyHint" xml:space="preserve"><value>Δεν εξάγονται ποτέ: μυστικά, κλειδιά API, tokens, κείμενα ερωτημάτων, prompts, απαντήσεις και περιεχόμενα αρχείων.</value></data>
+  <data name="ObsIncludeUserNames" xml:space="preserve"><value>Ονόματα χρηστών στις ετικέτες μετρήσεων</value></data>
+  <data name="ObsIncludeUserNamesHint" xml:space="preserve"><value>Απενεργοποιημένο: οι μετρήσεις του HTTP API και του MCP περιέχουν μόνο αναγνωριστικά έργων. Ενεργοποιημένο: επίσης το όνομα χρήστη (user.name), που μπορεί να ταυτοποιήσει πρόσωπα.</value></data>
+  <data name="ObsLogStoreTitle" xml:space="preserve"><value>Τοπική αποθήκη αρχείων καταγραφής</value></data>
+  <data name="ObsLogStoreHint" xml:space="preserve"><value>Δομημένα αρχεία καταγραφής (JSON Lines) στον δίσκο για τη διερεύνηση περιστατικών, με δυνατότητα αναζήτησης στα Αρχεία καταγραφής. Τα αρχεία εναλλάσσονται καθημερινά ή όταν φτάσουν ένα μέγεθος και συμπιέζονται. Τίποτα δεν διαγράφεται αυτόματα, εκτός αν ορίσετε παρακάτω διατήρηση ή «Διαγραφή των παλαιότερων αρχείων».</value></data>
+  <data name="ObsLogStoreEnabled" xml:space="preserve"><value>Αποθήκευση αρχείων καταγραφής</value></data>
+  <data name="ObsLogStoreEnabledHint" xml:space="preserve"><value>Η κονσόλα, το Windows Event Log και το journald λαμβάνουν την καταγραφή όπως πριν σε κάθε περίπτωση.</value></data>
+  <data name="ObsLogFolderHint" xml:space="preserve"><value>Κενό: ο φάκελος αρχείων καταγραφής του καταλόγου δεδομένων. Ένας τοπικός φάκελος, μια αντιστοιχισμένη μονάδα δίσκου ή ένας κοινόχρηστος πόρος UNC (\\server\logs\contextindex). Αν δεν είναι δυνατή η εγγραφή σε αυτόν, χρησιμοποιείται ο προεπιλεγμένος φάκελος και εμφανίζεται προειδοποίηση.</value></data>
+  <data name="ObsStoreLevelHint" xml:space="preserve"><value>Οι καταχωρίσεις κάτω από αυτό το επίπεδο δεν αποθηκεύονται. Οι καταχωρίσεις ασφαλείας αποθηκεύονται πάντα.</value></data>
+  <data name="ObsMaxFileSize" xml:space="preserve"><value>Εναλλαγή στα</value></data>
+  <data name="ObsMaxFileSizeHint" xml:space="preserve"><value>Ένα αρχείο κλείνει και συμπιέζεται σε αυτό το μέγεθος και τα μεσάνυχτα (UTC).</value></data>
+  <data name="ObsDiskWarning" xml:space="preserve"><value>Προειδοποίηση κάτω από</value></data>
+  <data name="ObsDiskWarningHint" xml:space="preserve"><value>Ελεύθερος χώρος του τόμου του φακέλου αρχείων καταγραφής κάτω από τον οποίο εκδίδεται προειδοποίηση (0 = ανενεργό).</value></data>
+  <data name="ObsCheckFolder" xml:space="preserve"><value>Έλεγχος φακέλου</value></data>
+  <data name="ObsFolderWritable" xml:space="preserve"><value>Εγγράψιμος, {0} ελεύθερα</value></data>
+  <data name="ObsFolderNotWritable" xml:space="preserve"><value>Μη εγγράψιμος: {0}</value></data>
+  <data name="ObsAppRetention" xml:space="preserve"><value>Αρχείο καταγραφής εφαρμογής</value></data>
+  <data name="ObsSecurityRetention" xml:space="preserve"><value>Αρχείο καταγραφής ασφαλείας</value></data>
+  <data name="ObsRetentionDays" xml:space="preserve"><value>Διατήρηση για</value></data>
+  <data name="ObsRetentionDaysHint" xml:space="preserve"><value>0 = διατήρηση για πάντα (προεπιλογή). Τα παλαιότερα αρχεία διαγράφονται.</value></data>
+  <data name="ObsSizeCap" xml:space="preserve"><value>Όριο μεγέθους</value></data>
+  <data name="ObsSizeCapHint" xml:space="preserve"><value>0 = χωρίς όριο (προεπιλογή).</value></data>
+  <data name="ObsSizeCapAction" xml:space="preserve"><value>Όταν συμπληρωθεί το όριο</value></data>
+  <data name="ObsSizeCapActionHint" xml:space="preserve"><value>Προεπιλογή: διακοπή αποθήκευσης νέων καταχωρίσεων και προειδοποίηση· τίποτα δεν διαγράφεται.</value></data>
+  <data name="ObsCapStop" xml:space="preserve"><value>Διακοπή και προειδοποίηση</value></data>
+  <data name="ObsCapDeleteOldest" xml:space="preserve"><value>Διαγραφή των παλαιότερων αρχείων</value></data>
+  <data name="ObsAutoDeleteWarning" xml:space="preserve"><value>Τα αρχεία καταγραφής θα διαγράφονται αυτόματα. Τα διαγραμμένα αρχεία καταγραφής δεν μπορούν να επαναφερθούν και ενδέχεται να λείπουν σε μια διερεύνηση.</value></data>
+  <data name="ObsShortIntervalConfirmTitle" xml:space="preserve"><value>Εξαγωγή κάθε {0} δευτερόλεπτα;</value></data>
+  <data name="ObsShortIntervalConfirm" xml:space="preserve"><value>Ένα διάστημα εξαγωγής {0} δευτερολέπτων κοστίζει σημαντικά περισσότερη κίνηση δικτύου, αποθηκευτικό χώρο στο Prometheus ή στο Grafana Cloud και CPU. Η αλλαγή καταγράφεται στο αρχείο ελέγχου με το όνομά σας.</value></data>
+  <data name="ObsConfirmShortInterval" xml:space="preserve"><value>Χρήση του σύντομου διαστήματος</value></data>
+  <data name="ObsAutoDeleteConfirmTitle" xml:space="preserve"><value>Αυτόματη διαγραφή αρχείων καταγραφής;</value></data>
+  <data name="ObsAutoDeleteConfirm" xml:space="preserve"><value>Με διατήρηση ή «Διαγραφή των παλαιότερων αρχείων», τα αρχεία καταγραφής διαγράφονται χωρίς ερώτηση. Τα διαγραμμένα αρχεία καταγραφής δεν μπορούν να επαναφερθούν. Η αλλαγή καταγράφεται στο αρχείο ελέγχου με το όνομά σας.</value></data>
+  <data name="ObsConfirmAutoDelete" xml:space="preserve"><value>Αυτόματη διαγραφή</value></data>
+  <data name="ObsSaved" xml:space="preserve"><value>Οι ρυθμίσεις παρατηρησιμότητας αποθηκεύτηκαν και εφαρμόστηκαν.</value></data>
+  <data name="ObsLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων παρατηρησιμότητας.</value></data>
+  <data name="ObsEndpointError" xml:space="preserve"><value>Εισαγάγετε μια διεύθυνση URL http:// ή https:// χωρίς διαπιστευτήρια ή συμβολοσειρά ερωτήματος.</value></data>
+  <data name="ObsProtocolError" xml:space="preserve"><value>Επιλέξτε gRPC ή HTTP.</value></data>
+  <data name="ObsHeadersError" xml:space="preserve"><value>Γράψτε κάθε κεφαλίδα ως name=value (γράμματα, ψηφία, - _ . στα ονόματα· χωρίς αλλαγές γραμμής στις τιμές).</value></data>
+  <data name="ObsLogFolderError" xml:space="preserve"><value>Εισαγάγετε μια απόλυτη διαδρομή (για παράδειγμα D:\logs, /var/log/contextindex ή \\server\logs).</value></data>
+  <data name="ObsSizeCapError" xml:space="preserve"><value>0 (χωρίς όριο) ή από 16 MB έως 1 TB, και τουλάχιστον ένα αρχείο.</value></data>
+  <data name="ObsInactiveDisabled" xml:space="preserve"><value>Ανενεργό</value></data>
+  <data name="ObsInactiveNoEndpoint" xml:space="preserve"><value>Ανενεργό: χωρίς τελικό σημείο</value></data>
+  <data name="ObsInactiveNothing" xml:space="preserve"><value>Ανενεργό: δεν έχει επιλεγεί τίποτα</value></data>
+  <data name="ObsInactiveError" xml:space="preserve"><value>Ανενεργό: δεν ήταν δυνατή η έναρξη της εξαγωγής (δείτε το αρχείο καταγραφής)</value></data>
+  <data name="ObsLogStoreOn" xml:space="preserve"><value>Αποθήκευση αρχείων καταγραφής ενεργή</value></data>
+  <data name="ObsLogStoreOff" xml:space="preserve"><value>Η αποθήκη αρχείων καταγραφής είναι ανενεργή.</value></data>
+  <data name="ObsLogStoreNotWritable" xml:space="preserve"><value>Δεν είναι δυνατή η εγγραφή στον φάκελο αρχείων καταγραφής</value></data>
+  <data name="ObsApplicationLog" xml:space="preserve"><value>Αρχείο καταγραφής εφαρμογής</value></data>
+  <data name="ObsSecurityLog" xml:space="preserve"><value>Αρχείο καταγραφής ασφαλείας</value></data>
+  <data name="LogLevel_Trace" xml:space="preserve"><value>Ιχνηλάτηση</value></data>
+  <data name="LogLevel_Critical" xml:space="preserve"><value>Κρίσιμο</value></data>
+  <data name="ObsGroup_http" xml:space="preserve"><value>Αιτήματα HTTP</value></data>
+  <data name="ObsGroupHint_http" xml:space="preserve"><value>Αιτήματα της διεπαφής web, του HTTP API, του MCP και του OAuth ανά κανάλι, διαδρομή και κατάσταση (4xx/5xx), μη χειριζόμενες εξαιρέσεις, εξερχόμενες κλήσεις.</value></data>
+  <data name="ObsGroup_api" xml:space="preserve"><value>Τελικά σημεία HTTP API</value></data>
+  <data name="ObsGroupHint_api" xml:space="preserve"><value>Διάρκεια και κατάσταση ανά διαδρομή API και έργο· προαιρετικά ανά κλειδί API.</value></data>
+  <data name="ObsGroup_mcp" xml:space="preserve"><value>Κλήσεις εργαλείων MCP</value></data>
+  <data name="ObsGroupHint_mcp" xml:space="preserve"><value>Κλήσεις, διάρκεια και σφάλματα ανά εργαλείο· επιστρεφόμενα tokens (εκτίμηση).</value></data>
+  <data name="ObsGroup_auth" xml:space="preserve"><value>Σύνδεση και συνεδρίες</value></data>
+  <data name="ObsGroupHint_auth" xml:space="preserve"><value>Συνδέσεις και αποτυχίες, κλειδώματα, συμβάντα κωδικού πρόσβασης και ανάκτησης, ενεργές συνεδρίες, tokens OAuth, απορρίψεις λόγω ορίου ρυθμού.</value></data>
+  <data name="ObsGroup_search" xml:space="preserve"><value>Αναζήτηση</value></data>
+  <data name="ObsGroupHint_search" xml:space="preserve"><value>Ερωτήματα ανά λειτουργία, καθυστέρηση, αποτελέσματα και αναζητήσεις χωρίς αποτελέσματα· βαθμολογίες των ερωτημάτων αναφοράς.</value></data>
+  <data name="ObsGroup_chat" xml:space="preserve"><value>Συνομιλία AI</value></data>
+  <data name="ObsGroupHint_chat" xml:space="preserve"><value>Tokens εισόδου και εξόδου ανά μοντέλο, tokens ανά δευτερόλεπτο, χρόνος έως το πρώτο token, απαντήσεις, συνομιλίες, αποσπάσματα, αποφάσεις συναίνεσης, φορτώσεις μοντέλων, τοποθέτηση και λήψεις.</value></data>
+  <data name="ObsGroup_indexing" xml:space="preserve"><value>Ευρετηρίαση</value></data>
+  <data name="ObsGroupHint_indexing" xml:space="preserve"><value>Εκτελέσεις που ξεκίνησαν και ολοκληρώθηκαν ανά έναυσμα και κατάσταση, διάρκεια και φάσεις, αρχεία και τμήματα, σφάλματα, ουρά, συμβάντα και αποτυχίες παρακολούθησης.</value></data>
+  <data name="ObsGroup_knowledge" xml:space="preserve"><value>Μέγεθος γνώσης</value></data>
+  <data name="ObsGroupHint_knowledge" xml:space="preserve"><value>Έγγραφα, τμήματα, οντότητες και σχέσεις ανά έργο.</value></data>
+  <data name="ObsGroup_embeddings" xml:space="preserve"><value>Ενσωματώσεις</value></data>
+  <data name="ObsGroupHint_embeddings" xml:space="preserve"><value>Ενσωματώσεις ανά δευτερόλεπτο και μοντέλο, διάρκεια παρτίδων, αποτυχίες, τμήματα σε αναμονή.</value></data>
+  <data name="ObsGroup_notifications" xml:space="preserve"><value>Ειδοποιήσεις</value></data>
+  <data name="ObsGroupHint_notifications" xml:space="preserve"><value>Παραδόσεις που στάλθηκαν, επαναλήφθηκαν και απέτυχαν ανά κανάλι (e-mail, Telegram, webhooks) και η διάρκειά τους.</value></data>
+  <data name="ObsGroup_plugins" xml:space="preserve"><value>Πρόσθετα</value></data>
+  <data name="ObsGroupHint_plugins" xml:space="preserve"><value>Πρόσθετα που φορτώθηκαν και απέτυχαν, φορτώσεις και επαναφορτώσεις.</value></data>
+  <data name="ObsGroup_operations" xml:space="preserve"><value>Λειτουργίες</value></data>
+  <data name="ObsGroupHint_operations" xml:space="preserve"><value>Αντίγραφα ασφαλείας, μεταβάσεις βάσης δεδομένων και αναφορές στατιστικών χρήσης.</value></data>
+  <data name="ObsGroup_database" xml:space="preserve"><value>Βάση δεδομένων</value></data>
+  <data name="ObsGroupHint_database" xml:space="preserve"><value>Δεξαμενές συνδέσεων (PostgreSQL), διάρκεια ερωτημάτων, μέγεθος βάσης δεδομένων.</value></data>
+  <data name="ObsGroup_system" xml:space="preserve"><value>Πόροι συστήματος</value></data>
+  <data name="ObsGroupHint_system" xml:space="preserve"><value>CPU (όπως την εμφανίζει η παρακολούθηση του λειτουργικού συστήματος), μνήμη, GPU όπου υπάρχει, δίσκος του καταλόγου δεδομένων, δίκτυο.</value></data>
+  <data name="ObsGroup_process" xml:space="preserve"><value>Διεργασία και runtime</value></data>
+  <data name="ObsGroupHint_process" xml:space="preserve"><value>Κατάσταση υγείας, χρόνος λειτουργίας, έκδοση, συλλογή απορριμμάτων .NET, heap, νήματα και εξαιρέσεις.</value></data>
+  <data name="ObsSet_http_server" xml:space="preserve"><value>Εισερχόμενα αιτήματα</value></data>
+  <data name="ObsSetHint_http_server" xml:space="preserve"><value>http.server.* ανά κανάλι, διαδρομή και κατάσταση· μη χειριζόμενες εξαιρέσεις· κυκλώματα Blazor.</value></data>
+  <data name="ObsSet_http_client" xml:space="preserve"><value>Εξερχόμενα αιτήματα</value></data>
+  <data name="ObsSetHint_http_client" xml:space="preserve"><value>http.client.* των κλήσεων προς διακομιστές μοντέλων, Hugging Face και webhooks (διευθύνσεις URL χωρίς συμβολοσειρές ερωτήματος).</value></data>
+  <data name="ObsSet_api_endpoints" xml:space="preserve"><value>Διαδρομές API</value></data>
+  <data name="ObsSetHint_api_endpoints" xml:space="preserve"><value>Διάρκεια και κατάσταση ανά διαδρομή, μέθοδο και έργο.</value></data>
+  <data name="ObsSet_api_keys" xml:space="preserve"><value>Ανά κλειδί API</value></data>
+  <data name="ObsSetHint_api_keys" xml:space="preserve"><value>Αιτήματα ανά αναγνωριστικό κλειδιού API (ανενεργό από προεπιλογή: μία χρονοσειρά ανά κλειδί).</value></data>
+  <data name="ObsSet_mcp_tools" xml:space="preserve"><value>Κλήσεις εργαλείων</value></data>
+  <data name="ObsSetHint_mcp_tools" xml:space="preserve"><value>mcp.server.operation.duration ανά εργαλείο με σφάλματα· επιστρεφόμενα tokens.</value></data>
+  <data name="ObsSet_auth_signin" xml:space="preserve"><value>Συνδέσεις και συνεδρίες</value></data>
+  <data name="ObsSetHint_auth_signin" xml:space="preserve"><value>Συνδέσεις, αποτυχίες, κλειδώματα, συμβάντα κωδικού πρόσβασης και ανάκτησης, ενεργές συνεδρίες.</value></data>
+  <data name="ObsSet_auth_oauth" xml:space="preserve"><value>Tokens OAuth</value></data>
+  <data name="ObsSetHint_auth_oauth" xml:space="preserve"><value>Tokens που εκδόθηκαν, ανανεώθηκαν, ανακλήθηκαν και απορρίφθηκαν.</value></data>
+  <data name="ObsSet_auth_ratelimit" xml:space="preserve"><value>Όρια ρυθμού</value></data>
+  <data name="ObsSetHint_auth_ratelimit" xml:space="preserve"><value>Αιτήματα που απορρίφθηκαν με 429 ανά κανάλι.</value></data>
+  <data name="ObsSet_search_queries" xml:space="preserve"><value>Ερωτήματα</value></data>
+  <data name="ObsSetHint_search_queries" xml:space="preserve"><value>Ερωτήματα ανά λειτουργία και κανάλι, καθυστέρηση, αποτελέσματα, αναζητήσεις χωρίς αποτελέσματα.</value></data>
+  <data name="ObsSet_search_quality" xml:space="preserve"><value>Ποιότητα αναζήτησης</value></data>
+  <data name="ObsSetHint_search_quality" xml:space="preserve"><value>Ποσοστά ευστοχίας και μέση αντίστροφη κατάταξη των ερωτημάτων αναφοράς.</value></data>
+  <data name="ObsSet_chat_answers" xml:space="preserve"><value>Απαντήσεις και tokens</value></data>
+  <data name="ObsSetHint_chat_answers" xml:space="preserve"><value>Tokens εισόδου και εξόδου ανά μοντέλο, tokens ανά δευτερόλεπτο, χρόνος έως το πρώτο token, απαντήσεις, συνομιλίες, αποσπάσματα.</value></data>
+  <data name="ObsSet_chat_consent" xml:space="preserve"><value>Αποφάσεις συναίνεσης</value></data>
+  <data name="ObsSetHint_chat_consent" xml:space="preserve"><value>Πρόσβαση στο έργο επιτράπηκε, επιτράπηκε μία φορά ή απορρίφθηκε.</value></data>
+  <data name="ObsSet_chat_models" xml:space="preserve"><value>Μοντέλα</value></data>
+  <data name="ObsSetHint_chat_models" xml:space="preserve"><value>Φορτώσεις, εκφορτώσεις, αποτυχίες, χρόνος φόρτωσης, τοποθέτηση σε GPU ή CPU και εναλλακτικές λύσεις, λήψεις.</value></data>
+  <data name="ObsSet_indexing_runs" xml:space="preserve"><value>Εκτελέσεις</value></data>
+  <data name="ObsSetHint_indexing_runs" xml:space="preserve"><value>Έναρξη και ολοκλήρωση ανά έναυσμα και κατάσταση, διάρκεια, φάσεις, ενεργές εκτελέσεις και εκτελέσεις σε αναμονή.</value></data>
+  <data name="ObsSet_indexing_files" xml:space="preserve"><value>Αρχεία και τμήματα</value></data>
+  <data name="ObsSetHint_indexing_files" xml:space="preserve"><value>Αρχεία που επεξεργάστηκαν, άλλαξαν, παραλείφθηκαν και απέτυχαν· τμήματα που γράφτηκαν και ενσωματώθηκαν· σφάλματα.</value></data>
+  <data name="ObsSet_indexing_watch" xml:space="preserve"><value>Παρακολούθηση</value></data>
+  <data name="ObsSetHint_indexing_watch" xml:space="preserve"><value>Αλλαγές που προκάλεσαν ευρετηρίαση, αποτυχίες παρακολούθησης, φάκελοι που δεν παρακολουθούνται.</value></data>
+  <data name="ObsSet_knowledge_size" xml:space="preserve"><value>Ανά έργο</value></data>
+  <data name="ObsSetHint_knowledge_size" xml:space="preserve"><value>Έγγραφα, τμήματα, οντότητες και σχέσεις ανά έργο.</value></data>
+  <data name="ObsSet_embeddings_throughput" xml:space="preserve"><value>Ρυθμαπόδοση</value></data>
+  <data name="ObsSetHint_embeddings_throughput" xml:space="preserve"><value>Ενσωματώσεις ανά μοντέλο και σκοπό, διάρκεια παρτίδων, αποτυχίες, ουρά.</value></data>
+  <data name="ObsSet_embeddings_cache" xml:space="preserve"><value>Κρυφή μνήμη διανυσμάτων</value></data>
+  <data name="ObsSetHint_embeddings_cache" xml:space="preserve"><value>Μνήμη και επιτυχίες της κρυφής μνήμης διανυσμάτων, όπου ο χώρος αποθήκευσης τις αναφέρει.</value></data>
+  <data name="ObsSet_notifications_delivery" xml:space="preserve"><value>Παραδόσεις</value></data>
+  <data name="ObsSetHint_notifications_delivery" xml:space="preserve"><value>Αποστάλθηκαν, επαναλήφθηκαν και απέτυχαν ανά κανάλι· χρόνος παράδοσης.</value></data>
+  <data name="ObsSet_plugins_lifecycle" xml:space="preserve"><value>Πρόσθετα</value></data>
+  <data name="ObsSetHint_plugins_lifecycle" xml:space="preserve"><value>Φορτώθηκαν, απέτυχαν, φορτώσεις και επαναφορτώσεις.</value></data>
+  <data name="ObsSet_operations_maintenance" xml:space="preserve"><value>Αντίγραφα ασφαλείας και μεταβάσεις</value></data>
+  <data name="ObsSetHint_operations_maintenance" xml:space="preserve"><value>Αντίγραφα ασφαλείας και η διάρκειά τους, μεταβάσεις κατά την τελευταία εκκίνηση, αναφορές στατιστικών χρήσης.</value></data>
+  <data name="ObsSet_database_pool" xml:space="preserve"><value>Δεξαμενές συνδέσεων</value></data>
+  <data name="ObsSetHint_database_pool" xml:space="preserve"><value>db.client.connection.* των δεξαμενών PostgreSQL (το SQLite δεν έχει).</value></data>
+  <data name="ObsSet_database_queries" xml:space="preserve"><value>Ερωτήματα</value></data>
+  <data name="ObsSetHint_database_queries" xml:space="preserve"><value>Διάρκεια εντολών του Npgsql και του EF Core, όπου την αναφέρουν.</value></data>
+  <data name="ObsSet_database_size" xml:space="preserve"><value>Μέγεθος</value></data>
+  <data name="ObsSetHint_database_size" xml:space="preserve"><value>Μέγεθος της βάσης δεδομένων διαχείρισης.</value></data>
+  <data name="ObsSet_system_resources" xml:space="preserve"><value>Πόροι</value></data>
+  <data name="ObsSetHint_system_resources" xml:space="preserve"><value>system.cpu, system.memory, process.*, hw.gpu (όταν εντοπιστεί GPU), τόμος καταλόγου δεδομένων, δίκτυο.</value></data>
+  <data name="ObsSet_process_runtime" xml:space="preserve"><value>Διεργασία</value></data>
+  <data name="ObsSetHint_process_runtime" xml:space="preserve"><value>Κατάσταση υγείας, χρόνος λειτουργίας, έκδοση και οι μετρήσεις του runtime .NET (GC, heap, νήματα, εξαιρέσεις).</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Αναζητήστε, παρακολουθήστε και εξαγάγετε τα αποθηκευμένα αρχεία καταγραφής. Το αρχείο καταγραφής ασφαλείας περιέχει συνδέσεις, αλλαγές δικαιωμάτων και άλλα συμβάντα ελέγχου.</value></data>
+  <data name="LogsLiveTail" xml:space="preserve"><value>Ζωντανή παρακολούθηση</value></data>
+  <data name="LogsStopTail" xml:space="preserve"><value>Διακοπή παρακολούθησης</value></data>
+  <data name="LogsExport" xml:space="preserve"><value>Εξαγωγή</value></data>
+  <data name="LogsExportJsonl" xml:space="preserve"><value>JSON Lines</value></data>
+  <data name="LogsExportJsonlHint" xml:space="preserve"><value>Οι φιλτραρισμένες καταχωρίσεις, ένα αντικείμενο JSON ανά γραμμή</value></data>
+  <data name="LogsExportCsv" xml:space="preserve"><value>CSV</value></data>
+  <data name="LogsExportCsvHint" xml:space="preserve"><value>Οι φιλτραρισμένες καταχωρίσεις για Excel και άλλα υπολογιστικά φύλλα</value></data>
+  <data name="LogsExportZip" xml:space="preserve"><value>Αρχεία ως ZIP</value></data>
+  <data name="LogsExportZipHint" xml:space="preserve"><value>Τα πλήρη αρχεία των επιλεγμένων ημερών</value></data>
+  <data name="LogsEmail" xml:space="preserve"><value>Αποστολή με e-mail</value></data>
+  <data name="LogsDelete" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="LogsStoreFacts" xml:space="preserve"><value>Φάκελος {0} · {1} · παλαιότερη καταχώριση {2} · {3} ελεύθερα ·</value></data>
+  <data name="LogsSettingsLink" xml:space="preserve"><value>Ρυθμίσεις</value></data>
+  <data name="LogsText" xml:space="preserve"><value>Αναζήτηση κειμένου</value></data>
+  <data name="LogsMinLevel" xml:space="preserve"><value>Επίπεδο</value></data>
+  <data name="LogsAllLevels" xml:space="preserve"><value>Όλα τα επίπεδα</value></data>
+  <data name="LogsTimeRange" xml:space="preserve"><value>Χρόνος</value></data>
+  <data name="LogsAllTime" xml:space="preserve"><value>Όλο το διάστημα</value></data>
+  <data name="LogsCustomRange" xml:space="preserve"><value>Προσαρμοσμένο διάστημα</value></data>
+  <data name="LogsFrom" xml:space="preserve"><value>Από</value></data>
+  <data name="LogsTo" xml:space="preserve"><value>Έως</value></data>
+  <data name="LogsMoreFilters" xml:space="preserve"><value>Περισσότερα φίλτρα</value></data>
+  <data name="LogsCategory" xml:space="preserve"><value>Κατηγορία</value></data>
+  <data name="LogsTraceId" xml:space="preserve"><value>Id ίχνους</value></data>
+  <data name="LogsRequestId" xml:space="preserve"><value>Id αιτήματος</value></data>
+  <data name="LogsUser" xml:space="preserve"><value>Χρήστης</value></data>
+  <data name="LogsProject" xml:space="preserve"><value>Έργο</value></data>
+  <data name="LogsChannel" xml:space="preserve"><value>Κανάλι</value></data>
+  <data name="LogsAllChannels" xml:space="preserve"><value>Όλα τα κανάλια</value></data>
+  <data name="LogsChannel_ui" xml:space="preserve"><value>Διεπαφή web</value></data>
+  <data name="LogsChannel_api" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="LogsChannel_mcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="LogsChannel_oauth" xml:space="preserve"><value>OAuth</value></data>
+  <data name="LogsChannel_background" xml:space="preserve"><value>Παρασκήνιο</value></data>
+  <data name="LogsReset" xml:space="preserve"><value>Επαναφορά φίλτρων</value></data>
+  <data name="LogsVerifyChain" xml:space="preserve"><value>Επαλήθευση ακεραιότητας</value></data>
+  <data name="LogsChainIntact" xml:space="preserve"><value>Το αρχείο καταγραφής ασφαλείας είναι ακέραιο: ελέγχθηκαν {0} καταχωρίσεις.</value></data>
+  <data name="LogsChainBroken" xml:space="preserve"><value>Το αρχείο καταγραφής ασφαλείας έχει τροποποιηθεί: {0} καταχωρίσεις δεν ταιριάζουν ({1}).</value></data>
+  <data name="LogsEntries" xml:space="preserve"><value>Καταχωρίσεις</value></data>
+  <data name="LogsLevel" xml:space="preserve"><value>Επίπεδο</value></data>
+  <data name="LogsMessage" xml:space="preserve"><value>Μήνυμα</value></data>
+  <data name="LogsNoEntries" xml:space="preserve"><value>Δεν υπάρχουν καταχωρίσεις</value></data>
+  <data name="LogsNoEntriesHint" xml:space="preserve"><value>Αλλάξτε τα φίλτρα ή το χρονικό διάστημα.</value></data>
+  <data name="LogsShown" xml:space="preserve"><value>Εμφανίζονται {0} καταχωρίσεις</value></data>
+  <data name="LogsTruncated" xml:space="preserve"><value>η αναζήτηση σταμάτησε νωρίς· φορτώστε παλαιότερες καταχωρίσεις για να συνεχίσετε</value></data>
+  <data name="LogsLoadOlder" xml:space="preserve"><value>Φόρτωση παλαιότερων καταχωρίσεων</value></data>
+  <data name="LogsLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των αρχείων καταγραφής.</value></data>
+  <data name="LogsEntry" xml:space="preserve"><value>Καταχώριση αρχείου καταγραφής</value></data>
+  <data name="LogsEvent" xml:space="preserve"><value>Συμβάν</value></data>
+  <data name="LogsHash" xml:space="preserve"><value>Hash</value></data>
+  <data name="LogsFile" xml:space="preserve"><value>Αρχείο</value></data>
+  <data name="LogsException" xml:space="preserve"><value>Εξαίρεση</value></data>
+  <data name="LogsRelated" xml:space="preserve"><value>Εμφάνιση σχετικών καταχωρίσεων</value></data>
+  <data name="LogsCopyJson" xml:space="preserve"><value>Αντιγραφή ως JSON</value></data>
+  <data name="LogsEmailTitle" xml:space="preserve"><value>Αποστολή αρχείων καταγραφής με e-mail</value></data>
+  <data name="LogsEmailHint" xml:space="preserve"><value>Ένα συνημμένο ZIP (έως 10 MB) μέσω του διακομιστή SMTP από Διαχείριση → Ειδοποιήσεις. Τα ευαίσθητα στοιχεία αποκρύπτονται, αλλά τα αρχεία καταγραφής μπορεί να περιέχουν διαδρομές αρχείων και αναγνωριστικά χρηστών.</value></data>
+  <data name="LogsEmailTo" xml:space="preserve"><value>Προς</value></data>
+  <data name="LogsEmailContent" xml:space="preserve"><value>Περιεχόμενο</value></data>
+  <data name="LogsEmailFiltered" xml:space="preserve"><value>Φιλτραρισμένες καταχωρίσεις</value></data>
+  <data name="LogsEmailFiles" xml:space="preserve"><value>Πλήρη αρχεία του χρονικού διαστήματος</value></data>
+  <data name="LogsEmailSend" xml:space="preserve"><value>Αποστολή</value></data>
+  <data name="LogsEmailSent" xml:space="preserve"><value>Στάλθηκε (συνημμένο {0}).</value></data>
+  <data name="LogsDeleteTitle" xml:space="preserve"><value>Διαγραφή αρχείων καταγραφής</value></data>
+  <data name="LogsDeleteSecurityTitle" xml:space="preserve"><value>Διαγραφή αρχείων καταγραφής ασφαλείας</value></data>
+  <data name="LogsDeleteHint" xml:space="preserve"><value>Τα διαγραμμένα αρχεία καταγραφής δεν μπορούν να επαναφερθούν. Η διαγραφή καταγράφεται στο αρχείο ελέγχου.</value></data>
+  <data name="LogsDeleteSecurityHint" xml:space="preserve"><value>Τα διαγραμμένα αρχεία καταγραφής ασφαλείας δεν μπορούν να επαναφερθούν. Η διαγραφή καταγράφεται στο αρχείο ελέγχου με το διάστημα, τον αριθμό των καταχωρίσεων και το hash της τελευταίας διαγραμμένης καταχώρισης.</value></data>
+  <data name="LogsDeleteRange" xml:space="preserve"><value>Τι</value></data>
+  <data name="LogsDeleteOlder" xml:space="preserve"><value>Αρχεία πριν από μια ημέρα</value></data>
+  <data name="LogsDeleteAll" xml:space="preserve"><value>Όλα</value></data>
+  <data name="LogsDeleteBefore" xml:space="preserve"><value>Διαγραφή αρχείων των ημερών πριν από</value></data>
+  <data name="LogsDeleteType" xml:space="preserve"><value>Πληκτρολογήστε {0} για επιβεβαίωση</value></data>
+  <data name="LogsDeleteTypeError" xml:space="preserve"><value>Πληκτρολογήστε ακριβώς {0}.</value></data>
+  <data name="LogsDeleteDateError" xml:space="preserve"><value>Επιλέξτε μια ημέρα.</value></data>
+  <data name="LogsDeleteConfirm" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="LogsDeleteSecondOlder" xml:space="preserve"><value>Να διαγραφούν πράγματι όλα τα αρχεία καταγραφής των ημερών πριν από {0};</value></data>
+  <data name="LogsDeleteSecondAll" xml:space="preserve"><value>Να διαγραφούν πράγματι όλα τα αρχεία αυτής της καταγραφής;</value></data>
+  <data name="LogsDeleted" xml:space="preserve"><value>Διαγράφηκαν {0} αρχεία με {1} καταχωρίσεις.</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>Περιοχή</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>Όλες οι περιοχές</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>Όλα τα κανάλια</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>Διεπαφή χρήστη</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>Γραμμή εντολών</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>Σύστημα</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>Ολόκληρες ημέρες σε UTC.</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>άλλαξε σε</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Αυτόματη διαγραφή εγγραφών ελέγχου</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>Οι εγγραφές ελέγχου παλαιότερες από {0} ημέρες θα διαγράφονται οριστικά κάθε μέρα. Η αλλαγή και κάθε εκκαθάριση καταγράφονται στο αρχείο ελέγχου. Να διαγράφονται αυτόματα;</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>Το 0 διατηρεί τις εγγραφές ελέγχου για πάντα (προεπιλογή). Η ενεργοποίηση της διαγραφής απαιτεί δεύτερη επιβεβαίωση.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Η αυτόματη διαγραφή εγγραφών ελέγχου απαιτεί δεύτερη επιβεβαίωση: οι εγγραφές παλαιότερες από την περίοδο διατήρησης διαγράφονται οριστικά κάθε μέρα.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 2 από 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 3 από 3 (προαιρετικό)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>Κάθε αρχική ρύθμιση χρειάζεται το token ρύθμισης μίας χρήσης. Δεν εμφανίζεται ποτέ σε αυτή τη σελίδα. Θα το βρείτε:</value></data>
@@ -4949,4 +5262,230 @@
   <data name="KitMotionB7" xml:space="preserve"><value>Φόρτωση μοντέλου</value></data>
   <data name="KitMotionB8" xml:space="preserve"><value>Πρόοδος</value></data>
   <data name="KitMotionB9" xml:space="preserve"><value>Μεγάλη εργασία</value></data>
+  <data name="NavSignInMethods" xml:space="preserve"><value>Μέθοδοι σύνδεσης</value></data>
+  <data name="LoginSecondStepExpired" xml:space="preserve"><value>Η σύνδεση διήρκεσε πολύ. Συνδεθείτε ξανά.</value></data>
+  <data name="LoginSecondStepThrottled" xml:space="preserve"><value>Πάρα πολλοί λανθασμένοι κωδικοί. Περιμένετε 15 λεπτά και συνδεθείτε ξανά.</value></data>
+  <data name="SignInKindPasskey" xml:space="preserve"><value>Κλειδί πρόσβασης</value></data>
+  <data name="SignInKindAuthenticator" xml:space="preserve"><value>Εφαρμογή ελέγχου ταυτότητας</value></data>
+  <data name="SignInKindEmail" xml:space="preserve"><value>Κωδικός μέσω email</value></data>
+  <data name="SignInKindSms" xml:space="preserve"><value>Κωδικός μέσω SMS</value></data>
+  <data name="SignInMethodName" xml:space="preserve"><value>Όνομα (προαιρετικά)</value></data>
+  <data name="SignInManagedByProvider" xml:space="preserve"><value>Τη σύνδεσή σας τη διαχειρίζεται ο πάροχος ταυτότητάς σας. Ρυθμίστε εκεί κλειδιά πρόσβασης ή επαλήθευση σε δύο βήματα.</value></data>
+  <data name="TwoFactorTitle" xml:space="preserve"><value>Επαλήθευση σε δύο βήματα</value></data>
+  <data name="TwoFactorIntro" xml:space="preserve"><value>Ο κωδικός πρόσβασης για {0} ήταν σωστός. Επιβεβαιώστε τη σύνδεση με τον δεύτερο παράγοντα.</value></data>
+  <data name="TwoFactorUsePasskey" xml:space="preserve"><value>Χρήση κλειδιού πρόσβασης</value></data>
+  <data name="TwoFactorAuthenticatorCode" xml:space="preserve"><value>Κωδικός από την εφαρμογή ελέγχου ταυτότητας</value></data>
+  <data name="TwoFactorAuthenticatorHelp" xml:space="preserve"><value>6 ψηφία· η εφαρμογή εμφανίζει νέο κωδικό κάθε 30 δευτερόλεπτα.</value></data>
+  <data name="TwoFactorReceivedCode" xml:space="preserve"><value>Κωδικός</value></data>
+  <data name="TwoFactorReceivedHelp" xml:space="preserve"><value>6 ψηφία, ισχύει για {0, plural, one {# λεπτό} other {# λεπτά}}, μία φορά.</value></data>
+  <data name="TwoFactorRecoveryHelp" xml:space="preserve"><value>Ένας από τους κωδικούς ανάκτησης που αποθηκεύσατε (xxxxx-xxxxx). Κάθε κωδικός ισχύει μία φορά.</value></data>
+  <data name="TwoFactorRemember" xml:space="preserve"><value>Απομνημόνευση αυτής της συσκευής για {0, plural, one {# ημέρα} other {# ημέρες}}</value></data>
+  <data name="TwoFactorVerify" xml:space="preserve"><value>Επαλήθευση</value></data>
+  <data name="TwoFactorResend" xml:space="preserve"><value>Αποστολή νέου κωδικού</value></data>
+  <data name="TwoFactorSendEmail" xml:space="preserve"><value>Αποστολή κωδικού στο {0}</value></data>
+  <data name="TwoFactorSendSms" xml:space="preserve"><value>Αποστολή κωδικού μέσω SMS στο {0}</value></data>
+  <data name="TwoFactorEmailSent" xml:space="preserve"><value>Στάλθηκε κωδικός στο {0}.</value></data>
+  <data name="TwoFactorSmsSent" xml:space="preserve"><value>Στάλθηκε κωδικός μέσω SMS στο {0}.</value></data>
+  <data name="TwoFactorOtherWays" xml:space="preserve"><value>Άλλοι τρόποι επιβεβαίωσης</value></data>
+  <data name="TwoFactorWayAuthenticator" xml:space="preserve"><value>Κωδικός από την εφαρμογή ελέγχου ταυτότητας</value></data>
+  <data name="TwoFactorWayEmail" xml:space="preserve"><value>Κωδικός μέσω email στο {0}</value></data>
+  <data name="TwoFactorWaySms" xml:space="preserve"><value>Κωδικός μέσω SMS στο {0}</value></data>
+  <data name="TwoFactorWayRecoveryCode" xml:space="preserve"><value>Χρήση κωδικού ανάκτησης</value></data>
+  <data name="TwoFactorNotYou" xml:space="preserve"><value>Δεν είστε εσείς;</value></data>
+  <data name="TwoFactorCancel" xml:space="preserve"><value>Σύνδεση με άλλον λογαριασμό</value></data>
+  <data name="TwoFactorInvalid" xml:space="preserve"><value>Ο κωδικός δεν είναι έγκυρος. Ελέγξτε τον και δοκιμάστε ξανά.</value></data>
+  <data name="TwoFactorUnavailable" xml:space="preserve"><value>Αυτή η μέθοδος δεν μπορεί να χρησιμοποιηθεί αυτή τη στιγμή. Επιλέξτε άλλη ή χρησιμοποιήστε κωδικό ανάκτησης.</value></data>
+  <data name="TwoFactorTooSoon" xml:space="preserve"><value>Μόλις στάλθηκε κωδικός. Περιμένετε {0, plural, one {# δευτερόλεπτο} other {# δευτερόλεπτα}} πριν ζητήσετε άλλον.</value></data>
+  <data name="TwoFactorTooMany" xml:space="preserve"><value>Στάλθηκαν πάρα πολλοί κωδικοί. Δοκιμάστε ξανά σε {0, plural, one {# λεπτό} other {# λεπτά}} ή επιλέξτε άλλη μέθοδο.</value></data>
+  <data name="TwoFactorSendFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποστολή του κωδικού. Επιλέξτε άλλη μέθοδο ή χρησιμοποιήστε κωδικό ανάκτησης.</value></data>
+  <data name="PasskeyCancelled" xml:space="preserve"><value>Το παράθυρο του κλειδιού πρόσβασης έκλεισε. Δοκιμάστε ξανά όταν είστε έτοιμοι.</value></data>
+  <data name="PasskeyFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η επαλήθευση του κλειδιού πρόσβασης. Δοκιμάστε ξανά ή επιλέξτε άλλη μέθοδο.</value></data>
+  <data name="PasskeyUnsupportedBrowser" xml:space="preserve"><value>Αυτό το πρόγραμμα περιήγησης δεν υποστηρίζει κλειδιά πρόσβασης.</value></data>
+  <data name="TwoFactorSetupTitle" xml:space="preserve"><value>Ρύθμιση επαλήθευσης σε δύο βήματα</value></data>
+  <data name="TwoFactorSetupIntro" xml:space="preserve"><value>Ένας διαχειριστής απαιτεί δεύτερο παράγοντα για τον λογαριασμό σας. Ρυθμίστε έναν για να συνεχίσετε.</value></data>
+  <data name="TwoFactorSetupDone" xml:space="preserve"><value>Ο λογαριασμός σας έχει τον απαιτούμενο δεύτερο παράγοντα.</value></data>
+  <data name="TwoFactorSetupAdded" xml:space="preserve"><value>Ο δεύτερος παράγοντας προστέθηκε. Από εδώ και πέρα θα ζητείται μετά τον κωδικό πρόσβασης.</value></data>
+  <data name="TwoFactorSetupSignOutHint" xml:space="preserve"><value>Μπορείτε να συνεχίσετε μόνο αφού ρυθμίσετε δεύτερο παράγοντα.</value></data>
+  <data name="AuthenticatorStepInstall" xml:space="preserve"><value>Εγκαταστήστε μια εφαρμογή ελέγχου ταυτότητας στο τηλέφωνό σας (για παράδειγμα Microsoft Authenticator, Google Authenticator, Aegis ή έναν διαχειριστή κωδικών πρόσβασης).</value></data>
+  <data name="AuthenticatorStepScan" xml:space="preserve"><value>Σαρώστε τον κωδικό QR με την εφαρμογή ή εισαγάγετε το κλειδί χειροκίνητα.</value></data>
+  <data name="AuthenticatorStepCode" xml:space="preserve"><value>Εισαγάγετε τον 6ψήφιο κωδικό που εμφανίζει η εφαρμογή για επιβεβαίωση.</value></data>
+  <data name="AuthenticatorQrLabel" xml:space="preserve"><value>Κωδικός QR του νέου κλειδιού ελέγχου ταυτότητας</value></data>
+  <data name="AuthenticatorManualKey" xml:space="preserve"><value>Κλειδί για χειροκίνητη εισαγωγή</value></data>
+  <data name="AuthenticatorManualDetails" xml:space="preserve"><value>Βάσει χρόνου, 6 ψηφία, κάθε 30 δευτερόλεπτα (SHA-1).</value></data>
+  <data name="AuthenticatorNamePlaceholder" xml:space="preserve"><value>π.χ. Τηλέφωνο</value></data>
+  <data name="AuthenticatorConfirm" xml:space="preserve"><value>Επιβεβαίωση και προσθήκη</value></data>
+  <data name="AuthenticatorAdd" xml:space="preserve"><value>Προσθήκη εφαρμογής ελέγχου ταυτότητας</value></data>
+  <data name="AuthenticatorAdded" xml:space="preserve"><value>Η εφαρμογή ελέγχου ταυτότητας προστέθηκε.</value></data>
+  <data name="SecuritySection" xml:space="preserve"><value>Ασφάλεια</value></data>
+  <data name="SecuritySectionHint" xml:space="preserve"><value>Κλειδιά πρόσβασης και δεύτεροι παράγοντες του λογαριασμού σας. Ο δεύτερος παράγοντας ζητείται μετά τον κωδικό πρόσβασης· οι κωδικοί ανάκτησης λειτουργούν πάντα στη θέση του.</value></data>
+  <data name="SecurityRequiredEveryone" xml:space="preserve"><value>Ένας διαχειριστής απαιτεί δεύτερο παράγοντα για κάθε λογαριασμό.</value></data>
+  <data name="SecurityRequiredAdministrators" xml:space="preserve"><value>Ένας διαχειριστής απαιτεί δεύτερο παράγοντα για τους διαχειριστές (το SMS δεν μετράει).</value></data>
+  <data name="SecurityTwoStepOn" xml:space="preserve"><value>Η επαλήθευση σε δύο βήματα είναι ενεργή: ζητείται δεύτερος παράγοντας μετά τον κωδικό πρόσβασης.</value></data>
+  <data name="SecurityTwoStepOff" xml:space="preserve"><value>Η επαλήθευση σε δύο βήματα είναι ανενεργή: συνδέεστε μόνο με τον κωδικό πρόσβασης.</value></data>
+  <data name="SecurityConfirmIntro" xml:space="preserve"><value>Επιβεβαιώστε την ταυτότητά σας για να προσθέσετε, να μετονομάσετε ή να αφαιρέσετε μεθόδους σύνδεσης.</value></data>
+  <data name="SecurityConfirm" xml:space="preserve"><value>Επιβεβαίωση</value></data>
+  <data name="SecurityConfirmedUntil" xml:space="preserve"><value>Η ταυτότητα επιβεβαιώθηκε: οι αλλαγές είναι δυνατές έως {0}.</value></data>
+  <data name="SecurityNoMethods" xml:space="preserve"><value>Δεν υπάρχουν ακόμη κλειδιά πρόσβασης ή δεύτεροι παράγοντες.</value></data>
+  <data name="SecurityAdded" xml:space="preserve"><value>προστέθηκε: {0}</value></data>
+  <data name="SecurityLastUsed" xml:space="preserve"><value>τελευταία χρήση: {0}</value></data>
+  <data name="SecurityRename" xml:space="preserve"><value>Μετονομασία</value></data>
+  <data name="SecurityRenameNamed" xml:space="preserve"><value>Μετονομασία {0}</value></data>
+  <data name="SecurityRenamed" xml:space="preserve"><value>Η μέθοδος σύνδεσης μετονομάστηκε.</value></data>
+  <data name="SecurityRemove" xml:space="preserve"><value>Αφαίρεση</value></data>
+  <data name="SecurityRemoveNamed" xml:space="preserve"><value>Αφαίρεση {0}</value></data>
+  <data name="SecurityRemoveConfirm" xml:space="preserve"><value>Αφαίρεση του {0}; Η μέθοδος δεν θα μπορεί πλέον να χρησιμοποιηθεί για σύνδεση. Οι απομνημονευμένες συσκευές θα ζητήσουν ξανά δεύτερο παράγοντα.</value></data>
+  <data name="SecurityRemoved" xml:space="preserve"><value>Η μέθοδος σύνδεσης αφαιρέθηκε.</value></data>
+  <data name="SecurityRememberedDevices" xml:space="preserve"><value>Οι συσκευές που επιλέξατε να απομνημονευτούν παραλείπουν το δεύτερο βήμα για έως {0, plural, one {# ημέρα} other {# ημέρες}}.</value></data>
+  <data name="SecurityForgetDevices" xml:space="preserve"><value>Κατάργηση απομνημονευμένων συσκευών</value></data>
+  <data name="SecurityDevicesForgotten" xml:space="preserve"><value>Όλες οι απομνημονευμένες συσκευές ζητούν ξανά δεύτερο παράγοντα.</value></data>
+  <data name="SignInMethodsColumn" xml:space="preserve"><value>Μέθοδοι σύνδεσης</value></data>
+  <data name="SignInMethodsAtProvider" xml:space="preserve"><value>Στον πάροχο ταυτότητας</value></data>
+  <data name="SignInMethodsPasswordOnly" xml:space="preserve"><value>Μόνο κωδικός πρόσβασης</value></data>
+  <data name="ResetSignInMethods" xml:space="preserve"><value>Επαναφορά μεθόδων σύνδεσης</value></data>
+  <data name="ResetSignInMethodsFor" xml:space="preserve"><value>Επαναφορά μεθόδων σύνδεσης του {0}</value></data>
+  <data name="ResetSignInMethodsConfirm" xml:space="preserve"><value>Αφαίρεση όλων των κλειδιών πρόσβασης και δεύτερων παραγόντων του {0}; Οι συνεδρίες του λήγουν· στην επόμενη σύνδεση αποθηκεύει νέους κωδικούς ανάκτησης και ρυθμίζει ξανά δεύτερο παράγοντα, αν απαιτείται.</value></data>
+  <data name="SignInMethodsReset" xml:space="preserve"><value>Οι μέθοδοι σύνδεσης του {0} επαναφέρθηκαν.</value></data>
+  <data name="SignInPolicySubtitle" xml:space="preserve"><value>Επαλήθευση σε δύο βήματα, κλειδιά πρόσβασης και σύνδεσμοι σύνδεσης για τοπικούς λογαριασμούς.</value></data>
+  <data name="SignInPolicyRequirement" xml:space="preserve"><value>Ποιος χρειάζεται δεύτερο παράγοντα</value></data>
+  <data name="SignInPolicyRequirementHint" xml:space="preserve"><value>Οι λογαριασμοί χωρίς τον απαιτούμενο δεύτερο παράγοντα ρυθμίζουν έναν στην επόμενη σύνδεσή τους.</value></data>
+  <data name="SignInRequirementOptional" xml:space="preserve"><value>Προαιρετικό</value></data>
+  <data name="SignInRequirementOptionalHint" xml:space="preserve"><value>Αποφασίζουν οι χρήστες. Ένας δεύτερος παράγοντας που έχουν ρυθμίσει ζητείται πάντα.</value></data>
+  <data name="SignInRequirementAdministrators" xml:space="preserve"><value>Διαχειριστές</value></data>
+  <data name="SignInRequirementAdministratorsHint" xml:space="preserve"><value>Οι διαχειριστές πρέπει να χρησιμοποιούν δεύτερο παράγοντα εκτός από SMS.</value></data>
+  <data name="SignInRequirementEveryone" xml:space="preserve"><value>Όλοι</value></data>
+  <data name="SignInRequirementEveryoneHint" xml:space="preserve"><value>Κάθε τοπικός λογαριασμός πρέπει να χρησιμοποιεί δεύτερο παράγοντα.</value></data>
+  <data name="SignInPolicyRememberDays" xml:space="preserve"><value>Απομνημόνευση συσκευών (ημέρες)</value></data>
+  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>Το 0 απενεργοποιεί την "Απομνημόνευση αυτής της συσκευής". Έως 90 ημέρες.</value></data>
+  <data name="SignInPolicyCoverage" xml:space="preserve"><value>Τοπικοί λογαριασμοί με δεύτερο παράγοντα: {0} από {1}.</value></data>
+  <data name="SignInPolicyScope" xml:space="preserve"><value>Ισχύει μόνο για τοπικούς λογαριασμούς. Οι λογαριασμοί του παρόχου ταυτότητας συνδέονται εκεί· τα κλειδιά API και τα tokens OAuth των πελατών MCP δεν επηρεάζονται.</value></data>
+  <data name="SignInPolicyMethods" xml:space="preserve"><value>Επιτρεπόμενες μέθοδοι</value></data>
+  <data name="SignInPolicyMethodsHint" xml:space="preserve"><value>Μέθοδοι που μπορούν να ρυθμίσουν και να χρησιμοποιήσουν οι χρήστες. Οι κωδικοί ανάκτησης γίνονται πάντα δεκτοί αντί για δεύτερο παράγοντα.</value></data>
+  <data name="SignInPolicyAuthenticatorHint" xml:space="preserve"><value>Κωδικοί από εφαρμογή στο τηλέφωνο (TOTP). Λειτουργεί εκτός σύνδεσης.</value></data>
+  <data name="SignInPolicyPasskeysHint" xml:space="preserve"><value>Σύνδεση ανθεκτική στο phishing με το κλείδωμα οθόνης της συσκευής ή ένα κλειδί ασφαλείας. Απαιτεί HTTPS ή localhost.</value></data>
+  <data name="SignInPolicyEmailHint" xml:space="preserve"><value>6ψήφιοι κωδικοί μέσω email, ισχύουν 10 λεπτά.</value></data>
+  <data name="SignInPolicyEmailUnavailable" xml:space="preserve"><value>Απαιτεί λειτουργικό email (ρυθμισμένο και δοκιμασμένο στις Ειδοποιήσεις).</value></data>
+  <data name="SignInPolicySmsHint" xml:space="preserve"><value>Ο πιο αδύναμος παράγοντας (SIM swapping, υποκλοπή). Ποτέ ο μοναδικός δεύτερος παράγοντας των διαχειριστών.</value></data>
+  <data name="SignInPolicyLinks" xml:space="preserve"><value>Σύνδεσμοι σύνδεσης μέσω email</value></data>
+  <data name="SignInPolicyLinksHint" xml:space="preserve"><value>Σύνδεση χωρίς κωδικό πρόσβασης με σύνδεσμο μίας χρήσης (15 λεπτά) που λειτουργεί μόνο στο πρόγραμμα περιήγησης που τον ζήτησε.</value></data>
+  <data name="SignInPolicyLinksUnavailable" xml:space="preserve"><value>Απαιτεί λειτουργικό email και δημόσια διεύθυνση αυτού του διακομιστή.</value></data>
+  <data name="SignInPolicySaved" xml:space="preserve"><value>Η πολιτική σύνδεσης αποθηκεύτηκε.</value></data>
+  <data name="Svc_SignInLocalOnly" xml:space="preserve"><value>Τις μεθόδους σύνδεσης αυτού του λογαριασμού τις διαχειρίζεται ο πάροχος ταυτότητάς του.</value></data>
+  <data name="Svc_SignInConfirmIdentity" xml:space="preserve"><value>Επιβεβαιώστε πρώτα την ταυτότητά σας με τον τρέχοντα κωδικό πρόσβασης ή ένα κλειδί πρόσβασης.</value></data>
+  <data name="Svc_SignInMethodNotAllowed" xml:space="preserve"><value>Αυτή η μέθοδος σύνδεσης δεν επιτρέπεται από διαχειριστή.</value></data>
+  <data name="Svc_SignInSetupExpired" xml:space="preserve"><value>Η ρύθμιση έληξε. Ξεκινήστε ξανά.</value></data>
+  <data name="Svc_SignInCodeInvalid" xml:space="preserve"><value>Ο κωδικός δεν είναι έγκυρος. Ελέγξτε τον και δοκιμάστε ξανά.</value></data>
+  <data name="Svc_SignInCodeThrottled" xml:space="preserve"><value>Πάρα πολλοί λανθασμένοι κωδικοί. Δοκιμάστε ξανά σε 15 λεπτά.</value></data>
+  <data name="Svc_SignInNameInvalid" xml:space="preserve"><value>Εισαγάγετε όνομα 1-64 χαρακτήρων.</value></data>
+  <data name="Svc_SignInMethodNotFound" xml:space="preserve"><value>Η μέθοδος σύνδεσης δεν βρέθηκε.</value></data>
+  <data name="Svc_SignInTooMany" xml:space="preserve"><value>Μπορούν να ρυθμιστούν έως {0} μέθοδοι αυτού του τύπου.</value></data>
+  <data name="Svc_SignInLastRequiredFactor" xml:space="preserve"><value>Ο λογαριασμός σας απαιτεί δεύτερο παράγοντα: προσθέστε άλλον πριν αφαιρέσετε αυτόν.</value></data>
+  <data name="Svc_SignInAdminSmsNotAlone" xml:space="preserve"><value>Οι διαχειριστές χρειάζονται και άλλον δεύτερο παράγοντα εκτός από SMS (εφαρμογή ελέγχου ταυτότητας, κλειδί πρόσβασης ή κωδικό μέσω email).</value></data>
+  <data name="Svc_SignInAlreadySetUp" xml:space="preserve"><value>Αυτή η διεύθυνση ή ο αριθμός έχει ήδη ρυθμιστεί.</value></data>
+  <data name="Svc_SignInEmailUnavailable" xml:space="preserve"><value>Το email δεν λειτουργεί σε αυτόν τον διακομιστή, οπότε δεν μπορούν να σταλούν κωδικοί μέσω email.</value></data>
+  <data name="Svc_SignInNoEmailAddress" xml:space="preserve"><value>Ο λογαριασμός σας δεν έχει διεύθυνση email· ζητήστε από διαχειριστή να προσθέσει μία.</value></data>
+  <data name="Svc_SignInSmsUnavailable" xml:space="preserve"><value>Το SMS δεν έχει ρυθμιστεί σε αυτόν τον διακομιστή.</value></data>
+  <data name="Svc_SignInPhoneInvalid" xml:space="preserve"><value>Εισαγάγετε τον αριθμό τηλεφώνου σε διεθνή μορφή, π.χ. +41 79 123 45 67.</value></data>
+  <data name="Svc_SignInCodeTooSoon" xml:space="preserve"><value>Μόλις στάλθηκε κωδικός. Περιμένετε {0} δευτερόλεπτα πριν ζητήσετε άλλον.</value></data>
+  <data name="Svc_SignInCodeTooMany" xml:space="preserve"><value>Στάλθηκαν πάρα πολλοί κωδικοί. Δοκιμάστε ξανά σε {0} λεπτά.</value></data>
+  <data name="Svc_SignInCodeSendFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποστολή του κωδικού: {0}</value></data>
+  <data name="Svc_SignInPasskeyFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η επαλήθευση του κλειδιού πρόσβασης.</value></data>
+  <data name="Svc_SignInRequirementInvalid" xml:space="preserve"><value>Επιλέξτε ποιος χρειάζεται δεύτερο παράγοντα: κανείς, οι διαχειριστές ή όλοι.</value></data>
+  <data name="Svc_SignInRequirementNeedsMethod" xml:space="preserve"><value>Επιτρέψτε τουλάχιστον έναν δεύτερο παράγοντα για να μπορείτε να τον απαιτήσετε.</value></data>
+  <data name="Svc_SignInSmsNotAlone" xml:space="preserve"><value>Το SMS δεν μπορεί να είναι ο μοναδικός επιτρεπόμενος δεύτερος παράγοντας: επιτρέψτε επίσης εφαρμογές ελέγχου ταυτότητας, κλειδιά πρόσβασης ή κωδικούς μέσω email.</value></data>
+  <data name="Svc_SmsProviderInvalid" xml:space="preserve"><value>Επιλέξτε κανέναν πάροχο, Twilio ή πύλη HTTP.</value></data>
+  <data name="Svc_SmsTwilioAccountInvalid" xml:space="preserve"><value>Εισαγάγετε το SID του λογαριασμού Twilio (ξεκινά με AC).</value></data>
+  <data name="Svc_SmsTwilioFromInvalid" xml:space="preserve"><value>Εισαγάγετε τον αποστολέα ως αριθμό τηλεφώνου σε διεθνή μορφή ή ως SID υπηρεσίας μηνυμάτων (MG…).</value></data>
+  <data name="Svc_SmsHttpUrlInvalid" xml:space="preserve"><value>Εισαγάγετε απόλυτη διεύθυνση URL https χωρίς όνομα χρήστη ή κωδικό πρόσβασης (http μόνο για αυτόν τον υπολογιστή).</value></data>
+  <data name="Svc_SmsHttpHeaderInvalid" xml:space="preserve"><value>Το όνομα της κεφαλίδας μπορεί να περιέχει μόνο γράμματα, ψηφία, '-' και '_'.</value></data>
+  <data name="Svc_SmsHttpNeedsPlaceholders" xml:space="preserve"><value>Η διεύθυνση URL ή το σώμα πρέπει να περιέχει και τα δύο σύμβολα κράτησης θέσης: τον αριθμό τηλεφώνου και το κείμενο.</value></data>
+  <data name="Svc_SmsSecretInvalid" xml:space="preserve"><value>Το μυστικό δεν πρέπει να περιέχει αλλαγές γραμμής ή χαρακτήρες ελέγχου.</value></data>
+  <data name="Svc_SmsTestFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποστολή του δοκιμαστικού SMS: {0}</value></data>
+  <data name="SignInWithPasskey" xml:space="preserve"><value>Σύνδεση με κλειδί πρόσβασης</value></data>
+  <data name="PasskeySignInFailed" xml:space="preserve"><value>Το κλειδί πρόσβασης δεν σας συνέδεσε. Ίσως ανήκει σε άλλον διακομιστή ή λογαριασμό ή έχει αφαιρεθεί. Συνδεθείτε με τον κωδικό πρόσβασης.</value></data>
+  <data name="PasskeyUseLocalhost" xml:space="preserve"><value>Τα κλειδιά πρόσβασης δεν λειτουργούν με διεύθυνση IP. Ανοίξτε το ContextIndex στη διεύθυνση {0} για να τα χρησιμοποιήσετε.</value></data>
+  <data name="PasskeyNeedsHostName" xml:space="preserve"><value>Τα κλειδιά πρόσβασης χρειάζονται όνομα κεντρικού υπολογιστή, όχι διεύθυνση IP. Ανοίξτε το ContextIndex με το όνομα τομέα του μέσω HTTPS.</value></data>
+  <data name="PasskeyWrongHost" xml:space="preserve"><value>Τα κλειδιά πρόσβασης αυτού του διακομιστή ανήκουν στο {0}. Ανοίξτε το ContextIndex σε αυτή τη διεύθυνση για να τα χρησιμοποιήσετε.</value></data>
+  <data name="PasskeyNeedsHttps" xml:space="preserve"><value>Τα κλειδιά πρόσβασης χρειάζονται HTTPS (ή http://localhost σε αυτόν τον υπολογιστή). Ζητήστε από διαχειριστή να ρυθμίσει HTTPS.</value></data>
+  <data name="PasskeyExplanation" xml:space="preserve"><value>Ένα κλειδί πρόσβασης σας συνδέει με το κλείδωμα οθόνης της συσκευής σας (δακτυλικό αποτύπωμα, πρόσωπο ή PIN) ή με ένα κλειδί ασφαλείας. Δεν υποκλέπτεται με phishing και δεν χρειάζεται κωδικό πρόσβασης.</value></data>
+  <data name="PasskeyNamePlaceholder" xml:space="preserve"><value>π.χ. Φορητός υπολογιστής ή YubiKey</value></data>
+  <data name="PasskeyAdd" xml:space="preserve"><value>Προσθήκη κλειδιού πρόσβασης</value></data>
+  <data name="PasskeyCreate" xml:space="preserve"><value>Δημιουργία κλειδιού πρόσβασης</value></data>
+  <data name="PasskeyAdded" xml:space="preserve"><value>Το κλειδί πρόσβασης προστέθηκε.</value></data>
+  <data name="PasskeyProofRequired" xml:space="preserve"><value>Επιβεβαιώστε πρώτα την ταυτότητά σας: εισαγάγετε σωστά τον τρέχοντα κωδικό πρόσβασης.</value></data>
+  <data name="SecurityConfirmWithPasskey" xml:space="preserve"><value>Επιβεβαίωση με κλειδί πρόσβασης</value></data>
+  <data name="EmailCodeAdd" xml:space="preserve"><value>Προσθήκη κωδικών μέσω email</value></data>
+  <data name="EmailCodeAdded" xml:space="preserve"><value>Οι κωδικοί μέσω email προστέθηκαν.</value></data>
+  <data name="EmailCodeConfirm" xml:space="preserve"><value>Επιβεβαίωση και προσθήκη</value></data>
+  <data name="EmailCodeExplanation" xml:space="preserve"><value>Σε κάθε σύνδεση στέλνεται 6ψήφιος κωδικός στη διεύθυνση email του λογαριασμού σας. Επιβεβαιώστε πρώτα ότι η διεύθυνση τον λαμβάνει.</value></data>
+  <data name="EmailCodeNoAddress" xml:space="preserve"><value>Οι κωδικοί μέσω email χρειάζονται διεύθυνση email στον λογαριασμό σας. Ζητήστε από διαχειριστή να προσθέσει μία.</value></data>
+  <data name="EmailCodeSend" xml:space="preserve"><value>Αποστολή κωδικού επιβεβαίωσης</value></data>
+  <data name="EmailCodeSentTo" xml:space="preserve"><value>Στάλθηκε κωδικός στο {0}. Εισαγάγετέ τον για να επιβεβαιώσετε τη διεύθυνση.</value></data>
+  <data name="EmailCodeUnavailable" xml:space="preserve"><value>Οι κωδικοί μέσω email δεν είναι διαθέσιμοι: το email δεν λειτουργεί σε αυτόν τον διακομιστή.</value></data>
+  <data name="SignInLinkOffer" xml:space="preserve"><value>Αποστολή συνδέσμου σύνδεσης μέσω email</value></data>
+  <data name="SignInLinkTitle" xml:space="preserve"><value>Σύνδεση με σύνδεσμο</value></data>
+  <data name="SignInLinkIntro" xml:space="preserve"><value>Εισαγάγετε το όνομα χρήστη ή τη διεύθυνση email σας. Αν ανήκουν σε λογαριασμό, στέλνεται σύνδεσμος σύνδεσης στη διεύθυνση email του.</value></data>
+  <data name="SignInLinkSend" xml:space="preserve"><value>Αποστολή συνδέσμου</value></data>
+  <data name="SignInLinkSameBrowser" xml:space="preserve"><value>Ανοίξτε τον σύνδεσμο σε αυτό το πρόγραμμα περιήγησης: λειτουργεί μία φορά, για 15 λεπτά, και όχι σε άλλο πρόγραμμα περιήγησης.</value></data>
+  <data name="SignInLinkSent" xml:space="preserve"><value>Αν τα στοιχεία ανήκουν σε λογαριασμό με διεύθυνση email, ο σύνδεσμος σύνδεσης είναι καθ' οδόν.</value></data>
+  <data name="SignInLinkSentHint" xml:space="preserve"><value>Ανοίξτε το email σε αυτό το πρόγραμμα περιήγησης. Δεν ήρθε email; Ελέγξτε τον φάκελο ανεπιθύμητων ή συνδεθείτε με τον κωδικό πρόσβασης.</value></data>
+  <data name="SignInLinkUnavailable" xml:space="preserve"><value>Οι σύνδεσμοι σύνδεσης δεν είναι διαθέσιμοι σε αυτόν τον διακομιστή. Συνδεθείτε με τον κωδικό πρόσβασης.</value></data>
+  <data name="SignInLinkConfirmIntro" xml:space="preserve"><value>Συνεχίστε τη σύνδεση με τον σύνδεσμο από το email σας. Αν έχει ρυθμιστεί δεύτερος παράγοντας για τον λογαριασμό σας, θα ζητηθεί στη συνέχεια.</value></data>
+  <data name="SignInLinkContinue" xml:space="preserve"><value>Συνέχεια σύνδεσης</value></data>
+  <data name="SignInLinkInvalid" xml:space="preserve"><value>Αυτός ο σύνδεσμος σύνδεσης δεν είναι έγκυρος: έχει ήδη χρησιμοποιηθεί, έχει λήξει ή είναι ελλιπής. Ζητήστε νέο.</value></data>
+  <data name="SignInLinkOtherBrowser" xml:space="preserve"><value>Αυτός ο σύνδεσμος σύνδεσης ζητήθηκε σε άλλο πρόγραμμα περιήγησης. Ανοίξτε τον στο πρόγραμμα περιήγησης όπου τον ζητήσατε ή ζητήστε νέο εδώ.</value></data>
+  <data name="SignInLinkRequestNew" xml:space="preserve"><value>Αίτημα νέου συνδέσμου</value></data>
+  <data name="SmsCodeAdd" xml:space="preserve"><value>Προσθήκη κωδικών μέσω SMS</value></data>
+  <data name="SmsCodeAdded" xml:space="preserve"><value>Οι κωδικοί μέσω SMS προστέθηκαν.</value></data>
+  <data name="SmsCodeConfirm" xml:space="preserve"><value>Επιβεβαίωση και προσθήκη</value></data>
+  <data name="SmsCodeExplanation" xml:space="preserve"><value>Σε κάθε σύνδεση στέλνεται 6ψήφιος κωδικός μέσω SMS στο τηλέφωνό σας. Το SMS είναι ο πιο αδύναμος δεύτερος παράγοντας: προτιμήστε κλειδί πρόσβασης ή εφαρμογή ελέγχου ταυτότητας.</value></data>
+  <data name="SmsCodeSend" xml:space="preserve"><value>Αποστολή κωδικού επιβεβαίωσης</value></data>
+  <data name="SmsCodeSentTo" xml:space="preserve"><value>Στάλθηκε κωδικός μέσω SMS στο {0}. Εισαγάγετέ τον για να επιβεβαιώσετε τον αριθμό.</value></data>
+  <data name="SmsCodeUnavailable" xml:space="preserve"><value>Οι κωδικοί μέσω SMS δεν είναι διαθέσιμοι: κανένας πάροχος SMS δεν λειτουργεί σε αυτόν τον διακομιστή.</value></data>
+  <data name="SmsWeakestHint" xml:space="preserve"><value>Το SMS είναι ο πιο αδύναμος δεύτερος παράγοντας (SIM swapping, υποκλοπή). Οι διαχειριστές χρειάζονται και άλλον παράγοντα εκτός από SMS.</value></data>
+  <data name="SmsPhoneNumber" xml:space="preserve"><value>Αριθμός κινητού τηλεφώνου</value></data>
+  <data name="SmsPhoneHint" xml:space="preserve"><value>Διεθνής μορφή με κωδικό χώρας, π.χ. +41 79 123 45 67.</value></data>
+  <data name="SmsProviderTitle" xml:space="preserve"><value>Πάροχος SMS</value></data>
+  <data name="SmsProviderHint" xml:space="preserve"><value>Στέλνει κωδικούς SMS. Οι κωδικοί μέσω SMS προσφέρονται μόνο αφού πετύχει ένα δοκιμαστικό SMS με τις τρέχουσες ρυθμίσεις.</value></data>
+  <data name="SmsWeakestFactor" xml:space="preserve"><value>Το SMS είναι ο πιο αδύναμος δεύτερος παράγοντας: οι αριθμοί μπορούν να υποκλαπούν (SIM swapping) και τα μηνύματα να αναχαιτιστούν. Είναι απενεργοποιημένο από προεπιλογή και ποτέ ο μοναδικός δεύτερος παράγοντας των διαχειριστών.</value></data>
+  <data name="SmsProvider" xml:space="preserve"><value>Πάροχος</value></data>
+  <data name="SmsProviderNone" xml:space="preserve"><value>Κανένας (SMS ανενεργό)</value></data>
+  <data name="SmsProviderHttp" xml:space="preserve"><value>Πύλη HTTP</value></data>
+  <data name="SmsTwilioAccountSid" xml:space="preserve"><value>SID λογαριασμού</value></data>
+  <data name="SmsTwilioFrom" xml:space="preserve"><value>Αποστολέας</value></data>
+  <data name="SmsTwilioFromHint" xml:space="preserve"><value>Ένας αριθμός τηλεφώνου Twilio (+…) ή SID υπηρεσίας μηνυμάτων (MG…).</value></data>
+  <data name="SmsTwilioToken" xml:space="preserve"><value>Token ελέγχου ταυτότητας</value></data>
+  <data name="SmsSecretStored" xml:space="preserve"><value>Αποθηκεύεται κρυπτογραφημένο. Αφήστε το κενό για να διατηρηθεί.</value></data>
+  <data name="SmsSecretMissing" xml:space="preserve"><value>Δεν έχει αποθηκευτεί ακόμη.</value></data>
+  <data name="SmsHttpUrl" xml:space="preserve"><value>URL πύλης</value></data>
+  <data name="SmsHttpPlaceholders" xml:space="preserve"><value>Σύμβολα κράτησης θέσης: αντικαθίστανται τα {0} (ο αριθμός τηλεφώνου) και {1} (το κείμενο).</value></data>
+  <data name="SmsHttpMethod" xml:space="preserve"><value>Μέθοδος</value></data>
+  <data name="SmsHttpContentType" xml:space="preserve"><value>Τύπος περιεχομένου</value></data>
+  <data name="SmsHttpAuthHeader" xml:space="preserve"><value>Κεφαλίδα εξουσιοδότησης (προαιρετικά)</value></data>
+  <data name="SmsHttpAuthValue" xml:space="preserve"><value>Τιμή κεφαλίδας</value></data>
+  <data name="SmsHttpBody" xml:space="preserve"><value>Σώμα αιτήματος (προαιρετικά)</value></data>
+  <data name="SmsTestTo" xml:space="preserve"><value>Αριθμός δοκιμής</value></data>
+  <data name="SmsTest" xml:space="preserve"><value>Αποστολή δοκιμαστικού SMS</value></data>
+  <data name="SmsTestSent" xml:space="preserve"><value>Το δοκιμαστικό SMS στάλθηκε.</value></data>
+  <data name="SmsTestSucceeded" xml:space="preserve"><value>Τελευταία δοκιμή {0}: στάλθηκε.</value></data>
+  <data name="SmsTestFailed" xml:space="preserve"><value>Η τελευταία δοκιμή {0} απέτυχε: {1}</value></data>
+  <data name="SmsTestRequired" xml:space="preserve"><value>Αποθηκεύστε πρώτα τις ρυθμίσεις· κάθε αλλαγή απαιτεί νέο δοκιμαστικό SMS πριν προσφερθούν κωδικοί μέσω SMS.</value></data>
+  <data name="MailCodeSubject" xml:space="preserve"><value>Ο κωδικός σύνδεσής σας στο ContextIndex</value></data>
+  <data name="MailCodeTitle" xml:space="preserve"><value>Ο κωδικός σύνδεσής σας</value></data>
+  <data name="MailCodePreheader" xml:space="preserve"><value>Ο κωδικός ισχύει {0} λεπτά, μία φορά.</value></data>
+  <data name="MailCodeBody" xml:space="preserve"><value>Ο κωδικός πρόσβασής σας ήταν σωστός. Εισαγάγετε αυτόν τον κωδικό για να ολοκληρώσετε τη σύνδεση στο ContextIndex:</value></data>
+  <data name="MailCodeLabel" xml:space="preserve"><value>Κωδικός</value></data>
+  <data name="MailCodeValidFor" xml:space="preserve"><value>Ισχύει για</value></data>
+  <data name="MailCodeNote" xml:space="preserve"><value>Μην κοινοποιήσετε ποτέ αυτόν τον κωδικό. Αν δεν συνδεθήκατε μόλις τώρα, κάποιος γνωρίζει τον κωδικό πρόσβασής σας: αλλάξτε τον τώρα.</value></data>
+  <data name="MailCodeReason" xml:space="preserve"><value>Λαμβάνετε αυτό το email επειδή οι κωδικοί μέσω email είναι μέθοδος σύνδεσης του λογαριασμού σας. Τα email ασφαλείας δεν μπορούν να απενεργοποιηθούν.</value></data>
+  <data name="MailVerifySubject" xml:space="preserve"><value>Επιβεβαιώστε τη διεύθυνση email σας για το ContextIndex</value></data>
+  <data name="MailVerifyTitle" xml:space="preserve"><value>Επιβεβαιώστε τη διεύθυνση email σας</value></data>
+  <data name="MailVerifyBody" xml:space="preserve"><value>Εισαγάγετε αυτόν τον κωδικό στο ContextIndex για να λαμβάνετε κωδικούς σύνδεσης σε αυτή τη διεύθυνση:</value></data>
+  <data name="MailVerifyNote" xml:space="preserve"><value>Αν δεν το ζητήσατε, αγνοήστε αυτό το email: δεν αλλάζει τίποτα.</value></data>
+  <data name="MailLinkSubject" xml:space="preserve"><value>Ο σύνδεσμος σύνδεσής σας στο ContextIndex</value></data>
+  <data name="MailLinkTitle" xml:space="preserve"><value>Συνδεθείτε στο ContextIndex</value></data>
+  <data name="MailLinkPreheader" xml:space="preserve"><value>Ο σύνδεσμος ισχύει {0} λεπτά, μία φορά, στο πρόγραμμα περιήγησης που τον ζήτησε.</value></data>
+  <data name="MailLinkBody" xml:space="preserve"><value>Κάποιος ζήτησε σύνδεσμο σύνδεσης για τον λογαριασμό σας στο ContextIndex. Ανοίξτε τον στο ίδιο πρόγραμμα περιήγησης για να συνδεθείτε.</value></data>
+  <data name="MailLinkButton" xml:space="preserve"><value>Σύνδεση</value></data>
+  <data name="MailLinkNote" xml:space="preserve"><value>Ο σύνδεσμος λειτουργεί μόνο στο πρόγραμμα περιήγησης όπου ζητήθηκε. Αν δεν τον ζητήσατε, αγνοήστε αυτό το email.</value></data>
+  <data name="MailLinkReason" xml:space="preserve"><value>Λαμβάνετε αυτό το email επειδή ζητήθηκε σύνδεσμος σύνδεσης για τον λογαριασμό σας. Τα email ασφαλείας δεν μπορούν να απενεργοποιηθούν.</value></data>
 </root>
