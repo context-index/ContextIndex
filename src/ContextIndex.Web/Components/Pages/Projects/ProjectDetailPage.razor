@@ -76,7 +76,7 @@ else
 
     @if (running is not null)
     {
-        <Section Title="@L["IndexingNow"]">
+        <Section Title="@L["IndexingNow"]" data-ui-id="projects.id.indexing-now">
             <div role="status" aria-live="polite">
                 @if (canManage)
                 {
@@ -138,23 +138,23 @@ else
         }
     </Section>
 
-    <Section Title="@L["ProjectIndexingPerformance"]" Description="@L["ProjectIndexingPerformanceHint"]" Id="project-indexing-performance"
+    <Section Title="@L["ProjectIndexingPerformance"]" Description="@L["ProjectIndexingPerformanceHint"]" Id="project-indexing-performance" data-ui-id="projects.id.indexing-performance"
              ErrorCount="@ErrorCountFor("IndexingParseWorkers", "EmbeddingSessionsPerDevice", "EmbeddingBatchSize", "EmbeddingQueueDepth")">
         <div class="ci-form-grid" style="--ci-min:200px">
             <NumberField TValue="int?" @bind-Value="edit.IndexingParseWorkers" Label="@L["IndexingParseWorkers"]" Min="0" Max="64" ReadOnly="@(!canManage)"
                          HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Pipeline.PipelineConfig.AutomaticParseWorkers.ToString(System.Globalization.CultureInfo.CurrentCulture))"
-                         Error="@ErrorFor("IndexingParseWorkers")" Id="project-parse-workers" />
+                         Error="@ErrorFor("IndexingParseWorkers")" Id="project-parse-workers" data-ui-id="projects.id.indexing-performance.parse-workers" />
             <NumberField TValue="int?" @bind-Value="edit.EmbeddingSessionsPerDevice" Label="@L["EmbeddingSessionsPerDevice"]" Min="0" Max="16" ReadOnly="@(!canManage)"
                          HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticBatches(projectProvider).ToString(System.Globalization.CultureInfo.CurrentCulture))"
-                         Error="@ErrorFor("EmbeddingSessionsPerDevice")" Id="project-embedding-sessions" />
+                         Error="@ErrorFor("EmbeddingSessionsPerDevice")" Id="project-embedding-sessions" data-ui-id="projects.id.indexing-performance.embedding-sessions" />
             <NumberField TValue="int?" @bind-Value="edit.EmbeddingBatchSize" Label="@L["EmbeddingBatchSize"]" Min="0" Max="1024" ReadOnly="@(!canManage)"
-                         HelperText="@OverrideHint(L["AutomaticModelBatch"])" Error="@ErrorFor("EmbeddingBatchSize")" Id="project-embedding-batch" />
+                         HelperText="@OverrideHint(L["AutomaticModelBatch"])" Error="@ErrorFor("EmbeddingBatchSize")" Id="project-embedding-batch" data-ui-id="projects.id.indexing-performance.embedding-batch-size" />
             <NumberField TValue="int?" @bind-Value="edit.EmbeddingQueueDepth" Label="@L["EmbeddingQueueDepth"]" Min="0" Max="64" ReadOnly="@(!canManage)"
-                         HelperText="@OverrideHint("4")" Error="@ErrorFor("EmbeddingQueueDepth")" Id="project-embedding-queue" />
+                         HelperText="@OverrideHint("4")" Error="@ErrorFor("EmbeddingQueueDepth")" Id="project-embedding-queue" data-ui-id="projects.id.indexing-performance.embedding-queue-depth" />
         </div>
         @if (edit.EmbeddingSessionsPerDevice is > 0 and var sessions && sessions > ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.ModelSessions(projectProvider))
         {
-            <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="sessions-memory-warning">@SessionsWarning(sessions)</Callout>
+            <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="sessions-memory-warning" data-ui-id="projects.id.indexing-performance.sessions-memory-warning">@SessionsWarning(sessions)</Callout>
         }
     </Section>
 

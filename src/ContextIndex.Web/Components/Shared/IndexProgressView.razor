@@ -5,7 +5,7 @@
    the phase, the file and embedding counters, one total bar for the whole run (weighted over its stages, with the run's ETA), and below it
    one bar per stage that runs (stages overlap: embedding runs alongside the file stage, corpus analysis and linking). Detailed: every stage
    and one bar per worker of a stage (parse workers, embedding sessions per device; a plugin's executors appear the same way). *@
-<div class="ci-progress-view" data-testid="index-progress">
+<div class="ci-progress-view" data-testid="index-progress" data-ui-id="indexing.indexing-now.progress" data-ui-key="@Progress.ProjectId">
     <div class="ci-progress-line">
         @if (ShowProject)
         {
@@ -29,16 +29,16 @@
         @if (OnPause.HasDelegate && Progress.Phase != IndexPhases.Pausing)
         {
             <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Pause" OnClick="() => OnPause.InvokeAsync(Progress.RunId)"
-                    data-testid="pause-run">@L["PauseRun"]</Button>
+                    data-testid="pause-run" data-ui-id="indexing.indexing-now.pause">@L["PauseRun"]</Button>
         }
         @if (OnCancel.HasDelegate)
         {
-            <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="() => OnCancel.InvokeAsync(Progress.RunId)">@L["CancelRun"]</Button>
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="() => OnCancel.InvokeAsync(Progress.RunId)" data-ui-id="indexing.indexing-now.cancel">@L["CancelRun"]</Button>
         }
     </div>
     @if (Progress.Stages.Count > 0)
     {
-        <div class="ci-stage ci-stage-total" data-testid="stage-total">
+        <div class="ci-stage ci-stage-total" data-testid="stage-total" data-ui-id="indexing.indexing-now.progress.whole-run">
             <div class="ci-stage-head">
                 <span class="ci-stage-name">@L["OverallProgress"]</span>
                 <span class="ci-mono ci-muted">@Overall.ToString("0") %</span>
@@ -52,7 +52,7 @@
         <div class="ci-stage-list">
             @foreach (var stage in VisibleStages)
             {
-                <div class="ci-stage" data-testid="@($"stage-{stage.Stage}")" data-state="@stage.State">
+                <div class="ci-stage" data-testid="@($"stage-{stage.Stage}")" data-state="@stage.State" data-ui-id="indexing.indexing-now.progress.stage" data-ui-key="@stage.Stage">
                     <div class="ci-stage-head">
                         <span class="ci-stage-name">@StageLabel(stage.Stage)</span>
                         <span class="ci-stage-state ci-stage-state-@stage.State">@StateLabel(stage.State)</span>
@@ -72,14 +72,14 @@
                     </div>
                     @if (stage.Note is { Length: > 0 } note)
                     {
-                        <div class="ci-stage-note" data-testid="@($"stage-note-{stage.Stage}")">@note</div>
+                        <div class="ci-stage-note" data-testid="@($"stage-note-{stage.Stage}")" data-ui-id="indexing.indexing-now.progress.stage.note" data-ui-key="@stage.Stage">@note</div>
                     }
                     <ProgressBar Size="ControlSize.Small" Value="StagePercent(stage)" Label="@StageLabel(stage.Stage)" Tone="@StageTone(stage.State)"
                                  Animated="@(stage.State == IndexStageStates.Running)" ValueText="@StageValueText(stage)" TestId="@($"stage-bar-{stage.Stage}")" />
                     @if (Detailed && stage.Workers.Count > 0)
                     {
                         var most = Math.Max(1, stage.Workers.Max(w => w.Done));
-                        <div class="ci-worker-list" data-testid="@($"workers-{stage.Stage}")">
+                        <div class="ci-worker-list" data-testid="@($"workers-{stage.Stage}")" data-ui-id="indexing.indexing-now.progress.stage.workers" data-ui-key="@stage.Stage">
                             @foreach (var worker in stage.Workers)
                             {
                                 <div class="ci-worker" data-testid="worker" data-worker="@worker.Id">

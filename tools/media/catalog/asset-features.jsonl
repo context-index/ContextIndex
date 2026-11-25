@@ -2922,6 +2922,7 @@
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "string IndexingNow"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "string CancelRun"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "string NothingIndexing"}
+{"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "string PauseRun"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.live-updates", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.project-filter-query", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "string ProjectStatus"}
@@ -2952,6 +2953,7 @@
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "string IndexingNow"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "string CancelRun"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "string NothingIndexing"}
+{"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "string PauseRun"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.live-updates", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.project-filter-query", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "string ProjectStatus"}
@@ -2982,6 +2984,7 @@
 {"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "string IndexingNow"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "string CancelRun"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "string NothingIndexing"}
+{"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "string PauseRun"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "string ProjectStatus"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.project-status.empty", "relation": "shows", "origin": "auto", "rule": "string NoProjectsYet"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.project-status.index-now", "relation": "shows", "origin": "auto", "rule": "string IndexNow"}
@@ -3009,6 +3012,7 @@
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "string IndexingNow"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "string CancelRun"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "string NothingIndexing"}
+{"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "string PauseRun"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.live-updates", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.project-filter-query", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "string ProjectStatus"}
@@ -5776,6 +5780,25 @@
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-defaults.retry-attempts", "relation": "shows", "origin": "auto", "rule": "string MaxRetryAttempts"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-defaults.watch-debounce", "relation": "shows", "origin": "auto", "rule": "string WatchDebounceSeconds"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-defaults.worktree-mixing", "relation": "shows", "origin": "auto", "rule": "string WorktreeMixingPolicy"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance", "relation": "shows", "origin": "auto", "rule": "string IndexingPerformance"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.embedding-batch-size", "relation": "shows", "origin": "auto", "rule": "string EmbeddingBatchSize"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.embedding-overlap", "relation": "shows", "origin": "auto", "rule": "string EmbeddingOverlap"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.embedding-queue-depth", "relation": "shows", "origin": "auto", "rule": "string EmbeddingQueueDepth"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.embedding-scheduler", "relation": "shows", "origin": "auto", "rule": "string EmbeddingScheduler"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.embedding-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsPerDevice"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.embedding-sessions-max", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMax"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.embedding-sessions-min", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMin"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.parse-workers", "relation": "shows", "origin": "auto", "rule": "string IndexingParseWorkers"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.progress-persist-seconds", "relation": "shows", "origin": "auto", "rule": "string IndexingProgressPersistSeconds"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMemoryWarning"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.skip-explanation", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipExplanationTitle"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.skip-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipFolders"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.skip-min-chunks", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipMinChunks"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.skip-test-and-generated-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipTestAndGeneratedFolders"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.vector-index-build-memory", "relation": "shows", "origin": "auto", "rule": "string VectorIndexBuildMemoryMb"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.vector-index-defer-min-vectors", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferMinVectors"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferredBuild"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "string IndexingWriteBatchSize"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
@@ -5816,6 +5839,25 @@
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-defaults.retry-attempts", "relation": "shows", "origin": "auto", "rule": "string MaxRetryAttempts"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-defaults.watch-debounce", "relation": "shows", "origin": "auto", "rule": "string WatchDebounceSeconds"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-defaults.worktree-mixing", "relation": "shows", "origin": "auto", "rule": "string WorktreeMixingPolicy"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance", "relation": "shows", "origin": "auto", "rule": "string IndexingPerformance"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.embedding-batch-size", "relation": "shows", "origin": "auto", "rule": "string EmbeddingBatchSize"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.embedding-overlap", "relation": "shows", "origin": "auto", "rule": "string EmbeddingOverlap"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.embedding-queue-depth", "relation": "shows", "origin": "auto", "rule": "string EmbeddingQueueDepth"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.embedding-scheduler", "relation": "shows", "origin": "auto", "rule": "string EmbeddingScheduler"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.embedding-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsPerDevice"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.embedding-sessions-max", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMax"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.embedding-sessions-min", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMin"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.parse-workers", "relation": "shows", "origin": "auto", "rule": "string IndexingParseWorkers"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.progress-persist-seconds", "relation": "shows", "origin": "auto", "rule": "string IndexingProgressPersistSeconds"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMemoryWarning"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.skip-explanation", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipExplanationTitle"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.skip-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipFolders"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.skip-min-chunks", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipMinChunks"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.skip-test-and-generated-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipTestAndGeneratedFolders"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.vector-index-build-memory", "relation": "shows", "origin": "auto", "rule": "string VectorIndexBuildMemoryMb"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.vector-index-defer-min-vectors", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferMinVectors"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferredBuild"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "string IndexingWriteBatchSize"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
@@ -5856,6 +5898,25 @@
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-defaults.retry-attempts", "relation": "shows", "origin": "auto", "rule": "string MaxRetryAttempts"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-defaults.watch-debounce", "relation": "shows", "origin": "auto", "rule": "string WatchDebounceSeconds"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-defaults.worktree-mixing", "relation": "shows", "origin": "auto", "rule": "string WorktreeMixingPolicy"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance", "relation": "shows", "origin": "auto", "rule": "string IndexingPerformance"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.embedding-batch-size", "relation": "shows", "origin": "auto", "rule": "string EmbeddingBatchSize"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.embedding-overlap", "relation": "shows", "origin": "auto", "rule": "string EmbeddingOverlap"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.embedding-queue-depth", "relation": "shows", "origin": "auto", "rule": "string EmbeddingQueueDepth"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.embedding-scheduler", "relation": "shows", "origin": "auto", "rule": "string EmbeddingScheduler"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.embedding-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsPerDevice"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.embedding-sessions-max", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMax"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.embedding-sessions-min", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMin"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.parse-workers", "relation": "shows", "origin": "auto", "rule": "string IndexingParseWorkers"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.progress-persist-seconds", "relation": "shows", "origin": "auto", "rule": "string IndexingProgressPersistSeconds"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMemoryWarning"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.skip-explanation", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipExplanationTitle"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.skip-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipFolders"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.skip-min-chunks", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipMinChunks"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.skip-test-and-generated-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipTestAndGeneratedFolders"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.vector-index-build-memory", "relation": "shows", "origin": "auto", "rule": "string VectorIndexBuildMemoryMb"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.vector-index-defer-min-vectors", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferMinVectors"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferredBuild"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "string IndexingWriteBatchSize"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
@@ -5896,6 +5957,25 @@
 {"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-defaults.retry-attempts", "relation": "shows", "origin": "auto", "rule": "string MaxRetryAttempts"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-defaults.watch-debounce", "relation": "shows", "origin": "auto", "rule": "string WatchDebounceSeconds"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-defaults.worktree-mixing", "relation": "shows", "origin": "auto", "rule": "string WorktreeMixingPolicy"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance", "relation": "shows", "origin": "auto", "rule": "string IndexingPerformance"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.embedding-batch-size", "relation": "shows", "origin": "auto", "rule": "string EmbeddingBatchSize"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.embedding-overlap", "relation": "shows", "origin": "auto", "rule": "string EmbeddingOverlap"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.embedding-queue-depth", "relation": "shows", "origin": "auto", "rule": "string EmbeddingQueueDepth"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.embedding-scheduler", "relation": "shows", "origin": "auto", "rule": "string EmbeddingScheduler"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.embedding-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsPerDevice"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.embedding-sessions-max", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMax"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.embedding-sessions-min", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMin"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.parse-workers", "relation": "shows", "origin": "auto", "rule": "string IndexingParseWorkers"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.progress-persist-seconds", "relation": "shows", "origin": "auto", "rule": "string IndexingProgressPersistSeconds"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMemoryWarning"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.skip-explanation", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipExplanationTitle"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.skip-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipFolders"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.skip-min-chunks", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipMinChunks"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.skip-test-and-generated-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipTestAndGeneratedFolders"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.vector-index-build-memory", "relation": "shows", "origin": "auto", "rule": "string VectorIndexBuildMemoryMb"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.vector-index-defer-min-vectors", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferMinVectors"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferredBuild"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "string IndexingWriteBatchSize"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "string DiagnosticsRetentionDays"}
@@ -5934,6 +6014,25 @@
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-defaults.retry-attempts", "relation": "shows", "origin": "auto", "rule": "string MaxRetryAttempts"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-defaults.watch-debounce", "relation": "shows", "origin": "auto", "rule": "string WatchDebounceSeconds"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-defaults.worktree-mixing", "relation": "shows", "origin": "auto", "rule": "string WorktreeMixingPolicy"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance", "relation": "shows", "origin": "auto", "rule": "string IndexingPerformance"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.embedding-batch-size", "relation": "shows", "origin": "auto", "rule": "string EmbeddingBatchSize"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.embedding-overlap", "relation": "shows", "origin": "auto", "rule": "string EmbeddingOverlap"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.embedding-queue-depth", "relation": "shows", "origin": "auto", "rule": "string EmbeddingQueueDepth"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.embedding-scheduler", "relation": "shows", "origin": "auto", "rule": "string EmbeddingScheduler"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.embedding-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsPerDevice"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.embedding-sessions-max", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMax"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.embedding-sessions-min", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMin"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.parse-workers", "relation": "shows", "origin": "auto", "rule": "string IndexingParseWorkers"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.progress-persist-seconds", "relation": "shows", "origin": "auto", "rule": "string IndexingProgressPersistSeconds"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMemoryWarning"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.skip-explanation", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipExplanationTitle"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.skip-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipFolders"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.skip-min-chunks", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipMinChunks"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.skip-test-and-generated-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipTestAndGeneratedFolders"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.vector-index-build-memory", "relation": "shows", "origin": "auto", "rule": "string VectorIndexBuildMemoryMb"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.vector-index-defer-min-vectors", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferMinVectors"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferredBuild"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "string IndexingWriteBatchSize"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
@@ -5974,6 +6073,25 @@
 {"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-defaults.retry-attempts", "relation": "shows", "origin": "auto", "rule": "string MaxRetryAttempts"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-defaults.watch-debounce", "relation": "shows", "origin": "auto", "rule": "string WatchDebounceSeconds"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-defaults.worktree-mixing", "relation": "shows", "origin": "auto", "rule": "string WorktreeMixingPolicy"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance", "relation": "shows", "origin": "auto", "rule": "string IndexingPerformance"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.embedding-batch-size", "relation": "shows", "origin": "auto", "rule": "string EmbeddingBatchSize"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.embedding-overlap", "relation": "shows", "origin": "auto", "rule": "string EmbeddingOverlap"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.embedding-queue-depth", "relation": "shows", "origin": "auto", "rule": "string EmbeddingQueueDepth"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.embedding-scheduler", "relation": "shows", "origin": "auto", "rule": "string EmbeddingScheduler"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.embedding-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsPerDevice"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.embedding-sessions-max", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMax"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.embedding-sessions-min", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMin"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.parse-workers", "relation": "shows", "origin": "auto", "rule": "string IndexingParseWorkers"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.progress-persist-seconds", "relation": "shows", "origin": "auto", "rule": "string IndexingProgressPersistSeconds"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMemoryWarning"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.skip-explanation", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipExplanationTitle"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.skip-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipFolders"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.skip-min-chunks", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipMinChunks"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.skip-test-and-generated-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipTestAndGeneratedFolders"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.vector-index-build-memory", "relation": "shows", "origin": "auto", "rule": "string VectorIndexBuildMemoryMb"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.vector-index-defer-min-vectors", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferMinVectors"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferredBuild"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "string IndexingWriteBatchSize"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
@@ -6014,6 +6132,25 @@
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-defaults.retry-attempts", "relation": "shows", "origin": "auto", "rule": "string MaxRetryAttempts"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-defaults.watch-debounce", "relation": "shows", "origin": "auto", "rule": "string WatchDebounceSeconds"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-defaults.worktree-mixing", "relation": "shows", "origin": "auto", "rule": "string WorktreeMixingPolicy"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance", "relation": "shows", "origin": "auto", "rule": "string IndexingPerformance"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.embedding-batch-size", "relation": "shows", "origin": "auto", "rule": "string EmbeddingBatchSize"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.embedding-overlap", "relation": "shows", "origin": "auto", "rule": "string EmbeddingOverlap"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.embedding-queue-depth", "relation": "shows", "origin": "auto", "rule": "string EmbeddingQueueDepth"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.embedding-scheduler", "relation": "shows", "origin": "auto", "rule": "string EmbeddingScheduler"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.embedding-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsPerDevice"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.embedding-sessions-max", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMax"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.embedding-sessions-min", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMin"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.parse-workers", "relation": "shows", "origin": "auto", "rule": "string IndexingParseWorkers"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.progress-persist-seconds", "relation": "shows", "origin": "auto", "rule": "string IndexingProgressPersistSeconds"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSessionsMemoryWarning"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.skip-explanation", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipExplanationTitle"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.skip-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipFolders"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.skip-min-chunks", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipMinChunks"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.skip-test-and-generated-folders", "relation": "shows", "origin": "auto", "rule": "string EmbeddingSkipTestAndGeneratedFolders"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.vector-index-build-memory", "relation": "shows", "origin": "auto", "rule": "string VectorIndexBuildMemoryMb"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.vector-index-defer-min-vectors", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferMinVectors"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "string VectorIndexDeferredBuild"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "string IndexingWriteBatchSize"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
@@ -7181,7 +7318,12 @@
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.stage", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.stage.note", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.stage.workers", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.whole-run", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
 {"asset": "video:intro-animated", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.project-status.empty", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.project-status.index-now", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
@@ -7259,6 +7401,7 @@
 {"asset": "video:intro-animated", "feature": "projects.id", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
 {"asset": "video:intro-animated", "feature": "projects.id.indexing-now", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
 {"asset": "video:intro-animated", "feature": "projects.id.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
+{"asset": "video:intro-animated", "feature": "projects.id.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
 {"asset": "video:intro-animated", "feature": "projects.id.statistics.indexing-now", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
 {"asset": "video:intro-animated", "feature": "search", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.behavior.defaults", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
@@ -7662,6 +7805,7 @@
 {"asset": "video:intro-footage", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
+{"asset": "video:intro-footage", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.live-updates", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.project-filter-query", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}

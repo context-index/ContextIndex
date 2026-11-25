@@ -47,15 +47,15 @@
                 <Button Variant="ButtonVariant.Ghost" Href="@MonitoringUi.ProjectStatisticsUrl(run.ProjectId)" Icon="@Icons.Chart">@L["ProjectStatistics"]</Button>
                 @if (detail.CanManage && run.Status is "Queued" or "Running")
                 {
-                    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Pause" OnClick="PauseAsync" data-testid="pause-run-header">@L["PauseRun"]</Button>
+                    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Pause" OnClick="PauseAsync" data-testid="pause-run-header" data-ui-id="indexing.runs.run-id.header.pause">@L["PauseRun"]</Button>
                 }
                 @if (detail.CanManage && run.Status == "Paused")
                 {
-                    <Button Variant="ButtonVariant.Primary" Icon="@Icons.Play" OnClick="ResumeAsync" data-testid="resume-run">@L["ResumeRun"]</Button>
+                    <Button Variant="ButtonVariant.Primary" Icon="@Icons.Play" OnClick="ResumeAsync" data-testid="resume-run" data-ui-id="indexing.runs.run-id.header.resume">@L["ResumeRun"]</Button>
                 }
                 @if (detail.CanManage && run.Status is "Queued" or "Running" or "Paused")
                 {
-                    <Button Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="CancelAsync">@L["CancelRun"]</Button>
+                    <Button Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="CancelAsync" data-ui-id="indexing.runs.run-id.header.cancel">@L["CancelRun"]</Button>
                 }
                 @if (detail.CanManage && run.Status is not ("Queued" or "Running") && (detail.FailedFiles > 0 || run.FilesFailed > 0))
                 {
