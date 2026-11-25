@@ -38,6 +38,9 @@ public sealed partial class DocsScenario
         if (!Directory.Exists(Path.Combine(options.WorkDirectory, "data")))
             throw new InvalidOperationException("The workspace step needs the working installation of the models step (run --docs-steps models first, then --reuse-data).");
         log("Workspace (user guide): the working installation");
+        // The whole step loads and uses the chat models: one generator process at a time (GpuLease).
+        await using var gpu = new GpuLease(options.CacheDirectory, log, "workspace");
+        await gpu.AcquireAsync();
         await using var host = await StartAsync("data", new Dictionary<string, string>
         {
             ["ContextIndex:Chat:ModelsDirectory"] = Path.Combine(options.CacheDirectory, "chat-models"),

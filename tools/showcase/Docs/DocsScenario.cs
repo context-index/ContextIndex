@@ -54,6 +54,8 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         };
         var captures = Path.Combine(options.WorkDirectory, "docs-captures");
         if (options.Languages is { } languages) DocsVariant.Limit(languages);
+        // The generating machine's own disk, CPU and memory raise no alerts in the documented installation (QuietResourceAlerts).
+        DemoHost.AfterStart = QuietResourceAlerts.For(log);
         log($"Languages: {string.Join(", ", DocsVariant.All.Select(v => v.Language).Distinct())}");
         if (options.DocsHighlights is not null)
         {
@@ -335,8 +337,6 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         var chatModels = options.ChatModels ?? DefaultChatModels;
         var modelsDirectory = Path.Combine(options.CacheDirectory, "chat-models");
         Directory.CreateDirectory(modelsDirectory);
-        // The GPU self-test is remembered next to the models: start without it, so the first load tests the GPU as on a new machine.
-        File.Delete(Path.Combine(modelsDirectory, ".gpu-selftest.json"));
 
         log("Example projects (public repositories at pinned commits)");
         RealRepositories.EnsureCloned(reposRoot, log);
@@ -344,6 +344,8 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         log("Working installation");
         // --reuse-data: keep the indexed projects of the previous run (template and capture work); otherwise everything is fresh.
         var reuse = options.ReuseData && Directory.Exists(Path.Combine(options.WorkDirectory, "data"));
+        // Taken after the indexing, released after the host (declared before it): GpuLease.
+        await using var gpu = new GpuLease(options.CacheDirectory, log, "models");
         await using var host = await StartAsync("data", new Dictionary<string, string>
         {
             // The downloaded GGUF files stay in the cache between runs (the data directory is always fresh).
@@ -364,6 +366,10 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 throw new InvalidOperationException($"Indexing {repo.Id} ended with {run.Status}: {run.Error}");
         }
 
+        await gpu.AcquireAsync();
+        // The GPU self-test is remembered next to the models: start without it, so the first load tests the GPU as on a new machine
+        // (under the lease: the model cache is shared by the generator processes).
+        File.Delete(Path.Combine(modelsDirectory, ".gpu-selftest.json"));
         await DownloadChatModelsAsync(host, scope, chatModels);
         await ConfigureChatAsync(host, scope, chatModels);
         await AcknowledgeAlertsAsync(host, scope);
