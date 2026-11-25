@@ -15,20 +15,20 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/monitoring/notifications`](#get-monitoring-notifications) | Çağrıyı yapan kullanıcının görebildiği uygulama içi bildirimler (sağlık uyarıları): projeyi okuyabilenler için proje uyarıları, yöneticiler için sistem uyarıları. | Oturum |
-| [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Bir bildirimi onaylayın (proje uyarıları: projeyi yönetebilenler; sistem uyarıları: yöneticiler). | Oturum |
+| [`GET /api/v1/monitoring/notifications`](#get-monitoring-notifications) | Çağıranın görebildiği uygulama içi bildirimler (durum uyarıları): projenin okuyucuları için proje uyarıları, yöneticiler için sistem uyarıları. | Oturum |
+| [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Bir bildirimi onayla (proje uyarıları: proje bakımcıları; sistem uyarıları: yöneticiler). | Oturum |
 | [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Bir projenin dizinleme istatistikleri: dosyalar, içerik, süreler, işlem hızı, güncellik, embedding modeli, yeniden dizinleme tahmini ve çalışma performansı geçmişi. | Oturum |
 | [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Bilgi kalitesi raporu: çözümlenmemiş ilişkiler, bozuk belge başvuruları, hiyerarşi sorunları, yinelenen ve belgelenmemiş varlıklar. | Oturum |
-| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Bir projenin HTTP API ve MCP kullanımı (15m … 1y aralığı veya from/to; işlemler ve durum kodları, kullanıcı veya anahtar bazında döküm yoktur). | Oturum |
-| [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Okuma erişimi olan projelerin aşama süreleriyle birlikte dizinleme çalışmaları; proje, durum, tetikleyici, tarih aralığı ve dosyaya göre filtrelenebilir. | Oturum |
+| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Bir projenin HTTP API ve MCP kullanımı (aralık 15m … 1y veya from/to; işlemler ve durum kodları, kullanıcı veya anahtar bazında döküm yoktur). | Oturum |
+| [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Okunabilir projelerin aşama süreleriyle birlikte dizinleme çalışmaları; projeye, duruma, tetikleyiciye, tarih aralığına ve dosyaya göre filtrelenebilir. | Oturum |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Tek bir dizinleme çalışması: metrikler, süreler, canlı ilerleme ve tanılama sayıları. | Oturum |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Bir dizinleme çalışmasının kronolojik, aranabilir günlüğü (Debug/Information/Warning/Error; düzey, aşama, dosya ve metne göre filtreleme). | Oturum |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Bir dizinleme çalışmasının günlüğünü JSON veya CSV olarak dışa aktarın (sunucu yolları gizlenir). | Oturum |
-| [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Bir çalışmanın başarısız olan dosyalarını yeniden deneyen bir çalışmayı kuyruğa alın (projeyi yönetebilenler). | Oturum |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Bir dizinleme çalışmasının kronolojik, aranabilir günlüğü (Debug/Information/Warning/Error; düzeye, aşamaya, dosyaya ve metne göre filtrelenebilir). | Oturum |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Bir dizinleme çalışmasının günlüğünü JSON veya CSV olarak dışa aktar (sunucu yolları gizlenir). | Oturum |
+| [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Bir çalışmanın başarısız dosyalarını yeniden deneyen bir çalışmayı kuyruğa al (proje bakımcıları). | Oturum |
 
 ## `GET /api/v1/monitoring/notifications` {#get-monitoring-notifications}
 
-Çağrıyı yapan kullanıcının görebildiği uygulama içi bildirimler (sağlık uyarıları): projeyi okuyabilenler için proje uyarıları, yöneticiler için sistem uyarıları.
+Çağıranın görebildiği uygulama içi bildirimler (durum uyarıları): projenin okuyucuları için proje uyarıları, yöneticiler için sistem uyarıları.
 
 | | |
 |---|---|
@@ -41,15 +41,15 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
-| `includeResolved` | sorgu | mantıksal | hayır | `false` | Çözümlenmiş bildirimleri de döndürün. |
+| `includeResolved` | sorgu | mantıksal | hayır | `false` | Çözümlenmiş bildirimleri de döndür. |
 | `limit` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek en fazla öğe sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`NotificationList`](#schema-notificationlist) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`NotificationList`](#schema-notificationlist) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -64,7 +64,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/monitoring/notifications/{id}/acknowledge` {#post-monitoring-notifications-id-acknowledge}
 
-Bir bildirimi onaylayın (proje uyarıları: projeyi yönetebilenler; sistem uyarıları: yöneticiler).
+Bir bildirimi onayla (proje uyarıları: proje bakımcıları; sistem uyarıları: yöneticiler).
 
 | | |
 |---|---|
@@ -78,14 +78,14 @@ Bir bildirimi onaylayın (proje uyarıları: projeyi yönetebilenler; sistem uya
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | tam sayı (int64) | evet |  | Bildirim kimliği.<br/>Aralık: 1 ile sunucu sınırı arası. |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`NotificationItem`](#schema-notificationitem) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`NotificationItem`](#schema-notificationitem) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -114,15 +114,15 @@ Bir projenin dizinleme istatistikleri: dosyalar, içerik, süreler, işlem hız�
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad, Projeler altında gösterilen kimlik). |
-| `history` | sorgu | tam sayı (int32) | hayır | `50` | Performans geçmişindeki son çalışmaların sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+| `history` | sorgu | tam sayı (int32) | hayır | `50` | Performans geçmişindeki son çalışma sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -149,14 +149,14 @@ Bilgi kalitesi raporu: çözümlenmemiş ilişkiler, bozuk belge başvuruları, 
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad, Projeler altında gösterilen kimlik). |
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`KnowledgeQualityReport`](#schema-knowledgequalityreport) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`KnowledgeQualityReport`](#schema-knowledgequalityreport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -171,7 +171,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/usage` {#get-monitoring-projects-projectid-usage}
 
-Bir projenin HTTP API ve MCP kullanımı (15m … 1y aralığı veya from/to; işlemler ve durum kodları, kullanıcı veya anahtar bazında döküm yoktur).
+Bir projenin HTTP API ve MCP kullanımı (aralık 15m … 1y veya from/to; işlemler ve durum kodları, kullanıcı veya anahtar bazında döküm yoktur).
 
 | | |
 |---|---|
@@ -183,18 +183,18 @@ Bir projenin HTTP API ve MCP kullanımı (15m … 1y aralığı veya from/to; i�
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad, Projeler altında gösterilen kimlik). |
-| `range` | sorgu | dize | hayır | `24h` | Şu anda sona eren zaman aralığı (veya bunun yerine from ve to parametrelerini iletin).<br/>Yaygın değerler:<br/>- `15m`: Son 15 dakika<br/>- `1h`: Son bir saat<br/>- `6h`: Son 6 saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `1y`: Son bir yıl |
-| `groupBy` | sorgu | dize | hayır | `operation` | Gruplamanın yapılacağı boyut (kullanıcı veya anahtar bazında veri yoktur).<br/>Yaygın değerler:<br/>- `operation`: Uç nokta veya MCP aracı<br/>- `status`: HTTP durum kodu<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP veya stdio |
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+| `range` | sorgu | dize | hayır | `24h` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin).<br/>Yaygın değerler:<br/>- `15m`: Son 15 dakika<br/>- `1h`: Son bir saat<br/>- `6h`: Son 6 saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `1y`: Son bir yıl |
+| `groupBy` | sorgu | dize | hayır | `operation` | Gruplama boyutu (kullanıcı veya anahtar bazında veri yoktur).<br/>Yaygın değerler:<br/>- `operation`: Uç nokta veya MCP aracı<br/>- `status`: HTTP durum kodu<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP veya stdio |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`RequestAnalytics`](#schema-requestanalytics) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`RequestAnalytics`](#schema-requestanalytics) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -209,7 +209,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs` {#get-monitoring-indexing-runs}
 
-Okuma erişimi olan projelerin aşama süreleriyle birlikte dizinleme çalışmaları; proje, durum, tetikleyici, tarih aralığı ve dosyaya göre filtrelenebilir.
+Okunabilir projelerin aşama süreleriyle birlikte dizinleme çalışmaları; projeye, duruma, tetikleyiciye, tarih aralığına ve dosyaya göre filtrelenebilir.
 
 | | |
 |---|---|
@@ -222,12 +222,12 @@ Okuma erişimi olan projelerin aşama süreleriyle birlikte dizinleme çalışma
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
-| `status` | sorgu | dize | hayır |  | Yalnızca bu durumdaki çalışmalar.<br/>Yaygın değerler:<br/>- `Queued`: Bekliyor<br/>- `Running`: Devam ediyor<br/>- `Succeeded`: Tamamlandı<br/>- `CompletedWithErrors`: Dosya hatalarıyla tamamlandı<br/>- `Failed`: Başarısız<br/>- `Cancelled`: İptal edildi<br/>- `Interrupted`: Yeniden başlatma nedeniyle kesintiye uğradı |
-| `trigger` | sorgu | dize | hayır |  | Yalnızca bu şekilde başlatılan çalışmalar.<br/>Yaygın değerler:<br/>- `Manual`: Kullanıcı arayüzü<br/>- `Schedule`: Zaman aralığı<br/>- `Watch`: Dosya izleyicisi<br/>- `Startup`: Sunucunun başlatılması<br/>- `Api`: HTTP API<br/>- `Cli`: Komut satırı<br/>- `ConfigurationChange`: Proje yapılandırması değişikliği<br/>- `StorageMigration`: Veritabanı değişikliği |
+| `status` | sorgu | dize | hayır |  | Yalnızca bu durumdaki çalışmalar.<br/>Yaygın değerler:<br/>- `Queued`: Bekliyor<br/>- `Running`: Devam ediyor<br/>- `Succeeded`: Tamamlandı<br/>- `CompletedWithErrors`: Dosya hatalarıyla tamamlandı<br/>- `Failed`: Başarısız<br/>- `Cancelled`: İptal edildi<br/>- `Interrupted`: Yeniden başlatma nedeniyle kesildi |
+| `trigger` | sorgu | dize | hayır |  | Yalnızca bu şekilde başlatılan çalışmalar.<br/>Yaygın değerler:<br/>- `Manual`: UI<br/>- `Schedule`: Aralık<br/>- `Watch`: Dosya izleyici<br/>- `Startup`: Sunucunun başlangıcı<br/>- `Api`: HTTP API<br/>- `Cli`: Komut satırı<br/>- `ConfigurationChange`: Proje yapılandırması değişikliği<br/>- `StorageMigration`: Veritabanı değişikliği |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
-| `file` | sorgu | dize | hayır |  | Yalnızca bu dosyaya ait kayıtlar (yol veya yolun bir bölümü). |
-| `fullRebuild` | sorgu | mantıksal | hayır | `false` | Yalnızca değişen dosyalar yerine tüm dosyaları yeniden okuyun. |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
+| `file` | sorgu | dize | hayır |  | Yalnızca bu dosyanın kayıtları (yol veya yolun bir kısmı). |
+| `fullRebuild` | sorgu | mantıksal | hayır | `false` | Yalnızca değişenleri değil, tüm dosyaları yeniden oku. |
 | `offset` | sorgu | tam sayı (int32) | hayır | `0` | Atlanacak öğe sayısı (sayfalama).<br/>Aralık: 0 ile sunucu sınırı arası. |
 | `limit` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek en fazla öğe sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
@@ -235,8 +235,8 @@ Okuma erişimi olan projelerin aşama süreleriyle birlikte dizinleme çalışma
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`IndexRunPage`](#schema-indexrunpage) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`IndexRunPage`](#schema-indexrunpage) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -263,14 +263,14 @@ Tek bir dizinleme çalışması: metrikler, süreler, canlı ilerleme ve tanıla
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `runId` | yol | dize (uuid) | evet |  | Dizinleme çalışmasının kimliği. |
+| `runId` | yol | dize (uuid) | evet |  | Dizinleme çalışması kimliği. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`IndexRunDetail`](#schema-indexrundetail) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`IndexRunDetail`](#schema-indexrundetail) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -285,7 +285,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/log` {#get-monitoring-indexing-runs-runid-log}
 
-Bir dizinleme çalışmasının kronolojik, aranabilir günlüğü (Debug/Information/Warning/Error; düzey, aşama, dosya ve metne göre filtreleme).
+Bir dizinleme çalışmasının kronolojik, aranabilir günlüğü (Debug/Information/Warning/Error; düzeye, aşamaya, dosyaya ve metne göre filtrelenebilir).
 
 | | |
 |---|---|
@@ -297,11 +297,11 @@ Bir dizinleme çalışmasının kronolojik, aranabilir günlüğü (Debug/Inform
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `runId` | yol | dize (uuid) | evet |  | Dizinleme çalışmasının kimliği. |
-| `level` | sorgu | dize | hayır |  | En düşük günlük düzeyi.<br/>Yaygın değerler:<br/>- `debug`: Tümü<br/>- `information`: Bilgi ve üzeri<br/>- `warning`: Uyarılar ve hatalar<br/>- `error`: Yalnızca hatalar |
-| `stage` | sorgu | dize | hayır |  | Yalnızca bu dizinleme aşamasına ait kayıtlar; örneğin read, analyze, embed veya store. |
-| `file` | sorgu | dize | hayır |  | Yalnızca bu dosyaya ait kayıtlar (yol veya yolun bir bölümü). |
-| `q` | sorgu | dize | hayır |  | Yalnızca mesajı veya yolu bu metni içeren kayıtlar (büyük/küçük harfe duyarsız). |
+| `runId` | yol | dize (uuid) | evet |  | Dizinleme çalışması kimliği. |
+| `level` | sorgu | dize | hayır |  | En düşük günlük düzeyi.<br/>Yaygın değerler:<br/>- `debug`: Her şey<br/>- `information`: Information ve üzeri<br/>- `warning`: Uyarılar ve hatalar<br/>- `error`: Yalnızca hatalar |
+| `stage` | sorgu | dize | hayır |  | Yalnızca bu dizinleme aşamasının kayıtları, örneğin read, analyze, embed veya store. |
+| `file` | sorgu | dize | hayır |  | Yalnızca bu dosyanın kayıtları (yol veya yolun bir kısmı). |
+| `q` | sorgu | dize | hayır |  | Yalnızca iletisi veya yolu bu metni içeren kayıtlar (büyük/küçük harf duyarsız). |
 | `descending` | sorgu | mantıksal | hayır | `false` | En yeni kayıtlar önce. |
 | `offset` | sorgu | tam sayı (int32) | hayır | `0` | Atlanacak öğe sayısı (sayfalama).<br/>Aralık: 0 ile sunucu sınırı arası. |
 | `limit` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek en fazla öğe sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
@@ -310,8 +310,8 @@ Bir dizinleme çalışmasının kronolojik, aranabilir günlüğü (Debug/Inform
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`IndexLogPage`](#schema-indexlogpage) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`IndexLogPage`](#schema-indexlogpage) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -326,7 +326,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/log/export` {#get-monitoring-indexing-runs-runid-log-export}
 
-Bir dizinleme çalışmasının günlüğünü JSON veya CSV olarak dışa aktarın (sunucu yolları gizlenir).
+Bir dizinleme çalışmasının günlüğünü JSON veya CSV olarak dışa aktar (sunucu yolları gizlenir).
 
 | | |
 |---|---|
@@ -338,19 +338,19 @@ Bir dizinleme çalışmasının günlüğünü JSON veya CSV olarak dışa aktar
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `runId` | yol | dize (uuid) | evet |  | Dizinleme çalışmasının kimliği. |
+| `runId` | yol | dize (uuid) | evet |  | Dizinleme çalışması kimliği. |
 | `format` | sorgu | dize, şu değerlerden biri: `json`, `csv` | hayır | `json` | Dışa aktarma biçimi.<br/>İzin verilen değerler:<br/>- `json`: JSON dizisi<br/>- `csv`: Başlık satırı içeren CSV |
-| `level` | sorgu | dize | hayır |  | En düşük günlük düzeyi.<br/>Yaygın değerler:<br/>- `debug`: Tümü<br/>- `information`: Bilgi ve üzeri<br/>- `warning`: Uyarılar ve hatalar<br/>- `error`: Yalnızca hatalar |
-| `stage` | sorgu | dize | hayır |  | Yalnızca bu dizinleme aşamasına ait kayıtlar; örneğin read, analyze, embed veya store. |
-| `file` | sorgu | dize | hayır |  | Yalnızca bu dosyaya ait kayıtlar (yol veya yolun bir bölümü). |
-| `q` | sorgu | dize | hayır |  | Yalnızca mesajı veya yolu bu metni içeren kayıtlar (büyük/küçük harfe duyarsız). |
+| `level` | sorgu | dize | hayır |  | En düşük günlük düzeyi.<br/>Yaygın değerler:<br/>- `debug`: Her şey<br/>- `information`: Information ve üzeri<br/>- `warning`: Uyarılar ve hatalar<br/>- `error`: Yalnızca hatalar |
+| `stage` | sorgu | dize | hayır |  | Yalnızca bu dizinleme aşamasının kayıtları, örneğin read, analyze, embed veya store. |
+| `file` | sorgu | dize | hayır |  | Yalnızca bu dosyanın kayıtları (yol veya yolun bir kısmı). |
+| `q` | sorgu | dize | hayır |  | Yalnızca iletisi veya yolu bu metni içeren kayıtlar (büyük/küçük harf duyarsız). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: dize<br/>`text/csv`: dize |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: dize<br/>`text/csv`: dize |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -365,7 +365,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed` {#post-monitoring-indexing-runs-runid-retry-failed}
 
-Bir çalışmanın başarısız olan dosyalarını yeniden deneyen bir çalışmayı kuyruğa alın (projeyi yönetebilenler).
+Bir çalışmanın başarısız dosyalarını yeniden deneyen bir çalışmayı kuyruğa al (proje bakımcıları).
 
 | | |
 |---|---|
@@ -378,16 +378,16 @@ Bir çalışmanın başarısız olan dosyalarını yeniden deneyen bir çalışm
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `runId` | yol | dize (uuid) | evet |  | Dizinleme çalışmasının kimliği. |
-| `fullRebuild` | sorgu | mantıksal | hayır | `false` | Yalnızca değişen dosyalar yerine tüm dosyaları yeniden okuyun. |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `runId` | yol | dize (uuid) | evet |  | Dizinleme çalışması kimliği. |
+| `fullRebuild` | sorgu | mantıksal | hayır | `false` | Yalnızca değişenleri değil, tüm dosyaları yeniden oku. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `202` | Kabul Edildi | `application/json`: [`RetryFailedResult`](#schema-retryfailedresult) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `202` | Kabul edildi | `application/json`: [`RetryFailedResult`](#schema-retryfailedresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |

@@ -24,7 +24,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | Alterar um webhook do sistema (url null mantém o URL; segredos: null mantém, "" remove). | Administrador |
 | [`DELETE /api/v1/admin/notifications/webhooks/{id}`](#delete-admin-notifications-webhooks-id) | Remover um webhook do sistema. | Administrador |
 | [`POST /api/v1/admin/notifications/webhooks/{id}/test`](#post-admin-notifications-webhooks-id-test) | Enviar agora uma mensagem de teste para um webhook do sistema. | Administrador |
-| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Registo de entregas, da mais recente para a mais antiga (estado, tentativas, erro com dados sensíveis ocultados; nunca segredos das mensagens). Paginar com ?before=&lt;nextBeforeId>. | Administrador |
+| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Registo de entregas, mais recentes primeiro (estado, tentativas, erro sanitizado; nunca segredos das mensagens). Paginar com ?before=&lt;nextBeforeId>. | Administrador |
 | [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | Colocar novamente em fila uma entrega com falha ou suprimida (auditado). | Administrador |
 | [`GET /api/v1/admin/notifications/telegram`](#get-admin-notifications-telegram) | Utilizadores com um chat do Telegram ligado. | Administrador |
 | [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | Definir (ou, com null, remover) o ID de chat do Telegram de um utilizador, verificado pelo administrador (auditado). | Administrador |
@@ -70,9 +70,9 @@ Guardar canais, regras de entrega, políticas de canal e a matriz de tipos de ev
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -80,7 +80,7 @@ Guardar canais, regras de entrega, políticas de canal e a matriz de tipos de ev
 |---|---|
 | `application/json` | [`NotificationSettingsUpdate`](#schema-notificationsettingsupdate) |
 
-Exemplo (Predefinições (os segredos armazenados são mantidos)):
+Exemplo (Predefinições (os segredos guardados são mantidos)):
 
 ```json
 {
@@ -149,15 +149,15 @@ Enviar um e-mail de teste com as definições SMTP guardadas (destinatário pred
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (opcional)
 
 | Tipo de conteúdo | Esquema |
 |---|---|
-| `application/json` | [`TestRequest`](#schema-testrequest), admite null |
+| `application/json` | [`TestRequest`](#schema-testrequest), anulável |
 
 Exemplo (E-mail de teste para um endereço):
 
@@ -203,15 +203,15 @@ Verificar o token do bot (getMe) e enviar uma mensagem de teste para um ID de ch
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (opcional)
 
 | Tipo de conteúdo | Esquema |
 |---|---|
-| `application/json` | [`TestRequest`](#schema-testrequest), admite null |
+| `application/json` | [`TestRequest`](#schema-testrequest), anulável |
 
 Exemplo (E-mail de teste para um endereço):
 
@@ -285,9 +285,9 @@ Adicionar um webhook do sistema (URL verificado segundo as regras de SSRF; URL e
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -345,7 +345,7 @@ Um webhook do sistema (nunca o URL nem os segredos); a Location de um webhook cr
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID do webhook do sistema. |
 
@@ -380,10 +380,10 @@ Alterar um webhook do sistema (url null mantém o URL; segredos: null mantém, "
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID do webhook do sistema. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -442,10 +442,10 @@ Remover um webhook do sistema.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID do webhook do sistema. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -480,10 +480,10 @@ Enviar agora uma mensagem de teste para um webhook do sistema.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID do webhook do sistema. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -507,7 +507,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/deliveries` {#get-admin-notifications-deliveries}
 
-Registo de entregas, da mais recente para a mais antiga (estado, tentativas, erro com dados sensíveis ocultados; nunca segredos das mensagens). Paginar com ?before=&lt;nextBeforeId>.
+Registo de entregas, mais recentes primeiro (estado, tentativas, erro sanitizado; nunca segredos das mensagens). Paginar com ?before=&lt;nextBeforeId>.
 
 | | |
 |---|---|
@@ -517,14 +517,14 @@ Registo de entregas, da mais recente para a mais antiga (estado, tentativas, err
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `status` | consulta | cadeia de caracteres | não |  | Apenas entregas com este estado.<br/>Valores comuns:<br/>- `pending`: A aguardar envio<br/>- `sending`: A enviar<br/>- `retrying`: Falhou, nova tentativa mais tarde<br/>- `sent`: Entregue<br/>- `failed`: Sem mais tentativas<br/>- `suppressed`: Não enviada (horário de silêncio, canal desativado) |
+| `status` | consulta | cadeia de caracteres | não |  | Apenas entregas com este estado.<br/>Valores comuns:<br/>- `pending`: A aguardar envio<br/>- `sending`: A enviar<br/>- `retrying`: Falhou, nova tentativa mais tarde<br/>- `sent`: Entregue<br/>- `failed`: Abandonada<br/>- `suppressed`: Não enviada (horas de silêncio, canal desativado) |
 | `channel` | consulta | cadeia de caracteres | não |  | Apenas entregas deste canal.<br/>Valores comuns:<br/>- `inapp`: Na interface web<br/>- `email`: E-mail<br/>- `telegram`: Telegram<br/>- `webhook`: Webhook |
 | `type` | consulta | cadeia de caracteres | não |  | Apenas entregas deste tipo de notificação. |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas este utilizador (ID do utilizador). |
 | `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
-| `before` | consulta | inteiro (int64) | não |  | Cursor de paginação: apenas entregas anteriores a este identificador (nextBefore da página anterior).<br/>Intervalo: de 1 até ao limite do servidor. |
+| `before` | consulta | inteiro (int64) | não |  | Cursor de paginação: apenas entregas mais antigas do que este ID (nextBefore da página anterior).<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
 
@@ -557,10 +557,10 @@ Colocar novamente em fila uma entrega com falha ou suprimida (auditado).
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `id` | caminho | inteiro (int64) | sim |  | Identificador da entrega.<br/>Intervalo: de 1 até ao limite do servidor. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `id` | caminho | inteiro (int64) | sim |  | ID da entrega.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -623,10 +623,10 @@ Definir (ou, com null, remover) o ID de chat do Telegram de um utilizador, verif
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `userId` | caminho | cadeia de caracteres | sim |  | ID do utilizador. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -634,7 +634,7 @@ Definir (ou, com null, remover) o ID de chat do Telegram de um utilizador, verif
 |---|---|
 | `application/json` | [`AdminTelegramRequest`](#schema-admintelegramrequest) |
 
-Exemplo (Definir o identificador da conversa):
+Exemplo (Definir o ID de chat):
 
 ```json
 {
@@ -687,7 +687,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 |---|---|---|---|
 | `items` | array de [`DeliveryView`](#schema-deliveryview) | sim |  |
 | `nextBeforeId` | inteiro (int64), anulável | sim |  |
-| `statusCounts` | mapa de cadeias de caracteres para inteiros (int32) | sim |  |
+| `statusCounts` | mapa de cadeias de caracteres para valores do tipo inteiro (int32) | sim |  |
 
 ### `DeliverySettings` {#schema-deliverysettings}
 
@@ -756,8 +756,8 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `telegram` | [`TelegramChannelSettings`](#schema-telegramchannelsettings) | não |  |
 | `webhooks` | [`WebhookPolicySettings`](#schema-webhookpolicysettings) | não |  |
 | `delivery` | [`DeliverySettings`](#schema-deliverysettings) | não |  |
-| `channels` | mapa de cadeias de caracteres para [`ChannelPolicy`](#schema-channelpolicy) | não |  |
-| `types` | mapa de cadeias de caracteres para [`TypePolicy`](#schema-typepolicy) | não |  |
+| `channels` | mapa de cadeias de caracteres para valores do tipo [`ChannelPolicy`](#schema-channelpolicy) | não |  |
+| `types` | mapa de cadeias de caracteres para valores do tipo [`TypePolicy`](#schema-typepolicy) | não |  |
 
 ### `NotificationSettingsUpdate` {#schema-notificationsettingsupdate}
 

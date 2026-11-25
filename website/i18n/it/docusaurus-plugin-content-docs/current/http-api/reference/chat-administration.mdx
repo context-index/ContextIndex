@@ -15,35 +15,35 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
-| [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Catalogo (repository con versione fissata, revisioni, SHA-256, licenze, stime della memoria, compatibilità), modelli installati, download, stato di salute del runtime e impostazioni. | Amministratore |
-| [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Runtime condiviso: generazioni in corso e in coda, modello caricato, libreria nativa, ultima velocità di elaborazione ed errori per ciascun provider. | Amministratore |
-| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Riprovare la GPU: dimenticare un errore della GPU memorizzato (inizializzazione non riuscita, autotest non riuscito o più lento, dispositivo perso) e rilevare nuovamente i dispositivi Vulkan; al successivo caricamento del modello viene ricalcolato il piano (operazione registrata nel registro di audit). | Amministratore |
-| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Abilitare la chat; modelli predefiniti, attivati e per progetto; valori predefiniti di generazione e limiti per conversazione, contesto, CPU/GPU, concorrenza, coda, timeout, conservazione, memoria, ricerca web e impostazioni degli endpoint (operazione registrata nel registro di audit). Per consentire endpoint remoti è richiesto remoteEndpointsConsent=true; per abilitare la ricerca web è richiesto webSearchConsent=true. | Amministratore |
-| [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Risolvere un ID del catalogo, un file di repository o un link Hugging Face ottenendo il commit fissato, le dimensioni, SHA-256 e la licenza (mostrati prima dell'accettazione della licenza). | Amministratore |
+| [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Catalogo (repository fissati, revisioni, SHA-256, licenze, stime della memoria, compatibilità), modelli installati, download, stato del runtime e impostazioni. | Amministratore |
+| [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Runtime condiviso: generazioni in esecuzione e in coda, modello caricato, libreria nativa, ultimo throughput ed errori per provider. | Amministratore |
+| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Riprova la GPU: dimenticare un errore della GPU memorizzato (inizializzazione non riuscita, autotest non riuscito o più lento, dispositivo perso) e sondare di nuovo i dispositivi Vulkan; il successivo caricamento di un modello ripianifica (registrato nell'audit). | Amministratore |
+| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Attivare la chat; modelli predefinito, attivati e per progetto; valori predefiniti di generazione e limiti per conversazione, contesto, CPU/GPU, concorrenza, coda, timeout, conservazione, memoria, ricerca web e impostazioni degli endpoint (registrato nell'audit). Consentire endpoint remoti richiede remoteEndpointsConsent=true; attivare la ricerca web richiede webSearchConsent=true. | Amministratore |
+| [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Risolvere un id del catalogo, un file di repository o un link Hugging Face nel commit fissato, nelle dimensioni, nello SHA-256 e nella licenza (mostrati prima dell'accettazione della licenza). | Amministratore |
 | [`GET /api/v1/admin/chat/downloads`](#get-admin-chat-downloads) | Download in corso, in pausa (riprendibili), non riusciti e completati. | Amministratore |
-| [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Avviare o riprendere un download (è richiesto licenseAccepted=true; operazione registrata nel registro di audit). Solo HTTPS da Hugging Face, SHA-256 verificato, installazione atomica. | Amministratore |
-| [`DELETE /api/v1/admin/chat/downloads/{modelId}`](#delete-admin-chat-downloads-modelid) | Annullare un download (il file parziale viene conservato per poterlo riprendere) oppure eliminarlo (discard=true). | Amministratore |
-| [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | Rimuovere un modello installato (prima viene scaricato dalla memoria; operazione rifiutata durante la generazione). | Amministratore |
-| [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | Calcolare SHA-256 di un modello installato; un file del catalogo copiato manualmente diventa un'installazione verificata. | Amministratore |
-| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Impostare il dispositivo specifico di un modello: null (automatico: la GPU predefinita per tutti i modelli), "cpu" o "gpu:&lt;stable id>" di una GPU rilevata e utilizzabile. Cambia solo il dispositivo di questo modello (le altre impostazioni del modello e tutte le altre impostazioni restano come memorizzate, anche in caso di salvataggio simultaneo delle impostazioni). Operazione convalidata e registrata nel registro di audit (chat.model-device-pinned). Un modello caricato mantiene il proprio dispositivo fino a Ricarica (o al successivo utilizzo dopo un periodo di inattività); applies indica quando la modifica ha effetto. | Amministratore |
-| [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | Stato in tempo reale del runtime condiviso: generazioni e coda (per tutti i modelli e per singolo modello), modelli caricati con stato, dispositivo e livelli, memoria (riservata, budget, memoria video), chat parallele, token al secondo attuali e dell'ultima generazione, tempo di attività e di inattività, tempo di inattività prima dello scaricamento dalla memoria, risparmio energetico con il fuso orario del server e la prossima attivazione pianificata, carico della CPU e della GPU della macchina ed eventi recenti di ciascun modello. | Amministratore |
-| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Caricare un modello in memoria prima della prima domanda, insieme ai modelli già caricati (entro il limite del numero di modelli caricati e il budget di memoria; i modelli inattivi possono essere scaricati dalla memoria per fare spazio). Operazione registrata nel registro di audit. | Amministratore |
-| [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Caricare nuovamente un modello (nuove impostazioni, un nuovo piano per la GPU); operazione rifiutata con 409 durante la generazione. Operazione registrata nel registro di audit. | Amministratore |
-| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Scaricare un modello dalla memoria. Attende il completamento delle risposte in corso del modello (le nuove domande attendono e lo caricano nuovamente quando il caricamento automatico lo consente); force=true le interrompe subito con un messaggio chiaro. Operazione registrata nel registro di audit. | Amministratore |
-| [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Scaricare dalla memoria tutti i modelli caricati (ciascuno attende il completamento delle proprie risposte in corso). | Amministratore |
+| [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Avviare o riprendere un download (licenseAccepted=true obbligatorio; registrato nell'audit). Solo HTTPS da Hugging Face, SHA-256 verificato, installazione atomica. | Amministratore |
+| [`DELETE /api/v1/admin/chat/downloads/{modelId}`](#delete-admin-chat-downloads-modelid) | Annullare un download (il file parziale viene conservato per una ripresa) o scartarlo (discard=true). | Amministratore |
+| [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | Rimuovere un modello installato (prima viene rimosso dalla memoria; rifiutato mentre genera). | Amministratore |
+| [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | Calcolare lo SHA-256 di un modello installato; un file del catalogo copiato manualmente diventa un'installazione verificata. | Amministratore |
+| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Impostare il dispositivo specifico di un modello: null (automatico: la GPU predefinita per tutti i modelli), "cpu" o "gpu:&lt;stable id>" di una GPU rilevata e utilizzabile. Cambia solo il dispositivo di questo modello (le sue altre impostazioni e tutte le altre impostazioni restano come memorizzate, anche in caso di salvataggio simultaneo delle impostazioni). Convalidato e registrato nell'audit (chat.model-device-pinned). Un modello caricato mantiene il proprio dispositivo fino a Ricarica (o al successivo utilizzo dopo l'inattività); applies indica quando la modifica ha effetto. | Amministratore |
+| [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | Stato in tempo reale del runtime condiviso: generazioni e coda (tutti i modelli e per modello), modelli caricati con stato, dispositivo e livelli, memoria (riservata, budget, memoria video), chat parallele, token al secondo attuali e ultimi, tempo di attività e di inattività, tempo di inattività prima della rimozione dalla memoria, risparmio energetico con il fuso orario del server e la prossima pianificazione, carico di CPU e GPU della macchina e gli eventi recenti di ogni modello. | Amministratore |
+| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Caricare un modello in memoria prima della prima domanda, accanto ai modelli già caricati (entro il numero di modelli caricati e il budget di memoria; i modelli inattivi possono essere rimossi dalla memoria per fare spazio). Registrato nell'audit. | Amministratore |
+| [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Ricaricare un modello (nuove impostazioni, un nuovo piano GPU); rifiutato con 409 mentre genera. Registrato nell'audit. | Amministratore |
+| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Rimuovere un modello dalla memoria. Attende le risposte in corso del modello (le nuove domande attendono e lo ricaricano quando il caricamento automatico lo consente); force=true le interrompe subito con un messaggio chiaro. Registrato nell'audit. | Amministratore |
+| [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Rimuovere dalla memoria tutti i modelli caricati (ciascuno attende le proprie risposte in corso). | Amministratore |
 | [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Cercare su Hugging Face repository GGUF (una richiesta HTTPS in uscita). | Amministratore |
-| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Cercare su Hugging Face modelli GGUF con filtri: parametri (miliardi), quantizzazione, dimensioni del file, compatibilità con la memoria disponibile su questa macchina, licenza permissiva, lingua, attività chat/instruct; ordinamento per download, Mi piace, aggiornamento o tendenza (una richiesta HTTPS in uscita). | Amministratore |
-| [`POST /api/v1/admin/chat/web-search/test`](#post-admin-chat-web-search-test) | Testare il provider di ricerca web con la query "test" (non è necessario salvare le impostazioni): formato JSON con stato disabilitato, limite di frequenza raggiunto, irraggiungibile oppure numero di risultati. | Amministratore |
-| [`GET /api/v1/admin/chat/analytics`](#get-admin-chat-analytics) | Analisi della chat di tutti gli utenti: totali, per utente, per modello e per giorno (senza il testo delle domande o delle risposte). | Amministratore |
+| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Cercare su Hugging Face modelli GGUF con filtri: parametri (miliardi), quantizzazione, dimensione del file, compatibilità con la memoria di questa macchina, licenza permissiva, lingua, task chat/instruct; ordinamento per download, apprezzamenti, aggiornamento o tendenza (una richiesta HTTPS in uscita). | Amministratore |
+| [`POST /api/v1/admin/chat/web-search/test`](#post-admin-chat-web-search-test) | Verificare il provider di ricerca web con la query "test" (non è necessario salvare le impostazioni): formato JSON disattivato, limite di frequenza, non raggiungibile oppure il numero di risultati. | Amministratore |
+| [`GET /api/v1/admin/chat/analytics`](#get-admin-chat-analytics) | Statistiche della chat di tutti gli utenti: totali, per utente, per modello e per giorno (senza testo di domande o risposte). | Amministratore |
 | [`GET /api/v1/admin/chat/analytics.csv`](#get-admin-chat-analytics-csv) | Utilizzo della chat per giorno, utente e modello in formato CSV. | Amministratore |
-| [`GET /api/v1/admin/chat/huggingface/repository`](#get-admin-chat-huggingface-repository) | Commit, licenza, restrizioni di accesso e file GGUF di un repository con dimensioni e SHA-256 (i file suddivisi e i file del proiettore sono contrassegnati come non supportati). | Amministratore |
+| [`GET /api/v1/admin/chat/huggingface/repository`](#get-admin-chat-huggingface-repository) | Commit, licenza, restrizioni di accesso e file GGUF di un repository, con dimensioni e SHA-256 (i file suddivisi e i file projector sono contrassegnati come non supportati). | Amministratore |
 | [`GET /api/v1/admin/chat/secrets`](#get-admin-chat-secrets) | Quali segreti sono memorizzati (i valori non vengono mai restituiti). | Amministratore |
-| [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Memorizzare un segreto (huggingface-token per i repository con accesso limitato; openai-api-key per l'Endpoint compatibile con OpenAI), in forma crittografata; operazione registrata nel registro di audit senza il valore. | Amministratore |
+| [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Memorizzare un segreto (huggingface-token per i repository ad accesso limitato; openai-api-key per l'endpoint compatibile con OpenAI), cifrato; registrato nell'audit senza il valore. | Amministratore |
 | [`DELETE /api/v1/admin/chat/secrets/{name}`](#delete-admin-chat-secrets-name) | Rimuovere un segreto memorizzato. | Amministratore |
 
 ## `GET /api/v1/admin/chat/models` {#get-admin-chat-models}
 
-Catalogo (repository con versione fissata, revisioni, SHA-256, licenze, stime della memoria, compatibilità), modelli installati, download, stato di salute del runtime e impostazioni.
+Catalogo (repository fissati, revisioni, SHA-256, licenze, stime della memoria, compatibilità), modelli installati, download, stato del runtime e impostazioni.
 
 | | |
 |---|---|
@@ -71,7 +71,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
 
-Runtime condiviso: generazioni in corso e in coda, modello caricato, libreria nativa, ultima velocità di elaborazione ed errori per ciascun provider.
+Runtime condiviso: generazioni in esecuzione e in coda, modello caricato, libreria nativa, ultimo throughput ed errori per provider.
 
 | | |
 |---|---|
@@ -99,7 +99,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/gpu/retry` {#post-admin-chat-gpu-retry}
 
-Riprovare la GPU: dimenticare un errore della GPU memorizzato (inizializzazione non riuscita, autotest non riuscito o più lento, dispositivo perso) e rilevare nuovamente i dispositivi Vulkan; al successivo caricamento del modello viene ricalcolato il piano (operazione registrata nel registro di audit).
+Riprova la GPU: dimenticare un errore della GPU memorizzato (inizializzazione non riuscita, autotest non riuscito o più lento, dispositivo perso) e sondare di nuovo i dispositivi Vulkan; il successivo caricamento di un modello ripianifica (registrato nell'audit).
 
 | | |
 |---|---|
@@ -112,7 +112,7 @@ Riprovare la GPU: dimenticare un errore della GPU memorizzato (inizializzazione 
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -136,7 +136,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/settings` {#put-admin-chat-settings}
 
-Abilitare la chat; modelli predefiniti, attivati e per progetto; valori predefiniti di generazione e limiti per conversazione, contesto, CPU/GPU, concorrenza, coda, timeout, conservazione, memoria, ricerca web e impostazioni degli endpoint (operazione registrata nel registro di audit). Per consentire endpoint remoti è richiesto remoteEndpointsConsent=true; per abilitare la ricerca web è richiesto webSearchConsent=true.
+Attivare la chat; modelli predefinito, attivati e per progetto; valori predefiniti di generazione e limiti per conversazione, contesto, CPU/GPU, concorrenza, coda, timeout, conservazione, memoria, ricerca web e impostazioni degli endpoint (registrato nell'audit). Consentire endpoint remoti richiede remoteEndpointsConsent=true; attivare la ricerca web richiede webSearchConsent=true.
 
 | | |
 |---|---|
@@ -149,7 +149,7 @@ Abilitare la chat; modelli predefiniti, attivati e per progetto; valori predefin
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -262,7 +262,7 @@ curl -X PUT \
 
 ## `POST /api/v1/admin/chat/downloads/resolve` {#post-admin-chat-downloads-resolve}
 
-Risolvere un ID del catalogo, un file di repository o un link Hugging Face ottenendo il commit fissato, le dimensioni, SHA-256 e la licenza (mostrati prima dell'accettazione della licenza).
+Risolvere un id del catalogo, un file di repository o un link Hugging Face nel commit fissato, nelle dimensioni, nello SHA-256 e nella licenza (mostrati prima dell'accettazione della licenza).
 
 | | |
 |---|---|
@@ -275,7 +275,7 @@ Risolvere un ID del catalogo, un file di repository o un link Hugging Face otten
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -344,7 +344,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/downloads` {#post-admin-chat-downloads}
 
-Avviare o riprendere un download (è richiesto licenseAccepted=true; operazione registrata nel registro di audit). Solo HTTPS da Hugging Face, SHA-256 verificato, installazione atomica.
+Avviare o riprendere un download (licenseAccepted=true obbligatorio; registrato nell'audit). Solo HTTPS da Hugging Face, SHA-256 verificato, installazione atomica.
 
 | | |
 |---|---|
@@ -357,7 +357,7 @@ Avviare o riprendere un download (è richiesto licenseAccepted=true; operazione 
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -378,7 +378,7 @@ Esempio (Un modello del catalogo integrato):
 
 | Stato | Significato | Corpo |
 |---|---|---|
-| `202` | Accettata | `application/json`: [`ChatDownloadProgress`](#schema-chatdownloadprogress) |
+| `202` | Accettato | `application/json`: [`ChatDownloadProgress`](#schema-chatdownloadprogress) |
 | `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
 | `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
 | `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
@@ -399,7 +399,7 @@ curl -X POST \
 
 ## `DELETE /api/v1/admin/chat/downloads/{modelId}` {#delete-admin-chat-downloads-modelid}
 
-Annullare un download (il file parziale viene conservato per poterlo riprendere) oppure eliminarlo (discard=true).
+Annullare un download (il file parziale viene conservato per una ripresa) o scartarlo (discard=true).
 
 | | |
 |---|---|
@@ -412,9 +412,9 @@ Annullare un download (il file parziale viene conservato per poterlo riprendere)
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `modelId` | percorso | stringa | sì |  | ID del modello di chat (ID del catalogo o ID di un modello installato). |
-| `discard` | query | booleano | no | `false` | Elimina il file parziale invece di conservarlo per poter riprendere il download. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `modelId` | percorso | stringa | sì |  | Id del modello di chat (id del catalogo o id di un modello installato). |
+| `discard` | query | booleano | no | `false` | Eliminare il file parziale invece di conservarlo per una ripresa. |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -438,7 +438,7 @@ curl -X DELETE \
 
 ## `DELETE /api/v1/admin/chat/models/{modelId}` {#delete-admin-chat-models-modelid}
 
-Rimuovere un modello installato (prima viene scaricato dalla memoria; operazione rifiutata durante la generazione).
+Rimuovere un modello installato (prima viene rimosso dalla memoria; rifiutato mentre genera).
 
 | | |
 |---|---|
@@ -451,8 +451,8 @@ Rimuovere un modello installato (prima viene scaricato dalla memoria; operazione
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `modelId` | percorso | stringa | sì |  | ID del modello di chat (ID del catalogo o ID di un modello installato). |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `modelId` | percorso | stringa | sì |  | Id del modello di chat (id del catalogo o id di un modello installato). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -476,7 +476,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/chat/models/{modelId}/verify` {#post-admin-chat-models-modelid-verify}
 
-Calcolare SHA-256 di un modello installato; un file del catalogo copiato manualmente diventa un'installazione verificata.
+Calcolare lo SHA-256 di un modello installato; un file del catalogo copiato manualmente diventa un'installazione verificata.
 
 | | |
 |---|---|
@@ -489,8 +489,8 @@ Calcolare SHA-256 di un modello installato; un file del catalogo copiato manualm
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `modelId` | percorso | stringa | sì |  | ID del modello di chat (ID del catalogo o ID di un modello installato). |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `modelId` | percorso | stringa | sì |  | Id del modello di chat (id del catalogo o id di un modello installato). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -514,7 +514,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/models/{model}/device` {#put-admin-chat-models-model-device}
 
-Impostare il dispositivo specifico di un modello: null (automatico: la GPU predefinita per tutti i modelli), "cpu" o "gpu:&lt;stable id>" di una GPU rilevata e utilizzabile. Cambia solo il dispositivo di questo modello (le altre impostazioni del modello e tutte le altre impostazioni restano come memorizzate, anche in caso di salvataggio simultaneo delle impostazioni). Operazione convalidata e registrata nel registro di audit (chat.model-device-pinned). Un modello caricato mantiene il proprio dispositivo fino a Ricarica (o al successivo utilizzo dopo un periodo di inattività); applies indica quando la modifica ha effetto.
+Impostare il dispositivo specifico di un modello: null (automatico: la GPU predefinita per tutti i modelli), "cpu" o "gpu:&lt;stable id>" di una GPU rilevata e utilizzabile. Cambia solo il dispositivo di questo modello (le sue altre impostazioni e tutte le altre impostazioni restano come memorizzate, anche in caso di salvataggio simultaneo delle impostazioni). Convalidato e registrato nell'audit (chat.model-device-pinned). Un modello caricato mantiene il proprio dispositivo fino a Ricarica (o al successivo utilizzo dopo l'inattività); applies indica quando la modifica ha effetto.
 
 | | |
 |---|---|
@@ -528,7 +528,7 @@ Impostare il dispositivo specifico di un modello: null (automatico: la GPU prede
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `model` | percorso | stringa | sì |  | Id del modello di chat. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -566,7 +566,7 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/chat/runtime` {#get-admin-chat-runtime}
 
-Stato in tempo reale del runtime condiviso: generazioni e coda (per tutti i modelli e per singolo modello), modelli caricati con stato, dispositivo e livelli, memoria (riservata, budget, memoria video), chat parallele, token al secondo attuali e dell'ultima generazione, tempo di attività e di inattività, tempo di inattività prima dello scaricamento dalla memoria, risparmio energetico con il fuso orario del server e la prossima attivazione pianificata, carico della CPU e della GPU della macchina ed eventi recenti di ciascun modello.
+Stato in tempo reale del runtime condiviso: generazioni e coda (tutti i modelli e per modello), modelli caricati con stato, dispositivo e livelli, memoria (riservata, budget, memoria video), chat parallele, token al secondo attuali e ultimi, tempo di attività e di inattività, tempo di inattività prima della rimozione dalla memoria, risparmio energetico con il fuso orario del server e la prossima pianificazione, carico di CPU e GPU della macchina e gli eventi recenti di ogni modello.
 
 | | |
 |---|---|
@@ -594,7 +594,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/runtime/load` {#post-admin-chat-runtime-load}
 
-Caricare un modello in memoria prima della prima domanda, insieme ai modelli già caricati (entro il limite del numero di modelli caricati e il budget di memoria; i modelli inattivi possono essere scaricati dalla memoria per fare spazio). Operazione registrata nel registro di audit.
+Caricare un modello in memoria prima della prima domanda, accanto ai modelli già caricati (entro il numero di modelli caricati e il budget di memoria; i modelli inattivi possono essere rimossi dalla memoria per fare spazio). Registrato nell'audit.
 
 | | |
 |---|---|
@@ -607,7 +607,7 @@ Caricare un modello in memoria prima della prima domanda, insieme ai modelli gi�
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -647,7 +647,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/reload` {#post-admin-chat-runtime-reload}
 
-Caricare nuovamente un modello (nuove impostazioni, un nuovo piano per la GPU); operazione rifiutata con 409 durante la generazione. Operazione registrata nel registro di audit.
+Ricaricare un modello (nuove impostazioni, un nuovo piano GPU); rifiutato con 409 mentre genera. Registrato nell'audit.
 
 | | |
 |---|---|
@@ -660,7 +660,7 @@ Caricare nuovamente un modello (nuove impostazioni, un nuovo piano per la GPU); 
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -700,7 +700,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/eject` {#post-admin-chat-runtime-eject}
 
-Scaricare un modello dalla memoria. Attende il completamento delle risposte in corso del modello (le nuove domande attendono e lo caricano nuovamente quando il caricamento automatico lo consente); force=true le interrompe subito con un messaggio chiaro. Operazione registrata nel registro di audit.
+Rimuovere un modello dalla memoria. Attende le risposte in corso del modello (le nuove domande attendono e lo ricaricano quando il caricamento automatico lo consente); force=true le interrompe subito con un messaggio chiaro. Registrato nell'audit.
 
 | | |
 |---|---|
@@ -713,7 +713,7 @@ Scaricare un modello dalla memoria. Attende il completamento delle risposte in c
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -754,7 +754,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/unload` {#post-admin-chat-runtime-unload}
 
-Scaricare dalla memoria tutti i modelli caricati (ciascuno attende il completamento delle proprie risposte in corso).
+Rimuovere dalla memoria tutti i modelli caricati (ciascuno attende le proprie risposte in corso).
 
 | | |
 |---|---|
@@ -767,7 +767,7 @@ Scaricare dalla memoria tutti i modelli caricati (ciascuno attende il completame
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -803,7 +803,7 @@ Cercare su Hugging Face repository GGUF (una richiesta HTTPS in uscita).
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `q` | query | stringa | sì |  | Testo da cercare su Hugging Face (famiglia del modello, dimensione, autore). |
+| `q` | query | stringa | sì |  | Testo di ricerca per Hugging Face (famiglia di modelli, dimensione, autore). |
 
 **Risposte**
 
@@ -825,7 +825,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/huggingface/models` {#get-admin-chat-huggingface-models}
 
-Cercare su Hugging Face modelli GGUF con filtri: parametri (miliardi), quantizzazione, dimensioni del file, compatibilità con la memoria disponibile su questa macchina, licenza permissiva, lingua, attività chat/instruct; ordinamento per download, Mi piace, aggiornamento o tendenza (una richiesta HTTPS in uscita).
+Cercare su Hugging Face modelli GGUF con filtri: parametri (miliardi), quantizzazione, dimensione del file, compatibilità con la memoria di questa macchina, licenza permissiva, lingua, task chat/instruct; ordinamento per download, apprezzamenti, aggiornamento o tendenza (una richiesta HTTPS in uscita).
 
 | | |
 |---|---|
@@ -837,14 +837,14 @@ Cercare su Hugging Face modelli GGUF con filtri: parametri (miliardi), quantizza
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `q` | query | stringa | sì |  | Testo da cercare su Hugging Face (famiglia del modello, dimensione, autore). |
+| `q` | query | stringa | sì |  | Testo di ricerca per Hugging Face (famiglia di modelli, dimensione, autore). |
 | `sort` | query | stringa | no | `downloads` | Ordinamento dei risultati di Hugging Face.<br/>Valori comuni:<br/>- `downloads`: Prima i più scaricati<br/>- `likes`: Prima i più apprezzati<br/>- `updated`: Prima i più aggiornati di recente |
-| `minParams` | query | numero (double) | no |  | Dimensione minima del modello in miliardi di parametri.<br/>Intervallo: da 0 al limite del server. |
-| `maxParams` | query | numero (double) | no |  | Dimensione massima del modello in miliardi di parametri.<br/>Intervallo: da 0 al limite del server. |
+| `minParams` | query | numero (double) | no |  | Dimensione minima del modello in miliardi di parametri.<br/>Intervallo: minimo 0, massimo il limite del server. |
+| `maxParams` | query | numero (double) | no |  | Dimensione massima del modello in miliardi di parametri.<br/>Intervallo: minimo 0, massimo il limite del server. |
 | `quantization` | query | stringa | no |  | Solo file con questa quantizzazione (tipo GGUF). |
-| `fitsInMemory` | query | booleano | no | `false` | Solo modelli il cui file può essere contenuto nella memoria libera (RAM o VRAM) di questo server. |
-| `maxFileBytes` | query | intero (int64) | no |  | Dimensione massima del file in byte.<br/>Intervallo: da 1 al limite del server. |
-| `permissiveOnly` | query | booleano | no | `false` | Solo modelli con una licenza permissiva (Apache-2.0, MIT, ...). |
+| `fitsInMemory` | query | booleano | no | `false` | Solo modelli il cui file entra nella memoria libera (RAM o VRAM) di questo server. |
+| `maxFileBytes` | query | intero (int64) | no |  | Dimensione massima del file in byte.<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `permissiveOnly` | query | booleano | no | `false` | Solo modelli con licenza permissiva (Apache-2.0, MIT, ...). |
 | `language` | query | stringa | no |  | Solo modelli contrassegnati con questa lingua (ISO 639-1). |
 | `task` | query | stringa | no |  | Solo modelli per questo task di Hugging Face. |
 
@@ -868,7 +868,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/web-search/test` {#post-admin-chat-web-search-test}
 
-Testare il provider di ricerca web con la query "test" (non è necessario salvare le impostazioni): formato JSON con stato disabilitato, limite di frequenza raggiunto, irraggiungibile oppure numero di risultati.
+Verificare il provider di ricerca web con la query "test" (non è necessario salvare le impostazioni): formato JSON disattivato, limite di frequenza, non raggiungibile oppure il numero di risultati.
 
 | | |
 |---|---|
@@ -881,7 +881,7 @@ Testare il provider di ricerca web con la query "test" (non è necessario salvar
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -930,7 +930,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/chat/analytics` {#get-admin-chat-analytics}
 
-Analisi della chat di tutti gli utenti: totali, per utente, per modello e per giorno (senza il testo delle domande o delle risposte).
+Statistiche della chat di tutti gli utenti: totali, per utente, per modello e per giorno (senza testo di domande o risposte).
 
 | | |
 |---|---|
@@ -942,11 +942,11 @@ Analisi della chat di tutti gli utenti: totali, per utente, per modello e per gi
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `range` | query | stringa | no | `30d` | Intervallo temporale che termina nel momento attuale (in alternativa, passa from e to).<br/>Valori comuni:<br/>- `1h`: Ultima ora<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `365d`: Ultimo anno |
+| `range` | query | stringa | no | `30d` | Intervallo di tempo che termina ora (oppure passare from e to).<br/>Valori comuni:<br/>- `1h`: Ultima ora<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `365d`: Ultimo anno |
 | `userId` | query | stringa | no |  | Solo questo utente (id dell'utente). |
 | `model` | query | stringa | no |  | Solo questo modello di chat (id del modello). |
-| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
-| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo di tempo (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo di tempo (ISO 8601); predefinito: ora. |
 
 **Risposte**
 
@@ -980,11 +980,11 @@ Utilizzo della chat per giorno, utente e modello in formato CSV.
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `range` | query | stringa | no | `30d` | Intervallo temporale che termina nel momento attuale (in alternativa, passa from e to).<br/>Valori comuni:<br/>- `1h`: Ultima ora<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `365d`: Ultimo anno |
+| `range` | query | stringa | no | `30d` | Intervallo di tempo che termina ora (oppure passare from e to).<br/>Valori comuni:<br/>- `1h`: Ultima ora<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `365d`: Ultimo anno |
 | `userId` | query | stringa | no |  | Solo questo utente (id dell'utente). |
 | `model` | query | stringa | no |  | Solo questo modello di chat (id del modello). |
-| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
-| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo di tempo (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo di tempo (ISO 8601); predefinito: ora. |
 
 **Risposte**
 
@@ -1006,7 +1006,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/huggingface/repository` {#get-admin-chat-huggingface-repository}
 
-Commit, licenza, restrizioni di accesso e file GGUF di un repository con dimensioni e SHA-256 (i file suddivisi e i file del proiettore sono contrassegnati come non supportati).
+Commit, licenza, restrizioni di accesso e file GGUF di un repository, con dimensioni e SHA-256 (i file suddivisi e i file projector sono contrassegnati come non supportati).
 
 | | |
 |---|---|
@@ -1069,7 +1069,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/chat/secrets/{name}` {#put-admin-chat-secrets-name}
 
-Memorizzare un segreto (huggingface-token per i repository con accesso limitato; openai-api-key per l'Endpoint compatibile con OpenAI), in forma crittografata; operazione registrata nel registro di audit senza il valore.
+Memorizzare un segreto (huggingface-token per i repository ad accesso limitato; openai-api-key per l'endpoint compatibile con OpenAI), cifrato; registrato nell'audit senza il valore.
 
 | | |
 |---|---|
@@ -1083,7 +1083,7 @@ Memorizzare un segreto (huggingface-token per i repository con accesso limitato;
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `name` | percorso | stringa | sì |  | Nome del segreto.<br/>Valori comuni:<br/>- `huggingface-token`: Token di accesso per i repository Hugging Face ad accesso limitato<br/>- `openai-api-key`: Chiave API dell'endpoint compatibile con OpenAI |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -1137,7 +1137,7 @@ Rimuovere un segreto memorizzato.
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `name` | percorso | stringa | sì |  | Nome del segreto.<br/>Valori comuni:<br/>- `huggingface-token`: Token di accesso per i repository Hugging Face ad accesso limitato<br/>- `openai-api-key`: Chiave API dell'endpoint compatibile con OpenAI |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -1321,7 +1321,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `availableMemoryBytes` | intero (int64) | no |  |
 | `processorCount` | intero (int32) | no |  |
 | `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus), ammette null | no |  |
-| `modelStates` | mappa da stringa a [`ModelLoadState`](#schema-modelloadstate) | no |  |
+| `modelStates` | mappa da stringhe a valori di tipo [`ModelLoadState`](#schema-modelloadstate) | no |  |
 | `placementStrategies` | array di [`PlacementStrategyView`](#schema-placementstrategyview) | no |  |
 
 ### `ChatRuntimeHealth` {#schema-chatruntimehealth}
@@ -1345,7 +1345,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `energySaving` | booleano | no |  |
 | `idleUnloadMinutes` | intero (int32) | no |  |
 | `schedules` | array di [`EnergySchedule`](#schema-energyschedule) | no |  |
-| `models` | mappa da stringa a [`ModelRuntimeOverride`](#schema-modelruntimeoverride) | no |  |
+| `models` | mappa da stringhe a valori di tipo [`ModelRuntimeOverride`](#schema-modelruntimeoverride) | no |  |
 
 ### `ChatRuntimeStatus` {#schema-chatruntimestatus}
 
@@ -1383,7 +1383,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 |---|---|---|---|
 | `enabled` | booleano | no |  |
 | `defaultModel` | stringa, ammette null | no |  |
-| `projectModels` | mappa da stringa a stringa | no |  |
+| `projectModels` | mappa da stringhe a valori di tipo stringa | no |  |
 | `activeModels` | array di stringhe | no |  |
 | `defaultProjectSearch` | booleano | no |  |
 | `defaultWebSearch` | booleano | no |  |
@@ -1485,7 +1485,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 
 ### `DayOfWeek` {#schema-dayofweek}
 
-Tipo: uno tra `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturday`.
+Tipo: uno dei valori `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturday`.
 
 ### `DevicePinNotice` {#schema-devicepinnotice}
 
@@ -1501,7 +1501,7 @@ Tipo: uno tra `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
 | `model` | stringa | sì |  |
-| `force` | booleano | no | Valore predefinito: `false`. |
+| `force` | booleano | no | Predefinito: `false`. |
 
 ### `EjectResult` {#schema-ejectresult}
 
@@ -1556,7 +1556,7 @@ Tipo: uno tra `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, 
 
 ### `GpuDeviceKind` {#schema-gpudevicekind}
 
-Tipo: uno tra `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
+Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `GpuPlan` {#schema-gpuplan}
 
@@ -1819,7 +1819,7 @@ Tipo: uno tra `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `device` | stringa, ammette null | no |  |
 | `deviceName` | stringa, ammette null | no |  |
 | `placementStrategy` | stringa, ammette null | no |  |
-| `placementSettings` | mappa da stringa a stringa, ammette null | no |  |
+| `placementSettings` | mappa da stringhe a valori di tipo stringa, ammette null | no |  |
 | `isEmpty` | booleano | no |  |
 
 ### `ModelRuntimeStatus` {#schema-modelruntimestatus}

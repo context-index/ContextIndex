@@ -890,4 +890,95 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Accept_the_license_shown_ad18a06e" xml:space="preserve"><value>İndirmenin gösterdiği lisansı kabul et</value></data>
   <data name="Unload_the_model_of_4c2e7382" xml:space="preserve"><value>Yerel bir embedding profilinin modelini bellekten kaldırır ve belleğini serbest bırakır (denetim kaydı tutulur); bir sonraki kullanımda yeniden yüklenir.</value></data>
   <data name="Calls_that_run_now_988c762a" xml:space="preserve"><value>Çalışan çağrılar önce tamamlanır; ONNX Runtime oturumları ardından serbest bırakılır. Model yüklü değilse unloaded false olur. Embedding sunucularının profilleri (Ollama, OpenAI uyumlu) reddedilir.</value></data>
+  <data name="Groups_39bbb719" xml:space="preserve"><value>Gruplar</value></data>
+  <data name="Group_34ca0e76" xml:space="preserve"><value>Grup</value></data>
+  <data name="Endpoints_fce7fec2" xml:space="preserve"><value>Uç noktalar</value></data>
+  <data name="Access_ec5ba0ab" xml:space="preserve"><value>Erişim</value></data>
+  <data name="0_endpoints_in_1_9d2209a3" xml:space="preserve"><value>{1} grupta {0} uç nokta.</value></data>
+  <data name="All_endpoints_bf0a2b33" xml:space="preserve"><value>Tüm uç noktalar</value></data>
+  <data name="Endpoint_3df9726c" xml:space="preserve"><value>Uç nokta</value></data>
+  <data name="Summary_8e76a94a" xml:space="preserve"><value>Özet</value></data>
+  <data name="Public_591935b1" xml:space="preserve"><value>Herkese açık</value></data>
+  <data name="Read_9b9a8d05" xml:space="preserve"><value>Okuma</value></data>
+  <data name="Session_6959b415" xml:space="preserve"><value>Oturum</value></data>
+  <data name="Administrator_e7d3e769" xml:space="preserve"><value>Yönetici</value></data>
+  <data name="API_reference_484ee9bb" xml:space="preserve"><value>API başvurusu</value></data>
+  <data name="Every_endpoint_of_the_7835ab76" xml:space="preserve"><value>ContextIndex HTTP API'sinin her uç noktası; parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle.</value></data>
+  <data name="The_reference_of_every_16a41f33" xml:space="preserve"><value>`/api/v1` altındaki HTTP API'sinin tüm uç noktalarının başvurusu.</value></data>
+  <data name="The_0_endpoints_of_785aaa69" xml:space="preserve"><value>ContextIndex HTTP API'sinin {0} grubundaki uç noktalar; parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle.</value></data>
+  <data name="The_endpoints_of_the_7601a05d" xml:space="preserve"><value>*{0}* grubunun uç noktaları. Bu sayfanın nasıl okunacağı: [API başvurusu](../reference).</value></data>
+  <data name="Authentication_66880d2d" xml:space="preserve"><value>Kimlik doğrulama</value></data>
+  <data name="CSRF_header_8692351a" xml:space="preserve"><value>CSRF üst bilgisi</value></data>
+  <data name="X_Requested_With_ContextIndex_5ab6c569" xml:space="preserve"><value>Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header))</value></data>
+  <data name="Rate_limit_c70aef6b" xml:space="preserve"><value>Hız sınırı</value></data>
+  <data name="Parameters_e68b36b1" xml:space="preserve"><value>Parametreler</value></data>
+  <data name="Name_dcd1d522" xml:space="preserve"><value>Ad</value></data>
+  <data name="In_8bc1d53c" xml:space="preserve"><value>Konum</value></data>
+  <data name="Type_baaddf70" xml:space="preserve"><value>Tür</value></data>
+  <data name="Required_4850b174" xml:space="preserve"><value>Zorunlu</value></data>
+  <data name="Default_21b111cb" xml:space="preserve"><value>Varsayılan</value></data>
+  <data name="Description_526e0087" xml:space="preserve"><value>Açıklama</value></data>
+  <data name="path_a0af9f86" xml:space="preserve"><value>yol</value></data>
+  <data name="query_a8b77192" xml:space="preserve"><value>sorgu</value></data>
+  <data name="header_1e0584a2" xml:space="preserve"><value>üst bilgi</value></data>
+  <data name="cookie_d7e83e28" xml:space="preserve"><value>çerez</value></data>
+  <data name="yes_8a798890" xml:space="preserve"><value>evet</value></data>
+  <data name="no_9390298f" xml:space="preserve"><value>hayır</value></data>
+  <data name="Request_body_a9b31e37" xml:space="preserve"><value>İstek gövdesi</value></data>
+  <data name="required_d0a36305" xml:space="preserve"><value>zorunlu</value></data>
+  <data name="optional_ec91fdd9" xml:space="preserve"><value>isteğe bağlı</value></data>
+  <data name="Content_type_6f51cb04" xml:space="preserve"><value>İçerik türü</value></data>
+  <data name="Schema_07b091a3" xml:space="preserve"><value>Şema</value></data>
+  <data name="Example_872887e5" xml:space="preserve"><value>Örnek:</value></data>
+  <data name="Example_0_ac23939f" xml:space="preserve"><value>Örnek ({0}):</value></data>
+  <data name="Responses_9b4c6d73" xml:space="preserve"><value>Yanıtlar</value></data>
+  <data name="Status_920e413c" xml:space="preserve"><value>Durum</value></data>
+  <data name="Meaning_1f5d64b9" xml:space="preserve"><value>Anlamı</value></data>
+  <data name="Body_6ccaa641" xml:space="preserve"><value>Gövde</value></data>
+  <data name="No_body_e5c6c602" xml:space="preserve"><value>Gövde yok</value></data>
+  <data name="Example_d029f87e" xml:space="preserve"><value>Örnek</value></data>
+  <data name="problem_details_errors_the_39a1e3a3" xml:space="preserve"><value>[sorun ayrıntıları](../errors#the-format)</value></data>
+  <data name="Public_no_credentials_needed_c7838f9e" xml:space="preserve"><value>Herkese açık: kimlik bilgileri gerekmez.</value></data>
+  <data name="Read_any_authenticated_caller_bcc9a5d6" xml:space="preserve"><value>Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür.</value></data>
+  <data name="Session_a_signed_in_90ce2e3d" xml:space="preserve"><value>Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)).</value></data>
+  <data name="Administrator_the_administrator_role_5182ddc1" xml:space="preserve"><value>Yönetici: yönetici rolü.</value></data>
+  <data name="None_dc937b59" xml:space="preserve"><value>Yok</value></data>
+  <data name="API_key_in_X_812a95b8" xml:space="preserve"><value>`X-Api-Key` içinde API anahtarı</value></data>
+  <data name="Authorization_Bearer_with_an_8a25c3e4" xml:space="preserve"><value>API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`</value></data>
+  <data name="browser_session_cookie_ContextIndex_6d54193c" xml:space="preserve"><value>tarayıcı oturumu (`ContextIndex.Auth` çerezi)</value></data>
+  <data name="0_only_API_keys_618b9d5c" xml:space="preserve"><value>Yalnızca {0}: API anahtarları ve OAuth token'ları `403` yanıtı alır</value></data>
+  <data name="No_limit_f7fcff0d" xml:space="preserve"><value>Sınır yok</value></data>
+  <data name="API_versioning_rate_limits_91d28c23" xml:space="preserve"><value>[API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına</value></data>
+  <data name="Plugin_administration_versioning_rate_6543b99d" xml:space="preserve"><value>[Eklenti yönetimi](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına</value></data>
+  <data name="Policy_0_rate_limits_169370c7" xml:space="preserve"><value>`{0}` ilkesi ([hız sınırları](../versioning#rate-limits))</value></data>
+  <data name="Schemas_bdae3cfc" xml:space="preserve"><value>Şemalar</value></data>
+  <data name="The_JSON_objects_of_f61dbfb6" xml:space="preserve"><value>Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.</value></data>
+  <data name="Property_40040cb1" xml:space="preserve"><value>Özellik</value></data>
+  <data name="Type_0_288acb67" xml:space="preserve"><value>Tür: {0}.</value></data>
+  <data name="At_least_0_characters_f8f1b2a9" xml:space="preserve"><value>En az {0} karakter.</value></data>
+  <data name="At_most_0_characters_cd93cbb3" xml:space="preserve"><value>En fazla {0} karakter.</value></data>
+  <data name="Minimum_0_b5f59342" xml:space="preserve"><value>En küçük değer: {0}.</value></data>
+  <data name="Maximum_0_53d698fc" xml:space="preserve"><value>En büyük değer: {0}.</value></data>
+  <data name="Pattern_0_3cc7d3f5" xml:space="preserve"><value>Desen: `{0}`.</value></data>
+  <data name="any_d6a7cd2a" xml:space="preserve"><value>herhangi biri</value></data>
+  <data name="string_473287f8" xml:space="preserve"><value>dize</value></data>
+  <data name="integer_2dba2454" xml:space="preserve"><value>tam sayı</value></data>
+  <data name="number_12886f9d" xml:space="preserve"><value>sayı</value></data>
+  <data name="boolean_bf84d3d6" xml:space="preserve"><value>mantıksal</value></data>
+  <data name="object_2958d416" xml:space="preserve"><value>nesne</value></data>
+  <data name="array_of_0_f9188df5" xml:space="preserve"><value>{0} dizisi</value></data>
+  <data name="array_of_string_6b2a5d2d" xml:space="preserve"><value>dize dizisi</value></data>
+  <data name="array_of_integer_52faad59" xml:space="preserve"><value>tam sayı dizisi</value></data>
+  <data name="array_of_number_834d00fd" xml:space="preserve"><value>sayı dizisi</value></data>
+  <data name="array_of_boolean_28ac7d99" xml:space="preserve"><value>mantıksal değer dizisi</value></data>
+  <data name="array_of_object_49c81dc1" xml:space="preserve"><value>nesne dizisi</value></data>
+  <data name="map_of_string_to_1439f05b" xml:space="preserve"><value>dize anahtarlardan {0} değerlerine eşleme</value></data>
+  <data name="one_of_0_be67f95b" xml:space="preserve"><value>şu değerlerden biri: {0}</value></data>
+  <data name="0_one_of_1_2476b952" xml:space="preserve"><value>{0}, şu değerlerden biri: {1}</value></data>
+  <data name="0_nullable_92b4bc65" xml:space="preserve"><value>{0}, null olabilir</value></data>
+  <data name="0_or_1_e30be14f" xml:space="preserve"><value>{0} veya {1}</value></data>
+  <data name="0_and_1_8bfee721" xml:space="preserve"><value>{0} ve {1}</value></data>
+  <data name="0_1_b5e7ec28" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="0_1_d798c981" xml:space="preserve"><value>{0}; {1}</value></data>
+  <data name="0_1_fb62fe2a" xml:space="preserve"><value>{0}: {1}</value></data>
 </root>

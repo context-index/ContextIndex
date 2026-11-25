@@ -13,13 +13,13 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | Çağrıyı yapan kullanıcının projelerinin dizin ve kullanım istatistikleri. | Oturum |
-| [`GET /api/v1/reports/summary.html`](#get-reports-summary-html) | HTML biçiminde özet rapor. | Oturum |
-| [`GET /api/v1/reports/summary.pdf`](#get-reports-summary-pdf) | PDF biçiminde özet rapor. | Oturum |
+| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | Çağıranın projeleri için dizin ve kullanım istatistikleri. | Oturum |
+| [`GET /api/v1/reports/summary.html`](#get-reports-summary-html) | HTML olarak özet rapor. | Oturum |
+| [`GET /api/v1/reports/summary.pdf`](#get-reports-summary-pdf) | PDF olarak özet rapor. | Oturum |
 
 ## `GET /api/v1/reports/statistics` {#get-reports-statistics}
 
-Çağrıyı yapan kullanıcının projelerinin dizin ve kullanım istatistikleri.
+Çağıranın projeleri için dizin ve kullanım istatistikleri.
 
 | | |
 |---|---|
@@ -38,8 +38,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`DashboardStatistics`](#schema-dashboardstatistics) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`DashboardStatistics`](#schema-dashboardstatistics) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -54,7 +54,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/reports/summary.html` {#get-reports-summary-html}
 
-HTML biçiminde özet rapor.
+HTML olarak özet rapor.
 
 | | |
 |---|---|
@@ -73,8 +73,8 @@ HTML biçiminde özet rapor.
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `text/html`: dize |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `text/html`: dize |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -89,7 +89,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/reports/summary.pdf` {#get-reports-summary-pdf}
 
-PDF biçiminde özet rapor.
+PDF olarak özet rapor.
 
 | | |
 |---|---|
@@ -108,8 +108,8 @@ PDF biçiminde özet rapor.
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/pdf`: dize (byte) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/pdf`: dize (byte) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |

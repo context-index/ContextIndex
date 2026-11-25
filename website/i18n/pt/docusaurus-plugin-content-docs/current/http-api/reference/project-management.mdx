@@ -54,7 +54,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Criar um projeto e a respetiva base de dados de conhecimento.
 
-storage=sqlite|postgresql|shared seleciona a base de dados (predefinição: a predefinição da instalação). Quando o PostgreSQL não consegue criar a base de dados, nada é criado e 409 storage-unavailable apresenta os motivos; repita com storage=sqlite&fallbackConfirmed=true (e fallbackReason) para utilizar SQLite em alternativa. O recurso à alternativa é auditado e registado no projeto. Modelo de embedding: embeddingProfileId no corpo seleciona um perfil (null: a predefinição do sistema); embeddingModel=&lt;catalog model id> seleciona, em alternativa, um modelo instalado do catálogo (o respetivo perfil predefinido é criado quando ainda nenhum perfil utiliza o modelo).
+storage=sqlite|postgresql|shared seleciona a base de dados (predefinição: a predefinição da instalação). Quando o PostgreSQL não consegue aprovisionar a base de dados, nada é criado e 409 storage-unavailable lista os motivos; repita com storage=sqlite&fallbackConfirmed=true (e fallbackReason) para utilizar o SQLite em alternativa. O fallback é auditado e registado no projeto. Modelo de embedding: embeddingProfileId no corpo seleciona um perfil (null: a predefinição do sistema); embeddingModel=&lt;catalog model id> seleciona em alternativa um modelo do catálogo instalado (o respetivo perfil predefinido é criado quando ainda nenhum perfil utiliza o modelo).
 
 | | |
 |---|---|
@@ -65,13 +65,13 @@ storage=sqlite|postgresql|shared seleciona a base de dados (predefinição: a pr
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `storage` | consulta | cadeia de caracteres, um de `sqlite`, `postgresql`, `shared` | não |  | Base de dados do novo projeto (predefinição: a predefinição da instalação em Administração → Ligações de base de dados).<br/>Valores permitidos:<br/>- `sqlite`: Um ficheiro SQLite próprio (não requer servidor).<br/>- `postgresql`: Uma base de dados PostgreSQL própria no servidor configurado (pgvector).<br/>- `shared`: As tabelas partilhadas da base de dados de gestão (modo de compatibilidade; tem de ser permitido). |
+| `storage` | consulta | cadeia de caracteres, um dos valores `sqlite`, `postgresql`, `shared` | não |  | Base de dados do novo projeto (predefinição: a predefinição da instalação em Administração > Ligações de base de dados).<br/>Valores permitidos:<br/>- `sqlite`: Um ficheiro SQLite próprio (não é necessário servidor).<br/>- `postgresql`: Uma base de dados PostgreSQL própria no servidor configurado (pgvector).<br/>- `shared`: As tabelas partilhadas da base de dados de gestão (modo de compatibilidade; tem de ser permitido). |
 | `fallbackConfirmed` | consulta | booleano | não | `false` | Aceitar o SQLite após uma resposta 409 storage-unavailable para o PostgreSQL (auditado). |
 | `fallbackReason` | consulta | cadeia de caracteres | não |  | Porque é utilizado o SQLite em vez do PostgreSQL (registado com o fallback). |
 | `embeddingModel` | consulta | cadeia de caracteres | não |  | Modelo de embedding incorporado (ID do catálogo) a utilizar; o respetivo perfil predefinido é criado quando ainda nenhum perfil o utiliza. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -79,7 +79,7 @@ storage=sqlite|postgresql|shared seleciona a base de dados (predefinição: a pr
 |---|---|
 | `application/json` | [`Project`](#schema-project) |
 
-Exemplo (pasta de documentação, indexada de hora a hora):
+Exemplo (Pasta de documentação, indexada de hora a hora):
 
 ```json
 {
@@ -146,7 +146,7 @@ Uma configuração de projeto (caminhos de pastas apenas quando o autor do pedid
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas). |
 
@@ -172,7 +172,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Atualizar um projeto (definições, pastas, ligações).
 
-embeddingProfileId seleciona o perfil de embedding do projeto (null: a predefinição do sistema). embeddingModel=&lt;catalog model id> atribui, em alternativa, um modelo instalado do catálogo; a criação do respetivo perfil predefinido (quando nenhum perfil utiliza o modelo) requer um administrador.
+embeddingProfileId seleciona o perfil de embedding do projeto (null: a predefinição do sistema). embeddingModel=&lt;catalog model id> atribui em alternativa um modelo do catálogo instalado; a criação do respetivo perfil predefinido (quando nenhum perfil utiliza o modelo) requer um administrador.
 
 | | |
 |---|---|
@@ -183,11 +183,11 @@ embeddingProfileId seleciona o perfil de embedding do projeto (null: a predefini
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas). |
 | `embeddingModel` | consulta | cadeia de caracteres | não |  | Modelo de embedding incorporado (ID do catálogo) a utilizar; o respetivo perfil predefinido é criado quando ainda nenhum perfil o utiliza. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -195,7 +195,7 @@ embeddingProfileId seleciona o perfil de embedding do projeto (null: a predefini
 |---|---|
 | `application/json` | [`Project`](#schema-project) |
 
-Exemplo (pasta de documentação, indexada de hora a hora):
+Exemplo (Pasta de documentação, indexada de hora a hora):
 
 ```json
 {
@@ -262,10 +262,10 @@ Eliminar um projeto e os respetivos dados de índice (os ficheiros de origem nun
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -291,7 +291,7 @@ curl -X DELETE \
 
 Colocar em fila uma execução de indexação.
 
-O cabeçalho Location aponta para GET /api/v1/monitoring/indexing/runs/\{runId\}: o estado, os tempos e o progresso em tempo real da execução.
+O cabeçalho Location aponta para GET /api/v1/monitoring/indexing/runs/\{runId\}: o estado, os tempos e o progresso em direto da execução.
 
 | | |
 |---|---|
@@ -302,18 +302,18 @@ O cabeçalho Location aponta para GET /api/v1/monitoring/indexing/runs/\{runId\}
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (opcional)
 
 | Tipo de conteúdo | Esquema |
 |---|---|
-| `application/json` | [`IndexRequest`](#schema-indexrequest), aceita null |
+| `application/json` | [`IndexRequest`](#schema-indexrequest), anulável |
 
-Exemplo (indexar apenas os ficheiros alterados):
+Exemplo (Indexar apenas ficheiros alterados):
 
 ```json
 {
@@ -355,7 +355,7 @@ Branch Git, commit, worktrees e alterações sem commit das pastas do projeto.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas). |
 
@@ -397,7 +397,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 Como uma pasta é lida.
 
-Tipo: um de `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
+Tipo: um dos valores `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 
 ### `GitWorktreeInfo` {#schema-gitworktreeinfo}
 
@@ -465,13 +465,13 @@ Tipo: um de `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 
 ### `IndexingMode` {#schema-indexingmode}
 
-Tipo: um de `Inherit`, `Manual`, `Interval`, `Watch`.
+Tipo: um dos valores `Inherit`, `Manual`, `Interval`, `Watch`.
 
 ### `KnowledgeScope` {#schema-knowledgescope}
 
 Distingue o conhecimento aprovado/central das cópias de trabalho locais dos programadores.
 
-Tipo: um de `Local`, `Approved`.
+Tipo: um dos valores `Local`, `Approved`.
 
 ### `Project` {#schema-project}
 
@@ -499,7 +499,7 @@ Tipo: um de `Local`, `Approved`.
 
 ### `ProjectLinkKind` {#schema-projectlinkkind}
 
-Tipo: um de `DependsOn`, `SharesDatabase`, `Related`.
+Tipo: um dos valores `DependsOn`, `SharesDatabase`, `Related`.
 
 ### `SourceFolder` {#schema-sourcefolder}
 
@@ -527,7 +527,7 @@ Uma pasta (ou referência Git) indexada só de leitura.
 
 ### `SourceKind` {#schema-sourcekind}
 
-Tipo: um de `Documentation`, `Code`, `Mixed`.
+Tipo: um dos valores `Documentation`, `Code`, `Mixed`.
 
 ### `SourceRevision` {#schema-sourcerevision}
 

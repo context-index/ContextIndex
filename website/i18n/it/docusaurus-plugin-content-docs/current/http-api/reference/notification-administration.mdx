@@ -14,24 +14,24 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
-| [`GET /api/v1/admin/notifications`](#get-admin-notifications) | Impostazioni dei canali (segreti indicati solo tramite hasSmtpPassword/hasTelegramToken), matrice dei tipi di evento, webhook di sistema e conteggi della coda. | Amministratore |
-| [`PUT /api/v1/admin/notifications/settings`](#put-admin-notifications-settings) | Salvare i canali, le regole di consegna, i criteri dei canali e la matrice dei tipi di evento. I segreti sono di sola scrittura: null mantiene, "" rimuove (operazione registrata nel registro di audit senza i valori). | Amministratore |
+| [`GET /api/v1/admin/notifications`](#get-admin-notifications) | Impostazioni dei canali (segreti solo come hasSmtpPassword/hasTelegramToken), la matrice dei tipi di evento, i webhook di sistema e i conteggi delle code. | Amministratore |
+| [`PUT /api/v1/admin/notifications/settings`](#put-admin-notifications-settings) | Salvare canali, regole di consegna, criteri dei canali e la matrice dei tipi di evento. I segreti sono di sola scrittura: null mantiene, "" rimuove (registrato nell'audit senza valori). | Amministratore |
 | [`POST /api/v1/admin/notifications/test/email`](#post-admin-notifications-test-email) | Inviare un'e-mail di prova con le impostazioni SMTP salvate (destinatario predefinito: l'indirizzo dell'amministratore stesso). | Amministratore |
-| [`POST /api/v1/admin/notifications/test/telegram`](#post-admin-notifications-test-telegram) | Verificare il token del bot (getMe) e inviare un messaggio di prova a un ID chat (valore predefinito: la chat collegata dell'amministratore). | Amministratore |
+| [`POST /api/v1/admin/notifications/test/telegram`](#post-admin-notifications-test-telegram) | Verificare il token del bot (getMe) e inviare un messaggio di prova a un id chat (predefinito: la chat collegata dell'amministratore). | Amministratore |
 | [`GET /api/v1/admin/notifications/webhooks`](#get-admin-notifications-webhooks) | Webhook di sistema (mai l'URL o i segreti). | Amministratore |
-| [`POST /api/v1/admin/notifications/webhooks`](#post-admin-notifications-webhooks) | Aggiungere un webhook di sistema (URL verificato rispetto alle regole SSRF; URL e segreti memorizzati in forma crittografata). | Amministratore |
-| [`GET /api/v1/admin/notifications/webhooks/{id}`](#get-admin-notifications-webhooks-id) | Un singolo webhook di sistema (mai l'URL o i segreti); il valore di Location di un webhook creato. | Amministratore |
+| [`POST /api/v1/admin/notifications/webhooks`](#post-admin-notifications-webhooks) | Aggiungere un webhook di sistema (URL verificato rispetto alle regole SSRF; URL e segreti memorizzati in forma cifrata). | Amministratore |
+| [`GET /api/v1/admin/notifications/webhooks/{id}`](#get-admin-notifications-webhooks-id) | Un webhook di sistema (mai l'URL o i segreti); la Location di un webhook creato. | Amministratore |
 | [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | Modificare un webhook di sistema (url null mantiene l'URL; segreti: null mantiene, "" rimuove). | Amministratore |
 | [`DELETE /api/v1/admin/notifications/webhooks/{id}`](#delete-admin-notifications-webhooks-id) | Rimuovere un webhook di sistema. | Amministratore |
-| [`POST /api/v1/admin/notifications/webhooks/{id}/test`](#post-admin-notifications-webhooks-id-test) | Inviare subito un messaggio di prova a un webhook di sistema. | Amministratore |
-| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Registro delle consegne, dalle più recenti (stato, tentativi, errore ripulito dai dati sensibili; mai i segreti dei messaggi). Paginazione con ?before=&lt;nextBeforeId>. | Amministratore |
-| [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | Rimettere in coda una consegna non riuscita o soppressa (operazione registrata nel registro di audit). | Amministratore |
+| [`POST /api/v1/admin/notifications/webhooks/{id}/test`](#post-admin-notifications-webhooks-id-test) | Inviare ora un messaggio di prova a un webhook di sistema. | Amministratore |
+| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Registro delle consegne, dal più recente (stato, tentativi, errore ripulito; mai i segreti dei messaggi). Paginazione con ?before=&lt;nextBeforeId>. | Amministratore |
+| [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | Rimettere in coda una consegna non riuscita o soppressa (registrato nell'audit). | Amministratore |
 | [`GET /api/v1/admin/notifications/telegram`](#get-admin-notifications-telegram) | Utenti con una chat Telegram collegata. | Amministratore |
-| [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | Impostare (o rimuovere con null) l'ID della chat Telegram di un utente, verificato dall'amministratore (operazione registrata nel registro di audit). | Amministratore |
+| [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | Impostare (o rimuovere con null) l'id chat Telegram di un utente, verificato dall'amministratore (registrato nell'audit). | Amministratore |
 
 ## `GET /api/v1/admin/notifications` {#get-admin-notifications}
 
-Impostazioni dei canali (segreti indicati solo tramite hasSmtpPassword/hasTelegramToken), matrice dei tipi di evento, webhook di sistema e conteggi della coda.
+Impostazioni dei canali (segreti solo come hasSmtpPassword/hasTelegramToken), la matrice dei tipi di evento, i webhook di sistema e i conteggi delle code.
 
 | | |
 |---|---|
@@ -59,7 +59,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/notifications/settings` {#put-admin-notifications-settings}
 
-Salvare i canali, le regole di consegna, i criteri dei canali e la matrice dei tipi di evento. I segreti sono di sola scrittura: null mantiene, "" rimuove (operazione registrata nel registro di audit senza i valori).
+Salvare canali, regole di consegna, criteri dei canali e la matrice dei tipi di evento. I segreti sono di sola scrittura: null mantiene, "" rimuove (registrato nell'audit senza valori).
 
 | | |
 |---|---|
@@ -72,7 +72,7 @@ Salvare i canali, le regole di consegna, i criteri dei canali e la matrice dei t
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -151,7 +151,7 @@ Inviare un'e-mail di prova con le impostazioni SMTP salvate (destinatario predef
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (facoltativo)
 
@@ -192,7 +192,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/notifications/test/telegram` {#post-admin-notifications-test-telegram}
 
-Verificare il token del bot (getMe) e inviare un messaggio di prova a un ID chat (valore predefinito: la chat collegata dell'amministratore).
+Verificare il token del bot (getMe) e inviare un messaggio di prova a un id chat (predefinito: la chat collegata dell'amministratore).
 
 | | |
 |---|---|
@@ -205,7 +205,7 @@ Verificare il token del bot (getMe) e inviare un messaggio di prova a un ID chat
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (facoltativo)
 
@@ -274,7 +274,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/notifications/webhooks` {#post-admin-notifications-webhooks}
 
-Aggiungere un webhook di sistema (URL verificato rispetto alle regole SSRF; URL e segreti memorizzati in forma crittografata).
+Aggiungere un webhook di sistema (URL verificato rispetto alle regole SSRF; URL e segreti memorizzati in forma cifrata).
 
 | | |
 |---|---|
@@ -287,7 +287,7 @@ Aggiungere un webhook di sistema (URL verificato rispetto alle regole SSRF; URL 
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -335,7 +335,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/webhooks/{id}` {#get-admin-notifications-webhooks-id}
 
-Un singolo webhook di sistema (mai l'URL o i segreti); il valore di Location di un webhook creato.
+Un webhook di sistema (mai l'URL o i segreti); la Location di un webhook creato.
 
 | | |
 |---|---|
@@ -383,7 +383,7 @@ Modificare un webhook di sistema (url null mantiene l'URL; segreti: null mantien
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `id` | percorso | stringa (uuid) | sì |  | Id del webhook di sistema. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -445,7 +445,7 @@ Rimuovere un webhook di sistema.
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `id` | percorso | stringa (uuid) | sì |  | Id del webhook di sistema. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -469,7 +469,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/notifications/webhooks/{id}/test` {#post-admin-notifications-webhooks-id-test}
 
-Inviare subito un messaggio di prova a un webhook di sistema.
+Inviare ora un messaggio di prova a un webhook di sistema.
 
 | | |
 |---|---|
@@ -483,7 +483,7 @@ Inviare subito un messaggio di prova a un webhook di sistema.
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `id` | percorso | stringa (uuid) | sì |  | Id del webhook di sistema. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -507,7 +507,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/deliveries` {#get-admin-notifications-deliveries}
 
-Registro delle consegne, dalle più recenti (stato, tentativi, errore ripulito dai dati sensibili; mai i segreti dei messaggi). Paginazione con ?before=&lt;nextBeforeId>.
+Registro delle consegne, dal più recente (stato, tentativi, errore ripulito; mai i segreti dei messaggi). Paginazione con ?before=&lt;nextBeforeId>.
 
 | | |
 |---|---|
@@ -523,8 +523,8 @@ Registro delle consegne, dalle più recenti (stato, tentativi, errore ripulito d
 | `channel` | query | stringa | no |  | Solo le consegne di questo canale.<br/>Valori comuni:<br/>- `inapp`: Nell'interfaccia web<br/>- `email`: E-mail<br/>- `telegram`: Telegram<br/>- `webhook`: Webhook |
 | `type` | query | stringa | no |  | Solo le consegne di questo tipo di notifica. |
 | `userId` | query | stringa | no |  | Solo questo utente (id dell'utente). |
-| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: da 1 al limite del server. |
-| `before` | query | intero (int64) | no |  | Cursore di paginazione: solo le consegne precedenti a questo id (nextBefore della pagina precedente).<br/>Intervallo: da 1 al limite del server. |
+| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `before` | query | intero (int64) | no |  | Cursore di paginazione: solo le consegne più vecchie di questo id (nextBefore della pagina precedente).<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 
@@ -546,7 +546,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/notifications/deliveries/{id}/retry` {#post-admin-notifications-deliveries-id-retry}
 
-Rimettere in coda una consegna non riuscita o soppressa (operazione registrata nel registro di audit).
+Rimettere in coda una consegna non riuscita o soppressa (registrato nell'audit).
 
 | | |
 |---|---|
@@ -559,8 +559,8 @@ Rimettere in coda una consegna non riuscita o soppressa (operazione registrata n
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | intero (int64) | sì |  | Id della consegna.<br/>Intervallo: da 1 al limite del server. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `id` | percorso | intero (int64) | sì |  | Id della consegna.<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -612,7 +612,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/notifications/users/{userId}/telegram` {#put-admin-notifications-users-userid-telegram}
 
-Impostare (o rimuovere con null) l'ID della chat Telegram di un utente, verificato dall'amministratore (operazione registrata nel registro di audit).
+Impostare (o rimuovere con null) l'id chat Telegram di un utente, verificato dall'amministratore (registrato nell'audit).
 
 | | |
 |---|---|
@@ -626,7 +626,7 @@ Impostare (o rimuovere con null) l'ID della chat Telegram di un utente, verifica
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `userId` | percorso | stringa | sì |  | Id dell'utente. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -687,7 +687,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 |---|---|---|---|
 | `items` | array di [`DeliveryView`](#schema-deliveryview) | sì |  |
 | `nextBeforeId` | intero (int64), ammette null | sì |  |
-| `statusCounts` | mappa da stringa a intero (int32) | sì |  |
+| `statusCounts` | mappa da stringhe a valori di tipo intero (int32) | sì |  |
 
 ### `DeliverySettings` {#schema-deliverysettings}
 
@@ -756,8 +756,8 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `telegram` | [`TelegramChannelSettings`](#schema-telegramchannelsettings) | no |  |
 | `webhooks` | [`WebhookPolicySettings`](#schema-webhookpolicysettings) | no |  |
 | `delivery` | [`DeliverySettings`](#schema-deliverysettings) | no |  |
-| `channels` | mappa da stringa a [`ChannelPolicy`](#schema-channelpolicy) | no |  |
-| `types` | mappa da stringa a [`TypePolicy`](#schema-typepolicy) | no |  |
+| `channels` | mappa da stringhe a valori di tipo [`ChannelPolicy`](#schema-channelpolicy) | no |  |
+| `types` | mappa da stringhe a valori di tipo [`TypePolicy`](#schema-typepolicy) | no |  |
 
 ### `NotificationSettingsUpdate` {#schema-notificationsettingsupdate}
 

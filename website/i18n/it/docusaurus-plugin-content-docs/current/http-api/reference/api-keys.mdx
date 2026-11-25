@@ -13,13 +13,13 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
-| [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Elencare le chiavi API di chi effettua la chiamata (amministratori: tutte le chiavi con all=true). | Sessione |
+| [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Elencare le chiavi API del chiamante (amministratori: tutte le chiavi con all=true). | Sessione |
 | [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Creare una chiave API di sola lettura. Il segreto viene restituito una sola volta. | Sessione |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Revocare immediatamente una chiave API. | Sessione |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
 
-Elencare le chiavi API di chi effettua la chiamata (amministratori: tutte le chiavi con all=true).
+Elencare le chiavi API del chiamante (amministratori: tutte le chiavi con all=true).
 
 | | |
 |---|---|
@@ -31,7 +31,7 @@ Elencare le chiavi API di chi effettua la chiamata (amministratori: tutte le chi
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `all` | query | booleano | no | `false` | Amministratori: elenca le chiavi di tutti gli utenti anziché solo le tue. |
+| `all` | query | booleano | no | `false` | Amministratori: elencare le chiavi di tutti gli utenti anziché solo le proprie. |
 
 **Risposte**
 
@@ -66,7 +66,7 @@ Creare una chiave API di sola lettura. Il segreto viene restituito una sola volt
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -123,8 +123,8 @@ Revocare immediatamente una chiave API.
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | stringa (uuid) | sì |  | ID della chiave API (l'ID nell'elenco delle chiavi; non il segreto). |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `id` | percorso | stringa (uuid) | sì |  | Id della chiave API (id nell'elenco delle chiavi; non il segreto). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 

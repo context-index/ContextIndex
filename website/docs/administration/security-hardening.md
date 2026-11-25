@@ -1,6 +1,6 @@
 ---
 title: Security hardening
-description: A checklist for running ContextIndex as a team server - TLS and proxies, sign-in, sources, least-privilege database roles, secrets and the key ring, outbound connections, plugins, monitoring and audit.
+description: A checklist for running ContextIndex as a team server – TLS and proxies, sign-in, sources, least-privilege database roles, secrets and the key ring, outbound connections, plugins, monitoring and audit.
 ---
 
 ContextIndex is secure by default on one machine: in Local mode it listens on `127.0.0.1` only, makes no outbound connection unless

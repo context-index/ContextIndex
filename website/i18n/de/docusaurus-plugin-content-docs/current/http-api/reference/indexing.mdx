@@ -14,26 +14,26 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
-| [`GET /api/v1/manage/runs`](#get-manage-runs) | Letzte Indizierungsläufe der Projekte, die der Aufrufer verwalten kann. | Sitzung |
+| [`GET /api/v1/manage/runs`](#get-manage-runs) | Letzte Indizierungsläufe der Projekte, die der Aufrufer verwalten darf. | Sitzung |
 | [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Einen eingereihten oder laufenden Indizierungslauf abbrechen. | Sitzung |
-| [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Indizierungsdiagnose (pro Datei und Phase) der Projekte, die der Aufrufer verwalten kann, filterbar nach Projekt, Lauf und Schweregrad. | Sitzung |
+| [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Indizierungsdiagnosen (pro Datei und Phase) der Projekte, die der Aufrufer verwalten darf, filterbar nach Projekt, Lauf und Schweregrad. | Sitzung |
 
 ## `GET /api/v1/manage/runs` {#get-manage-runs}
 
-Letzte Indizierungsläufe der Projekte, die der Aufrufer verwalten kann.
+Letzte Indizierungsläufe der Projekte, die der Aufrufer verwalten darf.
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du zugreifen kannst, weglassen. |
-| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl der zurückzugebenden Einträge.<br/>Bereich: 1 bis zum Serverlimit. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl zurückzugebender Elemente.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
@@ -41,7 +41,7 @@ Letzte Indizierungsläufe der Projekte, die der Aufrufer verwalten kann.
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`IndexRunSummary`](#schema-indexrunsummary) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -59,25 +59,25 @@ Einen eingereihten oder laufenden Indizierungslauf abbrechen.
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `runId` | Pfad | Zeichenfolge (uuid) | ja |  | ID des Indizierungslaufs. |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `202` | Akzeptiert | Kein Antwortinhalt |
+| `202` | Akzeptiert | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -94,23 +94,23 @@ curl -X POST \
 
 ## `GET /api/v1/manage/runs/diagnostics` {#get-manage-runs-diagnostics}
 
-Indizierungsdiagnose (pro Datei und Phase) der Projekte, die der Aufrufer verwalten kann, filterbar nach Projekt, Lauf und Schweregrad.
+Indizierungsdiagnosen (pro Datei und Phase) der Projekte, die der Aufrufer verwalten darf, filterbar nach Projekt, Lauf und Schweregrad.
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du zugreifen kannst, weglassen. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
 | `runId` | Abfrage | Zeichenfolge (uuid) | nein |  | ID des Indizierungslaufs. |
-| `severity` | Abfrage | Zeichenfolge | nein |  | Mindestschweregrad der zurückzugebenden Diagnosemeldungen.<br/>Übliche Werte:<br/>- `info`: Alle Diagnosemeldungen.<br/>- `warning`: Warnungen und Fehler.<br/>- `error`: Nur Fehler. |
-| `offset` | Abfrage | Ganzzahl (int32) | nein | `0` | Anzahl der zu überspringenden Einträge (Seitennavigation).<br/>Bereich: 0 bis zum Serverlimit. |
-| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl der zurückzugebenden Einträge.<br/>Bereich: 1 bis zum Serverlimit. |
+| `severity` | Abfrage | Zeichenfolge | nein |  | Minimaler Schweregrad der zurückzugebenden Diagnosen.<br/>Übliche Werte:<br/>- `info`: Alle Diagnosen.<br/>- `warning`: Warnungen und Fehler.<br/>- `error`: Nur Fehler. |
+| `offset` | Abfrage | Ganzzahl (int32) | nein | `0` | Anzahl zu überspringender Elemente (Paging).<br/>Bereich: 0 bis zum Serverlimit. |
+| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl zurückzugebender Elemente.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
@@ -118,7 +118,7 @@ Indizierungsdiagnose (pro Datei und Phase) der Projekte, die der Aufrufer verwal
 |---|---|---|
 | `200` | OK | `application/json`: [`DiagnosticsResponse`](#schema-diagnosticsresponse) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -132,7 +132,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## Schemas {#schemas}
 
-Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen sind in `camelCase` geschrieben; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
+Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
 
 ### `DiagnosticSummary` {#schema-diagnosticsummary}
 

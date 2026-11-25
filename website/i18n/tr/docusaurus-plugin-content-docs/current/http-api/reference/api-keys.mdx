@@ -13,13 +13,13 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Çağrıyı yapan kullanıcının API anahtarlarını listeleyin (yöneticiler: all=true ile tüm anahtarlar). | Oturum |
-| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Salt okunur bir API anahtarı oluşturun. Gizli değer bir kez döndürülür. | Oturum |
-| [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Bir API anahtarını hemen iptal edin. | Oturum |
+| [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Çağıranın API anahtarlarını listele (yöneticiler: all=true ile tüm anahtarlar). | Oturum |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Salt okunur bir API anahtarı oluştur. Gizli değer yalnızca bir kez döndürülür. | Oturum |
+| [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Bir API anahtarını hemen iptal et. | Oturum |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
 
-Çağrıyı yapan kullanıcının API anahtarlarını listeleyin (yöneticiler: all=true ile tüm anahtarlar).
+Çağıranın API anahtarlarını listele (yöneticiler: all=true ile tüm anahtarlar).
 
 | | |
 |---|---|
@@ -31,14 +31,14 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `all` | sorgu | mantıksal | hayır | `false` | Yöneticiler: yalnızca kendi anahtarlarınızı değil, tüm kullanıcıların anahtarlarını listeleyin. |
+| `all` | sorgu | mantıksal | hayır | `false` | Yöneticiler: yalnızca kendi anahtarlarını değil, tüm kullanıcıların anahtarlarını listeler. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ApiKeyResponse`](#schema-apikeyresponse) dizisi |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ApiKeyResponse`](#schema-apikeyresponse) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -53,7 +53,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/account/api-keys` {#post-account-api-keys}
 
-Salt okunur bir API anahtarı oluşturun. Gizli değer bir kez döndürülür.
+Salt okunur bir API anahtarı oluştur. Gizli değer yalnızca bir kez döndürülür.
 
 | | |
 |---|---|
@@ -66,7 +66,7 @@ Salt okunur bir API anahtarı oluşturun. Gizli değer bir kez döndürülür.
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -74,7 +74,7 @@ Salt okunur bir API anahtarı oluşturun. Gizli değer bir kez döndürülür.
 |---|---|
 | `application/json` | [`CreateApiKeyRequest`](#schema-createapikeyrequest) |
 
-Örnek (Bir CI işlem hattı için anahtar, bir proje, 90 gün):
+Örnek (Bir CI işlem hattı için anahtar, tek proje, 90 gün):
 
 ```json
 {
@@ -90,8 +90,8 @@ Salt okunur bir API anahtarı oluşturun. Gizli değer bir kez döndürülür.
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`CreatedApiKeyResponse`](#schema-createdapikeyresponse) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`CreatedApiKeyResponse`](#schema-createdapikeyresponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -110,7 +110,7 @@ curl -X POST \
 
 ## `DELETE /api/v1/account/api-keys/{id}` {#delete-account-api-keys-id}
 
-Bir API anahtarını hemen iptal edin.
+Bir API anahtarını hemen iptal et.
 
 | | |
 |---|---|
@@ -123,15 +123,15 @@ Bir API anahtarını hemen iptal edin.
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | yol | dize (uuid) | evet |  | API anahtarı kimliği (anahtar listesindeki id; gizli değer değildir). |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `id` | yol | dize (uuid) | evet |  | API anahtarı kimliği (anahtar listesindeki id; gizli değer değil). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |

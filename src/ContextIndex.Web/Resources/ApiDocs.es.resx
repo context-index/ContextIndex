@@ -509,7 +509,7 @@
   <data name="Quiet_hours_22_00_4dfb9c5c" xml:space="preserve"><value>Horas de silencio de 22:00 a 07:00 en Berlín</value></data>
   <data name="Quiet_hours_minutes_after_fb0b66f9" xml:space="preserve"><value>Horas de silencio (minutos tras la medianoche, zona horaria) e idioma de los mensajes.</value></data>
   <data name="Qwen_instruct_models_fd36d41d" xml:space="preserve"><value>Modelos Qwen instruct</value></data>
-  <data name="Range_0_to_1_a7935811" xml:space="preserve"><value>Intervalo: de {0} a {1}.</value></data>
+  <data name="Range_0_to_1_a7935811" xml:space="preserve"><value>Intervalo: de {0} hasta {1}.</value></data>
   <data name="Rate_an_answer_as_da326487" xml:space="preserve"><value>Valorar una respuesta como útil ('up') o no útil ('down'); un valor vacío elimina la valoración.</value></data>
   <data name="Rate_limit_reached_see_310f949f" xml:space="preserve"><value>Límite de frecuencia alcanzado (consulte Retry-After)</value></data>
   <data name="Re_read_every_file_e1b95c20" xml:space="preserve"><value>Volver a leer todos los archivos en lugar de solo los modificados.</value></data>
@@ -890,4 +890,95 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="Accept_the_license_shown_ad18a06e" xml:space="preserve"><value>Aceptar la licencia mostrada por la descarga</value></data>
   <data name="Unload_the_model_of_4c2e7382" xml:space="preserve"><value>Descargar de memoria el modelo de un perfil de embeddings local y liberar su memoria (auditado); se vuelve a cargar en su próximo uso.</value></data>
   <data name="Calls_that_run_now_988c762a" xml:space="preserve"><value>Las llamadas en curso terminan primero; sus sesiones de ONNX Runtime se liberan después. unloaded es false cuando el modelo no estaba cargado. Se rechazan los perfiles de servidores de embeddings (Ollama, compatibles con OpenAI).</value></data>
+  <data name="Groups_39bbb719" xml:space="preserve"><value>Grupos</value></data>
+  <data name="Group_34ca0e76" xml:space="preserve"><value>Grupo</value></data>
+  <data name="Endpoints_fce7fec2" xml:space="preserve"><value>Endpoints</value></data>
+  <data name="Access_ec5ba0ab" xml:space="preserve"><value>Acceso</value></data>
+  <data name="0_endpoints_in_1_9d2209a3" xml:space="preserve"><value>{0} endpoints en {1} grupos.</value></data>
+  <data name="All_endpoints_bf0a2b33" xml:space="preserve"><value>Todos los endpoints</value></data>
+  <data name="Endpoint_3df9726c" xml:space="preserve"><value>Endpoint</value></data>
+  <data name="Summary_8e76a94a" xml:space="preserve"><value>Resumen</value></data>
+  <data name="Public_591935b1" xml:space="preserve"><value>Público</value></data>
+  <data name="Read_9b9a8d05" xml:space="preserve"><value>Lectura</value></data>
+  <data name="Session_6959b415" xml:space="preserve"><value>Sesión</value></data>
+  <data name="Administrator_e7d3e769" xml:space="preserve"><value>Administrador</value></data>
+  <data name="API_reference_484ee9bb" xml:space="preserve"><value>Referencia de la API</value></data>
+  <data name="Every_endpoint_of_the_7835ab76" xml:space="preserve"><value>Cada endpoint de la API HTTP de ContextIndex con sus parámetros, cuerpos de solicitud y respuesta, códigos de estado y ejemplos de curl.</value></data>
+  <data name="The_reference_of_every_16a41f33" xml:space="preserve"><value>La referencia de todos los endpoints de la API HTTP bajo `/api/v1`.</value></data>
+  <data name="The_0_endpoints_of_785aaa69" xml:space="preserve"><value>Los endpoints del grupo {0} de la API HTTP de ContextIndex con sus parámetros, cuerpos de solicitud y respuesta, códigos de estado y ejemplos de curl.</value></data>
+  <data name="The_endpoints_of_the_7601a05d" xml:space="preserve"><value>Los endpoints del grupo *{0}*. Cómo leer esta página: [Referencia de la API](../reference).</value></data>
+  <data name="Authentication_66880d2d" xml:space="preserve"><value>Autenticación</value></data>
+  <data name="CSRF_header_8692351a" xml:space="preserve"><value>Encabezado CSRF</value></data>
+  <data name="X_Requested_With_ContextIndex_5ab6c569" xml:space="preserve"><value>`X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header))</value></data>
+  <data name="Rate_limit_c70aef6b" xml:space="preserve"><value>Límite de solicitudes</value></data>
+  <data name="Parameters_e68b36b1" xml:space="preserve"><value>Parámetros</value></data>
+  <data name="Name_dcd1d522" xml:space="preserve"><value>Nombre</value></data>
+  <data name="In_8bc1d53c" xml:space="preserve"><value>Ubicación</value></data>
+  <data name="Type_baaddf70" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Required_4850b174" xml:space="preserve"><value>Obligatorio</value></data>
+  <data name="Default_21b111cb" xml:space="preserve"><value>Predeterminado</value></data>
+  <data name="Description_526e0087" xml:space="preserve"><value>Descripción</value></data>
+  <data name="path_a0af9f86" xml:space="preserve"><value>ruta</value></data>
+  <data name="query_a8b77192" xml:space="preserve"><value>consulta</value></data>
+  <data name="header_1e0584a2" xml:space="preserve"><value>encabezado</value></data>
+  <data name="cookie_d7e83e28" xml:space="preserve"><value>cookie</value></data>
+  <data name="yes_8a798890" xml:space="preserve"><value>sí</value></data>
+  <data name="no_9390298f" xml:space="preserve"><value>no</value></data>
+  <data name="Request_body_a9b31e37" xml:space="preserve"><value>Cuerpo de la solicitud</value></data>
+  <data name="required_d0a36305" xml:space="preserve"><value>obligatorio</value></data>
+  <data name="optional_ec91fdd9" xml:space="preserve"><value>opcional</value></data>
+  <data name="Content_type_6f51cb04" xml:space="preserve"><value>Tipo de contenido</value></data>
+  <data name="Schema_07b091a3" xml:space="preserve"><value>Esquema</value></data>
+  <data name="Example_872887e5" xml:space="preserve"><value>Ejemplo:</value></data>
+  <data name="Example_0_ac23939f" xml:space="preserve"><value>Ejemplo ({0}):</value></data>
+  <data name="Responses_9b4c6d73" xml:space="preserve"><value>Respuestas</value></data>
+  <data name="Status_920e413c" xml:space="preserve"><value>Estado</value></data>
+  <data name="Meaning_1f5d64b9" xml:space="preserve"><value>Significado</value></data>
+  <data name="Body_6ccaa641" xml:space="preserve"><value>Cuerpo</value></data>
+  <data name="No_body_e5c6c602" xml:space="preserve"><value>Sin cuerpo</value></data>
+  <data name="Example_d029f87e" xml:space="preserve"><value>Ejemplo</value></data>
+  <data name="problem_details_errors_the_39a1e3a3" xml:space="preserve"><value>[detalles del problema](../errors#the-format)</value></data>
+  <data name="Public_no_credentials_needed_c7838f9e" xml:space="preserve"><value>Público: no se necesitan credenciales.</value></data>
+  <data name="Read_any_authenticated_caller_bcc9a5d6" xml:space="preserve"><value>Lectura: cualquier solicitante autenticado. Solo son visibles los proyectos que el solicitante puede leer; cualquier otro proyecto devuelve `404`.</value></data>
+  <data name="Session_a_signed_in_90ce2e3d" xml:space="preserve"><value>Sesión: un usuario que ha iniciado sesión. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)).</value></data>
+  <data name="Administrator_the_administrator_role_5182ddc1" xml:space="preserve"><value>Administrador: el rol de administrador.</value></data>
+  <data name="None_dc937b59" xml:space="preserve"><value>Ninguna</value></data>
+  <data name="API_key_in_X_812a95b8" xml:space="preserve"><value>Clave de API en `X-Api-Key`</value></data>
+  <data name="Authorization_Bearer_with_an_8a25c3e4" xml:space="preserve"><value>`Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`)</value></data>
+  <data name="browser_session_cookie_ContextIndex_6d54193c" xml:space="preserve"><value>sesión del navegador (cookie `ContextIndex.Auth`)</value></data>
+  <data name="0_only_API_keys_618b9d5c" xml:space="preserve"><value>Solo {0}: las claves de API y los tokens OAuth reciben `403`</value></data>
+  <data name="No_limit_f7fcff0d" xml:space="preserve"><value>Sin límite</value></data>
+  <data name="API_versioning_rate_limits_91d28c23" xml:space="preserve"><value>[API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente</value></data>
+  <data name="Plugin_administration_versioning_rate_6543b99d" xml:space="preserve"><value>[Administración de plugins](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente</value></data>
+  <data name="Policy_0_rate_limits_169370c7" xml:space="preserve"><value>Directiva `{0}` ([límites de solicitudes](../versioning#rate-limits))</value></data>
+  <data name="Schemas_bdae3cfc" xml:space="preserve"><value>Esquemas</value></data>
+  <data name="The_JSON_objects_of_f61dbfb6" xml:space="preserve"><value>Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de las propiedades usan `camelCase`; las propiedades cuyo valor es `null` se omiten en las respuestas.</value></data>
+  <data name="Property_40040cb1" xml:space="preserve"><value>Propiedad</value></data>
+  <data name="Type_0_288acb67" xml:space="preserve"><value>Tipo: {0}.</value></data>
+  <data name="At_least_0_characters_f8f1b2a9" xml:space="preserve"><value>Al menos {0} caracteres.</value></data>
+  <data name="At_most_0_characters_cd93cbb3" xml:space="preserve"><value>Como máximo {0} caracteres.</value></data>
+  <data name="Minimum_0_b5f59342" xml:space="preserve"><value>Mínimo: {0}.</value></data>
+  <data name="Maximum_0_53d698fc" xml:space="preserve"><value>Máximo: {0}.</value></data>
+  <data name="Pattern_0_3cc7d3f5" xml:space="preserve"><value>Patrón: `{0}`.</value></data>
+  <data name="any_d6a7cd2a" xml:space="preserve"><value>cualquiera</value></data>
+  <data name="string_473287f8" xml:space="preserve"><value>cadena</value></data>
+  <data name="integer_2dba2454" xml:space="preserve"><value>entero</value></data>
+  <data name="number_12886f9d" xml:space="preserve"><value>número</value></data>
+  <data name="boolean_bf84d3d6" xml:space="preserve"><value>booleano</value></data>
+  <data name="object_2958d416" xml:space="preserve"><value>objeto</value></data>
+  <data name="array_of_0_f9188df5" xml:space="preserve"><value>matriz de {0}</value></data>
+  <data name="array_of_string_6b2a5d2d" xml:space="preserve"><value>matriz de cadenas</value></data>
+  <data name="array_of_integer_52faad59" xml:space="preserve"><value>matriz de enteros</value></data>
+  <data name="array_of_number_834d00fd" xml:space="preserve"><value>matriz de números</value></data>
+  <data name="array_of_boolean_28ac7d99" xml:space="preserve"><value>matriz de booleanos</value></data>
+  <data name="array_of_object_49c81dc1" xml:space="preserve"><value>matriz de objetos</value></data>
+  <data name="map_of_string_to_1439f05b" xml:space="preserve"><value>mapa de cadenas a valores de tipo {0}</value></data>
+  <data name="one_of_0_be67f95b" xml:space="preserve"><value>uno de los valores {0}</value></data>
+  <data name="0_one_of_1_2476b952" xml:space="preserve"><value>{0}, uno de los valores {1}</value></data>
+  <data name="0_nullable_92b4bc65" xml:space="preserve"><value>{0}, admite null</value></data>
+  <data name="0_or_1_e30be14f" xml:space="preserve"><value>{0} o {1}</value></data>
+  <data name="0_and_1_8bfee721" xml:space="preserve"><value>{0} y {1}</value></data>
+  <data name="0_1_b5e7ec28" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="0_1_d798c981" xml:space="preserve"><value>{0}; {1}</value></data>
+  <data name="0_1_fb62fe2a" xml:space="preserve"><value>{0}: {1}</value></data>
 </root>

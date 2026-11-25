@@ -44,11 +44,11 @@ Configuración de los canales (secretos solo como hasSmtpPassword/hasTelegramTok
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationAdminView`](#schema-notificationadminview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -70,9 +70,9 @@ Guardar los canales, las reglas de entrega, las directivas de canal y la matriz 
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -119,11 +119,11 @@ Ejemplo (Valores predeterminados (los secretos almacenados se conservan)):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationAdminView`](#schema-notificationadminview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -149,15 +149,15 @@ Enviar un correo electrónico de prueba con la configuración SMTP guardada (des
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (opcional)
 
 | Tipo de contenido | Esquema |
 |---|---|
-| `application/json` | [`TestRequest`](#schema-testrequest), nullable |
+| `application/json` | [`TestRequest`](#schema-testrequest), admite null |
 
 Ejemplo (Correo electrónico de prueba a una dirección):
 
@@ -173,11 +173,11 @@ Ejemplo (Correo electrónico de prueba a una dirección):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -203,15 +203,15 @@ Comprobar el token del bot (getMe) y enviar un mensaje de prueba a un id de chat
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (opcional)
 
 | Tipo de contenido | Esquema |
 |---|---|
-| `application/json` | [`TestRequest`](#schema-testrequest), nullable |
+| `application/json` | [`TestRequest`](#schema-testrequest), admite null |
 
 Ejemplo (Correo electrónico de prueba a una dirección):
 
@@ -227,11 +227,11 @@ Ejemplo (Correo electrónico de prueba a una dirección):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -258,12 +258,12 @@ Webhooks del sistema (nunca la URL ni los secretos).
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `application/json`: array de [`WebhookView`](#schema-webhookview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `application/json`: matriz de [`WebhookView`](#schema-webhookview) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -285,9 +285,9 @@ Añadir un webhook del sistema (la URL se comprueba con las reglas SSRF; la URL 
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -315,12 +315,12 @@ Ejemplo (Canal de Microsoft Teams, advertencias y errores):
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `201` | Created | `application/json`: [`WebhookView`](#schema-webhookview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `201` | Creado | `application/json`: [`WebhookView`](#schema-webhookview) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -345,20 +345,20 @@ Un webhook del sistema (nunca la URL ni los secretos); la Location de un webhook
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | string (uuid) | sí |  | Id del webhook del sistema. |
+| `id` | ruta | cadena (uuid) | sí |  | Id del webhook del sistema. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`WebhookView`](#schema-webhookview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -380,10 +380,10 @@ Modificar un webhook del sistema (url null conserva la URL; secretos: null conse
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | string (uuid) | sí |  | Id del webhook del sistema. |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `id` | ruta | cadena (uuid) | sí |  | Id del webhook del sistema. |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -412,11 +412,11 @@ Ejemplo (Canal de Microsoft Teams, advertencias y errores):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`WebhookView`](#schema-webhookview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -442,21 +442,21 @@ Eliminar un webhook del sistema.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | string (uuid) | sí |  | Id del webhook del sistema. |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `id` | ruta | cadena (uuid) | sí |  | Id del webhook del sistema. |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `204` | No Content | Sin cuerpo |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `204` | Sin contenido | Sin cuerpo |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -480,21 +480,21 @@ Enviar ahora un mensaje de prueba a un webhook del sistema.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | string (uuid) | sí |  | Id del webhook del sistema. |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `id` | ruta | cadena (uuid) | sí |  | Id del webhook del sistema. |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -517,25 +517,25 @@ Registro de entregas, primero lo más reciente (estado, intentos, error saneado;
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `status` | consulta | string | no |  | Solo entregas con este estado.<br/>Valores habituales:<br/>- `pending`: Pendiente de envío<br/>- `sending`: Enviándose<br/>- `retrying`: Error; se reintentará más tarde<br/>- `sent`: Entregado<br/>- `failed`: Abandonado<br/>- `suppressed`: No enviado (horas de silencio, canal deshabilitado) |
-| `channel` | consulta | string | no |  | Solo entregas de este canal.<br/>Valores habituales:<br/>- `inapp`: En la interfaz web<br/>- `email`: Correo electrónico<br/>- `telegram`: Telegram<br/>- `webhook`: Webhook |
-| `type` | consulta | string | no |  | Solo entregas de este tipo de notificación. |
-| `userId` | consulta | string | no |  | Solo este usuario (id del usuario). |
-| `limit` | consulta | integer (int32) | no |  | Número máximo de elementos que se devuelven.<br/>Intervalo: 1 al límite del servidor. |
-| `before` | consulta | integer (int64) | no |  | Cursor de paginación: solo entregas anteriores a este id (nextBefore de la página anterior).<br/>Intervalo: 1 al límite del servidor. |
+| `status` | consulta | cadena | no |  | Solo entregas con este estado.<br/>Valores habituales:<br/>- `pending`: Pendiente de envío<br/>- `sending`: Enviándose<br/>- `retrying`: Error; se reintentará más tarde<br/>- `sent`: Entregado<br/>- `failed`: Abandonado<br/>- `suppressed`: No enviado (horas de silencio, canal deshabilitado) |
+| `channel` | consulta | cadena | no |  | Solo entregas de este canal.<br/>Valores habituales:<br/>- `inapp`: En la interfaz web<br/>- `email`: Correo electrónico<br/>- `telegram`: Telegram<br/>- `webhook`: Webhook |
+| `type` | consulta | cadena | no |  | Solo entregas de este tipo de notificación. |
+| `userId` | consulta | cadena | no |  | Solo este usuario (id del usuario). |
+| `limit` | consulta | entero (int32) | no |  | Número máximo de elementos que se devuelven.<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `before` | consulta | entero (int64) | no |  | Cursor de paginación: solo entregas anteriores a este id (nextBefore de la página anterior).<br/>Intervalo: de 1 hasta el límite del servidor. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`DeliveryPage`](#schema-deliverypage) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -557,21 +557,21 @@ Volver a poner en cola una entrega con error o suprimida (auditado).
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | integer (int64) | sí |  | Id de la entrega.<br/>Intervalo: 1 al límite del servidor. |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `id` | ruta | entero (int64) | sí |  | Id de la entrega.<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`DeliveryView`](#schema-deliveryview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -596,12 +596,12 @@ Usuarios con un chat de Telegram conectado.
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `application/json`: array de [`TelegramRecipientView`](#schema-telegramrecipientview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `application/json`: matriz de [`TelegramRecipientView`](#schema-telegramrecipientview) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -623,10 +623,10 @@ Establecer (o eliminar con null) el id de chat de Telegram de un usuario, verifi
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `userId` | ruta | string | sí |  | Id del usuario. |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `userId` | ruta | cadena | sí |  | Id del usuario. |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -646,12 +646,12 @@ Ejemplo (Establecer el id de chat):
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `204` | No Content | Sin cuerpo |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `204` | Sin contenido | Sin cuerpo |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -672,199 +672,199 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `chatId` | string, nullable | sí |  |
+| `chatId` | cadena, admite null | sí |  |
 
 ### `ChannelPolicy` {#schema-channelpolicy}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `allowUsers` | boolean | no |  |
-| `minSeverity` | string | no |  |
+| `allowUsers` | booleano | no |  |
+| `minSeverity` | cadena | no |  |
 
 ### `DeliveryPage` {#schema-deliverypage}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `items` | array of [`DeliveryView`](#schema-deliveryview) | sí |  |
-| `nextBeforeId` | integer (int64), nullable | sí |  |
-| `statusCounts` | map of string to integer (int32) | sí |  |
+| `items` | matriz de [`DeliveryView`](#schema-deliveryview) | sí |  |
+| `nextBeforeId` | entero (int64), admite null | sí |  |
+| `statusCounts` | mapa de cadenas a valores de tipo entero (int32) | sí |  |
 
 ### `DeliverySettings` {#schema-deliverysettings}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `dedupWindowMinutes` | integer (int32) | no |  |
-| `maxPerRecipientPerHour` | integer (int32) | no |  |
-| `maxAttempts` | integer (int32) | no |  |
-| `retentionDays` | integer (int32) | no |  |
+| `dedupWindowMinutes` | entero (int32) | no |  |
+| `maxPerRecipientPerHour` | entero (int32) | no |  |
+| `maxAttempts` | entero (int32) | no |  |
+| `retentionDays` | entero (int32) | no |  |
 
 ### `DeliveryView` {#schema-deliveryview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | integer (int64) | no |  |
-| `eventId` | string (uuid) | no |  |
-| `eventType` | string | sí |  |
-| `severity` | string | sí |  |
-| `channel` | string | sí |  |
-| `userId` | string, nullable | no |  |
-| `userName` | string, nullable | no |  |
-| `target` | string | sí |  |
-| `title` | string | sí |  |
-| `status` | string | sí |  |
-| `attempts` | integer (int32) | no |  |
-| `lastError` | string, nullable | no |  |
-| `createdAt` | string (date-time) | no |  |
-| `updatedAt` | string (date-time) | no |  |
-| `sentAt` | string (date-time), nullable | no |  |
-| `nextAttemptAt` | string (date-time) | no |  |
-| `culture` | string | no |  |
+| `id` | entero (int64) | no |  |
+| `eventId` | cadena (uuid) | no |  |
+| `eventType` | cadena | sí |  |
+| `severity` | cadena | sí |  |
+| `channel` | cadena | sí |  |
+| `userId` | cadena, admite null | no |  |
+| `userName` | cadena, admite null | no |  |
+| `target` | cadena | sí |  |
+| `title` | cadena | sí |  |
+| `status` | cadena | sí |  |
+| `attempts` | entero (int32) | no |  |
+| `lastError` | cadena, admite null | no |  |
+| `createdAt` | cadena (date-time) | no |  |
+| `updatedAt` | cadena (date-time) | no |  |
+| `sentAt` | cadena (date-time), admite null | no |  |
+| `nextAttemptAt` | cadena (date-time) | no |  |
+| `culture` | cadena | no |  |
 
 ### `EmailChannelSettings` {#schema-emailchannelsettings}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `enabled` | boolean | no |  |
-| `host` | string, nullable | no |  |
-| `port` | integer (int32) | no |  |
-| `security` | string | no |  |
-| `userName` | string, nullable | no |  |
-| `fromAddress` | string, nullable | no |  |
-| `fromName` | string | no |  |
-| `allowPasswordReset` | boolean | no |  |
+| `enabled` | booleano | no |  |
+| `host` | cadena, admite null | no |  |
+| `port` | entero (int32) | no |  |
+| `security` | cadena | no |  |
+| `userName` | cadena, admite null | no |  |
+| `fromAddress` | cadena, admite null | no |  |
+| `fromName` | cadena | no |  |
+| `allowPasswordReset` | booleano | no |  |
 
 ### `NotificationAdminView` {#schema-notificationadminview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `settings` | [`NotificationSettings`](#schema-notificationsettings) | sí |  |
-| `hasSmtpPassword` | boolean | no |  |
-| `hasTelegramToken` | boolean | no |  |
-| `configuredBaseUrl` | string, nullable | no |  |
-| `types` | array of [`NotificationTypeView`](#schema-notificationtypeview) | no |  |
-| `webhooks` | array of [`WebhookView`](#schema-webhookview) | no |  |
-| `pendingDeliveries` | integer (int32) | no |  |
-| `failedDeliveries24h` | integer (int32) | no |  |
+| `hasSmtpPassword` | booleano | no |  |
+| `hasTelegramToken` | booleano | no |  |
+| `configuredBaseUrl` | cadena, admite null | no |  |
+| `types` | matriz de [`NotificationTypeView`](#schema-notificationtypeview) | no |  |
+| `webhooks` | matriz de [`WebhookView`](#schema-webhookview) | no |  |
+| `pendingDeliveries` | entero (int32) | no |  |
+| `failedDeliveries24h` | entero (int32) | no |  |
 
 ### `NotificationSettings` {#schema-notificationsettings}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `enabled` | boolean | no |  |
-| `publicBaseUrl` | string, nullable | no |  |
+| `enabled` | booleano | no |  |
+| `publicBaseUrl` | cadena, admite null | no |  |
 | `email` | [`EmailChannelSettings`](#schema-emailchannelsettings) | no |  |
 | `telegram` | [`TelegramChannelSettings`](#schema-telegramchannelsettings) | no |  |
 | `webhooks` | [`WebhookPolicySettings`](#schema-webhookpolicysettings) | no |  |
 | `delivery` | [`DeliverySettings`](#schema-deliverysettings) | no |  |
-| `channels` | map of string to [`ChannelPolicy`](#schema-channelpolicy) | no |  |
-| `types` | map of string to [`TypePolicy`](#schema-typepolicy) | no |  |
+| `channels` | mapa de cadenas a valores de tipo [`ChannelPolicy`](#schema-channelpolicy) | no |  |
+| `types` | mapa de cadenas a valores de tipo [`TypePolicy`](#schema-typepolicy) | no |  |
 
 ### `NotificationSettingsUpdate` {#schema-notificationsettingsupdate}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `settings` | [`NotificationSettings`](#schema-notificationsettings) | sí |  |
-| `smtpPassword` | string, nullable | no |  |
-| `telegramBotToken` | string, nullable | no |  |
+| `smtpPassword` | cadena, admite null | no |  |
+| `telegramBotToken` | cadena, admite null | no |  |
 
 ### `NotificationTestResult` {#schema-notificationtestresult}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `success` | boolean | sí |  |
-| `error` | string, nullable | sí |  |
-| `deliveryId` | integer (int64), nullable | sí |  |
-| `detail` | string, nullable | no |  |
+| `success` | booleano | sí |  |
+| `error` | cadena, admite null | sí |  |
+| `deliveryId` | entero (int64), admite null | sí |  |
+| `detail` | cadena, admite null | no |  |
 
 ### `NotificationTypeView` {#schema-notificationtypeview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string | sí |  |
-| `group` | string | sí |  |
-| `typicalSeverity` | string | sí |  |
-| `administratorsOnly` | boolean | sí |  |
-| `administratorsOnlyByDefault` | boolean | sí |  |
-| `mandatory` | boolean | sí |  |
-| `defaultChannels` | array of string | sí |  |
-| `catalogDefaultChannels` | array of string | sí |  |
-| `scope` | string | sí |  |
+| `id` | cadena | sí |  |
+| `group` | cadena | sí |  |
+| `typicalSeverity` | cadena | sí |  |
+| `administratorsOnly` | booleano | sí |  |
+| `administratorsOnlyByDefault` | booleano | sí |  |
+| `mandatory` | booleano | sí |  |
+| `defaultChannels` | matriz de cadenas | sí |  |
+| `catalogDefaultChannels` | matriz de cadenas | sí |  |
+| `scope` | cadena | sí |  |
 
 ### `TelegramChannelSettings` {#schema-telegramchannelsettings}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `enabled` | boolean | no |  |
-| `botUsername` | string, nullable | no |  |
+| `enabled` | booleano | no |  |
+| `botUsername` | cadena, admite null | no |  |
 
 ### `TelegramRecipientView` {#schema-telegramrecipientview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `userId` | string | sí |  |
-| `userName` | string | sí |  |
-| `chatId` | string | sí |  |
-| `verifiedAt` | string (date-time), nullable | sí |  |
-| `verifiedBy` | string, nullable | sí |  |
+| `userId` | cadena | sí |  |
+| `userName` | cadena | sí |  |
+| `chatId` | cadena | sí |  |
+| `verifiedAt` | cadena (date-time), admite null | sí |  |
+| `verifiedBy` | cadena, admite null | sí |  |
 
 ### `TestRequest` {#schema-testrequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `channel` | string, nullable | no |  |
-| `to` | string, nullable | no |  |
+| `channel` | cadena, admite null | no |  |
+| `to` | cadena, admite null | no |  |
 
 ### `TypePolicy` {#schema-typepolicy}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `administratorsOnly` | boolean, nullable | no |  |
-| `mandatory` | boolean | no |  |
-| `channels` | array of string, nullable | no |  |
+| `administratorsOnly` | booleano, admite null | no |  |
+| `mandatory` | booleano | no |  |
+| `channels` | matriz de cadenas, admite null | no |  |
 
 ### `WebhookPolicySettings` {#schema-webhookpolicysettings}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `allowInternalTargets` | boolean | no |  |
-| `allowHttp` | boolean | no |  |
-| `allowPersonalWebhooks` | boolean | no |  |
-| `timeoutSeconds` | integer (int32) | no |  |
+| `allowInternalTargets` | booleano | no |  |
+| `allowHttp` | booleano | no |  |
+| `allowPersonalWebhooks` | booleano | no |  |
+| `timeoutSeconds` | entero (int32) | no |  |
 
 ### `WebhookRequest` {#schema-webhookrequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `name` | string, nullable | no |  |
-| `url` | string, nullable | no |  |
-| `format` | string | no |  |
-| `secretHeaderName` | string, nullable | no |  |
-| `secretHeaderValue` | string, nullable | no |  |
-| `signingKey` | string, nullable | no |  |
-| `eventTypes` | array of string, nullable | no |  |
-| `minSeverity` | string | no |  |
-| `language` | string | no |  |
-| `enabled` | boolean | no |  |
+| `name` | cadena, admite null | no |  |
+| `url` | cadena, admite null | no |  |
+| `format` | cadena | no |  |
+| `secretHeaderName` | cadena, admite null | no |  |
+| `secretHeaderValue` | cadena, admite null | no |  |
+| `signingKey` | cadena, admite null | no |  |
+| `eventTypes` | matriz de cadenas, admite null | no |  |
+| `minSeverity` | cadena | no |  |
+| `language` | cadena | no |  |
+| `enabled` | booleano | no |  |
 
 ### `WebhookView` {#schema-webhookview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string (uuid) | sí |  |
-| `name` | string | sí |  |
-| `display` | string | sí |  |
-| `format` | string | sí |  |
-| `secretHeaderName` | string, nullable | no |  |
-| `hasSecretHeader` | boolean | no |  |
-| `hasSigningKey` | boolean | no |  |
-| `eventTypes` | array of string | no |  |
-| `minSeverity` | string | no |  |
-| `language` | string | no |  |
-| `enabled` | boolean | no |  |
-| `personal` | boolean | no |  |
-| `createdAt` | string (date-time) | no |  |
-| `lastSuccessAt` | string (date-time), nullable | no |  |
-| `lastFailureAt` | string (date-time), nullable | no |  |
-| `lastError` | string, nullable | no |  |
+| `id` | cadena (uuid) | sí |  |
+| `name` | cadena | sí |  |
+| `display` | cadena | sí |  |
+| `format` | cadena | sí |  |
+| `secretHeaderName` | cadena, admite null | no |  |
+| `hasSecretHeader` | booleano | no |  |
+| `hasSigningKey` | booleano | no |  |
+| `eventTypes` | matriz de cadenas | no |  |
+| `minSeverity` | cadena | no |  |
+| `language` | cadena | no |  |
+| `enabled` | booleano | no |  |
+| `personal` | booleano | no |  |
+| `createdAt` | cadena (date-time) | no |  |
+| `lastSuccessAt` | cadena (date-time), admite null | no |  |
+| `lastFailureAt` | cadena (date-time), admite null | no |  |
+| `lastError` | cadena, admite null | no |  |
 
 {/* END GENERATED API REFERENCE */}

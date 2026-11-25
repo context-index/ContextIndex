@@ -92,13 +92,14 @@ public sealed class ApiDocsLocalizationTests(LocalizedOpenApiFixture fixture) : 
     public void Every_english_text_of_the_document_is_listed_in_the_neutral_resources()
     {
         var english = Resources(UiLanguages.DefaultCode);
-        var texts = fixture.Recorder.English.Keys.Order(StringComparer.Ordinal).ToList();
-        Assert.True(texts.Count > 400, $"only {texts.Count} texts were translated");
+        Assert.True(fixture.Recorder.English.Count > 400, $"only {fixture.Recorder.English.Count} texts were translated");
+        // The fixed texts of the reference pages of the documentation site (ApiReferenceGenerator) are translated in the same resources.
+        var texts = fixture.Recorder.English.Keys.Concat(ApiReferenceGenerator.FixedTexts).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
         var missing = texts.Where(t => !english.TryGetValue(ApiDocsLocalizer.KeyOf(t), out var value) || value != t).ToList();
         Assert.True(missing.Count == 0, "Add to ApiDocs.resx (and translate in every ApiDocs.<code>.resx):\n" + string.Join("\n",
             missing.Select(t => new XElement("data", new XAttribute("name", ApiDocsLocalizer.KeyOf(t)), new XAttribute(XNamespace.Xml + "space", "preserve"),
                 new XElement("value", t)).ToString(SaveOptions.DisableFormatting))));
-        // No leftovers: every resource is still used by the document.
+        // No leftovers: every resource is still used by the document or the reference pages.
         var used = texts.Select(ApiDocsLocalizer.KeyOf).ToHashSet(StringComparer.Ordinal);
         var unused = english.Keys.Where(k => !used.Contains(k)).Order(StringComparer.Ordinal).ToList();
         Assert.True(unused.Count == 0, "Unused in ApiDocs.resx (remove from every language): " + string.Join(", ", unused));

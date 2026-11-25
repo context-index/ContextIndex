@@ -15,20 +15,20 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
-| [`GET /api/v1/monitoring/notifications`](#get-monitoring-notifications) | Notifiche nell'app (avvisi sullo stato di salute) visibili al chiamante: avvisi del progetto per chi ha il permesso di lettura sul progetto, avvisi di sistema per gli amministratori. | Sessione |
-| [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Confermare la presa visione di una notifica (avvisi del progetto: responsabili del progetto; avvisi di sistema: amministratori). | Sessione |
-| [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Statistiche di indicizzazione di un progetto: file, contenuti, durate, velocità di elaborazione, aggiornamento, modello di embedding, stima della reindicizzazione e cronologia delle prestazioni delle esecuzioni. | Sessione |
-| [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Report sulla qualità della conoscenza: relazioni non risolte, riferimenti a documenti non validi, problemi di gerarchia, entità duplicate e prive di documentazione. | Sessione |
-| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Utilizzo di API HTTP e MCP di un progetto (intervallo 15m … 1y, oppure from/to; operazioni e codici di stato, senza suddivisione per utente o per chiave). | Sessione |
-| [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Esecuzioni di indicizzazione dei progetti per cui hai il permesso di lettura, con i tempi delle fasi, filtrabili per progetto, stato, evento di avvio, intervallo di date e file. | Sessione |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Una singola esecuzione di indicizzazione: metriche, tempi, avanzamento in tempo reale e conteggi diagnostici. | Sessione |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Log cronologico di un'esecuzione di indicizzazione, con ricerca (Debug/Information/Warning/Error; filtri per livello, fase, file e testo). | Sessione |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Esportare il log di un'esecuzione di indicizzazione in formato JSON o CSV (con i percorsi del server oscurati). | Sessione |
-| [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Accodare un'esecuzione che ritenta l'elaborazione dei file non riusciti di un'esecuzione precedente (responsabili del progetto). | Sessione |
+| [`GET /api/v1/monitoring/notifications`](#get-monitoring-notifications) | Notifiche nell'app (avvisi sullo stato) visibili al chiamante: avvisi di progetto per i lettori del progetto, avvisi di sistema per gli amministratori. | Sessione |
+| [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Confermare la lettura di una notifica (avvisi di progetto: responsabili del progetto; avvisi di sistema: amministratori). | Sessione |
+| [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Statistiche di indicizzazione di un progetto: file, contenuto, durate, throughput, aggiornamento, modello di embedding, stima di reindicizzazione e cronologia delle prestazioni delle esecuzioni. | Sessione |
+| [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Report sulla qualità della conoscenza: relazioni non risolte, riferimenti a documenti non validi, problemi della gerarchia, entità duplicate e non documentate. | Sessione |
+| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Utilizzo dell'API HTTP e di MCP di un progetto (intervallo 15m … 1y, oppure from/to; operazioni e codici di stato, nessuna ripartizione per utente o per chiave). | Sessione |
+| [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Esecuzioni di indicizzazione dei progetti leggibili con i tempi delle fasi, filtrabili per progetto, stato, trigger, intervallo di date e file. | Sessione |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Un'esecuzione di indicizzazione: metriche, tempi, avanzamento in tempo reale e conteggi della diagnostica. | Sessione |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Log cronologico e ricercabile di un'esecuzione di indicizzazione (Debug/Information/Warning/Error; filtrabile per livello, fase, file e testo). | Sessione |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Esportare il log di un'esecuzione di indicizzazione in JSON o CSV (percorsi del server oscurati). | Sessione |
+| [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Mettere in coda un'esecuzione che riprova i file non riusciti di un'esecuzione (responsabili del progetto). | Sessione |
 
 ## `GET /api/v1/monitoring/notifications` {#get-monitoring-notifications}
 
-Notifiche nell'app (avvisi sullo stato di salute) visibili al chiamante: avvisi del progetto per chi ha il permesso di lettura sul progetto, avvisi di sistema per gli amministratori.
+Notifiche nell'app (avvisi sullo stato) visibili al chiamante: avvisi di progetto per i lettori del progetto, avvisi di sistema per gli amministratori.
 
 | | |
 |---|---|
@@ -40,9 +40,9 @@ Notifiche nell'app (avvisi sullo stato di salute) visibili al chiamante: avvisi 
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
 | `includeResolved` | query | booleano | no | `false` | Restituire anche le notifiche risolte. |
-| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: da 1 al limite del server. |
+| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 
@@ -64,7 +64,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/monitoring/notifications/{id}/acknowledge` {#post-monitoring-notifications-id-acknowledge}
 
-Confermare la presa visione di una notifica (avvisi del progetto: responsabili del progetto; avvisi di sistema: amministratori).
+Confermare la lettura di una notifica (avvisi di progetto: responsabili del progetto; avvisi di sistema: amministratori).
 
 | | |
 |---|---|
@@ -77,8 +77,8 @@ Confermare la presa visione di una notifica (avvisi del progetto: responsabili d
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | intero (int64) | sì |  | Id della notifica.<br/>Intervallo: da 1 al limite del server. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `id` | percorso | intero (int64) | sì |  | Id della notifica.<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -102,7 +102,7 @@ curl -X POST \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/indexing` {#get-monitoring-projects-projectid-indexing}
 
-Statistiche di indicizzazione di un progetto: file, contenuti, durate, velocità di elaborazione, aggiornamento, modello di embedding, stima della reindicizzazione e cronologia delle prestazioni delle esecuzioni.
+Statistiche di indicizzazione di un progetto: file, contenuto, durate, throughput, aggiornamento, modello di embedding, stima di reindicizzazione e cronologia delle prestazioni delle esecuzioni.
 
 | | |
 |---|---|
@@ -114,8 +114,8 @@ Statistiche di indicizzazione di un progetto: file, contenuti, durate, velocità
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
-| `history` | query | intero (int32) | no | `50` | Numero di esecuzioni recenti nella cronologia delle prestazioni.<br/>Intervallo: da 1 al limite del server. |
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
+| `history` | query | intero (int32) | no | `50` | Numero di esecuzioni recenti nella cronologia delle prestazioni.<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 
@@ -137,7 +137,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/quality` {#get-monitoring-projects-projectid-quality}
 
-Report sulla qualità della conoscenza: relazioni non risolte, riferimenti a documenti non validi, problemi di gerarchia, entità duplicate e prive di documentazione.
+Report sulla qualità della conoscenza: relazioni non risolte, riferimenti a documenti non validi, problemi della gerarchia, entità duplicate e non documentate.
 
 | | |
 |---|---|
@@ -149,7 +149,7 @@ Report sulla qualità della conoscenza: relazioni non risolte, riferimenti a doc
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
 
 **Risposte**
 
@@ -171,7 +171,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/usage` {#get-monitoring-projects-projectid-usage}
 
-Utilizzo di API HTTP e MCP di un progetto (intervallo 15m … 1y, oppure from/to; operazioni e codici di stato, senza suddivisione per utente o per chiave).
+Utilizzo dell'API HTTP e di MCP di un progetto (intervallo 15m … 1y, oppure from/to; operazioni e codici di stato, nessuna ripartizione per utente o per chiave).
 
 | | |
 |---|---|
@@ -183,11 +183,11 @@ Utilizzo di API HTTP e MCP di un progetto (intervallo 15m … 1y, oppure from/to
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
-| `range` | query | stringa | no | `24h` | Intervallo temporale che termina adesso (in alternativa, passa from e to).<br/>Valori comuni:<br/>- `15m`: Ultimi 15 minuti<br/>- `1h`: Ultima ora<br/>- `6h`: Ultime 6 ore<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `1y`: Ultimo anno |
-| `groupBy` | query | stringa | no | `operation` | Dimensione per cui raggruppare i dati (nessun dato per utente o per chiave).<br/>Valori comuni:<br/>- `operation`: Endpoint o strumento MCP<br/>- `status`: Codice di stato HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP o stdio |
-| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
-| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
+| `range` | query | stringa | no | `24h` | Intervallo di tempo che termina ora (oppure passare from e to).<br/>Valori comuni:<br/>- `15m`: Ultimi 15 minuti<br/>- `1h`: Ultima ora<br/>- `6h`: Ultime 6 ore<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `1y`: Ultimo anno |
+| `groupBy` | query | stringa | no | `operation` | Dimensione per cui raggruppare (nessun dato per utente o per chiave).<br/>Valori comuni:<br/>- `operation`: Endpoint o strumento MCP<br/>- `status`: Codice di stato HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP o stdio |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo di tempo (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo di tempo (ISO 8601); predefinito: ora. |
 
 **Risposte**
 
@@ -209,7 +209,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs` {#get-monitoring-indexing-runs}
 
-Esecuzioni di indicizzazione dei progetti per cui hai il permesso di lettura, con i tempi delle fasi, filtrabili per progetto, stato, evento di avvio, intervallo di date e file.
+Esecuzioni di indicizzazione dei progetti leggibili con i tempi delle fasi, filtrabili per progetto, stato, trigger, intervallo di date e file.
 
 | | |
 |---|---|
@@ -221,15 +221,15 @@ Esecuzioni di indicizzazione dei progetti per cui hai il permesso di lettura, co
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
 | `status` | query | stringa | no |  | Solo le esecuzioni con questo stato.<br/>Valori comuni:<br/>- `Queued`: In attesa<br/>- `Running`: In corso<br/>- `Succeeded`: Completato<br/>- `CompletedWithErrors`: Completato con errori sui file<br/>- `Failed`: Non riuscito<br/>- `Cancelled`: Annullato<br/>- `Interrupted`: Interrotto da un riavvio |
-| `trigger` | query | stringa | no |  | Solo le esecuzioni avviate in questo modo.<br/>Valori comuni:<br/>- `Manual`: Interfaccia utente<br/>- `Schedule`: Intervallo<br/>- `Watch`: Monitoraggio dei file<br/>- `Startup`: Avvio del server<br/>- `Api`: API HTTP<br/>- `Cli`: Riga di comando<br/>- `ConfigurationChange`: Modifica della configurazione del progetto<br/>- `StorageMigration`: Cambio di database |
-| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
-| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
-| `file` | query | stringa | no |  | Solo le voci relative a questo file (percorso o parte di esso). |
-| `fullRebuild` | query | booleano | no | `false` | Rileggi tutti i file anziché solo quelli modificati. |
-| `offset` | query | intero (int32) | no | `0` | Numero di elementi da saltare (paginazione).<br/>Intervallo: da 0 al limite del server. |
-| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: da 1 al limite del server. |
+| `trigger` | query | stringa | no |  | Solo le esecuzioni avviate in questo modo.<br/>Valori comuni:<br/>- `Manual`: UI<br/>- `Schedule`: Intervallo<br/>- `Watch`: Monitoraggio dei file<br/>- `Startup`: Avvio del server<br/>- `Api`: API HTTP<br/>- `Cli`: Riga di comando<br/>- `ConfigurationChange`: Modifica della configurazione del progetto<br/>- `StorageMigration`: Cambio di database |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo di tempo (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo di tempo (ISO 8601); predefinito: ora. |
+| `file` | query | stringa | no |  | Solo le voci di questo file (percorso o parte di esso). |
+| `fullRebuild` | query | booleano | no | `false` | Rileggere tutti i file invece dei soli file modificati. |
+| `offset` | query | intero (int32) | no | `0` | Numero di elementi da saltare (paginazione).<br/>Intervallo: minimo 0, massimo il limite del server. |
+| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 
@@ -251,7 +251,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}` {#get-monitoring-indexing-runs-runid}
 
-Una singola esecuzione di indicizzazione: metriche, tempi, avanzamento in tempo reale e conteggi diagnostici.
+Un'esecuzione di indicizzazione: metriche, tempi, avanzamento in tempo reale e conteggi della diagnostica.
 
 | | |
 |---|---|
@@ -285,7 +285,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/log` {#get-monitoring-indexing-runs-runid-log}
 
-Log cronologico di un'esecuzione di indicizzazione, con ricerca (Debug/Information/Warning/Error; filtri per livello, fase, file e testo).
+Log cronologico e ricercabile di un'esecuzione di indicizzazione (Debug/Information/Warning/Error; filtrabile per livello, fase, file e testo).
 
 | | |
 |---|---|
@@ -299,12 +299,12 @@ Log cronologico di un'esecuzione di indicizzazione, con ricerca (Debug/Informati
 |---|---|---|---|---|---|
 | `runId` | percorso | stringa (uuid) | sì |  | Id dell'esecuzione di indicizzazione. |
 | `level` | query | stringa | no |  | Livello di log minimo.<br/>Valori comuni:<br/>- `debug`: Tutto<br/>- `information`: Information e superiori<br/>- `warning`: Avvisi ed errori<br/>- `error`: Solo errori |
-| `stage` | query | stringa | no |  | Solo le voci di questa fase di indicizzazione, ad esempio lettura, analisi, generazione degli embedding o archiviazione. |
-| `file` | query | stringa | no |  | Solo le voci relative a questo file (percorso o parte di esso). |
+| `stage` | query | stringa | no |  | Solo le voci di questa fase di indicizzazione, ad esempio read, analyze, embed o store. |
+| `file` | query | stringa | no |  | Solo le voci di questo file (percorso o parte di esso). |
 | `q` | query | stringa | no |  | Solo le voci il cui messaggio o percorso contiene questo testo (senza distinzione tra maiuscole e minuscole). |
 | `descending` | query | booleano | no | `false` | Prima le voci più recenti. |
-| `offset` | query | intero (int32) | no | `0` | Numero di elementi da saltare (paginazione).<br/>Intervallo: da 0 al limite del server. |
-| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: da 1 al limite del server. |
+| `offset` | query | intero (int32) | no | `0` | Numero di elementi da saltare (paginazione).<br/>Intervallo: minimo 0, massimo il limite del server. |
+| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 
@@ -326,7 +326,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/log/export` {#get-monitoring-indexing-runs-runid-log-export}
 
-Esportare il log di un'esecuzione di indicizzazione in formato JSON o CSV (con i percorsi del server oscurati).
+Esportare il log di un'esecuzione di indicizzazione in JSON o CSV (percorsi del server oscurati).
 
 | | |
 |---|---|
@@ -339,10 +339,10 @@ Esportare il log di un'esecuzione di indicizzazione in formato JSON o CSV (con i
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `runId` | percorso | stringa (uuid) | sì |  | Id dell'esecuzione di indicizzazione. |
-| `format` | query | stringa, uno tra `json`, `csv` | no | `json` | Formato di esportazione.<br/>Valori consentiti:<br/>- `json`: Array JSON<br/>- `csv`: CSV con riga di intestazione |
+| `format` | query | stringa, uno dei valori `json`, `csv` | no | `json` | Formato di esportazione.<br/>Valori consentiti:<br/>- `json`: Array JSON<br/>- `csv`: CSV con riga di intestazione |
 | `level` | query | stringa | no |  | Livello di log minimo.<br/>Valori comuni:<br/>- `debug`: Tutto<br/>- `information`: Information e superiori<br/>- `warning`: Avvisi ed errori<br/>- `error`: Solo errori |
-| `stage` | query | stringa | no |  | Solo le voci di questa fase di indicizzazione, ad esempio lettura, analisi, generazione degli embedding o archiviazione. |
-| `file` | query | stringa | no |  | Solo le voci relative a questo file (percorso o parte di esso). |
+| `stage` | query | stringa | no |  | Solo le voci di questa fase di indicizzazione, ad esempio read, analyze, embed o store. |
+| `file` | query | stringa | no |  | Solo le voci di questo file (percorso o parte di esso). |
 | `q` | query | stringa | no |  | Solo le voci il cui messaggio o percorso contiene questo testo (senza distinzione tra maiuscole e minuscole). |
 
 **Risposte**
@@ -365,7 +365,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed` {#post-monitoring-indexing-runs-runid-retry-failed}
 
-Accodare un'esecuzione che ritenta l'elaborazione dei file non riusciti di un'esecuzione precedente (responsabili del progetto).
+Mettere in coda un'esecuzione che riprova i file non riusciti di un'esecuzione (responsabili del progetto).
 
 | | |
 |---|---|
@@ -379,8 +379,8 @@ Accodare un'esecuzione che ritenta l'elaborazione dei file non riusciti di un'es
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `runId` | percorso | stringa (uuid) | sì |  | Id dell'esecuzione di indicizzazione. |
-| `fullRebuild` | query | booleano | no | `false` | Rileggi tutti i file anziché solo quelli modificati. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `fullRebuild` | query | booleano | no | `false` | Rileggere tutti i file invece dei soli file modificati. |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 

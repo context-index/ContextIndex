@@ -45,10 +45,10 @@ Modo predefinido hybrid, 10 resultados por página (máx. 50). Cada projeto é a
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `q` | consulta | cadeia de caracteres | sim |  | Texto de pesquisa: palavras, uma frase, um identificador ou um código de erro. A pesquisa híbrida combina correspondências por palavras-chave (texto integral) e semânticas (embedding). |
-| `mode` | consulta | cadeia de caracteres, um de `hybrid`, `keyword`, `semantic` | não | `hybrid` | Como são encontrados os resultados.<br/>Valores permitidos:<br/>- `hybrid`: Pesquisa por palavras-chave e semântica combinadas (fusão por classificação recíproca); recorre à pesquisa por palavras-chave quando não está disponível nenhum modelo de embedding.<br/>- `keyword`: Apenas pesquisa de texto integral (palavras exatas, identificadores, códigos de erro); não requer um modelo de embedding.<br/>- `semantic`: Apenas semelhança de embeddings (significado, paráfrases, outras línguas). |
+| `mode` | consulta | cadeia de caracteres, um dos valores `hybrid`, `keyword`, `semantic` | não | `hybrid` | Como os resultados são encontrados.<br/>Valores permitidos:<br/>- `hybrid`: Pesquisa por palavras-chave e semântica combinadas (reciprocal rank fusion); recorre às palavras-chave quando não há nenhum modelo de embedding disponível.<br/>- `keyword`: Apenas pesquisa de texto integral (palavras exatas, identificadores, códigos de erro); não é necessário um modelo de embedding.<br/>- `semantic`: Apenas semelhança de embeddings (significado, paráfrases, outros idiomas). |
 | `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
 | `kind` | consulta | array de cadeias de caracteres | não |  | Tipos de documento a incluir (repita para vários), por exemplo markdown, csharp, sql, typescript, yaml.<br/>Valores comuns:<br/>- `markdown`: Documentação Markdown<br/>- `csharp`: Ficheiros de código-fonte C#<br/>- `sql`: Scripts e esquemas SQL<br/>- `typescript`: Ficheiros de código-fonte TypeScript |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
@@ -56,8 +56,8 @@ Modo predefinido hybrid, 10 resultados por página (máx. 50). Cada projeto é a
 | `includeLinked` | consulta | booleano | não | `false` | Pesquisar também os projetos ligados a partir dos projetos pedidos (dependências de projeto documentadas). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
-| `page` | consulta | inteiro (int32) | não | `1` | Página de resultados, a começar em 1.<br/>Intervalo: de 1 ao limite do servidor. |
-| `pageSize` | consulta | inteiro (int32) | não | `10` | Resultados por página (10 por predefinição, no máximo 50 por predefinição). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: de 1 a 50. |
+| `page` | consulta | inteiro (int32) | não | `1` | Página de resultados, a começar em 1.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `pageSize` | consulta | inteiro (int32) | não | `10` | Resultados por página (predefinição 10, no máximo 50 por predefinição). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 50. |
 | `collapseDuplicates` | consulta | booleano | não | `false` | Fundir num só resultado as passagens idênticas encontradas em vários projetos. |
 
 **Respostas**
@@ -90,12 +90,12 @@ Ler um documento (paginação por intervalo de linhas).
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `id` | caminho | inteiro (int64) | sim |  | Identificador do documento (documentId nos resultados da pesquisa).<br/>Intervalo: de 1 ao limite do servidor. |
-| `startLine` | consulta | inteiro (int32) | não | `1` | Primeira linha a devolver (numeração a partir de 1).<br/>Intervalo: de 1 ao limite do servidor. |
-| `endLine` | consulta | inteiro (int32) | não |  | Última linha a devolver (inclusive). Omita para ler maxLines linhas a partir de startLine.<br/>Intervalo: de 1 ao limite do servidor. |
-| `maxLines` | consulta | inteiro (int32) | não | `400` | Linhas por página quando endLine é omitido (400 por predefinição, no máximo 2000).<br/>Intervalo: de 1 a 2000. |
+| `id` | caminho | inteiro (int64) | sim |  | ID do documento (documentId nos resultados da pesquisa).<br/>Intervalo: de 1 até ao limite do servidor. |
+| `startLine` | consulta | inteiro (int32) | não | `1` | Primeira linha a devolver (a contar de 1).<br/>Intervalo: de 1 até ao limite do servidor. |
+| `endLine` | consulta | inteiro (int32) | não |  | Última linha a devolver (inclusive). Omita para ler maxLines linhas a partir de startLine.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `maxLines` | consulta | inteiro (int32) | não | `400` | Linhas por página quando endLine é omitido (predefinição 400, no máximo 2000).<br/>Intervalo: de 1 até 2000. |
 | `outline` | consulta | booleano | não | `false` | Incluir a estrutura do documento (títulos com números de linha). |
 
 **Respostas**
@@ -128,13 +128,13 @@ Ler um documento por projeto e caminho.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
 | `path` | consulta | cadeia de caracteres | sim |  | Caminho do documento: source/relative/path ou relative/path dentro do projeto. |
-| `startLine` | consulta | inteiro (int32) | não | `1` | Primeira linha a devolver (numeração a partir de 1).<br/>Intervalo: de 1 ao limite do servidor. |
-| `endLine` | consulta | inteiro (int32) | não |  | Última linha a devolver (inclusive). Omita para ler maxLines linhas a partir de startLine.<br/>Intervalo: de 1 ao limite do servidor. |
-| `maxLines` | consulta | inteiro (int32) | não | `400` | Linhas por página quando endLine é omitido (400 por predefinição, no máximo 2000).<br/>Intervalo: de 1 a 2000. |
+| `startLine` | consulta | inteiro (int32) | não | `1` | Primeira linha a devolver (a contar de 1).<br/>Intervalo: de 1 até ao limite do servidor. |
+| `endLine` | consulta | inteiro (int32) | não |  | Última linha a devolver (inclusive). Omita para ler maxLines linhas a partir de startLine.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `maxLines` | consulta | inteiro (int32) | não | `400` | Linhas por página quando endLine é omitido (predefinição 400, no máximo 2000).<br/>Intervalo: de 1 até 2000. |
 | `outline` | consulta | booleano | não | `false` | Incluir a estrutura do documento (títulos com números de linha). |
 
 **Respostas**
@@ -167,14 +167,14 @@ Listar os documentos indexados de um projeto.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
 | `sourceId` | consulta | cadeia de caracteres (uuid) | não |  | Apenas documentos desta pasta de origem (ID da pasta na configuração do projeto). |
 | `pathPrefix` | consulta | cadeia de caracteres | não |  | Apenas documentos cujo caminho (source/relative/path) começa por este prefixo. |
 | `kind` | consulta | cadeia de caracteres | não |  | Apenas documentos deste tipo, por exemplo markdown, csharp ou sql. |
 | `offset` | consulta | inteiro (int32) | não | `0` | Número de itens a ignorar (paginação).<br/>Intervalo: de 0 até ao limite do servidor. |
-| `limit` | consulta | inteiro (int32) | não | `100` | Documentos por página (no máximo 500).<br/>Intervalo: de 1 a 500. |
+| `limit` | consulta | inteiro (int32) | não | `100` | Documentos por página (no máximo 500).<br/>Intervalo: de 1 até 500. |
 
 **Respostas**
 
@@ -206,14 +206,14 @@ Hierarquia da documentação com deteção de elementos superiores em falta/amb�
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
-| `documentId` | consulta | inteiro (int64) | não |  | Apenas a hierarquia abaixo deste documento.<br/>Intervalo: de 1 ao limite do servidor. |
+| `documentId` | consulta | inteiro (int64) | não |  | Apenas a hierarquia abaixo deste documento.<br/>Intervalo: de 1 até ao limite do servidor. |
 | `numberingPrefix` | consulta | cadeia de caracteres | não |  | Apenas secções cuja numeração começa por este prefixo (por exemplo 3.2 para o capítulo 3.2 e inferiores). |
 | `includeUnnumbered` | consulta | booleano | não | `false` | Incluir também secções sem numeração. |
-| `maxDepth` | consulta | inteiro (int32) | não | `6` | Nível mais profundo da hierarquia a devolver.<br/>Intervalo: de 1 ao limite do servidor. |
-| `maxNodes` | consulta | inteiro (int32) | não | `500` | Número máximo de secções na hierarquia.<br/>Intervalo: de 1 ao limite do servidor. |
+| `maxDepth` | consulta | inteiro (int32) | não | `6` | Nível de hierarquia mais profundo a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `maxNodes` | consulta | inteiro (int32) | não | `500` | Número máximo de secções na hierarquia.<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
 
@@ -247,14 +247,14 @@ branch, approvedOnly e committedOnly mantêm apenas as entidades com pelo menos 
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `name` | consulta | cadeia de caracteres | não |  | Nome da entidade ou parte dele (exact=true: o nome completo). |
 | `kind` | consulta | array de cadeias de caracteres | não |  | Tipos de entidade a incluir (repita para vários), por exemplo table, view, class, interface, method, endpoint, feature.<br/>Valores comuns:<br/>- `table`: Tabelas da base de dados<br/>- `class`: Classes<br/>- `method`: Métodos e funções<br/>- `endpoint`: Endpoints HTTP<br/>- `feature`: Funcionalidades documentadas |
 | `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
 | `exact` | consulta | booleano | não | `false` | Corresponder ao nome completo em vez de a uma parte dele. |
-| `page` | consulta | inteiro (int32) | não | `1` | Página de resultados, a começar em 1.<br/>Intervalo: de 1 ao limite do servidor. |
-| `pageSize` | consulta | inteiro (int32) | não | `25` | Entidades por página.<br/>Intervalo: de 1 a 100. |
+| `page` | consulta | inteiro (int32) | não | `1` | Página de resultados, a começar em 1.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `pageSize` | consulta | inteiro (int32) | não | `25` | Entidades por página.<br/>Intervalo: de 1 até 100. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
@@ -291,16 +291,16 @@ Por predefinição, são utilizados factos verificados e documentados; minimumCe
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `key` | consulta | cadeia de caracteres | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
 | `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
 | `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
-| `limit` | consulta | inteiro (int32) | não | `50` | Número máximo de relações por direção.<br/>Intervalo: de 1 ao limite do servidor. |
+| `limit` | consulta | inteiro (int32) | não | `50` | Número máximo de relações por direção.<br/>Intervalo: de 1 até ao limite do servidor. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
-| `minimumCertainty` | consulta | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 
 **Respostas**
 
@@ -334,7 +334,7 @@ Por predefinição, são utilizados factos verificados e documentados; minimumCe
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `name` | caminho | cadeia de caracteres | sim |  | Nome da tabela ou vista, opcionalmente com o esquema. |
 | `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
@@ -342,7 +342,7 @@ Por predefinição, são utilizados factos verificados e documentados; minimumCe
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
-| `minimumCertainty` | consulta | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 
 **Respostas**
 
@@ -376,20 +376,20 @@ Por predefinição, são utilizados factos verificados e documentados; minimumCe
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `key` | consulta | cadeia de caracteres | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
-| `direction` | consulta | cadeia de caracteres, um de `downstream`, `upstream`, `both` | não | `downstream` | Direção em que se percorrem as relações.<br/>Valores permitidos:<br/>- `downstream`: Aquilo de que a entidade depende (chamadas, leituras, referências).<br/>- `upstream`: Aquilo que depende da entidade (elementos que a chamam ou leem).<br/>- `both`: Ambas as direções. |
-| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
-| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências a tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
+| `direction` | consulta | cadeia de caracteres, um dos valores `downstream`, `upstream`, `both` | não | `downstream` | Em que direção percorrer as relações.<br/>Valores permitidos:<br/>- `downstream`: Aquilo de que a entidade depende (chamadas, leituras, referências).<br/>- `upstream`: O que depende da entidade (chamadores, leitores).<br/>- `both`: Ambas as direções. |
+| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
+| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências de tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
 | `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
 | `includeUnresolved` | consulta | booleano | não | `false` | Seguir também as relações cujo destino não pôde ser resolvido para uma entidade. |
-| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
+| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 1000. |
 | `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
-| `minimumCertainty` | consulta | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 
 **Respostas**
 
@@ -423,18 +423,18 @@ Por predefinição, são utilizados factos verificados e documentados; minimumCe
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `key` | consulta | cadeia de caracteres | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
-| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
+| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
 | `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
-| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
+| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 1000. |
 | `diagram` | consulta | booleano | não | `false` | Devolver também um diagrama Mermaid do impacto. |
 | `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
-| `minimumCertainty` | consulta | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 
 **Respostas**
 
@@ -468,17 +468,17 @@ Por predefinição, são utilizados factos verificados e documentados; minimumCe
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `key` | consulta | cadeia de caracteres | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
-| `direction` | consulta | cadeia de caracteres, um de `upstream`, `downstream`, `both` | não | `upstream` | Direção em que se percorrem as relações.<br/>Valores permitidos:<br/>- `upstream`: Aquilo que depende da entidade (predefinição).<br/>- `downstream`: Aquilo de que a entidade depende.<br/>- `both`: Ambas as direções. |
-| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
+| `direction` | consulta | cadeia de caracteres, um dos valores `upstream`, `downstream`, `both` | não | `upstream` | Em que direção percorrer as relações.<br/>Valores permitidos:<br/>- `upstream`: O que depende da entidade (predefinição).<br/>- `downstream`: Aquilo de que a entidade depende.<br/>- `both`: Ambas as direções. |
+| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
 | `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
 | `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
-| `minimumCertainty` | consulta | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 
 **Respostas**
 
@@ -538,7 +538,7 @@ Detalhes do projeto.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
 
@@ -572,7 +572,7 @@ Estado da indexação e execuções recentes.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 
@@ -666,7 +666,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `location` | [`EntityLocation`](#schema-entitylocation) | sim |  |
 | `signature` | cadeia de caracteres, anulável | não |  |
 | `description` | cadeia de caracteres, anulável | não |  |
-| `properties` | mapa de cadeias de caracteres para cadeias de caracteres, anulável | não |  |
+| `properties` | mapa de cadeias de caracteres para valores do tipo cadeia de caracteres, anulável | não |  |
 | `origin` | cadeia de caracteres | não |  |
 
 ### `EntityDetails` {#schema-entitydetails}
@@ -768,7 +768,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `depth` | inteiro (int32) | não |  |
 | `nodes` | array de [`GraphNode`](#schema-graphnode) | não |  |
 | `edges` | array de [`GraphEdge`](#schema-graphedge) | não |  |
-| `cycles` | array de arrays de cadeias de caracteres | não |  |
+| `cycles` | array de array de cadeias de caracteres | não |  |
 | `unresolvedEdges` | array de [`GraphEdge`](#schema-graphedge) | não |  |
 | `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | sim |  |
 | `includedCertainty` | cadeia de caracteres | não |  |
@@ -840,7 +840,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `affectedProjects` | array de cadeias de caracteres | não |  |
 | `groups` | array de [`ImpactGroup`](#schema-impactgroup) | não |  |
 | `unresolvedEdges` | array de [`GraphEdge`](#schema-graphedge) | não |  |
-| `cycles` | array de arrays de cadeias de caracteres | não |  |
+| `cycles` | array de array de cadeias de caracteres | não |  |
 | `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | sim |  |
 | `includedCertainty` | cadeia de caracteres | não |  |
 | `mermaid` | cadeia de caracteres, anulável | não |  |
@@ -986,9 +986,9 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `relations` | inteiro (int64) | não |  |
 | `unresolvedRelations` | inteiro (int64) | não |  |
 | `embeddedChunks` | inteiro (int64) | não |  |
-| `documentsByKind` | mapa de cadeias de caracteres para inteiros (int64) | não |  |
-| `entitiesByKind` | mapa de cadeias de caracteres para inteiros (int64) | não |  |
-| `relationsByCertainty` | mapa de cadeias de caracteres para inteiros (int64) | não |  |
+| `documentsByKind` | mapa de cadeias de caracteres para valores do tipo inteiro (int64) | não |  |
+| `entitiesByKind` | mapa de cadeias de caracteres para valores do tipo inteiro (int64) | não |  |
+| `relationsByCertainty` | mapa de cadeias de caracteres para valores do tipo inteiro (int64) | não |  |
 | `lastIndexedAt` | cadeia de caracteres (date-time), anulável | não |  |
 | `lastRunStatus` | cadeia de caracteres, anulável | não |  |
 | `embeddingModel` | cadeia de caracteres, anulável | não |  |
