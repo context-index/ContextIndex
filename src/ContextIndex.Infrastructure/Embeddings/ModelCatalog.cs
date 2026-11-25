@@ -57,6 +57,21 @@ public sealed record CatalogModel(
     public double? HybridRecallAt10 { get; init; }
     /// <summary>Measured MRR@10 of hybrid search on the evaluation set.</summary>
     public double? HybridMrrAt10 { get; init; }
+    /// <summary>
+    /// The same model in a precision made for GPUs (another catalog id and vector space: switching re-embeds), e.g. the fp16 variant of
+    /// multilingual-e5-small and the fp32 variant of EmbeddingGemma; null when there is none or this is that variant.
+    /// </summary>
+    public string? GpuVariantId { get; init; }
+    /// <summary>The variant of the same model made for CPUs, for a GPU variant; null otherwise.</summary>
+    public string? CpuVariantId { get; init; }
+    /// <summary>
+    /// Measured passage throughput (chunks per second) on the reference GPU (RTX 5080 Laptop, DirectML, the automatic session count), inference
+    /// only; null when not measured.
+    /// </summary>
+    public double? ReferenceGpuChunksPerSecond { get; init; }
+
+    /// <summary>The precision of the weights (<see cref="EmbeddingPrecisions"/>), from <see cref="Variant"/>.</summary>
+    public string Precision => EmbeddingPrecisions.Normalize(Variant);
 }
 
 /// <summary>
@@ -71,6 +86,8 @@ public static class ModelCatalog
     public const string DefaultModelId = "multilingual-e5-small";
     public const string DefaultProfileId = "default";
     public const string EmbeddingGemmaId = "embeddinggemma-300m";
+    /// <summary>EmbeddingGemma in full precision, the GPU variant of <see cref="EmbeddingGemmaId"/>.</summary>
+    public const string EmbeddingGemmaFp32Id = "embeddinggemma-300m-fp32";
     public const string Qwen3EmbeddingId = "qwen3-embedding-0.6b";
     public const string BgeM3Id = "bge-m3";
     public const string ArcticEmbedId = "snowflake-arctic-embed-l-v2.0";
@@ -100,6 +117,7 @@ public static class ModelCatalog
             Variant = "int8 (onnx/model_quantized.onnx)",
             Pooling = EmbeddingPooling.Mean,
             Recommendation = ModelRecommendation.Fast,
+            GpuVariantId = Fp16ModelId,
             ReferenceChunksPerSecond = 65.9,
             HybridRecallAt10 = 0.9550,
             HybridMrrAt10 = 0.6874,
@@ -128,6 +146,9 @@ public static class ModelCatalog
         {
             Variant = "fp16 (onnx/model_fp16.onnx)",
             Pooling = EmbeddingPooling.Mean,
+            CpuVariantId = DefaultModelId,
+            // RTX 5080 Laptop GPU, 2 sessions, inference only (4 sessions: 591).
+            ReferenceGpuChunksPerSecond = 516,
             Languages = "about 100 languages",
             LicenseUrl = "https://huggingface.co/intfloat/multilingual-e5-small",
         },
@@ -156,9 +177,43 @@ public static class ModelCatalog
             Pooling = EmbeddingPooling.SentenceEmbedding,
             // Highest measured MRR@10 (semantic 0.7945, hybrid 0.7609; also for source code) and the fastest of the larger models.
             Recommendation = ModelRecommendation.BestQuality,
+            GpuVariantId = EmbeddingGemmaFp32Id,
             ReferenceChunksPerSecond = 17.1,
             HybridRecallAt10 = 0.9820,
             HybridMrrAt10 = 0.7609,
+            Languages = "over 100 languages",
+            LicenseUrl = "https://ai.google.dev/gemma/terms",
+            RequiresLicenseAcceptance = true,
+            MatryoshkaDimensions = [512, 256, 128],
+        },
+        // EmbeddingGemma in full precision for GPUs. The 4-bit export's quantized operators produce other vectors on DirectML than on the CPU
+        // (minimum cosine 0.963) and run partly on the CPU; the fp32 export gives the same vectors on both (minimum cosine 1.000000) and,
+        // with the Gelu activation adapted for DirectML (OnnxGraphAdapter), runs entirely on the GPU. fp16 is not offered: the model's
+        // activations do not support it (model card). Own model key: switching from the 4-bit model re-embeds.
+        new CatalogModel(
+            Id: EmbeddingGemmaFp32Id,
+            DisplayName: "EmbeddingGemma 300M (fp32, 768 dimensions, GPU)",
+            Description: "EmbeddingGemma in full precision for GPU inference (DirectML on Windows): the same vectors on the GPU and the CPU. About 1.2 GB.",
+            Repository: "https://huggingface.co/onnx-community/embeddinggemma-300m-ONNX",
+            Revision: "5090578d9565bb06545b4552f76e6bc2c93e4a66",
+            Dimensions: 768,
+            MaxTokens: 2048,
+            QueryPrefix: "task: search result | query: ",
+            PassagePrefix: "title: none | text: ",
+            License: "Gemma Terms of Use",
+            Files:
+            [
+                new ModelFile("onnx/model.onnx", ModelFileName, "ea91fd315a7c152d427d231746f0f811a1ac93beaba656abfdf2b24e091265e4", 479_932),
+                new ModelFile("onnx/model.onnx_data", "model.onnx_data", "ef835ae565d8695236652475903078e8ed794c7c35faf1164d78ec3238e8a88d", 1_234_521_088),
+                new ModelFile("tokenizer.json", TokenizerFileName, "4dda02faaf32bc91031dc8c88457ac272b00c1016cc679757d1c441b248b9c47", 20_323_312),
+            ],
+            PreferGpu: true)
+        {
+            Variant = "fp32 (onnx/model.onnx + external data)",
+            Pooling = EmbeddingPooling.SentenceEmbedding,
+            CpuVariantId = EmbeddingGemmaId,
+            // RTX 5080 Laptop GPU, inference only, dotnet/runtime chunk lengths: 26.9 / 49.8 / 64.1 chunks/s with 1 / 2 / 4 sessions.
+            ReferenceGpuChunksPerSecond = 49.8,
             Languages = "over 100 languages",
             LicenseUrl = "https://ai.google.dev/gemma/terms",
             RequiresLicenseAcceptance = true,

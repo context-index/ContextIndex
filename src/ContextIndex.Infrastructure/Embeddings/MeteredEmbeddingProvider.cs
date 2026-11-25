@@ -11,7 +11,7 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// count of the usage statistics (<see cref="EmbeddingTokenCount"/>: the inner provider's own count, else the estimate).
 /// </summary>
 internal sealed class MeteredEmbeddingProvider(IEmbeddingProvider inner, string? profileId = null, EmbeddingActivity? activity = null)
-    : ITokenCountingEmbeddingProvider, IDisposable
+    : ITokenCountingEmbeddingProvider, IEmbeddingCapacity, IDisposable
 {
     public IEmbeddingProvider Inner => inner;
 
@@ -20,6 +20,9 @@ internal sealed class MeteredEmbeddingProvider(IEmbeddingProvider inner, string?
     public string ModelKey => inner.ModelKey;
     public int Dimensions => inner.Dimensions;
     public int PreferredBatchSize => inner.PreferredBatchSize;
+    public int MaxConcurrentCalls => (inner as IEmbeddingCapacity)?.MaxConcurrentCalls ?? 1;
+    public bool OnGpu => (inner as IEmbeddingCapacity)?.OnGpu ?? false;
+    public int BatchTokens => (inner as IEmbeddingCapacity)?.BatchTokens ?? 0;
 
     public Task<EmbeddingAvailability> CheckAvailabilityAsync(CancellationToken cancellationToken) => inner.CheckAvailabilityAsync(cancellationToken);
 

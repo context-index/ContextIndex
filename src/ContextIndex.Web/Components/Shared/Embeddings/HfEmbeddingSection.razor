@@ -400,7 +400,7 @@
             // Where the file can run here, by the rules of the embedding hardware (GPU memory per GPU, precision made for the GPU or the CPU).
             hardwareCheck = result is null ? null : await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingHardwareService>().GetCompatibilityAsync(scope,
                 HfEmbeddingModels.ModelId(details.Id, result.Path, details.Commit, result.Precision),
-                new EmbeddingModelTraits(result.Device == "gpu", result.DownloadBytes), ct));
+                new EmbeddingModelTraits(result.Device == "gpu", result.DownloadBytes, EmbeddingPrecisions.Normalize(result.Precision)), ct));
         });
         checking = false;
     }

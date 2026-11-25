@@ -1,6 +1,8 @@
 using ContextIndex.Core.Indexing;
 using System.Diagnostics;
+using System.Globalization;
 using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Modules.Chat.Runtime;
 using Microsoft.Extensions.Logging;
@@ -24,16 +26,23 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// padded batches the batch-mates influenced every vector) and reproducible across runs.
 /// </para>
 /// <para>
-/// GPU (DirectML on Windows: the release archives and every Windows build unless made with <c>-p:ContextIndexDirectML=false</c>; CoreML on macOS with Apple
-/// Silicon, not verified on real hardware yet): texts are sorted by length and run in padded
-/// batches of similar length on two sessions, so that the CPU prepares the next batch while the GPU computes. Where a model
-/// runs comes from <see cref="IEmbeddingDevicePlanner"/>: the administrators' choice (automatic, the CPU or one GPU, by
-/// default or per profile) within the limits of <c>ContextIndex:Embeddings</c>; automatically only catalog models marked for
-/// the GPU (the fp16 model) use it. When DirectML is not part of the build, no GPU is usable or the first inference fails,
-/// the provider falls back to the CPU and reports why in <see cref="Execution"/>. When the planned placement changes, the
-/// next call loads the model on the new hardware; calls that still run finish on the old sessions, which are disposed after
-/// them. The fp16 model produces the same vectors on the GPU and on the CPU (measured minimum cosine 0.99999), so the model
-/// key does not depend on the hardware.
+/// GPU (DirectML on Windows: the release archives and every Windows build unless made with <c>-p:ContextIndexDirectML=false</c>; CoreML on macOS
+/// with Apple Silicon, not verified on real hardware yet): texts are sorted by length and run in padded batches of similar length on a pool of
+/// sessions (<see cref="EmbeddingSessionPool"/>: 1-4 per GPU, <see cref="EmbeddingSessionPolicy"/>; several GPUs with an <c>embedding-placement</c>
+/// plugin's replicas), so that the CPU prepares the next batch while the GPU computes. A device whose padded batches change a text's vector (int8
+/// exports quantize activations per tensor; detected with the probe texts) gets one text per call. DirectML sessions load a graph adapted for
+/// DirectML where needed (<see cref="OnnxGraphAdapter"/>). Where a model runs comes from <see cref="IEmbeddingDevicePlanner"/>: the administrators'
+/// choice (automatic, the CPU or one GPU, by default or per profile) within the limits of <c>ContextIndex:Embeddings</c>. When DirectML is not part
+/// of the build, no GPU is usable or the first inference fails, the provider falls back to the CPU and reports why in <see cref="Execution"/>.
+/// When the planned placement changes, the next call loads the model on the new hardware; calls that still run finish on the old sessions,
+/// which are disposed after them.
+/// </para>
+/// <para>
+/// Vector spaces: whenever the model loads, the vector-space guard (<see cref="EmbeddingVectorGuard"/>, from the planner) compares the device's
+/// vectors of fixed probe texts with those of the device that made the profile's vectors. Devices with the same vectors (fp32 and fp16 models:
+/// minimum cosine 0.99999 and better) embed seamlessly; for the others (4-bit and int8 models: 0.963 and 0.993) automatic keeps the original
+/// device and a fallback follows the administrators' policy (<see cref="EmbeddingFallbackPolicies"/>): pause, continue and mark, or switch the
+/// vector space. Passages refused by a pause throw <see cref="EmbeddingPausedException"/>; queries always run.
 /// </para>
 /// <para>
 /// Model-specific behaviour comes from the catalog entry of the profile's model: the tokenizer type is read from
@@ -45,7 +54,7 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// by ONNX Runtime.
 /// </para>
 /// </remarks>
-public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IResidentEmbeddingModel, IDisposable
+public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IResidentEmbeddingModel, IEmbeddingCapacity, IDisposable
 {
     /// <summary>Padded tokens per GPU batch (texts × padded length).</summary>
     private const int GpuBatchTokens = 8192;
@@ -56,8 +65,8 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
     private const int IntegratedGpuBatchTokens = 2048;
     /// <summary>GPU batches are padded to a multiple of this length (fewer distinct shapes).</summary>
     private const int GpuLengthBucket = 16;
-    /// <summary>Concurrent GPU sessions: one computes while the CPU prepares and pools the other.</summary>
-    private const int GpuSessions = 2;
+    /// <summary>Probe texts are cut to this many tokens (the same for every profile of a model, so probes compare).</summary>
+    private const int ProbeTokens = 512;
     /// <summary>Passage calls with fewer texts are not measured (too short to tell the throughput).</summary>
     internal const int MinMeasuredInputs = 8;
 
@@ -75,6 +84,7 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
     /// <summary>The GPU placement that failed during inference (device lost): the CPU is used for it until the planned placement changes.</summary>
     private string? lostPlacement;
     private string? lostDetail;
+    private DateTimeOffset? lostAt;
     private readonly CatalogModel? catalogModel;
     private IEmbeddingTokenizer? tokenizer;
     private string[]? inputNames;
@@ -128,6 +138,8 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
     public string ModelKey => profile.ModelKey;
     /// <summary>The profile's model id.</summary>
     public string Model => profile.Model;
+    /// <summary>The profile the provider was made for.</summary>
+    public EmbeddingProfile Profile => profile;
     public int Dimensions { get; private set; }
     public string ModelDirectory => modelDirectory;
 
@@ -138,7 +150,19 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
     public EmbeddingExecution Execution => Volatile.Read(ref execution);
 
     /// <summary>True when inference runs on the GPU.</summary>
-    public bool UsesGpu => Volatile.Read(ref current)?.Gpu is not null;
+    public bool UsesGpu => Volatile.Read(ref current)?.Pool is not null;
+
+    /// <inheritdoc />
+    public int MaxConcurrentCalls => Volatile.Read(ref current)?.Pool?.Count ?? 1;
+
+    /// <inheritdoc />
+    public bool OnGpu => UsesGpu;
+
+    /// <inheritdoc />
+    public int BatchTokens => Volatile.Read(ref current)?.Pool?.BatchTokens ?? 0;
+
+    /// <summary>The vector-space state of the loaded sessions (null when not loaded or without a guard).</summary>
+    public EmbeddingGuardState? GuardState => Volatile.Read(ref current)?.Guard;
 
     /// <summary>Enough texts per call to keep all workers (or the GPU) busy until the end of the call.</summary>
     public int PreferredBatchSize => Math.Clamp(parallelism * 16, 16, 256);
@@ -182,12 +206,9 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         var sessions = Acquire(placement);
         try
         {
-            var started = Stopwatch.GetTimestamp();
-            var result = EmbedAll(sessions, inputs, purpose, cancellationToken);
-            Measured(placement, sessions, purpose, inputs.Count, result.Tokens, started);
-            return result;
+            return Run(placement, sessions, inputs, purpose, cancellationToken);
         }
-        catch (OnnxRuntimeException ex) when (sessions.Gpu is not null && !cancellationToken.IsCancellationRequested)
+        catch (OnnxRuntimeException ex) when (sessions.Pool is not null && !cancellationToken.IsCancellationRequested)
         {
             // The GPU failed during inference (driver reset, device removed, out of video memory): this call and the following ones use the CPU.
             GpuLost(sessions, ex.Message);
@@ -199,16 +220,35 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         var cpu = Acquire(placement);
         try
         {
-            var started = Stopwatch.GetTimestamp();
-            var result = EmbedAll(cpu, inputs, purpose, cancellationToken);
-            Measured(placement, cpu, purpose, inputs.Count, result.Tokens, started);
-            return result;
+            return Run(placement, cpu, inputs, purpose, cancellationToken);
         }
         finally
         {
             Release(cpu);
         }
     }
+
+    /// <summary>
+    /// One call on loaded sessions: passages are refused while the guard pauses them, and remembered for re-embedding when they are embedded on
+    /// a fallback device under <see cref="EmbeddingFallbackPolicies.ContinueAndMark"/>.
+    /// </summary>
+    private (float[][] Vectors, long Tokens) Run(EmbeddingDevicePlan placement, LoadedSessions sessions, IReadOnlyList<string> inputs, EmbeddingPurpose purpose,
+        CancellationToken cancellationToken)
+    {
+        if (purpose == EmbeddingPurpose.Passage && sessions.Guard is { Paused: true } paused) throw new EmbeddingPausedException(PausedMessage(paused));
+        var started = Stopwatch.GetTimestamp();
+        var result = EmbedAll(sessions, inputs, purpose, cancellationToken);
+        Measured(placement, sessions, purpose, inputs.Count, result.Tokens, started);
+        if (purpose == EmbeddingPurpose.Passage && sessions.Guard is { Action: EmbeddingGuardAction.ProceedAndMark })
+            planner.Marks?.Add(profile.ModelKey, inputs.Select(EmbeddingText.Hash));
+        return result;
+    }
+
+    private string PausedMessage(EmbeddingGuardState state) => state.Action == EmbeddingGuardAction.SwitchSpace
+        ? $"Embedding paused: the vector space of '{profile.Model}' is being switched to {EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName)}; the chunks are embedded again there."
+        : $"Embedding paused: {EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName)} would produce other vectors than " +
+          $"{EmbeddingVectorSpaceService.Describe(state.ReferenceDevice, state.ReferenceDeviceName)}, which made this vector space (minimum cosine " +
+          $"{state.MinCosine?.ToString("0.0000", CultureInfo.InvariantCulture) ?? "not measured"}); embedding resumes when that device is back.";
 
     /// <summary>
     /// Reports the throughput of a passage call of at least <see cref="MinMeasuredInputs"/> texts (indexing) to the planner: one timestamp per
@@ -218,7 +258,7 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
     {
         if (purpose != EmbeddingPurpose.Passage || count < MinMeasuredInputs) return;
         var seconds = Stopwatch.GetElapsedTime(started).TotalSeconds;
-        var gpu = sessions.Gpu is not null ? placement.Gpu : null;
+        var gpu = sessions.Pool?.Replicas[0].Gpu;
         var threads = gpu is null ? Math.Min(parallelism, IndexingCpuBudget.MaxThreads) : 0;
         try
         {
@@ -236,6 +276,7 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         {
             lostPlacement = sessions.Placement;
             lostDetail = detail;
+            lostAt = clock.GetUtcNow();
             if (ReferenceEquals(current, sessions))
             {
                 Retire(sessions);
@@ -266,12 +307,58 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         return next;
     }
 
+    /// <summary>
+    /// Moves a model whose passages are paused, or marked on a fallback device, back to the device of its vector space when that device is
+    /// usable again: the planned placement is loaded on trial (a lost GPU after a minute, the chat models' memory admitted, a missing GPU
+    /// detected again); when its passages may proceed, the current sessions are replaced. Returns true when it moved.
+    /// </summary>
+    public async Task<bool> TryResumeAsync(CancellationToken cancellationToken)
+    {
+        if (GuardState is not { Action: EmbeddingGuardAction.Pause or EmbeddingGuardAction.ProceedAndMark }) return false;
+        var placement = await planner.PlanAsync(profile, cancellationToken);
+        lock (loadLock)
+        {
+            if (disposed || current is not { } sessions || sessions.Guard is not { Action: EmbeddingGuardAction.Pause or EmbeddingGuardAction.ProceedAndMark }) return false;
+            if (sessions.Users > 0) return false;
+            // A GPU lost during inference is tried again after a minute.
+            if (lostPlacement is not null && lostAt is { } at && clock.GetUtcNow() - at < TimeSpan.FromMinutes(1)) return false;
+            var previousLost = (lostPlacement, lostDetail, lostAt);
+            lostPlacement = lostDetail = null;
+            LoadedSessions trial;
+            try
+            {
+                trial = Load(placement);
+            }
+            catch (InvalidOperationException)
+            {
+                (lostPlacement, lostDetail, lostAt) = previousLost;
+                return false;
+            }
+            if (trial.Guard is not { Action: EmbeddingGuardAction.Proceed })
+            {
+                trial.DisposeSessions();
+                (lostPlacement, lostDetail, lostAt) = previousLost;
+                // The state of the sessions in use stays as it was.
+                Volatile.Write(ref execution, sessions.Execution);
+                return false;
+            }
+            Retire(sessions);
+            Volatile.Write(ref current, trial);
+            Volatile.Write(ref loaded, true);
+            loadedAt = clock.GetUtcNow();
+            loadedPlan = placement;
+            Volatile.Write(ref plan, placement);
+            Interlocked.Exchange(ref planVersion, planner.Version);
+            return true;
+        }
+    }
+
     private (float[][] Vectors, long Tokens) EmbedAll(LoadedSessions sessions, IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
     {
         var prefix = (purpose == EmbeddingPurpose.Query ? profile.QueryPrefix : profile.PassagePrefix) ?? "";
         var maxTokens = Math.Clamp(profile.MaxInputTokens, 16, catalogModel?.MaxTokens ?? 8192);
         var results = new float[inputs.Count][];
-        if (sessions.Gpu is { } gpu) return EmbedOnGpu(gpu, sessions.GpuBatchTokens, inputs, prefix, maxTokens, cancellationToken);
+        if (sessions.Pool is { } pool) return EmbedOnGpu(pool, inputs, prefix, maxTokens, cancellationToken);
         var session = sessions.Cpu!;
         long tokens = 0;
         if (inputs.Count == 1 || parallelism == 1)
@@ -338,24 +425,42 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         return (results, tokens);
     }
 
-    /// <summary>Length-sorted, padded batches; each GPU session is used by one thread at a time.</summary>
-    private (float[][] Vectors, long Tokens) EmbedOnGpu(InferenceSession[] sessions, int batchTokens, IReadOnlyList<string> inputs, string prefix, int maxTokens, CancellationToken cancellationToken)
+    /// <summary>
+    /// Length-sorted, padded batches over the session pool: each worker leases a free session per batch (concurrent calls share the pool, and a
+    /// session never runs two batches at once). A batch-dependent device embeds its batches one text per call.
+    /// </summary>
+    private (float[][] Vectors, long Tokens) EmbedOnGpu(EmbeddingSessionPool pool, IReadOnlyList<string> inputs, string prefix, int maxTokens, CancellationToken cancellationToken)
     {
         var encoded = new int[inputs.Count][];
         RunParallel(() => Parallel.For(0, inputs.Count, new ParallelOptions { MaxDegreeOfParallelism = parallelism },
             i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens)));
         var lengths = encoded.Select(e => e.Length).ToArray();
-        var batches = GpuBatches(lengths, batchTokens);
+        var batches = GpuBatches(lengths, pool.BatchTokens);
         var results = new float[inputs.Count][];
         var next = -1;
-        RunParallel(() => Parallel.For(0, Math.Min(sessions.Length, batches.Count), new ParallelOptions { MaxDegreeOfParallelism = sessions.Length }, worker =>
+        RunParallel(() => Parallel.For(0, Math.Min(pool.Count, batches.Count), new ParallelOptions { MaxDegreeOfParallelism = pool.Count }, _ =>
         {
             int position;
             while (!cancellationToken.IsCancellationRequested && (position = Interlocked.Increment(ref next)) < batches.Count)
             {
                 var batch = batches[position];
-                var vectors = Embed(sessions[worker], batch.Select(i => encoded[i]).ToArray());
-                for (var k = 0; k < batch.Length; k++) results[batch[k]] = vectors[k];
+                var lease = pool.Rent(cancellationToken);
+                try
+                {
+                    if (lease.Replica.BatchIndependent)
+                    {
+                        var vectors = Embed(lease.Session, batch.Select(i => encoded[i]).ToArray());
+                        for (var k = 0; k < batch.Length; k++) results[batch[k]] = vectors[k];
+                    }
+                    else
+                    {
+                        foreach (var index in batch) results[index] = Embed(lease.Session, [encoded[index]])[0];
+                    }
+                }
+                finally
+                {
+                    pool.Return(lease);
+                }
             }
         }));
         cancellationToken.ThrowIfCancellationRequested();
@@ -431,12 +536,15 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         }
     }
 
-    /// <summary>Whether the GPU is tried for this model: never for <c>Cpu</c>, always for <c>DirectML</c>, and for <c>Auto</c> only for catalog models marked for the GPU.</summary>
+    /// <summary>
+    /// Whether the GPU is tried for this model: never for <c>Cpu</c>, always for <c>DirectML</c>, and for <c>Auto</c> for every catalog model
+    /// that runs well on a GPU (<see cref="EmbeddingModelTraits.AutomaticGpu"/>: all but int8 models).
+    /// </summary>
     internal static bool ShouldTryGpu(EmbeddingAcceleration acceleration, string model) => acceleration switch
     {
         EmbeddingAcceleration.Cpu => false,
         EmbeddingAcceleration.DirectML => true,
-        _ => ModelCatalog.Find(model)?.PreferGpu == true,
+        _ => EmbeddingHardwareResolver.TraitsOf(model)?.AutomaticGpu == true,
     };
 
     /// <summary>
@@ -532,6 +640,10 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         if (sessions.Users == 0) sessions.DisposeSessions();
     }
 
+    /// <summary>
+    /// Loads the model for <paramref name="placement"/>: the GPU sessions (admitted next to the chat models), else the CPU session; then the
+    /// vector-space guard decides about passages on that device (and automatic moves to the device of the vector space).
+    /// </summary>
     private LoadedSessions Load(EmbeddingDevicePlan placement)
     {
         try
@@ -539,7 +651,7 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
             tokenizer = EmbeddingTokenizer.Load(Path.Combine(modelDirectory, ModelCatalog.TokenizerFileName));
             var modelPath = Path.Combine(modelDirectory, ModelCatalog.ModelFileName);
             var sessions = new LoadedSessions(EffectivePlacement(placement));
-            EmbeddingExecution result;
+            var planned = placement;
             string? failure = null;
             var lost = placement.Gpu is not null && sessions.Placement != placement.PlacementKey;
             // The GPU is shared with the chat models: when the ones loaded there need its memory, this model loads on the CPU (decided per load;
@@ -555,43 +667,46 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
                 }
                 placement = admitted;
             }
-            var gpu = placement.Gpu is { } target && !lost ? TryLoadGpu(modelPath, target, out failure) : null;
-            if (gpu is not null)
+            var pool = placement.Gpu is not null && !lost ? TryLoadPool(modelPath, placement, out failure) : null;
+            if (pool is null) LoadCpu(sessions, modelPath);
+            else sessions.Pool = pool;
+            var reason = Fallback(placement, lost, failure, pool is not null);
+            var fallback = planned.Gpu is not null && pool is null;
+
+            if (planner.Guard is { } guard)
             {
-                sessions.Gpu = gpu;
-                sessions.GpuBatchTokens = placement.Gpu!.Kind == GpuDeviceKind.Integrated ? IntegratedGpuBatchTokens : GpuBatchTokens;
-                var device = placement.Gpu!;
-                result = new EmbeddingExecution
+                var device = pool is not null ? EmbeddingDevices.Of(pool.Replicas[0].Gpu) : EmbeddingDevices.Cpu;
+                var name = pool?.Replicas[0].Gpu.Name;
+                var verdict = guard.Check(new EmbeddingGuardRequest(profile, planned, device, name, fallback, planner.AvailableDevices()),
+                    probeDevice => MeasureProbe(sessions, modelPath, probeDevice));
+                if (verdict.Action == EmbeddingGuardAction.UseReference && SwitchToReference(sessions, modelPath, verdict) is { } moved)
                 {
-                    Loaded = true, OnGpu = true, AdapterIndex = device.AdapterIndex, DeviceName = device.Name, Threads = parallelism, Reason = placement.Reason,
-                    Backend = device.Backend,
-                    Status = (device.Backend == EmbeddingGpuBackend.CoreML ? $"CoreML ({device.Name})" : $"DirectML (GPU {device.AdapterIndex}: {device.Name})")
-                             + (placement.Reason is { } why ? "; " + EmbeddingHardwareReasons.Describe(why) : ""),
-                };
-            }
-            else
-            {
-                var cpu = CreateCpuSession(modelPath);
-                ReadMetadata(cpu);
-                sessions.Cpu = cpu;
-                var reason = lost ? EmbeddingHardwareReasons.DeviceLost
-                    : placement.Reason == EmbeddingHardwareReasons.GpuChatMemory ? EmbeddingHardwareReasons.GpuChatMemory
-                    : failure is not null ? EmbeddingHardwareReasons.LoadFailed : placement.Reason;
-                if (lost) failure = lostDetail;
-                var status = $"CPU ({parallelism} threads)";
-                // A GPU was wanted but cannot be used: the status says why (a chosen or automatic CPU is not a fallback).
-                if (reason is EmbeddingHardwareReasons.LoadFailed or EmbeddingHardwareReasons.DeviceLost or EmbeddingHardwareReasons.UnsupportedOs
-                    or EmbeddingHardwareReasons.NoDirectMl or EmbeddingHardwareReasons.NoDevice or EmbeddingHardwareReasons.DirectMlOutdated
-                    or EmbeddingHardwareReasons.NoCoreMl or EmbeddingHardwareReasons.IntegratedFp16 or EmbeddingHardwareReasons.GpuChatMemory)
-                {
-                    var why = failure ?? EmbeddingHardwareReasons.Describe(reason);
-                    status += $"; GPU unavailable: {why}";
-                    var requested = options.Acceleration == EmbeddingAcceleration.DirectML || EmbeddingDeviceChoices.DeviceIdOf(placement.Choice) is not null;
-                    logger.Log(requested ? LogLevel.Warning : LogLevel.Information,
-                        "Embedding model {Model}: the GPU is unavailable ({Reason}); using the CPU.", profile.Model, why);
+                    device = moved.Device;
+                    name = moved.Name;
+                    reason = EmbeddingHardwareReasons.VectorSpace;
+                    verdict = verdict with { Action = EmbeddingGuardAction.Proceed };
                 }
-                result = new EmbeddingExecution { Loaded = true, Threads = parallelism, Reason = reason, Detail = failure, Status = status };
+                else if (verdict.Action == EmbeddingGuardAction.UseReference)
+                {
+                    // The reference device could not be loaded after all: a fallback the policy decides.
+                    verdict = guard.Check(new EmbeddingGuardRequest(profile, planned, device, name, true, planner.AvailableDevices()), probeDevice => MeasureProbe(sessions, modelPath, probeDevice));
+                }
+                if (sessions.Pool is { } loadedPool) DropInconsistentReplicas(guard, loadedPool, verdict, sessions, modelPath);
+                if (sessions.Pool is { } measuredPool) RefreshBatchIndependence(guard, measuredPool, sessions);
+                sessions.Guard = new EmbeddingGuardState
+                {
+                    Action = verdict.Action, Reason = verdict.Reason, Policy = verdict.Policy, Device = device, DeviceName = name,
+                    ReferenceDevice = verdict.ReferenceDevice, ReferenceDeviceName = verdict.ReferenceDeviceName, MinCosine = verdict.MinCosine, Since = clock.GetUtcNow(),
+                };
+                if (verdict.Action != EmbeddingGuardAction.Proceed || verdict.Reason != EmbeddingGuardReasons.SameDevice)
+                    logger.Log(verdict.Action == EmbeddingGuardAction.Proceed ? LogLevel.Information : LogLevel.Warning,
+                        "Embedding model {Model} ({Key}) on {Device}: vector space of {Reference}, {Reason}, min cosine {Cosine}: {Action}.", profile.Model, profile.ModelKey,
+                        device, verdict.ReferenceDevice, verdict.Reason, verdict.MinCosine?.ToString("0.000000", CultureInfo.InvariantCulture) ?? "-", verdict.Action);
+                SafePlanner(() => planner.GuardDecided(profile, planned, verdict, sessions.Guard));
             }
+
+            var result = Describe(sessions, placement, reason, failure, lost);
+            sessions.Execution = result;
             Volatile.Write(ref execution, result);
             logger.LogInformation("Embedding model {Model} runs on {Execution}.", profile.Model, result.Status);
             planner.Loaded(profile, placement, result);
@@ -603,6 +718,199 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
             loadError = $"Loading model '{profile.Model}' failed: {ex.Message}";
             throw new InvalidOperationException(loadError, ex);
         }
+    }
+
+    private void LoadCpu(LoadedSessions sessions, string modelPath)
+    {
+        sessions.Pool?.Dispose();
+        sessions.Pool = null;
+        if (sessions.Cpu is not null) return;
+        var cpu = CreateCpuSession(modelPath);
+        ReadMetadata(cpu);
+        sessions.Cpu = cpu;
+    }
+
+    /// <summary>Why the model does not run on the planned GPU (null: it does, or the CPU was planned for a reason that is no fallback).</summary>
+    private string? Fallback(EmbeddingDevicePlan placement, bool lost, string? failure, bool onGpu) =>
+        onGpu ? placement.Reason
+        : lost ? EmbeddingHardwareReasons.DeviceLost
+        : placement.Reason == EmbeddingHardwareReasons.GpuChatMemory ? EmbeddingHardwareReasons.GpuChatMemory
+        : failure is not null ? EmbeddingHardwareReasons.LoadFailed : placement.Reason;
+
+    private EmbeddingExecution Describe(LoadedSessions sessions, EmbeddingDevicePlan placement, string? reason, string? failure, bool lost)
+    {
+        var guardNote = sessions.Guard switch
+        {
+            { Action: EmbeddingGuardAction.Pause } => "; passages paused (vectors differ from the vector space's device)",
+            { Action: EmbeddingGuardAction.SwitchSpace } => "; passages paused (switching the vector space)",
+            { Action: EmbeddingGuardAction.ProceedAndMark } => "; passages marked for re-embedding on the vector space's device",
+            _ => "",
+        };
+        if (sessions.Pool is { } pool)
+        {
+            var device = pool.Replicas[0].Gpu;
+            var count = pool.Count;
+            var extra = pool.Replicas.Count > 1 ? $" + {pool.Replicas.Count - 1} more GPU(s)" : "";
+            return new EmbeddingExecution
+            {
+                Loaded = true, OnGpu = true, AdapterIndex = device.AdapterIndex, DeviceName = device.Name, Threads = parallelism, Reason = reason,
+                Backend = device.Backend, Sessions = count, BatchIndependent = pool.Replicas.All(r => r.BatchIndependent),
+                Replicas = pool.Replicas.Skip(1).Select(r => r.Gpu.Name).ToList(),
+                Status = (device.Backend == EmbeddingGpuBackend.CoreML ? $"CoreML ({device.Name})" : $"DirectML (GPU {device.AdapterIndex}: {device.Name})")
+                         + $", {count} session{(count == 1 ? "" : "s")}{extra}"
+                         + (pool.Replicas.Any(r => !r.BatchIndependent) ? ", one text per batch" : "")
+                         + (reason is { } why ? "; " + EmbeddingHardwareReasons.Describe(why) : "") + guardNote,
+            };
+        }
+        if (lost) failure = lostDetail;
+        var status = $"CPU ({parallelism} threads)";
+        // A GPU was wanted but cannot be used: the status says why (a chosen or automatic CPU is not a fallback).
+        if (reason is EmbeddingHardwareReasons.LoadFailed or EmbeddingHardwareReasons.DeviceLost or EmbeddingHardwareReasons.UnsupportedOs
+            or EmbeddingHardwareReasons.NoDirectMl or EmbeddingHardwareReasons.NoDevice or EmbeddingHardwareReasons.DirectMlOutdated
+            or EmbeddingHardwareReasons.NoCoreMl or EmbeddingHardwareReasons.IntegratedFp16 or EmbeddingHardwareReasons.GpuChatMemory)
+        {
+            var why = failure ?? EmbeddingHardwareReasons.Describe(reason);
+            status += $"; GPU unavailable: {why}";
+            var requested = options.Acceleration == EmbeddingAcceleration.DirectML || EmbeddingDeviceChoices.DeviceIdOf(placement.Choice) is not null;
+            logger.Log(requested ? LogLevel.Warning : LogLevel.Information,
+                "Embedding model {Model}: the GPU is unavailable ({Reason}); using the CPU.", profile.Model, why);
+        }
+        else if (reason == EmbeddingHardwareReasons.VectorSpace) status += "; " + EmbeddingHardwareReasons.Describe(reason);
+        return new EmbeddingExecution { Loaded = true, Threads = parallelism, Reason = reason, Detail = failure, Status = status + guardNote };
+    }
+
+    /// <summary>Automatic: loads the model on the device that made the vector space (the CPU, or that GPU when it is usable). Null when it cannot.</summary>
+    private (string Device, string? Name)? SwitchToReference(LoadedSessions sessions, string modelPath, EmbeddingGuardVerdict verdict)
+    {
+        if (EmbeddingDevices.IsCpu(verdict.ReferenceDevice))
+        {
+            LoadCpu(sessions, modelPath);
+            return (EmbeddingDevices.Cpu, null);
+        }
+        if (planner.FindGpu(verdict.ReferenceDevice) is not { } gpu) return null;
+        var reference = new EmbeddingDevicePlan
+        {
+            Choice = EmbeddingDeviceChoices.Gpu(gpu), Gpu = gpu, Sessions = EmbeddingSessionPolicy.Sessions(gpu, catalogModel?.TotalBytes ?? 0, planner.SessionsPerGpu),
+            GpuMemoryBytes = EmbeddingHardwareResolver.GpuMemoryNeeded(catalogModel?.TotalBytes ?? 0),
+        };
+        if (AdmitGpu(reference).Gpu is null || TryLoadPool(modelPath, reference, out _) is not { } pool) return null;
+        sessions.Pool?.Dispose();
+        sessions.Cpu?.Dispose();
+        sessions.Cpu = null;
+        sessions.Pool = pool;
+        return (EmbeddingDevices.Of(gpu), gpu.Name);
+    }
+
+    /// <summary>Replicas (further GPUs of a plugin's plan) whose vectors differ from the vector space's get no work: their sessions are disposed.</summary>
+    private void DropInconsistentReplicas(EmbeddingVectorGuard guard, EmbeddingSessionPool pool, EmbeddingGuardVerdict verdict, LoadedSessions sessions, string modelPath)
+    {
+        if (pool.Replicas.Count < 2) return;
+        var threshold = planner.ConsistencyThreshold;
+        var keep = new List<EmbeddingGpuReplica> { pool.Replicas[0] };
+        foreach (var replica in pool.Replicas.Skip(1))
+        {
+            var device = EmbeddingDevices.Of(replica.Gpu);
+            if (guard.Probe(profile.Model, device) is null && MeasureReplica(replica) is { } measured) guard.Record(measured);
+            if (device == verdict.ReferenceDevice || guard.Compare(profile.Model, device, verdict.ReferenceDevice) is { } c && c.Min >= threshold) keep.Add(replica);
+            else
+            {
+                logger.LogWarning("Embedding model {Model}: the replica on {Gpu} produces other vectors than the vector space's device; it gets no work.", profile.Model, replica.Gpu.Name);
+                foreach (var session in replica.Sessions) session.Dispose();
+            }
+        }
+        if (keep.Count == pool.Replicas.Count) return;
+        sessions.Pool = new EmbeddingSessionPool(keep);
+    }
+
+    /// <summary>
+    /// The batch independence the probes measured (the pool was built before the first probe of a device): a device whose padded batches change a
+    /// text's vector gets one text per call from now on.
+    /// </summary>
+    private void RefreshBatchIndependence(EmbeddingVectorGuard guard, EmbeddingSessionPool pool, LoadedSessions sessions)
+    {
+        var replicas = pool.Replicas.Select(r => guard.Probe(profile.Model, EmbeddingDevices.Of(r.Gpu)) is { } probe && probe.BatchIndependent != r.BatchIndependent
+            ? r with { BatchIndependent = probe.BatchIndependent } : r).ToList();
+        if (replicas.SequenceEqual(pool.Replicas)) return;
+        foreach (var replica in replicas.Where(r => !r.BatchIndependent))
+            logger.LogInformation("Embedding model {Model}: padded batches change the vectors on {Gpu} (dynamic quantization); one text per call there.", profile.Model, replica.Gpu.Name);
+        sessions.Pool = new EmbeddingSessionPool(replicas);
+    }
+
+    /// <summary>
+    /// Embeds the probe texts on <paramref name="device"/>: the GPU at hand (one text per call, and once more as padded batches to see whether
+    /// its vectors depend on the batch), or the CPU (with a temporary session when the model is loaded on a GPU). Null for another device or a
+    /// failure (the guard then treats the device as not measured).
+    /// </summary>
+    private EmbeddingProbe? MeasureProbe(LoadedSessions sessions, string modelPath, string device)
+    {
+        try
+        {
+            if (EmbeddingDevices.IsCpu(device))
+            {
+                var temporary = sessions.Cpu is null;
+                var cpu = sessions.Cpu ?? CreateCpuSession(modelPath);
+                try
+                {
+                    var ids = ProbeIds();
+                    var vectors = new float[ids.Length][];
+                    RunParallel(() => Parallel.For(0, ids.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Min(parallelism, 8) },
+                        i => vectors[i] = Embed(cpu, [ids[i]], probe: true)[0]));
+                    return Probe(EmbeddingDevices.Cpu, null, vectors, null);
+                }
+                finally
+                {
+                    if (temporary) cpu.Dispose();
+                }
+            }
+            if (sessions.Pool?.Replicas.FirstOrDefault(r => EmbeddingDevices.Of(r.Gpu) == device) is { } replica) return MeasureReplica(replica);
+            return null;
+        }
+        catch (Exception ex) when (ex is OnnxRuntimeException or InvalidDataException or InvalidOperationException)
+        {
+            logger.LogWarning(ex, "Embedding model {Model}: the probe texts could not be embedded on {Device}", profile.Model, device);
+            return null;
+        }
+    }
+
+    private EmbeddingProbe? MeasureReplica(EmbeddingGpuReplica replica)
+    {
+        try
+        {
+            var session = replica.Sessions[0];
+            var ids = ProbeIds();
+            var single = ids.Select(i => Embed(session, [i], probe: true)[0]).ToArray();
+            var batched = new float[ids.Length][];
+            foreach (var batch in GpuBatches(ids.Select(i => i.Length).ToArray(), replica.BatchTokens))
+            {
+                var vectors = Embed(session, batch.Select(i => ids[i]).ToArray(), probe: true);
+                for (var k = 0; k < batch.Length; k++) batched[batch[k]] = vectors[k];
+            }
+            var batchMin = EmbeddingConsistency.Compare(single, batched)?.Min;
+            return Probe(EmbeddingDevices.Of(replica.Gpu), replica.Gpu.Name, single, batchMin);
+        }
+        catch (Exception ex) when (ex is OnnxRuntimeException or InvalidDataException or InvalidOperationException)
+        {
+            logger.LogWarning(ex, "Embedding model {Model}: the probe texts could not be embedded on {Gpu}", profile.Model, replica.Gpu.Name);
+            return null;
+        }
+    }
+
+    private int[][] ProbeIds()
+    {
+        var max = Math.Min(ProbeTokens, catalogModel?.MaxTokens ?? ProbeTokens);
+        return EmbeddingConsistency.ProbeTexts.Select(t => tokenizer!.Encode(t, max)).ToArray();
+    }
+
+    private EmbeddingProbe Probe(string device, string? name, float[][] vectors, double? batchMin) => new()
+    {
+        Model = profile.Model, Device = device, DeviceName = name, MeasuredAt = clock.GetUtcNow(), Dimensions = vectors.Length == 0 ? 0 : vectors[0].Length,
+        Vectors = EmbeddingProbe.Encode(vectors), BatchMinCosine = batchMin,
+    };
+
+    private void SafePlanner(Action call)
+    {
+        try { call(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogWarning(ex, "Reporting the vector-space decision of {Model} failed", profile.Model); }
     }
 
     /// <summary>
@@ -680,13 +988,48 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         throw new InvalidDataException($"Model returned {modelDimensions} dimensions, profile expects {expected}.");
     }
 
-    /// <summary>Creates the GPU sessions (DirectML or CoreML) and verifies them with one inference; null (with the reason) when that fails.</summary>
-    private InferenceSession[]? TryLoadGpu(string modelPath, EmbeddingGpu gpu, out string? reason)
+    /// <summary>
+    /// Creates the GPU sessions of the plan (its GPU and the replicas, each with its session count; DirectML loads the graph adapted for it) and
+    /// verifies each with one inference; null (with the reason) when the plan's GPU fails. A replica that fails is left out.
+    /// </summary>
+    private EmbeddingSessionPool? TryLoadPool(string modelPath, EmbeddingDevicePlan placement, out string? reason)
+    {
+        var devices = new List<(EmbeddingGpu Gpu, int Sessions)> { (placement.Gpu!, Math.Max(1, placement.Sessions)) };
+        devices.AddRange(placement.Replicas.Select(r => (r.Gpu, Math.Max(1, r.Sessions))));
+        var replicas = new List<EmbeddingGpuReplica>();
+        reason = null;
+        foreach (var (gpu, count) in devices)
+        {
+            var sessions = TryLoadGpu(modelPath, gpu, count, out var failure);
+            if (sessions is null)
+            {
+                if (replicas.Count == 0)
+                {
+                    reason = failure;
+                    return null;
+                }
+                logger.LogWarning("Embedding model {Model}: the replica on {Gpu} could not be loaded ({Reason}); it is left out.", profile.Model, gpu.Name, failure);
+                continue;
+            }
+            var batchTokens = gpu.Kind == GpuDeviceKind.Integrated ? IntegratedGpuBatchTokens : GpuBatchTokens;
+            // Batch independence comes from the probe of this model on this device (measured at the guard's check; until then: independent
+            // unless the precision quantizes activations dynamically).
+            var probe = planner.Guard?.Probe(profile.Model, EmbeddingDevices.Of(gpu));
+            var independent = probe?.BatchIndependent ?? catalogModel?.Precision != EmbeddingPrecisions.Int8;
+            replicas.Add(new EmbeddingGpuReplica(gpu, sessions, batchTokens, independent));
+        }
+        // The guard's probe may say otherwise for a device measured for the first time: RefreshBatchIndependence rebuilds the pool then.
+        return new EmbeddingSessionPool(replicas);
+    }
+
+    /// <summary>Creates <paramref name="count"/> sessions on one GPU and verifies them with one inference; null (with the reason) when that fails.</summary>
+    private InferenceSession[]? TryLoadGpu(string modelPath, EmbeddingGpu gpu, int count, out string? reason)
     {
         var created = new List<InferenceSession>();
         try
         {
-            for (var i = 0; i < GpuSessions; i++)
+            var path = gpu.Backend == EmbeddingGpuBackend.DirectML ? OnnxGraphAdapter.PathForDirectMl(modelPath) : modelPath;
+            for (var i = 0; i < count; i++)
             {
                 using var gpuOptions = new SessionOptions
                 {
@@ -697,8 +1040,8 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
                 };
                 reason = gpu.Backend == EmbeddingGpuBackend.CoreML ? TryAddCoreMl(gpuOptions) : TryAddDirectML(gpuOptions, gpu.AdapterIndex);
                 if (reason is not null) return null;
-                created.Add(new InferenceSession(modelPath, gpuOptions));
-                if (i == 0) ReadMetadata(created[0]);
+                created.Add(new InferenceSession(path, gpuOptions));
+                if (inputNames is null || i == 0) ReadMetadata(created[^1]);
                 Embed(created[^1], [tokenizer!.Encode("warm-up", 32)]);
             }
             reason = null;
@@ -720,9 +1063,9 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
 
     /// <summary>
     /// Runs the model on tokenized texts (one unpadded text, or a padded batch) and returns pooled, L2-normalized vectors in
-    /// input order.
+    /// input order. <paramref name="probe"/> keeps the model's full vector size (probes compare across profiles).
     /// </summary>
-    private float[][] Embed(InferenceSession target, int[][] batch)
+    private float[][] Embed(InferenceSession target, int[][] batch, bool probe = false)
     {
         var count = batch.Length;
         var length = count == 1 ? batch[0].Length : PaddedLength(batch.Max(b => b.Length));
@@ -771,10 +1114,15 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
             using var outputs = target.Run(runOptions, names, values, [outputName!]);
             var info = outputs[0].GetTensorTypeAndShape();
             var dims = (int)info.Shape[^1];
-            var targetDimensions = TargetDimensions(dims);
-            ReadOnlySpan<float> output = info.ElementDataType == TensorElementType.Float16
-                ? outputs[0].GetTensorDataAsSpan<Float16>().ToArray().Select(h => (float)h).ToArray()
-                : outputs[0].GetTensorDataAsSpan<float>();
+            var targetDimensions = probe ? dims : TargetDimensions(dims);
+            float[]? converted = null;
+            if (info.ElementDataType == TensorElementType.Float16)
+            {
+                var half = outputs[0].GetTensorDataAsSpan<Float16>();
+                converted = new float[half.Length];
+                for (var i = 0; i < half.Length; i++) converted[i] = (float)half[i];
+            }
+            ReadOnlySpan<float> output = converted is not null ? converted : outputs[0].GetTensorDataAsSpan<float>();
 
             // Pooling over the real tokens of each text (padding is masked), optional Matryoshka truncation, L2 normalization.
             var vectors = new float[count][];
@@ -879,8 +1227,12 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
     {
         public string Placement { get; } = placement;
         public InferenceSession? Cpu { get; set; }
-        public InferenceSession[]? Gpu { get; set; }
-        public int GpuBatchTokens { get; set; } = OnnxEmbeddingProvider.GpuBatchTokens;
+        /// <summary>The GPU sessions (null on the CPU).</summary>
+        public EmbeddingSessionPool? Pool { get; set; }
+        /// <summary>The vector-space guard's decision for these sessions (null without a guard).</summary>
+        public EmbeddingGuardState? Guard { get; set; }
+        /// <summary>Where these sessions run (restored when a resume attempt fails).</summary>
+        public EmbeddingExecution Execution { get; set; } = new();
         /// <summary>Calls running on these sessions (changed under the provider's load lock).</summary>
         public int Users { get; set; }
         public bool Retired { get; set; }
@@ -889,8 +1241,8 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         {
             Cpu?.Dispose();
             Cpu = null;
-            foreach (var session in Gpu ?? []) session.Dispose();
-            Gpu = null;
+            Pool?.Dispose();
+            Pool = null;
         }
     }
 }
