@@ -1,0 +1,131 @@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Plugins
+
+@* The Licenses section of Administration → Plugins: every installed license with its lifecycle state, days left and seat, and the
+   license settings (expiry warning period, how license e-mails are matched with accounts). *@
+<Section Flush="true" data-testid="plugin-licenses" data-ui-id="admin.plugins.licenses">
+    <TitleContent><span id="licenses">@L["PluginLicensesTitle"]</span> <Badge>@Licenses.Count</Badge></TitleContent>
+    <DescriptionContent>@L["PluginLicensesDescription"]</DescriptionContent>
+    <ChildContent>
+        @if (Licenses.Count == 0)
+        {
+            <p class="ci-small ci-text-2 ci-pad" data-testid="plugin-licenses-empty">@L["PluginLicensesEmpty"]</p>
+        }
+        else
+        {
+            <div data-ui-id="admin.plugins.licenses.table" data-testid="plugin-licenses-table">
+            <DataTable Items="Licenses" Caption="@L["PluginLicensesTitle"]" MinWidth="720px">
+                <HeaderContent>
+                    <th scope="col">@L["Plugin"]</th>
+                    <th scope="col">@L["PluginLicenseTitle"]</th>
+                    <th scope="col">@L["PluginLicenseValidUntil"]</th>
+                    <th scope="col">@L["PluginSeatsTitle"]</th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td>
+                        <span class="ci-cell-title ci-mono">@context.PluginId</span>
+                        <div class="ci-cell-sub ci-break">@context.License.Licensee</div>
+                    </td>
+                    <td>
+                        <StatusChip Kind="@PluginLicensePanel.KindOf(State(context.License))" Label="@StateLabel(State(context.License))" data-testid="plugin-licenses-state" />
+                        <div class="ci-cell-sub ci-mono ci-break">@context.License.LicenseId</div>
+                    </td>
+                    <td>
+                        @(context.License.ExpiresAt is { } until ? Ui.Date(until) : L["PluginLicensePerpetual"])
+                        @if (context.License.DaysLeft is { } days && context.License.ExpiresAt is not null)
+                        {
+                            <div class="ci-cell-sub">@(days >= 0 ? L["PluginLicenseDaysLeft", days] : L["PluginLicenseDaysAgo", -days])</div>
+                        }
+                    </td>
+                    <td>
+                        @if (context.License.Details?.Seats is { } seats)
+                        {
+                            <span>@L["PluginSeatsCount", seats.Count, L["PluginSeatKind_" + seats.Kind]]</span>
+                            <div class="ci-cell-sub">@(seats.ThisSeat is { } mine ? L["PluginSeatThis", mine.Seat, L["PluginSeatSource_" + mine.Source]] : L["PluginLicenseState_seat-not-activated"])</div>
+                        }
+                        else
+                        {
+                            <span class="ci-text-2">@L["PluginLicenseFormat1Binding"]</span>
+                        }
+                    </td>
+                </RowTemplate>
+            </DataTable>
+            </div>
+        }
+        <div class="ci-stack ci-pad" data-testid="plugin-license-settings" data-ui-id="admin.plugins.licenses.settings">
+            <h3 class="ci-h4">@L["PluginLicenseSettings"]</h3>
+            <div class="ci-grid-2">
+                <TextField @bind-Value="warningDays" Immediate="true" Label="@L["PluginLicenseWarningDays"]" HelperText="@L["PluginLicenseWarningDaysHint"]" Id="plugin-license-warning-days"
+                           Error="@ErrorFor("expiryWarningDays")" MaxLength="3" data-ui-id="admin.plugins.licenses.settings.warning-days" />
+                <Select TValue="string" @bind-Value="emailRule" Label="@L["PluginLicenseEmailRule"]" HelperText="@L["PluginLicenseEmailRuleHint"]" Id="plugin-license-email-rule"
+                        Error="@ErrorFor("emailRule")" data-ui-id="admin.plugins.licenses.settings.email-rule">
+                    @foreach (var rule in LicenseEmailRules.All)
+                    {
+                        <SelectOption Value="@rule">@L["PluginLicenseEmailRule_" + rule]</SelectOption>
+                    }
+                </Select>
+            </div>
+            @if (emailRule == LicenseEmailRules.SpecificUser)
+            {
+                <Select TValue="string" @bind-Value="userId" Label="@L["PluginLicenseEmailUser"]" Id="plugin-license-email-user" Error="@ErrorFor("userId")"
+                        data-ui-id="admin.plugins.licenses.settings.user">
+                    <SelectOption Value="@((string?)null)">–</SelectOption>
+                    @foreach (var account in settings?.Accounts ?? [])
+                    {
+                        <SelectOption Value="@account.UserId">@account.Name@(account.Email is { } mail ? $" <{mail}>" : "")</SelectOption>
+                    }
+                </Select>
+            }
+            <p class="ci-xs ci-text-2">@L["PluginLicenseAccountsHint"]</p>
+            <div class="ci-cluster">
+                <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Disabled="busy" data-testid="plugin-license-settings-save"
+                        data-ui-id="admin.plugins.licenses.settings.save">@L["Save"]</Button>
+            </div>
+        </div>
+    </ChildContent>
+</Section>
+
+@code {
+    [Parameter] public IReadOnlyList<PluginLicenseEntry> Licenses { get; set; } = [];
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private PluginLicenseSettings? settings;
+    private string? warningDays, emailRule = LicenseEmailRules.AnyAdministrator, userId;
+    private bool busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await TryAsync(async () => Apply(await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().GetSettingsAsync(scope, ct))));
+    }
+
+    private void Apply(PluginLicenseSettings value)
+    {
+        settings = value;
+        warningDays = value.Options.ExpiryWarningDays.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        emailRule = value.Options.EmailRule;
+        userId = value.Options.UserId;
+    }
+
+    private async Task SaveAsync()
+    {
+        FieldErrors.Clear();
+        if (!int.TryParse(warningDays, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var days))
+        {
+            FieldErrors["expiryWarningDays"] = [L["PluginLicenseWarningDaysHint"]];
+            return;
+        }
+        busy = true;
+        var options = new PluginLicenseOptions(days, emailRule ?? LicenseEmailRules.AnyAdministrator, userId);
+        if (await TryAsync(async () => Apply(await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().SetSettingsAsync(scope, options, ct))), L["PluginLicenseSettingsSaved"]))
+            await OnChanged.InvokeAsync();
+        busy = false;
+    }
+
+    private static string State(PluginLicenseInfo license) => license.Lifecycle ?? license.Status?.State ?? PluginLicenseLifecycle.Unchecked;
+
+    private string StateLabel(string state)
+    {
+        var text = L["PluginLicenseState_" + state];
+        return text.ResourceNotFound ? state : text.Value;
+    }
+}

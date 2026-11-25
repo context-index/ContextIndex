@@ -120,6 +120,44 @@ conservan, por lo que la reinstalación restaura un plugin con licencia.
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | Plugin copiado manualmente en la raíz del directorio. |
 | <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Varios plugins comparten una carpeta. |
 
+## Licencias y puestos {#licenses-and-seats}
+
+Las acciones de licencia de *Administración → Plugins* ([Licencias](../administration/plugins.mdx#licenses)), con las mismas comprobaciones y
+el mismo registro de auditoría (el actor es `cli:<usuario del sistema operativo>`). Se ejecutan localmente sobre el directorio de datos o, con
+`--server`, contra un servidor en ejecución ([referencia de la CLI](./reference.mdx#plugins)). Los puestos se activan en línea: el equipo que
+activa necesita una conexión a Internet (en modo remoto, el servidor).
+
+```text
+contextindex plugins licenses
+contextindex plugins license <plugin-id> [--json]
+contextindex plugins license-set <plugin-id> <license.cilic>
+contextindex plugins license-remove <plugin-id>
+contextindex plugins license-settings [--warning-days n] [--email-rule any-administrator|specific-user] [--user <user-id>]
+contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
+contextindex plugins seat-transfer <plugin-id> --email <e-mail>
+contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online | --no-online] [--yes]
+contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
+# Offline activation only (ContextIndex:Plugins:Licensing:AllowOfflineActivation and a license issued for offline use):
+contextindex plugins seat-claim <plugin-id> <seat>
+contextindex plugins seat-request <plugin-id> --email <e-mail> --out <file.ciseatreq> [--seat n] [--replaces <receipt.ciseatrcpt>]
+contextindex plugins seat-import <plugin-id> <seat.ciseat>
+```
+
+| Comando | Qué hace |
+|---|---|
+| `licenses` | Una línea por licencia instalada: plugin, estado (`valid`, `expiring-soon`, `grace`, `expired`, `seat-not-activated`, `email-mismatch`, `hardware-changed`, …), identificador de licencia, licenciatario, vencimiento con los días restantes, puestos y el puesto de esta instalación. |
+| `license` | Una licencia: estado y motivo, vigencia, correo del cliente y si coincide con una cuenta (`MISMATCH: …` con el motivo), plugins, linaje, cómo se activan los puestos, puestos, este puesto, la vinculación al hardware (`HARDWARE CHANGED` cuando el puesto está vinculado a otro hardware), certificados y recibos. `--json` imprime el mismo documento que la API HTTP. |
+| `license-set` | Instala, sustituye o **renueva** una licencia; una renovación se aplica sin reinstalar el plugin. |
+| `license-settings` | Muestra o cambia el aviso de vencimiento (días) y la regla de coincidencia de correos electrónicos; muestra si la activación sin conexión está permitida en este servidor (una configuración del servidor que no se cambia aquí). |
+| `seat-activate-online` | Activa un puesto a través del servicio de licencias que indica la licencia (un puesto reservado, con `--seat`): la solicitud solo contiene hashes de los componentes de hardware de esta máquina; el certificado de puesto se comprueba y se importa. Sin conexión: `error: No connection to the license service …` tras los reintentos. |
+| `seat-transfer` | Traslada a esta máquina, en línea, el puesto de esta instalación que está vinculado a otro hardware (`hardware-changed`); el editor limita las transferencias por periodo. |
+| `seat-deactivate` | Libera el puesto de esta máquina (pide confirmación antes; `--yes` para scripts), escribe el recibo firmado y lo notifica al servicio de licencias cuando la licencia indica uno (`--no-online`: no lo notifica). |
+| `seat-receipt` | Vuelve a escribir un recibo creado anteriormente. |
+| `seat-claim`, `seat-request`, `seat-import` | Solo activación sin conexión, por acuerdo con el editor: activan localmente un puesto reservado, escriben una solicitud de activación firmada con la clave de la instalación (`--replaces` adjunta el recibo de un puesto liberado) e importan el certificado de puesto. En caso contrario se rechazan: `error: Offline activation is switched off on this server: …`. |
+
+Los errores (ninguna licencia, un correo sin cuenta, un certificado para otra instalación, un rechazo del servicio de licencias con su código) se
+muestran como `error: …` con un código de salida distinto de cero.
+
 ## Ejemplos {#examples}
 
 ```bash

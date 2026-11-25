@@ -22,6 +22,10 @@ public static class PluginEndpoints
     public const string RateLimitPolicy = "plugin-admin";
     public const int MaxRequestBodyBytes = 16 * 1024;
     public const int MaxLicenseBytes = 64 * 1024;
+    public const int SeatCertificateMaxBytes = 16 * 1024;
+
+    /// <summary>A file the license service produced (activation request, deactivation receipt) as a download.</summary>
+    private static IResult File(PluginLicenseFileResult file) => Results.File(file.Content, file.ContentType, file.FileName);
 
     public static IEndpointRouteBuilder MapPluginAdministration(this IEndpointRouteBuilder app)
     {
@@ -168,6 +172,114 @@ public static class PluginEndpoints
                 Results.Ok(await licenses.RemoveAsync(await http.GetAccessScopeAsync(), pluginId, http.RequestAborted)))
             .Audited("plugin.license.removed").WithSummary("Remove the license file of a plugin (the plugin's data is kept).")
             .Produces<PluginLicenseInfo>();
+
+        // ---------------------------------------------------------------- licensing v2: licenses list, seats, settings
+        plugins.MapGet("/licenses", async (PluginLicenseService licenses, CancellationToken cancellationToken) =>
+                Results.Ok(await licenses.ListAsync(cancellationToken)))
+            .WithSummary("Every installed plugin license with its lifecycle state (valid, expiring-soon, grace, expired, seat-not-activated, email-mismatch, ...).")
+            .Produces<IReadOnlyList<PluginLicenseEntry>>();
+
+        plugins.MapPost("/licenses/{pluginId}/seats/claim", async (HttpContext http, PluginLicenseService licenses, string pluginId) =>
+                await ReadBoundedJsonAsync<SeatClaimRequest>(http) switch
+                {
+                    (_, { } problem) => problem,
+                    ({ } request, _) => Results.Ok(await licenses.ClaimSeatAsync(await http.GetAccessScopeAsync(), pluginId, request, http.RequestAborted)),
+                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
+                })
+            .Audited("plugin.license.seat-activated").Accepts<SeatClaimRequest>("application/json")
+            .WithSummary("Activate a reserved seat of a format-2 license locally (offline activation only; otherwise reserved seats are claimed online).")
+            .WithDescription("Refused unless the server allows offline activation (ContextIndex:Plugins:Licensing:AllowOfflineActivation, off by default) and the " +
+                             "publisher issued the license for offline use. The seat e-mail must belong to an enabled account of this installation.")
+            .Produces<PluginLicenseInfo>();
+
+        plugins.MapPost("/licenses/{pluginId}/seats/request", async (HttpContext http, PluginLicenseService licenses, string pluginId) =>
+                await ReadBoundedJsonAsync<SeatActivationBody>(http) switch
+                {
+                    (_, { } problem) => problem,
+                    ({ } request, _) => File(await licenses.CreateActivationRequestAsync(await http.GetAccessScopeAsync(), pluginId, request, http.RequestAborted)),
+                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
+                })
+            .Audited("plugin.license.seat-request-exported").Accepts<SeatActivationBody>("application/json")
+            .WithSummary("Export a seat activation request (.ciseatreq) signed with the installation key, for the publisher.")
+            .WithDescription("Offline activation only (server setting ContextIndex:Plugins:Licensing:AllowOfflineActivation and a license issued for offline use, " +
+                             "by arrangement with the publisher): send the file to the publisher, then import the seat certificate (.ciseat) you receive. " +
+                             "Seat replacement: attach the Base64 deactivation receipt of the released seat (replacesReceipt).")
+            .Produces(StatusCodes.Status200OK, contentType: "application/json");
+
+        plugins.MapPost("/licenses/{pluginId}/seats/activate-online", async (HttpContext http, PluginLicenseService licenses, string pluginId) =>
+                await ReadBoundedJsonAsync<SeatActivationBody>(http) switch
+                {
+                    (_, { } problem) => problem,
+                    ({ } request, _) => Results.Ok(await licenses.ActivateOnlineAsync(await http.GetAccessScopeAsync(), pluginId, request, http.RequestAborted)),
+                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
+                })
+            .Audited("plugin.license.seat-activated-online").Accepts<SeatActivationBody>("application/json")
+            .WithSummary("Activate a seat online through the license service the license names (serviceUrl): request out, seat certificate back.")
+            .WithDescription("Seat activation needs an internet connection: the request, signed with the installation key, carries this machine's hardware " +
+                             "binding (salted component hashes, never hardware values); the certificate that comes back is checked against the request. A reserved " +
+                             "seat is claimed with its number (seat). No connection: 400 with the reason, retried before (time limit and attempts: " +
+                             "ContextIndex:Plugins:Licensing).")
+            .Produces<PluginLicenseInfo>();
+
+        plugins.MapPost("/licenses/{pluginId}/seats/transfer", async (HttpContext http, PluginLicenseService licenses, string pluginId) =>
+                await ReadBoundedJsonAsync<SeatActivationBody>(http) switch
+                {
+                    (_, { } problem) => problem,
+                    ({ } request, _) => Results.Ok(await licenses.ActivateOnlineAsync(await http.GetAccessScopeAsync(), pluginId, request with { Transfer = true }, http.RequestAborted)),
+                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
+                })
+            .Audited("plugin.license.seat-transferred").Accepts<SeatActivationBody>("application/json")
+            .WithSummary("Move this installation's seat that is bound to other hardware (state hardware-changed) to this machine, online.")
+            .WithDescription("The publisher's license service revokes the old hardware binding and counts the transfer against the subscription's transfer limit " +
+                             "(refused with transfer-limit-reached and the date of the next possible transfer).")
+            .Produces<PluginLicenseInfo>();
+
+        plugins.MapPut("/licenses/{pluginId}/seats/certificate", async (HttpContext http, PluginLicenseService licenses, string pluginId) =>
+            {
+                var (content, problem) = await ReadBoundedBytesAsync(http, SeatCertificateMaxBytes);
+                if (problem is not null) return problem;
+                return Results.Ok(await licenses.ImportSeatCertificateAsync(await http.GetAccessScopeAsync(), pluginId, content!, http.RequestAborted));
+            })
+            .Audited("plugin.license.seat-certificate-imported").Accepts<Stream>("application/json", "application/octet-stream")
+            .WithSummary("Import a seat certificate (.ciseat) from the publisher; the plugin re-checks its license immediately.")
+            .WithDescription("Offline activation only (see the activation request). Refused when the certificate is for another installation, " +
+                             "exceeds the license's seats, is revoked, or its " +
+                             "signature does not verify with a trusted publisher key. A newer certificate replaces the older one of the same installation (or server).")
+            .Produces<PluginLicenseInfo>();
+
+        plugins.MapPost("/licenses/{pluginId}/seats/deactivate", async (HttpContext http, PluginLicenseService licenses, string pluginId) =>
+                await ReadBoundedJsonAsync<SeatDeactivationBody>(http) switch
+                {
+                    (_, { } problem) => problem,
+                    ({ } request, _) => File(await licenses.DeactivateSeatAsync(await http.GetAccessScopeAsync(), pluginId, request, http.RequestAborted)),
+                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
+                })
+            .Audited("plugin.license.seat-deactivated").Accepts<SeatDeactivationBody>("application/json")
+            .WithSummary("Release this installation's seat and download the signed deactivation receipt (.ciseatrcpt) for the publisher.")
+            .WithDescription("The plugin stops using the seat immediately; its data is kept. The release is reported to the license service when the license names " +
+                             "one (online=false: not; the receipt can be sent later).")
+            .Produces(StatusCodes.Status200OK, contentType: "application/json");
+
+        plugins.MapGet("/licenses/{pluginId}/seats/receipts/{receiptId}", async (HttpContext http, PluginLicenseService licenses, string pluginId, string receiptId) =>
+                File(await licenses.GetReceiptAsync(await http.GetAccessScopeAsync(), pluginId, receiptId, http.RequestAborted)))
+            .WithSummary("Download a deactivation receipt created earlier (to send it to the publisher again).")
+            .Produces(StatusCodes.Status200OK, contentType: "application/json");
+
+        plugins.MapGet("/license-settings", async (HttpContext http, PluginLicenseService licenses) =>
+                Results.Ok(await licenses.GetSettingsAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("License settings: the expiry warning period and the rule matching license e-mails with accounts, with the selectable accounts.")
+            .Produces<PluginLicenseSettings>();
+
+        plugins.MapPut("/license-settings", async (HttpContext http, PluginLicenseService licenses) =>
+                await ReadBoundedJsonAsync<PluginLicenseOptions>(http) switch
+                {
+                    (_, { } problem) => problem,
+                    ({ } request, _) => Results.Ok(await licenses.SetSettingsAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)),
+                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
+                })
+            .Audited("plugin.license.settings-changed", "license settings").Accepts<PluginLicenseOptions>("application/json")
+            .WithSummary("Change the license settings (expiryWarningDays 1-365, emailRule any-administrator or specific-user with userId).")
+            .Produces<PluginLicenseSettings>();
         return app;
     }
 

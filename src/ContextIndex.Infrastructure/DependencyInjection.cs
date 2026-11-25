@@ -88,6 +88,15 @@ public static class DependencyInjection
         services.AddSingleton<InstanceIdentity>();
         services.AddScoped<PluginTrustStore>();
         services.AddScoped<PluginLicenseService>();
+        services.AddSingleton<InstallationKey>();
+        services.AddScoped<ILicenseAccountProvider, LocalLicenseAccountProvider>();
+        services.AddSingleton<ILicenseMachine, LocalLicenseMachine>();
+        services.AddSingleton<LicenseServiceClient>();
+        // The license service client sets its own time limit per attempt; HTTPS redirects are not followed (contract: docs/LICENSE-SERVICE.md).
+        services.AddHttpClient(LicenseServiceClient.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
+        services.AddSingleton<PluginLicenseMonitor>();
+        if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<PluginLicenseMonitor>());
         services.AddScoped<PluginPackageInstaller>();
         services.AddScoped<PluginAdministrationService>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<PluginAuditFlushService>();

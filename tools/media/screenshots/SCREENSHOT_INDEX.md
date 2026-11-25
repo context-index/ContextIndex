@@ -939,10 +939,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `operations/page` | all | outdated | changed: code, style, text |
 | `overview/health` | all | outdated | changed: code |
 | `overview/page` | all | outdated | changed: code, style, text |
-| `plugins/analyzers` | all | outdated | changed: code |
-| `plugins/install-unavailable` | all | outdated | changed: code |
-| `plugins/languages` | all | outdated | changed: code |
-| `plugins/loading` | all | outdated | changed: code |
+| `plugins/analyzers` | all | outdated | changed: code, style, text |
+| `plugins/install-unavailable` | all | outdated | changed: code, style, text |
+| `plugins/languages` | all | outdated | changed: code, style, text |
+| `plugins/loading` | all | outdated | changed: code, style, text |
 | `plugins/page` | all | outdated | changed: code, style, text |
 | `plugins/publisher-dialog` | all | outdated | changed: code |
 | `plugins/publishers` | all | outdated | changed: code |

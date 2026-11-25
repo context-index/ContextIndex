@@ -4035,6 +4035,7 @@
   <data name="NtfGroup_usage" xml:space="preserve"><value>Utilisation</value></data>
   <data name="NtfGroup_ai" xml:space="preserve"><value>Modèles d'IA</value></data>
   <data name="NtfGroup_updates" xml:space="preserve"><value>Mises à jour</value></data>
+  <data name="NtfGroup_licenses" xml:space="preserve"><value>Licences</value></data>
   <data name="NtfGroup_security" xml:space="preserve"><value>Sécurité</value></data>
   <data name="NtfChannel_inapp" xml:space="preserve"><value>Dans l'application</value></data>
   <data name="NtfChannel_email" xml:space="preserve"><value>E-mail</value></data>
@@ -5989,4 +5990,114 @@
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Seules les clés des administrateurs peuvent avoir la portée admin.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Les clés avec la portée admin ne peuvent pas être limitées à des projets.</value></data>
   <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>Profil d'embedding introuvable.</value></data>
+  <data name="PluginLicenseFormat2" xml:space="preserve"><value>Format 2 (postes)</value></data>
+  <data name="PluginLicenseExpiringSoon" xml:space="preserve"><value>La licence expire dans {0} jour(s), le {1}. Appliquez ici le fichier de licence renouvelé ; il n'est pas nécessaire de réinstaller le plugin.</value></data>
+  <data name="PluginLicenseCustomer" xml:space="preserve"><value>Client</value></data>
+  <data name="PluginLicenseEmailMatches" xml:space="preserve"><value>Correspond au compte {0}</value></data>
+  <data name="PluginLicenseEmailMismatch" xml:space="preserve"><value>L'e-mail ne correspond à aucun compte</value></data>
+  <data name="PluginLicenseEmailRule" xml:space="preserve"><value>L'e-mail de la licence doit correspondre à</value></data>
+  <data name="PluginLicenseEmailRule_any-administrator" xml:space="preserve"><value>N'importe quel compte administrateur</value></data>
+  <data name="PluginLicenseEmailRule_specific-user" xml:space="preserve"><value>Un compte choisi</value></data>
+  <data name="PluginLicenseEdition" xml:space="preserve"><value>Édition</value></data>
+  <data name="PluginLicenseBundle" xml:space="preserve"><value>Plugins de la licence</value></data>
+  <data name="PluginLicenseLineage" xml:space="preserve"><value>Licence · abonnement</value></data>
+  <data name="PluginLicensePaste" xml:space="preserve"><value>Coller la licence</value></data>
+  <data name="PluginLicenseRenewHint" xml:space="preserve"><value>Les renouvellements, les postes supplémentaires et les changements de poste sont de nouveaux fichiers de licence : appliquez-les ici, le plugin continue de fonctionner et n'a pas besoin d'être réinstallé.</value></data>
+  <data name="PluginLicensePasteTitle" xml:space="preserve"><value>Coller un fichier de licence</value></data>
+  <data name="PluginLicensePasteHint" xml:space="preserve"><value>Collez le contenu du fichier .cilic de l'éditeur (par exemple depuis un e-mail).</value></data>
+  <data name="PluginLicensePasteLabel" xml:space="preserve"><value>Contenu du fichier de licence</value></data>
+  <data name="PluginLicensePasteApply" xml:space="preserve"><value>Appliquer la licence</value></data>
+  <data name="PluginLicenseDaysLeft" xml:space="preserve"><value>encore {0} jour(s)</value></data>
+  <data name="PluginLicenseDaysAgo" xml:space="preserve"><value>expirée depuis {0} jour(s)</value></data>
+  <data name="PluginLicenseState_expiring-soon" xml:space="preserve"><value>Expire bientôt</value></data>
+  <data name="PluginLicenseState_seat-not-activated" xml:space="preserve"><value>Poste non activé</value></data>
+  <data name="PluginLicenseState_email-mismatch" xml:space="preserve"><value>E-mail non concordante</value></data>
+  <data name="PluginLicenseState_signature-invalid" xml:space="preserve"><value>Signature non valide</value></data>
+  <data name="PluginLicenseFormat1Binding" xml:space="preserve"><value>Liée à une installation (format 1)</value></data>
+  <data name="PluginSeatsTitle" xml:space="preserve"><value>Postes</value></data>
+  <data name="PluginSeatsCount" xml:space="preserve"><value>{0} poste(s) par {1}</value></data>
+  <data name="PluginSeatKind_installation" xml:space="preserve"><value>installation</value></data>
+  <data name="PluginSeatKind_server" xml:space="preserve"><value>serveur</value></data>
+  <data name="PluginSeatThis" xml:space="preserve"><value>Poste {0} actif ici ({1})</value></data>
+  <data name="PluginSeatSource_license" xml:space="preserve"><value>attribué dans la licence</value></data>
+  <data name="PluginSeatSource_claim" xml:space="preserve"><value>activé localement</value></data>
+  <data name="PluginSeatSource_certificate" xml:space="preserve"><value>certificat de poste</value></data>
+  <data name="PluginSeatInstallation" xml:space="preserve"><value>Installation {0} · serveur {1}</value></data>
+  <data name="PluginSeatEmailMismatch" xml:space="preserve"><value>E-mail du poste {0} :</value></data>
+  <data name="PluginSeatReserved" xml:space="preserve"><value>réservé, pas encore activé</value></data>
+  <data name="PluginSeatHere" xml:space="preserve"><value>Cette installation</value></data>
+  <data name="PluginSeatReleased" xml:space="preserve"><value>Libéré</value></data>
+  <data name="PluginSeatClaim" xml:space="preserve"><value>Activer ici</value></data>
+  <data name="PluginSeatCertificateReleased" xml:space="preserve"><value>libéré le {0} par {1}</value></data>
+  <data name="PluginSeatCertificateImported" xml:space="preserve"><value>importé le {0} par {1}</value></data>
+  <data name="PluginSeatRequest" xml:space="preserve"><value>Demander un poste</value></data>
+  <data name="PluginSeatImport" xml:space="preserve"><value>Importer le certificat de poste</value></data>
+  <data name="PluginSeatImportNamed" xml:space="preserve"><value>Importer un certificat de poste pour {0}</value></data>
+  <data name="PluginSeatDeactivate" xml:space="preserve"><value>Libérer le poste</value></data>
+  <data name="PluginSeatOfflineHint" xml:space="preserve"><value>Les installations hors ligne échangent des fichiers avec l'éditeur : exportez une demande, envoyez-la, puis importez le certificat de poste reçu. La libération d'un poste crée un reçu signé pour l'éditeur.</value></data>
+  <data name="PluginSeatReceipt" xml:space="preserve"><value>Reçu du {0}, libéré par {1}</value></data>
+  <data name="PluginSeatReceiptDownload" xml:space="preserve"><value>Télécharger le reçu</value></data>
+  <data name="PluginSeatRequestTitle" xml:space="preserve"><value>Demander un poste à l'éditeur</value></data>
+  <data name="PluginSeatRequestHint" xml:space="preserve"><value>La demande est signée avec la clé de cette installation. Envoyez le fichier à l'éditeur ; vous recevrez un certificat de poste à importer. Pour transférer un poste depuis un autre appareil, joignez son reçu de libération.</value></data>
+  <data name="PluginSeatEmail" xml:space="preserve"><value>E-mail du titulaire du poste</value></data>
+  <data name="PluginSeatEmailHint" xml:space="preserve"><value>Doit être l'e-mail d'un compte actif de cette installation.</value></data>
+  <data name="PluginSeatNumber" xml:space="preserve"><value>Numéro de poste (facultatif)</value></data>
+  <data name="PluginSeatNumberHint" xml:space="preserve"><value>1 à {0} ; vide pour n'importe quel poste libre.</value></data>
+  <data name="PluginSeatAttachReceipt" xml:space="preserve"><value>Joindre le reçu de libération</value></data>
+  <data name="PluginSeatReceiptAttached" xml:space="preserve"><value>Reçu joint</value></data>
+  <data name="PluginSeatActivateOnline" xml:space="preserve"><value>Activer en ligne</value></data>
+  <data name="PluginSeatRequestExport" xml:space="preserve"><value>Télécharger la demande</value></data>
+  <data name="PluginSeatDeactivateTitle" xml:space="preserve"><value>Libérer ce poste</value></data>
+  <data name="PluginSeatDeactivateWarning" xml:space="preserve"><value>{0} cesse immédiatement le travail sous licence sur cette installation ; ses données sont conservées. Envoyez le reçu à l'éditeur afin que le poste puisse être utilisé sur une autre installation.</value></data>
+  <data name="PluginSeatDeactivateReason" xml:space="preserve"><value>Motif (facultatif)</value></data>
+  <data name="PluginSeatDeactivateOnline" xml:space="preserve"><value>Signaler aussi la libération au service de licences de l'éditeur</value></data>
+  <data name="PluginSeatDeactivateConfirm" xml:space="preserve"><value>Libérer et télécharger le reçu</value></data>
+  <data name="PluginSeatFileTooLarge" xml:space="preserve"><value>Un fichier de poste fait au plus 16 Ko.</value></data>
+  <data name="PluginSeatRequestExported" xml:space="preserve"><value>La demande d'activation a été téléchargée. Envoyez-la à l'éditeur.</value></data>
+  <data name="PluginSeatActivated" xml:space="preserve"><value>Le poste est actif sur cette installation.</value></data>
+  <data name="PluginSeatDownloadFailed" xml:space="preserve"><value>Le fichier n'a pas pu être téléchargé.</value></data>
+  <data name="PluginLicensesTitle" xml:space="preserve"><value>Licences</value></data>
+  <data name="PluginLicensesDescription" xml:space="preserve"><value>Toutes les licences de plugins installées et leur état. Les licences sont vérifiées hors ligne ; ContextIndex avertit les administrateurs avant l'expiration d'une licence.</value></data>
+  <data name="PluginLicensesEmpty" xml:space="preserve"><value>Aucune licence de plugin n'est installée.</value></data>
+  <data name="PluginLicenseSettings" xml:space="preserve"><value>Paramètres des licences</value></data>
+  <data name="PluginLicenseWarningDays" xml:space="preserve"><value>Avertir avant l'expiration (jours)</value></data>
+  <data name="PluginLicenseWarningDaysHint" xml:space="preserve"><value>1 à 365. Les administrateurs sont avertis à ce moment-là, puis 7 jours et 1 jour avant.</value></data>
+  <data name="PluginLicenseEmailRuleHint" xml:space="preserve"><value>L'e-mail client d'une licence doit appartenir à ce compte. Les e-mails des postes doivent appartenir à un compte actif.</value></data>
+  <data name="PluginLicenseEmailUser" xml:space="preserve"><value>Compte</value></data>
+  <data name="PluginLicenseAccountsHint" xml:space="preserve"><value>Aujourd'hui, les e-mails sont comparés aux comptes utilisateur de cette installation ; un compte cloud ContextIndex pourra jouer ce rôle plus tard.</value></data>
+  <data name="PluginLicenseSettingsSaved" xml:space="preserve"><value>Les paramètres des licences ont été enregistrés.</value></data>
+  <data name="NtfType_plugin_license_expiring" xml:space="preserve"><value>Licence de plugin bientôt expirée</value></data>
+  <data name="NtfTitle_plugin_license_expiring" xml:space="preserve"><value>La licence de {0} expire dans {1} jour(s)</value></data>
+  <data name="NtfBody_plugin_license_expiring" xml:space="preserve"><value>Elle expire le {2}. Appliquez le fichier de licence renouvelé sur la page des plugins ; aucune réinstallation n'est nécessaire.</value></data>
+  <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>Problème de licence de plugin</value></data>
+  <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>Problème de licence de {0} : {1}</value></data>
+  <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} Les fonctions sous licence peuvent être désactivées ; les données existantes sont conservées.</value></data>
+  <data name="PluginActivationInternetRequired" xml:space="preserve"><value>L'installation et l'activation de ce plugin nécessitent une connexion Internet pour l'activation ; les postes réservés ne peuvent être revendiqués qu'en ligne.</value></data>
+  <data name="PluginLicenseState_hardware-changed" xml:space="preserve"><value>Matériel modifié</value></data>
+  <data name="PluginSeatHardware" xml:space="preserve"><value>Liaison matérielle : {0} des composants liés doivent correspondre · cette machine : {1}</value></data>
+  <data name="PluginSeatHardwareContainer" xml:space="preserve"><value>conteneur : placez le dossier de données sur un volume persistant</value></data>
+  <data name="PluginSeatHardwareVirtual" xml:space="preserve"><value>machine virtuelle : la clé d'instance du dossier de données compte comme un composant</value></data>
+  <data name="PluginSeatHardwareChanged" xml:space="preserve"><value>Le poste {0} de cette installation est lié à un autre matériel : {1} composant(s) sur {2} correspondent, {3} requis. Transférez le poste vers cette machine en ligne (une connexion Internet est nécessaire ; l'éditeur limite les transferts par période).</value></data>
+  <data name="PluginSeatTransfer" xml:space="preserve"><value>Transférer vers ce matériel</value></data>
+  <data name="PluginSeatTransferred" xml:space="preserve"><value>Le poste a été transféré vers ce matériel.</value></data>
+  <data name="PluginSeatOnlineHint" xml:space="preserve"><value>Les postes sont activés en ligne via le service de licences de l'éditeur, y compris les postes réservés. La libération d'un poste est signalée au service et un reçu signé est conservé.</value></data>
+  <data name="PluginSeatNoService" xml:space="preserve"><value>La licence n'indique aucun service de licences : seuls les postes attribués dans la licence sont utilisables. Demandez à l'éditeur une licence avec activation en ligne.</value></data>
+  <data name="PluginSeatActivate" xml:space="preserve"><value>Activer un poste</value></data>
+  <data name="PluginSeatActivateTitle" xml:space="preserve"><value>Activer un poste en ligne</value></data>
+  <data name="PluginSeatActivateHint" xml:space="preserve"><value>La demande est signée avec la clé de cette installation et ne contient que des empreintes des composants matériels de cette machine. Le service de licences de l'éditeur renvoie le certificat de poste ; ensuite, le plugin fonctionne hors ligne jusqu'à la fin de la licence.</value></data>
+  <data name="PluginSeatClaimOnline" xml:space="preserve"><value>Activer en ligne</value></data>
+  <data name="PluginSeatOtherHardware" xml:space="preserve"><value>autre matériel</value></data>
+  <data name="Svc_LicenseOfflineActivationOff" xml:space="preserve"><value>L'activation hors ligne est désactivée sur ce serveur : activez le poste en ligne (une connexion Internet est nécessaire). Seules les installations sans accès à Internet peuvent activer ContextIndex:Plugins:Licensing:AllowOfflineActivation, et uniquement en accord avec l'éditeur.</value></data>
+  <data name="Svc_LicenseOfflineNotInLicense" xml:space="preserve"><value>La licence {0} n'autorise que l'activation en ligne ; l'activation hors ligne nécessite une licence émise par l'éditeur pour un usage hors ligne.</value></data>
+  <data name="Svc_LicenseReservedSeatOnlineOnly" xml:space="preserve"><value>Les postes réservés ne peuvent être revendiqués qu'en ligne : activez le poste {0} en ligne (une connexion Internet est nécessaire).</value></data>
+  <data name="Svc_LicenseNoService" xml:space="preserve"><value>La licence {0} n'indique aucun service de licences ; aucun poste ne peut donc être activé en ligne. Demandez à l'éditeur une licence avec activation en ligne.</value></data>
+  <data name="Svc_LicenseServiceUnreachable" xml:space="preserve"><value>Aucune connexion au service de licences {0}. L'installation et l'activation de ce plugin nécessitent une connexion Internet : connectez ce serveur à Internet et réessayez.</value></data>
+  <data name="Svc_LicenseServiceUnavailable" xml:space="preserve"><value>Le service de licences {0} n'est pas disponible pour le moment ({1}) ; réessayez plus tard.</value></data>
+  <data name="Svc_LicenseServiceRefused" xml:space="preserve"><value>Le service de licences {0} a refusé l'activation ({1}) : {2}</value></data>
+  <data name="Svc_LicenseServiceSeatUnavailable" xml:space="preserve"><value>Tous les postes de la licence {0} sont utilisés : libérez un poste sur une autre installation ou achetez des postes supplémentaires.</value></data>
+  <data name="Svc_LicenseServiceTransferLimit" xml:space="preserve"><value>Ce poste a été transféré vers un autre matériel aussi souvent que la licence le permet ; le prochain transfert est possible à partir du {0}.</value></data>
+  <data name="Svc_LicenseServiceLicenseInvalid" xml:space="preserve"><value>Le service de licences {0} n'accepte plus la licence {1} ({2}) ; contactez l'éditeur.</value></data>
+  <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>Le service de licences {0} a envoyé une réponse qui ne correspond pas à la demande ; rien n'a été modifié.</value></data>
+  <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>Cette installation ne détient aucun poste lié à un autre matériel ; activez plutôt un poste.</value></data>
+  <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>L'activation en ligne n'est pas disponible dans ce processus.</value></data>
 </root>

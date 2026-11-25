@@ -120,6 +120,44 @@ conservati, quindi la reinstallazione ripristina un plugin con licenza.
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | Un plugin copiato a mano nella radice della cartella. |
 | <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Più plugin condividono una cartella. |
 
+## Licenze e postazioni {#licenses-and-seats}
+
+Le azioni di licenza di *Amministrazione → Plugin* ([Licenze](../administration/plugins.mdx#licenses)), con gli stessi controlli e lo stesso
+registro di audit (l'attore è `cli:<utente del sistema operativo>`). Vengono eseguite localmente sulla directory dei dati oppure, con
+`--server`, su un server in esecuzione ([Riferimento CLI](./reference.mdx#plugins)). Le postazioni si attivano online: la macchina che
+esegue l'attivazione ha bisogno di una connessione Internet (in modalità remota, il server).
+
+```text
+contextindex plugins licenses
+contextindex plugins license <plugin-id> [--json]
+contextindex plugins license-set <plugin-id> <license.cilic>
+contextindex plugins license-remove <plugin-id>
+contextindex plugins license-settings [--warning-days n] [--email-rule any-administrator|specific-user] [--user <user-id>]
+contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
+contextindex plugins seat-transfer <plugin-id> --email <e-mail>
+contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online | --no-online] [--yes]
+contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
+# Solo attivazione offline (ContextIndex:Plugins:Licensing:AllowOfflineActivation e una licenza emessa per l'uso offline):
+contextindex plugins seat-claim <plugin-id> <seat>
+contextindex plugins seat-request <plugin-id> --email <e-mail> --out <file.ciseatreq> [--seat n] [--replaces <receipt.ciseatrcpt>]
+contextindex plugins seat-import <plugin-id> <seat.ciseat>
+```
+
+| Comando | Cosa fa |
+|---|---|
+| `licenses` | Una riga per licenza installata: plugin, stato (`valid`, `expiring-soon`, `grace`, `expired`, `seat-not-activated`, `email-mismatch`, `hardware-changed`, …), id della licenza, licenziatario, scadenza con i giorni rimanenti, postazioni e la postazione di questa installazione. |
+| `license` | Una licenza: stato e motivo, durata, e-mail del cliente e se corrisponde a un account (`MISMATCH: …` con il motivo), plugin, discendenza, come si attivano le postazioni, postazioni, questa postazione, il vincolo hardware (`HARDWARE CHANGED` quando la postazione è vincolata ad altro hardware), certificati e ricevute. `--json` stampa lo stesso documento dell'API HTTP. |
+| `license-set` | Installa, sostituisce o **rinnova** una licenza; un rinnovo si applica senza reinstallare il plugin. |
+| `license-settings` | Mostra o modifica il preavviso di scadenza (giorni) e la regola di corrispondenza delle e-mail; mostra se su questo server è consentita l'attivazione offline (un'impostazione del server, che qui non si modifica). |
+| `seat-activate-online` | Attiva una postazione tramite il servizio licenze indicato dalla licenza (una postazione riservata con `--seat`): la richiesta contiene solo gli hash dei componenti hardware di questa macchina; il certificato di postazione viene verificato e importato. Senza connessione: `error: No connection to the license service …` dopo i tentativi. |
+| `seat-transfer` | Sposta online su questa macchina la postazione di questa installazione vincolata ad altro hardware (`hardware-changed`); l'editore limita i trasferimenti per periodo. |
+| `seat-deactivate` | Rilascia la postazione di questa macchina (chiede prima conferma; `--yes` per gli script), scrive la ricevuta firmata e la comunica al servizio licenze se la licenza ne indica uno (`--no-online`: no). |
+| `seat-receipt` | Riscrive una ricevuta creata in precedenza. |
+| `seat-claim`, `seat-request`, `seat-import` | Solo attivazione offline, previo accordo con l'editore: attivano localmente una postazione riservata, scrivono una richiesta di attivazione firmata con la chiave dell'installazione (`--replaces` allega la ricevuta di una postazione rilasciata), importano il certificato di postazione. Altrimenti vengono rifiutati: `error: Offline activation is switched off on this server: …`. |
+
+Gli errori (nessuna licenza, un'e-mail senza account, un certificato per un'altra installazione, un rifiuto del servizio licenze con il suo
+codice) vengono stampati come `error: …` con un codice di uscita diverso da zero.
+
 ## Esempi {#examples}
 
 ```bash

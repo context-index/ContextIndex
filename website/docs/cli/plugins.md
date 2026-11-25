@@ -120,6 +120,44 @@ kept, so reinstalling restores a licensed plugin.
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | A plugin copied by hand into the directory root. |
 | <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Several plugins share a folder. |
 
+## Licenses and seats {#licenses-and-seats}
+
+The license actions of *Administration → Plugins* ([Licenses](../administration/plugins.mdx#licenses)), with the same checks and the
+same audit log (the actor is `cli:<operating-system user>`). They run locally on the data directory or, with `--server`, against a
+running server ([CLI reference](./reference.mdx#plugins)). Seats are activated online: the machine that activates needs an internet
+connection (the server in remote mode).
+
+```text
+contextindex plugins licenses
+contextindex plugins license <plugin-id> [--json]
+contextindex plugins license-set <plugin-id> <license.cilic>
+contextindex plugins license-remove <plugin-id>
+contextindex plugins license-settings [--warning-days n] [--email-rule any-administrator|specific-user] [--user <user-id>]
+contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
+contextindex plugins seat-transfer <plugin-id> --email <e-mail>
+contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online | --no-online] [--yes]
+contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
+# Offline activation only (ContextIndex:Plugins:Licensing:AllowOfflineActivation and a license issued for offline use):
+contextindex plugins seat-claim <plugin-id> <seat>
+contextindex plugins seat-request <plugin-id> --email <e-mail> --out <file.ciseatreq> [--seat n] [--replaces <receipt.ciseatrcpt>]
+contextindex plugins seat-import <plugin-id> <seat.ciseat>
+```
+
+| Command | What it does |
+|---|---|
+| `licenses` | One line per installed license: plugin, state (`valid`, `expiring-soon`, `grace`, `expired`, `seat-not-activated`, `email-mismatch`, `hardware-changed`, …), license id, licensee, expiry with the days left, seats and the seat of this installation. |
+| `license` | One license: state and reason, term, customer e-mail and whether it matches an account (`MISMATCH: …` with the reason), plugins, lineage, how seats are activated, seats, this seat, the hardware binding (`HARDWARE CHANGED` when the seat is bound to other hardware), certificates and receipts. `--json` prints the same document as the HTTP API. |
+| `license-set` | Installs, replaces or **renews** a license; a renewal applies without reinstalling the plugin. |
+| `license-settings` | Shows or changes the expiry warning (days) and the e-mail matching rule; shows whether offline activation is allowed on this server (a server setting, not changed here). |
+| `seat-activate-online` | Activates a seat through the license service the license names (a reserved seat with `--seat`): the request carries only hashes of this machine's hardware components; the seat certificate is checked and imported. Without a connection: `error: No connection to the license service …` after the retries. |
+| `seat-transfer` | Moves this installation's seat that is bound to other hardware (`hardware-changed`) to this machine, online; the publisher limits transfers per period. |
+| `seat-deactivate` | Releases the seat of this machine (asks first; `--yes` for scripts), writes the signed receipt and reports it to the license service when the license names one (`--no-online`: not). |
+| `seat-receipt` | Writes a receipt created earlier again. |
+| `seat-claim`, `seat-request`, `seat-import` | Offline activation only, by arrangement with the publisher: activate a reserved seat locally, write an activation request signed with the installation key (`--replaces` attaches the receipt of a released seat), import the seat certificate. Refused otherwise: `error: Offline activation is switched off on this server: …`. |
+
+Errors (no license, an e-mail without an account, a certificate for another installation, a refusal of the license service with its code)
+are printed as `error: …` with a non-zero exit code.
+
 ## Examples {#examples}
 
 ```bash

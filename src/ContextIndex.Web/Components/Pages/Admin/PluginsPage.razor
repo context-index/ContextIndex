@@ -10,7 +10,7 @@
 
 <PageTitle>@L["Plugins"] · ContextIndex</PageTitle>
 
-<div class="ci-page">
+<div class="ci-page" data-ui-id="admin.plugins">
     <PageHeader Title="@L["Plugins"]" Subtitle="@L["PluginsSubtitle"]">
         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RescanAsync" Disabled="busy" data-testid="plugin-rescan">@L["PluginRescan"]</Button>
         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Play" OnClick="ReindexAsync" Disabled="busy" data-testid="plugin-reindex">@L["PluginReindexAll"]</Button>
@@ -206,6 +206,8 @@
             </article>
         }
     </section>
+
+    <PluginLicensesSection Licenses="licenseEntries" OnChanged="LoadAsync" />
 
     <Section Flush="true" data-testid="plugin-approvals">
         <TitleContent>@L["PluginApprovals"] <Badge>@approvals.Count</Badge></TitleContent>
@@ -468,6 +470,7 @@
     private bool approveOpen;
     private PluginInfo? approving;
     private string? confirmId;
+    private IReadOnlyList<PluginLicenseEntry> licenseEntries = [];
     private string? approvalNote;
 
     protected override Task OnInitializedAsync() => LoadAsync();
@@ -476,6 +479,7 @@
     {
         loading = true;
         await TryAsync(async () => Apply(await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().GetOverviewAsync(scope, ct))));
+        await TryAsync(async () => licenseEntries = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().ListAsync(ct)));
         loading = false;
     }
 

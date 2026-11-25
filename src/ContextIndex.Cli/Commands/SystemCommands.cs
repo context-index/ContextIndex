@@ -110,12 +110,6 @@ public static class SystemCommands
         yield return Api.Send("plugins reindex", "", "Re-index every project after a plugin change.", "POST /api/v1/admin/plugins/reindex", ["plugin.reindex-requested"],
             _ => "api/v1/admin/plugins/reindex", c => new JsonObject { ["fullRebuild"] = c.Has("full") }, [CliOption.Flag("full", "Full rebuild.")],
             confirm: _ => "Re-index every project?");
-        yield return Api.Get("plugins license", "<plugin-id>", "A plugin's license (holder, features, expiry).", "GET /api/v1/admin/plugins/licenses/{pluginId}",
-            c => $"api/v1/admin/plugins/licenses/{E(c.Argument(0, "plugin id"))}");
-        yield return new("plugins license-set", "<plugin-id> <license-file>", "Upload a plugin license.", CliModes.Remote, [], "PUT /api/v1/admin/plugins/licenses/{pluginId}",
-            ["plugin.license.uploaded"], c => UploadAsync(c, HttpMethod.Put, $"api/v1/admin/plugins/licenses/{E(c.Argument(0, "plugin id"))}", c.Argument(1, "license file")));
-        yield return Api.Send("plugins license-remove", "<plugin-id>", "Remove a plugin license.", "DELETE /api/v1/admin/plugins/licenses/{pluginId}", ["plugin.license.removed"],
-            c => $"api/v1/admin/plugins/licenses/{E(c.Argument(0, "plugin id"))}", confirm: c => $"Remove the license of {c.Argument(0, "plugin id")}?");
         yield return Api.Get("plugins publishers", "", "Trusted publisher keys.", "GET /api/v1/admin/plugins/publishers", _ => "api/v1/admin/plugins/publishers");
         yield return Api.Send("plugins publisher-preview", "<key-file>", "Show a publisher key's fingerprint before trusting it.", "POST /api/v1/admin/plugins/publishers/preview", [],
             _ => "api/v1/admin/plugins/publishers/preview", c => new JsonObject { ["publicKey"] = File.ReadAllText(c.Argument(0, "key file")) });

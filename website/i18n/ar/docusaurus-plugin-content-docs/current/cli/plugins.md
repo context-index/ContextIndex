@@ -112,6 +112,44 @@ plugins directory (&lt;path&gt;); remove it so that only one version can be appr
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | مكوّن إضافي نُسخ يدويًا إلى جذر المجلد. |
 | <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | تتشارك عدة مكوّنات إضافية مجلدًا واحدًا. |
 
+## التراخيص والمقاعد {#licenses-and-seats}
+
+إجراءات التراخيص في *الإدارة ← المكوّنات الإضافية* ([التراخيص](../administration/plugins.mdx#licenses))، بعمليات التحقق نفسها وسجل التدقيق
+نفسه (المنفِّذ هو `cli:<مستخدم نظام التشغيل>`). وتعمل محليًا على دليل البيانات، أو تعمل مع الخيار `--server` على خادم قيد التشغيل
+([مرجع CLI](./reference.mdx#plugins)). وتُفعَّل المقاعد عبر الإنترنت، لذا يحتاج الجهاز الذي يُجري التفعيل إلى اتصال بالإنترنت (وفي الوضع
+البعيد يكون هذا الجهاز هو الخادم).
+
+```text
+contextindex plugins licenses
+contextindex plugins license <plugin-id> [--json]
+contextindex plugins license-set <plugin-id> <license.cilic>
+contextindex plugins license-remove <plugin-id>
+contextindex plugins license-settings [--warning-days n] [--email-rule any-administrator|specific-user] [--user <user-id>]
+contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
+contextindex plugins seat-transfer <plugin-id> --email <e-mail>
+contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online | --no-online] [--yes]
+contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
+# التفعيل دون اتصال فقط (ContextIndex:Plugins:Licensing:AllowOfflineActivation مع ترخيص صادر للاستخدام دون اتصال):
+contextindex plugins seat-claim <plugin-id> <seat>
+contextindex plugins seat-request <plugin-id> --email <e-mail> --out <file.ciseatreq> [--seat n] [--replaces <receipt.ciseatrcpt>]
+contextindex plugins seat-import <plugin-id> <seat.ciseat>
+```
+
+| الأمر | ما يفعله |
+|---|---|
+| `licenses` | سطر لكل ترخيص مثبَّت: المكوّن الإضافي، والحالة (`valid`، `expiring-soon`، `grace`، `expired`، `seat-not-activated`، `email-mismatch`، `hardware-changed`، …)، ومعرّف الترخيص، والمرخَّص له، وتاريخ الانتهاء مع الأيام المتبقية، والمقاعد، ومقعد هذا التثبيت. |
+| `license` | ترخيص واحد: الحالة والسبب، والمدة، والبريد الإلكتروني للعميل ومدى مطابقته لحساب (`MISMATCH: …` مع السبب)، والمكوّنات الإضافية، والتسلسل، وطريقة تفعيل المقاعد، والمقاعد، وهذا المقعد، والربط بالأجهزة (`HARDWARE CHANGED` عندما يكون المقعد مرتبطًا بأجهزة أخرى)، والشهادات والإيصالات. ويطبع الخيار `--json` المستند نفسه الذي تعيده HTTP API. |
+| `license-set` | يثبِّت ترخيصًا أو يستبدله أو **يجدده**؛ ويُطبَّق التجديد دون إعادة تثبيت المكوّن الإضافي. |
+| `license-settings` | يعرض أو يغيّر مهلة التنبيه قبل انتهاء الصلاحية (بالأيام) وقاعدة مطابقة البريد الإلكتروني؛ ويُظهر هل التفعيل دون اتصال مسموح به على هذا الخادم (وهو إعداد للخادم لا يُغيَّر من هنا). |
+| `seat-activate-online` | يفعِّل مقعدًا عبر خدمة الترخيص التي يحددها الترخيص (ومقعدًا محجوزًا مع `--seat`): لا يحمل الطلب من مكوّنات أجهزة هذا الجهاز سوى تجزئاتها، ثم يُتحقَّق من شهادة المقعد وتُستورد. وعند غياب الاتصال: `error: No connection to the license service …` بعد استنفاد المحاولات. |
+| `seat-transfer` | ينقل مقعد هذا التثبيت المرتبط بأجهزة أخرى (`hardware-changed`) إلى هذا الجهاز عبر الإنترنت؛ ويحدّ الناشر من عدد عمليات النقل في كل فترة. |
+| `seat-deactivate` | يحرِّر مقعد هذا الجهاز (بعد طلب التأكيد؛ ويُستخدم `--yes` في البرامج النصية)، ويكتب الإيصال الموقَّع، ويُبلغ خدمة الترخيص بالتحرير إذا كان الترخيص يحدد خدمة (ولا يُبلغها مع `--no-online`). |
+| `seat-receipt` | يكتب مجددًا إيصالًا أُنشئ سابقًا. |
+| `seat-claim`، `seat-request`، `seat-import` | للتفعيل دون اتصال فقط، وبالاتفاق مع الناشر: تفعيل مقعد محجوز محليًا، وكتابة طلب تفعيل موقَّع بمفتاح التثبيت (ويُرفق الخيار `--replaces` إيصال مقعد محرَّر)، واستيراد شهادة المقعد. وفي غير ذلك تُرفض: `error: Offline activation is switched off on this server: …`. |
+
+تُطبع الأخطاء (عدم وجود ترخيص، أو بريد إلكتروني دون حساب، أو شهادة لتثبيت آخر، أو رفض خدمة الترخيص مع رمزها) بالصيغة `error: …` مع رمز
+خروج غير صفري.
+
 ## أمثلة {#examples}
 
 ```bash
