@@ -110,6 +110,7 @@ Both headers are equivalent. In `Authorization`, write `Bearer` exactly like thi
 | `admin` | Administration (`/api/v1/admin/…`, creating and deleting projects, creating keys for other users). Implies `write`. | Keys of administrators, without a project list |
 
 - Scopes apply **only on the HTTP API**: on `/mcp` every key reads, whatever its scopes.
+- Changes of database infrastructure (connectors, the management database, project databases) need, besides the `admin` scope, `ContextIndex:Api:AllowInfrastructureWithApiKeys=true` on the server (off by default); otherwise they answer `403`.
 - A key never does more than its owner may do **now**: a demoted administrator's `admin` key loses administration at once, and a
   disabled owner's keys stop working.
 - The owner's credentials are never reachable with a key: changing the password, recovery codes and sign-in methods needs a browser

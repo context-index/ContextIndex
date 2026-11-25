@@ -111,6 +111,7 @@ Her iki üst bilgi eşdeğerdir. `Authorization` üst bilgisinde anahtardan önc
 | `admin` | Sistem yönetimi (`/api/v1/admin/…`, projeleri oluşturma ve silme, diğer kullanıcılar için anahtar oluşturma). `write` kapsamını da içerir. | Proje listesi olmadan, yöneticilerin anahtarları |
 
 - Kapsamlar **yalnızca HTTP API'de** geçerlidir: `/mcp` adresinde her anahtar, kapsamları ne olursa olsun okur.
+- Veritabanı altyapısındaki değişiklikler (bağlantılar, yönetim veritabanı, proje veritabanları) `admin` kapsamının yanında sunucuda `ContextIndex:Api:AllowInfrastructureWithApiKeys=true` gerektirir (varsayılan olarak kapalı); aksi halde `403` yanıtı verilir.
 - Bir anahtar hiçbir zaman sahibinin **şu anda** yapabileceğinden fazlasını yapmaz: rolü düşürülen bir yöneticinin `admin` anahtarı sistem
   yönetimi erişimini hemen kaybeder ve devre dışı bırakılan bir sahibin anahtarları çalışmayı durdurur.
 - Sahibin kimlik bilgilerine bir anahtarla hiçbir zaman erişilemez: parolanın, kurtarma kodlarının ve oturum açma yöntemlerinin

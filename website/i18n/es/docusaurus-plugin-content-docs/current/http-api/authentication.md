@@ -110,6 +110,7 @@ Ambos encabezados son equivalentes. En `Authorization`, escriba `Bearer` exactam
 | `admin` | La administración (`/api/v1/admin/…`, crear y eliminar proyectos, crear claves para otros usuarios). Implica `write`. | Claves de administradores, sin lista de proyectos |
 
 - Los ámbitos se aplican **solo en la API HTTP**: en `/mcp`, todas las claves leen, sean cuales sean sus ámbitos.
+- Los cambios de la infraestructura de bases de datos (conexiones, base de datos de gestión, bases de datos de proyectos) necesitan, además del ámbito `admin`, `ContextIndex:Api:AllowInfrastructureWithApiKeys=true` en el servidor (desactivado de forma predeterminada); si no, responden `403`.
 - Una clave nunca hace más de lo que su propietario puede hacer **en ese momento**: la clave `admin` de un administrador al que se le retira el rol pierde la administración de inmediato, y las
   claves de un propietario deshabilitado dejan de funcionar.
 - Las credenciales del propietario nunca son accesibles con una clave: cambiar la contraseña, los códigos de recuperación y los métodos de inicio de sesión requiere una sesión

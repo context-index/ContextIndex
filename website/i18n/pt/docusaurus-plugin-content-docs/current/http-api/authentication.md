@@ -110,6 +110,7 @@ Ambos os cabeçalhos são equivalentes. Em `Authorization`, escreva `Bearer` exa
 | `admin` | Administração (`/api/v1/admin/…`, criar e eliminar projetos, criar chaves para outros utilizadores). Implica `write`. | Chaves de administradores, sem lista de projetos |
 
 - Os âmbitos aplicam-se **apenas na HTTP API**: em `/mcp`, todas as chaves leem, independentemente dos seus âmbitos.
+- As alterações da infraestrutura de bases de dados (ligações, base de dados de gestão, bases de dados dos projetos) precisam, além do âmbito `admin`, de `ContextIndex:Api:AllowInfrastructureWithApiKeys=true` no servidor (desativado por predefinição); caso contrário, respondem `403`.
 - Uma chave nunca faz mais do que o seu proprietário pode fazer **agora**: a chave `admin` de um administrador despromovido perde a administração de imediato, e as
   chaves de um proprietário desativado deixam de funcionar.
 - As credenciais do proprietário nunca são acessíveis com uma chave: alterar a palavra-passe, os códigos de recuperação e os métodos de início de sessão exige uma sessão

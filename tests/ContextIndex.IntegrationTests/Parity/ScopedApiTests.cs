@@ -282,4 +282,29 @@ public sealed class ScopedApiTests(ScopedApiTests.Fixture fixture) : IClassFixtu
         foreach (var path in new[] { "/api/v1/admin/diagnostics", "/api/v1/admin/monitoring/knowledge-storage", "/api/v1/admin/embedding-hardware/compatibility?bytes=1" })
             Assert.Equal(HttpStatusCode.Forbidden, (await writer.GetAsync(path, ct)).StatusCode);
     }
+
+    [Fact]
+    public async Task Admin_keys_may_not_change_database_infrastructure_unless_the_server_allows_it()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var admin = fixture.CreateKeyClient(fixture.AdminKey);
+        // Reading stays possible.
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/v1/admin/storage/defaults", ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/v1/admin/database-connectors", ct)).StatusCode);
+        foreach (var (method, path, body) in new (HttpMethod, string, object?)[]
+                 {
+                     (HttpMethod.Put, "/api/v1/admin/storage/defaults", new { defaultProvider = "sqlite" }),
+                     (HttpMethod.Post, "/api/v1/admin/database-connectors/postgresql/test", new { allowProvisioningProbe = false }),
+                     (HttpMethod.Delete, "/api/v1/admin/database-connectors/postgresql", null),
+                     (HttpMethod.Post, "/api/v1/admin/database/test", new { provider = "sqlite" }),
+                     (HttpMethod.Post, "/api/v1/manage/projects/alpha/storage/plan", new { targetProvider = "sqlite" }),
+                 })
+        {
+            using var request = new HttpRequestMessage(method, path) { Content = body is null ? null : JsonContent.Create(body) };
+            var response = await admin.SendAsync(request, ct);
+            Assert.True(response.StatusCode == HttpStatusCode.Forbidden, $"{method} {path}: {response.StatusCode}");
+            Assert.Contains("AllowInfrastructureWithApiKeys", await response.Content.ReadAsStringAsync(ct), StringComparison.Ordinal);
+        }
+        Assert.Contains("AllowInfrastructureWithApiKeys", (await AuditedAsync("access.denied")).Details, StringComparison.Ordinal);
+    }
 }

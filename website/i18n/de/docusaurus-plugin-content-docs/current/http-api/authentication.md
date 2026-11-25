@@ -110,6 +110,7 @@ Beide Header sind gleichwertig. Schreibe in `Authorization` vor dem Schlüssel `
 | `admin` | Administration (`/api/v1/admin/…`, Erstellen und Löschen von Projekten, Erstellen von Schlüsseln für andere Benutzer). Schliesst `write` ein. | Schlüssel von Administratoren, ohne Projektliste |
 
 - Scopes gelten **nur für die HTTP-API**: Auf `/mcp` liest jeder Schlüssel, unabhängig von seinen Scopes.
+- Änderungen der Datenbank-Infrastruktur (Verbindungen, Verwaltungsdatenbank, Projektdatenbanken) brauchen neben dem Scope `admin` auf dem Server `ContextIndex:Api:AllowInfrastructureWithApiKeys=true` (standardmässig aus); sonst antworten sie mit `403`.
 - Ein Schlüssel tut nie mehr, als sein Eigentümer **jetzt** tun darf: Der `admin`-Schlüssel eines herabgestuften Administrators verliert die Administration sofort, und die
   Schlüssel eines deaktivierten Eigentümers funktionieren nicht mehr.
 - Die Anmeldedaten des Eigentümers sind mit einem Schlüssel nie erreichbar: Das Ändern des Passworts, der Wiederherstellungscodes und der Anmeldemethoden erfordert eine

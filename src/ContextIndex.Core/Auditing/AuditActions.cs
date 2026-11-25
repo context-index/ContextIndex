@@ -152,6 +152,7 @@ public static partial class AuditActions
 
         // System settings, storage and database
         new("settings.updated", "The system settings were changed (old → new)."),
+        new("settings.infrastructure-api-keys-changed", "ContextIndex:Api:AllowInfrastructureWithApiKeys was turned on or off in the configuration (old → new, recorded at startup)."),
         new("storage.defaults-updated", "The default database of new projects was changed (old → new)."),
         new("database.selection-saved", "The management database was selected (takes effect after a restart)."),
         new("database.selection-refused", "A management database selection was refused."),
