@@ -56,6 +56,14 @@ public interface IKnowledgeIndexWriter
     }
 
     /// <summary>
+    /// Where a keyset pass should start (<see cref="EmbeddingWorkQuery.AfterChunkId"/> is ignored): the lowest pending chunk id, found through
+    /// the (project, text hash) index without reading chunk rows, so a pass never walks the chunks embedded before it. Default: unknown (start
+    /// at the beginning).
+    /// </summary>
+    Task<EmbeddingWorkStart> GetPendingEmbeddingsStartAsync(EmbeddingWorkQuery query, CancellationToken cancellationToken) =>
+        Task.FromResult(new EmbeddingWorkStart(1, long.MaxValue));
+
+    /// <summary>
     /// Pending texts that an embedding scope leaves without vectors (chunks in <paramref name="excludedFolders"/>), counted per text hash.
     /// Default: 0.
     /// </summary>

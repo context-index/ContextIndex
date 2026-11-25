@@ -90,6 +90,9 @@ public sealed record EmbeddingWorkPageItem(long ChunkId, string TextHash, string
 /// <param name="Exhausted">True when the page reached the end of the chunks that existed when it was read.</param>
 public sealed record EmbeddingWorkPage(IReadOnlyList<EmbeddingWorkPageItem> Items, long NextAfterChunkId, bool Exhausted);
 
+/// <summary>Where a keyset pass starts: the lowest chunk id without a vector (null: none) and the highest chunk id now.</summary>
+public sealed record EmbeddingWorkStart(long? FirstPendingChunkId, long MaxChunkId);
+
 /// <summary>
 /// State of the approximate vector index of one model in a database that has one (PostgreSQL). Searches are exact unless the state is
 /// <see cref="Ready"/>.

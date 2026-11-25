@@ -437,6 +437,21 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         return new EmbeddingWorkPage(items, next, exhausted);
     }
 
+    /// <summary>The lowest pending chunk id and the highest chunk id (where a keyset pass starts).</summary>
+    public async Task<EmbeddingWorkStart> GetPendingEmbeddingsStartAsync(EmbeddingWorkQuery query, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var maxId = await connection.ExecuteScalarAsync<long?>(new CommandDefinition("SELECT MAX(id) FROM kn_chunks", cancellationToken: cancellationToken)) ?? 0;
+        var parameters = new DynamicParameters(new { modelKey = query.ModelKey, projectIds = query.ProjectIds.ToArray() });
+        var exclusion = ExclusionFilter(query.ExcludedFolders, parameters);
+        var first = await connection.ExecuteScalarAsync<long?>(new CommandDefinition($"""
+            SELECT MIN(c.id) FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
+            WHERE c.project_id = ANY(@projectIds)
+              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash){exclusion}
+            """, parameters, commandTimeout: 0, cancellationToken: cancellationToken));
+        return new EmbeddingWorkStart(first, maxId);
+    }
+
     /// <summary>Pending texts whose every chunk lies in an excluded folder (they stay keyword-only).</summary>
     public async Task<long> CountExcludedPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, IReadOnlyCollection<string> excludedFolders,
         CancellationToken cancellationToken)

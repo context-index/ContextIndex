@@ -79,6 +79,10 @@ public sealed class SqlitePipelineStorageTests(SqliteTestDatabase database) : IC
         Assert.Equal(expected, items.Select(i => i.TextHash).ToHashSet());
         Assert.Equal(expected.Count, (int)await store.CountPendingEmbeddingsAsync(Model, [project], Ct));
         Assert.True(pages >= 7, $"{pages} pages");
+        // A pass starts at the first pending chunk (the chunks of document 0 are embedded, so it is a chunk of document 1).
+        var start = await store.GetPendingEmbeddingsStartAsync(new EmbeddingWorkQuery(Model, [project], 0, 1), Ct);
+        Assert.Equal(items.Min(i => i.ChunkId), start.FirstPendingChunkId);
+        Assert.True(start.MaxChunkId >= items.Max(i => i.ChunkId));
         Assert.Equal(items.Select(i => i.ChunkId).Order(), items.Select(i => i.ChunkId).OrderBy(i => i)); // id order
     }
 
@@ -206,6 +210,8 @@ public sealed class PostgresPipelineStorageTests(PostgresTestDatabase database) 
         Assert.DoesNotContain(scoped, i => i.TextHash is "h-pg 0" or "h-pg 4" or "h-pg 8");
         Assert.Equal(3, await store.CountExcludedPendingEmbeddingsAsync(model, [project], ["tests"], Ct));
         Assert.Equal(13, await store.CountChunksAsync([project], Ct));
+        var start = await store.GetPendingEmbeddingsStartAsync(new EmbeddingWorkQuery(model, [project], 0, 1), Ct);
+        Assert.Equal(items.Min(i => i.ChunkId), start.FirstPendingChunkId);
     }
 
     [PostgresFact]

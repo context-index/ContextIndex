@@ -543,6 +543,27 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         return new EmbeddingWorkPage(items, next, exhausted);
     }
 
+    /// <summary>
+    /// The lowest pending chunk id and the highest chunk id. Without an exclusion the anti-join walks the covering (project, text hash) index
+    /// in hash order (sequential probes of the vector index, no chunk rows read: about 0.6 s on 511,000 chunks), instead of the rowid range
+    /// (random probes: about 7 s).
+    /// </summary>
+    public async Task<EmbeddingWorkStart> GetPendingEmbeddingsStartAsync(EmbeddingWorkQuery query, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        var maxId = await connection.ExecuteScalarAsync<long?>(new CommandDefinition("SELECT MAX(id) FROM kn_chunks", cancellationToken: cancellationToken)) ?? 0;
+        var parameters = new DynamicParameters(new { modelKey = query.ModelKey, projectIds = query.ProjectIds });
+        var exclusion = ExclusionFilter(query.ExcludedFolders, parameters);
+        var first = await connection.ExecuteScalarAsync<long?>(new CommandDefinition(exclusion.Length == 0 ? """
+            SELECT MIN(c.id) FROM kn_chunks c
+            WHERE c.project_id IN @projectIds AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+            """ : $"""
+            SELECT MIN(c.id) FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
+            WHERE c.project_id IN @projectIds AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash){exclusion}
+            """, parameters, cancellationToken: cancellationToken));
+        return new EmbeddingWorkStart(first, maxId);
+    }
+
     /// <summary>Pending texts whose every chunk lies in an excluded folder (they stay keyword-only).</summary>
     public async Task<long> CountExcludedPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, IReadOnlyCollection<string> excludedFolders,
         CancellationToken cancellationToken)
