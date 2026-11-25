@@ -112,6 +112,7 @@ public sealed class CatalogTests
     public void A_changed_feature_flags_its_assets_those_of_its_parents_and_related_features_until_confirmed()
     {
         var set = Set();
+        set.Tutorials.Add(new Tutorial { Id = "later", Title = "Not made yet", Status = "planned", Features = ["overview.activity"] });
         var (resx, languages, settings) = Context(repo);
         var first = CatalogPropagation.Check(set, repo, resx, languages, settings, "c1", new DateTime(2026, 11, 25));
         Assert.Equal(4, first.New.Count);
@@ -138,6 +139,7 @@ public sealed class CatalogTests
         Assert.Equal("changed", set.States.Single(s => s.Feature == "overview.activity").Status);
 
         // Confirmed after re-recording: the tutorial's flags are cleared, the others stay.
+        Assert.DoesNotContain(set.Flags, f => f.Asset == "tutorial:later");
         Assert.Equal(1, CatalogPropagation.Confirm(set, "tutorial:dashboard", null));
         Assert.DoesNotContain(set.Flags, f => f.Asset == "tutorial:dashboard");
         Assert.Contains(set.Flags, f => f.Asset == "screenshot:overview/activity");
