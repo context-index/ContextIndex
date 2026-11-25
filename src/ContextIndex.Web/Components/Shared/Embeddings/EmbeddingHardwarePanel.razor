@@ -118,8 +118,8 @@
         </Section>
 
         <Section TitleContent="@Titled(L["EmbHwConsistency"], L["EmbHwConsistencyHint"], "embedding-consistency-hint")">
-            <div class="ci-ehp-default" data-testid="embedding-consistency">
-                <Select TValue="string" Value="@(overview.FallbackPolicyOwn ?? "")" Label="@L["EmbHwPolicy"]" Id="embedding-fallback-policy" Disabled="@Busy.Contains(ConsistencyKey)"
+            <div class="ci-ehp-default" data-testid="embedding-consistency" data-ui-id="admin.models.hardware-tab.vector-consistency">
+                <Select TValue="string" Value="@(overview.FallbackPolicyOwn ?? "")" Label="@L["EmbHwPolicy"]" Id="embedding-fallback-policy" data-ui-id="admin.models.hardware-tab.vector-consistency.policy" Disabled="@Busy.Contains(ConsistencyKey)"
                         HelperText="@PolicyHelp(overview.FallbackPolicy)" ValueChanged="v => OnConsistencyChange.InvokeAsync((string.IsNullOrEmpty(v) ? null : v, overview.ConsistencyThresholdOwn))">
                     <SelectOption Value="@("")">@L["EmbHwPolicyDefault"]</SelectOption>
                     <SelectOption Value="@EmbeddingFallbackPolicies.Pause">@L["EmbHwPolicyPause"]</SelectOption>
@@ -129,12 +129,12 @@
                 <NumberField TValue="double?" Label="@L["EmbHwThreshold"]" Value="overview.ConsistencyThresholdOwn" Min="0.9" Max="0.999999" Step="0.0001"
                              Placeholder="@L["EmbHwThresholdDefault", EmbeddingConsistency.DefaultThreshold.ToString("0.000", System.Globalization.CultureInfo.CurrentCulture)]"
                              Disabled="@Busy.Contains(ConsistencyKey)" HelperText="@L["EmbHwThresholdHelp"]"
-                             ValueChanged="v => OnConsistencyChange.InvokeAsync((overview.FallbackPolicyOwn, v))" data-testid="embedding-consistency-threshold" />
+                             ValueChanged="v => OnConsistencyChange.InvokeAsync((overview.FallbackPolicyOwn, v))" data-testid="embedding-consistency-threshold" data-ui-id="admin.models.hardware-tab.vector-consistency.threshold" />
             </div>
         </Section>
 
         <Section TitleContent="@Titled(L["EmbHwSessions"], L["EmbHwSessionsHint"], "embedding-sessions-hint")">
-            <div class="ci-ehp-default" data-testid="embedding-sessions">
+            <div class="ci-ehp-default" data-testid="embedding-sessions" data-ui-id="admin.models.hardware-tab.gpu-sessions">
                 <Select TValue="string" Value="@(overview.SessionsPerGpu?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")" Label="@L["EmbHwSessionsLabel"]"
                         Id="embedding-sessions-per-gpu" Disabled="@Busy.Contains(SessionsKey)"
                         HelperText="@(overview.SessionsAutomaticSmall is { } small ? L["EmbHwSessionsAutoNow", small, overview.SessionsAutomaticLarge ?? small] : L["EmbHwSessionsNoGpu"])"
@@ -151,11 +151,11 @@
         @if (overview.PlacementStrategies.Count > 1 && overview.Profiles.Any(p => p.Local))
         {
             <Section TitleContent="@Titled(L["EmbHwPlacement"], L["EmbHwPlacementHint"], "embedding-placement-hint")">
-                <div class="ci-stack" data-testid="embedding-placement-strategies">
+                <div class="ci-stack" data-testid="embedding-placement-strategies" data-ui-id="admin.models.hardware-tab.placement-plugins">
                     @foreach (var profile in overview.Profiles.Where(p => p.Local))
                     {
                         var strategy = overview.PlacementStrategies.FirstOrDefault(s => s.Id == profile.PlacementStrategy);
-                        <div class="ci-ehp-default" data-testid="embedding-placement-row" data-profile="@profile.ProfileId">
+                        <div class="ci-ehp-default" data-testid="embedding-placement-row" data-profile="@profile.ProfileId" data-ui-id="admin.models.hardware-tab.placement-plugins.strategy" data-ui-key="@profile.ProfileId">
                             <Select TValue="string" Value="@profile.PlacementStrategy" Label="@L["EmbHwPlacementFor", profile.DisplayName]" Disabled="@Busy.Contains(PlacementKey(profile.ProfileId))"
                                     ValueChanged="v => OnPlacementChange.InvokeAsync((profile.ProfileId, v, new Dictionary<string, string>()))">
                                 @foreach (var option in overview.PlacementStrategies)
@@ -236,7 +236,7 @@
                                     @foreach (var (device, name) in SpaceTargets(overview, context))
                                     {
                                         <MenuItem Icon="@Icons.Refresh" OnClick="() => OnSwitchSpace.InvokeAsync((context.ProfileId, device, name))" Disabled="@busy"
-                                                  data-testid="embedding-move-space" data-device="@device">@L["EmbHwMoveSpace", name]</MenuItem>
+                                                  data-testid="embedding-move-space" data-device="@device" data-ui-id="admin.models.hardware-tab.profiles.re-embed" data-ui-key="@device">@L["EmbHwMoveSpace", name]</MenuItem>
                                     }
                                 </ChildContent>
                             </Menu>

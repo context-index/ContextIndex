@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 54 |
-| outdated | 4680 |
+| valid | 36 |
+| outdated | 4698 |
 | missing | 0 |
 | failed | 0 |
 
@@ -53,7 +53,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `api-docs/page` | page | `/api/docs` |  | 2 | 4 | admin | 18/18 | user-guide/api-docs.mdx |
+| `api-docs/page` | page | `/api/docs` |  | 2 | 4 | admin | 0/18 | user-guide/api-docs.mdx |
 
 ### audit
 
@@ -797,6 +797,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `api-analytics/groups` | all | outdated | changed: code |
 | `api-analytics/page` | all | outdated | changed: code, style, text |
 | `api-analytics/totals` | all | outdated | changed: code |
+| `api-docs/page` | all | outdated | changed: code |
 | `audit/failures` | all | outdated | changed: code |
 | `audit/page` | all | outdated | changed: code, style, text |
 | `chat-analytics/by-model` | all | outdated | changed: code |
@@ -838,22 +839,22 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `developers/page` | all | outdated | changed: code, style, text |
 | `developers/remote` | all | outdated | changed: code |
 | `diagnostics/page` | all | outdated | changed: code, style, text |
-| `embeddings/catalog-compatibility` | all | outdated | changed: code, style |
+| `embeddings/catalog-compatibility` | all | outdated | changed: code, style, text |
 | `embeddings/change-model` | all | outdated | changed: code, style |
-| `embeddings/downloading` | all | outdated | changed: code, style |
+| `embeddings/downloading` | all | outdated | changed: code, style, text |
 | `embeddings/hardware` | all | outdated | changed: code, style, text |
-| `embeddings/hf-check-incompatible` | all | outdated | changed: code |
-| `embeddings/hf-check-ok` | all | outdated | changed: code |
-| `embeddings/hf-installed` | all | outdated | changed: code |
-| `embeddings/hf-search` | all | outdated | changed: code |
-| `embeddings/license` | all | outdated | changed: code, style |
-| `embeddings/live-usage` | all | outdated | changed: code, style |
-| `embeddings/model-card` | all | outdated | changed: code, style |
+| `embeddings/hf-check-incompatible` | all | outdated | changed: code, text |
+| `embeddings/hf-check-ok` | all | outdated | changed: code, text |
+| `embeddings/hf-installed` | all | outdated | changed: code, text |
+| `embeddings/hf-search` | all | outdated | changed: code, text |
+| `embeddings/license` | all | outdated | changed: code, style, text |
+| `embeddings/live-usage` | all | outdated | changed: code, style, text |
+| `embeddings/model-card` | all | outdated | changed: code, style, text |
 | `embeddings/page` | all | outdated | changed: code, style, text |
-| `embeddings/profile-editor` | all | outdated | changed: code, style |
-| `embeddings/profiles` | all | outdated | changed: code, style |
+| `embeddings/profile-editor` | all | outdated | changed: code, style, text |
+| `embeddings/profiles` | all | outdated | changed: code, style, text |
 | `embeddings/projects` | all | outdated | changed: code, style |
-| `embeddings/use-model` | all | outdated | changed: code, style |
+| `embeddings/use-model` | all | outdated | changed: code, style, text |
 | `explorer/entity` | all | outdated | changed: code, style, text |
 | `explorer/hierarchy` | all | outdated | changed: code, style, text |
 | `explorer/page` | all | outdated | changed: code, style, text |
@@ -876,7 +877,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `indexing/page` | all | outdated | changed: code, style, text |
 | `indexing/run` | all | outdated | changed: code, style, text |
 | `indexing/run-filters` | all | outdated | changed: code, style |
-| `indexing/run-log` | all | outdated | changed: code |
+| `indexing/run-log` | all | outdated | changed: code, text |
 | `indexing/runs` | all | outdated | changed: code, style |
 | `interface/collapsed` | all | outdated | changed: code, style, text |
 | `interface/language` | all | outdated | changed: code |
