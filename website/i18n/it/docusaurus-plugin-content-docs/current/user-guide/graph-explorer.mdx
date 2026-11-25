@@ -54,7 +54,7 @@ sorgenti. Apri <span class="ci-ui">Esplora architettura e grafi</span> nella bar
 6. Il [pannello delle evidenze](#the-evidence-panel): <span class="ci-ui">Selezionare un nodo o una relazione per vederne le evidenze.</span>
 7. La **legenda**: <span class="ci-ui">Arco verificato</span>, <span class="ci-ui">Solo documentato</span>, <span class="ci-ui">Dedotto</span>,
    <span class="ci-ui">Collegamento tra progetti configurato</span>, <span class="ci-ui">In un ciclo</span>, <span class="ci-ui">Gruppo compresso</span> e
-   <span class="ci-ui">… nodi · … relazioni mostrate</span> (<span class="ci-ui">… nodi · … relazioni nascoste dai filtri</span>).
+   <span class="ci-ui">… nodi · … relazioni mostrate</span> (<span class="ci-ui">… nodi · … relazioni nascosti dai filtri</span>).
 
 Sotto la vista: <span class="ci-ui">Calcolato in … ms da … relazioni.</span> Ogni vista ha un link: l'indirizzo contiene la vista e tutti i
 parametri, quindi puoi salvare un grafo nei preferiti e condividerlo.
@@ -126,7 +126,7 @@ Il raggruppamento, i filtri e la compressione vengono applicati nel browser e so
 1. <span class="ci-ui">Riduci zoom</span>, 2. il livello di zoom in percentuale, 3. <span class="ci-ui">Aumenta zoom</span> (anche con la rotellina del mouse).
 4. <span class="ci-ui">Adatta alla vista</span>: mostra l'intero grafo nell'area.
 5. <span class="ci-ui">Ridisponi</span>: dispone nuovamente i nodi.
-6. <span class="ci-ui">Etichette degli archi</span>: scrive la relazione (*chiama*, *importa*, *legge*, …) su ogni linea.
+6. <span class="ci-ui">Etichette degli archi</span>: scrive la relazione (*calls*, *imports*, *reads*, …) su ogni linea.
 7. <span class="ci-ui">Frecce per selezionare, Enter per espandere, + / - per lo zoom, 0 per adattare.</span>
 
 Con il mouse: trascina lo sfondo per spostare il grafo, trascina un nodo per spostarlo, fai clic su un nodo o su una linea per selezionarli, fai doppio clic su un nodo per
@@ -181,7 +181,7 @@ class="ci-ui">Database non disponibile</span> quando pertinente, i dati (<span c
 | <span class="ci-ui">Grafo della conoscenza</span> | Apre il grafo della conoscenza attorno a questo nodo |
 
 Per una **relazione**: <span class="ci-ui">… relazioni</span> combinate in questa linea, indicatori (<span class="ci-ui">Collegamento configurato</span>,
-<span class="ci-ui">tra progetti</span>, <span class="ci-ui">Ciclo</span>, <span class="ci-ui">Aggregato</span>, <span class="ci-ui">Attraversa un confine</span>), <span class="ci-ui">Evidenza più forte: …. Ogni riga qui sotto indica un punto in cui è stata trovata la relazione.</span> e le
+<span class="ci-ui">tra progetti</span>, <span class="ci-ui">Ciclo</span>, <span class="ci-ui">Aggregato</span>, <span class="ci-ui">Attraversa un confine</span>), <span class="ci-ui">Evidenza più forte: …. Ogni riga seguente è un punto in cui è stata trovata la relazione.</span> e le
 righe delle evidenze con file, righe ed estratto. Un collegamento tra progetti configurato non ha righe: <span class="ci-ui">Un amministratore ha configurato questo collegamento tra progetti; non ha evidenze nelle sorgenti.</span> Se ci sono più righe di quelle elencate: <span class="ci-ui">… altre righe di evidenza non sono elencate.</span>
 
 ## Le quattro viste {#the-four-views}
@@ -237,7 +237,7 @@ I grafi di grandi dimensioni vengono troncati al raggiungimento dei limiti e l'e
 
 | Nota | Significato |
 |---|---|
-| <span class="ci-msg">… nodi sono stati omessi al raggiungimento del limite di … nodi. Espandi meno nodi, applica un filtro o aumenta il limite.</span> | Limite *Nodi max.* raggiunto. |
+| <span class="ci-msg">… nodi sono stati esclusi al raggiungimento del limite di … nodi. Espandere meno nodi, filtrare o aumentare il limite.</span> | Limite *Nodi max.* raggiunto. |
 | <span class="ci-msg">… relazioni sono state escluse (limite di archi … o nodi omessi).</span> | |
 | <span class="ci-msg">È stato raggiunto un limite di scansione lato server per questo progetto di grandi dimensioni; aprire una cartella o mettere a fuoco un file per vedere di più.</span> | Usa *Cartella* o *File*. |
 | <span class="ci-msg">È stato raggiunto il limite di profondità; potrebbero esistere relazioni più distanti.</span> | |
@@ -264,7 +264,7 @@ class="ci-ui">Copia Mermaid</span> lo copia, <span class="ci-ui">Scarica Mermaid
 ## Casi d'uso {#use-cases}
 
 - **Familiarizzare con un'applicazione.** Mappa dell'architettura del progetto, raggruppata per struttura: i moduli e le chiamate tra loro.
-- **Orientarsi in una cartella.** Grafo dei file con *Cartella* impostata, *Solo verificate* e *In un ciclo* nella legenda per le importazioni circolari.
+- **Districare una cartella.** Grafo dei file con *Cartella* impostata, *Solo verificate* e *In un ciclo* nella legenda per le importazioni circolari.
 - **Tutto ciò che riguarda una tabella.** Grafo della conoscenza con destinazione `table:orders`, *Includi struttura* per le relative colonne e chiavi.
 - **Documentare il panorama dei sistemi.** Mappa tra progetti, *Esportazione Mermaid*, incolla nel documento di architettura.
 

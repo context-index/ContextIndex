@@ -26,7 +26,7 @@ localizzazione delle richieste, l'endpoint `/culture/set` e il selettore leggono
 | `pt` | Português | Portogallo (`pt.svg`) | da sinistra a destra | Portoghese europeo |
 | `el` | Ελληνικά | Grecia (`gr.svg`) | da sinistra a destra | |
 
-:::note[Traduzioni assistite]
+:::note[Traduzioni assistite da strumenti automatici]
 
 Le versioni inglese e tedesca sono curate dal progetto. Le altre lingue sono state tradotte con l'assistenza dell'IA e vengono verificate
 automaticamente (insieme completo di chiavi, segnaposto, assenza di valori vuoti) e tramite revisione dell'interfaccia, ma non ancora da persone madrelingua.
@@ -79,7 +79,7 @@ Un testo con un conteggio usa un argomento plurale in stile ICU, così mostra «
 
 ### Messaggi dei servizi {#service-messages}
 
-Gli errori di validazione e di dominio dei servizi sono modelli di messaggio in inglese in `ContextIndex.Core.Text.ServiceMessages`, ad esempio
+Gli errori di convalida e di dominio dei servizi sono modelli di messaggio in inglese in `ContextIndex.Core.Text.ServiceMessages`, ad esempio
 `A project with id '{0}' already exists.` L'API HTTP li restituisce in inglese. L'interfaccia li traduce con
 `ServiceMessageLocalizer`: il messaggio viene confrontato con i modelli in inglese e la risorsa `Svc_<Code>` (in questo caso
 `Svc_ProjectIdExists`) viene formattata con gli argomenti estratti. Un messaggio senza modello o senza risorsa viene mostrato
@@ -107,7 +107,7 @@ link a `/culture/set?culture=<code>&returnUrl=…` (`Security/AccountEndpoints.c
 - torna a `returnUrl` (solo indirizzi locali). Un codice sconosciuto non modifica nulla.
 
 Il selettore è un elemento espandibile `<details>`: il pulsante mostra la bandiera attuale e il codice breve (`EN`, `AR` …) e ha il nome
-«Lingua: Inglese» (`LanguagePickerLabel`) per i lettori di schermo; l'elenco mostra la bandiera e il nome nativo di ogni lingua. Funziona
+«Lingua: Italiano» (`LanguagePickerLabel`) per i lettori di schermo; l'elenco mostra la bandiera e il nome nativo di ogni lingua. Funziona
 senza script; `wwwroot/js/ci.js` aggiunge la gestione dei tasti freccia, Home/End, Escape e la chiusura con un clic all'esterno. Le bandiere sono elementi decorativi
 (`alt=""`), SVG ospitati localmente da [flag-icons](https://github.com/lipis/flag-icons) (MIT, `wwwroot/lib/flag-icons`, elencati in
 `THIRD-PARTY-NOTICES.md`), perché Windows non visualizza le emoji delle bandiere.
@@ -190,7 +190,7 @@ Per gli altri sistemi di scrittura si usano i font di sistema come ripiego. Il t
 2. Aggiungi la stessa chiave, nella stessa pull request, a **ogni** `SharedResource.<code>.resx` con il testo tradotto. I test falliscono
    quando in una lingua manca una chiave, è presente una chiave in più, un valore vuoto o segnaposto diversi.
 3. Usa il testo nel componente tramite `L["Key"]` o `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Non
-   scrivere mai testo inglese nel markup: `LocalizationTests` lo fa fallire (i nomi dei prodotti e dei protocolli sono in un breve elenco di eccezioni consentite). `TranslationStyleTests`
+   scrivere mai testo inglese nel markup: in questo caso `LocalizationTests` fallisce (i nomi dei prodotti e dei protocolli sono in un breve elenco di eccezioni consentite). `TranslationStyleTests`
    fallisce quando una traduzione mantiene testo in inglese, una lingua mescola forme allocutive oppure in spagnolo, greco o arabo mancano i rispettivi
    punti interrogativi (per l'arabo anche la virgola e il punto e virgola).
 4. Esegui le verifiche delle risorse:
@@ -220,9 +220,9 @@ traduzione. Vedi [La documentazione di riferimento dell'API](#the-api-reference)
 6. Il sito della documentazione ha un proprio elenco di lingue (`LOCALES` in `website/docusaurus.config.ts`); vedi
    [Tradurre le pagine](./documentation.md#translating-pages).
 
-## Il riferimento API {#the-api-reference}
+## La documentazione di riferimento dell'API {#the-api-reference}
 
-Il riferimento API all'indirizzo `/api/docs` (Scalar) segue la lingua dell'interfaccia della richiesta (`ApiReferenceLocalization`):
+La documentazione di riferimento dell'API all'indirizzo `/api/docs` (Scalar) segue la lingua dell'interfaccia della richiesta (`ApiReferenceLocalization`):
 
 - **Il contenuto**: la pagina carica il documento OpenAPI da `/openapi/v1.json?lang=<code>`. `ApiDocsLocalizer` traduce il
   testo destinato alla lettura (introduzione, nomi visualizzati dei tag, riepiloghi e descrizioni delle operazioni, descrizioni dei parametri e degli schemi,
@@ -250,6 +250,6 @@ Il riferimento API all'indirizzo `/api/docs` (Scalar) segue la lingua dell'inter
 ## Pagine correlate {#related-pages}
 
 - [Sistema di design](./design-system.md): token, componenti e regole dell'interfaccia.
-- [Documentazione e schermate](./documentation.md): il sito della documentazione e le sue traduzioni.
+- [Documentazione e screenshot](./documentation.md): il sito della documentazione e le sue traduzioni.
 - [Test](./testing.md): esecuzione delle suite.
-- [Contribuire e pubblicare versioni](./contributing.md).
+- [Contributi e rilasci](./contributing.md).

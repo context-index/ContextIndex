@@ -27,8 +27,8 @@ shop  Shop system  (enabled, Inherit)
 ```
 
 Riga 1: ID, nome, `enabled` o `disabled` e pianificazione (`Inherit`, `Manual`, `Interval` o `Watch`). Per ogni cartella: nome, percorso,
-tipo (`Documentation`, `Code`, `Mixed`), modalità Git (`Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`), ref se impostato
-e, per un mirror remoto, il relativo URL remoto. Se non ci sono progetti: nessun output, codice di uscita `0`.
+tipo (`Documentation`, `Code`, `Mixed`), modalità Git (`Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`), il ref, se impostato,
+e per un mirror remoto, il relativo URL remoto. Se non ci sono progetti: nessun output, codice di uscita `0`.
 
 ## projects add {#projects-add}
 
@@ -99,9 +99,9 @@ Altri errori:
 |---|---|
 | <span class="ci-msg">error: Usage: contextindex projects add &lt;id&gt; [--name N] [--schedule Manual\|Interval\|Watch\|Inherit] --folder name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode] ...</span> | ID mancante. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;' must start with name=path (name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode]).</span> | La prima parte di un valore `--folder` non contiene `=` o non ha un nome. |
-| <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;part&gt;' must look like key=value (…).</span> | Una parte successiva è priva di `=` o di un valore (le versioni precedenti si arrestavano qui). |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;part&gt;' must look like key=value (…).</span> | Una parte successiva è priva di `=` o di un valore (le versioni precedenti si arrestavano in modo anomalo in questo caso). |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | Una parte compare due volte. |
-| <span class="ci-msg">error: Folder '&lt;spec&gt;': unknown part '&lt;key&gt;='. Use kind=, ref=, remote=, scope= or git= (…).</span> | Una parte contiene un errore di scrittura. |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': unknown part '&lt;key&gt;='. Use kind=, ref=, remote=, scope= or git= (…).</span> | Il nome di una parte è scritto in modo errato. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;value&gt;' is not a valid kind= value. Use one of: documentation, code, mixed.</span> | Un valore `kind=` sconosciuto; lo stesso vale per `scope=` (`local, approved`) e `git=` (`Auto, WorkingTree, Ref, RemoteMirror, None`). |
 | Un messaggio sui criteri delle sorgenti, ad esempio <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | Il percorso è esterno alle radici consentite per le sorgenti (`ContextIndex__AllowedSourceRoots__*`), è un percorso di dispositivo, un link interrotto o la directory stessa dei dati, oppure l'host remoto non è consentito (`ContextIndex__Git__AllowedRemoteHosts__*`). Il messaggio indica la voce di configurazione che lo consentirebbe. Vedi [Rafforzamento della sicurezza](../administration/security-hardening.md). |
 
@@ -113,9 +113,9 @@ contextindex projects remove <id>
 
 Elimina il progetto e i dati del suo indice e lo rimuove dai permessi, dagli ambiti delle chiavi API, dai link tra progetti, dalle esecuzioni e dalla diagnostica. Il
 database del progetto viene **dismesso**, non eliminato: il file o il database PostgreSQL viene conservato finché un amministratore non lo rimuove in
-*Amministrazione → Connessioni ai database*. **I file sorgenti e i repository non vengono mai modificati.** Output:
+*Amministrazione → Connessioni ai database*. **I file sorgente e i repository non vengono mai modificati.** Output:
 <span class="ci-msg">Removed (index data deleted; source files untouched).</span> Non viene richiesta alcuna conferma; l'eliminazione viene
-annotata nel registro di audit.
+registrata nel registro di audit.
 
 | Messaggio | Causa |
 |---|---|
