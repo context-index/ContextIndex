@@ -62,7 +62,7 @@ public sealed record ChatSettings
 
     /// <summary>Context window allocated for the local model (prompt + answer), in tokens.</summary>
     public int ContextLength { get; init; } = 8192;
-    /// <summary>CPU threads for local inference; 0 = automatic (physical cores, fewer when the whole model runs on the GPU).</summary>
+    /// <summary>CPU threads for local inference; 0 = automatic (half of the logical processors, about the physical cores; at most 4 when the whole model runs on the GPU).</summary>
     public int Threads { get; init; }
     /// <summary>
     /// <see cref="ContextIndex.Modules.Chat.Runtime.GpuAccelerationModes"/>: <c>auto</c> (default) runs local models on a GPU through llama.cpp's Vulkan backend when a
