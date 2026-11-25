@@ -6146,10 +6146,10 @@
   <data name="EmbeddingBatchSizeHint" xml:space="preserve"><value>0 = الحجم المفضل للنموذج. تُرتَّب الدفعات حسب طول النص.</value></data>
   <data name="EmbeddingQueueDepth" xml:space="preserve"><value>الدفعات المُعدّة مسبقًا</value></data>
   <data name="EmbeddingQueueDepthHint" xml:space="preserve"><value>0 = تلقائي (4). لا ينتظر النموذج قاعدة البيانات أبدًا.</value></data>
-  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>جلسات النموذج لكل جهاز</value></data>
-  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>الدفعات التي تُحسب في الوقت نفسه على جهاز واحد (0 = تلقائي حسب الذاكرة المتاحة، بين الحد الأدنى والحد الأقصى). وكل جلسة تستهلك ذاكرة.</value></data>
-  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>الحد الأدنى للجلسات</value></data>
-  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>الحد الأقصى للجلسات</value></data>
+  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>دفعات التضمين المتزامنة</value></data>
+  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>عدد الدفعات التي تُسلَّم إلى نموذج التضمين في الوقت نفسه (0 = تلقائي: بعدد جلسات النموذج، بين الحد الأدنى والحد الأقصى؛ ودفعة واحدة على المعالج المركزي). أما جلسات النموذج على كل وحدة GPU فتُضبط في تبويب «العتاد» الخاص بالنموذج (الجلسات لكل وحدة GPU).</value></data>
+  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>الحد الأدنى في الوضع التلقائي</value></data>
+  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>الحد الأقصى في الوضع التلقائي</value></data>
   <data name="EmbeddingScheduler" xml:space="preserve"><value>مجدول التضمين</value></data>
   <data name="EmbeddingSchedulerHint" xml:space="preserve"><value>يوزّع core.default الدفعات على الجلسات. وتأتي إضافة محرك الفهرسة المرخّصة (عدة معالجات رسوميات) بمجدولها الخاص، وبدونها يُستخدم المجدول المدمج.</value></data>
   <data name="VectorIndexDeferredBuild" xml:space="preserve"><value>بناء فهرس المتجهات في PostgreSQL بعد التحميل المجمّع</value></data>
@@ -6172,5 +6172,6 @@
   <data name="ProjectOverrideHint" xml:space="preserve"><value>فارغ: الإعداد العام. 0: تلقائي (هنا: {0}).</value></data>
   <data name="AutomaticModelBatch" xml:space="preserve"><value>الحجم المفضل للنموذج</value></data>
   <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>يمكن لكل مشروع تجاوزه في صفحته.</value></data>
-  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} جلسات أكثر مما يختاره الوضع التلقائي على هذا الجهاز الآن ({1})، والذاكرة المتاحة: {2} غيغابايت. تحتاج كل جلسة إلى ذاكرة لدفعاتها (وعلى معالج الرسوميات إلى نسخة خاصة بها من النموذج). وإن لم تتسع الذاكرة يتباطأ التشغيل أو يعود النموذج إلى عدد أقل من الجلسات، ولا يضيع شيء. اختر 0 (تلقائي) إن لم تكن متأكدًا.</value></data>
+  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} دفعات متزامنة أكثر مما يحسبه النموذج الآن في آن واحد ({1} جلسات)، فتنتظر الدفعات الزائدة جلسةً متاحة وتبقى نصوصها في الذاكرة في أثناء ذلك. ويُزاد عدد الجلسات (ومعه ذاكرة الرسوميات التي تشغلها) من تبويب «العتاد» الخاص بالنموذج. اختر 0 (تلقائي) إن لم تكن متأكدًا.</value></data>
+  <data name="StageState_paused" xml:space="preserve"><value>متوقف مؤقتًا بانتظار الجهاز المناسب</value></data>
 </root>

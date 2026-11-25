@@ -6146,10 +6146,10 @@
   <data name="EmbeddingBatchSizeHint" xml:space="preserve"><value>0 = die bevorzugte Grösse des Modells. Batches werden nach Textlänge sortiert.</value></data>
   <data name="EmbeddingQueueDepth" xml:space="preserve"><value>Im Voraus vorbereitete Batches</value></data>
   <data name="EmbeddingQueueDepthHint" xml:space="preserve"><value>0 = automatisch (4). Das Modell wartet nie auf die Datenbank.</value></data>
-  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Modellsitzungen pro Gerät</value></data>
-  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Batches, die gleichzeitig auf einem Gerät berechnet werden (0 = automatisch nach freiem Speicher, zwischen Minimum und Maximum). Jede Sitzung kostet Speicher.</value></data>
-  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Mindestanzahl Sitzungen</value></data>
-  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Höchstanzahl Sitzungen</value></data>
+  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Gleichzeitige Embedding-Batches</value></data>
+  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Batches, die dem Embedding-Modell gleichzeitig übergeben werden (0 = automatisch: so viele, wie das Modell Sitzungen hat, zwischen Minimum und Maximum; auf der CPU 1). Die Sitzungen pro GPU stellst du im Tab „Hardware“ des Modells ein (Sitzungen pro GPU).</value></data>
+  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Automatisch mindestens</value></data>
+  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Automatisch höchstens</value></data>
   <data name="EmbeddingScheduler" xml:space="preserve"><value>Einbettungs-Scheduler</value></data>
   <data name="EmbeddingSchedulerHint" xml:space="preserve"><value>core.default verteilt die Batches auf die Sitzungen. Ein lizenziertes Indexing-Engine-Plugin (mehrere GPUs) bringt einen eigenen mit; ohne es wird der eingebaute genutzt.</value></data>
   <data name="VectorIndexDeferredBuild" xml:space="preserve"><value>PostgreSQL-Vektorindex nach dem Massenladen erstellen</value></data>
@@ -6172,5 +6172,6 @@
   <data name="ProjectOverrideHint" xml:space="preserve"><value>Leer: die globale Einstellung. 0: automatisch (hier: {0}).</value></data>
   <data name="AutomaticModelBatch" xml:space="preserve"><value>die bevorzugte Grösse des Modells</value></data>
   <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>Projekte können den Wert auf ihrer Seite überschreiben.</value></data>
-  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} Sitzungen sind mehr, als „Automatisch“ auf diesem Rechner gerade wählt ({1}); freier Speicher: {2} GB. Jede Sitzung braucht Speicher für ihre Batches (und auf einer GPU eine eigene Kopie des Modells). Passt es nicht, wird der Lauf langsamer oder das Modell weicht auf weniger Sitzungen aus; nichts geht verloren. Wähle 0 (automatisch), wenn du unsicher bist.</value></data>
+  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} gleichzeitige Batches sind mehr, als das Modell gerade auf einmal berechnet ({1} Sitzungen); die übrigen Batches warten auf eine freie Sitzung und halten ihre Texte so lange im Speicher. Mehr Sitzungen (und den Grafikspeicher, den sie belegen) stellst du im Tab „Hardware“ des Modells ein. Wähle 0 (automatisch), wenn du unsicher bist.</value></data>
+  <data name="StageState_paused" xml:space="preserve"><value>pausiert – wartet auf sein Gerät</value></data>
 </root>

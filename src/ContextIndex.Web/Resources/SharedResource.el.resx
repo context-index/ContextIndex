@@ -6146,10 +6146,10 @@
   <data name="EmbeddingBatchSizeHint" xml:space="preserve"><value>0 = το προτιμώμενο μέγεθος του μοντέλου. Οι δέσμες ταξινομούνται κατά μήκος κειμένου.</value></data>
   <data name="EmbeddingQueueDepth" xml:space="preserve"><value>Δέσμες προετοιμασμένες εκ των προτέρων</value></data>
   <data name="EmbeddingQueueDepthHint" xml:space="preserve"><value>0 = αυτόματα (4). Το μοντέλο δεν περιμένει ποτέ τη βάση δεδομένων.</value></data>
-  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Συνεδρίες μοντέλου ανά συσκευή</value></data>
-  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Δέσμες που υπολογίζονται ταυτόχρονα σε μία συσκευή (0 = αυτόματα βάσει ελεύθερης μνήμης, μεταξύ ελάχιστου και μέγιστου). Κάθε συνεδρία καταναλώνει μνήμη.</value></data>
-  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Ελάχιστες συνεδρίες</value></data>
-  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Μέγιστες συνεδρίες</value></data>
+  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Ταυτόχρονες δέσμες ενσωμάτωσης</value></data>
+  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Δέσμες που παραδίδονται ταυτόχρονα στο μοντέλο ενσωμάτωσης (0 = αυτόματα: όσες και οι συνεδρίες του μοντέλου, μεταξύ ελάχιστου και μέγιστου· στη CPU 1). Οι συνεδρίες ανά GPU ορίζονται στην καρτέλα «Υλικό» του μοντέλου (Συνεδρίες ανά GPU).</value></data>
+  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Αυτόματα τουλάχιστον</value></data>
+  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Αυτόματα το πολύ</value></data>
   <data name="EmbeddingScheduler" xml:space="preserve"><value>Χρονοπρογραμματιστής ενσωματώσεων</value></data>
   <data name="EmbeddingSchedulerHint" xml:space="preserve"><value>Το core.default κατανέμει τις δέσμες στις συνεδρίες. Ένα αδειοδοτημένο πρόσθετο indexing-engine (πολλές GPU) φέρνει το δικό του· χωρίς αυτό χρησιμοποιείται το ενσωματωμένο.</value></data>
   <data name="VectorIndexDeferredBuild" xml:space="preserve"><value>Δημιουργία του ευρετηρίου διανυσμάτων PostgreSQL μετά τη μαζική φόρτωση</value></data>
@@ -6172,5 +6172,6 @@
   <data name="ProjectOverrideHint" xml:space="preserve"><value>Κενό: η γενική ρύθμιση. 0: αυτόματα (εδώ: {0}).</value></data>
   <data name="AutomaticModelBatch" xml:space="preserve"><value>το προτιμώμενο μέγεθος του μοντέλου</value></data>
   <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>Τα έργα μπορούν να το αλλάξουν στη σελίδα τους.</value></data>
-  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>Οι {0} συνεδρίες είναι περισσότερες από όσες επιλέγει τώρα η αυτόματη ρύθμιση σε αυτό το μηχάνημα ({1})· ελεύθερη μνήμη: {2} GB. Κάθε συνεδρία χρειάζεται μνήμη για τις δέσμες της (και σε GPU δικό της αντίγραφο του μοντέλου). Αν δεν χωράει, η εκτέλεση επιβραδύνεται ή το μοντέλο επιστρέφει σε λιγότερες συνεδρίες· τίποτα δεν χάνεται. Επιλέξτε 0 (αυτόματα) αν δεν είστε σίγουροι.</value></data>
+  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>Οι {0} ταυτόχρονες δέσμες είναι περισσότερες από όσες υπολογίζει τώρα το μοντέλο μαζί ({1} συνεδρίες)· οι επιπλέον δέσμες περιμένουν ελεύθερη συνεδρία και στο μεταξύ κρατούν τα κείμενά τους στη μνήμη. Περισσότερες συνεδρίες (και τη μνήμη γραφικών που καταλαμβάνουν) ορίζετε στην καρτέλα «Υλικό» του μοντέλου. Επιλέξτε 0 (αυτόματα) αν δεν είστε σίγουροι.</value></data>
+  <data name="StageState_paused" xml:space="preserve"><value>σε παύση — αναμένει τη συσκευή του</value></data>
 </root>

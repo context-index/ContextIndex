@@ -6146,10 +6146,10 @@
   <data name="EmbeddingBatchSizeHint" xml:space="preserve"><value>0 = modelin tercih ettiği boyut. Gruplar metin uzunluğuna göre sıralanır.</value></data>
   <data name="EmbeddingQueueDepth" xml:space="preserve"><value>Önceden hazırlanan gruplar</value></data>
   <data name="EmbeddingQueueDepthHint" xml:space="preserve"><value>0 = otomatik (4). Model hiçbir zaman veritabanını beklemez.</value></data>
-  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Cihaz başına model oturumu</value></data>
-  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Bir cihazda aynı anda hesaplanan gruplar (0 = boş belleğe göre otomatik, en az ile en çok arasında). Her oturum bellek kullanır.</value></data>
-  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>En az oturum</value></data>
-  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>En çok oturum</value></data>
+  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Eşzamanlı gömme grupları</value></data>
+  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Gömme modeline aynı anda verilen gruplar (0 = otomatik: modelin oturum sayısı kadar, en az ile en çok arasında; CPU'da 1). GPU başına oturumlar modelin «Donanım» sekmesinden belirlenir (GPU başına oturum).</value></data>
+  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Otomatikte en az</value></data>
+  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Otomatikte en çok</value></data>
   <data name="EmbeddingScheduler" xml:space="preserve"><value>Embedding zamanlayıcısı</value></data>
   <data name="EmbeddingSchedulerHint" xml:space="preserve"><value>core.default grupları oturumlara dağıtır. Lisanslı bir indexing-engine eklentisi (birden çok GPU) kendi zamanlayıcısını getirir; o yoksa yerleşik olan kullanılır.</value></data>
   <data name="VectorIndexDeferredBuild" xml:space="preserve"><value>PostgreSQL vektör dizinini toplu yüklemeden sonra oluştur</value></data>
@@ -6172,5 +6172,6 @@
   <data name="ProjectOverrideHint" xml:space="preserve"><value>Boş: genel ayar. 0: otomatik (burada: {0}).</value></data>
   <data name="AutomaticModelBatch" xml:space="preserve"><value>modelin tercih ettiği boyut</value></data>
   <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>Projeler bunu kendi sayfalarında değiştirebilir.</value></data>
-  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} oturum, otomatik modun bu makinede şu anda seçtiğinden ({1}) fazla; boş bellek: {2} GB. Her oturum grupları için bellek (GPU'da ise modelin kendi kopyasını) gerektirir. Sığmazsa çalışma yavaşlar ya da model daha az oturuma döner; hiçbir şey kaybolmaz. Emin değilseniz 0 (otomatik) seçin.</value></data>
+  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} eşzamanlı grup, modelin şu anda aynı anda hesapladığından ({1} oturum) fazla; fazladan gruplar boş bir oturum bekler ve bu sırada metinlerini bellekte tutar. Daha fazla oturum (ve kapladıkları grafik belleği) modelin «Donanım» sekmesinden belirlenir. Emin değilseniz 0 (otomatik) seçin.</value></data>
+  <data name="StageState_paused" xml:space="preserve"><value>duraklatıldı — kendi cihazını bekliyor</value></data>
 </root>

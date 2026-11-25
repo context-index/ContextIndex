@@ -6146,10 +6146,10 @@
   <data name="EmbeddingBatchSizeHint" xml:space="preserve"><value>0 = o tamanho preferido do modelo. Os lotes são ordenados pelo comprimento do texto.</value></data>
   <data name="EmbeddingQueueDepth" xml:space="preserve"><value>Lotes preparados com antecedência</value></data>
   <data name="EmbeddingQueueDepthHint" xml:space="preserve"><value>0 = automático (4). O modelo nunca espera pela base de dados.</value></data>
-  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Sessões do modelo por dispositivo</value></data>
-  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Lotes calculados ao mesmo tempo num dispositivo (0 = automático pela memória livre, entre o mínimo e o máximo). Cada sessão consome memória.</value></data>
-  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Sessões mínimas</value></data>
-  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Sessões máximas</value></data>
+  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Lotes de embeddings em simultâneo</value></data>
+  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Lotes entregues ao mesmo tempo ao modelo de embeddings (0 = automático: tantos quantas as sessões do modelo, entre o mínimo e o máximo; no CPU, 1). As sessões por GPU configuram-se no separador «Hardware» do modelo (Sessões por GPU).</value></data>
+  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Mínimo em automático</value></data>
+  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Máximo em automático</value></data>
   <data name="EmbeddingScheduler" xml:space="preserve"><value>Planeador de embeddings</value></data>
   <data name="EmbeddingSchedulerHint" xml:space="preserve"><value>core.default distribui os lotes pelas sessões. Um plugin indexing-engine licenciado (várias GPU) traz o seu; sem ele é usado o integrado.</value></data>
   <data name="VectorIndexDeferredBuild" xml:space="preserve"><value>Criar o índice vetorial do PostgreSQL após o carregamento em massa</value></data>
@@ -6172,5 +6172,6 @@
   <data name="ProjectOverrideHint" xml:space="preserve"><value>Vazio: a definição global. 0: automático (aqui: {0}).</value></data>
   <data name="AutomaticModelBatch" xml:space="preserve"><value>o tamanho preferido do modelo</value></data>
   <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>Os projetos podem substituí-lo na sua página.</value></data>
-  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} sessões são mais do que o modo automático escolhe agora nesta máquina ({1}); memória livre: {2} GB. Cada sessão precisa de memória para os seus lotes (e, numa GPU, de uma cópia própria do modelo). Se não couber, a execução abranda ou o modelo recua para menos sessões; nada se perde. Escolha 0 (automático) em caso de dúvida.</value></data>
+  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} lotes em simultâneo são mais do que o modelo calcula de uma vez neste momento ({1} sessões); os lotes a mais aguardam uma sessão livre e, entretanto, mantêm os seus textos em memória. Mais sessões (e a memória de vídeo que ocupam) configuram-se no separador «Hardware» do modelo. Escolha 0 (automático) em caso de dúvida.</value></data>
+  <data name="StageState_paused" xml:space="preserve"><value>em pausa — à espera do seu dispositivo</value></data>
 </root>

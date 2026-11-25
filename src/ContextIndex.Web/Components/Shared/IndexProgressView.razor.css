@@ -23,3 +23,4 @@
     .ci-worker-current { grid-column: auto; }
     .ci-stage-name { min-width: 0; }
 }
+.ci-stage-note { font-size: 12px; color: var(--ci-warning-text, var(--ci-text-muted)); overflow-wrap: anywhere; }

@@ -92,6 +92,11 @@ public sealed class StageMeter(string stage, string unit)
 
     public void SetQueueDepth(int depth) => Volatile.Write(ref queueDepth, depth);
 
+    private string? note;
+
+    /// <summary>Why the stage is in its state (shown with its bar).</summary>
+    public void SetNote(string? value) => Volatile.Write(ref note, value);
+
     /// <summary>Items per second over the recent window (null until two samples a second apart exist).</summary>
     public double? PerSecond()
     {
@@ -132,6 +137,7 @@ public sealed class StageMeter(string stage, string unit)
             Volatile.Read(ref queueDepth), Unit)
         {
             Workers = workers.Values.OrderBy(w => w.Order).Select(w => w.Snapshot(currentState)).ToList(),
+            Note = Volatile.Read(ref note),
         };
     }
 }

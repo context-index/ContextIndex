@@ -37,6 +37,13 @@ public sealed class CountingEmbeddingProviderFactory : IEmbeddingProviderFactory
     public ConcurrentQueue<int> BatchSizes { get; } = new();
     /// <summary>Evaluated at the first call (e.g. how many files the file stage had finished then).</summary>
     public Func<int>? Probe { get; set; }
+    /// <summary>What the provider reports as its sessions (<see cref="IEmbeddingCapacity.MaxConcurrentCalls"/>).</summary>
+    public int Sessions { get; set; } = 2;
+    /// <summary>Passage calls after which the provider pauses (throws <see cref="EmbeddingPausedException"/>, like the vector-space guard).</summary>
+    public int? PauseAfterCalls { get; set; }
+    /// <summary>Query calls (the device probe before the stage).</summary>
+    public int QueryCalls => Volatile.Read(ref queryCalls);
+    private int queryCalls;
     public int? ProbeAtFirstCall { get; private set; }
     private int calls;
 
@@ -54,8 +61,11 @@ public sealed class CountingEmbeddingProviderFactory : IEmbeddingProviderFactory
         scope.ServiceProvider.GetRequiredService<IEmbeddingService>().Invalidate();
     }
 
-    private sealed class Provider(EmbeddingProfile profile, CountingEmbeddingProviderFactory owner) : IEmbeddingProvider
+    private sealed class Provider(EmbeddingProfile profile, CountingEmbeddingProviderFactory owner) : IEmbeddingProvider, IEmbeddingCapacity
     {
+        public int MaxConcurrentCalls => owner.Sessions;
+        public bool OnGpu => false;
+        public int BatchTokens => 0;
         public string ModelKey => profile.ModelKey;
         public int Dimensions => 8;
         public int PreferredBatchSize => 8;
@@ -63,7 +73,15 @@ public sealed class CountingEmbeddingProviderFactory : IEmbeddingProviderFactory
 
         public async Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
         {
-            if (Interlocked.Increment(ref owner.calls) == 1 && owner.Probe is { } probe) owner.ProbeAtFirstCall = probe();
+            if (purpose == EmbeddingPurpose.Query)
+            {
+                // Queries are not indexing work (the stage's device probe): not counted.
+                Interlocked.Increment(ref owner.queryCalls);
+                return inputs.Select(_ => Enumerable.Repeat(0.5f, 8).ToArray()).ToList();
+            }
+            var call = Interlocked.Increment(ref owner.calls);
+            if (call > owner.PauseAfterCalls) throw new EmbeddingPausedException("Embedding paused: the GPU of the vector space is not available (test).");
+            if (call == 1 && owner.Probe is { } probe) owner.ProbeAtFirstCall = probe();
             await Task.Delay(owner.Delay, cancellationToken);
             owner.BatchSizes.Enqueue(inputs.Count);
             foreach (var input in inputs) owner.Texts.Enqueue(input);
@@ -401,6 +419,84 @@ public sealed class ParallelPipelineTests
     // ------------------------------------------------------------------ pause, resume, recovery
 
     [Fact]
+    public async Task A_provider_pause_stops_the_embedding_stage_without_failing_the_run()
+    {
+        var embeddings = new CountingEmbeddingProviderFactory { Delay = TimeSpan.FromMilliseconds(5), PauseAfterCalls = 2, Sessions = 1 };
+        await using var env = await TestEnvironment.CreateAsync(fakeEmbeddings: false, configureServices: s => s.AddSingleton<IEmbeddingProviderFactory>(embeddings));
+        await CountingEmbeddingProviderFactory.UseAsync(env);
+        await SettingsAsync(env, s => s.EmbeddingOverlap = EmbeddingOverlapMode.AfterFiles);
+        await ProjectAsync(env, "pa", await DocsAsync(env, "pa", files: 30));
+        var snapshots = new ConcurrentQueue<IndexProgress>();
+        var tracker = env.Services.GetRequiredService<IIndexProgressTracker>();
+        tracker.Changed += snapshots.Enqueue;
+        IndexRun run;
+        try { run = await env.IndexAsync("pa"); }
+        finally { tracker.Changed -= snapshots.Enqueue; }
+
+        // Not a failure: the run succeeds, the vectors computed before the pause are kept, the rest stays pending for the next run.
+        Assert.Equal(IndexRunStatus.Succeeded, run.Status);
+        Assert.InRange(run.ChunksEmbedded, 1, 2 * 8);
+        Assert.True(run.EmbeddingsPending > 0, "the remaining chunks stay pending");
+        var writer = env.Services.GetRequiredService<IKnowledgeIndexWriter>();
+        var model = (await env.WithScopeAsync(sp => sp.GetRequiredService<IEmbeddingProfileStore>().GetDefaultAsync(Ct)))!.ModelKey;
+        Assert.Equal(run.EmbeddingsPending, await writer.CountPendingEmbeddingsAsync(model, ["pa"], Ct));
+
+        // A distinct stage state with the provider's reason, an information (not a warning) in the run's diagnostics.
+        var embed = snapshots.Last().Stages.Single(s => s.Stage == IndexStages.Embed);
+        Assert.Equal(IndexStageStates.Paused, embed.State);
+        Assert.Contains("not available", embed.Note, StringComparison.Ordinal);
+        var diagnostics = await env.WithScopeAsync(sp => sp.GetRequiredService<IIndexingDb>().IndexDiagnostics.AsNoTracking().Where(d => d.RunId == run.Id).ToListAsync(Ct));
+        var paused = Assert.Single(diagnostics, d => d.Component == "embeddings");
+        Assert.Equal(DiagnosticSeverity.Info, paused.Severity);
+        Assert.Contains("when the device is back", paused.Message, StringComparison.Ordinal);
+
+        // When the device is back, the next run embeds only what was left.
+        embeddings.PauseAfterCalls = null;
+        var before = embeddings.Texts.Count;
+        var next = await env.IndexAsync("pa");
+        Assert.Equal(IndexRunStatus.Succeeded, next.Status);
+        Assert.Equal(0, next.EmbeddingsPending);
+        Assert.Equal(run.EmbeddingsPending, embeddings.Texts.Count - before);
+    }
+
+    [Fact]
+    public void The_built_in_executor_follows_the_providers_sessions()
+    {
+        var factory = new ProviderEmbeddingExecutorFactory();
+        var gpu = new CapacityProvider(3);
+        // Automatic: the provider's sessions, within the administrator's bounds.
+        Assert.Equal(3, Assert.Single(factory.TryCreate(gpu, new EmbeddingSessionPoolOptions())!).Capacity.MaxConcurrentBatches);
+        Assert.Equal(2, Assert.Single(factory.TryCreate(gpu, new EmbeddingSessionPoolOptions(null, 1, 2))!).Capacity.MaxConcurrentBatches);
+        Assert.Equal(3, ProviderEmbeddingExecutorFactory.AutomaticBatches(gpu));
+        // A fixed number applies as it is (more calls wait for a free session); the device kind comes from the provider.
+        var fixedCount = Assert.Single(factory.TryCreate(gpu, new EmbeddingSessionPoolOptions(5))!);
+        Assert.Equal(5, fixedCount.Capacity.MaxConcurrentBatches);
+        Assert.Equal(EmbeddingDeviceKinds.Gpu, fixedCount.Capacity.DeviceKind);
+        // Providers without a capacity (servers, plugins) are always called one batch at a time.
+        var plain = new PlainProvider();
+        Assert.Equal(1, Assert.Single(factory.TryCreate(plain, new EmbeddingSessionPoolOptions(4))!).Capacity.MaxConcurrentBatches);
+        Assert.Equal(1, ProviderEmbeddingExecutorFactory.AutomaticBatches(plain));
+        Assert.Equal(EmbeddingDeviceKinds.Unknown, factory.TryCreate(plain, new EmbeddingSessionPoolOptions())![0].Capacity.DeviceKind);
+    }
+
+    private class PlainProvider : IEmbeddingProvider
+    {
+        public string ModelKey => "plain";
+        public int Dimensions => 4;
+        public int PreferredBatchSize => 8;
+        public Task<EmbeddingAvailability> CheckAvailabilityAsync(CancellationToken cancellationToken) => Task.FromResult(new EmbeddingAvailability(true, "ok"));
+        public Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<float[]>>(inputs.Select(_ => new float[4]).ToList());
+    }
+
+    private sealed class CapacityProvider(int sessions) : PlainProvider, IEmbeddingCapacity
+    {
+        public int MaxConcurrentCalls => sessions;
+        public bool OnGpu => true;
+        public int BatchTokens => 8192;
+    }
+
+    [Fact]
     public async Task A_paused_run_keeps_its_work_and_resumes_without_redoing_it()
     {
         var embeddings = new CountingEmbeddingProviderFactory { Delay = TimeSpan.FromMilliseconds(150) };
@@ -580,9 +676,10 @@ public sealed class ParallelPipelineTests
         env.WithScopeAsync(sp => sp.GetRequiredService<IIndexingDb>().IndexRuns.AsNoTracking().ToListAsync());
 
     private static Task<IndexRun> WaitForRunAsync(TestEnvironment env, Func<IndexRun, bool> predicate, string what) =>
-        WaitForAsync(async () => (await RunsAsync(env)).FirstOrDefault(predicate), what);
+        WaitForAsync(async () => (await RunsAsync(env)).FirstOrDefault(predicate), what, async () => string.Join("; ",
+            (await RunsAsync(env)).Select(r => $"{r.Id}: {r.Status} phase {r.Phase} files {r.FilesProcessed} embedded {r.ChunksEmbedded} ({r.Summary})")));
 
-    private static async Task<T> WaitForAsync<T>(Func<Task<T?>> probe, string what) where T : class
+    private static async Task<T> WaitForAsync<T>(Func<Task<T?>> probe, string what, Func<Task<string>>? describe = null) where T : class
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Ct);
         timeout.CancelAfter(Generous);
@@ -590,7 +687,10 @@ public sealed class ParallelPipelineTests
         {
             if (await probe() is { } value) return value;
             try { await Task.Delay(50, timeout.Token); }
-            catch (OperationCanceledException) when (!Ct.IsCancellationRequested) { Assert.Fail("Timed out waiting for " + what); }
+            catch (OperationCanceledException) when (!Ct.IsCancellationRequested)
+            {
+                Assert.Fail("Timed out waiting for " + what + (describe is null ? "" : " (" + await describe() + ")"));
+            }
         }
     }
 }

@@ -1,12 +1,15 @@
 @page "/admin/settings"
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inherits AppComponentBase
+@using ContextIndex.Core.Plugins
 @using ContextIndex.Core.Projects
 @using ContextIndex.Core.Settings
 @using ContextIndex.Modules.Knowledge
 @using ContextIndex.Modules.Projects
 @inject ISettingsStore SettingsStore
 @inject SourcePathPolicy PathPolicy
+@inject IEmbeddingService Embeddings
+@inject IEmbeddingProfileStore EmbeddingProfiles
 
 <PageTitle>@L["Settings"] · ContextIndex</PageTitle>
 
@@ -99,11 +102,10 @@
                 <TextField @bind-Value="settings.EmbeddingScheduler" Id="settings-embedding-scheduler" Error="@ErrorFor("EmbeddingScheduler")"
                            Label="@L["EmbeddingScheduler"]" HelperText="@L["EmbeddingSchedulerHint"]" Mono="true" />
             </div>
-            @if (settings.EmbeddingSessionsPerDevice > AutomaticSessions)
+            @if (settings.EmbeddingSessionsPerDevice > ModelSessions)
             {
                 <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="sessions-memory-warning">
-                    @L["EmbeddingSessionsMemoryWarning", settings.EmbeddingSessionsPerDevice, AutomaticSessions,
-                        (ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AvailableMemoryBytes() / 1024d / 1024 / 1024).ToString("N1", System.Globalization.CultureInfo.CurrentCulture)]
+                    @L["EmbeddingSessionsMemoryWarning", settings.EmbeddingSessionsPerDevice, ModelSessions]
                 </Callout>
             }
             <Checkbox Switch="true" @bind-Value="settings.VectorIndexDeferredBuild" Label="@L["VectorIndexDeferredBuild"]" Description="@L["VectorIndexDeferredBuildHint"]"
@@ -173,10 +175,15 @@
     private bool saving;
     private string skipFolders = "";
 
-    private static int AutomaticSessions => ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticSessions(new(null, 1, 16));
+    /// <summary>The default model's provider (its sessions decide "automatic"); null when it could not be loaded.</summary>
+    private IEmbeddingProvider? defaultProvider;
+
+    /// <summary>What the default model computes at once now (its sessions; 1 on the CPU or before a GPU model is loaded).</summary>
+    private int ModelSessions => ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.ModelSessions(defaultProvider);
 
     private string SessionsHint => settings is null ? L["EmbeddingSessionsPerDeviceHint"] : L["EmbeddingSessionsPerDeviceHint"] + " " +
-        L["AutomaticValue", ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticSessions(new(null, settings.EmbeddingSessionsMin, settings.EmbeddingSessionsMax))];
+        L["AutomaticValue", ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticBatches(defaultProvider,
+            new(null, settings.EmbeddingSessionsMin, settings.EmbeddingSessionsMax))];
 
     /// <summary>The hint plus what automatic means on this server ("automatic: 8 workers").</summary>
     private string ParseWorkersHint => L["IndexingParseWorkersHint"] + " " +
@@ -234,6 +241,16 @@
             Bind(await InBackgroundAsync(ct => SettingsStore.GetAsync(ct)));
             storedAuditRetentionDays = settings!.AuditRetentionDays;
         });
+        try
+        {
+            defaultProvider = await InBackgroundAsync(async ct => await EmbeddingProfiles.GetDefaultAsync(ct) is { } profile
+                ? await Embeddings.GetProviderAsync(profile.Id, ct) : null);
+        }
+        catch (Exception) when (!Aborted.IsCancellationRequested)
+        {
+            // Only the "automatic" hint depends on it.
+            defaultProvider = null;
+        }
     }
 
     /// <summary>The saved audit retention: turning the deletion of audit entries on or shortening it needs a second confirmation.</summary>
