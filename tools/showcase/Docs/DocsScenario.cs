@@ -344,32 +344,38 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         log("Working installation");
         // --reuse-data: keep the indexed projects of the previous run (template and capture work); otherwise everything is fresh.
         var reuse = options.ReuseData && Directory.Exists(Path.Combine(options.WorkDirectory, "data"));
-        // Taken after the indexing, released after the host (declared before it): GpuLease.
-        await using var gpu = new GpuLease(options.CacheDirectory, log, "models");
-        await using var host = await StartAsync("data", new Dictionary<string, string>
+        var settings = new Dictionary<string, string>
         {
             // The downloaded GGUF files stay in the cache between runs (the data directory is always fresh).
             ["ContextIndex:Chat:ModelsDirectory"] = modelsDirectory,
-        }, reuse);
-        var user = await host.EnsureAdministratorAsync(AdminUserName, AdminDisplayName, null);
-        var scope = DemoHost.AdminScope with { UserId = user.Id, DisplayName = AdminDisplayName };
-        if (!reuse) await new DemoSeeder(host, options, log).InstallEmbeddingModelAsync();
-
-        if (!reuse)
-            foreach (var repo in RealRepositories.All) await host.CreateProjectAsync(RealRepositories.ToProject(repo, reposRoot));
-        foreach (var repo in reuse ? Array.Empty<RealRepository>() : RealRepositories.All)
+        };
+        // The indexing on a host of its own: it stops before the chat models are waited for (GpuLease), so a process that waits holds
+        // no running app and its memory.
+        await using (var indexing = await StartAsync("data", settings, reuse))
         {
-            var stopwatch = Stopwatch.StartNew();
-            var run = await host.IndexAndWaitAsync(repo.Id, TimeSpan.FromMinutes(60));
-            log($"  {repo.Name}: {run.Status}, {run.FilesAdded + run.FilesChanged} files, {run.ChunksEmbedded} chunks embedded in {stopwatch.Elapsed:mm\\:ss}");
-            if (run.Status is not (IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors))
-                throw new InvalidOperationException($"Indexing {repo.Id} ended with {run.Status}: {run.Error}");
+            await indexing.EnsureAdministratorAsync(AdminUserName, AdminDisplayName, null);
+            if (!reuse) await new DemoSeeder(indexing, options, log).InstallEmbeddingModelAsync();
+            if (!reuse)
+                foreach (var repo in RealRepositories.All) await indexing.CreateProjectAsync(RealRepositories.ToProject(repo, reposRoot));
+            foreach (var repo in reuse ? Array.Empty<RealRepository>() : RealRepositories.All)
+            {
+                var stopwatch = Stopwatch.StartNew();
+                var run = await indexing.IndexAndWaitAsync(repo.Id, TimeSpan.FromMinutes(60));
+                log($"  {repo.Name}: {run.Status}, {run.FilesAdded + run.FilesChanged} files, {run.ChunksEmbedded} chunks embedded in {stopwatch.Elapsed:mm\\:ss}");
+                if (run.Status is not (IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors))
+                    throw new InvalidOperationException($"Indexing {repo.Id} ended with {run.Status}: {run.Error}");
+            }
         }
 
+        // The chat models, one generator process at a time; released after the host (declared before it).
+        await using var gpu = new GpuLease(options.CacheDirectory, log, "models");
         await gpu.AcquireAsync();
         // The GPU self-test is remembered next to the models: start without it, so the first load tests the GPU as on a new machine
         // (under the lease: the model cache is shared by the generator processes).
         File.Delete(Path.Combine(modelsDirectory, ".gpu-selftest.json"));
+        await using var host = await StartAsync("data", settings, reuse: true);
+        var user = await host.EnsureAdministratorAsync(AdminUserName, AdminDisplayName, null);
+        var scope = DemoHost.AdminScope with { UserId = user.Id, DisplayName = AdminDisplayName };
         await DownloadChatModelsAsync(host, scope, chatModels);
         await ConfigureChatAsync(host, scope, chatModels);
         await AcknowledgeAlertsAsync(host, scope);
