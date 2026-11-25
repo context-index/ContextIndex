@@ -8,7 +8,7 @@ description: "شغّل ContextIndex في حاوية: الصورة وملفات C
 
 | الملف | الاستخدام |
 |---|---|
-| `compose.release.yaml` | صورة **منشورة** بإصدار محدد، مع SQLite وإعدادات لتعزيز الأمان (نظام ملفات جذر للقراءة فقط، ومن دون قدرات). للاستخدام اليومي. |
+| `compose.release.yaml` | صورة **منشورة** بإصدار محدد، مع SQLite وإعدادات لتعزيز الأمان (نظام ملفات جذر للقراءة فقط، ومن دون أي قدرات Linux (capabilities)). للاستخدام اليومي. |
 | `compose.release.postgres.yaml` | ملف يُطبّق فوق `compose.release.yaml`: يضيف PostgreSQL مع pgvector، ودورًا مخصصًا للتطبيق. |
 | `compose.yaml` | الصورة **المبنية من المصدر** (`docker/Dockerfile`)، مع SQLite. للتطوير والاختبارات. |
 | `compose.postgres.yaml` | ملف يُطبّق فوق `compose.yaml`: يضيف PostgreSQL مع pgvector. |
@@ -56,7 +56,7 @@ CONTEXTINDEX_VERSION=<version>
 # CONTEXTINDEX_PORT=5184
 ```
 
-### 2. ربط مصادرك {#2-mount-your-sources}
+### 2. ربط المصادر {#2-mount-your-sources}
 
 عدّل `volumes` في خدمة `contextindex` واربط كل مجلد تريد فهرسته **للقراءة فقط** ضمن `/sources`:
 
@@ -140,12 +140,12 @@ CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser
 | المتغير | القيمة الافتراضية | المعنى |
 |---|---|---|
 | `CONTEXTINDEX_IMAGE` | – (مطلوب) | اسم الصورة، مثل `ghcr.io/<owner>/contextindex` |
-| `CONTEXTINDEX_VERSION` | – (مطلوب) | إصدار محدد صراحةً، ولا تستخدم `latest` أبدًا |
+| `CONTEXTINDEX_VERSION` | – (مطلوب) | إصدار محدد صراحةً، وليس `latest` أبدًا |
 | `CONTEXTINDEX_PORT` | `5184` | المنفذ على واجهة الاسترجاع المحلية للمضيف |
 | `CONTEXTINDEX_DB_PASSWORD` | – (مطلوب) | كلمة مرور **دور التطبيق** الذي يتصل ContextIndex باستخدامه |
 | `CONTEXTINDEX_DB_SUPERUSER_PASSWORD` | – (مطلوب) | كلمة مرور المستخدم الفائق `postgres`، للإدارة فقط (`psql` و`pg_dump`)؛ لا يستخدمها ContextIndex أبدًا |
 | `CONTEXTINDEX_DB_USER` | `contextindex` | اسم دور التطبيق |
-| `CONTEXTINDEX_DB_RUNTIME_USER`، `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | غير محددَين (معلّقان في الملف) | دور اختياري لوقت التشغيل من دون CREATEDB (انظر أدناه) |
+| `CONTEXTINDEX_DB_RUNTIME_USER`، `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | غير محددَين (معلّقان في الملف) | دور اختياري لوقت التشغيل من دون CREATEDB (راجع أدناه) |
 
 ### التشغيل {#start}
 
@@ -169,8 +169,8 @@ docker compose $F logs contextindex          # the setup token
 3. قاعدة بيانات الإدارة `contextindex`، يملكها دور التطبيق، مع pgvector؛
 4. عند تحديد `CONTEXTINDEX_DB_RUNTIME_PASSWORD`: دور لوقت التشغيل (`contextindex_runtime` أو `CONTEXTINDEX_DB_RUNTIME_USER`)، بصلاحية `LOGIN` فقط.
 
-يرفض البرنامج النصي العمل إذا كان دور التطبيق هو نفسه المستخدم الفائق، أو كانت كلمتا المرور متطابقتين، أو احتوى الاسم على أحرف غير
-`a-z` و`0-9` و`_` (بحد أقصى 63 حرفًا، وألّا يبدأ برقم). يمكنك أيضًا تقديم كلمات المرور عبر ملفات
+يرفض البرنامج النصي العمل إذا كان دور التطبيق هو نفسه المستخدم الفائق، أو كانت كلمتا المرور متطابقتين، أو لم يكن أحد الأسماء مؤلفًا من
+`a-z` و`0-9` و`_` فقط (بحد أقصى 63 حرفًا، ولا يبدأ برقم). يمكنك أيضًا تقديم كلمات المرور عبر ملفات
 (`CONTEXTINDEX_DB_PASSWORD_FILE`، وأسرار Docker). لا يغيّر تعديل المتغيرات لاحقًا أي شيء: لا يعمل البرنامج النصي مجددًا على
 وحدة تخزين موجودة.
 
@@ -225,10 +225,10 @@ docker compose logs contextindex                                          # the 
   يُقرأ مجلد شجرة العمل كملفات عادية (من دون فروع أو إيداعات أو مؤشرات للتغييرات غير المودَعة). شغّل الحاوية باستخدام
   UID المالك (`user: "1000:1000"` في الخدمة)، أو أضف، **للمستودعات الموثوقة فقط**،
   `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` إلى `environment` الخاص بالخدمة. لا تضبطه الصورة.
-- يحتاج وضع المراقبة إلى أحداث نظام الملفات من المضيف. في Docker Desktop (Windows وmacOS)، قد لا تنقل عمليات الربط المباشر هذه الأحداث بموثوقية؛ استخدم
+- يحتاج وضع المراقبة إلى أحداث نظام الملفات من المضيف. في Docker Desktop (Windows وmacOS)، قد لا تنقل عمليات الربط (bind mounts) هذه الأحداث بموثوقية؛ استخدم
   وضع *فاصل زمني* هناك.
 
-## إعدادات التكوين {#configuration}
+## إعدادات التهيئة {#configuration}
 
 تُحدَّد مفاتيح الإعدادات كمتغيرات بيئة لخدمة `contextindex`، باستخدام `__` فاصلًا:
 
@@ -239,12 +239,12 @@ docker compose logs contextindex                                          # the 
 ```
 
 يرى CLI داخل الحاوية (`docker compose exec contextindex contextindex …`) المتغيرات نفسها. لاستخدام أسماء مضيف غير
-`localhost` و`127.0.0.1` في وضع Local، اضبط `AllowedHosts`. يعمل خادم الفريق في وضع Central خلف وكيل عكسي: راجع
+`localhost` و`127.0.0.1` في الوضع المحلي، اضبط `AllowedHosts`. يعمل خادم الفريق في الوضع المركزي خلف وكيل عكسي: راجع
 [أوضاع النشر](../administration/deployment-modes).
 
 ## الترقيات والنسخ الاحتياطية والتحديثات {#upgrades-backups-and-updates}
 
-- **الترقية:** اضبط `CONTEXTINDEX_VERSION` على الإصدار الجديد، ثم نفّذ `pull` و`up -d`. تُنسخ SQLite احتياطيًا وتُرقّى عند بدء التشغيل؛
+- **الترقية:** اضبط `CONTEXTINDEX_VERSION` على الإصدار الجديد، ثم نفّذ `pull` و`up -d`. تُنسخ قاعدة بيانات SQLite احتياطيًا وتُرقّى عند بدء التشغيل؛
   أما PostgreSQL فيحتاج أولًا إلى `pg_dump` و`contextindex migrate --confirm-backup`. راجع [الترقية](./upgrading#docker).
 - **النسخ الاحتياطي:** يكتب `docker compose -f compose.release.yaml exec contextindex contextindex backup` نسخة احتياطية متحقَّقًا منها في
   `/data/backups`؛ انسخها إلى خارج الحاوية باستخدام `docker compose -f compose.release.yaml cp contextindex:/data/backups ./backups`. راجع
@@ -264,7 +264,7 @@ docker compose logs contextindex                                          # the 
 | يمنع تغيير `CONTEXTINDEX_DB_PASSWORD` اتصال ContextIndex | ضُبطت كلمة مرور الدور مرة واحدة عند التهيئة. | غيّرها في PostgreSQL أيضًا: `ALTER ROLE contextindex PASSWORD '…'` (بصفتك `postgres`)، ثم أعد التشغيل. |
 | لا يُفهرَس مجلد مربوط | المجلد غير مربوط، أو مساره داخل الحاوية خاطئ، أو لا يملك UID 1654 إذن القراءة. | افحص `volumes`، وسجّل `/sources/...`، وتحقّق من الأذونات. |
 | معلومات Git مفقودة لمستودع | فحص الملكية في Git. | راجع [المصادر وGit](#sources-and-git). |
-| *400 Bad Request* | فُتح تحت اسم مضيف آخر في وضع Local. | استخدم `http://127.0.0.1:5184` أو اضبط `AllowedHosts`. |
+| *400 Bad Request* | فُتح باسم مضيف آخر في الوضع المحلي. | استخدم `http://127.0.0.1:5184` أو اضبط `AllowedHosts`. |
 
 للمزيد: [استكشاف الأخطاء وإصلاحها](../troubleshooting/).
 
