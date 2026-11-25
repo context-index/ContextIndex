@@ -3,7 +3,7 @@ title: "contextindex models"
 description: "Προβολή, λήψη, επαλήθευση και διαγραφή των τοπικών μοντέλων ενσωματώσεων από τη γραμμή εντολών, με αποδοχή άδειας χρήσης, κατοπτρικούς διακομιστές και εγκατάσταση εκτός σύνδεσης."
 ---
 
-Η εντολή `contextindex models` διαχειρίζεται τα **Μοντέλα ενσωματώσεων** του καταλόγου: τα μοντέλα που μετατρέπουν το κείμενο σε διανύσματα για σημασιολογική και
+Η εντολή `contextindex models` διαχειρίζεται τα **μοντέλα ενσωματώσεων** του καταλόγου: τα μοντέλα που μετατρέπουν το κείμενο σε διανύσματα για σημασιολογική και
 υβριδική αναζήτηση. Εκτελούνται τοπικά με το ενσωματωμένο περιβάλλον εκτέλεσης ONNX. Είναι το αντίστοιχο της ενότητας *Τεχνητή νοημοσύνη → Μοντέλα &
 ενσωματώσεις* στη γραμμή εντολών.
 
@@ -45,7 +45,7 @@ snowflake-arctic-embed-l-v2.0  not installed  559 MB  Snowflake Arctic Embed L v
 
 Κάνει λήψη των αρχείων του μοντέλου, ελέγχει κάθε αρχείο ως προς το **SHA-256** και το μέγεθος που έχουν οριστεί στον κατάλογο και τα εγκαθιστά στο
 `<data>/models/<model>`. Η πρόοδος εμφανίζεται ως ποσοστό στο stderr. Σε περίπτωση επιτυχίας:
-<span class="ci-msg">Το μοντέλο «&lt;model&gt;» εγκαταστάθηκε και επαληθεύτηκε. Ένας διακομιστής που εκτελείται δημιουργεί ενσωματώσεις για τα εκκρεμή τμήματα στην επόμενη εκτέλεση ευρετηρίασης.</span>
+<span class="ci-msg">Model '&lt;model&gt;' installed and verified. A running server embeds pending chunks with its next indexing run.</span>
 
 - Τα αρχεία εγγράφονται σε έναν προσωρινό φάκελο δίπλα στον φάκελο προορισμού και μετακινούνται στην τελική τους θέση μόνο αφού επαληθευτούν όλα. Μια αποτυχημένη
   ή διακοπείσα λήψη αφήνει την εγκατεστημένη έκδοση (αν υπάρχει) αμετάβλητη· τα υπολείμματα προηγούμενων προσπαθειών αφαιρούνται κατά την επόμενη
@@ -59,8 +59,8 @@ snowflake-arctic-embed-l-v2.0  not installed  559 MB  Snowflake Arctic Embed L v
 
 Τα μοντέλα με όρους άδειας χρήσης (προς το παρόν το **EmbeddingGemma**, με τους Gemma Terms of Use) απαιτούν `--accept-license`. Χωρίς αυτό:
 
-<span class="ci-msg">σφάλμα: το «embeddinggemma-300m» διατίθεται με άδεια βάσει των Gemma Terms of Use (https://ai.google.dev/gemma/terms). Διαβάστε τους
-όρους και επαναλάβετε με --accept-license για να τους αποδεχτείτε.</span> (κωδικός εξόδου `2`)
+<span class="ci-msg">error: 'embeddinggemma-300m' is licensed under the Gemma Terms of Use (https://ai.google.dev/gemma/terms). Read the
+terms and repeat with --accept-license to accept them.</span> (κωδικός εξόδου `2`)
 
 Με το `--accept-license`, η αποδοχή εγγράφεται στο αρχείο ελέγχου (`model.license-accepted`, δρων `cli`, με την άδεια χρήσης και το
 URL της) πριν ξεκινήσει η λήψη.
@@ -78,9 +78,9 @@ URL της) πριν ξεκινήσει η λήψη.
 
 | Μήνυμα | Κωδικός εξόδου | Αιτία και λύση |
 |---|---|---|
-| <span class="ci-msg">σφάλμα: Άγνωστο μοντέλο «&lt;model&gt;».</span> | `2` | Δεν είναι αναγνωριστικό καταλόγου. Η εντολή `contextindex models list` εμφανίζει τα αναγνωριστικά. |
-| <span class="ci-msg">σφάλμα: Ασυμφωνία αθροίσματος ελέγχου για το &lt;file&gt;: αναμενόταν &lt;sha256&gt;, ελήφθη &lt;sha256&gt;.</span> | `2` | Η λήψη (ή ο κατοπτρικός διακομιστής) παρείχε διαφορετικά byte. Δεν εγκαταστάθηκε τίποτα· δοκιμάστε ξανά και ελέγξτε τον κατοπτρικό διακομιστή. |
-| <span class="ci-msg">σφάλμα: Το &lt;file&gt; είναι μεγαλύτερο από το αναμενόμενο (…).</span> | `2` | Ο διακομιστής έστειλε περισσότερα δεδομένα από όσα επιτρέπει ο κατάλογος. Δεν εγκαταστάθηκε τίποτα. |
+| <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | Δεν είναι αναγνωριστικό καταλόγου. Η εντολή `contextindex models list` εμφανίζει τα αναγνωριστικά. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | Η λήψη (ή ο κατοπτρικός διακομιστής) παρείχε διαφορετικά byte. Δεν εγκαταστάθηκε τίποτα· δοκιμάστε ξανά και ελέγξτε τον κατοπτρικό διακομιστή. |
+| <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | Ο διακομιστής έστειλε περισσότερα δεδομένα από όσα επιτρέπει ο κατάλογος. Δεν εγκαταστάθηκε τίποτα. |
 | `Unhandled exception. System.Net.Http.HttpRequestException: …` | άλλος | Δεν υπάρχει σύνδεση με τον διακομιστή λήψης (εκτός σύνδεσης, διακομιστής μεσολάβησης, τείχος προστασίας, λανθασμένο URL κατοπτρικού διακομιστή). Ελέγξτε το δίκτυο ή χρησιμοποιήστε έναν κατοπτρικό διακομιστή ή την εγκατάσταση εκτός σύνδεσης. |
 
 ## models verify {#models-verify}
@@ -89,10 +89,10 @@ URL της) πριν ξεκινήσει η λήψη.
 
 | Έξοδος | Κωδικός εξόδου |
 |---|---|
-| <span class="ci-msg">Όλα τα αρχεία του μοντέλου υπάρχουν και έχουν επαληθευτεί.</span> | `0` |
-| <span class="ci-msg">Το &lt;file&gt; λείπει από το &lt;data&gt;/models/&lt;model&gt;.</span> | `1` |
-| <span class="ci-msg">Το &lt;file&gt; έχει μη αναμενόμενο άθροισμα ελέγχου.</span> | `1` |
-| <span class="ci-msg">Άγνωστο μοντέλο καταλόγου· τα προσαρμοσμένα μοντέλα δεν επαληθεύονται.</span> | `1` |
+| <span class="ci-msg">All model files are present and verified.</span> | `0` |
+| <span class="ci-msg">&lt;file&gt; is missing in &lt;data&gt;/models/&lt;model&gt;.</span> | `1` |
+| <span class="ci-msg">&lt;file&gt; has an unexpected checksum.</span> | `1` |
+| <span class="ci-msg">Unknown catalog model; custom models are not verified.</span> | `1` |
 
 ## models delete {#models-delete}
 
@@ -100,9 +100,9 @@ URL της) πριν ξεκινήσει η λήψη.
 
 | Έξοδος | Κωδικός εξόδου |
 |---|---|
-| <span class="ci-msg">Το μοντέλο «&lt;model&gt;» διαγράφηκε. Τα διανύσματά του αφαιρούνται κατά τη συντήρηση μόλις πάψει να το χρησιμοποιεί οποιοδήποτε προφίλ.</span> | `0` |
-| <span class="ci-msg">Το μοντέλο «&lt;model&gt;» δεν είναι εγκατεστημένο.</span> | `1` |
-| <span class="ci-msg">σφάλμα: Άγνωστο μοντέλο «&lt;model&gt;».</span> | `2` |
+| <span class="ci-msg">Model '&lt;model&gt;' deleted. Its vectors are removed by maintenance once no profile uses it.</span> | `0` |
+| <span class="ci-msg">Model '&lt;model&gt;' is not installed.</span> | `1` |
+| <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` |
 
 Τα έργα των οποίων το προφίλ ενσωματώσεων χρησιμοποιεί ένα διαγραμμένο μοντέλο καταφεύγουν στην αναζήτηση με λέξεις-κλειδιά (με προειδοποίηση) μέχρι να εγκατασταθεί
 ξανά το μοντέλο. Τα αποθηκευμένα διανύσματα διατηρούνται μέχρι να πάψει να χρησιμοποιεί το μοντέλο οποιοδήποτε προφίλ ενσωματώσεων.

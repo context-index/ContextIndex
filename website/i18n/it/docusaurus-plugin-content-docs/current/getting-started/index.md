@@ -1,5 +1,5 @@
 ---
-title: "Per iniziare"
+title: "Primi passi"
 description: "Inizia da qui: cosa fa ContextIndex, quali requisiti deve soddisfare il tuo computer e come passare dal download alla prima ricerca e al primo agente di programmazione connesso."
 ---
 
@@ -14,7 +14,7 @@ interroga ContextIndex invece di leggere i tuoi file uno per uno.
 | 2. Verifica che il tuo computer sia adatto | [Requisiti di sistema](./getting-started/system-requirements) | 2 minuti |
 | 3. Scarica, avvia, crea l'amministratore, indicizza un progetto, esegui una ricerca, connetti un agente | [Avvio rapido](./getting-started/quick-start) | Da 5 a 10 minuti più l'indicizzazione |
 | 4. La pagina di configurazione in dettaglio: SQLite o PostgreSQL, il token di configurazione | [Configurazione al primo avvio](./getting-started/first-run-setup) | Quando serve |
-| 5. Impara i termini usati in tutta la documentazione: progetti, cartelle sorgenti, chunk, embedding, entità | [Concetti e glossario](./getting-started/concepts) | 5 minuti |
+| 5. Impara i termini usati in tutta la documentazione: progetti, cartelle sorgente, chunk, embedding, entità | [Concetti e glossario](./getting-started/concepts) | 5 minuti |
 
 ## Quale installazione scegliere? {#which-installation}
 
@@ -24,7 +24,7 @@ interroga ContextIndex invece di leggere i tuoi file uno per uno.
 | La tua workstation Linux | [Linux](./installation/linux) | SQLite |
 | Un Mac con Apple Silicon | [macOS](./installation/macos) | SQLite |
 | Container o una prova rapida senza installare nulla | [Docker](./installation/docker) | SQLite o PostgreSQL con l'overlay |
-| Un server per un team | [Linux](./installation/linux) o [Docker](./installation/docker), modalità Central | [PostgreSQL con pgvector](./installation/postgresql) |
+| Un server per un team | [Linux](./installation/linux) o [Docker](./installation/docker), modalità centralizzata | [PostgreSQL con pgvector](./installation/postgresql) |
 
 Tutte le installazioni offrono le stesse funzionalità. Solo l'accelerazione GPU della chat IA locale dipende dalla piattaforma (Windows e Linux su
 x64; vedi [Requisiti di sistema](./getting-started/system-requirements#gpu-optional)).

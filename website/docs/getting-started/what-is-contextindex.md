@@ -3,6 +3,9 @@ title: "What is ContextIndex?"
 description: "An offline-first knowledge engine that indexes your code and documentation and answers your coding agents with source-backed evidence."
 ---
 
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
 ContextIndex is a **knowledge and context engine for software projects**. It reads your source code, documentation and configuration
 from folders and Git repositories, builds a searchable index and a knowledge graph from them, and answers questions about them: in
 the web interface, over an HTTP API, on the command line and through the **Model Context Protocol (MCP)**, the interface that coding
@@ -24,7 +27,7 @@ download a model, check for updates, use the optional web search of the AI chat,
 | **Knowledge graph** | Applications, services, classes, methods, endpoints, tables, columns, keys, triggers, procedures and their relationships, each with a certainty: *verified*, *documented*, *inferred* or *unknown*. | [Knowledge explorer](../user-guide/knowledge-explorer), [Graph explorer](../user-guide/graph-explorer) |
 | **Impact analysis** | What may be affected by changing an entity, upstream and downstream, also across projects, with paths, cycles and a Mermaid diagram. | [Impact analysis](../user-guide/impact-analysis) |
 | **AI chat** (optional, off by default) | Answers from a local language model (llama.cpp, on the CPU or on a GPU through Vulkan), grounded in the indexed evidence, with validated citations. | [AI chat](../user-guide/ai-chat), [Local AI models](../user-guide/local-ai-models) |
-| **MCP server** | 16 read-only tools for coding agents: search, documents, tables, entities, relationships, dependencies, impact, architecture, project structure and indexing status. Locally over stdio, remotely over HTTP with an API key or OAuth. | [MCP](../mcp/), [Connect a client](../mcp/connect-a-client) |
+| **MCP server** | 15 read-only tools for coding agents: search, documents, tables, entities, relationships, dependencies, impact, architecture, project structure and indexing status. Locally over stdio, remotely over HTTP with an API key or OAuth. | [MCP](../mcp/), [Connect a client](../mcp/connect-a-client) |
 | **HTTP API and CLI** | A versioned REST API with interactive documentation at `/api/docs`, and the `contextindex` command-line tool for indexing, search, users, models, backups and migrations. | [HTTP API](../http-api/), [CLI reference](../cli/) |
 | **Team server** | Central mode behind HTTPS, PostgreSQL with pgvector, company sign-in (OpenID Connect), roles and project permissions, API keys, an audit log, monitoring and notifications. | [Deployment modes](../administration/deployment-modes) |
 
@@ -46,20 +49,13 @@ with a light and a dark theme.
 
 ## How the parts fit together {#how-the-parts-fit-together}
 
-```text
- Folders and Git repositories (read-only)
-            |  indexing: scan, analyze, chunk, embed
-            v
- +-------------------------------------------------------------+
- | ContextIndex                                                |
- |  management database: users, settings, projects, runs       |
- |  one knowledge database per project: documents, chunks,     |
- |  vectors, entities, relationships (SQLite or PostgreSQL)    |
- +-------------------------------------------------------------+
-      |              |                |                 |
-  web interface   HTTP API     MCP (stdio, HTTP)       CLI
-   (browser)      (/api)       (coding agents)    (contextindex)
-```
+<ThemedImage
+  alt="How ContextIndex works: your code, documentation and database schemas are analyzed, embedded and indexed into a knowledge graph on your machine; you and AI coding agents (through MCP and the HTTP API) get answers with sources cited to file and line."
+  sources={{
+    light: useBaseUrl('/img/diagrams/how-it-works-light.svg'),
+    dark: useBaseUrl('/img/diagrams/how-it-works-dark.svg'),
+  }}
+/>
 
 ContextIndex consists of two programs:
 

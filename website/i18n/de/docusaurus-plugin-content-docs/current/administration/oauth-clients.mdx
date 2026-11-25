@@ -177,7 +177,7 @@ Bei einem unbekannten Client oder einer nicht registrierten Weiterleitungs-URI e
 | Refresh-Token | 14 Tage (1 bis 365 Tage) | `ContextIndex:OAuth:RefreshTokenLifetimeDays` |
 | Autorisierungscode | 2 Minuten | fest |
 
-Tokens gewähren wie API-Schlüssel nur Lesezugriff. Ihre Gültigkeit endet, wenn der Benutzer sein Passwort ändert, deaktiviert wird oder eine andere Rolle erhält und wenn
+Tokens gewähren wie API-Schlüssel nur Lesezugriff. Deren Gültigkeit endet, wenn der Benutzer sein Passwort ändert, deaktiviert wird oder eine andere Rolle erhält und wenn
 der Client gelöscht wird. Die Signatur- und Verschlüsselungsschlüssel werden einmalig generiert und verschlüsselt im Datenverzeichnis gespeichert
 (`keys/oauth-*.key`), sofern keine Zertifikate konfiguriert sind (`ContextIndex:OAuth:SigningCertificatePath`,
 `ContextIndex:OAuth:EncryptionCertificatePath`).
@@ -187,7 +187,7 @@ der Client gelöscht wird. Die Signatur- und Verschlüsselungsschlüssel werden 
 | Was du siehst | Ursache | Lösung |
 |---|---|---|
 | <span class="ci-ui">OAuth ist deaktiviert</span>: <span class="ci-ui">Der OAuth-Autorisierungsserver ist deaktiviert (ContextIndex:OAuth:Enabled=false).</span> | Die Konfiguration hat den OAuth-Server deaktiviert. MCP-Clients verwenden dann nur API-Schlüssel. | Setze `ContextIndex:OAuth:Enabled` auf `true` und starte neu. |
-| Clients erhalten auf einem zentralen Server einen Fehler von `/connect/…`: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Modus Central ohne öffentliche Basis-URL. | Setze `ContextIndex:PublicBaseUrl` (zum Beispiel `https://contextindex.example.org`) und starte neu. |
+| Clients erhalten auf einem zentralen Server einen Fehler von `/connect/…`: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Central-Modus ohne öffentliche Basis-URL. | Setze `ContextIndex:PublicBaseUrl` (zum Beispiel `https://contextindex.example.org`) und starte neu. |
 | Die Anmeldung über unverschlüsseltes HTTP von einem anderen Rechner schlägt fehl. | Die OAuth-Endpunkte erfordern HTTPS, ausser beim Zugriff vom selben Rechner (Loopback). | Verwende HTTPS oder setze hinter einem Proxy, der TLS terminiert, `ContextIndex:AllowInsecureHttp`. |
 
 ## Meldungen und Lösungen {#messages-and-solutions}
@@ -214,7 +214,7 @@ der Client gelöscht wird. Die Signatur- und Verschlüsselungsschlüssel werden 
 
 ## Verwandte Seiten {#related-pages}
 
-- [Integrationen & MCP](../user-guide/integrations) und [Remote MCP über HTTP](../mcp/remote-mcp), dessen Abschnitt *Registrierte Clients* die
+- [Integrationen & MCP](../user-guide/integrations) und [Remote-MCP über HTTP](../mcp/remote-mcp), dessen Abschnitt *Registrierte Clients* die
   Regeln für die Client-Felder aus Sicht des Clients beschreibt.
 - [API-Zugriff](../user-guide/api-access): API-Schlüssel.
 - [Sicherheit & Audit](./security-and-audit): das Audit-Protokoll.

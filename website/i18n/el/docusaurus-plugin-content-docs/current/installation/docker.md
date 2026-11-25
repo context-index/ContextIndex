@@ -1,16 +1,16 @@
 ---
 title: "Docker και Docker Compose"
-description: "Εκτελέστε το ContextIndex σε container: η εικόνα, τα αρχεία Compose για SQLite και PostgreSQL με pgvector, κάθε μεταβλητή .env, ο αποκλειστικός ρόλος PostgreSQL, θύρες, τόμοι, πηγές, μοντέλα, αντίγραφα ασφαλείας και προβλήματα."
+description: "Εκτελέστε το ContextIndex σε κοντέινερ: η εικόνα, τα αρχεία Compose για SQLite και PostgreSQL με pgvector, κάθε μεταβλητή .env, ο αποκλειστικός ρόλος PostgreSQL, θύρες, τόμοι, πηγές, μοντέλα, αντίγραφα ασφαλείας και προβλήματα."
 ---
 
-Η εικόνα container εκτελεί το σύστημα φιλοξενίας ιστού (διεπαφή, API, απομακρυσμένο MCP, ευρετηρίαση στο παρασκήνιο) και περιλαμβάνει το CLI. Το αποθετήριο διαθέτει τέσσερα
+Η εικόνα κοντέινερ εκτελεί τον web host (διεπαφή, API, απομακρυσμένο MCP, ευρετηρίαση στο παρασκήνιο) και περιλαμβάνει το CLI. Το αποθετήριο διαθέτει τέσσερα
 αρχεία Compose:
 
 | Αρχείο | Χρήση |
 |---|---|
 | `compose.release.yaml` | Μια **δημοσιευμένη** εικόνα με συγκεκριμένη έκδοση, SQLite και ενισχυμένη ασφάλεια (ριζικό σύστημα αρχείων μόνο για ανάγνωση, χωρίς δυνατότητες Linux). Για καθημερινή χρήση. |
 | `compose.release.postgres.yaml` | Αρχείο επικάλυψης για το `compose.release.yaml`: PostgreSQL με pgvector και αποκλειστικό ρόλο εφαρμογής. |
-| `compose.yaml` | Η εικόνα **που δομείται από τον πηγαίο κώδικα** (`docker/Dockerfile`), SQLite. Για ανάπτυξη και δοκιμές. |
+| `compose.yaml` | Η εικόνα **που δημιουργείται (build) από τον πηγαίο κώδικα** (`docker/Dockerfile`), SQLite. Για ανάπτυξη και δοκιμές. |
 | `compose.postgres.yaml` | Αρχείο επικάλυψης για το `compose.yaml`: PostgreSQL με pgvector. |
 
 Τα αρχεία επικάλυψης PostgreSQL προσαρτούν το script αρχικοποίησης `docker/postgres/initdb/10-contextindex.sh` από το αποθετήριο: διατηρήστε τον φάκελο `docker/`
@@ -25,15 +25,15 @@ description: "Εκτελέστε το ContextIndex σε container: η εικόν
 | Πλατφόρμες | `linux/amd64`, `linux/arm64` |
 | Βάση | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), σταθερά καθορισμένη μέσω digest |
 | Χρήστης | ο χρήστης `app` χωρίς δικαιώματα root (UID 1654) |
-| Θύρα | `8080` στο container (`ASPNETCORE_URLS=http://+:8080`) |
+| Θύρα | `8080` στο κοντέινερ (`ASPNETCORE_URLS=http://+:8080`) |
 | Δεδομένα | ο τόμος `/data` (`ContextIndex__DataDirectory=/data`) |
 | Λειτουργία | `ContextIndex__DeploymentMode=Local` |
-| Πακέτα | `git`, `curl` (έλεγχος υγείας), `libgomp1` (τοπική Συνομιλία AI) |
+| Πακέτα | `git`, `curl` (έλεγχος υγείας), `libgomp1` (τοπική συνομιλία AI) |
 | Έλεγχος υγείας | `curl -fsS http://localhost:8080/health` κάθε 30 s |
 | CLI | `contextindex` (`/usr/local/bin/contextindex`), με τον ίδιο κατάλογο δεδομένων |
 
-Η τοπική Συνομιλία AI εκτελείται **στη CPU** μέσα στο container: η εικόνα δεν διαθέτει φορτωτή Vulkan ούτε πρόγραμμα οδήγησης GPU και δεν
-υποστηρίζεται η απευθείας πρόσβαση του container στη GPU. Οι ενσωματώσεις εκτελούνται επίσης στη CPU.
+Η τοπική συνομιλία AI εκτελείται **στη CPU** μέσα στο κοντέινερ: η εικόνα δεν διαθέτει φορτωτή Vulkan ούτε πρόγραμμα οδήγησης GPU και δεν
+υποστηρίζεται η απευθείας πρόσβαση του κοντέινερ στη GPU. Οι ενσωματώσεις εκτελούνται επίσης στη CPU.
 
 Επαληθεύστε μια δημοσιευμένη εικόνα πριν τη χρησιμοποιήσετε (προαιρετικά):
 
@@ -68,7 +68,7 @@ CONTEXTINDEX_VERSION=<version>
       - /home/me/docs:/sources/docs:ro
 ```
 
-Στη συνέχεια, στο ContextIndex καταχωρίστε τις **διαδρομές του container** (`/sources/shop`), όχι τις διαδρομές του συστήματος.
+Στη συνέχεια, στο ContextIndex καταχωρίστε τις **διαδρομές του κοντέινερ** (`/sources/shop`), όχι τις διαδρομές του συστήματος.
 
 ### 3. Εκκίνηση {#3-start}
 
@@ -77,14 +77,14 @@ docker compose -f compose.release.yaml up -d
 docker compose -f compose.release.yaml logs contextindex        # the one-time setup token
 ```
 
-Ανοίξτε το **http://127.0.0.1:5184**. Τα αιτήματα φτάνουν στο container μέσω της αντιστοίχισης θυρών του Docker, επομένως δεν θεωρούνται ποτέ τοπικά: η
-ρύθμιση πρώτης εκτέλεσης ζητά το token ρύθμισης, όπως κάθε ρύθμιση πρώτης εκτέλεσης. Αντιγράψτε το από το πλαισιωμένο πλαίσιο ανακοίνωσης ή από τη γραμμή του αρχείου καταγραφής
+Ανοίξτε το **http://127.0.0.1:5184**. Τα αιτήματα φτάνουν στο κοντέινερ μέσω της αντιστοίχισης θυρών του Docker, επομένως δεν θεωρούνται ποτέ τοπικά: η
+ρύθμιση πρώτης εκτέλεσης ζητά το token ρύθμισης, όπως κάθε ρύθμιση πρώτης εκτέλεσης. Αντιγράψτε το από το μήνυμα σε πλαίσιο ή από τη γραμμή του αρχείου καταγραφής
 `ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)`. Ισχύει για 30 λεπτά· για νέο
 token: <span class="ci-ui">Αίτηση νέου token</span> στη σελίδα ρύθμισης ή
-`docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (το προηγούμενο token παύει να λειτουργεί). Ανατρέξτε στο
+`docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (το προηγούμενο token παύει να λειτουργεί). Δείτε την ενότητα
 [Το token ρύθμισης](../getting-started/first-run-setup#the-setup-token).
 
-Ή δημιουργήστε τον διαχειριστή μέσα στο container, χωρίς το πρόγραμμα περιήγησης:
+Ή δημιουργήστε τον διαχειριστή μέσα στο κοντέινερ, χωρίς το πρόγραμμα περιήγησης:
 
 ```bash
 docker compose -f compose.release.yaml exec contextindex contextindex setup-admin admin
@@ -98,7 +98,7 @@ docker compose -f compose.release.yaml exec contextindex contextindex setup-admi
 docker compose -f compose.release.yaml exec contextindex contextindex models download
 ```
 
-Τα μοντέλα αποθηκεύονται στον δικό τους τόμο, `contextindex-models`, ώστε να διατηρούνται μετά από επαναφορά του τόμου δεδομένων και αναβαθμίσεις.
+Τα μοντέλα αποθηκεύονται στον δικό τους τόμο, `contextindex-models`, ώστε να διατηρούνται μετά από μηδενισμό του τόμου δεδομένων και μετά από αναβαθμίσεις.
 
 ### Τι ρυθμίζει το αρχείο έκδοσης {#what-the-release-file-sets}
 
@@ -113,10 +113,10 @@ docker compose -f compose.release.yaml exec contextindex contextindex models dow
 
 :::danger[Θύρες: μην τις δημοσιεύετε ποτέ κατά λάθος σε όλες τις διεπαφές]
 
-Μέσα στο container ο διακομιστής ακούει σε κάθε διεπαφή του container (απαραίτητο για τη δημοσίευση θυρών). Το τι εκθέτει το **σύστημα**
+Μέσα στο κοντέινερ ο διακομιστής ακούει σε κάθε διεπαφή του κοντέινερ (απαραίτητο για τη δημοσίευση θυρών). Το τι εκθέτει το **σύστημα**
 καθορίζεται από την αντιστοίχιση θυρών: το `docker run -p 8080:8080 …` δημοσιεύει το ContextIndex σε **κάθε** διεπαφή του συστήματος και
 οι κανόνες τείχους προστασίας του ίδιου του Docker παρακάμπτουν τα τείχη προστασίας του συστήματος, όπως το `ufw`. Δεσμεύετε πάντα τη θύρα στη διεπαφή loopback (`-p 127.0.0.1:5184:8080`), όπως κάνουν τα αρχεία
-Compose, και τοποθετήστε μπροστά έναν αντίστροφο διαμεσολαβητή με HTTPS για ομαδική χρήση.
+Compose, και τοποθετήστε μπροστά έναν αντίστροφο διακομιστή μεσολάβησης με HTTPS για ομαδική χρήση.
 
 :::
 
@@ -165,7 +165,7 @@ docker compose $F logs contextindex          # the setup token
 
 1. τον ρόλο εφαρμογής `contextindex` (ή `CONTEXTINDEX_DB_USER`): `LOGIN CREATEDB`, **χωρίς** δικαιώματα υπερχρήστη, χωρίς `CREATEROLE`, χωρίς
    αναπαραγωγή, χωρίς `BYPASSRLS`, με `CONTEXTINDEX_DB_PASSWORD`·
-2. το pgvector στην `template1`, ώστε να το διαθέτει κάθε βάση δεδομένων έργου που δημιουργείται αργότερα·
+2. το pgvector στο `template1`, ώστε να το διαθέτει κάθε βάση δεδομένων έργου που δημιουργείται αργότερα·
 3. τη βάση δεδομένων διαχείρισης `contextindex`, με ιδιοκτήτη τον ρόλο εφαρμογής και με pgvector·
 4. με το `CONTEXTINDEX_DB_RUNTIME_PASSWORD`: έναν ρόλο εκτέλεσης (`contextindex_runtime` ή `CONTEXTINDEX_DB_RUNTIME_USER`), μόνο με `LOGIN`.
 
@@ -177,7 +177,7 @@ docker compose $F logs contextindex          # the setup token
 :::info[Τόμοι που δημιουργήθηκαν πριν από τον αποκλειστικό ρόλο]
 
 Οι τόμοι που δημιουργήθηκαν με παλαιότερα αρχεία Compose δεν διαθέτουν ρόλο εφαρμογής: σε αυτούς το ContextIndex συνδέεται ως υπερχρήστης `contextindex`.
-Συνεχίζουν να λειτουργούν. Για να τους μεταφέρετε σε ξεχωριστό ρόλο εφαρμογής, ακολουθήστε τις οδηγίες στο
+Συνεχίζουν να λειτουργούν. Για να τους μεταφέρετε σε ξεχωριστό ρόλο εφαρμογής, ακολουθήστε τις οδηγίες της ενότητας
 [Αναβάθμιση → PostgreSQL σε Docker: μετάβαση σε αποκλειστικό ρόλο εφαρμογής](./upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role).
 
 :::
@@ -185,7 +185,7 @@ docker compose $F logs contextindex          # the setup token
 ### Βάσεις δεδομένων έργων στην PostgreSQL {#project-databases-on-postgresql}
 
 Το αρχείο επικάλυψης ρυθμίζει μόνο τη βάση δεδομένων **διαχείρισης**. Τα νέα έργα αποκτούν βάσεις δεδομένων SQLite στο `/data` μέχρι να αποθηκεύσετε τον διακομιστή PostgreSQL
-στη διαδρομή **Διαχείριση → Συνδέσεις βάσεων δεδομένων**:
+στη σελίδα **Διαχείριση → Συνδέσεις βάσεων δεδομένων**:
 
 | Πεδίο | Τιμή |
 |---|---|
@@ -199,9 +199,9 @@ docker compose $F logs contextindex          # the setup token
 
 Επιλέξτε <span class="ci-ui">Δοκιμή σύνδεσης</span>: κάθε έλεγχος θα πρέπει να εμφανίζει <span class="ci-ui">Επαληθεύτηκε</span> (το TLS εμφανίζει
 <span class="ci-ui">Άγνωστο – δεν δοκιμάστηκε</span> όταν το TLS είναι απενεργοποιημένο). Στη συνέχεια, επιλέξτε την PostgreSQL ως προεπιλογή για νέα έργα στην ίδια
-σελίδα. Ανατρέξτε στα [PostgreSQL με pgvector](./postgresql) και [Αποτυχία ελέγχων σύνδεσης PostgreSQL](../troubleshooting/postgresql-connection).
+σελίδα. Δείτε τις σελίδες [PostgreSQL με pgvector](./postgresql) και [Οι έλεγχοι σύνδεσης PostgreSQL αποτυγχάνουν](../troubleshooting/postgresql-connection).
 
-Η θύρα PostgreSQL δεν δημοσιεύεται στο σύστημα. Διαχειριστείτε τον διακομιστή μέσω του container:
+Η θύρα PostgreSQL δεν δημοσιεύεται στο σύστημα. Διαχειριστείτε τον διακομιστή μέσω του κοντέινερ:
 
 ```bash
 docker compose $F exec postgres psql -U postgres -d contextindex
@@ -215,14 +215,14 @@ docker compose -f compose.yaml -f compose.postgres.yaml up --build -d     # Post
 docker compose logs contextindex                                          # the setup token
 ```
 
-Το `compose.yaml` δομεί την εικόνα `contextindex:local` από το `docker/Dockerfile` και τη δημοσιεύει στο `127.0.0.1:5184`. Δεν διαθέτει
+Το `compose.yaml` δημιουργεί (build) την εικόνα `contextindex:local` από το `docker/Dockerfile` και τη δημοσιεύει στο `127.0.0.1:5184`. Δεν διαθέτει
 επιλογές ενίσχυσης ασφάλειας ούτε ξεχωριστό τόμο μοντέλων· χρησιμοποιήστε το για ανάπτυξη και δοκιμές.
 
 ## Πηγές και Git {#sources-and-git}
 
-- Προσαρτήστε τις πηγές **μόνο για ανάγνωση** (`:ro`) και καταχωρίστε τις διαδρομές του container (`/sources/...`).
-- Το Git απορρίπτει αποθετήρια των οποίων τα αρχεία ανήκουν σε διαφορετικό χρήστη από τον χρήστη του container (UID 1654), με το μήνυμα «dubious ownership». Σε αυτή την περίπτωση, ένας
-  φάκελος δέντρου εργασίας διαβάζεται ως απλά αρχεία (χωρίς κλάδους, commit ή σημάνσεις αλλαγών που δεν έχουν συμπεριληφθεί σε commit). Είτε εκτελέστε το container με το
+- Προσαρτήστε τις πηγές **μόνο για ανάγνωση** (`:ro`) και καταχωρίστε τις διαδρομές του κοντέινερ (`/sources/...`).
+- Το Git απορρίπτει αποθετήρια των οποίων τα αρχεία ανήκουν σε διαφορετικό χρήστη από τον χρήστη του κοντέινερ (UID 1654), με το μήνυμα «dubious ownership». Σε αυτή την περίπτωση, ένας
+  φάκελος δέντρου εργασίας διαβάζεται ως απλά αρχεία (χωρίς κλάδους, commit ή σημάνσεις αλλαγών που δεν έχουν συμπεριληφθεί σε commit). Είτε εκτελέστε το κοντέινερ με το
   UID του ιδιοκτήτη (`user: "1000:1000"` στην υπηρεσία) είτε, **μόνο για έμπιστα αποθετήρια**, προσθέστε
   το `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` στο `environment` της υπηρεσίας. Η εικόνα δεν το ορίζει.
 - Η λειτουργία παρακολούθησης χρειάζεται συμβάντα συστήματος αρχείων από το σύστημα. Στο Docker Desktop (Windows, macOS) οι προσαρτήσεις bind ενδέχεται να μην τα μεταφέρουν αξιόπιστα· χρησιμοποιήστε
@@ -238,8 +238,8 @@ docker compose logs contextindex                                          # the 
       ContextIndex__Chat__Allowed: "false"          # example: remove the AI chat
 ```
 
-Το CLI μέσα στο container (`docker compose exec contextindex contextindex …`) βλέπει τις ίδιες μεταβλητές. Για ονόματα host διαφορετικά από
-`localhost` και `127.0.0.1` στη λειτουργία Local, ορίστε το `AllowedHosts`. Ένας διακομιστής ομάδας εκτελείται στη λειτουργία Central πίσω από αντίστροφο διαμεσολαβητή: ανατρέξτε στις
+Το CLI μέσα στο κοντέινερ (`docker compose exec contextindex contextindex …`) βλέπει τις ίδιες μεταβλητές. Για ονόματα host διαφορετικά από
+`localhost` και `127.0.0.1` στην τοπική λειτουργία, ορίστε το `AllowedHosts`. Ένας διακομιστής ομάδας εκτελείται στην κεντρική λειτουργία πίσω από αντίστροφο διακομιστή μεσολάβησης: ανατρέξτε στις
 [Λειτουργίες ανάπτυξης](../administration/deployment-modes).
 
 ## Αναβαθμίσεις, αντίγραφα ασφαλείας και ενημερώσεις {#upgrades-backups-and-updates}
@@ -247,9 +247,9 @@ docker compose logs contextindex                                          # the 
 - **Αναβάθμιση:** ορίστε το `CONTEXTINDEX_VERSION` στη νέα έκδοση, `pull`, `up -d`. Κατά την εκκίνηση δημιουργείται αντίγραφο ασφαλείας της SQLite και γίνεται αναβάθμισή της·
   η PostgreSQL χρειάζεται πρώτα `pg_dump` και `contextindex migrate --confirm-backup`. Ανατρέξτε στην [Αναβάθμιση](./upgrading#docker).
 - **Αντίγραφο ασφαλείας:** το `docker compose -f compose.release.yaml exec contextindex contextindex backup` γράφει ένα επαληθευμένο αντίγραφο ασφαλείας στο
-  `/data/backups`· αντιγράψτε το έξω από το container με το `docker compose -f compose.release.yaml cp contextindex:/data/backups ./backups`. Ανατρέξτε στη
+  `/data/backups`· αντιγράψτε το έξω από το κοντέινερ με το `docker compose -f compose.release.yaml cp contextindex:/data/backups ./backups`. Ανατρέξτε στη
   [Δημιουργία αντιγράφων ασφαλείας και επαναφορά](./backup-and-restore#docker).
-- Η σελίδα **Διαχείριση → Ενημερώσεις** εμφανίζει νέες εκδόσεις, αλλά δεν μπορεί να τις κατεβάσει μέσα σε container (ανιχνεύει το container)· η ενημέρωση
+- Η σελίδα **Διαχείριση → Ενημερώσεις** εμφανίζει νέες εκδόσεις, αλλά δεν μπορεί να τις κατεβάσει μέσα σε κοντέινερ (ανιχνεύει το κοντέινερ)· η ενημέρωση
   πραγματοποιείται πάντα από εσάς με τις παραπάνω εντολές. Το ContextIndex δεν έχει πρόσβαση στο socket του Docker.
 
 ## Αντιμετώπιση προβλημάτων {#troubleshooting}
@@ -260,7 +260,7 @@ docker compose logs contextindex                                          # the 
 | <span class="ci-msg">Το token ρύθμισης δεν είναι έγκυρο.</span> | Το token αντικαταστάθηκε από νεότερο ή πληκτρολογήθηκε λανθασμένα. | Αντιγράψτε το νεότερο token από το αρχείο καταγραφής ή εκδώστε ένα: `docker compose $F exec contextindex contextindex setup-token --new`. |
 | <span class="ci-msg">Το token ρύθμισης έληξε. Ζητήστε νέο και εισαγάγετέ το.</span> | Έχουν περάσει περισσότερα από 30 λεπτά από την έκδοση του token. | Επιλέξτε <span class="ci-ui">Αίτηση νέου token</span> στη σελίδα ρύθμισης και αντιγράψτε το από το αρχείο καταγραφής. |
 | `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` στο αρχείο καταγραφής του `postgres` | Οι δύο κωδικοί πρόσβασης είναι ίδιοι. | Επιλέξτε δύο διαφορετικούς κωδικούς πρόσβασης, αφαιρέστε τον τόμο (`docker volume rm <project>_contextindex-postgres`, μόνο αν είναι νέος και κενός) και ξεκινήστε ξανά. |
-| Το ContextIndex περιμένει επ’ αόριστον το `postgres` | Το σενάριο αρχικοποίησης απέτυχε, οπότε ο έλεγχος εύρυθμης λειτουργίας δεν ολοκληρώνεται ποτέ επιτυχώς. | `docker compose $F logs postgres`· διορθώστε τις μεταβλητές· μια αποτυχημένη αρχικοποίηση αφήνει έναν ημιτελή τόμο, αφαιρέστε τον. |
+| Το ContextIndex περιμένει επ’ αόριστον το `postgres` | Το script αρχικοποίησης απέτυχε, οπότε ο έλεγχος υγείας δεν ολοκληρώνεται ποτέ επιτυχώς. | `docker compose $F logs postgres`· διορθώστε τις μεταβλητές· μια αποτυχημένη αρχικοποίηση αφήνει έναν ημιτελή τόμο, αφαιρέστε τον. |
 | Η αλλαγή του `CONTEXTINDEX_DB_PASSWORD` αποκλείει την πρόσβαση του ContextIndex | Ο κωδικός πρόσβασης του ρόλου ορίστηκε μία φορά κατά την αρχικοποίηση. | Αλλάξτε τον και στην PostgreSQL: `ALTER ROLE contextindex PASSWORD '…'` (ως `postgres`) και, στη συνέχεια, κάντε επανεκκίνηση. |
 | Ένας προσαρτημένος φάκελος δεν ευρετηριάζεται | Δεν έχει προσαρτηθεί, η διαδρομή στο κοντέινερ είναι λανθασμένη ή δεν υπάρχει δικαίωμα ανάγνωσης για το UID 1654. | Ελέγξτε το `volumes`, καταχωρίστε το `/sources/...`, ελέγξτε τα δικαιώματα. |
 | Λείπουν οι πληροφορίες Git για ένα αποθετήριο | Έλεγχος ιδιοκτησίας από το Git. | Δείτε την ενότητα [Πηγές και Git](#sources-and-git). |

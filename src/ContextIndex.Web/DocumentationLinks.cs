@@ -1,0 +1,101 @@
+using System.Globalization;
+
+namespace ContextIndex.Web;
+
+/// <summary>A screen of the web interface (a route and the routes below it) and the page of the documentation site that explains it.</summary>
+/// <param name="Route">Base-relative route without slashes ("admin/models"; "" is the overview and matches only itself).</param>
+/// <param name="Page">Docs page below the site's <c>docs/</c> folder, without extension ("user-guide/models-and-embeddings").</param>
+public sealed record DocumentationPage(string Route, string Page)
+{
+    /// <summary>True when the (base-relative, query-less, slash-trimmed) path is this route or below it.</summary>
+    public bool Owns(string path) =>
+        Route.Length == 0
+            ? path.Length == 0
+            : path.Equals(Route, StringComparison.OrdinalIgnoreCase) || path.StartsWith(Route + "/", StringComparison.OrdinalIgnoreCase);
+}
+
+/// <summary>
+/// The links of the Help icon (top bar) and the Documentation entry (user menu) into the documentation site (<c>website/</c>, Docusaurus,
+/// <c>ContextIndex:Documentation:BaseUrl</c>). The one place that maps the screens to their docs pages: DocumentationLinksTests checks
+/// that every page exists in <c>website/docs</c> and that every entry of the side navigation has one. The site is in the nine UI
+/// languages: English at <c>&lt;base&gt;docs/…</c>, the others at <c>&lt;base&gt;&lt;code&gt;/docs/…</c>.
+/// </summary>
+public static class DocumentationLinks
+{
+    /// <summary>Screens and their docs pages; the first match wins, so a more specific route comes before its parent.</summary>
+    public static IReadOnlyList<DocumentationPage> Pages { get; } =
+    [
+        new("", "user-guide/overview"),
+        new("projects", "user-guide/projects"),
+        new("search", "user-guide/search"),
+        new("documents", "user-guide/search"),
+        new("explore", "user-guide/knowledge-explorer"),
+        new("impact", "user-guide/impact-analysis"),
+        new("graph", "user-guide/graph-explorer"),
+        new("chat", "user-guide/ai-chat"),
+        new("support", "user-guide/support"),
+        new("release-notes", "user-guide/release-notes"),
+        new("indexing", "user-guide/indexing-jobs"),
+        new("operations", "user-guide/operations-dashboard"),
+        new("monitoring/system", "user-guide/system-monitor"),
+        new("monitoring/mcp", "user-guide/mcp-analytics"),
+        new("monitoring/chat", "user-guide/chat-analytics"),
+        new("monitoring/api", "user-guide/api-analytics"),
+        new("monitoring/search", "user-guide/search-quality"),
+        new("monitoring/models", "user-guide/model-performance"),
+        new("reports", "user-guide/reports"),
+        new("account/usage", "user-guide/my-usage"),
+        new("account/notifications", "user-guide/my-notifications"),
+        new("account/api-keys", "user-guide/api-access"),
+        new("account/profile", "user-guide/signing-in"),
+        new("account/denied", "troubleshooting/sign-in-problems"),
+        new("admin/models", "user-guide/models-and-embeddings"),
+        new("admin/ai-models", "user-guide/local-ai-models"),
+        new("developers", "user-guide/integrations"),
+        new("api/docs", "user-guide/api-docs"),
+        new("admin/oauth-clients", "administration/oauth-clients"),
+        new("admin/plugins", "administration/plugins"),
+        new("admin/users", "administration/users-and-access"),
+        new("admin/sign-in", "administration/sign-in-methods"),
+        new("admin/audit", "administration/security-and-audit"),
+        new("admin/diagnostics", "administration/diagnostics"),
+        new("admin/monitoring", "administration/monitoring"),
+        new("admin/observability", "administration/observability"),
+        new("admin/logs", "administration/logs"),
+        new("admin/notifications", "administration/notifications"),
+        new("admin/database-connections", "administration/database-connections"),
+        new("admin/database", "administration/database"),
+        new("admin/settings", "administration/settings"),
+        new("admin/usage-statistics", "administration/usage-statistics"),
+        new("admin/updates", "administration/updates"),
+    ];
+
+    /// <summary>The docs page of a base-relative path ("admin/models?tab=catalog"), or null for a screen without one (the start page then).</summary>
+    public static DocumentationPage? Find(string relativePath)
+    {
+        var path = relativePath.Split('?', '#')[0].Trim('/');
+        return Pages.FirstOrDefault(p => p.Owns(path));
+    }
+
+    /// <summary>
+    /// The address of the docs page of <paramref name="relativePath"/> in the language of <paramref name="uiCulture"/>, or of the site's
+    /// start page for a screen without a page. Null when <paramref name="baseUrl"/> is empty or not an absolute http(s) URL (no link).
+    /// </summary>
+    public static string? For(string? baseUrl, string relativePath, CultureInfo uiCulture) =>
+        Link(baseUrl, Find(relativePath)?.Page, uiCulture);
+
+    /// <summary>The start page of the site in the language of <paramref name="uiCulture"/>; null without a valid base URL.</summary>
+    public static string? StartPage(string? baseUrl, CultureInfo uiCulture) => Link(baseUrl, null, uiCulture);
+
+    private static string? Link(string? baseUrl, string? page, CultureInfo uiCulture)
+    {
+        if (string.IsNullOrWhiteSpace(baseUrl)
+            || !Uri.TryCreate(baseUrl.Trim(), UriKind.Absolute, out var site)
+            || (site.Scheme != Uri.UriSchemeHttps && site.Scheme != Uri.UriSchemeHttp))
+            return null;
+        var root = site.GetLeftPart(UriPartial.Path).TrimEnd('/') + "/";
+        var language = UiLanguages.For(uiCulture);
+        var locale = language.Code == UiLanguages.DefaultCode ? "" : language.Code + "/";
+        return page is null ? root + locale : $"{root}{locale}docs/{page}";
+    }
+}

@@ -1,9 +1,9 @@
 ---
 title: "Instalar no Linux"
-description: "Instale o ContextIndex a partir do pacote de distribuição no Linux x64 ou ARM64: pacotes, transferência e verificação, um serviço systemd com um utilizador próprio, um proxy inverso, controladores de GPU e o diretório de dados."
+description: "Instale o ContextIndex a partir do arquivo da versão no Linux x64 ou ARM64: pacotes, transferência e verificação, um serviço systemd com um utilizador próprio, um proxy inverso, controladores de GPU e o diretório de dados."
 ---
 
-Esta página descreve a instalação do pacote de distribuição no **Linux x64 ou ARM64**: primeiro para uso pessoal e depois como **serviço systemd** num servidor.
+Esta página descreve a instalação do arquivo da versão no **Linux x64 ou ARM64**: primeiro para uso pessoal e depois como **serviço systemd** num servidor.
 Os comandos usam os nomes dos pacotes do Debian e do Ubuntu; outras distribuições têm os mesmos pacotes com nomes semelhantes.
 
 ## Requisitos {#requirements}
@@ -15,8 +15,8 @@ Os comandos usam os nomes dos pacotes do Debian e do Ubuntu; outras distribuiç�
 | `git` | Indexação com suporte para Git (opcional, recomendado) | `sudo apt install git` |
 | `libvulkan1` e um controlador de GPU | Aceleração do Chat de IA local com GPU, **apenas x64** (opcional) | `sudo apt install libvulkan1 mesa-vulkan-drivers` (AMD, Intel) ou o controlador NVIDIA |
 
-Os pacotes de distribuição são compilados para distribuições baseadas em glibc. O Alpine e outras distribuições baseadas em musl não são suportados pelos
-pacotes de distribuição (use a [imagem Docker](./docker) nesses casos). Em ARM64, o Chat de IA local é executado apenas na CPU.
+Os arquivos da versão são compilados para distribuições baseadas em glibc. O Alpine e outras distribuições baseadas em musl não são suportados pelos
+arquivos da versão (use a [imagem Docker](./docker) nesses casos). Em ARM64, o Chat de IA local é executado apenas na CPU.
 
 ```bash
 sudo apt update
@@ -53,7 +53,7 @@ info: Microsoft.Hosting.Lifetime[14]
 ```
 
 Abra **http://127.0.0.1:5184** e conclua a [configuração inicial](../getting-started/first-run-setup). <kbd>Ctrl</kbd>+<kbd>C</kbd>
-para o ContextIndex.
+termina o ContextIndex.
 
 Coloque a CLI no seu `PATH`, para os agentes de programação e o terminal:
 
@@ -62,7 +62,7 @@ ln -sf ~/.local/opt/contextindex-<version>-linux-x64/cli/contextindex ~/.local/b
 contextindex info
 ```
 
-### Iniciar ao iniciar sessão (serviço de utilizador systemd) {#start-at-sign-in-systemd-user-service}
+### Arranque ao iniciar sessão (serviço de utilizador systemd) {#start-at-sign-in-systemd-user-service}
 
 ```ini title="~/.config/systemd/user/contextindex.service"
 [Unit]
@@ -90,7 +90,7 @@ que a permanência após o fim da sessão esteja ativada (`loginctl enable-linge
 ## 3. Instalar como servidor (serviço de sistema systemd) {#3-install-as-a-server-systemd-system-service}
 
 O anfitrião web integra-se com o systemd (`Type=notify`: comunica quando está pronto e quando encerra, e escreve registos no journal com prioridades).
-[`contextindex service install`](../cli/service.md) configura o serviço a partir da unidade de exemplo com segurança reforçada incluída no pacote de distribuição
+[`contextindex service install`](../cli/service.md) configura o serviço a partir da unidade de exemplo com segurança reforçada incluída no arquivo da versão
 (`contrib/systemd/contextindex.service`). Esta organização mantém o programa, os dados e a configuração separados:
 
 | Caminho | Conteúdo |
@@ -161,8 +161,8 @@ as variáveis de `contextindex.env`, caso use esse ficheiro), por exemplo
 
 ### Proteger o conjunto de chaves {#protect-the-key-ring}
 
-No Linux, o conjunto de chaves em `<data>/keys` (que cifra as palavras-passe de base de dados guardadas, a ligação PostgreSQL de `database.json`, as chaves
-OAuth e os cookies de início de sessão) é armazenado **sem cifragem**, a menos que forneça um certificado ao ContextIndex. O ContextIndex define as permissões do
+No Linux, o conjunto de chaves em `<data>/keys` (que encripta as palavras-passe de base de dados guardadas, a ligação PostgreSQL de `database.json`, as chaves
+OAuth e os cookies de início de sessão) é armazenado **sem encriptação**, a menos que forneça um certificado ao ContextIndex. O ContextIndex define as permissões do
 diretório de dados e de `keys/` como `0700`. Num servidor, adicione um certificado PFX:
 
 ```bash
@@ -187,7 +187,7 @@ AllowedHosts=contextindex.example.org
 ASPNETCORE_URLS=http://127.0.0.1:5184
 ```
 
-- O **modo Central** indexa apenas pastas sob `AllowedSourceRoots` e recusa todos os caminhos locais até serem configuradas as pastas de raiz. Coloque os
+- O **modo Central** indexa apenas pastas sob `AllowedSourceRoots` e recusa todos os caminhos locais até serem configuradas as raízes. Coloque os
   repositórios nessas pastas, com permissão de leitura para o utilizador `contextindex`.
 - O **proxy** tem de encaminhar ligações WebSocket (a interface web mantém uma ligação ativa). Um exemplo com nginx:
 
@@ -217,13 +217,13 @@ modo Central encontram-se em [Modos de implementação](../administration/deploy
 
 O Git recusa-se a trabalhar num repositório que pertença a outro utilizador do sistema operativo (*dubious ownership*). Quando o utilizador do serviço indexa
 repositórios que não lhe pertencem, a indexação com suporte para Git não funciona nesses repositórios: uma pasta da árvore de trabalho é então lida como ficheiros simples (sem branch,
-sem commit, sem indicadores de alterações por submeter), e uma pasta com o modo Git <span class="ci-ui">Branch / tag / commit</span> falha. Faça com que
+sem commit, sem indicadores de alterações sem commit), e uma pasta com o modo Git <span class="ci-ui">Branch / tag / commit</span> falha. Faça com que
 o utilizador do serviço seja o proprietário dos repositórios (ou os clone) ou, **apenas para repositórios fidedignos**, defina
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` para o serviço (a verificação de propriedade do Git fica então desativada para o ContextIndex).
 
 ## Aceleração com GPU {#gpu-acceleration}
 
-No **Linux x64**, o Chat de IA local pode usar GPUs NVIDIA, AMD e Intel através de Vulkan:
+No **Linux x64**, o Chat de IA local pode usar GPU NVIDIA, AMD e Intel através de Vulkan:
 
 ```bash
 sudo apt install libvulkan1 mesa-vulkan-drivers vulkan-tools   # AMD and Intel (Mesa)
@@ -234,14 +234,14 @@ vulkaninfo --summary                                            # lists the devi
 É necessária uma GPU compatível com Vulkan 1.2 ou posterior; os renderizadores por software, como o llvmpipe, não são usados. Um serviço de sistema precisa de acesso aos
 nós de dispositivo da GPU: o utilizador do serviço tem de pertencer ao grupo proprietário desses nós, normalmente `render` (em sistemas mais antigos: `video`); `service install` adiciona-o.
 A unidade não usa as definições que ocultariam a GPU (`PrivateDevices=`, `ProtectClock=`, `DevicePolicy=`); consulte
-[Acesso à GPU](../administration/running-as-a-service.md#gpu-access). Em ARM64, a
-conversa é executada na CPU. Consulte [A GPU não é usada](../troubleshooting/gpu-not-used).
+[Acesso à GPU](../administration/running-as-a-service.md#gpu-access). Em ARM64, o
+chat é executado na CPU. Consulte [A GPU não é utilizada](../troubleshooting/gpu-not-used).
 
 ## Ficheiros e pastas {#files-and-folders}
 
 | Caminho | Conteúdo |
 |---|---|
-| Onde extraiu o pacote de distribuição | O programa |
+| Onde extraiu o arquivo da versão | O programa |
 | `~/.local/share/contextindex` (ou `$XDG_DATA_HOME/contextindex`, ou `ContextIndex__DataDirectory`) | O [diretório de dados](../administration/data-directory) |
 | O journal (`journalctl`) ou o seu terminal | O registo: o ContextIndex escreve-o apenas na consola |
 

@@ -54,8 +54,7 @@ Le sorgenti **non vengono mai modificate**: ContextIndex si limita a leggere le 
    class="ci-ui">Apri</span> e 🗑 <span class="ci-ui">Elimina</span> (amministratori).
 
 L'elenco segue l'indicizzazione in tempo reale e si ricarica al termine di un'esecuzione. **Elimina** chiede <span class="ci-ui">Eliminare il progetto «…» e tutti i suoi
-dati di indicizzazione? I file sorgente e i repository originali non vengono mai modificati.</span> e conferma <span class="ci-ui">Progetto «…» eliminato.
-I file sorgente non sono stati modificati.</span> **Indicizza ora** conferma <span class="ci-ui">Indicizzazione di … in coda.</span>
+dati di indicizzazione? I file sorgente e i repository originali non vengono mai modificati.</span> e conferma <span class="ci-ui">Progetto «…» eliminato. I file sorgente non sono stati toccati.</span> **Indicizza ora** conferma <span class="ci-ui">Indicizzazione di … in coda.</span>
 
 I lettori senza progetti visualizzano <span class="ci-ui">Ancora nessun progetto.</span> e <span class="ci-msg">Chiedere a un amministratore di concedere l'accesso a un progetto.</span>
 
@@ -114,7 +113,7 @@ Un id non valido viene segnalato durante la digitazione; i valori mancanti solo 
 |---|---|---|
 | Nome | <span class="ci-msg">È richiesto un nome di 1-120 caratteri.</span> | Da 1 a 120 caratteri |
 | Id del progetto | <span class="ci-msg">Usare da 1 a 63 lettere minuscole, cifre, '-' o '_' (iniziando con una lettera o una cifra).</span> | `a-z`, `0-9`, `-`, `_`; inizia con una lettera o una cifra |
-| Id del progetto | <span class="ci-msg">Esiste già un progetto con id «…».</span> | Segnalato quando crei il progetto |
+| Id del progetto | <span class="ci-msg">Esiste già un progetto con id '…'.</span> | Segnalato quando crei il progetto |
 | Descrizione | <span class="ci-msg">La descrizione è limitata a 2000 caratteri.</span> | |
 | Percorso della cartella | <span class="ci-msg">Inserire un percorso per questa cartella o rimuoverla.</span> | Una riga di cartella vuota dopo un tentativo non riuscito di proseguire con Avanti; <span class="ci-ui">Rimuovi cartella vuota</span> la elimina |
 | Nome della cartella | <span class="ci-msg">Usare da 1 a 63 lettere minuscole, cifre, '-' o '_'.</span> | |
@@ -191,12 +190,12 @@ I messaggi dei criteri sulle sorgenti:
 | <span class="ci-msg">Il server non riesce a risolvere il percorso: un collegamento simbolico o una giunzione al suo interno è interrotto o non accessibile. Correggere il collegamento o registrare direttamente la cartella di destinazione.</span> | Correggi il collegamento o usa la cartella di destinazione. |
 | <span class="ci-msg">I percorsi di dispositivo (\\?\…, \\.\…) non sono accettati. Inserire la cartella come percorso di unità (C:\…) o, se consentito, come percorso UNC (\\server\share\…).</span> | Usa un percorso di unità. |
 | <span class="ci-msg">La cartella non si trova all'interno di una radice delle sorgenti consentita su questo server. Radici consentite: …. Per consentirla, un amministratore aggiunge una radice a ContextIndex:AllowedSourceRoots, ad es. …, e riavvia il server.</span> | Usa una cartella all'interno di una radice oppure aggiungi una radice ([Rafforzamento della sicurezza](../administration/security-hardening)). |
-| <span class="ci-msg">Le distribuzioni centralizzate indicizzano solo le cartelle all'interno di ContextIndex:AllowedSourceRoots e non è configurata alcuna radice. Un amministratore deve aggiungerne una, ad es. …, e riavviare il server.</span> | Configura le radici. |
+| <span class="ci-msg">Le distribuzioni centralizzate indicizzano solo le cartelle sotto ContextIndex:AllowedSourceRoots, e non è configurata alcuna radice. Un amministratore deve aggiungerne una, ad es. …, e riavviare il server.</span> | Configura le radici. |
 | <span class="ci-msg">I percorsi di rete (UNC) sono accettati solo all'interno di una radice UNC esplicitamente consentita. …</span> | Aggiungi la condivisione come radice. |
 | <span class="ci-msg">Senza radici delle sorgenti configurate, sono accettate solo cartelle su unità fisse locali; questa cartella si trova su un'unità di rete, ottica o sconosciuta. …</span> | Copia i file su un'unità locale oppure aggiungi l'unità come radice. |
 | <span class="ci-msg">La cartella si sovrappone alla directory dei dati di ContextIndex (…), che contiene le chiavi, il database e i mirror Git. …</span> | Scegli una cartella esterna alla [directory dei dati](../administration/data-directory). |
 | <span class="ci-msg">La cartella si sovrappone a una posizione protetta dell'installazione di ContextIndex (…) …</span> | Scegli una cartella esterna all'installazione. |
-| <span class="ci-msg">La cartella è un collegamento simbolico o una giunzione che punta a …, al di fuori delle radici delle sorgenti consentite (…). …</span> | Registra una cartella all'interno di una radice. |
+| <span class="ci-msg">La cartella è un collegamento simbolico o una giunzione che si risolve in …, che si trova al di fuori delle radici delle sorgenti consentite (…). …</span> | Registra una cartella all'interno di una radice. |
 
 In fondo al passaggio, <span class="ci-ui">Tipi di file ed esclusioni</span>:
 
@@ -366,7 +365,7 @@ class="ci-ui">Aggiungi cartella</span>. <span class="ci-ui">Aggiorna informazion
   ]}
 />
 
-1. Il nome della cartella con l'icona del tipo e <span class="ci-ui">Indicizzata …</span> con branch e commit; <span class="ci-ui">Attivato</span>
+1. Il nome della cartella con l'icona del tipo e <span class="ci-ui">Indicizzato …</span> con branch e commit; <span class="ci-ui">Attivato</span>
    (una cartella disattivata viene ignorata durante l'indicizzazione, ma i suoi dati vengono conservati); il pulsante 🗑 <span class="ci-ui">Rimuovi cartella</span>, che chiede <span
    class="ci-ui">Rimuovere la cartella «…»? I suoi dati indicizzati verranno eliminati al salvataggio. La cartella stessa non viene toccata.</span>
 2. <span class="ci-ui">Percorso assoluto</span>: <span class="ci-ui">Come visto dal server. La cartella viene solo letta, mai modificata.</span>
@@ -389,11 +388,11 @@ class="ci-ui">Aggiungi cartella</span>. <span class="ci-ui">Aggiorna informazion
 7. <span class="ci-ui">Ambito</span>: <span class="ci-ui">locale</span> o <span class="ci-ui">approvato</span> — <span class="ci-ui">Approvato = conoscenza centrale e revisionata</span>. Le ricerche e gli strumenti di esplorazione possono essere limitati alla conoscenza approvata.
 8. <span class="ci-ui">Dimensione massima del file (KB)</span>, da 1 a 102.400: i file più grandi vengono ignorati. <span class="ci-msg">La dimensione massima del file deve essere compresa tra 1 KB e 100 MB.</span>
 9. <span class="ci-ui">Estensioni incluse</span>: <span class="ci-ui">Vuoto = valori predefiniti per il tipo di cartella</span>; ad esempio `.md, .txt,
-   .sql`. Ogni estensione diventa un'etichetta che puoi rimuovere. <span class="ci-msg">«…» non è un'estensione di file valida (ad es. .md).</span>
+   .sql`. Ogni estensione diventa un'etichetta che puoi rimuovere. <span class="ci-msg">'…' non è un'estensione di file valida (ad es. .md).</span>
 10. <span class="ci-ui">Rispetta .gitignore</span>.
 11. <span class="ci-ui">Modelli di esclusione</span>: <span class="ci-ui">Un modello in stile gitignore per riga, ad es. drafts/ o *.tmp</span>. <span
     class="ci-msg">Modelli di esclusione troppo numerosi o troppo lunghi.</span>
-12. **Git**: il branch (o <span class="ci-ui">HEAD scollegato</span>), l'hash breve del commit, <span class="ci-ui">… file non sottoposti a commit</span> o
+12. **Git**: il branch (o <span class="ci-ui">HEAD scollegato</span>), l'hash breve del commit, <span class="ci-ui">… file senza commit</span> o
     <span class="ci-ui">pulita</span>, <span class="ci-ui">worktree collegato</span> e <span class="ci-ui">… branch locali · … remoti</span>.
     Per un repository con più worktree, una tabella li elenca (<span class="ci-ui">Worktree</span>, <span class="ci-ui">Branch</span>,
     <span class="ci-ui">Commit</span>). <span class="ci-ui">Non è un repository Git (file system).</span> per le cartelle semplici; <span
@@ -404,9 +403,7 @@ class="ci-ui">Solo gli amministratori possono modificare dove e cosa viene letto
 
 :::warning[Branch e worktree dello stesso repository]
 
-Quando due cartelle corrispondono a branch o worktree diversi dello stesso repository, la sezione avvisa: <span class="ci-ui">Le cartelle … sono
-worktree o branch diversi (…) dello stesso repository Git. I loro documenti vengono mescolati in questo progetto; filtra le ricerche per branch o
-usa progetti separati.</span> Se l'impostazione *Combinazione di worktree* lo impedisce, il messaggio lo segnala e non puoi salvare il progetto finché non
+Quando due cartelle corrispondono a branch o worktree diversi dello stesso repository, la sezione avvisa: <span class="ci-ui">Le cartelle … sono worktree o branch diversi (…) dello stesso repository Git. I loro documenti sono mescolati in questo progetto; filtrare le ricerche per branch o usare progetti separati.</span> Se l'impostazione *Combinazione di worktree* lo impedisce, il messaggio lo segnala e non puoi salvare il progetto finché non
 usi progetti separati, indicizzi l'altro branch con la modalità Git <span class="ci-ui">Branch / tag / commit</span> o disattivi una cartella.
 
 :::
@@ -483,7 +480,7 @@ del browser.
 2. <span class="ci-ui">Cambia database</span> (amministratori): vedi sotto.
 3. <span class="ci-ui">Provider del database</span>.
 4. <span class="ci-ui">Stato del database</span>: <span class="ci-ui">Non verificato</span>, <span class="ci-ui">Integro</span> (il suggerimento indica, per
-   esempio, <span class="ci-ui">Connessione e lettura dello schema della conoscenza completate in … ms.</span>) oppure <span class="ci-ui">Non disponibile</span> con il
+   esempio, <span class="ci-ui">Connesso; schema della conoscenza letto in … ms.</span>) oppure <span class="ci-ui">Non disponibile</span> con il
    motivo: <span class="ci-msg">Il database non ha risposto entro 30 secondi.</span> oppure <span class="ci-msg">Impossibile aprire o leggere il database;
    consultare il log del server.</span>
 5. <span class="ci-ui">Dimensione del database</span> (<span class="ci-ui">· intero database condiviso</span> per un database condiviso).
@@ -542,8 +539,7 @@ e viene conservato in seguito.</span>
 7. <span class="ci-ui">Ho letto l'avviso e desidero spostare questo progetto in un nuovo database.</span> (solo in assenza di impedimenti), poi <span
    class="ci-ui">Continua</span>.
 
-Il secondo passaggio, <span class="ci-ui">Seconda conferma</span>, ti chiede di digitare il nome del progetto: <span class="ci-ui">Digita il nome del progetto
-«…» per avviare il cambio. Solo gli amministratori possono farlo; l'operazione viene registrata nel registro di audit.</span> <span class="ci-ui">Avvia cambio di database</span>
+Il secondo passaggio, <span class="ci-ui">Seconda conferma</span>, ti chiede di digitare il nome del progetto: <span class="ci-ui">Digitare il nome del progetto «…» per avviare il cambio. Solo gli amministratori possono farlo; l'operazione viene registrata nel registro di audit.</span> <span class="ci-ui">Avvia cambio di database</span>
 mostra la conferma <span class="ci-ui">Il cambio di database è stato avviato; l'avanzamento è mostrato nel progetto.</span>
 
 | Impedimento o avviso | Significato |
@@ -552,7 +548,7 @@ mostra la conferma <span class="ci-ui">Il cambio di database è stato avviato; l
 | <span class="ci-msg">PostgreSQL: …</span> | Una verifica della connessione non è riuscita (per esempio, pgvector mancante: [pgvector non è disponibile](../troubleshooting/pgvector-not-available)). |
 | <span class="ci-msg">È già in corso un altro cambio di database per questo progetto.</span> | Attendi che termini. |
 | <span class="ci-msg">Il database attuale non può essere letto, quindi i suoi dati non possono essere copiati. Usare invece la reindicizzazione.</span> | Scegli *Reindicizza dalle sorgenti*. |
-| <span class="ci-msg">Spazio libero su disco insufficiente per il nuovo database SQLite (servono circa … MB, … MB liberi).</span> | Libera spazio su disco. |
+| <span class="ci-msg">Spazio libero su disco insufficiente per il nuovo database SQLite (necessari circa … MB, liberi … MB).</span> | Libera spazio su disco. |
 | <span class="ci-msg">Il progetto non ha cartelle sorgente attive da cui ricostruire.</span> | La reindicizzazione richiede cartelle. |
 | <span class="ci-msg">Il progetto usa già un database SQLite dedicato; il cambio lo ricostruisce in un nuovo file SQLite.</span> | Solo un avviso. |
 | <span class="ci-msg">La connessione PostgreSQL non è crittografata con TLS.</span> | Avviso: valuta l'uso di TLS. |
@@ -582,7 +578,7 @@ dipendenze.</span>
 4. Un sottoprogetto: nome, tipo (<span class="ci-ui">Web</span>, <span class="ci-ui">Worker</span>, <span class="ci-ui">Console</span>, <span
    class="ci-ui">Desktop</span>, <span class="ci-ui">App</span>, <span class="ci-ui">Host dell'app</span>, <span class="ci-ui">Test</span>, <span
    class="ci-ui">Libreria</span>), framework di destinazione, <span class="ci-ui">… file</span>, percorso e <span class="ci-ui">Dipende da</span>.
-5. <span class="ci-ui">Mostra tutti …</span> / <span class="ci-ui">Mostra meno</span> (inizialmente ne vengono mostrati 12).
+5. <span class="ci-ui">Mostra tutti (…)</span> / <span class="ci-ui">Mostra meno</span> (inizialmente ne vengono mostrati 12).
 
 I progetti senza manifesti di build mostrano <span class="ci-ui">Nessun sottoprogetto trovato: per questo progetto non sono indicizzati file di soluzione,
 di progetto o di pacchetto.</span>
@@ -608,8 +604,7 @@ aggiornamento, stima della reindicizzazione, qualità della conoscenza e utilizz
 1. <span class="ci-ui">Torna al progetto</span> e <span class="ci-ui">Aggiorna</span>.
 2. I dati principali: <span class="ci-ui">File indicizzati</span> (<span class="ci-ui">… trovati dall'ultima scansione · … non supportati · … non riusciti</span>),
    <span class="ci-ui">File di documentazione / codice</span> (<span class="ci-ui">… altri file</span>), <span class="ci-ui">Dimensione del contenuto</span>
-   (<span class="ci-ui">… chunk · … sezioni</span>), <span class="ci-ui">Copertura degli embedding</span> (<span class="ci-ui">… chunk su … con
-   embedding</span>), <span class="ci-ui">Entità</span> (<span class="ci-ui">… relazioni · … non risolte</span>) e <span
+   (<span class="ci-ui">… chunk · … sezioni</span>), <span class="ci-ui">Copertura degli embedding</span> (<span class="ci-ui">… di … chunk con embedding</span>), <span class="ci-ui">Entità</span> (<span class="ci-ui">… relazioni · … non risolte</span>) e <span
    class="ci-ui">Aggiornamento</span> (<span class="ci-ui">ultima esecuzione: … · … in coda</span>).
 3. Le schede <span class="ci-ui">Indicizzazione</span>, <span class="ci-ui">Qualità della conoscenza</span> e <span class="ci-ui">Utilizzo</span>. La scheda è
    parte dell'indirizzo (`?tab=quality`), quindi un collegamento apre la stessa scheda.
@@ -622,8 +617,7 @@ aggiornamento, stima della reindicizzazione, qualità della conoscenza e utilizz
    dimensioni, stato ed <span class="ci-ui">Embedding in sospeso</span>.
 
 Più in basso nella scheda Indicizzazione: <span class="ci-ui">Contenuto per tipo</span> (<span class="ci-ui">Documenti per tipo</span>, <span
-class="ci-ui">Entità per tipo</span>), <span class="ci-ui">Durate delle esecuzioni</span> (<span class="ci-ui">Durata delle ultime … esecuzioni; attesa in coda
-sovrapposta in cima, ricostruzioni complete evidenziate.</span>) ed <span class="ci-ui">Esecuzioni recenti</span> con un collegamento <span class="ci-ui">Log</span> per ogni
+class="ci-ui">Entità per tipo</span>), <span class="ci-ui">Durate delle esecuzioni</span> (<span class="ci-ui">Durata delle ultime … esecuzioni; attesa in coda sovrapposta, ricostruzioni complete evidenziate.</span>) ed <span class="ci-ui">Esecuzioni recenti</span> con un collegamento <span class="ci-ui">Log</span> per ogni
 esecuzione. Quando l'indice non è aggiornato, un avviso indica <span class="ci-ui">L'indice è obsoleto</span> — <span class="ci-ui">L'ultima esecuzione di indicizzazione
 riuscita risale a ….</span>
 
@@ -643,7 +637,7 @@ riuscita risale a ….</span>
 2. <span class="ci-ui">Relazioni non risolte</span> (<span class="ci-ui">… ambigue · … relazioni in totale</span>), <span
    class="ci-ui">Riferimenti a documenti interrotti</span>, <span class="ci-ui">Problemi della gerarchia</span> (<span class="ci-ui">… padri mancanti · … padri ambigui · … numeri duplicati</span>),
    <span class="ci-ui">Nomi di entità duplicati</span> ed <span class="ci-ui">Entità non documentate</span>
-   (<span class="ci-ui">su … entità</span>).
+   (<span class="ci-ui">di … entità</span>).
 
 <span class="ci-ui">Non documentata significa: nessuna relazione di documentazione (descrive, menziona, collega a, fa riferimento a) si risolve nell'entità. Ogni entità ha per costruzione una citazione della sorgente.</span>
 Sotto i valori: <span class="ci-ui">Destinazioni non risolte più frequenti</span>,
@@ -714,8 +708,8 @@ conservazione dei dati si imposta in [Monitoraggio](../administration/monitoring
 
 - **Un repository del team con documentazione.** Un progetto con una cartella del codice (`src`) e una cartella della documentazione (`docs`), modalità *Ogni 5
   min*, SQLite. Ai lettori viene concesso l'accesso in Utenti e accesso.
-- **Il branch di rilascio accanto all'albero di lavoro.** Un secondo progetto con la stessa cartella del repository in modalità Git *Branch / tag / commit*
-  e riferimento `release/2.0`: lo stato del branch salvato nei commit, senza toccare l'albero di lavoro.
+- **Il branch di rilascio accanto alla directory di lavoro.** Un secondo progetto con la stessa cartella del repository in modalità Git *Branch / tag / commit*
+  e riferimento `release/2.0`: lo stato del branch salvato nei commit, senza toccare la directory di lavoro.
 - **Un backend e il suo client.** Due progetti collegati con *Dipende da*: le ricerche con *Includi progetti collegati* coprono entrambi e la
   mappa tra progetti mostra le chiamate.
 - **Un monorepo di grandi dimensioni.** PostgreSQL come database del progetto, esclusioni per il codice generato (`**/obj/`, `*.min.js`) e *Cambia database* quando un

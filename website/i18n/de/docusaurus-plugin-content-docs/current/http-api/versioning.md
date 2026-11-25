@@ -8,7 +8,7 @@ description: Die API-Version und die Kompatibilitätsregeln, Anfragelimits mit i
 Die Version der API ist Teil des Pfads: **`/api/v1`**. Dies ist die einzige Version; das OpenAPI-Dokument ist `/openapi/v1.json`.
 
 Die API wird zusammen mit dem Produkt versioniert. ContextIndex folgt [Semantischer Versionierung](https://semver.org): Eine Version beschreibt das
-gesamte Produkt, und die Weboberfläche, die HTTP API, beide MCP-Transporte, die CLI und das Container-Image eines Builds tragen dieselbe
+gesamte Produkt, und die Weboberfläche, die HTTP-API, beide MCP-Transporte, die CLI und das Container-Image eines Builds tragen dieselbe
 Version. `GET /api/v1/health` (anonym) gibt an, welche Version auf einem Server läuft:
 
 ```json
@@ -17,7 +17,7 @@ Version. `GET /api/v1/health` (anonym) gibt an, welche Version auf einem Server 
 
 | Release | Mögliche Änderungen an der API |
 |---|---|
-| **MAJOR** (`2.0.0`) | Inkompatible Änderungen an der HTTP API, den MCP-Tools, der Konfiguration oder der Plugin-API |
+| **MAJOR** (`2.0.0`) | Inkompatible Änderungen an der HTTP-API, den MCP-Tools, der Konfiguration oder der Plugin-API |
 | **MINOR** (`1.3.0`) | Neue Funktionen: neue Endpunkte, neue optionale Parameter, neue Eigenschaften in Antworten |
 | **PATCH** (`1.2.4`) | Nur Fehlerbehebungen |
 
@@ -49,7 +49,7 @@ Anfragelimits schützen den Server vor unkontrolliert laufenden Skripten und vor
 | OAuth | `/connect/authorize`, `/connect/token`, `/connect/revoke` | Clientadresse | **60** Anfragen pro Minute (festes Zeitfenster) | – (fest) |
 
 - **Partition.** Jeder API-Schlüssel hat sein eigenes Budget, unabhängig von den anderen Schlüsseln seines Besitzers und dessen Browsersitzung. Anfragen
-  ohne Schlüssel werden pro Benutzer gezählt; anonyme Anfragen pro Clientadresse. Im Modus Central hinter einem Reverse Proxy wird die Clientadresse
+  ohne Schlüssel werden pro Benutzer gezählt; anonyme Anfragen pro Clientadresse. Im Central-Modus hinter einem Reverse Proxy wird die Clientadresse
   nur bei vertrauenswürdigen Proxys aus `X-Forwarded-For` übernommen (`ContextIndex:TrustedProxies`, `ContextIndex:TrustedNetworks`).
 - **Eine ganze Minute auf einmal.** Standardmässig kann ein Aufrufer alle 240 Anfragen einer Minute ohne Wartezeit senden. Frühere Versionen setzten die Bucket-Grösse
   auf die Hälfte des Minutenlimits, sodass ein Aufrufer nach 120 Anfragen abgewiesen wurde; setze `ApiBurst` explizit, wenn kurze Anfragespitzen
@@ -142,6 +142,6 @@ in seinen Angaben zur Vollständigkeit ausgewiesen (`truncated`, `depthLimitReac
 
 ## Verwandte Seiten {#related-pages}
 
-- [HTTP API](./index.md), [Authentifizierung](./authentication.md), [Fehler](./errors.md).
+- [HTTP-API](./index.md), [Authentifizierung](./authentication.md), [Fehler](./errors.md).
 - [Konfigurationsreferenz](../administration/configuration-reference.mdx) und [Einstellungen](../administration/settings.mdx).
 - [API-Analyse](../user-guide/api-analytics.mdx): Anfragen, Fehler und durch Anfragelimits begrenzte Aufrufe.

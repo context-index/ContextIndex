@@ -1,17 +1,17 @@
 ---
 title: "Verificar una descarga"
-description: "Compruebe que una descarga de ContextIndex es exactamente el archivo que generó el proceso de publicación: la suma de comprobación SHA-256, la firma sin clave de SHA256SUMS.txt, la procedencia de la compilación, la firma de la imagen de Docker y las advertencias de SmartScreen y Gatekeeper."
+description: "Compruebe que una descarga de ContextIndex es exactamente el archivo que generó el flujo de publicación: la suma de comprobación SHA-256, la firma sin clave de SHA256SUMS.txt, la procedencia de la compilación, la firma de la imagen de Docker y las advertencias de SmartScreen y Gatekeeper."
 ---
 
 Cada versión de ContextIndex publicada en [GitHub](https://github.com/context-index/ContextIndex/releases) incluye lo necesario para comprobar que un
-archivo es exactamente el que generó el proceso de publicación del proyecto:
+archivo es exactamente el que generó el flujo de publicación del proyecto:
 
 | Archivo / comprobación | Qué demuestra |
 |---|---|
 | `SHA256SUMS.txt` | La suma de comprobación SHA-256 de cada archivo de la versión (archivos comprimidos, paquetes `.nupkg`, SBOM). |
-| `SHA256SUMS.txt.sigstore.json` | Una firma sin clave de [Sigstore](https://www.sigstore.dev/) de `SHA256SUMS.txt`, creada por el proceso de publicación de `context-index/ContextIndex`. |
+| `SHA256SUMS.txt.sigstore.json` | Una firma sin clave de [Sigstore](https://www.sigstore.dev/) de `SHA256SUMS.txt`, creada por el flujo de publicación de `context-index/ContextIndex`. |
 | Procedencia de la compilación (`gh attestation verify`) | Qué repositorio, flujo de trabajo y commit generaron cada archivo. |
-| Firma de la imagen de contenedor (`cosign verify`) | Que la imagen `ghcr.io/context-index/contextindex` se subió y firmó mediante el mismo proceso, identificada por su resumen criptográfico. |
+| Firma de la imagen de contenedor (`cosign verify`) | Que la imagen `ghcr.io/context-index/contextindex` se subió y firmó mediante el mismo flujo de publicación, identificada por su digest. |
 
 Los programas de ContextIndex **no están firmados con un certificado de firma de código de pago** (no tienen firma Authenticode de Windows, ni Developer ID de Apple
 ni certificación notarial). Es una decisión deliberada para un producto gratuito; el programa funciona igual en ambos casos. El efecto visible es una
@@ -23,7 +23,7 @@ Los comandos utilizan la versión `0.9.0` como ejemplo; utilice la versión que 
 ## 1. Descargue solo desde la página de la versión {#download}
 
 Descargue los archivos desde `https://github.com/context-index/ContextIndex/releases`, junto con `SHA256SUMS.txt` (y, para el paso 3,
-`SHA256SUMS.txt.sigstore.json`), en una misma carpeta. No utilice copias de otros sitios ni de servidores espejo.
+`SHA256SUMS.txt.sigstore.json`), en una misma carpeta. No utilice copias de otros sitios ni de réplicas.
 
 ## 2. Compruebe la suma de comprobación {#checksum}
 
@@ -68,7 +68,7 @@ sin coincidir, no lo utilice y [comunique el problema](../developer-guide/contri
 ## 3. Compruebe la firma de SHA256SUMS.txt (recomendado) {#signature}
 
 Una suma de comprobación por sí sola únicamente demuestra que el archivo coincide con `SHA256SUMS.txt`. La firma demuestra que el propio `SHA256SUMS.txt` se creó mediante el
-proceso de publicación del repositorio, por lo que, juntas, ambas comprobaciones abarcan todos los archivos de la versión. La firma es *sin clave*: se creó con un
+flujo de publicación del repositorio, por lo que, juntas, ambas comprobaciones abarcan todos los archivos de la versión. La firma es *sin clave*: se creó con un
 certificado de corta duración emitido para la ejecución del flujo de trabajo de GitHub Actions y consta en el registro público de transparencia de Sigstore
 ([Rekor](https://search.sigstore.dev/)). No hay ninguna clave del proyecto que deba descargar o en la que deba confiar.
 
@@ -93,7 +93,7 @@ cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
 Qué significa la identidad: únicamente el flujo de trabajo `.github/workflows/release.yml` del repositorio `context-index/ContextIndex`, iniciado desde
 `main`, desde una rama de mantenimiento `release/X.Y` o mediante una etiqueta de versión preliminar `vX.Y.Z-…`, firmado por GitHub Actions (el emisor OIDC). Una
 firma de cualquier otro repositorio, bifurcación, flujo de trabajo o rama no supera la verificación. A continuación, realice el [paso 2](#checksum): un archivo que coincida con un
-`SHA256SUMS.txt` firmado correctamente es el archivo que generó el proceso de publicación.
+`SHA256SUMS.txt` firmado correctamente es el archivo que generó el flujo de publicación.
 
 Opcionalmente, con la [CLI de GitHub](https://cli.github.com/): la procedencia de la compilación identifica el repositorio, el flujo de trabajo y el commit exacto:
 
@@ -158,7 +158,7 @@ dotnet tool install -g ContextIndex.Cli --version 0.9.0 --source ./contextindex-
 
 ## Imagen de Docker {#docker-image}
 
-La imagen `ghcr.io/context-index/contextindex` se firma por su resumen criptográfico (las notas de la versión indican la etiqueta y el resumen criptográfico). Docker no muestra
+La imagen `ghcr.io/context-index/contextindex` se firma por su digest (las notas de la versión indican la etiqueta y el digest). Docker no muestra
 ninguna advertencia ni comprueba la firma, por lo que debe verificarla antes de utilizar una nueva versión:
 
 ```bash
@@ -168,7 +168,7 @@ cosign verify ghcr.io/context-index/contextindex@sha256:<digest from the release
 gh attestation verify oci://ghcr.io/context-index/contextindex:0.9.0 --repo context-index/ContextIndex   # optional: build provenance
 ```
 
-Después de ejecutar `docker compose … pull`, compruebe que la etiqueta que ejecute corresponda al resumen criptográfico verificado:
+Después de ejecutar `docker compose … pull`, compruebe que la etiqueta que ejecute corresponda al digest verificado:
 
 ```bash
 docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/contextindex:0.9.0
@@ -176,7 +176,7 @@ docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/c
 
 ## Qué no le indican las comprobaciones {#limits}
 
-Demuestran que un archivo o una imagen no se ha modificado y que se generó mediante el proceso de publicación de `context-index/ContextIndex` a partir de un commit
+Demuestran que un archivo o una imagen no se ha modificado y que se generó mediante el flujo de publicación de `context-index/ContextIndex` a partir de un commit
 del repositorio. No constituyen una revisión de seguridad del código. Cómo se generan y aprueban las versiones:
 [Contribuciones y versiones](../developer-guide/contributing#checksums-and-signatures).
 

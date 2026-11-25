@@ -37,12 +37,12 @@ gleichzeitig (siehe [Parallel zur Web-App ausführen](#running-next-to-the-web-a
 | .NET-Tool (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) | Die Pakete `ContextIndex.Cli*.nupkg` des Releases, installiert mit `dotnet tool install` ([unten](#net-tool)). Frameworkabhängig: benötigt das .NET 11 SDK. | `contextindex` (nach einer globalen Installation im `PATH`) |
 | Docker-Image | In `/app/cli` enthalten, mit einem `contextindex`-Wrapper im `PATH` des Containers | `docker compose exec contextindex contextindex <command>` |
 | Aus dem Quellcode | Das Projekt `src/ContextIndex.Cli` (Assemblyname `contextindex`) | `dotnet run --project src/ContextIndex.Cli -- <command>` |
-| Eigener Build | `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` (frameworkabhängig: benötigt die ASP.NET Core 11-Laufzeit) | `<dir>/contextindex` |
+| Eigener Build | `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` (frameworkabhängig: benötigt die ASP.NET-Core-11-Laufzeit) | `<dir>/contextindex` |
 
 ### Als .NET-Tool {#net-tool}
 
 Wo das .NET 11 SDK installiert ist (Entwicklungsrechner), lässt sich die CLI als .NET-Tool mit dem Befehl `contextindex` installieren. Es ist
-dasselbe Programm wie in `cli/` der Archive, aber frameworkabhängig: Es läuft mit den .NET 11- und ASP.NET Core 11-Laufzeiten des SDK, und
+dasselbe Programm wie in `cli/` der Archive, aber frameworkabhängig: Es läuft mit den Laufzeiten von .NET 11 und ASP.NET Core 11 aus dem SDK, und
 `dotnet tool update` ersetzt es.
 
 Jedes Release enthält fünf Pakete: `ContextIndex.Cli.<version>.nupkg` (das Paket, das du bei der Installation angibst) und ein Paket pro
@@ -211,7 +211,7 @@ die CLI:
 | `ContextIndex__Database__Migrations__LockTimeoutSeconds` | Wie lange `migrate` auf einen anderen Prozess wartet, der das Schema ändert (Standard `120`). |
 | `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | Das PFX-Zertifikat, das den Schlüsselbund im Ruhezustand verschlüsselt. Es muss dasselbe sein wie das der Web-App. |
 | `ContextIndex__Plugins__Enabled` | Muss für `plugins install` auf `true` gesetzt sein. |
-| `ContextIndex__AllowedSourceRoots__0`, `__1`, … | Die zulässigen Quellstammverzeichnisse, anhand derer `projects add` die Ordner prüft. |
+| `ContextIndex__AllowedSourceRoots__0`, `__1`, … | Die zulässigen Quell-Stammordner, anhand derer `projects add` die Ordner prüft. |
 | `ContextIndex__Models__DownloadBaseUrl` | Ein Mirror für `models download`. |
 | `CONTEXTINDEX_ADMIN_PASSWORD` | Das Passwort für `setup-admin` und `reset-password`, ohne Eingabeaufforderung. |
 | `Logging__LogLevel__ContextIndex` | Mehr Protokollausgabe, zum Beispiel `Information` oder `Debug` (Standard: nur Warnungen und Fehler). |
@@ -235,7 +235,7 @@ festgelegten Datenverzeichnis läuft, gib der CLI dasselbe Verzeichnis mit `--da
 Die CLI verwendet dieselbe Datenbank wie die Web-App, ausgewählt in dieser Reihenfolge:
 
 1. **Konfiguration**: `ContextIndex__Database__Provider` und/oder `ContextIndex__Database__ConnectionString` sind gesetzt;
-2. **`database.json`** im Datenverzeichnis: die bei der Ersteinrichtung oder unter *Administration → Datenbank* gespeicherte Auswahl. Ihre
+2. **`database.json`** im Datenverzeichnis: die bei der Ersteinrichtung oder unter *Administration → Datenbank* gespeicherte Auswahl. Deren
    Verbindungszeichenfolge ist mit dem Schlüsselbund in `<data>/keys` verschlüsselt;
 3. **Standard**: SQLite in `<data>/contextindex.db`.
 
@@ -291,10 +291,10 @@ bei jedem anderen Code die Ausgabe lesen.
 - Kontoänderungen (`unlock`, `reset-password`), die Annahme von Modelllizenzbedingungen und Änderungen an Plugin-Paketen werden mit dem Akteur `cli` in das Audit-Protokoll
   geschrieben.
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
-- [ContextIndex aus Visual Studio ausführen](developer-guide/visual-studio#contextindexcli-and-the-mcp-stdio-server): die CLI
+- [ContextIndex aus Visual Studio starten](developer-guide/visual-studio#contextindexcli-and-the-mcp-stdio-server): die CLI
   aus der Projektmappe ausführen.
 - [Einen Coding-Agenten verbinden](../mcp/connect-a-client.md): Clientkonfigurationen für `contextindex mcp`.
 - [Konfigurationsreferenz](../administration/configuration-reference.mdx).
-- [Upgrade](../installation/upgrading.md) und [Backup und Wiederherstellung](../installation/backup-and-restore.md).
+- [Upgrade](../installation/upgrading.md) und [Sicherung und Wiederherstellung](../installation/backup-and-restore.md).

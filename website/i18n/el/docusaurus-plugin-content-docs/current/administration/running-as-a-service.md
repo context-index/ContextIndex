@@ -1,9 +1,9 @@
 ---
 title: Εκτέλεση ως υπηρεσία
-description: "Εκτελέστε τον διακομιστή ιστού του ContextIndex ως υπηρεσία Windows, υπηρεσία systemd ή πράκτορα launchd: η λειτουργία του διακομιστή υπό έναν διαχειριστή υπηρεσιών, ο κατάλογος δεδομένων μιας υπηρεσίας, η μονάδα systemd με τις ρυθμίσεις θωράκισης και πρόσβασης στη GPU, οι ενημερώσεις και η χρήση του CLI μαζί με μια υπηρεσία."
+description: "Εκτελέστε τον web host του ContextIndex ως υπηρεσία Windows, υπηρεσία systemd ή πράκτορα launchd: η λειτουργία του web host υπό έναν διαχειριστή υπηρεσιών, ο κατάλογος δεδομένων μιας υπηρεσίας, η μονάδα systemd με τις ρυθμίσεις θωράκισης και πρόσβασης στη GPU, οι ενημερώσεις και η χρήση του CLI μαζί με μια υπηρεσία."
 ---
 
-Ο διακομιστής ιστού εκτελείται εγγενώς ως **υπηρεσία Windows** και ως **υπηρεσία systemd**, ενώ το συμπιεσμένο αρχείο για macOS περιλαμβάνει ένα δείγμα **launchd**. Ο
+Ο web host εκτελείται εγγενώς ως **υπηρεσία Windows** και ως **υπηρεσία systemd**, ενώ το συμπιεσμένο αρχείο για macOS περιλαμβάνει ένα δείγμα **launchd**. Ο
 διακομιστής εντοπίζει τον διαχειριστή υπηρεσιών που τον εκκίνησε. Όταν εκκινείται από κονσόλα, στο Docker, από το launchd ή από δοκιμές, συμπεριφέρεται ακριβώς όπως
 πριν.
 
@@ -81,7 +81,7 @@ docker compose exec contextindex contextindex setup-token --new                 
 
 - **Windows:** `contextindex service install --data "$env:LOCALAPPDATA\ContextIndex" --no-start` (PowerShell, με δικαιώματα διαχειριστή), έπειτα ορίστε τον
   λογαριασμό σας στην καρτέλα *Σύνδεση* της υπηρεσίας στο `services.msc` (αυτό παραχωρεί επίσης το δικαίωμα *Σύνδεση ως υπηρεσία*) και εκκινήστε την. Μην
-  την εκκινήσετε νωρίτερα: η δέσμη κλειδιών αυτού του φακέλου μπορεί να διαβαστεί μόνο από τον λογαριασμό σας.
+  την εκκινήσετε νωρίτερα: η κλειδοθήκη αυτού του φακέλου μπορεί να διαβαστεί μόνο από τον λογαριασμό σας.
 - **Linux:** `sudo contextindex service install --user <you> --data /home/<you>/.local/share/contextindex --web …`. Η μονάδα διατηρεί αυτόν τον
   φάκελο εγγράψιμο παρά το `ProtectHome=read-only`.
 - **macOS:** ο πράκτορας launchd εκτελείται ούτως ή άλλως με τον λογαριασμό σας ([παρακάτω](#macos-launchd)).
@@ -92,9 +92,9 @@ docker compose exec contextindex contextindex setup-token --new                 
 sudo cp -a ~/.local/share/contextindex/. /var/lib/contextindex/ && sudo chown -R contextindex: /var/lib/contextindex
 ```
 
-Στα Windows, η δέσμη κλειδιών (`keys\`) κρυπτογραφείται με DPAPI για τον λογαριασμό που τη δημιούργησε, οπότε μετά την αντιγραφή της σε άλλον λογαριασμό οι χρήστες
+Στα Windows, η κλειδοθήκη (`keys\`) κρυπτογραφείται με DPAPI για τον λογαριασμό που τη δημιούργησε, οπότε μετά την αντιγραφή της σε άλλον λογαριασμό οι χρήστες
 συνδέονται ξανά και οι αποθηκευμένοι κωδικοί πρόσβασης των συνδέσεων βάσεων δεδομένων πρέπει να εισαχθούν ξανά. Με ένα πιστοποιητικό Data Protection
-(`ContextIndex__DataProtection__CertificatePath`), η δέσμη κλειδιών μετακινείται μαζί με τον φάκελο σε κάθε πλατφόρμα.
+(`ContextIndex__DataProtection__CertificatePath`), η κλειδοθήκη μετακινείται μαζί με τον φάκελο σε κάθε πλατφόρμα.
 
 ### Το CLI μαζί με μια υπηρεσία {#the-cli-next-to-a-service}
 
@@ -105,7 +105,7 @@ sudo cp -a ~/.local/share/contextindex/. /var/lib/contextindex/ && sudo chown -R
 sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info
 ```
 
-Στα Windows, η δέσμη κλειδιών ανήκει στον λογαριασμό της υπηρεσίας· χρησιμοποιήστε τη διεπαφή ιστού για οτιδήποτε περιλαμβάνει αποθηκευμένα μυστικά. Δείτε την
+Στα Windows, η κλειδοθήκη ανήκει στον λογαριασμό της υπηρεσίας· χρησιμοποιήστε τη διεπαφή ιστού για οτιδήποτε περιλαμβάνει αποθηκευμένα μυστικά. Δείτε την
 [Αναφορά CLI](../cli/index.md#the-data-directory).
 
 ## Υπηρεσία Windows {#windows-service}
@@ -175,7 +175,7 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
 |---|---|
 | `Type=notify` | Η διεργασία φιλοξενίας αναφέρει την ετοιμότητα και τον τερματισμό λειτουργίας. |
 | `User=contextindex`, `Group=contextindex` | Αποκλειστικός χρήστης συστήματος χωρίς κέλυφος σύνδεσης. |
-| `WorkingDirectory=/opt/contextindex/current/web`, `ExecStart=/opt/contextindex/current/web/ContextIndex.Web` | Η διεργασία φιλοξενίας web της έκδοσης που χρησιμοποιείται. |
+| `WorkingDirectory=/opt/contextindex/current/web`, `ExecStart=/opt/contextindex/current/web/ContextIndex.Web` | Η διεργασία του web host της έκδοσης που χρησιμοποιείται. |
 | `Environment=ContextIndex__DataDirectory=/var/lib/contextindex` | Ορίζεται πάντα ρητά (δείτε [παραπάνω](#data-directory-of-a-service)). |
 | `StateDirectory=contextindex`, `StateDirectoryMode=0700` | Το systemd δημιουργεί τον κατάλογο δεδομένων για τον χρήστη της υπηρεσίας. |
 | `CacheDirectory=contextindex`, `Environment=XDG_CACHE_HOME=/var/cache/contextindex` | Κρυφές μνήμες εγγενών βιβλιοθηκών, για παράδειγμα η κρυφή μνήμη shader του Vulkan για τη Συνομιλία AI. |

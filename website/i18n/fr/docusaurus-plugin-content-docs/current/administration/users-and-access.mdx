@@ -267,7 +267,7 @@ Pour abaisser un niveau, accordez à nouveau le même projet au même principal 
 - **Le rôle plafonne chaque attribution** ([ci-dessous](#the-role-caps-every-grant)) : les Mainteneurs gèrent les projets pour lesquels ils disposent d'une attribution Gérer ;
   pour un Lecteur, chaque attribution Gérer compte comme Lire.
 
-La même règle est appliquée par le contrôle d'accès commun à l'interface web, à l'HTTP API et à MCP. Les clés d'API et les jetons OAuth ne
+La même règle est appliquée par le contrôle d'accès commun à l'interface web, à l'API HTTP et à MCP. Les clés d'API et les jetons OAuth ne
 permettent jamais de gérer quoi que ce soit ; leur accès aux projets repose sur les attributions propres à leur propriétaire et à son rôle (les attributions de groupe s'appliquent uniquement à la session interactive).
 
 ### Le rôle plafonne chaque attribution {#the-role-caps-every-grant}
@@ -293,7 +293,7 @@ La page l'indique aux endroits pertinents :
 - **Le formulaire d'attribution** vous avertit avant d'accorder Gérer à un utilisateur Lecteur, au rôle Lecteur ou à un groupe (les textes figurent dans le tableau
   [ci-dessus](#project-permissions)).
 - **L'indication du rôle** Lecteur dans le formulaire utilisateur le précise également.
-- **L'HTTP API** : `GET /api/v1/admin/permissions` renvoie chaque attribution avec son `level`, son `effectiveLevel` après application du plafond, et
+- **L'API HTTP** : `GET /api/v1/admin/permissions` renvoie chaque attribution avec son `level`, son `effectiveLevel` après application du plafond, et
   `ceiling` : `None`, `Role` (avec le rôle qui impose le plafond dans `ceilingRole`) ou `MemberRole` (une attribution Gérer à un groupe, qui ne permet de gérer qu'aux membres
   dont le rôle l'autorise). Consultez la [référence de l'API](../http-api/reference/administration).
 - **Le journal d'audit** : la rétrogradation d'un utilisateur au rôle Lecteur enregistre le nombre de ses attributions Gérer désormais plafonnées à Lire (`user.updated`,

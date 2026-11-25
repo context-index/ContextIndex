@@ -27,24 +27,24 @@ Der Befehl hat keine eigenen Optionen. Normalerweise führst du ihn nicht selbst
 
 Der Server sendet dem Client beim Start auch **Anweisungen**, die dem Agenten sagen, wo er beginnen soll:
 
-> ContextIndex liefert schreibgeschütztes, durch Quellen belegtes Wissen über indizierte Softwareprojekte (Dokumentation, Quellcode, Datenbank-
-> schemas und deren Beziehungen). Beginne mit search_knowledge; öffne den vollständigen Text mit get_document; verwende get_table_details,
-> get_entity_relationships, trace_dependencies und analyze_impact für strukturelle Fragen. Für Teilprojekte, Solutions, Arbeitsbereiche,
-> Module, Schichten und die Organisation eines Projekts rufst du get_project_structure auf (get_project_information listet Quellordner auf, keine
-> Teilprojekte). Ergebnisse nennen Projekt, Pfad und Zeilennummern als Quellenangaben. Sicherheit von Beziehungen: verifiziert (durch einen Parser/Compiler nachgewiesen),
-> dokumentiert (in der Dokumentation angegeben), abgeleitet (potenziell; nur bei includeInferred=true).
+> ContextIndex provides read-only, source-backed knowledge about indexed software projects (documentation, source code, database
+> schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
+> get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
+> modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
+> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
 ## Voraussetzungen {#requirements}
 
 - Ein **initialisiertes** Datenverzeichnis: Die Web-App wurde einmal damit ausgeführt (Ersteinrichtung), oder `contextindex migrate` hat die
   Datenbank erstellt. Bei einem leeren Ordner beendet sich der Server (siehe [Meldungen](#messages)).
 - **Dasselbe Datenverzeichnis und dieselbe Datenbank** wie bei der Installation, die indiziert: Es gelten die [Konfigurationsregeln](./index.md#configuration)
-  der CLI. Die Umgebung des Agenten bestimmt, welchen Ordner der Server verwendet. Setze daher `ContextIndex__DataDirectory` in der Client-
-  Konfiguration, wenn sich der Index nicht im Standardordner dieses Benutzers befindet.
+  der CLI. Die Umgebung des Agenten bestimmt, welchen Ordner der Server verwendet. Setze daher `ContextIndex__DataDirectory` in der Client-Konfiguration,
+  wenn sich der Index nicht im Standardordner dieses Benutzers befindet.
 - **Dieselbe Schemaversion**: Ein `mcp` einer neueren ContextIndex-Version lehnt eine ältere Datenbank ab, bis die Web-App oder `contextindex migrate`
   sie aktualisiert hat. Jede Version lehnt ausserdem eine Datenbank einer neueren Version ab.
 - Für die semantische und hybride Suche muss das Embedding-Modell der Projekte im Datenverzeichnis installiert sein; andernfalls greift die Suche
-  auf Schlüsselwörter zurück und weist in ihren Warnungen darauf hin.
+  auf die Stichwortsuche zurück und weist in ihren Warnungen darauf hin.
 
 ## Client-Konfiguration {#client-configuration}
 
@@ -90,7 +90,7 @@ Verwende für tatsächliche Tests einen MCP-Client oder den MCP Inspector mit de
 | <span class="ci-msg">error: The database schema is older than this ContextIndex version (&lt;version&gt;; pending migrations: &lt;list&gt;). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | Die CLI wurde vor der Datenbank aktualisiert. | Starte die neue Web-App oder führe [`contextindex migrate`](./migrate.md) aus. |
 | <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: …</span> | Die CLI ist älter als die Datenbank. | Verwende die CLI der installierten Version (aktualisiere den Pfad in der Client-Konfiguration). |
 
-Alle drei beenden den Prozess mit dem Exit-Code `2`; der Client meldet normalerweise, dass der Server beendet wurde oder nicht gestartet werden konnte, und zeigt die
+Alle drei beenden den Prozess mit dem Exitcode `2`; der Client meldet normalerweise, dass der Server beendet wurde oder nicht gestartet werden konnte, und zeigt die
 stderr-Zeilen in seinem MCP-Protokoll an.
 
 :::tip[Der Agent sieht keine Projekte]
@@ -103,7 +103,7 @@ Umgebung wie der Client, mit den Angaben unter *Administration → Datenbank* in
 
 ## Verwandte Seiten {#related-pages}
 
-- [MCP](../mcp/index.md): lokales und entferntes MCP im Vergleich.
+- [MCP](../mcp/index.md): lokales MCP und Remote-MCP im Vergleich.
 - [Einen Coding-Agenten verbinden](../mcp/connect-a-client.md) und [Tool-Referenz](../mcp/tools.md).
-- [Entferntes MCP über HTTP](../mcp/remote-mcp.md): der Endpunkt `/mcp` der Web-App.
-- [CLI-Referenz](./index.md): Konfiguration, Datenverzeichnis, Exit-Codes.
+- [Remote-MCP über HTTP](../mcp/remote-mcp.md): der Endpunkt `/mcp` der Web-App.
+- [CLI-Referenz](./index.md): Konfiguration, Datenverzeichnis, Exitcodes.

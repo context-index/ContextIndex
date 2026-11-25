@@ -1,6 +1,6 @@
 ---
 title: المحادثة
-description: نقاط نهاية المحادثة في واجهة HTTP API الخاصة بـ ContextIndex، مع تفاصيل الوصول والمعلمات وأجسام الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+description: نقاط نهاية المحادثة في واجهة HTTP API الخاصة بـ ContextIndex، مع متطلبات الوصول والمعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.
 toc_max_heading_level: 2
 ---
 
@@ -24,19 +24,19 @@ toc_max_heading_level: 2
 | [`GET /api/v1/chat/conversations/{id}`](#get-chat-conversations-id) | محادثة مع رسائلها وأدلتها واستشهاداتها المتحقَّق منها. تُخفى أدلة المشاريع التي لم يعد بإمكان المستدعي قراءتها. | جلسة |
 | [`PATCH /api/v1/chat/conversations/{id}`](#patch-chat-conversations-id) | إعادة تسمية محادثة أو تغيير نموذجها أو نطاقها أو أوضاع الإجابة (projectSearch وwebSearch) أو خيارات التوليد (لا تتغير الحقول ذات القيمة null؛ ويختار النموذج الفارغ النموذج الافتراضي؛ ويُحدَّد النموذج المختار مسبقًا في المحادثة التالية للمستدعي). | جلسة |
 | [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | حذف محادثة مع جميع رسائلها. | جلسة |
-| [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | اطرح سؤالًا (أو استخدم regenerate=true لاستبدال الإجابة الأخيرة)؛ تُبث الإجابة على هيئة أحداث يرسلها الخادم (started، tool، evidence، web، queued، generating، reasoning، token، consent-required، done \| error). | جلسة |
+| [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | طرح سؤال (أو regenerate=true: استبدال الإجابة الأخيرة)؛ تُبَث الإجابة على هيئة أحداث مرسَلة من الخادم (started، tool، evidence، web، queued، generating، reasoning، token، consent-required، done \| error). | جلسة |
 | [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | إيقاف الإجابة الجاري توليدها (تُخزَّن الإجابة الجزئية بالحالة stopped). | جلسة |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | وسم المحادثة بأنها مقروءة: لم تعد إجابتها الأخيرة غير مقروءة (وتتحدّث قائمة المحادثات وشارة المحادثة تبعًا لذلك). | جلسة |
 | [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | ملاحظات ذاكرة المحادثة (Markdown) وما إذا كانت تُقدَّم للنموذج. | جلسة |
 | [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | تشغيل ذاكرة المحادثة أو إيقافها و/أو استبدال محتواها بتنسيق Markdown (يمسحها النص الفارغ). تُستبدل القيم التي تشبه الأسرار قبل الحفظ (redacted=true في الاستجابة)؛ و20,000 حرف كحد أقصى. | جلسة |
-| [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | تصدير ذاكرة المحادثة كملف Markdown. | جلسة |
+| [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | تصدير ذاكرة المحادثة في ملف Markdown. | جلسة |
 | [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | قبول الملاحظة التي تقترحها إجابةٌ للذاكرة (بعد سؤال مثل 'تذكّر أن ...'): تُلحَق الملاحظة وتُفعَّل الذاكرة. | جلسة |
 | [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | تجاهل ملاحظة ذاكرة مقترحة (لا يُخزَّن شيء). | جلسة |
 | [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | السماح بطلب وصول مفتوح ('consent-required') (allow=true؛ projectIds: بعض المشاريع المدرجة، وnull أو قيمة فارغة = كل المشاريع القابلة للقراءة؛ once=true: لهذه الإجابة فقط ودون تذكّر القرار) أو رفضه. يعيد السماح التحقق من الأذونات ويحوّل المحادثة إلى 'مشاريعي' بذلك النطاق (السماح مرة واحدة يترك نطاق المحادثة دون تغيير)؛ ثم أجب عن السؤال مجددًا باستخدام consentMessageId في POST .../messages. | جلسة |
 | [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | تقييم إجابة بأنها مفيدة ('up') أو غير مفيدة ('down')؛ وتزيل القيمة الفارغة التقييم. | جلسة |
 | [`GET /api/v1/chat/memory`](#get-chat-memory) | ذاكرة المستدعي لكل المحادثات (تُستخدم فقط ما دام أحد المسؤولين يسمح بذاكرة المستخدم). | جلسة |
 | [`PUT /api/v1/chat/memory`](#put-chat-memory) | تشغيل ذاكرة المستدعي لكل المحادثات أو إيقافها و/أو استبدال محتواها بتنسيق Markdown (مع التنقيح، و20,000 حرف كحد أقصى). | جلسة |
-| [`GET /api/v1/chat/memory.md`](#get-chat-memory-md) | تصدير ذاكرة المستدعي لكل المحادثات كملف Markdown. | جلسة |
+| [`GET /api/v1/chat/memory.md`](#get-chat-memory-md) | تصدير ذاكرة المستدعي لكل المحادثات في ملف Markdown. | جلسة |
 | [`GET /api/v1/chat/usage`](#get-chat-usage) | استخدام المستدعي للمحادثة (المحادثات، والأسئلة، والرموز، والرموز في الثانية، وزمن الاستجابة، والأخطاء، والتقييمات، واستدعاءات الأدوات، وعمليات البحث على الويب) حسب النموذج واليوم. | جلسة |
 | [`GET /api/v1/chat/usage.csv`](#get-chat-usage-csv) | استخدام المستدعي للمحادثة حسب اليوم والنموذج بتنسيق CSV (دون نص الأسئلة أو الإجابات). | جلسة |
 
@@ -82,7 +82,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الحالة | المعنى | المتن |
 |---|---|---|
-| `200` | تم بنجاح | `application/json`: خريطة من string إلى [`ModelLoadState`](#schema-modelloadstate) |
+| `200` | تم بنجاح | `application/json`: خريطة من السلاسل النصية إلى قيم من النوع [`ModelLoadState`](#schema-modelloadstate) |
 | `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
@@ -137,9 +137,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -191,9 +191,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -227,9 +227,9 @@ curl -X DELETE \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف المحادثة. |
 
 **الاستجابات**
 
@@ -262,10 +262,10 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف المحادثة. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -316,10 +316,10 @@ curl -X PATCH \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف المحادثة. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -345,7 +345,7 @@ curl -X DELETE \
 
 طرح سؤال (أو regenerate=true: استبدال الإجابة الأخيرة)؛ تُبَث الإجابة على هيئة أحداث مرسَلة من الخادم (started، tool، evidence، web، queued، generating، reasoning، token، consent-required، done | error).
 
-يحمل كل حدث SSE كائن ChatStreamEvent بصيغة JSON. يُخزَّن السؤال أولًا؛ وتُخزَّن الإجابة عند انتهاء البث (وكذلك عند انقطاع اتصال العميل أو إيقافه للبث: تكون الحالة stopped). يحدد uiLanguage (اختياري، رمز من حرفين) لغة الأسئلة القصيرة أو الملتبسة؛ وتُعتمد اللغة التي يطلبها المستخدم للمحادثة. عند استخدام projectSearch، تضيف أدوات المشروع المخصّصة للقراءة فقط بيانات المشروع ([D1]، ...: المشاريع ضمن النطاق والإحصاءات والكيانات والملفات والمقتطفات؛ أحداث tool). عند استخدام showReasoning، تبث النماذج التي تستدل تفكيرها على هيئة أحداث reasoning (ولا يكون أبدًا جزءًا من الإجابة). يتحدد ما تستخدمه الإجابة وفق إعدادات المحادثة: المحادثة العامة (دائمًا)، وprojectSearch (مقاطع المشاريع [P1]، [P2]، ...)، وwebSearch (نتائج الويب [W1]، ... - فقط ما دام أحد المسؤولين قد فعّل البحث في الويب)، وملاحظات الذاكرة ([M1]، [M2]). يُتحقق من الاستشهادات بمقارنتها بما قُدّم إلى النموذج؛ وتُدرج المعرّفات غير المعروفة في invalidCitations. تحمل الرسالة النهائية attribution: مصدر كل فقرة (project، web، memory، model، mixed) مع المشاريع والنطاقات، وملخصًا. من دون projectSearch، لا يُقدَّم إلى النموذج سؤال عن مشاريع المستخدم الخاصة: ينتهي البث بحدث consent-required (طلب وصول يسرد المشاريع القابلة للقراءة وما سيُقرأ) ثم done؛ وبعد POST .../messages/\{messageId\}/consent، يُستخدم consentMessageId للإجابة عن السؤال. الأخطاء التي تحدث قبل بدء البث تكون استجابات مشكلة (404 لمحادثة غير معروفة، 409 لمحادثة معطَّلة / نموذج غير متاح / توليد جارٍ بالفعل، 400 لسؤال غير صالح).
+يحمل كل حدث SSE كائن ChatStreamEvent بتنسيق JSON. يُخزَّن السؤال أولًا؛ وتُخزَّن الإجابة عند انتهاء البث (وكذلك عندما يقطع العميل الاتصال أو يوقفه: الحالة stopped). uiLanguage (اختياري، رمز من حرفين) هو اللغة المعتمدة للأسئلة القصيرة أو الملتبسة؛ وتُحفَظ اللغة التي يطلبها المستخدم طوال المحادثة. مع projectSearch تضيف أدوات المشروع للقراءة فقط بيانات المشروع ([D1]، ...: المشاريع ضمن النطاق، والإحصاءات، والكيانات، والملفات، والمقتطفات؛ أحداث tool). مع showReasoning تبث النماذج التي تستدل تفكيرها على هيئة أحداث reasoning (ولا يكون جزءًا من الإجابة أبدًا). ما تستخدمه الإجابة يتبع إعدادات المحادثة: المحادثة العامة (دائمًا)، وprojectSearch (مقاطع المشروع [P1]، [P2]، ...)، وwebSearch (نتائج الويب [W1]، ... - فقط ما دام أحد المسؤولين قد فعّل البحث على الويب)، وملاحظات الذاكرة ([M1]، [M2]). يُتحقَّق من الاستشهادات مقابل ما قُدِّم للنموذج؛ وتُدرَج المعرّفات غير المعروفة في invalidCitations. تحمل الرسالة الأخيرة الإسناد: منشأ كل فقرة (project، web، memory، model، mixed) مع المشاريع وأسماء النطاقات، وملخصًا. بدون projectSearch لا يُقدَّم للنموذج سؤال يتعلق بمشاريع المستخدم نفسه: ينتهي البث بحدث consent-required (طلب وصول يسرد المشاريع القابلة للقراءة وما سيُقرأ) ثم done؛ وبعد POST .../messages/\{messageId\}/consent يجيب consentMessageId عنه. الأخطاء التي تقع قبل بدء البث استجابات مشكلة (404 محادثة غير معروفة، 409 محادثة معطَّلة / نموذج غير متاح / توليد جارٍ بالفعل، 400 سؤال غير صالح).
 
 | | |
 |---|---|
@@ -356,10 +356,10 @@ curl -X DELETE \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف المحادثة. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -414,10 +414,10 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف المحادثة. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -453,10 +453,10 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف المحادثة. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -490,9 +490,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف المحادثة. |
 
 **الاستجابات**
 
@@ -525,10 +525,10 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف المحادثة. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -570,7 +570,7 @@ curl -X PUT \
 
 ## `GET /api/v1/chat/conversations/{id}/memory.md` {#get-chat-conversations-id-memory-md}
 
-تصدير ذاكرة المحادثة كملف Markdown.
+تصدير ذاكرة المحادثة في ملف Markdown.
 
 | | |
 |---|---|
@@ -580,15 +580,15 @@ curl -X PUT \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف المحادثة. |
 
 **الاستجابات**
 
 | الحالة | المعنى | المتن |
 |---|---|---|
-| `200` | تم بنجاح | `text/markdown`: string |
+| `200` | تم بنجاح | `text/markdown`: سلسلة نصية |
 | `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
@@ -615,11 +615,11 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
-| `messageId` | path | integer (int64) | نعم |  | معرّف الرسالة (الإجابة) داخل المحادثة.<br/>النطاق: من 1 إلى حد الخادم. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف المحادثة. |
+| `messageId` | المسار | عدد صحيح (int64) | نعم |  | معرّف الرسالة (الإجابة) داخل المحادثة.<br/>النطاق: من 1 إلى حد الخادم. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -654,11 +654,11 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
-| `messageId` | path | integer (int64) | نعم |  | معرّف الرسالة (الإجابة) داخل المحادثة.<br/>النطاق: من 1 إلى حد الخادم. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف المحادثة. |
+| `messageId` | المسار | عدد صحيح (int64) | نعم |  | معرّف الرسالة (الإجابة) داخل المحادثة.<br/>النطاق: من 1 إلى حد الخادم. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -693,11 +693,11 @@ curl -X DELETE \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
-| `messageId` | path | integer (int64) | نعم |  | معرّف الرسالة (الإجابة) داخل المحادثة.<br/>النطاق: من 1 إلى حد الخادم. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف المحادثة. |
+| `messageId` | المسار | عدد صحيح (int64) | نعم |  | معرّف الرسالة (الإجابة) داخل المحادثة.<br/>النطاق: من 1 إلى حد الخادم. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -753,11 +753,11 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
-| `messageId` | path | integer (int64) | نعم |  | معرّف الرسالة (الإجابة) داخل المحادثة.<br/>النطاق: من 1 إلى حد الخادم. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف المحادثة. |
+| `messageId` | المسار | عدد صحيح (int64) | نعم |  | معرّف الرسالة (الإجابة) داخل المحادثة.<br/>النطاق: من 1 إلى حد الخادم. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -836,9 +836,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -880,7 +880,7 @@ curl -X PUT \
 
 ## `GET /api/v1/chat/memory.md` {#get-chat-memory-md}
 
-تصدير ذاكرة المستدعي لكل المحادثات كملف Markdown.
+تصدير ذاكرة المستدعي لكل المحادثات في ملف Markdown.
 
 | | |
 |---|---|
@@ -892,7 +892,7 @@ curl -X PUT \
 
 | الحالة | المعنى | المتن |
 |---|---|---|
-| `200` | تم بنجاح | `text/markdown`: string |
+| `200` | تم بنجاح | `text/markdown`: سلسلة نصية |
 | `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
@@ -918,12 +918,12 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `range` | query | string | لا | `30d` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `1h`: الساعة الأخيرة<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `365d`: السنة الأخيرة |
-| `model` | query | string | لا |  | نموذج المحادثة هذا فقط (معرّف النموذج). |
-| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
-| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `range` | الاستعلام | سلسلة نصية | لا | `30d` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `1h`: الساعة الأخيرة<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `365d`: السنة الأخيرة |
+| `model` | الاستعلام | سلسلة نصية | لا |  | نموذج المحادثة هذا فقط (معرّف النموذج). |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
 
 **الاستجابات**
 
@@ -955,18 +955,18 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `range` | query | string | لا | `30d` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `1h`: الساعة الأخيرة<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `365d`: السنة الأخيرة |
-| `model` | query | string | لا |  | نموذج المحادثة هذا فقط (معرّف النموذج). |
-| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
-| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `range` | الاستعلام | سلسلة نصية | لا | `30d` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `1h`: الساعة الأخيرة<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `365d`: السنة الأخيرة |
+| `model` | الاستعلام | سلسلة نصية | لا |  | نموذج المحادثة هذا فقط (معرّف النموذج). |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
 
 **الاستجابات**
 
 | الحالة | المعنى | المتن |
 |---|---|---|
-| `200` | تم بنجاح | `text/csv`: string |
+| `200` | تم بنجاح | `text/csv`: سلسلة نصية |
 | `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
@@ -988,66 +988,66 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `question` | string | لا |  |
-| `regenerate` | boolean | لا |  |
-| `uiLanguage` | string، يقبل null | لا |  |
-| `consentMessageId` | integer (int64)، يقبل null | لا |  |
+| `question` | سلسلة نصية | لا |  |
+| `regenerate` | قيمة منطقية | لا |  |
+| `uiLanguage` | سلسلة نصية، يقبل null | لا |  |
+| `consentMessageId` | عدد صحيح (int64)، يقبل null | لا |  |
 
 ### `ChatAttribution` {#schema-chatattribution}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `origin` | string | نعم |  |
+| `origin` | سلسلة نصية | نعم |  |
 | `paragraphs` | مصفوفة من [`ChatParagraphAttribution`](#schema-chatparagraphattribution) | لا |  |
 | `projects` | مصفوفة من [`ChatOriginProject`](#schema-chatoriginproject) | لا |  |
-| `domains` | مصفوفة من string | لا |  |
-| `memory` | boolean | لا |  |
-| `projectData` | boolean | لا |  |
-| `modelKnowledge` | boolean | لا |  |
-| `projectSearch` | boolean | لا |  |
-| `webSearch` | boolean | لا |  |
-| `noProjectEvidence` | boolean | لا |  |
-| `noWebResults` | boolean | لا |  |
+| `domains` | مصفوفة من السلاسل النصية | لا |  |
+| `memory` | قيمة منطقية | لا |  |
+| `projectData` | قيمة منطقية | لا |  |
+| `modelKnowledge` | قيمة منطقية | لا |  |
+| `projectSearch` | قيمة منطقية | لا |  |
+| `webSearch` | قيمة منطقية | لا |  |
+| `noProjectEvidence` | قيمة منطقية | لا |  |
+| `noWebResults` | قيمة منطقية | لا |  |
 
 ### `ChatCitation` {#schema-chatcitation}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `projectId` | string | نعم |  |
-| `documentId` | integer (int64) | نعم |  |
-| `source` | string | نعم |  |
-| `path` | string | نعم |  |
-| `startLine` | integer (int32) | نعم |  |
-| `endLine` | integer (int32) | نعم |  |
-| `occurrences` | integer (int32) | نعم |  |
+| `id` | سلسلة نصية | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `documentId` | عدد صحيح (int64) | نعم |  |
+| `source` | سلسلة نصية | نعم |  |
+| `path` | سلسلة نصية | نعم |  |
+| `startLine` | عدد صحيح (int32) | نعم |  |
+| `endLine` | عدد صحيح (int32) | نعم |  |
+| `occurrences` | عدد صحيح (int32) | نعم |  |
 
 ### `ChatConsent` {#schema-chatconsent}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `state` | string | لا |  |
-| `reason` | string | لا |  |
+| `state` | سلسلة نصية | لا |  |
+| `reason` | سلسلة نصية | لا |  |
 | `projects` | مصفوفة من [`ChatConsentProject`](#schema-chatconsentproject) | لا |  |
-| `access` | مصفوفة من string | لا |  |
-| `allowedProjectIds` | مصفوفة من string | لا |  |
-| `allProjects` | boolean | لا |  |
-| `decidedAt` | string (date-time)، يقبل null | لا |  |
+| `access` | مصفوفة من السلاسل النصية | لا |  |
+| `allowedProjectIds` | مصفوفة من السلاسل النصية | لا |  |
+| `allProjects` | قيمة منطقية | لا |  |
+| `decidedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 
 ### `ChatConsentProject` {#schema-chatconsentproject}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `name` | string | نعم |  |
+| `id` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
 
 ### `ChatConsentRequest` {#schema-chatconsentrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `allow` | boolean | لا |  |
-| `projectIds` | مصفوفة من string، يقبل null | لا |  |
-| `once` | boolean | لا |  |
+| `allow` | قيمة منطقية | لا |  |
+| `projectIds` | مصفوفة من السلاسل النصية، يقبل null | لا |  |
+| `once` | قيمة منطقية | لا |  |
 
 ### `ChatConversationDetails` {#schema-chatconversationdetails}
 
@@ -1056,254 +1056,254 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 | `conversation` | [`ChatConversationSummary`](#schema-chatconversationsummary) | نعم |  |
 | `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions) | لا |  |
 | `messages` | مصفوفة من [`ChatMessageView`](#schema-chatmessageview) | لا |  |
-| `modelUnavailable` | boolean | لا |  |
+| `modelUnavailable` | قيمة منطقية | لا |  |
 
 ### `ChatConversationSummary` {#schema-chatconversationsummary}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string (uuid) | نعم |  |
-| `title` | string | نعم |  |
-| `model` | string، يقبل null | نعم |  |
-| `scopeMode` | string | نعم |  |
-| `projectIds` | مصفوفة من string | نعم |  |
-| `createdAt` | string (date-time) | نعم |  |
-| `updatedAt` | string (date-time) | نعم |  |
-| `messageCount` | integer (int32) | نعم |  |
-| `projectSearch` | boolean | لا |  |
-| `webSearch` | boolean | لا |  |
-| `memoryEnabled` | boolean | لا |  |
-| `showReasoning` | boolean | لا |  |
-| `generating` | boolean | لا |  |
-| `lastAnswerStatus` | string، يقبل null | لا |  |
-| `lastAnswerAt` | string (date-time)، يقبل null | لا |  |
-| `unseen` | boolean | لا |  |
+| `id` | سلسلة نصية (uuid) | نعم |  |
+| `title` | سلسلة نصية | نعم |  |
+| `model` | سلسلة نصية، يقبل null | نعم |  |
+| `scopeMode` | سلسلة نصية | نعم |  |
+| `projectIds` | مصفوفة من السلاسل النصية | نعم |  |
+| `createdAt` | سلسلة نصية (date-time) | نعم |  |
+| `updatedAt` | سلسلة نصية (date-time) | نعم |  |
+| `messageCount` | عدد صحيح (int32) | نعم |  |
+| `projectSearch` | قيمة منطقية | لا |  |
+| `webSearch` | قيمة منطقية | لا |  |
+| `memoryEnabled` | قيمة منطقية | لا |  |
+| `showReasoning` | قيمة منطقية | لا |  |
+| `generating` | قيمة منطقية | لا |  |
+| `lastAnswerStatus` | سلسلة نصية، يقبل null | لا |  |
+| `lastAnswerAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `unseen` | قيمة منطقية | لا |  |
 
 ### `ChatEvidence` {#schema-chatevidence}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `projectId` | string | نعم |  |
-| `projectName` | string، يقبل null | لا |  |
-| `documentId` | integer (int64) | نعم |  |
-| `chunkId` | integer (int64) | لا |  |
-| `source` | string | نعم |  |
-| `path` | string | نعم |  |
-| `title` | string، يقبل null | لا |  |
-| `headingPath` | string، يقبل null | لا |  |
-| `startLine` | integer (int32) | لا |  |
-| `endLine` | integer (int32) | لا |  |
-| `text` | string | نعم |  |
-| `matchedBy` | string | نعم |  |
-| `score` | number (double) | لا |  |
-| `branch` | string، يقبل null | لا |  |
-| `commit` | string، يقبل null | لا |  |
-| `uncommitted` | boolean | لا |  |
-| `reason` | string، يقبل null | لا |  |
-| `estimatedTokens` | integer (int32) | لا |  |
-| `truncated` | boolean | لا |  |
-| `redacted` | boolean | لا |  |
-| `citation` | string | لا |  |
+| `id` | سلسلة نصية | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `projectName` | سلسلة نصية، يقبل null | لا |  |
+| `documentId` | عدد صحيح (int64) | نعم |  |
+| `chunkId` | عدد صحيح (int64) | لا |  |
+| `source` | سلسلة نصية | نعم |  |
+| `path` | سلسلة نصية | نعم |  |
+| `title` | سلسلة نصية، يقبل null | لا |  |
+| `headingPath` | سلسلة نصية، يقبل null | لا |  |
+| `startLine` | عدد صحيح (int32) | لا |  |
+| `endLine` | عدد صحيح (int32) | لا |  |
+| `text` | سلسلة نصية | نعم |  |
+| `matchedBy` | سلسلة نصية | نعم |  |
+| `score` | عدد (double) | لا |  |
+| `branch` | سلسلة نصية، يقبل null | لا |  |
+| `commit` | سلسلة نصية، يقبل null | لا |  |
+| `uncommitted` | قيمة منطقية | لا |  |
+| `reason` | سلسلة نصية، يقبل null | لا |  |
+| `estimatedTokens` | عدد صحيح (int32) | لا |  |
+| `truncated` | قيمة منطقية | لا |  |
+| `redacted` | قيمة منطقية | لا |  |
+| `citation` | سلسلة نصية | لا |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `feedback` | string، يقبل null | لا |  |
+| `feedback` | سلسلة نصية، يقبل null | لا |  |
 
 ### `ChatGenerationOptions` {#schema-chatgenerationoptions}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `temperature` | number (double)، يقبل null | لا |  |
-| `maxOutputTokens` | integer (int32)، يقبل null | لا |  |
-| `contextBudgetTokens` | integer (int32)، يقبل null | لا |  |
-| `maxEvidence` | integer (int32)، يقبل null | لا |  |
-| `historyTurns` | integer (int32)، يقبل null | لا |  |
+| `temperature` | عدد (double)، يقبل null | لا |  |
+| `maxOutputTokens` | عدد صحيح (int32)، يقبل null | لا |  |
+| `contextBudgetTokens` | عدد صحيح (int32)، يقبل null | لا |  |
+| `maxEvidence` | عدد صحيح (int32)، يقبل null | لا |  |
+| `historyTurns` | عدد صحيح (int32)، يقبل null | لا |  |
 
 ### `ChatLoadReason` {#schema-chatloadreason}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `kind` | string | نعم |  |
-| `idleMinutes` | integer (int32)، يقبل null | لا |  |
-| `schedule` | string، يقبل null | لا |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `idleMinutes` | عدد صحيح (int32)، يقبل null | لا |  |
+| `schedule` | سلسلة نصية، يقبل null | لا |  |
 
 ### `ChatMemorySource` {#schema-chatmemorysource}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `scope` | string | نعم |  |
-| `text` | string | نعم |  |
-| `estimatedTokens` | integer (int32) | لا |  |
-| `truncated` | boolean | لا |  |
+| `id` | سلسلة نصية | نعم |  |
+| `scope` | سلسلة نصية | نعم |  |
+| `text` | سلسلة نصية | نعم |  |
+| `estimatedTokens` | عدد صحيح (int32) | لا |  |
+| `truncated` | قيمة منطقية | لا |  |
 
 ### `ChatMemoryView` {#schema-chatmemoryview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `scope` | string | نعم |  |
-| `enabled` | boolean | لا |  |
-| `memory` | string | لا |  |
-| `updatedAt` | string (date-time)، يقبل null | لا |  |
-| `allowed` | boolean | لا |  |
-| `redacted` | boolean | لا |  |
-| `maxLength` | integer (int32) | لا |  |
+| `scope` | سلسلة نصية | نعم |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `memory` | سلسلة نصية | لا |  |
+| `updatedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `allowed` | قيمة منطقية | لا |  |
+| `redacted` | قيمة منطقية | لا |  |
+| `maxLength` | عدد صحيح (int32) | لا |  |
 
 ### `ChatMessageView` {#schema-chatmessageview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | integer (int64) | نعم |  |
-| `role` | string | نعم |  |
-| `content` | string | نعم |  |
-| `status` | string | نعم |  |
-| `error` | string، يقبل null | لا |  |
-| `model` | string، يقبل null | لا |  |
+| `id` | عدد صحيح (int64) | نعم |  |
+| `role` | سلسلة نصية | نعم |  |
+| `content` | سلسلة نصية | نعم |  |
+| `status` | سلسلة نصية | نعم |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `model` | سلسلة نصية، يقبل null | لا |  |
 | `evidence` | مصفوفة من [`ChatEvidence`](#schema-chatevidence) | لا |  |
 | `citations` | مصفوفة من [`ChatCitation`](#schema-chatcitation) | لا |  |
-| `invalidCitations` | مصفوفة من string | لا |  |
-| `warnings` | مصفوفة من string | لا |  |
-| `projectIds` | مصفوفة من string | لا |  |
+| `invalidCitations` | مصفوفة من السلاسل النصية | لا |  |
+| `warnings` | مصفوفة من السلاسل النصية | لا |  |
+| `projectIds` | مصفوفة من السلاسل النصية | لا |  |
 | `webSources` | مصفوفة من [`ChatWebSource`](#schema-chatwebsource) | لا |  |
 | `memory` | مصفوفة من [`ChatMemorySource`](#schema-chatmemorysource) | لا |  |
 | `projectData` | مصفوفة من [`ChatProjectData`](#schema-chatprojectdata) | لا |  |
-| `reasoning` | string، يقبل null | لا |  |
-| `reasoningMs` | integer (int32) | لا |  |
+| `reasoning` | سلسلة نصية، يقبل null | لا |  |
+| `reasoningMs` | عدد صحيح (int32) | لا |  |
 | `consent` | [`ChatConsent`](#schema-chatconsent)، يقبل null | لا |  |
 | `attribution` | [`ChatAttribution`](#schema-chatattribution)، يقبل null | لا |  |
-| `memoryProposal` | string، يقبل null | لا |  |
-| `feedback` | string، يقبل null | لا |  |
-| `promptTokens` | integer (int32) | لا |  |
-| `completionTokens` | integer (int32) | لا |  |
-| `durationMs` | integer (int32) | لا |  |
-| `firstTokenMs` | integer (int32) | لا |  |
-| `accelerator` | string، يقبل null | لا |  |
-| `createdAt` | string (date-time) | لا |  |
-| `evidenceHidden` | boolean | لا |  |
-| `tokensPerSecond` | number (double) | لا |  |
+| `memoryProposal` | سلسلة نصية، يقبل null | لا |  |
+| `feedback` | سلسلة نصية، يقبل null | لا |  |
+| `promptTokens` | عدد صحيح (int32) | لا |  |
+| `completionTokens` | عدد صحيح (int32) | لا |  |
+| `durationMs` | عدد صحيح (int32) | لا |  |
+| `firstTokenMs` | عدد صحيح (int32) | لا |  |
+| `accelerator` | سلسلة نصية، يقبل null | لا |  |
+| `createdAt` | سلسلة نصية (date-time) | لا |  |
+| `evidenceHidden` | قيمة منطقية | لا |  |
+| `tokensPerSecond` | عدد (double) | لا |  |
 
 ### `ChatModelAlternative` {#schema-chatmodelalternative}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `ref` | string | نعم |  |
-| `displayName` | string | نعم |  |
-| `state` | string | نعم |  |
-| `running` | integer (int32) | لا |  |
+| `ref` | سلسلة نصية | نعم |  |
+| `displayName` | سلسلة نصية | نعم |  |
+| `state` | سلسلة نصية | نعم |  |
+| `running` | عدد صحيح (int32) | لا |  |
 
 ### `ChatModelOption` {#schema-chatmodeloption}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `ref` | string | نعم |  |
-| `displayName` | string | نعم |  |
-| `provider` | string | نعم |  |
-| `available` | boolean | لا |  |
-| `message` | string، يقبل null | لا |  |
-| `contextLength` | integer (int32)، يقبل null | لا |  |
-| `remote` | boolean | لا |  |
-| `resourceWarning` | string، يقبل null | لا |  |
-| `reasoning` | boolean | لا |  |
-| `reasoningSwitch` | boolean | لا |  |
-| `tools` | boolean | لا |  |
+| `ref` | سلسلة نصية | نعم |  |
+| `displayName` | سلسلة نصية | نعم |  |
+| `provider` | سلسلة نصية | نعم |  |
+| `available` | قيمة منطقية | لا |  |
+| `message` | سلسلة نصية، يقبل null | لا |  |
+| `contextLength` | عدد صحيح (int32)، يقبل null | لا |  |
+| `remote` | قيمة منطقية | لا |  |
+| `resourceWarning` | سلسلة نصية، يقبل null | لا |  |
+| `reasoning` | قيمة منطقية | لا |  |
+| `reasoningSwitch` | قيمة منطقية | لا |  |
+| `tools` | قيمة منطقية | لا |  |
 | `load` | [`ModelLoadState`](#schema-modelloadstate)، يقبل null | لا |  |
 
 ### `ChatOriginProject` {#schema-chatoriginproject}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `name` | string | نعم |  |
+| `id` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
 
 ### `ChatParagraphAttribution` {#schema-chatparagraphattribution}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `index` | integer (int32) | لا |  |
-| `start` | integer (int32) | لا |  |
-| `length` | integer (int32) | لا |  |
-| `kind` | string | نعم |  |
-| `origin` | string | نعم |  |
-| `citations` | مصفوفة من string | لا |  |
-| `invalidCitations` | مصفوفة من string | لا |  |
-| `projects` | مصفوفة من string | لا |  |
-| `domains` | مصفوفة من string | لا |  |
-| `memory` | boolean | لا |  |
-| `projectData` | boolean | لا |  |
-| `inherited` | boolean | لا |  |
+| `index` | عدد صحيح (int32) | لا |  |
+| `start` | عدد صحيح (int32) | لا |  |
+| `length` | عدد صحيح (int32) | لا |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `origin` | سلسلة نصية | نعم |  |
+| `citations` | مصفوفة من السلاسل النصية | لا |  |
+| `invalidCitations` | مصفوفة من السلاسل النصية | لا |  |
+| `projects` | مصفوفة من السلاسل النصية | لا |  |
+| `domains` | مصفوفة من السلاسل النصية | لا |  |
+| `memory` | قيمة منطقية | لا |  |
+| `projectData` | قيمة منطقية | لا |  |
+| `inherited` | قيمة منطقية | لا |  |
 
 ### `ChatProjectData` {#schema-chatprojectdata}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `tool` | string | نعم |  |
-| `trigger` | string | لا |  |
-| `projectId` | string، يقبل null | لا |  |
-| `projectName` | string، يقبل null | لا |  |
-| `projectIds` | مصفوفة من string | لا |  |
-| `arguments` | string، يقبل null | لا |  |
-| `subject` | string، يقبل null | لا |  |
-| `text` | string | نعم |  |
-| `resultCount` | integer (int32) | لا |  |
-| `error` | string، يقبل null | لا |  |
-| `durationMs` | integer (int32) | لا |  |
-| `estimatedTokens` | integer (int32) | لا |  |
-| `truncated` | boolean | لا |  |
-| `redacted` | boolean | لا |  |
+| `id` | سلسلة نصية | نعم |  |
+| `tool` | سلسلة نصية | نعم |  |
+| `trigger` | سلسلة نصية | لا |  |
+| `projectId` | سلسلة نصية، يقبل null | لا |  |
+| `projectName` | سلسلة نصية، يقبل null | لا |  |
+| `projectIds` | مصفوفة من السلاسل النصية | لا |  |
+| `arguments` | سلسلة نصية، يقبل null | لا |  |
+| `subject` | سلسلة نصية، يقبل null | لا |  |
+| `text` | سلسلة نصية | نعم |  |
+| `resultCount` | عدد صحيح (int32) | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `durationMs` | عدد صحيح (int32) | لا |  |
+| `estimatedTokens` | عدد صحيح (int32) | لا |  |
+| `truncated` | قيمة منطقية | لا |  |
+| `redacted` | قيمة منطقية | لا |  |
 
 ### `ChatStatus` {#schema-chatstatus}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `enabled` | boolean | لا |  |
-| `allowedByConfiguration` | boolean | لا |  |
-| `defaultModel` | string، يقبل null | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `allowedByConfiguration` | قيمة منطقية | لا |  |
+| `defaultModel` | سلسلة نصية، يقبل null | لا |  |
 | `models` | مصفوفة من [`ChatModelOption`](#schema-chatmodeloption) | لا |  |
 | `defaults` | [`ChatGenerationOptions`](#schema-chatgenerationoptions) | لا |  |
-| `contextLength` | integer (int32) | لا |  |
-| `retentionDays` | integer (int32) | لا |  |
-| `warnings` | مصفوفة من string | لا |  |
-| `defaultProjectSearch` | boolean | لا |  |
-| `defaultWebSearch` | boolean | لا |  |
-| `webSearchAvailable` | boolean | لا |  |
-| `webSearchProvider` | string، يقبل null | لا |  |
-| `webSearchHost` | string، يقبل null | لا |  |
-| `preferredModel` | string، يقبل null | لا |  |
-| `preferredShowReasoning` | boolean | لا |  |
+| `contextLength` | عدد صحيح (int32) | لا |  |
+| `retentionDays` | عدد صحيح (int32) | لا |  |
+| `warnings` | مصفوفة من السلاسل النصية | لا |  |
+| `defaultProjectSearch` | قيمة منطقية | لا |  |
+| `defaultWebSearch` | قيمة منطقية | لا |  |
+| `webSearchAvailable` | قيمة منطقية | لا |  |
+| `webSearchProvider` | سلسلة نصية، يقبل null | لا |  |
+| `webSearchHost` | سلسلة نصية، يقبل null | لا |  |
+| `preferredModel` | سلسلة نصية، يقبل null | لا |  |
+| `preferredShowReasoning` | قيمة منطقية | لا |  |
 | `limits` | [`ChatUserLimits`](#schema-chatuserlimits) | لا |  |
-| `conversationMemoryAllowed` | boolean | لا |  |
-| `userMemoryAllowed` | boolean | لا |  |
-| `defaultShowReasoning` | boolean | لا |  |
-| `webSearchCanBeEnabled` | boolean | لا |  |
-| `projectTools` | boolean | لا |  |
-| `unloadIdleForRoom` | boolean | لا |  |
+| `conversationMemoryAllowed` | قيمة منطقية | لا |  |
+| `userMemoryAllowed` | قيمة منطقية | لا |  |
+| `defaultShowReasoning` | قيمة منطقية | لا |  |
+| `webSearchCanBeEnabled` | قيمة منطقية | لا |  |
+| `projectTools` | قيمة منطقية | لا |  |
+| `unloadIdleForRoom` | قيمة منطقية | لا |  |
 
 ### `ChatStreamEvent` {#schema-chatstreamevent}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `type` | string | نعم |  |
-| `conversationId` | string (uuid) | لا |  |
-| `text` | string، يقبل null | لا |  |
+| `type` | سلسلة نصية | نعم |  |
+| `conversationId` | سلسلة نصية (uuid) | لا |  |
+| `text` | سلسلة نصية، يقبل null | لا |  |
 | `evidence` | مصفوفة من [`ChatEvidence`](#schema-chatevidence)، يقبل null | لا |  |
 | `webSources` | مصفوفة من [`ChatWebSource`](#schema-chatwebsource)، يقبل null | لا |  |
 | `projectData` | [`ChatProjectData`](#schema-chatprojectdata)، يقبل null | لا |  |
-| `queuePosition` | integer (int32)، يقبل null | لا |  |
-| `parallelChats` | integer (int32)، يقبل null | لا |  |
-| `ownParallelChats` | boolean، يقبل null | لا |  |
-| `serverLimit` | boolean، يقبل null | لا |  |
+| `queuePosition` | عدد صحيح (int32)، يقبل null | لا |  |
+| `parallelChats` | عدد صحيح (int32)، يقبل null | لا |  |
+| `ownParallelChats` | قيمة منطقية، يقبل null | لا |  |
+| `serverLimit` | قيمة منطقية، يقبل null | لا |  |
 | `loadReason` | [`ChatLoadReason`](#schema-chatloadreason)، يقبل null | لا |  |
 | `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress)، يقبل null | لا |  |
-| `model` | string، يقبل null | لا |  |
-| `projectIds` | مصفوفة من string، يقبل null | لا |  |
-| `warnings` | مصفوفة من string، يقبل null | لا |  |
+| `model` | سلسلة نصية، يقبل null | لا |  |
+| `projectIds` | مصفوفة من السلاسل النصية، يقبل null | لا |  |
+| `warnings` | مصفوفة من السلاسل النصية، يقبل null | لا |  |
 | `message` | [`ChatMessageView`](#schema-chatmessageview)، يقبل null | لا |  |
-| `error` | string، يقبل null | لا |  |
-| `code` | string، يقبل null | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `code` | سلسلة نصية، يقبل null | لا |  |
 | `alternatives` | مصفوفة من [`ChatModelAlternative`](#schema-chatmodelalternative)، يقبل null | لا |  |
 | `consent` | [`ChatConsent`](#schema-chatconsent)، يقبل null | لا |  |
 
@@ -1311,153 +1311,153 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `day` | string (date-time) | نعم |  |
-| `questions` | integer (int64) | نعم |  |
-| `promptTokens` | integer (int64) | نعم |  |
-| `completionTokens` | integer (int64) | نعم |  |
-| `errors` | integer (int64) | نعم |  |
+| `day` | سلسلة نصية (date-time) | نعم |  |
+| `questions` | عدد صحيح (int64) | نعم |  |
+| `promptTokens` | عدد صحيح (int64) | نعم |  |
+| `completionTokens` | عدد صحيح (int64) | نعم |  |
+| `errors` | عدد صحيح (int64) | نعم |  |
 
 ### `ChatUsageGroup` {#schema-chatusagegroup}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `key` | string | نعم |  |
+| `key` | سلسلة نصية | نعم |  |
 | `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | نعم |  |
 
 ### `ChatUsageReport` {#schema-chatusagereport}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `range` | string | نعم |  |
-| `from` | string (date-time) | لا |  |
-| `to` | string (date-time) | لا |  |
+| `range` | سلسلة نصية | نعم |  |
+| `from` | سلسلة نصية (date-time) | لا |  |
+| `to` | سلسلة نصية (date-time) | لا |  |
 | `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | نعم |  |
 | `byUser` | مصفوفة من [`ChatUsageGroup`](#schema-chatusagegroup) | لا |  |
 | `byModel` | مصفوفة من [`ChatUsageGroup`](#schema-chatusagegroup) | لا |  |
 | `byDay` | مصفوفة من [`ChatUsageDay`](#schema-chatusageday) | لا |  |
-| `ownOnly` | boolean | لا |  |
-| `models` | مصفوفة من string | لا |  |
-| `truncated` | boolean | لا |  |
+| `ownOnly` | قيمة منطقية | لا |  |
+| `models` | مصفوفة من السلاسل النصية | لا |  |
+| `truncated` | قيمة منطقية | لا |  |
 
 ### `ChatUsageTotals` {#schema-chatusagetotals}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `conversations` | integer (int64) | لا |  |
-| `questions` | integer (int64) | لا |  |
-| `promptTokens` | integer (int64) | لا |  |
-| `completionTokens` | integer (int64) | لا |  |
-| `totalTokens` | integer (int64) | لا |  |
-| `tokensPerSecond` | number (double) | لا |  |
-| `averageLatencyMs` | number (double) | لا |  |
-| `p95LatencyMs` | number (double) | لا |  |
-| `averageFirstTokenMs` | number (double) | لا |  |
-| `errors` | integer (int64) | لا |  |
-| `stopped` | integer (int64) | لا |  |
-| `feedbackUp` | integer (int64) | لا |  |
-| `feedbackDown` | integer (int64) | لا |  |
-| `toolCalls` | integer (int64) | لا |  |
-| `webSearches` | integer (int64) | لا |  |
-| `reasoningAnswers` | integer (int64) | لا |  |
-| `users` | integer (int32) | لا |  |
+| `conversations` | عدد صحيح (int64) | لا |  |
+| `questions` | عدد صحيح (int64) | لا |  |
+| `promptTokens` | عدد صحيح (int64) | لا |  |
+| `completionTokens` | عدد صحيح (int64) | لا |  |
+| `totalTokens` | عدد صحيح (int64) | لا |  |
+| `tokensPerSecond` | عدد (double) | لا |  |
+| `averageLatencyMs` | عدد (double) | لا |  |
+| `p95LatencyMs` | عدد (double) | لا |  |
+| `averageFirstTokenMs` | عدد (double) | لا |  |
+| `errors` | عدد صحيح (int64) | لا |  |
+| `stopped` | عدد صحيح (int64) | لا |  |
+| `feedbackUp` | عدد صحيح (int64) | لا |  |
+| `feedbackDown` | عدد صحيح (int64) | لا |  |
+| `toolCalls` | عدد صحيح (int64) | لا |  |
+| `webSearches` | عدد صحيح (int64) | لا |  |
+| `reasoningAnswers` | عدد صحيح (int64) | لا |  |
+| `users` | عدد صحيح (int32) | لا |  |
 
 ### `ChatUserLimits` {#schema-chatuserlimits}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `maxOutputTokens` | integer (int32) | لا |  |
-| `maxContextBudgetTokens` | integer (int32) | لا |  |
-| `maxEvidence` | integer (int32) | لا |  |
-| `maxHistoryTurns` | integer (int32) | لا |  |
+| `maxOutputTokens` | عدد صحيح (int32) | لا |  |
+| `maxContextBudgetTokens` | عدد صحيح (int32) | لا |  |
+| `maxEvidence` | عدد صحيح (int32) | لا |  |
+| `maxHistoryTurns` | عدد صحيح (int32) | لا |  |
 
 ### `ChatWebSource` {#schema-chatwebsource}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `url` | string | نعم |  |
-| `domain` | string | نعم |  |
-| `title` | string، يقبل null | لا |  |
-| `snippet` | string، يقبل null | لا |  |
-| `text` | string | نعم |  |
-| `fetched` | boolean | لا |  |
-| `fetchError` | string، يقبل null | لا |  |
-| `provider` | string، يقبل null | لا |  |
-| `estimatedTokens` | integer (int32) | لا |  |
-| `truncated` | boolean | لا |  |
-| `redacted` | boolean | لا |  |
-| `retrievedAt` | string (date-time) | لا |  |
+| `id` | سلسلة نصية | نعم |  |
+| `url` | سلسلة نصية | نعم |  |
+| `domain` | سلسلة نصية | نعم |  |
+| `title` | سلسلة نصية، يقبل null | لا |  |
+| `snippet` | سلسلة نصية، يقبل null | لا |  |
+| `text` | سلسلة نصية | نعم |  |
+| `fetched` | قيمة منطقية | لا |  |
+| `fetchError` | سلسلة نصية، يقبل null | لا |  |
+| `provider` | سلسلة نصية، يقبل null | لا |  |
+| `estimatedTokens` | عدد صحيح (int32) | لا |  |
+| `truncated` | قيمة منطقية | لا |  |
+| `redacted` | قيمة منطقية | لا |  |
+| `retrievedAt` | سلسلة نصية (date-time) | لا |  |
 
 ### `CreateConversationRequest` {#schema-createconversationrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `title` | string، يقبل null | لا |  |
-| `model` | string، يقبل null | لا |  |
-| `scopeMode` | string | لا |  |
-| `projectIds` | مصفوفة من string، يقبل null | لا |  |
+| `title` | سلسلة نصية، يقبل null | لا |  |
+| `model` | سلسلة نصية، يقبل null | لا |  |
+| `scopeMode` | سلسلة نصية | لا |  |
+| `projectIds` | مصفوفة من السلاسل النصية، يقبل null | لا |  |
 | `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions)، يقبل null | لا |  |
-| `projectSearch` | boolean، يقبل null | لا |  |
-| `webSearch` | boolean، يقبل null | لا |  |
-| `showReasoning` | boolean، يقبل null | لا |  |
+| `projectSearch` | قيمة منطقية، يقبل null | لا |  |
+| `webSearch` | قيمة منطقية، يقبل null | لا |  |
+| `showReasoning` | قيمة منطقية، يقبل null | لا |  |
 
 ### `DeletedCount` {#schema-deletedcount}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `deleted` | integer (int32) | نعم |  |
+| `deleted` | عدد صحيح (int32) | نعم |  |
 
 ### `ModelLoadProgress` {#schema-modelloadprogress}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `phase` | string | نعم |  |
-| `percent` | integer (int32) | لا |  |
-| `fraction` | number (double) | لا |  |
-| `estimated` | boolean | لا |  |
-| `elapsedSeconds` | number (double) | لا |  |
-| `remainingSeconds` | number (double)، يقبل null | لا |  |
-| `selfTest` | boolean | لا |  |
-| `instanceId` | string، يقبل null | لا |  |
-| `totalLayers` | integer (int32)، يقبل null | لا |  |
-| `gpuLayers` | integer (int32)، يقبل null | لا |  |
+| `phase` | سلسلة نصية | نعم |  |
+| `percent` | عدد صحيح (int32) | لا |  |
+| `fraction` | عدد (double) | لا |  |
+| `estimated` | قيمة منطقية | لا |  |
+| `elapsedSeconds` | عدد (double) | لا |  |
+| `remainingSeconds` | عدد (double)، يقبل null | لا |  |
+| `selfTest` | قيمة منطقية | لا |  |
+| `instanceId` | سلسلة نصية، يقبل null | لا |  |
+| `totalLayers` | عدد صحيح (int32)، يقبل null | لا |  |
+| `gpuLayers` | عدد صحيح (int32)، يقبل null | لا |  |
 
 ### `ModelLoadState` {#schema-modelloadstate}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `state` | string | نعم |  |
-| `running` | integer (int32) | نعم |  |
-| `queued` | integer (int32) | نعم |  |
-| `maxParallel` | integer (int32) | نعم |  |
-| `device` | string، يقبل null | لا |  |
-| `onCpu` | boolean | لا |  |
-| `memoryBytes` | integer (int64)، يقبل null | لا |  |
-| `autoLoad` | boolean، يقبل null | لا |  |
-| `lastLoadMs` | integer (int32)، يقبل null | لا |  |
-| `error` | string، يقبل null | لا |  |
-| `serverRunning` | integer (int32) | لا |  |
-| `serverMaxConcurrent` | integer (int32) | لا |  |
+| `state` | سلسلة نصية | نعم |  |
+| `running` | عدد صحيح (int32) | نعم |  |
+| `queued` | عدد صحيح (int32) | نعم |  |
+| `maxParallel` | عدد صحيح (int32) | نعم |  |
+| `device` | سلسلة نصية، يقبل null | لا |  |
+| `onCpu` | قيمة منطقية | لا |  |
+| `memoryBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `autoLoad` | قيمة منطقية، يقبل null | لا |  |
+| `lastLoadMs` | عدد صحيح (int32)، يقبل null | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `serverRunning` | عدد صحيح (int32) | لا |  |
+| `serverMaxConcurrent` | عدد صحيح (int32) | لا |  |
 | `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress)، يقبل null | لا |  |
 
 ### `UpdateConversationRequest` {#schema-updateconversationrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `title` | string، يقبل null | لا |  |
-| `model` | string، يقبل null | لا |  |
-| `scopeMode` | string، يقبل null | لا |  |
-| `projectIds` | مصفوفة من string، يقبل null | لا |  |
+| `title` | سلسلة نصية، يقبل null | لا |  |
+| `model` | سلسلة نصية، يقبل null | لا |  |
+| `scopeMode` | سلسلة نصية، يقبل null | لا |  |
+| `projectIds` | مصفوفة من السلاسل النصية، يقبل null | لا |  |
 | `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions)، يقبل null | لا |  |
-| `projectSearch` | boolean، يقبل null | لا |  |
-| `webSearch` | boolean، يقبل null | لا |  |
-| `showReasoning` | boolean، يقبل null | لا |  |
+| `projectSearch` | قيمة منطقية، يقبل null | لا |  |
+| `webSearch` | قيمة منطقية، يقبل null | لا |  |
+| `showReasoning` | قيمة منطقية، يقبل null | لا |  |
 
 ### `UpdateMemoryRequest` {#schema-updatememoryrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `enabled` | boolean، يقبل null | لا |  |
-| `memory` | string، يقبل null | لا |  |
+| `enabled` | قيمة منطقية، يقبل null | لا |  |
+| `memory` | سلسلة نصية، يقبل null | لا |  |
 
 {/* END GENERATED API REFERENCE */}

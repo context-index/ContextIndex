@@ -103,7 +103,7 @@ description: "ترقية ContextIndex إلى إصدار جديد: سياسة ت�
 
 هذا هو التثبيت المحلي الافتراضي (Windows وLinux وmacOS).
 
-1. **أوقف** ContextIndex: مضيف الويب، وأي أمر `contextindex` أو خادم MCP يستخدم مجلد البيانات نفسه (أغلق جلسة
+1. **أوقف** ContextIndex: مضيف الويب، وأي أمر `contextindex` أو خادم MCP يستخدم دليل البيانات نفسه (أغلق جلسة
    وكيل البرمجة).
 2. **أنشئ نسخة احتياطية** (يُوصى بذلك؛ وينشئ مضيف الويب أيضًا نسخته الاحتياطية الخاصة قبل الترقية): `contextindex backup`.
 3. **ثبّت الإصدار الجديد بجانب القديم**: فك ضغط الأرشيف في مجلد جديد. لا تفك ضغطه أبدًا فوق
@@ -209,7 +209,7 @@ docker compose $F up -d
 تستمر وحدات التخزين التي أُنشئت **قبل** هذا التغيير في العمل، لكن ContextIndex يظل يتصل فيها باسم المستخدم الفائق `contextindex` (المستخدم الفائق
 الذي تُنشئه الصورة عند التهيئة الأولية؛ لا يستطيع PostgreSQL سحب صلاحية المستخدم الفائق منه، ولا تعمل برامج التهيئة النصية أبدًا على وحدة تخزين موجودة). وعندها يعرض
 فحص <span class="ci-ui">صلاحية إنشاء قاعدة بيانات</span> للاتصال المحفوظ النص
-<span class="ci-ui">'contextindex' مستخدم فائق (يكفي دور بصلاحية CREATEDB فقط، وهو أكثر أمانًا).</span> لتبديل وحدة تخزين كهذه إلى
+<span class="ci-ui">'contextindex' مستخدم فائق (superuser) (يكفي دور يملك CREATEDB فقط وهو أكثر أمانًا).</span> لتبديل وحدة تخزين كهذه إلى
 دور تطبيق منفصل، مثل `contextindex_app`:
 
 ```bash
@@ -279,13 +279,13 @@ cp <backup-folder>/database.json <data>/             # if present
 
 ## الرسائل {#messages}
 
-| الرسالة | مَن يعرضها | حل |
+| الرسالة | مَن يعرضها | الحل |
 |---|---|---|
 | <span class="ci-msg">The PostgreSQL management database needs an upgrade to this ContextIndex version (…; pending migrations: …). ContextIndex cannot back up PostgreSQL itself: back up the database (pg_dump -Fc), then run 'contextindex migrate --confirm-backup' (Docker: docker compose run --rm --entrypoint contextindex contextindex migrate --confirm-backup), or set ContextIndex:Database:Migrations:AutomaticUpgrade=Always if backups are guaranteed otherwise. The previous version keeps working with the unchanged database.</span> | مضيف الويب عند بدء التشغيل | [إجراء PostgreSQL](#postgresql-direct-installation-or-server) |
 | <span class="ci-msg">Pending migrations: …. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | `contextindex migrate` | أنشئ نسخة احتياطية، ثم أضف `--confirm-backup`. |
 | <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). Ordinary commands never upgrade an existing database: run 'contextindex migrate' (or start the web host) first.</span> | أوامر CLI الأخرى | شغّل `contextindex migrate` أو ابدأ تشغيل مضيف الويب مرة واحدة. |
 | <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | خادم MCP المحلي | عادةً: لا يزال الوكيل يبدأ تشغيل CLI **الجديد** بينما يعمل مضيف الويب للإصدار القديم، أو العكس. ابدأ تشغيل مضيف الويب الجديد مرة واحدة. |
-| <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | خادم MCP المحلي | يستخدم خادم MCP مجلد بيانات مختلفًا عن مجلد مضيف الويب (اضبط `ContextIndex__DataDirectory` في إعدادات MCP)، أو لم يُشغَّل ContextIndex من قبل. |
+| <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | خادم MCP المحلي | يستخدم خادم MCP دليل بيانات مختلفًا عن دليل مضيف الويب (اضبط `ContextIndex__DataDirectory` في إعدادات MCP)، أو لم يُشغَّل ContextIndex من قبل. |
 | <span class="ci-msg">The database schema needs an upgrade (pending migrations: …), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.</span> | مضيف الويب عند ضبط `AutomaticUpgrade=Never` | شغّل `contextindex migrate`. |
 | <span class="ci-msg">The management database was upgraded by a newer ContextIndex version: it contains migrations this version (…) does not know (…). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | كل عملية تعمل بإصدار أقدم | استخدم الإصدار الأحدث، أو [ارجع إلى الإصدار السابق](#rollback). |
 | <span class="ci-msg">The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | كل عملية | يشير الاتصال إلى قاعدة بيانات تطبيق آخر. استخدم قاعدة بيانات فارغة. |

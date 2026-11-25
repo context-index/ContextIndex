@@ -1,6 +1,6 @@
 ---
 title: Authentifizierung
-description: Wie die HTTP API den Aufrufer erkennt (Browsersitzung, API-Schlüssel, OAuth-Zugriffstoken), der CSRF-Header, welche Endpunkte welche Rolle erfordern und der Unterschied zwischen 401 und 403.
+description: Wie die HTTP-API den Aufrufer erkennt (Browsersitzung, API-Schlüssel, OAuth-Zugriffstoken), der CSRF-Header, welche Endpunkte welche Rolle erfordern und der Unterschied zwischen 401 und 403.
 ---
 
 Jeder Endpunkt von `/api/v1` ausser `GET /api/v1/health` erfordert einen authentifizierten Aufrufer. ContextIndex akzeptiert drei Arten von Anmeldedaten.
@@ -20,7 +20,7 @@ Der Server prüft jede Anfrage in dieser Reihenfolge:
    `X-Api-Key` hat Vorrang, wenn beide vorhanden sind.
 2. Andernfalls, wenn der OAuth-Server aktiviert ist (`ContextIndex:OAuth:Enabled`, standardmässig `true`) und die Anfrage
    `Authorization: Bearer <token>` mit einem nicht leeren Token enthält: Das Token wird als **OAuth-Zugriffstoken** geprüft.
-3. Andernfalls wird das **Sitzungscookie** verwendet. `Authorization: Bearer` mit einem leeren Token gilt nicht als Anmeldedatum: Ein Client mit einem leeren Tokenfeld
+3. Andernfalls wird das **Sitzungscookie** verwendet. `Authorization: Bearer` mit einem leeren Token gilt nicht als Anmeldeinformation: Ein Client mit einem leeren Tokenfeld
    funktioniert weiterhin mit der Browsersitzung (darauf beruht die API-Referenz unter `/api/docs`).
 
 Vorhandene, aber ungültige Anmeldedaten werden nicht stillschweigend ignoriert: Die Anfrage wird mit `401` beantwortet.
@@ -154,7 +154,7 @@ MCP-Clients, die OAuth unterstützen (zum Beispiel Claude Code oder VS Code), er
 von ContextIndex; der Benutzer meldet sich an und bestätigt den Zugriff einmal. Der Ablauf, die Clientregistrierung und die Endpunkte sind
 unter [Remote-MCP über HTTP](../mcp/remote-mcp.md) beschrieben.
 
-Dieselben Token werden von den Endpunkten des Wissens- und Graph-Explorers der HTTP API akzeptiert:
+Dieselben Token werden von den Endpunkten des Wissens- und Graph-Explorers der HTTP-API akzeptiert:
 
 ```bash
 curl -H "Authorization: Bearer <access token>" http://127.0.0.1:5184/api/v1/search?q=orders
@@ -181,7 +181,7 @@ Refresh-Token 14 Tage (`ContextIndex:OAuth:RefreshTokenLifetimeDays`). Ein abgel
 | Leser | Liest die für ihn freigegebenen Projekte. |
 
 Freigaben werden pro Projekt oder für alle Projekte an Benutzer, Rollen oder Gruppen des Identitätsanbieters vergeben: siehe
-[Benutzer und Zugriff](../administration/users-and-access.mdx). Benutzer ohne Administratorrolle sehen nur freigegebene Projekte (standardmässig wird der Zugriff verweigert). Die Rolle
+[Benutzer & Zugriff](../administration/users-and-access.mdx). Benutzer ohne Administratorrolle sehen nur freigegebene Projekte (standardmässig wird der Zugriff verweigert). Die Rolle
 begrenzt jede Freigabe, unabhängig davon, auf welchem Weg sie den Benutzer erreicht: Für einen Leser zählt eine Freigabe für **Verwalten**, auch eine an eine Gruppe, als **Lesen**
 ([Die Rolle begrenzt jede Freigabe](../administration/users-and-access.mdx#the-role-caps-every-grant)).
 
@@ -200,7 +200,7 @@ begrenzt jede Freigabe, unabhängig davon, auf welchem Weg sie den Benutzer erre
 | `/api/v1/account/api-keys` | eigene Schlüssel; Administratoren alle Schlüssel | 403 | 403 |
 | `/api/v1/reports…` | lesbare Projekte | 403 | 403 |
 | `/api/v1/chat…` | nur eigene Unterhaltungen (andere Benutzer, einschliesslich Administratoren, erhalten `404`) | 403 | 403 |
-| `/api/v1/monitoring…` | lesbare Projekte; das Bestätigen von Projektalarmen erfordert Verwaltungsberechtigung, von Systemalarmen die Administratorrolle | 403 | 403 |
+| `/api/v1/monitoring…` | lesbare Projekte; das Bestätigen von Projektwarnungen erfordert Verwaltungsberechtigung, von Systemwarnungen die Administratorrolle | 403 | 403 |
 | `/api/v1/account/notifications…` | nur du selbst | 403 | 403 |
 | `/api/v1/admin/…` | Administratoren | 403 | 403 |
 
@@ -216,8 +216,8 @@ Die Problemdetails und ihre Texte sind unter [Fehler](./errors.md#authentication
 
 ## Verwandte Seiten {#related-pages}
 
-- [HTTP API](./index.md), [Fehler](./errors.md), [Versionierung und Limits](./versioning.md).
+- [HTTP-API](./index.md), [Fehler](./errors.md), [Versionierung und Limits](./versioning.md).
 - [API-Zugriff](../user-guide/api-access.mdx): API-Schlüssel in der Weboberfläche.
 - [Remote-MCP über HTTP](../mcp/remote-mcp.md): OAuth für MCP-Clients.
-- [Benutzer und Zugriff](../administration/users-and-access.mdx) und [OAuth-Clients](../administration/oauth-clients.mdx).
+- [Benutzer & Zugriff](../administration/users-and-access.mdx) und [OAuth-Clients](../administration/oauth-clients.mdx).
 - [Sicherheitshärtung](../administration/security-hardening.md).

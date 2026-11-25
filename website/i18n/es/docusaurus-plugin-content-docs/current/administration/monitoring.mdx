@@ -37,7 +37,7 @@ Más abajo: <span class="ci-ui">Umbrales de alerta</span>, la barra de guardado,
 guardada.</span>); <span class="ci-ui">Descartar cambios</span> vuelve a cargarlas. Si un valor está fuera del intervalo permitido, se señala en su campo con
 <span class="ci-msg">Introduzca un valor entre … y ….</span> y el aviso emergente <span class="ci-msg">Corrija los campos
 resaltados.</span>; en ese caso no se guarda nada. Cada guardado queda registrado en el registro de auditoría (`monitoring-settings.updated`, con cada cambio en el formato
-`Name: old → new`). Si no se puede leer la configuración, la página muestra <span class="ci-msg">No se ha podido cargar la configuración de
+`Name: old → new`). Si no se puede leer la configuración, la página muestra <span class="ci-msg">No se pudo cargar la configuración de
 supervisión.</span> con un botón para reintentarlo.
 
 ## Recopilación {#collection}
@@ -66,18 +66,17 @@ supervisión.</span> con un botón para reintentarlo.
   ]}
 />
 
-1. <span class="ci-ui">Historial de recursos</span>: <span class="ci-ui">Las muestras (cada segundo de forma predeterminada) se conservan en memoria durante una hora
-   y se almacenan en intervalos por minuto; los agregados por hora y diarios conservan durante más tiempo la media, el mínimo, el máximo y el percentil 95. Los intervalos de tiempo largos
-   se consultan a partir de los agregados.</span>
+1. <span class="ci-ui">Historial de recursos</span>: <span class="ci-ui">Las muestras (cada segundo por defecto) se mantienen una hora en memoria y se guardan por
+   minuto; los agregados por hora y por día conservan más tiempo el promedio, el mínimo, el máximo y el percentil 95. Los intervalos largos se leen de los agregados.</span>
 2. <span class="ci-ui">Análisis de API y MCP</span>: los mismos tres niveles para los análisis de solicitudes.
 3. <span class="ci-ui">Registros</span>: ejecuciones de indexación, notificaciones resueltas y texto de consultas registrado.
 4. <span class="ci-ui">Almacenamiento estimado</span>: para cada tipo de datos, <span class="ci-ui">Filas por día</span> (medidas durante los últimos días;
    `~` indica una estimación), <span class="ci-ui">Se conserva</span> y <span class="ci-ui">Tamaño estimado</span>. Cambia mientras introduce los valores.
    Los datos cuya retención se configura en otro lugar incluyen un enlace a esa configuración mediante <span class="ci-ui">Cambiar en su configuración</span>.
-5. El total: <span class="ci-ui">Total aproximado … (…). Las estimaciones incluyen los índices; tras las eliminaciones, el archivo de la base de datos solo reduce su tamaño
-   cuando se compacta.</span>
+5. El total: <span class="ci-ui">Total de unos … (…). Las estimaciones incluyen los índices; tras eliminar datos, el archivo de la base de datos solo se reduce al
+   compactarlo.</span>
 
-Debajo del campo de cada nivel, <span class="ci-ui">… a unas … filas por día</span> muestra su tamaño estimado.
+Debajo del campo de cada nivel, <span class="ci-ui">… con unas … filas por día</span> muestra su tamaño estimado.
 
 | Ajuste | Predeterminado | Intervalo |
 |---|---|---|
@@ -91,8 +90,8 @@ Debajo del campo de cada nivel, <span class="ci-ui">… a unas … filas por dí
 | <span class="ci-ui">Notificaciones resueltas</span> | 90 días | 1–3650 |
 | <span class="ci-ui">Texto de consultas registrado</span> | 7 días | 1–365. Solo se aplica cuando está activado el registro del texto de las consultas ([Configuración](./settings)). |
 
-Se rechaza una retención de agregados más corta que la del nivel inferior: <span class="ci-msg">Introduzca al menos la retención de los intervalos por minuto y como máximo 3650
-días.</span> o <span class="ci-msg">Introduzca al menos la retención de los agregados por hora y como máximo 3650 días.</span> La retención más larga
+Se rechaza una retención de agregados más corta que la del nivel inferior: <span class="ci-msg">Introduzca como mínimo la retención de los intervalos por minuto y como máximo
+3650 días.</span> o <span class="ci-msg">Introduzca al menos la retención de los agregados por hora y como máximo 3650 días.</span> La retención más larga
 también limita hasta dónde pueden retroceder las páginas de supervisión al mostrar un intervalo personalizado.
 
 La estimación de almacenamiento también enumera los datos que se conservan según otros ajustes: eventos de uso, el registro de auditoría, el uso del chat de IA y las conversaciones. Su
@@ -143,10 +142,10 @@ webhooks según lo configurado en [Notificaciones](./notifications) (grupos de e
   ]}
 />
 
-1. <span class="ci-ui">Aplicar retención ahora</span>: <span class="ci-ui">Aplique los periodos de retención ahora en lugar de esperar al mantenimiento
-   diario.</span> Solicita confirmación con <span class="ci-ui">¿Desea eliminar ahora los datos de supervisión más antiguos que los periodos de retención? Esta acción no se puede
-   deshacer.</span> y después informa <span class="ci-ui">Se han eliminado … intervalos por minuto, … agregados por hora y … agregados diarios, … notificaciones y …
-   ejecuciones de indexación; se han borrado … textos de consultas.</span> (acción de auditoría `monitoring.retention-completed`).
+1. <span class="ci-ui">Aplicar retención ahora</span>: <span class="ci-ui">Aplique ahora los periodos de retención en lugar de esperar al mantenimiento
+   diario.</span> Solicita confirmación con <span class="ci-ui">¿Eliminar ahora los datos de supervisión anteriores a los periodos de retención? Esta acción no se puede
+   deshacer.</span> y después informa <span class="ci-ui">Se eliminaron … intervalos por minuto, … agregados por hora y … diarios, … notificaciones y …
+   ejecuciones de indexación; se borraron … textos de consulta.</span> (acción de auditoría `monitoring.retention-completed`).
 2. <span class="ci-ui">Evaluar alertas ahora</span>: comprueba los umbrales de inmediato (<span class="ci-ui">Alertas evaluadas.</span>). Si
    la supervisión está deshabilitada por la configuración: <span class="ci-msg">Las alertas están deshabilitadas por la configuración.</span>
 3. <span class="ci-ui">Presupuestos de uso y recursos</span>: <span class="ci-ui">Límites vigentes (solo lectura).</span> La descripción
@@ -181,11 +180,11 @@ Cambie estos valores en la configuración y reinicie; consulte la [referencia de
 | <span class="ci-ui">Informe HTML</span> | <span class="ci-ui">Una página autónoma para cualquier navegador</span> |
 | <span class="ci-ui">Informe PDF</span> | <span class="ci-ui">El mismo informe para imprimir o adjuntar</span> |
 
-<span class="ci-ui">El paquete de diagnóstico (ZIP) contiene versiones, proveedores, estado, recursos, configuración y errores recientes con los datos sensibles
-eliminados; no incluye secretos, tokens, cadenas de conexión, contenido de documentos, textos de consultas ni rutas del servidor. Las descargas se auditan.</span>
+<span class="ci-ui">El paquete de diagnóstico (ZIP) contiene versiones, proveedores, estado, recursos, configuración y errores recientes depurados – sin secretos,
+tokens, cadenas de conexión, contenido de documentos, textos de consultas ni rutas del servidor. Las descargas se auditan.</span>
 Entre otros datos, incluye la versión, el modo, el sistema operativo, el proveedor y el tamaño de la base de datos, los perfiles de embeddings, la
 configuración del sistema y de supervisión, las notificaciones abiertas, un resumen de los recursos y los hallazgos sobre la configuración (por ejemplo,
-<span class="ci-msg">Los plugins están habilitados; las aprobaciones proceden únicamente de la base de datos (Administración → Plugins).</span>). Cada descarga se
+<span class="ci-msg">Plugins are enabled; approvals come only from the database (Administration → Plugins).</span>). Cada descarga se
 registra como `diagnostics.exported`. El mismo paquete está disponible en `GET /api/v1/admin/monitoring/diagnostics-package?format=zip|html|pdf`.
 Sus etiquetas utilizan el idioma de la interfaz indicado en la cookie de referencia cultural que establece el [selector de idioma](../user-guide/interface#language)
 (`.AspNetCore.Culture`), o inglés si no existe. Los antiguos parámetros `?culture=` y `?ui-culture=` ya no existen: para obtener el paquete en
@@ -215,7 +214,7 @@ Los ajustes de esta página permiten modificar la supervisión en tiempo de ejec
 ## Páginas relacionadas {#related-pages}
 
 - [Observabilidad](./observability): exportar métricas, trazas y registros a Grafana, Prometheus, Loki, Tempo u otro
-  backend de OpenTelemetry; el almacenamiento local de registros.
+  backend de OpenTelemetry; el almacén local de registros.
 - [Registros](./logs): buscar y exportar los registros almacenados.
 - [Notificaciones](./notifications): dónde se envían las alertas.
 - [Panel de operaciones](../user-guide/operations-dashboard) y [Monitor del sistema](../user-guide/system-monitor).

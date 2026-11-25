@@ -81,7 +81,7 @@ tamaños exactos en píxeles. El sitio de documentación utiliza copias de las c
 
 | Grupo | Componentes |
 |---|---|
-| Estructura | `AppShell`, `SideNav` (`NavCatalog`), `TopBar` (con `GlobalSearch`), `Breadcrumbs` (`ShellState`), `ProjectSwitcher`, `UserMenu` (`HasNews`: un punto en el avatar y *Nuevo* junto a *Notas de la versión* después de una actualización), `ThemeToggle`, `StaticThemeToggle`, `LanguageSwitch`, `MadeInSwitzerland`; `WhatsNewNotice` (`Components/Shared`, el aviso «ContextIndex se ha actualizado» que aparece una sola vez encima de las notificaciones emergentes) |
+| Estructura | `AppShell`, `SideNav` (`NavCatalog`), `TopBar` (con `GlobalSearch`), `Breadcrumbs` (`ShellState`), `ProjectSwitcher`, `UserMenu` (`HasNews`: un punto en el avatar y *Nuevo* junto a *Notas de la versión* después de una actualización), `ThemeToggle`, `StaticThemeToggle`, `LanguageSwitch`, `MadeInSwitzerland`; `WhatsNewNotice` (`Components/Shared`, el aviso «ContextIndex se actualizó a …» que aparece una sola vez encima de las notificaciones emergentes) |
 | Marca | `BrandMark` (variantes `Auto`, `Dark`, `Light`, `Mono` mediante `BrandTheme`), `BrandWordmark`, `BrandLogo` (la composición horizontal), `AssistantMark` (el símbolo del asistente de IA: el símbolo de marca con un destello en lugar del punto; `Simplified` para 20 px o menos, `Active` hace que el destello palpite, salvo con movimiento reducido; el icono de línea `Icons.Assistant` para la navegación) |
 | Primitivos | `Button`, `Icon` (`Icons`), `Badge`, `StatusChip`, `CertaintyBadge`, `Callout`, `Kbd`, `Avatar`, `Card`, `Section`, `PageHeader`, `StatTile`, `ProgressBar` (medidores: uso, calidad, memoria), `Tooltip`, `Highlight` |
 | Movimiento | `IndexScan`, `FrameSweep`, `Breathe`, `Orbit`, `SparkMorph`, `Assemble`, `ThinkingShimmer`, `SourcesFlyIn`, `Constellation`, `StreamCaret` (`StreamText`), `Skeleton`, `TypingIndicator`, `ModelWarmupMeter`, `LogoProgress`, `AuraBorder` - consulte [Movimiento](#motion) |
@@ -111,7 +111,7 @@ Nunca abra un cuadro de diálogo encima de otro: muestre el siguiente paso dentr
   los teléfonos.
 - `StackedBar` muestra las partes de un todo en una barra, con una leyenda que repite cada parte como texto (los tonos 2 y 4 llevan un patrón de rayado).
 - `TimeRangePicker` (`Components/Shared`) es el filtro temporal de todas las páginas de supervisión: intervalos predefinidos de 1 hora a 1 año (los intervalos superiores
-  a `MaxDays`, la retención de los datos de la página, se desactivan e indican el motivo en su título; opcionalmente, *En vivo*) y *Personalizado*
+  a `MaxDays`, la retención de los datos de la página, se desactivan e indican el motivo en su título; opcionalmente, *En directo*) y *Personalizado*
   con dos campos `datetime-local` limitados a la retención. Las páginas mantienen `TimeRangeSelection` en los parámetros de consulta de la URL y navegan con
   `replace: true`.
 
@@ -156,9 +156,9 @@ en CSS puro y SVG (SMIL solo para `Orbit` y `SparkMorph`), en `wwwroot/css/motio
 
 | # | Componente | Significado | Dónde |
 |---|---|---|---|
-| A1 | `IndexScan` | Carga genérica: se dibujan las líneas del índice | Carga de páginas y secciones (`Block`), la primera carga tras iniciar sesión (`Routes` *Autorizando*), más líneas de un documento, una descarga que se está verificando |
+| A1 | `IndexScan` | Carga genérica: se dibujan las líneas del índice | Carga de páginas y secciones (`Block`), la primera carga tras iniciar sesión (`Routes` *Authorizing*), más líneas de un documento, una descarga que se está verificando |
 | A2 | `FrameSweep` | Botón ocupado / espera breve en línea | `Button Loading` (monocromo, con el color del botón; también el envío del registro por correo electrónico, las exportaciones y los métodos de inicio de sesión), el botón de envío de las páginas estáticas de cuenta tras una solicitud POST (inicio de sesión, doble factor, enlace de inicio de sesión, recuperación, configuración: `js/motion.js` copia `#ci-busy-mark` de la estructura de la página), comprobaciones de rutas, *Buscando* en la búsqueda global, la cola del chat, la carga de modelos y las búsquedas de herramientas |
-| A3 | `Breathe` | En vivo / correcto | Vista en vivo de Monitor del sistema, seguimiento en vivo de Registros, *Exportando* en Observabilidad, un proyecto en modo de supervisión (*Supervisando cambios*), el endpoint MCP remoto (*Escuchando a clientes MCP*) |
+| A3 | `Breathe` | En vivo / correcto | Vista en directo de Monitor del sistema, seguimiento en directo de Registros, *Exportando* en Observabilidad, un proyecto en modo de supervisión (*Supervisando cambios*), el endpoint MCP remoto (*Escuchando a clientes MCP*) |
 | A4 | `Orbit` | Actividad en segundo plano | `StatusChip Running` (ejecuciones de indexación, también las programadas; instancias de modelos en proceso de carga) |
 | A5 | `SparkMorph` | Empieza una respuesta | El avatar de la respuesta que se está escribiendo: el punto de marca se convierte en el destello del asistente y después palpita |
 | A6 | `Assemble` | Inicio de la aplicación | La configuración inicial mientras el servidor se reinicia con la base de datos elegida |
@@ -278,11 +278,11 @@ con `sandbox` (sin scripts ni acceso al mismo origen).
 - **Localización.** Todo el texto procede de los archivos de recursos; la prueba de integridad falla si encuentra texto en inglés escrito directamente en el marcado (consulte
   [Localización](./localization.md)).
 - **De derecha a izquierda.** Utilice únicamente propiedades lógicas; los iconos direccionales se reflejan automáticamente; el código, las rutas, los identificadores y los números de las tablas mantienen la dirección
-  de izquierda a derecha (consulte [Localización: de derecha a izquierda](./localization.md#right-to-left-arabic)).
+  de izquierda a derecha (consulte [Localización: De derecha a izquierda](./localization.md#right-to-left-arabic)).
 - **Diseño adaptable.** La barra lateral se convierte en un panel desplegable por debajo de 1024 px; las páginas no deben presentar desplazamiento horizontal a 390 px. Las tablas se ajustan al contenedor en el que
   se encuentran a partir de 1200 px ([tablas adaptables](#responsive-tables)); el desplazamiento dentro de la región propia de una tabla es el último recurso en
   teléfonos.
-- **Páginas sin márgenes interiores.** Una página cuyo elemento raíz tiene `ci-page-fullbleed` (el Chat de IA) ocupa toda el área de contenido situada bajo la barra superior sin
+- **Páginas sin márgenes interiores.** Una página cuyo elemento raíz tiene `ci-page-fullbleed` (el chat de IA) ocupa toda el área de contenido situada bajo la barra superior sin
   relleno y se desplaza dentro de sus propias regiones; aplique `position: relative` a los contenedores con desplazamiento para que los textos ocultos visualmente permanezcan dentro de
   ellos.
 

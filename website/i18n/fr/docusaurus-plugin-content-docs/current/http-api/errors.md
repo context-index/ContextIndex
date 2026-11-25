@@ -1,6 +1,6 @@
 ---
 title: Erreurs
-description: Le format des détails du problème (RFC 9457) pour chaque erreur de la HTTP API, les codes de problème, les erreurs de validation, la limitation de débit, les limites de taille, ainsi que la cause et la solution de chaque erreur.
+description: Le format des détails du problème (RFC 9457) pour chaque erreur de l'API HTTP, les codes de problème, les erreurs de validation, la limitation de débit, les limites de taille, ainsi que la cause et la solution de chaque erreur.
 ---
 
 Chaque erreur de `/api/...` est un objet **détails du problème** (RFC 9457, anciennement RFC 7807) dont le type de contenu est
@@ -60,7 +60,7 @@ le premier sous la forme `field: message` :
 | Le message propre au paramètre, par exemple <span class="ci-msg">The search text is required.</span> (`q`) ; sinon <span class="ci-msg">This parameter is required.</span> | Un paramètre obligatoire est absent ou vide (`q`, `key`, `path`, `repository`, …) | Envoyez le paramètre. |
 | <span class="ci-msg">'\{value}' is not allowed. Allowed values: \{list}.</span> | Une valeur hors d'un ensemble fermé (`mode`, `direction`, `minimumCertainty`, `storage`, `format`, `range`, `groupBy`, …), comparée sans tenir compte de la casse | Utilisez l'une des valeurs indiquées. |
 | <span class="ci-msg">Must be at least \{n}.</span> | Un nombre inférieur à son minimum (`page=0`, `offset=-1`, `pageSize=0`) | Utilisez un nombre supérieur ou égal au minimum. Les valeurs **supérieures** à un maximum ne constituent pas une erreur : elles sont ramenées à la limite. |
-| <span class="ci-msg">At most \{n} characters are allowed.</span> | Un texte plus long que sa longueur maximale (par exemple `q` dépassant 1,000 caractères) | Raccourcissez le texte. |
+| <span class="ci-msg">At most \{n} characters are allowed.</span> | Un texte plus long que sa longueur maximale (par exemple `q` dépassant 1 000 caractères) | Raccourcissez le texte. |
 | <span class="ci-msg">'\{value}' is not valid here: expected \{what}.</span> | Une valeur qui ne peut pas être interprétée selon le type du paramètre : `page=abc` (<span class="ci-msg">expected a whole number</span>), `sourceId=not-a-guid` (<span class="ci-msg">expected a GUID such as 3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90</span>), une date (<span class="ci-msg">expected a date and time such as 2026-11-22T08:30:00Z</span>), `true`/`false` | Envoyez la valeur sous la forme attendue. Pour les ensembles fermés, le message indique les valeurs autorisées. |
 
 Un autre cas de `400` sans `errors`, avec le titre `Invalid request` :
@@ -217,5 +217,5 @@ Les appelants de l'API, de MCP et d'OAuth reçoivent ce corps de problème ; un
 
 ## Pages connexes {#related-pages}
 
-- [HTTP API](./index.md), [Authentification](./authentication.md), [Gestion des versions et limites](./versioning.md).
-- [Diagnostics](../administration/diagnostics.mdx) : le paquet de diagnostics pour les signalements de problèmes.
+- [API HTTP](./index.md), [Authentification](./authentication.md), [Gestion des versions et limites](./versioning.md).
+- [Diagnostics](../administration/diagnostics.mdx) : le paquet de diagnostic pour les signalements de problèmes.

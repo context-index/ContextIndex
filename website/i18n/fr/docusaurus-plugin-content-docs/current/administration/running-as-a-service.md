@@ -7,7 +7,7 @@ L'hôte web s'exécute nativement en tant que **service Windows** et **service s
 détecte le gestionnaire de services qui l'a démarré. Démarré depuis une console, dans Docker, par launchd ou par des tests, il se comporte exactement comme
 auparavant.
 
-| Plateforme | Enregistrement avec | Exemple dans l'archive de la version |
+| Plateforme | Enregistrement avec | Exemple dans l'archive de version |
 |---|---|---|
 | Windows | [`contextindex service install`](../cli/service.md) dans un terminal avec élévation de privilèges | – |
 | Linux (systemd) | [`contextindex service install`](../cli/service.md) en tant que root, ou installation manuelle de l'exemple d'unité | `contrib/systemd/contextindex.service` |
@@ -110,7 +110,7 @@ Sous Windows, le trousseau de clés appartient au compte du service ; utilisez 
 
 ## Service Windows {#windows-service}
 
-Dans un terminal **avec élévation de privilèges** (*Exécuter en tant qu'administrateur* ; sans cela, la commande s'arrête et l'indique), après avoir extrait l'archive de la version dans un
+Dans un terminal **avec élévation de privilèges** (*Exécuter en tant qu'administrateur* ; sans cela, la commande s'arrête et l'indique), après avoir extrait l'archive de version dans un
 dossier accessible à l'échelle de la machine (le compte du service ne peut pas lire les dossiers situés dans les profils utilisateur) :
 
 ```powershell

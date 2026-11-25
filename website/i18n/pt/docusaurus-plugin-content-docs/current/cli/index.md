@@ -7,10 +7,10 @@ description: "O comando contextindex: de onde vem, como encontra o diretório de
 projetos, cria o primeiro administrador, recupera contas, gere modelos de embedding e plugins, migra as bases de dados e
 cria cópias de segurança verificadas.
 
-A CLI funciona **no próprio processo, diretamente sobre o diretório de dados e a base de dados**. Não comunica com uma aplicação Web em execução através de HTTP e
-não precisa de chave de API nem de início de sessão: quem a puder executar com acesso ao diretório de dados atua como administrador local. Uma aplicação Web que esteja em execução
+A CLI funciona **no próprio processo, diretamente sobre o diretório de dados e a base de dados**. Não comunica com uma aplicação web em execução através de HTTP e
+não precisa de chave de API nem de início de sessão: quem a puder executar com acesso ao diretório de dados atua como administrador local. Uma aplicação web que esteja em execução
 ao mesmo tempo sobre o mesmo diretório de dados vê as alterações (projetos, modelos, plugins), e as duas nunca indexam o mesmo projeto
-em simultâneo (consulte [Executar em paralelo com a aplicação Web](#running-next-to-the-web-app)).
+em simultâneo (consulte [Executar em paralelo com a aplicação web](#running-next-to-the-web-app)).
 
 ## Comandos {#commands}
 
@@ -26,7 +26,7 @@ em simultâneo (consulte [Executar em paralelo com a aplicação Web](#running-n
 | `migrate [status]` | Mostra ou aplica migrações do esquema | [contextindex migrate](./migrate.md) |
 | `backup`, `backup verify` | Cria e verifica cópias de segurança verificadas | [contextindex backup](./backup.md) |
 | `info`, `version`, `--version` | Detalhes da instalação e a versão | [info e version](./info.md) |
-| `service install`, `uninstall`, `status` | Executa o anfitrião Web como serviço do Windows ou serviço systemd | [contextindex service](./service.md) |
+| `service install`, `uninstall`, `status` | Executa o anfitrião web como serviço do Windows ou serviço systemd | [contextindex service](./service.md) |
 | `help`, `--help`, `-h` | Apresenta o texto de utilização | [abaixo](#usage-text) |
 
 ## Onde obter a CLI {#where-to-get-it}
@@ -53,7 +53,7 @@ primeiro e o da sua plataforma) para uma única pasta e verificá-los (`sha256su
 
 | Tarefa | Comando |
 |---|---|
-| Instalar | `dotnet tool install -g ContextIndex.Cli --version 0.9.0-beta.1 --source <folder>` (as versões preliminares precisam do valor exato de `--version`) |
+| Instalar | `dotnet tool install -g ContextIndex.Cli --version 0.9.0-beta.1 --source <folder>` (as versões de pré-lançamento precisam do valor exato de `--version`) |
 | Atualizar | `dotnet tool update -g ContextIndex.Cli --version 0.9.0-beta.2 --source <folder of the new release>` |
 | Verificar | `contextindex --version` |
 | Desinstalar | `dotnet tool uninstall -g ContextIndex.Cli` |
@@ -62,8 +62,8 @@ Use **`--source <folder>`**: instala apenas a partir dos pacotes transferidos, f
 nome de outro feed. `--add-source <folder>` também funciona, mas consulta igualmente os feeds configurados, como nuget.org; os pacotes
 não são publicados nesses feeds. `--tool-path <dir>` em vez de `-g` instala numa pasta à sua escolha.
 
-A ferramenta usa o mesmo diretório de dados que o anfitrião Web e a CLI dos pacotes (`--data`, `ContextIndex__DataDirectory` ou a predefinição
-da plataforma). Mantenha a ferramenta e o anfitrião Web na **mesma versão**: os comandos normais e o servidor MCP em stdio nunca atualizam um
+A ferramenta usa o mesmo diretório de dados que o anfitrião web e a CLI dos pacotes (`--data`, `ContextIndex__DataDirectory` ou a predefinição
+da plataforma). Mantenha a ferramenta e o anfitrião web na **mesma versão**: os comandos normais e o servidor MCP em stdio nunca atualizam um
 esquema de base de dados existente e recusam um esquema mais recente ([Regras do esquema](#schema-rules), [Atualização](../installation/upgrading.md)). Outras
 plataformas (por exemplo, `win-arm64` ou Alpine/musl) não têm pacote de ferramenta; use os pacotes da versão ou compile a partir do código-fonte.
 
@@ -75,7 +75,7 @@ instalação ao `PATH`, para que o comando simples `contextindex` funcione em qu
 :::
 
 Na imagem Docker, o wrapper executa `dotnet /app/cli/contextindex.dll` com o ambiente do contentor. O diretório de dados aí
-é `/data` (`ContextIndex__DataDirectory=/data`), pelo que um comando no contentor trabalha sobre os mesmos dados que a aplicação Web:
+é `/data` (`ContextIndex__DataDirectory=/data`), pelo que um comando no contentor trabalha sobre os mesmos dados que a aplicação web:
 
 ```bash
 docker compose exec contextindex contextindex info
@@ -194,8 +194,8 @@ says why); 3 a server could not be reached or did not answer in time (database s
 ## Configuração {#configuration}
 
 A CLI lê a sua configuração apenas a partir de **variáveis de ambiente** e de `--data`. **Não** lê `appsettings.json` (nem
-o seu nem o da aplicação Web) e não aceita substituições `--Section:Key=value`. As definições que um administrador colocou no
-`appsettings.json` da aplicação Web têm de ser repetidas como variáveis de ambiente para a CLI; caso contrário, a CLI usa as suas predefinições.
+o seu nem o da aplicação web) e não aceita substituições `--Section:Key=value`. As definições que um administrador colocou no
+`appsettings.json` da aplicação web têm de ser repetidas como variáveis de ambiente para a CLI; caso contrário, a CLI usa as suas predefinições.
 
 As variáveis de ambiente usam a forma habitual do .NET: `ContextIndex__Database__Provider` corresponde à chave `ContextIndex:Database:Provider`. Qualquer
 chave da [referência de configuração](../administration/configuration-reference.mdx) pode ser definida desta forma. As mais relevantes para
@@ -209,7 +209,7 @@ a CLI:
 | `ContextIndex__Database__ConnectionString` | A base de dados de gestão. Obrigatória para `PostgreSql`; sem esta variável, a CLI para com <span class="ci-msg">A connection string is required for PostgreSQL (ContextIndex__Database__ConnectionString).</span> |
 | `ContextIndex__Database__Migrations__BackupDirectory` | O destino das cópias de segurança de `backup` e das cópias de segurança anteriores à atualização de `migrate` (predefinição `<data>/backups`). |
 | `ContextIndex__Database__Migrations__LockTimeoutSeconds` | O tempo que `migrate` espera por outro processo que esteja a alterar o esquema (predefinição `120`). |
-| `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | O certificado PFX que cifra o conjunto de chaves em repouso. Tem de ser o mesmo que o da aplicação Web. |
+| `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | O certificado PFX que encripta o conjunto de chaves em repouso. Tem de ser o mesmo que o da aplicação web. |
 | `ContextIndex__Plugins__Enabled` | Tem de ser `true` para `plugins install`. |
 | `ContextIndex__AllowedSourceRoots__0`, `__1`, … | As raízes de origem permitidas face às quais `projects add` verifica as pastas. |
 | `ContextIndex__Models__DownloadBaseUrl` | Um espelho para `models download`. |
@@ -226,25 +226,25 @@ Escolhido por esta ordem:
 4. a predefinição da plataforma: Windows `%LOCALAPPDATA%\ContextIndex`, macOS `~/Library/Application Support/ContextIndex`, Linux
    `$XDG_DATA_HOME/contextindex` ou, na sua ausência, `~/.local/share/contextindex`.
 
-A predefinição depende do **utilizador** que executa o comando. Quando a aplicação Web é executada como serviço sob outra conta ou com um diretório de dados
+A predefinição depende do **utilizador** que executa o comando. Quando a aplicação web é executada como serviço sob outra conta ou com um diretório de dados
 definido na sua configuração, indique à CLI o mesmo diretório com `--data` ou `ContextIndex__DataDirectory`. Consulte
 [O diretório de dados](../administration/data-directory.md) para saber o que a pasta contém.
 
 ### A base de dados {#the-database}
 
-A CLI usa a mesma base de dados que a aplicação Web, escolhida por esta ordem:
+A CLI usa a mesma base de dados que a aplicação web, escolhida por esta ordem:
 
 1. **Configuração**: `ContextIndex__Database__Provider` e/ou `ContextIndex__Database__ConnectionString` estão definidos;
-2. **`database.json`** no diretório de dados: a seleção guardada pela configuração da primeira execução ou em *Administração → Base de dados*. A sua
-   cadeia de ligação é cifrada com o conjunto de chaves em `<data>/keys`;
+2. **`database.json`** no diretório de dados: a seleção guardada pela configuração inicial ou em *Administração → Base de dados*. A sua
+   cadeia de ligação é encriptada com o conjunto de chaves em `<data>/keys`;
 3. **Predefinição**: SQLite em `<data>/contextindex.db`.
 
 `contextindex info` mostra qual das três se aplica (`databaseSource`: `configuration`, `database.json` ou `default`).
 
 :::warning[Mesma conta, mesmas chaves]
 
-A CLI decifra `database.json` com o conjunto de chaves da instalação. No Windows, as chaves são protegidas com DPAPI para a **conta
-de utilizador** que as criou (a menos que esteja configurado um certificado): execute a CLI com a conta do serviço da aplicação Web; caso contrário,
+A CLI desencripta `database.json` com o conjunto de chaves da instalação. No Windows, as chaves são protegidas com DPAPI para a **conta
+de utilizador** que as criou (a menos que esteja configurado um certificado): execute a CLI com a conta do serviço da aplicação web; caso contrário,
 não é possível ler o conjunto de chaves. No Linux e no macOS, configure o mesmo `ContextIndex__DataProtection__CertificatePath` que para a aplicação
 Web.
 
@@ -255,7 +255,7 @@ Web.
 A maioria dos comandos pode **criar** uma base de dados nova e vazia, mas nunca **atualizar** uma existente. Se a base de dados tiver sido escrita por uma
 versão mais antiga, param com <span class="ci-msg">The database schema is older than this ContextIndex version (&lt;version&gt;; pending
 migrations: &lt;list&gt;). Ordinary commands never upgrade an existing database: run 'contextindex migrate' (or start the web host)
-first.</span> Uma base de dados de uma versão **mais recente** é recusada por todos os comandos. Apenas `migrate` (e a aplicação Web) atualiza;
+first.</span> Uma base de dados de uma versão **mais recente** é recusada por todos os comandos. Apenas `migrate` (e a aplicação web) atualiza;
 `migrate status` e `backup` funcionam com bases de dados antigas, novas e ainda não inicializadas. `mcp` nunca cria nem altera uma base de dados. Detalhes
 em [contextindex migrate](./migrate.md).
 
@@ -280,14 +280,14 @@ em [contextindex migrate](./migrate.md).
 Os erros de rede já não terminam numa exceção não tratada com um rastreio da pilha. Os scripts podem contar com `0` para sucesso, tentar novamente com `3` e ler
 a saída para qualquer outro código.
 
-## Executar em paralelo com a aplicação Web {#running-next-to-the-web-app}
+## Executar em paralelo com a aplicação web {#running-next-to-the-web-app}
 
-- A **indexação** adquire o mesmo bloqueio por projeto que a aplicação Web (um ficheiro em `<data>/locks`), pelo que um projeto nunca é indexado por dois
-  processos em simultâneo. `contextindex index` ignora um projeto que a aplicação Web esteja a indexar e informa desse facto.
-- As alterações a **projetos, modelos e plugins** feitas pela CLI são vistas pela aplicação Web em execução: um modelo transferido é usado na sua próxima
+- A **indexação** adquire o mesmo bloqueio por projeto que a aplicação web (um ficheiro em `<data>/locks`), pelo que um projeto nunca é indexado por dois
+  processos em simultâneo. `contextindex index` ignora um projeto que a aplicação web esteja a indexar e informa desse facto.
+- As alterações a **projetos, modelos e plugins** feitas pela CLI são vistas pela aplicação web em execução: um modelo transferido é usado na sua próxima
   execução de indexação, um pacote de plugin instalado aparece em *Administração → Plugins* sem reiniciar.
 - As **alterações do esquema** são serializadas por um bloqueio (SQLite: `<database file>.schema.lock`; PostgreSQL: um bloqueio consultivo).
-- Com **PostgreSQL**, cada processo da CLI tem os seus próprios conjuntos de ligações. Reserve capacidade para eles no `max_connections` do servidor.
+- Com **PostgreSQL**, cada processo da CLI tem os seus próprios pools de ligações. Reserve capacidade para eles no `max_connections` do servidor.
 - As alterações de contas (`unlock`, `reset-password`), as aceitações de licenças de modelos e as alterações a pacotes de plugins são escritas no registo de auditoria
   com o ator `cli`.
 

@@ -13,19 +13,19 @@ Ogni modifica e ogni test vengono registrati nel [registro di audit](../../admin
 
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
-| [`GET /api/v1/admin/observability`](#get-admin-observability) | Impostazioni dell'esportazione della telemetria e dell'archivio dei log con il relativo stato (i valori delle intestazioni non vengono mai restituiti). | Amministratore |
-| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Salva le impostazioni; vengono applicate immediatamente (operazione registrata nel registro di audit, valori delle intestazioni mascherati). headers: null mantiene le intestazioni, "" le rimuove, le coppie name=value le sostituiscono. | Amministratore |
-| [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Invia un segnale di test per ogni segnale selezionato all'endpoint indicato nelle impostazioni fornite e riporta l'esito positivo o l'errore (operazione registrata nel registro di audit). | Amministratore |
+| [`GET /api/v1/admin/observability`](#get-admin-observability) | Impostazioni dell'esportazione della telemetria e dell'archivio dei log con il relativo stato (i valori degli header non vengono mai restituiti). | Amministratore |
+| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Salvare le impostazioni; si applicano subito (registrato nell'audit, valori degli header mascherati). headers: null mantiene, "" rimuove, le coppie name=value sostituiscono. | Amministratore |
+| [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Inviare un segnale di test per ogni segnale selezionato all'endpoint delle impostazioni indicate e riportare l'esito o l'errore (registrato nell'audit). | Amministratore |
 
 ## `GET /api/v1/admin/observability` {#get-admin-observability}
 
-Impostazioni dell'esportazione della telemetria e dell'archivio dei log con il relativo stato (i valori delle intestazioni non vengono mai restituiti).
+Impostazioni dell'esportazione della telemetria e dell'archivio dei log con il relativo stato (i valori degli header non vengono mai restituiti).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -47,20 +47,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/observability` {#put-admin-observability}
 
-Salva le impostazioni; vengono applicate immediatamente (operazione registrata nel registro di audit, valori delle intestazioni mascherati). headers: null mantiene le intestazioni, "" le rimuove, le coppie name=value le sostituiscono.
+Salvare le impostazioni; si applicano subito (registrato nell'audit, valori degli header mascherati). headers: null mantiene, "" rimuove, le coppie name=value sostituiscono.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -132,20 +132,20 @@ curl -X PUT \
 
 ## `POST /api/v1/admin/observability/test` {#post-admin-observability-test}
 
-Invia un segnale di test per ogni segnale selezionato all'endpoint indicato nelle impostazioni fornite e riporta l'esito positivo o l'errore (operazione registrata nel registro di audit).
+Inviare un segnale di test per ogni segnale selezionato all'endpoint delle impostazioni indicate e riportare l'esito o l'errore (registrato nell'audit).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -227,7 +227,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `status` | intero (int32), ammette null | no |  |
 | `detail` | stringa, ammette null | no |  |
 | `instance` | stringa, ammette null | no |  |
-| `errors` | mappa da stringhe ad array di stringhe | no |  |
+| `errors` | mappa da stringhe a valori di tipo array di stringhe | no |  |
 
 ### `LocalLogSettings` {#schema-locallogsettings}
 
@@ -294,7 +294,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `headerNames` | array di stringhe | no |  |
 | `exportIntervalSeconds` | intero (int32) | no |  |
 | `metricsEnabled` | booleano | no |  |
-| `metrics` | mappa da stringhe a booleani | no |  |
+| `metrics` | mappa da stringhe a valori di tipo booleano | no |  |
 | `tracesEnabled` | booleano | no |  |
 | `traceSampleRatio` | numero (double) | no |  |
 | `logsEnabled` | booleano | no |  |
@@ -345,7 +345,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `logs` | booleano | no |  |
 | `exportIntervalSeconds` | intero (int32) | no |  |
 | `activeSince` | stringa (date-time), ammette null | no |  |
-| `lastSuccessAt` | stringa (data e ora), ammette null | no |  |
+| `lastSuccessAt` | stringa (date-time), ammette null | no |  |
 | `lastErrorAt` | stringa (date-time), ammette null | no |  |
 | `lastError` | stringa, ammette null | no |  |
 | `savedInDashboard` | booleano | no |  |

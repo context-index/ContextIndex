@@ -1,10 +1,10 @@
 ---
 title: "O ContextIndex não inicia"
-description: "O anfitrião Web termina ao iniciar ou não é possível aceder à página: portas, nomes de anfitrião, atualizações da base de dados, erros de configuração, o diretório de dados e bibliotecas de sistema em falta."
+description: "O anfitrião web termina ao iniciar ou não é possível aceder à página: portas, nomes de anfitrião, atualizações da base de dados, erros de configuração, o diretório de dados e bibliotecas de sistema em falta."
 ---
 
-Quando o ContextIndex não inicia, o motivo encontra-se no **registo** do anfitrião Web: a janela da consola (inicie-o a partir de um terminal para que esta
-não feche), o diário do systemd (`journalctl -u contextindex`), o ficheiro de registo do agente de lançamento ou `docker compose logs contextindex`.
+Quando o ContextIndex não inicia, o motivo encontra-se no **registo** do anfitrião web: a janela da consola (inicie-o a partir de um terminal para que esta
+não feche), o journal do systemd (`journalctl -u contextindex`), o ficheiro de registo do agente de lançamento ou `docker compose logs contextindex`.
 O ContextIndex não escreve num ficheiro de registo próprio.
 
 ## As primeiras linhas de um arranque normal {#the-first-lines-of-a-healthy-start}
@@ -27,7 +27,7 @@ escolha: `default`, `database.json` (escolhido na configuração inicial) ou `co
 | Mensagem no registo | Causa | Solução |
 |---|---|---|
 | *Failed to bind to address http://127.0.0.1:5184: address already in use.* | Outro programa ou uma segunda instância do ContextIndex utiliza a porta. | Pare-o ou inicie com `--urls http://127.0.0.1:<port>` (ou `ASPNETCORE_URLS`). |
-| `The PostgreSQL management database needs an upgrade to this ContextIndex version (…)` | Uma nova versão numa base de dados PostgreSQL: o anfitrião Web não atualiza o PostgreSQL sem uma cópia de segurança. | [Crie uma cópia de segurança e efetue a migração](../installation/upgrading#postgresql-direct-installation-or-server). |
+| `The PostgreSQL management database needs an upgrade to this ContextIndex version (…)` | Uma nova versão numa base de dados PostgreSQL: o anfitrião web não atualiza o PostgreSQL sem uma cópia de segurança. | [Crie uma cópia de segurança e efetue a migração](../installation/upgrading#postgresql-direct-installation-or-server). |
 | `The management database was upgraded by a newer ContextIndex version: …` | Foi iniciada uma versão mais antiga numa base de dados mais recente. | Inicie a versão mais recente ou [reverta para a versão anterior](../installation/upgrading#rollback). |
 | `The database schema needs an upgrade (…), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.` | `AutomaticUpgrade=Never`. | `contextindex migrate`. |
 | `The configured database contains tables but no ContextIndex migration history. …` | A cadeia de ligação aponta para a base de dados de outra aplicação. | Utilize uma base de dados vazia. |
@@ -49,7 +49,7 @@ no respetivo diretório de dados: corrija o proprietário e as permissões ou ap
 | *400 Bad Request* | O modo Local aceita apenas `localhost`, `127.0.0.1` e `[::1]` como nomes de anfitrião. | Utilize `http://127.0.0.1:5184` ou defina `AllowedHosts`. |
 | Docker: não é possível aceder à página | A porta é publicada em `127.0.0.1` do **anfitrião**; por conceção, não é acessível a partir de outro computador. Ou o contentor ainda não está em bom estado. | `docker compose ps` (estado de funcionamento), `docker compose logs contextindex`. |
 | A página carrega, mas não responde às interações quando está atrás de um proxy | O proxy não encaminha ligações WebSocket. | Configure as atualizações de ligação para WebSocket (cabeçalhos `Upgrade` e `Connection`). Consulte [Linux](../installation/linux#a-team-server-central-mode-behind-a-reverse-proxy). |
-| Todas as páginas apresentam a configuração inicial | Não existe nenhum utilizador **neste** diretório de dados e na base de dados correspondente. | Verifique a primeira linha do registo; consulte [Problemas de início de sessão → A configuração da primeira execução](./sign-in-problems#the-first-run-setup). |
+| Todas as páginas apresentam a configuração inicial | Não existe nenhum utilizador **neste** diretório de dados e na base de dados correspondente. | Verifique a primeira linha do registo; consulte [Problemas de início de sessão → A configuração inicial](./sign-in-problems#the-first-run-setup). |
 
 `/health` responde sem início de sessão e é o endereço adequado para a monitorização e as verificações do estado dos contentores.
 

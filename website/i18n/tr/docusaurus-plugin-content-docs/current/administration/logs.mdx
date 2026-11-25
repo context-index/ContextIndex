@@ -33,7 +33,7 @@ Buradaki ayarlar ne olursa olsun günlük konsola, Windows Olay Günlüğü'ne (
    kapalı.</span>
 3. Filtreler ([aşağıda](#filters)).
 4. <span class="ci-ui">Kayıtlar</span>, en yenisi önce gösterilir: <span class="ci-ui">Zaman</span> (sunucunun saat dilimi), <span class="ci-ui">Düzey</span>,
-   <span class="ci-ui">Kategori</span> (son iki bölümü) ve <span class="ci-ui">İleti</span> (denetim kayıtları için: eylem, aktör ve
+   <span class="ci-ui">Kategori</span> (son iki bölümü) ve <span class="ci-ui">İleti</span> (denetim kayıtları için: eylem, gerçekleştiren ve
    ileti). Kaydı açmak için bir iletiye tıklayın ([aşağıda](#an-entry)).
 5. <span class="ci-ui">… kayıt gösteriliyor</span> ve daha fazla kayıt varsa <span class="ci-ui">Daha eski kayıtları yükle</span>.
 
@@ -42,7 +42,7 @@ Buradaki ayarlar ne olursa olsun günlük konsola, Windows Olay Günlüğü'ne (
 | Günlük | İçerik |
 |---|---|
 | <span class="ci-ui">Uygulama günlüğü</span> | Sunucunun, deponun *Minimum düzey* ayarında belirtilen düzeyde veya üzerinde (varsayılan: Bilgi) günlüğe kaydettiği her şey: dizinleme, arama, sohbet, model yüklemeleri, eklentiler, özel durumlarıyla birlikte hatalar. |
-| <span class="ci-ui">Güvenlik günlüğü</span> | Her [denetim olayı](./security-and-audit) (oturum açmalar ve başarısız girişimler, kilitlemeler ve kilit açmalar, parola ve kurtarma kodu değişiklikleri, rol ve izin değişiklikleri, API anahtarı ve OAuth token olayları, kurulum olayları, ayar değişiklikleri) ve ASP.NET Core Identity iletileri. Minimum düzey ne olursa olsun her zaman saklanır. Her kayıt; eylemi, aktörü, hedefi, sonucu ve istemci adresini içerir. |
+| <span class="ci-ui">Güvenlik günlüğü</span> | Her [denetim olayı](./security-and-audit) (oturum açmalar ve başarısız girişimler, kilitlemeler ve kilit açmalar, parola ve kurtarma kodu değişiklikleri, rol ve izin değişiklikleri, API anahtarı ve OAuth token olayları, kurulum olayları, ayar değişiklikleri) ve ASP.NET Core Identity iletileri. Minimum düzey ne olursa olsun her zaman saklanır. Her kayıt; eylemi, gerçekleştireni, hedefi, sonucu ve istemci adresini içerir. |
 
 Güvenlik günlüğü, kendi sınırları ve bir **hash zinciri** olan ayrı bir akıştır: her satır, kendisinden önceki satırın hash değerini
 (`prev`) ve kendi SHA-256 değerini (`hash`) içerir; böylece değiştirilen, kaldırılan veya sırası değiştirilen bir satır zinciri bozar. Veritabanındaki denetim günlüğü
@@ -76,7 +76,7 @@ referans olmaya devam eder; her denetim olayı, güvenlik günlüğünde bir kay
 6. <span class="ci-ui">Ara</span> filtreleri uygular, <span class="ci-ui">Filtreleri sıfırla</span> filtreleri temizler.
 
 Arama sırasında bir günlüğün tamamı hiçbir zaman belleğe yüklenmez: dosyalar en yenisi önce okunur, zaman aralığı dışındaki günlere ait dosyalar atlanır ve
-kayıtlar akış halinde işlenir. Tarama bütçesine (yaklaşık üç milyon satır veya sekiz saniye) ulaşıldığında arama durur; bu durumda sayım alanında
+kayıtlar akış hâlinde işlenir. Tarama bütçesine (yaklaşık üç milyon satır veya sekiz saniye) ulaşıldığında arama durur; bu durumda sayım alanında
 <span class="ci-ui">arama erken durdu; devam etmek için daha eski kayıtları yükleyin</span> yazar. Eşleşme yoksa: <span class="ci-ui">Kayıt
 yok</span> – <span class="ci-ui">Filtreleri veya zaman aralığını değiştirin.</span> Dosyalar okunamadığında:
 <span class="ci-msg">Günlükler okunamadı.</span> iletisi ve yeniden deneme düğmesi gösterilir.
@@ -95,7 +95,7 @@ yok</span> – <span class="ci-ui">Filtreleri veya zaman aralığını değişti
 />
 
 1. Alanlar: UTC (ve sunucunun saat diliminde) zaman, düzey, kategori, olay, iz kimliği, istek kimliği, kullanıcı, proje, kanal; denetim kayıtları için
-   eylem, aktör, hedef, sonuç ve IP adresi; diğer kapsam değerleri; güvenlik günlüğü için hash değeri ve kaydın okunduğu dosya ile
+   eylem, gerçekleştiren, hedef, sonuç ve IP adresi; diğer kapsam değerleri; güvenlik günlüğü için hash değeri ve kaydın okunduğu dosya ile
    satır.
 2. <span class="ci-ui">İleti</span>.
 3. <span class="ci-ui">Özel durum</span>: varsa yığın iziyle birlikte özel durum.
@@ -137,7 +137,7 @@ dosya yolları ve kullanıcı kimlikleri içerebilirler.</span>
    tamamı</span>.
 3. <span class="ci-ui">Gönder</span>: <span class="ci-msg">Gönderildi (… ek).</span> veya gönderilememe nedeni:
 
-| İleti | Çözüm |
+| Mesaj | Çözüm |
 |---|---|
 | <span class="ci-msg">E-mail is not configured (Administration → Notifications).</span> | [Bildirimler](./notifications) sayfasında e-posta kanalını ayarlayın. |
 | <span class="ci-msg">The attachment would be … MB; at most 10 MB can be sent. Narrow the filters or the time range.</span> | Filtreleri daraltın veya *Dışa aktar* seçeneğini kullanıp dosyayı başka bir yolla paylaşın. |
@@ -226,7 +226,7 @@ Günlüklerin saklanması gerekiyorsa günlük klasörünü yedeklerinize dahil 
 |---|---|---|
 | Kurulum | Yerleşiktir, varsayılan olarak açıktır | Bir Loki sunucusu veya Grafana Cloud ve [Gözlemlenebilirlik](./observability#logs-to-opentelemetry) sayfasındaki *Günlük gönder* seçeneği |
 | Çevrimdışı, başka sunucular olmadan çalışır | Evet | Hayır |
-| Arama | Her örnek için filtrelerle akış halinde arama | Örnekler arasında LogQL, etiket dizinleri, büyük hacimlerde hızlı |
+| Arama | Her örnek için filtrelerle akış hâlinde arama | Örnekler arasında LogQL, etiket dizinleri, büyük hacimlerde hızlı |
 | Saklama ve depolama | Bir klasör veya paylaşımdaki dosyalar, döndürme, sıkıştırma, isteğe bağlı sınırlar | Loki saklama ayarları, nesne depolama (S3, MinIO) |
 | Hash zincirli güvenlik günlüğü, metin yazarak onaylanan silme, e-postayla dışa aktarma | Evet | Yerleşik değil |
 | İlişkilendirme | İz kimliği filtresi | Tempo'ya iz kimliği bağlantıları, panolar ve uyarılar |

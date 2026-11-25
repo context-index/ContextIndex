@@ -48,7 +48,7 @@ In fondo: <span class="ci-ui">I modelli ONNX in-process condividono la memoria d
 
 | Riquadro | Mostra |
 |---|---|
-| <span class="ci-ui">Profili di embedding</span> | Il numero di profili; sotto, <span class="ci-ui">… richiedono la generazione degli embedding per i chunk in attesa</span>. |
+| <span class="ci-ui">Profili di embedding</span> | Il numero di profili; sotto, <span class="ci-ui">… richiedono l'embedding dei chunk in sospeso</span>. |
 | <span class="ci-ui">Memoria di ContextIndex</span> | Il working set del processo ContextIndex; <span class="ci-ui">I modelli in-process condividono questa memoria</span>. |
 | <span class="ci-ui">Worker di embedding</span> | Il numero di testi per cui il runtime ONNX locale genera gli embedding contemporaneamente: metà dei processori logici, con un minimo di 1 e un massimo di 16. Sotto, <span class="ci-ui">Accelerazione: …</span>, il valore di `ContextIndex:Embeddings:Acceleration` (`Auto`, `Cpu` o `DirectML`). |
 | <span class="ci-ui">Modelli</span> | Le dimensioni della cartella dei modelli su disco. |
@@ -61,7 +61,7 @@ In fondo: <span class="ci-ui">I modelli ONNX in-process condividono la memoria d
 | <span class="ci-ui">Modello</span> | Provider · modello, sotto la chiave del modello (lo spazio vettoriale). |
 | <span class="ci-ui">Dimensioni</span> | Le dimensioni del vettore; `–` durante il rilevamento al primo utilizzo. |
 | <span class="ci-ui">Disponibilità</span> | <span class="ci-ui">Non verificato</span> finché non selezioni <span class="ci-ui">Verifica disponibilità</span>; poi <span class="ci-ui">Disponibile</span> o <span class="ci-ui">Non disponibile</span> con il messaggio del provider (anche come suggerimento al passaggio del puntatore). I profili disattivati non vengono verificati. |
-| <span class="ci-ui">Copertura degli embedding</span> | La percentuale di chunk dei progetti che hanno un vettore del modello di questo profilo, con <span class="ci-ui">… chunk su … con embedding</span> e, quando ci sono chunk in attesa, il badge <span class="ci-ui">… in attesa</span>. |
+| <span class="ci-ui">Copertura degli embedding</span> | La percentuale di chunk dei progetti che hanno un vettore del modello di questo profilo, con <span class="ci-ui">… di … chunk con embedding</span> e, quando ci sono chunk in attesa, il badge <span class="ci-ui">… in sospeso</span>. |
 | <span class="ci-ui">Embedding/s</span> | Il numero di chunk per cui sono stati generati gli embedding per secondo di elaborazione, calcolato sulle esecuzioni di indicizzazione degli ultimi 30 giorni dei progetti del profilo. Vuoto in assenza di tali esecuzioni. |
 | <span class="ci-ui">Latenza delle query</span> | <span class="ci-ui">media … · P95 …</span> delle ricerche semantiche e ibride riuscite negli ultimi 30 giorni nei progetti del profilo, con <span class="ci-ui">… query</span>. |
 | <span class="ci-ui">File del modello</span> | Le dimensioni della cartella del modello (solo per i modelli ONNX locali). |

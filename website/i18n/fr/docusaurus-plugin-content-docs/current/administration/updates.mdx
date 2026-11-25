@@ -148,7 +148,7 @@ Lorsqu'une version plus récente existe, la section <span class="ci-ui">Mise à 
 
 **Installation directe :**
 
-1. <span class="ci-ui">Archive</span> et <span class="ci-ui">Taille</span> de l'archive de la version pour cette plateforme.
+1. <span class="ci-ui">Archive</span> et <span class="ci-ui">Taille</span> de l'archive de version pour cette plateforme.
 2. <span class="ci-ui">Télécharger et vérifier</span> : <span class="ci-ui">Télécharge l'archive en HTTPS depuis GitHub dans le répertoire de données
    et vérifie sa taille et son SHA-256. Rien n'est installé et la version en cours d'exécution n'est pas modifiée.</span> La barre
    <span class="ci-ui">Progression du téléchargement</span> avec <span class="ci-ui">Annuler</span> ; puis <span class="ci-ui">L'archive a été téléchargée
@@ -205,7 +205,7 @@ Le déploiement détermine si les vérifications sont possibles (`ContextIndex:U
 | `ContextIndex:Updates:Repository` | le dépôt à partir duquel la version a été compilée | `owner/name` dont les versions sont vérifiées. |
 | `ContextIndex:Updates:ApiBaseUrl` | `https://api.github.com` | GitHub Enterprise Server : `https://<host>/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Hôtes dont peut provenir une archive de version (après redirections). |
-| `ContextIndex:Updates:MaxDownloadBytes` | `1073741824` (1 GB) | Taille maximale d'une archive téléchargée. |
+| `ContextIndex:Updates:MaxDownloadBytes` | `1073741824` (1 Go) | Taille maximale d'une archive téléchargée. |
 | `ContextIndex:Updates:DownloadDirectory` | `<data>/updates` | Emplacement de stockage des archives vérifiées. |
 
 ## Cas d'utilisation {#use-cases}

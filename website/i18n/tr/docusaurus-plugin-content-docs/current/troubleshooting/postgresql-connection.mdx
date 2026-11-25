@@ -1,6 +1,6 @@
 ---
 title: "PostgreSQL bağlantı denetimleri başarısız oluyor"
-description: "PostgreSQL bağlantı testindeki her denetim, gösterdiği her ileti, nedeni ve çözümü: bağlantı, kimlik doğrulama, sürüm, TLS, CREATEDB, pgvector, çalışma zamanı rolü, proje veritabanları ve hazırlık testi."
+description: "PostgreSQL bağlantı testindeki her denetim, gösterdiği her mesaj, nedeni ve çözümü: bağlantı, kimlik doğrulama, sürüm, TLS, CREATEDB, pgvector, çalışma zamanı rolü, proje veritabanları ve hazırlık testi."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -8,14 +8,14 @@ import Screenshot from '@site/src/components/Screenshot';
 ContextIndex, bir PostgreSQL sunucusunu kullanmadan önce test eder. Aynı on bir denetim,
 [ilk çalıştırma kurulumunda](../getting-started/first-run-setup#what-test-connection-checks), **Yönetim → Veritabanı
 bağlantıları** altında (<span class="ci-ui">Bağlantıyı test et</span>, <span class="ci-ui">Kaydedilen bağlantıyı yeniden test et</span>,
-<span class="ci-ui">Değişiklikleri kaydet</span>) ve arka planda her 60 dakikada bir çalışır. Bu sayfada, bu denetimlerin gösterdiği her ileti, anlamı
+<span class="ci-ui">Değişiklikleri kaydet</span>) ve arka planda her 60 dakikada bir çalışır. Bu sayfada, bu denetimlerin gösterdiği her mesaj, anlamı
 ve sorunun nasıl giderileceği listelenir. pgvector için ayrı bir sayfa vardır: [pgvector kullanılamıyor](./pgvector-not-available).
 
 ## Sonuç nasıl okunur {#how-to-read-the-result}
 
 <Screenshot
   name="troubleshooting/checks-ready"
-  alt="Hazırlama kullanıcısı olarak bir süper kullanıcı ve ayrı bir çalışma zamanı rolü ile başarılı bir bağlantı testi"
+  alt="Hazırlık kullanıcısı olarak bir süper kullanıcı ve ayrı bir çalışma zamanı rolü ile başarılı bir bağlantı testi"
   marks={[
     {n: 1, region: 'summary'},
     {n: 2, region: 'tls'},
@@ -28,8 +28,8 @@ ve sorunun nasıl giderileceği listelenir. pgvector için ayrı bir sayfa vard�
 1. **Özet.** Gerekli tüm denetimler geçtiğinde <span class="ci-ui">Proje veritabanlarını hazırlamaya hazır (… ms içinde test edildi).</span>,
    aksi durumda <span class="ci-ui">Bu ayarlarla henüz yeni proje veritabanları hazırlanamıyor. Aşağıdaki öğeleri
    kontrol edin.</span>
-2. Durumu ve iletisiyle birlikte **her denetim için bir satır**. Burada TLS: sunucu TLS sunmamıştır; bu durum bildirilir ancak TLS gerekli değildir.
-3. Bir notla birlikte geçen denetim: hazırlama kullanıcısı bir süper kullanıcıdır. Bu şekilde çalışır, ancak yalnızca CREATEDB yetkisine sahip bir rol daha güvenlidir.
+2. Durumu ve mesajıyla birlikte **her denetim için bir satır**. Burada TLS: sunucu TLS sunmamıştır; bu durum bildirilir ancak TLS gerekli değildir.
+3. Bir notla birlikte geçen denetim: hazırlık kullanıcısı bir süper kullanıcıdır. Bu şekilde çalışır, ancak yalnızca CREATEDB yetkisine sahip bir rol daha güvenlidir.
 4. Çalışma zamanı rolü oturum açmıştır ve veritabanı oluşturma ayrıcalığı yoktur.
 5. Çalıştırılmamış bir denetim: hazırlık testi yalnızca izin verdiğinizde çalışır.
 
@@ -37,7 +37,7 @@ Her denetimin dört durumdan biri vardır:
 
 | Durum | Anlamı |
 |---|---|
-| <span class="ci-ui">Doğrulandı</span> | Gereklilik karşılanmıştır. İleti yine de bir öneri içerebilir. |
+| <span class="ci-ui">Doğrulandı</span> | Gereklilik karşılanmıştır. Mesaj yine de bir öneri içerebilir. |
 | <span class="ci-ui">İzin verilmiyor</span> | Sunucu yanıt vermiştir, ancak rolün bir ayrıcalığı eksiktir. |
 | <span class="ci-ui">Başarısız</span> | Denetim başarısız olmuştur (bağlantı yok, yanlış parola, eski sürüm, eksik uzantı). |
 | <span class="ci-ui">Bilinmiyor – test edilmedi</span> | Denetim çalıştırılamamıştır (önceki bir adım başarısız olmuştur) veya istenmemiştir. |
@@ -59,7 +59,7 @@ Her denetimin dört durumdan biri vardır:
 | 11 | <span class="ci-ui">Hazırlık testi</span> | hayır |
 
 İlk çalıştırma kurulumunda <span class="ci-ui">Test et ve PostgreSQL kullan</span> yalnızca özet "Hazır" olduğunda kabul edilir.
-Veritabanı bağlantıları altında <span class="ci-ui">Değişiklikleri kaydet</span> yalnızca CREATEDB yetkisi olmayan bir hazırlama kullanıcısını reddeder; erişilemeyen bir sunucu
+Veritabanı bağlantıları altında <span class="ci-ui">Değişiklikleri kaydet</span> yalnızca CREATEDB yetkisi olmayan bir hazırlık kullanıcısını reddeder; erişilemeyen bir sunucu
 kaydedilebilir (ve bu durum bildirilir).
 
 ## Sorunları şu sırayla giderin {#fix-in-this-order}
@@ -71,13 +71,13 @@ Denetimler birbirine bağlıdır: bağlantı olmadan başka hiçbir şey test ed
 2. Kimlik doğrulama: kullanıcı, parola, `pg_hba.conf`.
 3. TLS: TLS modu ve sertifika.
 4. Sürüm: PostgreSQL 13 veya daha yenisi.
-5. Hazırlama kullanıcısı için CREATEDB.
+5. Hazırlık kullanıcısı için CREATEDB.
 6. pgvector: yüklü olmalı ve `template1` içinde bulunmalıdır.
 7. Çalışma zamanı rolü.
 
 ## 1. Sunucu bağlantısı {#1-server-connectivity}
 
-Test, hazırlama kullanıcısı olarak **bakım veritabanına** (varsayılan olarak `postgres`), formda belirtilen bağlantı zaman aşımıyla
+Test, hazırlık kullanıcısı olarak **bakım veritabanına** (varsayılan olarak `postgres`), formda belirtilen bağlantı zaman aşımıyla
 (varsayılan olarak 15 s) bağlanır.
 
 <Screenshot
@@ -92,7 +92,7 @@ Test, hazırlama kullanıcısı olarak **bakım veritabanına** (varsayılan ola
 1. Bağlantının kurulamama nedeni.
 2. Bağlantı gerektiren her şey <span class="ci-ui">Bilinmiyor – test edilmedi</span> durumundadır.
 
-| İleti | Neden | Çözüm |
+| Mesaj | Neden | Çözüm |
 |---|---|---|
 | <span class="ci-msg">Sunucu … bağlantıyı kabul etti.</span> | Doğrulandı. | – |
 | <span class="ci-msg">Sunucu … erişilebilir.</span> | Doğrulandı: sunucu yanıt verdi, ancak oturum açma başarısız oldu (bkz. [Kimlik doğrulama](#2-authentication)). | – |
@@ -112,7 +112,7 @@ psql "host=db.example.org port=5432 dbname=postgres user=contextindex" -c "selec
 
 ## 2. Kimlik doğrulama {#2-authentication}
 
-| İleti | Neden | Çözüm |
+| Mesaj | Neden | Çözüm |
 |---|---|---|
 | <span class="ci-msg">'…' olarak oturum açıldı.</span> | Doğrulandı. | – |
 | <span class="ci-msg">'…' için kimlik doğrulama başarısız oldu: kullanıcı adını ve parolayı (ve bu istemci adresi için pg_hba.conf dosyasını) kontrol edin.</span> | Parola yanlıştır (SQLSTATE `28P01`), rol mevcut değildir veya `pg_hba.conf` dosyasında bu istemci adresi, veritabanı ya da kullanıcı için bir satır yoktur (`28000`). | Parolayı kontrol edin (`ALTER ROLE contextindex PASSWORD '…';`); rolün mevcut olduğunu ve `LOGIN` yetkisine sahip olduğunu kontrol edin; ContextIndex'in çalıştığı makine ve **tüm** veritabanları (her projenin kendi veritabanı vardır) için bir `pg_hba.conf` satırı ekleyin, ardından `SELECT pg_reload_conf();` komutunu çalıştırın. |
@@ -120,7 +120,7 @@ psql "host=db.example.org port=5432 dbname=postgres user=contextindex" -c "selec
 | <span class="ci-msg">Sunucu bağlantıyı reddetti: …</span> | Sunucunun kendi metniyle bildirdiği başka bir hata; örneğin `LOGIN` yetkisi olmayan bir rol veya `CONNECT` ayrıcalığı olmayan bir veritabanı. | Sunucunun metnini okuyun; rolü (`ALTER ROLE … LOGIN;`) veya ayrıcalığı (`GRANT CONNECT ON DATABASE postgres TO …;`) düzeltin. |
 | <span class="ci-msg">…:… sunucusu başka bağlantı kabul etmiyor: sunucunun (max_connections) veya bu rolün (CONNECTION LIMIT) bağlantı sınırına ulaşıldı. Boşta kalan bağlantıları kapatın veya sınırı artırın, ardından yeniden test edin.</span> | Sunucu `too many clients` yanıtını vermiştir (SQLSTATE `53300`): sunucu `max_connections` sınırına veya rol kendi `CONNECTION LIMIT` sınırına ulaşmıştır. Sunucu erişilebilir olmasına rağmen oturum açma denetimi **başarısız olur**. | Bkz. [çok fazla bağlantı](#too-many-connections). |
 | <span class="ci-msg">…:… sunucusu şu anda bağlantı kabul etmiyor (başlatılıyor, kapatılıyor veya kurtarılıyor). Kısa süre sonra yeniden test edin.</span> | Sunucu yanıt vermiştir, ancak başlatılıyor, kapatılıyor veya kurtarma durumundadır (SQLSTATE `57P03`). Oturum açma denetimi başarısız olur. | Sunucu hazır olana kadar bekleyin (`pg_isready` çıktısında *accepting connections* görünür), ardından yeniden test edin. Kurtarma durumunda kalırsa sunucunun günlüğünü kontrol edin. |
-| <span class="ci-msg">Test edilmedi (sunucuya erişilemedi).</span> | Sunucuya **erişilememiştir**: bağlantı yoktur veya TLS el sıkışması başarısız olmuştur. (Bağlantı kapasitesi dolu ya da başlatılmakta olan bir sunucuya erişilir ve yukarıdaki iki iletiden biri gösterilir.) | Önce [bağlantı](#1-server-connectivity) veya [TLS](#3-tls) sorununu giderin. |
+| <span class="ci-msg">Test edilmedi (sunucuya erişilemedi).</span> | Sunucuya **erişilememiştir**: bağlantı yoktur veya TLS el sıkışması başarısız olmuştur. (Bağlantı kapasitesi dolu ya da başlatılmakta olan bir sunucuya erişilir ve yukarıdaki iki mesajdan biri gösterilir.) | Önce [bağlantı](#1-server-connectivity) veya [TLS](#3-tls) sorununu giderin. |
 
 <Screenshot
   name="troubleshooting/checks-auth-failed"
@@ -144,7 +144,7 @@ bağlantıları altında parola alanının boş olması kayıtlı parolayı koru
 
 ## 3. TLS {#3-tls}
 
-| Durum | İleti | Anlamı ve çözümü |
+| Durum | Mesaj | Anlamı ve çözümü |
 |---|---|---|
 | Doğrulandı | <span class="ci-msg">Şifrelendi: … (…); sertifika ve ana bilgisayar adı doğrulandı.</span> | Tam doğrulamayla <span class="ci-ui">Zorunlu</span>: en iyi durum. |
 | Doğrulandı | <span class="ci-msg">Şifrelendi: … (…); sertifika zinciri doğrulandı (ana bilgisayar adı denetlenmedi).</span> | <span class="ci-ui">Sertifika yetkilisi</span> doğrulaması. Sertifikada doğru ana bilgisayar adı varsa tam doğrulama kullanın. |
@@ -159,22 +159,22 @@ TLS, "Hazır" durumunu hiçbir zaman engellemez. Ancak Zorunlu seçiliyken TLS e
 
 ## 4. PostgreSQL sürümü {#4-postgresql-version}
 
-| Durum | İleti | Çözüm |
+| Durum | Mesaj | Çözüm |
 |---|---|---|
 | Doğrulandı | <span class="ci-msg">PostgreSQL ….</span> (sunucunun sürüm metni) | – |
 | Başarısız | <span class="ci-msg">PostgreSQL … desteklenmiyor; 13 veya daha yeni bir sürüm gereklidir.</span> | PostgreSQL'i yükseltin veya başka bir sunucu kullanın. Diğer denetimler yine çalışır; böylece eksik olan diğer her şeyi görürsünüz. |
 
 ## 5. Veritabanı oluşturma ayrıcalığı {#5-database-creation-privilege}
 
-Her projenin, hazırlama kullanıcısı tarafından oluşturulan kendi veritabanı vardır. Bu kullanıcı için `CREATEDB` yetkisi gereklidir.
+Her projenin, hazırlık kullanıcısı tarafından oluşturulan kendi veritabanı vardır. Bu kullanıcı için `CREATEDB` yetkisi gereklidir.
 
-| Durum | İleti | Çözüm |
+| Durum | Mesaj | Çözüm |
 |---|---|---|
 | Doğrulandı | <span class="ci-msg">'…' CREATEDB ayrıcalığına sahip.</span> | – |
 | Doğrulandı | <span class="ci-msg">'…' bir süper kullanıcı (yalnızca CREATEDB yetkisine sahip bir rol yeterlidir ve daha güvenlidir).</span> | Çalışır. Başka uygulamaların da kullandığı bir sunucu için yalnızca CREATEDB yetkisine sahip bir rol oluşturun (`CREATE ROLE contextindex LOGIN CREATEDB PASSWORD '…';`) ve bunun yerine o rolü kullanın. Eski Compose dosyalarıyla oluşturulan Docker birimleri bu durumdadır: bkz. [rol aktarımı](../installation/upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role). |
 | İzin verilmiyor | <span class="ci-msg">'…' veritabanı oluşturamıyor. Şu komutla yetki verin: ALTER ROLE "…" CREATEDB;</span> | Komutu bir süper kullanıcı olarak çalıştırın, ardından yeniden test edin. |
 
-CREATEDB eksik olduğunda iki ileti daha görünür:
+CREATEDB eksik olduğunda iki mesaj daha görünür:
 
 - Denetimlerin üzerinde: <span class="ci-msg">PostgreSQL henüz yeni projeler için kullanılamaz: her proje kendi veritabanını alabildiğinden hazırlama
   kullanıcısının CREATEDB yetkisi olmalıdır. Yetkiyi verin (CREATEDB denetimine bakın) ve yeniden test edin.</span>
@@ -188,10 +188,10 @@ ve taşıyabilir.</span> veya <span class="ci-msg">CREATEDB olmadan bu rol proje
 
 ## 6. pgvector {#6-pgvector}
 
-<span class="ci-ui">pgvector kullanılabilir</span> ve <span class="ci-ui">Yeni veritabanlarında pgvector</span>: tüm iletiler ve pgvector'ün
+<span class="ci-ui">pgvector kullanılabilir</span> ve <span class="ci-ui">Yeni veritabanlarında pgvector</span>: tüm mesajlar ve pgvector'ün
 her platforma nasıl yükleneceği [pgvector kullanılamıyor](./pgvector-not-available) sayfasındadır. Kısaca:
 
-| İleti | Çözüm |
+| Mesaj | Çözüm |
 |---|---|
 | <span class="ci-msg">pgvector uzantısı sunucuda yüklü değil. Bu PostgreSQL sürümü için pgvector paketini yükleyin.</span> | Veritabanı sunucusuna [pgvector yükleyin](./pgvector-not-available#install-pgvector). |
 | <span class="ci-msg">pgvector bu sunucuda güvenilir bir uzantı değil: yalnızca bir süper kullanıcı etkinleştirebilir. template1 içine yükleyin (yeni veritabanları devralır) veya güvenilir olarak işaretleyin.</span> | Bir süper kullanıcı olarak: `\c template1` ve `CREATE EXTENSION IF NOT EXISTS vector;` |
@@ -203,30 +203,30 @@ her platforma nasıl yükleneceği [pgvector kullanılamıyor](./pgvector-not-av
 kısıtlı bir rol; boş = hazırlık kullanıcısı.</span> Denetim, bu rolle bakım veritabanında oturum açar ve ayrıcalıklarını okur.
 İlk çalıştırma kurulumunda çalışma zamanı rolü yoktur.
 
-| Durum | İleti | Çözüm |
+| Durum | Mesaj | Çözüm |
 |---|---|---|
 | Bilinmiyor | <span class="ci-msg">Ayrı bir çalışma zamanı rolü yapılandırılmamış: hazırlık rolü proje veritabanlarını da okur ve yazar.</span> | Sorun yoktur. Ekip sunucusu için bir çalışma zamanı rolü önerilir. |
 | Doğrulandı | <span class="ci-msg">'…' oturum açtı ve veritabanı oluşturma ayrıcalığı yok (en az ayrıcalık).</span> | – |
 | Doğrulandı | <span class="ci-msg">'…' oturum açtı, ancak veritabanı oluşturabiliyor; bir çalışma zamanı rolünün CREATEDB veya süper kullanıcı yetkisi olmamalıdır.</span> | Çalışır, ancak amacına aykırıdır: `ALTER ROLE … NOCREATEDB NOSUPERUSER;` |
-| Başarısız | <span class="ci-msg">'…' için kimlik doğrulama başarısız oldu: kullanıcı adını ve parolayı (ve bu istemci adresi için pg_hba.conf dosyasını) kontrol edin.</span> (veya başka bir bağlantı iletisi) | Çalışma zamanı parolası yanlıştır, rol mevcut değildir veya `LOGIN` yetkisi yoktur ya da `pg_hba.conf` buna izin vermiyordur. Başarısız durumundaki bir çalışma zamanı rolü, "Hazır" durumunu engeller. |
+| Başarısız | <span class="ci-msg">'…' için kimlik doğrulama başarısız oldu: kullanıcı adını ve parolayı (ve bu istemci adresi için pg_hba.conf dosyasını) kontrol edin.</span> (veya başka bir bağlantı mesajı) | Çalışma zamanı parolası yanlıştır, rol mevcut değildir veya `LOGIN` yetkisi yoktur ya da `pg_hba.conf` buna izin vermiyordur. Başarısız durumundaki bir çalışma zamanı rolü, "Hazır" durumunu engeller. |
 | Başarısız | <span class="ci-msg">…:… sunucusu başka bağlantı kabul etmiyor: sunucunun (max_connections) veya bu rolün (CONNECTION LIMIT) bağlantı sınırına ulaşıldı. Boşta kalan bağlantıları kapatın veya sınırı artırın, ardından yeniden test edin.</span> | Sunucuda boş bağlantı yuvası yoktur veya çalışma zamanı rolü `CONNECTION LIMIT` sınırına ulaşmıştır: bkz. [çok fazla bağlantı](#too-many-connections). Önceki sürümler tarafından kaydedilen raporlarda sunucunun İngilizce metniyle birlikte <span class="ci-msg">Sunucu … yeni bağlantıları reddetti (…). Daha sonra yeniden deneyin.</span> gösterilir. |
 
-Alan iletileri: <span class="ci-msg">Çalışma zamanı rolü hazırlık rolünden farklı olmalıdır (veya boş bırakılmalıdır).</span> ve
+Alan mesajları: <span class="ci-msg">Çalışma zamanı rolü hazırlık rolünden farklı olmalıdır (veya boş bırakılmalıdır).</span> ve
 <span class="ci-msg">Geçerli bir PostgreSQL rol adı girin.</span>
 
 :::warning[Çalışma zamanı kullanıcısının adını değiştirmek parolasını siler]
 
 Yeni bir <span class="ci-ui">Çalışma zamanı parolası</span> girmeden <span class="ci-ui">Çalışma zamanı kullanıcısı (önerilir)</span>
 alanındaki adı değiştirdiğinizde kayıtlı çalışma zamanı parolası kaldırılır ve sonraki test "Kimlik doğrulama
-başarısız oldu" iletisiyle başarısız olur. Parolayı yeni adla birlikte girin.
+başarısız oldu" mesajıyla başarısız olur. Parolayı yeni adla birlikte girin.
 
 :::
 
 ## 8. Mevcut proje veritabanları {#8-existing-project-databases}
 
-Bağlantının her etkin proje veritabanını çalışma zamanı rolü (veya hazırlama rolü) olarak açar ve okur.
+Bağlantının her etkin proje veritabanını çalışma zamanı rolü (veya hazırlık rolü) olarak açar ve okur.
 
-| Durum | İleti | Çözüm |
+| Durum | Mesaj | Çözüm |
 |---|---|---|
 | Bilinmiyor | <span class="ci-msg">Henüz bu bağlayıcıyı kullanan proje veritabanı yok.</span> | Henüz hiçbir proje PostgreSQL kullanmıyordur. |
 | Doğrulandı | <span class="ci-msg">… proje veritabanının tümüne erişilebiliyor.</span> | – |
@@ -239,15 +239,15 @@ bağlayıcıyı kullanan proje veritabanı yok.</span> yazısı görünür: bunl
 ## 9. Hazırlık testi {#9-provisioning-test}
 
 Yalnızca <span class="ci-ui">Bir hazırlık testine izin ver</span> seçeneğini işaretleyip <span class="ci-ui">Test, sunucuda geçici bir
-veritabanı oluşturur ve yeniden kaldırır. Devam edilsin mi?</span> iletisini onayladığınızda çalışır. Adı `ci_probe_` ve ardından on rastgele karakterden oluşan bir veritabanı oluşturur,
+veritabanı oluşturur ve yeniden kaldırır. Devam edilsin mi?</span> mesajını onayladığınızda çalışır. Adı `ci_probe_` ve ardından on rastgele karakterden oluşan bir veritabanı oluşturur,
 pgvector'ü etkinleştirir, bir tablo oluşturur, çalışma zamanı rolüne erişim izni verir, bu rolle bir satır yazıp okur ve veritabanını yeniden siler.
 
-| Durum | İleti | Çözüm |
+| Durum | Mesaj | Çözüm |
 |---|---|---|
 | Bilinmiyor | <span class="ci-msg">Çalıştırılmadı. Geçici bir veritabanı oluşturup kaldırmak için hazırlık testine izin verin.</span> | İstenmemiştir (ilk çalıştırma kurulumunda, kaydederken ve otomatik denetimde her zaman bu durumdadır). |
 | Bilinmiyor | <span class="ci-msg">Çalıştırılmadı (bu rol veritabanı oluşturamıyor).</span> | CREATEDB eksiktir veya sunucuya erişilememiştir. Önce bu sorunları giderin. |
 | Doğrulandı | <span class="ci-msg">Geçici bir veritabanı oluşturuldu, pgvector etkinleştirildi, bir tablo oluşturulup kullanıldı ve veritabanı yeniden kaldırıldı.</span> (çalışma zamanı rolüyle: <span class="ci-msg">… çalışma zamanı rolü tarafından bir tablo oluşturulup kullanıldı, …</span>) | Yeni bir projenin ihtiyaç duyduğu her şey çalışıyordur. |
-| Başarısız | <span class="ci-msg">Hazırlık başarısız oldu: …</span> | Sunucunun iletisi sorunu belirtir; örneğin `permission denied to create extension "vector"` (pgvector, `template1` içinde değildir), çalışma zamanı rolü için eksik bir izin, kota veya diskin dolu olması. |
+| Başarısız | <span class="ci-msg">Hazırlık başarısız oldu: …</span> | Sunucunun mesajı sorunu belirtir; örneğin `permission denied to create extension "vector"` (pgvector, `template1` içinde değildir), çalışma zamanı rolü için eksik bir izin, kota veya diskin dolu olması. |
 
 Silme işlemi başarısız olursa (örneğin bağlantı koptuğu için) `ci_probe_…` adlı bir veritabanı kalabilir; bundan yalnızca ContextIndex'in sunucu günlüğünde
 söz edilir (`Could not remove the temporary database …`). Elle silin: `DROP DATABASE "ci_probe_…";`.
@@ -258,7 +258,7 @@ PostgreSQL, `max_connections` kadar bağlantı kabul eder (varsayılan olarak 10
 havuzlarını tutar: varsayılan ayarlarla proje veritabanları için en fazla 84 bağlantı, ayrıca yönetim veritabanı için bağlantılar (Npgsql'nin varsayılan değeri en fazla 100).
 Sunucu dolduğunda yeni bağlantılar `sorry, too many clients already` (SQLSTATE `53300`) hatasıyla başarısız olur; kendi
 `CONNECTION LIMIT` sınırı olan bir rol de bu sınıra ulaştığında aynı hatayı alır. Bağlantı denetimleri bu durumda hem hazırlama aşamasında hem de çalışma zamanındaki
-oturum açma denetiminde şu iletileri gösterir: <span class="ci-msg">Sunucu … erişilebilir.</span> ve <span class="ci-msg">… sunucusu başka bağlantı kabul etmiyor: sunucunun
+oturum açma denetiminde şu mesajları gösterir: <span class="ci-msg">Sunucu … erişilebilir.</span> ve <span class="ci-msg">… sunucusu başka bağlantı kabul etmiyor: sunucunun
 (max_connections) veya bu rolün (CONNECTION LIMIT) bağlantı sınırına ulaşıldı. Boşta kalan bağlantıları kapatın veya sınırı artırın,
 ardından yeniden test edin.</span> Oturum açma denetimi başarısız olur; bu nedenle bağlantılar yeniden boşalana kadar bağlantı *Hazır* durumuna geçmez. Bağlantıları kimlerin tuttuğunu bulun:
 
@@ -276,7 +276,7 @@ veritabanının bağlantı dizesinde daha küçük bir `Maximum Pool Size` değe
 
 Kaydedilen bağlantı, başlangıçtan 30 saniye sonra ve ardından her 60 dakikada bir denetlenir (`ContextIndex:Storage:ConnectorCheckIntervalMinutes`;
 `0` değeri denetimi kapatır, en düşük değer 5'tir). Sayfada <span class="ci-ui">Son denetim … (…): ….</span> gösterilir. Bir denetim başarısız olduğunda yöneticiler,
-alıcının dilinde, başarısızlık iletilerini içeren <span class="ci-ui">PostgreSQL bağlantı denetimi başarısız (…)</span> bildirimini
+alıcının dilinde, başarısızlık mesajlarını içeren <span class="ci-ui">PostgreSQL bağlantı denetimi başarısız (…)</span> bildirimini
 alır (önceki sürümler yalnızca testin *tüm gereksinimleri doğrulamadığını* belirtiyordu); bildirim ayrıca
 *Bu düzeltilene kadar yeni PostgreSQL proje veritabanları oluşturulamaz (Yönetim → Veritabanı bağlantıları).* ifadesini içerir. Projeler
 sunucuyu kullanıyorsa ve oturum açma başarısız olduysa bildirim kritik düzeydedir. Daha sonraki bir denetim başarılı olduğunda kendiliğinden çözümlenir.
@@ -286,7 +286,7 @@ sunucuyu kullanıyorsa ve oturum açma başarısız olduysa bildirim kritik düz
 Yönetim → Veritabanı altında **yönetim** veritabanını test etmek, arayüz dilinde tek bir sonuç veren, farklı ve daha kısa
 bir testtir:
 
-| İleti | Anlamı ve çözümü |
+| Mesaj | Anlamı ve çözümü |
 |---|---|
 | <span class="ci-msg">PostgreSQL …, pgvector … ile.</span> | Hazır. |
 | <span class="ci-msg">PostgreSQL …; pgvector … mevcut ve veritabanı hazırlanırken etkinleştirilecek.</span> | Hazır: rol pgvector uzantısını etkinleştirebilir. |
@@ -295,7 +295,7 @@ bir testtir:
 | <span class="ci-msg">PostgreSQL … erişilebilir, ancak pgvector uzantısı sunucuda yüklü değil.</span> | [pgvector uzantısını yükleyin](./pgvector-not-available#install-pgvector). |
 | <span class="ci-msg">PostgreSQL … üzerinde pgvector … mevcut, ancak bu rol onu etkinleştiremez. Bir veritabanı yöneticisinden şunu çalıştırmasını isteyin: CREATE EXTENSION vector;</span> | Süper kullanıcı olarak, ilgili veritabanında (veya veritabanı oluşturulmadan önce `template1` veritabanında): `CREATE EXTENSION vector;` |
 | <span class="ci-msg">'…' veritabanı oluşturamaz. Her proje kendi PostgreSQL veritabanını alabildiğinden bu rolün CREATEDB yetkisi olmalıdır. Şununla verin: ALTER ROLE "…" CREATEDB;</span> | CREATEDB yetkisini verin; bu yetki olmadan kaydetme reddedilir. |
-| Yukarıdaki denetimlerin bağlantı iletileri, örneğin <span class="ci-msg">'…' için kimlik doğrulama başarısız oldu: kullanıcı adını ve parolayı (ve bu istemci adresi için pg_hba.conf dosyasını) kontrol edin.</span>, <span class="ci-msg">… sunucusu başka bağlantı kabul etmiyor: …</span> veya <span class="ci-msg">Bağlantı reddedildi (…): bu bağlantı noktasında dinleyen bir PostgreSQL sunucusu yok.</span> | [Kimlik doğrulama](#2-authentication) ve [Sunucu bağlantısı](#1-server-connectivity) bölümlerindeki nedenlerle aynıdır. Önceki sürümler burada veritabanı sürücüsünün ham İngilizce hatasını gösteriyordu. |
+| Yukarıdaki denetimlerin bağlantı mesajları, örneğin <span class="ci-msg">'…' için kimlik doğrulama başarısız oldu: kullanıcı adını ve parolayı (ve bu istemci adresi için pg_hba.conf dosyasını) kontrol edin.</span>, <span class="ci-msg">… sunucusu başka bağlantı kabul etmiyor: …</span> veya <span class="ci-msg">Bağlantı reddedildi (…): bu bağlantı noktasında dinleyen bir PostgreSQL sunucusu yok.</span> | [Kimlik doğrulama](#2-authentication) ve [Sunucu bağlantısı](#1-server-connectivity) bölümlerindeki nedenlerle aynıdır. Önceki sürümler burada veritabanı sürücüsünün ham İngilizce hatasını gösteriyordu. |
 | <span class="ci-msg">Bağlantı dizesi geçersiz: …</span> | Hatalı biçimlendirilmiş bir bağlantı dizesi. | Düzeltin (`Host=…;Port=5432;Database=…;Username=…;Password=…`). |
 
 ## Sunucuda doğrulayın {#verify-on-the-server}

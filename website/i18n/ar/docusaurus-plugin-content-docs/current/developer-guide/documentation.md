@@ -31,7 +31,7 @@ npm run typecheck                 # TypeScript check of the configuration and co
 
 يعرض خادم التطوير لغة واحدة في كل مرة؛ أما الموقع المبني فيحتوي على جميع اللغات (الألمانية في `/de/`، والعربية في `/ar/` …). شغّل `npm run build -- --locale en` قبل كل تثبيت تغييرات، وشغّل البناء الكامل باستخدام `npm run build` قبل تقديم طلب سحب.
 
-### إعدادات {#configuration}
+### إعدادات التكوين {#configuration}
 
 في أعلى `website/docusaurus.config.ts`:
 
@@ -101,7 +101,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## مولّد لقطات الشاشة {#the-screenshot-generator}
 
-تأتي جميع لقطات الشاشة من **التطبيق الفعلي**: يستضيف `tools/showcase` (وهو ليس جزءًا من الحل البرمجي) تطبيق الويب الفعلي الناتج من بناء هذا المستودع، على منفذ متاح في واجهة الاسترجاع المحلية وبمجلدات بيانات جديدة، ويتحكم فيه باستخدام Playwright (Chromium)، ويركّب الصور. وله سيناريوهان.
+تأتي جميع لقطات الشاشة من **التطبيق الفعلي**: يستضيف `tools/showcase` (وهو ليس جزءًا من الحل البرمجي) تطبيق الويب الفعلي الناتج من بناء هذا المستودع، على منفذ متاح في واجهة الاسترجاع المحلية وبأدلة بيانات جديدة، ويتحكم فيه باستخدام Playwright (Chromium)، ويركّب الصور. وله سيناريوهان.
 
 ### لقطات شاشة التوثيق (`--scenario docs`) {#documentation-screenshots}
 
@@ -111,7 +111,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 
 | الخيار | التأثير |
 |---|---|
-| `--work <dir>` | مجلد العمل: مجلدات البيانات، ونسخ مستودعات المشاريع النموذجية، واللقطات الخام (`docs-captures`). القيمة الافتراضية `artifacts/docs-screenshots` (يتجاهلها Git). |
+| `--work <dir>` | مجلد العمل: أدلة البيانات، ونسخ مستودعات المشاريع النموذجية، واللقطات الخام (`docs-captures`). القيمة الافتراضية `artifacts/docs-screenshots` (يتجاهلها Git). |
 | `--cache <dir>` | ذاكرة التخزين المؤقت للنماذج (نموذج التضمين ونماذج المحادثة، وتُحتفظ بها بين التشغيلات). القيمة الافتراضية `<work>/cache`. |
 | `--site <dir>` | موقع التوثيق. القيمة الافتراضية `website`: تُكتب الصور في `static/img/docs`، والأحجام والعلامات في `src/data/screenshots.json`. |
 | `--docs-steps a,b` | تشغيل بعض الخطوات فقط، بهذا الترتيب: `setup`، `models`، `admin` (بقية دليل المستخدم والإدارة، على نسخة من بيانات `models`)، `workspace` (جزء مساحة العمل من دليل المستخدم، على بيانات `models`)، `troubleshooting`. تحتاج `admin` و`workspace` إلى مجلد عمل سبق تشغيل `models` فيه. دون هذا الخيار تُشغَّل كل الخطوات. تُحتفظ بلقطات الخطوات الأخرى ومدخلاتها في JSON. |
@@ -123,7 +123,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 
 ما هو فعلي:
 
-- البيانات هي **مشاريع عامة فعلية** (eShop وOpenIddict وMudBlazor وSpring PetClinic وFastAPI وGin)، تُستنسخ بسجل محدود عند تثبيتات تغييرات محددة (`Docs/RealRepositories.cs`) وتُفهرَس بنموذج التضمين الفعلي؛ ونماذج المحادثة نماذج محلية فعلية؛ وحالات الإخفاق فعلية (مثل دور PostgreSQL دون صلاحية CREATEDB). راجع [المشاريع النموذجية](../about/example-projects.md).
+- البيانات هي **مشاريع عامة فعلية** (eShop وOpenIddict وMudBlazor وSpring PetClinic وFastAPI وGin)، تُستنسخ بسجل محدود عند تثبيتات تغييرات محددة (`Docs/RealRepositories.cs`) وتُفهرَس بنموذج التضمين الفعلي؛ ونماذج المحادثة نماذج محلية فعلية؛ وحالات الإخفاق فعلية (مثل دور PostgreSQL دون صلاحية CREATEDB). راجع [مشاريع نموذجية](../about/example-projects.md).
 - تستخدم إخفاقات PostgreSQL **أدوارًا مؤقتة** (`Docs/PostgresFixtures.cs`): لا يُلغى تثبيت أي شيء، ولا تُمسّ أبدًا الأدوار التي تحمل الاسم نفسه ولم تُنشئها الأداة، ويُحذف كل ما تُنشئه بعد الانتهاء، ولا يُوقَف الخادم أو تُعاد تهيئته أبدًا.
 - تُؤخذ كل لقطة شاشة بالإنجليزية والعربية، وبالسمة الفاتحة والداكنة، في نافذة بأبعاد 1200 × 900 ومعامل مقياس جهاز 2.
 - **تُرفض** أي لقطة شاشة قد تعرض اسم مستخدم Windows أو مسار ملف المستخدم التعريفي أو مجلد العمل
@@ -168,7 +168,7 @@ dotnet run --project tools/showcase -c Release
 |---|---|
 | `--work <dir>` | القيمة الافتراضية `artifacts/showcase` |
 | `--out <dir>` | مجلد إخراج صور PNG. القيمة الافتراضية `docs/images/showcase` |
-| `--reuse-data` | البدء باستخدام مجلد البيانات الموجود في مجلد العمل |
+| `--reuse-data` | البدء باستخدام دليل البيانات الموجود في مجلد العمل |
 | `--steps a,b` | التقاط بعض الخطوات فقط (`dashboard`، `search`، `graph`، `developers`، `models`، `chat`، `arabic`) |
 | `--compose-only`, `--only hero,bento` | تصيير التركيبات فقط، أو بعضها فقط |
 | `--hash-embeddings`, `--cache <dir>` | كما في سيناريو التوثيق |

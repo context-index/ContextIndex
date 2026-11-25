@@ -53,7 +53,7 @@ de la recherche).
 
 ### Classement des résultats {#ranking}
 
-Chaque mode classe des **passages** (fragments), et non des fichiers entiers, selon les mêmes étapes pour la page de recherche, la recherche globale, HTTP API, MCP et
+Chaque mode classe des **passages** (fragments), et non des fichiers entiers, selon les mêmes étapes pour la page de recherche, la recherche globale, l'API HTTP, MCP et
 les preuves du chat IA :
 
 1. **Recherche par mots-clés** : elle trouve les passages contenant des mots de la requête et les classe selon BM25 : les mots rares pèsent davantage que les mots courants,
@@ -82,7 +82,7 @@ de ces méthodes, la recherche est considérée comme ayant un **faible niveau d
 
 Une recherche de symbole trouve souvent ses fichiers de test avec autant de pertinence que le fichier qui le définit : `OrderServiceTests.cs` mentionne
 `OrderService` aussi souvent que `OrderService.cs`. Pour que la définition arrive en premier, chaque recherche (la page de recherche, la recherche
-globale, HTTP API, MCP et les preuves du chat IA) applique une légère **pondération défavorable aux fichiers de test** :
+globale, l'API HTTP, MCP et les preuves du chat IA) applique une légère **pondération défavorable aux fichiers de test** :
 
 - Elle s'applique lorsque la requête nomme un symbole (un terme de type identifiant tel que `OrderService` ou `order_service`) et qu'un fichier source parmi
   les premiers résultats le définit : son nom de fichier correspond (`OrderService.cs`, `order_service.go`), ou il contient une entité indexée portant
@@ -267,7 +267,7 @@ et affiche les résultats dès qu'ils sont prêts. Les grands projets sont plus 
 - **Uniquement l'état commité d'une branche.** Branche `main` et *Exclure les modifications non commitées*.
 - **Le schéma.** Le type *Schéma*, puis *Vue de la table* sur une table associée.
 
-## Pages associées {#related}
+## Pages connexes {#related}
 
 - [Explorateur de connaissances](./knowledge-explorer) : les entités et leurs relations
 - [Chat IA](./ai-chat) : des réponses rédigées à partir des résultats de recherche, avec des citations

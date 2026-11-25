@@ -26,7 +26,7 @@ zuerst selbst sichern. Ein Downgrade wird nie versucht: Eine ältere Version leh
    Der Zustand ist einer von `up to date`, `upgrade required`, `new (not initialized)` oder `NEWER than this version` (dann lautet der Exitcode
    2: Die Datenbank gehört zu einer neueren Version). Wenn die Verwaltungsdatenbank auf dem aktuellen Stand ist, listet der Befehl auch die
    Projektdatenbanken mit einer alten Wissensschema-Version auf.
-3. **Erstelle ein Backup**: `contextindex backup` für SQLite; `pg_dump` für PostgreSQL. Siehe [Backup und Wiederherstellung](./backup-and-restore).
+3. **Erstelle ein Backup**: `contextindex backup` für SQLite; `pg_dump` für PostgreSQL. Siehe [Sicherung und Wiederherstellung](./backup-and-restore).
 
 ## Die Migrationsrichtlinie {#the-migration-policy}
 
@@ -143,7 +143,7 @@ ContextIndex kann PostgreSQL nicht sichern. Deshalb aktualisiert der Webhost ein
 und sagt dir, was zu tun ist, während die bisherige Version mit der unveränderten Datenbank weiter funktioniert.
 
 1. **Stoppe alle ContextIndex-Prozesse**, die die Datenbank verwenden.
-2. **Sichere** die Verwaltungsdatenbank und jede Projektdatenbank. Ihre Namen sind unter Administration → Datenbankverbindungen
+2. **Sichere** die Verwaltungsdatenbank und jede Projektdatenbank. Die Namen der Projektdatenbanken sind unter Administration → Datenbankverbindungen
    → Projektdatenbanken aufgeführt, oder:
 
    ```bash
@@ -299,6 +299,6 @@ Rechner nichts. Das Container-Image wechselte von Ubuntu 24.04 auf Ubuntu 26.04 
 
 ## Verwandte Seiten {#related-pages}
 
-- [Backup und Wiederherstellung](./backup-and-restore)
+- [Sicherung und Wiederherstellung](./backup-and-restore)
 - [contextindex migrate](../cli/migrate) und [contextindex backup](../cli/backup)
 - [Updates](../administration/updates): die Update-Prüfung in der Oberfläche

@@ -19,7 +19,7 @@ allein entspricht `models list`.
 
 :::note[Nur Embedding-Modelle]
 
-Die Chatmodelle des KI-Chats (GGUF-Dateien für llama.cpp) werden nicht über die CLI verwaltet: Lade sie in der Web-App unter
+Die Chat-Modelle des KI-Chats (GGUF-Dateien für llama.cpp) werden nicht über die CLI verwaltet: Lade sie in der Web-App unter
 [Lokale KI-Modelle](../user-guide/local-ai-models) herunter und weise sie dort zu.
 
 :::
@@ -60,7 +60,7 @@ Lädt die Dateien des Modells herunter, prüft jede Datei anhand der im Katalog 
 Modelle mit Lizenzbedingungen (derzeit **EmbeddingGemma**, Gemma Terms of Use) erfordern `--accept-license`. Ohne diese Option:
 
 <span class="ci-msg">error: 'embeddinggemma-300m' is licensed under the Gemma Terms of Use (https://ai.google.dev/gemma/terms). Read the
-terms and repeat with --accept-license to accept them.</span> (Exit-Code `2`)
+terms and repeat with --accept-license to accept them.</span> (Exitcode `2`)
 
 Mit `--accept-license` wird die Annahme vor Beginn des Downloads im Audit-Protokoll festgehalten (`model.license-accepted`, Akteur `cli`, mit der Lizenz und ihrer
 URL).
@@ -76,7 +76,7 @@ Kopiere ohne Netzwerkzugriff die Modelldateien (beim Standardmodell `model.onnx`
 
 ### Fehler {#download-errors}
 
-| Meldung | Exit-Code | Ursache und Lösung |
+| Meldung | Exitcode | Ursache und Lösung |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | Keine Katalog-ID. `contextindex models list` zeigt die verfügbaren IDs an. |
 | <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | Der Download (oder der Mirror) hat andere Bytes geliefert. Es wurde nichts installiert; versuche es erneut und prüfe den Mirror. |
@@ -87,7 +87,7 @@ Kopiere ohne Netzwerkzugriff die Modelldateien (beim Standardmodell `model.onnx`
 
 Prüft, ob jede Datei eines installierten Modells vorhanden ist und die erwartete SHA-256 aufweist.
 
-| Ausgabe | Exit-Code |
+| Ausgabe | Exitcode |
 |---|---|
 | <span class="ci-msg">All model files are present and verified.</span> | `0` |
 | <span class="ci-msg">&lt;file&gt; is missing in &lt;data&gt;/models/&lt;model&gt;.</span> | `1` |
@@ -98,7 +98,7 @@ Prüft, ob jede Datei eines installierten Modells vorhanden ist und die erwartet
 
 Löscht den Ordner des Modells in `<data>/models`.
 
-| Ausgabe | Exit-Code |
+| Ausgabe | Exitcode |
 |---|---|
 | <span class="ci-msg">Model '&lt;model&gt;' deleted. Its vectors are removed by maintenance once no profile uses it.</span> | `0` |
 | <span class="ci-msg">Model '&lt;model&gt;' is not installed.</span> | `1` |
@@ -126,5 +126,5 @@ docker compose exec contextindex contextindex models download
 ## Verwandte Seiten {#related-pages}
 
 - [Modelle und Embeddings](../user-guide/models-and-embeddings.mdx): Modellauswahl, Profile und erneutes Erzeugen von Embeddings.
-- [Lokale KI-Modelle](../user-guide/local-ai-models): die Chatmodelle.
+- [Lokale KI-Modelle](../user-guide/local-ai-models): die Chat-Modelle.
 - [contextindex search](./search.md) und [contextindex index](./index-command.md).

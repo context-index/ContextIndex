@@ -70,7 +70,7 @@ Mais abaixo: <span class="ci-ui">Bases de dados de projetos</span> e <span class
 | 11 | <span class="ci-ui">Autorizar um teste de aprovisionamento</span> | desligado | <span class="ci-ui">O teste cria uma base de dados temporária (ci_probe_…), ativa o pgvector, cria e utiliza uma tabela e volta a remover a base de dados. Sem isto, o servidor nunca é modificado.</span> Primeiro pede confirmação: <span class="ci-ui">O teste cria uma base de dados temporária no servidor e volta a removê-la. Continuar?</span> |
 | 12 | Os botões | | <span class="ci-ui">Testar ligação</span> (os valores do formulário, sem os guardar), <span class="ci-ui">Guardar alterações</span> e, depois de guardada, <span class="ci-ui">Testar novamente a ligação guardada</span> e <span class="ci-ui">Remover ligação</span>. |
 
-Os modos TLS são explicados em [Configuração da primeira execução](../getting-started/first-run-setup#tls-modes).
+Os modos TLS são explicados em [Configuração inicial](../getting-started/first-run-setup#tls-modes).
 
 **Ao guardar, é feito primeiro um teste.** Uma nova ligação só é guardada quando o respetivo utilizador de aprovisionamento consegue criar bases de dados; caso contrário,
 <span class="ci-msg">A ligação PostgreSQL não foi guardada. '…' não pode criar bases de dados. Cada projeto pode ter a sua própria base de dados PostgreSQL, por isso esta função precisa de CREATEDB. Conceda-o com: ALTER ROLE … CREATEDB;</span> e as verificações mostram como corrigir. Depois de guardada:
@@ -172,7 +172,7 @@ Quando é utilizado PostgreSQL, cada servidor tem um bloco <span class="ci-ui">S
 | Parte | Conteúdo |
 |---|---|
 | <span class="ci-ui">Processos do ContextIndex</span> | <span class="ci-ui">Anfitriões web, comandos de CLI e servidores MCP stdio ligados ao mesmo tempo. Cada processo tem os seus próprios pools; o seu trabalho em segundo plano partilha-os.</span> Introduza quantos são executados ao mesmo tempo (1–1000); o cálculo das necessidades de ligações abaixo utiliza esse número. |
-| Mosaicos | <span class="ci-ui">Ligações máximas</span> (`max_connections`), <span class="ci-ui">Ligações reservadas</span>, <span class="ci-ui">Ligações disponíveis</span>, <span class="ci-ui">Em uso no servidor</span> (<span class="ci-ui">… delas do ContextIndex</span>) e <span class="ci-ui">Pior caso por processo</span>. |
+| Cartões | <span class="ci-ui">Ligações máximas</span> (`max_connections`), <span class="ci-ui">Ligações reservadas</span>, <span class="ci-ui">Ligações disponíveis</span>, <span class="ci-ui">Em uso no servidor</span> (<span class="ci-ui">… delas do ContextIndex</span>) e <span class="ci-ui">Pior caso por processo</span>. |
 | <span class="ci-ui">Pools de ligações</span> | Por pool (<span class="ci-ui">Base de dados de gestão</span>, <span class="ci-ui">Tabelas de conhecimento partilhadas</span>, <span class="ci-ui">Bases de dados de projetos</span>, <span class="ci-ui">Proprietário do esquema (apenas DDL)</span>): pools, tamanho, tempos limite, tempo de vida em inatividade, multiplexagem, nome da aplicação, em uso / inativas e o pior caso. |
 | <span class="ci-ui">Sessões do servidor</span> | <span class="ci-ui">Sessões das bases de dados do ContextIndex por aplicação e estado, de todos os processos (pg_stat_activity).</span> Sem a permissão: <span class="ci-ui">Esta função não vê o estado das sessões de outras funções. Conceda-lhe pg_read_all_stats para vê-lo.</span> |
 
@@ -205,7 +205,7 @@ Com as predefinições, um processo utiliza no máximo 14 bases de dados de proj
 ## Casos de utilização {#use-cases}
 
 - **Projetos grandes em PostgreSQL, os restantes em SQLite.** Guarde a ligação, mantenha SQLite como predefinição e mova os projetos grandes
-  com *Mudar base de dados*. O ContextIndex sugere-o: a notificação *Projeto SQLite grande* aparece a partir de 50,000 fragmentos ou 1 GB
+  com *Mudar base de dados*. O ContextIndex sugere-o: a notificação *Projeto SQLite grande* aparece a partir de 50 000 fragmentos ou 1 GB
   (`ContextIndex:Storage:LargeSqliteProjectChunks`, `LargeSqliteProjectSizeMb`).
 - **Privilégios mínimos.** Crie uma função de aprovisionamento com `CREATEDB` (sem ser superutilizador) e uma função de execução separada sem esse privilégio.
 - **Um PostgreSQL gerido na nuvem.** Modo TLS Exigir com validação de certificados, o certificado de raiz do fornecedor em
@@ -214,5 +214,5 @@ Com as predefinições, um processo utiliza no máximo 14 bases de dados de proj
 ## Páginas relacionadas {#related-pages}
 
 - [Base de dados](./database): a base de dados de gestão.
-- [Configuração da primeira execução](../getting-started/first-run-setup#what-test-connection-checks): todas as verificações e respetivas soluções.
+- [Configuração inicial](../getting-started/first-run-setup#what-test-connection-checks): todas as verificações e respetivas soluções.
 - [Problemas de ligação ao PostgreSQL](../troubleshooting/postgresql-connection).

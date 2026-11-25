@@ -1,6 +1,6 @@
 ---
 title: "PostgreSQL com pgvector"
-description: "Use um servidor PostgreSQL para a base de dados de gestão e as bases de dados de projetos: requisitos do servidor, a função de aprovisionamento com CREATEDB, a função de execução opcional, pgvector em template1, TLS, o limite de ligações e como ligar o ContextIndex."
+description: "Use um servidor PostgreSQL para a base de dados de gestão e as bases de dados de projetos: requisitos do servidor, a função de aprovisionamento com CREATEDB, a função de execução opcional, pgvector em template1, TLS, o orçamento de ligações e como ligar o ContextIndex."
 ---
 
 O ContextIndex pode manter os seus dados num servidor PostgreSQL em vez de ficheiros SQLite. Esta é a configuração recomendada para servidores de equipa, para muitos
@@ -29,7 +29,7 @@ também guarda o servidor indicado em Ligações de base de dados, para que os n
 | Ligações suficientes (`max_connections`) | Cada processo do ContextIndex mantém pools de ligações | A secção *Ligações* de Ligações de base de dados |
 
 A instalação de pgvector em Windows, Debian/Ubuntu, Red Hat, macOS, Docker e serviços de nuvem geridos é descrita passo a passo em
-[pgvector não está disponível](../troubleshooting/pgvector-not-available#install-pgvector).
+[O pgvector não está disponível](../troubleshooting/pgvector-not-available#install-pgvector).
 
 ## 1. Instalar o PostgreSQL e pgvector {#1-install-postgresql-and-pgvector}
 
@@ -96,8 +96,8 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 
 Para um certificado de servidor emitido pela sua própria autoridade de certificação, coloque o certificado de raiz (`.crt`, `.pem` ou `.cer`) na
 pasta `certificates` do [diretório de dados](../administration/data-directory) e selecione-o como <span class="ci-ui">Certificado de raiz</span>.
-Caso contrário, é utilizado o repositório de confiança do sistema operativo. A configuração inicial disponibiliza os três modos com validação completa
-através do repositório de confiança do sistema operativo; pode escolher um certificado de raiz mais tarde em Ligações de base de dados.
+Caso contrário, é utilizado o arquivo de certificados fidedignos do sistema operativo. A configuração inicial disponibiliza os três modos com validação completa
+através do arquivo de certificados fidedignos do sistema operativo; pode escolher um certificado de raiz mais tarde em Ligações de base de dados.
 
 ## 5. Ligar o ContextIndex {#5-connect-contextindex}
 
@@ -118,7 +118,7 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 
 A cadeia de ligação utiliza o formato Npgsql. Se a base de dados não existir, é criada pelas migrações no primeiro arranque.
 A configuração passa então a prevalecer sobre a página de configuração inicial e sobre Administração → Base de dados. Mantenha a palavra-passe em variáveis de ambiente ou num
-repositório de segredos, não num ficheiro no repositório. A CLI lê as mesmas variáveis de ambiente.
+cofre de segredos, não num ficheiro no repositório. A CLI lê as mesmas variáveis de ambiente.
 
 ### Bases de dados de projetos: Ligações de base de dados {#project-databases-database-connections}
 
@@ -134,20 +134,20 @@ Em **Administração → Ligações de base de dados**, a única ligação Postg
 | <span class="ci-ui">Palavra-passe de execução</span> | – | Ativado quando é introduzido um utilizador de execução |
 | <span class="ci-ui">Modo SSL/TLS</span> | Exigir | <span class="ci-ui">Exija TLS para servidores acedidos através de uma rede.</span> |
 | <span class="ci-ui">Validação de certificados</span> | Autoridade de certificação e nome do anfitrião | Apenas com Exigir |
-| <span class="ci-ui">Certificado de raiz</span> | Repositório de confiança do sistema operativo | Ficheiros da pasta `certificates` |
+| <span class="ci-ui">Certificado de raiz</span> | Arquivo de certificados fidedignos do sistema operativo | Ficheiros da pasta `certificates` |
 | <span class="ci-ui">Tempo limite da ligação</span> | 15 s | 1 a 300 s |
 | <span class="ci-ui">Base de dados de manutenção</span> | `postgres` | <span class="ci-ui">Utilizada para verificações ao nível do servidor e CREATE DATABASE (normalmente postgres).</span> |
 
 <span class="ci-ui">Testar ligação</span> executa onze verificações e não altera nada no servidor. <span class="ci-ui">Autorizar um teste de aprovisionamento</span>
 cria adicionalmente uma base de dados temporária `ci_probe_…`, ativa pgvector, utiliza uma tabela (como utilizador de execução)
 e volta a removê-la. <span class="ci-ui">Guardar alterações</span> testa primeiro e recusa guardar um utilizador de aprovisionamento sem CREATEDB.
-Todas as verificações e mensagens com a respetiva solução: [As verificações de ligação ao PostgreSQL falham](../troubleshooting/postgresql-connection). A própria
+Todas as verificações e mensagens com a respetiva solução: [As verificações da ligação PostgreSQL falham](../troubleshooting/postgresql-connection). A própria
 página: [Ligações de base de dados](../administration/database-connections).
 
 Depois, escolha PostgreSQL como predefinição para novos projetos na secção *Novos projetos* da mesma página, ou por projeto no assistente
 de projetos (<span class="ci-ui">Base de dados de conhecimento</span>).
 
-## O limite de ligações {#the-connection-budget}
+## O orçamento de ligações {#the-connection-budget}
 
 Cada processo do ContextIndex (o anfitrião web, cada comando da CLI e cada servidor MCP local) tem os seus próprios pools de ligações:
 
@@ -170,16 +170,16 @@ secção *Ligações* (<span class="ci-ui">O servidor pode ficar sem ligações<
 - O ContextIndex **não faz cópias de segurança das bases de dados PostgreSQL**. Faça cópias de segurança com `pg_dump` (ou com as cópias de segurança ou a recuperação para um ponto no tempo
   da sua plataforma): da base de dados de gestão e de cada base de dados de projeto (`ci_…`).
 - Por predefinição, o anfitrião web **recusa** atualizar o esquema de uma base de dados PostgreSQL. Faça uma cópia de segurança e, em seguida, execute
-  `contextindex migrate --confirm-backup` com a nova versão. Consulte [Atualizar](./upgrading#postgresql-direct-installation-or-server).
+  `contextindex migrate --confirm-backup` com a nova versão. Consulte [Atualização](./upgrading#postgresql-direct-installation-or-server).
 - A **versão 2 do esquema de conhecimento** (pesquisa por palavras-chave que encontra e ordena os resultados exatamente como o SQLite) também exige esta atualização confirmada:
   `contextindex migrate --confirm-backup`. Este passo apenas adiciona duas colunas; os fragmentos existentes são preenchidos em segundo plano, e
   a pesquisa funciona durante todo o processo. Consulte [Pesquisa por palavras-chave no PostgreSQL](../administration/database#keyword-search-on-postgresql).
-- O conjunto de chaves no diretório de dados desencripta as palavras-passe guardadas: faça uma cópia de segurança do mesmo juntamente com as exportações. Consulte
+- O conjunto de chaves no diretório de dados desencripta as palavras-passe guardadas: faça uma cópia de segurança do mesmo juntamente com os dumps. Consulte
   [Cópia de segurança e restauro](./backup-and-restore#postgresql).
 
 ## Páginas relacionadas {#related-pages}
 
-- [pgvector não está disponível](../troubleshooting/pgvector-not-available)
-- [As verificações de ligação ao PostgreSQL falham](../troubleshooting/postgresql-connection)
+- [O pgvector não está disponível](../troubleshooting/pgvector-not-available)
+- [As verificações da ligação PostgreSQL falham](../troubleshooting/postgresql-connection)
 - [Docker e Docker Compose](./docker)
 - [Ligações de base de dados](../administration/database-connections) e [Base de dados](../administration/database)

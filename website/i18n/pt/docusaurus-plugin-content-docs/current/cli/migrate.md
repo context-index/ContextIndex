@@ -19,20 +19,20 @@ contextindex migrate [--confirm-backup] [--skip-backup]
 
 ## Quem altera o esquema {#who-changes-the-schema}
 
-Apenas dois processos alteram um esquema: a **aplicação Web** (de acordo com `ContextIndex:Database:Migrations:AutomaticUpgrade`) e
+Apenas dois processos alteram um esquema: a **aplicação web** (de acordo com `ContextIndex:Database:Migrations:AutomaticUpgrade`) e
 **`contextindex migrate`**.
 
 | Processo | Base de dados nova e vazia | Base de dados existente, esquema mais antigo | Base de dados de uma versão mais recente |
 |---|---|---|---|
-| Aplicação Web, `AutomaticUpgrade=Safe` (predefinição) | criada | SQLite: atualizada após uma cópia de segurança verificada. PostgreSQL: recusada com instruções | recusada |
-| Aplicação Web, `AutomaticUpgrade=Always` | criada | atualizada; PostgreSQL sem cópia de segurança feita pelo ContextIndex (assinalado nos registos) | recusada |
-| Aplicação Web, `AutomaticUpgrade=Never` | recusada | recusada | recusada |
+| Aplicação web, `AutomaticUpgrade=Safe` (predefinição) | criada | SQLite: atualizada após uma cópia de segurança verificada. PostgreSQL: recusada com instruções | recusada |
+| Aplicação web, `AutomaticUpgrade=Always` | criada | atualizada; PostgreSQL sem cópia de segurança feita pelo ContextIndex (assinalado nos registos) | recusada |
+| Aplicação web, `AutomaticUpgrade=Never` | recusada | recusada | recusada |
 | `contextindex migrate` | criada | SQLite: atualizada após uma cópia de segurança verificada (`--skip-backup` para a dispensar). PostgreSQL: exige `--confirm-backup` | recusada |
 | Outros comandos da CLI | criada | recusada: execute `contextindex migrate` | recusada |
 | `contextindex mcp` | recusada | recusada | recusada |
 
-Utilize `migrate` quando a aplicação Web não puder atualizar por si própria: PostgreSQL com a predefinição `Safe`, instalações com
-`AutomaticUpgrade=Never` e implementações centrais em que a migração é executada uma vez, como um passo próprio, antes de os novos anfitriões Web arrancarem.
+Utilize `migrate` quando a aplicação web não puder atualizar por si própria: PostgreSQL com a predefinição `Safe`, instalações com
+`AutomaticUpgrade=Never` e implementações centrais em que a migração é executada uma vez, como um passo próprio, antes de os novos anfitriões web arrancarem.
 
 ## migrate status {#migrate-status}
 
@@ -101,7 +101,7 @@ foi recusada ou não pôde ser atualizada.
 
 ## Procedimentos típicos {#typical-procedures}
 
-**SQLite, instalação direta.** A aplicação Web atualiza por si própria ao arrancar. Para o fazer antecipadamente, pare a aplicação Web e, em seguida:
+**SQLite, instalação direta.** A aplicação web atualiza por si própria ao arrancar. Para o fazer antecipadamente, pare a aplicação web e, em seguida:
 
 ```bash
 contextindex migrate status
@@ -125,7 +125,7 @@ docker compose -f compose.release.yaml -f compose.release.postgres.yaml run --rm
 ```
 
 **Implementações centrais**: execute `contextindex migrate --confirm-backup` uma vez, como um passo separado (um Job do Kubernetes, um passo de implementação
-com a nova imagem), e defina `ContextIndex__Database__Migrations__AutomaticUpgrade=Never` nos anfitriões Web, para que nenhuma instância
+com a nova imagem), e defina `ContextIndex__Database__Migrations__AutomaticUpgrade=Never` nos anfitriões web, para que nenhuma instância
 altere o esquema durante uma atualização gradual.
 
 Os procedimentos completos, o regresso a uma versão anterior e as regras para atualizações interrompidas encontram-se em [Atualização](../installation/upgrading.md).
@@ -141,5 +141,5 @@ antiga.
 
 - [Atualização](../installation/upgrading.md) e [Cópia de segurança e restauro](../installation/backup-and-restore.md).
 - [contextindex backup](./backup.md).
-- [Migrações de bases de dados](../developer-guide/database-migrations.md): adicionar uma migração (para colaboradores).
+- [Migrações da base de dados](../developer-guide/database-migrations.md): adicionar uma migração (para colaboradores).
 - [Referência da CLI](./index.md#schema-rules): as regras de esquema dos outros comandos.

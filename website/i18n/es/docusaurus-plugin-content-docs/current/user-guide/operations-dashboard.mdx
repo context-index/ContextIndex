@@ -48,14 +48,14 @@ automáticamente cada 30 segundos mientras la pestaña del navegador está visib
    [Trabajos de indexación](./indexing-jobs).
 7. <span class="ci-ui">Eventos recientes</span>: las cinco alertas actualizadas más recientemente que aún no se han resuelto (gravedad, título y momento;
    las alertas cuyo acuse de recibo se ha confirmado permanecen aquí hasta que se resuelven), seguidas de las últimas seis ejecuciones
-   finalizadas: <span class="ci-ui">… · …</span> (estado y proyecto) con <span class="ci-ui">… archivos modificados · … fragmentos con embeddings generados ·
-   …</span> (la duración). Cada ejecución abre sus detalles. <span class="ci-ui">Aún no hay ejecuciones finalizadas.</span> en una instalación nueva.
+   finalizadas: <span class="ci-ui">… · …</span> (estado y proyecto) con <span class="ci-ui">… archivos modificados · … fragmentos con embeddings
+   · …</span> (la duración). Cada ejecución abre sus detalles. <span class="ci-ui">Aún no hay ejecuciones finalizadas.</span> en una instalación nueva.
 8. <span class="ci-ui">Almacenamiento</span>: <span class="ci-ui">Proveedor de base de datos</span>, <span class="ci-ui">Tamaño de la base de datos y del
    índice</span>, <span class="ci-ui">Modelos</span> (el tamaño de la carpeta de modelos), <span class="ci-ui">Libre en el volumen de
-   datos</span> y <span class="ci-ui">Tamaño del contenido</span> (el texto de todos los documentos indexados, con <span class="ci-ui">… de …
-   fragmentos con embeddings generados</span>).
+   datos</span> y <span class="ci-ui">Tamaño del contenido</span> (el texto de todos los documentos indexados, con <span class="ci-ui">… de
+   … fragmentos con embeddings</span>).
 
-La línea bajo el título muestra <span class="ci-ui">Versión … · modo … · en funcionamiento … · actualizado …</span>: la versión de ContextIndex, el
+La línea bajo el título muestra <span class="ci-ui">Versión … · modo … · activo desde hace … · actualizado …</span>: la versión de ContextIndex, el
 [modo de despliegue](../administration/deployment-modes) (Local o Central), cuánto tiempo lleva el proceso en funcionamiento y cuándo se
 cargaron los datos del panel. Cuando se desactiva la recopilación en la [configuración de supervisión](../administration/monitoring), aparece una nota que indica
 <span class="ci-ui">La supervisión está deshabilitada</span> — <span class="ci-ui">No se registran nuevas métricas. Habilite la recopilación en la
@@ -80,7 +80,7 @@ configuración de supervisión.</span>
 |---|---|---|---|---|
 | 1 | <span class="ci-ui">Proyectos</span> | Todos los proyectos | <span class="ci-ui">… indexados · … desactualizados · … con errores</span> | [Proyectos](./projects) |
 | 2 | <span class="ci-ui">Documentos</span> | Documentos indexados de todos los proyectos | <span class="ci-ui">… entidades · … relaciones</span> (del grafo de conocimiento) | |
-| 3 | <span class="ci-ui">Estado del índice (24 h)</span> | <span class="ci-ui">… fallidas</span> ejecuciones en las últimas 24 horas | <span class="ci-ui">… ejecuciones · … errores de archivo · … embeddings pendientes</span> | [Trabajos de indexación](./indexing-jobs) |
+| 3 | <span class="ci-ui">Estado del índice (24 h)</span> | <span class="ci-ui">… con errores</span> ejecuciones en las últimas 24 horas | <span class="ci-ui">… ejecuciones · … errores de archivo · … embeddings pendientes</span> | [Trabajos de indexación](./indexing-jobs) |
 | 4 | <span class="ci-ui">Llamadas MCP (1 h)</span> | Llamadas a herramientas MCP en la última hora | <span class="ci-ui">… en 24 h · … clientes HTTP · … sesiones stdio activas</span> | [Análisis de MCP](./mcp-analytics) |
 | 5 | <span class="ci-ui">Solicitudes a la API (1 h)</span> | Solicitudes a la API HTTP en la última hora | <span class="ci-ui">… en 24 h · tasa de errores …</span> | [Análisis de la API](./api-analytics) |
 | 6 | <span class="ci-ui">CPU · RAM</span> | CPU y memoria del equipo, en porcentaje | <span class="ci-ui">… de … de memoria en uso</span> | [Monitor del sistema](./system-monitor) |
@@ -104,9 +104,9 @@ generan. Los *Errores de archivo* corresponden a archivos que no se han podido i
 |---|---|---|---|
 | <span class="ci-ui">Base de datos</span> | <span class="ci-ui">Accesible</span> | El proveedor (SQLite o PostgreSQL) | [Base de datos](../administration/database) |
 | <span class="ci-ui">Supervisión</span> | <span class="ci-ui">Habilitado</span> o <span class="ci-ui">Deshabilitado</span> | <span class="ci-ui">Recursos: …</span> — <span class="ci-ui">dentro de los umbrales</span>, <span class="ci-ui">umbral superado</span> (advertencia) o <span class="ci-ui">aún no hay muestras</span> | [Configuración de supervisión](../administration/monitoring) |
-| <span class="ci-ui">Ejecuciones de indexación</span> | <span class="ci-ui">Correcto</span> o <span class="ci-ui">… con errores</span> (proyectos cuya última ejecución ha fallado) | <span class="ci-ui">… en curso · … en cola</span> | [Trabajos de indexación](./indexing-jobs) |
+| <span class="ci-ui">Ejecuciones de indexación</span> | <span class="ci-ui">Correcto</span> o <span class="ci-ui">… con errores</span> (proyectos cuya última ejecución ha fallado) | <span class="ci-ui">… en ejecución · … en cola</span> | [Trabajos de indexación](./indexing-jobs) |
 | <span class="ci-ui">Actualidad del índice</span> | <span class="ci-ui">Actualizado</span> o <span class="ci-ui">… desactualizados</span> | <span class="ci-ui">Último índice correcto …</span> | [Proyectos](./projects) |
-| <span class="ci-ui">Embeddings pendientes</span> | <span class="ci-ui">Vacío</span> o <span class="ci-ui">… fragmentos</span> | <span class="ci-ui">… de … fragmentos con embeddings generados</span> | [Rendimiento de los modelos](./model-performance) |
+| <span class="ci-ui">Embeddings pendientes</span> | <span class="ci-ui">Vacío</span> o <span class="ci-ui">… fragmentos</span> | <span class="ci-ui">… de … fragmentos con embeddings</span> | [Rendimiento de los modelos](./model-performance) |
 | <span class="ci-ui">Alertas abiertas</span> | <span class="ci-ui">Ninguna abierta</span> o <span class="ci-ui">… abiertas</span>: alertas aún sin resolver, con o sin acuse de recibo confirmado (en rojo cuando alguna es crítica) | <span class="ci-ui">… críticas · … advertencias</span> | |
 
 *Umbral superado* significa que la muestra actual alcanza o supera alguno de los umbrales de alerta de la configuración de supervisión (CPU,
@@ -123,7 +123,7 @@ la barra superior.
 
 ## Casos de uso {#use-cases}
 
-- **La comprobación matutina.** *Estado del índice* con <span class="ci-ui">0 fallidas</span>, *Actualidad del índice* con <span class="ci-ui">Actualizado</span>,
+- **La comprobación matutina.** *Estado del índice* con <span class="ci-ui">0 con errores</span>, *Actualidad del índice* con <span class="ci-ui">Actualizado</span>,
   *Alertas abiertas* con <span class="ci-ui">Ninguna abierta</span>: no hay nada que hacer.
 - **Un proyecto tiene errores.** Haga clic en *Proyectos* o en la fila *Ejecuciones de indexación*, abra la ejecución fallida y lea su diagnóstico (consulte
   [Problemas de indexación](../troubleshooting/indexing-problems)).

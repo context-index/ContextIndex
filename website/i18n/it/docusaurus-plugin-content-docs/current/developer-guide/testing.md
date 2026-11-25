@@ -60,7 +60,7 @@ repository è pubblico; fino ad allora la stessa verifica viene eseguita localme
 ## Test facoltativi e relative variabili {#opt-in-variables}
 
 I test che richiedono qualcosa di non disponibile sulla macchina nella configurazione predefinita vengono **saltati con una motivazione** se la relativa variabile non è impostata (ad esempio
-<span class="ci-msg">Imposta CONTEXTINDEX_TEST_POSTGRES su una stringa di connessione PostgreSQL (con pgvector) per eseguire questo test.</span>). Un
+<span class="ci-msg">Set CONTEXTINDEX_TEST_POSTGRES to a PostgreSQL (with pgvector) connection string to run this test.</span>). Un
 test saltato non è un test superato: indica nella pull request quali suite facoltative sono state eseguite.
 
 ### Test PostgreSQL {#postgresql-tests}

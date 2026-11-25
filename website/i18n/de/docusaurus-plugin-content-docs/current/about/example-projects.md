@@ -5,14 +5,14 @@ description: Die öffentlichen Projekte, die in den Screenshots dieser Dokumenta
 
 Die Screenshots dieser Dokumentation zeigen ContextIndex bei der Arbeit mit echtem Code. Dafür werden sechs öffentliche Projekte
 in ihrer veröffentlichten Form und in einer festgelegten Version indiziert. Diese dienen **nur als Beispiele**: ContextIndex ist mit
-diesen Projekten oder ihren Autoren weder verbunden noch wird es von ihnen empfohlen oder gesponsert. Ihre Namen und ihr Code gehören den jeweiligen Eigentümern.
+diesen Projekten oder ihren Autoren weder verbunden noch wird es von ihnen empfohlen oder gesponsert. Die Namen und der Code der Projekte gehören den jeweiligen Eigentümern.
 
 | Projekt | Gezeigte Version | Lizenz | Quelle | Beschreibung |
 |---|---|---|---|---|
 | eShop | Commit `ab10e4c` | MIT | [github.com/dotnet/eShop](https://github.com/dotnet/eShop) | .NET-Referenzanwendung für einen Onlineshop, basierend auf .NET Aspire mit Microservices. |
-| OpenIddict | `7.9.0` | Apache-2.0 | [github.com/openiddict/openiddict-core](https://github.com/openiddict/openiddict-core) | OpenID Connect-Server- und Client-Stack für ASP.NET Core. |
-| MudBlazor | `v9.14.0` | MIT | [github.com/MudBlazor/MudBlazor](https://github.com/MudBlazor/MudBlazor) | Material Design-Komponentenbibliothek für Blazor. |
-| Spring PetClinic | Commit `500158f` | Apache-2.0 | [github.com/spring-projects/spring-petclinic](https://github.com/spring-projects/spring-petclinic) | Spring Boot-Beispielanwendung für eine Tierklinik. |
+| OpenIddict | `7.9.0` | Apache-2.0 | [github.com/openiddict/openiddict-core](https://github.com/openiddict/openiddict-core) | OpenID-Connect-Server- und Client-Stack für ASP.NET Core. |
+| MudBlazor | `v9.14.0` | MIT | [github.com/MudBlazor/MudBlazor](https://github.com/MudBlazor/MudBlazor) | Material-Design-Komponentenbibliothek für Blazor. |
+| Spring PetClinic | Commit `500158f` | Apache-2.0 | [github.com/spring-projects/spring-petclinic](https://github.com/spring-projects/spring-petclinic) | Spring-Boot-Beispielanwendung für eine Tierklinik. |
 | FastAPI | `0.165.0` | MIT | [github.com/fastapi/fastapi](https://github.com/fastapi/fastapi) | Python-Webframework zum Erstellen von APIs mit Typhinweisen. |
 | Gin | `v1.12.0` | MIT | [github.com/gin-gonic/gin](https://github.com/gin-gonic/gin) | In Go geschriebenes HTTP-Webframework. |
 

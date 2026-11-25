@@ -3,6 +3,9 @@ title: "O que é o ContextIndex?"
 description: "Um motor de conhecimento que dá prioridade ao funcionamento offline, indexa o seu código e documentação e responde aos seus agentes de programação com evidências sustentadas nas fontes."
 ---
 
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
 O ContextIndex é um **motor de conhecimento e contexto para projetos de software**. Lê o seu código-fonte, documentação e configuração
 a partir de pastas e repositórios Git, constrói um índice pesquisável e um grafo de conhecimento a partir desses conteúdos e responde a perguntas sobre eles:
 na interface web, através de uma HTTP API, na linha de comandos e através do **Model Context Protocol (MCP)**, a interface que os agentes
@@ -21,7 +24,7 @@ transfere um modelo, procura atualizações, utiliza a pesquisa web opcional do 
 |---|---|---|
 | **Indexação** | Qualquer número de pastas e repositórios Git só de leitura por projeto: documentação (Markdown, texto, HTML e diagramas SVG, Mermaid), código (C#, SQL e Dart/Flutter com analisadores semânticos; TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP, Ruby, Swift, C/C++, shell, PowerShell e outras linguagens com um analisador estrutural) e configuração (YAML, JSON, TOML, INI, Dockerfiles, Makefiles, manifestos de compilação). Incremental: apenas os ficheiros alterados são lidos novamente. | [Projetos](../user-guide/projects), [Tarefas de indexação](../user-guide/indexing-jobs) |
 | **Pesquisar** | Pesquisa híbrida: pesquisa por palavras-chave (BM25) e pesquisa semântica sobre embeddings locais, combinadas numa única ordenação por relevância, com filtros por projeto, tipo, branch e caminho, e excertos com números de linha. | [Pesquisar](../user-guide/search) |
-| **Grafo de conhecimento** | Aplicações, serviços, classes, métodos, endpoints, tabelas, colunas, chaves, triggers, procedimentos e as respetivas relações, cada uma com um grau de certeza: *verificada*, *documentada*, *inferida* ou *desconhecida*. | [Explorador de conhecimento](../user-guide/knowledge-explorer), [Explorador de grafos](../user-guide/graph-explorer) |
+| **Grafo de conhecimento** | Aplicações, serviços, classes, métodos, endpoints, tabelas, colunas, chaves, triggers, procedimentos e as respetivas relações, cada uma com um grau de certeza: *verificada*, *documentada*, *inferida* ou *desconhecida*. | [Explorador de conhecimento](../user-guide/knowledge-explorer), [Explorador de arquitetura e grafos](../user-guide/graph-explorer) |
 | **Análise de impacto** | O que poderá ser afetado pela alteração de uma entidade, a montante e a jusante, também entre projetos, com caminhos, ciclos e um diagrama Mermaid. | [Análise de impacto](../user-guide/impact-analysis) |
 | **Chat de IA** (opcional, desativado por predefinição) | Respostas de um modelo de linguagem local (llama.cpp, na CPU ou numa GPU através de Vulkan), fundamentadas nas evidências indexadas, com citações validadas. | [Chat de IA](../user-guide/ai-chat), [Modelos de IA locais](../user-guide/local-ai-models) |
 | **Servidor MCP** | 16 ferramentas só de leitura para agentes de programação: pesquisa, documentos, tabelas, entidades, relações, dependências, impacto, arquitetura, estrutura do projeto e estado da indexação. Localmente através de stdio, remotamente através de HTTP com uma chave de API ou OAuth. | [MCP](../mcp/), [Ligar um cliente](../mcp/connect-a-client) |
@@ -33,33 +36,26 @@ com um tema claro e um tema escuro.
 
 ## O que não faz {#what-it-does-not-do}
 
-- **Nunca altera as suas fontes.** As pastas e os repositórios são apenas lidos. O ContextIndex escreve apenas nas suas próprias bases de dados e no seu
+- **Nunca altera as suas origens.** As pastas e os repositórios são apenas lidos. O ContextIndex escreve apenas nas suas próprias bases de dados e no seu
   [diretório de dados](../administration/data-directory).
 - **Não faz suposições sem o indicar.** Uma relação encontrada por um analisador ou compilador é *verificada*; uma relação declarada na documentação é
   *documentada*; uma suposição baseada em nomes é *inferida* e só é apresentada quando a solicita. As referências que não podem ser resolvidas são
   assinaladas como não resolvidas.
 - **Não indexa segredos.** Os ficheiros `.env`, as chaves privadas, os certificados, os ficheiros de credenciais e outros ficheiros semelhantes nunca são indexados,
   independentemente das definições da pasta.
-- **Não precisa da nuvem.** Os modelos de embedding e os modelos de conversa são executados localmente. Cada ligação de saída é iniciada por si ou pode
+- **Não precisa da nuvem.** Os modelos de embedding e os modelos de chat são executados localmente. Cada ligação de saída é iniciada por si ou pode
   ser desativada: transferências de modelos, procura de atualizações (desativada até um administrador a ativar), pesquisa web do Chat de IA e
   estatísticas de utilização anónimas (uma opção da configuração inicial, posteriormente em **Administração → Estatísticas de utilização**).
 
 ## Como as partes se articulam {#how-the-parts-fit-together}
 
-```text
- Folders and Git repositories (read-only)
-            |  indexing: scan, analyze, chunk, embed
-            v
- +-------------------------------------------------------------+
- | ContextIndex                                                |
- |  management database: users, settings, projects, runs       |
- |  one knowledge database per project: documents, chunks,     |
- |  vectors, entities, relationships (SQLite or PostgreSQL)    |
- +-------------------------------------------------------------+
-      |              |                |                 |
-  web interface   HTTP API     MCP (stdio, HTTP)       CLI
-   (browser)      (/api)       (coding agents)    (contextindex)
-```
+<ThemedImage
+  alt="Como funciona o ContextIndex: o seu código, a documentação e os esquemas de bases de dados são analisados, convertidos em embeddings e indexados num grafo de conhecimento no seu computador; o utilizador e os agentes de programação com IA (através do MCP e da HTTP API) obtêm respostas com as fontes citadas ao ficheiro e à linha."
+  sources={{
+    light: useBaseUrl('/img/diagrams/how-it-works-light.svg'),
+    dark: useBaseUrl('/img/diagrams/how-it-works-dark.svg'),
+  }}
+/>
 
 O ContextIndex é constituído por dois programas:
 
@@ -75,9 +71,9 @@ Ambos utilizam o mesmo diretório de dados e as mesmas bases de dados. Os termos
 
 | Perfil | Configuração típica |
 |---|---|
-| Um programador na sua própria máquina | O ficheiro compactado da versão, SQLite, modo Local. O seu agente de programação inicia `contextindex mcp`. |
+| Um programador na sua própria máquina | O arquivo da versão, SQLite, modo Local. O seu agente de programação inicia `contextindex mcp`. |
 | Uma equipa | Um servidor central em modo Central protegido por HTTPS, PostgreSQL com pgvector, início de sessão empresarial, MCP remoto com chaves de API. |
-| Quem está a avaliar | O ficheiro compactado da versão ou Docker Compose com SQLite e um ou dois dos seus repositórios. |
+| Quem está a avaliar | O arquivo da versão ou Docker Compose com SQLite e um ou dois dos seus repositórios. |
 
 ## Próximos passos {#next-steps}
 

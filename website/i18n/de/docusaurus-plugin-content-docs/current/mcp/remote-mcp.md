@@ -19,7 +19,7 @@ Aufrufer sich authentifizieren, welche Limits gelten und was die einzelnen Fehle
 
 Die Basis-URL ist `ContextIndex:PublicBaseUrl`, falls gesetzt, andernfalls das Schema und der Host der Anfrage. Setze hinter einem Reverse-Proxy
 `PublicBaseUrl` (und die vertrauenswürdigen Proxys), damit die OAuth-Metadaten und generierten Codeausschnitte die öffentliche Adresse enthalten; siehe
-[Bereitstellungsmodi](../administration/deployment-modes.mdx).
+[Betriebsmodi](../administration/deployment-modes.mdx).
 
 ## Wer darauf zugreifen darf {#authentication}
 
@@ -29,7 +29,7 @@ Die Basis-URL ist `ContextIndex:PublicBaseUrl`, falls gesetzt, andernfalls das S
 | **OAuth-Zugriffstoken** | `Authorization: Bearer <token>` | Der Lesezugriff des angemeldeten Benutzers nach dessen Zustimmung |
 | Browsersitzung | Das Sitzungscookie der Weboberfläche | Der Lesezugriff des Benutzers (nur für browserbasierte Tools desselben Ursprungs nützlich) |
 
-Alle erlauben auf `/mcp` **nur lesenden** Zugriff: Es gibt keine schreibenden Tools, und API-Schlüssel und OAuth-Token enthalten niemals Administrator- oder Managerrechte,
+Alle erlauben auf `/mcp` **nur lesenden** Zugriff: Es gibt keine schreibenden Tools, und API-Schlüssel und OAuth-Token enthalten niemals Administrator- oder Verwaltungsrechte,
 auch dann nicht, wenn sie einem Administrator gehören. Berechtigungsänderungen (Freigaben, Rollen, ein deaktiviertes Konto) werden innerhalb von 20
 Sekunden wirksam.
 
@@ -147,7 +147,7 @@ OAuth-Fehler `access_denied` an den Client zurück. Ist die Anfrage fehlerhaft o
 | Refresh-Token | 14 Tage, bei jeder Verwendung erneuert | `ContextIndex:OAuth:RefreshTokenLifetimeDays` (1–365) |
 
 - Zugriffstoken sind **an die Ressource gebunden**, nämlich `<base URL>/mcp` (ihre Zielgruppe), und enthalten `contextindex.read`. Diese Token funktionieren auf `/mcp`
-  und auf den Leseendpunkten der [HTTP API](../http-api/authentication.md), niemals auf Management- oder Administrationsendpunkten.
+  und auf den Leseendpunkten der [HTTP-API](../http-api/authentication.md), niemals auf Management- oder Administrationsendpunkten.
 - Jede Anfrage prüft den Benutzer erneut. **Das Deaktivieren, Sperren oder Löschen des Kontos, eine Passwortänderung oder eine Rollenänderung** macht alle
   Token und Refresh-Token des Benutzers auf einmal ungültig (das Token enthält einen Fingerabdruck des Sicherheitsstempels des Kontos).
 - **Das Löschen des Clients** unter <span class="ci-ui">OAuth-Clients</span> widerruft seine Zustimmungen und alle seine Token.
@@ -186,7 +186,7 @@ Clients ausdrücklich. Schalte es mit `ContextIndex:RemoteMcp:AllowDynamicClient
 - nur öffentliche Clients (`token_endpoint_auth_method` ist `none` oder fehlt), die Grant-Typen `authorization_code` und `refresh_token`, der
   Antworttyp `code` sowie Loopback- oder HTTPS-Weiterleitungs-URIs werden akzeptiert (keine privaten URI-Schemas); der Name ist standardmässig `MCP client`
   und wird auf 100 Zeichen gekürzt;
-- Registrierungen werden pro Client-Adresse wie Anmeldungen begrenzt (standardmässig 10 pro 5 Minuten), im Audit-Protokoll erfasst, in
+- Registrierungen werden pro Clientadresse wie Anmeldungen begrenzt (standardmässig 10 pro 5 Minuten), im Audit-Protokoll erfasst, in
   der Client-Liste als selbst registriert markiert, und ihre Zustimmungsseite zeigt immer die Warnung.
 
 Fehler sind OAuth-Fehlerdokumente mit Status `400`:
@@ -198,10 +198,10 @@ Fehler sind OAuth-Fehlerdokumente mit Status `400`:
 
 #### Anforderungen der OAuth-Endpunkte {#oauth-requirements}
 
-- **HTTPS.** `/connect/*` und `/.well-known/*` beantworten unverschlüsseltes HTTP nur von Loopback-Clients (lokaler Modus, Entwicklerrechner) oder wenn
+- **HTTPS.** `/connect/*` und `/.well-known/*` beantworten unverschlüsseltes HTTP nur von Loopback-Clients (Local-Modus, Entwicklerrechner) oder wenn
   `ContextIndex:AllowInsecureHttp=true` gesetzt ist (TLS endet an einem Reverse-Proxy). Andernfalls: `400` mit
   `{"error":"invalid_request","error_description":"HTTPS is required."}`.
-- **Eine feste öffentliche Adresse im zentralen Modus.** Im zentralen Modus ohne `ContextIndex:PublicBaseUrl` und ohne explizite
+- **Eine feste öffentliche Adresse im Central-Modus.** Im Central-Modus ohne `ContextIndex:PublicBaseUrl` und ohne explizite
   `AllowedHosts` würde der Aussteller aus dem `Host`-Header stammen, den jeder Client frei wählt. Die OAuth-Endpunkte antworten dann mit `503`,
   `temporarily_unavailable` und <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and
   resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and
@@ -211,13 +211,13 @@ Fehler sind OAuth-Fehlerdokumente mit Status `400`:
 
 | Was | Limit | Aufteilung | Einstellungen |
 |---|---|---|---|
-| `/mcp` und die HTTP API | Token-Bucket: wird mit 240 Anfragen pro Minute aufgefüllt, erlaubt Lastspitzen bis zu 240 Anfragen (eine ganze Minute), bis zu 20 Anfragen warten in einer Warteschlange | API-Schlüssel, sonst Benutzer, sonst Client-Adresse | `ContextIndex:RemoteMcp:RequestsPerMinute` oder `ContextIndex:RateLimiting:ApiRequestsPerMinute`, `ApiBurst` (Standard: die Anfragen pro Minute), `ApiQueueLimit` (20) |
-| `/connect/authorize`, `/connect/token`, `/connect/revoke` | 60 pro Minute | Client-Adresse | – |
-| `/connect/register` (und Anmeldung) | 10 pro 5 Minuten | Client-Adresse | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
+| `/mcp` und die HTTP-API | Token-Bucket: wird mit 240 Anfragen pro Minute aufgefüllt, erlaubt Lastspitzen bis zu 240 Anfragen (eine ganze Minute), bis zu 20 Anfragen warten in einer Warteschlange | API-Schlüssel, sonst Benutzer, sonst Clientadresse | `ContextIndex:RemoteMcp:RequestsPerMinute` oder `ContextIndex:RateLimiting:ApiRequestsPerMinute`, `ApiBurst` (Standard: die Anfragen pro Minute), `ApiQueueLimit` (20) |
+| `/connect/authorize`, `/connect/token`, `/connect/revoke` | 60 pro Minute | Clientadresse | – |
+| `/connect/register` (und Anmeldung) | 10 pro 5 Minuten | Clientadresse | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
 
 Eine abgelehnte Anfrage erhält `429 Too Many Requests` mit `Retry-After` (Sekunden) und einem Problemdokument: Titel
 <span class="ci-msg">Too many requests</span>, Detail <span class="ci-msg">Too many requests. Wait before retrying.</span> Der lokale
-stdio-Server hat kein Anfragelimit. Die Angaben zur HTTP API findest du unter [Versionierung und Limits](../http-api/versioning.md).
+stdio-Server hat kein Anfragelimit. Die Angaben zur HTTP-API findest du unter [Versionierung und Limits](../http-api/versioning.md).
 
 ## Analyse {#analytics}
 
@@ -257,7 +257,7 @@ Probleme mit der Anfrage selbst sind HTTP-Statuscodes; Probleme innerhalb eines 
 | `ContextIndex:OAuth:AccessTokenLifetimeMinutes` | `60` | 5–1440. |
 | `ContextIndex:OAuth:RefreshTokenLifetimeDays` | `14` | 1–365. |
 | `ContextIndex:OAuth:SigningCertificatePath` / `…Password`, `EncryptionCertificatePath` / `…Password` | – | PKCS#12-Zertifikate anstelle der erzeugten Schlüssel. |
-| `ContextIndex:PublicBaseUrl` | – | Öffentliche Adresse; legt den Aussteller und die Ressource `<PublicBaseUrl>/mcp` fest. Für OAuth im zentralen Modus erforderlich, sofern `AllowedHosts` nicht explizit gesetzt ist. |
+| `ContextIndex:PublicBaseUrl` | – | Öffentliche Adresse; legt den Aussteller und die Ressource `<PublicBaseUrl>/mcp` fest. Für OAuth im Central-Modus erforderlich, sofern `AllowedHosts` nicht explizit gesetzt ist. |
 | `ContextIndex:AllowInsecureHttp` | `false` | Akzeptiert unverschlüsseltes HTTP auf den OAuth-Endpunkten (TLS an einem Proxy). |
 
 Bei Umgebungsvariablen wird `:` zu `__` (zum Beispiel `ContextIndex__RemoteMcp__AllowDynamicClientRegistration=true`). Alle Schlüssel:
@@ -268,5 +268,5 @@ Bei Umgebungsvariablen wird `:` zu `__` (zum Beispiel `ContextIndex__RemoteMcp__
 - [Einen Coding-Agenten verbinden](./connect-a-client.md).
 - [Tool-Referenz](./tools.md).
 - [API-Zugriff](../user-guide/api-access.mdx) und [OAuth-Clients](../administration/oauth-clients.mdx).
-- [Authentifizierung der HTTP API](../http-api/authentication.md).
+- [Authentifizierung der HTTP-API](../http-api/authentication.md).
 - [Sicherheitshärtung](../administration/security-hardening.md).

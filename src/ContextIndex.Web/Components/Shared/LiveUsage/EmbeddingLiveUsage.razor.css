@@ -3,6 +3,8 @@
 .ci-lu { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px 12px; border: 1px solid var(--ci-border-subtle);
     border-radius: var(--ci-radius-md); background: var(--ci-surface-2); }
 .ci-lu.is-waiting { min-height: 44px; justify-content: center; }
+/* Idle: one line (activity, profile, device, memory), wrapping as a whole on narrow screens. */
+.ci-lu.ci-lu-compact { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 12px; }
 .ci-lu-title { font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
 .ci-lu-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
 .ci-lu-activity { display: inline-flex; align-items: center; min-width: 0; font-size: var(--ci-text-sm); font-weight: 600; }

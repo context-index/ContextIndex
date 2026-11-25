@@ -1,6 +1,6 @@
 ---
 title: "Architecture"
-description: "Le monolithe modulaire : les projets et leurs dépendances, le routage du stockage, le pipeline d'indexation, la recherche et le graphe, l'environnement d'exécution du chat, MCP, HTTP API et l'hôte des plugins."
+description: "Le monolithe modulaire : les projets et leurs dépendances, le routage du stockage, le pipeline d'indexation, la recherche et le graphe, l'environnement d'exécution du chat, MCP, l'API HTTP et l'hôte des plugins."
 ---
 
 ContextIndex est un **monolithe modulaire** de type Clean Architecture : un SDK de plugins et un noyau de domaine sans dépendances, des modules
@@ -34,7 +34,7 @@ continuent à se compiler ([SDK de plugins](./plugin-sdk.md)).
 | `ContextIndex.Infrastructure.Sqlite` | Infrastructure | SQLite : stockage des connaissances (FTS5, recherche vectorielle SIMD au sein du processus) et migrations EF Core du fournisseur SQLite. |
 | `ContextIndex.Infrastructure.PostgreSql` | Infrastructure | PostgreSQL : stockage des connaissances (`tsvector`, pgvector HNSW), connecteur au serveur et migrations EF Core du fournisseur PostgreSQL. |
 | `ContextIndex.Infrastructure.LlamaCpp` | Infrastructure | Modèles de chat GGUF locaux avec llama.cpp via LLamaSharp ; l'environnement d'exécution natif est chargé à la première génération, jamais au démarrage. |
-| `ContextIndex.Api` | Partie d'hôte | HTTP API versionnée (API minimales) et son document OpenAPI ([HTTP API](../http-api/index.md)). |
+| `ContextIndex.Api` | Partie d'hôte | API HTTP versionnée (API minimales) et son document OpenAPI ([API HTTP](../http-api/index.md)). |
 | `ContextIndex.Mcp` | Partie d'hôte | Outils MCP en lecture seule (`KnowledgeTools`), utilisés par les deux transports ([MCP](../mcp/index.md)). |
 | `ContextIndex.Web` | Hôte | Interface Blazor Server, API, point de terminaison MCP distant, authentification, traitements en arrière-plan. |
 | `ContextIndex.Cli` | Hôte | Outil en ligne de commande : serveur MCP stdio, indexation sans interface, administration ([Référence de la CLI](../cli/index.md)). |
@@ -219,7 +219,7 @@ flowchart LR
    `corpus:<analyzer>`, `linker:mentions`).
 5. **Liaison** (`KnowledgeLinker`, `EntityResolver`). Les cibles des relations sont résolues au sein du projet et de ses projets liés : clé
    exacte, puis nom unique (`resolution: name`), sinon `ambiguous`, `unresolved` ou `external`. Les relations potentielles (mentions textuelles,
-   libellés de diagrammes) sont ajoutées comme *inférées*.
+   libellés de diagrammes) sont ajoutées comme *déduites*.
 6. **Embeddings** (`EmbeddingIndexer`). Les vecteurs manquants sont calculés par couple (modèle, hachage du texte) ; des modèles différents ne partagent jamais le même espace
    vectoriel, et les embeddings d'un texte inchangé ne sont jamais recalculés. Le fournisseur ONNX intégré effectue l'inférence sur chaque texte sans remplissage (taille de lot 1), avec des
    opérateurs monothreads, et traite simultanément un texte par cœur physique sur une session partagée : les vecteurs ne dépendent donc pas des
@@ -253,7 +253,7 @@ reconstruction complète redéduit l'ensemble des faits. Les diagnostics des fic
   `document:docs/orders.md`, `section:docs/orders.md#l12`. Les références par nom uniquement utilisent `any:<name>`.
 - **La certitude** est associée à chaque définition d'entité et à chaque relation, et son niveau n'est jamais relevé : `verified` (parseur ou compilateur),
   `documented` (indiqué dans la documentation), `inferred` (potentiel, fondé sur le nom ; uniquement sur demande), `unknown`. Le DDL d'un fichier `.sql` dans un
-  dossier de code est *vérifié* ; le DDL dans la documentation est *documenté*. Par défaut, la consultation inclut les faits vérifiés et documentés ; les faits inférés
+  dossier de code est *vérifié* ; le DDL dans la documentation est *documenté*. Par défaut, la consultation inclut les faits vérifiés et documentés ; les faits déduits
   nécessitent `includeInferred=true` et sont signalés comme tels.
 - **Provenance** : projet, dossier source, chemin, plage de lignes, branche et commit Git, et présence éventuelle de modifications non commitées dans le fichier.
 
@@ -275,29 +275,29 @@ L'explorateur (`/graph` dans l'interface, `/api/v1/graph/explorer/…`, les outi
 ([Explorateur de graphes](../user-guide/graph-explorer.mdx)) ; voici son fonctionnement interne :
 
 - **Les identifiants des nœuds** sont qualifiés par projet et stables : `e:{project}|{entity key}` (entités), `f:{project}/{source}/{path}` (fichiers), `d:…`
-  (répertoires), `s:…` (dossiers source), `m:…` (modules), `p:{project}` (projets). Les entités de projets différents ne sont jamais fusionnées,
+  (répertoires), `s:…` (dossiers sources), `m:…` (modules), `p:{project}` (projets). Les entités de projets différents ne sont jamais fusionnées,
   même lorsqu'elles partagent une clé. Une relation ne sort d'un projet que si le résolveur de liens l'a résolue au moyen d'un lien de projet configuré ;
-  les relations résolues entre projets **uniquement par leur nom** sont signalées comme inférées, et les extrémités ayant exactement la même clé dans deux projets
-  reliés par un lien *dépend de* apparaissent sous la forme d'une arête `implemented_by` inférée (résolution `link-key`).
+  les relations résolues entre projets **uniquement par leur nom** sont signalées comme déduites, et les extrémités ayant exactement la même clé dans deux projets
+  reliés par un lien *dépend de* apparaissent sous la forme d'une arête `implemented_by` déduite (résolution `link-key`).
 - **Les rôles architecturaux** portent un `roleCertainty` : *vérifié* lorsqu'un type de base résolu par le compilateur prouve le rôle (`BackgroundService`,
   `IHostedService`, `DbContext`, `ControllerBase`, `Hub` de SignalR) ou que le type expose un point de terminaison, *documenté* pour les catégories déclarées dans
-  la documentation, *inféré* pour les conventions de nommage (`…Service`, `…Repository`, `…Client`, `Program`, `main`). Les limites des modules correspondent aux
-  dossiers de premier niveau (inférées).
+  la documentation, *déduit* pour les conventions de nommage (`…Service`, `…Repository`, `…Client`, `Program`, `main`). Les limites des modules correspondent aux
+  dossiers de premier niveau (déduites).
 - **Autorisation.** L'accès à chaque projet demandé est autorisé individuellement, et les données sont lues dans sa propre base de données ; les relations vers des projets que
   l'appelant ne peut pas lire apparaissent comme des références non résolues. Les projets en échec sont répertoriés dans `failedProjects` ; le reste est tout de même renvoyé.
 - **Limites.** `depth`, `maxNodes` (150 par défaut, au plus la limite configurée de nœuds du graphe) et `maxEdges` (quatre par nœud par défaut) sont plafonnés
-  par les limites du graphe définies dans les paramètres ; au plus 40 nœuds sont développés par requête. Pour chaque requête, le graphe des fichiers répertorie au plus 20,000 fichiers et
-  analyse les dépendances d'au plus 600 d'entre eux ; chaque vue lit au plus 30,000 clés d'entités et 60,000 lignes de relations ; la carte d'architecture
+  par les limites du graphe définies dans les paramètres ; au plus 40 nœuds sont développés par requête. Pour chaque requête, le graphe des fichiers répertorie au plus 20 000 fichiers et
+  analyse les dépendances d'au plus 600 d'entre eux ; chaque vue lit au plus 30 000 clés d'entités et 60 000 lignes de relations ; la carte d'architecture
   conserve au plus 400 composants par projet. Lorsqu'une limite est atteinte, le résultat le signale (`truncated`, `omittedNodes`, `omittedEdges`,
   `scanLimitReached`, notes).
 - **Sans état et avec mise en cache.** La requête contient l'état complet de la vue (les liens sont partageables). Les cycles sont détectés sur le graphe
   renvoyé (composantes fortement connexes, jusqu'à 20 répertoriées, arêtes marquées `inCycle`). Les résultats complets sont mis en cache pendant 90 secondes par
-  appelant, projets accessibles en lecture, requête et génération de connaissances ; les résultats partiels et la carte interprojets ne sont pas mis en cache.
+  appelant, projets accessibles en lecture, requête et génération de connaissances ; les résultats partiels et la carte inter-projets ne sont pas mis en cache.
 - **Canevas.** Cytoscape.js (MIT), hébergé localement sous `wwwroot/lib/cytoscape`, avec une disposition déterministe. La vue tabulaire constitue
   l'alternative accessible complète et remplace le canevas en dessous de 720 px.
 
 `tests/ContextIndex.IntegrationTests/Performance/GraphExplorerPerformanceTests.cs` vérifie chaque vue à l'aide d'un projet synthétique de
-4,000 fichiers (4,000 classes, 20,000 méthodes, 40,000 appels).
+4 000 fichiers (4 000 classes, 20 000 méthodes, 40 000 appels).
 
 ## L'environnement d'exécution du chat {#the-chat-runtime}
 
@@ -353,12 +353,12 @@ autorisations des projets sont revérifiées à chaque question.
 
 Les outils, leurs paramètres et leurs résultats : [Référence des outils](../mcp/tools.md) ; connexion des clients : [Connecter un agent de programmation](../mcp/connect-a-client.md).
 
-## L'HTTP API {#the-http-api}
+## L'API HTTP {#the-http-api}
 
 `ContextIndex.Api` expose l'API versionnée sous `/api/v1` sous forme d'API minimales (`ApiEndpoints.cs` et un fichier par domaine), valide les
 paramètres, renvoie les erreurs au format Problem Details (`ApiProblems.cs`) et se décrit dans un document OpenAPI (`/openapi/v1.json`, avec la
 référence localisée sous `/api/docs`). L'authentification (cookie de session, clé d'API, jeton porteur OAuth) et la règle CSRF sont gérées par l'hôte
-web (`src/ContextIndex.Web/Security`). Consultez [HTTP API](../http-api/index.md).
+web (`src/ContextIndex.Web/Security`). Consultez [API HTTP](../http-api/index.md).
 
 ## L'hôte des plugins {#the-plugin-host}
 
@@ -411,4 +411,4 @@ Les canaux, les autorisations et les paramètres de distribution relèvent de l'
 - [Tests](./testing.md)
 - [Exécuter depuis Visual Studio](./visual-studio)
 - [SDK de plugins](./plugin-sdk.md)
-- [Référence des outils MCP](../mcp/tools.md) et [HTTP API](../http-api/index.md)
+- [Référence des outils MCP](../mcp/tools.md) et [API HTTP](../http-api/index.md)

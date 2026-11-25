@@ -10,7 +10,7 @@ Esta página explica cómo instalar el archivo de versión en **Windows 10 u 11 
 
 - Windows x64. No hay ningún archivo de versión para Windows en ARM.
 - No es necesario instalar .NET: el archivo comprimido contiene el entorno de ejecución.
-- Opcional: [Git for Windows](https://git-scm.com/download/win) en el `PATH`, para la indexación con información de Git (ramas, commits, cambios
+- Opcional: [Git for Windows](https://git-scm.com/download/win) en el `PATH`, para la indexación con reconocimiento de Git (ramas, commits, cambios
   sin confirmar, referencias de Git, réplicas remotas).
 - Opcional: un controlador de GPU actualizado para la aceleración por GPU del chat de IA local (consulte [Controladores de GPU](#gpu-drivers)).
 
@@ -69,7 +69,7 @@ inicio, la indexación continúa de forma incremental.
 Los binarios de Windows no están firmados con Authenticode. Al iniciar `ContextIndex.Web.exe` por primera vez desde un archivo comprimido descargado,
 Microsoft Defender SmartScreen puede mostrar *Windows protegió su PC*. Compruebe primero la descarga con `SHA256SUMS.txt` y, después, seleccione
 *Más información* → *Ejecutar de todas formas*. También puede quitar la marca de descarga del archivo comprimido antes de extraerlo:
-`Unblock-File .\contextindex-<version>-win-x64.zip`. Para obtener información sobre Smart App Control y otros detalles, consulte:
+`Unblock-File .\contextindex-<version>-win-x64.zip`. Para obtener información sobre Control inteligente de aplicaciones y otros detalles, consulte:
 [Verificar una descarga](./verify-download#windows-smartscreen).
 
 ## 4. Añadir la CLI al PATH {#4-put-the-cli-on-the-path}
@@ -117,7 +117,7 @@ contextindex service status
 
 [`contextindex service install`](../cli/service.md) registra el servicio `ContextIndex` (inicio *Automático (inicio retrasado)*, cuenta
 *LocalService*, reinicio tras errores), le asigna el directorio de datos `C:\ProgramData\ContextIndex`, registra el origen del registro de eventos y
-lo inicia. Para obtener detalles, opciones e información sobre actualizaciones, consulte: [Ejecutar como servicio](../administration/running-as-a-service.md#windows-service).
+lo inicia. Para obtener detalles, opciones e información sobre actualizaciones, consulte: [Ejecución como servicio](../administration/running-as-a-service.md#windows-service).
 
 | Aspecto | Motivo |
 |---|---|
@@ -125,7 +125,7 @@ lo inicia. Para obtener detalles, opciones e información sobre actualizaciones,
 | Mantenga siempre la misma cuenta | En Windows, el anillo de claves se protege con DPAPI para la cuenta que ejecuta ContextIndex. Otra cuenta no puede descifrarlo: los usuarios deben volver a iniciar sesión y no se pueden leer las contraseñas de bases de datos guardadas ni la conexión PostgreSQL de la base de datos de gestión. |
 | Ejecute la CLI con el directorio de datos del servicio | `contextindex --data C:\ProgramData\ContextIndex …`. Los comandos que requieren secretos almacenados necesitan el anillo de claves de la cuenta del servicio; utilice la interfaz web para ellos. |
 | La cuenta del servicio debe poder leer las carpetas de origen | *LocalService* no puede leer su perfil de usuario y lee los recursos compartidos de red de forma anónima. Conceda acceso de lectura (`icacls D:epos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) o utilice `--account NetworkService`. |
-| Tenga en cuenta que el chat de IA se ejecutará en la CPU | Los servicios se ejecutan sin una sesión de escritorio; a menudo, el cargador de Vulkan del controlador de GPU no se puede utilizar en ese entorno (*No se ha podido inicializar el controlador de Vulkan*). |
+| Tenga en cuenta que el chat de IA se ejecutará en la CPU | Los servicios se ejecutan sin una sesión de escritorio; a menudo, el cargador de Vulkan del controlador de GPU no se puede utilizar en ese entorno (*No se pudo inicializar el controlador Vulkan*). |
 | Registros | Advertencias y errores (incluido el token de configuración de un solo uso) en el Visor de eventos: *Registros de Windows → Aplicación*, origen `ContextIndex`. |
 
 Para una instalación personal, la [tarea programada](#5-start-automatically-at-sign-in) es más sencilla y conserva su directorio de datos y el uso de la
@@ -133,7 +133,7 @@ GPU.
 
 ## Cortafuegos y red {#firewall-and-network}
 
-En modo Local, ContextIndex solo escucha en `127.0.0.1:5184`. No se puede acceder desde otros equipos y Windows no solicita ninguna
+En modo local, ContextIndex solo escucha en `127.0.0.1:5184`. No se puede acceder desde otros equipos y Windows no solicita ninguna
 regla de cortafuegos.
 
 **Otro puerto.** Inícielo con `--urls`:
@@ -142,15 +142,15 @@ regla de cortafuegos.
 .\ContextIndex.Web.exe --urls http://127.0.0.1:5185
 ```
 
-o establezca la variable de entorno `ASPNETCORE_URLS`. Si el puerto está ocupado, el inicio falla con un error de *dirección ya en uso* del
+o establezca la variable de entorno `ASPNETCORE_URLS`. Si el puerto está ocupado, el inicio falla con un error *address already in use* del
 servidor web; seleccione otro puerto.
 
-**Acceso desde otros equipos.** Esto convierte una instalación personal en un servidor. Es preferible una configuración adecuada para equipos (modo Central detrás de un
+**Acceso desde otros equipos.** Esto convierte una instalación personal en un servidor. Es preferible una configuración adecuada para equipos (modo central detrás de un
 proxy inverso con HTTPS; consulte [Modos de implementación](../administration/deployment-modes)). Si aun así desea probarlo en una red de
 confianza:
 
 1. Configure la escucha en todas las interfaces: `--urls http://0.0.0.0:5184`.
-2. Permita el nombre de host que utilizan los demás: en modo Local solo se aceptan `localhost`, `127.0.0.1` y `[::1]`; cualquier otro nombre de host recibe
+2. Permita el nombre de host que utilizan los demás: en modo local solo se aceptan `localhost`, `127.0.0.1` y `[::1]`; cualquier otro nombre de host recibe
    *400 Bad Request*. Establezca `AllowedHosts`, por ejemplo, `$env:AllowedHosts = 'localhost;127.0.0.1;mypc.lan'`.
 3. Permita el puerto en el cortafuegos (como administrador):
    `New-NetFirewallRule -DisplayName 'ContextIndex' -Direction Inbound -Protocol TCP -LocalPort 5184 -Action Allow -Profile Private`.
@@ -197,8 +197,8 @@ ContextIndex no escribe entradas en el registro ni nada en `Program Files`. Cons
 | Síntoma | Causa | Solución |
 |---|---|---|
 | La ventana de consola se cierra inmediatamente | Un error de inicio; el mensaje desaparece con la ventana. | Inícielo desde una ventana de PowerShell para leer el error. |
-| *dirección ya en uso* | Otro programa (o una segunda instancia de ContextIndex) utiliza el puerto 5184. | Detenga el otro proceso o utilice `--urls` con otro puerto. |
-| El navegador muestra *400 Bad Request* | La página se ha abierto con un nombre de host distinto de `localhost` o `127.0.0.1` en modo Local. | Utilice `http://127.0.0.1:5184` o establezca `AllowedHosts`. |
+| *address already in use* | Otro programa (o una segunda instancia de ContextIndex) utiliza el puerto 5184. | Detenga el otro proceso o utilice `--urls` con otro puerto. |
+| El navegador muestra *400 Bad Request* | La página se ha abierto con un nombre de host distinto de `localhost` o `127.0.0.1` en modo local. | Utilice `http://127.0.0.1:5184` o establezca `AllowedHosts`. |
 | No se reconoce `contextindex` | La carpeta `cli` no está en el `PATH`, o el terminal se abrió antes del cambio. | Añádala (paso 4) y abra un nuevo terminal. |
 | Tras cambiar a otra cuenta, todos deben volver a iniciar sesión y las contraseñas guardadas de PostgreSQL fallan | El anillo de claves está vinculado a la cuenta de Windows (DPAPI). | Mantenga la cuenta o vuelva a introducir las contraseñas. Consulte [Copia de seguridad y restauración](./backup-and-restore#restore-on-another-machine). |
 

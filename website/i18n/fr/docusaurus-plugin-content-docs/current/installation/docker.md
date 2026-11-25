@@ -9,11 +9,11 @@ fichiers Compose :
 | Fichier | Utilisation |
 |---|---|
 | `compose.release.yaml` | Une image **publiée** avec une version explicite, SQLite et des mesures de durcissement (système de fichiers racine en lecture seule, aucune capacité). Pour un usage quotidien. |
-| `compose.release.postgres.yaml` | Surcharge pour `compose.release.yaml` : PostgreSQL avec pgvector, avec un rôle applicatif dédié. |
+| `compose.release.postgres.yaml` | Surcouche pour `compose.release.yaml` : PostgreSQL avec pgvector, avec un rôle applicatif dédié. |
 | `compose.yaml` | L'image **construite à partir des sources** (`docker/Dockerfile`), SQLite. Pour le développement et les tests. |
-| `compose.postgres.yaml` | Surcharge pour `compose.yaml` : PostgreSQL avec pgvector. |
+| `compose.postgres.yaml` | Surcouche pour `compose.yaml` : PostgreSQL avec pgvector. |
 
-Les surcharges PostgreSQL montent le script d'initialisation `docker/postgres/initdb/10-contextindex.sh` du dépôt : conservez le dossier `docker/`
+Les surcouches PostgreSQL montent le script d'initialisation `docker/postgres/initdb/10-contextindex.sh` du dépôt : conservez le dossier `docker/`
 à côté des fichiers Compose. Le moyen le plus simple d'obtenir tous les fichiers au bon endroit est d'utiliser l'archive des sources de la version (ou un
 clone du dépôt au tag de cette version).
 
@@ -56,7 +56,7 @@ CONTEXTINDEX_VERSION=<version>
 # CONTEXTINDEX_PORT=5184
 ```
 
-### 2. Montez vos sources {#2-mount-your-sources}
+### 2. Monter vos sources {#2-mount-your-sources}
 
 Modifiez les `volumes` du service `contextindex` et montez chaque dossier à indexer **en lecture seule** sous `/sources` :
 
@@ -70,7 +70,7 @@ Modifiez les `volumes` du service `contextindex` et montez chaque dossier à ind
 
 Dans ContextIndex, enregistrez ensuite les **chemins du conteneur** (`/sources/shop`), et non ceux de l'hôte.
 
-### 3. Démarrez {#3-start}
+### 3. Démarrer {#3-start}
 
 ```bash
 docker compose -f compose.release.yaml up -d
@@ -90,7 +90,7 @@ Vous pouvez aussi créer l'administrateur dans le conteneur, sans navigateur :
 docker compose -f compose.release.yaml exec contextindex contextindex setup-admin admin
 ```
 
-### 4. Téléchargez le modèle d'embedding {#4-download-the-embedding-model}
+### 4. Télécharger le modèle d'embedding {#4-download-the-embedding-model}
 
 Dans l'interface (IA → Modèles et embeddings), ou :
 
@@ -122,7 +122,7 @@ Compose, et placez un proxy inverse avec HTTPS devant le service pour une utilis
 
 ## PostgreSQL : `compose.release.postgres.yaml` {#postgresql-composereleasepostgresyaml}
 
-La surcharge ajoute un service `postgres` (l'image officielle `pgvector/pgvector`, version `0.8.7-pg17`, figée par empreinte) et
+La surcouche ajoute un service `postgres` (l'image officielle `pgvector/pgvector`, version `0.8.7-pg17`, figée par empreinte) et
 configure ContextIndex pour qu'il y utilise sa base de données de gestion.
 
 ### Le fichier `.env` {#the-env-file}
@@ -147,7 +147,7 @@ Générez les mots de passe, par exemple avec `openssl rand -hex 24`. Les deux s
 | `CONTEXTINDEX_DB_USER` | `contextindex` | Nom du rôle applicatif |
 | `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | non définies (en commentaire dans le fichier) | Un rôle d'exécution facultatif sans CREATEDB (voir ci-dessous) |
 
-### Démarrez {#start}
+### Démarrer {#start}
 
 ```bash
 F="-f compose.release.yaml -f compose.release.postgres.yaml"
@@ -184,7 +184,7 @@ Ils continuent de fonctionner. Pour les migrer vers un rôle applicatif distinct
 
 ### Bases de données de projet sur PostgreSQL {#project-databases-on-postgresql}
 
-La surcharge définit uniquement la base de données de **gestion**. Les nouveaux projets utilisent des bases de données SQLite dans `/data` tant que vous n'avez pas enregistré le serveur PostgreSQL
+La surcouche définit uniquement la base de données de **gestion**. Les nouveaux projets utilisent des bases de données SQLite dans `/data` tant que vous n'avez pas enregistré le serveur PostgreSQL
 dans **Administration → Connexions aux bases de données** :
 
 | Champ | Valeur |
@@ -197,9 +197,9 @@ dans **Administration → Connexions aux bases de données** :
 | <span class="ci-ui">Mode SSL/TLS</span> | <span class="ci-ui">Désactiver (non chiffré)</span> : le trafic reste à l'intérieur du réseau Compose |
 | <span class="ci-ui">Base de données de maintenance</span> | `postgres` |
 
-Sélectionnez <span class="ci-ui">Tester la connexion</span> : chaque contrôle doit afficher <span class="ci-ui">Vérifié</span> (TLS affiche
+Sélectionnez <span class="ci-ui">Tester la connexion</span> : chaque vérification doit afficher <span class="ci-ui">Vérifié</span> (TLS affiche
 <span class="ci-ui">Inconnu – non testé</span> lorsque TLS est désactivé). Choisissez ensuite PostgreSQL comme valeur par défaut pour les nouveaux projets sur la même
-page. Consultez [PostgreSQL avec pgvector](./postgresql) et [Échec des contrôles de connexion PostgreSQL](../troubleshooting/postgresql-connection).
+page. Consultez [PostgreSQL avec pgvector](./postgresql) et [Échec des vérifications de connexion à PostgreSQL](../troubleshooting/postgresql-connection).
 
 Le port PostgreSQL n'est pas publié sur l'hôte. Administrez le serveur via le conteneur :
 
@@ -222,7 +222,7 @@ option de durcissement ni de volume distinct pour les modèles ; utilisez-le po
 
 - Montez les sources **en lecture seule** (`:ro`) et enregistrez les chemins du conteneur (`/sources/...`).
 - Git refuse les dépôts dont les fichiers appartiennent à un autre utilisateur que celui du conteneur (UID 1654), avec le message « dubious ownership ». Dans ce cas, un
-  dossier de copie de travail est lu comme de simples fichiers (sans branches, commits ni indicateurs de modifications non commitées). Exécutez le conteneur avec
+  dossier en mode arbre de travail est lu comme de simples fichiers (sans branches, commits ni indicateurs de modifications non commitées). Exécutez le conteneur avec
   l'UID du propriétaire (`user: "1000:1000"` dans le service) ou, **uniquement pour les dépôts de confiance**, ajoutez
   `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` à la section `environment` du service. L'image ne définit pas cette variable.
 - Le mode de surveillance nécessite les événements du système de fichiers de l'hôte. Sur Docker Desktop (Windows, macOS), les montages de liaison peuvent ne pas les transmettre de manière fiable ; utilisez
@@ -268,7 +268,7 @@ La CLI dans le conteneur (`docker compose exec contextindex contextindex …`) v
 
 Pour en savoir plus : [Dépannage](../troubleshooting/).
 
-## Pages associées {#related-pages}
+## Pages connexes {#related-pages}
 
 - [Configuration au premier démarrage](../getting-started/first-run-setup)
 - [PostgreSQL avec pgvector](./postgresql)

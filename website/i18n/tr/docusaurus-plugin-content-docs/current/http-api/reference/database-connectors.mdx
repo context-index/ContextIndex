@@ -1,11 +1,11 @@
 ---
 title: Veritabanı bağlayıcıları
-description: ContextIndex HTTP API veritabanı bağlayıcısı uç noktaları; erişim, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleri.
+description: Erişim bilgileri, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API'nin veritabanı bağlayıcısı uç noktaları.
 toc_max_heading_level: 2
 ---
 
 ContextIndex'in proje veritabanlarını oluşturmak için kullandığı PostgreSQL bağlantısı: bağlayıcı türü başına bir bağlantı profili, bir profilin kullanabileceği güvenilen
-kök sertifikalar ve bağlantı testi. Yalnızca yönetici oturumu ile erişilebilir; parolalar hiçbir zaman döndürülmez. Web
+kök sertifikalar ve bağlantı testi. Yalnızca yönetici oturumuyla erişilebilir; parolalar hiçbir zaman döndürülmez. Web
 arayüzünde: [Veritabanı bağlantıları](../../administration/database-connections).
 
 Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../reference).
@@ -14,17 +14,17 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/admin/database-connectors`](#get-admin-database-connectors) | Tek bağlantı profilleriyle birlikte bağlayıcı türleri (parolalar hiçbir zaman döndürülmez). | Yönetici |
-| [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | Bir profilin başvurabileceği güvenilen kök sertifika dosyaları (veri dizininin sertifikalar klasöründen). | Yönetici |
+| [`GET /api/v1/admin/database-connectors`](#get-admin-database-connectors) | Bağlayıcı türleri ve her birinin tek bağlantı profili (parolalar asla döndürülmez). | Yönetici |
+| [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | Bir profilin başvurabileceği güvenilen kök sertifika dosyaları (veri dizinindeki certificates klasöründen). | Yönetici |
 | [`GET /api/v1/admin/database-connectors/{type}`](#get-admin-database-connectors-type) | Bir bağlayıcı türünün bağlantı profili. | Yönetici |
-| [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | Bir bağlayıcı türünün bağlantı profilini oluşturun (zaten varsa 409: tür başına bir profil). | Yönetici |
-| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Bağlantı profilini düzenleyin veya değiştirin (parolanın boş bırakılması kayıtlı parolayı korur; sürüm eşzamanlı düzenlemelere karşı koruma sağlar). | Yönetici |
-| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Bağlantı profilini kaldırın (sunucudaki proje veritabanları kullanımdayken 409). | Yönetici |
-| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Kayıtlı profili veya kaydedilmemiş değerleri test edin: bağlantı, kimlik doğrulama, sürüm, TLS, CREATEDB, pgvector, yetkiler. | Yönetici |
+| [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | Bir bağlayıcı türünün bağlantı profilini oluştur (zaten varsa 409: tür başına tek profil). | Yönetici |
+| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Bağlantı profilini düzenle veya değiştir (boş parola kayıtlı olanı korur; version eşzamanlı düzenlemelere karşı koruma sağlar). | Yönetici |
+| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Bağlantı profilini kaldır (sunucudaki proje veritabanları kullanımdayken 409). | Yönetici |
+| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Kayıtlı profili veya kaydedilmemiş değerleri test et: bağlantı, kimlik doğrulama, sürüm, TLS, CREATEDB, pgvector, ayrıcalıklar. | Yönetici |
 
 ## `GET /api/v1/admin/database-connectors` {#get-admin-database-connectors}
 
-Tek bağlantı profilleriyle birlikte bağlayıcı türleri (parolalar hiçbir zaman döndürülmez).
+Bağlayıcı türleri ve her birinin tek bağlantı profili (parolalar asla döndürülmez).
 
 | | |
 |---|---|
@@ -34,10 +34,10 @@ Tek bağlantı profilleriyle birlikte bağlayıcı türleri (parolalar hiçbir z
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) dizisi |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -53,7 +53,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/database-connectors/root-certificates` {#get-admin-database-connectors-root-certificates}
 
-Bir profilin başvurabileceği güvenilen kök sertifika dosyaları (veri dizininin sertifikalar klasöründen).
+Bir profilin başvurabileceği güvenilen kök sertifika dosyaları (veri dizinindeki certificates klasöründen).
 
 | | |
 |---|---|
@@ -63,10 +63,10 @@ Bir profilin başvurabileceği güvenilen kök sertifika dosyaları (veri dizini
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: dize dizisi |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: dize dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -98,10 +98,10 @@ Bir bağlayıcı türünün bağlantı profili.
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -117,9 +117,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/database-connectors/{type}` {#post-admin-database-connectors-type}
 
-Bir bağlayıcı türünün bağlantı profilini oluşturun (zaten varsa 409: tür başına bir profil).
+Bir bağlayıcı türünün bağlantı profilini oluştur (zaten varsa 409: tür başına tek profil).
 
-Parola, ASP.NET Core Data Protection ile şifrelenir. Ayrı bir çalışma zamanı rolü (CREATEDB yetkisi olmayan) isteğe bağlıdır ve önerilir. Değerler kaydedilmeden önce test edilir: veritabanı oluşturma rolü oturum açabildiği hâlde veritabanı oluşturamıyorsa (CREATEDB veya süper kullanıcı yetkisi yoksa) hiçbir şey kaydedilmez ve yanıt, create-database-privilege-missing kodu, rol ve çözüm (ALTER ROLE ... CREATEDB;) ile birlikte 409 olur. Erişilemeyen bir sunucu, başarısız test sonucuyla birlikte kaydedilir.
+Parola ASP.NET Core Data Protection ile şifrelenir. Ayrı bir çalışma zamanı rolü (CREATEDB yetkisi olmadan) isteğe bağlıdır ve önerilir. Değerler kaydedilmeden önce test edilir: hazırlama rolü oturum açabiliyor ancak veritabanı oluşturamıyorsa (CREATEDB veya süper kullanıcı yetkisi yoksa) hiçbir şey kaydedilmez ve yanıt; create-database-privilege-missing kodu, rol ve düzeltme (ALTER ROLE ... CREATEDB;) bilgileriyle 409 olur. Erişilemeyen bir sunucu, başarısız testiyle birlikte kaydedilir.
 
 | | |
 |---|---|
@@ -133,7 +133,7 @@ Parola, ASP.NET Core Data Protection ile şifrelenir. Ayrı bir çalışma zaman
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `type` | yol | dize | evet |  | Bağlayıcı türü.<br/>Yaygın değerler:<br/>- `postgresql`: pgvector içeren PostgreSQL sunucusu. |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -141,7 +141,7 @@ Parola, ASP.NET Core Data Protection ile şifrelenir. Ayrı bir çalışma zaman
 |---|---|
 | `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
 
-Örnek (TLS ve ayrı bir çalışma zamanı rolü ile PostgreSQL):
+Örnek (TLS ve ayrı bir çalışma zamanı rolüyle PostgreSQL):
 
 ```json
 {
@@ -163,10 +163,10 @@ Parola, ASP.NET Core Data Protection ile şifrelenir. Ayrı bir çalışma zaman
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `201` | Oluşturuldu | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -186,9 +186,9 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/database-connectors/{type}` {#put-admin-database-connectors-type}
 
-Bağlantı profilini düzenleyin veya değiştirin (parolanın boş bırakılması kayıtlı parolayı korur; sürüm eşzamanlı düzenlemelere karşı koruma sağlar).
+Bağlantı profilini düzenle veya değiştir (boş parola kayıtlı olanı korur; version eşzamanlı düzenlemelere karşı koruma sağlar).
 
-POST gibi kaydetmeden önce test edilir: proje veritabanları profili zaten kullanmıyorsa CREATEDB yetkisi olmayan bir veritabanı oluşturma rolü 409 (create-database-privilege-missing) ile reddedilir; kullanıyorsa değişiklik kaydedilir ve profil veritabanı oluşturamaz durumda kalır.
+Kaydetmeden önce POST ile aynı şekilde test edilir: CREATEDB yetkisi olmayan bir hazırlama rolü 409 (create-database-privilege-missing) ile reddedilir; ancak proje veritabanları bu profili zaten kullanıyorsa değişiklik kaydedilir ve profil yine veritabanı hazırlayamaz.
 
 | | |
 |---|---|
@@ -202,7 +202,7 @@ POST gibi kaydetmeden önce test edilir: proje veritabanları profili zaten kull
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `type` | yol | dize | evet |  | Bağlayıcı türü.<br/>Yaygın değerler:<br/>- `postgresql`: pgvector içeren PostgreSQL sunucusu. |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -210,7 +210,7 @@ POST gibi kaydetmeden önce test edilir: proje veritabanları profili zaten kull
 |---|---|
 | `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
 
-Örnek (TLS ve ayrı bir çalışma zamanı rolü ile PostgreSQL):
+Örnek (TLS ve ayrı bir çalışma zamanı rolüyle PostgreSQL):
 
 ```json
 {
@@ -232,10 +232,10 @@ POST gibi kaydetmeden önce test edilir: proje veritabanları profili zaten kull
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -255,7 +255,7 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/database-connectors/{type}` {#delete-admin-database-connectors-type}
 
-Bağlantı profilini kaldırın (sunucudaki proje veritabanları kullanımdayken 409).
+Bağlantı profilini kaldır (sunucudaki proje veritabanları kullanımdayken 409).
 
 | | |
 |---|---|
@@ -269,14 +269,14 @@ Bağlantı profilini kaldırın (sunucudaki proje veritabanları kullanımdayken
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `type` | yol | dize | evet |  | Bağlayıcı türü.<br/>Yaygın değerler:<br/>- `postgresql`: pgvector içeren PostgreSQL sunucusu. |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -294,9 +294,9 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/database-connectors/{type}/test` {#post-admin-database-connectors-type-test}
 
-Kayıtlı profili veya kaydedilmemiş değerleri test edin: bağlantı, kimlik doğrulama, sürüm, TLS, CREATEDB, pgvector, yetkiler.
+Kayıtlı profili veya kaydedilmemiş değerleri test et: bağlantı, kimlik doğrulama, sürüm, TLS, CREATEDB, pgvector, ayrıcalıklar.
 
-Her kontrolün durumu verified, notPermitted, unknown veya failed olur. allowProvisioningProbe=true ile geçici bir veritabanı oluşturulmasına ve kaldırılmasına açıkça izin verilmedikçe sunucuda değişiklik yapılmaz.
+Her denetimin sonucu verified, notPermitted, unknown veya failed olur. allowProvisioningProbe=true geçici bir veritabanının oluşturulup kaldırılmasına açıkça izin vermedikçe sunucuda hiçbir değişiklik yapılmaz.
 
 | | |
 |---|---|
@@ -310,7 +310,7 @@ Her kontrolün durumu verified, notPermitted, unknown veya failed olur. allowPro
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `type` | yol | dize | evet |  | Bağlayıcı türü.<br/>Yaygın değerler:<br/>- `postgresql`: pgvector içeren PostgreSQL sunucusu. |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (isteğe bağlı)
 
@@ -318,7 +318,7 @@ Her kontrolün durumu verified, notPermitted, unknown veya failed olur. allowPro
 |---|---|
 | `application/json` | [`DatabaseConnectorTestRequest`](#schema-databaseconnectortestrequest), null olabilir |
 
-Örnek (Kayıtlı profili test edin (salt okunur kontroller)):
+Örnek (Kayıtlı profili test et (salt okunur denetimler)):
 
 ```json
 {
@@ -328,10 +328,10 @@ Her kontrolün durumu verified, notPermitted, unknown veya failed olur. allowPro
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ConnectorTestReport`](#schema-connectortestreport) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ConnectorTestReport`](#schema-connectortestreport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -372,7 +372,7 @@ Tür: şu değerlerden biri: `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 |---|---|---|---|
 | `checks` | [`ConnectorCheck`](#schema-connectorcheck) dizisi | evet |  |
 | `serverVersion` | dize, null olabilir | hayır |  |
-| `elapsedMs` | tamsayı (int64) | hayır |  |
+| `elapsedMs` | tam sayı (int64) | hayır |  |
 | `testedAt` | dize (date-time) | hayır |  |
 | `trigger` | dize, null olabilir | hayır |  |
 | `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), null olabilir | hayır |  |
@@ -386,7 +386,7 @@ Tür: şu değerlerden biri: `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 |---|---|---|---|
 | `name` | dize, null olabilir | hayır |  |
 | `host` | dize, null olabilir | hayır |  |
-| `port` | tamsayı (int32) | hayır |  |
+| `port` | tam sayı (int32) | hayır |  |
 | `username` | dize, null olabilir | hayır |  |
 | `password` | dize, null olabilir | hayır |  |
 | `runtimeUsername` | dize, null olabilir | hayır |  |
@@ -395,8 +395,8 @@ Tür: şu değerlerden biri: `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | `sslMode` | dize | hayır |  |
 | `certificateValidation` | dize | hayır |  |
 | `rootCertificateFile` | dize, null olabilir | hayır |  |
-| `connectTimeoutSeconds` | tamsayı (int32) | hayır |  |
-| `commandTimeoutSeconds` | tamsayı (int32) | hayır |  |
+| `connectTimeoutSeconds` | tam sayı (int32) | hayır |  |
+| `commandTimeoutSeconds` | tam sayı (int32) | hayır |  |
 | `maintenanceDatabase` | dize, null olabilir | hayır |  |
 | `version` | dize, null olabilir | hayır |  |
 
@@ -423,7 +423,7 @@ Tür: şu değerlerden biri: `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | `connectorType` | dize | evet |  |
 | `name` | dize | evet |  |
 | `host` | dize | evet |  |
-| `port` | tamsayı (int32) | hayır |  |
+| `port` | tam sayı (int32) | hayır |  |
 | `username` | dize | evet |  |
 | `hasPassword` | mantıksal | hayır |  |
 | `runtimeUsername` | dize, null olabilir | hayır |  |
@@ -431,8 +431,8 @@ Tür: şu değerlerden biri: `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | `sslMode` | dize | evet |  |
 | `certificateValidation` | dize | evet |  |
 | `rootCertificateFile` | dize, null olabilir | hayır |  |
-| `connectTimeoutSeconds` | tamsayı (int32) | hayır |  |
-| `commandTimeoutSeconds` | tamsayı (int32) | hayır |  |
+| `connectTimeoutSeconds` | tam sayı (int32) | hayır |  |
+| `commandTimeoutSeconds` | tam sayı (int32) | hayır |  |
 | `maintenanceDatabase` | dize | evet |  |
 | `createdAt` | dize (date-time) | hayır |  |
 | `createdBy` | dize, null olabilir | hayır |  |
@@ -441,14 +441,14 @@ Tür: şu değerlerden biri: `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | `lastTestedAt` | dize (date-time), null olabilir | hayır |  |
 | `lastTestSucceeded` | mantıksal, null olabilir | hayır |  |
 | `lastTest` | [`ConnectorTestReport`](#schema-connectortestreport), null olabilir | hayır |  |
-| `projectDatabaseCount` | tamsayı (int32) | hayır |  |
+| `projectDatabaseCount` | tam sayı (int32) | hayır |  |
 | `version` | dize | evet |  |
 
 ### `PostgresSetupFacts` {#schema-postgressetupfacts}
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `majorVersion` | tamsayı (int32) | hayır |  |
+| `majorVersion` | tam sayı (int32) | hayır |  |
 | `version` | dize | hayır |  |
 | `versionText` | dize, null olabilir | hayır |  |
 | `platform` | dize, null olabilir | hayır |  |
@@ -462,6 +462,6 @@ Tür: şu değerlerden biri: `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | `pgvectorTrusted` | mantıksal, null olabilir | hayır |  |
 | `pgvectorInTemplate1` | mantıksal, null olabilir | hayır |  |
 | `host` | dize, null olabilir | hayır |  |
-| `port` | tamsayı (int32) | hayır |  |
+| `port` | tam sayı (int32) | hayır |  |
 
 {/* END GENERATED API REFERENCE */}

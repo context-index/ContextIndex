@@ -121,7 +121,7 @@ geçerse devam edebilirsiniz; bağlantı Veritabanı bağlantıları altında da
 | 2 | <span class="ci-ui">Bağlantı noktası</span> | evet | 5432 | 1 ile 65535 arasında: <span class="ci-msg">Bağlantı noktası 1 ile 65535 arasında olmalıdır.</span> |
 | 3 | <span class="ci-ui">Hazırlık kullanıcısı</span> | evet | – | En fazla 63 karakterlik bir PostgreSQL rolü. Yardım metni: <span class="ci-ui">CREATEDB gerektirir; proje veritabanlarının ve şemalarının sahibidir.</span> Geçersiz: <span class="ci-msg">Geçerli bir PostgreSQL rol adı girin.</span> |
 | 4 | <span class="ci-ui">Parola</span> | evet | – | En fazla 1024 karakter. Boş: <span class="ci-msg">Parola gereklidir.</span> Çok uzun: <span class="ci-msg">Parola çok uzun.</span> |
-| 5 | <span class="ci-ui">Yönetim veritabanı adı</span> | evet | `contextindex` | 1 ile 63 karakter arasında: harfler, rakamlar, `_` ve `-`. Mevcut değilse taşımalar tarafından oluşturulur. Geçersiz: <span class="ci-msg">Geçerli bir veritabanı adı girin.</span> |
+| 5 | <span class="ci-ui">Yönetim veritabanı adı</span> | evet | `contextindex` | 1 ile 63 karakter arasında: harfler, rakamlar, `_` ve `-`. Mevcut değilse geçişler tarafından oluşturulur. Geçersiz: <span class="ci-msg">Geçerli bir veritabanı adı girin.</span> |
 | 6 | <span class="ci-ui">SSL/TLS modu</span> | hayır | Tercih et | [TLS modlarına](#tls-modes) bakın. |
 | 7 | <span class="ci-ui">Bağlantıyı test et</span> | | | [Denetimleri](#what-test-connection-checks) çalıştırır. Hiçbir şey kaydetmez ve sunucuda hiçbir şeyi değiştirmez. |
 | 8 | <span class="ci-ui">Test et ve PostgreSQL kullan</span> | | | Denetimleri yeniden çalıştırır. Gerekli tüm denetimler geçtiğinde PostgreSQL seçimini kaydeder ve [ContextIndex'i yeniden başlatır](#after-choosing-postgresql-the-automatic-restart); aksi takdirde seçim [reddedilir](#test-and-use-postgresql-was-refused). |
@@ -234,12 +234,12 @@ kurulumu açıklar.
 Tüm denetimler geçtiğinde <span class="ci-ui">Test et ve PostgreSQL kullan</span>:
 
 1. veri dizinindeki `database.json` dosyasında yönetim veritabanı olarak PostgreSQL seçimini kaydeder. Bağlantı dizesi,
-   kurulumun anahtarlarıyla şifrelenir. Taşımaların tabloları oluşturması gerektiğinden hazırlık kullanıcısı yönetim veritabanının sahibidir;
+   kurulumun anahtarlarıyla şifrelenir. Geçişlerin tabloları oluşturması gerektiğinden hazırlık kullanıcısı yönetim veritabanının sahibidir;
 2. yeniden başlatma için bağlantının şifrelenmiş bir kopyasını tutar ve bir denetim kaydı yazar (`database.selection-saved`);
 3. aynı işlem içinde **ContextIndex'i yeniden başlatır**. Sayfada <span class="ci-ui">Yeni veritabanıyla yeniden başlatılıyor</span> ve
    <span class="ci-ui">ContextIndex yeniden başlıyor ve yönetim veritabanını oluşturuyor. Hazır olur olmaz bu sayfa yönetici hesabıyla
    devam eder.</span> yazıları görünür. Her saniye kontrol eder ve kendiliğinden devam eder;
-4. yeniden başlatmanın ardından taşımalar, yönetim veritabanını (5. alanda adlandırılan) ve tablolarını oluşturur; bağlantı
+4. yeniden başlatmanın ardından geçişler, yönetim veritabanını (5. alanda adlandırılan) ve tablolarını oluşturur; bağlantı
    **Yönetim → Veritabanı bağlantıları** altında kaydedilir, böylece sunucu bilgilerini yeniden girmeden proje veritabanları oluşturulabilir.
 
 Ardından kurulum sayfası, mevcut veritabanı PostgreSQL olacak şekilde yeniden açılır: [yönetici adımıyla](#step-2--administrator) devam edin.
@@ -334,7 +334,7 @@ dokümantasyon klasörleriyle bir proje ekleyip kodlama ajanınızı bağlayın.
 :::tip[Parola yöneticisi kullanın]
 
 En az on iki karakter gerekir. Oluşturulmuş bir parola ifadesini yazmak daha kolay, tahmin etmek ise daha zordur. Sonraki adımın kurtarma kodlarını
-aynı parola yöneticisinde (ayrı bir kayıtta) saklayın: parolayı unutursanız yeniden erişim sağlamanızı sağlarlar.
+aynı parola yöneticisinde (ayrı bir kayıtta) saklayın: parolayı unutursanız hesabınıza yeniden erişmenin yolu bunlardır.
 
 :::
 
@@ -404,7 +404,7 @@ E-posta</span>. Atlama işlemi denetim günlüğüne kaydedilir (`setup.email-sk
 ## Kurulum token'ı {#the-setup-token}
 
 Kurulum token'ı yeni bir kurulumu korur: token olmadan, sayfaya ilk ulaşan herhangi biri (veya herhangi bir program) yönetici hesabını
-oluşturabilir. Local ve Merkezi modlarda, aynı makinedeki bir tarayıcıda da **her kurulum için gereklidir**. Hiçbir web sayfasında
+oluşturabilir. Yerel ve Merkezi modlarda, aynı makinedeki bir tarayıcıda da **her kurulum için gereklidir**. Hiçbir web sayfasında
 gösterilmez; kurulum sayfası yalnızca nerede bulunabileceğini belirtir.
 
 <Screenshot
@@ -488,7 +488,7 @@ token'ı](../administration/password-recovery#the-setup-token).
 | <span class="ci-msg">Beklenmeyen bir hata oluştu.</span> | Sayfanın açıklayamadığı bir hata (ayrıntılar sunucu günlüğünde). | Sunucu günlüğünü kontrol edin; sayfayı yeniden yükleyip tekrar deneyin. |
 | Çok sayıda denemeden sonra bir hata sayfası (HTTP 429 Too Many Requests) | Kurulum formları oturum açma sınırını paylaşır: her istemci adresi için 5 dakikada 10 deneme. | 5 dakikaya kadar bekleyin. Yöneticiler sınırı `ContextIndex:RateLimiting:AuthPermitLimit` ve `AuthWindow` ayarlarıyla değiştirebilir. |
 | Kurulum yerine oturum açma sayfası açılıyor | Bir yönetici zaten var (başka bir tarayıcı sekmesinde veya CLI ile oluşturulmuş olabilir). | Oturum açın. Parolayı kimse bilmiyorsa sunucuda `contextindex reset-password <user>` komutunu kullanın. |
-| PostgreSQL kontrolleri başarısız oluyor | Kontrolün mesajına bakın. | [Bağlantıyı test et seçeneğinin yaptığı kontroller](#what-test-connection-checks), [pgvector kullanılamıyor](../troubleshooting/pgvector-not-available), [PostgreSQL bağlantı kontrolleri başarısız oluyor](../troubleshooting/postgresql-connection). |
+| PostgreSQL denetimleri başarısız oluyor | Denetimin mesajına bakın. | [Bağlantıyı test et neleri denetler](#what-test-connection-checks), [pgvector kullanılamıyor](../troubleshooting/pgvector-not-available), [PostgreSQL bağlantı denetimleri başarısız oluyor](../troubleshooting/postgresql-connection). |
 | <span class="ci-msg">Yönetim veritabanı yapılandırmayla belirlenmiştir (appsettings veya ortam değişkenleri) ve burada değiştirilemez.</span> | Veritabanı yapılandırmada belirlenmiş. | [Yapılandırmayı değiştirin](#when-the-database-is-set-by-configuration) ve yeniden başlatın. |
 
 ## Kullanım senaryoları {#use-cases}

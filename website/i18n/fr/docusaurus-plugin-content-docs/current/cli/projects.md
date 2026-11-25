@@ -37,7 +37,7 @@ Crée un projet dans le stockage de projets par défaut de l'installation (*Admi
 | Argument / option | Valeur par défaut | Effet |
 |---|---|---|
 | `<id>` | obligatoire | L'identifiant du projet : 1–63 lettres minuscules, chiffres, `-` ou `_`, commençant par une lettre ou un chiffre. Les majuscules sont converties en minuscules (`Shop` devient `shop`). Il ne peut pas être modifié par la suite. |
-| `--name <name>` | l'identifiant | Le nom d'affichage, de 1–120 caractères. |
+| `--name <name>` | l'identifiant | Le nom d'affichage, de 1 à 120 caractères. |
 | `--schedule <mode>` | `Inherit` | `Inherit` (la planification par défaut des paramètres), `Manual`, `Interval` ou `Watch`. Insensible à la casse ; une valeur inconnue devient `Inherit` sans message. Avec `Interval`, l'intervalle est celui défini par défaut dans les paramètres ; modifiez-le dans l'application web. |
 | `--folder <spec>` | aucun | Un dossier source ; répétez l'option pour ajouter d'autres dossiers (64 au maximum). Vous pouvez créer un projet sans dossiers et le compléter dans l'application web. |
 
@@ -51,7 +51,7 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 |---|---|---|
 | `name=path` | obligatoire, en premier | Le nom du dossier (1–63 lettres minuscules, chiffres, `-` ou `_`, unique dans le projet ; les majuscules sont converties en minuscules) et son chemin **absolu** tel qu'il est vu par cette machine (ou par le conteneur). Pour un miroir distant, laissez le chemin vide : `mirror=`. |
 | `kind=` | `documentation` | `documentation`, `code` ou `mixed`. |
-| `ref=` | – | Une branche, un tag ou un commit : indexe cette référence à partir des objets Git (mode Git `Ref`), jamais le worktree. |
+| `ref=` | – | Une branche, un tag ou un commit : indexe cette référence à partir des objets Git (mode Git `Ref`), jamais l'arbre de travail. |
 | `remote=` | – | L'URL d'un dépôt distant (`https://`, `ssh://` ou `git@host:path`, sans identifiants) : ContextIndex conserve un miroir privé dans le répertoire de données et indexe la référence (mode Git `RemoteMirror`). Nécessite un `ref=` (avant ou après cet élément). |
 | `scope=` | `local` | `local` ou `approved`. Les sources approuvées sont celles que les agents obtiennent avec `approvedOnly=true`. |
 | `git=` | déduit, voir ci-dessous | Le mode Git défini explicitement : `Auto`, `WorkingTree`, `Ref`, `RemoteMirror` ou `None` (système de fichiers simple, même dans un dépôt). |
@@ -112,7 +112,7 @@ contextindex projects remove <id>
 ```
 
 Supprime le projet et ses données d'index, et le retire des autorisations, des périmètres des clés d'API, des liens de projets, des exécutions et des diagnostics. Sa
-base de données de projet est **mise hors service**, sans être supprimée : le fichier ou la base de données PostgreSQL est conservé jusqu'à ce qu'un administrateur le supprime dans
+base de données de projet est **retirée**, et non supprimée : le fichier ou la base de données PostgreSQL est conservé jusqu'à ce qu'un administrateur le supprime dans
 *Administration → Connexions aux bases de données*. **Les fichiers sources et les dépôts ne sont jamais modifiés.** Sortie :
 <span class="ci-msg">Removed (index data deleted; source files untouched).</span> Aucune confirmation n'est demandée ; la suppression est
 consignée dans le journal d'audit.

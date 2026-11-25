@@ -1,6 +1,6 @@
 ---
 title: Graph-Explorer
-description: Die Graph-Explorer-Endpunkte der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+description: Die Graph-Explorer-Endpunkte der ContextIndex-HTTP-API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
 toc_max_heading_level: 2
 ---
 
@@ -18,50 +18,50 @@ Hinweise zum Lesen dieser Seite und der `curl`-Beispiele: [API-Referenz](../refe
 | [`GET /api/v1/graph/explorer/architecture`](#get-graph-explorer-architecture) | Architekturkarte: Projekte, Module, Dienste, Endpunkte, Worker, Einstiegspunkte, Datenbanken. | Lesen |
 | [`GET /api/v1/graph/explorer/knowledge`](#get-graph-explorer-knowledge) | Wissensgraph rund um eine Entität (Fokus). | Lesen |
 | [`GET /api/v1/graph/explorer/cross-project`](#get-graph-explorer-cross-project) | Projektübergreifende Karte: Projekte, ihre Datenbanken, Projektverknüpfungen und aufgelöste projektübergreifende Beziehungen. | Lesen |
-| [`GET /api/v1/graph/explorer/{view}/mermaid`](#get-graph-explorer-view-mermaid) | Mermaid-Flussdiagramm einer Explorer-Ansicht (files, architecture, knowledge, cross-project). | Lesen |
+| [`GET /api/v1/graph/explorer/{view}/mermaid`](#get-graph-explorer-view-mermaid) | Mermaid-Flussdiagramm einer Explorer-Ansicht (Dateien, Architektur, Wissen, projektübergreifend). | Lesen |
 
 ## `GET /api/v1/graph/explorer/files` {#get-graph-explorer-files}
 
 Dateigraph eines Projekts: Verzeichnisse, Dateien und ihre Abhängigkeiten.
 
-Quellordner und Verzeichnisse (Gruppen, die bei Bedarf über expand geöffnet werden), Dateien und Abhängigkeiten auf Dateiebene, abgeleitet aus den Beziehungen der Entitäten, die eine Datei definiert (Importe, Referenzen, Aufrufe, Vererbung, EF-Zuordnungen, Dokumentationslinks), sowie die Datenbankobjekte, die Dateien lesen oder schreiben. focus zeigt die ausgehenden und eingehenden Abhängigkeiten einer Datei. Begrenzung: depth, maxNodes und maxEdges sind durch die Graph-Grenzwerte des Servers begrenzt; completeness meldet Kürzungen, ausgelassene Knoten und Kanten, Scan-Grenzwerte, nicht aufgelöste Referenzen, ausgeschlossene abgeleitete Beziehungen und Zyklen. Knoten haben stabile, mit dem Projekt qualifizierte IDs (Entitäten verschiedener Projekte werden nie zusammengeführt); übergib Knoten-IDs in expand, um weitere bei Bedarf nachzuladen. Kanten fassen Beziehungen zusammen (count) und enthalten deren aussagekräftigsten Beleg (document, lines, certainty, resolution, provenance). Projekte, deren Datenbank ausfällt, werden in failedProjects aufgeführt (Teilergebnis).
+Quellordner und Verzeichnisse (Gruppen, die bei Bedarf über expand geöffnet werden), Dateien und Abhängigkeiten auf Dateiebene, abgeleitet aus den Beziehungen der Entitäten, die eine Datei definiert (Imports, Verweise, Aufrufe, Vererbung, EF-Mappings, Dokumentationslinks), sowie die Datenbankobjekte, die Dateien lesen oder schreiben. focus zeigt die ausgehenden und eingehenden Abhängigkeiten einer Datei. Begrenzt: depth, maxNodes und maxEdges werden durch die Graph-Grenzen des Servers gedeckelt; completeness meldet Kürzungen, ausgelassene Knoten und Kanten, Scan-Grenzen, unaufgelöste Verweise, ausgeschlossene abgeleitete Beziehungen und Zyklen. Knoten haben stabile, projektqualifizierte IDs (Entitäten verschiedener Projekte werden nie zusammengeführt); übergib Knoten-IDs in expand, um bei Bedarf mehr nachzuladen. Kanten fassen Beziehungen zusammen (count) und tragen ihren stärksten Beleg (Dokument, Zeilen, Sicherheit, Auflösung, Herkunft). Projekte, deren Datenbank fehlschlägt, stehen in failedProjects (Teilergebnis).
 
 | | |
 |---|---|
-| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; bei einem anderen Projekt lautet die Antwort `404`. |
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
 | Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `project` | query | Array von string | nein |  | Projekt-ID (für mehrere wiederholen: project=a&project=b). Der Dateigraph benötigt genau ein Projekt; die anderen Ansichten verwenden standardmässig alle Projekte, die du lesen darfst. |
-| `focus` | query | string | nein |  | files: eine Datei (Pfad, source/path oder Dokumentschlüssel); knowledge: ein Entitätsschlüssel oder -name; cross-project: eine Projekt-ID. |
-| `path` | query | string | nein |  | Dateigraph: das Verzeichnis (source/path), das als Wurzel des Baums angezeigt wird. |
-| `expand` | query | Array von string | nein |  | IDs der zu erweiternden Knoten (wiederholen): Verzeichnisse und Gruppen, Dateien, Entitäten (knowledge: Präfix out: oder in: für eine Richtung), Projekte (p:\{id\}). Höchstens 40. |
-| `depth` | query | integer (int32) | nein |  | Beziehungsebenen, die vom Ausgangspunkt aus verfolgt werden (standardmässig 3 für Traces, 1-2 im Explorer). Der Servergrenzwert (Systemeinstellungen) gilt; grössere Werte werden auf diesen reduziert.<br/>Bereich: 1 bis 8. |
-| `direction` | query | string, einer von `both`, `outgoing`, `incoming` | nein | `both` | Welche Beziehungen des Fokus verfolgt werden sollen.<br/>Zulässige Werte:<br/>- `both`: Ausgehend und eingehend (Standard).<br/>- `outgoing`: Was der Fokus verwendet.<br/>- `incoming`: Was den Fokus verwendet. |
-| `kind` | query | Array von string | nein |  | Nur Knoten dieser Arten (wiederholen): Entitätsarten (table, class, service, endpoint, ...) oder im Dateigraph Dateitypen (csharp, markdown, ...). Der Fokus bleibt immer erhalten. |
-| `relationKind` | query | Array von string | nein |  | Nur Beziehungen dieser Arten (wiederholen), zum Beispiel calls, reads, writes, references, foreign_key, depends_on.<br/>Gängige Werte:<br/>- `calls`: Methodenaufrufe<br/>- `reads`: Lesezugriffe auf Tabellen oder Sichten<br/>- `writes`: Schreibzugriffe auf Tabellen<br/>- `references`: Typ- und Symbolreferenzen<br/>- `foreign_key`: Fremdschlüssel zwischen Tabellen<br/>- `depends_on`: Deklarierte Abhängigkeiten |
-| `minimumCertainty` | query | string, einer von `verified`, `documented`, `inferred` | nein | `documented` | Mindestgewissheit der zu verwendenden Fakten.<br/>Zulässige Werte:<br/>- `verified`: Nur anhand von Code oder Schema verifizierte Fakten (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und in der Dokumentation angegebene Fakten (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); hat Vorrang vor includeInferred. |
-| `branch` | query | string | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten zählen, wenn mindestens ein Belegdokument aus dem Branch stammt). |
-| `approvedOnly` | query | boolean | nein | `false` | Nur Belege aus genehmigten (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
-| `committedOnly` | query | boolean | nein | `false` | Nur Belege aus committeten Git-Inhalten; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
-| `includeStructure` | query | boolean | nein | `false` | Ansicht knowledge: auch Enthaltenseinsbeziehungen verfolgen (Tabelle zu Spalten, Klasse zu Mitgliedern, Dokument zu Abschnitten). |
-| `maxNodes` | query | integer (int32) | nein |  | Maximale Anzahl von Knoten im Ergebnis. Der Servergrenzwert (Systemeinstellungen) gilt; grössere Werte werden auf diesen reduziert.<br/>Bereich: 1 bis 1000. |
-| `maxEdges` | query | integer (int32) | nein |  | Maximale Anzahl von Kanten im Ergebnis (standardmässig vier pro Knoten). Der Servergrenzwert (Systemeinstellungen) gilt; grössere Werte werden auf diesen reduziert.<br/>Bereich: 1 bis zum Servergrenzwert. |
+| `project` | Abfrage | Array von Zeichenfolgen | nein |  | Projekt-ID (für mehrere wiederholen: project=a&project=b). Der Dateigraph braucht genau ein Projekt; die anderen Ansichten verwenden standardmässig alle Projekte, die du lesen darfst. |
+| `focus` | Abfrage | Zeichenfolge | nein |  | files: eine Datei (Pfad, source/path oder Dokumentschlüssel); knowledge: ein Entitätsschlüssel oder -name; cross-project: eine Projekt-ID. |
+| `path` | Abfrage | Zeichenfolge | nein |  | Dateigraph: das Verzeichnis (source/path), das als Wurzel des Baums angezeigt wird. |
+| `expand` | Abfrage | Array von Zeichenfolgen | nein |  | Zu erweiternde Knoten-IDs (wiederholbar): Verzeichnisse und Gruppen, Dateien, Entitäten (knowledge: Präfix out: oder in: für eine Richtung), Projekte (p:\{id\}). Höchstens 40. |
+| `depth` | Abfrage | Ganzzahl (int32) | nein |  | Zu verfolgende Beziehungsebenen ab dem Start (Standard 3 für Traces, 1-2 im Explorer). Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 8. |
+| `direction` | Abfrage | Zeichenfolge, einer der Werte `both`, `outgoing`, `incoming` | nein | `both` | Welchen Beziehungen des Fokus gefolgt wird.<br/>Erlaubte Werte:<br/>- `both`: Ausgehend und eingehend (Standard).<br/>- `outgoing`: Was der Fokus verwendet.<br/>- `incoming`: Was den Fokus verwendet. |
+| `kind` | Abfrage | Array von Zeichenfolgen | nein |  | Nur Knoten dieser Arten (wiederholbar): Entitätsarten (table, class, service, endpoint, ...) oder im Dateigraph Dateiarten (csharp, markdown, ...). Der Fokus bleibt immer erhalten. |
+| `relationKind` | Abfrage | Array von Zeichenfolgen | nein |  | Nur Beziehungen dieser Arten (wiederholbar), zum Beispiel calls, reads, writes, references, foreign_key, depends_on.<br/>Übliche Werte:<br/>- `calls`: Methodenaufrufe<br/>- `reads`: Lesezugriffe auf Tabellen oder Sichten<br/>- `writes`: Schreibzugriffe auf Tabellen<br/>- `references`: Typ- und Symbolverweise<br/>- `foreign_key`: Fremdschlüssel zwischen Tabellen<br/>- `depends_on`: Deklarierte Abhängigkeiten |
+| `minimumCertainty` | Abfrage | Zeichenfolge, einer der Werte `verified`, `documented`, `inferred` | nein | `documented` | Geringste Sicherheit der zu verwendenden Fakten.<br/>Erlaubte Werte:<br/>- `verified`: Nur aus Code oder Schema verifizierte Fakten (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und in der Dokumentation genannte Fakten (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); überschreibt includeInferred. |
+| `branch` | Abfrage | Zeichenfolge | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten zählen, wenn mindestens ein Belegdokument aus dem Branch stammt). |
+| `approvedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus freigegebenen (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
+| `committedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus committetem Git-Inhalt; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
+| `includeStructure` | Abfrage | boolesch | nein | `false` | Ansicht knowledge: auch Enthaltensein folgen (Tabelle zu Spalten, Klasse zu Membern, Dokument zu Abschnitten). |
+| `maxNodes` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl Knoten im Ergebnis. Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 1000. |
+| `maxEdges` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl Kanten im Ergebnis (Standard: vier pro Knoten). Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
 **Beispiel**
 
@@ -74,44 +74,44 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Architekturkarte: Projekte, Module, Dienste, Endpunkte, Worker, Einstiegspunkte, Datenbanken.
 
-Nach Projekt und Modul (Ordner auf oberster Ebene) gruppierte Komponenten mit verifizierten (aufgelöster Framework-Basistyp), dokumentierten oder abgeleiteten (Namenskonvention) Rollen sowie der Kommunikation zwischen ihnen, zusammengefasst aus den Beziehungen ihrer Mitglieder. crossBoundary kennzeichnet Kanten zwischen Modulen oder Projekten. Grosse Module sind eingeklappt (erweitere sie über ihre ID). Begrenzung: depth, maxNodes und maxEdges sind durch die Graph-Grenzwerte des Servers begrenzt; completeness meldet Kürzungen, ausgelassene Knoten und Kanten, Scan-Grenzwerte, nicht aufgelöste Referenzen, ausgeschlossene abgeleitete Beziehungen und Zyklen. Knoten haben stabile, mit dem Projekt qualifizierte IDs (Entitäten verschiedener Projekte werden nie zusammengeführt); übergib Knoten-IDs in expand, um weitere bei Bedarf nachzuladen. Kanten fassen Beziehungen zusammen (count) und enthalten deren aussagekräftigsten Beleg (document, lines, certainty, resolution, provenance). Projekte, deren Datenbank ausfällt, werden in failedProjects aufgeführt (Teilergebnis).
+Komponenten, gruppiert nach Projekt und Modul (oberster Ordner), mit Rollen, die verifiziert (aufgelöster Framework-Basistyp), dokumentiert oder abgeleitet (Namenskonvention) sind, und der Kommunikation zwischen ihnen, zusammengefasst aus den Beziehungen ihrer Mitglieder. crossBoundary markiert Kanten zwischen Modulen oder Projekten. Grosse Module werden eingeklappt (per ID aufklappen). Begrenzt: depth, maxNodes und maxEdges werden durch die Graph-Grenzen des Servers gedeckelt; completeness meldet Kürzungen, ausgelassene Knoten und Kanten, Scan-Grenzen, unaufgelöste Verweise, ausgeschlossene abgeleitete Beziehungen und Zyklen. Knoten haben stabile, projektqualifizierte IDs (Entitäten verschiedener Projekte werden nie zusammengeführt); übergib Knoten-IDs in expand, um bei Bedarf mehr nachzuladen. Kanten fassen Beziehungen zusammen (count) und tragen ihren stärksten Beleg (Dokument, Zeilen, Sicherheit, Auflösung, Herkunft). Projekte, deren Datenbank fehlschlägt, stehen in failedProjects (Teilergebnis).
 
 | | |
 |---|---|
-| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; bei einem anderen Projekt lautet die Antwort `404`. |
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
 | Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `project` | query | Array von string | nein |  | Projekt-ID (für mehrere wiederholen: project=a&project=b). Der Dateigraph benötigt genau ein Projekt; die anderen Ansichten verwenden standardmässig alle Projekte, die du lesen darfst. |
-| `focus` | query | string | nein |  | files: eine Datei (Pfad, source/path oder Dokumentschlüssel); knowledge: ein Entitätsschlüssel oder -name; cross-project: eine Projekt-ID. |
-| `path` | query | string | nein |  | Dateigraph: das Verzeichnis (source/path), das als Wurzel des Baums angezeigt wird. |
-| `expand` | query | Array von string | nein |  | IDs der zu erweiternden Knoten (wiederholen): Verzeichnisse und Gruppen, Dateien, Entitäten (knowledge: Präfix out: oder in: für eine Richtung), Projekte (p:\{id\}). Höchstens 40. |
-| `depth` | query | integer (int32) | nein |  | Beziehungsebenen, die vom Ausgangspunkt aus verfolgt werden (standardmässig 3 für Traces, 1-2 im Explorer). Der Servergrenzwert (Systemeinstellungen) gilt; grössere Werte werden auf diesen reduziert.<br/>Bereich: 1 bis 8. |
-| `direction` | query | string, einer von `both`, `outgoing`, `incoming` | nein | `both` | Welche Beziehungen des Fokus verfolgt werden sollen.<br/>Zulässige Werte:<br/>- `both`: Ausgehend und eingehend (Standard).<br/>- `outgoing`: Was der Fokus verwendet.<br/>- `incoming`: Was den Fokus verwendet. |
-| `kind` | query | Array von string | nein |  | Nur Knoten dieser Arten (wiederholen): Entitätsarten (table, class, service, endpoint, ...) oder im Dateigraph Dateitypen (csharp, markdown, ...). Der Fokus bleibt immer erhalten. |
-| `relationKind` | query | Array von string | nein |  | Nur Beziehungen dieser Arten (wiederholen), zum Beispiel calls, reads, writes, references, foreign_key, depends_on.<br/>Gängige Werte:<br/>- `calls`: Methodenaufrufe<br/>- `reads`: Lesezugriffe auf Tabellen oder Sichten<br/>- `writes`: Schreibzugriffe auf Tabellen<br/>- `references`: Typ- und Symbolreferenzen<br/>- `foreign_key`: Fremdschlüssel zwischen Tabellen<br/>- `depends_on`: Deklarierte Abhängigkeiten |
-| `minimumCertainty` | query | string, einer von `verified`, `documented`, `inferred` | nein | `documented` | Mindestgewissheit der zu verwendenden Fakten.<br/>Zulässige Werte:<br/>- `verified`: Nur anhand von Code oder Schema verifizierte Fakten (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und in der Dokumentation angegebene Fakten (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); hat Vorrang vor includeInferred. |
-| `branch` | query | string | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten zählen, wenn mindestens ein Belegdokument aus dem Branch stammt). |
-| `approvedOnly` | query | boolean | nein | `false` | Nur Belege aus genehmigten (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
-| `committedOnly` | query | boolean | nein | `false` | Nur Belege aus committeten Git-Inhalten; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
-| `includeStructure` | query | boolean | nein | `false` | Ansicht knowledge: auch Enthaltenseinsbeziehungen verfolgen (Tabelle zu Spalten, Klasse zu Mitgliedern, Dokument zu Abschnitten). |
-| `maxNodes` | query | integer (int32) | nein |  | Maximale Anzahl von Knoten im Ergebnis. Der Servergrenzwert (Systemeinstellungen) gilt; grössere Werte werden auf diesen reduziert.<br/>Bereich: 1 bis 1000. |
-| `maxEdges` | query | integer (int32) | nein |  | Maximale Anzahl von Kanten im Ergebnis (standardmässig vier pro Knoten). Der Servergrenzwert (Systemeinstellungen) gilt; grössere Werte werden auf diesen reduziert.<br/>Bereich: 1 bis zum Servergrenzwert. |
+| `project` | Abfrage | Array von Zeichenfolgen | nein |  | Projekt-ID (für mehrere wiederholen: project=a&project=b). Der Dateigraph braucht genau ein Projekt; die anderen Ansichten verwenden standardmässig alle Projekte, die du lesen darfst. |
+| `focus` | Abfrage | Zeichenfolge | nein |  | files: eine Datei (Pfad, source/path oder Dokumentschlüssel); knowledge: ein Entitätsschlüssel oder -name; cross-project: eine Projekt-ID. |
+| `path` | Abfrage | Zeichenfolge | nein |  | Dateigraph: das Verzeichnis (source/path), das als Wurzel des Baums angezeigt wird. |
+| `expand` | Abfrage | Array von Zeichenfolgen | nein |  | Zu erweiternde Knoten-IDs (wiederholbar): Verzeichnisse und Gruppen, Dateien, Entitäten (knowledge: Präfix out: oder in: für eine Richtung), Projekte (p:\{id\}). Höchstens 40. |
+| `depth` | Abfrage | Ganzzahl (int32) | nein |  | Zu verfolgende Beziehungsebenen ab dem Start (Standard 3 für Traces, 1-2 im Explorer). Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 8. |
+| `direction` | Abfrage | Zeichenfolge, einer der Werte `both`, `outgoing`, `incoming` | nein | `both` | Welchen Beziehungen des Fokus gefolgt wird.<br/>Erlaubte Werte:<br/>- `both`: Ausgehend und eingehend (Standard).<br/>- `outgoing`: Was der Fokus verwendet.<br/>- `incoming`: Was den Fokus verwendet. |
+| `kind` | Abfrage | Array von Zeichenfolgen | nein |  | Nur Knoten dieser Arten (wiederholbar): Entitätsarten (table, class, service, endpoint, ...) oder im Dateigraph Dateiarten (csharp, markdown, ...). Der Fokus bleibt immer erhalten. |
+| `relationKind` | Abfrage | Array von Zeichenfolgen | nein |  | Nur Beziehungen dieser Arten (wiederholbar), zum Beispiel calls, reads, writes, references, foreign_key, depends_on.<br/>Übliche Werte:<br/>- `calls`: Methodenaufrufe<br/>- `reads`: Lesezugriffe auf Tabellen oder Sichten<br/>- `writes`: Schreibzugriffe auf Tabellen<br/>- `references`: Typ- und Symbolverweise<br/>- `foreign_key`: Fremdschlüssel zwischen Tabellen<br/>- `depends_on`: Deklarierte Abhängigkeiten |
+| `minimumCertainty` | Abfrage | Zeichenfolge, einer der Werte `verified`, `documented`, `inferred` | nein | `documented` | Geringste Sicherheit der zu verwendenden Fakten.<br/>Erlaubte Werte:<br/>- `verified`: Nur aus Code oder Schema verifizierte Fakten (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und in der Dokumentation genannte Fakten (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); überschreibt includeInferred. |
+| `branch` | Abfrage | Zeichenfolge | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten zählen, wenn mindestens ein Belegdokument aus dem Branch stammt). |
+| `approvedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus freigegebenen (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
+| `committedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus committetem Git-Inhalt; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
+| `includeStructure` | Abfrage | boolesch | nein | `false` | Ansicht knowledge: auch Enthaltensein folgen (Tabelle zu Spalten, Klasse zu Membern, Dokument zu Abschnitten). |
+| `maxNodes` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl Knoten im Ergebnis. Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 1000. |
+| `maxEdges` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl Kanten im Ergebnis (Standard: vier pro Knoten). Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
 **Beispiel**
 
@@ -124,44 +124,44 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Wissensgraph rund um eine Entität (Fokus).
 
-Per Breitensuche ermittelte Nachbarschaft einer Entität (Funktionen, Dokumente, Klassen, Methoden, Dienste, Tabellen, Spalten, Schlüssel, Trigger, Prozeduren, Endpunkte, Diagramme) mit Herkunftsangaben zu jeder Beziehung. Mehrdeutige Namen liefern 409 mit Kandidaten zurück. Begrenzung: depth, maxNodes und maxEdges sind durch die Graph-Grenzwerte des Servers begrenzt; completeness meldet Kürzungen, ausgelassene Knoten und Kanten, Scan-Grenzwerte, nicht aufgelöste Referenzen, ausgeschlossene abgeleitete Beziehungen und Zyklen. Knoten haben stabile, mit dem Projekt qualifizierte IDs (Entitäten verschiedener Projekte werden nie zusammengeführt); übergib Knoten-IDs in expand, um weitere bei Bedarf nachzuladen. Kanten fassen Beziehungen zusammen (count) und enthalten deren aussagekräftigsten Beleg (document, lines, certainty, resolution, provenance). Projekte, deren Datenbank ausfällt, werden in failedProjects aufgeführt (Teilergebnis).
+Nachbarschaft einer Entität in Breitensuche (Features, Dokumente, Klassen, Methoden, Dienste, Tabellen, Spalten, Schlüssel, Trigger, Prozeduren, Endpunkte, Diagramme) mit Herkunftsangabe zu jeder Beziehung. Mehrdeutige Namen liefern 409 mit Kandidaten. Begrenzt: depth, maxNodes und maxEdges werden durch die Graph-Grenzen des Servers gedeckelt; completeness meldet Kürzungen, ausgelassene Knoten und Kanten, Scan-Grenzen, unaufgelöste Verweise, ausgeschlossene abgeleitete Beziehungen und Zyklen. Knoten haben stabile, projektqualifizierte IDs (Entitäten verschiedener Projekte werden nie zusammengeführt); übergib Knoten-IDs in expand, um bei Bedarf mehr nachzuladen. Kanten fassen Beziehungen zusammen (count) und tragen ihren stärksten Beleg (Dokument, Zeilen, Sicherheit, Auflösung, Herkunft). Projekte, deren Datenbank fehlschlägt, stehen in failedProjects (Teilergebnis).
 
 | | |
 |---|---|
-| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; bei einem anderen Projekt lautet die Antwort `404`. |
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
 | Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `project` | query | Array von string | nein |  | Projekt-ID (für mehrere wiederholen: project=a&project=b). Der Dateigraph benötigt genau ein Projekt; die anderen Ansichten verwenden standardmässig alle Projekte, die du lesen darfst. |
-| `focus` | query | string | nein |  | files: eine Datei (Pfad, source/path oder Dokumentschlüssel); knowledge: ein Entitätsschlüssel oder -name; cross-project: eine Projekt-ID. |
-| `path` | query | string | nein |  | Dateigraph: das Verzeichnis (source/path), das als Wurzel des Baums angezeigt wird. |
-| `expand` | query | Array von string | nein |  | IDs der zu erweiternden Knoten (wiederholen): Verzeichnisse und Gruppen, Dateien, Entitäten (knowledge: Präfix out: oder in: für eine Richtung), Projekte (p:\{id\}). Höchstens 40. |
-| `depth` | query | integer (int32) | nein |  | Beziehungsebenen, die vom Ausgangspunkt aus verfolgt werden (standardmässig 3 für Traces, 1-2 im Explorer). Der Servergrenzwert (Systemeinstellungen) gilt; grössere Werte werden auf diesen reduziert.<br/>Bereich: 1 bis 8. |
-| `direction` | query | string, einer von `both`, `outgoing`, `incoming` | nein | `both` | Welche Beziehungen des Fokus verfolgt werden sollen.<br/>Zulässige Werte:<br/>- `both`: Ausgehend und eingehend (Standard).<br/>- `outgoing`: Was der Fokus verwendet.<br/>- `incoming`: Was den Fokus verwendet. |
-| `kind` | query | Array von string | nein |  | Nur Knoten dieser Arten (wiederholen): Entitätsarten (table, class, service, endpoint, ...) oder im Dateigraph Dateitypen (csharp, markdown, ...). Der Fokus bleibt immer erhalten. |
-| `relationKind` | query | Array von string | nein |  | Nur Beziehungen dieser Arten (wiederholen), zum Beispiel calls, reads, writes, references, foreign_key, depends_on.<br/>Gängige Werte:<br/>- `calls`: Methodenaufrufe<br/>- `reads`: Lesezugriffe auf Tabellen oder Sichten<br/>- `writes`: Schreibzugriffe auf Tabellen<br/>- `references`: Typ- und Symbolreferenzen<br/>- `foreign_key`: Fremdschlüssel zwischen Tabellen<br/>- `depends_on`: Deklarierte Abhängigkeiten |
-| `minimumCertainty` | query | string, einer von `verified`, `documented`, `inferred` | nein | `documented` | Mindestgewissheit der zu verwendenden Fakten.<br/>Zulässige Werte:<br/>- `verified`: Nur anhand von Code oder Schema verifizierte Fakten (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und in der Dokumentation angegebene Fakten (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); hat Vorrang vor includeInferred. |
-| `branch` | query | string | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten zählen, wenn mindestens ein Belegdokument aus dem Branch stammt). |
-| `approvedOnly` | query | boolean | nein | `false` | Nur Belege aus genehmigten (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
-| `committedOnly` | query | boolean | nein | `false` | Nur Belege aus committeten Git-Inhalten; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
-| `includeStructure` | query | boolean | nein | `false` | Ansicht knowledge: auch Enthaltenseinsbeziehungen verfolgen (Tabelle zu Spalten, Klasse zu Mitgliedern, Dokument zu Abschnitten). |
-| `maxNodes` | query | integer (int32) | nein |  | Maximale Anzahl von Knoten im Ergebnis. Der Servergrenzwert (Systemeinstellungen) gilt; grössere Werte werden auf diesen reduziert.<br/>Bereich: 1 bis 1000. |
-| `maxEdges` | query | integer (int32) | nein |  | Maximale Anzahl von Kanten im Ergebnis (standardmässig vier pro Knoten). Der Servergrenzwert (Systemeinstellungen) gilt; grössere Werte werden auf diesen reduziert.<br/>Bereich: 1 bis zum Servergrenzwert. |
+| `project` | Abfrage | Array von Zeichenfolgen | nein |  | Projekt-ID (für mehrere wiederholen: project=a&project=b). Der Dateigraph braucht genau ein Projekt; die anderen Ansichten verwenden standardmässig alle Projekte, die du lesen darfst. |
+| `focus` | Abfrage | Zeichenfolge | nein |  | files: eine Datei (Pfad, source/path oder Dokumentschlüssel); knowledge: ein Entitätsschlüssel oder -name; cross-project: eine Projekt-ID. |
+| `path` | Abfrage | Zeichenfolge | nein |  | Dateigraph: das Verzeichnis (source/path), das als Wurzel des Baums angezeigt wird. |
+| `expand` | Abfrage | Array von Zeichenfolgen | nein |  | Zu erweiternde Knoten-IDs (wiederholbar): Verzeichnisse und Gruppen, Dateien, Entitäten (knowledge: Präfix out: oder in: für eine Richtung), Projekte (p:\{id\}). Höchstens 40. |
+| `depth` | Abfrage | Ganzzahl (int32) | nein |  | Zu verfolgende Beziehungsebenen ab dem Start (Standard 3 für Traces, 1-2 im Explorer). Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 8. |
+| `direction` | Abfrage | Zeichenfolge, einer der Werte `both`, `outgoing`, `incoming` | nein | `both` | Welchen Beziehungen des Fokus gefolgt wird.<br/>Erlaubte Werte:<br/>- `both`: Ausgehend und eingehend (Standard).<br/>- `outgoing`: Was der Fokus verwendet.<br/>- `incoming`: Was den Fokus verwendet. |
+| `kind` | Abfrage | Array von Zeichenfolgen | nein |  | Nur Knoten dieser Arten (wiederholbar): Entitätsarten (table, class, service, endpoint, ...) oder im Dateigraph Dateiarten (csharp, markdown, ...). Der Fokus bleibt immer erhalten. |
+| `relationKind` | Abfrage | Array von Zeichenfolgen | nein |  | Nur Beziehungen dieser Arten (wiederholbar), zum Beispiel calls, reads, writes, references, foreign_key, depends_on.<br/>Übliche Werte:<br/>- `calls`: Methodenaufrufe<br/>- `reads`: Lesezugriffe auf Tabellen oder Sichten<br/>- `writes`: Schreibzugriffe auf Tabellen<br/>- `references`: Typ- und Symbolverweise<br/>- `foreign_key`: Fremdschlüssel zwischen Tabellen<br/>- `depends_on`: Deklarierte Abhängigkeiten |
+| `minimumCertainty` | Abfrage | Zeichenfolge, einer der Werte `verified`, `documented`, `inferred` | nein | `documented` | Geringste Sicherheit der zu verwendenden Fakten.<br/>Erlaubte Werte:<br/>- `verified`: Nur aus Code oder Schema verifizierte Fakten (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und in der Dokumentation genannte Fakten (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); überschreibt includeInferred. |
+| `branch` | Abfrage | Zeichenfolge | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten zählen, wenn mindestens ein Belegdokument aus dem Branch stammt). |
+| `approvedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus freigegebenen (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
+| `committedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus committetem Git-Inhalt; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
+| `includeStructure` | Abfrage | boolesch | nein | `false` | Ansicht knowledge: auch Enthaltensein folgen (Tabelle zu Spalten, Klasse zu Membern, Dokument zu Abschnitten). |
+| `maxNodes` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl Knoten im Ergebnis. Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 1000. |
+| `maxEdges` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl Kanten im Ergebnis (Standard: vier pro Knoten). Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
 **Beispiel**
 
@@ -172,44 +172,44 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/graph/explorer/cross-project` {#get-graph-explorer-cross-project}
 
-Projektübergreifende Übersicht: Projekte, ihre Datenbanken, Projektverknüpfungen und aufgelöste projektübergreifende Beziehungen.
+Projektübergreifende Karte: Projekte, ihre Datenbanken, Projektverknüpfungen und aufgelöste projektübergreifende Beziehungen.
 
-Ein Knoten pro lesbarem Projekt mit seiner Datenbank (sqlite, postgresql, shared-*). Kanten: konfigurierte Projektverknüpfungen (deklariert) und Beziehungen, die der Linker von einem Projekt zu einem anderen aufgelöst hat, zusammengefasst pro Projektpaar; focus oder expand=p:\{id\} zeigt sie für jede Entität einzeln an. Beziehungen, die ausschliesslich anhand des Namens aufgelöst wurden, und Übereinstimmungen von Endpunktverträgen zwischen verknüpften Projekten werden als abgeleitet ausgewiesen. Begrenzt: depth, maxNodes und maxEdges werden durch die Graph-Limits des Servers beschränkt; completeness meldet Kürzungen, ausgelassene Knoten und Kanten, Scan-Limits, nicht aufgelöste Referenzen, ausgeschlossene abgeleitete Beziehungen und Zyklen. Knoten haben stabile, durch das Projekt qualifizierte IDs (Entitäten verschiedener Projekte werden nie zusammengeführt); übergib Knoten-IDs in expand, um weitere bei Bedarf nachzuladen. Kanten fassen Beziehungen zusammen (count) und enthalten deren stärkste Belege (Dokument, Zeilen, Gewissheit, Auflösung, Herkunft). Projekte, bei denen der Datenbankzugriff fehlschlägt, werden in failedProjects aufgeführt (Teilergebnis).
+Ein Knoten pro lesbarem Projekt mit seiner Datenbank (sqlite, postgresql, shared-*). Kanten: konfigurierte Projektverknüpfungen (declared) und Beziehungen, die der Linker von einem Projekt in ein anderes aufgelöst hat, zusammengefasst pro Projektpaar; focus oder expand=p:\{id\} zeigt sie Entität für Entität. Beziehungen, die nur über den Namen aufgelöst wurden, und Treffer über Endpunktverträge zwischen verknüpften Projekten werden als inferred gemeldet. Begrenzt: depth, maxNodes und maxEdges werden durch die Graph-Grenzen des Servers gedeckelt; completeness meldet Kürzungen, ausgelassene Knoten und Kanten, Scan-Grenzen, unaufgelöste Verweise, ausgeschlossene abgeleitete Beziehungen und Zyklen. Knoten haben stabile, projektqualifizierte IDs (Entitäten verschiedener Projekte werden nie zusammengeführt); übergib Knoten-IDs in expand, um bei Bedarf mehr nachzuladen. Kanten fassen Beziehungen zusammen (count) und tragen ihren stärksten Beleg (Dokument, Zeilen, Sicherheit, Auflösung, Herkunft). Projekte, deren Datenbank fehlschlägt, stehen in failedProjects (Teilergebnis).
 
 | | |
 |---|---|
-| Zugriff | Lesen: jeder authentifizierte Aufrufer. Sichtbar sind nur Projekte, die der Aufrufer lesen darf; bei einem anderen Projekt lautet die Antwort `404`. |
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
 | Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `project` | query | Array von Zeichenfolgen | nein |  | Projekt-ID (für mehrere wiederholen: project=a&project=b). Der Dateigraph benötigt genau ein Projekt; die anderen Ansichten berücksichtigen standardmässig alle Projekte, die du lesen darfst. |
-| `focus` | query | Zeichenfolge | nein |  | files: eine Datei (Pfad, source/path oder Dokumentschlüssel); knowledge: ein Entitätsschlüssel oder -name; cross-project: eine Projekt-ID. |
-| `path` | query | Zeichenfolge | nein |  | Dateigraph: das Verzeichnis (source/path), das als Wurzel des Baums angezeigt wird. |
-| `expand` | query | Array von Zeichenfolgen | nein |  | Zu erweiternde Knoten-IDs (wiederholen): Verzeichnisse und Gruppen, Dateien, Entitäten (knowledge: Präfix out: oder in: für eine Richtung), Projekte (p:\{id\}). Höchstens 40. |
-| `depth` | query | Ganzzahl (int32) | nein |  | Beziehungsebenen, die vom Start aus verfolgt werden sollen (standardmässig 3 für Traces, 1-2 im Explorer). Das Serverlimit (Systemeinstellungen) gilt; grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 8. |
-| `direction` | query | Zeichenfolge, einer der Werte `both`, `outgoing`, `incoming` | nein | `both` | Welche Beziehungen des Fokus verfolgt werden sollen.<br/>Zulässige Werte:<br/>- `both`: Ausgehend und eingehend (Standard).<br/>- `outgoing`: Was der Fokus verwendet.<br/>- `incoming`: Was den Fokus verwendet. |
-| `kind` | query | Array von Zeichenfolgen | nein |  | Nur Knoten dieser Arten (wiederholen): Entitätsarten (table, class, service, endpoint, ...) oder im Dateigraph Dateitypen (csharp, markdown, ...). Der Fokus bleibt immer erhalten. |
-| `relationKind` | query | Array von Zeichenfolgen | nein |  | Nur Beziehungen dieser Arten (wiederholen), zum Beispiel calls, reads, writes, references, foreign_key, depends_on.<br/>Gängige Werte:<br/>- `calls`: Methodenaufrufe<br/>- `reads`: Lesezugriffe auf Tabellen oder Sichten<br/>- `writes`: Schreibzugriffe auf Tabellen<br/>- `references`: Typ- und Symbolreferenzen<br/>- `foreign_key`: Fremdschlüssel zwischen Tabellen<br/>- `depends_on`: Deklarierte Abhängigkeiten |
-| `minimumCertainty` | query | Zeichenfolge, einer der Werte `verified`, `documented`, `inferred` | nein | `documented` | Mindestgewissheit der zu verwendenden Fakten.<br/>Zulässige Werte:<br/>- `verified`: Nur anhand von Code oder Schema verifizierte Fakten (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und in der Dokumentation angegebene Fakten (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); überschreibt includeInferred. |
-| `branch` | query | Zeichenfolge | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten zählen, wenn mindestens ein Belegdokument aus dem Branch stammt). |
-| `approvedOnly` | query | boolesch | nein | `false` | Nur Belege aus freigegebenen (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
-| `committedOnly` | query | boolesch | nein | `false` | Nur Belege aus committeten Git-Inhalten; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
-| `includeStructure` | query | boolesch | nein | `false` | Ansicht knowledge: auch Enthaltenseinsbeziehungen verfolgen (Tabelle zu Spalten, Klasse zu Membern, Dokument zu Abschnitten). |
-| `maxNodes` | query | Ganzzahl (int32) | nein |  | Maximale Anzahl Knoten im Ergebnis. Das Serverlimit (Systemeinstellungen) gilt; grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 1000. |
-| `maxEdges` | query | Ganzzahl (int32) | nein |  | Maximale Anzahl Kanten im Ergebnis (standardmässig vier pro Knoten). Das Serverlimit (Systemeinstellungen) gilt; grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis zum Serverlimit. |
+| `project` | Abfrage | Array von Zeichenfolgen | nein |  | Projekt-ID (für mehrere wiederholen: project=a&project=b). Der Dateigraph braucht genau ein Projekt; die anderen Ansichten verwenden standardmässig alle Projekte, die du lesen darfst. |
+| `focus` | Abfrage | Zeichenfolge | nein |  | files: eine Datei (Pfad, source/path oder Dokumentschlüssel); knowledge: ein Entitätsschlüssel oder -name; cross-project: eine Projekt-ID. |
+| `path` | Abfrage | Zeichenfolge | nein |  | Dateigraph: das Verzeichnis (source/path), das als Wurzel des Baums angezeigt wird. |
+| `expand` | Abfrage | Array von Zeichenfolgen | nein |  | Zu erweiternde Knoten-IDs (wiederholbar): Verzeichnisse und Gruppen, Dateien, Entitäten (knowledge: Präfix out: oder in: für eine Richtung), Projekte (p:\{id\}). Höchstens 40. |
+| `depth` | Abfrage | Ganzzahl (int32) | nein |  | Zu verfolgende Beziehungsebenen ab dem Start (Standard 3 für Traces, 1-2 im Explorer). Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 8. |
+| `direction` | Abfrage | Zeichenfolge, einer der Werte `both`, `outgoing`, `incoming` | nein | `both` | Welchen Beziehungen des Fokus gefolgt wird.<br/>Erlaubte Werte:<br/>- `both`: Ausgehend und eingehend (Standard).<br/>- `outgoing`: Was der Fokus verwendet.<br/>- `incoming`: Was den Fokus verwendet. |
+| `kind` | Abfrage | Array von Zeichenfolgen | nein |  | Nur Knoten dieser Arten (wiederholbar): Entitätsarten (table, class, service, endpoint, ...) oder im Dateigraph Dateiarten (csharp, markdown, ...). Der Fokus bleibt immer erhalten. |
+| `relationKind` | Abfrage | Array von Zeichenfolgen | nein |  | Nur Beziehungen dieser Arten (wiederholbar), zum Beispiel calls, reads, writes, references, foreign_key, depends_on.<br/>Übliche Werte:<br/>- `calls`: Methodenaufrufe<br/>- `reads`: Lesezugriffe auf Tabellen oder Sichten<br/>- `writes`: Schreibzugriffe auf Tabellen<br/>- `references`: Typ- und Symbolverweise<br/>- `foreign_key`: Fremdschlüssel zwischen Tabellen<br/>- `depends_on`: Deklarierte Abhängigkeiten |
+| `minimumCertainty` | Abfrage | Zeichenfolge, einer der Werte `verified`, `documented`, `inferred` | nein | `documented` | Geringste Sicherheit der zu verwendenden Fakten.<br/>Erlaubte Werte:<br/>- `verified`: Nur aus Code oder Schema verifizierte Fakten (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und in der Dokumentation genannte Fakten (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); überschreibt includeInferred. |
+| `branch` | Abfrage | Zeichenfolge | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten zählen, wenn mindestens ein Belegdokument aus dem Branch stammt). |
+| `approvedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus freigegebenen (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
+| `committedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus committetem Git-Inhalt; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
+| `includeStructure` | Abfrage | boolesch | nein | `false` | Ansicht knowledge: auch Enthaltensein folgen (Tabelle zu Spalten, Klasse zu Membern, Dokument zu Abschnitten). |
+| `maxNodes` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl Knoten im Ergebnis. Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 1000. |
+| `maxEdges` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl Kanten im Ergebnis (Standard: vier pro Knoten). Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
@@ -222,45 +222,45 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/graph/explorer/{view}/mermaid` {#get-graph-explorer-view-mermaid}
 
-Mermaid-Flussdiagramm einer Explorer-Ansicht (files, architecture, knowledge, cross-project).
+Mermaid-Flussdiagramm einer Explorer-Ansicht (Dateien, Architektur, Wissen, projektübergreifend).
 
-Dieselben Parameter wie bei der Ansicht; Gruppen werden zu Teilgraphen. Durchgezogene Pfeile: verifiziert/dokumentiert; gepunktete: abgeleitet; '?': unbekannt.
+Dieselben Parameter wie die Ansicht; Gruppen werden zu Subgraphen. Durchgezogene Pfeile: verified/documented; gepunktet: inferred; '?': unbekannt.
 
 | | |
 |---|---|
-| Zugriff | Lesen: jeder authentifizierte Aufrufer. Sichtbar sind nur Projekte, die der Aufrufer lesen darf; bei einem anderen Projekt lautet die Antwort `404`. |
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
 | Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `view` | path | Zeichenfolge, einer der Werte `files`, `architecture`, `knowledge`, `cross-project` | ja |  | Darzustellende Explorer-Ansicht.<br/>Zulässige Werte:<br/>- `files`: Verzeichnisse, Dateien und ihre Abhängigkeiten (ein Projekt).<br/>- `architecture`: Module, Dienste, Endpunkte, Worker und Datenbanken.<br/>- `knowledge`: Die Nachbarschaft einer Entität (Fokus).<br/>- `cross-project`: Projekte und die Beziehungen zwischen ihnen. |
-| `project` | query | Array von Zeichenfolgen | nein |  | Projekt-ID (für mehrere wiederholen: project=a&project=b). Der Dateigraph benötigt genau ein Projekt; die anderen Ansichten berücksichtigen standardmässig alle Projekte, die du lesen darfst. |
-| `focus` | query | Zeichenfolge | nein |  | files: eine Datei (Pfad, source/path oder Dokumentschlüssel); knowledge: ein Entitätsschlüssel oder -name; cross-project: eine Projekt-ID. |
-| `path` | query | Zeichenfolge | nein |  | Dateigraph: das Verzeichnis (source/path), das als Wurzel des Baums angezeigt wird. |
-| `expand` | query | Array von Zeichenfolgen | nein |  | Zu erweiternde Knoten-IDs (wiederholen): Verzeichnisse und Gruppen, Dateien, Entitäten (knowledge: Präfix out: oder in: für eine Richtung), Projekte (p:\{id\}). Höchstens 40. |
-| `depth` | query | Ganzzahl (int32) | nein |  | Beziehungsebenen, die vom Start aus verfolgt werden sollen (standardmässig 3 für Traces, 1-2 im Explorer). Das Serverlimit (Systemeinstellungen) gilt; grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 8. |
-| `direction` | query | Zeichenfolge, einer der Werte `both`, `outgoing`, `incoming` | nein | `both` | Welche Beziehungen des Fokus verfolgt werden sollen.<br/>Zulässige Werte:<br/>- `both`: Ausgehend und eingehend (Standard).<br/>- `outgoing`: Was der Fokus verwendet.<br/>- `incoming`: Was den Fokus verwendet. |
-| `kind` | query | Array von Zeichenfolgen | nein |  | Nur Knoten dieser Arten (wiederholen): Entitätsarten (table, class, service, endpoint, ...) oder im Dateigraph Dateitypen (csharp, markdown, ...). Der Fokus bleibt immer erhalten. |
-| `relationKind` | query | Array von Zeichenfolgen | nein |  | Nur Beziehungen dieser Arten (wiederholen), zum Beispiel calls, reads, writes, references, foreign_key, depends_on.<br/>Gängige Werte:<br/>- `calls`: Methodenaufrufe<br/>- `reads`: Lesezugriffe auf Tabellen oder Sichten<br/>- `writes`: Schreibzugriffe auf Tabellen<br/>- `references`: Typ- und Symbolreferenzen<br/>- `foreign_key`: Fremdschlüssel zwischen Tabellen<br/>- `depends_on`: Deklarierte Abhängigkeiten |
-| `minimumCertainty` | query | Zeichenfolge, einer der Werte `verified`, `documented`, `inferred` | nein | `documented` | Mindestgewissheit der zu verwendenden Fakten.<br/>Zulässige Werte:<br/>- `verified`: Nur anhand von Code oder Schema verifizierte Fakten (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und in der Dokumentation angegebene Fakten (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); überschreibt includeInferred. |
-| `branch` | query | Zeichenfolge | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten zählen, wenn mindestens ein Belegdokument aus dem Branch stammt). |
-| `approvedOnly` | query | boolesch | nein | `false` | Nur Belege aus freigegebenen (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
-| `committedOnly` | query | boolesch | nein | `false` | Nur Belege aus committeten Git-Inhalten; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
-| `includeStructure` | query | boolesch | nein | `false` | Ansicht knowledge: auch Enthaltenseinsbeziehungen verfolgen (Tabelle zu Spalten, Klasse zu Membern, Dokument zu Abschnitten). |
-| `maxNodes` | query | Ganzzahl (int32) | nein |  | Maximale Anzahl Knoten im Ergebnis. Das Serverlimit (Systemeinstellungen) gilt; grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 1000. |
-| `maxEdges` | query | Ganzzahl (int32) | nein |  | Maximale Anzahl Kanten im Ergebnis (standardmässig vier pro Knoten). Das Serverlimit (Systemeinstellungen) gilt; grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis zum Serverlimit. |
+| `view` | Pfad | Zeichenfolge, einer der Werte `files`, `architecture`, `knowledge`, `cross-project` | ja |  | Darzustellende Explorer-Ansicht.<br/>Erlaubte Werte:<br/>- `files`: Verzeichnisse, Dateien und ihre Abhängigkeiten (ein Projekt).<br/>- `architecture`: Module, Dienste, Endpunkte, Worker und Datenbanken.<br/>- `knowledge`: Die Nachbarschaft einer Entität (Fokus).<br/>- `cross-project`: Projekte und die Beziehungen zwischen ihnen. |
+| `project` | Abfrage | Array von Zeichenfolgen | nein |  | Projekt-ID (für mehrere wiederholen: project=a&project=b). Der Dateigraph braucht genau ein Projekt; die anderen Ansichten verwenden standardmässig alle Projekte, die du lesen darfst. |
+| `focus` | Abfrage | Zeichenfolge | nein |  | files: eine Datei (Pfad, source/path oder Dokumentschlüssel); knowledge: ein Entitätsschlüssel oder -name; cross-project: eine Projekt-ID. |
+| `path` | Abfrage | Zeichenfolge | nein |  | Dateigraph: das Verzeichnis (source/path), das als Wurzel des Baums angezeigt wird. |
+| `expand` | Abfrage | Array von Zeichenfolgen | nein |  | Zu erweiternde Knoten-IDs (wiederholbar): Verzeichnisse und Gruppen, Dateien, Entitäten (knowledge: Präfix out: oder in: für eine Richtung), Projekte (p:\{id\}). Höchstens 40. |
+| `depth` | Abfrage | Ganzzahl (int32) | nein |  | Zu verfolgende Beziehungsebenen ab dem Start (Standard 3 für Traces, 1-2 im Explorer). Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 8. |
+| `direction` | Abfrage | Zeichenfolge, einer der Werte `both`, `outgoing`, `incoming` | nein | `both` | Welchen Beziehungen des Fokus gefolgt wird.<br/>Erlaubte Werte:<br/>- `both`: Ausgehend und eingehend (Standard).<br/>- `outgoing`: Was der Fokus verwendet.<br/>- `incoming`: Was den Fokus verwendet. |
+| `kind` | Abfrage | Array von Zeichenfolgen | nein |  | Nur Knoten dieser Arten (wiederholbar): Entitätsarten (table, class, service, endpoint, ...) oder im Dateigraph Dateiarten (csharp, markdown, ...). Der Fokus bleibt immer erhalten. |
+| `relationKind` | Abfrage | Array von Zeichenfolgen | nein |  | Nur Beziehungen dieser Arten (wiederholbar), zum Beispiel calls, reads, writes, references, foreign_key, depends_on.<br/>Übliche Werte:<br/>- `calls`: Methodenaufrufe<br/>- `reads`: Lesezugriffe auf Tabellen oder Sichten<br/>- `writes`: Schreibzugriffe auf Tabellen<br/>- `references`: Typ- und Symbolverweise<br/>- `foreign_key`: Fremdschlüssel zwischen Tabellen<br/>- `depends_on`: Deklarierte Abhängigkeiten |
+| `minimumCertainty` | Abfrage | Zeichenfolge, einer der Werte `verified`, `documented`, `inferred` | nein | `documented` | Geringste Sicherheit der zu verwendenden Fakten.<br/>Erlaubte Werte:<br/>- `verified`: Nur aus Code oder Schema verifizierte Fakten (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und in der Dokumentation genannte Fakten (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); überschreibt includeInferred. |
+| `branch` | Abfrage | Zeichenfolge | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten zählen, wenn mindestens ein Belegdokument aus dem Branch stammt). |
+| `approvedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus freigegebenen (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
+| `committedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus committetem Git-Inhalt; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
+| `includeStructure` | Abfrage | boolesch | nein | `false` | Ansicht knowledge: auch Enthaltensein folgen (Tabelle zu Spalten, Klasse zu Membern, Dokument zu Abschnitten). |
+| `maxNodes` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl Knoten im Ergebnis. Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 1000. |
+| `maxEdges` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl Kanten im Ergebnis (Standard: vier pro Knoten). Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `text/plain`: Zeichenfolge |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
@@ -286,10 +286,10 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `startLine` | Ganzzahl (int32) | ja |  |
 | `endLine` | Ganzzahl (int32) | ja |  |
 | `certainty` | Zeichenfolge | ja |  |
-| `scope` | Zeichenfolge | nein | Standardwert: `local`. |
-| `branch` | Zeichenfolge, nullable | nein |  |
-| `commit` | Zeichenfolge, nullable | nein |  |
-| `uncommitted` | boolesch | nein | Standardwert: `false`. |
+| `scope` | Zeichenfolge | nein | Standard: `local`. |
+| `branch` | Zeichenfolge, null zulässig | nein |  |
+| `commit` | Zeichenfolge, null zulässig | nein |  |
+| `uncommitted` | boolesch | nein | Standard: `false`. |
 
 ### `ExplorerCompleteness` {#schema-explorercompleteness}
 
@@ -338,13 +338,13 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `location` | [`EntityLocation`](#schema-entitylocation) | ja |  |
 | `fromKey` | Zeichenfolge | ja |  |
 | `toKey` | Zeichenfolge | ja |  |
-| `fromName` | Zeichenfolge, nullable | nein |  |
-| `toName` | Zeichenfolge, nullable | nein |  |
+| `fromName` | Zeichenfolge, null zulässig | nein |  |
+| `toName` | Zeichenfolge, null zulässig | nein |  |
 | `kind` | Zeichenfolge | ja |  |
 | `certainty` | Zeichenfolge | ja |  |
 | `resolution` | Zeichenfolge | ja |  |
-| `origin` | Zeichenfolge, nullable | nein |  |
-| `description` | Zeichenfolge, nullable | nein |  |
+| `origin` | Zeichenfolge, null zulässig | nein |  |
+| `description` | Zeichenfolge, null zulässig | nein |  |
 
 ### `ExplorerGraph` {#schema-explorergraph}
 
@@ -353,8 +353,8 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `view` | Zeichenfolge | ja |  |
 | `nodes` | Array von [`ExplorerNode`](#schema-explorernode) | nein |  |
 | `edges` | Array von [`ExplorerEdge`](#schema-exploreredge) | nein |  |
-| `focusId` | Zeichenfolge, nullable | nein |  |
-| `cycles` | Array von Arrays von Zeichenfolgen | nein |  |
+| `focusId` | Zeichenfolge, null zulässig | nein |  |
+| `cycles` | Array von Array von Zeichenfolgen | nein |  |
 | `completeness` | [`ExplorerCompleteness`](#schema-explorercompleteness) | ja |  |
 | `includedCertainty` | Zeichenfolge | nein |  |
 | `projects` | Array von [`SearchedProject`](#schema-searchedproject) | nein |  |
@@ -374,27 +374,27 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `kind` | Zeichenfolge | ja |  |
 | `category` | Zeichenfolge | ja |  |
 | `label` | Zeichenfolge | ja |  |
-| `key` | Zeichenfolge, nullable | nein |  |
-| `projectId` | Zeichenfolge, nullable | nein |  |
-| `parent` | Zeichenfolge, nullable | nein |  |
+| `key` | Zeichenfolge, null zulässig | nein |  |
+| `projectId` | Zeichenfolge, null zulässig | nein |  |
+| `parent` | Zeichenfolge, null zulässig | nein |  |
 | `isGroup` | boolesch | nein |  |
 | `collapsed` | boolesch | nein |  |
 | `memberCount` | Ganzzahl (int32) | nein |  |
-| `counts` | Zuordnung von Zeichenfolge zu Ganzzahl (int32), nullable | nein |  |
-| `summary` | Zeichenfolge, nullable | nein |  |
-| `role` | Zeichenfolge, nullable | nein |  |
-| `roleCertainty` | Zeichenfolge, nullable | nein |  |
-| `certainty` | Zeichenfolge, nullable | nein |  |
-| `location` | [`EntityLocation`](#schema-entitylocation), nullable | nein |  |
+| `counts` | Zuordnung von Zeichenfolgen zu Werten vom Typ Ganzzahl (int32), null zulässig | nein |  |
+| `summary` | Zeichenfolge, null zulässig | nein |  |
+| `role` | Zeichenfolge, null zulässig | nein |  |
+| `roleCertainty` | Zeichenfolge, null zulässig | nein |  |
+| `certainty` | Zeichenfolge, null zulässig | nein |  |
+| `location` | [`EntityLocation`](#schema-entitylocation), null zulässig | nein |  |
 | `resolved` | boolesch | nein |  |
 | `focus` | boolesch | nein |  |
 | `distance` | Ganzzahl (int32) | nein |  |
 | `expandable` | boolesch | nein |  |
-| `storage` | Zeichenfolge, nullable | nein |  |
-| `status` | Zeichenfolge, nullable | nein |  |
+| `storage` | Zeichenfolge, null zulässig | nein |  |
+| `status` | Zeichenfolge, null zulässig | nein |  |
 | `uncommittedOnly` | boolesch | nein |  |
 | `localOnly` | boolesch | nein |  |
-| `properties` | Zuordnung von Zeichenfolge zu Zeichenfolge, nullable | nein |  |
+| `properties` | Zuordnung von Zeichenfolgen zu Werten vom Typ Zeichenfolge, null zulässig | nein |  |
 
 ### `ProjectFailure` {#schema-projectfailure}
 
@@ -408,9 +408,9 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `id` | Zeichenfolge | ja |  |
-| `name` | Zeichenfolge, nullable | nein |  |
-| `storage` | Zeichenfolge, nullable | nein |  |
+| `name` | Zeichenfolge, null zulässig | nein |  |
+| `storage` | Zeichenfolge, null zulässig | nein |  |
 | `status` | Zeichenfolge | ja |  |
-| `error` | Zeichenfolge, nullable | nein |  |
+| `error` | Zeichenfolge, null zulässig | nein |  |
 
 {/* END GENERATED API REFERENCE */}

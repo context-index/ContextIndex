@@ -1,9 +1,9 @@
 ---
 title: "contextindex mcp"
-description: "stdio üzerinden çalışan yerel, salt okunur MCP sunucusu: ne yapar, ne gerektirir, bir kodlama aracısı onu nasıl başlatır ve iletileri ne anlama gelir."
+description: "stdio üzerinden çalışan yerel, salt okunur MCP sunucusu: ne yapar, ne gerektirir, bir kodlama ajanı onu nasıl başlatır ve mesajları ne anlama gelir."
 ---
 
-`contextindex mcp`, **yerel MCP sunucusunu** çalıştırır: Model Context Protocol üzerinden **stdin ve stdout** aracılığıyla iletişim kurar; böylece bir kodlama aracısı
+`contextindex mcp`, **yerel MCP sunucusunu** çalıştırır: Model Context Protocol üzerinden **stdin ve stdout** aracılığıyla iletişim kurar; böylece bir kodlama ajanı
 (Claude Code, Codex CLI, VS Code, Cursor ve diğerleri) onu bir alt süreç olarak başlatabilir ve yerel dizine sorular yöneltebilir. Web uygulamasının
 uzak `/mcp` uç noktasıyla aynı araç kümesini sunar; ağ bağlantısı, API anahtarı veya oturum açma gerektirmez.
 
@@ -11,7 +11,7 @@ uzak `/mcp` uç noktasıyla aynı araç kümesini sunar; ağ bağlantısı, API 
 contextindex mcp [--data <data-directory>]
 ```
 
-Komutun kendine özgü bir seçeneği yoktur. Normalde bu komutu bir terminalde kendiniz çalıştırmazsınız: aracı onu başlatır ve onunla iletişim kurar.
+Komutun kendine özgü bir seçeneği yoktur. Normalde bu komutu bir terminalde kendiniz çalıştırmazsınız: ajan onu başlatır ve onunla iletişim kurar.
 
 ## Ne yapar {#what-it-does}
 
@@ -25,7 +25,7 @@ Komutun kendine özgü bir seçeneği yoktur. Normalde bu komutu bir terminalde 
 | Dizinleme | Yok. Sunucu mevcut dizinden yanıt verir. Web uygulamasının zamanlamalarıyla veya [`contextindex index`](./index-command.md) komutuyla dizini güncel tutun. |
 | Çalışma süresi | İstemci stdin akışını kapatana veya süreci durdurana kadar. |
 
-Sunucu ayrıca başlangıçta istemciye, aracıya nereden başlayacağını söyleyen **talimatlar** gönderir:
+Sunucu ayrıca başlangıçta istemciye, ajana nereden başlayacağını söyleyen **talimatlar** gönderir:
 
 > ContextIndex provides read-only, source-backed knowledge about indexed software projects (documentation, source code, database
 > schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
@@ -37,9 +37,9 @@ Sunucu ayrıca başlangıçta istemciye, aracıya nereden başlayacağını söy
 ## Gereksinimler {#requirements}
 
 - **Başlatılmış** bir veri dizini: web uygulaması bu dizinle bir kez çalıştırılmış (ilk çalıştırma kurulumu) veya `contextindex migrate` komutu
-  veritabanını oluşturmuş olmalıdır. Boş bir klasörde sunucu durur (bkz. [İletiler](#messages)).
+  veritabanını oluşturmuş olmalıdır. Boş bir klasörde sunucu durur (bkz. [Mesajlar](#messages)).
 - Dizinleme yapan kurulumla **aynı veri dizini ve veritabanı**: CLI [yapılandırma kuralları](./index.md#configuration)
-  geçerlidir. Sunucunun hangi klasörü kullanacağını aracının ortamı belirler; bu nedenle dizin, ilgili kullanıcının varsayılan klasöründe değilse istemci
+  geçerlidir. Sunucunun hangi klasörü kullanacağını ajanın ortamı belirler; bu nedenle dizin, ilgili kullanıcının varsayılan klasöründe değilse istemci
   yapılandırmasında `ContextIndex__DataDirectory` değerini ayarlayın.
 - **Aynı şema sürümü**: daha yeni bir ContextIndex sürümünün `mcp` komutu, web uygulaması veya `contextindex migrate` komutu
   yükseltme yapana kadar eski bir veritabanını reddeder; her sürüm de kendisinden daha yeni bir sürümün veritabanını reddeder.
@@ -74,7 +74,7 @@ Sunucu ayrıca başlangıçta istemciye, aracıya nereden başlayacağını söy
   (`startup_timeout_sec` ayarı bu süreyi artırır).
 
 Her istemci (Claude Code, Codex CLI, VS Code ve GitHub Copilot, Cursor ve diğerleri) için hem stdio hem de HTTP
-kod parçacıkları [Bir kodlama aracısını bağlama](../mcp/connect-a-client.md) sayfasındadır.
+kod parçacıkları [Bir kodlama ajanını bağlama](../mcp/connect-a-client.md) sayfasındadır.
 
 ## Elle deneme {#trying-it-by-hand}
 
@@ -82,9 +82,9 @@ Sunucu, stdin üzerinden JSON-RPC iletilerini bekler. Başladığını görmek i
 istemci `initialize` gönderene kadar stdout akışına hiçbir şey yazmaz; stdin akışını kapattığınızda (Windows üzerinde Ctrl+Z ve ardından Enter, Linux ve macOS üzerinde Ctrl+D) veya Ctrl+C tuşlarına bastığınızda sonlanır.
 Gerçek testler için bir MCP istemcisi veya `contextindex` komutu ve `mcp` bağımsız değişkeniyle MCP Inspector kullanın.
 
-## İletiler {#messages}
+## Mesajlar {#messages}
 
-| İleti (stderr) | Neden | Çözüm |
+| Mesaj (stderr) | Neden | Çözüm |
 |---|---|---|
 | <span class="ci-msg">error: ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Veri dizini (veya yapılandırılmış veritabanı) boştur. Genellikle istemci, sunucuyu web uygulamasından farklı bir kullanıcıyla veya farklı bir veri diziniyle başlatır. | Aynı ortamda `contextindex info` komutuyla klasörü kontrol edin; istemci yapılandırmasında `ContextIndex__DataDirectory` değerini ayarlayın. Yeni bir kurulumda web uygulamasını bir kez çalıştırın veya `contextindex migrate` komutunu çalıştırın. |
 | <span class="ci-msg">error: The database schema is older than this ContextIndex version (&lt;version&gt;; pending migrations: &lt;list&gt;). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | CLI, veritabanından önce güncellenmiştir. | Yeni web uygulamasını başlatın veya [`contextindex migrate`](./migrate.md) komutunu çalıştırın. |
@@ -93,7 +93,7 @@ Gerçek testler için bir MCP istemcisi veya `contextindex` komutu ve `mcp` bağ
 Üçü de süreci `2` çıkış koduyla sonlandırır; istemci genellikle sunucunun kapandığını veya başlatılamadığını bildirir ve
 stderr satırlarını MCP günlüğünde gösterir.
 
-:::tip[Aracı hiçbir proje görmüyor]
+:::tip[Ajan hiçbir proje görmüyor]
 
 Sunucu yalnızca **kendi** veri dizini ve veritabanındaki projeleri okur. `get_project_information` hiçbir proje döndürmüyorsa sunucu
 web uygulamasından farklı bir veri diziniyle çalışıyordur: istemciyle aynı ortamda çalıştırılan `contextindex info` komutunun
@@ -104,6 +104,6 @@ web uygulamasından farklı bir veri diziniyle çalışıyordur: istemciyle ayn�
 ## İlgili sayfalar {#related-pages}
 
 - [MCP](../mcp/index.md): yerel ve uzak MCP karşılaştırması.
-- [Bir kodlama aracısını bağlama](../mcp/connect-a-client.md) ve [Araç başvurusu](../mcp/tools.md).
+- [Bir kodlama ajanını bağlama](../mcp/connect-a-client.md) ve [Araç başvurusu](../mcp/tools.md).
 - [HTTP üzerinden uzak MCP](../mcp/remote-mcp.md): web uygulamasının `/mcp` uç noktası.
 - [CLI başvurusu](./index.md): yapılandırma, veri dizini, çıkış kodları.

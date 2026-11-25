@@ -1,11 +1,11 @@
 ---
-title: Administração de notificações
-description: Os endpoints de administração de notificações da HTTP API do ContextIndex com acesso, parâmetros, corpos dos pedidos e das respostas, códigos de estado e exemplos de curl.
+title: Administração das notificações
+description: Os endpoints de administração das notificações da HTTP API do ContextIndex com acesso, parâmetros, corpos dos pedidos e das respostas, códigos de estado e exemplos de curl.
 toc_max_heading_level: 2
 ---
 
 Os canais de notificação da instalação: e-mail, Telegram e webhooks com as respetivas definições e a matriz de tipos de evento, mensagens
-de teste, webhooks do sistema, o registo de entregas com novas tentativas e as conversas do Telegram dos utilizadores. Apenas sessão de administrador; as palavras-passe,
+de teste, webhooks do sistema, o registo de entregas com novas tentativas e as conversas do Telegram dos utilizadores. Apenas com sessão de administrador; as palavras-passe,
 os tokens e os URL dos webhooks nunca são devolvidos. Na interface web: [Notificações](../../administration/notifications).
 
 Como ler esta página e os exemplos de `curl`: [Referência da API](../reference).
@@ -14,24 +14,24 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 
 | Endpoint | Resumo | Acesso |
 |---|---|---|
-| [`GET /api/v1/admin/notifications`](#get-admin-notifications) | Definições dos canais (segredos apenas como hasSmtpPassword/hasTelegramToken), a matriz de tipos de evento, webhooks do sistema e contagens da fila. | Administrador |
-| [`PUT /api/v1/admin/notifications/settings`](#put-admin-notifications-settings) | Guardar canais, regras de entrega, políticas dos canais e a matriz de tipos de evento. Os segredos são apenas de escrita: null mantém, "" remove (auditado sem valores). | Administrador |
+| [`GET /api/v1/admin/notifications`](#get-admin-notifications) | Definições dos canais (segredos apenas como hasSmtpPassword/hasTelegramToken), a matriz de tipos de evento, os webhooks do sistema e as contagens da fila. | Administrador |
+| [`PUT /api/v1/admin/notifications/settings`](#put-admin-notifications-settings) | Guardar canais, regras de entrega, políticas de canal e a matriz de tipos de evento. Os segredos são só de escrita: null mantém, "" remove (auditado sem valores). | Administrador |
 | [`POST /api/v1/admin/notifications/test/email`](#post-admin-notifications-test-email) | Enviar um e-mail de teste com as definições SMTP guardadas (destinatário predefinido: o endereço do próprio administrador). | Administrador |
-| [`POST /api/v1/admin/notifications/test/telegram`](#post-admin-notifications-test-telegram) | Verificar o token do bot (getMe) e enviar uma mensagem de teste para um ID de conversa (predefinição: a conversa associada ao administrador). | Administrador |
+| [`POST /api/v1/admin/notifications/test/telegram`](#post-admin-notifications-test-telegram) | Verificar o token do bot (getMe) e enviar uma mensagem de teste para um ID de chat (predefinição: o chat ligado do administrador). | Administrador |
 | [`GET /api/v1/admin/notifications/webhooks`](#get-admin-notifications-webhooks) | Webhooks do sistema (nunca o URL nem os segredos). | Administrador |
-| [`POST /api/v1/admin/notifications/webhooks`](#post-admin-notifications-webhooks) | Adicionar um webhook do sistema (URL verificado segundo as regras de SSRF; URL e segredos armazenados de forma encriptada). | Administrador |
-| [`GET /api/v1/admin/notifications/webhooks/{id}`](#get-admin-notifications-webhooks-id) | Um webhook do sistema (nunca o URL nem os segredos); o Location de um webhook criado. | Administrador |
-| [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | Alterar um webhook do sistema (url com valor null mantém o URL; segredos: null mantém, "" remove). | Administrador |
+| [`POST /api/v1/admin/notifications/webhooks`](#post-admin-notifications-webhooks) | Adicionar um webhook do sistema (URL verificado segundo as regras de SSRF; URL e segredos guardados encriptados). | Administrador |
+| [`GET /api/v1/admin/notifications/webhooks/{id}`](#get-admin-notifications-webhooks-id) | Um webhook do sistema (nunca o URL nem os segredos); a Location de um webhook criado. | Administrador |
+| [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | Alterar um webhook do sistema (url null mantém o URL; segredos: null mantém, "" remove). | Administrador |
 | [`DELETE /api/v1/admin/notifications/webhooks/{id}`](#delete-admin-notifications-webhooks-id) | Remover um webhook do sistema. | Administrador |
 | [`POST /api/v1/admin/notifications/webhooks/{id}/test`](#post-admin-notifications-webhooks-id-test) | Enviar agora uma mensagem de teste para um webhook do sistema. | Administrador |
-| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Registo de entregas, das mais recentes para as mais antigas (estado, tentativas, erro expurgado de dados sensíveis; nunca os segredos das mensagens). Paginar com ?before=&lt;nextBeforeId>. | Administrador |
-| [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | Voltar a colocar na fila uma entrega falhada ou suprimida (auditado). | Administrador |
-| [`GET /api/v1/admin/notifications/telegram`](#get-admin-notifications-telegram) | Utilizadores com uma conversa do Telegram associada. | Administrador |
-| [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | Definir (ou remover com null) o ID de conversa do Telegram de um utilizador, verificado pelo administrador (auditado). | Administrador |
+| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Registo de entregas, mais recentes primeiro (estado, tentativas, erro sanitizado; nunca segredos das mensagens). Paginar com ?before=&lt;nextBeforeId>. | Administrador |
+| [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | Colocar novamente em fila uma entrega com falha ou suprimida (auditado). | Administrador |
+| [`GET /api/v1/admin/notifications/telegram`](#get-admin-notifications-telegram) | Utilizadores com um chat do Telegram ligado. | Administrador |
+| [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | Definir (ou, com null, remover) o ID de chat do Telegram de um utilizador, verificado pelo administrador (auditado). | Administrador |
 
 ## `GET /api/v1/admin/notifications` {#get-admin-notifications}
 
-Definições dos canais (segredos apenas como hasSmtpPassword/hasTelegramToken), a matriz de tipos de evento, webhooks do sistema e contagens da fila.
+Definições dos canais (segredos apenas como hasSmtpPassword/hasTelegramToken), a matriz de tipos de evento, os webhooks do sistema e as contagens da fila.
 
 | | |
 |---|---|
@@ -59,7 +59,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/notifications/settings` {#put-admin-notifications-settings}
 
-Guardar canais, regras de entrega, políticas dos canais e a matriz de tipos de evento. Os segredos são apenas de escrita: null mantém, "" remove (auditado sem valores).
+Guardar canais, regras de entrega, políticas de canal e a matriz de tipos de evento. Os segredos são só de escrita: null mantém, "" remove (auditado sem valores).
 
 | | |
 |---|---|
@@ -70,9 +70,9 @@ Guardar canais, regras de entrega, políticas dos canais e a matriz de tipos de 
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -80,7 +80,7 @@ Guardar canais, regras de entrega, políticas dos canais e a matriz de tipos de 
 |---|---|
 | `application/json` | [`NotificationSettingsUpdate`](#schema-notificationsettingsupdate) |
 
-Exemplo (Predefinições (os segredos armazenados são mantidos)):
+Exemplo (Predefinições (os segredos guardados são mantidos)):
 
 ```json
 {
@@ -149,15 +149,15 @@ Enviar um e-mail de teste com as definições SMTP guardadas (destinatário pred
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (opcional)
 
 | Tipo de conteúdo | Esquema |
 |---|---|
-| `application/json` | [`TestRequest`](#schema-testrequest), admite null |
+| `application/json` | [`TestRequest`](#schema-testrequest), anulável |
 
 Exemplo (E-mail de teste para um endereço):
 
@@ -192,7 +192,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/notifications/test/telegram` {#post-admin-notifications-test-telegram}
 
-Verificar o token do bot (getMe) e enviar uma mensagem de teste para um ID de conversa (predefinição: a conversa associada ao administrador).
+Verificar o token do bot (getMe) e enviar uma mensagem de teste para um ID de chat (predefinição: o chat ligado do administrador).
 
 | | |
 |---|---|
@@ -203,15 +203,15 @@ Verificar o token do bot (getMe) e enviar uma mensagem de teste para um ID de co
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (opcional)
 
 | Tipo de conteúdo | Esquema |
 |---|---|
-| `application/json` | [`TestRequest`](#schema-testrequest), admite null |
+| `application/json` | [`TestRequest`](#schema-testrequest), anulável |
 
 Exemplo (E-mail de teste para um endereço):
 
@@ -274,7 +274,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/notifications/webhooks` {#post-admin-notifications-webhooks}
 
-Adicionar um webhook do sistema (URL verificado segundo as regras de SSRF; URL e segredos armazenados de forma encriptada).
+Adicionar um webhook do sistema (URL verificado segundo as regras de SSRF; URL e segredos guardados encriptados).
 
 | | |
 |---|---|
@@ -285,9 +285,9 @@ Adicionar um webhook do sistema (URL verificado segundo as regras de SSRF; URL e
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -335,7 +335,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/webhooks/{id}` {#get-admin-notifications-webhooks-id}
 
-Um webhook do sistema (nunca o URL nem os segredos); o Location de um webhook criado.
+Um webhook do sistema (nunca o URL nem os segredos); a Location de um webhook criado.
 
 | | |
 |---|---|
@@ -345,9 +345,9 @@ Um webhook do sistema (nunca o URL nem os segredos); o Location de um webhook cr
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `id` | caminho | string (uuid) | sim |  | ID do webhook do sistema. |
+| `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID do webhook do sistema. |
 
 **Respostas**
 
@@ -369,7 +369,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/notifications/webhooks/{id}` {#put-admin-notifications-webhooks-id}
 
-Alterar um webhook do sistema (url com valor null mantém o URL; segredos: null mantém, "" remove).
+Alterar um webhook do sistema (url null mantém o URL; segredos: null mantém, "" remove).
 
 | | |
 |---|---|
@@ -380,10 +380,10 @@ Alterar um webhook do sistema (url com valor null mantém o URL; segredos: null 
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `id` | caminho | string (uuid) | sim |  | ID do webhook do sistema. |
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+| `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID do webhook do sistema. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -442,10 +442,10 @@ Remover um webhook do sistema.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `id` | caminho | string (uuid) | sim |  | ID do webhook do sistema. |
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+| `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID do webhook do sistema. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -480,17 +480,17 @@ Enviar agora uma mensagem de teste para um webhook do sistema.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `id` | caminho | string (uuid) | sim |  | Identificador do webhook do sistema. |
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (preenchidos aqui). |
+| `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID do webhook do sistema. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
 | Estado | Significado | Corpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
-| `400` | Pedido incorreto | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -507,7 +507,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/deliveries` {#get-admin-notifications-deliveries}
 
-Registo de entregas, das mais recentes para as mais antigas (estado, tentativas, erro sem informações sensíveis; nunca os segredos das mensagens). Paginar com ?before=&lt;nextBeforeId>.
+Registo de entregas, mais recentes primeiro (estado, tentativas, erro sanitizado; nunca segredos das mensagens). Paginar com ?before=&lt;nextBeforeId>.
 
 | | |
 |---|---|
@@ -517,21 +517,21 @@ Registo de entregas, das mais recentes para as mais antigas (estado, tentativas,
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `status` | consulta | string | não |  | Apenas entregas com este estado.<br/>Valores comuns:<br/>- `pending`: A aguardar envio<br/>- `sending`: A enviar<br/>- `retrying`: Falhou, nova tentativa mais tarde<br/>- `sent`: Entregue<br/>- `failed`: Sem mais tentativas<br/>- `suppressed`: Não enviada (horário de silêncio, canal desativado) |
-| `channel` | consulta | string | não |  | Apenas entregas deste canal.<br/>Valores comuns:<br/>- `inapp`: Na interface web<br/>- `email`: E-mail<br/>- `telegram`: Telegram<br/>- `webhook`: Webhook |
-| `type` | consulta | string | não |  | Apenas entregas deste tipo de notificação. |
-| `userId` | consulta | string | não |  | Apenas este utilizador (identificador do utilizador). |
+| `status` | consulta | cadeia de caracteres | não |  | Apenas entregas com este estado.<br/>Valores comuns:<br/>- `pending`: A aguardar envio<br/>- `sending`: A enviar<br/>- `retrying`: Falhou, nova tentativa mais tarde<br/>- `sent`: Entregue<br/>- `failed`: Abandonada<br/>- `suppressed`: Não enviada (horas de silêncio, canal desativado) |
+| `channel` | consulta | cadeia de caracteres | não |  | Apenas entregas deste canal.<br/>Valores comuns:<br/>- `inapp`: Na interface web<br/>- `email`: E-mail<br/>- `telegram`: Telegram<br/>- `webhook`: Webhook |
+| `type` | consulta | cadeia de caracteres | não |  | Apenas entregas deste tipo de notificação. |
+| `userId` | consulta | cadeia de caracteres | não |  | Apenas este utilizador (ID do utilizador). |
 | `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
-| `before` | consulta | inteiro (int64) | não |  | Cursor de paginação: apenas entregas anteriores a este identificador (nextBefore da página anterior).<br/>Intervalo: de 1 até ao limite do servidor. |
+| `before` | consulta | inteiro (int64) | não |  | Cursor de paginação: apenas entregas mais antigas do que este ID (nextBefore da página anterior).<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
 
 | Estado | Significado | Corpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`DeliveryPage`](#schema-deliverypage) |
-| `400` | Pedido incorreto | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -546,7 +546,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/notifications/deliveries/{id}/retry` {#post-admin-notifications-deliveries-id-retry}
 
-Colocar novamente na fila uma entrega falhada ou suprimida (com registo de auditoria).
+Colocar novamente em fila uma entrega com falha ou suprimida (auditado).
 
 | | |
 |---|---|
@@ -557,17 +557,17 @@ Colocar novamente na fila uma entrega falhada ou suprimida (com registo de audit
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `id` | caminho | inteiro (int64) | sim |  | Identificador da entrega.<br/>Intervalo: de 1 até ao limite do servidor. |
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (preenchidos aqui). |
+| `id` | caminho | inteiro (int64) | sim |  | ID da entrega.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
 | Estado | Significado | Corpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`DeliveryView`](#schema-deliveryview) |
-| `400` | Pedido incorreto | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -584,7 +584,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/telegram` {#get-admin-notifications-telegram}
 
-Utilizadores com uma conversa do Telegram ligada.
+Utilizadores com um chat do Telegram ligado.
 
 | | |
 |---|---|
@@ -597,7 +597,7 @@ Utilizadores com uma conversa do Telegram ligada.
 | Estado | Significado | Corpo |
 |---|---|---|
 | `200` | OK | `application/json`: array de [`TelegramRecipientView`](#schema-telegramrecipientview) |
-| `400` | Pedido incorreto | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -612,7 +612,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/notifications/users/{userId}/telegram` {#put-admin-notifications-users-userid-telegram}
 
-Definir (ou remover com null) o identificador da conversa do Telegram de um utilizador, verificado pelo administrador (com registo de auditoria).
+Definir (ou, com null, remover) o ID de chat do Telegram de um utilizador, verificado pelo administrador (auditado).
 
 | | |
 |---|---|
@@ -623,10 +623,10 @@ Definir (ou remover com null) o identificador da conversa do Telegram de um util
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `userId` | caminho | string | sim |  | Identificador do utilizador. |
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (preenchidos aqui). |
+| `userId` | caminho | cadeia de caracteres | sim |  | ID do utilizador. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -634,7 +634,7 @@ Definir (ou remover com null) o identificador da conversa do Telegram de um util
 |---|---|
 | `application/json` | [`AdminTelegramRequest`](#schema-admintelegramrequest) |
 
-Exemplo (Definir o identificador da conversa):
+Exemplo (Definir o ID de chat):
 
 ```json
 {
@@ -647,7 +647,7 @@ Exemplo (Definir o identificador da conversa):
 | Estado | Significado | Corpo |
 |---|---|---|
 | `204` | Sem conteúdo | Sem corpo |
-| `400` | Pedido incorreto | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -672,22 +672,22 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `chatId` | string, admite nulos | sim |  |
+| `chatId` | cadeia de caracteres, anulável | sim |  |
 
 ### `ChannelPolicy` {#schema-channelpolicy}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `allowUsers` | booleano | não |  |
-| `minSeverity` | string | não |  |
+| `minSeverity` | cadeia de caracteres | não |  |
 
 ### `DeliveryPage` {#schema-deliverypage}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `items` | array de [`DeliveryView`](#schema-deliveryview) | sim |  |
-| `nextBeforeId` | inteiro (int64), admite nulos | sim |  |
-| `statusCounts` | mapa de string para inteiro (int32) | sim |  |
+| `nextBeforeId` | inteiro (int64), anulável | sim |  |
+| `statusCounts` | mapa de cadeias de caracteres para valores do tipo inteiro (int32) | sim |  |
 
 ### `DeliverySettings` {#schema-deliverysettings}
 
@@ -703,34 +703,34 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `id` | inteiro (int64) | não |  |
-| `eventId` | string (uuid) | não |  |
-| `eventType` | string | sim |  |
-| `severity` | string | sim |  |
-| `channel` | string | sim |  |
-| `userId` | string, admite nulos | não |  |
-| `userName` | string, admite nulos | não |  |
-| `target` | string | sim |  |
-| `title` | string | sim |  |
-| `status` | string | sim |  |
+| `eventId` | cadeia de caracteres (uuid) | não |  |
+| `eventType` | cadeia de caracteres | sim |  |
+| `severity` | cadeia de caracteres | sim |  |
+| `channel` | cadeia de caracteres | sim |  |
+| `userId` | cadeia de caracteres, anulável | não |  |
+| `userName` | cadeia de caracteres, anulável | não |  |
+| `target` | cadeia de caracteres | sim |  |
+| `title` | cadeia de caracteres | sim |  |
+| `status` | cadeia de caracteres | sim |  |
 | `attempts` | inteiro (int32) | não |  |
-| `lastError` | string, admite nulos | não |  |
-| `createdAt` | string (date-time) | não |  |
-| `updatedAt` | string (date-time) | não |  |
-| `sentAt` | string (date-time), admite nulos | não |  |
-| `nextAttemptAt` | string (date-time) | não |  |
-| `culture` | string | não |  |
+| `lastError` | cadeia de caracteres, anulável | não |  |
+| `createdAt` | cadeia de caracteres (date-time) | não |  |
+| `updatedAt` | cadeia de caracteres (date-time) | não |  |
+| `sentAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `nextAttemptAt` | cadeia de caracteres (date-time) | não |  |
+| `culture` | cadeia de caracteres | não |  |
 
 ### `EmailChannelSettings` {#schema-emailchannelsettings}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `enabled` | booleano | não |  |
-| `host` | string, admite nulos | não |  |
+| `host` | cadeia de caracteres, anulável | não |  |
 | `port` | inteiro (int32) | não |  |
-| `security` | string | não |  |
-| `userName` | string, admite nulos | não |  |
-| `fromAddress` | string, admite nulos | não |  |
-| `fromName` | string | não |  |
+| `security` | cadeia de caracteres | não |  |
+| `userName` | cadeia de caracteres, anulável | não |  |
+| `fromAddress` | cadeia de caracteres, anulável | não |  |
+| `fromName` | cadeia de caracteres | não |  |
 | `allowPasswordReset` | booleano | não |  |
 
 ### `NotificationAdminView` {#schema-notificationadminview}
@@ -740,7 +740,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `settings` | [`NotificationSettings`](#schema-notificationsettings) | sim |  |
 | `hasSmtpPassword` | booleano | não |  |
 | `hasTelegramToken` | booleano | não |  |
-| `configuredBaseUrl` | string, admite nulos | não |  |
+| `configuredBaseUrl` | cadeia de caracteres, anulável | não |  |
 | `types` | array de [`NotificationTypeView`](#schema-notificationtypeview) | não |  |
 | `webhooks` | array de [`WebhookView`](#schema-webhookview) | não |  |
 | `pendingDeliveries` | inteiro (int32) | não |  |
@@ -751,76 +751,76 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `enabled` | booleano | não |  |
-| `publicBaseUrl` | string, admite nulos | não |  |
+| `publicBaseUrl` | cadeia de caracteres, anulável | não |  |
 | `email` | [`EmailChannelSettings`](#schema-emailchannelsettings) | não |  |
 | `telegram` | [`TelegramChannelSettings`](#schema-telegramchannelsettings) | não |  |
 | `webhooks` | [`WebhookPolicySettings`](#schema-webhookpolicysettings) | não |  |
 | `delivery` | [`DeliverySettings`](#schema-deliverysettings) | não |  |
-| `channels` | mapa de string para [`ChannelPolicy`](#schema-channelpolicy) | não |  |
-| `types` | mapa de string para [`TypePolicy`](#schema-typepolicy) | não |  |
+| `channels` | mapa de cadeias de caracteres para valores do tipo [`ChannelPolicy`](#schema-channelpolicy) | não |  |
+| `types` | mapa de cadeias de caracteres para valores do tipo [`TypePolicy`](#schema-typepolicy) | não |  |
 
 ### `NotificationSettingsUpdate` {#schema-notificationsettingsupdate}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `settings` | [`NotificationSettings`](#schema-notificationsettings) | sim |  |
-| `smtpPassword` | string, admite nulos | não |  |
-| `telegramBotToken` | string, admite nulos | não |  |
+| `smtpPassword` | cadeia de caracteres, anulável | não |  |
+| `telegramBotToken` | cadeia de caracteres, anulável | não |  |
 
 ### `NotificationTestResult` {#schema-notificationtestresult}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `success` | booleano | sim |  |
-| `error` | string, admite nulos | sim |  |
-| `deliveryId` | inteiro (int64), admite nulos | sim |  |
-| `detail` | string, admite nulos | não |  |
+| `error` | cadeia de caracteres, anulável | sim |  |
+| `deliveryId` | inteiro (int64), anulável | sim |  |
+| `detail` | cadeia de caracteres, anulável | não |  |
 
 ### `NotificationTypeView` {#schema-notificationtypeview}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `id` | string | sim |  |
-| `group` | string | sim |  |
-| `typicalSeverity` | string | sim |  |
+| `id` | cadeia de caracteres | sim |  |
+| `group` | cadeia de caracteres | sim |  |
+| `typicalSeverity` | cadeia de caracteres | sim |  |
 | `administratorsOnly` | booleano | sim |  |
 | `administratorsOnlyByDefault` | booleano | sim |  |
 | `mandatory` | booleano | sim |  |
-| `defaultChannels` | array de string | sim |  |
-| `catalogDefaultChannels` | array de string | sim |  |
-| `scope` | string | sim |  |
+| `defaultChannels` | array de cadeias de caracteres | sim |  |
+| `catalogDefaultChannels` | array de cadeias de caracteres | sim |  |
+| `scope` | cadeia de caracteres | sim |  |
 
 ### `TelegramChannelSettings` {#schema-telegramchannelsettings}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `enabled` | booleano | não |  |
-| `botUsername` | string, admite nulos | não |  |
+| `botUsername` | cadeia de caracteres, anulável | não |  |
 
 ### `TelegramRecipientView` {#schema-telegramrecipientview}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `userId` | string | sim |  |
-| `userName` | string | sim |  |
-| `chatId` | string | sim |  |
-| `verifiedAt` | string (date-time), admite nulos | sim |  |
-| `verifiedBy` | string, admite nulos | sim |  |
+| `userId` | cadeia de caracteres | sim |  |
+| `userName` | cadeia de caracteres | sim |  |
+| `chatId` | cadeia de caracteres | sim |  |
+| `verifiedAt` | cadeia de caracteres (date-time), anulável | sim |  |
+| `verifiedBy` | cadeia de caracteres, anulável | sim |  |
 
 ### `TestRequest` {#schema-testrequest}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `channel` | string, admite nulos | não |  |
-| `to` | string, admite nulos | não |  |
+| `channel` | cadeia de caracteres, anulável | não |  |
+| `to` | cadeia de caracteres, anulável | não |  |
 
 ### `TypePolicy` {#schema-typepolicy}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `administratorsOnly` | booleano, admite nulos | não |  |
+| `administratorsOnly` | booleano, anulável | não |  |
 | `mandatory` | booleano | não |  |
-| `channels` | array de string, admite nulos | não |  |
+| `channels` | array de cadeias de caracteres, anulável | não |  |
 
 ### `WebhookPolicySettings` {#schema-webhookpolicysettings}
 
@@ -835,36 +835,36 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `name` | string, admite nulos | não |  |
-| `url` | string, admite nulos | não |  |
-| `format` | string | não |  |
-| `secretHeaderName` | string, admite nulos | não |  |
-| `secretHeaderValue` | string, admite nulos | não |  |
-| `signingKey` | string, admite nulos | não |  |
-| `eventTypes` | array de string, admite nulos | não |  |
-| `minSeverity` | string | não |  |
-| `language` | string | não |  |
+| `name` | cadeia de caracteres, anulável | não |  |
+| `url` | cadeia de caracteres, anulável | não |  |
+| `format` | cadeia de caracteres | não |  |
+| `secretHeaderName` | cadeia de caracteres, anulável | não |  |
+| `secretHeaderValue` | cadeia de caracteres, anulável | não |  |
+| `signingKey` | cadeia de caracteres, anulável | não |  |
+| `eventTypes` | array de cadeias de caracteres, anulável | não |  |
+| `minSeverity` | cadeia de caracteres | não |  |
+| `language` | cadeia de caracteres | não |  |
 | `enabled` | booleano | não |  |
 
 ### `WebhookView` {#schema-webhookview}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `id` | string (uuid) | sim |  |
-| `name` | string | sim |  |
-| `display` | string | sim |  |
-| `format` | string | sim |  |
-| `secretHeaderName` | string, admite nulos | não |  |
+| `id` | cadeia de caracteres (uuid) | sim |  |
+| `name` | cadeia de caracteres | sim |  |
+| `display` | cadeia de caracteres | sim |  |
+| `format` | cadeia de caracteres | sim |  |
+| `secretHeaderName` | cadeia de caracteres, anulável | não |  |
 | `hasSecretHeader` | booleano | não |  |
 | `hasSigningKey` | booleano | não |  |
-| `eventTypes` | array de string | não |  |
-| `minSeverity` | string | não |  |
-| `language` | string | não |  |
+| `eventTypes` | array de cadeias de caracteres | não |  |
+| `minSeverity` | cadeia de caracteres | não |  |
+| `language` | cadeia de caracteres | não |  |
 | `enabled` | booleano | não |  |
 | `personal` | booleano | não |  |
-| `createdAt` | string (date-time) | não |  |
-| `lastSuccessAt` | string (date-time), admite nulos | não |  |
-| `lastFailureAt` | string (date-time), admite nulos | não |  |
-| `lastError` | string, admite nulos | não |  |
+| `createdAt` | cadeia de caracteres (date-time) | não |  |
+| `lastSuccessAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `lastFailureAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `lastError` | cadeia de caracteres, anulável | não |  |
 
 {/* END GENERATED API REFERENCE */}

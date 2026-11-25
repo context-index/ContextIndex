@@ -36,7 +36,7 @@ import Screenshot from '@site/src/components/Screenshot';
    [مراقب النظام](./system-monitor).
 3. <span class="ci-ui">نشاط الفهرسة</span> (<span class="ci-ui">الملفات المتغيرة لكل تشغيل · آخر … تشغيلات · جميع المشاريع التي يمكنك
    قراءتها</span>): شريط لكل تشغيل من آخر 24 تشغيلًا، يعرض الملفات <span class="ci-ui">المتغيرة</span> (الملفات المضافة والمعدَّلة والمحذوفة والمعاد تسميتها)
-   والملفات التي <span class="ci-ui">فشل</span> فهرستها؛ ويُميَّز التشغيل الجاري. يفتح <span class="ci-ui">مهام الفهرسة</span>
+   والملفات <span class="ci-ui">الفاشلة</span>؛ ويُميَّز التشغيل الجاري. يفتح <span class="ci-ui">مهام الفهرسة</span>
    [مهام الفهرسة](./indexing-jobs).
 4. <span class="ci-ui">اتجاهات API وMCP</span> (<span class="ci-ui">آخر 24 ساعة</span>): <span class="ci-ui">الطلبات في الساعة</span>
    لكل من <span class="ci-ui">HTTP API</span> و<span class="ci-ui">استدعاءات أدوات MCP</span>، مع
@@ -118,7 +118,7 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|---|
 | <span class="ci-msg">تعذّر تحميل لوحة معلومات العمليات.</span> | تعذّرت قراءة قاعدة البيانات. | اختر <span class="ci-ui">إعادة المحاولة</span>؛ وتحقّق من سجل الخادم و[التشخيص](../administration/diagnostics). عند فشل التحديث التلقائي، تبقى آخر لوحة معلومات معروضة وتُعاد المحاولة بعد 30 ثانية. |
 | <span class="ci-ui">لا توجد عينات في هذه الفترة بعد.</span> | لا توجد عينات للموارد خلال الساعة الأخيرة (بدأت المراقبة للتو أو أنها متوقفة). | انتظر دقيقة؛ وتحقّق من تفعيل المراقبة. |
-| <span class="ci-ui">لا توجد طلبات في هذه الفترة.</span> | لا توجد طلبات API أو استدعاءات MCP خلال آخر 24 ساعة. | هذا متوقّع حتى يتصل عميل: راجع [توصيل عميل](../mcp/connect-a-client). |
+| <span class="ci-ui">لا توجد طلبات في هذه الفترة.</span> | لا توجد طلبات API أو استدعاءات MCP خلال آخر 24 ساعة. | هذا متوقّع حتى يتصل عميل: راجع [ربط عميل](../mcp/connect-a-client). |
 
 ## حالات الاستخدام {#use-cases}
 

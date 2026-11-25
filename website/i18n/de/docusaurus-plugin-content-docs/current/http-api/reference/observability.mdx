@@ -1,6 +1,6 @@
 ---
 title: Observability
-description: Die Observability-Endpunkte der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+description: Die Observability-Endpunkte der ContextIndex-HTTP-API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
 toc_max_heading_level: 2
 ---
 
@@ -13,19 +13,19 @@ Jede Änderung und jeder Test wird im [Audit-Protokoll](../../administration/sec
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
-| [`GET /api/v1/admin/observability`](#get-admin-observability) | Einstellungen für Telemetrieexport und Protokollspeicher mit ihrem Zustand (Header-Werte werden nie zurückgegeben). | Administrator |
-| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Speichere die Einstellungen; sie gelten sofort (im Audit-Protokoll aufgezeichnet, Header-Werte maskiert). headers: null behält sie bei, "" entfernt sie, name=value-Paare ersetzen sie. | Administrator |
-| [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Sende für jedes ausgewählte Signal ein Testsignal an den Endpunkt der angegebenen Einstellungen und melde den Erfolg oder den Fehler (im Audit-Protokoll aufgezeichnet). | Administrator |
+| [`GET /api/v1/admin/observability`](#get-admin-observability) | Einstellungen für Telemetrie-Export und Protokollspeicher mit ihrem Zustand (Header-Werte werden nie zurückgegeben). | Administrator |
+| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Die Einstellungen speichern; sie gelten sofort (auditiert, Header-Werte maskiert). headers: null behält bei, "" entfernt, name=value-Paare ersetzen. | Administrator |
+| [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Pro ausgewähltem Signal ein Testsignal an den Endpunkt der übergebenen Einstellungen senden und Erfolg oder Fehler melden (auditiert). | Administrator |
 
 ## `GET /api/v1/admin/observability` {#get-admin-observability}
 
-Einstellungen für Telemetrieexport und Protokollspeicher mit ihrem Zustand (Header-Werte werden nie zurückgegeben).
+Einstellungen für Telemetrie-Export und Protokollspeicher mit ihrem Zustand (Header-Werte werden nie zurückgegeben).
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
 
@@ -33,7 +33,7 @@ Einstellungen für Telemetrieexport und Protokollspeicher mit ihrem Zustand (Hea
 |---|---|---|
 | `200` | OK | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -47,20 +47,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/observability` {#put-admin-observability}
 
-Speichere die Einstellungen; sie gelten sofort (im Audit-Protokoll aufgezeichnet, Header-Werte maskiert). headers: null behält sie bei, "" entfernt sie, name=value-Paare ersetzen sie.
+Die Einstellungen speichern; sie gelten sofort (auditiert, Header-Werte maskiert). headers: null behält bei, "" entfernt, name=value-Paare ersetzen.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -114,7 +114,7 @@ Beispiel (Grafana Cloud mit einem Zugriffstoken):
 |---|---|---|
 | `200` | OK | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -132,20 +132,20 @@ curl -X PUT \
 
 ## `POST /api/v1/admin/observability/test` {#post-admin-observability-test}
 
-Sende für jedes ausgewählte Signal ein Testsignal an den Endpunkt der angegebenen Einstellungen und melde den Erfolg oder den Fehler (im Audit-Protokoll aufgezeichnet).
+Pro ausgewähltem Signal ein Testsignal an den Endpunkt der übergebenen Einstellungen senden und Erfolg oder Fehler melden (auditiert).
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
-| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -153,7 +153,7 @@ Sende für jedes ausgewählte Signal ein Testsignal an den Endpunkt der angegebe
 |---|---|
 | `application/json` | [`ObservabilityViewTestRequest`](#schema-observabilityviewtestrequest) |
 
-Beispiel (einen lokalen Collector testen):
+Beispiel (Einen lokalen Collector testen):
 
 ```json
 {
@@ -198,7 +198,7 @@ Beispiel (einen lokalen Collector testen):
 |---|---|---|
 | `200` | OK | `application/json`: [`TelemetryConnectionTest`](#schema-telemetryconnectiontest) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -227,13 +227,13 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `status` | Ganzzahl (int32), null zulässig | nein |  |
 | `detail` | Zeichenfolge, null zulässig | nein |  |
 | `instance` | Zeichenfolge, null zulässig | nein |  |
-| `errors` | Zuordnung von Zeichenfolgen zu Arrays von Zeichenfolgen | nein |  |
+| `errors` | Zuordnung von Zeichenfolgen zu Werten vom Typ Array von Zeichenfolgen | nein |  |
 
 ### `LocalLogSettings` {#schema-locallogsettings}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `enabled` | boolescher Wert | nein |  |
+| `enabled` | boolesch | nein |  |
 | `directory` | Zeichenfolge, null zulässig | nein |  |
 | `minimumLevel` | Zeichenfolge | nein |  |
 | `maxFileSizeMb` | Ganzzahl (int32) | nein |  |
@@ -248,20 +248,20 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `retentionDays` | Ganzzahl (int32) | nein |  |
 | `maxTotalSizeMb` | Ganzzahl (int32) | nein |  |
 | `sizeCapAction` | Zeichenfolge | nein |  |
-| `autoDeletes` | boolescher Wert | nein |  |
+| `autoDeletes` | boolesch | nein |  |
 
 ### `LogStoreStatus` {#schema-logstorestatus}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `enabled` | boolescher Wert | nein |  |
+| `enabled` | boolesch | nein |  |
 | `folder` | Zeichenfolge | ja |  |
 | `configuredFolder` | Zeichenfolge | ja |  |
-| `fallbackActive` | boolescher Wert | nein |  |
-| `writable` | boolescher Wert | nein |  |
+| `fallbackActive` | boolesch | nein |  |
+| `writable` | boolesch | nein |  |
 | `error` | Zeichenfolge, null zulässig | nein |  |
 | `freeBytes` | Ganzzahl (int64), null zulässig | nein |  |
-| `diskLow` | boolescher Wert | nein |  |
+| `diskLow` | boolesch | nein |  |
 | `streams` | Array von [`LogStreamStatus`](#schema-logstreamstatus) | ja |  |
 
 ### `LogStreamStatus` {#schema-logstreamstatus}
@@ -273,8 +273,8 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `activeFile` | Zeichenfolge, null zulässig | nein |  |
 | `totalBytes` | Ganzzahl (int64) | nein |  |
 | `files` | Ganzzahl (int32) | nein |  |
-| `oldestDay` | Zeichenfolge (Datum), null zulässig | nein |  |
-| `capReached` | boolescher Wert | nein |  |
+| `oldestDay` | Zeichenfolge (date), null zulässig | nein |  |
+| `capReached` | boolesch | nein |  |
 | `dropped` | Ganzzahl (int64) | nein |  |
 
 ### `ObservabilitySaveRequest` {#schema-observabilitysaverequest}
@@ -288,18 +288,18 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `exportEnabled` | boolescher Wert | nein |  |
+| `exportEnabled` | boolesch | nein |  |
 | `endpoint` | Zeichenfolge, null zulässig | nein |  |
 | `protocol` | Zeichenfolge, null zulässig | nein |  |
 | `headerNames` | Array von Zeichenfolgen | nein |  |
 | `exportIntervalSeconds` | Ganzzahl (int32) | nein |  |
-| `metricsEnabled` | boolescher Wert | nein |  |
-| `metrics` | Zuordnung von Zeichenfolgen zu booleschen Werten | nein |  |
-| `tracesEnabled` | boolescher Wert | nein |  |
+| `metricsEnabled` | boolesch | nein |  |
+| `metrics` | Zuordnung von Zeichenfolgen zu Werten vom Typ boolesch | nein |  |
+| `tracesEnabled` | boolesch | nein |  |
 | `traceSampleRatio` | Zahl (double) | nein |  |
-| `logsEnabled` | boolescher Wert | nein |  |
+| `logsEnabled` | boolesch | nein |  |
 | `logMinimumLevel` | Zeichenfolge | nein |  |
-| `includeUserNames` | boolescher Wert | nein |  |
+| `includeUserNames` | boolesch | nein |  |
 | `localLogs` | [`LocalLogSettings`](#schema-locallogsettings) | nein |  |
 
 ### `ObservabilityView` {#schema-observabilityview}
@@ -309,7 +309,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | ja |  |
 | `export` | [`TelemetryExportStatus`](#schema-telemetryexportstatus) | ja |  |
 | `logs` | [`LogStoreStatus`](#schema-logstorestatus) | ja |  |
-| `savedInDashboard` | boolescher Wert | ja |  |
+| `savedInDashboard` | boolesch | ja |  |
 | `environmentEndpoint` | Zeichenfolge, null zulässig | ja |  |
 | `defaultLogFolder` | Zeichenfolge | ja |  |
 
@@ -324,7 +324,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `success` | boolescher Wert | ja |  |
+| `success` | boolesch | ja |  |
 | `endpoint` | Zeichenfolge | ja |  |
 | `protocol` | Zeichenfolge | ja |  |
 | `signals` | Array von [`TelemetrySignalTest`](#schema-telemetrysignaltest) | ja |  |
@@ -334,28 +334,28 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `active` | boolescher Wert | nein |  |
+| `active` | boolesch | nein |  |
 | `inactiveReason` | Zeichenfolge, null zulässig | nein |  |
 | `endpoint` | Zeichenfolge, null zulässig | nein |  |
 | `protocol` | Zeichenfolge, null zulässig | nein |  |
 | `source` | Zeichenfolge, null zulässig | nein |  |
 | `headerCount` | Ganzzahl (int32) | nein |  |
-| `metrics` | boolescher Wert | nein |  |
-| `traces` | boolescher Wert | nein |  |
-| `logs` | boolescher Wert | nein |  |
+| `metrics` | boolesch | nein |  |
+| `traces` | boolesch | nein |  |
+| `logs` | boolesch | nein |  |
 | `exportIntervalSeconds` | Ganzzahl (int32) | nein |  |
-| `activeSince` | Zeichenfolge (Datum und Uhrzeit), null zulässig | nein |  |
-| `lastSuccessAt` | Zeichenfolge (Datum und Uhrzeit), null zulässig | nein |  |
-| `lastErrorAt` | Zeichenfolge (Datum und Uhrzeit), null zulässig | nein |  |
+| `activeSince` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `lastSuccessAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `lastErrorAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 | `lastError` | Zeichenfolge, null zulässig | nein |  |
-| `savedInDashboard` | boolescher Wert | nein |  |
+| `savedInDashboard` | boolesch | nein |  |
 
 ### `TelemetrySignalTest` {#schema-telemetrysignaltest}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `signal` | Zeichenfolge | ja |  |
-| `success` | boolescher Wert | ja |  |
+| `success` | boolesch | ja |  |
 | `error` | Zeichenfolge, null zulässig | ja |  |
 
 {/* END GENERATED API REFERENCE */}

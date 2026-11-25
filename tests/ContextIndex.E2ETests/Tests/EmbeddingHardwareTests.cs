@@ -171,7 +171,10 @@ public sealed class EmbeddingHardwareTests(EmbeddingHardwareServerFixture fixtur
             await GotoAsync("/admin/models?tab=hardware");
             await Page.GetByTestId("embedding-hardware-refresh").ClickAsync();
             await Expect(Page.GetByTestId("embedding-hardware-unavailable")).ToContainTextAsync("This build embeds on the CPU only", new() { Timeout = 20_000 });
-            await Expect(Page.GetByTestId("embedding-gpu-none")).ToBeVisibleAsync();
+            // The machine's GPUs are still listed, each with the reason: never "No GPU detected".
+            await Expect(Page.GetByTestId("embedding-gpu-none")).ToHaveCountAsync(0);
+            await Expect(Page.GetByTestId("embedding-gpu")).ToHaveCountAsync(2);
+            await Expect(Page.GetByTestId("embedding-gpu-unusable").First).ToHaveTextAsync("Embeddings: Not available in this build (no DirectML).");
             await Expect(Page.GetByTestId("embedding-default-device").Locator("option")).ToHaveCountAsync(2);
             await ShootAsync("embedding-hardware-no-directml", Page.GetByTestId("embedding-hardware"));
         }
@@ -241,9 +244,16 @@ public sealed class EmbeddingHardwareTests(EmbeddingHardwareServerFixture fixtur
             await GotoAsync("/admin/models?tab=hardware");
             var own = Row(id).GetByTestId("embedding-profile-device");
             await Expect(own.Locator($"option[value='{Amd}']")).ToBeDisabledAsync(new() { Timeout = 20_000 });
-            await Expect(own.Locator($"option[value='{Amd}']")).ToContainTextAsync("Disabled for half-precision (fp16) models on an integrated GPU");
+            await Expect(own.Locator($"option[value='{Amd}']")).ToContainTextAsync("not for fp16");
             await Expect(own.Locator($"option[value='{Nvidia}']")).ToBeEnabledAsync();
-            await Expect(Row(id).GetByTestId("embedding-device-igpu-fp16")).ToContainTextAsync("Windows then resets the GPU");
+            // The explanation is the (i) next to the select: hidden until asked for, then shown in a popover.
+            var hint = Row(id).GetByTestId("embedding-device-igpu-fp16");
+            await Expect(hint.GetByTestId("embedding-device-igpu-fp16-text")).ToBeHiddenAsync();
+            await hint.Locator("button").ClickAsync();
+            await Expect(hint.GetByTestId("embedding-device-igpu-fp16-text")).ToBeVisibleAsync();
+            await Expect(hint).ToContainTextAsync("Windows then resets the GPU");
+            await Page.Keyboard.PressAsync("Escape");
+            await Expect(hint.GetByTestId("embedding-device-igpu-fp16-text")).ToBeHiddenAsync();
             await ShootAsync("embedding-hardware-igpu-fp16", Row(id));
         }
         finally
@@ -264,7 +274,11 @@ public sealed class EmbeddingHardwareTests(EmbeddingHardwareServerFixture fixtur
 
         await GotoAsync("/admin/models");
         var fp16 = Page.GetByTestId("model-entry").And(Page.Locator($"[data-model='{ModelCatalog.Fp16ModelId}']")).GetByTestId("model-speed");
-        await Expect(fp16).ToContainTextAsync("Expected indexing speed", new() { Timeout = 20_000 });
+        // The card: one line with the fastest device; every device behind "Show all devices".
+        await Expect(fp16.GetByTestId("model-speed-summary")).ToContainTextAsync("Fastest here: GPU 0: RTX 5080", new() { Timeout = 20_000 });
+        await Expect(fp16.GetByTestId("model-speed-summary-value")).ToContainTextAsync("333 chunks/s");
+        await Expect(fp16.GetByTestId("model-speed-device").First).ToBeHiddenAsync();
+        await fp16.GetByTestId("model-speed-all-summary").ClickAsync();
         await Expect(fp16.GetByTestId("model-speed-device")).ToHaveCountAsync(3);
         await Expect(fp16).ToHaveAttributeAsync("data-fastest", Nvidia);
         var rtx = fp16.Locator($"[data-testid=model-speed-device][data-device='{Nvidia}']");
@@ -281,10 +295,21 @@ public sealed class EmbeddingHardwareTests(EmbeddingHardwareServerFixture fixtur
         await Expect(bge.Locator($"[data-testid=model-speed-device][data-device='{Nvidia}']")).ToHaveAttributeAsync("data-confidence", EmbeddingSpeedConfidence.Rough);
         await ShootAsync("embedding-model-speed", Page.GetByTestId("model-entry").And(Page.Locator($"[data-model='{ModelCatalog.Fp16ModelId}']")));
 
-        // Phone width: the rows wrap, nothing scrolls sideways.
-        await Page.SetViewportSizeAsync(390, 844);
-        await Expect(fp16.GetByTestId("model-speed-device").First).ToBeVisibleAsync();
-        Assert.True(await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), "the page scrolls sideways at 390 px");
+        // 1440, 1200 and 390 px: no badge covers a speed or time, nothing scrolls sideways (on narrow cards the badges wrap below the value).
+        foreach (var width in new[] { 1440, 1200, 390 })
+        {
+            await Page.SetViewportSizeAsync(width, 900);
+            await Expect(fp16.GetByTestId("model-speed-device").First).ToBeVisibleAsync();
+            Assert.True(await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), $"the page scrolls sideways at {width} px");
+            var overlaps = await fp16.EvaluateAsync<int>("""
+                c => [...c.querySelectorAll('[data-testid=model-speed-device][data-available=true]')].filter(row => {
+                  const v = row.querySelector('[data-testid=model-speed-values]').getBoundingClientRect();
+                  return [...row.querySelectorAll('.ci-badge')].some(b => { const r = b.getBoundingClientRect();
+                    return r.left < v.right - 0.5 && v.left < r.right - 0.5 && r.top < v.bottom - 0.5 && v.top < r.bottom - 0.5; });
+                }).length
+                """);
+            Assert.Equal(0, overlaps);
+        }
         await Page.SetViewportSizeAsync(1440, 1000);
 
         // The hardware tab: expected and measured speed of every local profile where its model runs.
@@ -298,6 +323,33 @@ public sealed class EmbeddingHardwareTests(EmbeddingHardwareServerFixture fixtur
         await AssertHealthyAsync();
     }
 
+    /// <summary>
+    /// Unload is a secondary action in the profile row's menu; it is audited also when the model was not loaded (no model files here: the
+    /// real load and unload are covered by OnnxAccelerationTests and the opt-in EmbeddingUxScreenshotTests).
+    /// </summary>
+    [Fact]
+    public async Task Unload_is_in_the_row_menu_and_audited()
+    {
+        await GotoAsync("/admin/models?tab=hardware");
+        var row = Row(ModelCatalog.DefaultProfileId);
+        await Expect(row.GetByTestId("embedding-not-loaded")).ToBeVisibleAsync(new() { Timeout = 20_000 });
+        await Expect(row.GetByTestId("embedding-unload")).ToHaveCountAsync(0);
+        await row.GetByTestId("embedding-row-menu").ClickAsync();
+        await Expect(row.GetByTestId("embedding-load-now")).ToBeVisibleAsync();
+        await Expect(row.GetByTestId("embedding-unload")).ToBeDisabledAsync();
+        await Page.Keyboard.PressAsync("Escape");
+
+        // The service behind the menu and the API: nothing to unload, still audited with old → new.
+        var result = await Fixture.Server.WithScopeAsync(sp => sp.GetRequiredService<EmbeddingHardwareService>()
+            .UnloadAsync(AppServer.AdminScope, ModelCatalog.DefaultProfileId, CancellationToken.None));
+        Assert.False(result.Unloaded);
+        var audited = await Fixture.Server.WithScopeAsync(sp => Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+            sp.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>().AuditEvents
+                .Where(a => a.Action == "embedding-profile.model-unloaded" && a.Target == ModelCatalog.DefaultProfileId).Select(a => a.Details)));
+        Assert.Contains(audited, d => d != null && d.Contains("not loaded", StringComparison.Ordinal));
+        await AssertHealthyAsync();
+    }
+
     [Fact]
     public async Task A_catalog_model_shows_where_it_can_run_before_its_download()
     {
@@ -307,7 +359,13 @@ public sealed class EmbeddingHardwareTests(EmbeddingHardwareServerFixture fixtur
         await Expect(compatibility).ToContainTextAsync("On this machine", new() { Timeout = 20_000 });
         await Expect(compatibility.GetByTestId("model-compatibility-gpu")).ToHaveCountAsync(2);
         await Expect(compatibility.GetByTestId("model-compatibility-gpu").First).ToContainTextAsync("RTX 5080: about");
-        await Expect(compatibility.GetByTestId("model-compatibility-default")).ToContainTextAsync("With the current default it runs on");
+        await Expect(compatibility.GetByTestId("model-compatibility-default")).ToContainTextAsync("With the default: ");
+        // Device chips: ✓/⚠/✗ with the explanation behind each (i).
+        await Expect(compatibility.GetByTestId("model-compatibility-gpu").First).ToHaveAttributeAsync("data-tone", new System.Text.RegularExpressions.Regex("^(ok|warn)$"));
+        // The card's facts, licence and offline installation are behind "Details".
+        await Expect(entry.GetByTestId("model-offline-install")).ToBeHiddenAsync();
+        await entry.GetByTestId("model-details-summary").ClickAsync();
+        await Expect(entry.GetByTestId("model-offline-install")).ToContainTextAsync("Offline installation");
         await ShootAsync("embedding-model-compatibility", entry);
         await AssertHealthyAsync();
     }

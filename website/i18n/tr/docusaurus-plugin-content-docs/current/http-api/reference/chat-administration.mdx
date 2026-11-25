@@ -1,62 +1,62 @@
 ---
 title: Sohbet yönetimi
-description: ContextIndex HTTP API sohbet yönetimi uç noktaları; erişim, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleri.
+description: Erişim bilgileri, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API'nin sohbet yönetimi uç noktaları.
 toc_max_heading_level: 2
 ---
 
 Yapay zekâ sohbetinin yönetimi: model kataloğu, indirmeler ve Hugging Face araması, yüklü modeller ve cihazları, paylaşılan
 çalışma zamanı (modellerin yüklenmesi ve bellekten kaldırılması, sağlık durumu), sohbet ayarları ve gizli bilgiler, web araması testi ve tüm
-kullanıcıların sohbet analizi. Yalnızca yönetici oturumu ile erişilebilir; gizli bilgiler hiçbir zaman döndürülmez. Web arayüzünde: [Yerel yapay zekâ modelleri](../../user-guide/local-ai-models)
+kullanıcıların sohbet analizi. Yalnızca yönetici oturumuyla erişilebilir; gizli bilgiler hiçbir zaman döndürülmez. Web arayüzünde: [Yerel yapay zekâ modelleri](../../user-guide/local-ai-models)
 ve [Yapay zekâ sohbet analizi](../../user-guide/chat-analytics).
 
-Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvuru kaynağı](../reference).
+Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../reference).
 
 {/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Katalog (sabitlenmiş depolar, revizyonlar, SHA-256, lisanslar, bellek tahminleri, uyumluluk), yüklü modeller, indirmeler, çalışma zamanı sağlık durumu ve ayarlar. | Yönetici |
-| [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Paylaşılan çalışma zamanı: devam eden ve kuyruktaki üretimler, yüklü model, yerel kitaplık, sağlayıcı başına son üretim hızı ve hatalar. | Yönetici |
-| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | GPU'yu yeniden deneyin: kaydedilmiş bir GPU hatasını (başlatma hatası, başarısız veya daha yavaş öz sınama, cihaz kaybı) unutun ve Vulkan cihazlarını yeniden yoklayın; bir sonraki model yüklemesinde yeniden planlama yapılır (denetim günlüğüne kaydedilir). | Yönetici |
-| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Sohbeti etkinleştirin; varsayılan, etkinleştirilmiş ve proje başına modelleri; üretim varsayılanlarını ve konuşma başına sınırları, bağlam, CPU/GPU, eşzamanlılık, kuyruk, zaman aşımı, saklama, bellek, web araması ve uç nokta ayarlarını belirleyin (denetim günlüğüne kaydedilir). Uzak uç noktalara izin vermek için remoteEndpointsConsent=true gerekir; web aramasını etkinleştirmek için webSearchConsent=true gerekir. | Yönetici |
-| [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Bir katalog kimliğini, depo dosyasını veya Hugging Face bağlantısını sabitlenmiş commit, boyut, SHA-256 ve lisans bilgilerine çözümleyin (lisans kabulünden önce gösterilir). | Yönetici |
-| [`GET /api/v1/admin/chat/downloads`](#get-admin-chat-downloads) | Devam eden, duraklatılmış (devam ettirilebilir), başarısız ve tamamlanmış indirmeler. | Yönetici |
-| [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Bir indirmeyi başlatın veya devam ettirin (licenseAccepted=true gereklidir; denetim günlüğüne kaydedilir). Yalnızca Hugging Face üzerinden HTTPS, SHA-256 doğrulaması, atomik kurulum. | Yönetici |
-| [`DELETE /api/v1/admin/chat/downloads/{modelId}`](#delete-admin-chat-downloads-modelid) | Bir indirmeyi iptal edin (kısmi dosya daha sonra devam ettirmek için saklanır) veya tamamen silin (discard=true). | Yönetici |
-| [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | Yüklü bir modeli kaldırın (önce bellekten kaldırılır; üretim yaparken işlem reddedilir). | Yönetici |
-| [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | Yüklü bir modelin SHA-256 değerini hesaplayın; elle kopyalanmış bir katalog dosyası doğrulanmış bir kuruluma dönüşür. | Yönetici |
-| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Bir modelin kendi cihazını ayarlayın: null (otomatik: tüm modeller için varsayılan GPU), "cpu" veya algılanmış, kullanılabilir bir GPU'nun "gpu:&lt;stable id>" değeri. Yalnızca bu modelin cihazı değişir (diğer ayarları ve diğer tüm ayarlar, eşzamanlı bir ayar kaydı sırasında da saklandığı gibi kalır). Doğrulanır ve denetim günlüğüne kaydedilir (chat.model-device-pinned). Yüklü bir model, Yeniden yükle işlemine (veya boşta kaldıktan sonraki ilk kullanımına) kadar cihazını korur; applies, değişikliğin ne zaman geçerli olacağını belirtir. | Yönetici |
-| [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | Paylaşılan çalışma zamanının anlık durumu: üretimler ve kuyruk (tüm modeller ve model başına), durumları, cihazları ve katmanlarıyla yüklü modeller, bellek (ayrılmış, bütçe, video belleği), paralel sohbetler, mevcut ve son saniye başına token sayısı, çalışma süresi ve boşta kalma süresi, boşta kalınca bellekten kaldırma süresi, sunucu saat dilimi ve bir sonraki zamanlamayla birlikte enerji tasarrufu, makinenin CPU ve GPU yükü ve her modelin son olayları. | Yönetici |
-| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Bir modeli ilk sorudan önce, zaten yüklü olan modellerin yanına belleğe yükleyin (yüklü model sayısı ve bellek bütçesi sınırları içinde; yer açmak için boşta olan modeller bellekten kaldırılabilir). Denetim günlüğüne kaydedilir. | Yönetici |
-| [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Bir modeli yeniden yükleyin (yeni ayarlar, yeni bir GPU planı); üretim yaparken 409 ile reddedilir. Denetim günlüğüne kaydedilir. | Yönetici |
-| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Bir modeli bellekten kaldırın. Modelin devam eden yanıtlarının tamamlanması beklenir (yeni sorular bekler ve otomatik yükleme izin verdiğinde modeli yeniden yükler); force=true, bu yanıtları açık bir mesajla hemen durdurur. Denetim günlüğüne kaydedilir. | Yönetici |
-| [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Yüklü tüm modelleri bellekten kaldırın (her modelin devam eden yanıtlarının tamamlanması beklenir). | Yönetici |
-| [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Hugging Face üzerinde GGUF depolarını arayın (dışarıya tek bir HTTPS isteği). | Yönetici |
-| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Hugging Face üzerinde GGUF modellerini şu filtrelerle arayın: parametre sayısı (milyar), kuantizasyon, dosya boyutu, bu makinenin belleğine sığma, izin verici lisans, dil, sohbet/talimat görevi; indirme sayısı, beğeni sayısı, güncellenme veya popülerliğe göre sıralayın (dışarıya tek bir HTTPS isteği). | Yönetici |
-| [`POST /api/v1/admin/chat/web-search/test`](#post-admin-chat-web-search-test) | Web araması sağlayıcısını "test" sorgusuyla sınayın (ayarların kaydedilmesi gerekmez): JSON biçiminde devre dışı, istek hızı sınırına takılmış, erişilemiyor durumu veya sonuç sayısı. | Yönetici |
-| [`GET /api/v1/admin/chat/analytics`](#get-admin-chat-analytics) | Tüm kullanıcıların sohbet analizi: toplamlar, kullanıcı başına, model başına ve gün başına (soru veya yanıt metni içermez). | Yönetici |
-| [`GET /api/v1/admin/chat/analytics.csv`](#get-admin-chat-analytics-csv) | CSV olarak gün, kullanıcı ve model başına sohbet kullanımı. | Yönetici |
-| [`GET /api/v1/admin/chat/huggingface/repository`](#get-admin-chat-huggingface-repository) | Bir deponun commit, lisans, erişim kısıtlaması bilgileri ve boyutları ile SHA-256 değerlerini içeren GGUF dosyaları (bölünmüş dosyalar ve projektör dosyaları desteklenmiyor olarak işaretlenir). | Yönetici |
-| [`GET /api/v1/admin/chat/secrets`](#get-admin-chat-secrets) | Hangi gizli bilgilerin saklandığı (değerler hiçbir zaman döndürülmez). | Yönetici |
-| [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Bir gizli bilgiyi şifrelenmiş olarak saklayın (erişimi kısıtlı depolar için huggingface-token; OpenAI uyumlu uç nokta için openai-api-key); değeri olmadan denetim günlüğüne kaydedilir. | Yönetici |
-| [`DELETE /api/v1/admin/chat/secrets/{name}`](#delete-admin-chat-secrets-name) | Saklanmış bir gizli bilgiyi kaldırın. | Yönetici |
+| [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Katalog (sabitlenmiş depolar, revizyonlar, SHA-256, lisanslar, bellek tahminleri, uyumluluk), kurulu modeller, indirmeler, çalışma zamanı durumu ve ayarlar. | Yönetici |
+| [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Paylaşılan çalışma zamanı: çalışan ve kuyruktaki üretimler, yüklü model, yerel (native) kitaplık, sağlayıcı başına son işlem hızı ve hatalar. | Yönetici |
+| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | GPU'yu yeniden dene: hatırlanan bir GPU hatasını unut (başarısız başlatma, başarısız veya daha yavaş öz test, kaybolan cihaz) ve Vulkan cihazlarını yeniden yokla; bir sonraki model yüklemesi yeniden planlanır (denetim kaydına alınır). | Yönetici |
+| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Sohbeti etkinleştir; varsayılan, etkinleştirilmiş ve proje bazında modeller; üretim varsayılanları ve konuşma başına sınırlar, bağlam, CPU/GPU, eşzamanlılık, kuyruk, zaman aşımı, saklama, hafıza, web araması ve uç nokta ayarları (denetim kaydına alınır). Uzak uç noktalara izin vermek remoteEndpointsConsent=true gerektirir; web aramasını etkinleştirmek webSearchConsent=true gerektirir. | Yönetici |
+| [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Bir katalog kimliğini, depo dosyasını veya Hugging Face bağlantısını sabitlenmiş commit, boyut, SHA-256 ve lisans bilgisine çözümle (lisans kabulünden önce gösterilir). | Yönetici |
+| [`GET /api/v1/admin/chat/downloads`](#get-admin-chat-downloads) | Devam eden, duraklatılmış (sürdürülebilir), başarısız ve tamamlanmış indirmeler. | Yönetici |
+| [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Bir indirmeyi başlat veya sürdür (licenseAccepted=true gerekir; denetim kaydına alınır). Yalnızca Hugging Face üzerinden HTTPS, SHA-256 doğrulamalı, atomik kurulum. | Yönetici |
+| [`DELETE /api/v1/admin/chat/downloads/{modelId}`](#delete-admin-chat-downloads-modelid) | Bir indirmeyi iptal et (kısmi dosya devam ettirmek için saklanır) veya tamamen at (discard=true). | Yönetici |
+| [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | Kurulu bir modeli kaldır (önce bellekten kaldırılır; üretim sürerken reddedilir). | Yönetici |
+| [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | Kurulu bir modelin SHA-256 değerini hesapla; elle kopyalanmış bir katalog dosyası böylece doğrulanmış bir kuruluma dönüşür. | Yönetici |
+| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Tek bir modelin kendi cihazını ayarla: null (otomatik: tüm modeller için varsayılan GPU), "cpu" veya algılanmış, kullanılabilir bir GPU için "gpu:&lt;stable id>". Yalnızca bu modelin cihazı değişir (diğer ayarları ve diğer tüm ayarlar, eşzamanlı bir ayar kaydında bile, kayıtlı oldukları gibi kalır). Doğrulanır ve denetim kaydına alınır (chat.model-device-pinned). Yüklü bir model, yeniden yüklenene (Reload) veya boşta kaldıktan sonraki ilk kullanımına kadar cihazını korur; applies değişikliğin ne zaman geçerli olacağını bildirir. | Yönetici |
+| [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | Paylaşılan çalışma zamanının canlı durumu: üretimler ve kuyruk (tüm modeller için ve model bazında), durum, cihaz ve katman bilgileriyle yüklü modeller, bellek (ayrılmış, bütçe, video belleği), paralel sohbetler, saniye başına token (şu anki ve son), çalışma süresi ve boşta kalma süresi, boşta bellekten kaldırma süresi, sunucu saat dilimi ve sonraki zamanlamayla birlikte enerji tasarrufu, makinenin CPU ve GPU yükü ve her modelin son olayları. | Yönetici |
+| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Bir modeli ilk sorudan önce, zaten yüklü modellerin yanına belleğe yükle (yüklü model sayısı ve bellek bütçesi dahilinde; yer açmak için boştaki modeller bellekten kaldırılabilir). Denetim kaydına alınır. | Yönetici |
+| [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Bir modeli yeniden yükle (yeni ayarlar, yeni bir GPU planı); model üretim yaparken 409 ile reddedilir. Denetim kaydına alınır. | Yönetici |
+| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Tek bir modeli bellekten kaldır. Modelin çalışan yanıtları beklenir (yeni sorular bekler ve otomatik yükleme izin verdiğinde modeli yeniden yükler); force=true bunları açık bir mesajla hemen durdurur. Denetim kaydına alınır. | Yönetici |
+| [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Yüklü tüm modelleri bellekten kaldır (her biri çalışan yanıtlarını bekler). | Yönetici |
+| [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Hugging Face üzerinde GGUF depoları ara (dışarıya tek bir HTTPS isteği). | Yönetici |
+| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Hugging Face üzerinde filtrelerle GGUF modelleri ara: parametreler (milyar), nicemleme, dosya boyutu, bu makinenin belleğine sığma, serbest lisans, dil, chat/instruct görevi; indirme, beğeni, güncellenme veya popülerliğe göre sırala (dışarıya tek bir HTTPS isteği). | Yönetici |
+| [`POST /api/v1/admin/chat/web-search/test`](#post-admin-chat-web-search-test) | Web arama sağlayıcısını "test" sorgusuyla test et (ayarların kaydedilmesi gerekmez): JSON biçimi devre dışı, hız sınırına takıldı, erişilemiyor veya sonuç sayısı. | Yönetici |
+| [`GET /api/v1/admin/chat/analytics`](#get-admin-chat-analytics) | Tüm kullanıcıların sohbet analizi: toplamlar; kullanıcı, model ve gün bazında (soru veya yanıt metni olmadan). | Yönetici |
+| [`GET /api/v1/admin/chat/analytics.csv`](#get-admin-chat-analytics-csv) | Gün, kullanıcı ve model bazında sohbet kullanımı (CSV olarak). | Yönetici |
+| [`GET /api/v1/admin/chat/huggingface/repository`](#get-admin-chat-huggingface-repository) | Bir deponun commit, lisans ve erişim kısıtlaması bilgileri ile boyut ve SHA-256 değerleriyle birlikte GGUF dosyaları (bölünmüş dosyalar ve projektör dosyaları desteklenmiyor olarak işaretlenir). | Yönetici |
+| [`GET /api/v1/admin/chat/secrets`](#get-admin-chat-secrets) | Hangi gizli değerlerin saklandığı (değerler asla döndürülmez). | Yönetici |
+| [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Bir gizli değeri şifrelenmiş olarak sakla (erişimi kısıtlı depolar için huggingface-token; OpenAI uyumlu uç nokta için openai-api-key); değer olmadan denetim kaydına alınır. | Yönetici |
+| [`DELETE /api/v1/admin/chat/secrets/{name}`](#delete-admin-chat-secrets-name) | Kayıtlı bir gizli değeri kaldır. | Yönetici |
 
 ## `GET /api/v1/admin/chat/models` {#get-admin-chat-models}
 
-Katalog (sabitlenmiş depolar, revizyonlar, SHA-256, lisanslar, bellek tahminleri, uyumluluk), yüklü modeller, indirmeler, çalışma zamanı sağlık durumu ve ayarlar.
+Katalog (sabitlenmiş depolar, revizyonlar, SHA-256, lisanslar, bellek tahminleri, uyumluluk), kurulu modeller, indirmeler, çalışma zamanı durumu ve ayarlar.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ChatModelsOverview`](#schema-chatmodelsoverview) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ChatModelsOverview`](#schema-chatmodelsoverview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -71,20 +71,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
 
-Paylaşılan çalışma zamanı: devam eden ve kuyruktaki üretimler, yüklü model, yerel kitaplık, sağlayıcı başına son üretim hızı ve hatalar.
+Paylaşılan çalışma zamanı: çalışan ve kuyruktaki üretimler, yüklü model, yerel (native) kitaplık, sağlayıcı başına son işlem hızı ve hatalar.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ChatRuntimeHealth`](#schema-chatruntimehealth) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ChatRuntimeHealth`](#schema-chatruntimehealth) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -99,27 +99,27 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/gpu/retry` {#post-admin-chat-gpu-retry}
 
-GPU'yu yeniden deneyin: kaydedilmiş bir GPU hatasını (başlatma hatası, başarısız veya daha yavaş öz sınama, cihaz kaybı) unutun ve Vulkan cihazlarını yeniden yoklayın; bir sonraki model yüklemesinde yeniden planlama yapılır (denetim günlüğüne kaydedilir).
+GPU'yu yeniden dene: hatırlanan bir GPU hatasını unut (başarısız başlatma, başarısız veya daha yavaş öz test, kaybolan cihaz) ve Vulkan cihazlarını yeniden yokla; bir sonraki model yüklemesi yeniden planlanır (denetim kaydına alınır).
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`AccelerationStatus`](#schema-accelerationstatus) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`AccelerationStatus`](#schema-accelerationstatus) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -136,20 +136,20 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/settings` {#put-admin-chat-settings}
 
-Sohbeti etkinleştirin; varsayılan, etkinleştirilmiş ve proje başına modelleri; üretim varsayılanlarını ve konuşma başına sınırları, bağlam, CPU/GPU, eşzamanlılık, kuyruk, zaman aşımı, saklama, bellek, web araması ve uç nokta ayarlarını belirleyin (denetim günlüğüne kaydedilir). Uzak uç noktalara izin vermek için remoteEndpointsConsent=true gerekir; web aramasını etkinleştirmek için webSearchConsent=true gerekir.
+Sohbeti etkinleştir; varsayılan, etkinleştirilmiş ve proje bazında modeller; üretim varsayılanları ve konuşma başına sınırlar, bağlam, CPU/GPU, eşzamanlılık, kuyruk, zaman aşımı, saklama, hafıza, web araması ve uç nokta ayarları (denetim kaydına alınır). Uzak uç noktalara izin vermek remoteEndpointsConsent=true gerektirir; web aramasını etkinleştirmek webSearchConsent=true gerektirir.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -242,8 +242,8 @@ Sohbeti etkinleştirin; varsayılan, etkinleştirilmiş ve proje başına modell
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ChatSettings`](#schema-chatsettings) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ChatSettings`](#schema-chatsettings) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -262,20 +262,20 @@ curl -X PUT \
 
 ## `POST /api/v1/admin/chat/downloads/resolve` {#post-admin-chat-downloads-resolve}
 
-Bir katalog kimliğini, depo dosyasını veya Hugging Face bağlantısını sabitlenmiş commit, boyut, SHA-256 ve lisans bilgilerine çözümleyin (lisans kabulünden önce gösterilir).
+Bir katalog kimliğini, depo dosyasını veya Hugging Face bağlantısını sabitlenmiş commit, boyut, SHA-256 ve lisans bilgisine çözümle (lisans kabulünden önce gösterilir).
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -283,7 +283,7 @@ Bir katalog kimliğini, depo dosyasını veya Hugging Face bağlantısını sabi
 |---|---|
 | `application/json` | [`ChatModelDownloadRequest`](#schema-chatmodeldownloadrequest) |
 
-Örnek (Yerleşik katalogdan bir model):
+Örnek (Yerleşik katalogdaki bir model):
 
 ```json
 {
@@ -296,8 +296,8 @@ Bir katalog kimliğini, depo dosyasını veya Hugging Face bağlantısını sabi
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ResolvedChatDownload`](#schema-resolvedchatdownload) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ResolvedChatDownload`](#schema-resolvedchatdownload) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -316,20 +316,20 @@ curl -X POST \
 
 ## `GET /api/v1/admin/chat/downloads` {#get-admin-chat-downloads}
 
-Devam eden, duraklatılmış (devam ettirilebilir), başarısız ve tamamlanmış indirmeler.
+Devam eden, duraklatılmış (sürdürülebilir), başarısız ve tamamlanmış indirmeler.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ChatDownloadProgress`](#schema-chatdownloadprogress) dizisi |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ChatDownloadProgress`](#schema-chatdownloadprogress) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -344,20 +344,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/downloads` {#post-admin-chat-downloads}
 
-Bir indirme başlatın veya sürdürün (licenseAccepted=true gereklidir; denetim günlüğüne kaydedilir). Yalnızca Hugging Face üzerinden HTTPS kullanılır, SHA-256 doğrulanır, kurulum atomik olarak gerçekleştirilir.
+Bir indirmeyi başlat veya sürdür (licenseAccepted=true gerekir; denetim kaydına alınır). Yalnızca Hugging Face üzerinden HTTPS, SHA-256 doğrulamalı, atomik kurulum.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -365,7 +365,7 @@ Bir indirme başlatın veya sürdürün (licenseAccepted=true gereklidir; deneti
 |---|---|
 | `application/json` | [`ChatModelDownloadRequest`](#schema-chatmodeldownloadrequest) |
 
-Örnek (Yerleşik katalogdan bir model):
+Örnek (Yerleşik katalogdaki bir model):
 
 ```json
 {
@@ -376,11 +376,11 @@ Bir indirme başlatın veya sürdürün (licenseAccepted=true gereklidir; deneti
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `202` | Kabul Edildi | `application/json`: [`ChatDownloadProgress`](#schema-chatdownloadprogress) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulanmadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `202` | Kabul edildi | `application/json`: [`ChatDownloadProgress`](#schema-chatdownloadprogress) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -399,30 +399,30 @@ curl -X POST \
 
 ## `DELETE /api/v1/admin/chat/downloads/{modelId}` {#delete-admin-chat-downloads-modelid}
 
-Bir indirmeyi iptal edin (kısmi dosya daha sonra sürdürmek için saklanır) veya silin (discard=true).
+Bir indirmeyi iptal et (kısmi dosya devam ettirmek için saklanır) veya tamamen at (discard=true).
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `modelId` | yol | dize | evet |  | Sohbet modelinin kimliği (katalog kimliği veya kurulu bir modelin kimliği). |
-| `discard` | sorgu | mantıksal | hayır | `false` | Kısmi dosyayı daha sonra sürdürmek için saklamak yerine silin. |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `modelId` | yol | dize | evet |  | Sohbet modeli kimliği (katalog kimliği veya kurulu bir modelin kimliği). |
+| `discard` | sorgu | mantıksal | hayır | `false` | Kısmi dosyayı devam ettirmek için saklamak yerine sil. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulanmadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -438,29 +438,29 @@ curl -X DELETE \
 
 ## `DELETE /api/v1/admin/chat/models/{modelId}` {#delete-admin-chat-models-modelid}
 
-Kurulu bir modeli kaldırın (önce bellekten çıkarılır; yanıt üretirken işlem reddedilir).
+Kurulu bir modeli kaldır (önce bellekten kaldırılır; üretim sürerken reddedilir).
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `modelId` | yol | dize | evet |  | Sohbet modelinin kimliği (katalog kimliği veya kurulu bir modelin kimliği). |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `modelId` | yol | dize | evet |  | Sohbet modeli kimliği (katalog kimliği veya kurulu bir modelin kimliği). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulanmadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -476,29 +476,29 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/chat/models/{modelId}/verify` {#post-admin-chat-models-modelid-verify}
 
-Kurulu bir modelin SHA-256 değerini hesaplayın; elle kopyalanmış bir katalog dosyası doğrulanmış bir kurulum hâline gelir.
+Kurulu bir modelin SHA-256 değerini hesapla; elle kopyalanmış bir katalog dosyası böylece doğrulanmış bir kuruluma dönüşür.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `modelId` | yol | dize | evet |  | Sohbet modelinin kimliği (katalog kimliği veya kurulu bir modelin kimliği). |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `modelId` | yol | dize | evet |  | Sohbet modeli kimliği (katalog kimliği veya kurulu bir modelin kimliği). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`VerifyResult`](#schema-verifyresult) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulanmadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`VerifyResult`](#schema-verifyresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -514,21 +514,21 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/models/{model}/device` {#put-admin-chat-models-model-device}
 
-Bir modele özel cihazı ayarlayın: null (otomatik: tüm modeller için varsayılan GPU), "cpu" veya algılanmış, kullanılabilir bir GPU için "gpu:&lt;stable id>". Yalnızca bu modelin cihazı değişir (diğer ayarları ve diğer tüm ayarlar, eşzamanlı bir ayar kaydetme işlemi sırasında da saklandığı şekilde kalır). Doğrulanır ve denetim günlüğüne kaydedilir (chat.model-device-pinned). Belleğe yüklenmiş bir model, Yeniden yükle işlemine (veya boşta kaldıktan sonraki ilk kullanımına) kadar cihazını korur; applies alanı değişikliğin ne zaman geçerli olacağını belirtir.
+Tek bir modelin kendi cihazını ayarla: null (otomatik: tüm modeller için varsayılan GPU), "cpu" veya algılanmış, kullanılabilir bir GPU için "gpu:&lt;stable id>". Yalnızca bu modelin cihazı değişir (diğer ayarları ve diğer tüm ayarlar, eşzamanlı bir ayar kaydında bile, kayıtlı oldukları gibi kalır). Doğrulanır ve denetim kaydına alınır (chat.model-device-pinned). Yüklü bir model, yeniden yüklenene (Reload) veya boşta kaldıktan sonraki ilk kullanımına kadar cihazını korur; applies değişikliğin ne zaman geçerli olacağını bildirir.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `model` | yol | dize | evet |  | Sohbet modelinin kimliği. |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `model` | yol | dize | evet |  | Sohbet modeli kimliği. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -544,11 +544,11 @@ Bir modele özel cihazı ayarlayın: null (otomatik: tüm modeller için varsay�
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ModelDeviceResult`](#schema-modeldeviceresult) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulanmadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ModelDeviceResult`](#schema-modeldeviceresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -566,21 +566,21 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/chat/runtime` {#get-admin-chat-runtime}
 
-Paylaşılan çalışma zamanının anlık durumu: yanıt üretimleri ve kuyruk (tüm modeller için ve model başına), durumları, cihazları ve katmanlarıyla birlikte belleğe yüklenmiş modeller, bellek (ayrılan, bütçe, video belleği), paralel sohbetler, şu anki ve son saniye başına token sayısı, çalışma süresi ve boşta kalma süresi, boşta kalınca bellekten çıkarma süresi, sunucu saat dilimi ve bir sonraki zamanlamayla birlikte enerji tasarrufu, makinenin CPU ve GPU yükü ve her modelin son olayları.
+Paylaşılan çalışma zamanının canlı durumu: üretimler ve kuyruk (tüm modeller için ve model bazında), durum, cihaz ve katman bilgileriyle yüklü modeller, bellek (ayrılmış, bütçe, video belleği), paralel sohbetler, saniye başına token (şu anki ve son), çalışma süresi ve boşta kalma süresi, boşta bellekten kaldırma süresi, sunucu saat dilimi ve sonraki zamanlamayla birlikte enerji tasarrufu, makinenin CPU ve GPU yükü ve her modelin son olayları.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ChatRuntimeStatus`](#schema-chatruntimestatus) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulanmadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ChatRuntimeStatus`](#schema-chatruntimestatus) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -594,20 +594,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/runtime/load` {#post-admin-chat-runtime-load}
 
-İlk sorudan önce, zaten belleğe yüklenmiş modellerin yanına bir model yükleyin (belleğe yüklü model sayısı sınırı ve bellek bütçesi dâhilinde; yer açmak için boşta olan modeller bellekten çıkarılabilir). Denetim günlüğüne kaydedilir.
+Bir modeli ilk sorudan önce, zaten yüklü modellerin yanına belleğe yükle (yüklü model sayısı ve bellek bütçesi dahilinde; yer açmak için boştaki modeller bellekten kaldırılabilir). Denetim kaydına alınır.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -615,7 +615,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 |---|---|
 | `application/json` | [`LoadModelRequest`](#schema-loadmodelrequest) |
 
-Örnek (Bir model yükleyin):
+Örnek (Bir model yükle):
 
 ```json
 {
@@ -625,11 +625,11 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`BackendStatus`](#schema-backendstatus) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulanmadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`BackendStatus`](#schema-backendstatus) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -647,20 +647,20 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/reload` {#post-admin-chat-runtime-reload}
 
-Bir modeli yeniden yükleyin (yeni ayarlar, yeni bir GPU planı); yanıt üretirken işlem 409 ile reddedilir. Denetim günlüğüne kaydedilir.
+Bir modeli yeniden yükle (yeni ayarlar, yeni bir GPU planı); model üretim yaparken 409 ile reddedilir. Denetim kaydına alınır.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -668,7 +668,7 @@ Bir modeli yeniden yükleyin (yeni ayarlar, yeni bir GPU planı); yanıt üretir
 |---|---|
 | `application/json` | [`LoadModelRequest`](#schema-loadmodelrequest) |
 
-Örnek (Bir model yükleyin):
+Örnek (Bir model yükle):
 
 ```json
 {
@@ -678,11 +678,11 @@ Bir modeli yeniden yükleyin (yeni ayarlar, yeni bir GPU planı); yanıt üretir
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulanmadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -700,20 +700,20 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/eject` {#post-admin-chat-runtime-eject}
 
-Bir modeli bellekten çıkarın. Modelin devam eden yanıtlarının tamamlanması beklenir (yeni sorular bekler ve otomatik yükleme izin verdiğinde modeli yeniden yükler); force=true bunları açık bir mesajla hemen durdurur. Denetim günlüğüne kaydedilir.
+Tek bir modeli bellekten kaldır. Modelin çalışan yanıtları beklenir (yeni sorular bekler ve otomatik yükleme izin verdiğinde modeli yeniden yükler); force=true bunları açık bir mesajla hemen durdurur. Denetim kaydına alınır.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -721,7 +721,7 @@ Bir modeli bellekten çıkarın. Modelin devam eden yanıtlarının tamamlanmas�
 |---|---|
 | `application/json` | [`EjectModelRequest`](#schema-ejectmodelrequest) |
 
-Örnek (Boşta kaldığında bellekten çıkarın):
+Örnek (Boştayken kaldır):
 
 ```json
 {
@@ -732,11 +732,11 @@ Bir modeli bellekten çıkarın. Modelin devam eden yanıtlarının tamamlanmas�
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`EjectResult`](#schema-ejectresult) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulanmadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`EjectResult`](#schema-ejectresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -754,28 +754,28 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/unload` {#post-admin-chat-runtime-unload}
 
-Belleğe yüklenmiş tüm modelleri bellekten çıkarın (her biri devam eden yanıtlarının tamamlanmasını bekler).
+Yüklü tüm modelleri bellekten kaldır (her biri çalışan yanıtlarını bekler).
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulanmadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -791,13 +791,13 @@ curl -X POST \
 
 ## `GET /api/v1/admin/chat/huggingface/search` {#get-admin-chat-huggingface-search}
 
-Hugging Face'te GGUF depolarını arayın (dışarıya tek bir HTTPS isteği).
+Hugging Face üzerinde GGUF depoları ara (dışarıya tek bir HTTPS isteği).
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
@@ -807,11 +807,11 @@ Hugging Face'te GGUF depolarını arayın (dışarıya tek bir HTTPS isteği).
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`HfRepositoryHit`](#schema-hfrepositoryhit) dizisi |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulanmadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`HfRepositoryHit`](#schema-hfrepositoryhit) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -825,36 +825,36 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/huggingface/models` {#get-admin-chat-huggingface-models}
 
-Hugging Face üzerinde GGUF modellerini şu filtrelerle arayın: parametre sayısı (milyar), kuantizasyon, dosya boyutu, bu makinenin belleğine sığma, izin verici lisans, dil, sohbet/talimat görevi; indirme sayısına, beğeni sayısına, güncellenme tarihine veya popülerliğe göre sıralayın (bir giden HTTPS isteği).
+Hugging Face üzerinde filtrelerle GGUF modelleri ara: parametreler (milyar), nicemleme, dosya boyutu, bu makinenin belleğine sığma, serbest lisans, dil, chat/instruct görevi; indirme, beğeni, güncellenme veya popülerliğe göre sırala (dışarıya tek bir HTTPS isteği).
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `q` | sorgu | dize | evet |  | Hugging Face için arama metni (model ailesi, boyut, yazar). |
-| `sort` | sorgu | dize | hayır | `downloads` | Hugging Face sonuçlarının sırası.<br/>Yaygın değerler:<br/>- `downloads`: En çok indirilenler önce<br/>- `likes`: En çok beğenilenler önce<br/>- `updated`: En son güncellenenler önce |
-| `minParams` | sorgu | sayı (double) | hayır |  | Milyar parametre cinsinden en küçük model boyutu.<br/>Aralık: 0 ile sunucu sınırı arasında. |
-| `maxParams` | sorgu | sayı (double) | hayır |  | Milyar parametre cinsinden en büyük model boyutu.<br/>Aralık: 0 ile sunucu sınırı arasında. |
-| `quantization` | sorgu | dize | hayır |  | Yalnızca bu kuantizasyona (GGUF türü) sahip dosyalar. |
+| `sort` | sorgu | dize | hayır | `downloads` | Hugging Face sonuçlarının sırası.<br/>Yaygın değerler:<br/>- `downloads`: En çok indirilenler önce<br/>- `likes`: En çok beğenilenler önce<br/>- `updated`: Son güncellenenler önce |
+| `minParams` | sorgu | sayı (double) | hayır |  | Milyar parametre cinsinden en küçük model boyutu.<br/>Aralık: 0 ile sunucu sınırı arası. |
+| `maxParams` | sorgu | sayı (double) | hayır |  | Milyar parametre cinsinden en büyük model boyutu.<br/>Aralık: 0 ile sunucu sınırı arası. |
+| `quantization` | sorgu | dize | hayır |  | Yalnızca bu nicemleme türündeki (GGUF türü) dosyalar. |
 | `fitsInMemory` | sorgu | mantıksal | hayır | `false` | Yalnızca dosyası bu sunucunun boş belleğine (RAM veya VRAM) sığan modeller. |
-| `maxFileBytes` | sorgu | tamsayı (int64) | hayır |  | Bayt cinsinden en büyük dosya boyutu.<br/>Aralık: 1 ile sunucu sınırı arasında. |
-| `permissiveOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca izin verici bir lisansa (Apache-2.0, MIT, ...) sahip modeller. |
+| `maxFileBytes` | sorgu | tam sayı (int64) | hayır |  | Bayt cinsinden en büyük dosya boyutu.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `permissiveOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca serbest lisanslı modeller (Apache-2.0, MIT, ...). |
 | `language` | sorgu | dize | hayır |  | Yalnızca bu dille (ISO 639-1) etiketlenmiş modeller. |
 | `task` | sorgu | dize | hayır |  | Yalnızca bu Hugging Face görevine yönelik modeller. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`HfSearchResult`](#schema-hfsearchresult) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`HfSearchResult`](#schema-hfsearchresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -868,20 +868,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/web-search/test` {#post-admin-chat-web-search-test}
 
-Web arama sağlayıcısını "test" sorgusuyla sınayın (ayarların kaydedilmesi gerekmez): JSON biçiminin devre dışı olması, istek sınırının aşılması, erişilememesi veya sonuç sayısı.
+Web arama sağlayıcısını "test" sorgusuyla test et (ayarların kaydedilmesi gerekmez): JSON biçimi devre dışı, hız sınırına takıldı, erişilemiyor veya sonuç sayısı.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üstbilgi | dize, izin verilen değer: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -908,11 +908,11 @@ Web arama sağlayıcısını "test" sorgusuyla sınayın (ayarların kaydedilmes
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`WebSearchTestResult`](#schema-websearchtestresult) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`WebSearchTestResult`](#schema-websearchtestresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -930,31 +930,31 @@ curl -X POST \
 
 ## `GET /api/v1/admin/chat/analytics` {#get-admin-chat-analytics}
 
-Tüm kullanıcıların sohbet analizi: toplamlar, kullanıcı başına, model başına ve gün başına (soru veya yanıt metni içermez).
+Tüm kullanıcıların sohbet analizi: toplamlar; kullanıcı, model ve gün bazında (soru veya yanıt metni olmadan).
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `range` | sorgu | dize | hayır | `30d` | Şu anda sona eren zaman aralığı (veya bunun yerine from ve to parametrelerini iletin).<br/>Yaygın değerler:<br/>- `1h`: Son saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son yıl |
+| `range` | sorgu | dize | hayır | `30d` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin).<br/>Yaygın değerler:<br/>- `1h`: Son bir saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son bir yıl |
 | `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcı (kullanıcı kimliği). |
 | `model` | sorgu | dize | hayır |  | Yalnızca bu sohbet modeli (model kimliği). |
-| `from` | sorgu | dize (tarih-saat) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (tarih-saat) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan değer şu andır. |
+| `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ChatUsageReport`](#schema-chatusagereport) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ChatUsageReport`](#schema-chatusagereport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -968,31 +968,31 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/analytics.csv` {#get-admin-chat-analytics-csv}
 
-CSV biçiminde gün, kullanıcı ve model başına sohbet kullanımı.
+Gün, kullanıcı ve model bazında sohbet kullanımı (CSV olarak).
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `range` | sorgu | dize | hayır | `30d` | Şu anda sona eren zaman aralığı (veya bunun yerine from ve to parametrelerini iletin).<br/>Yaygın değerler:<br/>- `1h`: Son saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son yıl |
+| `range` | sorgu | dize | hayır | `30d` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin).<br/>Yaygın değerler:<br/>- `1h`: Son bir saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son bir yıl |
 | `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcı (kullanıcı kimliği). |
 | `model` | sorgu | dize | hayır |  | Yalnızca bu sohbet modeli (model kimliği). |
-| `from` | sorgu | dize (tarih-saat) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (tarih-saat) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan değer şu andır. |
+| `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `text/csv`: dize |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `text/csv`: dize |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -1006,28 +1006,28 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/huggingface/repository` {#get-admin-chat-huggingface-repository}
 
-Bir deponun commit'i, lisansı, erişim onayı gereksinimi ve boyutları ile SHA-256 değerlerini içeren GGUF dosyaları (bölünmüş dosyalar ve projektör dosyaları desteklenmiyor olarak işaretlenir).
+Bir deponun commit, lisans ve erişim kısıtlaması bilgileri ile boyut ve SHA-256 değerleriyle birlikte GGUF dosyaları (bölünmüş dosyalar ve projektör dosyaları desteklenmiyor olarak işaretlenir).
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `repository` | sorgu | dize | evet |  | Hugging Face deposu (sahip/ad). |
+| `repository` | sorgu | dize | evet |  | Hugging Face deposu (owner/name). |
 | `revision` | sorgu | dize | hayır | `main` | Deponun dalı, etiketi veya commit'i. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`HfRepository`](#schema-hfrepository) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`HfRepository`](#schema-hfrepository) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -1041,21 +1041,21 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/secrets` {#get-admin-chat-secrets}
 
-Hangi gizli bilgilerin saklandığı (değerler hiçbir zaman döndürülmez).
+Hangi gizli değerlerin saklandığı (değerler asla döndürülmez).
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`SecretsStatus`](#schema-secretsstatus) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`SecretsStatus`](#schema-secretsstatus) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -1069,21 +1069,21 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/chat/secrets/{name}` {#put-admin-chat-secrets-name}
 
-Bir gizli bilgiyi şifreli olarak saklayın (erişim onayı gerektiren depolar için huggingface-token; OpenAI uyumlu uç nokta için openai-api-key); değeri olmadan denetim günlüğüne kaydedilir.
+Bir gizli değeri şifrelenmiş olarak sakla (erişimi kısıtlı depolar için huggingface-token; OpenAI uyumlu uç nokta için openai-api-key); değer olmadan denetim kaydına alınır.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `name` | yol | dize | evet |  | Gizli bilgi adı.<br/>Yaygın değerler:<br/>- `huggingface-token`: Erişim onayı gerektiren Hugging Face depoları için erişim token'ı<br/>- `openai-api-key`: OpenAI uyumlu uç noktanın API anahtarı |
-| `X-Requested-With` | üstbilgi | dize, izin verilen değer: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `name` | yol | dize | evet |  | Gizli değerin adı.<br/>Yaygın değerler:<br/>- `huggingface-token`: Erişimi kısıtlı Hugging Face depoları için erişim token'ı<br/>- `openai-api-key`: OpenAI uyumlu uç noktanın API anahtarı |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -1091,7 +1091,7 @@ Bir gizli bilgiyi şifreli olarak saklayın (erişim onayı gerektiren depolar i
 |---|---|
 | `application/json` | [`SecretRequest`](#schema-secretrequest) |
 
-Örnek (Bir token saklama):
+Örnek (Bir token sakla):
 
 ```json
 {
@@ -1101,11 +1101,11 @@ Bir gizli bilgiyi şifreli olarak saklayın (erişim onayı gerektiren depolar i
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -1123,29 +1123,29 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/chat/secrets/{name}` {#delete-admin-chat-secrets-name}
 
-Saklanan bir gizli bilgiyi kaldırın.
+Kayıtlı bir gizli değeri kaldır.
 
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `name` | yol | dize | evet |  | Gizli bilgi adı.<br/>Yaygın değerler:<br/>- `huggingface-token`: Erişim onayı gerektiren Hugging Face depoları için erişim token'ı<br/>- `openai-api-key`: OpenAI uyumlu uç noktanın API anahtarı |
-| `X-Requested-With` | üstbilgi | dize, izin verilen değer: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `name` | yol | dize | evet |  | Gizli değerin adı.<br/>Yaygın değerler:<br/>- `huggingface-token`: Erişimi kısıtlı Hugging Face depoları için erişim token'ı<br/>- `openai-api-key`: OpenAI uyumlu uç noktanın API anahtarı |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -1161,7 +1161,7 @@ curl -X DELETE \
 
 ## Şemalar {#schemas}
 
-Bu sayfadaki isteklerin ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
 
 ### `AccelerationStatus` {#schema-accelerationstatus}
 
@@ -1321,7 +1321,7 @@ Bu sayfadaki isteklerin ve yanıtların JSON nesneleri. Özellik adları `camelC
 | `availableMemoryBytes` | tam sayı (int64) | hayır |  |
 | `processorCount` | tam sayı (int32) | hayır |  |
 | `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus), null olabilir | hayır |  |
-| `modelStates` | dize anahtarlarından [`ModelLoadState`](#schema-modelloadstate) değerlerine eşleme | hayır |  |
+| `modelStates` | dize anahtarlardan [`ModelLoadState`](#schema-modelloadstate) değerlerine eşleme | hayır |  |
 | `placementStrategies` | [`PlacementStrategyView`](#schema-placementstrategyview) dizisi | hayır |  |
 
 ### `ChatRuntimeHealth` {#schema-chatruntimehealth}
@@ -1345,7 +1345,7 @@ Bu sayfadaki isteklerin ve yanıtların JSON nesneleri. Özellik adları `camelC
 | `energySaving` | mantıksal | hayır |  |
 | `idleUnloadMinutes` | tam sayı (int32) | hayır |  |
 | `schedules` | [`EnergySchedule`](#schema-energyschedule) dizisi | hayır |  |
-| `models` | dize anahtarlarından [`ModelRuntimeOverride`](#schema-modelruntimeoverride) değerlerine eşleme | hayır |  |
+| `models` | dize anahtarlardan [`ModelRuntimeOverride`](#schema-modelruntimeoverride) değerlerine eşleme | hayır |  |
 
 ### `ChatRuntimeStatus` {#schema-chatruntimestatus}
 
@@ -1383,7 +1383,7 @@ Bu sayfadaki isteklerin ve yanıtların JSON nesneleri. Özellik adları `camelC
 |---|---|---|---|
 | `enabled` | mantıksal | hayır |  |
 | `defaultModel` | dize, null olabilir | hayır |  |
-| `projectModels` | dize anahtarlarından dize değerlerine eşleme | hayır |  |
+| `projectModels` | dize anahtarlardan dize değerlerine eşleme | hayır |  |
 | `activeModels` | dize dizisi | hayır |  |
 | `defaultProjectSearch` | mantıksal | hayır |  |
 | `defaultWebSearch` | mantıksal | hayır |  |
@@ -1485,7 +1485,7 @@ Bu sayfadaki isteklerin ve yanıtların JSON nesneleri. Özellik adları `camelC
 
 ### `DayOfWeek` {#schema-dayofweek}
 
-Tür: `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturday` değerlerinden biri.
+Tür: şu değerlerden biri: `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturday`.
 
 ### `DevicePinNotice` {#schema-devicepinnotice}
 
@@ -1556,7 +1556,7 @@ Tür: `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturda
 
 ### `GpuDeviceKind` {#schema-gpudevicekind}
 
-Tür: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu` değerlerinden biri.
+Tür: şu değerlerden biri: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `GpuPlan` {#schema-gpuplan}
 
@@ -1719,15 +1719,15 @@ Tür: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu` değerlerinden biri.
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `phase` | dize | evet |  |
-| `percent` | tamsayı (int32) | hayır |  |
+| `percent` | tam sayı (int32) | hayır |  |
 | `fraction` | sayı (double) | hayır |  |
 | `estimated` | mantıksal | hayır |  |
 | `elapsedSeconds` | sayı (double) | hayır |  |
 | `remainingSeconds` | sayı (double), null olabilir | hayır |  |
 | `selfTest` | mantıksal | hayır |  |
 | `instanceId` | dize, null olabilir | hayır |  |
-| `totalLayers` | tamsayı (int32), null olabilir | hayır |  |
-| `gpuLayers` | tamsayı (int32), null olabilir | hayır |  |
+| `totalLayers` | tam sayı (int32), null olabilir | hayır |  |
+| `gpuLayers` | tam sayı (int32), null olabilir | hayır |  |
 
 ### `ModelLoadSignal` {#schema-modelloadsignal}
 
@@ -1735,37 +1735,37 @@ Tür: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu` değerlerinden biri.
 |---|---|---|---|
 | `outcome` | dize | evet |  |
 | `choice` | dize | evet |  |
-| `neededBytes` | tamsayı (int64), null olabilir | hayır |  |
+| `neededBytes` | tam sayı (int64), null olabilir | hayır |  |
 | `gpuFit` | dize, null olabilir | hayır |  |
-| `usableGpus` | tamsayı (int32) | hayır |  |
+| `usableGpus` | tam sayı (int32) | hayır |  |
 
 ### `ModelLoadState` {#schema-modelloadstate}
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `state` | dize | evet |  |
-| `running` | tamsayı (int32) | evet |  |
-| `queued` | tamsayı (int32) | evet |  |
-| `maxParallel` | tamsayı (int32) | evet |  |
+| `running` | tam sayı (int32) | evet |  |
+| `queued` | tam sayı (int32) | evet |  |
+| `maxParallel` | tam sayı (int32) | evet |  |
 | `device` | dize, null olabilir | hayır |  |
 | `onCpu` | mantıksal | hayır |  |
-| `memoryBytes` | tamsayı (int64), null olabilir | hayır |  |
+| `memoryBytes` | tam sayı (int64), null olabilir | hayır |  |
 | `autoLoad` | mantıksal, null olabilir | hayır |  |
-| `lastLoadMs` | tamsayı (int32), null olabilir | hayır |  |
+| `lastLoadMs` | tam sayı (int32), null olabilir | hayır |  |
 | `error` | dize, null olabilir | hayır |  |
-| `serverRunning` | tamsayı (int32) | hayır |  |
-| `serverMaxConcurrent` | tamsayı (int32) | hayır |  |
+| `serverRunning` | tam sayı (int32) | hayır |  |
+| `serverMaxConcurrent` | tam sayı (int32) | hayır |  |
 | `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), null olabilir | hayır |  |
 
 ### `ModelMemoryEstimate` {#schema-modelmemoryestimate}
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `ramBytes` | tamsayı (int64) | evet |  |
-| `vramBytes` | tamsayı (int64) | evet |  |
-| `slotBytes` | tamsayı (int64) | evet |  |
-| `slots` | tamsayı (int32) | evet |  |
-| `totalBytes` | tamsayı (int64) | hayır |  |
+| `ramBytes` | tam sayı (int64) | evet |  |
+| `vramBytes` | tam sayı (int64) | evet |  |
+| `slotBytes` | tam sayı (int64) | evet |  |
+| `slots` | tam sayı (int32) | evet |  |
+| `totalBytes` | tam sayı (int64) | hayır |  |
 
 ### `ModelPlacement` {#schema-modelplacement}
 
@@ -1774,14 +1774,14 @@ Tür: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu` değerlerinden biri.
 | `backend` | dize | hayır |  |
 | `deviceName` | dize, null olabilir | hayır |  |
 | `deviceKind` | [`GpuDeviceKind`](#schema-gpudevicekind), null olabilir | hayır |  |
-| `layersOffloaded` | tamsayı (int32) | hayır |  |
-| `totalLayers` | tamsayı (int32) | hayır |  |
-| `ramBytes` | tamsayı (int64) | hayır |  |
-| `vramBytes` | tamsayı (int64) | hayır |  |
+| `layersOffloaded` | tam sayı (int32) | hayır |  |
+| `totalLayers` | tam sayı (int32) | hayır |  |
+| `ramBytes` | tam sayı (int64) | hayır |  |
+| `vramBytes` | tam sayı (int64) | hayır |  |
 | `vramMeasured` | mantıksal | hayır |  |
-| `threads` | tamsayı (int32) | hayır |  |
-| `contextLength` | tamsayı (int32) | hayır |  |
-| `slots` | tamsayı (int32) | hayır |  |
+| `threads` | tam sayı (int32) | hayır |  |
+| `contextLength` | tam sayı (int32) | hayır |  |
+| `slots` | tam sayı (int32) | hayır |  |
 | `reason` | dize, null olabilir | hayır |  |
 | `instanceId` | dize | hayır |  |
 | `deviceId` | dize, null olabilir | hayır |  |
@@ -1800,10 +1800,10 @@ Tür: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu` değerlerinden biri.
 | `actor` | dize, null olabilir | hayır |  |
 | `reason` | dize, null olabilir | hayır |  |
 | `detail` | dize, null olabilir | hayır |  |
-| `minutes` | tamsayı (int32), null olabilir | hayır |  |
+| `minutes` | tam sayı (int32), null olabilir | hayır |  |
 | `schedule` | dize, null olabilir | hayır |  |
 | `forModel` | dize, null olabilir | hayır |  |
-| `loadMs` | tamsayı (int32), null olabilir | hayır |  |
+| `loadMs` | tam sayı (int32), null olabilir | hayır |  |
 | `instanceId` | dize, null olabilir | hayır |  |
 | `signal` | [`ModelLoadSignal`](#schema-modelloadsignal), null olabilir | hayır |  |
 
@@ -1811,15 +1811,15 @@ Tür: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu` değerlerinden biri.
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `maxParallelChats` | tamsayı (int32), null olabilir | hayır |  |
+| `maxParallelChats` | tam sayı (int32), null olabilir | hayır |  |
 | `autoLoad` | mantıksal, null olabilir | hayır |  |
-| `idleUnloadMinutes` | tamsayı (int32), null olabilir | hayır |  |
+| `idleUnloadMinutes` | tam sayı (int32), null olabilir | hayır |  |
 | `neverUnload` | mantıksal | hayır |  |
 | `ignoreSchedules` | mantıksal | hayır |  |
 | `device` | dize, null olabilir | hayır |  |
 | `deviceName` | dize, null olabilir | hayır |  |
 | `placementStrategy` | dize, null olabilir | hayır |  |
-| `placementSettings` | dizeden dizeye eşleme, null olabilir | hayır |  |
+| `placementSettings` | dize anahtarlardan dize değerlerine eşleme, null olabilir | hayır |  |
 | `isEmpty` | mantıksal | hayır |  |
 
 ### `ModelRuntimeStatus` {#schema-modelruntimestatus}
@@ -1831,22 +1831,22 @@ Tür: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu` değerlerinden biri.
 | `provider` | dize | evet |  |
 | `resident` | mantıksal | hayır |  |
 | `state` | dize | evet |  |
-| `running` | tamsayı (int32) | hayır |  |
-| `queued` | tamsayı (int32) | hayır |  |
-| `maxParallel` | tamsayı (int32) | hayır |  |
+| `running` | tam sayı (int32) | hayır |  |
+| `queued` | tam sayı (int32) | hayır |  |
+| `maxParallel` | tam sayı (int32) | hayır |  |
 | `loadedAt` | dize (date-time), null olabilir | hayır |  |
 | `lastUsedAt` | dize (date-time), null olabilir | hayır |  |
 | `uptimeSeconds` | sayı (double), null olabilir | hayır |  |
 | `idleSeconds` | sayı (double), null olabilir | hayır |  |
 | `tokensPerSecondNow` | sayı (double), null olabilir | hayır |  |
 | `lastTokensPerSecond` | sayı (double), null olabilir | hayır |  |
-| `lastLoadMs` | tamsayı (int32), null olabilir | hayır |  |
+| `lastLoadMs` | tam sayı (int32), null olabilir | hayır |  |
 | `placement` | [`ModelPlacement`](#schema-modelplacement), null olabilir | hayır |  |
 | `memory` | [`ModelMemoryEstimate`](#schema-modelmemoryestimate), null olabilir | hayır |  |
 | `autoLoad` | mantıksal | hayır |  |
 | `neverUnload` | mantıksal | hayır |  |
 | `ignoresSchedules` | mantıksal | hayır |  |
-| `idleUnloadMinutes` | tamsayı (int32), null olabilir | hayır |  |
+| `idleUnloadMinutes` | tam sayı (int32), null olabilir | hayır |  |
 | `ownParallelChats` | mantıksal | hayır |  |
 | `ownIdleUnload` | mantıksal | hayır |  |
 | `unloadAt` | dize (date-time), null olabilir | hayır |  |
@@ -1886,7 +1886,7 @@ Tür: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu` değerlerinden biri.
 
 ### `PlacementSettingField` {#schema-placementsettingfield}
 
-Bir stratejinin modelin çalışma zamanı ayarlarına eklediği, türü belirlenmiş bir ayar alanıdır; barındırıcı bu alanı görüntüler ve doğrular.
+Bir stratejinin modelin çalışma zamanı ayarlarına eklediği, türü belirli bir ayar alanı; ana uygulama alanı görüntüler ve doğrular.
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
@@ -1907,7 +1907,7 @@ Bir stratejinin modelin çalışma zamanı ayarlarına eklediği, türü belirle
 | `deviceId` | dize | evet |  |
 | `deviceName` | dize | evet |  |
 | `ratio` | sayı (double) | evet |  |
-| `vramBytes` | tamsayı (int64) | evet |  |
+| `vramBytes` | tam sayı (int64) | evet |  |
 
 ### `PlacementStatusItem` {#schema-placementstatusitem}
 
@@ -1941,7 +1941,7 @@ Bir stratejinin modelin çalışma zamanı ayarlarına eklediği, türü belirle
 | `remotePath` | dize | evet |  |
 | `fileName` | dize | evet |  |
 | `sha256` | dize | evet |  |
-| `sizeBytes` | tamsayı (int64) | evet |  |
+| `sizeBytes` | tam sayı (int64) | evet |  |
 | `license` | dize, null olabilir | hayır |  |
 | `licenseUrl` | dize, null olabilir | hayır |  |
 | `quantization` | dize, null olabilir | hayır |  |
@@ -1953,10 +1953,10 @@ Bir stratejinin modelin çalışma zamanı ayarlarına eklediği, türü belirle
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `active` | tamsayı (int32) | evet |  |
-| `waiting` | tamsayı (int32) | evet |  |
-| `maxConcurrent` | tamsayı (int32) | evet |  |
-| `maxQueue` | tamsayı (int32) | evet |  |
+| `active` | tam sayı (int32) | evet |  |
+| `waiting` | tam sayı (int32) | evet |  |
+| `maxConcurrent` | tam sayı (int32) | evet |  |
+| `maxQueue` | tam sayı (int32) | evet |  |
 
 ### `RuntimeSystemLoad` {#schema-runtimesystemload}
 
@@ -1965,8 +1965,8 @@ Bir stratejinin modelin çalışma zamanı ayarlarına eklediği, türü belirle
 | `processCpuPercent` | sayı (double), null olabilir | hayır |  |
 | `systemCpuPercent` | sayı (double), null olabilir | hayır |  |
 | `gpuPercent` | sayı (double), null olabilir | hayır |  |
-| `memoryUsedBytes` | tamsayı (int64), null olabilir | hayır |  |
-| `memoryTotalBytes` | tamsayı (int64), null olabilir | hayır |  |
+| `memoryUsedBytes` | tam sayı (int64), null olabilir | hayır |  |
+| `memoryTotalBytes` | tam sayı (int64), null olabilir | hayır |  |
 
 ### `SaveChatSettingsRequest` {#schema-savechatsettingsrequest}
 
@@ -2009,11 +2009,11 @@ Bir stratejinin modelin çalışma zamanı ayarlarına eklediği, türü belirle
 | `enabled` | mantıksal | hayır |  |
 | `provider` | dize | hayır |  |
 | `endpoint` | dize | hayır |  |
-| `maxResults` | tamsayı (int32) | hayır |  |
-| `fetchPages` | tamsayı (int32) | hayır |  |
-| `pageTimeoutSeconds` | tamsayı (int32) | hayır |  |
-| `maxPageKilobytes` | tamsayı (int32) | hayır |  |
-| `budgetTokens` | tamsayı (int32) | hayır |  |
+| `maxResults` | tam sayı (int32) | hayır |  |
+| `fetchPages` | tam sayı (int32) | hayır |  |
+| `pageTimeoutSeconds` | tam sayı (int32) | hayır |  |
+| `maxPageKilobytes` | tam sayı (int32) | hayır |  |
+| `budgetTokens` | tam sayı (int32) | hayır |  |
 | `allowHttpPages` | mantıksal | hayır |  |
 | `safeSearch` | mantıksal | hayır |  |
 | `consentBy` | dize, null olabilir | hayır |  |
@@ -2024,9 +2024,9 @@ Bir stratejinin modelin çalışma zamanı ayarlarına eklediği, türü belirle
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `status` | dize | evet |  |
-| `results` | tamsayı (int32) | evet |  |
+| `results` | tam sayı (int32) | evet |  |
 | `message` | dize | evet |  |
-| `elapsedMs` | tamsayı (int64) | evet |  |
+| `elapsedMs` | tam sayı (int64) | evet |  |
 | `success` | mantıksal | hayır |  |
 
 {/* END GENERATED API REFERENCE */}

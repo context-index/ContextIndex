@@ -1,45 +1,45 @@
 ---
 title: Raporlar
-description: Erişim, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API rapor uç noktaları.
+description: Erişim bilgileri, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API'nin rapor uç noktaları.
 toc_max_heading_level: 2
 ---
 
 [Raporlar](../../user-guide/reports) sayfasında olduğu gibi, projelerinizin istatistikleri ve HTML veya PDF biçiminde özet rapor. Yalnızca tarayıcı
 oturumuyla erişilebilir; raporlar, okuma izninizin olduğu projeleri kapsar.
 
-Bu sayfanın ve `curl` örneklerinin nasıl okunacağı hakkında: [API başvuru kılavuzu](../reference).
+Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../reference).
 
 {/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | Çağrıyı yapan kullanıcının projelerinin dizin ve kullanım istatistikleri. | Oturum |
-| [`GET /api/v1/reports/summary.html`](#get-reports-summary-html) | HTML biçiminde özet rapor. | Oturum |
-| [`GET /api/v1/reports/summary.pdf`](#get-reports-summary-pdf) | PDF biçiminde özet rapor. | Oturum |
+| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | Çağıranın projeleri için dizin ve kullanım istatistikleri. | Oturum |
+| [`GET /api/v1/reports/summary.html`](#get-reports-summary-html) | HTML olarak özet rapor. | Oturum |
+| [`GET /api/v1/reports/summary.pdf`](#get-reports-summary-pdf) | PDF olarak özet rapor. | Oturum |
 
 ## `GET /api/v1/reports/statistics` {#get-reports-statistics}
 
-Çağrıyı yapan kullanıcının projelerinin dizin ve kullanım istatistikleri.
+Çağıranın projeleri için dizin ve kullanım istatistikleri.
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de denetler ([kim hangi çağrıyı yapabilir](../authentication#who-may-call-what)). |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için bu parametreyi belirtmeyin. |
-| `days` | sorgu | tam sayı (int32) | hayır | `30` | Şu andan geriye doğru gün sayısı.<br/>Aralık: 1 ile 3660. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `days` | sorgu | tam sayı (int32) | hayır | `30` | Şu andan geriye doğru gün sayısı.<br/>Aralık: 1 ile 3660 arası. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Başarılı | `application/json`: [`DashboardStatistics`](#schema-dashboardstatistics) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`DashboardStatistics`](#schema-dashboardstatistics) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -54,27 +54,27 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/reports/summary.html` {#get-reports-summary-html}
 
-HTML biçiminde özet rapor.
+HTML olarak özet rapor.
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de denetler ([kim hangi çağrıyı yapabilir](../authentication#who-may-call-what)). |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için bu parametreyi belirtmeyin. |
-| `days` | sorgu | tam sayı (int32) | hayır | `30` | Şu andan geriye doğru gün sayısı.<br/>Aralık: 1 ile 3660. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `days` | sorgu | tam sayı (int32) | hayır | `30` | Şu andan geriye doğru gün sayısı.<br/>Aralık: 1 ile 3660 arası. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Başarılı | `text/html`: dize |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `text/html`: dize |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -89,27 +89,27 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/reports/summary.pdf` {#get-reports-summary-pdf}
 
-PDF biçiminde özet rapor.
+PDF olarak özet rapor.
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de denetler ([kim hangi çağrıyı yapabilir](../authentication#who-may-call-what)). |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için bu parametreyi belirtmeyin. |
-| `days` | sorgu | tam sayı (int32) | hayır | `30` | Şu andan geriye doğru gün sayısı.<br/>Aralık: 1 ile 3660. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `days` | sorgu | tam sayı (int32) | hayır | `30` | Şu andan geriye doğru gün sayısı.<br/>Aralık: 1 ile 3660 arası. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Başarılı | `application/pdf`: dize (byte) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/pdf`: dize (byte) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |

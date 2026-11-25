@@ -1,0 +1,5 @@
+/* A catalog card's live line: activity, profile, device, the link to the details and the "⋯" menu, wrapping as a whole at 390 px. */
+.ci-lst { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; font-size: var(--ci-text-sm); }
+.ci-lst-activity { display: inline-flex; align-items: center; min-width: 0; }
+.ci-lst[data-state="idle"] .ci-lst-activity, .ci-lst[data-state="disabled"] .ci-lst-activity { color: var(--ci-text-2); }
+.ci-lst-profile { color: var(--ci-text-2); overflow-wrap: anywhere; }

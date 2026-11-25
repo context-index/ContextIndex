@@ -5,7 +5,8 @@
    indexing (Orbit, A4), answering search queries (Breathe, A3) or idle (the still mark), where its model runs (the GPU with its vendor's name,
    the CPU, or its own server), the load of that GPU, the process's CPU and memory, the database write speed of the projects indexing with it
    and their combined progress. Every row is always there ("–", or why a value is not available on this system): nothing jumps as a run
-   starts or ends. Reduced motion: the motion components show their still forms. *@
+   starts or ends. An idle (or switched off) profile is one line instead (CompactWhenIdle, the default): the still mark, where its model
+   runs and its memory, or "not loaded". Reduced motion: the motion components show their still forms. *@
 @if (Live is null)
 {
     <div class="ci-lu is-waiting" data-testid="live-usage-waiting" aria-busy="true">
@@ -17,6 +18,26 @@ else
     @foreach (var usage in Usages)
     {
         var state = StateOf(usage);
+        if (CompactWhenIdle && state is "idle" or "disabled")
+        {
+            <section class="ci-lu ci-lu-compact" data-testid="live-usage" data-profile="@usage.ProfileId" data-state="@state" data-compact="true" aria-label="@L["LuTitle"]">
+                <span class="ci-lu-activity" data-testid="live-usage-activity" data-state="@state">
+                    <Breathe Size="16" Active="false" Label="@(state == "disabled" ? L["LuDisabled"] : L["LuIdle"])" />
+                </span>
+                @if (ShowProfileName)
+                {
+                    <span class="ci-lu-profile" dir="auto">@usage.DisplayName</span>
+                }
+                <LiveDeviceMark Device="usage.Device" />
+                @if (usage.Device.Kind != LiveDeviceKinds.Server)
+                {
+                    <span class="ci-lu-num ci-muted ci-xs" data-testid="live-usage-memory" data-loaded="@(usage.Device.Loaded ? "true" : "false")">
+                        @(usage.Device.Loaded && usage.ModelMemoryBytes is { } bytes ? L["LuMemoryModel", Ui.Bytes(bytes)].Value : L["LuNotLoaded"].Value)
+                    </span>
+                }
+            </section>
+            continue;
+        }
         <section class="ci-lu" data-testid="live-usage" data-profile="@usage.ProfileId" data-state="@state" aria-label="@L["LuTitle"]">
             <div class="ci-lu-head">
                 <span class="ci-lu-activity" data-testid="live-usage-activity" data-state="@state">
@@ -132,6 +153,8 @@ else
     [Parameter] public string? Model { get; set; }
     /// <summary>Name the profile (a model used by several profiles, the hardware tab).</summary>
     [Parameter] public bool ShowProfileName { get; set; }
+    /// <summary>An idle or switched-off profile is one line (the full block only while it is in use).</summary>
+    [Parameter] public bool CompactWhenIdle { get; set; } = true;
 
     private IReadOnlyList<LiveEmbeddingUsage> Usages =>
         Live is not { } live ? []

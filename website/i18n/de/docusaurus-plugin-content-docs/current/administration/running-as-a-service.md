@@ -169,7 +169,7 @@ verweist die Unit auf den versionierten Ordner, aus dem die CLI ausgeführt wird
 
 ### Die Unit {#the-unit}
 
-`contrib/systemd/contextindex.service` lässt sich auch manuell installieren; ihre Kommentare enthalten die Befehle. Ihre wichtigsten Einstellungen:
+`contrib/systemd/contextindex.service` lässt sich auch manuell installieren; ihre Kommentare enthalten die Befehle. Die wichtigsten Einstellungen der Unit:
 
 | Einstellung | Zweck |
 |---|---|
@@ -195,7 +195,7 @@ nur root lesen kann (die Unit enthält die auskommentierte Zeile `EnvironmentFil
 - **Quellordner** müssen vom Dienstbenutzer gelesen werden können: `/srv/...` mit geeigneten Berechtigungen, oder gewähre ihm Zugriff
   (`setfacl -R -m u:contextindex:rX /srv/repos`). Home-Verzeichnisse bleiben für ihn schreibgeschützt und sind oft privat (Modus `0750`).
 - **Port und Modus:** `Environment=ASPNETCORE_URLS=http://127.0.0.1:5200`, `Environment=ContextIndex__DeploymentMode=Central`, … (siehe
-  [Bereitstellungsmodi](./deployment-modes.mdx)).
+  [Betriebsmodi](./deployment-modes.mdx)).
 - **PostgreSQL auf demselben Rechner:** Füge `After=postgresql.service` im Abschnitt `[Unit]` hinzu.
 
 ### GPU-Zugriff {#gpu-access}
@@ -239,6 +239,6 @@ Benutzer gehört; es gelten die obigen [Regeln zum Datenverzeichnis](#data-direc
 ## Verwandte Seiten {#related-pages}
 
 - [contextindex service](../cli/service.md): der Befehl, seine Optionen, Ausgabe und Exitcodes.
-- [Das Datenverzeichnis](./data-directory.md) und [Bereitstellungsmodi](./deployment-modes.mdx).
+- [Das Datenverzeichnis](./data-directory.md) und [Betriebsmodi](./deployment-modes.mdx).
 - Installation unter [Windows](../installation/windows.md), [Linux](../installation/linux.md) und [macOS](../installation/macos.md).
-- [Aktualisieren](../installation/upgrading.md).
+- [Upgrade](../installation/upgrading.md).

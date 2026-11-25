@@ -11,7 +11,7 @@ CI işleri, grafik arayüzü olmayan sunucular ve web uygulaması dışında yü
 contextindex index [project ...] [--full] [--data <data-directory>]
 ```
 
-| Argüman / seçenek | Varsayılan | Etki |
+| Bağımsız değişken / seçenek | Varsayılan | Etki |
 |---|---|---|
 | `project ...` | **etkin** projelerin tümü | Verilen sırayla, birbiri ardına dizinlenecek projelerin kimlikleri. Adı belirtilen bir proje, devre dışı olsa bile dizinlenir. |
 | `--full` | kapalı (artımlı) | Tam yeniden oluşturma: yalnızca değişen dosyalar değil, her dosya yeniden analiz edilir. |
@@ -33,12 +33,12 @@ Her proje için:
 
    Durum `Succeeded`, `CompletedWithErrors`, `Failed` veya `Cancelled` olur; ardından çalışmanın özeti veya hatası gelir.
 
-**Artımlı** çalışmalar (varsayılan), içerik karmalarını ve Git blob kimliklerini kullanır: değişmeyen dosyalar atlanır, yeniden adlandırılan ve silinen dosyalar
+**Artımlı** çalışmalar (varsayılan), içerik özetlerini ve Git blob kimliklerini kullanır: değişmeyen dosyalar atlanır, yeniden adlandırılan ve silinen dosyalar
 tanınır ve değişmeyen metinler için asla yeniden embedding üretilmez. Bu nedenle, hiçbir değişiklik olmadan yapılan ikinci bir çalışma yalnızca `unchanged` durumundaki dosyaları raporlar.
-Analiz araçlarıyla ilgili ayarları değiştirdikten sonra veya bir projeyi sıfırdan yeniden oluşturmak istediğinizde `--full` seçeneğini kullanın.
+Analizcilerle ilgili ayarları değiştirdikten sonra veya bir projeyi sıfırdan yeniden oluşturmak istediğinizde `--full` seçeneğini kullanın.
 
 **Embedding'ler:** projenin embedding modeli veri dizininde yüklüyse çalışma, yeni parçalar için bu modelle embedding üretir.
-Aksi takdirde parçalar beklemede kalır (`… chunks embedded, N pending`) ve anahtar sözcük araması bu aşamada da çalışır; modeli
+Aksi takdirde parçalar beklemede kalır (`… chunks embedded, N pending`) ve anahtar kelime araması bu aşamada da çalışır; modeli
 [`contextindex models download`](./models.md) ile yükleyin ve yeniden dizinleyin.
 
 Projenin zamanlaması (*Manuel*, *Aralık*, *İzle*) burada önemli değildir: CLI, çağırdığınızda dizinler.
@@ -65,7 +65,7 @@ Aynı çağrıdaki kalan projeler yine de başlatılır; her biri için tekrar C
 | <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | Projenin klasörleri, aynı deponun çalışma ağaçlarını veya dallarını bir araya getiriyor; sunucunun ilkesi bunu yasaklıyor. | Web uygulamasında klasörleri değiştirin (*Projeler → Düzenle*). |
 | Çalışmada bir <span class="ci-msg">The project has no enabled source folders.</span> tanılama kaydı | Projenin tüm klasörleri devre dışı. | Web uygulamasında bir klasörü etkinleştirin. |
 
-Bir çalışmanın ayrıntıları (dosya bazındaki tanılama kayıtları, süreler), web uygulamasında ilgili projenin altında ve [Dizinleme İşleri](../user-guide/indexing-jobs.mdx) sayfasında bulunur.
+Bir çalışmanın ayrıntıları (dosya bazındaki tanılama kayıtları, süreler), web uygulamasında ilgili projenin altında ve [Dizinleme işleri](../user-guide/indexing-jobs.mdx) sayfasında bulunur.
 Yavaş veya başarısız çalışmalar için [Dizinleme sorunları](../troubleshooting/indexing-problems.md) sayfasına bakın.
 
 ## Örnekler {#examples}
@@ -100,5 +100,5 @@ süresini görmek için `Logging__LogLevel__ContextIndex=Information` ekleyin. H
 
 - [contextindex projects](./projects.md): dizinlenecek projeleri oluşturun.
 - [contextindex models](./models.md): anlamsal arama için embedding modeli.
-- Kullanıcı kılavuzundaki [Dizinleme İşleri](../user-guide/indexing-jobs.mdx) ve [Projeler](../user-guide/projects.mdx).
-- [CLI başvuru kılavuzu](./index.md): yapılandırma, veri dizini, çıkış kodları.
+- Kullanıcı kılavuzundaki [Dizinleme işleri](../user-guide/indexing-jobs.mdx) ve [Projeler](../user-guide/projects.mdx).
+- [CLI başvurusu](./index.md): yapılandırma, veri dizini, çıkış kodları.

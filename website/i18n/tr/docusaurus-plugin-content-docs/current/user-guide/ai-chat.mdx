@@ -90,7 +90,7 @@ Sorunun yerel bir modelin yüklenmesini beklemesi gerektiğinde, bekleyen yanıt
    yoksa <span class="ci-ui">Katmanları belleğe yükleme</span>), <span class="ci-ui">Bağlamı hazırlama</span> ve GPU üzerinde ilk yüklemede <span class="ci-ui">GPU'yu test etme</span>.
 
 Yerleşim planlanana kadar, hücreler yerine logo yüzdeye göre dolar. Ekran okuyucular yükleme durumunu yalnızca %25, %50, %75 ve
-%100'de seslendirir. Aynı ilerleme, ince bir hücre sırasıyla tek satır halinde,
+%100'de seslendirir. Aynı ilerleme, ince bir hücre sırasıyla tek satır hâlinde,
 [Yerel yapay zekâ modelleri](./local-ai-models#loading-progress-and-phases) sayfasındaki model kartında da gösterilir.
 
 <span class="ci-ui">Durdur</span> (Gönder yerine görünür) yanıtı sonlandırır; o ana kadar yazılanlar korunur ve <span
@@ -418,7 +418,7 @@ okundu</span>), yoksa yalnızca arama özetinin mi kullanıldığını (<span cl
 3. Son etkinliğe göre <span class="ci-ui">Bugün</span>, <span class="ci-ui">Dün</span>, <span class="ci-ui">Son 7 gün</span> ve <span
    class="ci-ui">Daha eski</span> grupları.
 4. Simgesiyle (klasör: Projelerim, küre: web, konuşma balonu: genel) ve [durumuyla](#answers-in-the-background) bir konuşma. Araç ipucu
-   zamanı ve ileti sayısını da gösterir.
+   zamanı ve mesaj sayısını da gösterir.
 5. <span class="ci-ui">Konuşmayı yeniden adlandır</span> ve <span class="ci-ui">Konuşmayı sil</span> (<span class="ci-ui">Bu konuşma
    silinsin mi?</span> — <span class="ci-ui">'…' ve tüm iletileri, kanıtları ve alıntıları kalıcı olarak silinir.</span>).
 6. <span class="ci-ui">Tüm konuşmaları sil</span> (iki veya daha fazla konuşma olduğunda: <span class="ci-ui">… konuşmanızın tümü kalıcı olarak
@@ -587,7 +587,7 @@ tercih ederim.*
 
 Her birinde <span class="ci-ui">Bu notları yanıtlarda kullan</span> (<span class="ci-ui">Notlar her soruyla birlikte modele verilir (hafıza
 bütçesi dahilinde) ve bir yanıtın bunları kullandığı yerde "Hafıza" olarak gösterilir.</span>), <span class="ci-ui">Notlar (Markdown)</span>, <span
-class="ci-ui">… / … karakter. Gizli bilgiye benzeyen değerler (parolalar, token'lar, anahtarlar) kaydedilirken değiştirilir.</span> (en fazla 20,000 karakter), <span
+class="ci-ui">… / … karakter. Gizli bilgiye benzeyen değerler (parolalar, token'lar, anahtarlar) kaydedilirken değiştirilir.</span> (en fazla 20.000 karakter), <span
 class="ci-ui">Son değişiklik: ….</span>, <span class="ci-ui">Kaydet</span> (<span class="ci-ui">Hafıza kaydedildi.</span>), <span class="ci-ui">.md olarak
 dışa aktar</span> ve <span class="ci-ui">Hafızayı temizle</span> (<span class="ci-ui">Bu hafızadaki tüm notlar silinir. Bu işlem geri alınamaz.</span>) bulunur.
 
@@ -609,7 +609,7 @@ sıfırla</span> gösterilir.
 
 | Seçenek | Anlamı | Varsayılan |
 |---|---|---|
-| <span class="ci-ui">Sıcaklık</span> | <span class="ci-ui">Düşük değer daha olgusal ve tekrarlanabilir sonuç verir.</span> 0 ile 2 arasında. | 0.2 |
+| <span class="ci-ui">Sıcaklık</span> | <span class="ci-ui">Düşük değer daha olgusal ve tekrarlanabilir sonuç verir.</span> 0 ile 2 arasında. | 0,2 |
 | <span class="ci-ui">Maksimum yanıt uzunluğu (token)</span> | 16 ile sınır arasında. | 1024 |
 | <span class="ci-ui">Kanıt bütçesi (token)</span> | <span class="ci-ui">Modelin soru başına ne kadar erişilmiş kaynak metni okuyabileceği.</span> En az 256. | 3000 |
 | <span class="ci-ui">Kanıt pasajları</span> | Soru başına erişilen pasaj sayısı, en az 1. | 8 |
@@ -620,13 +620,13 @@ Varsayılanlar yöneticinin belirlediği değerlerdir (tabloda yeni bir kurulumu
 token (istem ve yanıt).</span> <span class="ci-ui">Tümünü varsayılana sıfırla</span> ve <span class="ci-ui">Kaydet</span> (<span class="ci-ui">Seçenekler
 bu konuşma için kaydedildi.</span>).
 
-| İleti | Yapılacak işlem |
+| Mesaj | Yapılacak işlem |
 |---|---|
 | <span class="ci-msg">Sıcaklık 0 ile 2 arasında olmalıdır.</span> | |
 | <span class="ci-msg">Değer … ile … arasında olmalıdır.</span> | Sınırlar içinde kalın. |
 | <span class="ci-msg">Kanıt bütçesi artı maksimum yanıt uzunluğu (ve talimatlar için 512 token) bağlam uzunluğuna sığmalıdır.</span> | Bunlardan birini azaltın. |
 
-## Sorunlar ve iletiler {#problems}
+## Sorunlar ve mesajlar {#problems}
 
 Bir model yanıt veremediğinde, başarısız yanıt bunun nedenini ve altında kullanabileceğiniz diğer modelleri gösterir:
 
@@ -651,7 +651,7 @@ Bir model yanıt veremediğinde, başarısız yanıt bunun nedenini ve altında 
    deneyin.</span>
 5. <span class="ci-ui">Yerel yapay zekâ modellerini aç</span> (yöneticiler).
 
-| İleti | Neden | Çözüm |
+| Mesaj | Neden | Çözüm |
 |---|---|---|
 | <span class="ci-msg">'…' modeli yüklü değil ve otomatik yükleme kapalı. Lütfen yöneticinize başvurun.</span> | Yönetici bu model için otomatik yüklemeyi kapatmıştır. | Başka bir modele geçin veya bir yönetici modeli yüklesin. |
 | <span class="ci-msg">'…' modelini yüklemek için yeterli bellek yok: yaklaşık … gerekiyor, ancak modeller için bellek bütçesinin yalnızca … kadarı boş. Başka bir model seçin veya daha sonra yeniden deneyin.</span> (<span class="ci-ui">Bu model için yeterli bellek yok</span>) | Yüklü diğer modeller bellek bütçesini kullanıyordur. | Yüklü bir modele geçin. Yöneticiler *Yer açmak için boştaki modelleri kaldır* seçeneğini açabilir (<span class="ci-ui">Aç</span>). |
@@ -668,7 +668,7 @@ Bir model yanıt veremediğinde, başarısız yanıt bunun nedenini ve altında 
 | <span class="ci-ui">SearXNG örneği JSON biçimini engelliyor.</span> | <span class="ci-ui">Çoğu genel örnek bunu engeller. search.formats: [html, json] ile yerel bir SearXNG çalıştırın (sohbet ayarlarındaki kurulum kılavuzuna bakın) ve adresini girin.</span> | Yöneticiler: <span class="ci-ui">Web aramasını kur</span>. |
 | <span class="ci-msg">Sohbet yüklenemedi.</span> | Veritabanı yanıt vermemiştir. | <span class="ci-ui">Yeniden dene</span>. |
 
-## Kullanım örnekleri {#use-cases}
+## Kullanım senaryoları {#use-cases}
 
 - **Yabancı olduğunuz kodu anlayın.** Projelerim, kapsam *Tek proje*: *Gin, bir istek yolunu yol parametreleri içeren bir rotayla nasıl eşleştirir?
   Dosyaları kaynak gösterin.* Kaynak atıflarını izleyerek koda gidin.

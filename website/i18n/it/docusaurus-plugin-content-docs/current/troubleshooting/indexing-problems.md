@@ -13,7 +13,7 @@ pagina spiega come capire perché un'esecuzione non ha prodotto il risultato pre
 | **Monitoraggio → Processi di indicizzazione** | <span class="ci-ui">Indicizzazione in corso</span> (avanzamento in tempo reale: file, embedding, errori), <span class="ci-ui">Stato del progetto</span>, <span class="ci-ui">Coda e cronologia delle esecuzioni</span> (<span class="ci-ui">Fare clic su un'esecuzione per mostrarne la diagnostica.</span>) e <span class="ci-ui">Diagnostica dell'indicizzazione</span>. |
 | La pagina del progetto | <span class="ci-ui">Esecuzioni recenti</span>, <span class="ci-ui">Indicizza ora</span>, <span class="ci-ui">Ricostruzione completa</span>, avvisi sulle cartelle. |
 | La Panoramica | Elementi che richiedono attenzione, come <span class="ci-ui">Ultima esecuzione di indicizzazione non riuscita · …</span>, <span class="ci-ui">… file non riusciti · …</span>, <span class="ci-ui">… non è ancora stato indicizzato</span>, <span class="ci-ui">… chunk in attesa di embedding</span>, con <span class="ci-ui">Apri processo e riprova</span>. |
-| Le notifiche | <span class="ci-ui">Indicizzazione di … non riuscita</span>, <span class="ci-ui">… file di … non riusciti</span>, <span class="ci-ui">L'indice di … non è aggiornato</span>, <span class="ci-ui">Modello di embedding '…' non disponibile</span>. |
+| Le notifiche | <span class="ci-ui">Indicizzazione di … non riuscita</span>, <span class="ci-ui">… file di … non riusciti</span>, <span class="ci-ui">L'indice di … è obsoleto</span>, <span class="ci-ui">Modello di embedding '…' non disponibile</span>. |
 | Il log del server | Problemi di monitoraggio dei file, disponibilità di Git e tutto ciò che non è legato a una singola esecuzione. |
 
 :::tip[La diagnostica di livello Info è nascosta per impostazione predefinita]
@@ -31,10 +31,10 @@ seleziona un'esecuzione nella cronologia (l'elenco passa quindi al livello info)
 | <span class="ci-ui">In coda</span> | In attesa: è in corso un'altra esecuzione dello stesso progetto, ci sono troppe esecuzioni contemporanee oppure un altro processo sta indicizzando il progetto. | Attendi. Vedi [Resta in coda](#stays-queued). |
 | <span class="ci-ui">In esecuzione</span> | In corso; la fase indica a che punto è: <span class="ci-ui">Scansione</span>, <span class="ci-ui">Indicizzazione dei file</span>, <span class="ci-ui">Analisi del codice</span>, <span class="ci-ui">Collegamento</span>, <span class="ci-ui">Embedding</span>. | – |
 | <span class="ci-ui">Riuscito</span> | Tutto è stato letto; possono comunque esserci avvisi. | – |
-| <span class="ci-ui">Completata con errori</span> | Il progetto è disponibile per la ricerca, ma si sono verificati errori per almeno un file o una cartella. Anche una cartella rifiutata dai criteri per le cartelle sorgente o assente dal disco porta a questo stato, spesso con *0 file non riusciti*. | Apri la diagnostica dell'esecuzione; i file non riusciti vengono ritentati all'esecuzione successiva. |
-| <span class="ci-ui">Non riuscito</span> | L'esecuzione si è interrotta con un errore (mostrato come errore dell'esecuzione e come messaggio di diagnostica della fase *esecuzione*). | Leggi l'errore; correggi il problema; seleziona <span class="ci-ui">Indicizza ora</span>. |
-| <span class="ci-ui">Annullato</span> | Annullata da un utente (*Annullato.* oppure *Annullato prima dell'avvio.* per un'esecuzione in coda), o perché il progetto è stato eliminato. | – |
-| <span class="ci-ui">Interrotta</span> | ContextIndex si è arrestato durante l'esecuzione (*Interrotta da un riavvio dell'applicazione.*). | Non devi fare nulla: l'esecuzione successiva prosegue in modo incrementale; con <span class="ci-ui">Indicizza all'avvio</span> si avvia automaticamente. |
+| <span class="ci-ui">Completata con errori</span> | Il progetto è disponibile per la ricerca, ma si sono verificati errori per almeno un file o una cartella. Anche una cartella rifiutata dai criteri per le cartelle sorgente o assente dal disco porta a questo stato, spesso con *0 failed*. | Apri la diagnostica dell'esecuzione; i file non riusciti vengono ritentati all'esecuzione successiva. |
+| <span class="ci-ui">Non riuscito</span> | L'esecuzione si è interrotta con un errore (mostrato come errore dell'esecuzione e come messaggio di diagnostica della fase *run*). | Leggi l'errore; correggi il problema; seleziona <span class="ci-ui">Indicizza ora</span>. |
+| <span class="ci-ui">Annullato</span> | Annullata da un utente (*Cancelled.* oppure *Cancelled before start.* per un'esecuzione in coda), o perché il progetto è stato eliminato. | – |
+| <span class="ci-ui">Interrotta</span> | ContextIndex si è arrestato durante l'esecuzione (*Interrupted by an application restart.*). | Non devi fare nulla: l'esecuzione successiva prosegue in modo incrementale; con <span class="ci-ui">Indicizza all'avvio</span> si avvia automaticamente. |
 
 Il riepilogo di un'esecuzione riporta, ad esempio, `12 added, 3 changed, 0 renamed, 1 deleted, 5,402 unchanged, 0 failed; 17 unresolved
 relations; 340 chunks embedded` (con `, … pending` quando mancano ancora degli embedding).
@@ -50,20 +50,19 @@ l'esecuzione segnala un errore:
 
 | Motivo | Causa | Soluzione |
 |---|---|---|
-| *la cartella si sovrappone alla directory dei dati di ContextIndex, che non viene mai indicizzata.* | La cartella è la directory dei dati, si trova al suo interno oppure la contiene. | Scegli una cartella esterna alla directory dei dati. |
-| *la cartella si sovrappone a una posizione protetta dell'installazione di ContextIndex, che non viene mai indicizzata.* | La cartella del programma, un database esterno alla directory dei dati, backup o certificati. | Scegli un'altra cartella. |
-| *le distribuzioni centralizzate indicizzano solo le cartelle all'interno di ContextIndex:AllowedSourceRoots e non è configurata alcuna radice.* | Modalità Central senza radici sorgente. | Un amministratore configura `ContextIndex:AllowedSourceRoots` e riavvia il server. |
-| *la cartella non si trova all'interno di una radice sorgente consentita (ContextIndex:AllowedSourceRoots).* | La cartella è esterna a tutte le radici configurate. | Aggiungi una radice (ad esempio `ContextIndex__AllowedSourceRoots__1=/srv/docs`) e riavvia, oppure sposta la cartella. |
-| *la cartella è un collegamento la cui destinazione è esterna alle radici sorgente consentite (ContextIndex:AllowedSourceRoots).* | Un collegamento simbolico o una giunzione punta all'esterno delle radici. | Registra la destinazione all'interno di una radice oppure aggiungi la destinazione come radice. |
-| *i percorsi di rete (UNC) sono accettati solo all'interno di una radice UNC esplicitamente consentita (ContextIndex:AllowedSourceRoots).* | `\\server\share\…` senza una radice corrispondente. | Aggiungi la condivisione come radice (`ContextIndex__AllowedSourceRoots__2=\\fileserver\docs`). |
-| *la cartella non si trova su un'unità fissa locale e non sono configurate radici sorgente (ContextIndex:AllowedSourceRoots).* | Windows, modalità Local: un'unità di rete, ottica o sconosciuta. | Aggiungi l'unità o la cartella come radice, oppure copia i sorgenti su un'unità locale. |
-| *l'host remoto non è consentito (ContextIndex:Git:AllowedRemoteHosts).* | Un mirror remoto su un host non presente nell'elenco. | Aggiungi l'host a `ContextIndex:Git:AllowedRemoteHosts`. |
-| *i percorsi di dispositivo (\\?\…, \\.\…) non sono accettati. …* | Un percorso di dispositivo Windows. | Inserisci un percorso di unità (`C:\…`) oppure un percorso UNC. |
-| *il server non riesce a risolvere il percorso: un collegamento simbolico o una giunzione al suo interno non è valido o non è accessibile. …* | Un collegamento non valido nel percorso. | Correggi il collegamento oppure registra direttamente la sua destinazione. |
+| *the folder overlaps the ContextIndex data directory, which is never indexed.* | La cartella è la directory dei dati, si trova al suo interno oppure la contiene. | Scegli una cartella esterna alla directory dei dati. |
+| *the folder overlaps a protected location of the ContextIndex installation, which is never indexed.* | La cartella del programma, un database esterno alla directory dei dati, backup o certificati. | Scegli un'altra cartella. |
+| *central deployments index only folders under ContextIndex:AllowedSourceRoots, and no roots are configured.* | Modalità centralizzata senza radici sorgente. | Un amministratore configura `ContextIndex:AllowedSourceRoots` e riavvia il server. |
+| *the folder is not inside an allowed source root (ContextIndex:AllowedSourceRoots).* | La cartella è esterna a tutte le radici configurate. | Aggiungi una radice (ad esempio `ContextIndex__AllowedSourceRoots__1=/srv/docs`) e riavvia, oppure sposta la cartella. |
+| *the folder is a link whose target is outside the allowed source roots (ContextIndex:AllowedSourceRoots).* | Un collegamento simbolico o una giunzione punta all'esterno delle radici. | Registra la destinazione all'interno di una radice oppure aggiungi la destinazione come radice. |
+| *network (UNC) paths are only accepted under an explicitly allowed UNC root (ContextIndex:AllowedSourceRoots).* | `\\server\share\…` senza una radice corrispondente. | Aggiungi la condivisione come radice (`ContextIndex__AllowedSourceRoots__2=\\fileserver\docs`). |
+| *the folder is not on a local fixed drive and no source roots (ContextIndex:AllowedSourceRoots) are configured.* | Windows, modalità locale: un'unità di rete, ottica o sconosciuta. | Aggiungi l'unità o la cartella come radice, oppure copia i sorgenti su un'unità locale. |
+| *the remote host is not allowed (ContextIndex:Git:AllowedRemoteHosts).* | Un mirror remoto su un host non presente nell'elenco. | Aggiungi l'host a `ContextIndex:Git:AllowedRemoteHosts`. |
+| *device paths (\\?\…, \\.\…) are not accepted. …* | Un percorso di dispositivo Windows. | Inserisci un percorso di unità (`C:\…`) oppure un percorso UNC. |
+| *the path cannot be resolved by the server: a symbolic link or junction in it is broken or not accessible. …* | Un collegamento non valido nel percorso. | Correggi il collegamento oppure registra direttamente la sua destinazione. |
 
 Le radici vengono lette all'avvio: riavvia dopo averle modificate. **Amministrazione → Diagnostica → Criteri per le cartelle sorgente** elenca tutte le
-cartelle registrate che violano i criteri (<span class="ci-ui">… cartelle registrate violano i criteri per le cartelle sorgente e non vengono
-indicizzate</span>), insieme alla voce di configurazione che le renderebbe consentite. Per le posizioni che nessuna configurazione può consentire viene mostrato
+cartelle registrate che violano i criteri (<span class="ci-ui">… cartelle registrate violano i criteri sulle sorgenti e non vengono indicizzate</span>), insieme alla voce di configurazione che le renderebbe consentite. Per le posizioni che nessuna configurazione può consentire viene mostrato
 <span class="ci-ui">La configurazione non può consentire questa posizione: modificare il percorso della cartella o rimuovere la cartella.</span>
 
 ### La cartella è assente o illeggibile {#the-folder-is-missing-or-unreadable}
@@ -84,14 +83,14 @@ prima del salvataggio: <span class="ci-ui">ContextIndex non analizza le cartelle
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
-| `Git is not installed or not on PATH.`, oppure nel log `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Git non è disponibile. Le cartelle dell'albero di lavoro vengono lette come normali cartelle; le cartelle con una ref Git o un mirror remoto non possono essere lette. | Installa Git e aggiungilo al `PATH` dell'account che esegue ContextIndex (anche per i servizi e i launch agent). |
-| Nessuna indicazione di branch, commit o modifiche non confermate per un repository | Git rifiuta il repository perché appartiene a un altro utente (*proprietà dubbia*); la cartella viene letta come un normale insieme di file. | Esegui ContextIndex con l'account del proprietario oppure, per i repository attendibili, imposta `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true`. |
-| `Git ref '<ref>' was not found: …` | Il branch, il tag o il commit non esiste (oppure Git ha rifiutato il repository, vedi sopra). | Correggi la ref; recuperala nel repository con un fetch. |
+| `Git is not installed or not on PATH.`, oppure nel log `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Git non è disponibile. Le cartelle della directory di lavoro vengono lette come normali cartelle; le cartelle con un ref Git o un mirror remoto non possono essere lette. | Installa Git e aggiungilo al `PATH` dell'account che esegue ContextIndex (anche per i servizi e i launch agent). |
+| Nessuna indicazione di branch, commit o modifiche senza commit per un repository | Git rifiuta il repository perché appartiene a un altro utente (*dubious ownership*); la cartella viene letta come un normale insieme di file. | Esegui ContextIndex con l'account del proprietario oppure, per i repository attendibili, imposta `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true`. |
+| `Git ref '<ref>' was not found: …` | Il branch, il tag o il commit non esiste (oppure Git ha rifiutato il repository, vedi sopra). | Correggi il ref; recuperalo nel repository con un fetch. |
 | `'<path>' is no longer a Git working tree.` | La cartella `.git` è stata rimossa o spostata. | Correggi il repository oppure imposta la modalità Git su <span class="ci-ui">Solo file system</span>. |
 | `Cloning the remote mirror failed: …` | URL errato, rete non disponibile o autenticazione non riuscita. ContextIndex non richiede mai credenziali (nessuna richiesta interattiva, nessun agente SSH). | Usa un URL senza credenziali incorporate, configura una chiave SSH con `ContextIndex:Git:SshCommand` (ad esempio `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`) e consenti l'host. |
 | `Fetching the remote mirror failed; indexing the last fetched state: …` (avviso) | Questa volta il repository remoto non era raggiungibile. | Viene indicizzato l'ultimo stato recuperato; correggi il problema di rete o le credenziali. |
 | `git … exceeded <n> s.` | Git ha impiegato più di 5 minuti (elenco dei file) o 30 minuti (clone o fetch). | Controlla il repository e la rete; per i repository molto grandi potrebbe essere necessario eseguire manualmente la prima clonazione. |
-| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Due cartelle sono worktree o branch diversi dello stesso repository e l'impostazione <span class="ci-ui">Combinazione di worktree/branch di un repository in un progetto</span> lo impedisce (impostazione predefinita in modalità Central). | Inserisci ciascun worktree in un progetto separato, indicizza l'altro branch come istantanea (modalità Git <span class="ci-ui">Branch / tag / commit</span>) oppure disabilita una cartella. |
+| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Due cartelle sono worktree o branch diversi dello stesso repository e l'impostazione <span class="ci-ui">Combinazione di worktree/branch di un repository in un progetto</span> lo impedisce (impostazione predefinita in modalità centralizzata). | Inserisci ciascun worktree in un progetto separato, indicizza l'altro branch come istantanea (modalità Git <span class="ci-ui">Branch / tag / commit</span>) oppure disabilita una cartella. |
 
 ## File mancanti dall'indice {#files-that-are-missing-from-the-index}
 
@@ -104,7 +103,7 @@ La maggior parte delle esclusioni è intenzionale e non genera messaggi. Verific
 | `.gitignore` | Con <span class="ci-ui">Rispetta .gitignore</span> (attivo per impostazione predefinita), i file ignorati da Git non vengono indicizzati. I file tracciati vengono indicizzati anche quando corrispondono a `.gitignore`. | Disattiva l'impostazione per la cartella se ti servono i file ignorati. |
 | Troppo grande | I file più grandi della <span class="ci-ui">Dimensione massima del file (KB)</span> della cartella (2.048 KB per impostazione predefinita, al massimo 100 MB) vengono ignorati senza un messaggio di diagnostica. Un file che supera il limite viene rimosso dall'indice all'esecuzione successiva. | Aumenta il limite per la cartella. |
 | Un file con segreti | `.env` e `.env.*` (tranne i modelli come `.env.example`), chiavi e certificati (`.pem`, `.key`, `.pfx`, `.p12`, …), file di credenziali (`credentials.json`, `.npmrc`, `.pypirc`, `nuget.config`, `kubeconfig`, …), qualsiasi file in `.ssh/ .gnupg/ .aws/ .azure/ .kube/ .m2/` e i file di configurazione con *secret* nel nome non vengono **mai** indicizzati. | Non configurabile, per scelta progettuale. |
-| Binario o generato | *File binario ignorato.* (un byte NUL o molti caratteri di controllo all'inizio) e *File generato ignorato.* (marcatori come `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) sono messaggi di diagnostica di livello info. | Non configurabile. |
+| Binario o generato | *Skipped binary file.* (un byte NUL o molti caratteri di controllo all'inizio) e *Skipped generated file.* (marcatori come `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) sono messaggi di diagnostica di livello info. | Non configurabile. |
 | Un collegamento simbolico | I collegamenti e i punti di analisi all'interno di una cartella non vengono seguiti. I sottomoduli Git vengono ignorati. | Registra la destinazione del collegamento o il sottomodulo come cartella separata. |
 | Non ancora indicizzato | La pianificazione è <span class="ci-ui">Manuale</span> oppure non è ancora trascorso l'intervallo previsto. | <span class="ci-ui">Indicizza ora</span>. |
 
@@ -122,7 +121,7 @@ Gli embedding vengono calcolati dopo l'indicizzazione dei file. Eventuali proble
 | `Embedding model unavailable: Model files for '<model>' are not installed. …` | Il modello non è mai stato scaricato oppure è stato eliminato. | Scaricalo da IA → Modelli ed embedding oppure con `contextindex models download <model>`. I progetti vengono indicizzati di nuovo automaticamente dopo il download. |
 | `Embedding failed: …` | Il modello ha riscontrato un errore durante l'elaborazione di un gruppo di dati (ad esempio per memoria insufficiente). | Leggi il messaggio; riduci il carico delle altre attività; ripeti l'indicizzazione. |
 | `<endpoint> is not reachable or the model '<model>' is not available: …` | Un server di embedding esterno (Ollama o compatibile con OpenAI) non è in funzione. | Avvialo oppure cambia il profilo. |
-| <span class="ci-ui">Modello di embedding '…' non disponibile</span>: *La ricerca semantica usa la ricerca per parole chiave come ripiego e gli embedding dei nuovi chunk non vengono calcolati.* | Lo stesso problema, segnalato come notifica. | Come sopra. |
+| <span class="ci-ui">Modello di embedding '…' non disponibile</span>: *La ricerca semantica ripiega sulla ricerca per parole chiave e per i nuovi chunk non vengono creati embedding.* | Lo stesso problema, segnalato come notifica. | Come sopra. |
 
 La modifica del modello o del profilo di un progetto ricalcola gli embedding dell'intero progetto all'esecuzione successiva (<span class="ci-ui">La modifica del modello ricalcola gli embedding del progetto alla successiva esecuzione di indicizzazione.</span>); i vettori di modelli diversi non vengono mai mescolati.
 
@@ -130,7 +129,7 @@ La modifica del modello o del profilo di un progetto ricalcola gli embedding del
 
 | Causa | Come riconoscerla | Soluzione |
 |---|---|---|
-| Un altro processo sta indicizzando il progetto | La CLI (`contextindex index`) o un altro host web con la stessa directory dei dati detiene il blocco del progetto. L'esecuzione attende e riprova ogni 15 s (nel registro: `Project … is being indexed by another process; run … waits`). | Attendi che l'altro processo termini oppure arrestalo. |
+| Un altro processo sta indicizzando il progetto | La CLI (`contextindex index`) o un altro host web con la stessa directory dei dati detiene il blocco del progetto. L'esecuzione attende e riprova ogni 15 s (nel log: `Project … is being indexed by another process; run … waits`). | Attendi che l'altro processo termini oppure arrestalo. |
 | Troppe esecuzioni contemporanee | Viene indicizzato in parallelo solo un numero limitato di progetti (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`). | Attendi oppure aumenta il limite. |
 | La cartella `locks` non è scrivibile | L'esecuzione rimane in attesa indefinitamente, come se il blocco fosse detenuto da un altro processo. | Concedi all'account l'accesso in scrittura a `<data>/locks`. |
 
@@ -178,7 +177,7 @@ ancora in corso, la contrassegna come Interrotta.
 
 ## La modalità di monitoraggio non reagisce {#watch-mode-does-not-react}
 
-- Vengono monitorate solo le cartelle con Modalità Git impostata su Auto, Directory di lavoro o Solo file system; **i ref Git e i mirror remoti non vengono mai monitorati**
+- Vengono monitorate solo le cartelle con la modalità Git Automatica, Directory di lavoro o Solo file system; **i ref Git e i mirror remoti non vengono mai monitorati**
   (seguono l'intervallo).
 - Le modifiche in `.git/` e i file con estensioni non incluse vengono ignorati.
 - Una cartella che non può essere monitorata viene segnalata nella pagina del progetto e genera una notifica, vedi [sotto](#watch-failed).
@@ -187,16 +186,16 @@ ancora in corso, la contrassegna come Interrotta.
 ### Monitoraggio delle modifiche non riuscito {#watch-failed}
 
 Una cartella di un progetto in modalità di monitoraggio che non può essere monitorata, o il cui processo di monitoraggio si arresta con un errore, ora viene sempre segnalata (le versioni
-precedenti si limitavano a registrare l'errore nel registro e le modifiche smettevano di essere indicizzate senza alcuna segnalazione):
+precedenti si limitavano a registrare l'errore nel log e le modifiche smettevano di essere indicizzate senza alcuna segnalazione):
 
 - La **pagina del progetto** mostra l'avviso <span class="ci-ui">Le modifiche non vengono monitorate.</span> con il motivo, ad esempio
-  <span class="ci-msg">Impossibile monitorare le modifiche alla cartella «…»: è stato raggiunto il limite del sistema operativo per il monitoraggio dei file (Linux: aumenta
-  fs.inotify.max_user_watches e fs.inotify.max_user_instances). Finché il monitoraggio non è attivo, le modifiche vengono indicizzate tramite esecuzioni manuali.</span>, oppure
-  <span class="ci-msg">Impossibile monitorare le modifiche alla cartella «…»: …</span> e <span class="ci-msg">Il monitoraggio delle modifiche alla cartella «…» si è
-  arrestato: …</span> con l'errore del sistema operativo.
-- La **notifica** <span class="ci-ui">Monitoraggio delle modifiche a … non riuscito</span> (tipo `indexing.watch_failed`, avviso, per gli utenti con accesso in lettura
-  al progetto): <span class="ci-ui">… Il progetto è in modalità di monitoraggio: avvia manualmente l'indicizzazione per rilevare le modifiche finché il monitoraggio non torna
-  a funzionare.</span> Si risolve automaticamente non appena la cartella viene nuovamente monitorata.
+  <span class="ci-msg">La cartella '…' non può essere monitorata: è stato raggiunto il limite di monitoraggi di file del sistema operativo (Linux: aumentare
+  fs.inotify.max_user_watches e fs.inotify.max_user_instances). Finché non viene monitorata, le modifiche vengono indicizzate con esecuzioni manuali.</span>, oppure
+  <span class="ci-msg">La cartella '…' non può essere monitorata: …</span> e <span class="ci-msg">Il monitoraggio delle modifiche della cartella '…' si è
+  interrotto: …</span> con l'errore del sistema operativo.
+- La **notifica** <span class="ci-ui">Monitoraggio delle modifiche di … non riuscito</span> (tipo `indexing.watch_failed`, avviso, per gli utenti con accesso in lettura
+  al progetto): <span class="ci-ui">… Il progetto è in modalità di monitoraggio: avviare l'indicizzazione manualmente per acquisire le modifiche finché il monitoraggio non funziona
+  di nuovo.</span> Si risolve automaticamente non appena la cartella viene nuovamente monitorata.
 - Un processo di monitoraggio che si è arrestato viene riavviato al ciclo successivo dello scheduler, quindi un problema transitorio si risolve da solo.
 
 Nel frattempo, avvia le esecuzioni manualmente (<span class="ci-ui">Indicizza ora</span>) oppure passa il progetto alla modalità *Intervallo*. Su **Linux**, nei repository di grandi dimensioni,
@@ -214,8 +213,8 @@ si applicano i limiti dell'host.
 
 ## Un indice non aggiornato {#a-stale-index}
 
-<span class="ci-ui">L'indice di … non è aggiornato</span>: nessuna esecuzione riuscita da oltre 72 ore (valore configurabile) per un progetto che non è in modalità
-Manuale. Il banner <span class="ci-ui">… potrebbe non essere aggiornato</span> indica che le sorgenti sono cambiate dopo l'ultima indicizzazione riuscita. Consulta le
+<span class="ci-ui">L'indice di … è obsoleto</span>: nessuna esecuzione riuscita da oltre 72 ore (valore configurabile) per un progetto che non è in modalità
+Manuale. Il banner <span class="ci-ui">… potrebbe essere obsoleto</span> indica che le sorgenti sono cambiate dopo l'ultima indicizzazione riuscita. Consulta le
 ultime esecuzioni del progetto per individuarne il motivo.
 
 ## Pagine correlate {#related-pages}

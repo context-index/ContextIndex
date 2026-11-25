@@ -1,0 +1,60 @@
+@using ContextIndex.Infrastructure.LiveUsage
+@inherits LiveUsageComponentBase
+@inject IStringLocalizer<SharedResource> L
+@* The live state of a catalog model on its card, one line per profile that uses it: what it does now (Orbit while indexing or embedding,
+   Breathe for search queries, the still mark when idle), where it runs, and a link to the Hardware tab with the details. A loaded local model
+   has a "⋯" menu with Unload (a secondary tool; audited by the page). The full live figures are on the Hardware tab only. *@
+@if (Live is not null)
+{
+    @foreach (var usage in Live.EmbeddingsOfModel(Model))
+    {
+        var state = EmbeddingLiveUsage.StateOf(usage);
+        <div class="ci-lst" data-testid="live-usage-status" data-profile="@usage.ProfileId" data-state="@state" data-loaded="@(usage.Device.Loaded ? "true" : "false")">
+            <span class="ci-lst-activity" data-testid="live-usage-status-activity">
+                @switch (state)
+                {
+                    case "indexing":
+                        <Orbit Size="14" Label="@L["LuIndexing"]" />
+                        break;
+                    case "embedding":
+                        <Orbit Size="14" Label="@L["LuEmbedding"]" />
+                        break;
+                    case "searching":
+                        <Breathe Size="14" Label="@L["LuSearching"]" />
+                        break;
+                    case "disabled":
+                        <Breathe Size="14" Active="false" Label="@L["LuDisabled"]" />
+                        break;
+                    default:
+                        <Breathe Size="14" Active="false" Label="@L["LuIdle"]" />
+                        break;
+                }
+            </span>
+            @if (ShowProfileName)
+            {
+                <span class="ci-lst-profile" dir="auto">@usage.DisplayName</span>
+            }
+            <LiveDeviceMark Device="usage.Device" />
+            <a class="ci-link ci-xs" href="/admin/models?tab=hardware" data-testid="live-usage-status-link">@L["LuOpenHardware"]</a>
+            @if (usage.Local && usage.Device.Loaded && OnUnload.HasDelegate)
+            {
+                <Menu AriaLabel="@L["ActionsFor", usage.DisplayName]" Title="@L["Actions"]" TriggerClass="ci-btn ci-btn-ghost ci-btn-sm ci-btn-icon"
+                      TestId="live-usage-status-menu" Class="ci-lst-menu">
+                    <Trigger><Icon Path="@Icons.More" Size="14" StrokeWidth="2" /></Trigger>
+                    <ChildContent>
+                        <MenuItem Icon="@Icons.Stop" OnClick="() => OnUnload.InvokeAsync(usage.ProfileId)" data-testid="embedding-unload">@L["EmbHwUnload"]</MenuItem>
+                    </ChildContent>
+                </Menu>
+            }
+        </div>
+    }
+}
+
+@code {
+    /// <summary>The catalog model whose local and server profiles are shown.</summary>
+    [Parameter, EditorRequired] public string Model { get; set; } = "";
+    /// <summary>Name each profile (a model used by several profiles).</summary>
+    [Parameter] public bool ShowProfileName { get; set; }
+    /// <summary>Unloads a profile's model (the page asks the service and audits it); without it no menu is shown.</summary>
+    [Parameter] public EventCallback<string> OnUnload { get; set; }
+}

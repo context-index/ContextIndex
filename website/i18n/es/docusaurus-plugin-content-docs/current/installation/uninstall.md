@@ -24,7 +24,7 @@ solo las ha leído.
 | Servicio de usuario de Linux | `systemctl --user disable --now contextindex; rm ~/.config/systemd/user/contextindex.service` |
 | Servicio del sistema de Linux | `sudo contextindex service uninstall`, o manualmente con `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. El usuario de servicio `contextindex` y `/var/lib/contextindex` se conservan: ejecute `sudo userdel contextindex` y elimine el directorio de datos como se indica más abajo. |
 | Agente de inicio de macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` (en el ejemplo incluido en el archivo: `local.contextindex` y `local.contextindex.plist`) |
-| Docker | `docker compose -f compose.release.yaml down` (añada el archivo de configuración adicional de PostgreSQL si lo utiliza) |
+| Docker | `docker compose -f compose.release.yaml down` (añada el archivo complementario de PostgreSQL si lo utiliza) |
 
 Quite también ContextIndex de la configuración de MCP de sus agentes de programación (para Claude Code: `claude mcp remove contextindex`), o
 intentarán iniciar `contextindex mcp`.
@@ -39,7 +39,7 @@ Elimine la carpeta en la que extrajo el archivo (todas las versiones):
 | Linux | `~/.local/opt/contextindex-<version>-<platform>/`, o `/opt/contextindex/` para un servidor |
 | macOS | `~/Applications/ContextIndex/` |
 
-A continuación, quite lo que haya añadido para el programa: la entrada de la carpeta `cli` en `PATH` (Windows: *Editar las variables de entorno de su cuenta*), el
+A continuación, quite lo que haya añadido para el programa: la entrada de la carpeta `cli` en `PATH` (Windows: *Editar las variables de entorno de esta cuenta*), el
 enlace simbólico `~/.local/bin/contextindex`, las variables de entorno `ContextIndex__*`, `/etc/contextindex/` y el usuario de servicio
 (`sudo userdel contextindex`) en un servidor.
 
@@ -131,7 +131,7 @@ Sin esta opción, `down` los conserva y una ejecución posterior de `up` contin�
 | Las cookies del navegador y la configuración guardada para `127.0.0.1:5184` | Su navegador | Elimine los datos del sitio en el navegador, si lo desea. |
 | Configuración del cliente MCP | `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`, configuración de Claude Code | Quite la entrada `contextindex`. |
 | Claves de API y tokens OAuth proporcionados a agentes en otros equipos | Su configuración | Quítelos; sin el servidor, ya no funcionan de todos modos. |
-| Registros | La consola, el diario de systemd, `~/Library/Logs/ContextIndex.log` (si lo configuró), el registro de Docker | Elimine el archivo de registro si creó uno. |
+| Registros | La consola, el registro de systemd, `~/Library/Logs/ContextIndex.log` (si lo configuró), el registro de Docker | Elimine el archivo de registro si creó uno. |
 
 ## Páginas relacionadas {#related-pages}
 

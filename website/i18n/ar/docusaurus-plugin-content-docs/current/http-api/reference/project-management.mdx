@@ -1,6 +1,6 @@
 ---
 title: إدارة المشاريع
-description: نقاط نهاية إدارة المشاريع في واجهة HTTP API الخاصة بـ ContextIndex، مع متطلبات الوصول والمعلمات وأجسام الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+description: نقاط نهاية إدارة المشاريع في واجهة HTTP API الخاصة بـ ContextIndex، مع متطلبات الوصول والمعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.
 toc_max_heading_level: 2
 ---
 
@@ -52,7 +52,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 إنشاء مشروع وقاعدة بيانات المعرفة الخاصة به.
 
-يحدد storage=sqlite|postgresql|shared قاعدة البيانات (الافتراضي: الإعداد الافتراضي للتثبيت). عندما يتعذر على PostgreSQL إنشاء قاعدة البيانات، لا يُنشأ شيء، وتسرد استجابة 409 storage-unavailable الأسباب؛ أعد الطلب باستخدام storage=sqlite&fallbackConfirmed=true (مع fallbackReason) لاستخدام SQLite بدلًا منها. يخضع هذا التحوّل للتدقيق ويُسجَّل في المشروع. نموذج التضمين: يحدد embeddingProfileId في جسم الطلب ملفًا تعريفيًا (null: الإعداد الافتراضي للنظام)؛ ويحدد embeddingModel=&lt;catalog model id> نموذجًا مثبّتًا من الكتالوج بدلًا منه (يُنشأ ملفه التعريفي المُعدّ مسبقًا عندما لا يكون هناك أي ملف تعريفي يستخدم النموذج بعد).
+يحدد storage=sqlite|postgresql|shared قاعدة البيانات (الافتراضي: الإعداد الافتراضي للتثبيت). إذا تعذّر على PostgreSQL تهيئة قاعدة البيانات، فلا يُنشأ شيء وتسرد الاستجابة 409 storage-unavailable الأسباب؛ أعد المحاولة مع storage=sqlite&fallbackConfirmed=true (وfallbackReason) لاستخدام SQLite بدلًا من ذلك. يُسجَّل البديل في سجل التدقيق ويُدوَّن في المشروع. نموذج التضمين: يحدد embeddingProfileId في جسم الطلب ملف تعريف (null: الافتراضي للنظام)؛ ويحدد embeddingModel=&lt;catalog model id> نموذجًا مثبَّتًا من الكتالوج بدلًا من ذلك (ويُنشأ ملف التعريف المُعَد مسبقًا له إذا لم يكن أي ملف تعريف يستخدم النموذج بعد).
 
 | | |
 |---|---|
@@ -63,13 +63,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `storage` | query | string، إحدى القيم `sqlite`، `postgresql`، `shared` | لا |  | قاعدة بيانات المشروع الجديد (الافتراضي: الإعداد الافتراضي للتثبيت ضمن الإدارة ← اتصالات قواعد البيانات).<br/>القيم المسموح بها:<br/>- `sqlite`: ملف SQLite خاص به (لا حاجة إلى خادم).<br/>- `postgresql`: قاعدة بيانات PostgreSQL خاصة به على الخادم المُهيَّأ (pgvector).<br/>- `shared`: الجداول المشتركة في قاعدة بيانات الإدارة (وضع التوافق؛ يجب السماح به). |
-| `fallbackConfirmed` | query | boolean | لا | `false` | قبول SQLite بعد استجابة 409 storage-unavailable لـ PostgreSQL (يُسجَّل في سجل التدقيق). |
-| `fallbackReason` | query | string | لا |  | سبب استخدام SQLite بدلًا من PostgreSQL (يُسجَّل مع البديل). |
-| `embeddingModel` | query | string | لا |  | نموذج التضمين المدمج المراد استخدامه (معرّف الكتالوج)؛ ويُنشأ ملف التعريف المُعَد مسبقًا له إذا لم يكن أي ملف تعريف يستخدمه بعد. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `storage` | الاستعلام | سلسلة نصية، إحدى القيم `sqlite`، `postgresql`، `shared` | لا |  | قاعدة بيانات المشروع الجديد (الافتراضي: الإعداد الافتراضي للتثبيت ضمن الإدارة > اتصالات قواعد البيانات).<br/>القيم المسموح بها:<br/>- `sqlite`: ملف SQLite خاص به (لا حاجة إلى خادم).<br/>- `postgresql`: قاعدة بيانات PostgreSQL خاصة به على الخادم المُهيَّأ (pgvector).<br/>- `shared`: الجداول المشتركة في قاعدة بيانات الإدارة (وضع التوافق؛ يجب السماح به). |
+| `fallbackConfirmed` | الاستعلام | قيمة منطقية | لا | `false` | قبول SQLite بعد استجابة 409 storage-unavailable لـ PostgreSQL (يُسجَّل في سجل التدقيق). |
+| `fallbackReason` | الاستعلام | سلسلة نصية | لا |  | سبب استخدام SQLite بدلًا من PostgreSQL (يُسجَّل مع البديل). |
+| `embeddingModel` | الاستعلام | سلسلة نصية | لا |  | نموذج التضمين المدمج المراد استخدامه (معرّف الكتالوج)؛ ويُنشأ ملف التعريف المُعَد مسبقًا له إذا لم يكن أي ملف تعريف يستخدمه بعد. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -144,9 +144,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة). |
+| `id` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة). |
 
 **الاستجابات**
 
@@ -170,7 +170,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 تحديث مشروع (الإعدادات، والمجلدات، والروابط).
 
-يحدد embeddingProfileId ملف التضمين التعريفي للمشروع (null: الإعداد الافتراضي للنظام). ويعيّن embeddingModel=&lt;catalog model id> نموذجًا مثبّتًا من الكتالوج بدلًا منه؛ ويتطلب إنشاء ملفه التعريفي المُعدّ مسبقًا (عندما لا يكون هناك أي ملف تعريفي يستخدم النموذج) مسؤولًا.
+يحدد embeddingProfileId ملف تعريف التضمين للمشروع (null: الافتراضي للنظام). ويعيّن embeddingModel=&lt;catalog model id> نموذجًا مثبَّتًا من الكتالوج بدلًا من ذلك؛ ويتطلب إنشاء ملف التعريف المُعَد مسبقًا له (إذا لم يكن أي ملف تعريف يستخدم النموذج) صلاحيات مسؤول.
 
 | | |
 |---|---|
@@ -181,11 +181,11 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة). |
-| `embeddingModel` | query | string | لا |  | نموذج التضمين المدمج المراد استخدامه (معرّف الكتالوج)؛ ويُنشأ ملف التعريف المُعَد مسبقًا له إذا لم يكن أي ملف تعريف يستخدمه بعد. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة). |
+| `embeddingModel` | الاستعلام | سلسلة نصية | لا |  | نموذج التضمين المدمج المراد استخدامه (معرّف الكتالوج)؛ ويُنشأ ملف التعريف المُعَد مسبقًا له إذا لم يكن أي ملف تعريف يستخدمه بعد. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -260,10 +260,10 @@ curl -X PUT \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة). |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -289,7 +289,7 @@ curl -X DELETE \
 
 إضافة تشغيل فهرسة إلى قائمة الانتظار.
 
-يشير حقل الترويسة Location إلى GET /api/v1/monitoring/indexing/runs/\{runId\}: حالة التشغيل وتوقيتاته وتقدّمه المباشر.
+تشير ترويسة Location إلى GET /api/v1/monitoring/indexing/runs/\{runId\}: حالة التشغيل وتوقيتاته وتقدمه المباشر.
 
 | | |
 |---|---|
@@ -300,12 +300,12 @@ curl -X DELETE \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة). |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
-**جسم الطلب** (اختياري)
+**متن الطلب** (اختياري)
 
 | نوع المحتوى | المخطط |
 |---|---|
@@ -353,9 +353,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة). |
+| `id` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة). |
 
 **الاستجابات**
 
@@ -383,13 +383,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `folder` | string | نعم |  |
+| `folder` | سلسلة نصية | نعم |  |
 | `revision` | [`SourceRevision`](#schema-sourcerevision) | نعم |  |
-| `uncommittedFiles` | integer (int32) | نعم |  |
+| `uncommittedFiles` | عدد صحيح (int32) | نعم |  |
 | `worktrees` | مصفوفة من [`GitWorktreeInfo`](#schema-gitworktreeinfo) | نعم |  |
-| `localBranches` | مصفوفة من string | نعم |  |
-| `remotes` | مصفوفة من string | نعم |  |
-| `error` | string، يقبل null | نعم |  |
+| `localBranches` | مصفوفة من السلاسل النصية | نعم |  |
+| `remotes` | مصفوفة من السلاسل النصية | نعم |  |
+| `error` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `GitMode` {#schema-gitmode}
 
@@ -401,65 +401,65 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `path` | string | نعم |  |
-| `branch` | string، يقبل null | نعم |  |
-| `commit` | string، يقبل null | نعم |  |
-| `isMain` | boolean | نعم |  |
+| `path` | سلسلة نصية | نعم |  |
+| `branch` | سلسلة نصية، يقبل null | نعم |  |
+| `commit` | سلسلة نصية، يقبل null | نعم |  |
+| `isMain` | قيمة منطقية | نعم |  |
 
 ### `IndexRequest` {#schema-indexrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `fullRebuild` | boolean | لا | القيمة الافتراضية: `false`. |
+| `fullRebuild` | قيمة منطقية | لا | القيمة الافتراضية: `false`. |
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string (uuid) | نعم |  |
-| `projectId` | string | نعم |  |
-| `status` | string | نعم |  |
-| `trigger` | string | نعم |  |
-| `fullRebuild` | boolean | لا |  |
-| `queuedAt` | string (date-time) | لا |  |
-| `startedAt` | string (date-time)، يقبل null | لا |  |
-| `finishedAt` | string (date-time)، يقبل null | لا |  |
-| `durationSeconds` | number (double)، يقبل null | لا |  |
-| `filesDiscovered` | integer (int32) | لا |  |
-| `filesAdded` | integer (int32) | لا |  |
-| `filesChanged` | integer (int32) | لا |  |
-| `filesUnchanged` | integer (int32) | لا |  |
-| `filesDeleted` | integer (int32) | لا |  |
-| `filesRenamed` | integer (int32) | لا |  |
-| `filesFailed` | integer (int32) | لا |  |
-| `filesSkipped` | integer (int32) | لا |  |
-| `chunksEmbedded` | integer (int32) | لا |  |
-| `embeddingsPending` | integer (int32) | لا |  |
-| `entitiesExtracted` | integer (int32) | لا |  |
-| `relationsExtracted` | integer (int32) | لا |  |
-| `summary` | string، يقبل null | لا |  |
-| `error` | string، يقبل null | لا |  |
-| `requestedBy` | string، يقبل null | لا |  |
+| `id` | سلسلة نصية (uuid) | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `status` | سلسلة نصية | نعم |  |
+| `trigger` | سلسلة نصية | نعم |  |
+| `fullRebuild` | قيمة منطقية | لا |  |
+| `queuedAt` | سلسلة نصية (date-time) | لا |  |
+| `startedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `finishedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `durationSeconds` | عدد (double)، يقبل null | لا |  |
+| `filesDiscovered` | عدد صحيح (int32) | لا |  |
+| `filesAdded` | عدد صحيح (int32) | لا |  |
+| `filesChanged` | عدد صحيح (int32) | لا |  |
+| `filesUnchanged` | عدد صحيح (int32) | لا |  |
+| `filesDeleted` | عدد صحيح (int32) | لا |  |
+| `filesRenamed` | عدد صحيح (int32) | لا |  |
+| `filesFailed` | عدد صحيح (int32) | لا |  |
+| `filesSkipped` | عدد صحيح (int32) | لا |  |
+| `chunksEmbedded` | عدد صحيح (int32) | لا |  |
+| `embeddingsPending` | عدد صحيح (int32) | لا |  |
+| `entitiesExtracted` | عدد صحيح (int32) | لا |  |
+| `relationsExtracted` | عدد صحيح (int32) | لا |  |
+| `summary` | سلسلة نصية، يقبل null | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `requestedBy` | سلسلة نصية، يقبل null | لا |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings)، يقبل null | لا |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `queueWaitMs` | number (double)، يقبل null | لا |  |
-| `scanMs` | integer (int64) | لا |  |
-| `readMs` | integer (int64) | لا |  |
-| `parseMs` | integer (int64) | لا |  |
-| `storeMs` | integer (int64) | لا |  |
-| `corpusMs` | integer (int64) | لا |  |
-| `linkMs` | integer (int64) | لا |  |
-| `embedMs` | integer (int64) | لا |  |
-| `bytesRead` | integer (int64) | لا |  |
-| `cpuTimeMs` | integer (int64) | لا |  |
-| `cpuPercent` | number (double)، يقبل null | لا |  |
-| `peakWorkingSetBytes` | integer (int64) | لا |  |
-| `filesPerSecond` | number (double)، يقبل null | لا |  |
-| `embeddingsPerSecond` | number (double)، يقبل null | لا |  |
+| `queueWaitMs` | عدد (double)، يقبل null | لا |  |
+| `scanMs` | عدد صحيح (int64) | لا |  |
+| `readMs` | عدد صحيح (int64) | لا |  |
+| `parseMs` | عدد صحيح (int64) | لا |  |
+| `storeMs` | عدد صحيح (int64) | لا |  |
+| `corpusMs` | عدد صحيح (int64) | لا |  |
+| `linkMs` | عدد صحيح (int64) | لا |  |
+| `embedMs` | عدد صحيح (int64) | لا |  |
+| `bytesRead` | عدد صحيح (int64) | لا |  |
+| `cpuTimeMs` | عدد صحيح (int64) | لا |  |
+| `cpuPercent` | عدد (double)، يقبل null | لا |  |
+| `peakWorkingSetBytes` | عدد صحيح (int64) | لا |  |
+| `filesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `embeddingsPerSecond` | عدد (double)، يقبل null | لا |  |
 
 ### `IndexingMode` {#schema-indexingmode}
 
@@ -475,15 +475,15 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | لا |  |
-| `name` | string | لا |  |
-| `description` | string، يقبل null | لا |  |
-| `enabled` | boolean | لا |  |
+| `id` | سلسلة نصية | لا |  |
+| `name` | سلسلة نصية | لا |  |
+| `description` | سلسلة نصية، يقبل null | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
 | `indexingMode` | [`IndexingMode`](#schema-indexingmode) | لا |  |
-| `intervalMinutes` | integer (int32)، يقبل null | لا |  |
-| `embeddingProfileId` | string، يقبل null | لا |  |
-| `createdAt` | string (date-time) | لا |  |
-| `updatedAt` | string (date-time) | لا |  |
+| `intervalMinutes` | عدد صحيح (int32)، يقبل null | لا |  |
+| `embeddingProfileId` | سلسلة نصية، يقبل null | لا |  |
+| `createdAt` | سلسلة نصية (date-time) | لا |  |
+| `updatedAt` | سلسلة نصية (date-time) | لا |  |
 | `folders` | مصفوفة من [`SourceFolder`](#schema-sourcefolder) | لا |  |
 | `links` | مصفوفة من [`ProjectLink`](#schema-projectlink) | لا |  |
 
@@ -491,8 +491,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `projectId` | string | لا |  |
-| `linkedProjectId` | string | لا |  |
+| `projectId` | سلسلة نصية | لا |  |
+| `linkedProjectId` | سلسلة نصية | لا |  |
 | `kind` | [`ProjectLinkKind`](#schema-projectlinkkind) | لا |  |
 
 ### `ProjectLinkKind` {#schema-projectlinkkind}
@@ -505,23 +505,23 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string (uuid) | لا |  |
-| `projectId` | string | لا |  |
-| `name` | string | لا | slug قصير وفريد (ضمن المشروع) يُستخدم في مسارات المستندات، مثل "docs" أو "backend". |
-| `path` | string | لا |  |
+| `id` | سلسلة نصية (uuid) | لا |  |
+| `projectId` | سلسلة نصية | لا |  |
+| `name` | سلسلة نصية | لا | slug قصير وفريد (ضمن المشروع) يُستخدم في مسارات المستندات، مثل "docs" أو "backend". |
+| `path` | سلسلة نصية | لا |  |
 | `kind` | [`SourceKind`](#schema-sourcekind) | لا |  |
-| `enabled` | boolean | لا |  |
-| `includeExtensions` | مصفوفة من string | لا | امتدادات الملفات المراد تضمينها (مع النقطة في البداية). فارغ = القيم الافتراضية لـ SourceKind SourceFolder.Kind. |
-| `excludePatterns` | مصفوفة من string | لا | أنماط glob إضافية للاستبعاد (بأسلوب gitignore)، نسبةً إلى string SourceFolder.Path. |
+| `enabled` | قيمة منطقية | لا |  |
+| `includeExtensions` | مصفوفة من السلاسل النصية | لا | امتدادات الملفات المراد تضمينها (مع النقطة في البداية). فارغ = القيم الافتراضية لـ SourceKind SourceFolder.Kind. |
+| `excludePatterns` | مصفوفة من السلاسل النصية | لا | أنماط glob إضافية للاستبعاد (بأسلوب gitignore)، نسبةً إلى string SourceFolder.Path. |
 | `gitMode` | [`GitMode`](#schema-gitmode) | لا |  |
-| `gitRef` | string، يقبل null | لا | الفرع أو الوسم أو الإيداع المراد فهرسته في الوضعين GitMode.Ref / GitMode.RemoteMirror. |
-| `remoteUrl` | string، يقبل null | لا | عنوان URL للمستودع البعيد لـ GitMode.RemoteMirror. |
+| `gitRef` | سلسلة نصية، يقبل null | لا | الفرع أو الوسم أو الإيداع المراد فهرسته في الوضعين GitMode.Ref / GitMode.RemoteMirror. |
+| `remoteUrl` | سلسلة نصية، يقبل null | لا | عنوان URL للمستودع البعيد لـ GitMode.RemoteMirror. |
 | `scope` | [`KnowledgeScope`](#schema-knowledgescope) | لا |  |
-| `respectGitIgnore` | boolean | لا |  |
-| `maxFileSizeKb` | integer (int32) | لا |  |
-| `lastIndexedAt` | string (date-time)، يقبل null | لا |  |
-| `lastIndexedCommit` | string، يقبل null | لا |  |
-| `lastIndexedBranch` | string، يقبل null | لا |  |
+| `respectGitIgnore` | قيمة منطقية | لا |  |
+| `maxFileSizeKb` | عدد صحيح (int32) | لا |  |
+| `lastIndexedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastIndexedCommit` | سلسلة نصية، يقبل null | لا |  |
+| `lastIndexedBranch` | سلسلة نصية، يقبل null | لا |  |
 
 ### `SourceKind` {#schema-sourcekind}
 
@@ -533,13 +533,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `isGitRepository` | boolean | نعم |  |
-| `repositoryRoot` | string، يقبل null | نعم |  |
-| `commonGitDirectory` | string، يقبل null | نعم |  |
-| `isWorktree` | boolean | نعم |  |
-| `branch` | string، يقبل null | نعم |  |
-| `commit` | string، يقبل null | نعم |  |
-| `ref` | string، يقبل null | نعم |  |
-| `hasUncommittedChanges` | boolean | نعم |  |
+| `isGitRepository` | قيمة منطقية | نعم |  |
+| `repositoryRoot` | سلسلة نصية، يقبل null | نعم |  |
+| `commonGitDirectory` | سلسلة نصية، يقبل null | نعم |  |
+| `isWorktree` | قيمة منطقية | نعم |  |
+| `branch` | سلسلة نصية، يقبل null | نعم |  |
+| `commit` | سلسلة نصية، يقبل null | نعم |  |
+| `ref` | سلسلة نصية، يقبل null | نعم |  |
+| `hasUncommittedChanges` | قيمة منطقية | نعم |  |
 
 {/* END GENERATED API REFERENCE */}

@@ -49,8 +49,8 @@ The backup contains the Data Protection key ring (secrets): store it as securely
 
 | Σημείωση | Πότε |
 |---|---|
-| <span class="ci-msg">σημείωση: Η βάση δεδομένων διαχείρισης PostgreSQL και οι βάσεις δεδομένων έργων PostgreSQL ΔΕΝ περιλαμβάνονται. Δημιουργήστε αντίγραφα ασφαλείας τους με το pg_dump.</span> | Η βάση δεδομένων διαχείρισης είναι PostgreSQL. |
-| <span class="ci-msg">σημείωση: Δεν υπήρχε σύνολο κλειδιών (keys/).</span> | Δεν υπήρχε ακόμη φάκελος `keys/`. |
+| <span class="ci-msg">note: The PostgreSQL management database and PostgreSQL project databases are NOT included. Back them up with pg_dump.</span> | Η βάση δεδομένων διαχείρισης είναι PostgreSQL. |
+| <span class="ci-msg">note: No key ring (keys/) existed.</span> | Δεν υπήρχε ακόμη φάκελος `keys/`. |
 
 :::danger[Ένα αντίγραφο ασφαλείας είναι εξίσου ευαίσθητο με τον κατάλογο δεδομένων]
 
@@ -82,19 +82,19 @@ Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (
 
 | Μήνυμα | Κωδικός εξόδου | Αιτία |
 |---|---|---|
-| <span class="ci-msg">σφάλμα: Χρήση: contextindex backup verify &lt;backup-directory&gt;</span> | `2` | Δεν δόθηκε φάκελος. |
-| <span class="ci-msg">σφάλμα: Το &lt;dir&gt; δεν είναι αντίγραφο ασφαλείας του ContextIndex (δεν υπάρχει manifest.json).</span> | `2` | Λανθασμένος φάκελος (καθορίστε τον ίδιο τον φάκελο του αντιγράφου ασφαλείας, όχι το `backups/`) ή ημιτελής φάκελος `.partial`. |
-| <span class="ci-msg">σφάλμα: Το αρχείο καταγραφής περιεχομένων του αντιγράφου ασφαλείας είναι κενό.</span> | `2` | Κατεστραμμένο αρχείο καταγραφής περιεχομένων. |
-| <span class="ci-msg">σφάλμα: Το αντίγραφο ασφαλείας είναι ελλιπές: λείπει το &lt;file&gt;.</span> | `2` | Ένα αρχείο διαγράφηκε. |
-| <span class="ci-msg">σφάλμα: Το &lt;file&gt; τροποποιήθηκε μετά τη δημιουργία του αντιγράφου ασφαλείας.</span> | `2` | Η τιμή κατακερματισμού διαφέρει. |
-| <span class="ci-msg">σφάλμα: Το αντίγραφο της βάσης δεδομένων διαχείρισης δεν αντιστοιχεί στο ιστορικό μετεγκαταστάσεων που έχει καταγραφεί στο αρχείο καταγραφής περιεχομένων.</span> | `2` | Το αντίγραφο της βάσης δεδομένων αντικαταστάθηκε ή καταστράφηκε. |
+| <span class="ci-msg">error: Usage: contextindex backup verify &lt;backup-directory&gt;</span> | `2` | Δεν δόθηκε φάκελος. |
+| <span class="ci-msg">error: &lt;dir&gt; is not a ContextIndex backup (no manifest.json).</span> | `2` | Λανθασμένος φάκελος (καθορίστε τον ίδιο τον φάκελο του αντιγράφου ασφαλείας, όχι το `backups/`) ή ημιτελής φάκελος `.partial`. |
+| <span class="ci-msg">error: The backup manifest is empty.</span> | `2` | Κατεστραμμένο αρχείο καταγραφής περιεχομένων. |
+| <span class="ci-msg">error: The backup is incomplete: &lt;file&gt; is missing.</span> | `2` | Ένα αρχείο διαγράφηκε. |
+| <span class="ci-msg">error: &lt;file&gt; was modified after the backup was made.</span> | `2` | Η τιμή κατακερματισμού διαφέρει. |
+| <span class="ci-msg">error: The management database copy does not match the migration history recorded in the manifest.</span> | `2` | Το αντίγραφο της βάσης δεδομένων αντικαταστάθηκε ή καταστράφηκε. |
 
 ## Σφάλματα αντιγράφων ασφαλείας {#backup-errors}
 
 | Μήνυμα | Λύση |
 |---|---|
-| <span class="ci-msg">σφάλμα: Δεν υπάρχει αρκετός ελεύθερος χώρος στον δίσκο για το αντίγραφο ασφαλείας στο &lt;dir&gt;: απαιτούνται &lt;n&gt; MB, διαθέσιμα &lt;m&gt; MB. Ελευθερώστε χώρο ή ορίστε το ContextIndex:Database:Migrations:BackupDirectory.</span> | Ελευθερώστε χώρο ή χρησιμοποιήστε το `--output` σε άλλον δίσκο. |
-| <span class="ci-msg">σφάλμα: Το αντίγραφο ασφαλείας δεν περιέχει το ίδιο ιστορικό μετεγκαταστάσεων με τη βάση δεδομένων.</span> | Δεν ήταν δυνατή η επαλήθευση του αντιγράφου· δεν διατηρήθηκε τίποτα. Εκτελέστε ξανά την εντολή· ελέγξτε τον δίσκο. |
+| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | Ελευθερώστε χώρο ή χρησιμοποιήστε το `--output` σε άλλον δίσκο. |
+| <span class="ci-msg">error: The backup copy does not contain the same migration history as the database.</span> | Δεν ήταν δυνατή η επαλήθευση του αντιγράφου· δεν διατηρήθηκε τίποτα. Εκτελέστε ξανά την εντολή· ελέγξτε τον δίσκο. |
 
 ## Παραδείγματα {#examples}
 
@@ -117,10 +117,10 @@ Docker (το αντίγραφο ασφαλείας αποθηκεύεται στ
 docker compose -f compose.release.yaml exec contextindex contextindex backup
 ```
 
-Η επαναφορά γίνεται με αντιγραφή αρχείων, αφού διακοπούν όλες οι διεργασίες· τα βήματα βρίσκονται στη σελίδα [Αντίγραφα ασφαλείας και επαναφορά](../installation/backup-and-restore.md).
+Η επαναφορά γίνεται με αντιγραφή αρχείων, αφού διακοπούν όλες οι διεργασίες· τα βήματα βρίσκονται στη σελίδα [Δημιουργία αντιγράφων ασφαλείας και επαναφορά](../installation/backup-and-restore.md).
 
 ## Σχετικές σελίδες {#related-pages}
 
-- [Αντίγραφα ασφαλείας και επαναφορά](../installation/backup-and-restore.md) και [Αναβάθμιση](../installation/upgrading.md).
+- [Δημιουργία αντιγράφων ασφαλείας και επαναφορά](../installation/backup-and-restore.md) και [Αναβάθμιση](../installation/upgrading.md).
 - [contextindex migrate](./migrate.md): το αυτόματο αντίγραφο ασφαλείας πριν από την αναβάθμιση.
 - [Ο κατάλογος δεδομένων](../administration/data-directory.md).

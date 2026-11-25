@@ -30,7 +30,7 @@ ficheiro depende do seu nome e extensão; o tipo de documento (filtro `kind` da 
 | Python (`python`) | `.py` `.pyi` `.pyw` | Sintática (Tree-sitter) | classes, funções, métodos, `__init__`; chamadas | `import`, `from … import` (importações relativas resolvidas; biblioteca padrão externa) |
 | Java (`java`) | `.java` | Sintática (Tree-sitter) | classes, interfaces, enumerações, records, anotações, métodos, construtores; chamadas | `import` (tipos; `java.*` externo) |
 | Kotlin (`kotlin`) | `.kt` `.kts` | Estrutural | classes, classes de dados/seladas/de enumeração, interfaces, objetos, membros de objetos companion, funções, funções de extensão (também com parâmetros de tipo aninhados e tipos recetores), aliases de tipos | `import` |
-| Scala (`scala`) | `.scala` `.sc` | Sintática (Tree-sitter) | classes, classes case, traits, objetos (que partilham a chave da respetiva classe companion), enumerações, `def`, aliases de tipos; chamadas (também de métodos sem parâmetros) | `import` (incl. `{A, B => C}`, carateres universais) |
+| Scala (`scala`) | `.scala` `.sc` | Sintática (Tree-sitter) | classes, classes case, traits, objetos (que partilham a chave da respetiva classe companion), enumerações, `def`, aliases de tipos; chamadas (também de métodos sem parâmetros) | `import` (incl. `{A, B => C}`, caracteres universais) |
 | Groovy / Gradle (`groovy`) | `.groovy` `.gradle`, `Jenkinsfile` | Estrutural | classes, traits, métodos; blocos DSL de nível superior (`dependencies { }`) como secções | `import` |
 | Go (`go`) | `.go` | Sintática (Tree-sitter) | estruturas, interfaces, definições de tipos (também em grupos `type ( … )`), funções, métodos (por recetor); chamadas | `import` (biblioteca padrão externa) |
 | Rust (`rust`) | `.rs` | Sintática (Tree-sitter) | estruturas, enumerações, uniões, traits (supertraits), membros de `impl` (também com cabeçalhos de várias linhas), funções, aliases de tipos, `mod { }`, `macro_rules!`; chamadas | árvores de `use` (`crate::`, `self::`, `super::`), `mod x;`; `std` e crates externos |
@@ -120,14 +120,14 @@ prevalece o mais profundo), `manifest`, `isTest`, `containerOnly` e, por ecossis
 | `references` | subprojeto → `package:{nuget, npm, pub, go, rust, maven, python}/{name}` (externo, nunca não resolvido) | `version`, `versionSource` (`central`, `project`), `scope` |
 
 `depends_on` é um tipo de dependência, pelo que `trace_dependencies`, `analyze_impact` e o mapa de arquitetura o seguem; os subprojetos aparecem
-como componentes `module` do mapa de arquitetura. A ferramenta MCP `get_project_structure`, a ferramenta de estrutura da conversa e a secção *Estrutura* da
+como componentes `module` do mapa de arquitetura. A ferramenta MCP `get_project_structure`, a ferramenta de estrutura do chat e a secção *Estrutura* da
 página do projeto leem estes factos ([Ferramentas MCP](../mcp/tools.md), [Chat de IA](../user-guide/ai-chat.mdx)).
 
 **Apenas é extraída a estrutura.** São lidos nomes, versões, caminhos e listas de membros; nenhum outro valor do manifesto (propriedades como chaves de API
 ou cadeias de ligação, scripts npm, `publishConfig`, credenciais de repositórios) se torna uma propriedade de entidade ou relação. A configuração dos gestores de pacotes
 que pode conter credenciais de feeds (`nuget.config`, `.npmrc`, `.yarnrc`, `.pypirc`, `pip.conf`, `credentials.toml` do Cargo,
 `settings-security.xml` do Maven e `.m2/`) nunca é indexada (ver *Segredos*). Os próprios manifestos são indexados como ficheiros de
-configuração (fragmentos por caminho de chaves; ficheiros XML por elemento) e podem ser pesquisados como outros ficheiros; a conversa oculta neles os valores que aparentam ser segredos.
+configuração (fragmentos por caminho de chaves; ficheiros XML por elemento) e podem ser pesquisados como outros ficheiros; o chat oculta neles os valores que aparentam ser segredos.
 
 **Limites.** Os membros de monorepositórios abaixo de uma pasta excluída não são detetados. As áreas de trabalho em `packages/*` (npm, pnpm, Yarn, Lerna, Turborepo,
 Melos) são indexadas: a exclusão predefinida `**/packages/*.[0-9]*.[0-9]*/` apenas oculta as pastas de pacotes da pasta
@@ -153,7 +153,7 @@ Os ficheiros que normalmente contêm segredos nunca são indexados, independente
 `settings-security.xml`, ficheiros de estado e de variáveis do Terraform (`.tfstate`, `.tfvars`),
 ficheiros em `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, `.m2/` e ficheiros de configuração com nomes que indicam segredos (`secrets.json`,
 `app.secrets.yaml`). Os ficheiros de configuração como `appsettings.json` ou `compose.yaml` são indexados; mantenha as credenciais fora deles
-(variáveis de ambiente, um repositório de segredos). A conversa oculta os valores que aparentam ser segredos nas passagens que envia a um modelo ([Chat de IA](../user-guide/ai-chat.mdx)).
+(variáveis de ambiente, um cofre de segredos). O chat oculta os valores que aparentam ser segredos nas passagens que envia a um modelo ([Chat de IA](../user-guide/ai-chat.mdx)).
 
 ## Nova análise após uma atualização {#re-analysis-after-an-upgrade}
 
@@ -220,7 +220,7 @@ a funcionar. O que muda:
 **Alternativa.** O analisador só assume a análise de um ficheiro quando o runtime nativo e a gramática do ficheiro são carregados na máquina. Numa plataforma sem
 estes elementos (por exemplo, linux-musl, win-x86), quando um ficheiro nativo está em falta ou danificado, ou com a variável de ambiente
 `CONTEXTINDEX_TREE_SITTER=0` (também `false`, `off`, `no`), todos os ficheiros são analisados pelo analisador estrutural exatamente como antes. Para cada ficheiro,
-é usado o analisador estrutural, com um diagnóstico informativo, quando o ficheiro tem mais de 2,000,000 caracteres, a análise sintática
+é usado o analisador estrutural, com um diagnóstico informativo, quando o ficheiro tem mais de 2 000 000 caracteres, a análise sintática
 falha ou os erros de sintaxe ocultam uma declaração que o analisador estrutural encontra (outro dialeto, como Flow ou Python 2, ou uma lacuna na gramática:
 a gramática TypeScript não aceita assinaturas de chamada genéricas sem ponto e vírgula numa interface). Uma declaração truncada pela recuperação de erros
 recebe a linha final determinada pelo analisador estrutural. Em C e C++, um erro de sintaxe aplica-se a todo o nó envolvente, porque as macros alteram o
@@ -232,24 +232,24 @@ Express); todos os ficheiros das cinco linguagens, com o analisador estrutural a
 
 | Projeto (ficheiros) | Declarações antes → depois | Intervalos corrigidos | Chamadas/utilizações depois (todas resolvidas) | Pesquisa por palavras-chave |
 |---|---|---|---|---|
-| FastAPI, Python (1,233) | 6,017 → 6,019 | 854 (decoradores com várias linhas, argumentos de docstring) | 1,288 nos ficheiros, 4,666 entre ficheiros | 2 de 9 consultas melhoraram, nenhuma piorou |
-| Gin, Go (98) | 1,473 → 1,474 | 1 (`Done() <-chan struct{}`) | 1,055 nos ficheiros, 1,122 entre ficheiros | 9 consultas sem alterações |
+| FastAPI, Python (1 233) | 6 017 → 6 019 | 854 (decoradores com várias linhas, argumentos de docstring) | 1 288 nos ficheiros, 4 666 entre ficheiros | 2 de 9 consultas melhoraram, nenhuma piorou |
+| Gin, Go (98) | 1 473 → 1 474 | 1 (`Done() <-chan struct{}`) | 1 055 nos ficheiros, 1 122 entre ficheiros | 9 consultas sem alterações |
 | Spring PetClinic, Java (50) | 241 → 242 | 5 (anotações) | 38 nos ficheiros, 257 entre ficheiros | 7 consultas sem alterações |
-| Hono, TypeScript (433 + 1 JS) | 1,884 → 1,593: 430 funções e tipos locais deixam de estar ao nível do ficheiro, 139 membros encontrados (2 ficheiros recorrem à alternativa) | 46 | 1,007 nos ficheiros, 1,054 entre ficheiros | 2 de 10 consultas melhoraram (um fragmento de método passou da posição 11 para a 1), nenhuma piorou |
+| Hono, TypeScript (433 + 1 JS) | 1 884 → 1 593: 430 funções e tipos locais deixam de estar ao nível do ficheiro, 139 membros encontrados (2 ficheiros recorrem à alternativa) | 46 | 1 007 nos ficheiros, 1 054 entre ficheiros | 2 de 10 consultas melhoraram (um fragmento de método passou da posição 11 para a 1), nenhuma piorou |
 | Express, JavaScript (142) | 79 → 126: 71 funções CommonJS encontradas, 24 funções locais removidas | 0 | 318 nos ficheiros, 20 entre ficheiros | 1 de 7 consultas melhorou, 1 piorou (`lib/view.js` passou da posição 1 para a 2, atrás do fragmento `app.render` que procura as vistas) |
 
 Nenhuma relação de importação mudou. Os fragmentos de FastAPI, Gin e PetClinic mantêm o número e o tamanho; Hono tem menos 14 % de fragmentos, de maior tamanho (média
-822 → 959 caracteres, percentil 95 de 2,312 → 2,332), porque as funções locais deixam de iniciar fragmentos, e Express tem mais 6 % (as funções
+822 → 959 caracteres, percentil 95 de 2 312 → 2 332), porque as funções locais deixam de iniciar fragmentos, e Express tem mais 6 % (as funções
 CommonJS iniciam fragmentos). Menos fragmentos têm apenas o nome do ficheiro como cabeçalho (Hono 32 % → 23 %, Express 37 % → 31 %, FastAPI 21 % → 19 %):
 os fragmentos das declarações corrigidas incluem o caminho da respetiva declaração. A pesquisa foi executada no modo de palavras-chave (posição do ficheiro esperado e
 posição do fragmento que contém uma determinada declaração). Uma amostra de 30 relações verificada face às linhas do código-fonte estava inteiramente correta.
 
-**Custo (primeira versão, seis gramáticas).** A análise demora cerca de mais 0.5 ms por ficheiro (análise sintática de 6 a 10 MB/s, mais o grafo de chamadas); uma indexação completa pela CLI destes
-projetos (apenas palavras-chave, sem embeddings; a melhor de três execuções numa máquina ocupada) demorou 20.1 → 20.7 s para FastAPI com a sua documentação,
-5.0 → 6.0 s para Hono, 1.8 → 2.5 s para Gin e 1.5 → 1.8 s para PetClinic (Express dentro da margem de ruído); a fase do grafo de chamadas ocupa 0.1 a
-0.3 s desse tempo. O pico de memória residente da CLI aumentou entre 8 e 26 MB (para 178 a 257 MB). Os ficheiros de distribuição das versões aumentam, por plataforma, cerca de 9 a 10 MB descomprimidos (o runtime e as
-gramáticas em `web/` e `cli/`) e 1.1 a 1.9 MB comprimidos (zip win-x64 de 197.0 MB, +1.86 MB medidos); os pacotes da ferramenta CLI específicos de cada RID aumentam
-4.6 a 5.1 MB após a instalação e 0.6 a 1.0 MB comprimidos. O pacote completo teria cerca de 70 MB por plataforma.
+**Custo (primeira versão, seis gramáticas).** A análise demora cerca de mais 0,5 ms por ficheiro (análise sintática de 6 a 10 MB/s, mais o grafo de chamadas); uma indexação completa pela CLI destes
+projetos (apenas palavras-chave, sem embeddings; a melhor de três execuções numa máquina ocupada) demorou 20,1 → 20,7 s para FastAPI com a sua documentação,
+5,0 → 6,0 s para Hono, 1,8 → 2,5 s para Gin e 1,5 → 1,8 s para PetClinic (Express dentro da margem de ruído); a fase do grafo de chamadas ocupa 0,1 a
+0,3 s desse tempo. O pico de memória residente da CLI aumentou entre 8 e 26 MB (para 178 a 257 MB). Os arquivos das versões aumentam, por plataforma, cerca de 9 a 10 MB descomprimidos (o runtime e as
+gramáticas em `web/` e `cli/`) e 1,1 a 1,9 MB comprimidos (zip win-x64 de 197,0 MB, +1,86 MB medidos); os pacotes da ferramenta CLI específicos de cada RID aumentam
+4,6 a 5,1 MB após a instalação e 0,6 a 1,0 MB comprimidos. O pacote completo teria cerca de 70 MB por plataforma.
 
 **Todas as linguagens (versão 1.1.0).** Cada linguagem de programação cuja gramática a ligação distribui para as seis plataformas foi medida num
 projeto público real (clone superficial; todos os ficheiros da linguagem; o analisador estrutural antes, Tree-sitter depois; declarações sem
@@ -258,29 +258,29 @@ melhor de três execuções da CLI sobre o projeto inteiro, apenas com palavras-
 
 | Linguagem | Projeto (ficheiros) | Decisão | Declarações antes → depois | Intervalos corrigidos | Chamadas/utilizações nos ficheiros, entre ficheiros | Ficheiros com recurso à alternativa | Tempo de indexação desativado → ativado |
 |---|---|---|---|---|---|---|---|
-| Rust | ripgrep (105) | Tree-sitter | 3,433 → 3,501: 84 encontradas (métodos `default`, blocos impl com cláusulas `where`), 16 falsas removidas (declarações em cadeias de caracteres) | 47 | 3,158 / 546 | 0 | 5.9 → 5.9 s |
-| PHP | Slim (125) | Tree-sitter | 863 → 863 (as mesmas chaves) | 0 | 164 / 1,380 | 0 | 2.4 → 3.6 s |
-| Ruby | Rack (98) | Tree-sitter | 946 → 957: 243 encontradas, 232 incorretas removidas (um setter `def x=` terminava a sua classe nos padrões por linha) | 24 | 1,091 / 506 | 0 | 3.8 → 4.0 s |
-| C | jq (49) | Tree-sitter | 1,057 → 1,059: tipos de retorno numa linha própria, a definição em vez do protótipo | 16 | 751 / 269 | 8 (macros) | 4.6 → 5.9 s |
-| C++ | \{fmt\} (48 + 27 cabeçalhos) | Tree-sitter | 3,040 → 3,054: especializações de templates e os seus membros, `operator bool` | 23 | 378 / 54 | 24 (cabeçalhos com muitas macros) | 6.4 → 12.8 s¹ |
-| Scala | os-lib (61) | Tree-sitter | 688 → 673: declarações `def` locais e métodos de classes anónimas deixam de ser membros | 46 | 287 / 120 | 0 | 3.0 → 2.8 s |
-| Shell | bats-core (54) | Tree-sitter | 147 → 147 | 0 | 67 / 0 | 0 | 2.9 → 3.9 s |
-| Vue | VitePress (76 `.vue`) | Tree-sitter | 56 → 57 | 0 | 39 / 51 para os módulos TypeScript | 0 | 13.6 → 11.5 s |
-| Svelte | shadcn-svelte (2,154 `.svelte` + 1,192 TS/JS) | Tree-sitter | 1,588 → 1,570: closures locais removidas | 77 | 1,417 / 416 | 0 | 65.3 → 66.4 s |
+| Rust | ripgrep (105) | Tree-sitter | 3 433 → 3 501: 84 encontradas (métodos `default`, blocos impl com cláusulas `where`), 16 falsas removidas (declarações em cadeias de caracteres) | 47 | 3 158 / 546 | 0 | 5,9 → 5,9 s |
+| PHP | Slim (125) | Tree-sitter | 863 → 863 (as mesmas chaves) | 0 | 164 / 1 380 | 0 | 2,4 → 3,6 s |
+| Ruby | Rack (98) | Tree-sitter | 946 → 957: 243 encontradas, 232 incorretas removidas (um setter `def x=` terminava a sua classe nos padrões por linha) | 24 | 1 091 / 506 | 0 | 3,8 → 4,0 s |
+| C | jq (49) | Tree-sitter | 1 057 → 1 059: tipos de retorno numa linha própria, a definição em vez do protótipo | 16 | 751 / 269 | 8 (macros) | 4,6 → 5,9 s |
+| C++ | \{fmt\} (48 + 27 cabeçalhos) | Tree-sitter | 3 040 → 3 054: especializações de templates e os seus membros, `operator bool` | 23 | 378 / 54 | 24 (cabeçalhos com muitas macros) | 6.4 → 12.8 s¹ |
+| Scala | os-lib (61) | Tree-sitter | 688 → 673: declarações `def` locais e métodos de classes anónimas deixam de ser membros | 46 | 287 / 120 | 0 | 3,0 → 2,8 s |
+| Shell | bats-core (54) | Tree-sitter | 147 → 147 | 0 | 67 / 0 | 0 | 2,9 → 3,9 s |
+| Vue | VitePress (76 `.vue`) | Tree-sitter | 56 → 57 | 0 | 39 / 51 para os módulos TypeScript | 0 | 13,6 → 11,5 s |
+| Svelte | shadcn-svelte (2 154 `.svelte` + 1 192 TS/JS) | Tree-sitter | 1 588 → 1 570: closures locais removidas | 77 | 1 417 / 416 | 0 | 65,3 → 66,4 s |
 | Haskell | Hakyll (81) | Tree-sitter (nova linguagem) | não indexada → 672 (o perfil estrutural de recurso encontra 558) | 542 (uma função abrange a sua assinatura e todas as equações) | 270 / 403 | 0 | — |
-| Julia | DataFrames.jl (73) | Tree-sitter (nova linguagem) | não indexada → 734 (o perfil de recurso encontra 399) | 107 | 2,802 / 822 | 0 | — |
+| Julia | DataFrames.jl (73) | Tree-sitter (nova linguagem) | não indexada → 734 (o perfil de recurso encontra 399) | 107 | 2 802 / 822 | 0 | — |
 
-¹ Antes de o grafo de chamadas passar a ignorar os ficheiros que tinham recorrido à alternativa na mesma execução (a segunda análise sintática desses ficheiros ocupava 1.2 s desse tempo).
+¹ Antes de o grafo de chamadas passar a ignorar os ficheiros que tinham recorrido à alternativa na mesma execução (a segunda análise sintática desses ficheiros ocupava 1,2 s desse tempo).
 
 As posições na pesquisa por palavras-chave (a posição do fragmento que contém uma determinada declaração e a do ficheiro esperado, 16 consultas sobre ripgrep, Rack, jq,
 os-lib e VitePress) não mudaram. Uma verificação de 30 relações de chamada amostradas por projeto (15 para VitePress) encontrou o destino indicado na
 linha do código-fonte em todos os casos; as verificações manuais dos tipos dos recetores (Rust `self.wtr.get_mut()` através de `RefCell<CounterWriter<W>>`, PHP
 `$this->billing->charge()`, C++ `o->total()` de `auto o = new Order()`) estavam corretas. A análise demora cerca de 2 a 6 vezes mais do que a
-análise estrutural (0.3 a 1.8 s nestes projetos, sendo Julia a mais lenta com 30 µs por linha), e o grafo de chamadas demora 0.01 a 0.3 s; as bases de dados
+análise estrutural (0,3 a 1,8 s nestes projetos, sendo Julia a mais lenta com 30 µs por linha), e o grafo de chamadas demora 0,01 a 0,3 s; as bases de dados
 do índice aumentaram entre 0 e 15 % (as novas relações). As distribuições das versões aumentam com as nove gramáticas: 21 a 22 MB descomprimidos por cópia (web e CLI: cerca de
-42 a 44 MB por ficheiro de distribuição) e 2.0 a 2.5 MB comprimidos por cópia (cerca de 4 a 5 MB por ficheiro de distribuição; win-x64 é o maior); os pacotes da ferramenta CLI
-específicos de cada RID aumentam 21 a 22 MB após a instalação e 2.0 a 2.5 MB comprimidos. Por gramática em linux-x64: C++ 5.2 MB, Scala 3.9 MB, Haskell 3.7 MB, Julia
-2.5 MB, Ruby 2.0 MB, Bash 1.3 MB, Rust 1.1 MB, PHP 1.1 MB, C 0.6 MB.
+42 a 44 MB por arquivo da versão) e 2,0 a 2,5 MB comprimidos por cópia (cerca de 4 a 5 MB por arquivo da versão; win-x64 é o maior); os pacotes da ferramenta CLI
+específicos de cada RID aumentam 21 a 22 MB após a instalação e 2,0 a 2,5 MB comprimidos. Por gramática em linux-x64: C++ 5,2 MB, Scala 3,9 MB, Haskell 3,7 MB, Julia
+2,5 MB, Ruby 2,0 MB, Bash 1,3 MB, Rust 1,1 MB, PHP 1,1 MB, C 0,6 MB.
 
 **Linguagens que se mantêm como estão**, e porquê:
 
@@ -291,7 +291,7 @@ específicos de cada RID aumentam 21 a 22 MB após a instalação e 2.0 a 2.5 MB
 | Dart | nenhuma | O analisador sintático dedicado de Dart; sem alterações. |
 | Swift, TOML | apenas Windows | Análise estrutural (Swift) e de configuração (TOML) em todas as plataformas, para que as funcionalidades sejam iguais em todo o lado. Nenhum pacote em nuget.org distribui uma gramática Swift ou TOML para as seis plataformas que pudesse ser verificada (as alternativas são uma biblioteca nativa de 464 MB que inclui tudo ou compilações não oficiais), e uma gramática compilada para outro runtime não pode ser integrada em segurança. |
 | OCaml | não disponível para macOS | Não é uma linguagem reconhecida; dependeria da plataforma. |
-| Kotlin, PowerShell, Lua, Perl, Groovy, YAML, … | nenhuma | Analisador estrutural ou de configuração. Verificações pontuais em código real (square/kotlinpoet, Alamofire, lualine.nvim, posh-git) encontraram omissões em Kotlin — parâmetros de tipo aninhados e tipos de recetores (`fun <reified T : Enum<T>> Collection<T>.f()`, `Map<String, Set<T>>.g()`), anotações com argumentos aninhados ou em várias linhas, nomes de classes entre acentos graves — que o analisador estrutural (1.1.0) agora encontra (15 → 10 de 2,702 linhas de declaração sem entidade em kotlinpoet, sendo as restantes locais); em Swift, Lua e PowerShell, só ficaram por detetar sobrecargas (uma única chave por opção de conceção) e funções locais. |
+| Kotlin, PowerShell, Lua, Perl, Groovy, YAML, … | nenhuma | Analisador estrutural ou de configuração. Verificações pontuais em código real (square/kotlinpoet, Alamofire, lualine.nvim, posh-git) encontraram omissões em Kotlin — parâmetros de tipo aninhados e tipos de recetores (`fun <reified T : Enum<T>> Collection<T>.f()`, `Map<String, Set<T>>.g()`), anotações com argumentos aninhados ou em várias linhas, nomes de classes entre acentos graves — que o analisador estrutural (1.1.0) agora encontra (15 → 10 de 2 702 linhas de declaração sem entidade em kotlinpoet, sendo as restantes locais); em Swift, Lua e PowerShell, só ficaram por detetar sobrecargas (uma única chave por opção de conceção) e funções locais. |
 | JSON, HTML, CSS | todas as plataformas | Sem ganhos: JSON já é dividido em fragmentos por caminho de chaves por um analisador sintático completo, HTML/SVG pelo AngleSharp (um analisador HTML5 completo que também lê os diagramas), e CSS não é indexado (os seletores fornecem pouca informação para a pesquisa e o grafo). |
 | Templates incorporados (ERB/EJS), JSDoc, Razor | todas as plataformas | Não são indexados como linguagens (`.erb`, `.ejs`, `.cshtml`, `.razor`); JSDoc está nos comentários JavaScript, que fazem parte dos fragmentos. |
 | Agda | todas as plataformas | Não adicionada: um assistente de demonstração, sobretudo com ficheiros de programação literária (`.lagda.md`) que já são indexados como Markdown. |
@@ -325,4 +325,4 @@ exatos e certeza em `tests/ContextIndex.UnitTests/Analyzers` ([Testes](./testing
 - [Arquitetura: o pipeline de indexação](./architecture.md#the-indexing-pipeline)
 - [SDK de plugins](./plugin-sdk.md): analisadores para outras linguagens
 - [Referência das ferramentas MCP](../mcp/tools.md)
-- [Pesquisa](../user-guide/search.mdx)
+- [Pesquisar](../user-guide/search.mdx)

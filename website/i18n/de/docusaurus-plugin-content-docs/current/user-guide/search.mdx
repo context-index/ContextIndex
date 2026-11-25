@@ -53,7 +53,7 @@ fest.
 
 ### Wie Ergebnisse gewichtet werden {#ranking}
 
-Jeder Modus ordnet **Passagen** (Chunks), keine ganzen Dateien, nach denselben Schritten ein – auf der Suchseite, in der globalen Suche, in der HTTP API, in MCP und
+Jeder Modus ordnet **Passagen** (Chunks), keine ganzen Dateien, nach denselben Schritten ein – auf der Suchseite, in der globalen Suche, in der HTTP-API, in MCP und
 bei den Belegen des KI-Chats:
 
 1. **Stichwortsuche** findet die Passagen, die Wörter der Suchanfrage enthalten, und gewichtet sie mit BM25: Seltene Wörter wiegen stärker als häufige,
@@ -65,8 +65,8 @@ bei den Belegen des KI-Chats:
    je Modell durchsucht.
 3. **Zusammenführung.** Die hybride Suche führt die Listen anhand des **Rangs** zusammen, nicht anhand ihrer Rohbewertungen (Reciprocal Rank Fusion: Jede Liste addiert 1 ÷ (60 +
    Rang) zur Bewertung einer Passage). Eine Passage, die sowohl anhand ihrer Wörter als auch anhand ihrer Bedeutung gefunden wird, steht deshalb vor einer Passage, die nur auf einem der beiden Wege gefunden wird, und ein
-   BM25-Wert wird nie mit einer Ähnlichkeit verglichen. Ergebnisse aus verschiedenen Datenbanken (SQLite- und PostgreSQL-Projekte, unterschiedliche Embedding-
-   Modelle) werden auf dieselbe Weise zusammengeführt.
+   BM25-Wert wird nie mit einer Ähnlichkeit verglichen. Ergebnisse aus verschiedenen Datenbanken (SQLite- und PostgreSQL-Projekte, unterschiedliche Embedding-Modelle)
+   werden auf dieselbe Weise zusammengeführt.
 4. **Entitäten.** Wenn die Suchanfrage eine indizierte Entität nennt (eine Klasse, Funktion, Tabelle … mit genau diesem Namen), erhalten die Passagen der Dateien, die
    diese Entität definieren, ein kleines zusätzliches Gewicht. Die Entität erscheint ausserdem unter den verwandten Entitäten.
 5. **Testdateien** verlieren einen Teil ihrer Bewertung, wenn die Suchanfrage ein Symbol nennt, das eine Quelldatei definiert ([siehe unten](#definitions-before-tests)).
@@ -82,10 +82,10 @@ einem der beiden Wege gefunden wurde, zählt die Suche in der [Suchqualität](./
 
 Eine Suche nach einem Symbol findet dessen Testdateien oft mit derselben Gewichtung wie die Datei, die es definiert: `OrderServiceTests.cs` erwähnt
 `OrderService` genauso oft wie `OrderService.cs`. Damit die Definition zuerst erscheint, wendet jede Suche (die Suchseite, die globale
-Suche, die HTTP API, MCP und die Belege des KI-Chats) eine leichte **Vorabgewichtung für Testdateien** an:
+Suche, die HTTP-API, MCP und die Belege des KI-Chats) eine leichte **Vorabgewichtung für Testdateien** an:
 
 - Diese Gewichtung greift, wenn die Suchanfrage ein Symbol nennt (einen bezeichnerartigen Begriff wie `OrderService` oder `order_service`) und eine Quelldatei unter
-  den führenden Ergebnissen dieses Symbol definiert: Ihr Dateiname stimmt überein (`OrderService.cs`, `order_service.go`), oder sie enthält eine indizierte Entität mit
+  den führenden Ergebnissen dieses Symbol definiert: Der Dateiname der Quelldatei stimmt überein (`OrderService.cs`, `order_service.go`), oder sie enthält eine indizierte Entität mit
   diesem Namen.
 - Dann verlieren Ergebnisse in Testdateien einen Teil ihrer Bewertung: standardmässig 10 %. Administratoren legen diesen Wert als <span class="ci-ui">Abwertung von Testdateien</span>
   unter [Einstellungen → Suchstandards](../administration/settings#search-defaults) fest (0–50 %, 0 schaltet die Abwertung aus).
@@ -266,7 +266,7 @@ und zeigt die Ergebnisse, sobald sie bereit sind. Grosse Projekte sind mit [Post
 - **Nur der committete Stand eines Branchs.** Branch `main` und *Nicht committete Änderungen ausschliessen*.
 - **Das Schema.** Der Typ *Schema*, danach *Tabellenansicht* bei einer verwandten Tabelle.
 
-## Weiterführende Seiten {#related}
+## Verwandte Seiten {#related}
 
 - [Wissens-Explorer](./knowledge-explorer): Entitäten und ihre Beziehungen
 - [KI-Chat](./ai-chat): aus Suchergebnissen verfasste Antworten mit Zitaten

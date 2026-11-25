@@ -5,12 +5,12 @@ description: Çalışan dizinleme işlerini izleyin, yeni bir iş başlatın, ku
 
 import Screenshot from '@site/src/components/Screenshot';
 
-**Dizinleme İşleri**, dizinleyicinin yaptıklarını gösterir: o anda çalışan işleri, her projenin dizininin durumunu, kuyruğu ve tüm
+**Dizinleme işleri**, dizinleyicinin yaptıklarını gösterir: o anda çalışan işleri, her projenin dizininin durumunu, kuyruğu ve tüm
 çalışmaların geçmişini, ayrıca dizinleyicinin kaydettiği sorunları. Her çalışmanın, sürelerini ve tüm günlüğünü içeren ayrı bir sayfası vardır.
 
 Kenar çubuğunda **İzleme → Dizinleme İşleri** altında açın (adres `/indexing`). Oturum açmış her kullanıcı bu sayfayı görür, ancak yalnızca
 okuma izni olan projeler gösterilir. Bir çalışmayı başlatan veya iptal eden düğmeler yalnızca kullanıcının yönetme izni olan projelerde
-görünür (projenin bakım sorumluları ve yöneticiler).
+görünür (projenin bakımcıları ve yöneticiler).
 
 :::info[Çalışma nedir?]
 
@@ -105,7 +105,7 @@ başlangıçtaki tahmin kabadır. Aynı sayılar embedding modeli kartlarında d
 | <span class="ci-ui">Son başarılı dizinleme</span> | *Başarılı* veya *Hatalarla tamamlandı* durumuyla sona eren son çalışmanın bitiş zamanı. |
 | <span class="ci-ui">Belgeler</span> | Dizindeki belgeler (dosyalar). |
 | <span class="ci-ui">Embedding'ler</span> | Vektörü olan parçalar / tüm parçalar. Vektör sayısı parça sayısından azsa embedding oluşturma tamamlanmamıştır veya embedding modeli değiştirilmiştir (bkz. [Modeller ve Embedding'ler](./models-and-embeddings)). |
-| <span class="ci-ui">Çözümlenmemiş</span> | Hedefi bulunamayan ilişkiler (örneğin dizinlenmemiş bir kütüphaneye yapılan çağrı). |
+| <span class="ci-ui">Çözümlenmemiş</span> | Hedefi bulunamayan ilişkiler (örneğin dizinlenmemiş bir kitaplığa yapılan çağrı). |
 | <span class="ci-ui">Sorunlar</span> | Son çalışmanın ve son 7 günün uyarıları ve hataları (en fazla 20). 0'dan büyük bir sayı bağlantıdır: aşağıdaki tanılamayı bu projeye göre filtreler. |
 | | <span class="ci-ui">Şimdi dizinle</span>, artımlı bir çalışmayı kuyruğa alır (yönetme izniniz olan projelerde). Ardından: <span class="ci-ui">Dizinleme kuyruğa alındı: ….</span> |
 
@@ -173,7 +173,7 @@ Proje, [tanılama](#indexing-diagnostics) bölümündeki <span class="ci-ui">Pro
 | <span class="ci-ui">Tetikleyici</span> | Çalışmayı başlatan etken. |
 | <span class="ci-ui">Kuyruğa alınma</span> | Çalışmanın istendiği zaman. |
 | <span class="ci-ui">Süre</span> | Başlangıçtan bitişe kadar; kuyruktayken boştur. |
-| <span class="ci-ui">dosya</span> | Kaynak klasörlerde bulunan dosyalar. |
+| <span class="ci-ui">Dosyalar</span> | Kaynak klasörlerde bulunan dosyalar. |
 | <span class="ci-ui">Değişen</span> | Eklenen, değişen, silinen veya yeniden adlandırılan dosyalar. Araç ipucu ayrıntıları gösterir: <span class="ci-ui">… eklendi · … değişti · … silindi · … yeniden adlandırıldı · … değişmedi · … atlandı</span>. |
 | <span class="ci-ui">Başarısız</span> | Dizinlenemeyen dosyalar; 0'dan büyükse kırmızı renktedir. |
 | <span class="ci-ui">Varlıklar</span>, <span class="ci-ui">İlişkiler</span> | Bu çalışmada çıkarılanlar. |
@@ -260,7 +260,7 @@ projenin altında <span class="ci-ui">Çalışma …</span> gösterir.
    (kuyruktayken veya çalışırken) ve <span class="ci-ui">Başarısız dosyaları yeniden dene</span> (bkz. [aşağıda](#retry-failed-files)).
 2. Temel sayılar:
    - <span class="ci-ui">Süre</span>, <span class="ci-ui">Kuyrukta bekleme …</span> ile birlikte;
-   - <span class="ci-ui">dosya</span>, eklenen, değişen, silinen, yeniden adlandırılan, değişmeyen ve atlanan dosyaların dağılımıyla birlikte;
+   - <span class="ci-ui">Dosyalar</span>, eklenen, değişen, silinen, yeniden adlandırılan, değişmeyen ve atlanan dosyaların dağılımıyla birlikte;
    - <span class="ci-ui">Başarısız</span>, <span class="ci-ui">Hata içeren … farklı dosya</span> ile birlikte;
    - <span class="ci-ui">Embedding oluşturulan</span>, <span class="ci-ui">… embedding bekliyor</span> ile birlikte;
    - <span class="ci-ui">İşlem hızı</span>: <span class="ci-ui">… dosya/s</span> ve <span class="ci-ui">… embedding/s</span>;
@@ -323,11 +323,11 @@ yeniden denenir; analizci hatası olan dosyalar yalnızca değiştiklerinde veya
 <span class="ci-ui">Yeniden deneme kuyruğa alındı</span>: <span class="ci-ui">Okunamayan veya saklanamayan … dosya yeniden deneniyor; … dosyada
 analizci hatası vardı.</span> metnini <span class="ci-ui">Kuyruğa alınan çalışmayı aç</span> bağlantısıyla gösterir.
 
-## İletiler {#messages}
+## Mesajlar {#messages}
 
-| İleti | Neden | Çözüm |
+| Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">Bu projeyi yönetemezsiniz.</span> | Yalnızca okuma izniniz olan bir proje için şimdi dizinleme, iptal etme veya yeniden deneme. | Projenin bakım sorumlusundan veya bir yöneticiden yardım isteyin. |
+| <span class="ci-msg">Bu projeyi yönetemezsiniz.</span> | Yalnızca okuma izniniz olan bir proje için şimdi dizinleme, iptal etme veya yeniden deneme. | Projenin bakımcısından veya bir yöneticiden yardım isteyin. |
 | <span class="ci-msg">Çalışma artık çalışmıyor veya kuyrukta değil.</span> | İptal isteği ulaşmadan önce çalışma sona erdi. | Yapılacak bir şey yok. |
 | <span class="ci-ui">Çalışma bulunamadı</span> — <span class="ci-ui">Çalışma mevcut değil (artık) veya okuyamadığınız bir projeye ait.</span> | Eski bir bağlantı (çalışma, geçmişiyle birlikte silinmiş) veya erişiminiz olmayan bir proje. | <span class="ci-ui">Dizinleme İşleri</span> listeye döner. |
 | <span class="ci-msg">Çalışma yüklenemedi.</span> | Veritabanı okunamadı. | Yeniden deneyin; sunucu günlüğünü kontrol edin. |

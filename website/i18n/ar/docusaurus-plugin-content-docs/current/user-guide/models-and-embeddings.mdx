@@ -42,7 +42,7 @@ import Screenshot from '@site/src/components/Screenshot';
 1. يفتح <span class="ci-ui">ملف تعريفي جديد</span> [محرّر الملف التعريفي](#the-profile-editor) (في علامة تبويب النماذج فقط).
 2. علامتا التبويب <span class="ci-ui">النماذج</span> و<span class="ci-ui">المشاريع</span> (مع عدد المشاريع).
 3. <span class="ci-ui">يتطلب تغيير نموذج الملف التعريفي أو مزوّده تضمينات جديدة. يحدث ذلك تلقائيًا في تشغيل الفهرسة التالي؛ ولا تُخلط أبدًا متجهات النماذج المختلفة.</span>
-4. <span class="ci-ui">كتالوج النماذج</span>، ويبدأ بالنموذج قيد الاستخدام (المميَّز). يوضّح القسم أن <span class="ci-ui">تُنزَّل النماذج عند الطلب فقط، ويُتحقَّق منها باستخدام SHA-256 وتُخزَّن في …</span> (مجلد `models` ضمن
+4. <span class="ci-ui">كتالوج النماذج</span>، ويبدأ بالنموذج قيد الاستخدام (المميَّز). يوضّح القسم أن <span class="ci-ui">تُنزَّل النماذج عند الطلب فقط، ويُتحقق منها بـ SHA-256، وتُخزَّن في …</span> (مجلد `models` ضمن
    [دليل البيانات](../administration/data-directory))، وأن: <span class="ci-ui">تعمل جميع نماذج الكتالوج محليًا باستخدام بيئة تشغيل ONNX المدمجة على CPU – دون الحاجة إلى Ollama أو LM Studio. تعثر النماذج الأكبر على نتائج أكثر، وخاصةً في الشيفرة المصدرية، لكنها أبطأ في التضمين.</span>
 
 أسفل الكتالوج: [ملفات التضمين التعريفية](#embedding-profiles).
@@ -122,7 +122,7 @@ import Screenshot from '@site/src/components/Screenshot';
 الفهرسة بعد ذلك (باستثناء المشاريع في الوضع اليدوي). يؤدي اكتمال التنزيل أو فشله أيضًا إلى إنشاء إشعار *اكتمل تنزيل النموذج*
 أو *فشل تنزيل النموذج* (انظر [إشعاراتي](./my-notifications)).
 
-| الرسالة | السبب | حل |
+| الرسالة | السبب | الحل |
 |---|---|---|
 | <span class="ci-msg">يجري بالفعل تنزيل هذا النموذج.</span> | محاولة بدء التنزيل مرة ثانية. | انتظر. |
 | *Checksum mismatch for …: expected …, got ….* | تغيّر الملف أو تلف أثناء النقل. | نزّله مرة أخرى؛ وتحقّق من الخادم الوكيل أو المرآة. |
@@ -235,7 +235,7 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|---|---|
 | 1 | <span class="ci-ui">معرّف الملف التعريفي</span> | <span class="ci-ui">أحرف لاتينية صغيرة أو أرقام أو '-' أو '_' أو '.'</span>، حتى 64 حرفًا | ثابت بعد الإنشاء. |
 | 2 | <span class="ci-ui">الاسم المعروض</span> | حتى 120 حرفًا | يظهر في كل مكان؛ فارغ = المعرّف. |
-| 3 | <span class="ci-ui">المزوّد</span> | <span class="ci-ui">نموذج ONNX محلي (دون اتصال)</span>، و<span class="ci-ui">Ollama (خادم محلي)</span>، و<span class="ci-ui">خادم محلي متوافق مع OpenAI (LM Studio, llama.cpp, vLLM)</span>، ومزوّدو المكوّنات الإضافية | |
+| 3 | <span class="ci-ui">المزوّد</span> | <span class="ci-ui">Local ONNX model (offline)</span>، و<span class="ci-ui">Ollama (local server)</span>، و<span class="ci-ui">OpenAI-compatible local server (LM Studio, llama.cpp, vLLM)</span>، ومزوّدو المكوّنات الإضافية | |
 | 4 | <span class="ci-ui">النموذج</span> | ONNX: نموذج من الكتالوج (<span class="ci-ui">يعمل دون اتصال بالكامل بعد تنزيله.</span>) يملأ الحقول الأخرى. المزوّدون الآخرون: اسم النموذج على الخادم، مثل `bge-m3` (Ollama) أو `text-embedding-nomic-embed-text-v1.5`. | |
 | | <span class="ci-ui">نقطة النهاية</span> (للخوادم فقط) | مثل `http://localhost:11434` (Ollama) أو `http://localhost:1234/v1` | <span class="ci-ui">عناوين الاسترجاع المحلي (loopback) فقط، ما لم يُسمح بنقاط النهاية البعيدة.</span> |
 | | <span class="ci-ui">السماح بنقطة نهاية بعيدة</span> (للخوادم فقط) | مفعَّل / متوقف | يعرض التحذير <span class="ci-ui">سيُرسل النص المصدري إلى نقطة النهاية هذه لإنشاء التضمينات. لا تفعّل هذا الخيار إلا للخوادم التي تثق بها.</span> |
@@ -249,7 +249,7 @@ import Screenshot from '@site/src/components/Screenshot';
 عندما يؤدي تعديل إلى تغيير فضاء المتجهات: <span class="ci-ui">يتغير فضاء المتجهات من … إلى …. يُعاد تضمين المشاريع المتأثرة في تشغيل الفهرسة التالي لكل منها.</span>
 يؤكد <span class="ci-ui">حفظ</span> العملية بالرسالة <span class="ci-ui">تم حفظ ملف التضمين التعريفي.</span>
 
-| الرسالة | حل |
+| الرسالة | الحل |
 |---|---|
 | <span class="ci-msg">يوجد بالفعل ملف تعريفي بالمعرّف "…".</span> | اختر معرّفًا آخر. |
 | <span class="ci-msg">لا يجوز أن يحتوي معرّف الملف التعريفي إلا على أحرف وأرقام و'-' و'_' و'.'.</span> | صحّح المعرّف. |
@@ -546,7 +546,7 @@ DRM في Linux (AMD وبعض أجهزة Intel)؛ ولا يوفّر macOS هذه 
 
 ### البحث {#hf-search}
 
-يفتح <span class="ci-ui">ابحث عن نموذج في Hugging Face</span> واجهة البحث. يستعلم من Hub API العام (لا يلزم رمز وصول) عن المستودعات
+يفتح <span class="ci-ui">البحث عن نموذج في Hugging Face</span> واجهة البحث. يستعلم من Hub API العام (لا يلزم رمز وصول) عن المستودعات
 التي تحتوي على تصدير ONNX لمسارَي المعالجة `feature-extraction` و`sentence-similarity`. عوامل التصفية: اللغة، و<span class="ci-ui">النماذج متعددة اللغات فقط</span>،
 والترخيص المتساهل، و<span class="ci-ui">أكبر ملف (تقديري)</span>، و<span class="ci-ui">الدقة</span>
 (int8 لـ CPU، وfp32، وfp16 لـ GPU، و4 بت). يمكنك الترتيب حسب عدد التنزيلات أو الإعجابات أو آخر تحديث. تعرض النتيجة الترخيص وقيود الوصول واللغات
@@ -662,7 +662,7 @@ Unigram أو BPE أو WordPiece، أو افتقر إلى `tokenizer.json`؛ أو
 2. معلوماته: الأبعاد والحد الأقصى لرموز الإدخال والتجميع والحجم ومصدره.
 3. يفتح <span class="ci-ui">استخدام هذا النموذج</span> محرّر الملفات التعريفية.
 4. <span class="ci-ui">حذف النموذج</span>.
-5. <span class="ci-ui">ابحث عن نموذج في Hugging Face</span> للعثور على نموذج آخر.
+5. <span class="ci-ui">البحث عن نموذج في Hugging Face</span> للعثور على نموذج آخر.
 
 يوفّر HTTP API الوظائف نفسها للمسؤولين (`/api/v1/admin/models/huggingface/...`، راجع
 [مرجع HTTP API](../http-api/reference/administration))؛ ويسرد `contextindex models list` النماذج المثبَّتة.
@@ -673,7 +673,7 @@ Unigram أو BPE أو WordPiece، أو افتقر إلى `tokenizer.json`؛ أو
 هناك، واختر <span class="ci-ui">التحقق</span>. يمكنك تعيين مرآة متوافقة مع Hugging Face (مثل وكيل داخلي لملفات البناء) باستخدام
 `ContextIndex:Models:DownloadBaseUrl`؛ ويُتحقَّق من الملفات باستخدام SHA-256 في الحالتين.
 
-## إعدادات {#configuration}
+## إعدادات التكوين {#configuration}
 
 | المفتاح | افتراضي | التأثير |
 |---|---|---|
@@ -697,6 +697,6 @@ Unigram أو BPE أو WordPiece، أو افتقر إلى `tokenizer.json`؛ أو
 ## صفحات ذات صلة {#related-pages}
 
 - [أداء النماذج](./model-performance): التغطية ومعدل المعالجة وزمن استجابة الاستعلامات للملفات التعريفية.
-- [لا يُستخدم GPU](../troubleshooting/gpu-not-used): وحدة GPU للمحادثة (Vulkan)؛ وتوضّح نماذج التضمين سببها في علامة تبويب [العتاد](#hardware).
+- [لا تُستخدم GPU](../troubleshooting/gpu-not-used): وحدة GPU للمحادثة (Vulkan)؛ وتوضّح نماذج التضمين سببها في علامة تبويب [العتاد](#hardware).
 - [نماذج الذكاء الاصطناعي المحلية](./local-ai-models): النماذج اللغوية للمحادثة، مع [أحداث النماذج](./local-ai-models#model-events) الخاصة بها.
 - [البحث](./search): كيف يستخدم البحث الدلالي والهجين المتجهات.

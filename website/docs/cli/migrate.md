@@ -40,7 +40,7 @@ Use `migrate` when the web app may not upgrade by itself: PostgreSQL with the de
 ContextIndex 0.9.0
 Management database (Sqlite): up to date
   applied migrations: 20, latest known: 20261122170304_UsageBuckets
-Project databases: 1 active, knowledge schema version of this build: 1
+Project databases: 1 active, knowledge schema version of this build: 2
 ```
 
 | Line | Meaning |
@@ -77,7 +77,7 @@ Output:
 ```text
 Verified backup: /srv/contextindex/backups/20261122T211956Z-pre-upgrade-0.9.0
 Applied 2 migration(s): 20261122005153_SearchQualityDays, 20261122170304_UsageBuckets
-All project databases are at knowledge schema version 1.
+All project databases are at knowledge schema version 2.
 ```
 
 or, when nothing is pending, <span class="ci-msg">The management database is up to date.</span> Warnings are printed to stderr as

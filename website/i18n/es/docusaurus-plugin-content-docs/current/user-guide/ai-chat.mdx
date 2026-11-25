@@ -5,7 +5,7 @@ description: Haga preguntas sobre sus proyectos o cualquier otro tema y obtenga 
 
 import Screenshot from '@site/src/components/Screenshot';
 
-El **Chat de IA** responde a preguntas en lenguaje natural. Pregunte sobre su propio código y documentación, y la respuesta se redactará a partir de los
+El **chat de IA** responde a preguntas en lenguaje natural. Pregunte sobre su propio código y documentación, y la respuesta se redactará a partir de los
 pasajes que ContextIndex encuentre en sus proyectos, con una cita para cada afirmación. Pregunte sobre cualquier otro tema y responderá como cualquier asistente.
 El modelo se ejecuta **en su servidor** con llama.cpp: las preguntas, las fuentes y las respuestas nunca salen del equipo (salvo que un administrador añada un
 modelo externo o búsqueda web; ambos se indican claramente).
@@ -52,12 +52,12 @@ Mientras se redacta la respuesta, el asistente muestra qué está haciendo y la 
 
 | Fase | Significado |
 |---|---|
-| <span class="ci-ui">Esperando un chat libre en … (posición …)</span> | Todos los chats del modelo están ocupados; su pregunta espera en la cola. Consulte [la espera](#waiting-for-a-slot). |
-| <span class="ci-ui">Cargando el modelo …</span> | El modelo no estaba cargado y se está cargando ahora, con indicación del progreso ([más abajo](#model-warm-up)). <span class="ci-ui">Cargando el modelo … se descargó de memoria para ahorrar energía tras … min de inactividad</span> o <span class="ci-ui">Cargando el modelo … se descargó de memoria para ahorrar energía (…)</span> indica por qué se descargó de memoria. |
+| <span class="ci-ui">Esperando un hueco de chat libre en … (posición …)</span> | Todos los chats del modelo están ocupados; su pregunta espera en la cola. Consulte [la espera](#waiting-for-a-slot). |
+| <span class="ci-ui">Cargando el modelo …</span> | El modelo no estaba cargado y se está cargando ahora, con indicación del progreso ([más abajo](#model-warm-up)). <span class="ci-ui">Cargando el modelo … se había descargado para ahorrar energía tras … min sin uso</span> o <span class="ci-ui">Cargando el modelo … se había descargado para ahorrar energía (…)</span> indica por qué se descargó de memoria. |
 | <span class="ci-ui">Consultando datos del proyecto</span> | Las herramientas de solo lectura consultan datos exactos (recuentos, listas, archivos). |
 | <span class="ci-ui">Buscando en los orígenes indexados</span> | Se ejecuta la búsqueda en los proyectos. |
 | <span class="ci-ui">Buscando en la web</span> | Búsqueda web, cuando está activada. |
-| <span class="ci-ui">Leyendo … orígenes</span> | El modelo lee los pasajes. |
+| <span class="ci-ui">Leyendo … fuentes</span> | El modelo lee los pasajes. |
 | <span class="ci-ui">Pensando</span> | Un modelo que puede pensar razona primero (consulte [Pensar](#think)). |
 | <span class="ci-ui">Redactando la respuesta</span> | Se está redactando la respuesta. |
 
@@ -133,7 +133,7 @@ Una conversación nueva pregunta <span class="ci-ui">¿En qué puedo ayudarle?</
 
    General y Mis proyectos se excluyen mutuamente; Web se añade a cualquiera de los dos. La elección se conserva por conversación. Las conversaciones nuevas empiezan con
    la opción predeterminada del administrador (Mis proyectos activado o desactivado).
-2. **Sugerencias**: hasta cuatro preguntas de ejemplo (por ejemplo, <span class="ci-ui">Deme una visión general de …</span>, <span class="ci-ui">¿Dónde se implementa la gestión de errores?</span>, <span class="ci-ui">Explica async y await en C#</span>). Haga clic para enviar la pregunta.
+2. **Sugerencias**: hasta cuatro preguntas de ejemplo (por ejemplo, <span class="ci-ui">Dame una visión general de …</span>, <span class="ci-ui">¿Dónde se implementa la gestión de errores?</span>, <span class="ci-ui">Explica async y await en C#</span>). Haga clic para enviar la pregunta.
 3. El cuadro de redacción.
 
 Los administradores ven <span class="ci-ui">Web</span> deshabilitado con <span class="ci-ui">Configurar búsqueda web</span> mientras la búsqueda web no esté configurada
@@ -171,7 +171,7 @@ citan como las fuentes de los proyectos, con el título y el dominio de la pági
 2. El [ámbito de búsqueda](#search-scope) de Mis proyectos.
 3. [Pensar](#think).
 4. El [selector de modelos](#the-model-picker).
-5. La pregunta: el texto de ejemplo indica dónde se buscará (<span class="ci-ui">Pregunte lo que quiera</span>, <span class="ci-ui">Pregunte sobre sus proyectos o cualquier otro tema</span>, <span class="ci-ui">Pregunte lo que quiera: también se busca en la web</span>, <span class="ci-ui">Pregunte sobre sus proyectos, la web o cualquier otro tema</span>). El campo crece con el texto.
+5. La pregunta: el texto de ejemplo indica dónde se buscará (<span class="ci-ui">Pregunte lo que quiera</span>, <span class="ci-ui">Pregunte sobre sus proyectos o sobre cualquier otra cosa</span>, <span class="ci-ui">Pregunte lo que quiera: también se busca en la web</span>, <span class="ci-ui">Pregunte sobre sus proyectos, la web o cualquier otra cosa</span>). El campo crece con el texto.
 6. <span class="ci-ui">Enviar</span> (deshabilitado mientras el campo esté vacío, se esté redactando una respuesta o el ámbito no contenga ningún proyecto).
 7. De dónde procede la respuesta, el modelo y su estado.
 8. <span class="ci-ui">Enter envía, Shift+Enter añade una línea.</span>
@@ -192,7 +192,7 @@ Cuando cambia el idioma, una pregunta sin enviar se conserva y vuelve a aparecer
 
 Con Mis proyectos activado, el botón situado a su lado muestra el ámbito (<span class="ci-ui">Todos mis proyectos</span>, el nombre de un proyecto o <span class="ci-ui">… proyectos</span>); haga clic para abrirlo:
 
-1. <span class="ci-ui">Todos mis proyectos</span> (<span class="ci-ui">… proyectos que puede leer; el acceso se comprueba en cada pregunta.</span>), <span
+1. <span class="ci-ui">Todos mis proyectos</span> (<span class="ci-ui">… proyectos legibles; el acceso se comprueba en cada pregunta.</span>), <span
    class="ci-ui">Un proyecto</span> o <span class="ci-ui">Proyectos seleccionados</span>.
 2. El proyecto (<span class="ci-ui">Elija un proyecto</span>) o los proyectos que debe marcar.
 3. <span class="ci-ui">Listo</span>.
@@ -235,10 +235,10 @@ El selector muestra el modelo de la conversación con un punto de color que indi
    | Texto | Significado |
    |---|---|
    | <span class="ci-ui">… de … chats libres — las respuestas empiezan de inmediato</span>, <span class="ci-ui">Libre — las respuestas empiezan de inmediato (1 chat a la vez)</span> | Su respuesta empieza de inmediato. |
-   | <span class="ci-ui">1 de … chats libres — el último, las respuestas empiezan de inmediato</span> | |
+   | <span class="ci-ui">1 de … chats libre — el último, las respuestas empiezan de inmediato</span> | |
    | <span class="ci-ui">Los … chats están ocupados — tendría que esperar (… en cola, posición …)</span>, <span class="ci-ui">Ocupado (1 chat a la vez) — tendría que esperar (posición …)</span> | Su pregunta quedaría en espera (un icono de reloj). |
-   | <span class="ci-ui">Se ha alcanzado el límite del servidor de … respuesta(s) a la vez — tendría que esperar</span> | El modelo tiene un chat libre, pero el servidor está generando su número máximo de respuestas (un icono de servidor). |
-   | <span class="ci-ui">Primero se carga (unos … s), después responde</span> · <span class="ci-ui">… chats a la vez una vez cargado</span> | No está cargado; se carga para responder a su pregunta. |
+   | <span class="ci-ui">Se alcanzó el límite del servidor de … respuesta(s) a la vez — tendría que esperar</span> | El modelo tiene un chat libre, pero el servidor está generando su número máximo de respuestas (un icono de servidor). |
+   | <span class="ci-ui">Primero se carga (unos … s) y luego responde</span> · <span class="ci-ui">… chats a la vez una vez cargado</span> | No está cargado; se carga para responder a su pregunta. |
    | <span class="ci-ui">Un administrador tiene que cargarlo primero</span> | No está cargado y la carga automática está desactivada. |
    | <span class="ci-ui">Las respuestas empiezan cuando termine de cargarse</span> | Cargando. |
 
@@ -264,14 +264,14 @@ Cuando el modelo seleccionado está ocupado, el selector ofrece un modelo que re
 1. El modelo ocupado, con la posición que ocuparía si preguntara ahora.
 2. <span class="ci-ui">Libre ahora: …</span> (<span class="ci-ui">Este modelo responde de inmediato — cambie a él</span>).
 
-Pueden aparecer otros dos avisos encima de la conversación: <span class="ci-msg">Este modelo se ejecuta en otro equipo: su pregunta y los extractos de las fuentes recuperadas se envían allí.</span> para un endpoint externo, y una advertencia de recursos cuando el modelo no cabría en la memoria libre.
-Cuando se ha quitado el modelo de una conversación: <span class="ci-msg">El modelo … de esta conversación ya no está disponible. Las respuestas utilizan ahora el modelo predeterminado (…).</span>
+Pueden aparecer otros dos avisos encima de la conversación: <span class="ci-msg">Este modelo se ejecuta en otro equipo: su pregunta y los extractos de código fuente recuperados se envían allí.</span> para un endpoint externo, y una advertencia de recursos cuando el modelo no cabría en la memoria libre.
+Cuando se ha quitado el modelo de una conversación: <span class="ci-msg">El modelo … de esta conversación ya no está disponible. Las respuestas usan ahora el modelo predeterminado (…).</span>
 
 ### Pensar {#think}
 
-**Pensar** permite que un modelo capaz de razonar piense paso a paso antes de responder: <span class="ci-ui">El modelo piensa paso a paso antes de responder: mejor para preguntas difíciles, más lento. Solo modelos que admiten el pensamiento. Se recuerda para sus próximas conversaciones.</span> El pensamiento
+**Pensar** permite que un modelo capaz de razonar piense paso a paso antes de responder: <span class="ci-ui">El modelo piensa paso a paso antes de responder: mejor para preguntas difíciles, más lento. Solo modelos que admiten pensar. Se recuerda para sus próximas conversaciones.</span> El pensamiento
 aparece en su propio panel encima de la respuesta, nunca en la respuesta en sí: <span class="ci-ui">Pensando…</span> mientras piensa y después se contrae como
-<span class="ci-ui">Pensó durante …</span>. Un modelo que siempre piensa primero indica <span class="ci-ui">Este modelo siempre piensa primero; Pensar muestra su pensamiento. Se recuerda para sus próximas conversaciones.</span>
+<span class="ci-ui">Pensó durante …</span>. Un modelo que siempre piensa primero indica <span class="ci-ui">Este modelo siempre piensa primero; Pensar muestra su razonamiento. Se recuerda para sus próximas conversaciones.</span>
 
 Para un modelo que no puede pensar, Pensar aparece atenuado. Al pulsarlo, se explica el motivo y cómo obtener uno:
 
@@ -318,16 +318,16 @@ de forma predeterminada), además de la longitud de la respuesta.
    web o <span class="ci-ui">Memoria</span>.
 3. <span class="ci-ui">De:</span> las procedencias de la respuesta completa: los proyectos, los dominios web, <span class="ci-ui">Datos del proyecto</span>, <span
    class="ci-ui">Notas de la versión</span>, <span class="ci-ui">Memoria</span> y <span class="ci-ui">Conocimiento del modelo (no verificado)</span>.
-4. Las **tarjetas de fuentes**, que se muestran con <span class="ci-ui">Orígenes (…)</span>: una por fuente con su identificador, el archivo y el proyecto con las líneas.
+4. Las **tarjetas de fuentes**, que se muestran con <span class="ci-ui">Fuentes (…)</span>: una por fuente con su identificador, el archivo y el proyecto con las líneas.
    Las fuentes que la respuesta no ha citado aparecen atenuadas. Una tarjeta abre los [orígenes](#citations-and-sources) en esa fuente.
-5. <span class="ci-ui">Orígenes (…)</span> muestra u oculta las tarjetas.
+5. <span class="ci-ui">Fuentes (…)</span> muestra u oculta las tarjetas.
 6. <span class="ci-ui">Copiar respuesta</span>: la respuesta en Markdown, con los identificadores de sus citas.
 7. <span class="ci-ui">Regenerar</span> (solo la última respuesta): se vuelve a responder a la misma pregunta; la respuesta nueva sustituye a la anterior.
 8. <span class="ci-ui">Útil</span> / <span class="ci-ui">No útil</span>: su valoración (<span class="ci-ui">Gracias por sus comentarios.</span>), un segundo clic la retira. Se utiliza en la [Analítica del chat de IA](./chat-analytics).
-9. Las mediciones: la duración, <span class="ci-ui">… tokens del prompt / … tokens de respuesta</span>, la velocidad de redacción en <span
+9. Las mediciones: la duración, <span class="ci-ui">… tokens de prompt / … de respuesta</span>, la velocidad de redacción en <span
    class="ci-ui">tokens/s</span> y dónde se ha procesado (<span class="ci-ui">GPU · …</span> o <span class="ci-ui">CPU</span>).
 
-Debajo de las mediciones, <span class="ci-ui">… notas</span> despliega las notas sobre la respuesta:
+Debajo de las mediciones, <span class="ci-ui">… observaciones</span> despliega las notas sobre la respuesta:
 
 | Nota | Significado |
 |---|---|
@@ -338,17 +338,17 @@ Debajo de las mediciones, <span class="ci-ui">… notas</span> despliega las not
 | <span class="ci-msg">No se encontró nada relevante en los proyectos seleccionados; la respuesta se basa en el conocimiento general del modelo.</span> | También se muestra debajo de la respuesta: <span class="ci-ui">No se encontró nada relevante en los proyectos seleccionados: esta respuesta procede del conocimiento general del modelo.</span> |
 | <span class="ci-msg">Las notas de memoria no cabían en el presupuesto de memoria y se han acortado para esta respuesta.</span> | Acorte la [memoria](#memory). |
 | <span class="ci-msg">El modelo pidió más datos del proyecto de los que permite una respuesta; la respuesta usa los datos consultados hasta ahora.</span> | Haga una pregunta más concreta. |
-| <span class="ci-msg">El modelo «…» de esta conversación ya no está disponible; esta respuesta se generó con «…».</span> | |
+| <span class="ci-msg">El modelo '…' de esta conversación ya no está disponible; esta respuesta la ha generado '…'.</span> | |
 | <span class="ci-msg">La búsqueda web está activada en esta conversación, pero un administrador la ha deshabilitado; la respuesta no usa la web.</span> | |
 
-Cuando una respuesta cita identificadores que no figuraban entre sus fuentes: <span class="ci-ui">Citas sin verificar: …. Estos identificadores no figuraban entre los orígenes recuperados; no confíe en las afirmaciones que los citan.</span>
+Cuando una respuesta cita identificadores que no figuraban entre sus fuentes: <span class="ci-ui">Citas no verificadas: …. Estos id no estaban entre los orígenes recuperados; no confíe en las afirmaciones que los citan.</span>
 
 ### Datos del proyecto {#project-data}
 
 Para preguntas sobre datos concretos de sus proyectos (*¿cuántas clases hay en eShop?*, *enumere las tablas de PetClinic*, *¿dónde está OrderService.cs?*,
 *muestre docs/setup.md*), ContextIndex consulta los datos con **herramientas de solo lectura** antes de que el modelo responda, con todos los modelos. Los modelos que pueden
 llamar a herramientas (<span class="ci-ui">Puede usar los datos del proyecto</span>) también pueden solicitarlas. Encima de la respuesta, una línea por consulta indica qué se ha hecho, por
-ejemplo, <span class="ci-ui">Se consultaron las estadísticas de …</span>, <span class="ci-ui">Se enumeraron sus proyectos (…)</span>, <span class="ci-ui">Se consultó … en …</span>, <span class="ci-ui">Se buscaron archivos «…» en …</span>, <span class="ci-ui">Se leyó … en …</span>, <span class="ci-ui">Se consultó la estructura de …</span> o <span class="ci-ui">Se consultaron las notas de la versión</span>; <span class="ci-ui">· falló</span> cuando falla. Haga clic para ver
+ejemplo, <span class="ci-ui">Se consultaron las estadísticas de …</span>, <span class="ci-ui">Se listaron sus proyectos (…)</span>, <span class="ci-ui">Se consultaron … en …</span>, <span class="ci-ui">Se buscaron archivos «…» en …</span>, <span class="ci-ui">Se leyó … en …</span>, <span class="ci-ui">Se consultó la estructura de …</span> o <span class="ci-ui">Se consultaron las notas de la versión</span>; <span class="ci-ui">· con errores</span> cuando falla. Haga clic para ver
 los datos exactos. Las preguntas sobre el propio ContextIndex utilizan las notas de la versión instalada.
 
 ## Citas y orígenes {#citations-and-sources}
@@ -370,9 +370,9 @@ Una cita en la respuesta o una tarjeta de fuente abre el panel lateral <span cla
    <span class="ci-ui">Memoria</span> (o <span class="ci-ui">Notas de la versión (…)</span>).
 2. <span class="ci-ui">Evidencias en el prompt</span>: cuánto presupuesto de evidencias han utilizado los pasajes, en tokens.
 3. La fuente seleccionada: su identificador (`P1`, `W1` para la web, `D1` para los datos del proyecto), el proyecto, cómo se encontró (<span class="ci-ui">Palabras clave</span>,
-   <span class="ci-ui">Semántica</span>, <span class="ci-ui">Híbrida</span>, <span class="ci-ui">Relación</span>), <span class="ci-ui">sin citar</span>, <span class="ci-ui">Enmascarado</span> (<span class="ci-ui">Los valores que parecían secretos se sustituyeron antes de proporcionar el pasaje al modelo.</span>), <span class="ci-ui">Acortado</span>, <span class="ci-ui">sin confirmar</span>; la referencia de la fuente, el extracto con números de
+   <span class="ci-ui">Semántica</span>, <span class="ci-ui">Híbrida</span>, <span class="ci-ui">Relación</span>), <span class="ci-ui">no citado</span>, <span class="ci-ui">Enmascarado</span> (<span class="ci-ui">Los valores con aspecto de secreto se sustituyeron antes de proporcionar el pasaje al modelo.</span>), <span class="ci-ui">Acortado</span>, <span class="ci-ui">sin confirmar</span>; la referencia de la fuente, el extracto con números de
    línea, y <span class="ci-ui">Abrir en la línea …</span> y <span class="ci-ui">Copiar cita</span>. Un pasaje añadido porque la pregunta
-   mencionaba una entidad indica <span class="ci-ui">Añadido mediante una relación: …</span>
+   mencionaba una entidad indica <span class="ci-ui">Añadido a través de una relación: …</span>
 4. Otra fuente: <span class="ci-ui">Mostrar extracto</span> la abre.
 
 Las fuentes web muestran el título de la página, la dirección (se abre en una pestaña nueva) y si se leyó la propia página (<span class="ci-ui">Página leída</span>) o solo el extracto de la búsqueda (<span class="ci-ui">Solo extracto</span>).
@@ -400,9 +400,9 @@ Las fuentes web muestran el título de la página, la dirección (se abre en una
 4. Una conversación con su icono (carpeta: Mis proyectos, globo: web, bocadillo: general) y su [estado](#answers-in-the-background). La información emergente
    añade la hora y el número de mensajes.
 5. <span class="ci-ui">Cambiar nombre de la conversación</span> y <span class="ci-ui">Eliminar conversación</span> (<span class="ci-ui">¿Eliminar esta
-   conversación?</span> — <span class="ci-ui">«…» y todos sus mensajes, evidencias y citas se eliminan permanentemente.</span>).
-6. <span class="ci-ui">Eliminar todas las conversaciones</span> (a partir de dos conversaciones: <span class="ci-ui">Se eliminan permanentemente las … conversaciones
-   que tiene.</span>) y <span class="ci-ui">Las conversaciones sin actividad durante … días se eliminan automáticamente.</span> (90 días de forma predeterminada,
+   conversación?</span> — <span class="ci-ui">'…' y todos sus mensajes, evidencias y citas se eliminan de forma permanente.</span>).
+6. <span class="ci-ui">Eliminar todas las conversaciones</span> (a partir de dos conversaciones: <span class="ci-ui">Sus … conversaciones se eliminan de forma
+   permanente.</span>) y <span class="ci-ui">Las conversaciones sin actividad durante … días se eliminan automáticamente.</span> (90 días de forma predeterminada,
    según lo establecido por el administrador).
 
 Las conversaciones son privadas: nadie más las ve, ni siquiera los administradores. Si no hay ninguna: <span class="ci-ui">Aún no hay conversaciones. Haga una
@@ -452,7 +452,7 @@ navegador mientras se escribe una respuesta, **la respuesta continúa en el serv
 />
 
 1. <span class="ci-ui">Respondiendo…</span> (tres puntos en movimiento): se está escribiendo la respuesta.
-2. <span class="ci-ui">Esperando un espacio libre (posición …)</span> (un reloj): la pregunta está a la espera del modelo.
+2. <span class="ci-ui">Esperando un hueco libre (posición …)</span> (un reloj): la pregunta está a la espera del modelo.
 
 Cuando termina, la conversación muestra el estado hasta que usted la abre:
 
@@ -467,7 +467,7 @@ Cuando termina, la conversación muestra el estado hasta que usted la abre:
 1. <span class="ci-ui">Respuesta nueva</span>, o <span class="ci-ui">La respuesta falló</span>, <span class="ci-ui">Respuesta interrumpida</span>, <span
    class="ci-ui">Detenido</span> con sus respectivos iconos.
 
-La barra lateral de ContextIndex cuenta estas respuestas en <span class="ci-ui">Chat de IA</span> (<span class="ci-ui">… nuevas</span>), y los lectores de pantalla
+La barra lateral de ContextIndex cuenta estas respuestas en <span class="ci-ui">Chat de IA</span> (<span class="ci-ui">… nueva(s)</span>), y los lectores de pantalla
 anuncian <span class="ci-ui">Respuesta lista en …</span> o <span class="ci-ui">La respuesta falló en …</span>. Los estados se actualizan en tiempo real, también en sus otras
 pestañas y dispositivos.
 
@@ -476,10 +476,10 @@ llegará en tiempo real, como si nunca se hubiera ido. <span class="ci-ui">Deten
 conversación también aparece aquí.
 
 Límites: una respuesta por conversación a la vez (<span class="ci-msg">Ya se está generando una respuesta en esta conversación.</span>) y,
-de forma predeterminada, tres respuestas por usuario a la vez (<span class="ci-msg">Ya tiene … respuesta(s) en curso. Espere a que termine una o detenga
-una y vuelva a preguntar.</span>). Si el servidor se reinicia mientras se escribe una respuesta, se conserva lo escrito hasta ese momento y la respuesta se marca como
-<span class="ci-ui">Interrumpido</span>: <span class="ci-msg">El servidor se reinició mientras se escribía esta respuesta. Se conserva la parte escrita hasta ese
-momento; regenere la respuesta para obtener una completa.</span>
+de forma predeterminada, tres respuestas por usuario a la vez (<span class="ci-msg">Ya tiene … respuesta(s) escribiéndose. Espere a que termine una o
+detenga una y vuelva a preguntar.</span>). Si el servidor se reinicia mientras se escribe una respuesta, se conserva lo escrito hasta ese momento y la respuesta se marca como
+<span class="ci-ui">Interrumpido</span>: <span class="ci-msg">El servidor se reinició mientras se escribía esta respuesta. Se conserva la parte escrita hasta
+entonces; regenere la respuesta para obtener una completa.</span>
 
 ### Espera de un espacio {#waiting-for-a-slot}
 
@@ -495,7 +495,7 @@ cola del modelo:
   ]}
 />
 
-1. <span class="ci-ui">Esperando un espacio de chat libre en … (posición …)</span>; la posición avanza en tiempo real.
+1. <span class="ci-ui">Esperando un hueco de chat libre en … (posición …)</span>; la posición avanza en tiempo real.
 2. <span class="ci-ui">Este modelo responde a un solo chat a la vez.</span> Los administradores disponen de <span class="ci-ui">Aumentar los chats paralelos</span> (el
    campo correspondiente en [Modelos de IA locales](./local-ai-models)); los demás usuarios ven <span class="ci-ui">Pida a su administrador que permita más chats
    paralelos.</span>
@@ -523,7 +523,7 @@ hasta que usted decida.
 
 1. <span class="ci-ui">¿Permitir el acceso a sus proyectos?</span>
 2. Motivo: <span class="ci-ui">Para responder, necesito consultar sus proyectos. Esta conversación aún no los incluye.</span> (o, si el
-   modelo respondió que carece de acceso: <span class="ci-ui">No he podido responder sin sus proyectos. Puedo consultarlos si lo
+   modelo respondió que carece de acceso: <span class="ci-ui">No pude responder sin sus proyectos. Puedo consultarlos si lo
    permite.</span>)
 3. <span class="ci-ui">Lo que voy a leer</span>: <span class="ci-ui">Nombres de los proyectos</span>, <span class="ci-ui">Recuentos y estadísticas</span>, <span
    class="ci-ui">Búsqueda en los archivos y documentos indexados</span>, <span class="ci-ui">Fragmentos breves de archivos, solo lectura</span>.
@@ -540,7 +540,7 @@ hasta que usted decida.
 
 La solicitud permanece en la conversación con su resultado: <span class="ci-ui">Acceso permitido · Mis proyectos (…)</span>, <span
 class="ci-ui">Acceso permitido una vez · Proyectos (…)</span>, <span class="ci-ui">Acceso denegado</span> o <span class="ci-ui">Sin
-responder</span> si, en su lugar, formuló otra pregunta; la exportación en Markdown también lo muestra. Cada decisión se guarda con la solicitud
+respuesta</span> si, en su lugar, formuló otra pregunta; la exportación en Markdown también lo muestra. Cada decisión se guarda con la solicitud
 (en el caso de *Permitir una vez*: el estado `allowed-once`, los proyectos y la hora) y se escribe en el
 [registro de auditoría](../administration/security-and-audit): `chat.consent-granted` con la decisión (`allowed` o `allowed-once`) y los proyectos,
 o `chat.consent-declined`. *Permitir una vez* es la opción para una sola pregunta sobre sus proyectos dentro de una conversación que, por lo demás, es general: la
@@ -560,15 +560,15 @@ sin ningún proyecto ve <span class="ci-ui">Todavía no tiene acceso a ningún p
 Las **notas de memoria** son notas breves en Markdown que se proporcionan al modelo con cada pregunta, por ejemplo: *Prefiero respuestas breves con
 ejemplos de código en C#.*
 
-- <span class="ci-ui">Esta conversación</span>: <span class="ci-ui">Notas solo para esta conversación. No se añade nada sin su intervención: cuando pide
-  que se recuerde algo, la respuesta propone una nota que usted acepta o descarta.</span>
+- <span class="ci-ui">Esta conversación</span>: <span class="ci-ui">Notas solo para esta conversación. No se añade nada sin usted: cuando pide que se
+  recuerde algo, la respuesta propone una nota que usted acepta o descarta.</span>
 - <span class="ci-ui">Todas mis conversaciones</span> (si un administrador lo permite): <span class="ci-ui">Notas personales que se proporcionan al modelo en todas
-  sus conversaciones mientras esta opción está activada.</span>
+  sus conversaciones mientras estén activadas.</span>
 
 Cada una dispone de <span class="ci-ui">Usar estas notas en las respuestas</span> (<span class="ci-ui">Las notas se proporcionan al modelo con cada pregunta (dentro
-del presupuesto de memoria) y se muestran como «Memoria» cuando una respuesta las utiliza.</span>), las <span class="ci-ui">Notas (Markdown)</span>, <span
+del presupuesto de memoria) y se muestran como «Memoria» donde una respuesta las usa.</span>), las <span class="ci-ui">Notas (Markdown)</span>, <span
 class="ci-ui">… de … caracteres. Los valores con aspecto de secreto (contraseñas, tokens, claves) se sustituyen al guardar.</span> (20 000 caracteres como máximo), <span
-class="ci-ui">Última modificación ….</span>, <span class="ci-ui">Guardar</span> (<span class="ci-ui">Memoria guardada.</span>), <span class="ci-ui">Exportar como
+class="ci-ui">Última modificación: ….</span>, <span class="ci-ui">Guardar</span> (<span class="ci-ui">Memoria guardada.</span>), <span class="ci-ui">Exportar como
 .md</span> y <span class="ci-ui">Vaciar memoria</span> (<span class="ci-ui">Se eliminan todas las notas de esta memoria. Esta acción no se puede deshacer.</span>).
 
 Cuando pide al asistente que recuerde algo, la respuesta termina con <span class="ci-ui">¿Recordar esto?</span> y la nota propuesta: <span
@@ -584,7 +584,7 @@ contraseña o un token se modifica: <span class="ci-msg">Se sustituyeron valores
 
 <span class="ci-ui">Estos valores se aplican ahora a esta conversación. Los valores «Predeterminado» siguen la configuración del administrador; cambie un valor para usar el
 suyo, dentro de los límites del administrador.</span> Cada fila muestra <span class="ci-ui">Predeterminado</span> o <span class="ci-ui">Personalizado</span>, el
-valor actual, <span class="ci-ui">Predeterminado: …</span>, el límite (<span class="ci-ui">límite: …</span>) y <span class="ci-ui">Restablecer al valor
+valor actual, <span class="ci-ui">Predeterminado: …</span>, el límite (<span class="ci-ui">límite: …</span>) y <span class="ci-ui">Restablecer el
 predeterminado</span>.
 
 | Opción | Significado | Predeterminado |
@@ -604,7 +604,7 @@ guardadas para esta conversación.</span>).
 |---|---|
 | <span class="ci-msg">La temperatura debe estar entre 0 y 2.</span> | |
 | <span class="ci-msg">El valor debe estar entre … y ….</span> | Manténgase dentro de los límites. |
-| <span class="ci-msg">El presupuesto de contexto más la longitud máxima de la respuesta (y 512 tokens para las instrucciones) deben caber en la longitud del contexto.</span> | Reduzca uno de los dos valores. |
+| <span class="ci-msg">The context budget plus the maximum answer length (and 512 tokens for instructions) must fit into the context length.</span> | Reduzca uno de los dos valores. |
 
 ## Problemas y mensajes {#problems}
 
@@ -623,28 +623,28 @@ Cuando un modelo no puede responder, la respuesta fallida muestra el motivo y, d
 />
 
 1. <span class="ci-ui">Error</span>.
-2. El motivo, en este caso <span class="ci-msg">El modelo «…» no está cargado y la carga automática está desactivada. Póngase en contacto con su administrador.</span>
+2. El motivo, en este caso <span class="ci-msg">El modelo '…' no está cargado y la carga automática está desactivada. Contacte con su administrador.</span>
 3. <span class="ci-ui">Este modelo no está cargado</span> con las instrucciones correspondientes (administradores: <span class="ci-ui">La carga automática está desactivada para este
    modelo. Cárguelo en Modelos de IA locales o cambie a otro modelo.</span>).
 4. <span class="ci-ui">Modelos que puede usar ahora</span>, primero los cargados con su estado: <span class="ci-ui">Usar …</span> cambia la
-   conversación a ese modelo y vuelve a responder a la pregunta. Si no hay ninguno: <span class="ci-ui">No hay ningún otro modelo disponible en este momento. Vuelva a intentarlo
-   más tarde.</span>
+   conversación a ese modelo y vuelve a responder a la pregunta. Si no hay ninguno: <span class="ci-ui">Ahora mismo no hay otro modelo disponible. Inténtelo más
+   tarde.</span>
 5. <span class="ci-ui">Abrir Modelos de IA locales</span> (administradores).
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">El modelo «…» no está cargado y la carga automática está desactivada. Póngase en contacto con su administrador.</span> | El administrador desactivó la carga automática para este modelo. | Cambie de modelo o pida a un administrador que lo cargue. |
-| <span class="ci-msg">No hay memoria suficiente para cargar el modelo «…»: necesita aproximadamente …, pero solo quedan … libres del presupuesto de memoria para modelos. Elija otro modelo o vuelva a intentarlo más tarde.</span> (<span class="ci-ui">No hay memoria suficiente para este modelo</span>) | Otros modelos cargados utilizan el presupuesto de memoria. | Cambie a un modelo cargado. Los administradores pueden activar *Descargar modelos inactivos para hacer sitio* (<span class="ci-ui">Activarlo</span>). |
-| <span class="ci-msg">El modelo «…» no se puede cargar ahora: hay … modelos cargados (el límite) y ninguno está inactivo. Elija otro modelo o vuelva a intentarlo más tarde.</span> | Se ha alcanzado el límite de modelos cargados. | Espere o cambie a un modelo cargado. |
-| <span class="ci-msg">No se pudo cargar el modelo «…»: …</span> (<span class="ci-ui">No se pudo cargar el modelo</span>) | Se produjo un fallo en el archivo del modelo, la memoria o la GPU. | Cambie de modelo; los administradores pueden ver los detalles en los [eventos del modelo](./local-ai-models#model-events). |
-| <span class="ci-msg">El modelo está ocupado: ya hay … pregunta(s) en espera. Vuelva a intentarlo en un momento.</span> | La **cola está llena**: de forma predeterminada, pueden esperar 8 preguntas por modelo. | Vuelva a intentarlo en breve o elija un modelo libre. |
+| <span class="ci-msg">El modelo '…' no está cargado y la carga automática está desactivada. Contacte con su administrador.</span> | El administrador desactivó la carga automática para este modelo. | Cambie de modelo o pida a un administrador que lo cargue. |
+| <span class="ci-msg">No hay memoria suficiente para cargar el modelo '…': necesita unos …, pero solo quedan libres … del presupuesto de memoria para modelos. Elija otro modelo o inténtelo más tarde.</span> (<span class="ci-ui">No hay memoria suficiente para este modelo</span>) | Otros modelos cargados utilizan el presupuesto de memoria. | Cambie a un modelo cargado. Los administradores pueden activar *Descargar modelos inactivos para hacer sitio* (<span class="ci-ui">Activarlo</span>). |
+| <span class="ci-msg">El modelo '…' no se puede cargar ahora: hay … modelos cargados (el límite) y ninguno está inactivo. Elija otro modelo o inténtelo más tarde.</span> | Se ha alcanzado el límite de modelos cargados. | Espere o cambie a un modelo cargado. |
+| <span class="ci-msg">No se pudo cargar el modelo '…': …</span> (<span class="ci-ui">No se pudo cargar el modelo</span>) | Se produjo un fallo en el archivo del modelo, la memoria o la GPU. | Cambie de modelo; los administradores pueden ver los detalles en los [eventos del modelo](./local-ai-models#model-events). |
+| <span class="ci-msg">El modelo está ocupado: ya hay … pregunta(s) en espera. Inténtelo de nuevo en un momento.</span> | La **cola está llena**: de forma predeterminada, pueden esperar 8 preguntas por modelo. | Vuelva a intentarlo en breve o elija un modelo libre. |
 | <span class="ci-msg">La respuesta tardó más de … segundos y se detuvo.</span> | El límite de tiempo de una respuesta (300 segundos de forma predeterminada). | Formule una pregunta más concreta, reduzca la longitud de la respuesta o utilice un modelo más rápido. |
-| <span class="ci-msg">Un administrador descargó de memoria el modelo «…» durante esta respuesta.</span> | El modelo se descargó de memoria. | Regenere la respuesta. |
+| <span class="ci-msg">Un administrador descargó el modelo '…' durante esta respuesta.</span> | El modelo se descargó de memoria. | Regenere la respuesta. |
 | <span class="ci-msg">La ventana de contexto del modelo es demasiado pequeña para todos los pasajes recuperados; se han omitido los de menor clasificación.</span> | **Contexto demasiado largo**: la pregunta, el historial y las fuentes no caben en la ventana de contexto (8192 tokens de forma predeterminada). Primero se descartan los turnos anteriores y después los pasajes de menor clasificación. | Reduzca *Pasajes de evidencia*, *Presupuesto de evidencias* o *Turnos anteriores*, inicie una conversación nueva o pida al administrador un contexto más largo. |
 | <span class="ci-msg">La respuesta alcanzó la longitud máxima y puede estar incompleta; …</span> | La respuesta alcanzó el límite de longitud. | Pida «continúe» o aumente la longitud de la respuesta. |
 | <span class="ci-msg">La pregunta debe contener entre 1 y 4000 caracteres.</span> | | Acorte la pregunta. |
-| <span class="ci-msg">La búsqueda en los proyectos falló: …</span> | Una base de datos de proyecto no respondió. | Consulte la [base de datos de conocimiento](./projects#knowledge-database) del proyecto. |
-| <span class="ci-msg">La búsqueda web falló: …</span>, <span class="ci-msg">La búsqueda web no ha devuelto resultados utilizables.</span> | La instancia de SearXNG no respondió o no encontró nada. | Vuelva a intentarlo; los administradores pueden probar la instancia en la configuración del chat. |
+| <span class="ci-msg">La búsqueda en los proyectos ha fallado: …</span> | Una base de datos de proyecto no respondió. | Consulte la [base de datos de conocimiento](./projects#knowledge-database) del proyecto. |
+| <span class="ci-msg">La búsqueda web ha fallado: …</span>, <span class="ci-msg">La búsqueda web no ha devuelto resultados utilizables.</span> | La instancia de SearXNG no respondió o no encontró nada. | Vuelva a intentarlo; los administradores pueden probar la instancia en la configuración del chat. |
 | <span class="ci-ui">La instancia de SearXNG bloquea el formato JSON.</span> | <span class="ci-ui">La mayoría de las instancias públicas lo bloquean. Ejecute un SearXNG local con search.formats: [html, json] (consulte la guía de configuración en la configuración del chat) e introduzca su URL.</span> | Administradores: <span class="ci-ui">Configurar búsqueda web</span>. |
 | <span class="ci-msg">No se pudo cargar el chat.</span> | La base de datos no respondió. | <span class="ci-ui">Reintentar</span>. |
 

@@ -75,8 +75,7 @@ delle query.
 Il testo delle query viene registrato solo quando un amministratore attiva <span class="ci-ui">Registra il testo delle query di ricerca</span> nelle
 [impostazioni](../administration/settings) (<span class="ci-ui">Disattivato per impostazione predefinita: vengono conservati solo conteggi e tempi.</span>). Fino ad
 allora il pannello mostra <span class="ci-ui">Il testo delle query non viene registrato</span> —
-<span class="ci-ui">Attiva «Registra il testo delle query di ricerca» nelle impostazioni di sistema per vedere le query senza risultati (conservate solo per il periodo
-configurato).</span> con un link alle <span class="ci-ui">Impostazioni</span>.
+<span class="ci-ui">Attivare «Registra il testo delle query di ricerca» nelle impostazioni di sistema per vedere le query senza risultati (conservate solo per il periodo di conservazione configurato).</span> con un link alle <span class="ci-ui">Impostazioni</span>.
 
 Il testo delle query registrato viene eliminato dopo il numero di giorni indicato in <span class="ci-ui">Testo delle query registrato</span> nelle [impostazioni di
 monitoraggio](../administration/monitoring) (7 per impostazione predefinita, 1–365); i conteggi restano. Solo le ricerche effettuate mentre l'opzione è attiva hanno un
@@ -105,7 +104,7 @@ testo registrato. Nelle schermate l'opzione è attiva, quindi sono elencate le r
    | Indicatore | Cosa mostra |
    |---|---|
    | <span class="ci-ui">Hit@1</span>, <span class="ci-ui">Hit@3</span>, <span class="ci-ui">Hit@10</span> | La percentuale di query il cui documento atteso era il primo risultato, tra i primi tre o tra i primi dieci. |
-   | <span class="ci-ui">Rango reciproco medio</span> | La media di 1 ÷ posizione (1 per la posizione 1, 0,5 per la posizione 2, …, 0 se non è tra i primi 10): un unico valore per l'intero insieme; 1,000 è il valore perfetto. |
+   | <span class="ci-ui">Rango reciproco medio</span> | La media di 1 ÷ posizione (1 per la posizione 1, 0,5 per la posizione 2, …, 0 se non è tra i primi 10): un unico valore per l'intero insieme; 1.000 è il valore perfetto. |
    | <span class="ci-ui">Latenza media</span> | Il tempo medio di una query, con <span class="ci-ui">… di … query valutate</span>. |
 
 3. Il modulo per aggiungere una query:
@@ -132,8 +131,8 @@ L'aggiunta e l'eliminazione delle query di riferimento vengono registrate nel [r
 |---|---|---|
 | <span class="ci-msg">Inserire la query.</span> | Il campo *Query* è vuoto. | Inserisci la query. |
 | <span class="ci-msg">Inserire il percorso del documento che dovrebbe essere trovato.</span> | Il campo *Percorso del documento atteso* è vuoto. | Inserisci il percorso così come appare nei risultati della ricerca. |
-| <span class="ci-msg">La query deve contenere 1-500 caratteri.</span>, <span class="ci-msg">Il percorso atteso deve contenere 1-512 caratteri.</span> | Un valore è troppo lungo. | Accorcialo. |
-| <span class="ci-msg">Sono supportate al massimo 200 query di riferimento.</span> | L'insieme è completo. | Elimina le query che non ti servono più. |
+| <span class="ci-msg">The query must contain 1-500 characters.</span>, <span class="ci-msg">The expected path must contain 1-512 characters.</span> | Un valore è troppo lungo. | Accorcialo. |
+| <span class="ci-msg">At most 200 reference queries are supported.</span> | L'insieme è completo. | Elimina le query che non ti servono più. |
 | <span class="ci-msg">Query di riferimento non trovata.</span> | Qualcun altro l'ha eliminata nel frattempo. | Non devi fare nulla. |
 | <span class="ci-ui">Ancora nessuna query di riferimento</span> — <span class="ci-ui">Aggiungere le domande poste dagli utenti, con il documento atteso, per monitorare nel tempo la qualità del recupero.</span> | L'insieme è vuoto. | Aggiungi le domande che i tuoi utenti pongono davvero. |
 

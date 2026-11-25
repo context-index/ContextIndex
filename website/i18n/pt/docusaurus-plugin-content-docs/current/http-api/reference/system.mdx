@@ -1,6 +1,6 @@
 ---
 title: Sistema
-description: O endpoint Sistema da HTTP API do ContextIndex, a sonda de atividade /api/v1/health, com a respetiva resposta e um exemplo de curl.
+description: O endpoint do grupo Sistema da HTTP API do ContextIndex, a sonda de atividade /api/v1/health, com a respetiva resposta e um exemplo de curl.
 toc_max_heading_level: 2
 ---
 
@@ -15,17 +15,17 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 
 | Endpoint | Resumo | Acesso |
 |---|---|---|
-| [`GET /api/v1/health`](#get-health) | Sonda de atividade. | Público |
+| [`GET /api/v1/health`](#get-health) | Sonda de atividade (liveness). | Público |
 
 ## `GET /api/v1/health` {#get-health}
 
-Sonda de atividade.
+Sonda de atividade (liveness).
 
 | | |
 |---|---|
 | Acesso | Público: não são necessárias credenciais. |
 | Autenticação | Nenhuma |
-| Limite de pedidos | Nenhum |
+| Limite de pedidos | Sem limite |
 
 **Respostas**
 
@@ -41,14 +41,14 @@ curl "http://127.0.0.1:5184/api/v1/health"
 
 ## Esquemas {#schemas}
 
-Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propriedades seguem a convenção `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
 
 ### `HealthResponse` {#schema-healthresponse}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `status` | string | sim |  |
-| `product` | string | sim |  |
-| `version` | string | sim |  |
+| `status` | cadeia de caracteres | sim |  |
+| `product` | cadeia de caracteres | sim |  |
+| `version` | cadeia de caracteres | sim |  |
 
 {/* END GENERATED API REFERENCE */}

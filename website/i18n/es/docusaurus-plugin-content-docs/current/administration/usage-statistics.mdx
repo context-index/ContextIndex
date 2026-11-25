@@ -31,14 +31,14 @@ Abra la página desde la barra lateral, en **Administración → Estadísticas d
 4. <span class="ci-ui">Próximo informe (vista previa)</span>: el JSON real del próximo informe. Consulte [La vista previa](#the-preview).
 
 La página se titula <span class="ci-ui">Estadísticas de uso anónimas</span>: <span class="ci-ui">Recuentos anónimos que ayudan a mejorar
-ContextIndex. Puede ver exactamente qué se envía y desactivar el envío en cualquier momento.</span>
+ContextIndex. Puede ver exactamente qué se envía y desactivarlo en cualquier momento.</span>
 
-:::info[Activadas de forma predeterminada; se eligen durante la configuración]
+:::info[Activadas de forma predeterminada; se eligen durante la configuración inicial]
 
-La [configuración del primer inicio](../getting-started/first-run-setup) ofrece <span class="ci-ui">Compartir estadísticas de uso anónimas</span>
-(<span class="ci-ui">Recomendado. Puede cambiar esta opción en cualquier momento en Administración → Estadísticas de uso.</span>) e
-<span class="ci-ui">Incluir el uso de funciones</span> (<span class="ci-ui">Recomendado. Cuenta qué páginas y funciones se utilizan; sin clics
-ni contenido. Solo se aplica cuando se comparten estadísticas de uso.</span>), ambas marcadas de forma predeterminada. Su enlace
+La [configuración inicial](../getting-started/first-run-setup) ofrece <span class="ci-ui">Compartir estadísticas de uso anónimas</span>
+(<span class="ci-ui">Recomendado. Puede cambiarlo en cualquier momento en Administración → Estadísticas de uso.</span>) e
+<span class="ci-ui">Incluir el uso de funciones</span> (<span class="ci-ui">Recomendado. Cuenta qué páginas y funciones se usan; sin clics ni
+contenido. Solo se aplica si se comparten las estadísticas de uso.</span>), ambas marcadas de forma predeterminada. Su enlace
 <span class="ci-ui">Vista previa del próximo informe</span> (`/account/setup/usage-statistics`) muestra el informe real (aún sin recuentos por hora)
 antes de que decida. En una instalación en la que nunca se haya elegido una opción, se consideran **activadas**.
 
@@ -57,23 +57,19 @@ antes de que decida. En una instalación en la que nunca se haya elegido una opc
   ]}
 />
 
-En la parte superior: <span class="ci-ui">Se usan solo para estadísticas y para mejorar el producto.</span> <span class="ci-ui">ContextIndex realiza los recuentos localmente
-por hora y los envía una vez al día en un único informe.</span>
+En la parte superior: <span class="ci-ui">Se usan solo para estadísticas y para mejorar el producto.</span> <span class="ci-ui">ContextIndex cuenta localmente por hora y envía
+los recuentos una vez al día en un solo informe.</span>
 
 1. <span class="ci-ui">Qué se envía</span>: <span class="ci-ui">Recuentos por hora (búsquedas por modo, solicitudes de API HTTP por área, llamadas a herramientas MCP,
    ejecuciones de indexación, fragmentos para los que se han generado embeddings y sus tokens, respuestas del chat y tokens generados), los identificadores de catálogo de los modelos en uso y las categorías de
    esta instalación: versión, sistema operativo, núcleos de procesador, memoria, fabricante y categoría de GPU, tipo de base de datos, número de proyectos y
-   totales aproximados de archivos indexados.</span> Debajo: <span class="ci-ui">Con el uso de funciones: con qué frecuencia se ha utilizado cada página (como patrón de su
-   dirección, sin identificadores), función (búsqueda por modo, chat de IA con un modelo local o remoto, exploradores, análisis de impacto, informes, exportación a PDF,
-   ejecuciones de indexación por desencadenante), herramienta MCP, área de la API HTTP y comando de CLI, los tipos de errores mostrados, el tema y el idioma de la interfaz de las
-   sesiones y la configuración como tipos e intervalos (SSO activado o desactivado, tipos de canales de notificación, números de proyectos, usuarios y
-   plugins).</span>
-2. <span class="ci-ui">Qué no se envía nunca</span>: <span class="ci-ui">Ni datos personales, ni contenidos de archivos, ni nombres de proyectos o archivos, ni
-   rutas, ni consultas de búsqueda o prompts, ni nombres de usuario. Las direcciones IP no se almacenan: el receptor solo deduce el país y el continente
-   a partir de la conexión.</span> <span class="ci-ui">Sin seguimiento de clics: ni posiciones de clics, ni grabaciones de sesiones, ni horas de acciones
-   individuales, ni direcciones con identificadores.</span>
-3. <span class="ci-ui">Las horas almacenadas se encadenan mediante hashes y cada informe se firma, por lo que se detectan los cambios en las estadísticas almacenadas. Un
-   cliente cuyo código fuente es público no puede hacerse totalmente inmune a la manipulación; las comprobaciones del receptor son la protección real.</span>
+   totales aproximados de archivos indexados.</span> Debajo: <span class="ci-ui">Con el uso de funciones: cuántas veces se usó cada página (como patrón de dirección, sin
+   identificadores), función (búsqueda por modo, chat de IA con un modelo local o remoto, exploradores, análisis de impacto, informes, exportación a PDF, indexaciones por desencadenante), herramienta MCP, área de la API HTTP y comando de la CLI, los tipos de errores mostrados, el tema y el idioma de las sesiones, y ajustes como tipos y rangos (SSO activado o no, tipos de canales de notificación, número de proyectos, usuarios y plugins).</span>
+2. <span class="ci-ui">Qué no se envía nunca</span>: <span class="ci-ui">Sin datos personales, sin contenido de archivos, sin nombres de proyectos ni de archivos,
+   sin rutas, sin consultas de búsqueda ni prompts, sin nombres de usuario. Las direcciones IP no se almacenan: el receptor solo deduce el país y el continente de la conexión.</span> <span class="ci-ui">Sin seguimiento de clics: sin posiciones de clic, sin grabaciones de sesiones, sin horas de acciones
+   individuales, sin direcciones con identificadores.</span>
+3. <span class="ci-ui">Las horas almacenadas están encadenadas por hash y cada informe está firmado, así que se detectan los cambios en las estadísticas almacenadas. Un
+   cliente cuyo código fuente es público no puede hacerse totalmente a prueba de manipulaciones; la protección real son las comprobaciones del receptor.</span>
 4. Los interruptores (consulte [más abajo](#the-switches)).
 
 ### Qué no se envía nunca {#what-is-never-sent}
@@ -283,14 +279,14 @@ Un informe de esquema 2 (abreviado: un intervalo de una hora):
   ]}
 />
 
-1. <span class="ci-ui">Recopilar y enviar estadísticas de uso anónimas</span>: <span class="ci-ui">Al desactivarlo, la recopilación y el envío se detienen de inmediato.
-   Las estadísticas ya almacenadas se conservan hasta que las elimine.</span> La confirmación se muestra con <span class="ci-ui">Las estadísticas de uso están activadas.</span> o
+1. <span class="ci-ui">Recopilar y enviar estadísticas de uso anónimas</span>: <span class="ci-ui">Desactivado detiene de inmediato la recopilación y el envío. Las
+   estadísticas ya almacenadas permanecen hasta que las elimine.</span> La confirmación se muestra con <span class="ci-ui">Las estadísticas de uso están activadas.</span> o
    <span class="ci-ui">Las estadísticas de uso están desactivadas.</span> Mientras está desactivado: <span class="ci-ui">Las estadísticas de uso están desactivadas: no se
    recopila ni se envía nada.</span> Al desactivarlo también se eliminan los recuentos de uso de funciones.
-2. <span class="ci-ui">Incluir el uso de funciones</span>: <span class="ci-ui">Cuenta con qué frecuencia se usan las páginas, las funciones, las herramientas MCP, las áreas de la API y los
-   comandos de la CLI. Al desactivarlo, se conservan las estadísticas básicas y se eliminan de inmediato los recuentos de funciones.</span> Solo se puede cambiar mientras las
+2. <span class="ci-ui">Incluir el uso de funciones</span>: <span class="ci-ui">Cuenta cuántas veces se usan las páginas, funciones, herramientas MCP, áreas de la API y comandos de la CLI.
+   Desactivado, las estadísticas básicas continúan y los recuentos de funciones se eliminan al instante.</span> Solo se puede cambiar mientras las
    estadísticas están activadas, y la confirmación se muestra con <span class="ci-ui">El uso de funciones está incluido.</span> o <span class="ci-ui">El uso de funciones ya no
-   está incluido; se eliminaron sus recuentos.</span> Mientras está desactivado, los informes usan el esquema 1 y no se cuenta nada.
+   está incluido; sus recuentos se han eliminado.</span> Mientras está desactivado, los informes usan el esquema 1 y no se cuenta nada.
 3. <span class="ci-ui">Uso de funciones contado desde</span> en el estado: el inicio del periodo de recuento actual, o
    <span class="ci-ui">No incluido</span>.
 
@@ -306,7 +302,7 @@ anota en el [registro de auditoría](./security-and-audit) ([más abajo](#audit)
 
 Un receptor que solo acepta el esquema 1 rechaza los informes con el esquema 2. ContextIndex vuelve a enviar el mismo informe (mismo id, mismas horas) con el
 esquema 1, descarta los recuentos de funciones de ese periodo y envía informes con el esquema 1 durante 7 días antes de volver a probar el esquema 2. La página lo indica:
-<span class="ci-ui">El receptor aún no acepta el uso de funciones: los informes se envían sin él hasta …</span>
+<span class="ci-ui">El receptor aún no acepta el uso de funciones: los informes se envían sin él hasta el …</span>
 
 :::
 
@@ -336,13 +332,13 @@ esquema 1, descarta los recuentos de funciones de ese periodo y envía informes 
 
 2. <span class="ci-ui">Horas pendientes de envío</span>: grupos de datos por hora almacenados que aún no se han enviado. Al lado: <span class="ci-ui">Id de
    instalación</span> (o <span class="ci-ui">Lo asigna el receptor en el primer envío</span>), <span class="ci-ui">Recopilando desde</span>,
-   <span class="ci-ui">Uso de funciones contado desde</span> y <span class="ci-ui">Horas enviadas (conservadas durante … días)</span>.
+   <span class="ci-ui">Uso de funciones contado desde</span> y <span class="ci-ui">Horas enviadas (se conservan … días)</span>.
 3. <span class="ci-ui">Comprobación de integridad</span>: <span class="ci-ui">Intacta</span>, o <span class="ci-ui">Rota en la hora n.º …: las estadísticas
    almacenadas se modificaron y no se envían. Elimine las estadísticas locales para empezar de nuevo.</span> Otros datos: <span class="ci-ui">Último
    envío</span> (o <span class="ci-ui">Todavía no</span>), <span class="ci-ui">Resultado</span> y <span class="ci-ui">Próximo envío</span>.
 4. <span class="ci-ui">Enviar ahora</span> envía de una vez todas las horas pendientes (se registra en la auditoría como `usage-statistics.sent`); *Resultado* muestra entonces el
-   resultado del envío (los lectores de pantalla anuncian <span class="ci-ui">Envío finalizado.</span>). <span class="ci-ui">Eliminar estadísticas locales</span> pregunta <span class="ci-ui">¿Desea eliminar todas las estadísticas de uso
-   almacenadas en este servidor? Los informes ya enviados se conservan en el receptor.</span> y confirma con
+   resultado del envío (los lectores de pantalla anuncian <span class="ci-ui">Envío finalizado.</span>). <span class="ci-ui">Eliminar estadísticas locales</span> pregunta <span class="ci-ui">¿Eliminar todas las estadísticas de uso
+   almacenadas en este servidor? Los informes ya enviados permanecen en el receptor.</span> y confirma con
    <span class="ci-ui">Se eliminaron las estadísticas de uso locales.</span> (se registra en la auditoría como `usage-statistics.deleted`); se inicia una nueva cadena y
    también se eliminan los recuentos de funciones.
 5. Por qué está deshabilitado <span class="ci-ui">Enviar ahora</span>: <span class="ci-ui">Active las estadísticas de uso para enviar.</span> o
@@ -358,7 +354,7 @@ Los resultados de un envío:
 | <span class="ci-ui">No enviado: falló el registro en el receptor; se volverá a intentar más tarde</span> | El primer contacto falló. |
 | <span class="ci-ui">No enviado: el receptor no aceptó la firma; ContextIndex se registra de nuevo</span> | El receptor ya no reconoce la instalación. |
 | <span class="ci-ui">El receptor rechazó un informe (…)</span> | Rechazado de forma definitiva (esquema, cadena, plausibilidad); no se vuelve a enviar. |
-| <span class="ci-ui">No enviado (…); las horas se conservan y se envían más tarde</span> | Error de red, tiempo de espera agotado, límite de solicitudes o error del servidor. |
+| <span class="ci-ui">No enviado (…); las horas siguen almacenadas y se enviarán más tarde</span> | Error de red, tiempo de espera agotado, límite de solicitudes o error del servidor. |
 
 ## La vista previa {#the-preview}
 
@@ -371,7 +367,7 @@ se envía.
 
 - **Recuento**: cada hora finalizada (cinco minutos después de su fin) se convierte en un grupo de contadores almacenado, incluidas las horas sin uso (el
   receptor puede ver así que la instalación estuvo en funcionamiento). No se almacena ningún evento, consulta ni solicitud individual.
-- **Envío**: una vez al día (24 horas más un retraso aleatorio de hasta una hora; la primera vez, entre 5–30 minutos después del inicio), se envían todas las horas
+- **Envío**: una vez al día (24 horas más un retraso aleatorio de hasta una hora; la primera vez, entre 5 y 30 minutos después del inicio), se envían todas las horas
   pendientes, hasta 168 horas por informe y 10 informes por envío. Tras un fallo, se esperan 15 minutos antes del siguiente intento; ese tiempo se duplica hasta un máximo de 12 horas.
   No se envía nada mientras el servidor está sin conexión; todo queda pendiente localmente hasta el siguiente informe enviado correctamente.
 - **La conexión**: solo HTTPS, únicamente a direcciones públicas, sin redirecciones ni cookies, con el agente de usuario

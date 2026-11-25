@@ -1,5 +1,5 @@
 ---
-title: Güvenliği güçlendirme
+title: Güvenliği sıkılaştırma
 description: ContextIndex'i ekip sunucusu olarak çalıştırmak için kontrol listesi - TLS ve proxy'ler, oturum açma, kaynaklar, en az ayrıcalıklı veritabanı rolleri, gizli bilgiler ve anahtar halkası, dış bağlantılar, eklentiler, izleme ve denetim.
 ---
 
@@ -11,7 +11,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 
 | Alan | Yerleşik koruma |
 |---|---|
-| Ağ | Yerel mod `127.0.0.1:5184` adresine bağlanır ve yalnızca `localhost`, `127.0.0.1` ve `[::1]` değerlerini `Host` adı olarak kabul eder (DNS yeniden bağlama saldırılarına karşı koruma). Merkezi mod ayrıca HSTS, güvenli çerezler ve yalnızca güvenilir proxy'lerden gelen yönlendirme üst bilgilerini kullanır. |
+| Ağ | Yerel mod `127.0.0.1:5184` adresine bağlanır ve yalnızca `localhost`, `127.0.0.1` ve `[::1]` değerlerini `Host` adı olarak kabul eder (DNS yeniden bağlama saldırılarına karşı koruma). Merkezi mod ayrıca HSTS, güvenli çerezler ve yalnızca güvenilir proxy'lerden gelen iletilen üst bilgileri kullanır. |
 | Yanıtlar | Her sayfada güvenlik üst bilgileri: Content-Security-Policy, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`; API ve MCP için `Cache-Control: no-store`; yığın izleri içermeyen hatalar. |
 | Hesaplar | En az 12 karakterden oluşan parolalar PBKDF2 ile özetlenir; 5 başarısız oturum açma girişiminden sonra hesap 15 dakika kilitlenir (Yerel modda yerel makineden doğrudan oturum açma girişimlerine hız sınırı uygulanır ancak bu girişimler hesabı hiçbir zaman kilitlemez). Oturumların süresi 8 saattir, kullanımla uzar ve her dakika kullanıcı veritabanına göre denetlenir (`ContextIndex:Security:SessionRevalidationInterval`); dolayısıyla bir kullanıcının devre dışı bırakılması veya rolünün düşürülmesi, bu süre içinde oturumlarını sonlandırır. İsteğe bağlı ikinci faktörler (kimlik doğrulayıcı uygulaması, geçiş anahtarı, e-posta veya SMS ile kod), parolasız geçiş anahtarları ve oturum açma bağlantıları; ikinci faktörü zorunlu kılabilen bir ilkeyle birlikte sunulur ([Oturum açma yöntemleri](./sign-in-methods)). |
 | İlk çalıştırma | Her ilk çalıştırma kurulumu, yalnızca sunucunun konsoluna ve günlüğüne yazdırılan, 30 dakika geçerli olan, özet olarak saklanan ve ilk yönetici oluşturulduğunda silinen tek kullanımlık bir kurulum token'ı gerektirir. Bunu devre dışı bırakan bir ayar yoktur ([Parola kurtarma](./password-recovery#the-setup-token)). |
@@ -31,7 +31,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
   (`Kestrel:Certificates:Default:Path`).
 - Bir proxy arkasında çalıştırırken proxy'yi `ContextIndex__TrustedProxies__0` veya `ContextIndex__TrustedNetworks__0` (CIDR) ayarında belirtin.
   `ContextIndex__AllowInsecureHttp=true` ayarını **yalnızca** proxy, özel bir ağda ContextIndex ile şifrelenmemiş HTTP üzerinden iletişim kuruyorsa kullanın.
-- `ContextIndex__PublicBaseUrl` ayarını dışarıdan erişilen adrese ayarlayın. Bu, OAuth sağlayıcı adresini ve MCP kaynağını sabitler; bu ayar yoksa bu değerler
+- `ContextIndex__PublicBaseUrl` ayarını dışarıdan erişilen adrese ayarlayın. Bu, OAuth issuer değerini ve MCP kaynağını sabitler; bu ayar yoksa bu değerler
   isteğin `Host` üst bilgisinden alınır.
 - Diğer ana bilgisayar adlarına yönelik isteklerin reddedilmesi için `AllowedHosts` ayarına sunucunun adlarını (örneğin `contextindex.example.org`) girin.
 - Gerekmedikçe sunucuyu internete açmayın; VPN veya dahili ağ, varsayılan kullanım için daha güvenlidir.
@@ -40,14 +40,14 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 
 - Şirketin kimlik sağlayıcısını kullanın ([Tek oturum açma](./single-sign-on)) ve grupları rollerle eşleştirin (`AdministratorGroups`,
   `MaintainerGroups`). `AutoProvisionUsers` ayarını yalnızca dizinin her üyesinin Okuyucu olarak oturum açmasına izin veriliyorsa açık tutun.
-- Yönetici sayısını az tutun, proje sorumlularına yalnızca kendi projelerinde *Yönetme* izni verin ve *Okuma* iznini tüm projeler için vermek yerine proje veya grup
+- Yönetici sayısını az tutun, Bakımcılara yalnızca kendi projelerinde *Yönetme* izni verin ve *Okuma* iznini tüm projeler için vermek yerine proje veya grup
   bazında verin ([Kullanıcılar ve Erişim](./users-and-access)).
 - Yerel hesaplar için [Oturum açma yöntemleri](./sign-in-methods) altında en azından yöneticiler için ikinci faktörü zorunlu kılın; geçiş anahtarlarını ve
   kimlik doğrulayıcı uygulamalarını tercih edin, daha iyi bir seçenek mümkün olmadıkça SMS'i kapalı tutun. Geçiş anahtarlarının çalışması için bir ana bilgisayar
   adıyla HTTPS üzerinden hizmet verin ve kullanıcılar geçiş anahtarlarını kaydetmeden önce güvenen taraf kimliğini (`PublicBaseUrl` veya `ContextIndex:Passkeys`) ayarlayın.
 - Kullanıcıların unuttukları parolaları kendilerinin sıfırlayabilmesi için e-postayı kurup test edin ([Bildirimler](./notifications#e-mail-smtp)) ve kurtarma
   kodlarını kaydetmiş en az iki yönetici bulundurun ([Parola kurtarma](./password-recovery)).
-- İlk çalıştırma kurulumunu yüklemeden hemen sonra tamamlayın: o zamana kadar sunucu günlüğündeki kurulum token'ı, kurulumun anahtarıdır.
+- İlk çalıştırma kurulumunu, ContextIndex'i yükledikten hemen sonra tamamlayın: o zamana kadar sunucu günlüğündeki kurulum token'ı, kurulumun anahtarıdır.
 - Kaldırılan grup üyeliklerinin etkili olması için `ContextIndex:Oidc:MaxSessionLifetime` süresini yeterince kısa tutun (varsayılan bir gün).
 - `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` ayarını kapalı tutun ve MCP istemcilerini açıkça kaydedin
   ([OAuth istemcileri](./oauth-clients)).
@@ -57,7 +57,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 
 - `ContextIndex:AllowedSourceRoots` ayarını yapılandırın: Merkezi modda kökler ayarlanana kadar hiçbir kaynak klasör kabul edilmez. Kullanıcıların
   ana dizinleri yerine klonlar için ayrılmış klasörler kullanın.
-- Uzak aynalar için `ContextIndex:Git:AllowedRemoteHosts` ayarıyla ana bilgisayarları kısıtlayın ve
+- Uzak yansılar için `ContextIndex:Git:AllowedRemoteHosts` ayarıyla ana bilgisayarları kısıtlayın ve
   `ContextIndex:Git:SshCommand` (`ssh -i /keys/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes`) üzerinden bir dağıtım anahtarı kullanın; hiçbir zaman kişisel anahtar kullanmayın.
 - `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES` ayarını kullanmak yerine ContextIndex'i depoların sahibi olan hesapla çalıştırın.
 - Çalışma ağacı ilkesini *Otomatik* olarak tutun: Merkezi modda bir deponun çalışma ağaçlarını karıştıran projeleri engeller
@@ -66,7 +66,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 ### Veritabanları {#databases}
 
 - Ekip sunucusu için PostgreSQL kullanın ve ContextIndex'e süper kullanıcı yerine kendine ait bir rol verin.
-- Proje veritabanları için `CREATEDB` yetkisine sahip bir sağlama rolü (süper kullanıcı olmayan) ve bu yetkiye sahip olmayan ayrı bir **çalışma zamanı rolü** kullanın
+- Proje veritabanları için `CREATEDB` yetkisine sahip bir hazırlık rolü (süper kullanıcı olmayan) ve bu yetkiye sahip olmayan ayrı bir **çalışma zamanı rolü** kullanın
   ([Veritabanı bağlantıları](./database-connections)). ContextIndex, proje veritabanlarını yalnızca çalışma zamanı rolüyle okur ve yazar.
 - Veritabanı sunucusuna bağlantıyı şifreleyin: <span class="ci-ui">SSL/TLS modu</span> için *Zorunlu*,
   <span class="ci-ui">Sertifika doğrulama</span> için *Sertifika yetkilisi ve ana bilgisayar adı* seçeneğini kullanın ve sunucunun kök sertifikası
@@ -77,7 +77,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 
 ### Gizli bilgiler ve anahtar halkası {#secrets-and-the-key-ring}
 
-- [Veri dizinine](./data-directory) erişimi hizmet hesabıyla sınırlandırın: bu dizin veritabanını, aynaları ve anahtar halkasını içerir.
+- [Veri dizinine](./data-directory) erişimi hizmet hesabıyla sınırlandırın: bu dizin veritabanını, yansıları ve anahtar halkasını içerir.
 - Linux ve macOS'ta anahtar halkasının diskte şifreli tutulması için `ContextIndex:DataProtection:CertificatePath` (PFX) ayarını yapılandırın. Windows'ta
   DPAPI, anahtar halkasını hizmet hesabı için korur; taşıma sırasında bu hesabı koruyun.
 - İsteğe bağlı olarak OAuth sunucusuna kendine ait sertifikalar verin (`ContextIndex:OAuth:SigningCertificatePath`,
@@ -88,7 +88,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 
 - Ağdan yalıtılmış veya düzenlemelere tabi ortamlar: `ContextIndex:Updates:Allowed=false`, `ContextIndex:Chat:WebSearchAllowed=false`, kullanım
   istatistikleri kapalı ([Anonim kullanım istatistikleri](./usage-statistics) veya `ContextIndex:UsageStatistics:Endpoint` ayarı boş bir
-  değere ayarlanmış) ve `ContextIndex:Models:DownloadBaseUrl` ile `ContextIndex:Chat:DownloadBaseUrl` dahili bir aynayı işaret ediyor olmalıdır.
+  değere ayarlanmış) ve `ContextIndex:Models:DownloadBaseUrl` ile `ContextIndex:Chat:DownloadBaseUrl` dahili bir yansıyı işaret ediyor olmalıdır.
 - Model indirmelerini güvendiğiniz ana bilgisayarlarla sınırlandırın (`ContextIndex:Chat:AllowedDownloadHosts`).
 - Webhook'lar için HTTPS uç noktaları, SMTP için TLS kullanın ([Bildirimler](./notifications)).
 
@@ -110,6 +110,6 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 ## İlgili sayfalar {#related-pages}
 
 - [Yerel ve Merkezi mod](./deployment-modes).
-- [Yapılandırma başvuru kılavuzu](./configuration-reference).
+- [Yapılandırma başvurusu](./configuration-reference).
 - [Veri dizini](./data-directory).
 - [Güvenlik ve Denetim](./security-and-audit).

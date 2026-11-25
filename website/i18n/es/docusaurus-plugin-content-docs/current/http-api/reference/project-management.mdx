@@ -6,7 +6,7 @@ toc_max_heading_level: 2
 
 Cree, modifique y elimine proyectos, ponga en cola ejecuciones de indexación y consulte el estado de Git de las carpetas de un proyecto. Solo sesión del navegador: para crear
 y eliminar un proyecto se necesita el rol de administrador; para los demás endpoints, el permiso Administrar sobre el proyecto. Las mismas funciones están disponibles en la interfaz
-web: [Proyectos](../../user-guide/projects). Un script completo que pone en cola una ejecución: [Desencadenar la indexación](../../http-api#example-indexing).
+web: [Proyectos](../../user-guide/projects). Un script completo que pone en cola una ejecución: [Iniciar la indexación](../../http-api#example-indexing).
 
 Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](../reference).
 
@@ -36,12 +36,12 @@ Configuraciones de proyecto visibles para el autor de la llamada (rutas de carpe
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `application/json`: array de [`Project`](#schema-project) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `application/json`: matriz de [`Project`](#schema-project) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -54,7 +54,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Crear un proyecto y su base de datos de conocimiento.
 
-storage=sqlite|postgresql|shared selecciona la base de datos (predeterminada: la predeterminada de la instalación). Cuando PostgreSQL no puede aprovisionar la base de datos, no se crea nada y 409 storage-unavailable enumera los motivos; repita la solicitud con storage=sqlite&fallbackConfirmed=true (y fallbackReason) para usar SQLite en su lugar. El uso de esta alternativa se audita y se registra en el proyecto. Modelo de embeddings: embeddingProfileId en el cuerpo selecciona un perfil (null: el predeterminado del sistema); embeddingModel=&lt;catalog model id> selecciona en su lugar un modelo instalado del catálogo (su perfil predefinido se crea cuando todavía ningún perfil usa el modelo).
+storage=sqlite|postgresql|shared selecciona la base de datos (predeterminada: la predeterminada de la instalación). Si PostgreSQL no puede aprovisionar la base de datos, no se crea nada y 409 storage-unavailable enumera los motivos; repita con storage=sqlite&fallbackConfirmed=true (y fallbackReason) para usar SQLite en su lugar. La alternativa se audita y se registra en el proyecto. Modelo de embeddings: embeddingProfileId en el cuerpo selecciona un perfil (null: el predeterminado del sistema); embeddingModel=&lt;catalog model id> selecciona en su lugar un modelo del catálogo instalado (su perfil predefinido se crea cuando todavía ningún perfil usa el modelo).
 
 | | |
 |---|---|
@@ -65,13 +65,13 @@ storage=sqlite|postgresql|shared selecciona la base de datos (predeterminada: la
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `storage` | consulta | string, one of `sqlite`, `postgresql`, `shared` | no |  | Base de datos del nuevo proyecto (predeterminada: la predeterminada de la instalación en Administración > Conexiones de base de datos).<br/>Valores permitidos:<br/>- `sqlite`: Un archivo SQLite propio (no necesita servidor).<br/>- `postgresql`: Una base de datos PostgreSQL propia en el servidor configurado (pgvector).<br/>- `shared`: Las tablas compartidas de la base de datos de gestión (modo de compatibilidad; debe estar permitido). |
-| `fallbackConfirmed` | consulta | boolean | no | `false` | Aceptar SQLite tras una respuesta 409 storage-unavailable para PostgreSQL (auditado). |
-| `fallbackReason` | consulta | string | no |  | Por qué se usa SQLite en lugar de PostgreSQL (se registra con la alternativa). |
-| `embeddingModel` | consulta | string | no |  | Modelo de embeddings integrado (id del catálogo) que se usa; su perfil predefinido se crea cuando todavía ningún perfil lo usa. |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `storage` | consulta | cadena, uno de los valores `sqlite`, `postgresql`, `shared` | no |  | Base de datos del nuevo proyecto (predeterminada: la predeterminada de la instalación en Administración > Conexiones de base de datos).<br/>Valores permitidos:<br/>- `sqlite`: Un archivo SQLite propio (no necesita servidor).<br/>- `postgresql`: Una base de datos PostgreSQL propia en el servidor configurado (pgvector).<br/>- `shared`: Las tablas compartidas de la base de datos de gestión (modo de compatibilidad; debe estar permitido). |
+| `fallbackConfirmed` | consulta | booleano | no | `false` | Aceptar SQLite tras una respuesta 409 storage-unavailable para PostgreSQL (auditado). |
+| `fallbackReason` | consulta | cadena | no |  | Por qué se usa SQLite en lugar de PostgreSQL (se registra con la alternativa). |
+| `embeddingModel` | consulta | cadena | no |  | Modelo de embeddings integrado (id del catálogo) que se usa; su perfil predefinido se crea cuando todavía ningún perfil lo usa. |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -115,13 +115,13 @@ Ejemplo (Carpeta de documentación, indexada cada hora):
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `201` | Created | `application/json`: [`Project`](#schema-project) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `201` | Creado | `application/json`: [`Project`](#schema-project) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -146,20 +146,20 @@ Una configuración de proyecto (rutas de carpetas solo si el autor de la llamada
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | string | sí |  | Id del proyecto (slug en minúsculas). |
+| `id` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`Project`](#schema-project) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -172,7 +172,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Actualizar un proyecto (configuración, carpetas, vínculos).
 
-embeddingProfileId selecciona el perfil de embeddings del proyecto (null: el predeterminado del sistema). embeddingModel=&lt;catalog model id> asigna en su lugar un modelo instalado del catálogo; para crear su perfil predefinido (cuando ningún perfil usa el modelo) se necesita un administrador.
+embeddingProfileId selecciona el perfil de embeddings del proyecto (null: el predeterminado del sistema). embeddingModel=&lt;catalog model id> asigna en su lugar un modelo del catálogo instalado; crear su perfil predefinido (cuando ningún perfil usa el modelo) requiere un administrador.
 
 | | |
 |---|---|
@@ -183,11 +183,11 @@ embeddingProfileId selecciona el perfil de embeddings del proyecto (null: el pre
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | string | sí |  | Id del proyecto (slug en minúsculas). |
-| `embeddingModel` | consulta | string | no |  | Modelo de embeddings integrado (id del catálogo) que se usa; su perfil predefinido se crea cuando todavía ningún perfil lo usa. |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `id` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas). |
+| `embeddingModel` | consulta | cadena | no |  | Modelo de embeddings integrado (id del catálogo) que se usa; su perfil predefinido se crea cuando todavía ningún perfil lo usa. |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -232,11 +232,11 @@ Ejemplo (Carpeta de documentación, indexada cada hora):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`Project`](#schema-project) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -262,21 +262,21 @@ Eliminar un proyecto y sus datos de índice (los archivos de origen nunca se mod
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | string | sí |  | Id del proyecto (slug en minúsculas). |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `id` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `204` | No Content | Sin cuerpo |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `204` | Sin contenido | Sin cuerpo |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -302,10 +302,10 @@ El encabezado Location apunta a GET /api/v1/monitoring/indexing/runs/\{runId\}: 
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | string | sí |  | Id del proyecto (slug en minúsculas). |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `id` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (opcional)
 
@@ -325,12 +325,12 @@ Ejemplo (Indexar solo los archivos modificados):
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `202` | Accepted | `application/json`: [`IndexRunSummary`](#schema-indexrunsummary) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `202` | Aceptado | `application/json`: [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -355,20 +355,20 @@ Rama de Git, commit, worktrees y cambios sin confirmar de las carpetas del proye
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | string | sí |  | Id del proyecto (slug en minúsculas). |
+| `id` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `application/json`: array de [`GitFolderInfo`](#schema-gitfolderinfo) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `application/json`: matriz de [`GitFolderInfo`](#schema-gitfolderinfo) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -385,121 +385,121 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `folder` | string | sí |  |
+| `folder` | cadena | sí |  |
 | `revision` | [`SourceRevision`](#schema-sourcerevision) | sí |  |
-| `uncommittedFiles` | integer (int32) | sí |  |
-| `worktrees` | array of [`GitWorktreeInfo`](#schema-gitworktreeinfo) | sí |  |
-| `localBranches` | array of string | sí |  |
-| `remotes` | array of string | sí |  |
-| `error` | string, nullable | sí |  |
+| `uncommittedFiles` | entero (int32) | sí |  |
+| `worktrees` | matriz de [`GitWorktreeInfo`](#schema-gitworktreeinfo) | sí |  |
+| `localBranches` | matriz de cadenas | sí |  |
+| `remotes` | matriz de cadenas | sí |  |
+| `error` | cadena, admite null | sí |  |
 
 ### `GitMode` {#schema-gitmode}
 
 Cómo se lee una carpeta.
 
-Tipo: uno de `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
+Tipo: uno de los valores `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 
 ### `GitWorktreeInfo` {#schema-gitworktreeinfo}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `path` | string | sí |  |
-| `branch` | string, nullable | sí |  |
-| `commit` | string, nullable | sí |  |
-| `isMain` | boolean | sí |  |
+| `path` | cadena | sí |  |
+| `branch` | cadena, admite null | sí |  |
+| `commit` | cadena, admite null | sí |  |
+| `isMain` | booleano | sí |  |
 
 ### `IndexRequest` {#schema-indexrequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `fullRebuild` | boolean | no | Predeterminado: `false`. |
+| `fullRebuild` | booleano | no | Predeterminado: `false`. |
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string (uuid) | sí |  |
-| `projectId` | string | sí |  |
-| `status` | string | sí |  |
-| `trigger` | string | sí |  |
-| `fullRebuild` | boolean | no |  |
-| `queuedAt` | string (date-time) | no |  |
-| `startedAt` | string (date-time), nullable | no |  |
-| `finishedAt` | string (date-time), nullable | no |  |
-| `durationSeconds` | number (double), nullable | no |  |
-| `filesDiscovered` | integer (int32) | no |  |
-| `filesAdded` | integer (int32) | no |  |
-| `filesChanged` | integer (int32) | no |  |
-| `filesUnchanged` | integer (int32) | no |  |
-| `filesDeleted` | integer (int32) | no |  |
-| `filesRenamed` | integer (int32) | no |  |
-| `filesFailed` | integer (int32) | no |  |
-| `filesSkipped` | integer (int32) | no |  |
-| `chunksEmbedded` | integer (int32) | no |  |
-| `embeddingsPending` | integer (int32) | no |  |
-| `entitiesExtracted` | integer (int32) | no |  |
-| `relationsExtracted` | integer (int32) | no |  |
-| `summary` | string, nullable | no |  |
-| `error` | string, nullable | no |  |
-| `requestedBy` | string, nullable | no |  |
-| `timings` | [`IndexRunTimings`](#schema-indexruntimings), nullable | no |  |
+| `id` | cadena (uuid) | sí |  |
+| `projectId` | cadena | sí |  |
+| `status` | cadena | sí |  |
+| `trigger` | cadena | sí |  |
+| `fullRebuild` | booleano | no |  |
+| `queuedAt` | cadena (date-time) | no |  |
+| `startedAt` | cadena (date-time), admite null | no |  |
+| `finishedAt` | cadena (date-time), admite null | no |  |
+| `durationSeconds` | número (double), admite null | no |  |
+| `filesDiscovered` | entero (int32) | no |  |
+| `filesAdded` | entero (int32) | no |  |
+| `filesChanged` | entero (int32) | no |  |
+| `filesUnchanged` | entero (int32) | no |  |
+| `filesDeleted` | entero (int32) | no |  |
+| `filesRenamed` | entero (int32) | no |  |
+| `filesFailed` | entero (int32) | no |  |
+| `filesSkipped` | entero (int32) | no |  |
+| `chunksEmbedded` | entero (int32) | no |  |
+| `embeddingsPending` | entero (int32) | no |  |
+| `entitiesExtracted` | entero (int32) | no |  |
+| `relationsExtracted` | entero (int32) | no |  |
+| `summary` | cadena, admite null | no |  |
+| `error` | cadena, admite null | no |  |
+| `requestedBy` | cadena, admite null | no |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), admite null | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `queueWaitMs` | number (double), nullable | no |  |
-| `scanMs` | integer (int64) | no |  |
-| `readMs` | integer (int64) | no |  |
-| `parseMs` | integer (int64) | no |  |
-| `storeMs` | integer (int64) | no |  |
-| `corpusMs` | integer (int64) | no |  |
-| `linkMs` | integer (int64) | no |  |
-| `embedMs` | integer (int64) | no |  |
-| `bytesRead` | integer (int64) | no |  |
-| `cpuTimeMs` | integer (int64) | no |  |
-| `cpuPercent` | number (double), nullable | no |  |
-| `peakWorkingSetBytes` | integer (int64) | no |  |
-| `filesPerSecond` | number (double), nullable | no |  |
-| `embeddingsPerSecond` | number (double), nullable | no |  |
+| `queueWaitMs` | número (double), admite null | no |  |
+| `scanMs` | entero (int64) | no |  |
+| `readMs` | entero (int64) | no |  |
+| `parseMs` | entero (int64) | no |  |
+| `storeMs` | entero (int64) | no |  |
+| `corpusMs` | entero (int64) | no |  |
+| `linkMs` | entero (int64) | no |  |
+| `embedMs` | entero (int64) | no |  |
+| `bytesRead` | entero (int64) | no |  |
+| `cpuTimeMs` | entero (int64) | no |  |
+| `cpuPercent` | número (double), admite null | no |  |
+| `peakWorkingSetBytes` | entero (int64) | no |  |
+| `filesPerSecond` | número (double), admite null | no |  |
+| `embeddingsPerSecond` | número (double), admite null | no |  |
 
 ### `IndexingMode` {#schema-indexingmode}
 
-Tipo: uno de `Inherit`, `Manual`, `Interval`, `Watch`.
+Tipo: uno de los valores `Inherit`, `Manual`, `Interval`, `Watch`.
 
 ### `KnowledgeScope` {#schema-knowledgescope}
 
 Distingue el conocimiento aprobado/central de las copias de trabajo locales de los desarrolladores.
 
-Tipo: uno de `Local`, `Approved`.
+Tipo: uno de los valores `Local`, `Approved`.
 
 ### `Project` {#schema-project}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string | no |  |
-| `name` | string | no |  |
-| `description` | string, nullable | no |  |
-| `enabled` | boolean | no |  |
+| `id` | cadena | no |  |
+| `name` | cadena | no |  |
+| `description` | cadena, admite null | no |  |
+| `enabled` | booleano | no |  |
 | `indexingMode` | [`IndexingMode`](#schema-indexingmode) | no |  |
-| `intervalMinutes` | integer (int32), nullable | no |  |
-| `embeddingProfileId` | string, nullable | no |  |
-| `createdAt` | string (date-time) | no |  |
-| `updatedAt` | string (date-time) | no |  |
-| `folders` | array of [`SourceFolder`](#schema-sourcefolder) | no |  |
-| `links` | array of [`ProjectLink`](#schema-projectlink) | no |  |
+| `intervalMinutes` | entero (int32), admite null | no |  |
+| `embeddingProfileId` | cadena, admite null | no |  |
+| `createdAt` | cadena (date-time) | no |  |
+| `updatedAt` | cadena (date-time) | no |  |
+| `folders` | matriz de [`SourceFolder`](#schema-sourcefolder) | no |  |
+| `links` | matriz de [`ProjectLink`](#schema-projectlink) | no |  |
 
 ### `ProjectLink` {#schema-projectlink}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `projectId` | string | no |  |
-| `linkedProjectId` | string | no |  |
+| `projectId` | cadena | no |  |
+| `linkedProjectId` | cadena | no |  |
 | `kind` | [`ProjectLinkKind`](#schema-projectlinkkind) | no |  |
 
 ### `ProjectLinkKind` {#schema-projectlinkkind}
 
-Tipo: uno de `DependsOn`, `SharesDatabase`, `Related`.
+Tipo: uno de los valores `DependsOn`, `SharesDatabase`, `Related`.
 
 ### `SourceFolder` {#schema-sourcefolder}
 
@@ -507,27 +507,27 @@ Una carpeta (o referencia de Git) que se indexa en modo de solo lectura.
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string (uuid) | no |  |
-| `projectId` | string | no |  |
-| `name` | string | no | Slug corto y único (por proyecto) que se usa en las rutas de documentos, p. ej., «docs» o «backend». |
-| `path` | string | no |  |
+| `id` | cadena (uuid) | no |  |
+| `projectId` | cadena | no |  |
+| `name` | cadena | no | Slug corto y único (por proyecto) que se usa en las rutas de documentos, p. ej., "docs" o "backend". |
+| `path` | cadena | no |  |
 | `kind` | [`SourceKind`](#schema-sourcekind) | no |  |
-| `enabled` | boolean | no |  |
-| `includeExtensions` | array of string | no | Extensiones de archivo (con el punto inicial) que se incluyen. Vacío = valores predeterminados para SourceKind SourceFolder.Kind. |
-| `excludePatterns` | array of string | no | Patrones de exclusión glob adicionales (estilo gitignore), relativos a string SourceFolder.Path. |
+| `enabled` | booleano | no |  |
+| `includeExtensions` | matriz de cadenas | no | Extensiones de archivo (con el punto inicial) que se incluyen. Vacío = valores predeterminados para SourceKind SourceFolder.Kind. |
+| `excludePatterns` | matriz de cadenas | no | Patrones de exclusión glob adicionales (estilo gitignore), relativos a string SourceFolder.Path. |
 | `gitMode` | [`GitMode`](#schema-gitmode) | no |  |
-| `gitRef` | string, nullable | no | Rama, etiqueta o commit que se indexa en los modos GitMode.Ref / GitMode.RemoteMirror. |
-| `remoteUrl` | string, nullable | no | URL del repositorio remoto para GitMode.RemoteMirror. |
+| `gitRef` | cadena, admite null | no | Rama, etiqueta o commit que se indexa en los modos GitMode.Ref / GitMode.RemoteMirror. |
+| `remoteUrl` | cadena, admite null | no | URL del repositorio remoto para GitMode.RemoteMirror. |
 | `scope` | [`KnowledgeScope`](#schema-knowledgescope) | no |  |
-| `respectGitIgnore` | boolean | no |  |
-| `maxFileSizeKb` | integer (int32) | no |  |
-| `lastIndexedAt` | string (date-time), nullable | no |  |
-| `lastIndexedCommit` | string, nullable | no |  |
-| `lastIndexedBranch` | string, nullable | no |  |
+| `respectGitIgnore` | booleano | no |  |
+| `maxFileSizeKb` | entero (int32) | no |  |
+| `lastIndexedAt` | cadena (date-time), admite null | no |  |
+| `lastIndexedCommit` | cadena, admite null | no |  |
+| `lastIndexedBranch` | cadena, admite null | no |  |
 
 ### `SourceKind` {#schema-sourcekind}
 
-Tipo: uno de `Documentation`, `Code`, `Mixed`.
+Tipo: uno de los valores `Documentation`, `Code`, `Mixed`.
 
 ### `SourceRevision` {#schema-sourcerevision}
 
@@ -535,13 +535,13 @@ Información de control de versiones sobre un origen tal como se leyó.
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `isGitRepository` | boolean | sí |  |
-| `repositoryRoot` | string, nullable | sí |  |
-| `commonGitDirectory` | string, nullable | sí |  |
-| `isWorktree` | boolean | sí |  |
-| `branch` | string, nullable | sí |  |
-| `commit` | string, nullable | sí |  |
-| `ref` | string, nullable | sí |  |
-| `hasUncommittedChanges` | boolean | sí |  |
+| `isGitRepository` | booleano | sí |  |
+| `repositoryRoot` | cadena, admite null | sí |  |
+| `commonGitDirectory` | cadena, admite null | sí |  |
+| `isWorktree` | booleano | sí |  |
+| `branch` | cadena, admite null | sí |  |
+| `commit` | cadena, admite null | sí |  |
+| `ref` | cadena, admite null | sí |  |
+| `hasUncommittedChanges` | booleano | sí |  |
 
 {/* END GENERATED API REFERENCE */}

@@ -742,6 +742,8 @@
   <data name="DevApiDocsUrl" xml:space="preserve"><value>Documentação interativa</value></data>
   <data name="DevApiKeyHint" xml:space="preserve"><value>Os pedidos precisam de uma chave de API no cabeçalho X-Api-Key (ou Authorization: Bearer cix_…).</value></data>
   <data name="UserMenuDevelopers" xml:space="preserve"><value>Programadores: API e MCP</value></data>
+  <data name="UserMenuDocumentation" xml:space="preserve"><value>Documentação</value></data>
+  <data name="TopBarHelp" xml:space="preserve"><value>Ajuda: documentação desta página</value></data>
   <data name="HttpApiTitle" xml:space="preserve"><value>API HTTP</value></data>
   <data name="Id" xml:space="preserve"><value>Id</value></data>
   <data name="Impact" xml:space="preserve"><value>Impacto</value></data>
@@ -5612,7 +5614,7 @@
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>Hardware</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>Os modelos de embedding locais (ONNX) são executados nesta máquina, no CPU ou numa GPU. Escolha uma predefinição para todos os modelos e, quando necessário, um hardware próprio para um perfil. As opções que aqui não podem funcionar ficam desativadas com o motivo. As alterações aplicam-se sem reinício: um modelo carregado é carregado de novo no novo hardware na próxima utilização e uma indexação em curso continua aí.</value></data>
   <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Os embeddings em GPU usam DirectML no Windows e CoreML nos Mac com Apple Silicon. Neste sistema os modelos de embedding locais são executados no CPU (no Linux uma GPU precisaria de CUDA, que exige instalações adicionais e não está incluído).</value></data>
-  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Esta compilação calcula os embeddings apenas no CPU: o seu ONNX Runtime não inclui DirectML. Os pacotes de lançamento para Windows incluem DirectML; uma compilação a partir do código-fonte precisa de -p:ContextIndexDirectML=true (docs/CONFIGURATION.md, aceleração por GPU).</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Esta compilação calcula os embeddings apenas no CPU: foi compilada sem DirectML (-p:ContextIndexDirectML=false). As compilações em Windows incluem DirectML por predefinição; volte a compilar sem essa opção para utilizar as GPU indicadas abaixo.</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>A instalação só permite o CPU para os embeddings (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>Não foi encontrada nenhuma GPU que o DirectML possa usar, por isso os modelos de embedding locais são executados no CPU.</value></data>
   <data name="EmbHwGpus" xml:space="preserve"><value>GPU detetadas</value></data>
@@ -5789,4 +5791,24 @@
   <data name="Svc_DirectMlLicenseNotAccepted" xml:space="preserve"><value>Aceite a licença apresentada do pacote redistribuível do DirectML antes de o instalar.</value></data>
   <data name="Svc_DirectMlInstallFailed" xml:space="preserve"><value>Não foi possível instalar ou remover o pacote redistribuível do DirectML: {0}</value></data>
   <data name="EmbHwDirectMlNeededMissing" xml:space="preserve"><value>Este Windows não tem DirectML; os embeddings em GPU requerem {0} ou mais recente. Atualize para o Windows 11 atual ou instale o pacote redistribuível do DirectML da Microsoft.</value></data>
+  <data name="EmbHwGpuNotUsable" xml:space="preserve"><value>Embeddings: {0}</value></data>
+  <data name="EmbHwUnload" xml:space="preserve"><value>Descarregar da memória</value></data>
+  <data name="EmbHwUnloadNamed" xml:space="preserve"><value>Descarregar {0} da memória</value></data>
+  <data name="EmbHwUnloaded" xml:space="preserve"><value>{0} foi descarregado da memória; volta a ser carregado na próxima utilização.</value></data>
+  <data name="EmbHwUnloadNothing" xml:space="preserve"><value>{0} não estava carregado.</value></data>
+  <data name="EmbHwHowItWorks" xml:space="preserve"><value>Como funciona a escolha de hardware</value></data>
+  <data name="EmbHwReasonIntegratedFp16Short" xml:space="preserve"><value>não para fp16</value></data>
+  <data name="EmbHwIntegratedFp16Label" xml:space="preserve"><value>Porque é que as GPU integradas não são usadas para modelos fp16</value></data>
+  <data name="EmbHwWarningLabel" xml:space="preserve"><value>Sobre esta escolha</value></data>
+  <data name="EmbHwReasonLabel" xml:space="preserve"><value>Porquê aqui?</value></data>
+  <data name="EmbHwChipAbout" xml:space="preserve"><value>Sobre {0}</value></data>
+  <data name="EmbHwCompatDefaultShort" xml:space="preserve"><value>Com a predefinição: {0}</value></data>
+  <data name="EmbSpeedFastestHere" xml:space="preserve"><value>O mais rápido aqui: {0}</value></data>
+  <data name="EmbSpeedTypicalShort" xml:space="preserve"><value>{0} para um projeto típico</value></data>
+  <data name="EmbSpeedAbout" xml:space="preserve"><value>Sobre esta estimativa</value></data>
+  <data name="EmbSpeedShowAll" xml:space="preserve"><value>Mostrar todos os dispositivos</value></data>
+  <data name="LuNotLoaded" xml:space="preserve"><value>não carregado</value></data>
+  <data name="LuSummaryInUse" xml:space="preserve"><value>Em utilização: {0}</value></data>
+  <data name="LuSummaryIdle" xml:space="preserve"><value>Inativos: {0}</value></data>
+  <data name="LuOpenHardware" xml:space="preserve"><value>Detalhes no separador Hardware</value></data>
 </root>

@@ -6,7 +6,7 @@ description: "Choisissez comment installer ContextIndex : archive de version pa
 ContextIndex s'installe en extrayant une archive ou en démarrant un conteneur. Il n'y a ni programme d'installation, ni entrée dans le registre, ni
 modification à l'échelle du système : le programme est un dossier, et tout ce qu'il stocke se trouve dans son **répertoire de données**.
 
-## Choisissez votre installation {#choose-your-installation}
+## Choisir votre installation {#choose-your-installation}
 
 | Situation | Installation | Base de données | Mode |
 |---|---|---|---|
@@ -53,7 +53,7 @@ Chaque version comprend les fichiers suivants :
 | `SHA256SUMS.txt` | La somme de contrôle SHA-256 de chaque fichier de la version |
 | `SHA256SUMS.txt.sigstore.json` | La signature Sigstore sans clé de `SHA256SUMS.txt` |
 | `*.spdx.json` | Nomenclatures logicielles (SPDX 2.3) |
-| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI sous forme d'outil .NET : un package de redirection et un package par plateforme (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Facultatif, pour les machines équipées du SDK .NET 11 ; voir [Référence de la CLI](../cli/index.md#net-tool) |
+| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI sous forme d'outil .NET : un paquet de redirection et un paquet par plateforme (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Facultatif, pour les machines équipées du SDK .NET 11 ; voir [Référence de la CLI](../cli/index.md#net-tool) |
 | `ContextIndex.Plugins.Sdk.<version>.nupkg` | Le SDK de plugins (uniquement pour les développeurs de plugins) |
 
 Une archive contient un dossier :
@@ -72,7 +72,7 @@ contextindex-<version>-<platform>/
 Les archives sont **autonomes** (elles incluent le runtime .NET 11 ; rien d'autre n'est à installer) et **ne sont pas monofichiers** : les
 bibliothèques natives et les plugins sont chargés depuis le dossier, conservez donc tous ses éléments ensemble.
 
-### Vérifiez le téléchargement {#verify-the-download}
+### Vérifier le téléchargement {#verify-the-download}
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing

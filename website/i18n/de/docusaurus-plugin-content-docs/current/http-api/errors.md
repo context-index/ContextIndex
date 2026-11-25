@@ -1,6 +1,6 @@
 ---
 title: Fehler
-description: Das Problemdetailformat (RFC 9457) aller HTTP API-Fehler, die Problemcodes, Validierungsfehler, Anfrageratenbegrenzung, Grössenbeschränkungen sowie Ursache und Lösung für jeden Fehler.
+description: Das Problemdetailformat (RFC 9457) aller HTTP-API-Fehler, die Problemcodes, Validierungsfehler, Anfrageratenbegrenzung, Grössenbeschränkungen sowie Ursache und Lösung für jeden Fehler.
 ---
 
 Jeder Fehler von `/api/...` ist ein **Problemdetailobjekt** (RFC 9457, früher RFC 7807) mit dem Inhaltstyp
@@ -69,7 +69,7 @@ Ein anderer `400` ohne `errors`, mit dem Titel `Invalid request`:
 |---|---|---|
 | <span class="ci-msg">At most 50 values are allowed for '\{name}'.</span> | Ein wiederholter Parameter (`project`, `kind`, `relationKind`, …) wurde mehr als 50 Mal gesendet | Sende höchstens 50 Werte oder lasse den Filter weg, um alle zu verwenden. |
 
-### Anfragebodys {#request-bodies}
+### Anfrageinhalte {#request-bodies}
 
 | Status | Meldung | Ursache | Lösung |
 |---|---|---|---|
@@ -184,7 +184,7 @@ Bei `model-not-loaded`, `model-no-room` und `model-load-failed` führt das Ereig
 | <span class="ci-msg">The package must not exceed \{n} MB.</span> | Plugin-Pakete (`ContextIndex:Plugins:MaxPackageSizeMegabytes`, Standardwert 64) | Verwende ein kleineres Paket oder erhöhe den Grenzwert. |
 | <span class="ci-msg">The request body is too large.</span> (Titel `Payload too large`) | Jeder andere Endpunkt, wenn die allgemeine Grössenbeschränkung des Servers für Anfragen überschritten wird | Sende weniger Daten pro Anfrage. |
 
-Alle Grenzwerte: [Versionierung und Grenzwerte](./versioning.md#request-size-limits).
+Alle Grenzwerte: [Versionierung und Limits](./versioning.md#request-size-limits).
 
 ## Zu viele Anfragen (429) {#too-many-requests}
 
@@ -196,9 +196,9 @@ Content-Type: application/problem+json
 {"type":"https://tools.ietf.org/html/rfc6585#section-4","title":"Too many requests","status":429,"detail":"Too many requests. Wait before retrying.","traceId":"00-…"}
 ```
 
-Der Aufrufer hat seine Anfrageratenbegrenzung erreicht. `Retry-After` gibt die Wartezeit in Sekunden an. Warte so lange und versuche es dann erneut; wiederhole die Anfrage nicht in einer Schleife.
+Der Aufrufer hat sein Anfragelimit ausgeschöpft. `Retry-After` gibt die Wartezeit in Sekunden an. Warte so lange und versuche es dann erneut; wiederhole die Anfrage nicht in einer Schleife.
 API-, MCP- und OAuth-Aufrufer erhalten diesen Problembody; bei einem abgewiesenen Anmeldeformular erscheint die Fehlerseite. Die Grenzwerte und ihre Anpassung:
-[Anfrageratenbegrenzung](./versioning.md#rate-limits).
+[Anfragelimits](./versioning.md#rate-limits).
 
 ## Serverfehler (500, 503) {#server-errors}
 
@@ -209,13 +209,13 @@ API-, MCP- und OAuth-Aufrufer erhalten diesen Problembody; bei einem abgewiesene
 
 ## Fehler ausserhalb des Problemformats {#other-errors}
 
-- **`400 Bad Request` bei einem unbekannten Hostnamen.** Im Modus Local beantwortet der Server nur Anfragen an `localhost`, `127.0.0.1`
+- **`400 Bad Request` bei einem unbekannten Hostnamen.** Im Local-Modus beantwortet der Server nur Anfragen an `localhost`, `127.0.0.1`
   oder `[::1]` (Schutz gegen DNS-Rebinding). Eine Anfrage an einen anderen Namen (zum Beispiel den Rechnernamen) erhält einen einfachen `400`. Konfiguriere
-  `AllowedHosts` mit den von dir verwendeten Namen oder verwende den Modus Central: siehe [Bereitstellungsmodi](../administration/deployment-modes.mdx).
+  `AllowedHosts` mit den von dir verwendeten Namen oder verwende den Central-Modus: siehe [Betriebsmodi](../administration/deployment-modes.mdx).
 - **Die OAuth-Endpunkte** (`/connect/token`, `/connect/authorize`) antworten mit OAuth-Fehlerantworten (`error`, `error_description`), wie
   es die OAuth-Spezifikationen verlangen.
 
 ## Verwandte Seiten {#related-pages}
 
-- [HTTP API](./index.md), [Authentifizierung](./authentication.md), [Versionierung und Grenzwerte](./versioning.md).
+- [HTTP-API](./index.md), [Authentifizierung](./authentication.md), [Versionierung und Limits](./versioning.md).
 - [Diagnose](../administration/diagnostics.mdx): das Diagnosepaket für Problemmeldungen.

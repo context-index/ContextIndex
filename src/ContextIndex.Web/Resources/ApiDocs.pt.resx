@@ -509,7 +509,7 @@
   <data name="Quiet_hours_22_00_4dfb9c5c" xml:space="preserve"><value>Horas de silêncio 22:00-07:00 em Berlim</value></data>
   <data name="Quiet_hours_minutes_after_fb0b66f9" xml:space="preserve"><value>Horas de silêncio (minutos após a meia-noite, fuso horário) e o idioma das mensagens.</value></data>
   <data name="Qwen_instruct_models_fd36d41d" xml:space="preserve"><value>Modelos Qwen instruct</value></data>
-  <data name="Range_0_to_1_a7935811" xml:space="preserve"><value>Intervalo: {0} a {1}.</value></data>
+  <data name="Range_0_to_1_a7935811" xml:space="preserve"><value>Intervalo: de {0} até {1}.</value></data>
   <data name="Rate_an_answer_as_da326487" xml:space="preserve"><value>Classificar uma resposta como útil ('up') ou não útil ('down'); um valor vazio remove a classificação.</value></data>
   <data name="Rate_limit_reached_see_310f949f" xml:space="preserve"><value>Limite de pedidos atingido (consulte Retry-After)</value></data>
   <data name="Re_read_every_file_e1b95c20" xml:space="preserve"><value>Voltar a ler todos os ficheiros em vez de apenas os alterados.</value></data>
@@ -763,7 +763,7 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="search_filters_by_project_6d8ce397" xml:space="preserve"><value>search filtra por nome ou ID do projeto, perfil, fornecedor ou modelo. choices lista a predefinição (projetos sem perfil próprio), todos os perfis e todos os modelos do catálogo sem perfil (installed=false: transfira-o primeiro).</value></data>
   <data name="storage_sqlite_postgresql_shared_f4f64e60" xml:space="preserve"><value>storage=sqlite|postgresql|shared seleciona a base de dados (predefinição: a predefinição da instalação). Quando o PostgreSQL não consegue aprovisionar a base de dados, nada é criado e 409 storage-unavailable lista os motivos; repita com storage=sqlite&amp;fallbackConfirmed=true (e fallbackReason) para utilizar o SQLite em alternativa. O fallback é auditado e registado no projeto. Modelo de embedding: embeddingProfileId no corpo seleciona um perfil (null: a predefinição do sistema); embeddingModel=&lt;catalog model id&gt; seleciona em alternativa um modelo do catálogo instalado (o respetivo perfil predefinido é criado quando ainda nenhum perfil utiliza o modelo).</value></data>
   <data name="success_false_with_canCreateDatabases_16ebfac5" xml:space="preserve"><value>success=false com canCreateDatabases=false e privilege (a correção ALTER ROLE ... CREATEDB;) quando a função do PostgreSQL não pode criar bases de dados: cada projeto pode ter a sua própria base de dados. useSavedConnection=true cria a ligação no servidor a partir da ligação do PostgreSQL guardada (a palavra-passe nunca é devolvida).</value></data>
-  <data name="the_server_limit_1f01fda2" xml:space="preserve"><value>o limite do servidor</value></data>
+  <data name="the_server_limit_1f01fda2" xml:space="preserve"><value>ao limite do servidor</value></data>
   <data name="Usage_statistics_on_or_2319e047" xml:space="preserve"><value>Estatísticas de utilização: ativadas ou não, o recetor, os intervalos horários pendentes e enviados, a verificação da cadeia e o último envio.</value></data>
   <data name="The_next_report_exactly_efc17ee8" xml:space="preserve"><value>O próximo relatório exatamente como seria enviado: apenas contadores, classes e ids de catálogo (sem nomes, caminhos, consultas nem prompts).</value></data>
   <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>Ativar ou desativar as estatísticas de utilização (auditado). Ao desativar, a recolha e o envio param de imediato.</value></data>
@@ -888,4 +888,97 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="Remove_the_installed_DirectML_0dded222" xml:space="preserve"><value>Remove o pacote redistribuível do DirectML instalado e uma transferência em espera (um já carregado é eliminado no próximo arranque; os embeddings em GPU voltam a requerer o Windows 11).</value></data>
   <data name="refresh_true_detects_the_e9dded99" xml:space="preserve"><value>refresh=true deteta novamente as GPU. Cada opção indica se pode funcionar aqui (enabled), caso contrário o motivo (unsupported-os, no-directml, directml-outdated, no-coreml, configuration-cpu, gpu-memory, integrated-fp16), um aviso quando funciona mas costuma ser mais lenta ou não está verificada (integrated-gpu, cpu-model, untested-model, coreml-unverified) e onde o modelo é executado com ela. Os IDs das GPU são IDs estáveis (gpu:&lt;id&gt;), os mesmos que nos modelos de chat; adapterIndex é o ID do dispositivo no DirectML; backend é DirectML (Windows) ou CoreML (macOS com Apple Silicon, um único dispositivo gpu:coreml). directMl indica que biblioteca DirectML é usada e se o pacote redistribuível é necessário (Windows 10).</value></data>
   <data name="Accept_the_license_shown_ad18a06e" xml:space="preserve"><value>Aceitar a licença apresentada pela transferência</value></data>
+  <data name="Unload_the_model_of_4c2e7382" xml:space="preserve"><value>Descarregar da memória o modelo de um perfil de embedding local e libertar a sua memória (auditado); volta a ser carregado na próxima utilização.</value></data>
+  <data name="Calls_that_run_now_988c762a" xml:space="preserve"><value>As chamadas em curso terminam primeiro; as respetivas sessões de ONNX Runtime são libertadas depois. unloaded é false quando o modelo não estava carregado. Os perfis de servidores de embedding (Ollama, compatíveis com OpenAI) são recusados.</value></data>
+  <data name="Groups_39bbb719" xml:space="preserve"><value>Grupos</value></data>
+  <data name="Group_34ca0e76" xml:space="preserve"><value>Grupo</value></data>
+  <data name="Endpoints_fce7fec2" xml:space="preserve"><value>Endpoints</value></data>
+  <data name="Access_ec5ba0ab" xml:space="preserve"><value>Acesso</value></data>
+  <data name="0_endpoints_in_1_9d2209a3" xml:space="preserve"><value>{0} endpoints em {1} grupos.</value></data>
+  <data name="All_endpoints_bf0a2b33" xml:space="preserve"><value>Todos os endpoints</value></data>
+  <data name="Endpoint_3df9726c" xml:space="preserve"><value>Endpoint</value></data>
+  <data name="Summary_8e76a94a" xml:space="preserve"><value>Resumo</value></data>
+  <data name="Public_591935b1" xml:space="preserve"><value>Público</value></data>
+  <data name="Read_9b9a8d05" xml:space="preserve"><value>Leitura</value></data>
+  <data name="Session_6959b415" xml:space="preserve"><value>Sessão</value></data>
+  <data name="Administrator_e7d3e769" xml:space="preserve"><value>Administrador</value></data>
+  <data name="API_reference_484ee9bb" xml:space="preserve"><value>Referência da API</value></data>
+  <data name="Every_endpoint_of_the_7835ab76" xml:space="preserve"><value>Cada endpoint da API HTTP do ContextIndex com parâmetros, corpos de pedido e de resposta, códigos de estado e exemplos curl.</value></data>
+  <data name="The_reference_of_every_16a41f33" xml:space="preserve"><value>A referência de todos os endpoints da API HTTP em `/api/v1`.</value></data>
+  <data name="The_0_endpoints_of_785aaa69" xml:space="preserve"><value>Os endpoints do grupo {0} da API HTTP do ContextIndex com parâmetros, corpos de pedido e de resposta, códigos de estado e exemplos curl.</value></data>
+  <data name="The_endpoints_of_the_7601a05d" xml:space="preserve"><value>Os endpoints do grupo *{0}*. Como ler esta página: [Referência da API](../reference).</value></data>
+  <data name="Authentication_66880d2d" xml:space="preserve"><value>Autenticação</value></data>
+  <data name="CSRF_header_8692351a" xml:space="preserve"><value>Cabeçalho CSRF</value></data>
+  <data name="X_Requested_With_ContextIndex_5ab6c569" xml:space="preserve"><value>`X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header))</value></data>
+  <data name="Rate_limit_c70aef6b" xml:space="preserve"><value>Limite de pedidos</value></data>
+  <data name="Parameters_e68b36b1" xml:space="preserve"><value>Parâmetros</value></data>
+  <data name="Name_dcd1d522" xml:space="preserve"><value>Nome</value></data>
+  <data name="In_8bc1d53c" xml:space="preserve"><value>Localização</value></data>
+  <data name="Type_baaddf70" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Required_4850b174" xml:space="preserve"><value>Obrigatório</value></data>
+  <data name="Default_21b111cb" xml:space="preserve"><value>Predefinição</value></data>
+  <data name="Description_526e0087" xml:space="preserve"><value>Descrição</value></data>
+  <data name="path_a0af9f86" xml:space="preserve"><value>caminho</value></data>
+  <data name="query_a8b77192" xml:space="preserve"><value>consulta</value></data>
+  <data name="header_1e0584a2" xml:space="preserve"><value>cabeçalho</value></data>
+  <data name="cookie_d7e83e28" xml:space="preserve"><value>cookie</value></data>
+  <data name="yes_8a798890" xml:space="preserve"><value>sim</value></data>
+  <data name="no_9390298f" xml:space="preserve"><value>não</value></data>
+  <data name="Request_body_a9b31e37" xml:space="preserve"><value>Corpo do pedido</value></data>
+  <data name="required_d0a36305" xml:space="preserve"><value>obrigatório</value></data>
+  <data name="optional_ec91fdd9" xml:space="preserve"><value>opcional</value></data>
+  <data name="Content_type_6f51cb04" xml:space="preserve"><value>Tipo de conteúdo</value></data>
+  <data name="Schema_07b091a3" xml:space="preserve"><value>Esquema</value></data>
+  <data name="Example_872887e5" xml:space="preserve"><value>Exemplo:</value></data>
+  <data name="Example_0_ac23939f" xml:space="preserve"><value>Exemplo ({0}):</value></data>
+  <data name="Responses_9b4c6d73" xml:space="preserve"><value>Respostas</value></data>
+  <data name="Status_920e413c" xml:space="preserve"><value>Estado</value></data>
+  <data name="Meaning_1f5d64b9" xml:space="preserve"><value>Significado</value></data>
+  <data name="Body_6ccaa641" xml:space="preserve"><value>Corpo</value></data>
+  <data name="No_body_e5c6c602" xml:space="preserve"><value>Sem corpo</value></data>
+  <data name="Example_d029f87e" xml:space="preserve"><value>Exemplo</value></data>
+  <data name="problem_details_errors_the_39a1e3a3" xml:space="preserve"><value>[detalhes do problema](../errors#the-format)</value></data>
+  <data name="Public_no_credentials_needed_c7838f9e" xml:space="preserve"><value>Público: não são necessárias credenciais.</value></data>
+  <data name="Read_any_authenticated_caller_bcc9a5d6" xml:space="preserve"><value>Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`.</value></data>
+  <data name="Session_a_signed_in_90ce2e3d" xml:space="preserve"><value>Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)).</value></data>
+  <data name="Administrator_the_administrator_role_5182ddc1" xml:space="preserve"><value>Administrador: a função de administrador.</value></data>
+  <data name="None_dc937b59" xml:space="preserve"><value>Nenhuma</value></data>
+  <data name="API_key_in_X_812a95b8" xml:space="preserve"><value>Chave de API em `X-Api-Key`</value></data>
+  <data name="Authorization_Bearer_with_an_8a25c3e4" xml:space="preserve"><value>`Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`)</value></data>
+  <data name="browser_session_cookie_ContextIndex_6d54193c" xml:space="preserve"><value>sessão do navegador (cookie `ContextIndex.Auth`)</value></data>
+  <data name="0_only_API_keys_618b9d5c" xml:space="preserve"><value>Apenas {0}: as chaves de API e os tokens OAuth recebem `403`</value></data>
+  <data name="No_limit_f7fcff0d" xml:space="preserve"><value>Sem limite</value></data>
+  <data name="API_versioning_rate_limits_91d28c23" xml:space="preserve"><value>[API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente</value></data>
+  <data name="Plugin_administration_versioning_rate_6543b99d" xml:space="preserve"><value>[Administração de plugins](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente</value></data>
+  <data name="Policy_0_rate_limits_169370c7" xml:space="preserve"><value>Política `{0}` ([limites de pedidos](../versioning#rate-limits))</value></data>
+  <data name="Schemas_bdae3cfc" xml:space="preserve"><value>Esquemas</value></data>
+  <data name="The_JSON_objects_of_f61dbfb6" xml:space="preserve"><value>Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.</value></data>
+  <data name="Property_40040cb1" xml:space="preserve"><value>Propriedade</value></data>
+  <data name="Type_0_288acb67" xml:space="preserve"><value>Tipo: {0}.</value></data>
+  <data name="At_least_0_characters_f8f1b2a9" xml:space="preserve"><value>Pelo menos {0} caracteres.</value></data>
+  <data name="At_most_0_characters_cd93cbb3" xml:space="preserve"><value>No máximo {0} caracteres.</value></data>
+  <data name="Minimum_0_b5f59342" xml:space="preserve"><value>Mínimo: {0}.</value></data>
+  <data name="Maximum_0_53d698fc" xml:space="preserve"><value>Máximo: {0}.</value></data>
+  <data name="Pattern_0_3cc7d3f5" xml:space="preserve"><value>Padrão: `{0}`.</value></data>
+  <data name="any_d6a7cd2a" xml:space="preserve"><value>qualquer</value></data>
+  <data name="string_473287f8" xml:space="preserve"><value>cadeia de caracteres</value></data>
+  <data name="integer_2dba2454" xml:space="preserve"><value>inteiro</value></data>
+  <data name="number_12886f9d" xml:space="preserve"><value>número</value></data>
+  <data name="boolean_bf84d3d6" xml:space="preserve"><value>booleano</value></data>
+  <data name="object_2958d416" xml:space="preserve"><value>objeto</value></data>
+  <data name="array_of_0_f9188df5" xml:space="preserve"><value>array de {0}</value></data>
+  <data name="array_of_string_6b2a5d2d" xml:space="preserve"><value>array de cadeias de caracteres</value></data>
+  <data name="array_of_integer_52faad59" xml:space="preserve"><value>array de inteiros</value></data>
+  <data name="array_of_number_834d00fd" xml:space="preserve"><value>array de números</value></data>
+  <data name="array_of_boolean_28ac7d99" xml:space="preserve"><value>array de booleanos</value></data>
+  <data name="array_of_object_49c81dc1" xml:space="preserve"><value>array de objetos</value></data>
+  <data name="map_of_string_to_1439f05b" xml:space="preserve"><value>mapa de cadeias de caracteres para valores do tipo {0}</value></data>
+  <data name="one_of_0_be67f95b" xml:space="preserve"><value>um dos valores {0}</value></data>
+  <data name="0_one_of_1_2476b952" xml:space="preserve"><value>{0}, um dos valores {1}</value></data>
+  <data name="0_nullable_92b4bc65" xml:space="preserve"><value>{0}, anulável</value></data>
+  <data name="0_or_1_e30be14f" xml:space="preserve"><value>{0} ou {1}</value></data>
+  <data name="0_and_1_8bfee721" xml:space="preserve"><value>{0} e {1}</value></data>
+  <data name="0_1_b5e7ec28" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="0_1_d798c981" xml:space="preserve"><value>{0}; {1}</value></data>
+  <data name="0_1_fb62fe2a" xml:space="preserve"><value>{0}: {1}</value></data>
 </root>

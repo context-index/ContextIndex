@@ -1,12 +1,12 @@
 ---
 title: "API-Zugriff"
-description: "Persönliche, schreibgeschützte API-Schlüssel für die HTTP API und Remote-MCP-Clients: Erstellung, Beschränkung auf Projekte, Ablauf, das einmalig angezeigte Geheimnis, die Schlüsselliste und Widerruf."
+description: "Persönliche, schreibgeschützte API-Schlüssel für die HTTP-API und Remote-MCP-Clients: Erstellung, Beschränkung auf Projekte, Ablauf, das einmalig angezeigte Geheimnis, die Schlüsselliste und Widerruf."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
 
 Unter **API-Zugriff** erstellst du deine persönlichen **API-Schlüssel**. Mit einem Schlüssel kann ein Tool, ein Skript oder ein MCP-Client auf einem anderen Rechner
-ContextIndex in deinem Namen verwenden: Er durchsucht und liest die Projekte, die du lesen darfst. Schlüssel sind **schreibgeschützt**: Sie können niemals ein Projekt,
+ContextIndex in deinem Namen verwenden: Er durchsucht und liest die Projekte, die du lesen darfst. Schlüssel sind **schreibgeschützt**: Ein Schlüssel kann niemals ein Projekt,
 eine Einstellung oder einen Benutzer ändern und erhalten niemals Einblick in Serverpfade.
 
 Öffne die Seite in der Seitenleiste unter **Entwickler → API-Zugriff** (Adresse `/account/api-keys`). Jeder angemeldete Benutzer hat diese Seite und sieht
@@ -128,7 +128,7 @@ Authorization: Bearer cix_…
 | Wo | Wie |
 |---|---|
 | Remote-MCP-Clients | Die Konfigurationen unter [Integrationen & MCP](./integrations#remote-http) enthalten den Header bereits. |
-| HTTP API | `curl -H "X-Api-Key: $CONTEXTINDEX_API_KEY" "<base URL>/api/v1/search?q=…"`, siehe [HTTP API](../http-api). |
+| HTTP-API | `curl -H "X-Api-Key: $CONTEXTINDEX_API_KEY" "<base URL>/api/v1/search?q=…"`, siehe [HTTP-API](../http-api). |
 | Die interaktive [API-Dokumentation](./api-docs) | Wähle im Authentifizierungsbereich **Bearer** und füge den Schlüssel ein. |
 
 Ein Schlüssel handelt mit **deinen aktuellen Berechtigungen**: Wenn sich deine Rolle ändert, du den Zugriff auf ein Projekt verlierst oder dein Konto
@@ -162,6 +162,6 @@ deaktiviert wird, wirkt sich das entsprechend auf den Schlüssel aus. Wenn ein B
 ## Verwandte Seiten {#related-pages}
 
 - [Integrationen & MCP](./integrations): direkt kopierbare Client-Konfigurationen.
-- [API-Dokumentation](./api-docs) und [HTTP API → Authentifizierung](../http-api/authentication).
+- [API-Dokumentation](./api-docs) und [HTTP-API → Authentifizierung](../http-api/authentication).
 - [OAuth-Clients](../administration/oauth-clients): Anmeldung ohne Schlüssel für MCP-Clients, die OAuth unterstützen.
 - [Meine Nutzung](./my-usage): wofür deine Schlüssel verwendet wurden.

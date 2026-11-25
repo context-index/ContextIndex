@@ -1,6 +1,6 @@
 ---
 title: "التثبيت على Linux"
-description: "تثبيت ContextIndex من أرشيف الإصدار على Linux x64 أو ARM64: الحزم، والتنزيل والتحقق، وخدمة systemd بمستخدم خاص بها، ووكيل عكسي، وبرامج تشغيل GPU، ومجلد البيانات."
+description: "تثبيت ContextIndex من أرشيف الإصدار على Linux x64 أو ARM64: الحزم، والتنزيل والتحقق، وخدمة systemd بمستخدم خاص بها، ووكيل عكسي، وبرامج تشغيل GPU، ودليل البيانات."
 ---
 
 تشرح هذه الصفحة تثبيت أرشيف الإصدار على **Linux x64 أو ARM64**: للاستخدام الشخصي أولًا، ثم بوصفه **خدمة systemd** على خادم.
@@ -43,7 +43,7 @@ tar -xzf contextindex-<version>-linux-x64.tar.gz -C ~/.local/opt
 ~/.local/opt/contextindex-<version>-linux-x64/web/ContextIndex.Web
 ```
 
-يعرض السجل مجلد البيانات والعنوان:
+يعرض السجل دليل البيانات والعنوان:
 
 ```text
 info: ContextIndex.Startup[0]
@@ -84,7 +84,7 @@ systemctl --user enable --now contextindex
 journalctl --user -u contextindex -f        # the log
 ```
 
-تعمل خدمة المستخدم ضمن حسابك وتستخدم مجلد بياناتك (`~/.local/share/contextindex`)، وتتوقف عند تسجيل الخروج، ما لم
+تعمل خدمة المستخدم ضمن حسابك وتستخدم دليل بياناتك (`~/.local/share/contextindex`)، وتتوقف عند تسجيل الخروج، ما لم
 تُفعّل استمرار تشغيل الخدمات بعد تسجيل الخروج (`loginctl enable-linger $USER`).
 
 ## 3. التثبيت على خادم (خدمة نظام systemd) {#3-install-as-a-server-systemd-system-service}
@@ -97,7 +97,7 @@ journalctl --user -u contextindex -f        # the log
 |---|---|
 | `/opt/contextindex/contextindex-<version>-linux-x64/` | البرنامج، بمجلد مستقل لكل إصدار |
 | `/opt/contextindex/current` | رابط رمزي إلى الإصدار المستخدم |
-| `/var/lib/contextindex/` | مجلد البيانات، يملكه مستخدم الخدمة (بالأذونات `0700`) |
+| `/var/lib/contextindex/` | دليل البيانات، يملكه مستخدم الخدمة (بالأذونات `0700`) |
 | `/etc/systemd/system/contextindex.service` | الوحدة |
 | `/etc/contextindex/contextindex.env` | اختياري: إعدادات تتضمن أسرارًا (متغيرات بيئة)، لا يمكن قراءتها إلا بواسطة root |
 
@@ -115,12 +115,12 @@ sudo journalctl -u contextindex -f
 
 ينشئ `service install` مستخدم النظام `contextindex` (بلا صدفة لتسجيل الدخول)، ويضيفه إلى المجموعة `render` للوصول إلى GPU، وينشئ
 `/var/lib/contextindex`، ويكتب الوحدة بهذه المسارات، وينفّذ `systemctl enable --now`. عند تشغيله دون `sudo`، يكتب الوحدة في
-المجلد الحالي ويطبع الأوامر المطلوب تنفيذها. تضبط الوحدة مجلد البيانات صراحةً
+المجلد الحالي ويطبع الأوامر المطلوب تنفيذها. تضبط الوحدة دليل البيانات صراحةً
 (`Environment=ContextIndex__DataDirectory=/var/lib/contextindex`)، وتعيد تشغيل المضيف بعد فشله، وتعزز حمايته
 (`ProtectSystem=strict` و`ProtectHome=read-only` ومن دون صلاحيات capabilities و…) من دون حجب GPU. للاطلاع على كل ما يتعلق بالوحدة وتعزيز حمايتها
 والوصول إلى GPU والتحديثات، راجع [التشغيل كخدمة](../administration/running-as-a-service.md#linux-systemd).
 
-:::warning[للخدمة مجلد بيانات خاص بها]
+:::warning[للخدمة دليل بيانات خاص بها]
 
 تستخدم الخدمة `/var/lib/contextindex`، ولا تستخدم `~/.local/share/contextindex` الخاص بحسابك: لذا يكون تشغيلها الأول **تثبيتًا
 جديدًا** له إعداد تشغيل أول خاص به. لتشغيل تثبيت أنشأته سابقًا، راجع
@@ -152,8 +152,8 @@ sudo -u contextindex env CONTEXTINDEX_ADMIN_PASSWORD='<password>' \
 
 :::warning[شغّل CLI بصفتك مستخدم الخدمة]
 
-يجب أن يستخدم CLI مجلد البيانات وقاعدة البيانات وحلقة المفاتيح نفسها التي تستخدمها الخدمة. وهو يقرأ **متغيرات
-البيئة فقط** (و`--data`)، ولا يقرأ `appsettings.json` أو الوحدة. شغّله بصفتك مستخدم الخدمة مع تحديد مجلد بيانات الخدمة (ومتغيرات
+يجب أن يستخدم CLI دليل البيانات وقاعدة البيانات وحلقة المفاتيح نفسها التي تستخدمها الخدمة. وهو يقرأ **متغيرات
+البيئة فقط** (و`--data`)، ولا يقرأ `appsettings.json` أو الوحدة. شغّله بصفتك مستخدم الخدمة مع تحديد دليل بيانات الخدمة (ومتغيرات
 `contextindex.env` إذا كنت تستخدم هذا الملف)، مثلًا:
 `sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info`.
 
@@ -163,7 +163,7 @@ sudo -u contextindex env CONTEXTINDEX_ADMIN_PASSWORD='<password>' \
 
 على Linux، تُخزّن حلقة المفاتيح في `<data>/keys` **دون تشفير** ما لم تزوّد ContextIndex بشهادة. وتُستخدم لتشفير كلمات مرور قواعد البيانات المحفوظة،
 واتصال PostgreSQL في `database.json`، ومفاتيح OAuth، وملفات تعريف الارتباط لتسجيل الدخول. يضبط ContextIndex أذونات
-مجلد البيانات و`keys/` على `0700`. على الخادم، أضف شهادة PFX:
+دليل البيانات و`keys/` على `0700`. على الخادم، أضف شهادة PFX:
 
 ```bash
 ContextIndex__DataProtection__CertificatePath=/etc/contextindex/dataprotection.pfx
@@ -242,7 +242,7 @@ vulkaninfo --summary                                            # lists the devi
 | المسار | المحتوى |
 |---|---|
 | المكان الذي استخرجت فيه الأرشيف | البرنامج |
-| `~/.local/share/contextindex` (أو `$XDG_DATA_HOME/contextindex` أو `ContextIndex__DataDirectory`) | [مجلد البيانات](../administration/data-directory) |
+| `~/.local/share/contextindex` (أو `$XDG_DATA_HOME/contextindex` أو `ContextIndex__DataDirectory`) | [دليل البيانات](../administration/data-directory) |
 | سجل النظام (`journalctl`) أو الطرفية | السجل: يكتبه ContextIndex إلى وحدة التحكم فقط |
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
@@ -254,7 +254,7 @@ vulkaninfo --summary                                            # lists the devi
 | *address already in use* | المنفذ 5184 مشغول. | أوقف العملية الأخرى أو اضبط `ASPNETCORE_URLS=http://127.0.0.1:<port>`. |
 | يتعذر على مستخدم الخدمة قراءة مجلد مصدر | أذونات الملفات. | امنح المستخدم `contextindex` إذن القراءة (والتنفيذ على المجلدات)، أو أضفه إلى المجموعة المالكة. |
 | لا يستجيب وضع المراقبة للتغييرات في المستودعات الكبيرة | تم بلوغ حدود inotify في النواة. تعرض صفحة المشروع تحذيرًا، ويتلقى المسؤولون الإشعار `indexing.watch_failed`، وتذكر الرسالة `fs.inotify.max_user_watches` و`fs.inotify.max_user_instances`. | ارفع الحدّين (`sysctl`، راجع [توقف وضع المراقبة](../troubleshooting/indexing-problems#watch-failed))، أو استخدم وضع *فاصل زمني*. |
-| تبدأ الخدمة بتثبيت فارغ | تستخدم مجلد بياناتها الخاص، `/var/lib/contextindex`، ولا تستخدم مجلد بيانات حسابك. | راجع [تثبيت موجود](../administration/running-as-a-service.md#existing-installation). |
+| تبدأ الخدمة بتثبيت فارغ | تستخدم دليل بياناتها الخاص، `/var/lib/contextindex`، ولا تستخدم دليل بيانات حسابك. | راجع [تثبيت موجود](../administration/running-as-a-service.md#existing-installation). |
 | يجب على الجميع تسجيل الدخول مجددًا بعد الاستعادة أو النقل | حلقة المفاتيح مفقودة أو استُبدلت. | استعد `keys/` مع قواعد البيانات (والشهادة إذا كنت تستخدم واحدة). |
 
 للمزيد: [استكشاف الأخطاء وإصلاحها](../troubleshooting/).
@@ -262,5 +262,5 @@ vulkaninfo --summary                                            # lists the devi
 ## صفحات ذات صلة {#related-pages}
 
 - [Docker وDocker Compose](./docker)
-- [الترقية](./upgrading)، [النسخ الاحتياطي والاستعادة](./backup-and-restore)، [إلغاء التثبيت](./uninstall)
+- [الترقية](./upgrading)، [النسخ الاحتياطي والاستعادة](./backup-and-restore)، [إزالة التثبيت](./uninstall)
 - [أوضاع النشر](../administration/deployment-modes)

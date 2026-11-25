@@ -1,25 +1,25 @@
 ---
 title: Observabilidade
-description: Os endpoints de Observabilidade da HTTP API do ContextIndex com acesso, parâmetros, corpos dos pedidos e das respostas, códigos de estado e exemplos de curl.
+description: Os endpoints de observabilidade da HTTP API do ContextIndex com acesso, parâmetros, corpos dos pedidos e das respostas, códigos de estado e exemplos de curl.
 toc_max_heading_level: 2
 ---
 
-A exportação OpenTelemetry (endpoint, protocolo, cabeçalhos, intervalo, conjuntos de métricas, rastos, registos), as definições do armazenamento local de registos e o
+A exportação OpenTelemetry (endpoint, protocolo, cabeçalhos, intervalo, conjuntos de métricas, rastreios, registos), as definições do armazenamento local de registos e o
 teste de ligação. Apenas com sessão de administrador. Os valores dos cabeçalhos são apenas de escrita: os pedidos podem defini-los, mas as respostas listam apenas os seus nomes.
-Cada alteração e teste fica registado no [registo de auditoria](../../administration/security-and-audit). Na interface Web:
+Cada alteração e teste fica registado no [registo de auditoria](../../administration/security-and-audit). Na interface web:
 [Observabilidade](../../administration/observability). Como ler esta página: [Referência da API](../reference).
 
 {/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
 
 | Endpoint | Resumo | Acesso |
 |---|---|---|
-| [`GET /api/v1/admin/observability`](#get-admin-observability) | Definições de exportação de telemetria e de armazenamento de registos com o respetivo estado (os valores dos cabeçalhos nunca são devolvidos). | Administrador |
-| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Guardar as definições; são aplicadas de imediato (com registo de auditoria e valores dos cabeçalhos ocultados). headers: null mantém, "" remove, os pares name=value substituem. | Administrador |
-| [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Enviar um sinal de teste por cada sinal selecionado para o endpoint das definições fornecidas e comunicar o sucesso ou o erro (com registo de auditoria). | Administrador |
+| [`GET /api/v1/admin/observability`](#get-admin-observability) | Definições da exportação de telemetria e do armazenamento de registos com o respetivo estado (os valores dos cabeçalhos nunca são devolvidos). | Administrador |
+| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Guardar as definições; aplicam-se de imediato (auditado, valores dos cabeçalhos mascarados). headers: null mantém, "" remove, pares name=value substituem. | Administrador |
+| [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Enviar um sinal de teste por cada sinal selecionado para o endpoint das definições indicadas e comunicar o êxito ou o erro (auditado). | Administrador |
 
 ## `GET /api/v1/admin/observability` {#get-admin-observability}
 
-Definições de exportação de telemetria e de armazenamento de registos com o respetivo estado (os valores dos cabeçalhos nunca são devolvidos).
+Definições da exportação de telemetria e do armazenamento de registos com o respetivo estado (os valores dos cabeçalhos nunca são devolvidos).
 
 | | |
 |---|---|
@@ -47,7 +47,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/observability` {#put-admin-observability}
 
-Guardar as definições; são aplicadas de imediato (com registo de auditoria e valores dos cabeçalhos ocultados). headers: null mantém, "" remove, os pares name=value substituem.
+Guardar as definições; aplicam-se de imediato (auditado, valores dos cabeçalhos mascarados). headers: null mantém, "" remove, pares name=value substituem.
 
 | | |
 |---|---|
@@ -60,7 +60,7 @@ Guardar as definições; são aplicadas de imediato (com registo de auditoria e 
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -132,7 +132,7 @@ curl -X PUT \
 
 ## `POST /api/v1/admin/observability/test` {#post-admin-observability-test}
 
-Enviar um sinal de teste por cada sinal selecionado para o endpoint das definições fornecidas e comunicar o sucesso ou o erro (com registo de auditoria).
+Enviar um sinal de teste por cada sinal selecionado para o endpoint das definições indicadas e comunicar o êxito ou o erro (auditado).
 
 | | |
 |---|---|
@@ -145,7 +145,7 @@ Enviar um sinal de teste por cada sinal selecionado para o endpoint das definiç
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -216,25 +216,25 @@ curl -X POST \
 
 ## Esquemas {#schemas}
 
-Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades estão em `camelCase`; as propriedades cujo valor é `null` são omitidas nas respostas.
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
 
 ### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `type` | cadeia de caracteres, permite nulo | não |  |
-| `title` | cadeia de caracteres, permite nulo | não |  |
-| `status` | inteiro (int32), permite nulo | não |  |
-| `detail` | cadeia de caracteres, permite nulo | não |  |
-| `instance` | cadeia de caracteres, permite nulo | não |  |
-| `errors` | mapa de cadeias de caracteres para matrizes de cadeias de caracteres | não |  |
+| `type` | cadeia de caracteres, anulável | não |  |
+| `title` | cadeia de caracteres, anulável | não |  |
+| `status` | inteiro (int32), anulável | não |  |
+| `detail` | cadeia de caracteres, anulável | não |  |
+| `instance` | cadeia de caracteres, anulável | não |  |
+| `errors` | mapa de cadeias de caracteres para valores do tipo array de cadeias de caracteres | não |  |
 
 ### `LocalLogSettings` {#schema-locallogsettings}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `enabled` | booleano | não |  |
-| `directory` | cadeia de caracteres, permite nulo | não |  |
+| `directory` | cadeia de caracteres, anulável | não |  |
 | `minimumLevel` | cadeia de caracteres | não |  |
 | `maxFileSizeMb` | inteiro (int32) | não |  |
 | `diskFreeWarningMb` | inteiro (int32) | não |  |
@@ -259,10 +259,10 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `configuredFolder` | cadeia de caracteres | sim |  |
 | `fallbackActive` | booleano | não |  |
 | `writable` | booleano | não |  |
-| `error` | cadeia de caracteres, permite nulo | não |  |
-| `freeBytes` | inteiro (int64), permite nulo | não |  |
+| `error` | cadeia de caracteres, anulável | não |  |
+| `freeBytes` | inteiro (int64), anulável | não |  |
 | `diskLow` | booleano | não |  |
-| `streams` | matriz de [`LogStreamStatus`](#schema-logstreamstatus) | sim |  |
+| `streams` | array de [`LogStreamStatus`](#schema-logstreamstatus) | sim |  |
 
 ### `LogStreamStatus` {#schema-logstreamstatus}
 
@@ -270,10 +270,10 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 |---|---|---|---|
 | `stream` | cadeia de caracteres | sim |  |
 | `folder` | cadeia de caracteres | sim |  |
-| `activeFile` | cadeia de caracteres, permite nulo | não |  |
+| `activeFile` | cadeia de caracteres, anulável | não |  |
 | `totalBytes` | inteiro (int64) | não |  |
 | `files` | inteiro (int32) | não |  |
-| `oldestDay` | cadeia de caracteres (date), permite nulo | não |  |
+| `oldestDay` | cadeia de caracteres (date), anulável | não |  |
 | `capReached` | booleano | não |  |
 | `dropped` | inteiro (int64) | não |  |
 
@@ -282,19 +282,19 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | sim |  |
-| `headers` | cadeia de caracteres, permite nulo | sim |  |
+| `headers` | cadeia de caracteres, anulável | sim |  |
 
 ### `ObservabilitySettings` {#schema-observabilitysettings}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `exportEnabled` | booleano | não |  |
-| `endpoint` | cadeia de caracteres, permite nulo | não |  |
-| `protocol` | cadeia de caracteres, permite nulo | não |  |
-| `headerNames` | matriz de cadeias de caracteres | não |  |
+| `endpoint` | cadeia de caracteres, anulável | não |  |
+| `protocol` | cadeia de caracteres, anulável | não |  |
+| `headerNames` | array de cadeias de caracteres | não |  |
 | `exportIntervalSeconds` | inteiro (int32) | não |  |
 | `metricsEnabled` | booleano | não |  |
-| `metrics` | mapa de cadeias de caracteres para booleanos | não |  |
+| `metrics` | mapa de cadeias de caracteres para valores do tipo booleano | não |  |
 | `tracesEnabled` | booleano | não |  |
 | `traceSampleRatio` | número (double) | não |  |
 | `logsEnabled` | booleano | não |  |
@@ -310,7 +310,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `export` | [`TelemetryExportStatus`](#schema-telemetryexportstatus) | sim |  |
 | `logs` | [`LogStoreStatus`](#schema-logstorestatus) | sim |  |
 | `savedInDashboard` | booleano | sim |  |
-| `environmentEndpoint` | cadeia de caracteres, permite nulo | sim |  |
+| `environmentEndpoint` | cadeia de caracteres, anulável | sim |  |
 | `defaultLogFolder` | cadeia de caracteres | sim |  |
 
 ### `ObservabilityViewTestRequest` {#schema-observabilityviewtestrequest}
@@ -318,7 +318,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | sim |  |
-| `headers` | cadeia de caracteres, permite nulo | sim |  |
+| `headers` | cadeia de caracteres, anulável | sim |  |
 
 ### `TelemetryConnectionTest` {#schema-telemetryconnectiontest}
 
@@ -327,7 +327,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `success` | booleano | sim |  |
 | `endpoint` | cadeia de caracteres | sim |  |
 | `protocol` | cadeia de caracteres | sim |  |
-| `signals` | matriz de [`TelemetrySignalTest`](#schema-telemetrysignaltest) | sim |  |
+| `signals` | array de [`TelemetrySignalTest`](#schema-telemetrysignaltest) | sim |  |
 | `milliseconds` | número (double) | sim |  |
 
 ### `TelemetryExportStatus` {#schema-telemetryexportstatus}
@@ -335,19 +335,19 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `active` | booleano | não |  |
-| `inactiveReason` | cadeia de caracteres, permite nulo | não |  |
-| `endpoint` | cadeia de caracteres, permite nulo | não |  |
-| `protocol` | cadeia de caracteres, permite nulo | não |  |
-| `source` | cadeia de caracteres, permite nulo | não |  |
+| `inactiveReason` | cadeia de caracteres, anulável | não |  |
+| `endpoint` | cadeia de caracteres, anulável | não |  |
+| `protocol` | cadeia de caracteres, anulável | não |  |
+| `source` | cadeia de caracteres, anulável | não |  |
 | `headerCount` | inteiro (int32) | não |  |
 | `metrics` | booleano | não |  |
 | `traces` | booleano | não |  |
 | `logs` | booleano | não |  |
 | `exportIntervalSeconds` | inteiro (int32) | não |  |
-| `activeSince` | cadeia de caracteres (date-time), permite nulo | não |  |
-| `lastSuccessAt` | cadeia de caracteres (date-time), permite nulo | não |  |
-| `lastErrorAt` | cadeia de caracteres (date-time), permite nulo | não |  |
-| `lastError` | cadeia de caracteres, permite nulo | não |  |
+| `activeSince` | cadeia de caracteres (date-time), anulável | não |  |
+| `lastSuccessAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `lastErrorAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `lastError` | cadeia de caracteres, anulável | não |  |
 | `savedInDashboard` | booleano | não |  |
 
 ### `TelemetrySignalTest` {#schema-telemetrysignaltest}
@@ -356,6 +356,6 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 |---|---|---|---|
 | `signal` | cadeia de caracteres | sim |  |
 | `success` | booleano | sim |  |
-| `error` | cadeia de caracteres, permite nulo | sim |  |
+| `error` | cadeia de caracteres, anulável | sim |  |
 
 {/* END GENERATED API REFERENCE */}

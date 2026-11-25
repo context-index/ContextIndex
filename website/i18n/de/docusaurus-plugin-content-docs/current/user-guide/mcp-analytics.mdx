@@ -6,7 +6,7 @@ description: "Die MCP-Tool-Aufrufe von Coding-Agenten und anderen MCP-Clients ü
 import Screenshot from '@site/src/components/Screenshot';
 
 Die **MCP-Analyse** zeigt, was MCP-Clients (Coding-Agenten, IDE-Assistenten, Chat-Anwendungen) mit ContextIndex tun: welche Tools
-sie aufrufen, wie oft, wie schnell, mit welchen Fehlern und wie viel Text sie zurückerhalten. Sie zählt die Aufrufe des entfernten MCP-Endpunkts
+sie aufrufen, wie oft, wie schnell, mit welchen Fehlern und wie viel Text sie zurückerhalten. Sie zählt die Aufrufe des Remote-MCP-Endpunkts
 (`/mcp`, HTTP) und lokaler MCP-Server, die mit `contextindex mcp` (stdio) gestartet werden und dieselbe Datenbank verwenden. Gespeichert werden
 nur aggregierte Daten: Tool-Namen, Ergebnisse, Zeitmessungen und Grössen, niemals die Argumente, Prompts oder Rückgabewerte.
 
@@ -57,7 +57,7 @@ aktualisiert sich nicht selbst. Beim Öffnen zeigt sie die letzten 24 Stunden, g
 |---|---|---|---|
 | 1 | <span class="ci-ui">Zeitraum</span> | Voreinstellungen und <span class="ci-ui">Eigener Zeitraum</span> | Standardmässig <span class="ci-ui">24 Std.</span>. Siehe [Der Zeitraum](./api-analytics#the-time-range). |
 | 2 | <span class="ci-ui">Gruppieren nach</span> | <span class="ci-ui">Endpunkt / Tool</span> (standardmässig: das Tool), <span class="ci-ui">Transport</span>, <span class="ci-ui">Benutzer</span>, <span class="ci-ui">API-Schlüssel</span>, <span class="ci-ui">OAuth-Client</span>, <span class="ci-ui">Client-Bezeichnung (selbst angegeben)</span>, <span class="ci-ui">Aufrufer</span>, <span class="ci-ui">Projekt</span>, <span class="ci-ui">Statuscode</span>, <span class="ci-ui">Statusklasse</span>, <span class="ci-ui">Anmeldeverfahren</span> | Die Dimension der [Tabelle](#tools). |
-| 3 | <span class="ci-ui">Transport</span> | <span class="ci-ui">Alle Transporte</span>, <span class="ci-ui">HTTP</span>, <span class="ci-ui">stdio (lokal)</span> | Der entfernte Endpunkt oder lokale stdio-Server. |
+| 3 | <span class="ci-ui">Transport</span> | <span class="ci-ui">Alle Transporte</span>, <span class="ci-ui">HTTP</span>, <span class="ci-ui">stdio (lokal)</span> | Der Remote-Endpunkt oder lokale stdio-Server. |
 | 4 | <span class="ci-ui">Benutzer</span> | <span class="ci-ui">Alle Benutzer</span> oder ein Benutzer | |
 | 5 | <span class="ci-ui">Projekt</span> | <span class="ci-ui">Alle Projekte</span> oder eine Projekt-ID | Aufrufe, die dieses Projekt angegeben haben. |
 | 6 | <span class="ci-ui">API-Schlüssel</span> | <span class="ci-ui">Alle API-Schlüssel</span> oder ein Schlüssel | |
@@ -177,5 +177,5 @@ Fünf kleine Tabellen derselben Aufrufe, jeweils mit <span class="ci-ui">Anfrage
 
 - [API-Analyse](./api-analytics): der gemeinsame Zeitraum, die Kennzahlen und Diagramme sowie die HTTP-Anfragen des MCP-Endpunkts.
 - [MCP](../mcp/) und [MCP-Tools](../mcp/tools).
-- [Remote MCP](../mcp/remote-mcp).
+- [Remote-MCP](../mcp/remote-mcp).
 - [Betriebsübersicht](./operations-dashboard).

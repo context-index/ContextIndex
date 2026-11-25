@@ -198,14 +198,8 @@ const sidebars: SidebarsConfig = {
         'troubleshooting/mcp-connection',
       ],
     },
-    {
-      type: 'category',
-      label: 'Benchmarks',
-      collapsed: true,
-      link: {type: 'doc', id: 'benchmarks/index'},
-      items: [
-      ],
-    },
+    // A plain doc item: its label is the page's (translated) title. An empty category kept the English label in every locale.
+    {type: 'doc', id: 'benchmarks/index'},
     {
       type: 'category',
       label: 'About',

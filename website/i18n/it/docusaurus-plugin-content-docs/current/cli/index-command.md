@@ -21,8 +21,8 @@ contextindex index [project ...] [--full] [--data <data-directory>]
 Per ogni progetto:
 
 1. Acquisisce il **blocco di indicizzazione** del progetto (un file in `<data>/locks`). Se il blocco è già detenuto da un altro processo, ad esempio l'app web, il
-   progetto viene saltato con il messaggio <span class="ci-msg">&lt;project&gt;: il progetto è in fase di indicizzazione da parte di un altro processo (ad esempio l'host web di
-   ContextIndex); riprova più tardi.</span>
+   progetto viene saltato con il messaggio <span class="ci-msg">&lt;project&gt;: the project is being indexed by another process (e.g. the
+   ContextIndex web host); try again later.</span>
 2. Registra un'esecuzione di indicizzazione con origine **CLI** e richiedente `cli`. L'esecuzione compare nell'app web nella
    cronologia di indicizzazione del progetto come qualsiasi altra esecuzione.
 3. Stampa `Indexing <project>...`, esegue la pipeline e stampa la **riga di riepilogo**:
@@ -54,16 +54,16 @@ progetti rimanenti della stessa chiamata vengono comunque avviati; premi di nuov
 |---|---|
 | `0` | Ogni progetto ha terminato con stato `Succeeded` o `CompletedWithErrors` (i problemi dei singoli file vengono registrati nella diagnostica dell'esecuzione). |
 | `1` | Almeno un progetto ha terminato con stato `Failed` o `Cancelled`, oppure è stato saltato perché un altro processo lo stava indicizzando. Gli altri progetti sono stati comunque elaborati. |
-| `2` | <span class="ci-msg">errore: Nessun progetto da indicizzare. Creane uno con «contextindex projects add».</span>: nessun progetto è abilitato e non è stato specificato alcun id. Si applica anche a ogni [errore generale](./index.md#exit-codes), ad esempio uno schema obsoleto. |
+| `2` | <span class="ci-msg">error: No projects to index. Create one with 'contextindex projects add'.</span>: nessun progetto è abilitato e non è stato specificato alcun id. Si applica anche a ogni [errore generale](./index.md#exit-codes), ad esempio uno schema obsoleto. |
 
 ## Messaggi {#messages}
 
 | Output | Causa | Soluzione |
 |---|---|---|
-| <span class="ci-msg">&lt;project&gt;: il progetto è in fase di indicizzazione da parte di un altro processo (ad esempio l'host web di ContextIndex); riprova più tardi.</span> | L'app web (o una seconda CLI) sta indicizzando questo progetto. | Attendi ed esegui di nuovo il comando oppure segui l'esecuzione nell'app web. |
-| <span class="ci-msg">nope: Non riuscito — Il progetto «nope» non esiste più.</span> (con una voce di log `fail:`) | L'id del progetto è errato. | `contextindex projects list` mostra gli id. |
-| <span class="ci-msg">Non riuscito — Saltato: il progetto combina worktree o branch dello stesso repository Git, una configurazione bloccata da questo server.</span> | Le cartelle del progetto combinano worktree o branch dello stesso repository, una configurazione vietata dai criteri del server. | Modifica le cartelle nell'app web (*Progetti → Modifica*). |
-| Il messaggio diagnostico <span class="ci-msg">Il progetto non ha cartelle sorgente abilitate.</span> nell'esecuzione | Tutte le cartelle del progetto sono disabilitate. | Abilita una cartella nell'app web. |
+| <span class="ci-msg">&lt;project&gt;: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.</span> | L'app web (o una seconda CLI) sta indicizzando questo progetto. | Attendi ed esegui di nuovo il comando oppure segui l'esecuzione nell'app web. |
+| <span class="ci-msg">nope: Failed — Project 'nope' no longer exists.</span> (con una voce di log `fail:`) | L'id del progetto è errato. | `contextindex projects list` mostra gli id. |
+| <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | Le cartelle del progetto combinano worktree o branch dello stesso repository, una configurazione vietata dai criteri del server. | Modifica le cartelle nell'app web (*Progetti → Modifica*). |
+| Il messaggio diagnostico <span class="ci-msg">The project has no enabled source folders.</span> nell'esecuzione | Tutte le cartelle del progetto sono disabilitate. | Abilita una cartella nell'app web. |
 
 I dettagli di un'esecuzione (diagnostica dei singoli file, tempi) si trovano nell'app web nella pagina del progetto e in [Processi di indicizzazione](../user-guide/indexing-jobs.mdx).
 Per le esecuzioni lente o non riuscite, consulta [Problemi di indicizzazione](../troubleshooting/indexing-problems.md).

@@ -48,9 +48,9 @@ The backup contains the Data Protection key ring (secrets): store it as securely
 | <span class="ci-msg">note: The PostgreSQL management database and PostgreSQL project databases are NOT included. Back them up with pg_dump.</span> | عندما تكون قاعدة بيانات الإدارة من نوع PostgreSQL. |
 | <span class="ci-msg">note: No key ring (keys/) existed.</span> | عندما لا يكون مجلد `keys/` قد أُنشئ بعد. |
 
-:::danger[النسخة الاحتياطية حساسة بقدر مجلد البيانات]
+:::danger[النسخة الاحتياطية حساسة بقدر دليل البيانات]
 
-تفك حلقة المفاتيح تشفير الأسرار المخزَّنة. احمِ النسخ الاحتياطية بالقدر نفسه الذي تحمي به مجلد البيانات ذاته، واحتفظ بها دائمًا مع نسخ قواعد البيانات: فقاعدة البيانات التي تفتقر إلى `keys/` المطابق لها لا يمكنها فك تشفير `database.json` أو كلمات مرور الموصلات أو مفاتيح OAuth. لا تُحذف النسخ الاحتياطية تلقائيًا أبدًا؛ احذف النسخ القديمة بنفسك (`<data>/backups`، `<data>/projects/backups`).
+تفك حلقة المفاتيح تشفير الأسرار المخزَّنة. احمِ النسخ الاحتياطية بالقدر نفسه الذي تحمي به دليل البيانات ذاته، واحتفظ بها دائمًا مع نسخ قواعد البيانات: فقاعدة البيانات التي تفتقر إلى `keys/` المطابق لها لا يمكنها فك تشفير `database.json` أو كلمات مرور الموصلات أو مفاتيح OAuth. لا تُحذف النسخ الاحتياطية تلقائيًا أبدًا؛ احذف النسخ القديمة بنفسك (`<data>/backups`، `<data>/projects/backups`).
 
 :::
 
@@ -82,7 +82,7 @@ Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (
 
 ## أخطاء النسخ الاحتياطي {#backup-errors}
 
-| الرسالة | حل |
+| الرسالة | الحل |
 |---|---|
 | <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | حرّر مساحة، أو استخدم `--output` على قرص آخر. |
 | <span class="ci-msg">error: The backup copy does not contain the same migration history as the database.</span> | تعذّر التحقق من النسخة؛ لم يُحتفظ بأي شيء. أعد التشغيل؛ وافحص القرص. |
@@ -114,4 +114,4 @@ docker compose -f compose.release.yaml exec contextindex contextindex backup
 
 - [النسخ الاحتياطي والاستعادة](../installation/backup-and-restore.md) و[الترقية](../installation/upgrading.md).
 - [contextindex migrate](./migrate.md): النسخ الاحتياطي التلقائي قبل الترقية.
-- [مجلد البيانات](../administration/data-directory.md).
+- [دليل البيانات](../administration/data-directory.md).

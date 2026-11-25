@@ -11,12 +11,12 @@ findest du unter [Aus Visual Studio starten](./visual-studio#tests); diese Seite
 
 | Suite | Was sie testet | Hinweise |
 |---|---|---|
-| `tests/ContextIndex.UnitTests` | Die Analyzer (C#, SQL, Markdown, Mermaid, HTML, Dart, der strukturelle Code-Analyzer, Konfiguration, Manifeste), Versionierung, kleine Sicherheitshilfsfunktionen | **Darf EF Core nicht referenzieren**: Die Tests des C#-Analyzers setzen voraus, dass EF Core-Typen nicht aufgelöst werden können. Schnelle Tests der Module liegen deshalb in den Integrationstests (`Modules/`). |
+| `tests/ContextIndex.UnitTests` | Die Analyzer (C#, SQL, Markdown, Mermaid, HTML, Dart, der strukturelle Code-Analyzer, Konfiguration, Manifeste), Versionierung, kleine Sicherheitshilfsfunktionen | **Darf EF Core nicht referenzieren**: Die Tests des C#-Analyzers setzen voraus, dass EF-Core-Typen nicht aufgelöst werden können. Schnelle Tests der Module liegen deshalb in den Integrationstests (`Modules/`). |
 | `tests/ContextIndex.IntegrationTests` | Module, Suche und Relevanz, die Wissensspeicher auf SQLite und PostgreSQL, MCP (auch den echten stdio-Server), Git, Plugins und das Plugin-Entwicklertool, OAuth, Sicherheit, das OpenAPI-Dokument, Upgrades und Migrationen, Chat, Benachrichtigungen, Überwachung, Nutzungsstatistik | Startet die CLI und `contextindex-plugin-dev` als untergeordnete Prozesse; die Webanwendung läuft im selben Prozess (`WebTestFactory`). Die Ordner sind nach dem jeweiligen Bereich benannt (`Mcp/`, `Git/`, `Upgrades/`, `Relevance/`, `Performance/`, …). |
 | `tests/ContextIndex.Web.Tests` | Blazor-Komponenten mit bUnit, die Ressourcendateien aller neun Sprachen | Schnell, ohne Browser. |
 | `tests/ContextIndex.E2ETests` | Die echte Webanwendung in Chromium ohne sichtbare Oberfläche mit Playwright für .NET | Jede Testklasse startet ihren eigenen Server (die Produktionszusammenstellung auf einem freien Loopback-Port, ein temporäres Datenverzeichnis, deterministische Test-Embeddings, sofern ein Test nicht das echte Modell benötigt); jeder Test erhält einen neuen Browserkontext. Führt Testsammlungen parallel mit höchstens 4 Threads aus (`xunit.runner.json`). |
 
-`tests/ContextIndex.TestIdentityProvider` ist ein simulierter OpenID Connect-Anbieter für die Anmeldetests und zum manuellen Ausprobieren von Single Sign-on
+`tests/ContextIndex.TestIdentityProvider` ist ein simulierter OpenID-Connect-Anbieter für die Anmeldetests und zum manuellen Ausprobieren von Single Sign-on
 ([Aus Visual Studio starten](./visual-studio#contextindextestidentityprovider)); er ist keine Suite.
 
 ## Tests ausführen {#running-the-tests}
@@ -116,7 +116,7 @@ Diese Tests laden nichts herunter: Lege die Modelldateien selbst dort ab (zum Be
 | `CONTEXTINDEX_E2E_HEADED=1` | Zeigt den Browser während der Ausführung der E2E-Tests an. |
 | `CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1` | Zeichnet die Migrations-Hashes auf ([Datenbankmigrationen](./database-migrations.md#the-recorded-migration-history)). |
 
-Die Screenshots der Dokumentation sind keine Tests: Sie stammen aus dem Generator in `tools/showcase` ([Dokumentation und
+Die Screenshots der Dokumentation sind keine Tests: Die Bilder stammen aus dem Generator in `tools/showcase` ([Dokumentation und
 Screenshots](./documentation.md)).
 
 ## Zuverlässige Tests schreiben {#writing-reliable-tests}
@@ -135,7 +135,7 @@ Screenshots](./documentation.md)).
   benötigen `CONTEXTINDEX_TEST_MODEL_DIR`.
 - **Grenzwerte für Zeitmessungs-Assertions** sind grosszügig bemessen (ausgelastete CI-Rechner); gemessene Werte gehören in eine Berichtsvariable, nicht in die
   Assertion.
-- **Analyzer-Tests** prüfen exakte Zeilennummern und den Gewissheitsgrad; erhöhe bei einer Änderung eines Analyzers dessen `Version` ([Analyzer und
+- **Analyzer-Tests** prüfen exakte Zeilennummern und den Sicherheitsgrad; erhöhe bei einer Änderung eines Analyzers dessen `Version` ([Analyzer und
   Sprachen](./analyzers.md#where-the-code-is)).
 - **Fehlgeschlagene Browsertests** schreiben einen Screenshot der gesamten Seite und einen Playwright-Trace nach
   `tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`; öffne einen Trace mit
@@ -161,7 +161,7 @@ Integrationstests in `tests/ContextIndex.IntegrationTests`, sofern keine Suite a
 | Bereich | Testklassen |
 |---|---|
 | Lokale Konten, Passwortrichtlinie, Kontosperrung, Wiederherstellung über die CLI | `AuthenticationSecurityTests`, `CentralModeAuthenticationTests`, `CliAccountRecoveryTests` |
-| Einrichtung beim ersten Start | `SetupSecurityTests` |
+| Ersteinrichtung | `SetupSecurityTests` |
 | Sitzungen, Cookies, CSRF, Antiforgery | `SessionSecurityTests`, `HttpHardeningTests`, `CentralModeHardeningTests`, `AuthenticationSecurityTests` |
 | Autorisierung, Projektisolation, erneute Prüfung der Administratorberechtigungen | `ProjectIsolationTests`, `AuthorizationMatrixTests`, `WebSecurityTests`, `LinkAndPathExposureTests`, `Reports/ReportTests`, UnitTests `Security/AccessScopeTests` |
 | API-Schlüssel | `ApiKeySecurityTests`, `WebSecurityTests` |

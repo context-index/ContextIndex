@@ -14,11 +14,11 @@ contextindex search <query> [--project <id>] [--mode hybrid|keyword|semantic] [-
 |---|---|---|
 | `<query>` | erforderlich | Der Suchtext. Mehrere Wörter bilden eine Suchanfrage (`search order status` sucht nach „order status“); setze sie in Anführungszeichen, um Shell-Zeichen beizubehalten. |
 | `--project <id>` | alle Projekte | Ein einzelnes Projekt durchsuchen. Die CLI liest jedes Projekt (sie agiert als lokaler Leser). |
-| `--mode <mode>` | `hybrid` | `hybrid` (Schlüsselwörter und Embeddings kombiniert), `keyword` (nur Volltext) oder `semantic` (nur Embeddings). |
+| `--mode <mode>` | `hybrid` | `hybrid` (Stichwörter und Embeddings kombiniert), `keyword` (nur Volltext) oder `semantic` (nur Embeddings). |
 | `--limit <n>` | `10` | Anzahl der auszugebenden Ergebnisse: die Seitengrösse der ersten Seite, begrenzt auf 1 … die konfigurierte maximale Seitengrösse (*Einstellungen*, standardmässig `50`). Bei einem Wert, der keine Zahl ist: `10`. |
 
 Nur die erste Seite wird ausgegeben; es gibt keine Option zum Blättern. Die Filter der Web-App und der API (Arten, Branch,
-Pfadpräfix, nur genehmigte, nur committete) sind hier nicht verfügbar.
+Pfadpräfix, nur freigegebene, nur committete) sind hier nicht verfügbar.
 
 ## Ausgabe {#output}
 
@@ -45,7 +45,7 @@ Pfadpräfix, nur genehmigte, nur committete) sind hier nicht verfügbar.
 - Warnungen werden vor den Ergebnissen als `warning: …`-Zeilen auf stderr ausgegeben.
 
 Der verwendete Modus kann vom angeforderten abweichen: Wenn für die durchsuchten Projekte keine Embeddings verfügbar sind, greift die
-hybride Suche auf Schlüsselwörter zurück.
+hybride Suche auf die Stichwortsuche zurück.
 
 ## Warnungen {#warnings}
 
@@ -74,7 +74,7 @@ contextindex search "Kündigung Vertrag" --mode semantic        # multilingual e
 
 PowerShell benötigt keine andere Syntax; setze die Suchanfrage auf dieselbe Weise in Anführungszeichen.
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Suche](../user-guide/search.mdx) im Benutzerhandbuch: Modi, Filter und Rangfolge.
 - [Modelle und Embeddings](../user-guide/models-and-embeddings.mdx).

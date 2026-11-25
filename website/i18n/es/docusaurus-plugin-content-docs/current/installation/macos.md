@@ -79,7 +79,7 @@ contextindex info
 
 ContextIndex no tiene ningún elemento en la barra de menús ni ningún ítem de inicio propio. Un agente de launchd lo inicia cuando usted inicia sesión y lo reinicia si se detiene.
 El archivo incluye un ejemplo, `contrib/launchd/local.contextindex.plist`, para una instalación en `/opt/contextindex/current`; se
-describe en [Ejecutar como servicio](../administration/running-as-a-service.md#macos-launchd). Para la carpeta utilizada en esta página, cree
+describe en [Ejecución como servicio](../administration/running-as-a-service.md#macos-launchd). Para la carpeta utilizada en esta página, cree
 el agente de la siguiente manera:
 
 ```xml title="~/Library/LaunchAgents/org.contextindex.web.plist"
@@ -136,9 +136,9 @@ En macOS, el anillo de claves del directorio de datos se almacena sin cifrar, a 
 
 | Síntoma | Causa | Solución |
 |---|---|---|
-| *No se puede abrir porque no se puede verificar el desarrollador*, o *la política del sistema no permite cargar la biblioteca* | Atributo de cuarentena | `xattr -dr com.apple.quarantine <folder>` ([más arriba](#gatekeeper-and-quarantine)) |
-| *La dirección ya está en uso* | El puerto 5184 está ocupado. | Detenga el otro proceso o inicie con `--urls http://127.0.0.1:5185`. |
-| No se indexa una carpeta de Documentos o Escritorio | Protección de la privacidad de macOS | Permita el acceso en Configuración del Sistema → Privacidad y Seguridad → Archivos y carpetas (o Acceso total al disco), o mueva los orígenes. |
+| *No se puede abrir porque no se puede verificar el desarrollador*, o *library load disallowed by system policy* | Atributo de cuarentena | `xattr -dr com.apple.quarantine <folder>` ([más arriba](#gatekeeper-and-quarantine)) |
+| *address already in use* | El puerto 5184 está ocupado. | Detenga el otro proceso o inicie con `--urls http://127.0.0.1:5185`. |
+| No se indexa una carpeta de Documentos o Escritorio | Protección de la privacidad de macOS | Permita el acceso en Ajustes del Sistema → Privacidad y seguridad → Archivos y carpetas (o Acceso total al disco), o mueva los orígenes. |
 | El chat de IA local es más lento que en un PC con GPU | No hay aceleración por GPU en macOS | Es lo previsto; elija un modelo más pequeño. |
 
 Más información: [Solución de problemas](../troubleshooting/).
@@ -146,4 +146,4 @@ Más información: [Solución de problemas](../troubleshooting/).
 ## Páginas relacionadas {#related-pages}
 
 - [Inicio rápido](../getting-started/quick-start)
-- [Actualizar](./upgrading), [Copia de seguridad y restauración](./backup-and-restore), [Desinstalar](./uninstall)
+- [Actualización](./upgrading), [Copia de seguridad y restauración](./backup-and-restore), [Desinstalar](./uninstall)

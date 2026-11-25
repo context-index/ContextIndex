@@ -1,6 +1,6 @@
 ---
 title: قابلية المراقبة
-description: نقاط نهاية قابلية المراقبة في واجهة HTTP API الخاصة بـ ContextIndex، مع تفاصيل الوصول والمعلمات ومحتويات الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+description: نقاط نهاية قابلية المراقبة في واجهة HTTP API الخاصة بـ ContextIndex، مع متطلبات الوصول والمعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.
 toc_max_heading_level: 2
 ---
 
@@ -57,9 +57,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -142,9 +142,9 @@ curl -X PUT \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -221,22 +221,22 @@ curl -X POST \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `type` | string، يقبل null | لا |  |
-| `title` | string، يقبل null | لا |  |
-| `status` | integer (int32)، يقبل null | لا |  |
-| `detail` | string، يقبل null | لا |  |
-| `instance` | string، يقبل null | لا |  |
-| `errors` | خريطة من string إلى مصفوفة من string | لا |  |
+| `type` | سلسلة نصية، يقبل null | لا |  |
+| `title` | سلسلة نصية، يقبل null | لا |  |
+| `status` | عدد صحيح (int32)، يقبل null | لا |  |
+| `detail` | سلسلة نصية، يقبل null | لا |  |
+| `instance` | سلسلة نصية، يقبل null | لا |  |
+| `errors` | خريطة من السلاسل النصية إلى قيم من النوع مصفوفة من السلاسل النصية | لا |  |
 
 ### `LocalLogSettings` {#schema-locallogsettings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `enabled` | boolean | لا |  |
-| `directory` | string، يقبل null | لا |  |
-| `minimumLevel` | string | لا |  |
-| `maxFileSizeMb` | integer (int32) | لا |  |
-| `diskFreeWarningMb` | integer (int32) | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `directory` | سلسلة نصية، يقبل null | لا |  |
+| `minimumLevel` | سلسلة نصية | لا |  |
+| `maxFileSizeMb` | عدد صحيح (int32) | لا |  |
+| `diskFreeWarningMb` | عدد صحيح (int32) | لا |  |
 | `retention` | [`LogRetentionSettings`](#schema-logretentionsettings) | لا |  |
 | `securityRetention` | [`LogRetentionSettings`](#schema-logretentionsettings) | لا |  |
 
@@ -244,61 +244,61 @@ curl -X POST \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `retentionDays` | integer (int32) | لا |  |
-| `maxTotalSizeMb` | integer (int32) | لا |  |
-| `sizeCapAction` | string | لا |  |
-| `autoDeletes` | boolean | لا |  |
+| `retentionDays` | عدد صحيح (int32) | لا |  |
+| `maxTotalSizeMb` | عدد صحيح (int32) | لا |  |
+| `sizeCapAction` | سلسلة نصية | لا |  |
+| `autoDeletes` | قيمة منطقية | لا |  |
 
 ### `LogStoreStatus` {#schema-logstorestatus}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `enabled` | boolean | لا |  |
-| `folder` | string | نعم |  |
-| `configuredFolder` | string | نعم |  |
-| `fallbackActive` | boolean | لا |  |
-| `writable` | boolean | لا |  |
-| `error` | string، يقبل null | لا |  |
-| `freeBytes` | integer (int64)، يقبل null | لا |  |
-| `diskLow` | boolean | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `folder` | سلسلة نصية | نعم |  |
+| `configuredFolder` | سلسلة نصية | نعم |  |
+| `fallbackActive` | قيمة منطقية | لا |  |
+| `writable` | قيمة منطقية | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `freeBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `diskLow` | قيمة منطقية | لا |  |
 | `streams` | مصفوفة من [`LogStreamStatus`](#schema-logstreamstatus) | نعم |  |
 
 ### `LogStreamStatus` {#schema-logstreamstatus}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `stream` | string | نعم |  |
-| `folder` | string | نعم |  |
-| `activeFile` | string، يقبل null | لا |  |
-| `totalBytes` | integer (int64) | لا |  |
-| `files` | integer (int32) | لا |  |
-| `oldestDay` | string (date)، يقبل null | لا |  |
-| `capReached` | boolean | لا |  |
-| `dropped` | integer (int64) | لا |  |
+| `stream` | سلسلة نصية | نعم |  |
+| `folder` | سلسلة نصية | نعم |  |
+| `activeFile` | سلسلة نصية، يقبل null | لا |  |
+| `totalBytes` | عدد صحيح (int64) | لا |  |
+| `files` | عدد صحيح (int32) | لا |  |
+| `oldestDay` | سلسلة نصية (date)، يقبل null | لا |  |
+| `capReached` | قيمة منطقية | لا |  |
+| `dropped` | عدد صحيح (int64) | لا |  |
 
 ### `ObservabilitySaveRequest` {#schema-observabilitysaverequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | نعم |  |
-| `headers` | string، يقبل null | نعم |  |
+| `headers` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `ObservabilitySettings` {#schema-observabilitysettings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `exportEnabled` | boolean | لا |  |
-| `endpoint` | string، يقبل null | لا |  |
-| `protocol` | string، يقبل null | لا |  |
-| `headerNames` | مصفوفة من string | لا |  |
-| `exportIntervalSeconds` | integer (int32) | لا |  |
-| `metricsEnabled` | boolean | لا |  |
-| `metrics` | خريطة من string إلى boolean | لا |  |
-| `tracesEnabled` | boolean | لا |  |
-| `traceSampleRatio` | number (double) | لا |  |
-| `logsEnabled` | boolean | لا |  |
-| `logMinimumLevel` | string | لا |  |
-| `includeUserNames` | boolean | لا |  |
+| `exportEnabled` | قيمة منطقية | لا |  |
+| `endpoint` | سلسلة نصية، يقبل null | لا |  |
+| `protocol` | سلسلة نصية، يقبل null | لا |  |
+| `headerNames` | مصفوفة من السلاسل النصية | لا |  |
+| `exportIntervalSeconds` | عدد صحيح (int32) | لا |  |
+| `metricsEnabled` | قيمة منطقية | لا |  |
+| `metrics` | خريطة من السلاسل النصية إلى قيم من النوع قيمة منطقية | لا |  |
+| `tracesEnabled` | قيمة منطقية | لا |  |
+| `traceSampleRatio` | عدد (double) | لا |  |
+| `logsEnabled` | قيمة منطقية | لا |  |
+| `logMinimumLevel` | سلسلة نصية | لا |  |
+| `includeUserNames` | قيمة منطقية | لا |  |
 | `localLogs` | [`LocalLogSettings`](#schema-locallogsettings) | لا |  |
 
 ### `ObservabilityView` {#schema-observabilityview}
@@ -308,53 +308,53 @@ curl -X POST \
 | `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | نعم |  |
 | `export` | [`TelemetryExportStatus`](#schema-telemetryexportstatus) | نعم |  |
 | `logs` | [`LogStoreStatus`](#schema-logstorestatus) | نعم |  |
-| `savedInDashboard` | boolean | نعم |  |
-| `environmentEndpoint` | string، يقبل null | نعم |  |
-| `defaultLogFolder` | string | نعم |  |
+| `savedInDashboard` | قيمة منطقية | نعم |  |
+| `environmentEndpoint` | سلسلة نصية، يقبل null | نعم |  |
+| `defaultLogFolder` | سلسلة نصية | نعم |  |
 
 ### `ObservabilityViewTestRequest` {#schema-observabilityviewtestrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | نعم |  |
-| `headers` | string، يقبل null | نعم |  |
+| `headers` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `TelemetryConnectionTest` {#schema-telemetryconnectiontest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `success` | boolean | نعم |  |
-| `endpoint` | string | نعم |  |
-| `protocol` | string | نعم |  |
+| `success` | قيمة منطقية | نعم |  |
+| `endpoint` | سلسلة نصية | نعم |  |
+| `protocol` | سلسلة نصية | نعم |  |
 | `signals` | مصفوفة من [`TelemetrySignalTest`](#schema-telemetrysignaltest) | نعم |  |
-| `milliseconds` | number (double) | نعم |  |
+| `milliseconds` | عدد (double) | نعم |  |
 
 ### `TelemetryExportStatus` {#schema-telemetryexportstatus}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `active` | boolean | لا |  |
-| `inactiveReason` | string، يقبل null | لا |  |
-| `endpoint` | string، يقبل null | لا |  |
-| `protocol` | string، يقبل null | لا |  |
-| `source` | string، يقبل null | لا |  |
-| `headerCount` | integer (int32) | لا |  |
-| `metrics` | boolean | لا |  |
-| `traces` | boolean | لا |  |
-| `logs` | boolean | لا |  |
-| `exportIntervalSeconds` | integer (int32) | لا |  |
-| `activeSince` | string (date-time)، يقبل null | لا |  |
-| `lastSuccessAt` | string (date-time)، يقبل null | لا |  |
-| `lastErrorAt` | string (date-time)، يقبل null | لا |  |
-| `lastError` | string، يقبل null | لا |  |
-| `savedInDashboard` | boolean | لا |  |
+| `active` | قيمة منطقية | لا |  |
+| `inactiveReason` | سلسلة نصية، يقبل null | لا |  |
+| `endpoint` | سلسلة نصية، يقبل null | لا |  |
+| `protocol` | سلسلة نصية، يقبل null | لا |  |
+| `source` | سلسلة نصية، يقبل null | لا |  |
+| `headerCount` | عدد صحيح (int32) | لا |  |
+| `metrics` | قيمة منطقية | لا |  |
+| `traces` | قيمة منطقية | لا |  |
+| `logs` | قيمة منطقية | لا |  |
+| `exportIntervalSeconds` | عدد صحيح (int32) | لا |  |
+| `activeSince` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastSuccessAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastErrorAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastError` | سلسلة نصية، يقبل null | لا |  |
+| `savedInDashboard` | قيمة منطقية | لا |  |
 
 ### `TelemetrySignalTest` {#schema-telemetrysignaltest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `signal` | string | نعم |  |
-| `success` | boolean | نعم |  |
-| `error` | string، يقبل null | نعم |  |
+| `signal` | سلسلة نصية | نعم |  |
+| `success` | قيمة منطقية | نعم |  |
+| `error` | سلسلة نصية، يقبل null | نعم |  |
 
 {/* END GENERATED API REFERENCE */}

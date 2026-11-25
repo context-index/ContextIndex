@@ -1,6 +1,6 @@
 ---
 title: "contextindex models"
-description: "Listar, transferir, verificar e eliminar os modelos de embedding locais a partir da linha de comandos, incluindo a aceitação de licenças, mirrors e a instalação offline."
+description: "Listar, transferir, verificar e eliminar os modelos de embedding locais a partir da linha de comandos, incluindo a aceitação de licenças, espelhos e a instalação offline."
 ---
 
 `contextindex models` gere os **modelos de embedding** do catálogo: os modelos que transformam texto em vetores para a pesquisa semântica e
@@ -19,7 +19,7 @@ por si só equivale a `models list`.
 
 :::note[Apenas modelos de embedding]
 
-Os modelos de conversa do Chat de IA (ficheiros GGUF para llama.cpp) não são geridos pela CLI: transfira-os e atribua-os na aplicação Web em
+Os modelos de chat do Chat de IA (ficheiros GGUF para llama.cpp) não são geridos pela CLI: transfira-os e atribua-os na aplicação web em
 [Modelos de IA locais](../user-guide/local-ai-models).
 
 :::
@@ -35,7 +35,7 @@ bge-m3  not installed  2178 MB  BGE-M3 (fp32, 1024 dimensions)  [Large; MIT]
 snowflake-arctic-embed-l-v2.0  not installed  559 MB  Snowflake Arctic Embed L v2.0 (int8, 1024 dimensions)  [Large; Apache-2.0]
 ```
 
-Cada linha contém: o identificador, `installed` ou `not installed` (neste diretório de dados), o tamanho da transferência em MB, o nome de apresentação e, entre parênteses retos, a
+Cada linha contém: o identificador, `installed` ou `not installed` (neste diretório de dados), o tamanho da transferência em MB, o nome a apresentar e, entre parênteses retos, a
 recomendação e a licença. As recomendações são `Fast` (o mais pequeno e mais rápido, a predefinição), `BestQuality` (a qualidade mais elevada
 medida, também para código-fonte), `Large` (qualidade elevada, transferência grande e execução lenta na CPU) e `None`. Os modelos assinalados com
 `needs --accept-license` têm termos de licença que devem ser aceites antes da transferência. A escolha do modelo adequado a cada projeto é explicada
@@ -52,7 +52,7 @@ Transfere os ficheiros do modelo, verifica cada ficheiro face ao **SHA-256** e a
   seguinte.
 - Nenhum ficheiro é escrito para além do tamanho indicado no catálogo (mais uma pequena margem) antes de ser verificado.
 - Uma nova transferência substitui os ficheiros instalados.
-- Uma aplicação Web em execução que utilize o mesmo diretório de dados usa o modelo na execução de indexação seguinte. Os fragmentos existentes dos projetos que usam o
+- Uma aplicação web em execução que utilize o mesmo diretório de dados usa o modelo na execução de indexação seguinte. Os fragmentos existentes dos projetos que usam o
   modelo recebem embeddings nessa altura (ou através de [`contextindex index`](./index-command.md)).
 
 ### Aceitação da licença {#license-acceptance}
@@ -65,10 +65,10 @@ terms and repeat with --accept-license to accept them.</span> (código de saída
 Com `--accept-license`, a aceitação é escrita no registo de auditoria (`model.license-accepted`, autor `cli`, com a licença e o respetivo
 URL) antes de a transferência começar.
 
-### Mirrors e instalação offline {#mirrors-and-offline-installation}
+### Espelhos e instalação offline {#mirrors-and-offline-installation}
 
 Por predefinição, os ficheiros provêm do repositório original do modelo no Hugging Face. Para redes empresariais, defina
-`ContextIndex__Models__DownloadBaseUrl` como um mirror compatível com o Hugging Face (mesma estrutura de caminhos,
+`ContextIndex__Models__DownloadBaseUrl` como um espelho compatível com o Hugging Face (mesma estrutura de caminhos,
 `{base}/{organization}/{repository}/resolve/{revision}/{file}`). A verificação SHA-256 aplica-se em ambos os casos.
 
 Sem qualquer acesso à rede, copie os ficheiros do modelo (para o modelo predefinido, `model.onnx` e `tokenizer.json`) para
@@ -79,9 +79,9 @@ Sem qualquer acesso à rede, copie os ficheiros do modelo (para o modelo predefi
 | Mensagem | Código de saída | Causa e solução |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | Não é um identificador do catálogo. `contextindex models list` apresenta os identificadores. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | A transferência (ou o mirror) forneceu bytes diferentes. Nada foi instalado; tente novamente e verifique o mirror. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | A transferência (ou o espelho) forneceu bytes diferentes. Nada foi instalado; tente novamente e verifique o espelho. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | O servidor enviou mais dados do que o catálogo permite. Nada foi instalado. |
-| `Unhandled exception. System.Net.Http.HttpRequestException: …` | outro | Sem ligação ao servidor de transferências (offline, proxy, firewall, URL do mirror incorreto). Verifique a rede ou use um mirror ou a instalação offline. |
+| `Unhandled exception. System.Net.Http.HttpRequestException: …` | outro | Sem ligação ao servidor de transferências (offline, proxy, firewall, URL do espelho incorreto). Verifique a rede ou use um espelho ou a instalação offline. |
 
 ## models verify {#models-verify}
 
@@ -126,5 +126,5 @@ docker compose exec contextindex contextindex models download
 ## Páginas relacionadas {#related-pages}
 
 - [Modelos e embeddings](../user-guide/models-and-embeddings.mdx): escolha de um modelo, perfis e nova geração de embeddings.
-- [Modelos de IA locais](../user-guide/local-ai-models): os modelos de conversa.
+- [Modelos de IA locais](../user-guide/local-ai-models): os modelos de chat.
 - [contextindex search](./search.md) e [contextindex index](./index-command.md).

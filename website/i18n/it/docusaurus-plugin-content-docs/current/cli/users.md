@@ -23,10 +23,10 @@ esegue l'host web, usando la sua directory dei dati: altrimenti modificheranno u
 `setup-admin` e `reset-password` leggono la password dalla variabile d'ambiente **`CONTEXTINDEX_ADMIN_PASSWORD`** se è
 impostata; altrimenti la richiedono nel terminale senza visualizzarla (Backspace funziona, Invio termina l'immissione).
 
-- Richieste: <span class="ci-msg">Password dell'amministratore (min. 12 caratteri):</span> e <span class="ci-msg">Nuova password (min. 12
-  caratteri):</span>. La password viene richiesta **una sola volta**; non è prevista una conferma, quindi digitala con attenzione.
+- Richieste: <span class="ci-msg">Administrator password (min. 12 characters):</span> e <span class="ci-msg">New password (min. 12
+  characters):</span>. La password viene richiesta **una sola volta**; non è prevista una conferma, quindi digitala con attenzione.
 - Quando l'input è reindirizzato (uno script, una pipe, `docker compose exec -T`), la password non viene richiesta e il comando si interrompe con
-  <span class="ci-msg">errore: Imposta CONTEXTINDEX_ADMIN_PASSWORD quando l'input è reindirizzato.</span>
+  <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span>
 - Le regole per la password sono le stesse dell'app web: almeno **12 caratteri**, di cui almeno **4 diversi**; non sono
   richieste categorie specifiche di caratteri. Va bene anche una passphrase lunga.
 
@@ -48,8 +48,8 @@ Crea il **primo amministratore** di un'installazione che non ha ancora utenti: l
 | `--display-name <name>` | il nome utente | Il nome mostrato nell'interfaccia. |
 | `--email <address>` | nessuno | Indirizzo e-mail facoltativo. Se specificato, viene salvato come confermato. |
 
-In caso di successo: <span class="ci-msg">Amministratore «&lt;user&gt;» creato.</span> (e la riga di log
-<span class="ci-msg">Configurazione iniziale completata: amministratore «&lt;user&gt;» creato</span>), seguiti dai **10
+In caso di successo: <span class="ci-msg">Administrator '&lt;user&gt;' created.</span> (e la riga di log
+<span class="ci-msg">First-run setup completed: administrator '&lt;user&gt;' created</span>), seguiti dai **10
 codici di recupero** dell'amministratore, visualizzati solo in questa occasione:
 
 ```text
@@ -80,9 +80,9 @@ modificano in seguito in *Amministrazione*. Per usare PostgreSQL fin dall'inizio
 
 | Messaggio | Codice di uscita | Causa e soluzione |
 |---|---|---|
-| <span class="ci-msg">errore: Esiste già un amministratore.</span> | `2` | L'installazione ha già degli utenti. Accedi oppure usa `reset-password`. |
-| <span class="ci-msg">errore: Validazione non riuscita: password: Le password devono contenere almeno 12 caratteri.</span> | `2` | Password troppo corta. Le altre regole per la password vengono segnalate allo stesso modo, ad esempio <span class="ci-msg">Le password devono contenere almeno 4 caratteri diversi.</span> |
-| <span class="ci-msg">errore: Imposta CONTEXTINDEX_ADMIN_PASSWORD quando l'input è reindirizzato.</span> | `2` | Nessun terminale disponibile per richiedere la password. |
+| <span class="ci-msg">error: An administrator already exists.</span> | `2` | L'installazione ha già degli utenti. Accedi oppure usa `reset-password`. |
+| <span class="ci-msg">error: Validation failed: password: Passwords must be at least 12 characters.</span> | `2` | Password troppo corta. Le altre regole per la password vengono segnalate allo stesso modo, ad esempio <span class="ci-msg">Passwords must use at least 4 different characters.</span> |
+| <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span> | `2` | Nessun terminale disponibile per richiedere la password. |
 
 Docker, senza terminale:
 
@@ -98,12 +98,12 @@ docker compose exec contextindex contextindex setup-admin admin --display-name "
 
 ## setup-token {#setup-token}
 
-Mostra o rinnova il **token di configurazione** monouso di una nuova installazione ([Configurazione iniziale](../getting-started/first-run-setup#the-setup-token)).
+Mostra o rinnova il **token di configurazione** monouso di una nuova installazione ([Configurazione al primo avvio](../getting-started/first-run-setup#the-setup-token)).
 È utile quando il token nel log è scaduto o il log non è accessibile.
 
 | Comando | Effetto |
 |---|---|
-| `contextindex setup-token` | Indica se un token è valido: <span class="ci-msg">Un token di configurazione è valido fino a ….</span>, <span class="ci-msg">L'ultimo token di configurazione è scaduto.</span> oppure <span class="ci-msg">Non è ancora stato emesso alcun token di configurazione.</span>, e dove il server lo visualizza. Viene memorizzato solo l'hash, quindi il token stesso non può essere mostrato di nuovo. |
+| `contextindex setup-token` | Indica se un token è valido: <span class="ci-msg">A setup token is valid until ….</span>, <span class="ci-msg">The last setup token has expired.</span> oppure <span class="ci-msg">No setup token has been issued yet.</span>, e dove il server lo visualizza. Viene memorizzato solo l'hash, quindi il token stesso non può essere mostrato di nuovo. |
 | `contextindex setup-token --new` | Emette un nuovo token e lo visualizza nello stesso riquadro usato dal server (con l'indirizzo di configurazione se `ContextIndex:PublicBaseUrl` è impostato). Il token precedente smette di funzionare. L'operazione viene registrata nel registro di audit come `setup.token-issued` (il valore non viene mai registrato). |
 
 ```bash
@@ -113,22 +113,22 @@ docker compose exec contextindex contextindex setup-token --new                 
 
 | Messaggio | Codice di uscita | Causa |
 |---|---|---|
-| <span class="ci-msg">errore: La configurazione è completa: esiste un amministratore, quindi non è necessario né accettato alcun token di configurazione.</span> | `2` | La configurazione è completata; accedi direttamente. |
+| <span class="ci-msg">error: Setup is complete: an administrator exists, so no setup token is needed or accepted.</span> | `2` | La configurazione è completata; accedi direttamente. |
 
 ## reset-password {#reset-password}
 
 Imposta una nuova password per un utente locale, **rimuove il blocco dell'accesso** e azzera il contatore dei tentativi di accesso non riusciti. Le sessioni esistenti dell'utente vengono
 disconnesse (il contrassegno di sicurezza cambia) e la reimpostazione viene registrata nel registro di audit (`user.password-reset`, autore `cli`).
 
-Output: <span class="ci-msg">Password reimpostata; l'account è sbloccato e le sessioni esistenti sono disconnesse.</span> Per un account locale,
-anche <span class="ci-msg">Al prossimo accesso l'utente salva un nuovo set di codici di recupero (quelli precedenti non funzionano più).</span> I secondi
+Output: <span class="ci-msg">Password reset; the account is unlocked and existing sessions are signed out.</span> Per un account locale,
+anche <span class="ci-msg">At the next sign-in the user saves a new set of recovery codes (the old ones no longer work).</span> I secondi
 fattori e le passkey vengono mantenuti; vedi [reset-sign-in-methods](#reset-sign-in-methods).
 
 | Messaggio | Codice di uscita | Causa |
 |---|---|---|
-| <span class="ci-msg">errore: Uso: contextindex reset-password &lt;user&gt;</span> | `2` | Nome utente mancante. |
-| <span class="ci-msg">errore: Utente non trovato.</span> | `2` | Nessun utente con questo nome utente (il nome utente, non il nome visualizzato o l'indirizzo e-mail). |
-| <span class="ci-msg">errore: Le password devono contenere almeno 12 caratteri.</span> | `2` | La nuova password non rispetta una regola per la password (più regole vengono elencate su una sola riga). |
+| <span class="ci-msg">error: Usage: contextindex reset-password &lt;user&gt;</span> | `2` | Nome utente mancante. |
+| <span class="ci-msg">error: User not found.</span> | `2` | Nessun utente con questo nome utente (il nome utente, non il nome visualizzato o l'indirizzo e-mail). |
+| <span class="ci-msg">error: Passwords must be at least 12 characters.</span> | `2` | La nuova password non rispetta una regola per la password (più regole vengono elencate su una sola riga). |
 
 ```bash
 contextindex reset-password admin
@@ -150,15 +150,15 @@ dall'interfaccia ([Reimposta i metodi di accesso](../administration/users-and-ac
 fattori di un account locale, ne termina le sessioni e revoca i dispositivi ricordati; al prossimo accesso l'utente salva nuovi codici di recupero e configura nuovamente un
 secondo fattore, se richiesto. La password non viene modificata. L'operazione viene registrata nel registro di audit come `user.sign-in-methods-reset`.
 
-Output: <span class="ci-msg">I secondi fattori e le passkey di «&lt;user&gt;» sono stati rimossi; le sessioni esistenti sono disconnesse.</span>
-<span class="ci-msg">Al prossimo accesso l'utente salva un nuovo set di codici di recupero e configura nuovamente un secondo fattore, se
-richiesto.</span>
+Output: <span class="ci-msg">The second factors and passkeys of '&lt;user&gt;' were removed; existing sessions are signed out.</span>
+<span class="ci-msg">At the next sign-in the user saves a new set of recovery codes and sets up a second factor again if one is
+required.</span>
 
 | Messaggio | Codice di uscita | Causa |
 |---|---|---|
-| <span class="ci-msg">errore: Uso: contextindex reset-sign-in-methods &lt;user&gt;</span> | `2` | Nome utente mancante. |
-| <span class="ci-msg">errore: Utente non trovato.</span> | `2` | Nome utente errato. |
-| <span class="ci-msg">errore: L'account accede tramite un provider di identità; i suoi metodi di accesso sono gestiti dal provider.</span> | `2` | Un account con accesso Single Sign-On. |
+| <span class="ci-msg">error: Usage: contextindex reset-sign-in-methods &lt;user&gt;</span> | `2` | Nome utente mancante. |
+| <span class="ci-msg">error: User not found.</span> | `2` | Nome utente errato. |
+| <span class="ci-msg">error: The account signs in with an identity provider; its sign-in methods are managed there.</span> | `2` | Un account con accesso Single Sign-On. |
 
 ## unlock {#unlock}
 
@@ -166,12 +166,12 @@ Rimuove un **blocco dell'accesso** senza modificare la password. Dopo 5 tentativ
 rimuove immediatamente il blocco e azzera il contatore. L'operazione viene registrata nel registro di audit come `user.unlocked`. Nell'interfaccia web, gli amministratori eseguono la
 stessa operazione con il pulsante [Sblocca](../administration/users-and-access.mdx#unlock-an-account) di un account bloccato.
 
-Output: <span class="ci-msg">Utente «&lt;user&gt;» sbloccato.</span> Il comando riesce anche se l'account non era bloccato.
+Output: <span class="ci-msg">User '&lt;user&gt;' unlocked.</span> Il comando riesce anche se l'account non era bloccato.
 
 | Messaggio | Codice di uscita | Causa |
 |---|---|---|
-| <span class="ci-msg">errore: Uso: contextindex unlock &lt;user&gt;</span> | `2` | Nome utente mancante. |
-| <span class="ci-msg">errore: Utente non trovato.</span> | `2` | Nome utente errato. |
+| <span class="ci-msg">error: Usage: contextindex unlock &lt;user&gt;</span> | `2` | Nome utente mancante. |
+| <span class="ci-msg">error: User not found.</span> | `2` | Nome utente errato. |
 
 `unlock` non abilita un account **disabilitato**; un amministratore lo abilita in *Amministrazione → Utenti e accessi*.
 
@@ -183,7 +183,7 @@ quando nessun amministratore riesce ad accedere. Proteggi quindi la directory de
 
 ## Pagine correlate {#related-pages}
 
-- [Configurazione iniziale](../getting-started/first-run-setup).
+- [Configurazione al primo avvio](../getting-started/first-run-setup).
 - [Recupero della password](../administration/password-recovery.mdx): tutti i modi per recuperare l'accesso a un account.
 - [Utenti e accessi](../administration/users-and-access.mdx).
 - [Problemi di accesso](../troubleshooting/sign-in-problems.mdx).

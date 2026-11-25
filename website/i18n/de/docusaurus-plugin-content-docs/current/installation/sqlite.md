@@ -26,7 +26,7 @@ Der Ordner der Projektdatenbanken lässt sich mit `ContextIndex:Storage:SqliteDi
 
 | Funktion | Mit SQLite |
 |---|---|
-| Schlüsselwortsuche | FTS5-Volltextindex (BM25), der Bezeichner berücksichtigt |
+| Stichwortsuche | FTS5-Volltextindex (BM25), der Bezeichner berücksichtigt |
 | Semantische Suche | Exakte Suche über alle Vektoren des Projekts, im Arbeitsspeicher, mit SIMD-Instruktionen |
 | Gleichzeitige Zugriffe | WAL-Modus: viele lesende Zugriffe, ein schreibender Zugriff pro Datei. Verschiedene Projekte werden parallel indiziert, da jedes seine eigene Datei hat. |
 | Vektoren im Arbeitsspeicher | Werden bei der ersten semantischen Suche in einem Projekt oder beim Aufwärmen während des Starts (`ContextIndex:Search:WarmUp`) als int8 geladen (etwa ein Viertel ihrer Grösse im Float-Format: ≈ 90 MB für 117,000 Vektoren mit 768 Dimensionen). Werden nach 15 Minuten ohne semantische Suche (`ContextIndex:Storage:VectorCacheIdleMinutes`) oder bei Speicherknappheit nach einer Minute freigegeben. |
@@ -75,7 +75,7 @@ und wird danach aufbewahrt.</span> Zwei Methoden:
 
 | Methode | Wirkung |
 |---|---|
-| <span class="ci-ui">Vorhandene Daten migrieren</span> | Kopiert Dokumente, Chunks, Fakten, Beziehungen, Analysatorzustand und Vektoren; Bezeichner bleiben innerhalb der neuen Datenbank erhalten. |
+| <span class="ci-ui">Vorhandene Daten migrieren</span> | Kopiert Dokumente, Chunks, Fakten, Beziehungen, Analyzer-Zustand und Vektoren; Bezeichner bleiben innerhalb der neuen Datenbank erhalten. |
 | <span class="ci-ui">Aus den Quellen neu indizieren</span> | Baut alles aus den Quellordnern neu auf. Wissen, das sich aus den aktuellen Quellen nicht reproduzieren lässt, wird nicht übernommen. |
 
 Ein PostgreSQL-Server muss zuerst unter Administration → Datenbankverbindungen gespeichert werden ([PostgreSQL mit pgvector](./postgresql)).
@@ -107,7 +107,7 @@ Dabei werden die Verwaltungsdatenbank, jede SQLite-Projektdatenbank, der Schlüs
 | Langsame Suchen auf einem Netzlaufwerk | SQLite ist auf Netzwerkdateisystemen langsam, und seine Dateisperren sind dort unzuverlässig. | Belasse das Datenverzeichnis auf einem lokalen Laufwerk. |
 | Die erste semantische Suche dauert Sekunden | Modell und Vektoren werden bei Bedarf geladen. | Das ist einmal pro Start (und nach Ablauf der Inaktivitätszeit) zu erwarten. Verwende für sehr grosse Projekte PostgreSQL. |
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [PostgreSQL mit pgvector](./postgresql)
 - [Sicherung und Wiederherstellung](./backup-and-restore)

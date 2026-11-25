@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 La exportación de OpenTelemetry (endpoint, protocolo, encabezados, intervalo, conjuntos de métricas, trazas, registros), la configuración del almacén local de registros y la
 prueba de conexión. Solo sesión de administrador. Los valores de los encabezados son de solo escritura: las solicitudes pueden establecerlos; las respuestas solo enumeran sus nombres.
 Cada cambio y cada prueba se registran en el [registro de auditoría](../../administration/security-and-audit). En la interfaz web:
-[Observabilidad](../../administration/observability). Cómo leer esta página: [Referencia de la API](../reference).
+[Observabilidad](../../administration/observability). Cómo interpretar esta página: [Referencia de la API](../reference).
 
 {/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
 
@@ -32,11 +32,11 @@ Configuración de la exportación de telemetría y del almacén de registros con
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -58,9 +58,9 @@ Guardar la configuración; se aplica al instante (auditado, valores de los encab
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -113,11 +113,11 @@ Ejemplo (Grafana Cloud con un token de acceso):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -143,9 +143,9 @@ Enviar una señal de prueba por cada señal seleccionada al endpoint de la confi
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -197,11 +197,11 @@ Ejemplo (Probar un colector local):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`TelemetryConnectionTest`](#schema-telemetryconnectiontest) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -222,22 +222,22 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `type` | string, nullable | no |  |
-| `title` | string, nullable | no |  |
-| `status` | integer (int32), nullable | no |  |
-| `detail` | string, nullable | no |  |
-| `instance` | string, nullable | no |  |
-| `errors` | map of string to array of string | no |  |
+| `type` | cadena, admite null | no |  |
+| `title` | cadena, admite null | no |  |
+| `status` | entero (int32), admite null | no |  |
+| `detail` | cadena, admite null | no |  |
+| `instance` | cadena, admite null | no |  |
+| `errors` | mapa de cadenas a valores de tipo matriz de cadenas | no |  |
 
 ### `LocalLogSettings` {#schema-locallogsettings}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `enabled` | boolean | no |  |
-| `directory` | string, nullable | no |  |
-| `minimumLevel` | string | no |  |
-| `maxFileSizeMb` | integer (int32) | no |  |
-| `diskFreeWarningMb` | integer (int32) | no |  |
+| `enabled` | booleano | no |  |
+| `directory` | cadena, admite null | no |  |
+| `minimumLevel` | cadena | no |  |
+| `maxFileSizeMb` | entero (int32) | no |  |
+| `diskFreeWarningMb` | entero (int32) | no |  |
 | `retention` | [`LogRetentionSettings`](#schema-logretentionsettings) | no |  |
 | `securityRetention` | [`LogRetentionSettings`](#schema-logretentionsettings) | no |  |
 
@@ -245,61 +245,61 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `retentionDays` | integer (int32) | no |  |
-| `maxTotalSizeMb` | integer (int32) | no |  |
-| `sizeCapAction` | string | no |  |
-| `autoDeletes` | boolean | no |  |
+| `retentionDays` | entero (int32) | no |  |
+| `maxTotalSizeMb` | entero (int32) | no |  |
+| `sizeCapAction` | cadena | no |  |
+| `autoDeletes` | booleano | no |  |
 
 ### `LogStoreStatus` {#schema-logstorestatus}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `enabled` | boolean | no |  |
-| `folder` | string | sí |  |
-| `configuredFolder` | string | sí |  |
-| `fallbackActive` | boolean | no |  |
-| `writable` | boolean | no |  |
-| `error` | string, nullable | no |  |
-| `freeBytes` | integer (int64), nullable | no |  |
-| `diskLow` | boolean | no |  |
-| `streams` | array of [`LogStreamStatus`](#schema-logstreamstatus) | sí |  |
+| `enabled` | booleano | no |  |
+| `folder` | cadena | sí |  |
+| `configuredFolder` | cadena | sí |  |
+| `fallbackActive` | booleano | no |  |
+| `writable` | booleano | no |  |
+| `error` | cadena, admite null | no |  |
+| `freeBytes` | entero (int64), admite null | no |  |
+| `diskLow` | booleano | no |  |
+| `streams` | matriz de [`LogStreamStatus`](#schema-logstreamstatus) | sí |  |
 
 ### `LogStreamStatus` {#schema-logstreamstatus}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `stream` | string | sí |  |
-| `folder` | string | sí |  |
-| `activeFile` | string, nullable | no |  |
-| `totalBytes` | integer (int64) | no |  |
-| `files` | integer (int32) | no |  |
-| `oldestDay` | string (date), nullable | no |  |
-| `capReached` | boolean | no |  |
-| `dropped` | integer (int64) | no |  |
+| `stream` | cadena | sí |  |
+| `folder` | cadena | sí |  |
+| `activeFile` | cadena, admite null | no |  |
+| `totalBytes` | entero (int64) | no |  |
+| `files` | entero (int32) | no |  |
+| `oldestDay` | cadena (date), admite null | no |  |
+| `capReached` | booleano | no |  |
+| `dropped` | entero (int64) | no |  |
 
 ### `ObservabilitySaveRequest` {#schema-observabilitysaverequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | sí |  |
-| `headers` | string, nullable | sí |  |
+| `headers` | cadena, admite null | sí |  |
 
 ### `ObservabilitySettings` {#schema-observabilitysettings}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `exportEnabled` | boolean | no |  |
-| `endpoint` | string, nullable | no |  |
-| `protocol` | string, nullable | no |  |
-| `headerNames` | array of string | no |  |
-| `exportIntervalSeconds` | integer (int32) | no |  |
-| `metricsEnabled` | boolean | no |  |
-| `metrics` | map of string to boolean | no |  |
-| `tracesEnabled` | boolean | no |  |
-| `traceSampleRatio` | number (double) | no |  |
-| `logsEnabled` | boolean | no |  |
-| `logMinimumLevel` | string | no |  |
-| `includeUserNames` | boolean | no |  |
+| `exportEnabled` | booleano | no |  |
+| `endpoint` | cadena, admite null | no |  |
+| `protocol` | cadena, admite null | no |  |
+| `headerNames` | matriz de cadenas | no |  |
+| `exportIntervalSeconds` | entero (int32) | no |  |
+| `metricsEnabled` | booleano | no |  |
+| `metrics` | mapa de cadenas a valores de tipo booleano | no |  |
+| `tracesEnabled` | booleano | no |  |
+| `traceSampleRatio` | número (double) | no |  |
+| `logsEnabled` | booleano | no |  |
+| `logMinimumLevel` | cadena | no |  |
+| `includeUserNames` | booleano | no |  |
 | `localLogs` | [`LocalLogSettings`](#schema-locallogsettings) | no |  |
 
 ### `ObservabilityView` {#schema-observabilityview}
@@ -309,53 +309,53 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | sí |  |
 | `export` | [`TelemetryExportStatus`](#schema-telemetryexportstatus) | sí |  |
 | `logs` | [`LogStoreStatus`](#schema-logstorestatus) | sí |  |
-| `savedInDashboard` | boolean | sí |  |
-| `environmentEndpoint` | string, nullable | sí |  |
-| `defaultLogFolder` | string | sí |  |
+| `savedInDashboard` | booleano | sí |  |
+| `environmentEndpoint` | cadena, admite null | sí |  |
+| `defaultLogFolder` | cadena | sí |  |
 
 ### `ObservabilityViewTestRequest` {#schema-observabilityviewtestrequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | sí |  |
-| `headers` | string, nullable | sí |  |
+| `headers` | cadena, admite null | sí |  |
 
 ### `TelemetryConnectionTest` {#schema-telemetryconnectiontest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `success` | boolean | sí |  |
-| `endpoint` | string | sí |  |
-| `protocol` | string | sí |  |
-| `signals` | array of [`TelemetrySignalTest`](#schema-telemetrysignaltest) | sí |  |
-| `milliseconds` | number (double) | sí |  |
+| `success` | booleano | sí |  |
+| `endpoint` | cadena | sí |  |
+| `protocol` | cadena | sí |  |
+| `signals` | matriz de [`TelemetrySignalTest`](#schema-telemetrysignaltest) | sí |  |
+| `milliseconds` | número (double) | sí |  |
 
 ### `TelemetryExportStatus` {#schema-telemetryexportstatus}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `active` | boolean | no |  |
-| `inactiveReason` | string, nullable | no |  |
-| `endpoint` | string, nullable | no |  |
-| `protocol` | string, nullable | no |  |
-| `source` | string, nullable | no |  |
-| `headerCount` | integer (int32) | no |  |
-| `metrics` | boolean | no |  |
-| `traces` | boolean | no |  |
-| `logs` | boolean | no |  |
-| `exportIntervalSeconds` | integer (int32) | no |  |
-| `activeSince` | string (date-time), nullable | no |  |
-| `lastSuccessAt` | string (date-time), nullable | no |  |
-| `lastErrorAt` | string (date-time), nullable | no |  |
-| `lastError` | string, nullable | no |  |
-| `savedInDashboard` | boolean | no |  |
+| `active` | booleano | no |  |
+| `inactiveReason` | cadena, admite null | no |  |
+| `endpoint` | cadena, admite null | no |  |
+| `protocol` | cadena, admite null | no |  |
+| `source` | cadena, admite null | no |  |
+| `headerCount` | entero (int32) | no |  |
+| `metrics` | booleano | no |  |
+| `traces` | booleano | no |  |
+| `logs` | booleano | no |  |
+| `exportIntervalSeconds` | entero (int32) | no |  |
+| `activeSince` | cadena (date-time), admite null | no |  |
+| `lastSuccessAt` | cadena (date-time), admite null | no |  |
+| `lastErrorAt` | cadena (date-time), admite null | no |  |
+| `lastError` | cadena, admite null | no |  |
+| `savedInDashboard` | booleano | no |  |
 
 ### `TelemetrySignalTest` {#schema-telemetrysignaltest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `signal` | string | sí |  |
-| `success` | boolean | sí |  |
-| `error` | string, nullable | sí |  |
+| `signal` | cadena | sí |  |
+| `success` | booleano | sí |  |
+| `error` | cadena, admite null | sí |  |
 
 {/* END GENERATED API REFERENCE */}

@@ -26,7 +26,7 @@ Google Workspace, Authentik, ADFS e outros). As contas locais continuam a funcio
 
 ## Configurar o fornecedor de identidade {#configure-the-identity-provider}
 
-Registe o ContextIndex no fornecedor de identidade como uma **aplicação Web** (cliente confidencial) com o fluxo de código de autorização:
+Registe o ContextIndex no fornecedor de identidade como uma **aplicação web** (cliente confidencial) com o fluxo de código de autorização:
 
 | Definição no fornecedor | Valor |
 |---|---|
@@ -59,7 +59,7 @@ Anote o **URL do emissor** (autoridade), o **ID do cliente** e o **segredo do cl
 ```
 
 Mantenha o segredo do cliente fora dos ficheiros partilhados: defina-o na variável de ambiente `ContextIndex__Oidc__ClientSecret` ou no seu
-armazenamento de segredos.
+cofre de segredos.
 
 | Chave | Predefinição | Efeito |
 |---|---|---|
@@ -135,8 +135,8 @@ o que confirma os valores que o servidor leu da configuração. Mais ajuda: [Pro
 
 ## Casos de utilização {#use-cases}
 
-- **Qualquer pessoa com uma conta da empresa pode ler.** Mantenha `AutoProvisionUsers` ativado e conceda Ler ao grupo de todos os funcionários (ou em *Todos os projetos*
-  para a função Leitor) em [Utilizadores e acesso](./users-and-access#project-permissions).
+- **Qualquer pessoa com uma conta da empresa pode ler.** Mantenha `AutoProvisionUsers` ativado e conceda Ler ao grupo de todos os funcionários (ou à função Leitor, em
+  *Todos os projetos*) em [Utilizadores e acesso](./users-and-access#project-permissions).
 - **Administradores por grupo.** Coloque os administradores do ContextIndex num grupo no fornecedor e inclua-o em
   `AdministratorGroups`. Mantenha um administrador local para o caso de o fornecedor ficar inacessível.
 - **Apenas pessoas convidadas.** Defina `AutoProvisionUsers=false`.

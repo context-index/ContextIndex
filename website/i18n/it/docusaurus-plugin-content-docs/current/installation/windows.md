@@ -133,7 +133,7 @@ GPU.
 
 ## Firewall e rete {#firewall-and-network}
 
-In modalità Locale, ContextIndex resta in ascolto solo su `127.0.0.1:5184`. Non è raggiungibile da altri computer e Windows non richiede una
+In modalità locale, ContextIndex resta in ascolto solo su `127.0.0.1:5184`. Non è raggiungibile da altri computer e Windows non richiede una
 regola del firewall.
 
 **Un'altra porta.** Avvialo con `--urls`:
@@ -145,12 +145,12 @@ regola del firewall.
 oppure imposta la variabile d'ambiente `ASPNETCORE_URLS`. Se la porta è occupata, l'avvio non riesce e il server web restituisce un errore *indirizzo già in uso*;
 scegli un'altra porta.
 
-**Accesso da altri computer.** Questa operazione trasforma un'installazione personale in un server. Preferisci una configurazione dedicata al team (modalità Centrale dietro un
+**Accesso da altri computer.** Questa operazione trasforma un'installazione personale in un server. Preferisci una configurazione dedicata al team (modalità centralizzata dietro un
 reverse proxy con HTTPS, vedi [Modalità di distribuzione](../administration/deployment-modes)). Se vuoi comunque provare su una rete
 fidata:
 
 1. Metti il server in ascolto su tutte le interfacce: `--urls http://0.0.0.0:5184`.
-2. Consenti il nome host usato dagli altri: in modalità Locale sono accettati solo `localhost`, `127.0.0.1` e `[::1]`; qualsiasi altro nome host riceve
+2. Consenti il nome host usato dagli altri: in modalità locale sono accettati solo `localhost`, `127.0.0.1` e `[::1]`; qualsiasi altro nome host riceve
    *400 Richiesta non valida*. Imposta `AllowedHosts`, ad esempio `$env:AllowedHosts = 'localhost;127.0.0.1;mypc.lan'`.
 3. Consenti la porta nel firewall (come amministratore):
    `New-NetFirewallRule -DisplayName 'ContextIndex' -Direction Inbound -Protocol TCP -LocalPort 5184 -Action Allow -Profile Private`.
@@ -198,7 +198,7 @@ ContextIndex non scrive voci nel registro di sistema né file in `Program Files`
 |---|---|---|
 | La finestra della console si chiude subito | Un errore di avvio; il messaggio scompare con la finestra. | Avvialo da una finestra di PowerShell per leggere l'errore. |
 | *indirizzo già in uso* | Un altro programma (o una seconda istanza di ContextIndex) usa la porta 5184. | Arresta l'altro processo oppure usa `--urls` con un'altra porta. |
-| Il browser mostra *400 Richiesta non valida* | La pagina è stata aperta con un nome host diverso da `localhost` o `127.0.0.1` in modalità Locale. | Usa `http://127.0.0.1:5184` oppure imposta `AllowedHosts`. |
+| Il browser mostra *400 Richiesta non valida* | La pagina è stata aperta con un nome host diverso da `localhost` o `127.0.0.1` in modalità locale. | Usa `http://127.0.0.1:5184` oppure imposta `AllowedHosts`. |
 | `contextindex` non viene riconosciuto | La cartella `cli` non è nel `PATH`, oppure il terminale è stato aperto prima della modifica. | Aggiungila (passaggio 4) e apri un nuovo terminale. |
 | Dopo il passaggio a un altro account, tutti devono accedere di nuovo e le password PostgreSQL salvate non funzionano | Il portachiavi è vincolato all'account Windows (DPAPI). | Mantieni lo stesso account oppure inserisci di nuovo le password. Vedi [Backup e ripristino](./backup-and-restore#restore-on-another-machine). |
 

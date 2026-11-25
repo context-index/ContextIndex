@@ -105,7 +105,7 @@ N'ouvrez jamais une boîte de dialogue par-dessus une autre : affichez l'étape
   de plus de `MaxGap` ne sont pas reliés : les données manquantes apparaissent donc sous forme d'interruption. `Fill` colore la zone sous chaque courbe, `Stacked` trace chaque
   série au-dessus des précédentes, et `ShowTable` affiche les données dans un tableau visible et défilable à la place du tracé. `Resolution`
   indique ce que représente un point (« Moyennes horaires »). Les colonnes de survol (60 par graphique) affichent les valeurs de leur tranche de temps, avec le minimum, le maximum
-  et le 95e percentile lorsque `ChartPoint` les contient ; les séries de plus de 1,200 points sont réduites par colonne de pixels (les premier, plus bas, plus haut
+  et le 95e percentile lorsque `ChartPoint` les contient ; les séries de plus de 1 200 points sont réduites par colonne de pixels (les premier, plus bas, plus haut
   et dernier points sont conservés).
 - Les tableaux masqués des graphiques se trouvent dans un conteneur `visually-hidden` : les tableaux ignorent la largeur et le débordement et élargiraient sinon la page sur
   les téléphones.
@@ -133,12 +133,12 @@ pages sans champ de recherche propre) lui donne le focus.
 - **Groupes** (`ContextIndex.Web.QuickSearch`), chacun soumis aux mêmes autorisations que la page qu'il ouvre : *Pages et paramètres* (libellés recherchés dans la langue de
   l'interface et en anglais ; entrées d'administration réservées aux administrateurs), *Actions*, *Projets*, *Code et documentation* (recherche par mots-clés
   dans les projets accessibles en lecture), *Entités et symboles*, *Conversations du chat* (celles de l'utilisateur, par titre et questions, jamais par réponses),
-  *Journaux* (entrées du journal d'indexation des projets accessibles en lecture : diagnostics des 5,000 entrées les plus récentes et erreurs des 500
+  *Journaux* (entrées du journal d'indexation des projets accessibles en lecture : diagnostics des 5 000 entrées les plus récentes et erreurs des 500
   exécutions les plus récentes, par message, fichier, étape ou composant ; chemins du serveur masqués et non recherchables pour les projets que l'utilisateur ne peut pas gérer ; une
   entrée ouvre le journal de son exécution filtré sur son fichier), *Clés d'API*, *Modèles* (administrateurs : tous les modèles de chat et d'embedding installés ;
   autres utilisateurs connectés : uniquement les modèles de chat qu'ils peuvent choisir dans le chat, par nom d'affichage, lorsque le chat est activé), et pour les
-  administrateurs *Plugins* (uniquement les plugins en vigueur provenant d'un package approuvé et inchangé), *Utilisateurs*, *Clients OAuth* et *Journal d'audit* (les
-  5,000 entrées les plus récentes). Toutes les règles sont vérifiées par `QuickSearchService` sur le serveur, et non par le composant. Au plus cinq éléments
+  administrateurs *Plugins* (uniquement les plugins en vigueur provenant d'un paquet approuvé et inchangé), *Utilisateurs*, *Clients OAuth* et *Journal d'audit* (les
+  5 000 entrées les plus récentes). Toutes les règles sont vérifiées par `QuickSearchService` sur le serveur, et non par le composant. Au plus cinq éléments
   par groupe ; *Tout afficher dans …* affiche un seul groupe avec jusqu'à 25 éléments.
 - **Performances.** Les pages, paramètres et actions sont recherchés immédiatement en mémoire. Après une pause de 150 ms, les groupes qui interrogent la base de données s'exécutent en dehors du
   circuit (`CircuitWork`) et apparaissent à mesure qu'ils répondent ; chaque frappe annule la requête précédente. `QuickSearchPerformanceTests`

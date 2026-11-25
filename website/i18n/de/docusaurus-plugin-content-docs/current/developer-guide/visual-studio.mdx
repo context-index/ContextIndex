@@ -66,7 +66,7 @@ Der Screenshot-Generator `tools/showcase` ist bewusst **nicht** in der Projektma
 
 ### ContextIndex.Web {#contextindexweb}
 
-Der Host für alles, was ein Benutzer sieht: die Blazor-Oberfläche, die HTTP API unter `/api/v1` mit ihrer Referenz unter `/api/docs`, den entfernten
+Der Host für alles, was ein Benutzer sieht: die Blazor-Oberfläche, die HTTP-API unter `/api/v1` mit ihrer Referenz unter `/api/docs`, den entfernten
 MCP-Endpunkt `/mcp`, `/health` und die Indizierung im Hintergrund.
 
 Beide Profile setzen `ASPNETCORE_ENVIRONMENT=Development` und öffnen den Browser. Drücke **F5** (mit Debugger) oder **Strg+F5**
@@ -79,7 +79,7 @@ Befehlszeile:
 dotnet run --project src/ContextIndex.Web
 ```
 
-Ohne Startprofil lauscht die Anwendung weiterhin auf `http://127.0.0.1:5184`: Im Modus Local bindet sie sich an diese Adresse, wenn keine URL
+Ohne Startprofil lauscht die Anwendung weiterhin auf `http://127.0.0.1:5184`: Im Local-Modus bindet sie sich an diese Adresse, wenn keine URL
 konfiguriert ist (`urls`, `ASPNETCORE_URLS` oder `Kestrel:Endpoints:Http:Url`).
 
 ### ContextIndex.AppHost (.NET Aspire) {#contextindexapphost-net-aspire}
@@ -147,7 +147,7 @@ dotnet run --project src/ContextIndex.Cli -- info
 
 Der **lokale MCP-Server** ist der CLI-Befehl `contextindex mcp`. Er verwendet das Model Context Protocol über stdin und stdout (Protokolle gehen
 an stderr), öffnet den Index **nur lesend** und ändert das Schema nie. `ContextIndex.Mcp` selbst ist eine Klassenbibliothek mit den Tools;
-sie wird sowohl vom stdio-Server als auch vom Endpunkt `/mcp` der Webanwendung verwendet. Ein Programmieragent startet ihn so:
+sie wird sowohl vom stdio-Server als auch vom Endpunkt `/mcp` der Webanwendung verwendet. Ein Coding-Agent startet ihn so:
 
 ```json
 {
@@ -164,7 +164,7 @@ Wenn der Index nicht im Standarddatenverzeichnis liegt, füge `"env": {"ContextI
 
 ### ContextIndex.TestIdentityProvider {#contextindextestidentityprovider}
 
-Ein simulierter OpenID Connect-Anbieter, um Single Sign-on lokal auszuprobieren. Er ist nicht für den Produktivbetrieb gedacht.
+Ein simulierter OpenID-Connect-Anbieter, um Single Sign-on lokal auszuprobieren. Er ist nicht für den Produktivbetrieb gedacht.
 
 ```bash
 dotnet run --project tests/ContextIndex.TestIdentityProvider
@@ -178,7 +178,7 @@ ContextIndex festzulegenden Einstellungen aus (`ContextIndex__Oidc__Enabled=true
 
 | Port | Verwendet von | Definiert in |
 |---|---|---|
-| `127.0.0.1:5184` | Webanwendung (HTTP) | Web-Startprofile; auch der integrierte Standard im Modus Local |
+| `127.0.0.1:5184` | Webanwendung (HTTP) | Web-Startprofile; auch der integrierte Standard im Local-Modus |
 | `localhost:7184` | Webanwendung (HTTPS) | Profil `ContextIndex (local, https)` |
 | `localhost:17184` / `15184` | Aspire-Dashboard (HTTPS / HTTP) | AppHost-Startprofile |
 | `21184`, `22184` | Aspire-OTLP-Endpunkt und Ressourcendienst | AppHost-Startprofile |
@@ -226,7 +226,7 @@ Die Projektdateien haben keine spezifischen Einstellungen für Debug oder Releas
 - **Release** für die tägliche Nutzung, Messungen und Screenshots: `dotnet build -c Release`, oder wechsle die Konfiguration in der Symbolleiste.
   Die Verifikationsskripte und die kontinuierliche Integration erstellen Release-Builds.
 - `ASPNETCORE_ENVIRONMENT=Development` (von den Profilen gesetzt) überspringt die benutzerfreundlichen Fehlerseiten der Oberfläche, sodass Ausnahmen
-  mit Details angezeigt werden. Die HTTP API antwortet in jeder Umgebung mit Problemdetails.
+  mit Details angezeigt werden. Die HTTP-API antwortet in jeder Umgebung mit Problemdetails.
 
 ## Tests {#tests}
 
@@ -243,7 +243,7 @@ dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
 
 | Suite | Was sie testet | Hinweise |
 |---|---|---|
-| `ContextIndex.UnitTests` | Die Analysatoren (C#, SQL, Markdown und die anderen Sprachen) | Darf EF Core nicht referenzieren: Die Tests des C#-Analysators setzen voraus, dass EF-Typen nicht aufgelöst werden können. |
+| `ContextIndex.UnitTests` | Die Analyzer (C#, SQL, Markdown und die anderen Sprachen) | Darf EF Core nicht referenzieren: Die Tests des C#-Analyzers setzen voraus, dass EF-Typen nicht aufgelöst werden können. |
 | `ContextIndex.IntegrationTests` | Module, Suche, MCP (auch den echten stdio-Server), Git, Plugins, das OpenAPI-Dokument, Relevanz | Startet die CLI und das Plugin-Entwicklertool als untergeordnete Prozesse. |
 | `ContextIndex.Web.Tests` | Blazor-Komponenten mit bUnit | Schnell, ohne Browser. |
 | `ContextIndex.E2ETests` | Die echte Webanwendung in Chromium mit Playwright | Jede Testklasse startet ihren eigenen Server auf einem freien Loopback-Port mit einem temporären Datenverzeichnis. |
@@ -284,7 +284,7 @@ Jede Testklasse erstellt ihre eigene Datenbank `ci_test_<random>` und löscht si
 |---|---|
 | `CONTEXTINDEX_TEST_POSTGRES_ADMIN` | Eine Superuser-Verbindung für die Konnektor- und Rollentests. |
 | `CONTEXTINDEX_TEST_MODEL_DIR` | Ein Ordner mit `model.onnx` und `tokenizer.json` von multilingual-e5-small: Führt die Tests mit dem echten Embedding-Modell aus. |
-| `CONTEXTINDEX_TEST_GPU=1` mit `CONTEXTINDEX_TEST_REASONING_MODELS_DIR` | Führt die Tests mit echter GPU und echten Chatmodellen aus. |
+| `CONTEXTINDEX_TEST_GPU=1` mit `CONTEXTINDEX_TEST_REASONING_MODELS_DIR` | Führt die Tests mit echter GPU und echten Chat-Modellen aus. |
 | `CONTEXTINDEX_E2E_SCREENSHOTS=<dir>` | Führt die Screenshot-Tests aus. |
 
 Die Leistungstests tragen das Merkmal `Category=Performance`. Schliesse sie mit `-- --filter-not-trait "Category=Performance"` aus.
@@ -293,7 +293,7 @@ Die Leistungstests tragen das Merkmal `Category=Performance`. Schliesse sie mit 
 
 | Problem | Lösung |
 |---|---|
-| `A compatible .NET SDK was not found` / Fehler mit `global.json` | Installiere das .NET 11 SDK (11.0.100 oder neuer). Die Visual Studio-Version muss .NET 11 unterstützen. |
+| `A compatible .NET SDK was not found` / Fehler mit `global.json` | Installiere das .NET 11 SDK (11.0.100 oder neuer). Die Visual-Studio-Version muss .NET 11 unterstützen. |
 | Der Build schlägt wegen einer Warnung fehl | Warnungen gelten bewusst als Fehler: Behebe die Warnung. |
 | Port 5184 wird bereits verwendet | Eine andere ContextIndex-Instanz läuft (möglicherweise eine installierte Instanz oder eine vorherige Debugsitzung). Beende sie oder starte diese Instanz mit einer anderen URL: `dotnet run --project src/ContextIndex.Web -- --urls http://127.0.0.1:5285`. |
 | Der Browser warnt vor dem Zertifikat auf `https://localhost:7184` oder dem Aspire-Dashboard | Führe einmal `dotnet dev-certs https --trust` aus. |
@@ -305,7 +305,7 @@ Die Leistungstests tragen das Merkmal `Category=Performance`. Schliesse sie mit 
 | PostgreSQL-Tests werden übersprungen | Ohne `CONTEXTINDEX_TEST_POSTGRES` ist dies zu erwarten. |
 | Die Indizierung ist unter dem Debugger sehr langsam | Verwende Release oder Strg+F5 (ohne Debugger). |
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Architektur](./architecture): die Projekte und ihre Abhängigkeiten.
 - [Tests](./testing): Tests schreiben.

@@ -1,5 +1,5 @@
 ---
-title: "Prise en main"
+title: "Premiers pas"
 description: "Commencez ici : découvrez ce que fait ContextIndex, les exigences pour votre machine et le parcours du téléchargement à la première recherche et au premier agent de programmation connecté."
 ---
 

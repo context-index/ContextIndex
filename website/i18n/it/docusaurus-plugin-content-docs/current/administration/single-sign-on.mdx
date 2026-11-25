@@ -7,12 +7,12 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ContextIndex consente agli utenti di accedere con un provider di identità **OpenID Connect** esterno (Microsoft Entra ID, Keycloak, Okta, Auth0,
 Google Workspace, Authentik, ADFS e altri). Gli account locali continuano a funzionare anche con il single sign-on attivo. Il single sign-on si configura in
-`appsettings.json` o tramite variabili di ambiente, non nell'interfaccia, e la configurazione ha effetto dopo un riavvio. È particolarmente utile in
-[modalità Central](./deployment-modes).
+`appsettings.json` o tramite variabili d'ambiente, non nell'interfaccia, e la configurazione ha effetto dopo un riavvio. È particolarmente utile in
+[modalità centralizzata](./deployment-modes).
 
 <Screenshot
   name="sso/login"
-  alt="La pagina di accesso con il modulo di accesso locale e, sotto, il pulsante di accesso aziendale"
+  alt="La pagina di accesso con il modulo di accesso locale e, sotto, il pulsante Company sign-in"
   marks={[
     {n: 1, region: 'local'},
     {n: 2, region: 'external'},
@@ -58,7 +58,7 @@ Prendi nota dell'**URL dell'emittente** (authority), dell'**ID client** e del **
 }
 ```
 
-Non inserire il segreto client nei file condivisi: impostalo tramite la variabile di ambiente `ContextIndex__Oidc__ClientSecret` o nel tuo
+Non inserire il segreto client nei file condivisi: impostalo tramite la variabile d'ambiente `ContextIndex__Oidc__ClientSecret` o nel tuo
 archivio dei segreti.
 
 | Chiave | Valore predefinito | Effetto |
@@ -76,7 +76,7 @@ archivio dei segreti.
 | `ContextIndex:Oidc:MaxSessionLifetime` | `1.00:00:00` (24 ore) | Durata massima assoluta di una sessione avviata tramite single sign-on (formato `d.hh:mm:ss`). Alla scadenza, l'utente accede di nuovo presso il provider. Zero o meno: si applica il valore predefinito. |
 
 Con `Enabled` attivo ma senza `Authority` o `ClientId`, il server non si avvia:
-<span class="ci-msg">ContextIndex:Oidc richiede Authority e ClientId quando è abilitato.</span>
+<span class="ci-msg">ContextIndex:Oidc requires Authority and ClientId when enabled.</span>
 
 Il modulo di accesso della pagina può inviare richieste POST solo a ContextIndex e all'authority configurata (Content-Security-Policy `form-action`).
 
@@ -91,7 +91,7 @@ Il modulo di accesso della pagina può inviare richieste POST solo a ContextInde
 5. Il **ruolo viene impostato a ogni accesso** in base ai gruppi: un gruppo di `AdministratorGroups` → Amministratore, altrimenti un gruppo di
    `MaintainerGroups` → Manutentore, altrimenti Lettore. I nomi dei gruppi vengono confrontati senza distinzione tra maiuscole e minuscole.
 6. I gruppi dell'utente vengono conservati nella sessione, quindi si applicano le [concessioni ai gruppi](./users-and-access#project-permissions). Il ruolo ne limita la portata:
-   una concessione Gestione a un gruppo consente di gestire solo ai membri con il ruolo Manutentore (o Amministratore); i membri con il ruolo Lettore possono leggere
+   una concessione Gestione a un gruppo consente solo ai membri con il ruolo Manutentore (o Amministratore) di gestire; i membri con il ruolo Lettore possono solo leggere
    ([Il ruolo limita ogni concessione](./users-and-access#the-role-caps-every-grant)). Per consentire a qualcuno di gestire, aggiungilo a un gruppo di
    `MaintainerGroups`.
 
@@ -110,7 +110,7 @@ pulsante <span class="ci-ui">Reimposta password</span>.
 
 | Sessione | Durata |
 |---|---|
-| Account locale | 8 ore, rinnovate mentre usi l'interfaccia. |
+| Account locale | 8 ore, rinnovata mentre usi l'interfaccia. |
 | Single sign-on | La stessa, ma al massimo `MaxSessionLifetime` (valore predefinito: 24 ore) dall'accesso presso il provider. Poi l'utente accede di nuovo, così hanno effetto la rimozione dai gruppi e la disabilitazione degli account presso il provider. |
 
 Ogni sessione viene ricontrollata ogni minuto (`ContextIndex:Security:SessionRevalidationInterval`, valore predefinito `00:01:00`): la disabilitazione
@@ -144,6 +144,6 @@ confermando ciò che il server ha letto dalla configurazione. Per ulteriore assi
 ## Pagine correlate {#related-pages}
 
 - [Utenti e accessi](./users-and-access): ruoli e concessioni ai gruppi.
-- [Modalità locale e centrale](./deployment-modes).
+- [Modalità locale e centralizzata](./deployment-modes).
 - [Client OAuth](./oauth-clients): accesso dei client MCP remoti (un meccanismo diverso: in quel caso ContextIndex è il server di autorizzazione).
 - [Riferimento della configurazione](./configuration-reference).

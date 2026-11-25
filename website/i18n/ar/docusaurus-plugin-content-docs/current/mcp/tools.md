@@ -18,10 +18,10 @@ description: جميع أدوات MCP في ContextIndex مع وسائطها (ال
 | [`get_table_details`](#get_table_details) | الأعمدة والمفاتيح والفهارس والمشغّلات ومواضع استخدام جدول أو عرض | «ما بنية جدول Orders وما الذي يكتب فيه؟» |
 | [`find_entities`](#find_entities) | الكيانات بالاسم: الجداول، والأصناف، والدوال، ونقاط النهاية، والميزات … | «هل يوجد صنف باسم PaymentService؟» |
 | [`get_entity_relationships`](#get_entity_relationships) | تعريفات كيان واحد وعلاقاته المباشرة | «ما الذي يستدعيه OrderService وما الذي يستدعيه؟» |
-| [`trace_dependencies`](#trace_dependencies) | رسم بياني للاعتماديات عبر مستويات متعددة | «على ماذا تعتمد عملية إتمام الشراء، حتى عمق ثلاثة مستويات؟» |
+| [`trace_dependencies`](#trace_dependencies) | رسم بياني للتبعيات عبر مستويات متعددة | «على ماذا تعتمد عملية إتمام الشراء، حتى عمق ثلاثة مستويات؟» |
 | [`analyze_impact`](#analyze_impact) | ما قد يتأثر بتغيير، مجمّعًا حسب النوع | «ما الذي يتعطّل إذا غيّرت جدول Orders؟» |
 | [`get_impact_diagram`](#get_impact_diagram) | مخطط انسيابي للعلاقات بصيغة Mermaid | «ارسم ما يستخدم Orders.» |
-| [`get_project_structure`](#get_project_structure) | المشاريع الفرعية، والحلول، والاعتماديات، ونقاط الدخول، والاختبارات، وشجرة المجلدات | «ما المشاريع الموجودة في الحل؟» |
+| [`get_project_structure`](#get_project_structure) | المشاريع الفرعية، والحلول، والتبعيات، ونقاط الدخول، والاختبارات، وشجرة المجلدات | «ما المشاريع الموجودة في الحل؟» |
 | [`get_project_information`](#get_project_information) | المشاريع، ومجلدات المصادر، وحالة Git، والروابط، والإحصاءات | «ما المشاريع المفهرسة؟» |
 | [`get_indexing_status`](#get_indexing_status) | تشغيلات الفهرسة الجارية والأخيرة، والتضمينات المعلّقة، والمشكلات | «هل الفهرس محدَّث؟» |
 | [`get_architecture_map`](#get_architecture_map) | الوحدات والخدمات ووحدات التحكم والوصول إلى البيانات والتواصل بينها | «اعرض بنية الواجهة الخلفية.» |
@@ -225,7 +225,7 @@ the request.</span>
 ## get_document_hierarchy {#get_document_hierarchy}
 
 > التسلسل الهرمي للتوثيق المستمد من العناوين المرقّمة (مثل 1.2.3) وبنية المستند، مع اكتشاف العنصر الأصل المفقود أو الملتبس.
-> ليس رسمًا بيانيًا لاعتماديات الشيفرة.
+> ليس رسمًا بيانيًا لتبعيات الشيفرة.
 
 | الوسيطة | النوع | افتراضي | القواعد |
 |---|---|---|---|
@@ -299,7 +299,7 @@ hierarchy derived from heading numbering and document structure. It is not a cod
 
 ## trace_dependencies {#trace_dependencies}
 
-> اجتياز الاعتماديات على مستويات متعددة انطلاقًا من كيان: باتجاه الاعتماديات (ما يعتمد عليه)، أو باتجاه المعتمدين عليه (ما يعتمد عليه من كيانات)، أو كليهما. اجتياز محدود
+> اجتياز التبعيات على مستويات متعددة انطلاقًا من كيان: باتجاه التبعيات (ما يعتمد عليه)، أو باتجاه المعتمدين عليه (ما يعتمد عليه من كيانات)، أو كليهما. اجتياز محدود
 > وحتمي، مع اكتشاف الدورات وملاحظات حول الاكتمال. تُوسَم الحواف التي تدعمها تغييرات محلية غير مودَعة فقط
 > بالوسم uncommittedOnly.
 
@@ -320,7 +320,7 @@ hierarchy derived from heading numbering and document structure. It is not a cod
 ## analyze_impact {#analyze_impact}
 
 > التطبيقات والخدمات والأصناف ونقاط النهاية والجداول والمشغّلات والإجراءات والميزات والمستندات التي قد تتأثر بتغيير
-> كيان. تُجمَّع حسب النوع مع مسارات الاعتماديات، ودرجة يقين أضعف حلقة، والأدلة، وتقييم صريح للاكتمال. لا تُضمَّن
+> كيان. تُجمَّع حسب النوع مع مسارات التبعيات، ودرجة يقين أضعف حلقة، والأدلة، وتقييم صريح للاكتمال. لا تُضمَّن
 > العلاقات المستنتَجة إلا عند الطلب؛ وتُوسَم العناصر التي لا يُوصَل إليها إلا عبر تغييرات محلية غير مودَعة بالوسم pathUncommitted.
 
 | الوسيطة | النوع | افتراضي | القواعد |
@@ -339,7 +339,7 @@ hierarchy derived from heading numbering and document structure. It is not a cod
 **النتيجة.** `target` (عقدة)، و`includedParts[]`، و`affectedProjects[]`، و`groups[]` (`kind`، `count`، `items[]`)، و`unresolvedEdges[]`،
 و`cycles[]`، و`completeness`، و`includedCertainty`، و`mermaid` (عند الطلب)، و`disclaimer` <span class="ci-msg">Derived from indexed,
 source-backed evidence only. Absence of a result does not prove absence of a dependency.</span> كل عنصر: `entity` (عقدة)،
-و`distance`، و`pathCertainty` (أضعف درجة يقين على طول المسار)، و`pathUncommitted`، و`explanation` (سلسلة الاعتماديات بصياغة نصية)، و`path[]`
+و`distance`، و`pathCertainty` (أضعف درجة يقين على طول المسار)، و`pathUncommitted`، و`explanation` (سلسلة التبعيات بصياغة نصية)، و`path[]`
 (حواف).
 
 ## get_impact_diagram {#get_impact_diagram}
@@ -370,7 +370,7 @@ flowchart LR
 
 > بنية المشروع: مشاريعه الفرعية (مشاريع حل .NET، وحزم مساحة عمل npm/pnpm/yarn، وحزم Dart/Flutter،
 > ووحدات Go، وحزم Cargo، ووحدات Maven/Gradle، وحزم Python) مع النوع (الويب، عامل، وحدة تحكم، سطح المكتب، تطبيق، مكتبة،
-> اختبار)، وإطار العمل المستهدف، والمسار، وأعداد الملفات؛ والاعتماديات بين المشاريع (dependsOn/usedBy)؛ ونقاط الدخول؛ ومشاريع الاختبار؛
+> اختبار)، وإطار العمل المستهدف، والمسار، وأعداد الملفات؛ والتبعيات بين المشاريع (dependsOn/usedBy)؛ ونقاط الدخول؛ ومشاريع الاختبار؛
 > والحلول ومساحات العمل مع أعضائها ومجلدات الحلول؛ وشجرة مجلدات موجزة مع الملفات المفهرسة حسب النوع؛ ومجلدات
 > المصادر المضبوطة في ContextIndex. […] تُستمد الحقائق من ملفات بيان البناء المفهرسة (.sln/.slnx، و.csproj، وpackage.json،
 > وpubspec.yaml، وgo.mod/go.work، وCargo.toml، وpom.xml، وsettings.gradle، وpyproject.toml)، وتكون متحقَّقًا منها. النتائج محدودة وتستهلك عددًا قليلًا من الرموز؛
@@ -409,7 +409,7 @@ ContextIndex**، وهي ليست المشاريع الفرعية للمشروع.
 > دون projectId: سرد المشاريع التي يمكنك الوصول إليها مع الإحصاءات. مع projectId: مجلدات المصادر، وفرع Git وإيداعه، والروابط إلى
 > المشاريع الأخرى، وإحصاءات المستندات والكيانات والعلاقات، ونموذج التضمين، وملخص قصير في subProjects (أسماء
 > المشاريع الفرعية وأنواعها كما وُجدت في ملفات بيان البناء). مجلدات المصادر المضبوطة ليست المشاريع الفرعية للمشروع: للحصول على المشاريع الفرعية،
-> والحلول، والوحدات، والاعتماديات بينها، وبنية المجلدات، استدعِ get_project_structure.
+> والحلول، والوحدات، والتبعيات بينها، وبنية المجلدات، استدعِ get_project_structure.
 
 | الوسيطة | النوع | افتراضي | القواعد |
 |---|---|---|---|
@@ -540,7 +540,7 @@ or selected: there are no cross-project relations to show.</span>
 
 ## صفحات ذات صلة {#related-pages}
 
-- [MCP](./index.md) و[توصيل وكيل برمجة](./connect-a-client.md).
+- [MCP](./index.md) و[ربط وكيل برمجة](./connect-a-client.md).
 - [MCP عن بُعد عبر HTTP](./remote-mcp.md): المصادقة والحدود وأخطاء HTTP.
 - [المفاهيم](../getting-started/concepts.md): المشاريع والمصادر والكيانات والعلاقات.
 - [HTTP API](../http-api/index.md): المعرفة نفسها عبر REST.

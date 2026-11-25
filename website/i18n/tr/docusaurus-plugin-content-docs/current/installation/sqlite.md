@@ -26,16 +26,16 @@ Proje veritabanlarının klasörü, `ContextIndex:Storage:SqliteDirectory` ayar�
 
 | Özellik | SQLite üzerinde |
 |---|---|
-| Anahtar sözcük araması | Tanımlayıcıları dikkate alan FTS5 tam metin dizini (BM25) |
+| Anahtar kelime araması | Tanımlayıcıları dikkate alan FTS5 tam metin dizini (BM25) |
 | Anlamsal arama | Projenin tüm vektörleri üzerinde bellekte, SIMD komutlarıyla kesin arama |
 | Eşzamanlılık | WAL modu: dosya başına çok sayıda okuyucu, tek yazıcı. Her projenin kendi dosyası olduğundan farklı projeler paralel olarak dizinlenir. |
-| Bellekteki vektörler | Bir projede ilk anlamsal arama yapıldığında veya başlangıçta ön yüklemeyle (`ContextIndex:Search:WarmUp`), int8 olarak yüklenir (float boyutlarının yaklaşık dörtte biri: 768 boyutlu 117,000 vektör için ≈ 90 MB). Anlamsal arama yapılmadan geçen 15 dakikanın ardından (`ContextIndex:Storage:VectorCacheIdleMinutes`) veya bellek baskısı altında bir dakika sonra bellekten çıkarılır. |
+| Bellekteki vektörler | Bir projede ilk anlamsal arama yapıldığında veya başlangıçta ön yüklemeyle (`ContextIndex:Search:WarmUp`), int8 olarak yüklenir (float boyutlarının yaklaşık dörtte biri: 768 boyutlu 117.000 vektör için ≈ 90 MB). Anlamsal arama yapılmadan geçen 15 dakikanın ardından (`ContextIndex:Storage:VectorCacheIdleMinutes`) veya bellek baskısı altında bir dakika sonra bellekten çıkarılır. |
 
 Başlatmadan sonraki ilk anlamsal arama, embedding modelini ve projenin vektörlerini yükler: büyük bir projede bu işlem birkaç saniye sürer;
 arama sayfası hemen açılır ve aramanın sürdüğünü gösterir. Makinede yeterli boş bellek olduğunda web sunucusu, başlatıldıktan hemen sonra
 her ikisini de arka planda hazırlar (`ContextIndex:Search:WarmUp`, varsayılan `Auto`; `Keyword`, ilk anlamsal aramaya kadar bunları belleğe
 yüklemez, `Off` ise ön yüklemeyi kapatır; [yapılandırma başvurusuna](../administration/configuration-reference#search) bakın). Bir dizinleme çalışmasından sonraki ilk anlamsal arama, bir filtre
-önbelleğini yeniden oluşturur (büyük bir dizinde yaklaşık 0.1 s).
+önbelleğini yeniden oluşturur (büyük bir dizinde yaklaşık 0,1 s).
 
 ## Ne kadar büyür {#how-large-it-grows}
 
@@ -43,15 +43,15 @@ Boyut, kaynaklara ve embedding modeline bağlıdır (daha fazla boyut, parça ba
 
 | Proje | Belgeler | Parçalar | Vektörler | Veritabanı |
 |---|---|---|---|---|
-| dotnet/efcore | 5,530 | 72,340 | 384 boyut (multilingual-e5-small) | 853 MB |
-| Büyük, karma bir depo | 16,000 | 117,000 | 768 boyut (EmbeddingGemma) | 1.4 GB |
+| dotnet/efcore | 5.530 | 72.340 | 384 boyut (multilingual-e5-small) | 853 MB |
+| Büyük, karma bir depo | 16.000 | 117.000 | 768 boyut (EmbeddingGemma) | 1,4 GB |
 
 Veritabanlarının en az bir kopyası daha için boş alan ayırın: bir SQLite veritabanının yükseltilmesi ancak doğrulanmış bir yedek alındıktan sonra başlar ve
-disk fazla doluysa reddedilir (ileti, ne kadar alan gerektiğini belirtir).
+disk fazla doluysa reddedilir (mesaj, ne kadar alan gerektiğini belirtir).
 
 ## Bunun yerine ne zaman PostgreSQL kullanılmalı {#when-to-use-postgresql-instead}
 
-SQLite, tek bir makine ve küçük ve orta ölçekli projeler için doğru seçimdir. Bir proje **50,000 parçayı** veya veritabanı dosyası
+SQLite, tek bir makine ve küçük ve orta ölçekli projeler için doğru seçimdir. Bir proje **50.000 parçayı** veya veritabanı dosyası
 **1 GB** boyutunu aştığında ContextIndex, pgvector ile PostgreSQL'i önerir:
 
 - proje sayfasında <span class="ci-ui">SQLite üzerinde büyük proje</span> gösterilir: <span class="ci-ui">Bu projenin … boyutunda bir SQLite veritabanında … parçası var. Bu boyuttaki projeler için pgvector ile PostgreSQL önerilir: vektörler, anlamsal arama için belleğe yüklenmek yerine HNSW diziniyle veritabanında kalır.</span>
@@ -61,7 +61,7 @@ Sınırlar `ContextIndex:Storage:LargeSqliteProjectChunks` (varsayılan `50000`)
 değeri öneriyi kapatır) ayarlarıyla belirlenir.
 
 PostgreSQL'i tercih etmek için diğer nedenler: çok sayıda eşzamanlı kullanıcısı olan bir ekip sunucusu, birden fazla web sunucusu, veritabanı sunucusunun merkezi yedekleri.
-SQLite üzerinde istek işleme hızı CPU ile sınırlıdır: kesin vektör puanlaması, modelin her vektörünü işler (72,000
+SQLite üzerinde istek işleme hızı CPU ile sınırlıdır: kesin vektör puanlaması, modelin her vektörünü işler (72.000
 vektör için sorgu başına ≈ 5 ms) ve FTS5, yaygın bir terimle eşleşen her parçayı sıralar. efcore dizininde ölçülen değer: 20 eşzamanlı
 kullanıcıyla saniyede yaklaşık 446 istek (95. yüzdelik dilim 103 ms).
 
@@ -72,7 +72,7 @@ Proje sayfasındaki <span class="ci-ui">Bilgi veritabanı</span> panelinde <span
 
 | Yöntem | Ne yapar |
 |---|---|
-| <span class="ci-ui">Mevcut verileri taşı</span> | Belgeleri, parçaları, olguları, ilişkileri, çözümleyici durumunu ve vektörleri kopyalar; tanımlayıcılar yeni veritabanında korunur. |
+| <span class="ci-ui">Mevcut verileri taşı</span> | Belgeleri, parçaları, olguları, ilişkileri, analizci durumunu ve vektörleri kopyalar; tanımlayıcılar yeni veritabanında korunur. |
 | <span class="ci-ui">Kaynaktan yeniden dizinle</span> | Kaynak klasörlerden her şeyi yeniden oluşturur. Mevcut kaynaklardan yeniden üretilemeyen bilgiler aktarılmaz. |
 
 Önce Yönetim → Veritabanı bağlantıları altında bir PostgreSQL sunucusu kaydedilmelidir ([pgvector ile PostgreSQL](./postgresql)).
@@ -97,7 +97,7 @@ Yönetim veritabanını, tüm SQLite proje veritabanlarını, anahtar halkasın�
 
 ## Sorunlar {#problems}
 
-| İleti veya belirti | Neden | Çözüm |
+| Mesaj veya belirti | Neden | Çözüm |
 |---|---|---|
 | Dizinleme tanılamasında `SQLite Error 13: 'database or disk is full'` | Veri dizininin bulunduğu sürücü doludur. | Alan boşaltın veya proje veritabanlarını taşıyın (`Storage:SqliteDirectory`). `backups/` ve `projects/backups/` klasörlerindeki eski yedekleri kaldırın (bunlar hiçbir zaman otomatik olarak silinmez). |
 | `SQLite Error 5: 'database is locked'` | Başka bir program dosyayı açık tutuyordur; örneğin veri dizini üzerinde çalışan bir yedekleme aracı, virüs tarayıcısı veya eşitleme istemcisi (OneDrive, Dropbox). | Veri dizinini eşitleme istemcilerinin ve gerçek zamanlı taramaların kapsamı dışında tutun; ContextIndex çalışırken dosyaları başka araçlarla açmayın. |

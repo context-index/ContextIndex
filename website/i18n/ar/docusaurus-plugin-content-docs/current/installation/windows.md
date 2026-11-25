@@ -29,7 +29,7 @@ $expected -eq $actual   # True
 (`gh attestation verify .\contextindex-<version>-win-x64.zip --repo context-index/ContextIndex`)؛ يتوفر كلا الأمرين في
 [التحقق من تنزيل](./verify-download#signature).
 
-## 2. الاستخراج {#2-extract}
+## 2. فك الضغط {#2-extract}
 
 استخرج الأرشيف إلى مجلد خاص به، مثلًا ضمن `%LOCALAPPDATA%\Programs`:
 
@@ -126,7 +126,7 @@ contextindex service status
 | شغّل CLI باستخدام دليل بيانات الخدمة | `contextindex --data C:\ProgramData\ContextIndex …`. تحتاج الأوامر التي تتطلب أسرارًا مخزنة إلى حلقة مفاتيح حساب الخدمة؛ استخدم واجهة الويب لتنفيذها. |
 | يجب أن يتمكن حساب الخدمة من قراءة مجلدات المصادر | لا يستطيع *LocalService* قراءة ملفك الشخصي، ويقرأ مشاركات الشبكة دون مصادقة. امنح إذن القراءة (`icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) أو استخدم `--account NetworkService`. |
 | توقّع تشغيل محادثة الذكاء الاصطناعي على CPU | تعمل الخدمات دون جلسة سطح مكتب؛ وغالبًا ما يتعذر استخدام محمّل Vulkan الخاص ببرنامج تشغيل GPU في هذه الحالة (*The Vulkan driver could not be initialized*). |
-| السجلات | تظهر التحذيرات والأخطاء (بما فيها رمز الإعداد الذي يُستخدم مرة واحدة) في عارض الأحداث: *سجلات Windows ← تطبيق*، بالمصدر `ContextIndex`. |
+| السجلات | تظهر التحذيرات والأخطاء (بما فيها رمز الإعداد الذي يُستخدم مرة واحدة) في عارض الأحداث: *سجلات Windows ← التطبيق*، بالمصدر `ContextIndex`. |
 
 للتثبيت الشخصي، تكون [المهمة المجدولة](#5-start-automatically-at-sign-in) أبسط، وتحافظ على دليل بياناتك وإمكانية استخدام
 GPU.
@@ -157,7 +157,7 @@ GPU.
 4. يتطلب إعداد التشغيل الأول رمز الإعداد من وحدة التحكم أو السجل (من أي جهاز كمبيوتر)؛ وتُحتسب محاولات تسجيل الدخول من جهاز كمبيوتر آخر
    ضمن حد قفل الحساب (تؤدي 5 كلمات مرور خاطئة إلى قفل الحساب لمدة 15 دقيقة).
 
-## إعدادات {#configuration}
+## إعدادات التكوين {#configuration}
 
 الإعدادات غير الموجودة في واجهة الويب هي مفاتيح إعدادات (راجع
 [مرجع الإعدادات](../administration/configuration-reference)). على Windows، عيّنها بوصفها **متغيرات بيئة للمستخدم**، مع استخدام
@@ -175,7 +175,7 @@ GPU.
 تستخدم محادثة الذكاء الاصطناعي المحلية GPU عبر **Vulkan**، الذي يثبّته كل برنامج تشغيل GPU حديث (`C:\Windows\System32\vulkan-1.dll`). ثبّت
 أحدث برنامج تشغيل من الشركة المصنّعة لـGPU لديك (NVIDIA أو AMD أو Intel)؛ لا تحتاج إلى CUDA أو أي SDK آخر. تعرض صفحة **الذكاء الاصطناعي ← نماذج الذكاء الاصطناعي المحلية**
 ما إذا كان GPU مستخدمًا وسبب عدم استخدامه. تلجأ جلسات سطح المكتب البعيد والحسابات التي لا تملك وصولًا إلى GPU إلى CPU. راجع
-[عدم استخدام GPU](../troubleshooting/gpu-not-used).
+[لا تُستخدم GPU](../troubleshooting/gpu-not-used).
 
 يدعم أرشيف الإصدار أيضًا إنشاء التضمينات على GPU عبر **DirectML**، على أي GPU يدعم DirectX 12، باستخدام DirectML المضمّن في Windows (Windows 11). على
 Windows 10، يكون إصدار DirectML المضمّن في النظام قديمًا جدًا: توفر صفحة **الذكاء الاصطناعي ← النماذج والتضمينات ← العتاد** حزمة DirectML القابلة لإعادة التوزيع من Microsoft (يُنزّل نحو
@@ -190,7 +190,7 @@ Windows 10، يكون إصدار DirectML المضمّن في النظام قد�
 | `%LOCALAPPDATA%\Programs\ContextIndex\contextindex-<version>-win-x64\` | البرنامج (حيث استخرجته) |
 | `%LOCALAPPDATA%\ContextIndex\` | [دليل البيانات](../administration/data-directory): قواعد البيانات وحلقة المفاتيح والنماذج والنسخ الاحتياطية |
 
-لا يكتب ContextIndex أي إدخالات في سجل Windows أو أي شيء في `Program Files`. راجع [إلغاء التثبيت](./uninstall).
+لا يكتب ContextIndex أي إدخالات في سجل Windows أو أي شيء في `Program Files`. راجع [إزالة التثبيت](./uninstall).
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
@@ -207,5 +207,5 @@ Windows 10، يكون إصدار DirectML المضمّن في النظام قد�
 ## صفحات ذات صلة {#related-pages}
 
 - [البدء السريع](../getting-started/quick-start)
-- [الترقية](./upgrading)، [النسخ الاحتياطي والاستعادة](./backup-and-restore)، [إلغاء التثبيت](./uninstall)
+- [الترقية](./upgrading)، [النسخ الاحتياطي والاستعادة](./backup-and-restore)، [إزالة التثبيت](./uninstall)
 - [دليل البيانات](../administration/data-directory)

@@ -55,10 +55,10 @@ Abaixo do catálogo: os [perfis de embedding](#embedding-profiles).
 |---|---|---|---|---|---|
 | multilingual-e5-small (int8) | 384 | 512 tokens | cerca de 135 MB | MIT | <span class="ci-ui">Mais rápido</span>. A predefinição. |
 | multilingual-e5-small (fp16, GPU) | 384 | 512 tokens | cerca de 252 MB | MIT | Apenas para aceleração por GPU (DirectML); na CPU, o modelo int8 é mais rápido. |
-| EmbeddingGemma 300M (4-bit) | 768 (também 512, 256, 128) | 2,048 tokens | cerca de 217 MB | Gemma Terms of Use (a aceitar) | <span class="ci-ui">Melhor qualidade, também para código</span> |
-| Qwen3-Embedding 0.6B (fp32) | 1,024 (também 768, 512, 256, 128) | 32,768 tokens | cerca de 2.4 GB | Apache-2.0 | <span class="ci-ui">Alta qualidade, grande</span> |
-| BGE-M3 (fp32) | 1,024 | 8,192 tokens | cerca de 2.3 GB | MIT | <span class="ci-ui">Alta qualidade, grande</span> |
-| Snowflake Arctic Embed L v2.0 (int8) | 1,024 (também 256) | 8,192 tokens | cerca de 590 MB | Apache-2.0 | <span class="ci-ui">Alta qualidade, grande</span> |
+| EmbeddingGemma 300M (4-bit) | 768 (também 512, 256, 128) | 2 048 tokens | cerca de 217 MB | Gemma Terms of Use (a aceitar) | <span class="ci-ui">Melhor qualidade, também para código</span> |
+| Qwen3-Embedding 0.6B (fp32) | 1 024 (também 768, 512, 256, 128) | 32 768 tokens | cerca de 2,4 GB | Apache-2.0 | <span class="ci-ui">Alta qualidade, grande</span> |
+| BGE-M3 (fp32) | 1 024 | 8 192 tokens | cerca de 2,3 GB | MIT | <span class="ci-ui">Alta qualidade, grande</span> |
+| Snowflake Arctic Embed L v2.0 (int8) | 1 024 (também 256) | 8 192 tokens | cerca de 590 MB | Apache-2.0 | <span class="ci-ui">Alta qualidade, grande</span> |
 
 Os valores de qualidade nos cartões provêm de uma comparação medida num conjunto de avaliação (pesquisa híbrida). A velocidade é uma estimativa para
 esta máquina, calculada a partir de uma CPU de referência; a velocidade real depende da CPU e do comprimento dos textos.
@@ -187,7 +187,7 @@ de tarefa, pooling, comprimento de entrada). Os projetos utilizam-no quando é a
 Um modelo que ainda não foi transferido acrescenta: <span class="ci-ui">O modelo ainda não está instalado. Transfira-o no catálogo; depois, os
 projetos afetados geram embeddings automaticamente (definição «Indexar automaticamente após a transferência de um modelo»).</span>
 <span class="ci-ui">Aplicar</span> guarda o perfil (<span class="ci-ui">Perfil de embedding guardado.</span>) e, com a nova geração de embeddings,
-<span class="ci-ui">… em fila</span>
+<span class="ci-ui">… execuções de indexação em fila.</span>
 
 ## Perfis de embedding {#embedding-profiles}
 
@@ -211,8 +211,8 @@ projetos afetados geram embeddings automaticamente (definição «Indexar automa
 3. <span class="ci-ui">Progresso dos embeddings</span>: <span class="ci-ui">… / … fragmentos com embedding · … projetos</span>, com
    <span class="ci-ui">… pendentes · ≈ …</span> enquanto há fragmentos em espera; ou <span class="ci-ui">Nenhum projeto utiliza este perfil.</span>
    Atualiza-se a cada 10 segundos enquanto há fragmentos em espera.
-4. Os botões: <span class="ci-ui">Regenerar embeddings</span> (coloca em fila execuções para os projetos do perfil; <span class="ci-ui">…
-   em fila</span>), <span class="ci-ui">Testar</span>, <span class="ci-ui">Editar</span> e <span class="ci-ui">Eliminar</span>
+4. Os botões: <span class="ci-ui">Regenerar embeddings</span> (coloca em fila execuções para os projetos do perfil; <span class="ci-ui">… execuções
+   de indexação em fila.</span>), <span class="ci-ui">Testar</span>, <span class="ci-ui">Editar</span> e <span class="ci-ui">Eliminar</span>
    (não aparece para o perfil predefinido; pergunta <span class="ci-ui">Eliminar o perfil de embedding "…"? Os respetivos vetores são removidos na próxima execução
    de indexação.</span>).
 
@@ -316,7 +316,7 @@ abrem a caixa de diálogo <span class="ci-ui">Alterar o modelo de embedding de �
 - A pré-visualização: <span class="ci-ui">… projetos mudam · … já utilizam este modelo · … mantêm o seu perfil próprio.</span> e
   <span class="ci-ui">… fragmentos precisam de novos vetores – estimativa ≈ … nesta máquina, cerca de … de armazenamento vetorial adicional.</span> (ou
   <span class="ci-ui">Nada muda: os projetos já utilizam este modelo.</span>). Um modelo do catálogo sem perfil:
-  <span class="ci-ui">O perfil «…» é criado a partir da configuração predefinida do modelo.</span>
+  <span class="ci-ui">O perfil "…" é criado a partir da configuração predefinida do modelo.</span>
 - <span class="ci-ui">Gerar embeddings novamente agora (colocar em fila execuções de indexação para os projetos afetados)</span>.
 - <span class="ci-ui">Alterar modelo</span> aplica a alteração: <span class="ci-ui">Modelo de embedding alterado para … projetos.</span>
 
@@ -340,7 +340,7 @@ Os embeddings em GPU utilizam um fornecedor de execução do ONNX Runtime que n�
 
 | Sistema | Embeddings em GPU |
 |---|---|
-| Windows 11 | DirectML (os pacotes de distribuição da versão para Windows), em qualquer GPU DirectX 12, com o DirectML do Windows. |
+| Windows 11 | DirectML (os arquivos da versão para Windows), em qualquer GPU DirectX 12, com o DirectML do Windows. |
 | Windows 10 (e versões do Windows 11 com um DirectML anterior a 1.14.0) | DirectML após instalar o pacote redistribuível do DirectML da Microsoft a partir deste separador ([abaixo](#directml-on-windows-10)); até lá, a CPU. |
 | macOS em Apple Silicon | CoreML (<span class="ci-ui">GPU Apple / Neural Engine</span>), apenas quando um administrador o escolhe. **Ainda não verificado em hardware real**: <span class="ci-ui">O CoreML ainda não foi verificado em hardware real: se o carregamento ou o embedding falhar, o modelo é executado no CPU.</span> |
 | Linux, Mac com Intel, o contentor | Apenas a CPU. Uma GPU precisaria de CUDA, que requer instalações adicionais e não está incluído. |
@@ -469,7 +469,7 @@ Antes da transferência, cada cartão do catálogo indica onde o modelo poderia 
 5. A confiança nos valores: <span class="ci-ui">Medida aqui</span>, <span class="ci-ui">Estimada</span> ou
    <span class="ci-ui">Estimativa aproximada</span> ([abaixo](#expected-indexing-speed)).
 
-Medições num portátil (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Radeon 890M; 774 passagens de 1,000 carateres; outros programas estavam
+Medições num portátil (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Radeon 890M; 774 passagens de 1 000 caracteres; outros programas estavam
 em execução, pelo que se deve contar com ±20 % entre execuções):
 
 | Modelo | CPU | RTX 5080 (DirectML) | Radeon 890M (DirectML) |
@@ -484,7 +484,7 @@ Os modelos int8 são feitos para a CPU; uma GPU dedicada rápida executa-os aind
 
 Cada cartão do catálogo e o separador Hardware mostram a velocidade a que se prevê que um modelo local gere embeddings nesta máquina
 (<span class="ci-ui">Velocidade de indexação prevista</span>): fragmentos por segundo na CPU e em cada GPU, o tempo para um projeto típico
-(<span class="ci-ui">Tempos para … fragmentos: a média de … projetos indexados aqui</span>, ou um exemplo de 10,000 fragmentos quando ainda não há nenhum projeto
+(<span class="ci-ui">Tempos para … fragmentos: a média de … projetos indexados aqui</span>, ou um exemplo de 10 000 fragmentos quando ainda não há nenhum projeto
 indexado) e o dispositivo <span class="ci-ui">O mais rápido</span>. Uma GPU que não consegue executar o modelo aqui (sem DirectML ou CoreML na
 compilação, Linux, um DirectML anterior a 1.14.0, `Embeddings:Acceleration = Cpu`, memória de GPU insuficiente, um modelo fp16 numa GPU integrada)
 mostra <span class="ci-ui">não disponível: …</span> com o motivo em vez de uma velocidade.
@@ -515,7 +515,7 @@ Face mantém uma estimativa aproximada até a indexação o medir aqui.
 Os mesmos valores: `GET /api/v1/admin/embedding-speed` e `GET /api/v1/admin/embedding-speed/estimate?model=…`
 ([referência da HTTP API](../http-api/reference/administration)). Para os obter, nada é transferido nem contactado.
 
-## Utilização em direto {#live-usage}
+## Utilização em tempo real {#live-usage}
 
 Os cartões dos modelos mostram o que um modelo faz **neste momento**: a secção <span class="ci-ui">Utilização em direto</span> do separador Hardware (um cartão por
 perfil de embedding e <span class="ci-ui">Toda a indexação em curso</span>), cada cartão do catálogo de um modelo utilizado por um perfil, os
@@ -542,11 +542,11 @@ cartões <span class="ci-ui">Modelos carregados</span> de [Modelos de IA locais]
 4. <span class="ci-ui">Projetos a indexar com ele</span>.
 5. O progresso combinado e o tempo restante.
 
-| Linha | Modelo de embedding | Modelo de conversa |
+| Linha | Modelo de embedding | Modelo de chat |
 |---|---|---|
 | Atividade | <span class="ci-ui">A indexar</span> (animado) durante a indexação de um projeto que utiliza o perfil; <span class="ci-ui">A calcular vetores</span> enquanto são calculados vetores fora de uma execução; <span class="ci-ui">A responder a pesquisas</span> durante 10 s após uma consulta de pesquisa ter sido convertida num embedding; <span class="ci-ui">Inativo</span>; <span class="ci-ui">Perfil desativado</span>. | <span class="ci-ui">A responder a conversas</span> enquanto uma resposta é transmitida progressivamente; <span class="ci-ui">Carregado, inativo</span>; <span class="ci-ui">Inativo</span>. |
-| <span class="ci-ui">Corre em</span> | A GPU com o nome do fabricante, a CPU com as suas threads ou <span class="ci-ui">O seu próprio servidor (…)</span>. <span class="ci-ui">no próximo carregamento</span> assinala uma atribuição de dispositivo planeada, mas ainda sem o modelo carregado. | A GPU da atribuição de dispositivo, a CPU ou o servidor próprio do modelo. |
-| <span class="ci-ui">Carga da GPU</span> | Percentagem de ocupação e memória utilizada **dessa GPU** (apenas quando o modelo é executado numa GPU). | O mesmo, por GPU da atribuição de dispositivo. |
+| <span class="ci-ui">Corre em</span> | A GPU com o nome do fabricante, a CPU com as suas threads ou <span class="ci-ui">O seu próprio servidor (…)</span>. <span class="ci-ui">no próximo carregamento</span> assinala uma colocação planeada, mas ainda sem o modelo carregado. | A GPU da colocação, a CPU ou o servidor próprio do modelo. |
+| <span class="ci-ui">Carga da GPU</span> | Percentagem de ocupação e memória utilizada **dessa GPU** (apenas quando o modelo é executado numa GPU). | O mesmo, por GPU da colocação. |
 | <span class="ci-ui">CPU (processo)</span> | Todo o processo do ContextIndex: todos os modelos, a indexação e os pedidos em conjunto. Um modelo não tem um valor de CPU próprio. | O mesmo. |
 | <span class="ci-ui">Memória</span> | <span class="ci-ui">modelo ≈ … (estimativa)</span> a partir dos seus ficheiros e <span class="ci-ui">processo … (conjunto de trabalho)</span>, medido. Os dois nunca são misturados. | A estimativa do ambiente de execução e o conjunto de trabalho do processo. |
 | <span class="ci-ui">Escritas na base de dados</span> | Linhas por segundo escritas nas bases de dados dos projetos a indexar com este modelo e o volume de dados estimado; <span class="ci-ui">Nenhuma de momento</span> caso contrário. | – |
@@ -658,7 +658,7 @@ tipos e posições de tokens; não tem uma saída de estados dos tokens ou de em
 Unigram, BPE ou WordPiece ou não tem `tokenizer.json`; utiliza um pooling que o fornecedor não suporta; tem uma projeção Dense fora do grafo; faltam
 ficheiros de pesos ou somas de verificação; ou excede o limite de transferência, o espaço livre em disco ou a memória. Abaixo das verificações, o mesmo
 [bloco de compatibilidade](#catalog-compatibility) dos modelos do catálogo indica onde o ficheiro pode ser executado nesta máquina, seguido do bloco completo de
-[velocidade esperada](#expected-indexing-speed) (uma estimativa aproximada).
+[velocidade prevista](#expected-indexing-speed) (uma estimativa aproximada).
 
 ### Transferência e instalação {#hf-download}
 
@@ -719,7 +719,7 @@ Todas as chaves: [Referência de configuração](../administration/configuration
 ## Casos de utilização {#use-cases}
 
 - **Melhores resultados no código-fonte.** Transfira o EmbeddingGemma (aceite os seus termos), selecione <span class="ci-ui">Utilizar este modelo</span> com
-  *Torná-lo a predefinição do sistema* e *Regenerar embeddings*. Acompanhe o progresso na tabela de perfis ou em [Tarefas de indexação](./indexing-jobs).
+  *Torná-lo a predefinição do sistema* e *Gerar embeddings novamente agora*. Acompanhe o progresso na tabela de perfis ou em [Tarefas de indexação](./indexing-jobs).
 - **Menos armazenamento para um repositório muito grande.** Utilize um modelo com vetores de menor dimensão e escolha 256.
 - **Um servidor de embeddings com uma GPU.** Selecione <span class="ci-ui">Novo perfil</span> com o fornecedor Ollama ou compatível com OpenAI, o
   endereço do servidor e *Permitir endpoint remoto*; depois atribua-o no separador Projetos.
@@ -728,6 +728,6 @@ Todas as chaves: [Referência de configuração](../administration/configuration
 ## Páginas relacionadas {#related-pages}
 
 - [Desempenho dos modelos](./model-performance): cobertura, débito e latência das consultas dos perfis.
-- [A GPU não é utilizada](../troubleshooting/gpu-not-used): a GPU da conversa (Vulkan); os modelos de embedding indicam o motivo no separador [Hardware](#hardware).
-- [Modelos de IA locais](./local-ai-models): os modelos de linguagem da conversa, com os seus [eventos de modelo](./local-ai-models#model-events).
+- [A GPU não é utilizada](../troubleshooting/gpu-not-used): a GPU do chat (Vulkan); os modelos de embedding indicam o motivo no separador [Hardware](#hardware).
+- [Modelos de IA locais](./local-ai-models): os modelos de linguagem do chat, com os seus [eventos de modelo](./local-ai-models#model-events).
 - [Pesquisar](./search): como a pesquisa semântica e híbrida utiliza os vetores.

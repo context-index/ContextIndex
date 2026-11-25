@@ -56,13 +56,13 @@ Bileşen stillerinde doğrudan renk değerleri yerine daima token'ları kullanı
 
 ### Kontrast (WCAG 2.2 AA) {#contrast}
 
-Her metin token'ı her yüzey token'ı üzerinde (4.5:1), metin dışı öğeler (denetim kenarlıkları, odak halkası, durum ve grafik
+Her metin token'ı her yüzey token'ı üzerinde (4,5:1), metin dışı öğeler (denetim kenarlıkları, odak halkası, durum ve grafik
 işaretleri) ise bulundukları yüzeylere karşı (3:1) denetlenir: tema başına 122 çift, hiçbir başarısızlık yoktur. En düşük değerler:
 
-| Tema | Metin (en az 4.5) | Metin dışı (en az 3) |
+| Tema | Metin (en az 4,5) | Metin dışı (en az 3) |
 |---|---|---|
-| Koyu | `surface-3` üzerinde `text-dim` / `line-number`: 4.85 | `surface-2` üzerinde `control-border`: 3.21 |
-| Açık | `surface-3` üzerinde `text-dim` / `line-number`: 4.77 | `surface` üzerinde `chart-1`: 3.30 |
+| Koyu | `surface-3` üzerinde `text-dim` / `line-number`: 4,85 | `surface-2` üzerinde `control-border`: 3,21 |
+| Açık | `surface-3` üzerinde `text-dim` / `line-number`: 4,77 | `surface` üzerinde `chart-1`: 3,30 |
 
 Gövde metninin (`bg` üzerinde `text`) kontrastı koyu temada 16:1'dir. Bir token değiştiğinde çiftleri yeniden denetleyin.
 
@@ -88,7 +88,7 @@ piksel boyutlarında yeniden oluşturun. Belge sitesi, `website/static/img/brand
 | Girişler | `TextField`, `NumberField`, `Select`/`SelectOption`, `Checkbox` (anahtar olarak da), `RadioCards`, `SegmentedControl`, `TabBar`, `Tabs`/`TabPanel`, `FilterChip`, `SearchField`, `PathInput` |
 | Veri | `SortHeader` ve `Pagination` (10/25/50) ile `DataTable`, `RowActions`/`RowAction` ve `Truncated` ([duyarlı tablolar](#responsive-tables)), `BarChart`, `LineChart` (`ChartSeries`, `ChartPoint`), `StackedBar` (`StackSegment`), `Sparkline`, `ActivityList` |
 | Kod ve kanıt | `CodeBlock`, `CopyButton`, `SourceRef`, `SearchResultCard`, `EvidencePanel`, `TokenBudgetMeter`, `Stepper` |
-| Graf | `DependencyGraph`: SVG kenarları üzerinde düğüm düğmeleri, kesinlik stilleri (doğrulanmış, belgelenmiş, çıkarılmış, bilinmiyor), yakınlaştırma, sığdırma ve kaydırma, 720 px altında liste alternatifi |
+| Graf | `DependencyGraph`: SVG kenarları üzerinde düğüm düğmeleri, kesinlik stilleri (doğrulanmış, belgelenmiş, çıkarımsal, bilinmiyor), yakınlaştırma, sığdırma ve kaydırma, 720 px altında liste alternatifi |
 | Katmanlar ve geri bildirim | `Dialog` (yerel `<dialog>`; `Small`, `Medium`, `Large` ve `Wide` boyutları; `Wide`, bölmeleri bağımsız kaydırılan, görüntü alanının neredeyse tamamını kaplayan bir ana öğe ve ayrıntı iletişim kutusudur, 900 px altında tam ekran olur), `ConfirmHost` ile `ConfirmService`, `ToastHost` ile `ToastService`, `Drawer`, `Menu`/`MenuItem` |
 | Doğrulama | `ErrorSummary` (`ValidationIssue`, `ValidationField`), `Section ErrorCount`, `Stepper Invalid`, `Id` ile alan `Error` özelliği |
 | Yapay zekâ sohbeti (`Components/Shared/Chat`) | `ChatAnswer`, `ChatSources`, `ChatOptionRow`, `ChatUsageView`, `ChatMemoryEditor`, `DownloadRow`, `ModelCapabilityBadges`, `ChatThinkToggle`, `ChatThinkHint`, `ChatModelChip`, `ChatModelPicker` (oklar, Home/End, yazarak bulma ve `aria-activedescendant` içeren bir ARIA liste kutusu, 720 px altında alttan açılan bir panel), `ModelCapabilityIcons`, `HfHitCard`, `HfDetailsPane` |
@@ -175,7 +175,7 @@ yalın CSS ve SVG ile (SMIL yalnızca `Orbit` ve `SparkMorph` için) `wwwroot/cs
 - **Daima sözcükler, asla yalnızca hareket değil.** Yükleme durumları, metinlerini içeren durum bölgeleridir (görünür veya ekran okuyucular için: `IndexScan`,
   `Constellation`, `Assemble`, `Skeleton`, `SourcesFlyIn` durum satırı); ilerleme, `aria-valuenow` ve aynı sözcükleri içeren
   bir `aria-valuetext` ile `role="progressbar"` kullanır (`LogoProgress`, `ModelWarmupMeter`); `ThinkingShimmer` gerçek metindir; işaretlerin kendileri
-  `aria-hidden` kullanır. Meşgul bir `Button`, `aria-busy` ve `disabled` durumlarını korur; akış halindeki bir yanıt `aria-busy` durumunu korur. Isınma göstergesinin CPU hücreleri
+  `aria-hidden` kullanır. Meşgul bir `Button`, `aria-busy` ve `disabled` durumlarını korur; akış hâlindeki bir yanıt `aria-busy` durumunu korur. Isınma göstergesinin CPU hücreleri
   taralıdır ve gösterge her iki cihazı da adlandırır.
 - **Azaltılmış hareket.** `prefers-reduced-motion` altında (ilk çizimden önce ayarlanan `html.ci-rm`) ve herhangi bir `.is-reduced` içinde (her
   bileşenin `Reduced` özelliği vardır): A1 yavaş bir parlaklık dalgası, A2 statik amblem, A3 nokta sönükleşir ve geri döner, A4 nokta yerinde kalır, A5 ve A6
@@ -190,7 +190,7 @@ yalın CSS ve SVG ile (SMIL yalnızca `Orbit` ve `SparkMorph` için) `wwwroot/cs
   periyot içinde kademeli gecikmeler), böylece zamanla birbirlerinden kopmazlar; ilerleme daima gerçek değerleri izler, asla bir tanıtım döngüsünü izlemez.
 - **Sağdan sola.** Amblemler asla aynalanmaz; ışıltı ve iskelet parıltısı okuma yönünde ilerler, takımyıldızı
   aynalanır, kaynak satır aralıkları soldan sağa kalır.
-- **Marka.** Amblemin parçalarını hareket ettirmek yalnızca yükleme durumları için kabul edilen bir istisnadır (`docs/brand/README.md`, "Yükleme animasyonları");
+- **Marka.** Amblemin parçalarını hareket ettirmek yalnızca yükleme durumları için kabul edilen bir istisnadır (`docs/brand/README.md`, "Loading animations");
   statik logo asla hareket etmez.
 
 ## Eylemler ve etiketler {#actions-and-labels}
@@ -225,8 +225,8 @@ Her doğrulama sorunu bulunduğu yerde gösterilir ve hiçbir şey yalnızca ren
   (servisin doğrulama anahtarlarını form sırasına göre özet girdilerine dönüştürür), `IssuesOnlyFor` ve `ErrorCountFor(keys)` alır.
 - **Gönderim düğmeleri etkin kalır.** Nedeni başka bir yerde açıklanan devre dışı bir düğme yerine, gönderim işlemi eksikleri listeler,
   işaretler ve odağı ilgili yere taşır. Zorunlu değerler ilk denemeden sonra, geçersiz değerler ise yazma sırasında işaretlenir.
-- Renkler: kenarlıklar ve işaretler için `error` (`surface` üzerinde metin dışı 3:1: koyu temada 8.3, açık temada 4.7), iletiler için
-  `error-text` (`error-soft` üzerinde koyu temada 9.4, açık temada 5.9).
+- Renkler: kenarlıklar ve işaretler için `error` (`surface` üzerinde metin dışı 3:1: koyu temada 8,3, açık temada 4,7), iletiler için
+  `error-text` (`error-soft` üzerinde koyu temada 9,4, açık temada 5,9).
 
 ## Content-Security-Policy {#content-security-policy}
 
@@ -255,8 +255,8 @@ Bunun bileşenler için anlamı:
   Kullanıcıların veya belgelerin sağladığı işaretleme, işlenmeden önce temizlenir (stil öznitelikleri kaldırılır; `SafeMarkdown`, `ChatMarkdown`).
 - `style-src 'self' 'unsafe-inline'`, yalnızca `style-src-elem` ve `style-src-attr` desteği olmayan tarayıcılar için yedek kuraldır
   (75 öncesi Chromium, 108 öncesi Firefox, 15.4 öncesi Safari).
-- `form-action`, gerektiğinde OIDC yetkilisini ve bir OAuth istemcisinin yönlendirme kökenini de listeler; `connect-src`, devrenin
-  WebSocket bağlantısına isteğin ana makinesinde izin verir.
+- `form-action`, gerektiğinde OIDC yetkili sunucusunu (authority) ve bir OAuth istemcisinin yönlendirme kökenini de listeler; `connect-src`, devrenin
+  WebSocket bağlantısına isteğin ana bilgisayarında izin verir.
 
 HTML raporlarının kendilerine ait, daha katı ilkeleri vardır: özet raporu (`ReportService.HtmlContentSecurityPolicy`) ve tanılama
 raporu (`DiagnosticsHtmlReport.ContentSecurityPolicy`), yalnızca kendi stil sayfalarına özetleri aracılığıyla
@@ -280,7 +280,7 @@ başka hiçbir şeye izin vermez ve `sandbox` ile sunulur (betik yok, aynı kök
   yolları yalnızca yöneticilere gösterilir.
 - **Yerelleştirme.** Tüm metinler kaynak dosyalarından gelir; işaretlemede doğrudan yazılmış İngilizce metin bulunursa eksiksizlik
   testi başarısız olur (bkz. [Yerelleştirme](./localization.md)).
-- **Sağdan sola.** Yalnızca mantıksal özellikler kullanılır; yön belirten simgeler otomatik olarak yansıtılır; kod, yollar,
+- **Sağdan sola.** Yalnızca mantıksal özellikler kullanılır; yön belirten simgeler otomatik olarak aynalanır; kod, yollar,
   tanımlayıcılar ve tablolardaki sayılar soldan sağa kalır (bkz. [Yerelleştirme: Sağdan sola](./localization.md#right-to-left-arabic)).
 - **Duyarlı tasarım.** Kenar çubuğu 1024 px altında bir çekmeceye dönüşür; sayfalar 390 px genişlikte yatay kaymamalıdır. Tablolar
   1200 px ve üzerinde bulundukları kutuya sığar ([duyarlı tablolar](#responsive-tables)); telefonlarda tablonun kendi bölgesi

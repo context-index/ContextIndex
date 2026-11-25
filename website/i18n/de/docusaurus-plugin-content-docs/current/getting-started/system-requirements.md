@@ -32,9 +32,9 @@ mit den während der Entwicklung gemessenen Werten.
 Für andere Kombinationen (Windows ARM64, Intel-Macs, Linux mit musl wie Alpine) gibt es kein Release-Archiv. Diese lassen sich mit
 `dotnet publish -r <runtime>` und dem .NET 11 SDK aus dem Quellcode erstellen; getestet werden diese Kombinationen nicht.
 
-Die Release-Archive sind **eigenständig**: Diese enthalten die .NET 11-Laufzeit. Ein Build aus dem Quellcode, der nicht eigenständig ist, benötigt
-die ASP.NET Core 11-Laufzeit auf dem Rechner. Die optionale [CLI als .NET-Tool](../cli/index.md#net-tool) ist ebenfalls frameworkabhängig:
-Diese benötigt das .NET 11 SDK (das die .NET 11- und ASP.NET Core 11-Laufzeiten enthält, auf denen sie läuft) und ist für `win-x64`, `linux-x64`,
+Die Release-Archive sind **eigenständig**: Diese enthalten die .NET-11-Laufzeit. Ein Build aus dem Quellcode, der nicht eigenständig ist, benötigt
+die ASP.NET-Core-11-Laufzeit auf dem Rechner. Die optionale [CLI als .NET-Tool](../cli/index.md#net-tool) ist ebenfalls frameworkabhängig:
+Diese benötigt das .NET 11 SDK (das die Laufzeiten von .NET 11 und ASP.NET Core 11 enthält, auf denen sie läuft) und ist für `win-x64`, `linux-x64`,
 `linux-arm64` und `osx-arm64` verfügbar.
 
 Unter Linux werden einige Systembibliotheken verwendet:
@@ -115,7 +115,7 @@ Eine GPU ist **nie erforderlich**. ContextIndex nutzt eine GPU an zwei Stellen:
 | Komponente | GPU-Unterstützung | Ohne GPU |
 |---|---|---|
 | **Lokaler KI-Chat** (llama.cpp) | Vulkan auf **Windows x64 und Linux x64**: dedizierte oder integrierte GPUs von NVIDIA, AMD und Intel mit Vulkan 1.2 oder neuer und einem aktuellen Treiber. Vulkan wird mit dem GPU-Treiber geliefert; CUDA und ROCm sind nicht erforderlich. | Der CPU-Build wird ausgeführt. macOS, ARM64, Linux musl und das Container-Image nutzen immer die CPU. |
-| **Embeddings** (ONNX) | DirectML unter Windows (die Windows-Release-Archive, jede DirectX-12-GPU; Windows 10 benötigt Microsofts DirectML Redistributable, das sich über den Tab Hardware unter *Modelle & Embeddings* installieren lässt). CoreML auf Macs mit Apple Silicon, bisher nicht auf echter Hardware verifiziert. Linux, Intel-Macs und das Container-Image: nur CPU. | Die CPU. Das standardmässige Embedding-Modell (int8) ist auf der CPU schnell; *Automatisch* nutzt eine dedizierte GPU nur für Modelle, die dafür ausgelegt sind. |
+| **Embeddings** (ONNX) | DirectML unter Windows (die Windows-Release-Archive, jede DirectX-12-GPU; Windows 10 benötigt Microsofts DirectML-Redistributable, das sich über den Tab Hardware unter *Modelle & Embeddings* installieren lässt). CoreML auf Macs mit Apple Silicon, bisher nicht auf echter Hardware verifiziert. Linux, Intel-Macs und das Container-Image: nur CPU. | Die CPU. Das standardmässige Embedding-Modell (int8) ist auf der CPU schnell; *Automatisch* nutzt eine dedizierte GPU nur für Modelle, die dafür ausgelegt sind. |
 
 Gemessen mit einem Referenz-Laptop (AMD Ryzen AI 9 HX 370, 32 GB, NVIDIA GeForce RTX 5080 Laptop GPU mit 16 GB):
 
@@ -132,7 +132,7 @@ Gemessen mit einem Referenz-Laptop (AMD Ryzen AI 9 HX 370, 32 GB, NVIDIA GeForce
 - Die erste Antwort nach der Installation von ContextIndex oder eines neuen Treibers ist einmalig langsamer (etwa 13 s gemessen), während der Treiber seine
   Shader kompiliert.
 
-Wenn die GPU nicht genutzt wird, obwohl eine installiert ist, siehe [Die GPU wird nicht genutzt](../troubleshooting/gpu-not-used).
+Wenn die GPU nicht genutzt wird, obwohl eine installiert ist, siehe [Die GPU wird nicht verwendet](../troubleshooting/gpu-not-used).
 
 ## Speicherplatz {#disk}
 
@@ -162,9 +162,9 @@ benachrichtigt Administratoren einmalig). Siehe [SQLite](../installation/sqlite)
 
 ## Netzwerk {#network}
 
-- Der **Modus Local** (der Standard) lauscht nur auf `127.0.0.1:5184`: Von anderen Rechnern aus ist nichts erreichbar, eine Firewall-Regel ist
+- Der **Local-Modus** (der Standard) lauscht nur auf `127.0.0.1:5184`: Von anderen Rechnern aus ist nichts erreichbar, eine Firewall-Regel ist
   nicht erforderlich.
-- **Ein Teamserver** läuft im Modus Central hinter einem Reverse-Proxy mit HTTPS. Die Weboberfläche hält eine dauerhafte Verbindung (WebSocket);
+- **Ein Teamserver** läuft im Central-Modus hinter einem Reverse-Proxy mit HTTPS. Die Weboberfläche hält eine dauerhafte Verbindung (WebSocket);
   der Proxy muss WebSocket-Upgrades durchlassen.
 - **Downloads** von Modellen benötigen HTTPS-Zugriff auf `huggingface.co` und dessen CDN (`*.hf.co`) oder einen von einem Administrator konfigurierten Spiegel.
   Modelle lassen sich auf Rechnern ohne Internetzugang auch manuell hineinkopieren.
@@ -174,4 +174,4 @@ benachrichtigt Administratoren einmalig). Siehe [SQLite](../installation/sqlite)
 - [Schnellstart](./quick-start)
 - [Installation](../installation/)
 - [Lokale KI-Modelle](../user-guide/local-ai-models)
-- [Die GPU wird nicht genutzt](../troubleshooting/gpu-not-used)
+- [Die GPU wird nicht verwendet](../troubleshooting/gpu-not-used)

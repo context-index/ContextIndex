@@ -1,6 +1,6 @@
 ---
 title: Bilgi
-description: ContextIndex HTTP API bilgi uç noktaları; erişim, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleri.
+description: Erişim bilgileri, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API'nin bilgi uç noktaları.
 toc_max_heading_level: 2
 ---
 
@@ -16,26 +16,26 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/search`](#get-search) | Erişilebilir projelerden birinde, birkaçında (project=a&project=b) veya tümünde hibrit, anahtar sözcük veya anlamsal arama. | Okuma |
-| [`GET /api/v1/documents/{id}`](#get-documents-id) | Bir belgeyi okuma (satır aralığına göre sayfalama). | Okuma |
-| [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Proje ve yola göre bir belgeyi okuma. | Okuma |
-| [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | Bir projenin dizinlenmiş belgelerini listeleme. | Okuma |
-| [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | Eksik/belirsiz üst öğe algılamasıyla belge hiyerarşisi. | Okuma |
-| [`GET /api/v1/entities`](#get-entities) | Ada ve türe göre varlıkları bulma. | Okuma |
+| [`GET /api/v1/search`](#get-search) | Bir, birkaç (project=a&project=b) veya erişilebilir tüm projelerde hibrit, anahtar kelime veya anlamsal arama. | Okuma |
+| [`GET /api/v1/documents/{id}`](#get-documents-id) | Bir belgeyi oku (satır aralığıyla sayfalama). | Okuma |
+| [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Bir belgeyi proje ve yola göre oku. | Okuma |
+| [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | Bir projenin dizinlenmiş belgelerini listele. | Okuma |
+| [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | Eksik/belirsiz üst öğe tespitiyle dokümantasyon hiyerarşisi. | Okuma |
+| [`GET /api/v1/entities`](#get-entities) | Varlıkları ada ve türe göre bul. | Okuma |
 | [`GET /api/v1/entities/details`](#get-entities-details) | Varlık tanımları ve doğrudan ilişkiler. | Okuma |
 | [`GET /api/v1/tables/{name}`](#get-tables-name) | Birleştirilmiş tablo/görünüm ayrıntıları. | Okuma |
-| [`GET /api/v1/graph/trace`](#get-graph-trace) | Çok düzeyli bağımlılık gezintisi. | Okuma |
-| [`GET /api/v1/graph/impact`](#get-graph-impact) | Etki analizi (yolları, kesinlik ve eksiksizlik bilgileriyle üst yöndeki bağımlı öğeler). | Okuma |
+| [`GET /api/v1/graph/trace`](#get-graph-trace) | Çok düzeyli bağımlılık gezinmesi. | Okuma |
+| [`GET /api/v1/graph/impact`](#get-graph-impact) | Etki analizi (yollar, kesinlik ve tamlık bilgisiyle yukarı akış bağımlıları). | Okuma |
 | [`GET /api/v1/graph/mermaid`](#get-graph-mermaid) | Mermaid ilişki diyagramı. | Okuma |
-| [`GET /api/v1/projects`](#get-projects) | İstatistikleriyle birlikte erişilebilir projeler. | Okuma |
+| [`GET /api/v1/projects`](#get-projects) | Erişilebilir projeler ve istatistikleri. | Okuma |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Proje ayrıntıları. | Okuma |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Dizinleme durumu ve son çalışmalar. | Okuma |
 
 ## `GET /api/v1/search` {#get-search}
 
-Erişilebilir projelerden birinde, birkaçında (project=a&project=b) veya tümünde hibrit, anahtar sözcük veya anlamsal arama.
+Bir, birkaç (project=a&project=b) veya erişilebilir tüm projelerde hibrit, anahtar kelime veya anlamsal arama.
 
-Varsayılan mod hibrittir, sayfa başına 10 sonuç döndürülür (en fazla 50). Her proje için yetkilendirme yapılır ve arama kendi veritabanında (SQLite veya PostgreSQL) gerçekleştirilir; farklı veritabanlarının sıralamaları, birbiriyle uyumsuz puanlar karşılaştırılmadan birleştirilir. Sonuçlar proje, depolama, kaynak gösterimi, yol, satır aralığı ve kısa bir alıntı içerir; tam metni /documents üzerinden alın. failedProjects, veritabanında arama yapılamayan projeleri listeler (kısmi sonuç). collapseDuplicates=true, farklı projelerdeki aynı metin bölümlerini birleştirir.
+Varsayılan mod hybrid, sayfa başına 10 sonuç (en fazla 50). Her proje kendi veritabanında (SQLite veya PostgreSQL) yetkilendirilir ve aranır; farklı veritabanlarının sıralamaları, uyumsuz puanlar karşılaştırılmadan birleştirilir. Sonuçlar proje, depolama, atıf, yol, satır aralığı ve kısa bir alıntı içerir; tam metni /documents ile alın. failedProjects, veritabanında arama yapılamayan projeleri listeler (kısmi sonuç). collapseDuplicates=true farklı projelerdeki aynı pasajları birleştirir.
 
 | | |
 |---|---|
@@ -47,25 +47,25 @@ Varsayılan mod hibrittir, sayfa başına 10 sonuç döndürülür (en fazla 50)
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `q` | query | string | evet |  | Arama metni: sözcükler, bir ifade, bir tanımlayıcı veya bir hata kodu. Hibrit arama, anahtar sözcük (tam metin) ve anlamsal (embedding) eşleşmeleri birleştirir. |
-| `mode` | query | string, şu değerlerden biri: `hybrid`, `keyword`, `semantic` | hayır | `hybrid` | Sonuçların nasıl bulunduğu.<br/>İzin verilen değerler:<br/>- `hybrid`: Anahtar sözcük ve anlamsal arama birlikte (karşılıklı sıra birleştirme); kullanılabilir embedding modeli olmadığında anahtar sözcük aramasına geçer.<br/>- `keyword`: Yalnızca tam metin araması (tam eşleşen sözcükler, tanımlayıcılar, hata kodları); embedding modeli gerekmez.<br/>- `semantic`: Yalnızca embedding benzerliği (anlam, farklı biçimde ifade edilen metinler, diğer diller). |
-| `project` | query | string dizisi | hayır |  | Proje kimliği (küçük harfli kısa ad). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
-| `kind` | query | string dizisi | hayır |  | Dahil edilecek belge türleri (birden fazla tür için tekrarlayın), örneğin markdown, csharp, sql, typescript, yaml.<br/>Yaygın değerler:<br/>- `markdown`: Markdown belgeleri<br/>- `csharp`: C# kaynak dosyaları<br/>- `sql`: SQL betikleri ve şemaları<br/>- `typescript`: TypeScript kaynak dosyaları |
-| `branch` | query | string | hayır |  | Yalnızca bu Git dalından dizinlenmiş içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular dahil edilir). |
-| `pathPrefix` | query | string | hayır |  | Yalnızca yolu (source/relative/path) bu önekle başlayan belgeler. |
-| `includeLinked` | query | boolean | hayır | `false` | İstenen projelerden bağlantı verilen projelerde de arama yapın (belgelenmiş proje bağımlılıkları). |
-| `approvedOnly` | query | boolean | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
-| `committedOnly` | query | boolean | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
-| `page` | query | integer (int32) | hayır | `1` | 1'den başlayan sonuç sayfası.<br/>Aralık: 1 ile sunucu sınırı arasında. |
-| `pageSize` | query | integer (int32) | hayır | `10` | Sayfa başına sonuç sayısı (varsayılan 10, varsayılan olarak en fazla 50). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 50 arasında. |
-| `collapseDuplicates` | query | boolean | hayır | `false` | Birden fazla projede bulunan aynı metin bölümlerini tek bir sonuçta birleştirin. |
+| `q` | sorgu | dize | evet |  | Arama metni: kelimeler, bir ifade, bir tanımlayıcı veya bir hata kodu. Hibrit arama, anahtar kelime (tam metin) ve anlamsal (embedding) eşleşmeleri birleştirir. |
+| `mode` | sorgu | dize, şu değerlerden biri: `hybrid`, `keyword`, `semantic` | hayır | `hybrid` | Sonuçların nasıl bulunacağı.<br/>İzin verilen değerler:<br/>- `hybrid`: Birleştirilmiş anahtar kelime ve anlamsal arama (reciprocal rank fusion); embedding modeli yoksa anahtar kelime aramasına geri döner.<br/>- `keyword`: Yalnızca tam metin araması (tam kelimeler, tanımlayıcılar, hata kodları); embedding modeli gerekmez.<br/>- `semantic`: Yalnızca embedding benzerliği (anlam, farklı ifadeler, diğer diller). |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
+| `kind` | sorgu | dize dizisi | hayır |  | Dahil edilecek belge türleri (birden fazlası için tekrarlayın), örneğin markdown, csharp, sql, typescript, yaml.<br/>Yaygın değerler:<br/>- `markdown`: Markdown dokümantasyonu<br/>- `csharp`: C# kaynak dosyaları<br/>- `sql`: SQL betikleri ve şemaları<br/>- `typescript`: TypeScript kaynak dosyaları |
+| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
+| `pathPrefix` | sorgu | dize | hayır |  | Yalnızca yolu (source/relative/path) bu önekle başlayan belgeler. |
+| `includeLinked` | sorgu | mantıksal | hayır | `false` | İstenen projelerin bağlantı verdiği projelerde de ara (belgelenmiş proje bağımlılıkları). |
+| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
+| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
+| `page` | sorgu | tam sayı (int32) | hayır | `1` | Sonuç sayfası (1 ile başlar).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `pageSize` | sorgu | tam sayı (int32) | hayır | `10` | Sayfa başına sonuç sayısı (varsayılan 10, varsayılan ayarlarla en fazla 50). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 50 arası. |
+| `collapseDuplicates` | sorgu | mantıksal | hayır | `false` | Birden fazla projede bulunan aynı pasajları tek bir sonuçta birleştir. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`SearchResponse`](#schema-searchresponse) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`SearchResponse`](#schema-searchresponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -80,7 +80,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}` {#get-documents-id}
 
-Bir belgeyi okuma (satır aralığına göre sayfalama).
+Bir belgeyi oku (satır aralığıyla sayfalama).
 
 | | |
 |---|---|
@@ -92,18 +92,18 @@ Bir belgeyi okuma (satır aralığına göre sayfalama).
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | path | integer (int64) | evet |  | Belge kimliği (arama sonuçlarındaki documentId alanı).<br/>Aralık: 1 ile sunucu sınırı arasında. |
-| `startLine` | query | integer (int32) | hayır | `1` | Döndürülecek ilk satır (1 tabanlı).<br/>Aralık: 1 ile sunucu sınırı arasında. |
-| `endLine` | query | integer (int32) | hayır |  | Döndürülecek son satır (dahil). startLine değerinden başlayarak maxLines kadar satır okumak için boş bırakın.<br/>Aralık: 1 ile sunucu sınırı arasında. |
-| `maxLines` | query | integer (int32) | hayır | `400` | endLine belirtilmediğinde sayfa başına satır sayısı (varsayılan 400, en fazla 2000).<br/>Aralık: 1 ile 2000 arasında. |
-| `outline` | query | boolean | hayır | `false` | Belge ana hatlarını dahil edin (satır numaralarıyla birlikte başlıklar). |
+| `id` | yol | tam sayı (int64) | evet |  | Belge kimliği (arama sonuçlarındaki documentId).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `startLine` | sorgu | tam sayı (int32) | hayır | `1` | Döndürülecek ilk satır (1 tabanlı).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `endLine` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek son satır (dahil). startLine satırından itibaren maxLines kadar satır okumak için boş bırakın.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `maxLines` | sorgu | tam sayı (int32) | hayır | `400` | endLine belirtilmediğinde sayfa başına satır sayısı (varsayılan 400, en fazla 2000).<br/>Aralık: 1 ile 2000 arası. |
+| `outline` | sorgu | mantıksal | hayır | `false` | Belgenin ana hattını dahil et (satır numaralarıyla başlıklar). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`DocumentContent`](#schema-documentcontent) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`DocumentContent`](#schema-documentcontent) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -118,7 +118,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/document` {#get-projects-projectid-document}
 
-Proje ve yola göre bir belgeyi okuma.
+Bir belgeyi proje ve yola göre oku.
 
 | | |
 |---|---|
@@ -130,19 +130,19 @@ Proje ve yola göre bir belgeyi okuma.
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | path | string | evet |  | Proje kimliği (küçük harfli kısa ad, Projeler altında gösterilen kimlik). |
-| `path` | query | string | evet |  | Belge yolu: source/relative/path veya proje içindeki relative/path. |
-| `startLine` | query | integer (int32) | hayır | `1` | Döndürülecek ilk satır (1 tabanlı).<br/>Aralık: 1 ile sunucu sınırı arasında. |
-| `endLine` | query | integer (int32) | hayır |  | Döndürülecek son satır (dahil). startLine değerinden başlayarak maxLines kadar satır okumak için boş bırakın.<br/>Aralık: 1 ile sunucu sınırı arasında. |
-| `maxLines` | query | integer (int32) | hayır | `400` | endLine belirtilmediğinde sayfa başına satır sayısı (varsayılan 400, en fazla 2000).<br/>Aralık: 1 ile 2000 arasında. |
-| `outline` | query | boolean | hayır | `false` | Belge ana hatlarını dahil edin (satır numaralarıyla birlikte başlıklar). |
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+| `path` | sorgu | dize | evet |  | Belge yolu: proje içinde source/relative/path veya relative/path. |
+| `startLine` | sorgu | tam sayı (int32) | hayır | `1` | Döndürülecek ilk satır (1 tabanlı).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `endLine` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek son satır (dahil). startLine satırından itibaren maxLines kadar satır okumak için boş bırakın.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `maxLines` | sorgu | tam sayı (int32) | hayır | `400` | endLine belirtilmediğinde sayfa başına satır sayısı (varsayılan 400, en fazla 2000).<br/>Aralık: 1 ile 2000 arası. |
+| `outline` | sorgu | mantıksal | hayır | `false` | Belgenin ana hattını dahil et (satır numaralarıyla başlıklar). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`DocumentContent`](#schema-documentcontent) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`DocumentContent`](#schema-documentcontent) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -157,7 +157,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/documents` {#get-projects-projectid-documents}
 
-Bir projenin dizinlenmiş belgelerini listeleme.
+Bir projenin dizinlenmiş belgelerini listele.
 
 | | |
 |---|---|
@@ -169,19 +169,19 @@ Bir projenin dizinlenmiş belgelerini listeleme.
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | path | string | evet |  | Proje kimliği (küçük harfli kısa ad, Projeler altında gösterilen kimlik). |
-| `sourceId` | query | string (uuid) | hayır |  | Yalnızca bu kaynak klasörün belgeleri (proje yapılandırmasındaki klasör kimliği). |
-| `pathPrefix` | query | string | hayır |  | Yalnızca yolu (source/relative/path) bu önekle başlayan belgeler. |
-| `kind` | query | string | hayır |  | Yalnızca bu türdeki belgeler, örneğin markdown, csharp veya sql. |
-| `offset` | query | integer (int32) | hayır | `0` | Atlanacak öğe sayısı (sayfalama).<br/>Aralık: 0 ile sunucu sınırı arasında. |
-| `limit` | query | integer (int32) | hayır | `100` | Sayfa başına belge sayısı (en fazla 500).<br/>Aralık: 1 ile 500 arasında. |
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+| `sourceId` | sorgu | dize (uuid) | hayır |  | Yalnızca bu kaynak klasöre ait belgeler (proje yapılandırmasındaki klasör kimliği). |
+| `pathPrefix` | sorgu | dize | hayır |  | Yalnızca yolu (source/relative/path) bu önekle başlayan belgeler. |
+| `kind` | sorgu | dize | hayır |  | Yalnızca bu türdeki belgeler, örneğin markdown, csharp veya sql. |
+| `offset` | sorgu | tam sayı (int32) | hayır | `0` | Atlanacak öğe sayısı (sayfalama).<br/>Aralık: 0 ile sunucu sınırı arası. |
+| `limit` | sorgu | tam sayı (int32) | hayır | `100` | Sayfa başına belge sayısı (en fazla 500).<br/>Aralık: 1 ile 500 arası. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`DocumentSummary`](#schema-documentsummary) dizisi |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`DocumentSummary`](#schema-documentsummary) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -196,7 +196,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/hierarchy` {#get-projects-projectid-hierarchy}
 
-Eksik/belirsiz üst öğe algılamasıyla belge hiyerarşisi.
+Eksik/belirsiz üst öğe tespitiyle dokümantasyon hiyerarşisi.
 
 | | |
 |---|---|
@@ -208,19 +208,19 @@ Eksik/belirsiz üst öğe algılamasıyla belge hiyerarşisi.
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | path | string | evet |  | Proje kimliği (küçük harfli kısa ad, Projeler altında gösterilen kimlik). |
-| `documentId` | query | integer (int64) | hayır |  | Yalnızca bu belgenin altındaki hiyerarşi.<br/>Aralık: 1 ile sunucu sınırı arasında. |
-| `numberingPrefix` | query | string | hayır |  | Yalnızca numaralandırması bu önekle başlayan bölümler (örneğin 3.2 bölümü ve alt bölümleri için 3.2). |
-| `includeUnnumbered` | query | boolean | hayır | `false` | Numaralandırılmamış bölümleri de dahil edin. |
-| `maxDepth` | query | integer (int32) | hayır | `6` | Döndürülecek en derin hiyerarşi düzeyi.<br/>Aralık: 1 ile sunucu sınırı arasında. |
-| `maxNodes` | query | integer (int32) | hayır | `500` | Hiyerarşideki en fazla bölüm sayısı.<br/>Aralık: 1 ile sunucu sınırı arasında. |
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+| `documentId` | sorgu | tam sayı (int64) | hayır |  | Yalnızca bu belgenin altındaki hiyerarşi.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `numberingPrefix` | sorgu | dize | hayır |  | Yalnızca numaralandırması bu önekle başlayan bölümler (örneğin bölüm 3.2 ve altı için 3.2). |
+| `includeUnnumbered` | sorgu | mantıksal | hayır | `false` | Numaralandırılmamış bölümleri de dahil et. |
+| `maxDepth` | sorgu | tam sayı (int32) | hayır | `6` | Döndürülecek en derin hiyerarşi düzeyi.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `maxNodes` | sorgu | tam sayı (int32) | hayır | `500` | Hiyerarşideki en fazla bölüm sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`HierarchyResponse`](#schema-hierarchyresponse) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`HierarchyResponse`](#schema-hierarchyresponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -235,9 +235,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/entities` {#get-entities}
 
-Ada ve türe göre varlıkları bulma.
+Varlıkları ada ve türe göre bul.
 
-branch, approvedOnly ve committedOnly, yalnızca eşleşen bir belgeden (Git dalı, onaylı kaynak klasör, commit edilmiş içerik) en az bir tanımı olan varlıkları tutar. Konumlar scope, branch, commit ve uncommitted alanlarını içerir.
+branch, approvedOnly ve committedOnly yalnızca eşleşen bir belgeden (Git dalı, onaylı kaynak klasör, commit edilmiş içerik) en az bir tanımı olan varlıkları tutar. Konumlar scope, branch, commit ve uncommitted bilgilerini taşır.
 
 | | |
 |---|---|
@@ -249,22 +249,22 @@ branch, approvedOnly ve committedOnly, yalnızca eşleşen bir belgeden (Git dal
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `name` | query | string | hayır |  | Varlık adı veya adın bir kısmı (exact=true: adın tamamı). |
-| `kind` | query | string dizisi | hayır |  | Dahil edilecek varlık türleri (birden fazla tür için tekrarlayın), örneğin table, view, class, interface, method, endpoint, feature.<br/>Yaygın değerler:<br/>- `table`: Veritabanı tabloları<br/>- `class`: Sınıflar<br/>- `method`: Metotlar ve işlevler<br/>- `endpoint`: HTTP uç noktaları<br/>- `feature`: Belgelenmiş özellikler |
-| `project` | query | string dizisi | hayır |  | Proje kimliği (küçük harfli kısa ad). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
-| `exact` | query | boolean | hayır | `false` | Adın bir kısmı yerine tamamını eşleştirin. |
-| `page` | query | integer (int32) | hayır | `1` | 1'den başlayan sonuç sayfası.<br/>Aralık: 1 ile sunucu sınırı arasında. |
-| `pageSize` | query | integer (int32) | hayır | `25` | Sayfa başına varlık sayısı.<br/>Aralık: 1 ile 100 arasında. |
-| `branch` | query | string | hayır |  | Yalnızca bu Git dalından dizinlenmiş içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular dahil edilir). |
-| `approvedOnly` | query | boolean | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
-| `committedOnly` | query | boolean | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
+| `name` | sorgu | dize | hayır |  | Varlık adı veya bir kısmı (exact=true: adın tamamı). |
+| `kind` | sorgu | dize dizisi | hayır |  | Dahil edilecek varlık türleri (birden fazlası için tekrarlayın), örneğin table, view, class, interface, method, endpoint, feature.<br/>Yaygın değerler:<br/>- `table`: Veritabanı tabloları<br/>- `class`: Sınıflar<br/>- `method`: Metotlar ve fonksiyonlar<br/>- `endpoint`: HTTP uç noktaları<br/>- `feature`: Belgelenmiş özellikler |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
+| `exact` | sorgu | mantıksal | hayır | `false` | Adın bir kısmı yerine tamamını eşleştir. |
+| `page` | sorgu | tam sayı (int32) | hayır | `1` | Sonuç sayfası (1 ile başlar).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `pageSize` | sorgu | tam sayı (int32) | hayır | `25` | Sayfa başına varlık sayısı.<br/>Aralık: 1 ile 100 arası. |
+| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
+| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
+| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`EntitySearchResponse`](#schema-entitysearchresponse) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`EntitySearchResponse`](#schema-entitysearchresponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -281,7 +281,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Varlık tanımları ve doğrudan ilişkiler.
 
-Varsayılan olarak doğrulanmış ve belgelenmiş olgular kullanılır; minimumCertainty=verified|documented|inferred (veya includeInferred=true) bunu değiştirir. branch, approvedOnly ve committedOnly, olguları kanıt belgelerine göre filtreler: en az bir kanıt belgesi filtreyi geçtiğinde olgu dahil edilir ve yalnızca filtreyi geçen kanıtlar döndürülür. Kanıt konumları scope (local/approved), branch, commit ve uncommitted alanlarını içerir; yalnızca commit edilmemiş veya yerel kanıtlarla desteklenen sonuçlar uncommittedOnly / localOnly olarak etiketlenir.
+Varsayılan olarak doğrulanmış ve belgelenmiş olgular kullanılır; minimumCertainty=verified|documented|inferred (veya includeInferred=true) bunu değiştirir. branch, approvedOnly ve committedOnly olguları kanıt belgelerine göre filtreler: en az bir kanıt belgesi filtreyi geçerse olgu sayılır ve yalnızca filtreyi geçen kanıtlar döndürülür. Kanıt konumları scope (local/approved), branch, commit ve uncommitted bilgilerini taşır; yalnızca commit edilmemiş veya yerel kanıta dayanan sonuçlar uncommittedOnly / localOnly olarak etiketlenir.
 
 | | |
 |---|---|
@@ -293,21 +293,21 @@ Varsayılan olarak doğrulanmış ve belgelenmiş olgular kullanılır; minimumC
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `key` | query | string | evet |  | Varlık anahtarı (/entities sonuçlarındaki key alanı, örneğin table:sales.orders) veya tek bir varlığı belirten bir ad. |
-| `project` | query | string dizisi | hayır |  | Proje kimliği (küçük harfli kısa ad). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
-| `includeInferred` | query | boolean | hayır | `false` | Çıkarım yoluyla elde edilen olguları da kullanın (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
-| `limit` | query | integer (int32) | hayır | `50` | Yön başına en fazla ilişki sayısı.<br/>Aralık: 1 ile sunucu sınırı arasında. |
-| `branch` | query | string | hayır |  | Yalnızca bu Git dalından dizinlenmiş içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular dahil edilir). |
-| `approvedOnly` | query | boolean | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
-| `committedOnly` | query | boolean | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
-| `minimumCertainty` | query | string, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak olguların en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış olgular (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış olgular ve belgelerde belirtilen olgular (varsayılan).<br/>- `inferred`: Çıkarım yoluyla elde edilen olgular da dahil (adlandırma kuralları, sezgisel yöntemler); includeInferred ayarını geçersiz kılar. |
+| `key` | sorgu | dize | evet |  | Varlık anahtarı (/entities sonuçlarındaki key, örneğin table:sales.orders) veya belirsiz olmayan bir varlık adı. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
+| `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarımsal olguları da kullan (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
+| `limit` | sorgu | tam sayı (int32) | hayır | `50` | Yön başına en fazla ilişki sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
+| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
+| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
+| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak olguların en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış olgular (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış olgular ve dokümantasyonda belirtilen olgular (varsayılan).<br/>- `inferred`: Çıkarımsal olguları da dahil et (adlandırma kuralları, sezgisel yöntemler); includeInferred değerini geçersiz kılar. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`EntityDetails`](#schema-entitydetails) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`EntityDetails`](#schema-entitydetails) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -324,32 +324,32 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Birleştirilmiş tablo/görünüm ayrıntıları.
 
-Varsayılan olarak doğrulanmış ve belgelenmiş bilgiler kullanılır; minimumCertainty=verified|documented|inferred (veya includeInferred=true) bunu değiştirir. branch, approvedOnly ve committedOnly, bilgileri kanıt belgelerine göre filtreler: en az bir kanıt belgesi filtrelerden geçtiğinde bilgi hesaba katılır ve yalnızca filtrelerden geçen kanıtlar döndürülür. Kanıt konumları kapsam (local/approved), dal, commit ve uncommitted bilgilerini taşır; yalnızca commit edilmemiş veya yerel kanıtlarla desteklenen sonuçlar uncommittedOnly / localOnly olarak etiketlenir.
+Varsayılan olarak doğrulanmış ve belgelenmiş olgular kullanılır; minimumCertainty=verified|documented|inferred (veya includeInferred=true) bunu değiştirir. branch, approvedOnly ve committedOnly olguları kanıt belgelerine göre filtreler: en az bir kanıt belgesi filtreyi geçerse olgu sayılır ve yalnızca filtreyi geçen kanıtlar döndürülür. Kanıt konumları scope (local/approved), branch, commit ve uncommitted bilgilerini taşır; yalnızca commit edilmemiş veya yerel kanıta dayanan sonuçlar uncommittedOnly / localOnly olarak etiketlenir.
 
 | | |
 |---|---|
-| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; başka bir proje için `404` yanıtı döndürülür. |
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
 | Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `name` | yol | dize | evet |  | İsteğe bağlı olarak şemayı da içeren tablo veya görünüm adı. |
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli kısa ad). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için belirtmeyin. |
-| `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarım yoluyla elde edilen bilgileri de kullanır (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
-| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geldiğinde bilgiler hesaba katılır). |
-| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları dikkate alınmaz. |
-| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler dikkate alınmaz. |
-| `minimumCertainty` | sorgu | dize, `verified`, `documented`, `inferred` değerlerinden biri | hayır | `documented` | Kullanılacak bilgilerin en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış bilgiler (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış bilgiler ve belgelerde belirtilen bilgiler (varsayılan).<br/>- `inferred`: Çıkarım yoluyla elde edilen bilgiler de dahil edilir (adlandırma kuralları, sezgisel yöntemler); includeInferred ayarını geçersiz kılar. |
+| `name` | yol | dize | evet |  | Tablo veya görünüm adı, isteğe bağlı olarak şemayla birlikte. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
+| `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarımsal olguları da kullan (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
+| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
+| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
+| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
+| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak olguların en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış olgular (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış olgular ve dokümantasyonda belirtilen olgular (varsayılan).<br/>- `inferred`: Çıkarımsal olguları da dahil et (adlandırma kuralları, sezgisel yöntemler); includeInferred değerini geçersiz kılar. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`TableDetails`](#schema-tabledetails) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`TableDetails`](#schema-tabledetails) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -364,39 +364,39 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/graph/trace` {#get-graph-trace}
 
-Çok düzeyli bağımlılık taraması.
+Çok düzeyli bağımlılık gezinmesi.
 
-Varsayılan olarak doğrulanmış ve belgelenmiş bilgiler kullanılır; minimumCertainty=verified|documented|inferred (veya includeInferred=true) bunu değiştirir. branch, approvedOnly ve committedOnly, bilgileri kanıt belgelerine göre filtreler: en az bir kanıt belgesi filtrelerden geçtiğinde bilgi hesaba katılır ve yalnızca filtrelerden geçen kanıtlar döndürülür. Kanıt konumları kapsam (local/approved), dal, commit ve uncommitted bilgilerini taşır; yalnızca commit edilmemiş veya yerel kanıtlarla desteklenen sonuçlar uncommittedOnly / localOnly olarak etiketlenir.
+Varsayılan olarak doğrulanmış ve belgelenmiş olgular kullanılır; minimumCertainty=verified|documented|inferred (veya includeInferred=true) bunu değiştirir. branch, approvedOnly ve committedOnly olguları kanıt belgelerine göre filtreler: en az bir kanıt belgesi filtreyi geçerse olgu sayılır ve yalnızca filtreyi geçen kanıtlar döndürülür. Kanıt konumları scope (local/approved), branch, commit ve uncommitted bilgilerini taşır; yalnızca commit edilmemiş veya yerel kanıta dayanan sonuçlar uncommittedOnly / localOnly olarak etiketlenir.
 
 | | |
 |---|---|
-| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; başka bir proje için `404` yanıtı döndürülür. |
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
 | Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `key` | sorgu | dize | evet |  | Varlık anahtarı (/entities sonuçlarındaki key, örneğin table:sales.orders) veya tek bir varlığı belirleyen varlık adı. |
-| `direction` | sorgu | dize, `downstream`, `upstream`, `both` değerlerinden biri | hayır | `downstream` | İlişkilerin hangi yönde taranacağı.<br/>İzin verilen değerler:<br/>- `downstream`: Varlığın bağımlı olduğu öğeler (çağırdığı, okuduğu, başvurduğu öğeler).<br/>- `upstream`: Varlığa bağımlı olan öğeler (çağıranlar, okuyanlar).<br/>- `both`: Her iki yön. |
-| `depth` | sorgu | tamsayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyleri (varsayılan olarak izlemelerde 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra indirilir.<br/>Aralık: 1 ile 8 arası. |
-| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarlayın), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablo veya görünümlerden okumalar<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
-| `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarım yoluyla elde edilen bilgileri de kullanır (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
-| `includeUnresolved` | sorgu | mantıksal | hayır | `false` | Hedefi bir varlığa çözümlenemeyen ilişkileri de izler. |
-| `maxNodes` | sorgu | tamsayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra indirilir.<br/>Aralık: 1 ile 1000 arası. |
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli kısa ad). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için belirtmeyin. |
-| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geldiğinde bilgiler hesaba katılır). |
-| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları dikkate alınmaz. |
-| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler dikkate alınmaz. |
-| `minimumCertainty` | sorgu | dize, `verified`, `documented`, `inferred` değerlerinden biri | hayır | `documented` | Kullanılacak bilgilerin en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış bilgiler (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış bilgiler ve belgelerde belirtilen bilgiler (varsayılan).<br/>- `inferred`: Çıkarım yoluyla elde edilen bilgiler de dahil edilir (adlandırma kuralları, sezgisel yöntemler); includeInferred ayarını geçersiz kılar. |
+| `key` | sorgu | dize | evet |  | Varlık anahtarı (/entities sonuçlarındaki key, örneğin table:sales.orders) veya belirsiz olmayan bir varlık adı. |
+| `direction` | sorgu | dize, şu değerlerden biri: `downstream`, `upstream`, `both` | hayır | `downstream` | İlişkilerin hangi yönde gezileceği.<br/>İzin verilen değerler:<br/>- `downstream`: Varlığın bağımlı olduğu öğeler (çağrılar, okumalar, başvurular).<br/>- `upstream`: Varlığa bağımlı olanlar (çağıranlar, okuyanlar).<br/>- `both`: Her iki yön. |
+| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyi sayısı (izlerde varsayılan 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
+| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarlayın), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablo veya görünüm okumaları<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
+| `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarımsal olguları da kullan (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
+| `includeUnresolved` | sorgu | mantıksal | hayır | `false` | Hedefi bir varlığa çözümlenemeyen ilişkileri de izle. |
+| `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
+| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
+| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
+| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
+| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak olguların en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış olgular (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış olgular ve dokümantasyonda belirtilen olgular (varsayılan).<br/>- `inferred`: Çıkarımsal olguları da dahil et (adlandırma kuralları, sezgisel yöntemler); includeInferred değerini geçersiz kılar. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`GraphResult`](#schema-graphresult) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`GraphResult`](#schema-graphresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -411,37 +411,37 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/graph/impact` {#get-graph-impact}
 
-Etki analizi (yollar, kesinlik ve eksiksizlik bilgileriyle birlikte üst yöndeki bağımlı öğeler).
+Etki analizi (yollar, kesinlik ve tamlık bilgisiyle yukarı akış bağımlıları).
 
-Varsayılan olarak doğrulanmış ve belgelenmiş bilgiler kullanılır; minimumCertainty=verified|documented|inferred (veya includeInferred=true) bunu değiştirir. branch, approvedOnly ve committedOnly, bilgileri kanıt belgelerine göre filtreler: en az bir kanıt belgesi filtrelerden geçtiğinde bilgi hesaba katılır ve yalnızca filtrelerden geçen kanıtlar döndürülür. Kanıt konumları kapsam (local/approved), dal, commit ve uncommitted bilgilerini taşır; yalnızca commit edilmemiş veya yerel kanıtlarla desteklenen sonuçlar uncommittedOnly / localOnly olarak etiketlenir.
+Varsayılan olarak doğrulanmış ve belgelenmiş olgular kullanılır; minimumCertainty=verified|documented|inferred (veya includeInferred=true) bunu değiştirir. branch, approvedOnly ve committedOnly olguları kanıt belgelerine göre filtreler: en az bir kanıt belgesi filtreyi geçerse olgu sayılır ve yalnızca filtreyi geçen kanıtlar döndürülür. Kanıt konumları scope (local/approved), branch, commit ve uncommitted bilgilerini taşır; yalnızca commit edilmemiş veya yerel kanıta dayanan sonuçlar uncommittedOnly / localOnly olarak etiketlenir.
 
 | | |
 |---|---|
-| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; başka bir proje için `404` yanıtı döndürülür. |
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
 | Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `key` | sorgu | dize | evet |  | Varlık anahtarı (/entities sonuçlarındaki key, örneğin table:sales.orders) veya tek bir varlığı belirleyen varlık adı. |
-| `depth` | sorgu | tamsayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyleri (varsayılan olarak izlemelerde 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra indirilir.<br/>Aralık: 1 ile 8 arası. |
-| `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarım yoluyla elde edilen bilgileri de kullanır (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
-| `maxNodes` | sorgu | tamsayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra indirilir.<br/>Aralık: 1 ile 1000 arası. |
-| `diagram` | sorgu | mantıksal | hayır | `false` | Etkinin Mermaid diyagramını da döndürür. |
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli kısa ad). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için belirtmeyin. |
-| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geldiğinde bilgiler hesaba katılır). |
-| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları dikkate alınmaz. |
-| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler dikkate alınmaz. |
-| `minimumCertainty` | sorgu | dize, `verified`, `documented`, `inferred` değerlerinden biri | hayır | `documented` | Kullanılacak bilgilerin en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış bilgiler (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış bilgiler ve belgelerde belirtilen bilgiler (varsayılan).<br/>- `inferred`: Çıkarım yoluyla elde edilen bilgiler de dahil edilir (adlandırma kuralları, sezgisel yöntemler); includeInferred ayarını geçersiz kılar. |
+| `key` | sorgu | dize | evet |  | Varlık anahtarı (/entities sonuçlarındaki key, örneğin table:sales.orders) veya belirsiz olmayan bir varlık adı. |
+| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyi sayısı (izlerde varsayılan 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
+| `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarımsal olguları da kullan (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
+| `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
+| `diagram` | sorgu | mantıksal | hayır | `false` | Etkinin Mermaid diyagramını da döndür. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
+| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
+| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
+| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
+| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak olguların en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış olgular (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış olgular ve dokümantasyonda belirtilen olgular (varsayılan).<br/>- `inferred`: Çıkarımsal olguları da dahil et (adlandırma kuralları, sezgisel yöntemler); includeInferred değerini geçersiz kılar. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ImpactReport`](#schema-impactreport) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ImpactReport`](#schema-impactreport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -458,34 +458,34 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Mermaid ilişki diyagramı.
 
-Varsayılan olarak doğrulanmış ve belgelenmiş bilgiler kullanılır; minimumCertainty=verified|documented|inferred (veya includeInferred=true) bunu değiştirir. branch, approvedOnly ve committedOnly, bilgileri kanıt belgelerine göre filtreler: en az bir kanıt belgesi filtrelerden geçtiğinde bilgi hesaba katılır ve yalnızca filtrelerden geçen kanıtlar döndürülür. Kanıt konumları kapsam (local/approved), dal, commit ve uncommitted bilgilerini taşır; yalnızca commit edilmemiş veya yerel kanıtlarla desteklenen sonuçlar uncommittedOnly / localOnly olarak etiketlenir.
+Varsayılan olarak doğrulanmış ve belgelenmiş olgular kullanılır; minimumCertainty=verified|documented|inferred (veya includeInferred=true) bunu değiştirir. branch, approvedOnly ve committedOnly olguları kanıt belgelerine göre filtreler: en az bir kanıt belgesi filtreyi geçerse olgu sayılır ve yalnızca filtreyi geçen kanıtlar döndürülür. Kanıt konumları scope (local/approved), branch, commit ve uncommitted bilgilerini taşır; yalnızca commit edilmemiş veya yerel kanıta dayanan sonuçlar uncommittedOnly / localOnly olarak etiketlenir.
 
 | | |
 |---|---|
-| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; başka bir proje için `404` yanıtı döndürülür. |
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
 | Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `key` | sorgu | dize | evet |  | Varlık anahtarı (/entities sonuçlarındaki key, örneğin table:sales.orders) veya tek bir varlığı belirleyen varlık adı. |
-| `direction` | sorgu | dize, `upstream`, `downstream`, `both` değerlerinden biri | hayır | `upstream` | İlişkilerin hangi yönde taranacağı.<br/>İzin verilen değerler:<br/>- `upstream`: Varlığa bağımlı olan öğeler (varsayılan).<br/>- `downstream`: Varlığın bağımlı olduğu öğeler.<br/>- `both`: Her iki yön. |
-| `depth` | sorgu | tamsayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyleri (varsayılan olarak izlemelerde 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra indirilir.<br/>Aralık: 1 ile 8 arası. |
-| `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarım yoluyla elde edilen bilgileri de kullanır (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli kısa ad). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için belirtmeyin. |
-| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geldiğinde bilgiler hesaba katılır). |
-| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları dikkate alınmaz. |
-| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler dikkate alınmaz. |
-| `minimumCertainty` | sorgu | dize, `verified`, `documented`, `inferred` değerlerinden biri | hayır | `documented` | Kullanılacak bilgilerin en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış bilgiler (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış bilgiler ve belgelerde belirtilen bilgiler (varsayılan).<br/>- `inferred`: Çıkarım yoluyla elde edilen bilgiler de dahil edilir (adlandırma kuralları, sezgisel yöntemler); includeInferred ayarını geçersiz kılar. |
+| `key` | sorgu | dize | evet |  | Varlık anahtarı (/entities sonuçlarındaki key, örneğin table:sales.orders) veya belirsiz olmayan bir varlık adı. |
+| `direction` | sorgu | dize, şu değerlerden biri: `upstream`, `downstream`, `both` | hayır | `upstream` | İlişkilerin hangi yönde gezileceği.<br/>İzin verilen değerler:<br/>- `upstream`: Varlığa bağımlı olanlar (varsayılan).<br/>- `downstream`: Varlığın bağımlı olduğu öğeler.<br/>- `both`: Her iki yön. |
+| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyi sayısı (izlerde varsayılan 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
+| `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarımsal olguları da kullan (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
+| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
+| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
+| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
+| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak olguların en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış olgular (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış olgular ve dokümantasyonda belirtilen olgular (varsayılan).<br/>- `inferred`: Çıkarımsal olguları da dahil et (adlandırma kuralları, sezgisel yöntemler); includeInferred değerini geçersiz kılar. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `text/plain`: dize |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `text/plain`: dize |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -500,20 +500,20 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects` {#get-projects}
 
-İstatistikleriyle birlikte erişilebilir projeler.
+Erişilebilir projeler ve istatistikleri.
 
 | | |
 |---|---|
-| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; başka bir proje için `404` yanıtı döndürülür. |
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
 | Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ProjectInformation`](#schema-projectinformation) dizisi |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ProjectInformation`](#schema-projectinformation) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -532,22 +532,22 @@ Proje ayrıntıları.
 
 | | |
 |---|---|
-| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; başka bir proje için `404` yanıtı döndürülür. |
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
 | Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad, Projeler altında gösterilen kimlik). |
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ProjectInformation`](#schema-projectinformation) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ProjectInformation`](#schema-projectinformation) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -562,26 +562,26 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/indexing/status` {#get-indexing-status}
 
-Dizinleme durumu ve son dizinleme çalışmaları.
+Dizinleme durumu ve son çalışmalar.
 
 | | |
 |---|---|
-| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; başka bir proje için `404` yanıtı döndürülür. |
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
 | Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için belirtmeyin. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`IndexingStatus`](#schema-indexingstatus) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`IndexingStatus`](#schema-indexingstatus) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -602,7 +602,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `id` | tamsayı (int64) | evet |  |
+| `id` | tam sayı (int64) | evet |  |
 | `runId` | dize (uuid) | evet |  |
 | `projectId` | dize | evet |  |
 | `path` | dize, null olabilir | evet |  |
@@ -610,8 +610,8 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `component` | dize, null olabilir | evet |  |
 | `severity` | dize | evet |  |
 | `message` | dize | evet |  |
-| `line` | tamsayı (int32), null olabilir | evet |  |
-| `attempts` | tamsayı (int32) | evet |  |
+| `line` | tam sayı (int32), null olabilir | evet |  |
+| `attempts` | tam sayı (int32) | evet |  |
 | `createdAt` | dize (date-time) | evet |  |
 
 ### `DocumentContent` {#schema-documentcontent}
@@ -619,11 +619,11 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `document` | [`DocumentSummary`](#schema-documentsummary) | evet |  |
-| `startLine` | tamsayı (int32) | hayır |  |
-| `endLine` | tamsayı (int32) | hayır |  |
-| `totalLines` | tamsayı (int32) | hayır |  |
-| `truncated` | boole | hayır |  |
-| `nextStartLine` | tamsayı (int32), null olabilir | hayır |  |
+| `startLine` | tam sayı (int32) | hayır |  |
+| `endLine` | tam sayı (int32) | hayır |  |
+| `totalLines` | tam sayı (int32) | hayır |  |
+| `truncated` | mantıksal | hayır |  |
+| `nextStartLine` | tam sayı (int32), null olabilir | hayır |  |
 | `content` | dize | evet |  |
 | `outline` | [`OutlineItem`](#schema-outlineitem) dizisi, null olabilir | hayır |  |
 
@@ -631,7 +631,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `documentId` | tamsayı (int64) | evet |  |
+| `documentId` | tam sayı (int64) | evet |  |
 | `projectId` | dize | evet |  |
 | `source` | dize | evet |  |
 | `path` | dize | evet |  |
@@ -639,11 +639,11 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `kind` | dize | evet |  |
 | `numbering` | dize, null olabilir | hayır |  |
 | `language` | dize, null olabilir | hayır |  |
-| `lineCount` | tamsayı (int32) | hayır |  |
-| `sizeBytes` | tamsayı (int64) | hayır |  |
+| `lineCount` | tam sayı (int32) | hayır |  |
+| `sizeBytes` | tam sayı (int64) | hayır |  |
 | `branch` | dize, null olabilir | hayır |  |
 | `commit` | dize, null olabilir | hayır |  |
-| `uncommitted` | boole | hayır |  |
+| `uncommitted` | mantıksal | hayır |  |
 | `scope` | dize | hayır |  |
 | `indexedAt` | dize (date-time) | hayır |  |
 | `modifiedAt` | dize (date-time), null olabilir | hayır |  |
@@ -656,8 +656,8 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `projectId` | dize | evet |  |
 | `source` | dize | evet |  |
 | `path` | dize | evet |  |
-| `startLine` | tamsayı (int32) | evet |  |
-| `documentId` | tamsayı (int64) | evet |  |
+| `startLine` | tam sayı (int32) | evet |  |
+| `documentId` | tam sayı (int64) | evet |  |
 
 ### `EntityDefinition` {#schema-entitydefinition}
 
@@ -666,7 +666,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `location` | [`EntityLocation`](#schema-entitylocation) | evet |  |
 | `signature` | dize, null olabilir | hayır |  |
 | `description` | dize, null olabilir | hayır |  |
-| `properties` | dizeden dizeye eşleme, null olabilir | hayır |  |
+| `properties` | dize anahtarlardan dize değerlerine eşleme, null olabilir | hayır |  |
 | `origin` | dize | hayır |  |
 
 ### `EntityDetails` {#schema-entitydetails}
@@ -678,31 +678,31 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `outgoing` | [`RelationshipItem`](#schema-relationshipitem) dizisi | hayır |  |
 | `incoming` | [`RelationshipItem`](#schema-relationshipitem) dizisi | hayır |  |
 | `children` | [`EntitySummary`](#schema-entitysummary) dizisi | hayır |  |
-| `truncated` | boole | hayır |  |
+| `truncated` | mantıksal | hayır |  |
 | `notes` | dize dizisi | hayır |  |
 
 ### `EntityLocation` {#schema-entitylocation}
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `documentId` | tamsayı (int64) | evet |  |
+| `documentId` | tam sayı (int64) | evet |  |
 | `projectId` | dize | evet |  |
 | `source` | dize | evet |  |
 | `path` | dize | evet |  |
-| `startLine` | tamsayı (int32) | evet |  |
-| `endLine` | tamsayı (int32) | evet |  |
+| `startLine` | tam sayı (int32) | evet |  |
+| `endLine` | tam sayı (int32) | evet |  |
 | `certainty` | dize | evet |  |
 | `scope` | dize | hayır | Varsayılan: `local`. |
 | `branch` | dize, null olabilir | hayır |  |
 | `commit` | dize, null olabilir | hayır |  |
-| `uncommitted` | boole | hayır | Varsayılan: `false`. |
+| `uncommitted` | mantıksal | hayır | Varsayılan: `false`. |
 
 ### `EntitySearchResponse` {#schema-entitysearchresponse}
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `items` | [`EntitySummary`](#schema-entitysummary) dizisi | evet |  |
-| `hasMore` | boole | evet |  |
+| `hasMore` | mantıksal | evet |  |
 
 ### `EntitySummary` {#schema-entitysummary}
 
@@ -714,22 +714,22 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `qualifiedName` | dize, null olabilir | hayır |  |
 | `projects` | dize dizisi | evet |  |
 | `primaryLocation` | [`EntityLocation`](#schema-entitylocation) | evet |  |
-| `definitions` | tamsayı (int32) | hayır |  |
+| `definitions` | tam sayı (int32) | hayır |  |
 | `certainty` | dize | evet |  |
-| `uncommittedOnly` | boole | hayır |  |
-| `localOnly` | boole | hayır |  |
+| `uncommittedOnly` | mantıksal | hayır |  |
+| `localOnly` | mantıksal | hayır |  |
 
 ### `GraphCompleteness` {#schema-graphcompleteness}
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `truncated` | boole | hayır |  |
-| `unresolvedReferences` | tamsayı (int32) | hayır |  |
-| `ambiguousReferences` | tamsayı (int32) | hayır |  |
-| `excludedInferredEdges` | tamsayı (int32) | hayır |  |
-| `cyclesDetected` | boole | hayır |  |
+| `truncated` | mantıksal | hayır |  |
+| `unresolvedReferences` | tam sayı (int32) | hayır |  |
+| `ambiguousReferences` | tam sayı (int32) | hayır |  |
+| `excludedInferredEdges` | tam sayı (int32) | hayır |  |
+| `cyclesDetected` | mantıksal | hayır |  |
 | `notes` | dize dizisi | hayır |  |
-| `isComplete` | boole | hayır |  |
+| `isComplete` | mantıksal | hayır |  |
 
 ### `GraphEdge` {#schema-graphedge}
 
@@ -741,9 +741,9 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `certainty` | dize | evet |  |
 | `resolution` | dize | evet |  |
 | `evidence` | [`EntityLocation`](#schema-entitylocation) | evet |  |
-| `crossProject` | boole | hayır |  |
-| `uncommittedOnly` | boole | hayır |  |
-| `localOnly` | boole | hayır |  |
+| `crossProject` | mantıksal | hayır |  |
+| `uncommittedOnly` | mantıksal | hayır |  |
+| `localOnly` | mantıksal | hayır |  |
 
 ### `GraphNode` {#schema-graphnode}
 
@@ -753,11 +753,11 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `kind` | dize | evet |  |
 | `name` | dize | evet |  |
 | `projects` | dize dizisi | hayır |  |
-| `distance` | tamsayı (int32) | hayır |  |
-| `resolved` | boole | hayır |  |
+| `distance` | tam sayı (int32) | hayır |  |
+| `resolved` | mantıksal | hayır |  |
 | `location` | [`EntityLocation`](#schema-entitylocation), null olabilir | hayır |  |
-| `uncommittedOnly` | boole | hayır |  |
-| `localOnly` | boole | hayır |  |
+| `uncommittedOnly` | mantıksal | hayır |  |
+| `localOnly` | mantıksal | hayır |  |
 
 ### `GraphResult` {#schema-graphresult}
 
@@ -765,10 +765,10 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 |---|---|---|---|
 | `root` | [`GraphNode`](#schema-graphnode) | evet |  |
 | `direction` | dize | evet |  |
-| `depth` | tamsayı (int32) | hayır |  |
+| `depth` | tam sayı (int32) | hayır |  |
 | `nodes` | [`GraphNode`](#schema-graphnode) dizisi | hayır |  |
 | `edges` | [`GraphEdge`](#schema-graphedge) dizisi | hayır |  |
-| `cycles` | dize dizilerinden oluşan dizi | hayır |  |
+| `cycles` | dize dizisi dizisi | hayır |  |
 | `unresolvedEdges` | [`GraphEdge`](#schema-graphedge) dizisi | hayır |  |
 | `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | evet |  |
 | `includedCertainty` | dize | hayır |  |
@@ -778,7 +778,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `type` | dize | evet |  |
-| `sectionId` | tamsayı (int64) | evet |  |
+| `sectionId` | tam sayı (int64) | evet |  |
 | `path` | dize | evet |  |
 | `numbering` | dize, null olabilir | evet |  |
 | `message` | dize | evet |  |
@@ -788,14 +788,14 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `sectionId` | tamsayı (int64) | evet |  |
-| `documentId` | tamsayı (int64) | evet |  |
+| `sectionId` | tam sayı (int64) | evet |  |
+| `documentId` | tam sayı (int64) | evet |  |
 | `path` | dize | evet |  |
 | `numbering` | dize, null olabilir | hayır |  |
 | `title` | dize | evet |  |
-| `level` | tamsayı (int32) | hayır |  |
-| `startLine` | tamsayı (int32) | hayır |  |
-| `endLine` | tamsayı (int32) | hayır |  |
+| `level` | tam sayı (int32) | hayır |  |
+| `startLine` | tam sayı (int32) | hayır |  |
+| `endLine` | tam sayı (int32) | hayır |  |
 | `parentResolution` | dize | hayır |  |
 | `issues` | dize dizisi | hayır |  |
 | `children` | [`HierarchyNode`](#schema-hierarchynode) dizisi | hayır |  |
@@ -807,9 +807,9 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `projectId` | dize | evet |  |
 | `roots` | [`HierarchyNode`](#schema-hierarchynode) dizisi | hayır |  |
 | `issues` | [`HierarchyIssue`](#schema-hierarchyissue) dizisi | hayır |  |
-| `totalSections` | tamsayı (int32) | hayır |  |
-| `returnedNodes` | tamsayı (int32) | hayır |  |
-| `truncated` | boole | hayır |  |
+| `totalSections` | tam sayı (int32) | hayır |  |
+| `returnedNodes` | tam sayı (int32) | hayır |  |
+| `truncated` | mantıksal | hayır |  |
 | `note` | dize | hayır |  |
 
 ### `ImpactGroup` {#schema-impactgroup}
@@ -817,7 +817,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `kind` | dize | evet |  |
-| `count` | tamsayı (int32) | evet |  |
+| `count` | tam sayı (int32) | evet |  |
 | `items` | [`ImpactItem`](#schema-impactitem) dizisi | evet |  |
 
 ### `ImpactItem` {#schema-impactitem}
@@ -825,9 +825,9 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `entity` | [`GraphNode`](#schema-graphnode) | evet |  |
-| `distance` | tamsayı (int32) | hayır |  |
+| `distance` | tam sayı (int32) | hayır |  |
 | `pathCertainty` | dize | evet |  |
-| `pathUncommitted` | boole | hayır |  |
+| `pathUncommitted` | mantıksal | hayır |  |
 | `explanation` | dize | evet |  |
 | `path` | [`GraphEdge`](#schema-graphedge) dizisi | hayır |  |
 
@@ -840,7 +840,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `affectedProjects` | dize dizisi | hayır |  |
 | `groups` | [`ImpactGroup`](#schema-impactgroup) dizisi | hayır |  |
 | `unresolvedEdges` | [`GraphEdge`](#schema-graphedge) dizisi | hayır |  |
-| `cycles` | dize dizilerinden oluşan dizi | hayır |  |
+| `cycles` | dize dizisi dizisi | hayır |  |
 | `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | evet |  |
 | `includedCertainty` | dize | hayır |  |
 | `mermaid` | dize, null olabilir | hayır |  |
@@ -855,11 +855,11 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `phase` | dize | evet |  |
 | `currentSource` | dize, null olabilir | hayır |  |
 | `currentFile` | dize, null olabilir | hayır |  |
-| `filesTotal` | tamsayı (int32) | hayır |  |
-| `filesProcessed` | tamsayı (int32) | hayır |  |
-| `embeddingsTotal` | tamsayı (int32) | hayır |  |
-| `embeddingsDone` | tamsayı (int32) | hayır |  |
-| `errors` | tamsayı (int32) | hayır |  |
+| `filesTotal` | tam sayı (int32) | hayır |  |
+| `filesProcessed` | tam sayı (int32) | hayır |  |
+| `embeddingsTotal` | tam sayı (int32) | hayır |  |
+| `embeddingsDone` | tam sayı (int32) | hayır |  |
+| `errors` | tam sayı (int32) | hayır |  |
 | `startedAt` | dize (date-time) | hayır |  |
 | `updatedAt` | dize (date-time) | hayır |  |
 | `percent` | sayı (double) | hayır |  |
@@ -872,23 +872,23 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `projectId` | dize | evet |  |
 | `status` | dize | evet |  |
 | `trigger` | dize | evet |  |
-| `fullRebuild` | boole | hayır |  |
+| `fullRebuild` | mantıksal | hayır |  |
 | `queuedAt` | dize (date-time) | hayır |  |
 | `startedAt` | dize (date-time), null olabilir | hayır |  |
 | `finishedAt` | dize (date-time), null olabilir | hayır |  |
 | `durationSeconds` | sayı (double), null olabilir | hayır |  |
-| `filesDiscovered` | tamsayı (int32) | hayır |  |
-| `filesAdded` | tamsayı (int32) | hayır |  |
-| `filesChanged` | tamsayı (int32) | hayır |  |
-| `filesUnchanged` | tamsayı (int32) | hayır |  |
-| `filesDeleted` | tamsayı (int32) | hayır |  |
-| `filesRenamed` | tamsayı (int32) | hayır |  |
-| `filesFailed` | tamsayı (int32) | hayır |  |
-| `filesSkipped` | tamsayı (int32) | hayır |  |
-| `chunksEmbedded` | tamsayı (int32) | hayır |  |
-| `embeddingsPending` | tamsayı (int32) | hayır |  |
-| `entitiesExtracted` | tamsayı (int32) | hayır |  |
-| `relationsExtracted` | tamsayı (int32) | hayır |  |
+| `filesDiscovered` | tam sayı (int32) | hayır |  |
+| `filesAdded` | tam sayı (int32) | hayır |  |
+| `filesChanged` | tam sayı (int32) | hayır |  |
+| `filesUnchanged` | tam sayı (int32) | hayır |  |
+| `filesDeleted` | tam sayı (int32) | hayır |  |
+| `filesRenamed` | tam sayı (int32) | hayır |  |
+| `filesFailed` | tam sayı (int32) | hayır |  |
+| `filesSkipped` | tam sayı (int32) | hayır |  |
+| `chunksEmbedded` | tam sayı (int32) | hayır |  |
+| `embeddingsPending` | tam sayı (int32) | hayır |  |
+| `entitiesExtracted` | tam sayı (int32) | hayır |  |
+| `relationsExtracted` | tam sayı (int32) | hayır |  |
 | `summary` | dize, null olabilir | hayır |  |
 | `error` | dize, null olabilir | hayır |  |
 | `requestedBy` | dize, null olabilir | hayır |  |
@@ -899,17 +899,17 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `queueWaitMs` | sayı (double), null olabilir | hayır |  |
-| `scanMs` | tamsayı (int64) | hayır |  |
-| `readMs` | tamsayı (int64) | hayır |  |
-| `parseMs` | tamsayı (int64) | hayır |  |
-| `storeMs` | tamsayı (int64) | hayır |  |
-| `corpusMs` | tamsayı (int64) | hayır |  |
-| `linkMs` | tamsayı (int64) | hayır |  |
-| `embedMs` | tamsayı (int64) | hayır |  |
-| `bytesRead` | tamsayı (int64) | hayır |  |
-| `cpuTimeMs` | tamsayı (int64) | hayır |  |
+| `scanMs` | tam sayı (int64) | hayır |  |
+| `readMs` | tam sayı (int64) | hayır |  |
+| `parseMs` | tam sayı (int64) | hayır |  |
+| `storeMs` | tam sayı (int64) | hayır |  |
+| `corpusMs` | tam sayı (int64) | hayır |  |
+| `linkMs` | tam sayı (int64) | hayır |  |
+| `embedMs` | tam sayı (int64) | hayır |  |
+| `bytesRead` | tam sayı (int64) | hayır |  |
+| `cpuTimeMs` | tam sayı (int64) | hayır |  |
 | `cpuPercent` | sayı (double), null olabilir | hayır |  |
-| `peakWorkingSetBytes` | tamsayı (int64) | hayır |  |
+| `peakWorkingSetBytes` | tam sayı (int64) | hayır |  |
 | `filesPerSecond` | sayı (double), null olabilir | hayır |  |
 | `embeddingsPerSecond` | sayı (double), null olabilir | hayır |  |
 
@@ -926,9 +926,9 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 |---|---|---|---|
 | `numbering` | dize, null olabilir | evet |  |
 | `title` | dize | evet |  |
-| `level` | tamsayı (int32) | evet |  |
-| `startLine` | tamsayı (int32) | evet |  |
-| `endLine` | tamsayı (int32) | evet |  |
+| `level` | tam sayı (int32) | evet |  |
+| `startLine` | tam sayı (int32) | evet |  |
+| `endLine` | tam sayı (int32) | evet |  |
 
 ### `ProjectFailure` {#schema-projectfailure}
 
@@ -944,7 +944,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `id` | dize (uuid) | evet |  |
 | `name` | dize | evet |  |
 | `kind` | dize | evet |  |
-| `enabled` | boole | hayır |  |
+| `enabled` | mantıksal | hayır |  |
 | `path` | dize, null olabilir | hayır |  |
 | `gitMode` | dize | evet |  |
 | `gitRef` | dize, null olabilir | hayır |  |
@@ -958,15 +958,15 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `projectId` | dize | evet |  |
-| `running` | boole | hayır |  |
+| `running` | mantıksal | hayır |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), null olabilir | hayır |  |
 | `lastRun` | [`IndexRunSummary`](#schema-indexrunsummary), null olabilir | hayır |  |
 | `lastSuccessfulRun` | [`IndexRunSummary`](#schema-indexrunsummary), null olabilir | hayır |  |
-| `queuedRuns` | tamsayı (int32) | hayır |  |
-| `documents` | tamsayı (int64) | hayır |  |
-| `embeddedChunks` | tamsayı (int64) | hayır |  |
-| `chunks` | tamsayı (int64) | hayır |  |
-| `unresolvedRelations` | tamsayı (int64) | hayır |  |
+| `queuedRuns` | tam sayı (int32) | hayır |  |
+| `documents` | tam sayı (int64) | hayır |  |
+| `embeddedChunks` | tam sayı (int64) | hayır |  |
+| `chunks` | tam sayı (int64) | hayır |  |
+| `unresolvedRelations` | tam sayı (int64) | hayır |  |
 | `recentProblems` | [`DiagnosticSummary`](#schema-diagnosticsummary) dizisi | hayır |  |
 
 ### `ProjectInformation` {#schema-projectinformation}
@@ -976,19 +976,19 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `id` | dize | evet |  |
 | `name` | dize | evet |  |
 | `description` | dize, null olabilir | hayır |  |
-| `enabled` | boole | hayır |  |
+| `enabled` | mantıksal | hayır |  |
 | `indexingMode` | dize | hayır |  |
 | `folders` | [`ProjectFolderInfo`](#schema-projectfolderinfo) dizisi | hayır |  |
 | `linkedProjects` | dize dizisi | hayır |  |
-| `documents` | tamsayı (int64) | hayır |  |
-| `chunks` | tamsayı (int64) | hayır |  |
-| `entities` | tamsayı (int64) | hayır |  |
-| `relations` | tamsayı (int64) | hayır |  |
-| `unresolvedRelations` | tamsayı (int64) | hayır |  |
-| `embeddedChunks` | tamsayı (int64) | hayır |  |
-| `documentsByKind` | dizeden tamsayıya (int64) eşleme | hayır |  |
-| `entitiesByKind` | dizeden tamsayıya (int64) eşleme | hayır |  |
-| `relationsByCertainty` | dizeden tamsayıya (int64) eşleme | hayır |  |
+| `documents` | tam sayı (int64) | hayır |  |
+| `chunks` | tam sayı (int64) | hayır |  |
+| `entities` | tam sayı (int64) | hayır |  |
+| `relations` | tam sayı (int64) | hayır |  |
+| `unresolvedRelations` | tam sayı (int64) | hayır |  |
+| `embeddedChunks` | tam sayı (int64) | hayır |  |
+| `documentsByKind` | dize anahtarlardan tam sayı (int64) değerlerine eşleme | hayır |  |
+| `entitiesByKind` | dize anahtarlardan tam sayı (int64) değerlerine eşleme | hayır |  |
+| `relationsByCertainty` | dize anahtarlardan tam sayı (int64) değerlerine eşleme | hayır |  |
 | `lastIndexedAt` | dize (date-time), null olabilir | hayır |  |
 | `lastRunStatus` | dize, null olabilir | hayır |  |
 | `embeddingModel` | dize, null olabilir | hayır |  |
@@ -1003,7 +1003,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `kind` | dize | evet |  |
 | `name` | dize | evet |  |
 | `projectId` | dize | evet |  |
-| `documentId` | tamsayı (int64) | evet |  |
+| `documentId` | tam sayı (int64) | evet |  |
 | `location` | dize | evet |  |
 | `relations` | dize dizisi | evet |  |
 
@@ -1020,9 +1020,9 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `resolution` | dize | evet |  |
 | `evidence` | [`EntityLocation`](#schema-entitylocation) | evet |  |
 | `description` | dize, null olabilir | hayır |  |
-| `crossProject` | boole | hayır |  |
-| `uncommittedOnly` | boole | hayır |  |
-| `localOnly` | boole | hayır |  |
+| `crossProject` | mantıksal | hayır |  |
+| `uncommittedOnly` | mantıksal | hayır |  |
+| `localOnly` | mantıksal | hayır |  |
 
 ### `SearchResponse` {#schema-searchresponse}
 
@@ -1031,43 +1031,43 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `query` | dize | evet |  |
 | `modeRequested` | dize | evet |  |
 | `modeUsed` | dize | evet |  |
-| `page` | tamsayı (int32) | hayır |  |
-| `pageSize` | tamsayı (int32) | hayır |  |
-| `totalResults` | tamsayı (int32) | hayır |  |
-| `hasMore` | boole | hayır |  |
+| `page` | tam sayı (int32) | hayır |  |
+| `pageSize` | tam sayı (int32) | hayır |  |
+| `totalResults` | tam sayı (int32) | hayır |  |
+| `hasMore` | mantıksal | hayır |  |
 | `projectsSearched` | dize dizisi | hayır |  |
 | `results` | [`SearchResultItem`](#schema-searchresultitem) dizisi | hayır |  |
 | `relatedEntities` | [`RelatedEntitySummary`](#schema-relatedentitysummary) dizisi | hayır |  |
 | `warnings` | dize dizisi | hayır |  |
-| `elapsedMs` | tamsayı (int64) | hayır |  |
+| `elapsedMs` | tam sayı (int64) | hayır |  |
 | `projects` | [`SearchedProject`](#schema-searchedproject) dizisi | hayır |  |
 | `failedProjects` | [`ProjectFailure`](#schema-projectfailure) dizisi | hayır |  |
-| `partial` | boole | hayır |  |
+| `partial` | mantıksal | hayır |  |
 
 ### `SearchResultItem` {#schema-searchresultitem}
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `documentId` | tamsayı (int64) | evet |  |
-| `chunkId` | tamsayı (int64) | evet |  |
+| `documentId` | tam sayı (int64) | evet |  |
+| `chunkId` | tam sayı (int64) | evet |  |
 | `projectId` | dize | evet |  |
 | `source` | dize | evet |  |
 | `path` | dize | evet |  |
 | `title` | dize | evet |  |
 | `kind` | dize | evet |  |
 | `headingPath` | dize, null olabilir | hayır |  |
-| `startLine` | tamsayı (int32) | hayır |  |
-| `endLine` | tamsayı (int32) | hayır |  |
+| `startLine` | tam sayı (int32) | hayır |  |
+| `endLine` | tam sayı (int32) | hayır |  |
 | `excerpt` | dize | evet |  |
-| `excerptStartLine` | tamsayı (int32) | hayır |  |
-| `excerptEndLine` | tamsayı (int32) | hayır |  |
+| `excerptStartLine` | tam sayı (int32) | hayır |  |
+| `excerptEndLine` | tam sayı (int32) | hayır |  |
 | `score` | sayı (double) | hayır |  |
 | `matchedBy` | dize | evet |  |
 | `branch` | dize, null olabilir | hayır |  |
 | `commit` | dize, null olabilir | hayır |  |
-| `uncommitted` | boole | hayır |  |
+| `uncommitted` | mantıksal | hayır |  |
 | `scope` | dize | hayır |  |
-| `otherMatchesInDocument` | tamsayı (int32) | hayır |  |
+| `otherMatchesInDocument` | tam sayı (int32) | hayır |  |
 | `projectName` | dize, null olabilir | hayır |  |
 | `storage` | dize, null olabilir | hayır |  |
 | `citation` | dize, null olabilir | hayır |  |
@@ -1095,7 +1095,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `count` | tamsayı (int32) | hayır |  |
+| `count` | tam sayı (int32) | hayır |  |
 | `items` | [`SubProjectBrief`](#schema-subprojectbrief) dizisi | hayır |  |
 | `hint` | dize | hayır |  |
 
@@ -1105,9 +1105,9 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 |---|---|---|---|
 | `name` | dize | evet |  |
 | `dataType` | dize, null olabilir | hayır |  |
-| `nullable` | boole, null olabilir | hayır |  |
-| `primaryKey` | boole | hayır |  |
-| `foreignKey` | boole | hayır |  |
+| `nullable` | mantıksal, null olabilir | hayır |  |
+| `primaryKey` | mantıksal | hayır |  |
+| `foreignKey` | mantıksal | hayır |  |
 | `references` | dize, null olabilir | hayır |  |
 | `description` | dize, null olabilir | hayır |  |
 | `sources` | dize dizisi | hayır |  |

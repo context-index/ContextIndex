@@ -328,6 +328,13 @@ public static class ApiEndpoints
             .WithDescription("Only options that can work for the profile's model on this machine are accepted (400 with the reason otherwise); profiles of embedding " +
                              "servers (Ollama, OpenAI-compatible) are refused, their hardware is chosen on the server.")
             .Produces<EmbeddingHardwareChangeResult>();
+        admin.MapPost("/embedding-hardware/profiles/{id}/unload", async (HttpContext http, EmbeddingHardwareService service, string id) =>
+                Results.Ok(await service.UnloadAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
+            .Audited("embedding-profile.model-unloaded")
+            .WithSummary("Unload the model of one local embedding profile and free its memory (audited); it is loaded again at its next use.")
+            .WithDescription("Calls that run now finish first; their ONNX Runtime sessions are disposed after them. unloaded is false when the model was not loaded. " +
+                             "Profiles of embedding servers (Ollama, OpenAI-compatible) are refused.")
+            .Produces<EmbeddingUnloadResult>();
         admin.MapPost("/embedding-hardware/directml/download", async (HttpContext http, DirectMlRedistributableService service) =>
                 Results.Ok(await service.DownloadAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .Audited("embedding-hardware.directml-downloaded")

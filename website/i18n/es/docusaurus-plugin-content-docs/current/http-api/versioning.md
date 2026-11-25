@@ -49,7 +49,7 @@ Los límites de solicitudes protegen al servidor frente a scripts descontrolados
 | OAuth | `/connect/authorize`, `/connect/token`, `/connect/revoke` | Dirección del cliente | **60** solicitudes por minuto (ventana fija) | – (fijo) |
 
 - **Partición.** Cada clave de API tiene su propia cuota, independiente de las demás claves de su propietario y de la sesión del navegador de este. Las solicitudes
-  sin clave se contabilizan por usuario; las solicitudes anónimas, por dirección del cliente. En modo Central, detrás de un proxy inverso, la dirección del cliente se
+  sin clave se contabilizan por usuario; las solicitudes anónimas, por dirección del cliente. En modo central, detrás de un proxy inverso, la dirección del cliente se
   obtiene de `X-Forwarded-For` solo para los proxies de confianza (`ContextIndex:TrustedProxies`, `ContextIndex:TrustedNetworks`).
 - **Un minuto completo de una vez.** De forma predeterminada, quien realiza las llamadas puede enviar las 240 solicitudes de un minuto sin esperar. Las versiones anteriores establecían la capacidad de la cubeta
   en la mitad del límite por minuto, por lo que las solicitudes se rechazaban tras 120 llamadas; establezca `ApiBurst` explícitamente si desea que las ráfagas breves sean
@@ -59,7 +59,7 @@ Los límites de solicitudes protegen al servidor frente a scripts descontrolados
 - **Sin límite:** `GET /api/v1/health`, `/openapi/v1.json`, `/api/docs` y las páginas de la interfaz web. Las búsquedas, los análisis de impacto
   y los informes de la interfaz web se ejecutan dentro de la conexión del navegador y tienen su propio límite: como máximo 4 al mismo tiempo por usuario
   (`InteractiveConcurrency`); las operaciones adicionales se ponen en cola y, cuando se supera la capacidad de la cola, la interfaz muestra
-  <span class="ci-msg">Se están ejecutando demasiadas operaciones para su cuenta. Espere e inténtelo de nuevo.</span>
+  <span class="ci-msg">Too many operations are running for your account. Please wait and try again.</span>
 - **Los cambios** en estos ajustes surten efecto tras reiniciar.
 - Las solicitudes rechazadas se contabilizan en el análisis de solicitudes (`rateLimited`); consulte [Análisis de la API](../user-guide/api-analytics.mdx).
 

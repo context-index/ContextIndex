@@ -1,6 +1,6 @@
 ---
 title: Authentification
-description: Identification de l'appelant par HTTP API (session du navigateur, clé d'API, jeton d'accès OAuth), en-tête CSRF, rôles requis par les points d'accès et différence entre 401 et 403.
+description: Identification de l'appelant par l'API HTTP (session du navigateur, clé d'API, jeton d'accès OAuth), en-tête CSRF, rôles requis par les points d'accès et différence entre 401 et 403.
 ---
 
 Chaque point d'accès de `/api/v1`, à l'exception de `GET /api/v1/health`, nécessite un appelant authentifié. ContextIndex accepte trois types d'identifiants.
@@ -154,7 +154,7 @@ Les clients MCP qui prennent en charge OAuth (par exemple Claude Code ou VS Code
 intégré à ContextIndex ; l'utilisateur se connecte et confirme l'accès une seule fois. Le flux, l'enregistrement des clients et les points d'accès sont décrits
 dans [MCP distant via HTTP](../mcp/remote-mcp.md).
 
-Les mêmes jetons sont acceptés par les points d'accès de l'explorateur de connaissances et de graphes de HTTP API :
+Les mêmes jetons sont acceptés par les points d'accès de l'explorateur de connaissances et de graphes de l'API HTTP :
 
 ```bash
 curl -H "Authorization: Bearer <access token>" http://127.0.0.1:5184/api/v1/search?q=orders
@@ -216,7 +216,7 @@ Les détails des problèmes et leurs textes sont répertoriés sur la page [Erre
 
 ## Pages connexes {#related-pages}
 
-- [HTTP API](./index.md), [Erreurs](./errors.md), [Gestion des versions et limites](./versioning.md).
+- [API HTTP](./index.md), [Erreurs](./errors.md), [Gestion des versions et limites](./versioning.md).
 - [Accès API](../user-guide/api-access.mdx) : clés d'API dans l'interface web.
 - [MCP distant via HTTP](../mcp/remote-mcp.md) : OAuth pour les clients MCP.
 - [Utilisateurs et accès](../administration/users-and-access.mdx) et [Clients OAuth](../administration/oauth-clients.mdx).

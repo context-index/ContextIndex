@@ -15,37 +15,37 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
-| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | Connessioni ai database: impostazioni effettive dei pool (mai le password), connessioni in uso, limiti del server e numero massimo di connessioni previste nel caso peggiore. | Amministratore |
+| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | Connessioni ai database: impostazioni effettive dei pool (mai le password), connessioni in uso, limiti del server e budget di connessioni nel caso peggiore. | Amministratore |
 | [`GET /api/v1/admin/storage/defaults`](#get-admin-storage-defaults) | Il provider del database dei nuovi progetti. | Amministratore |
-| [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Imposta il provider del database dei nuovi progetti (sqlite, postgresql o shared in modalità di compatibilità). | Amministratore |
-| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Database di progetto (attivi, dismessi dopo una migrazione, in errore) con provider, posizione e stato di integrità. | Amministratore |
-| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Rimuovi definitivamente un database di progetto dismesso o in errore (confirmProjectName deve corrispondere al nome del progetto). | Amministratore |
+| [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Impostare il provider del database dei nuovi progetti (sqlite, postgresql oppure shared in modalità di compatibilità). | Amministratore |
+| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Database di progetto (attivi, dismessi dopo una migrazione, non riusciti) con provider, posizione e stato. | Amministratore |
+| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Rimuovere definitivamente un database di progetto dismesso o non riuscito (confirmProjectName deve corrispondere al nome del progetto). | Amministratore |
 | [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | Migrazioni di database e processi di reindicizzazione (dal più recente). | Amministratore |
-| [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Avanzamento, rapporto di convalida ed errori di un cambio di database. | Amministratore |
-| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Provider del database, stato di integrità, dimensioni, ultima verifica della connessione, stato dell'indicizzazione e della migrazione di un progetto (posizione: solo amministratori). | Sessione |
-| [`POST /api/v1/manage/projects/{projectId}/storage/check`](#post-manage-projects-projectid-storage-check) | Verifica ora la connessione al database del progetto. | Sessione |
-| [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | Verifica la destinazione, stima dimensioni e durata ed elenca gli avvisi prima di cambiare il database del progetto. | Amministratore |
-| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Sposta il progetto in un nuovo database: copia (migrazione dei dati) o reindicizzazione (ricostruzione dalle sorgenti), come processo in background. | Amministratore |
-| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Ripristina un database dismesso del progetto (o il database condiviso quando storageId è null); un'esecuzione di indicizzazione lo aggiorna. | Amministratore |
-| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Rimuovi le righe lasciate da un progetto nel database condiviso dopo il passaggio a un database dedicato. | Amministratore |
+| [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Avanzamento, report di convalida ed errori di un cambio di database. | Amministratore |
+| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Provider del database, stato, dimensioni, ultimo controllo della connessione, stato di indicizzazione e di migrazione di un progetto (posizione: solo amministratori). | Sessione |
+| [`POST /api/v1/manage/projects/{projectId}/storage/check`](#post-manage-projects-projectid-storage-check) | Verificare ora la connessione al database del progetto. | Sessione |
+| [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | Verificare la destinazione, stimare dimensioni e durata ed elencare gli avvisi prima di cambiare il database del progetto. | Amministratore |
+| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Spostare il progetto in un nuovo database: copy (migrazione dei dati) o reindex (ricostruzione dalle sorgenti), come processo in background. | Amministratore |
+| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Tornare a un database dismesso del progetto (o al database condiviso se storageId è null); un'esecuzione di indicizzazione recupera le modifiche. | Amministratore |
+| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Rimuovere le righe lasciate da un progetto nel database condiviso dopo il passaggio a un proprio database. | Amministratore |
 
 ## `GET /api/v1/admin/storage/connections` {#get-admin-storage-connections}
 
-Connessioni ai database: impostazioni effettive dei pool (mai le password), connessioni in uso, limiti del server e numero massimo di connessioni previste nel caso peggiore.
+Connessioni ai database: impostazioni effettive dei pool (mai le password), connessioni in uso, limiti del server e budget di connessioni nel caso peggiore.
 
-PostgreSQL: per ciascun server, i pool di questo processo (database di gestione, tabelle della conoscenza condivise, database di progetto, proprietario dello schema) con Max/Min Pool Size, timeout, multiplexing e connessioni in uso e inattive (statistiche dei pool Npgsql), max_connections, superuser_reserved_connections e reserved_connections, e le sessioni dei database di ContextIndex per applicazione e stato (pg_stat_activity). budgets confronta il caso peggiore (dimensioni dei pool x processi) con le connessioni disponibili; canExceed=true indica che il server può esaurire le connessioni. SQLite: il file del database di gestione, la modalità journal e il timeout di attesa quando il database è occupato.
+PostgreSQL: per ogni server, i pool di questo processo (database di gestione, tabelle della conoscenza condivise, database di progetto, proprietario dello schema) con Max/Min Pool Size, timeout, multiplexing e le connessioni in uso e inattive (statistiche dei pool Npgsql), max_connections, superuser_reserved_connections e reserved_connections, e le sessioni dei database di ContextIndex per applicazione e stato (pg_stat_activity). budgets confronta il caso peggiore (dimensioni dei pool x processi) con le connessioni disponibili; canExceed=true significa che il server può esaurire le connessioni. SQLite: il file del database di gestione, la modalità journal e il busy timeout.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `processes` | query | intero (int32) | no | `2` | Processi ContextIndex che si connettono agli stessi server (host web, comandi CLI in background, server MCP stdio); ciascuno ha i propri pool.<br/>Intervallo: da 1 a 1000. |
+| `processes` | query | intero (int32) | no | `2` | Processi ContextIndex che si connettono agli stessi server (host web, comandi CLI in background, server MCP stdio); ciascuno ha i propri pool.<br/>Intervallo: minimo 1, massimo 1000. |
 
 **Risposte**
 
@@ -74,7 +74,7 @@ Il provider del database dei nuovi progetti.
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -97,22 +97,22 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/storage/defaults` {#put-admin-storage-defaults}
 
-Imposta il provider del database dei nuovi progetti (sqlite, postgresql o shared in modalità di compatibilità).
+Impostare il provider del database dei nuovi progetti (sqlite, postgresql oppure shared in modalità di compatibilità).
 
-postgresql richiede la Connessione PostgreSQL salvata; quando il ruolo usato per il provisioning non può creare database (senza CREATEDB), la richiesta viene rifiutata con 409 e il codice create-database-privilege-missing (ogni progetto può avere un database dedicato).
+postgresql richiede la connessione PostgreSQL salvata; se il relativo ruolo di provisioning non può creare database (senza CREATEDB), la richiesta viene rifiutata con 409 e il codice create-database-privilege-missing (ogni progetto può avere un proprio database).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -153,19 +153,19 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/storage/databases` {#get-admin-storage-databases}
 
-Database di progetto (attivi, dismessi dopo una migrazione, in errore) con provider, posizione e stato di integrità.
+Database di progetto (attivi, dismessi dopo una migrazione, non riusciti) con provider, posizione e stato.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
 
 **Risposte**
 
@@ -188,14 +188,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `DELETE /api/v1/admin/storage/databases/{id}` {#delete-admin-storage-databases-id}
 
-Rimuovi definitivamente un database di progetto dismesso o in errore (confirmProjectName deve corrispondere al nome del progetto).
+Rimuovere definitivamente un database di progetto dismesso o non riuscito (confirmProjectName deve corrispondere al nome del progetto).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -203,7 +203,7 @@ Rimuovi definitivamente un database di progetto dismesso o in errore (confirmPro
 |---|---|---|---|---|---|
 | `id` | percorso | stringa (uuid) | sì |  | Id del database di progetto (id in GET /api/v1/admin/storage/databases). |
 | `confirmProjectName` | query | stringa | no |  | Il nome del progetto, digitato di nuovo per confermare la rimozione definitiva. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -234,14 +234,14 @@ Migrazioni di database e processi di reindicizzazione (dal più recente).
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
-| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: da 1 al limite del server. |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
+| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 
@@ -264,13 +264,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/storage/jobs/{id}` {#get-admin-storage-jobs-id}
 
-Avanzamento, rapporto di convalida ed errori di un cambio di database.
+Avanzamento, report di convalida ed errori di un cambio di database.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -299,19 +299,19 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/manage/projects/{projectId}/storage` {#get-manage-projects-projectid-storage}
 
-Provider del database, stato di integrità, dimensioni, ultima verifica della connessione, stato di indicizzazione e migrazione di un progetto (posizione: solo per gli amministratori).
+Provider del database, stato, dimensioni, ultimo controllo della connessione, stato di indicizzazione e di migrazione di un progetto (posizione: solo amministratori).
 
 | | |
 |---|---|
 | Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
 
 **Risposte**
 
@@ -334,21 +334,21 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/check` {#post-manage-projects-projectid-storage-check}
 
-Verifica subito la connessione al database del progetto.
+Verificare ora la connessione al database del progetto.
 
 | | |
 |---|---|
 | Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -373,21 +373,21 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/plan` {#post-manage-projects-projectid-storage-plan}
 
-Verifica la destinazione, stima le dimensioni e la durata ed elenca gli avvisi prima di cambiare il database del progetto.
+Verificare la destinazione, stimare dimensioni e durata ed elencare gli avvisi prima di cambiare il database del progetto.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -429,23 +429,23 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/change` {#post-manage-projects-projectid-storage-change}
 
-Sposta il progetto in un nuovo database: copia (migrazione dei dati) o reindicizzazione (ricostruzione dalle sorgenti), tramite un processo in background.
+Spostare il progetto in un nuovo database: copy (migrazione dei dati) o reindex (ricostruzione dalle sorgenti), come processo in background.
 
-Richiede confirmed=true e confirmProjectName uguale al nome del progetto. Il database originale rimane attivo fino alla convalida di quello nuovo, il passaggio è atomico, in caso di errore viene ripristinato lo stato precedente e il database originale non viene mai eliminato automaticamente.
+Richiede confirmed=true e confirmProjectName uguale al nome del progetto. Il database originale resta attivo finché il nuovo non è stato convalidato, il passaggio è atomico, gli errori vengono annullati con un rollback e il database originale non viene mai eliminato automaticamente.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -468,7 +468,7 @@ Esempio (Copiare i dati in PostgreSQL):
 
 | Stato | Significato | Corpo |
 |---|---|---|
-| `202` | Accettata | `application/json`: [`StorageJobView`](#schema-storagejobview) |
+| `202` | Accettato | `application/json`: [`StorageJobView`](#schema-storagejobview) |
 | `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
 | `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
 | `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
@@ -489,21 +489,21 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/revert` {#post-manage-projects-projectid-storage-revert}
 
-Torna a un database dismesso del progetto (o al database condiviso quando storageId è null); un'esecuzione di indicizzazione recupera gli aggiornamenti mancanti.
+Tornare a un database dismesso del progetto (o al database condiviso se storageId è null); un'esecuzione di indicizzazione recupera le modifiche.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -545,21 +545,21 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` {#post-manage-projects-projectid-storage-purge-shared-copy}
 
-Rimuovi le righe lasciate da un progetto nel database condiviso dopo il passaggio al proprio database.
+Rimuovere le righe lasciate da un progetto nel database condiviso dopo il passaggio a un proprio database.
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -642,7 +642,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
 | `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | sì |  |
-| `budgets` | mappa da stringa a [`ConnectionBudget`](#schema-connectionbudget) | sì |  |
+| `budgets` | mappa da stringhe a valori di tipo [`ConnectionBudget`](#schema-connectionbudget) | sì |  |
 
 ### `KnowledgeCounts` {#schema-knowledgecounts}
 
@@ -654,7 +654,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `entities` | intero (int64) | no |  |
 | `relations` | intero (int64) | no |  |
 | `resolvedRelations` | intero (int64) | no |  |
-| `embeddingsByModel` | mappa da stringa a intero (int64) | no |  |
+| `embeddingsByModel` | mappa da stringhe a valori di tipo intero (int64) | no |  |
 | `contentBytes` | intero (int64) | no |  |
 | `documentFingerprint` | stringa | no |  |
 
@@ -670,7 +670,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `connectionIdleLifetimeSeconds` | intero (int32) | no |  |
 | `connectionLifetimeSeconds` | intero (int32) | no |  |
 | `multiplexing` | booleano | no |  |
-| `applicationName` | stringa, con valore null ammesso | no |  |
+| `applicationName` | stringa, ammette null | no |  |
 
 ### `PostgresServerConnections` {#schema-postgresserverconnections}
 
@@ -678,11 +678,11 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 |---|---|---|---|
 | `server` | stringa | sì |  |
 | `pools` | array di [`ConnectionPoolView`](#schema-connectionpoolview) | no |  |
-| `facts` | [`PostgresServerFacts`](#schema-postgresserverfacts), con valore null ammesso | no |  |
+| `facts` | [`PostgresServerFacts`](#schema-postgresserverfacts), ammette null | no |  |
 | `error` | stringa, ammette null | no |  |
-| `available` | intero (int32), con valore null ammesso | no |  |
+| `available` | intero (int32), ammette null | no |  |
 | `worstCasePerProcess` | intero (int32) | no |  |
-| `contextIndexConnections` | intero (int32), con valore null ammesso | no |  |
+| `contextIndexConnections` | intero (int32), ammette null | no |  |
 | `statesHidden` | booleano | no |  |
 
 ### `PostgresServerFacts` {#schema-postgresserverfacts}
@@ -706,14 +706,14 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `state` | stringa | sì |  |
 | `location` | stringa | sì |  |
 | `slot` | intero (int32) | no |  |
-| `fallbackReason` | stringa, con valore null ammesso | no |  |
+| `fallbackReason` | stringa, ammette null | no |  |
 | `createdAt` | stringa (date-time) | no |  |
-| `activatedAt` | stringa (date-time), con valore null ammesso | no |  |
-| `retiredAt` | stringa (date-time), con valore null ammesso | no |  |
-| `retiredReason` | stringa, con valore null ammesso | no |  |
-| `lastCheckedAt` | stringa (date-time), con valore null ammesso | no |  |
-| `lastCheckHealthy` | booleano, con valore null ammesso | no |  |
-| `lastCheckMessage` | stringa, con valore null ammesso | no |  |
+| `activatedAt` | stringa (date-time), ammette null | no |  |
+| `retiredAt` | stringa (date-time), ammette null | no |  |
+| `retiredReason` | stringa, ammette null | no |  |
+| `lastCheckedAt` | stringa (date-time), ammette null | no |  |
+| `lastCheckHealthy` | booleano, ammette null | no |  |
+| `lastCheckMessage` | stringa, ammette null | no |  |
 
 ### `ProjectStorageDefaults` {#schema-projectstoragedefaults}
 
@@ -728,9 +728,9 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `projectId` | stringa | sì |  |
 | `provider` | [`StorageProviderKind`](#schema-storageproviderkind) | no |  |
 | `layout` | [`StorageLayout`](#schema-storagelayout) | no |  |
-| `storageId` | stringa (uuid), con valore null ammesso | no |  |
+| `storageId` | stringa (uuid), ammette null | no |  |
 | `state` | stringa | no |  |
-| `fallbackReason` | stringa, con valore null ammesso | no |  |
+| `fallbackReason` | stringa, ammette null | no |  |
 | `label` | stringa | no |  |
 
 ### `ProjectStorageStatus` {#schema-projectstoragestatus}
@@ -742,21 +742,21 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `provider` | stringa | sì |  |
 | `layout` | stringa | sì |  |
 | `state` | stringa | sì |  |
-| `healthy` | booleano, con valore null ammesso | no |  |
-| `healthMessage` | stringa, con valore null ammesso | no |  |
-| `lastCheckedAt` | stringa (date-time), con valore null ammesso | no |  |
-| `sizeBytes` | intero (int64), con valore null ammesso | no |  |
-| `location` | stringa, con valore null ammesso | no |  |
-| `databaseId` | stringa (uuid), con valore null ammesso | no |  |
-| `fallbackReason` | stringa, con valore null ammesso | no |  |
-| `activatedAt` | stringa (date-time), con valore null ammesso | no |  |
+| `healthy` | booleano, ammette null | no |  |
+| `healthMessage` | stringa, ammette null | no |  |
+| `lastCheckedAt` | stringa (date-time), ammette null | no |  |
+| `sizeBytes` | intero (int64), ammette null | no |  |
+| `location` | stringa, ammette null | no |  |
+| `databaseId` | stringa (uuid), ammette null | no |  |
+| `fallbackReason` | stringa, ammette null | no |  |
+| `activatedAt` | stringa (date-time), ammette null | no |  |
 | `schemaVersion` | intero (int32) | no |  |
 | `indexingRunning` | booleano | no |  |
-| `lastIndexStatus` | stringa, con valore null ammesso | no |  |
+| `lastIndexStatus` | stringa, ammette null | no |  |
 | `lastIndexedAt` | stringa (date-time), ammette null | no |  |
-| `migration` | [`StorageJobView`](#schema-storagejobview), con valore null ammesso | no |  |
-| `sharedCopyDocuments` | intero (int64), con valore null ammesso | no |  |
-| `chunks` | intero (int64), con valore null ammesso | no |  |
+| `migration` | [`StorageJobView`](#schema-storagejobview), ammette null | no |  |
+| `sharedCopyDocuments` | intero (int64), ammette null | no |  |
+| `chunks` | intero (int64), ammette null | no |  |
 | `largeSqliteTier` | intero (int32) | no |  |
 
 ### `ServerActivityRow` {#schema-serveractivityrow}
@@ -772,13 +772,13 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
-| `file` | stringa, con valore null ammesso | no |  |
-| `sizeBytes` | intero (int64), con valore null ammesso | no |  |
-| `journalMode` | stringa, con valore null ammesso | no |  |
-| `busyTimeoutMilliseconds` | intero (int32), con valore null ammesso | no |  |
+| `file` | stringa, ammette null | no |  |
+| `sizeBytes` | intero (int64), ammette null | no |  |
+| `journalMode` | stringa, ammette null | no |  |
+| `busyTimeoutMilliseconds` | intero (int32), ammette null | no |  |
 | `commandTimeoutSeconds` | intero (int32) | no |  |
 | `projectDatabases` | intero (int32) | no |  |
-| `projectDirectory` | stringa, con valore null ammesso | no |  |
+| `projectDirectory` | stringa, ammette null | no |  |
 
 ### `StorageChangePlan` {#schema-storagechangeplan}
 
@@ -802,16 +802,16 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
-| `targetProvider` | stringa, con valore null ammesso | no |  |
-| `method` | stringa, con valore null ammesso | no |  |
+| `targetProvider` | stringa, ammette null | no |  |
+| `method` | stringa, ammette null | no |  |
 | `confirmed` | booleano | no |  |
-| `confirmProjectName` | stringa, con valore null ammesso | no |  |
+| `confirmProjectName` | stringa, ammette null | no |  |
 
 ### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
-| `confirmProjectName` | stringa, con valore null ammesso | sì |  |
+| `confirmProjectName` | stringa, ammette null | sì |  |
 
 ### `StorageDefaultsResponse` {#schema-storagedefaultsresponse}
 
@@ -830,39 +830,39 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `method` | stringa | sì |  |
 | `status` | stringa | sì |  |
 | `targetProvider` | stringa | sì |  |
-| `sourceStorageId` | stringa (uuid), con valore null ammesso | no |  |
+| `sourceStorageId` | stringa (uuid), ammette null | no |  |
 | `targetStorageId` | stringa (uuid) | no |  |
 | `progress` | intero (int32) | no |  |
-| `phase` | stringa, con valore null ammesso | no |  |
-| `message` | stringa, con valore null ammesso | no |  |
+| `phase` | stringa, ammette null | no |  |
+| `message` | stringa, ammette null | no |  |
 | `error` | stringa, ammette null | no |  |
 | `requestedBy` | stringa | sì |  |
 | `createdAt` | stringa (date-time) | no |  |
 | `startedAt` | stringa (date-time), ammette null | no |  |
 | `finishedAt` | stringa (date-time), ammette null | no |  |
-| `validation` | [`StorageValidationReport`](#schema-storagevalidationreport), con valore null ammesso | no |  |
+| `validation` | [`StorageValidationReport`](#schema-storagevalidationreport), ammette null | no |  |
 
 ### `StorageLayout` {#schema-storagelayout}
 
-Tipo: uno tra `Shared`, `Dedicated`.
+Tipo: uno dei valori `Shared`, `Dedicated`.
 
 ### `StoragePlanRequest` {#schema-storageplanrequest}
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
-| `targetProvider` | stringa, con valore null ammesso | sì |  |
-| `method` | stringa, con valore null ammesso | sì |  |
+| `targetProvider` | stringa, ammette null | sì |  |
+| `method` | stringa, ammette null | sì |  |
 
 ### `StorageProviderKind` {#schema-storageproviderkind}
 
-Tipo: uno tra `Sqlite`, `PostgreSql`.
+Tipo: uno dei valori `Sqlite`, `PostgreSql`.
 
 ### `StorageRevertRequest` {#schema-storagerevertrequest}
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
-| `storageId` | stringa (uuid), con valore null ammesso | sì |  |
-| `confirmProjectName` | stringa, con valore null ammesso | sì |  |
+| `storageId` | stringa (uuid), ammette null | sì |  |
+| `confirmProjectName` | stringa, ammette null | sì |  |
 
 ### `StorageValidationCheck` {#schema-storagevalidationcheck}
 

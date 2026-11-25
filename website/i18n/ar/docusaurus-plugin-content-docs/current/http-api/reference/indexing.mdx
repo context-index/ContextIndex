@@ -1,6 +1,6 @@
 ---
 title: الفهرسة
-description: نقاط نهاية الفهرسة في واجهة HTTP API لـ ContextIndex، مع تفاصيل الوصول والمعلمات وأجسام الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+description: نقاط نهاية الفهرسة في واجهة HTTP API الخاصة بـ ContextIndex، مع متطلبات الوصول والمعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.
 toc_max_heading_level: 2
 ---
 
@@ -30,10 +30,10 @@ toc_max_heading_level: 2
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
-| `limit` | query | integer (int32) | لا |  | الحد الأقصى لعدد العناصر المُرجَعة.<br/>النطاق: من 1 إلى حد الخادم. |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `limit` | الاستعلام | عدد صحيح (int32) | لا |  | الحد الأقصى لعدد العناصر المُرجَعة.<br/>النطاق: من 1 إلى حد الخادم. |
 
 **الاستجابات**
 
@@ -66,10 +66,10 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `runId` | path | string (uuid) | نعم |  | معرّف تشغيل الفهرسة. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `runId` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف تشغيل الفهرسة. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -104,13 +104,13 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
-| `runId` | query | string (uuid) | لا |  | معرّف تشغيل الفهرسة. |
-| `severity` | query | string | لا |  | الحد الأدنى لخطورة التشخيصات المُرجَعة.<br/>القيم الشائعة:<br/>- `info`: جميع التشخيصات.<br/>- `warning`: التحذيرات والأخطاء.<br/>- `error`: الأخطاء فقط. |
-| `offset` | query | integer (int32) | لا | `0` | عدد العناصر المراد تخطيها (التقسيم إلى صفحات).<br/>النطاق: من 0 إلى حد الخادم. |
-| `limit` | query | integer (int32) | لا |  | الحد الأقصى لعدد العناصر المُرجَعة.<br/>النطاق: من 1 إلى حد الخادم. |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `runId` | الاستعلام | سلسلة نصية (uuid) | لا |  | معرّف تشغيل الفهرسة. |
+| `severity` | الاستعلام | سلسلة نصية | لا |  | الحد الأدنى لخطورة التشخيصات المُرجَعة.<br/>القيم الشائعة:<br/>- `info`: كل التشخيصات.<br/>- `warning`: التحذيرات والأخطاء.<br/>- `error`: الأخطاء فقط. |
+| `offset` | الاستعلام | عدد صحيح (int32) | لا | `0` | عدد العناصر المراد تخطيها (التقسيم إلى صفحات).<br/>النطاق: من 0 إلى حد الخادم. |
+| `limit` | الاستعلام | عدد صحيح (int32) | لا |  | الحد الأقصى لعدد العناصر المُرجَعة.<br/>النطاق: من 1 إلى حد الخادم. |
 
 **الاستجابات**
 
@@ -138,72 +138,72 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | integer (int64) | نعم |  |
-| `runId` | string (uuid) | نعم |  |
-| `projectId` | string | نعم |  |
-| `path` | string، يقبل null | نعم |  |
-| `stage` | string | نعم |  |
-| `component` | string، يقبل null | نعم |  |
-| `severity` | string | نعم |  |
-| `message` | string | نعم |  |
-| `line` | integer (int32)، يقبل null | نعم |  |
-| `attempts` | integer (int32) | نعم |  |
-| `createdAt` | string (date-time) | نعم |  |
+| `id` | عدد صحيح (int64) | نعم |  |
+| `runId` | سلسلة نصية (uuid) | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `path` | سلسلة نصية، يقبل null | نعم |  |
+| `stage` | سلسلة نصية | نعم |  |
+| `component` | سلسلة نصية، يقبل null | نعم |  |
+| `severity` | سلسلة نصية | نعم |  |
+| `message` | سلسلة نصية | نعم |  |
+| `line` | عدد صحيح (int32)، يقبل null | نعم |  |
+| `attempts` | عدد صحيح (int32) | نعم |  |
+| `createdAt` | سلسلة نصية (date-time) | نعم |  |
 
 ### `DiagnosticsResponse` {#schema-diagnosticsresponse}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `total` | integer (int32) | نعم |  |
+| `total` | عدد صحيح (int32) | نعم |  |
 | `items` | مصفوفة من [`DiagnosticSummary`](#schema-diagnosticsummary) | نعم |  |
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string (uuid) | نعم |  |
-| `projectId` | string | نعم |  |
-| `status` | string | نعم |  |
-| `trigger` | string | نعم |  |
-| `fullRebuild` | boolean | لا |  |
-| `queuedAt` | string (date-time) | لا |  |
-| `startedAt` | string (date-time)، يقبل null | لا |  |
-| `finishedAt` | string (date-time)، يقبل null | لا |  |
-| `durationSeconds` | number (double)، يقبل null | لا |  |
-| `filesDiscovered` | integer (int32) | لا |  |
-| `filesAdded` | integer (int32) | لا |  |
-| `filesChanged` | integer (int32) | لا |  |
-| `filesUnchanged` | integer (int32) | لا |  |
-| `filesDeleted` | integer (int32) | لا |  |
-| `filesRenamed` | integer (int32) | لا |  |
-| `filesFailed` | integer (int32) | لا |  |
-| `filesSkipped` | integer (int32) | لا |  |
-| `chunksEmbedded` | integer (int32) | لا |  |
-| `embeddingsPending` | integer (int32) | لا |  |
-| `entitiesExtracted` | integer (int32) | لا |  |
-| `relationsExtracted` | integer (int32) | لا |  |
-| `summary` | string، يقبل null | لا |  |
-| `error` | string، يقبل null | لا |  |
-| `requestedBy` | string، يقبل null | لا |  |
+| `id` | سلسلة نصية (uuid) | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `status` | سلسلة نصية | نعم |  |
+| `trigger` | سلسلة نصية | نعم |  |
+| `fullRebuild` | قيمة منطقية | لا |  |
+| `queuedAt` | سلسلة نصية (date-time) | لا |  |
+| `startedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `finishedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `durationSeconds` | عدد (double)، يقبل null | لا |  |
+| `filesDiscovered` | عدد صحيح (int32) | لا |  |
+| `filesAdded` | عدد صحيح (int32) | لا |  |
+| `filesChanged` | عدد صحيح (int32) | لا |  |
+| `filesUnchanged` | عدد صحيح (int32) | لا |  |
+| `filesDeleted` | عدد صحيح (int32) | لا |  |
+| `filesRenamed` | عدد صحيح (int32) | لا |  |
+| `filesFailed` | عدد صحيح (int32) | لا |  |
+| `filesSkipped` | عدد صحيح (int32) | لا |  |
+| `chunksEmbedded` | عدد صحيح (int32) | لا |  |
+| `embeddingsPending` | عدد صحيح (int32) | لا |  |
+| `entitiesExtracted` | عدد صحيح (int32) | لا |  |
+| `relationsExtracted` | عدد صحيح (int32) | لا |  |
+| `summary` | سلسلة نصية، يقبل null | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `requestedBy` | سلسلة نصية، يقبل null | لا |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings)، يقبل null | لا |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `queueWaitMs` | number (double)، يقبل null | لا |  |
-| `scanMs` | integer (int64) | لا |  |
-| `readMs` | integer (int64) | لا |  |
-| `parseMs` | integer (int64) | لا |  |
-| `storeMs` | integer (int64) | لا |  |
-| `corpusMs` | integer (int64) | لا |  |
-| `linkMs` | integer (int64) | لا |  |
-| `embedMs` | integer (int64) | لا |  |
-| `bytesRead` | integer (int64) | لا |  |
-| `cpuTimeMs` | integer (int64) | لا |  |
-| `cpuPercent` | number (double)، يقبل null | لا |  |
-| `peakWorkingSetBytes` | integer (int64) | لا |  |
-| `filesPerSecond` | number (double)، يقبل null | لا |  |
-| `embeddingsPerSecond` | number (double)، يقبل null | لا |  |
+| `queueWaitMs` | عدد (double)، يقبل null | لا |  |
+| `scanMs` | عدد صحيح (int64) | لا |  |
+| `readMs` | عدد صحيح (int64) | لا |  |
+| `parseMs` | عدد صحيح (int64) | لا |  |
+| `storeMs` | عدد صحيح (int64) | لا |  |
+| `corpusMs` | عدد صحيح (int64) | لا |  |
+| `linkMs` | عدد صحيح (int64) | لا |  |
+| `embedMs` | عدد صحيح (int64) | لا |  |
+| `bytesRead` | عدد صحيح (int64) | لا |  |
+| `cpuTimeMs` | عدد صحيح (int64) | لا |  |
+| `cpuPercent` | عدد (double)، يقبل null | لا |  |
+| `peakWorkingSetBytes` | عدد صحيح (int64) | لا |  |
+| `filesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `embeddingsPerSecond` | عدد (double)، يقبل null | لا |  |
 
 {/* END GENERATED API REFERENCE */}

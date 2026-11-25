@@ -168,7 +168,7 @@ Exit codes: 0 success; 1 see the command (e.g. a project failed to index); 2 the
 says why); 3 a server could not be reached or did not answer in time (database server, model download host).
 ```
 
-## إعدادات {#configuration}
+## إعدادات التكوين {#configuration}
 
 يقرأ CLI إعداداته من **متغيرات البيئة** و`--data` فقط. وهو **لا** يقرأ `appsettings.json` (لا ملفه الخاص ولا ملف تطبيق الويب)، ولا يقبل تجاوزات بصيغة `--Section:Key=value`. يجب تكرار الإعدادات التي وضعها المسؤول في `appsettings.json` الخاص بتطبيق الويب كمتغيرات بيئة لـCLI؛ وإلا فسيستخدم CLI قيمه الافتراضية.
 
@@ -254,6 +254,6 @@ first.</span> ترفض جميع الأوامر قاعدة بيانات من إص
 ## صفحات ذات صلة {#related-pages}
 
 - [تشغيل ContextIndex من Visual Studio](developer-guide/visual-studio#contextindexcli-and-the-mcp-stdio-server): تشغيل CLI من الحل.
-- [توصيل وكيل برمجة](../mcp/connect-a-client.md): إعدادات العملاء لـ `contextindex mcp`.
+- [ربط وكيل برمجة](../mcp/connect-a-client.md): إعدادات العملاء لـ `contextindex mcp`.
 - [مرجع الإعدادات](../administration/configuration-reference.mdx).
 - [الترقية](../installation/upgrading.md) و[النسخ الاحتياطي والاستعادة](../installation/backup-and-restore.md).

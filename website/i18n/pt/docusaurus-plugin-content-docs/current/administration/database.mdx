@@ -120,25 +120,25 @@ pela mesma ordem, com as mesmas pontuações BM25. Um projeto pode, por isso, se
 e da pesquisa híbrida. Isto aplica-se às bases de dados dos projetos e às tabelas de conhecimento partilhadas de uma base de dados de gestão PostgreSQL.
 
 - **Tokens.** O próprio ContextIndex divide os fragmentos e as consultas em tokens, da mesma forma que o tokenizador FTS5 do SQLite (`unicode61 remove_diacritics 2`):
-  um token é uma sequência de letras, algarismos e carateres semelhantes; tudo o resto separa tokens, os tokens são normalizados sem distinção entre maiúsculas e minúsculas, e as letras latinas
+  um token é uma sequência de letras, algarismos e caracteres semelhantes; tudo o resto separa tokens, os tokens são normalizados sem distinção entre maiúsculas e minúsculas, e as letras latinas
   perdem os seus diacríticos (`Müller` → `muller`, `Café` → `cafe`). Guarda o resultado como um `tsvector` com as posições
   (`kn_chunks.search_vector`, índice GIN) e a contagem de tokens (`search_tokens`). O analisador de pesquisa textual do próprio PostgreSQL já não é utilizado:
   mantinha `System.Text.Json`, caminhos, URLs, endereços de correio eletrónico e números de versão como palavras únicas (`json` não encontrava
   `System.Text.Json`), descartava `<string>` como uma etiqueta HTML, mantinha os diacríticos e, numa base de dados com a configuração regional `C`, não convertia
   as letras não ASCII para minúsculas (`привет` não encontrava `Привет`).
 - **Ordenação.** BM25 do FTS5 por termo da consulta (frequências exatas dos termos, IDF do FTS5, k1 = 1.2, b = 0.75, a contagem de tokens do fragmento em relação à
-  média da base de dados). Um termo com um caráter de sublinhado é uma expressão (`customer_id`), a correspondência por prefixo começa nos quatro carateres, e as
+  média da base de dados). Um termo com um carácter de sublinhado é uma expressão (`customer_id`), a correspondência por prefixo começa nos quatro caracteres, e as
   partes camelCase e snake_case dos identificadores são indexadas por ambos os motores. A pesquisa híbrida combina as ordenações por palavras-chave e por semântica com base
   na posição, pelo que ordenações por palavras-chave iguais produzem resultados híbridos iguais.
 - **Não é necessária qualquer extensão** além de pgvector (sem `unaccent`).
 
-Medições num corpus de teste de 4,000 fragmentos (prosa, identificadores de código, nomes com pontos, caminhos, palavras em alemão, francês, polaco, russo e japonês;
+Medições num corpus de teste de 4 000 fragmentos (prosa, identificadores de código, nomes com pontos, caminhos, palavras em alemão, francês, polaco, russo e japonês;
 34 consultas; PostgreSQL 18.6 na mesma máquina):
 
 | Pesquisa por palavras-chave em PostgreSQL | Antes (versão 1 do esquema) | Agora (versão 2 do esquema) |
 |---|---:|---:|
 | Primeiros 10 resultados idênticos aos do SQLite (ordem e fragmentos) | 2 de 34 consultas | 34 de 34 (pontuações iguais) |
-| Sobreposição média dos primeiros 10 resultados com os do SQLite | 29.7 % | 100 % |
+| Sobreposição média dos primeiros 10 resultados com os do SQLite | 29,7 % | 100 % |
 | Mesmo primeiro resultado que o SQLite | 9 de 34 | 34 de 34 |
 | Consultas sem resultado às quais o SQLite responde | 6 (`muller`, `cafe`, `Привет`, `istanbul`, `v2.3.1`, `Deserialize`) | 0 |
 | Latência a quente p50 / p95 (60 resultados) | 15–16 / 23–27 ms | 11–20 / 31–36 ms |
@@ -148,7 +148,7 @@ O SQLite responde às mesmas pesquisas em 2–3 / 8–11 ms. As frequências exa
 **A atualização.** Uma base de dados PostgreSQL existente precisa da atualização confirmada: faça uma cópia de segurança e execute `contextindex migrate
 --confirm-backup` (ou defina `AutomaticUpgrade=Always`); consulte [Atualização](../installation/upgrading#knowledge-schema-version-2). O
 passo apenas acrescenta as duas colunas, pelo que só altera o catálogo: sem reescrever a tabela nem manter um bloqueio prolongado. O servidor preenche depois os fragmentos existentes
-em segundo plano, 1,000 por transação (as leituras, escritas e outros processos continuam; um preenchimento interrompido é retomado), cria o índice GIN
+em segundo plano, 1 000 por transação (as leituras, escritas e outros processos continuam; um preenchimento interrompido é retomado), cria o índice GIN
 com `CREATE INDEX CONCURRENTLY` e executa `ANALYZE`. Até à conclusão, a pesquisa por palavras-chave continua a usar a coluna anterior com a nova
 ordenação, pelo que a pesquisa funciona durante todo o processo. Uma base de dados vazia recebe o índice de imediato. As bases de dados SQLite registam a versão 2 sem qualquer alteração.
 
@@ -162,7 +162,7 @@ ordenação, pelo que a pesquisa funciona durante todo o processo. Uma base de d
 | <span class="ci-msg">Introduza uma cadeia de ligação ou use a ligação PostgreSQL guardada com um nome de base de dados.</span> | Não foi indicada uma cadeia de ligação nem um nome de base de dados. | Introduza um dos dois. |
 | <span class="ci-msg">A ligação guardada só pode ser usada para PostgreSQL.</span> | Pedido à API com SQLite e a ligação guardada. | |
 | <span class="ci-ui">O PostgreSQL não faz parte desta instalação. Implemente o assembly do fornecedor PostgreSQL com o anfitrião para o ativar.</span> | Uma compilação sem o fornecedor PostgreSQL. | Use os pacotes padrão. |
-| Os erros de ligação do teste (anfitrião não encontrado, falha de autenticação, pgvector em falta …) | | Consulte [O que verifica Testar ligação](../getting-started/first-run-setup#what-test-connection-checks), [Ligação PostgreSQL](../troubleshooting/postgresql-connection) e [pgvector não está disponível](../troubleshooting/pgvector-not-available). |
+| Os erros de ligação do teste (anfitrião não encontrado, falha de autenticação, pgvector em falta …) | | Consulte [O que verifica Testar ligação](../getting-started/first-run-setup#what-test-connection-checks), [Ligação PostgreSQL](../troubleshooting/postgresql-connection) e [O pgvector não está disponível](../troubleshooting/pgvector-not-available). |
 
 ## Casos de utilização {#use-cases}
 

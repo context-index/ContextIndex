@@ -184,6 +184,7 @@ public static partial class AuditActions
         new("embedding-profile.deleted", "An embedding profile was deleted."),
         new("embedding-profile.tested", "An embedding profile was tested against its provider."),
         new("embedding-profile.reembed-queued", "Re-embedding with a profile was queued for its projects."),
+        new("embedding-profile.model-unloaded", "The model of a local embedding profile was unloaded from memory (where it ran → not loaded); it is loaded again at its next use."),
         new("embedding-hardware.default-changed", "The default hardware of local embedding models was changed (automatic, CPU or a GPU: old → new)."),
         new("embedding-hardware.profile-changed", "The hardware of one local embedding profile was changed (the default, automatic, CPU or a GPU: old → new)."),
         new("embedding-hardware.directml-downloaded", "The DirectML redistributable (Microsoft.AI.DirectML) was downloaded from the NuGet feed and checked against the catalog's SHA-512 (or the check failed)."),

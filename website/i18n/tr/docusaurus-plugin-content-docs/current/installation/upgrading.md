@@ -1,6 +1,6 @@
 ---
 title: "Yükseltme"
-description: "ContextIndex'i yeni bir sürüme yükseltme: geçiş ilkesi, yedekler, her kurulum türü için prosedür, Docker'da PostgreSQL rol aktarımı, geri alma, kesintiye uğrayan yükseltmeler ve tüm ret iletileri."
+description: "ContextIndex'i yeni bir sürüme yükseltme: geçiş politikası, yedekler, her kurulum türü için prosedür, Docker'da PostgreSQL rol aktarımı, geri alma, kesintiye uğrayan yükseltmeler ve tüm ret mesajları."
 ---
 
 Bir yükseltme **programı** değiştirir ve **verileri** korur. Yeni sürüm, gerektiğinde veritabanlarının şemasını yükseltir,
@@ -28,7 +28,7 @@ ancak bunu hiçbir zaman yedek olmadan yapmaz: SQLite veritabanları otomatik ol
    veritabanlarını da listeler.
 3. **Yedekleyin**: SQLite için `contextindex backup`; PostgreSQL için `pg_dump`. Bkz. [Yedekleme ve geri yükleme](./backup-and-restore).
 
-## Geçiş ilkesi {#the-migration-policy}
+## Geçiş politikası {#the-migration-policy}
 
 Şemayı yalnızca iki süreç değiştirir: başlatılırken **web barındırıcısı** ve `contextindex migrate`. Diğer tüm komutlar ve yerel MCP
 sunucusu, eski şemalı bir veritabanında çalışmayı reddeder.
@@ -52,8 +52,7 @@ Ayar anahtarı `ContextIndex:Database:Migrations:AutomaticUpgrade` (ortam deği�
 2. Kilit alınır (SQLite: `<database>.schema.lock` kilit dosyası; PostgreSQL: danışma kilidi). Diğer süreçler bekler.
 3. SQLite: veritabanının, anahtar halkasının ve `database.json` dosyasının tutarlı bir kopyası
    `<backups>/<timestamp>-pre-upgrade-<version>/` konumuna önce `.partial` olarak yazılır, doğrulandıktan sonra (bütünlük denetimi ve geçiş
-   geçmişi) yeniden adlandırılır. Diskte yeterli boş alan olmadığında da **doğrulanmış bir yedek olmadan yükseltme çalışmaz**; hata iletisi ne kadar alan
-   gerektiğini belirtir.
+   geçmişi) yeniden adlandırılır. Diskte yeterli boş alan olmadığında da **doğrulanmış bir yedek olmadan yükseltme çalışmaz**; hata mesajı ne kadar alan gerektiğini belirtir.
 4. Daha önce sonlandırılmış bir yükseltmeden kalan geçiş kilidi kaldırılır.
 5. Geçişler, her biri kendi işlemi içinde uygulanır ve sonuç denetlenir.
 
@@ -62,32 +61,32 @@ Ayar anahtarı `ContextIndex:Database:Migrations:AutomaticUpgrade` (ortam deği�
 `AutomaticUpgrade=Always` ile); her veritabanı tek bir işlem içinde yükseltilir. Daha yeni bir sürümün proje veritabanı yalnızca o projeyi kullanılamaz duruma getirir;
 hiçbir zaman değiştirilmez.
 
-### Bilgi şeması sürüm 2: PostgreSQL'de anahtar sözcük araması {#knowledge-schema-version-2}
+### Bilgi şeması sürüm 2: PostgreSQL'de anahtar kelime araması {#knowledge-schema-version-2}
 
 Bilgi şemasının güncel sürümü 2'dir. Yalnızca **PostgreSQL** proje veritabanlarını (ve bir
-PostgreSQL yönetim veritabanının paylaşılan bilgi tablolarını) değiştirir: buradaki anahtar sözcük araması artık tam olarak SQLite gibi metni token'lara ayırır ve sonuçları sıralar (FTS5 token'ları ve BM25); bkz.
-[PostgreSQL'de anahtar sözcük araması](../administration/database#keyword-search-on-postgresql).
+PostgreSQL yönetim veritabanının paylaşılan bilgi tablolarını) değiştirir: buradaki anahtar kelime araması artık tam olarak SQLite gibi metni token'lara ayırır ve sonuçları sıralar (FTS5 token'ları ve BM25); bkz.
+[PostgreSQL'de anahtar kelime araması](../administration/database#keyword-search-on-postgresql).
 
 - **PostgreSQL** için her zamanki onaylı yükseltme gerekir: [aşağıda](#postgresql-direct-installation-or-server) açıklandığı gibi yedekleyin, ardından `contextindex migrate --confirm-backup` komutunu çalıştırın (veya
   `AutomaticUpgrade=Always` ayarını kullanın). O zamana kadar web barındırıcısı eski
   veritabanlarını reddeder ve önceki sürüm çalışmaya devam eder.
 - Bu adım yalnızca **iki sütun ekler**; bu nedenle hızlıdır ve uzun süreli kilit almaz. Ardından sunucu, mevcut parçaları arka planda,
-  işlem başına 1.000 parça olacak şekilde doldurur ve yeni dizini eşzamanlı olarak oluşturur. Arama tüm bu süreç boyunca çalışır: anahtar sözcük araması,
+  işlem başına 1.000 parça olacak şekilde doldurur ve yeni dizini eşzamanlı olarak oluşturur. Arama tüm bu süreç boyunca çalışır: anahtar kelime araması,
   geriye dönük doldurma tamamlanana kadar önceki sütunu kullanmaya devam eder. Kesintiye uğrayan geriye dönük doldurma, hâlâ boş olan parçalardan devam eder.
 - **SQLite** veritabanları herhangi bir değişiklik ve yedek kopyası olmadan sürüm 2'yi kaydeder.
 - pgvector dışında bir uzantı gerekmez.
 
-### Çözümleyici değişiklikleri: Tree-sitter {#tree-sitter-re-analysis}
+### Analizci değişiklikleri: Tree-sitter {#tree-sitter-re-analysis}
 
-Yeni bir çözümleyici sürümü içeren yükseltme, projenin bir sonraki çalışmasında o çözümleyicinin dosyalarını yeniden analiz eder (çözümleyici sürümü,
+Yeni bir analizci sürümü içeren yükseltme, projenin bir sonraki çalışmasında o analizcinin dosyalarını yeniden analiz eder (analizci sürümü,
 her belgenin parmak izinin bir parçasıdır); elle herhangi bir işlem yapılması gerekmez ve varlık anahtarları aynı kalır; böylece bağlantılar, kaydedilmiş aramalar ve MCP
 istemcileri çalışmaya devam eder.
 
 - **Tree-sitter (ilk sürüm):** TypeScript, JavaScript, Python, Java ve Go dosyaları sözdizimi ağaçlarıyla analiz edilir ve çağrıları
-  grafa eklenir ([Çözümleyiciler: Tree-sitter](../developer-guide/analyzers#tree-sitter)). Bir sonraki çalışma bu dosyaları bir kez daha analiz eder
+  grafa eklenir ([Analizciler: Tree-sitter](../developer-guide/analyzers#tree-sitter)). Bir sonraki çalışma bu dosyaları bir kez daha analiz eder
   ve her kaynak klasörün çağrı grafını oluşturur; yanlışlıkla dosya düzeyinde bildirilen yerel işlevler kaybolur. Başka hiçbir şey
   yeniden analiz edilmez.
-- **Tüm diller için Tree-sitter** (`tree-sitter` ve `tree-sitter-calls` çözümleyicileri 1.1.0, yapısal çözümleyici `code` 1.1.0): Rust,
+- **Tüm diller için Tree-sitter** (`tree-sitter` ve `tree-sitter-calls` analizcileri 1.1.0, yapısal analizci `code` 1.1.0): Rust,
   PHP, Ruby, C, C++, Scala, kabuk betikleri ve Vue ile Svelte bileşenlerinin betikleri de sözdizimi ağaçlarıyla analiz edilir;
   Haskell (`.hs`) ve Julia (`.jl`) ise yeni eklenen dillerdir. Bir projenin bir sonraki çalışması, yapısal olarak analiz edilmeye devam eden dillerdekiler
   (Kotlin, Swift, PowerShell, Lua, ...: iç içe genel türler ve ek açıklama düzeltmeleri) de dahil olmak üzere her kod dosyasını bir kez daha analiz eder; yapılandırma dosyaları,
@@ -103,8 +102,7 @@ istemcileri çalışmaya devam eder.
 
 Bu, varsayılan yerel kurulumdur (Windows, Linux, macOS).
 
-1. ContextIndex'i **durdurun**: web barındırıcısını ve aynı veri dizinini kullanan tüm `contextindex` komutlarını veya MCP sunucularını (kodlama
-   asistanınızın oturumunu kapatın).
+1. ContextIndex'i **durdurun**: web barındırıcısını ve aynı veri dizinini kullanan tüm `contextindex` komutlarını veya MCP sunucularını (kodlama ajanınızın oturumunu kapatın).
 2. **Yedekleyin** (önerilir; web barındırıcısı da kendi yükseltme öncesi yedeğini oluşturur): `contextindex backup`.
 3. **Yeni sürümü eski sürümün yanına kurun**: arşivi yeni bir klasöre çıkarın. Hiçbir zaman çalışan
    kurulumun üzerine çıkarmayın.
@@ -167,10 +165,10 @@ Belirli bir zamana geri yükleme özelliği olan yönetilen veritabanlarında 3.
 ### Birden fazla örnek veya orkestratör {#several-instances-or-orchestrators}
 
 - Geçişi, yeni web barındırıcıları devreye alınmadan önce ayrı bir adım olarak **bir kez** çalıştırın (örneğin bir Kubernetes işi veya
-  yeni imajla `contextindex migrate --confirm-backup` komutunu çalıştıran bir dağıtım adımı) ve web barındırıcılarında `AutomaticUpgrade=Never` ayarını yapın.
+  yeni görüntüyle `contextindex migrate --confirm-backup` komutunu çalıştıran bir dağıtım adımı) ve web barındırıcılarında `AutomaticUpgrade=Never` ayarını yapın.
 - Aşamalı güncelleme sırasında eski ve yeni örnekler veritabanını kısa süreliğine paylaşır. Geçişi geriye dönük uyumlu olmayan bir sürüm,
   bunu sürüm notlarında belirtir; bu durumda geçişten önce tüm eski örnekleri durdurun.
-- **Bir imajı geri almak veritabanını geri almaz.** Yedeği geri yükleyin, ardından eski sürümü başlatın.
+- **Bir görüntüyü geri almak veritabanını geri almaz.** Yedeği geri yükleyin, ardından eski sürümü başlatın.
 
 ## Docker {#docker}
 
@@ -206,7 +204,7 @@ Güncel Compose ek yapılandırmaları, bir PostgreSQL birimi başlatılırken *
 [Docker](./docker#what-the-init-script-creates)): ContextIndex, `CREATEDB` yetkisine sahip ancak süper kullanıcı hakları olmayan `contextindex` rolüyle bağlanır;
 süper kullanıcı `postgres` ise kendi parolasına sahiptir (`CONTEXTINDEX_DB_SUPERUSER_PASSWORD`).
 
-Bu değişiklikten **önce** oluşturulan birimler çalışmaya devam eder; ancak bunlarda ContextIndex hâlâ süper kullanıcı `contextindex` rolüyle bağlanır (imajın
+Bu değişiklikten **önce** oluşturulan birimler çalışmaya devam eder; ancak bunlarda ContextIndex hâlâ süper kullanıcı `contextindex` rolüyle bağlanır (görüntünün
 ilk kurulum süper kullanıcısı; PostgreSQL bu kullanıcının süper kullanıcı hakkını kaldıramaz ve başlatma betikleri mevcut bir birimde hiçbir zaman çalışmaz).
 Bu durumda kaydedilmiş bağlantının <span class="ci-ui">Veritabanı oluşturma ayrıcalığı</span> denetiminde
 <span class="ci-ui">'contextindex' bir süper kullanıcı (yalnızca CREATEDB yetkisine sahip bir rol yeterlidir ve daha güvenlidir).</span> yazar. Böyle bir birimi
@@ -277,25 +275,25 @@ proje veritabanı için de aynı şekilde), gerekirse `keys/` dizinini ve `datab
 | Bir proje veritabanı yükseltilirken | İşlem geri alınmıştır: önceki sürüm sağlamdır | Yeniden başlatın. |
 | Süreç, şema kilidini tutarken sonlandırıldı | İşletim sistemi veya sunucu kilidi serbest bırakır | Yeniden başlatın. |
 
-## İletiler {#messages}
+## Mesajlar {#messages}
 
-| İleti | Gösteren | Çözüm |
+| Mesaj | Gösteren | Çözüm |
 |---|---|---|
 | <span class="ci-msg">The PostgreSQL management database needs an upgrade to this ContextIndex version (…; pending migrations: …). ContextIndex cannot back up PostgreSQL itself: back up the database (pg_dump -Fc), then run 'contextindex migrate --confirm-backup' (Docker: docker compose run --rm --entrypoint contextindex contextindex migrate --confirm-backup), or set ContextIndex:Database:Migrations:AutomaticUpgrade=Always if backups are guaranteed otherwise. The previous version keeps working with the unchanged database.</span> | Başlatılırken web barındırıcısı | [PostgreSQL prosedürü](#postgresql-direct-installation-or-server) |
 | <span class="ci-msg">Pending migrations: …. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | `contextindex migrate` | Yedekleyin, ardından `--confirm-backup` seçeneğini ekleyin. |
 | <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). Ordinary commands never upgrade an existing database: run 'contextindex migrate' (or start the web host) first.</span> | Diğer CLI komutları | `contextindex migrate` komutunu çalıştırın veya web barındırıcısını bir kez başlatın. |
-| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | Yerel MCP sunucusu | Genellikle: eski sürümün web barındırıcısı çalışırken asistan hâlâ **yeni** CLI aracını başlatıyordur veya bunun tersi geçerlidir. Yeni web barındırıcısını bir kez başlatın. |
+| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | Yerel MCP sunucusu | Genellikle: eski sürümün web barındırıcısı çalışırken ajan hâlâ **yeni** CLI aracını başlatıyordur veya bunun tersi geçerlidir. Yeni web barındırıcısını bir kez başlatın. |
 | <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Yerel MCP sunucusu | MCP sunucusu, web barındırıcısından farklı bir veri dizini kullanıyordur (MCP yapılandırmasında `ContextIndex__DataDirectory` ayarını yapın) veya ContextIndex hiç başlatılmamıştır. |
 | <span class="ci-msg">The database schema needs an upgrade (pending migrations: …), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.</span> | `AutomaticUpgrade=Never` ayarına sahip web barındırıcısı | `contextindex migrate` komutunu çalıştırın. |
 | <span class="ci-msg">The management database was upgraded by a newer ContextIndex version: it contains migrations this version (…) does not know (…). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Eski bir sürümün tüm süreçleri | Daha yeni sürümü kullanın veya [geri alın](#rollback). |
 | <span class="ci-msg">The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Tüm süreçler | Bağlantı, başka bir uygulamanın veritabanına yönlendirilmiştir. Boş bir veritabanı kullanın. |
-| `error: project '…' (…): …` ve `… project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.` | `contextindex migrate` | Adı belirtilen proje veritabanlarında işlem başarısız olmuştur (erişilemiyor, daha yeni, geçersiz): her birinin iletisine bakın. |
+| `error: project '…' (…): …` ve `… project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.` | `contextindex migrate` | Adı belirtilen proje veritabanlarında işlem başarısız olmuştur (erişilemiyor, daha yeni, geçersiz): her birinin mesajına bakın. |
 
 ## Çalışma zamanı değişikliğinin sürüm notları {#release-notes-of-the-runtime-change}
 
 ContextIndex **.NET 11** üzerinde çalışır (önceden .NET 10 üzerinde çalışıyordu). Sürüm arşivleri çalışma zamanını içerir; bu nedenle
-makinenizde hiçbir şey değişmez. Konteyner imajı Ubuntu 24.04'ten Ubuntu 26.04'e (`mcr.microsoft.com/dotnet/aspnet:11.0`) geçmiştir ve hâlâ
-1654 UID değeriyle, 8080 portunda, `/data` konumunu kullanarak çalışır; birimlerde ve `.env` dosyalarında değişiklik gerekmez. Kaynaktan derlemeler için .NET 11 SDK gerekir.
+makinenizde hiçbir şey değişmez. Kapsayıcı görüntüsü Ubuntu 24.04'ten Ubuntu 26.04'e (`mcr.microsoft.com/dotnet/aspnet:11.0`) geçmiştir ve hâlâ
+1654 UID değeriyle, 8080 bağlantı noktasında, `/data` konumunu kullanarak çalışır; birimlerde ve `.env` dosyalarında değişiklik gerekmez. Kaynaktan derlemeler için .NET 11 SDK gerekir.
 
 ## İlgili sayfalar {#related-pages}
 

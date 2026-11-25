@@ -742,6 +742,8 @@
   <data name="DevApiDocsUrl" xml:space="preserve"><value>Διαδραστική τεκμηρίωση</value></data>
   <data name="DevApiKeyHint" xml:space="preserve"><value>Τα αιτήματα χρειάζονται κλειδί API στην κεφαλίδα X-Api-Key (ή Authorization: Bearer cix_…).</value></data>
   <data name="UserMenuDevelopers" xml:space="preserve"><value>Για προγραμματιστές: API &amp; MCP</value></data>
+  <data name="UserMenuDocumentation" xml:space="preserve"><value>Τεκμηρίωση</value></data>
+  <data name="TopBarHelp" xml:space="preserve"><value>Βοήθεια: τεκμηρίωση αυτής της σελίδας</value></data>
   <data name="HttpApiTitle" xml:space="preserve"><value>HTTP API</value></data>
   <data name="Id" xml:space="preserve"><value>Id</value></data>
   <data name="Impact" xml:space="preserve"><value>Επίπτωση</value></data>
@@ -808,7 +810,7 @@
   <data name="LocalMcpHint" xml:space="preserve"><value>Εκτελεί το ContextIndex ως διακομιστή MCP stdio σε αυτόν τον υπολογιστή. Δεν απαιτείται πρόσβαση στο δίκτυο ούτε κλειδί API.</value></data>
   <data name="LocalMcpTitle" xml:space="preserve"><value>Τοπικό MCP (stdio)</value></data>
   <data name="Location" xml:space="preserve"><value>Τοποθεσία</value></data>
-  <data name="LockedOut" xml:space="preserve"><value>Κλειδωμένος</value></data>
+  <data name="LockedOut" xml:space="preserve"><value>Κλειδωμένο</value></data>
   <data name="MachineName" xml:space="preserve"><value>Υπολογιστής</value></data>
   <data name="MainWorktree" xml:space="preserve"><value>κύριο</value></data>
   <data name="ManualInstall" xml:space="preserve"><value>Εγκατάσταση εκτός σύνδεσης: αντιγράψτε τα αρχεία στο {0} ({1}) και χρησιμοποιήστε την «Επαλήθευση».</value></data>
@@ -5612,7 +5614,7 @@
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>Υλικό</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>Τα τοπικά (ONNX) μοντέλα ενσωματώσεων εκτελούνται σε αυτό το μηχάνημα, στη CPU ή σε μια GPU. Επιλέξτε μια προεπιλογή για όλα τα μοντέλα και, όπου χρειάζεται, δικό του υλικό για ένα προφίλ. Οι επιλογές που δεν μπορούν να λειτουργήσουν εδώ είναι απενεργοποιημένες με την αιτία. Οι αλλαγές ισχύουν χωρίς επανεκκίνηση: ένα φορτωμένο μοντέλο φορτώνεται ξανά στο νέο υλικό στην επόμενη χρήση του και μια ευρετηρίαση σε εξέλιξη συνεχίζει εκεί.</value></data>
   <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Οι ενσωματώσεις σε GPU χρησιμοποιούν DirectML στα Windows και CoreML στους Mac με Apple Silicon. Σε αυτό το σύστημα τα τοπικά μοντέλα ενσωμάτωσης εκτελούνται στη CPU (στο Linux μια GPU θα χρειαζόταν CUDA, που απαιτεί πρόσθετες εγκαταστάσεις και δεν περιλαμβάνεται).</value></data>
-  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Αυτή η έκδοση υπολογίζει ενσωματώσεις μόνο στη CPU: το ONNX Runtime της δεν περιέχει DirectML. Τα αρχεία έκδοσης για Windows περιλαμβάνουν DirectML· μια μεταγλώττιση από τον πηγαίο κώδικα χρειάζεται -p:ContextIndexDirectML=true (docs/CONFIGURATION.md, επιτάχυνση GPU).</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Αυτή η έκδοση υπολογίζει ενσωματώσεις μόνο στη CPU: μεταγλωττίστηκε χωρίς DirectML (-p:ContextIndexDirectML=false). Οι εκδόσεις στα Windows περιλαμβάνουν DirectML από προεπιλογή· μεταγλωττίστε ξανά χωρίς αυτή την επιλογή για να χρησιμοποιήσετε τις GPU που εμφανίζονται παρακάτω.</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>Η εγκατάσταση επιτρέπει μόνο τη CPU για ενσωματώσεις (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>Δεν βρέθηκε GPU που να μπορεί να χρησιμοποιήσει το DirectML, γι' αυτό τα τοπικά μοντέλα ενσωματώσεων εκτελούνται στη CPU.</value></data>
   <data name="EmbHwGpus" xml:space="preserve"><value>Εντοπισμένες GPU</value></data>
@@ -5789,4 +5791,24 @@
   <data name="Svc_DirectMlLicenseNotAccepted" xml:space="preserve"><value>Αποδεχτείτε την άδεια του αναδιανεμόμενου πακέτου DirectML που εμφανίστηκε πριν το εγκαταστήσετε.</value></data>
   <data name="Svc_DirectMlInstallFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η εγκατάσταση ή η κατάργηση του αναδιανεμόμενου πακέτου DirectML: {0}</value></data>
   <data name="EmbHwDirectMlNeededMissing" xml:space="preserve"><value>Αυτά τα Windows δεν έχουν DirectML· οι ενσωματώσεις σε GPU χρειάζονται {0} ή νεότερο. Ενημερώστε στα τρέχοντα Windows 11 ή εγκαταστήστε το αναδιανεμόμενο πακέτο DirectML της Microsoft.</value></data>
+  <data name="EmbHwGpuNotUsable" xml:space="preserve"><value>Ενσωματώσεις: {0}</value></data>
+  <data name="EmbHwUnload" xml:space="preserve"><value>Αποφόρτωση</value></data>
+  <data name="EmbHwUnloadNamed" xml:space="preserve"><value>Αποφόρτωση του {0} από τη μνήμη</value></data>
+  <data name="EmbHwUnloaded" xml:space="preserve"><value>Το {0} αποφορτώθηκε από τη μνήμη· θα φορτωθεί ξανά στην επόμενη χρήση.</value></data>
+  <data name="EmbHwUnloadNothing" xml:space="preserve"><value>Το {0} δεν ήταν φορτωμένο.</value></data>
+  <data name="EmbHwHowItWorks" xml:space="preserve"><value>Πώς λειτουργεί η επιλογή υλικού</value></data>
+  <data name="EmbHwReasonIntegratedFp16Short" xml:space="preserve"><value>όχι για fp16</value></data>
+  <data name="EmbHwIntegratedFp16Label" xml:space="preserve"><value>Γιατί οι ενσωματωμένες GPU δεν χρησιμοποιούνται για μοντέλα fp16</value></data>
+  <data name="EmbHwWarningLabel" xml:space="preserve"><value>Σχετικά με αυτή την επιλογή</value></data>
+  <data name="EmbHwReasonLabel" xml:space="preserve"><value>Γιατί εδώ;</value></data>
+  <data name="EmbHwChipAbout" xml:space="preserve"><value>Σχετικά με {0}</value></data>
+  <data name="EmbHwCompatDefaultShort" xml:space="preserve"><value>Με την προεπιλογή: {0}</value></data>
+  <data name="EmbSpeedFastestHere" xml:space="preserve"><value>Ταχύτερο εδώ: {0}</value></data>
+  <data name="EmbSpeedTypicalShort" xml:space="preserve"><value>{0} για ένα τυπικό έργο</value></data>
+  <data name="EmbSpeedAbout" xml:space="preserve"><value>Σχετικά με αυτή την εκτίμηση</value></data>
+  <data name="EmbSpeedShowAll" xml:space="preserve"><value>Εμφάνιση όλων των συσκευών</value></data>
+  <data name="LuNotLoaded" xml:space="preserve"><value>μη φορτωμένο</value></data>
+  <data name="LuSummaryInUse" xml:space="preserve"><value>Σε χρήση: {0}</value></data>
+  <data name="LuSummaryIdle" xml:space="preserve"><value>Σε αδράνεια: {0}</value></data>
+  <data name="LuOpenHardware" xml:space="preserve"><value>Λεπτομέρειες στην καρτέλα Υλικό</value></data>
 </root>

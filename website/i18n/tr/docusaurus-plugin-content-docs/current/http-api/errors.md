@@ -1,11 +1,10 @@
 ---
 title: Hatalar
-description: Tüm HTTP API hatalarının problem details biçimi (RFC 9457), sorun kodları, doğrulama hataları, istek hızı sınırlaması, boyut sınırları ve her birinin nedeni ile çözümü.
+description: Tüm HTTP API hatalarının sorun ayrıntıları (problem details) biçimi (RFC 9457), sorun kodları, doğrulama hataları, hız sınırlaması, boyut sınırları ve her birinin nedeni ile çözümü.
 ---
 
-`/api/...` kapsamındaki her hata, Development dâhil tüm ortamlarda `application/problem+json` içerik türüne sahip bir
-**problem details** nesnesidir (RFC 9457, eski adıyla RFC 7807). Yanıtlar hiçbir zaman yığın izleri, SQL, sunucunun dosya sistemine
-ait iç ayrıntılar, istek başlıkları veya çerezler içermez: beklenmeyen hatalar sunucuda günlüğe kaydedilir ve genel bir mesajla yanıtlanır.
+`/api/...` kapsamındaki her hata, Development dahil tüm ortamlarda `application/problem+json` içerik türüne sahip bir **sorun ayrıntıları** (problem details) nesnesidir (RFC 9457, eski adıyla RFC 7807). Yanıtlar hiçbir zaman yığın izleri, SQL, sunucunun dosya sistemine
+ait iç ayrıntılar, istek üst bilgileri veya çerezler içermez: beklenmeyen hatalar sunucuda günlüğe kaydedilir ve genel bir mesajla yanıtlanır.
 
 ## Biçim {#the-format}
 
@@ -77,7 +76,7 @@ ilk hatayı `field: message` biçiminde tekrarlar:
 | 400 | <span class="ci-msg">expiresInDays: Expected a whole number (line 1, position 32).</span> | Yanlış türde bir değer; alanın adı belirtilir (iç içe alanlar `options.temperature`, liste öğeleri `folders[0].path` biçiminde). Beklenen tür şunlardan biridir: tam sayı, sayı, true veya false, metin değeri (JSON dizesi), GUID, tarih ve saat, liste (JSON dizisi), nesne veya enum (<span class="ci-msg">one of: …</span>). | Değeri doğru JSON türüyle gönderin. |
 | 400 | <span class="ci-msg">This property is required.</span> (eksik her özellik için) | Gövdenin zorunlu özellikleri eksik | Bunları ekleyin. |
 | 400 | <span class="ci-msg">body: A JSON request body is required.</span> | Uç nokta bir gövde gerektiriyor ancak gövde gönderilmemiş | Bir JSON gövdesi gönderin (her şey isteğe bağlıysa `{}`). |
-| 415 | <span class="ci-msg">Send the request body as JSON with the header Content-Type: application/json.</span> (başlık `Unsupported media type`) | Gövde başka bir içerik türüyle gönderilmiş | `Content-Type: application/json` başlığını ayarlayın. |
+| 415 | <span class="ci-msg">Send the request body as JSON with the header Content-Type: application/json.</span> (başlık `Unsupported media type`) | Gövde başka bir içerik türüyle gönderilmiş | `Content-Type: application/json` üst bilgisini ayarlayın. |
 
 ### Servislerin denetlediği kurallar {#service-validation}
 
@@ -105,11 +104,11 @@ için bir doğrulama sorunudur (başlık `Invalid request`).
 | Durum | Başlık | Ayrıntı | Neden | Çözüm |
 |---|---|---|---|---|
 | 401 | `Unauthorized` | <span class="ci-msg">Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.</span> | Kimlik bilgisi yok; API anahtarı bilinmiyor, süresi dolmuş veya iptal edilmiş; anahtarın sahibi devre dışı bırakılmış; ya da OAuth token'ı geçersiz | Geçerli bir anahtar gönderin; süresi dolmuşsa yeni bir anahtar oluşturun. |
-| 403 | `Forbidden` | <span class="ci-msg">You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).</span> | Bir yönetim, sohbet, izleme veya sistem yönetimi uç noktasında API anahtarı ya da OAuth token'ı kullanılması veya gerekli rolün eksik olması | Gerekli role sahip bir tarayıcı oturumu kullanın; bkz. [Kim hangi çağrıları yapabilir](./authentication.md#who-may-call-what). |
-| 403 | `Forbidden` | <span class="ci-msg">Administrator permission is required.</span> | Bir yönetim uç noktasının yönetici olmayan biri tarafından çağrılması (her istekte veritabanında yeniden denetlenir) | Bir yöneticiye başvurun. |
+| 403 | `Forbidden` | <span class="ci-msg">You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).</span> | Bir proje yönetimi, sohbet, izleme veya sistem yönetimi uç noktasında API anahtarı ya da OAuth token'ı kullanılması veya gerekli rolün eksik olması | Gerekli role sahip bir tarayıcı oturumu kullanın; bkz. [Kim hangi uç noktayı çağırabilir](./authentication.md#who-may-call-what). |
+| 403 | `Forbidden` | <span class="ci-msg">Administrator permission is required.</span> | Bir sistem yönetimi uç noktasının yönetici olmayan biri tarafından çağrılması (her istekte veritabanında yeniden denetlenir) | Bir yöneticiye başvurun. |
 | 403 | `Forbidden` | <span class="ci-msg">You cannot manage this project.</span> veya <span class="ci-msg">You cannot manage project '\{0}'.</span> | Yönetme izni olmadan bir projeyi değiştirme, dizinleme veya projenin dizinleme çalışmalarını iptal etme | Projede Yönetme izni isteyin. |
 | 403 | `Forbidden` | <span class="ci-msg">Only administrators can create projects.</span> | Yönetici rolü olmadan proje oluşturma | Bir yöneticiye başvurun. |
-| 403 | `CSRF check failed` | <span class="ci-msg">Missing X-Requested-With: ContextIndex header.</span> | Oturum çerezi içeren ancak CSRF başlığı içermeyen, durumu değiştiren bir istek | `X-Requested-With: ContextIndex` başlığını ekleyin; bkz. [CSRF başlığı](./authentication.md#the-csrf-header). |
+| 403 | `CSRF check failed` | <span class="ci-msg">Missing X-Requested-With: ContextIndex header.</span> | Oturum çerezi içeren ancak CSRF üst bilgisi içermeyen, durumu değiştiren bir istek | `X-Requested-With: ContextIndex` üst bilgisini ekleyin; bkz. [CSRF üst bilgisi](./authentication.md#the-csrf-header). |
 
 Diğer `403` mesajları servislerden gelir; örneğin [Kimlik doğrulama](./authentication.md#creating-a-key) sayfasındaki API anahtarı mesajları.
 
@@ -120,7 +119,7 @@ Diğer `403` mesajları servislerden gelir; örneğin [Kimlik doğrulama](./auth
 | 404 | <span class="ci-msg">No API endpoint matches \{METHOD} \{path}. See /api/docs for the available endpoints.</span> | Yol mevcut değil (yazım hatası, eksik `/v1` veya başka bir sürüme ait uç nokta) | Yolu `/api/docs` sayfasında kontrol edin. |
 | 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span> ya da <span class="ci-msg">The document was not found or you do not have access to it.</span>, <span class="ci-msg">Project '\{id}' was not found.</span>, <span class="ci-msg">No indexed entity matches '\{key}'.</span> gibi belirli bir mesaj | Nesne mevcut değil **veya** nesneyi okuma izniniz yok (bu iki durum kasıtlı olarak ayırt edilemez) | Kimliği veya anahtarı kontrol edin; projeye okuma erişimi isteyin. Proje başka bir veritabanına taşındığında belge kimlikleri değişir. |
 | 405 | <span class="ci-msg">\{METHOD} is not supported by \{path}. Allowed: \{methods}.</span> (başlık `Method not allowed`) | Yanlış HTTP yöntemi | İzin verilen yöntemlerden birini kullanın. |
-| 405 | <span class="ci-msg">\{METHOD} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.</span> (başlık `Method not allowed`, başlık alanı `Allow: POST`) | `GET /mcp` veya `DELETE /mcp` (bkz. [MCP](../mcp/index.md#protocol-versions)) | JSON-RPC mesajlarını `POST` yöntemiyle gönderin. |
+| 405 | <span class="ci-msg">\{METHOD} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.</span> (başlık `Method not allowed`, üst bilgi `Allow: POST`) | `GET /mcp` veya `DELETE /mcp` (bkz. [MCP](../mcp/index.md#protocol-versions)) | JSON-RPC mesajlarını `POST` yöntemiyle gönderin. |
 
 ## Çakışmalar (409) {#conflicts}
 
@@ -196,9 +195,9 @@ Content-Type: application/problem+json
 {"type":"https://tools.ietf.org/html/rfc6585#section-4","title":"Too many requests","status":429,"detail":"Too many requests. Wait before retrying.","traceId":"00-…"}
 ```
 
-Çağrıyı yapan taraf istek hızı sınırını tüketmiştir. `Retry-After`, beklenecek saniye sayısıdır. Bu süre kadar bekleyip yeniden deneyin; bir döngü içinde yeniden denemeyin.
+Çağrıyı yapan taraf hız sınırını tüketmiştir. `Retry-After`, beklenecek saniye sayısıdır. Bu süre kadar bekleyip yeniden deneyin; bir döngü içinde yeniden denemeyin.
 API, MCP ve OAuth çağrılarını yapanlar bu sorun gövdesini alır; reddedilen bir oturum açma formu hata sayfasını gösterir. Sınırlar ve bunların nasıl değiştirileceği:
-[İstek hızı sınırları](./versioning.md#rate-limits).
+[Hız sınırları](./versioning.md#rate-limits).
 
 ## Sunucu hataları (500, 503) {#server-errors}
 

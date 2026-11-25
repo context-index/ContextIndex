@@ -31,7 +31,7 @@ global](./interface#the-global-search).
 3. <span class="ci-ui">Buscar en</span>: [dónde buscar](#where-to-search).
 4. Los [filtros](#filters) activos en forma de etiquetas y <span class="ci-ui">Filtros</span> para abrirlos todos.
 5. **Tipos de resultado** (<span class="ci-ui">Todos</span>, <span class="ci-ui">Documentación</span>, <span class="ci-ui">Código</span>, <span
-   class="ci-ui">Esquema</span>) con el tiempo (<span class="ci-ui">… ms</span>) y <span class="ci-ui">… proyectos consultados</span>. Debajo:
+   class="ci-ui">Esquema</span>) con el tiempo (<span class="ci-ui">… ms</span>) y <span class="ci-ui">… proyectos buscados</span>. Debajo:
    <span class="ci-ui">… resultados para «…»</span> y el modo utilizado.
 6. Un [resultado](#reading-a-result).
 7. <span class="ci-ui">Entidades relacionadas</span>: <span class="ci-ui">Entidades definidas en los resultados o referenciadas por ellos.</span>
@@ -54,7 +54,7 @@ predeterminados de búsqueda).
 ### Cómo se ordenan los resultados {#ranking}
 
 Todos los modos ordenan **pasajes** (fragmentos), en lugar de archivos completos, siguiendo los mismos pasos en la página de búsqueda, la búsqueda global, la API HTTP, MCP y
-las evidencias del Chat de IA:
+las evidencias del chat de IA:
 
 1. La **recuperación por palabras clave** encuentra los pasajes que contienen palabras de la consulta y los ordena mediante BM25: las palabras poco frecuentes tienen más peso que las comunes,
    las palabras repetidas tienen más peso que una sola mención y los pasajes largos no reciben preferencia por su longitud. SQLite utiliza su índice de texto completo (FTS5),
@@ -82,13 +82,13 @@ por uno de los dos métodos, la búsqueda se considera de **baja confianza** en 
 
 Una búsqueda de un símbolo suele coincidir con sus archivos de pruebas con tanta fuerza como con el archivo que lo define: `OrderServiceTests.cs` menciona
 `OrderService` con la misma frecuencia que `OrderService.cs`. Para que la definición aparezca primero, todas las búsquedas (la página de búsqueda, la búsqueda
-global, la API HTTP, MCP y las evidencias del Chat de IA) aplican una **penalización previa leve a los archivos de pruebas**:
+global, la API HTTP, MCP y las evidencias del chat de IA) aplican una **penalización previa leve a los archivos de pruebas**:
 
 - Se aplica cuando la consulta nombra un símbolo (un término con forma de identificador, como `OrderService` u `order_service`) y un archivo de código fuente entre
   los primeros resultados lo define: su nombre de archivo coincide (`OrderService.cs`, `order_service.go`) o contiene una entidad indexada con
   ese nombre.
 - En ese caso, los resultados de los archivos de pruebas pierden una parte de su puntuación: de forma predeterminada, un 10 %. Los administradores la establecen como <span class="ci-ui">Penalización de archivos
-  de pruebas</span> en [Configuración → Valores predeterminados de búsqueda](../administration/settings#search-defaults) (0–50 %, 0 la desactiva).
+  de prueba</span> en [Configuración → Valores predeterminados de búsqueda](../administration/settings#search-defaults) (0–50 %, 0 la desactiva).
 - Las consultas sobre pruebas no se ven afectadas: una consulta con una palabra como `test`, `tests`, `spec`, `mock`, `fixture` o el nombre de un framework de pruebas
   (`xunit`, `pytest`, `jest`, …), «OrderService tests», «OrderServiceTests» o «test_cart» se ordena como antes.
 - Los archivos de pruebas nunca se eliminan de los resultados; solo bajan un poco de posición.
@@ -109,8 +109,8 @@ al final de un nombre.
 
 Cuando la búsqueda semántica no está disponible (no hay ningún modelo de embeddings o el modelo aún se está instalando), ContextIndex no falla:
 busca por palabras clave y lo indica: <span class="ci-ui">Resultados solo por palabras clave</span> — <span class="ci-ui">La búsqueda semántica no está disponible, por lo que
-los resultados proceden únicamente de coincidencias por palabras clave. Los identificadores exactos siguen coincidiendo; las paráfrasis y otros idiomas pueden no hacerlo.</span>, junto con
-<span class="ci-ui">La búsqueda … no estaba disponible; se utilizó la búsqueda … en su lugar.</span> Los administradores disponen de <span class="ci-ui">Abrir modelos y
+los resultados proceden solo de coincidencias por palabras clave. Los identificadores exactos siguen coincidiendo; las paráfrasis y otros idiomas puede que no.</span>, junto con
+<span class="ci-ui">La búsqueda … no estaba disponible; se usó la búsqueda … en su lugar.</span> Los administradores disponen de <span class="ci-ui">Abrir modelos y
 embeddings</span>. Consulte [Modelos y embeddings](./models-and-embeddings).
 
 :::
@@ -181,7 +181,7 @@ muestra el número de resultados.
 3. La **referencia de origen**: proyecto, `source folder/path`, líneas, commit y rama.
 4. El **extracto**, con la ruta de encabezados de un pasaje de documentación encima. <span class="ci-ui">Pasaje idéntico también en:</span> enumera
    las demás ubicaciones cuando está activada la opción *Combinar pasajes idénticos*.
-5. <span class="ci-ui">Abrir en la línea …</span> abre el [documento](#the-document-view) en el pasaje; <span class="ci-ui">Obtener documento
+5. <span class="ci-ui">Abrir en la línea …</span> abre el [documento](#the-document-view) en el pasaje; <span class="ci-ui">Obtener el documento
    completo</span> lo abre desde el principio; <span class="ci-ui">Copiar cita</span> copia la cita; <span class="ci-ui">+… coincidencias más en
    este documento</span> indica que hubo coincidencias en más pasajes del mismo archivo.
 
@@ -244,8 +244,8 @@ class="ci-msg">Es posible que una ejecución de indexación posterior haya elimi
   ]}
 />
 
-Antes de la primera búsqueda, la página indica <span class="ci-ui">¿Qué está buscando?</span> — <span class="ci-ui">Busque documentación y
-código en cualquier idioma. Utilice los filtros para limitar por proyecto, tipo, rama o ruta.</span> (1), con la indicación de <kbd>/</kbd> (2).
+Antes de la primera búsqueda, la página indica <span class="ci-ui">¿Qué está buscando?</span> — <span class="ci-ui">Busque en la documentación
+y el código en cualquier idioma. Use los filtros para acotar por proyecto, tipo, rama o ruta.</span> (1), con la indicación de <kbd>/</kbd> (2).
 
 ## Mensajes {#messages}
 

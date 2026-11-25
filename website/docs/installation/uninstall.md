@@ -6,7 +6,7 @@ description: "Remove ContextIndex: stop it, remove the program, and decide what 
 Uninstalling ContextIndex has two independent parts: removing the **program** (a folder or a container) and, if you want, removing the
 **data** (the data directory, PostgreSQL databases, Docker volumes). The program can be removed at any time without losing data: a
 later installation with the same data directory continues where you stopped. **Your source folders are never touched**: ContextIndex
-only read them.
+only reads them.
 
 :::tip[Back up first if you might come back]
 

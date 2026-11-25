@@ -15,12 +15,12 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | Endpoint | Resumo | Acesso |
 |---|---|---|
 | [`GET /api/v1/admin/database-connectors`](#get-admin-database-connectors) | Tipos de conector com o respetivo perfil de ligação único (as palavras-passe nunca são devolvidas). | Administrador |
-| [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | Ficheiros de certificados raiz de confiança que um perfil pode referenciar (da pasta de certificados do diretório de dados). | Administrador |
+| [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | Ficheiros de certificados de raiz fidedignos que um perfil pode referenciar (da pasta certificates do diretório de dados). | Administrador |
 | [`GET /api/v1/admin/database-connectors/{type}`](#get-admin-database-connectors-type) | O perfil de ligação de um tipo de conector. | Administrador |
 | [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | Criar o perfil de ligação de um tipo de conector (409 quando já existe um: um perfil por tipo). | Administrador |
-| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Editar ou substituir o perfil de ligação (uma palavra-passe em branco mantém a guardada; a versão protege contra edições simultâneas). | Administrador |
-| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Remover o perfil de ligação (409 enquanto as bases de dados de projetos no servidor estiverem em utilização). | Administrador |
-| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Testar o perfil guardado ou valores por guardar: conectividade, autenticação, versão, TLS, CREATEDB, pgvector, privilégios. | Administrador |
+| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Editar ou substituir o perfil de ligação (uma palavra-passe em branco mantém a guardada; version protege contra edições simultâneas). | Administrador |
+| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Remover o perfil de ligação (409 enquanto houver bases de dados de projeto em uso no servidor). | Administrador |
+| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Testar o perfil guardado ou valores não guardados: conectividade, autenticação, versão, TLS, CREATEDB, pgvector, privilégios. | Administrador |
 
 ## `GET /api/v1/admin/database-connectors` {#get-admin-database-connectors}
 
@@ -36,7 +36,7 @@ Tipos de conector com o respetivo perfil de ligação único (as palavras-passe 
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: matriz de [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) |
+| `200` | OK | `application/json`: array de [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -53,7 +53,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/database-connectors/root-certificates` {#get-admin-database-connectors-root-certificates}
 
-Ficheiros de certificados raiz de confiança que um perfil pode referenciar (da pasta de certificados do diretório de dados).
+Ficheiros de certificados de raiz fidedignos que um perfil pode referenciar (da pasta certificates do diretório de dados).
 
 | | |
 |---|---|
@@ -65,7 +65,7 @@ Ficheiros de certificados raiz de confiança que um perfil pode referenciar (da 
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: matriz de cadeias de caracteres |
+| `200` | OK | `application/json`: array de cadeias de caracteres |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -94,7 +94,7 @@ O perfil de ligação de um tipo de conector.
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `type` | caminho | cadeia de caracteres | sim |  | Tipo de conector.<br/>Valores comuns:<br/>- `postgresql`: servidor PostgreSQL com pgvector. |
+| `type` | caminho | cadeia de caracteres | sim |  | Tipo de conector.<br/>Valores comuns:<br/>- `postgresql`: Servidor PostgreSQL com pgvector. |
 
 **Respostas**
 
@@ -119,7 +119,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Criar o perfil de ligação de um tipo de conector (409 quando já existe um: um perfil por tipo).
 
-A palavra-passe é encriptada com ASP.NET Core Data Protection. Uma função de execução separada (sem CREATEDB) é opcional e recomendada. Os valores são testados antes de serem guardados: quando a função de aprovisionamento inicia sessão mas não pode criar bases de dados (sem CREATEDB nem privilégios de superutilizador), nada é guardado e a resposta é 409 com o código create-database-privilege-missing, a função e a correção (ALTER ROLE ... CREATEDB;). Um servidor inacessível é guardado com o respetivo teste falhado.
+A palavra-passe é encriptada com o ASP.NET Core Data Protection. Uma função de runtime separada (sem CREATEDB) é opcional e recomendada. Os valores são testados antes de serem guardados: quando a função de aprovisionamento inicia sessão mas não pode criar bases de dados (sem CREATEDB nem superutilizador), nada é guardado e a resposta é 409 com o código create-database-privilege-missing, a função e a correção (ALTER ROLE ... CREATEDB;). Um servidor inacessível é guardado com o respetivo teste falhado.
 
 | | |
 |---|---|
@@ -132,8 +132,8 @@ A palavra-passe é encriptada com ASP.NET Core Data Protection. Uma função de 
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `type` | caminho | cadeia de caracteres | sim |  | Tipo de conector.<br/>Valores comuns:<br/>- `postgresql`: servidor PostgreSQL com pgvector. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `type` | caminho | cadeia de caracteres | sim |  | Tipo de conector.<br/>Valores comuns:<br/>- `postgresql`: Servidor PostgreSQL com pgvector. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -141,7 +141,7 @@ A palavra-passe é encriptada com ASP.NET Core Data Protection. Uma função de 
 |---|---|
 | `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
 
-Exemplo (PostgreSQL com TLS e uma função de execução separada):
+Exemplo (PostgreSQL com TLS e uma função de runtime separada):
 
 ```json
 {
@@ -186,9 +186,9 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/database-connectors/{type}` {#put-admin-database-connectors-type}
 
-Editar ou substituir o perfil de ligação (uma palavra-passe em branco mantém a guardada; a versão protege contra edições simultâneas).
+Editar ou substituir o perfil de ligação (uma palavra-passe em branco mantém a guardada; version protege contra edições simultâneas).
 
-Testado antes de guardar, tal como POST: uma função de aprovisionamento sem CREATEDB é recusada com 409 (create-database-privilege-missing), a menos que já existam bases de dados de projetos a utilizar o perfil; nesse caso, a alteração é guardada e o perfil continua sem poder aprovisionar.
+Testado antes de guardar, tal como no POST: uma função de aprovisionamento sem CREATEDB é recusada com 409 (create-database-privilege-missing), exceto se já houver bases de dados de projeto a usar o perfil; nesse caso a alteração é guardada e o perfil continua sem poder aprovisionar.
 
 | | |
 |---|---|
@@ -201,8 +201,8 @@ Testado antes de guardar, tal como POST: uma função de aprovisionamento sem CR
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `type` | caminho | cadeia de caracteres | sim |  | Tipo de conector.<br/>Valores comuns:<br/>- `postgresql`: servidor PostgreSQL com pgvector. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `type` | caminho | cadeia de caracteres | sim |  | Tipo de conector.<br/>Valores comuns:<br/>- `postgresql`: Servidor PostgreSQL com pgvector. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -210,7 +210,7 @@ Testado antes de guardar, tal como POST: uma função de aprovisionamento sem CR
 |---|---|
 | `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
 
-Exemplo (PostgreSQL com TLS e uma função de execução separada):
+Exemplo (PostgreSQL com TLS e uma função de runtime separada):
 
 ```json
 {
@@ -255,7 +255,7 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/database-connectors/{type}` {#delete-admin-database-connectors-type}
 
-Remover o perfil de ligação (409 enquanto as bases de dados de projetos no servidor estiverem em utilização).
+Remover o perfil de ligação (409 enquanto houver bases de dados de projeto em uso no servidor).
 
 | | |
 |---|---|
@@ -268,8 +268,8 @@ Remover o perfil de ligação (409 enquanto as bases de dados de projetos no ser
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `type` | caminho | cadeia de caracteres | sim |  | Tipo de conector.<br/>Valores comuns:<br/>- `postgresql`: servidor PostgreSQL com pgvector. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `type` | caminho | cadeia de caracteres | sim |  | Tipo de conector.<br/>Valores comuns:<br/>- `postgresql`: Servidor PostgreSQL com pgvector. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -294,9 +294,9 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/database-connectors/{type}/test` {#post-admin-database-connectors-type-test}
 
-Testar o perfil guardado ou valores por guardar: conectividade, autenticação, versão, TLS, CREATEDB, pgvector, privilégios.
+Testar o perfil guardado ou valores não guardados: conectividade, autenticação, versão, TLS, CREATEDB, pgvector, privilégios.
 
-Cada verificação tem o estado verified, notPermitted, unknown ou failed. O servidor não é modificado, a menos que allowProvisioningProbe=true autorize explicitamente a criação e remoção de uma base de dados temporária.
+Cada verificação é verified, notPermitted, unknown ou failed. O servidor não é modificado, a menos que allowProvisioningProbe=true autorize explicitamente a criação e a remoção de uma base de dados temporária.
 
 | | |
 |---|---|
@@ -309,8 +309,8 @@ Cada verificação tem o estado verified, notPermitted, unknown ou failed. O ser
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `type` | caminho | cadeia de caracteres | sim |  | Tipo de conector.<br/>Valores comuns:<br/>- `postgresql`: servidor PostgreSQL com pgvector. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `type` | caminho | cadeia de caracteres | sim |  | Tipo de conector.<br/>Valores comuns:<br/>- `postgresql`: Servidor PostgreSQL com pgvector. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (opcional)
 
@@ -351,11 +351,11 @@ curl -X POST \
 
 ## Esquemas {#schemas}
 
-Os objetos JSON dos pedidos e respostas desta página. Os nomes das propriedades seguem a convenção `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
 
 ### `CheckStatus` {#schema-checkstatus}
 
-Tipo: um de `Verified`, `NotPermitted`, `Unknown`, `Failed`.
+Tipo: um dos valores `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 
 ### `ConnectorCheck` {#schema-connectorcheck}
 
@@ -370,7 +370,7 @@ Tipo: um de `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `checks` | matriz de [`ConnectorCheck`](#schema-connectorcheck) | sim |  |
+| `checks` | array de [`ConnectorCheck`](#schema-connectorcheck) | sim |  |
 | `serverVersion` | cadeia de caracteres, anulável | não |  |
 | `elapsedMs` | inteiro (int64) | não |  |
 | `testedAt` | cadeia de caracteres (date-time) | não |  |
