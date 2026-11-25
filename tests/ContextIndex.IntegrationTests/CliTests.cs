@@ -62,8 +62,8 @@ public sealed class CliTests : IDisposable
     }
 
     [Theory]
-    [InlineData("Unknown option '--bogus' for 'search'. Its options: --project, --mode, --limit.", "search", "orders", "--bogus")]
-    [InlineData("Unknown option '--project' for 'index'. Its options: --full.", "index", "--project", "shop")]
+    [InlineData("Unknown option '--bogus' for 'search'. Its options: --project, --mode, --limit, --page, --kind, --branch, --path-prefix, --include-linked.", "search", "orders", "--bogus")]
+    [InlineData("Unknown option '--project' for 'index'. Its options: --full, --wait.", "index", "--project", "shop")]
     [InlineData("Unknown option '--force': 'unlock' has no options.", "unlock", "alice", "--force")]
     [InlineData("The option '--project' needs a value.", "search", "orders", "--project")]
     [InlineData("The option '--data' needs a value.", "info", "--data")]
