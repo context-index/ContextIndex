@@ -382,8 +382,7 @@ Sekmenin içeriği, yukarıdan aşağıya:
   sohbet çalışma zamanının (Vulkan) sırasından farklı olabilir, ikisi de gösterilir.</span> ContextIndex iki listeyi bağdaştırıcının kimliğine göre eşleştirir ve
   seçimi GPU'nun sabit kimliğiyle saklar; listedeki konumunu hiçbir zaman kullanmaz. <span class="ci-ui">Yeniden algıla</span> GPU'ları tekrar arar.
 - <span class="ci-ui">Tüm modeller için varsayılan</span>: <span class="ci-ui">Otomatik</span>, <span class="ci-ui">CPU</span> veya tek bir GPU.
-  <span class="ci-ui">Otomatik, bunun için yapılmış modellerde (fp16 modeli) harici bir GPU, diğerlerinde CPU kullanır. Varsayılan bir GPU olduğunda
-  onu kullanamayan modeller CPU'da çalışır.</span> Otomatik hiçbir zaman tümleşik GPU seçmez: ölçümlere göre CPU'dan birkaç kat daha yavaştır.
+  <span class="ci-ui">Otomatik seçim en iyi cihazı kullanır: iyi çalıştığı her model (fp32, fp16 ve 4 bit modeller) için ayrık bir GPU, int8 modeller için ve hiçbir GPU kullanılamadığında CPU. Vektörleri başka bir cihazda üretilmiş bir profil o cihazı korur. Varsayılan olarak bir GPU seçildiğinde, onu kullanamayan modeller CPU'da çalışır.</span> Otomatik hiçbir zaman tümleşik GPU seçmez: ölçümlere göre CPU'dan birkaç kat daha yavaştır.
   Tümleşik GPU açıkça seçilebilir.
 - <span class="ci-ui">Embedding profilleri</span>: her yerel profil varsayılanı izler veya kendi seçimini kullanır. Sütunlar:
   <span class="ci-ui">Planlanan</span> (modelin çalışacağı yer; GPU'da çalışmayacaksa nedeni de gösterilir) ve <span class="ci-ui">Şu an çalışıyor</span>
@@ -420,6 +419,51 @@ yoksa, belleği yetersizse, yükleme başarısız olursa veya GPU'nun kendisi ha
 değişene kadar bu model için GPU tekrar kullanılmaz. fp16 modeli GPU'da ve CPU'da aynı vektörleri üretir; dolayısıyla CPU'ya geri dönüş
 vektör uzaylarının karışmasına hiçbir zaman yol açmaz. Her değişiklik denetim günlüğüne kaydedilir (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
 `embedding-hardware.fell-back`).
+
+### Vektör tutarlılığı, GPU varyantları ve GPU oturumları {#vector-consistency}
+
+**Otomatik seçim, iyi çalıştığı her model için GPU'yu kullanır.** Kullanılabilir ayrık bir GPU varsa *Otomatik* seçim fp32, fp16 ve 4 bit
+modelleri ona koyar (EmbeddingGemma, Qwen3-Embedding, BGE-M3 ve GPU varyantları). int8 modeller (multilingual-e5-small, Snowflake Arctic
+Embed) CPU'da kalır: <span class="ci-ui">Bu int8 model en hızlı CPU'da çalışır: GPU'da vektörleri bir gruptaki diğer metinlere bağlı olurdu
+ve çağrı başına bir metin daha yavaştır. GPU varyantı (katalogda varsa) GPU'da çalışır.</span>
+
+**GPU varyantları.** *multilingual-e5-small (fp16)* ve *EmbeddingGemma 300M (fp32, GPU)*, varsayılan modelin ve EmbeddingGemma'nın GPU
+varyantlarıdır. fp32 varyantı, 4 bit model gibi Gemma lisansının kabul edilmesini gerektirir ve yaklaşık 1,2 GB indirir. Bir varyant ayrı
+bir vektör uzayıdır: bir profili ona geçirmek projelerini yeniden gömer.
+
+**Vektör tutarlılığı.** <span class="ci-ui">Her yerel model, yüklendiği her cihazda sabit sınama metinleriyle denetlenir.</span>
+ContextIndex orada model, cihaz ve ONNX Runtime sürümü başına bir kez 16 sınama metni gömer (GPU'ya yükleme CPU'yu da ölçer) ve bunları
+profilin vektörlerini üreten cihazla karşılaştırır. En düşük kosinüsü eşiğe (varsayılan 0,999) ulaşan cihazlar kesintisiz olarak birbirinin
+yerine geçer; CPU ile RTX 5080 karşılaştırması: fp32 1,000000, fp16 0,999999, 4 bit 0,99952, int8 0,99809. Diğer cihazlarda *Otomatik*
+seçim vektörleri üreten cihazı korur ve bir geri dönüş (GPU arızalandı, bir sohbet modeli ona ihtiyaç duyuyor, yok)
+<span class="ci-ui">Vektörleri üreten cihaz kullanılamadığında</span> ayarına uyar:
+
+- <span class="ci-ui">Gömmeyi duraklat ve bildir; cihaz geri geldiğinde sürdür</span> (varsayılan): parçalar beklemede kalır, arama
+  çalışmaya devam eder, yöneticiler *Gömme duraklatıldı* bildirimini alır ve cihaz geri geldiğinde bir dizinleme kuyruğa alınır.
+- <span class="ci-ui">Mevcut cihazda devam et ve bu vektörleri daha sonra yeniden göm</span>: orada üretilen vektörler kaydedilir ve
+  özgün cihaz geri geldiğinde onda yeniden gömülür.
+- <span class="ci-ui">Vektör uzayını değiştir ve her şeyi yeniden göm</span>: profil mevcut cihazın vektör uzayına geçer; önceki
+  vektörler 30 gün saklanır ve geri dönüş onları yeniden kullanır.
+
+Farklı cihazların vektörleri asla karıştırılmaz. Her profil satırı, vektörlerinin nerede üretildiğini, her cihazın ölçülen tutarlılığını
+ve durumu (duraklatıldı, işaretleniyor, değişiyor) gösterir; "⋯" menüsündeki <span class="ci-ui">… üzerinde yeniden göm</span> bir vektör
+uzayını bilinçli olarak taşır. Dizinleme çalıştırması sayfası <span class="ci-ui">Vektörlerin tutarlı kalması için gömme
+duraklatıldı</span> bilgisini gösterir. API: `PUT /api/v1/admin/embedding-hardware/consistency` (`fallbackPolicy`: `pause`,
+`continue-mark`, `switch-space`; `threshold`: 0,9–0,999999) ve `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space`.
+Denetim kaydı: `embedding-hardware.consistency-changed`, `embedding-hardware.vector-fallback`, `embedding-hardware.resumed`,
+`embedding-hardware.vectors-repaired`, `embedding-profile.vector-space-switched`.
+
+**Gruptan bağımsızlık.** Bir metnin vektörü, grubu paylaştığı metinlere asla bağlı değildir: sınama metinleri doldurulmuş tek bir grup
+olarak da gömer ve bunun bir vektörü değiştirdiği cihaz (DirectML'de int8 modeller: en düşük kosinüs 0,9945) çağrı başına bir metin işler.
+
+**GPU oturumları.** <span class="ci-ui">GPU başına oturum</span>: <span class="ci-ui">Otomatik</span> (tümleşik GPU'larda 1; bellek
+yeterliyse 512 MB'a kadar modeller için 4; GPU'yu iki oturumla dolduran daha büyük modeller için 2) ya da 1 ile 4 arası. Her oturum
+ağırlıkların bir kopyasını video belleğinde tutar; paylaşılan bir GPU'da sohbet modelleri öncelikli kalır. API
+`PUT /api/v1/admin/embedding-hardware/sessions`, denetim kaydı `embedding-hardware.sessions-changed`.
+
+**Yerleşim eklentileri.** Bir `embedding-placement` eklentisiyle (eklenti API 1.2) bir profilin modeli aynı anda birden çok GPU'da
+çalışabilir (<span class="ci-ui">Yerleşim eklentileri</span>, `PUT /api/v1/admin/embedding-hardware/profiles/{id}/placement`). Geçerli
+bir lisans yoksa ya da eklenti başarısız olursa yerleşik yerleşim kullanılır (`embedding-hardware.placement-fell-back`).
 
 ### Boşta kalınca bellekten kaldırma ve sohbet modelleriyle paylaşılan GPU'lar {#idle-unload}
 
@@ -514,8 +558,7 @@ Bir dizüstü bilgisayarda ölçülmüştür (Ryzen AI 9 HX 370, RTX 5080 Laptop
 | multilingual-e5-small int8 | 46–57 parça/s | 146–160 parça/s | 12–13 parça/s |
 | multilingual-e5-small fp16 | 25–32 parça/s | 320–470 parça/s | tam toplu işlerde GPU sıfırlanır; bu nedenle izin verilmez |
 
-int8 modeller CPU için yapılmıştır; hızlı bir harici GPU bunları yine de yaklaşık 3× daha hızlı, tümleşik GPU ise yaklaşık 4× daha yavaş çalıştırır. fp16,
-*Otomatik* seçeneğinin harici GPU'ya atadığı modeldir.
+int8 modeller CPU için yapılmıştır: GPU'da vektörleri bir gruptaki diğer metinlere bağlı olurdu, bu yüzden orada çağrı başına bir metin işlerler (RTX 5080'de multilingual-e5-small ile 14 parça/sn). *Otomatik* seçim diğer her modeli ayrık bir GPU'ya koyar (fp16, fp32 ve 4 bit). ContextIndex üzerinden RTX 5080 Laptop GPU'da ölçüldü (çıkarım, iki eşzamanlı çağıran): multilingual-e5-small fp16 2 / 4 oturumla 229 / 451 parça/sn, EmbeddingGemma fp32 1 / 2 / 4 oturumla 37 / 74 / 73 parça/sn (4 bit model CPU'da: 6–8 parça/sn).
 
 ## Beklenen dizinleme hızı {#expected-indexing-speed}
 

@@ -262,7 +262,8 @@
     <TabPanel Key="@HardwareTab" Title="@L["EmbeddingTabHardware"]" Icon="@Icons.Chip">
         <EmbeddingHardwarePanel Overview="hardware" Speeds="speeds" Error="@hardwareError" Refreshing="hardwareRefreshing" Busy="hardwareBusy" LoadResults="hardwareLoads"
                                 OnDefaultChange="DefaultDeviceChangedAsync" OnProfileChange="ProfileDeviceChangedAsync" OnLoad="LoadNowAsync" OnUnload="UnloadAsync"
-                                OnIdleUnloadChange="IdleUnloadChangedAsync"
+                                OnIdleUnloadChange="IdleUnloadChangedAsync" OnConsistencyChange="ConsistencyChangedAsync" OnSessionsChange="SessionsChangedAsync"
+                                OnPlacementChange="PlacementChangedAsync" OnSwitchSpace="SwitchVectorSpaceAsync"
                                 OnRefresh="() => LoadHardwareAsync(refresh: true)" DirectMlDownload="directMlDownload" DirectMlBusy="directMlBusy"
                                 OnDirectMlDownload="DownloadDirectMlAsync" OnDirectMlInstall="InstallDirectMlAsync" OnDirectMlRemove="RemoveDirectMlAsync"
                                 OnDirectMlCloseLicense="() => directMlDownload = null" />
@@ -813,6 +814,44 @@
         await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingHardwareService>().SetIdleUnloadAsync(scope, minutes, ct)));
         hardwareBusy.Remove(EmbeddingHardwarePanel.IdleKey);
         if (result is { Changed: true }) Toast.Success(result.Minutes == 0 ? L["EmbHwIdleSavedNever"] : L["EmbHwIdleSaved", result.Minutes]);
+        await LoadHardwareAsync(refresh: false);
+    }
+
+    /// <summary>Sets the vector-space fallback policy and threshold (audited by the service, embedding-hardware.consistency-changed).</summary>
+    private Task ConsistencyChangedAsync((string? Policy, double? Threshold) change) =>
+        ChangeSettingAsync(EmbeddingHardwarePanel.ConsistencyKey, L["EmbHwConsistencySaved"],
+            (sp, scope, ct) => sp.Get<EmbeddingHardwareService>().SetConsistencyAsync(scope, new SetEmbeddingConsistencyRequest(change.Policy, change.Threshold), ct));
+
+    /// <summary>Sets the sessions per GPU (audited by the service, embedding-hardware.sessions-changed).</summary>
+    private Task SessionsChangedAsync(int? sessions) =>
+        ChangeSettingAsync(EmbeddingHardwarePanel.SessionsKey, L["EmbHwSessionsSaved"], (sp, scope, ct) => sp.Get<EmbeddingHardwareService>().SetSessionsAsync(scope, sessions, ct));
+
+    /// <summary>Sets a profile's placement strategy (audited by the service, embedding-hardware.placement-strategy-changed).</summary>
+    private Task PlacementChangedAsync((string ProfileId, string? Strategy, IReadOnlyDictionary<string, string> Settings) change) =>
+        ChangeSettingAsync(EmbeddingHardwarePanel.PlacementKey(change.ProfileId), L["EmbHwPlacementSaved"], (sp, scope, ct) =>
+            sp.Get<EmbeddingHardwareService>().SetPlacementAsync(scope, change.ProfileId, new SetEmbeddingPlacementRequest(change.Strategy, change.Settings), ct));
+
+    /// <summary>Moves a profile's vector space to another device after a confirmation (audited by the service, embedding-profile.vector-space-switched).</summary>
+    private async Task SwitchVectorSpaceAsync((string ProfileId, string Device, string Name) change)
+    {
+        var profile = hardware?.Profiles.FirstOrDefault(p => p.ProfileId == change.ProfileId);
+        if (!await Confirm.AskAsync(L["EmbHwMoveSpace", change.Name], L["EmbHwMoveSpaceConfirm", profile?.DisplayName ?? change.ProfileId, change.Name],
+                L["EmbHwMoveSpace", change.Name], L["Cancel"], destructive: false)) return;
+        hardwareBusy.Add(change.ProfileId);
+        EmbeddingVectorSpaceSwitchResult? result = null;
+        await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingHardwareService>().SwitchVectorSpaceAsync(scope, change.ProfileId, change.Device, ct)));
+        hardwareBusy.Remove(change.ProfileId);
+        if (result is { Changed: true }) Toast.Success(L["EmbHwMoveSpaceDone", change.Name]);
+        await LoadHardwareAsync(refresh: false);
+    }
+
+    private async Task ChangeSettingAsync(string key, string saved, Func<IServiceProvider, AccessScope, CancellationToken, Task<EmbeddingSettingResult>> change)
+    {
+        hardwareBusy.Add(key);
+        EmbeddingSettingResult? result = null;
+        await TryAsync(async () => result = await QueryAdminAsync(change));
+        hardwareBusy.Remove(key);
+        if (result is { Changed: true }) Toast.Success(saved);
         await LoadHardwareAsync(refresh: false);
     }
 

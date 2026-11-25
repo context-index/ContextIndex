@@ -13,13 +13,15 @@ public static class EmbeddingSessionPolicy
     /// <summary>Sessions before session counts were configurable, and the automatic count of a discrete GPU with too little memory for more.</summary>
     public const int DefaultSessions = 2;
     public const int MaxSessions = 4;
+    /// <summary>Models up to this size get four sessions automatically (where memory allows); larger ones two.</summary>
+    public const long SmallModelBytes = 512L << 20;
 
     public static bool IsValid(int? sessions) => sessions is null or >= 1 and <= MaxSessions;
 
     /// <summary>
     /// The sessions on <paramref name="gpu"/>: the administrators' count, else automatic - 1 on an integrated GPU (its batches are small anyway
-    /// and it shares the system memory), else 4 when four copies of the weights take at most a quarter of the GPU's memory and their host
-    /// memory (measured: about twice the weights per session) at most a quarter of this machine's memory, else 3 or 2 by the same rule, at least 1. The memory left next to the chat models is checked when the model loads.
+    /// and it shares the system memory), else 4 for models up to 512 MB when four copies of the weights take at most a quarter of the GPU's memory and their host
+    /// memory (measured: about twice the weights per session) at most a quarter of this machine's memory, else 2 (1 when two copies take more than half of the GPU's memory). The memory left next to the chat models is checked when the model loads.
     /// </summary>
     public static int Sessions(EmbeddingGpu gpu, long modelBytes, int? configured = null, long? physicalMemoryBytes = null)
     {
@@ -27,10 +29,12 @@ public static class EmbeddingSessionPolicy
         if (!gpu.DiscreteLike) return 1;
         if (modelBytes <= 0) return DefaultSessions;
         var ram = physicalMemoryBytes ?? PhysicalMemory();
-        for (var sessions = MaxSessions; sessions > DefaultSessions; sessions--)
+        // Large models (EmbeddingGemma fp32: 37 / 74 / 73 chunks/s with 1 / 2 / 4 sessions) saturate the GPU with two sessions; small ones
+        // (multilingual-e5-small fp16: 229 / 451 chunks/s with 2 / 4) gain up to four.
+        if (modelBytes <= SmallModelBytes)
         {
-            var bytes = sessions * modelBytes;
-            if ((gpu.UsableMemoryBytes <= 0 || bytes <= gpu.UsableMemoryBytes / 4) && (ram <= 0 || 2 * bytes <= ram / 4)) return sessions;
+            var bytes = MaxSessions * modelBytes;
+            if ((gpu.UsableMemoryBytes <= 0 || bytes <= gpu.UsableMemoryBytes / 4) && (ram <= 0 || 2 * bytes <= ram / 4)) return MaxSessions;
         }
         return gpu.UsableMemoryBytes > 0 && DefaultSessions * modelBytes > gpu.UsableMemoryBytes / 2 ? 1 : DefaultSessions;
     }

@@ -382,8 +382,7 @@ O que o separador contém, de cima para baixo:
   diferir da ordem do motor do chat (Vulkan); são mostradas ambas.</span> O ContextIndex faz a correspondência entre as duas listas pelo id do adaptador e
   guarda a escolha pelo id estável da GPU, nunca pela sua posição. <span class="ci-ui">Detetar novamente</span> volta a procurar GPU.
 - <span class="ci-ui">Predefinição para todos os modelos</span>: <span class="ci-ui">Automático</span>, <span class="ci-ui">CPU</span> ou uma GPU.
-  <span class="ci-ui">Automático usa uma GPU dedicada para os modelos feitos para ela (o modelo fp16) e o CPU para os outros. Com uma GPU como
-  predefinição, os modelos que não a podem usar são executados no CPU.</span> Automático nunca escolhe uma GPU integrada: nas medições, é várias vezes mais lenta
+  <span class="ci-ui">O modo automático usa o melhor dispositivo: uma GPU dedicada para cada modelo que funciona bem nela (modelos fp32, fp16 e de 4 bits) e o CPU para os modelos int8 e quando não é possível usar nenhuma GPU. Um perfil cujos vetores foram criados noutro dispositivo mantém esse dispositivo. Com uma GPU como predefinição, os modelos que não a podem usar são executados no CPU.</span> Automático nunca escolhe uma GPU integrada: nas medições, é várias vezes mais lenta
   do que a CPU. Pode ser escolhida explicitamente.
 - <span class="ci-ui">Perfis de embedding</span>: cada perfil local segue a predefinição ou tem uma escolha própria. As colunas
   <span class="ci-ui">Previsto</span> (onde o modelo será executado, com o motivo quando não for numa GPU) e <span class="ci-ui">Em execução</span>
@@ -421,6 +420,55 @@ não está presente, tem memória insuficiente, o carregamento falha ou a própr
 esse modelo até a escolha de hardware mudar. O modelo fp16 produz os mesmos vetores na GPU e na CPU, pelo que a passagem para a CPU nunca mistura
 espaços vetoriais. Todas as alterações são auditadas (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
 `embedding-hardware.fell-back`).
+
+### Coerência dos vetores, variantes para GPU e sessões de GPU {#vector-consistency}
+
+**O modo Automático usa a GPU para cada modelo que funciona bem nela.** Com uma GPU dedicada utilizável, o modo *Automático* coloca nela os
+modelos fp32, fp16 e de 4 bits (EmbeddingGemma, Qwen3-Embedding, BGE-M3 e as variantes para GPU). Os modelos int8
+(multilingual-e5-small, Snowflake Arctic Embed) ficam no CPU: <span class="ci-ui">Este modelo int8 é mais rápido no CPU: numa GPU os seus
+vetores dependeriam dos outros textos de um lote, e um texto por chamada é mais lento. A sua variante para GPU (se o catálogo tiver uma) é
+executada na GPU.</span>
+
+**Variantes para GPU.** *multilingual-e5-small (fp16)* e *EmbeddingGemma 300M (fp32, GPU)* são as variantes para GPU do modelo
+predefinido e do EmbeddingGemma. A variante fp32 exige, tal como o modelo de 4 bits, a aceitação da licença Gemma e transfere cerca de
+1,2 GB. Uma variante é outro espaço vetorial: mudar um perfil para ela volta a gerar os seus projetos.
+
+**Coerência dos vetores.** <span class="ci-ui">Cada modelo local é verificado com textos de teste fixos em cada dispositivo onde é
+carregado.</span> O ContextIndex gera aí 16 textos de teste uma vez por modelo, dispositivo e versão do ONNX Runtime (um carregamento numa
+GPU mede também o CPU) e compara-os com o dispositivo que criou os vetores do perfil. Os dispositivos cujo cosseno mínimo atinge o limiar
+(0,999 por predefinição) substituem-se sem interrupção; medido CPU contra RTX 5080: fp32 1,000000, fp16 0,999999, 4 bits 0,99952, int8
+0,99809. Para os outros dispositivos, o modo *Automático* mantém o dispositivo que criou os vetores, e uma alternativa forçada (a GPU
+falhou, é necessária a um modelo de chat, está em falta) segue <span class="ci-ui">Quando o dispositivo que criou os vetores não está
+disponível</span>:
+
+- <span class="ci-ui">Pausar os embeddings e notificar; retomar quando o dispositivo voltar</span> (predefinição): os fragmentos ficam
+  pendentes, a pesquisa continua a funcionar, os administradores recebem a notificação *Embeddings em pausa* e, quando o dispositivo volta,
+  é colocada em fila uma indexação.
+- <span class="ci-ui">Continuar no dispositivo disponível e voltar a gerar esses vetores mais tarde</span>: os vetores criados aí são
+  memorizados e voltam a ser gerados no dispositivo original quando este voltar.
+- <span class="ci-ui">Mudar o espaço vetorial e voltar a gerar tudo</span>: o perfil passa para um espaço vetorial do dispositivo
+  disponível; os vetores anteriores são mantidos durante 30 dias, e voltar atrás reutiliza-os.
+
+Vetores de dispositivos diferentes nunca são misturados. Cada linha de perfil mostra onde os seus vetores foram criados, a coerência medida
+de cada dispositivo e o estado (em pausa, a marcar, a mudar); <span class="ci-ui">Voltar a gerar em …</span> no seu menu "⋯" move um
+espaço vetorial de forma deliberada. A página da indexação mostra <span class="ci-ui">Embeddings em pausa para manter os vetores
+coerentes</span>. API: `PUT /api/v1/admin/embedding-hardware/consistency` (`fallbackPolicy`: `pause`, `continue-mark`, `switch-space`;
+`threshold`: 0,9–0,999999) e `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space`. Auditado:
+`embedding-hardware.consistency-changed`, `embedding-hardware.vector-fallback`, `embedding-hardware.resumed`,
+`embedding-hardware.vectors-repaired`, `embedding-profile.vector-space-switched`.
+
+**Independência do lote.** O vetor de um texto nunca depende dos textos com que partilha um lote: o teste gera também os textos num lote
+preenchido, e um dispositivo onde isso altera um vetor (modelos int8 com DirectML: cosseno mínimo 0,9945) processa um texto por chamada.
+
+**Sessões de GPU.** <span class="ci-ui">Sessões por GPU</span>: <span class="ci-ui">Automático</span> (1 nas GPU integradas; 4 para
+modelos até 512 MB se a memória o permitir; 2 para modelos maiores, que saturam a GPU com duas) ou de 1 a 4. Cada sessão guarda uma cópia
+dos pesos na memória de vídeo; os modelos de chat mantêm a prioridade numa GPU partilhada. API
+`PUT /api/v1/admin/embedding-hardware/sessions`, auditado `embedding-hardware.sessions-changed`.
+
+**Plugins de posicionamento.** Com um plugin `embedding-placement` (API de plugins 1.2) o modelo de um perfil pode ser executado em várias
+GPU em simultâneo (<span class="ci-ui">Plugins de posicionamento</span>,
+`PUT /api/v1/admin/embedding-hardware/profiles/{id}/placement`). Sem uma licença válida, ou quando o plugin falha, é usado o
+posicionamento integrado (`embedding-hardware.placement-fell-back`).
 
 ### Descarregar quando inativo, e GPU partilhadas com os modelos de chat {#idle-unload}
 
@@ -514,8 +562,7 @@ em execução, pelo que se deve contar com ±20 % entre execuções):
 | multilingual-e5-small int8 | 46–57 fragmentos/s | 146–160 fragmentos/s | 12–13 fragmentos/s |
 | multilingual-e5-small fp16 | 25–32 fragmentos/s | 320–470 fragmentos/s | a GPU é reposta com lotes completos; por isso, não é permitida |
 
-Os modelos int8 são feitos para a CPU; uma GPU dedicada rápida executa-os ainda assim cerca de 3× mais depressa, uma GPU integrada cerca de 4× mais devagar. O modelo fp16
-é o que *Automático* coloca numa GPU dedicada.
+Os modelos int8 são feitos para o CPU: numa GPU os seus vetores dependeriam dos outros textos de um lote, por isso aí processam um texto por chamada (14 fragmentos/s com multilingual-e5-small na RTX 5080). O modo *Automático* coloca qualquer outro modelo numa GPU dedicada (fp16, fp32 e 4 bits). Medido na RTX 5080 Laptop GPU através do ContextIndex (inferência, dois chamadores em simultâneo): multilingual-e5-small fp16 229 / 451 fragmentos/s com 2 / 4 sessões, EmbeddingGemma fp32 37 / 74 / 73 fragmentos/s com 1 / 2 / 4 sessões (o modelo de 4 bits no CPU: 6–8 fragmentos/s).
 
 ## Velocidade de indexação prevista {#expected-indexing-speed}
 
