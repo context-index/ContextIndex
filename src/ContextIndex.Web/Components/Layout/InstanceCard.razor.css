@@ -1,0 +1,19 @@
+.ci-instance-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--ci-border); background: var(--ci-surface); }
+.ci-instance-line { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ci-text-2); }
+.ci-instance-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ci-text-dim); flex: none; }
+.ci-instance-dot-on { background: var(--ci-accent); }
+.ci-instance-meta { display: flex; flex-direction: column; font-family: var(--ci-font-mono); font-size: 11px; color: var(--ci-text-muted); line-height: 1.6; }
+/* "ContextIndex <version> · License": the version opens the release notes (About → What's new), "License" the license page. Each part
+   draws a "·" before itself; the list is shifted by the separator's width and clips it, so the separator of a part that starts a
+   line (always the first, the license when the version is long) is cut off and only the one between two parts on a line shows.
+   The padding keeps the focus rings inside the clip; product and version stay left to right (also in Arabic). */
+.ci-instance-product {
+    --ci-instance-sep: 2ch;
+    display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--ci-instance-sep); min-width: 0;
+    overflow: hidden; padding: 4px; margin: -4px;
+}
+.ci-instance-part { display: flex; align-items: baseline; min-width: 0; margin-inline-start: calc(-1 * var(--ci-instance-sep)); }
+.ci-instance-part::before { content: "·"; content: "·" / ""; flex: none; width: var(--ci-instance-sep); text-align: center; color: var(--ci-text-dim); }
+.ci-instance-release { min-width: 0; overflow-wrap: anywhere; }
+.ci-instance-link { color: inherit; text-decoration: underline; text-decoration-color: var(--ci-border-strong); text-underline-offset: 2px; overflow-wrap: anywhere; }
+.ci-instance-link:hover { color: var(--ci-text-strong); text-decoration-color: currentColor; }

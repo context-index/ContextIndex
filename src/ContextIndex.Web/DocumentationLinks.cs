@@ -35,6 +35,7 @@ public static class DocumentationLinks
         new("chat", "user-guide/ai-chat"),
         new("support", "user-guide/support"),
         new("release-notes", "user-guide/release-notes"),
+        new("license", "user-guide/interface"),
         new("indexing", "user-guide/indexing-jobs"),
         new("operations", "user-guide/operations-dashboard"),
         new("monitoring/system", "user-guide/system-monitor"),

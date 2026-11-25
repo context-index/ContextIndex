@@ -92,6 +92,7 @@ public sealed partial class ContentSecurityPolicyTests(SeededServerFixture fixtu
         { "/operations", "Operations dashboard" },
         { "/developers", "Connect your coding agents" },
         { "/release-notes", "Release notes" },
+        { "/license", "License" },
     };
 
     [Theory]

@@ -84,6 +84,23 @@ public sealed class TopBarUiTests : IAsyncDisposable
         Assert.Contains("Hidden=\"@(Options.Support.Enabled ? null : SupportHidden)\"", layout, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Only that switch hides the heart: no window width does (TopBarLayoutTests measures 320, 360 and 430 px). Small phones make room with
+    /// a flag-only language picker and, below 360 px, without the help icon (the user menu keeps Documentation).
+    /// </summary>
+    [Fact]
+    public void No_window_width_hides_the_heart()
+    {
+        var css = Source("Components", "UI", "TopBar.razor.css");
+        // The innermost rules (also inside @media) whose declarations hide something.
+        var hidden = System.Text.RegularExpressions.Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}")
+            .Where(m => System.Text.RegularExpressions.Regex.IsMatch(m.Groups[2].Value, @"display:\s*none"))
+            .Select(m => m.Groups[1].Value.Trim()).ToList();
+        Assert.DoesNotContain(hidden, selector => selector.Contains("ci-topbar-support", StringComparison.Ordinal));
+        Assert.Contains(hidden, selector => selector.Contains(".ci-topbar-help", StringComparison.Ordinal));
+        Assert.Contains("<HelpLink BaseUrl=\"@DocumentationBaseUrl\" Class=\"ci-topbar-help\" />", Source("Components", "UI", "TopBar.razor"), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("en", "Do you like ContextIndex? Support the project")]
     [InlineData("de", "Gefällt dir ContextIndex? Unterstütze das Projekt")]
