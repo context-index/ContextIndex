@@ -24,8 +24,12 @@ language) or the screenshot generator (`tools/showcase`) or a video (`tools/medi
 8. **Update registries and indexes:** `media scan` after changing capture code or adding a screenshot; `media index` after editing
    the video registry. Commit the registries, indexes and `website/src/data/screenshots.json` with your change; images go to the
    `docs-screenshots` branch, video inputs to `media-assets`, renders to the `media-renders` release (the owner pushes).
-9. **Report** the affected, regenerated, preserved (no visual change), unchanged/skipped and failed assets, with the numbers from the
-   tool's output.
+9. **Keep the feature catalog current:** a new or changed page, section, element, setting or action gets its entry in
+   `tools/media/catalog/features.jsonl` (`media catalog import-features`), then `media catalog link --auto` and `media catalog check`.
+   Tutorials flagged `needs-regeneration` are re-recorded (or their flag is cleared with `media catalog confirm <asset>` after checking
+   that the change does not show); never clear a flag without that check. `media catalog validate` must pass.
+10. **Report** the affected, regenerated, preserved (no visual change), unchanged/skipped and failed assets, and the catalog flags raised
+   and cleared, with the numbers from the tool's output.
 
 `media <command>` is `dotnet run --project tools/media/ContextIndex.Media -- <command>` (also `pwsh tools/media/media.ps1` and
 `bash tools/media/media.sh`). New screenshots need a capture call in `tools/showcase/Docs` (see `tools/showcase/README.md`), then

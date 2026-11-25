@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ContextIndex.Media.Analysis;
+using ContextIndex.Media.Catalog;
 using ContextIndex.Media.Changes;
 using ContextIndex.Media.Infrastructure;
 using ContextIndex.Media.Screenshots;
@@ -64,6 +65,7 @@ public sealed class MediaCli
             "baseline" => Baseline(),
             "video" => Video(),
             "config" => Config(),
+            "catalog" => Catalog(),
             _ => Help(),
         };
     }
@@ -83,6 +85,8 @@ public sealed class MediaCli
               validate [--published]       registry consistency (with --published: against the screenshot branch)
               index                        rebuild SCREENSHOT_INDEX.md and VIDEO_INDEX.md
               config                       the effective configuration (tools/media/media.config.json over the defaults)
+              catalog build [--db f] | export [--db f] | validate | import-features <jsonl> | link --auto | check | confirm <asset> [--feature f]
+                      | coverage [--type tutorial] | query "<SELECT ...>"   the feature catalog (tools/media/catalog)
               ingest --captures <dir>      take the runtime evidence of a capture run into the registry
               baseline --commit rev [--branch b] [--generator current]  record the published images' checksums with the fingerprints of rev
               video list|status|affected|render <id> [--lang l]|preview <id>|inputs <id> [--write]|adopt <id> --lang l --file f
@@ -462,6 +466,8 @@ public sealed class MediaCli
         var indexPath = Path.Combine(root, config.Screenshots.Index);
         var findings = RegistryValidator.Validate(registry, model, builder, File.Exists(indexPath) ? File.ReadAllText(indexPath).Replace("\r\n", "\n", StringComparison.Ordinal) : null, branch, videoRefs);
         findings.AddRange(VideoValidator.Validate(videos, registry, files, root, config));
+        // The feature catalog (lossless text and database round trip, references, links, flags).
+        findings.AddRange(ContextIndex.Media.Catalog.CatalogValidator.Validate(ContextIndex.Media.Catalog.CatalogSet.Load(root, config), files));
         foreach (var finding in findings.Where(f => f.Severity == "error")) output(finding.ToString());
         var warnings = findings.Where(f => f.Severity == "warning").ToList();
         foreach (var finding in warnings.Take(Has("--all") ? int.MaxValue : 25)) output(finding.ToString());
@@ -578,6 +584,112 @@ public sealed class MediaCli
         if (config.Rules.Count == 0) effective["rules"] = JsonSerializer.SerializeToNode(FileClassifier.DefaultRules, MediaConfig.Json);
         output(JsonFormat.Write(effective));
         return 0;
+    }
+
+    // ------------------------------------------------------------------ catalog
+
+    private string DatabasePath => Path.GetFullPath(Value("--db") ?? Path.Combine(root, config.Catalog.Database));
+
+    private int Catalog()
+    {
+        var sub = args.SkipWhile(a => a != "catalog").Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal)) ?? "validate";
+        var argument = args.SkipWhile(a => a != sub).Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
+        var set = CatalogSet.Load(root, config);
+        var files = new WorkingTreeFiles(root);
+        switch (sub)
+        {
+            case "build":
+            {
+                using var connection = CatalogStore.Open(DatabasePath);
+                CatalogStore.Build(connection, set);
+                output($"built {Rel(DatabasePath)}: {set.Features.Count} features, {set.Assets().Count()} assets, {set.AllLinks().Count()} links, {set.Flags.Count} flags");
+                return 0;
+            }
+            case "export":
+            {
+                if (!File.Exists(DatabasePath)) throw new InvalidOperationException($"{Rel(DatabasePath)} does not exist: run catalog build");
+                using var connection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={DatabasePath};Pooling=False");
+                connection.Open();
+                var exported = CatalogStore.Export(connection);
+                if (DryRun)
+                {
+                    output("export (dry run): " + string.Join(", ", exported.Texts().Keys));
+                    return 0;
+                }
+                exported.Save(root, config);
+                exported.Screenshots.Save(RegistryPath);
+                exported.Videos.Save(VideoRegistryPath);
+                output($"exported {Rel(DatabasePath)} to {config.Catalog.Directory} and the registries");
+                return 0;
+            }
+            case "validate":
+            {
+                var committed = Path.Combine(root, config.Catalog.Directory, CatalogSet.FeaturesFile);
+                var findings = CatalogValidator.Validate(set, files, File.Exists(committed) ? File.ReadAllText(committed).Replace("\r\n", "\n", StringComparison.Ordinal) : null);
+                foreach (var f in findings.Take(Has("--all") ? int.MaxValue : 60)) output(f.ToString());
+                output($"catalog validate: {findings.Count(f => f.Severity == "error")} error(s), {findings.Count(f => f.Severity == "warning")} warning(s); {set.Features.Count} features, {set.Tutorials.Count} tutorials");
+                return findings.Any(f => f.Severity == "error") ? 1 : 0;
+            }
+            case "import-features":
+            {
+                var path = Path.GetFullPath(argument ?? throw new ArgumentException("catalog import-features <features.jsonl>"));
+                var imported = CatalogText.ReadLines(File.ReadAllText(path), Path.GetFileName(path)).Select(CatalogText.ToFeature).ToList();
+                var next = CatalogSet.Load(root, config);
+                next.Features = imported;
+                var findings = CatalogValidator.Validate(next, files);
+                foreach (var f in findings.Take(Has("--all") ? int.MaxValue : 60)) output(f.ToString());
+                var errors = findings.Count(f => f.Severity == "error");
+                output($"import: {imported.Count} features ({string.Join(", ", imported.GroupBy(f => f.Kind).Select(g => $"{g.Count()} {g.Key}"))}), {errors} error(s)");
+                if (errors > 0 || DryRun) return errors > 0 ? 1 : 0;
+                next.Save(root, config);
+                output($"written {config.Catalog.Directory}{CatalogSet.FeaturesFile} (canonical form)");
+                return 0;
+            }
+            case "link":
+            {
+                var before = set.Links.Count(l => l.Origin == "auto");
+                CatalogPropagation.LinkAutomatically(set);
+                output($"automatic links: {before} before, {set.Links.Count(l => l.Origin == "auto")} now; manual: {set.Links.Count(l => l.Origin == "manual")}");
+                if (!DryRun) set.Save(root, config);
+                return 0;
+            }
+            case "check":
+            {
+                var languages = LanguageCatalog.Discover(files, config);
+                var report = CatalogPropagation.Check(set, files, new ResxIndex(files, config, languages), languages.Select(l => l.Code).ToList(), new SettingsIndex(files),
+                    Git.CurrentCommit(root)?[..12], DateTime.UtcNow);
+                output($"features: {report.Changed.Count} changed, {report.New.Count} new (fingerprint recorded), {report.Unchanged} unchanged");
+                foreach (var c in report.Changed) output($"  changed {c.Feature}: {string.Join(", ", c.Parts)}");
+                output($"flags raised: {report.Raised.Count}; open flags: {set.Flags.Count}");
+                foreach (var f in report.Raised.Take(Has("--all") ? int.MaxValue : 40)) output($"  {f.Asset}: {f.Chain}");
+                if (!DryRun) set.Save(root, config);
+                return 0;
+            }
+            case "confirm":
+            {
+                var asset = argument ?? throw new ArgumentException("catalog confirm <asset> [--feature id]");
+                var removed = CatalogPropagation.Confirm(set, asset, Value("--feature"));
+                output($"{asset}: {removed} flag(s) cleared");
+                if (!DryRun) set.Save(root, config);
+                return 0;
+            }
+            case "coverage":
+            case "query":
+            {
+                using var connection = CatalogStore.Open(null);
+                CatalogStore.Build(connection, set);
+                var sql = sub == "query" ? argument ?? throw new ArgumentException("catalog query \"SELECT ...\"")
+                    : Value("--type") is { } type ? $"SELECT id, kind, title FROM feature_coverage WHERE {type}s = 0 ORDER BY id"
+                    : "SELECT id, kind, screenshots, videos, tutorials FROM feature_coverage ORDER BY id";
+                var (columns, rows) = CatalogStore.Select(connection, sql);
+                output(string.Join("\t", columns));
+                foreach (var row in rows) output(string.Join("\t", row.Select(v => Convert.ToString(v, CultureInfo.InvariantCulture))));
+                output($"({rows.Count} rows)");
+                return 0;
+            }
+            default:
+                return Help();
+        }
     }
 
     // ------------------------------------------------------------------ videos
