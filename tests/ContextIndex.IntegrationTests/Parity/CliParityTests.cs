@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using ContextIndex.Cli.Framework;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
@@ -301,9 +302,54 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
         Assert.Equal(2, (await RemoteAsync("embedding", "hardware", "sessions", "9")).ExitCode);
 
         Assert.Equal(2, (await RemoteAsync("embedding", "hardware", "placement", "default", "no.such.strategy", "--setting", "a=b")).ExitCode);
-        var unconfirmed = await RemoteAsync("embedding", "hardware", "vector-space", "default", "cpu");
+        var unconfirmed = await RemoteAsync("embedding", "hardware", "vector-space", "switch", "default", "cpu");
         Assert.NotEqual(0, unconfirmed.ExitCode);
         Assert.Contains("--yes", unconfirmed.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Remote_vector_checks_decisions_and_spot_checks()
+    {
+        var hours = await RemoteAsync("embedding", "hardware", "vector-checks", "--spot-check-hours", "24");
+        Assert.True(hours.ExitCode == 0, hours.Error);
+        Assert.Equal("api", (await AuditedAsync("embedding-hardware.vector-checks-changed")).Channel);
+        var days = await RemoteAsync("embedding", "hardware", "vector-checks", "--device-gone-days", "3");
+        Assert.True(days.ExitCode == 0, days.Error);
+        var overview = JsonDocument.Parse((await RemoteAsync("embedding", "hardware", "show", "--json")).Output).RootElement;
+        Assert.Equal(24, overview.GetProperty("spotCheckHoursOwn").GetInt32());   // kept when only the days change
+        Assert.Equal(3, overview.GetProperty("deviceGoneDaysOwn").GetInt32());
+        Assert.Equal(0, (await RemoteAsync("embedding", "hardware", "vector-checks", "--spot-check-hours", "default", "--device-gone-days", "default")).ExitCode);
+        Assert.Equal(2, (await RemoteAsync("embedding", "hardware", "vector-checks")).ExitCode);
+        Assert.Equal(2, (await RemoteAsync("embedding", "hardware", "vector-checks", "--spot-check-hours", "99999")).ExitCode);
+
+        var human = await RemoteAsync("embedding", "hardware", "show");
+        Assert.True(human.ExitCode == 0, human.Error);
+        var missing = await RemoteAsync("embedding", "hardware", "vector-space", "decide", "default", "--yes");
+        Assert.Equal(2, missing.ExitCode);
+        Assert.Contains("--decision", missing.Error, StringComparison.Ordinal);
+        Assert.Equal(2, (await RemoteAsync("embedding", "hardware", "vector-space", "decide", "default", "--decision", "maybe", "--yes")).ExitCode);
+        Assert.NotEqual(0, (await RemoteAsync("embedding", "hardware", "vector-space", "check", "no-such-profile")).ExitCode);
+    }
+
+    [Fact]
+    public void The_overview_prints_a_vector_space_with_its_identity_last_check_and_pending_decision()
+    {
+        var space = JsonNode.Parse("""
+            {"modelKey":"e5-small@q4","referenceDevice":"gpu:abc","referenceDeviceName":"RTX 5080","referenceDriver":"32.0.15.6094",
+             "referenceRuntime":"1.23.0","referenceOs":"Windows 10.0.26300","otherMachine":true,
+             "lastCheck":{"at":"2026-11-25T10:00:00+00:00","device":"cpu","minCosine":0.9981,"consistent":false,"trigger":"spot-check","change":"driver"},
+             "nextSpotCheck":"2026-12-02T10:00:00+00:00","policy":"pause","state":"paused","marked":0,
+             "decision":{"kind":"device-gone","since":"2026-11-20T08:00:00+00:00","device":"gpu:abc","deviceName":"RTX 5080"}}
+            """)!.AsObject();
+        var text = string.Join('\n', ContextIndex.Cli.Commands.EmbeddingCommands.VectorSpaceLines("default", space));
+        Assert.Contains("default: e5-small@q4, made on RTX 5080 (driver 32.0.15.6094, ONNX Runtime 1.23.0, OS Windows 10.0.26300), on another machine", text, StringComparison.Ordinal);
+        Assert.Contains("last check: 2026-11-25T10:00:00+00:00 on cpu (spot-check, driver changed), min cosine 0.998100: vectors differ", text, StringComparison.Ordinal);
+        Assert.Contains("next spot check: 2026-12-02T10:00:00+00:00", text, StringComparison.Ordinal);
+        Assert.Contains("policy: pause, state paused", text, StringComparison.Ordinal);
+        Assert.Contains("decision pending: device-gone since 2026-11-20T08:00:00+00:00 (RTX 5080); answer with: contextindex embedding hardware vector-space decide default", text,
+            StringComparison.Ordinal);
+        var empty = ContextIndex.Cli.Commands.EmbeddingCommands.VectorSpaceLines("p", JsonNode.Parse("""{"modelKey":"k","policy":"pause"}""")!.AsObject()).ToList();
+        Assert.Equal(["  p: k, no vectors yet", "    last check: none yet", "    policy: pause"], empty);
     }
 
     [Fact]

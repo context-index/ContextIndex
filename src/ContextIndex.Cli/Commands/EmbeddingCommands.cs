@@ -80,9 +80,10 @@ public static class EmbeddingCommands
         yield return Api.Send("embedding profiles reembed", "<id>", "Queue re-embedding for the profile's projects that lack its vectors.",
             "POST /api/v1/admin/embedding-profiles/{id}/reembed", ["embedding-profile.reembed-queued"], c => $"api/v1/admin/embedding-profiles/{E(c.Argument(0, "profile id"))}/reembed");
 
-        yield return Api.Get("embedding hardware show", "", "Where the local embedding models run: GPUs, the default, each profile's device, plan and current device.",
-            "GET /api/v1/admin/embedding-hardware", c => RemoteApi.Query("api/v1/admin/embedding-hardware", ("refresh", c.Has("refresh") ? true : null)), null,
-            [CliOption.Flag("refresh", "Detect the GPUs again.")]);
+        yield return new("embedding hardware show", "", "Where the local embedding models run: GPUs, the default, each profile's device, plan and current device.",
+            CliModes.Remote, [CliOption.Flag("refresh", "Detect the GPUs again.")], "GET /api/v1/admin/embedding-hardware", [], ShowHardwareAsync,
+            Details: "Ends with each profile's vector space: the device and the driver, ONNX Runtime and operating system its vectors were made with, " +
+                     "the last check, the next spot check and a pending decision.");
         yield return Api.Send("embedding hardware default", "<device>", "Set the default device of local embedding models: auto, cpu or gpu:<id>.",
             "PUT /api/v1/admin/embedding-hardware/default", ["embedding-hardware.default-changed"], _ => "api/v1/admin/embedding-hardware/default",
             c => new JsonObject { ["device"] = c.Argument(0, "device") });
@@ -122,13 +123,36 @@ public static class EmbeddingCommands
                 ["settings"] = StrategySettings(c.Values("setting")),
             },
             [CliOption.Text("setting", "key=value", "A setting of the strategy (repeatable; embedding hardware show lists the strategies and their settings).", repeatable: true)]);
-        yield return Api.Send("embedding hardware vector-space", "<profile> <device>",
+        yield return Api.Send("embedding hardware vector-space switch", "<profile> <device>",
             "Move a profile's vectors to a vector space of another device (cpu or gpu:<id>); every project of the profile is embedded again.",
             "POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space", ["embedding-profile.vector-space-switched"],
             c => $"api/v1/admin/embedding-hardware/profiles/{E(c.Argument(0, "profile id"))}/vector-space",
             c => new JsonObject { ["device"] = c.Argument(1, "device") },
             confirm: c => $"Switch the vector space of {c.Argument(0, "profile id")} to {c.Argument(1, "device")}? Every chunk of its projects is embedded again " +
                           "(the previous vector space is kept for 30 days).");
+        yield return Api.Send("embedding hardware vector-space decide", "<profile>",
+            "Answer a profile's pending vector-space decision (its device is gone or the machine changed): re-embed-here, continue-mark or keep-waiting.",
+            "POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space/decision", ["embedding-profile.vector-space-decided"],
+            c => $"api/v1/admin/embedding-hardware/profiles/{E(c.Argument(0, "profile id"))}/vector-space/decision",
+            c => new JsonObject
+            {
+                ["decision"] = c.Value("decision") is { } decision ? decision : throw new CliException("--decision re-embed-here|continue-mark|keep-waiting is required."),
+            },
+            [CliOption.Text("decision", "re-embed-here|continue-mark|keep-waiting", "The answer (required); embedding hardware show lists the pending decisions.")],
+            confirm: c => c.Value("decision") == "re-embed-here"
+                ? $"Re-embed every chunk of {c.Argument(0, "profile id")}'s projects on the device here? The old vectors are kept for 30 days."
+                : $"Answer the vector-space decision of {c.Argument(0, "profile id")} with {c.Value("decision")}?");
+        yield return Api.Send("embedding hardware vector-space check", "<profile>",
+            "Spot-check a profile's vector space now: the loaded model embeds the probe texts again and they are compared with the space's vectors.",
+            "POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space/check", ["embedding-hardware.spot-checked"],
+            c => $"api/v1/admin/embedding-hardware/profiles/{E(c.Argument(0, "profile id"))}/vector-space/check");
+        yield return new("embedding hardware vector-checks", "",
+            "Set the hours between spot checks of a loaded model and the days a missing device may be gone before a decision is asked.",
+            CliModes.Remote,
+            [CliOption.Text("spot-check-hours", "0-8760|default", "Hours between spot checks (0: off; default: 168, weekly)."),
+             CliOption.Text("device-gone-days", "1-365|default", "Days a missing device may be gone before a decision is asked (default: 7).")],
+            "PUT /api/v1/admin/embedding-hardware/vector-checks", ["embedding-hardware.vector-checks-changed"], SetVectorChecksAsync,
+            Details: "An option that is not given keeps its current value.");
         yield return Api.Send("embedding hardware load", "<profile>", "Load a profile's model now (a test embedding) and show where it runs.",
             "POST /api/v1/admin/embedding-profiles/{id}/test", ["embedding-profile.tested"], c => $"api/v1/admin/embedding-profiles/{E(c.Argument(0, "profile id"))}/test");
         yield return Api.Send("embedding hardware unload", "<profile>", "Unload a profile's model and free its memory (loaded again at the next use).",
@@ -277,6 +301,78 @@ public static class EmbeddingCommands
         c.PrintNode(await c.Remote.PostAsync("api/v1/admin/embedding-hardware/directml/install", new JsonObject { ["licenseAccepted"] = true, ["licenseSha256"] = sha }));
         return 0;
     }
+
+    private static async Task<int> ShowHardwareAsync(CliContext c)
+    {
+        var overview = await c.Remote.GetAsync(RemoteApi.Query("api/v1/admin/embedding-hardware", ("refresh", c.Has("refresh") ? true : null)));
+        c.PrintNode(overview);
+        if (c.Json || overview is not JsonObject root) return 0;
+        var spaces = (root["profiles"] as JsonArray ?? []).OfType<JsonObject>().Where(p => p["vectorSpace"] is JsonObject).ToList();
+        if (spaces.Count == 0) return 0;
+        c.Line();
+        c.Line("Vector spaces:");
+        foreach (var profile in spaces)
+            foreach (var line in VectorSpaceLines(profile["profileId"]?.GetValue<string>() ?? "?", (JsonObject)profile["vectorSpace"]!)) c.Line(line);
+        c.Line($"Checks: a spot check every {Text(root["spotCheckHours"])} h (0: off); a decision after {Text(root["deviceGoneDays"])} days without the device " +
+               "(embedding hardware vector-checks).");
+        return 0;
+    }
+
+    /// <summary>The vector space of one profile in a few lines: identity, last check, next spot check, policy and a pending decision.</summary>
+    public static IEnumerable<string> VectorSpaceLines(string profileId, JsonObject space)
+    {
+        var device = Text(space["referenceDeviceName"]) is { Length: > 0 } name ? name : Text(space["referenceDevice"]);
+        var made = new[] { ("driver", space["referenceDriver"]), ("ONNX Runtime", space["referenceRuntime"]), ("OS", space["referenceOs"]) }
+            .Where(p => Text(p.Item2).Length > 0).Select(p => $"{p.Item1} {Text(p.Item2)}").ToList();
+        yield return $"  {profileId}: {Text(space["modelKey"])}, " + (device.Length == 0 ? "no vectors yet"
+            : $"made on {device}" + (made.Count > 0 ? $" ({string.Join(", ", made)})" : "") + (space["otherMachine"]?.GetValue<bool>() == true ? ", on another machine" : ""));
+        if (space["lastCheck"] is JsonObject check)
+        {
+            var checkDevice = Text(check["deviceName"]) is { Length: > 0 } checkName ? checkName : Text(check["device"]);
+            var cosine = check["minCosine"] is JsonValue value ? $", min cosine {value.GetValue<double>().ToString("0.000000", System.Globalization.CultureInfo.InvariantCulture)}" : "";
+            var result = check["consistent"]?.GetValue<bool>() == true ? "same vectors" : "vectors differ";
+            var change = Text(check["change"]) is { Length: > 0 } what ? $", {what} changed" : "";
+            yield return $"    last check: {Text(check["at"])} on {checkDevice} ({Text(check["trigger"])}{change}){cosine}: {result}";
+        }
+        else yield return "    last check: none yet";
+        if (Text(space["nextSpotCheck"]) is { Length: > 0 } next) yield return $"    next spot check: {next}";
+        var state = Text(space["state"]) is { Length: > 0 } guard ? $", state {guard}" : "";
+        var marked = space["marked"]?.GetValue<int>() is > 0 and var count ? $", {count} vectors marked for re-embedding" : "";
+        yield return $"    policy: {Text(space["policy"])}{state}{marked}";
+        if (space["decision"] is JsonObject decision)
+        {
+            var gone = Text(decision["deviceName"]) is { Length: > 0 } goneName ? goneName : Text(decision["device"]);
+            yield return $"    decision pending: {Text(decision["kind"])} since {Text(decision["since"])}" + (gone.Length > 0 ? $" ({gone})" : "") +
+                         $"; answer with: contextindex embedding hardware vector-space decide {profileId} --decision re-embed-here|continue-mark|keep-waiting";
+        }
+    }
+
+    private static string Text(JsonNode? node) => node switch
+    {
+        null => "",
+        JsonValue value when value.TryGetValue<string>(out var text) => text,
+        _ => node.ToJsonString(),
+    };
+
+    private static async Task<int> SetVectorChecksAsync(CliContext c)
+    {
+        if (!c.Has("spot-check-hours") && !c.Has("device-gone-days")) throw new CliException("Give --spot-check-hours, --device-gone-days or both.");
+        var current = await c.Remote.GetAsync("api/v1/admin/embedding-hardware");
+        c.PrintNode(await c.Remote.PutAsync("api/v1/admin/embedding-hardware/vector-checks", new JsonObject
+        {
+            ["spotCheckHours"] = Number(c.Value("spot-check-hours"), current?["spotCheckHoursOwn"], "Give the hours between spot checks (0-8760) or default."),
+            ["deviceGoneDays"] = Number(c.Value("device-gone-days"), current?["deviceGoneDaysOwn"], "Give the days (1-365) or default."),
+        }));
+        return 0;
+    }
+
+    /// <summary>An option's number: null for "default", the current value when the option is not given.</summary>
+    private static JsonNode? Number(string? value, JsonNode? current, string error) => value switch
+    {
+        null => current?.DeepClone(),
+        "default" => null,
+        _ => int.TryParse(value, out var number) ? number : throw new CliException(error),
+    };
 
     private static async Task<int> SetConsistencyAsync(CliContext c)
     {
