@@ -10,20 +10,20 @@ toc_max_heading_level: 2
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/admin/sign-in-policy`](#get-admin-sign-in-policy) | The sign-in policy, how many local accounts have a second factor it accepts, which SMS secrets are stored and the last SMS test. | Yönetici |
-| [`PUT /api/v1/admin/sign-in-policy`](#put-admin-sign-in-policy) | Replace the sign-in policy (validated; audited old → new). SMS codes can be allowed only after a successful test SMS with the same provider settings. | Yönetici |
-| [`PUT /api/v1/admin/sign-in-policy/secrets/{name}`](#put-admin-sign-in-policy-secrets-name) | Store an SMS provider secret encrypted (the value is never returned or recorded; audited). | Yönetici |
-| [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](#delete-admin-sign-in-policy-secrets-name) | Remove an SMS provider secret (audited). | Yönetici |
-| [`POST /api/v1/admin/sign-in-policy/sms-test`](#post-admin-sign-in-policy-sms-test) | Send a test SMS with the saved provider settings and record the result (the condition for allowing SMS codes; audited, number masked). | Yönetici |
+| [`GET /api/v1/admin/sign-in-policy`](#get-admin-sign-in-policy) | Oturum açma politikası, kaç yerel hesabın politikanın kabul ettiği bir ikinci faktöre sahip olduğu, hangi SMS gizli değerlerinin saklandığı ve son SMS testi. | Yönetici |
+| [`PUT /api/v1/admin/sign-in-policy`](#put-admin-sign-in-policy) | Oturum açma politikasını değiştir (doğrulanır; eski → yeni olarak denetim kaydına alınır). SMS kodlarına yalnızca aynı sağlayıcı ayarlarıyla başarılı bir test SMS'inden sonra izin verilebilir. | Yönetici |
+| [`PUT /api/v1/admin/sign-in-policy/secrets/{name}`](#put-admin-sign-in-policy-secrets-name) | Bir SMS sağlayıcısı gizli değerini şifrelenmiş olarak sakla (değer hiçbir zaman döndürülmez veya kaydedilmez; denetim kaydına alınır). | Yönetici |
+| [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](#delete-admin-sign-in-policy-secrets-name) | Bir SMS sağlayıcısı gizli değerini kaldır (denetim kaydına alınır). | Yönetici |
+| [`POST /api/v1/admin/sign-in-policy/sms-test`](#post-admin-sign-in-policy-sms-test) | Kaydedilmiş sağlayıcı ayarlarıyla bir test SMS'i gönder ve sonucu kaydet (SMS kodlarına izin vermenin koşulu; numara maskelenerek denetim kaydına alınır). | Yönetici |
 
 ## `GET /api/v1/admin/sign-in-policy` {#get-admin-sign-in-policy}
 
-The sign-in policy, how many local accounts have a second factor it accepts, which SMS secrets are stored and the last SMS test.
+Oturum açma politikası, kaç yerel hesabın politikanın kabul ettiği bir ikinci faktöre sahip olduğu, hangi SMS gizli değerlerinin saklandığı ve son SMS testi.
 
 | | |
 |---|---|
-| Erişim | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
@@ -46,12 +46,12 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/sign-in-policy` {#put-admin-sign-in-policy}
 
-Replace the sign-in policy (validated; audited old → new). SMS codes can be allowed only after a successful test SMS with the same provider settings.
+Oturum açma politikasını değiştir (doğrulanır; eski → yeni olarak denetim kaydına alınır). SMS kodlarına yalnızca aynı sağlayıcı ayarlarıyla başarılı bir test SMS'inden sonra izin verilebilir.
 
 | | |
 |---|---|
-| Erişim | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -91,12 +91,12 @@ curl -X PUT \
 
 ## `PUT /api/v1/admin/sign-in-policy/secrets/{name}` {#put-admin-sign-in-policy-secrets-name}
 
-Store an SMS provider secret encrypted (the value is never returned or recorded; audited).
+Bir SMS sağlayıcısı gizli değerini şifrelenmiş olarak sakla (değer hiçbir zaman döndürülmez veya kaydedilmez; denetim kaydına alınır).
 
 | | |
 |---|---|
-| Erişim | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -137,12 +137,12 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/sign-in-policy/secrets/{name}` {#delete-admin-sign-in-policy-secrets-name}
 
-Remove an SMS provider secret (audited).
+Bir SMS sağlayıcısı gizli değerini kaldır (denetim kaydına alınır).
 
 | | |
 |---|---|
-| Erişim | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -175,12 +175,12 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/sign-in-policy/sms-test` {#post-admin-sign-in-policy-sms-test}
 
-Send a test SMS with the saved provider settings and record the result (the condition for allowing SMS codes; audited, number masked).
+Kaydedilmiş sağlayıcı ayarlarıyla bir test SMS'i gönder ve sonucu kaydet (SMS kodlarına izin vermenin koşulu; numara maskelenerek denetim kaydına alınır).
 
 | | |
 |---|---|
-| Erişim | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 

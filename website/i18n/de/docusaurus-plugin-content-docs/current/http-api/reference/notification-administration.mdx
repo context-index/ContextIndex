@@ -35,8 +35,8 @@ Kanaleinstellungen (Geheimnisse nur als hasSmtpPassword/hasTelegramToken), die M
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
@@ -63,8 +63,8 @@ Kanäle, Zustellregeln, Kanalrichtlinien und die Matrix der Ereignistypen speich
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -142,8 +142,8 @@ Eine Test-E-Mail mit den gespeicherten SMTP-Einstellungen senden (Standardempfä
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -196,8 +196,8 @@ Das Bot-Token prüfen (getMe) und eine Testnachricht an eine Chat-ID senden (Sta
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -250,8 +250,8 @@ System-Webhooks (nie die URL oder Geheimnisse).
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
@@ -278,8 +278,8 @@ Einen System-Webhook hinzufügen (die URL wird gegen die SSRF-Regeln geprüft; U
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -339,8 +339,8 @@ Ein System-Webhook (nie die URL oder Geheimnisse); die Location eines erstellten
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
@@ -373,8 +373,8 @@ Einen System-Webhook ändern (url null behält die URL; secrets: null behält, "
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -435,8 +435,8 @@ Einen System-Webhook entfernen.
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -473,8 +473,8 @@ Jetzt eine Testnachricht an einen System-Webhook senden.
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -511,8 +511,8 @@ Zustellprotokoll, neueste zuerst (Status, Versuche, bereinigter Fehler; nie Gehe
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
@@ -550,8 +550,8 @@ Eine fehlgeschlagene oder unterdrückte Zustellung erneut einreihen (auditiert).
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -588,8 +588,8 @@ Benutzer mit verbundenem Telegram-Chat.
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
@@ -616,8 +616,8 @@ Die Telegram-Chat-ID eines Benutzers setzen (oder mit null entfernen), vom Admin
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 

@@ -28,8 +28,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | | |
 |---|---|
-| Erişim | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API keys need the scope `write`; OAuth access tokens get `403` |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
@@ -58,8 +58,8 @@ storage=sqlite|postgresql|shared veritabanını seçer (varsayılan: kurulum var
 
 | | |
 |---|---|
-| Erişim | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -140,8 +140,8 @@ Tek bir proje yapılandırması (klasör yolları yalnızca çağıran projeyi y
 
 | | |
 |---|---|
-| Erişim | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API keys need the scope `write`; OAuth access tokens get `403` |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -176,8 +176,8 @@ embeddingProfileId projenin embedding profilini seçer (null: sistem varsayılan
 
 | | |
 |---|---|
-| Erişim | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API keys need the scope `write`; OAuth access tokens get `403` |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -255,8 +255,8 @@ Bir projeyi ve dizin verilerini sil (kaynak dosyalara asla dokunulmaz).
 
 | | |
 |---|---|
-| Erişim | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -295,8 +295,8 @@ Location başlığı GET /api/v1/monitoring/indexing/runs/\{runId\} adresini gö
 
 | | |
 |---|---|
-| Erişim | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API keys need the scope `write`; OAuth access tokens get `403` |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -349,8 +349,8 @@ Projenin klasörlerine ait Git dalı, commit, çalışma ağaçları ve commit e
 
 | | |
 |---|---|
-| Erişim | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API keys need the scope `write`; OAuth access tokens get `403` |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**

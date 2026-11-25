@@ -30,7 +30,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`GET /api/v1/projects`](#get-projects) | Proyectos accesibles con estadísticas. | Lectura |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Detalles del proyecto. | Lectura |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Estado de la indexación y ejecuciones recientes. | Lectura |
-| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree. | Lectura |
+| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Subproyectos de un proyecto (soluciones, paquetes, módulos) con sus dependencias, puntos de entrada y proyectos de prueba, y el árbol de carpetas. | Lectura |
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -597,9 +597,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/structure` {#get-projects-projectid-structure}
 
-Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree.
+Subproyectos de un proyecto (soluciones, paquetes, módulos) con sus dependencias, puntos de entrada y proyectos de prueba, y el árbol de carpetas.
 
-depth: folder tree depth (default 2, 0 omits it, at most 4); includePackages=true lists external packages; maxNodes (default 200, at most 1000).
+depth: profundidad del árbol de carpetas (predeterminado 2, 0 lo omite, como máximo 4); includePackages=true enumera los paquetes externos; maxNodes (predeterminado 200, como máximo 1000).
 
 | | |
 |---|---|

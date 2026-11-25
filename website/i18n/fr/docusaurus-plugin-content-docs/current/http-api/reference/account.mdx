@@ -10,16 +10,16 @@ Les points de terminaison du groupe *Account*. Comment lire cette page : [Réf�
 
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
-| [`PUT /api/v1/account/language`](#put-account-language) | Set the caller's language of the interface and of their notifications (audited). The browser keeps its own language cookie. | Session |
+| [`PUT /api/v1/account/language`](#put-account-language) | Définir la langue de l'interface et des notifications de l'appelant (audité). Le navigateur conserve son propre cookie de langue. | Session |
 
 ## `PUT /api/v1/account/language` {#put-account-language}
 
-Set the caller's language of the interface and of their notifications (audited). The browser keeps its own language cookie.
+Définir la langue de l'interface et des notifications de l'appelant (audité). Le navigateur conserve son propre cookie de langue.
 
 | | |
 |---|---|
-| Accès | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `write`; OAuth access tokens get `403` |
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 

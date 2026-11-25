@@ -14,7 +14,7 @@ toc_max_heading_level: 2
 | Τελικό σημείο | Σύνοψη | Πρόσβαση |
 |---|---|---|
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Λίστα των κλειδιών API του καλούντος (διαχειριστές: όλα τα κλειδιά με all=true). | Συνεδρία |
-| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Create an API key (read-only by default; scopes write and admin). The secret is returned once. | Συνεδρία |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Δημιουργία κλειδιού API (από προεπιλογή μόνο για ανάγνωση· εύρη write και admin). Το μυστικό επιστρέφεται μία φορά. | Συνεδρία |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Άμεση ανάκληση ενός κλειδιού API. | Συνεδρία |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
@@ -23,8 +23,8 @@ toc_max_heading_level: 2
 
 | | |
 |---|---|
-| Πρόσβαση | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `write`; OAuth access tokens get `403` |
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -53,14 +53,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/account/api-keys` {#post-account-api-keys}
 
-Create an API key (read-only by default; scopes write and admin). The secret is returned once.
+Δημιουργία κλειδιού API (από προεπιλογή μόνο για ανάγνωση· εύρη write και admin). Το μυστικό επιστρέφεται μία φορά.
 
-scopes: read is always included; write lets the key do the owner's non-administrative actions over the HTTP API (project management, indexing, chat, own notifications), admin also administration (owner must be an administrator; no projectIds). Elevated scopes never apply on MCP. ownerUserId (administrators) issues the key for another user. A request with an API key may create keys only when the key has the admin scope, and never with more scopes than it has.
+scopes: το read περιλαμβάνεται πάντα· το write επιτρέπει στο κλειδί τις μη διαχειριστικές ενέργειες του κατόχου μέσω του HTTP API (διαχείριση έργων, ευρετηρίαση, συνομιλία, δικές του ειδοποιήσεις), το admin επιπλέον τη διαχείριση συστήματος (ο κάτοχος πρέπει να είναι διαχειριστής· χωρίς projectIds). Τα αυξημένα εύρη δεν ισχύουν ποτέ στο MCP. Το ownerUserId (διαχειριστές) εκδίδει το κλειδί για άλλον χρήστη. Ένα αίτημα με κλειδί API μπορεί να δημιουργεί κλειδιά μόνο όταν το κλειδί έχει το εύρος admin, και ποτέ με περισσότερα εύρη από όσα έχει.
 
 | | |
 |---|---|
-| Πρόσβαση | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `write`; OAuth access tokens get `403` |
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -116,8 +116,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `write`; OAuth access tokens get `403` |
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 

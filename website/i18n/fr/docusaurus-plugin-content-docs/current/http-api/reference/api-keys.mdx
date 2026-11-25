@@ -14,7 +14,7 @@ Pour comprendre cette page et les exemples `curl` : [Référence de l'API](../r
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Lister les clés d'API de l'appelant (administrateurs : toutes les clés avec all=true). | Session |
-| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Create an API key (read-only by default; scopes write and admin). The secret is returned once. | Session |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Créer une clé d'API (en lecture seule par défaut ; portées write et admin). Le secret n'est renvoyé qu'une seule fois. | Session |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Révoquer immédiatement une clé d'API. | Session |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
@@ -23,8 +23,8 @@ Lister les clés d'API de l'appelant (administrateurs : toutes les clés avec a
 
 | | |
 |---|---|
-| Accès | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `write`; OAuth access tokens get `403` |
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -53,14 +53,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/account/api-keys` {#post-account-api-keys}
 
-Create an API key (read-only by default; scopes write and admin). The secret is returned once.
+Créer une clé d'API (en lecture seule par défaut ; portées write et admin). Le secret n'est renvoyé qu'une seule fois.
 
-scopes: read is always included; write lets the key do the owner's non-administrative actions over the HTTP API (project management, indexing, chat, own notifications), admin also administration (owner must be an administrator; no projectIds). Elevated scopes never apply on MCP. ownerUserId (administrators) issues the key for another user. A request with an API key may create keys only when the key has the admin scope, and never with more scopes than it has.
+scopes : read est toujours inclus ; write permet à la clé d'effectuer les actions non administratives du propriétaire via l'API HTTP (gestion des projets, indexation, chat, ses propres notifications), admin aussi l'administration (le propriétaire doit être administrateur ; pas de projectIds). Les portées étendues ne s'appliquent jamais à MCP. ownerUserId (administrateurs) émet la clé pour un autre utilisateur. Une requête effectuée avec une clé d'API ne peut créer des clés que si la clé a la portée admin, et jamais avec plus de portées qu'elle n'en a.
 
 | | |
 |---|---|
-| Accès | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `write`; OAuth access tokens get `403` |
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -116,8 +116,8 @@ Révoquer immédiatement une clé d'API.
 
 | | |
 |---|---|
-| Accès | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `write`; OAuth access tokens get `403` |
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 

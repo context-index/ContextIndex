@@ -10,16 +10,16 @@ Los endpoints del grupo *Account*. Cómo leer esta página: [Referencia de la AP
 
 | Endpoint | Resumen | Acceso |
 |---|---|---|
-| [`PUT /api/v1/account/language`](#put-account-language) | Set the caller's language of the interface and of their notifications (audited). The browser keeps its own language cookie. | Sesión |
+| [`PUT /api/v1/account/language`](#put-account-language) | Establecer el idioma de la interfaz y de las notificaciones de quien realiza la llamada (auditado). El navegador conserva su propia cookie de idioma. | Sesión |
 
 ## `PUT /api/v1/account/language` {#put-account-language}
 
-Set the caller's language of the interface and of their notifications (audited). The browser keeps its own language cookie.
+Establecer el idioma de la interfaz y de las notificaciones de quien realiza la llamada (auditado). El navegador conserva su propia cookie de idioma.
 
 | | |
 |---|---|
-| Acceso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 

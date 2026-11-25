@@ -10,28 +10,28 @@ toc_max_heading_level: 2
 
 | Τελικό σημείο | Σύνοψη | Πρόσβαση |
 |---|---|---|
-| [`POST /api/v1/admin/users`](#post-admin-users) | Create a local user with a role (audited). | Διαχειριστής |
-| [`POST /api/v1/admin/permissions`](#post-admin-permissions) | Grant (or change) a project permission to a user, a role or an identity-provider group (audited old → new level). | Διαχειριστής |
-| [`GET /api/v1/admin/users/{user}`](#get-admin-users-user) | One user (by id or user name) with roles, lockout, recovery codes and the counts of their sign-in methods. | Διαχειριστής |
-| [`PUT /api/v1/admin/users/{user}`](#put-admin-users-user) | Change a user's display name, e-mail, role or enabled state (omitted values stay; audited old → new). | Διαχειριστής |
-| [`DELETE /api/v1/admin/users/{user}`](#delete-admin-users-user) | Delete a user, their API keys and permission grants (not your own account; audited). | Διαχειριστής |
-| [`POST /api/v1/admin/users/{user}/password`](#post-admin-users-user-password) | Set a new password for a local user (unlocks the account, ends its sessions; new recovery codes at the next sign-in; audited). | Διαχειριστής |
-| [`POST /api/v1/admin/users/{user}/unlock`](#post-admin-users-user-unlock) | Clear a sign-in lockout (audited). | Διαχειριστής |
-| [`POST /api/v1/admin/users/{user}/recovery-codes`](#post-admin-users-user-recovery-codes) | Invalidate a local user's recovery codes; the user sees a new set at the next sign-in (audited). | Διαχειριστής |
-| [`POST /api/v1/admin/users/{user}/sign-in-methods/reset`](#post-admin-users-user-sign-in-methods-reset) | Remove every second factor and passkey of a local user and end their sessions (audited with the methods before and after). | Διαχειριστής |
-| [`GET /api/v1/admin/users/{user}/sign-in-methods`](#get-admin-users-user-sign-in-methods) | The sign-in methods of a user as an administrator sees them (kind, name, masked target; never a key). | Διαχειριστής |
-| [`DELETE /api/v1/admin/permissions/{id}`](#delete-admin-permissions-id) | Revoke a project permission (audited). | Διαχειριστής |
+| [`POST /api/v1/admin/users`](#post-admin-users) | Δημιουργία τοπικού χρήστη με ρόλο (με καταγραφή ελέγχου). | Διαχειριστής |
+| [`POST /api/v1/admin/permissions`](#post-admin-permissions) | Παραχώρηση (ή αλλαγή) ενός δικαιώματος έργου σε χρήστη, ρόλο ή ομάδα του παρόχου ταυτότητας (με καταγραφή ελέγχου παλιό → νέο επίπεδο). | Διαχειριστής |
+| [`GET /api/v1/admin/users/{user}`](#get-admin-users-user) | Ένας χρήστης (βάσει id ή ονόματος χρήστη) με ρόλους, κλείδωμα, κωδικούς ανάκτησης και το πλήθος των μεθόδων σύνδεσής του. | Διαχειριστής |
+| [`PUT /api/v1/admin/users/{user}`](#put-admin-users-user) | Αλλαγή του εμφανιζόμενου ονόματος, του e-mail, του ρόλου ή της ενεργοποίησης ενός χρήστη (οι τιμές που παραλείπονται δεν αλλάζουν· με καταγραφή ελέγχου παλιό → νέο). | Διαχειριστής |
+| [`DELETE /api/v1/admin/users/{user}`](#delete-admin-users-user) | Διαγραφή ενός χρήστη, των κλειδιών API και των παραχωρήσεων δικαιωμάτων του (όχι του δικού σας λογαριασμού· με καταγραφή ελέγχου). | Διαχειριστής |
+| [`POST /api/v1/admin/users/{user}/password`](#post-admin-users-user-password) | Ορισμός νέου κωδικού πρόσβασης για έναν τοπικό χρήστη (ξεκλειδώνει τον λογαριασμό, τερματίζει τις συνεδρίες του· νέοι κωδικοί ανάκτησης στην επόμενη σύνδεση· με καταγραφή ελέγχου). | Διαχειριστής |
+| [`POST /api/v1/admin/users/{user}/unlock`](#post-admin-users-user-unlock) | Άρση ενός κλειδώματος σύνδεσης (με καταγραφή ελέγχου). | Διαχειριστής |
+| [`POST /api/v1/admin/users/{user}/recovery-codes`](#post-admin-users-user-recovery-codes) | Ακύρωση των κωδικών ανάκτησης ενός τοπικού χρήστη· ο χρήστης βλέπει νέο σύνολο στην επόμενη σύνδεση (με καταγραφή ελέγχου). | Διαχειριστής |
+| [`POST /api/v1/admin/users/{user}/sign-in-methods/reset`](#post-admin-users-user-sign-in-methods-reset) | Αφαίρεση κάθε δεύτερου παράγοντα και passkey ενός τοπικού χρήστη και τερματισμός των συνεδριών του (με καταγραφή ελέγχου των μεθόδων πριν και μετά). | Διαχειριστής |
+| [`GET /api/v1/admin/users/{user}/sign-in-methods`](#get-admin-users-user-sign-in-methods) | Οι μέθοδοι σύνδεσης ενός χρήστη όπως τις βλέπει ένας διαχειριστής (είδος, όνομα, συγκαλυμμένος προορισμός· ποτέ κλειδί). | Διαχειριστής |
+| [`DELETE /api/v1/admin/permissions/{id}`](#delete-admin-permissions-id) | Ανάκληση ενός δικαιώματος έργου (με καταγραφή ελέγχου). | Διαχειριστής |
 
 ## `POST /api/v1/admin/users` {#post-admin-users}
 
-Create a local user with a role (audited).
+Δημιουργία τοπικού χρήστη με ρόλο (με καταγραφή ελέγχου).
 
-The password must meet the password policy (at least 12 characters). The user saves recovery codes at the first sign-in and sets up a second factor when the sign-in policy requires one.
+Ο κωδικός πρόσβασης πρέπει να πληροί την πολιτική κωδικών πρόσβασης (τουλάχιστον 12 χαρακτήρες). Ο χρήστης αποθηκεύει κωδικούς ανάκτησης στην πρώτη σύνδεση και ρυθμίζει δεύτερο παράγοντα όταν το απαιτεί η πολιτική σύνδεσης.
 
 | | |
 |---|---|
-| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -71,14 +71,14 @@ curl -X POST \
 
 ## `POST /api/v1/admin/permissions` {#post-admin-permissions}
 
-Grant (or change) a project permission to a user, a role or an identity-provider group (audited old → new level).
+Παραχώρηση (ή αλλαγή) ενός δικαιώματος έργου σε χρήστη, ρόλο ή ομάδα του παρόχου ταυτότητας (με καταγραφή ελέγχου παλιό → νέο επίπεδο).
 
-projectId * grants every project. The user's role caps the grant: a Manage grant to a Reader reads only (effectiveLevel).
+Το projectId * παραχωρεί κάθε έργο. Ο ρόλος του χρήστη θέτει ανώτατο όριο στην παραχώρηση: μια παραχώρηση Manage σε έναν Reader επιτρέπει μόνο ανάγνωση (effectiveLevel).
 
 | | |
 |---|---|
-| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -118,12 +118,12 @@ curl -X POST \
 
 ## `GET /api/v1/admin/users/{user}` {#get-admin-users-user}
 
-One user (by id or user name) with roles, lockout, recovery codes and the counts of their sign-in methods.
+Ένας χρήστης (βάσει id ή ονόματος χρήστη) με ρόλους, κλείδωμα, κωδικούς ανάκτησης και το πλήθος των μεθόδων σύνδεσής του.
 
 | | |
 |---|---|
-| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -152,14 +152,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/users/{user}` {#put-admin-users-user}
 
-Change a user's display name, e-mail, role or enabled state (omitted values stay; audited old → new).
+Αλλαγή του εμφανιζόμενου ονόματος, του e-mail, του ρόλου ή της ενεργοποίησης ενός χρήστη (οι τιμές που παραλείπονται δεν αλλάζουν· με καταγραφή ελέγχου παλιό → νέο).
 
-Administrators cannot remove their own administrator role or disable themselves, and the last administrator stays one.
+Οι διαχειριστές δεν μπορούν να αφαιρέσουν τον δικό τους ρόλο διαχειριστή ή να απενεργοποιήσουν τον εαυτό τους, και ο τελευταίος διαχειριστής παραμένει διαχειριστής.
 
 | | |
 |---|---|
-| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -200,12 +200,12 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/users/{user}` {#delete-admin-users-user}
 
-Delete a user, their API keys and permission grants (not your own account; audited).
+Διαγραφή ενός χρήστη, των κλειδιών API και των παραχωρήσεων δικαιωμάτων του (όχι του δικού σας λογαριασμού· με καταγραφή ελέγχου).
 
 | | |
 |---|---|
-| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -238,12 +238,12 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/users/{user}/password` {#post-admin-users-user-password}
 
-Set a new password for a local user (unlocks the account, ends its sessions; new recovery codes at the next sign-in; audited).
+Ορισμός νέου κωδικού πρόσβασης για έναν τοπικό χρήστη (ξεκλειδώνει τον λογαριασμό, τερματίζει τις συνεδρίες του· νέοι κωδικοί ανάκτησης στην επόμενη σύνδεση· με καταγραφή ελέγχου).
 
 | | |
 |---|---|
-| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -284,12 +284,12 @@ curl -X POST \
 
 ## `POST /api/v1/admin/users/{user}/unlock` {#post-admin-users-user-unlock}
 
-Clear a sign-in lockout (audited).
+Άρση ενός κλειδώματος σύνδεσης (με καταγραφή ελέγχου).
 
 | | |
 |---|---|
-| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -322,12 +322,12 @@ curl -X POST \
 
 ## `POST /api/v1/admin/users/{user}/recovery-codes` {#post-admin-users-user-recovery-codes}
 
-Invalidate a local user's recovery codes; the user sees a new set at the next sign-in (audited).
+Ακύρωση των κωδικών ανάκτησης ενός τοπικού χρήστη· ο χρήστης βλέπει νέο σύνολο στην επόμενη σύνδεση (με καταγραφή ελέγχου).
 
 | | |
 |---|---|
-| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -360,12 +360,12 @@ curl -X POST \
 
 ## `POST /api/v1/admin/users/{user}/sign-in-methods/reset` {#post-admin-users-user-sign-in-methods-reset}
 
-Remove every second factor and passkey of a local user and end their sessions (audited with the methods before and after).
+Αφαίρεση κάθε δεύτερου παράγοντα και passkey ενός τοπικού χρήστη και τερματισμός των συνεδριών του (με καταγραφή ελέγχου των μεθόδων πριν και μετά).
 
 | | |
 |---|---|
-| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -398,12 +398,12 @@ curl -X POST \
 
 ## `GET /api/v1/admin/users/{user}/sign-in-methods` {#get-admin-users-user-sign-in-methods}
 
-The sign-in methods of a user as an administrator sees them (kind, name, masked target; never a key).
+Οι μέθοδοι σύνδεσης ενός χρήστη όπως τις βλέπει ένας διαχειριστής (είδος, όνομα, συγκαλυμμένος προορισμός· ποτέ κλειδί).
 
 | | |
 |---|---|
-| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -432,12 +432,12 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `DELETE /api/v1/admin/permissions/{id}` {#delete-admin-permissions-id}
 
-Revoke a project permission (audited).
+Ανάκληση ενός δικαιώματος έργου (με καταγραφή ελέγχου).
 
 | | |
 |---|---|
-| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 

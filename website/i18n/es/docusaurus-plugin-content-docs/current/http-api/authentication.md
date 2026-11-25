@@ -9,7 +9,7 @@ Lo que puede hacer quien realiza la llamada depende del tipo de credencial **y**
 | Credencial | Cómo se envía | Qué permite hacer |
 |---|---|---|
 | [Sesión del navegador](#browser-session) | La cookie `ContextIndex.Auth` obtenida al iniciar sesión en `/account/login` | Todo lo que permitan el rol y los permisos de proyecto del usuario. Las solicitudes que modifican el estado también necesitan el [encabezado CSRF](#the-csrf-header). |
-| [Clave de API](#api-keys) | `X-Api-Key: cix_…` o `Authorization: Bearer cix_…` | **Solo lectura**: los endpoints de conocimiento y del explorador de grafos, el documento OpenAPI y `/mcp`, para los proyectos del propietario (o un subconjunto de ellos). Nunca permite la gestión ni la administración, aunque la clave pertenezca a un administrador. |
+| [Clave de API](#api-keys) | `X-Api-Key: cix_…` o `Authorization: Bearer cix_…` | Depende de los [ámbitos](#key-scopes) de la clave: `read` (todas las claves) lee los endpoints de conocimiento y del explorador de grafos, el documento OpenAPI y `/mcp`; `write` añade los endpoints de gestión, indexación, chat y notificaciones del propietario; `admin` añade la administración (solo claves de administradores). Siempre, como máximo, lo que puede hacer el propietario, para los proyectos del propietario (o un subconjunto de ellos). |
 | [Token de acceso OAuth](#oauth-access-tokens) | `Authorization: Bearer <access token>` | **Solo lectura**: los mismos endpoints que una clave de API, para los proyectos del usuario. El servidor de autorización integrado lo emite para clientes MCP. |
 
 ## Cómo se elige la credencial {#how-the-credential-is-chosen}
@@ -36,8 +36,9 @@ Al iniciar sesión en la interfaz web (con una cuenta local en `/account/login` 
 | Duración | 8 horas, con renovación deslizante (cada uso la prolonga); es una cookie de sesión y no se conserva tras cerrar el navegador |
 | Revalidación | Aproximadamente cada minuto (`ContextIndex:Security:SessionRevalidationInterval`, valor predeterminado `00:01:00`): una cuenta deshabilitada o bloqueada, un cambio de contraseña o el restablecimiento del sello de seguridad ponen fin a la sesión. Cuando un usuario cambia su propia contraseña, se cierran de este modo todas las sesiones de la cuenta, incluida la actual, y se invalidan sus tokens OAuth; las claves de API siguen funcionando. |
 
-Solo las sesiones del navegador permiten acceder a los endpoints **interactivos** (gestión, chat, supervisión, notificaciones y administración). Las claves de API y
-los tokens OAuth nunca lo permiten, sea cual sea el rol de su usuario.
+Las sesiones del navegador permiten acceder a todos los endpoints que su usuario puede usar. Las claves de API permiten acceder a los endpoints de gestión, chat, supervisión y notificaciones solo
+con el ámbito `write`, y a los endpoints de administración solo con el ámbito `admin`; los tokens OAuth nunca lo permiten. Las credenciales propias de la cuenta
+(contraseña, códigos de recuperación, métodos de inicio de sesión) solo se cambian en una sesión del navegador.
 
 En las llamadas sin autenticar a `/api`, `/mcp` y `/openapi`, el servidor nunca redirige a la página de inicio de sesión. Cada respuesta `401` incluye un
 desafío `WWW-Authenticate: Bearer` (RFC 9110), con independencia de qué parte del servidor la haya generado. Sin credenciales:
@@ -100,10 +101,25 @@ curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
 
 Ambos encabezados son equivalentes. En `Authorization`, escriba `Bearer` exactamente así (B mayúscula y un espacio) antes de la clave.
 
+### Qué puede hacer una clave: ámbitos {#key-scopes}
+
+| Ámbito | Añade | Quién puede tenerlo |
+|---|---|---|
+| `read` | Los endpoints de conocimiento y del explorador de grafos, `/openapi/v1.json` y `/mcp`. Todas las claves lo tienen; una clave creada sin ámbitos (todas las claves creadas antes de que existieran los ámbitos) es de solo lectura. | Todos |
+| `write` | Las acciones no administrativas del propietario a través de `/api/v1`: gestión e indexación de los proyectos que el propietario puede gestionar, ejecuciones, chat, supervisión de los proyectos con acceso de lectura, la configuración de notificaciones y el idioma del propietario. | Todos (nunca supera los derechos del propietario) |
+| `admin` | La administración (`/api/v1/admin/…`, crear y eliminar proyectos, crear claves para otros usuarios). Implica `write`. | Claves de administradores, sin lista de proyectos |
+
+- Los ámbitos se aplican **solo en la API HTTP**: en `/mcp`, todas las claves leen, sean cuales sean sus ámbitos.
+- Una clave nunca hace más de lo que su propietario puede hacer **en ese momento**: la clave `admin` de un administrador al que se le retira el rol pierde la administración de inmediato, y las
+  claves de un propietario deshabilitado dejan de funcionar.
+- Las credenciales del propietario nunca son accesibles con una clave: cambiar la contraseña, los códigos de recuperación y los métodos de inicio de sesión requiere una sesión
+  del navegador.
+- Una solicitud con una clave de API no necesita el encabezado CSRF (los navegadores nunca envían claves por sí solos).
+
 ### Qué puede leer una clave {#what-a-key-can-read}
 
-- Una clave es **siempre de solo lectura**: permite acceder a los endpoints de conocimiento y del explorador de grafos, a `/openapi/v1.json` y a `/mcp`. Todos los demás
-  endpoints responden con `403`, aunque la clave pertenezca a un administrador.
+- Sin el ámbito `write` ni el ámbito `admin`, una clave es **de solo lectura**: permite acceder a los endpoints de conocimiento y del explorador de grafos,
+  a `/openapi/v1.json` y a `/mcp`. Todos los demás endpoints responden con `403`, aunque la clave pertenezca a un administrador.
 - Sin una lista de proyectos, la clave puede leer lo que su propietario pueda leer **en ese momento**. Con una lista de proyectos, puede leer la **intersección** entre la lista
   y el acceso actual del propietario: al quitar un permiso al propietario, también se le quita a la clave. Los cambios de permisos surten efecto
   en unos 20 segundos.
@@ -111,14 +127,16 @@ Ambos encabezados son equivalentes. En `Authorization`, escriba `Bearer` exactam
 
 ### Crear una clave mediante la API {#creating-a-key}
 
-`POST /api/v1/account/api-keys` con una sesión del navegador y el encabezado CSRF:
+`POST /api/v1/account/api-keys` con una sesión del navegador y el encabezado CSRF (o con una clave que tenga el ámbito `admin`):
 
 ```json
-{ "name": "CI pipeline", "projectIds": ["shop-docs"], "expiresInDays": 90 }
+{ "name": "CI pipeline", "projectIds": ["shop-docs"], "expiresInDays": 90, "scopes": ["write"] }
 ```
 
-`projectIds` y `expiresInDays` son opcionales (sin lista: el acceso del propietario; sin caducidad: válida hasta que se revoque). La respuesta contiene el
-secreto:
+`projectIds`, `expiresInDays` y `scopes` son opcionales (sin lista: el acceso del propietario; sin caducidad: válida hasta que se revoque; sin ámbitos:
+solo lectura). Los administradores pueden añadir `"ownerUserId"` para emitir una clave para otro usuario. Una clave con el ámbito `admin` también puede crear claves,
+nunca con más ámbitos de los que tiene ella misma. En el servidor, `contextindex api-keys create --user <name> --scope write --expires-in-days 90`
+emite una clave sin navegador ([modo remoto de la CLI](../cli/remote-mode.md)). La respuesta contiene el secreto:
 
 ```json
 { "id": "dc0029b5-1898-4ca1-9d62-4a2e93e4ef55", "name": "CI pipeline", "prefix": "cix_EXAMPLEo",
@@ -131,7 +149,11 @@ secreto:
 | <span class="ci-msg">Expiry must be between 1 and 3650 days.</span> | 400 (campo `expiresInDays`) | `expiresInDays` es inferior a 1 o superior a 3650 | Utilice un valor de 1 a 3650 u omítalo para que no caduque. |
 | <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Un identificador de proyecto de la lista no existe | Utilice los identificadores de proyecto que se muestran en <span class="ci-ui">Proyectos</span>. |
 | <span class="ci-msg">You can only scope keys to projects you can read.</span> | 403 | La lista contiene un proyecto que no puede leer | Quítelo o solicite acceso de lectura a un administrador. |
-| <span class="ci-msg">API keys can only be created by signed-in users.</span> | 403 | La solicitud se ha realizado con una clave de API o un token OAuth | Cree las claves con una sesión del navegador. |
+| <span class="ci-msg">API keys can only be created by signed-in users.</span> | 403 | La solicitud se ha realizado con un token OAuth o con una clave de API sin el ámbito `admin` | Cree las claves con una sesión del navegador o con una clave `admin`. |
+| <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (campo `scopes`) | Un ámbito distinto de `read`, `write` y `admin` | Utilice esos tres. |
+| <span class="ci-msg">Only keys of administrators can have the admin scope.</span> | 400 (campo `scopes`) | El propietario no es administrador | Utilice `write` o emita la clave para un administrador. |
+| <span class="ci-msg">Keys with the admin scope cannot be limited to projects.</span> | 400 (campo `projectIds`) | `admin` junto con una lista de proyectos | Omita la lista. |
+| <span class="ci-msg">An API key cannot create a key with more scopes than it has itself.</span> | 403 | Una clave `admin` ha solicitado más de lo que tiene | Solicite menos ámbitos. |
 | <span class="ci-msg">Only administrators can create keys for other users.</span> | 403 | Se intenta crear una clave para otro usuario sin el rol de administrador | Solicítelo a un administrador. |
 
 ### Listar y revocar {#listing-and-revoking}
@@ -187,22 +209,22 @@ limita todas las concesiones, sea cual sea la vía por la que lleguen al usuario
 
 ## Quién puede llamar a qué {#who-may-call-what}
 
-| Endpoints | Sesión del navegador | Clave de API | Token OAuth |
+| Endpoints | Sesión del navegador | Clave de API (ámbito) | Token OAuth |
 |---|---|---|---|
 | `GET /api/v1/health` | sí (anónimo) | sí | sí |
 | Conocimiento, explorador de grafos, `/openapi/v1.json` | proyectos con acceso de lectura | proyectos con acceso de lectura, limitados por la lista de proyectos de la clave | proyectos con acceso de lectura |
 | `/api/docs` (la página de referencia) | sí | 403 | 403 |
-| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | proyectos que puede ver (rutas de carpetas solo para los proyectos que puede gestionar) | 403 | 403 |
-| `POST` y `DELETE /api/v1/manage/projects…` (crear, eliminar) | administradores | 403 | 403 |
-| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | proyectos que puede gestionar | 403 | 403 |
-| `/api/v1/manage/projects/{projectId}/storage` (estado, comprobación) | proyectos que puede gestionar | 403 | 403 |
-| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | administradores | 403 | 403 |
-| `/api/v1/account/api-keys` | claves propias; los administradores, todas las claves | 403 | 403 |
-| `/api/v1/reports…` | proyectos con acceso de lectura | 403 | 403 |
-| `/api/v1/chat…` | solo conversaciones propias (los demás usuarios, incluidos los administradores, reciben `404`) | 403 | 403 |
-| `/api/v1/monitoring…` | proyectos con acceso de lectura; para confirmar las alertas de proyecto se requiere permiso de gestión, y para las alertas del sistema, el rol de administrador | 403 | 403 |
-| `/api/v1/account/notifications…` | solo las de su propio usuario | 403 | 403 |
-| `/api/v1/admin/…` | administradores | 403 | 403 |
+| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | proyectos que puede ver (rutas de carpetas solo para los proyectos que puede gestionar) | `write` | 403 |
+| `POST` y `DELETE /api/v1/manage/projects…` (crear, eliminar) | administradores | `admin` | 403 |
+| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | proyectos que puede gestionar | `write` | 403 |
+| `/api/v1/manage/projects/{projectId}/storage` (estado, comprobación) | proyectos que puede gestionar | `write` | 403 |
+| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | administradores | `admin` | 403 |
+| `/api/v1/account/api-keys` | claves propias; los administradores, todas las claves | `write` (enumerar, revocar); `admin` (crear) | 403 |
+| `/api/v1/reports…` | proyectos con acceso de lectura | `write` | 403 |
+| `/api/v1/chat…` | solo conversaciones propias (los demás usuarios, incluidos los administradores, reciben `404`) | `write` | 403 |
+| `/api/v1/monitoring…` | proyectos con acceso de lectura; para confirmar las alertas de proyecto se requiere permiso de gestión, y para las alertas del sistema, el rol de administrador | `write` | 403 |
+| `/api/v1/account/notifications…`, `/api/v1/account/language` | solo las de su propio usuario | `write` | 403 |
+| `/api/v1/admin/…` | administradores | `admin` | 403 |
 
 ## 401 o 403 {#401-or-403}
 

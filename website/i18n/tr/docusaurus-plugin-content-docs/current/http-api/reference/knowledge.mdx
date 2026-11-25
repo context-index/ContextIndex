@@ -30,7 +30,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/projects`](#get-projects) | Erişilebilir projeler ve istatistikleri. | Okuma |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Proje ayrıntıları. | Okuma |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Dizinleme durumu ve son çalışmalar. | Okuma |
-| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree. | Okuma |
+| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Bir projenin alt projeleri (çözümler, paketler, modüller); bağımlılıkları, giriş noktaları ve test projeleriyle birlikte, ayrıca klasör ağacı. | Okuma |
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -597,9 +597,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/structure` {#get-projects-projectid-structure}
 
-Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree.
+Bir projenin alt projeleri (çözümler, paketler, modüller); bağımlılıkları, giriş noktaları ve test projeleriyle birlikte, ayrıca klasör ağacı.
 
-depth: folder tree depth (default 2, 0 omits it, at most 4); includePackages=true lists external packages; maxNodes (default 200, at most 1000).
+depth: klasör ağacı derinliği (varsayılan 2, 0 ağacı çıkarır, en fazla 4); includePackages=true harici paketleri listeler; maxNodes (varsayılan 200, en fazla 1000).
 
 | | |
 |---|---|

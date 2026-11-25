@@ -3,31 +3,44 @@ title: "CLI başvurusu"
 description: "contextindex komutu: nereden edinildiği, veri dizinini ve veritabanını nasıl bulduğu, seçenekleri, çıktısı ve çıkış kodları."
 ---
 
-`contextindex`, ContextIndex'in komut satırı aracıdır. Kodlama ajanları için yerel MCP sunucusunu çalıştırır, projeleri dizinler ve
-arar, ilk yöneticiyi oluşturur, hesapları kurtarır, embedding modellerini ve eklentileri yönetir, veritabanı geçişlerini uygular ve
-doğrulanmış yedekler oluşturur.
+`contextindex`, ContextIndex'in komut satırı aracıdır. Bir yöneticinin veya kullanıcının web arayüzünde yapabildiği her şey bu araçla
+da yapılabilir: projeler ve klasörleri, dizinleme çalışmaları, arama ve bilgi görünümleri, kullanıcılar, izinler ve API anahtarları,
+donanımlarıyla birlikte embedding ve sohbet modelleri, izleme, günlükler, denetim günlüğü, ayarlar, bildirimler, güncellemeler ve
+eklentiler. Ayrıca kodlama ajanları için yerel MCP sunucusunu çalıştırır, ilk yöneticiyi oluşturur, hesapları kurtarır, veritabanı
+geçişlerini uygular ve doğrulanmış yedekler oluşturur.
 
-CLI, **işlem içinde, doğrudan veri dizini ve veritabanı üzerinde** çalışır. Çalışan bir web uygulamasıyla HTTP üzerinden iletişim
-kurmaz ve API anahtarı ya da oturum açma gerektirmez: veri dizinine erişerek aracı çalıştırabilen herkes yerel yönetici olarak işlem
-yapar. Aynı veri dizininde aynı anda çalışan bir web uygulaması değişiklikleri (projeler, modeller, eklentiler) görür ve ikisi aynı
-projeyi hiçbir zaman aynı anda dizinlemez (bkz. [Web uygulamasıyla birlikte çalıştırma](#running-next-to-the-web-app)).
+İki modda çalışır:
+
+- **Yerel mod** (varsayılan): işlem içinde, **doğrudan veri dizini ve veritabanı üzerinde**. Sunucu, API anahtarı veya oturum açma
+  gerektirmez: veri dizinine erişerek aracı çalıştırabilen herkes yerel yönetici olarak işlem yapar. Aynı veri dizininde aynı anda
+  çalışan bir web uygulaması değişiklikleri görür (bkz. [Web uygulamasıyla birlikte çalıştırma](#running-next-to-the-web-app)).
+- **Uzak mod**: `--server <url>` (veya `CONTEXTINDEX_SERVER`) ile komut, çalışan bir sunucunun HTTP API'sini bir API anahtarıyla
+  çağırır ([Uzak mod](./remote-mode.md)). Çalışan bir sunucunun bellekte tuttuklarını değiştiren komutlar (cihazlar, yüklü modeller,
+  dizinleme çalışmaları, günlükler, oturum açma politikası, bildirim kanalları, izleme) yalnızca bu şekilde çalışır.
+
+Her komut; seçenekleri, modu, uç noktası ve denetim kayıtlarıyla birlikte, doğrudan araçtan üretilen
+[komut başvurusunda](./reference.mdx) listelenir.
 
 ## Komutlar {#commands}
 
-| Komut | İşlevi | Sayfa |
-|---|---|---|
-| `mcp` | Kodlama ajanları için stdin/stdout üzerinde çalışan, salt okunur yerel MCP sunucusu | [contextindex mcp](./mcp.md) |
-| `index [project ...] [--full]` | Projeleri bu işlem içinde dizinler | [contextindex index](./index-command.md) |
-| `search <query> [--project id] [--mode …] [--limit n]` | Dizinde arama yapar | [contextindex search](./search.md) |
-| `projects list`, `projects add`, `projects remove` | Projeleri listeler, oluşturur ve kaldırır | [contextindex projects](./projects.md) |
-| `setup-admin`, `reset-password`, `unlock` | İlk yöneticiyi oluşturur, parolayı sıfırlar, oturum açma kilidini kaldırır | [Kullanıcılar](./users.md) |
-| `models list`, `download`, `verify`, `delete` | Yerel embedding modellerini yönetir | [contextindex models](./models.md) |
-| `plugins list`, `install`, `uninstall` | Eklenti paketlerini yönetir | [contextindex plugins](./plugins.md) |
-| `migrate [status]` | Şema geçişlerini gösterir veya uygular | [contextindex migrate](./migrate.md) |
-| `backup`, `backup verify` | Doğrulanmış yedekler oluşturur ve denetler | [contextindex backup](./backup.md) |
-| `info`, `version`, `--version` | Kurulum ayrıntılarını ve sürümü gösterir | [info ve version](./info.md) |
-| `service install`, `uninstall`, `status` | Web barındırıcısını Windows hizmeti veya systemd hizmeti olarak çalıştırır | [contextindex service](./service.md) |
-| `help`, `--help`, `-h` | Kullanım metnini yazdırır | [aşağıda](#usage-text) |
+Komutların biçimi `contextindex <noun> <verb> [arguments] [options]` şeklindedir. Gruplar (tüm komutlar: [komut başvurusu](./reference.mdx)):
+
+| Grup | Kapsadıkları | Mod | Sayfa |
+|---|---|---|---|
+| `mcp` | Kodlama ajanları için stdin/stdout üzerinde çalışan, salt okunur yerel MCP sunucusu | yerel | [contextindex mcp](./mcp.md) |
+| `index`, `indexing status`, `runs …` | Projeleri dizinleme (bu işlem içinde veya sunucuda çalışmaları kuyruğa alarak); canlı ilerlemeyle çalışma durumu, günlük, tanılama, iptal, yeniden deneme | ikisi de / uzak | [contextindex index](./index-command.md) |
+| `search`, `documents …`, `entities …`, `tables show`, `graph …`, `reports …` | Arama ve bilgi görünümleri | ikisi de / uzak | [contextindex search](./search.md) |
+| `projects …` | Projeleri oluşturma, gösterme, güncelleme, etkinleştirme, devre dışı bırakma ve kaldırma; klasörler, dosya kuralları, bağlantılar, Git, yapı, embedding modeli, veritabanı | ikisi de / uzak | [contextindex projects](./projects.md) |
+| `api-keys …` | API anahtarlarını oluşturma (kullanıcı, kapsamlar, geçerlilik süresi), listeleme ve iptal etme | ikisi de | [Uzak mod](./remote-mode.md#api-keys) |
+| `users …`, `permissions …`, `sign-in …`, `oauth-clients …` | Kullanıcılar, proje izinleri, oturum açma politikası, OAuth istemcileri; `setup-admin`, `reset-password`, `unlock`, `reset-sign-in-methods` | ikisi de / uzak | [Kullanıcılar](./users.md) |
+| `account …`, `alerts …` | Kendi bildirimleriniz, diliniz ve kullanımınız; bildirim zili | uzak | [komut başvurusu](./reference.mdx#account) |
+| `models …`, `embedding …` | Embedding modelleri (katalog ve Hugging Face), profiller, donanım (cihazlar, sabitleme, boşta bellekten kaldırma, yükleme ve bellekten kaldırma), DirectML | ikisi de / uzak | [contextindex models](./models.md) |
+| `chat …` | Konuşmalar ve sohbet modelleri (indirme, yükleme, çıkarma, cihazlar, ayarlar, gizli değerler) | uzak | [komut başvurusu](./reference.mdx#chat) |
+| `monitoring …`, `logs …`, `observability …`, `audit …` | İzleme, günlük deposu, telemetri dışa aktarımı, denetim günlüğü | uzak (audit: ikisi de) | [komut başvurusu](./reference.mdx#monitoring) |
+| `settings …`, `notifications …`, `updates …`, `usage-statistics …`, `database …`, `connectors …`, `storage …`, `source-policy …`, `support` | Sistem yönetimi | ikisi de / uzak | [komut başvurusu](./reference.mdx#settings) |
+| `plugins …` | Eklenti paketleri, onaylar, lisanslar, yayıncı anahtarları | ikisi de / uzak | [contextindex plugins](./plugins.md) |
+| `setup-token`, `migrate`, `backup`, `info`, `version`, `service …` | Kurulum, şema geçişleri, yedekler, kurulum ayrıntıları, hizmet | yerel | [contextindex migrate](./migrate.md), [backup](./backup.md), [info](./info.md), [service](./service.md) |
+| `help`, `--help`, `-h` | Kullanım metnini yazdırır | – | [aşağıda](#usage-text) |
 
 ## Nereden edinilir {#where-to-get-it}
 
@@ -85,42 +98,29 @@ docker compose exec contextindex contextindex models download
 ## Kullanım {#usage}
 
 ```text
-contextindex <command> [arguments] [--data <data-directory>]
+contextindex <command> [arguments] [options]
 ```
 
 ### Bağımsız değişkenler ve seçenekler {#arguments-and-options}
 
-Ayrıştırıcı bilinçli olarak küçük tutulmuştur ve hiçbir bağımlılığı yoktur:
-
-- `--` ile başlamayan **ilk** sözcük komuttur; bundan sonraki bu tür her sözcük konumsal bir bağımsız değişkendir (örneğin
-  `index` komutunun proje kimlikleri veya bir `search` sorgusunun sözcükleri).
-- `--name value` ve `--name=value` bir seçenek belirler. Bir seçenek yalnızca `--full`, `--help`,
-  `--accept-license`, `--version`, `--status`, `--confirm-backup`, `--skip-backup`, `--management-only`, `--allow-unverified`,
-  `--json` ve `--no-start` seçeneklerinden biriyse **bayraktır** (değer almaz). Diğer tüm seçenekler, sonraki sözcük `--` ile başlamadığı sürece bu sözcüğü değer olarak alır.
-- İki kez verilen bir seçenek **son** değerini korur. `projects add` komutunun `--folder` seçeneği istisnadır: tekrarlanabilir.
-- **Bilinmeyen seçenekler hatadır.** Her komut yalnızca kendi seçeneklerini (ve ayrıca `--data` ve `--help` seçeneklerini) kabul eder. Diğer
-  tüm seçenekler ve değeri eksik olan bir seçenek (sonda bulunan `--project`, dizin belirtilmeyen `--data`), komutu herhangi bir işlem
-  yapmadan durdurur; kullanım metni gösterilir ve çıkış kodu `2` olur:
-  <span class="ci-msg">error: Unknown option '--projct' for 'search'. Its options: --project, --mode, --limit.</span>,
+- Bir komut bir ila üç sözcükten oluşur (`index`, `projects add`, `embedding hardware pin`); ilk sözcüklerle eşleşen en uzun komut
+  geçerli olur. `--` ile başlamayan sonraki her sözcük konumsal bir bağımsız değişkendir (örneğin `index` komutunun proje kimlikleri
+  veya bir `search` sorgusunun sözcükleri).
+- `--name value` ve `--name=value` bir seçenek belirler. Her komut, seçeneklerinden hangilerinin **bayrak** olduğunu (değer almadığını)
+  bilir; bu nedenle bir bayrak sonraki sözcüğü hiçbir zaman değer olarak almaz. `--flag=value` bir hatadır
+  (<span class="ci-msg">error: The option '--json' takes no value.</span>).
+- İki kez verilen bir seçenek **son** değerini korur; başvuruda *tekrarlanabilir* olarak işaretlenen seçenekler (örneğin `--folder`) bunun istisnasıdır.
+- **Bilinmeyen seçenekler hatadır.** Her komut yalnızca kendi seçeneklerini ve genel seçenekleri kabul eder. Diğer tüm seçenekler ve
+  değeri eksik olan bir seçenek, komutu herhangi bir işlem yapmadan durdurur; komutun yardımı gösterilir ve çıkış kodu `2` olur:
+  <span class="ci-msg">error: Unknown option '--projct' for 'search'. Its options: --project, --mode, --limit, ….</span>,
   <span class="ci-msg">error: Unknown option '--full': 'mcp' has no options.</span> veya
-  <span class="ci-msg">error: The option '--project' needs a value.</span> Önceki sürümler bilinmeyen seçenekleri yok saydığından
-  `contextindex index --project shop` komutu tüm projeleri dizinliyordu.
-- Bir komuttan sonra gelen `--help` (veya `-h`) seçeneği de kullanım metnini yazdırır; çıkış kodu `0` olur.
-- Seçenekler, komutun ve bağımsız değişkenlerinin öncesinde veya sonrasında herhangi bir yerde bulunabilir.
-
-| Komut | Seçenekleri |
-|---|---|
-| `mcp`, `reset-password`, `unlock`, `version` | yok |
-| `index` | `--full` |
-| `search` | `--project`, `--mode`, `--limit` |
-| `projects` | `--name`, `--schedule`, `--folder` |
-| `setup-admin` | `--display-name`, `--email` |
-| `models` | `--accept-license` |
-| `plugins` | `--allow-unverified` |
-| `migrate` | `--status`, `--confirm-backup`, `--skip-backup` |
-| `backup` | `--output`, `--management-only` |
-| `info` | `--json` |
-| `service` | `--web`, `--name`, `--account`, `--user`, `--no-start` |
+  <span class="ci-msg">error: The option '--project' needs a value.</span>
+- `contextindex <command> --help` komutun kullanımını, modunu, uç noktasını, denetim kayıtlarını ve seçeneklerini yazdırır (çıkış kodu `0`);
+  tek başına `contextindex <noun>`, varsa `<noun> list` komutunu çalıştırır (`projects`, `models`, `plugins`), yoksa o grubun komutlarını listeler.
+- Seçenekler komuttan sonra herhangi bir yerde bulunabilir; `--data`, `--server` ve `--api-key-file` komuttan önce de gelebilir.
+- Yıkıcı komutlar, web arayüzünün onay iletişim kutuları gibi, işlem yapmadan önce sorar. Terminal yoksa (betikler, yönlendirilmiş
+  girdi) `--yes` gerekir; arayüzdeki yazılı onaylar (bir proje kimliği, `DELETE`, `CHANGE ALL`, bir eklenti kimliği) istemde yazılır
+  veya `--yes` ile verilir.
 
 :::warning[Yolları ve sorguları tırnak içine alın]
 
@@ -129,66 +129,38 @@ PowerShell ve bash ortamlarında, tırnak içine alınmamış `;` karakteri komu
 
 :::
 
-### Genel seçenek {#global-option}
+### Genel seçenekler {#global-option}
 
 | Seçenek | Etkisi |
 |---|---|
-| `--data <dir>` | Bu çağrının veri dizini. `ContextIndex__DataDirectory` ve `CONTEXTINDEX_DATA` değerlerini geçersiz kılar. |
+| `--data <dir>` | Yerel mod: bu çağrının veri dizini. `ContextIndex__DataDirectory` ve `CONTEXTINDEX_DATA` değerlerini geçersiz kılar. |
+| `--server <url>` | Uzak mod: sunucunun adresi (varsayılan `CONTEXTINDEX_SERVER`). `--data` ile birlikte kullanılamaz. |
+| `--api-key-file <file>` | Uzak mod: API anahtarını içeren bir dosya (varsayılan `CONTEXTINDEX_API_KEY`). Anahtar hiçbir zaman komut satırında bir seçenek olarak verilmez. |
+| `--json` | Sonucu JSON olarak yazdırır (uzak modda API'nin JSON'u). Her okuma komutunda bulunur. |
+| `--yes` | Yıkıcı bir eylemi sormadan onaylar (betikler). |
+| `--help` | Komutun yardımını gösterir. |
 
 ### Kullanım metni {#usage-text}
 
-`contextindex help`, `contextindex --help` ve `contextindex -h` komutları aşağıdaki kullanım metnini yazdırır ve `0` çıkış koduyla sonlanır.
-Komut belirtilmeden çalıştırılan `contextindex` de bu metni yazdırır, ancak `1` çıkış koduyla sonlanır. Bilinmeyen bir komut,
-<span class="ci-msg">error: Unknown command '&lt;command&gt;'.</span> mesajını ve ardından kullanım metnini yazdırır; çıkış kodu `2` olur.
+`contextindex help`, `contextindex --help` ve `contextindex -h` komutları kullanım metnini yazdırır ve `0` çıkış koduyla sonlanır;
+komut belirtilmeden çalıştırılan `contextindex` de bu metni yazdırır, ancak `1` çıkış koduyla sonlanır. Metin her komutu modu
+(`L` yerel, `R` uzak, `LR` ikisi de) ve özetiyle listeler ve [komut başvurusuyla](./reference.mdx) aynı tanımlardan üretilir.
+Bilinmeyen bir komut, <span class="ci-msg">error: Unknown command '&lt;command&gt;'.</span> mesajını ve ardından kullanım metnini
+yazdırır; çıkış kodu `2` olur.
 
 ```text
 ContextIndex command-line tool
 
-Usage: contextindex <command> [arguments] [--data <data-directory>]
+Usage: contextindex <command> [arguments] [options]
 
-Commands:
-  mcp                                   Run the local read-only MCP server on stdio (for coding agents).
-  index [project ...] [--full]          Index projects in-process (all enabled projects by default).
-  search <query> [--project id] [--mode hybrid|keyword|semantic] [--limit n]
-  projects list
-  projects add <id> [--name N] [--schedule Manual|Interval|Watch|Inherit]
-               --folder name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local|approved][;git=mode]
-                                        Repeat --folder for more folders. After name=path the parts may come in any
-                                        order: ref= indexes a branch, tag or commit; remote= (with ref=) a mirror of a
-                                        remote repository (path empty: name=); git= sets the Git mode explicitly
-                                        (Auto|WorkingTree|Ref|RemoteMirror|None).
-  projects remove <id>                  Remove a project and its index data (source files are never touched).
-  setup-admin [user] [--display-name N] [--email E]   Create the first administrator (password via prompt
-                                        or CONTEXTINDEX_ADMIN_PASSWORD).
-  reset-password <user>                 Reset a user's password (also unlocks the account).
-  unlock <user>                         Clear a sign-in lockout.
-  models list|download|verify|delete [model] [--accept-license]
-                                        Manage local embedding models (default: multilingual-e5-small). Models with
-                                        license terms (EmbeddingGemma: Gemma Terms of Use) need --accept-license.
-  plugins list                          List plugin packages with status and publisher verification.
-  plugins install <package.cipkg> [--allow-unverified]
-                                        Install or update a plugin package (validated and signature-checked like an
-                                        upload in the UI; a running server picks it up without a restart). It runs
-                                        only after an administrator approved it (Administration > Plugins).
-  plugins uninstall <plugin-id>         Revoke, deactivate and remove an installed plugin package.
-  migrate [status] [--confirm-backup] [--skip-backup]
-                                        Show or apply pending schema migrations of the management database and the
-                                        project databases (SQLite: verified backup first; PostgreSQL: back up with
-                                        pg_dump, then confirm with --confirm-backup). See docs/UPGRADING.md.
-  backup [--output dir] [--management-only]
-                                        Verified backup of the SQLite databases, the key ring and database.json.
-  backup verify <dir>                   Check a backup against its manifest (hashes, SQLite integrity).
-  info [--json]                         Show version, build, runtime, data directory, database and model status as
-                                        JSON (the only format; --json may be given explicitly).
-  service install|uninstall|status      Run the web host as a Windows service or systemd service ('contextindex service'
-                                        shows the options). See docs/DEPLOYMENT.md, "Running as a service".
-  version | --version                   Show the version (--version prints only the version number).
+Commands (contextindex <command> --help shows the options of a command; L = local, R = remote mode):
 
-Configuration: --data or ContextIndex__DataDirectory; database: ContextIndex__Database__Provider (Sqlite|PostgreSql)
-and ContextIndex__Database__ConnectionString.
+  mcp                                          L   Run the local read-only MCP server on stdio (for coding agents).
 
-Exit codes: 0 success; 1 see the command (e.g. a project failed to index); 2 the command could not run (an "error:" line
-says why); 3 a server could not be reached or did not answer in time (database server, model download host).
+  index [project ...]                          LR  Index projects: in this process (local), or queue runs on the server (remote; --wait follows them).
+
+  search <query>                               LR  Search the index (hybrid, keyword or semantic).
+  …
 ```
 
 ## Yapılandırma {#configuration}
@@ -214,6 +186,9 @@ CLI için en önemli olanlar:
 | `ContextIndex__AllowedSourceRoots__0`, `__1`, … | `projects add` komutunun klasörleri denetlerken kullandığı izin verilen kaynak kökleri. |
 | `ContextIndex__Models__DownloadBaseUrl` | `models download` için bir yansı. |
 | `CONTEXTINDEX_ADMIN_PASSWORD` | İstem gösterilmeden kullanılan `setup-admin` ve `reset-password` parolası. |
+| `CONTEXTINDEX_USER_PASSWORD` | İstem gösterilmeden kullanılan `users create` parolası. |
+| `CONTEXTINDEX_SECRET` | İstem gösterilmeden kullanılan `sign-in secret-set`, `chat secrets set` ve `notifications set --smtp-password` değeri. |
+| `CONTEXTINDEX_SERVER`, `CONTEXTINDEX_API_KEY` | Uzak mod: sunucu ve API anahtarı ([Uzak mod](./remote-mode.md)). |
 | `Logging__LogLevel__ContextIndex` | Daha fazla günlük çıktısı; örneğin `Information` veya `Debug` (varsayılan: yalnızca uyarılar ve hatalar). |
 
 ### Veri dizini {#the-data-directory}
@@ -261,9 +236,11 @@ Ayrıntılar [contextindex migrate](./migrate.md) sayfasındadır.
 
 ## Çıktı {#output}
 
-- Sonuçlar **standart çıktıya** yazılır: her satırda bir öğe olacak şekilde düz metin; `info` için JSON.
-- **Uyarılar** (`warning: ` ile başlayan satırlar), **hatalar** (`error: `), ilerleme bilgisi (`models download`), istemler ve tüm günlükler
-  **standart hataya** yazılır. Bu nedenle standart çıktıyı yönlendirmek yalnızca sonuçları yakalar.
+- Sonuçlar **standart çıktıya** yazılır: düz metin (tablolar ve `name: value` satırları) veya `--json` ile JSON (her okuma komutunda;
+  uzak modda API'nin JSON'u). `info` her zaman JSON yazdırır.
+- **Uyarılar** (`warning: ` ile başlayan satırlar), **hatalar** (`error: `), notlar (`note: `), ilerleme bilgisi, istemler ve tüm günlükler
+  **standart hataya** yazılır. Bu nedenle standart çıktıyı yönlendirmek yalnızca sonuçları yakalar; `api-keys create` oraya yalnızca
+  gizli değeri yazdırır.
 - Günlük düzeyi: varsayılan olarak uyarılar ve hatalar. Daha fazla ayrıntı: `Logging__LogLevel__ContextIndex=Information`.
 - Metinler İngilizcedir; CLI, arayüz dillerini kullanmaz.
 
@@ -272,24 +249,34 @@ Ayrıntılar [contextindex migrate](./migrate.md) sayfasındadır.
 | Kod | Anlamı |
 |---|---|
 | `0` | Başarılı. Ayrıca: `help`, `--help`, `-h`; sonuç bulunamayan bir arama; tüm projeler *Succeeded* veya *CompletedWithErrors* durumuyla tamamlandığında `index`. |
-| `1` | Komut belirtilmemiştir (kullanım metni yazdırılır). `index`: en az bir proje başarısız olmuş, iptal edilmiş veya başka bir işlem tarafından dizinlenmekteydi. `models verify`: bir dosya eksiktir veya sağlama toplamı yanlıştır. `models delete`: model yüklü değildir. `migrate`: bir proje veritabanı denetlenememiş veya yükseltilememiştir. |
-| `2` | Komut çalıştırılamamıştır; bir `error: …` satırı nedenini açıklar (bilinmeyen komut, bilinmeyen seçenek veya değeri eksik seçenek, eksik bağımsız değişken, doğrulama hatası, bilinmeyen kullanıcı veya model, reddedilen geçiş, başarısız yedekleme, başka bir veritabanı hatası, indirme sunucusundan gelen bir HTTP hata durumu, …). `migrate status`: veritabanı daha yeni bir sürüme aittir. |
-| `3` | Bir **sunucuya ulaşılamamıştır** veya sunucu zamanında yanıt vermemiştir: PostgreSQL veritabanı sunucusu ya da model indirme sunucusu. Bir `error:` satırı, neye ulaşılamadığını ve nelerin denetlenmesi gerektiğini belirtir; örneğin <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> veya <span class="ci-msg">error: Network error: …. Check the network connection and the proxy settings (HTTPS_PROXY), then try again.</span> Daha sonra yeniden denemek yardımcı olabilir. |
+| `1` | Komut belirtilmemiştir (kullanım metni yazdırılır). `index`: en az bir proje başarısız olmuş, iptal edilmiş veya başka bir işlem tarafından dizinlenmekteydi. `runs show --watch`: çalışma başarılı olmamıştır. `models verify`: bir dosya eksiktir veya sağlama toplamı yanlıştır. `models delete`: model yüklü değildir. `migrate`: bir proje veritabanı denetlenememiş veya yükseltilememiştir. Bir onay sorusu hayır ile yanıtlanmıştır. |
+| `2` | Komut çalıştırılamamıştır; bir `error: …` satırı nedenini açıklar (bilinmeyen komut, bilinmeyen seçenek veya değeri eksik seçenek, eksik bağımsız değişken, doğrulama hatası, bulunamadı, çakışma, reddedilen geçiş, başarısız yedekleme, başka bir veritabanı hatası, terminal yokken eksik `--yes`, …). `migrate status`: veritabanı daha yeni bir sürüme aittir. |
+| `3` | Bir **sunucuya ulaşılamamıştır** veya sunucu zamanında yanıt vermemiştir: PostgreSQL veritabanı sunucusu, model indirme sunucusu ya da uzak modda ContextIndex sunucusu (`5xx` ve `429` yanıtları da). Bir `error:` satırı, neye ulaşılamadığını ve nelerin denetlenmesi gerektiğini belirtir; örneğin <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> Daha sonra yeniden denemek yardımcı olabilir. |
+| `4` | Uzak mod: sunucu API anahtarını (`401`: bilinmeyen, süresi dolmuş veya iptal edilmiş anahtar, devre dışı bırakılmış sahip) veya izni (`403`: örneğin `write` veya `admin` kapsamı olmayan bir anahtar) reddetmiştir. |
 | `service status` | `3`: yüklü ancak çalışmıyor; `4`: yüklü değil (bkz. [contextindex service](./service.md#exit-codes)). |
 
-Ağ hataları artık yığın izi içeren işlenmemiş bir özel durumla sonlanmaz. Betikler başarı için `0` koduna güvenebilir, `3` kodunda
-yeniden deneyebilir ve diğer tüm kodlarda çıktıyı okuyabilir.
+Betikler başarı için `0` koduna güvenebilir, `3` kodunda yeniden deneyebilir, `4` kodunda anahtarı denetleyebilir ve diğer tüm kodlarda
+çıktıyı okuyabilir.
 
 ## Web uygulamasıyla birlikte çalıştırma {#running-next-to-the-web-app}
 
 - **Dizinleme**, web uygulamasıyla aynı proje başına kilidi (`<data>/locks` yolundaki bir dosya) alır; böylece bir proje hiçbir zaman iki
-  işlem tarafından aynı anda dizinlenmez. `contextindex index` komutu, web uygulamasının dizinlediği projeyi atlar ve bunu belirtir.
-- CLI tarafından değiştirilen **projeler, modeller ve eklentiler** çalışan web uygulamasına yansır: indirilen bir model, uygulamanın
-  sonraki dizinleme çalışmasında kullanılır; kurulan bir eklenti paketi, yeniden başlatma olmadan *Yönetim → Eklentiler* altında görünür.
+  işlem tarafından aynı anda dizinlenmez. `contextindex index` komutu, web uygulamasının dizinlediği projeyi atlar ve bunu belirtir;
+  `contextindex index --server …` ise çalışmayı bunun yerine sunucuda kuyruğa alır.
+- Yerel modda değiştirilen **projeler ve ayarlar**, aynı veri dizinindeki web uygulamasına **sinyal olarak bildirilir**: CLI,
+  `<data>/signals` klasörüne küçük bir dosya yazar; web uygulaması bunu iki saniye içinde okur ve değişiklik kendi arayüzünde yapılmış
+  gibi tepki verir (klasör izleyicilerini yeniler, bir yapılandırma değişikliği çalışmasını kuyruğa alır, kaldırılan bir projenin
+  çalışmalarını iptal eder, sistem ayarlarını yeniden yükler). Kullanıcılar, izinler ve API anahtarları her istekte veritabanından
+  okunur (izinler yaklaşık 20 saniye önbellekte tutulur).
+- CLI tarafından değiştirilen **modeller ve eklentiler** çalışan web uygulamasına yansır: indirilen bir model, uygulamanın sonraki
+  dizinleme çalışmasında kullanılır; kurulan bir eklenti paketi, yeniden başlatma olmadan *Yönetim → Eklentiler* altında görünür.
+- Çalışan bir sunucunun **bellekte** tuttukları (yüklü modellerin cihazları, sohbet çalışma zamanı, süren dizinleme, günlük deposu,
+  oturum açma politikası, bildirim kanalları, izleme) başka bir işlemden değiştirilemez: bu komutlar yalnızca uzak modda çalışır ve
+  `--server` olmadan bunu belirtir.
 - **Şema değişiklikleri** bir kilitle sıraya alınır (SQLite: `<database file>.schema.lock`; PostgreSQL: danışma kilidi).
 - **PostgreSQL** ile her CLI işleminin kendi bağlantı havuzları vardır. Sunucunun `max_connections` ayarında bunlar için yer bırakın.
-- Hesap değişiklikleri (`unlock`, `reset-password`), model lisansı kabulleri ve eklenti paketi değişiklikleri, işlemi yapan `cli` olarak
-  denetim günlüğüne yazılır.
+- Yerel moddaki her değişiklik denetim günlüğüne `cli` kanalında, işlemi yapan olarak `cli:<operating-system user>` ile yazılır; uzak
+  modda işlemi yapan API anahtarının sahibidir ve kanal `api` olur.
 
 ## İlgili sayfalar {#related-pages}
 

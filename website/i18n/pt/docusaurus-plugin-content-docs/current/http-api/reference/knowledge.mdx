@@ -30,7 +30,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | [`GET /api/v1/projects`](#get-projects) | Projetos acessíveis com estatísticas. | Leitura |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Detalhes do projeto. | Leitura |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Estado da indexação e execuções recentes. | Leitura |
-| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree. | Leitura |
+| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Subprojetos de um projeto (soluções, pacotes, módulos) com as respetivas dependências, pontos de entrada e projetos de teste, e a árvore de pastas. | Leitura |
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -597,9 +597,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/structure` {#get-projects-projectid-structure}
 
-Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree.
+Subprojetos de um projeto (soluções, pacotes, módulos) com as respetivas dependências, pontos de entrada e projetos de teste, e a árvore de pastas.
 
-depth: folder tree depth (default 2, 0 omits it, at most 4); includePackages=true lists external packages; maxNodes (default 200, at most 1000).
+depth: profundidade da árvore de pastas (predefinição 2, 0 omite-a, no máximo 4); includePackages=true lista os pacotes externos; maxNodes (predefinição 200, no máximo 1000).
 
 | | |
 |---|---|

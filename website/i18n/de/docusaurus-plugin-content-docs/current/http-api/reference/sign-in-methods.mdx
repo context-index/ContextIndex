@@ -10,20 +10,20 @@ Die Endpunkte der Gruppe *Sign-in methods*. So liest du diese Seite: [API-Refere
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
-| [`GET /api/v1/admin/sign-in-policy`](#get-admin-sign-in-policy) | The sign-in policy, how many local accounts have a second factor it accepts, which SMS secrets are stored and the last SMS test. | Administrator |
-| [`PUT /api/v1/admin/sign-in-policy`](#put-admin-sign-in-policy) | Replace the sign-in policy (validated; audited old → new). SMS codes can be allowed only after a successful test SMS with the same provider settings. | Administrator |
-| [`PUT /api/v1/admin/sign-in-policy/secrets/{name}`](#put-admin-sign-in-policy-secrets-name) | Store an SMS provider secret encrypted (the value is never returned or recorded; audited). | Administrator |
-| [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](#delete-admin-sign-in-policy-secrets-name) | Remove an SMS provider secret (audited). | Administrator |
-| [`POST /api/v1/admin/sign-in-policy/sms-test`](#post-admin-sign-in-policy-sms-test) | Send a test SMS with the saved provider settings and record the result (the condition for allowing SMS codes; audited, number masked). | Administrator |
+| [`GET /api/v1/admin/sign-in-policy`](#get-admin-sign-in-policy) | Die Anmelderichtlinie, wie viele lokale Konten einen zweiten Faktor haben, den sie akzeptiert, welche SMS-Geheimnisse gespeichert sind und der letzte SMS-Test. | Administrator |
+| [`PUT /api/v1/admin/sign-in-policy`](#put-admin-sign-in-policy) | Die Anmelderichtlinie ersetzen (validiert; auditiert alt → neu). SMS-Codes können erst nach einer erfolgreichen Test-SMS mit denselben Anbietereinstellungen erlaubt werden. | Administrator |
+| [`PUT /api/v1/admin/sign-in-policy/secrets/{name}`](#put-admin-sign-in-policy-secrets-name) | Ein Geheimnis des SMS-Anbieters verschlüsselt speichern (der Wert wird nie zurückgegeben oder protokolliert; auditiert). | Administrator |
+| [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](#delete-admin-sign-in-policy-secrets-name) | Ein Geheimnis des SMS-Anbieters entfernen (auditiert). | Administrator |
+| [`POST /api/v1/admin/sign-in-policy/sms-test`](#post-admin-sign-in-policy-sms-test) | Eine Test-SMS mit den gespeicherten Anbietereinstellungen senden und das Ergebnis speichern (die Voraussetzung, um SMS-Codes zu erlauben; auditiert, Nummer maskiert). | Administrator |
 
 ## `GET /api/v1/admin/sign-in-policy` {#get-admin-sign-in-policy}
 
-The sign-in policy, how many local accounts have a second factor it accepts, which SMS secrets are stored and the last SMS test.
+Die Anmelderichtlinie, wie viele lokale Konten einen zweiten Faktor haben, den sie akzeptiert, welche SMS-Geheimnisse gespeichert sind und der letzte SMS-Test.
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
@@ -46,12 +46,12 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/sign-in-policy` {#put-admin-sign-in-policy}
 
-Replace the sign-in policy (validated; audited old → new). SMS codes can be allowed only after a successful test SMS with the same provider settings.
+Die Anmelderichtlinie ersetzen (validiert; auditiert alt → neu). SMS-Codes können erst nach einer erfolgreichen Test-SMS mit denselben Anbietereinstellungen erlaubt werden.
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -91,12 +91,12 @@ curl -X PUT \
 
 ## `PUT /api/v1/admin/sign-in-policy/secrets/{name}` {#put-admin-sign-in-policy-secrets-name}
 
-Store an SMS provider secret encrypted (the value is never returned or recorded; audited).
+Ein Geheimnis des SMS-Anbieters verschlüsselt speichern (der Wert wird nie zurückgegeben oder protokolliert; auditiert).
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -137,12 +137,12 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/sign-in-policy/secrets/{name}` {#delete-admin-sign-in-policy-secrets-name}
 
-Remove an SMS provider secret (audited).
+Ein Geheimnis des SMS-Anbieters entfernen (auditiert).
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -175,12 +175,12 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/sign-in-policy/sms-test` {#post-admin-sign-in-policy-sms-test}
 
-Send a test SMS with the saved provider settings and record the result (the condition for allowing SMS codes; audited, number masked).
+Eine Test-SMS mit den gespeicherten Anbietereinstellungen senden und das Ergebnis speichern (die Voraussetzung, um SMS-Codes zu erlauben; auditiert, Nummer maskiert).
 
 | | |
 |---|---|
-| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 

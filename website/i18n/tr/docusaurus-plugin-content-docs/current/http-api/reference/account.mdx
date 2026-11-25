@@ -10,16 +10,16 @@ toc_max_heading_level: 2
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`PUT /api/v1/account/language`](#put-account-language) | Set the caller's language of the interface and of their notifications (audited). The browser keeps its own language cookie. | Oturum |
+| [`PUT /api/v1/account/language`](#put-account-language) | Çağıranın arayüz ve bildirim dilini ayarla (denetim kaydına alınır). Tarayıcı kendi dil çerezini korur. | Oturum |
 
 ## `PUT /api/v1/account/language` {#put-account-language}
 
-Set the caller's language of the interface and of their notifications (audited). The browser keeps its own language cookie.
+Çağıranın arayüz ve bildirim dilini ayarla (denetim kaydına alınır). Tarayıcı kendi dil çerezini korur.
 
 | | |
 |---|---|
-| Erişim | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API keys need the scope `write`; OAuth access tokens get `403` |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 

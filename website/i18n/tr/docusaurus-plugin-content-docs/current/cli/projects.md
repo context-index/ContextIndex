@@ -1,20 +1,26 @@
 ---
 title: "contextindex projects"
-description: "Komut satırından projeleri listeleme, oluşturma ve kaldırma: klasör belirtimi, zamanlamalar, doğrulama mesajları ve örnekler."
+description: "Komut satırından projeleri oluşturma, gösterme, güncelleme ve kaldırma: klasör belirtimi ve tür algılama, klasörler, bağlantılar, zamanlamalar, doğrulama mesajları ve örnekler."
 ---
 
 `contextindex projects` komutu, betiklerle yapılan kurulumlarda, kapsayıcılarda ve tarayıcısı olmayan sunucularda projeleri web uygulaması olmadan yönetir.
-Web uygulaması burada oluşturulan projeleri hemen gösterir ve CLI'da bulunmayan tüm ayarları sunar (açıklamalar, bağlantılar, uzantılar,
-hariç tutmalar, depolama, izinler).
+Proje sayfalarındaki her ayara sahiptir: ad, açıklama, zamanlama, etkinlik durumu, dosya kurallarıyla birlikte klasörler, bağlantılar,
+embedding modeli ve proje veritabanı. Yerel olarak veri dizini üzerinde çalışır (çalışan bir web uygulamasına değişiklik hemen bildirilir);
+`--server` ile HTTP API'yi kullanır ([Uzak mod](./remote-mode.md)).
 
 ```text
-contextindex projects list
-contextindex projects add <id> [--name <name>] [--schedule Manual|Interval|Watch|Inherit] --folder <spec> [--folder <spec> ...]
-contextindex projects remove <id>
+contextindex projects list | show <id> | stats <id>
+contextindex projects add <id> [--name <name>] [--description <text>] [--schedule Manual|Interval|Watch|Inherit] [--interval-minutes <n>]
+                         [--folder <spec> ...] [--storage sqlite|postgresql|shared] [--embedding-model <id>] [--index]
+contextindex projects update <id> [--name …] [--description …] [--schedule …] [--interval-minutes …] [--enabled true|false]
+                         [--embedding-profile <id>|default] [--embedding-model <id>]
+contextindex projects enable <id> | disable <id> | remove <id>
+contextindex projects folders list|add|update|remove …    contextindex projects links list|add|remove …
+contextindex projects git <id> | structure <id>            contextindex projects embedding … | storage …   (remote)
 ```
 
-Alt komut olmadan kullanılan `contextindex projects` komutu, `projects list` komutuna karşılık gelir. Diğer tüm alt komutlar
-<span class="ci-msg">error: Unknown projects sub-command. Use list, add or remove.</span> mesajıyla başarısız olur (çıkış kodu `2`).
+Alt komut olmadan kullanılan `contextindex projects` komutu, `projects list` komutuna karşılık gelir. Her alt komut ve seçenekleri:
+[komut başvurusu](./reference.mdx#projects).
 
 ## projects list {#projects-list}
 
@@ -50,7 +56,7 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 | Bölüm | Varsayılan | Anlamı |
 |---|---|---|
 | `name=path` | zorunlu, ilk sırada | Klasör adı (1–63 küçük harf, rakam, `-` veya `_` karakteri, proje içinde benzersiz; büyük harfler küçük harfe dönüştürülür) ve bu makinenin (veya kapsayıcının) gördüğü **mutlak** yolu. Uzak yansı için yolu boş bırakın: `mirror=`. |
-| `kind=` | `documentation` | `documentation`, `code` veya `mixed`. |
+| `kind=` | dosyalardan belirlenir, aşağıya bakın | `documentation`, `code` veya `mixed`. |
 | `ref=` | – | Bir dal, etiket veya commit: çalışma ağacı yerine her zaman Git nesnelerindeki bu referansı dizinler (Git modu `Ref`). |
 | `remote=` | – | Uzak depo URL'si (`https://`, `ssh://` veya `git@host:path`, kimlik bilgileri olmadan): ContextIndex, veri dizininde özel bir yansı tutar ve referansı dizinler (Git modu `RemoteMirror`). Öncesinde veya sonrasında `ref=` gerektirir. |
 | `scope=` | `local` | `local` veya `approved`. Ajanlar, `approvedOnly=true` ile onaylanmış kaynakları alır. |
@@ -71,6 +77,24 @@ işleme davranışı varsayılan değerlerini korur; bunları web uygulamasında
 
 Başarılı olduğunda: <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> Proje henüz dizinlenmemiştir:
 [`contextindex index <id>`](./index-command.md) komutunu çalıştırın veya web uygulamasındaki zamanlamasının bunu yapmasını bekleyin.
+
+### Klasör türü {#the-folder-kind}
+
+Tür, hangi dosyaların dizinleneceğini belirler: dokümantasyon klasörü dokümantasyon uzantılarını (ve `.sql`), kod klasörü kod
+uzantılarını (ve README dosyalarını), karma klasör ise her ikisini dizinler. `kind=` olmadan CLI klasöre bakar (en fazla 5.000 dosya;
+gizli klasörler, `node_modules`, `bin`, `obj`, `build` ve benzerleri atlanır) ve şunu seçer:
+
+| Bulunan | Tür |
+|---|---|
+| Çoğunlukla kod dosyaları (dokümantasyon dosyaları %20'nin altında) | `code` |
+| Çoğunlukla dokümantasyon dosyaları (kod dosyaları %20'nin altında) | `documentation` |
+| Her ikisinden de gerçek bir pay veya hiçbiri | `mixed` |
+| Uzak yansı (`remote=`) | `mixed` |
+
+Neyi seçtiğini standart hataya yazar; örneğin <span class="ci-msg">note: Folder 'src': kind=code (412 code files, 9
+documentation files; add ;kind=... to choose).</span> Bu makinede okunamayan bir klasör (örneğin uzak moddaki bir sunucu yolu)
+`kind=` gerektirir: <span class="ci-msg">error: Folder 'docs': '/srv/docs' cannot be read here to choose its kind; add ;kind=code,
+;kind=documentation or ;kind=mixed.</span>
 
 ### Doğrulama mesajları {#validation-messages}
 
@@ -97,7 +121,7 @@ Diğer hatalar:
 
 | Mesaj | Neden |
 |---|---|
-| <span class="ci-msg">error: Usage: contextindex projects add &lt;id&gt; [--name N] [--schedule Manual\|Interval\|Watch\|Inherit] --folder name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode] ...</span> | Kimlik belirtilmemiştir. |
+| <span class="ci-msg">error: Missing project id. Usage: contextindex projects add &lt;id&gt; [--name &lt;text&gt;] …</span> | Kimlik belirtilmemiştir. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;' must start with name=path (name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode]).</span> | Bir `--folder` değerinin ilk bölümünde `=` veya ad yoktur. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;part&gt;' must look like key=value (…).</span> | Sonraki bölümlerden birinde `=` veya değer yoktur (önceki sürümler burada çökerdi). |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | Bir bölüm iki kez belirtilmiştir. |
@@ -114,12 +138,14 @@ contextindex projects remove <id>
 Projeyi ve dizin verilerini siler; izinlerden, API anahtarı kapsamlarından, proje bağlantılarından, çalışmalardan ve tanılama verilerinden kaldırır.
 Proje veritabanı silinmez, **kullanımdan kaldırılır**: bir yönetici *Yönetim → Veritabanı bağlantıları* altında kaldırana kadar dosya veya PostgreSQL veritabanı
 tutulur. **Kaynak dosyalara ve depolara asla dokunulmaz.** Çıktı:
-<span class="ci-msg">Removed (index data deleted; source files untouched).</span> Onay istemi yoktur; silme işlemi
-denetim günlüğüne kaydedilir.
+<span class="ci-msg">Removed (index data deleted; source files untouched).</span> Web arayüzü gibi önce sorar
+(<span class="ci-msg">Delete project '&lt;id&gt;' and its index data (the source files stay)? [y/N]</span>); terminali olmayan betikler
+`--yes` ekler. Silme işlemi denetim günlüğüne kaydedilir.
 
 | Mesaj | Neden |
 |---|---|
-| <span class="ci-msg">error: Usage: contextindex projects remove &lt;id&gt;</span> | Kimlik belirtilmemiştir. |
+| <span class="ci-msg">error: Missing project id. Usage: contextindex projects remove &lt;id&gt;</span> | Kimlik belirtilmemiştir. |
+| <span class="ci-msg">error: Delete project '&lt;id&gt;' and its index data (the source files stay)? Repeat with --yes to confirm (no terminal to ask on).</span> | Terminal yoktur ve `--yes` belirtilmemiştir. |
 | <span class="ci-msg">error: Project '&lt;id&gt;' was not found.</span> | Kimlik yanlıştır. |
 
 ## Örnekler {#examples}
@@ -133,7 +159,9 @@ contextindex projects add shop --name "Shop system" \
 contextindex projects add platform --schedule Interval \
   --folder "mirror=;kind=mixed;ref=main;remote=https://git.example.org/platform.git"
 contextindex projects list
-contextindex projects remove shop
+contextindex projects update shop --description "Shop system: docs and API" --schedule Watch
+contextindex projects folders update shop api --exclude "**/generated/**"
+contextindex projects remove shop --yes
 ```
 
 PowerShell (satır sonları için ters tırnak):

@@ -30,7 +30,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/projects`](#get-projects) | Προσβάσιμα έργα με στατιστικά. | Ανάγνωση |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Λεπτομέρειες έργου. | Ανάγνωση |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Κατάσταση ευρετηρίασης και πρόσφατες εκτελέσεις. | Ανάγνωση |
-| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree. | Ανάγνωση |
+| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Υποέργα ενός έργου (solutions, πακέτα, modules) με τις εξαρτήσεις, τα σημεία εισόδου και τα έργα δοκιμών τους, καθώς και το δέντρο φακέλων. | Ανάγνωση |
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -597,9 +597,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/structure` {#get-projects-projectid-structure}
 
-Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree.
+Υποέργα ενός έργου (solutions, πακέτα, modules) με τις εξαρτήσεις, τα σημεία εισόδου και τα έργα δοκιμών τους, καθώς και το δέντρο φακέλων.
 
-depth: folder tree depth (default 2, 0 omits it, at most 4); includePackages=true lists external packages; maxNodes (default 200, at most 1000).
+depth: βάθος δέντρου φακέλων (προεπιλογή 2, το 0 το παραλείπει, έως 4)· το includePackages=true παραθέτει τα εξωτερικά πακέτα· maxNodes (προεπιλογή 200, έως 1000).
 
 | | |
 |---|---|
