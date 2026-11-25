@@ -516,7 +516,7 @@ geçersiz veya eksik bağımsız değişkenler). Sunucu bunları yığın izi ol
 belgeyi isteyen istemci [Günlükler](../administration/logs) sayfasını, günlük dışa aktarımını, uyarıları veya hata sayaçlarını
 hatalarla doldurmaz. [MCP analizi](../user-guide/mcp-analytics) bunları, HTTP API tarafından aynı hata için kullanılan durumla
 (400, 401, 403, 404 veya 409) başarısız çağrılar olarak sayar. Yalnızca beklenmeyen sunucu hataları yığın iziyle birlikte **Hata** düzeyinde günlüğe kaydedilir; bunlar durum 500 olarak sayılır ve
-istemciye genel <span class="ci-msg">The request could not be completed. The error has been logged.</span> iletisi gönderilir.
+istemciye genel <span class="ci-msg">The request could not be completed. The error has been logged.</span> mesajı gönderilir.
 
 İptal edilen bir çağrı (istemci `notifications/cancelled` gönderir veya bağlantıyı kapatır), sunucudaki çalışmayı durdurur ve analizlerde
 iptal edilmiş olarak kaydedilir.

@@ -78,7 +78,7 @@ kod parçacıkları [Bir kodlama ajanını bağlama](../mcp/connect-a-client.md)
 
 ## Elle deneme {#trying-it-by-hand}
 
-Sunucu, stdin üzerinden JSON-RPC iletilerini bekler. Başladığını görmek için bir terminalde çalıştırın: bir
+Sunucu, stdin üzerinden JSON-RPC mesajlarını bekler. Başladığını görmek için bir terminalde çalıştırın: bir
 istemci `initialize` gönderene kadar stdout akışına hiçbir şey yazmaz; stdin akışını kapattığınızda (Windows üzerinde Ctrl+Z ve ardından Enter, Linux ve macOS üzerinde Ctrl+D) veya Ctrl+C tuşlarına bastığınızda sonlanır.
 Gerçek testler için bir MCP istemcisi veya `contextindex` komutu ve `mcp` bağımsız değişkeniyle MCP Inspector kullanın.
 

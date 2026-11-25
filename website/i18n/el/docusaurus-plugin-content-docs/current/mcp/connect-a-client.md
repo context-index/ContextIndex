@@ -297,7 +297,7 @@ bearer_token_env_var = "CONTEXTINDEX_API_KEY"
 | macOS | `~/Library/Application Support/ContextIndex` |
 | Linux | `$XDG_DATA_HOME/contextindex`, διαφορετικά `~/.local/share/contextindex` |
 
-Αν ο web host χρησιμοποιεί την PostgreSQL, ο τοπικός διακομιστής χρειάζεται τις ίδιες ρυθμίσεις βάσης δεδομένων (`ContextIndex__Database__Provider` και
+Αν ο web host χρησιμοποιεί το PostgreSQL, ο τοπικός διακομιστής χρειάζεται τις ίδιες ρυθμίσεις βάσης δεδομένων (`ContextIndex__Database__Provider` και
 `ContextIndex__Database__ConnectionString`, ή το `database.json` του καταλόγου δεδομένων). Δείτε
 [Ο κατάλογος δεδομένων](../administration/data-directory.md).
 

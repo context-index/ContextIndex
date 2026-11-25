@@ -167,10 +167,10 @@ Bir yönetici, OAuth istemcilerini <span class="ci-ui">Geliştiriciler</span> �
 | Görünen ad | <span class="ci-msg">A display name of 1-100 characters is required.</span> Onay sayfasında gösterilir. |
 | Yönlendirme URI'leri | 1 ile 10 (<span class="ci-msg">At least one redirect URI is required.</span>, <span class="ci-msg">At most 10 redirect URIs are allowed.</span>). Her biri mutlak olmalı (<span class="ci-msg">'…' is not an absolute URI.</span>), parça tanımlayıcısı veya kullanıcı bilgisi içermemeli (<span class="ci-msg">'…' must not contain a fragment or user info.</span>) ve `https`, `http://127.0.0.1`, `http://[::1]`, `http://localhost` veya `com.example.app:/oauth` gibi ters alan adına dayalı bir özel kullanım şeması kullanmalıdır (aksi hâlde <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span>). |
 
-:::tip[Bağlantı noktası belirtilmeyen geri döngü yönlendirme URI'leri]
+:::tip[Port belirtilmeyen geri döngü yönlendirme URI'leri]
 
-Komut satırı ajanları, yönlendirme için rastgele bir yerel bağlantı noktasında dinler. Geri döngü adresini **bağlantı noktası belirtmeden**
-kaydedin; örneğin `http://127.0.0.1/callback` veya `http://localhost/callback`: böyle bir URI tüm bağlantı noktalarını kabul eder
+Komut satırı ajanları, yönlendirme için rastgele bir yerel portta dinler. Geri döngü adresini **port belirtmeden**
+kaydedin; örneğin `http://127.0.0.1/callback` veya `http://localhost/callback`: böyle bir URI tüm portları kabul eder
 (RFC 8252). Ajan kendini kaydedemiyorsa istemci kimliğini ajana verin.
 
 :::

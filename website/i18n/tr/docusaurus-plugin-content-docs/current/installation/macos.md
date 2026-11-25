@@ -136,7 +136,7 @@ macOS'ta, bir sertifika yapılandırılmadığı sürece veri dizinindeki anahta
 | Belirti | Neden | Çözüm |
 |---|---|---|
 | *cannot be opened because the developer cannot be verified* veya *library load disallowed by system policy* | Karantina özniteliği | `xattr -dr com.apple.quarantine <folder>` ([yukarıda](#gatekeeper-and-quarantine)) |
-| *address already in use* | 5184 bağlantı noktası kullanımda. | Diğer işlemi durdurun veya `--urls http://127.0.0.1:5185` ile başlatın. |
+| *address already in use* | 5184 portu kullanımda. | Diğer işlemi durdurun veya `--urls http://127.0.0.1:5185` ile başlatın. |
 | Belgeler veya Masaüstü içindeki bir klasör dizinlenmiyor | macOS gizlilik koruması | Sistem Ayarları → Gizlilik ve Güvenlik → Dosyalar ve Klasörler (veya Tam Disk Erişimi) altında erişime izin verin ya da kaynakları taşıyın. |
 | Yerel yapay zekâ sohbeti, GPU bulunan bir PC'ye göre daha yavaş | macOS'ta GPU hızlandırması yok | Beklenen bir durumdur; daha küçük bir model seçin. |
 

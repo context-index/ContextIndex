@@ -136,14 +136,14 @@ GPU'yu kullanmaya devam eder.
 Yerel modda ContextIndex yalnızca `127.0.0.1:5184` adresini dinler. Diğer bilgisayarlardan hiçbir şeye erişilemez ve Windows
 bir güvenlik duvarı kuralı istemez.
 
-**Başka bir bağlantı noktası.** `--urls` seçeneğiyle başlatın:
+**Başka bir port.** `--urls` seçeneğiyle başlatın:
 
 ```powershell
 .\ContextIndex.Web.exe --urls http://127.0.0.1:5185
 ```
 
-veya `ASPNETCORE_URLS` ortam değişkenini ayarlayın. Bağlantı noktası kullanımda ise başlatma, web sunucusundan gelen *address already in use* hatasıyla
-başarısız olur; başka bir bağlantı noktası seçin.
+veya `ASPNETCORE_URLS` ortam değişkenini ayarlayın. Port kullanımda ise başlatma, web sunucusundan gelen *address already in use* hatasıyla
+başarısız olur; başka bir port seçin.
 
 **Diğer bilgisayarlardan erişim.** Bu işlem, kişisel kurulumu bir sunucuya dönüştürür. Gerçek bir ekip kurulumunu tercih edin (HTTPS kullanan
 bir ters proxy arkasında Merkezi mod, bkz. [Dağıtım modları](../administration/deployment-modes)). Yine de güvenilir bir
@@ -152,7 +152,7 @@ ağda denemek isterseniz:
 1. Tüm arayüzleri dinleyin: `--urls http://0.0.0.0:5184`.
 2. Diğer kullanıcıların kullandığı ana bilgisayar adına izin verin: Yerel modda yalnızca `localhost`, `127.0.0.1` ve `[::1]` kabul edilir, diğer tüm ana bilgisayar adları
    *400 Bad Request* yanıtı alır. `AllowedHosts` ayarını belirtin, örneğin `$env:AllowedHosts = 'localhost;127.0.0.1;mypc.lan'`.
-3. Güvenlik duvarında bağlantı noktasına izin verin (yönetici olarak):
+3. Güvenlik duvarında porta izin verin (yönetici olarak):
    `New-NetFirewallRule -DisplayName 'ContextIndex' -Direction Inbound -Protocol TCP -LocalPort 5184 -Action Allow -Profile Private`.
 4. İlk çalıştırma kurulumu için konsoldaki veya günlükteki kurulum token'ı gerekir (hangi bilgisayardan erişildiğine bakılmaksızın); başka bir bilgisayardan oturum açma girişimleri de
    kilitleme sayacına dahil edilir (5 yanlış parola hesabı 15 dakika boyunca kilitler).
@@ -197,7 +197,7 @@ ContextIndex kayıt defteri girdisi oluşturmaz ve `Program Files` konumuna hiç
 | Belirti | Neden | Çözüm |
 |---|---|---|
 | Konsol penceresi hemen kapanıyor | Başlatma hatası; mesaj pencereyle birlikte kaybolur. | Hatayı okumak için bir PowerShell penceresinden başlatın. |
-| *address already in use* | Başka bir program (veya ikinci bir ContextIndex) 5184 bağlantı noktasını kullanıyor. | Diğer işlemi durdurun veya `--urls` seçeneğiyle başka bir bağlantı noktası kullanın. |
+| *address already in use* | Başka bir program (veya ikinci bir ContextIndex) 5184 portunu kullanıyor. | Diğer işlemi durdurun veya `--urls` seçeneğiyle başka bir port kullanın. |
 | Tarayıcı *400 Bad Request* gösteriyor | Sayfa, Yerel modda `localhost` veya `127.0.0.1` dışında bir ana bilgisayar adıyla açılmıştır. | `http://127.0.0.1:5184` adresini kullanın veya `AllowedHosts` ayarını belirtin. |
 | `contextindex` komutu tanınmıyor | `cli` klasörü `PATH` üzerinde değildir veya terminal değişiklikten önce açılmıştır. | Klasörü ekleyin (4. adım) ve yeni bir terminal açın. |
 | Başka bir hesaba geçtikten sonra herkesin yeniden oturum açması gerekiyor ve kayıtlı PostgreSQL parolaları çalışmıyor | Anahtar halkası Windows hesabına bağlıdır (DPAPI). | Aynı hesabı kullanın veya parolaları yeniden girin. Bkz. [Yedekleme ve geri yükleme](./backup-and-restore#restore-on-another-machine). |

@@ -4,7 +4,7 @@ description: "Τα τέσσερα σύνολα δοκιμών, πώς να τα 
 ---
 
 Το ContextIndex διαθέτει τέσσερα σύνολα δοκιμών, όλα με **xUnit v3** και **Microsoft.Testing.Platform** (`global.json`). Για κάθε αλλαγή εκτελούνται και τα τέσσερα
-πριν φτάσει στο `main` ([Συνεισφορά](./contributing.md#workflow)). Τα πρώτα βήματα (δόμηση, εγκατάσταση του Chromium, η μεταβλητή της PostgreSQL)
+πριν φτάσει στο `main` ([Συνεισφορά](./contributing.md#workflow)). Τα πρώτα βήματα (δόμηση, εγκατάσταση του Chromium, η μεταβλητή του PostgreSQL)
 περιγράφονται στη σελίδα [Εκτέλεση από το Visual Studio](./visual-studio#tests)· αυτή η σελίδα αποτελεί την αναφορά.
 
 ## Τα τέσσερα σύνολα δοκιμών {#the-four-suites}
@@ -49,7 +49,7 @@ dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait 
 και `ubuntu-24.04-arm`. Μόνο στο `ubuntu-latest` επιπλέον:
 
 - εκκινεί μια υπηρεσία `pgvector/pgvector:pg17` και ορίζει τα `CONTEXTINDEX_TEST_POSTGRES` και `CONTEXTINDEX_TEST_POSTGRES_ADMIN`, ώστε να
-  εκτελούνται οι δοκιμές της PostgreSQL·
+  εκτελούνται οι δοκιμές του PostgreSQL·
 - κάνει λήψη του προεπιλεγμένου μοντέλου ενσωματώσεων με το `contextindex models download` και ορίζει το `CONTEXTINDEX_TEST_MODEL_DIR`, ώστε να εκτελούνται οι δοκιμές
   με το πραγματικό μοντέλο·
 - ελέγχει ότι δεν περιλαμβάνονται σε commit δεδομένα χρόνου εκτέλεσης ή μυστικά.
@@ -67,10 +67,10 @@ dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait 
 
 | Μεταβλητή | Αποτέλεσμα |
 |---|---|
-| `CONTEXTINDEX_TEST_POSTGRES` | Μια συμβολοσειρά σύνδεσης PostgreSQL (χρήστης με CREATEDB που μπορεί να ενεργοποιήσει το pgvector). Εκτελεί επίσης στην PostgreSQL τις δοκιμές του χώρου αποθήκευσης PostgreSQL, τις δοκιμές αναβάθμισης PostgreSQL και ολόκληρη τη διοχέτευση (`EndToEndIndexingTests`, `CrossProjectImpactTests`, ταυτόχρονη ευρετηρίαση και αναζήτηση)· στο σύνολο E2E, τη δοκιμή επιλογής βάσης δεδομένων. Κάθε κλάση δοκιμών δημιουργεί τη δική της βάση δεδομένων `ci_test_<random>` και τη διαγράφει στη συνέχεια. |
+| `CONTEXTINDEX_TEST_POSTGRES` | Μια συμβολοσειρά σύνδεσης PostgreSQL (χρήστης με CREATEDB που μπορεί να ενεργοποιήσει το pgvector). Εκτελεί επίσης στο PostgreSQL τις δοκιμές του χώρου αποθήκευσης PostgreSQL, τις δοκιμές αναβάθμισης PostgreSQL και ολόκληρη τη διοχέτευση (`EndToEndIndexingTests`, `CrossProjectImpactTests`, ταυτόχρονη ευρετηρίαση και αναζήτηση)· στο σύνολο E2E, τη δοκιμή επιλογής βάσης δεδομένων. Κάθε κλάση δοκιμών δημιουργεί τη δική της βάση δεδομένων `ci_test_<random>` και τη διαγράφει στη συνέχεια. |
 | `CONTEXTINDEX_TEST_POSTGRES_ADMIN` | Μια σύνδεση **υπερχρήστη** σε διακομιστή με έλεγχο ταυτότητας μέσω κωδικού πρόσβασης για τις δοκιμές του συνδέσμου και των ρόλων (δημιουργούν και διαγράφουν τους δικούς τους ρόλους) και το `DockerInitScriptTests`. |
 | `CONTEXTINDEX_TEST_POSTGRES_ROOT_CERT` | Προαιρετικό: το πιστοποιητικό ρίζας για τους ελέγχους TLS των δοκιμών του συνδέσμου. |
-| `CONTEXTINDEX_TEST_EVAL_POSTGRES=1` | Εκτελεί την αξιολόγηση ποιότητας ανάκτησης και στην PostgreSQL (με το `CONTEXTINDEX_TEST_MODEL_DIR`). |
+| `CONTEXTINDEX_TEST_EVAL_POSTGRES=1` | Εκτελεί την αξιολόγηση ποιότητας ανάκτησης και στο PostgreSQL (με το `CONTEXTINDEX_TEST_MODEL_DIR`). |
 
 Ένας τοπικός διακομιστής: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=<password> pgvector/pgvector:pg17`. Ποτέ μην ορίζετε αυτές τις μεταβλητές ώστε να δείχνουν σε
 βάση δεδομένων με πραγματικά δεδομένα.
@@ -176,7 +176,7 @@ dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait 
 | Εξερχόμενες συνδέσεις (μοντέλα, ενσωματώσεις) | `OutboundConnectionTests`, `Indexing/SecureDefaultsTests` |
 | Συνομιλία AI: απομόνωση, εξουσιοδότηση, παραπομπές, έγχυση προτροπών, απόκρυψη ευαίσθητων πληροφοριών, λήψεις, συγκατάθεση για απομακρυσμένα τελικά σημεία | `Chat/ChatPipelineTests`, `Chat/ChatDownloadTests`, `Chat/ChatRagUnitTests`, `Chat/ChatConcurrencyTests`, `OpenApi/OpenApiDocumentTests`, Web.Tests `ChatUiTests` |
 | Συνομιλία AI: τρόποι απάντησης, απόδοση σε πηγές, αναζήτηση στον ιστό, μνήμη | `Chat/ChatModesTests`, `Chat/ChatWebSearchTests`, `Chat/ChatAttributionTests`, `OutboundConnectionTests` |
-| Δέσμες ενεργειών ρόλων της PostgreSQL για Docker | `PostgreSql/DockerInitScriptTests` |
+| Δέσμες ενεργειών ρόλων του PostgreSQL για Docker | `PostgreSql/DockerInitScriptTests` |
 | Αρχεία που περιλαμβάνονται σε commit (χωρίς δεδομένα εκτέλεσης, μυστικά ή σημειώσεις AI· η ροή εργασίας CCA κατονομάζει την έκδοση και την τιμή κατακερματισμού της συμφωνίας) | `RepositoryHygieneTests` |
 
 Μια αλλαγή σε μία από αυτές τις περιοχές προσθέτει ή επεκτείνει μια δοκιμή στις αναφερόμενες κλάσεις.
