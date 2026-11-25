@@ -195,7 +195,7 @@
                     {
                         @* One line of the vector space (details on the Hardware tab): the device that made the vectors and the last check. *@
                         <div class="ci-xs ci-break @(vectorSpace.Decision is not null || vectorSpace.LastCheck is { Consistent: false } ? "ci-warning-text" : "ci-muted")"
-                             data-testid="profile-vector-space" data-ui-id="admin.models.profiles.vector-space" data-ui-key="@context.Id">
+                             data-testid="profile-vector-space" data-ui-id="admin.models.models-tab.profiles.vector-space" data-ui-key="@context.Id">
                             @L["EmbProfileVectors", EmbeddingDevices.IsCpu(vectorDevice) ? L["EmbHwDeviceCpu"].Value
                                 : ContextIndex.Modules.Chat.Runtime.GpuNames.Short(vectorSpace.ReferenceDeviceName ?? vectorDevice)]
                             @(vectorSpace.Decision is not null ? " · " + L["EmbProfileVectorsDecision"]

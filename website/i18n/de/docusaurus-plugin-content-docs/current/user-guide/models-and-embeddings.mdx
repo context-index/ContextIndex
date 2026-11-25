@@ -470,6 +470,28 @@ eine Kopie der Gewichte im Videospeicher; Chat-Modelle behalten auf einer geteil
 laufen (<span class="ci-ui">Platzierungs-Plugins</span>, `PUT /api/v1/admin/embedding-hardware/profiles/{id}/placement`). Ohne gültige
 Lizenz oder wenn das Plugin versagt, wird die eingebaute Platzierung verwendet (`embedding-hardware.placement-fell-back`).
 
+### Wann Vektoren neu eingebettet werden {#vector-checks}
+
+<span class="ci-ui">Wann werden Vektoren neu eingebettet?</span> (Tab „Hardware“, *Konsistenz der Vektoren*):
+
+- Ein anderes Modell, eine andere Variante, Genauigkeit oder Vektorgröße ist ein neuer Vektorraum: Jeder Chunk wird neu eingebettet.
+- Ein neuer GPU-Treiber, eine neue ONNX Runtime, ein neues Betriebssystem oder ein anderer Rechner führt nur die Prüftexte erneut aus: Solange die Vektoren übereinstimmen, wird nichts neu eingebettet.
+- Weichen sie ab (unter dem Schwellenwert), entscheidet die Ausweichrichtlinie: pausieren, weitermachen und markieren oder den Vektorraum wechseln.
+- Fehlt das Gerät, das die Vektoren erzeugt hat, die eingestellten Tage lang oder ist es nicht auf diesem Rechner, wählst du: hier neu einbetten, weitermachen und markieren oder weiter warten.
+- Vektoren abweichender Geräte werden nie in einem Vektorraum gemischt; ein verlassener Vektorraum behält seine Vektoren 30 Tage lang.
+
+**Womit die Vektoren erzeugt wurden.** Jede Prüfung hält den GPU-Treiber (DirectML: den Benutzermodus-Treiber des Adapters; CoreML: die macOS-Version), das Betriebssystem und einen gehashten Fingerabdruck des Rechners fest, und jeder Vektorraum behält die Prüfung des Geräts, das seine Vektoren erzeugt hat. Jeder spätere Vergleich (ein anderes Gerät, ein neuer Treiber, eine Stichprobe) erfolgt gegen diese Vektoren, so wie sie erzeugt wurden. Jede Profilzeile im Tab „Hardware“ hat <span class="ci-ui">Details des Vektorraums</span>: Modell und Genauigkeit, Modellschlüssel, das Gerät mit Treiber, ONNX Runtime und Betriebssystem, die letzte Prüfung (<span class="ci-ui">beim Laden</span>, <span class="ci-ui">nach einer Änderung</span>, <span class="ci-ui">Stichprobe</span>, <span class="ci-ui">von einer Administratorin oder einem Administrator geprüft</span>) und die nächste Stichprobe, den Schwellenwert und die geltende Ausweichrichtlinie sowie jedes mit diesen Vektoren verglichene Gerät. Die Profiltabelle im Tab „Modelle“ zeigt eine Zeile je lokalem Profil (<span class="ci-ui">Vektoren: …</span>), und ein pausierter Indexierungslauf verlinkt auf <span class="ci-ui">Vektorraum anzeigen</span>.
+
+**Treiber-Updates und Stichproben.** Ein neuer Treiber führt die Prüftexte beim nächsten Laden des Modells erneut aus; ein Modell, das geladen ist, während sich sein GPU-Treiber ändert, wird neu geladen (stündlich geprüft). <span class="ci-ui">Stichprobe alle</span> (Standard 168 Stunden; 0 schaltet es aus) bettet die Prüftexte auf dem Gerät eines geladenen Modells erneut ein; <span class="ci-ui">Vektoren jetzt prüfen</span> im „⋯“-Menü der Zeile tut das sofort. Sind die eigenen Vektoren des Geräts unter den Schwellenwert abgedriftet, greift die Ausweichrichtlinie, und die Administratoren erhalten die Benachrichtigung *Vektoren auf einem Gerät geändert*. *Neu einbetten auf …* verschiebt das Profil dann in einen neuen Vektorraum dieses Geräts (sein Modellschlüssel erhält eine neue Markierung; die alten Vektoren bleiben 30 Tage erhalten).
+
+**Ein Gerät, das nicht zurückkommt, oder der Datenordner auf einem anderen Rechner.** Fehlt das Gerät, das die Vektoren eines Profils erzeugt hat, <span class="ci-ui">Nachfragen, wenn ein Gerät fehlt seit</span> (Standard 7 Tage) oder läuft der Datenordner auf einem anderen Rechner, dessen Geräte nicht dieselben Vektoren erzeugen, fragt die Zeile <span class="ci-ui">Das Gerät, das diese Vektoren erzeugt hat, ist auf diesem Rechner nicht verfügbar</span>, und die Administratoren erhalten die Benachrichtigung *Vektorraum braucht eine Entscheidung*:
+
+- <span class="ci-ui">Hier auf … neu einbetten</span>: jeder Chunk wird auf dem Gerät neu eingebettet, auf dem das Modell jetzt geplant ist; die alten Vektoren bleiben 30 Tage erhalten.
+- <span class="ci-ui">Weitermachen und markieren</span>: der Vektorraum erhält die Richtlinie *weitermachen und markieren*: auf dem verfügbaren Gerät einbetten und diese Vektoren neu einbetten, falls das ursprüngliche Gerät zurückkommt.
+- <span class="ci-ui">Weiter warten</span>: du wirst nach derselben Anzahl Tage erneut gefragt.
+
+Auf einem anderen Rechner, dessen Gerät dieselben Vektoren erzeugt (etwa ein fp32-Modell auf einem anderen Prozessor), übernimmt dieses Gerät den Vektorraum ohne Nachfrage. Bis dahin wird nichts gemischt. API: `PUT /api/v1/admin/embedding-hardware/vector-checks` (`spotCheckHours` 0–8760, `deviceGoneDays` 1–365), `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space/decision` (`re-embed-here`, `continue-mark`, `keep-waiting`), `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space/check`; die Übersicht zeigt die Identität `vectorSpace` jedes Profils. Protokolliert: `embedding-hardware.vector-checks-changed`, `embedding-hardware.reprobed`, `embedding-hardware.spot-checked`, `embedding-hardware.machine-changed`, `embedding-hardware.device-gone`, `embedding-profile.vector-space-decided`.
+
 ### Bei Leerlauf entladen, und GPUs, die mit Chat-Modellen geteilt werden {#idle-unload}
 
 Ein geladenes lokales Modell belegt seinen Speicher (auf der CPU etwa das Doppelte seiner Dateien, auf einer GPU ihren Grafikspeicher), bis

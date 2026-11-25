@@ -472,6 +472,28 @@ GPU em simultâneo (<span class="ci-ui">Plugins de posicionamento</span>,
 `PUT /api/v1/admin/embedding-hardware/profiles/{id}/placement`). Sem uma licença válida, ou quando o plugin falha, é usado o
 posicionamento integrado (`embedding-hardware.placement-fell-back`).
 
+### Quando os vetores voltam a ser gerados {#vector-checks}
+
+<span class="ci-ui">Quando voltam a ser gerados os vetores?</span> (separador Hardware, *Coerência dos vetores*):
+
+- Outro modelo, variante, precisão ou tamanho de vetor é um novo espaço vetorial: todos os fragmentos voltam a ser gerados.
+- Um novo controlador da GPU, uma nova versão do ONNX Runtime, um novo sistema operativo ou outra máquina apenas repetem os textos de teste: enquanto os vetores coincidirem, nada volta a ser gerado.
+- Se diferirem (abaixo do limiar), decide a política de recurso: pausar, continuar e marcar ou mudar de espaço vetorial.
+- Se o dispositivo que criou os vetores faltar durante os dias configurados ou não estiver nesta máquina, escolhe: voltar a gerar aqui, continuar e marcar ou continuar à espera.
+- Os vetores de dispositivos que diferem nunca são misturados num espaço vetorial; um espaço vetorial abandonado mantém os seus vetores durante 30 dias.
+
+**Com que foram criados os vetores.** Cada teste regista o controlador da GPU (DirectML: o controlador em modo de utilizador do adaptador; CoreML: a versão do macOS), o sistema operativo e uma impressão digital com hash da máquina, e cada espaço vetorial guarda o teste do dispositivo que criou os seus vetores. Cada comparação posterior (outro dispositivo, um novo controlador, uma verificação pontual) é feita em relação a esses vetores tal como foram criados. Cada linha de perfil do separador Hardware tem <span class="ci-ui">Detalhes do espaço vetorial</span>: modelo e precisão, chave do modelo, o dispositivo com o controlador, ONNX Runtime e sistema operativo, a última verificação (<span class="ci-ui">ao carregar</span>, <span class="ci-ui">após uma alteração</span>, <span class="ci-ui">verificação pontual</span>, <span class="ci-ui">verificado por um administrador</span>) e a próxima verificação pontual, o limiar e a política de recurso em uso, e cada dispositivo comparado com estes vetores. A tabela de perfis do separador Modelos mostra uma linha por perfil local (<span class="ci-ui">Vetores: …</span>), e uma execução de indexação em pausa liga a <span class="ci-ui">Mostrar o espaço vetorial</span>.
+
+**Atualizações de controladores e verificações pontuais.** Um novo controlador repete os textos de teste no próximo carregamento do modelo; um modelo carregado enquanto o controlador da sua GPU muda é carregado de novo (verificado de hora a hora). <span class="ci-ui">Verificação pontual a cada</span> (168 horas por predefinição; 0 desativa) volta a gerar os textos de teste no dispositivo de um modelo carregado; <span class="ci-ui">Verificar os vetores agora</span> no menu «⋯» da linha fá-lo de imediato. Se os vetores do próprio dispositivo se desviaram abaixo do limiar, aplica-se a política de recurso e os administradores recebem a notificação *Vetores alterados num dispositivo*. *Voltar a gerar em …* passa então o perfil para um novo espaço vetorial desse dispositivo (a chave do modelo recebe uma nova marca; os vetores antigos são mantidos durante 30 dias).
+
+**Um dispositivo que não volta, ou a pasta de dados noutra máquina.** Se o dispositivo que criou os vetores de um perfil faltar durante <span class="ci-ui">Perguntar quando um dispositivo faltar durante</span> (7 dias por predefinição), ou a pasta de dados correr noutra máquina cujos dispositivos não criam os mesmos vetores, a linha mostra <span class="ci-ui">O dispositivo que criou estes vetores não está disponível nesta máquina</span> e os administradores recebem a notificação *Espaço vetorial a aguardar uma decisão*:
+
+- <span class="ci-ui">Voltar a gerar aqui em …</span>: todos os fragmentos voltam a ser gerados no dispositivo em que o modelo está agora planeado; os vetores antigos são mantidos durante 30 dias.
+- <span class="ci-ui">Continuar e marcar</span>: o espaço vetorial recebe a política *continuar e marcar*: gerar no dispositivo disponível e voltar a gerar esses vetores se o dispositivo original regressar.
+- <span class="ci-ui">Continuar à espera</span>: a pergunta volta após o mesmo número de dias.
+
+Noutra máquina cujo dispositivo cria os mesmos vetores (por exemplo, um modelo fp32 noutro processador), esse dispositivo assume o espaço vetorial sem perguntar. Entretanto, nada é misturado. API: `PUT /api/v1/admin/embedding-hardware/vector-checks` (`spotCheckHours` 0–8760, `deviceGoneDays` 1–365), `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space/decision` (`re-embed-here`, `continue-mark`, `keep-waiting`), `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space/check`; a vista geral mostra a identidade `vectorSpace` de cada perfil. Auditado: `embedding-hardware.vector-checks-changed`, `embedding-hardware.reprobed`, `embedding-hardware.spot-checked`, `embedding-hardware.machine-changed`, `embedding-hardware.device-gone`, `embedding-profile.vector-space-decided`.
+
 ### Descarregar quando inativo, e GPU partilhadas com os modelos de chat {#idle-unload}
 
 Um modelo local carregado ocupa a sua memória (no CPU cerca do dobro dos seus ficheiros, numa GPU a sua memória de vídeo) até ser
