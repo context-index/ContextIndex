@@ -28,7 +28,7 @@
     }
     @if (License?.Status is { } status)
     {
-        <dl class="ci-facts ci-facts-compact">
+        <dl class="ci-facts">
             @if (status.Licensee is { } licensee)
             {
                 <div><dt>@L["PluginLicenseLicensee"]</dt><dd data-testid="plugin-license-licensee">@licensee</dd></div>
@@ -58,7 +58,7 @@
     }
     @if (License?.Details is { } details)
     {
-        <dl class="ci-facts ci-facts-compact" data-testid="plugin-license-details" data-ui-id="admin.plugins.assemblies.card.license.details">
+        <dl class="ci-facts" data-testid="plugin-license-details" data-ui-id="admin.plugins.assemblies.card.license.details">
             <div><dt>@L["PluginLicenseCustomer"]</dt>
                 <dd class="ci-break" data-testid="plugin-license-customer">
                     @details.Customer.DisplayName &lt;@details.Customer.Email&gt;

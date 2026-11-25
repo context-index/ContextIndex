@@ -8,7 +8,7 @@
 
 Screenshots / videos / tutorials that show or explain each feature; *changed* until the assets it flagged are confirmed.
 
-- Account `account` (section): 7 / 0 / 1 — **changed**
+- Account `account` (section): 7 / 0 / 1
   - API keys `account.api-keys` (page): 4 / 0 / 1 — **changed**
     - Create API key `account.api-keys.create` (section): 4 / 0 / 1 — **changed**
       - Access `account.api-keys.create.access` (setting): 4 / 0 / 0 — **changed**
@@ -26,7 +26,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Show revoked `account.api-keys.list.show-revoked` (setting): 4 / 0 / 1 — **changed**
       - Status `account.api-keys.list.status` (element): 4 / 0 / 1 — **changed**
     - API key created `account.api-keys.secret` (dialog): 4 / 0 / 1 — **changed**
-  - Sign-in page layout `account.auth-layout` (section): 6 / 0 / 1 — **changed**
+  - Sign-in page layout `account.auth-layout` (section): 6 / 0 / 1
     - Busy mark on submit `account.auth-layout.busy-mark` (behavior): 6 / 0 / 1 — **changed**
     - Language `account.auth-layout.language-switch` (action): 6 / 0 / 1 — **changed**
     - Theme toggle `account.auth-layout.theme-toggle` (action): 6 / 0 / 1 — **changed**
@@ -1197,14 +1197,14 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Plugin status `admin.plugins.assemblies.card.status` (element): 0 / 0 / 1
         - Remove `admin.plugins.assemblies.card.uninstall` (action): 5 / 0 / 1 — **changed**
         - Publisher verification `admin.plugins.assemblies.card.verification` (element): 5 / 0 / 1
-    - Plugin catalog `admin.plugins.catalog` (section): 0 / 0 / 0 — **changed**
+    - Plugin catalog `admin.plugins.catalog` (section): 0 / 0 / 0
       - Use the plugin catalog `admin.plugins.catalog.enabled` (setting): 0 / 0 / 0
       - Check catalog `admin.plugins.catalog.refresh` (action): 0 / 0 / 0
       - Save `admin.plugins.catalog.save` (action): 0 / 0 / 0
       - Catalog address (https) `admin.plugins.catalog.url` (setting): 0 / 0 / 0
     - Command line equivalents `admin.plugins.cli` (behavior): 0 / 0 / 1
     - Embedding providers `admin.plugins.embedding-providers` (element): 5 / 0 / 1
-    - Extension points `admin.plugins.extension-points` (section): 0 / 0 / 0 — **changed**
+    - Extension points `admin.plugins.extension-points` (section): 0 / 0 / 0
       - Extension point row `admin.plugins.extension-points.point` (element): 0 / 0 / 0
       - Contribution (single) `admin.plugins.extension-points.select` (setting): 0 / 0 / 0
       - Contribution switch (multiple) `admin.plugins.extension-points.toggle` (setting): 0 / 0 / 0
@@ -1462,7 +1462,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Rename conversation `chat.header.rename` (action): 5 / 3 / 1 — **changed**
     - Show conversations / Hide conversations `chat.header.sidebar-toggle` (action): 5 / 3 / 1 — **changed**
     - New conversation `chat.header.title` (element): 5 / 3 / 1 — **changed**
-  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 1 — **changed**
+  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 1
   - The chat could not be loaded. `chat.load-error` (element): 5 / 3 / 1 — **changed**
   - Loading `chat.loading` (element): 3 / 1 / 1 — **changed**
   - Conversation `chat.log` (section): 5 / 3 / 1 — **changed**
@@ -1473,7 +1473,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Copy code `chat.log.answer.body.copy-code` (action): 0 / 0 / 1
         - Paragraph origin `chat.log.answer.body.origin-chips` (element): 1 / 2 / 1
       - Copy answer `chat.log.answer.copy` (action): 1 / 2 / 1
-      - Answer error `chat.log.answer.error` (element): 1 / 2 / 1 — **changed**
+      - Answer error `chat.log.answer.error` (element): 1 / 2 / 1
       - Helpful / Not helpful `chat.log.answer.feedback` (action): 5 / 3 / 1 — **changed**
       - Assistant `chat.log.answer.header` (element): 1 / 2 / 1
       - This answer used sources of projects you can no longer access; it is hidden. `chat.log.answer.hidden` (element): 1 / 2 / 1 — **changed**
@@ -1489,8 +1489,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Sources ({0}) `chat.log.answer.sources-toggle` (action): 1 / 2 / 1
       - Answer status `chat.log.answer.status` (element): 1 / 2 / 1
       - Project data looked up `chat.log.answer.tool-calls` (element): 1 / 2 / 1
-      - {0} notes `chat.log.answer.warnings` (element): 1 / 2 / 1 — **changed**
-      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 1 / 2 / 1 — **changed**
+      - {0} notes `chat.log.answer.warnings` (element): 1 / 2 / 1
+      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 1 / 2 / 1
     - Follows the answer `chat.log.auto-scroll` (behavior): 3 / 1 / 1 — **changed**
     - Allow access to your projects? `chat.log.consent` (section): 5 / 3 / 1
       - Allow for this conversation `chat.log.consent.allow` (action): 5 / 3 / 1 — **changed**
@@ -1523,7 +1523,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Export as .md `chat.memory-drawer.conversation.export` (action): 5 / 3 / 1 — **changed**
       - Save `chat.memory-drawer.conversation.save` (action): 5 / 3 / 1 — **changed**
       - Notes (Markdown) `chat.memory-drawer.conversation.text` (setting): 0 / 0 / 1
-    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 1 — **changed**
+    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 1
     - All my conversations `chat.memory-drawer.user` (section): 5 / 3 / 1 — **changed**
       - Clear memory `chat.memory-drawer.user.clear` (action): 5 / 3 / 1
       - Use these notes in answers `chat.memory-drawer.user.enabled` (setting): 5 / 3 / 1
@@ -1534,7 +1534,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - The model {0} of this conversation is no longer available. `chat.notices.model-no-longer-available` (element): 5 / 3 / 1
     - This model runs on another machine `chat.notices.remote-model` (element): 5 / 3 / 1
     - Resource warning `chat.notices.resource-warning` (element): 3 / 1 / 1
-    - Chat status warning `chat.notices.status` (element): 5 / 3 / 1 — **changed**
+    - Chat status warning `chat.notices.status` (element): 5 / 3 / 1
   - Options `chat.options-drawer` (dialog): 5 / 3 / 1
     - Evidence budget (tokens) `chat.options-drawer.context-budget` (setting): 5 / 3 / 1 — **changed**
     - Context window of the model: {0} tokens (prompt and answer). `chat.options-drawer.context-window` (element): 5 / 3 / 1 — **changed**
@@ -1765,7 +1765,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Load earlier lines `documents.id.toolbar.load-earlier` (action): 0 / 0 / 1
 - An unhandled error has occurred. `error` (page, /error): 0 / 0 / 1
   - Not found `error.not-found` (element): 0 / 0 / 1
-  - Something went wrong `error.unexpected` (element): 0 / 0 / 1 — **changed**
+  - Something went wrong `error.unexpected` (element): 0 / 0 / 1
 - Knowledge explorer `explore` (page, /explore): 1 / 0 / 1
   - Entity `explore.entity` (page): 1 / 0 / 1
     - Entity data for agents `explore.entity.agent-equivalents` (behavior): 0 / 0 / 1 — **changed**
@@ -2114,9 +2114,9 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Diagnostics `indexing.runs.table.show-diagnostics` (action): 5 / 2 / 1 — **changed**
   - Trigger `indexing.triggers` (element): 1 / 0 / 1
   - Visible runs `indexing.visibility` (behavior): 3 / 1 / 1 — **changed**
-- Workspace `layout` (section): 9 / 2 / 1 — **changed**
+- Workspace `layout` (section): 9 / 2 / 1
   - Access denied `layout.access-denied` (element): 0 / 0 / 1
-  - Workspace `layout.auth-layout-busy` (behavior): 6 / 0 / 1 — **changed**
+  - Workspace `layout.auth-layout-busy` (behavior): 6 / 0 / 1
   - Workspace `layout.authorizing` (element): 0 / 0 / 1
   - Confirm `layout.confirm-dialog` (dialog): 0 / 0 / 1
     - Confirm `layout.confirm-dialog.destructive` (element): 0 / 0 / 1
@@ -2149,7 +2149,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Model performance `layout.sidebar.ai.model-performance` (element): 1 / 2 / 1
       - Models & Embeddings `layout.sidebar.ai.models` (element): 1 / 2 / 1
     - Workspace `layout.sidebar.badges` (behavior): 6 / 2 / 1
-    - ContextIndex home `layout.sidebar.brand` (action): 7 / 2 / 1 — **changed**
+    - ContextIndex home `layout.sidebar.brand` (action): 7 / 2 / 1
     - Developers `layout.sidebar.developers` (section): 1 / 2 / 1
       - API Access `layout.sidebar.developers.api-access` (element): 1 / 2 / 1
       - API docs `layout.sidebar.developers.api-docs` (element): 1 / 2 / 1
@@ -2188,7 +2188,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Release notes `layout.sidebar.workspace.release-notes` (element): 1 / 2 / 1
       - Search `layout.sidebar.workspace.search` (element): 1 / 2 / 1
       - Support ContextIndex `layout.sidebar.workspace.support` (element): 1 / 2 / 1
-  - Workspace `layout.signed-out-shell` (behavior): 6 / 2 / 1 — **changed**
+  - Workspace `layout.signed-out-shell` (behavior): 6 / 2 / 1
   - Skip to content `layout.skip-link` (element): 7 / 0 / 1 — **changed**
   - Dismiss `layout.toasts` (element): 0 / 0 / 1
     - Notifications `layout.toasts.announce` (behavior): 0 / 0 / 1
@@ -2256,7 +2256,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Search code, docs, entities… `layout.top-bar.search-fallback` (element): 1 / 2 / 0
     - Do you like ContextIndex? Support the project `layout.top-bar.support-heart` (action): 7 / 2 / 1 — **changed**
     - Switch to light theme `layout.top-bar.theme` (action): 0 / 0 / 1
-      - Toggle dark mode `layout.top-bar.theme.static` (action): 6 / 0 / 1 — **changed**
+      - Toggle dark mode `layout.top-bar.theme.static` (action): 6 / 0 / 1
     - Profile `layout.top-bar.user-menu` (element): 1 / 0 / 1
       - API keys `layout.top-bar.user-menu.api-keys` (action): 1 / 0 / 1
       - Developers: API & MCP `layout.top-bar.user-menu.developers` (action): 1 / 0 / 1
