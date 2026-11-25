@@ -93,12 +93,14 @@ internal static class MediaFixture
         [Web + "wwwroot/css/tokens.css"] = """
             :root,
             [data-theme="dark"] {
+                color-scheme: dark;
                 --ci-bg: #000000;
                 --ci-accent: #00ff00;
                 --ci-shine: rgba(255, 255, 255, 0.1);
                 --ci-radius: 8px;
             }
             [data-theme="light"] {
+                color-scheme: light;
                 --ci-bg: #ffffff;
                 --ci-accent: #007700;
             }
