@@ -6,10 +6,16 @@ namespace ContextIndex.Showcase.Docs;
 /// <summary>
 /// Turns the raw documentation captures (<see cref="DocsShots"/>) into the published images: renders <c>templates/docs/shot.html</c>
 /// for every capture (page view, detail view, numbered highlights; see the template) with Chromium at device scale factor 2, encodes
-/// the full-colour result as WebP and writes it to <c>website/static/img/docs/&lt;name&gt;.&lt;lang&gt;.&lt;theme&gt;.webp</c>. The site's
+/// the full-colour result as WebP and writes it to <c>&lt;screenshots&gt;/img/docs/&lt;name&gt;.&lt;lang&gt;.&lt;theme&gt;.webp</c>, the
+/// checkout of the screenshot branch <c>docs-screenshots</c> (default <c>website/screenshots</c>; the images are not in main). The site's
 /// metadata, <c>website/src/data/screenshots.json</c>, gets the CSS size of every image and its numbered marks (region names in
 /// numbering order), which the site's &lt;Screenshot&gt; component checks against the numbers of the page. Images of screenshots that
 /// are no longer captured are removed.
+/// <para>
+/// Only the languages of the run are touched (<c>--langs</c>, else the languages of the captures): the images and the metadata of the
+/// other languages stay as they are. Several generator processes (one per language, each with its own work folder) can compose at the
+/// same time: each writes its own images, and the metadata file is merged under a lock file.
+/// </para>
 /// </summary>
 public sealed class DocsComposer(ShowcaseOptions options, string captureDirectory, Action<string> log)
 {
@@ -17,7 +23,12 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
     {
         var manifest = DocsShots.Load(captureDirectory);
         if (manifest.Count == 0) throw new InvalidOperationException($"No documentation captures in {captureDirectory}: run without --compose-only first.");
-        var imageRoot = Path.Combine(options.SiteDirectory, "static", "img", "docs");
+        var imageRoot = Path.Combine(options.ScreenshotsDirectory, "img", "docs");
+        if (!options.CheckMarkers && !File.Exists(Path.Combine(options.ScreenshotsDirectory, ".git")) && !Directory.Exists(Path.Combine(options.ScreenshotsDirectory, ".git")))
+            log($"  warning: {options.ScreenshotsDirectory} is not a checkout of the screenshot branch (website/scripts/fetch-screenshots.mjs --worktree); the images cannot be committed from there");
+        var languages = (options.Languages ?? manifest.Select(p => p.Value!["language"]!.GetValue<string>()).Distinct().ToList())
+            .ToHashSet(StringComparer.Ordinal);
+        log($"  languages: {string.Join(", ", languages.Order(StringComparer.Ordinal))}");
         var dataFile = Path.Combine(options.SiteDirectory, "src", "data", "screenshots.json");
         var only = options.Only?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var existing = File.Exists(dataFile) && JsonNode.Parse(await File.ReadAllTextAsync(dataFile)) is JsonObject previous ? previous : new JsonObject();
@@ -54,8 +65,9 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             var name = shot["name"]!.GetValue<string>();
             var language = shot["language"]!.GetValue<string>();
             var theme = shot["theme"]!.GetValue<string>();
+            if (!languages.Contains(language)) continue;
             var relative = $"img/docs/{Path.ChangeExtension(shot["file"]!.GetValue<string>(), "." + options.DocsFormat)}";
-            var file = Path.Combine(options.SiteDirectory, "static", relative.Replace('/', Path.DirectorySeparatorChar));
+            var file = Path.Combine(options.ScreenshotsDirectory, relative.Replace('/', Path.DirectorySeparatorChar));
             written.Add(Path.GetFullPath(file));
 
             if (options.CheckMarkers && only is not null && !only.Any(o => name.StartsWith(o, StringComparison.Ordinal))) continue;
@@ -146,19 +158,58 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             return;
         }
 
-        // Images of screenshots that are no longer captured.
+        // Images of screenshots that are no longer captured, in the languages of this run (<name>.<lang>.<theme>.<ext>).
         if (Directory.Exists(imageRoot))
             foreach (var stale in Directory.EnumerateFiles(imageRoot, "*.*", SearchOption.AllDirectories)
                          .Where(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
+                         .Where(f => Path.GetFileName(f).Split('.') is { Length: >= 4 } parts && languages.Contains(parts[^3]))
                          .Where(f => !written.Contains(Path.GetFullPath(f))))
             {
-                log($"  removing {Path.GetRelativePath(options.SiteDirectory, stale)} (no longer captured)");
+                log($"  removing {Path.GetRelativePath(options.ScreenshotsDirectory, stale)} (no longer captured)");
                 File.Delete(stale);
             }
 
+        // The metadata: this run's languages replaced, the others kept; merged under a lock (other processes may write theirs now).
         Directory.CreateDirectory(Path.GetDirectoryName(dataFile)!);
-        await File.WriteAllTextAsync(dataFile, data.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
+        await using (await LockAsync(dataFile + ".lock"))
+        {
+            var current = File.Exists(dataFile) && JsonNode.Parse(await File.ReadAllTextAsync(dataFile)) is JsonObject read ? read : new JsonObject();
+            var merged = new JsonObject();
+            foreach (var name in current.Select(p => p.Key).Concat(data.Select(p => p.Key)).Distinct().Order(StringComparer.Ordinal).ToList())
+            {
+                var byLanguage = new JsonObject();
+                var kept = current[name] as JsonObject;
+                var fresh = data[name] as JsonObject;
+                var keys = (kept?.Select(p => p.Key) ?? []).Concat(fresh?.Select(p => p.Key) ?? []).Distinct().Order(StringComparer.Ordinal).ToList();
+                foreach (var language in keys)
+                {
+                    var source = languages.Contains(language) ? fresh?[language] : kept?[language];
+                    if (source is JsonObject themes)
+                        byLanguage[language] = new JsonObject(themes.OrderBy(t => t.Key, StringComparer.Ordinal)
+                            .Select(t => KeyValuePair.Create(t.Key, t.Value?.DeepClone())).ToList());
+                }
+                if (byLanguage.Count > 0) merged[name] = byLanguage;
+            }
+            await File.WriteAllTextAsync(dataFile, merged.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
+        }
         log($"Documentation screenshots: {bytes / 1024} KB written to {imageRoot}");
+    }
+
+    /// <summary>A lock between generator processes: the file is held open exclusively (and deleted when closed).</summary>
+    private static async Task<FileStream> LockAsync(string path)
+    {
+        var deadline = DateTime.UtcNow.AddMinutes(10);
+        while (true)
+        {
+            try
+            {
+                return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+            }
+            catch (IOException) when (DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(200);
+            }
+        }
     }
 
     private static readonly JsonSerializerOptions CheckJson = new(JsonSerializerDefaults.Web);

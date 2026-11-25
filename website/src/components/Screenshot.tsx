@@ -2,17 +2,22 @@ import React, {type ReactNode} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import clsx from 'clsx';
-import shots from '@site/src/data/screenshots.json';
+import {usePluginData} from '@docusaurus/useGlobalData';
 import styles from './Screenshot.module.css';
 
 /**
  * A screenshot of the real application in the reader's theme and language.
  *
  * The images are finished compositions of the screenshot generator (tools/showcase, `--scenario docs`): the page in a browser window
- * or a component floated on a backdrop, with the numbered highlights drawn in. The generator writes
- * static/img/docs/<name>.<lang>.<theme>.webp and src/data/screenshots.json (CSS size and the numbered marks of every variant). Both
- * theme variants are rendered; CSS shows the one that matches the site's colour mode (like @theme/ThemedImage). Arabic pages get the
- * Arabic capture, every other language the English capture.
+ * or a component floated on a backdrop, with the numbered highlights drawn in. The generator writes the images to the branch
+ * docs-screenshots (img/docs/<name>.<lang>.<theme>.webp; `npm run fetch-screenshots` puts it into website/screenshots) and their CSS size
+ * and numbered marks to src/data/screenshots.json, which the plugin ci-screenshots (docusaurus.config.ts) hands to this component as
+ * global data: the English entries and those of the page's language. The marks are checked in every language's build. Both theme variants are rendered; CSS shows the one that matches the site's colour
+ * mode (like @theme/ThemedImage). Every page gets the capture in its own language; a language without this screenshot (or without one
+ * of its themes) gets the English one. English is required for every screenshot.
+ *
+ * A production build links the images at the root of the site (customFields.screenshotBaseUrl, docusaurus.config.ts), where they are
+ * copied once for all languages; the development server serves them in its own language's base path.
  *
  * `marks` repeats the numbers of the image for the reader of the source: the build fails when they differ from the numbers drawn
  * into the image, so the numbered list below an image always matches it.
@@ -45,7 +50,6 @@ type Props = {
   pending?: boolean;
 };
 
-const data = shots as unknown as Record<string, Shot>;
 
 function checkMarks(name: string, marks: Mark[], shot: Shot): void {
   const expected = marks
@@ -72,7 +76,10 @@ function checkMarks(name: string, marks: Mark[], shot: Shot): void {
 }
 
 function Image({variant, theme, alt, width}: {variant: Variant; theme: string; alt: string; width?: number}): ReactNode {
-  const src = useBaseUrl(variant.src);
+  const {siteConfig} = useDocusaurusContext();
+  const root = siteConfig.customFields?.screenshotBaseUrl as string | null | undefined;
+  const localized = useBaseUrl(variant.src);
+  const src = root ? `${root}${variant.src}` : localized;
   return (
     <a
       href={src}
@@ -87,6 +94,7 @@ function Image({variant, theme, alt, width}: {variant: Variant; theme: string; a
 
 export default function Screenshot({name, alt, caption, marks = [], width, pending = false}: Props): ReactNode {
   const {i18n} = useDocusaurusContext();
+  const data = usePluginData('ci-screenshots') as Record<string, Shot>;
   const shot = data[name];
   if (!shot?.en && pending) {
     return process.env.NODE_ENV === 'development' ? (
@@ -102,13 +110,14 @@ export default function Screenshot({name, alt, caption, marks = [], width, pendi
     throw new Error(`Screenshot "${name}" is missing; run the screenshot generator (tools/showcase --scenario docs).`);
   }
   checkMarks(name, marks, shot);
-  const language = i18n.currentLocale === 'ar' && shot.ar ? 'ar' : 'en';
-  const variants = shot[language];
+  // The page's language, else English (per theme: a language may have only one of them).
+  const pick = (theme: string): Variant | undefined => shot[i18n.currentLocale]?.[theme] ?? shot.en[theme];
   return (
     <figure className={styles.figure}>
-      {['light', 'dark'].map(theme =>
-        variants[theme] ? <Image key={theme} variant={variants[theme]} theme={theme} alt={alt} width={width} /> : null,
-      )}
+      {['light', 'dark'].map(theme => {
+        const variant = pick(theme);
+        return variant ? <Image key={theme} variant={variant} theme={theme} alt={alt} width={width} /> : null;
+      })}
       {caption ? <figcaption className={styles.caption}>{caption}</figcaption> : null}
     </figure>
   );

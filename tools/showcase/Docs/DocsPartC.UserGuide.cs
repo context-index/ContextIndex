@@ -130,6 +130,8 @@ public sealed partial class DocsPartC
                         log($"    indexing/now [{variant}]: the rebuild finished before this variant; its previous capture is kept");
                         continue;
                     }
+                    // The summary of all runs beside its bar, as in English (Greek wraps it onto a line of its own, just above the run).
+                    var window = await shots.FitRowAsync(livePage, "[data-testid=indexing-overall] .ci-lio-label", "[data-testid=indexing-overall-text]", "indexing/now");
                     await DetailAsync(livePage, variant, "indexing/now", "[data-testid=indexing-now]", new Regions
                     {
                         { "project", ".ci-progress-line > a" },
@@ -138,6 +140,7 @@ public sealed partial class DocsPartC
                         { "percent", ".ci-progress-line > .ci-push" },
                         { "cancel", ".ci-progress-line > button" },
                     });
+                    await DocsShots.RestoreWindowAsync(livePage, window);
                 }
                 foreach (var (variant, livePage) in pages)
                 {

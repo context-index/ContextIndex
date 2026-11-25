@@ -6,11 +6,14 @@
   "scripts": {
     "docusaurus": "docusaurus",
     "start": "docusaurus start --host 127.0.0.1",
+    "prebuild": "node scripts/check-screenshots.mjs",
     "build": "docusaurus build",
     "serve": "docusaurus serve --host 127.0.0.1",
     "clear": "docusaurus clear",
     "write-translations": "docusaurus write-translations",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "fetch-screenshots": "node scripts/fetch-screenshots.mjs",
+    "check-screenshots": "node scripts/check-screenshots.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",
