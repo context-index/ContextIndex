@@ -49,7 +49,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 اختبار قاعدة بيانات إدارة: إمكانية الوصول، والدعم، وpgvector، ومع PostgreSQL ما إذا كان الدور قادرًا على إنشاء قواعد البيانات (CREATEDB).
 
-success=false مع canCreateDatabases=false وprivilege (الإصلاح ALTER ROLE ... CREATEDB;) عندما لا يستطيع دور PostgreSQL إنشاء قواعد البيانات: يمكن أن يحصل كل مشروع على قاعدة بيانات خاصة به. يُنشئ useSavedConnection=true الاتصال على الخادم من اتصال PostgreSQL المحفوظ (لا تُعاد كلمة المرور أبدًا).
+success=false مع canCreateDatabases=false وprivilege (الإصلاح ALTER ROLE ... CREATEDB;) عندما لا يستطيع دور PostgreSQL إنشاء قواعد البيانات، لأن كل مشروع يمكن أن تكون له قاعدة بيانات مستقلة. يُنشئ useSavedConnection=true الاتصال على الخادم من اتصال PostgreSQL المحفوظ (لا تُعاد كلمة المرور أبدًا).
 
 | | |
 |---|---|
