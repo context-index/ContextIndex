@@ -1,10 +1,10 @@
 ---
 title: "يتعذّر على وكيل البرمجة استخدام ContextIndex"
-description: "خادم MCP لا يبدأ، أو لا يرى الوكيل أدوات أو مشاريع، أو يرى بيانات قديمة، أو يُرفض الاتصال بخادم MCP البعيد: الأسباب والحلول لاتصالات stdio وHTTP."
+description: "خادم MCP لا يبدأ، أو لا يرى الوكيل أدوات أو مشاريع، أو يرى بيانات قديمة، أو يُرفض الاتصال بخادم MCP عن بُعد: الأسباب والحلول لاتصالات stdio وHTTP."
 ---
 
 يصل وكلاء البرمجة إلى ContextIndex بطريقتين: إما أن يبدؤوا **خادم MCP المحلي** (`contextindex mcp`، عبر stdio) بأنفسهم، أو أن
-يتصلوا **بنقطة نهاية MCP البعيدة** لمضيف ويب قيد التشغيل (`http(s)://<host>/mcp`). راجع [ربط عميل](../mcp/connect-a-client)
+يتصلوا **بنقطة نهاية MCP عن بُعد** لمضيف ويب قيد التشغيل (`http(s)://<host>/mcp`). راجع [ربط عميل](../mcp/connect-a-client)
 لإعداد الاتصال.
 
 ## محلي (stdio) {#local-stdio}
@@ -28,7 +28,7 @@ description: "خادم MCP لا يبدأ، أو لا يرى الوكيل أدو�
 /path/to/cli/contextindex info          # shows the data directory, the database and the projects
 ```
 
-## بعيد (HTTP) {#remote-http}
+## عن بُعد (HTTP) {#remote-http}
 
 | الاستجابة | السبب | الحل |
 |---|---|---|
@@ -37,7 +37,7 @@ description: "خادم MCP لا يبدأ، أو لا يرى الوكيل أدو�
 | `invalid_token`: *The access token is invalid, expired or revoked.* | انتهت صلاحية رمز OAuth أو أُلغي (بسبب تغيير كلمة المرور أو الدور أو الحساب). | سجّل الدخول مجددًا في العميل. |
 | `400` *HTTPS is required.* | استخدام OAuth عبر HTTP غير المشفّر من جهاز آخر. | استخدم HTTPS. |
 | `503` *The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. …* | الوضع المركزي دون `PublicBaseUrl` أو تحديد صريح لـ `AllowedHosts`. | اضبط `ContextIndex:PublicBaseUrl`. |
-| لا يستجيب `/mcp` بوصفه نقطة نهاية MCP (بل يعرض صفحة أو رسالة *not found*) | MCP البعيد معطَّل (`ContextIndex:RemoteMcp:Enabled=false`). | فعّله، أو استخدم الخادم المحلي. |
+| لا يستجيب `/mcp` بوصفه نقطة نهاية MCP (بل يعرض صفحة أو رسالة *not found*) | MCP عن بُعد معطَّل (`ContextIndex:RemoteMcp:Enabled=false`). | فعّله، أو استخدم الخادم المحلي. |
 | `429` *Too many requests. Wait before retrying.* | الحد المسموح به لكل مفتاح (240 طلبًا في الدقيقة افتراضيًا). | خفّض معدل الطلبات، أو ارفع قيمة `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |
 | يفشل الاتصال قبل تلقي أي استجابة | العنوان غير صحيح، أو أن الخادم يعمل في الوضع المحلي على جهاز آخر، أو أن وكيلًا يحظر الاتصال. | تحقّق من URL في المتصفح: `https://<host>/health`. |
 
@@ -45,5 +45,5 @@ description: "خادم MCP لا يبدأ، أو لا يرى الوكيل أدو�
 
 ## صفحات ذات صلة {#related-pages}
 
-- [ربط عميل](../mcp/connect-a-client)، [MCP البعيد](../mcp/remote-mcp)
+- [ربط عميل](../mcp/connect-a-client)، [MCP عن بُعد](../mcp/remote-mcp)
 - [البدء السريع ← ربط وكيل البرمجة](../getting-started/quick-start#7-connect-your-coding-agent-mcp)

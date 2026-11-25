@@ -30,7 +30,7 @@
   <data name="LastUsedAgo" xml:space="preserve"><value>استُخدم {0}</value></data>
   <data name="ZoomOut" xml:space="preserve"><value>تصغير</value></data>
   <data name="ZoomIn" xml:space="preserve"><value>تكبير</value></data>
-  <data name="YourCredentialsHint" xml:space="preserve"><value>مفاتيح API النشطة التي تستطيع استخدامها مع MCP البعيد وHTTP API.</value></data>
+  <data name="YourCredentialsHint" xml:space="preserve"><value>مفاتيح API النشطة التي تستطيع استخدامها مع MCP عن بُعد وHTTP API.</value></data>
   <data name="YourCredentials" xml:space="preserve"><value>بيانات اعتمادك</value></data>
   <data name="WizardSummaryHint" xml:space="preserve"><value>يُفحص كل مجلد وفق سياسة المصادر على الخادم أثناء الكتابة.</value></data>
   <data name="UncommittedHint" xml:space="preserve"><value>من نسخة عمل تحتوي على تغييرات غير مودَعة.</value></data>
@@ -74,7 +74,7 @@
   <data name="RespectGitIgnoreHint" xml:space="preserve"><value>لا تُفهرس الملفات التي يتجاهلها Git.</value></data>
   <data name="ResetFilters" xml:space="preserve"><value>إعادة تعيين عوامل التصفية</value></data>
   <data name="RemoveDuplicate" xml:space="preserve"><value>إزالة المكرر</value></data>
-  <data name="RemoteHttpTab" xml:space="preserve"><value>بعيد · HTTP</value></data>
+  <data name="RemoteHttpTab" xml:space="preserve"><value>عن بُعد · HTTP</value></data>
   <data name="ReadOnly" xml:space="preserve"><value>للقراءة فقط</value></data>
   <data name="ProjectSummary" xml:space="preserve"><value>ملخص المشروع</value></data>
   <data name="ProjectSetupSteps" xml:space="preserve"><value>خطوات إعداد المشروع</value></data>
@@ -260,8 +260,8 @@
   <data name="Role_Maintainer" xml:space="preserve"><value>مشرف</value></data>
   <data name="Role_Administrator" xml:space="preserve"><value>مسؤول</value></data>
   <data name="RemoveFilter" xml:space="preserve"><value>إزالة عامل التصفية {0}</value></data>
-  <data name="RemoteMcpOff" xml:space="preserve"><value>نقطة نهاية MCP البعيدة معطَّلة</value></data>
-  <data name="RemoteMcpEnabled" xml:space="preserve"><value>نقطة نهاية MCP البعيدة مفعَّلة</value></data>
+  <data name="RemoteMcpOff" xml:space="preserve"><value>نقطة نهاية MCP عن بُعد معطَّلة</value></data>
+  <data name="RemoteMcpEnabled" xml:space="preserve"><value>نقطة نهاية MCP عن بُعد مفعَّلة</value></data>
   <data name="RecentActivity" xml:space="preserve"><value>النشاط الأخير</value></data>
   <data name="RangeOfTotal" xml:space="preserve"><value>{0}–{1} من {2}</value></data>
   <data name="ProjectCount" xml:space="preserve"><value>{0, plural, zero {# مشروع} one {مشروع واحد} two {مشروعان} few {# مشاريع} many {# مشروعًا} other {# مشروع}}</value></data>
@@ -500,7 +500,7 @@
   <data name="ApiKeySecret" xml:space="preserve"><value>القيمة السرية لمفتاح API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>انسخ المفتاح الآن. يُعرض مرة واحدة فقط ولا يمكن استرداده.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>أرسله في الترويسة X-Api-Key أو Authorization: Bearer &lt;key&gt;. خزّنه في مخزن أسرار أو في متغير بيئة.</value></data>
-  <data name="ApiKeysSubtitle" xml:space="preserve"><value>مفاتيح شخصية للقراءة فقط، تُستخدم مع HTTP API وعملاء MCP البعيدين.</value></data>
+  <data name="ApiKeysSubtitle" xml:space="preserve"><value>مفاتيح شخصية للقراءة فقط، تُستخدم مع HTTP API وعملاء MCP عن بُعد.</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>تطبيق عوامل التصفية</value></data>
   <data name="ApprovedHashes" xml:space="preserve"><value>{0, plural, zero {# تجزئة تجميع معتمدة} one {تجزئة تجميع معتمدة واحدة} two {تجزئتا تجميع معتمدتان} few {# تجزئات تجميع معتمدة} many {# تجزئة تجميع معتمدةً} other {# تجزئة تجميع معتمدة}}</value></data>
   <data name="ApprovedOnly" xml:space="preserve"><value>المعرفة المعتمدة فقط</value></data>
@@ -979,10 +979,10 @@
   <data name="RelationshipsByCertainty" xml:space="preserve"><value>العلاقات حسب درجة اليقين</value></data>
   <data name="RelationshipsTruncated" xml:space="preserve"><value>تُعرض العلاقات الأولى فقط.</value></data>
   <data name="RemoteAllowed" xml:space="preserve"><value>مسموح عن بُعد</value></data>
-  <data name="RemoteMcpDisabled" xml:space="preserve"><value>نقطة نهاية MCP البعيدة معطَّلة (ContextIndex:RemoteMcp:Enabled = false).</value></data>
+  <data name="RemoteMcpDisabled" xml:space="preserve"><value>نقطة نهاية MCP عن بُعد معطَّلة (ContextIndex:RemoteMcp:Enabled = false).</value></data>
   <data name="RemoteMcpHint" xml:space="preserve"><value>نقطة نهاية Streamable HTTP لمساعدي الذكاء الاصطناعي على أجهزة أخرى، وتجري المصادقة بمفتاح API شخصي.</value></data>
   <data name="RemoteMcpKeyHint" xml:space="preserve"><value>استبدل cix_YOUR_API_KEY بمفتاح من صفحة مفاتيح API، أو احتفظ به في متغير بيئة.</value></data>
-  <data name="RemoteMcpTitle" xml:space="preserve"><value>MCP بعيد (Streamable HTTP)</value></data>
+  <data name="RemoteMcpTitle" xml:space="preserve"><value>MCP عن بُعد (Streamable HTTP)</value></data>
   <data name="RemoteUrl" xml:space="preserve"><value>عنوان URL البعيد</value></data>
   <data name="RemoteUrlHint" xml:space="preserve"><value>https://, ssh://, git@host:path أو file://</value></data>
   <data name="Remove" xml:space="preserve"><value>إزالة</value></data>
@@ -3983,8 +3983,8 @@
   <data name="NtfTargets" xml:space="preserve"><value>أين تتلقى الإشعارات</value></data>
   <data name="NtfTargetsHint" xml:space="preserve"><value>تُرسل رسائل الاختبار إلى وجهاتك فقط.</value></data>
   <data name="NtfChannelOff" xml:space="preserve"><value>لم يُعدّها أحد المسؤولين</value></data>
-  <data name="NtfNoEmail" xml:space="preserve"><value>لا يحتوي ملفك الشخصي على عنوان بريد إلكتروني. اطلب من أحد المسؤولين إضافته.</value></data>
-  <data name="NtfEmailFromProfile" xml:space="preserve"><value>العنوان المسجّل في ملفك الشخصي.</value></data>
+  <data name="NtfNoEmail" xml:space="preserve"><value>لا يحتوي الملف التعريفي على عنوان بريد إلكتروني. اطلب من أحد المسؤولين إضافته.</value></data>
+  <data name="NtfEmailFromProfile" xml:space="preserve"><value>العنوان المسجّل في الملف التعريفي.</value></data>
   <data name="NtfSendTest" xml:space="preserve"><value>إرسال اختبار</value></data>
   <data name="NtfTelegramConnected" xml:space="preserve"><value>مرتبط</value></data>
   <data name="NtfDisconnect" xml:space="preserve"><value>فصل</value></data>
@@ -4176,7 +4176,7 @@
   <data name="Svc_NtfMandatory" xml:space="preserve"><value>فرض أحد المسؤولين إشعارات من النوع '{0}' على هذه القناة.</value></data>
   <data name="Svc_NtfQuietHoursInvalid" xml:space="preserve"><value>تتطلب ساعات الهدوء وقت بدء ووقت انتهاء بين 00:00 و23:59.</value></data>
   <data name="Svc_NtfTimeZoneInvalid" xml:space="preserve"><value>المنطقة الزمنية '{0}' غير معروفة.</value></data>
-  <data name="Svc_NtfNoEmailAddress" xml:space="preserve"><value>لا يحتوي ملفك الشخصي على عنوان بريد إلكتروني؛ اطلب من أحد المسؤولين إضافته.</value></data>
+  <data name="Svc_NtfNoEmailAddress" xml:space="preserve"><value>لا يحتوي الملف التعريفي على عنوان بريد إلكتروني؛ اطلب من أحد المسؤولين إضافته.</value></data>
   <data name="Svc_NtfTestFailed" xml:space="preserve"><value>تعذّر إرسال رسالة الاختبار: {0}</value></data>
   <data name="Svc_NtfDeliveryNotFound" xml:space="preserve"><value>لم يُعثر على عملية التسليم.</value></data>
   <data name="Svc_NtfDeliveryNotRetryable" xml:space="preserve"><value>لا يمكن إعادة إرسال إلا عمليات التسليم الفاشلة أو المحجوبة أو قيد إعادة المحاولة.</value></data>
@@ -5151,7 +5151,7 @@
   <data name="RecoveryCodesConfirmRequired" xml:space="preserve"><value>أكّد أنك حفظت الرموز. أُنشئت رموز جديدة، فاحفظها.</value></data>
   <data name="RecoveryCodesOutdated" xml:space="preserve"><value>استُبدلت تلك الرموز (مثلًا في علامة تبويب أخرى). احفظ هذه الرموز الجديدة بدلًا منها، فالسابقة لا تعمل.</value></data>
   <data name="RecoveryCodesAlreadySaved" xml:space="preserve"><value>رموز الاسترداد محفوظة. الرموز غير المستخدمة: {0}.</value></data>
-  <data name="RecoveryCodesRegenerateInProfile" xml:space="preserve"><value>يمكنك إنشاء مجموعة جديدة في أي وقت من ملفك الشخصي.</value></data>
+  <data name="RecoveryCodesRegenerateInProfile" xml:space="preserve"><value>يمكنك إنشاء مجموعة جديدة في أي وقت من الملف التعريفي.</value></data>
   <data name="RecoveryCodesPrintTitle" xml:space="preserve"><value>رموز استرداد ContextIndex · {0}</value></data>
   <data name="RecoveryCodesDownload" xml:space="preserve"><value>تنزيل (.txt)</value></data>
   <data name="RecoveryCodesPrint" xml:space="preserve"><value>طباعة</value></data>
@@ -5817,17 +5817,17 @@
   <data name="EmbHwIdleLabel" xml:space="preserve"><value>إلغاء التحميل بعد</value></data>
   <data name="EmbHwIdleDefault" xml:space="preserve"><value>الافتراضي: {0}</value></data>
   <data name="EmbHwIdleNever" xml:space="preserve"><value>أبدًا</value></data>
-  <data name="EmbHwIdleMinutes" xml:space="preserve"><value>{0} دقيقة</value></data>
-  <data name="EmbHwIdleNow" xml:space="preserve"><value>يُلغى تحميل النماذج المحمَّلة بعد {0} دقيقة دون استخدام.</value></data>
+  <data name="EmbHwIdleMinutes" xml:space="preserve"><value>{0, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقةً} other {# دقيقة}}</value></data>
+  <data name="EmbHwIdleNow" xml:space="preserve"><value>يُلغى تحميل النماذج المحمَّلة بعد {0, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقةً} other {# دقيقة}} دون استخدام.</value></data>
   <data name="EmbHwIdleNowNever" xml:space="preserve"><value>تبقى النماذج المحمَّلة في الذاكرة إلى أن يُلغي أحد المسؤولين تحميلها.</value></data>
-  <data name="EmbHwIdleSaved" xml:space="preserve"><value>حُفظ الإعداد: يُلغى تحميل النماذج المحمَّلة بعد {0} دقيقة دون استخدام.</value></data>
+  <data name="EmbHwIdleSaved" xml:space="preserve"><value>حُفظ الإعداد: يُلغى تحميل النماذج المحمَّلة بعد {0, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقةً} other {# دقيقة}} دون استخدام.</value></data>
   <data name="EmbHwIdleSavedNever" xml:space="preserve"><value>حُفظ الإعداد: لن يُلغى تحميل النماذج المحمَّلة تلقائيًا بعد الآن.</value></data>
   <data name="EmbHwGpuSharingOff" xml:space="preserve"><value>مشاركة وحدة GPU مع نماذج المحادثة معطَّلة (ContextIndex:Embeddings:ShareGpuWithChat = false): فلا تُفسح نماذج التضمين المجال لنماذج المحادثة، ولا تتنحّى لها عن وحدة GPU.</value></data>
-  <data name="LuUnloadedIdle" xml:space="preserve"><value>أُلغي تحميله بعد {0} دقيقة من الخمول</value></data>
+  <data name="LuUnloadedIdle" xml:space="preserve"><value>أُلغي تحميله بعد {0, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقةً} other {# دقيقة}} من الخمول</value></data>
   <data name="LuUnloadedForChat" xml:space="preserve"><value>أُلغي تحميله لتحرير وحدة GPU من أجل {0}</value></data>
   <data name="LuUnloadedManual" xml:space="preserve"><value>ألغى {0} تحميله</value></data>
   <data name="LuCpuForChat" xml:space="preserve"><value>يعمل على المعالج المركزي CPU: تحتاج نماذج المحادثة إلى وحدة GPU</value></data>
   <data name="AiEvtGpuShared" xml:space="preserve"><value>حُرِّرت وحدة GPU: أُلغي تحميل نموذج التضمين الخامل {0}</value></data>
   <data name="AiEvtKind_gpu_shared" xml:space="preserve"><value>حرَّر نموذج تضمين وحدة GPU</value></data>
-  <data name="Svc_EmbeddingIdleUnloadRange" xml:space="preserve"><value>يجب أن تكون مدة الخمول بين 0 (أبدًا) و10080 دقيقة (أسبوع).</value></data>
+  <data name="Svc_EmbeddingIdleUnloadRange" xml:space="preserve"><value>يجب أن تكون مدة الخمول بالدقائق بين 0 (أبدًا) و10080 (أسبوع).</value></data>
 </root>

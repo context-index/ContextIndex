@@ -1,6 +1,6 @@
 ---
 title: "الوصول عبر API"
-description: "مفاتيح API شخصية للقراءة فقط لواجهة HTTP API وعملاء MCP البعيدين: إنشاؤها وقصر نطاقها على مشاريع وانتهاء صلاحيتها والسر الذي يُعرض مرة واحدة وقائمة المفاتيح وإبطالها."
+description: "مفاتيح API شخصية للقراءة فقط لواجهة HTTP API وعملاء MCP عن بُعد: إنشاؤها وقصر نطاقها على مشاريع وانتهاء صلاحيتها والسر الذي يُعرض مرة واحدة وقائمة المفاتيح وإبطالها."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -25,7 +25,7 @@ ContextIndex باسمك للبحث في المشاريع التي يمكنك ق�
 1. <span class="ci-ui">إنشاء مفتاح API</span>: اسم المفتاح الجديد ومشاريعه وانتهاء صلاحيته. راجع [إنشاء مفتاح](#creating-a-key).
 2. <span class="ci-ui">مفاتيح API</span>: مفاتيحك وحالاتها. راجع [قائمة المفاتيح](#the-key-list).
 
-عنوان الصفحة هو <span class="ci-ui">مفاتيح API</span>: <span class="ci-ui">مفاتيح شخصية للقراءة فقط، تُستخدم مع HTTP API وعملاء MCP البعيدين.</span>
+عنوان الصفحة هو <span class="ci-ui">مفاتيح API</span>: <span class="ci-ui">مفاتيح شخصية للقراءة فقط، تُستخدم مع HTTP API وعملاء MCP عن بُعد.</span>
 
 ## إنشاء مفتاح {#creating-a-key}
 
@@ -126,7 +126,7 @@ Authorization: Bearer cix_…
 
 | الموضع | الطريقة |
 |---|---|
-| عملاء MCP البعيدون | تتضمن الإعدادات في [عمليات التكامل وMCP](./integrations#remote-http) الترويسة بالفعل. |
+| عملاء MCP عن بُعد | تتضمن الإعدادات في [عمليات التكامل وMCP](./integrations#remote-http) الترويسة بالفعل. |
 | HTTP API | `curl -H "X-Api-Key: $CONTEXTINDEX_API_KEY" "<base URL>/api/v1/search?q=…"`، راجع [HTTP API](../http-api). |
 | [توثيق API](./api-docs) التفاعلي | اختر **Bearer** في لوحة المصادقة والصق المفتاح. |
 

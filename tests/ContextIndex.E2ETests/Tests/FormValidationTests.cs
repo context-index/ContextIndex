@@ -118,7 +118,7 @@ public sealed class FormValidationTests(ServerFixture fixture, PlaywrightFixture
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
         await Page.GetByRole(AriaRole.Button, new() { Name = "التالي", Exact = true }).ClickAsync();
         var summary = Page.GetByTestId("validation-summary");
-        await Expect(summary).ToContainTextAsync("2 مشكلات تحتاج إلى انتباهك");
+        await Expect(summary).ToContainTextAsync("مشكلتان تحتاجان إلى انتباهك");
         var details = Page.GetByTestId("wizard-details");
         await Expect(details).ToHaveAttributeAsync("data-invalid", "true");
         var marker = await details.EvaluateAsync<double[]>("""
