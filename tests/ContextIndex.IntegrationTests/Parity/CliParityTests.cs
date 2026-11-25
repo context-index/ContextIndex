@@ -15,13 +15,20 @@ namespace ContextIndex.IntegrationTests.Parity;
 /// running server, the folder kind chosen from the files).
 /// </summary>
 [Collection(nameof(CliParityTests))]
-public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixture<CliParityTests.Fixture>
+public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixture<CliParityTests.Fixture>, IDisposable
 {
+    /// <summary>
+    /// The data directory of local mode, one per test: a test that creates the first administrator must not find the one another test of
+    /// the class created (the order of the tests is not fixed).
+    /// </summary>
+    private readonly string localData = TestPaths.NewTempDirectory("ci-cli-local-");
+
+    public void Dispose() => TestPaths.TryDeleteDirectory(localData);
+
     public sealed class Fixture : WebTestFactory, IAsyncLifetime
     {
         public string AdminKeyFile { get; } = Path.Combine(Path.GetTempPath(), "ci-cli-admin-" + Guid.NewGuid().ToString("N") + ".key");
         public string ReadKeyFile { get; } = Path.Combine(Path.GetTempPath(), "ci-cli-read-" + Guid.NewGuid().ToString("N") + ".key");
-        public string LocalData { get; } = TestPaths.NewTempDirectory("ci-cli-local-");
 
         public async ValueTask InitializeAsync()
         {
@@ -38,24 +45,30 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
             RemoteApi.HandlerFactory = null;
             File.Delete(AdminKeyFile);
             File.Delete(ReadKeyFile);
-            TestPaths.TryDeleteDirectory(LocalData);
             await base.DisposeAsync();
         }
     }
 
     private sealed record Result(int ExitCode, string Output, string Error);
 
-    private static async Task<Result> RunAsync(params string[] args)
+    private static Task<Result> RunAsync(params string[] args) => RunAsync(null, args);
+
+    /// <summary>Runs the tool in this process; <paramref name="secrets"/> are its secret variables for this run only (never the process
+    /// environment, which test classes running in parallel share).</summary>
+    private static async Task<Result> RunAsync(IReadOnlyDictionary<string, string>? secrets, params string[] args)
     {
         var output = new StringWriter();
         var error = new StringWriter();
-        var exit = await CliApplication.RunAsync(args, output, error, new StringReader(""), inputRedirected: true);
+        var exit = await CliApplication.RunAsync(args, output, error, new StringReader(""), inputRedirected: true, secrets);
         return new Result(exit, output.ToString(), error.ToString());
     }
 
     private Task<Result> RemoteAsync(params string[] args) => RunAsync([.. args, "--server", "http://localhost", "--api-key-file", fixture.AdminKeyFile]);
 
-    private Task<Result> LocalAsync(params string[] args) => RunAsync([.. args, "--data", fixture.LocalData]);
+    private Task<Result> LocalAsync(params string[] args) => RunAsync([.. args, "--data", localData]);
+
+    private Task<Result> SetupAdminAsync(string user) =>
+        RunAsync(new Dictionary<string, string> { ["CONTEXTINDEX_ADMIN_PASSWORD"] = "Local-Cli-Password-1" }, "setup-admin", user, "--data", localData);
 
     private async Task<AuditEvent> AuditedAsync(string action)
     {
@@ -93,21 +106,14 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
     [Fact]
     public async Task Remote_users_are_created_and_listed_as_the_key_owner_and_a_read_only_key_gets_exit_code_4()
     {
-        Environment.SetEnvironmentVariable("CONTEXTINDEX_USER_PASSWORD", "Remote-Cli-Password-1");
-        try
-        {
-            var created = await RemoteAsync("users", "create", "remote-cli-user", "--role", "reader", "--display-name", "Remote CLI");
-            Assert.True(created.ExitCode == 0, created.Error);
-            var audit = await AuditedAsync("user.created");
-            Assert.Equal("api", audit.Channel);
-            var list = await RemoteAsync("users", "list", "--json");
-            Assert.Contains("remote-cli-user", list.Output, StringComparison.Ordinal);
-            Assert.Equal(JsonValueKind.Array, JsonDocument.Parse(list.Output).RootElement.ValueKind);
-        }
-        finally
-        {
-            Environment.SetEnvironmentVariable("CONTEXTINDEX_USER_PASSWORD", null);
-        }
+        var created = await RunAsync(new Dictionary<string, string> { ["CONTEXTINDEX_USER_PASSWORD"] = "Remote-Cli-Password-1" },
+            "users", "create", "remote-cli-user", "--role", "reader", "--display-name", "Remote CLI", "--server", "http://localhost", "--api-key-file", fixture.AdminKeyFile);
+        Assert.True(created.ExitCode == 0, created.Error);
+        var audit = await AuditedAsync("user.created");
+        Assert.Equal("api", audit.Channel);
+        var list = await RemoteAsync("users", "list", "--json");
+        Assert.Contains("remote-cli-user", list.Output, StringComparison.Ordinal);
+        Assert.Equal(JsonValueKind.Array, JsonDocument.Parse(list.Output).RootElement.ValueKind);
         var refused = await RunAsync("users", "list", "--server", "http://localhost", "--api-key-file", fixture.ReadKeyFile);
         Assert.Equal(4, refused.ExitCode);
         Assert.Contains("403", refused.Error, StringComparison.Ordinal);
@@ -170,15 +176,8 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
     [Fact]
     public async Task Local_mode_issues_keys_for_named_users_detects_folder_kinds_signals_changes_and_audits_as_cli()
     {
-        Environment.SetEnvironmentVariable("CONTEXTINDEX_ADMIN_PASSWORD", "Local-Cli-Password-1");
-        try
-        {
-            Assert.Equal(0, (await LocalAsync("setup-admin", "localadmin")).ExitCode);
-        }
-        finally
-        {
-            Environment.SetEnvironmentVariable("CONTEXTINDEX_ADMIN_PASSWORD", null);
-        }
+        var setup = await SetupAdminAsync("localadmin");
+        Assert.True(setup.ExitCode == 0, setup.Error);
         var noUser = await LocalAsync("api-keys", "create", "--name", "ci", "--scope", "admin", "--no-expiry");
         Assert.Equal(2, noUser.ExitCode);
         Assert.Contains("--user", noUser.Error, StringComparison.Ordinal);
@@ -188,7 +187,7 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
         Assert.True(key.ExitCode == 0, key.Error);
         Assert.StartsWith("cix_", key.Output.Trim(), StringComparison.Ordinal);
 
-        var sources = Path.Combine(fixture.LocalData, "..", Path.GetFileName(fixture.LocalData) + "-src");
+        var sources = Path.Combine(localData, "..", Path.GetFileName(localData) + "-src");
         Directory.CreateDirectory(Path.Combine(sources, "src"));
         try
         {
@@ -206,7 +205,7 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
         {
             TestPaths.TryDeleteDirectory(sources);
         }
-        Assert.True(Directory.EnumerateFiles(Path.Combine(fixture.LocalData, "signals"), "*.json").Any(), "A project change must be signalled to a running server.");
+        Assert.True(Directory.EnumerateFiles(Path.Combine(localData, "signals"), "*.json").Any(), "A project change must be signalled to a running server.");
         var audit = JsonDocument.Parse((await LocalAsync("audit", "query", "--action", "apikey.created", "--json")).Output).RootElement;
         var entry = audit.EnumerateArray().First();
         Assert.Equal("cli", entry.GetProperty("channel").GetString());
@@ -355,10 +354,9 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
     [Fact]
     public async Task Database_infrastructure_works_locally_and_is_signalled_to_a_running_server()
     {
-        Environment.SetEnvironmentVariable("CONTEXTINDEX_ADMIN_PASSWORD", "Local-Cli-Password-1");
-        try { await LocalAsync("setup-admin", "infraadmin"); }
-        finally { Environment.SetEnvironmentVariable("CONTEXTINDEX_ADMIN_PASSWORD", null); }
-        var signals = Path.Combine(fixture.LocalData, "signals");
+        var setup = await SetupAdminAsync("infraadmin");
+        Assert.True(setup.ExitCode == 0, setup.Error);
+        var signals = Path.Combine(localData, "signals");
         var before = Directory.Exists(signals) ? Directory.EnumerateFiles(signals, "*.json").Count() : 0;
         var set = await LocalAsync("storage", "set-default", "sqlite");
         Assert.True(set.ExitCode == 0, set.Error);

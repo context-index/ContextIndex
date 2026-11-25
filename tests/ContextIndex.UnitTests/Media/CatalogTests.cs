@@ -11,7 +11,25 @@ namespace ContextIndex.UnitTests.Media;
 /// <summary>The feature catalog: lossless text and SQLite round trip, validation, automatic links, change propagation and flags.</summary>
 public sealed class CatalogTests
 {
-    private readonly MemoryFiles repo = Repository();
+    private const string OptionsFile = "src/ContextIndex.Web/Options/UiOptions.cs";
+
+    private const string Options = """
+        namespace ContextIndex.Web.Options;
+
+        public sealed class ContextIndexOptions
+        {
+            public const string SectionName = "ContextIndex";
+            public UiOptions Ui { get; set; } = new();
+        }
+
+        public sealed class UiOptions
+        {
+            /// <summary>Compact tables.</summary>
+            public bool Compact { get; set; }
+        }
+        """;
+
+    private readonly MemoryFiles repo = Repository().With(OptionsFile, Options);
 
     private const string Inventory = """
         {"id":"overview","kind":"page","title":"Overview","route":"/","sources":["src/ContextIndex.Web/Components/Pages/Home.razor"],"resx":["Overview"],"owner_note":"kept"}
@@ -157,12 +175,81 @@ public sealed class CatalogTests
         var (resx, languages, settings) = Context(repo);
         CatalogPropagation.Check(set, repo, resx, languages, settings, "c1", DateTime.UtcNow);
         var arabic = Edit(repo, Resx + ".ar.resx", "إحصاءات", "الإحصاءات")
-            .With("src/ContextIndex.Web/Options/UiOptions.cs", "public bool Compact { get; set; } = true;");
+            .With(OptionsFile, Options.Replace("public bool Compact { get; set; }", "public bool Compact { get; set; } = true;", StringComparison.Ordinal));
         var (resx2, _, settings2) = Context(arabic);
         var report = CatalogPropagation.Check(set, arabic, resx2, languages, settings2, "c2", DateTime.UtcNow);
         Assert.Equal(["overview.stats", "settings"], report.Changed.Select(c => c.Feature).Order(StringComparer.Ordinal));
         Assert.Equal(["strings"], report.Changed.Single(c => c.Feature == "overview.stats").Parts);
         Assert.Equal(["settings"], report.Changed.Single(c => c.Feature == "settings").Parts);
+    }
+
+    [Fact]
+    public void A_new_property_with_a_common_name_elsewhere_changes_no_setting()
+    {
+        // The change of a licensing branch: an Enabled switch and an unrelated Compact property in other classes, a reader of them, a
+        // new section next to Ui, and a comment that names the used key. None of it defines or reads ContextIndex:Ui:Compact.
+        var set = Set();
+        var (resx, languages, settings) = Context(repo);
+        CatalogPropagation.Check(set, repo, resx, languages, settings, "c1", DateTime.UtcNow);
+        var licensing = repo
+            .With(OptionsFile, Options
+                .Replace("public UiOptions Ui { get; set; } = new();", "public UiOptions Ui { get; set; } = new();\n    public LicensingOptions Licensing { get; set; } = new();", StringComparison.Ordinal)
+                .Replace("/// <summary>Compact tables.</summary>", "/// <summary>Compact tables (ContextIndex:Ui:Compact), also for licences.</summary>", StringComparison.Ordinal))
+            .With("src/ContextIndex.Web/Licensing/LicensingOptions.cs", """
+                namespace ContextIndex.Web.Licensing;
+
+                public sealed class LicensingOptions
+                {
+                    public bool Enabled { get; set; } = true;
+                    public bool Compact { get; set; } = true;
+                    public string? Email { get; set; }
+                }
+
+                public sealed class LicenseCheck(LicensingOptions options)
+                {
+                    public bool Active => options.Enabled && options.Compact;
+                }
+                """);
+        var (resx2, _, settings2) = Context(licensing);
+        var report = CatalogPropagation.Check(set, licensing, resx2, languages, settings2, "c2", DateTime.UtcNow);
+        Assert.Empty(report.Changed);
+        Assert.Empty(report.Raised);
+        Assert.Equal(settings.HashOf("ContextIndex:Ui:Compact"), settings2.HashOf("ContextIndex:Ui:Compact"));
+    }
+
+    [Fact]
+    public void A_changed_default_or_configured_value_of_a_used_setting_flags_its_assets()
+    {
+        var set = Set();
+        var (resx, languages, settings) = Context(repo);
+        CatalogPropagation.Check(set, repo, resx, languages, settings, "c1", DateTime.UtcNow);
+        var changed = repo.With(OptionsFile, Options.Replace("public bool Compact { get; set; }", "[Obsolete] public bool? Compact { get; set; } = false;", StringComparison.Ordinal));
+        var (resx2, _, settings2) = Context(changed);
+        var report = CatalogPropagation.Check(set, changed, resx2, languages, settings2, "c2", DateTime.UtcNow);
+        Assert.Equal("settings", Assert.Single(report.Changed).Feature);
+        Assert.Equal(["settings"], report.Changed[0].Parts);
+        Assert.NotEmpty(report.Raised);
+        Assert.All(report.Raised, f => Assert.StartsWith("settings changed (settings)", f.Chain, StringComparison.Ordinal));
+
+        // The configured value of exactly this path in a JSON file is part of it; the same name under another section is not.
+        var other = changed.With("src/ContextIndex.Web/appsettings.json", """{ "ContextIndex": { "Other": { "Compact": true } } }""");
+        Assert.Equal(new SettingsIndex(changed).HashOf("ContextIndex:Ui:Compact"), new SettingsIndex(other).HashOf("ContextIndex:Ui:Compact"));
+        var configured = changed.With("src/ContextIndex.Web/appsettings.json", """{ "ContextIndex": { "Ui": { "Compact": true } } }""");
+        Assert.NotEqual(new SettingsIndex(changed).HashOf("ContextIndex:Ui:Compact"), new SettingsIndex(configured).HashOf("ContextIndex:Ui:Compact"));
+    }
+
+    [Fact]
+    public void A_settings_fingerprint_of_the_older_rule_is_recorded_again_not_reported()
+    {
+        var set = Set();
+        var (resx, languages, settings) = Context(repo);
+        CatalogPropagation.Check(set, repo, resx, languages, settings, "c1", DateTime.UtcNow);
+        // The fingerprints as the word-matching rule wrote them: 12 hex characters without the version mark.
+        set.States = set.States.Select(s => s with { Fingerprint = string.Join('.', s.Fingerprint.Split('.') is var p ? [p[0], p[1], "0123456789ab", p[3]] : []) }).ToList();
+        var report = CatalogPropagation.Check(set, repo, resx, languages, settings, "c2", DateTime.UtcNow);
+        Assert.Empty(report.Changed);
+        Assert.Empty(report.Raised);
+        Assert.All(set.States, s => Assert.StartsWith(SettingsIndex.Version, s.Fingerprint.Split('.')[2], StringComparison.Ordinal));
     }
 
     [Fact]
