@@ -130,6 +130,29 @@
                              Placeholder="@L["EmbHwThresholdDefault", EmbeddingConsistency.DefaultThreshold.ToString("0.000", System.Globalization.CultureInfo.CurrentCulture)]"
                              Disabled="@Busy.Contains(ConsistencyKey)" HelperText="@L["EmbHwThresholdHelp"]"
                              ValueChanged="v => OnConsistencyChange.InvokeAsync((overview.FallbackPolicyOwn, v))" data-testid="embedding-consistency-threshold" data-ui-id="admin.models.hardware-tab.vector-consistency.threshold" />
+                <NumberField TValue="int?" Label="@L["EmbHwSpotCheck"]" Value="overview.SpotCheckHoursOwn" Min="0" Max="8760" Step="1"
+                             Suffix="@L["EmbHwHoursShort"]" Placeholder="@L["EmbHwSpotCheckDefault", EmbeddingVectorChecks.DefaultSpotCheckHours]"
+                             Disabled="@Busy.Contains(ChecksKey)" HelperText="@(overview.SpotCheckHours == 0 ? L["EmbHwSpotCheckOff"] : L["EmbHwSpotCheckHelp", overview.SpotCheckHours])"
+                             ValueChanged="v => OnVectorChecksChange.InvokeAsync((v, overview.DeviceGoneDaysOwn))" data-testid="embedding-spot-check-hours"
+                             data-ui-id="admin.models.hardware-tab.vector-consistency.spot-check" />
+                <NumberField TValue="int?" Label="@L["EmbHwDeviceGone"]" Value="overview.DeviceGoneDaysOwn" Min="1"
+                             Max="365" Step="1" Suffix="@L["EmbHwDaysShort"]"
+                             Placeholder="@L["EmbHwDeviceGoneDefault", EmbeddingVectorChecks.DefaultDeviceGoneDays]" Disabled="@Busy.Contains(ChecksKey)"
+                             HelperText="@L["EmbHwDeviceGoneHelp", overview.DeviceGoneDays]"
+                             ValueChanged="v => OnVectorChecksChange.InvokeAsync((overview.SpotCheckHoursOwn, v))" data-testid="embedding-device-gone-days"
+                             data-ui-id="admin.models.hardware-tab.vector-consistency.device-gone" />
+                <p class="ci-m0 ci-xs ci-muted" data-testid="embedding-consistency-now">
+                    @L["EmbHwConsistencyNow", overview.OnnxRuntime, overview.ConsistencyThreshold.ToString("0.######", System.Globalization.CultureInfo.CurrentCulture), PolicyName(overview.FallbackPolicy)]
+                </p>
+                <Disclosure Summary="@L["EmbHwWhenReembed"]" TestId="embedding-when-reembed" data-ui-id="admin.models.hardware-tab.vector-consistency.when-re-embedded">
+                    <ul class="ci-m0 ci-small ci-text-2 ci-ehp-rules">
+                        <li>@L["EmbHwWhenNewSpace"]</li>
+                        <li>@L["EmbHwWhenReprobe"]</li>
+                        <li>@L["EmbHwWhenPolicy"]</li>
+                        <li>@L["EmbHwWhenDeviceGone", overview.DeviceGoneDays]</li>
+                        <li>@L["EmbHwWhenNeverMixed"]</li>
+                    </ul>
+                </Disclosure>
             </div>
         </Section>
 
@@ -218,7 +241,8 @@
                                     <div class="ci-muted ci-xs ci-break" data-testid="embedding-unload-note" data-kind="@context.LastUnload!.Kind">@note</div>
                                 }
                             }
-                            <EmbeddingVectorSpaceState Space="context.VectorSpace" />
+                            <EmbeddingVectorSpaceState Space="context.VectorSpace" Model="@context.Model" Threshold="overview.ConsistencyThreshold" DeviceGoneDays="overview.DeviceGoneDays"
+                                                       Busy="busy" OnDecide="d => OnDecide.InvokeAsync((context.ProfileId, d))" />
                             @if (LoadResults.TryGetValue(context.ProfileId, out var result))
                             {
                                 <div class="ci-xs ci-break @(result.Ok ? "ci-muted" : "ci-error-text")" role="status" data-testid="embedding-load-result">@result.Message</div>
@@ -233,6 +257,12 @@
                                               aria-label="@L["EmbHwLoadNowNamed", context.DisplayName]" data-testid="embedding-load-now">@L["EmbHwLoadNow"]</MenuItem>
                                     <MenuItem Icon="@Icons.Stop" OnClick="() => OnUnload.InvokeAsync(context.ProfileId)" Disabled="@(context.Running is null || busy)"
                                               aria-label="@L["EmbHwUnloadNamed", context.DisplayName]" data-testid="embedding-unload">@L["EmbHwUnload"]</MenuItem>
+                                    @if (context.VectorSpace?.ReferenceDevice is not null)
+                                    {
+                                        <MenuItem Icon="@Icons.Check" OnClick="() => OnCheckSpace.InvokeAsync(context.ProfileId)" Disabled="@(context.Running is null || busy)"
+                                                  aria-label="@L["EmbHwCheckNowNamed", context.DisplayName]" data-testid="embedding-check-space"
+                                                  data-ui-id="admin.models.hardware-tab.profiles.check-vectors">@L["EmbHwCheckNow"]</MenuItem>
+                                    }
                                     @foreach (var (device, name) in SpaceTargets(overview, context))
                                     {
                                         <MenuItem Icon="@Icons.Refresh" OnClick="() => OnSwitchSpace.InvokeAsync((context.ProfileId, device, name))" Disabled="@busy"
@@ -272,6 +302,8 @@
     /// <summary>The keys of the consistency settings and the sessions in <see cref="Busy"/>.</summary>
     public const string ConsistencyKey = "*consistency";
     public const string SessionsKey = "*sessions";
+    /// <summary>The key of the vector checks (spot check interval, days a device may be missing) in <see cref="Busy"/>.</summary>
+    public const string ChecksKey = "*checks";
 
     /// <summary>The key of a profile's placement strategy in <see cref="Busy"/>.</summary>
     public static string PlacementKey(string profileId) => "*placement:" + profileId;
@@ -282,6 +314,12 @@
     [Parameter] public EventCallback<int?> OnSessionsChange { get; set; }
     /// <summary>Sets a profile's placement strategy and its settings; audited by the service.</summary>
     [Parameter] public EventCallback<(string ProfileId, string? Strategy, IReadOnlyDictionary<string, string> Settings)> OnPlacementChange { get; set; }
+    /// <summary>Sets the spot check interval (hours, 0: off) and the days a device may be missing (null: their defaults); audited by the service.</summary>
+    [Parameter] public EventCallback<(int? SpotCheckHours, int? DeviceGoneDays)> OnVectorChecksChange { get; set; }
+    /// <summary>Answers a profile's vector-space decision (re-embed here, continue and mark, keep waiting; the page asks before it re-embeds); audited.</summary>
+    [Parameter] public EventCallback<(string ProfileId, string Decision)> OnDecide { get; set; }
+    /// <summary>Spot-checks a loaded profile's vectors now; audited by the service.</summary>
+    [Parameter] public EventCallback<string> OnCheckSpace { get; set; }
     /// <summary>Moves a profile's vector space to a device (re-embeds everything; the page asks first); audited by the service.</summary>
     [Parameter] public EventCallback<(string ProfileId, string Device, string Name)> OnSwitchSpace { get; set; }
 
@@ -290,6 +328,13 @@
         EmbeddingFallbackPolicies.ContinueAndMark => L["EmbHwPolicyMarkHelp"],
         EmbeddingFallbackPolicies.SwitchSpace => L["EmbHwPolicySwitchHelp"],
         _ => L["EmbHwPolicyPauseHelp"],
+    };
+
+    private string PolicyName(string policy) => policy switch
+    {
+        EmbeddingFallbackPolicies.ContinueAndMark => L["EmbHwPolicyMark"],
+        EmbeddingFallbackPolicies.SwitchSpace => L["EmbHwPolicySwitch"],
+        _ => L["EmbHwPolicyPause"],
     };
 
     private static IReadOnlyDictionary<string, string> With(IReadOnlyDictionary<string, string> values, string key, string? value)

@@ -167,6 +167,11 @@ public sealed record UsageState
     public IReadOnlyDictionary<string, int>? EmbeddingConsistency { get; init; }
     /// <summary>Batch independence of catalog models on GPUs per precision and GPU vendor. Optional.</summary>
     public IReadOnlyDictionary<string, int>? EmbeddingBatchIndependence { get; init; }
+    /// <summary>
+    /// The checks of the vector spaces: the spot check interval and the days a device may be missing (bucketed, 1 for the one chosen) and the
+    /// vector spaces in use per state (checked and consistent, checked and differing, unchecked, decision pending, made on another machine). Optional.
+    /// </summary>
+    public IReadOnlyDictionary<string, int>? EmbeddingVectorChecks { get; init; }
     /// <summary>Number of approved plugins (no names: there is no official plugin catalog yet).</summary>
     public int ApprovedPlugins { get; init; }
     /// <summary>Request analytics (Monitoring) are on; without them the <c>api.*</c> and <c>mcp.*</c> counters are absent.</summary>

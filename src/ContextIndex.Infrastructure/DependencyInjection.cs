@@ -200,8 +200,10 @@ public static class DependencyInjection
         services.AddSingleton<IEmbeddingDevicePlanner, EmbeddingDevicePlanner>();
         // Vector spaces: the consistency probes, the device of every space, the fallback marks and the placement plugins (embedding-placement).
         services.AddSingleton<EmbeddingVectorSpaceStore>();
+        // The identity probes are measured with: this machine (hashed), its operating system and the GPU drivers of the last hardware detection.
+        services.TryAddSingleton<IEmbeddingDeviceIdentities>(sp => new SystemEmbeddingDeviceIdentities(() => sp.GetRequiredService<EmbeddingHardwareProbe>().Last));
         services.AddSingleton(sp => new EmbeddingVectorGuard(sp.GetRequiredService<EmbeddingVectorSpaceStore>(), () => sp.GetRequiredService<EmbeddingHardwareStore>().Current,
-            sp.GetService<TimeProvider>()));
+            sp.GetService<TimeProvider>(), sp.GetRequiredService<IEmbeddingDeviceIdentities>()));
         services.AddSingleton(sp => new EmbeddingVectorMarks(sp.GetRequiredService<IDataPaths>()));
         services.AddSingleton<IEmbeddingPlacementStrategySource, PluginEmbeddingPlacementStrategySource>();
         services.AddSingleton<EmbeddingPlacementHost>();

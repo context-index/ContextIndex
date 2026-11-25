@@ -5857,6 +5857,85 @@
   <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>Bu profilin vektörleri, vektörleri farklı olan başka bir cihazda üretildi: otomatik seçim o cihazı korur. Taşımak için satırın menüsünden bu cihazda yeniden gömün.</value></data>
   <data name="EmbRunPausedTitle" xml:space="preserve"><value>Vektörlerin tutarlı kalması için gömme duraklatıldı</value></data>
   <data name="EmbRunPausedText" xml:space="preserve"><value>Kalan parçalar beklemede kalır ve vektörleri üreten cihaz geri geldiğinde yeni bir çalıştırmayla gömülür. Ayrıntılar: Yönetim › Gömme modelleri › Donanım.</value></data>
+  <data name="EmbHwSpotCheck" xml:space="preserve"><value>Örnek denetim aralığı</value></data>
+  <data name="EmbHwHoursShort" xml:space="preserve"><value>sa</value></data>
+  <data name="EmbHwDaysShort" xml:space="preserve"><value>gün</value></data>
+  <data name="EmbHwSpotCheckDefault" xml:space="preserve"><value>{0} (haftada bir)</value></data>
+  <data name="EmbHwSpotCheckHelp" xml:space="preserve"><value>Yüklü bir model sınama metinlerini her {0, plural, one {# saatte} other {# saatte}} bir yeniden gömer ve vektörleriyle karşılaştırır. 0 bunu kapatır; yeni bir sürücü, ONNX Runtime, işletim sistemi ya da başka bir makine her zaman yeni bir denetim başlatır.</value></data>
+  <data name="EmbHwSpotCheckOff" xml:space="preserve"><value>Kapalı: vektörleri yalnızca yeni bir sürücü, ONNX Runtime, işletim sistemi ya da başka bir makine yeniden denetler.</value></data>
+  <data name="EmbHwDeviceGone" xml:space="preserve"><value>Bir cihaz şu süre eksik olunca sor</value></data>
+  <data name="EmbHwDeviceGoneDefault" xml:space="preserve"><value>{0} (varsayılan)</value></data>
+  <data name="EmbHwDeviceGoneHelp" xml:space="preserve"><value>Bir profilin vektörlerini üreten cihaz {0, plural, one {# gün} other {# gün}} boyunca eksik kalırsa nasıl devam edileceğine siz karar verirsiniz. Başka bir makinede hemen sorulur.</value></data>
+  <data name="EmbHwChecksSaved" xml:space="preserve"><value>Vektör denetimleri kaydedildi.</value></data>
+  <data name="EmbHwConsistencyNow" xml:space="preserve"><value>Kullanımda: ONNX Runtime {0} · eşik {1} · {2}</value></data>
+  <data name="EmbHwWhenReembed" xml:space="preserve"><value>Vektörler ne zaman yeniden gömülür?</value></data>
+  <data name="EmbHwWhenNewSpace" xml:space="preserve"><value>Başka bir model, varyant, duyarlık ya da vektör boyutu yeni bir vektör uzayıdır: her parça yeniden gömülür.</value></data>
+  <data name="EmbHwWhenReprobe" xml:space="preserve"><value>Yeni bir GPU sürücüsü, ONNX Runtime, işletim sistemi ya da başka bir makine yalnızca sınama metinlerini yeniden çalıştırır: vektörler eşleştiği sürece hiçbir şey yeniden gömülmez.</value></data>
+  <data name="EmbHwWhenPolicy" xml:space="preserve"><value>Farklıysalar (eşiğin altında) yedek ilke karar verir: duraklat, işaretleyerek devam et ya da vektör uzayını değiştir.</value></data>
+  <data name="EmbHwWhenDeviceGone" xml:space="preserve"><value>Vektörleri üreten cihaz {0, plural, one {# gün} other {# gün}} boyunca eksik kalırsa ya da bu makinede değilse siz seçersiniz: burada yeniden göm, işaretleyerek devam et ya da beklemeyi sürdür.</value></data>
+  <data name="EmbHwWhenNeverMixed" xml:space="preserve"><value>Farklı cihazların vektörleri bir vektör uzayında asla karıştırılmaz; bırakılan bir vektör uzayı vektörlerini 30 gün saklar.</value></data>
+  <data name="EmbHwCheckNow" xml:space="preserve"><value>Vektörleri şimdi denetle</value></data>
+  <data name="EmbHwCheckNowNamed" xml:space="preserve"><value>{0} vektörlerini şimdi denetle</value></data>
+  <data name="EmbHwCheckDone" xml:space="preserve"><value>{0} vektörleri eşleşiyor (en düşük kosinüs {1}).</value></data>
+  <data name="EmbHwCheckDrift" xml:space="preserve"><value>{0} vektörleri farklı (en düşük kosinüs {1}); yedek ilke uygulanıyor.</value></data>
+  <data name="EmbHwCheckNotLoaded" xml:space="preserve"><value>{0} yüklü değil; vektörleri bir sonraki yüklemede denetlenir.</value></data>
+  <data name="EmbHwDecided" xml:space="preserve"><value>Karar kaydedildi.</value></data>
+  <data name="EmbHwCheckedOk" xml:space="preserve"><value>{0} tarihinde denetlendi: vektörler eşleşiyor</value></data>
+  <data name="EmbHwCheckedDiffers" xml:space="preserve"><value>{0} tarihinde denetlendi: vektörler farklı</value></data>
+  <data name="EmbHwDrifted" xml:space="preserve"><value>Gömme duraklatıldı: {0} artık bu vektör uzayındakilerden farklı vektörler üretiyor ({1}). Üzerinde yeniden gömün ya da başka bir yedek ilke seçin.</value></data>
+  <data name="EmbHwDecisionTitle" xml:space="preserve"><value>Bu vektörleri üreten cihaz bu makinede kullanılamıyor</value></data>
+  <data name="EmbHwDecisionMachine" xml:space="preserve"><value>{0} bu vektörleri başka bir makinede üretti.</value></data>
+  <data name="EmbHwDecisionDeviceGone" xml:space="preserve"><value>{0} bu vektörleri üretti ve {1} tarihinden beri eksik.</value></data>
+  <data name="EmbHwDecisionHint" xml:space="preserve"><value>Bu arada hiçbir şey karıştırılmaz. Burada yeniden göm: her parça {0} üzerinde yeniden gömülür, eski vektörler 30 gün saklanır. İşaretleyerek devam et: eldeki cihazda göm ve {1} geri gelirse bu vektörleri yeniden göm. Beklemeyi sürdür: {2, plural, one {# gün} other {# gün}} sonra yeniden sorulur.</value></data>
+  <data name="EmbHwDecideHere" xml:space="preserve"><value>Burada {0} üzerinde yeniden göm</value></data>
+  <data name="EmbHwDecideMark" xml:space="preserve"><value>İşaretleyerek devam et</value></data>
+  <data name="EmbHwDecideWait" xml:space="preserve"><value>Beklemeyi sürdür</value></data>
+  <data name="EmbHwWaiting" xml:space="preserve"><value>{1} tarihine kadar {0} bekleniyor.</value></data>
+  <data name="EmbHwMissingSince" xml:space="preserve"><value>{0}, {1} tarihinden beri eksik; {2, plural, one {# gün} other {# gün}} sonra sorulur.</value></data>
+  <data name="EmbHwOtherMachine" xml:space="preserve"><value>Bu vektörler başka bir makinede üretildi: model yüklendiğinde bu makinenin cihazıyla karşılaştırılır.</value></data>
+  <data name="EmbHwSpaceDetails" xml:space="preserve"><value>Vektör uzayı ayrıntıları</value></data>
+  <data name="EmbHwSpaceModel" xml:space="preserve"><value>Model</value></data>
+  <data name="EmbHwSpaceKey" xml:space="preserve"><value>Model anahtarı</value></data>
+  <data name="EmbHwSpaceMadeBy" xml:space="preserve"><value>Vektörleri üreten</value></data>
+  <data name="EmbHwSpaceSince" xml:space="preserve"><value>{0} tarihinden beri</value></data>
+  <data name="EmbHwSpaceDriver" xml:space="preserve"><value>Sürücü</value></data>
+  <data name="EmbHwSpaceRuntime" xml:space="preserve"><value>ONNX Runtime</value></data>
+  <data name="EmbHwSpaceOs" xml:space="preserve"><value>İşletim sistemi</value></data>
+  <data name="EmbHwSpaceLastCheck" xml:space="preserve"><value>Son denetim</value></data>
+  <data name="EmbHwSpaceNextCheck" xml:space="preserve"><value>Sonraki örnek denetim</value></data>
+  <data name="EmbHwSpaceThreshold" xml:space="preserve"><value>Eşik</value></data>
+  <data name="EmbHwSpacePolicy" xml:space="preserve"><value>Yedek ilke</value></data>
+  <data name="EmbHwSpacePolicyOwn" xml:space="preserve"><value>{0} (bu vektör uzayı için seçildi)</value></data>
+  <data name="EmbHwSpaceCheckOff" xml:space="preserve"><value>kapalı</value></data>
+  <data name="EmbHwSpaceNotMeasured" xml:space="preserve"><value>henüz ölçülmedi</value></data>
+  <data name="EmbHwSpaceDevices" xml:space="preserve"><value>Bu vektörlerle karşılaştırılan her cihaz</value></data>
+  <data name="EmbHwCheckOk" xml:space="preserve"><value>{0}: vektörler eşleşiyor (en düşük kosinüs {1})</value></data>
+  <data name="EmbHwCheckDiffers" xml:space="preserve"><value>{0}: vektörler farklı (en düşük kosinüs {1})</value></data>
+  <data name="EmbHwCheckUnmeasured" xml:space="preserve"><value>{0}: karşılaştırılamadı</value></data>
+  <data name="EmbHwDeviceDriver" xml:space="preserve"><value>sürücü {0}</value></data>
+  <data name="EmbHwTriggerLoad" xml:space="preserve"><value>yüklenirken</value></data>
+  <data name="EmbHwTriggerReprobe" xml:space="preserve"><value>bir değişiklikten sonra</value></data>
+  <data name="EmbHwTriggerSpotCheck" xml:space="preserve"><value>örnek denetim</value></data>
+  <data name="EmbHwTriggerManual" xml:space="preserve"><value>bir yönetici tarafından denetlendi</value></data>
+  <data name="EmbHwChangeMachine" xml:space="preserve"><value>başka bir makine</value></data>
+  <data name="EmbHwChangeOs" xml:space="preserve"><value>işletim sistemi güncellendi</value></data>
+  <data name="EmbHwChangeDriver" xml:space="preserve"><value>GPU sürücüsü değişti</value></data>
+  <data name="EmbHwChangeRuntime" xml:space="preserve"><value>ONNX Runtime güncellendi</value></data>
+  <data name="EmbHwChangeProbes" xml:space="preserve"><value>yeni sınama metinleri</value></data>
+  <data name="EmbHwChangeUnknown" xml:space="preserve"><value>vektörleri değişti</value></data>
+  <data name="EmbProfileVectors" xml:space="preserve"><value>Vektörler: {0}</value></data>
+  <data name="EmbProfileVectorsDecision" xml:space="preserve"><value>karar gerekiyor</value></data>
+  <data name="EmbRunPausedLink" xml:space="preserve"><value>Vektör uzayını göster</value></data>
+  <data name="LuUnloadedDriverChanged" xml:space="preserve"><value>GPU sürücüsü değiştiği için bellekten kaldırıldı; yüklenince vektörlerini yeniden denetler</value></data>
+  <data name="NtfType_embedding_vectors_drifted" xml:space="preserve"><value>Bir cihazda vektörler değişti (vektör tutarlılığı)</value></data>
+  <data name="NtfTitle_embedding_vectors_drifted" xml:space="preserve"><value>"{0}" için {1} üzerinde farklı vektörler</value></data>
+  <data name="NtfBody_embedding_vectors_drifted" xml:space="preserve"><value>{1} artık vektör uzayındakilerden farklı vektörler üretiyor (en düşük kosinüs {2}). Yedek ilke uygulanıyor; vektörler asla karıştırılmaz. Orada devam etmek için Donanım sekmesinden bu cihazda yeniden gömün.</value></data>
+  <data name="NtfType_embedding_decision_needed" xml:space="preserve"><value>Vektör uzayı karar bekliyor</value></data>
+  <data name="NtfTitle_embedding_decision_needed" xml:space="preserve"><value>"{0}" vektörlerini üreten cihaz kullanılamıyor</value></data>
+  <data name="NtfBody_embedding_decision_needed" xml:space="preserve"><value>{1} bu vektörleri üretti ve bu makinede kullanılamıyor. Donanım sekmesinde karar verin: burada yeniden göm (eski vektörler 30 gün saklanır), işaretleyerek devam et ya da beklemeyi sürdür.</value></data>
+  <data name="Svc_EmbeddingSpotCheckHoursRange" xml:space="preserve"><value>Örnek denetim aralığı 0 (kapalı) ile 8760 saat arasında olmalıdır (boş: 168, haftada bir).</value></data>
+  <data name="Svc_EmbeddingDeviceGoneDaysRange" xml:space="preserve"><value>Bir cihazın eksik kalabileceği gün sayısı 1 ile 365 arasında olmalıdır (boş: 7).</value></data>
+  <data name="Svc_EmbeddingVectorSpaceDecisionInvalid" xml:space="preserve"><value>"re-embed-here", "continue-mark" ya da "keep-waiting" seçin.</value></data>
   <data name="NtfType_embedding_paused" xml:space="preserve"><value>Gömme duraklatıldı (vektör tutarlılığı)</value></data>
   <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>"{0}" için gömme duraklatıldı</value></data>
   <data name="NtfBody_embedding_paused" xml:space="preserve"><value>Mevcut cihaz, saklanmış olanlardan farklı vektörler üretirdi. Hiçbir şey kaybolmaz; o cihaz geri geldiğinde gömme sürer ya da Donanım sekmesinde başka bir ilke seçin.</value></data>

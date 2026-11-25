@@ -2,17 +2,31 @@
 @using ContextIndex.Infrastructure.Embeddings
 @using ContextIndex.Modules.Chat.Runtime
 @inject IStringLocalizer<SharedResource> L
-@* A profile's vector space on the Hardware tab: the device that made its vectors, the state of the loaded model (paused, marking or switching)
-   and every device's measured consistency with it (minimum cosine of the probe texts; "one text per batch" where padded batches change the
-   vectors). Facts only; the actions (re-embed on another device) are in the row's menu. *@
+@* A profile's vector space on the Hardware tab: one summary line (the device that made the vectors and the last check), the state of the
+   loaded model (paused, marking, switching, drifted), a pending decision with its three answers (re-embed here, continue and mark, keep
+   waiting), and - closed until asked for - the space's identity: model and precision, what the vectors were made with (device, driver, ONNX
+   Runtime, operating system, when), the last and next check, the threshold and the policy that apply, and every device's measured
+   consistency with the space's vectors (minimum cosine of the probe texts; "one text per batch" where padded batches change the vectors).
+   The other actions (re-embed on another device, check now) are in the row's menu. *@
 @if (Space is { } space)
 {
-    <div class="ci-evs" data-testid="embedding-vector-space" data-ui-id="admin.models.hardware-tab.profiles.vector-space" data-reference="@space.ReferenceDevice" data-state="@(space.State?.Action.ToString() ?? "none")">
-        <div class="ci-muted ci-xs ci-break">
+    <div class="ci-evs" data-testid="embedding-vector-space" data-ui-id="admin.models.hardware-tab.profiles.vector-space" data-reference="@space.ReferenceDevice"
+         data-state="@(space.State?.Action.ToString() ?? "none")" data-decision="@(space.Decision?.Kind ?? "none")">
+        <div class="ci-muted ci-xs ci-break" data-testid="embedding-vector-summary">
             @(space.ReferenceDevice is { } reference ? L["EmbHwVectorsOn", DeviceName(reference, space.ReferenceDeviceName)] : L["EmbHwVectorsNew"])
+            @if (CheckText(space) is { } check)
+            {
+                <span class="@(space.LastCheck!.Consistent ? "" : "ci-warning-text")" data-testid="embedding-vector-last-check"
+                      data-consistent="@(space.LastCheck!.Consistent ? "true" : "false")"> · @check</span>
+            }
         </div>
         @switch (space.State)
         {
+            case { Action: EmbeddingGuardAction.Pause, Reason: EmbeddingGuardReasons.Drifted } drifted:
+                <div class="ci-xs ci-warning-text ci-break" role="status" data-testid="embedding-vector-drifted">
+                    @L["EmbHwDrifted", DeviceName(drifted.Device, drifted.DeviceName), ChangeText(drifted.Change)]
+                </div>
+                break;
             case { Action: EmbeddingGuardAction.Pause } paused:
                 <div class="ci-xs ci-warning-text ci-break" role="status" data-testid="embedding-vector-paused" data-ui-id="admin.models.hardware-tab.profiles.vector-space.paused">
                     @L["EmbHwPaused", DeviceName(paused.Device, paused.DeviceName), DeviceName(paused.ReferenceDevice, paused.ReferenceDeviceName)]
@@ -31,28 +45,181 @@
         {
             <div class="ci-xs ci-muted" data-testid="embedding-vector-marked">@L["EmbHwMarkedWaiting", space.Marked]</div>
         }
-        <ul class="ci-evs-devices">
-            @foreach (var device in space.Devices.Where(d => d.Device != space.ReferenceDevice && (d.MinCosine is not null || d.BatchIndependent is not null)))
+        @if (space.Decision is { } decision && space.ReferenceDevice is { } gone)
+        {
+            var original = DeviceName(gone, space.ReferenceDeviceName);
+            var here = space.HereDevice is { } device ? DeviceName(device, space.HereDeviceName) : L["EmbHwDeviceCpu"].Value;
+            <Callout Tone="Tone.Warning" Dense="true" Title="@L["EmbHwDecisionTitle"]" data-testid="embedding-vector-decision" data-kind="@decision.Kind"
+                     data-ui-id="admin.models.hardware-tab.profiles.vector-space.decision">
+                <ChildContent>
+                    <span class="ci-break">
+                        @(decision.Kind == EmbeddingVectorSpaceDecisionKinds.MachineChanged
+                            ? L["EmbHwDecisionMachine", original]
+                            : L["EmbHwDecisionDeviceGone", original, Ui.Date(space.ReferenceMissingSince ?? decision.Since)])
+                    </span>
+                    <span class="ci-xs ci-text-2 ci-break"> @L["EmbHwDecisionHint", here, original, DeviceGoneDays]</span>
+                </ChildContent>
+                <Actions>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Refresh" Disabled="Busy"
+                            OnClick="() => OnDecide.InvokeAsync(EmbeddingVectorSpaceDecisions.ReEmbedHere)" data-testid="embedding-decide-here"
+                            data-ui-id="admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here">@L["EmbHwDecideHere", here]</Button>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Disabled="Busy"
+                            OnClick="() => OnDecide.InvokeAsync(EmbeddingVectorSpaceDecisions.ContinueAndMark)" data-testid="embedding-decide-mark"
+                            data-ui-id="admin.models.hardware-tab.profiles.vector-space.decision.continue-mark">@L["EmbHwDecideMark"]</Button>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Disabled="Busy"
+                            OnClick="() => OnDecide.InvokeAsync(EmbeddingVectorSpaceDecisions.KeepWaiting)" data-testid="embedding-decide-wait"
+                            data-ui-id="admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting">@L["EmbHwDecideWait"]</Button>
+                </Actions>
+            </Callout>
+        }
+        else if (space.ReferenceMissingSince is { } missing && space.ReferenceDevice is { } absent)
+        {
+            <div class="ci-xs ci-muted ci-break" data-testid="embedding-vector-missing">
+                @(space.WaitUntil is { } until && until > Now
+                    ? L["EmbHwWaiting", DeviceName(absent, space.ReferenceDeviceName), Ui.Date(until)]
+                    : L["EmbHwMissingSince", DeviceName(absent, space.ReferenceDeviceName), Ui.Date(missing), DeviceGoneDays])
+            </div>
+        }
+        else if (space.OtherMachine)
+        {
+            <div class="ci-xs ci-muted ci-break" data-testid="embedding-vector-other-machine">@L["EmbHwOtherMachine"]</div>
+        }
+        <Disclosure Summary="@L["EmbHwSpaceDetails"]" TestId="embedding-vector-details" data-ui-id="admin.models.hardware-tab.profiles.vector-space.details">
+            <dl class="ci-facts ci-evs-facts" data-testid="embedding-vector-identity">
+                <div>
+                    <dt>@L["EmbHwSpaceModel"]</dt>
+                    <dd>
+                        <span class="ci-break">@(space.ModelName ?? Model)</span>
+                        @if (space.Precision is { } precision)
+                        {
+                            <span> </span><Badge Mono="true" data-testid="embedding-vector-precision">@precision</Badge>
+                        }
+                    </dd>
+                </div>
+                <div><dt>@L["EmbHwSpaceKey"]</dt><dd class="ci-mono ci-xs ci-break" data-testid="embedding-vector-key">@space.ModelKey</dd></div>
+                <div>
+                    <dt>@L["EmbHwSpaceMadeBy"]</dt>
+                    <dd data-testid="embedding-vector-made-by">
+                        @(space.ReferenceDevice is { } madeBy ? DeviceName(madeBy, space.ReferenceDeviceName) : L["EmbHwVectorsNew"].Value)
+                        @if (space.EstablishedAt is { } since && space.ReferenceDevice is not null)
+                        {
+                            <span class="ci-muted ci-xs"> · @L["EmbHwSpaceSince", Ui.Date(since)]</span>
+                        }
+                    </dd>
+                </div>
+                @if (space.ReferenceDriver is { } driver)
+                {
+                    <div><dt>@L["EmbHwSpaceDriver"]</dt><dd class="ci-mono ci-xs" data-testid="embedding-vector-driver">@driver</dd></div>
+                }
+                <div><dt>@L["EmbHwSpaceRuntime"]</dt><dd class="ci-mono ci-xs" data-testid="embedding-vector-runtime">@(space.ReferenceRuntime ?? L["EmbHwSpaceNotMeasured"].Value)</dd></div>
+                @if (space.ReferenceOs is { } os)
+                {
+                    <div><dt>@L["EmbHwSpaceOs"]</dt><dd class="ci-xs ci-break" dir="auto" data-testid="embedding-vector-os">@os</dd></div>
+                }
+                <div>
+                    <dt>@L["EmbHwSpaceLastCheck"]</dt>
+                    <dd class="ci-xs ci-break" data-testid="embedding-vector-check">
+                        @if (space.LastCheck is { } last)
+                        {
+                            <span class="@(last.Consistent ? "" : "ci-warning-text")">@CheckResult(last)</span>
+                            <span class="ci-muted"> · @Ui.Date(last.At) · @TriggerText(last.Trigger)@(last.Change is { } change ? " (" + ChangeText(change) + ")" : "")</span>
+                        }
+                        else
+                        {
+                            @L["EmbHwSpaceNotMeasured"]
+                        }
+                    </dd>
+                </div>
+                <div><dt>@L["EmbHwSpaceNextCheck"]</dt><dd class="ci-xs" data-testid="embedding-vector-next-check">@(space.NextSpotCheck is { } next ? Ui.Date(next) : L["EmbHwSpaceCheckOff"].Value)</dd></div>
+                <div><dt>@L["EmbHwSpaceThreshold"]</dt><dd class="ci-mono ci-xs" data-testid="embedding-vector-threshold">@Threshold.ToString("0.######", CultureInfo.CurrentCulture)</dd></div>
+                <div>
+                    <dt>@L["EmbHwSpacePolicy"]</dt>
+                    <dd class="ci-xs" data-testid="embedding-vector-policy" data-policy="@space.Policy">
+                        @(space.PolicyOwn is not null ? L["EmbHwSpacePolicyOwn", PolicyName(space.Policy)].Value : PolicyName(space.Policy))
+                    </dd>
+                </div>
+            </dl>
+            @{ var devices = space.Devices.Where(d => d.MinCosine is not null || d.BatchIndependent is not null || d.Device == space.ReferenceDevice).ToList(); }
+            @if (devices.Count > 0)
             {
-                <li class="ci-xs @(device.Consistent == false ? "ci-warning-text" : "ci-muted")" data-testid="embedding-vector-device" data-device="@device.Device"
-                    data-consistent="@(device.Consistent?.ToString().ToLowerInvariant() ?? "unknown")">
-                    @(device.MinCosine is { } cosine
-                        ? device.Consistent == true ? L["EmbHwDeviceSame", DeviceName(device.Device, device.DeviceName), Cosine(cosine)] : L["EmbHwDeviceDiffers", DeviceName(device.Device, device.DeviceName), Cosine(cosine)]
-                        : L["EmbHwDeviceUnmeasured", DeviceName(device.Device, device.DeviceName)])
-                    @if (device.BatchIndependent == false)
+                <ul class="ci-evs-devices" aria-label="@L["EmbHwSpaceDevices"]">
+                    @foreach (var device in devices)
                     {
-                        <span> · @L["EmbHwBatchOne"]</span>
+                        <li class="ci-xs @(device.Consistent == false ? "ci-warning-text" : "ci-muted")" data-testid="embedding-vector-device" data-device="@device.Device"
+                            data-consistent="@(device.Consistent?.ToString().ToLowerInvariant() ?? "unknown")">
+                            @(device.MinCosine is { } cosine
+                                ? device.Consistent == true ? L["EmbHwDeviceSame", DeviceName(device.Device, device.DeviceName), Cosine(cosine)] : L["EmbHwDeviceDiffers", DeviceName(device.Device, device.DeviceName), Cosine(cosine)]
+                                : L["EmbHwDeviceUnmeasured", DeviceName(device.Device, device.DeviceName)])
+                            @if (device.Driver is { } deviceDriver)
+                            {
+                                <span> · @L["EmbHwDeviceDriver", deviceDriver]</span>
+                            }
+                            @if (device.MeasuredAt is { } measured)
+                            {
+                                <span> · @Ui.Date(measured)</span>
+                            }
+                            @if (device.BatchIndependent == false)
+                            {
+                                <span> · @L["EmbHwBatchOne"]</span>
+                            }
+                        </li>
                     }
-                </li>
+                </ul>
             }
-        </ul>
+        </Disclosure>
     </div>
 }
 
 @code {
     [Parameter] public EmbeddingVectorSpaceInfo? Space { get; set; }
+    /// <summary>The model id of the profile (shown when the catalog has no name for it).</summary>
+    [Parameter] public string? Model { get; set; }
+    /// <summary>The consistency threshold that applies.</summary>
+    [Parameter] public double Threshold { get; set; } = EmbeddingConsistency.DefaultThreshold;
+    /// <summary>The days a missing device may be gone before a decision is asked.</summary>
+    [Parameter] public int DeviceGoneDays { get; set; } = EmbeddingVectorChecks.DefaultDeviceGoneDays;
+    /// <summary>An answer to the pending decision (<see cref="EmbeddingVectorSpaceDecisions"/>); the page asks first where it re-embeds.</summary>
+    [Parameter] public EventCallback<string> OnDecide { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    /// <summary>The moment "waiting until" counts from (tests); null: now.</summary>
+    [Parameter] public DateTimeOffset? At { get; set; }
+
+    private DateTimeOffset Now => At ?? DateTimeOffset.UtcNow;
 
     private string DeviceName(string device, string? name) => EmbeddingDevices.IsCpu(device) ? L["EmbHwDeviceCpu"] : name is { Length: > 0 } n ? GpuNames.Short(n) : device;
 
     private static string Cosine(double value) => value.ToString("0.0000", CultureInfo.CurrentCulture);
+
+    /// <summary>"checked 25.11.2026 10:15, the vectors match" for the summary line.</summary>
+    private string? CheckText(EmbeddingVectorSpaceInfo space) => space.LastCheck is not { } check ? null
+        : check.Consistent ? L["EmbHwCheckedOk", Ui.Date(check.At)].Value : L["EmbHwCheckedDiffers", Ui.Date(check.At)].Value;
+
+    private string CheckResult(EmbeddingVectorCheck check) => check.MinCosine is not { } cosine
+        ? L["EmbHwCheckUnmeasured", DeviceName(check.Device, check.DeviceName)]
+        : check.Consistent ? L["EmbHwCheckOk", DeviceName(check.Device, check.DeviceName), Cosine(cosine)] : L["EmbHwCheckDiffers", DeviceName(check.Device, check.DeviceName), Cosine(cosine)];
+
+    private string TriggerText(string trigger) => trigger switch
+    {
+        EmbeddingVectorCheckTriggers.Reprobe => L["EmbHwTriggerReprobe"],
+        EmbeddingVectorCheckTriggers.SpotCheck => L["EmbHwTriggerSpotCheck"],
+        EmbeddingVectorCheckTriggers.Manual => L["EmbHwTriggerManual"],
+        _ => L["EmbHwTriggerLoad"],
+    };
+
+    private string ChangeText(string? change) => change switch
+    {
+        EmbeddingProbeChanges.Machine => L["EmbHwChangeMachine"],
+        EmbeddingProbeChanges.Os => L["EmbHwChangeOs"],
+        EmbeddingProbeChanges.Driver => L["EmbHwChangeDriver"],
+        EmbeddingProbeChanges.Runtime => L["EmbHwChangeRuntime"],
+        EmbeddingProbeChanges.ProbeVersion => L["EmbHwChangeProbes"],
+        _ => L["EmbHwChangeUnknown"],
+    };
+
+    private string PolicyName(string policy) => policy switch
+    {
+        EmbeddingFallbackPolicies.ContinueAndMark => L["EmbHwPolicyMark"],
+        EmbeddingFallbackPolicies.SwitchSpace => L["EmbHwPolicySwitch"],
+        _ => L["EmbHwPolicyPause"],
+    };
 }

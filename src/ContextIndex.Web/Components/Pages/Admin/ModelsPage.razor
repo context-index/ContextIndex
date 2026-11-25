@@ -191,6 +191,18 @@
                 <td>
                     <div class="ci-mono ci-small ci-break">@context.Model</div>
                     <div class="ci-muted ci-xs">@L["ProfileFacts", context.Dimensions == 0 ? L["AutoDetect"] : context.Dimensions.ToString(System.Globalization.CultureInfo.CurrentCulture), context.MaxInputTokens, context.BatchSize]</div>
+                    @if (hardware?.Profiles.FirstOrDefault(p => p.ProfileId == context.Id)?.VectorSpace is { ReferenceDevice: { } vectorDevice } vectorSpace)
+                    {
+                        @* One line of the vector space (details on the Hardware tab): the device that made the vectors and the last check. *@
+                        <div class="ci-xs ci-break @(vectorSpace.Decision is not null || vectorSpace.LastCheck is { Consistent: false } ? "ci-warning-text" : "ci-muted")"
+                             data-testid="profile-vector-space" data-ui-id="admin.models.profiles.vector-space" data-ui-key="@context.Id">
+                            @L["EmbProfileVectors", EmbeddingDevices.IsCpu(vectorDevice) ? L["EmbHwDeviceCpu"].Value
+                                : ContextIndex.Modules.Chat.Runtime.GpuNames.Short(vectorSpace.ReferenceDeviceName ?? vectorDevice)]
+                            @(vectorSpace.Decision is not null ? " · " + L["EmbProfileVectorsDecision"]
+                                : vectorSpace.LastCheck is { } lastCheck ? " · " + (lastCheck.Consistent ? L["EmbHwCheckedOk", Ui.Date(lastCheck.At)] : L["EmbHwCheckedDiffers", Ui.Date(lastCheck.At)])
+                                : "")
+                        </div>
+                    }
                 </td>
                 <td class="ci-col-lg">
                     <div class="ci-mono ci-small ci-break">@(context.Endpoint ?? "–")</div>
@@ -264,6 +276,7 @@
                                 OnDefaultChange="DefaultDeviceChangedAsync" OnProfileChange="ProfileDeviceChangedAsync" OnLoad="LoadNowAsync" OnUnload="UnloadAsync"
                                 OnIdleUnloadChange="IdleUnloadChangedAsync" OnConsistencyChange="ConsistencyChangedAsync" OnSessionsChange="SessionsChangedAsync"
                                 OnPlacementChange="PlacementChangedAsync" OnSwitchSpace="SwitchVectorSpaceAsync"
+                                OnVectorChecksChange="VectorChecksChangedAsync" OnDecide="DecideVectorSpaceAsync" OnCheckSpace="CheckVectorSpaceAsync"
                                 OnRefresh="() => LoadHardwareAsync(refresh: true)" DirectMlDownload="directMlDownload" DirectMlBusy="directMlBusy"
                                 OnDirectMlDownload="DownloadDirectMlAsync" OnDirectMlInstall="InstallDirectMlAsync" OnDirectMlRemove="RemoveDirectMlAsync"
                                 OnDirectMlCloseLicense="() => directMlDownload = null" />
@@ -821,6 +834,48 @@
     private Task ConsistencyChangedAsync((string? Policy, double? Threshold) change) =>
         ChangeSettingAsync(EmbeddingHardwarePanel.ConsistencyKey, L["EmbHwConsistencySaved"],
             (sp, scope, ct) => sp.Get<EmbeddingHardwareService>().SetConsistencyAsync(scope, new SetEmbeddingConsistencyRequest(change.Policy, change.Threshold), ct));
+
+    /// <summary>Sets the spot check interval and the days a device may be missing (audited by the service, embedding-hardware.vector-checks-changed).</summary>
+    private Task VectorChecksChangedAsync((int? SpotCheckHours, int? DeviceGoneDays) change) =>
+        ChangeSettingAsync(EmbeddingHardwarePanel.ChecksKey, L["EmbHwChecksSaved"],
+            (sp, scope, ct) => sp.Get<EmbeddingHardwareService>().SetVectorChecksAsync(scope, new SetEmbeddingVectorChecksRequest(change.SpotCheckHours, change.DeviceGoneDays), ct));
+
+    /// <summary>
+    /// Answers a profile's vector-space decision; "Re-embed here" asks first (every chunk is embedded again). Audited by the service
+    /// (embedding-profile.vector-space-decided).
+    /// </summary>
+    private async Task DecideVectorSpaceAsync((string ProfileId, string Decision) change)
+    {
+        var profile = hardware?.Profiles.FirstOrDefault(p => p.ProfileId == change.ProfileId);
+        if (change.Decision == EmbeddingVectorSpaceDecisions.ReEmbedHere)
+        {
+            var space = profile?.VectorSpace;
+            var here = space?.HereDevice is { } device && !EmbeddingDevices.IsCpu(device) && space.HereDeviceName is { Length: > 0 } gpu
+                ? ContextIndex.Modules.Chat.Runtime.GpuNames.Short(gpu) : L["EmbHwDeviceCpu"].Value;
+            if (!await Confirm.AskAsync(L["EmbHwDecideHere", here], L["EmbHwMoveSpaceConfirm", profile?.DisplayName ?? change.ProfileId, here],
+                    L["EmbHwDecideHere", here], L["Cancel"], destructive: false)) return;
+        }
+        hardwareBusy.Add(change.ProfileId);
+        EmbeddingVectorSpaceDecisionResult? result = null;
+        await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingHardwareService>().DecideVectorSpaceAsync(scope, change.ProfileId, change.Decision, ct)));
+        hardwareBusy.Remove(change.ProfileId);
+        if (result is not null) Toast.Success(L["EmbHwDecided"]);
+        await LoadHardwareAsync(refresh: false);
+    }
+
+    /// <summary>Spot-checks a loaded profile's vectors now (audited by the service, embedding-hardware.spot-checked).</summary>
+    private async Task CheckVectorSpaceAsync(string profileId)
+    {
+        var name = hardware?.Profiles.FirstOrDefault(p => p.ProfileId == profileId)?.DisplayName ?? profileId;
+        hardwareBusy.Add(profileId);
+        EmbeddingVectorSpaceCheckResult? result = null;
+        await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingHardwareService>().CheckVectorSpaceAsync(scope, profileId, ct)));
+        hardwareBusy.Remove(profileId);
+        if (result is { Checked: false }) Toast.Info(L["EmbHwCheckNotLoaded", name]);
+        else if (result is { Consistent: true, MinCosine: { } same }) Toast.Success(L["EmbHwCheckDone", name, same.ToString("0.0000", System.Globalization.CultureInfo.CurrentCulture)]);
+        else if (result is not null) Toast.Warning(L["EmbHwCheckDrift", name, result.MinCosine?.ToString("0.0000", System.Globalization.CultureInfo.CurrentCulture) ?? "–"]);
+        await LoadHardwareAsync(refresh: false);
+    }
 
     /// <summary>Sets the sessions per GPU (audited by the service, embedding-hardware.sessions-changed).</summary>
     private Task SessionsChangedAsync(int? sessions) =>

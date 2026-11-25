@@ -24,6 +24,12 @@ public sealed record EmbeddingHardwareUsageState(IReadOnlyDictionary<string, int
     public IReadOnlyDictionary<string, int> Consistency { get; init; } = EmbeddingHardwareUsage.Zero(EmbeddingHardwareUsage.ConsistencyClasses);
     /// <summary>Batch independence of models on GPUs: <c>&lt;precision&gt;.&lt;vendor&gt;.independent</c> or <c>.dependent</c>.</summary>
     public IReadOnlyDictionary<string, int> BatchIndependence { get; init; } = EmbeddingHardwareUsage.Zero(EmbeddingHardwareUsage.BatchClasses);
+    /// <summary>
+    /// The checks of the vector spaces: the spot check interval (1 for <c>spot-check.off</c>, <c>.le-24h</c>, <c>.le-168h</c>, <c>.gt-168h</c>), the days a
+    /// device may be missing (1 for <c>device-gone.le-3d</c>, <c>.le-7d</c>, <c>.le-30d</c>, <c>.gt-30d</c>), and the spaces in use per state
+    /// (<c>space.checked-consistent</c>, <c>space.checked-differs</c>, <c>space.unchecked</c>, <c>space.decision-pending</c>, <c>space.other-machine</c>).
+    /// </summary>
+    public IReadOnlyDictionary<string, int> VectorChecks { get; init; } = EmbeddingHardwareUsage.Zero(EmbeddingHardwareUsage.VectorCheckClasses);
 }
 
 /// <summary>Counts the local embedding profiles in use (enabled, and the default or assigned to a project) by hardware class.</summary>
@@ -46,6 +52,19 @@ public static class EmbeddingHardwareUsage
 
     public static readonly IReadOnlyList<string> ConsistencyClasses =
         [.. EmbeddingPrecisions.All.SelectMany(p => VendorClasses.SelectMany(v => ConsistencyBuckets.Select(b => $"{p}.{v}.{b}")))];
+
+    public static readonly IReadOnlyList<string> VectorCheckClasses =
+    [
+        "spot-check.off", "spot-check.le-24h", "spot-check.le-168h", "spot-check.gt-168h",
+        "device-gone.le-3d", "device-gone.le-7d", "device-gone.le-30d", "device-gone.gt-30d",
+        "space.checked-consistent", "space.checked-differs", "space.unchecked", "space.decision-pending", "space.other-machine",
+    ];
+
+    /// <summary>"spot-check.le-168h" for an interval in hours (0: off).</summary>
+    public static string SpotCheckBucket(int hours) => hours <= 0 ? "spot-check.off" : hours <= 24 ? "spot-check.le-24h" : hours <= 168 ? "spot-check.le-168h" : "spot-check.gt-168h";
+
+    /// <summary>"device-gone.le-7d" for the days a device may be missing.</summary>
+    public static string DeviceGoneBucket(int days) => days <= 3 ? "device-gone.le-3d" : days <= 7 ? "device-gone.le-7d" : days <= 30 ? "device-gone.le-30d" : "device-gone.gt-30d";
 
     public static readonly IReadOnlyList<string> BatchClasses =
         [.. EmbeddingPrecisions.All.SelectMany(p => VendorClasses.SelectMany(v => new[] { $"{p}.{v}.independent", $"{p}.{v}.dependent" }))];
@@ -86,7 +105,17 @@ public static class EmbeddingHardwareUsage
             batch[$"{precision}.{vendor}.{(probe.BatchIndependent ? "independent" : "dependent")}"]++;
             if (guard!.Compare(probe.Model, probe.Device, EmbeddingDevices.Cpu) is { } cosine) consistency[$"{precision}.{vendor}.{Bucket(cosine.Min)}"]++;
         }
-        return state with { FallbackPolicy = policy, SessionsPerGpu = sessions, Consistency = consistency, BatchIndependence = batch };
+        var checks = new SortedDictionary<string, int>(Zero(VectorCheckClasses), StringComparer.Ordinal)
+        {
+            [SpotCheckBucket(settings.SpotCheckInterval)] = 1, [DeviceGoneBucket(settings.DeviceGoneAfter)] = 1,
+        };
+        foreach (var space in guard?.Store.Current.Spaces.Where(s => s.RetiredAt is null) ?? [])
+        {
+            checks[space.LastCheck is { } check ? check.Consistent ? "space.checked-consistent" : "space.checked-differs" : "space.unchecked"]++;
+            if (space.Decision is not null) checks["space.decision-pending"]++;
+            if (space.Machine is { } machine && guard!.Identities?.Machine is { } here && machine != here) checks["space.other-machine"]++;
+        }
+        return state with { FallbackPolicy = policy, SessionsPerGpu = sessions, Consistency = consistency, BatchIndependence = batch, VectorChecks = checks };
     }
 
     public static readonly IReadOnlyList<string> FallbackClasses =

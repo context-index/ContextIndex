@@ -202,6 +202,12 @@ public static partial class AuditActions
         new("embedding-hardware.resumed", "A paused or marking local embedding model is back on the device that made its vector space (device at hand → original device); indexing runs were queued."),
         new("embedding-hardware.vectors-repaired", "Vectors embedded on a fallback device were deleted for re-embedding on the device that made the vector space (marked → deleted)."),
         new("embedding-profile.vector-space-switched", "A local embedding profile was moved to a vector space of another device (old model key → new; every chunk is embedded again) by an administrator or the switch-space policy."),
+        new("embedding-hardware.vector-checks-changed", "The spot check interval of loaded local embedding models or the days a missing device may be gone before a decision is asked were changed (old → new)."),
+        new("embedding-hardware.reprobed", "The probe texts were embedded again on a device because its driver, ONNX Runtime, the operating system or the machine changed, and compared with the vectors the space holds (old → new, match or the policy applied)."),
+        new("embedding-hardware.spot-checked", "A periodic or an administrator's spot check embedded the probe texts again on the device a local model runs on and compared them with the vectors its space holds (match, or the policy applied)."),
+        new("embedding-hardware.machine-changed", "A vector space's vectors were made on another machine (the data folder moved): a device here with the same vectors took over, or a decision is asked."),
+        new("embedding-hardware.device-gone", "The device that made a vector space's vectors has been missing for the configured days: the administrators are asked to re-embed here, continue and mark, or keep waiting."),
+        new("embedding-profile.vector-space-decided", "An administrator answered a vector space's decision (re-embed here, continue and mark, keep waiting) after its device went missing or the machine changed."),
 
         // Chat (no questions, answers or memory text are ever recorded)
         new("chat.conversation-created", "A chat conversation was created (model, scope)."),
