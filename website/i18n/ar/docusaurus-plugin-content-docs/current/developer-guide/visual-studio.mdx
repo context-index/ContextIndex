@@ -10,7 +10,7 @@ description: الحل البرمجي، والمشاريع التي ينبغي ب
 | المتطلب | الإصدار والملاحظات |
 |---|---|
 | .NET SDK | **11.0.100** أو نطاق ميزات أحدث ضمن 11.0. يثبّت `global.json` الإصدار `11.0.100` مع `rollForward: latestFeature` ومن دون إصدارات تجريبية. تحقّق باستخدام `dotnet --list-sdks`. |
-| بيئة التطوير المتكاملة | **Visual Studio 2026** مع حمل العمل *تطوير ASP.NET والويب*. ويمكنك أيضًا استخدام VS Code مع C# Dev Kit أو JetBrains Rider. |
+| بيئة التطوير المتكاملة | **Visual Studio 2026** مع حمل العمل *ASP.NET and web development* (تطوير ASP.NET والويب). ويمكنك أيضًا استخدام VS Code مع C# Dev Kit أو JetBrains Rider. |
 | .NET Aspire | **لا حاجة إلى حمل عمل.** يجلب AppHost إصدار Aspire CLI المطابق باستخدام `dotnet dnx` عند بدء تشغيله لأول مرة (يلزم الوصول إلى الشبكة مرة واحدة؛ ويُخزَّن مؤقتًا ضمن `~/.aspire`). |
 | Git | موصى به: يقرأ المفهرس سجل Git، وتتخطى بعض الاختبارات التنفيذ في غياب الأمر `git`. |
 | Docker أو Podman | مطلوب فقط لملف تعريف Aspire الذي يستخدم PostgreSQL ولملفات Compose. لا يلزم لبدء التشغيل العادي. |
@@ -51,7 +51,7 @@ description: الحل البرمجي، والمشاريع التي ينبغي ب
 | خادم MCP المحلي (stdio) | ContextIndex.Cli | – | `contextindex mcp` |
 
 `ContextIndex.Web` هو المشروع الأول في الحل البرمجي، لذا يبدأ Visual Studio تشغيله افتراضيًا. لتغييره، انقر بزر الماوس الأيمن على مشروع
-← **تعيين كمشروع بدء التشغيل**، ثم اختر الملف التعريفي من القائمة المنسدلة بجوار زر البدء.
+← **Set as Startup Project**، ثم اختر الملف التعريفي من القائمة المنسدلة بجوار زر البدء.
 
 :::tip[تكوينان جاهزان لبدء التشغيل]
 
@@ -122,8 +122,8 @@ dotnet run --project src/ContextIndex.AppHost --launch-profile "Aspire (SQLite)"
 
 تعمل أداة سطر الأوامر `contextindex` مباشرة على دليل البيانات وقاعدة البيانات، ضمن العملية نفسها؛ ولا تتواصل مع تطبيق ويب قيد التشغيل. وتقرأ تكوينها من متغيرات البيئة و`--data`، وليس من `appsettings.json`.
 
-في Visual Studio، اضبط الوسيطات ضمن **المشروع ← خصائص ContextIndex.Cli ← تصحيح ← فتح واجهة ملفات تعريف تشغيل التصحيح ←
-وسيطات سطر الأوامر**، مثل `info` أو `search "token validation" --mode hybrid`.
+في Visual Studio، اضبط الوسيطات ضمن **Project ← ContextIndex.Cli Properties ← Debug ← Open debug launch profiles UI ←
+Command line arguments**، مثل `info` أو `search "token validation" --mode hybrid`.
 
 ```bash
 dotnet run --project src/ContextIndex.Cli -- help
@@ -158,7 +158,7 @@ ContextIndex (`ContextIndex__Oidc__Enabled=true`، وعنوان الجهة ال�
 
 ## المنافذ في لمحة {#ports-at-a-glance}
 
-| المنفذ | مستخدَم بواسطة | معرَّف في |
+| المنفذ | يستخدمه | معرَّف في |
 |---|---|---|
 | `127.0.0.1:5184` | تطبيق الويب (HTTP) | ملفات تعريف تشغيل الويب؛ وهو أيضًا الافتراضي المدمج في الوضع المحلي |
 | `localhost:7184` | تطبيق الويب (HTTPS) | الملف التعريفي `ContextIndex (local, https)` |
@@ -201,14 +201,14 @@ ContextIndex (`ContextIndex__Oidc__Enabled=true`، وعنوان الجهة ال�
 
 لا تحتوي ملفات المشاريع على إعدادات خاصة بـDebug أو Release؛ ويكمن الفرق في تحسينات المترجم ومصحح الأخطاء.
 
-- **Debug مع إرفاق مصحح الأخطاء (F5)** أبطأ بكثير عند فهرسة المستودعات الكبيرة: تستغرق الاستثناءات عند طرحها لأول مرة، وتحميل الوحدات، وأدوات التشخيص وقتًا، كما أن الرمز غير محسَّن. استخدمه للتنقل في الشيفرة خطوة بخطوة.
+- **Debug مع إرفاق مصحح الأخطاء (F5)** أبطأ بكثير عند فهرسة المستودعات الكبيرة: تستغرق الاستثناءات عند طرحها لأول مرة، وتحميل الوحدات، وأدوات التشخيص وقتًا، كما أن الكود البرمجي غير محسَّن. استخدمه للتنقل في الكود خطوة بخطوة.
 - **Release** للاستخدام اليومي والقياسات ولقطات الشاشة: `dotnet build -c Release`، أو بدّل التكوين من شريط الأدوات.
   تستخدم برامج التحقق النصية والتكامل المستمر تكوين Release للبناء.
 - يتجاوز `ASPNETCORE_ENVIRONMENT=Development` (الذي تضبطه الملفات التعريفية) صفحات الأخطاء المبسَّطة في الواجهة، فتظهر الاستثناءات بتفاصيلها. ويستجيب HTTP API بتفاصيل المشكلة في كل البيئات.
 
 ## الاختبارات {#tests}
 
-تستخدم مجموعات الاختبارات الأربع **xUnit v3** على **Microsoft.Testing.Platform** (`global.json`). وتظهر في **مستكشف الاختبارات** في Visual Studio بعد البناء. من سطر الأوامر، نفّذ البناء مرة واحدة ثم شغّل كل مجموعة:
+تستخدم مجموعات الاختبارات الأربع **xUnit v3** على **Microsoft.Testing.Platform** (`global.json`). وتظهر في **Test Explorer** (مستكشف الاختبارات) في Visual Studio بعد البناء. من سطر الأوامر، نفّذ البناء مرة واحدة ثم شغّل كل مجموعة:
 
 ```bash
 dotnet build ContextIndex.sln -c Release
@@ -221,7 +221,7 @@ dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
 | مجموعة الاختبارات | ما تختبره | ملاحظات |
 |---|---|---|
 | `ContextIndex.UnitTests` | المحلّلات (C# وSQL وMarkdown واللغات الأخرى) | يجب ألا تتضمن مرجعًا إلى EF Core؛ إذ تعتمد اختبارات محلّل C# على تعذّر حلّ مراجع أنواع EF. |
-| `ContextIndex.IntegrationTests` | الوحدات، والبحث، وMCP (بما في ذلك خادم stdio الفعلي)، وGit، والمكوّنات الإضافية، ومستند OpenAPI، ومدى صلة النتائج | تشغّل CLI وأداة مطوّر المكوّنات الإضافية كعمليتين فرعيتين. |
+| `ContextIndex.IntegrationTests` | الوحدات، والبحث، وMCP (بما في ذلك خادم stdio الفعلي)، وGit، والمكوّنات الإضافية، ومستند OpenAPI، ومدى صلة النتائج | تشغّل CLI وأداة مطوّر المكوّنات الإضافية في صورة عمليتين فرعيتين. |
 | `ContextIndex.Web.Tests` | مكوّنات Blazor باستخدام bUnit | سريعة، ولا تحتاج إلى متصفح. |
 | `ContextIndex.E2ETests` | تطبيق الويب الفعلي في Chromium باستخدام Playwright | تبدأ كل فئة اختبارات خادمًا خاصًا بها على منفذ استرجاع محلي متاح، مع دليل بيانات مؤقت. |
 
@@ -271,7 +271,7 @@ dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
 | المشكلة | الحل |
 |---|---|
 | `A compatible .NET SDK was not found` / أخطاء `global.json` | ثبّت .NET 11 SDK (الإصدار 11.0.100 أو أحدث). يجب أن يكون إصدار Visual Studio داعمًا لـ.NET 11. |
-| يفشل البناء بسبب تحذير | تُعامل التحذيرات كأخطاء عمدًا؛ أصلح التحذير. |
+| يفشل البناء بسبب تحذير | تُعامَل التحذيرات بوصفها أخطاء عمدًا، فأصلح التحذير. |
 | المنفذ 5184 قيد الاستخدام بالفعل | هناك نسخة أخرى من ContextIndex قيد التشغيل (ربما نسخة مثبّتة أو جلسة سابقة لتصحيح الأخطاء). أوقفها، أو شغّل هذه النسخة باستخدام URL آخر: `dotnet run --project src/ContextIndex.Web -- --urls http://127.0.0.1:5285`. |
 | يعرض المتصفح تحذيرًا بشأن الشهادة على `https://localhost:7184` أو لوحة معلومات Aspire | شغّل `dotnet dev-certs https --trust` مرة واحدة. |
 | يفشل ملف تعريف PostgreSQL في Aspire | يجب أن يكون Docker (أو Podman) قيد التشغيل. لا يحتاج ملف تعريف SQLite إلى أيٍّ منهما. |

@@ -1,6 +1,6 @@
 ---
 title: "التثبيت على Windows"
-description: "تثبيت ContextIndex من أرشيف الإصدار على Windows x64: التنزيل والتحقق والبدء وإضافة CLI إلى PATH والبدء عند تسجيل الدخول والتشغيل كخدمة وجدار الحماية والإعدادات وبرامج تشغيل GPU."
+description: "تثبيت ContextIndex من أرشيف الإصدار على Windows x64: التنزيل والتحقق والبدء وإضافة CLI إلى PATH والبدء عند تسجيل الدخول والتشغيل بوصفه خدمة وجدار الحماية والإعدادات وبرامج تشغيل GPU."
 ---
 
 تشرح هذه الصفحة كيفية تثبيت أرشيف الإصدار على **Windows 10 أو 11 (x64)** لاستخدامك الشخصي. لإعداد خادم لفريق، اقرأها مع
@@ -61,8 +61,8 @@ info: Microsoft.Hosting.Lifetime[14]
 ```
 
 افتح **http://127.0.0.1:5184** وأكمل [إعداد التشغيل الأول](../getting-started/first-run-setup). يؤدي إغلاق نافذة وحدة التحكم (أو
-الضغط على <kbd>Ctrl</kbd>+<kbd>C</kbd>) إلى إيقاف ContextIndex؛ وتُوسم تشغيلات الفهرسة الجارية بالحالة <span class="ci-ui">انقطع</span>،
-وتُستأنف الفهرسة بشكل تزايدي عند البدء التالي.
+الضغط على <kbd>Ctrl</kbd>+<kbd>C</kbd>) إلى إيقاف ContextIndex؛ وتُوسم تشغيلات الفهرسة الجارية بالحالة <span class="ci-ui">منقطع</span>،
+ويستأنف البدء التالي الفهرسة تزايديًا.
 
 ### SmartScreen {#smartscreen}
 
@@ -74,8 +74,8 @@ info: Microsoft.Hosting.Lifetime[14]
 
 ## 4. إضافة CLI إلى PATH {#4-put-the-cli-on-the-path}
 
-أداة سطر الأوامر هي `cli\contextindex.exe`. أضف المجلد إلى `PATH` الخاص بالمستخدم ليعمل `contextindex` في كل نافذة طرفية،
-ولتتمكن وكلاء البرمجة من تشغيل `contextindex mcp`:
+أداة سطر الأوامر هي `cli\contextindex.exe`. أضف المجلد إلى `PATH` للمستخدم ليعمل `contextindex` في كل نافذة طرفية،
+وليتمكن وكلاء البرمجة من تشغيل `contextindex mcp`:
 
 ```powershell
 $cli = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\cli"
@@ -104,9 +104,9 @@ Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigge
   يدويًا. تُفتح نافذة وحدة تحكم عند تسجيل الدخول؛ صغّرها.
 - أوقفها باستخدام `Stop-ScheduledTask ContextIndex`، وأزلها باستخدام `Unregister-ScheduledTask ContextIndex`.
 
-## التشغيل كخدمة Windows {#run-as-a-windows-service}
+## التشغيل بوصفه خدمة Windows {#run-as-a-windows-service}
 
-يدعم مضيف الويب التشغيل مباشرةً كخدمة Windows: فهو يُبلغ مدير التحكم بالخدمات بحالته، ويستخدم مجلد
+يدعم مضيف الويب التشغيل مباشرةً بوصفه خدمة Windows: فهو يُبلغ مدير التحكم بالخدمات بحالته، ويستخدم مجلد
 `ContextIndex.Web.exe` بوصفه جذر المحتوى، ويكتب التحذيرات والأخطاء في سجل الأحداث أيضًا. استخرج الأرشيف إلى
 مجلد على مستوى الجهاز (مثل `C:\Program Files\ContextIndex`)، ثم نفّذ الأمر التالي في PowerShell **بصلاحيات المسؤول**:
 
@@ -117,15 +117,15 @@ contextindex service status
 
 يسجّل [`contextindex service install`](../cli/service.md) الخدمة `ContextIndex` (نوع البدء *تلقائي (بدء مؤجل)*، والحساب
 *LocalService*، وإعادة التشغيل بعد الإخفاقات)، ويخصص لها دليل البيانات `C:\ProgramData\ContextIndex`، ويسجّل مصدر سجل الأحداث،
-ثم يشغّلها. للاطلاع على التفاصيل والخيارات والتحديثات، راجع: [التشغيل كخدمة](../administration/running-as-a-service.md#windows-service).
+ثم يشغّلها. للاطلاع على التفاصيل والخيارات والتحديثات، راجع: [التشغيل بوصفه خدمة](../administration/running-as-a-service.md#windows-service).
 
 | النقطة | السبب |
 |---|---|
-| للخدمة **دليل بيانات خاص بها** | يتبع دليل البيانات الافتراضي الحساب الذي يشغّل العملية. تستخدم الخدمة `C:\ProgramData\ContextIndex`، وليس `%LOCALAPPDATA%\ContextIndex` الخاص بك: لذا يُعد تشغيلها الأول تثبيتًا جديدًا له إعداد التشغيل الأول الخاص به. لاستخدام تثبيتك الحالي، راجع [التثبيت الحالي](../administration/running-as-a-service.md#existing-installation). |
+| للخدمة **دليل بيانات خاص بها** | يتبع دليل البيانات الافتراضي الحساب الذي يشغّل العملية. تستخدم الخدمة `C:\ProgramData\ContextIndex`، وليس دليلك `%LOCALAPPDATA%\ContextIndex`، لذا يُعد تشغيلها الأول تثبيتًا جديدًا له إعداد تشغيل أول مستقل. لاستخدام تثبيتك الحالي، راجع [تثبيت موجود](../administration/running-as-a-service.md#existing-installation). |
 | حافظ على استخدام الحساب نفسه دائمًا | على Windows، تُحمى حلقة المفاتيح باستخدام DPAPI للحساب الذي يشغّل ContextIndex. لا يستطيع حساب آخر فك تشفيرها: سيحتاج المستخدمون إلى تسجيل الدخول مجددًا، ولن يمكن قراءة كلمات مرور قواعد البيانات المحفوظة أو اتصال PostgreSQL لقاعدة بيانات الإدارة. |
 | شغّل CLI باستخدام دليل بيانات الخدمة | `contextindex --data C:\ProgramData\ContextIndex …`. تحتاج الأوامر التي تتطلب أسرارًا مخزنة إلى حلقة مفاتيح حساب الخدمة؛ استخدم واجهة الويب لتنفيذها. |
 | يجب أن يتمكن حساب الخدمة من قراءة مجلدات المصادر | لا يستطيع *LocalService* قراءة ملفك الشخصي، ويقرأ مشاركات الشبكة دون مصادقة. امنح إذن القراءة (`icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) أو استخدم `--account NetworkService`. |
-| توقّع تشغيل محادثة الذكاء الاصطناعي على CPU | تعمل الخدمات دون جلسة سطح مكتب؛ وغالبًا ما يتعذر استخدام محمّل Vulkan الخاص ببرنامج تشغيل GPU في هذه الحالة (*The Vulkan driver could not be initialized*). |
+| توقّع تشغيل محادثة الذكاء الاصطناعي على CPU | تعمل الخدمات دون جلسة سطح مكتب؛ وغالبًا ما يتعذر استخدام محمّل Vulkan في برنامج تشغيل GPU في هذه الحالة (*The Vulkan driver could not be initialized*). |
 | السجلات | تظهر التحذيرات والأخطاء (بما فيها رمز الإعداد الذي يُستخدم مرة واحدة) في عارض الأحداث: *سجلات Windows ← التطبيق*، بالمصدر `ContextIndex`. |
 
 للتثبيت الشخصي، تكون [المهمة المجدولة](#5-start-automatically-at-sign-in) أبسط، وتحافظ على دليل بياناتك وإمكانية استخدام
@@ -173,14 +173,14 @@ GPU.
 ## برامج تشغيل GPU {#gpu-drivers}
 
 تستخدم محادثة الذكاء الاصطناعي المحلية GPU عبر **Vulkan**، الذي يثبّته كل برنامج تشغيل GPU حديث (`C:\Windows\System32\vulkan-1.dll`). ثبّت
-أحدث برنامج تشغيل من الشركة المصنّعة لـGPU لديك (NVIDIA أو AMD أو Intel)؛ لا تحتاج إلى CUDA أو أي SDK آخر. تعرض صفحة **الذكاء الاصطناعي ← نماذج الذكاء الاصطناعي المحلية**
-ما إذا كان GPU مستخدمًا وسبب عدم استخدامه. تلجأ جلسات سطح المكتب البعيد والحسابات التي لا تملك وصولًا إلى GPU إلى CPU. راجع
+أحدث برنامج تشغيل من الشركة المصنّعة لوحدة GPU (NVIDIA أو AMD أو Intel)؛ لا تحتاج إلى CUDA أو أي SDK آخر. تعرض صفحة **الذكاء الاصطناعي ← نماذج الذكاء الاصطناعي المحلية**
+ما إذا كانت GPU مستخدمة وسبب عدم استخدامها. تلجأ جلسات سطح المكتب البعيد والحسابات التي لا تملك وصولًا إلى GPU إلى CPU. راجع
 [لا تُستخدم GPU](../troubleshooting/gpu-not-used).
 
 يدعم أرشيف الإصدار أيضًا إنشاء التضمينات على GPU عبر **DirectML**، على أي GPU يدعم DirectX 12، باستخدام DirectML المضمّن في Windows (Windows 11). على
 Windows 10، يكون إصدار DirectML المضمّن في النظام قديمًا جدًا: توفر صفحة **الذكاء الاصطناعي ← النماذج والتضمينات ← العتاد** حزمة DirectML القابلة لإعادة التوزيع من Microsoft (يُنزّل نحو
-193 MB مرة واحدة من nuget.org أو المرآة التي تستخدمها، ويُحتفظ بنحو 18 MB في دليل البيانات؛ ويتطلب ذلك اتصال HTTPS صادرًا إلى `api.nuget.org`، أو عيّن
-`ContextIndex__Embeddings__DirectMlFeed` إلى `off`). راجع [DirectML على Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10).
+193 MB مرة واحدة من nuget.org أو المرآة التي تستخدمها، ويُحتفظ بنحو 18 MB في دليل البيانات؛ ويتطلب ذلك اتصال HTTPS صادرًا إلى `api.nuget.org`، أو اضبط
+`ContextIndex__Embeddings__DirectMlFeed` على `off`). راجع [DirectML على Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10).
 عند أي إخفاق في GPU، يُستخدم CPU بدلًا منه.
 
 ## الملفات والمجلدات {#files-and-folders}

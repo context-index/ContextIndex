@@ -36,7 +36,7 @@ Alloy أمام Prometheus وLoki وTempo، أو لوحة معلومات .NET Asp
 يلي قسم التصدير قسم <span class="ci-ui">المقاييس</span>: مجموعات المقاييس التي تُرسَل ([أدناه](#metrics))، ثم
 <span class="ci-ui">التتبّعات</span>، و<span class="ci-ui">السجلات إلى OpenTelemetry</span>، و<span class="ci-ui">الخصوصية</span>،
 و<span class="ci-ui">مخزن السجلات المحلي</span>: مجلد ملفات السجلات ومستواها وتدويرها وحدودها ([أدناه](#local-log-store))، وشريط
-الحفظ. يطبّق الزر <span class="ci-ui">حفظ</span> جميع الإعدادات دفعة واحدة (<span class="ci-msg">تم حفظ إعدادات قابلية المراقبة وتطبيقها.</span>): يُعاد إنشاء مكوّنات التصدير أو إيقافها دون إعادة تشغيل. ويعيد الزر <span class="ci-ui">تجاهل التغييرات</span> تحميل
+الحفظ. يطبّق الزر <span class="ci-ui">حفظ</span> جميع الإعدادات دفعة واحدة (<span class="ci-msg">حُفظت إعدادات قابلية المراقبة وطُبّقت.</span>): يُعاد إنشاء مكوّنات التصدير أو إيقافها دون إعادة تشغيل. ويعيد الزر <span class="ci-ui">تجاهل التغييرات</span> تحميل
 الإعدادات المحفوظة. تُعلَّم القيم غير الصالحة عند حقولها وتُدرَج فوق النموذج؛ ولا يُحفَظ أي شيء حينئذٍ. عندما تتعذّر قراءة الإعدادات،
 تعرض الصفحة <span class="ci-msg">تعذّر تحميل إعدادات قابلية المراقبة.</span> مع زر لإعادة المحاولة.
 
@@ -44,7 +44,7 @@ Alloy أمام Prometheus وLoki وTempo، أو لوحة معلومات .NET Asp
 
 1. **هذه الصفحة.** بمجرد أن يحفظها مسؤول، تُطبَّق إعداداتها. تعرض بطاقة الحالة <span class="ci-ui">تُطبَّق الإعدادات الموجودة في هذه الصفحة. القيم المتروكة فارغة هنا (نقطة النهاية، البروتوكول، الترويسات) تُؤخذ من متغيرات البيئة OTEL_EXPORTER_OTLP_*.</span>
 2. **إعدادات التهيئة** (`ContextIndex:Observability` في `appsettings.json`، أو متغيرات البيئة `ContextIndex__Observability__…`)
-   تُطبَّق حتى أول حفظ في هذه الصفحة: <span class="ci-ui">لا توجد إعدادات محفوظة هنا بعد: يُطبَّق ملف الإعداد (ContextIndex:Observability ومتغيرات البيئة OTEL_EXPORTER_OTLP_*). حفظ هذه الصفحة يتجاوزه.</span> تُدرَج المفاتيح
+   تُطبَّق حتى أول حفظ في هذه الصفحة: <span class="ci-ui">لا توجد إعدادات محفوظة هنا بعد: يُطبَّق ملف الإعداد (ContextIndex:Observability ومتغيرات البيئة OTEL_EXPORTER_OTLP_*). وحفظ هذه الصفحة يتقدّم عليه.</span> تُدرَج المفاتيح
    في [مرجع الإعدادات](./configuration-reference).
 3. **متغيرات OpenTelemetry القياسية** تملأ ما يُترَك فارغًا: `OTEL_EXPORTER_OTLP_ENDPOINT` عند عدم تعيين نقطة نهاية،
    و`OTEL_EXPORTER_OTLP_PROTOCOL` عند ضبط البروتوكول على *تلقائي*، و`OTEL_EXPORTER_OTLP_HEADERS` عند عدم وجود ترويسات مخزَّنة،
@@ -68,7 +68,7 @@ Alloy أمام Prometheus وLoki وTempo، أو لوحة معلومات .NET Asp
   ]}
 />
 
-1. الحالة: <span class="ci-ui">جارٍ التصدير</span> (مع الحركة الدالة على أنه «مباشر»)، أو <span class="ci-ui">التصدير يفشل</span>، أو سبب
+1. الحالة: <span class="ci-ui">جارٍ التصدير</span> (مع الحركة الدالة على أنه «مباشر»)، أو <span class="ci-ui">يفشل التصدير</span>، أو سبب
    توقفه: <span class="ci-ui">متوقف</span>، أو <span class="ci-ui">متوقف: لا توجد نقطة نهاية</span>، أو <span class="ci-ui">متوقف: لم يُحدَّد شيء</span>
    (لم تُفعَّل أي إشارة)، أو <span class="ci-ui">متوقف: تعذّر بدء التصدير (راجع السجل)</span>.
 2. <span class="ci-ui">نقطة نهاية OTLP</span> و<span class="ci-ui">البروتوكول</span> المستخدمان، و<span class="ci-ui">الإشارات</span>
@@ -86,7 +86,7 @@ Alloy أمام Prometheus وLoki وTempo، أو لوحة معلومات .NET Asp
 | الرسالة | السبب | الحل |
 |---|---|---|
 | <span class="ci-msg">لا يمكن الكتابة في المجلد …: تُكتب السجلات في المجلد الافتراضي إلى أن يصبح الوصول إليه ممكنًا من جديد.</span> | لا يمكن الكتابة في المجلد المُعدّ (مثل مجلد مشترك). تُعاد محاولة الوصول إلى المجلد كل دقيقة. | تحقّق من إمكانية الوصول إلى المجلد المشترك ومن أن حساب الخدمة يملك إذن الكتابة فيه؛ يختبر *فحص المجلد* ذلك. |
-| <span class="ci-msg">تم بلوغ الحد الأقصى للحجم: لا تُخزَّن الإدخالات الجديدة (لكنها تظل تصل إلى وحدة التحكم أو سجل الخدمة).</span> | بلغ أحد السجلات *الحد الأقصى للحجم* مع اختيار *الإيقاف والتحذير*. | ارفع الحد، أو احذف الملفات القديمة من صفحة [السجلات](./logs)، أو اختر *حذف أقدم الملفات*. |
+| <span class="ci-msg">بُلغ الحد الأقصى للحجم: لا تُخزَّن الإدخالات الجديدة (لكنها تظل تصل إلى وحدة التحكم أو سجل الخدمة).</span> | بلغ أحد السجلات *الحد الأقصى للحجم* مع اختيار *الإيقاف والتحذير*. | ارفع الحد، أو احذف الملفات القديمة من صفحة [السجلات](./logs)، أو اختر *حذف أقدم الملفات*. |
 | <span class="ci-msg">مساحة القرص الحرة قليلة على وحدة التخزين التي تضم مجلد السجلات.</span> | المساحة الحرة أقل من القيمة المحددة في *التحذير عند أقل من*. | حرّر مساحة على وحدة التخزين أو انقل مجلد السجلات. |
 
 ## التصدير إلى OpenTelemetry {#export-to-opentelemetry}
@@ -115,7 +115,7 @@ Alloy أمام Prometheus وLoki وTempo، أو لوحة معلومات .NET Asp
 3. <span class="ci-ui">البروتوكول</span>: <span class="ci-ui">تلقائي (OTEL_EXPORTER_OTLP_PROTOCOL أو gRPC)</span>،
    أو <span class="ci-ui">gRPC</span>، أو <span class="ci-ui">HTTP (protobuf)</span>. <span class="ci-ui">يستخدم Grafana Cloud بروتوكول HTTP؛ وتقبل المجمِّعات وAlloy كليهما.</span>
 4. <span class="ci-ui">فاصل التصدير</span>: من 1 إلى 60 ثانية، والقيمة الافتراضية 10 ([لوحات المعلومات المباشرة](#live-dashboards)).
-5. <span class="ci-ui">الترويسات</span> لمفاتيح API والرموز، مثل `Authorization=Basic …` في Grafana Cloud. أدخلها ضمن
+5. <span class="ci-ui">الترويسات</span> لمفاتيح API والرموز المميزة، مثل `Authorization=Basic …` في Grafana Cloud. أدخلها ضمن
    <span class="ci-ui">ترويسات جديدة</span>، واحدة في كل سطر أو مفصولة بفواصل بالصيغة `name=value`؛ وترك الحقل فارغًا يُبقي الترويسات المخزَّنة،
    بينما يحذفها <span class="ci-ui">إزالة الترويسات المخزَّنة</span>. تُخزَّن الترويسات مشفَّرة باستخدام حلقة مفاتيح التثبيت،
    و**لا تُعرَض ولا تُعاد مطلقًا بعد ذلك**: لا تسرد الصفحة إلا أسماءها (`Authorization: ••••••`). عند وجود ترويسة بصيغة غير صالحة:
@@ -134,7 +134,7 @@ Alloy أمام Prometheus وLoki وTempo، أو لوحة معلومات .NET Asp
 
 ### التتبّعات {#traces}
 
-<span class="ci-ui">نطاق (span) واحد لكل طلب إلى واجهة الويب وHTTP API وMCP، ولكل استدعاء HTTP صادر. تحتفظ عناوين URL بقالب المسار فقط؛ ولا تُرسَل سلاسل الاستعلام أبدًا.</span> <span class="ci-ui">إرسال التتبّعات</span> (مفعَّل افتراضيًا) و<span class="ci-ui">الطلبات المأخوذة كعيّنة</span> (1–100 %، والقيمة الافتراضية 100 %؛ أخذ عيّنات نسبي يستند إلى النطاق الأب).
+<span class="ci-ui">نطاق (span) واحد لكل طلب إلى واجهة الويب وHTTP API وMCP، ولكل استدعاء HTTP صادر. تحتفظ عناوين URL بقالب المسار فقط؛ ولا تُرسَل سلاسل الاستعلام أبدًا.</span> <span class="ci-ui">إرسال التتبّعات</span> (مفعَّل افتراضيًا) و<span class="ci-ui">الطلبات المشمولة بالعيّنة</span> (1–100 %، والقيمة الافتراضية 100 %؛ أخذ عيّنات نسبي يستند إلى النطاق الأب).
 
 ### السجلات إلى OpenTelemetry {#logs-to-opentelemetry}
 
@@ -151,7 +151,7 @@ Alloy أمام Prometheus وLoki وTempo، أو لوحة معلومات .NET Asp
 - تحتفظ عناوين URL للنطاقات بقالب المسار فقط (تُزال `url.query`، وتصبح `url.path` هي `http.route`)؛ وتُزال سلاسل الاستعلام
   من عناوين URL الصادرة، ولا تُتتبَّع مطلقًا الطلبات التي يحمل عنوان URL فيها سرًا (Telegram وwebhooks).
 - تُنقَّح رسائل السجلات والاستثناءات والقيم من البيانات الحساسة: مفاتيح API وبيانات اعتماد bearer وbasic وكلمات المرور في سلاسل الاتصال
-  ومعلمات الاستعلام التي تشبه الرموز. ولا تُصدَّر الفئات التي تسجّل عناوين URL كاملة (`Microsoft.AspNetCore.Hosting.Diagnostics`،
+  ومعلمات الاستعلام التي تشبه الرموز المميزة. ولا تُصدَّر الفئات التي تسجّل عناوين URL كاملة (`Microsoft.AspNetCore.Hosting.Diagnostics`،
   و`System.Net.Http.HttpClient`).
 - عدد القيم الفريدة لتسميات المقاييس محدود: معرّفات المشاريع والنماذج والأدوات والمسارات والقنوات والنتائج.
 
@@ -187,7 +187,7 @@ Alloy أمام Prometheus وLoki وTempo، أو لوحة معلومات .NET Asp
 | <span class="ci-ui">استدعاءات أدوات MCP</span> | `mcp.server.operation.duration` (العدد، المدة، `error.type`)، `contextindex.mcp.tool.tokens` | `gen_ai.tool.name`، `mcp.method.name`، `network.transport`، `contextindex.project`، `user.name`\* |
 | <span class="ci-ui">تسجيل الدخول والجلسات</span> (عمليات تسجيل الدخول والجلسات، رموز OAuth، حدود المعدل) | `contextindex.auth.signins`، `contextindex.auth.events` (تغييرات كلمات المرور وإعادة تعيينها، ورموز الاسترداد، وإلغاء القفل، وأحداث الأذونات ومفاتيح API والإعداد)، ومقاييس Identity ودوائر Blazor؛ `contextindex.auth.oauth.tokens`؛ `contextindex.ratelimit.rejections`، `aspnetcore.rate_limiting.*` | outcome، method، `contextindex.audit.action`؛ `contextindex.oauth.event`؛ channel |
 | <span class="ci-ui">البحث</span> (الاستعلامات، جودة البحث) | `contextindex.search.queries`، `contextindex.search.duration`، `contextindex.search.results`؛ `contextindex.search.quality.score` | mode، channel، outcome (ok, empty, failed)؛ `contextindex.search.quality.metric` (hit_at_1, hit_at_3, hit_at_10, mrr) |
-| <span class="ci-ui">محادثة الذكاء الاصطناعي</span> (الإجابات والرموز، قرارات الموافقة، النماذج) | `gen_ai.client.token.usage`، `gen_ai.client.operation.duration`، `contextindex.chat.time_to_first_token`، `contextindex.chat.generated_tokens` و`contextindex.chat.generation.time` (عدد الرموز في الثانية هو النسبة بين معدليهما)، `contextindex.chat.answers`، `contextindex.chat.conversations`، `contextindex.chat.retrieval.passages`، `contextindex.chat.tool_calls`؛ `contextindex.chat.consent.decisions`؛ `contextindex.chat.model.events`، `contextindex.chat.model.load.duration`، `contextindex.model.download.completed` | `gen_ai.request.model`، `gen_ai.token.type`، status، channel؛ allowed، allowed-once، declined؛ model، event، kind، outcome |
+| <span class="ci-ui">محادثة الذكاء الاصطناعي</span> (الإجابات والوحدات النصية، قرارات الموافقة، النماذج) | `gen_ai.client.token.usage`، `gen_ai.client.operation.duration`، `contextindex.chat.time_to_first_token`، `contextindex.chat.generated_tokens` و`contextindex.chat.generation.time` (عدد الوحدات النصية في الثانية هو النسبة بين معدّليهما)، `contextindex.chat.answers`، `contextindex.chat.conversations`، `contextindex.chat.retrieval.passages`، `contextindex.chat.tool_calls`؛ `contextindex.chat.consent.decisions`؛ `contextindex.chat.model.events`، `contextindex.chat.model.load.duration`، `contextindex.model.download.completed` | `gen_ai.request.model`، `gen_ai.token.type`، status، channel؛ allowed، allowed-once، declined؛ model، event، kind، outcome |
 | <span class="ci-ui">الفهرسة</span> (التشغيلات، الملفات والمقاطع، مراقبة التغييرات) | `contextindex.indexing.runs.started`، `contextindex.indexing.runs`، `contextindex.indexing.run.duration`، `contextindex.indexing.phase.duration`، `contextindex.indexing.runs.active`، `contextindex.indexing.runs.queued`؛ `contextindex.indexing.files.processed`، `contextindex.indexing.files`، `contextindex.indexing.chunks`، `contextindex.indexing.errors`؛ `contextindex.indexing.watch.events`، `.failures`، `.problems` | project، trigger، status، phase؛ outcome، stage |
 | <span class="ci-ui">حجم المعرفة</span> | `contextindex.knowledge.documents`، `.chunks`، `.entities`، `.relations` | project |
 | <span class="ci-ui">التضمينات</span> (معدل المعالجة، ذاكرة التخزين المؤقت للمتجهات) | `contextindex.embeddings.generated`، `contextindex.embeddings.batch.duration`، `contextindex.embeddings.failures`، `contextindex.embeddings.pending`؛ `contextindex.embeddings.cache.memory`، `contextindex.embeddings.cache.lookups` (مخازن SQLite) | model، purpose (query, passage)؛ hit، miss |
@@ -255,7 +255,7 @@ docker compose -f deploy/grafana/docker-compose.yaml up -d
 
 ### دون Docker {#without-docker}
 
-ثبّت Prometheus وLoki وTempo وGrafana كخدمات (باستخدام الحزم أو أرشيفات إصدارات كل مشروع) مع ملفات الإعداد
+ثبّت Prometheus وLoki وTempo وGrafana في صورة خدمات (باستخدام الحزم أو أرشيفات إصدارات كل مشروع) مع ملفات الإعداد
 الموجودة في `deploy/grafana`، وشغّل أحد الخيارين:
 
 ```bash
@@ -299,11 +299,11 @@ alloy run deploy/grafana/alloy/config.alloy
 />
 
 1. <span class="ci-ui">تخزين السجلات</span> (مفعَّل افتراضيًا). <span class="ci-ui">تستمر وحدة التحكم وWindows Event Log وjournald في تلقي السجل كما من قبل في جميع الأحوال.</span>
-2. <span class="ci-ui">مجلد السجلات</span>: <span class="ci-ui">فارغ: مجلد السجلات في دليل البيانات. مجلد محلي أو محرك أقراص معيَّن أو مشاركة UNC (`\\server\logs\contextindex`). إذا تعذّرت الكتابة فيه، يُستخدم المجلد الافتراضي ويُعرض تحذير.</span> يجب أن يكون المسار مطلقًا: <span class="ci-msg">أدخل مسارًا مطلقًا (مثل `D:\logs`
+2. <span class="ci-ui">مجلد السجلات</span>: <span class="ci-ui">إن تُرك فارغًا: مجلد السجلات في دليل البيانات. ويمكن أن يكون مجلدًا محليًا أو محرك أقراص معيَّنًا أو مشاركة UNC (`\\server\logs\contextindex`). إذا تعذّرت الكتابة فيه، يُستخدم المجلد الافتراضي ويظهر تحذير.</span> يجب أن يكون المسار مطلقًا: <span class="ci-msg">أدخل مسارًا مطلقًا (مثل `D:\logs`
    أو `/var/log/contextindex` أو `\\server\logs`).</span>
 3. <span class="ci-ui">الحد الأدنى للمستوى</span> (الافتراضي «معلومات»): <span class="ci-ui">لا تُخزَّن الإدخالات التي تقل عن هذا المستوى. تُخزَّن إدخالات الأمان دائمًا.</span>
 4. <span class="ci-ui">التدوير عند</span> (1–1024 MB، الافتراضي 32): <span class="ci-ui">يُغلق الملف ويُضغط عند بلوغه هذا الحجم وعند منتصف الليل (UTC).</span>
-5. <span class="ci-ui">التحذير عند أقل من</span> (الافتراضي 2048 MB): <span class="ci-ui">المساحة الحرة على وحدة تخزين مجلد السجلات التي يُطلق تحذير عند النزول تحتها (0 = متوقف).</span>
+5. <span class="ci-ui">التحذير عند أقل من</span> (الافتراضي 2048 MB): <span class="ci-ui">يُطلق تحذير عندما تنخفض المساحة الحرة على وحدة تخزين مجلد السجلات عن هذه القيمة (0 = متوقف).</span>
 6. <span class="ci-ui">فحص المجلد</span>: يفحص المجلد المحدد في الحقل قبل الحفظ: <span class="ci-ui">قابل للكتابة، المساحة الحرة …</span>
    أو <span class="ci-ui">غير قابل للكتابة: …</span> مع السبب.
 7. <span class="ci-ui">سجل التطبيق</span>: حدوده (أدناه).
@@ -325,7 +325,7 @@ alloy run deploy/grafana/alloy/config.alloy
 :::
 
 لمعرفة محتويات الملفات، وكيفية تسميتها والبحث فيها، راجع [السجلات](./logs#the-log-store-on-disk). أدرج مجلد السجلات في
-نسخك الاحتياطية عندما يلزم الاحتفاظ بالسجلات، وامنح حساب الخدمة إذن الكتابة عندما يكون المجلد مشاركة عبر الشبكة.
+النسخ الاحتياطية عندما يلزم الاحتفاظ بالسجلات، وامنح حساب الخدمة إذن الكتابة عندما يكون المجلد مشاركة عبر الشبكة.
 
 ## التدقيق {#audit}
 
