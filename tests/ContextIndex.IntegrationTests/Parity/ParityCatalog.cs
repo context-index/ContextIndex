@@ -208,6 +208,11 @@ public static class ParityCatalog
             "GET /api/v1/monitoring/indexing/runs/{runId}/log, GET /api/v1/monitoring/indexing/runs/{runId}/log/export", "runs log, runs log-export", Read, "indexing.log-exported", "api"),
         R("Indexing", "IndexRunPage, RunsTable, IndexingPage", "Cancel a run", true, "IIndexingCoordinator.CancelAsync", "POST /api/v1/manage/runs/{runId}/cancel", "runs cancel",
             Manage, "indexing.run-cancelled", "api"),
+        R("Indexing", "IndexRunPage, IndexingPage, ProjectDetailPage", "Pause a run", true, "IIndexingCoordinator.PauseAsync",
+            "POST /api/v1/manage/runs/{runId}/pause", "runs pause", Manage, "indexing.run-paused", "api"),
+        R("Indexing", "IndexRunPage", "Resume a paused run", true, "IIndexingCoordinator.ResumeAsync", "POST /api/v1/manage/runs/{runId}/resume",
+            "runs resume", Manage, "indexing.run-resumed", "api",
+            Note: "A user's new indexing request for the project (UI, API, CLI) also resumes its paused run; the system's triggers leave it paused."),
         R("Indexing", "IndexRunPage", "Retry failed files", true, "IndexingLogService.RetryFailedAsync", "POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed",
             "runs retry-failed", Manage, "indexing.run-queued", "api"),
         R("Indexing", "IndexingPage", "Diagnostics", false, "IndexStatusService.GetDiagnosticsAsync", "GET /api/v1/manage/runs/diagnostics", "runs diagnostics", Manage, "", "api",
@@ -490,6 +495,7 @@ public static class ParityCatalog
     public static IReadOnlyDictionary<string, string> SystemActions { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["access.denied"] = "Written when a caller without permission is refused.",
+        ["indexing.embedding-scheduler-fell-back"] = "Written by an indexing run when the configured embedding scheduler is unknown, inactive or unlicensed (the built-in scheduler runs).",
         ["settings.infrastructure-api-keys-changed"] = "Written at startup when ContextIndex:Api:AllowInfrastructureWithApiKeys changed in the configuration.",
         ["user.provisioned-external"] = "Written at the first external (OIDC) sign-in.",
         ["user.external-issuer-bound"] = "Written at an external sign-in of an existing account.",

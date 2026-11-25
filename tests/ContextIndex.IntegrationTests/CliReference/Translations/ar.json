@@ -628,5 +628,7 @@
   "Why the seat is released (at most 500 characters).": "سبب تحرير المقعد (500 حرف على الأكثر).",
   "Report the release to the license service (the default when the license names one).": "إبلاغ خدمة الترخيص بالتحرير (الافتراضي عندما يذكر الترخيص خدمة).",
   "Do not report the release online (send the receipt yourself).": "عدم الإبلاغ بالتحرير عبر الإنترنت (أرسل الإيصال بنفسك).",
-  "Write a deactivation receipt created earlier (to send it again).": "كتابة إيصال إلغاء تفعيل أُنشئ سابقًا (لإرساله مرة أخرى)."
+  "Write a deactivation receipt created earlier (to send it again).": "كتابة إيصال إلغاء تفعيل أُنشئ سابقًا (لإرساله مرة أخرى).",
+  "Pause a running or queued indexing run: its in-flight work is written and it keeps its state (runs resume continues it).": "إيقاف تشغيل فهرسة قيد التنفيذ أو في قائمة الانتظار مؤقتًا: يُكتب العمل الجاري ويحتفظ التشغيل بحالته (ويستأنفه الأمر runs resume).",
+  "Resume a paused indexing run where it stopped, without redoing finished work.": "استئناف تشغيل فهرسة متوقف مؤقتًا من حيث توقف، دون إعادة العمل المنجز."
 }

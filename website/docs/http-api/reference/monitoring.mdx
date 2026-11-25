@@ -463,6 +463,9 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `startedAt` | string (date-time) | no |  |
 | `updatedAt` | string (date-time) | no |  |
 | `counters` | [`IndexRunCounters`](#schema-indexruncounters), nullable | no |  |
+| `stages` | array of [`IndexStageProgress`](#schema-indexstageprogress) | no |  |
+| `overallPercent` | number (double), nullable | no |  |
+| `etaSeconds` | number (double), nullable | no |  |
 | `percent` | number (double) | no |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}

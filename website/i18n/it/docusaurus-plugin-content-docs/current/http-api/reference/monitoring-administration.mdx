@@ -1095,6 +1095,9 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `startedAt` | stringa (date-time) | no |  |
 | `updatedAt` | stringa (date-time) | no |  |
 | `counters` | [`IndexRunCounters`](#schema-indexruncounters), ammette null | no |  |
+| `stages` | array di [`IndexStageProgress`](#schema-indexstageprogress) | no |  |
+| `overallPercent` | numero (double), ammette null | no |  |
+| `etaSeconds` | numero (double), ammette null | no |  |
 | `percent` | numero (double) | no |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}

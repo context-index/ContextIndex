@@ -463,6 +463,9 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `startedAt` | Zeichenfolge (date-time) | nein |  |
 | `updatedAt` | Zeichenfolge (date-time) | nein |  |
 | `counters` | [`IndexRunCounters`](#schema-indexruncounters), null zulässig | nein |  |
+| `stages` | Array von [`IndexStageProgress`](#schema-indexstageprogress) | nein |  |
+| `overallPercent` | Zahl (double), null zulässig | nein |  |
+| `etaSeconds` | Zahl (double), null zulässig | nein |  |
 | `percent` | Zahl (double) | nein |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}

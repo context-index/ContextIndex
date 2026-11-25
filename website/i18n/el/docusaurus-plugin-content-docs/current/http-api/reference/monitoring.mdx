@@ -463,6 +463,9 @@ curl -X POST \
 | `startedAt` | συμβολοσειρά (date-time) | όχι |  |
 | `updatedAt` | συμβολοσειρά (date-time) | όχι |  |
 | `counters` | [`IndexRunCounters`](#schema-indexruncounters), με δυνατότητα null | όχι |  |
+| `stages` | πίνακας από [`IndexStageProgress`](#schema-indexstageprogress) | όχι |  |
+| `overallPercent` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `etaSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `percent` | αριθμός (double) | όχι |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}

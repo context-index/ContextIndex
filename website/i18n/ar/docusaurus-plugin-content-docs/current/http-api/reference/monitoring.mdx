@@ -463,6 +463,9 @@ curl -X POST \
 | `startedAt` | سلسلة نصية (date-time) | لا |  |
 | `updatedAt` | سلسلة نصية (date-time) | لا |  |
 | `counters` | [`IndexRunCounters`](#schema-indexruncounters)، يقبل null | لا |  |
+| `stages` | مصفوفة من [`IndexStageProgress`](#schema-indexstageprogress) | لا |  |
+| `overallPercent` | عدد (double)، يقبل null | لا |  |
+| `etaSeconds` | عدد (double)، يقبل null | لا |  |
 | `percent` | عدد (double) | لا |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
