@@ -30,6 +30,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/projects`](#get-projects) | Erişilebilir projeler ve istatistikleri. | Okuma |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Proje ayrıntıları. | Okuma |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Dizinleme durumu ve son çalışmalar. | Okuma |
+| [`GET /api/v1/projects/{projectId}/features`](#get-projects-projectid-features) | feature-map eklentisinden bir projenin özellik haritası (özellikler, yapı, altyapı); eklenti yoksa 'available' false olur. | Okuma |
+| [`GET /api/v1/projects/{projectId}/features/search`](#get-projects-projectid-features-search) | Bir projenin özelliklerinde ara (feature-map eklentisi gerekir). | Okuma |
 | [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Bir projenin alt projeleri (çözümler, paketler, modüller); bağımlılıkları, giriş noktaları ve test projeleriyle birlikte, ayrıca klasör ağacı. | Okuma |
 
 ## `GET /api/v1/search` {#get-search}
@@ -595,6 +597,76 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/indexing/status"
 ```
 
+## `GET /api/v1/projects/{projectId}/features` {#get-projects-projectid-features}
+
+feature-map eklentisinden bir projenin özellik haritası (özellikler, yapı, altyapı); eklenti yoksa 'available' false olur.
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`FeatureMapResponse`](#schema-featuremapresponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/features"
+```
+
+## `GET /api/v1/projects/{projectId}/features/search` {#get-projects-projectid-features-search}
+
+Bir projenin özelliklerinde ara (feature-map eklentisi gerekir).
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+| `q` | sorgu | dize | evet |  | Arama metni: kelimeler, bir ifade, bir tanımlayıcı veya bir hata kodu. Hibrit arama, anahtar kelime (tam metin) ve anlamsal (embedding) eşleşmeleri birleştirir. |
+| `limit` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek en fazla öğe sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`FeatureSearchHit`](#schema-featuresearchhit) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/features/search?q=how%20are%20orders%20cancelled"
+```
+
 ## `GET /api/v1/projects/{projectId}/structure` {#get-projects-projectid-structure}
 
 Bir projenin alt projeleri (çözümler, paketler, modüller); bağımlılıkları, giriş noktaları ve test projeleriyle birlikte, ayrıca klasör ağacı.
@@ -758,6 +830,63 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `certainty` | dize | evet |  |
 | `uncommittedOnly` | mantıksal | hayır |  |
 | `localOnly` | mantıksal | hayır |  |
+
+### `FeatureGroup` {#schema-featuregroup}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize | evet |  |
+| `title` | dize | evet |  |
+| `kind` | dize | evet | feature, structure veya infrastructure. |
+| `items` | [`FeatureItem`](#schema-featureitem) dizisi | evet |  |
+
+### `FeatureItem` {#schema-featureitem}
+
+Oluştuğu varlıklar ve belgelerle birlikte bir özellik (veya bir yapı ya da altyapı öğesi).
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize | evet |  |
+| `title` | dize | evet |  |
+| `summary` | dize, null olabilir | evet |  |
+| `references` | [`FeatureReference`](#schema-featurereference) dizisi | evet |  |
+
+### `FeatureMap` {#schema-featuremap}
+
+Bir özellik haritası: dizine başvurular içeren öğe grupları (özellikler, yapı, altyapı).
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `groups` | [`FeatureGroup`](#schema-featuregroup) dizisi | evet |  |
+| `note` | dize, null olabilir | hayır |  |
+
+### `FeatureMapResponse` {#schema-featuremapresponse}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `available` | mantıksal | evet |  |
+| `provider` | dize, null olabilir | evet |  |
+| `map` | [`FeatureMap`](#schema-featuremap), null olabilir | evet |  |
+
+### `FeatureReference` {#schema-featurereference}
+
+Bir başvuru: bir varlık (anahtarla) veya bir belge (kimlik ya da yolla), isteğe bağlı olarak bir satır.
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `entityKey` | dize, null olabilir | evet |  |
+| `documentId` | tam sayı (int64), null olabilir | evet |  |
+| `path` | dize, null olabilir | evet |  |
+| `line` | tam sayı (int32), null olabilir | evet |  |
+
+### `FeatureSearchHit` {#schema-featuresearchhit}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `featureId` | dize | evet |  |
+| `title` | dize | evet |  |
+| `score` | sayı (double) | evet |  |
+| `summary` | dize, null olabilir | evet |  |
 
 ### `GraphCompleteness` {#schema-graphcompleteness}
 
