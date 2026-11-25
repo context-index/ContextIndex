@@ -5811,4 +5811,23 @@
   <data name="LuSummaryInUse" xml:space="preserve"><value>Kullanımda: {0}</value></data>
   <data name="LuSummaryIdle" xml:space="preserve"><value>Boşta: {0}</value></data>
   <data name="LuOpenHardware" xml:space="preserve"><value>Ayrıntılar Donanım sekmesinde</value></data>
+  <data name="EmbHwReasonGpuChatMemory" xml:space="preserve"><value>Bu GPU'ya yüklenen sohbet modelleri onun belleğine ihtiyaç duyuyor: model CPU'da çalışır ve yeniden yüklendiğinde GPU'da yer varsa GPU'ya geçer.</value></data>
+  <data name="EmbHwIdle" xml:space="preserve"><value>Boşta kalınca bellekten kaldır</value></data>
+  <data name="EmbHwIdleHint" xml:space="preserve"><value>Yüklü bir yerel model, bu kadar dakika boyunca embedding çağrısı almazsa bellekten kaldırılır ve bir sonraki kullanımda yeniden yüklenir; çalışan çağrılar önce tamamlanır. 0: hiçbir zaman. Boş: yapılandırılmış varsayılan (ContextIndex:Embeddings:IdleUnloadMinutes). Sohbet modelleriyle paylaşılan bir GPU'da boştaki bir embedding modeli, bir sohbet modeli GPU belleğine ihtiyaç duyduğu anda da yer açar; sohbet modelleri bu belleğe ihtiyaç duyduğu sürece embedding modeli CPU'ya yüklenir.</value></data>
+  <data name="EmbHwIdleLabel" xml:space="preserve"><value>Bellekten kaldırma süresi</value></data>
+  <data name="EmbHwIdleDefault" xml:space="preserve"><value>Varsayılan: {0}</value></data>
+  <data name="EmbHwIdleNever" xml:space="preserve"><value>hiçbir zaman</value></data>
+  <data name="EmbHwIdleMinutes" xml:space="preserve"><value>{0} dk</value></data>
+  <data name="EmbHwIdleNow" xml:space="preserve"><value>Yüklü modeller {0} dk kullanılmadığında bellekten kaldırılır.</value></data>
+  <data name="EmbHwIdleNowNever" xml:space="preserve"><value>Yüklü modeller, bir yönetici bellekten kaldırana kadar bellekte kalır.</value></data>
+  <data name="EmbHwIdleSaved" xml:space="preserve"><value>Kaydedildi: yüklü modeller {0} dk kullanılmadığında bellekten kaldırılır.</value></data>
+  <data name="EmbHwIdleSavedNever" xml:space="preserve"><value>Kaydedildi: yüklü modeller artık otomatik olarak bellekten kaldırılmaz.</value></data>
+  <data name="EmbHwGpuSharingOff" xml:space="preserve"><value>GPU'nun sohbet modelleriyle paylaşımı kapalı (ContextIndex:Embeddings:ShareGpuWithChat = false): embedding modelleri ne sohbet modellerine yer açar ne de onlara GPU'yu bırakır.</value></data>
+  <data name="LuUnloadedIdle" xml:space="preserve"><value>{0} dk boşta kaldıktan sonra bellekten kaldırıldı</value></data>
+  <data name="LuUnloadedForChat" xml:space="preserve"><value>GPU'yu {0} için boşaltmak üzere bellekten kaldırıldı</value></data>
+  <data name="LuUnloadedManual" xml:space="preserve"><value>{0} tarafından bellekten kaldırıldı</value></data>
+  <data name="LuCpuForChat" xml:space="preserve"><value>CPU'da: sohbet modelleri GPU'ya ihtiyaç duyuyor</value></data>
+  <data name="AiEvtGpuShared" xml:space="preserve"><value>GPU boşaltıldı: boştaki embedding modeli {0} bellekten kaldırıldı</value></data>
+  <data name="AiEvtKind_gpu_shared" xml:space="preserve"><value>Embedding modeli GPU'yu boşalttı</value></data>
+  <data name="Svc_EmbeddingIdleUnloadRange" xml:space="preserve"><value>Boşta kalma süresi 0 (hiçbir zaman) ile 10080 dakika (bir hafta) arasında olmalıdır.</value></data>
 </root>

@@ -616,7 +616,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             var note = !d.Supported ? $"{d.Name} cannot run llama.cpp's Vulkan backend (it needs Vulkan 1.2 or later and a real GPU)."
                 : failed is not null ? failed.Detail
                 : reason == GpuFallbackReasons.DeviceInitFailed ? $"llama.cpp's Vulkan backend did not initialize {d.Name}." : null;
-            return new DeviceBudget(d, bytes, Math.Max(0, GpuPlanner.Free(d) - bytes), reason is null, note, reason);
+            return new DeviceBudget(d, bytes, Math.Max(0, GpuPlanner.Free(d) - bytes), reason is null, note, reason, result.At);
         }).ToList();
     }
 

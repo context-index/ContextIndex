@@ -389,6 +389,12 @@ Sekmenin içeriği, yukarıdan aşağıya:
   <span class="ci-ui">Planlanan</span> (modelin çalışacağı yer; GPU'da çalışmayacaksa nedeni de gösterilir) ve <span class="ci-ui">Şu an çalışıyor</span>
   (yüklü modelin çalıştığı yer). <span class="ci-ui">Şimdi yükle</span> modeli yükler. Embedding sunucularının profillerinde
   <span class="ci-ui">Kendi sunucusunda çalışır (…); donanımı orada seçilir.</span> yazısı gösterilir.
+- <span class="ci-ui">Boşta kalınca bellekten kaldır</span>: yüklü bir yerel modelin kaç dakika kullanılmadıktan sonra bellekten
+  kaldırılacağı ([aşağıda](#idle-unload)). Bir profil satırının "⋯" menüsündeki <span class="ci-ui">Bellekten kaldır</span> belleği hemen
+  boşaltır (çalışan çağrılar önce tamamlanır; bir sonraki kullanım onu yeniden yükler; `embedding-profile.model-unloaded` olarak
+  denetlenir, ayrıca `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Bir model yüklü değilse
+  <span class="ci-ui">Şu an çalışıyor</span> nedenini söyler, örneğin <span class="ci-ui">15 dk boşta kaldıktan sonra bellekten
+  kaldırıldı</span>; yüklü ve kullanılmayan bir model <span class="ci-ui">Boşta kalırsa … içinde kaldırılır (… dk sonra)</span> gösterir.
 - <span class="ci-ui">Dizinleme hızı</span> ([aşağıda](#expected-indexing-speed)) ve <span class="ci-ui">Canlı kullanım</span>
   ([aşağıda](#live-usage)).
 
@@ -414,6 +420,37 @@ yoksa, belleği yetersizse, yükleme başarısız olursa veya GPU'nun kendisi ha
 değişene kadar bu model için GPU tekrar kullanılmaz. fp16 modeli GPU'da ve CPU'da aynı vektörleri üretir; dolayısıyla CPU'ya geri dönüş
 vektör uzaylarının karışmasına hiçbir zaman yol açmaz. Her değişiklik denetim günlüğüne kaydedilir (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
 `embedding-hardware.fell-back`).
+
+### Boşta kalınca bellekten kaldırma ve sohbet modelleriyle paylaşılan GPU'lar {#idle-unload}
+
+Yüklü bir yerel model, bellekten kaldırılana kadar belleğini tutar (CPU'da dosyalarının yaklaşık iki katı, bir GPU'da video belleği).
+ContextIndex onu, <span class="ci-ui">Bellekten kaldırma süresi</span> kadar dakika boyunca embedding çağrısı almadığında otomatik olarak
+bellekten kaldırır: varsayılan **15**, `0` hiçbir zaman, en fazla 10080 (bir hafta); boş bir alan `ContextIndex:Embeddings:IdleUnloadMinutes`
+değerini kullanır. Çalışan çağrılar önce tamamlanır, üzerinde çağrı çalışan bir model asla bellekten kaldırılmaz ve bir sonraki arama veya
+dizinleme onu yeniden yükler (birkaç saniye). Denetim, web sunucusunda ve stdio MCP sunucusunda 30 saniyede bir çalışır. Her otomatik
+kaldırma, aktör `system` ve ayrıntılarda neden ile `embedding-profile.model-unloaded` olarak denetlenir
+(`… → not loaded; reason: idle (15 min without use)`); boşta kalma süresinin değiştirilmesi ise `embedding-hardware.idle-unload-changed`
+olarak (eski → yeni; ayrıca `PUT /api/v1/admin/embedding-hardware/idle-unload`).
+
+**Bir GPU, yerel sohbet modelleriyle paylaşılır.** Sohbet modelleri bir GPU'da önceliklidir: büyüktürler, yavaş yüklenirler ve CPU'da çok
+daha yavaştırlar; bir embedding modeli ise saniyeler içinde yüklenir ve int8 modelleri CPU'da hızlıdır.
+
+- Bir sohbet modeli, boş belleği kendisine yetmeyen bir GPU'ya (sabitlenmiş GPU'su, bir yerleşim eklentisinin GPU'su veya otomatik
+  yerleşimin kullanacağı GPU) yüklenmeden önce, o GPU'daki **boştaki** bir embedding modeli önce bellekten kaldırılır; üzerinde çağrı
+  çalışan bir model asla. Sohbet modelinin olayları <span class="ci-ui">GPU boşaltıldı: boştaki embedding modeli … bellekten
+  kaldırıldı</span>, embedding modelinin canlı satırı <span class="ci-ui">GPU'yu … için boşaltmak üzere bellekten kaldırıldı</span>,
+  denetim günlüğü de `GPU memory for the chat model …` nedeniyle `embedding-profile.model-unloaded` gösterir. Bu, yer açmak için boştaki
+  sohbet modellerini kaldıran sohbet ayarına bağlı değildir.
+- Bir embedding modeli, bir sohbet modelini asla GPU'dan çıkarmaz. GPU'sunda yüklü sohbet modelleri ona çok az yer bırakırsa CPU'ya
+  yüklenir: <span class="ci-ui">Bu GPU'ya yüklenen sohbet modelleri onun belleğine ihtiyaç duyuyor: model CPU'da çalışır ve yeniden
+  yüklendiğinde GPU'da yer varsa GPU'ya geçer.</span> Canlı satırı <span class="ci-ui">CPU'da: sohbet modelleri GPU'ya ihtiyaç
+  duyuyor</span> der. Bu, model yüklenirken kararlaştırılır; model, yer olduğunda daha sonraki bir yüklemede (boşta kalınca kaldırılmasından
+  veya elle kaldırılmasından sonra) GPU'ya geçer.
+
+Her iki yön de aynı tahminleri kullanır (sohbet modellerinin ayırdığı video belleği, embedding modelinin ihtiyaç duyduğu bellek); bu yüzden
+birbirini geri alamazlar. İki çalışma zamanı bir GPU'yu kararlı kimliğinden tanır (Windows'ta bağdaştırıcının LUID'sinden). Yalnızca CPU'lu
+makineler, sohbet çalışma zamanının listelemediği bir GPU ve bir Mac'in CoreML aygıtı asla etkilenmez.
+`ContextIndex:Embeddings:ShareGpuWithChat = false` paylaşımı kapatır; Donanım sekmesi bunu belirtir.
 
 ### Windows 10'da DirectML {#directml-on-windows-10}
 
@@ -521,6 +558,11 @@ Model kartları, bir modelin **şu anda** ne yaptığını gösterir: Donanım s
 embedding profili için bir kart ve <span class="ci-ui">Süren tüm dizinleme</span>), bir profilin kullandığı modelin her katalog kartı,
 [Yerel yapay zekâ modelleri](./local-ai-models#loaded-models) sayfasındaki <span class="ci-ui">Yüklü modeller</span> kartları ve
 [Dizinleme işleri](./indexing-jobs) sayfasındaki <span class="ci-ui">Süren tüm dizinleme</span>.
+
+Yerel bir model yüklü değilse satırı nedenini söyler: <span class="ci-ui">15 dk boşta kaldıktan sonra bellekten kaldırıldı</span>,
+<span class="ci-ui">GPU'yu … için boşaltmak üzere bellekten kaldırıldı</span> veya <span class="ci-ui">… tarafından bellekten
+kaldırıldı</span>. GPU'sunu sohbet modellerine bırakan bir model <span class="ci-ui">CPU'da: sohbet modelleri GPU'ya ihtiyaç duyuyor</span>
+der ([sohbet modelleriyle paylaşılan GPU'lar](#idle-unload)).
 
 <Screenshot
   name="embeddings/live-usage"
@@ -716,6 +758,8 @@ kopyalayın ve <span class="ci-ui">Doğrula</span> seçeneğini seçin. Hugging 
 | `ContextIndex:Embeddings:Acceleration` | `Auto` | Dağıtımın varsayılanı ve sınırı; model başına donanım [Donanım](#hardware) sekmesinde seçilir. `Auto`: *Otomatik*, GPU için hazırlanmış modellerde (fp16 modeli) harici bir GPU, diğerlerinde CPU kullanır. `Cpu`: arayüzde ne seçilirse seçilsin yalnızca CPU (GPU seçenekleri devre dışıdır). `DirectML`: *Otomatik*, her model için GPU kullanır (Apple Silicon içeren bir Mac'te CoreML cihazı). Her zaman CPU'ya geri döner. |
 | `ContextIndex:Embeddings:DirectMlFeed` | nuget.org | Windows 10 üzerinde [DirectML yeniden dağıtılabilir paketinin](#directml-on-windows-10) indirildiği NuGet v3 akışı (hizmet dizini URL'si): nuget.org için boş, dahili bir yansının URL'si veya indirme sunmamak için `off`. Paket, akışın kataloğundaki SHA-512 ile eşleşmelidir. |
 | `ContextIndex:Embeddings:DeviceId` | boş | *Otomatik* seçeneğinin kullandığı DirectML bağdaştırıcısı (`0` = ana ekranın bağdaştırıcısı); boş: en fazla video belleğine sahip harici GPU. Arayüzde seçilen GPU önceliklidir. |
+| `ContextIndex:Embeddings:IdleUnloadMinutes` | `15` | Yüklü bir yerel modelin bellekten kaldırılacağı kullanılmayan dakika sayısı ([Boşta kalınca bellekten kaldırma](#idle-unload)); `0`: hiçbir zaman, en fazla 10080. Donanım sekmesinde ayarlanan değer önceliklidir. |
+| `ContextIndex:Embeddings:ShareGpuWithChat` | `true` | Boştaki embedding modelleri paylaşılan bir GPU'da sohbet modellerine yer açar ve sohbet modelleri GPU belleğine ihtiyaç duyduğu sürece embedding modelleri CPU'ya yüklenir. `false`: ikisi de olmaz. |
 
 Tüm anahtarlar: [Yapılandırma başvurusu](../administration/configuration-reference).
 
