@@ -5627,7 +5627,7 @@
   <data name="EmbHwNoGpus" xml:space="preserve"><value>Nenhuma GPU detetada.</value></data>
   <data name="EmbHwDetectAgain" xml:space="preserve"><value>Detetar novamente</value></data>
   <data name="EmbHwDefault" xml:space="preserve"><value>Predefinição para todos os modelos</value></data>
-  <data name="EmbHwDefaultHint" xml:space="preserve"><value>Automático usa uma GPU dedicada para os modelos feitos para ela (o modelo fp16) e o CPU para os outros. Com uma GPU como predefinição, os modelos que não a podem usar são executados no CPU.</value></data>
+  <data name="EmbHwDefaultHint" xml:space="preserve"><value>O modo automático usa o melhor dispositivo: uma GPU dedicada para cada modelo que funciona bem nela (modelos fp32, fp16 e de 4 bits) e o CPU para os modelos int8 e quando não é possível usar nenhuma GPU. Um perfil cujos vetores foram criados noutro dispositivo mantém esse dispositivo. Com uma GPU como predefinição, os modelos que não a podem usar são executados no CPU.</value></data>
   <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>agora {0}</value></data>
   <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>agora o CPU</value></data>
   <data name="EmbHwOptionAuto" xml:space="preserve"><value>Automático</value></data>
@@ -5653,7 +5653,7 @@
   <data name="EmbHwAppliesReload" xml:space="preserve"><value>Guardado. O modelo carregado muda na próxima utilização; uma indexação em curso continua no novo hardware.</value></data>
   <data name="EmbHwAppliesNextUse" xml:space="preserve"><value>Guardado. Aplica-se na próxima vez que o modelo for carregado.</value></data>
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>Foi escolhido o CPU.</value></data>
-  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Este modelo é mais rápido no CPU; o modo automático usa uma GPU apenas para os modelos feitos para ela.</value></data>
+  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Este modelo int8 é mais rápido no CPU: numa GPU os seus vetores dependeriam dos outros textos de um lote, e um texto por chamada é mais lento. A sua variante para GPU (se o catálogo tiver uma) é executada na GPU.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>A configuração só permite o CPU.</value></data>
   <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Requer Windows (DirectML) ou um Mac com Apple Silicon (CoreML).</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Não disponível nesta compilação (sem DirectML).</value></data>
@@ -5813,6 +5813,60 @@
   <data name="LuSummaryIdle" xml:space="preserve"><value>Inativos: {0}</value></data>
   <data name="LuOpenHardware" xml:space="preserve"><value>Detalhes no separador Hardware</value></data>
   <data name="EmbHwReasonGpuChatMemory" xml:space="preserve"><value>Os modelos de chat carregados nesta GPU precisam da sua memória: o modelo é executado no CPU e passa para a GPU quando voltar a ser carregado e houver espaço nela.</value></data>
+  <data name="EmbHwConsistency" xml:space="preserve"><value>Coerência dos vetores</value></data>
+  <data name="EmbHwConsistencyHint" xml:space="preserve"><value>Cada modelo local é verificado com textos de teste fixos em cada dispositivo onde é carregado. Os dispositivos cujos vetores coincidem (cosseno mínimo de pelo menos o limiar) substituem-se sem interrupção. Quando um modelo tem de gerar embeddings num dispositivo cujos vetores diferem dos já guardados, decide a política abaixo: vetores de dispositivos diferentes nunca são misturados.</value></data>
+  <data name="EmbHwPolicy" xml:space="preserve"><value>Quando o dispositivo que criou os vetores não está disponível</value></data>
+  <data name="EmbHwPolicyDefault" xml:space="preserve"><value>Predefinição: pausar e notificar</value></data>
+  <data name="EmbHwPolicyPause" xml:space="preserve"><value>Pausar os embeddings e notificar; retomar quando o dispositivo voltar</value></data>
+  <data name="EmbHwPolicyMark" xml:space="preserve"><value>Continuar no dispositivo disponível e voltar a gerar esses vetores mais tarde</value></data>
+  <data name="EmbHwPolicySwitch" xml:space="preserve"><value>Mudar o espaço vetorial e voltar a gerar tudo</value></data>
+  <data name="EmbHwPolicyPauseHelp" xml:space="preserve"><value>Nada se perde: os fragmentos ficam pendentes, a pesquisa continua a funcionar e os embeddings são retomados automaticamente quando voltar o dispositivo que criou os vetores.</value></data>
+  <data name="EmbHwPolicyMarkHelp" xml:space="preserve"><value>A indexação continua; os vetores criados no outro dispositivo são aproximados até voltarem a ser gerados no dispositivo original quando este voltar.</value></data>
+  <data name="EmbHwPolicySwitchHelp" xml:space="preserve"><value>O perfil passa para um espaço vetorial do dispositivo disponível e cada fragmento dos seus projetos volta a ser gerado aí; os vetores anteriores são mantidos durante 30 dias.</value></data>
+  <data name="EmbHwThreshold" xml:space="preserve"><value>Limiar de coerência (cosseno mínimo)</value></data>
+  <data name="EmbHwThresholdDefault" xml:space="preserve"><value>Predefinição: {0}</value></data>
+  <data name="EmbHwThresholdHelp" xml:space="preserve"><value>Entre 0,9 e 0,999999. Os modelos fp32 e fp16 atingem 0,99999 ou mais entre o CPU e uma GPU; os de 4 bits e int8 não.</value></data>
+  <data name="EmbHwSessions" xml:space="preserve"><value>Sessões de GPU</value></data>
+  <data name="EmbHwSessionsHint" xml:space="preserve"><value>Sessões do ONNX Runtime por GPU. Mais sessões mantêm a GPU ocupada enquanto o CPU prepara o lote seguinte; cada uma guarda a sua própria cópia do modelo na memória de vídeo. O modo automático escolhe com base na memória da GPU e desta máquina; os modelos de chat mantêm a prioridade numa GPU partilhada.</value></data>
+  <data name="EmbHwSessionsLabel" xml:space="preserve"><value>Sessões por GPU</value></data>
+  <data name="EmbHwSessionsAuto" xml:space="preserve"><value>Automático</value></data>
+  <data name="EmbHwSessionsAutoNow" xml:space="preserve"><value>Automático nesta GPU: {0} para modelos pequenos, {1} para modelos grandes.</value></data>
+  <data name="EmbHwSessionsNoGpu" xml:space="preserve"><value>Não é possível usar nenhuma GPU aqui: o CPU partilha uma sessão entre os seus threads.</value></data>
+  <data name="EmbHwSessionsSaved" xml:space="preserve"><value>Guardado: os modelos carregados voltam a ser carregados na próxima chamada.</value></data>
+  <data name="EmbHwConsistencySaved" xml:space="preserve"><value>Guardado: aplica-se no próximo carregamento de um modelo.</value></data>
+  <data name="EmbHwPlacement" xml:space="preserve"><value>Plugins de posicionamento</value></data>
+  <data name="EmbHwPlacementHint" xml:space="preserve"><value>Os plugins com a capacidade embedding-placement podem executar o modelo de um perfil em várias GPU em simultâneo. Sem uma licença válida, ou quando um plugin falha, é usado o posicionamento automático integrado (auditado). Cada GPU tem de produzir os vetores do espaço vetorial antes de receber trabalho.</value></data>
+  <data name="EmbHwPlacementFor" xml:space="preserve"><value>Posicionamento de {0}</value></data>
+  <data name="EmbHwPlacementSaved" xml:space="preserve"><value>Posicionamento guardado: aplica-se no próximo carregamento do modelo.</value></data>
+  <data name="EmbHwDeviceCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="EmbHwVectorsOn" xml:space="preserve"><value>Vetores criados em {0}</value></data>
+  <data name="EmbHwVectorsNew" xml:space="preserve"><value>Ainda não há vetores: o primeiro embedding define o dispositivo.</value></data>
+  <data name="EmbHwDeviceSame" xml:space="preserve"><value>{0}: mesmos vetores (cosseno mín. {1})</value></data>
+  <data name="EmbHwDeviceDiffers" xml:space="preserve"><value>{0}: outros vetores (cosseno mín. {1})</value></data>
+  <data name="EmbHwDeviceUnmeasured" xml:space="preserve"><value>{0}: ainda não medido</value></data>
+  <data name="EmbHwBatchOne" xml:space="preserve"><value>um texto por lote</value></data>
+  <data name="EmbHwPaused" xml:space="preserve"><value>Embeddings em pausa: {0} produziria vetores diferentes de {1}. São retomados quando {1} voltar.</value></data>
+  <data name="EmbHwSwitching" xml:space="preserve"><value>A mudar o espaço vetorial para {0}; tudo volta a ser gerado.</value></data>
+  <data name="EmbHwMarking" xml:space="preserve"><value>A gerar em {0}; {1} vetores voltarão a ser gerados em {2}.</value></data>
+  <data name="EmbHwMarkedWaiting" xml:space="preserve"><value>{0} vetores aguardam para voltar a ser gerados no dispositivo original.</value></data>
+  <data name="EmbHwMoveSpace" xml:space="preserve"><value>Voltar a gerar em {0}</value></data>
+  <data name="EmbHwMoveSpaceConfirm" xml:space="preserve"><value>Mover os vetores de {0} para {1}? Cada fragmento dos seus projetos voltará a ser gerado aí; os vetores atuais são mantidos durante 30 dias.</value></data>
+  <data name="EmbHwMoveSpaceDone" xml:space="preserve"><value>O espaço vetorial passa para {0}; foram colocadas em fila execuções de indexação.</value></data>
+  <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>Os vetores deste perfil foram criados noutro dispositivo cujos vetores diferem: o modo automático mantém esse dispositivo. Para o mudar, volte a gerar neste dispositivo a partir do menu da linha.</value></data>
+  <data name="EmbRunPausedTitle" xml:space="preserve"><value>Embeddings em pausa para manter os vetores coerentes</value></data>
+  <data name="EmbRunPausedText" xml:space="preserve"><value>Os fragmentos restantes ficam pendentes e são processados por uma nova execução quando voltar o dispositivo que criou os vetores. Detalhes: Administração › Modelos de embedding › Hardware.</value></data>
+  <data name="NtfType_embedding_paused" xml:space="preserve"><value>Embeddings em pausa (coerência dos vetores)</value></data>
+  <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>Embeddings em pausa para «{0}»</value></data>
+  <data name="NtfBody_embedding_paused" xml:space="preserve"><value>O dispositivo disponível produziria vetores diferentes dos guardados. Nada se perde; os embeddings são retomados quando esse dispositivo voltar, ou escolha outra política no separador Hardware.</value></data>
+  <data name="NtfType_embedding_resumed" xml:space="preserve"><value>Embeddings retomados</value></data>
+  <data name="NtfTitle_embedding_resumed" xml:space="preserve"><value>Embeddings retomados para «{0}»</value></data>
+  <data name="NtfBody_embedding_resumed" xml:space="preserve"><value>O dispositivo que criou os vetores voltou; os fragmentos pendentes estão a ser processados agora.</value></data>
+  <data name="Svc_EmbeddingFallbackPolicyInvalid" xml:space="preserve"><value>Escolha "pause", "continue-mark" ou "switch-space" (vazio: pause).</value></data>
+  <data name="Svc_EmbeddingConsistencyThresholdRange" xml:space="preserve"><value>O limiar de coerência tem de estar entre 0,9 e 0,999999 (vazio: 0,999).</value></data>
+  <data name="Svc_EmbeddingSessionsRange" xml:space="preserve"><value>As sessões por GPU têm de estar entre 1 e 4 (vazio: automático).</value></data>
+  <data name="Svc_EmbeddingPlacementStrategyUnknown" xml:space="preserve"><value>A estratégia de posicionamento '{0}' não é disponibilizada por nenhum plugin ativo.</value></data>
+  <data name="Svc_EmbeddingPlacementSettingsInvalid" xml:space="preserve"><value>As definições da estratégia de posicionamento são inválidas: {0}</value></data>
+  <data name="Svc_EmbeddingVectorSpaceDeviceInvalid" xml:space="preserve"><value>Escolha "cpu" ou "gpu:&lt;id&gt;" de uma GPU que possa executar este modelo agora.</value></data>
   <data name="EmbHwIdle" xml:space="preserve"><value>Descarregar quando inativo</value></data>
   <data name="EmbHwIdleHint" xml:space="preserve"><value>Um modelo local carregado é descarregado da memória após este número de minutos sem chamadas de embedding e volta a ser carregado na próxima utilização; as chamadas em curso terminam primeiro. 0: nunca. Vazio: o valor predefinido configurado (ContextIndex:Embeddings:IdleUnloadMinutes). Numa GPU partilhada com modelos de chat, um modelo de embedding inativo também liberta espaço assim que um modelo de chat precisa da memória da GPU, e um modelo de embedding é carregado no CPU enquanto os modelos de chat precisarem dessa memória.</value></data>
   <data name="EmbHwIdleLabel" xml:space="preserve"><value>Descarregar após</value></data>

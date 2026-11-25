@@ -117,6 +117,64 @@
             </div>
         </Section>
 
+        <Section TitleContent="@Titled(L["EmbHwConsistency"], L["EmbHwConsistencyHint"], "embedding-consistency-hint")">
+            <div class="ci-ehp-default" data-testid="embedding-consistency" data-ui-id="admin.models.hardware-tab.vector-consistency">
+                <Select TValue="string" Value="@(overview.FallbackPolicyOwn ?? "")" Label="@L["EmbHwPolicy"]" Id="embedding-fallback-policy" data-ui-id="admin.models.hardware-tab.vector-consistency.policy" Disabled="@Busy.Contains(ConsistencyKey)"
+                        HelperText="@PolicyHelp(overview.FallbackPolicy)" ValueChanged="v => OnConsistencyChange.InvokeAsync((string.IsNullOrEmpty(v) ? null : v, overview.ConsistencyThresholdOwn))">
+                    <SelectOption Value="@("")">@L["EmbHwPolicyDefault"]</SelectOption>
+                    <SelectOption Value="@EmbeddingFallbackPolicies.Pause">@L["EmbHwPolicyPause"]</SelectOption>
+                    <SelectOption Value="@EmbeddingFallbackPolicies.ContinueAndMark">@L["EmbHwPolicyMark"]</SelectOption>
+                    <SelectOption Value="@EmbeddingFallbackPolicies.SwitchSpace">@L["EmbHwPolicySwitch"]</SelectOption>
+                </Select>
+                <NumberField TValue="double?" Label="@L["EmbHwThreshold"]" Value="overview.ConsistencyThresholdOwn" Min="0.9" Max="0.999999" Step="0.0001"
+                             Placeholder="@L["EmbHwThresholdDefault", EmbeddingConsistency.DefaultThreshold.ToString("0.000", System.Globalization.CultureInfo.CurrentCulture)]"
+                             Disabled="@Busy.Contains(ConsistencyKey)" HelperText="@L["EmbHwThresholdHelp"]"
+                             ValueChanged="v => OnConsistencyChange.InvokeAsync((overview.FallbackPolicyOwn, v))" data-testid="embedding-consistency-threshold" data-ui-id="admin.models.hardware-tab.vector-consistency.threshold" />
+            </div>
+        </Section>
+
+        <Section TitleContent="@Titled(L["EmbHwSessions"], L["EmbHwSessionsHint"], "embedding-sessions-hint")">
+            <div class="ci-ehp-default" data-testid="embedding-sessions" data-ui-id="admin.models.hardware-tab.gpu-sessions">
+                <Select TValue="string" Value="@(overview.SessionsPerGpu?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")" Label="@L["EmbHwSessionsLabel"]"
+                        Id="embedding-sessions-per-gpu" Disabled="@Busy.Contains(SessionsKey)"
+                        HelperText="@(overview.SessionsAutomaticSmall is { } small ? L["EmbHwSessionsAutoNow", small, overview.SessionsAutomaticLarge ?? small] : L["EmbHwSessionsNoGpu"])"
+                        ValueChanged="v => OnSessionsChange.InvokeAsync(int.TryParse(v, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null)">
+                    <SelectOption Value="@("")">@L["EmbHwSessionsAuto"]</SelectOption>
+                    @for (var i = 1; i <= EmbeddingSessionPolicy.MaxSessions; i++)
+                    {
+                        <SelectOption Value="@i.ToString(System.Globalization.CultureInfo.InvariantCulture)">@i</SelectOption>
+                    }
+                </Select>
+            </div>
+        </Section>
+
+        @if (overview.PlacementStrategies.Count > 1 && overview.Profiles.Any(p => p.Local))
+        {
+            <Section TitleContent="@Titled(L["EmbHwPlacement"], L["EmbHwPlacementHint"], "embedding-placement-hint")">
+                <div class="ci-stack" data-testid="embedding-placement-strategies" data-ui-id="admin.models.hardware-tab.placement-plugins">
+                    @foreach (var profile in overview.Profiles.Where(p => p.Local))
+                    {
+                        var strategy = overview.PlacementStrategies.FirstOrDefault(s => s.Id == profile.PlacementStrategy);
+                        <div class="ci-ehp-default" data-testid="embedding-placement-row" data-profile="@profile.ProfileId" data-ui-id="admin.models.hardware-tab.placement-plugins.strategy" data-ui-key="@profile.ProfileId">
+                            <Select TValue="string" Value="@profile.PlacementStrategy" Label="@L["EmbHwPlacementFor", profile.DisplayName]" Disabled="@Busy.Contains(PlacementKey(profile.ProfileId))"
+                                    ValueChanged="v => OnPlacementChange.InvokeAsync((profile.ProfileId, v, new Dictionary<string, string>()))">
+                                @foreach (var option in overview.PlacementStrategies)
+                                {
+                                    <SelectOption Value="@option.Id">@(option.PluginName is { } plugin ? $"{option.Name} ({plugin})" : L["EmbHwOptionAuto"].Value)</SelectOption>
+                                }
+                            </Select>
+                            @foreach (var field in strategy?.Settings ?? [])
+                            {
+                                var current = profile.PlacementSettings.GetValueOrDefault(field.Key) ?? field.DefaultValue ?? "";
+                                <TextField Value="@current" Label="@field.Label" HelperText="@field.Description" Disabled="@Busy.Contains(PlacementKey(profile.ProfileId))"
+                                           ValueChanged="v => OnPlacementChange.InvokeAsync((profile.ProfileId, profile.PlacementStrategy, With(profile.PlacementSettings, field.Key, v)))" />
+                            }
+                        </div>
+                    }
+                </div>
+            </Section>
+        }
+
         <Section TitleContent="@Titled(L["EmbHwProfiles"], L["EmbHwProfilesHint"], "embedding-profiles-hint")" Flush="true">
             <DataTable Items="overview.Profiles" Caption="@L["EmbHwProfiles"]" MinWidth="320px" Key="p => p.ProfileId" TestId="embedding-hardware-profiles" Paginate="false">
                 <HeaderContent>
@@ -160,6 +218,7 @@
                                     <div class="ci-muted ci-xs ci-break" data-testid="embedding-unload-note" data-kind="@context.LastUnload!.Kind">@note</div>
                                 }
                             }
+                            <EmbeddingVectorSpaceState Space="context.VectorSpace" />
                             @if (LoadResults.TryGetValue(context.ProfileId, out var result))
                             {
                                 <div class="ci-xs ci-break @(result.Ok ? "ci-muted" : "ci-error-text")" role="status" data-testid="embedding-load-result">@result.Message</div>
@@ -174,6 +233,11 @@
                                               aria-label="@L["EmbHwLoadNowNamed", context.DisplayName]" data-testid="embedding-load-now">@L["EmbHwLoadNow"]</MenuItem>
                                     <MenuItem Icon="@Icons.Stop" OnClick="() => OnUnload.InvokeAsync(context.ProfileId)" Disabled="@(context.Running is null || busy)"
                                               aria-label="@L["EmbHwUnloadNamed", context.DisplayName]" data-testid="embedding-unload">@L["EmbHwUnload"]</MenuItem>
+                                    @foreach (var (device, name) in SpaceTargets(overview, context))
+                                    {
+                                        <MenuItem Icon="@Icons.Refresh" OnClick="() => OnSwitchSpace.InvokeAsync((context.ProfileId, device, name))" Disabled="@busy"
+                                                  data-testid="embedding-move-space" data-device="@device" data-ui-id="admin.models.hardware-tab.profiles.re-embed" data-ui-key="@device">@L["EmbHwMoveSpace", name]</MenuItem>
+                                    }
                                 </ChildContent>
                             </Menu>
                         </td>
@@ -205,6 +269,45 @@
     public const string DefaultKey = "*default";
     /// <summary>The key of the idle time in <see cref="Busy"/>.</summary>
     public const string IdleKey = "*idle";
+    /// <summary>The keys of the consistency settings and the sessions in <see cref="Busy"/>.</summary>
+    public const string ConsistencyKey = "*consistency";
+    public const string SessionsKey = "*sessions";
+
+    /// <summary>The key of a profile's placement strategy in <see cref="Busy"/>.</summary>
+    public static string PlacementKey(string profileId) => "*placement:" + profileId;
+
+    /// <summary>Sets the fallback policy and the threshold (null: their defaults); audited by the service.</summary>
+    [Parameter] public EventCallback<(string? Policy, double? Threshold)> OnConsistencyChange { get; set; }
+    /// <summary>Sets the sessions per GPU (null: automatic); audited by the service.</summary>
+    [Parameter] public EventCallback<int?> OnSessionsChange { get; set; }
+    /// <summary>Sets a profile's placement strategy and its settings; audited by the service.</summary>
+    [Parameter] public EventCallback<(string ProfileId, string? Strategy, IReadOnlyDictionary<string, string> Settings)> OnPlacementChange { get; set; }
+    /// <summary>Moves a profile's vector space to a device (re-embeds everything; the page asks first); audited by the service.</summary>
+    [Parameter] public EventCallback<(string ProfileId, string Device, string Name)> OnSwitchSpace { get; set; }
+
+    private string PolicyHelp(string policy) => policy switch
+    {
+        EmbeddingFallbackPolicies.ContinueAndMark => L["EmbHwPolicyMarkHelp"],
+        EmbeddingFallbackPolicies.SwitchSpace => L["EmbHwPolicySwitchHelp"],
+        _ => L["EmbHwPolicyPauseHelp"],
+    };
+
+    private static IReadOnlyDictionary<string, string> With(IReadOnlyDictionary<string, string> values, string key, string? value)
+    {
+        var copy = new Dictionary<string, string>(values, StringComparer.Ordinal);
+        if (string.IsNullOrEmpty(value)) copy.Remove(key);
+        else copy[key] = value;
+        return copy;
+    }
+
+    /// <summary>The devices a profile's vector space can move to: the CPU and the usable GPUs other than the one that made its vectors.</summary>
+    private IEnumerable<(string Device, string Name)> SpaceTargets(EmbeddingHardwareOverview overview, EmbeddingProfileHardware profile)
+    {
+        if (profile.VectorSpace?.ReferenceDevice is not { } reference) yield break;
+        if (!EmbeddingDevices.IsCpu(reference)) yield return (EmbeddingDevices.Cpu, L["EmbHwDeviceCpu"]);
+        if (!overview.GpuSelectable) yield break;
+        foreach (var gpu in overview.Gpus.Where(g => EmbeddingDevices.Of(g) != reference && g.DiscreteLike)) yield return (EmbeddingDevices.Of(gpu), GpuNames.Short(gpu.Name));
+    }
 
     [Parameter] public EmbeddingHardwareOverview? Overview { get; set; }
     /// <summary>The expected and measured indexing speed of every local profile (shown under the profiles when loaded).</summary>

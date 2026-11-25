@@ -11,7 +11,20 @@ namespace ContextIndex.Infrastructure.UsageStatistics;
 /// <param name="Choices">Profiles per choice: <c>default-auto</c>, <c>default-cpu</c>, <c>default-gpu</c>, <c>own-auto</c>, <c>own-cpu</c>, <c>own-gpu</c>.</param>
 /// <param name="Devices">Profiles per device they run on (the loaded model, else the plan): <c>cpu</c> or <c>gpu-&lt;vendor&gt;-&lt;kind&gt;</c>.</param>
 /// <param name="Fallbacks">Profiles that wanted a GPU but run on the CPU or another GPU, per reason class.</param>
-public sealed record EmbeddingHardwareUsageState(IReadOnlyDictionary<string, int> Choices, IReadOnlyDictionary<string, int> Devices, IReadOnlyDictionary<string, int> Fallbacks);
+public sealed record EmbeddingHardwareUsageState(IReadOnlyDictionary<string, int> Choices, IReadOnlyDictionary<string, int> Devices, IReadOnlyDictionary<string, int> Fallbacks)
+{
+    /// <summary>The vector-space fallback policy chosen: 1 for the one that applies (<c>pause</c>, <c>continue-mark</c>, <c>switch-space</c>).</summary>
+    public IReadOnlyDictionary<string, int> FallbackPolicy { get; init; } = EmbeddingHardwareUsage.Zero(EmbeddingHardwareUsage.PolicyClasses);
+    /// <summary>The sessions per GPU chosen: 1 for <c>auto</c> or <c>1</c>-<c>4</c>.</summary>
+    public IReadOnlyDictionary<string, int> SessionsPerGpu { get; init; } = EmbeddingHardwareUsage.Zero(EmbeddingHardwareUsage.SessionClasses);
+    /// <summary>
+    /// Consistency checks of models on GPUs against the CPU: <c>&lt;precision&gt;.&lt;vendor&gt;.&lt;bucket&gt;</c> (precision fp32, fp16, q4, int8;
+    /// vendor nvidia, amd, intel, other; bucket of the minimum cosine: <c>ge-0.99999</c>, <c>ge-0.9999</c>, <c>ge-0.999</c>, <c>ge-0.99</c>, <c>lt-0.99</c>).
+    /// </summary>
+    public IReadOnlyDictionary<string, int> Consistency { get; init; } = EmbeddingHardwareUsage.Zero(EmbeddingHardwareUsage.ConsistencyClasses);
+    /// <summary>Batch independence of models on GPUs: <c>&lt;precision&gt;.&lt;vendor&gt;.independent</c> or <c>.dependent</c>.</summary>
+    public IReadOnlyDictionary<string, int> BatchIndependence { get; init; } = EmbeddingHardwareUsage.Zero(EmbeddingHardwareUsage.BatchClasses);
+}
 
 /// <summary>Counts the local embedding profiles in use (enabled, and the default or assigned to a project) by hardware class.</summary>
 public static class EmbeddingHardwareUsage
@@ -24,6 +37,57 @@ public static class EmbeddingHardwareUsage
 
     public static readonly IReadOnlyList<string> DeviceClasses =
         ["cpu", .. VendorClasses.SelectMany(vendor => KindClasses.Select(kind => $"gpu-{vendor}-{kind}"))];
+
+    public static readonly IReadOnlyList<string> PolicyClasses = EmbeddingFallbackPolicies.All;
+
+    public static readonly IReadOnlyList<string> SessionClasses = ["auto", "1", "2", "3", "4"];
+
+    public static readonly IReadOnlyList<string> ConsistencyBuckets = ["ge-0.99999", "ge-0.9999", "ge-0.999", "ge-0.99", "lt-0.99"];
+
+    public static readonly IReadOnlyList<string> ConsistencyClasses =
+        [.. EmbeddingPrecisions.All.SelectMany(p => VendorClasses.SelectMany(v => ConsistencyBuckets.Select(b => $"{p}.{v}.{b}")))];
+
+    public static readonly IReadOnlyList<string> BatchClasses =
+        [.. EmbeddingPrecisions.All.SelectMany(p => VendorClasses.SelectMany(v => new[] { $"{p}.{v}.independent", $"{p}.{v}.dependent" }))];
+
+    /// <summary>Every class with 0 (sorted).</summary>
+    public static SortedDictionary<string, int> Zero(IEnumerable<string> keys) => new SortedDictionary<string, int>(keys.ToDictionary(k => k, _ => 0), StringComparer.Ordinal);
+
+    /// <summary>The bucket of a minimum cosine.</summary>
+    public static string Bucket(double minCosine) => minCosine switch
+    {
+        >= 0.99999 => "ge-0.99999",
+        >= 0.9999 => "ge-0.9999",
+        >= 0.999 => "ge-0.999",
+        >= 0.99 => "ge-0.99",
+        _ => "lt-0.99",
+    };
+
+    /// <summary>
+    /// The vector-space classes: the policy and session choice, and every measured probe of a catalog model on a GPU (compared with the CPU's
+    /// probe of the same model) as precision, GPU vendor and bucket. No model name, GPU name, id or value.
+    /// </summary>
+    public static EmbeddingHardwareUsageState WithVectorSpaces(EmbeddingHardwareUsageState state, EmbeddingHardwareSettings settings, EmbeddingVectorGuard? guard,
+        EmbeddingHardwareEnvironment environment)
+    {
+        var policy = new SortedDictionary<string, int>(Zero(PolicyClasses), StringComparer.Ordinal) { [settings.Policy] = 1 };
+        var sessions = new SortedDictionary<string, int>(Zero(SessionClasses), StringComparer.Ordinal)
+        {
+            [settings.SessionsPerGpu?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "auto"] = 1,
+        };
+        var consistency = new SortedDictionary<string, int>(Zero(ConsistencyClasses), StringComparer.Ordinal);
+        var batch = new SortedDictionary<string, int>(Zero(BatchClasses), StringComparer.Ordinal);
+        foreach (var probe in guard?.Store.Current.Probes ?? [])
+        {
+            if (EmbeddingDevices.IsCpu(probe.Device) || ModelCatalog.Find(probe.Model) is not { } model) continue;
+            var gpu = environment.SystemGpus.Concat(environment.Gpus).FirstOrDefault(g => EmbeddingDevices.Of(g) == probe.Device);
+            var vendor = gpu is null ? "other" : Device(gpu).Split('-')[1];
+            var precision = model.Precision;
+            batch[$"{precision}.{vendor}.{(probe.BatchIndependent ? "independent" : "dependent")}"]++;
+            if (guard!.Compare(probe.Model, probe.Device, EmbeddingDevices.Cpu) is { } cosine) consistency[$"{precision}.{vendor}.{Bucket(cosine.Min)}"]++;
+        }
+        return state with { FallbackPolicy = policy, SessionsPerGpu = sessions, Consistency = consistency, BatchIndependence = batch };
+    }
 
     public static readonly IReadOnlyList<string> FallbackClasses =
     [
@@ -92,7 +156,7 @@ public static class EmbeddingHardwareUsage
             Count(result.Devices, Device(gpu));
             if (reason is not null && result.Fallbacks.ContainsKey(reason)) Count(result.Fallbacks, reason);
         }
-        return result;
+        return WithVectorSpaces(result, settings, services.GetService<EmbeddingVectorGuard>(), environment);
 
         static void Count(IReadOnlyDictionary<string, int> counts, string key) => ((IDictionary<string, int>)counts)[key] = counts[key] + 1;
     }

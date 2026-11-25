@@ -159,6 +159,14 @@ public sealed record UsageState
     /// <c>device-missing</c>, <c>load-failed</c>, <c>device-lost</c>, <c>gpu-memory</c>.
     /// </summary>
     public required IReadOnlyDictionary<string, int> EmbeddingFallbacks { get; init; }
+    /// <summary>The vector-space fallback policy chosen (1 for <c>pause</c>, <c>continue-mark</c> or <c>switch-space</c>). Optional.</summary>
+    public IReadOnlyDictionary<string, int>? EmbeddingFallbackPolicy { get; init; }
+    /// <summary>The sessions per GPU chosen (1 for <c>auto</c> or <c>1</c>-<c>4</c>). Optional.</summary>
+    public IReadOnlyDictionary<string, int>? EmbeddingSessionsPerGpu { get; init; }
+    /// <summary>Consistency checks of catalog models on GPUs against the CPU per precision, GPU vendor and bucket of the minimum cosine. Optional.</summary>
+    public IReadOnlyDictionary<string, int>? EmbeddingConsistency { get; init; }
+    /// <summary>Batch independence of catalog models on GPUs per precision and GPU vendor. Optional.</summary>
+    public IReadOnlyDictionary<string, int>? EmbeddingBatchIndependence { get; init; }
     /// <summary>Number of approved plugins (no names: there is no official plugin catalog yet).</summary>
     public int ApprovedPlugins { get; init; }
     /// <summary>Request analytics (Monitoring) are on; without them the <c>api.*</c> and <c>mcp.*</c> counters are absent.</summary>

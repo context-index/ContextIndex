@@ -73,11 +73,19 @@ public static class PluginCapabilities
     public const string EmbeddingProvider = "embedding-provider";
     /// <summary>Strategies for where local chat models run (<see cref="IModelPlacementStrategy"/>; plugin API 1.1).</summary>
     public const string ModelPlacement = "model-placement";
+    /// <summary>Strategies for where local embedding models run, including replicas on several GPUs (<see cref="IEmbeddingPlacementStrategy"/>; plugin API 1.2).</summary>
+    public const string EmbeddingPlacement = "embedding-placement";
 
-    public static IReadOnlyList<string> All { get; } = [ContentAnalyzer, CorpusAnalyzer, DiagramParser, FragmentAnalyzer, SourceConnector, EmbeddingProvider, ModelPlacement];
+    public static IReadOnlyList<string> All { get; } =
+        [ContentAnalyzer, CorpusAnalyzer, DiagramParser, FragmentAnalyzer, SourceConnector, EmbeddingProvider, ModelPlacement, EmbeddingPlacement];
 
     /// <summary>The plugin API revision (<see cref="PluginSdk.ApiMinorVersion"/>) that introduced a capability.</summary>
-    public static int MinorVersionOf(string capability) => capability == ModelPlacement ? 1 : 0;
+    public static int MinorVersionOf(string capability) => capability switch
+    {
+        ModelPlacement => 1,
+        EmbeddingPlacement => 2,
+        _ => 0,
+    };
 
     /// <summary>Capabilities that become services at startup: activating or removing them needs a restart.</summary>
     public static bool RequiresRestart(string capability) => capability is SourceConnector or EmbeddingProvider;

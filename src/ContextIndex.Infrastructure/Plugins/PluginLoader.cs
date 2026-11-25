@@ -38,6 +38,8 @@ public sealed class LoadedPlugin
     public List<IEmbeddingProviderFactory> EmbeddingProviderFactories { get; } = [];
     /// <summary>Placement strategies for local chat models (capability <c>model-placement</c>; activated and deactivated without a restart).</summary>
     public List<IModelPlacementStrategy> PlacementStrategies { get; } = [];
+    /// <summary>Placement strategies for local embedding models (capability <c>embedding-placement</c>; activated and deactivated without a restart).</summary>
+    public List<IEmbeddingPlacementStrategy> EmbeddingPlacementStrategies { get; } = [];
     /// <summary>The host services the plugin was given (its license context for placement calls).</summary>
     public IPluginHost? Host { get; internal set; }
     public IReadOnlyList<string> RejectedDependencies => Context.RejectedDependencies;
@@ -63,6 +65,7 @@ public sealed class LoadedPlugin
         SourceConnectors.Clear();
         EmbeddingProviderFactories.Clear();
         PlacementStrategies.Clear();
+        EmbeddingPlacementStrategies.Clear();
         try { Context.Unload(); }
         catch (InvalidOperationException) { /* already unloading */ }
     }
@@ -239,6 +242,27 @@ public static class PluginLoader
             if (loaded.PlacementStrategies.Any(s => s.Id == strategy.Id)) throw new PluginLoadException($"The placement strategy '{strategy.Id}' is registered twice.");
             loaded.PlacementStrategies.Add(strategy);
             Track(PluginCapabilities.ModelPlacement, strategy.Id);
+        }
+
+        /// <summary>
+        /// An embedding placement strategy: contract version 1 to <see cref="EmbeddingPlacementApi.Version"/>, a valid id, a display name and a
+        /// well-formed settings schema; otherwise the activation fails with the reason.
+        /// </summary>
+        public void AddEmbeddingPlacementStrategy(IEmbeddingPlacementStrategy strategy)
+        {
+            ArgumentNullException.ThrowIfNull(strategy);
+            var version = strategy.ContractVersion;
+            if (version < 1 || version > EmbeddingPlacementApi.Version)
+                throw new PluginLoadException($"The embedding placement strategy '{Limit(strategy.Id, 80)}' implements contract {version}; this ContextIndex supports 1 to {EmbeddingPlacementApi.Version}.");
+            if (!ModelPlacementApi.IsValidStrategyId(strategy.Id))
+                throw new PluginLoadException($"Invalid embedding placement strategy id '{Limit(strategy.Id, 80)}' (lower-case letters and digits separated by '.', '-' or '/').");
+            if (string.IsNullOrWhiteSpace(strategy.DisplayName)) throw new PluginLoadException($"The embedding placement strategy '{strategy.Id}' has no display name.");
+            if (PlacementPlanValidator.ValidateSchema(strategy.SettingsSchema) is { Count: > 0 } problems)
+                throw new PluginLoadException($"The settings of the embedding placement strategy '{strategy.Id}' are invalid: " + string.Join(" ", problems.Take(5)));
+            if (loaded.EmbeddingPlacementStrategies.Any(s => s.Id == strategy.Id))
+                throw new PluginLoadException($"The embedding placement strategy '{strategy.Id}' is registered twice.");
+            loaded.EmbeddingPlacementStrategies.Add(strategy);
+            Track(PluginCapabilities.EmbeddingPlacement, strategy.Id);
         }
     }
 

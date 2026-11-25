@@ -5627,7 +5627,7 @@
   <data name="EmbHwNoGpus" xml:space="preserve"><value>لم تُكتشف أي وحدة GPU.</value></data>
   <data name="EmbHwDetectAgain" xml:space="preserve"><value>إعادة الاكتشاف</value></data>
   <data name="EmbHwDefault" xml:space="preserve"><value>الافتراضي لجميع النماذج</value></data>
-  <data name="EmbHwDefaultHint" xml:space="preserve"><value>يستخدم الوضع التلقائي وحدة GPU منفصلة للنماذج المصممة لها (نموذج fp16) والمعالج المركزي CPU لغيرها. وعند اختيار وحدة GPU افتراضيًا، تعمل النماذج التي لا يمكنها استخدامها على المعالج المركزي CPU.</value></data>
+  <data name="EmbHwDefaultHint" xml:space="preserve"><value>يستخدم الوضع التلقائي أفضل جهاز: وحدة GPU منفصلة لكل نموذج يعمل عليها جيدًا (نماذج fp32 وfp16 و4-bit)، ووحدة المعالجة المركزية لنماذج int8 وعندما يتعذر استخدام أي وحدة GPU. ويحتفظ الملف التعريفي الذي أُنشئت متجهاته على جهاز آخر بذلك الجهاز. وعند اختيار وحدة GPU افتراضيًا، تعمل النماذج التي لا تستطيع استخدامها على وحدة المعالجة المركزية.</value></data>
   <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>حاليًا {0}</value></data>
   <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>حاليًا المعالج المركزي CPU</value></data>
   <data name="EmbHwOptionAuto" xml:space="preserve"><value>تلقائي</value></data>
@@ -5653,7 +5653,7 @@
   <data name="EmbHwAppliesReload" xml:space="preserve"><value>حُفظ الإعداد. ينتقل النموذج المحمَّل عند استخدامه التالي، ويتابع تشغيل الفهرسة الجاري على العتاد الجديد.</value></data>
   <data name="EmbHwAppliesNextUse" xml:space="preserve"><value>حُفظ الإعداد، ويسري عند تحميل النموذج في المرة القادمة.</value></data>
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>اختير المعالج المركزي CPU.</value></data>
-  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>يعمل هذا النموذج بأقصى سرعة على المعالج المركزي CPU؛ ولا يستخدم الوضع التلقائي وحدة GPU إلا للنماذج المصممة لها.</value></data>
+  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>يعمل نموذج int8 هذا بأقصى سرعة على وحدة المعالجة المركزية: فعلى وحدة GPU تتوقف متجهاته على النصوص الأخرى في الدفعة، ومعالجة نص واحد في كل استدعاء أبطأ. أما نسخته المخصصة لوحدات GPU (إن وُجدت في الفهرس) فتعمل على وحدة GPU.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>لا يسمح الإعداد إلا بالمعالج المركزي CPU.</value></data>
   <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>يتطلب Windows (DirectML) أو جهاز Mac بمعالج Apple Silicon (CoreML).</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>غير متاح في هذا البناء (لا يتضمن DirectML).</value></data>
@@ -5813,6 +5813,60 @@
   <data name="LuSummaryIdle" xml:space="preserve"><value>خاملة: {0}</value></data>
   <data name="LuOpenHardware" xml:space="preserve"><value>التفاصيل في علامة تبويب العتاد</value></data>
   <data name="EmbHwReasonGpuChatMemory" xml:space="preserve"><value>تحتاج نماذج المحادثة المحمَّلة على وحدة GPU هذه إلى ذاكرتها، لذا يعمل النموذج على المعالج المركزي CPU، وينتقل إلى وحدة GPU عند تحميله مجددًا إذا توفرت فيها مساحة كافية.</value></data>
+  <data name="EmbHwConsistency" xml:space="preserve"><value>اتساق المتجهات</value></data>
+  <data name="EmbHwConsistencyHint" xml:space="preserve"><value>يُفحَص كل نموذج محلي بنصوص اختبار ثابتة على كل جهاز يُحمَّل عليه. والأجهزة التي تتطابق متجهاتها (لا يقل أدنى تشابه جيب التمام فيها عن العتبة) ينوب بعضها عن بعض دون أي انقطاع. وإذا اضطر النموذج إلى التضمين على جهاز تختلف متجهاته عن المتجهات المخزّنة، فإن السياسة أدناه هي التي تقرر، ولا تُخلَط متجهات أجهزة مختلفة أبدًا.</value></data>
+  <data name="EmbHwPolicy" xml:space="preserve"><value>عندما لا يتوفر الجهاز الذي أنشأ المتجهات</value></data>
+  <data name="EmbHwPolicyDefault" xml:space="preserve"><value>الافتراضي: الإيقاف المؤقت والإشعار</value></data>
+  <data name="EmbHwPolicyPause" xml:space="preserve"><value>إيقاف التضمين مؤقتًا والإشعار، ثم الاستئناف عند عودة الجهاز</value></data>
+  <data name="EmbHwPolicyMark" xml:space="preserve"><value>المتابعة على الجهاز المتاح وإعادة تضمين تلك المتجهات لاحقًا</value></data>
+  <data name="EmbHwPolicySwitch" xml:space="preserve"><value>تبديل فضاء المتجهات وإعادة تضمين كل شيء</value></data>
+  <data name="EmbHwPolicyPauseHelp" xml:space="preserve"><value>لا يضيع شيء: تبقى المقاطع في الانتظار، ويستمر البحث في العمل، ويُستأنف التضمين تلقائيًا عند عودة الجهاز الذي أنشأ المتجهات.</value></data>
+  <data name="EmbHwPolicyMarkHelp" xml:space="preserve"><value>تستمر الفهرسة، وتبقى المتجهات المنشأة على الجهاز الآخر تقريبية إلى أن يُعاد تضمينها على الجهاز الأصلي عند عودته.</value></data>
+  <data name="EmbHwPolicySwitchHelp" xml:space="preserve"><value>ينتقل الملف التعريفي إلى فضاء متجهات خاص بالجهاز المتاح، ويُعاد تضمين كل مقاطع مشاريعه عليه، وتُحفَظ المتجهات السابقة مدة 30 يومًا.</value></data>
+  <data name="EmbHwThreshold" xml:space="preserve"><value>عتبة الاتساق (أدنى تشابه جيب التمام)</value></data>
+  <data name="EmbHwThresholdDefault" xml:space="preserve"><value>الافتراضي: {0}</value></data>
+  <data name="EmbHwThresholdHelp" xml:space="preserve"><value>بين 0.9 و0.999999. تبلغ نماذج fp32 وfp16 قيمة 0.99999 أو أكثر بين وحدة المعالجة المركزية ووحدة GPU، بخلاف نماذج 4-bit وint8.</value></data>
+  <data name="EmbHwSessions" xml:space="preserve"><value>جلسات GPU</value></data>
+  <data name="EmbHwSessionsHint" xml:space="preserve"><value>عدد جلسات ONNX Runtime لكل وحدة GPU. تُبقي الجلسات الإضافية وحدة GPU مشغولة بينما تجهّز وحدة المعالجة المركزية الدفعة التالية، وتحتفظ كل جلسة بنسخة خاصة بها من النموذج في ذاكرة الفيديو. ويختار الوضع التلقائي العدد بحسب ذاكرة وحدة GPU وذاكرة هذا الجهاز، وتبقى الأولوية لنماذج المحادثة على وحدة GPU المشتركة.</value></data>
+  <data name="EmbHwSessionsLabel" xml:space="preserve"><value>الجلسات لكل وحدة GPU</value></data>
+  <data name="EmbHwSessionsAuto" xml:space="preserve"><value>تلقائي</value></data>
+  <data name="EmbHwSessionsAutoNow" xml:space="preserve"><value>القيمة التلقائية على وحدة GPU هذه: {0} للنماذج الصغيرة و{1} للنماذج الكبيرة.</value></data>
+  <data name="EmbHwSessionsNoGpu" xml:space="preserve"><value>لا يمكن استخدام أي وحدة GPU هنا: تتشارك خيوط وحدة المعالجة المركزية جلسة واحدة.</value></data>
+  <data name="EmbHwSessionsSaved" xml:space="preserve"><value>تم الحفظ: يُعاد تحميل النماذج المحمّلة عند استدعائها التالي.</value></data>
+  <data name="EmbHwConsistencySaved" xml:space="preserve"><value>تم الحفظ: يسري عند تحميل النموذج في المرة التالية.</value></data>
+  <data name="EmbHwPlacement" xml:space="preserve"><value>إضافات توزيع النماذج</value></data>
+  <data name="EmbHwPlacementHint" xml:space="preserve"><value>تستطيع الإضافات ذات قدرة embedding-placement تشغيل نموذج الملف التعريفي على عدة وحدات GPU في آن واحد. وعند غياب ترخيص صالح أو إخفاق الإضافة يُستخدَم التوزيع التلقائي المدمج (مع تسجيل ذلك في سجل التدقيق). ويجب أن تنتج كل وحدة GPU متجهات فضاء المتجهات نفسها قبل أن تتلقى أي عمل.</value></data>
+  <data name="EmbHwPlacementFor" xml:space="preserve"><value>توزيع {0}</value></data>
+  <data name="EmbHwPlacementSaved" xml:space="preserve"><value>تم حفظ التوزيع: يسري عند تحميل النموذج في المرة التالية.</value></data>
+  <data name="EmbHwDeviceCpu" xml:space="preserve"><value>وحدة المعالجة المركزية</value></data>
+  <data name="EmbHwVectorsOn" xml:space="preserve"><value>المتجهات منشأة على {0}</value></data>
+  <data name="EmbHwVectorsNew" xml:space="preserve"><value>لا توجد متجهات بعد: أول عملية تضمين تحدد الجهاز.</value></data>
+  <data name="EmbHwDeviceSame" xml:space="preserve"><value>{0}: المتجهات نفسها (أدنى تشابه جيب التمام {1})</value></data>
+  <data name="EmbHwDeviceDiffers" xml:space="preserve"><value>{0}: متجهات مختلفة (أدنى تشابه جيب التمام {1})</value></data>
+  <data name="EmbHwDeviceUnmeasured" xml:space="preserve"><value>{0}: لم يُقَس بعد</value></data>
+  <data name="EmbHwBatchOne" xml:space="preserve"><value>نص واحد في كل دفعة</value></data>
+  <data name="EmbHwPaused" xml:space="preserve"><value>التضمين متوقف مؤقتًا: سينتج {0} متجهات مختلفة عن متجهات {1}، ويُستأنف عند عودة {1}.</value></data>
+  <data name="EmbHwSwitching" xml:space="preserve"><value>جارٍ تبديل فضاء المتجهات إلى {0}، وسيُعاد تضمين كل شيء.</value></data>
+  <data name="EmbHwMarking" xml:space="preserve"><value>يجري التضمين على {0}، وسيُعاد تضمين {1} من المتجهات على {2}.</value></data>
+  <data name="EmbHwMarkedWaiting" xml:space="preserve"><value>ينتظر {0} من المتجهات إعادة تضمينها على الجهاز الأصلي.</value></data>
+  <data name="EmbHwMoveSpace" xml:space="preserve"><value>إعادة التضمين على {0}</value></data>
+  <data name="EmbHwMoveSpaceConfirm" xml:space="preserve"><value>هل تريد نقل متجهات {0} إلى {1}؟ سيُعاد تضمين كل مقاطع مشاريعه عليه، وتُحفَظ المتجهات الحالية مدة 30 يومًا.</value></data>
+  <data name="EmbHwMoveSpaceDone" xml:space="preserve"><value>ينتقل فضاء المتجهات إلى {0}، وأُضيفت عمليات فهرسة إلى قائمة الانتظار.</value></data>
+  <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>أُنشئت متجهات هذا الملف التعريفي على جهاز آخر تختلف متجهاته، لذا يحتفظ الوضع التلقائي بذلك الجهاز. ولنقله، اختر إعادة التضمين على هذا الجهاز من قائمة الصف.</value></data>
+  <data name="EmbRunPausedTitle" xml:space="preserve"><value>أُوقف التضمين مؤقتًا للحفاظ على اتساق المتجهات</value></data>
+  <data name="EmbRunPausedText" xml:space="preserve"><value>تبقى المقاطع المتبقية في الانتظار، وتُضمَّن في عملية جديدة عند عودة الجهاز الذي أنشأ المتجهات. التفاصيل: الإدارة › نماذج التضمين › العتاد.</value></data>
+  <data name="NtfType_embedding_paused" xml:space="preserve"><value>إيقاف التضمين مؤقتًا (اتساق المتجهات)</value></data>
+  <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>أُوقف التضمين مؤقتًا للملف التعريفي "{0}"</value></data>
+  <data name="NtfBody_embedding_paused" xml:space="preserve"><value>سينتج الجهاز المتاح متجهات مختلفة عن المتجهات المخزّنة. لا يضيع شيء، ويُستأنف التضمين عند عودة ذلك الجهاز، أو يمكنك اختيار سياسة بديلة أخرى في تبويب العتاد.</value></data>
+  <data name="NtfType_embedding_resumed" xml:space="preserve"><value>استئناف التضمين</value></data>
+  <data name="NtfTitle_embedding_resumed" xml:space="preserve"><value>استُؤنف التضمين للملف التعريفي "{0}"</value></data>
+  <data name="NtfBody_embedding_resumed" xml:space="preserve"><value>عاد الجهاز الذي أنشأ المتجهات، ويجري الآن تضمين المقاطع المنتظرة.</value></data>
+  <data name="Svc_EmbeddingFallbackPolicyInvalid" xml:space="preserve"><value>اختر "pause" أو "continue-mark" أو "switch-space" (الفارغ يعني pause).</value></data>
+  <data name="Svc_EmbeddingConsistencyThresholdRange" xml:space="preserve"><value>يجب أن تكون عتبة الاتساق بين 0.9 و0.999999 (الفارغ يعني 0.999).</value></data>
+  <data name="Svc_EmbeddingSessionsRange" xml:space="preserve"><value>يجب أن يكون عدد الجلسات لكل وحدة GPU بين 1 و4 (الفارغ يعني تلقائي).</value></data>
+  <data name="Svc_EmbeddingPlacementStrategyUnknown" xml:space="preserve"><value>لا توفر أي إضافة نشطة استراتيجية التوزيع '{0}'.</value></data>
+  <data name="Svc_EmbeddingPlacementSettingsInvalid" xml:space="preserve"><value>إعدادات استراتيجية التوزيع غير صالحة: {0}</value></data>
+  <data name="Svc_EmbeddingVectorSpaceDeviceInvalid" xml:space="preserve"><value>اختر "cpu" أو "gpu:&lt;id&gt;" لوحدة GPU قادرة على تشغيل هذا النموذج الآن.</value></data>
   <data name="EmbHwIdle" xml:space="preserve"><value>إلغاء التحميل عند الخمول</value></data>
   <data name="EmbHwIdleHint" xml:space="preserve"><value>يُلغى تحميل النموذج المحلي المحمَّل من الذاكرة بعد هذا العدد من الدقائق دون أي طلب تضمين، ثم يُحمَّل مجددًا عند استخدامه التالي؛ وتكتمل الطلبات الجارية أولًا. القيمة 0 تعني عدم إلغاء التحميل أبدًا، وإذا تُرك الحقل فارغًا تُطبَّق القيمة الافتراضية المضبوطة (ContextIndex:Embeddings:IdleUnloadMinutes). وعلى وحدة GPU مشتركة مع نماذج المحادثة، يُفسح نموذج التضمين الخامل المجال أيضًا فور حاجة نموذج محادثة إلى ذاكرة وحدة GPU، ويُحمَّل نموذج التضمين على المعالج المركزي CPU ما دامت نماذج المحادثة تحتاج إلى تلك الذاكرة.</value></data>
   <data name="EmbHwIdleLabel" xml:space="preserve"><value>إلغاء التحميل بعد</value></data>

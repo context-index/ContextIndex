@@ -178,7 +178,11 @@ public sealed class EmbeddingSpeedEstimatorTests
         var described = EmbeddingSpeedEstimator.Estimate(big, Laptop(), Reference, [], EmbeddingTypicalProject.Example);
         Assert.Equal(EmbeddingHardwareReasons.GpuMemory, Device(described, Tiny).Reason);
         Assert.True(Device(described, Rtx).Available);
-        Assert.Equal(EmbeddingDeviceWarnings.CpuModel, Device(described, Rtx).Warning);
+        // fp32 runs well on a GPU: no "made for the CPU" warning (int8 models keep it).
+        Assert.Null(Device(described, Rtx).Warning);
+        var int8 = EmbeddingSpeedEstimator.Estimate(EmbeddingSpeedModel.Describe("someone/small-embedder", 150_000_000, 150_000_000, "int8", 384), Laptop(), Reference, [],
+            EmbeddingTypicalProject.Example);
+        Assert.Equal(EmbeddingDeviceWarnings.CpuModel, Device(int8, Rtx).Warning);
     }
 
     [Fact]

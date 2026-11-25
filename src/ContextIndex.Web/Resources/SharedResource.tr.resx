@@ -5627,7 +5627,7 @@
   <data name="EmbHwNoGpus" xml:space="preserve"><value>GPU algılanmadı.</value></data>
   <data name="EmbHwDetectAgain" xml:space="preserve"><value>Yeniden algıla</value></data>
   <data name="EmbHwDefault" xml:space="preserve"><value>Tüm modeller için varsayılan</value></data>
-  <data name="EmbHwDefaultHint" xml:space="preserve"><value>Otomatik, bunun için yapılmış modellerde (fp16 modeli) harici bir GPU, diğerlerinde CPU kullanır. Varsayılan bir GPU olduğunda onu kullanamayan modeller CPU'da çalışır.</value></data>
+  <data name="EmbHwDefaultHint" xml:space="preserve"><value>Otomatik seçim en iyi cihazı kullanır: iyi çalıştığı her model (fp32, fp16 ve 4 bit modeller) için ayrık bir GPU, int8 modeller için ve hiçbir GPU kullanılamadığında CPU. Vektörleri başka bir cihazda üretilmiş bir profil o cihazı korur. Varsayılan olarak bir GPU seçildiğinde, onu kullanamayan modeller CPU'da çalışır.</value></data>
   <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>şu an {0}</value></data>
   <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>şu an CPU</value></data>
   <data name="EmbHwOptionAuto" xml:space="preserve"><value>Otomatik</value></data>
@@ -5653,7 +5653,7 @@
   <data name="EmbHwAppliesReload" xml:space="preserve"><value>Kaydedildi. Yüklü model bir sonraki kullanımında taşınır; süren bir dizinleme yeni donanımda devam eder.</value></data>
   <data name="EmbHwAppliesNextUse" xml:space="preserve"><value>Kaydedildi. Model bir sonraki yüklendiğinde geçerli olur.</value></data>
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>CPU seçildi.</value></data>
-  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Bu model en hızlı CPU'da çalışır; otomatik mod GPU'yu yalnızca bunun için yapılmış modellerde kullanır.</value></data>
+  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Bu int8 model en hızlı CPU'da çalışır: GPU'da vektörleri bir gruptaki diğer metinlere bağlı olurdu ve çağrı başına bir metin daha yavaştır. GPU varyantı (katalogda varsa) GPU'da çalışır.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>Yapılandırma yalnızca CPU'ya izin veriyor.</value></data>
   <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Windows (DirectML) veya Apple Silicon işlemcili bir Mac (CoreML) gerektirir.</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Bu derlemede kullanılamaz (DirectML yok).</value></data>
@@ -5813,6 +5813,60 @@
   <data name="LuSummaryIdle" xml:space="preserve"><value>Boşta: {0}</value></data>
   <data name="LuOpenHardware" xml:space="preserve"><value>Ayrıntılar Donanım sekmesinde</value></data>
   <data name="EmbHwReasonGpuChatMemory" xml:space="preserve"><value>Bu GPU'ya yüklenen sohbet modelleri onun belleğine ihtiyaç duyuyor: model CPU'da çalışır ve yeniden yüklendiğinde GPU'da yer varsa GPU'ya geçer.</value></data>
+  <data name="EmbHwConsistency" xml:space="preserve"><value>Vektör tutarlılığı</value></data>
+  <data name="EmbHwConsistencyHint" xml:space="preserve"><value>Her yerel model, yüklendiği her cihazda sabit sınama metinleriyle denetlenir. Vektörleri eşleşen cihazlar (en düşük kosinüs en az eşik değeri kadar) kesintisiz olarak birbirinin yerine geçer. Bir model, vektörleri saklanmış olanlardan farklı olan bir cihazda gömme yapmak zorunda kalırsa aşağıdaki ilke karar verir: farklı cihazların vektörleri asla karıştırılmaz.</value></data>
+  <data name="EmbHwPolicy" xml:space="preserve"><value>Vektörleri üreten cihaz kullanılamadığında</value></data>
+  <data name="EmbHwPolicyDefault" xml:space="preserve"><value>Varsayılan: duraklat ve bildir</value></data>
+  <data name="EmbHwPolicyPause" xml:space="preserve"><value>Gömmeyi duraklat ve bildir; cihaz geri geldiğinde sürdür</value></data>
+  <data name="EmbHwPolicyMark" xml:space="preserve"><value>Mevcut cihazda devam et ve bu vektörleri daha sonra yeniden göm</value></data>
+  <data name="EmbHwPolicySwitch" xml:space="preserve"><value>Vektör uzayını değiştir ve her şeyi yeniden göm</value></data>
+  <data name="EmbHwPolicyPauseHelp" xml:space="preserve"><value>Hiçbir şey kaybolmaz: parçalar beklemede kalır, arama çalışmaya devam eder ve vektörleri üreten cihaz geri geldiğinde gömme kendiliğinden sürer.</value></data>
+  <data name="EmbHwPolicyMarkHelp" xml:space="preserve"><value>Dizinleme sürer; diğer cihazda üretilen vektörler, özgün cihaz geri gelip yeniden gömülene kadar yaklaşık değerdedir.</value></data>
+  <data name="EmbHwPolicySwitchHelp" xml:space="preserve"><value>Profil mevcut cihazın vektör uzayına geçer ve projelerinin her parçası orada yeniden gömülür; önceki vektörler 30 gün saklanır.</value></data>
+  <data name="EmbHwThreshold" xml:space="preserve"><value>Tutarlılık eşiği (en düşük kosinüs)</value></data>
+  <data name="EmbHwThresholdDefault" xml:space="preserve"><value>Varsayılan: {0}</value></data>
+  <data name="EmbHwThresholdHelp" xml:space="preserve"><value>0,9 ile 0,999999 arasında. fp32 ve fp16 modeller CPU ile GPU arasında 0,99999 ve üzerine ulaşır; 4 bit ve int8 modeller ulaşmaz.</value></data>
+  <data name="EmbHwSessions" xml:space="preserve"><value>GPU oturumları</value></data>
+  <data name="EmbHwSessionsHint" xml:space="preserve"><value>GPU başına ONNX Runtime oturumu. Daha fazla oturum, CPU sonraki grubu hazırlarken GPU'yu meşgul tutar; her biri modelin kendi kopyasını video belleğinde tutar. Otomatik seçim GPU'nun ve bu makinenin belleğine göre yapılır; paylaşılan bir GPU'da sohbet modelleri öncelikli kalır.</value></data>
+  <data name="EmbHwSessionsLabel" xml:space="preserve"><value>GPU başına oturum</value></data>
+  <data name="EmbHwSessionsAuto" xml:space="preserve"><value>Otomatik</value></data>
+  <data name="EmbHwSessionsAutoNow" xml:space="preserve"><value>Bu GPU'da otomatik: küçük modeller için {0}, büyük modeller için {1}.</value></data>
+  <data name="EmbHwSessionsNoGpu" xml:space="preserve"><value>Burada GPU kullanılamaz: CPU tek bir oturumu iş parçacıkları arasında paylaşır.</value></data>
+  <data name="EmbHwSessionsSaved" xml:space="preserve"><value>Kaydedildi: yüklü modeller bir sonraki çağrıda yeniden yüklenir.</value></data>
+  <data name="EmbHwConsistencySaved" xml:space="preserve"><value>Kaydedildi: bir model bir sonraki yüklenişinde uygulanır.</value></data>
+  <data name="EmbHwPlacement" xml:space="preserve"><value>Yerleşim eklentileri</value></data>
+  <data name="EmbHwPlacementHint" xml:space="preserve"><value>embedding-placement yeteneğine sahip eklentiler bir profilin modelini aynı anda birden çok GPU'da çalıştırabilir. Geçerli bir lisans yoksa ya da eklenti başarısız olursa yerleşik otomatik yerleşim kullanılır (denetim kaydına yazılır). Her GPU iş almadan önce vektör uzayının vektörlerini üretmelidir.</value></data>
+  <data name="EmbHwPlacementFor" xml:space="preserve"><value>{0} yerleşimi</value></data>
+  <data name="EmbHwPlacementSaved" xml:space="preserve"><value>Yerleşim kaydedildi: model bir sonraki yüklenişinde uygulanır.</value></data>
+  <data name="EmbHwDeviceCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="EmbHwVectorsOn" xml:space="preserve"><value>Vektörler {0} üzerinde üretildi</value></data>
+  <data name="EmbHwVectorsNew" xml:space="preserve"><value>Henüz vektör yok: cihazı ilk gömme belirler.</value></data>
+  <data name="EmbHwDeviceSame" xml:space="preserve"><value>{0}: aynı vektörler (en düşük kosinüs {1})</value></data>
+  <data name="EmbHwDeviceDiffers" xml:space="preserve"><value>{0}: farklı vektörler (en düşük kosinüs {1})</value></data>
+  <data name="EmbHwDeviceUnmeasured" xml:space="preserve"><value>{0}: henüz ölçülmedi</value></data>
+  <data name="EmbHwBatchOne" xml:space="preserve"><value>grup başına bir metin</value></data>
+  <data name="EmbHwPaused" xml:space="preserve"><value>Gömme duraklatıldı: {0}, {1} cihazından farklı vektörler üretirdi. {1} geri geldiğinde sürer.</value></data>
+  <data name="EmbHwSwitching" xml:space="preserve"><value>Vektör uzayı {0} cihazına geçiyor; her şey yeniden gömülüyor.</value></data>
+  <data name="EmbHwMarking" xml:space="preserve"><value>{0} üzerinde gömülüyor; {1} vektör {2} üzerinde yeniden gömülecek.</value></data>
+  <data name="EmbHwMarkedWaiting" xml:space="preserve"><value>{0} vektör özgün cihazda yeniden gömülmeyi bekliyor.</value></data>
+  <data name="EmbHwMoveSpace" xml:space="preserve"><value>{0} üzerinde yeniden göm</value></data>
+  <data name="EmbHwMoveSpaceConfirm" xml:space="preserve"><value>{0} vektörleri {1} cihazına taşınsın mı? Projelerinin her parçası orada yeniden gömülür; mevcut vektörler 30 gün saklanır.</value></data>
+  <data name="EmbHwMoveSpaceDone" xml:space="preserve"><value>Vektör uzayı {0} cihazına geçiyor; dizinleme çalıştırmaları kuyruğa alındı.</value></data>
+  <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>Bu profilin vektörleri, vektörleri farklı olan başka bir cihazda üretildi: otomatik seçim o cihazı korur. Taşımak için satırın menüsünden bu cihazda yeniden gömün.</value></data>
+  <data name="EmbRunPausedTitle" xml:space="preserve"><value>Vektörlerin tutarlı kalması için gömme duraklatıldı</value></data>
+  <data name="EmbRunPausedText" xml:space="preserve"><value>Kalan parçalar beklemede kalır ve vektörleri üreten cihaz geri geldiğinde yeni bir çalıştırmayla gömülür. Ayrıntılar: Yönetim › Gömme modelleri › Donanım.</value></data>
+  <data name="NtfType_embedding_paused" xml:space="preserve"><value>Gömme duraklatıldı (vektör tutarlılığı)</value></data>
+  <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>"{0}" için gömme duraklatıldı</value></data>
+  <data name="NtfBody_embedding_paused" xml:space="preserve"><value>Mevcut cihaz, saklanmış olanlardan farklı vektörler üretirdi. Hiçbir şey kaybolmaz; o cihaz geri geldiğinde gömme sürer ya da Donanım sekmesinde başka bir ilke seçin.</value></data>
+  <data name="NtfType_embedding_resumed" xml:space="preserve"><value>Gömme sürdürüldü</value></data>
+  <data name="NtfTitle_embedding_resumed" xml:space="preserve"><value>"{0}" için gömme sürdürüldü</value></data>
+  <data name="NtfBody_embedding_resumed" xml:space="preserve"><value>Vektörleri üreten cihaz geri geldi; bekleyen parçalar şimdi gömülüyor.</value></data>
+  <data name="Svc_EmbeddingFallbackPolicyInvalid" xml:space="preserve"><value>"pause", "continue-mark" veya "switch-space" seçin (boş: pause).</value></data>
+  <data name="Svc_EmbeddingConsistencyThresholdRange" xml:space="preserve"><value>Tutarlılık eşiği 0,9 ile 0,999999 arasında olmalıdır (boş: 0,999).</value></data>
+  <data name="Svc_EmbeddingSessionsRange" xml:space="preserve"><value>GPU başına oturum sayısı 1 ile 4 arasında olmalıdır (boş: otomatik).</value></data>
+  <data name="Svc_EmbeddingPlacementStrategyUnknown" xml:space="preserve"><value>'{0}' yerleşim stratejisi hiçbir etkin eklenti tarafından sunulmuyor.</value></data>
+  <data name="Svc_EmbeddingPlacementSettingsInvalid" xml:space="preserve"><value>Yerleşim stratejisinin ayarları geçersiz: {0}</value></data>
+  <data name="Svc_EmbeddingVectorSpaceDeviceInvalid" xml:space="preserve"><value>"cpu" veya bu modeli şu anda çalıştırabilen bir GPU'nun "gpu:&lt;id&gt;" değerini seçin.</value></data>
   <data name="EmbHwIdle" xml:space="preserve"><value>Boşta kalınca bellekten kaldır</value></data>
   <data name="EmbHwIdleHint" xml:space="preserve"><value>Yüklü bir yerel model, bu kadar dakika boyunca embedding çağrısı almazsa bellekten kaldırılır ve bir sonraki kullanımda yeniden yüklenir; çalışan çağrılar önce tamamlanır. 0: hiçbir zaman. Boş: yapılandırılmış varsayılan (ContextIndex:Embeddings:IdleUnloadMinutes). Sohbet modelleriyle paylaşılan bir GPU'da boştaki bir embedding modeli, bir sohbet modeli GPU belleğine ihtiyaç duyduğu anda da yer açar; sohbet modelleri bu belleğe ihtiyaç duyduğu sürece embedding modeli CPU'ya yüklenir.</value></data>
   <data name="EmbHwIdleLabel" xml:space="preserve"><value>Bellekten kaldırma süresi</value></data>

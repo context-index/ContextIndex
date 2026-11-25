@@ -40,7 +40,7 @@ public sealed class EmbeddingHardwareResolverTests
     };
 
     [Fact]
-    public void Automatic_uses_the_gpu_only_for_models_made_for_it_and_prefers_the_discrete_gpu()
+    public void Automatic_keeps_int8_models_on_the_cpu_and_prefers_the_discrete_gpu()
     {
         var machine = Machine(gpus: [Integrated, Discrete]);
         var int8 = EmbeddingHardwareResolver.Resolve(machine, Settings(), "p", Int8);
@@ -51,7 +51,8 @@ public sealed class EmbeddingHardwareResolverTests
         Assert.Same(Discrete, fp16.Gpu);
         Assert.Null(fp16.Reason);
         Assert.True(fp16.GpuRecommended);
-        Assert.Equal("gpu:1", fp16.PlacementKey);
+        // The key also names the automatic session count when it is not 2 (it depends on the GPU's and this machine's memory).
+        Assert.StartsWith("gpu:1", fp16.PlacementKey, StringComparison.Ordinal);
         Assert.Equal(EmbeddingDeviceSource.Default, fp16.Source);
     }
 
