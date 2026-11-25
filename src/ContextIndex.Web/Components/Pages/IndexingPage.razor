@@ -56,7 +56,7 @@
                 <RowTemplate>
                     <td><a href="@Ui.ProjectUrl(context.ProjectId)" class="ci-mono ci-cell-title">@context.ProjectId</a></td>
                     <td>
-                        <div class="ci-cluster">
+                        <div class="ci-cluster ci-indexing-status">
                             @if (context.Running || Progress.Get(context.ProjectId) is not null)
                             {
                                 <RunStatusChip Status="Running" />
@@ -93,7 +93,7 @@
                     <td class="ci-actions">
                         @if (CurrentScope?.CanManage(context.ProjectId) == true)
                         {
-                            <RowActions LabelsFrom="lg">
+                            <RowActions LabelsFrom="xl">
                                 <RowAction Icon="@Icons.Play" Label="@L["IndexNow"]" Variant="ButtonVariant.Secondary" OnClick="() => IndexAsync(context.ProjectId)"
                                            AriaLabel="@L["IndexNowFor", context.ProjectId]" />
                             </RowActions>
