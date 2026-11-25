@@ -36,6 +36,11 @@ public sealed class AnalyzerRegistry
     private readonly ConcurrentDictionary<string, bool> recentlyTripped = new(StringComparer.Ordinal);
     /// <summary>Analyses in which a plugin refused the work (<see cref="PluginWorkRefusedException"/>).</summary>
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<DocumentAnalysis, object> refused = new();
+    /// <summary>
+    /// One call at a time per plugin analyzer: the file stage parses files in parallel, and a plugin's analyzer may keep state that is not
+    /// thread-safe. Built-in analyzers are thread-safe (no shared mutable state; caches are locked or concurrent) and run in parallel.
+    /// </summary>
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, SemaphoreSlim> pluginGates = new();
 
     private sealed class BreakerState
     {
@@ -229,8 +234,8 @@ public sealed class AnalyzerRegistry
         foreach (var analyzer in analyzers)
         {
             if (IsTripped(analyzer.Id)) continue;
-            var result = await RunIsolatedAsync(analyzer.Id, FileAnalyzerTimeout,
-                ct => analyzer.AnalyzeAsync(context2, file, ct), cancellationToken);
+            var result = await SerializedForPluginsAsync(analyzer, () => RunIsolatedAsync(analyzer.Id, FileAnalyzerTimeout,
+                ct => analyzer.AnalyzeAsync(context2, file, ct), cancellationToken), cancellationToken);
             if (result.Analysis is null)
             {
                 merged ??= new DocumentAnalysis();
@@ -293,18 +298,28 @@ public sealed class AnalyzerRegistry
         foreach (var parser in catalog.Diagram)
         {
             if (IsTripped(parser.Id) || !SafeCanAnalyze(() => parser.CanParse(lang), parser.Id)) continue;
-            var result = await RunIsolatedAsync(parser.Id, FileAnalyzerTimeout,
-                _ => Task.FromResult(parser.Parse(nested, content, firstLine)), cancellationToken);
+            var result = await SerializedForPluginsAsync(parser, () => RunIsolatedAsync(parser.Id, FileAnalyzerTimeout,
+                _ => Task.FromResult(parser.Parse(nested, content, firstLine)), cancellationToken), cancellationToken);
             return result.Analysis ?? Failed(parser.Id, result.Error, firstLine);
         }
         foreach (var analyzer in catalog.Fragment)
         {
             if (IsTripped(analyzer.Id) || !SafeCanAnalyze(() => analyzer.CanAnalyzeFragment(lang), analyzer.Id)) continue;
-            var result = await RunIsolatedAsync(analyzer.Id, FileAnalyzerTimeout,
-                ct => analyzer.AnalyzeFragmentAsync(nested, lang, content, firstLine, ct), cancellationToken);
+            var result = await SerializedForPluginsAsync(analyzer, () => RunIsolatedAsync(analyzer.Id, FileAnalyzerTimeout,
+                ct => analyzer.AnalyzeFragmentAsync(nested, lang, content, firstLine, ct), cancellationToken), cancellationToken);
             return result.Analysis ?? Failed(analyzer.Id, result.Error, firstLine);
         }
         return null;
+    }
+
+    /// <summary>Runs a plugin analyzer's call under its own gate (one call at a time); built-in analyzers run directly.</summary>
+    private async Task<T> SerializedForPluginsAsync<T>(object analyzer, Func<Task<T>> call, CancellationToken cancellationToken)
+    {
+        if (!Analyzers.Origins.ContainsKey(analyzer)) return await call();
+        var gate = pluginGates.GetValue(analyzer, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(cancellationToken);
+        try { return await call(); }
+        finally { gate.Release(); }
     }
 
     private static DocumentAnalysis Failed(string id, string? error, int line)

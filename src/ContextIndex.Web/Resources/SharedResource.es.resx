@@ -6100,4 +6100,77 @@
   <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>El servicio de licencias {0} envió una respuesta que no corresponde a la solicitud; no se ha cambiado nada.</value></data>
   <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>Esta instalación no tiene ningún puesto vinculado a otro hardware; active un puesto en su lugar.</value></data>
   <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>La activación en línea no está disponible en este proceso.</value></data>
+  <data name="PauseRun" xml:space="preserve"><value>Pausar</value></data>
+  <data name="ResumeRun" xml:space="preserve"><value>Reanudar</value></data>
+  <data name="RunStatus_Paused" xml:space="preserve"><value>En pausa</value></data>
+  <data name="RunPauseRequested" xml:space="preserve"><value>Pausa solicitada: la ejecución guarda el trabajo en curso y se detiene. Reanudar continúa donde se detuvo.</value></data>
+  <data name="RunNotPausable" xml:space="preserve"><value>La ejecución no está en curso ni en cola.</value></data>
+  <data name="RunNotPaused" xml:space="preserve"><value>La ejecución no está en pausa.</value></data>
+  <data name="RunResumed" xml:space="preserve"><value>La ejecución continúa donde se detuvo.</value></data>
+  <data name="Phase_building-vector-index" xml:space="preserve"><value>Creando el índice vectorial</value></data>
+  <data name="Phase_pausing" xml:space="preserve"><value>Pausando</value></data>
+  <data name="OverallProgress" xml:space="preserve"><value>Ejecución completa</value></data>
+  <data name="TimeLeft" xml:space="preserve"><value>quedan unos {0}</value></data>
+  <data name="StageRate" xml:space="preserve"><value>{0}/s</value></data>
+  <data name="QueuedItems" xml:space="preserve"><value>{0} en cola</value></data>
+  <data name="ParseWorkerLabel" xml:space="preserve"><value>Trabajador {0}</value></data>
+  <data name="EmbeddingSessionLabel" xml:space="preserve"><value>{0} · sesión {1}</value></data>
+  <data name="Stage_scan" xml:space="preserve"><value>Exploración</value></data>
+  <data name="Stage_parse" xml:space="preserve"><value>Lectura y análisis</value></data>
+  <data name="Stage_write" xml:space="preserve"><value>Escritura de documentos</value></data>
+  <data name="Stage_corpus" xml:space="preserve"><value>Análisis de código</value></data>
+  <data name="Stage_link" xml:space="preserve"><value>Vinculación (grafo)</value></data>
+  <data name="Stage_embed" xml:space="preserve"><value>Embeddings</value></data>
+  <data name="Stage_vector-index" xml:space="preserve"><value>Índice vectorial</value></data>
+  <data name="StageState_pending" xml:space="preserve"><value>sin iniciar</value></data>
+  <data name="StageState_running" xml:space="preserve"><value>en curso</value></data>
+  <data name="StageState_waiting" xml:space="preserve"><value>esperando trabajo</value></data>
+  <data name="StageState_done" xml:space="preserve"><value>terminado</value></data>
+  <data name="StageState_skipped" xml:space="preserve"><value>omitido</value></data>
+  <data name="StageState_failed" xml:space="preserve"><value>fallido</value></data>
+  <data name="IndexingPerformance" xml:space="preserve"><value>Rendimiento de la indexación</value></data>
+  <data name="IndexingPerformanceHint" xml:space="preserve"><value>Cómo usa la máquina una ejecución: los archivos se analizan en paralelo y un único escritor por base de datos de proyecto los guarda en orden; los embeddings se calculan junto a las demás fases. 0 significa automático en todos los casos; el límite de CPU de arriba se aplica siempre.</value></data>
+  <data name="IndexingParseWorkers" xml:space="preserve"><value>Trabajadores de análisis</value></data>
+  <data name="IndexingParseWorkersHint" xml:space="preserve"><value>Archivos que se leen, analizan y fragmentan a la vez (0 = automático). El resultado es idéntico al de una ejecución secuencial.</value></data>
+  <data name="AutomaticValue" xml:space="preserve"><value>Automático aquí: {0}.</value></data>
+  <data name="IndexingWriteBatchSize" xml:space="preserve"><value>Documentos por transacción de escritura</value></data>
+  <data name="IndexingWriteBatchSizeHint" xml:space="preserve"><value>0 = automático (64). La búsqueda siempre ve documentos completos.</value></data>
+  <data name="IndexingProgressPersistSeconds" xml:space="preserve"><value>Guardar el progreso cada (segundos)</value></data>
+  <data name="IndexingProgressPersistSecondsHint" xml:space="preserve"><value>Con esta frecuencia una ejecución guarda sus contadores, para que las páginas, la API y la CLI los muestren también tras un reinicio.</value></data>
+  <data name="EmbeddingOverlap" xml:space="preserve"><value>Cuándo empiezan los embeddings</value></data>
+  <data name="EmbeddingOverlapHint" xml:space="preserve"><value>Los embeddings solo necesitan fragmentos guardados, así que siempre se calculan junto al análisis de código y la vinculación. Automático también los solapa con la fase de archivos cuando el modelo se ejecuta en una GPU o un servidor; en la CPU van primero los archivos, para que la búsqueda por palabras clave esté lista pronto.</value></data>
+  <data name="EmbeddingOverlapAutomatic" xml:space="preserve"><value>Automático</value></data>
+  <data name="EmbeddingOverlapOverlap" xml:space="preserve"><value>En cuanto se guardan fragmentos</value></data>
+  <data name="EmbeddingOverlapAfterFiles" xml:space="preserve"><value>Tras la fase de archivos</value></data>
+  <data name="EmbeddingBatchSize" xml:space="preserve"><value>Textos por lote de embeddings</value></data>
+  <data name="EmbeddingBatchSizeHint" xml:space="preserve"><value>0 = el tamaño preferido del modelo. Los lotes se ordenan por longitud de texto.</value></data>
+  <data name="EmbeddingQueueDepth" xml:space="preserve"><value>Lotes preparados por adelantado</value></data>
+  <data name="EmbeddingQueueDepthHint" xml:space="preserve"><value>0 = automático (4). El modelo nunca espera a la base de datos.</value></data>
+  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Sesiones del modelo por dispositivo</value></data>
+  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Lotes calculados a la vez en un dispositivo (0 = automático según la memoria libre, entre el mínimo y el máximo). Cada sesión consume memoria.</value></data>
+  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Sesiones mínimas</value></data>
+  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Sesiones máximas</value></data>
+  <data name="EmbeddingScheduler" xml:space="preserve"><value>Planificador de embeddings</value></data>
+  <data name="EmbeddingSchedulerHint" xml:space="preserve"><value>core.default reparte los lotes entre las sesiones. Un plugin indexing-engine con licencia (varias GPU) aporta el suyo; sin él se usa el integrado.</value></data>
+  <data name="VectorIndexDeferredBuild" xml:space="preserve"><value>Crear el índice vectorial de PostgreSQL tras la carga masiva</value></data>
+  <data name="VectorIndexDeferredBuildHint" xml:space="preserve"><value>Una primera carga grande crea el índice aproximado (HNSW) una sola vez al final, lo que es mucho más rápido. Hasta que exista, la búsqueda semántica es exacta: correcta, solo más lenta en proyectos grandes; la ejecución muestra «Creando el índice vectorial». Los vectores posteriores actualizan el índice.</value></data>
+  <data name="VectorIndexDeferMinVectors" xml:space="preserve"><value>Aplazar a partir de (vectores nuevos)</value></data>
+  <data name="VectorIndexBuildMemoryMb" xml:space="preserve"><value>Memoria para crear el índice</value></data>
+  <data name="EmbeddingSkipTestAndGeneratedFolders" xml:space="preserve"><value>Proyectos enormes: sin vectores para carpetas de pruebas y generadas (desactivado por defecto)</value></data>
+  <data name="EmbeddingSkipExplanationTitle" xml:space="preserve"><value>No se elimina nada</value></data>
+  <data name="EmbeddingSkipExplanation" xml:space="preserve"><value>Si está activado, los archivos de las carpetas indicadas en proyectos por encima del umbral de tamaño siguen totalmente indexados: se encuentran con la búsqueda por palabras clave, están en el grafo de conocimiento y en el análisis de impacto y se pueden leer por MCP. Solo se omiten sus vectores semánticos, así que la búsqueda semántica no los encuentra; la búsqueda híbrida los sigue encontrando por palabras clave. Acelera el primer índice de repositorios enormes (dotnet/runtime: cerca de la mitad de los textos son pruebas).</value></data>
+  <data name="EmbeddingSkipTurnOff" xml:space="preserve"><value>Para que vuelvan a aparecer en la búsqueda semántica, desactívalo y guarda: la siguiente ejecución de indexación (programada o «Indexar ahora») calcula los embeddings de los textos omitidos; no hay que volver a leer ni analizar nada.</value></data>
+  <data name="EmbeddingSkipMinChunks" xml:space="preserve"><value>Solo proyectos con al menos (fragmentos)</value></data>
+  <data name="EmbeddingSkipMinChunksHint" xml:space="preserve"><value>Los proyectos más pequeños siempre se procesan por completo.</value></data>
+  <data name="EmbeddingSkipFolders" xml:space="preserve"><value>Nombres de carpetas sin vectores</value></data>
+  <data name="EmbeddingSkipFoldersHint" xml:space="preserve"><value>Un nombre de carpeta por línea, a cualquier profundidad, exacto (distingue mayúsculas).</value></data>
+  <data name="Svc_SettingsEmbeddingSessionsOrder" xml:space="preserve"><value>El número mínimo de sesiones del modelo no puede superar el máximo.</value></data>
+  <data name="Svc_SettingsEmbeddingSchedulerInvalid" xml:space="preserve"><value>El identificador del planificador de embeddings no es válido: usa core.default o el identificador del planificador de un plugin (minúsculas y dígitos separados por '.', '-' o '/').</value></data>
+  <data name="Svc_SettingsEmbeddingSkipFolderInvalid" xml:space="preserve"><value>'{0}' no es un nombre de carpeta válido (un solo nombre sin barras ni comodines).</value></data>
+  <data name="ProjectIndexingPerformance" xml:space="preserve"><value>Rendimiento de la indexación (este proyecto)</value></data>
+  <data name="ProjectIndexingPerformanceHint" xml:space="preserve"><value>Ajustes de este proyecto que sustituyen a los globales, por ejemplo más trabajadores para un repositorio enorme o menos para uno pequeño. El límite de CPU de la indexación se aplica siempre.</value></data>
+  <data name="ProjectOverrideHint" xml:space="preserve"><value>Vacío: el ajuste global. 0: automático (aquí: {0}).</value></data>
+  <data name="AutomaticModelBatch" xml:space="preserve"><value>el tamaño preferido del modelo</value></data>
+  <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>Los proyectos pueden cambiarlo en su página.</value></data>
+  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} sesiones son más de las que elige ahora el modo automático en esta máquina ({1}); memoria libre: {2} GB. Cada sesión necesita memoria para sus lotes (y, en una GPU, su propia copia del modelo). Si no cabe, la ejecución se ralentiza o el modelo vuelve a menos sesiones; no se pierde nada. Elige 0 (automático) si no estás seguro.</value></data>
 </root>

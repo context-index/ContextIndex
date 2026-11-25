@@ -22,7 +22,7 @@ public sealed partial class KnowledgeStoreRouter(
     ProjectDatabaseLocator locator,
     KeyDigestCache digests,
     ILogger<KnowledgeStoreRouter> logger,
-    KnowledgeWriteMeter? writes = null) : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer
+    KnowledgeWriteMeter? writes = null) : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer, IVectorIndexMaintenance
 {
     private const int RrfK = 60;
 
@@ -281,6 +281,51 @@ public sealed partial class KnowledgeStoreRouter(
         }
     }
 
+    /// <summary>Documents of one project in one transaction of its database (the pipeline's batched writer); ids in input order.</summary>
+    public async Task<IReadOnlyList<long>> UpsertDocumentsAsync(IReadOnlyList<DocumentWrite> documents, CancellationToken cancellationToken)
+    {
+        if (documents.Count == 0) return [];
+        var ids = new long[documents.Count];
+        // In practice one project per batch; documents of other projects (other databases) are written per project, in order.
+        foreach (var group in documents.Select((d, i) => (Document: d, Index: i)).GroupBy(x => x.Document.ProjectId, StringComparer.Ordinal))
+        {
+            var (handle, slot) = await OpenProjectAsync(group.Key, cancellationToken);
+            using (handle)
+            {
+                var batch = group.Select(x => x.Document.ExistingId is { } id && KnowledgeIds.SlotOf(id) == slot
+                    ? x.Document.ExistingId == KnowledgeIds.LocalOf(id) ? x.Document : x.Document.WithExistingId(KnowledgeIds.LocalOf(id))
+                    : x.Document.ExistingId is null ? x.Document : x.Document.WithExistingId(null)).ToList();
+                digests.Invalidate(slot);
+                var stored = await handle.Store.UpsertDocumentsAsync(batch, cancellationToken);
+                var k = 0;
+                foreach (var (document, index) in group)
+                {
+                    ids[index] = KnowledgeIds.Encode(slot, stored[k++]);
+                    writes?.RecordDocument(document);
+                }
+            }
+        }
+        return ids;
+    }
+
+    public async Task UpdateDocumentRevisionsAsync(IReadOnlyList<DocumentRevisionUpdate> updates, CancellationToken cancellationToken)
+    {
+        foreach (var group in updates.GroupBy(u => KnowledgeIds.SlotOf(u.DocumentId)))
+        {
+            var (handle, _) = await OpenSlotAsync(group.Key, cancellationToken);
+            if (handle is null) continue;
+            using (handle)
+                await handle.Store.UpdateDocumentRevisionsAsync(group.Select(u => u with { DocumentId = KnowledgeIds.LocalOf(u.DocumentId) }).ToList(), cancellationToken);
+        }
+    }
+
+    public async Task<IReadOnlyList<long>> GetDocumentIdsIndexedSinceAsync(string projectId, DateTimeOffset since, CancellationToken cancellationToken)
+    {
+        var (handle, slot) = await OpenProjectAsync(projectId, cancellationToken);
+        using (handle)
+            return (await handle.Store.GetDocumentIdsIndexedSinceAsync(projectId, since, cancellationToken)).Select(id => KnowledgeIds.Encode(slot, id)).ToList();
+    }
+
     private static DocumentWrite CopyWithExistingId(DocumentWrite d, long? existingId) => new()
     {
         ExistingId = existingId, ProjectId = d.ProjectId, SourceId = d.SourceId, SourceName = d.SourceName, Path = d.Path, DocumentKey = d.DocumentKey,
@@ -362,6 +407,60 @@ public sealed partial class KnowledgeStoreRouter(
     {
         var results = await FanOutAsync(projectIds, null, (store, group, ct) => store.GetPendingEmbeddingsAsync(modelKey, group.Projects, limit, ct), cancellationToken);
         return results.SelectMany(r => r.Result).DistinctBy(w => w.TextHash).Take(limit).ToList();
+    }
+
+    /// <summary>
+    /// The keyset page of one database: the embedding stage asks per project, and a project lives in one database. The chunk ids of the page and
+    /// its cursor are that database's own ids (the cursor only travels back into the same call). Several databases: each answers the same
+    /// cursor, which is only meaningful for one of them, so the default (cursor-less) page is used then.
+    /// </summary>
+    public async Task<EmbeddingWorkPage> GetPendingEmbeddingsPageAsync(EmbeddingWorkQuery query, CancellationToken cancellationToken)
+    {
+        var groups = await GroupAsync(query.ProjectIds, null, cancellationToken);
+        if (groups.Count == 1)
+        {
+            using var handle = await OpenAsync(groups[0].Database, cancellationToken);
+            return await handle.Store.GetPendingEmbeddingsPageAsync(query with { ProjectIds = groups[0].Projects }, cancellationToken);
+        }
+        var items = await GetPendingEmbeddingsAsync(query.ModelKey, query.ProjectIds, query.Limit, cancellationToken);
+        return new EmbeddingWorkPage(items.Select(i => new EmbeddingWorkPageItem(0, i.TextHash, i.Text)).ToList(), query.AfterChunkId, items.Count < query.Limit);
+    }
+
+    public async Task<long> CountExcludedPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, IReadOnlyCollection<string> excludedFolders,
+        CancellationToken cancellationToken) =>
+        (await FanOutAsync(projectIds, null, (store, group, ct) => store.CountExcludedPendingEmbeddingsAsync(modelKey, group.Projects, excludedFolders, ct), cancellationToken))
+        .Sum(r => r.Result);
+
+    public async Task<long> CountChunksAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken) =>
+        (await FanOutAsync(projectIds, null, (store, group, ct) => store.CountChunksAsync(group.Projects, ct), cancellationToken)).Sum(r => Math.Max(0, r.Result));
+
+    // ------------------------------------------------------------------ vector index maintenance (databases that have approximate indexes)
+
+    public async Task<IReadOnlyList<VectorIndexStatus>> GetVectorIndexStatesAsync(string projectId, CancellationToken cancellationToken)
+    {
+        var (handle, _) = await OpenProjectAsync(projectId, cancellationToken);
+        using (handle)
+            return handle.Store is IVectorIndexMaintenance maintenance ? await maintenance.GetVectorIndexStatesAsync(projectId, cancellationToken) : [];
+    }
+
+    public async Task<string> BeginVectorBulkLoadAsync(string projectId, string modelKey, int dimensions, long expectedVectors, VectorIndexOptions options,
+        CancellationToken cancellationToken)
+    {
+        var (handle, _) = await OpenProjectAsync(projectId, cancellationToken);
+        using (handle)
+            return handle.Store is IVectorIndexMaintenance maintenance
+                ? await maintenance.BeginVectorBulkLoadAsync(projectId, modelKey, dimensions, expectedVectors, options, cancellationToken)
+                : VectorIndexStates.None;
+    }
+
+    public async Task<VectorIndexStatus> CompleteVectorBulkLoadAsync(string projectId, string modelKey, int dimensions, VectorIndexOptions options,
+        CancellationToken cancellationToken)
+    {
+        var (handle, _) = await OpenProjectAsync(projectId, cancellationToken);
+        using (handle)
+            return handle.Store is IVectorIndexMaintenance maintenance
+                ? await maintenance.CompleteVectorBulkLoadAsync(projectId, modelKey, dimensions, options, cancellationToken)
+                : new VectorIndexStatus(modelKey, dimensions, VectorIndexStates.None, 0, "Exact search (this database has no approximate vector index).");
     }
 
     public async Task<long> CountPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken) =>

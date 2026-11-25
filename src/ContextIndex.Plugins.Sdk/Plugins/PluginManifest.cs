@@ -75,15 +75,18 @@ public static class PluginCapabilities
     public const string ModelPlacement = "model-placement";
     /// <summary>Strategies for where local embedding models run, including replicas on several GPUs (<see cref="IEmbeddingPlacementStrategy"/>; plugin API 1.2).</summary>
     public const string EmbeddingPlacement = "embedding-placement";
+    /// <summary>Embedding work schedulers and progress observers of indexing runs (<see cref="IEmbeddingWorkScheduler"/>; plugin API 1.3).</summary>
+    public const string IndexingEngine = "indexing-engine";
 
     public static IReadOnlyList<string> All { get; } =
-        [ContentAnalyzer, CorpusAnalyzer, DiagramParser, FragmentAnalyzer, SourceConnector, EmbeddingProvider, ModelPlacement, EmbeddingPlacement];
+        [ContentAnalyzer, CorpusAnalyzer, DiagramParser, FragmentAnalyzer, SourceConnector, EmbeddingProvider, ModelPlacement, EmbeddingPlacement, IndexingEngine];
 
     /// <summary>The plugin API revision (<see cref="PluginSdk.ApiMinorVersion"/>) that introduced a capability.</summary>
     public static int MinorVersionOf(string capability) => capability switch
     {
         ModelPlacement => 1,
         EmbeddingPlacement => 2,
+        IndexingEngine => 3,
         _ => 0,
     };
 

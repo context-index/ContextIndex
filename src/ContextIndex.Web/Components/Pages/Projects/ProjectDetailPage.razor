@@ -80,7 +80,7 @@ else
             <div role="status" aria-live="polite">
                 @if (canManage)
                 {
-                    <IndexProgressView Progress="running" ShowProject="false" OnCancel="CancelRunAsync" />
+                    <IndexProgressView Progress="running" ShowProject="false" OnCancel="CancelRunAsync" OnPause="PauseRunAsync" />
                 }
                 else
                 {
@@ -135,6 +135,26 @@ else
                 @(change.Pending > 0 ? " " + (edit.IndexingMode == IndexingMode.Manual ? L["ProjectProfileManualReembed"] : L["ProjectProfileAutoReembed"]) : "")
                 @(ModelAdvice.Catalog(change.Profile) is { } advised && Advice(advised) is { } adviceText ? " " + adviceText : "")
             </Callout>
+        }
+    </Section>
+
+    <Section Title="@L["ProjectIndexingPerformance"]" Description="@L["ProjectIndexingPerformanceHint"]" Id="project-indexing-performance"
+             ErrorCount="@ErrorCountFor("IndexingParseWorkers", "EmbeddingSessionsPerDevice", "EmbeddingBatchSize", "EmbeddingQueueDepth")">
+        <div class="ci-form-grid" style="--ci-min:200px">
+            <NumberField TValue="int?" @bind-Value="edit.IndexingParseWorkers" Label="@L["IndexingParseWorkers"]" Min="0" Max="64" ReadOnly="@(!canManage)"
+                         HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Pipeline.PipelineConfig.AutomaticParseWorkers.ToString(System.Globalization.CultureInfo.CurrentCulture))"
+                         Error="@ErrorFor("IndexingParseWorkers")" Id="project-parse-workers" />
+            <NumberField TValue="int?" @bind-Value="edit.EmbeddingSessionsPerDevice" Label="@L["EmbeddingSessionsPerDevice"]" Min="0" Max="16" ReadOnly="@(!canManage)"
+                         HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticSessions().ToString(System.Globalization.CultureInfo.CurrentCulture))"
+                         Error="@ErrorFor("EmbeddingSessionsPerDevice")" Id="project-embedding-sessions" />
+            <NumberField TValue="int?" @bind-Value="edit.EmbeddingBatchSize" Label="@L["EmbeddingBatchSize"]" Min="0" Max="1024" ReadOnly="@(!canManage)"
+                         HelperText="@OverrideHint(L["AutomaticModelBatch"])" Error="@ErrorFor("EmbeddingBatchSize")" Id="project-embedding-batch" />
+            <NumberField TValue="int?" @bind-Value="edit.EmbeddingQueueDepth" Label="@L["EmbeddingQueueDepth"]" Min="0" Max="64" ReadOnly="@(!canManage)"
+                         HelperText="@OverrideHint("4")" Error="@ErrorFor("EmbeddingQueueDepth")" Id="project-embedding-queue" />
+        </div>
+        @if (edit.EmbeddingSessionsPerDevice is > 0 and var sessions && sessions > ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticSessions(new(null, 1, 16)))
+        {
+            <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="sessions-memory-warning">@SessionsWarning(sessions)</Callout>
         }
     </Section>
 
@@ -435,10 +455,19 @@ else
         originalJson = JsonSerializer.Serialize(edit);
     }
 
+    /// <summary>"Empty: the global setting. 0: automatic (here: X)."</summary>
+    private string OverrideHint(string automatic) => L["ProjectOverrideHint", automatic];
+
+    private string SessionsWarning(int sessions) => L["EmbeddingSessionsMemoryWarning", sessions,
+        ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticSessions(new(null, 1, 16)),
+        (ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AvailableMemoryBytes() / 1024d / 1024 / 1024).ToString("N1", System.Globalization.CultureInfo.CurrentCulture)];
+
     private static Project Clone(Project p) => new()
     {
         Id = p.Id, Name = p.Name, Description = p.Description, Enabled = p.Enabled, IndexingMode = p.IndexingMode,
         IntervalMinutes = p.IntervalMinutes, EmbeddingProfileId = p.EmbeddingProfileId, CreatedAt = p.CreatedAt, UpdatedAt = p.UpdatedAt,
+        IndexingParseWorkers = p.IndexingParseWorkers, EmbeddingSessionsPerDevice = p.EmbeddingSessionsPerDevice, EmbeddingBatchSize = p.EmbeddingBatchSize,
+        EmbeddingQueueDepth = p.EmbeddingQueueDepth,
         Folders = p.Folders.OrderBy(f => f.Name, StringComparer.Ordinal).Select(f => new SourceFolder
         {
             Id = f.Id, ProjectId = f.ProjectId, Name = f.Name, Path = f.Path, Kind = f.Kind, Enabled = f.Enabled,
@@ -483,7 +512,9 @@ else
     private IReadOnlyList<ValidationIssue> DetailIssues => FieldErrors.Count == 0 || edit is null ? [] : IssuesFor(
     [
         new("Name", L["Name"], "project-name"), new("Description", L["Description"], "project-description"),
-        new("IntervalMinutes", L["IntervalMinutes"], "project-interval"), new("EmbeddingProfileId", L["EmbeddingModelOverride"], "project-embedding"),
+        new("IntervalMinutes", L["IntervalMinutes"], "project-interval"),
+        new("IndexingParseWorkers", L["IndexingParseWorkers"], "project-parse-workers"), new("EmbeddingSessionsPerDevice", L["EmbeddingSessionsPerDevice"], "project-embedding-sessions"),
+        new("EmbeddingBatchSize", L["EmbeddingBatchSize"], "project-embedding-batch"), new("EmbeddingQueueDepth", L["EmbeddingQueueDepth"], "project-embedding-queue"), new("EmbeddingProfileId", L["EmbeddingModelOverride"], "project-embedding"),
         new("Folders", L["Folders"], "project-folders"),
         .. edit.Folders.SelectMany(folder => FolderFields.Select(f => new ValidationField(
             $"Folders[{(folder.Name ?? "").Trim().ToLowerInvariant()}].{f.Key}",
@@ -623,6 +654,17 @@ else
             if (!scope.CanManage(Id)) throw new AccessDeniedException(L["CannotManageProject"]);
             if (!await InBackgroundAsync(ct => Coordinator.CancelAsync(runId, ct))) throw new InvalidOperationException(L["RunNotCancellable"]);
         }, L["RunCancelRequested"]);
+        if (ok) await ReloadStatusAsync();
+    }
+
+    private async Task PauseRunAsync(Guid runId)
+    {
+        var ok = await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            if (!scope.CanManage(Id)) throw new AccessDeniedException(L["CannotManageProject"]);
+            if (!await InBackgroundAsync(ct => Coordinator.PauseAsync(runId, ct))) throw new InvalidOperationException(L["RunNotPausable"]);
+        }, L["RunPauseRequested"]);
         if (ok) await ReloadStatusAsync();
     }
 

@@ -71,6 +71,65 @@
                 <p class="ci-help">@L["ChunkingHint"]</p>
             </Section>
         </div>
+        <Section Title="@L["IndexingPerformance"]" Description="@L["IndexingPerformanceHint"]" data-testid="settings-indexing-performance"
+                 ErrorCount="@ErrorCountFor("IndexingParseWorkers", "IndexingWriteBatchSize", "IndexingProgressPersistSeconds", "EmbeddingBatchSize", "EmbeddingQueueDepth", "EmbeddingSessionsPerDevice", "EmbeddingSessionsMin", "EmbeddingSessionsMax", "EmbeddingScheduler", "EmbeddingSkipMinChunks", "EmbeddingSkipFolders", "VectorIndexDeferMinVectors", "VectorIndexBuildMemoryMb")">
+            <div class="ci-form-grid" style="--ci-min:200px">
+                <NumberField TValue="int" @bind-Value="settings.IndexingParseWorkers" Id="settings-indexing-parse-workers" Error="@ErrorFor("IndexingParseWorkers")"
+                             Label="@L["IndexingParseWorkers"]" Min="0" Max="64" HelperText="@ParseWorkersHint" />
+                <NumberField TValue="int" @bind-Value="settings.IndexingWriteBatchSize" Id="settings-indexing-write-batch" Error="@ErrorFor("IndexingWriteBatchSize")"
+                             Label="@L["IndexingWriteBatchSize"]" Min="0" Max="1000" HelperText="@L["IndexingWriteBatchSizeHint"]" />
+                <NumberField TValue="int" @bind-Value="settings.IndexingProgressPersistSeconds" Id="settings-indexing-progress-seconds" Error="@ErrorFor("IndexingProgressPersistSeconds")"
+                             Label="@L["IndexingProgressPersistSeconds"]" Min="2" Max="300" HelperText="@L["IndexingProgressPersistSecondsHint"]" />
+                <Select TValue="EmbeddingOverlapMode" @bind-Value="settings.EmbeddingOverlap" Label="@L["EmbeddingOverlap"]" HelperText="@L["EmbeddingOverlapHint"]"
+                        Id="settings-embedding-overlap">
+                    <SelectOption Value="EmbeddingOverlapMode.Automatic">@L["EmbeddingOverlapAutomatic"]</SelectOption>
+                    <SelectOption Value="EmbeddingOverlapMode.Overlap">@L["EmbeddingOverlapOverlap"]</SelectOption>
+                    <SelectOption Value="EmbeddingOverlapMode.AfterFiles">@L["EmbeddingOverlapAfterFiles"]</SelectOption>
+                </Select>
+                <NumberField TValue="int" @bind-Value="settings.EmbeddingBatchSize" Id="settings-embedding-batch-size" Error="@ErrorFor("EmbeddingBatchSize")"
+                             Label="@L["EmbeddingBatchSize"]" Min="0" Max="1024" HelperText="@(L["EmbeddingBatchSizeHint"] + " " + L["AutomaticValue", L["AutomaticModelBatch"]])" />
+                <NumberField TValue="int" @bind-Value="settings.EmbeddingQueueDepth" Id="settings-embedding-queue-depth" Error="@ErrorFor("EmbeddingQueueDepth")"
+                             Label="@L["EmbeddingQueueDepth"]" Min="0" Max="64" HelperText="@L["EmbeddingQueueDepthHint"]" />
+                <NumberField TValue="int" @bind-Value="settings.EmbeddingSessionsPerDevice" Id="settings-embedding-sessions" Error="@ErrorFor("EmbeddingSessionsPerDevice")"
+                             Label="@L["EmbeddingSessionsPerDevice"]" Min="0" Max="16" HelperText="@SessionsHint" />
+                <NumberField TValue="int" @bind-Value="settings.EmbeddingSessionsMin" Id="settings-embedding-sessions-min" Error="@ErrorFor("EmbeddingSessionsMin")"
+                             Label="@L["EmbeddingSessionsMin"]" Min="1" Max="16" />
+                <NumberField TValue="int" @bind-Value="settings.EmbeddingSessionsMax" Id="settings-embedding-sessions-max" Error="@ErrorFor("EmbeddingSessionsMax")"
+                             Label="@L["EmbeddingSessionsMax"]" Min="1" Max="16" />
+                <TextField @bind-Value="settings.EmbeddingScheduler" Id="settings-embedding-scheduler" Error="@ErrorFor("EmbeddingScheduler")"
+                           Label="@L["EmbeddingScheduler"]" HelperText="@L["EmbeddingSchedulerHint"]" Mono="true" />
+            </div>
+            @if (settings.EmbeddingSessionsPerDevice > AutomaticSessions)
+            {
+                <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="sessions-memory-warning">
+                    @L["EmbeddingSessionsMemoryWarning", settings.EmbeddingSessionsPerDevice, AutomaticSessions,
+                        (ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AvailableMemoryBytes() / 1024d / 1024 / 1024).ToString("N1", System.Globalization.CultureInfo.CurrentCulture)]
+                </Callout>
+            }
+            <Checkbox Switch="true" @bind-Value="settings.VectorIndexDeferredBuild" Label="@L["VectorIndexDeferredBuild"]" Description="@L["VectorIndexDeferredBuildHint"]"
+                      Id="settings-vector-index-deferred" />
+            <div class="ci-form-grid" style="--ci-min:200px">
+                <NumberField TValue="int" @bind-Value="settings.VectorIndexDeferMinVectors" Id="settings-vector-index-defer-min" Error="@ErrorFor("VectorIndexDeferMinVectors")"
+                             Label="@L["VectorIndexDeferMinVectors"]" Min="0" Max="10000000" />
+                <NumberField TValue="int" @bind-Value="settings.VectorIndexBuildMemoryMb" Id="settings-vector-index-memory" Error="@ErrorFor("VectorIndexBuildMemoryMb")"
+                             Label="@L["VectorIndexBuildMemoryMb"]" Min="64" Max="65536" Suffix="MB" />
+            </div>
+            <Checkbox Switch="true" @bind-Value="settings.EmbeddingSkipTestAndGeneratedFolders" Label="@L["EmbeddingSkipTestAndGeneratedFolders"]"
+                      Id="settings-embedding-skip-tests" data-testid="embedding-skip-tests" />
+            <Callout Tone="Tone.Info" Title="@L["EmbeddingSkipExplanationTitle"]" data-testid="embedding-skip-explanation">
+                <p>@L["EmbeddingSkipExplanation"]</p>
+                <p>@L["EmbeddingSkipTurnOff"]</p>
+            </Callout>
+            @if (settings.EmbeddingSkipTestAndGeneratedFolders)
+            {
+                <div class="ci-form-grid" style="--ci-min:200px">
+                    <NumberField TValue="int" @bind-Value="settings.EmbeddingSkipMinChunks" Id="settings-embedding-skip-min-chunks" Error="@ErrorFor("EmbeddingSkipMinChunks")"
+                                 Label="@L["EmbeddingSkipMinChunks"]" Min="0" Max="100000000" HelperText="@L["EmbeddingSkipMinChunksHint"]" />
+                </div>
+                <TextField Immediate="true" @bind-Value="skipFolders" Id="settings-embedding-skip-folders" Error="@ErrorFor("EmbeddingSkipFolders")"
+                           Label="@L["EmbeddingSkipFolders"]" Lines="4" HelperText="@L["EmbeddingSkipFoldersHint"]" Mono="true" />
+            }
+        </Section>
         <Section Title="@L["FileTypes"]" ErrorCount="@ErrorCountFor("DocumentationExtensions", "CodeExtensions", "GlobalExcludePatterns")">
             <div class="ci-form-grid" style="--ci-min:280px">
                 <TextField Immediate="true" @bind-Value="documentationExtensions" Id="settings-documentation-extensions" Error="@ErrorFor("DocumentationExtensions")" Label="@L["DocumentationExtensions"]" HelperText="@L["ExtensionsListHint"]" Mono="true" />
@@ -112,6 +171,17 @@
     private string codeExtensions = "";
     private string excludePatterns = "";
     private bool saving;
+    private string skipFolders = "";
+
+    private static int AutomaticSessions => ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticSessions(new(null, 1, 16));
+
+    private string SessionsHint => settings is null ? L["EmbeddingSessionsPerDeviceHint"] : L["EmbeddingSessionsPerDeviceHint"] + " " +
+        L["AutomaticValue", ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticSessions(new(null, settings.EmbeddingSessionsMin, settings.EmbeddingSessionsMax))];
+
+    /// <summary>The hint plus what automatic means on this server ("automatic: 8 workers").</summary>
+    private string ParseWorkersHint => L["IndexingParseWorkersHint"] + " " +
+        L["AutomaticValue", Math.Clamp(ContextIndex.Core.Indexing.IndexingCpuBudget.ThreadsFor(settings?.IndexingMaxCpuPercent ?? 50, Environment.ProcessorCount), 1, 8)] +
+        (settings is { IndexingParseWorkers: > 0 } ? "" : " " + L["ParseWorkersPerProjectHint"]);
 
     /// <summary>The hint plus what the share means on this server ("12 of 24 processor threads").</summary>
     private string CpuLimitHint => settings is null ? L["IndexingMaxCpuPercentHint"] :
@@ -134,6 +204,19 @@
         new("DocumentationExtensions", L["DocumentationExtensions"], "settings-documentation-extensions"),
         new("CodeExtensions", L["CodeExtensions"], "settings-code-extensions"),
         new("GlobalExcludePatterns", L["GlobalExcludePatterns"], "settings-global-exclude-patterns"),
+        new("IndexingParseWorkers", L["IndexingParseWorkers"], "settings-indexing-parse-workers"),
+        new("IndexingWriteBatchSize", L["IndexingWriteBatchSize"], "settings-indexing-write-batch"),
+        new("IndexingProgressPersistSeconds", L["IndexingProgressPersistSeconds"], "settings-indexing-progress-seconds"),
+        new("EmbeddingBatchSize", L["EmbeddingBatchSize"], "settings-embedding-batch-size"),
+        new("EmbeddingQueueDepth", L["EmbeddingQueueDepth"], "settings-embedding-queue-depth"),
+        new("EmbeddingSessionsPerDevice", L["EmbeddingSessionsPerDevice"], "settings-embedding-sessions"),
+        new("EmbeddingSessionsMin", L["EmbeddingSessionsMin"], "settings-embedding-sessions-min"),
+        new("EmbeddingSessionsMax", L["EmbeddingSessionsMax"], "settings-embedding-sessions-max"),
+        new("EmbeddingScheduler", L["EmbeddingScheduler"], "settings-embedding-scheduler"),
+        new("EmbeddingSkipMinChunks", L["EmbeddingSkipMinChunks"], "settings-embedding-skip-min-chunks"),
+        new("EmbeddingSkipFolders", L["EmbeddingSkipFolders"], "settings-embedding-skip-folders"),
+        new("VectorIndexDeferMinVectors", L["VectorIndexDeferMinVectors"], "settings-vector-index-defer-min"),
+        new("VectorIndexBuildMemoryMb", L["VectorIndexBuildMemoryMb"], "settings-vector-index-memory"),
         new("GraphDefaultDepth", L["GraphDefaultDepth"], "settings-graph-default-depth"),
         new("GraphMaxDepth", L["GraphMaxDepth"], "settings-graph-max-depth"),
         new("GraphDefaultNodeLimit", L["GraphDefaultNodeLimit"], "settings-graph-default-node-limit"),
@@ -162,6 +245,7 @@
         documentationExtensions = string.Join(", ", value.DocumentationExtensions);
         codeExtensions = string.Join(", ", value.CodeExtensions);
         excludePatterns = string.Join("\n", value.GlobalExcludePatterns);
+        skipFolders = string.Join("\n", value.EmbeddingSkipFolders);
     }
 
     private async Task ResetToDefaultsAsync()
@@ -180,6 +264,7 @@
         value.DocumentationExtensions = Extensions(documentationExtensions);
         value.CodeExtensions = Extensions(codeExtensions);
         value.GlobalExcludePatterns = Ui.SplitLines(excludePatterns);
+        value.EmbeddingSkipFolders = Ui.SplitLines(skipFolders);
         var confirmAuditCleanup = value.AuditRetentionDays > 0 && (storedAuditRetentionDays == 0 || value.AuditRetentionDays < storedAuditRetentionDays);
         if (confirmAuditCleanup && !await Confirm.AskAsync(L["AuditCleanupConfirmTitle"], L["AuditCleanupConfirm", value.AuditRetentionDays], L["AuditCleanupConfirmTitle"], L["Cancel"]))
         {

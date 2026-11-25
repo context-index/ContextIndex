@@ -6113,4 +6113,77 @@
   <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>The license service {0} sent an answer that does not match the request; nothing was changed.</value></data>
   <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>This installation holds no seat that is bound to other hardware; activate a seat instead.</value></data>
   <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>Online activation is not available in this process.</value></data>
+  <data name="PauseRun" xml:space="preserve"><value>Pause</value></data>
+  <data name="ResumeRun" xml:space="preserve"><value>Resume</value></data>
+  <data name="RunStatus_Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="RunPauseRequested" xml:space="preserve"><value>Pause requested: the run writes the work in flight and stops. Resume continues where it stopped.</value></data>
+  <data name="RunNotPausable" xml:space="preserve"><value>The run is not running or queued.</value></data>
+  <data name="RunNotPaused" xml:space="preserve"><value>The run is not paused.</value></data>
+  <data name="RunResumed" xml:space="preserve"><value>The run continues where it stopped.</value></data>
+  <data name="Phase_building-vector-index" xml:space="preserve"><value>Building vector index</value></data>
+  <data name="Phase_pausing" xml:space="preserve"><value>Pausing</value></data>
+  <data name="OverallProgress" xml:space="preserve"><value>Whole run</value></data>
+  <data name="TimeLeft" xml:space="preserve"><value>about {0} left</value></data>
+  <data name="StageRate" xml:space="preserve"><value>{0}/s</value></data>
+  <data name="QueuedItems" xml:space="preserve"><value>{0} queued</value></data>
+  <data name="ParseWorkerLabel" xml:space="preserve"><value>Worker {0}</value></data>
+  <data name="EmbeddingSessionLabel" xml:space="preserve"><value>{0} · session {1}</value></data>
+  <data name="Stage_scan" xml:space="preserve"><value>Scanning</value></data>
+  <data name="Stage_parse" xml:space="preserve"><value>Reading and parsing</value></data>
+  <data name="Stage_write" xml:space="preserve"><value>Writing documents</value></data>
+  <data name="Stage_corpus" xml:space="preserve"><value>Code analysis</value></data>
+  <data name="Stage_link" xml:space="preserve"><value>Linking (graph)</value></data>
+  <data name="Stage_embed" xml:space="preserve"><value>Embedding</value></data>
+  <data name="Stage_vector-index" xml:space="preserve"><value>Vector index</value></data>
+  <data name="StageState_pending" xml:space="preserve"><value>not started</value></data>
+  <data name="StageState_running" xml:space="preserve"><value>running</value></data>
+  <data name="StageState_waiting" xml:space="preserve"><value>waiting for work</value></data>
+  <data name="StageState_done" xml:space="preserve"><value>done</value></data>
+  <data name="StageState_skipped" xml:space="preserve"><value>skipped</value></data>
+  <data name="StageState_failed" xml:space="preserve"><value>failed</value></data>
+  <data name="IndexingPerformance" xml:space="preserve"><value>Indexing performance</value></data>
+  <data name="IndexingPerformanceHint" xml:space="preserve"><value>How a run uses the machine: files are parsed in parallel and stored in order by one writer per project database, embedding runs alongside the other stages. 0 means automatic everywhere; the CPU limit above always applies.</value></data>
+  <data name="IndexingParseWorkers" xml:space="preserve"><value>Parse workers</value></data>
+  <data name="IndexingParseWorkersHint" xml:space="preserve"><value>Files read, analyzed and chunked at the same time (0 = automatic). The result is identical to a sequential run.</value></data>
+  <data name="AutomaticValue" xml:space="preserve"><value>Automatic here: {0}.</value></data>
+  <data name="IndexingWriteBatchSize" xml:space="preserve"><value>Documents per write transaction</value></data>
+  <data name="IndexingWriteBatchSizeHint" xml:space="preserve"><value>0 = automatic (64). Search always sees whole documents.</value></data>
+  <data name="IndexingProgressPersistSeconds" xml:space="preserve"><value>Save progress every (seconds)</value></data>
+  <data name="IndexingProgressPersistSecondsHint" xml:space="preserve"><value>A running run writes its counters this often, so pages, the API and the CLI show them after a restart too.</value></data>
+  <data name="EmbeddingOverlap" xml:space="preserve"><value>When embedding starts</value></data>
+  <data name="EmbeddingOverlapHint" xml:space="preserve"><value>Embedding only needs stored chunks, so it always runs alongside code analysis and linking. Automatic also overlaps the file stage when the model runs on a GPU or a server; on the CPU the files come first, so keyword search is ready early.</value></data>
+  <data name="EmbeddingOverlapAutomatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="EmbeddingOverlapOverlap" xml:space="preserve"><value>As soon as chunks are stored</value></data>
+  <data name="EmbeddingOverlapAfterFiles" xml:space="preserve"><value>After the file stage</value></data>
+  <data name="EmbeddingBatchSize" xml:space="preserve"><value>Texts per embedding batch</value></data>
+  <data name="EmbeddingBatchSizeHint" xml:space="preserve"><value>0 = the model's preferred size. Batches are sorted by text length.</value></data>
+  <data name="EmbeddingQueueDepth" xml:space="preserve"><value>Batches prepared ahead</value></data>
+  <data name="EmbeddingQueueDepthHint" xml:space="preserve"><value>0 = automatic (4). The model never waits for the database.</value></data>
+  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Model sessions per device</value></data>
+  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Batches computed at the same time on one device (0 = automatic by free memory, between the minimum and maximum). Each session costs memory.</value></data>
+  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Minimum sessions</value></data>
+  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Maximum sessions</value></data>
+  <data name="EmbeddingScheduler" xml:space="preserve"><value>Embedding scheduler</value></data>
+  <data name="EmbeddingSchedulerHint" xml:space="preserve"><value>core.default distributes batches over the sessions. A licensed indexing-engine plugin (several GPUs) brings its own; without it the built-in one is used.</value></data>
+  <data name="VectorIndexDeferredBuild" xml:space="preserve"><value>Build the PostgreSQL vector index after the bulk load</value></data>
+  <data name="VectorIndexDeferredBuildHint" xml:space="preserve"><value>A large first load builds the approximate (HNSW) index once at the end, which is much faster. Until it exists, semantic search is exact: correct, only slower on large projects; the run shows "Building vector index". Later vectors update the index.</value></data>
+  <data name="VectorIndexDeferMinVectors" xml:space="preserve"><value>Defer from (new vectors)</value></data>
+  <data name="VectorIndexBuildMemoryMb" xml:space="preserve"><value>Memory for the index build</value></data>
+  <data name="EmbeddingSkipTestAndGeneratedFolders" xml:space="preserve"><value>Huge projects: no vectors for test and generated folders (off by default)</value></data>
+  <data name="EmbeddingSkipExplanationTitle" xml:space="preserve"><value>Nothing is deleted</value></data>
+  <data name="EmbeddingSkipExplanation" xml:space="preserve"><value>When this is on, files in the listed folders of projects above the size threshold stay fully indexed: they are keyword-searchable, in the knowledge graph, in impact analysis and readable through MCP. Only their semantic vectors are skipped, so semantic search does not find them; hybrid search still finds them by keywords. It speeds up the first index of huge repositories (dotnet/runtime: about half of the texts are tests).</value></data>
+  <data name="EmbeddingSkipTurnOff" xml:space="preserve"><value>To turn it back on for semantic search, switch it off and save: the next indexing run (scheduled, or "Index now") embeds the skipped texts; nothing has to be re-read or re-analyzed.</value></data>
+  <data name="EmbeddingSkipMinChunks" xml:space="preserve"><value>Only projects with at least (chunks)</value></data>
+  <data name="EmbeddingSkipMinChunksHint" xml:space="preserve"><value>Smaller projects are always embedded completely.</value></data>
+  <data name="EmbeddingSkipFolders" xml:space="preserve"><value>Folder names without vectors</value></data>
+  <data name="EmbeddingSkipFoldersHint" xml:space="preserve"><value>One folder name per line, at any depth, exact (case-sensitive).</value></data>
+  <data name="Svc_SettingsEmbeddingSessionsOrder" xml:space="preserve"><value>The minimum number of model sessions must not exceed the maximum.</value></data>
+  <data name="Svc_SettingsEmbeddingSchedulerInvalid" xml:space="preserve"><value>The embedding scheduler id is invalid: use core.default or the id of a plugin scheduler (lower-case letters and digits separated by '.', '-' or '/').</value></data>
+  <data name="Svc_SettingsEmbeddingSkipFolderInvalid" xml:space="preserve"><value>'{0}' is not a valid folder name (a single name without slashes or wildcards).</value></data>
+  <data name="ProjectIndexingPerformance" xml:space="preserve"><value>Indexing performance (this project)</value></data>
+  <data name="ProjectIndexingPerformanceHint" xml:space="preserve"><value>Overrides of the global settings for this project, for example more workers for a huge repository or fewer for a small one. The CPU limit for indexing always applies.</value></data>
+  <data name="ProjectOverrideHint" xml:space="preserve"><value>Empty: the global setting. 0: automatic (here: {0}).</value></data>
+  <data name="AutomaticModelBatch" xml:space="preserve"><value>the model's preferred size</value></data>
+  <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>Projects can override it on their page.</value></data>
+  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} sessions is more than automatic picks on this machine now ({1}); free memory: {2} GB. Each session needs memory for its batches (and, on a GPU, its own copy of the model). If it does not fit, the run slows down or the model falls back to fewer sessions; nothing is lost. Choose 0 (automatic) if unsure.</value></data>
 </root>

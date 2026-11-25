@@ -122,6 +122,9 @@ public static class ServiceMessages
     public const string SettingsAuditCleanupConfirmation = "Deleting audit entries automatically needs a second confirmation: entries older than the retention are deleted permanently every day.";
     public const string SettingsExtensionInvalid = "'{0}' is not a valid extension.";
     public const string SettingsTooManyExcludes = "Too many exclusion patterns.";
+    public const string SettingsEmbeddingSessionsOrder = "The minimum number of model sessions must not exceed the maximum.";
+    public const string SettingsEmbeddingSchedulerInvalid = "The embedding scheduler id is invalid: use core.default or the id of a plugin scheduler (lower-case letters and digits separated by '.', '-' or '/').";
+    public const string SettingsEmbeddingSkipFolderInvalid = "'{0}' is not a valid folder name (a single name without slashes or wildcards).";
     public const string ProfileIdRequired = "A profile id of 1-64 characters is required.";
     public const string ProfilePrefixTooLong = "The query and passage prefixes are limited to 256 characters each.";
     public const string ProfileProviderModelRequired = "Provider and model are required.";
