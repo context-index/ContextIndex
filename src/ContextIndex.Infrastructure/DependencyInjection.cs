@@ -37,6 +37,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using ContextIndex.Infrastructure.Extensions;
 
 namespace ContextIndex.Infrastructure;
 
@@ -101,6 +102,8 @@ public static class DependencyInjection
         if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<PluginLicenseMonitor>());
         services.AddScoped<PluginPackageInstaller>();
         services.AddScoped<PluginAdministrationService>();
+        // Generic extension points of plugin API 1.3: selections, licence gate and the core defaults.
+        services.AddContextIndexExtensionPoints(host);
         if (host == ContextIndexHostKind.Web) services.AddHostedService<PluginAuditFlushService>();
         services.AddSingleton(providers);
 

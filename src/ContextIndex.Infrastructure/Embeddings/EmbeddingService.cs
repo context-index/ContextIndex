@@ -110,7 +110,7 @@ public sealed class EmbeddingService(IServiceScopeFactory scopeFactory, IEnumera
         try
         {
             provider = new MeteredEmbeddingProvider(factory.Create(profile, new EmbeddingProviderContext { ModelsDirectory = paths.ModelsDirectory, Services = scope.ServiceProvider }),
-                profile.Id, activity);
+                profile.Id, activity, scope.ServiceProvider.GetService<Extensions.EmbeddingCacheGate>());
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or UriFormatException)
         {

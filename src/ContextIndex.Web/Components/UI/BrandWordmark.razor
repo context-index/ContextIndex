@@ -1,7 +1,16 @@
 @* The ContextIndex wordmark (docs/brand): "Context" + "Index", Index in the accent colour, Space Grotesk SemiBold, letter spacing
    -0.035em. Always Latin and left-to-right, also on Arabic pages (css/rtl.css keeps its letter spacing); never translated. *@
+@inject ContextIndex.Infrastructure.Extensions.BrandingService Branding
+@if (Branding.Current.ProductName is { } productName)
+{
+    @* The product name of the branding plugin (extension point branding) instead of the ContextIndex wordmark. *@
+    <span class="ci-wordmark ci-wordmark-custom @Class" style="@(Size is { } customSize ? $"font-size: {customSize}px" : null)" data-testid="brand-custom-name">@productName</span>
+}
+else
+{
 <span class="ci-wordmark @Class" data-brand-theme="@Theme.ToString().ToLowerInvariant()" dir="ltr" lang="en" translate="no"
       style="@(Size is { } size ? $"font-size: {size}px" : null)">@(BrandName[..AccentStart])<span class="ci-wordmark-accent">@(BrandName[AccentStart..])</span></span>
+}
 
 @code {
     /// <summary>The brand name: a proper name, never localized; "Index" is set in the accent colour.</summary>

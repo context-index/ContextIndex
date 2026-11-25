@@ -1,0 +1,219 @@
+using System.Collections.Concurrent;
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Extensions;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Usage;
+using ContextIndex.Infrastructure.Plugins;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace ContextIndex.Infrastructure.Extensions;
+
+/// <summary>The administrators' selections of the extension points (document <c>extension-points.selections</c>).</summary>
+public sealed class ExtensionSelections
+{
+    /// <summary>Point → selected contribution keys (global).</summary>
+    public Dictionary<string, List<string>> Global { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>Point → project id → selected contribution keys (project-scoped points only; overrides the global selection).</summary>
+    public Dictionary<string, Dictionary<string, List<string>>> Projects { get; set; } = new(StringComparer.Ordinal);
+}
+
+/// <summary>A contribution as the administration page and the API show it.</summary>
+/// <param name="LicenseState">The plugin's reported licence state (<see cref="PluginLicenseStates"/>), "unlicensed-plugin" when the plugin has no licence check.</param>
+/// <param name="Usable">The licence allows the contribution for this extension point.</param>
+public sealed record ExtensionContributionInfo(string Key, string ExtensionId, string DisplayName, string PluginId, string PluginName, string Version,
+    int ContractVersion, string LicenseState, bool Usable, string? LicenseProblem);
+
+/// <summary>An extension point with its contributions and the selection.</summary>
+/// <param name="Effective">The contributions in use now (empty: the built-in behaviour).</param>
+public sealed record ExtensionPointInfo(string Name, int ContractVersion, string Cardinality, bool ProjectScoped, string LicenseFeature, string Default,
+    IReadOnlyList<ExtensionContributionInfo> Contributions, IReadOnlyList<string> Selected, IReadOnlyDictionary<string, IReadOnlyList<string>> ProjectSelections,
+    IReadOnlyList<string> Effective);
+
+/// <summary>A selection change (API, UI, CLI).</summary>
+/// <param name="Keys">The contribution keys (empty: the built-in behaviour). Single points take at most one.</param>
+/// <param name="ProjectId">For project-scoped points: the project whose selection changes (null: the global one).</param>
+public sealed record ExtensionSelectionRequest(IReadOnlyList<string>? Keys, string? ProjectId);
+
+/// <summary>
+/// The extension points of plugin API 1.3 on the host side: the contributions of the active plugins, the administrators' selections and the
+/// licence gate (<see cref="IExtensionPointResolver"/>). A contribution is used only while its plugin is active, it is selected and its licence
+/// allows it: a plugin that reports a licence status must report a usable one, and a licence that lists features must list the point's
+/// <see cref="PluginExtensionPoint.LicenseFeature"/>. Plugins without a licence check (third-party plugins an administrator approved) are
+/// usable. Otherwise the modules get null and keep their built-in behaviour, silently.
+/// </summary>
+public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStore state, IServiceScopeFactory scopes, ILogger<ExtensionPointHost> logger,
+    FeatureUsageCounters? usage = null, TimeProvider? time = null) : IExtensionPointResolver
+{
+    public const string SelectionsDocument = "selections";
+    public const string UnlicensedPlugin = "unlicensed-plugin";
+
+    private readonly TimeProvider clock = time ?? TimeProvider.System;
+    private readonly ConcurrentDictionary<string, DateTimeOffset> fallbacks = new(StringComparer.Ordinal);
+
+    public ActiveExtension<T>? Resolve<T>(string point, string? projectId = null) where T : class, IPluginExtension
+    {
+        var selections = state.GetCached<ExtensionSelections>(SelectionsDocument);
+        var keys = Selected(selections, point, projectId);
+        foreach (var key in keys)
+            if (Active<T>(point, key) is { } active) return active;
+        return null;
+    }
+
+    public IReadOnlyList<ActiveExtension<T>> ResolveAll<T>(string point) where T : class, IPluginExtension
+    {
+        var selections = state.GetCached<ExtensionSelections>(SelectionsDocument);
+        return Selected(selections, point, null).Select(k => Active<T>(point, k)).Where(a => a is not null).Select(a => a!).ToList();
+    }
+
+    public void ReportFallback(string point, string key, string reason)
+    {
+        var bucket = point + "|" + key + "|" + reason;
+        var now = clock.GetUtcNow();
+        usage?.Count(FeatureUsageKeys.Feature, "extension-point.fallback." + point);
+        logger.LogWarning("Extension point {Point}: {Key} was not used ({Reason}); the built-in behaviour ran", point, key, reason);
+        if (fallbacks.TryGetValue(bucket, out var last) && now - last < TimeSpan.FromHours(1)) return;
+        fallbacks[bucket] = now;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var scope = scopes.CreateScope();
+                if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
+                    await audit.WriteAsync(new AuditEvent
+                    {
+                        Actor = "system", Action = "extension-point.fell-back", Target = Clip(point + ":" + key, 512), Success = false, Details = Clip(reason, 1000),
+                        Channel = AuditChannels.System,
+                    });
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogDebug(ex, "Auditing an extension-point fallback failed");
+            }
+        });
+    }
+
+    /// <summary>Every extension point with its contributions, licences and selections (administration page, API, CLI).</summary>
+    public async Task<IReadOnlyList<ExtensionPointInfo>> DescribeAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        var selections = await state.GetAsync<ExtensionSelections>(SelectionsDocument, cancellationToken);
+        return PluginExtensionPoints.All.Select(point =>
+        {
+            var contributions = plugins.ExtensionContributions.Where(c => c.Point == point.Name).Select(c => Describe(point, c)).ToList();
+            var selected = selections.Global.GetValueOrDefault(point.Name) ?? [];
+            var perProject = selections.Projects.GetValueOrDefault(point.Name)?.ToDictionary(p => p.Key, p => (IReadOnlyList<string>)p.Value, StringComparer.Ordinal)
+                             ?? new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+            var effective = selected.Where(k => contributions.Any(c => c.Key == k && c.Usable)).Take(point.Cardinality == ExtensionCardinality.Single ? 1 : int.MaxValue).ToList();
+            return new ExtensionPointInfo(point.Name, point.ContractVersion, point.Cardinality == ExtensionCardinality.Single ? "single" : "multiple", point.ProjectScoped,
+                point.LicenseFeature, point.Default, contributions, selected, perProject, effective);
+        }).ToList();
+    }
+
+    /// <summary>Changes the selection of an extension point (administrators only; audited; empty keys: the built-in behaviour).</summary>
+    public async Task<ExtensionPointInfo> SelectAsync(AccessScope scope, string point, ExtensionSelectionRequest request, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        var descriptor = PluginExtensionPoints.Find(point) ?? throw new NotFoundException($"Unknown extension point '{Clip(point, 80)}'.");
+        var keys = (request.Keys ?? []).Select(k => k.Trim()).Where(k => k.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        if (descriptor.Cardinality == ExtensionCardinality.Single && keys.Count > 1) errors["keys"] = [$"'{point}' takes one contribution at most."];
+        if (keys.Count > 20) errors["keys"] = ["At most 20 contributions can be selected."];
+        if (keys.Any(k => k.Length > 200 || !k.Contains('/', StringComparison.Ordinal))) errors["keys"] = ["A contribution key is '<plugin id>/<extension id>'."];
+        var projectId = string.IsNullOrWhiteSpace(request.ProjectId) ? null : request.ProjectId.Trim().ToLowerInvariant();
+        if (projectId is not null && !descriptor.ProjectScoped) errors["projectId"] = [$"'{point}' has one selection for all projects."];
+        if (errors.Count > 0) throw new ContextIndex.Modules.Projects.ValidationException(errors);
+        // A key of a plugin that is not active is allowed (the plugin may be installed later or activated after a restart); it is reported.
+        var (before, after) = await state.UpdateAsync<ExtensionSelections>(SelectionsDocument, scope.DisplayName, selections =>
+        {
+            if (projectId is null)
+            {
+                if (keys.Count == 0) selections.Global.Remove(point);
+                else selections.Global[point] = keys;
+            }
+            else
+            {
+                if (!selections.Projects.TryGetValue(point, out var projects)) selections.Projects[point] = projects = new(StringComparer.Ordinal);
+                if (keys.Count == 0) projects.Remove(projectId);
+                else projects[projectId] = keys;
+                if (projects.Count == 0) selections.Projects.Remove(point);
+            }
+            return selections;
+        }, cancellationToken);
+        var old = Selected(Deserialize(before), point, projectId, inherit: false);
+        if (!old.SequenceEqual(keys, StringComparer.Ordinal))
+        {
+            using var audit = scopes.CreateScope();
+            await PluginAccess.AuditAsync(audit.ServiceProvider.GetRequiredService<IAuditLog>(), scope, "extension-point.selection-changed",
+                projectId is null ? point : point + " (project " + projectId + ")", true,
+                AuditChanges.Change("selection", old.Count == 0 ? "built-in" : string.Join(", ", old), keys.Count == 0 ? "built-in" : string.Join(", ", keys)) ?? "",
+                cancellationToken);
+            usage?.Count(FeatureUsageKeys.Feature, keys.Count == 0 ? "extension-point.built-in." + point : "extension-point.selected." + point);
+            SelectionChanged?.Invoke(point, projectId);
+        }
+        return (await DescribeAsync(scope, cancellationToken)).First(p => p.Name == point);
+    }
+
+    /// <summary>Raised after a selection changed in this process (point, project or null).</summary>
+    public event Action<string, string?>? SelectionChanged;
+
+    /// <summary>The licence verdict of a contribution for its extension point (null: usable).</summary>
+    public string? LicenseProblem(PluginExtensionContribution contribution)
+    {
+        if (!plugins.HasLicenseCheck(contribution.PluginId)) return null;
+        var status = plugins.LicenseStatus(contribution.PluginId);
+        if (status is null) return "The plugin has not reported its licence yet.";
+        if (!status.IsUsable) return $"The plugin's licence is {status.State}.";
+        var feature = PluginExtensionPoints.Find(contribution.Point)?.LicenseFeature;
+        if (status.Features is { Count: > 0 } features && feature is not null && !features.Contains(feature, StringComparer.Ordinal))
+            return $"The plugin's licence does not include '{feature}'.";
+        return null;
+    }
+
+    private ActiveExtension<T>? Active<T>(string point, string key) where T : class, IPluginExtension
+    {
+        var contribution = plugins.ExtensionContributions.FirstOrDefault(c => c.Point == point && c.Key == key);
+        if (contribution?.Extension is not T extension) return null;
+        if (LicenseProblem(contribution) is { } problem)
+        {
+            ReportFallback(point, key, problem);
+            return null;
+        }
+        return new ActiveExtension<T>(key, contribution.PluginId, contribution.PluginName, contribution.Version, extension);
+    }
+
+    private ExtensionContributionInfo Describe(PluginExtensionPoint point, PluginExtensionContribution c)
+    {
+        var problem = LicenseProblem(c);
+        var licence = plugins.HasLicenseCheck(c.PluginId) ? plugins.LicenseStatus(c.PluginId)?.State ?? PluginLicenseStates.Missing : UnlicensedPlugin;
+        int version;
+        try { version = c.Extension.ContractVersion; }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { version = 0; }
+        return new ExtensionContributionInfo(c.Key, c.Key[(c.Key.LastIndexOf('/') + 1)..], SafeName(c), c.PluginId, c.PluginName, c.Version, version, licence,
+            problem is null, problem);
+    }
+
+    private static string SafeName(PluginExtensionContribution c)
+    {
+        try { return Clip(c.Extension.DisplayName ?? c.Key, 200); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return c.Key; }
+    }
+
+    private static IReadOnlyList<string> Selected(ExtensionSelections selections, string point, string? projectId, bool inherit = true)
+    {
+        if (projectId is not null && selections.Projects.TryGetValue(point, out var projects) && projects.TryGetValue(projectId, out var own)) return own;
+        if (projectId is not null && !inherit) return [];
+        return selections.Global.GetValueOrDefault(point) ?? (IReadOnlyList<string>)[];
+    }
+
+    private static ExtensionSelections Deserialize(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return new ExtensionSelections();
+        try { return System.Text.Json.JsonSerializer.Deserialize<ExtensionSelections>(json, ExtensionStateStore.Json) ?? new ExtensionSelections(); }
+        catch (System.Text.Json.JsonException) { return new ExtensionSelections(); }
+    }
+
+    internal static string Clip(string value, int max) => value.Length > max ? value[..max] : value;
+}

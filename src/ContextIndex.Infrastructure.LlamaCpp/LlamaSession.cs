@@ -91,7 +91,10 @@ internal sealed class LlamaSession : ILlamaModel
                 // An operator's own GGML_VK_VISIBLE_DEVICES wins.
                 if (preferVulkan && visibleVulkanDevices.Count > 0 && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GGML_VK_VISIBLE_DEVICES")))
                     NativeEnvironment.Set("GGML_VK_VISIBLE_DEVICES", string.Join(',', visibleVulkanDevices));
-                NativeLibraryConfig.All.WithCuda(false).WithVulkan(preferVulkan).WithAutoFallback(true);
+                // An execution provider pack may choose another llama.cpp build (execution-providers extension point, e.g. CUDA).
+                var pack = ChatNativeBackendHook.Select();
+                if (pack?.LlamaLibraryPath is { } packLibrary) NativeLibraryConfig.LLama.WithLibrary(packLibrary);
+                NativeLibraryConfig.All.WithCuda(pack?.UseCuda == true).WithVulkan(preferVulkan && pack?.UseCuda != true).WithAutoFallback(true);
                 if (NativeLibraryConfig.LLama.DryRun(out var library) && library?.Metadata is { } metadata)
                 {
                     vulkan = metadata.UseVulkan;

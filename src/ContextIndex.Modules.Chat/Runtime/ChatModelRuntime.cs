@@ -304,6 +304,8 @@ public sealed partial class ChatModelRuntime
                 {
                     state.LastTokensPerSecond = speed;
                     if (instance is not null) instance.LastTokensPerSecond = speed;
+                    if (instance is not null && state.Placement?.Observer is not null)
+                        Observe(state.Placement, state, instance.Id, InstanceLifecycleKinds.Answered, null, null, speed);
                 }
             }
             state.Admitted--;
@@ -641,6 +643,7 @@ public sealed partial class ChatModelRuntime
                     var id = placement.InstanceId;
                     var device = DeviceOf(placement);
                     Publish(state, n => n.InstanceLoadedAsync(state.Model.Name, id, device));
+                    Observe(resolved, state, id, InstanceLifecycleKinds.Loaded, device, null, null);
                 }
                 await ReportBackendNoticesAsync(state, loadedPlacements, actor, actorId);
                 await AuditAsync(actor, actorId, kind switch
@@ -677,6 +680,7 @@ public sealed partial class ChatModelRuntime
                 }
                 logger.LogError(ex, "Loading the chat model {Model} failed ({Reason})", state.Key, reason);
                 Publish(state, n => n.InstanceLoadFailedAsync(state.Model.Name, ModelInstances.Default, UserSafe(text)));
+                Observe(state.PendingPlacement ?? state.Placement, state, ModelInstances.Default, InstanceLifecycleKinds.LoadFailed, null, UserSafe(text), null);
                 await AuditAsync(actor, actorId, "chat.model-load-failed", state.Key, text);
                 Notify();
                 throw new ChatModelLoadFailedException(ex is ChatModelUnavailableException ? ex.Message : ServiceMessages.Format(ServiceMessages.ChatModelLoadFailed, state.Key, text), ex);
@@ -1370,6 +1374,7 @@ public sealed partial class ChatModelRuntime
                     _ => null,
                 };
                 Publish(state, n => n.InstanceUnloadedAsync(name, id, text));
+                Observe(state.Placement, state, id, InstanceLifecycleKinds.Unloaded, null, text, null);
             }
         }
         await AuditAsync(reason.Actor, actorId, "chat.model-unloaded", state.Key, reason.Reason + (ids.Count > 1 ? $" ({ids.Count} instances)" : ""));
@@ -1681,6 +1686,24 @@ public sealed partial class ChatModelRuntime
     /// Hands an AI model notification to <see cref="IAiModelNotifications"/> in the background: a slow or failing notification never delays
     /// or fails a load, an unload or an answer (failures are logged). Only resident models (memory of this server) notify.
     /// </summary>
+    /// <summary>
+    /// Reports an instance event to the placement strategy's <see cref="IInstanceLifecycleObserver"/> (plugin API 1.3) in the background, under
+    /// the plugin call time limit; failures are logged and ignored.
+    /// </summary>
+    private void Observe(ResolvedPlacement? placement, ModelState state, string instanceId, string kind, string? device, string? detail, double? tokensPerSecond)
+    {
+        if (placement?.Observer is not { } observer) return;
+        var lifecycleEvent = new InstanceLifecycleEvent(state.Key, instanceId, kind, device, detail, tokensPerSecond, time.GetUtcNow());
+        _ = Task.Run(async () =>
+        {
+            try { await PlacementPluginCall<bool>.TryRunAsync(() => { observer.OnInstanceEvent(lifecycleEvent); return true; }); }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogWarning(ex, "The placement plugin's instance observer failed for {Model}", state.Key);
+            }
+        });
+    }
+
     private void Publish(ModelState state, Func<IAiModelNotifications, Task> send)
     {
         if (notifications is null || state.Resident is null) return;

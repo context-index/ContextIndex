@@ -2849,6 +2849,47 @@
   <data name="PluginUninstallConfirm" xml:space="preserve"><value>Rimuovere il plugin {0}? La sua approvazione viene revocata, viene disattivato senza riavvio e i suoi file vengono eliminati. La licenza e i dati vengono mantenuti.</value></data>
   <data name="PluginUninstalled" xml:space="preserve"><value>{0} è stato rimosso senza riavvio.</value></data>
   <data name="PluginUninstalledRestart" xml:space="preserve"><value>{0} è stato rimosso; fornisce servizi e resta attivo fino al riavvio di ContextIndex.</value></data>
+  <data name="ExtensionPointsTitle" xml:space="preserve"><value>Punti di estensione</value></data>
+  <data name="ExtensionPointsHint" xml:space="preserve"><value>I plugin possono sostituire o estendere queste parti di ContextIndex. Nulla cambia finché non selezioni un contributo; senza una licenza valida resta il comportamento integrato.</value></data>
+  <data name="ExtensionPointsMcpWarning" xml:space="preserve"><value>Gli strumenti MCP dei plugin sono attivi. Gli strumenti che modificano i dati sono disponibili solo a chiavi API e token con l'ambito mcp:write; ogni chiamata viene registrata.</value></data>
+  <data name="ExtensionPointsMcpConfirm" xml:space="preserve"><value>Attivare gli strumenti MCP di questo plugin? Gli agenti di programmazione con una chiave o un token con l'ambito mcp:write potranno modificare i dati.</value></data>
+  <data name="ExtensionPointColumn" xml:space="preserve"><value>Punto di estensione</value></data>
+  <data name="ExtensionPointInUse" xml:space="preserve"><value>In uso</value></data>
+  <data name="ExtensionPointSelection" xml:space="preserve"><value>Selezione</value></data>
+  <data name="ExtensionPointBuiltIn" xml:space="preserve"><value>Integrato</value></data>
+  <data name="ExtensionPointNoContributions" xml:space="preserve"><value>Nessun plugin attivo vi contribuisce.</value></data>
+  <data name="ExtensionPointLicenceProblem" xml:space="preserve"><value>{0} non viene usato: {1}</value></data>
+  <data name="ExtensionPointEnable" xml:space="preserve"><value>Attiva</value></data>
+  <data name="ExtensionPointSaved" xml:space="preserve"><value>Selezione salvata.</value></data>
+  <data name="ExtensionPoint_mcp-tools" xml:space="preserve"><value>Strumenti MCP (anche di scrittura)</value></data>
+  <data name="ExtensionPoint_vector-space-builder" xml:space="preserve"><value>Cambio del modello di embedding senza interruzioni</value></data>
+  <data name="ExtensionPoint_embedding-cache" xml:space="preserve"><value>Cache di embedding condivisa</value></data>
+  <data name="ExtensionPoint_vector-search" xml:space="preserve"><value>Motore di ricerca vettoriale</value></data>
+  <data name="ExtensionPoint_execution-providers" xml:space="preserve"><value>Accelerazione hardware (provider di esecuzione)</value></data>
+  <data name="ExtensionPoint_branding" xml:space="preserve"><value>Marchio e tema</value></data>
+  <data name="ExtensionPoint_indexing-schedule" xml:space="preserve"><value>Pianificazione dell'indicizzazione e budget di risorse</value></data>
+  <data name="ExtensionPoint_indexing-analytics" xml:space="preserve"><value>Analisi delle prestazioni dell'indicizzazione</value></data>
+  <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>Partizionamento di monorepo</value></data>
+  <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Mappa delle funzionalità del progetto</value></data>
+  <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Report dei risparmi</value></data>
+  <data name="PluginCatalogTitle" xml:space="preserve"><value>Catalogo dei plugin</value></data>
+  <data name="PluginCatalogRefresh" xml:space="preserve"><value>Consulta il catalogo</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>Disattivato per impostazione predefinita. Se attivo, ContextIndex scarica il catalogo dall'indirizzo sotto e lo mostra solo se firmato da un editore attendibile. Da qui non si installa nulla.</value></data>
+  <data name="PluginCatalogEnable" xml:space="preserve"><value>Usa il catalogo dei plugin</value></data>
+  <data name="PluginCatalogUrl" xml:space="preserve"><value>Indirizzo del catalogo (https)</value></data>
+  <data name="PluginCatalogVerified" xml:space="preserve"><value>Firmato da {0}; verificato il {1}.</value></data>
+  <data name="PluginCatalogCapabilities" xml:space="preserve"><value>Funzionalità</value></data>
+  <data name="PluginCatalogPremium" xml:space="preserve"><value>Premium</value></data>
+  <data name="PluginCatalogIncompatible" xml:space="preserve"><value>Richiede un ContextIndex più recente</value></data>
+  <data name="PluginCatalogDetails" xml:space="preserve"><value>Dettagli</value></data>
+  <data name="PluginCatalogSaved" xml:space="preserve"><value>Impostazioni del catalogo salvate.</value></data>
+  <data name="FeatureMapTitle" xml:space="preserve"><value>Mappa delle funzionalità</value></data>
+  <data name="FeatureMapUnavailable" xml:space="preserve"><value>Nessuna mappa delle funzionalità disponibile: serve un plugin feature-map selezionato in Amministrazione → Plugin.</value></data>
+  <data name="FeatureMapSearch" xml:space="preserve"><value>Cerca funzionalità</value></data>
+  <data name="FeatureMapKind_feature" xml:space="preserve"><value>Funzionalità</value></data>
+  <data name="FeatureMapKind_structure" xml:space="preserve"><value>Struttura</value></data>
+  <data name="FeatureMapKind_infrastructure" xml:space="preserve"><value>Infrastruttura</value></data>
+  <data name="FeatureMapProvidedBy" xml:space="preserve"><value>Fornito da {0}.</value></data>
   <data name="PluginPublishersTitle" xml:space="preserve"><value>Editori attendibili</value></data>
   <data name="PluginPublishersEmpty" xml:space="preserve"><value>Nessuna chiave di editore è ancora considerata attendibile.</value></data>
   <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>Questa versione non include alcuna chiave ufficiale di editore (vedere docs/PLUGINS.md).</value></data>

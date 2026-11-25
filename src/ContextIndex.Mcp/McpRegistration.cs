@@ -25,7 +25,9 @@ public static class McpRegistration
             })
             .WithStdioServerTransport()
             .WithTools<KnowledgeTools>(KnowledgeTools.Json)
-            .WithContextIndexToolCalls("stdio");
+            .WithContextIndexToolCalls("stdio")
+            // Tools of mcp-tools plugins (plugin API 1.3): none unless an administrator enabled a licensed provider.
+            .WithPluginTools("stdio");
         return services;
     }
 }
