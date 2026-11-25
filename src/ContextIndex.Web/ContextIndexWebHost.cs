@@ -184,12 +184,18 @@ public static class ContextIndexWebHost
         }
         builder.Services.AddAuthorizationBuilder()
             .AddPolicy(Policies.KnowledgeRead, p => p.RequireAuthenticatedUser())
-            // Interactive policies allow-list browser sessions; API keys and any other bearer principals never pass them.
+            // Interactive allow-lists browser sessions; API keys and any other bearer principals never pass it. Write, Manage and
+            // Administrator also accept API keys with the write or admin scope on the HTTP API (the resolved AccessScope caps them at the
+            // owner's current rights; AdministratorScopeFilter re-checks administrators against the database).
             .AddPolicy(Policies.Interactive, p => p.RequireAuthenticatedUser().RequireAssertion(c => SessionSecurity.IsCookieSession(c.User)))
-            .AddPolicy(Policies.Manage, p => p.RequireAuthenticatedUser().RequireAssertion(c => SessionSecurity.IsCookieSession(c.User))
-                .RequireRole(Roles.Administrator, Roles.Maintainer))
-            .AddPolicy(Policies.Administrator, p => p.RequireAuthenticatedUser().RequireAssertion(c => SessionSecurity.IsCookieSession(c.User))
-                .RequireRole(Roles.Administrator));
+            .AddPolicy(Policies.Write, p => p.RequireAuthenticatedUser().RequireAssertion(c =>
+                SessionSecurity.IsCookieSession(c.User) || SessionSecurity.HasApiKeyScope(c.User, ApiKeyScopes.Write)))
+            .AddPolicy(Policies.Manage, p => p.RequireAuthenticatedUser().RequireAssertion(c =>
+                (SessionSecurity.IsCookieSession(c.User) && (c.User.IsInRole(Roles.Administrator) || c.User.IsInRole(Roles.Maintainer)))
+                || SessionSecurity.HasApiKeyScope(c.User, ApiKeyScopes.Write)))
+            .AddPolicy(Policies.Administrator, p => p.RequireAuthenticatedUser().RequireAssertion(c =>
+                (SessionSecurity.IsCookieSession(c.User) && c.User.IsInRole(Roles.Administrator))
+                || SessionSecurity.HasApiKeyScope(c.User, ApiKeyScopes.Admin)));
         builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddSessionRevalidation(builder.Configuration);
         builder.Services.AddScoped<UiSession>();

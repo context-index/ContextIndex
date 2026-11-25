@@ -496,7 +496,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>Το κλειδί API δημιουργήθηκε</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>π.χ. Claude Code στον φορητό μου</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Κενό = τα ίδια έργα που μπορείτε να διαβάσετε (αξιολογείται σε κάθε αίτημα).</value></data>
-  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>Τα κλειδιά API είναι μόνο για ανάγνωση. Πιστοποιούν εργαλεία, σενάρια και πελάτες MCP (X-Api-Key ή Authorization: Bearer).</value></data>
+  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>Τα κλειδιά API πιστοποιούν εργαλεία, σενάρια, το εργαλείο γραμμής εντολών και πελάτες MCP (X-Api-Key ή Authorization: Bearer). Τα κλειδιά μόνο ανάγνωσης απλώς διαβάζουν γνώση· τα κλειδιά με πρόσβαση εγγραφής ή διαχείρισης μπορούν επίσης να κάνουν αλλαγές μέσω του HTTP API, ποτέ περισσότερα από όσα επιτρέπονται στον κάτοχό τους.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>Μυστικό κλειδιού API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Αντιγράψτε το κλειδί τώρα. Εμφανίζεται μόνο μία φορά και δεν μπορεί να ανακτηθεί.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>Στείλτε το ως κεφαλίδα X-Api-Key ή Authorization: Bearer &lt;key&gt;. Αποθηκεύστε το σε χώρο αποθήκευσης μυστικών ή σε μεταβλητή περιβάλλοντος.</value></data>
@@ -5979,4 +5979,14 @@
   <data name="LicNotEmbeddedTitle" xml:space="preserve"><value>Το κείμενο της άδειας δεν περιλαμβάνεται</value></data>
   <data name="LicNotEmbedded" xml:space="preserve"><value>Αυτή η έκδοση δεν περιλαμβάνει το κείμενο της άδειας. Θα το βρείτε στο αρχείο LICENSE.md του πηγαίου κώδικα του ContextIndex.</value></data>
   <data name="LicLinkTitle" xml:space="preserve"><value>Ανάγνωση της άδειας (CISAL 1.0)</value></data>
+  <data name="ApiKeyAccess" xml:space="preserve"><value>Πρόσβαση</value></data>
+  <data name="ApiKeyAccessRead" xml:space="preserve"><value>Μόνο ανάγνωση</value></data>
+  <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Ανάγνωση και εγγραφή</value></data>
+  <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Διαχείριση</value></data>
+  <data name="ApiKeyAccessHint" xml:space="preserve"><value>Εγγραφή: η διαχείριση των έργων σας, η ευρετηρίαση, η συνομιλία και οι ρυθμίσεις ειδοποιήσεων μέσω του HTTP API. Διαχείριση: επιπλέον ό,τι κάνει ένας διαχειριστής, για όλα τα έργα. Κανένα από τα δύο δεν λειτουργεί μέσω MCP ούτε μπορεί να αλλάξει τον κωδικό πρόσβασης ή τις μεθόδους σύνδεσής σας.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Άγνωστο εύρος: χρησιμοποιήστε read, write ή admin.</value></data>
+  <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Ένα κλειδί API δεν μπορεί να δημιουργήσει κλειδί με περισσότερα εύρη από όσα έχει το ίδιο.</value></data>
+  <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Μόνο κλειδιά διαχειριστών μπορούν να έχουν το εύρος admin.</value></data>
+  <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Τα κλειδιά με το εύρος admin δεν μπορούν να περιοριστούν σε έργα.</value></data>
+  <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>Το προφίλ embedding δεν βρέθηκε.</value></data>
 </root>

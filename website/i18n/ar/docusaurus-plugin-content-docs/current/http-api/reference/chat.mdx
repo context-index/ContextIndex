@@ -46,8 +46,8 @@ toc_max_heading_level: 2
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -64,7 +64,7 @@ toc_max_heading_level: 2
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/chat/status"
 ```
 
@@ -74,8 +74,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -92,7 +92,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/chat/models/states"
 ```
 
@@ -102,8 +102,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -120,7 +120,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/chat/conversations"
 ```
 
@@ -130,8 +130,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -171,7 +171,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"title":"Order cancellation","scopeMode":"all"}' \
@@ -184,8 +184,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -210,7 +210,7 @@ curl -X POST \
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/chat/conversations"
 ```
@@ -221,8 +221,8 @@ curl -X DELETE \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -245,7 +245,7 @@ curl -X DELETE \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
 
@@ -255,8 +255,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -296,7 +296,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X PATCH \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"title":"Order cancellation (refunds)"}' \
@@ -309,8 +309,8 @@ curl -X PATCH \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -336,7 +336,7 @@ curl -X PATCH \
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
@@ -349,8 +349,8 @@ curl -X DELETE \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -393,7 +393,7 @@ curl -X DELETE \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"question":"Which tables does the order cancellation write to?","regenerate":false,"uiLanguage":"en"}' \
@@ -407,8 +407,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -435,7 +435,7 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/stop"
 ```
@@ -446,8 +446,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -473,7 +473,7 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/viewed"
 ```
@@ -484,8 +484,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -508,7 +508,7 @@ curl -X POST \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory"
 ```
 
@@ -518,8 +518,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -561,7 +561,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"enabled":true,"memory":"- Our main database is PostgreSQL 16.\n- Answer in short bullet points."}' \
@@ -574,8 +574,8 @@ curl -X PUT \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -598,7 +598,7 @@ curl -X PUT \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory.md"
 ```
 
@@ -608,8 +608,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -636,7 +636,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/memory-proposal"
 ```
@@ -647,8 +647,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -675,7 +675,7 @@ curl -X POST \
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/memory-proposal"
 ```
@@ -686,8 +686,8 @@ curl -X DELETE \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -733,7 +733,7 @@ curl -X DELETE \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"allow":true,"projectIds":["shop-backend","shop-docs"],"once":false}' \
@@ -746,8 +746,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -788,7 +788,7 @@ curl -X POST \
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"feedback":"up"}' \
@@ -801,8 +801,8 @@ curl -X PUT \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -819,7 +819,7 @@ curl -X PUT \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/chat/memory"
 ```
 
@@ -829,8 +829,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -871,7 +871,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"enabled":true,"memory":"- Our main database is PostgreSQL 16.\n- Answer in short bullet points."}' \
@@ -884,8 +884,8 @@ curl -X PUT \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -902,7 +902,7 @@ curl -X PUT \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/chat/memory.md"
 ```
 
@@ -912,8 +912,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -939,7 +939,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/chat/usage"
 ```
 
@@ -949,8 +949,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -976,7 +976,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/chat/usage.csv"
 ```
 

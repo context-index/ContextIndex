@@ -16,18 +16,39 @@ namespace ContextIndex.Modules.Identity;
 public sealed record CreatedApiKey(ApiKey Key, string Secret);
 
 /// <summary>Creates, lists, validates and revokes API keys. The secret is only ever shown once at creation.</summary>
-public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLog audit)
+public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLog audit, Core.Usage.FeatureUsageCounters? featureUsage = null)
 {
     public const string SecretPrefix = "cix_";
     private static readonly TimeSpan LastUsedResolution = TimeSpan.FromMinutes(5);
 
+    public Task<CreatedApiKey> CreateAsync(AccessScope scope, string name, IReadOnlyCollection<string>? projectIds, int? expiresInDays,
+        string? ownerUserId, CancellationToken cancellationToken) =>
+        CreateAsync(scope, name, projectIds, expiresInDays, ownerUserId, null, cancellationToken);
+
+    /// <summary>
+    /// Creates a key. <paramref name="scopes"/> (<see cref="ApiKeyScopes"/>; null or empty: read-only) adds write or admin rights over the
+    /// HTTP API; admin needs an administrator owner and no project list. An API key may create keys only with the admin scope, and
+    /// never with more scopes than it has itself.
+    /// </summary>
     public async Task<CreatedApiKey> CreateAsync(AccessScope scope, string name, IReadOnlyCollection<string>? projectIds, int? expiresInDays,
-        string? ownerUserId, CancellationToken cancellationToken)
+        string? ownerUserId, IReadOnlyCollection<string>? scopes, CancellationToken cancellationToken)
     {
-        if (!scope.IsAuthenticated || scope.UserId is null || scope.ApiKeyId is not null)
+        if (!scope.IsAuthenticated || scope.UserId is null || (scope.ApiKeyId is not null && !scope.ApiKeyScopes.Contains(ApiKeyScopes.Admin)))
             throw new AccessDeniedException(ServiceMessages.ApiKeySignInRequired);
         var owner = ownerUserId ?? scope.UserId;
         if (owner != scope.UserId && !scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.ApiKeyOtherUsersAdminOnly);
+        IReadOnlyList<string> normalized;
+        try { normalized = ApiKeyScopes.Normalize(scopes); }
+        catch (ArgumentException) { throw ValidationException.For("scopes", ServiceMessages.ApiKeyScopeUnknown); }
+        if (scope.ApiKeyId is not null && normalized.Any(s => !scope.ApiKeyScopes.Contains(s)))
+            throw new AccessDeniedException(ServiceMessages.ApiKeyScopeExceedsCaller);
+        if (normalized.Contains(ApiKeyScopes.Admin))
+        {
+            if (!await IsAdministratorAsync(owner, cancellationToken)) throw ValidationException.For("scopes", ServiceMessages.ApiKeyAdminScopeNeedsAdministrator);
+            if ((projectIds ?? []).Any(p => !string.IsNullOrWhiteSpace(p))) throw ValidationException.For("projectIds", ServiceMessages.ApiKeyAdminScopeAllProjects);
+        }
+        if (normalized.Contains(ApiKeyScopes.Write) && owner != scope.UserId && !await ExistsAsync(owner, cancellationToken))
+            throw new NotFoundException(ServiceMessages.UserNotFound);
         name = name.Trim();
         if (name.Length is 0 or > 100) throw ValidationException.For("name", ServiceMessages.ApiKeyNameRequired);
         if (expiresInDays is < 1 or > 3650) throw ValidationException.For("expiresInDays", ServiceMessages.ApiKeyExpiryRange);
@@ -43,7 +64,7 @@ public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLo
         var secret = SecretPrefix + Base64Url(RandomNumberGenerator.GetBytes(32));
         var key = new ApiKey
         {
-            Name = name, Prefix = secret[..12], Hash = HashSecret(secret), OwnerUserId = owner, ProjectIds = requested,
+            Name = name, Prefix = secret[..12], Hash = HashSecret(secret), OwnerUserId = owner, ProjectIds = requested, Scopes = ApiKeyScopes.ForStorage(normalized),
             ExpiresAt = expiresInDays is null ? null : DateTimeOffset.UtcNow.AddDays(expiresInDays.Value), CreatedBy = scope.UserId,
         };
         db.ApiKeys.Add(key);
@@ -51,11 +72,23 @@ public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLo
         await audit.WriteAsync(new AuditEvent
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = "apikey.created", Target = $"{key.Prefix} ({key.Name})",
-            Details = (requested.Count > 0 ? "projects: " + string.Join(",", requested) : "projects: owner's access") +
+            Details = (owner != scope.UserId ? $"owner: {owner}; " : "") + "scopes: " + string.Join(",", normalized) + "; " +
+                      (requested.Count > 0 ? "projects: " + string.Join(",", requested) : "projects: owner's access") +
                       $"; expires: {(key.ExpiresAt is { } expires ? expires.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : "never")}; key id: {key.Id}",
         }, cancellationToken);
+        // Feature usage: which access new keys get (feature:api-key.read|write|admin), nothing else.
+        featureUsage?.Count(Core.Usage.FeatureUsageKeys.Feature, "api-key." + normalized[^1]);
         return new CreatedApiKey(key, secret);
     }
+
+    private async Task<bool> IsAdministratorAsync(string userId, CancellationToken cancellationToken) =>
+        await (from ur in db.UserRoles.AsNoTracking()
+               join r in db.Roles.AsNoTracking() on ur.RoleId equals r.Id
+               where ur.UserId == userId && r.Name == Roles.Administrator
+               select ur.UserId).AnyAsync(cancellationToken);
+
+    private Task<bool> ExistsAsync(string userId, CancellationToken cancellationToken) =>
+        db.Users.AsNoTracking().AnyAsync(u => u.Id == userId, cancellationToken);
 
     public async Task<IReadOnlyList<ApiKey>> ListAsync(AccessScope scope, bool all, CancellationToken cancellationToken)
     {
@@ -145,6 +178,7 @@ public sealed class ApiKeyAuthenticationHandler(
             new(ContextIndexClaims.Channel, Request.Path.StartsWithSegments("/mcp") ? "mcp" : "api"),
         };
         claims.AddRange(key.ProjectIds.Select(p => new Claim(ContextIndexClaims.ProjectScope, p)));
+        claims.AddRange(ApiKeyScopes.Normalize(key.Scopes).Select(s => new Claim(ContextIndexClaims.ApiKeyScope, s)));
         var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name));
         return AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));
     }

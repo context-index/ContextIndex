@@ -162,7 +162,7 @@ public sealed class PluginToolingTests : IDisposable
         var list = await CliRunner.RunAsync(data, environment, "plugins", "list");
         Assert.Contains("acme.cli  1.0.0  not-approved  publisher: unsigned", list.Output, StringComparison.Ordinal);
 
-        var removed = await CliRunner.RunAsync(data, environment, "plugins", "uninstall", "acme.cli");
+        var removed = await CliRunner.RunAsync(data, environment, "plugins", "uninstall", "acme.cli", "--yes");
         Assert.True(removed.ExitCode == 0, removed.Error);
         Assert.False(Directory.Exists(Path.Combine(data, "plugins", "acme.cli")));
     }

@@ -22,8 +22,8 @@ toc_max_heading_level: 2
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -41,7 +41,7 @@ toc_max_heading_level: 2
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/database"
 ```
 
@@ -53,8 +53,8 @@ success=false مع canCreateDatabases=false وprivilege (الإصلاح ALTER RO
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -96,7 +96,7 @@ success=false مع canCreateDatabases=false وprivilege (الإصلاح ALTER RO
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"provider":"postgresql","useSavedConnection":true,"databaseName":"contextindex"}' \
@@ -111,8 +111,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -154,7 +154,7 @@ curl -X POST \
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"provider":"postgresql","useSavedConnection":true,"databaseName":"contextindex"}' \

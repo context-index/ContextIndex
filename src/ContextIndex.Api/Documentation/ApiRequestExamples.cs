@@ -44,6 +44,22 @@ public static class ApiRequestExamples
 
     private static Dictionary<Type, IReadOnlyList<ApiExample>> Build() => new()
     {
+        [typeof(CreateUserRequest)] = [new("reader", "A reader", new CreateUserRequest("alice", "Alice Example", "alice@example.org", "Choose-A-Long-Password-1", "Reader"))],
+        [typeof(UpdateUserRequest)] =
+        [
+            new("role", "Make the user a maintainer", new UpdateUserRequest(null, null, null, "Maintainer")),
+            new("disable", "Disable the account", new UpdateUserRequest(null, null, false, null)),
+        ],
+        [typeof(ResetUserPasswordRequest)] = [new("password", "A new password", new ResetUserPasswordRequest("Choose-A-Long-Password-2"))],
+        [typeof(GrantPermissionRequest)] =
+        [
+            new("user", "A user manages a project", new GrantPermissionRequest("shop-docs", "User", "alice", "Manage")),
+            new("role", "Every reader reads every project", new GrantPermissionRequest("*", "Role", "Reader", "Read")),
+        ],
+        [typeof(ContextIndex.Modules.Identity.SignIn.SignInPolicy)] = [new("defaults", "Defaults", new ContextIndex.Modules.Identity.SignIn.SignInPolicy())],
+        [typeof(SignInSecretRequest)] = [new("token", "A Twilio auth token", new SignInSecretRequest("0123456789abcdef0123456789abcdef"))],
+        [typeof(SmsTestRequest)] = [new("number", "A phone number (E.164)", new SmsTestRequest("+41791234567"))],
+        [typeof(SetLanguageRequest)] = [new("german", "German", new SetLanguageRequest("de"))],
         [typeof(Project)] =
         [
             new("documentation", "Documentation folder, indexed every hour", new Project

@@ -1,20 +1,26 @@
 ---
 title: "contextindex projects"
-description: "Παραθέστε, δημιουργήστε και αφαιρέστε έργα από τη γραμμή εντολών: προδιαγραφή φακέλου, χρονοδιαγράμματα, μηνύματα επικύρωσης και παραδείγματα."
+description: "Δημιουργήστε, εμφανίστε, ενημερώστε και αφαιρέστε έργα από τη γραμμή εντολών: η προδιαγραφή φακέλου και η ανίχνευση του είδους του, φάκελοι, σύνδεσμοι, χρονοδιαγράμματα, μηνύματα επικύρωσης και παραδείγματα."
 ---
 
-Η εντολή `contextindex projects` διαχειρίζεται έργα χωρίς την εφαρμογή ιστού: για ρυθμίσεις μέσω σεναρίων, κοντέινερ και διακομιστές χωρίς πρόγραμμα περιήγησης. Η
-εφαρμογή ιστού εμφανίζει αμέσως τα έργα που δημιουργούνται εδώ και προσφέρει όλες τις ρυθμίσεις που δεν διαθέτει το CLI (περιγραφές, συνδέσμους, επεκτάσεις,
-εξαιρέσεις, αποθήκευση, δικαιώματα).
+Η εντολή `contextindex projects` διαχειρίζεται έργα χωρίς την εφαρμογή ιστού: για ρυθμίσεις μέσω σεναρίων, κοντέινερ και διακομιστές χωρίς πρόγραμμα περιήγησης. Διαθέτει
+κάθε ρύθμιση των σελίδων έργων: όνομα, περιγραφή, χρονοδιάγραμμα, ενεργοποίηση, φακέλους με τους κανόνες αρχείων τους, συνδέσμους, το μοντέλο
+ενσωματώσεων και τη βάση δεδομένων του έργου. Τοπικά λειτουργεί στον κατάλογο δεδομένων (μια εφαρμογή ιστού που εκτελείται ενημερώνεται αμέσως για την αλλαγή)· με το
+`--server` χρησιμοποιεί το HTTP API ([Απομακρυσμένη λειτουργία](./remote-mode.md)).
 
 ```text
-contextindex projects list
-contextindex projects add <id> [--name <name>] [--schedule Manual|Interval|Watch|Inherit] --folder <spec> [--folder <spec> ...]
-contextindex projects remove <id>
+contextindex projects list | show <id> | stats <id>
+contextindex projects add <id> [--name <name>] [--description <text>] [--schedule Manual|Interval|Watch|Inherit] [--interval-minutes <n>]
+                         [--folder <spec> ...] [--storage sqlite|postgresql|shared] [--embedding-model <id>] [--index]
+contextindex projects update <id> [--name …] [--description …] [--schedule …] [--interval-minutes …] [--enabled true|false]
+                         [--embedding-profile <id>|default] [--embedding-model <id>]
+contextindex projects enable <id> | disable <id> | remove <id>
+contextindex projects folders list|add|update|remove …    contextindex projects links list|add|remove …
+contextindex projects git <id> | structure <id>            contextindex projects embedding … | storage …   (remote)
 ```
 
-Η εντολή `contextindex projects` χωρίς υποεντολή ισοδυναμεί με `projects list`. Κάθε άλλη υποεντολή αποτυγχάνει με
-<span class="ci-msg">error: Unknown projects sub-command. Use list, add or remove.</span> (κωδικός εξόδου `2`).
+Η εντολή `contextindex projects` χωρίς υποεντολή ισοδυναμεί με `projects list`. Κάθε υποεντολή με τις επιλογές της:
+[αναφορά εντολών](./reference.mdx#projects).
 
 ## projects list {#projects-list}
 
@@ -50,7 +56,7 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 | Τμήμα | Προεπιλογή | Σημασία |
 |---|---|---|
 | `name=path` | απαιτείται, πρώτο | Το όνομα φακέλου (1–63 πεζά λατινικά γράμματα, ψηφία, `-` ή `_`, μοναδικό στο έργο· τα κεφαλαία μετατρέπονται σε πεζά) και η **απόλυτη** διαδρομή του όπως τη βλέπει αυτός ο υπολογιστής (ή το κοντέινερ). Για ένα απομακρυσμένο κατοπτρικό αντίγραφο αφήστε τη διαδρομή κενή: `mirror=`. |
-| `kind=` | `documentation` | `documentation`, `code` ή `mixed`. |
+| `kind=` | από τα αρχεία, δείτε παρακάτω | `documentation`, `code` ή `mixed`. |
 | `ref=` | – | Ένας κλάδος, μια ετικέτα ή ένα commit: ευρετηριάζει αυτό το ref από αντικείμενα Git, με λειτουργία Git `Ref`, ποτέ από το δέντρο εργασίας. |
 | `remote=` | – | Το URL ενός απομακρυσμένου αποθετηρίου (`https://`, `ssh://` ή `git@host:path`, χωρίς διαπιστευτήρια): το ContextIndex διατηρεί ένα ιδιωτικό κατοπτρικό αντίγραφο στον κατάλογο δεδομένων και ευρετηριάζει το ref, με λειτουργία Git `RemoteMirror`. Απαιτεί `ref=` (πριν ή μετά από αυτό). |
 | `scope=` | `local` | `local` ή `approved`. Οι εγκεκριμένες πηγές είναι αυτές που λαμβάνουν οι πράκτορες με `approvedOnly=true`. |
@@ -71,6 +77,24 @@ URL). Το `name=path` προηγείται· **τα υπόλοιπα τμήμα
 
 Σε περίπτωση επιτυχίας: <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> Το έργο δεν έχει ευρετηριαστεί ακόμη: εκτελέστε
 [`contextindex index <id>`](./index-command.md) ή αφήστε την ευρετηρίαση να εκτελεστεί μέσω του χρονοδιαγράμματός του στην εφαρμογή ιστού.
+
+### Το είδος του φακέλου {#the-folder-kind}
+
+Το είδος καθορίζει ποια αρχεία ευρετηριάζονται: ένας φάκελος τεκμηρίωσης ευρετηριάζει τις επεκτάσεις τεκμηρίωσης (και το `.sql`), ένας φάκελος κώδικα τις
+επεκτάσεις κώδικα (και τα αρχεία README), ένας μικτός φάκελος και τα δύο. Χωρίς `kind=`, το CLI εξετάζει τον φάκελο (έως 5.000 αρχεία, παραλείποντας
+κρυφούς φακέλους, `node_modules`, `bin`, `obj`, `build` και παρόμοιους) και επιλέγει:
+
+| Εύρημα | Είδος |
+|---|---|
+| Κυρίως αρχεία κώδικα (αρχεία τεκμηρίωσης κάτω από 20 %) | `code` |
+| Κυρίως αρχεία τεκμηρίωσης (αρχεία κώδικα κάτω από 20 %) | `documentation` |
+| Πραγματικό μερίδιο και των δύο ή κανενός | `mixed` |
+| Απομακρυσμένο κατοπτρικό αντίγραφο (`remote=`) | `mixed` |
+
+Αναφέρει τι επέλεξε στην τυπική έξοδο σφαλμάτων, για παράδειγμα <span class="ci-msg">note: Folder 'src': kind=code (412 code files, 9
+documentation files; add ;kind=... to choose).</span> Ένας φάκελος που δεν μπορεί να διαβαστεί σε αυτόν τον υπολογιστή (για παράδειγμα μια διαδρομή διακομιστή στην απομακρυσμένη
+λειτουργία) χρειάζεται `kind=`: <span class="ci-msg">error: Folder 'docs': '/srv/docs' cannot be read here to choose its kind; add ;kind=code,
+;kind=documentation or ;kind=mixed.</span>
 
 ### Μηνύματα επικύρωσης {#validation-messages}
 
@@ -97,7 +121,7 @@ URL). Το `name=path` προηγείται· **τα υπόλοιπα τμήμα
 
 | Μήνυμα | Αιτία |
 |---|---|
-| <span class="ci-msg">error: Usage: contextindex projects add &lt;id&gt; [--name N] [--schedule Manual\|Interval\|Watch\|Inherit] --folder name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode] ...</span> | Δεν δόθηκε αναγνωριστικό. |
+| <span class="ci-msg">error: Missing project id. Usage: contextindex projects add &lt;id&gt; [--name &lt;text&gt;] …</span> | Δεν δόθηκε αναγνωριστικό. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;' must start with name=path (name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode]).</span> | Το πρώτο τμήμα μιας τιμής `--folder` δεν περιέχει `=` ή όνομα. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;part&gt;' must look like key=value (…).</span> | Ένα μεταγενέστερο τμήμα χωρίς `=` ή χωρίς τιμή (οι προηγούμενες εκδόσεις τερματίζονταν απροσδόκητα σε αυτό το σημείο). |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | Ένα τμήμα εμφανίζεται δύο φορές. |
@@ -114,12 +138,14 @@ contextindex projects remove <id>
 Διαγράφει το έργο και τα δεδομένα του ευρετηρίου του και το αφαιρεί από τα δικαιώματα, τα εύρη των κλειδιών API, τους συνδέσμους έργων, τις εκτελέσεις και τα διαγνωστικά. Η
 βάση δεδομένων του έργου χαρακτηρίζεται **Αποσυρμένη**, χωρίς να διαγράφεται: το αρχείο ή η βάση δεδομένων PostgreSQL διατηρείται μέχρι ένας διαχειριστής να την αφαιρέσει από τη διαδρομή
 *Διαχείριση → Συνδέσεις βάσεων δεδομένων*. **Τα αρχεία πηγών και τα αποθετήρια δεν τροποποιούνται ποτέ.** Έξοδος:
-<span class="ci-msg">Removed (index data deleted; source files untouched).</span> Δεν εμφανίζεται προτροπή επιβεβαίωσης· η διαγραφή
-καταγράφεται στο αρχείο ελέγχου.
+<span class="ci-msg">Removed (index data deleted; source files untouched).</span> Όπως η διεπαφή ιστού, ζητά πρώτα επιβεβαίωση
+(<span class="ci-msg">Delete project '&lt;id&gt;' and its index data (the source files stay)? [y/N]</span>)· τα scripts χωρίς τερματικό
+προσθέτουν `--yes`. Η διαγραφή καταγράφεται στο αρχείο ελέγχου.
 
 | Μήνυμα | Αιτία |
 |---|---|
-| <span class="ci-msg">error: Usage: contextindex projects remove &lt;id&gt;</span> | Δεν δόθηκε αναγνωριστικό. |
+| <span class="ci-msg">error: Missing project id. Usage: contextindex projects remove &lt;id&gt;</span> | Δεν δόθηκε αναγνωριστικό. |
+| <span class="ci-msg">error: Delete project '&lt;id&gt;' and its index data (the source files stay)? Repeat with --yes to confirm (no terminal to ask on).</span> | Δεν υπάρχει τερματικό ούτε `--yes`. |
 | <span class="ci-msg">error: Project '&lt;id&gt;' was not found.</span> | Λανθασμένο αναγνωριστικό. |
 
 ## Παραδείγματα {#examples}
@@ -133,7 +159,9 @@ contextindex projects add shop --name "Shop system" \
 contextindex projects add platform --schedule Interval \
   --folder "mirror=;kind=mixed;ref=main;remote=https://git.example.org/platform.git"
 contextindex projects list
-contextindex projects remove shop
+contextindex projects update shop --description "Shop system: docs and API" --schedule Watch
+contextindex projects folders update shop api --exclude "**/generated/**"
+contextindex projects remove shop --yes
 ```
 
 PowerShell (χαρακτήρας backtick για αλλαγές γραμμής):

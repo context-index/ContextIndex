@@ -499,7 +499,7 @@ public sealed partial class DatabaseConnectorService(
 
     private static void RequireAdministrator(AccessScope scope)
     {
-        if (!scope.IsAdministrator || scope.ApiKeyId is not null)
+        if (!scope.IsAdministrator || scope.IsReadOnlyApiKey)
             throw new AccessDeniedException(ServiceMessages.ConnectorAdministratorRequired);
     }
 

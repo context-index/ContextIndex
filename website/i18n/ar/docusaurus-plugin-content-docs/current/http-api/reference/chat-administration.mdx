@@ -40,6 +40,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/chat/secrets`](#get-admin-chat-secrets) | الأسرار المخزَّنة (لا تُرجَع القيم أبدًا). | مسؤول |
 | [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | تخزين سر (huggingface-token للمستودعات مقيَّدة الوصول؛ وopenai-api-key لنقطة النهاية المتوافقة مع OpenAI) مشفَّرًا؛ ويُسجَّل في سجل التدقيق دون القيمة. | مسؤول |
 | [`DELETE /api/v1/admin/chat/secrets/{name}`](#delete-admin-chat-secrets-name) | إزالة سر مخزَّن. | مسؤول |
+| [`GET /api/v1/admin/chat/model-events`](#get-admin-chat-model-events) | أحداث نماذج المحادثة المخزَّنة (عمليات التحميل وإلغاء التحميل والإخفاقات والتوزيع)، الأحدث أولًا، مع التصفية حسب النموذج والنوع والوقت (الإدارة ← نماذج الذكاء الاصطناعي ← الأحداث). | مسؤول |
 
 ## `GET /api/v1/admin/chat/models` {#get-admin-chat-models}
 
@@ -47,8 +48,8 @@ toc_max_heading_level: 2
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -65,7 +66,7 @@ toc_max_heading_level: 2
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models"
 ```
 
@@ -75,8 +76,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -93,7 +94,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/health"
 ```
 
@@ -103,8 +104,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -129,7 +130,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/gpu/retry"
 ```
@@ -140,8 +141,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -253,7 +254,7 @@ curl -X POST \
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":90,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false},"remoteEndpointsConsent":false,"webSearchConsent":false}' \
@@ -266,8 +267,8 @@ curl -X PUT \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -307,7 +308,7 @@ curl -X PUT \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"catalogId":"qwen2.5-7b-instruct-q4_k_m","licenseAccepted":true}' \
@@ -320,8 +321,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -338,7 +339,7 @@ curl -X POST \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/downloads"
 ```
 
@@ -348,8 +349,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -390,7 +391,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"catalogId":"qwen2.5-7b-instruct-q4_k_m","licenseAccepted":true}' \
@@ -403,8 +404,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -431,7 +432,7 @@ curl -X POST \
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/downloads/qwen2.5-7b-instruct-q4_k_m"
 ```
@@ -442,8 +443,8 @@ curl -X DELETE \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -469,7 +470,7 @@ curl -X DELETE \
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m"
 ```
@@ -480,8 +481,8 @@ curl -X DELETE \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -507,7 +508,7 @@ curl -X DELETE \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m/verify"
 ```
@@ -518,8 +519,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -557,7 +558,7 @@ curl -X POST \
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{}' \
@@ -570,8 +571,8 @@ curl -X PUT \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -588,7 +589,7 @@ curl -X PUT \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/runtime"
 ```
 
@@ -598,8 +599,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -638,7 +639,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
@@ -651,8 +652,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -691,7 +692,7 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
@@ -704,8 +705,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -745,7 +746,7 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"model":"qwen2.5-7b-instruct-q4_k_m","force":false}' \
@@ -758,8 +759,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -784,7 +785,7 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/runtime/unload"
 ```
@@ -795,8 +796,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -819,7 +820,7 @@ curl -X POST \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/search?q=qwen2.5%20instruct"
 ```
 
@@ -829,8 +830,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -862,7 +863,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/models?q=qwen2.5%20instruct"
 ```
 
@@ -872,8 +873,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -921,7 +922,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true}' \
@@ -934,8 +935,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -962,7 +963,7 @@ curl -X POST \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/analytics"
 ```
 
@@ -972,8 +973,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -1000,7 +1001,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/analytics.csv"
 ```
 
@@ -1010,8 +1011,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -1035,7 +1036,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/repository?repository=Qwen%2FQwen2.5-7B-Instruct-GGUF"
 ```
 
@@ -1045,8 +1046,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -1063,7 +1064,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/secrets"
 ```
 
@@ -1073,8 +1074,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -1114,7 +1115,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"value":"hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}' \
@@ -1127,8 +1128,8 @@ curl -X PUT \
 
 | | |
 |---|---|
-| الوصول | مسؤول: دور المسؤول. |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -1154,9 +1155,48 @@ curl -X PUT \
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/secrets/huggingface-token"
+```
+
+## `GET /api/v1/admin/chat/model-events` {#get-admin-chat-model-events}
+
+أحداث نماذج المحادثة المخزَّنة (عمليات التحميل وإلغاء التحميل والإخفاقات والتوزيع)، الأحدث أولًا، مع التصفية حسب النموذج والنوع والوقت (الإدارة ← نماذج الذكاء الاصطناعي ← الأحداث).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `model` | الاستعلام | سلسلة نصية | لا |  | نموذج المحادثة هذا فقط (معرّف النموذج). |
+| `kind` | الاستعلام | سلسلة نصية | لا |  | أنواع المستندات المراد تضمينها (كرّر المعلمة لعدة أنواع)، مثل markdown وcsharp وsql وtypescript وyaml.<br/>القيم الشائعة:<br/>- `markdown`: توثيق Markdown<br/>- `csharp`: ملفات C# المصدرية<br/>- `sql`: نصوص SQL البرمجية والمخططات<br/>- `typescript`: ملفات TypeScript المصدرية |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `page` | الاستعلام | عدد صحيح (int32) | لا | `1` | صفحة النتائج، بدءًا من 1.<br/>النطاق: من 1 إلى حد الخادم. |
+| `pageSize` | الاستعلام | عدد صحيح (int32) | لا | `10` | عدد النتائج في الصفحة (الافتراضي 10، و50 كحد أقصى افتراضيًا). يُطبَّق حد الخادم (إعدادات النظام)؛ وتُخفَّض القيم الأكبر إليه.<br/>النطاق: من 1 إلى 50. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ModelEventPage`](#schema-modeleventpage) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/model-events"
 ```
 
 ## المخططات {#schemas}
@@ -1693,6 +1733,14 @@ curl -X DELETE \
 | `changed` | قيمة منطقية | لا |  |
 | `applies` | سلسلة نصية | نعم |  |
 
+### `ModelEventPage` {#schema-modeleventpage}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `items` | مصفوفة من [`StoredModelEvent`](#schema-storedmodelevent) | نعم |  |
+| `total` | عدد صحيح (int32) | نعم |  |
+| `models` | مصفوفة من السلاسل النصية | نعم |  |
+
 ### `ModelInstanceStatus` {#schema-modelinstancestatus}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -1994,6 +2042,14 @@ curl -X DELETE \
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `device` | سلسلة نصية، يقبل null | نعم |  |
+
+### `StoredModelEvent` {#schema-storedmodelevent}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | عدد صحيح (int64) | نعم |  |
+| `model` | سلسلة نصية | نعم |  |
+| `event` | [`ModelRuntimeEvent`](#schema-modelruntimeevent) | نعم |  |
 
 ### `VerifyResult` {#schema-verifyresult}
 

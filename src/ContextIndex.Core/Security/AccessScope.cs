@@ -29,6 +29,8 @@ public static class Roles
 public static class ContextIndexClaims
 {
     public const string ApiKeyId = "contextindex:api_key_id";
+    /// <summary>A scope of the API key of the request (<see cref="ApiKeyScopes"/>), one claim per scope.</summary>
+    public const string ApiKeyScope = "contextindex:api_key_scope";
     public const string ProjectScope = "contextindex:project";
     public const string Channel = "contextindex:channel";
     public const string AuthMethod = "contextindex:auth_method";
@@ -39,6 +41,45 @@ public static class ContextIndexClaims
 }
 
 public enum AccessLevel { None = 0, Read = 1, Manage = 2 }
+
+/// <summary>
+/// What an API key may do besides reading knowledge. A key without scopes (every key created before scopes existed) is read-only.
+/// The effective rights are always the intersection of the key's scopes, its project list and the owner's current rights.
+/// </summary>
+public static class ApiKeyScopes
+{
+    /// <summary>Knowledge reads (search, documents, graph): every key has it.</summary>
+    public const string Read = "read";
+    /// <summary>
+    /// The owner's non-administrative actions over the HTTP API (channel api only): project management and indexing of the projects the
+    /// owner may manage, chat, their own notification settings. Never the owner's credentials (passwords, sign-in methods, recovery codes).
+    /// </summary>
+    public const string Write = "write";
+    /// <summary>Administration over the HTTP API (channel api only); the owner must be an administrator (checked at every request). Implies write.</summary>
+    public const string Admin = "admin";
+
+    public static readonly IReadOnlyList<string> All = [Read, Write, Admin];
+
+    /// <summary>The normalized scopes of a request (lower case, known values, admin implies write, read always); unknown values throw.</summary>
+    public static IReadOnlyList<string> Normalize(IEnumerable<string>? scopes)
+    {
+        var set = new HashSet<string>(StringComparer.Ordinal) { Read };
+        foreach (var raw in scopes ?? [])
+        {
+            foreach (var part in raw.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var value = part.ToLowerInvariant();
+                if (!All.Contains(value)) throw new ArgumentException($"Unknown API key scope '{part}'. Use read, write or admin.", nameof(scopes));
+                set.Add(value);
+            }
+        }
+        if (set.Contains(Admin)) set.Add(Write);
+        return All.Where(set.Contains).ToList();
+    }
+
+    /// <summary>The scopes stored on a key (empty for read-only keys: read is implied).</summary>
+    public static List<string> ForStorage(IEnumerable<string> normalized) => normalized.Where(s => s != Read).ToList();
+}
 
 /// <summary>The resolved permissions of the current caller. All knowledge queries are filtered through this.</summary>
 public sealed record AccessScope
@@ -74,6 +115,14 @@ public sealed record AccessScope
     public IReadOnlySet<string>? ManageableProjects { get; init; } = new HashSet<string>();
     public string Channel { get; init; } = "ui";
     public string? ApiKeyId { get; init; }
+    /// <summary>The scopes of the API key of this request (<see cref="ApiKeyScopes"/>); empty without an API key.</summary>
+    public IReadOnlyList<string> ApiKeyScopes { get; init; } = [];
+
+    /// <summary>
+    /// True for requests with an API key that only reads (no write or admin scope, or one used outside the HTTP API such as MCP):
+    /// such requests never change anything, whatever the owner may do in the user interface.
+    /// </summary>
+    public bool IsReadOnlyApiKey => ApiKeyId is not null && !ApiKeyScopes.Contains(Security.ApiKeyScopes.Write);
 
     public bool CanRead(string projectId) => IsAuthenticated && (ReadableProjects is null || ReadableProjects.Contains(projectId));
     public bool CanManage(string projectId) =>

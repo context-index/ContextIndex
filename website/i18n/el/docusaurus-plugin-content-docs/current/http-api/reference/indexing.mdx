@@ -17,6 +17,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/manage/runs`](#get-manage-runs) | Πρόσφατες εκτελέσεις ευρετηρίασης των έργων που μπορεί να διαχειριστεί ο καλών. | Συνεδρία |
 | [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Ακύρωση μιας εκτέλεσης ευρετηρίασης σε αναμονή ή σε εξέλιξη. | Συνεδρία |
 | [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Διαγνωστικά ευρετηρίασης (ανά αρχείο και στάδιο) των έργων που μπορεί να διαχειρίζεται ο καλών, με φιλτράρισμα κατά έργο, εκτέλεση και σοβαρότητα. | Συνεδρία |
+| [`GET /api/v1/indexing/watch`](#get-indexing-watch) | Αν το Git είναι διαθέσιμο στον διακομιστή, και η κατάσταση παρακολούθησης των αναγνώσιμων έργων με τους φακέλους που δεν παρακολουθούνται τώρα. | Ανάγνωση |
 
 ## `GET /api/v1/manage/runs` {#get-manage-runs}
 
@@ -24,8 +25,8 @@ toc_max_heading_level: 2
 
 | | |
 |---|---|
-| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -49,7 +50,7 @@ toc_max_heading_level: 2
 **Παράδειγμα**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/runs"
 ```
 
@@ -59,8 +60,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -87,7 +88,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/cancel"
 ```
@@ -98,8 +99,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -126,8 +127,36 @@ curl -X POST \
 **Παράδειγμα**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/runs/diagnostics"
+```
+
+## `GET /api/v1/indexing/watch` {#get-indexing-watch}
+
+Αν το Git είναι διαθέσιμο στον διακομιστή, και η κατάσταση παρακολούθησης των αναγνώσιμων έργων με τους φακέλους που δεν παρακολουθούνται τώρα.
+
+| | |
+|---|---|
+| Πρόσβαση | Ανάγνωση: κάθε καλών με έλεγχο ταυτότητας. Είναι ορατά μόνο τα έργα που επιτρέπεται να διαβάσει ο καλών· για άλλο έργο επιστρέφεται `404`. |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexingWatchStatus`](#schema-indexingwatchstatus) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/indexing/watch"
 ```
 
 ## Σχήματα {#schemas}
@@ -205,5 +234,30 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 | `peakWorkingSetBytes` | ακέραιος (int64) | όχι |  |
 | `filesPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `embeddingsPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
+
+### `IndexingWatchStatus` {#schema-indexingwatchstatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `gitAvailable` | λογική τιμή | ναι |  |
+| `projects` | πίνακας από [`ProjectWatchState`](#schema-projectwatchstate) | ναι |  |
+
+### `ProjectWatchState` {#schema-projectwatchstate}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | ναι |  |
+| `mode` | συμβολοσειρά | ναι |  |
+| `watched` | λογική τιμή | ναι |  |
+| `problems` | πίνακας από [`WatchProblem`](#schema-watchproblem) | ναι |  |
+
+### `WatchProblem` {#schema-watchproblem}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | ναι |  |
+| `folder` | συμβολοσειρά | ναι |  |
+| `message` | συμβολοσειρά | ναι |  |
+| `at` | συμβολοσειρά (date-time) | ναι |  |
 
 {/* END GENERATED API REFERENCE */}

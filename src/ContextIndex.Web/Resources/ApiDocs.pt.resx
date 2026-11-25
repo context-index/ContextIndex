@@ -110,7 +110,6 @@
   <data name="Branch_tag_or_commit_e61c6e42" xml:space="preserve"><value>Branch, tag ou commit a indexar nos modos GitMode.Ref / GitMode.RemoteMirror.</value></data>
   <data name="Breadth_first_neighbourhood_of_b7b21eb4" xml:space="preserve"><value>Vizinhança em largura de uma entidade (funcionalidades, documentos, classes, métodos, serviços, tabelas, colunas, chaves, triggers, procedimentos, endpoints, diagramas) com proveniência em cada relação. Nomes ambíguos devolvem 409 com candidatos. Limitado: depth, maxNodes e maxEdges estão limitados pelos limites de grafo do servidor; completeness indica truncagem, nós e arestas omitidos, limites de análise, referências não resolvidas, relações inferidas excluídas e ciclos. Os nós têm IDs estáveis e qualificados pelo projeto (entidades de projetos diferentes nunca são fundidas); indique IDs de nós em expand para carregar mais de forma diferida. As arestas agregam relações (count) e contêm a sua evidência mais forte (documento, linhas, certeza, resolução, proveniência). Os projetos cuja base de dados falha são listados em failedProjects (resultado parcial).</value></data>
   <data name="Browser_session_ccf3756d" xml:space="preserve"><value>Sessão do navegador</value></data>
-  <data name="Browser_session_from_account_86ec67e5" xml:space="preserve"><value>Sessão do navegador de /account/login. Nada a introduzir em /api/docs: o navegador envia o cookie de sessão HttpOnly com cada pedido da página. Obrigatória para os endpoints de gestão e de administração; os pedidos que alteram o estado têm também de enviar X-Requested-With: ContextIndex.</value></data>
   <data name="Built_in_ONNX_model_a5fd90f7" xml:space="preserve"><value>Modelo ONNX incorporado</value></data>
   <data name="Built_in_embedding_model_89f31910" xml:space="preserve"><value>Modelo de embedding incorporado (ID do catálogo) a utilizar; o respetivo perfil predefinido é criado quando ainda nenhum perfil o utiliza.</value></data>
   <data name="Built_in_embedding_model_eb8387d2" xml:space="preserve"><value>ID do modelo de embedding incorporado (ID do catálogo de GET /api/v1/admin/models).</value></data>
@@ -166,7 +165,6 @@
   <data name="Copy_to_PostgreSQL_18c1e292" xml:space="preserve"><value>Copiar para o PostgreSQL</value></data>
   <data name="Create_a_conversation_with_42d22baa" xml:space="preserve"><value>Criar uma conversa com um âmbito (project: um projeto, projects: vários, all: todos os projetos legíveis), os modos de resposta (projectSearch, webSearch; null = as predefinições do administrador), um modelo (ativado) opcional e opções dentro dos limites do administrador.</value></data>
   <data name="Create_a_project_and_c4e5f0a0" xml:space="preserve"><value>Criar um projeto e a respetiva base de dados de conhecimento.</value></data>
-  <data name="Create_a_read_only_3cab1352" xml:space="preserve"><value>Criar uma chave de API só de leitura. O segredo é devolvido uma única vez.</value></data>
   <data name="Create_or_update_an_507eeba3" xml:space="preserve"><value>Criar ou atualizar um perfil de embedding (auditado).</value></data>
   <data name="Create_the_connection_profile_b220cf02" xml:space="preserve"><value>Criar o perfil de ligação de um tipo de conector (409 quando já existe um: um perfil por tipo).</value></data>
   <data name="Created_d70b9e24" xml:space="preserve"><value>Criado</value></data>
@@ -516,8 +514,6 @@
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Voltar a analisar o diretório de plugins, ativar os plugins aprovados que não estão carregados e desativar os plugins sem aprovação.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>Ler um documento por projeto e caminho.</value></data>
   <data name="Read_a_document_line_c38018fc" xml:space="preserve"><value>Ler um documento (paginação por intervalo de linhas).</value></data>
-  <data name="Read_only_API_key_251c36cd" xml:space="preserve"><value>Chave de API só de leitura como 'Authorization: Bearer cix_...' (crie uma em Acesso à API na interface web; o segredo é mostrado uma única vez). Apenas endpoints de conhecimento e do explorador de grafos; os tokens de acesso OAuth dos clientes MCP utilizam o mesmo cabeçalho.</value></data>
-  <data name="Read_only_API_key_46dbcbda" xml:space="preserve"><value>Chave de API só de leitura (cix_...) no cabeçalho X-Api-Key. As mesmas chaves do esquema Bearer; apenas endpoints de conhecimento e do explorador de grafos.</value></data>
   <data name="Read_only_knowledge_retrieval_fb957027" xml:space="preserve"><value>Recuperação de conhecimento só de leitura (pesquisa, documentos, hierarquia, entidades, rastreios de grafo, análise de impacto, tabelas, explorador de grafos) para
 ferramentas e assistentes de IA e — com uma sessão do navegador — gestão de projetos e administração. JSON em camelCase, enums como
 strings, valores null omitidos.
@@ -939,8 +935,6 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="problem_details_errors_the_39a1e3a3" xml:space="preserve"><value>[detalhes do problema](../errors#the-format)</value></data>
   <data name="Public_no_credentials_needed_c7838f9e" xml:space="preserve"><value>Público: não são necessárias credenciais.</value></data>
   <data name="Read_any_authenticated_caller_bcc9a5d6" xml:space="preserve"><value>Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`.</value></data>
-  <data name="Session_a_signed_in_90ce2e3d" xml:space="preserve"><value>Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)).</value></data>
-  <data name="Administrator_the_administrator_role_5182ddc1" xml:space="preserve"><value>Administrador: a função de administrador.</value></data>
   <data name="None_dc937b59" xml:space="preserve"><value>Nenhuma</value></data>
   <data name="API_key_in_X_812a95b8" xml:space="preserve"><value>Chave de API em `X-Api-Key`</value></data>
   <data name="Authorization_Bearer_with_an_8a25c3e4" xml:space="preserve"><value>`Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`)</value></data>
@@ -1011,4 +1005,73 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="Daily_spot_checks_a_b60df69f" xml:space="preserve"><value>Verificações pontuais diárias, decisão após 3 dias</value></data>
   <data name="Re_embed_on_this_8a6a06a1" xml:space="preserve"><value>Voltar a gerar no dispositivo desta máquina</value></data>
   <data name="Keep_waiting_for_the_d0d012d2" xml:space="preserve"><value>Continuar à espera do dispositivo</value></data>
+  <data name="API_key_cix_in_6b6b0b1d" xml:space="preserve"><value>Chave de API (cix_...) no cabeçalho X-Api-Key. As mesmas chaves que o esquema Bearer. Todas as chaves leem conhecimento; os endpoints de gestão precisam de uma chave com o âmbito write, os endpoints de administração de uma com o âmbito admin.</value></data>
+  <data name="API_key_as_Authorization_96779ff1" xml:space="preserve"><value>Chave de API como 'Authorization: Bearer cix_...' (crie uma em Acesso à API na interface web ou com contextindex api-keys create; o segredo é apresentado uma vez). Os endpoints de gestão precisam de uma chave com o âmbito write, os endpoints de administração de uma com o âmbito admin. Os tokens de acesso OAuth dos clientes MCP usam o mesmo cabeçalho e só leem.</value></data>
+  <data name="API_keys_need_the_036129ca" xml:space="preserve"><value>As chaves de API precisam do âmbito `{0}`; os tokens de acesso OAuth recebem `403`</value></data>
+  <data name="Account_7e1b0d56" xml:space="preserve"><value>Conta</value></data>
+  <data name="Administrator_the_administrator_role_03b6d035" xml:space="preserve"><value>Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`).</value></data>
+  <data name="Administrators_cannot_remove_their_506dc697" xml:space="preserve"><value>Os administradores não podem remover a sua própria função de administrador nem desativar-se a si próprios, e o último administrador continua a sê-lo.</value></data>
+  <data name="Browser_session_from_account_026ce401" xml:space="preserve"><value>Sessão do navegador a partir de /account/login. Não há nada a introduzir em /api/docs: o navegador envia o cookie de sessão HttpOnly com cada pedido da página. Funciona para todos os endpoints; os pedidos que alteram o estado também têm de enviar X-Requested-With: ContextIndex.</value></data>
+  <data name="Change_a_user_s_3c930f8d" xml:space="preserve"><value>Alterar o nome a apresentar, o e-mail, a função ou o estado de ativação de um utilizador (os valores omitidos mantêm-se; auditado antigo → novo).</value></data>
+  <data name="Clear_a_sign_in_b8951ed5" xml:space="preserve"><value>Remover um bloqueio de início de sessão (auditado).</value></data>
+  <data name="Create_a_local_user_d475f185" xml:space="preserve"><value>Criar um utilizador local com uma função (auditado).</value></data>
+  <data name="Create_an_API_key_46f9b6d1" xml:space="preserve"><value>Criar uma chave de API (só de leitura por predefinição; âmbitos write e admin). O segredo é devolvido uma vez.</value></data>
+  <data name="Delete_a_user_their_975eb519" xml:space="preserve"><value>Eliminar um utilizador, as respetivas chaves de API e permissões concedidas (não a sua própria conta; auditado).</value></data>
+  <data name="Delete_an_embedding_profile_283d2324" xml:space="preserve"><value>Eliminar um perfil de embedding; os seus projetos usam o perfil predefinido e a escolha de hardware é esquecida (auditado). Os vetores guardados mantêm-se até a manutenção remover os que não são utilizados.</value></data>
+  <data name="Embed_a_test_sentence_c7a1da98" xml:space="preserve"><value>Gerar o embedding de uma frase de teste com o fornecedor do perfil e indicar o resultado e o comprimento do vetor (carrega um modelo local; auditado).</value></data>
+  <data name="Every_embedding_profile_with_4249b0a6" xml:space="preserve"><value>Todos os perfis de embedding com os respetivos projetos, fragmentos e os fragmentos que ainda não têm vetores do seu modelo (o progresso dos embeddings).</value></data>
+  <data name="Grant_or_change_a_f54769e3" xml:space="preserve"><value>Conceder (ou alterar) uma permissão de projeto a um utilizador, uma função ou um grupo do fornecedor de identidade (auditado nível antigo → novo).</value></data>
+  <data name="Invalidate_a_local_user_65216009" xml:space="preserve"><value>Invalidar os códigos de recuperação de um utilizador local; o utilizador vê um novo conjunto no próximo início de sessão (auditado).</value></data>
+  <data name="Like_the_page_s_80974cc1" xml:space="preserve"><value>Tal como as segundas confirmações da página: um intervalo de exportação inferior a 5 segundos requer confirmShortInterval=true, ativar a eliminação automática de ficheiros de registo (retenção ou eliminação dos mais antigos ao atingir um limite de tamanho) requer confirmAutoDelete=true; sem elas: 400.</value></data>
+  <data name="Live_use_of_the_3be97a79" xml:space="preserve"><value>Utilização em direto dos modelos: por perfil de embedding e modelo de chat, onde é executado (CPU, GPU, servidor), se está carregado, se está a indexar e a pesquisar agora, e a CPU e a memória do processo.</value></data>
+  <data name="One_user_by_id_3e4217fd" xml:space="preserve"><value>Um utilizador (por id ou nome de utilizador) com funções, bloqueio, códigos de recuperação e o número dos seus métodos de início de sessão.</value></data>
+  <data name="Queue_an_indexing_run_29fdb280" xml:space="preserve"><value>Colocar em fila uma execução de indexação para cada projeto do perfil que tenha fragmentos sem os seus vetores (auditado).</value></data>
+  <data name="Remove_an_SMS_provider_01a7e070" xml:space="preserve"><value>Remover um segredo do fornecedor de SMS (auditado).</value></data>
+  <data name="Remove_every_second_factor_56bf5ef0" xml:space="preserve"><value>Remover todos os segundos fatores e chaves de acesso de um utilizador local e terminar as suas sessões (auditado com os métodos antes e depois).</value></data>
+  <data name="Replace_the_sign_in_afff16e5" xml:space="preserve"><value>Substituir a política de início de sessão (validada; auditado antigo → novo). Os códigos por SMS só podem ser permitidos após um SMS de teste bem-sucedido com as mesmas definições do fornecedor.</value></data>
+  <data name="Revoke_a_project_permission_b921f208" xml:space="preserve"><value>Revogar uma permissão de projeto (auditado).</value></data>
+  <data name="Send_a_test_SMS_394f1b38" xml:space="preserve"><value>Enviar um SMS de teste com as definições do fornecedor guardadas e registar o resultado (a condição para permitir códigos por SMS; auditado, com o número mascarado).</value></data>
+  <data name="Session_a_signed_in_96a8ca4f" xml:space="preserve"><value>Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)).</value></data>
+  <data name="Set_a_new_password_5727f752" xml:space="preserve"><value>Definir uma nova palavra-passe para um utilizador local (desbloqueia a conta, termina as suas sessões; novos códigos de recuperação no próximo início de sessão; auditado).</value></data>
+  <data name="Set_the_caller_s_336e5945" xml:space="preserve"><value>Definir o idioma da interface e das notificações do cliente (auditado). O navegador mantém o seu próprio cookie de idioma.</value></data>
+  <data name="Sign_in_methods_477be867" xml:space="preserve"><value>Métodos de início de sessão</value></data>
+  <data name="Store_an_SMS_provider_c3f0f349" xml:space="preserve"><value>Guardar encriptado um segredo do fornecedor de SMS (o valor nunca é devolvido nem registado; auditado).</value></data>
+  <data name="Sub_projects_of_a_e528f6f0" xml:space="preserve"><value>Subprojetos de um projeto (soluções, pacotes, módulos) com as respetivas dependências, pontos de entrada e projetos de teste, e a árvore de pastas.</value></data>
+  <data name="The_password_must_meet_9d0dab8e" xml:space="preserve"><value>A palavra-passe tem de cumprir a política de palavras-passe (pelo menos 12 caracteres). O utilizador guarda os códigos de recuperação no primeiro início de sessão e configura um segundo fator quando a política de início de sessão o exige.</value></data>
+  <data name="The_sign_in_methods_e8859a41" xml:space="preserve"><value>Os métodos de início de sessão de um utilizador tal como um administrador os vê (tipo, nome, destino mascarado; nunca uma chave).</value></data>
+  <data name="The_sign_in_policy_d6444831" xml:space="preserve"><value>A política de início de sessão, quantas contas locais têm um segundo fator que ela aceita, que segredos de SMS estão guardados e o último teste de SMS.</value></data>
+  <data name="The_stored_chat_model_b3d3f483" xml:space="preserve"><value>Os eventos de modelos de chat guardados (carregamentos, descarregamentos, falhas, posicionamento), dos mais recentes para os mais antigos, filtrados por modelo, tipo e período (Administração → Modelos de IA → Eventos).</value></data>
+  <data name="Users_and_access_98fa9327" xml:space="preserve"><value>Utilizadores e acesso</value></data>
+  <data name="Verify_the_files_of_a126b12a" xml:space="preserve"><value>Verificar os ficheiros de um modelo de embedding instalado (catálogo ou Hugging Face) em relação aos seus hashes (auditado com o resultado).</value></data>
+  <data name="depth_folder_tree_depth_db59d213" xml:space="preserve"><value>depth: profundidade da árvore de pastas (predefinição 2, 0 omite-a, no máximo 4); includePackages=true lista os pacotes externos; maxNodes (predefinição 200, no máximo 1000).</value></data>
+  <data name="projectId_grants_every_project_6e646a8f" xml:space="preserve"><value>projectId * concede todos os projetos. A função do utilizador limita a permissão concedida: uma permissão Manage concedida a um Reader só lê (effectiveLevel).</value></data>
+  <data name="scopes_read_is_always_296322bb" xml:space="preserve"><value>scopes: read está sempre incluído; write permite à chave realizar as ações não administrativas do proprietário através da HTTP API (gestão de projetos, indexação, chat, notificações próprias), admin também a administração (o proprietário tem de ser administrador; sem projectIds). Os âmbitos elevados nunca se aplicam no MCP. ownerUserId (administradores) emite a chave para outro utilizador. Um pedido com uma chave de API só pode criar chaves quando a chave tem o âmbito admin, e nunca com mais âmbitos do que os que ela própria tem.</value></data>
+  <data name="A_Twilio_auth_token_60987423" xml:space="preserve"><value>Um token de autenticação Twilio</value></data>
+  <data name="A_name_for_the_2aa7e9e7" xml:space="preserve"><value>Um nome para o modelo na resposta (por exemplo, o seu repositório Hugging Face).</value></data>
+  <data name="A_new_password_f1bdef3a" xml:space="preserve"><value>Uma nova palavra-passe</value></data>
+  <data name="A_phone_number_E_7265871c" xml:space="preserve"><value>Um número de telefone (E.164)</value></data>
+  <data name="A_reader_6352afe3" xml:space="preserve"><value>Um leitor</value></data>
+  <data name="A_user_id_8e3ca058" xml:space="preserve"><value>Um id de utilizador</value></data>
+  <data name="A_user_manages_a_d1e8b710" xml:space="preserve"><value>Um utilizador gere um projeto</value></data>
+  <data name="A_user_name_bdd56cc3" xml:space="preserve"><value>Um nome de utilizador</value></data>
+  <data name="Administration_Diagnostics_as_one_39d7d575" xml:space="preserve"><value>Administração → Diagnóstico num único documento: versão, tempo de atividade, estado e latência da base de dados, contagens, configuração (segredos ocultados), pastas, Git, execuções em curso, problemas de monitorização, erros de indexação recentes e a política de origens.</value></data>
+  <data name="Disable_the_account_04b038d1" xml:space="preserve"><value>Desativar a conta</value></data>
+  <data name="Every_reader_reads_every_9cba2dec" xml:space="preserve"><value>Todos os leitores leem todos os projetos</value></data>
+  <data name="German_a659b60d" xml:space="preserve"><value>Alemão</value></data>
+  <data name="List_the_external_packages_1af21334" xml:space="preserve"><value>Listar os pacotes externos referenciados por cada subprojeto (predefinição: apenas contagens).</value></data>
+  <data name="Make_the_user_a_c0d6b045" xml:space="preserve"><value>Tornar o utilizador responsável de manutenção</value></data>
+  <data name="Permission_grant_id_from_803fda40" xml:space="preserve"><value>Id da permissão concedida (de GET /api/v1/admin/permissions).</value></data>
+  <data name="Size_of_the_model_33aebf30" xml:space="preserve"><value>Tamanho dos ficheiros do modelo em bytes.</value></data>
+  <data name="The_caller_s_own_2b87d7f1" xml:space="preserve"><value>A utilização de MCP do próprio autor do pedido (ferramentas, clientes, erros, latência) num intervalo, como em A minha utilização (as chaves de API e os tokens OAuth contam para o seu proprietário).</value></data>
+  <data name="The_knowledge_storage_of_e90cebb8" xml:space="preserve"><value>O armazenamento de conhecimento da base de dados partilhada: fornecedor, tamanho em bytes e uma descrição (Monitor do sistema).</value></data>
+  <data name="The_user_id_or_3e51e60a" xml:space="preserve"><value>O utilizador: id ou nome de utilizador.</value></data>
+  <data name="True_for_a_precision_a71ddac5" xml:space="preserve"><value>true para uma precisão concebida para GPU (fp16); false para int8 ou fp32.</value></data>
+  <data name="Twilio_auth_token_3273c391" xml:space="preserve"><value>Token de autenticação Twilio</value></data>
+  <data name="Value_of_the_authentication_dc9a5487" xml:space="preserve"><value>Valor do cabeçalho de autenticação do gateway SMS HTTP</value></data>
+  <data name="Where_a_model_that_2d950f13" xml:space="preserve"><value>Onde um modelo ainda não instalado poderia ser executado aqui: a memória de que precisa na CPU e numa GPU, o dispositivo que a predefinição lhe atribuiria e cada opção com o motivo pelo qual não pode funcionar.</value></data>
+  <data name="Whether_Git_is_available_2891ad83" xml:space="preserve"><value>Se o Git está disponível no servidor, e o estado de monitorização dos projetos legíveis com as pastas que não estão a ser monitorizadas neste momento.</value></data>
+  <data name="bytes_the_size_of_fb1a842e" xml:space="preserve"><value>bytes: o tamanho dos seus ficheiros; gpuRecommended=true para uma precisão concebida para GPU (fp16). model dá-lhe o nome na resposta. Nada é transferido.</value></data>
+  <data name="range_24h_7d_default_2b0bc41d" xml:space="preserve"><value>range: 24h, 7d (predefinição), 30d ou 365d; ou from e to.</value></data>
+  <data name="Second_confirmation_for_an_b1942347" xml:space="preserve"><value>Segunda confirmação para um intervalo de exportação inferior a 5 segundos (muitos dados e muita CPU).</value></data>
+  <data name="Second_confirmation_for_turning_56f0ac27" xml:space="preserve"><value>Segunda confirmação para ativar a eliminação automática dos ficheiros de registo (retenção ou eliminação dos mais antigos ao atingir um limite de tamanho).</value></data>
 </root>

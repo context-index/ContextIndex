@@ -3,31 +3,43 @@ title: "Αναφορά CLI"
 description: "Η εντολή contextindex: από πού προέρχεται, πώς εντοπίζει τον κατάλογο δεδομένων και τη βάση δεδομένων, οι επιλογές της, η έξοδός της και οι κωδικοί εξόδου της."
 ---
 
-Το `contextindex` είναι το εργαλείο γραμμής εντολών του ContextIndex. Εκτελεί τον τοπικό διακομιστή MCP για πράκτορες προγραμματισμού, ευρετηριάζει έργα και εκτελεί αναζητήσεις
-σε αυτά, δημιουργεί τον πρώτο διαχειριστή, ανακτά λογαριασμούς, διαχειρίζεται μοντέλα ενσωματώσεων και πρόσθετα, εκτελεί μετεγκαταστάσεις των βάσεων δεδομένων και
-δημιουργεί επαληθευμένα αντίγραφα ασφαλείας.
+Το `contextindex` είναι το εργαλείο γραμμής εντολών του ContextIndex. Ό,τι μπορεί να κάνει ένας διαχειριστής ή χρήστης στη διεπαφή ιστού μπορεί να γίνει και
+με αυτό: έργα και οι φάκελοί τους, εκτελέσεις ευρετηρίασης, αναζήτηση και οι προβολές γνώσης, χρήστες, δικαιώματα και κλειδιά API, μοντέλα ενσωματώσεων και
+συνομιλίας με το υλικό τους, παρακολούθηση, αρχεία καταγραφής, το αρχείο ελέγχου, ρυθμίσεις, ειδοποιήσεις, ενημερώσεις και πρόσθετα. Επίσης εκτελεί τον τοπικό
+διακομιστή MCP για πράκτορες προγραμματισμού, δημιουργεί τον πρώτο διαχειριστή, ανακτά λογαριασμούς, εκτελεί μετεγκαταστάσεις των βάσεων δεδομένων και δημιουργεί επαληθευμένα αντίγραφα ασφαλείας.
 
-Το CLI λειτουργεί **εντός της διεργασίας, απευθείας στον κατάλογο δεδομένων και στη βάση δεδομένων**. Δεν επικοινωνεί με μια εκτελούμενη εφαρμογή ιστού μέσω HTTP και
-δεν χρειάζεται κλειδί API ή σύνδεση: όποιος μπορεί να το εκτελέσει έχοντας πρόσβαση στον κατάλογο δεδομένων ενεργεί ως τοπικός διαχειριστής. Μια εφαρμογή ιστού που εκτελείται
-ταυτόχρονα στον ίδιο κατάλογο δεδομένων βλέπει τις αλλαγές (έργα, μοντέλα, πρόσθετα), και τα δύο δεν ευρετηριάζουν ποτέ το ίδιο έργο
-ταυτόχρονα (δείτε [Εκτέλεση παράλληλα με την εφαρμογή ιστού](#running-next-to-the-web-app)).
+Λειτουργεί με δύο τρόπους:
+
+- **Τοπική λειτουργία** (η προεπιλογή): εντός της διεργασίας, **απευθείας στον κατάλογο δεδομένων και στη βάση δεδομένων**. Δεν χρειάζεται διακομιστή, κλειδί API ούτε
+  σύνδεση: όποιος μπορεί να το εκτελέσει έχοντας πρόσβαση στον κατάλογο δεδομένων ενεργεί ως τοπικός διαχειριστής. Μια εφαρμογή ιστού που εκτελείται ταυτόχρονα
+  στον ίδιο κατάλογο δεδομένων βλέπει τις αλλαγές (δείτε [Εκτέλεση παράλληλα με την εφαρμογή ιστού](#running-next-to-the-web-app)).
+- **Απομακρυσμένη λειτουργία**: με `--server <url>` (ή `CONTEXTINDEX_SERVER`) η εντολή καλεί το HTTP API ενός διακομιστή που εκτελείται, με ένα κλειδί API
+  ([Απομακρυσμένη λειτουργία](./remote-mode.md)). Οι εντολές που αλλάζουν ό,τι κρατά στη μνήμη ένας διακομιστής που εκτελείται (συσκευές, φορτωμένα μοντέλα, εκτελέσεις ευρετηρίασης,
+  αρχεία καταγραφής, η πολιτική σύνδεσης, κανάλια ειδοποιήσεων, παρακολούθηση) λειτουργούν μόνο με αυτόν τον τρόπο.
+
+Κάθε εντολή παρατίθεται με τις επιλογές, τη λειτουργία, το τελικό σημείο και τις εγγραφές ελέγχου της στην [αναφορά εντολών](./reference.mdx), που παράγεται από
+το ίδιο το εργαλείο.
 
 ## Εντολές {#commands}
 
-| Εντολή | Τι κάνει | Σελίδα |
-|---|---|---|
-| `mcp` | Ο τοπικός διακομιστής MCP μόνο για ανάγνωση μέσω stdin/stdout για πράκτορες προγραμματισμού | [contextindex mcp](./mcp.md) |
-| `index [project ...] [--full]` | Ευρετηριάζει έργα σε αυτή τη διεργασία | [contextindex index](./index-command.md) |
-| `search <query> [--project id] [--mode …] [--limit n]` | Εκτελεί αναζήτηση στο ευρετήριο | [contextindex search](./search.md) |
-| `projects list`, `projects add`, `projects remove` | Παραθέτει, δημιουργεί και αφαιρεί έργα | [contextindex projects](./projects.md) |
-| `setup-admin`, `reset-password`, `unlock` | Δημιουργεί τον πρώτο διαχειριστή, επαναφέρει έναν κωδικό πρόσβασης, αίρει έναν αποκλεισμό | [Χρήστες](./users.md) |
-| `models list`, `download`, `verify`, `delete` | Διαχειρίζεται τα τοπικά μοντέλα ενσωματώσεων | [contextindex models](./models.md) |
-| `plugins list`, `install`, `uninstall` | Διαχειρίζεται πακέτα προσθέτων | [contextindex plugins](./plugins.md) |
-| `migrate [status]` | Εμφανίζει ή εφαρμόζει μετεγκαταστάσεις σχήματος | [contextindex migrate](./migrate.md) |
-| `backup`, `backup verify` | Δημιουργεί και ελέγχει επαληθευμένα αντίγραφα ασφαλείας | [contextindex backup](./backup.md) |
-| `info`, `version`, `--version` | Στοιχεία εγκατάστασης και έκδοση | [info και version](./info.md) |
-| `service install`, `uninstall`, `status` | Εκτελεί τον web host ως υπηρεσία Windows ή υπηρεσία systemd | [contextindex service](./service.md) |
-| `help`, `--help`, `-h` | Εκτυπώνει το κείμενο χρήσης | [παρακάτω](#usage-text) |
+Οι εντολές έχουν τη μορφή `contextindex <noun> <verb> [arguments] [options]`. Οι ομάδες (όλες οι εντολές: [αναφορά εντολών](./reference.mdx)):
+
+| Ομάδα | Τι καλύπτει | Λειτουργία | Σελίδα |
+|---|---|---|---|
+| `mcp` | Ο τοπικός διακομιστής MCP μόνο για ανάγνωση μέσω stdin/stdout για πράκτορες προγραμματισμού | τοπική | [contextindex mcp](./mcp.md) |
+| `index`, `indexing status`, `runs …` | Ευρετηρίαση έργων (σε αυτή τη διεργασία ή με τοποθέτηση εκτελέσεων σε ουρά στον διακομιστή)· κατάσταση εκτελέσεων με ζωντανή πρόοδο, αρχείο καταγραφής, διαγνωστικά, ακύρωση, νέα προσπάθεια | και οι δύο / απομακρυσμένη | [contextindex index](./index-command.md) |
+| `search`, `documents …`, `entities …`, `tables show`, `graph …`, `reports …` | Αναζήτηση και οι προβολές γνώσης | και οι δύο / απομακρυσμένη | [contextindex search](./search.md) |
+| `projects …` | Δημιουργία, εμφάνιση, ενημέρωση, ενεργοποίηση, απενεργοποίηση και αφαίρεση έργων· φάκελοι, κανόνες αρχείων, σύνδεσμοι, Git, δομή, μοντέλο ενσωματώσεων, βάση δεδομένων | και οι δύο / απομακρυσμένη | [contextindex projects](./projects.md) |
+| `api-keys …` | Δημιουργία (χρήστης, εύρη, λήξη), λίστα και ανάκληση κλειδιών API | και οι δύο | [Απομακρυσμένη λειτουργία](./remote-mode.md#api-keys) |
+| `users …`, `permissions …`, `sign-in …`, `oauth-clients …` | Χρήστες, δικαιώματα έργων, η πολιτική σύνδεσης, πελάτες OAuth· `setup-admin`, `reset-password`, `unlock`, `reset-sign-in-methods` | και οι δύο / απομακρυσμένη | [Χρήστες](./users.md) |
+| `account …`, `alerts …` | Οι δικές σας ειδοποιήσεις, γλώσσα και χρήση· το καμπανάκι ειδοποιήσεων | απομακρυσμένη | [αναφορά εντολών](./reference.mdx#account) |
+| `models …`, `embedding …` | Μοντέλα ενσωματώσεων (κατάλογος και Hugging Face), προφίλ, υλικό (συσκευές, καθήλωση, εκφόρτωση λόγω αδράνειας, φόρτωση και εκφόρτωση), DirectML | και οι δύο / απομακρυσμένη | [contextindex models](./models.md) |
+| `chat …` | Συνομιλίες και τα μοντέλα συνομιλίας (λήψη, φόρτωση, εξαγωγή, συσκευές, ρυθμίσεις, μυστικά) | απομακρυσμένη | [αναφορά εντολών](./reference.mdx#chat) |
+| `monitoring …`, `logs …`, `observability …`, `audit …` | Παρακολούθηση, ο χώρος αποθήκευσης καταγραφών, εξαγωγή τηλεμετρίας, το αρχείο ελέγχου | απομακρυσμένη (audit: και οι δύο) | [αναφορά εντολών](./reference.mdx#monitoring) |
+| `settings …`, `notifications …`, `updates …`, `usage-statistics …`, `database …`, `connectors …`, `storage …`, `source-policy …`, `support` | Διαχείριση συστήματος | και οι δύο / απομακρυσμένη | [αναφορά εντολών](./reference.mdx#settings) |
+| `plugins …` | Πακέτα προσθέτων, εγκρίσεις, άδειες, κλειδιά εκδοτών | και οι δύο / απομακρυσμένη | [contextindex plugins](./plugins.md) |
+| `setup-token`, `migrate`, `backup`, `info`, `version`, `service …` | Αρχική ρύθμιση, μετεγκαταστάσεις σχήματος, αντίγραφα ασφαλείας, στοιχεία εγκατάστασης, η υπηρεσία | τοπική | [contextindex migrate](./migrate.md), [backup](./backup.md), [info](./info.md), [service](./service.md) |
+| `help`, `--help`, `-h` | Εκτυπώνει το κείμενο χρήσης | – | [παρακάτω](#usage-text) |
 
 ## Από πού μπορείτε να το αποκτήσετε {#where-to-get-it}
 
@@ -85,42 +97,28 @@ docker compose exec contextindex contextindex models download
 ## Χρήση {#usage}
 
 ```text
-contextindex <command> [arguments] [--data <data-directory>]
+contextindex <command> [arguments] [options]
 ```
 
 ### Ορίσματα και επιλογές {#arguments-and-options}
 
-Ο αναλυτής είναι σκόπιμα μικρός και δεν έχει εξαρτήσεις:
-
-- Η **πρώτη** λέξη που δεν αρχίζει με `--` είναι η εντολή· κάθε επόμενη τέτοια λέξη είναι όρισμα θέσης (για παράδειγμα τα
-  αναγνωριστικά έργων του `index` ή οι λέξεις ενός ερωτήματος `search`).
-- Τα `--name value` και `--name=value` ορίζουν μια επιλογή. Μια επιλογή είναι **σημαία** (χωρίς τιμή) μόνο όταν είναι μία από τις `--full`, `--help`,
-  `--accept-license`, `--version`, `--status`, `--confirm-backup`, `--skip-backup`, `--management-only`, `--allow-unverified`,
-  `--json` και `--no-start`. Κάθε άλλη επιλογή λαμβάνει την επόμενη λέξη ως τιμή της, εκτός αν αυτή η λέξη αρχίζει με `--`.
-- Μια επιλογή που δίνεται δύο φορές διατηρεί την **τελευταία** τιμή της. Εξαίρεση αποτελεί το `--folder` του `projects add`: μπορεί να επαναληφθεί.
-- **Οι άγνωστες επιλογές είναι σφάλματα.** Κάθε εντολή δέχεται μόνο τις δικές της επιλογές (μαζί με τα `--data` και `--help`). Οποιαδήποτε άλλη επιλογή, καθώς και μια
-  επιλογή χωρίς την τιμή της (`--project` στο τέλος, `--data` χωρίς κατάλογο), σταματά την εντολή πριν εκτελέσει οποιαδήποτε ενέργεια, με
-  το κείμενο χρήσης και κωδικό εξόδου `2`:
-  <span class="ci-msg">error: Unknown option '--projct' for 'search'. Its options: --project, --mode, --limit.</span>,
+- Μια εντολή αποτελείται από μία έως τρεις λέξεις (`index`, `projects add`, `embedding hardware pin`)· υπερισχύει η μεγαλύτερη εντολή που ταιριάζει με τις πρώτες λέξεις.
+  Κάθε επόμενη λέξη που δεν αρχίζει με `--` είναι όρισμα θέσης (για παράδειγμα τα αναγνωριστικά έργων του `index` ή οι
+  λέξεις ενός ερωτήματος `search`).
+- Τα `--name value` και `--name=value` ορίζουν μια επιλογή. Κάθε εντολή γνωρίζει ποιες από τις επιλογές της είναι **σημαίες** (χωρίς τιμή), οπότε μια σημαία δεν
+  καταναλώνει ποτέ την επόμενη λέξη. Το `--flag=value` είναι σφάλμα (<span class="ci-msg">error: The option '--json' takes no value.</span>).
+- Μια επιλογή που δίνεται δύο φορές διατηρεί την **τελευταία** τιμή της, εκτός από τις επιλογές που επισημαίνονται ως *επαναλαμβανόμενες* στην αναφορά (για παράδειγμα το `--folder`).
+- **Οι άγνωστες επιλογές είναι σφάλματα.** Κάθε εντολή δέχεται μόνο τις δικές της επιλογές και τις καθολικές. Οποιαδήποτε άλλη επιλογή, καθώς και μια επιλογή
+  χωρίς την τιμή της, σταματά την εντολή πριν εκτελέσει οποιαδήποτε ενέργεια, με τη βοήθεια της εντολής και κωδικό εξόδου `2`:
+  <span class="ci-msg">error: Unknown option '--projct' for 'search'. Its options: --project, --mode, --limit, ….</span>,
   <span class="ci-msg">error: Unknown option '--full': 'mcp' has no options.</span> ή
-  <span class="ci-msg">error: The option '--project' needs a value.</span> Οι προηγούμενες εκδόσεις αγνοούσαν τις άγνωστες επιλογές, οπότε
-  το `contextindex index --project shop` ευρετηρίαζε κάθε έργο.
-- Το `--help` (ή το `-h`) μετά από μια εντολή εκτυπώνει επίσης το κείμενο χρήσης, με κωδικό εξόδου `0`.
-- Οι επιλογές μπορούν να βρίσκονται οπουδήποτε, πριν ή μετά την εντολή και τα ορίσματά της.
-
-| Εντολή | Οι επιλογές της |
-|---|---|
-| `mcp`, `reset-password`, `unlock`, `version` | καμία |
-| `index` | `--full` |
-| `search` | `--project`, `--mode`, `--limit` |
-| `projects` | `--name`, `--schedule`, `--folder` |
-| `setup-admin` | `--display-name`, `--email` |
-| `models` | `--accept-license` |
-| `plugins` | `--allow-unverified` |
-| `migrate` | `--status`, `--confirm-backup`, `--skip-backup` |
-| `backup` | `--output`, `--management-only` |
-| `info` | `--json` |
-| `service` | `--web`, `--name`, `--account`, `--user`, `--no-start` |
+  <span class="ci-msg">error: The option '--project' needs a value.</span>
+- Το `contextindex <command> --help` εκτυπώνει τη χρήση, τη λειτουργία, το τελικό σημείο, τις εγγραφές ελέγχου και τις επιλογές της εντολής (κωδικός εξόδου `0`)·
+  το `contextindex <noun>` μόνο του εκτελεί το `<noun> list` όπου υπάρχει (`projects`, `models`, `plugins`), διαφορετικά παραθέτει τις εντολές του ουσιαστικού.
+- Οι επιλογές μπορούν να βρίσκονται οπουδήποτε μετά την εντολή· τα `--data`, `--server` και `--api-key-file` και πριν από αυτήν.
+- Οι καταστροφικές εντολές ζητούν επιβεβαίωση πριν ενεργήσουν, όπως τα παράθυρα επιβεβαίωσης της διεπαφής ιστού. Χωρίς τερματικό (scripts, ανακατευθυνόμενη
+  είσοδος) απαιτούν `--yes`· οι πληκτρολογημένες επιβεβαιώσεις της διεπαφής (ένα αναγνωριστικό έργου, `DELETE`, `CHANGE ALL`, ένα αναγνωριστικό προσθέτου) πληκτρολογούνται στην προτροπή
+  ή δίνονται με το `--yes`.
 
 :::warning[Περικλείετε διαδρομές και ερωτήματα σε εισαγωγικά]
 
@@ -129,66 +127,37 @@ PowerShell και στο bash, ένα `;` εκτός εισαγωγικών τε
 
 :::
 
-### Καθολική επιλογή {#global-option}
+### Καθολικές επιλογές {#global-option}
 
 | Επιλογή | Αποτέλεσμα |
 |---|---|
-| `--data <dir>` | Ο κατάλογος δεδομένων για αυτή την κλήση. Υπερισχύει των `ContextIndex__DataDirectory` και `CONTEXTINDEX_DATA`. |
+| `--data <dir>` | Τοπική λειτουργία: ο κατάλογος δεδομένων για αυτή την κλήση. Υπερισχύει των `ContextIndex__DataDirectory` και `CONTEXTINDEX_DATA`. |
+| `--server <url>` | Απομακρυσμένη λειτουργία: η διεύθυνση του διακομιστή (προεπιλογή `CONTEXTINDEX_SERVER`). Όχι μαζί με `--data`. |
+| `--api-key-file <file>` | Απομακρυσμένη λειτουργία: ένα αρχείο με το κλειδί API (προεπιλογή `CONTEXTINDEX_API_KEY`). Το κλειδί δεν δίνεται ποτέ ως επιλογή στη γραμμή εντολών. |
+| `--json` | Εκτύπωση του αποτελέσματος ως JSON (στην απομακρυσμένη λειτουργία το JSON του API). Τη διαθέτει κάθε εντολή ανάγνωσης. |
+| `--yes` | Επιβεβαίωση μιας καταστροφικής ενέργειας χωρίς ερώτηση (scripts). |
+| `--help` | Εμφάνιση της βοήθειας της εντολής. |
 
 ### Κείμενο χρήσης {#usage-text}
 
-Τα `contextindex help`, `contextindex --help` και `contextindex -h` εκτυπώνουν το παρακάτω κείμενο χρήσης και τερματίζονται με κωδικό εξόδου `0`.
-Το `contextindex` χωρίς εντολή το εκτυπώνει επίσης, αλλά τερματίζεται με κωδικό εξόδου `1`. Μια άγνωστη εντολή εκτυπώνει
+Τα `contextindex help`, `contextindex --help` και `contextindex -h` εκτυπώνουν το κείμενο χρήσης και τερματίζονται με κωδικό εξόδου `0`· το `contextindex`
+χωρίς εντολή το εκτυπώνει επίσης, αλλά τερματίζεται με κωδικό εξόδου `1`. Παραθέτει κάθε εντολή με τη λειτουργία της (`L` τοπική, `R` απομακρυσμένη, `LR` και οι δύο)
+και τη σύνοψή της, και παράγεται από τους ίδιους ορισμούς με την [αναφορά εντολών](./reference.mdx). Μια άγνωστη εντολή εκτυπώνει
 <span class="ci-msg">error: Unknown command '&lt;command&gt;'.</span> και στη συνέχεια το κείμενο χρήσης, με κωδικό εξόδου `2`.
 
 ```text
 ContextIndex command-line tool
 
-Usage: contextindex <command> [arguments] [--data <data-directory>]
+Usage: contextindex <command> [arguments] [options]
 
-Commands:
-  mcp                                   Run the local read-only MCP server on stdio (for coding agents).
-  index [project ...] [--full]          Index projects in-process (all enabled projects by default).
-  search <query> [--project id] [--mode hybrid|keyword|semantic] [--limit n]
-  projects list
-  projects add <id> [--name N] [--schedule Manual|Interval|Watch|Inherit]
-               --folder name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local|approved][;git=mode]
-                                        Repeat --folder for more folders. After name=path the parts may come in any
-                                        order: ref= indexes a branch, tag or commit; remote= (with ref=) a mirror of a
-                                        remote repository (path empty: name=); git= sets the Git mode explicitly
-                                        (Auto|WorkingTree|Ref|RemoteMirror|None).
-  projects remove <id>                  Remove a project and its index data (source files are never touched).
-  setup-admin [user] [--display-name N] [--email E]   Create the first administrator (password via prompt
-                                        or CONTEXTINDEX_ADMIN_PASSWORD).
-  reset-password <user>                 Reset a user's password (also unlocks the account).
-  unlock <user>                         Clear a sign-in lockout.
-  models list|download|verify|delete [model] [--accept-license]
-                                        Manage local embedding models (default: multilingual-e5-small). Models with
-                                        license terms (EmbeddingGemma: Gemma Terms of Use) need --accept-license.
-  plugins list                          List plugin packages with status and publisher verification.
-  plugins install <package.cipkg> [--allow-unverified]
-                                        Install or update a plugin package (validated and signature-checked like an
-                                        upload in the UI; a running server picks it up without a restart). It runs
-                                        only after an administrator approved it (Administration > Plugins).
-  plugins uninstall <plugin-id>         Revoke, deactivate and remove an installed plugin package.
-  migrate [status] [--confirm-backup] [--skip-backup]
-                                        Show or apply pending schema migrations of the management database and the
-                                        project databases (SQLite: verified backup first; PostgreSQL: back up with
-                                        pg_dump, then confirm with --confirm-backup). See docs/UPGRADING.md.
-  backup [--output dir] [--management-only]
-                                        Verified backup of the SQLite databases, the key ring and database.json.
-  backup verify <dir>                   Check a backup against its manifest (hashes, SQLite integrity).
-  info [--json]                         Show version, build, runtime, data directory, database and model status as
-                                        JSON (the only format; --json may be given explicitly).
-  service install|uninstall|status      Run the web host as a Windows service or systemd service ('contextindex service'
-                                        shows the options). See docs/DEPLOYMENT.md, "Running as a service".
-  version | --version                   Show the version (--version prints only the version number).
+Commands (contextindex <command> --help shows the options of a command; L = local, R = remote mode):
 
-Configuration: --data or ContextIndex__DataDirectory; database: ContextIndex__Database__Provider (Sqlite|PostgreSql)
-and ContextIndex__Database__ConnectionString.
+  mcp                                          L   Run the local read-only MCP server on stdio (for coding agents).
 
-Exit codes: 0 success; 1 see the command (e.g. a project failed to index); 2 the command could not run (an "error:" line
-says why); 3 a server could not be reached or did not answer in time (database server, model download host).
+  index [project ...]                          LR  Index projects: in this process (local), or queue runs on the server (remote; --wait follows them).
+
+  search <query>                               LR  Search the index (hybrid, keyword or semantic).
+  …
 ```
 
 ## Διαμόρφωση {#configuration}
@@ -214,6 +183,9 @@ says why); 3 a server could not be reached or did not answer in time (database s
 | `ContextIndex__AllowedSourceRoots__0`, `__1`, … | Οι επιτρεπόμενοι ριζικοί κατάλογοι πηγών βάσει των οποίων το `projects add` ελέγχει τους φακέλους. |
 | `ContextIndex__Models__DownloadBaseUrl` | Ένας κατοπτρικός διακομιστής για το `models download`. |
 | `CONTEXTINDEX_ADMIN_PASSWORD` | Ο κωδικός πρόσβασης για τα `setup-admin` και `reset-password`, χωρίς προτροπή εισαγωγής. |
+| `CONTEXTINDEX_USER_PASSWORD` | Ο κωδικός πρόσβασης του `users create`, χωρίς προτροπή εισαγωγής. |
+| `CONTEXTINDEX_SECRET` | Η τιμή των `sign-in secret-set`, `chat secrets set` και `notifications set --smtp-password`, χωρίς προτροπή εισαγωγής. |
+| `CONTEXTINDEX_SERVER`, `CONTEXTINDEX_API_KEY` | Απομακρυσμένη λειτουργία: ο διακομιστής και το κλειδί API ([Απομακρυσμένη λειτουργία](./remote-mode.md)). |
 | `Logging__LogLevel__ContextIndex` | Περισσότερη έξοδος καταγραφής, για παράδειγμα `Information` ή `Debug` (προεπιλογή: μόνο προειδοποιήσεις και σφάλματα). |
 
 ### Ο κατάλογος δεδομένων {#the-data-directory}
@@ -261,9 +233,10 @@ first.</span> Μια βάση δεδομένων από **νεότερη** έκ�
 
 ## Έξοδος {#output}
 
-- Τα αποτελέσματα αποστέλλονται στην **τυπική έξοδο**: απλό κείμενο, ένα στοιχείο ανά γραμμή, και JSON για το `info`.
-- Οι **προειδοποιήσεις** (γραμμές που ξεκινούν με `warning: `), τα **σφάλματα** (`error: `), η πρόοδος (`models download`), οι προτροπές και όλες οι καταγραφές αποστέλλονται στην
-  **τυπική έξοδο σφαλμάτων**. Επομένως, η ανακατεύθυνση της τυπικής εξόδου καταγράφει μόνο τα αποτελέσματα.
+- Τα αποτελέσματα αποστέλλονται στην **τυπική έξοδο**: απλό κείμενο (πίνακες και γραμμές `name: value`) ή JSON με `--json` (κάθε εντολή ανάγνωσης· στην απομακρυσμένη
+  λειτουργία το JSON του API). Το `info` εκτυπώνει πάντα JSON.
+- Οι **προειδοποιήσεις** (γραμμές που ξεκινούν με `warning: `), τα **σφάλματα** (`error: `), οι σημειώσεις (`note: `), η πρόοδος, οι προτροπές και όλες οι καταγραφές αποστέλλονται στην
+  **τυπική έξοδο σφαλμάτων**. Επομένως, η ανακατεύθυνση της τυπικής εξόδου καταγράφει μόνο τα αποτελέσματα· το `api-keys create` εκτυπώνει εκεί μόνο το μυστικό.
 - Επίπεδο καταγραφής: προειδοποιήσεις και σφάλματα από προεπιλογή. Περισσότερες λεπτομέρειες: `Logging__LogLevel__ContextIndex=Information`.
 - Τα κείμενα είναι στα αγγλικά· το CLI δεν χρησιμοποιεί τις γλώσσες του περιβάλλοντος χρήστη.
 
@@ -272,24 +245,32 @@ first.</span> Μια βάση δεδομένων από **νεότερη** έκ�
 | Κωδικός | Σημασία |
 |---|---|
 | `0` | Επιτυχία. Επίσης: `help`, `--help`, `-h`· αναζήτηση χωρίς αποτελέσματα· `index` όταν κάθε έργο ολοκληρώθηκε με κατάσταση *Succeeded* ή *CompletedWithErrors*. |
-| `1` | Δεν δόθηκε εντολή (εμφανίζεται το κείμενο χρήσης). `index`: τουλάχιστον ένα έργο απέτυχε, ακυρώθηκε ή ευρετηριαζόταν από άλλη διεργασία. `models verify`: ένα αρχείο λείπει ή έχει λανθασμένο άθροισμα ελέγχου. `models delete`: το μοντέλο δεν είναι εγκατεστημένο. `migrate`: δεν ήταν δυνατός ο έλεγχος ή η αναβάθμιση μιας βάσης δεδομένων έργου. |
-| `2` | Δεν ήταν δυνατή η εκτέλεση της εντολής· μια γραμμή `error: …` εξηγεί την αιτία (άγνωστη εντολή, άγνωστη επιλογή ή επιλογή χωρίς την τιμή της, όρισμα που λείπει, σφάλμα επικύρωσης, άγνωστος χρήστης ή μοντέλο, απόρριψη μετεγκατάστασης, αποτυχία δημιουργίας αντιγράφου ασφαλείας, άλλο σφάλμα βάσης δεδομένων, κατάσταση σφάλματος HTTP από σύστημα λήψεων, …). `migrate status`: η βάση δεδομένων προέρχεται από νεότερη έκδοση. |
-| `3` | **Δεν ήταν δυνατή η επικοινωνία με έναν διακομιστή** ή δεν απάντησε εγκαίρως: ο διακομιστής της βάσης δεδομένων PostgreSQL ή το σύστημα λήψης μοντέλων. Μια γραμμή `error:` αναφέρει με ποιο σύστημα δεν ήταν δυνατή η επικοινωνία και τι πρέπει να ελέγξετε, για παράδειγμα <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> ή <span class="ci-msg">error: Network error: …. Check the network connection and the proxy settings (HTTPS_PROXY), then try again.</span> Μια νέα προσπάθεια αργότερα μπορεί να βοηθήσει. |
+| `1` | Δεν δόθηκε εντολή (εμφανίζεται το κείμενο χρήσης). `index`: τουλάχιστον ένα έργο απέτυχε, ακυρώθηκε ή ευρετηριαζόταν από άλλη διεργασία. `runs show --watch`: η εκτέλεση δεν ολοκληρώθηκε με επιτυχία. `models verify`: ένα αρχείο λείπει ή έχει λανθασμένο άθροισμα ελέγχου. `models delete`: το μοντέλο δεν είναι εγκατεστημένο. `migrate`: δεν ήταν δυνατός ο έλεγχος ή η αναβάθμιση μιας βάσης δεδομένων έργου. Δόθηκε αρνητική απάντηση σε μια επιβεβαίωση. |
+| `2` | Δεν ήταν δυνατή η εκτέλεση της εντολής· μια γραμμή `error: …` εξηγεί την αιτία (άγνωστη εντολή, άγνωστη επιλογή ή επιλογή χωρίς την τιμή της, όρισμα που λείπει, σφάλμα επικύρωσης, δεν βρέθηκε, σύγκρουση, απόρριψη μετεγκατάστασης, αποτυχία δημιουργίας αντιγράφου ασφαλείας, άλλο σφάλμα βάσης δεδομένων, `--yes` που λείπει χωρίς τερματικό, …). `migrate status`: η βάση δεδομένων προέρχεται από νεότερη έκδοση. |
+| `3` | **Δεν ήταν δυνατή η επικοινωνία με έναν διακομιστή** ή δεν απάντησε εγκαίρως: ο διακομιστής της βάσης δεδομένων PostgreSQL, το σύστημα λήψης μοντέλων ή, στην απομακρυσμένη λειτουργία, ο διακομιστής ContextIndex (επίσης οι απαντήσεις του `5xx` και `429`). Μια γραμμή `error:` αναφέρει με ποιο σύστημα δεν ήταν δυνατή η επικοινωνία και τι πρέπει να ελέγξετε, για παράδειγμα <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> Μια νέα προσπάθεια αργότερα μπορεί να βοηθήσει. |
+| `4` | Απομακρυσμένη λειτουργία: ο διακομιστής απέρριψε το κλειδί API (`401`: άγνωστο, ληγμένο ή ανακληθέν κλειδί, απενεργοποιημένος κάτοχος) ή το δικαίωμά του (`403`: για παράδειγμα κλειδί χωρίς το εύρος `write` ή `admin`). |
 | `service status` | `3`: εγκατεστημένη αλλά δεν εκτελείται· `4`: δεν είναι εγκατεστημένη (δείτε [contextindex service](./service.md#exit-codes)). |
 
-Τα σφάλματα δικτύου δεν καταλήγουν πλέον σε μη χειριζόμενη εξαίρεση με ίχνος στοίβας. Τα script μπορούν να βασίζονται στο `0` για επιτυχία, να επαναλαμβάνουν την προσπάθεια στο `3` και να διαβάζουν
-την έξοδο για οποιονδήποτε άλλο κωδικό.
+Τα script μπορούν να βασίζονται στο `0` για επιτυχία, να επαναλαμβάνουν την προσπάθεια στο `3`, να ελέγχουν το κλειδί στο `4` και να διαβάζουν την έξοδο για οποιονδήποτε άλλο κωδικό.
 
 ## Παράλληλη εκτέλεση με την εφαρμογή ιστού {#running-next-to-the-web-app}
 
 - Η **Ευρετηρίαση** αποκτά το ίδιο κλείδωμα ανά έργο με την εφαρμογή ιστού (ένα αρχείο στο `<data>/locks`), οπότε ένα έργο δεν ευρετηριάζεται ποτέ από δύο
-  διεργασίες ταυτόχρονα. Το `contextindex index` παραλείπει ένα έργο που ευρετηριάζεται από την εφαρμογή ιστού και το αναφέρει.
-- Οι αλλαγές σε **έργα, μοντέλα και πρόσθετα** που πραγματοποιούνται από το CLI γίνονται ορατές στην εφαρμογή ιστού που εκτελείται: ένα μοντέλο που έχει ληφθεί χρησιμοποιείται στην επόμενη
-  εκτέλεση ευρετηρίασής της, ενώ ένα εγκατεστημένο πακέτο προσθέτου εμφανίζεται στην ενότητα *Διαχείριση → Πρόσθετα* χωρίς επανεκκίνηση.
+  διεργασίες ταυτόχρονα. Το `contextindex index` παραλείπει ένα έργο που ευρετηριάζεται από την εφαρμογή ιστού και το αναφέρει· το `contextindex index --server …`
+  αντί γι' αυτό τοποθετεί την εκτέλεση σε ουρά στον διακομιστή.
+- Οι αλλαγές σε **έργα και ρυθμίσεις** στην τοπική λειτουργία **σηματοδοτούνται** σε μια εφαρμογή ιστού στον ίδιο κατάλογο δεδομένων: το CLI γράφει ένα μικρό αρχείο
+  στο `<data>/signals`, η εφαρμογή ιστού το διαβάζει μέσα σε δύο δευτερόλεπτα και αντιδρά σαν να είχε γίνει η αλλαγή στη διεπαφή της (ανανεώνει τους
+  παρατηρητές φακέλων της, τοποθετεί σε ουρά μια εκτέλεση λόγω αλλαγής διαμόρφωσης, ακυρώνει τις εκτελέσεις ενός έργου που αφαιρέθηκε, φορτώνει ξανά τις ρυθμίσεις συστήματος). Οι χρήστες,
+  τα δικαιώματα και τα κλειδιά API διαβάζονται από τη βάση δεδομένων σε κάθε αίτημα (τα δικαιώματα αποθηκεύονται προσωρινά για περίπου 20 δευτερόλεπτα).
+- Οι αλλαγές σε **μοντέλα και πρόσθετα** που πραγματοποιούνται από το CLI γίνονται ορατές στην εφαρμογή ιστού που εκτελείται: ένα μοντέλο που έχει ληφθεί χρησιμοποιείται στην επόμενη εκτέλεση ευρετηρίασής της, ενώ ένα
+  εγκατεστημένο πακέτο προσθέτου εμφανίζεται στην ενότητα *Διαχείριση → Πρόσθετα* χωρίς επανεκκίνηση.
+- Ό,τι κρατά **στη μνήμη** ένας διακομιστής που εκτελείται (συσκευές φορτωμένων μοντέλων, το περιβάλλον εκτέλεσης της συνομιλίας, η ευρετηρίαση σε εξέλιξη, ο χώρος αποθήκευσης καταγραφών, η πολιτική
+  σύνδεσης, τα κανάλια ειδοποιήσεων, η παρακολούθηση) δεν μπορεί να αλλάξει από άλλη διεργασία: αυτές οι εντολές είναι μόνο απομακρυσμένες και το αναφέρουν
+  όταν λείπει το `--server`.
 - Οι **αλλαγές σχήματος** εκτελούνται διαδοχικά μέσω κλειδώματος (SQLite: `<database file>.schema.lock`· PostgreSQL: συμβουλευτικό κλείδωμα).
 - Με το **PostgreSQL**, κάθε διεργασία CLI έχει τις δικές της δεξαμενές συνδέσεων. Αφήστε περιθώριο για αυτές στο `max_connections` του διακομιστή.
-- Οι αλλαγές λογαριασμών (`unlock`, `reset-password`), οι αποδοχές αδειών χρήσης μοντέλων και οι αλλαγές πακέτων προσθέτων εγγράφονται στο αρχείο ελέγχου
-  με το `cli` ως εκτελούντα.
+- Κάθε αλλαγή στην τοπική λειτουργία εγγράφεται στο αρχείο ελέγχου με εκτελούντα το `cli:<operating-system user>` στο κανάλι `cli`· στην απομακρυσμένη
+  λειτουργία εκτελών είναι ο κάτοχος του κλειδιού API, στο κανάλι `api`.
 
 ## Σχετικές σελίδες {#related-pages}
 

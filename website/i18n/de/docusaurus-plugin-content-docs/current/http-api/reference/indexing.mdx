@@ -17,6 +17,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`GET /api/v1/manage/runs`](#get-manage-runs) | Letzte Indizierungsläufe der Projekte, die der Aufrufer verwalten darf. | Sitzung |
 | [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Einen eingereihten oder laufenden Indizierungslauf abbrechen. | Sitzung |
 | [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Indizierungsdiagnosen (pro Datei und Phase) der Projekte, die der Aufrufer verwalten darf, filterbar nach Projekt, Lauf und Schweregrad. | Sitzung |
+| [`GET /api/v1/indexing/watch`](#get-indexing-watch) | Ob Git auf dem Server verfügbar ist, und der Überwachungsstatus der lesbaren Projekte mit den Ordnern, die gerade nicht überwacht werden. | Lesen |
 
 ## `GET /api/v1/manage/runs` {#get-manage-runs}
 
@@ -24,8 +25,8 @@ Letzte Indizierungsläufe der Projekte, die der Aufrufer verwalten darf.
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
@@ -49,7 +50,7 @@ Letzte Indizierungsläufe der Projekte, die der Aufrufer verwalten darf.
 **Beispiel**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/runs"
 ```
 
@@ -59,8 +60,8 @@ Einen eingereihten oder laufenden Indizierungslauf abbrechen.
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -87,7 +88,7 @@ Einen eingereihten oder laufenden Indizierungslauf abbrechen.
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/cancel"
 ```
@@ -98,8 +99,8 @@ Indizierungsdiagnosen (pro Datei und Phase) der Projekte, die der Aufrufer verwa
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
@@ -126,8 +127,36 @@ Indizierungsdiagnosen (pro Datei und Phase) der Projekte, die der Aufrufer verwa
 **Beispiel**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/runs/diagnostics"
+```
+
+## `GET /api/v1/indexing/watch` {#get-indexing-watch}
+
+Ob Git auf dem Server verfügbar ist, und der Überwachungsstatus der lesbaren Projekte mit den Ordnern, die gerade nicht überwacht werden.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexingWatchStatus`](#schema-indexingwatchstatus) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/indexing/watch"
 ```
 
 ## Schemas {#schemas}
@@ -205,5 +234,30 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `peakWorkingSetBytes` | Ganzzahl (int64) | nein |  |
 | `filesPerSecond` | Zahl (double), null zulässig | nein |  |
 | `embeddingsPerSecond` | Zahl (double), null zulässig | nein |  |
+
+### `IndexingWatchStatus` {#schema-indexingwatchstatus}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `gitAvailable` | boolesch | ja |  |
+| `projects` | Array von [`ProjectWatchState`](#schema-projectwatchstate) | ja |  |
+
+### `ProjectWatchState` {#schema-projectwatchstate}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `mode` | Zeichenfolge | ja |  |
+| `watched` | boolesch | ja |  |
+| `problems` | Array von [`WatchProblem`](#schema-watchproblem) | ja |  |
+
+### `WatchProblem` {#schema-watchproblem}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `folder` | Zeichenfolge | ja |  |
+| `message` | Zeichenfolge | ja |  |
+| `at` | Zeichenfolge (date-time) | ja |  |
 
 {/* END GENERATED API REFERENCE */}

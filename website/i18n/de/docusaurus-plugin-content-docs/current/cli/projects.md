@@ -1,20 +1,26 @@
 ---
 title: "contextindex projects"
-description: "Projekte über die Befehlszeile auflisten, erstellen und entfernen: Ordnerspezifikation, Zeitpläne, Validierungsmeldungen und Beispiele."
+description: "Projekte über die Befehlszeile erstellen, anzeigen, ändern und entfernen: die Ordnerspezifikation und ihre Erkennung der Ordnerart, Ordner, Verknüpfungen, Zeitpläne, Validierungsmeldungen und Beispiele."
 ---
 
-`contextindex projects` verwaltet Projekte ohne die Web-App: für skriptgesteuerte Einrichtungen, Container und Server ohne Browser. Die
-Web-App zeigt hier erstellte Projekte sofort an und bietet alle Einstellungen, die in der CLI fehlen (Beschreibungen, Links, Erweiterungen,
-Ausschlüsse, Speicher, Berechtigungen).
+`contextindex projects` verwaltet Projekte ohne die Web-App: für skriptgesteuerte Einrichtungen, Container und Server ohne Browser. Es
+bietet jede Einstellung der Projektseiten: Name, Beschreibung, Zeitplan, Aktivierungsstatus, Ordner mit ihren Dateiregeln, Verknüpfungen, das Embedding-Modell
+und die Projektdatenbank. Lokal arbeitet es auf dem Datenverzeichnis (eine laufende Web-App wird sofort über die Änderung informiert); mit
+`--server` verwendet es die HTTP-API ([Remote-Modus](./remote-mode.md)).
 
 ```text
-contextindex projects list
-contextindex projects add <id> [--name <name>] [--schedule Manual|Interval|Watch|Inherit] --folder <spec> [--folder <spec> ...]
-contextindex projects remove <id>
+contextindex projects list | show <id> | stats <id>
+contextindex projects add <id> [--name <name>] [--description <text>] [--schedule Manual|Interval|Watch|Inherit] [--interval-minutes <n>]
+                         [--folder <spec> ...] [--storage sqlite|postgresql|shared] [--embedding-model <id>] [--index]
+contextindex projects update <id> [--name …] [--description …] [--schedule …] [--interval-minutes …] [--enabled true|false]
+                         [--embedding-profile <id>|default] [--embedding-model <id>]
+contextindex projects enable <id> | disable <id> | remove <id>
+contextindex projects folders list|add|update|remove …    contextindex projects links list|add|remove …
+contextindex projects git <id> | structure <id>            contextindex projects embedding … | storage …   (remote)
 ```
 
-`contextindex projects` ohne Unterbefehl entspricht `projects list`. Jeder andere Unterbefehl schlägt mit
-<span class="ci-msg">error: Unknown projects sub-command. Use list, add or remove.</span> fehl (Exitcode `2`).
+`contextindex projects` ohne Unterbefehl entspricht `projects list`. Jeder Unterbefehl mit seinen Optionen:
+[Befehlsreferenz](./reference.mdx#projects).
 
 ## projects list {#projects-list}
 
@@ -50,7 +56,7 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 | Bestandteil | Standardwert | Bedeutung |
 |---|---|---|
 | `name=path` | erforderlich, an erster Stelle | Der Ordnername (1–63 Kleinbuchstaben, Ziffern, `-` oder `_`, innerhalb des Projekts eindeutig; Grossbuchstaben werden in Kleinbuchstaben umgewandelt) und sein **absoluter** Pfad aus Sicht dieses Rechners (oder des Containers). Lass bei einem Remote-Spiegel den Pfad leer: `mirror=`. |
-| `kind=` | `documentation` | `documentation`, `code` oder `mixed`. |
+| `kind=` | aus den Dateien, siehe unten | `documentation`, `code` oder `mixed`. |
 | `ref=` | – | Ein Branch, Tag oder Commit: Diese Ref wird aus Git-Objekten indiziert (Git-Modus `Ref`), niemals aus dem Arbeitsbaum. |
 | `remote=` | – | Eine Remote-Repository-URL (`https://`, `ssh://` oder `git@host:path`, ohne Zugangsdaten): ContextIndex verwaltet einen privaten Spiegel im Datenverzeichnis und indiziert die Ref (Git-Modus `RemoteMirror`). Erfordert ein `ref=` (davor oder danach). |
 | `scope=` | `local` | `local` oder `approved`. Freigegebene Quellen erhalten Agenten mit `approvedOnly=true`. |
@@ -71,6 +77,24 @@ behalten ihre Standardwerte; ändere sie in der Web-App.
 
 Bei Erfolg: <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> Das Projekt ist noch nicht indiziert: Führe
 [`contextindex index <id>`](./index-command.md) aus oder lass es gemäss seinem Zeitplan in der Web-App indizieren.
+
+### Die Ordnerart {#the-folder-kind}
+
+Die Art entscheidet, welche Dateien indiziert werden: Ein Dokumentationsordner indiziert die Dokumentationserweiterungen (und `.sql`), ein Codeordner die
+Codeerweiterungen (und README-Dateien), ein gemischter Ordner beide. Ohne `kind=` untersucht die CLI den Ordner (bis zu 5.000 Dateien, wobei sie
+versteckte Ordner, `node_modules`, `bin`, `obj`, `build` und ähnliche überspringt) und wählt:
+
+| Gefunden | Art |
+|---|---|
+| Überwiegend Codedateien (Dokumentationsdateien unter 20 %) | `code` |
+| Überwiegend Dokumentationsdateien (Codedateien unter 20 %) | `documentation` |
+| Ein echter Anteil von beidem oder keines von beidem | `mixed` |
+| Ein Remote-Spiegel (`remote=`) | `mixed` |
+
+Sie meldet ihre Wahl auf der Standardfehlerausgabe, zum Beispiel <span class="ci-msg">note: Folder 'src': kind=code (412 code files, 9
+documentation files; add ;kind=... to choose).</span> Ein Ordner, der auf diesem Rechner nicht gelesen werden kann (zum Beispiel ein Serverpfad im Remote-Modus),
+benötigt `kind=`: <span class="ci-msg">error: Folder 'docs': '/srv/docs' cannot be read here to choose its kind; add ;kind=code,
+;kind=documentation or ;kind=mixed.</span>
 
 ### Validierungsmeldungen {#validation-messages}
 
@@ -97,7 +121,7 @@ Weitere Fehler:
 
 | Meldung | Ursache |
 |---|---|
-| <span class="ci-msg">error: Usage: contextindex projects add &lt;id&gt; [--name N] [--schedule Manual\|Interval\|Watch\|Inherit] --folder name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode] ...</span> | Keine ID. |
+| <span class="ci-msg">error: Missing project id. Usage: contextindex projects add &lt;id&gt; [--name &lt;text&gt;] …</span> | Keine ID. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;' must start with name=path (name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode]).</span> | Der erste Bestandteil eines `--folder`-Werts enthält kein `=` oder keinen Namen. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;part&gt;' must look like key=value (…).</span> | Ein späterer Bestandteil ohne `=` oder ohne Wert (frühere Versionen stürzten hier ab). |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | Ein Bestandteil kommt zweimal vor. |
@@ -114,12 +138,14 @@ contextindex projects remove <id>
 Löscht das Projekt und seine Indexdaten und entfernt es aus Berechtigungen, Geltungsbereichen von API-Schlüsseln, Projektverknüpfungen, Läufen und Diagnosedaten. Seine
 Projektdatenbank wird **ausser Betrieb genommen**, nicht gelöscht: Die Datei oder PostgreSQL-Datenbank bleibt erhalten, bis ein Administrator sie unter
 *Administration → Datenbankverbindungen* entfernt. **Quelldateien und Repositorys werden niemals angetastet.** Ausgabe:
-<span class="ci-msg">Removed (index data deleted; source files untouched).</span> Es gibt keine Bestätigungsabfrage; die Löschung wird
-im Audit-Protokoll erfasst.
+<span class="ci-msg">Removed (index data deleted; source files untouched).</span> Wie die Weboberfläche fragt der Befehl zuerst nach
+(<span class="ci-msg">Delete project '&lt;id&gt;' and its index data (the source files stay)? [y/N]</span>); Skripte ohne Terminal
+geben `--yes` an. Die Löschung wird im Audit-Protokoll erfasst.
 
 | Meldung | Ursache |
 |---|---|
-| <span class="ci-msg">error: Usage: contextindex projects remove &lt;id&gt;</span> | Keine ID. |
+| <span class="ci-msg">error: Missing project id. Usage: contextindex projects remove &lt;id&gt;</span> | Keine ID. |
+| <span class="ci-msg">error: Delete project '&lt;id&gt;' and its index data (the source files stay)? Repeat with --yes to confirm (no terminal to ask on).</span> | Kein Terminal und kein `--yes`. |
 | <span class="ci-msg">error: Project '&lt;id&gt;' was not found.</span> | Falsche ID. |
 
 ## Beispiele {#examples}
@@ -133,7 +159,9 @@ contextindex projects add shop --name "Shop system" \
 contextindex projects add platform --schedule Interval \
   --folder "mirror=;kind=mixed;ref=main;remote=https://git.example.org/platform.git"
 contextindex projects list
-contextindex projects remove shop
+contextindex projects update shop --description "Shop system: docs and API" --schedule Watch
+contextindex projects folders update shop api --exclude "**/generated/**"
+contextindex projects remove shop --yes
 ```
 
 PowerShell (Backtick für Zeilenumbrüche):

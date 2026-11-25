@@ -9,7 +9,7 @@ description: HTTP API'nin çağrıyı yapanı nasıl tanıdığı (tarayıcı ot
 | Kimlik bilgisi | Nasıl gönderilir | Yapabilecekleri |
 |---|---|---|
 | [Tarayıcı oturumu](#browser-session) | `/account/login` adresinde oturum açıldığında oluşturulan `ContextIndex.Auth` çerezi | Kullanıcının rolünün ve proje izinlerinin izin verdiği her şey. Durumu değiştiren istekler ayrıca [CSRF üst bilgisini](#the-csrf-header) gerektirir. |
-| [API anahtarı](#api-keys) | `X-Api-Key: cix_…` veya `Authorization: Bearer cix_…` | **Yalnızca okuma**: sahibinin projeleri (isteğe bağlı olarak daha azı) için bilgi ve graf gezgini uç noktaları, OpenAPI belgesi ve `/mcp`. Bir yöneticinin anahtarı da dahil olmak üzere hiçbir anahtar proje yönetimi veya sistem yönetimi işlemleri yapamaz. |
+| [API anahtarı](#api-keys) | `X-Api-Key: cix_…` veya `Authorization: Bearer cix_…` | Anahtarın [kapsamlarına](#key-scopes) bağlıdır: `read` (her anahtarda) bilgi ve graf gezgini uç noktalarını, OpenAPI belgesini ve `/mcp` adresini okur; `write` sahibin proje yönetimi, dizinleme, sohbet ve bildirim uç noktalarını ekler; `admin` sistem yönetimini ekler (yalnızca yöneticilerin anahtarları). Her zaman en fazla sahibin yapabildikleri kadar, sahibin projeleri (isteğe bağlı olarak daha azı) için. |
 | [OAuth erişim token'ı](#oauth-access-tokens) | `Authorization: Bearer <access token>` | **Yalnızca okuma**: kullanıcının projeleri için API anahtarıyla aynı uç noktalar. Yerleşik yetkilendirme sunucusu tarafından MCP istemcilerine verilir. |
 
 ## Kimlik bilgisi nasıl seçilir {#how-the-credential-is-chosen}
@@ -36,8 +36,10 @@ Web arayüzünde oturum açılması (`/account/login` adresindeki yerel hesapla 
 | Geçerlilik süresi | 8 saat, kullanıldıkça uzar (her kullanım süreyi uzatır); bir oturum çerezidir, tarayıcı kapatıldıktan sonra saklanmaz |
 | Yeniden doğrulama | Yaklaşık her dakika (`ContextIndex:Security:SessionRevalidationInterval`, varsayılan `00:01:00`): devre dışı bırakılmış veya kilitlenmiş bir hesap, değiştirilmiş bir parola veya sıfırlanmış bir güvenlik damgası oturumu sonlandırır. Kendi parolasını değiştiren bir kullanıcı, bu şekilde mevcut oturum dahil hesabın tüm oturumlarını ve OAuth token'larını sonlandırır; API anahtarları çalışmaya devam eder. |
 
-**Etkileşimli** uç noktalara (proje yönetimi, sohbet, izleme, bildirimler, sistem yönetimi) yalnızca tarayıcı oturumları erişebilir. API anahtarları ve
-OAuth token'ları, kullanıcılarının rolü ne olursa olsun bu uç noktalara erişemez.
+Tarayıcı oturumları, kullanıcılarının kullanabildiği her uç noktaya erişebilir. API anahtarları proje yönetimi, sohbet, izleme ve bildirim
+uç noktalarına yalnızca `write` kapsamıyla, sistem yönetimi uç noktalarına yalnızca `admin` kapsamıyla erişebilir; OAuth token'ları bu uç
+noktalara hiçbir zaman erişemez. Hesabın kendi kimlik bilgileri (parola, kurtarma kodları, oturum açma yöntemleri) yalnızca bir tarayıcı
+oturumunda değiştirilir.
 
 `/api`, `/mcp` ve `/openapi` adreslerine yapılan kimliği doğrulanmamış çağrılarda sunucu hiçbir zaman oturum açma sayfasına yönlendirmez. Her `401` yanıtı,
 sunucunun hangi bölümü tarafından üretildiğinden bağımsız olarak bir `WWW-Authenticate: Bearer` kimlik doğrulama çağrısı (RFC 9110) içerir. Kimlik bilgisi yoksa:
@@ -100,10 +102,26 @@ curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
 
 Her iki üst bilgi eşdeğerdir. `Authorization` üst bilgisinde anahtardan önce `Bearer` ifadesini tam olarak bu şekilde yazın (büyük B, bir boşluk).
 
+### Bir anahtar neler yapabilir: kapsamlar {#key-scopes}
+
+| Kapsam | Ekledikleri | Kimler sahip olabilir |
+|---|---|---|
+| `read` | Bilgi ve graf gezgini uç noktaları, `/openapi/v1.json` ve `/mcp`. Her anahtarda bulunur; kapsam belirtilmeden oluşturulan bir anahtar (kapsamlar kullanılmaya başlanmadan önce oluşturulan her anahtar dahil) salt okunurdur. | Herkes |
+| `write` | Sahibin `/api/v1` üzerinden yaptığı yönetimsel olmayan eylemler: sahibin yönetebildiği projelerin proje yönetimi ve dizinlemesi, çalışmalar, sohbet, okunabilir projelerin izlenmesi, sahibin bildirim ayarları ve dili. | Herkes (sahibin haklarını hiçbir zaman aşmaz) |
+| `admin` | Sistem yönetimi (`/api/v1/admin/…`, projeleri oluşturma ve silme, diğer kullanıcılar için anahtar oluşturma). `write` kapsamını da içerir. | Proje listesi olmadan, yöneticilerin anahtarları |
+
+- Kapsamlar **yalnızca HTTP API'de** geçerlidir: `/mcp` adresinde her anahtar, kapsamları ne olursa olsun okur.
+- Veritabanı altyapısındaki değişiklikler (bağlantılar, yönetim veritabanı, proje veritabanları) `admin` kapsamının yanında sunucuda `ContextIndex:Api:AllowInfrastructureWithApiKeys=true` gerektirir (varsayılan olarak kapalı); aksi halde `403` yanıtı verilir.
+- Bir anahtar hiçbir zaman sahibinin **şu anda** yapabileceğinden fazlasını yapmaz: rolü düşürülen bir yöneticinin `admin` anahtarı sistem
+  yönetimi erişimini hemen kaybeder ve devre dışı bırakılan bir sahibin anahtarları çalışmayı durdurur.
+- Sahibin kimlik bilgilerine bir anahtarla hiçbir zaman erişilemez: parolanın, kurtarma kodlarının ve oturum açma yöntemlerinin
+  değiştirilmesi bir tarayıcı oturumu gerektirir.
+- API anahtarı içeren bir istek CSRF üst bilgisi gerektirmez (tarayıcılar anahtarları hiçbir zaman kendiliğinden göndermez).
+
 ### Bir anahtar neleri okuyabilir {#what-a-key-can-read}
 
-- Bir anahtar **her zaman salt okunurdur**: bilgi ve graf gezgini uç noktalarına, `/openapi/v1.json` ve `/mcp` adreslerine erişir. Diğer tüm
-  uç noktalar, anahtar bir yöneticiye ait olsa da `403` yanıtını verir.
+- `write` veya `admin` kapsamı olmayan bir anahtar **salt okunurdur**: bilgi ve graf gezgini uç noktalarına, `/openapi/v1.json` ve
+  `/mcp` adreslerine erişir. Diğer tüm uç noktalar, anahtar bir yöneticiye ait olsa da `403` yanıtını verir.
 - Proje listesi yoksa anahtar, sahibinin **şimdi** okuyabildiklerini okur. Proje listesi varsa listenin ve sahibinin mevcut erişiminin
   **kesişimini** okur: sahibinden bir iznin kaldırılması, o izni anahtardan da kaldırır. İzin değişiklikleri
   yaklaşık 20 saniye içinde geçerli olur.
@@ -111,14 +129,17 @@ Her iki üst bilgi eşdeğerdir. `Authorization` üst bilgisinde anahtardan önc
 
 ### API ile anahtar oluşturma {#creating-a-key}
 
-Tarayıcı oturumu ve CSRF üst bilgisiyle `POST /api/v1/account/api-keys`:
+Tarayıcı oturumu ve CSRF üst bilgisiyle (veya `admin` kapsamına sahip bir anahtarla) `POST /api/v1/account/api-keys`:
 
 ```json
-{ "name": "CI pipeline", "projectIds": ["shop-docs"], "expiresInDays": 90 }
+{ "name": "CI pipeline", "projectIds": ["shop-docs"], "expiresInDays": 90, "scopes": ["write"] }
 ```
 
-`projectIds` ve `expiresInDays` alanları isteğe bağlıdır (liste yoksa sahibinin erişimi; süre belirtilmemişse iptal edilene kadar geçerli). Yanıt gizli
-değeri içerir:
+`projectIds`, `expiresInDays` ve `scopes` alanları isteğe bağlıdır (liste yoksa sahibinin erişimi; süre belirtilmemişse iptal edilene kadar
+geçerli; kapsam yoksa salt okunur). Yöneticiler, başka bir kullanıcı için anahtar oluşturmak üzere `"ownerUserId"` ekleyebilir. `admin`
+kapsamına sahip bir anahtar da anahtar oluşturabilir, ancak hiçbir zaman kendisinden daha fazla kapsamla oluşturamaz. Sunucuda
+`contextindex api-keys create --user <name> --scope write --expires-in-days 90` komutu tarayıcı olmadan bir anahtar oluşturur
+([CLI uzak modu](../cli/remote-mode.md)). Yanıt gizli değeri içerir:
 
 ```json
 { "id": "dc0029b5-1898-4ca1-9d62-4a2e93e4ef55", "name": "CI pipeline", "prefix": "cix_EXAMPLEo",
@@ -131,7 +152,11 @@ değeri içerir:
 | <span class="ci-msg">Geçerlilik süresi 1 ile 3650 gün arasında olmalıdır.</span> | 400 (`expiresInDays` alanı) | `expiresInDays` değerinin 1'den küçük veya 3650'den büyük olması | 1 ile 3650 arasında bir değer kullanın veya süre sınırı olmaması için alanı eklemeyin. |
 | <span class="ci-msg">Bilinmeyen proje(ler): \{0}</span> | 400 (`projectIds` alanı) | Listedeki bir proje kimliğinin mevcut olmaması | <span class="ci-ui">Projeler</span> altında gösterilen proje kimliklerini kullanın. |
 | <span class="ci-msg">Anahtarları yalnızca okuyabildiğiniz projelerle sınırlandırabilirsiniz.</span> | 403 | Listenin okuyamadığınız bir proje içermesi | Projeyi kaldırın veya bir yöneticiden okuma erişimi isteyin. |
-| <span class="ci-msg">API anahtarları yalnızca oturum açmış kullanıcılar tarafından oluşturulabilir.</span> | 403 | İsteğin bir API anahtarı veya OAuth token'ı ile yapılmış olması | Anahtarları tarayıcı oturumuyla oluşturun. |
+| <span class="ci-msg">API anahtarları yalnızca oturum açmış kullanıcılar tarafından oluşturulabilir.</span> | 403 | İsteğin bir OAuth token'ı veya `admin` kapsamı olmayan bir API anahtarıyla yapılmış olması | Anahtarları tarayıcı oturumuyla veya bir `admin` anahtarıyla oluşturun. |
+| <span class="ci-msg">Bilinmeyen kapsam: read, write veya admin kullanın.</span> | 400 (`scopes` alanı) | `read`, `write`, `admin` dışında bir kapsam | Bu üçünü kullanın. |
+| <span class="ci-msg">Yalnızca yöneticilerin anahtarları admin kapsamına sahip olabilir.</span> | 400 (`scopes` alanı) | Sahibin yönetici olmaması | `write` kullanın veya anahtarı bir yönetici için oluşturun. |
+| <span class="ci-msg">admin kapsamına sahip anahtarlar projelerle sınırlandırılamaz.</span> | 400 (`projectIds` alanı) | `admin` ile birlikte bir proje listesi | Listeyi kaldırın. |
+| <span class="ci-msg">Bir API anahtarı, kendisinde olandan daha fazla kapsama sahip bir anahtar oluşturamaz.</span> | 403 | Bir `admin` anahtarının kendisinde olandan fazlasını istemesi | Daha az kapsam isteyin. |
 | <span class="ci-msg">Diğer kullanıcılar için anahtarları yalnızca yöneticiler oluşturabilir.</span> | 403 | Yönetici rolü olmadan başka bir kullanıcı için anahtar oluşturulması | Bir yöneticiye başvurun. |
 
 ### Listeleme ve iptal etme {#listing-and-revoking}
@@ -187,22 +212,22 @@ kullanıcıya hangi yoldan ulaşırsa ulaşsın her izne üst sınır koyar: Oku
 
 ## Kim hangi uç noktayı çağırabilir {#who-may-call-what}
 
-| Uç noktalar | Tarayıcı oturumu | API anahtarı | OAuth token'ı |
+| Uç noktalar | Tarayıcı oturumu | API anahtarı (kapsam) | OAuth token'ı |
 |---|---|---|---|
 | `GET /api/v1/health` | evet (anonim) | evet | evet |
 | Bilgi, graf gezgini, `/openapi/v1.json` | okunabilir projeler | anahtarın proje listesiyle sınırlı okunabilir projeler | okunabilir projeler |
 | `/api/docs` (başvuru sayfası) | evet | 403 | 403 |
-| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | görebildiğiniz projeler (klasör yolları yalnızca yönetebildiğiniz projeler için) | 403 | 403 |
-| `POST` ve `DELETE /api/v1/manage/projects…` (oluşturma, silme) | yöneticiler | 403 | 403 |
-| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | yönetebildiğiniz projeler | 403 | 403 |
-| `/api/v1/manage/projects/{projectId}/storage` (durum, denetim) | yönetebildiğiniz projeler | 403 | 403 |
-| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | yöneticiler | 403 | 403 |
-| `/api/v1/account/api-keys` | kendi anahtarları; yöneticiler tüm anahtarlar | 403 | 403 |
-| `/api/v1/reports…` | okunabilir projeler | 403 | 403 |
-| `/api/v1/chat…` | yalnızca kendi konuşmaları (yöneticiler dahil diğer kullanıcılar `404` yanıtı alır) | 403 | 403 |
-| `/api/v1/monitoring…` | okunabilir projeler; proje uyarılarını onaylamak için yönetme izni, sistem uyarılarını onaylamak için yönetici rolü gerekir | 403 | 403 |
-| `/api/v1/account/notifications…` | yalnızca kendiniz | 403 | 403 |
-| `/api/v1/admin/…` | yöneticiler | 403 | 403 |
+| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | görebildiğiniz projeler (klasör yolları yalnızca yönetebildiğiniz projeler için) | `write` | 403 |
+| `POST` ve `DELETE /api/v1/manage/projects…` (oluşturma, silme) | yöneticiler | `admin` | 403 |
+| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | yönetebildiğiniz projeler | `write` | 403 |
+| `/api/v1/manage/projects/{projectId}/storage` (durum, denetim) | yönetebildiğiniz projeler | `write` | 403 |
+| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | yöneticiler | `admin` | 403 |
+| `/api/v1/account/api-keys` | kendi anahtarları; yöneticiler tüm anahtarlar | `write` (listeleme, iptal etme); `admin` (oluşturma) | 403 |
+| `/api/v1/reports…` | okunabilir projeler | `write` | 403 |
+| `/api/v1/chat…` | yalnızca kendi konuşmaları (yöneticiler dahil diğer kullanıcılar `404` yanıtı alır) | `write` | 403 |
+| `/api/v1/monitoring…` | okunabilir projeler; proje uyarılarını onaylamak için yönetme izni, sistem uyarılarını onaylamak için yönetici rolü gerekir | `write` | 403 |
+| `/api/v1/account/notifications…`, `/api/v1/account/language` | yalnızca kendiniz | `write` | 403 |
+| `/api/v1/admin/…` | yöneticiler | `admin` | 403 |
 
 ## 401 veya 403 {#401-or-403}
 

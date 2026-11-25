@@ -186,6 +186,6 @@ public sealed class ManagementDatabaseService(
 
     private static void RequireAdministrator(AccessScope scope)
     {
-        if (!scope.IsAdministrator || scope.ApiKeyId is not null) throw new AccessDeniedException(ServiceMessages.AdministratorRequired);
+        if (!scope.IsAdministrator || scope.IsReadOnlyApiKey) throw new AccessDeniedException(ServiceMessages.AdministratorRequired);
     }
 }

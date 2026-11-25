@@ -1,0 +1,612 @@
+---
+title: Users and access
+description: ContextIndex HTTP API'sinin Users and access grubundaki uç noktalar; parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle.
+toc_max_heading_level: 2
+---
+
+*Users and access* grubunun uç noktaları. Bu sayfanın nasıl okunacağı: [API başvurusu](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Uç nokta | Özet | Erişim |
+|---|---|---|
+| [`POST /api/v1/admin/users`](#post-admin-users) | Bir rolle yerel kullanıcı oluştur (denetim kaydına alınır). | Yönetici |
+| [`POST /api/v1/admin/permissions`](#post-admin-permissions) | Bir kullanıcıya, role veya kimlik sağlayıcısı grubuna proje izni ver (veya izni değiştir) (eski → yeni düzey olarak denetim kaydına alınır). | Yönetici |
+| [`GET /api/v1/admin/users/{user}`](#get-admin-users-user) | Tek bir kullanıcı (kimlik veya kullanıcı adıyla); rolleri, kilit durumu, kurtarma kodları ve oturum açma yöntemlerinin sayılarıyla birlikte. | Yönetici |
+| [`PUT /api/v1/admin/users/{user}`](#put-admin-users-user) | Bir kullanıcının görünen adını, e-postasını, rolünü veya etkinlik durumunu değiştir (belirtilmeyen değerler korunur; eski → yeni olarak denetim kaydına alınır). | Yönetici |
+| [`DELETE /api/v1/admin/users/{user}`](#delete-admin-users-user) | Bir kullanıcıyı, API anahtarlarını ve izin atamalarını sil (kendi hesabınız hariç; denetim kaydına alınır). | Yönetici |
+| [`POST /api/v1/admin/users/{user}/password`](#post-admin-users-user-password) | Yerel bir kullanıcı için yeni parola belirle (hesabın kilidini açar, oturumlarını sonlandırır; sonraki oturum açmada yeni kurtarma kodları; denetim kaydına alınır). | Yönetici |
+| [`POST /api/v1/admin/users/{user}/unlock`](#post-admin-users-user-unlock) | Oturum açma kilidini kaldır (denetim kaydına alınır). | Yönetici |
+| [`POST /api/v1/admin/users/{user}/recovery-codes`](#post-admin-users-user-recovery-codes) | Yerel bir kullanıcının kurtarma kodlarını geçersiz kıl; kullanıcı sonraki oturum açmada yeni bir kod seti görür (denetim kaydına alınır). | Yönetici |
+| [`POST /api/v1/admin/users/{user}/sign-in-methods/reset`](#post-admin-users-user-sign-in-methods-reset) | Yerel bir kullanıcının tüm ikinci faktörlerini ve geçiş anahtarlarını kaldır ve oturumlarını sonlandır (önceki ve sonraki yöntemlerle denetim kaydına alınır). | Yönetici |
+| [`GET /api/v1/admin/users/{user}/sign-in-methods`](#get-admin-users-user-sign-in-methods) | Bir kullanıcının oturum açma yöntemleri, bir yöneticinin gördüğü şekliyle (tür, ad, maskelenmiş hedef; hiçbir zaman anahtar değil). | Yönetici |
+| [`DELETE /api/v1/admin/permissions/{id}`](#delete-admin-permissions-id) | Bir proje iznini iptal et (denetim kaydına alınır). | Yönetici |
+
+## `POST /api/v1/admin/users` {#post-admin-users}
+
+Bir rolle yerel kullanıcı oluştur (denetim kaydına alınır).
+
+Parola, parola politikasını karşılamalıdır (en az 12 karakter). Kullanıcı ilk oturum açmada kurtarma kodlarını kaydeder ve oturum açma politikası gerektiriyorsa ikinci bir faktör ayarlar.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`CreateUserRequest`](#schema-createuserrequest) |
+
+Örnek (Bir okuyucu):
+
+```json
+{
+  "userName": "alice",
+  "displayName": "Alice Example",
+  "email": "alice@example.org",
+  "password": "Choose-A-Long-Password-1",
+  "role": "Reader"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `201` | Oluşturuldu | `application/json`: [`UserSummary`](#schema-usersummary) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"userName":"alice","displayName":"Alice Example","email":"alice@example.org","password":"Choose-A-Long-Password-1","role":"Reader"}' \
+  "http://127.0.0.1:5184/api/v1/admin/users"
+```
+
+## `POST /api/v1/admin/permissions` {#post-admin-permissions}
+
+Bir kullanıcıya, role veya kimlik sağlayıcısı grubuna proje izni ver (veya izni değiştir) (eski → yeni düzey olarak denetim kaydına alınır).
+
+projectId * tüm projeler için izin verir. Kullanıcının rolü izne üst sınır koyar: bir Okuyucuya verilen Yönetme izni yalnızca okuma sağlar (effectiveLevel).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`GrantPermissionRequest`](#schema-grantpermissionrequest) |
+
+Örnek (Bir kullanıcı bir projeyi yönetir):
+
+```json
+{
+  "projectId": "shop-docs",
+  "principalType": "User",
+  "principalId": "alice",
+  "level": "Manage"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`PermissionSummary`](#schema-permissionsummary) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"projectId":"shop-docs","principalType":"User","principalId":"alice","level":"Manage"}' \
+  "http://127.0.0.1:5184/api/v1/admin/permissions"
+```
+
+## `GET /api/v1/admin/users/{user}` {#get-admin-users-user}
+
+Tek bir kullanıcı (kimlik veya kullanıcı adıyla); rolleri, kilit durumu, kurtarma kodları ve oturum açma yöntemlerinin sayılarıyla birlikte.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kullanıcı: kimlik veya kullanıcı adı. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`UserDetails`](#schema-userdetails) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice"
+```
+
+## `PUT /api/v1/admin/users/{user}` {#put-admin-users-user}
+
+Bir kullanıcının görünen adını, e-postasını, rolünü veya etkinlik durumunu değiştir (belirtilmeyen değerler korunur; eski → yeni olarak denetim kaydına alınır).
+
+Yöneticiler kendi yönetici rollerini kaldıramaz veya kendilerini devre dışı bırakamaz; son yönetici her zaman yönetici olarak kalır.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kullanıcı: kimlik veya kullanıcı adı. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`UpdateUserRequest`](#schema-updateuserrequest) |
+
+Örnek (Kullanıcıyı bakımcı yap):
+
+```json
+{
+  "role": "Maintainer"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`UserSummary`](#schema-usersummary) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"role":"Maintainer"}' \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice"
+```
+
+## `DELETE /api/v1/admin/users/{user}` {#delete-admin-users-user}
+
+Bir kullanıcıyı, API anahtarlarını ve izin atamalarını sil (kendi hesabınız hariç; denetim kaydına alınır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kullanıcı: kimlik veya kullanıcı adı. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice"
+```
+
+## `POST /api/v1/admin/users/{user}/password` {#post-admin-users-user-password}
+
+Yerel bir kullanıcı için yeni parola belirle (hesabın kilidini açar, oturumlarını sonlandırır; sonraki oturum açmada yeni kurtarma kodları; denetim kaydına alınır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kullanıcı: kimlik veya kullanıcı adı. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`ResetUserPasswordRequest`](#schema-resetuserpasswordrequest) |
+
+Örnek (Yeni bir parola):
+
+```json
+{
+  "password": "Choose-A-Long-Password-2"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"password":"Choose-A-Long-Password-2"}' \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/password"
+```
+
+## `POST /api/v1/admin/users/{user}/unlock` {#post-admin-users-user-unlock}
+
+Oturum açma kilidini kaldır (denetim kaydına alınır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kullanıcı: kimlik veya kullanıcı adı. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/unlock"
+```
+
+## `POST /api/v1/admin/users/{user}/recovery-codes` {#post-admin-users-user-recovery-codes}
+
+Yerel bir kullanıcının kurtarma kodlarını geçersiz kıl; kullanıcı sonraki oturum açmada yeni bir kod seti görür (denetim kaydına alınır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kullanıcı: kimlik veya kullanıcı adı. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/recovery-codes"
+```
+
+## `POST /api/v1/admin/users/{user}/sign-in-methods/reset` {#post-admin-users-user-sign-in-methods-reset}
+
+Yerel bir kullanıcının tüm ikinci faktörlerini ve geçiş anahtarlarını kaldır ve oturumlarını sonlandır (önceki ve sonraki yöntemlerle denetim kaydına alınır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kullanıcı: kimlik veya kullanıcı adı. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/sign-in-methods/reset"
+```
+
+## `GET /api/v1/admin/users/{user}/sign-in-methods` {#get-admin-users-user-sign-in-methods}
+
+Bir kullanıcının oturum açma yöntemleri, bir yöneticinin gördüğü şekliyle (tür, ad, maskelenmiş hedef; hiçbir zaman anahtar değil).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kullanıcı: kimlik veya kullanıcı adı. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`SignInMethodInfo`](#schema-signinmethodinfo) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/sign-in-methods"
+```
+
+## `DELETE /api/v1/admin/permissions/{id}` {#delete-admin-permissions-id}
+
+Bir proje iznini iptal et (denetim kaydına alınır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | tam sayı (int64) | evet |  | İzin kimliği (GET /api/v1/admin/permissions yanıtından).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/permissions/42"
+```
+
+## Şemalar {#schemas}
+
+Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+
+### `CreateUserRequest` {#schema-createuserrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `userName` | dize | evet |  |
+| `displayName` | dize, null olabilir | evet |  |
+| `email` | dize, null olabilir | evet |  |
+| `password` | dize | evet |  |
+| `role` | dize | evet |  |
+
+### `GrantCeiling` {#schema-grantceiling}
+
+Tür: şu değerlerden biri: `None`, `Role`, `MemberRole`.
+
+### `GrantPermissionRequest` {#schema-grantpermissionrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `projectId` | dize | evet |  |
+| `principalType` | dize | evet |  |
+| `principalId` | dize | evet |  |
+| `level` | dize | evet |  |
+
+### `PermissionSummary` {#schema-permissionsummary}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | tam sayı (int64) | evet |  |
+| `projectId` | dize | evet |  |
+| `principalType` | dize | evet |  |
+| `principalId` | dize | evet |  |
+| `principalName` | dize, null olabilir | evet |  |
+| `level` | dize | evet |  |
+| `createdAt` | dize (date-time) | evet |  |
+| `effectiveLevel` | dize | evet |  |
+| `ceiling` | [`GrantCeiling`](#schema-grantceiling) | evet |  |
+| `ceilingRole` | dize, null olabilir | evet |  |
+
+### `ResetUserPasswordRequest` {#schema-resetuserpasswordrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `password` | dize | evet |  |
+
+### `SignInMethodCounts` {#schema-signinmethodcounts}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `authenticatorApps` | tam sayı (int32) | evet |  |
+| `passkeys` | tam sayı (int32) | evet |  |
+| `emailCodes` | tam sayı (int32) | evet |  |
+| `sms` | tam sayı (int32) | evet |  |
+| `total` | tam sayı (int32) | hayır |  |
+
+### `SignInMethodInfo` {#schema-signinmethodinfo}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `kind` | dize | evet |  |
+| `id` | dize | evet |  |
+| `name` | dize | evet |  |
+| `target` | dize, null olabilir | evet |  |
+| `createdAt` | dize (date-time) | evet |  |
+| `lastUsedAt` | dize (date-time), null olabilir | evet |  |
+
+### `UpdateUserRequest` {#schema-updateuserrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `displayName` | dize, null olabilir | evet |  |
+| `email` | dize, null olabilir | evet |  |
+| `enabled` | mantıksal, null olabilir | evet |  |
+| `role` | dize, null olabilir | evet |  |
+
+### `UserDetails` {#schema-userdetails}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `user` | [`UserSummary`](#schema-usersummary) | evet |  |
+| `signInMethods` | [`SignInMethodCounts`](#schema-signinmethodcounts) | evet |  |
+
+### `UserSummary` {#schema-usersummary}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize | evet |  |
+| `userName` | dize | evet |  |
+| `displayName` | dize | evet |  |
+| `email` | dize, null olabilir | evet |  |
+| `isEnabled` | mantıksal | evet |  |
+| `isLockedOut` | mantıksal | evet |  |
+| `roles` | dize dizisi | evet |  |
+| `externalProvider` | dize, null olabilir | evet |  |
+| `createdAt` | dize (date-time) | evet |  |
+| `lastLoginAt` | dize (date-time), null olabilir | evet |  |
+| `recoveryCodesRequired` | mantıksal | hayır | Varsayılan: `false`. |
+| `recoveryCodesLeft` | tam sayı (int32) | hayır | Varsayılan: `0`. |
+
+{/* END GENERATED API REFERENCE */}

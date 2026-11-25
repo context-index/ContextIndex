@@ -9,7 +9,7 @@ Les actions autorisées dépendent du type d'identifiant **et** du rôle de l'ut
 | Identifiant | Mode d'envoi | Actions autorisées |
 |---|---|---|
 | [Session du navigateur](#browser-session) | Le cookie `ContextIndex.Auth` obtenu en se connectant sur `/account/login` | Tout ce que le rôle de l'utilisateur et ses autorisations sur les projets permettent. Les requêtes qui modifient l'état nécessitent aussi l'[en-tête CSRF](#the-csrf-header). |
-| [Clé d'API](#api-keys) | `X-Api-Key: cix_…` ou `Authorization: Bearer cix_…` | **Lecture seule** : points d'accès de l'explorateur de connaissances et de graphes, document OpenAPI et `/mcp`, pour les projets du propriétaire (avec une restriction facultative à un sous-ensemble). Jamais de gestion ni d'administration, même avec une clé d'administrateur. |
+| [Clé d'API](#api-keys) | `X-Api-Key: cix_…` ou `Authorization: Bearer cix_…` | Dépend des [portées](#key-scopes) de la clé : `read` (toutes les clés) lit les points d'accès de l'explorateur de connaissances et de graphes, le document OpenAPI et `/mcp` ; `write` ajoute les points d'accès de gestion, d'indexation, de chat et de notifications du propriétaire ; `admin` ajoute l'administration (clés d'administrateurs uniquement). Jamais plus que ce que le propriétaire peut faire, pour les projets du propriétaire (avec une restriction facultative à un sous-ensemble). |
 | [Jeton d'accès OAuth](#oauth-access-tokens) | `Authorization: Bearer <access token>` | **Lecture seule** : mêmes points d'accès qu'une clé d'API, pour les projets de l'utilisateur. Délivré aux clients MCP par le serveur d'autorisation intégré. |
 
 ## Sélection de l'identifiant {#how-the-credential-is-chosen}
@@ -36,8 +36,9 @@ La connexion à l'interface web (compte local sur `/account/login` ou authentifi
 | Durée de vie | 8 heures, avec renouvellement glissant (chaque utilisation la prolonge) ; cookie de session, non conservé après la fermeture du navigateur |
 | Revalidation | Environ toutes les minutes (`ContextIndex:Security:SessionRevalidationInterval`, `00:01:00` par défaut) : un compte désactivé ou verrouillé, un changement de mot de passe ou une réinitialisation de l'empreinte de sécurité met fin à la session. Lorsqu'un utilisateur change son propre mot de passe, toutes les sessions de son compte prennent ainsi fin, y compris la session en cours, ainsi que ses jetons OAuth ; les clés d'API continuent de fonctionner. |
 
-Seules les sessions du navigateur permettent d'accéder aux points d'accès **interactifs** (gestion, chat, supervision, notifications, administration). Les clés d'API et les
-jetons OAuth ne le permettent jamais, quel que soit le rôle de leur utilisateur.
+Les sessions du navigateur donnent accès à tous les points d'accès que leur utilisateur peut utiliser. Les clés d'API n'accèdent aux points d'accès de gestion, de chat, de supervision et de notifications
+qu'avec la portée `write`, et aux points d'accès d'administration qu'avec la portée `admin` ; les jetons OAuth n'y accèdent jamais. Les identifiants propres au compte
+(mot de passe, codes de récupération, méthodes de connexion) ne peuvent être modifiés que dans une session du navigateur.
 
 Pour les appels non authentifiés à `/api`, `/mcp` et `/openapi`, le serveur ne redirige jamais vers la page de connexion. Chaque réponse `401` contient un
 défi d'authentification `WWW-Authenticate: Bearer` (RFC 9110), quelle que soit la partie du serveur qui l'a produite. Sans identifiants :
@@ -100,10 +101,26 @@ curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
 
 Les deux en-têtes sont équivalents. Dans `Authorization`, écrivez `Bearer` exactement ainsi (B majuscule, une espace) avant la clé.
 
+### Ce qu'une clé peut faire : portées {#key-scopes}
+
+| Portée | Ajoute | Qui peut l'avoir |
+|---|---|---|
+| `read` | Les points d'accès de l'explorateur de connaissances et de graphes, `/openapi/v1.json` et `/mcp`. Toutes les clés l'ont ; une clé créée sans portées (toute clé créée avant l'existence des portées) est en lecture seule. | Tout le monde |
+| `write` | Les actions non administratives du propriétaire via `/api/v1` : gestion et indexation des projets que le propriétaire peut gérer, exécutions, chat, supervision des projets accessibles en lecture, paramètres de notification et langue du propriétaire. | Tout le monde (elle ne dépasse jamais les droits du propriétaire) |
+| `admin` | L'administration (`/api/v1/admin/…`, création et suppression de projets, création de clés pour d'autres utilisateurs). Implique `write`. | Clés d'administrateurs, sans liste de projets |
+
+- Les portées s'appliquent **uniquement à l'API HTTP** : sur `/mcp`, toute clé lit, quelles que soient ses portées.
+- Les modifications de l'infrastructure de bases de données (connexions, base de données de gestion, bases de données des projets) exigent, outre la portée `admin`, `ContextIndex:Api:AllowInfrastructureWithApiKeys=true` sur le serveur (désactivé par défaut) ; sinon elles répondent `403`.
+- Une clé ne fait jamais plus que ce que son propriétaire peut faire **actuellement** : la clé `admin` d'un administrateur rétrogradé perd immédiatement l'administration, et les
+  clés d'un propriétaire désactivé cessent de fonctionner.
+- Les identifiants du propriétaire ne sont jamais accessibles avec une clé : changer le mot de passe, les codes de récupération et les méthodes de connexion nécessite une session
+  du navigateur.
+- Une requête avec une clé d'API ne nécessite pas d'en-tête CSRF (les navigateurs n'envoient jamais de clés d'eux-mêmes).
+
 ### Ce qu'une clé peut lire {#what-a-key-can-read}
 
-- Une clé est **toujours en lecture seule** : elle donne accès aux points d'accès de l'explorateur de connaissances et de graphes, à `/openapi/v1.json` et à `/mcp`. Tous les autres
-  points d'accès répondent `403`, même pour une clé d'administrateur.
+- Sans la portée `write` ou `admin`, une clé est **en lecture seule** : elle donne accès aux points d'accès de l'explorateur de connaissances et de graphes,
+  à `/openapi/v1.json` et à `/mcp`. Tous les autres points d'accès répondent `403`, même pour une clé d'administrateur.
 - Sans liste de projets, la clé peut lire ce que son propriétaire peut lire **actuellement**. Avec une liste de projets, elle peut lire l'**intersection** de cette liste
   et des accès actuels du propriétaire : retirer une autorisation au propriétaire la retire aussi à la clé. Les changements d'autorisation prennent effet
   sous environ 20 secondes.
@@ -111,14 +128,16 @@ Les deux en-têtes sont équivalents. Dans `Authorization`, écrivez `Bearer` ex
 
 ### Création d'une clé avec l'API {#creating-a-key}
 
-`POST /api/v1/account/api-keys` avec une session du navigateur et l'en-tête CSRF :
+`POST /api/v1/account/api-keys` avec une session du navigateur et l'en-tête CSRF (ou avec une clé qui a la portée `admin`) :
 
 ```json
-{ "name": "CI pipeline", "projectIds": ["shop-docs"], "expiresInDays": 90 }
+{ "name": "CI pipeline", "projectIds": ["shop-docs"], "expiresInDays": 90, "scopes": ["write"] }
 ```
 
-`projectIds` et `expiresInDays` sont facultatifs (sans liste : accès du propriétaire ; sans expiration : valide jusqu'à révocation). La réponse contient le
-secret :
+`projectIds`, `expiresInDays` et `scopes` sont facultatifs (sans liste : accès du propriétaire ; sans expiration : valide jusqu'à révocation ; sans portées :
+lecture seule). Les administrateurs peuvent ajouter `"ownerUserId"` pour émettre une clé pour un autre utilisateur. Une clé avec la portée `admin` peut aussi créer des clés,
+jamais avec plus de portées qu'elle n'en a elle-même. Sur le serveur, `contextindex api-keys create --user <name> --scope write --expires-in-days 90`
+émet une clé sans navigateur ([mode distant de la CLI](../cli/remote-mode.md)). La réponse contient le secret :
 
 ```json
 { "id": "dc0029b5-1898-4ca1-9d62-4a2e93e4ef55", "name": "CI pipeline", "prefix": "cix_EXAMPLEo",
@@ -131,7 +150,11 @@ secret :
 | <span class="ci-msg">L'expiration doit être comprise entre 1 et 3650 jours.</span> | 400 (champ `expiresInDays`) | `expiresInDays` inférieur à 1 ou supérieur à 3650 | Utilisez une valeur de 1 à 3650, ou omettez ce champ pour ne pas définir d'expiration. |
 | <span class="ci-msg">Projet(s) inconnu(s) : \{0}</span> | 400 (champ `projectIds`) | Un identifiant de projet de la liste n'existe pas | Utilisez les identifiants de projet affichés dans <span class="ci-ui">Projets</span>. |
 | <span class="ci-msg">Vous ne pouvez restreindre les clés qu'aux projets que vous pouvez lire.</span> | 403 | La liste contient un projet que vous ne pouvez pas lire | Retirez-le, ou demandez un accès en lecture à un administrateur. |
-| <span class="ci-msg">Les clés d'API ne peuvent être créées que par des utilisateurs connectés.</span> | 403 | La requête a été effectuée avec une clé d'API ou un jeton OAuth | Créez les clés avec une session du navigateur. |
+| <span class="ci-msg">Les clés d'API ne peuvent être créées que par des utilisateurs connectés.</span> | 403 | La requête a été effectuée avec un jeton OAuth ou une clé d'API sans la portée `admin` | Créez les clés avec une session du navigateur ou une clé `admin`. |
+| <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (champ `scopes`) | Une portée autre que `read`, `write`, `admin` | Utilisez l'une de ces trois portées. |
+| <span class="ci-msg">Only keys of administrators can have the admin scope.</span> | 400 (champ `scopes`) | Le propriétaire n'est pas administrateur | Utilisez `write`, ou émettez la clé pour un administrateur. |
+| <span class="ci-msg">Keys with the admin scope cannot be limited to projects.</span> | 400 (champ `projectIds`) | `admin` combiné à une liste de projets | Omettez la liste. |
+| <span class="ci-msg">An API key cannot create a key with more scopes than it has itself.</span> | 403 | Une clé `admin` a demandé plus de portées qu'elle n'en a | Demandez moins de portées. |
 | <span class="ci-msg">Seuls les administrateurs peuvent créer des clés pour d'autres utilisateurs.</span> | 403 | Création d'une clé pour un autre utilisateur sans le rôle d'administrateur | Adressez-vous à un administrateur. |
 
 ### Liste et révocation {#listing-and-revoking}
@@ -187,22 +210,22 @@ plafonne chaque autorisation accordée, quelle que soit la manière dont elle pa
 
 ## Qui peut appeler quels points d'accès {#who-may-call-what}
 
-| Points d'accès | Session du navigateur | Clé d'API | Jeton OAuth |
+| Points d'accès | Session du navigateur | Clé d'API (portée) | Jeton OAuth |
 |---|---|---|---|
 | `GET /api/v1/health` | oui (anonyme) | oui | oui |
 | Connaissances, explorateur de graphes, `/openapi/v1.json` | projets accessibles en lecture | projets accessibles en lecture, limités par la liste de projets de la clé | projets accessibles en lecture |
 | `/api/docs` (la page de référence) | oui | 403 | 403 |
-| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | projets que vous pouvez voir (chemins des dossiers uniquement pour les projets que vous pouvez gérer) | 403 | 403 |
-| `POST` et `DELETE /api/v1/manage/projects…` (création, suppression) | administrateurs | 403 | 403 |
-| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | projets que vous pouvez gérer | 403 | 403 |
-| `/api/v1/manage/projects/{projectId}/storage` (état, vérification) | projets que vous pouvez gérer | 403 | 403 |
-| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | administrateurs | 403 | 403 |
-| `/api/v1/account/api-keys` | vos propres clés ; pour les administrateurs, toutes les clés | 403 | 403 |
-| `/api/v1/reports…` | projets accessibles en lecture | 403 | 403 |
-| `/api/v1/chat…` | vos propres conversations uniquement (les autres utilisateurs, y compris les administrateurs, reçoivent `404`) | 403 | 403 |
-| `/api/v1/monitoring…` | projets accessibles en lecture ; l'acquittement des alertes de projet nécessite l'autorisation de gestion, celui des alertes système le rôle d'administrateur | 403 | 403 |
-| `/api/v1/account/notifications…` | vous-même uniquement | 403 | 403 |
-| `/api/v1/admin/…` | administrateurs | 403 | 403 |
+| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | projets que vous pouvez voir (chemins des dossiers uniquement pour les projets que vous pouvez gérer) | `write` | 403 |
+| `POST` et `DELETE /api/v1/manage/projects…` (création, suppression) | administrateurs | `admin` | 403 |
+| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | projets que vous pouvez gérer | `write` | 403 |
+| `/api/v1/manage/projects/{projectId}/storage` (état, vérification) | projets que vous pouvez gérer | `write` | 403 |
+| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | administrateurs | `admin` | 403 |
+| `/api/v1/account/api-keys` | vos propres clés ; pour les administrateurs, toutes les clés | `write` (liste, révocation) ; `admin` (création) | 403 |
+| `/api/v1/reports…` | projets accessibles en lecture | `write` | 403 |
+| `/api/v1/chat…` | vos propres conversations uniquement (les autres utilisateurs, y compris les administrateurs, reçoivent `404`) | `write` | 403 |
+| `/api/v1/monitoring…` | projets accessibles en lecture ; l'acquittement des alertes de projet nécessite l'autorisation de gestion, celui des alertes système le rôle d'administrateur | `write` | 403 |
+| `/api/v1/account/notifications…`, `/api/v1/account/language` | vous-même uniquement | `write` | 403 |
+| `/api/v1/admin/…` | administrateurs | `admin` | 403 |
 
 ## 401 ou 403 {#401-or-403}
 

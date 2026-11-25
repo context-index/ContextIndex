@@ -14,7 +14,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | Endpoint | Resumen | Acceso |
 |---|---|---|
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Enumerar las claves de API del autor de la llamada (administradores: todas las claves con all=true). | Sesión |
-| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Crear una clave de API de solo lectura. El secreto se devuelve una sola vez. | Sesión |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Crear una clave de API (de solo lectura de forma predeterminada; ámbitos write y admin). El secreto se devuelve una sola vez. | Sesión |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Revocar una clave de API de inmediato. | Sesión |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
@@ -23,8 +23,8 @@ Enumerar las claves de API del autor de la llamada (administradores: todas las c
 
 | | |
 |---|---|
-| Acceso | Sesión: un usuario que ha iniciado sesión. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
-| Autenticación | Solo sesión del navegador (cookie `ContextIndex.Auth`): las claves de API y los tokens OAuth reciben `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
 **Parámetros**
@@ -47,18 +47,20 @@ Enumerar las claves de API del autor de la llamada (administradores: todas las c
 **Ejemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/account/api-keys"
 ```
 
 ## `POST /api/v1/account/api-keys` {#post-account-api-keys}
 
-Crear una clave de API de solo lectura. El secreto se devuelve una sola vez.
+Crear una clave de API (de solo lectura de forma predeterminada; ámbitos write y admin). El secreto se devuelve una sola vez.
+
+scopes: read se incluye siempre; write permite a la clave realizar las acciones no administrativas del propietario a través de la API HTTP (gestión de proyectos, indexación, chat, notificaciones propias); admin, también la administración (el propietario debe ser administrador; sin projectIds). Los ámbitos ampliados nunca se aplican en MCP. ownerUserId (administradores) emite la clave para otro usuario. Una solicitud con una clave de API solo puede crear claves si la clave tiene el ámbito admin, y nunca con más ámbitos de los que tiene.
 
 | | |
 |---|---|
-| Acceso | Sesión: un usuario que ha iniciado sesión. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
-| Autenticación | Solo sesión del navegador (cookie `ContextIndex.Auth`): las claves de API y los tokens OAuth reciben `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
@@ -101,7 +103,7 @@ Ejemplo (Clave para una canalización de CI, un proyecto, 90 días):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"name":"CI pipeline","projectIds":["shop-backend"],"expiresInDays":90}' \
@@ -114,8 +116,8 @@ Revocar una clave de API de inmediato.
 
 | | |
 |---|---|
-| Acceso | Sesión: un usuario que ha iniciado sesión. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
-| Autenticación | Solo sesión del navegador (cookie `ContextIndex.Auth`): las claves de API y los tokens OAuth reciben `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
@@ -141,7 +143,7 @@ Revocar una clave de API de inmediato.
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
@@ -163,6 +165,7 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `expiresAt` | cadena (date-time), admite null | sí |  |
 | `lastUsedAt` | cadena (date-time), admite null | sí |  |
 | `revokedAt` | cadena (date-time), admite null | sí |  |
+| `scopes` | matriz de cadenas | sí |  |
 
 ### `CreateApiKeyRequest` {#schema-createapikeyrequest}
 
@@ -171,6 +174,8 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `name` | cadena | sí |  |
 | `projectIds` | matriz de cadenas, admite null | sí |  |
 | `expiresInDays` | entero (int32), admite null | sí |  |
+| `scopes` | matriz de cadenas, admite null | no |  |
+| `ownerUserId` | cadena, admite null | no |  |
 
 ### `CreatedApiKeyResponse` {#schema-createdapikeyresponse}
 
@@ -182,5 +187,7 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `secret` | cadena | sí |  |
 | `expiresAt` | cadena (date-time), admite null | sí |  |
 | `projectIds` | matriz de cadenas | sí |  |
+| `scopes` | matriz de cadenas | sí |  |
+| `ownerUserId` | cadena | sí |  |
 
 {/* END GENERATED API REFERENCE */}

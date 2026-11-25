@@ -17,6 +17,7 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | [`GET /api/v1/manage/runs`](#get-manage-runs) | Exécutions d'indexation récentes des projets que l'appelant peut gérer. | Session |
 | [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Annuler une exécution d'indexation en file d'attente ou en cours. | Session |
 | [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Diagnostics d'indexation (par fichier et par étape) des projets que l'appelant peut gérer, filtrables par projet, exécution et gravité. | Session |
+| [`GET /api/v1/indexing/watch`](#get-indexing-watch) | Si Git est disponible sur le serveur, et l'état de surveillance des projets lisibles avec les dossiers qui ne sont pas surveillés actuellement. | Lecture |
 
 ## `GET /api/v1/manage/runs` {#get-manage-runs}
 
@@ -24,8 +25,8 @@ Exécutions d'indexation récentes des projets que l'appelant peut gérer.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -49,7 +50,7 @@ Exécutions d'indexation récentes des projets que l'appelant peut gérer.
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/runs"
 ```
 
@@ -59,8 +60,8 @@ Annuler une exécution d'indexation en file d'attente ou en cours.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -87,7 +88,7 @@ Annuler une exécution d'indexation en file d'attente ou en cours.
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/cancel"
 ```
@@ -98,8 +99,8 @@ Diagnostics d'indexation (par fichier et par étape) des projets que l'appelant 
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -126,8 +127,36 @@ Diagnostics d'indexation (par fichier et par étape) des projets que l'appelant 
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/runs/diagnostics"
+```
+
+## `GET /api/v1/indexing/watch` {#get-indexing-watch}
+
+Si Git est disponible sur le serveur, et l'état de surveillance des projets lisibles avec les dossiers qui ne sont pas surveillés actuellement.
+
+| | |
+|---|---|
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`IndexingWatchStatus`](#schema-indexingwatchstatus) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/indexing/watch"
 ```
 
 ## Schémas {#schemas}
@@ -205,5 +234,30 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `peakWorkingSetBytes` | entier (int64) | non |  |
 | `filesPerSecond` | nombre (double), accepte null | non |  |
 | `embeddingsPerSecond` | nombre (double), accepte null | non |  |
+
+### `IndexingWatchStatus` {#schema-indexingwatchstatus}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `gitAvailable` | booléen | oui |  |
+| `projects` | tableau de [`ProjectWatchState`](#schema-projectwatchstate) | oui |  |
+
+### `ProjectWatchState` {#schema-projectwatchstate}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `projectId` | chaîne | oui |  |
+| `mode` | chaîne | oui |  |
+| `watched` | booléen | oui |  |
+| `problems` | tableau de [`WatchProblem`](#schema-watchproblem) | oui |  |
+
+### `WatchProblem` {#schema-watchproblem}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `projectId` | chaîne | oui |  |
+| `folder` | chaîne | oui |  |
+| `message` | chaîne | oui |  |
+| `at` | chaîne (date-time) | oui |  |
 
 {/* END GENERATED API REFERENCE */}

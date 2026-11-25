@@ -29,7 +29,7 @@ public sealed class AdministratorScopeFilter : IEndpointFilter
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         var scope = await context.HttpContext.GetAccessScopeAsync();
-        if (!scope.IsAdministrator || scope.ApiKeyId is not null)
+        if (!scope.IsAdministrator || scope.IsReadOnlyApiKey)
         {
             // A refused administrative request is security-relevant (a demoted administrator, a probing account): audited with the route.
             if (context.HttpContext.RequestServices.GetService<Core.Auditing.IAuditLog>() is { } audit)
@@ -39,6 +39,37 @@ public sealed class AdministratorScopeFilter : IEndpointFilter
                     Target = $"{context.HttpContext.Request.Method} {context.HttpContext.Request.Path}", Details = "administrator permission required",
                 }, CancellationToken.None);
             return Results.Problem("Administrator permission is required.", statusCode: StatusCodes.Status403Forbidden, title: "Forbidden");
+        }
+        return await next(context);
+    }
+}
+
+/// <summary>
+/// Database infrastructure (connectors, the management database, project databases): state-changing requests with an API key are refused
+/// unless <c>ContextIndex:Api:AllowInfrastructureWithApiKeys</c> is on. Browser sessions of administrators and the command-line tool on
+/// the server are not affected; reading is not affected. A refusal is audited like any refused administrative request.
+/// </summary>
+public sealed class InfrastructureApiKeyFilter(Infrastructure.Configuration.ContextIndexOptions options) : IEndpointFilter
+{
+    public const string Message = "Changing database connectors and project databases with an API key is turned off on this server " +
+                                  "(ContextIndex:Api:AllowInfrastructureWithApiKeys). Use a browser session or the command-line tool on the server.";
+
+    public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    {
+        var http = context.HttpContext;
+        if (!options.Api.AllowInfrastructureWithApiKeys && !HttpMethods.IsGet(http.Request.Method) && !HttpMethods.IsHead(http.Request.Method))
+        {
+            var scope = await http.GetAccessScopeAsync();
+            if (scope.ApiKeyId is not null)
+            {
+                if (http.RequestServices.GetService<Core.Auditing.IAuditLog>() is { } audit)
+                    await audit.WriteAsync(new Core.Auditing.AuditEvent
+                    {
+                        Actor = scope.DisplayName, ActorId = scope.UserId, Action = "access.denied", Success = false,
+                        Target = $"{http.Request.Method} {http.Request.Path}", Details = "API keys may not change database infrastructure (ContextIndex:Api:AllowInfrastructureWithApiKeys is off)",
+                    }, CancellationToken.None);
+                return Results.Problem(Message, statusCode: StatusCodes.Status403Forbidden, title: "Forbidden");
+            }
         }
         return await next(context);
     }

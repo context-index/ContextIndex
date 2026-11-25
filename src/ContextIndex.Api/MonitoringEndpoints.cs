@@ -23,7 +23,7 @@ public static class MonitoringEndpoints
 {
     public static IEndpointRouteBuilder MapMonitoringApi(this IEndpointRouteBuilder app)
     {
-        var monitoring = app.MapGroup("/api/v1/monitoring").RequireAuthorization(Policies.Interactive)
+        var monitoring = app.MapGroup("/api/v1/monitoring").RequireAuthorization(Policies.Write)
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).AddEndpointFilter<QueryArrayLimitFilter>()
             .RequireRateLimiting("api").WithTags("Monitoring").WithProblemResponses();
         MapProjectMonitoring(monitoring);

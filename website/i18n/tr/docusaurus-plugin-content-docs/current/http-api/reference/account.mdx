@@ -1,0 +1,198 @@
+---
+title: Account
+description: ContextIndex HTTP API'sinin Account grubundaki uç noktalar; parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle.
+toc_max_heading_level: 2
+---
+
+*Account* grubunun uç noktaları. Bu sayfanın nasıl okunacağı: [API başvurusu](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Uç nokta | Özet | Erişim |
+|---|---|---|
+| [`PUT /api/v1/account/language`](#put-account-language) | Çağıranın arayüz ve bildirim dilini ayarla (denetim kaydına alınır). Tarayıcı kendi dil çerezini korur. | Oturum |
+| [`GET /api/v1/account/usage/mcp`](#get-account-usage-mcp) | Çağıranın bir aralıktaki kendi MCP kullanımı (araçlar, istemciler, hatalar, gecikme); Kullanımım sayfasındaki gibi (API anahtarları ve OAuth token'ları sahiplerine sayılır). | Oturum |
+
+## `PUT /api/v1/account/language` {#put-account-language}
+
+Çağıranın arayüz ve bildirim dilini ayarla (denetim kaydına alınır). Tarayıcı kendi dil çerezini korur.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`SetLanguageRequest`](#schema-setlanguagerequest) |
+
+Örnek (Almanca):
+
+```json
+{
+  "language": "de"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"language":"de"}' \
+  "http://127.0.0.1:5184/api/v1/account/language"
+```
+
+## `GET /api/v1/account/usage/mcp` {#get-account-usage-mcp}
+
+Çağıranın bir aralıktaki kendi MCP kullanımı (araçlar, istemciler, hatalar, gecikme); Kullanımım sayfasındaki gibi (API anahtarları ve OAuth token'ları sahiplerine sayılır).
+
+range: 24h, 7d (varsayılan), 30d veya 365d; ya da from ve to.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `range` | sorgu | dize | hayır | `7d` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin). |
+| `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`McpAnalytics`](#schema-mcpanalytics) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/usage/mcp"
+```
+
+## Şemalar {#schemas}
+
+Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+
+### `McpAnalytics` {#schema-mcpanalytics}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `tools` | [`RequestAnalytics`](#schema-requestanalytics) | evet |  |
+| `endpoint` | [`RequestStats`](#schema-requeststats) | evet |  |
+| `byTransport` | [`RequestGroup`](#schema-requestgroup) dizisi | hayır |  |
+| `byClient` | [`RequestGroup`](#schema-requestgroup) dizisi | hayır |  |
+| `byClientLabel` | [`RequestGroup`](#schema-requestgroup) dizisi | hayır |  |
+| `byUser` | [`RequestGroup`](#schema-requestgroup) dizisi | hayır |  |
+| `byProject` | [`RequestGroup`](#schema-requestgroup) dizisi | hayır |  |
+| `activeStdioSessions` | tam sayı (int32) | hayır |  |
+| `activeHttpClients` | tam sayı (int32) | hayır |  |
+
+### `NamedCount` {#schema-namedcount}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `name` | dize | evet |  |
+| `count` | tam sayı (int64) | evet |  |
+
+### `RequestAnalytics` {#schema-requestanalytics}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `channels` | dize dizisi | evet |  |
+| `range` | dize | evet |  |
+| `from` | dize (date-time) | hayır |  |
+| `to` | dize (date-time) | hayır |  |
+| `resolutionMinutes` | tam sayı (int32) | hayır |  |
+| `groupBy` | dize | hayır |  |
+| `totals` | [`RequestStats`](#schema-requeststats) | evet |  |
+| `statusCodes` | [`NamedCount`](#schema-namedcount) dizisi | hayır |  |
+| `groups` | [`RequestGroup`](#schema-requestgroup) dizisi | hayır |  |
+| `series` | [`RequestTimePoint`](#schema-requesttimepoint) dizisi | hayır |  |
+| `distinctCallers` | tam sayı (int32) | hayır |  |
+| `warnings` | dize dizisi | hayır |  |
+| `truncated` | mantıksal | hayır |  |
+
+### `RequestGroup` {#schema-requestgroup}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `key` | dize | evet |  |
+| `stats` | [`RequestStats`](#schema-requeststats) | evet |  |
+
+### `RequestStats` {#schema-requeststats}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `requests` | tam sayı (int64) | hayır |  |
+| `requestsPerSecond` | sayı (double) | hayır |  |
+| `failures` | tam sayı (int64) | hayır |  |
+| `errorRatePercent` | sayı (double) | hayır |  |
+| `timeouts` | tam sayı (int64) | hayır |  |
+| `timeoutRatePercent` | sayı (double) | hayır |  |
+| `cancellations` | tam sayı (int64) | hayır |  |
+| `rateLimited` | tam sayı (int64) | hayır |  |
+| `authFailures` | tam sayı (int64) | hayır |  |
+| `averageMs` | sayı (double) | hayır |  |
+| `p50Ms` | sayı (double) | hayır |  |
+| `p95Ms` | sayı (double) | hayır |  |
+| `p99Ms` | sayı (double) | hayır |  |
+| `maxMs` | sayı (double) | hayır |  |
+| `requestBytes` | tam sayı (int64) | hayır |  |
+| `responseBytes` | tam sayı (int64) | hayır |  |
+| `averageResponseBytes` | sayı (double) | hayır |  |
+| `estimatedTokens` | tam sayı (int64) | hayır |  |
+
+### `RequestTimePoint` {#schema-requesttimepoint}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `start` | dize (date-time) | evet |  |
+| `requests` | tam sayı (int64) | evet |  |
+| `failures` | tam sayı (int64) | evet |  |
+| `rateLimited` | tam sayı (int64) | evet |  |
+| `authFailures` | tam sayı (int64) | evet |  |
+| `averageMs` | sayı (double) | evet |  |
+| `p95Ms` | sayı (double) | evet |  |
+
+### `SetLanguageRequest` {#schema-setlanguagerequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `language` | dize | evet |  |
+
+{/* END GENERATED API REFERENCE */}

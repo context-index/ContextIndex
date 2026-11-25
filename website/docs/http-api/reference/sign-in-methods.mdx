@@ -1,0 +1,328 @@
+---
+title: Sign-in methods
+description: The Sign-in methods endpoints of the ContextIndex HTTP API with parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+The endpoints of the group *Sign-in methods*. How to read this page: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/admin/sign-in-policy`](#get-admin-sign-in-policy) | The sign-in policy, how many local accounts have a second factor it accepts, which SMS secrets are stored and the last SMS test. | Administrator |
+| [`PUT /api/v1/admin/sign-in-policy`](#put-admin-sign-in-policy) | Replace the sign-in policy (validated; audited old → new). SMS codes can be allowed only after a successful test SMS with the same provider settings. | Administrator |
+| [`PUT /api/v1/admin/sign-in-policy/secrets/{name}`](#put-admin-sign-in-policy-secrets-name) | Store an SMS provider secret encrypted (the value is never returned or recorded; audited). | Administrator |
+| [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](#delete-admin-sign-in-policy-secrets-name) | Remove an SMS provider secret (audited). | Administrator |
+| [`POST /api/v1/admin/sign-in-policy/sms-test`](#post-admin-sign-in-policy-sms-test) | Send a test SMS with the saved provider settings and record the result (the condition for allowing SMS codes; audited, number masked). | Administrator |
+
+## `GET /api/v1/admin/sign-in-policy` {#get-admin-sign-in-policy}
+
+The sign-in policy, how many local accounts have a second factor it accepts, which SMS secrets are stored and the last SMS test.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`SignInPolicyView`](#schema-signinpolicyview) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy"
+```
+
+## `PUT /api/v1/admin/sign-in-policy` {#put-admin-sign-in-policy}
+
+Replace the sign-in policy (validated; audited old → new). SMS codes can be allowed only after a successful test SMS with the same provider settings.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`SignInPolicy`](#schema-signinpolicy) |
+
+Example (Defaults):
+
+```json
+{
+  "requirement": "Optional",
+  "allowAuthenticatorApp": true,
+  "allowPasskeys": true,
+  "allowEmailCodes": true,
+  "allowSms": false,
+  "allowSignInLinks": false,
+  "rememberDeviceDays": 0,
+  "sms": {
+    "provider": "none",
+    "httpMethod": "POST",
+    "httpContentType": "application/json"
+  }
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`SignInPolicyView`](#schema-signinpolicyview) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"requirement":"Optional","allowAuthenticatorApp":true,"allowPasskeys":true,"allowEmailCodes":true,"allowSms":false,"allowSignInLinks":false,"rememberDeviceDays":0,"sms":{"provider":"none","httpMethod":"POST","httpContentType":"application/json"}}' \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy"
+```
+
+## `PUT /api/v1/admin/sign-in-policy/secrets/{name}` {#put-admin-sign-in-policy-secrets-name}
+
+Store an SMS provider secret encrypted (the value is never returned or recorded; audited).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `name` | path | string | yes |  | Secret name.<br/>Common values:<br/>- `sms-twilio-auth-token`: Twilio auth token<br/>- `sms-http-auth-value`: Value of the authentication header of the HTTP SMS gateway |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`SignInSecretRequest`](#schema-signinsecretrequest) |
+
+Example (A Twilio auth token):
+
+```json
+{
+  "value": "0123456789abcdef0123456789abcdef"
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `204` | No Content | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"value":"0123456789abcdef0123456789abcdef"}' \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/sms-twilio-auth-token"
+```
+
+## `DELETE /api/v1/admin/sign-in-policy/secrets/{name}` {#delete-admin-sign-in-policy-secrets-name}
+
+Remove an SMS provider secret (audited).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `name` | path | string | yes |  | Secret name.<br/>Common values:<br/>- `sms-twilio-auth-token`: Twilio auth token<br/>- `sms-http-auth-value`: Value of the authentication header of the HTTP SMS gateway |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `204` | No Content | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/sms-twilio-auth-token"
+```
+
+## `POST /api/v1/admin/sign-in-policy/sms-test` {#post-admin-sign-in-policy-sms-test}
+
+Send a test SMS with the saved provider settings and record the result (the condition for allowing SMS codes; audited, number masked).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`SmsTestRequest`](#schema-smstestrequest) |
+
+Example (A phone number (E.164)):
+
+```json
+{
+  "phoneNumber": "+41791234567"
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`SignInSendResult`](#schema-signinsendresult) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"phoneNumber":"+41791234567"}' \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/sms-test"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `SignInPolicy` {#schema-signinpolicy}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `requirement` | [`TwoFactorRequirement`](#schema-twofactorrequirement) | no |  |
+| `allowAuthenticatorApp` | boolean | no |  |
+| `allowPasskeys` | boolean | no |  |
+| `allowEmailCodes` | boolean | no |  |
+| `allowSms` | boolean | no |  |
+| `allowSignInLinks` | boolean | no |  |
+| `rememberDeviceDays` | integer (int32) | no |  |
+| `sms` | [`SmsProviderSettings`](#schema-smsprovidersettings) | no |  |
+
+### `SignInPolicyView` {#schema-signinpolicyview}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `policy` | [`SignInPolicy`](#schema-signinpolicy) | yes |  |
+| `localUsers` | integer (int32) | yes |  |
+| `localUsersWithSecondFactor` | integer (int32) | yes |  |
+| `storedSecrets` | array of string | yes |  |
+| `lastSmsTest` | [`SmsTestRecord`](#schema-smstestrecord), nullable | yes |  |
+
+### `SignInSecretRequest` {#schema-signinsecretrequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `value` | string | yes |  |
+
+### `SignInSendResult` {#schema-signinsendresult}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `success` | boolean | yes |  |
+| `error` | string, nullable | yes |  |
+
+### `SmsProviderSettings` {#schema-smsprovidersettings}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `provider` | string | no |  |
+| `twilioAccountSid` | string, nullable | no |  |
+| `twilioFrom` | string, nullable | no |  |
+| `httpUrl` | string, nullable | no |  |
+| `httpMethod` | string | no |  |
+| `httpBody` | string, nullable | no |  |
+| `httpContentType` | string | no |  |
+| `httpAuthHeader` | string, nullable | no |  |
+
+### `SmsTestRecord` {#schema-smstestrecord}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `at` | string (date-time) | yes |  |
+| `succeeded` | boolean | yes |  |
+| `error` | string, nullable | yes |  |
+| `fingerprint` | string | yes |  |
+
+### `SmsTestRequest` {#schema-smstestrequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `phoneNumber` | string | yes |  |
+
+### `TwoFactorRequirement` {#schema-twofactorrequirement}
+
+Type: one of `Optional`, `Administrators`, `Everyone`.
+
+{/* END GENERATED API REFERENCE */}

@@ -1,0 +1,160 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using ContextIndex.Cli.Framework;
+using ContextIndex.Web;
+
+namespace ContextIndex.IntegrationTests.CliReference;
+
+/// <summary>
+/// The CLI reference of the documentation site (website/docs/cli/reference.mdx and its translations) is generated from the command definitions
+/// (<see cref="CliCatalog"/>), so it cannot drift from the tool. The English texts of the commands and the page are translated in
+/// <c>CliReference/Translations/&lt;code&gt;.json</c> (English text → translation): every text needs a translation in every language, and no
+/// translation may be left over. CONTEXTINDEX_UPDATE_CLI_DOCS=1 rewrites the pages.
+/// </summary>
+public sealed class CliReferencePagesTests
+{
+    private const string UpdateVariable = "CONTEXTINDEX_UPDATE_CLI_DOCS";
+
+    /// <summary>The fixed texts of the page.</summary>
+    public static readonly string[] FixedTexts =
+    [
+        "CLI reference: every command",
+        "Every command of the contextindex command-line tool with its arguments, options, mode, HTTP endpoint and audit entries, generated from the tool itself.",
+        "This page is generated from the command definitions of the tool, so it always matches `contextindex --help` and `contextindex <command> --help`. " +
+        "How the tool finds the data directory and the database, its exit codes and the two modes: [CLI reference](./index.md) and [Remote mode](./remote-mode.md).",
+        "Modes", "Local", "Remote", "Local or remote",
+        "**Local**: in this process on the data directory (no server, no API key). **Remote**: a running server's HTTP API (`--server` or `CONTEXTINDEX_SERVER` " +
+        "and an API key). Every command also accepts `--json` (JSON output), `--help` and, in local mode, `--data`; remote commands accept `--server` and " +
+        "`--api-key-file`; commands that change something accept `--yes` (confirm without asking).",
+        "Command", "Summary", "Mode", "HTTP API", "Audited", "Options", "Option", "Description", "(repeatable)", "Arguments", "None",
+        "{0} commands in {1} groups.",
+    ];
+
+    public static IEnumerable<string> Texts() =>
+        FixedTexts.Concat(CliCatalog.All.SelectMany(c => new[] { c.Summary, c.Details }.Concat(c.Options.Select(o => o.Help))))
+            .Concat(CliGlobalOptions.All.Select(o => o.Help))
+            .Where(t => !string.IsNullOrEmpty(t)).Select(t => t!).Distinct(StringComparer.Ordinal);
+
+    private static string TranslationFile(string root, string code) =>
+        Path.Combine(root, "tests", "ContextIndex.IntegrationTests", "CliReference", "Translations", code + ".json");
+
+    private static Dictionary<string, string> Translations(string root, string code) =>
+        code == UiLanguages.DefaultCode ? Texts().ToDictionary(t => t, t => t, StringComparer.Ordinal)
+        : File.Exists(TranslationFile(root, code))
+            ? JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(TranslationFile(root, code))) ?? []
+            : [];
+
+    private static string PagePath(string root, string code) => code == UiLanguages.DefaultCode
+        ? Path.Combine(root, "website", "docs", "cli", "reference.mdx")
+        : Path.Combine(root, "website", "i18n", code, "docusaurus-plugin-content-docs", "current", "cli", "reference.mdx");
+
+    [Fact]
+    public void Every_text_of_the_reference_is_translated_in_every_language()
+    {
+        var root = PluginLoaderTests.FindRepositoryRoot()!;
+        var texts = Texts().ToList();
+        // For translators: the English texts as a JSON array.
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_DUMP_CLI_TEXTS") is { Length: > 0 } dump)
+            File.WriteAllText(dump, JsonSerializer.Serialize(texts, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        var problems = new List<string>();
+        foreach (var code in UiLanguages.All.Select(l => l.Code).Where(c => c != UiLanguages.DefaultCode))
+        {
+            var translations = Translations(root, code);
+            problems.AddRange(texts.Where(t => !translations.TryGetValue(t, out var value) || string.IsNullOrWhiteSpace(value)).Select(t => $"{code}: missing \"{t}\""));
+            problems.AddRange(translations.Keys.Where(k => !texts.Contains(k)).Select(k => $"{code}: unused \"{k}\""));
+            // Code, options and placeholders stay as they are.
+            foreach (var (english, translated) in translations.Where(t => texts.Contains(t.Key)))
+                foreach (var token in Tokens(english).Where(token => !translated.Contains(token, StringComparison.Ordinal)))
+                    problems.Add($"{code}: \"{english}\" lost {token}");
+        }
+        Assert.True(problems.Count == 0, string.Join("\n", problems.Take(80)) + (problems.Count > 80 ? $"\n... {problems.Count} problems" : ""));
+    }
+
+    /// <summary>Inline code, placeholders and options that a translation must keep.</summary>
+    private static IEnumerable<string> Tokens(string text)
+    {
+        foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(text, @"`[^`]+`|\{\d\}|--[a-z][a-z0-9-]*"))
+            yield return match.Value;
+    }
+
+    [Fact]
+    public void The_cli_reference_pages_are_generated_from_the_commands()
+    {
+        var root = PluginLoaderTests.FindRepositoryRoot()!;
+        var update = Environment.GetEnvironmentVariable(UpdateVariable) == "1";
+        var stale = new List<string>();
+        foreach (var code in UiLanguages.All.Select(l => l.Code))
+        {
+            var translations = Translations(root, code);
+            var generated = Generate(t => translations.TryGetValue(t, out var value) && value.Length > 0 ? value : t);
+            var path = PagePath(root, code);
+            var current = File.Exists(path) ? File.ReadAllText(path).ReplaceLineEndings("\n") : "";
+            if (current == generated) continue;
+            if (update)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, generated);
+            }
+            else stale.Add(Path.GetRelativePath(root, path));
+        }
+        Assert.True(stale.Count == 0, $"Out of date (run with {UpdateVariable}=1): " + string.Join(", ", stale));
+        Assert.Contains("'cli/reference'", File.ReadAllText(Path.Combine(root, "website", "sidebars.ts")), StringComparison.Ordinal);
+    }
+
+    /// <summary>The Markdown of the reference in one language (<paramref name="t"/> translates an English text).</summary>
+    public static string Generate(Func<string, string> t)
+    {
+        var commands = CliCatalog.All;
+        var text = new StringBuilder();
+        text.Append("---\ntitle: \"").Append(t("CLI reference: every command").Replace("\"", "\\\"", StringComparison.Ordinal)).Append("\"\n");
+        text.Append("description: \"").Append(t(FixedTexts[1]).Replace("\"", "\\\"", StringComparison.Ordinal)).Append("\"\n---\n\n");
+        text.Append("{/* Generated by CliReferencePagesTests from the command definitions (src/ContextIndex.Cli/Commands). Do not edit. */}\n\n");
+        text.Append(Prose(t(FixedTexts[2]))).Append("\n\n");
+        text.Append("## ").Append(t("Modes")).Append(" {#modes}\n\n").Append(Prose(t(FixedTexts[7]))).Append("\n\n");
+        var groups = commands.GroupBy(c => c.Noun).ToList();
+        text.Append(string.Format(CultureInfo.InvariantCulture, t("{0} commands in {1} groups."), commands.Count, groups.Count)).Append("\n\n");
+        text.Append("| ").Append(t("Command")).Append(" | ").Append(t("Mode")).Append(" | ").Append(t("Summary")).Append(" |\n|---|---|---|\n");
+        foreach (var command in commands)
+            text.Append("| [`").Append(command.Name).Append("`](#").Append(Anchor(command)).Append(") | ").Append(Mode(command, t)).Append(" | ")
+                .Append(Cell(t(command.Summary))).Append(" |\n");
+        foreach (var group in groups)
+        {
+            text.Append("\n## `").Append(group.Key).Append("` {#").Append(group.Key).Append("}\n");
+            foreach (var command in group)
+            {
+                text.Append("\n### `contextindex ").Append(command.Name).Append("` {#").Append(Anchor(command)).Append("}\n\n");
+                text.Append(Prose(t(command.Summary))).Append("\n\n");
+                if (command.Details is { Length: > 0 } details) text.Append(Prose(t(details))).Append("\n\n");
+                text.Append("```text\n").Append(command.Usage).Append("\n```\n\n");
+                text.Append("| | |\n|---|---|\n");
+                text.Append("| ").Append(t("Mode")).Append(" | ").Append(Mode(command, t)).Append(" |\n");
+                text.Append("| ").Append(t("HTTP API")).Append(" | ").Append(command.Api is null ? t("None") : string.Join("<br/>", command.Api.Split(", ").Select(a => "`" + a + "`")))
+                    .Append(" |\n");
+                text.Append("| ").Append(t("Audited")).Append(" | ").Append(command.Audit.Count == 0 ? t("None") : string.Join("<br/>", command.Audit.Select(a => "`" + a + "`")))
+                    .Append(" |\n");
+                if (command.Options.Count > 0)
+                {
+                    text.Append("\n| ").Append(t("Option")).Append(" | ").Append(t("Description")).Append(" |\n|---|---|\n");
+                    foreach (var option in command.Options)
+                        text.Append("| `").Append(option.Usage).Append("` | ").Append(Cell(t(option.Help))).Append(option.Repeatable ? " " + t("(repeatable)") : "").Append(" |\n");
+                }
+            }
+        }
+        return text.ToString();
+    }
+
+    private static string Anchor(CliCommand command) => command.Name.Replace(' ', '-');
+
+    private static string Mode(CliCommand command, Func<string, string> t) => command.Modes switch
+    {
+        CliModes.Local => t("Local"),
+        CliModes.Remote => t("Remote"),
+        _ => t("Local or remote"),
+    };
+
+    /// <summary>Text in a table cell: no pipes or line breaks; MDX-sensitive characters are escaped.</summary>
+    private static string Cell(string text) => Prose(text).Replace("|", "\\|", StringComparison.Ordinal).ReplaceLineEndings(" ");
+
+    private static string Prose(string text) => OpenApi.ApiReferenceGenerator.Prose(text);
+}

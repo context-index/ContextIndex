@@ -496,7 +496,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>API-Schlüssel erstellt</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>z. B. Claude Code auf meinem Laptop</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Leer = dieselben Projekte, die du lesen darfst (bei jeder Anfrage geprüft).</value></data>
-  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>API-Schlüssel sind schreibgeschützt. Damit authentifizieren sich Tools, Skripte und MCP-Clients (X-Api-Key oder Authorization: Bearer).</value></data>
+  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>API-Schlüssel authentifizieren Tools, Skripte, das Kommandozeilen-Tool und MCP-Clients (X-Api-Key oder Authorization: Bearer). Schlüssel nur zum Lesen lesen Wissen; Schlüssel mit Schreib- oder Administrationszugriff können über die HTTP-API auch Änderungen vornehmen, nie mehr, als ihr Besitzer darf.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>Geheimer API-Schlüssel</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Kopiere den Schlüssel jetzt. Er wird nur einmal angezeigt und kann nicht wiederhergestellt werden.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>Sende ihn als Header X-Api-Key oder Authorization: Bearer &lt;Schlüssel&gt;. Bewahre ihn in einem Secret Store oder einer Umgebungsvariablen auf.</value></data>
@@ -5979,4 +5979,14 @@
   <data name="LicNotEmbeddedTitle" xml:space="preserve"><value>Lizenztext nicht enthalten</value></data>
   <data name="LicNotEmbedded" xml:space="preserve"><value>Dieser Build enthält den Lizenztext nicht. Du findest ihn in der Datei LICENSE.md im Quellcode von ContextIndex.</value></data>
   <data name="LicLinkTitle" xml:space="preserve"><value>Lizenz lesen (CISAL 1.0)</value></data>
+  <data name="ApiKeyAccess" xml:space="preserve"><value>Zugriff</value></data>
+  <data name="ApiKeyAccessRead" xml:space="preserve"><value>Nur lesen</value></data>
+  <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Lesen und schreiben</value></data>
+  <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Administration</value></data>
+  <data name="ApiKeyAccessHint" xml:space="preserve"><value>Schreiben: deine Projektverwaltung, Indexierung, Chat und Benachrichtigungseinstellungen über die HTTP-API. Administration: zusätzlich alles, was ein Administrator tut, für alle Projekte. Beides gilt nicht über MCP und kann weder dein Passwort noch deine Anmeldemethoden ändern.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Unbekannter Bereich: verwende read, write oder admin.</value></data>
+  <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Ein API-Schlüssel kann keinen Schlüssel mit mehr Bereichen erstellen, als er selbst hat.</value></data>
+  <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Nur Schlüssel von Administratoren können den Bereich admin haben.</value></data>
+  <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Schlüssel mit dem Bereich admin können nicht auf Projekte beschränkt werden.</value></data>
+  <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>Embedding-Profil nicht gefunden.</value></data>
 </root>

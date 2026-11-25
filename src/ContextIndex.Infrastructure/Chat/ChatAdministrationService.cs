@@ -618,7 +618,7 @@ public sealed class ChatAdministrationService(
     /// <summary>Model administration is for interactive administrators only (never API keys or delegated OAuth tokens).</summary>
     private static void RequireAdministrator(AccessScope scope)
     {
-        if (!scope.IsAuthenticated || !scope.IsAdministrator || scope.ApiKeyId is not null)
+        if (!scope.IsAuthenticated || !scope.IsAdministrator || scope.IsReadOnlyApiKey)
             throw new AccessDeniedException(ServiceMessages.AdministratorRequired);
     }
 }

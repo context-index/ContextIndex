@@ -3,26 +3,35 @@ title: "مرجع CLI"
 description: "الأمر contextindex: مصدره، وكيفية عثوره على دليل البيانات وقاعدة البيانات، وخياراته ومخرجاته ورموز خروجه."
 ---
 
-`contextindex` هو أداة سطر الأوامر في ContextIndex. يشغّل خادم MCP المحلي لوكلاء البرمجة، ويفهرس المشاريع ويبحث فيها، وينشئ المسؤول الأول، ويسترد الحسابات، ويدير نماذج التضمين والمكوّنات الإضافية، ويطبّق عمليات ترحيل قواعد البيانات، وينشئ نسخًا احتياطية متحقَّقًا منها.
+`contextindex` هو أداة سطر الأوامر في ContextIndex. وكل ما يستطيع المسؤول أو المستخدم فعله في واجهة الويب يمكن فعله به أيضًا: المشاريع ومجلداتها، وتشغيلات الفهرسة، والبحث وطرق عرض المعرفة، والمستخدمون والأذونات ومفاتيح API، ونماذج التضمين والمحادثة مع عتادها، والمراقبة، والسجلات، وسجل التدقيق، والإعدادات، والإشعارات، والتحديثات، والمكوّنات الإضافية. ويشغّل أيضًا خادم MCP المحلي لوكلاء البرمجة، وينشئ المسؤول الأول، ويسترد الحسابات، ويطبّق عمليات ترحيل قواعد البيانات، وينشئ نسخًا احتياطية متحقَّقًا منها.
 
-يعمل CLI **داخل العملية، مباشرةً على دليل البيانات وقاعدة البيانات**. ولا يتواصل مع تطبيق ويب قيد التشغيل عبر HTTP، ولا يحتاج إلى مفتاح API أو تسجيل الدخول: كل من يستطيع تشغيله مع الوصول إلى دليل البيانات يتصرف بصفة مسؤول محلي. ويرى تطبيق الويب الذي يعمل في الوقت نفسه على دليل البيانات نفسه التغييرات (المشاريع والنماذج والمكوّنات الإضافية)، ولا يفهرس الاثنان المشروع نفسه في آن واحد مطلقًا (راجع [التشغيل إلى جانب تطبيق الويب](#running-next-to-the-web-app)).
+يعمل في وضعين:
+
+- **الوضع المحلي** (الافتراضي): داخل العملية، **مباشرةً على دليل البيانات وقاعدة البيانات**. لا يحتاج إلى خادم ولا إلى مفتاح API ولا إلى تسجيل الدخول: كل من يستطيع تشغيله مع الوصول إلى دليل البيانات يتصرف بصفة مسؤول محلي. ويرى تطبيق الويب الذي يعمل في الوقت نفسه على دليل البيانات نفسه التغييرات (راجع [التشغيل إلى جانب تطبيق الويب](#running-next-to-the-web-app)).
+- **الوضع البعيد**: مع `--server <url>` (أو `CONTEXTINDEX_SERVER`) يستدعي الأمر HTTP API لخادم قيد التشغيل باستخدام مفتاح API ([الوضع البعيد](./remote-mode.md)). ولا تعمل إلا بهذه الطريقة الأوامرُ التي تغيّر ما يحتفظ به الخادم قيد التشغيل في ذاكرته (الأجهزة، والنماذج المحمَّلة، وتشغيلات الفهرسة، والسجلات، وسياسة تسجيل الدخول، وقنوات الإشعارات، والمراقبة).
+
+يسرد [مرجع الأوامر](./reference.mdx)، المولَّد من الأداة نفسها، كل أمر مع خياراته ووضعه ونقطة نهايته وإدخالات سجل التدقيق الخاصة به.
 
 ## الأوامر {#commands}
 
-| الأمر | وظيفته | الصفحة |
-|---|---|---|
-| `mcp` | خادم MCP المحلي للقراءة فقط، ويعمل عبر stdin/stdout لوكلاء البرمجة | [contextindex mcp](./mcp.md) |
-| `index [project ...] [--full]` | فهرسة المشاريع داخل هذه العملية | [contextindex index](./index-command.md) |
-| `search <query> [--project id] [--mode …] [--limit n]` | البحث في الفهرس | [contextindex search](./search.md) |
-| `projects list`, `projects add`, `projects remove` | سرد المشاريع وإنشاؤها وإزالتها | [contextindex projects](./projects.md) |
-| `setup-admin`, `reset-password`, `unlock` | إنشاء المسؤول الأول، وإعادة تعيين كلمة مرور، ورفع حظر تسجيل الدخول | [المستخدمون](./users.md) |
-| `models list`, `download`, `verify`, `delete` | إدارة نماذج التضمين المحلية | [contextindex models](./models.md) |
-| `plugins list`, `install`, `uninstall` | إدارة حزم المكوّنات الإضافية | [contextindex plugins](./plugins.md) |
-| `migrate [status]` | عرض عمليات ترحيل المخطط أو تطبيقها | [contextindex migrate](./migrate.md) |
-| `backup`, `backup verify` | إنشاء نسخ احتياطية متحقَّق منها وفحصها | [contextindex backup](./backup.md) |
-| `info`, `version`, `--version` | تفاصيل التثبيت والإصدار | [info وversion](./info.md) |
-| `service install`, `uninstall`, `status` | تشغيل مضيف الويب في صورة خدمة Windows أو خدمة systemd | [contextindex service](./service.md) |
-| `help`, `--help`, `-h` | طباعة نص الاستخدام | [أدناه](#usage-text) |
+الأوامر بالصيغة `contextindex <noun> <verb> [arguments] [options]`. المجموعات (كل الأوامر في [مرجع الأوامر](./reference.mdx)):
+
+| المجموعة | ما تغطيه | الوضع | الصفحة |
+|---|---|---|---|
+| `mcp` | خادم MCP المحلي للقراءة فقط، ويعمل عبر stdin/stdout لوكلاء البرمجة | محلي | [contextindex mcp](./mcp.md) |
+| `index`, `indexing status`, `runs …` | فهرسة المشاريع (داخل هذه العملية، أو بإضافة تشغيلات إلى قائمة الانتظار على الخادم)؛ وحالة التشغيل مع التقدّم المباشر، والسجل، والتشخيصات، والإلغاء، وإعادة المحاولة | كلاهما / بعيد | [contextindex index](./index-command.md) |
+| `search`, `documents …`, `entities …`, `tables show`, `graph …`, `reports …` | البحث وطرق عرض المعرفة | كلاهما / بعيد | [contextindex search](./search.md) |
+| `projects …` | إنشاء المشاريع وعرضها وتحديثها وتفعيلها وتعطيلها وإزالتها؛ والمجلدات، وقواعد الملفات، والروابط، وGit، والبنية، ونموذج التضمين، وقاعدة البيانات | كلاهما / بعيد | [contextindex projects](./projects.md) |
+| `api-keys …` | إنشاء مفاتيح API (المستخدم والنطاقات ومدة الصلاحية) وسردها وإبطالها | كلاهما | [الوضع البعيد](./remote-mode.md#api-keys) |
+| `users …`, `permissions …`, `sign-in …`, `oauth-clients …` | المستخدمون، وأذونات المشاريع، وسياسة تسجيل الدخول، وعملاء OAuth؛ و`setup-admin` و`reset-password` و`unlock` و`reset-sign-in-methods` | كلاهما / بعيد | [المستخدمون](./users.md) |
+| `account …`, `alerts …` | إشعاراتك ولغتك واستخدامك؛ وجرس الإشعارات | بعيد | [مرجع الأوامر](./reference.mdx#account) |
+| `models …`, `embedding …` | نماذج التضمين (الكتالوج وHugging Face)، وملفات التعريف، والعتاد (الأجهزة، والتثبيت على جهاز، وإلغاء التحميل عند الخمول، والتحميل وإلغاء التحميل)، وDirectML | كلاهما / بعيد | [contextindex models](./models.md) |
+| `chat …` | المحادثات، ونماذج المحادثة (التنزيل، والتحميل، وإلغاء التحميل، والأجهزة، والإعدادات، والأسرار) | بعيد | [مرجع الأوامر](./reference.mdx#chat) |
+| `monitoring …`, `logs …`, `observability …`, `audit …` | المراقبة، ومخزن السجلات، وتصدير القياس عن بُعد، وسجل التدقيق | بعيد (audit: كلاهما) | [مرجع الأوامر](./reference.mdx#monitoring) |
+| `settings …`, `notifications …`, `updates …`, `usage-statistics …`, `database …`, `connectors …`, `storage …`, `source-policy …`, `support` | الإدارة | كلاهما / بعيد | [مرجع الأوامر](./reference.mdx#settings) |
+| `plugins …` | حزم المكوّنات الإضافية، والاعتمادات، والتراخيص، ومفاتيح الناشرين | كلاهما / بعيد | [contextindex plugins](./plugins.md) |
+| `setup-token`, `migrate`, `backup`, `info`, `version`, `service …` | الإعداد، وعمليات ترحيل المخطط، والنسخ الاحتياطية، وتفاصيل التثبيت، والخدمة | محلي | [contextindex migrate](./migrate.md)، [backup](./backup.md)، [info](./info.md)، [service](./service.md) |
+| `help`, `--help`, `-h` | طباعة نص الاستخدام | – | [أدناه](#usage-text) |
 
 ## من أين تحصل عليه {#where-to-get-it}
 
@@ -68,37 +77,21 @@ docker compose exec contextindex contextindex models download
 ## الاستخدام {#usage}
 
 ```text
-contextindex <command> [arguments] [--data <data-directory>]
+contextindex <command> [arguments] [options]
 ```
 
 ### الوسيطات والخيارات {#arguments-and-options}
 
-صُمّم المحلّل صغيرًا عمدًا، ودون أي تبعيات:
-
-- الكلمة **الأولى** التي لا تبدأ بـ`--` هي الأمر؛ وكل كلمة لاحقة من هذا النوع هي وسيطة موضعية (مثل معرّفات المشاريع في `index`، أو كلمات استعلام `search`).
-- يضبط `--name value` و`--name=value` خيارًا. ولا يكون الخيار **راية** (بلا قيمة) إلا إذا كان أحد الخيارات `--full` و`--help` و`--accept-license` و`--version` و`--status` و`--confirm-backup` و`--skip-backup` و`--management-only` و`--allow-unverified` و`--json` و`--no-start`. يأخذ كل خيار آخر الكلمة التالية قيمةً له، ما لم تبدأ تلك الكلمة بـ`--`.
-- يحتفظ الخيار المحدَّد مرتين بقيمته **الأخيرة**. ويُستثنى من ذلك `--folder` في `projects add`: إذ يمكنك تكراره.
-- **الخيارات غير المعروفة أخطاء.** لا يقبل كل أمر إلا خياراته الخاصة (إضافةً إلى `--data` و`--help`). أي خيار آخر، وأي خيار بلا قيمة (`--project` في النهاية، أو `--data` بلا دليل)، يوقف الأمر قبل أن ينفّذ أي شيء، مع نص الاستخدام ورمز الخروج `2`:
-  <span class="ci-msg">error: Unknown option '--projct' for 'search'. Its options: --project, --mode, --limit.</span>،
+- يتكون الأمر من كلمة إلى ثلاث كلمات (`index`، `projects add`، `embedding hardware pin`)؛ ويُعتمد أطول أمر يطابق الكلمات الأولى. وكل كلمة لاحقة لا تبدأ بـ`--` هي وسيطة موضعية (مثل معرّفات المشاريع في `index`، أو كلمات استعلام `search`).
+- يضبط `--name value` و`--name=value` خيارًا. ويعرف كل أمر أيّ خياراته **رايات** (بلا قيمة)، لذا لا تبتلع الراية الكلمة التالية أبدًا. ويُعدّ `--flag=value` خطأً (<span class="ci-msg">error: The option '--json' takes no value.</span>).
+- يحتفظ الخيار المحدَّد مرتين بقيمته **الأخيرة**، باستثناء الخيارات الموسومة بأنها *قابلة للتكرار* في المرجع (مثل `--folder`).
+- **الخيارات غير المعروفة أخطاء.** لا يقبل كل أمر إلا خياراته الخاصة إضافةً إلى الخيارات العامة. أي خيار آخر، وأي خيار بلا قيمة، يوقف الأمر قبل أن ينفّذ أي شيء، مع تعليمات الأمر ورمز الخروج `2`:
+  <span class="ci-msg">error: Unknown option '--projct' for 'search'. Its options: --project, --mode, --limit, ….</span>،
   <span class="ci-msg">error: Unknown option '--full': 'mcp' has no options.</span> أو
-  <span class="ci-msg">error: The option '--project' needs a value.</span> كانت الإصدارات السابقة تتجاهل الخيارات غير المعروفة، لذا كان
-  `contextindex index --project shop` يفهرس جميع المشاريع.
-- يطبع `--help` (أو `-h`) بعد الأمر نص الاستخدام أيضًا، مع رمز الخروج `0`.
-- يمكن وضع الخيارات في أي موضع، قبل الأمر ووسيطاته أو بعدها.
-
-| الأمر | خياراته |
-|---|---|
-| `mcp`, `reset-password`, `unlock`, `version` | لا شيء |
-| `index` | `--full` |
-| `search` | `--project`, `--mode`, `--limit` |
-| `projects` | `--name`, `--schedule`, `--folder` |
-| `setup-admin` | `--display-name`, `--email` |
-| `models` | `--accept-license` |
-| `plugins` | `--allow-unverified` |
-| `migrate` | `--status`, `--confirm-backup`, `--skip-backup` |
-| `backup` | `--output`, `--management-only` |
-| `info` | `--json` |
-| `service` | `--web`, `--name`, `--account`, `--user`, `--no-start` |
+  <span class="ci-msg">error: The option '--project' needs a value.</span>
+- يطبع `contextindex <command> --help` طريقة استخدام الأمر ووضعه ونقطة نهايته وإدخالات سجل التدقيق الخاصة به وخياراته (رمز الخروج `0`)؛ ويشغّل `contextindex <noun>` وحده الأمر `<noun> list` حيثما وُجد (`projects` و`models` و`plugins`)، وإلا فيسرد أوامر تلك المجموعة.
+- يمكن وضع الخيارات في أي موضع بعد الأمر؛ ويمكن وضع `--data` و`--server` و`--api-key-file` قبله أيضًا.
+- تطلب الأوامر الهدّامة التأكيد قبل التنفيذ، مثل مربعات حوار التأكيد في واجهة الويب. ومن دون طرفية (البرامج النصية، أو الإدخال المعاد توجيهه) تحتاج إلى `--yes`؛ أما التأكيدات المكتوبة في الواجهة (معرّف مشروع، أو `DELETE`، أو `CHANGE ALL`، أو معرّف مكوّن إضافي) فتُكتب عند المطالبة أو تُعطى عبر `--yes`.
 
 :::warning[إحاطة المسارات والاستعلامات بعلامات اقتباس]
 
@@ -106,66 +99,35 @@ contextindex <command> [arguments] [--data <data-directory>]
 
 :::
 
-### الخيار العام {#global-option}
+### الخيارات العامة {#global-option}
 
 | الخيار | التأثير |
 |---|---|
-| `--data <dir>` | دليل البيانات لهذا الاستدعاء. يتجاوز `ContextIndex__DataDirectory` و`CONTEXTINDEX_DATA`. |
+| `--data <dir>` | الوضع المحلي: دليل البيانات لهذا الاستدعاء. يتجاوز `ContextIndex__DataDirectory` و`CONTEXTINDEX_DATA`. |
+| `--server <url>` | الوضع البعيد: عنوان الخادم (الافتراضي `CONTEXTINDEX_SERVER`). لا يُستخدم مع `--data`. |
+| `--api-key-file <file>` | الوضع البعيد: ملف يحتوي على مفتاح API (الافتراضي `CONTEXTINDEX_API_KEY`). لا يُمرَّر المفتاح نفسه خيارًا في سطر الأوامر أبدًا. |
+| `--json` | طباعة النتيجة بصيغة JSON (وفي الوضع البعيد، JSON كما يعيده API). يتوفر في كل أوامر القراءة. |
+| `--yes` | تأكيد إجراء هدّام دون سؤال (للبرامج النصية). |
+| `--help` | عرض تعليمات الأمر. |
 
 ### نص الاستخدام {#usage-text}
 
-تطبع الأوامر `contextindex help` و`contextindex --help` و`contextindex -h` نص الاستخدام أدناه، وتنتهي برمز الخروج `0`.
-ويطبعه `contextindex` بلا أمر أيضًا، لكنه ينتهي برمز الخروج `1`. يطبع الأمر غير المعروف
+تطبع الأوامر `contextindex help` و`contextindex --help` و`contextindex -h` نص الاستخدام، وتنتهي برمز الخروج `0`؛ ويطبعه `contextindex` بلا أمر أيضًا، لكنه ينتهي برمز الخروج `1`. ويسرد النص كل أمر مع وضعه (`L` محلي، و`R` بعيد، و`LR` كلاهما) وملخصه، مولَّدًا من التعريفات نفسها التي يُولَّد منها [مرجع الأوامر](./reference.mdx). يطبع الأمر غير المعروف
 <span class="ci-msg">error: Unknown command '&lt;command&gt;'.</span> متبوعًا بنص الاستخدام، مع رمز الخروج `2`.
 
 ```text
 ContextIndex command-line tool
 
-Usage: contextindex <command> [arguments] [--data <data-directory>]
+Usage: contextindex <command> [arguments] [options]
 
-Commands:
-  mcp                                   Run the local read-only MCP server on stdio (for coding agents).
-  index [project ...] [--full]          Index projects in-process (all enabled projects by default).
-  search <query> [--project id] [--mode hybrid|keyword|semantic] [--limit n]
-  projects list
-  projects add <id> [--name N] [--schedule Manual|Interval|Watch|Inherit]
-               --folder name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local|approved][;git=mode]
-                                        Repeat --folder for more folders. After name=path the parts may come in any
-                                        order: ref= indexes a branch, tag or commit; remote= (with ref=) a mirror of a
-                                        remote repository (path empty: name=); git= sets the Git mode explicitly
-                                        (Auto|WorkingTree|Ref|RemoteMirror|None).
-  projects remove <id>                  Remove a project and its index data (source files are never touched).
-  setup-admin [user] [--display-name N] [--email E]   Create the first administrator (password via prompt
-                                        or CONTEXTINDEX_ADMIN_PASSWORD).
-  reset-password <user>                 Reset a user's password (also unlocks the account).
-  unlock <user>                         Clear a sign-in lockout.
-  models list|download|verify|delete [model] [--accept-license]
-                                        Manage local embedding models (default: multilingual-e5-small). Models with
-                                        license terms (EmbeddingGemma: Gemma Terms of Use) need --accept-license.
-  plugins list                          List plugin packages with status and publisher verification.
-  plugins install <package.cipkg> [--allow-unverified]
-                                        Install or update a plugin package (validated and signature-checked like an
-                                        upload in the UI; a running server picks it up without a restart). It runs
-                                        only after an administrator approved it (Administration > Plugins).
-  plugins uninstall <plugin-id>         Revoke, deactivate and remove an installed plugin package.
-  migrate [status] [--confirm-backup] [--skip-backup]
-                                        Show or apply pending schema migrations of the management database and the
-                                        project databases (SQLite: verified backup first; PostgreSQL: back up with
-                                        pg_dump, then confirm with --confirm-backup). See docs/UPGRADING.md.
-  backup [--output dir] [--management-only]
-                                        Verified backup of the SQLite databases, the key ring and database.json.
-  backup verify <dir>                   Check a backup against its manifest (hashes, SQLite integrity).
-  info [--json]                         Show version, build, runtime, data directory, database and model status as
-                                        JSON (the only format; --json may be given explicitly).
-  service install|uninstall|status      Run the web host as a Windows service or systemd service ('contextindex service'
-                                        shows the options). See docs/DEPLOYMENT.md, "Running as a service".
-  version | --version                   Show the version (--version prints only the version number).
+Commands (contextindex <command> --help shows the options of a command; L = local, R = remote mode):
 
-Configuration: --data or ContextIndex__DataDirectory; database: ContextIndex__Database__Provider (Sqlite|PostgreSql)
-and ContextIndex__Database__ConnectionString.
+  mcp                                          L   Run the local read-only MCP server on stdio (for coding agents).
 
-Exit codes: 0 success; 1 see the command (e.g. a project failed to index); 2 the command could not run (an "error:" line
-says why); 3 a server could not be reached or did not answer in time (database server, model download host).
+  index [project ...]                          LR  Index projects: in this process (local), or queue runs on the server (remote; --wait follows them).
+
+  search <query>                               LR  Search the index (hybrid, keyword or semantic).
+  …
 ```
 
 ## إعدادات التكوين {#configuration}
@@ -187,6 +149,9 @@ says why); 3 a server could not be reached or did not answer in time (database s
 | `ContextIndex__AllowedSourceRoots__0`, `__1`, … | جذور المصادر المسموح بها التي يتحقّق `projects add` من المجلدات بمقارنتها بها. |
 | `ContextIndex__Models__DownloadBaseUrl` | مرآة لتنزيلات `models download`. |
 | `CONTEXTINDEX_ADMIN_PASSWORD` | كلمة المرور لـ`setup-admin` و`reset-password`، دون مطالبة بإدخالها. |
+| `CONTEXTINDEX_USER_PASSWORD` | كلمة مرور `users create`، دون مطالبة بإدخالها. |
+| `CONTEXTINDEX_SECRET` | قيمة `sign-in secret-set` و`chat secrets set` و`notifications set --smtp-password`، دون مطالبة بإدخالها. |
+| `CONTEXTINDEX_SERVER`, `CONTEXTINDEX_API_KEY` | الوضع البعيد: الخادم ومفتاح API ([الوضع البعيد](./remote-mode.md)). |
 | `Logging__LogLevel__ContextIndex` | إخراج مزيد من السجلات، مثل `Information` أو `Debug` (الافتراضي: التحذيرات والأخطاء فقط). |
 
 ### دليل البيانات {#the-data-directory}
@@ -226,8 +191,8 @@ first.</span> ترفض جميع الأوامر قاعدة بيانات من إص
 
 ## المخرجات {#output}
 
-- تُرسَل النتائج إلى **المخرج القياسي**: نص عادي، عنصر واحد في كل سطر، وبصيغة JSON للأمر `info`.
-- تُرسَل **التحذيرات** (الأسطر التي تبدأ بـ`warning: `)، و**الأخطاء** (`error: `)، وتقدّم التنفيذ (`models download`)، ومطالبات الإدخال، وجميع السجلات إلى **مخرج الأخطاء القياسي**. لذا لا تلتقط إعادة توجيه المخرج القياسي إلا النتائج.
+- تُرسَل النتائج إلى **المخرج القياسي**: نص عادي (جداول وأسطر بصيغة `name: value`)، أو JSON مع `--json` (في كل أوامر القراءة؛ وفي الوضع البعيد، JSON كما يعيده API). ويطبع `info` دائمًا بصيغة JSON.
+- تُرسَل **التحذيرات** (الأسطر التي تبدأ بـ`warning: `)، و**الأخطاء** (`error: `)، والملاحظات (`note: `)، والتقدّم، ومطالبات الإدخال، وجميع السجلات إلى **مخرج الأخطاء القياسي**. لذا لا تلتقط إعادة توجيه المخرج القياسي إلا النتائج؛ ولا يطبع `api-keys create` عليه إلا السر.
 - مستوى السجل: التحذيرات والأخطاء افتراضيًا. لمزيد من التفاصيل: `Logging__LogLevel__ContextIndex=Information`.
 - النصوص باللغة الإنجليزية؛ لا يستخدم CLI لغات واجهة المستخدم.
 
@@ -236,20 +201,23 @@ first.</span> ترفض جميع الأوامر قاعدة بيانات من إص
 | الرمز | المعنى |
 |---|---|
 | `0` | نجاح. كذلك: `help` و`--help` و`-h`؛ بحث بلا نتائج؛ `index` عندما ينتهي كل مشروع بالحالة *ناجح* أو *مكتمل مع أخطاء*. |
-| `1` | لم يُحدَّد أمر (يُطبع نص الاستخدام). `index`: فشل مشروع واحد على الأقل أو أُلغي أو كانت عملية أخرى تفهرسه. `models verify`: ملف مفقود أو قيمة المجموع الاختباري له غير صحيحة. `models delete`: النموذج غير مثبّت. `migrate`: تعذّر فحص قاعدة بيانات أحد المشاريع أو ترقيتها. |
-| `2` | تعذّر تنفيذ الأمر؛ يوضّح سطر `error: …` السبب (أمر غير معروف، أو خيار غير معروف أو خيار بلا قيمة، أو وسيطة مفقودة، أو خطأ في التحقق من الصحة، أو مستخدم أو نموذج غير معروف، أو رفض الترحيل، أو فشل النسخ الاحتياطي، أو خطأ آخر في قاعدة البيانات، أو حالة خطأ HTTP من مضيف التنزيل، …). `migrate status`: قاعدة البيانات من إصدار أحدث. |
-| `3` | **تعذّر الوصول إلى خادم** أو لم يستجب في الوقت المحدد: خادم قاعدة بيانات PostgreSQL أو مضيف تنزيل النماذج. يحدّد سطر `error:` ما تعذّر الوصول إليه وما يجب فحصه، مثل <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> أو <span class="ci-msg">error: Network error: …. Check the network connection and the proxy settings (HTTPS_PROXY), then try again.</span> قد تفيد إعادة المحاولة لاحقًا. |
+| `1` | لم يُحدَّد أمر (يُطبع نص الاستخدام). `index`: فشل مشروع واحد على الأقل أو أُلغي أو كانت عملية أخرى تفهرسه. `runs show --watch`: لم ينجح التشغيل. `models verify`: ملف مفقود أو قيمة المجموع الاختباري له غير صحيحة. `models delete`: النموذج غير مثبّت. `migrate`: تعذّر فحص قاعدة بيانات أحد المشاريع أو ترقيتها. كانت الإجابة عن طلب التأكيد بالرفض. |
+| `2` | تعذّر تنفيذ الأمر؛ يوضّح سطر `error: …` السبب (أمر غير معروف، أو خيار غير معروف أو خيار بلا قيمة، أو وسيطة مفقودة، أو خطأ في التحقق من الصحة، أو عنصر غير موجود، أو تعارض، أو رفض الترحيل، أو فشل النسخ الاحتياطي، أو خطأ آخر في قاعدة البيانات، أو غياب `--yes` عند عدم وجود طرفية، …). `migrate status`: قاعدة البيانات من إصدار أحدث. |
+| `3` | **تعذّر الوصول إلى خادم** أو لم يستجب في الوقت المحدد: خادم قاعدة بيانات PostgreSQL، أو مضيف تنزيل النماذج، أو خادم ContextIndex في الوضع البعيد (وكذلك استجاباته `5xx` و`429`). يحدّد سطر `error:` ما تعذّر الوصول إليه وما يجب فحصه، مثل <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> قد تفيد إعادة المحاولة لاحقًا. |
+| `4` | الوضع البعيد: رفض الخادم مفتاح API (`401`: مفتاح غير معروف أو منتهي الصلاحية أو مُبطَل، أو مالك معطَّل) أو رفض إذنه (`403`: مثل مفتاح لا يملك النطاق `write` أو `admin`). |
 | `service status` | `3`: مثبّت لكنه لا يعمل؛ `4`: غير مثبّت (راجع [contextindex service](./service.md#exit-codes)). |
 
-لم تعد أخطاء الشبكة تنتهي باستثناء غير معالج مصحوب بتتبّع المكدس. يمكن للبرامج النصية الاعتماد على `0` للدلالة على النجاح، وإعادة المحاولة عند `3`، وقراءة المخرجات لأي رمز آخر.
+يمكن للبرامج النصية الاعتماد على `0` للدلالة على النجاح، وإعادة المحاولة عند `3`، وفحص المفتاح عند `4`، وقراءة المخرجات لأي رمز آخر.
 
 ## التشغيل إلى جانب تطبيق الويب {#running-next-to-the-web-app}
 
-- تستخدم **الفهرسة** القفل نفسه الذي يستخدمه تطبيق الويب لكل مشروع (ملف في `<data>/locks`)، ولذلك لا تفهرس عمليتان المشروع نفسه في وقت واحد. يتخطّى `contextindex index` أي مشروع يفهرسه تطبيق الويب ويُظهر رسالة بذلك.
-- تظهر تغييرات CLI على **المشاريع والنماذج والمكوّنات الإضافية** في تطبيق الويب قيد التشغيل: يُستخدم النموذج الذي نزّلته في تشغيل الفهرسة التالي، وتظهر حزمة المكوّن الإضافي المثبّتة ضمن *الإدارة ← المكوّنات الإضافية* دون إعادة تشغيل.
+- تستخدم **الفهرسة** القفل نفسه الذي يستخدمه تطبيق الويب لكل مشروع (ملف في `<data>/locks`)، ولذلك لا تفهرس عمليتان المشروع نفسه في وقت واحد. يتخطّى `contextindex index` أي مشروع يفهرسه تطبيق الويب ويُظهر رسالة بذلك؛ أما `contextindex index --server …` فيضيف التشغيل إلى قائمة الانتظار على الخادم بدلًا من ذلك.
+- **يُبلَّغ** تطبيق الويب الذي يعمل على دليل البيانات نفسه بتغييرات **المشاريع والإعدادات** في الوضع المحلي: يكتب CLI ملفًا صغيرًا في `<data>/signals`، فيقرؤه تطبيق الويب خلال ثانيتين ويتصرف كأن التغيير أُجري في واجهته (يحدّث مراقبي المجلدات، ويضيف تشغيلًا ناتجًا عن تغيير الإعدادات إلى قائمة الانتظار، ويلغي تشغيلات المشروع المحذوف، ويعيد تحميل إعدادات النظام). أما المستخدمون والأذونات ومفاتيح API فتُقرأ من قاعدة البيانات عند كل طلب (وتُخزَّن الأذونات مؤقتًا لنحو 20 ثانية).
+- تظهر تغييرات CLI على **النماذج والمكوّنات الإضافية** في تطبيق الويب قيد التشغيل: يُستخدم النموذج الذي نزّلته في تشغيل الفهرسة التالي، وتظهر حزمة المكوّن الإضافي المثبّتة ضمن *الإدارة ← المكوّنات الإضافية* دون إعادة تشغيل.
+- لا يمكن من عملية أخرى تغيير ما يحتفظ به الخادم قيد التشغيل **في ذاكرته** (أجهزة النماذج المحمَّلة، وبيئة تشغيل المحادثة، والفهرسة الجارية، ومخزن السجلات، وسياسة تسجيل الدخول، وقنوات الإشعارات، والمراقبة): فهذه الأوامر تعمل في الوضع البعيد فقط، وتنبّه إلى ذلك عند تشغيلها دون `--server`.
 - تُنفَّذ **تغييرات المخطط** بالتتابع باستخدام قفل (SQLite: `<database file>.schema.lock`؛ PostgreSQL: قفل استشاري).
 - مع **PostgreSQL**، لكل عملية CLI تجمّعات اتصال خاصة بها. اترك لها سعة كافية ضمن `max_connections` على الخادم.
-- تُسجَّل تغييرات الحساب (`unlock` و`reset-password`)، والموافقات على تراخيص النماذج، وتغييرات حزم المكوّنات الإضافية في سجل التدقيق، مع `cli` بوصفه جهة التنفيذ.
+- يُسجَّل كل تغيير في الوضع المحلي في سجل التدقيق، مع `cli:<operating-system user>` بوصفه جهة التنفيذ وعلى القناة `cli`؛ أما في الوضع البعيد فمالك مفتاح API هو جهة التنفيذ، على القناة `api`.
 
 ## صفحات ذات صلة {#related-pages}
 

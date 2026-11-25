@@ -9,7 +9,7 @@ What a caller may do depends on the kind of credential **and** on the user's rol
 | Credential | How it is sent | Can do |
 |---|---|---|
 | [Browser session](#browser-session) | The cookie `ContextIndex.Auth` from signing in at `/account/login` | Everything the user's role and project permissions allow. State-changing requests also need the [CSRF header](#the-csrf-header). |
-| [API key](#api-keys) | `X-Api-Key: cix_…` or `Authorization: Bearer cix_…` | **Read only**: knowledge and graph explorer endpoints, the OpenAPI document and `/mcp`, for the owner's projects (optionally fewer). Never management or administration, also not an administrator's key. |
+| [API key](#api-keys) | `X-Api-Key: cix_…` or `Authorization: Bearer cix_…` | Depends on the key's [scopes](#key-scopes): `read` (every key) reads knowledge and graph explorer endpoints, the OpenAPI document and `/mcp`; `write` adds the owner's management, indexing, chat and notification endpoints; `admin` adds administration (administrators' keys only). Always at most what the owner may do, for the owner's projects (optionally fewer). |
 | [OAuth access token](#oauth-access-tokens) | `Authorization: Bearer <access token>` | **Read only**: the same endpoints as an API key, for the user's projects. Issued to MCP clients by the built-in authorization server. |
 
 ## How the credential is chosen {#how-the-credential-is-chosen}
@@ -36,8 +36,9 @@ Signing in to the web interface (local account at `/account/login`, or single si
 | Lifetime | 8 hours, sliding (each use extends it); a session cookie, not stored after the browser closes |
 | Re-validation | About every minute (`ContextIndex:Security:SessionRevalidationInterval`, default `00:01:00`): a disabled or locked-out account, a changed password or reset security stamp ends the session. A user who changes their own password ends every session of the account this way, the current one included, and its OAuth tokens; API keys keep working. |
 
-Only browser sessions pass the **interactive** endpoints (management, chat, monitoring, notifications, administration). API keys and
-OAuth tokens never do, whatever the role of their user.
+Browser sessions pass every endpoint their user may use. API keys pass the management, chat, monitoring and notification endpoints only
+with the `write` scope and the administration endpoints only with the `admin` scope; OAuth tokens never do. The account's own
+credentials (password, recovery codes, sign-in methods) are changed only in a browser session.
 
 For unauthenticated calls to `/api`, `/mcp` and `/openapi` the server never redirects to the sign-in page. Every `401` carries a
 `WWW-Authenticate: Bearer` challenge (RFC 9110), whichever part of the server produced it. Without credentials:
@@ -100,10 +101,26 @@ curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
 
 Both headers are equivalent. In `Authorization`, write `Bearer` exactly like this (capital B, one space) before the key.
 
+### What a key can do: scopes {#key-scopes}
+
+| Scope | Adds | Who can have it |
+|---|---|---|
+| `read` | The knowledge and graph explorer endpoints, `/openapi/v1.json` and `/mcp`. Every key has it; a key created without scopes (every key created before scopes existed) is read-only. | Everyone |
+| `write` | The owner's non-administrative actions over `/api/v1`: project management and indexing of the projects the owner may manage, runs, chat, monitoring of readable projects, the owner's notification settings and language. | Everyone (it never exceeds the owner's rights) |
+| `admin` | Administration (`/api/v1/admin/…`, creating and deleting projects, creating keys for other users). Implies `write`. | Keys of administrators, without a project list |
+
+- Scopes apply **only on the HTTP API**: on `/mcp` every key reads, whatever its scopes.
+- Changes of database infrastructure (connectors, the management database, project databases) need, besides the `admin` scope, `ContextIndex:Api:AllowInfrastructureWithApiKeys=true` on the server (off by default); otherwise they answer `403`.
+- A key never does more than its owner may do **now**: a demoted administrator's `admin` key loses administration at once, and a
+  disabled owner's keys stop working.
+- The owner's credentials are never reachable with a key: changing the password, recovery codes and sign-in methods needs a browser
+  session.
+- A request with an API key needs no CSRF header (browsers never send keys by themselves).
+
 ### What a key can read {#what-a-key-can-read}
 
-- A key is **always read-only**: it reaches the knowledge and graph explorer endpoints, `/openapi/v1.json` and `/mcp`. Every other
-  endpoint answers `403`, also for a key of an administrator.
+- Without the `write` or `admin` scope a key is **read-only**: it reaches the knowledge and graph explorer endpoints,
+  `/openapi/v1.json` and `/mcp`. Every other endpoint answers `403`, also for a key of an administrator.
 - Without a project list, the key reads what its owner can read **now**. With a project list, it reads the **intersection** of the list
   and the owner's current access: removing a permission from the owner also removes it from the key. Permission changes take effect
   within about 20 seconds.
@@ -111,14 +128,16 @@ Both headers are equivalent. In `Authorization`, write `Bearer` exactly like thi
 
 ### Creating a key with the API {#creating-a-key}
 
-`POST /api/v1/account/api-keys` with a browser session and the CSRF header:
+`POST /api/v1/account/api-keys` with a browser session and the CSRF header (or with a key that has the `admin` scope):
 
 ```json
-{ "name": "CI pipeline", "projectIds": ["shop-docs"], "expiresInDays": 90 }
+{ "name": "CI pipeline", "projectIds": ["shop-docs"], "expiresInDays": 90, "scopes": ["write"] }
 ```
 
-`projectIds` and `expiresInDays` are optional (no list: the owner's access; no expiry: valid until revoked). The response contains the
-secret:
+`projectIds`, `expiresInDays` and `scopes` are optional (no list: the owner's access; no expiry: valid until revoked; no scopes:
+read-only). Administrators may add `"ownerUserId"` to issue a key for another user. A key with the `admin` scope can create keys too,
+never with more scopes than it has itself. On the server, `contextindex api-keys create --user <name> --scope write --expires-in-days 90`
+issues a key without a browser ([CLI remote mode](../cli/remote-mode.md)). The response contains the secret:
 
 ```json
 { "id": "dc0029b5-1898-4ca1-9d62-4a2e93e4ef55", "name": "CI pipeline", "prefix": "cix_EXAMPLEo",
@@ -131,7 +150,11 @@ secret:
 | <span class="ci-msg">Expiry must be between 1 and 3650 days.</span> | 400 (field `expiresInDays`) | `expiresInDays` below 1 or above 3650 | Use 1 to 3650, or leave it out for no expiry. |
 | <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (field `projectIds`) | A project id in the list does not exist | Use the project ids shown under <span class="ci-ui">Projects</span>. |
 | <span class="ci-msg">You can only scope keys to projects you can read.</span> | 403 | The list contains a project you cannot read | Remove it, or ask an administrator for read access. |
-| <span class="ci-msg">API keys can only be created by signed-in users.</span> | 403 | The request was made with an API key or OAuth token | Create keys with a browser session. |
+| <span class="ci-msg">API keys can only be created by signed-in users.</span> | 403 | The request was made with an OAuth token or an API key without the `admin` scope | Create keys with a browser session or an `admin` key. |
+| <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (field `scopes`) | A scope other than `read`, `write`, `admin` | Use those three. |
+| <span class="ci-msg">Only keys of administrators can have the admin scope.</span> | 400 (field `scopes`) | The owner is not an administrator | Use `write`, or issue the key for an administrator. |
+| <span class="ci-msg">Keys with the admin scope cannot be limited to projects.</span> | 400 (field `projectIds`) | `admin` together with a project list | Leave out the list. |
+| <span class="ci-msg">An API key cannot create a key with more scopes than it has itself.</span> | 403 | An `admin` key asked for more than it has | Ask for fewer scopes. |
 | <span class="ci-msg">Only administrators can create keys for other users.</span> | 403 | Creating a key for another user without the administrator role | Ask an administrator. |
 
 ### Listing and revoking {#listing-and-revoking}
@@ -187,22 +210,22 @@ caps every grant, whichever way it reaches the user: for a Reader a **Manage** g
 
 ## Who may call what {#who-may-call-what}
 
-| Endpoints | Browser session | API key | OAuth token |
+| Endpoints | Browser session | API key (scope) | OAuth token |
 |---|---|---|---|
 | `GET /api/v1/health` | yes (anonymous) | yes | yes |
 | Knowledge, graph explorer, `/openapi/v1.json` | readable projects | readable projects, limited by the key's project list | readable projects |
 | `/api/docs` (the reference page) | yes | 403 | 403 |
-| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | projects you can see (folder paths only for projects you can manage) | 403 | 403 |
-| `POST` and `DELETE /api/v1/manage/projects…` (create, delete) | administrators | 403 | 403 |
-| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | projects you can manage | 403 | 403 |
-| `/api/v1/manage/projects/{projectId}/storage` (status, check) | projects you can manage | 403 | 403 |
-| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | administrators | 403 | 403 |
-| `/api/v1/account/api-keys` | own keys; administrators all keys | 403 | 403 |
-| `/api/v1/reports…` | readable projects | 403 | 403 |
-| `/api/v1/chat…` | own conversations only (other users, administrators included, get `404`) | 403 | 403 |
-| `/api/v1/monitoring…` | readable projects; acknowledging project alerts needs manage, system alerts administrator | 403 | 403 |
-| `/api/v1/account/notifications…` | yourself only | 403 | 403 |
-| `/api/v1/admin/…` | administrators | 403 | 403 |
+| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | projects you can see (folder paths only for projects you can manage) | `write` | 403 |
+| `POST` and `DELETE /api/v1/manage/projects…` (create, delete) | administrators | `admin` | 403 |
+| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | projects you can manage | `write` | 403 |
+| `/api/v1/manage/projects/{projectId}/storage` (status, check) | projects you can manage | `write` | 403 |
+| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | administrators | `admin` | 403 |
+| `/api/v1/account/api-keys` | own keys; administrators all keys | `write` (list, revoke); `admin` (create) | 403 |
+| `/api/v1/reports…` | readable projects | `write` | 403 |
+| `/api/v1/chat…` | own conversations only (other users, administrators included, get `404`) | `write` | 403 |
+| `/api/v1/monitoring…` | readable projects; acknowledging project alerts needs manage, system alerts administrator | `write` | 403 |
+| `/api/v1/account/notifications…`, `/api/v1/account/language` | yourself only | `write` | 403 |
+| `/api/v1/admin/…` | administrators | `admin` | 403 |
 
 ## 401 or 403 {#401-or-403}
 

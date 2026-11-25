@@ -139,6 +139,16 @@ public class WebTestFactory : WebApplicationFactory<Program>
         return (await scope.ServiceProvider.GetRequiredService<ApiKeyService>().CreateAsync(owner, "test", projects, null, null, CancellationToken.None)).Secret;
     }
 
+    /// <summary>Creates an API key with scopes (write, admin) as its owner would.</summary>
+    public async Task<string> CreateScopedKeyAsync(string userId, IReadOnlyCollection<string> scopes, IReadOnlyCollection<string>? projects = null)
+    {
+        using var scope = Services.CreateScope();
+        var owner = await scope.ServiceProvider.GetRequiredService<IAccessScopeResolver>().ResolveAsync(
+            new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(
+                [new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, userId)], "test")), CancellationToken.None);
+        return (await scope.ServiceProvider.GetRequiredService<ApiKeyService>().CreateAsync(owner, "scoped", projects, null, null, scopes, CancellationToken.None)).Secret;
+    }
+
     /// <summary>Creates a project with one folder containing <paramref name="files"/> and indexes it.</summary>
     public async Task<Project> CreateIndexedProjectAsync(string id, IReadOnlyDictionary<string, string> files, SourceKind kind = SourceKind.Mixed)
     {

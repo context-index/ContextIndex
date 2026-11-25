@@ -58,7 +58,7 @@ public sealed class ProjectStorageStatusService(
     {
         if (!scope.CanManage(projectId) || !await db.Projects.AnyAsync(p => p.Id == projectId, cancellationToken))
             throw new NotFoundException(ServiceMessages.Format(ServiceMessages.StorageProjectNotManageable, projectId));
-        var admin = scope.IsAdministrator && scope.ApiKeyId is null;
+        var admin = scope.IsAdministrator && !scope.IsReadOnlyApiKey;
         var size = default(long?);
         var route = await catalog.RouteAsync(projectId, cancellationToken);
         var info = catalog.Describe(route);

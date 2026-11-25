@@ -67,14 +67,10 @@ public sealed partial class FeatureUsageTests
     {
         var tools = typeof(ContextIndex.Mcp.KnowledgeTools).GetMethods().Select(m => m.GetCustomAttribute<McpServerToolAttribute>()?.Name).OfType<string>().ToHashSet();
         Assert.Equal(tools.Order(StringComparer.Ordinal), FeatureUsageKeys.Allowed[FeatureUsageKeys.Mcp].Order(StringComparer.Ordinal));
-        // The CLI is not referenced as an assembly here: its usage text is read from the source.
-        var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(root.FullName, "ContextIndex.sln"))) root = root.Parent!;
-        var usage = File.ReadAllText(Path.Combine(root.FullName, "src", "ContextIndex.Cli", "CommandLine.cs"));
-        usage = usage[usage.IndexOf("public const string Usage", StringComparison.Ordinal)..];
-        usage = usage[..usage.IndexOf("\"\"\";", usage.IndexOf("Commands:", StringComparison.Ordinal), StringComparison.Ordinal)];
-        var commands = CliCommand().Matches(usage[usage.IndexOf("Commands:", StringComparison.Ordinal)..]).Select(m => m.Groups[1].Value)
-            .Where(c => c is not ("version" or "service" or "help")).ToHashSet(StringComparer.Ordinal);
+        // Every command and mode of the CLI's catalog (cli:projects.update.local, cli:projects.update.remote, ...).
+        var commands = ContextIndex.Cli.Framework.CliApplication.UsageKeys().ToHashSet(StringComparer.Ordinal);
+        var missing = commands.Except(FeatureUsageKeys.Allowed[FeatureUsageKeys.Cli], StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        Assert.True(missing.Count == 0, "Add to the cli keys of feature-usage-keys.json (and the receiver's copy): " + string.Join(", ", missing));
         Assert.Equal(commands.Order(StringComparer.Ordinal), FeatureUsageKeys.Allowed[FeatureUsageKeys.Cli].Order(StringComparer.Ordinal));
     }
 
@@ -177,7 +173,7 @@ public sealed partial class FeatureUsageTests
             });
         }));
         counters.Count("feature:search.keyword");
-        counters.Count("cli:index");
+        counters.Count("cli:index.local");
         clock.Set(Hour10.AddHours(2).AddMinutes(10));
 
         var json = await service.PreviewJsonAsync(CancellationToken.None);
@@ -187,7 +183,7 @@ public sealed partial class FeatureUsageTests
         Assert.Equal(2, root.GetProperty("schema").GetInt32());
         var features = root.GetProperty("features");
         Assert.Equal(["from", "to", "counts", "settings"], features.EnumerateObject().Select(p => p.Name));
-        Assert.Equal(new Dictionary<string, long> { ["api:search"] = 6, ["cli:index"] = 1, ["feature:search.keyword"] = 1, ["page:/search"] = 21 },
+        Assert.Equal(new Dictionary<string, long> { ["api:search"] = 6, ["cli:index.local"] = 1, ["feature:search.keyword"] = 1, ["page:/search"] = 21 },
             features.GetProperty("counts").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetInt64()));
         var settings = features.GetProperty("settings");
         Assert.False(settings.GetProperty("sso").GetBoolean());
@@ -412,7 +408,4 @@ public sealed partial class FeatureUsageTests
 
     [GeneratedRegex(@"^(page|feature|mcp|api|cli|error|theme|language):[a-z0-9/{}._-]{1,100}$")]
     private static partial Regex KeyGrammar();
-
-    [GeneratedRegex(@"^ {10}([a-z][a-z-]+)\b", RegexOptions.Multiline)]
-    private static partial Regex CliCommand();
 }

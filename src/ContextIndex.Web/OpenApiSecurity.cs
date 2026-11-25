@@ -22,10 +22,19 @@ public static class OpenApiSecurity
 
     /// <summary>Schemes accepted by read-only knowledge endpoints (policy <see cref="Policies.KnowledgeRead"/>).</summary>
     public static readonly List<string> ReadSchemes = [ApiKeyScheme, BearerScheme, CookieScheme];
-    /// <summary>Schemes accepted by interactive (management/administration) endpoints.</summary>
+    /// <summary>Schemes accepted by endpoints of the browser session only (policy <see cref="Policies.Interactive"/>).</summary>
     public static readonly List<string> SessionSchemes = [CookieScheme];
+    /// <summary>
+    /// Schemes accepted by management and administration endpoints: the browser session, or an API key with the scope named by
+    /// <see cref="ApiKeyScopeExtension"/> (write, admin). OAuth access tokens are read-only and get 403.
+    /// </summary>
+    public static readonly List<string> ScopedSchemes = [ApiKeyScheme, BearerScheme, CookieScheme];
 
-    private static readonly HashSet<string> SessionPolicies = [Policies.Interactive, Policies.Manage, Policies.Administrator];
+    private static readonly HashSet<string> SessionPolicies = [Policies.Interactive, Policies.Write, Policies.Manage, Policies.Administrator];
+    private static readonly HashSet<string> ScopedPolicies = [Policies.Write, Policies.Manage, Policies.Administrator];
+
+    /// <summary>Extension naming the API key scope an operation needs (<c>write</c> or <c>admin</c>); absent where any key or no key works.</summary>
+    public const string ApiKeyScopeExtension = "x-contextindex-api-key-scope";
 
     public static OpenApiOptions AddContextIndexSecurity(this OpenApiOptions options)
     {
@@ -46,7 +55,9 @@ public static class OpenApiSecurity
             AddAccessExtensions(operation, metadata, anonymous, policies);
             if (anonymous) return Task.CompletedTask;
             if (policies.Count == 0 && !metadata.OfType<IAuthorizeData>().Any()) return Task.CompletedTask;
-            var schemes = policies.Overlaps(SessionPolicies) ? SessionSchemes : ReadSchemes;
+            // A group's Interactive policy with an endpoint's Write/Administrator policy: the scoped schemes; Interactive alone: the session only.
+            var schemes = policies.Overlaps(ScopedPolicies) && !policies.Contains(Policies.Interactive) ? ScopedSchemes
+                : policies.Overlaps(SessionPolicies) ? SessionSchemes : ReadSchemes;
             operation.Security ??= [];
             foreach (var scheme in schemes)
                 operation.Security.Add(new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(scheme, context.Document)] = [] });
@@ -75,6 +86,9 @@ public static class OpenApiSecurity
             : "public";
         operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
         operation.Extensions[AccessExtension] = new JsonNodeExtension(JsonValue.Create(access));
+        if (!anonymous && policies.Overlaps(ScopedPolicies) && !policies.Contains(Policies.Interactive))
+            operation.Extensions[ApiKeyScopeExtension] = new JsonNodeExtension(JsonValue.Create(
+                policies.Contains(Policies.Administrator) ? Core.Security.ApiKeyScopes.Admin : Core.Security.ApiKeyScopes.Write));
         // The last rate limiting metadata wins (an endpoint can override its group); DisableRateLimiting turns it off.
         var rateLimit = metadata.LastOrDefault(m => m is EnableRateLimitingAttribute or DisableRateLimitingAttribute);
         if (rateLimit is EnableRateLimitingAttribute { PolicyName: { } policy })
@@ -90,20 +104,21 @@ public static class OpenApiSecurity
         document.Components.SecuritySchemes[ApiKeyScheme] = new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.ApiKey, In = ParameterLocation.Header, Name = "X-Api-Key",
-            Description = translate("Read-only API key (cix_...) in the X-Api-Key header. Same keys as the Bearer scheme; knowledge and graph explorer endpoints only."),
+            Description = translate("API key (cix_...) in the X-Api-Key header. Same keys as the Bearer scheme. Every key reads knowledge; management " +
+                                    "endpoints need a key with the write scope, administration endpoints one with the admin scope."),
         };
         document.Components.SecuritySchemes[BearerScheme] = new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "cix_ API key",
-            Description = translate("Read-only API key as 'Authorization: Bearer cix_...' (create one under API Access in the web UI; the secret is shown once). " +
-                                    "Knowledge and graph explorer endpoints only; OAuth access tokens of MCP clients use the same header."),
+            Description = translate("API key as 'Authorization: Bearer cix_...' (create one under API Access in the web UI or with contextindex api-keys create; " +
+                                    "the secret is shown once). Management endpoints need a key with the write scope, administration endpoints one with the " +
+                                    "admin scope. OAuth access tokens of MCP clients use the same header and only read."),
         };
         document.Components.SecuritySchemes[CookieScheme] = new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.ApiKey, In = ParameterLocation.Cookie, Name = "ContextIndex.Auth",
             Description = translate("Browser session from /account/login. Nothing to enter on /api/docs: the browser sends the HttpOnly session cookie with every " +
-                                    "request of the page. Required by management and administration endpoints; state-changing requests must also send " +
-                                    "X-Requested-With: ContextIndex."),
+                                    "request of the page. Works for every endpoint; state-changing requests must also send X-Requested-With: ContextIndex."),
         };
     }
 }

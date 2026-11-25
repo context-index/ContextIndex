@@ -1,18 +1,23 @@
 ---
 title: "contextindex projects"
-description: "عرض المشاريع وإنشاؤها وإزالتها من سطر الأوامر: مواصفات المجلد والجداول الزمنية ورسائل التحقق والأمثلة."
+description: "إنشاء المشاريع وعرضها وتحديثها وإزالتها من سطر الأوامر: مواصفات المجلد واكتشاف نوعه، والمجلدات، والروابط، والجداول الزمنية، ورسائل التحقق، والأمثلة."
 ---
 
-يتيح لك `contextindex projects` إدارة المشاريع دون تطبيق الويب: لإعداد البيئات باستخدام البرامج النصية، وفي الحاويات، وعلى الخوادم التي لا تحتوي على متصفح. يعرض تطبيق الويب المشاريع المنشأة هنا فورًا، ويوفر جميع الإعدادات غير المتاحة في CLI (الأوصاف والروابط والامتدادات والاستثناءات والتخزين والأذونات).
+يتيح لك `contextindex projects` إدارة المشاريع دون تطبيق الويب: لإعداد البيئات باستخدام البرامج النصية، وفي الحاويات، وعلى الخوادم التي لا تحتوي على متصفح. ويوفّر كل إعدادات صفحات المشروع: الاسم والوصف والجدول الزمني وحالة التفعيل، والمجلدات مع قواعد ملفاتها، والروابط، ونموذج التضمين، وقاعدة بيانات المشروع. يعمل محليًا على دليل البيانات (ويُبلَّغ تطبيق الويب الذي يعمل على الدليل نفسه بالتغيير فورًا)، ومع `--server` يستخدم HTTP API ([الوضع البعيد](./remote-mode.md)).
 
 ```text
-contextindex projects list
-contextindex projects add <id> [--name <name>] [--schedule Manual|Interval|Watch|Inherit] --folder <spec> [--folder <spec> ...]
-contextindex projects remove <id>
+contextindex projects list | show <id> | stats <id>
+contextindex projects add <id> [--name <name>] [--description <text>] [--schedule Manual|Interval|Watch|Inherit] [--interval-minutes <n>]
+                         [--folder <spec> ...] [--storage sqlite|postgresql|shared] [--embedding-model <id>] [--index]
+contextindex projects update <id> [--name …] [--description …] [--schedule …] [--interval-minutes …] [--enabled true|false]
+                         [--embedding-profile <id>|default] [--embedding-model <id>]
+contextindex projects enable <id> | disable <id> | remove <id>
+contextindex projects folders list|add|update|remove …    contextindex projects links list|add|remove …
+contextindex projects git <id> | structure <id>            contextindex projects embedding … | storage …   (remote)
 ```
 
-عند تشغيل `contextindex projects` دون أمر فرعي، يُنفَّذ `projects list`. يفشل أي أمر فرعي آخر وتظهر الرسالة
-<span class="ci-msg">error: Unknown projects sub-command. Use list, add or remove.</span> (رمز الخروج `2`).
+عند تشغيل `contextindex projects` دون أمر فرعي، يُنفَّذ `projects list`. كل الأوامر الفرعية مع خياراتها:
+[مرجع الأوامر](./reference.mdx#projects).
 
 ## projects list {#projects-list}
 
@@ -46,7 +51,7 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 | الجزء | القيمة الافتراضية | المعنى |
 |---|---|---|
 | `name=path` | مطلوب، ويأتي أولًا | اسم المجلد (من 1 إلى 63 حرفًا من الأحرف اللاتينية الصغيرة أو الأرقام أو `-` أو `_`، ويكون فريدًا في المشروع؛ تُحوَّل الأحرف الكبيرة إلى صغيرة) ومساره **المطلق** كما يراه هذا الجهاز (أو الحاوية). للنسخة المرآتية البعيدة، اترك المسار فارغًا: `mirror=`. |
-| `kind=` | `documentation` | `documentation` أو `code` أو `mixed`. |
+| `kind=` | يُحدَّد من الملفات، راجع أدناه | `documentation` أو `code` أو `mixed`. |
 | `ref=` | – | فرع أو وسم أو إيداع: فهرسة ذلك المرجع من كائنات Git (وضع Git هو `Ref`) دون استخدام شجرة العمل مطلقًا. |
 | `remote=` | – | URL لمستودع بعيد (`https://` أو `ssh://` أو `git@host:path`، دون بيانات اعتماد): يحتفظ ContextIndex بنسخة مرآتية خاصة في دليل البيانات ويفهرس المرجع (وضع Git هو `RemoteMirror`). يتطلب `ref=` (قبله أو بعده). |
 | `scope=` | `local` | `local` أو `approved`. المصادر المعتمدة هي ما يحصل عليه الوكلاء عند استخدام `approvedOnly=true`. |
@@ -63,6 +68,21 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 
 عند النجاح: <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> لم يُفهرَس المشروع بعد: شغّل
 [`contextindex index <id>`](./index-command.md)، أو اترك جدوله الزمني يتولى ذلك في تطبيق الويب.
+
+### نوع المجلد {#the-folder-kind}
+
+يحدّد النوع الملفات التي تُفهرَس: يفهرس مجلد التوثيق امتدادات التوثيق (و`.sql`)، ويفهرس مجلد الكود البرمجي امتدادات الكود (وملفات README)، ويفهرس المجلد المختلط كليهما. وعند غياب `kind=`، يفحص CLI المجلد (حتى 5,000 ملف، متخطيًا المجلدات المخفية و`node_modules` و`bin` و`obj` و`build` وما شابهها) ويختار:
+
+| ما يجده | النوع |
+|---|---|
+| ملفات كود برمجي في الغالب (ملفات التوثيق أقل من 20 %) | `code` |
+| ملفات توثيق في الغالب (ملفات الكود البرمجي أقل من 20 %) | `documentation` |
+| نصيب حقيقي من الاثنين، أو لا هذا ولا ذاك | `mixed` |
+| مرآة بعيدة (`remote=`) | `mixed` |
+
+ويذكر ما اختاره على مخرج الأخطاء القياسي، مثل <span class="ci-msg">note: Folder 'src': kind=code (412 code files, 9
+documentation files; add ;kind=... to choose).</span> أما المجلد الذي تتعذّر قراءته على هذا الجهاز (مثل مسار على الخادم في الوضع البعيد) فيحتاج إلى `kind=`: <span class="ci-msg">error: Folder 'docs': '/srv/docs' cannot be read here to choose its kind; add ;kind=code,
+;kind=documentation or ;kind=mixed.</span>
 
 ### رسائل التحقق {#validation-messages}
 
@@ -89,7 +109,7 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 
 | الرسالة | السبب |
 |---|---|
-| <span class="ci-msg">error: Usage: contextindex projects add &lt;id&gt; [--name N] [--schedule Manual\|Interval\|Watch\|Inherit] --folder name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode] ...</span> | لم يُحدَّد معرّف. |
+| <span class="ci-msg">error: Missing project id. Usage: contextindex projects add &lt;id&gt; [--name &lt;text&gt;] …</span> | لم يُحدَّد معرّف. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;' must start with name=path (name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode]).</span> | الجزء الأول من قيمة `--folder` لا يحتوي على `=` أو لا يحتوي على اسم. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;part&gt;' must look like key=value (…).</span> | جزء لاحق لا يحتوي على `=` أو لا يحتوي على قيمة (كانت الإصدارات السابقة تتعطل هنا). |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | جزء مكرر. |
@@ -105,11 +125,13 @@ contextindex projects remove <id>
 
 يحذف المشروع وبيانات فهرسه، ويزيله من الأذونات ونطاقات مفاتيح API وروابط المشاريع والتشغيلات وبيانات التشخيص. وتصبح قاعدة بيانات المشروع **متقاعدة** ولا تُحذف: يُحتفَظ بالملف أو بقاعدة بيانات PostgreSQL إلى أن يزيلها مسؤول من
 *الإدارة ← اتصالات قواعد البيانات*. **لا تُمَسّ ملفات المصادر والمستودعات مطلقًا.** الناتج:
-<span class="ci-msg">Removed (index data deleted; source files untouched).</span> لا تظهر مطالبة بالتأكيد؛ ويُسجَّل الحذف في سجل التدقيق.
+<span class="ci-msg">Removed (index data deleted; source files untouched).</span> ويطلب التأكيد أولًا كما تفعل واجهة الويب
+(<span class="ci-msg">Delete project '&lt;id&gt;' and its index data (the source files stay)? [y/N]</span>)؛ وتضيف البرامج النصية التي تعمل دون طرفية `--yes`. ويُسجَّل الحذف في سجل التدقيق.
 
 | الرسالة | السبب |
 |---|---|
-| <span class="ci-msg">error: Usage: contextindex projects remove &lt;id&gt;</span> | لم يُحدَّد معرّف. |
+| <span class="ci-msg">error: Missing project id. Usage: contextindex projects remove &lt;id&gt;</span> | لم يُحدَّد معرّف. |
+| <span class="ci-msg">error: Delete project '&lt;id&gt;' and its index data (the source files stay)? Repeat with --yes to confirm (no terminal to ask on).</span> | لا توجد طرفية ولم يُحدَّد `--yes`. |
 | <span class="ci-msg">error: Project '&lt;id&gt;' was not found.</span> | المعرّف خاطئ. |
 
 ## أمثلة {#examples}
@@ -123,7 +145,9 @@ contextindex projects add shop --name "Shop system" \
 contextindex projects add platform --schedule Interval \
   --folder "mirror=;kind=mixed;ref=main;remote=https://git.example.org/platform.git"
 contextindex projects list
-contextindex projects remove shop
+contextindex projects update shop --description "Shop system: docs and API" --schedule Watch
+contextindex projects folders update shop api --exclude "**/generated/**"
+contextindex projects remove shop --yes
 ```
 
 PowerShell (تُستخدم العلامة الخلفية لفواصل الأسطر):

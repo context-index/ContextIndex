@@ -496,7 +496,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>API anahtarı oluşturuldu</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>ör. dizüstü bilgisayarımdaki Claude Code</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Boş = okuyabildiğiniz projelerle aynı (her istekte değerlendirilir).</value></data>
-  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>API anahtarları salt okunurdur. Araçların, betiklerin ve MCP istemcilerinin kimliğini doğrular (X-Api-Key veya Authorization: Bearer).</value></data>
+  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>API anahtarları araçların, betiklerin, komut satırı aracının ve MCP istemcilerinin kimliğini doğrular (X-Api-Key veya Authorization: Bearer). Salt okunur anahtarlar yalnızca bilgi okur; yazma veya yönetim erişimi olan anahtarlar HTTP API üzerinden değişiklik de yapabilir, ancak hiçbir zaman sahibinin yapabileceğinden fazlasını yapamaz.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>API anahtarı gizli değeri</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Anahtarı şimdi kopyalayın. Yalnızca bir kez gösterilir ve kurtarılamaz.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>X-Api-Key veya Authorization: Bearer &lt;key&gt; başlığı olarak gönderin. Bir gizli bilgi deposunda veya ortam değişkeninde saklayın.</value></data>
@@ -5979,4 +5979,14 @@
   <data name="LicNotEmbeddedTitle" xml:space="preserve"><value>Lisans metni dahil değil</value></data>
   <data name="LicNotEmbedded" xml:space="preserve"><value>Bu sürüm lisans metnini içermiyor. Metni ContextIndex kaynak kodundaki LICENSE.md dosyasında bulabilirsiniz.</value></data>
   <data name="LicLinkTitle" xml:space="preserve"><value>Lisansı okuyun (CISAL 1.0)</value></data>
+  <data name="ApiKeyAccess" xml:space="preserve"><value>Erişim</value></data>
+  <data name="ApiKeyAccessRead" xml:space="preserve"><value>Salt okunur</value></data>
+  <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Okuma ve yazma</value></data>
+  <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Yönetim</value></data>
+  <data name="ApiKeyAccessHint" xml:space="preserve"><value>Yazma: HTTP API üzerinden proje yönetiminiz, dizinleme, sohbet ve bildirim ayarlarınız. Yönetim: buna ek olarak bir yöneticinin yaptığı her şey, tüm projeler için. İkisi de MCP üzerinden çalışmaz ve parolanızı ya da oturum açma yöntemlerinizi değiştiremez.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Bilinmeyen kapsam: read, write veya admin kullanın.</value></data>
+  <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Bir API anahtarı, kendisinde olandan daha fazla kapsama sahip bir anahtar oluşturamaz.</value></data>
+  <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Yalnızca yöneticilerin anahtarları admin kapsamına sahip olabilir.</value></data>
+  <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>admin kapsamına sahip anahtarlar projelerle sınırlandırılamaz.</value></data>
+  <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>Embedding profili bulunamadı.</value></data>
 </root>
