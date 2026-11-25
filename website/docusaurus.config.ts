@@ -1,4 +1,4 @@
-import {cp} from 'node:fs/promises';
+import {cp, readFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import path from 'node:path';
 import {themes as prismThemes} from 'prism-react-renderer';
@@ -34,16 +34,39 @@ const licenseLink = {href: LICENSE_URL};
 const SCREENSHOTS_DIR = 'screenshots';
 const DEVELOPMENT = process.env.NODE_ENV !== 'production';
 
+/**
+ * The screenshots' metadata (src/data/screenshots.json: size and numbered marks of every variant) as the plugin's global data, for the
+ * Screenshot component (usePluginData): only the English entries and those of the language being built. Loaded once per language
+ * (an import in the component would bundle the whole file, all nine languages, into every page that shows a screenshot).
+ */
+type ShotData = Record<string, Record<string, unknown>>;
+
 function screenshotsPlugin(context: LoadContext): Plugin {
+  const metadata = path.join(context.siteDir, 'src', 'data', 'screenshots.json');
   return {
     name: 'ci-screenshots',
+    getPathsToWatch: () => [metadata],
+    async loadContent() {
+      const all = JSON.parse(await readFile(metadata, 'utf8')) as ShotData;
+      const {currentLocale} = context.i18n;
+      const shown: ShotData = {};
+      for (const [name, languages] of Object.entries(all)) {
+        shown[name] = Object.fromEntries(Object.entries(languages).filter(([language]) => language === 'en' || language === currentLocale));
+      }
+      return shown;
+    },
+    async contentLoaded({content, actions}) {
+      actions.setGlobalData(content as ShotData);
+    },
     async postBuild({outDir}) {
-      const {currentLocale, defaultLocale} = context.i18n;
-      // The default language is built first, into the root (and clears it); another language alone copies them when they are missing.
-      const root = currentLocale === defaultLocale ? outDir : path.dirname(outDir);
+      const {currentLocale, defaultLocale, localeConfigs} = context.i18n;
+      // Building all languages, the default one is built first, into the root (and clears it), the others into a folder of their own
+      // (build/de): they find the images there. A single language (--locale de) is built into the root itself and copies them there.
+      const inSubfolder = currentLocale !== defaultLocale && path.basename(outDir) === (localeConfigs[currentLocale]?.path ?? currentLocale);
+      const root = inSubfolder ? path.dirname(outDir) : outDir;
       const from = path.join(context.siteDir, SCREENSHOTS_DIR, 'img', 'docs');
       const to = path.join(root, 'img', 'docs');
-      if (currentLocale !== defaultLocale && existsSync(to)) return;
+      if (inSubfolder && existsSync(to)) return;
       await cp(from, to, {recursive: true, filter: source => !path.basename(source).startsWith('.')});
     },
   };
