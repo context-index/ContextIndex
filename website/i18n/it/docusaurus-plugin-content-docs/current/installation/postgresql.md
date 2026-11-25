@@ -12,10 +12,10 @@ PostgreSQL viene usato in due ambiti indipendenti:
 
 | Ambito | Dove si sceglie | Note |
 |---|---|---|
-| **Database di gestione** (utenti, impostazioni, progetti, esecuzioni) | Nella [configurazione iniziale](../getting-started/first-run-setup#postgresql), tramite configurazione o in seguito in Amministrazione → Database | Un solo database, `contextindex` per impostazione predefinita. Se lo cambi in seguito, riparti con un database vuoto. |
+| **Database di gestione** (utenti, impostazioni, progetti, esecuzioni) | Nella [configurazione al primo avvio](../getting-started/first-run-setup#postgresql), tramite configurazione o in seguito in Amministrazione → Database | Un solo database, `contextindex` per impostazione predefinita. Se lo cambi in seguito, riparti con un database vuoto. |
 | **Database di progetto** (uno per progetto) | Il server salvato in **Amministrazione → Connessioni ai database**; per ciascun progetto nella procedura guidata o con *Cambia database* | Ogni progetto ha un proprio database `ci_<project-id>_<hash>` su quel server. |
 
-Puoi combinarli: un database di gestione SQLite con database di progetto PostgreSQL, o viceversa. La configurazione iniziale
+Puoi combinarli: un database di gestione SQLite con database di progetto PostgreSQL, o viceversa. La configurazione al primo avvio
 salva anche il server specificato in Connessioni ai database, così i nuovi progetti possono usarlo subito.
 
 ## Requisiti del server {#server-requirements}
@@ -96,12 +96,12 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 
 Se il certificato del server è emesso da una tua autorità di certificazione, inserisci il certificato radice (`.crt`, `.pem` o `.cer`) nella
 cartella `certificates` della [directory dei dati](../administration/data-directory) e selezionalo come <span class="ci-ui">Certificato radice</span>.
-Altrimenti viene usato l'archivio certificati attendibili del sistema operativo. La configurazione iniziale offre le tre modalità con convalida completa
+Altrimenti viene usato l'archivio certificati attendibili del sistema operativo. La configurazione al primo avvio offre le tre modalità con convalida completa
 tramite l'archivio certificati attendibili del sistema operativo; puoi scegliere un certificato radice in seguito in Connessioni ai database.
 
 ## 5. Connetti ContextIndex {#5-connect-contextindex}
 
-### Nella configurazione iniziale {#in-the-first-run-setup}
+### Nella configurazione al primo avvio {#in-the-first-run-setup}
 
 Scegli <span class="ci-ui">Usa invece PostgreSQL</span>, inserisci host, porta, utente di provisioning, relativa password, nome del database
 di gestione e modalità TLS, quindi seleziona <span class="ci-ui">Verifica e usa PostgreSQL</span>. Ogni campo e verifica è spiegato in
@@ -117,7 +117,7 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 ```
 
 La stringa di connessione usa il formato Npgsql. Se il database non esiste, viene creato dalle migrazioni al primo avvio.
-La configurazione ha quindi la precedenza sulla pagina di configurazione iniziale e su Amministrazione → Database. Conserva la password nelle variabili d'ambiente o in un
+La configurazione ha quindi la precedenza sulla pagina della configurazione al primo avvio e su Amministrazione → Database. Conserva la password nelle variabili d'ambiente o in un
 archivio di segreti, anziché in un file nel repository. La CLI legge le stesse variabili d'ambiente.
 
 ### Database di progetto: Connessioni ai database {#project-databases-database-connections}
@@ -131,7 +131,7 @@ In **Amministrazione → Connessioni ai database**, l'unica connessione PostgreS
 | <span class="ci-ui">Utente di provisioning</span> | – | <span class="ci-ui">Richiede CREATEDB; è proprietario dei database di progetto e del relativo schema.</span> |
 | <span class="ci-ui">Password</span> | – | <span class="ci-ui">Memorizzata in forma crittografata; non viene mai più mostrata.</span> Se lasci il campo vuoto durante la modifica, la password memorizzata viene mantenuta. |
 | <span class="ci-ui">Utente di runtime (consigliato)</span> | vuoto | <span class="ci-ui">Un ruolo con privilegi limitati, senza CREATEDB, per tutte le letture e scritture; vuoto = l'utente di provisioning.</span> |
-| <span class="ci-ui">Password di runtime</span> | – | Abilitato quando viene inserito un utente di runtime |
+| <span class="ci-ui">Password di runtime</span> | – | Abilitata quando viene inserito un utente di runtime |
 | <span class="ci-ui">Modalità SSL/TLS</span> | Richiedi | <span class="ci-ui">Richiedere TLS per i server raggiunti tramite rete.</span> |
 | <span class="ci-ui">Convalida del certificato</span> | Autorità di certificazione e nome host | Solo con Richiedi |
 | <span class="ci-ui">Certificato radice</span> | Archivio certificati attendibili del sistema operativo | File della cartella `certificates` |
@@ -141,7 +141,7 @@ In **Amministrazione → Connessioni ai database**, l'unica connessione PostgreS
 <span class="ci-ui">Verifica connessione</span> esegue undici verifiche e non modifica nulla sul server. <span class="ci-ui">Autorizza un test di provisioning</span>
 crea inoltre un database temporaneo `ci_probe_…`, abilita pgvector, usa una tabella (come utente di runtime)
 e infine rimuove il database. <span class="ci-ui">Salva modifiche</span> esegue prima le verifiche e rifiuta di salvare un utente di provisioning privo di CREATEDB.
-Tutte le verifiche e i messaggi con le relative soluzioni: [Le verifiche della connessione PostgreSQL non riescono](../troubleshooting/postgresql-connection). La pagina
+Tutte le verifiche e i messaggi con le relative soluzioni: [I controlli della connessione PostgreSQL non riescono](../troubleshooting/postgresql-connection). La pagina
 stessa: [Connessioni ai database](../administration/database-connections).
 
 Poi scegli PostgreSQL come opzione predefinita per i nuovi progetti nella sezione *Nuovi progetti* della stessa pagina, oppure per ciascun progetto nella procedura
@@ -162,7 +162,7 @@ sezione *Connessioni* (<span class="ci-ui">Il server può esaurire le connession
 
 - imposta `Maximum Pool Size=20` (o un valore simile) nella stringa di connessione del database di gestione;
 - riduci `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` o `ContextIndex:Storage:PostgresMaxOpenDatabases`;
-- aumenta `max_connections` sul server (l'overlay Docker Compose lo imposta a 200) oppure interponi un gestore di pool di connessioni come PgBouncer;
+- aumenta `max_connections` sul server (l'overlay Docker Compose lo imposta a 200) oppure metti davanti un pooler di connessioni come PgBouncer;
 - esegui meno processi ContextIndex connessi al server contemporaneamente.
 
 ## Aggiornamenti e backup {#upgrades-and-backups}
@@ -180,6 +180,6 @@ sezione *Connessioni* (<span class="ci-ui">Il server può esaurire le connession
 ## Pagine correlate {#related-pages}
 
 - [pgvector non è disponibile](../troubleshooting/pgvector-not-available)
-- [Le verifiche della connessione PostgreSQL non riescono](../troubleshooting/postgresql-connection)
+- [I controlli della connessione PostgreSQL non riescono](../troubleshooting/postgresql-connection)
 - [Docker e Docker Compose](./docker)
 - [Connessioni ai database](../administration/database-connections) e [Database](../administration/database)

@@ -9,7 +9,7 @@ import Screenshot from '@site/src/components/Screenshot';
 cronologia di tutte le esecuzioni e i problemi registrati dall'indicizzatore. Ogni esecuzione ha una pagina dedicata con i tempi e il log completo.
 
 Aprila dalla barra laterale in **Monitoraggio → Processi di indicizzazione** (indirizzo `/indexing`). È visibile a tutti gli utenti che hanno effettuato l'accesso, ma solo per i
-progetti che possono leggere. I pulsanti per avviare o annullare un'esecuzione compaiono solo per i progetti che l'utente può gestire (per i responsabili della manutenzione del
+progetti che possono leggere. I pulsanti per avviare o annullare un'esecuzione compaiono solo per i progetti che l'utente può gestire (i manutentori del
 progetto e gli amministratori).
 
 :::info[Che cos'è un'esecuzione]
@@ -107,7 +107,7 @@ La tabella <span class="ci-ui">Stato del progetto</span> contiene una riga per o
 | <span class="ci-ui">Embedding</span> | Chunk con un vettore / tutti i chunk. Se i vettori sono meno dei chunk, il calcolo degli embedding non è terminato oppure il modello di embedding è stato cambiato (vedi [Modelli ed embedding](./models-and-embeddings)). |
 | <span class="ci-ui">Non risolto</span> | Relazioni la cui destinazione non è stata trovata (ad esempio una chiamata a una libreria non indicizzata). |
 | <span class="ci-ui">Problemi</span> | Avvisi ed errori dell'ultima esecuzione e degli ultimi 7 giorni (al massimo 20). Un numero maggiore di 0 è un link: filtra la diagnostica sottostante per questo progetto. |
-| | <span class="ci-ui">Indicizza ora</span> mette in coda un'esecuzione incrementale (per i progetti che puoi gestire). Compare quindi: <span class="ci-ui">Indicizzazione di … in coda.</span> |
+| | <span class="ci-ui">Indicizza ora</span> mette in coda un'esecuzione incrementale (per i progetti che puoi gestire). Compare quindi: <span class="ci-ui">Indicizzazione di … messa in coda.</span> |
 
 Puoi avviare una ricostruzione completa dalla [pagina del progetto](./projects) (<span class="ci-ui">Ricostruzione completa</span>, dopo la domanda
 <span class="ci-ui">Rileggere, rianalizzare e ricalcolare gli embedding di ogni file di questo progetto? Per progetti di grandi dimensioni può richiedere del tempo.</span>).
@@ -115,7 +115,7 @@ Puoi avviare una ricostruzione completa dalla [pagina del progetto](./projects) 
 ## Coda e cronologia delle esecuzioni {#queue-and-run-history}
 
 <span class="ci-ui">Coda e cronologia delle esecuzioni</span> elenca le esecuzioni dei progetti che puoi leggere, dalle più recenti: quelle in coda, quelle in corso e
-quelle terminate. <span class="ci-ui">Fare clic su un'esecuzione per mostrarne la diagnostica.</span> Sotto la tabella: <span class="ci-ui">… di … esecuzioni corrispondenti mostrate (dalle più recenti).</span>
+quelle terminate. <span class="ci-ui">Fare clic su un'esecuzione per mostrarne la diagnostica.</span> Sotto la tabella: <span class="ci-ui">Mostrate … di … esecuzioni corrispondenti (dalla più recente).</span>
 La pagina carica le 100 esecuzioni corrispondenti più recenti e ne mostra 10 per pagina.
 
 ### Filtri {#filters}
@@ -185,13 +185,13 @@ tabelle. L'indirizzo `/indexing?project=eshop` apre la pagina filtrata per un pr
 
 | Stato | Significato |
 |---|---|
-| <span class="ci-ui">In coda</span> | In attesa di uno slot libero. Per impostazione predefinita sono attive contemporaneamente due esecuzioni di progetti diversi, sia con SQLite sia con PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, vedi il [riferimento della configurazione](../administration/configuration-reference)). L'annullamento di un'esecuzione in coda la termina immediatamente con il riepilogo «Annullata prima dell'avvio.» |
+| <span class="ci-ui">In coda</span> | In attesa di uno slot libero. Per impostazione predefinita sono attive contemporaneamente due esecuzioni di progetti diversi, sia con SQLite sia con PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, vedi il [riferimento della configurazione](../administration/configuration-reference)). L'annullamento di un'esecuzione in coda la termina immediatamente con il riepilogo «Cancelled before start.» |
 | <span class="ci-ui">In esecuzione</span> | Attiva; vedi [Indicizzazione in corso](#indexing-now). |
 | <span class="ci-ui">Riuscito</span> | Terminata senza errori. |
 | <span class="ci-ui">Completata con errori</span> | Terminata, ma si sono verificati errori in alcuni file o passaggi. L'indice è utilizzabile; i file la cui indicizzazione non è riuscita sono elencati nella diagnostica e nel log dell'esecuzione. |
 | <span class="ci-ui">Non riuscito</span> | L'esecuzione si è interrotta con un errore (mostrato come <span class="ci-ui">Errore dell'esecuzione</span> nella pagina dell'esecuzione). |
 | <span class="ci-ui">Annullato</span> | Interrotta da un utente. |
-| <span class="ci-ui">Interrotta</span> | ContextIndex si è arrestato o è stato riavviato durante l'esecuzione («Interrotta da un riavvio dell'applicazione.»). Le esecuzioni in coda vengono avviate nuovamente dopo un riavvio. |
+| <span class="ci-ui">Interrotta</span> | ContextIndex si è arrestato o è stato riavviato durante l'esecuzione («Interrupted by an application restart.»). Le esecuzioni in coda vengono avviate nuovamente dopo un riavvio. |
 
 ### Trigger {#triggers}
 
@@ -321,12 +321,12 @@ Chiede <span class="ci-ui">Mettere in coda un'esecuzione incrementale per questo
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
-| <span class="ci-msg">Non è possibile gestire questo progetto.</span> | Indicizzazione immediata, annullamento o nuovo tentativo per un progetto per cui hai solo permessi di lettura. | Rivolgiti a un responsabile del progetto o a un amministratore. |
+| <span class="ci-msg">Non è possibile gestire questo progetto.</span> | Indicizzazione immediata, annullamento o nuovo tentativo per un progetto per cui hai solo permessi di lettura. | Rivolgiti a un manutentore del progetto o a un amministratore. |
 | <span class="ci-msg">L'esecuzione non è più in corso né in coda.</span> | L'esecuzione è terminata prima dell'arrivo della richiesta di annullamento. | Non devi fare nulla. |
 | <span class="ci-ui">Esecuzione non trovata</span> — <span class="ci-ui">L'esecuzione non esiste (più) oppure appartiene a un progetto per cui non si dispone dei permessi di lettura.</span> | Un vecchio link (l'esecuzione è stata eliminata insieme alla sua cronologia) o un progetto a cui non hai accesso. | <span class="ci-ui">Processi di indicizzazione</span> torna all'elenco. |
 | <span class="ci-msg">Impossibile caricare l'esecuzione.</span> | Non è stato possibile leggere il database. | Riprova; controlla il log del server. |
-| *Il progetto non ha cartelle sorgenti abilitate.* (avviso, fase `scan`) | Tutte le cartelle del progetto sono disabilitate o sono state rimosse. | Aggiungi o abilita una cartella nella pagina del progetto. |
-| *Ignorato: il progetto combina worktree o branch di uno stesso repository Git, una configurazione bloccata da questo server.* (errore dell'esecuzione) | Due cartelle del progetto sono worktree o branch diversi di uno stesso repository. | Mantienine una sola oppure inseriscile in progetti separati. |
+| *The project has no enabled source folders.* (avviso, fase `scan`) | Tutte le cartelle del progetto sono disabilitate o sono state rimosse. | Aggiungi o abilita una cartella nella pagina del progetto. |
+| *Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.* (errore dell'esecuzione) | Due cartelle del progetto sono worktree o branch diversi di uno stesso repository. | Mantienine una sola oppure inseriscile in progetti separati. |
 
 Altre cause e soluzioni: [Problemi di indicizzazione](../troubleshooting/indexing-problems).
 

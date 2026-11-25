@@ -86,7 +86,7 @@ delle ridenominazioni). <span class="ci-ui">Ricostruzione completa</span> rilegg
 | Modalità | Quando inizia un'esecuzione |
 |---|---|
 | <span class="ci-ui">Manuale</span> | Solo quando viene avviata da un utente o tramite l'API. |
-| <span class="ci-ui">Intervallo</span> | Esegue periodicamente la reindicizzazione dei file modificati (ogni 30 minuti nella configurazione iniziale). |
+| <span class="ci-ui">Intervallo</span> | Esegue periodicamente la reindicizzazione dei file modificati (per impostazione predefinita ogni 30 minuti). |
 | <span class="ci-ui">Monitoraggio</span> | Monitora le cartelle ed esegue la reindicizzazione poco dopo le modifiche. |
 | <span class="ci-ui">Predefinito di sistema</span> | Usa il valore predefinito delle impostazioni di amministrazione. |
 
@@ -132,7 +132,7 @@ li trova; la ricerca semantica non li trova finché non vengono calcolati i rela
 **Entità.** Un elemento riconosciuto dagli analizzatori: un'applicazione, un servizio, una funzionalità, una classe, un metodo, un endpoint, una tabella, una
 colonna, una chiave, un indice, un trigger, una procedura, un file. Le entità hanno una chiave come `table:sales.orders`.
 
-**Relazione.** Un collegamento direzionale tra due entità: una chiamata, un'ereditarietà, un'importazione, un riferimento, una chiave esterna, un
+**Relazione.** Un collegamento orientato tra due entità: una chiamata, un'ereditarietà, un'importazione, un riferimento, una chiave esterna, un
 trigger su una tabella, un collegamento nella documentazione. Ogni relazione include la propria **evidenza** (il file e le righe in cui è stata individuata) e un
 **grado di certezza**:
 
@@ -176,7 +176,7 @@ backup. Vedi [La directory dei dati](../administration/data-directory).
 **Modalità locale** (predefinita). Un'installazione personale: l'host web è in ascolto solo su `127.0.0.1:5184`, accetta solo i nomi host
 `localhost`, `127.0.0.1` e `[::1]` e consente di indicizzare qualsiasi cartella locale.
 
-**Modalità centralizzata.** Un server del team: HTTPS dietro un reverse proxy (cookie sicuri, HSTS, intestazioni inoltrate da proxy attendibili); è possibile indicizzare solo
+**Modalità centralizzata.** Un server del team: HTTPS dietro un reverse proxy (cookie sicuri, HSTS, header inoltrati da proxy attendibili); è possibile indicizzare solo
 le cartelle all'interno delle radici sorgente configurate (`ContextIndex:AllowedSourceRoots`). Vedi [Modalità di distribuzione](../administration/deployment-modes).
 
 **Token di configurazione.** Un codice monouso visualizzato nella console e nel log del server finché non esiste alcun utente, valido per 30 minuti. È necessario per ogni configurazione al primo
@@ -193,8 +193,8 @@ file di blocco per progetto assicura che solo uno dei due indicizzi un progetto 
 | Ruolo | Significato |
 |---|---|
 | <span class="ci-ui">Amministratore</span> | Accesso completo, inclusi utenti, impostazioni e tutti i progetti. |
-| <span class="ci-ui">Manutentore</span> | Gestisce i progetti con una concessione Gestisci; legge i progetti per i quali dispone di una concessione. |
-| <span class="ci-ui">Lettore</span> | Legge i progetti per i quali dispone di una concessione; gestisce un progetto solo tramite una concessione Gestisci assegnata a uno dei suoi gruppi del provider di identità. |
+| <span class="ci-ui">Manutentore</span> | Gestisce i progetti con una concessione Gestione; legge i progetti per i quali dispone di una concessione. |
+| <span class="ci-ui">Lettore</span> | Legge i progetti per i quali dispone di una concessione; non ottiene mai più dell'accesso in lettura: il ruolo limita ogni concessione, anche quelle assegnate ai suoi gruppi del provider di identità. |
 
 **Permesso sul progetto** (concessione). Accesso in lettura o in gestione a un progetto (o `*` per tutti i progetti) per un utente, un ruolo o un gruppo del
 provider di identità.
@@ -205,7 +205,7 @@ provider di identità.
 
 ## IA {#ai}
 
-**MCP (Model Context Protocol).** L'interfaccia standard usata dagli agenti di programmazione per chiamare strumenti. ContextIndex offre 16 strumenti di sola lettura,
+**MCP (Model Context Protocol).** L'interfaccia standard usata dagli agenti di programmazione per chiamare strumenti. ContextIndex offre 15 strumenti di sola lettura,
 localmente tramite **stdio** (`contextindex mcp`, avviato dall'agente) e da remoto tramite **Streamable HTTP** su `/mcp` (chiave API o OAuth).
 
 **Chat IA.** Facoltativa, disattivata per impostazione predefinita. Un modello linguistico locale risponde alle domande sui tuoi progetti basandosi sulle evidenze
@@ -246,7 +246,7 @@ Granite) ed eseguito da **llama.cpp** all'interno di ContextIndex, sulla CPU o s
 | Progetto | Unità di indicizzazione, permessi e ricerca | [Progetti e sorgenti](#projects-and-sources) |
 | Collegamento tra progetti | Dipendenza documentata tra progetti | [Progetti e sorgenti](#projects-and-sources) |
 | Utente di provisioning | Ruolo PostgreSQL con CREATEDB, proprietario dei database dei progetti | [Database e archiviazione](#databases-and-storage) |
-| Relazione | Collegamento diretto da un'entità a un'altra | [Entità, relazioni ed evidenze](#entities-relationships-and-evidence) |
+| Relazione | Collegamento orientato tra due entità | [Entità, relazioni ed evidenze](#entities-relationships-and-evidence) |
 | Utente di runtime | Ruolo PostgreSQL facoltativo senza CREATEDB per letture e scritture | [Database e archiviazione](#databases-and-storage) |
 | Token di configurazione | Codice monouso sempre richiesto dalla configurazione al primo avvio | [Distribuzione](#deployment) |
 | Cartella sorgente | Una cartella o un repository di un progetto | [Progetti e sorgenti](#projects-and-sources) |
