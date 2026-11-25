@@ -331,6 +331,20 @@ public sealed partial class DocsPartC
     private async Task AdminCaptureMonitoringSettingsAsync(IPage page, DocsVariant variant)
     {
         const string form = "[data-testid=monitoring-settings-form]";
+        // The documented default thresholds, not the raised ones of the generator (QuietResourceAlerts), for these captures only.
+        await QuietResourceAlerts.ShowDefaultsAsync(host);
+        try
+        {
+            await AdminCaptureMonitoringSettingsPagesAsync(page, variant, form);
+        }
+        finally
+        {
+            await QuietResourceAlerts.QuietAgainAsync(host);
+        }
+    }
+
+    private async Task AdminCaptureMonitoringSettingsPagesAsync(IPage page, DocsVariant variant, string form)
+    {
         await GotoAsync(page, "/admin/monitoring");
         await page.Locator("[data-testid=storage-estimate]").WaitForAsync(new() { Timeout = 60_000 });
         await page.Locator("[data-testid=budget-table]").WaitForAsync();
