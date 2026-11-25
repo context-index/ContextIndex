@@ -350,6 +350,42 @@ public sealed class EmbeddingHardwareTests(EmbeddingHardwareServerFixture fixtur
         await AssertHealthyAsync();
     }
 
+    /// <summary>
+    /// "Unload when idle": the configured default is the placeholder; a value is saved (audited old → new) and kept after a reload, 0 means
+    /// never, an empty field goes back to the default.
+    /// </summary>
+    [Fact]
+    public async Task The_idle_time_is_set_on_the_hardware_tab_audited_and_kept()
+    {
+        await GotoAsync("/admin/models?tab=hardware");
+        var section = Page.GetByTestId("embedding-idle");
+        var input = section.Locator("input[type=number]");
+        await Expect(input).ToHaveAttributeAsync("placeholder", "Default: 15 min", new() { Timeout = 20_000 });
+        await Expect(section).ToContainTextAsync("Loaded models are unloaded after 15 min without use.");
+
+        await input.FillAsync("5");
+        await input.PressAsync("Tab");
+        await EventuallyAsync(async () => (await Fixture.Store.GetAsync()).IdleUnloadMinutes, value => value == 5, "the idle time is saved");
+        await Expect(section).ToContainTextAsync("Loaded models are unloaded after 5 min without use.");
+
+        await GotoAsync("/admin/models?tab=hardware");
+        await Expect(Page.GetByTestId("embedding-idle").Locator("input[type=number]")).ToHaveValueAsync("5", new() { Timeout = 20_000 });
+        input = Page.GetByTestId("embedding-idle").Locator("input[type=number]");
+        await input.FillAsync("0");
+        await input.PressAsync("Tab");
+        await EventuallyAsync(async () => (await Fixture.Store.GetAsync()).IdleUnloadMinutes, value => value == 0, "never");
+        await Expect(Page.GetByTestId("embedding-idle")).ToContainTextAsync("Loaded models stay in memory until an administrator unloads them.");
+        await input.FillAsync("");
+        await input.PressAsync("Tab");
+        await EventuallyAsync(async () => (await Fixture.Store.GetAsync()).IdleUnloadMinutes, value => value is null, "back to the default");
+
+        var audited = await Fixture.Server.WithScopeAsync(sp => Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+            sp.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>().AuditEvents
+                .Where(a => a.Action == "embedding-hardware.idle-unload-changed").OrderBy(a => a.Id).Select(a => a.Details)));
+        Assert.Equal(["default (15 min) → 5 min", "5 min → never", "never → default (15 min)"], audited);
+        await AssertHealthyAsync();
+    }
+
     [Fact]
     public async Task A_catalog_model_shows_where_it_can_run_before_its_download()
     {
