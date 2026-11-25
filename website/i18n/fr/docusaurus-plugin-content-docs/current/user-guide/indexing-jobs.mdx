@@ -192,6 +192,7 @@ tableaux. L'adresse `/indexing?project=eshop` ouvre la page filtrée sur un proj
 | <span class="ci-ui">Échec</span> | L'exécution s'est arrêtée sur une erreur (affichée sous <span class="ci-ui">Erreur d'exécution</span> sur la page de l'exécution). |
 | <span class="ci-ui">Annulée</span> | Arrêtée par un utilisateur. |
 | <span class="ci-ui">Interrompue</span> | ContextIndex s'est arrêté ou a redémarré pendant l'exécution (« Interrupted by an application restart. »). Les exécutions en file d'attente sont relancées après un redémarrage. |
+| <span class="ci-ui">En pause</span> | Mise en pause par un utilisateur après l'écriture du travail en cours ; elle conserve son état même après un redémarrage et, une fois reprise, continue là où elle s'était arrêtée (voir [Étapes, processus, pause et reprise](#stages-workers-pause)). |
 
 ### Déclencheurs {#triggers}
 
@@ -280,6 +281,19 @@ Les étapes sont `scan` (énumération des dossiers), `read`, `parse`/`analyze`,
 Pendant l'exécution, la section <span class="ci-ui">Indexation en cours</span> de cette page affiche sa progression en direct. Une exécution en échec affiche
 son erreur dans un encadré rouge <span class="ci-ui">Erreur d'exécution</span>.
 
+### Étapes, processus, pause et reprise {#stages-workers-pause}
+
+Pendant qu'une exécution travaille, <span class="ci-ui">Indexation en cours</span> sur la page de l'exécution affiche une barre pour l'ensemble de l'exécution
+(<span class="ci-ui">Exécution complète</span>, avec le temps restant estimé), une barre par étape (analyse des dossiers, lecture et analyse, écriture des
+documents, analyse du code, liaison, embeddings, index vectoriel) avec ses compteurs, son débit et son estimation, et, sous chaque étape, une barre par
+processus (chaque processus d'analyse avec le fichier qu'il lit, chaque session d'embedding avec son appareil et son lot). Les étapes se chevauchent : les
+embeddings sont calculés pendant que des fichiers sont encore enregistrés. La page d'indexation et la page du projet affichent la barre de l'exécution
+complète et les étapes qui travaillent à ce moment-là.
+
+<span class="ci-ui">Mettre en pause</span> arrête une exécution en cours ou en file d'attente après l'écriture de son travail en cours ; son statut devient
+<span class="ci-ui">En pause</span>. <span class="ci-ui">Reprendre</span> poursuit la même exécution sans refaire le travail déjà terminé. Détails,
+paramètres et ce qui se passe après un plantage : [Performances de l'indexation](../administration/indexing-performance#pause-resume).
+
 ### Le journal d'exécution {#the-run-log}
 
 <Screenshot
@@ -353,6 +367,7 @@ Les exécutions et leurs diagnostics sont conservés pendant 365 jours par défa
 
 ## Pages connexes {#related-pages}
 
+- [Performances de l'indexation](../administration/indexing-performance) : étapes, paramètres du parallélisme, pause et reprise.
 - [Projets](./projects) : dossiers, mode d'indexation, reconstruction complète.
 - [Modèles et embeddings](./models-and-embeddings) : modèle d'embedding et recalcul des embeddings.
 - [Rapports](./reports) : statistiques d'indexation sur une période.

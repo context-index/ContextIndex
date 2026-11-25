@@ -2,16 +2,18 @@
 @inject IStringLocalizer<SharedResource> L
 
 @* A running indexing run: the logo progress (B8, docs/design-system.md#motion: the open frame fills with the share done; role progressbar),
-   the phase, the file and embedding counters, the percent and the current file. *@
-<div class="ci-progress-view" data-testid="index-progress">
+   the phase, the file and embedding counters, one total bar for the whole run (weighted over its stages, with the run's ETA), and below it
+   one bar per stage that runs (stages overlap: embedding runs alongside the file stage, corpus analysis and linking). Detailed: every stage
+   and one bar per worker of a stage (parse workers, embedding sessions per device; a plugin's executors appear the same way). *@
+<div class="ci-progress-view" data-testid="index-progress" data-ui-id="indexing.indexing-now.progress" data-ui-key="@Progress.ProjectId">
     <div class="ci-progress-line">
         @if (ShowProject)
         {
             <a href="@Ui.ProjectUrl(Progress.ProjectId)" class="ci-strong">@(ProjectName ?? Progress.ProjectId)</a>
         }
         <span class="ci-progress-phase">
-            <LogoProgress Value="Progress.Percent" Bare="true" Size="20" Label="@L["IndexingProgressOf", ProjectName ?? Progress.ProjectId]"
-                          ValueText="@($"{Progress.Percent:0} %")" TestId="index-progress-bar" />
+            <LogoProgress Value="Overall" Bare="true" Size="20" Label="@L["IndexingProgressOf", ProjectName ?? Progress.ProjectId]"
+                          ValueText="@($"{Overall:0} %")" TestId="index-progress-bar" />
             <span>@PhaseLabel</span>
         </span>
         <span class="ci-text-2">@L["FilesProgress", Progress.FilesProcessed, Progress.FilesTotal]</span>
@@ -23,12 +25,78 @@
         {
             <span class="ci-error-text">· @L["ErrorsCount", Progress.Errors]</span>
         }
-        <span class="ci-push ci-mono ci-muted">@Progress.Percent.ToString("0") %</span>
+        <span class="ci-push ci-mono ci-muted">@Overall.ToString("0") %</span>
+        @if (OnPause.HasDelegate && Progress.Phase != IndexPhases.Pausing)
+        {
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Pause" OnClick="() => OnPause.InvokeAsync(Progress.RunId)"
+                    data-testid="pause-run" data-ui-id="indexing.indexing-now.pause">@L["PauseRun"]</Button>
+        }
         @if (OnCancel.HasDelegate)
         {
-            <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="() => OnCancel.InvokeAsync(Progress.RunId)">@L["CancelRun"]</Button>
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="() => OnCancel.InvokeAsync(Progress.RunId)" data-ui-id="indexing.indexing-now.cancel">@L["CancelRun"]</Button>
         }
     </div>
+    @if (Progress.Stages.Count > 0)
+    {
+        <div class="ci-stage ci-stage-total" data-testid="stage-total" data-ui-id="indexing.indexing-now.progress.whole-run">
+            <div class="ci-stage-head">
+                <span class="ci-stage-name">@L["OverallProgress"]</span>
+                <span class="ci-mono ci-muted">@Overall.ToString("0") %</span>
+                @if (Progress.EtaSeconds is { } eta)
+                {
+                    <span class="ci-muted">@L["TimeLeft", Durations.Format(L, eta)]</span>
+                }
+            </div>
+            <ProgressBar Value="Overall" Label="@L["OverallProgress"]" ValueText="@($"{Overall:0} %")" TestId="overall-progress-bar" />
+        </div>
+        <div class="ci-stage-list">
+            @foreach (var stage in VisibleStages)
+            {
+                <div class="ci-stage" data-testid="@($"stage-{stage.Stage}")" data-state="@stage.State" data-ui-id="indexing.indexing-now.progress.stage" data-ui-key="@stage.Stage">
+                    <div class="ci-stage-head">
+                        <span class="ci-stage-name">@StageLabel(stage.Stage)</span>
+                        <span class="ci-stage-state ci-stage-state-@stage.State">@StateLabel(stage.State)</span>
+                        <span class="ci-mono">@Count(stage.Done)@(stage.Total is { } total ? " / " + Count(total) : "")</span>
+                        @if (stage.PerSecond is { } rate && stage.State is IndexStageStates.Running or IndexStageStates.Waiting)
+                        {
+                            <span class="ci-mono ci-muted">@L["StageRate", Rate(rate)]</span>
+                        }
+                        @if (stage.EtaSeconds is { } stageEta)
+                        {
+                            <span class="ci-muted">@L["TimeLeft", Durations.Format(L, stageEta)]</span>
+                        }
+                        @if (stage.QueueDepth > 0)
+                        {
+                            <span class="ci-muted">@L["QueuedItems", stage.QueueDepth]</span>
+                        }
+                    </div>
+                    @if (stage.Note is { Length: > 0 } note)
+                    {
+                        <div class="ci-stage-note" data-testid="@($"stage-note-{stage.Stage}")" data-ui-id="indexing.indexing-now.progress.stage.note" data-ui-key="@stage.Stage">@note</div>
+                    }
+                    <ProgressBar Size="ControlSize.Small" Value="StagePercent(stage)" Label="@StageLabel(stage.Stage)" Tone="@StageTone(stage.State)"
+                                 Animated="@(stage.State == IndexStageStates.Running)" ValueText="@StageValueText(stage)" TestId="@($"stage-bar-{stage.Stage}")" />
+                    @if (Detailed && stage.Workers.Count > 0)
+                    {
+                        var most = Math.Max(1, stage.Workers.Max(w => w.Done));
+                        <div class="ci-worker-list" data-testid="@($"workers-{stage.Stage}")" data-ui-id="indexing.indexing-now.progress.stage.workers" data-ui-key="@stage.Stage">
+                            @foreach (var worker in stage.Workers)
+                            {
+                                <div class="ci-worker" data-testid="worker" data-worker="@worker.Id">
+                                    <span class="ci-worker-name" title="@worker.Device">@WorkerLabel(stage.Stage, worker)</span>
+                                    <ProgressBar Size="ControlSize.Small" Value="@(100.0 * worker.Done / most)" Label="@WorkerLabel(stage.Stage, worker)"
+                                                 Animated="@(worker.State == IndexStageStates.Running)" Tone="@StageTone(worker.State)"
+                                                 ValueText="@Count(worker.Done)" Class="ci-worker-bar" />
+                                    <span class="ci-mono ci-muted">@Count(worker.Done)@(worker.PerSecond is { } wr ? " · " + L["StageRate", Rate(wr)] : "")</span>
+                                    <span class="ci-worker-current">@(worker.Current ?? StateLabel(worker.State))</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
     @if (!string.IsNullOrEmpty(Progress.CurrentFile))
     {
         <div class="ci-progress-file">@($"{Progress.CurrentSource}/{Progress.CurrentFile}")</div>
@@ -39,14 +107,56 @@
     [Parameter, EditorRequired] public IndexProgress Progress { get; set; } = default!;
     [Parameter] public string? ProjectName { get; set; }
     [Parameter] public bool ShowProject { get; set; } = true;
+    /// <summary>Every stage of the run with one bar per worker (the run page); otherwise only the stages that work now.</summary>
+    [Parameter] public bool Detailed { get; set; }
     [Parameter] public EventCallback<Guid> OnCancel { get; set; }
+    [Parameter] public EventCallback<Guid> OnPause { get; set; }
 
-    private string PhaseLabel
+    private double Overall => Progress.OverallPercent ?? Progress.Percent;
+
+    private IEnumerable<IndexStageProgress> VisibleStages => Progress.Stages.Where(s => Detailed
+        ? s.State is not (IndexStageStates.Pending or IndexStageStates.Skipped)
+        : s.State is IndexStageStates.Running or IndexStageStates.Waiting or IndexStageStates.Paused);
+
+    private string PhaseLabel => Localized("Phase_" + Progress.Phase, Progress.Phase);
+
+    private string StageLabel(string stage) => Localized("Stage_" + stage, stage);
+
+    private string StateLabel(string state) => Localized("StageState_" + state, state);
+
+    private string WorkerLabel(string stage, IndexWorkerProgress worker)
     {
-        get
-        {
-            var text = L["Phase_" + Progress.Phase];
-            return text.ResourceNotFound ? Progress.Phase : text.Value;
-        }
+        if (stage == IndexStages.Parse && worker.Id.StartsWith("parse-", StringComparison.Ordinal)) return L["ParseWorkerLabel", worker.Id["parse-".Length..]];
+        var hash = worker.Id.LastIndexOf('#');
+        return hash > 0 ? L["EmbeddingSessionLabel", worker.Device ?? worker.Id[..hash], worker.Id[(hash + 1)..]] : worker.Label;
     }
+
+    private string Localized(string key, string fallback)
+    {
+        var text = L[key];
+        return text.ResourceNotFound ? fallback : text.Value;
+    }
+
+    private static double? StagePercent(IndexStageProgress stage) => stage.State switch
+    {
+        IndexStageStates.Done => 100,
+        _ when stage.Total is > 0 and var total => 100.0 * stage.Done / total,
+        IndexStageStates.Running => null,
+        _ => 0,
+    };
+
+    private string StageValueText(IndexStageProgress stage) => stage.Total is { } total ? $"{Count(stage.Done)} / {Count(total)}" : Count(stage.Done);
+
+    private static Tone StageTone(string state) => state switch
+    {
+        IndexStageStates.Done => Tone.Success,
+        IndexStageStates.Failed => Tone.Error,
+        IndexStageStates.Waiting => Tone.Neutral,
+        IndexStageStates.Paused => Tone.Warning,
+        _ => Tone.Info,
+    };
+
+    private static string Count(long value) => value.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
+
+    private static string Rate(double value) => value.ToString(value >= 100 ? "N0" : "N1", System.Globalization.CultureInfo.CurrentCulture);
 }

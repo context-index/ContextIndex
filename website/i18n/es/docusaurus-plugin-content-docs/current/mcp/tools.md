@@ -23,7 +23,7 @@ reciben los agentes en `tools/list`.
 | [`get_impact_diagram`](#get_impact_diagram) | Un diagrama de flujo Mermaid de las relaciones | «Dibuje qué elementos utilizan Orders.» |
 | [`get_project_structure`](#get_project_structure) | Subproyectos, soluciones, dependencias, puntos de entrada, pruebas y árbol de carpetas | «¿Qué proyectos contiene la solución?» |
 | [`get_project_information`](#get_project_information) | Proyectos, carpetas de origen, estado de Git, enlaces y estadísticas | «¿Qué proyectos están indexados?» |
-| [`get_indexing_status`](#get_indexing_status) | Ejecuciones de indexación en curso y recientes, embeddings pendientes y problemas | «¿Está actualizado el índice?» |
+| [`get_indexing_status`](#get_indexing_status) | Si el índice está actualizado, la ejecución en curso por etapa y por trabajador con tiempo restante estimado, ejecuciones en pausa y recientes, estado del índice vectorial y problemas | «¿Está actualizado el índice?» |
 | [`get_architecture_map`](#get_architecture_map) | Módulos, servicios, controladores, acceso a datos y su comunicación | «Muestre la arquitectura del backend.» |
 | [`get_file_dependencies`](#get_file_dependencies) | De qué depende un archivo y qué depende de él | «¿Qué elementos utilizan Orders.cs?» |
 | [`get_cross_project_map`](#get_cross_project_map) | Relaciones entre proyectos | «¿Cómo se conectan la aplicación móvil y la API?» |
@@ -424,18 +424,25 @@ grafo junto con servicios, controladores y acceso a datos.
 
 ## get_indexing_status {#get_indexing_status}
 
-> Indexing state: running jobs with progress, last (successful) runs, pending embeddings, unresolved relationships and recent problems.
+> Indexing state (read-only): whether each project's index is up to date; the running run with an overall progress and ETA, its concurrent
+> stages (scan, parse, write, corpus, link, embed, vector-index) each with counts, throughput, ETA and per-worker progress; paused runs;
+> last (successful) runs; pending embeddings; unresolved relationships; recent problems; with projectId also the vector index state
+> (PostgreSQL: deferred/building/ready, searches are exact until ready).
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
 | `projectId` | string | todos los proyectos con acceso de lectura | |
 
-**Resultado.** `projects[]` con `projectId`, `running`, `lastRun`, `lastSuccessfulRun`, `queuedRuns`, `documents`, `chunks`,
+**Resultado.** `projects[]` con `projectId`, `running`, `upToDate` (nada en curso, en cola ni en pausa, la última ejecución terminó y cada
+fragmento tiene un vector), `progress` (la ejecución en curso: `phase`, `overallPercent`, `etaSeconds`, `filesProcessed`/`filesTotal`,
+`embeddingsDone`/`embeddingsTotal` y `stages[]` con `stage`, `state`, `done`, `total`, `perSecond`, `etaSeconds`, `queueDepth`,
+`unit` y `workers[]` (`id`, `label`, `state`, `done`, `perSecond`, `current`, `device`)), `pausedRun`, `vectorIndexes[]` (solo con un
+`projectId`: `modelKey`, `dimensions`, `state`, `vectors`), `lastRun`, `lastSuccessfulRun`, `queuedRuns`, `documents`, `chunks`,
 `embeddedChunks`, `unresolvedRelations` y `recentProblems[]` (`id`, `runId`, `stage`, `component`, `severity`, `message`, `attempts`,
 `createdAt`), y `recentRuns[]` (las últimas 10). Una ejecución: `id`, `projectId`, `status`, `trigger`, `fullRebuild`, `queuedAt`, `startedAt`,
 `finishedAt`, `durationSeconds`, `filesDiscovered`, `filesAdded`, `filesChanged`, `filesUnchanged`, `filesDeleted`, `filesRenamed`,
-`filesFailed`, `filesSkipped`, `chunksEmbedded`, `embeddingsPending`, `entitiesExtracted`, `relationsExtracted`, `summary`, `requestedBy`
-y `timings` (duración de las etapas en milisegundos, bytes leídos, tiempo y porcentaje de CPU, máximo de memoria residente, archivos y embeddings por segundo).
+`filesFailed`, `filesSkipped`, `chunksEmbedded`, `embeddingsPending`, `entitiesExtracted`, `relationsExtracted`, `summary`, `requestedBy`,
+`phase`, `filesProcessed`, `embeddingsTotal`, `progressUpdatedAt` (el progreso que la ejecución guardó mientras trabajaba) y `timings` (duración de las etapas en milisegundos, bytes leídos, tiempo y porcentaje de CPU, máximo de memoria residente, archivos y embeddings por segundo).
 
 ## get_architecture_map {#get_architecture_map}
 

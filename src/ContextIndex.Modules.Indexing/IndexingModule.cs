@@ -25,6 +25,9 @@ public static class IndexingModule
         services.TryAddSingleton<IIndexProgressTracker, IndexProgressTracker>();
         services.TryAddScoped<KnowledgeLinker>();
         services.TryAddScoped<EmbeddingIndexer>();
+        // The built-in embedding executor (any provider); providers with device sessions add factories with a higher priority.
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<ContextIndex.Core.Indexing.IEmbeddingExecutorFactory, Engine.ProviderEmbeddingExecutorFactory>());
+        services.TryAddSingleton<Engine.IIndexingEngineSource, Engine.EmptyIndexingEngineSource>();
         services.TryAddScoped<EmbeddingModelUsageService>();
         services.AddSingleton<IDomainEventHandler<ModelInstalled>, ModelInstalledHandler>();
         services.TryAddScoped<IndexingPipeline>();

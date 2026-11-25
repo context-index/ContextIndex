@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 36 |
-| outdated | 4698 |
+| valid | 18 |
+| outdated | 4716 |
 | missing | 0 |
 | failed | 0 |
 
@@ -117,7 +117,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `deployment/central-brand` | detail | `/admin/diagnostics` | SideNav | 7 | 55 | admin | 18/18 | administration/deployment-modes.mdx |
+| `deployment/central-brand` | detail | `/admin/diagnostics` | SideNav | 7 | 55 | admin | 0/18 | administration/deployment-modes.mdx |
 | `deployment/central-policy` | detail | `/admin/diagnostics` | DiagnosticsPage | 24 | 121 | admin | 0/18 | administration/deployment-modes.mdx |
 | `deployment/central-system` | detail | `/admin/diagnostics` | DiagnosticsPage, SourcePolicyPanel | 24 | 121 | admin | 0/18 | administration/deployment-modes.mdx |
 
@@ -831,6 +831,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `database-connections/usage` | all | outdated | changed: code |
 | `database/page` | all | outdated | changed: code, style, text |
 | `database/postgres-selected` | all | outdated | changed: code |
+| `deployment/central-brand` | all | outdated | changed: code |
 | `deployment/central-policy` | all | outdated | changed: code |
 | `deployment/central-system` | all | outdated | changed: code |
 | `developers/credentials` | all | outdated | changed: code |
@@ -871,19 +872,19 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `graph/toolbar` | all | outdated | changed: code |
 | `impact/page` | all | outdated | changed: code, style, text |
 | `impact/report` | all | outdated | changed: code |
-| `indexing/all-running` | all | outdated | changed: code, style |
-| `indexing/diagnostics` | all | outdated | changed: code, style |
-| `indexing/now` | all | outdated | changed: code, style |
+| `indexing/all-running` | all | outdated | changed: code, style, text |
+| `indexing/diagnostics` | all | outdated | changed: code, style, text |
+| `indexing/now` | all | outdated | changed: code, style, text |
 | `indexing/page` | all | outdated | changed: code, style, text |
 | `indexing/run` | all | outdated | changed: code, style, text |
-| `indexing/run-filters` | all | outdated | changed: code, style |
-| `indexing/run-log` | all | outdated | changed: code, text |
+| `indexing/run-filters` | all | outdated | changed: code, style, text |
+| `indexing/run-log` | all | outdated | changed: code, style, text |
 | `indexing/runs` | all | outdated | changed: code, style |
 | `interface/collapsed` | all | outdated | changed: code, style, text |
 | `interface/language` | all | outdated | changed: code |
 | `interface/notifications` | all | outdated | changed: code |
-| `interface/phone` | all | outdated | changed: code |
-| `interface/phone-menu` | all | outdated | changed: code |
+| `interface/phone` | all | outdated | changed: code, text |
+| `interface/phone-menu` | all | outdated | changed: code, text |
 | `interface/search` | all | outdated | changed: code, style, text |
 | `interface/shell` | all | outdated | changed: code, style, text |
 | `interface/sidenav` | all | outdated | changed: code, style, text |
@@ -937,7 +938,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `operations/health` | all | outdated | changed: code |
 | `operations/kpis` | all | outdated | changed: code |
 | `operations/page` | all | outdated | changed: code, style, text |
-| `overview/health` | all | outdated | changed: code |
+| `overview/health` | all | outdated | changed: code, text |
 | `overview/page` | all | outdated | changed: code, style, text |
 | `plugins/analyzers` | all | outdated | changed: code, style, text |
 | `plugins/install-unavailable` | all | outdated | changed: code, style, text |
@@ -952,12 +953,12 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `projects/database` | all | outdated | changed: code |
 | `projects/detail` | all | outdated | changed: code, style, text |
 | `projects/folder` | all | outdated | changed: code |
-| `projects/links` | all | outdated | changed: code, style |
+| `projects/links` | all | outdated | changed: code, style, text |
 | `projects/list` | all | outdated | changed: code, style, text |
-| `projects/quality` | all | outdated | changed: code |
+| `projects/quality` | all | outdated | changed: code, style, text |
 | `projects/range-custom` | all | outdated | changed: code |
-| `projects/savebar` | all | outdated | changed: code, style |
-| `projects/savebar-dirty` | all | outdated | changed: code, style |
+| `projects/savebar` | all | outdated | changed: code, style, text |
+| `projects/savebar-dirty` | all | outdated | changed: code, style, text |
 | `projects/statistics` | all | outdated | changed: code, style, text |
 | `projects/structure` | all | outdated | changed: code |
 | `projects/usage` | all | outdated | changed: code |
@@ -980,13 +981,13 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `search/filters` | all | outdated | changed: code |
 | `search/page` | all | outdated | changed: code, style, text |
 | `search/result` | all | outdated | changed: code |
-| `settings/file-types` | all | outdated | changed: code |
-| `settings/graph` | all | outdated | changed: code |
-| `settings/indexing` | all | outdated | changed: code |
+| `settings/file-types` | all | outdated | changed: code, text |
+| `settings/graph` | all | outdated | changed: code, text |
+| `settings/indexing` | all | outdated | changed: code, text |
 | `settings/page` | all | outdated | changed: code, style, text |
-| `settings/privacy` | all | outdated | changed: code |
-| `settings/search` | all | outdated | changed: code |
-| `settings/validation` | all | outdated | changed: code |
+| `settings/privacy` | all | outdated | changed: code, text |
+| `settings/search` | all | outdated | changed: code, text |
+| `settings/validation` | all | outdated | changed: code, text |
 | `settings/validation-summary` | all | outdated | changed: code |
 | `setup/administrator` | all | outdated | changed: code |
 | `setup/administrator-create` | all | outdated | changed: code |

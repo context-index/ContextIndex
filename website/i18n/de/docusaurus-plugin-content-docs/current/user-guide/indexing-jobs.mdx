@@ -192,6 +192,7 @@ Tabellen. Die Adresse `/indexing?project=eshop` öffnet die Seite mit einem Filt
 | <span class="ci-ui">Fehlgeschlagen</span> | Der Lauf wurde mit einem Fehler beendet (auf der Laufseite als <span class="ci-ui">Fehler des Laufs</span> angezeigt). |
 | <span class="ci-ui">Abgebrochen</span> | Von einem Benutzer gestoppt. |
 | <span class="ci-ui">Unterbrochen</span> | ContextIndex wurde während des Laufs beendet oder neu gestartet („Interrupted by an application restart.“). Eingereihte Läufe werden nach einem Neustart wieder gestartet. |
+| <span class="ci-ui">Pausiert</span> | Von einem Benutzer pausiert, nachdem die laufende Arbeit geschrieben wurde; der Lauf behält seinen Zustand auch über Neustarts hinweg und macht beim Fortsetzen dort weiter, wo er aufgehört hat (siehe [Phasen, Worker, Pausieren und Fortsetzen](#stages-workers-pause)). |
 
 ### Auslöser {#triggers}
 
@@ -280,6 +281,18 @@ Die Phasen sind `scan` (Auflisten der Ordner), `read`, `parse`/`analyze`, `store
 Während der Lauf aktiv ist, zeigt der Abschnitt <span class="ci-ui">Aktuelle Indizierung</span> auf dieser Seite seinen Fortschritt live. Ein fehlgeschlagener Lauf zeigt
 seinen Fehler in einem roten Kasten <span class="ci-ui">Fehler des Laufs</span>.
 
+### Phasen, Worker, Pausieren und Fortsetzen {#stages-workers-pause}
+
+Während ein Lauf arbeitet, zeigt <span class="ci-ui">Aktuelle Indizierung</span> auf der Laufseite einen Balken für den ganzen Lauf
+(<span class="ci-ui">Gesamter Lauf</span>, mit der geschätzten Restzeit), einen Balken pro Phase (Scannen, Lesen und Analysieren, Dokumente schreiben,
+Code-Analyse, Verknüpfen, Einbetten, Vektorindex) mit Zählern, Durchsatz und Schätzung und unter jeder Phase einen Balken pro Worker (jeder
+Analyse-Worker mit der Datei, die er gerade liest, jede Einbettungssitzung mit ihrem Gerät und ihrem Batch). Die Phasen überlappen sich: Das Einbetten
+arbeitet, während noch Dateien gespeichert werden. Die Seite Indizierung und die Projektseite zeigen den Balken des ganzen Laufs und die Phasen, die gerade arbeiten.
+
+<span class="ci-ui">Pausieren</span> hält einen laufenden oder eingereihten Lauf an, nachdem seine laufende Arbeit geschrieben wurde; sein Status wird
+<span class="ci-ui">Pausiert</span>. <span class="ci-ui">Fortsetzen</span> setzt denselben Lauf fort, ohne fertige Arbeit zu wiederholen. Details,
+Einstellungen und was nach einem Absturz passiert: [Indizierungsleistung](../administration/indexing-performance#pause-resume).
+
 ### Das Laufprotokoll {#the-run-log}
 
 <Screenshot
@@ -352,6 +365,8 @@ Läufe und ihre Diagnosen werden standardmässig 365 Tage aufbewahrt (*Aufbewahr
 - **Ein Bericht zu einem Vorfall.** Filtere die Historie nach dem Status <span class="ci-ui">Fehlgeschlagen</span> und exportiere das Laufprotokoll als CSV.
 
 ## Verwandte Seiten {#related-pages}
+
+- [Indizierungsleistung](../administration/indexing-performance): Phasen, Einstellungen zur Parallelität, Pausieren und Fortsetzen.
 
 - [Projekte](./projects): Ordner, Indizierungsmodus, Neuaufbau.
 - [Modelle & Embeddings](./models-and-embeddings): das Embedding-Modell und erneutes Einbetten.

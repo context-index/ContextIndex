@@ -268,6 +268,29 @@ public static class ApiEndpoints
                 if (!scope.CanManage(projectId)) return Results.Problem("You cannot manage this project.", statusCode: 403);
                 return await coordinator.CancelAsync(runId, http.RequestAborted) ? Results.Accepted() : Results.Problem("The run is not running or queued.", statusCode: 409);
             }).Audited("indexing.run-cancelled").WithSummary("Cancel a queued or running indexing run.").Produces(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
+        runs.MapPost("/{runId:guid}/pause", async (HttpContext http, IIndexingCoordinator coordinator, ContextIndex.Modules.Indexing.IIndexingDb runsDb, Guid runId) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                var projectId = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(runsDb.IndexRuns.Where(r => r.Id == runId).Select(r => r.ProjectId), http.RequestAborted) ?? throw new NotFoundException("Run not found.");
+                if (!scope.CanManage(projectId)) return Results.Problem("You cannot manage this project.", statusCode: 403);
+                return await coordinator.PauseAsync(runId, http.RequestAborted)
+                    ? Results.Accepted(IndexRunLocation(runId))
+                    : Results.Problem("The run is not running or queued.", statusCode: 409);
+            }).Audited("indexing.run-paused").WithSummary("Pause a running or queued indexing run.")
+            .WithDescription("The run stops handing out work, writes what is in flight (documents, vectors) and keeps its checkpoints; its status becomes Paused. " +
+                             "Resume continues the same run without redoing finished work. A new indexing request for the project (UI, API, CLI) resumes it as well; " +
+                             "the scheduler, watcher and startup leave it paused.")
+            .Produces(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
+        runs.MapPost("/{runId:guid}/resume", async (HttpContext http, IIndexingCoordinator coordinator, ContextIndex.Modules.Indexing.IIndexingDb runsDb, Guid runId) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                var projectId = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(runsDb.IndexRuns.Where(r => r.Id == runId).Select(r => r.ProjectId), http.RequestAborted) ?? throw new NotFoundException("Run not found.");
+                if (!scope.CanManage(projectId)) return Results.Problem("You cannot manage this project.", statusCode: 403);
+                return await coordinator.ResumeAsync(runId, http.RequestAborted) is { } run
+                    ? Results.Accepted(IndexRunLocation(run.Id), IndexRunSummary.From(run))
+                    : Results.Problem("The run is not paused.", statusCode: 409);
+            }).Audited("indexing.run-resumed").WithSummary("Resume a paused indexing run (it continues where it stopped).")
+            .Produces<IndexRunSummary>(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
         runs.MapGet("/diagnostics", async (HttpContext http, IndexStatusService status, string? projectId, Guid? runId, string? severity, int? offset, int? limit) =>
             {
                 var (items, total) = await status.GetDiagnosticsAsync(await http.GetAccessScopeAsync(), projectId, runId, severity, offset ?? 0, limit ?? 100,

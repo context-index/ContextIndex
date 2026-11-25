@@ -1,0 +1,218 @@
+---
+title: Indizierungsleistung
+description: "Wie ein Indizierungslauf die Maschine nutzt (parallele Analyse-Worker, ein Schreiber pro Datenbank, Einbetten parallel zu den anderen Phasen, gleichzeitige Embedding-Batches), jede Einstellung mit ihrem automatischen Wert, Abweichungen pro Projekt, Pausieren und Fortsetzen, Live-Fortschritt pro Phase und pro Worker, der PostgreSQL-Vektorindex und der optionale Einbettungsumfang für sehr grosse Repositorys."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Ein Indizierungslauf ist eine **Pipeline aus Phasen**, die gleichzeitig arbeiten. Diese Seite erklärt die Phasen, die Einstellungen, die steuern, wie viel
+der Maschine sie nutzen, und was du siehst, während ein Lauf arbeitet. Die Standardwerte sind automatisch und auf jeder Maschine sicher; ändere sie nur,
+wenn du weisst, warum (zum Beispiel ein grosser Server, ein Laptop, der leise bleiben soll, oder ein Projekt mit mehreren hunderttausend Chunks).
+
+## Die Phasen eines Laufs {#stages}
+
+| Phase | Was sie tut | Läuft parallel zu |
+|---|---|---|
+| <span class="ci-ui" data-key="Phase_scanning">Durchsuchen</span> | Listet die Dateien der Quellordner auf und entscheidet, welche sich geändert haben (Grösse und Zeit, Git-Blob-IDs, Inhalts-Hash). | — |
+| <span class="ci-ui" data-key="Stage_parse">Lesen und Analysieren</span> | Liest geänderte Dateien, dekodiert sie, führt die Analyzer aus und zerlegt den Text in Chunks. Mehrere **Analyse-Worker** tun das gleichzeitig. | Schreiben, Einbetten |
+| <span class="ci-ui" data-key="Stage_write">Dokumente schreiben</span> | **Ein Schreiber pro Projektdatenbank** speichert Dokumente, Chunks und Fakten in Batches (eine Transaktion pro Batch), strikt in Dateireihenfolge. | Analysieren, Einbetten |
+| <span class="ci-ui" data-key="Stage_corpus">Code-Analyse</span> | Die Korpus-Analyzer (semantisches C#-Modell, Aufrufgraphen, Manifeste). | Einbetten |
+| <span class="ci-ui" data-key="Stage_link">Verknüpfen (Graph)</span> | Löst Beziehungen zwischen Entitäten auf und leitet Erwähnungen ab. | Einbetten |
+| <span class="ci-ui" data-key="LuEmbedding">Berechnet Vektoren</span> | Berechnet die Vektoren der gespeicherten Chunks für die semantische Suche. | Alle Phasen darüber |
+| <span class="ci-ui" data-key="Stage_vector-index">Vektorindex</span> | Nur PostgreSQL: erstellt den approximativen Vektorindex nach einem grossen ersten Laden ([unten](#postgresql-vector-index)). | — |
+
+Der Lauf endet, wenn **jede** Phase fertig ist. Am Ergebnis hängt nichts von der Parallelität ab: Der Schreiber übernimmt die Ergebnisse der Worker in
+Dateireihenfolge, sodass Dokument- und Chunk-IDs, die Erkennung von Umbenennungen und die gespeicherten Fakten genau denen eines sequenziellen Laufs
+entsprechen (ein automatisierter Test vergleicht beide).
+
+### Einbetten parallel zu den anderen Phasen {#overlap}
+
+Das Einbetten braucht nur gespeicherte Chunks und wartet deshalb nicht auf die Code-Analyse und das Verknüpfen. Wann es beginnt, legt die Einstellung
+<span class="ci-ui" data-key="EmbeddingOverlap">Wann das Einbetten beginnt</span> fest:
+
+- <span class="ci-ui" data-key="EmbeddingOverlapAutomatic">Automatisch</span> (Standard): Das Einbetten überlappt immer mit Code-Analyse und Verknüpfen. Es überlappt auch mit der Dateiphase,
+  wenn das Modell auf einer GPU oder auf einem Server läuft; auf der CPU kommen die Dateien zuerst, sodass Stichwortsuche und Wissensgraph früh bereit sind,
+  und das Einbetten erhält danach das ganze CPU-Budget.
+- <span class="ci-ui" data-key="EmbeddingOverlapOverlap">Sobald Chunks gespeichert sind</span>: Das Einbetten beginnt mit dem ersten gespeicherten Batch.
+- <span class="ci-ui" data-key="EmbeddingOverlapAfterFiles">Nach der Dateiphase</span>: Das Einbetten beginnt, wenn alle Dateien gespeichert sind (und überlappt weiterhin mit Code-Analyse und
+  Verknüpfen).
+
+Die Einbettungsphase liest die ausstehenden Chunks **seitenweise in der Reihenfolge ihrer Chunk-IDs** (Keyset): Jede Seite kostet nur ihre eigenen Chunks,
+egal wie viele Vektoren schon existieren, und Chunks, die während der Arbeit gespeichert werden, finden die nächsten Seiten. Ein abschliessender
+Prüfdurchlauf stellt sicher, dass kein Chunk ohne Vektor bleibt. Die Texte gehen in **nach Länge sortierten Batches** an das Modell (weniger Padding auf
+GPUs), und einige Batches werden immer **im Voraus vorbereitet**, sodass das Modell nie auf die Datenbank wartet; ein Vektor-Schreiber speichert die
+Ergebnisse in gebündelten Transaktionen.
+
+## Einstellungen {#settings}
+
+**Administration → Einstellungen → Indizierungsleistung.** `0` bedeutet bei jeder Anzahl *automatisch*; das Feld zeigt, was „automatisch“ auf diesem
+Server gerade wählt. Das bestehende <span class="ci-ui" data-key="IndexingMaxCpuPercent">CPU-Limit für die Indizierung</span> gilt immer zusätzlich: Analyse-Worker, Einbettungs-Worker und
+Code-Analyse nehmen ihre Slots alle aus diesem Limit.
+
+| Einstellung | Standard | Bereich | Wirkung |
+|---|---|---|---|
+| <span class="ci-ui" data-key="IndexingParseWorkers">Analyse-Worker</span> | 0 (automatisch: die Threads des CPU-Limits, höchstens 8) | 0–64 | Dateien, die gleichzeitig gelesen, analysiert und in Chunks zerlegt werden. |
+| <span class="ci-ui" data-key="IndexingWriteBatchSize">Dokumente pro Schreibtransaktion</span> | 0 (automatisch: 64) | 0–1000 | Batchgrösse des Schreibers. Die Suche sieht immer ganze Dokumente. |
+| <span class="ci-ui" data-key="IndexingProgressPersistSeconds">Fortschritt speichern alle (Sekunden)</span> | 10 | 2–300 | Wie oft ein laufender Lauf seine Zähler in seine Zeile schreibt, damit Seiten, API und CLI sie auch nach einem Neustart zeigen. |
+| <span class="ci-ui" data-key="EmbeddingOverlap">Wann das Einbetten beginnt</span> | Automatisch | siehe [oben](#overlap) | Überlappung des Einbettens mit der Dateiphase. |
+| <span class="ci-ui" data-key="EmbeddingBatchSize">Texte pro Einbettungs-Batch</span> | 0 (die bevorzugte Grösse des Modells) | 0–1024 | Texte pro Aufruf des Modells. |
+| <span class="ci-ui" data-key="EmbeddingQueueDepth">Im Voraus vorbereitete Batches</span> | 0 (automatisch: 4) | 0–64 | Vorausladetiefe der Einbettungsphase. |
+| <span class="ci-ui" data-key="EmbeddingSessionsPerDevice">Gleichzeitige Embedding-Batches</span> | 0 (automatisch: so viele, wie das Modell Sitzungen hat; auf der CPU 1) | 0–16 | Batches, die dem Embedding-Modell gleichzeitig übergeben werden. Die Sitzungen des Modells selbst (jede mit ihrer eigenen Kopie des Modells im Grafikspeicher) stellst du im Tab <span class="ci-ui" data-key="EmbHwColHardware">Hardware</span> des Modells ein ([Konsistenz der Vektoren, GPU-Varianten und GPU-Sitzungen](../user-guide/models-and-embeddings#vector-consistency)). Server und Plugin-Anbieter erhalten immer einen Batch nach dem anderen. |
+| <span class="ci-ui" data-key="EmbeddingSessionsMin">Automatisch mindestens</span> / <span class="ci-ui" data-key="EmbeddingSessionsMax">Automatisch höchstens</span> | 1 / 4 | 1–16 | Grenzen der automatischen Anzahl gleichzeitiger Batches. |
+| <span class="ci-ui" data-key="EmbeddingScheduler">Einbettungs-Scheduler</span> | `core.default` | eine ID | Wie Batches auf Sitzungen und Geräte verteilt werden. Ein lizenziertes *indexing-engine*-Plugin bringt einen eigenen mit; ein unbekannter, inaktiver oder nicht lizenzierter Scheduler fällt auf den integrierten Scheduler zurück (mit Audit). |
+| <span class="ci-ui" data-key="VectorIndexDeferredBuild">PostgreSQL-Vektorindex nach dem Massenladen erstellen</span> | ein | ein / aus | Siehe [PostgreSQL-Vektorindex](#postgresql-vector-index). |
+| <span class="ci-ui" data-key="VectorIndexDeferMinVectors">Verzögern ab (neue Vektoren)</span> | 20.000 | 0–10.000.000 | Kleinere Ladevorgänge erstellen den Index sofort. |
+| <span class="ci-ui" data-key="VectorIndexBuildMemoryMb">Speicher für den Indexaufbau</span> | 512 MB | 64–65.536 MB | PostgreSQL-`maintenance_work_mem`, während der Index erstellt wird. |
+| <span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Sehr grosse Projekte: keine Vektoren für Test- und generierte Ordner</span> | **aus** | ein / aus | Siehe [Einbettungsumfang](#embedding-scope). |
+
+Eine feste Zahl über den Sitzungen des Modells zeigt eine Warnung: <span class="ci-ui">… gleichzeitige Batches sind mehr, als das Modell gerade
+auf einmal berechnet …</span>. Das ist eine Warnung, kein Fehler: Die zusätzlichen Batches warten auf eine freie Sitzung und halten ihre Texte so lange
+im Speicher; nichts geht verloren. Mehr Sitzungen (und der Grafikspeicher, den sie belegen) sind eine Einstellung des Modells, nicht des Indizierungslaufs.
+
+Jede Änderung wird validiert (das Feld zeigt den erlaubten Bereich) und als `settings.updated` mit altem und neuem Wert ins Audit-Protokoll geschrieben.
+Die HTTP-API setzt dieselben Werte mit `PUT /api/v1/admin/settings` (die Felder `indexingParseWorkers`, `indexingWriteBatchSize`,
+`indexingProgressPersistSeconds`, `embeddingOverlap` (0 automatisch, 1 überlappend, 2 nach den Dateien), `embeddingBatchSize`,
+`embeddingQueueDepth`, `embeddingSessionsPerDevice`, `embeddingSessionsMin`, `embeddingSessionsMax`, `embeddingScheduler`,
+`embeddingSkipTestAndGeneratedFolders`, `embeddingSkipMinChunks`, `embeddingSkipFolders`, `vectorIndexDeferredBuild`,
+`vectorIndexDeferMinVectors`, `vectorIndexBuildMemoryMb`).
+
+### Abweichungen pro Projekt {#per-project}
+
+Ein sehr grosses und ein kleines Repository brauchen selten dieselbe Parallelität. Auf der Projektseite überschreibt der Abschnitt
+<span class="ci-ui" data-key="ProjectIndexingPerformance">Indizierungsleistung (dieses Projekt)</span> die Werte <span class="ci-ui" data-key="IndexingParseWorkers">Analyse-Worker</span>,
+<span class="ci-ui" data-key="EmbeddingSessionsPerDevice">Gleichzeitige Embedding-Batches</span>, <span class="ci-ui" data-key="EmbeddingBatchSize">Texte pro Einbettungs-Batch</span> und
+<span class="ci-ui" data-key="EmbeddingQueueDepth">Im Voraus vorbereitete Batches</span> für dieses Projekt. Leer verwendet die globale Einstellung, `0` automatisch. Die Änderung ist Teil
+des Audit-Eintrags des Projekts (`project.updated`); die Feldnamen der API sind dieselben wie oben, am Projekt (`PUT /api/v1/manage/projects/{id}`).
+
+### Beispielkonfigurationen {#examples}
+
+- **Ein Laptop, der leise bleiben soll:** *CPU-Limit für die Indizierung* 25 %, alles andere automatisch.
+- **Eine Workstation mit GPU und einem sehr grossen Repository:** ein für GPUs geeignetes Modell, *Wann das Einbetten beginnt* automatisch (es überlappt
+  auf der GPU mit der Dateiphase), *Gleichzeitige Embedding-Batches* automatisch (folgt den GPU-Sitzungen des Modells) und auf der Projektseite mehr
+  Analyse-Worker (8).
+- **Ein gemeinsam genutzter Server, der viele kleine Projekte indiziert:** Behalte die Standardwerte; mehrere Läufe teilen sich das CPU-Limit.
+
+## Live-Fortschritt {#progress}
+
+Während ein Lauf arbeitet, zeigt seine Seite (**Indizierung → Lauf**):
+
+1. **Einen Balken für den ganzen Lauf** (<span class="ci-ui" data-key="OverallProgress">Gesamter Lauf</span>) mit seinem Prozentsatz und der geschätzten Restzeit.
+   Jede Phase zählt mit der Zeit, die sie wirklich braucht (eine fertige Phase mit ihrer Dauer, eine laufende mit ihrer bisherigen Zeit
+   plus ihrer Restzeit); bei einem grossen Repository überwiegt deshalb das Embedding, und der Balken ist erst fast voll, wenn das
+   Embedding fast fertig ist. Die Phasen laufen gleichzeitig, daher ist die Schätzung des Laufs das späteste Ende einer Phase, die noch
+   arbeitet.
+2. **Einen Balken für jede Phase**, immer alle in der Reihenfolge der Pipeline, vom Start des Laufs bis zu seinem Ende und danach: noch nicht
+   gestartet, laufend, <span class="ci-ui" data-key="StageState_waiting">wartet auf Arbeit</span> einer früheren Phase, fertig (ein Häkchen und ihre Dauer), übersprungen (der Lauf
+   brauchte sie nicht, zum Beispiel der Vektorindex auf SQLite oder das Embedding ohne Modell), fehlgeschlagen oder angehalten (der Lauf wurde
+   abgebrochen oder pausiert). Jeder Balken zeigt seinen Zähler mit seiner Einheit und seinen Prozentsatz der wirklichen Gesamtzahl (zum Beispiel
+   <span class="ci-ui">1.250 / 47.119 Dateien</span>; das Embedding zählt jeden Text, der noch einen Vektor braucht, und zählt neu, solange noch Dateien
+   gespeichert werden), seinen Durchsatz pro Sekunde und seine eigene Schätzung (die übrigen Einträge beim Tempo der letzten Minuten;
+   <span class="ci-ui" data-key="EstimatingTimeLeft">Restzeit wird geschätzt…</span>, bis dieses Tempo stabil ist), wo eine Gesamtzahl bekannt ist, und ein Detail: die vorbereiteten
+   Stapel vor der Phase (<span class="ci-ui">4 Stapel (≈ 768 Texte) bereit für die GPU</span>), den Grund für ihren Zustand oder den Schritt, an dem sie
+   arbeitet. Das Scannen zählt die bisher gefundenen Dateien (<span class="ci-ui" data-key="StageStep_discovering">sucht noch Dateien…</span>, bis der letzte Ordner aufgelistet ist), das
+   Schreiben zählt die geschriebenen Dokumente von den bisher analysierten, und das Verknüpfen liest zuerst die Dokumente nach Erwähnungen
+   (<span class="ci-ui" data-key="StageStep_mentions">sucht Erwähnungen in den Dokumenten…</span>, ohne Tempo und ohne Restzeit) und zählt dann die aufgelösten Verweise von allen
+   Verweisen (<span class="ci-ui">120.000 / 480.000 Verweise</span>).
+3. **Einen Balken pro Worker** unter seiner Phase: jeden Analyse-Worker (<span class="ci-ui">Worker 3</span>) mit der Datei, die er gerade liest, und jede
+   Einbettungssitzung (<span class="ci-ui">gpu: NVIDIA … · Sitzung 2</span>) mit dem Batch, den sie berechnet. Worker, die ein Plugin hinzufügt (weitere
+   Geräte), erscheinen auf dieselbe Weise.
+
+Wenn das Embedding-Modell **pausiert**, weil das vorhandene Gerät andere Vektoren erzeugen würde als die bereits gespeicherten (die
+Ausweichregel *Pausieren* der [Konsistenz der Vektoren](../user-guide/models-and-embeddings#vector-consistency)), zeigt der Einbettungsbalken
+<span class="ci-ui" data-key="StageState_paused">pausiert – wartet auf sein Gerät</span> mit dem Grund des Modells. Das ist kein Fehler: Der Lauf endet als
+<span class="ci-ui" data-key="RunStatus_Succeeded">Erfolgreich</span>, die bisher berechneten Vektoren bleiben erhalten, die übrigen Chunks bleiben ausstehend (die Stichwortsuche findet sie
+schon) und werden eingebettet, sobald das Gerät zurück ist; das Modell reiht dann einen Indizierungslauf ein.
+
+Die Projektseite und die Seite Indizierung zeigen die kompakte Form: den Balken des ganzen Laufs und jede Phase, ohne die Worker. Die Ansicht ändert
+ihre Grösse nicht, während der Lauf arbeitet (jede Zeile hat eine feste Höhe, längere Texte enden mit Auslassungspunkten und erscheinen vollständig
+als Tooltip, die Zahlen verwenden die Zifferngruppierung deiner Sprache), und ihre Balken bewegen sich ruhig: ein langsamer Schimmer auf laufenden
+Phasen, ein langsames Pulsieren, wo es noch keinen Zähler gibt, angehalten, solange der Browser-Tab verborgen ist, und still, wenn das System
+reduzierte Bewegung verlangt. Wenn der Lauf endet, bleibt seine Ansicht mit jeder Phase in ihrem Endzustand stehen: auf der Seite Indizierung unter
+<span class="ci-ui" data-key="RecentlyFinishedRuns">Kürzlich beendet</span> (öffne den Bereich und klappe die Zeile des Laufs auf), auf der Laufseite als <span class="ci-ui" data-key="IndexingStages">Phasen des Laufs</span> und auf der Projektseite und ihrer
+Statistik als <span class="ci-ui" data-key="LastRun">Letzter Lauf</span>. Die Phasen werden mit dem Lauf gespeichert (Zustand, Zähler mit Einheit, Schritt, Dauer,
+Start und Ende), sodass all das auch nach einem Neustart des Servers noch da ist; ein Lauf, der aufgezeichnet wurde, bevor ContextIndex sie
+speicherte, zeigt jede Phase als <span class="ci-ui" data-key="StageState_not-recorded">nicht erfasst</span>. Dieselben Daten stehen in der HTTP-API
+(`GET /api/v1/monitoring/indexing/runs/{runId}`: `progress.stages[]` mit jeder Phase, ihrem `state` (`pending`, `running`, `waiting`, `paused`,
+`done`, `skipped`, `failed`, `stopped`, `not-recorded`), ihrem `step`, `startedAt`, `finishedAt` und `workers[]`, `progress.overallPercent`,
+`progress.etaSeconds` und nach dem Ende des Laufs `progress.outcome` und `progress.finishedAt`; jede Laufübersicht enthält zudem ihre gespeicherten
+`stages[]`), im MCP-Tool [`get_indexing_status`](../mcp/tools#get_indexing_status) und in der CLI (`contextindex runs show <run>`, mit `--watch`
+eine Zeile pro Aktualisierung mit jeder Phase). Alle paar Sekunden schreibt der Lauf ausserdem seine Phase und seine Zähler in seine Zeile
+(<span class="ci-ui">Fortschritt speichern alle</span>), sodass sie einen Neustart überstehen.
+
+## Pausieren, Fortsetzen, Abbrechen {#pause-resume}
+
+- <span class="ci-ui" data-key="MonPause">Anhalten</span> (Laufseite, Seite Indizierung, Projektseite; `POST /api/v1/manage/runs/{runId}/pause`): Der Lauf verteilt keine
+  Arbeit mehr, schreibt, was gerade in Arbeit ist (Dokumente und Vektoren), und behält seinen Zustand. Sein Status wird <span class="ci-ui" data-key="AiPaused">Angehalten</span>.
+- <span class="ci-ui" data-key="AiResume">Fortsetzen</span> (Laufseite; `POST /api/v1/manage/runs/{runId}/resume`): Derselbe Lauf macht dort weiter, wo er aufgehört hat.
+  Dateien, die er vor der Pause gespeichert hat, werden nicht erneut gelesen (sie sind unverändert), Vektoren, die er gespeichert hat, nicht erneut berechnet.
+- Eine neue Indizierungsanfrage eines Benutzers (Oberfläche, API, CLI) setzt einen pausierten Lauf ebenfalls fort. Der Zeitplan, die Dateiüberwachung und
+  der Start lassen ihn pausiert.
+- <span class="ci-ui" data-key="Cancel">Abbrechen</span> funktioniert bei laufenden, eingereihten und pausierten Läufen. Der nächste Lauf macht mit dem weiter, was
+  gespeichert wurde.
+
+Pausieren und Fortsetzen werden auditiert (`indexing.run-paused`, `indexing.run-resumed`). Nur Benutzer, die das Projekt verwalten dürfen, können das tun.
+
+### Nach einem Absturz oder Neustart {#recovery}
+
+Alles, was ein Lauf speichert, ist idempotent (Dokumente nach Pfad, Vektoren nach dem Hash ihres Texts), sodass ein späterer Lauf nie fertige Arbeit
+wiederholt. Zwei Checkpoints in der Datenbank des Projekts decken ab, was nur der unterbrochene Lauf wusste:
+
+- die Dokumente, die seit dem Start des Laufs gespeichert, aber noch nicht verknüpft wurden: Der nächste Lauf verknüpft sie (einschliesslich der Ableitung
+  von Erwähnungen);
+- die Code-Analyzer, deren Dateien sich geändert haben, deren Analyse aber nicht fertig wurde: Der nächste Lauf führt sie vollständig aus.
+
+## PostgreSQL-Vektorindex {#postgresql-vector-index}
+
+Auf PostgreSQL verwendet die approximative Vektorsuche einen HNSW-Index pro Embedding-Modell. Ihn zu pflegen, während Hunderttausende Vektoren eingefügt
+werden, ist viel langsamer, als ihn einmal zu erstellen. Mit <span class="ci-ui" data-key="VectorIndexDeferredBuild">PostgreSQL-Vektorindex nach dem Massenladen erstellen</span>
+(standardmässig ein) gilt für einen Ladevorgang von mindestens <span class="ci-ui">Verzögern ab</span> neuen Vektoren:
+
+1. Er speichert die Vektoren **ohne** den Index; die semantische Suche ist währenddessen **exakt**: korrekt und vollständig, nur bei grossen Projekten
+   langsamer.
+2. Er erstellt den Index am Ende der Einbettungsphase **nebenläufig** (Suchen und Schreibvorgänge gehen weiter). Der Lauf zeigt
+   <span class="ci-ui" data-key="Phase_building-vector-index">Vektorindex wird erstellt</span>.
+3. Er verwendet den Index erst, wenn er gültig ist. Spätere, inkrementelle Läufe fügen ihre Vektoren dem bestehenden Index hinzu.
+
+Schlägt der Aufbau fehl oder wird der Lauf pausiert oder abgebrochen, bleibt kein ungültiger Index zurück, und die Suchen bleiben exakt; der nächste Lauf
+erstellt ihn erneut. Der Zustand steht im MCP-Tool `get_indexing_status` (`vectorIndexes[]`: `deferred`, `building`, `ready`). SQLite sucht immer exakt
+und ist nicht betroffen.
+
+## Einbettungsumfang für sehr grosse Repositorys (optional) {#embedding-scope}
+
+<span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Sehr grosse Projekte: keine Vektoren für Test- und generierte Ordner</span> ist **standardmässig aus**. Wenn du die Option einschaltest:
+
+- Die Option gilt nur für Projekte mit mindestens <span class="ci-ui" data-key="EmbeddingSkipMinChunks">Nur Projekte mit mindestens (Chunks)</span> Chunks (Standard 100.000).
+- Chunks von Dateien in den aufgeführten Ordnern (<span class="ci-ui" data-key="EmbeddingSkipFolders">Ordnernamen ohne Vektoren</span>; standardmässig `test`, `tests`, `testing`,
+  `__tests__`, `spec`, `specs`, `testdata`, `TestData`, `generated`, `Generated`; in beliebiger Tiefe, exakter Name) erhalten **keine Vektoren**.
+- **Nichts wird gelöscht**: Diese Dateien bleiben vollständig indiziert, per Stichwort durchsuchbar, im Wissensgraphen, in der Auswirkungsanalyse und über
+  MCP lesbar. Nur die semantische Suche findet sie nicht; die hybride Suche findet sie weiterhin über ihre Stichwörter. Die Zusammenfassung des Laufs nennt,
+  wie viele Texte nur per Stichwort auffindbar blieben.
+- Um sie wieder semantisch durchsuchbar zu machen, schalte die Option aus und speichere: Der nächste Lauf (geplant oder <span class="ci-ui" data-key="IndexNow">Jetzt
+  indizieren</span>) bettet die übersprungenen Texte ein. Nichts muss erneut gelesen oder analysiert werden.
+
+Die Schwelle und die Ordnerliste erscheinen auf der Seite der Einstellungen nur, solange die Option eingeschaltet ist.
+
+<Screenshot
+  name="settings/embedding-scope"
+  pending
+  alt="Der eingeschaltete Einbettungsumfang mit der Chunk-Schwelle und der Ordnerliste"
+/>
+
+Bei dotnet/runtime ist etwa die Hälfte aller Texte Tests, sodass der erste Index etwa die Hälfte der Einbettungszeit braucht.
+
+## Nutzungsstatistik {#usage-statistics}
+
+Wenn die anonyme Nutzungsstatistik mit Funktionsnutzung eingeschaltet ist ([Nutzungsstatistik](./usage-statistics)), zählen Läufe ohne Namen, Pfade oder
+exakte Zahlen: die Klassen der Analyse-Worker und Sitzungen und ob sie automatisch oder fest eingestellt waren, den Überlappungsmodus, den optionalen
+Einbettungsumfang, Pausieren/Fortsetzen/Abbrechen, Fortsetzungen ab Checkpoints, Aufbauten des PostgreSQL-Vektorindex, den Einbettungs-Scheduler (Plugin
+oder Rückfall) und den Durchsatz der Analyse- und Einbettungsphase in Bereichen pro Geräteklasse (`feature:indexing.*`).
+
+## Verwandte Seiten {#related-pages}
+
+- [Einstellungen](./settings): die anderen installationsweiten Standardwerte, einschliesslich des *CPU-Limits für die Indizierung*.
+- [Indizierungsjobs](../user-guide/indexing-jobs): der Verlauf der Läufe, die Laufseite und die Diagnosen.
+- [Modelle & Embeddings](../user-guide/models-and-embeddings): welches Modell auf welchem Gerät läuft.

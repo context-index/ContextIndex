@@ -158,14 +158,59 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         return rows.Select(r => r.ToRecord()).ToList();
     }
 
-    public async Task<long> UpsertDocumentAsync(DocumentWrite document, CancellationToken cancellationToken)
+    public async Task<long> UpsertDocumentAsync(DocumentWrite document, CancellationToken cancellationToken) =>
+        (await UpsertDocumentsAsync([document], cancellationToken))[0];
+
+    /// <summary>
+    /// Several documents in order in one transaction (the batched writer of the indexing pipeline): one commit, one generation bump and statements
+    /// prepared once for the whole batch. Readers never see a half-written document (each batch is atomic).
+    /// </summary>
+    public async Task<IReadOnlyList<long>> UpsertDocumentsAsync(IReadOnlyList<DocumentWrite> documents, CancellationToken cancellationToken)
     {
+        if (documents.Count == 0) return [];
         await writeGate.WaitAsync(cancellationToken);
         try
         {
             await using var connection = await OpenAsync(cancellationToken);
             await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
             var now = KnowledgeRows.ToUnixMs(DateTimeOffset.UtcNow);
+            await using var inserts = new DocumentInserts(connection, tx);
+            var ids = new List<long>(documents.Count);
+            foreach (var document in documents) ids.Add(await UpsertInTransactionAsync(connection, tx, inserts, document, now, cancellationToken));
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+            return ids;
+        }
+        finally
+        {
+            ReleaseWrite();
+        }
+    }
+
+    /// <summary>The chunk, section and fact inserts of one write transaction, prepared once.</summary>
+    private sealed class DocumentInserts(SqliteConnection connection, SqliteTransaction tx) : IAsyncDisposable
+    {
+        public SqliteCommand Chunks { get; } = Prepare(connection, tx, """
+            INSERT INTO kn_chunks (document_id, project_id, ordinal, start_line, end_line, heading_path, text, search_text, text_hash, token_estimate)
+            VALUES ($doc, $project, $ordinal, $start, $end, $heading, $text, $search, $hash, $tokens)
+            """, "$doc", "$project", "$ordinal", "$start", "$end", "$heading", "$text", "$search", "$hash", "$tokens");
+        public SqliteCommand Sections { get; } = Prepare(connection, tx, """
+            INSERT INTO kn_sections (document_id, project_id, source_id, numbering, title, level, start_line, end_line)
+            VALUES ($doc, $project, $source, $numbering, $title, $level, $start, $end)
+            """, "$doc", "$project", "$source", "$numbering", "$title", "$level", "$start", "$end");
+        public FactInserts Facts { get; } = new(connection, tx);
+
+        public async ValueTask DisposeAsync()
+        {
+            await Chunks.DisposeAsync();
+            await Sections.DisposeAsync();
+            await Facts.DisposeAsync();
+        }
+    }
+
+    private static async Task<long> UpsertInTransactionAsync(SqliteConnection connection, SqliteTransaction tx, DocumentInserts inserts, DocumentWrite document,
+        long now, CancellationToken cancellationToken)
+    {
             var parameters = new
             {
                 document.ProjectId, SourceId = document.SourceId.ToString(), document.SourceName, document.Path, document.DocumentKey,
@@ -210,31 +255,47 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
                 "DELETE FROM kn_entities WHERE document_id = @id AND origin = 'file'; DELETE FROM kn_relations WHERE document_id = @id AND origin = 'file';",
                 new { id }, tx, cancellationToken: cancellationToken));
 
-            await using (var insert = Prepare(connection, tx, """
-                INSERT INTO kn_chunks (document_id, project_id, ordinal, start_line, end_line, heading_path, text, search_text, text_hash, token_estimate)
-                VALUES ($doc, $project, $ordinal, $start, $end, $heading, $text, $search, $hash, $tokens)
-                """, "$doc", "$project", "$ordinal", "$start", "$end", "$heading", "$text", "$search", "$hash", "$tokens"))
+            foreach (var c in document.Chunks)
+                await Execute(inserts.Chunks, cancellationToken, id, document.ProjectId, c.Ordinal, c.StartLine, c.EndLine, c.HeadingPath, c.Text, c.SearchText, c.TextHash, c.TokenEstimate);
+            foreach (var section in document.Sections)
+                await Execute(inserts.Sections, cancellationToken, id, document.ProjectId, document.SourceId.ToString(), section.Numbering, section.Title, section.Level, section.StartLine, section.EndLine);
+            await inserts.Facts.InsertAsync(id, document.ProjectId, "file", document.Entities, document.Relations, cancellationToken);
+            return id;
+    }
+
+    /// <summary>Revision metadata of several unchanged documents in one transaction (one generation bump).</summary>
+    public async Task UpdateDocumentRevisionsAsync(IReadOnlyList<DocumentRevisionUpdate> updates, CancellationToken cancellationToken)
+    {
+        if (updates.Count == 0) return;
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+            await using (var update = Prepare(connection, tx,
+                "UPDATE kn_documents SET modified_at=$modified, change_token=$token, git_branch=$branch, git_commit=$commit, uncommitted=$uncommitted WHERE id=$id",
+                "$modified", "$token", "$branch", "$commit", "$uncommitted", "$id"))
             {
-                foreach (var c in document.Chunks)
-                    await Execute(insert, cancellationToken, id, document.ProjectId, c.Ordinal, c.StartLine, c.EndLine, c.HeadingPath, c.Text, c.SearchText, c.TextHash, c.TokenEstimate);
+                foreach (var u in updates)
+                    await Execute(update, cancellationToken, u.ModifiedAt is { } m ? KnowledgeRows.ToUnixMs(m) : null, u.ChangeToken, u.GitBranch, u.GitCommit,
+                        u.Uncommitted ? 1 : 0, u.DocumentId);
             }
-            await using (var insert = Prepare(connection, tx, """
-                INSERT INTO kn_sections (document_id, project_id, source_id, numbering, title, level, start_line, end_line)
-                VALUES ($doc, $project, $source, $numbering, $title, $level, $start, $end)
-                """, "$doc", "$project", "$source", "$numbering", "$title", "$level", "$start", "$end"))
-            {
-                foreach (var s in document.Sections)
-                    await Execute(insert, cancellationToken, id, document.ProjectId, document.SourceId.ToString(), s.Numbering, s.Title, s.Level, s.StartLine, s.EndLine);
-            }
-            await InsertFactsAsync(connection, tx, id, document.ProjectId, "file", document.Entities, document.Relations, cancellationToken);
+            // Branch and commit state are search filters: cached filter results must not outlive this change.
             await BumpGenerationAsync(connection, tx, cancellationToken);
             await tx.CommitAsync(cancellationToken);
-            return id;
         }
         finally
         {
             ReleaseWrite();
         }
+    }
+
+    public async Task<IReadOnlyList<long>> GetDocumentIdsIndexedSinceAsync(string projectId, DateTimeOffset since, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        return (await connection.QueryAsync<long>(new CommandDefinition(
+            "SELECT id FROM kn_documents WHERE project_id = @projectId AND indexed_at >= @since ORDER BY id",
+            new { projectId, since = KnowledgeRows.ToUnixMs(since) }, cancellationToken: cancellationToken))).ToList();
     }
 
     public async Task UpdateDocumentRevisionAsync(long documentId, DateTimeOffset? modifiedAt, string? changeToken, string? gitBranch, string? gitCommit,
@@ -452,6 +513,98 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
             """, new { modelKey, projectIds, limit }, cancellationToken: cancellationToken));
         return rows.Select(r => new EmbeddingWorkItem(r.TextHash, EmbeddingText.Compose(r.Title, r.HeadingPath, r.Text))).ToList();
     }
+
+    /// <summary>
+    /// Keyset page of pending embedding work: chunks above the cursor in id (rowid) order, without a vector of the model, outside the excluded
+    /// folders. <c>NOT INDEXED</c> keeps the plan on the rowid range (SQLite could otherwise pick the project index and sort the whole project),
+    /// so each page costs only its own id range: a pass over the project is linear, instead of rescanning every embedded chunk on each page. The
+    /// upper bound is the highest id when the page started, so chunks stored meanwhile are found by the next page.
+    /// </summary>
+    public async Task<EmbeddingWorkPage> GetPendingEmbeddingsPageAsync(EmbeddingWorkQuery query, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        var maxId = await connection.ExecuteScalarAsync<long?>(new CommandDefinition("SELECT MAX(id) FROM kn_chunks", cancellationToken: cancellationToken)) ?? 0;
+        if (maxId <= query.AfterChunkId) return new EmbeddingWorkPage([], query.AfterChunkId, true);
+        var limit = Math.Max(1, query.Limit);
+        var parameters = new DynamicParameters(new { modelKey = query.ModelKey, projectIds = query.ProjectIds, after = query.AfterChunkId, maxId, limit });
+        var exclusion = ExclusionFilter(query.ExcludedFolders, parameters);
+        var rows = (await connection.QueryAsync<(long Id, string TextHash, string Title, string? HeadingPath, string Text)>(new CommandDefinition($"""
+            SELECT c.id, c.text_hash, d.title, c.heading_path, c.text
+            FROM kn_chunks AS c NOT INDEXED JOIN kn_documents d ON d.id = c.document_id
+            WHERE c.id > @after AND c.id <= @maxId AND c.project_id IN @projectIds
+              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash){exclusion}
+            ORDER BY c.id
+            LIMIT @limit
+            """, parameters, cancellationToken: cancellationToken))).ToList();
+        var exhausted = rows.Count < limit;
+        var next = exhausted ? maxId : rows[^1].Id;
+        var items = rows.DistinctBy(r => r.TextHash, StringComparer.Ordinal)
+            .Select(r => new EmbeddingWorkPageItem(r.Id, r.TextHash, EmbeddingText.Compose(r.Title, r.HeadingPath, r.Text))).ToList();
+        return new EmbeddingWorkPage(items, next, exhausted);
+    }
+
+    /// <summary>
+    /// The lowest pending chunk id and the highest chunk id. Without an exclusion the anti-join walks the covering (project, text hash) index
+    /// in hash order (sequential probes of the vector index, no chunk rows read: about 0.6 s on 511,000 chunks), instead of the rowid range
+    /// (random probes: about 7 s).
+    /// </summary>
+    public async Task<EmbeddingWorkStart> GetPendingEmbeddingsStartAsync(EmbeddingWorkQuery query, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        var maxId = await connection.ExecuteScalarAsync<long?>(new CommandDefinition("SELECT MAX(id) FROM kn_chunks", cancellationToken: cancellationToken)) ?? 0;
+        var parameters = new DynamicParameters(new { modelKey = query.ModelKey, projectIds = query.ProjectIds });
+        var exclusion = ExclusionFilter(query.ExcludedFolders, parameters);
+        var first = await connection.ExecuteScalarAsync<long?>(new CommandDefinition(exclusion.Length == 0 ? """
+            SELECT MIN(c.id) FROM kn_chunks c
+            WHERE c.project_id IN @projectIds AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+            """ : $"""
+            SELECT MIN(c.id) FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
+            WHERE c.project_id IN @projectIds AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash){exclusion}
+            """, parameters, cancellationToken: cancellationToken));
+        return new EmbeddingWorkStart(first, maxId);
+    }
+
+    /// <summary>Pending texts whose every chunk lies in an excluded folder (they stay keyword-only).</summary>
+    public async Task<long> CountExcludedPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, IReadOnlyCollection<string> excludedFolders,
+        CancellationToken cancellationToken)
+    {
+        if (excludedFolders.Count == 0) return 0;
+        await using var connection = await OpenAsync(cancellationToken);
+        var parameters = new DynamicParameters(new { modelKey, projectIds });
+        var excluded = ExcludedExpression(excludedFolders, parameters);
+        return await connection.ExecuteScalarAsync<long>(new CommandDefinition($"""
+            SELECT COUNT(*) FROM (
+                SELECT c.text_hash FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
+                WHERE c.project_id IN @projectIds
+                  AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+                GROUP BY c.text_hash
+                HAVING MIN(CASE WHEN {excluded} THEN 1 ELSE 0 END) = 1)
+            """, parameters, cancellationToken: cancellationToken));
+    }
+
+    public async Task<long> CountChunksAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        return await connection.ExecuteScalarAsync<long>(new CommandDefinition("SELECT COUNT(*) FROM kn_chunks WHERE project_id IN @projectIds",
+            new { projectIds }, cancellationToken: cancellationToken));
+    }
+
+    /// <summary>"d.path lies in one of the folders" (a whole path segment, case-sensitive) for the embedding scope.</summary>
+    private static string ExcludedExpression(IReadOnlyCollection<string> folders, DynamicParameters parameters)
+    {
+        var terms = new List<string>();
+        var i = 0;
+        foreach (var folder in folders)
+        {
+            var name = "ex" + i++.ToString(CultureInfo.InvariantCulture);
+            parameters.Add(name, "/" + folder + "/");
+            terms.Add($"instr('/' || d.path, @{name}) > 0");
+        }
+        return "(" + string.Join(" OR ", terms) + ")";
+    }
+
+    private static string ExclusionFilter(IReadOnlyCollection<string>? folders, DynamicParameters parameters) =>
+        folders is { Count: > 0 } ? " AND NOT " + ExcludedExpression(folders, parameters) : "";
 
     /// <remarks>
     /// The project page and the model administration ask for one count per model on every load (each visits every chunk of

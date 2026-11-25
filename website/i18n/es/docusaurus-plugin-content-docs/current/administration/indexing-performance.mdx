@@ -1,0 +1,225 @@
+---
+title: Rendimiento de la indexación
+description: "Cómo una ejecución de indexación utiliza la máquina (trabajadores de análisis en paralelo, un escritor por base de datos, embeddings en paralelo con las demás etapas, lotes de embeddings simultáneos), cada ajuste con su valor automático, los ajustes por proyecto, la pausa y la reanudación, el progreso en directo por etapa y por trabajador, el índice vectorial de PostgreSQL y el alcance opcional de los embeddings para repositorios enormes."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Una ejecución de indexación es una **canalización de etapas** que trabajan al mismo tiempo. Esta página explica las etapas, los ajustes que controlan qué
+parte de la máquina utilizan y lo que se ve mientras una ejecución trabaja. Los valores predeterminados son automáticos y seguros en cualquier máquina;
+cámbielos solo cuando sepa por qué (por ejemplo, un servidor grande, un portátil que debe mantenerse silencioso o un proyecto de varios cientos de miles de
+fragmentos).
+
+## Las etapas de una ejecución {#stages}
+
+| Etapa | Qué hace | Se ejecuta en paralelo con |
+|---|---|---|
+| <span class="ci-ui" data-key="Phase_scanning">Examinando</span> | Enumera los archivos de las carpetas de origen y decide cuáles han cambiado (tamaño y fecha, identificadores de blobs de Git, hash del contenido). | — |
+| <span class="ci-ui" data-key="Stage_parse">Lectura y análisis</span> | Lee los archivos modificados, los decodifica, ejecuta los analizadores y divide el texto en fragmentos. Varios **trabajadores de análisis** lo hacen al mismo tiempo. | Escritura, embeddings |
+| <span class="ci-ui" data-key="Stage_write">Escritura de documentos</span> | **Un único escritor por base de datos de proyecto** guarda documentos, fragmentos y hechos por lotes (una transacción por lote), estrictamente en el orden de los archivos. | Análisis, embeddings |
+| <span class="ci-ui" data-key="Stage_corpus">Análisis de código</span> | Los analizadores de corpus (modelo semántico de C#, grafos de llamadas, manifiestos). | Embeddings |
+| <span class="ci-ui" data-key="Stage_link">Vinculación (grafo)</span> | Resuelve las relaciones entre entidades e infiere menciones. | Embeddings |
+| <span class="ci-ui" data-key="LuEmbedding">Calculando vectores</span> | Calcula los vectores de los fragmentos guardados para la búsqueda semántica. | Todas las etapas anteriores |
+| <span class="ci-ui" data-key="Stage_vector-index">Índice vectorial</span> | Solo PostgreSQL: crea el índice vectorial aproximado después de una primera carga grande ([más abajo](#postgresql-vector-index)). | — |
+
+La ejecución termina cuando **todas** las etapas han terminado. Nada del resultado depende del paralelismo: el escritor toma los resultados de los
+trabajadores en el orden de los archivos, de modo que los identificadores de documentos y fragmentos, la detección de cambios de nombre y los hechos
+guardados son exactamente los de una ejecución secuencial (una prueba automatizada compara ambas).
+
+### Embeddings en paralelo con las demás etapas {#overlap}
+
+Los embeddings solo necesitan fragmentos guardados, así que no esperan al análisis de código ni a la vinculación. El momento en que empiezan lo determina el
+ajuste <span class="ci-ui" data-key="EmbeddingOverlap">Cuándo empiezan los embeddings</span>:
+
+- <span class="ci-ui" data-key="EmbeddingOverlapAutomatic">Automático</span> (predeterminado): los embeddings siempre se solapan con el análisis de código y la vinculación. También se solapan
+  con la fase de archivos cuando el modelo se ejecuta en una GPU o en un servidor; en la CPU van primero los archivos, de modo que la búsqueda por palabras
+  clave y el grafo de conocimiento están listos pronto, y después los embeddings disponen de todo el presupuesto de CPU.
+- <span class="ci-ui" data-key="EmbeddingOverlapOverlap">En cuanto se guardan fragmentos</span>: los embeddings empiezan con el primer lote guardado.
+- <span class="ci-ui" data-key="EmbeddingOverlapAfterFiles">Tras la fase de archivos</span>: los embeddings empiezan cuando todos los archivos están guardados (y siguen solapándose con el
+  análisis de código y la vinculación).
+
+La etapa de embeddings lee los fragmentos pendientes **página a página, en el orden de sus identificadores** (paginación por clave): cada página cuesta solo
+sus propios fragmentos, independientemente de cuántos vectores existan ya, y los fragmentos guardados mientras trabaja los encuentran las páginas siguientes.
+Una pasada final de verificación garantiza que ningún fragmento quede sin vector. Los textos se envían al modelo en **lotes ordenados por longitud** (menos
+relleno en las GPU) y siempre hay algunos lotes **preparados por adelantado**, de modo que el modelo nunca espera a la base de datos; un único escritor de
+vectores guarda los resultados en transacciones por lotes.
+
+## Ajustes {#settings}
+
+**Administración → Configuración → Rendimiento de la indexación.** `0` significa *automático* en todos los recuentos; el campo muestra lo que el modo
+automático elige ahora en este servidor. El <span class="ci-ui" data-key="IndexingMaxCpuPercent">Límite de CPU para la indexación</span> existente se aplica siempre además: los trabajadores
+de análisis, los trabajadores de embeddings y el análisis de código toman todos sus turnos de ese límite.
+
+| Ajuste | Valor predeterminado | Rango | Efecto |
+|---|---|---|---|
+| <span class="ci-ui" data-key="IndexingParseWorkers">Trabajadores de análisis</span> | 0 (automático: los hilos del límite de CPU, como máximo 8) | 0–64 | Archivos que se leen, analizan y dividen en fragmentos al mismo tiempo. |
+| <span class="ci-ui" data-key="IndexingWriteBatchSize">Documentos por transacción de escritura</span> | 0 (automático: 64) | 0–1000 | Tamaño de lote del escritor. La búsqueda siempre ve documentos completos. |
+| <span class="ci-ui" data-key="IndexingProgressPersistSeconds">Guardar el progreso cada (segundos)</span> | 10 | 2–300 | Con qué frecuencia una ejecución en curso escribe sus contadores en su fila, para que las páginas, la API y la CLI los muestren también después de un reinicio. |
+| <span class="ci-ui" data-key="EmbeddingOverlap">Cuándo empiezan los embeddings</span> | Automático | véase [más arriba](#overlap) | Solapamiento de los embeddings con la fase de archivos. |
+| <span class="ci-ui" data-key="EmbeddingBatchSize">Textos por lote de embeddings</span> | 0 (el tamaño preferido del modelo) | 0–1024 | Textos por llamada al modelo. |
+| <span class="ci-ui" data-key="EmbeddingQueueDepth">Lotes preparados por adelantado</span> | 0 (automático: 4) | 0–64 | Profundidad de precarga de la etapa de embeddings. |
+| <span class="ci-ui" data-key="EmbeddingSessionsPerDevice">Lotes de embeddings simultáneos</span> | 0 (automático: tantos como sesiones tenga el modelo; en la CPU, 1) | 0–16 | Lotes que se entregan a la vez al modelo de embeddings. Las sesiones del propio modelo (cada una con su propia copia del modelo en la memoria de vídeo) se configuran en su pestaña <span class="ci-ui" data-key="EmbHwColHardware">Hardware</span> ([Coherencia de los vectores, variantes para GPU y sesiones de GPU](../user-guide/models-and-embeddings#vector-consistency)). Los servidores y los proveedores de plugins reciben siempre un lote cada vez. |
+| <span class="ci-ui" data-key="EmbeddingSessionsMin">Mínimo en automático</span> / <span class="ci-ui" data-key="EmbeddingSessionsMax">Máximo en automático</span> | 1 / 4 | 1–16 | Límites del número automático de lotes simultáneos. |
+| <span class="ci-ui" data-key="EmbeddingScheduler">Planificador de embeddings</span> | `core.default` | un identificador | Cómo se reparten los lotes entre sesiones y dispositivos. Un plugin *indexing-engine* con licencia aporta el suyo; uno desconocido, inactivo o sin licencia recurre al planificador integrado (con auditoría). |
+| <span class="ci-ui" data-key="VectorIndexDeferredBuild">Crear el índice vectorial de PostgreSQL tras la carga masiva</span> | activado | activado / desactivado | Véase [Índice vectorial de PostgreSQL](#postgresql-vector-index). |
+| <span class="ci-ui" data-key="VectorIndexDeferMinVectors">Aplazar a partir de (vectores nuevos)</span> | 20.000 | 0–10.000.000 | Las cargas más pequeñas crean el índice de inmediato. |
+| <span class="ci-ui" data-key="VectorIndexBuildMemoryMb">Memoria para crear el índice</span> | 512 MB | 64–65.536 MB | `maintenance_work_mem` de PostgreSQL mientras se crea el índice. |
+| <span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Proyectos enormes: sin vectores para carpetas de pruebas y generadas</span> | **desactivado** | activado / desactivado | Véase [Alcance de los embeddings](#embedding-scope). |
+
+Un número fijo superior a las sesiones del modelo muestra una advertencia: <span class="ci-ui">… lotes simultáneos son más de los que el modelo calcula
+a la vez ahora …</span>. Es una advertencia, no un error: los lotes sobrantes esperan una sesión libre y, mientras tanto, mantienen sus textos en memoria;
+no se pierde nada. Más sesiones (y la memoria de vídeo que ocupan) son un ajuste del modelo, no de la ejecución de indexación.
+
+Cada cambio se valida (el campo muestra el rango permitido) y se registra en el registro de auditoría como `settings.updated` con el valor anterior y el
+nuevo. La API HTTP establece los mismos valores con `PUT /api/v1/admin/settings` (los campos `indexingParseWorkers`, `indexingWriteBatchSize`,
+`indexingProgressPersistSeconds`, `embeddingOverlap` (0 automático, 1 solapamiento, 2 tras los archivos), `embeddingBatchSize`,
+`embeddingQueueDepth`, `embeddingSessionsPerDevice`, `embeddingSessionsMin`, `embeddingSessionsMax`, `embeddingScheduler`,
+`embeddingSkipTestAndGeneratedFolders`, `embeddingSkipMinChunks`, `embeddingSkipFolders`, `vectorIndexDeferredBuild`,
+`vectorIndexDeferMinVectors`, `vectorIndexBuildMemoryMb`).
+
+### Ajustes por proyecto {#per-project}
+
+Un repositorio enorme y uno pequeño rara vez necesitan el mismo paralelismo. En la página del proyecto, la sección
+<span class="ci-ui" data-key="ProjectIndexingPerformance">Rendimiento de la indexación (este proyecto)</span> sustituye <span class="ci-ui" data-key="IndexingParseWorkers">Trabajadores de análisis</span>,
+<span class="ci-ui" data-key="EmbeddingSessionsPerDevice">Lotes de embeddings simultáneos</span>, <span class="ci-ui" data-key="EmbeddingBatchSize">Textos por lote de embeddings</span> y
+<span class="ci-ui" data-key="EmbeddingQueueDepth">Lotes preparados por adelantado</span> para ese proyecto. Vacío usa el ajuste global; `0`, el modo automático. El cambio forma parte de
+la entrada de auditoría del proyecto (`project.updated`); los nombres de los campos de la API son los mismos que arriba, en el proyecto
+(`PUT /api/v1/manage/projects/{id}`).
+
+### Configuraciones de ejemplo {#examples}
+
+- **Un portátil que debe mantenerse silencioso:** *Límite de CPU para la indexación* 25 %, todo lo demás automático.
+- **Una estación de trabajo con GPU y un repositorio enorme:** un modelo adecuado para GPU, *Cuándo empiezan los embeddings* automático (se solapa con la
+  fase de archivos en la GPU), *Lotes de embeddings simultáneos* automático (sigue las sesiones de GPU del modelo) y, en la página del proyecto, más
+  trabajadores de análisis (8).
+- **Un servidor compartido que indexa muchos proyectos pequeños:** conserve los valores predeterminados; varias ejecuciones comparten el límite de CPU.
+
+## Progreso en directo {#progress}
+
+Mientras una ejecución trabaja, su página (**Indexación → ejecución**) muestra:
+
+1. **Una barra para toda la ejecución** (<span class="ci-ui" data-key="OverallProgress">Ejecución completa</span>) con su porcentaje y el tiempo restante estimado.
+   Cada etapa cuenta con el tiempo que realmente necesita (una etapa terminada con su duración, una en curso con su tiempo hasta ahora más
+   su tiempo restante), así que en un repositorio grande domina la etapa de embeddings y la barra solo está casi llena cuando los embeddings
+   están casi terminados. Las etapas se ejecutan simultáneamente, así que la estimación de la ejecución es el final más tardío de una etapa
+   que todavía trabaja.
+2. **Una barra para cada etapa**, siempre todas, en el orden de la canalización, desde el inicio de la ejecución hasta su final y después: sin iniciar
+   todavía, en curso, <span class="ci-ui" data-key="StageState_waiting">esperando trabajo</span> de una etapa anterior, terminada (una marca de verificación y lo que tardó), omitida (la
+   ejecución no la necesitaba, por ejemplo el índice vectorial en SQLite o los embeddings sin modelo), fallida o detenida (la ejecución se canceló o se
+   pausó). Cada barra muestra su recuento con su unidad y su porcentaje del total real (por ejemplo <span class="ci-ui">1.250 / 47.119 archivos</span>; la
+   etapa de embeddings cuenta cada texto que aún necesita un vector y vuelve a contar mientras se siguen guardando archivos), su rendimiento por segundo y
+   su propia estimación (los elementos restantes al ritmo de los últimos minutos; <span class="ci-ui" data-key="EstimatingTimeLeft">calculando el tiempo restante…</span> hasta que ese
+   ritmo es estable) cuando se conoce un total, y un detalle: los lotes preparados delante de ella
+   (<span class="ci-ui">4 lotes listos para la GPU (≈ 768 textos)</span>), el motivo de su estado o el paso en el que trabaja. La exploración cuenta los
+   archivos encontrados hasta ahora (<span class="ci-ui" data-key="StageStep_discovering">aún buscando archivos…</span> hasta que se lista la última carpeta), la escritura cuenta los
+   documentos escritos de los analizados hasta ahora, y la vinculación primero lee los documentos en busca de menciones
+   (<span class="ci-ui" data-key="StageStep_mentions">buscando menciones en los documentos…</span>, sin ritmo ni tiempo restante) y después cuenta las referencias resueltas del total de
+   referencias (<span class="ci-ui">120.000 / 480.000 referencias</span>).
+3. **Una barra por trabajador** bajo su etapa: cada trabajador de análisis (<span class="ci-ui">Trabajador 3</span>) con el archivo que lee en ese momento, y
+   cada sesión de embeddings (<span class="ci-ui">gpu: NVIDIA … · sesión 2</span>) con el lote que calcula. Los trabajadores que añade un plugin (más
+   dispositivos) aparecen de la misma manera.
+
+Cuando el modelo de embeddings **se pone en pausa** porque el dispositivo disponible produciría vectores distintos de los ya guardados (la política
+alternativa *pausar* de la [coherencia de los vectores](../user-guide/models-and-embeddings#vector-consistency)), la barra de embeddings muestra
+<span class="ci-ui" data-key="StageState_paused">en pausa — esperando a su dispositivo</span> con el motivo del modelo. No es un error: la ejecución termina con el estado
+<span class="ci-ui" data-key="RunStatus_Succeeded">Correcto</span>, los vectores calculados hasta entonces se conservan, los fragmentos restantes quedan pendientes (la búsqueda por
+palabras clave ya los encuentra) y se procesan cuando vuelve el dispositivo; entonces el modelo pone en cola una ejecución de indexación.
+
+La página del proyecto y la página de indexación muestran la forma compacta: la barra de toda la ejecución y todas las etapas, sin los trabajadores.
+La vista no cambia de tamaño mientras la ejecución trabaja (cada fila tiene una altura fija, los textos más largos terminan con puntos suspensivos y
+se muestran completos en una información sobre herramientas, los números usan la agrupación de dígitos de su idioma), y sus barras se mueven con
+calma: un brillo lento en las etapas en curso, un pulso lento donde todavía no hay recuento, en pausa mientras la pestaña del navegador está oculta
+y quietas cuando el sistema pide reducir el movimiento. Cuando la ejecución termina, su vista permanece con cada etapa en su estado final: en la
+página de indexación en <span class="ci-ui" data-key="RecentlyFinishedRuns">Finalizadas recientemente</span> (ábrala y expanda la fila de la ejecución), en la página de la ejecución como <span class="ci-ui" data-key="IndexingStages">Fases de la
+ejecución</span> y en la página del proyecto y sus estadísticas como <span class="ci-ui" data-key="LastRun">Última ejecución</span>. Las etapas se guardan con la
+ejecución (estado, recuento con su unidad, paso, duración, inicio y fin), así que todo esto sigue disponible después de reiniciar el servidor; una
+ejecución registrada antes de que ContextIndex las guardara muestra cada etapa como <span class="ci-ui" data-key="StageState_not-recorded">no registrado</span>. Los mismos datos están
+en la API HTTP (`GET /api/v1/monitoring/indexing/runs/{runId}`: `progress.stages[]` con cada etapa, su `state` (`pending`, `running`, `waiting`,
+`paused`, `done`, `skipped`, `failed`, `stopped`, `not-recorded`), su `step`, `startedAt`, `finishedAt` y `workers[]`, `progress.overallPercent`,
+`progress.etaSeconds` y, una vez terminada la ejecución, `progress.outcome` y `progress.finishedAt`; cada resumen de ejecución incluye también sus
+`stages[]` guardadas), en la herramienta MCP [`get_indexing_status`](../mcp/tools#get_indexing_status) y en la CLI (`contextindex runs show <run>`,
+con `--watch` una línea por actualización con todas las etapas). Cada pocos segundos, la ejecución escribe además su fase y sus contadores en su
+fila (<span class="ci-ui">Guardar el progreso cada</span>), de modo que sobreviven a un reinicio.
+
+## Pausar, reanudar, cancelar {#pause-resume}
+
+- <span class="ci-ui" data-key="MonPause">Pausar</span> (página de la ejecución, página de indexación, página del proyecto; `POST /api/v1/manage/runs/{runId}/pause`): la
+  ejecución deja de repartir trabajo, escribe lo que está en curso (documentos y vectores) y conserva su estado. Su estado pasa a ser
+  <span class="ci-ui" data-key="AiPaused">En pausa</span>.
+- <span class="ci-ui" data-key="AiResume">Reanudar</span> (página de la ejecución; `POST /api/v1/manage/runs/{runId}/resume`): la misma ejecución continúa donde se detuvo.
+  Los archivos que guardó antes de la pausa no se vuelven a leer (no han cambiado) y los vectores que guardó no se vuelven a calcular.
+- Una nueva solicitud de indexación de un usuario (interfaz, API, CLI) también reanuda una ejecución en pausa. La programación, el supervisor de archivos y el
+  inicio la dejan en pausa.
+- <span class="ci-ui" data-key="Cancel">Cancelar</span> funciona con ejecuciones en curso, en cola y en pausa. La siguiente ejecución continúa a partir de lo que se
+  guardó.
+
+Pausar y reanudar quedan registrados en la auditoría (`indexing.run-paused`, `indexing.run-resumed`). Solo pueden hacerlo los usuarios que pueden
+gestionar el proyecto.
+
+### Después de un fallo o un reinicio {#recovery}
+
+Todo lo que guarda una ejecución es idempotente (los documentos por ruta, los vectores por el hash de su texto), de modo que una ejecución posterior nunca
+repite trabajo terminado. Dos puntos de control en la base de datos del proyecto cubren lo que solo sabía la ejecución interrumpida:
+
+- los documentos guardados desde el inicio de la ejecución pero aún no vinculados: la siguiente ejecución los vincula (incluida la inferencia de menciones);
+- los analizadores de código cuyos archivos cambiaron pero cuyo análisis no terminó: la siguiente ejecución los ejecuta por completo.
+
+## Índice vectorial de PostgreSQL {#postgresql-vector-index}
+
+En PostgreSQL, la búsqueda vectorial aproximada utiliza un índice HNSW por modelo de embeddings. Mantenerlo mientras se insertan cientos de miles de
+vectores es mucho más lento que crearlo una sola vez. Con <span class="ci-ui" data-key="VectorIndexDeferredBuild">Crear el índice vectorial de PostgreSQL tras la carga masiva</span> (activado
+de forma predeterminada), una carga de al menos <span class="ci-ui">Aplazar a partir de</span> vectores nuevos:
+
+1. guarda los vectores **sin** el índice; mientras tanto, la búsqueda semántica es **exacta**: correcta y completa, solo más lenta en proyectos grandes;
+2. crea el índice **de forma concurrente** al final de la etapa de embeddings (las búsquedas y las escrituras continúan). La ejecución muestra
+   <span class="ci-ui" data-key="Phase_building-vector-index">Creando el índice vectorial</span>;
+3. solo utiliza el índice cuando es válido. Después, las ejecuciones incrementales añaden sus vectores al índice existente.
+
+Si la creación falla o la ejecución se pausa o se cancela, no queda ningún índice no válido y las búsquedas siguen siendo exactas; la siguiente ejecución lo
+vuelve a crear. El estado figura en la herramienta MCP `get_indexing_status` (`vectorIndexes[]`: `deferred`, `building`, `ready`). SQLite siempre busca de
+forma exacta y no se ve afectado.
+
+## Alcance de los embeddings para repositorios enormes (opcional) {#embedding-scope}
+
+<span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Proyectos enormes: sin vectores para carpetas de pruebas y generadas</span> está **desactivado de forma predeterminada**. Cuando lo
+activa:
+
+- solo se aplica a proyectos con al menos <span class="ci-ui" data-key="EmbeddingSkipMinChunks">Solo proyectos con al menos (fragmentos)</span> fragmentos (100.000 de forma predeterminada);
+- los fragmentos de los archivos de las carpetas indicadas (<span class="ci-ui" data-key="EmbeddingSkipFolders">Nombres de carpetas sin vectores</span>; de forma predeterminada `test`,
+  `tests`, `testing`, `__tests__`, `spec`, `specs`, `testdata`, `TestData`, `generated`, `Generated`; a cualquier profundidad, nombre exacto) no reciben
+  **ningún vector**;
+- **no se elimina nada**: esos archivos siguen totalmente indexados, se pueden buscar por palabras clave, están en el grafo de conocimiento y en el análisis
+  de impacto y se pueden leer a través de MCP. Solo la búsqueda semántica no los encuentra; la búsqueda híbrida los sigue encontrando por sus palabras clave.
+  El resumen de la ejecución indica cuántos textos quedaron solo con búsqueda por palabras clave;
+- para que vuelvan a poder buscarse semánticamente, desactive la opción y guarde: la siguiente ejecución (programada o <span class="ci-ui" data-key="IndexNow">Indexar
+  ahora</span>) calcula los embeddings de los textos omitidos. No hay que volver a leer ni a analizar nada.
+
+El umbral y la lista de carpetas aparecen en la página de ajustes solo mientras la opción está activada.
+
+<Screenshot
+  name="settings/embedding-scope"
+  pending
+  alt="El alcance de los embeddings activado, con el umbral de fragmentos y la lista de carpetas"
+/>
+
+En dotnet/runtime, aproximadamente la mitad de todos los textos son pruebas, así que el primer índice necesita aproximadamente la mitad del tiempo de
+embeddings.
+
+## Estadísticas de uso {#usage-statistics}
+
+Cuando las estadísticas de uso anónimas con el uso de funciones están activadas ([Estadísticas de uso](./usage-statistics)), las ejecuciones cuentan, sin
+nombres, rutas ni números exactos: los intervalos de trabajadores de análisis y de sesiones y si eran automáticos o fijados, el modo de solapamiento, el
+alcance opcional de los embeddings, las pausas, reanudaciones y cancelaciones, las reanudaciones desde puntos de control, las creaciones del índice vectorial
+de PostgreSQL, el planificador de embeddings (plugin o alternativa integrada) y el rendimiento de las etapas de análisis y de embeddings en intervalos por
+clase de dispositivo (`feature:indexing.*`).
+
+## Páginas relacionadas {#related-pages}
+
+- [Configuración](./settings): los demás valores predeterminados de toda la instalación, incluido el *Límite de CPU para la indexación*.
+- [Trabajos de indexación](../user-guide/indexing-jobs): el historial de ejecuciones, la página de la ejecución y los diagnósticos.
+- [Modelos y embeddings](../user-guide/models-and-embeddings): qué modelo se ejecuta en qué dispositivo.
+  dispositivos.

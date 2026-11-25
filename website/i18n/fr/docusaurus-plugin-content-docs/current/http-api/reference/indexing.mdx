@@ -16,6 +16,8 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 |---|---|---|
 | [`GET /api/v1/manage/runs`](#get-manage-runs) | Exécutions d'indexation récentes des projets que l'appelant peut gérer. | Session |
 | [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Annuler une exécution d'indexation en file d'attente ou en cours. | Session |
+| [`POST /api/v1/manage/runs/{runId}/pause`](#post-manage-runs-runid-pause) | Mettre en pause une exécution d'indexation en cours ou en file d'attente. | Session |
+| [`POST /api/v1/manage/runs/{runId}/resume`](#post-manage-runs-runid-resume) | Reprendre une exécution d'indexation en pause (elle continue là où elle s'est arrêtée). | Session |
 | [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Diagnostics d'indexation (par fichier et par étape) des projets que l'appelant peut gérer, filtrables par projet, exécution et gravité. | Session |
 | [`GET /api/v1/indexing/watch`](#get-indexing-watch) | Si Git est disponible sur le serveur, et l'état de surveillance des projets lisibles avec les dossiers qui ne sont pas surveillés actuellement. | Lecture |
 
@@ -91,6 +93,86 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/cancel"
+```
+
+## `POST /api/v1/manage/runs/{runId}/pause` {#post-manage-runs-runid-pause}
+
+Mettre en pause une exécution d'indexation en cours ou en file d'attente.
+
+L'exécution cesse de distribuer du travail, écrit ce qui est en cours (documents, vecteurs) et conserve ses points de reprise ; son statut devient « En pause ». Reprendre poursuit la même exécution sans refaire le travail terminé. Une nouvelle demande d'indexation du projet (UI, API, CLI) la reprend aussi ; le planificateur, la surveillance des fichiers et le démarrage la laissent en pause.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `runId` | chemin | chaîne (uuid) | oui |  | Id de l'exécution d'indexation. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `202` | Accepté | Aucun corps |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/pause"
+```
+
+## `POST /api/v1/manage/runs/{runId}/resume` {#post-manage-runs-runid-resume}
+
+Reprendre une exécution d'indexation en pause (elle continue là où elle s'est arrêtée).
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `runId` | chemin | chaîne (uuid) | oui |  | Id de l'exécution d'indexation. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `202` | Accepté | `application/json` : [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/resume"
 ```
 
 ## `GET /api/v1/manage/runs/diagnostics` {#get-manage-runs-diagnostics}
@@ -215,6 +297,10 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `error` | chaîne, accepte null | non |  |
 | `requestedBy` | chaîne, accepte null | non |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), accepte null | non |  |
+| `phase` | chaîne, accepte null | non |  |
+| `filesProcessed` | entier (int32) | non |  |
+| `embeddingsTotal` | entier (int32) | non |  |
+| `progressUpdatedAt` | chaîne (date-time), accepte null | non |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 

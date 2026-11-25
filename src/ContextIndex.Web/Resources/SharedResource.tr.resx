@@ -6100,4 +6100,78 @@
   <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>{0} lisans hizmeti istekle eşleşmeyen bir yanıt gönderdi; hiçbir şey değiştirilmedi.</value></data>
   <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>Bu kurulumun başka bir donanıma bağlı koltuğu yok; bunun yerine bir koltuk etkinleştirin.</value></data>
   <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>Çevrimiçi etkinleştirme bu işlemde kullanılamıyor.</value></data>
+  <data name="PauseRun" xml:space="preserve"><value>Duraklat</value></data>
+  <data name="ResumeRun" xml:space="preserve"><value>Devam et</value></data>
+  <data name="RunStatus_Paused" xml:space="preserve"><value>Duraklatıldı</value></data>
+  <data name="RunPauseRequested" xml:space="preserve"><value>Duraklatma istendi: çalışma devam eden işi kaydeder ve durur. Devam et, kaldığı yerden sürdürür.</value></data>
+  <data name="RunNotPausable" xml:space="preserve"><value>Çalışma ne sürüyor ne de kuyrukta.</value></data>
+  <data name="RunNotPaused" xml:space="preserve"><value>Çalışma duraklatılmış değil.</value></data>
+  <data name="RunResumed" xml:space="preserve"><value>Çalışma kaldığı yerden devam ediyor.</value></data>
+  <data name="Phase_building-vector-index" xml:space="preserve"><value>Vektör dizini oluşturuluyor</value></data>
+  <data name="Phase_pausing" xml:space="preserve"><value>Duraklatılıyor</value></data>
+  <data name="OverallProgress" xml:space="preserve"><value>Tüm çalışma</value></data>
+  <data name="TimeLeft" xml:space="preserve"><value>yaklaşık {0} kaldı</value></data>
+  <data name="StageRate" xml:space="preserve"><value>{0}/sn</value></data>
+  <data name="QueuedItems" xml:space="preserve"><value>{0} kuyrukta</value></data>
+  <data name="ParseWorkerLabel" xml:space="preserve"><value>İşçi {0}</value></data>
+  <data name="EmbeddingSessionLabel" xml:space="preserve"><value>{0} · oturum {1}</value></data>
+  <data name="Stage_scan" xml:space="preserve"><value>Tarama</value></data>
+  <data name="Stage_parse" xml:space="preserve"><value>Okuma ve ayrıştırma</value></data>
+  <data name="Stage_write" xml:space="preserve"><value>Belgeler yazılıyor</value></data>
+  <data name="Stage_corpus" xml:space="preserve"><value>Kod analizi</value></data>
+  <data name="Stage_link" xml:space="preserve"><value>Bağlama (grafik)</value></data>
+  <data name="Stage_embed" xml:space="preserve"><value>Embedding</value></data>
+  <data name="Stage_vector-index" xml:space="preserve"><value>Vektör dizini</value></data>
+  <data name="StageState_pending" xml:space="preserve"><value>başlamadı</value></data>
+  <data name="StageState_running" xml:space="preserve"><value>sürüyor</value></data>
+  <data name="StageState_waiting" xml:space="preserve"><value>iş bekliyor</value></data>
+  <data name="StageState_done" xml:space="preserve"><value>bitti</value></data>
+  <data name="StageState_skipped" xml:space="preserve"><value>atlandı</value></data>
+  <data name="StageState_failed" xml:space="preserve"><value>başarısız</value></data>
+  <data name="IndexingPerformance" xml:space="preserve"><value>Dizinleme performansı</value></data>
+  <data name="IndexingPerformanceHint" xml:space="preserve"><value>Bir çalışmanın makineyi nasıl kullandığı: dosyalar paralel ayrıştırılır ve proje veritabanı başına tek bir yazıcı tarafından sırayla kaydedilir; embedding diğer aşamalarla birlikte çalışır. 0 her yerde otomatik demektir; yukarıdaki CPU sınırı her zaman geçerlidir.</value></data>
+  <data name="IndexingParseWorkers" xml:space="preserve"><value>Ayrıştırma işçileri</value></data>
+  <data name="IndexingParseWorkersHint" xml:space="preserve"><value>Aynı anda okunan, analiz edilen ve parçalara ayrılan dosyalar (0 = otomatik). Sonuç sıralı bir çalışmayla aynıdır.</value></data>
+  <data name="AutomaticValue" xml:space="preserve"><value>Burada otomatik: {0}.</value></data>
+  <data name="IndexingWriteBatchSize" xml:space="preserve"><value>Yazma işlemi başına belge</value></data>
+  <data name="IndexingWriteBatchSizeHint" xml:space="preserve"><value>0 = otomatik (64). Arama her zaman belgelerin tamamını görür.</value></data>
+  <data name="IndexingProgressPersistSeconds" xml:space="preserve"><value>İlerlemeyi şu aralıkla kaydet (saniye)</value></data>
+  <data name="IndexingProgressPersistSecondsHint" xml:space="preserve"><value>Çalışan bir işlem sayaçlarını bu sıklıkla kaydeder; böylece sayfalar, API ve CLI yeniden başlatmadan sonra da gösterir.</value></data>
+  <data name="EmbeddingOverlap" xml:space="preserve"><value>Embedding ne zaman başlar</value></data>
+  <data name="EmbeddingOverlapHint" xml:space="preserve"><value>Embedding yalnızca kaydedilmiş parçalara ihtiyaç duyar; bu yüzden her zaman kod analizi ve bağlama ile birlikte çalışır. Otomatik, model bir GPU'da veya sunucuda çalışırken dosya aşamasıyla da örtüşür; CPU'da önce dosyalar gelir, böylece anahtar kelime araması erken hazır olur.</value></data>
+  <data name="EmbeddingOverlapAutomatic" xml:space="preserve"><value>Otomatik</value></data>
+  <data name="EmbeddingOverlapOverlap" xml:space="preserve"><value>Parçalar kaydedilir kaydedilmez</value></data>
+  <data name="EmbeddingOverlapAfterFiles" xml:space="preserve"><value>Dosya aşamasından sonra</value></data>
+  <data name="EmbeddingBatchSize" xml:space="preserve"><value>Embedding grubu başına metin</value></data>
+  <data name="EmbeddingBatchSizeHint" xml:space="preserve"><value>0 = modelin tercih ettiği boyut. Gruplar metin uzunluğuna göre sıralanır.</value></data>
+  <data name="EmbeddingQueueDepth" xml:space="preserve"><value>Önceden hazırlanan gruplar</value></data>
+  <data name="EmbeddingQueueDepthHint" xml:space="preserve"><value>0 = otomatik (4). Model hiçbir zaman veritabanını beklemez.</value></data>
+  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Eşzamanlı gömme grupları</value></data>
+  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Gömme modeline aynı anda verilen gruplar (0 = otomatik: modelin oturum sayısı kadar, en az ile en çok arasında; CPU'da 1). GPU başına oturumlar modelin «Donanım» sekmesinden belirlenir (GPU başına oturum).</value></data>
+  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Otomatikte en az</value></data>
+  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Otomatikte en çok</value></data>
+  <data name="EmbeddingScheduler" xml:space="preserve"><value>Embedding zamanlayıcısı</value></data>
+  <data name="EmbeddingSchedulerHint" xml:space="preserve"><value>core.default grupları oturumlara dağıtır. Lisanslı bir indexing-engine eklentisi (birden çok GPU) kendi zamanlayıcısını getirir; o yoksa yerleşik olan kullanılır.</value></data>
+  <data name="VectorIndexDeferredBuild" xml:space="preserve"><value>PostgreSQL vektör dizinini toplu yüklemeden sonra oluştur</value></data>
+  <data name="VectorIndexDeferredBuildHint" xml:space="preserve"><value>Büyük bir ilk yükleme, yaklaşık (HNSW) dizini sonunda bir kez oluşturur; bu çok daha hızlıdır. Dizin oluşana kadar anlamsal arama kesindir: doğrudur, yalnızca büyük projelerde daha yavaştır; çalışma "Vektör dizini oluşturuluyor" gösterir. Sonraki vektörler dizini günceller.</value></data>
+  <data name="VectorIndexDeferMinVectors" xml:space="preserve"><value>Şundan itibaren ertele (yeni vektör)</value></data>
+  <data name="VectorIndexBuildMemoryMb" xml:space="preserve"><value>Dizin oluşturma belleği</value></data>
+  <data name="EmbeddingSkipTestAndGeneratedFolders" xml:space="preserve"><value>Çok büyük projeler: test ve üretilmiş klasörler için vektör yok (varsayılan olarak kapalı)</value></data>
+  <data name="EmbeddingSkipExplanationTitle" xml:space="preserve"><value>Hiçbir şey silinmez</value></data>
+  <data name="EmbeddingSkipExplanation" xml:space="preserve"><value>Açık olduğunda, boyut eşiğini aşan projelerde listelenen klasörlerdeki dosyalar tamamen dizinli kalır: anahtar kelimeyle aranabilir, bilgi grafiğinde ve etki analizinde yer alır ve MCP üzerinden okunabilir. Yalnızca anlamsal vektörleri atlanır; bu yüzden anlamsal arama onları bulmaz, hibrit arama ise anahtar kelimelerle bulmaya devam eder. Çok büyük depoların ilk dizinlemesini hızlandırır (dotnet/runtime: metinlerin yaklaşık yarısı testtir).</value></data>
+  <data name="EmbeddingSkipTurnOff" xml:space="preserve"><value>Anlamsal aramaya geri almak için seçeneği kapatıp kaydedin: bir sonraki dizinleme çalışması (zamanlanmış ya da "Şimdi dizinle") atlanan metinlerin embedding'lerini hesaplar; hiçbir şeyin yeniden okunması veya analiz edilmesi gerekmez.</value></data>
+  <data name="EmbeddingSkipMinChunks" xml:space="preserve"><value>Yalnızca en az şu kadar parçası olan projeler</value></data>
+  <data name="EmbeddingSkipMinChunksHint" xml:space="preserve"><value>Daha küçük projeler her zaman eksiksiz işlenir.</value></data>
+  <data name="EmbeddingSkipFolders" xml:space="preserve"><value>Vektörsüz klasör adları</value></data>
+  <data name="EmbeddingSkipFoldersHint" xml:space="preserve"><value>Her satıra bir klasör adı, herhangi bir derinlikte, birebir (büyük/küçük harfe duyarlı).</value></data>
+  <data name="Svc_SettingsEmbeddingSessionsOrder" xml:space="preserve"><value>En az model oturumu sayısı en çok sayıyı aşmamalıdır.</value></data>
+  <data name="Svc_SettingsEmbeddingSchedulerInvalid" xml:space="preserve"><value>Embedding zamanlayıcısı kimliği geçersiz: core.default ya da bir eklenti zamanlayıcısının kimliğini kullanın ('.', '-' veya '/' ile ayrılmış küçük harfler ve rakamlar).</value></data>
+  <data name="Svc_SettingsEmbeddingSkipFolderInvalid" xml:space="preserve"><value>'{0}' geçerli bir klasör adı değil (eğik çizgi veya joker karakter içermeyen tek bir ad).</value></data>
+  <data name="ProjectIndexingPerformance" xml:space="preserve"><value>Dizinleme performansı (bu proje)</value></data>
+  <data name="ProjectIndexingPerformanceHint" xml:space="preserve"><value>Bu proje için genel ayarların yerine geçen değerler; örneğin çok büyük bir depo için daha çok, küçük bir depo için daha az işçi. Dizinleme CPU sınırı her zaman geçerlidir.</value></data>
+  <data name="ProjectOverrideHint" xml:space="preserve"><value>Boş: genel ayar. 0: otomatik (burada: {0}).</value></data>
+  <data name="AutomaticModelBatch" xml:space="preserve"><value>modelin tercih ettiği boyut</value></data>
+  <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>Projeler bunu kendi sayfalarında değiştirebilir.</value></data>
+  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} eşzamanlı grup, modelin şu anda aynı anda hesapladığından ({1} oturum) fazla; fazladan gruplar boş bir oturum bekler ve bu sırada metinlerini bellekte tutar. Daha fazla oturum (ve kapladıkları grafik belleği) modelin «Donanım» sekmesinden belirlenir. Emin değilseniz 0 (otomatik) seçin.</value></data>
+  <data name="StageState_paused" xml:space="preserve"><value>duraklatıldı — kendi cihazını bekliyor</value></data>
 </root>

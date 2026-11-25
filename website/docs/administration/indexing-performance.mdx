@@ -1,0 +1,212 @@
+---
+title: Indexing performance
+description: How an indexing run uses the machine (parallel parse workers, one writer per database, embedding alongside the other stages, embedding batches in flight), every setting with its automatic value, per-project overrides, pause and resume, live progress per stage and per worker, the PostgreSQL vector index and the opt-in embedding scope for huge repositories.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+An indexing run is a **pipeline of stages** that work at the same time. This page explains the stages, the settings that control how
+much of the machine they use, and what you see while a run works. The defaults are automatic and safe on every machine; change them
+only when you know why (for example a large server, a laptop that should stay quiet, or a project of several hundred thousand chunks).
+
+## The stages of a run {#stages}
+
+| Stage | What it does | Runs in parallel with |
+|---|---|---|
+| <span class="ci-ui" data-key="Phase_scanning">Scanning</span> | Lists the files of the source folders and decides which ones changed (size and time, Git blob ids, content hash). | — |
+| <span class="ci-ui" data-key="Stage_parse">Reading and parsing</span> | Reads changed files, decodes them, runs the analyzers and cuts the text into chunks. Several **parse workers** do this at the same time. | Writing, embedding |
+| <span class="ci-ui" data-key="Stage_write">Writing documents</span> | **One writer per project database** stores documents, chunks and facts in batches (one transaction per batch), strictly in file order. | Parsing, embedding |
+| <span class="ci-ui" data-key="Stage_corpus">Code analysis</span> | The corpus analyzers (C# semantic model, call graphs, manifests). | Embedding |
+| <span class="ci-ui" data-key="Stage_link">Linking (graph)</span> | Resolves relations between entities and infers mentions. | Embedding |
+| <span class="ci-ui" data-key="LuEmbedding">Embedding</span> | Computes the vectors of the stored chunks for semantic search. | All stages above |
+| <span class="ci-ui" data-key="Stage_vector-index">Vector index</span> | PostgreSQL only: builds the approximate vector index after a large first load ([below](#postgresql-vector-index)). | — |
+
+The run ends when **every** stage has finished. Nothing about the result depends on the parallelism: the writer takes the workers'
+results in file order, so document and chunk ids, rename detection and the stored facts are exactly those of a sequential run (an
+automated test compares both).
+
+### Embedding alongside the other stages {#overlap}
+
+Embedding only needs stored chunks, so it does not wait for code analysis and linking. When it starts is the setting
+<span class="ci-ui" data-key="EmbeddingOverlap">When embedding starts</span>:
+
+- <span class="ci-ui" data-key="EmbeddingOverlapAutomatic">Automatic</span> (default): embedding always overlaps code analysis and linking. It also overlaps the file stage when
+  the model runs on a GPU or on a server; on the CPU the files come first, so keyword search and the knowledge graph are ready early, and
+  embedding then gets the whole CPU budget.
+- <span class="ci-ui" data-key="EmbeddingOverlapOverlap">As soon as chunks are stored</span>: embedding starts with the first stored batch.
+- <span class="ci-ui" data-key="EmbeddingOverlapAfterFiles">After the file stage</span>: embedding starts when all files are stored (still overlapping code analysis and linking).
+
+The embedding stage reads the pending chunks **page by page in chunk-id order** (a keyset): each page costs only its own chunks, however
+many vectors exist already, and chunks stored while it works are found by the next pages. A final verification pass makes sure that no
+chunk is left without a vector. Texts are sent to the model in **length-sorted batches** (less padding on GPUs) and a few batches are
+always **prepared ahead**, so the model never waits for the database; one vector writer stores the results in batched transactions.
+
+## Settings {#settings}
+
+**Administration → Settings → Indexing performance.** `0` means *automatic* for every count; the field shows what automatic picks on
+this server now. The existing <span class="ci-ui" data-key="IndexingMaxCpuPercent">Indexing CPU limit</span> always applies on top: parse workers, embedding workers and
+code analysis all take their slots from it.
+
+| Setting | Default | Range | Effect |
+|---|---|---|---|
+| <span class="ci-ui" data-key="IndexingParseWorkers">Parse workers</span> | 0 (automatic: the CPU limit's threads, at most 8) | 0–64 | Files read, analyzed and chunked at the same time. |
+| <span class="ci-ui" data-key="IndexingWriteBatchSize">Documents per write transaction</span> | 0 (automatic: 64) | 0–1000 | Batch size of the writer. Search always sees whole documents. |
+| <span class="ci-ui" data-key="IndexingProgressPersistSeconds">Save progress every (seconds)</span> | 10 | 2–300 | How often a running run writes its counters to its row, so pages, the API and the CLI show them after a restart too. |
+| <span class="ci-ui" data-key="EmbeddingOverlap">When embedding starts</span> | Automatic | see [above](#overlap) | Overlap of embedding with the file stage. |
+| <span class="ci-ui" data-key="EmbeddingBatchSize">Texts per embedding batch</span> | 0 (the model's preferred size) | 0–1024 | Texts per call to the model. |
+| <span class="ci-ui" data-key="EmbeddingQueueDepth">Batches prepared ahead</span> | 0 (automatic: 4) | 0–64 | Prefetch depth of the embedding stage. |
+| <span class="ci-ui" data-key="EmbeddingSessionsPerDevice">Embedding batches in flight</span> | 0 (automatic: as many as the model has sessions; 1 on the CPU) | 0–16 | Batches handed to the embedding model at the same time. The model's sessions themselves (each with its own copy of the model in video memory) are set on its <span class="ci-ui" data-key="EmbHwColHardware">Hardware</span> tab ([Vector consistency, GPU variants and GPU sessions](../user-guide/models-and-embeddings#vector-consistency)). Servers and plugin providers always get one batch at a time. |
+| <span class="ci-ui" data-key="EmbeddingSessionsMin">Automatic: at least</span> / <span class="ci-ui" data-key="EmbeddingSessionsMax">Automatic: at most</span> | 1 / 4 | 1–16 | Bounds of the automatic number of batches in flight. |
+| <span class="ci-ui" data-key="EmbeddingScheduler">Embedding scheduler</span> | `core.default` | an id | How batches are distributed over sessions and devices. A licensed *indexing-engine* plugin brings its own; an unknown, inactive or unlicensed one falls back to the built-in scheduler (audited). |
+| <span class="ci-ui" data-key="VectorIndexDeferredBuild">Build the PostgreSQL vector index after the bulk load</span> | on | on / off | See [PostgreSQL vector index](#postgresql-vector-index). |
+| <span class="ci-ui" data-key="VectorIndexDeferMinVectors">Defer from (new vectors)</span> | 20,000 | 0–10,000,000 | Loads smaller than this create the index at once. |
+| <span class="ci-ui" data-key="VectorIndexBuildMemoryMb">Memory for the index build</span> | 512 MB | 64–65,536 MB | PostgreSQL `maintenance_work_mem` while the index is built. |
+| <span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Huge projects: no vectors for test and generated folders</span> | **off** | on / off | See [Embedding scope](#embedding-scope). |
+
+A fixed number above the model's sessions shows a warning: <span class="ci-ui">… batches in flight is more than the model computes at
+once now …</span>. It is a warning, not an error: the extra batches wait for a free session and keep their texts in memory meanwhile;
+nothing is lost. More sessions (and the video memory they take) are a setting of the model, not of the indexing run.
+
+Every change is validated (the field shows the allowed range) and written to the audit log as `settings.updated` with the old and new
+value. The HTTP API sets the same values with `PUT /api/v1/admin/settings` (the fields `indexingParseWorkers`, `indexingWriteBatchSize`,
+`indexingProgressPersistSeconds`, `embeddingOverlap` (0 automatic, 1 overlap, 2 after files), `embeddingBatchSize`,
+`embeddingQueueDepth`, `embeddingSessionsPerDevice`, `embeddingSessionsMin`, `embeddingSessionsMax`, `embeddingScheduler`,
+`embeddingSkipTestAndGeneratedFolders`, `embeddingSkipMinChunks`, `embeddingSkipFolders`, `vectorIndexDeferredBuild`,
+`vectorIndexDeferMinVectors`, `vectorIndexBuildMemoryMb`).
+
+### Per-project overrides {#per-project}
+
+A huge repository and a small one rarely want the same parallelism. On the project page, the section
+<span class="ci-ui" data-key="ProjectIndexingPerformance">Indexing performance (this project)</span> overrides <span class="ci-ui" data-key="IndexingParseWorkers">Parse workers</span>,
+<span class="ci-ui" data-key="EmbeddingSessionsPerDevice">Embedding batches in flight</span>, <span class="ci-ui" data-key="EmbeddingBatchSize">Texts per embedding batch</span> and
+<span class="ci-ui" data-key="EmbeddingQueueDepth">Batches prepared ahead</span> for that project. Empty uses the global setting, `0` automatic. The change is part of
+the project's audit entry (`project.updated`); the API field names are the same as above on the project
+(`PUT /api/v1/manage/projects/{id}`).
+
+### Example configurations {#examples}
+
+- **A laptop that should stay quiet:** *Indexing CPU limit* 25 %, everything else automatic.
+- **A workstation with a GPU and a huge repository:** a GPU-suited model, *When embedding starts* automatic (it overlaps the file stage on
+  the GPU), *Embedding batches in flight* automatic (it follows the model's GPU sessions), and on the project page more parse workers (8).
+- **A shared server indexing many small projects:** keep the defaults; several runs share the CPU limit.
+
+## Live progress {#progress}
+
+While a run works, its page (**Indexing → run**) shows:
+
+1. **One bar for the whole run** (<span class="ci-ui" data-key="OverallProgress">Whole run</span>) with its percentage and the estimated time left. Each stage
+   counts with the time it really takes (a finished stage with its duration, a running one with its time so far plus its time left), so on
+   a large repository the embedding stage dominates and the bar is only nearly full once the embedding is nearly done. The stages run
+   concurrently, so the run's estimate is the latest end of a stage that is still working.
+2. **One bar for every stage**, always all of them in the order of the pipeline, from the start of the run to its end and after it: not
+   started yet, running, <span class="ci-ui" data-key="StageState_waiting">waiting for work</span> of an earlier stage, done (a check mark and how long it took),
+   skipped (the run did not need it, for example the vector index on SQLite or embedding without a model), failed, or stopped (the run was
+   cancelled or paused). Each bar shows its count with its unit and its percentage of the real total (for example
+   <span class="ci-ui">1,250 / 47,119 files</span>; the embedding stage counts every text that still needs a vector, recounted while files
+   are still being stored), its throughput per second and its own estimate (the items left at the rate of the last minutes;
+   <span class="ci-ui" data-key="EstimatingTimeLeft">estimating time left…</span> until that rate is stable) where a total is known, and one detail: the batches prepared
+   in front of it (<span class="ci-ui">4 batches (≈ 768 texts) ready for the GPU</span>), the reason for its state, or the step it works on.
+   The scan counts the files it found so far (<span class="ci-ui" data-key="StageStep_discovering">still discovering files…</span> until the last folder is listed), writing
+   counts the documents written of those parsed so far, and linking first reads the documents for mentions
+   (<span class="ci-ui" data-key="StageStep_mentions">finding mentions in the documents…</span>, without a rate or a time left) and then counts the references it
+   resolved of all references (<span class="ci-ui">120,000 / 480,000 references</span>).
+3. **One bar per worker** under its stage: each parse worker (<span class="ci-ui">Worker 3</span>) with the file it reads now, and each
+   embedding session (<span class="ci-ui">gpu: NVIDIA … · session 2</span>) with the batch it computes. Workers that a plugin adds (more
+   devices) appear the same way.
+
+When the embedding model **pauses** because the device at hand would produce other vectors than the ones already stored (the fallback
+policy *pause* of [vector consistency](../user-guide/models-and-embeddings#vector-consistency)), the embedding bar shows
+<span class="ci-ui" data-key="StageState_paused">paused — waiting for its device</span> with the model's reason. That is not an error: the run ends as
+<span class="ci-ui" data-key="RunStatus_Succeeded">Succeeded</span>, the vectors computed so far are kept, the remaining chunks stay pending (keyword search finds them
+already) and are embedded when the device is back; the model queues an indexing run then.
+
+The project page and the indexing page show the compact form: the whole-run bar and every stage, without the workers. The view does not
+change its size while the run works (every row has a fixed height, longer texts end with an ellipsis and show in full as a tooltip, the
+numbers use the digit grouping of your language), and its bars move calmly: a slow shimmer on running stages, a slow pulse where no count
+exists yet, paused while the browser tab is hidden and still when the system asks for reduced motion. When the run ends, its view stays
+with every stage in its final state: on the indexing page under <span class="ci-ui" data-key="RecentlyFinishedRuns">Recently finished</span> (open it and expand the
+run's row), on the run page as
+<span class="ci-ui" data-key="IndexingStages">Stages of the run</span> and on the project page and its statistics as <span class="ci-ui" data-key="LastRun">Last run</span>. The
+stages are stored with the run (state, count with its unit, step, duration, start and end), so all of this is still there after a restart
+of the server; a run recorded before ContextIndex stored them shows every stage as <span class="ci-ui" data-key="StageState_not-recorded">not recorded</span>. The same
+data is in the HTTP API (`GET /api/v1/monitoring/indexing/runs/{runId}`: `progress.stages[]` with every stage, its `state` (`pending`,
+`running`, `waiting`, `paused`, `done`, `skipped`, `failed`, `stopped`, `not-recorded`), its `step`, `startedAt`, `finishedAt` and
+`workers[]`, `progress.overallPercent`, `progress.etaSeconds`, and once the run ended `progress.outcome` and `progress.finishedAt`; every
+run summary also carries its stored `stages[]`), in the MCP tool [`get_indexing_status`](../mcp/tools#get_indexing_status) and in the CLI
+(`contextindex runs show <run>`, with `--watch` one line per update with every stage). Every few seconds the run also writes its phase
+and counters to its row (<span class="ci-ui">Save progress every</span>), so they survive a restart.
+
+## Pause, resume, cancel {#pause-resume}
+
+- <span class="ci-ui" data-key="MonPause">Pause</span> (run page, indexing page, project page; `POST /api/v1/manage/runs/{runId}/pause`): the run stops
+  handing out work, writes what is in flight (documents and vectors) and keeps its state. Its status becomes <span class="ci-ui" data-key="AiPaused">Paused</span>.
+- <span class="ci-ui" data-key="AiResume">Resume</span> (run page; `POST /api/v1/manage/runs/{runId}/resume`): the same run continues where it stopped.
+  Files it stored before the pause are not read again (they are unchanged), vectors it stored are not computed again.
+- A new indexing request of a user (UI, API, CLI) also resumes a paused run. The scheduler, the file watcher and the startup leave it
+  paused.
+- <span class="ci-ui" data-key="Cancel">Cancel</span> works on running, queued and paused runs. The next run continues from what was stored.
+
+Pausing and resuming are audited (`indexing.run-paused`, `indexing.run-resumed`). Only users who can manage the project may do it.
+
+### After a crash or a restart {#recovery}
+
+Everything a run stores is idempotent (documents by path, vectors by the hash of their text), so a later run never redoes finished work.
+Two checkpoints in the project's database cover what only the interrupted run knew:
+
+- the documents stored since the run started but not linked yet: the next run links them (mention inference included);
+- the code analyzers whose files changed but whose analysis did not finish: the next run analyzes them fully.
+
+## PostgreSQL vector index {#postgresql-vector-index}
+
+On PostgreSQL, approximate vector search uses an HNSW index per embedding model. Maintaining it while hundreds of thousands of vectors are
+inserted is much slower than building it once. With <span class="ci-ui" data-key="VectorIndexDeferredBuild">Build the PostgreSQL vector index after the bulk load</span>
+(default on), a load of at least <span class="ci-ui">Defer from</span> new vectors:
+
+1. stores the vectors **without** the index; semantic search is **exact** meanwhile: correct and complete, only slower on large projects;
+2. builds the index **concurrently** at the end of the embedding stage (searches and writes go on). The run shows
+   <span class="ci-ui" data-key="Phase_building-vector-index">Building vector index</span>;
+3. uses the index only once it is valid. Later, incremental runs add their vectors to the existing index.
+
+If the build fails or the run is paused or cancelled, no invalid index is left behind and searches stay exact; the next run builds it
+again. The state is in the MCP tool `get_indexing_status` (`vectorIndexes[]`: `deferred`, `building`, `ready`). SQLite always
+searches exactly and is not affected.
+
+## Embedding scope for huge repositories (opt-in) {#embedding-scope}
+
+<span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Huge projects: no vectors for test and generated folders</span> is **off by default**. When you turn it on:
+
+- it applies only to projects with at least <span class="ci-ui" data-key="EmbeddingSkipMinChunks">Only projects with at least (chunks)</span> chunks (default 100,000);
+- chunks of files in the listed folders (<span class="ci-ui" data-key="EmbeddingSkipFolders">Folder names without vectors</span>; by default `test`, `tests`, `testing`,
+  `__tests__`, `spec`, `specs`, `testdata`, `TestData`, `generated`, `Generated`; any depth, exact name) get **no vectors**;
+- **nothing is deleted**: those files stay fully indexed, keyword-searchable, in the knowledge graph, in impact analysis and readable through
+  MCP. Only semantic search does not find them; hybrid search still finds them by their keywords. The run summary says how many texts
+  stayed keyword-only;
+- to make them semantically searchable again, turn the option off and save: the next run (scheduled or <span class="ci-ui" data-key="IndexNow">Index
+  now</span>) embeds the skipped texts. Nothing has to be read or analyzed again.
+
+The threshold and the folder list appear on the Settings page only while the option is on.
+
+<Screenshot
+  name="settings/embedding-scope"
+  pending
+  alt="The embedding scope switched on, with the chunk threshold and the folder list"
+/>
+
+On dotnet/runtime, about half of all texts are tests, so the first index needs about half the embedding time.
+
+## Usage statistics {#usage-statistics}
+
+When anonymous usage statistics with feature usage are on ([Usage statistics](./usage-statistics)), runs count, without names, paths or
+exact numbers: the parse-worker and session buckets and whether they were automatic or set, the overlap mode, the opt-in embedding scope,
+pause/resume/cancel, checkpoint resumes, PostgreSQL vector index builds, the embedding scheduler (plugin or fallback) and the throughput
+of the parse and embedding stages in ranges per device class (`feature:indexing.*`).
+
+## Related pages {#related-pages}
+
+- [Settings](./settings): the other installation-wide defaults, including the *Indexing CPU limit*.
+- [Indexing jobs](../user-guide/indexing-jobs): the run history, the run page and diagnostics.
+- [Models and embeddings](../user-guide/models-and-embeddings): which model runs on which device.

@@ -42,7 +42,21 @@ public sealed class DocumentWrite
     public IReadOnlyList<ExtractedSection> Sections { get; init; } = [];
     public IReadOnlyList<ExtractedEntity> Entities { get; init; } = [];
     public IReadOnlyList<ExtractedRelation> Relations { get; init; } = [];
+
+    /// <summary>A copy that replaces the document <paramref name="existingId"/> (null: insert or upsert by path).</summary>
+    public DocumentWrite WithExistingId(long? existingId) => new()
+    {
+        ExistingId = existingId, ProjectId = ProjectId, SourceId = SourceId, SourceName = SourceName, Path = Path, DocumentKey = DocumentKey,
+        Title = Title, Kind = Kind, Numbering = Numbering, Language = Language, Content = Content, ContentHash = ContentHash, SizeBytes = SizeBytes,
+        LineCount = LineCount, ModifiedAt = ModifiedAt, ChangeToken = ChangeToken, GitBranch = GitBranch, GitCommit = GitCommit,
+        Uncommitted = Uncommitted, Scope = Scope, AnalyzerFingerprint = AnalyzerFingerprint, AnalysisStatus = AnalysisStatus, Chunks = Chunks,
+        Sections = Sections, Entities = Entities, Relations = Relations,
+    };
 }
+
+/// <summary>Revision metadata of an unchanged document (<see cref="IKnowledgeIndexWriter.UpdateDocumentRevisionsAsync"/>).</summary>
+public sealed record DocumentRevisionUpdate(long DocumentId, DateTimeOffset? ModifiedAt, string? ChangeToken, string? GitBranch, string? GitCommit,
+    bool Uncommitted);
 
 /// <summary>Facts produced by a corpus analyzer (or the linker) that replace previous facts of the same origin.</summary>
 public sealed record AnalysisReplacement(long DocumentId, string Origin,
@@ -56,6 +70,53 @@ public sealed record AnalysisReplacement(long DocumentId, string Origin,
 }
 
 public sealed record EmbeddingWorkItem(string TextHash, string Text);
+
+/// <summary>
+/// A keyset page of chunks without a vector of a model (<see cref="IKnowledgeIndexWriter.GetPendingEmbeddingsPageAsync"/>): the chunks with
+/// an id above <see cref="AfterChunkId"/> in id order, each text hash once. Every page costs only its own range of chunks (no rescan of the
+/// chunks embedded before), and chunks stored while the embedding stage runs get higher ids, so a forward pass finds them.
+/// </summary>
+/// <param name="ExcludedFolders">
+/// Folder names whose chunks are skipped (the opt-in embedding scope for huge projects; null or empty: none). A chunk is skipped when its
+/// document path contains one of them as a whole path segment.
+/// </param>
+public sealed record EmbeddingWorkQuery(string ModelKey, IReadOnlyCollection<string> ProjectIds, long AfterChunkId, int Limit,
+    IReadOnlyCollection<string>? ExcludedFolders = null);
+
+/// <summary>A pending text of an <see cref="EmbeddingWorkQuery"/> page: the first chunk (lowest id in the page) with this text hash.</summary>
+public sealed record EmbeddingWorkPageItem(long ChunkId, string TextHash, string Text);
+
+/// <param name="NextAfterChunkId">The cursor of the next page (the highest chunk id this page covered).</param>
+/// <param name="Exhausted">True when the page reached the end of the chunks that existed when it was read.</param>
+public sealed record EmbeddingWorkPage(IReadOnlyList<EmbeddingWorkPageItem> Items, long NextAfterChunkId, bool Exhausted);
+
+/// <summary>Where a keyset pass starts: the lowest chunk id without a vector (null: none) and the highest chunk id now.</summary>
+public sealed record EmbeddingWorkStart(long? FirstPendingChunkId, long MaxChunkId);
+
+/// <summary>
+/// State of the approximate vector index of one model in a database that has one (PostgreSQL). Searches are exact unless the state is
+/// <see cref="Ready"/>.
+/// </summary>
+public static class VectorIndexStates
+{
+    /// <summary>No approximate index for this model (small, or not supported): exact search.</summary>
+    public const string None = "none";
+    /// <summary>A bulk load is in progress: the index is built when it ends; exact search until then.</summary>
+    public const string Deferred = "deferred";
+    /// <summary>The index is being built (concurrently with searches and writes); exact search until it is valid.</summary>
+    public const string Building = "building";
+    /// <summary>The index exists and is valid; it is updated with every new vector.</summary>
+    public const string Ready = "ready";
+}
+
+/// <summary>Vector index of one model in one project database.</summary>
+public sealed record VectorIndexStatus(string ModelKey, int Dimensions, string State, long Vectors, string? Detail = null);
+
+/// <summary>Options of a deferred vector index build.</summary>
+/// <param name="Defer">Defer the build for bulk loads (setting VectorIndexDeferredBuild).</param>
+/// <param name="DeferMinVectors">Loads of at least this many vectors are deferred.</param>
+/// <param name="BuildMemoryMb">maintenance_work_mem for the build.</param>
+public sealed record VectorIndexOptions(bool Defer = true, int DeferMinVectors = 20_000, int BuildMemoryMb = 512);
 
 public sealed record EntityCatalogItem(long Id, string ProjectId, long DocumentId, string Key, string Kind, string Name);
 

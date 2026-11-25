@@ -903,6 +903,9 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `startedAt` | stringa (date-time) | no |  |
 | `updatedAt` | stringa (date-time) | no |  |
 | `counters` | [`IndexRunCounters`](#schema-indexruncounters), ammette null | no |  |
+| `stages` | array di [`IndexStageProgress`](#schema-indexstageprogress) | no |  |
+| `overallPercent` | numero (double), ammette null | no |  |
+| `etaSeconds` | numero (double), ammette null | no |  |
 | `percent` | numero (double) | no |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -951,6 +954,10 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `error` | stringa, ammette null | no |  |
 | `requestedBy` | stringa, ammette null | no |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), ammette null | no |  |
+| `phase` | stringa, ammette null | no |  |
+| `filesProcessed` | intero (int32) | no |  |
+| `embeddingsTotal` | intero (int32) | no |  |
+| `progressUpdatedAt` | stringa (date-time), ammette null | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -970,6 +977,33 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `peakWorkingSetBytes` | intero (int64) | no |  |
 | `filesPerSecond` | numero (double), ammette null | no |  |
 | `embeddingsPerSecond` | numero (double), ammette null | no |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `stage` | stringa | sì |  |
+| `state` | stringa | sì |  |
+| `done` | intero (int64) | sì |  |
+| `total` | intero (int64), ammette null | sì |  |
+| `perSecond` | numero (double), ammette null | sì |  |
+| `etaSeconds` | numero (double), ammette null | sì |  |
+| `queueDepth` | intero (int32) | no | Predefinito: `0`. |
+| `unit` | stringa | no | Predefinito: `items`. |
+| `workers` | array di [`IndexWorkerProgress`](#schema-indexworkerprogress) | no |  |
+| `note` | stringa, ammette null | no |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `id` | stringa | sì |  |
+| `label` | stringa | sì |  |
+| `state` | stringa | sì |  |
+| `done` | intero (int64) | sì |  |
+| `perSecond` | numero (double), ammette null | sì |  |
+| `current` | stringa, ammette null | no |  |
+| `device` | stringa, ammette null | no |  |
 
 ### `IndexingStatus` {#schema-indexingstatus}
 
@@ -1026,6 +1060,9 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `chunks` | intero (int64) | no |  |
 | `unresolvedRelations` | intero (int64) | no |  |
 | `recentProblems` | array di [`DiagnosticSummary`](#schema-diagnosticsummary) | no |  |
+| `pausedRun` | [`IndexRunSummary`](#schema-indexrunsummary), ammette null | no |  |
+| `upToDate` | booleano | no |  |
+| `vectorIndexes` | array di [`VectorIndexStatus`](#schema-vectorindexstatus) | no |  |
 
 ### `ProjectInformation` {#schema-projectinformation}
 
@@ -1293,5 +1330,15 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `usedBy` | array di [`RelationshipItem`](#schema-relationshipitem) | no |  |
 | `documentation` | array di [`RelationshipItem`](#schema-relationshipitem) | no |  |
 | `notes` | array di stringhe | no |  |
+
+### `VectorIndexStatus` {#schema-vectorindexstatus}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `modelKey` | stringa | sì |  |
+| `dimensions` | intero (int32) | sì |  |
+| `state` | stringa | sì |  |
+| `vectors` | intero (int64) | sì |  |
+| `detail` | stringa, ammette null | no |  |
 
 {/* END GENERATED API REFERENCE */}

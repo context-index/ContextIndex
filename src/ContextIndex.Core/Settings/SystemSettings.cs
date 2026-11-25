@@ -22,6 +22,84 @@ public sealed class SystemSettings
     /// </summary>
     public int IndexingMaxCpuPercent { get; set; } = Indexing.IndexingCpuBudget.DefaultPercent;
 
+    // ------------------------------------------------------------------ indexing pipeline (docs/EMBEDDINGS.md, "Indexing pipeline")
+    // 0 means "automatic" for every count below: the defaults adapt to the machine (cores, CPU budget, memory) and stay within
+    // IndexingMaxCpuPercent. Every change is audited (settings.updated) like the other settings.
+
+    /// <summary>
+    /// Parse workers of the file stage: changed files are read, analyzed and chunked in parallel, and one writer per project database stores
+    /// them in order (the result is identical to a sequential run). 0 (default) = automatic: the indexing CPU budget's threads, at most 8.
+    /// Range 0-64; the CPU budget always applies on top.
+    /// </summary>
+    public int IndexingParseWorkers { get; set; }
+
+    /// <summary>Documents per write transaction of the project's writer. 0 (default) = automatic (64). Range 0-1000.</summary>
+    public int IndexingWriteBatchSize { get; set; }
+
+    /// <summary>Seconds between the progress updates a running run writes to its row (pages, API and CLI read them). Range 2-300, default 10.</summary>
+    public int IndexingProgressPersistSeconds { get; set; } = 10;
+
+    /// <summary>When embedding starts within a run (<see cref="EmbeddingOverlapMode"/>). Default: automatic.</summary>
+    public EmbeddingOverlapMode EmbeddingOverlap { get; set; } = EmbeddingOverlapMode.Automatic;
+
+    /// <summary>Texts per embedding call. 0 (default) = automatic: the model's preferred batch size. Range 0-1024.</summary>
+    public int EmbeddingBatchSize { get; set; }
+
+    /// <summary>Batches fetched and prepared ahead of the model, so it never waits for the database. 0 (default) = automatic (4). Range 0-64.</summary>
+    public int EmbeddingQueueDepth { get; set; }
+
+    /// <summary>
+    /// Model sessions per device (batches computed at the same time on one GPU, or in flight for the CPU and servers). 0 (default) = automatic:
+    /// chosen from the free memory between <see cref="EmbeddingSessionsMin"/> and <see cref="EmbeddingSessionsMax"/>. Range 0-16.
+    /// </summary>
+    public int EmbeddingSessionsPerDevice { get; set; }
+
+    /// <summary>Lower bound of the automatic session count (1-16, default 1).</summary>
+    public int EmbeddingSessionsMin { get; set; } = 1;
+
+    /// <summary>Upper bound of the automatic session count (1-16, default 4).</summary>
+    public int EmbeddingSessionsMax { get; set; } = 4;
+
+    /// <summary>
+    /// How embedding batches are distributed over the model's sessions and devices: <see cref="DefaultEmbeddingScheduler"/> (the built-in
+    /// queue) or the id of a scheduler contributed by a licensed plugin (capability <c>indexing-engine</c>). An unknown, inactive or unlicensed
+    /// scheduler falls back to the built-in one (audited).
+    /// </summary>
+    public string EmbeddingScheduler { get; set; } = DefaultEmbeddingScheduler;
+
+    /// <summary>The built-in embedding scheduler.</summary>
+    public const string DefaultEmbeddingScheduler = "core.default";
+
+    /// <summary>
+    /// Opt-in, off by default: in huge projects (at least <see cref="EmbeddingSkipMinChunks"/> chunks) chunks of test and generated folders
+    /// (<see cref="EmbeddingSkipFolders"/>) get no vectors. Nothing is dropped: the files stay indexed, keyword-searchable and in the knowledge
+    /// graph; only semantic (vector) search does not find them. Turning it off embeds them in the next run.
+    /// </summary>
+    public bool EmbeddingSkipTestAndGeneratedFolders { get; set; }
+
+    /// <summary>Projects with fewer chunks are always embedded completely (default 100,000; range 0-100,000,000).</summary>
+    public int EmbeddingSkipMinChunks { get; set; } = 100_000;
+
+    /// <summary>Folder names (any depth, exact name) whose chunks the opt-in above leaves without vectors.</summary>
+    public List<string> EmbeddingSkipFolders { get; set; } = [.. DefaultEmbeddingSkipFolders];
+
+    /// <summary>Default of <see cref="EmbeddingSkipFolders"/>.</summary>
+    public static readonly IReadOnlyList<string> DefaultEmbeddingSkipFolders =
+        ["test", "tests", "testing", "__tests__", "spec", "specs", "testdata", "TestData", "generated", "Generated"];
+
+    /// <summary>
+    /// PostgreSQL: the approximate (HNSW) vector index of a model is built after the first bulk load of vectors instead of being updated with
+    /// every insert; until it exists searches are exact (correct, slower on large projects) and the run shows "Building vector index".
+    /// Later (incremental) inserts update the index. Default on.
+    /// </summary>
+    public bool VectorIndexDeferredBuild { get; set; } = true;
+
+    /// <summary>A load of at least this many new vectors defers the index build (smaller loads create it at once). Range 0-10,000,000, default 20,000.</summary>
+    public int VectorIndexDeferMinVectors { get; set; } = 20_000;
+
+    /// <summary>PostgreSQL <c>maintenance_work_mem</c> for building a vector index, in MB (64-65,536, default 512).</summary>
+    public int VectorIndexBuildMemoryMb { get; set; } = 512;
+
     /// <summary>Indexed in documentation folders (plus <c>.sql</c>, treated as documented DDL).</summary>
     public List<string> DocumentationExtensions { get; set; } = [".md", ".markdown", ".txt", ".html", ".htm", ".mmd", ".mermaid", ".svg"];
     /// <summary>
@@ -160,6 +238,7 @@ public sealed class SystemSettings
         copy.DocumentationExtensions = [.. DocumentationExtensions];
         copy.CodeExtensions = [.. CodeExtensions];
         copy.GlobalExcludePatterns = [.. GlobalExcludePatterns];
+        copy.EmbeddingSkipFolders = [.. EmbeddingSkipFolders];
         return copy;
     }
 }
@@ -171,6 +250,20 @@ public sealed class SettingEntry
     public string Value { get; set; } = "";
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public string? UpdatedBy { get; set; }
+}
+
+/// <summary>When the embedding stage of a run starts.</summary>
+public enum EmbeddingOverlapMode
+{
+    /// <summary>
+    /// Overlaps corpus analysis and linking always; overlaps the file stage too when the model runs on a GPU or a server (on the CPU the
+    /// file stage finishes first, so keyword search and the graph are ready early, and embedding then gets the whole CPU budget).
+    /// </summary>
+    Automatic = 0,
+    /// <summary>Starts as soon as the first chunks are stored.</summary>
+    Overlap = 1,
+    /// <summary>Starts after the file stage (still overlapping corpus analysis and linking).</summary>
+    AfterFiles = 2,
 }
 
 /// <summary>Handling of projects whose folders are different worktrees or branches of one Git repository.</summary>

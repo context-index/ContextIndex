@@ -60,6 +60,9 @@ public sealed record PluginPlacementContribution(string PluginId, string PluginN
 
 /// <summary>An embedding placement strategy of an active plugin with the plugin's identity and host services.</summary>
 public sealed record PluginEmbeddingPlacementContribution(string PluginId, string PluginName, string Version, IEmbeddingPlacementStrategy Strategy, IPluginHost? Host);
+/// <summary>The indexing-engine contributions (embedding schedulers, progress observers) of one active plugin with its host services.</summary>
+public sealed record PluginIndexingContribution(string PluginId, string PluginName, string Version, IReadOnlyList<IEmbeddingWorkScheduler> Schedulers,
+    IReadOnlyList<IIndexingProgressObserver> Observers, IPluginHost? Host);
 
 /// <summary>Plugin event recorded for the audit log (startup loads are flushed once the database is ready).</summary>
 public sealed record PluginRuntimeEvent(string Action, string Target, bool Success, string Details, DateTimeOffset Timestamp);
@@ -80,6 +83,7 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
     private volatile PluginAnalyzerSet current = PluginAnalyzerSet.Empty;
     private volatile IReadOnlyList<PluginPlacementContribution> placements = [];
     private volatile IReadOnlyList<PluginEmbeddingPlacementContribution> embeddingPlacements = [];
+    private volatile IReadOnlyList<PluginIndexingContribution> indexing = [];
     private volatile IServiceProvider? services;
     /// <summary>Load contexts that were unloaded; kept as weak references to report the ones that are still alive.</summary>
     private readonly List<PendingUnload> unloading = [];
@@ -150,6 +154,8 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
 
     /// <summary>The embedding placement strategies of the active plugins (published with the analyzers; no restart needed).</summary>
     public IReadOnlyList<PluginEmbeddingPlacementContribution> EmbeddingPlacementStrategies => embeddingPlacements;
+    /// <summary>The indexing-engine contributions of the active plugins (published with the analyzers; no restart needed).</summary>
+    public IReadOnlyList<PluginIndexingContribution> IndexingContributions => indexing;
 
     /// <summary>Source connectors of plugins loaded at startup (registered as services).</summary>
     public List<ISourceConnector> StartupSourceConnectors { get; } = [];
@@ -408,6 +414,7 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
             foreach (var a in other.Loaded.FragmentAnalyzers) ids.Add("fragment:" + a.Id);
             foreach (var a in other.Loaded.PlacementStrategies) ids.Add("placement:" + a.Id);
             foreach (var a in other.Loaded.EmbeddingPlacementStrategies) ids.Add("embedding-placement:" + a.Id);
+            foreach (var a in other.Loaded.EmbeddingSchedulers) ids.Add("scheduler:" + a.Id);
             foreach (var entry in other.Loaded.Entries)
                 if (loaded.Entries.Any(e => e.Id == entry.Id))
                     return $"Plugin id '{entry.Id}' is already provided by the active plugin {other.RelativePath}. Revoke that plugin first.";
@@ -417,7 +424,8 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
             .Concat(loaded.DiagramParsers.Select(a => "diagram:" + a.Id))
             .Concat(loaded.FragmentAnalyzers.Select(a => "fragment:" + a.Id))
             .Concat(loaded.PlacementStrategies.Select(a => "placement:" + a.Id))
-            .Concat(loaded.EmbeddingPlacementStrategies.Select(a => "embedding-placement:" + a.Id));
+            .Concat(loaded.EmbeddingPlacementStrategies.Select(a => "embedding-placement:" + a.Id))
+            .Concat(loaded.EmbeddingSchedulers.Select(a => "scheduler:" + a.Id));
         var clash = mine.FirstOrDefault(ids.Contains);
         return clash is null ? null : $"Analyzer '{clash}' is already provided by another active plugin. Revoke that plugin first.";
     }
@@ -461,6 +469,13 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
             .OrderBy(e => e.RelativePath, StringComparer.Ordinal)
             .SelectMany(e => e.Loaded!.EmbeddingPlacementStrategies.Select(s => new PluginEmbeddingPlacementContribution(e.PluginId ?? e.RelativePath,
                 e.DisplayName ?? e.PluginId ?? e.RelativePath, e.Version ?? "", s, e.Loaded.Host)))
+            .ToList();
+        indexing = entries.Values
+            .Where(e => e.State == PluginRuntimeState.Active && e.Loaded is not null && !e.RevokedPendingRestart
+                        && (e.Loaded.EmbeddingSchedulers.Count > 0 || e.Loaded.ProgressObservers.Count > 0))
+            .OrderBy(e => e.RelativePath, StringComparer.Ordinal)
+            .Select(e => new PluginIndexingContribution(e.PluginId ?? e.RelativePath, e.DisplayName ?? e.PluginId ?? e.RelativePath, e.Version ?? "",
+                e.Loaded!.EmbeddingSchedulers.ToList(), e.Loaded.ProgressObservers.ToList(), e.Loaded.Host))
             .ToList();
     }
 

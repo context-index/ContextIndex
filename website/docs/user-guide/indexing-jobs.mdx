@@ -192,6 +192,7 @@ tables. The address `/indexing?project=eshop` opens the page filtered to one pro
 | <span class="ci-ui">Failed</span> | The run stopped with an error (shown as <span class="ci-ui">Run error</span> on the run page). |
 | <span class="ci-ui">Cancelled</span> | Stopped by a user. |
 | <span class="ci-ui">Interrupted</span> | ContextIndex stopped or restarted during the run ("Interrupted by an application restart."). Queued runs are started again after a restart. |
+| <span class="ci-ui">Paused</span> | Paused by a user after its in-flight work was written; it keeps its state across restarts and continues where it stopped when resumed (see [Stages, workers, pause and resume](#stages-workers-pause)). |
 
 ### Triggers {#triggers}
 
@@ -280,6 +281,18 @@ The stages are `scan` (listing the folders), `read`, `parse`/`analyze`, `store`,
 While the run is active, the section <span class="ci-ui">Indexing now</span> on this page shows its live progress. A failed run shows
 its error in a red box <span class="ci-ui">Run error</span>.
 
+### Stages, workers, pause and resume {#stages-workers-pause}
+
+While a run works, <span class="ci-ui">Indexing now</span> on the run page shows one bar for the whole run
+(<span class="ci-ui">Whole run</span>, with the estimated time left), one bar per stage (scanning, reading and parsing, writing documents,
+code analysis, linking, embedding, vector index) with counts, throughput and estimate, and under each stage one bar per worker (every
+parse worker with the file it reads, every embedding session with its device and batch). Stages overlap: embedding works while files are
+still being stored. The indexing page and the project page show the whole-run bar and the stages that work right now.
+
+<span class="ci-ui">Pause</span> stops a running or queued run after its in-flight work was written; its status becomes
+<span class="ci-ui">Paused</span>. <span class="ci-ui">Resume</span> continues the same run without redoing finished work. Details,
+settings and what happens after a crash: [Indexing performance](../administration/indexing-performance#pause-resume).
+
 ### The run log {#the-run-log}
 
 <Screenshot
@@ -353,6 +366,7 @@ Runs and their diagnostics are kept for 365 days by default (*Indexing run reten
 
 ## Related pages {#related-pages}
 
+- [Indexing performance](../administration/indexing-performance): stages, parallelism settings, pause and resume.
 - [Projects](./projects): folders, indexing mode, full rebuild.
 - [Models & Embeddings](./models-and-embeddings): the embedding model and re-embedding.
 - [Reports](./reports): indexing statistics over a period.

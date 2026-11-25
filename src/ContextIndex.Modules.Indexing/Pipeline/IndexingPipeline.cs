@@ -9,6 +9,7 @@ using ContextIndex.Core.Text;
 using ContextIndex.Modules.Indexing.Analysis;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Indexing.Embedding;
+using ContextIndex.Modules.Indexing.Engine;
 using ContextIndex.Modules.Indexing.FileSelection;
 using ContextIndex.Modules.Indexing.Linking;
 using ContextIndex.Modules.Projects;
@@ -18,9 +19,12 @@ using Microsoft.Extensions.Logging;
 namespace ContextIndex.Modules.Indexing.Pipeline;
 
 /// <summary>
-/// Executes one indexing run for one project: scan → incremental change detection (hash, size/mtime, Git blob ids)
-/// → rename detection → analysis → atomic store → corpus analysis → linking → embeddings.
-/// Source files are only read. Per-file failures are recorded and never abort the run.
+/// Executes one indexing run for one project as a staged pipeline: scan → incremental change detection (hash, size/mtime, Git blob ids) →
+/// parallel parse workers (read, decode, analyze, chunk) → one batched writer per project database (in file order, so the result is identical to
+/// a sequential run, rename detection included) → corpus analysis → linking. Embedding runs as its own stage alongside: as soon as chunks are
+/// stored (GPU or server, or when configured) or after the file stage, overlapping corpus analysis and linking; the run ends when every stage
+/// has finished. Source files are only read. Per-file failures are recorded and never abort the run. Checkpoints in the project database let a
+/// paused, cancelled or crashed run continue without redoing finished work (<see cref="RunCheckpoints"/>).
 /// </summary>
 public sealed class IndexingPipeline(
     IProjectsDb projectsDb,
@@ -40,22 +44,63 @@ public sealed class IndexingPipeline(
     private readonly SourcePathPolicy policy = pathPolicy ?? SourcePathPolicy.Unrestricted;
     // Optional resource budget for background indexing (registered by the monitoring module); null = no throttling.
     private readonly IIndexingThrottle? throttle = services.GetService(typeof(IIndexingThrottle)) as IIndexingThrottle;
+    private readonly IIndexingEngineSource engine = services.GetService(typeof(IIndexingEngineSource)) as IIndexingEngineSource ?? new EmptyIndexingEngineSource();
     private const int MaxDiagnosticsPerRun = 5000;
     private readonly List<ISourceConnector> connectorList = connectors.ToList();
+    /// <summary>The database context of the scope is shared by the run row, the diagnostics and the project; one user at a time.</summary>
+    private readonly SemaphoreSlim dbGate = new(1, 1);
+
+    private IKnowledgeIndexWriter Writer => writer;
+    private AnalyzerRegistry Analyzers => analyzers;
+    private ILogger Logger => logger;
 
     public async Task ExecuteAsync(IndexRun run, CancellationToken cancellationToken)
     {
-        var state = new RunState(run, progress);
+        var resumed = run.FilesProcessed > 0 || run.ChunksWritten > 0 || run.ChunksEmbedded > 0;
+        if (resumed)
+        {
+            // A resumed run scans again: the scan counters start over, the work counters (files stored, vectors) keep counting.
+            run.FilesDiscovered = 0;
+            run.FilesUnchanged = 0;
+            run.FilesProcessed = 0;
+        }
+        // Files a paused run stored before the pause look unchanged when it resumes: they are not counted twice.
+        var storedBeforeResume = resumed ? run.FilesAdded + run.FilesChanged + run.FilesRenamed : 0;
+        var state = new RunState(run, progress, engine, logger);
         ContextIndex.Core.Diagnostics.ProductMetrics.RunStarted(run.ProjectId, run.Trigger.ToString().ToLowerInvariant());
+        using var stages = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var signal = new EmbeddingWorkSignal();
+        Task<EmbeddingRunResult>? embedTask = null;
+        Task? persistTask = null;
         try
         {
-            var project = await projectsDb.Projects.Include(p => p.Folders)
-                .FirstOrDefaultAsync(p => p.Id == run.ProjectId, cancellationToken)
-                ?? throw new NotFoundException($"Project '{run.ProjectId}' no longer exists.");
-            var settings = await settingsStore.GetAsync(cancellationToken);
+            Project project;
+            await dbGate.WaitAsync(cancellationToken);
+            try
+            {
+                project = await projectsDb.Projects.Include(p => p.Folders)
+                    .FirstOrDefaultAsync(p => p.Id == run.ProjectId, cancellationToken)
+                    ?? throw new NotFoundException($"Project '{run.ProjectId}' no longer exists.");
+            }
+            finally
+            {
+                dbGate.Release();
+            }
+            // The project's overrides of the parallelism (null: the global setting).
+            var settings = PipelineConfig.WithProjectOverrides(await settingsStore.GetAsync(cancellationToken), project);
+            var config = PipelineConfig.From(settings);
+            state.PersistInterval = TimeSpan.FromSeconds(Math.Clamp(settings.IndexingProgressPersistSeconds, 2, 300));
+            persistTask = Task.Run(() => PersistProgressLoopAsync(state, stages.Token), CancellationToken.None);
             using var breaker = analyzers.BeginRun();
             await PurgeRemovedSourcesAsync(project, cancellationToken);
+            var checkpoints = new RunCheckpoints(writer, project.Id);
             var changedDocuments = new List<long>();
+            // Documents an interrupted run stored but did not link (they look unchanged now): link them in this run.
+            changedDocuments.AddRange(await checkpoints.BeginAsync(state.StartedAt, cancellationToken));
+            if (changedDocuments.Count > 0) IndexingUsage.RecoveredFromCheckpoint(services);
+            if (changedDocuments.Count > 0)
+                logger.LogInformation("Resuming {Project}: {Count} documents stored by an earlier run that did not finish are linked in this run", project.Id, changedDocuments.Count);
+
             var folders = project.Folders.Where(f => f.Enabled).OrderBy(f => f.Name, StringComparer.Ordinal).ToList();
             if (folders.Count == 0) state.Diagnostic(null, null, "scan", null, DiagnosticSeverity.Warning, "The project has no enabled source folders.");
 
@@ -70,47 +115,124 @@ public sealed class IndexingPipeline(
                 return;
             }
 
+            // The embedding stage: from the start when it overlaps the file stage, else after it (still overlapping corpus analysis and linking).
+            var projectChunks = settings.EmbeddingSkipTestAndGeneratedFolders ? await writer.CountChunksAsync([project.Id], cancellationToken) : 0;
+            var embedOptions = EmbeddingStageOptions.From(settings, projectChunks);
+            var embedContext = new EmbeddingStageContext
+            {
+                Embed = state.Embed,
+                VectorIndex = state.VectorIndex,
+                OnPhase = phase => state.SetEmbeddingPhase(phase),
+            };
+            var overlapFiles = settings.EmbeddingOverlap switch
+            {
+                EmbeddingOverlapMode.Overlap => true,
+                EmbeddingOverlapMode.AfterFiles => false,
+                _ => await embeddings.DeviceKindAsync(project.Id, cancellationToken) is EmbeddingDeviceKinds.Gpu or EmbeddingDeviceKinds.Remote,
+            };
+            void StartEmbedding() => embedTask ??= Task.Run(() => embeddings.EmbedProjectAsync(project.Id, embedOptions, signal, embedContext, stages.Token),
+                CancellationToken.None);
+            if (overlapFiles) StartEmbedding();
+            IndexingUsage.RunConfiguration(services, config.ParseWorkers, settings.IndexingParseWorkers <= 0, overlapFiles, embedOptions.ExcludedFolders is not null);
+
+            // File stage of every folder (parse workers + the ordered batched writer).
+            var folderWork = new List<FolderWork>();
             var revisions = new List<(string Folder, SourceRevision Revision)>();
+            state.Scan.Start();
             foreach (var folder in folders)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var revision = await IndexFolderAsync(project, folder, settings, state, changedDocuments, cancellationToken);
-                if (revision is not null && folder.GitMode is GitMode.Auto or GitMode.WorkingTree) revisions.Add((folder.Name, revision));
+                var work = await IndexFolderFilesAsync(project, folder, settings, config, state, changedDocuments, checkpoints, signal, cancellationToken);
+                if (work is not null)
+                {
+                    folderWork.Add(work);
+                    if (folder.GitMode is GitMode.Auto or GitMode.WorkingTree) revisions.Add((folder.Name, work.Revision));
+                }
                 await FlushDiagnosticsAsync(state, cancellationToken);
             }
+            state.Scan.Finish();
+            state.Parse.Finish();
+            state.Write.Finish();
+            signal.Complete();
+            StartEmbedding();
+
             // GIT-09: different worktrees/branches of one repository in one project are allowed but flagged.
             foreach (var warning in WorktreeMixing.Detect(revisions))
                 state.Diagnostic(null, null, "scan", "git", DiagnosticSeverity.Warning, warning.Message);
-            await projectsDb.SaveChangesAsync(cancellationToken);
+
+            // Corpus analysis per folder (overlapping the embedding stage).
+            state.Corpus.SetTotal(folderWork.Sum(w => analyzers.CorpusAnalyzers.Count));
+            state.Corpus.Start();
+            foreach (var work in folderWork)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var corpusStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+                await RunCorpusAnalyzersAsync(project, work, state, checkpoints, cancellationToken);
+                state.CorpusAnalysis += System.Diagnostics.Stopwatch.GetElapsedTime(corpusStarted);
+                work.Folder.LastIndexedAt = DateTimeOffset.UtcNow;
+                work.Folder.LastIndexedCommit = work.Revision.Commit;
+                work.Folder.LastIndexedBranch = work.Revision.Branch;
+                await FlushDiagnosticsAsync(state, cancellationToken);
+            }
+            state.Corpus.Finish();
+            await dbGate.WaitAsync(cancellationToken);
+            try { await projectsDb.SaveChangesAsync(cancellationToken); }
+            finally { dbGate.Release(); }
             // A folder may have been removed while this run was writing its documents.
             await PurgeRemovedSourcesAsync(project, cancellationToken);
 
             state.Report(IndexPhases.Linking, null, null);
+            state.Link.SetTotal(1);
+            state.Link.Start();
             var linkStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             LinkResult link;
+            // The linker reads the projects through its own database context: this scope's context is shared by the run row, which the
+            // progress loop saves while linking works.
+            using (var linkScope = (services.GetService(typeof(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory)) as Microsoft.Extensions.DependencyInjection.IServiceScopeFactory)?.CreateScope())
             using (await IndexingCpuBudget.AcquireAsync(cancellationToken))
-                link = await linker.LinkProjectAsync(project.Id, changedDocuments, run.FullRebuild, cancellationToken);
+            {
+                var scopedLinker = linkScope?.ServiceProvider.GetService(typeof(KnowledgeLinker)) as KnowledgeLinker ?? linker;
+                link = await scopedLinker.LinkProjectAsync(project.Id, changedDocuments.Distinct().ToList(), run.FullRebuild, cancellationToken);
+            }
             state.Linking = System.Diagnostics.Stopwatch.GetElapsedTime(linkStarted);
+            state.Link.Add();
+            state.Link.Finish();
+            await checkpoints.LinkedAsync(cancellationToken);
             logger.LogInformation("Linked {Project}: {Resolved} resolved, {Unresolved} unresolved, {Ambiguous} ambiguous, {Mentions} inferred mentions",
                 project.Id, link.RelationsResolved, link.Unresolved, link.Ambiguous, link.MentionsCreated);
 
-            state.Report(IndexPhases.Embedding, null, null);
+            // The run ends when the embedding stage ends too.
             var embedStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-            var embedding = await embeddings.EmbedProjectAsync(project.Id, (done, total) => state.ReportEmbeddings(done, total), cancellationToken);
-            state.Embedding = System.Diagnostics.Stopwatch.GetElapsedTime(embedStarted);
-            run.ChunksEmbedded = embedding.Embedded;
-            run.TokensEmbedded = embedding.Tokens;
+            if (state.Embed.State is IndexStageStates.Running or IndexStageStates.Waiting) state.Report(IndexPhases.Embedding, null, null);
+            var embedding = await embedTask!;
+            state.Embedding = state.Embed.Elapsed + state.VectorIndex.Elapsed;
+            state.EmbeddingTail = System.Diagnostics.Stopwatch.GetElapsedTime(embedStarted);
+            // The live progress already copied the vectors stored so far to the run: the total is the earlier part (a resumed run) plus this stage's.
+            run.ChunksEmbedded = state.ChunksEmbeddedBefore + embedding.Embedded;
+            run.TokensEmbedded += embedding.Tokens;
             run.EmbeddingsPending = (int)Math.Min(int.MaxValue, embedding.Pending);
             if (embedding.Message is not null)
-                state.Diagnostic(null, null, "embed", "embeddings", embedding.Degraded ? DiagnosticSeverity.Warning : DiagnosticSeverity.Info, embedding.Message);
+                state.Diagnostic(null, null, "embed", "embeddings", embedding.Degraded ? DiagnosticSeverity.Warning : DiagnosticSeverity.Info,
+                    embedding.Paused ? embedding.Message + " The pending chunks are embedded when the device is back (a run is queued then)." : embedding.Message);
+            if (embedding.SchedulerFallback is not null)
+            {
+                state.Diagnostic(null, null, "embed", "scheduler", DiagnosticSeverity.Warning, embedding.SchedulerFallback);
+                await dbGate.WaitAsync(CancellationToken.None);
+                try { await IndexRunAudit.WriteAsync(services, IndexRunAudit.SchedulerFellBack(run, settings.EmbeddingScheduler, embedding.SchedulerFallback), CancellationToken.None); }
+                finally { dbGate.Release(); }
+            }
 
+            CountUsage(run, state, embedding, settings);
+            run.FilesUnchanged = Math.Max(0, run.FilesUnchanged - storedBeforeResume);
             run.Summary = $"{run.FilesAdded} added, {run.FilesChanged} changed, {run.FilesRenamed} renamed, {run.FilesDeleted} deleted, " +
                           $"{run.FilesUnchanged} unchanged, {run.FilesFailed} failed; {link.Unresolved} unresolved relations; " +
-                          $"{run.ChunksEmbedded} chunks embedded" + (run.EmbeddingsPending > 0 ? $", {run.EmbeddingsPending} pending" : "");
+                          $"{run.ChunksEmbedded} chunks embedded" + (run.EmbeddingsPending > 0 ? $", {run.EmbeddingsPending} pending" : "") +
+                          (embedding.KeywordOnly > 0 ? $", {embedding.KeywordOnly} keyword-only by the embedding scope" : "");
             run.Status = state.ErrorCount > 0 || run.FilesFailed > 0 ? IndexRunStatus.CompletedWithErrors : IndexRunStatus.Succeeded;
-            logger.LogInformation("Indexed {Project} in {Total:0.0} s: scan and files {Files:0.0} s, corpus analysis {Corpus:0.0} s, linking {Linking:0.0} s, embeddings {Embedding:0.0} s ({Summary})",
-                project.Id, state.Elapsed.TotalSeconds, (state.Elapsed - state.CorpusAnalysis - state.Linking - state.Embedding).TotalSeconds,
-                state.CorpusAnalysis.TotalSeconds, state.Linking.TotalSeconds, state.Embedding.TotalSeconds, run.Summary);
+            logger.LogInformation("Indexed {Project} in {Total:0.0} s: scan and files {Files:0.0} s ({Workers} parse workers), corpus analysis {Corpus:0.0} s, " +
+                                  "linking {Linking:0.0} s, embeddings {Embedding:0.0} s of which {Tail:0.0} s after linking ({Device}) ({Summary})",
+                project.Id, state.Elapsed.TotalSeconds, state.FileStage.TotalSeconds, config.ParseWorkers, state.CorpusAnalysis.TotalSeconds,
+                state.Linking.TotalSeconds, state.Embedding.TotalSeconds, state.EmbeddingTail.TotalSeconds, embedding.Device ?? "-", run.Summary);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -127,6 +249,25 @@ public sealed class IndexingPipeline(
         }
         finally
         {
+            // Every stage stops with the run: a failed file stage ends the embedding stage too (its stored vectors are kept).
+            signal.Complete();
+            if (embedTask is { IsCompleted: false } || run.Status is IndexRunStatus.Failed) await stages.CancelAsync();
+            if (embedTask is not null)
+            {
+                try
+                {
+                    var late = await embedTask;
+                    // A failed run still counts the vectors its embedding stage stored.
+                    if (run.Status is IndexRunStatus.Failed) run.ChunksEmbedded = Math.Max(run.ChunksEmbedded, state.ChunksEmbeddedBefore + late.Embedded);
+                }
+                catch (Exception) { /* cancelled with the run */ }
+            }
+            await stages.CancelAsync();
+            if (persistTask is not null)
+            {
+                try { await persistTask; }
+                catch (Exception) { /* stopped */ }
+            }
             state.CompleteMetrics();
             ContextIndex.Core.Diagnostics.ProductMetrics.RunFinished(run.ProjectId, run.Trigger.ToString().ToLowerInvariant(), run.Status.ToString().ToLowerInvariant(),
                 state.Elapsed.TotalSeconds,
@@ -147,9 +288,64 @@ public sealed class IndexingPipeline(
         }
     }
 
-    /// <summary>Indexes one folder; returns the scanned revision (null when the folder could not be scanned).</summary>
-    private async Task<SourceRevision?> IndexFolderAsync(Project project, SourceFolder folder, SystemSettings settings, RunState state,
-        List<long> changedDocuments, CancellationToken cancellationToken)
+    /// <summary>Anonymous usage counts of a finished run (bucketed throughput per stage and device class, sessions, vector index, scheduler).</summary>
+    private void CountUsage(IndexRun run, RunState state, EmbeddingRunResult embedding, SystemSettings settings)
+    {
+        var stored = run.FilesAdded + run.FilesChanged + run.FilesRenamed;
+        if (stored >= 100 && state.FileStage.TotalSeconds > 0) IndexingUsage.Throughput(services, IndexStages.Parse, null, stored / state.FileStage.TotalSeconds);
+        if (embedding.Embedded >= 100 && embedding.Seconds > 0) IndexingUsage.Throughput(services, IndexStages.Embed, embedding.DeviceKind, embedding.Embedded / embedding.Seconds);
+        if (embedding.Sessions > 0) IndexingUsage.EmbeddingSessions(services, embedding.Sessions, embedding.SessionsAutomatic);
+        if (embedding.VectorIndex is { } index)
+        {
+            if (index.State == VectorIndexStates.Ready && index.Detail?.StartsWith("Built", StringComparison.Ordinal) == true) IndexingUsage.VectorIndex(services, "built");
+            else if (index.State == VectorIndexStates.Deferred) IndexingUsage.VectorIndex(services, "failed");
+        }
+        IndexingUsage.Scheduler(services, settings.EmbeddingScheduler != SystemSettings.DefaultEmbeddingScheduler, embedding.SchedulerFallback is not null);
+    }
+
+    /// <summary>Writes the run's counters and phase every few seconds while it works (pages, API and CLI read them; they survive a restart).</summary>
+    private async Task PersistProgressLoopAsync(RunState state, CancellationToken cancellationToken)
+    {
+        // Every second: the live snapshot (stage and worker bars on the pages; plugins' observers). Every PersistInterval: the run row.
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        var lastPersisted = System.Diagnostics.Stopwatch.GetTimestamp();
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                state.Publish();
+                state.NotifyObservers();
+                if (System.Diagnostics.Stopwatch.GetElapsedTime(lastPersisted) < state.PersistInterval) continue;
+                lastPersisted = System.Diagnostics.Stopwatch.GetTimestamp();
+                state.CopyProgressToRun();
+                await dbGate.WaitAsync(cancellationToken);
+                try
+                {
+                    await indexingDb.SaveChangesAsync(cancellationToken);
+                }
+                catch (DbUpdateException ex)
+                {
+                    logger.LogDebug(ex, "Could not persist the progress of run {RunId}", state.Run.Id);
+                }
+                finally
+                {
+                    dbGate.Release();
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    /// <summary>What the file stage of a folder leaves for its corpus analysis.</summary>
+    private sealed record FolderWork(SourceFolder Folder, SourceRevision Revision, IReadOnlyList<SourceEntry> Entries,
+        IReadOnlyDictionary<string, StoredDocumentState> Stored, Dictionary<string, (long Id, string Content)> Processed, HashSet<long> Deleted,
+        HashSet<string> Dirty, CorpusChanges Changes, IReadOnlySet<string> RecoveredDirty);
+
+    /// <summary>The file stage of one folder; returns what its corpus analysis needs (null when the folder could not be scanned).</summary>
+    private async Task<FolderWork?> IndexFolderFilesAsync(Project project, SourceFolder folder, SystemSettings settings, PipelineConfig config, RunState state,
+        List<long> changedDocuments, RunCheckpoints checkpoints, EmbeddingWorkSignal signal, CancellationToken cancellationToken)
     {
         var run = state.Run;
         // Re-check the server's source policy (allowed roots, denied data directory, remote hosts) on every run.
@@ -177,7 +373,7 @@ public sealed class IndexingPipeline(
             MaxFileSizeBytes = folder.MaxFileSizeKb * 1024L,
             WorkDirectory = paths.GitMirrorsDirectory,
         }, ct), settings.MaxRetryAttempts, cancellationToken);
-        state.Scan += System.Diagnostics.Stopwatch.GetElapsedTime(scanStarted);
+        state.ScanTime += System.Diagnostics.Stopwatch.GetElapsedTime(scanStarted);
         if (snapshot is null)
         {
             // Keep the existing index for this folder; never delete on a failed scan.
@@ -207,140 +403,31 @@ public sealed class IndexingPipeline(
         var corpusDirty = new HashSet<string>(StringComparer.Ordinal);
         foreach (var gone in missing)
             foreach (var corpus in analyzers.CorpusAnalyzersFor(Descriptor(gone.Path, 0, folder.Kind))) corpusDirty.Add(corpus.Id);
+        // Corpus analyzers a crashed or paused run left dirty (its stored files look unchanged now): analyze them fully in this run.
+        var recoveredDirty = await checkpoints.CorpusDirtyAsync(folder.Id, cancellationToken);
+        corpusDirty.UnionWith(recoveredDirty);
+        await checkpoints.MarkCorpusDirtyAsync(folder.Id, corpusDirty, cancellationToken);
 
-        foreach (var entry in entries)
+        var context = new FileStageContext(project, folder, settings, connector, filter, snapshot.Revision, stored, state);
+        var committer = new FileCommitter(this, context, missingByHash, toDelete, processed, changes, corpusDirty, changedDocuments, checkpoints, signal,
+            config.WriteBatchSize);
+        state.Report(IndexPhases.Indexing, folder.Name, null);
+        state.Parse.Start();
+        state.Write.Start();
+        var fileStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+        try
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            state.Report(IndexPhases.Indexing, folder.Name, entry.RelativePath);
-            var descriptor = Descriptor(entry.RelativePath, entry.SizeBytes, folder.Kind);
-            var fingerprint = analyzers.FingerprintFor(descriptor);
-            stored.TryGetValue(entry.RelativePath, out var existing);
-            try
-            {
-                if (existing is not null && !run.FullRebuild && existing.AnalyzerFingerprint == fingerprint && IsUnchanged(entry, existing))
-                {
-                    await UpdateRevisionIfNeededAsync(existing, entry, snapshot.Revision, cancellationToken);
-                    run.FilesUnchanged++;
-                    continue;
-                }
-
-                if (throttle is not null) await throttle.WaitAsync(cancellationToken);
-                var readStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-                var (bytes, readError, readAttempts) = await RetryPolicy.ExecuteAsync(ct => connector.ReadAsync(folder, entry, ct), settings.MaxRetryAttempts, cancellationToken);
-                state.Read += System.Diagnostics.Stopwatch.GetElapsedTime(readStarted);
-                state.BytesRead += bytes?.Length ?? 0;
-                // Decoding, analysis, chunking and the store are CPU work: one slot of the process-wide indexing CPU budget
-                // (shared with the other runs and the embedding workers) per file.
-                using var cpu = await IndexingCpuBudget.AcquireAsync(cancellationToken);
-                if (bytes is null)
-                {
-                    run.FilesFailed++;
-                    state.Diagnostic(folder.Id, entry.RelativePath, "read", connector.Id, DiagnosticSeverity.Error,
-                        $"Could not read file: {readError?.Message}", attempts: readAttempts);
-                    continue; // the previously indexed version (if any) stays searchable
-                }
-
-                var decoded = TextDecoder.Decode(bytes);
-                if (decoded.Outcome != DecodeOutcome.Text)
-                {
-                    run.FilesSkipped++;
-                    if (existing is not null) toDelete.Add(existing.Id);
-                    state.Diagnostic(folder.Id, entry.RelativePath, "read", null, DiagnosticSeverity.Info,
-                        decoded.Outcome == DecodeOutcome.Binary ? "Skipped binary file." : "Skipped generated file.");
-                    continue;
-                }
-
-                var contentHash = EmbeddingText.Sha256Hex(decoded.Content);
-                if (existing is not null && !run.FullRebuild && existing.ContentHash == contentHash && existing.AnalyzerFingerprint == fingerprint)
-                {
-                    await writer.UpdateDocumentRevisionAsync(existing.Id, entry.ModifiedAt, entry.ChangeToken, snapshot.Revision.Branch,
-                        snapshot.Revision.Commit, entry.Uncommitted, cancellationToken);
-                    run.FilesUnchanged++;
-                    continue;
-                }
-
-                long? existingId = existing?.Id;
-                var renamed = false;
-                SourceFile? previousVersion = null;
-                if (existing is null && missingByHash.TryGetValue(contentHash, out var candidates) && candidates.Count > 0)
-                {
-                    var previous = candidates.Dequeue();
-                    existingId = previous.Id;
-                    toDelete.Remove(previous.Id);
-                    renamed = true;
-                    previousVersion = SourceFileOf(previous.Path, decoded.Content, folder.Kind);
-                }
-                else if (existing is not null && analyzers.CorpusAnalyzersFor(descriptor).Any(a => a is IIncrementalCorpusAnalyzer))
-                {
-                    // Incremental corpus analyzers compare the previous version with the new one.
-                    var previousContent = existing.ContentHash == contentHash ? decoded.Content : await writer.GetDocumentContentAsync(existing.Id, cancellationToken);
-                    if (previousContent is null) changes.PreviousVersionsComplete = false;
-                    else previousVersion = SourceFileOf(entry.RelativePath, previousContent, folder.Kind);
-                }
-
-                var context = new AnalysisContext
-                {
-                    ProjectId = project.Id,
-                    SourceName = folder.Name,
-                    SourceKind = folder.Kind,
-                    DocumentKey = EntityKey.Document(folder.Name, entry.RelativePath),
-                    FactCertainty = filter.FactCertaintyFor(entry.RelativePath),
-                    Services = services,
-                    ChunkTargetCharacters = settings.ChunkTargetCharacters,
-                    ChunkMaxCharacters = settings.ChunkMaxCharacters,
-                };
-                var file = new SourceFile(entry.RelativePath, System.IO.Path.GetExtension(entry.RelativePath).ToLowerInvariant(), decoded.Content, folder.Kind);
-                var parseStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-                var analysis = await analyzers.AnalyzeAsync(context, file, cancellationToken);
-                foreach (var diagnostic in analysis.Diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning).Take(20))
-                    state.Diagnostic(folder.Id, entry.RelativePath, "analyze", diagnostic.AnalyzerId, diagnostic.Severity, diagnostic.Message, diagnostic.Line);
-                if (analyzers.WasRefused(analysis))
-                {
-                    // A plugin refused the work (license): never replace what is indexed with a partial result. Existing documents stay
-                    // as they are; new ones are stored with a fingerprint that makes the next run analyze them again.
-                    if (existing is not null)
-                    {
-                        run.FilesUnchanged++;
-                        continue;
-                    }
-                    fingerprint = AnalyzerRegistry.RefusedFingerprint(fingerprint);
-                }
-
-                var write = DocumentBuilder.Build(project.Id, folder, entry, snapshot.Revision, decoded.Content, contentHash, analysis,
-                    fingerprint, existingId, settings.ChunkTargetCharacters, settings.ChunkMaxCharacters);
-                var storeStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-                state.Parse += System.Diagnostics.Stopwatch.GetElapsedTime(parseStarted, storeStarted);
-                var id = await writer.UpsertDocumentAsync(write, cancellationToken);
-                state.Store += System.Diagnostics.Stopwatch.GetElapsedTime(storeStarted);
-                changedDocuments.Add(id);
-                if (renamed) run.FilesRenamed++;
-                else if (existing is null) run.FilesAdded++;
-                else run.FilesChanged++;
-                run.ChunksWritten += write.Chunks.Count;
-                ContextIndex.Core.Diagnostics.ProductMetrics.ChunksWritten(project.Id, write.Chunks.Count);
-                run.EntitiesExtracted += write.Entities.Count;
-                run.RelationsExtracted += write.Relations.Count;
-                foreach (var corpus in analyzers.CorpusAnalyzersFor(descriptor))
-                {
-                    corpusDirty.Add(corpus.Id);
-                    processed[entry.RelativePath] = (id, decoded.Content);
-                }
-                if (previousVersion is not null) changes.PreviousVersions.Add(previousVersion);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                run.FilesFailed++;
-                logger.LogWarning(ex, "Indexing {Path} in {Project}/{Folder} failed", entry.RelativePath, project.Id, folder.Name);
-                state.Diagnostic(folder.Id, entry.RelativePath, "store", null, DiagnosticSeverity.Error, $"{ex.GetType().Name}: {ex.Message}");
-            }
-            finally
-            {
-                state.FileDone();
-            }
+            await ParallelFileStage.RunAsync(entries, config.ParseWorkers, config.Window,
+                (entry, ct) => ClassifyAsync(context, entry, ct),
+                (entry, worker, ct) => ParseAsync(context, entry, worker, ct),
+                committer.CommitAsync,
+                committer.IdleAsync,
+                cancellationToken);
+            await committer.FlushAsync(cancellationToken);
+        }
+        finally
+        {
+            state.FileStage += System.Diagnostics.Stopwatch.GetElapsedTime(fileStarted);
         }
 
         // Documents leaving the corpus (deleted, or now binary/generated): keep their last content for incremental corpus analyzers.
@@ -369,44 +456,324 @@ public sealed class IndexingPipeline(
             state.Diagnostic(folder.Id, null, "scan", connector.Id, DiagnosticSeverity.Warning,
                 $"The scan was incomplete; {toDelete.Count} missing file(s) were kept in the index for safety.");
         }
-
-        var corpusStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-        await RunCorpusAnalyzersAsync(project, folder, entries, stored, processed, toDelete, corpusDirty, changes, state, cancellationToken);
-        state.CorpusAnalysis += System.Diagnostics.Stopwatch.GetElapsedTime(corpusStarted);
-
-        folder.LastIndexedAt = DateTimeOffset.UtcNow;
-        folder.LastIndexedCommit = snapshot.Revision.Commit;
-        folder.LastIndexedBranch = snapshot.Revision.Branch;
-        return snapshot.Revision;
+        await checkpoints.MarkCorpusDirtyAsync(folder.Id, corpusDirty, cancellationToken);
+        return new FolderWork(folder, snapshot.Revision, entries, stored, processed, toDelete, corpusDirty, changes, recoveredDirty);
     }
 
-    private async Task RunCorpusAnalyzersAsync(Project project, SourceFolder folder, IReadOnlyList<SourceEntry> entries,
-        IReadOnlyDictionary<string, StoredDocumentState> stored, Dictionary<string, (long Id, string Content)> processed,
-        IReadOnlySet<long> deleted, HashSet<string> dirty, CorpusChanges changes, RunState state, CancellationToken cancellationToken)
+    /// <summary>Per-folder state shared by the parse workers (read-only) and the committer.</summary>
+    internal sealed record FileStageContext(Project Project, SourceFolder Folder, SystemSettings Settings, ISourceConnector Connector, FileFilter Filter,
+        SourceRevision Revision, IReadOnlyDictionary<string, StoredDocumentState> Stored, RunState State);
+
+    /// <summary>
+    /// Cheap classification on the scanning thread, in file order: unchanged files (size/mtime, change token, analyzer fingerprint) need no worker;
+    /// everything else is parsed.
+    /// </summary>
+    private ValueTask<FileOutcome?> ClassifyAsync(FileStageContext context, SourceEntry entry, CancellationToken cancellationToken)
     {
+        var descriptor = Descriptor(entry.RelativePath, entry.SizeBytes, context.Folder.Kind);
+        var fingerprint = analyzers.FingerprintFor(descriptor);
+        context.Stored.TryGetValue(entry.RelativePath, out var existing);
+        if (existing is not null && !context.State.Run.FullRebuild && existing.AnalyzerFingerprint == fingerprint && IsUnchanged(entry, existing))
+            return ValueTask.FromResult<FileOutcome?>(FileOutcome.Unchanged(entry, existing, revisionUpdate: NeedsRevisionUpdate(existing, entry, context.Revision)));
+        return ValueTask.FromResult<FileOutcome?>(null);
+    }
+
+    /// <summary>A parse worker: reads, decodes, hashes, analyzes and chunks one changed file (under one permit of the indexing CPU budget).</summary>
+    private async Task<FileOutcome> ParseAsync(FileStageContext context, SourceEntry entry, int worker, CancellationToken cancellationToken)
+    {
+        var meter = context.State.Parse.Worker($"parse-{worker + 1}", $"Worker {worker + 1}");
+        meter.Begin(context.Folder.Name + "/" + entry.RelativePath);
+        try
+        {
+            return await ParseFileAsync(context, entry, cancellationToken);
+        }
+        finally
+        {
+            meter.End();
+        }
+    }
+
+    private async Task<FileOutcome> ParseFileAsync(FileStageContext context, SourceEntry entry, CancellationToken cancellationToken)
+    {
+        var state = context.State;
+        var run = state.Run;
+        var folder = context.Folder;
+        var descriptor = Descriptor(entry.RelativePath, entry.SizeBytes, folder.Kind);
+        var fingerprint = analyzers.FingerprintFor(descriptor);
+        context.Stored.TryGetValue(entry.RelativePath, out var existing);
+        try
+        {
+            if (throttle is not null) await throttle.WaitAsync(cancellationToken);
+            var readStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+            var (bytes, readError, readAttempts) = await RetryPolicy.ExecuteAsync(ct => context.Connector.ReadAsync(folder, entry, ct),
+                context.Settings.MaxRetryAttempts, cancellationToken);
+            state.AddRead(System.Diagnostics.Stopwatch.GetElapsedTime(readStarted), bytes?.Length ?? 0);
+            // Decoding, analysis and chunking are CPU work: one slot of the process-wide indexing CPU budget (shared with the other runs and the
+            // embedding workers) per file.
+            using var cpu = await IndexingCpuBudget.AcquireAsync(cancellationToken);
+            if (bytes is null)
+                return FileOutcome.Failed(entry, "read", context.Connector.Id, $"Could not read file: {readError?.Message}", readAttempts);
+
+            var decoded = TextDecoder.Decode(bytes);
+            if (decoded.Outcome != DecodeOutcome.Text)
+                return FileOutcome.Skipped(entry, existing, decoded.Outcome == DecodeOutcome.Binary ? "Skipped binary file." : "Skipped generated file.");
+
+            var contentHash = EmbeddingText.Sha256Hex(decoded.Content);
+            if (existing is not null && !run.FullRebuild && existing.ContentHash == contentHash && existing.AnalyzerFingerprint == fingerprint)
+                return FileOutcome.Unchanged(entry, existing, revisionUpdate: true);
+
+            SourceFile? previousVersion = null;
+            var previousComplete = true;
+            if (existing is not null && analyzers.CorpusAnalyzersFor(descriptor).Any(a => a is IIncrementalCorpusAnalyzer))
+            {
+                // Incremental corpus analyzers compare the previous version with the new one.
+                var previousContent = existing.ContentHash == contentHash ? decoded.Content : await writer.GetDocumentContentAsync(existing.Id, cancellationToken);
+                if (previousContent is null) previousComplete = false;
+                else previousVersion = SourceFileOf(entry.RelativePath, previousContent, folder.Kind);
+            }
+
+            var analysisContext = new AnalysisContext
+            {
+                ProjectId = context.Project.Id,
+                SourceName = folder.Name,
+                SourceKind = folder.Kind,
+                DocumentKey = EntityKey.Document(folder.Name, entry.RelativePath),
+                FactCertainty = context.Filter.FactCertaintyFor(entry.RelativePath),
+                Services = services,
+                ChunkTargetCharacters = context.Settings.ChunkTargetCharacters,
+                ChunkMaxCharacters = context.Settings.ChunkMaxCharacters,
+            };
+            var file = new SourceFile(entry.RelativePath, System.IO.Path.GetExtension(entry.RelativePath).ToLowerInvariant(), decoded.Content, folder.Kind);
+            var parseStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+            var analysis = await analyzers.AnalyzeAsync(analysisContext, file, cancellationToken);
+            var diagnostics = analysis.Diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning).Take(20).ToList();
+            if (analyzers.WasRefused(analysis))
+            {
+                // A plugin refused the work (license): never replace what is indexed with a partial result. Existing documents stay as they are;
+                // new ones are stored with a fingerprint that makes the next run analyze them again.
+                if (existing is not null) return FileOutcome.Refused(entry, diagnostics);
+                fingerprint = AnalyzerRegistry.RefusedFingerprint(fingerprint);
+            }
+
+            var write = DocumentBuilder.Build(context.Project.Id, folder, entry, context.Revision, decoded.Content, contentHash, analysis,
+                fingerprint, existing?.Id, context.Settings.ChunkTargetCharacters, context.Settings.ChunkMaxCharacters);
+            state.AddParse(System.Diagnostics.Stopwatch.GetElapsedTime(parseStarted));
+            return FileOutcome.Analyzed(entry, existing, write, descriptor, previousVersion, previousComplete, diagnostics);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Indexing {Path} in {Project}/{Folder} failed", entry.RelativePath, context.Project.Id, folder.Name);
+            return FileOutcome.Failed(entry, "store", null, $"{ex.GetType().Name}: {ex.Message}", 1);
+        }
+    }
+
+    /// <summary>
+    /// The single writer of a folder's file stage: takes the workers' results in file order (so rename detection and document ids are exactly
+    /// those of a sequential run), decides renames, collects documents and revision updates into batches and writes each batch in one
+    /// transaction. A batch that fails is retried document by document, so one bad file fails alone.
+    /// </summary>
+    private sealed class FileCommitter(IndexingPipeline owner, FileStageContext context, Dictionary<string, Queue<StoredDocumentState>> missingByHash,
+        HashSet<long> toDelete, Dictionary<string, (long Id, string Content)> processed, CorpusChanges changes, HashSet<string> corpusDirty,
+        List<long> changedDocuments, RunCheckpoints checkpoints, EmbeddingWorkSignal signal, int batchSize)
+    {
+        private readonly List<PendingDocument> documents = [];
+        private readonly List<DocumentRevisionUpdate> revisions = [];
+        private long documentBytes;
+        private const long MaxBatchBytes = 32L * 1024 * 1024;
+
+        private RunState State => context.State;
+        private IndexRun Run => context.State.Run;
+
+        private sealed record PendingDocument(DocumentWrite Write, FileOutcome Outcome, bool Renamed, SourceFile? PreviousVersion);
+
+        public async Task CommitAsync(FileOutcome outcome, CancellationToken cancellationToken)
+        {
+            var entry = outcome.Entry;
+            var folder = context.Folder;
+            State.Report(IndexPhases.Indexing, folder.Name, entry.RelativePath);
+            try
+            {
+                switch (outcome.Kind)
+                {
+                    case FileOutcomeKind.Unchanged:
+                        if (outcome.RevisionUpdate && outcome.Existing is { } unchanged && NeedsRevisionUpdate(unchanged, entry, context.Revision, force: true))
+                            revisions.Add(new DocumentRevisionUpdate(unchanged.Id, entry.ModifiedAt, entry.ChangeToken, context.Revision.Branch,
+                                context.Revision.Commit, entry.Uncommitted));
+                        Run.FilesUnchanged++;
+                        State.FileDone();
+                        break;
+                    case FileOutcomeKind.Refused:
+                        foreach (var d in outcome.Diagnostics)
+                            State.Diagnostic(folder.Id, entry.RelativePath, "analyze", d.AnalyzerId, d.Severity, d.Message, d.Line);
+                        Run.FilesUnchanged++;
+                        State.FileDone();
+                        break;
+                    case FileOutcomeKind.Skipped:
+                        Run.FilesSkipped++;
+                        if (outcome.Existing is not null) toDelete.Add(outcome.Existing.Id);
+                        State.Diagnostic(folder.Id, entry.RelativePath, "read", null, DiagnosticSeverity.Info, outcome.Message!);
+                        State.FileDone();
+                        break;
+                    case FileOutcomeKind.Failed:
+                        Run.FilesFailed++;
+                        State.Diagnostic(folder.Id, entry.RelativePath, outcome.Stage!, outcome.Component, DiagnosticSeverity.Error, outcome.Message!,
+                            attempts: outcome.Attempts);
+                        State.FileDone();
+                        break;
+                    case FileOutcomeKind.Analyzed:
+                        foreach (var d in outcome.Diagnostics)
+                            State.Diagnostic(folder.Id, entry.RelativePath, "analyze", d.AnalyzerId, d.Severity, d.Message, d.Line);
+                        var write = outcome.Write!;
+                        var renamed = false;
+                        var previousVersion = outcome.PreviousVersion;
+                        if (!outcome.PreviousComplete) changes.PreviousVersionsComplete = false;
+                        if (outcome.Existing is null && missingByHash.TryGetValue(write.ContentHash, out var candidates) && candidates.Count > 0)
+                        {
+                            // Rename: the new path continues the missing document with the same content (decided in file order).
+                            var previous = candidates.Dequeue();
+                            toDelete.Remove(previous.Id);
+                            write = write.WithExistingId(previous.Id);
+                            renamed = true;
+                            previousVersion = SourceFileOf(previous.Path, write.Content, folder.Kind);
+                        }
+                        documents.Add(new PendingDocument(write, outcome, renamed, previousVersion));
+                        documentBytes += write.Content.Length * 2L + write.Chunks.Sum(c => (long)c.Text.Length * 2);
+                        break;
+                }
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            if (documents.Count >= batchSize || documentBytes >= MaxBatchBytes || revisions.Count >= 500) await FlushAsync(cancellationToken);
+        }
+
+        /// <summary>The next result is not ready yet: write what is collected, so the database works while the workers parse.</summary>
+        public Task IdleAsync(CancellationToken cancellationToken) => documents.Count + revisions.Count > 0 ? FlushAsync(cancellationToken) : Task.CompletedTask;
+
+        public async Task FlushAsync(CancellationToken cancellationToken)
+        {
+            if (revisions.Count > 0)
+            {
+                var updates = revisions.ToList();
+                revisions.Clear();
+                await owner.Writer.UpdateDocumentRevisionsAsync(updates, cancellationToken);
+            }
+            if (documents.Count == 0) return;
+            var batch = documents.ToList();
+            documents.Clear();
+            documentBytes = 0;
+            // The corpus analyzers of the batch's files become dirty before their facts change: a crash then re-analyzes them.
+            var dirtyBefore = corpusDirty.Count;
+            foreach (var pending in batch)
+                foreach (var corpus in owner.Analyzers.CorpusAnalyzersFor(pending.Outcome.Descriptor!)) corpusDirty.Add(corpus.Id);
+            if (corpusDirty.Count != dirtyBefore) await checkpoints.MarkCorpusDirtyAsync(context.Folder.Id, corpusDirty, cancellationToken);
+
+            var storeStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+            IReadOnlyList<long?> ids;
+            try
+            {
+                ids = (await owner.Writer.UpsertDocumentsAsync(batch.Select(b => b.Write).ToList(), cancellationToken)).Select(i => (long?)i).ToList();
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex) when (batch.Count > 1)
+            {
+                // Isolate the failing document: write the batch one by one.
+                owner.Logger.LogDebug(ex, "A write batch of {Count} documents failed; writing them one by one", batch.Count);
+                var single = new List<long?>(batch.Count);
+                foreach (var pending in batch)
+                {
+                    try { single.Add(await owner.Writer.UpsertDocumentAsync(pending.Write, cancellationToken)); }
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+                    catch (Exception one)
+                    {
+                        owner.Logger.LogWarning(one, "Indexing {Path} in {Project}/{Folder} failed", pending.Write.Path, context.Project.Id, context.Folder.Name);
+                        State.Diagnostic(context.Folder.Id, pending.Write.Path, "store", null, DiagnosticSeverity.Error, $"{one.GetType().Name}: {one.Message}");
+                        single.Add(null);
+                    }
+                }
+                ids = single;
+            }
+            catch (Exception ex)
+            {
+                owner.Logger.LogWarning(ex, "Indexing {Path} in {Project}/{Folder} failed", batch[0].Write.Path, context.Project.Id, context.Folder.Name);
+                State.Diagnostic(context.Folder.Id, batch[0].Write.Path, "store", null, DiagnosticSeverity.Error, $"{ex.GetType().Name}: {ex.Message}");
+                ids = [null];
+            }
+            State.AddStore(System.Diagnostics.Stopwatch.GetElapsedTime(storeStarted));
+
+            var chunks = 0;
+            for (var i = 0; i < batch.Count; i++)
+            {
+                var pending = batch[i];
+                if (ids[i] is not { } id)
+                {
+                    Run.FilesFailed++;
+                    State.FileDone();
+                    continue;
+                }
+                var write = pending.Write;
+                changedDocuments.Add(id);
+                if (pending.Renamed) Run.FilesRenamed++;
+                else if (pending.Outcome.Existing is null) Run.FilesAdded++;
+                else Run.FilesChanged++;
+                Run.ChunksWritten += write.Chunks.Count;
+                chunks += write.Chunks.Count;
+                ContextIndex.Core.Diagnostics.ProductMetrics.ChunksWritten(context.Project.Id, write.Chunks.Count);
+                Run.EntitiesExtracted += write.Entities.Count;
+                Run.RelationsExtracted += write.Relations.Count;
+                if (owner.Analyzers.CorpusAnalyzersFor(pending.Outcome.Descriptor!).Count > 0) processed[pending.Outcome.Entry.RelativePath] = (id, write.Content);
+                if (pending.PreviousVersion is not null) changes.PreviousVersions.Add(pending.PreviousVersion);
+                State.Write.Add();
+                State.FileDone();
+            }
+            if (chunks > 0) signal.Pulse(chunks);
+        }
+    }
+
+    private async Task RunCorpusAnalyzersAsync(Project project, FolderWork work, RunState state, RunCheckpoints checkpoints, CancellationToken cancellationToken)
+    {
+        var folder = work.Folder;
+        var processed = work.Processed;
+        var changes = work.Changes;
+        var dirty = work.Dirty;
+        var failed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var analyzer in analyzers.CorpusAnalyzers)
         {
             var incremental = analyzer as IIncrementalCorpusAnalyzer;
             var stateKey = CorpusStateKey(analyzer, folder);
             string? previousState = null;
-            if (incremental is not null && !state.Run.FullRebuild)
+            // An analyzer an interrupted run left dirty analyzes everything once (its changed files are not known any more).
+            var recovered = work.RecoveredDirty.Contains(analyzer.Id);
+            if (incremental is not null && !state.Run.FullRebuild && !recovered)
             {
                 previousState = await writer.GetMetaAsync(project.Id, stateKey, cancellationToken);
                 // No state: the last analysis did not complete (or predates incremental analysis); analyze everything once.
                 if (string.IsNullOrEmpty(previousState)) dirty.Add(analyzer.Id);
             }
-            if (!dirty.Contains(analyzer.Id) && !state.Run.FullRebuild) continue;
+            if (!dirty.Contains(analyzer.Id) && !state.Run.FullRebuild)
+            {
+                state.Corpus.Add();
+                continue;
+            }
             state.Report(IndexPhases.AnalyzingCorpus, folder.Name, analyzer.DisplayName);
             var files = new List<SourceFile>();
             var ids = new Dictionary<string, long>(StringComparer.Ordinal);
-            foreach (var entry in entries)
+            foreach (var entry in work.Entries)
             {
                 var descriptor = Descriptor(entry.RelativePath, entry.SizeBytes, folder.Kind);
                 if (!analyzer.CanAnalyze(descriptor)) continue;
                 long id;
                 string? content;
                 if (processed.TryGetValue(entry.RelativePath, out var fresh)) { id = fresh.Id; content = fresh.Content; }
-                else if (stored.TryGetValue(entry.RelativePath, out var old) && !deleted.Contains(old.Id))
+                else if (work.Stored.TryGetValue(entry.RelativePath, out var old) && !work.Deleted.Contains(old.Id))
                 {
                     id = old.Id;
                     content = await writer.GetDocumentContentAsync(old.Id, cancellationToken);
@@ -420,6 +787,7 @@ public sealed class IndexingPipeline(
             {
                 // Nothing left to analyze: a later corpus starts from a full analysis.
                 if (incremental is not null && !string.IsNullOrEmpty(previousState)) await writer.SetMetaAsync(project.Id, stateKey, "", cancellationToken);
+                state.Corpus.Add();
                 continue;
             }
             var filter = FileFilter.Create(folder, await settingsStore.GetAsync(cancellationToken));
@@ -458,6 +826,8 @@ public sealed class IndexingPipeline(
                 state.Diagnostic(folder.Id, null, "analyze", analyzer.Id, DiagnosticSeverity.Error, error ?? "Corpus analysis failed.");
                 // The stored facts of the changed files are now outdated: the next run must analyze everything.
                 if (incremental is not null) await writer.SetMetaAsync(project.Id, stateKey, "", cancellationToken);
+                failed.Add(analyzer.Id);
+                state.Corpus.Add();
                 continue;
             }
             if (incrementalResult is not null)
@@ -492,7 +862,10 @@ public sealed class IndexingPipeline(
                 await writer.ReplaceAnalysisAsync(batch, cancellationToken);
             // "complete" marks an analysis that the analyzer cannot continue incrementally: the next change analyzes everything.
             if (incrementalResult is not null) await writer.SetMetaAsync(project.Id, stateKey, incrementalResult.State ?? "complete", cancellationToken);
+            state.Corpus.Add();
         }
+        // Analyzed: the folder's corpus is clean again (failed analyzers stay dirty, so the next run analyzes them fully).
+        await checkpoints.MarkCorpusDirtyAsync(folder.Id, failed, cancellationToken);
     }
 
     /// <summary>Per source folder state of an incremental corpus analyzer (see <see cref="IIncrementalCorpusAnalyzer"/>).</summary>
@@ -513,7 +886,16 @@ public sealed class IndexingPipeline(
     /// <summary>Deletes indexed documents of source folders that are no longer part of the project.</summary>
     private async Task PurgeRemovedSourcesAsync(Project project, CancellationToken cancellationToken)
     {
-        var current = (await projectsDb.SourceFolders.AsNoTracking().Where(f => f.ProjectId == project.Id).Select(f => f.Id).ToListAsync(cancellationToken)).ToHashSet();
+        HashSet<Guid> current;
+        await dbGate.WaitAsync(cancellationToken);
+        try
+        {
+            current = (await projectsDb.SourceFolders.AsNoTracking().Where(f => f.ProjectId == project.Id).Select(f => f.Id).ToListAsync(cancellationToken)).ToHashSet();
+        }
+        finally
+        {
+            dbGate.Release();
+        }
         foreach (var sourceId in await writer.GetSourceIdsAsync(project.Id, cancellationToken))
         {
             if (current.Contains(sourceId)) continue;
@@ -522,14 +904,8 @@ public sealed class IndexingPipeline(
         }
     }
 
-    private async Task UpdateRevisionIfNeededAsync(StoredDocumentState existing, SourceEntry entry, SourceRevision revision, CancellationToken cancellationToken)
-    {
-        if (!string.Equals(existing.GitCommit, revision.Commit, StringComparison.Ordinal) || existing.Uncommitted != entry.Uncommitted)
-        {
-            await writer.UpdateDocumentRevisionAsync(existing.Id, entry.ModifiedAt, entry.ChangeToken, revision.Branch, revision.Commit,
-                entry.Uncommitted, cancellationToken);
-        }
-    }
+    private static bool NeedsRevisionUpdate(StoredDocumentState existing, SourceEntry entry, SourceRevision revision, bool force = false) =>
+        force || !string.Equals(existing.GitCommit, revision.Commit, StringComparison.Ordinal) || existing.Uncommitted != entry.Uncommitted;
 
     private static bool IsUnchanged(SourceEntry entry, StoredDocumentState existing)
     {
@@ -552,111 +928,15 @@ public sealed class IndexingPipeline(
     {
         var pending = state.TakePendingDiagnostics();
         if (pending.Count == 0) return;
-        indexingDb.IndexDiagnostics.AddRange(pending);
-        await indexingDb.SaveChangesAsync(cancellationToken);
-    }
-
-    /// <summary>Mutable per-run bookkeeping (counters, progress, buffered diagnostics).</summary>
-    private sealed class RunState(IndexRun run, IIndexProgressTracker tracker)
-    {
-        private readonly List<IndexDiagnostic> pending = [];
-        private readonly DateTimeOffset startedAt = run.StartedAt ?? DateTimeOffset.UtcNow;
-        private int totalDiagnostics;
-        private int filesTotal;
-        private int filesProcessed;
-        private int embeddingsTotal;
-        private int embeddingsDone;
-        private string phase = IndexPhases.Starting;
-        private string? source;
-        private string? file;
-
-        public IndexRun Run { get; } = run;
-        public int ErrorCount { get; private set; }
-        private readonly long started = System.Diagnostics.Stopwatch.GetTimestamp();
-        public TimeSpan Elapsed => System.Diagnostics.Stopwatch.GetElapsedTime(started);
-        public TimeSpan CorpusAnalysis { get; set; }
-        public TimeSpan Linking { get; set; }
-        public TimeSpan Embedding { get; set; }
-        public TimeSpan Scan { get; set; }
-        public TimeSpan Read { get; set; }
-        public TimeSpan Parse { get; set; }
-        public TimeSpan Store { get; set; }
-        public long BytesRead { get; set; }
-        private readonly TimeSpan cpuAtStart = Environment.CpuUsage.TotalTime;
-        private long peakWorkingSet = Environment.WorkingSet;
-
-        public void AddToTotal(int count) => filesTotal += count;
-
-        public void FileDone()
+        await dbGate.WaitAsync(cancellationToken);
+        try
         {
-            ContextIndex.Core.Diagnostics.ProductMetrics.FileProcessed(Run.ProjectId);
-            // Sampling the working set costs microseconds; every 32 files is enough for the peak of a run.
-            if (++filesProcessed % 32 == 0) peakWorkingSet = Math.Max(peakWorkingSet, Environment.WorkingSet);
+            indexingDb.IndexDiagnostics.AddRange(pending);
+            await indexingDb.SaveChangesAsync(cancellationToken);
         }
-
-        /// <summary>Copies phase timings and resource use to the run (persisted with it).</summary>
-        public void CompleteMetrics()
+        finally
         {
-            Run.ScanMs = (long)Scan.TotalMilliseconds;
-            Run.ReadMs = (long)Read.TotalMilliseconds;
-            Run.ParseMs = (long)Parse.TotalMilliseconds;
-            Run.StoreMs = (long)Store.TotalMilliseconds;
-            Run.CorpusMs = (long)CorpusAnalysis.TotalMilliseconds;
-            Run.LinkMs = (long)Linking.TotalMilliseconds;
-            Run.EmbedMs = (long)Embedding.TotalMilliseconds;
-            Run.BytesRead = BytesRead;
-            Run.CpuTimeMs = (long)Math.Max(0, (Environment.CpuUsage.TotalTime - cpuAtStart).TotalMilliseconds);
-            Run.PeakWorkingSetBytes = Math.Max(peakWorkingSet, Environment.WorkingSet);
-        }
-
-        public void Report(string newPhase, string? currentSource, string? currentFile)
-        {
-            phase = newPhase;
-            source = currentSource;
-            file = currentFile;
-            tracker.Report(Snapshot(phase));
-        }
-
-        public void ReportEmbeddings(int done, int total)
-        {
-            embeddingsDone = done;
-            embeddingsTotal = total;
-            tracker.Report(Snapshot(IndexPhases.Embedding));
-        }
-
-        public IndexProgress Snapshot(string currentPhase) => new()
-        {
-            RunId = Run.Id, ProjectId = Run.ProjectId, Phase = currentPhase, CurrentSource = source, CurrentFile = file,
-            FilesTotal = filesTotal, FilesProcessed = filesProcessed, EmbeddingsTotal = embeddingsTotal, EmbeddingsDone = embeddingsDone,
-            Errors = ErrorCount, StartedAt = startedAt, Counters = IndexRunCounters.Of(Run),
-        };
-
-        public void Diagnostic(Guid? sourceId, string? path, string stage, string? component, DiagnosticSeverity severity, string message,
-            int? line = null, int attempts = 1)
-        {
-            if (severity == DiagnosticSeverity.Error) { ErrorCount++; ContextIndex.Core.Diagnostics.ProductMetrics.IndexingError(stage); }
-            totalDiagnostics++;
-            if (totalDiagnostics > MaxDiagnosticsPerRun) return;
-            pending.Add(new IndexDiagnostic
-            {
-                RunId = Run.Id, ProjectId = Run.ProjectId, SourceId = sourceId, Path = path, Stage = stage, Component = component,
-                Severity = severity, Message = message.Length > 2000 ? message[..2000] : message, Line = line, Attempts = attempts,
-            });
-            if (totalDiagnostics == MaxDiagnosticsPerRun)
-            {
-                pending.Add(new IndexDiagnostic
-                {
-                    RunId = Run.Id, ProjectId = Run.ProjectId, Stage = "run", Severity = DiagnosticSeverity.Warning,
-                    Message = $"More than {MaxDiagnosticsPerRun} diagnostics; further entries are suppressed.",
-                });
-            }
-        }
-
-        public List<IndexDiagnostic> TakePendingDiagnostics()
-        {
-            var copy = pending.ToList();
-            pending.Clear();
-            return copy;
+            dbGate.Release();
         }
     }
 }

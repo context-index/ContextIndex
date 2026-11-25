@@ -6,6 +6,31 @@ public interface IKnowledgeIndexWriter
     Task<IReadOnlyList<StoredDocumentState>> GetDocumentStatesAsync(string projectId, Guid sourceId, CancellationToken cancellationToken);
     /// <summary>Replaces content, chunks, sections and file-analyzer facts of a document atomically. Returns the document id.</summary>
     Task<long> UpsertDocumentAsync(DocumentWrite document, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Stores several documents in order in one transaction (the batched writer of the indexing pipeline): each like
+    /// <see cref="UpsertDocumentAsync"/>, all or none. Returns the document ids in input order. Default: one call per document.
+    /// </summary>
+    async Task<IReadOnlyList<long>> UpsertDocumentsAsync(IReadOnlyList<DocumentWrite> documents, CancellationToken cancellationToken)
+    {
+        var ids = new List<long>(documents.Count);
+        foreach (var document in documents) ids.Add(await UpsertDocumentAsync(document, cancellationToken));
+        return ids;
+    }
+
+    /// <summary>Updates the revision metadata of several unchanged documents in one transaction. Default: one call per document.</summary>
+    async Task UpdateDocumentRevisionsAsync(IReadOnlyList<DocumentRevisionUpdate> updates, CancellationToken cancellationToken)
+    {
+        foreach (var u in updates)
+            await UpdateDocumentRevisionAsync(u.DocumentId, u.ModifiedAt, u.ChangeToken, u.GitBranch, u.GitCommit, u.Uncommitted, cancellationToken);
+    }
+
+    /// <summary>
+    /// Ids of the documents of a project stored at or after <paramref name="since"/> (checkpoint recovery: documents an interrupted run stored
+    /// but did not link yet). Default: none.
+    /// </summary>
+    Task<IReadOnlyList<long>> GetDocumentIdsIndexedSinceAsync(string projectId, DateTimeOffset since, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<long>>([]);
     /// <summary>Updates revision metadata of an unchanged document.</summary>
     Task UpdateDocumentRevisionAsync(long documentId, DateTimeOffset? modifiedAt, string? changeToken, string? gitBranch, string? gitCommit, bool uncommitted, CancellationToken cancellationToken);
     /// <summary>Replaces facts that a corpus analyzer or the linker produced for documents (scoped by origin).</summary>
@@ -19,6 +44,34 @@ public interface IKnowledgeIndexWriter
 
     Task<IReadOnlyList<EmbeddingWorkItem>> GetPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, int limit, CancellationToken cancellationToken);
     Task<long> CountPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The next keyset page of pending embedding work (<see cref="EmbeddingWorkQuery"/>). Default (stores without keyset support): the first
+    /// <see cref="EmbeddingWorkQuery.Limit"/> pending texts without a cursor (correct, but every page rescans the embedded chunks).
+    /// </summary>
+    async Task<EmbeddingWorkPage> GetPendingEmbeddingsPageAsync(EmbeddingWorkQuery query, CancellationToken cancellationToken)
+    {
+        var items = await GetPendingEmbeddingsAsync(query.ModelKey, query.ProjectIds, query.Limit, cancellationToken);
+        return new EmbeddingWorkPage(items.Select(i => new EmbeddingWorkPageItem(0, i.TextHash, i.Text)).ToList(), query.AfterChunkId, items.Count < query.Limit);
+    }
+
+    /// <summary>
+    /// Where a keyset pass should start (<see cref="EmbeddingWorkQuery.AfterChunkId"/> is ignored): the lowest pending chunk id, found through
+    /// the (project, text hash) index without reading chunk rows, so a pass never walks the chunks embedded before it. Default: unknown (start
+    /// at the beginning).
+    /// </summary>
+    Task<EmbeddingWorkStart> GetPendingEmbeddingsStartAsync(EmbeddingWorkQuery query, CancellationToken cancellationToken) =>
+        Task.FromResult(new EmbeddingWorkStart(1, long.MaxValue));
+
+    /// <summary>
+    /// Pending texts that an embedding scope leaves without vectors (chunks in <paramref name="excludedFolders"/>), counted per text hash.
+    /// Default: 0.
+    /// </summary>
+    Task<long> CountExcludedPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, IReadOnlyCollection<string> excludedFolders,
+        CancellationToken cancellationToken) => Task.FromResult(0L);
+
+    /// <summary>Number of chunks of the projects (the embedding scope's size threshold). Default: unknown (-1).</summary>
+    Task<long> CountChunksAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken) => Task.FromResult(-1L);
     /// <summary>Stores vectors for chunks of <paramref name="projectId"/> (the project selects the database; vectors are shared by text hash within it).</summary>
     Task StoreEmbeddingsAsync(string projectId, string modelKey, int dimensions, IReadOnlyList<(string TextHash, float[] Vector)> vectors, CancellationToken cancellationToken);
     /// <summary>Removes vectors whose model is not in <paramref name="activeModelKeys"/> or whose text is no longer referenced.</summary>
@@ -42,6 +95,28 @@ public interface IKnowledgeIndexWriter
     /// knowledge of the database changed in between. Null when unknown (callers must then assume a change).
     /// </summary>
     Task<string?> GetProjectKnowledgeVersionAsync(string projectId, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+}
+
+/// <summary>
+/// Maintenance of approximate vector indexes in databases that have them (PostgreSQL + pgvector HNSW). Correct results come first: until a
+/// model's index exists and is valid, searches are exact. A bulk load defers the build (<see cref="BeginVectorBulkLoadAsync"/>) and builds it
+/// concurrently at the end (<see cref="CompleteVectorBulkLoadAsync"/>); afterwards every new vector updates the index.
+/// </summary>
+public interface IVectorIndexMaintenance
+{
+    /// <summary>The vector index states of the models with vectors in the project's database (empty when the database has none).</summary>
+    Task<IReadOnlyList<VectorIndexStatus>> GetVectorIndexStatesAsync(string projectId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Before storing about <paramref name="expectedVectors"/> new vectors: defers the index of the model when it does not exist yet and the load
+    /// is large (<see cref="VectorIndexOptions"/>). Returns the state afterwards.
+    /// </summary>
+    Task<string> BeginVectorBulkLoadAsync(string projectId, string modelKey, int dimensions, long expectedVectors, VectorIndexOptions options,
+        CancellationToken cancellationToken);
+
+    /// <summary>After a load: builds a deferred (or missing, or invalid) index concurrently. Returns the state afterwards.</summary>
+    Task<VectorIndexStatus> CompleteVectorBulkLoadAsync(string projectId, string modelKey, int dimensions, VectorIndexOptions options,
+        CancellationToken cancellationToken);
 }
 
 /// <summary>Read side of the knowledge index. All queries are scoped to explicitly passed (access-checked) projects.</summary>

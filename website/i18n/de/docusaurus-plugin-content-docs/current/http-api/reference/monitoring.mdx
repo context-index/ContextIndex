@@ -463,6 +463,9 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `startedAt` | Zeichenfolge (date-time) | nein |  |
 | `updatedAt` | Zeichenfolge (date-time) | nein |  |
 | `counters` | [`IndexRunCounters`](#schema-indexruncounters), null zulässig | nein |  |
+| `stages` | Array von [`IndexStageProgress`](#schema-indexstageprogress) | nein |  |
+| `overallPercent` | Zahl (double), null zulässig | nein |  |
+| `etaSeconds` | Zahl (double), null zulässig | nein |  |
 | `percent` | Zahl (double) | nein |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -529,6 +532,10 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `error` | Zeichenfolge, null zulässig | nein |  |
 | `requestedBy` | Zeichenfolge, null zulässig | nein |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), null zulässig | nein |  |
+| `phase` | Zeichenfolge, null zulässig | nein |  |
+| `filesProcessed` | Ganzzahl (int32) | nein |  |
+| `embeddingsTotal` | Ganzzahl (int32) | nein |  |
+| `progressUpdatedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -548,6 +555,33 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `peakWorkingSetBytes` | Ganzzahl (int64) | nein |  |
 | `filesPerSecond` | Zahl (double), null zulässig | nein |  |
 | `embeddingsPerSecond` | Zahl (double), null zulässig | nein |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `stage` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `done` | Ganzzahl (int64) | ja |  |
+| `total` | Ganzzahl (int64), null zulässig | ja |  |
+| `perSecond` | Zahl (double), null zulässig | ja |  |
+| `etaSeconds` | Zahl (double), null zulässig | ja |  |
+| `queueDepth` | Ganzzahl (int32) | nein | Standard: `0`. |
+| `unit` | Zeichenfolge | nein | Standard: `items`. |
+| `workers` | Array von [`IndexWorkerProgress`](#schema-indexworkerprogress) | nein |  |
+| `note` | Zeichenfolge, null zulässig | nein |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `label` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `done` | Ganzzahl (int64) | ja |  |
+| `perSecond` | Zahl (double), null zulässig | ja |  |
+| `current` | Zeichenfolge, null zulässig | nein |  |
+| `device` | Zeichenfolge, null zulässig | nein |  |
 
 ### `KnowledgeQualityReport` {#schema-knowledgequalityreport}
 

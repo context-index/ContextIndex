@@ -443,6 +443,10 @@ Tipo: uno dei valori `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 | `error` | stringa, ammette null | no |  |
 | `requestedBy` | stringa, ammette null | no |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), ammette null | no |  |
+| `phase` | stringa, ammette null | no |  |
+| `filesProcessed` | intero (int32) | no |  |
+| `embeddingsTotal` | intero (int32) | no |  |
+| `progressUpdatedAt` | stringa (date-time), ammette null | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -484,6 +488,10 @@ Tipo: uno dei valori `Local`, `Approved`.
 | `indexingMode` | [`IndexingMode`](#schema-indexingmode) | no |  |
 | `intervalMinutes` | intero (int32), ammette null | no |  |
 | `embeddingProfileId` | stringa, ammette null | no |  |
+| `indexingParseWorkers` | intero (int32), ammette null | no |  |
+| `embeddingSessionsPerDevice` | intero (int32), ammette null | no |  |
+| `embeddingBatchSize` | intero (int32), ammette null | no |  |
+| `embeddingQueueDepth` | intero (int32), ammette null | no |  |
 | `createdAt` | stringa (date-time) | no |  |
 | `updatedAt` | stringa (date-time) | no |  |
 | `folders` | array di [`SourceFolder`](#schema-sourcefolder) | no |  |

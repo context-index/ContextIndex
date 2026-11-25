@@ -39,6 +39,8 @@ public sealed class ProjectService(
         {
             Id = project.Id, Name = project.Name, Description = project.Description, Enabled = project.Enabled, IndexingMode = project.IndexingMode,
             IntervalMinutes = project.IntervalMinutes, EmbeddingProfileId = project.EmbeddingProfileId, CreatedAt = project.CreatedAt, UpdatedAt = project.UpdatedAt,
+            IndexingParseWorkers = project.IndexingParseWorkers, EmbeddingSessionsPerDevice = project.EmbeddingSessionsPerDevice,
+            EmbeddingBatchSize = project.EmbeddingBatchSize, EmbeddingQueueDepth = project.EmbeddingQueueDepth,
             Folders = project.Folders.Select(f => new SourceFolder
             {
                 Id = f.Id, ProjectId = f.ProjectId, Name = f.Name, Kind = f.Kind, Enabled = f.Enabled, GitMode = f.GitMode, GitRef = f.GitRef,
@@ -140,12 +142,16 @@ public sealed class ProjectService(
     [
         ("Name", p.Name), ("Description", p.Description), ("Enabled", p.Enabled), ("IndexingMode", p.IndexingMode), ("IntervalMinutes", p.IntervalMinutes),
         ("EmbeddingProfile", p.EmbeddingProfileId ?? "(default)"),
+        ("IndexingParseWorkers", Override(p.IndexingParseWorkers)), ("EmbeddingSessionsPerDevice", Override(p.EmbeddingSessionsPerDevice)),
+        ("EmbeddingBatchSize", Override(p.EmbeddingBatchSize)), ("EmbeddingQueueDepth", Override(p.EmbeddingQueueDepth)),
         ("Links", p.Links.Select(l => $"{l.LinkedProjectId} ({l.Kind})").OrderBy(l => l, StringComparer.Ordinal).ToList()),
         ("Folders", p.Folders.OrderBy(f => f.Name, StringComparer.Ordinal).Select(f => AuditChanges.RedactUrls(
             $"{f.Name}={f.Path} [{f.Kind}, {(f.Enabled ? "on" : "off")}, git {f.GitMode}{(f.GitRef is null ? "" : " " + f.GitRef)}{(f.RemoteUrl is null ? "" : ", remote " + f.RemoteUrl)}, " +
             $"{f.Scope}, include {string.Join(" ", f.IncludeExtensions)}, exclude {string.Join(" ", f.ExcludePatterns)}, gitignore {(f.RespectGitIgnore ? "on" : "off")}, " +
             $"max {f.MaxFileSizeKb} KB]")).ToList()),
     ];
+
+    private static string Override(int? value) => value switch { null => "(global)", 0 => "automatic", _ => value.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) };
 
     /// <summary>Updates project settings, folders (matched by id) and links. Removed folders lose their indexed data.</summary>
     public async Task<Project> UpdateAsync(AccessScope scope, Project update, CancellationToken cancellationToken = default)
@@ -182,6 +188,10 @@ public sealed class ProjectService(
         existing.IndexingMode = update.IndexingMode;
         existing.IntervalMinutes = update.IntervalMinutes;
         existing.EmbeddingProfileId = update.EmbeddingProfileId;
+        existing.IndexingParseWorkers = update.IndexingParseWorkers;
+        existing.EmbeddingSessionsPerDevice = update.EmbeddingSessionsPerDevice;
+        existing.EmbeddingBatchSize = update.EmbeddingBatchSize;
+        existing.EmbeddingQueueDepth = update.EmbeddingQueueDepth;
         existing.UpdatedAt = DateTimeOffset.UtcNow;
 
         var removed = existing.Folders.Where(f => update.Folders.All(u => u.Id != f.Id)).ToList();

@@ -37,6 +37,14 @@ public sealed record IndexRunSummary
     public string? RequestedBy { get; init; }
     /// <summary>Phase timings and resource use (null for runs recorded before they were measured).</summary>
     public IndexRunTimings? Timings { get; init; }
+    /// <summary>The phase the run was in when its progress was last persisted (running and paused runs).</summary>
+    public string? Phase { get; init; }
+    /// <summary>Files the file stage finished.</summary>
+    public int FilesProcessed { get; init; }
+    /// <summary>Texts the embedding stage has to embed in this run.</summary>
+    public int EmbeddingsTotal { get; init; }
+    /// <summary>When the progress columns were last written (every IndexingProgressPersistSeconds while the run works).</summary>
+    public DateTimeOffset? ProgressUpdatedAt { get; init; }
 
     public static IndexRunSummary From(IndexRun r) => new()
     {
@@ -47,6 +55,7 @@ public sealed record IndexRunSummary
         ChunksEmbedded = r.ChunksEmbedded, EmbeddingsPending = r.EmbeddingsPending, EntitiesExtracted = r.EntitiesExtracted,
         RelationsExtracted = r.RelationsExtracted, Summary = r.Summary, Error = r.Error, RequestedBy = r.RequestedBy,
         Timings = IndexRunTimings.From(r),
+        Phase = r.Phase, FilesProcessed = r.FilesProcessed, EmbeddingsTotal = r.EmbeddingsTotal, ProgressUpdatedAt = r.ProgressUpdatedAt,
     };
 }
 
@@ -105,6 +114,15 @@ public sealed record ProjectIndexingStatus
     public long Chunks { get; init; }
     public long UnresolvedRelations { get; init; }
     public IReadOnlyList<DiagnosticSummary> RecentProblems { get; init; } = [];
+    /// <summary>A paused run of the project (it continues where it stopped when resumed); null when none.</summary>
+    public IndexRunSummary? PausedRun { get; init; }
+    /// <summary>
+    /// True when nothing is running, queued or paused, the last run finished (succeeded or completed with errors) and every chunk has a vector
+    /// (projects with semantic search; chunks the opt-in embedding scope leaves keyword-only count as pending).
+    /// </summary>
+    public bool UpToDate { get; init; }
+    /// <summary>The approximate vector indexes (PostgreSQL: deferred, building, ready; searches are exact unless ready). Empty for SQLite.</summary>
+    public IReadOnlyList<VectorIndexStatus> VectorIndexes { get; init; } = [];
 }
 
 public sealed record IndexingStatus
@@ -119,7 +137,7 @@ public sealed record IndexingStatus
 /// rules as the monitoring path redactor and the index log).
 /// </summary>
 public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, IKnowledgeIndexReader reader,
-    IIndexProgressTracker progress, IIndexingCoordinator? coordinator = null)
+    IIndexProgressTracker progress, IIndexingCoordinator? coordinator = null, IVectorIndexMaintenance? vectorIndexes = null)
 {
     public async Task<IndexingStatus> GetAsync(AccessScope scope, string? projectId, int recentRuns, CancellationToken cancellationToken)
     {
@@ -133,7 +151,9 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
         var active = await runs.Where(r => r.Status == IndexRunStatus.Queued || r.Status == IndexRunStatus.Running)
             .GroupBy(r => new { r.ProjectId, r.Status }).Select(g => new { g.Key.ProjectId, g.Key.Status, Count = g.Count() })
             .ToListAsync(cancellationToken);
-        var lastRuns = (await runs.Where(r => r.Status != IndexRunStatus.Queued && r.Status != IndexRunStatus.Running)
+        var paused = (await runs.Where(r => r.Status == IndexRunStatus.Paused).ToListAsync(cancellationToken))
+            .GroupBy(r => r.ProjectId).ToDictionary(g => g.Key, g => g.OrderByDescending(r => r.QueuedAt).First());
+        var lastRuns = (await runs.Where(r => r.Status != IndexRunStatus.Queued && r.Status != IndexRunStatus.Running && r.Status != IndexRunStatus.Paused)
             .GroupBy(r => r.ProjectId).Select(g => g.OrderByDescending(r => r.QueuedAt).First())
             .ToListAsync(cancellationToken)).ToDictionary(r => r.ProjectId);
         var lastOkRuns = (await runs.Where(r => r.Status == IndexRunStatus.Succeeded || r.Status == IndexRunStatus.CompletedWithErrors)
@@ -145,6 +165,16 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
         var problems = await db.IndexDiagnostics.AsNoTracking()
             .Where(d => ids.Contains(d.ProjectId) && WarningOrWorse.Contains(d.Severity))
             .OrderByDescending(d => d.Id).Take(200).ToListAsync(cancellationToken);
+        var vectorStates = new Dictionary<string, IReadOnlyList<VectorIndexStatus>>(StringComparer.Ordinal);
+        if (vectorIndexes is not null && projectId is not null)
+        {
+            // Only for one project (it reads the vector table's model counts): the dashboards list every project and do not need it.
+            foreach (var id in ids)
+            {
+                try { vectorStates[id] = await vectorIndexes.GetVectorIndexStatesAsync(id, cancellationToken); }
+                catch (Exception ex) when (ex is not OperationCanceledException) { vectorStates[id] = []; }
+            }
+        }
         var projects = ids.Select(id =>
         {
             var last = lastRuns.GetValueOrDefault(id);
@@ -161,6 +191,11 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
                 Documents = s?.Documents ?? 0, Chunks = s?.Chunks ?? 0, EmbeddedChunks = s?.EmbeddedChunks ?? 0,
                 UnresolvedRelations = s?.UnresolvedRelations ?? 0,
                 RecentProblems = problems.Where(p => p.ProjectId == id && (last is null || p.RunId == last.Id || p.CreatedAt > since)).Take(20).Select(ToSummary).ToList(),
+                PausedRun = paused.TryGetValue(id, out var pausedRun) ? IndexRunSummary.From(pausedRun) : null,
+                UpToDate = !(coordinator?.IsRunning(id) ?? false) && !active.Any(r => r.ProjectId == id) && !paused.ContainsKey(id)
+                           && last is { Status: IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors }
+                           && (s is null || s.EmbeddedChunks >= s.Chunks || last.EmbeddingsPending == 0 && s.EmbeddedChunks == 0),
+                VectorIndexes = vectorStates.GetValueOrDefault(id) ?? [],
             };
         }).ToList();
         var redaction = new Redaction(projectsDb, scope);
@@ -241,6 +276,7 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
                 {
                     LastRun = await RunAsync(project.LastRun, cancellationToken),
                     LastSuccessfulRun = await RunAsync(project.LastSuccessfulRun, cancellationToken),
+                    PausedRun = await RunAsync(project.PausedRun, cancellationToken),
                     RecentProblems = await DiagnosticsAsync(project.RecentProblems, cancellationToken),
                 });
             }

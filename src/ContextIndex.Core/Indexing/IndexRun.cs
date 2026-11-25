@@ -2,7 +2,11 @@ using ContextIndex.Core.Knowledge;
 
 namespace ContextIndex.Core.Indexing;
 
-public enum IndexRunStatus { Queued = 0, Running = 1, Succeeded = 2, CompletedWithErrors = 3, Failed = 4, Cancelled = 5, Interrupted = 6 }
+/// <summary>
+/// State of an indexing run. <see cref="Paused"/>: stopped on request after its in-flight work was written; resuming continues the same run
+/// (finished work is never redone: documents, facts and vectors are stored idempotently and the run's checkpoints say what is left).
+/// </summary>
+public enum IndexRunStatus { Queued = 0, Running = 1, Succeeded = 2, CompletedWithErrors = 3, Failed = 4, Cancelled = 5, Interrupted = 6, Paused = 7 }
 
 public enum IndexTrigger { Manual = 0, Schedule = 1, Watch = 2, Startup = 3, Api = 4, Cli = 5, ConfigurationChange = 6, StorageMigration = 7 }
 
@@ -58,6 +62,17 @@ public sealed class IndexRun
     /// <summary>Highest process working set observed during the run.</summary>
     public long PeakWorkingSetBytes { get; set; }
 
+    // Live progress persisted while the run works (every few seconds, IndexingProgressPersistSeconds), so pages, the API and the CLI see it
+    // after a restart and the counters above are no longer 0 until the end.
+    /// <summary>The run's current phase (<see cref="IndexPhases"/>); null for runs recorded before it was persisted.</summary>
+    public string? Phase { get; set; }
+    /// <summary>Files the file stage has finished (stored, unchanged, skipped or failed).</summary>
+    public int FilesProcessed { get; set; }
+    /// <summary>Texts the embedding stage has to embed in this run (grows while files are still being stored).</summary>
+    public int EmbeddingsTotal { get; set; }
+    /// <summary>When the progress columns were last written.</summary>
+    public DateTimeOffset? ProgressUpdatedAt { get; set; }
+
     public TimeSpan? Duration => StartedAt is { } s && FinishedAt is { } f ? f - s : null;
 }
 
@@ -88,10 +103,14 @@ public static class IndexPhases
     public const string AnalyzingCorpus = "analyzing-corpus";
     public const string Linking = "linking";
     public const string Embedding = "embedding";
+    /// <summary>PostgreSQL: the approximate (HNSW) vector index is built after the first bulk load; searches are exact meanwhile.</summary>
+    public const string BuildingVectorIndex = "building-vector-index";
+    /// <summary>The run stops after its in-flight work was written (pause requested).</summary>
+    public const string Pausing = "pausing";
     public const string Completed = "completed";
     public const string Failed = "failed";
 
-    public static IReadOnlyList<string> All { get; } = [Starting, Scanning, Indexing, AnalyzingCorpus, Linking, Embedding, Completed, Failed];
+    public static IReadOnlyList<string> All { get; } = [Starting, Scanning, Indexing, AnalyzingCorpus, Linking, Embedding, BuildingVectorIndex, Pausing, Completed, Failed];
 }
 
 /// <summary>Live progress of a running indexing job (not persisted).</summary>
@@ -112,6 +131,21 @@ public sealed record IndexProgress
     /// <summary>The run's counters so far (files discovered, changed, chunks written, ...); stored with the run when it finishes.</summary>
     public IndexRunCounters? Counters { get; init; }
 
+    /// <summary>
+    /// Per-stage progress (<see cref="IndexStages"/>): stages run concurrently (embedding overlaps the file stage, corpus analysis and
+    /// linking), so the single <see cref="Phase"/> is only the most visible one. Empty for runs reported by older code.
+    /// </summary>
+    public IReadOnlyList<IndexStageProgress> Stages { get; init; } = [];
+
+    /// <summary>
+    /// The whole run in percent (0-100), weighted over its stages (<see cref="IndexStageWeights"/>); null when no stage reported yet (then
+    /// <see cref="Percent"/>, the files and texts done, applies).
+    /// </summary>
+    public double? OverallPercent { get; init; }
+
+    /// <summary>Estimated seconds until the whole run ends: the stages run concurrently, so the latest-ending stage decides (null: unknown).</summary>
+    public double? EtaSeconds { get; init; }
+
     public double Percent
     {
         get
@@ -129,3 +163,113 @@ public sealed record IndexRunCounters(int FilesDiscovered, int FilesAdded, int F
     public static IndexRunCounters Of(IndexRun run) => new(run.FilesDiscovered, run.FilesAdded, run.FilesChanged, run.FilesUnchanged, run.FilesDeleted,
         run.FilesRenamed, run.FilesFailed, run.FilesSkipped, run.ChunksWritten, run.ChunksEmbedded, run.EntitiesExtracted, run.RelationsExtracted);
 }
+
+/// <summary>Stages of an indexing run (<see cref="IndexStageProgress.Stage"/>).</summary>
+public static class IndexStages
+{
+    /// <summary>Listing the files of the source folders and detecting changes.</summary>
+    public const string Scan = "scan";
+    /// <summary>Reading, analyzing and chunking changed files (parallel workers).</summary>
+    public const string Parse = "parse";
+    /// <summary>Storing documents, chunks and facts (one batched writer per project database).</summary>
+    public const string Write = "write";
+    /// <summary>Corpus analyzers (C# semantic model, call graphs, manifests).</summary>
+    public const string Corpus = "corpus";
+    /// <summary>Resolving relations and inferring mentions.</summary>
+    public const string Link = "link";
+    /// <summary>Computing vectors of the stored chunks (overlaps the stages above).</summary>
+    public const string Embed = "embed";
+    /// <summary>Building the approximate vector index after a bulk load (PostgreSQL).</summary>
+    public const string VectorIndex = "vector-index";
+
+    public static IReadOnlyList<string> All { get; } = [Scan, Parse, Write, Corpus, Link, Embed, VectorIndex];
+}
+
+/// <summary>The weights of the stages in the run's overall progress (their typical share of a first full index of a large repository).</summary>
+public static class IndexStageWeights
+{
+    public static double Of(string stage) => stage switch
+    {
+        IndexStages.Scan => 0.02,
+        IndexStages.Parse => 0.20,
+        IndexStages.Write => 0.10,
+        IndexStages.Corpus => 0.06,
+        IndexStages.Link => 0.04,
+        IndexStages.Embed => 0.55,
+        IndexStages.VectorIndex => 0.03,
+        _ => 0.01,
+    };
+
+    /// <summary>Weighted completion of the stages that take part (skipped ones are left out), 0-100.</summary>
+    public static double? Overall(IReadOnlyList<IndexStageProgress> stages)
+    {
+        double weight = 0, done = 0;
+        foreach (var stage in stages)
+        {
+            if (stage.State == IndexStageStates.Skipped) continue;
+            var w = Of(stage.Stage);
+            weight += w;
+            done += w * (stage.State == IndexStageStates.Done ? 1
+                : stage.Total is > 0 and var total ? Math.Clamp((double)stage.Done / total, 0, 1)
+                : 0);
+        }
+        return weight <= 0 ? null : Math.Round(100 * done / weight, 1);
+    }
+
+    /// <summary>The run's ETA: the latest end of a stage that is not done (null when a running stage has no estimate yet).</summary>
+    public static double? Eta(IReadOnlyList<IndexStageProgress> stages)
+    {
+        double? eta = null;
+        foreach (var stage in stages.Where(s => s.State is IndexStageStates.Running or IndexStageStates.Waiting))
+        {
+            if (stage.EtaSeconds is not { } e) return null;
+            eta = Math.Max(eta ?? 0, e);
+        }
+        return eta;
+    }
+}
+
+/// <summary>State of a stage (<see cref="IndexStageProgress.State"/>).</summary>
+public static class IndexStageStates
+{
+    public const string Pending = "pending";
+    public const string Running = "running";
+    public const string Waiting = "waiting";
+    public const string Done = "done";
+    public const string Skipped = "skipped";
+    public const string Failed = "failed";
+    /// <summary>Paused by its device (the embedding provider waits for the device that matches the vector space); resumes by itself.</summary>
+    public const string Paused = "paused";
+}
+
+/// <summary>Live progress of one stage of a run: counters, throughput over the last seconds and the estimated time left.</summary>
+/// <param name="Stage"><see cref="IndexStages"/>.</param>
+/// <param name="State"><see cref="IndexStageStates"/>.</param>
+/// <param name="Done">Items finished (files, documents, analyzers, texts).</param>
+/// <param name="Total">Items known so far (null: unknown); may grow while earlier stages still produce work.</param>
+/// <param name="PerSecond">Items per second over the recent window (null until measured).</param>
+/// <param name="EtaSeconds">Estimated seconds left at the current rate (null: unknown).</param>
+/// <param name="QueueDepth">Items waiting in front of the stage (bounded channels).</param>
+/// <param name="Unit">What is counted: files, documents, analyzers, texts, vectors.</param>
+public sealed record IndexStageProgress(string Stage, string State, long Done, long? Total, double? PerSecond, double? EtaSeconds, int QueueDepth = 0,
+    string Unit = "items")
+{
+    /// <summary>
+    /// The stage's workers, each with its own progress (parse workers of the file stage; the embedding executors' sessions, one per device,
+    /// replica or session; workers a plugin's executors add appear here the same way). Empty for single-threaded stages.
+    /// </summary>
+    public IReadOnlyList<IndexWorkerProgress> Workers { get; init; } = [];
+
+    /// <summary>Why the stage is in its state (for example what a paused embedding stage waits for); null for none.</summary>
+    public string? Note { get; init; }
+}
+
+/// <summary>One worker of a stage: what it finished, how fast, and what it works on now.</summary>
+/// <param name="Id">Stable within the run ("parse-3", "default#1", "gpu:0#2").</param>
+/// <param name="Label">Shown next to the bar ("Worker 3", "GPU 0 · session 2").</param>
+/// <param name="State"><see cref="IndexStageStates"/> (running, waiting, done).</param>
+/// <param name="Done">Items this worker finished.</param>
+/// <param name="PerSecond">This worker's items per second over the recent window.</param>
+/// <param name="Current">What it works on now (a file path, "192 texts"); null when idle.</param>
+/// <param name="Device">For embedding workers: the device kind and name.</param>
+public sealed record IndexWorkerProgress(string Id, string Label, string State, long Done, double? PerSecond, string? Current = null, string? Device = null);
