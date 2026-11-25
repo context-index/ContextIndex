@@ -3,6 +3,9 @@ title: "Τι είναι το ContextIndex;"
 description: "Μια μηχανή γνώσης που λειτουργεί κατά προτεραιότητα εκτός σύνδεσης, ευρετηριάζει τον κώδικα και την τεκμηρίωσή σας και απαντά στους πράκτορες προγραμματισμού σας με τεκμήρια που υποστηρίζονται από πηγές."
 ---
 
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
 Το ContextIndex είναι μια **μηχανή γνώσης και περιβάλλοντος για έργα λογισμικού**. Διαβάζει τον πηγαίο κώδικα, την τεκμηρίωση και τις ρυθμίσεις παραμέτρων σας
 από φακέλους και αποθετήρια Git, δημιουργεί από αυτά ένα ευρετήριο με δυνατότητα αναζήτησης και έναν γράφο γνώσης και απαντά σε ερωτήσεις σχετικά με αυτά:
 μέσω της διεπαφής ιστού, ενός HTTP API, της γραμμής εντολών και του **Model Context Protocol (MCP)**, της διεπαφής που χρησιμοποιούν πράκτορες
@@ -46,20 +49,13 @@ description: "Μια μηχανή γνώσης που λειτουργεί κα�
 
 ## Πώς συνδέονται τα επιμέρους μέρη {#how-the-parts-fit-together}
 
-```text
- Folders and Git repositories (read-only)
-            |  indexing: scan, analyze, chunk, embed
-            v
- +-------------------------------------------------------------+
- | ContextIndex                                                |
- |  management database: users, settings, projects, runs       |
- |  one knowledge database per project: documents, chunks,     |
- |  vectors, entities, relationships (SQLite or PostgreSQL)    |
- +-------------------------------------------------------------+
-      |              |                |                 |
-  web interface   HTTP API     MCP (stdio, HTTP)       CLI
-   (browser)      (/api)       (coding agents)    (contextindex)
-```
+<ThemedImage
+  alt="Πώς λειτουργεί το ContextIndex: ο κώδικας, η τεκμηρίωση και τα σχήματα βάσεων δεδομένων σας αναλύονται, μετατρέπονται σε embeddings και ευρετηριάζονται σε έναν γράφο γνώσης στον υπολογιστή σας· εσείς και οι πράκτορες προγραμματισμού AI (μέσω MCP και του HTTP API) λαμβάνετε απαντήσεις με πηγές που παραπέμπουν σε αρχείο και γραμμή."
+  sources={{
+    light: useBaseUrl('/img/diagrams/how-it-works-light.svg'),
+    dark: useBaseUrl('/img/diagrams/how-it-works-dark.svg'),
+  }}
+/>
 
 Το ContextIndex αποτελείται από δύο προγράμματα:
 

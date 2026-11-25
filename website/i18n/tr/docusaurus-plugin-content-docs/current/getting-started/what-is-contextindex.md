@@ -3,6 +3,9 @@ title: "ContextIndex nedir?"
 description: "Kodunuzu ve belgelerinizi dizinleyen ve kodlama ajanlarınıza kaynaklarla desteklenen kanıtlarla yanıt veren, önce çevrimdışı çalışmayı esas alan bir bilgi motoru."
 ---
 
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
 ContextIndex, **yazılım projeleri için bir bilgi ve bağlam motorudur**. Klasörlerden ve Git depolarından kaynak kodunuzu, belgelerinizi ve
 yapılandırmanızı okur, bunlardan aranabilir bir dizin ve bilgi grafı oluşturur ve bunlarla ilgili soruları yanıtlar: web arayüzünde,
 HTTP API üzerinden, komut satırında ve Claude Code, VS Code veya Cursor gibi kodlama ajanlarının araçları çağırmak için kullandığı
@@ -47,20 +50,13 @@ açık ve koyu temayla kullanılabilir.
 
 ## Bileşenler birlikte nasıl çalışır {#how-the-parts-fit-together}
 
-```text
- Folders and Git repositories (read-only)
-            |  indexing: scan, analyze, chunk, embed
-            v
- +-------------------------------------------------------------+
- | ContextIndex                                                |
- |  management database: users, settings, projects, runs       |
- |  one knowledge database per project: documents, chunks,     |
- |  vectors, entities, relationships (SQLite or PostgreSQL)    |
- +-------------------------------------------------------------+
-      |              |                |                 |
-  web interface   HTTP API     MCP (stdio, HTTP)       CLI
-   (browser)      (/api)       (coding agents)    (contextindex)
-```
+<ThemedImage
+  alt="ContextIndex nasıl çalışır: Kodunuz, belgeleriniz ve veritabanı şemalarınız kendi bilgisayarınızda analiz edilir, gömülür ve bir bilgi grafında dizinlenir; siz ve yapay zekâ kodlama ajanları (MCP ve HTTP API üzerinden) kaynakları dosya ve satıra kadar belirtilen yanıtlar alırsınız."
+  sources={{
+    light: useBaseUrl('/img/diagrams/how-it-works-light.svg'),
+    dark: useBaseUrl('/img/diagrams/how-it-works-dark.svg'),
+  }}
+/>
 
 ContextIndex iki programdan oluşur:
 
