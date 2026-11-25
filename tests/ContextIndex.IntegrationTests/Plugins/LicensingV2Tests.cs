@@ -32,7 +32,9 @@ public sealed class LicensingV2Tests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        factory = new PackageWebFactory();
+        // These tests use the offline path (activation request and seat certificate files, local claims): allowed by the server setting and by
+        // licenses issued for offline use. The online path is covered by LicenseServiceTests.
+        factory = new PackageWebFactory(new Dictionary<string, string?> { ["ContextIndex:Plugins:Licensing:AllowOfflineActivation"] = "true" });
         await factory.EnsureAdminAsync();
         admin = await factory.LoginAsync("admin", WebTestFactory.AdminPassword);
     }
@@ -88,6 +90,7 @@ public sealed class LicensingV2Tests : IAsyncLifetime
             FormatVersion = 2, LicenseId = licenseId, Customer = new LicenseCustomer(Buyer, "Bea Buyer", "Example GmbH"), PluginIds = [Id],
             IssuedAt = DateTimeOffset.UtcNow.AddMinutes(-5), ExpiresAt = DateTimeOffset.UtcNow.AddDays(200), GraceDays = 5, Features = ["scenarios"],
             Seats = new LicenseSeats { Count = 2, Assigned = [new LicenseSeat(1, Buyer, instance, null, DateTimeOffset.UtcNow.AddMinutes(-5))] },
+            OfflineActivation = true,
         };
         return change is null ? payload : change(payload);
     }
@@ -228,12 +231,19 @@ public sealed class LicensingV2Tests : IAsyncLifetime
         var info = await claimed.Content.ReadFromJsonAsync<JsonElement>(Ct);
         Assert.Equal(PluginLicenseStates.Valid, State(info));
         Assert.Equal("claim", info.GetProperty("details").GetProperty("seats").GetProperty("thisSeat").GetProperty("source").GetString());
-        // One seat: a seat certificate on top is refused until the claim is released.
-        var certificate = SeatFiles.IssueCertificate(new SeatCertificate
+        // One seat: a certificate for another seat number is refused (the license has one seat); the publisher's certificate for the claimed seat
+        // confirms it and takes over (signed instead of honour-based).
+        SeatCertificate Certificate(int seat) => new()
         {
-            CertificateId = "SEAT-X", LicenseId = "LIC-R", SubscriptionId = "LIC-R", PluginIds = [Id], Seat = 1, Email = Buyer, InstanceId = instance, IssuedAt = DateTimeOffset.UtcNow,
-        }, publisher.PrivateKeyPem);
-        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsync($"/api/v1/admin/plugins/licenses/{Id}/seats/certificate", new ByteArrayContent(certificate), Ct)).StatusCode);
+            CertificateId = "SEAT-X" + seat, LicenseId = "LIC-R", SubscriptionId = "LIC-R", PluginIds = [Id], Seat = seat, Email = Buyer, InstanceId = instance, IssuedAt = DateTimeOffset.UtcNow,
+        };
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsync($"/api/v1/admin/plugins/licenses/{Id}/seats/certificate",
+            new ByteArrayContent(SeatFiles.IssueCertificate(Certificate(2), publisher.PrivateKeyPem)), Ct)).StatusCode);
+        var confirmed = await admin.PutAsync($"/api/v1/admin/plugins/licenses/{Id}/seats/certificate",
+            new ByteArrayContent(SeatFiles.IssueCertificate(Certificate(1), publisher.PrivateKeyPem)), Ct);
+        Assert.True(confirmed.StatusCode == HttpStatusCode.OK, await confirmed.Content.ReadAsStringAsync(Ct));
+        Assert.Equal("certificate", (await confirmed.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("details").GetProperty("seats").GetProperty("thisSeat")
+            .GetProperty("source").GetString());
         Assert.Contains(await factory.AuditAsync("plugin.license.seat-activated"), a => a.Success);
     }
 
@@ -262,7 +272,7 @@ public sealed class LicensingV2Tests : IAsyncLifetime
             Assert.Contains("seat 1 for buyer@example.com (license)", set.Output, StringComparison.Ordinal);
 
             var receipt = Path.Combine(work, "receipt.ciseatrcpt");
-            var deactivated = await CliRunner.RunAsync(data, null, "plugins", "seat-deactivate", Id, "--out", receipt, "--reason", "replaced laptop");
+            var deactivated = await CliRunner.RunAsync(data, null, "plugins", "seat-deactivate", Id, "--out", receipt, "--reason", "replaced laptop", "--yes");
             Assert.True(deactivated.ExitCode == 0, deactivated.Error + deactivated.Output);
             var check = SeatFiles.ReadReceipt(await File.ReadAllBytesAsync(receipt, Ct));
             Assert.True(check.Valid, check.Message);
@@ -272,7 +282,11 @@ public sealed class LicensingV2Tests : IAsyncLifetime
             Assert.Contains($"receipt {check.Payload.ReceiptId}", shown.Output, StringComparison.Ordinal);
             var refused = await CliRunner.RunAsync(data, null, "plugins", "seat-request", Id, "--email", Buyer, "--out", Path.Combine(work, "r.ciseatreq"));
             Assert.NotEqual(0, refused.ExitCode);
-            Assert.Contains("does not match an enabled account", refused.Error, StringComparison.Ordinal);
+            // Offline activation is off on this data directory (the default): the activation request file is refused with the reason.
+            Assert.Contains("Offline activation is switched off", refused.Error, StringComparison.Ordinal);
+            var online = await CliRunner.RunAsync(data, null, "plugins", "seat-activate-online", Id, "--email", Buyer);
+            Assert.NotEqual(0, online.ExitCode);
+            Assert.Contains("names no license service", online.Error, StringComparison.Ordinal);
         }
         finally
         {
@@ -326,19 +340,31 @@ public sealed class PublisherLicenseToolTests : IDisposable
         // A purchase: 2 seats for 1 year, bound to the buyer's e-mail; seat 1 assigned to installation A.
         Ok(await ToolAsync("license", "issue", "--key", key, "--out", license, "--plugin", "acme.tool,acme.tables", "--customer-email", "buyer@example.com",
             "--organization", "Example GmbH", "--seats", "2", "--assign", $"seat=1;email=buyer@example.com;instance={installationA}",
-            "--expires", DateTime.UtcNow.AddDays(365).ToString("yyyy-MM-dd"), "--grace-days", "14", "--license-id", "LIC-T", "--ledger", ledger));
+            "--expires", DateTime.UtcNow.AddDays(365).ToString("yyyy-MM-dd"), "--grace-days", "14", "--license-id", "LIC-T", "--ledger", ledger,
+            "--service-url", "https://licensing.example.test/"));
+        // Without a license service the publisher must arrange offline activation explicitly.
+        Assert.Contains("--service-url", (await ToolAsync("license", "issue", "--key", key, "--out", Path.Combine(work, "x.cilic"), "--plugin", "acme.tool",
+            "--customer-email", "buyer@example.com", "--seats", "1")).Error, StringComparison.Ordinal);
         var inspect = await ToolAsync("license", "inspect", license, "--public-key", publicKey);
         Ok(inspect);
         Assert.Contains("License:   LIC-T (format 2)", inspect.Output, StringComparison.Ordinal);
         Assert.Contains("2 installation seat(s), 1 assigned", inspect.Output, StringComparison.Ordinal);
         Assert.Contains("Status:    valid", inspect.Output, StringComparison.Ordinal);
+        Assert.Contains("Hardware:  2 of the bound components must match", inspect.Output, StringComparison.Ordinal);
+        Assert.Contains("Activation: online only", inspect.Output, StringComparison.Ordinal);
+        var policy = LicenseVerifier.Peek(await File.ReadAllBytesAsync(license, Ct)).Payload!.Hardware!;
 
         // Installation B asks for a seat (signed request) -> seat certificate for seat 2; a third installation finds no free seat.
         using var keyB = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+        // Requests carry the component hashes of the requesting machine (here: made-up hardware values per installation).
+        IReadOnlyDictionary<string, string> Hardware(string instance, string disk = "disk-1") => MachineIdentity.FromValues(new Dictionary<string, string>
+        {
+            [MachineFingerprint.OsMachineId] = "os-" + instance, [MachineFingerprint.SystemBoard] = "board-" + instance, [MachineFingerprint.DiskSerial] = disk + instance,
+        }).Fingerprint(policy, instance);
         SeatActivationRequest RequestFor(string instance, string? receipt = null) => new()
         {
             RequestId = "REQ-" + Guid.NewGuid().ToString("N")[..8], LicenseId = "LIC-T", SubscriptionId = "LIC-T", PluginIds = ["acme.tool", "acme.tables"], InstanceId = instance,
-            Email = "dev@example.com", RequestedAt = DateTimeOffset.UtcNow, ReplacesReceipt = receipt,
+            Email = "dev@example.com", RequestedAt = DateTimeOffset.UtcNow, ReplacesReceipt = receipt, Machine = Hardware(instance),
         };
         var requestB = Path.Combine(work, "b.ciseatreq");
         await File.WriteAllBytesAsync(requestB, SeatFiles.CreateRequest(RequestFor(installationB), keyB), Ct);
@@ -349,6 +375,7 @@ public sealed class PublisherLicenseToolTests : IDisposable
         var certificate = SeatFiles.VerifyCertificate(await File.ReadAllBytesAsync(seatB, Ct), _ => PublisherKeys.ParsePublicKey(File.ReadAllText(publicKey)));
         Assert.True(certificate.Valid, certificate.Message);
         Assert.Equal(installationB, certificate.Payload!.InstanceId);
+        Assert.True(MachineFingerprint.SameBinding(Hardware(installationB), certificate.Payload.Machine));
         // By default the certificate ends with the license term plus its grace period.
         var issued = LicenseVerifier.Peek(await File.ReadAllBytesAsync(license, Ct)).Payload!;
         Assert.Equal(issued.ExpiresAt!.Value.AddDays(14), certificate.Payload.ValidUntil);
@@ -403,6 +430,27 @@ public sealed class PublisherLicenseToolTests : IDisposable
         Assert.Equal(installationC, moveCertificate.InstanceId);
         var refused = await ToolAsync("license", "replace-seat", replaced, "--key", key, "--seat", "2", "--receipt", stolen, "--ledger", ledger, "--out", Path.Combine(work, "y.cilic"));
         Assert.Equal(2, refused.ExitCode);
+
+        // Installation C gets a new mainboard and disk: a hardware transfer moves its seat; the transfer limit (here 1 per period) refuses a second one.
+        async Task<CliRunner.Result> TransferAsync(string disk)
+        {
+            var file = Path.Combine(work, $"transfer-{disk}.ciseatreq");
+            await File.WriteAllBytesAsync(file, SeatFiles.CreateRequest(RequestFor(installationC) with
+            {
+                Purpose = SeatActivationPurposes.HardwareTransfer, PreviousCertificateId = moveCertificate.CertificateId, Machine = Hardware(installationC, disk),
+            }, null), Ct);
+            return await ToolAsync("seat", "sign-activation", file, "--license", replaced, "--key", key, "--ledger", ledger, "--out", Path.Combine(work, $"transfer-{disk}.ciseat"),
+                "--allow-hash-only", "--transfers-per-period", "1");
+        }
+        var transferred = await TransferAsync("new-disk");
+        Ok(transferred);
+        Assert.Contains("(hardware transfer)", transferred.Output, StringComparison.Ordinal);
+        var newBinding = SeatFiles.PeekCertificate(await File.ReadAllBytesAsync(Path.Combine(work, "transfer-new-disk.ciseat"), Ct))!;
+        Assert.Equal(2, newBinding.Seat);
+        Assert.True(MachineFingerprint.SameBinding(Hardware(installationC, "new-disk"), newBinding.Machine));
+        var limited = await TransferAsync("third-disk");
+        Assert.Equal(2, limited.ExitCode);
+        Assert.Contains("transfer-limit-reached", limited.Error, StringComparison.Ordinal);
         var inspectSeat = await ToolAsync("license", "inspect", seatB, "--public-key", publicKey);
         Ok(inspectSeat);
         Assert.Contains("Seat certificate", inspectSeat.Output, StringComparison.Ordinal);

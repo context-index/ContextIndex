@@ -93,6 +93,12 @@
     {
         <p class="ci-xs ci-muted ci-break">@L["PluginLicenseUploadedBy", License.FileName ?? License.LicenseId ?? "", License.UploadedBy ?? "", Ui.Date(License.UploadedAt)]</p>
     }
+    @if (InternetRequired)
+    {
+        <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-license-internet-required" data-ui-id="admin.plugins.assemblies.card.license.internet-required">
+            @L["PluginActivationInternetRequired"]
+        </Callout>
+    }
     <div class="ci-cluster">
         <label class="ci-pkg-license-upload" data-testid="plugin-license-upload" data-ui-id="admin.plugins.assemblies.card.license.upload">
             <Icon Path="@Icons.Upload" Size="14" />
@@ -125,6 +131,10 @@
     <ChildContent>
         <div class="ci-stack" data-ui-id="admin.plugins.assemblies.card.license.paste-dialog">
             <p class="ci-small">@L["PluginLicensePasteHint"]</p>
+            @if (InternetRequired)
+            {
+                <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-license-paste-internet-required">@L["PluginActivationInternetRequired"]</Callout>
+            }
             <TextField @bind-Value="pasted" Immediate="true" Lines="8" Mono="true" Label="@L["PluginLicensePasteLabel"]" Id="plugin-license-pasted" Error="@ErrorFor("license")"
                        data-testid="plugin-license-pasted" />
         </div>
@@ -138,6 +148,9 @@
 
 @code {
     [Parameter, EditorRequired] public string PluginId { get; set; } = "";
+
+    /// <summary>Seats are activated online here (no offline activation arranged for the installed license): the warning is shown.</summary>
+    private bool InternetRequired => License?.Details?.Activation?.OfflineAvailable != true;
     [Parameter] public PluginLicenseInfo? License { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
 

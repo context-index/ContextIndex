@@ -6072,4 +6072,32 @@
   <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>مشكلة في ترخيص مكوّن إضافي</value></data>
   <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>مشكلة في ترخيص {0}: {1}</value></data>
   <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} قد تكون الوظائف المرخَّصة معطَّلة، ويُحتفظ بالبيانات الموجودة.</value></data>
+  <data name="PluginActivationInternetRequired" xml:space="preserve"><value>يتطلب تثبيت هذه الإضافة وتفعيلها اتصالًا بالإنترنت لإتمام التفعيل، ولا يمكن المطالبة بالمقاعد المحجوزة إلا عبر الإنترنت.</value></data>
+  <data name="PluginLicenseState_hardware-changed" xml:space="preserve"><value>تغيَّرت الأجهزة</value></data>
+  <data name="PluginSeatHardware" xml:space="preserve"><value>الربط بالأجهزة: يجب أن يتطابق {0} من المكوّنات المرتبطة · هذا الجهاز: {1}</value></data>
+  <data name="PluginSeatHardwareContainer" xml:space="preserve"><value>حاوية: احفظ مجلد البيانات على وحدة تخزين دائمة</value></data>
+  <data name="PluginSeatHardwareVirtual" xml:space="preserve"><value>جهاز افتراضي: يُحتسب مفتاح المثيل الموجود في مجلد البيانات مكوّنًا</value></data>
+  <data name="PluginSeatHardwareChanged" xml:space="preserve"><value>المقعد {0} في هذا التثبيت مرتبط بأجهزة أخرى: يتطابق {1} من أصل {2} من المكوّنات، والمطلوب {3}. انقل المقعد إلى هذا الجهاز عبر الإنترنت (يتطلب ذلك اتصالًا بالإنترنت، ويحدّ الناشر من عدد عمليات النقل في كل فترة).</value></data>
+  <data name="PluginSeatTransfer" xml:space="preserve"><value>النقل إلى هذه الأجهزة</value></data>
+  <data name="PluginSeatTransferred" xml:space="preserve"><value>نُقل المقعد إلى هذه الأجهزة.</value></data>
+  <data name="PluginSeatOnlineHint" xml:space="preserve"><value>تُفعَّل المقاعد عبر الإنترنت من خلال خدمة الترخيص لدى الناشر، بما فيها المقاعد المحجوزة. وعند تحرير مقعد يُبلَّغ بذلك إلى الخدمة ويُحتفظ بإيصال موقَّع.</value></data>
+  <data name="PluginSeatNoService" xml:space="preserve"><value>لا يذكر الترخيص أي خدمة ترخيص، لذا لا يمكن استخدام إلا المقاعد المخصَّصة في الترخيص. اطلب من الناشر ترخيصًا يدعم التفعيل عبر الإنترنت.</value></data>
+  <data name="PluginSeatActivate" xml:space="preserve"><value>تفعيل مقعد</value></data>
+  <data name="PluginSeatActivateTitle" xml:space="preserve"><value>تفعيل مقعد عبر الإنترنت</value></data>
+  <data name="PluginSeatActivateHint" xml:space="preserve"><value>يُوقَّع الطلب بمفتاح هذا التثبيت، ولا يحمل سوى قيم تجزئة لمكوّنات أجهزة هذا الجهاز. وتعيد خدمة الترخيص لدى الناشر شهادة المقعد، ثم تعمل الإضافة دون اتصال حتى انتهاء الترخيص.</value></data>
+  <data name="PluginSeatClaimOnline" xml:space="preserve"><value>التفعيل عبر الإنترنت</value></data>
+  <data name="PluginSeatOtherHardware" xml:space="preserve"><value>أجهزة أخرى</value></data>
+  <data name="Svc_LicenseOfflineActivationOff" xml:space="preserve"><value>التفعيل دون اتصال معطَّل على هذا الخادم: فعِّل المقعد عبر الإنترنت (يتطلب ذلك اتصالًا بالإنترنت). ولا يجوز للتثبيتات التي لا تملك اتصالًا بالإنترنت تشغيل ContextIndex:Plugins:Licensing:AllowOfflineActivation إلا بالاتفاق مع الناشر.</value></data>
+  <data name="Svc_LicenseOfflineNotInLicense" xml:space="preserve"><value>لا يسمح الترخيص {0} إلا بالتفعيل عبر الإنترنت، ويتطلب التفعيل دون اتصال ترخيصًا أصدره الناشر للاستخدام دون اتصال.</value></data>
+  <data name="Svc_LicenseReservedSeatOnlineOnly" xml:space="preserve"><value>لا يمكن المطالبة بالمقاعد المحجوزة إلا عبر الإنترنت: فعِّل المقعد {0} عبر الإنترنت (يتطلب ذلك اتصالًا بالإنترنت).</value></data>
+  <data name="Svc_LicenseNoService" xml:space="preserve"><value>لا يذكر الترخيص {0} أي خدمة ترخيص، لذا لا يمكن تفعيل أي مقعد عبر الإنترنت. اطلب من الناشر ترخيصًا يدعم التفعيل عبر الإنترنت.</value></data>
+  <data name="Svc_LicenseServiceUnreachable" xml:space="preserve"><value>لا يوجد اتصال بخدمة الترخيص {0}. يتطلب تثبيت هذه الإضافة وتفعيلها اتصالًا بالإنترنت: صِل هذا الخادم بالإنترنت ثم حاول مرة أخرى.</value></data>
+  <data name="Svc_LicenseServiceUnavailable" xml:space="preserve"><value>خدمة الترخيص {0} غير متاحة حاليًا ({1})؛ حاول مرة أخرى لاحقًا.</value></data>
+  <data name="Svc_LicenseServiceRefused" xml:space="preserve"><value>رفضت خدمة الترخيص {0} التفعيل ({1}): {2}</value></data>
+  <data name="Svc_LicenseServiceSeatUnavailable" xml:space="preserve"><value>جميع مقاعد الترخيص {0} مستخدمة: حرِّر مقعدًا في تثبيت آخر أو اشترِ مقاعد إضافية.</value></data>
+  <data name="Svc_LicenseServiceTransferLimit" xml:space="preserve"><value>نُقل هذا المقعد إلى أجهزة أخرى بالعدد الأقصى الذي يسمح به الترخيص، ويمكن إجراء النقل التالي اعتبارًا من {0}.</value></data>
+  <data name="Svc_LicenseServiceLicenseInvalid" xml:space="preserve"><value>لم تعد خدمة الترخيص {0} تقبل الترخيص {1} ({2})؛ تواصل مع الناشر.</value></data>
+  <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>أرسلت خدمة الترخيص {0} ردًّا لا يطابق الطلب، ولم يُغيَّر أي شيء.</value></data>
+  <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>لا يوجد في هذا التثبيت أي مقعد مرتبط بأجهزة أخرى؛ فعِّل مقعدًا بدلًا من ذلك.</value></data>
+  <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>التفعيل عبر الإنترنت غير متاح في هذه العملية.</value></data>
 </root>

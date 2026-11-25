@@ -6072,4 +6072,32 @@
   <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>Problem mit einer Plugin-Lizenz</value></data>
   <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>Lizenzproblem bei {0}: {1}</value></data>
   <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} Lizenzpflichtige Funktionen können deaktiviert sein; vorhandene Daten bleiben erhalten.</value></data>
+  <data name="PluginActivationInternetRequired" xml:space="preserve"><value>Für die Installation und Aktivierung dieses Plugins ist eine Internetverbindung nötig; reservierte Plätze lassen sich nur online beanspruchen.</value></data>
+  <data name="PluginLicenseState_hardware-changed" xml:space="preserve"><value>Hardware geändert</value></data>
+  <data name="PluginSeatHardware" xml:space="preserve"><value>Hardwarebindung: {0} der gebundenen Komponenten müssen übereinstimmen · diese Maschine: {1}</value></data>
+  <data name="PluginSeatHardwareContainer" xml:space="preserve"><value>Container: Lege den Datenordner auf ein dauerhaftes Volume</value></data>
+  <data name="PluginSeatHardwareVirtual" xml:space="preserve"><value>virtuelle Maschine: Der Instanzschlüssel im Datenordner zählt als Komponente</value></data>
+  <data name="PluginSeatHardwareChanged" xml:space="preserve"><value>Platz {0} dieser Installation ist an andere Hardware gebunden: {1} von {2} Komponenten stimmen überein, {3} sind nötig. Übertrage den Platz online auf diese Maschine (dafür brauchst du eine Internetverbindung; der Herausgeber begrenzt die Übertragungen pro Zeitraum).</value></data>
+  <data name="PluginSeatTransfer" xml:space="preserve"><value>Auf diese Hardware übertragen</value></data>
+  <data name="PluginSeatTransferred" xml:space="preserve"><value>Der Platz wurde auf diese Hardware übertragen.</value></data>
+  <data name="PluginSeatOnlineHint" xml:space="preserve"><value>Plätze werden online über den Lizenzdienst des Herausgebers aktiviert, auch reservierte Plätze. Gibst du einen Platz frei, wird das dem Dienst gemeldet, und eine signierte Quittung bleibt erhalten.</value></data>
+  <data name="PluginSeatNoService" xml:space="preserve"><value>Die Lizenz nennt keinen Lizenzdienst, deshalb sind nur Plätze nutzbar, die in der Lizenz zugewiesen sind. Bitte den Herausgeber um eine Lizenz mit Online-Aktivierung.</value></data>
+  <data name="PluginSeatActivate" xml:space="preserve"><value>Platz aktivieren</value></data>
+  <data name="PluginSeatActivateTitle" xml:space="preserve"><value>Platz online aktivieren</value></data>
+  <data name="PluginSeatActivateHint" xml:space="preserve"><value>Die Anforderung wird mit dem Schlüssel dieser Installation signiert und enthält nur Hashes der Hardwarekomponenten dieser Maschine. Der Lizenzdienst des Herausgebers liefert das Platzzertifikat; danach funktioniert das Plugin offline, bis die Lizenz endet.</value></data>
+  <data name="PluginSeatClaimOnline" xml:space="preserve"><value>Online aktivieren</value></data>
+  <data name="PluginSeatOtherHardware" xml:space="preserve"><value>andere Hardware</value></data>
+  <data name="Svc_LicenseOfflineActivationOff" xml:space="preserve"><value>Die Offline-Aktivierung ist auf diesem Server ausgeschaltet: Aktiviere den Platz online (dafür brauchst du eine Internetverbindung). Nur nach Absprache mit dem Herausgeber dürfen Installationen ohne Internetzugang ContextIndex:Plugins:Licensing:AllowOfflineActivation einschalten.</value></data>
+  <data name="Svc_LicenseOfflineNotInLicense" xml:space="preserve"><value>Die Lizenz {0} erlaubt nur die Online-Aktivierung; für die Offline-Aktivierung brauchst du eine Lizenz, die der Herausgeber für die Offline-Nutzung ausgestellt hat.</value></data>
+  <data name="Svc_LicenseReservedSeatOnlineOnly" xml:space="preserve"><value>Reservierte Plätze lassen sich nur online beanspruchen: Aktiviere Platz {0} online (dafür brauchst du eine Internetverbindung).</value></data>
+  <data name="Svc_LicenseNoService" xml:space="preserve"><value>Die Lizenz {0} nennt keinen Lizenzdienst, deshalb lässt sich kein Platz online aktivieren. Bitte den Herausgeber um eine Lizenz mit Online-Aktivierung.</value></data>
+  <data name="Svc_LicenseServiceUnreachable" xml:space="preserve"><value>Keine Verbindung zum Lizenzdienst {0}. Für die Installation und Aktivierung dieses Plugins ist eine Internetverbindung nötig: Verbinde diesen Server mit dem Internet und versuche es erneut.</value></data>
+  <data name="Svc_LicenseServiceUnavailable" xml:space="preserve"><value>Der Lizenzdienst {0} ist im Moment nicht verfügbar ({1}); versuche es später erneut.</value></data>
+  <data name="Svc_LicenseServiceRefused" xml:space="preserve"><value>Der Lizenzdienst {0} hat die Aktivierung abgelehnt ({1}): {2}</value></data>
+  <data name="Svc_LicenseServiceSeatUnavailable" xml:space="preserve"><value>Alle Plätze der Lizenz {0} sind belegt: Gib einen Platz auf einer anderen Installation frei oder kaufe weitere Plätze.</value></data>
+  <data name="Svc_LicenseServiceTransferLimit" xml:space="preserve"><value>Dieser Platz wurde so oft auf andere Hardware übertragen, wie die Lizenz es erlaubt; die nächste Übertragung ist ab {0} möglich.</value></data>
+  <data name="Svc_LicenseServiceLicenseInvalid" xml:space="preserve"><value>Der Lizenzdienst {0} akzeptiert die Lizenz {1} nicht mehr ({2}); wende dich an den Herausgeber.</value></data>
+  <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>Der Lizenzdienst {0} hat eine Antwort geschickt, die nicht zur Anforderung passt; es wurde nichts geändert.</value></data>
+  <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>Diese Installation hat keinen Platz, der an andere Hardware gebunden ist; aktiviere stattdessen einen Platz.</value></data>
+  <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>Die Online-Aktivierung ist in diesem Prozess nicht verfügbar.</value></data>
 </root>

@@ -160,14 +160,18 @@ internal static class TestPackages
     }
 }
 
-public sealed class PackageWebFactory : WebTestFactory
+/// <param name="extra">More settings (for example the licensing options).</param>
+/// <param name="services">More test services (for example a fake license service behind the license service's HTTP client).</param>
+public sealed class PackageWebFactory(IReadOnlyDictionary<string, string?>? extra = null, Action<IServiceCollection>? services = null) : WebTestFactory
 {
     protected override IReadOnlyDictionary<string, string?> Settings { get; } = new Dictionary<string, string?>
     {
         ["ContextIndex:Plugins:Enabled"] = "true",
         ["ContextIndex:Plugins:PackageInstallAvailable"] = "true",
         ["ContextIndex:Plugins:MaxPackageSizeMegabytes"] = "2",
-    };
+    }.Concat(extra ?? new Dictionary<string, string?>()).ToDictionary(p => p.Key, p => p.Value);
+
+    protected override void ConfigureTestServices(IServiceCollection collection) => services?.Invoke(collection);
 
     public string Plugins => Path.Combine(DataDirectory, "plugins");
 

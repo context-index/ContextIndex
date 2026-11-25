@@ -6072,4 +6072,32 @@
   <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>Πρόβλημα άδειας πρόσθετου</value></data>
   <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>Πρόβλημα άδειας του {0}: {1}</value></data>
   <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} Οι λειτουργίες που απαιτούν άδεια ενδέχεται να είναι απενεργοποιημένες· τα υπάρχοντα δεδομένα διατηρούνται.</value></data>
+  <data name="PluginActivationInternetRequired" xml:space="preserve"><value>Η εγκατάσταση και η ενεργοποίηση αυτού του πρόσθετου απαιτούν σύνδεση στο Διαδίκτυο για την ενεργοποίηση. Οι δεσμευμένες θέσεις διεκδικούνται μόνο online.</value></data>
+  <data name="PluginLicenseState_hardware-changed" xml:space="preserve"><value>Το υλικό άλλαξε</value></data>
+  <data name="PluginSeatHardware" xml:space="preserve"><value>Δέσμευση υλικού: πρέπει να ταιριάζουν {0} από τα δεσμευμένα εξαρτήματα · αυτό το μηχάνημα: {1}</value></data>
+  <data name="PluginSeatHardwareContainer" xml:space="preserve"><value>κοντέινερ: κρατήστε τον φάκελο δεδομένων σε μόνιμο τόμο</value></data>
+  <data name="PluginSeatHardwareVirtual" xml:space="preserve"><value>εικονική μηχανή: το κλειδί εγκατάστασης στον φάκελο δεδομένων μετράει ως εξάρτημα</value></data>
+  <data name="PluginSeatHardwareChanged" xml:space="preserve"><value>Η θέση {0} αυτής της εγκατάστασης είναι δεσμευμένη σε άλλο υλικό: ταιριάζουν {1} από {2} εξαρτήματα, χρειάζονται {3}. Μεταφέρετε τη θέση online σε αυτό το μηχάνημα (απαιτείται σύνδεση στο Διαδίκτυο και ο εκδότης περιορίζει τις μεταφορές ανά περίοδο).</value></data>
+  <data name="PluginSeatTransfer" xml:space="preserve"><value>Μεταφορά σε αυτό το υλικό</value></data>
+  <data name="PluginSeatTransferred" xml:space="preserve"><value>Η θέση μεταφέρθηκε σε αυτό το υλικό.</value></data>
+  <data name="PluginSeatOnlineHint" xml:space="preserve"><value>Οι θέσεις ενεργοποιούνται online μέσω της υπηρεσίας αδειών του εκδότη, και οι δεσμευμένες. Η αποδέσμευση θέσης αναφέρεται στην υπηρεσία και διατηρείται υπογεγραμμένη απόδειξη.</value></data>
+  <data name="PluginSeatNoService" xml:space="preserve"><value>Η άδεια δεν ορίζει υπηρεσία αδειών, οπότε μπορούν να χρησιμοποιηθούν μόνο οι θέσεις που εκχωρούνται στην άδεια. Ζητήστε από τον εκδότη άδεια με online ενεργοποίηση.</value></data>
+  <data name="PluginSeatActivate" xml:space="preserve"><value>Ενεργοποίηση θέσης</value></data>
+  <data name="PluginSeatActivateTitle" xml:space="preserve"><value>Ενεργοποίηση θέσης online</value></data>
+  <data name="PluginSeatActivateHint" xml:space="preserve"><value>Το αίτημα υπογράφεται με το κλειδί αυτής της εγκατάστασης και περιέχει μόνο κατακερματισμούς των εξαρτημάτων υλικού αυτού του μηχανήματος. Η υπηρεσία αδειών του εκδότη επιστρέφει το πιστοποιητικό θέσης και στη συνέχεια το πρόσθετο λειτουργεί χωρίς σύνδεση μέχρι να λήξει η άδεια.</value></data>
+  <data name="PluginSeatClaimOnline" xml:space="preserve"><value>Ενεργοποίηση online</value></data>
+  <data name="PluginSeatOtherHardware" xml:space="preserve"><value>άλλο υλικό</value></data>
+  <data name="Svc_LicenseOfflineActivationOff" xml:space="preserve"><value>Η ενεργοποίηση χωρίς σύνδεση είναι απενεργοποιημένη σε αυτόν τον διακομιστή: ενεργοποιήστε τη θέση online (απαιτείται σύνδεση στο Διαδίκτυο). Μόνο κατόπιν συμφωνίας με τον εκδότη μπορούν οι εγκαταστάσεις χωρίς πρόσβαση στο Διαδίκτυο να ενεργοποιήσουν το ContextIndex:Plugins:Licensing:AllowOfflineActivation.</value></data>
+  <data name="Svc_LicenseOfflineNotInLicense" xml:space="preserve"><value>Η άδεια {0} επιτρέπει μόνο online ενεργοποίηση. Η ενεργοποίηση χωρίς σύνδεση απαιτεί άδεια που εξέδωσε ο εκδότης για χρήση χωρίς σύνδεση.</value></data>
+  <data name="Svc_LicenseReservedSeatOnlineOnly" xml:space="preserve"><value>Οι δεσμευμένες θέσεις διεκδικούνται μόνο online: ενεργοποιήστε τη θέση {0} online (απαιτείται σύνδεση στο Διαδίκτυο).</value></data>
+  <data name="Svc_LicenseNoService" xml:space="preserve"><value>Η άδεια {0} δεν ορίζει υπηρεσία αδειών, οπότε καμία θέση δεν μπορεί να ενεργοποιηθεί online. Ζητήστε από τον εκδότη άδεια με online ενεργοποίηση.</value></data>
+  <data name="Svc_LicenseServiceUnreachable" xml:space="preserve"><value>Δεν υπάρχει σύνδεση με την υπηρεσία αδειών {0}. Η εγκατάσταση και η ενεργοποίηση αυτού του πρόσθετου απαιτούν σύνδεση στο Διαδίκτυο: συνδέστε αυτόν τον διακομιστή στο Διαδίκτυο και δοκιμάστε ξανά.</value></data>
+  <data name="Svc_LicenseServiceUnavailable" xml:space="preserve"><value>Η υπηρεσία αδειών {0} δεν είναι διαθέσιμη αυτή τη στιγμή ({1}). Δοκιμάστε ξανά αργότερα.</value></data>
+  <data name="Svc_LicenseServiceRefused" xml:space="preserve"><value>Η υπηρεσία αδειών {0} απέρριψε την ενεργοποίηση ({1}): {2}</value></data>
+  <data name="Svc_LicenseServiceSeatUnavailable" xml:space="preserve"><value>Όλες οι θέσεις της άδειας {0} χρησιμοποιούνται: αποδεσμεύστε μια θέση σε άλλη εγκατάσταση ή αγοράστε περισσότερες θέσεις.</value></data>
+  <data name="Svc_LicenseServiceTransferLimit" xml:space="preserve"><value>Αυτή η θέση μεταφέρθηκε σε άλλο υλικό όσες φορές επιτρέπει η άδεια. Η επόμενη μεταφορά είναι δυνατή από {0}.</value></data>
+  <data name="Svc_LicenseServiceLicenseInvalid" xml:space="preserve"><value>Η υπηρεσία αδειών {0} δεν δέχεται πλέον την άδεια {1} ({2}). Επικοινωνήστε με τον εκδότη.</value></data>
+  <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>Η υπηρεσία αδειών {0} έστειλε απάντηση που δεν αντιστοιχεί στο αίτημα. Δεν άλλαξε τίποτα.</value></data>
+  <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>Αυτή η εγκατάσταση δεν έχει θέση δεσμευμένη σε άλλο υλικό. Ενεργοποιήστε μια θέση.</value></data>
+  <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>Η online ενεργοποίηση δεν είναι διαθέσιμη σε αυτή τη διεργασία.</value></data>
 </root>

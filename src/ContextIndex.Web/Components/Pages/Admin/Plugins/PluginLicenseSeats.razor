@@ -3,9 +3,10 @@
 @using ContextIndex.Infrastructure.Plugins
 @inject IJSRuntime JS
 
-@* Seats of a format-2 license on this installation: the seat this server uses, the seat e-mails and their account match, the seat
-   certificates and receipts, and the seat actions (local activation of a reserved seat, activation request and seat certificate files
-   for offline installations, online activation when the license names a license service, release with a signed receipt). *@
+@* Seats of a format-2 license on this installation: the seat this server uses, its hardware binding, the seat e-mails and their account
+   match, the seat certificates and receipts, and the seat actions. Seats are activated online against the publisher's license service
+   (reserved seats too); a seat bound to other hardware is transferred online. The offline files (activation request, seat certificate,
+   local activation of reserved seats) appear only where the server and the license allow offline activation (by arrangement). *@
 <div class="ci-pkg-seats ci-stack ci-stack-xs" data-testid="plugin-license-seats" data-ui-id="admin.plugins.assemblies.card.license.seats">
     <div class="ci-cluster">
         <span class="ci-label">@L["PluginSeatsTitle"]</span>
@@ -14,12 +15,46 @@
         {
             <StatusChip Kind="StatusKind.Success" Label="@L["PluginSeatThis", mine.Seat, L["PluginSeatSource_" + mine.Source]]" data-testid="plugin-seat-state" />
         }
+        else if (Hardware is { Changed: true })
+        {
+            <StatusChip Kind="StatusKind.Failed" Label="@L["PluginLicenseState_hardware-changed"]" data-testid="plugin-seat-state" />
+        }
         else
         {
             <StatusChip Kind="StatusKind.Failed" Label="@L["PluginLicenseState_seat-not-activated"]" data-testid="plugin-seat-state" />
         }
     </div>
     <p class="ci-xs ci-muted ci-break">@L["PluginSeatInstallation", Seats.InstanceId, Seats.HostFingerprint]</p>
+    @if (Hardware is { } hardware)
+    {
+        <p class="ci-xs ci-muted ci-break" data-testid="plugin-seat-hardware" data-ui-id="admin.plugins.assemblies.card.license.seats.hardware">
+            @L["PluginSeatHardware", hardware.Required, string.Join(", ", hardware.Components)]
+            @if (hardware.Container)
+            {
+                <span> · @L["PluginSeatHardwareContainer"]</span>
+            }
+            else if (hardware.VirtualMachine)
+            {
+                <span> · @L["PluginSeatHardwareVirtual"]</span>
+            }
+        </p>
+        @if (hardware.Changed)
+        {
+            <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-seat-hardware-changed">
+                <div class="ci-stack ci-stack-xs">
+                    <span>@L["PluginSeatHardwareChanged", hardware.ChangedSeat ?? 0, hardware.Matched ?? 0, hardware.Bound ?? 0, hardware.Required]</span>
+                    <span class="ci-cluster">
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Globe" OnClick="TransferAsync" Disabled="busy"
+                                data-testid="plugin-seat-transfer" data-ui-id="admin.plugins.assemblies.card.license.seats.transfer">@L["PluginSeatTransfer"]</Button>
+                    </span>
+                </div>
+            </Callout>
+        }
+    }
+    @if (Activation is { OfflineAvailable: false, ServiceHost: null })
+    {
+        <Callout Tone="Tone.Warning" Dense="true" data-testid="plugin-seat-no-service">@L["PluginSeatNoService"]</Callout>
+    }
 
     @if (Details.Account.SeatEmails.Where(e => !e.Matched).ToList() is { Count: > 0 } mismatches)
     {
@@ -48,10 +83,16 @@
                     {
                         <Badge>@L["PluginSeatReleased"]</Badge>
                     }
-                    else if (seat.Reserved && Seats.ThisSeat is null)
+                    else if (seat.Reserved && Seats.ThisSeat is null && Offline)
                     {
                         <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Check" OnClick="() => ClaimAsync(seat.Seat)" Disabled="busy"
                                 data-testid="plugin-seat-claim" data-ui-id="admin.plugins.assemblies.card.license.seats.claim">@L["PluginSeatClaim"]</Button>
+                    }
+                    else if (seat.Reserved && Seats.ThisSeat is null && Activation?.ServiceHost is not null)
+                    {
+                        @* Reserved seats are claimed online: the license service issues the seat certificate for this seat number. *@
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Globe" OnClick="() => ClaimOnlineAsync(seat.Seat, seat.Email)" Disabled="busy"
+                                data-testid="plugin-seat-claim-online" data-ui-id="admin.plugins.assemblies.card.license.seats.claim-online">@L["PluginSeatClaimOnline"]</Button>
                     }
                 </li>
             }
@@ -70,6 +111,10 @@
                     <Badge Variant="BadgeVariant.Outline" Tone="@(certificate.Verification == "trusted" ? Tone.Success : certificate.Verification == "invalid" ? Tone.Error : Tone.Neutral)">
                         @L["PluginLicenseHostSignature_" + certificate.Verification]
                     </Badge>
+                    @if (certificate.ThisMachine == false && certificate.DeactivatedAt is null)
+                    {
+                        <Badge Variant="BadgeVariant.Outline" Tone="Tone.Warning">@L["PluginSeatOtherHardware"]</Badge>
+                    }
                     @if (certificate.DeactivatedAt is { } released)
                     {
                         <span class="ci-xs ci-muted">@L["PluginSeatCertificateReleased", Ui.Date(released), certificate.DeactivatedBy ?? ""]</span>
@@ -84,21 +129,27 @@
     }
 
     <div class="ci-cluster">
-        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="OpenRequest" Disabled="busy"
-                data-testid="plugin-seat-request" data-ui-id="admin.plugins.assemblies.card.license.seats.request">@L["PluginSeatRequest"]</Button>
-        <label class="ci-pkg-license-upload" data-testid="plugin-seat-import" data-ui-id="admin.plugins.assemblies.card.license.seats.import">
-            <Icon Path="@Icons.Upload" Size="14" />
-            <span>@L["PluginSeatImport"]</span>
-            <InputFile class="visually-hidden" accept=".ciseat,.json" OnChange="ImportAsync" disabled="@busy" aria-label="@L["PluginSeatImportNamed", PluginId]" />
-        </label>
+        @if (Seats.ThisSeat is null && Hardware is not { Changed: true } && (Offline || Activation?.ServiceHost is not null))
+        {
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@(Offline ? Icons.Download : Icons.Globe)" OnClick="OpenRequest" Disabled="busy"
+                    data-testid="plugin-seat-request" data-ui-id="admin.plugins.assemblies.card.license.seats.request">@L["PluginSeatActivate"]</Button>
+        }
+        @if (Offline)
+        {
+            <label class="ci-pkg-license-upload" data-testid="plugin-seat-import" data-ui-id="admin.plugins.assemblies.card.license.seats.import">
+                <Icon Path="@Icons.Upload" Size="14" />
+                <span>@L["PluginSeatImport"]</span>
+                <InputFile class="visually-hidden" accept=".ciseat,.json" OnChange="ImportAsync" disabled="@busy" aria-label="@L["PluginSeatImportNamed", PluginId]" />
+            </label>
+        }
         @if (Seats.ThisSeat is not null)
         {
             <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Unlock" OnClick="OpenDeactivate" Disabled="busy"
                     data-testid="plugin-seat-deactivate" data-ui-id="admin.plugins.assemblies.card.license.seats.deactivate">@L["PluginSeatDeactivate"]</Button>
         }
     </div>
-    <p class="ci-xs ci-text-2">@L["PluginSeatOfflineHint"]</p>
-    @if ((ErrorFor("certificate") ?? ErrorFor("seat")) is { } error)
+    <p class="ci-xs ci-text-2">@(Offline ? L["PluginSeatOfflineHint"] : L["PluginSeatOnlineHint"])</p>
+    @if ((ErrorFor("certificate") ?? ErrorFor("seat") ?? (requestOpen ? null : ErrorFor("license"))) is { } error)
     {
         <Callout Tone="Tone.Error" Dense="true">@error</Callout>
     }
@@ -119,19 +170,26 @@
     }
 </div>
 
-<Dialog @bind-Open="requestOpen" Title="@L["PluginSeatRequestTitle"]" Icon="@Icons.Key" Size="DialogSize.Medium" TestId="plugin-seat-request-dialog">
+<Dialog @bind-Open="requestOpen" Title="@(Offline ? L["PluginSeatRequestTitle"] : L["PluginSeatActivateTitle"])" Icon="@Icons.Key" Size="DialogSize.Medium" TestId="plugin-seat-request-dialog">
     <ChildContent>
         <div class="ci-stack" data-ui-id="admin.plugins.assemblies.card.license.seats.request-dialog">
-            <p class="ci-small">@L["PluginSeatRequestHint"]</p>
+            @if (!Offline)
+            {
+                <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-seat-internet-required">@L["PluginActivationInternetRequired"]</Callout>
+            }
+            <p class="ci-small">@(Offline ? L["PluginSeatRequestHint"] : L["PluginSeatActivateHint"])</p>
             <TextField @bind-Value="email" Immediate="true" Type="email" Label="@L["PluginSeatEmail"]" HelperText="@L["PluginSeatEmailHint"]" Id="plugin-seat-email"
                        Error="@ErrorFor("email")" MaxLength="254" data-testid="plugin-seat-email" />
             <TextField @bind-Value="seatText" Immediate="true" Label="@L["PluginSeatNumber"]" HelperText="@L["PluginSeatNumberHint", Seats.Count]" Id="plugin-seat-number"
                        Error="@ErrorFor("seat")" MaxLength="5" />
-            <label class="ci-pkg-license-upload">
-                <Icon Path="@Icons.Upload" Size="14" />
-                <span>@(replacesReceipt is null ? L["PluginSeatAttachReceipt"] : L["PluginSeatReceiptAttached"])</span>
-                <InputFile class="visually-hidden" accept=".ciseatrcpt,.json" OnChange="AttachReceiptAsync" aria-label="@L["PluginSeatAttachReceipt"]" />
-            </label>
+            @if (Offline)
+            {
+                <label class="ci-pkg-license-upload">
+                    <Icon Path="@Icons.Upload" Size="14" />
+                    <span>@(replacesReceipt is null ? L["PluginSeatAttachReceipt"] : L["PluginSeatReceiptAttached"])</span>
+                    <InputFile class="visually-hidden" accept=".ciseatrcpt,.json" OnChange="AttachReceiptAsync" aria-label="@L["PluginSeatAttachReceipt"]" />
+                </label>
+            }
             @if ((ErrorFor("replacesReceipt") ?? ErrorFor("license")) is { } requestError)
             {
                 <Callout Tone="Tone.Error" Dense="true">@requestError</Callout>
@@ -140,13 +198,16 @@
     </ChildContent>
     <Footer>
         <Button Variant="ButtonVariant.Secondary" OnClick="() => requestOpen = false">@L["Cancel"]</Button>
+        @if (Offline)
+        {
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="ExportRequestAsync" Disabled="@(busy || string.IsNullOrWhiteSpace(email))"
+                    data-testid="plugin-seat-request-export">@L["PluginSeatRequestExport"]</Button>
+        }
         @if (Details.ServiceUrl is not null)
         {
-            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Globe" OnClick="ActivateOnlineAsync" Disabled="@(busy || string.IsNullOrWhiteSpace(email))"
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Globe" OnClick="ActivateOnlineAsync" Disabled="@(busy || string.IsNullOrWhiteSpace(email))"
                     data-testid="plugin-seat-online" data-ui-id="admin.plugins.assemblies.card.license.seats.activate-online">@L["PluginSeatActivateOnline"]</Button>
         }
-        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" OnClick="ExportRequestAsync" Disabled="@(busy || string.IsNullOrWhiteSpace(email))"
-                data-testid="plugin-seat-request-export">@L["PluginSeatRequestExport"]</Button>
     </Footer>
 </Dialog>
 
@@ -174,6 +235,13 @@
 
     private PluginLicenseDetails Details => License.Details!;
     private PluginLicenseSeatsInfo Seats => Details.Seats;
+    private PluginLicenseActivationInfo? Activation => Details.Activation;
+    private PluginLicenseHardwareInfo? Hardware => Details.Hardware;
+    /// <summary>The offline files are available (server setting and a license issued for offline use, by arrangement with the publisher).</summary>
+    private bool Offline => Activation?.OfflineAvailable == true;
+
+    /// <summary>The e-mail a seat is activated for by default: a matching seat e-mail, else the customer's.</summary>
+    private string? DefaultEmail => Details.Account.SeatEmails.FirstOrDefault(e => e.Matched)?.Email ?? (Details.Account.CustomerMatched ? Details.Customer.Email : null);
 
     private bool busy, requestOpen, deactivateOpen, online;
     private string? email, seatText, reason, replacesReceipt;
@@ -181,7 +249,7 @@
     private void OpenRequest()
     {
         FieldErrors.Clear();
-        email = Details.Account.SeatEmails.FirstOrDefault(e => e.Matched)?.Email ?? (Details.Account.CustomerMatched ? Details.Customer.Email : null);
+        email = DefaultEmail;
         seatText = null;
         replacesReceipt = null;
         requestOpen = true;
@@ -266,11 +334,31 @@
         busy = false;
     }
 
+    private async Task ClaimOnlineAsync(int seat, string seatEmail)
+    {
+        FieldErrors.Clear();
+        busy = true;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().ActivateOnlineAsync(scope, PluginId, new SeatActivationBody(seatEmail, seat), ct)),
+                L["PluginSeatActivated"]))
+            await OnChanged.InvokeAsync();
+        busy = false;
+    }
+
+    private async Task TransferAsync()
+    {
+        FieldErrors.Clear();
+        busy = true;
+        var body = new SeatActivationBody(DefaultEmail ?? Details.Customer.Email, Transfer: true);
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().ActivateOnlineAsync(scope, PluginId, body, ct)), L["PluginSeatTransferred"]))
+            await OnChanged.InvokeAsync();
+        busy = false;
+    }
+
     private void OpenDeactivate()
     {
         FieldErrors.Clear();
         reason = null;
-        online = false;
+        online = Details.ServiceUrl is not null;
         deactivateOpen = true;
     }
 

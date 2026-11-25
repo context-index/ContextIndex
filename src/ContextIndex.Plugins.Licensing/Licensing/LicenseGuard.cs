@@ -106,6 +106,8 @@ public sealed class LicenseGuard
                 // when every stored high-water mark was deleted, as long as a newer license or seat certificate was applied).
                 var signed = file is null ? null : LicenseVerifier.Peek(file).Payload?.IssuedAt - LicenseVerifier.IssueSkew;
                 var reading = await clock.ReadAsync(signed, cancellationToken).ConfigureAwait(false);
+                // The hardware is read by the plugin itself (once per process); the host only hands over the data folder's instance key.
+                machine = MachineIdentity.Local(file is null ? null : LicenseBundle.TryRead(file)?.MachineKey);
                 check = await VerifyBestAsync(file, instance, reading.Effective, cancellationToken).ConfigureAwait(false);
                 if (options.RefreshClient is not null && check.License?.Refresh is { } terms && !reading.TamperingSuspected && NeedsRefresh(check, terms, reading.Effective))
                     check = await RefreshAsync(check, instance, reading.Effective, cancellationToken).ConfigureAwait(false);
@@ -175,10 +177,14 @@ public sealed class LicenseGuard
         }
     }
 
+    private volatile MachineIdentity? machine;
+
+    /// <summary>The verification options of this server: its host fingerprint and its hardware (<see cref="MachineIdentity"/>).</summary>
     private LicenseVerificationOptions Options(string instance) => new()
     {
         HostFingerprint = SeatBinding.CurrentHostFingerprint(instance),
         RequireAccountMatch = options.RequireAccountMatch,
+        Machine = machine ?? MachineIdentity.Local(null),
     };
 
     /// <summary>A license renewed online replaces the license inside the host's bundle (seats and account confirmation stay).</summary>
@@ -186,7 +192,7 @@ public sealed class LicenseGuard
         ? new LicenseBundle
         {
             LicenseBytes = license, SeatCertificateBytes = bundle.SeatCertificateBytes, Claims = bundle.Claims, ReleasedSeats = bundle.ReleasedSeats,
-            ReleasedCertificates = bundle.ReleasedCertificates, Account = bundle.Account,
+            ReleasedCertificates = bundle.ReleasedCertificates, Account = bundle.Account, MachineKey = bundle.MachineKey,
         }.ToBytes()
         : license;
 

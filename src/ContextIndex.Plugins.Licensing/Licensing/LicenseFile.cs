@@ -48,14 +48,30 @@ public sealed record LicensePayload
     public string? PreviousLicenseId { get; init; }
     /// <summary>Format 2: the fingerprint of the publisher key that signed the license (also signed, must equal the document's).</summary>
     public string? PublisherKeyFingerprint { get; init; }
-    /// <summary>Format 2: optional HTTPS base address of the publisher's license service (online seat activation and release).</summary>
+    /// <summary>
+    /// Format 2: HTTPS base address of the publisher's license service. Seats are activated online against it (contract:
+    /// docs/LICENSE-SERVICE.md); without it, only seats the license assigns to an installation can be used.
+    /// </summary>
     public string? ServiceUrl { get; init; }
+    /// <summary>
+    /// Format 2: the hardware binding of seats (the k of the k-of-n match and the hash parameters, <see cref="MachineIdentity"/>); null = seats
+    /// are not bound to hardware. Renewals keep the policy of the subscription.
+    /// </summary>
+    public LicenseHardwarePolicy? Hardware { get; init; }
+    /// <summary>
+    /// Format 2: true when the publisher allows offline activation for this license (activation request and seat certificate files,
+    /// local activation of reserved seats). Only by arrangement with the publisher, for installations without internet access; the
+    /// installation must also allow it (<c>ContextIndex:Plugins:Licensing:AllowOfflineActivation</c>). Null or false: online activation only.
+    /// </summary>
+    public bool? OfflineActivation { get; init; }
 
     [JsonIgnore] public bool IsFormat2 => FormatVersion >= 2;
     /// <summary>The plugins this license covers (format 1: <see cref="PluginId"/> only).</summary>
     [JsonIgnore] public IReadOnlyList<string> CoveredPluginIds => PluginIds is { Count: > 0 } ids ? ids : [PluginId];
     /// <summary>The subscription (lineage) id: <see cref="SubscriptionId"/> or, for the first license and format 1, the license id.</summary>
     [JsonIgnore] public string Subscription => string.IsNullOrEmpty(SubscriptionId) ? LicenseId : SubscriptionId;
+    /// <summary>The publisher allows offline activation (<see cref="OfflineActivation"/>).</summary>
+    [JsonIgnore] public bool AllowsOfflineActivation => OfflineActivation == true;
 
     public bool Covers(string pluginId) => CoveredPluginIds.Contains(pluginId, StringComparer.Ordinal);
 }
@@ -96,7 +112,9 @@ public sealed record LicenseSeats
 /// <param name="Email">The e-mail of the person the seat is for (must match an account of the installation).</param>
 /// <param name="InstanceId">The installation bound to the seat; null = reserved for <paramref name="Email"/> and activated locally by the first installation that claims it.</param>
 /// <param name="HostFingerprint">Server seats: <see cref="SeatBinding.HostFingerprint"/> of the server; null = any server of the installation.</param>
-public sealed record LicenseSeat(int Seat, string Email, string? InstanceId, string? HostFingerprint, DateTimeOffset AssignedAt);
+/// <param name="Machine">The hardware binding (<see cref="MachineFingerprint"/>) of the machine that activated the seat; null = not bound to hardware.</param>
+public sealed record LicenseSeat(int Seat, string Email, string? InstanceId, string? HostFingerprint, DateTimeOffset AssignedAt,
+    IReadOnlyDictionary<string, string>? Machine = null);
 
 /// <param name="Url">HTTPS endpoint of the publisher's license service (contract: docs/LICENSING.md).</param>
 /// <param name="MaxOfflineDays">Days the license stays usable without a successful refresh (1-3650).</param>
@@ -118,11 +136,15 @@ public sealed record LicenseDocument
 
 /// <summary>How this installation holds its seat of a format-2 license.</summary>
 /// <param name="Source"><c>license</c> (assigned to this installation in the license), <c>claim</c> (a reserved seat activated locally) or <c>certificate</c> (a seat certificate from the publisher).</param>
-public sealed record LicenseSeatCheck(int Seat, string Email, string Source, string? CertificateId, string? InstanceId, string? HostFingerprint, DateTimeOffset? Since);
+/// <param name="Hardware">How the seat's hardware binding matches this machine; null when the seat is not bound to hardware.</param>
+public sealed record LicenseSeatCheck(int Seat, string Email, string Source, string? CertificateId, string? InstanceId, string? HostFingerprint, DateTimeOffset? Since,
+    LicenseHardwareMatch? Hardware = null);
 
 /// <summary>Result of a license verification.</summary>
 /// <param name="State">One of <see cref="PluginLicenseStates"/>.</param>
-public sealed record LicenseCheck(string State, string Message, LicensePayload? License, DateTimeOffset? ValidUntil, DateTimeOffset? GraceUntil, LicenseSeatCheck? Seat = null)
+/// <param name="Hardware"><see cref="PluginLicenseStates.HardwareChanged"/>: the best match of a seat bound to other hardware (seat number in <paramref name="HardwareSeat"/>).</param>
+public sealed record LicenseCheck(string State, string Message, LicensePayload? License, DateTimeOffset? ValidUntil, DateTimeOffset? GraceUntil, LicenseSeatCheck? Seat = null,
+    LicenseHardwareMatch? Hardware = null, LicenseSeatCheck? HardwareSeat = null)
 {
     public bool IsUsable => PluginLicenseStates.IsUsable(State);
 
@@ -136,6 +158,8 @@ public sealed record LicenseVerificationOptions
     public string? HostFingerprint { get; init; }
     /// <summary>Format 2: require the host's confirmation that the customer and seat e-mails match accounts (default true).</summary>
     public bool RequireAccountMatch { get; init; } = true;
+    /// <summary>This machine (<see cref="MachineIdentity"/>); seats bound to other hardware are not used. Null = no machine (bound seats do not match).</summary>
+    public MachineIdentity? Machine { get; init; }
 }
 
 /// <summary>Issues license files. Runs on the publisher's machine only (it needs the publisher's private key).</summary>
@@ -299,13 +323,20 @@ public sealed class LicenseVerifier
         if (!payload.Covers(pluginId))
             return new(PluginLicenseStates.Invalid, $"The license covers {string.Join(", ", payload.CoveredPluginIds)}, not the plugin '{pluginId}'.", payload, payload.ExpiresAt, graceUntil);
         if (Term(payload, effectiveNow, graceUntil) is { } term) return term;
-        var seat = FindSeat(payload, bundle, pluginId, instanceId, options.HostFingerprint, effectiveNow);
+        var seat = FindSeat(payload, bundle, pluginId, instanceId, options.HostFingerprint, options.Machine, effectiveNow, out var otherHardware);
         if (seat is null)
         {
             var seats = payload.Seats!;
+            if (otherHardware is { Hardware: { } changed })
+                return new(PluginLicenseStates.HardwareChanged,
+                    $"Seat {otherHardware.Seat} of this installation is bound to other hardware: {changed.Matched} of {changed.Bound} hardware component(s) match, " +
+                    $"{changed.Required} needed. Transfer the seat to this hardware online (it needs an internet connection).",
+                    payload, payload.ExpiresAt, graceUntil, null, changed, otherHardware);
             return new(PluginLicenseStates.SeatNotActivated,
                 $"This installation ({instanceId ?? "unknown"}) has no seat of the license {payload.LicenseId} ({seats.Count} {seats.Kind} seat(s)). " +
-                "Activate a seat: a seat assigned in the license, a seat certificate from the publisher, or an online activation.", payload, payload.ExpiresAt, graceUntil);
+                (payload.AllowsOfflineActivation
+                    ? "Activate a seat online, or offline with an activation request."
+                    : "Activate a seat online (it needs an internet connection)."), payload, payload.ExpiresAt, graceUntil);
         }
         if (options.RequireAccountMatch && AccountProblem(payload, seat, bundle?.Account) is { } mismatch)
             return new(PluginLicenseStates.EmailMismatch, mismatch, payload, payload.ExpiresAt, graceUntil, seat);
@@ -332,22 +363,50 @@ public sealed class LicenseVerifier
                 $"The license has to be refreshed online every {refresh.MaxOfflineDays} day(s); it was issued on {payload.IssuedAt:u}.", payload, payload.ExpiresAt, graceUntil, seat);
         var seatText = seat is null ? "" : $" Seat {seat.Seat} of {payload.Seats!.Count}.";
         return new(PluginLicenseStates.Valid, (payload.ExpiresAt is { } until ? $"Licensed to {payload.Licensee} until {until:u}." : $"Licensed to {payload.Licensee} (perpetual).") + seatText,
-            payload, payload.ExpiresAt, graceUntil, seat);
+            payload, payload.ExpiresAt, graceUntil, seat, seat?.Hardware);
     }
 
-    /// <summary>The seat this installation (and server) holds: assigned in the license, a valid seat certificate, or a local claim of a reserved seat.</summary>
-    private LicenseSeatCheck? FindSeat(LicensePayload payload, LicenseBundle? bundle, string pluginId, string? instanceId, string? hostFingerprint, DateTimeOffset effectiveNow)
+    /// <summary>
+    /// The seat this installation (and server) holds: assigned in the license, a valid seat certificate, or - only for licenses that allow
+    /// offline activation - a local claim of a reserved seat. A seat bound to hardware counts only when at least <c>k</c> of its components
+    /// match this machine (<see cref="LicensePayload.Hardware"/>); the best seat that failed only on its hardware is returned in
+    /// <paramref name="otherHardware"/> (state <see cref="PluginLicenseStates.HardwareChanged"/>).
+    /// </summary>
+    private LicenseSeatCheck? FindSeat(LicensePayload payload, LicenseBundle? bundle, string pluginId, string? instanceId, string? hostFingerprint,
+        MachineIdentity? machine, DateTimeOffset effectiveNow, out LicenseSeatCheck? otherHardware)
     {
+        otherHardware = null;
         if (string.IsNullOrEmpty(instanceId)) return null;
         var seats = payload.Seats!;
         var released = bundle?.ReleasedSeats ?? [];
+        LicenseSeatCheck? mismatch = null;
+        IReadOnlyDictionary<string, string>? current = null;
+        var computed = false;
         bool HostMatches(string? bound) => bound is null || string.Equals(bound, hostFingerprint, StringComparison.OrdinalIgnoreCase);
+        // Without a hardware policy in the license, seats are not bound to hardware (bindings in seat files are ignored).
+        LicenseSeatCheck? Checked(LicenseSeatCheck candidate, IReadOnlyDictionary<string, string>? bound)
+        {
+            if (bound is null || payload.Hardware is not { } policy) return candidate;
+            if (!computed)
+            {
+                computed = true;
+                current = machine?.Fingerprint(policy, instanceId);
+            }
+            var hardware = MachineFingerprint.Compare(bound, current, policy.Match);
+            candidate = candidate with { Hardware = hardware };
+            if (hardware.Satisfied) return candidate;
+            if (mismatch?.Hardware is not { } best || hardware.Matched > best.Matched) mismatch = candidate;
+            return null;
+        }
 
-        var assigned = seats.Assigned.FirstOrDefault(s => s.InstanceId is not null && string.Equals(s.InstanceId, instanceId, StringComparison.OrdinalIgnoreCase)
-                                                          && HostMatches(s.HostFingerprint) && !released.Contains(s.Seat));
-        if (assigned is not null) return new(assigned.Seat, assigned.Email, "license", null, assigned.InstanceId, assigned.HostFingerprint, assigned.AssignedAt);
+        foreach (var assigned in seats.Assigned.Where(s => s.InstanceId is not null && string.Equals(s.InstanceId, instanceId, StringComparison.OrdinalIgnoreCase)
+                                                             && HostMatches(s.HostFingerprint) && !released.Contains(s.Seat)))
+        {
+            if (Checked(new(assigned.Seat, assigned.Email, "license", null, assigned.InstanceId, assigned.HostFingerprint, assigned.AssignedAt), assigned.Machine) is { } seat)
+                return seat;
+        }
 
-        LicenseSeatCheck? best = null;
+        LicenseSeatCheck? newest = null;
         foreach (var certificate in bundle?.SeatCertificateBytes ?? [])
         {
             var check = SeatFiles.VerifyCertificate(certificate, KeyFor);
@@ -356,21 +415,27 @@ public sealed class LicenseVerifier
             if (!string.Equals(seat.InstanceId, instanceId, StringComparison.OrdinalIgnoreCase) || !HostMatches(seat.HostFingerprint)) continue;
             if (seat.Seat < 1 || seat.Seat > seats.Count || seats.Revoked.Contains(seat.CertificateId, StringComparer.Ordinal)) continue;
             if (bundle!.ReleasedCertificates.Contains(seat.CertificateId, StringComparer.Ordinal)) continue;
-            if (effectiveNow + IssueSkew < seat.IssuedAt || seat.ValidUntil is { } until && effectiveNow > until) continue;
+            if (effectiveNow + IssueSkew < seat.IssuedAt || (seat.ValidUntil is { } until && effectiveNow > until)) continue;
             // A license that assigns the seat number to another installation later supersedes an older certificate for it.
             if (seats.Assigned.Any(s => s.Seat == seat.Seat && s.InstanceId is not null && !string.Equals(s.InstanceId, instanceId, StringComparison.OrdinalIgnoreCase)
                                         && s.AssignedAt >= seat.IssuedAt)) continue;
-            if (best is null || seat.IssuedAt > best.Since)
-                best = new(seat.Seat, seat.Email, "certificate", seat.CertificateId, seat.InstanceId, seat.HostFingerprint, seat.IssuedAt);
+            var candidate = Checked(new(seat.Seat, seat.Email, "certificate", seat.CertificateId, seat.InstanceId, seat.HostFingerprint, seat.IssuedAt), seat.Machine);
+            if (candidate is not null && (newest is null || candidate.Since > newest.Since)) newest = candidate;
         }
-        if (best is not null) return best;
+        if (newest is not null) return newest;
 
-        foreach (var claim in bundle?.Claims ?? [])
+        // Reserved seats are claimed locally (unsigned, honour-based) only when the publisher allows offline activation for the license;
+        // otherwise a reserved seat is activated online and held through its seat certificate.
+        if (payload.AllowsOfflineActivation)
         {
-            var reserved = seats.Assigned.FirstOrDefault(s => s.Seat == claim.Seat && s.InstanceId is null);
-            if (reserved is null || released.Contains(claim.Seat) || !string.Equals(reserved.Email, claim.Email, StringComparison.OrdinalIgnoreCase)) continue;
-            return new(reserved.Seat, reserved.Email, "claim", null, instanceId, null, claim.ClaimedAt);
+            foreach (var claim in bundle?.Claims ?? [])
+            {
+                var reserved = seats.Assigned.FirstOrDefault(s => s.Seat == claim.Seat && s.InstanceId is null);
+                if (reserved is null || released.Contains(claim.Seat) || !string.Equals(reserved.Email, claim.Email, StringComparison.OrdinalIgnoreCase)) continue;
+                return new(reserved.Seat, reserved.Email, "claim", null, instanceId, null, claim.ClaimedAt);
+            }
         }
+        otherHardware = mismatch;
         return null;
     }
 
@@ -408,7 +473,8 @@ public sealed class LicenseVerifier
         if (payload.FormatVersion is null)
         {
             return payload.Customer is null && payload.PluginIds is null && payload.Seats is null && payload.SubscriptionId is null && payload.PreviousLicenseId is null
-                   && payload.Edition is null && payload.PublisherKeyFingerprint is null && payload.ServiceUrl is null
+                   && payload.Edition is null && payload.PublisherKeyFingerprint is null && payload.ServiceUrl is null && payload.Hardware is null
+                   && payload.OfflineActivation is null
                 ? null
                 : "Format-2 fields need formatVersion 2.";
         }
@@ -432,11 +498,14 @@ public sealed class LicenseVerifier
             return "publisherKeyFingerprint: 64 lower-case hex characters.";
         if (payload.ServiceUrl is { } service && (!Uri.TryCreate(service, UriKind.Absolute, out var serviceUri) || serviceUri.Scheme != Uri.UriSchemeHttps || service.Length > 500))
             return "serviceUrl must be an https address.";
+        if (payload.Hardware?.Validate() is { } hardwareProblem) return hardwareProblem;
         if (payload.Seats is not { } seats) return "seats are required.";
         if (seats.Count is < 1 or > 10000) return "seats.count must be between 1 and 10000.";
         if (!LicenseSeatKinds.IsValid(seats.Kind)) return "seats.kind must be 'installation' or 'server'.";
-        if (seats.Assigned.Count > seats.Count) return "More seats are assigned than the license grants.";
-        if (seats.Assigned.Select(s => s.Seat).Distinct().Count() != seats.Assigned.Count) return "A seat number is assigned twice.";
+        if (seats.Assigned.Select(s => s.Seat).Distinct().Count() > seats.Count) return "More seats are assigned than the license grants.";
+        // A seat number may be listed once per machine of the same installation (installation seats on a cluster), never for two installations.
+        if (seats.Assigned.GroupBy(s => s.Seat).Any(g => g.Select(s => s.InstanceId?.ToLowerInvariant()).Distinct().Count() > 1 || g.Count(s => s.Machine is null) > 1))
+            return "A seat number is assigned twice.";
         foreach (var seat in seats.Assigned)
         {
             if (seat.Seat < 1 || seat.Seat > seats.Count) return $"Seat {seat.Seat} is outside 1-{seats.Count}.";
@@ -444,9 +513,12 @@ public sealed class LicenseVerifier
             if (seat.InstanceId is { Length: 0 or > 100 } || LicenseText.HasControl(seat.InstanceId)) return $"Seat {seat.Seat}: instanceId 1-100 characters when present.";
             if (seat.HostFingerprint is not null && !SeatBinding.IsHostFingerprint(seat.HostFingerprint)) return $"Seat {seat.Seat}: hostFingerprint must be 32 lower-case hex characters.";
             if (seat.HostFingerprint is not null && seat.InstanceId is null) return $"Seat {seat.Seat}: a host fingerprint needs an instanceId.";
+            if (MachineFingerprint.Validate(seat.Machine) is { } machineProblem) return $"Seat {seat.Seat}: {machineProblem}";
+            if (seat.Machine is not null && seat.InstanceId is null) return $"Seat {seat.Seat}: a machine binding needs an instanceId.";
         }
         var bound = seats.Assigned.Where(s => s.InstanceId is not null).ToList();
-        if (seats.Kind == LicenseSeatKinds.Installation && bound.Select(s => s.InstanceId!.ToLowerInvariant()).Distinct().Count() != bound.Count)
+        if (seats.Kind == LicenseSeatKinds.Installation
+            && bound.GroupBy(s => s.InstanceId!.ToLowerInvariant()).Any(g => g.Select(s => s.Seat).Distinct().Count() > 1))
             return "An installation holds at most one seat of an installation license.";
         if (seats.Revoked.Count > 1000 || seats.Revoked.Any(r => r is not { Length: >= 1 and <= 100 })) return "seats.revoked: at most 1000 certificate ids.";
         return null;

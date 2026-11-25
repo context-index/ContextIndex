@@ -508,6 +508,22 @@ public static class ServiceMessages
     public const string NtfUserNotFound = "The user was not found.";
     public const string NtfAdministratorRequired = "Only administrators can manage notifications.";
     public const string NtfSignInRequired = "Sign in with your user account to manage your notifications.";
+
+    // ------------------------------------------------------------------ plugin licenses: seat activation
+    public const string LicenseOfflineActivationOff = "Offline activation is switched off on this server: activate the seat online (this needs an internet connection). Only by arrangement with the publisher can installations without internet access switch on ContextIndex:Plugins:Licensing:AllowOfflineActivation.";
+    public const string LicenseOfflineNotInLicense = "The license {0} allows online activation only; offline activation needs a license that the publisher issued for offline use.";
+    public const string LicenseReservedSeatOnlineOnly = "Reserved seats can only be claimed online: activate seat {0} online (this needs an internet connection).";
+    public const string LicenseNoService = "The license {0} names no license service, so no seat can be activated online. Ask the publisher for a license with online activation.";
+    public const string LicenseServiceUnreachable = "No connection to the license service {0}. Installing and activating this plugin requires an internet connection: connect this server to the internet and try again.";
+    public const string LicenseServiceUnavailable = "The license service {0} is not available at the moment ({1}); try again later.";
+    public const string LicenseServiceRefused = "The license service {0} refused the activation ({1}): {2}";
+    public const string LicenseServiceSeatUnavailable = "All seats of the license {0} are in use: release a seat on another installation or buy more seats.";
+    public const string LicenseServiceTransferLimit = "This seat was moved to other hardware as often as the license allows; the next transfer is possible from {0}.";
+    public const string LicenseServiceLicenseInvalid = "The license service {0} no longer accepts the license {1} ({2}); contact the publisher.";
+    public const string LicenseServiceInvalidAnswer = "The license service {0} sent an answer that does not match the request; nothing was changed.";
+    public const string LicenseNoSeatToTransfer = "This installation holds no seat that is bound to other hardware; activate a seat instead.";
+    public const string LicenseOnlineUnavailable = "Online activation is not available in this process.";
+
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);
 

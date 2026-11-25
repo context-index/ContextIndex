@@ -38,8 +38,10 @@ public sealed class PluginLicenseV2UiTests : IAsyncDisposable
 
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
 
+    private static readonly PluginLicenseActivationInfo Online = new("licensing.example.test", false, false);
+
     private static PluginLicenseInfo License(string lifecycle, string? reported, bool customerMatched = true, PluginSeatInfo? seat = null, int days = 120,
-        IReadOnlyList<PluginSeatAssignmentInfo>? assigned = null)
+        IReadOnlyList<PluginSeatAssignmentInfo>? assigned = null, PluginLicenseActivationInfo? activation = null, PluginLicenseHardwareInfo? hardware = null)
     {
         var expires = DateTimeOffset.UtcNow.AddDays(days);
         var status = reported is null ? null : new PluginLicenseStatus(reported, reported == PluginLicenseStates.Valid ? "Licensed." : "Reason given by the plugin.",
@@ -53,7 +55,8 @@ public sealed class PluginLicenseV2UiTests : IAsyncDisposable
                 "trusted", true)],
             [], [new PluginSeatReceiptInfo("RCPT-1", 3, "certificate", DateTimeOffset.UtcNow, "admin")]);
         var details = new PluginLicenseDetails(new LicenseCustomer("buyer@example.com", "Bea Buyer", "Example GmbH"), ["acme.lines", "acme.tables"], "Professional", "LIC-1", "LIC-1",
-            DateTimeOffset.UtcNow.AddDays(-1), null, 7, null, new string('a', 64), seats, account);
+            DateTimeOffset.UtcNow.AddDays(-1), null, 7, "https://licensing.example.test/", new string('a', 64), seats, account, activation ?? Online,
+            hardware ?? new PluginLicenseHardwareInfo(2, ["disk-serial", "os-machine-id", "system-board"], false, false, seat is null ? null : 3, seat is null ? null : 3, false, null));
         return new PluginLicenseInfo(true, true, "license.cilic", new string('b', 64), DateTimeOffset.UtcNow, "admin", "LIC-2", "Example GmbH", expires, null, ["export"], "trusted",
             status, lifecycle, days, 30, 2, details, reported, null);
     }
@@ -85,11 +88,43 @@ public sealed class PluginLicenseV2UiTests : IAsyncDisposable
         Assert.Contains("No account of this installation has this e-mail address.", cut.Markup, StringComparison.Ordinal);
         Assert.Equal("Seat not activated", Dom.One(cut, "[data-testid=plugin-seat-state]").TextContent.Trim());
         Assert.Contains("Seat e-mail dev@example.com:", Dom.One(cut, "[data-testid=plugin-seat-email-mismatch]").TextContent, StringComparison.Ordinal);
-        Assert.NotNull(Dom.One(cut, "[data-testid=plugin-seat-claim]"));
+        // Online activation (the default): the reserved seat is claimed online, no offline files, and a red warning says that it needs the internet.
+        Assert.NotNull(Dom.One(cut, "[data-testid=plugin-seat-claim-online]"));
         Assert.NotNull(Dom.One(cut, "[data-testid=plugin-seat-request]"));
-        Assert.NotNull(Dom.One(cut, "[data-testid=plugin-seat-import]"));
+        Assert.Empty(Dom.All(cut, "[data-testid=plugin-seat-claim]"));
+        Assert.Empty(Dom.All(cut, "[data-testid=plugin-seat-import]"));
+        Assert.Contains("requires an internet connection for activation; reserved seats can only be claimed online",
+            Dom.One(cut, "[data-testid=plugin-license-internet-required]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("2 of the bound components must match", Dom.One(cut, "[data-testid=plugin-seat-hardware]").TextContent, StringComparison.Ordinal);
         Assert.Empty(Dom.All(cut, "[data-testid=plugin-seat-deactivate]"));
         Assert.Contains("Licensed functions are disabled", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Offline_activation_by_arrangement_shows_the_offline_files_and_no_internet_warning()
+    {
+        var cut = context.Render<PluginLicensePanel>(p => p.Add(c => c.PluginId, "acme.lines")
+            .Add(c => c.License, License(PluginLicenseStates.SeatNotActivated, PluginLicenseStates.SeatNotActivated,
+                assigned: [new PluginSeatAssignmentInfo(2, "dev@example.com", null, false, true, false, DateTimeOffset.UtcNow)],
+                activation: new PluginLicenseActivationInfo("licensing.example.test", true, true))));
+        Assert.NotNull(Dom.One(cut, "[data-testid=plugin-seat-claim]"));
+        Assert.NotNull(Dom.One(cut, "[data-testid=plugin-seat-import]"));
+        Assert.Empty(Dom.All(cut, "[data-testid=plugin-license-internet-required]"));
+    }
+
+    [Fact]
+    public void A_seat_bound_to_other_hardware_offers_the_online_transfer()
+    {
+        var cut = context.Render<PluginLicensePanel>(p => p.Add(c => c.PluginId, "acme.lines")
+            .Add(c => c.License, License(PluginLicenseStates.HardwareChanged, PluginLicenseStates.HardwareChanged,
+                hardware: new PluginLicenseHardwareInfo(2, ["disk-serial", "instance-key", "system-board"], true, false, 1, 3, true, 1))));
+        Assert.Equal("Hardware changed", Dom.One(cut, "[data-testid=plugin-license-state]").TextContent.Trim());
+        Assert.Equal("Hardware changed", Dom.One(cut, "[data-testid=plugin-seat-state]").TextContent.Trim());
+        Assert.Contains("Seat 1 of this installation is bound to other hardware: 1 of 3 components match, 2 needed",
+            Dom.One(cut, "[data-testid=plugin-seat-hardware-changed]").TextContent, StringComparison.Ordinal);
+        Assert.NotNull(Dom.One(cut, "[data-ui-id='admin.plugins.assemblies.card.license.seats.transfer']"));
+        Assert.Contains("container", Dom.One(cut, "[data-testid=plugin-seat-hardware]").TextContent, StringComparison.Ordinal);
+        Assert.Empty(Dom.All(cut, "[data-testid=plugin-seat-request]"));
     }
 
     [Fact]
@@ -118,5 +153,7 @@ public sealed class PluginLicenseV2UiTests : IAsyncDisposable
             .Add(c => c.License, License(PluginLicenseStates.SeatNotActivated, PluginLicenseStates.SeatNotActivated)));
         Assert.Contains(title, Dom.One(cut, "[data-testid=plugin-license-seats]").TextContent, StringComparison.Ordinal);
         Assert.DoesNotContain("PluginSeat", cut.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("PluginActivation", cut.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("requires an internet connection", Dom.One(cut, "[data-testid=plugin-license-internet-required]").TextContent, StringComparison.Ordinal);
     }
 }

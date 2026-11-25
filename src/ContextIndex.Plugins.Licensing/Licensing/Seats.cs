@@ -38,6 +38,20 @@ public sealed record SignedSeatDocument
     public string Signature { get; init; } = "";
 }
 
+/// <summary>Why an installation asks for a seat (<see cref="SeatActivationRequest.Purpose"/>).</summary>
+public static class SeatActivationPurposes
+{
+    /// <summary>A seat for this installation (or another server of it): a free seat, or the reserved seat <see cref="SeatActivationRequest.Seat"/>.</summary>
+    public const string Activation = "activation";
+    /// <summary>
+    /// The installation's seat moves to new hardware (<see cref="SeatActivationRequest.PreviousCertificateId"/> or the seat number names it): the
+    /// publisher revokes the old binding and counts the transfer against the transfer limit of the subscription.
+    /// </summary>
+    public const string HardwareTransfer = "hardware-transfer";
+
+    public static bool IsValid(string? purpose) => purpose is Activation or HardwareTransfer;
+}
+
 /// <summary>An installation asks the publisher for a seat (<c>.ciseatreq</c>, signed with the installation key).</summary>
 public sealed record SeatActivationRequest
 {
@@ -57,6 +71,12 @@ public sealed record SeatActivationRequest
     public string? ProductVersion { get; init; }
     /// <summary>Seat replacement: the Base64 deactivation receipt of the seat this activation replaces.</summary>
     public string? ReplacesReceipt { get; init; }
+    /// <summary>The hardware binding of the requesting machine (<see cref="MachineIdentity.Fingerprint"/>: salted hashes, never the identifiers).</summary>
+    public IReadOnlyDictionary<string, string>? Machine { get; init; }
+    /// <summary><see cref="SeatActivationPurposes"/> (default <c>activation</c>).</summary>
+    public string Purpose { get; init; } = SeatActivationPurposes.Activation;
+    /// <summary>Hardware transfer: the seat certificate bound to the old hardware (null when the seat is assigned in the license).</summary>
+    public string? PreviousCertificateId { get; init; }
 }
 
 /// <summary>The publisher grants a seat to one installation (<c>.ciseat</c>, signed with the publisher key).</summary>
@@ -77,6 +97,8 @@ public sealed record SeatCertificate
     /// <summary>Optional end of the certificate (normally the license term decides).</summary>
     public DateTimeOffset? ValidUntil { get; init; }
     public string PublisherKeyFingerprint { get; init; } = "";
+    /// <summary>The hardware the seat is bound to (component hashes of the request); checked on every license check (k of n must match).</summary>
+    public IReadOnlyDictionary<string, string>? Machine { get; init; }
 }
 
 /// <summary>An installation confirms that it released a seat (<c>.ciseatrcpt</c>, signed with the installation key).</summary>
@@ -94,6 +116,8 @@ public sealed record SeatDeactivationReceipt
     public DateTimeOffset DeactivatedAt { get; init; }
     public string? Reason { get; init; }
     public string? InstallationKeyFingerprint { get; init; }
+    /// <summary>The machine that released the seat.</summary>
+    public IReadOnlyDictionary<string, string>? Machine { get; init; }
 }
 
 /// <summary>Result of reading a seat file.</summary>
@@ -316,19 +340,26 @@ public static class SeatFiles
         ?? (r.Seat is < 1 or > 10000 ? "seat: 1-10000 when present." : null)
         ?? (r.RequestedAt == default ? "requestedAt is required." : null)
         ?? (r.ProductVersion is { Length: > 64 } ? "productVersion: at most 64 characters." : null)
-        ?? (r.ReplacesReceipt is { Length: > 12 * 1024 } ? "The attached receipt is too large." : null);
+        ?? (r.ReplacesReceipt is { Length: > 12 * 1024 } ? "The attached receipt is too large." : null)
+        ?? (SeatActivationPurposes.IsValid(r.Purpose) ? null : "purpose: activation or hardware-transfer.")
+        ?? (r.PreviousCertificateId is { Length: 0 or > 100 } || LicenseText.HasControl(r.PreviousCertificateId) ? "previousCertificateId: 1-100 characters when present." : null)
+        ?? (r.Purpose == SeatActivationPurposes.HardwareTransfer && r.PreviousCertificateId is null && r.Seat is null
+            ? "A hardware transfer names the previous seat certificate or the seat number." : null)
+        ?? MachineFingerprint.Validate(r.Machine);
 
     internal static string? ValidateCertificate(SeatCertificate c) =>
         Common(c.CertificateId, "certificateId", c.LicenseId, c.SubscriptionId, c.InstanceId, c.Email, c.HostFingerprint) ?? Plugins(c.PluginIds)
         ?? (c.Seat is < 1 or > 10000 ? "seat: 1-10000." : null)
         ?? (c.IssuedAt == default ? "issuedAt is required." : null)
         ?? (c.ValidUntil is { } until && until <= c.IssuedAt ? "validUntil must be after issuedAt." : null)
-        ?? (PublisherKeys.NormalizeFingerprint(c.PublisherKeyFingerprint) != c.PublisherKeyFingerprint ? "publisherKeyFingerprint: 64 lower-case hex characters." : null);
+        ?? (PublisherKeys.NormalizeFingerprint(c.PublisherKeyFingerprint) != c.PublisherKeyFingerprint ? "publisherKeyFingerprint: 64 lower-case hex characters." : null)
+        ?? MachineFingerprint.Validate(c.Machine);
 
     internal static string? ValidateReceipt(SeatDeactivationReceipt r) =>
         Common(r.ReceiptId, "receiptId", r.LicenseId, r.SubscriptionId, r.InstanceId, r.Email, r.HostFingerprint)
         ?? (r.Seat is < 1 or > 10000 ? "seat: 1-10000." : null)
         ?? (r.CertificateId is { Length: 0 or > 100 } ? "certificateId: 1-100 characters when present." : null)
         ?? (r.DeactivatedAt == default ? "deactivatedAt is required." : null)
-        ?? (r.Reason is { Length: > 500 } || LicenseText.HasControl(r.Reason) ? "reason: at most 500 characters." : null);
+        ?? (r.Reason is { Length: > 500 } || LicenseText.HasControl(r.Reason) ? "reason: at most 500 characters." : null)
+        ?? MachineFingerprint.Validate(r.Machine);
 }

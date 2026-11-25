@@ -194,10 +194,12 @@ public sealed class LicensingV2Tests
     [Fact]
     public void A_reserved_seat_is_activated_locally_by_a_claim_and_released_seats_stop_working()
     {
-        var license = Issue(Payload(p => p with
-        {
-            Seats = new LicenseSeats { Count = 2, Assigned = [new LicenseSeat(1, Customer, Instance, null, Now.AddDays(-1)), new LicenseSeat(2, "dev@example.com", null, null, Now.AddDays(-1))] },
-        }));
+        // Local claims count only for licenses the publisher issued for offline activation (by arrangement); online-only licenses ignore them.
+        var seatsWithReserved = new LicenseSeats { Count = 2, Assigned = [new LicenseSeat(1, Customer, Instance, null, Now.AddDays(-1)), new LicenseSeat(2, "dev@example.com", null, null, Now.AddDays(-1))] };
+        var onlineOnly = Issue(Payload(p => p with { Seats = seatsWithReserved }));
+        Assert.Equal(PluginLicenseStates.SeatNotActivated,
+            Verify(Bundle(onlineOnly, Confirmed("dev@example.com"), claims: [new LicenseSeatClaim(2, "dev@example.com", Now)]), instance: Other).State);
+        var license = Issue(Payload(p => p with { Seats = seatsWithReserved, OfflineActivation = true }));
         Assert.Equal(PluginLicenseStates.SeatNotActivated, Verify(Bundle(license, Confirmed("dev@example.com")), instance: Other).State);
         var claimed = Verify(Bundle(license, Confirmed("dev@example.com"), claims: [new LicenseSeatClaim(2, "dev@example.com", Now)]), instance: Other);
         Assert.Equal((PluginLicenseStates.Valid, "claim", 2), (claimed.State, claimed.Seat!.Source, claimed.Seat.Seat));
