@@ -1,6 +1,6 @@
 ---
 title: "contextindex migrate"
-description: "Εμφάνιση και εφαρμογή μετεγκαταστάσεων σχήματος της βάσης δεδομένων διαχείρισης και των βάσεων δεδομένων έργων: κατάσταση, αντίγραφο ασφαλείας πριν από την αναβάθμιση, --confirm-backup για την PostgreSQL και όλα τα μηνύματα."
+description: "Εμφάνιση και εφαρμογή μετεγκαταστάσεων σχήματος της βάσης δεδομένων διαχείρισης και των βάσεων δεδομένων έργων: κατάσταση, αντίγραφο ασφαλείας πριν από την αναβάθμιση, --confirm-backup για το PostgreSQL και όλα τα μηνύματα."
 ---
 
 Η `contextindex migrate` είναι η ρητή εντολή αναβάθμισης του διαχειριστή. Προσαρμόζει τη **βάση δεδομένων διαχείρισης** και κάθε ενεργή
@@ -59,12 +59,12 @@ Project databases: 1 active, knowledge schema version of this build: 1
 Τι κάνει μια εκτέλεση:
 
 1. **Ελέγχει** το σχήμα: εφαρμοσμένες, εκκρεμείς και άγνωστες μετεγκαταστάσεις. Οι άγνωστες μετεγκαταστάσεις διακόπτουν την εκτέλεση: δεν επιχειρείται ποτέ υποβάθμιση.
-2. Αποκτά το **κλείδωμα σχήματος**: στην SQLite, ένα αποκλειστικό αρχείο κλειδώματος `<database file>.schema.lock`· στην PostgreSQL, ένα συμβουλευτικό κλείδωμα συνεδρίας. Αν μια άλλη
+2. Αποκτά το **κλείδωμα σχήματος**: στο SQLite, ένα αποκλειστικό αρχείο κλειδώματος `<database file>.schema.lock`· στο PostgreSQL, ένα συμβουλευτικό κλείδωμα συνεδρίας. Αν μια άλλη
    διεργασία αλλάζει ταυτόχρονα το σχήμα, αναμένει την ολοκλήρωσή της έως και `ContextIndex:Database:Migrations:LockTimeoutSeconds`
    (προεπιλογή `120`)· στη συνέχεια, το σχήμα είναι συνήθως ενημερωμένο και δεν απομένει καμία ενέργεια.
 3. **SQLite: δημιουργεί ένα επαληθευμένο αντίγραφο ασφαλείας** της βάσης δεδομένων διαχείρισης, του `keys/` και του `database.json` στο
    `<backups>/<timestamp>-pre-upgrade-<version>/`, εκτός αν έχει οριστεί `--skip-backup`. Χωρίς επαληθευμένο αντίγραφο ασφαλείας, η αναβάθμιση δεν εκτελείται (ούτε
-   όταν ο δίσκος είναι υπερβολικά γεμάτος· το μήνυμα αναφέρει πόσος χώρος απαιτείται). Η **PostgreSQL** απαιτεί αντ' αυτού `--confirm-backup`.
+   όταν ο δίσκος είναι υπερβολικά γεμάτος· το μήνυμα αναφέρει πόσος χώρος απαιτείται). Το **PostgreSQL** απαιτεί αντ' αυτού `--confirm-backup`.
 4. Αφαιρεί ένα **παρωχημένο κλείδωμα μετεγκατάστασης EF Core** που άφησε πίσω της μια αναβάθμιση που διακόπηκε (είναι ασφαλές, επειδή το βήμα 2 αποδεικνύει ότι δεν
    εκτελείται άλλη μετεγκατάσταση).
 5. **Εφαρμόζει τις μετεγκαταστάσεις**, καθεμία στη δική της συναλλαγή, και ελέγχει το αποτέλεσμα.
@@ -96,7 +96,7 @@ upgrade.</span>
 | <span class="ci-msg">error: Pending migrations: &lt;list&gt;. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | Αναβάθμιση PostgreSQL χωρίς `--confirm-backup`. | Δημιουργήστε αντίγραφο ασφαλείας κάθε βάσης δεδομένων και, στη συνέχεια, εκτελέστε `contextindex migrate --confirm-backup`. |
 | <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: it contains migrations this version (&lt;version&gt;) does not know (&lt;list&gt;). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Μια παλαιότερη έκδοση χρησιμοποιεί μια βάση δεδομένων στην οποία έχουν εφαρμοστεί μετεγκαταστάσεις. | Χρησιμοποιήστε τη νεότερη έκδοση ή επαναφέρετε το αντίγραφο ασφαλείας πριν από την αναβάθμιση ([Δημιουργία αντιγράφων ασφαλείας και επαναφορά](../installation/backup-and-restore.md)). |
 | <span class="ci-msg">error: The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Η σύνδεση παραπέμπει στη βάση δεδομένων μιας άλλης εφαρμογής. | Ελέγξτε το `ContextIndex__Database__ConnectionString`. |
-| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | Δεν υπάρχει αρκετός χώρος για το αντίγραφο ασφαλείας της SQLite. | Ελευθερώστε χώρο ή ορίστε το `ContextIndex__Database__Migrations__BackupDirectory` ώστε να παραπέμπει σε άλλον δίσκο. |
+| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | Δεν υπάρχει αρκετός χώρος για το αντίγραφο ασφαλείας του SQLite. | Ελευθερώστε χώρο ή ορίστε το `ContextIndex__Database__Migrations__BackupDirectory` ώστε να παραπέμπει σε άλλον δίσκο. |
 | <span class="ci-msg">error: project '&lt;id&gt;' (&lt;provider&gt;): &lt;reason&gt;</span> και <span class="ci-msg">&lt;n&gt; project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.</span> | Μια βάση δεδομένων έργου δεν είναι προσβάσιμη, προέρχεται από νεότερη έκδοση, έχει υποστεί βλάβη ή χρησιμοποιεί PostgreSQL χωρίς `--confirm-backup`. | Διορθώστε την αιτία (σύνδεση, επιβεβαίωση αντιγράφου ασφαλείας) και εκτελέστε ξανά τη `migrate`. Τα άλλα έργα λειτουργούν. |
 
 ## Τυπικές διαδικασίες {#typical-procedures}

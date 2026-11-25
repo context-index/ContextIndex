@@ -1,6 +1,6 @@
 ---
 title: "Docker ve Docker Compose"
-description: "ContextIndex'i bir kapsayıcıda çalıştırın: görüntü, SQLite ve pgvector destekli PostgreSQL için Compose dosyaları, tüm .env değişkenleri, özel PostgreSQL rolü, bağlantı noktaları, birimler, kaynaklar, modeller, yedekler ve sorunlar."
+description: "ContextIndex'i bir kapsayıcıda çalıştırın: görüntü, SQLite ve pgvector destekli PostgreSQL için Compose dosyaları, tüm .env değişkenleri, özel PostgreSQL rolü, portlar, birimler, kaynaklar, modeller, yedekler ve sorunlar."
 ---
 
 Kapsayıcı görüntüsü web sunucusunu (arayüz, API, uzak MCP, arka planda dizinleme) çalıştırır ve CLI içerir. Depoda dört
@@ -25,7 +25,7 @@ klasörünü Compose dosyalarının yanında tutun. Tüm dosyaları doğru konum
 | Platformlar | `linux/amd64`, `linux/arm64` |
 | Temel | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), özet değeriyle sabitlenmiş |
 | Kullanıcı | root olmayan `app` kullanıcısı (UID 1654) |
-| Bağlantı noktası | Kapsayıcıda `8080` (`ASPNETCORE_URLS=http://+:8080`) |
+| Port | Kapsayıcıda `8080` (`ASPNETCORE_URLS=http://+:8080`) |
 | Veriler | `/data` birimi (`ContextIndex__DataDirectory=/data`) |
 | Mod | `ContextIndex__DeploymentMode=Local` |
 | Paketler | `git`, `curl` (sağlık kontrolü), `libgomp1` (yerel yapay zekâ sohbeti) |
@@ -77,7 +77,7 @@ docker compose -f compose.release.yaml up -d
 docker compose -f compose.release.yaml logs contextindex        # the one-time setup token
 ```
 
-**http://127.0.0.1:5184** adresini açın. İstekler kapsayıcıya Docker'ın bağlantı noktası eşlemesi üzerinden ulaştığı için hiçbir zaman yerel sayılmaz:
+**http://127.0.0.1:5184** adresini açın. İstekler kapsayıcıya Docker'ın port eşlemesi üzerinden ulaştığı için hiçbir zaman yerel sayılmaz:
 ilk çalıştırma kurulumu, her ilk çalıştırma kurulumunda olduğu gibi kurulum token'ını ister. Token'ı çerçeveli başlık alanından veya
 `ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)` günlük satırından kopyalayın. Token 30 dakika geçerlidir;
 yeni bir token için kurulum sayfasında <span class="ci-ui">Yeni token iste</span> seçeneğini kullanın veya
@@ -111,10 +111,10 @@ Modeller kendilerine ait `contextindex-models` biriminde saklanır; böylece ver
 | `restart: unless-stopped`, `stop_grace_period: 30s` | | Çökme veya yeniden başlatma sonrasında yeniden başlar; düzgün kapanma için 30 saniye tanır. |
 | Sağlık kontrolü | `/health`, 30 saniye aralık, 60 saniye başlangıç süresi | |
 
-:::danger[Bağlantı noktaları: yanlışlıkla tüm arayüzlerde yayımlamayın]
+:::danger[Portlar: yanlışlıkla tüm arayüzlerde yayımlamayın]
 
-Kapsayıcının içindeki sunucu, kapsayıcının tüm arayüzlerini dinler (bağlantı noktası yayımlamak için gereklidir). **Ana makinenin**
-neleri erişime açacağını bağlantı noktası eşlemesi belirler: `docker run -p 8080:8080 …` komutu ContextIndex'i ana makinenin **tüm**
+Kapsayıcının içindeki sunucu, kapsayıcının tüm arayüzlerini dinler (port yayımlamak için gereklidir). **Ana makinenin**
+neleri erişime açacağını port eşlemesi belirler: `docker run -p 8080:8080 …` komutu ContextIndex'i ana makinenin **tüm**
 arayüzlerinde yayımlar ve Docker'ın kendi güvenlik duvarı kuralları, `ufw` gibi ana makine güvenlik duvarlarını atlar. Compose dosyalarında
 olduğu gibi her zaman geri döngü adresine bağlayın (`-p 127.0.0.1:5184:8080`) ve ekip kullanımı için önüne HTTPS kullanan bir ters proxy yerleştirin.
 
@@ -141,7 +141,7 @@ Parolaları örneğin `openssl rand -hex 24` komutuyla oluşturun. İkisi de ger
 |---|---|---|
 | `CONTEXTINDEX_IMAGE` | – (gerekli) | Görüntü adı, örneğin `ghcr.io/<owner>/contextindex` |
 | `CONTEXTINDEX_VERSION` | – (gerekli) | Açıkça belirtilmiş bir sürüm; hiçbir zaman `latest` değil |
-| `CONTEXTINDEX_PORT` | `5184` | Ana makinenin geri döngü arayüzündeki bağlantı noktası |
+| `CONTEXTINDEX_PORT` | `5184` | Ana makinenin geri döngü arayüzündeki port |
 | `CONTEXTINDEX_DB_PASSWORD` | – (gerekli) | ContextIndex'in bağlantı kurarken kullandığı **uygulama rolünün** parolası |
 | `CONTEXTINDEX_DB_SUPERUSER_PASSWORD` | – (gerekli) | Yalnızca yönetim (`psql`, `pg_dump`) için kullanılan `postgres` süper kullanıcısının parolası; ContextIndex bunu hiçbir zaman kullanmaz |
 | `CONTEXTINDEX_DB_USER` | `contextindex` | Uygulama rolünün adı |
@@ -190,7 +190,7 @@ kaydedene kadar yeni projeler için `/data` içinde SQLite veritabanları oluşt
 | Alan | Değer |
 |---|---|
 | <span class="ci-ui">Ana bilgisayar adı veya IP adresi</span> | `postgres` (Compose ağındaki hizmet adı) |
-| <span class="ci-ui">Bağlantı noktası</span> | `5432` |
+| <span class="ci-ui">Port</span> | `5432` |
 | <span class="ci-ui">Hazırlık kullanıcısı</span> | `contextindex` (uygulama rolü) |
 | <span class="ci-ui">Parola</span> | `CONTEXTINDEX_DB_PASSWORD` |
 | <span class="ci-ui">Çalışma zamanı kullanıcısı (önerilir)</span> | Oluşturduysanız `contextindex_runtime`, aksi hâlde boş |
@@ -201,7 +201,7 @@ kaydedene kadar yeni projeler için `/data` içinde SQLite veritabanları oluşt
 <span class="ci-ui">Bilinmiyor – test edilmedi</span> yazar). Ardından aynı sayfada yeni projeler için varsayılan olarak PostgreSQL'i seçin.
 [pgvector ile PostgreSQL](./postgresql) ve [PostgreSQL bağlantı denetimleri başarısız oluyor](../troubleshooting/postgresql-connection) bölümlerine bakın.
 
-PostgreSQL bağlantı noktası ana makinede yayımlanmaz. Sunucuyu kapsayıcı üzerinden yönetin:
+PostgreSQL portu ana makinede yayımlanmaz. Sunucuyu kapsayıcı üzerinden yönetin:
 
 ```bash
 docker compose $F exec postgres psql -U postgres -d contextindex

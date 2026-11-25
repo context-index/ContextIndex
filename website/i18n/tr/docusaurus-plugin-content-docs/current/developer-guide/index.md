@@ -9,7 +9,7 @@ yöneticiler, kendileriyle ilgili konuları [kullanıcı kılavuzunda](../user-g
 
 ## Nereden başlamalı {#where-to-start}
 
-1. **[Visual Studio'dan çalıştırma](developer-guide/visual-studio)**: yeni klonlanmış bir depodan çalışan bir ContextIndex'e, başlatılabilir projeler, bağlantı noktaları, veri
+1. **[Visual Studio'dan çalıştırma](developer-guide/visual-studio)**: yeni klonlanmış bir depodan çalışan bir ContextIndex'e, başlatılabilir projeler, portlar, veri
    dizini, Debug ve Release.
 2. **[Mimari](./architecture.md)**: projeler ve bağımlılıkları, depolama yönlendirmesi, dizinleme işlem hattı, sohbet çalışma zamanı,
    MCP, API ve eklenti barındırıcısı.

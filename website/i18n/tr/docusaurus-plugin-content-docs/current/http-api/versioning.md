@@ -59,7 +59,7 @@ Hız sınırları, sunucuyu denetimden çıkan betiklerden ve parola ile token t
 - **Sınır uygulanmayanlar:** `GET /api/v1/health`, `/openapi/v1.json`, `/api/docs` ve web arayüzünün sayfaları. Web arayüzündeki aramalar, etki analizleri
   ve raporlar tarayıcı bağlantısı içinde çalışır ve kendi sınırlarına sahiptir: kullanıcı başına aynı anda en fazla 4 işlem
   (`InteractiveConcurrency`); daha fazlası kuyruğa alınır ve kuyruk kapasitesi de aşıldığında arayüzde
-  <span class="ci-msg">Hesabınız için çok fazla işlem çalışıyor. Lütfen bekleyin ve tekrar deneyin.</span> iletisi gösterilir.
+  <span class="ci-msg">Hesabınız için çok fazla işlem çalışıyor. Lütfen bekleyin ve tekrar deneyin.</span> mesajı gösterilir.
 - Bu ayarlardaki **değişiklikler** yeniden başlatmadan sonra geçerli olur.
 - Reddedilen istekler, istek analizinde (`rateLimited`) sayılır; bkz. [API analizi](../user-guide/api-analytics.mdx).
 

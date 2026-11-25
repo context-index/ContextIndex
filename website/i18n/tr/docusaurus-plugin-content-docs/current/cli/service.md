@@ -35,7 +35,7 @@ komutu `install`, `uninstall` veya `status` olmadan çalıştırıldığında yu
 
 ## Windows {#windows}
 
-Komutu **yönetici yetkileriyle** açılmış bir terminalde çalıştırın (*Yönetici olarak çalıştır*). Yönetici hakları olmadan `install` ve `uninstall` şu iletiyle durur:
+Komutu **yönetici yetkileriyle** açılmış bir terminalde çalıştırın (*Yönetici olarak çalıştır*). Yönetici hakları olmadan `install` ve `uninstall` şu mesajla durur:
 <span class="ci-msg">error: Installing a Windows service requires administrator rights. Run this command in an elevated terminal (Run as
 administrator).</span> (veya <span class="ci-msg">Removing a Windows service …</span>). Sürüm arşivini `C:\Program Files\ContextIndex` gibi makine genelinde erişilebilen
 bir klasöre çıkarın: hizmet hesabı genellikle kullanıcı profilinin içindeki klasörleri okuyamaz ve komut,
@@ -70,7 +70,7 @@ Started. Open http://127.0.0.1:5184 (default address) to complete the first-run 
 
 Aynı ada sahip bir hizmet zaten varsa: <span class="ci-msg">error: A service named 'ContextIndex' already exists. Remove it first:
 contextindex service uninstall</span>. Kaydedilen ancak başlatılamayan bir hizmet,
-<span class="ci-msg">error: the service was installed but did not start: …</span> iletisini ve *Uygulama* günlüğünü (`ContextIndex` ve `.NET Runtime`
+<span class="ci-msg">error: the service was installed but did not start: …</span> mesajını ve *Uygulama* günlüğünü (`ContextIndex` ve `.NET Runtime`
 kaynakları) kontrol etme ve hizmeti `sc.exe start ContextIndex` ile başlatma önerisini yazdırır.
 
 ### uninstall {#windows-uninstall}

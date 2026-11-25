@@ -67,7 +67,7 @@ Mais abaixo: <span class="ci-ui">Bases de dados de projetos</span> e <span class
 | 8 | <span class="ci-ui">Certificado de raiz</span> | <span class="ci-ui">Arquivo de certificados fidedignos do sistema operativo</span> | <span class="ci-ui">Certificados (.crt, .pem, .cer) na pasta de certificados do diretório de dados.</span> |
 | 9 | <span class="ci-ui">Tempo limite da ligação</span> | 15 s | 1–300 s. |
 | 10 | <span class="ci-ui">Base de dados de manutenção</span> | `postgres` | <span class="ci-ui">Utilizada para verificações ao nível do servidor e CREATE DATABASE (normalmente postgres).</span> |
-| 11 | <span class="ci-ui">Autorizar um teste de aprovisionamento</span> | desligado | <span class="ci-ui">O teste cria uma base de dados temporária (ci_probe_…), ativa o pgvector, cria e utiliza uma tabela e volta a remover a base de dados. Sem isto, o servidor nunca é modificado.</span> Primeiro pede confirmação: <span class="ci-ui">O teste cria uma base de dados temporária no servidor e volta a removê-la. Continuar?</span> |
+| 11 | <span class="ci-ui">Autorizar um teste de aprovisionamento</span> | desativado | <span class="ci-ui">O teste cria uma base de dados temporária (ci_probe_…), ativa o pgvector, cria e utiliza uma tabela e volta a remover a base de dados. Sem isto, o servidor nunca é modificado.</span> Primeiro pede confirmação: <span class="ci-ui">O teste cria uma base de dados temporária no servidor e volta a removê-la. Continuar?</span> |
 | 12 | Os botões | | <span class="ci-ui">Testar ligação</span> (os valores do formulário, sem os guardar), <span class="ci-ui">Guardar alterações</span> e, depois de guardada, <span class="ci-ui">Testar novamente a ligação guardada</span> e <span class="ci-ui">Remover ligação</span>. |
 
 Os modos TLS são explicados em [Configuração inicial](../getting-started/first-run-setup#tls-modes).
@@ -77,7 +77,7 @@ Os modos TLS são explicados em [Configuração inicial](../getting-started/firs
 <span class="ci-ui">A ligação PostgreSQL foi guardada.</span>
 
 Por baixo dos botões: <span class="ci-ui">Última verificação … (…): ….</span>, por exemplo *Última verificação há 5 min (automática): pronto para aprovisionar bases de dados de projetos.* (<span class="ci-ui">automática</span>, <span class="ci-ui">ao guardar</span> ou <span class="ci-ui">teste manual</span>; <span class="ci-ui">pronto para aprovisionar bases de dados de projetos</span> ou <span class="ci-ui">não está pronto (veja as verificações)</span>), e <span class="ci-ui">Verificada automaticamente a cada … minutos; os administradores são notificados quando uma verificação falha.</span> O intervalo é `ContextIndex:Storage:ConnectorCheckIntervalMinutes` (predefinição 60, no mínimo 5); com 0:
-<span class="ci-ui">As verificações automáticas estão desligadas (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</span> Uma verificação automática com falha
+<span class="ci-ui">As verificações automáticas estão desativadas (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</span> Uma verificação automática com falha
 gera a notificação *Falha na verificação da ligação PostgreSQL* ([Notificações](./notifications#event-types)).
 
 ### As verificações {#the-checks}
