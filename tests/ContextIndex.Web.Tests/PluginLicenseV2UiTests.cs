@@ -92,6 +92,21 @@ public sealed class PluginLicenseV2UiTests : IAsyncDisposable
         Assert.Contains("Licensed functions are disabled", cut.Markup, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void The_licenses_section_lists_every_license_with_state_expiry_and_seat()
+    {
+        var entries = new List<PluginLicenseEntry>
+        {
+            new("acme.lines", License(PluginLicenseLifecycle.ExpiringSoon, PluginLicenseStates.Valid, seat: new PluginSeatInfo(1, "buyer@example.com", "license", null, null), days: 5)),
+        };
+        var cut = context.Render<PluginLicensesSection>(p => p.Add(c => c.Licenses, entries));
+        Assert.NotNull(Dom.One(cut, "[data-ui-id='admin.plugins.licenses.table']"));
+        Assert.Equal("Expiring soon", Dom.One(cut, "[data-testid=plugin-licenses-state]").TextContent.Trim());
+        Assert.Contains("5 day(s) left", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("Seat 1 active here (assigned in the license)", cut.Markup, StringComparison.Ordinal);
+        Assert.NotNull(Dom.One(cut, "[data-ui-id='admin.plugins.licenses.settings.save']"));
+    }
+
     [Theory]
     [InlineData("ar", "المقاعد")]
     [InlineData("de", "Plätze")]
