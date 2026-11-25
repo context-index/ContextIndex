@@ -17,8 +17,14 @@ public sealed class GpuLease(string cacheDirectory, Action<string> log, string w
 {
     private FileStream? held;
 
-    /// <summary>The product's reserve for the system (a fifth of the memory) plus the small model and some room.</summary>
-    private static long MinimumFreeBytes => (long)(TotalPhysical() * 0.2) + 1_400L * 1024 * 1024;
+    /// <summary>The product's reserve for the system (a fifth of the memory) plus its compute buffer and the small model with its cache.</summary>
+    private static long MinimumFreeBytes => (long)(TotalPhysical() * 0.2) + 900L * 1024 * 1024;
+
+    /// <summary>
+    /// Gives this process's unused heap back to the system (a waiting process keeps nearly a gigabyte after its host stopped): the
+    /// lease holder waits for exactly that memory.
+    /// </summary>
+    private static void ReleaseMemory() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
 
     public async Task AcquireAsync()
     {
@@ -27,6 +33,7 @@ public sealed class GpuLease(string cacheDirectory, Action<string> log, string w
         var path = Path.Combine(cacheDirectory, "docs-gpu.lock");
         var waited = DateTime.UtcNow;
         var logged = false;
+        ReleaseMemory();
         while (true)
         {
             try
@@ -46,6 +53,7 @@ public sealed class GpuLease(string cacheDirectory, Action<string> log, string w
         logged = false;
         while (AvailablePhysical() < MinimumFreeBytes && DateTime.UtcNow < deadline)
         {
+            ReleaseMemory();
             if (!logged) log($"  {what}: waiting for {MinimumFreeBytes / 1_073_741_824.0:0.0} GB of free memory ({AvailablePhysical() / 1_073_741_824.0:0.0} GB free)");
             logged = true;
             await Task.Delay(5000);
