@@ -63,7 +63,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الحالة | المعنى | المتن |
 |---|---|---|
-| `200` | تم بنجاح | `application/json`: مصفوفة من string |
+| `200` | تم بنجاح | `application/json`: مصفوفة من السلاسل النصية |
 | `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
@@ -90,9 +90,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `type` | path | string | نعم |  | نوع الموصّل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
+| `type` | المسار | سلسلة نصية | نعم |  | نوع الموصل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
 
 **الاستجابات**
 
@@ -128,10 +128,10 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `type` | path | string | نعم |  | نوع الموصّل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `type` | المسار | سلسلة نصية | نعم |  | نوع الموصل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -197,10 +197,10 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `type` | path | string | نعم |  | نوع الموصّل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `type` | المسار | سلسلة نصية | نعم |  | نوع الموصل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -264,10 +264,10 @@ curl -X PUT \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `type` | path | string | نعم |  | نوع الموصّل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `type` | المسار | سلسلة نصية | نعم |  | نوع الموصل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -305,10 +305,10 @@ curl -X DELETE \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `type` | path | string | نعم |  | نوع الموصّل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `type` | المسار | سلسلة نصية | نعم |  | نوع الموصل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (اختياري)
 
@@ -359,51 +359,51 @@ curl -X POST \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
+| `id` | سلسلة نصية | نعم |  |
 | `status` | [`CheckStatus`](#schema-checkstatus) | نعم |  |
-| `message` | string | نعم |  |
-| `detail` | string، يقبل null | لا |  |
+| `message` | سلسلة نصية | نعم |  |
+| `detail` | سلسلة نصية، يقبل null | لا |  |
 
 ### `ConnectorTestReport` {#schema-connectortestreport}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `checks` | مصفوفة من [`ConnectorCheck`](#schema-connectorcheck) | نعم |  |
-| `serverVersion` | string، يقبل null | لا |  |
-| `elapsedMs` | integer (int64) | لا |  |
-| `testedAt` | string (date-time) | لا |  |
-| `trigger` | string، يقبل null | لا |  |
+| `serverVersion` | سلسلة نصية، يقبل null | لا |  |
+| `elapsedMs` | عدد صحيح (int64) | لا |  |
+| `testedAt` | سلسلة نصية (date-time) | لا |  |
+| `trigger` | سلسلة نصية، يقبل null | لا |  |
 | `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts)، يقبل null | لا |  |
-| `lacksCreateDatabase` | boolean | لا |  |
-| `canProvision` | boolean | لا |  |
-| `reachable` | boolean | لا |  |
+| `lacksCreateDatabase` | قيمة منطقية | لا |  |
+| `canProvision` | قيمة منطقية | لا |  |
+| `reachable` | قيمة منطقية | لا |  |
 
 ### `DatabaseConnectorRequest` {#schema-databaseconnectorrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `name` | string، يقبل null | لا |  |
-| `host` | string، يقبل null | لا |  |
-| `port` | integer (int32) | لا |  |
-| `username` | string، يقبل null | لا |  |
-| `password` | string، يقبل null | لا |  |
-| `runtimeUsername` | string، يقبل null | لا |  |
-| `runtimePassword` | string، يقبل null | لا |  |
-| `clearRuntimeRole` | boolean | لا |  |
-| `sslMode` | string | لا |  |
-| `certificateValidation` | string | لا |  |
-| `rootCertificateFile` | string، يقبل null | لا |  |
-| `connectTimeoutSeconds` | integer (int32) | لا |  |
-| `commandTimeoutSeconds` | integer (int32) | لا |  |
-| `maintenanceDatabase` | string، يقبل null | لا |  |
-| `version` | string، يقبل null | لا |  |
+| `name` | سلسلة نصية، يقبل null | لا |  |
+| `host` | سلسلة نصية، يقبل null | لا |  |
+| `port` | عدد صحيح (int32) | لا |  |
+| `username` | سلسلة نصية، يقبل null | لا |  |
+| `password` | سلسلة نصية، يقبل null | لا |  |
+| `runtimeUsername` | سلسلة نصية، يقبل null | لا |  |
+| `runtimePassword` | سلسلة نصية، يقبل null | لا |  |
+| `clearRuntimeRole` | قيمة منطقية | لا |  |
+| `sslMode` | سلسلة نصية | لا |  |
+| `certificateValidation` | سلسلة نصية | لا |  |
+| `rootCertificateFile` | سلسلة نصية، يقبل null | لا |  |
+| `connectTimeoutSeconds` | عدد صحيح (int32) | لا |  |
+| `commandTimeoutSeconds` | عدد صحيح (int32) | لا |  |
+| `maintenanceDatabase` | سلسلة نصية، يقبل null | لا |  |
+| `version` | سلسلة نصية، يقبل null | لا |  |
 
 ### `DatabaseConnectorSummary` {#schema-databaseconnectorsummary}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `connectorType` | string | نعم |  |
-| `supported` | boolean | نعم |  |
+| `connectorType` | سلسلة نصية | نعم |  |
+| `supported` | قيمة منطقية | نعم |  |
 | `profile` | [`DatabaseConnectorView`](#schema-databaseconnectorview)، يقبل null | نعم |  |
 
 ### `DatabaseConnectorTestRequest` {#schema-databaseconnectortestrequest}
@@ -411,55 +411,55 @@ curl -X POST \
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `draft` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest)، يقبل null | لا |  |
-| `allowProvisioningProbe` | boolean | لا |  |
+| `allowProvisioningProbe` | قيمة منطقية | لا |  |
 
 ### `DatabaseConnectorView` {#schema-databaseconnectorview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string (uuid) | نعم |  |
-| `connectorType` | string | نعم |  |
-| `name` | string | نعم |  |
-| `host` | string | نعم |  |
-| `port` | integer (int32) | لا |  |
-| `username` | string | نعم |  |
-| `hasPassword` | boolean | لا |  |
-| `runtimeUsername` | string، يقبل null | لا |  |
-| `hasRuntimePassword` | boolean | لا |  |
-| `sslMode` | string | نعم |  |
-| `certificateValidation` | string | نعم |  |
-| `rootCertificateFile` | string، يقبل null | لا |  |
-| `connectTimeoutSeconds` | integer (int32) | لا |  |
-| `commandTimeoutSeconds` | integer (int32) | لا |  |
-| `maintenanceDatabase` | string | نعم |  |
-| `createdAt` | string (date-time) | لا |  |
-| `createdBy` | string، يقبل null | لا |  |
-| `updatedAt` | string (date-time) | لا |  |
-| `updatedBy` | string، يقبل null | لا |  |
-| `lastTestedAt` | string (date-time)، يقبل null | لا |  |
-| `lastTestSucceeded` | boolean، يقبل null | لا |  |
+| `id` | سلسلة نصية (uuid) | نعم |  |
+| `connectorType` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `host` | سلسلة نصية | نعم |  |
+| `port` | عدد صحيح (int32) | لا |  |
+| `username` | سلسلة نصية | نعم |  |
+| `hasPassword` | قيمة منطقية | لا |  |
+| `runtimeUsername` | سلسلة نصية، يقبل null | لا |  |
+| `hasRuntimePassword` | قيمة منطقية | لا |  |
+| `sslMode` | سلسلة نصية | نعم |  |
+| `certificateValidation` | سلسلة نصية | نعم |  |
+| `rootCertificateFile` | سلسلة نصية، يقبل null | لا |  |
+| `connectTimeoutSeconds` | عدد صحيح (int32) | لا |  |
+| `commandTimeoutSeconds` | عدد صحيح (int32) | لا |  |
+| `maintenanceDatabase` | سلسلة نصية | نعم |  |
+| `createdAt` | سلسلة نصية (date-time) | لا |  |
+| `createdBy` | سلسلة نصية، يقبل null | لا |  |
+| `updatedAt` | سلسلة نصية (date-time) | لا |  |
+| `updatedBy` | سلسلة نصية، يقبل null | لا |  |
+| `lastTestedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastTestSucceeded` | قيمة منطقية، يقبل null | لا |  |
 | `lastTest` | [`ConnectorTestReport`](#schema-connectortestreport)، يقبل null | لا |  |
-| `projectDatabaseCount` | integer (int32) | لا |  |
-| `version` | string | نعم |  |
+| `projectDatabaseCount` | عدد صحيح (int32) | لا |  |
+| `version` | سلسلة نصية | نعم |  |
 
 ### `PostgresSetupFacts` {#schema-postgressetupfacts}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `majorVersion` | integer (int32) | لا |  |
-| `version` | string | لا |  |
-| `versionText` | string، يقبل null | لا |  |
-| `platform` | string، يقبل null | لا |  |
-| `operatingSystem` | string | لا |  |
-| `distribution` | string، يقبل null | لا |  |
-| `managedService` | string، يقبل null | لا |  |
-| `role` | string، يقبل null | لا |  |
-| `superuser` | boolean | لا |  |
-| `pgvectorStatus` | string | لا |  |
-| `pgvectorVersion` | string، يقبل null | لا |  |
-| `pgvectorTrusted` | boolean، يقبل null | لا |  |
-| `pgvectorInTemplate1` | boolean، يقبل null | لا |  |
-| `host` | string، يقبل null | لا |  |
-| `port` | integer (int32) | لا |  |
+| `majorVersion` | عدد صحيح (int32) | لا |  |
+| `version` | سلسلة نصية | لا |  |
+| `versionText` | سلسلة نصية، يقبل null | لا |  |
+| `platform` | سلسلة نصية، يقبل null | لا |  |
+| `operatingSystem` | سلسلة نصية | لا |  |
+| `distribution` | سلسلة نصية، يقبل null | لا |  |
+| `managedService` | سلسلة نصية، يقبل null | لا |  |
+| `role` | سلسلة نصية، يقبل null | لا |  |
+| `superuser` | قيمة منطقية | لا |  |
+| `pgvectorStatus` | سلسلة نصية | لا |  |
+| `pgvectorVersion` | سلسلة نصية، يقبل null | لا |  |
+| `pgvectorTrusted` | قيمة منطقية، يقبل null | لا |  |
+| `pgvectorInTemplate1` | قيمة منطقية، يقبل null | لا |  |
+| `host` | سلسلة نصية، يقبل null | لا |  |
+| `port` | عدد صحيح (int32) | لا |  |
 
 {/* END GENERATED API REFERENCE */}

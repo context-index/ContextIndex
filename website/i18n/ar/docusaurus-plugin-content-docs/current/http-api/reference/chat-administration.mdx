@@ -25,7 +25,7 @@ toc_max_heading_level: 2
 | [`DELETE /api/v1/admin/chat/downloads/{modelId}`](#delete-admin-chat-downloads-modelid) | إلغاء تنزيل (يُحتفظ بالملف الجزئي للاستئناف) أو التخلّص منه (discard=true). | مسؤول |
 | [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | إزالة نموذج مثبَّت (يُلغى تحميله أولًا؛ ويُرفض أثناء التوليد). | مسؤول |
 | [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | حساب SHA-256 لنموذج مثبَّت؛ ويصبح ملف الكتالوج المنسوخ يدويًا تثبيتًا متحقَّقًا منه. | مسؤول |
-| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | عيّن الجهاز الخاص بنموذج واحد: null (تلقائي: وحدة GPU الافتراضية لجميع النماذج) أو "cpu" أو "gpu:&lt;stable id>" لوحدة GPU مكتشفة وقابلة للاستخدام. يتغير جهاز هذا النموذج فقط (تبقى إعداداته الأخرى وجميع الإعدادات الأخرى كما هي مخزّنة، حتى عند حفظ الإعدادات بالتزامن). يُتحقق من التغيير ويُسجَّل في سجل التدقيق (chat.model-device-pinned). يحتفظ النموذج المحمَّل بجهازه حتى «إعادة التحميل» (أو استخدامه التالي بعد الخمول)؛ ويبيّن applies متى يسري التغيير. | مسؤول |
+| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | تعيين جهاز خاص بنموذج واحد: null (تلقائي: GPU الافتراضية لكل النماذج)، أو "cpu"، أو "gpu:&lt;stable id>" لـ GPU مكتشَفة وقابلة للاستخدام. لا يتغير سوى جهاز هذا النموذج (تبقى إعداداته الأخرى وكل الإعدادات الأخرى كما هي مخزَّنة، حتى عند حفظ متزامن للإعدادات). يُتحقَّق منه ويُسجَّل في سجل التدقيق (chat.model-device-pinned). يحتفظ النموذج المحمَّل بجهازه حتى Reload (أو استخدامه التالي بعد الخمول)؛ ويبيّن applies متى يسري التغيير. | مسؤول |
 | [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | الحالة المباشرة لبيئة التشغيل المشتركة: عمليات التوليد وقائمة الانتظار (لكل النماذج ولكل نموذج)، والنماذج المحمَّلة مع حالتها وجهازها وطبقاتها، والذاكرة (المحجوزة، والميزانية، وذاكرة الفيديو)، والمحادثات المتوازية، والرموز في الثانية حاليًا وفي آخر مرة، ومدة التشغيل ومدة الخمول، ومهلة إلغاء التحميل عند الخمول، وتوفير الطاقة مع المنطقة الزمنية للخادم والجدول التالي، وحمل CPU وGPU على الجهاز، والأحداث الأخيرة لكل نموذج. | مسؤول |
 | [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | تحميل نموذج إلى الذاكرة قبل السؤال الأول، إلى جانب النماذج المحمَّلة بالفعل (ضمن عدد النماذج المحمَّلة وميزانية الذاكرة؛ وقد يُلغى تحميل النماذج الخاملة لإفساح المجال). يُسجَّل في سجل التدقيق. | مسؤول |
 | [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | إعادة تحميل نموذج (إعدادات جديدة، وخطة GPU جديدة)؛ يُرفض بـ 409 أثناء التوليد. يُسجَّل في سجل التدقيق. | مسؤول |
@@ -110,9 +110,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -147,9 +147,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -273,9 +273,9 @@ curl -X PUT \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -355,9 +355,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -410,11 +410,11 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `modelId` | path | string | نعم |  | معرّف نموذج المحادثة (معرّف الكتالوج أو معرّف نموذج مثبَّت). |
-| `discard` | query | boolean | لا | `false` | حذف الملف الجزئي بدلًا من الاحتفاظ به للاستئناف. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `modelId` | المسار | سلسلة نصية | نعم |  | معرّف نموذج المحادثة (معرّف الكتالوج أو معرّف نموذج مثبَّت). |
+| `discard` | الاستعلام | قيمة منطقية | لا | `false` | حذف الملف الجزئي بدلًا من الاحتفاظ به للاستئناف. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -449,10 +449,10 @@ curl -X DELETE \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `modelId` | path | string | نعم |  | معرّف نموذج المحادثة (معرّف الكتالوج أو معرّف نموذج مثبَّت). |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `modelId` | المسار | سلسلة نصية | نعم |  | معرّف نموذج المحادثة (معرّف الكتالوج أو معرّف نموذج مثبَّت). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -487,10 +487,10 @@ curl -X DELETE \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `modelId` | path | string | نعم |  | معرّف نموذج المحادثة (معرّف الكتالوج أو معرّف نموذج مثبَّت). |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `modelId` | المسار | سلسلة نصية | نعم |  | معرّف نموذج المحادثة (معرّف الكتالوج أو معرّف نموذج مثبَّت). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -514,7 +514,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/models/{model}/device` {#put-admin-chat-models-model-device}
 
-عيّن الجهاز الخاص بنموذج واحد: null (تلقائي: وحدة GPU الافتراضية لجميع النماذج) أو "cpu" أو "gpu:&lt;stable id>" لوحدة GPU مكتشفة وقابلة للاستخدام. يتغير جهاز هذا النموذج فقط (تبقى إعداداته الأخرى وجميع الإعدادات الأخرى كما هي مخزّنة، حتى عند حفظ الإعدادات بالتزامن). يُتحقق من التغيير ويُسجَّل في سجل التدقيق (chat.model-device-pinned). يحتفظ النموذج المحمَّل بجهازه حتى «إعادة التحميل» (أو استخدامه التالي بعد الخمول)؛ ويبيّن applies متى يسري التغيير.
+تعيين جهاز خاص بنموذج واحد: null (تلقائي: GPU الافتراضية لكل النماذج)، أو "cpu"، أو "gpu:&lt;stable id>" لـ GPU مكتشَفة وقابلة للاستخدام. لا يتغير سوى جهاز هذا النموذج (تبقى إعداداته الأخرى وكل الإعدادات الأخرى كما هي مخزَّنة، حتى عند حفظ متزامن للإعدادات). يُتحقَّق منه ويُسجَّل في سجل التدقيق (chat.model-device-pinned). يحتفظ النموذج المحمَّل بجهازه حتى Reload (أو استخدامه التالي بعد الخمول)؛ ويبيّن applies متى يسري التغيير.
 
 | | |
 |---|---|
@@ -525,10 +525,10 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `model` | path | string | نعم |  | معرّف نموذج المحادثة. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `model` | المسار | سلسلة نصية | نعم |  | معرّف نموذج المحادثة. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -605,9 +605,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -658,9 +658,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -711,9 +711,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -765,9 +765,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -801,9 +801,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `q` | query | string | نعم |  | نص البحث في Hugging Face (عائلة النموذج، والحجم، والمؤلف). |
+| `q` | الاستعلام | سلسلة نصية | نعم |  | نص البحث في Hugging Face (عائلة النموذج، والحجم، والمؤلف). |
 
 **الاستجابات**
 
@@ -835,18 +835,18 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `q` | query | string | نعم |  | نص البحث في Hugging Face (عائلة النموذج، والحجم، والمؤلف). |
-| `sort` | query | string | لا | `downloads` | ترتيب نتائج Hugging Face.<br/>القيم الشائعة:<br/>- `downloads`: الأكثر تنزيلًا أولًا<br/>- `likes`: الأكثر إعجابًا أولًا<br/>- `updated`: المحدَّث مؤخرًا أولًا |
-| `minParams` | query | number (double) | لا |  | أصغر حجم للنموذج بمليارات المعلمات.<br/>النطاق: من 0 إلى حد الخادم. |
-| `maxParams` | query | number (double) | لا |  | أكبر حجم للنموذج بمليارات المعلمات.<br/>النطاق: من 0 إلى حد الخادم. |
-| `quantization` | query | string | لا |  | الملفات ذات هذا التكميم فقط (نوع GGUF). |
-| `fitsInMemory` | query | boolean | لا | `false` | النماذج التي يتسع ملفها في الذاكرة الحرة (RAM أو VRAM) لهذا الخادم فقط. |
-| `maxFileBytes` | query | integer (int64) | لا |  | أكبر حجم للملف بالبايت.<br/>النطاق: من 1 إلى حد الخادم. |
-| `permissiveOnly` | query | boolean | لا | `false` | النماذج ذات الترخيص المتساهل فقط (Apache-2.0، MIT، ...). |
-| `language` | query | string | لا |  | النماذج الموسومة بهذه اللغة فقط (ISO 639-1). |
-| `task` | query | string | لا |  | النماذج الخاصة بمهمة Hugging Face هذه فقط. |
+| `q` | الاستعلام | سلسلة نصية | نعم |  | نص البحث في Hugging Face (عائلة النموذج، والحجم، والمؤلف). |
+| `sort` | الاستعلام | سلسلة نصية | لا | `downloads` | ترتيب نتائج Hugging Face.<br/>القيم الشائعة:<br/>- `downloads`: الأكثر تنزيلًا أولًا<br/>- `likes`: الأكثر إعجابًا أولًا<br/>- `updated`: المحدَّث مؤخرًا أولًا |
+| `minParams` | الاستعلام | عدد (double) | لا |  | أصغر حجم للنموذج بمليارات المعلمات.<br/>النطاق: من 0 إلى حد الخادم. |
+| `maxParams` | الاستعلام | عدد (double) | لا |  | أكبر حجم للنموذج بمليارات المعلمات.<br/>النطاق: من 0 إلى حد الخادم. |
+| `quantization` | الاستعلام | سلسلة نصية | لا |  | الملفات ذات هذا التكميم فقط (نوع GGUF). |
+| `fitsInMemory` | الاستعلام | قيمة منطقية | لا | `false` | النماذج التي يتسع ملفها في الذاكرة الحرة (RAM أو VRAM) لهذا الخادم فقط. |
+| `maxFileBytes` | الاستعلام | عدد صحيح (int64) | لا |  | أكبر حجم للملف بالبايت.<br/>النطاق: من 1 إلى حد الخادم. |
+| `permissiveOnly` | الاستعلام | قيمة منطقية | لا | `false` | النماذج ذات الترخيص المتساهل فقط (Apache-2.0، MIT، ...). |
+| `language` | الاستعلام | سلسلة نصية | لا |  | النماذج الموسومة بهذه اللغة فقط (ISO 639-1). |
+| `task` | الاستعلام | سلسلة نصية | لا |  | النماذج الخاصة بمهمة Hugging Face هذه فقط. |
 
 **الاستجابات**
 
@@ -879,9 +879,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -940,13 +940,13 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `range` | query | string | لا | `30d` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `1h`: الساعة الأخيرة<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `365d`: السنة الأخيرة |
-| `userId` | query | string | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
-| `model` | query | string | لا |  | نموذج المحادثة هذا فقط (معرّف النموذج). |
-| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
-| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `range` | الاستعلام | سلسلة نصية | لا | `30d` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `1h`: الساعة الأخيرة<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `365d`: السنة الأخيرة |
+| `userId` | الاستعلام | سلسلة نصية | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
+| `model` | الاستعلام | سلسلة نصية | لا |  | نموذج المحادثة هذا فقط (معرّف النموذج). |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
 
 **الاستجابات**
 
@@ -978,19 +978,19 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `range` | query | string | لا | `30d` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `1h`: الساعة الأخيرة<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `365d`: السنة الأخيرة |
-| `userId` | query | string | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
-| `model` | query | string | لا |  | نموذج المحادثة هذا فقط (معرّف النموذج). |
-| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
-| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `range` | الاستعلام | سلسلة نصية | لا | `30d` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `1h`: الساعة الأخيرة<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `365d`: السنة الأخيرة |
+| `userId` | الاستعلام | سلسلة نصية | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
+| `model` | الاستعلام | سلسلة نصية | لا |  | نموذج المحادثة هذا فقط (معرّف النموذج). |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
 
 **الاستجابات**
 
 | الحالة | المعنى | المتن |
 |---|---|---|
-| `200` | تم بنجاح | `text/csv`: string |
+| `200` | تم بنجاح | `text/csv`: سلسلة نصية |
 | `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
@@ -1016,10 +1016,10 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `repository` | query | string | نعم |  | مستودع Hugging Face (owner/name). |
-| `revision` | query | string | لا | `main` | فرع المستودع أو وسمه أو إيداعه. |
+| `repository` | الاستعلام | سلسلة نصية | نعم |  | مستودع Hugging Face (owner/name). |
+| `revision` | الاستعلام | سلسلة نصية | لا | `main` | فرع المستودع أو وسمه أو إيداعه. |
 
 **الاستجابات**
 
@@ -1080,10 +1080,10 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `name` | path | string | نعم |  | اسم السر.<br/>القيم الشائعة:<br/>- `huggingface-token`: رمز الوصول إلى مستودعات Hugging Face مقيَّدة الوصول<br/>- `openai-api-key`: مفتاح API لنقطة النهاية المتوافقة مع OpenAI |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `name` | المسار | سلسلة نصية | نعم |  | اسم السر.<br/>القيم الشائعة:<br/>- `huggingface-token`: رمز الوصول إلى مستودعات Hugging Face مقيَّدة الوصول<br/>- `openai-api-key`: مفتاح API لنقطة النهاية المتوافقة مع OpenAI |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -1134,10 +1134,10 @@ curl -X PUT \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `name` | path | string | نعم |  | اسم السر.<br/>القيم الشائعة:<br/>- `huggingface-token`: رمز الوصول إلى مستودعات Hugging Face مقيَّدة الوصول<br/>- `openai-api-key`: مفتاح API لنقطة النهاية المتوافقة مع OpenAI |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `name` | المسار | سلسلة نصية | نعم |  | اسم السر.<br/>القيم الشائعة:<br/>- `huggingface-token`: رمز الوصول إلى مستودعات Hugging Face مقيَّدة الوصول<br/>- `openai-api-key`: مفتاح API لنقطة النهاية المتوافقة مع OpenAI |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -1167,44 +1167,44 @@ curl -X DELETE \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `mode` | string | لا |  |
-| `backend` | string | لا |  |
-| `effective` | boolean | لا |  |
-| `deviceName` | string، يقبل null | لا |  |
+| `mode` | سلسلة نصية | لا |  |
+| `backend` | سلسلة نصية | لا |  |
+| `effective` | قيمة منطقية | لا |  |
+| `deviceName` | سلسلة نصية، يقبل null | لا |  |
 | `deviceKind` | [`GpuDeviceKind`](#schema-gpudevicekind)، يقبل null | لا |  |
-| `layersOffloaded` | integer (int32) | لا |  |
-| `totalLayers` | integer (int32) | لا |  |
-| `vramUsedBytes` | integer (int64)، يقبل null | لا |  |
-| `vramTotalBytes` | integer (int64)، يقبل null | لا |  |
-| `vramFreeBytes` | integer (int64)، يقبل null | لا |  |
-| `estimatedVramBytes` | integer (int64)، يقبل null | لا |  |
-| `threads` | integer (int32)، يقبل null | لا |  |
-| `reason` | string، يقبل null | لا |  |
-| `reasonDetail` | string، يقبل null | لا |  |
-| `nativeLibrary` | string، يقبل null | لا |  |
+| `layersOffloaded` | عدد صحيح (int32) | لا |  |
+| `totalLayers` | عدد صحيح (int32) | لا |  |
+| `vramUsedBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `vramTotalBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `vramFreeBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `estimatedVramBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `threads` | عدد صحيح (int32)، يقبل null | لا |  |
+| `reason` | سلسلة نصية، يقبل null | لا |  |
+| `reasonDetail` | سلسلة نصية، يقبل null | لا |  |
+| `nativeLibrary` | سلسلة نصية، يقبل null | لا |  |
 | `devices` | مصفوفة من [`GpuDevice`](#schema-gpudevice) | لا |  |
-| `probed` | boolean | لا |  |
+| `probed` | قيمة منطقية | لا |  |
 | `selfTest` | [`GpuSelfTest`](#schema-gpuselftest)، يقبل null | لا |  |
-| `canRetry` | boolean | لا |  |
-| `usesGpu` | boolean | لا |  |
+| `canRetry` | قيمة منطقية | لا |  |
+| `usesGpu` | قيمة منطقية | لا |  |
 
 ### `BackendStatus` {#schema-backendstatus}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `provider` | string | نعم |  |
-| `loadedModel` | string، يقبل null | لا |  |
-| `loadedModels` | مصفوفة من string | لا |  |
-| `loadedAt` | string (date-time)، يقبل null | لا |  |
-| `lastUsedAt` | string (date-time)، يقبل null | لا |  |
-| `contextLength` | integer (int32)، يقبل null | لا |  |
-| `threads` | integer (int32)، يقبل null | لا |  |
-| `gpuLayers` | integer (int32)، يقبل null | لا |  |
-| `nativeLibrary` | string، يقبل null | لا |  |
-| `nativeRuntimeLoaded` | boolean | لا |  |
-| `lastError` | string، يقبل null | لا |  |
-| `lastTokensPerSecond` | number (double)، يقبل null | لا |  |
-| `lastLoadMs` | integer (int32)، يقبل null | لا |  |
+| `provider` | سلسلة نصية | نعم |  |
+| `loadedModel` | سلسلة نصية، يقبل null | لا |  |
+| `loadedModels` | مصفوفة من السلاسل النصية | لا |  |
+| `loadedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastUsedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `contextLength` | عدد صحيح (int32)، يقبل null | لا |  |
+| `threads` | عدد صحيح (int32)، يقبل null | لا |  |
+| `gpuLayers` | عدد صحيح (int32)، يقبل null | لا |  |
+| `nativeLibrary` | سلسلة نصية، يقبل null | لا |  |
+| `nativeRuntimeLoaded` | قيمة منطقية | لا |  |
+| `lastError` | سلسلة نصية، يقبل null | لا |  |
+| `lastTokensPerSecond` | عدد (double)، يقبل null | لا |  |
+| `lastLoadMs` | عدد صحيح (int32)، يقبل null | لا |  |
 | `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus)، يقبل null | لا |  |
 
 ### `ChatCatalogEntryView` {#schema-chatcatalogentryview}
@@ -1212,9 +1212,9 @@ curl -X DELETE \
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `model` | [`ChatCatalogModel`](#schema-chatcatalogmodel) | نعم |  |
-| `estimatedMemoryBytes` | integer (int64) | لا |  |
-| `estimatedMemoryFullContextBytes` | integer (int64) | لا |  |
-| `compatibility` | string | نعم |  |
+| `estimatedMemoryBytes` | عدد صحيح (int64) | لا |  |
+| `estimatedMemoryFullContextBytes` | عدد صحيح (int64) | لا |  |
+| `compatibility` | سلسلة نصية | نعم |  |
 | `installed` | [`InstalledChatModel`](#schema-installedchatmodel)، يقبل null | لا |  |
 | `download` | [`ChatDownloadProgress`](#schema-chatdownloadprogress)، يقبل null | لا |  |
 | `gpu` | [`GpuPlan`](#schema-gpuplan)، يقبل null | لا |  |
@@ -1223,157 +1223,157 @@ curl -X DELETE \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `displayName` | string | نعم |  |
-| `provider` | string | نعم |  |
-| `quantizedBy` | string، يقبل null | لا |  |
-| `parameters` | string | نعم |  |
-| `quantization` | string | نعم |  |
-| `description` | string | نعم |  |
-| `repository` | string | نعم |  |
-| `revision` | string | نعم |  |
-| `fileName` | string | نعم |  |
-| `sha256` | string | نعم |  |
-| `sizeBytes` | integer (int64) | نعم |  |
-| `contextLength` | integer (int32) | نعم |  |
-| `languages` | string | نعم |  |
-| `license` | string | نعم |  |
-| `licenseUrl` | string | نعم |  |
-| `specialLicenseTerms` | boolean | لا |  |
-| `layers` | integer (int32) | لا |  |
-| `keyValueHeads` | integer (int32) | لا |  |
-| `headDimension` | integer (int32) | لا |  |
-| `slidingWindow` | integer (int32) | لا |  |
-| `slidingWindowLayerShare` | number (double) | لا |  |
-| `promptSuffix` | string، يقبل null | لا |  |
-| `reasoning` | boolean | لا |  |
-| `reasoningSwitch` | boolean | لا |  |
-| `tools` | boolean | لا |  |
-| `reasoningTemperature` | number (double)، يقبل null | لا |  |
-| `reasoningTopP` | number (double)، يقبل null | لا |  |
+| `id` | سلسلة نصية | نعم |  |
+| `displayName` | سلسلة نصية | نعم |  |
+| `provider` | سلسلة نصية | نعم |  |
+| `quantizedBy` | سلسلة نصية، يقبل null | لا |  |
+| `parameters` | سلسلة نصية | نعم |  |
+| `quantization` | سلسلة نصية | نعم |  |
+| `description` | سلسلة نصية | نعم |  |
+| `repository` | سلسلة نصية | نعم |  |
+| `revision` | سلسلة نصية | نعم |  |
+| `fileName` | سلسلة نصية | نعم |  |
+| `sha256` | سلسلة نصية | نعم |  |
+| `sizeBytes` | عدد صحيح (int64) | نعم |  |
+| `contextLength` | عدد صحيح (int32) | نعم |  |
+| `languages` | سلسلة نصية | نعم |  |
+| `license` | سلسلة نصية | نعم |  |
+| `licenseUrl` | سلسلة نصية | نعم |  |
+| `specialLicenseTerms` | قيمة منطقية | لا |  |
+| `layers` | عدد صحيح (int32) | لا |  |
+| `keyValueHeads` | عدد صحيح (int32) | لا |  |
+| `headDimension` | عدد صحيح (int32) | لا |  |
+| `slidingWindow` | عدد صحيح (int32) | لا |  |
+| `slidingWindowLayerShare` | عدد (double) | لا |  |
+| `promptSuffix` | سلسلة نصية، يقبل null | لا |  |
+| `reasoning` | قيمة منطقية | لا |  |
+| `reasoningSwitch` | قيمة منطقية | لا |  |
+| `tools` | قيمة منطقية | لا |  |
+| `reasoningTemperature` | عدد (double)، يقبل null | لا |  |
+| `reasoningTopP` | عدد (double)، يقبل null | لا |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | لا |  |
-| `citationReminder` | boolean | لا |  |
-| `chatTemperature` | number (double)، يقبل null | لا |  |
-| `topP` | number (double)، يقبل null | لا |  |
-| `topK` | integer (int32)، يقبل null | لا |  |
-| `minP` | number (double)، يقبل null | لا |  |
-| `repeatPenalty` | number (double)، يقبل null | لا |  |
-| `recommended` | boolean | لا |  |
-| `notes` | string، يقبل null | لا |  |
-| `ref` | string | لا |  |
-| `repositoryId` | string | لا |  |
+| `citationReminder` | قيمة منطقية | لا |  |
+| `chatTemperature` | عدد (double)، يقبل null | لا |  |
+| `topP` | عدد (double)، يقبل null | لا |  |
+| `topK` | عدد صحيح (int32)، يقبل null | لا |  |
+| `minP` | عدد (double)، يقبل null | لا |  |
+| `repeatPenalty` | عدد (double)، يقبل null | لا |  |
+| `recommended` | قيمة منطقية | لا |  |
+| `notes` | سلسلة نصية، يقبل null | لا |  |
+| `ref` | سلسلة نصية | لا |  |
+| `repositoryId` | سلسلة نصية | لا |  |
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `modelId` | string | نعم |  |
-| `displayName` | string | نعم |  |
-| `state` | string | نعم |  |
-| `bytesReceived` | integer (int64) | لا |  |
-| `totalBytes` | integer (int64) | لا |  |
-| `error` | string، يقبل null | لا |  |
-| `repository` | string، يقبل null | لا |  |
-| `fileName` | string، يقبل null | لا |  |
-| `revision` | string، يقبل null | لا |  |
-| `sha256` | string، يقبل null | لا |  |
-| `resumable` | boolean | لا |  |
-| `resumed` | boolean | لا |  |
-| `startedAt` | string (date-time) | لا |  |
-| `updatedAt` | string (date-time) | لا |  |
-| `fraction` | number (double) | لا |  |
+| `modelId` | سلسلة نصية | نعم |  |
+| `displayName` | سلسلة نصية | نعم |  |
+| `state` | سلسلة نصية | نعم |  |
+| `bytesReceived` | عدد صحيح (int64) | لا |  |
+| `totalBytes` | عدد صحيح (int64) | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `repository` | سلسلة نصية، يقبل null | لا |  |
+| `fileName` | سلسلة نصية، يقبل null | لا |  |
+| `revision` | سلسلة نصية، يقبل null | لا |  |
+| `sha256` | سلسلة نصية، يقبل null | لا |  |
+| `resumable` | قيمة منطقية | لا |  |
+| `resumed` | قيمة منطقية | لا |  |
+| `startedAt` | سلسلة نصية (date-time) | لا |  |
+| `updatedAt` | سلسلة نصية (date-time) | لا |  |
+| `fraction` | عدد (double) | لا |  |
 
 ### `ChatModelCapabilities` {#schema-chatmodelcapabilities}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `reasoning` | boolean | نعم |  |
-| `reasoningSwitch` | boolean | نعم |  |
-| `tools` | boolean | نعم |  |
+| `reasoning` | قيمة منطقية | نعم |  |
+| `reasoningSwitch` | قيمة منطقية | نعم |  |
+| `tools` | قيمة منطقية | نعم |  |
 
 ### `ChatModelDownloadRequest` {#schema-chatmodeldownloadrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `catalogId` | string، يقبل null | لا |  |
-| `repository` | string، يقبل null | لا |  |
-| `fileName` | string، يقبل null | لا |  |
-| `revision` | string، يقبل null | لا |  |
-| `url` | string، يقبل null | لا |  |
-| `licenseAccepted` | boolean | لا |  |
+| `catalogId` | سلسلة نصية، يقبل null | لا |  |
+| `repository` | سلسلة نصية، يقبل null | لا |  |
+| `fileName` | سلسلة نصية، يقبل null | لا |  |
+| `revision` | سلسلة نصية، يقبل null | لا |  |
+| `url` | سلسلة نصية، يقبل null | لا |  |
+| `licenseAccepted` | قيمة منطقية | لا |  |
 
 ### `ChatModelsOverview` {#schema-chatmodelsoverview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `settings` | [`ChatSettings`](#schema-chatsettings) | نعم |  |
-| `allowedByConfiguration` | boolean | لا |  |
-| `webSearchAllowedByConfiguration` | boolean | لا |  |
-| `mirrorConfigured` | boolean | لا |  |
-| `allowedDownloadHosts` | مصفوفة من string | لا |  |
+| `allowedByConfiguration` | قيمة منطقية | لا |  |
+| `webSearchAllowedByConfiguration` | قيمة منطقية | لا |  |
+| `mirrorConfigured` | قيمة منطقية | لا |  |
+| `allowedDownloadHosts` | مصفوفة من السلاسل النصية | لا |  |
 | `catalog` | مصفوفة من [`ChatCatalogEntryView`](#schema-chatcatalogentryview) | لا |  |
 | `otherInstalled` | مصفوفة من [`InstalledChatModel`](#schema-installedchatmodel) | لا |  |
 | `downloads` | مصفوفة من [`ChatDownloadProgress`](#schema-chatdownloadprogress) | لا |  |
 | `health` | [`ChatRuntimeHealth`](#schema-chatruntimehealth) | نعم |  |
-| `hasHuggingFaceToken` | boolean | لا |  |
-| `hasOpenAiApiKey` | boolean | لا |  |
-| `modelsDirectory` | string | نعم |  |
-| `availableMemoryBytes` | integer (int64) | لا |  |
-| `processorCount` | integer (int32) | لا |  |
+| `hasHuggingFaceToken` | قيمة منطقية | لا |  |
+| `hasOpenAiApiKey` | قيمة منطقية | لا |  |
+| `modelsDirectory` | سلسلة نصية | نعم |  |
+| `availableMemoryBytes` | عدد صحيح (int64) | لا |  |
+| `processorCount` | عدد صحيح (int32) | لا |  |
 | `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus)، يقبل null | لا |  |
-| `modelStates` | خريطة من string إلى [`ModelLoadState`](#schema-modelloadstate) | لا |  |
+| `modelStates` | خريطة من السلاسل النصية إلى قيم من النوع [`ModelLoadState`](#schema-modelloadstate) | لا |  |
 | `placementStrategies` | مصفوفة من [`PlacementStrategyView`](#schema-placementstrategyview) | لا |  |
 
 ### `ChatRuntimeHealth` {#schema-chatruntimehealth}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `enabled` | boolean | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
 | `load` | [`RuntimeLoad`](#schema-runtimeload) | نعم |  |
 | `backends` | مصفوفة من [`BackendStatus`](#schema-backendstatus) | لا |  |
-| `runningConversations` | integer (int32) | لا |  |
+| `runningConversations` | عدد صحيح (int32) | لا |  |
 
 ### `ChatRuntimeSettings` {#schema-chatruntimesettings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `defaultParallelChats` | integer (int32) | لا |  |
-| `maxLoadedModels` | integer (int32) | لا |  |
-| `autoLoad` | boolean | لا |  |
-| `memoryBudgetPercent` | integer (int32) | لا |  |
-| `unloadIdleForRoom` | boolean | لا |  |
-| `energySaving` | boolean | لا |  |
-| `idleUnloadMinutes` | integer (int32) | لا |  |
+| `defaultParallelChats` | عدد صحيح (int32) | لا |  |
+| `maxLoadedModels` | عدد صحيح (int32) | لا |  |
+| `autoLoad` | قيمة منطقية | لا |  |
+| `memoryBudgetPercent` | عدد صحيح (int32) | لا |  |
+| `unloadIdleForRoom` | قيمة منطقية | لا |  |
+| `energySaving` | قيمة منطقية | لا |  |
+| `idleUnloadMinutes` | عدد صحيح (int32) | لا |  |
 | `schedules` | مصفوفة من [`EnergySchedule`](#schema-energyschedule) | لا |  |
-| `models` | خريطة من string إلى [`ModelRuntimeOverride`](#schema-modelruntimeoverride) | لا |  |
+| `models` | خريطة من السلاسل النصية إلى قيم من النوع [`ModelRuntimeOverride`](#schema-modelruntimeoverride) | لا |  |
 
 ### `ChatRuntimeStatus` {#schema-chatruntimestatus}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `generatedAt` | string (date-time) | نعم |  |
-| `timeZoneId` | string | نعم |  |
-| `timeZoneName` | string | نعم |  |
-| `utcOffsetMinutes` | integer (int32) | لا |  |
-| `running` | integer (int32) | لا |  |
-| `queued` | integer (int32) | لا |  |
-| `maxConcurrent` | integer (int32) | لا |  |
-| `maxQueue` | integer (int32) | لا |  |
-| `loadedModels` | integer (int32) | لا |  |
-| `maxLoadedModels` | integer (int32) | لا |  |
-| `memoryTotalBytes` | integer (int64) | لا |  |
-| `memoryBudgetBytes` | integer (int64) | لا |  |
-| `contextLength` | integer (int32) | لا |  |
-| `memoryReservedBytes` | integer (int64) | لا |  |
-| `autoLoad` | boolean | لا |  |
-| `unloadIdleForRoom` | boolean | لا |  |
-| `energySaving` | boolean | لا |  |
-| `idleUnloadMinutes` | integer (int32) | لا |  |
-| `schedules` | مصفوفة من string | لا |  |
-| `activeSchedule` | string، يقبل null | لا |  |
-| `activeScheduleEndsAt` | string (date-time)، يقبل null | لا |  |
-| `nextSchedule` | string، يقبل null | لا |  |
-| `nextScheduleAt` | string (date-time)، يقبل null | لا |  |
+| `generatedAt` | سلسلة نصية (date-time) | نعم |  |
+| `timeZoneId` | سلسلة نصية | نعم |  |
+| `timeZoneName` | سلسلة نصية | نعم |  |
+| `utcOffsetMinutes` | عدد صحيح (int32) | لا |  |
+| `running` | عدد صحيح (int32) | لا |  |
+| `queued` | عدد صحيح (int32) | لا |  |
+| `maxConcurrent` | عدد صحيح (int32) | لا |  |
+| `maxQueue` | عدد صحيح (int32) | لا |  |
+| `loadedModels` | عدد صحيح (int32) | لا |  |
+| `maxLoadedModels` | عدد صحيح (int32) | لا |  |
+| `memoryTotalBytes` | عدد صحيح (int64) | لا |  |
+| `memoryBudgetBytes` | عدد صحيح (int64) | لا |  |
+| `contextLength` | عدد صحيح (int32) | لا |  |
+| `memoryReservedBytes` | عدد صحيح (int64) | لا |  |
+| `autoLoad` | قيمة منطقية | لا |  |
+| `unloadIdleForRoom` | قيمة منطقية | لا |  |
+| `energySaving` | قيمة منطقية | لا |  |
+| `idleUnloadMinutes` | عدد صحيح (int32) | لا |  |
+| `schedules` | مصفوفة من السلاسل النصية | لا |  |
+| `activeSchedule` | سلسلة نصية، يقبل null | لا |  |
+| `activeScheduleEndsAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `nextSchedule` | سلسلة نصية، يقبل null | لا |  |
+| `nextScheduleAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 | `system` | [`RuntimeSystemLoad`](#schema-runtimesystemload)، يقبل null | لا |  |
 | `models` | مصفوفة من [`ModelRuntimeStatus`](#schema-modelruntimestatus) | لا |  |
 
@@ -1381,107 +1381,107 @@ curl -X DELETE \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `enabled` | boolean | لا |  |
-| `defaultModel` | string، يقبل null | لا |  |
-| `projectModels` | خريطة من string إلى string | لا |  |
-| `activeModels` | مصفوفة من string | لا |  |
-| `defaultProjectSearch` | boolean | لا |  |
-| `defaultWebSearch` | boolean | لا |  |
-| `defaultShowReasoning` | boolean | لا |  |
-| `projectTools` | boolean | لا |  |
-| `projectToolsReadDisk` | boolean | لا |  |
-| `reasoningBudgetTokens` | integer (int32) | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `defaultModel` | سلسلة نصية، يقبل null | لا |  |
+| `projectModels` | خريطة من السلاسل النصية إلى قيم من النوع سلسلة نصية | لا |  |
+| `activeModels` | مصفوفة من السلاسل النصية | لا |  |
+| `defaultProjectSearch` | قيمة منطقية | لا |  |
+| `defaultWebSearch` | قيمة منطقية | لا |  |
+| `defaultShowReasoning` | قيمة منطقية | لا |  |
+| `projectTools` | قيمة منطقية | لا |  |
+| `projectToolsReadDisk` | قيمة منطقية | لا |  |
+| `reasoningBudgetTokens` | عدد صحيح (int32) | لا |  |
 | `webSearch` | [`WebSearchSettings`](#schema-websearchsettings) | لا |  |
 | `limits` | [`ChatUserLimits`](#schema-chatuserlimits) | لا |  |
-| `conversationMemoryAllowed` | boolean | لا |  |
-| `userMemoryAllowed` | boolean | لا |  |
-| `memoryBudgetTokens` | integer (int32) | لا |  |
-| `temperature` | number (double) | لا |  |
-| `maxOutputTokens` | integer (int32) | لا |  |
-| `contextBudgetTokens` | integer (int32) | لا |  |
-| `maxEvidence` | integer (int32) | لا |  |
-| `relationshipExpansion` | boolean | لا |  |
-| `historyTurns` | integer (int32) | لا |  |
-| `contextLength` | integer (int32) | لا |  |
-| `threads` | integer (int32) | لا |  |
-| `gpuAcceleration` | string | لا |  |
-| `gpuLayers` | integer (int32) | لا |  |
-| `gpuDevice` | string، يقبل null | لا |  |
-| `maxConcurrentGenerations` | integer (int32) | لا |  |
-| `maxQueueLength` | integer (int32) | لا |  |
-| `maxBackgroundAnswersPerUser` | integer (int32) | لا |  |
-| `generationTimeoutSeconds` | integer (int32) | لا |  |
+| `conversationMemoryAllowed` | قيمة منطقية | لا |  |
+| `userMemoryAllowed` | قيمة منطقية | لا |  |
+| `memoryBudgetTokens` | عدد صحيح (int32) | لا |  |
+| `temperature` | عدد (double) | لا |  |
+| `maxOutputTokens` | عدد صحيح (int32) | لا |  |
+| `contextBudgetTokens` | عدد صحيح (int32) | لا |  |
+| `maxEvidence` | عدد صحيح (int32) | لا |  |
+| `relationshipExpansion` | قيمة منطقية | لا |  |
+| `historyTurns` | عدد صحيح (int32) | لا |  |
+| `contextLength` | عدد صحيح (int32) | لا |  |
+| `threads` | عدد صحيح (int32) | لا |  |
+| `gpuAcceleration` | سلسلة نصية | لا |  |
+| `gpuLayers` | عدد صحيح (int32) | لا |  |
+| `gpuDevice` | سلسلة نصية، يقبل null | لا |  |
+| `maxConcurrentGenerations` | عدد صحيح (int32) | لا |  |
+| `maxQueueLength` | عدد صحيح (int32) | لا |  |
+| `maxBackgroundAnswersPerUser` | عدد صحيح (int32) | لا |  |
+| `generationTimeoutSeconds` | عدد صحيح (int32) | لا |  |
 | `runtime` | [`ChatRuntimeSettings`](#schema-chatruntimesettings) | لا |  |
-| `retentionDays` | integer (int32) | لا |  |
-| `modelEventRetentionDays` | integer (int32) | لا |  |
+| `retentionDays` | عدد صحيح (int32) | لا |  |
+| `modelEventRetentionDays` | عدد صحيح (int32) | لا |  |
 | `ollama` | [`EndpointSettings`](#schema-endpointsettings) | لا |  |
 | `openAiCompatible` | [`EndpointSettings`](#schema-endpointsettings) | لا |  |
-| `allowRemoteEndpoints` | boolean | لا |  |
-| `remoteEndpointsConsentBy` | string، يقبل null | لا |  |
-| `remoteEndpointsConsentAt` | string (date-time)، يقبل null | لا |  |
+| `allowRemoteEndpoints` | قيمة منطقية | لا |  |
+| `remoteEndpointsConsentBy` | سلسلة نصية، يقبل null | لا |  |
+| `remoteEndpointsConsentAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 
 ### `ChatUsageDay` {#schema-chatusageday}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `day` | string (date-time) | نعم |  |
-| `questions` | integer (int64) | نعم |  |
-| `promptTokens` | integer (int64) | نعم |  |
-| `completionTokens` | integer (int64) | نعم |  |
-| `errors` | integer (int64) | نعم |  |
+| `day` | سلسلة نصية (date-time) | نعم |  |
+| `questions` | عدد صحيح (int64) | نعم |  |
+| `promptTokens` | عدد صحيح (int64) | نعم |  |
+| `completionTokens` | عدد صحيح (int64) | نعم |  |
+| `errors` | عدد صحيح (int64) | نعم |  |
 
 ### `ChatUsageGroup` {#schema-chatusagegroup}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `key` | string | نعم |  |
+| `key` | سلسلة نصية | نعم |  |
 | `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | نعم |  |
 
 ### `ChatUsageReport` {#schema-chatusagereport}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `range` | string | نعم |  |
-| `from` | string (date-time) | لا |  |
-| `to` | string (date-time) | لا |  |
+| `range` | سلسلة نصية | نعم |  |
+| `from` | سلسلة نصية (date-time) | لا |  |
+| `to` | سلسلة نصية (date-time) | لا |  |
 | `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | نعم |  |
 | `byUser` | مصفوفة من [`ChatUsageGroup`](#schema-chatusagegroup) | لا |  |
 | `byModel` | مصفوفة من [`ChatUsageGroup`](#schema-chatusagegroup) | لا |  |
 | `byDay` | مصفوفة من [`ChatUsageDay`](#schema-chatusageday) | لا |  |
-| `ownOnly` | boolean | لا |  |
-| `models` | مصفوفة من string | لا |  |
-| `truncated` | boolean | لا |  |
+| `ownOnly` | قيمة منطقية | لا |  |
+| `models` | مصفوفة من السلاسل النصية | لا |  |
+| `truncated` | قيمة منطقية | لا |  |
 
 ### `ChatUsageTotals` {#schema-chatusagetotals}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `conversations` | integer (int64) | لا |  |
-| `questions` | integer (int64) | لا |  |
-| `promptTokens` | integer (int64) | لا |  |
-| `completionTokens` | integer (int64) | لا |  |
-| `totalTokens` | integer (int64) | لا |  |
-| `tokensPerSecond` | number (double) | لا |  |
-| `averageLatencyMs` | number (double) | لا |  |
-| `p95LatencyMs` | number (double) | لا |  |
-| `averageFirstTokenMs` | number (double) | لا |  |
-| `errors` | integer (int64) | لا |  |
-| `stopped` | integer (int64) | لا |  |
-| `feedbackUp` | integer (int64) | لا |  |
-| `feedbackDown` | integer (int64) | لا |  |
-| `toolCalls` | integer (int64) | لا |  |
-| `webSearches` | integer (int64) | لا |  |
-| `reasoningAnswers` | integer (int64) | لا |  |
-| `users` | integer (int32) | لا |  |
+| `conversations` | عدد صحيح (int64) | لا |  |
+| `questions` | عدد صحيح (int64) | لا |  |
+| `promptTokens` | عدد صحيح (int64) | لا |  |
+| `completionTokens` | عدد صحيح (int64) | لا |  |
+| `totalTokens` | عدد صحيح (int64) | لا |  |
+| `tokensPerSecond` | عدد (double) | لا |  |
+| `averageLatencyMs` | عدد (double) | لا |  |
+| `p95LatencyMs` | عدد (double) | لا |  |
+| `averageFirstTokenMs` | عدد (double) | لا |  |
+| `errors` | عدد صحيح (int64) | لا |  |
+| `stopped` | عدد صحيح (int64) | لا |  |
+| `feedbackUp` | عدد صحيح (int64) | لا |  |
+| `feedbackDown` | عدد صحيح (int64) | لا |  |
+| `toolCalls` | عدد صحيح (int64) | لا |  |
+| `webSearches` | عدد صحيح (int64) | لا |  |
+| `reasoningAnswers` | عدد صحيح (int64) | لا |  |
+| `users` | عدد صحيح (int32) | لا |  |
 
 ### `ChatUserLimits` {#schema-chatuserlimits}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `maxOutputTokens` | integer (int32) | لا |  |
-| `maxContextBudgetTokens` | integer (int32) | لا |  |
-| `maxEvidence` | integer (int32) | لا |  |
-| `maxHistoryTurns` | integer (int32) | لا |  |
+| `maxOutputTokens` | عدد صحيح (int32) | لا |  |
+| `maxContextBudgetTokens` | عدد صحيح (int32) | لا |  |
+| `maxEvidence` | عدد صحيح (int32) | لا |  |
+| `maxHistoryTurns` | عدد صحيح (int32) | لا |  |
 
 ### `DayOfWeek` {#schema-dayofweek}
 
@@ -1491,68 +1491,68 @@ curl -X DELETE \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `reason` | string | نعم |  |
-| `deviceName` | string | نعم |  |
-| `deviceId` | string | نعم |  |
-| `detail` | string | نعم |  |
+| `reason` | سلسلة نصية | نعم |  |
+| `deviceName` | سلسلة نصية | نعم |  |
+| `deviceId` | سلسلة نصية | نعم |  |
+| `detail` | سلسلة نصية | نعم |  |
 
 ### `EjectModelRequest` {#schema-ejectmodelrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `model` | string | نعم |  |
-| `force` | boolean | لا | القيمة الافتراضية: `false`. |
+| `model` | سلسلة نصية | نعم |  |
+| `force` | قيمة منطقية | لا | القيمة الافتراضية: `false`. |
 
 ### `EjectResult` {#schema-ejectresult}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `unloaded` | boolean | نعم |  |
-| `waiting` | integer (int32) | نعم |  |
+| `unloaded` | قيمة منطقية | نعم |  |
+| `waiting` | عدد صحيح (int32) | نعم |  |
 
 ### `EndpointSettings` {#schema-endpointsettings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `enabled` | boolean | لا |  |
-| `endpoint` | string | لا |  |
-| `models` | مصفوفة من string | لا |  |
-| `hasApiKey` | boolean | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `endpoint` | سلسلة نصية | لا |  |
+| `models` | مصفوفة من السلاسل النصية | لا |  |
+| `hasApiKey` | قيمة منطقية | لا |  |
 
 ### `EnergySchedule` {#schema-energyschedule}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `name` | string | لا |  |
+| `name` | سلسلة نصية | لا |  |
 | `days` | مصفوفة من [`DayOfWeek`](#schema-dayofweek) | لا |  |
-| `from` | string | لا |  |
-| `to` | string | لا |  |
-| `minIdleMinutes` | integer (int32) | لا |  |
-| `enabled` | boolean | لا |  |
-| `isValid` | boolean | لا |  |
-| `label` | string | لا |  |
+| `from` | سلسلة نصية | لا |  |
+| `to` | سلسلة نصية | لا |  |
+| `minIdleMinutes` | عدد صحيح (int32) | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `isValid` | قيمة منطقية | لا |  |
+| `label` | سلسلة نصية | لا |  |
 
 ### `GpuDevice` {#schema-gpudevice}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `index` | integer (int32) | نعم |  |
-| `name` | string | نعم |  |
+| `index` | عدد صحيح (int32) | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
 | `kind` | [`GpuDeviceKind`](#schema-gpudevicekind) | لا |  |
-| `vendorId` | integer (uint32) | لا |  |
-| `deviceId` | integer (uint32) | لا |  |
-| `driverVersion` | integer (uint32) | لا |  |
-| `apiVersion` | string، يقبل null | لا |  |
-| `memoryBytes` | integer (int64) | لا |  |
-| `freeMemoryBytes` | integer (int64)، يقبل null | لا |  |
-| `supported` | boolean | لا |  |
-| `uuid` | string، يقبل null | لا |  |
-| `driverUuid` | string، يقبل null | لا |  |
-| `pciAddress` | string، يقبل null | لا |  |
-| `luid` | string، يقبل null | لا |  |
-| `nameOrdinal` | integer (int32) | لا |  |
-| `stableId` | string | لا |  |
-| `vendor` | string | لا |  |
+| `vendorId` | عدد صحيح (uint32) | لا |  |
+| `deviceId` | عدد صحيح (uint32) | لا |  |
+| `driverVersion` | عدد صحيح (uint32) | لا |  |
+| `apiVersion` | سلسلة نصية، يقبل null | لا |  |
+| `memoryBytes` | عدد صحيح (int64) | لا |  |
+| `freeMemoryBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `supported` | قيمة منطقية | لا |  |
+| `uuid` | سلسلة نصية، يقبل null | لا |  |
+| `driverUuid` | سلسلة نصية، يقبل null | لا |  |
+| `pciAddress` | سلسلة نصية، يقبل null | لا |  |
+| `luid` | سلسلة نصية، يقبل null | لا |  |
+| `nameOrdinal` | عدد صحيح (int32) | لا |  |
+| `stableId` | سلسلة نصية | لا |  |
+| `vendor` | سلسلة نصية | لا |  |
 
 ### `GpuDeviceKind` {#schema-gpudevicekind}
 
@@ -1562,154 +1562,154 @@ curl -X DELETE \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `backend` | string | نعم |  |
+| `backend` | سلسلة نصية | نعم |  |
 | `device` | [`GpuDevice`](#schema-gpudevice)، يقبل null | لا |  |
-| `gpuLayers` | integer (int32) | لا |  |
-| `totalLayers` | integer (int32) | لا |  |
-| `allLayers` | boolean | لا |  |
-| `estimatedGpuBytes` | integer (int64) | لا |  |
-| `threads` | integer (int32) | لا |  |
-| `reason` | string، يقبل null | لا |  |
-| `detail` | string، يقبل null | لا |  |
-| `usesGpu` | boolean | لا |  |
+| `gpuLayers` | عدد صحيح (int32) | لا |  |
+| `totalLayers` | عدد صحيح (int32) | لا |  |
+| `allLayers` | قيمة منطقية | لا |  |
+| `estimatedGpuBytes` | عدد صحيح (int64) | لا |  |
+| `threads` | عدد صحيح (int32) | لا |  |
+| `reason` | سلسلة نصية، يقبل null | لا |  |
+| `detail` | سلسلة نصية، يقبل null | لا |  |
+| `usesGpu` | قيمة منطقية | لا |  |
 
 ### `GpuSelfTest` {#schema-gpuselftest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `device` | string | نعم |  |
-| `model` | string، يقبل null | لا |  |
-| `allLayers` | boolean | لا |  |
-| `passed` | boolean | لا |  |
-| `reason` | string، يقبل null | لا |  |
-| `detail` | string، يقبل null | لا |  |
-| `gpuTokensPerSecond` | number (double) | لا |  |
-| `cpuTokensPerSecond` | number (double) | لا |  |
-| `at` | string (date-time) | لا |  |
+| `device` | سلسلة نصية | نعم |  |
+| `model` | سلسلة نصية، يقبل null | لا |  |
+| `allLayers` | قيمة منطقية | لا |  |
+| `passed` | قيمة منطقية | لا |  |
+| `reason` | سلسلة نصية، يقبل null | لا |  |
+| `detail` | سلسلة نصية، يقبل null | لا |  |
+| `gpuTokensPerSecond` | عدد (double) | لا |  |
+| `cpuTokensPerSecond` | عدد (double) | لا |  |
+| `at` | سلسلة نصية (date-time) | لا |  |
 
 ### `HfFileVariant` {#schema-hffilevariant}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `path` | string | نعم |  |
-| `quantization` | string، يقبل null | نعم |  |
-| `supported` | boolean | نعم |  |
+| `path` | سلسلة نصية | نعم |  |
+| `quantization` | سلسلة نصية، يقبل null | نعم |  |
+| `supported` | قيمة منطقية | نعم |  |
 
 ### `HfModelFile` {#schema-hfmodelfile}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `path` | string | نعم |  |
-| `sizeBytes` | integer (int64) | نعم |  |
-| `sha256` | string، يقبل null | نعم |  |
-| `quantization` | string، يقبل null | نعم |  |
-| `supported` | boolean | نعم |  |
-| `problem` | string، يقبل null | نعم |  |
+| `path` | سلسلة نصية | نعم |  |
+| `sizeBytes` | عدد صحيح (int64) | نعم |  |
+| `sha256` | سلسلة نصية، يقبل null | نعم |  |
+| `quantization` | سلسلة نصية، يقبل null | نعم |  |
+| `supported` | قيمة منطقية | نعم |  |
+| `problem` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `HfRepository` {#schema-hfrepository}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `commit` | string | نعم |  |
-| `license` | string، يقبل null | نعم |  |
-| `gated` | string، يقبل null | نعم |  |
+| `id` | سلسلة نصية | نعم |  |
+| `commit` | سلسلة نصية | نعم |  |
+| `license` | سلسلة نصية، يقبل null | نعم |  |
+| `gated` | سلسلة نصية، يقبل null | نعم |  |
 | `files` | مصفوفة من [`HfModelFile`](#schema-hfmodelfile) | نعم |  |
-| `hasAccess` | boolean | نعم |  |
-| `modelCard` | string، يقبل null | لا |  |
-| `parameters` | integer (int64)، يقبل null | لا |  |
-| `architecture` | string، يقبل null | لا |  |
-| `contextLength` | integer (int32)، يقبل null | لا |  |
-| `downloads` | integer (int64) | لا |  |
-| `likes` | integer (int64) | لا |  |
-| `lastModified` | string (date-time)، يقبل null | لا |  |
-| `languages` | مصفوفة من string | لا |  |
-| `baseModel` | string، يقبل null | لا |  |
+| `hasAccess` | قيمة منطقية | نعم |  |
+| `modelCard` | سلسلة نصية، يقبل null | لا |  |
+| `parameters` | عدد صحيح (int64)، يقبل null | لا |  |
+| `architecture` | سلسلة نصية، يقبل null | لا |  |
+| `contextLength` | عدد صحيح (int32)، يقبل null | لا |  |
+| `downloads` | عدد صحيح (int64) | لا |  |
+| `likes` | عدد صحيح (int64) | لا |  |
+| `lastModified` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `languages` | مصفوفة من السلاسل النصية | لا |  |
+| `baseModel` | سلسلة نصية، يقبل null | لا |  |
 
 ### `HfRepositoryHit` {#schema-hfrepositoryhit}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `downloads` | integer (int64) | نعم |  |
-| `likes` | integer (int64) | نعم |  |
-| `license` | string، يقبل null | نعم |  |
-| `gated` | boolean | نعم |  |
-| `lastModified` | string (date-time)، يقبل null | نعم |  |
-| `pipelineTag` | string، يقبل null | نعم |  |
-| `parameters` | integer (int64)، يقبل null | لا |  |
-| `architecture` | string، يقبل null | لا |  |
-| `contextLength` | integer (int32)، يقبل null | لا |  |
+| `id` | سلسلة نصية | نعم |  |
+| `downloads` | عدد صحيح (int64) | نعم |  |
+| `likes` | عدد صحيح (int64) | نعم |  |
+| `license` | سلسلة نصية، يقبل null | نعم |  |
+| `gated` | قيمة منطقية | نعم |  |
+| `lastModified` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `pipelineTag` | سلسلة نصية، يقبل null | نعم |  |
+| `parameters` | عدد صحيح (int64)، يقبل null | لا |  |
+| `architecture` | سلسلة نصية، يقبل null | لا |  |
+| `contextLength` | عدد صحيح (int32)، يقبل null | لا |  |
 | `variants` | مصفوفة من [`HfFileVariant`](#schema-hffilevariant) | لا |  |
-| `languages` | مصفوفة من string | لا |  |
-| `baseModel` | string، يقبل null | لا |  |
-| `chat` | boolean | لا |  |
-| `permissive` | boolean | لا |  |
+| `languages` | مصفوفة من السلاسل النصية | لا |  |
+| `baseModel` | سلسلة نصية، يقبل null | لا |  |
+| `chat` | قيمة منطقية | لا |  |
+| `permissive` | قيمة منطقية | لا |  |
 
 ### `HfSearchResult` {#schema-hfsearchresult}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `hits` | مصفوفة من [`HfRepositoryHit`](#schema-hfrepositoryhit) | نعم |  |
-| `found` | integer (int32) | نعم |  |
-| `availableMemoryBytes` | integer (int64) | نعم |  |
+| `found` | عدد صحيح (int32) | نعم |  |
+| `availableMemoryBytes` | عدد صحيح (int64) | نعم |  |
 
 ### `InstalledChatModel` {#schema-installedchatmodel}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `displayName` | string | نعم |  |
-| `fileName` | string | نعم |  |
-| `filePath` | string | نعم |  |
-| `sizeBytes` | integer (int64) | نعم |  |
-| `source` | string | نعم |  |
-| `catalogId` | string، يقبل null | لا |  |
-| `repository` | string، يقبل null | لا |  |
-| `revision` | string، يقبل null | لا |  |
-| `sha256` | string، يقبل null | لا |  |
-| `verified` | boolean | لا |  |
-| `license` | string، يقبل null | لا |  |
-| `licenseUrl` | string، يقبل null | لا |  |
-| `licenseAcceptedBy` | string، يقبل null | لا |  |
-| `licenseAcceptedAt` | string (date-time)، يقبل null | لا |  |
-| `installedAt` | string (date-time) | لا |  |
-| `quantization` | string، يقبل null | لا |  |
-| `ref` | string | لا |  |
+| `id` | سلسلة نصية | نعم |  |
+| `displayName` | سلسلة نصية | نعم |  |
+| `fileName` | سلسلة نصية | نعم |  |
+| `filePath` | سلسلة نصية | نعم |  |
+| `sizeBytes` | عدد صحيح (int64) | نعم |  |
+| `source` | سلسلة نصية | نعم |  |
+| `catalogId` | سلسلة نصية، يقبل null | لا |  |
+| `repository` | سلسلة نصية، يقبل null | لا |  |
+| `revision` | سلسلة نصية، يقبل null | لا |  |
+| `sha256` | سلسلة نصية، يقبل null | لا |  |
+| `verified` | قيمة منطقية | لا |  |
+| `license` | سلسلة نصية، يقبل null | لا |  |
+| `licenseUrl` | سلسلة نصية، يقبل null | لا |  |
+| `licenseAcceptedBy` | سلسلة نصية، يقبل null | لا |  |
+| `licenseAcceptedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `installedAt` | سلسلة نصية (date-time) | لا |  |
+| `quantization` | سلسلة نصية، يقبل null | لا |  |
+| `ref` | سلسلة نصية | لا |  |
 
 ### `LoadModelRequest` {#schema-loadmodelrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `model` | string | نعم |  |
+| `model` | سلسلة نصية | نعم |  |
 
 ### `ModelDeviceResult` {#schema-modeldeviceresult}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `model` | string | نعم |  |
-| `device` | string، يقبل null | لا |  |
-| `deviceName` | string، يقبل null | لا |  |
-| `changed` | boolean | لا |  |
-| `applies` | string | نعم |  |
+| `model` | سلسلة نصية | نعم |  |
+| `device` | سلسلة نصية، يقبل null | لا |  |
+| `deviceName` | سلسلة نصية، يقبل null | لا |  |
+| `changed` | قيمة منطقية | لا |  |
+| `applies` | سلسلة نصية | نعم |  |
 
 ### `ModelInstanceStatus` {#schema-modelinstancestatus}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `state` | string | نعم |  |
-| `running` | integer (int32) | لا |  |
-| `maxParallel` | integer (int32) | لا |  |
-| `queueShare` | number (double) | لا |  |
-| `target` | string، يقبل null | لا |  |
+| `id` | سلسلة نصية | نعم |  |
+| `state` | سلسلة نصية | نعم |  |
+| `running` | عدد صحيح (int32) | لا |  |
+| `maxParallel` | عدد صحيح (int32) | لا |  |
+| `queueShare` | عدد (double) | لا |  |
+| `target` | سلسلة نصية، يقبل null | لا |  |
 | `placement` | [`ModelPlacement`](#schema-modelplacement)، يقبل null | لا |  |
 | `memory` | [`ModelMemoryEstimate`](#schema-modelmemoryestimate)، يقبل null | لا |  |
-| `loadedAt` | string (date-time)، يقبل null | لا |  |
-| `tokensPerSecondNow` | number (double)، يقبل null | لا |  |
-| `lastTokensPerSecond` | number (double)، يقبل null | لا |  |
-| `lastLoadMs` | integer (int32)، يقبل null | لا |  |
-| `lastError` | string، يقبل null | لا |  |
+| `loadedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `tokensPerSecondNow` | عدد (double)، يقبل null | لا |  |
+| `lastTokensPerSecond` | عدد (double)، يقبل null | لا |  |
+| `lastLoadMs` | عدد صحيح (int32)، يقبل null | لا |  |
+| `lastError` | سلسلة نصية، يقبل null | لا |  |
 | `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress)، يقبل null | لا |  |
 | `pluginRows` | مصفوفة من [`PlacementStatusItem`](#schema-placementstatusitem) | لا |  |
 | `events` | مصفوفة من [`ModelRuntimeEvent`](#schema-modelruntimeevent) | لا |  |
@@ -1718,153 +1718,153 @@ curl -X DELETE \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `phase` | string | نعم |  |
-| `percent` | integer (int32) | لا |  |
-| `fraction` | number (double) | لا |  |
-| `estimated` | boolean | لا |  |
-| `elapsedSeconds` | number (double) | لا |  |
-| `remainingSeconds` | number (double)، يقبل null | لا |  |
-| `selfTest` | boolean | لا |  |
-| `instanceId` | string، يقبل null | لا |  |
-| `totalLayers` | integer (int32)، يقبل null | لا |  |
-| `gpuLayers` | integer (int32)، يقبل null | لا |  |
+| `phase` | سلسلة نصية | نعم |  |
+| `percent` | عدد صحيح (int32) | لا |  |
+| `fraction` | عدد (double) | لا |  |
+| `estimated` | قيمة منطقية | لا |  |
+| `elapsedSeconds` | عدد (double) | لا |  |
+| `remainingSeconds` | عدد (double)، يقبل null | لا |  |
+| `selfTest` | قيمة منطقية | لا |  |
+| `instanceId` | سلسلة نصية، يقبل null | لا |  |
+| `totalLayers` | عدد صحيح (int32)، يقبل null | لا |  |
+| `gpuLayers` | عدد صحيح (int32)، يقبل null | لا |  |
 
 ### `ModelLoadSignal` {#schema-modelloadsignal}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `outcome` | string | نعم |  |
-| `choice` | string | نعم |  |
-| `neededBytes` | integer (int64)، يقبل null | لا |  |
-| `gpuFit` | string، يقبل null | لا |  |
-| `usableGpus` | integer (int32) | لا |  |
+| `outcome` | سلسلة نصية | نعم |  |
+| `choice` | سلسلة نصية | نعم |  |
+| `neededBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `gpuFit` | سلسلة نصية، يقبل null | لا |  |
+| `usableGpus` | عدد صحيح (int32) | لا |  |
 
 ### `ModelLoadState` {#schema-modelloadstate}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `state` | string | نعم |  |
-| `running` | integer (int32) | نعم |  |
-| `queued` | integer (int32) | نعم |  |
-| `maxParallel` | integer (int32) | نعم |  |
-| `device` | string، يقبل null | لا |  |
-| `onCpu` | boolean | لا |  |
-| `memoryBytes` | integer (int64)، يقبل null | لا |  |
-| `autoLoad` | boolean، يقبل null | لا |  |
-| `lastLoadMs` | integer (int32)، يقبل null | لا |  |
-| `error` | string، يقبل null | لا |  |
-| `serverRunning` | integer (int32) | لا |  |
-| `serverMaxConcurrent` | integer (int32) | لا |  |
+| `state` | سلسلة نصية | نعم |  |
+| `running` | عدد صحيح (int32) | نعم |  |
+| `queued` | عدد صحيح (int32) | نعم |  |
+| `maxParallel` | عدد صحيح (int32) | نعم |  |
+| `device` | سلسلة نصية، يقبل null | لا |  |
+| `onCpu` | قيمة منطقية | لا |  |
+| `memoryBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `autoLoad` | قيمة منطقية، يقبل null | لا |  |
+| `lastLoadMs` | عدد صحيح (int32)، يقبل null | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `serverRunning` | عدد صحيح (int32) | لا |  |
+| `serverMaxConcurrent` | عدد صحيح (int32) | لا |  |
 | `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress)، يقبل null | لا |  |
 
 ### `ModelMemoryEstimate` {#schema-modelmemoryestimate}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `ramBytes` | integer (int64) | نعم |  |
-| `vramBytes` | integer (int64) | نعم |  |
-| `slotBytes` | integer (int64) | نعم |  |
-| `slots` | integer (int32) | نعم |  |
-| `totalBytes` | integer (int64) | لا |  |
+| `ramBytes` | عدد صحيح (int64) | نعم |  |
+| `vramBytes` | عدد صحيح (int64) | نعم |  |
+| `slotBytes` | عدد صحيح (int64) | نعم |  |
+| `slots` | عدد صحيح (int32) | نعم |  |
+| `totalBytes` | عدد صحيح (int64) | لا |  |
 
 ### `ModelPlacement` {#schema-modelplacement}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `backend` | string | لا |  |
-| `deviceName` | string، يقبل null | لا |  |
+| `backend` | سلسلة نصية | لا |  |
+| `deviceName` | سلسلة نصية، يقبل null | لا |  |
 | `deviceKind` | [`GpuDeviceKind`](#schema-gpudevicekind)، يقبل null | لا |  |
-| `layersOffloaded` | integer (int32) | لا |  |
-| `totalLayers` | integer (int32) | لا |  |
-| `ramBytes` | integer (int64) | لا |  |
-| `vramBytes` | integer (int64) | لا |  |
-| `vramMeasured` | boolean | لا |  |
-| `threads` | integer (int32) | لا |  |
-| `contextLength` | integer (int32) | لا |  |
-| `slots` | integer (int32) | لا |  |
-| `reason` | string، يقبل null | لا |  |
-| `instanceId` | string | لا |  |
-| `deviceId` | string، يقبل null | لا |  |
-| `pinned` | boolean | لا |  |
-| `notice` | string، يقبل null | لا |  |
-| `noticeDetail` | string، يقبل null | لا |  |
+| `layersOffloaded` | عدد صحيح (int32) | لا |  |
+| `totalLayers` | عدد صحيح (int32) | لا |  |
+| `ramBytes` | عدد صحيح (int64) | لا |  |
+| `vramBytes` | عدد صحيح (int64) | لا |  |
+| `vramMeasured` | قيمة منطقية | لا |  |
+| `threads` | عدد صحيح (int32) | لا |  |
+| `contextLength` | عدد صحيح (int32) | لا |  |
+| `slots` | عدد صحيح (int32) | لا |  |
+| `reason` | سلسلة نصية، يقبل null | لا |  |
+| `instanceId` | سلسلة نصية | لا |  |
+| `deviceId` | سلسلة نصية، يقبل null | لا |  |
+| `pinned` | قيمة منطقية | لا |  |
+| `notice` | سلسلة نصية، يقبل null | لا |  |
+| `noticeDetail` | سلسلة نصية، يقبل null | لا |  |
 | `split` | مصفوفة من [`PlacementShare`](#schema-placementshare) | لا |  |
-| `usesGpu` | boolean | لا |  |
+| `usesGpu` | قيمة منطقية | لا |  |
 
 ### `ModelRuntimeEvent` {#schema-modelruntimeevent}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `at` | string (date-time) | نعم |  |
-| `kind` | string | نعم |  |
-| `actor` | string، يقبل null | لا |  |
-| `reason` | string، يقبل null | لا |  |
-| `detail` | string، يقبل null | لا |  |
-| `minutes` | integer (int32)، يقبل null | لا |  |
-| `schedule` | string، يقبل null | لا |  |
-| `forModel` | string، يقبل null | لا |  |
-| `loadMs` | integer (int32)، يقبل null | لا |  |
-| `instanceId` | string، يقبل null | لا |  |
+| `at` | سلسلة نصية (date-time) | نعم |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `actor` | سلسلة نصية، يقبل null | لا |  |
+| `reason` | سلسلة نصية، يقبل null | لا |  |
+| `detail` | سلسلة نصية، يقبل null | لا |  |
+| `minutes` | عدد صحيح (int32)، يقبل null | لا |  |
+| `schedule` | سلسلة نصية، يقبل null | لا |  |
+| `forModel` | سلسلة نصية، يقبل null | لا |  |
+| `loadMs` | عدد صحيح (int32)، يقبل null | لا |  |
+| `instanceId` | سلسلة نصية، يقبل null | لا |  |
 | `signal` | [`ModelLoadSignal`](#schema-modelloadsignal)، يقبل null | لا |  |
 
 ### `ModelRuntimeOverride` {#schema-modelruntimeoverride}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `maxParallelChats` | integer (int32)، يقبل null | لا |  |
-| `autoLoad` | boolean، يقبل null | لا |  |
-| `idleUnloadMinutes` | integer (int32)، يقبل null | لا |  |
-| `neverUnload` | boolean | لا |  |
-| `ignoreSchedules` | boolean | لا |  |
-| `device` | string، يقبل null | لا |  |
-| `deviceName` | string، يقبل null | لا |  |
-| `placementStrategy` | string، يقبل null | لا |  |
-| `placementSettings` | خريطة من string إلى string، يقبل null | لا |  |
-| `isEmpty` | boolean | لا |  |
+| `maxParallelChats` | عدد صحيح (int32)، يقبل null | لا |  |
+| `autoLoad` | قيمة منطقية، يقبل null | لا |  |
+| `idleUnloadMinutes` | عدد صحيح (int32)، يقبل null | لا |  |
+| `neverUnload` | قيمة منطقية | لا |  |
+| `ignoreSchedules` | قيمة منطقية | لا |  |
+| `device` | سلسلة نصية، يقبل null | لا |  |
+| `deviceName` | سلسلة نصية، يقبل null | لا |  |
+| `placementStrategy` | سلسلة نصية، يقبل null | لا |  |
+| `placementSettings` | خريطة من السلاسل النصية إلى قيم من النوع سلسلة نصية، يقبل null | لا |  |
+| `isEmpty` | قيمة منطقية | لا |  |
 
 ### `ModelRuntimeStatus` {#schema-modelruntimestatus}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `ref` | string | نعم |  |
-| `displayName` | string، يقبل null | لا |  |
-| `provider` | string | نعم |  |
-| `resident` | boolean | لا |  |
-| `state` | string | نعم |  |
-| `running` | integer (int32) | لا |  |
-| `queued` | integer (int32) | لا |  |
-| `maxParallel` | integer (int32) | لا |  |
-| `loadedAt` | string (date-time)، يقبل null | لا |  |
-| `lastUsedAt` | string (date-time)، يقبل null | لا |  |
-| `uptimeSeconds` | number (double)، يقبل null | لا |  |
-| `idleSeconds` | number (double)، يقبل null | لا |  |
-| `tokensPerSecondNow` | number (double)، يقبل null | لا |  |
-| `lastTokensPerSecond` | number (double)، يقبل null | لا |  |
-| `lastLoadMs` | integer (int32)، يقبل null | لا |  |
+| `ref` | سلسلة نصية | نعم |  |
+| `displayName` | سلسلة نصية، يقبل null | لا |  |
+| `provider` | سلسلة نصية | نعم |  |
+| `resident` | قيمة منطقية | لا |  |
+| `state` | سلسلة نصية | نعم |  |
+| `running` | عدد صحيح (int32) | لا |  |
+| `queued` | عدد صحيح (int32) | لا |  |
+| `maxParallel` | عدد صحيح (int32) | لا |  |
+| `loadedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastUsedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `uptimeSeconds` | عدد (double)، يقبل null | لا |  |
+| `idleSeconds` | عدد (double)، يقبل null | لا |  |
+| `tokensPerSecondNow` | عدد (double)، يقبل null | لا |  |
+| `lastTokensPerSecond` | عدد (double)، يقبل null | لا |  |
+| `lastLoadMs` | عدد صحيح (int32)، يقبل null | لا |  |
 | `placement` | [`ModelPlacement`](#schema-modelplacement)، يقبل null | لا |  |
 | `memory` | [`ModelMemoryEstimate`](#schema-modelmemoryestimate)، يقبل null | لا |  |
-| `autoLoad` | boolean | لا |  |
-| `neverUnload` | boolean | لا |  |
-| `ignoresSchedules` | boolean | لا |  |
-| `idleUnloadMinutes` | integer (int32)، يقبل null | لا |  |
-| `ownParallelChats` | boolean | لا |  |
-| `ownIdleUnload` | boolean | لا |  |
-| `unloadAt` | string (date-time)، يقبل null | لا |  |
-| `ejectPending` | boolean | لا |  |
-| `reloadPending` | boolean | لا |  |
-| `isDefault` | boolean | لا |  |
-| `lastError` | string، يقبل null | لا |  |
+| `autoLoad` | قيمة منطقية | لا |  |
+| `neverUnload` | قيمة منطقية | لا |  |
+| `ignoresSchedules` | قيمة منطقية | لا |  |
+| `idleUnloadMinutes` | عدد صحيح (int32)، يقبل null | لا |  |
+| `ownParallelChats` | قيمة منطقية | لا |  |
+| `ownIdleUnload` | قيمة منطقية | لا |  |
+| `unloadAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `ejectPending` | قيمة منطقية | لا |  |
+| `reloadPending` | قيمة منطقية | لا |  |
+| `isDefault` | قيمة منطقية | لا |  |
+| `lastError` | سلسلة نصية، يقبل null | لا |  |
 | `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress)، يقبل null | لا |  |
 | `events` | مصفوفة من [`ModelRuntimeEvent`](#schema-modelruntimeevent) | لا |  |
-| `devicePin` | string، يقبل null | لا |  |
-| `devicePinName` | string، يقبل null | لا |  |
-| `devicePending` | boolean | لا |  |
-| `loadedDevicePin` | string، يقبل null | لا |  |
+| `devicePin` | سلسلة نصية، يقبل null | لا |  |
+| `devicePinName` | سلسلة نصية، يقبل null | لا |  |
+| `devicePending` | قيمة منطقية | لا |  |
+| `loadedDevicePin` | سلسلة نصية، يقبل null | لا |  |
 | `pinNotice` | [`DevicePinNotice`](#schema-devicepinnotice)، يقبل null | لا |  |
-| `placementStrategy` | string، يقبل null | لا |  |
-| `placementStrategyName` | string، يقبل null | لا |  |
+| `placementStrategy` | سلسلة نصية، يقبل null | لا |  |
+| `placementStrategyName` | سلسلة نصية، يقبل null | لا |  |
 | `placementFallback` | [`PlacementFallback`](#schema-placementfallback)، يقبل null | لا |  |
-| `placementNote` | string، يقبل null | لا |  |
+| `placementNote` | سلسلة نصية، يقبل null | لا |  |
 | `instances` | مصفوفة من [`ModelInstanceStatus`](#schema-modelinstancestatus) | لا |  |
 | `pluginRows` | مصفوفة من [`PlacementStatusItem`](#schema-placementstatusitem) | لا |  |
 
@@ -1872,17 +1872,17 @@ curl -X DELETE \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `reason` | string | نعم |  |
-| `strategyId` | string | نعم |  |
-| `pluginName` | string، يقبل null | نعم |  |
-| `detail` | string، يقبل null | نعم |  |
+| `reason` | سلسلة نصية | نعم |  |
+| `strategyId` | سلسلة نصية | نعم |  |
+| `pluginName` | سلسلة نصية، يقبل null | نعم |  |
+| `detail` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `PlacementSettingChoice` {#schema-placementsettingchoice}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `value` | string | نعم |  |
-| `label` | string | نعم |  |
+| `value` | سلسلة نصية | نعم |  |
+| `label` | سلسلة نصية | نعم |  |
 
 ### `PlacementSettingField` {#schema-placementsettingfield}
 
@@ -1890,143 +1890,143 @@ curl -X DELETE \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `key` | string | نعم | bool ModelPlacementApi.IsValidSettingKey(string? key). |
-| `label` | string | نعم |  |
-| `type` | string | نعم | PlacementSettingTypes. |
-| `description` | string، يقبل null | لا |  |
-| `defaultValue` | string، يقبل null | لا |  |
+| `key` | سلسلة نصية | نعم | bool ModelPlacementApi.IsValidSettingKey(string? key). |
+| `label` | سلسلة نصية | نعم |  |
+| `type` | سلسلة نصية | نعم | PlacementSettingTypes. |
+| `description` | سلسلة نصية، يقبل null | لا |  |
+| `defaultValue` | سلسلة نصية، يقبل null | لا |  |
 | `choices` | مصفوفة من [`PlacementSettingChoice`](#schema-placementsettingchoice) | لا |  |
-| `min` | number (double)، يقبل null | لا |  |
-| `max` | number (double)، يقبل null | لا |  |
-| `required` | boolean | لا |  |
+| `min` | عدد (double)، يقبل null | لا |  |
+| `max` | عدد (double)، يقبل null | لا |  |
+| `required` | قيمة منطقية | لا |  |
 
 ### `PlacementShare` {#schema-placementshare}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `deviceId` | string | نعم |  |
-| `deviceName` | string | نعم |  |
-| `ratio` | number (double) | نعم |  |
-| `vramBytes` | integer (int64) | نعم |  |
+| `deviceId` | سلسلة نصية | نعم |  |
+| `deviceName` | سلسلة نصية | نعم |  |
+| `ratio` | عدد (double) | نعم |  |
+| `vramBytes` | عدد صحيح (int64) | نعم |  |
 
 ### `PlacementStatusItem` {#schema-placementstatusitem}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `label` | string | نعم |  |
-| `value` | string | نعم |  |
+| `label` | سلسلة نصية | نعم |  |
+| `value` | سلسلة نصية | نعم |  |
 
 ### `PlacementStrategyView` {#schema-placementstrategyview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `name` | string | نعم |  |
-| `pluginId` | string | نعم |  |
-| `pluginName` | string | نعم |  |
+| `id` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `pluginId` | سلسلة نصية | نعم |  |
+| `pluginName` | سلسلة نصية | نعم |  |
 | `settings` | مصفوفة من [`PlacementSettingField`](#schema-placementsettingfield) | لا |  |
-| `licensed` | boolean | لا |  |
-| `licenseState` | string، يقبل null | لا |  |
+| `licensed` | قيمة منطقية | لا |  |
+| `licenseState` | سلسلة نصية، يقبل null | لا |  |
 
 ### `ResolvedChatDownload` {#schema-resolvedchatdownload}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `modelId` | string | نعم |  |
-| `displayName` | string | نعم |  |
-| `source` | string | نعم |  |
-| `catalogId` | string، يقبل null | لا |  |
-| `repository` | string | نعم |  |
-| `revision` | string | نعم |  |
-| `remotePath` | string | نعم |  |
-| `fileName` | string | نعم |  |
-| `sha256` | string | نعم |  |
-| `sizeBytes` | integer (int64) | نعم |  |
-| `license` | string، يقبل null | لا |  |
-| `licenseUrl` | string، يقبل null | لا |  |
-| `quantization` | string، يقبل null | لا |  |
-| `useMirror` | boolean | لا |  |
-| `licenseAcceptedBy` | string، يقبل null | لا |  |
-| `licenseAcceptedAt` | string (date-time)، يقبل null | لا |  |
+| `modelId` | سلسلة نصية | نعم |  |
+| `displayName` | سلسلة نصية | نعم |  |
+| `source` | سلسلة نصية | نعم |  |
+| `catalogId` | سلسلة نصية، يقبل null | لا |  |
+| `repository` | سلسلة نصية | نعم |  |
+| `revision` | سلسلة نصية | نعم |  |
+| `remotePath` | سلسلة نصية | نعم |  |
+| `fileName` | سلسلة نصية | نعم |  |
+| `sha256` | سلسلة نصية | نعم |  |
+| `sizeBytes` | عدد صحيح (int64) | نعم |  |
+| `license` | سلسلة نصية، يقبل null | لا |  |
+| `licenseUrl` | سلسلة نصية، يقبل null | لا |  |
+| `quantization` | سلسلة نصية، يقبل null | لا |  |
+| `useMirror` | قيمة منطقية | لا |  |
+| `licenseAcceptedBy` | سلسلة نصية، يقبل null | لا |  |
+| `licenseAcceptedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `active` | integer (int32) | نعم |  |
-| `waiting` | integer (int32) | نعم |  |
-| `maxConcurrent` | integer (int32) | نعم |  |
-| `maxQueue` | integer (int32) | نعم |  |
+| `active` | عدد صحيح (int32) | نعم |  |
+| `waiting` | عدد صحيح (int32) | نعم |  |
+| `maxConcurrent` | عدد صحيح (int32) | نعم |  |
+| `maxQueue` | عدد صحيح (int32) | نعم |  |
 
 ### `RuntimeSystemLoad` {#schema-runtimesystemload}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `processCpuPercent` | number (double)، يقبل null | لا |  |
-| `systemCpuPercent` | number (double)، يقبل null | لا |  |
-| `gpuPercent` | number (double)، يقبل null | لا |  |
-| `memoryUsedBytes` | integer (int64)، يقبل null | لا |  |
-| `memoryTotalBytes` | integer (int64)، يقبل null | لا |  |
+| `processCpuPercent` | عدد (double)، يقبل null | لا |  |
+| `systemCpuPercent` | عدد (double)، يقبل null | لا |  |
+| `gpuPercent` | عدد (double)، يقبل null | لا |  |
+| `memoryUsedBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `memoryTotalBytes` | عدد صحيح (int64)، يقبل null | لا |  |
 
 ### `SaveChatSettingsRequest` {#schema-savechatsettingsrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `settings` | [`ChatSettings`](#schema-chatsettings) | نعم |  |
-| `remoteEndpointsConsent` | boolean | لا |  |
-| `webSearchConsent` | boolean | لا |  |
+| `remoteEndpointsConsent` | قيمة منطقية | لا |  |
+| `webSearchConsent` | قيمة منطقية | لا |  |
 
 ### `SecretRequest` {#schema-secretrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `value` | string، يقبل null | نعم |  |
+| `value` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `SecretsStatus` {#schema-secretsstatus}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `huggingFaceToken` | boolean | نعم |  |
-| `openAiApiKey` | boolean | نعم |  |
+| `huggingFaceToken` | قيمة منطقية | نعم |  |
+| `openAiApiKey` | قيمة منطقية | نعم |  |
 
 ### `SetModelDeviceRequest` {#schema-setmodeldevicerequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `device` | string، يقبل null | نعم |  |
+| `device` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `VerifyResult` {#schema-verifyresult}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `valid` | boolean | نعم |  |
-| `message` | string | نعم |  |
+| `valid` | قيمة منطقية | نعم |  |
+| `message` | سلسلة نصية | نعم |  |
 
 ### `WebSearchSettings` {#schema-websearchsettings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `enabled` | boolean | لا |  |
-| `provider` | string | لا |  |
-| `endpoint` | string | لا |  |
-| `maxResults` | integer (int32) | لا |  |
-| `fetchPages` | integer (int32) | لا |  |
-| `pageTimeoutSeconds` | integer (int32) | لا |  |
-| `maxPageKilobytes` | integer (int32) | لا |  |
-| `budgetTokens` | integer (int32) | لا |  |
-| `allowHttpPages` | boolean | لا |  |
-| `safeSearch` | boolean | لا |  |
-| `consentBy` | string، يقبل null | لا |  |
-| `consentAt` | string (date-time)، يقبل null | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `provider` | سلسلة نصية | لا |  |
+| `endpoint` | سلسلة نصية | لا |  |
+| `maxResults` | عدد صحيح (int32) | لا |  |
+| `fetchPages` | عدد صحيح (int32) | لا |  |
+| `pageTimeoutSeconds` | عدد صحيح (int32) | لا |  |
+| `maxPageKilobytes` | عدد صحيح (int32) | لا |  |
+| `budgetTokens` | عدد صحيح (int32) | لا |  |
+| `allowHttpPages` | قيمة منطقية | لا |  |
+| `safeSearch` | قيمة منطقية | لا |  |
+| `consentBy` | سلسلة نصية، يقبل null | لا |  |
+| `consentAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 
 ### `WebSearchTestResult` {#schema-websearchtestresult}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `status` | string | نعم |  |
-| `results` | integer (int32) | نعم |  |
-| `message` | string | نعم |  |
-| `elapsedMs` | integer (int64) | نعم |  |
-| `success` | boolean | لا |  |
+| `status` | سلسلة نصية | نعم |  |
+| `results` | عدد صحيح (int32) | نعم |  |
+| `message` | سلسلة نصية | نعم |  |
+| `elapsedMs` | عدد صحيح (int64) | نعم |  |
+| `success` | قيمة منطقية | لا |  |
 
 {/* END GENERATED API REFERENCE */}

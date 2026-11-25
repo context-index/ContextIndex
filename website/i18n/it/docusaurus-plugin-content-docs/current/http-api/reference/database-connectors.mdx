@@ -14,17 +14,17 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
-| [`GET /api/v1/admin/database-connectors`](#get-admin-database-connectors) | Tipi di connettore con il rispettivo unico profilo di connessione (le password non vengono mai restituite). | Amministratore |
-| [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | File dei certificati radice attendibili a cui un profilo può fare riferimento (dalla cartella dei certificati nella directory dei dati). | Amministratore |
+| [`GET /api/v1/admin/database-connectors`](#get-admin-database-connectors) | Tipi di connettore con il relativo profilo di connessione unico (le password non vengono mai restituite). | Amministratore |
+| [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | File di certificati radice attendibili a cui un profilo può fare riferimento (dalla cartella certificates della directory dei dati). | Amministratore |
 | [`GET /api/v1/admin/database-connectors/{type}`](#get-admin-database-connectors-type) | Il profilo di connessione di un tipo di connettore. | Amministratore |
 | [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | Creare il profilo di connessione di un tipo di connettore (409 se ne esiste già uno: un profilo per tipo). | Amministratore |
-| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Modificare o sostituire il profilo di connessione (una password vuota mantiene quella memorizzata; la versione protegge dalle modifiche simultanee). | Amministratore |
-| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Rimuovere il profilo di connessione (409 finché i database dei progetti sul server sono in uso). | Amministratore |
-| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Verificare il profilo salvato o i valori non salvati: connettività, autenticazione, versione, TLS, CREATEDB, pgvector, privilegi. | Amministratore |
+| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Modificare o sostituire il profilo di connessione (una password vuota mantiene quella memorizzata; version protegge dalle modifiche simultanee). | Amministratore |
+| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Rimuovere il profilo di connessione (409 se i database di progetto sul server sono in uso). | Amministratore |
+| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Verificare il profilo salvato o valori non salvati: connettività, autenticazione, versione, TLS, CREATEDB, pgvector, privilegi. | Amministratore |
 
 ## `GET /api/v1/admin/database-connectors` {#get-admin-database-connectors}
 
-Tipi di connettore con il rispettivo unico profilo di connessione (le password non vengono mai restituite).
+Tipi di connettore con il relativo profilo di connessione unico (le password non vengono mai restituite).
 
 | | |
 |---|---|
@@ -53,7 +53,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/database-connectors/root-certificates` {#get-admin-database-connectors-root-certificates}
 
-File dei certificati radice attendibili a cui un profilo può fare riferimento (dalla cartella dei certificati nella directory dei dati).
+File di certificati radice attendibili a cui un profilo può fare riferimento (dalla cartella certificates della directory dei dati).
 
 | | |
 |---|---|
@@ -119,7 +119,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Creare il profilo di connessione di un tipo di connettore (409 se ne esiste già uno: un profilo per tipo).
 
-La password viene crittografata con ASP.NET Core Data Protection. Un ruolo di runtime separato (senza CREATEDB) è facoltativo e consigliato. I valori vengono verificati prima del salvataggio: se il ruolo di provisioning accede ma non può creare database (non dispone di CREATEDB né dei privilegi di superutente), non viene salvato nulla e la risposta è 409 con il codice create-database-privilege-missing, il ruolo e la soluzione (ALTER ROLE ... CREATEDB;). Se il server non è raggiungibile, il profilo viene salvato con l'esito negativo del test.
+La password viene cifrata con ASP.NET Core Data Protection. Un ruolo di runtime separato (senza CREATEDB) è facoltativo e consigliato. I valori vengono verificati prima di essere salvati: se il ruolo di provisioning accede ma non può creare database (né CREATEDB né superuser), non viene salvato nulla e la risposta è 409 con il codice create-database-privilege-missing, il ruolo e la correzione (ALTER ROLE ... CREATEDB;). Un server non raggiungibile viene salvato con la relativa verifica non riuscita.
 
 | | |
 |---|---|
@@ -133,7 +133,7 @@ La password viene crittografata con ASP.NET Core Data Protection. Un ruolo di ru
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `type` | percorso | stringa | sì |  | Tipo di connettore.<br/>Valori comuni:<br/>- `postgresql`: Server PostgreSQL con pgvector. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -186,9 +186,9 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/database-connectors/{type}` {#put-admin-database-connectors-type}
 
-Modificare o sostituire il profilo di connessione (una password vuota mantiene quella memorizzata; la versione protegge dalle modifiche simultanee).
+Modificare o sostituire il profilo di connessione (una password vuota mantiene quella memorizzata; version protegge dalle modifiche simultanee).
 
-La verifica avviene prima del salvataggio, come per POST: un ruolo di provisioning senza CREATEDB viene rifiutato con 409 (create-database-privilege-missing), a meno che i database dei progetti non usino già il profilo; in tal caso, la modifica viene salvata e il profilo rimane impossibilitato a creare database.
+Verificato prima del salvataggio come con POST: un ruolo di provisioning senza CREATEDB viene rifiutato con 409 (create-database-privilege-missing), a meno che database di progetto usino già il profilo; in tal caso la modifica viene salvata e il profilo resta impossibilitato a effettuare il provisioning.
 
 | | |
 |---|---|
@@ -202,7 +202,7 @@ La verifica avviene prima del salvataggio, come per POST: un ruolo di provisioni
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `type` | percorso | stringa | sì |  | Tipo di connettore.<br/>Valori comuni:<br/>- `postgresql`: Server PostgreSQL con pgvector. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -255,7 +255,7 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/database-connectors/{type}` {#delete-admin-database-connectors-type}
 
-Rimuovere il profilo di connessione (409 finché i database dei progetti sul server sono in uso).
+Rimuovere il profilo di connessione (409 se i database di progetto sul server sono in uso).
 
 | | |
 |---|---|
@@ -269,7 +269,7 @@ Rimuovere il profilo di connessione (409 finché i database dei progetti sul ser
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `type` | percorso | stringa | sì |  | Tipo di connettore.<br/>Valori comuni:<br/>- `postgresql`: Server PostgreSQL con pgvector. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -294,9 +294,9 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/database-connectors/{type}/test` {#post-admin-database-connectors-type-test}
 
-Verificare il profilo salvato o i valori non salvati: connettività, autenticazione, versione, TLS, CREATEDB, pgvector, privilegi.
+Verificare il profilo salvato o valori non salvati: connettività, autenticazione, versione, TLS, CREATEDB, pgvector, privilegi.
 
-Ogni controllo ha esito verified, notPermitted, unknown o failed. Il server non viene modificato, a meno che allowProvisioningProbe=true non autorizzi esplicitamente la creazione e la rimozione di un database temporaneo.
+Ogni controllo è verified, notPermitted, unknown o failed. Il server non viene modificato, a meno che allowProvisioningProbe=true autorizzi esplicitamente la creazione e la rimozione di un database temporaneo.
 
 | | |
 |---|---|
@@ -310,7 +310,7 @@ Ogni controllo ha esito verified, notPermitted, unknown o failed. Il server non 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `type` | percorso | stringa | sì |  | Tipo di connettore.<br/>Valori comuni:<br/>- `postgresql`: Server PostgreSQL con pgvector. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (facoltativo)
 
@@ -355,7 +355,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 
 ### `CheckStatus` {#schema-checkstatus}
 
-Tipo: uno tra `Verified`, `NotPermitted`, `Unknown`, `Failed`.
+Tipo: uno dei valori `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 
 ### `ConnectorCheck` {#schema-connectorcheck}
 

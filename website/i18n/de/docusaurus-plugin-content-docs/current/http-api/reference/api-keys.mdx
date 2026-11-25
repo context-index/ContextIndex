@@ -13,13 +13,13 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
-| [`GET /api/v1/account/api-keys`](#get-account-api-keys) | API-Schlüssel des aufrufenden Benutzers auflisten (Administratoren: alle Schlüssel mit all=true). | Sitzung |
-| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Einen API-Schlüssel mit reinem Lesezugriff erstellen. Der geheime Schlüsselwert wird einmalig zurückgegeben. | Sitzung |
+| [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Die API-Schlüssel des Aufrufers auflisten (Administratoren: alle Schlüssel mit all=true). | Sitzung |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Einen schreibgeschützten API-Schlüssel erstellen. Das Geheimnis wird nur einmal zurückgegeben. | Sitzung |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Einen API-Schlüssel sofort widerrufen. | Sitzung |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
 
-API-Schlüssel des aufrufenden Benutzers auflisten (Administratoren: alle Schlüssel mit all=true).
+Die API-Schlüssel des Aufrufers auflisten (Administratoren: alle Schlüssel mit all=true).
 
 | | |
 |---|---|
@@ -29,9 +29,9 @@ API-Schlüssel des aufrufenden Benutzers auflisten (Administratoren: alle Schlü
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `all` | Abfrage | boolesch | nein | `false` | Administratoren: Schlüssel aller Benutzer auflisten statt nur deine eigenen. |
+| `all` | Abfrage | boolesch | nein | `false` | Administratoren: die Schlüssel aller Benutzer statt nur der eigenen auflisten. |
 
 **Antworten**
 
@@ -39,7 +39,7 @@ API-Schlüssel des aufrufenden Benutzers auflisten (Administratoren: alle Schlü
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`ApiKeyResponse`](#schema-apikeyresponse) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -53,20 +53,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/account/api-keys` {#post-account-api-keys}
 
-Einen API-Schlüssel mit reinem Lesezugriff erstellen. Der geheime Schlüsselwert wird einmalig zurückgegeben.
+Einen schreibgeschützten API-Schlüssel erstellen. Das Geheimnis wird nur einmal zurückgegeben.
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| CSRF-Header | `X-Requested-With: ContextIndex` bei Verwendung der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -92,7 +92,7 @@ Beispiel (Schlüssel für eine CI-Pipeline, ein Projekt, 90 Tage):
 |---|---|---|
 | `200` | OK | `application/json`: [`CreatedApiKeyResponse`](#schema-createdapikeyresponse) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -116,23 +116,23 @@ Einen API-Schlüssel sofort widerrufen.
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| CSRF-Header | `X-Requested-With: ContextIndex` bei Verwendung der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID des API-Schlüssels (ID in der Schlüsselliste; nicht der geheime Schlüsselwert). |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID des API-Schlüssels (id in der Schlüsselliste; nicht das Geheimnis). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |

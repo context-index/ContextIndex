@@ -14,17 +14,17 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/graph/explorer/files`](#get-graph-explorer-files) | Bir projenin dosya grafı: dizinler, dosyalar ve bunların bağımlılıkları. | Okuma |
-| [`GET /api/v1/graph/explorer/architecture`](#get-graph-explorer-architecture) | Mimari harita: projeler, modüller, hizmetler, uç noktalar, arka plan çalışanları, giriş noktaları, veritabanları. | Okuma |
+| [`GET /api/v1/graph/explorer/files`](#get-graph-explorer-files) | Tek bir projenin dosya grafı: dizinler, dosyalar ve bağımlılıkları. | Okuma |
+| [`GET /api/v1/graph/explorer/architecture`](#get-graph-explorer-architecture) | Mimari haritası: projeler, modüller, hizmetler, uç noktalar, arka plan hizmetleri, giriş noktaları, veritabanları. | Okuma |
 | [`GET /api/v1/graph/explorer/knowledge`](#get-graph-explorer-knowledge) | Bir varlığın (odak) çevresindeki bilgi grafı. | Okuma |
 | [`GET /api/v1/graph/explorer/cross-project`](#get-graph-explorer-cross-project) | Projeler arası harita: projeler, veritabanları, proje bağlantıları ve çözümlenmiş projeler arası ilişkiler. | Okuma |
-| [`GET /api/v1/graph/explorer/{view}/mermaid`](#get-graph-explorer-view-mermaid) | Bir gezgin görünümünün Mermaid akış şeması (files, architecture, knowledge, cross-project). | Okuma |
+| [`GET /api/v1/graph/explorer/{view}/mermaid`](#get-graph-explorer-view-mermaid) | Bir gezgin görünümünün Mermaid akış şeması (dosyalar, mimari, bilgi, projeler arası). | Okuma |
 
 ## `GET /api/v1/graph/explorer/files` {#get-graph-explorer-files}
 
-Bir projenin dosya grafı: dizinler, dosyalar ve bunların bağımlılıkları.
+Tek bir projenin dosya grafı: dizinler, dosyalar ve bağımlılıkları.
 
-Kaynak klasörler ve dizinler (expand aracılığıyla gerektiğinde açılan gruplar), dosyalar ve bir dosyanın tanımladığı varlıkların ilişkilerinden türetilen dosya düzeyindeki bağımlılıklar (içe aktarmalar, başvurular, çağrılar, kalıtım, EF eşlemeleri, belge bağlantıları) ile dosyaların okuduğu veya yazdığı veritabanı nesneleri. focus, bir dosyanın giden ve gelen bağımlılıklarını gösterir. Sınırlandırma: depth, maxNodes ve maxEdges, sunucunun graf sınırlarıyla kısıtlanır; completeness, kırpmayı, dahil edilmeyen düğümleri ve kenarları, tarama sınırlarını, çözümlenmemiş başvuruları, hariç tutulan çıkarımsal ilişkileri ve döngüleri bildirir. Düğümlerin sabit, projeyle nitelenmiş kimlikleri vardır (farklı projelerin varlıkları hiçbir zaman birleştirilmez); gerektiğinde daha fazla düğüm yüklemek için expand parametresinde düğüm kimliklerini iletin. Kenarlar ilişkileri bir araya getirir (count) ve bunların en güçlü kanıtını taşır (belge, satırlar, kesinlik, çözümleme, köken). Veritabanında hata oluşan projeler failedProjects alanında listelenir (kısmi sonuç).
+Kaynak klasörler ve dizinler (gruplar; expand ile gerektiğinde açılır), dosyalar ve bir dosyanın tanımladığı varlıkların ilişkilerinden türetilen dosya düzeyi bağımlılıklar (import'lar, başvurular, çağrılar, kalıtım, EF eşlemeleri, dokümantasyon bağlantıları), ayrıca dosyaların okuduğu veya yazdığı veritabanı nesneleri. focus bir dosyanın giden ve gelen bağımlılıklarını gösterir. Sınırlıdır: depth, maxNodes ve maxEdges sunucunun graf sınırlarıyla kısıtlanır; completeness alanı kısaltmayı, atlanan düğüm ve kenarları, tarama sınırlarını, çözümlenmemiş başvuruları, hariç tutulan çıkarımsal ilişkileri ve döngüleri bildirir. Düğümlerin kararlı, projeyle nitelenmiş kimlikleri vardır (farklı projelerin varlıkları asla birleştirilmez); daha fazlasını gerektiğinde yüklemek için düğüm kimliklerini expand parametresinde gönderin. Kenarlar ilişkileri toplar (count) ve en güçlü kanıtlarını taşır (belge, satırlar, kesinlik, çözümleme, köken). Veritabanı hata veren projeler failedProjects içinde listelenir (kısmi sonuç).
 
 | | |
 |---|---|
@@ -36,28 +36,28 @@ Kaynak klasörler ve dizinler (expand aracılığıyla gerektiğinde açılan gr
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (birden fazla proje için tekrarlayın: project=a&project=b). Dosya grafı tam olarak bir proje gerektirir; diğer görünümler varsayılan olarak okuyabildiğiniz tüm projeleri kapsar. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (birden fazlası için tekrarlayın: project=a&project=b). Dosya grafı tam olarak bir proje gerektirir; diğer görünümler varsayılan olarak okuyabildiğiniz tüm projeleri kullanır. |
 | `focus` | sorgu | dize | hayır |  | files: bir dosya (yol, source/path veya belge anahtarı); knowledge: bir varlık anahtarı veya adı; cross-project: bir proje kimliği. |
 | `path` | sorgu | dize | hayır |  | Dosya grafı: ağacın kökü olarak gösterilen dizin (source/path). |
-| `expand` | sorgu | dize dizisi | hayır |  | Genişletilecek düğümlerin kimlikleri (tekrarlayın): dizinler ve gruplar, dosyalar, varlıklar (knowledge: tek yön için out: veya in: öneki), projeler (p:\{id\}). En fazla 40. |
-| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyleri (varsayılan olarak iz sürmelerde 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
+| `expand` | sorgu | dize dizisi | hayır |  | Genişletilecek düğüm kimlikleri (tekrarlayın): dizinler ve gruplar, dosyalar, varlıklar (knowledge: tek yön için out: veya in: öneki), projeler (p:\{id\}). En fazla 40. |
+| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyi sayısı (izlerde varsayılan 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
 | `direction` | sorgu | dize, şu değerlerden biri: `both`, `outgoing`, `incoming` | hayır | `both` | Odağın hangi ilişkilerinin izleneceği.<br/>İzin verilen değerler:<br/>- `both`: Giden ve gelen (varsayılan).<br/>- `outgoing`: Odağın kullandıkları.<br/>- `incoming`: Odağı kullananlar. |
 | `kind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki düğümler (tekrarlayın): varlık türleri (table, class, service, endpoint, ...) veya dosya grafında dosya türleri (csharp, markdown, ...). Odak her zaman korunur. |
-| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarlayın), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablolardan veya görünümlerden okumalar<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
-| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak bilgilerin en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış bilgiler (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış bilgiler ve belgelerde belirtilen bilgiler (varsayılan).<br/>- `inferred`: Çıkarımsal bilgiler de dahil edilir (adlandırma kuralları, sezgisel yöntemler); includeInferred ayarını geçersiz kılar. |
-| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geldiğinde bilgiler hesaba katılır). |
-| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylanmış (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
-| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarının commit edilmemiş değişiklikleri yok sayılır. |
-| `includeStructure` | sorgu | mantıksal | hayır | `false` | knowledge görünümü: kapsama ilişkilerini de izler (tablodan sütunlara, sınıftan üyelere, belgeden bölümlere). |
-| `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
-| `maxEdges` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla kenar sayısı (varsayılan olarak düğüm başına dört). Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarlayın), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablo veya görünüm okumaları<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
+| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak olguların en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış olgular (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış olgular ve dokümantasyonda belirtilen olgular (varsayılan).<br/>- `inferred`: Çıkarımsal olguları da dahil et (adlandırma kuralları, sezgisel yöntemler); includeInferred değerini geçersiz kılar. |
+| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
+| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
+| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
+| `includeStructure` | sorgu | mantıksal | hayır | `false` | knowledge görünümü: içerme ilişkilerini de izle (tablodan sütunlara, sınıftan üyelere, belgeden bölümlere). |
+| `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
+| `maxEdges` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla kenar sayısı (varsayılan: düğüm başına dört). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -72,9 +72,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/graph/explorer/architecture` {#get-graph-explorer-architecture}
 
-Mimari harita: projeler, modüller, hizmetler, uç noktalar, arka plan çalışanları, giriş noktaları, veritabanları.
+Mimari haritası: projeler, modüller, hizmetler, uç noktalar, arka plan hizmetleri, giriş noktaları, veritabanları.
 
-Proje ve modüle (en üst düzey klasör) göre gruplandırılmış bileşenler; doğrulanmış (çözümlenmiş framework temel türü), belgelenmiş veya çıkarımsal (adlandırma kuralı) rolleriyle ve üyelerinin ilişkilerinden bir araya getirilen bileşenler arası iletişimle birlikte sunulur. crossBoundary, modüller veya projeler arasındaki kenarları işaretler. Büyük modüller daraltılır (kimlikleriyle genişletin). Sınırlandırma: depth, maxNodes ve maxEdges, sunucunun graf sınırlarıyla kısıtlanır; completeness, kırpmayı, dahil edilmeyen düğümleri ve kenarları, tarama sınırlarını, çözümlenmemiş başvuruları, hariç tutulan çıkarımsal ilişkileri ve döngüleri bildirir. Düğümlerin sabit, projeyle nitelenmiş kimlikleri vardır (farklı projelerin varlıkları hiçbir zaman birleştirilmez); gerektiğinde daha fazla düğüm yüklemek için expand parametresinde düğüm kimliklerini iletin. Kenarlar ilişkileri bir araya getirir (count) ve bunların en güçlü kanıtını taşır (belge, satırlar, kesinlik, çözümleme, köken). Veritabanında hata oluşan projeler failedProjects alanında listelenir (kısmi sonuç).
+Proje ve modüle (üst düzey klasör) göre gruplanmış bileşenler; rolleri doğrulanmış (çözümlenmiş framework temel türü), belgelenmiş veya çıkarımsal (adlandırma kuralı) olarak belirtilir; aralarındaki iletişim, üyelerinin ilişkilerinden toplanır. crossBoundary, modüller veya projeler arasındaki kenarları işaretler. Büyük modüller daraltılır (kimlikleriyle genişletin). Sınırlıdır: depth, maxNodes ve maxEdges sunucunun graf sınırlarıyla kısıtlanır; completeness alanı kısaltmayı, atlanan düğüm ve kenarları, tarama sınırlarını, çözümlenmemiş başvuruları, hariç tutulan çıkarımsal ilişkileri ve döngüleri bildirir. Düğümlerin kararlı, projeyle nitelenmiş kimlikleri vardır (farklı projelerin varlıkları asla birleştirilmez); daha fazlasını gerektiğinde yüklemek için düğüm kimliklerini expand parametresinde gönderin. Kenarlar ilişkileri toplar (count) ve en güçlü kanıtlarını taşır (belge, satırlar, kesinlik, çözümleme, köken). Veritabanı hata veren projeler failedProjects içinde listelenir (kısmi sonuç).
 
 | | |
 |---|---|
@@ -86,28 +86,28 @@ Proje ve modüle (en üst düzey klasör) göre gruplandırılmış bileşenler;
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (birden fazla proje için tekrarlayın: project=a&project=b). Dosya grafı tam olarak bir proje gerektirir; diğer görünümler varsayılan olarak okuyabildiğiniz tüm projeleri kapsar. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (birden fazlası için tekrarlayın: project=a&project=b). Dosya grafı tam olarak bir proje gerektirir; diğer görünümler varsayılan olarak okuyabildiğiniz tüm projeleri kullanır. |
 | `focus` | sorgu | dize | hayır |  | files: bir dosya (yol, source/path veya belge anahtarı); knowledge: bir varlık anahtarı veya adı; cross-project: bir proje kimliği. |
 | `path` | sorgu | dize | hayır |  | Dosya grafı: ağacın kökü olarak gösterilen dizin (source/path). |
-| `expand` | sorgu | dize dizisi | hayır |  | Genişletilecek düğümlerin kimlikleri (tekrarlayın): dizinler ve gruplar, dosyalar, varlıklar (knowledge: tek yön için out: veya in: öneki), projeler (p:\{id\}). En fazla 40. |
-| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyleri (varsayılan olarak iz sürmelerde 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
+| `expand` | sorgu | dize dizisi | hayır |  | Genişletilecek düğüm kimlikleri (tekrarlayın): dizinler ve gruplar, dosyalar, varlıklar (knowledge: tek yön için out: veya in: öneki), projeler (p:\{id\}). En fazla 40. |
+| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyi sayısı (izlerde varsayılan 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
 | `direction` | sorgu | dize, şu değerlerden biri: `both`, `outgoing`, `incoming` | hayır | `both` | Odağın hangi ilişkilerinin izleneceği.<br/>İzin verilen değerler:<br/>- `both`: Giden ve gelen (varsayılan).<br/>- `outgoing`: Odağın kullandıkları.<br/>- `incoming`: Odağı kullananlar. |
 | `kind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki düğümler (tekrarlayın): varlık türleri (table, class, service, endpoint, ...) veya dosya grafında dosya türleri (csharp, markdown, ...). Odak her zaman korunur. |
-| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarlayın), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablolardan veya görünümlerden okumalar<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
-| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak bilgilerin en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış bilgiler (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış bilgiler ve belgelerde belirtilen bilgiler (varsayılan).<br/>- `inferred`: Çıkarımsal bilgiler de dahil edilir (adlandırma kuralları, sezgisel yöntemler); includeInferred ayarını geçersiz kılar. |
-| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geldiğinde bilgiler hesaba katılır). |
-| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylanmış (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
-| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarının commit edilmemiş değişiklikleri yok sayılır. |
-| `includeStructure` | sorgu | mantıksal | hayır | `false` | knowledge görünümü: kapsama ilişkilerini de izler (tablodan sütunlara, sınıftan üyelere, belgeden bölümlere). |
-| `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
-| `maxEdges` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla kenar sayısı (varsayılan olarak düğüm başına dört). Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarlayın), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablo veya görünüm okumaları<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
+| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak olguların en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış olgular (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış olgular ve dokümantasyonda belirtilen olgular (varsayılan).<br/>- `inferred`: Çıkarımsal olguları da dahil et (adlandırma kuralları, sezgisel yöntemler); includeInferred değerini geçersiz kılar. |
+| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
+| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
+| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
+| `includeStructure` | sorgu | mantıksal | hayır | `false` | knowledge görünümü: içerme ilişkilerini de izle (tablodan sütunlara, sınıftan üyelere, belgeden bölümlere). |
+| `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
+| `maxEdges` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla kenar sayısı (varsayılan: düğüm başına dört). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -124,7 +124,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Bir varlığın (odak) çevresindeki bilgi grafı.
 
-Bir varlığın (özellikler, belgeler, sınıflar, metotlar, hizmetler, tablolar, sütunlar, anahtarlar, tetikleyiciler, yordamlar, uç noktalar, diyagramlar) genişlik öncelikli komşuluğu; her ilişkide köken bilgisi bulunur. Birden fazla varlıkla eşleşen adlar için adaylarla birlikte 409 yanıtı döner. Sınırlandırma: depth, maxNodes ve maxEdges, sunucunun graf sınırlarıyla kısıtlanır; completeness, kırpmayı, dahil edilmeyen düğümleri ve kenarları, tarama sınırlarını, çözümlenmemiş başvuruları, hariç tutulan çıkarımsal ilişkileri ve döngüleri bildirir. Düğümlerin sabit, projeyle nitelenmiş kimlikleri vardır (farklı projelerin varlıkları hiçbir zaman birleştirilmez); gerektiğinde daha fazla düğüm yüklemek için expand parametresinde düğüm kimliklerini iletin. Kenarlar ilişkileri bir araya getirir (count) ve bunların en güçlü kanıtını taşır (belge, satırlar, kesinlik, çözümleme, köken). Veritabanında hata oluşan projeler failedProjects alanında listelenir (kısmi sonuç).
+Bir varlığın genişlik öncelikli çevresi (özellikler, belgeler, sınıflar, metotlar, hizmetler, tablolar, sütunlar, anahtarlar, tetikleyiciler, prosedürler, uç noktalar, diyagramlar); her ilişki köken bilgisiyle birlikte gelir. Belirsiz adlar adaylarla birlikte 409 döndürür. Sınırlıdır: depth, maxNodes ve maxEdges sunucunun graf sınırlarıyla kısıtlanır; completeness alanı kısaltmayı, atlanan düğüm ve kenarları, tarama sınırlarını, çözümlenmemiş başvuruları, hariç tutulan çıkarımsal ilişkileri ve döngüleri bildirir. Düğümlerin kararlı, projeyle nitelenmiş kimlikleri vardır (farklı projelerin varlıkları asla birleştirilmez); daha fazlasını gerektiğinde yüklemek için düğüm kimliklerini expand parametresinde gönderin. Kenarlar ilişkileri toplar (count) ve en güçlü kanıtlarını taşır (belge, satırlar, kesinlik, çözümleme, köken). Veritabanı hata veren projeler failedProjects içinde listelenir (kısmi sonuç).
 
 | | |
 |---|---|
@@ -136,28 +136,28 @@ Bir varlığın (özellikler, belgeler, sınıflar, metotlar, hizmetler, tablola
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (birden fazla proje için tekrarlayın: project=a&project=b). Dosya grafı tam olarak bir proje gerektirir; diğer görünümler varsayılan olarak okuyabildiğiniz tüm projeleri kapsar. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (birden fazlası için tekrarlayın: project=a&project=b). Dosya grafı tam olarak bir proje gerektirir; diğer görünümler varsayılan olarak okuyabildiğiniz tüm projeleri kullanır. |
 | `focus` | sorgu | dize | hayır |  | files: bir dosya (yol, source/path veya belge anahtarı); knowledge: bir varlık anahtarı veya adı; cross-project: bir proje kimliği. |
 | `path` | sorgu | dize | hayır |  | Dosya grafı: ağacın kökü olarak gösterilen dizin (source/path). |
-| `expand` | sorgu | dize dizisi | hayır |  | Genişletilecek düğümlerin kimlikleri (tekrarlayın): dizinler ve gruplar, dosyalar, varlıklar (knowledge: tek yön için out: veya in: öneki), projeler (p:\{id\}). En fazla 40. |
-| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyleri (varsayılan olarak iz sürmelerde 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
+| `expand` | sorgu | dize dizisi | hayır |  | Genişletilecek düğüm kimlikleri (tekrarlayın): dizinler ve gruplar, dosyalar, varlıklar (knowledge: tek yön için out: veya in: öneki), projeler (p:\{id\}). En fazla 40. |
+| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyi sayısı (izlerde varsayılan 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
 | `direction` | sorgu | dize, şu değerlerden biri: `both`, `outgoing`, `incoming` | hayır | `both` | Odağın hangi ilişkilerinin izleneceği.<br/>İzin verilen değerler:<br/>- `both`: Giden ve gelen (varsayılan).<br/>- `outgoing`: Odağın kullandıkları.<br/>- `incoming`: Odağı kullananlar. |
 | `kind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki düğümler (tekrarlayın): varlık türleri (table, class, service, endpoint, ...) veya dosya grafında dosya türleri (csharp, markdown, ...). Odak her zaman korunur. |
-| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarlayın), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablolardan veya görünümlerden okumalar<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
-| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak bilgilerin en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış bilgiler (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış bilgiler ve belgelerde belirtilen bilgiler (varsayılan).<br/>- `inferred`: Çıkarımsal bilgiler de dahil edilir (adlandırma kuralları, sezgisel yöntemler); includeInferred ayarını geçersiz kılar. |
-| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geldiğinde bilgiler hesaba katılır). |
-| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylanmış (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
-| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarının commit edilmemiş değişiklikleri yok sayılır. |
-| `includeStructure` | sorgu | mantıksal | hayır | `false` | knowledge görünümü: kapsama ilişkilerini de izler (tablodan sütunlara, sınıftan üyelere, belgeden bölümlere). |
-| `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
-| `maxEdges` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla kenar sayısı (varsayılan olarak düğüm başına dört). Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarlayın), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablo veya görünüm okumaları<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
+| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak olguların en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış olgular (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış olgular ve dokümantasyonda belirtilen olgular (varsayılan).<br/>- `inferred`: Çıkarımsal olguları da dahil et (adlandırma kuralları, sezgisel yöntemler); includeInferred değerini geçersiz kılar. |
+| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
+| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
+| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
+| `includeStructure` | sorgu | mantıksal | hayır | `false` | knowledge görünümü: içerme ilişkilerini de izle (tablodan sütunlara, sınıftan üyelere, belgeden bölümlere). |
+| `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
+| `maxEdges` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla kenar sayısı (varsayılan: düğüm başına dört). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -174,7 +174,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Projeler arası harita: projeler, veritabanları, proje bağlantıları ve çözümlenmiş projeler arası ilişkiler.
 
-Okuma erişimi olan her proje için veritabanıyla (sqlite, postgresql, shared-*) birlikte bir düğüm. Kenarlar: yapılandırılmış proje bağlantıları (bildirilmiş) ve bağlayıcının bir projeden diğerine çözümlediği, proje çifti başına toplulaştırılmış ilişkiler; focus veya expand=p:\{id\} bunları varlık bazında gösterir. Yalnızca ad ile çözümlenen ilişkiler ve bağlantılı projeler arasındaki uç nokta sözleşmesi eşleşmeleri, çıkarımsal olarak raporlanır. Sınırlandırma: depth, maxNodes ve maxEdges, sunucunun graf sınırlarıyla kısıtlanır; completeness, kırpmayı, dahil edilmeyen düğümleri ve kenarları, tarama sınırlarını, çözümlenmemiş başvuruları, hariç tutulan çıkarımsal ilişkileri ve döngüleri bildirir. Düğümlerin sabit, projeyle nitelenmiş kimlikleri vardır (farklı projelerin varlıkları hiçbir zaman birleştirilmez); gerektiğinde daha fazla düğüm yüklemek için expand parametresinde düğüm kimliklerini iletin. Kenarlar ilişkileri bir araya getirir (count) ve bunların en güçlü kanıtını taşır (belge, satırlar, kesinlik, çözümleme, köken). Veritabanında hata oluşan projeler failedProjects alanında listelenir (kısmi sonuç).
+Okunabilir her proje için veritabanı bilgisiyle bir düğüm (sqlite, postgresql, shared-*). Kenarlar: yapılandırılmış proje bağlantıları (declared) ve linker bileşeninin bir projeden diğerine çözümlediği ilişkiler, proje çifti başına toplanır; focus veya expand=p:\{id\} bunları varlık varlık gösterir. Yalnızca adla çözümlenen ilişkiler ve bağlantılı projeler arasındaki uç nokta sözleşmesi eşleşmeleri inferred olarak bildirilir. Sınırlıdır: depth, maxNodes ve maxEdges sunucunun graf sınırlarıyla kısıtlanır; completeness alanı kısaltmayı, atlanan düğüm ve kenarları, tarama sınırlarını, çözümlenmemiş başvuruları, hariç tutulan çıkarımsal ilişkileri ve döngüleri bildirir. Düğümlerin kararlı, projeyle nitelenmiş kimlikleri vardır (farklı projelerin varlıkları asla birleştirilmez); daha fazlasını gerektiğinde yüklemek için düğüm kimliklerini expand parametresinde gönderin. Kenarlar ilişkileri toplar (count) ve en güçlü kanıtlarını taşır (belge, satırlar, kesinlik, çözümleme, köken). Veritabanı hata veren projeler failedProjects içinde listelenir (kısmi sonuç).
 
 | | |
 |---|---|
@@ -186,28 +186,28 @@ Okuma erişimi olan her proje için veritabanıyla (sqlite, postgresql, shared-*
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (birden fazla proje için tekrarlayın: project=a&project=b). Dosya grafı tam olarak bir proje gerektirir; diğer görünümler varsayılan olarak okuyabildiğiniz tüm projeleri kapsar. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (birden fazlası için tekrarlayın: project=a&project=b). Dosya grafı tam olarak bir proje gerektirir; diğer görünümler varsayılan olarak okuyabildiğiniz tüm projeleri kullanır. |
 | `focus` | sorgu | dize | hayır |  | files: bir dosya (yol, source/path veya belge anahtarı); knowledge: bir varlık anahtarı veya adı; cross-project: bir proje kimliği. |
 | `path` | sorgu | dize | hayır |  | Dosya grafı: ağacın kökü olarak gösterilen dizin (source/path). |
-| `expand` | sorgu | dize dizisi | hayır |  | Genişletilecek düğümlerin kimlikleri (tekrarlayın): dizinler ve gruplar, dosyalar, varlıklar (knowledge: tek yön için out: veya in: öneki), projeler (p:\{id\}). En fazla 40. |
-| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyleri (varsayılan olarak iz sürmelerde 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
+| `expand` | sorgu | dize dizisi | hayır |  | Genişletilecek düğüm kimlikleri (tekrarlayın): dizinler ve gruplar, dosyalar, varlıklar (knowledge: tek yön için out: veya in: öneki), projeler (p:\{id\}). En fazla 40. |
+| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyi sayısı (izlerde varsayılan 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
 | `direction` | sorgu | dize, şu değerlerden biri: `both`, `outgoing`, `incoming` | hayır | `both` | Odağın hangi ilişkilerinin izleneceği.<br/>İzin verilen değerler:<br/>- `both`: Giden ve gelen (varsayılan).<br/>- `outgoing`: Odağın kullandıkları.<br/>- `incoming`: Odağı kullananlar. |
 | `kind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki düğümler (tekrarlayın): varlık türleri (table, class, service, endpoint, ...) veya dosya grafında dosya türleri (csharp, markdown, ...). Odak her zaman korunur. |
-| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarlayın), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablolardan veya görünümlerden okumalar<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
-| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak bilgilerin en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış bilgiler (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış bilgiler ve belgelerde belirtilen bilgiler (varsayılan).<br/>- `inferred`: Çıkarımsal bilgiler de dahil edilir (adlandırma kuralları, sezgisel yöntemler); includeInferred ayarını geçersiz kılar. |
-| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geldiğinde bilgiler hesaba katılır). |
-| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylanmış (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
-| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarının commit edilmemiş değişiklikleri yok sayılır. |
-| `includeStructure` | sorgu | mantıksal | hayır | `false` | knowledge görünümü: kapsama ilişkilerini de izler (tablodan sütunlara, sınıftan üyelere, belgeden bölümlere). |
-| `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
-| `maxEdges` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla kenar sayısı (varsayılan olarak düğüm başına dört). Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarlayın), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablo veya görünüm okumaları<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
+| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak olguların en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış olgular (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış olgular ve dokümantasyonda belirtilen olgular (varsayılan).<br/>- `inferred`: Çıkarımsal olguları da dahil et (adlandırma kuralları, sezgisel yöntemler); includeInferred değerini geçersiz kılar. |
+| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
+| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
+| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
+| `includeStructure` | sorgu | mantıksal | hayır | `false` | knowledge görünümü: içerme ilişkilerini de izle (tablodan sütunlara, sınıftan üyelere, belgeden bölümlere). |
+| `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
+| `maxEdges` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla kenar sayısı (varsayılan: düğüm başına dört). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -222,9 +222,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/graph/explorer/{view}/mermaid` {#get-graph-explorer-view-mermaid}
 
-Bir gezgin görünümünün Mermaid akış şeması (files, architecture, knowledge, cross-project).
+Bir gezgin görünümünün Mermaid akış şeması (dosyalar, mimari, bilgi, projeler arası).
 
-Görünümle aynı parametreler kullanılır; gruplar alt graflara dönüşür. Düz çizgili oklar: doğrulanmış/belgelenmiş; noktalı çizgili oklar: çıkarımsal; '?': bilinmiyor.
+Görünümle aynı parametreler; gruplar alt graflara dönüşür. Düz oklar: doğrulanmış/belgelenmiş; noktalı: çıkarımsal; '?': bilinmiyor.
 
 | | |
 |---|---|
@@ -236,29 +236,29 @@ Görünümle aynı parametreler kullanılır; gruplar alt graflara dönüşür. 
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `view` | yol | dize, şu değerlerden biri: `files`, `architecture`, `knowledge`, `cross-project` | evet |  | Oluşturulacak gezgin görünümü.<br/>İzin verilen değerler:<br/>- `files`: Dizinler, dosyalar ve bağımlılıkları (bir proje).<br/>- `architecture`: Modüller, hizmetler, uç noktalar, arka plan çalışanları ve veritabanları.<br/>- `knowledge`: Bir varlığın (odak) komşuluğu.<br/>- `cross-project`: Projeler ve aralarındaki ilişkiler. |
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (birden fazla proje için tekrarlayın: project=a&project=b). Dosya grafı tam olarak bir proje gerektirir; diğer görünümler varsayılan olarak okuyabildiğiniz tüm projeleri kapsar. |
+| `view` | yol | dize, şu değerlerden biri: `files`, `architecture`, `knowledge`, `cross-project` | evet |  | Görüntülenecek gezgin görünümü.<br/>İzin verilen değerler:<br/>- `files`: Dizinler, dosyalar ve bağımlılıkları (tek proje).<br/>- `architecture`: Modüller, hizmetler, uç noktalar, arka plan hizmetleri ve veritabanları.<br/>- `knowledge`: Tek bir varlığın (odak) çevresi.<br/>- `cross-project`: Projeler ve aralarındaki ilişkiler. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (birden fazlası için tekrarlayın: project=a&project=b). Dosya grafı tam olarak bir proje gerektirir; diğer görünümler varsayılan olarak okuyabildiğiniz tüm projeleri kullanır. |
 | `focus` | sorgu | dize | hayır |  | files: bir dosya (yol, source/path veya belge anahtarı); knowledge: bir varlık anahtarı veya adı; cross-project: bir proje kimliği. |
 | `path` | sorgu | dize | hayır |  | Dosya grafı: ağacın kökü olarak gösterilen dizin (source/path). |
-| `expand` | sorgu | dize dizisi | hayır |  | Genişletilecek düğümlerin kimlikleri (tekrarlayın): dizinler ve gruplar, dosyalar, varlıklar (knowledge: tek yön için out: veya in: öneki), projeler (p:\{id\}). En fazla 40. |
-| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyleri (varsayılan olarak iz sürmelerde 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
+| `expand` | sorgu | dize dizisi | hayır |  | Genişletilecek düğüm kimlikleri (tekrarlayın): dizinler ve gruplar, dosyalar, varlıklar (knowledge: tek yön için out: veya in: öneki), projeler (p:\{id\}). En fazla 40. |
+| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyi sayısı (izlerde varsayılan 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
 | `direction` | sorgu | dize, şu değerlerden biri: `both`, `outgoing`, `incoming` | hayır | `both` | Odağın hangi ilişkilerinin izleneceği.<br/>İzin verilen değerler:<br/>- `both`: Giden ve gelen (varsayılan).<br/>- `outgoing`: Odağın kullandıkları.<br/>- `incoming`: Odağı kullananlar. |
 | `kind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki düğümler (tekrarlayın): varlık türleri (table, class, service, endpoint, ...) veya dosya grafında dosya türleri (csharp, markdown, ...). Odak her zaman korunur. |
-| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarlayın), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablolardan veya görünümlerden okumalar<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
-| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak bilgilerin en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış bilgiler (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış bilgiler ve belgelerde belirtilen bilgiler (varsayılan).<br/>- `inferred`: Çıkarımsal bilgiler de dahil edilir (adlandırma kuralları, sezgisel yöntemler); includeInferred ayarını geçersiz kılar. |
-| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geldiğinde bilgiler hesaba katılır). |
-| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylanmış (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
-| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarının commit edilmemiş değişiklikleri yok sayılır. |
-| `includeStructure` | sorgu | mantıksal | hayır | `false` | knowledge görünümü: kapsama ilişkilerini de izler (tablodan sütunlara, sınıftan üyelere, belgeden bölümlere). |
-| `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
-| `maxEdges` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla kenar sayısı (varsayılan olarak düğüm başına dört). Sunucu sınırı (sistem ayarları) uygulanır; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarlayın), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablo veya görünüm okumaları<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
+| `minimumCertainty` | sorgu | dize, şu değerlerden biri: `verified`, `documented`, `inferred` | hayır | `documented` | Kullanılacak olguların en düşük kesinlik düzeyi.<br/>İzin verilen değerler:<br/>- `verified`: Yalnızca koddan veya şemadan doğrulanmış olgular (çözümlenmiş semboller, yabancı anahtarlar).<br/>- `documented`: Doğrulanmış olgular ve dokümantasyonda belirtilen olgular (varsayılan).<br/>- `inferred`: Çıkarımsal olguları da dahil et (adlandırma kuralları, sezgisel yöntemler); includeInferred değerini geçersiz kılar. |
+| `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
+| `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
+| `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
+| `includeStructure` | sorgu | mantıksal | hayır | `false` | knowledge görünümü: içerme ilişkilerini de izle (tablodan sütunlara, sınıftan üyelere, belgeden bölümlere). |
+| `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
+| `maxEdges` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla kenar sayısı (varsayılan: düğüm başına dört). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `text/plain`: dize |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `text/plain`: dize |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -354,7 +354,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `nodes` | [`ExplorerNode`](#schema-explorernode) dizisi | hayır |  |
 | `edges` | [`ExplorerEdge`](#schema-exploreredge) dizisi | hayır |  |
 | `focusId` | dize, null olabilir | hayır |  |
-| `cycles` | dize dizilerinden oluşan dizi | hayır |  |
+| `cycles` | dize dizisi dizisi | hayır |  |
 | `completeness` | [`ExplorerCompleteness`](#schema-explorercompleteness) | evet |  |
 | `includedCertainty` | dize | hayır |  |
 | `projects` | [`SearchedProject`](#schema-searchedproject) dizisi | hayır |  |
@@ -380,7 +380,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `isGroup` | mantıksal | hayır |  |
 | `collapsed` | mantıksal | hayır |  |
 | `memberCount` | tam sayı (int32) | hayır |  |
-| `counts` | dize anahtarlı, tam sayı (int32) değerli eşleme, null olabilir | hayır |  |
+| `counts` | dize anahtarlardan tam sayı (int32) değerlerine eşleme, null olabilir | hayır |  |
 | `summary` | dize, null olabilir | hayır |  |
 | `role` | dize, null olabilir | hayır |  |
 | `roleCertainty` | dize, null olabilir | hayır |  |
@@ -394,7 +394,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `status` | dize, null olabilir | hayır |  |
 | `uncommittedOnly` | mantıksal | hayır |  |
 | `localOnly` | mantıksal | hayır |  |
-| `properties` | dize anahtarlı, dize değerli eşleme, null olabilir | hayır |  |
+| `properties` | dize anahtarlardan dize değerlerine eşleme, null olabilir | hayır |  |
 
 ### `ProjectFailure` {#schema-projectfailure}
 

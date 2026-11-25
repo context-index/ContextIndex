@@ -14,13 +14,13 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/manage/runs`](#get-manage-runs) | Çağrıyı yapan kullanıcının yönetebildiği projelerin son dizinleme çalışmaları. | Oturum |
-| [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Kuyruktaki veya devam eden bir dizinleme çalışmasını iptal edin. | Oturum |
-| [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Çağrıyı yapan kullanıcının yönetebildiği projelerin dosya ve aşama bazındaki dizinleme tanılama bilgileri; proje, çalışma ve önem derecesine göre filtrelenebilir. | Oturum |
+| [`GET /api/v1/manage/runs`](#get-manage-runs) | Çağıranın yönetebildiği projelerin son dizinleme çalışmaları. | Oturum |
+| [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Kuyruktaki veya çalışan bir dizinleme çalışmasını iptal et. | Oturum |
+| [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Çağıranın yönetebildiği projelerin dizinleme tanılama kayıtları (dosya ve aşama bazında); projeye, çalışmaya ve önem düzeyine göre filtrelenebilir. | Oturum |
 
 ## `GET /api/v1/manage/runs` {#get-manage-runs}
 
-Çağrıyı yapan kullanıcının yönetebildiği projelerin son dizinleme çalışmaları.
+Çağıranın yönetebildiği projelerin son dizinleme çalışmaları.
 
 | | |
 |---|---|
@@ -39,8 +39,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`IndexRunSummary`](#schema-indexrunsummary) dizisi |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`IndexRunSummary`](#schema-indexrunsummary) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -55,7 +55,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/manage/runs/{runId}/cancel` {#post-manage-runs-runid-cancel}
 
-Kuyruktaki veya devam eden bir dizinleme çalışmasını iptal edin.
+Kuyruktaki veya çalışan bir dizinleme çalışmasını iptal et.
 
 | | |
 |---|---|
@@ -68,15 +68,15 @@ Kuyruktaki veya devam eden bir dizinleme çalışmasını iptal edin.
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `runId` | yol | dize (uuid) | evet |  | Dizinleme çalışmasının kimliği. |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `runId` | yol | dize (uuid) | evet |  | Dizinleme çalışması kimliği. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `202` | Kabul Edildi | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `202` | Kabul edildi | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -94,7 +94,7 @@ curl -X POST \
 
 ## `GET /api/v1/manage/runs/diagnostics` {#get-manage-runs-diagnostics}
 
-Çağrıyı yapan kullanıcının yönetebildiği projelerin dosya ve aşama bazındaki dizinleme tanılama bilgileri; proje, çalışma ve önem derecesine göre filtrelenebilir.
+Çağıranın yönetebildiği projelerin dizinleme tanılama kayıtları (dosya ve aşama bazında); projeye, çalışmaya ve önem düzeyine göre filtrelenebilir.
 
 | | |
 |---|---|
@@ -107,8 +107,8 @@ curl -X POST \
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
-| `runId` | sorgu | dize (uuid) | hayır |  | Dizinleme çalışmasının kimliği. |
-| `severity` | sorgu | dize | hayır |  | Döndürülecek tanılama bilgilerinin en düşük önem derecesi.<br/>Yaygın değerler:<br/>- `info`: Tüm tanılama bilgileri.<br/>- `warning`: Uyarılar ve hatalar.<br/>- `error`: Yalnızca hatalar. |
+| `runId` | sorgu | dize (uuid) | hayır |  | Dizinleme çalışması kimliği. |
+| `severity` | sorgu | dize | hayır |  | Döndürülecek tanılama kayıtlarının en düşük önem düzeyi.<br/>Yaygın değerler:<br/>- `info`: Tüm tanılama kayıtları.<br/>- `warning`: Uyarılar ve hatalar.<br/>- `error`: Yalnızca hatalar. |
 | `offset` | sorgu | tam sayı (int32) | hayır | `0` | Atlanacak öğe sayısı (sayfalama).<br/>Aralık: 0 ile sunucu sınırı arası. |
 | `limit` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek en fazla öğe sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
@@ -116,8 +116,8 @@ curl -X POST \
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`DiagnosticsResponse`](#schema-diagnosticsresponse) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`DiagnosticsResponse`](#schema-diagnosticsresponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |

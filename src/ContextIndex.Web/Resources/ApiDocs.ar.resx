@@ -888,4 +888,95 @@
   <data name="Remove_the_installed_DirectML_0dded222" xml:space="preserve"><value>يزيل حزمة DirectML القابلة لإعادة التوزيع المثبتة وأي تنزيل في الانتظار (إذا كانت محمّلة فتُحذف عند بدء التشغيل التالي؛ وتحتاج التضمينات على GPU بعدها إلى Windows 11 مجددًا).</value></data>
   <data name="refresh_true_detects_the_e9dded99" xml:space="preserve"><value>يعيد refresh=true اكتشاف وحدات GPU. يذكر كل خيار ما إذا كان يمكنه العمل هنا (enabled)، وإلا فالسبب (unsupported-os وno-directml وdirectml-outdated وno-coreml وconfiguration-cpu وgpu-memory وintegrated-fp16)، وتحذيرًا حيث يعمل لكنه عادةً أبطأ أو غير متحقَّق منه (integrated-gpu وcpu-model وuntested-model وcoreml-unverified)، والمكان الذي يعمل فيه النموذج معه. معرّفات GPU معرّفات ثابتة (gpu:&lt;id&gt;)، وهي نفسها المستخدمة في نماذج الدردشة؛ وadapterIndex هو معرّف الجهاز في DirectML؛ وbackend هو DirectML (Windows) أو CoreML (macOS على Apple Silicon، جهاز واحد gpu:coreml). يوضّح directMl مكتبة DirectML المستخدمة وما إذا كانت الحزمة القابلة لإعادة التوزيع مطلوبة (Windows 10).</value></data>
   <data name="Accept_the_license_shown_ad18a06e" xml:space="preserve"><value>قبول الترخيص الذي عرضه التنزيل</value></data>
+  <data name="Groups_39bbb719" xml:space="preserve"><value>المجموعات</value></data>
+  <data name="Group_34ca0e76" xml:space="preserve"><value>المجموعة</value></data>
+  <data name="Endpoints_fce7fec2" xml:space="preserve"><value>نقاط النهاية</value></data>
+  <data name="Access_ec5ba0ab" xml:space="preserve"><value>الوصول</value></data>
+  <data name="0_endpoints_in_1_9d2209a3" xml:space="preserve"><value>{0} نقطة نهاية في {1} مجموعة.</value></data>
+  <data name="All_endpoints_bf0a2b33" xml:space="preserve"><value>جميع نقاط النهاية</value></data>
+  <data name="Endpoint_3df9726c" xml:space="preserve"><value>نقطة النهاية</value></data>
+  <data name="Summary_8e76a94a" xml:space="preserve"><value>الملخص</value></data>
+  <data name="Public_591935b1" xml:space="preserve"><value>عام</value></data>
+  <data name="Read_9b9a8d05" xml:space="preserve"><value>قراءة</value></data>
+  <data name="Session_6959b415" xml:space="preserve"><value>جلسة</value></data>
+  <data name="Administrator_e7d3e769" xml:space="preserve"><value>مسؤول</value></data>
+  <data name="API_reference_484ee9bb" xml:space="preserve"><value>مرجع API</value></data>
+  <data name="Every_endpoint_of_the_7835ab76" xml:space="preserve"><value>كل نقطة نهاية في واجهة HTTP البرمجية لـ ContextIndex مع المعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.</value></data>
+  <data name="The_reference_of_every_16a41f33" xml:space="preserve"><value>مرجع جميع نقاط النهاية في واجهة HTTP البرمجية ضمن `/api/v1`.</value></data>
+  <data name="The_0_endpoints_of_785aaa69" xml:space="preserve"><value>نقاط النهاية في المجموعة {0} من واجهة HTTP البرمجية لـ ContextIndex مع المعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.</value></data>
+  <data name="The_endpoints_of_the_7601a05d" xml:space="preserve"><value>نقاط النهاية في المجموعة *{0}*. طريقة قراءة هذه الصفحة: [مرجع API](../reference).</value></data>
+  <data name="Authentication_66880d2d" xml:space="preserve"><value>المصادقة</value></data>
+  <data name="CSRF_header_8692351a" xml:space="preserve"><value>ترويسة CSRF</value></data>
+  <data name="X_Requested_With_ContextIndex_5ab6c569" xml:space="preserve"><value>`X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header))</value></data>
+  <data name="Rate_limit_c70aef6b" xml:space="preserve"><value>حد المعدل</value></data>
+  <data name="Parameters_e68b36b1" xml:space="preserve"><value>المعلمات</value></data>
+  <data name="Name_dcd1d522" xml:space="preserve"><value>الاسم</value></data>
+  <data name="In_8bc1d53c" xml:space="preserve"><value>الموضع</value></data>
+  <data name="Type_baaddf70" xml:space="preserve"><value>النوع</value></data>
+  <data name="Required_4850b174" xml:space="preserve"><value>مطلوب</value></data>
+  <data name="Default_21b111cb" xml:space="preserve"><value>الافتراضي</value></data>
+  <data name="Description_526e0087" xml:space="preserve"><value>الوصف</value></data>
+  <data name="path_a0af9f86" xml:space="preserve"><value>المسار</value></data>
+  <data name="query_a8b77192" xml:space="preserve"><value>الاستعلام</value></data>
+  <data name="header_1e0584a2" xml:space="preserve"><value>الترويسة</value></data>
+  <data name="cookie_d7e83e28" xml:space="preserve"><value>ملف تعريف الارتباط</value></data>
+  <data name="yes_8a798890" xml:space="preserve"><value>نعم</value></data>
+  <data name="no_9390298f" xml:space="preserve"><value>لا</value></data>
+  <data name="Request_body_a9b31e37" xml:space="preserve"><value>متن الطلب</value></data>
+  <data name="required_d0a36305" xml:space="preserve"><value>مطلوب</value></data>
+  <data name="optional_ec91fdd9" xml:space="preserve"><value>اختياري</value></data>
+  <data name="Content_type_6f51cb04" xml:space="preserve"><value>نوع المحتوى</value></data>
+  <data name="Schema_07b091a3" xml:space="preserve"><value>المخطط</value></data>
+  <data name="Example_872887e5" xml:space="preserve"><value>مثال:</value></data>
+  <data name="Example_0_ac23939f" xml:space="preserve"><value>مثال ({0}):</value></data>
+  <data name="Responses_9b4c6d73" xml:space="preserve"><value>الاستجابات</value></data>
+  <data name="Status_920e413c" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Meaning_1f5d64b9" xml:space="preserve"><value>المعنى</value></data>
+  <data name="Body_6ccaa641" xml:space="preserve"><value>المتن</value></data>
+  <data name="No_body_e5c6c602" xml:space="preserve"><value>بلا متن</value></data>
+  <data name="Example_d029f87e" xml:space="preserve"><value>مثال</value></data>
+  <data name="problem_details_errors_the_39a1e3a3" xml:space="preserve"><value>[تفاصيل المشكلة](../errors#the-format)</value></data>
+  <data name="Public_no_credentials_needed_c7838f9e" xml:space="preserve"><value>عام: لا حاجة إلى بيانات اعتماد.</value></data>
+  <data name="Read_any_authenticated_caller_bcc9a5d6" xml:space="preserve"><value>القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`.</value></data>
+  <data name="Session_a_signed_in_90ce2e3d" xml:space="preserve"><value>جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)).</value></data>
+  <data name="Administrator_the_administrator_role_5182ddc1" xml:space="preserve"><value>مسؤول: دور المسؤول.</value></data>
+  <data name="None_dc937b59" xml:space="preserve"><value>لا شيء</value></data>
+  <data name="API_key_in_X_812a95b8" xml:space="preserve"><value>مفتاح API في `X-Api-Key`</value></data>
+  <data name="Authorization_Bearer_with_an_8a25c3e4" xml:space="preserve"><value>`Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)</value></data>
+  <data name="browser_session_cookie_ContextIndex_6d54193c" xml:space="preserve"><value>جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)</value></data>
+  <data name="0_only_API_keys_618b9d5c" xml:space="preserve"><value>{0} فقط: تحصل مفاتيح API ورموز OAuth على `403`</value></data>
+  <data name="No_limit_f7fcff0d" xml:space="preserve"><value>بلا حد</value></data>
+  <data name="API_versioning_rate_limits_91d28c23" xml:space="preserve"><value>[API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل</value></data>
+  <data name="Plugin_administration_versioning_rate_6543b99d" xml:space="preserve"><value>[إدارة المكوّنات الإضافية](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل</value></data>
+  <data name="Policy_0_rate_limits_169370c7" xml:space="preserve"><value>السياسة `{0}` ([حدود المعدل](../versioning#rate-limits))</value></data>
+  <data name="Schemas_bdae3cfc" xml:space="preserve"><value>المخططات</value></data>
+  <data name="The_JSON_objects_of_f61dbfb6" xml:space="preserve"><value>كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.</value></data>
+  <data name="Property_40040cb1" xml:space="preserve"><value>الخاصية</value></data>
+  <data name="Type_0_288acb67" xml:space="preserve"><value>النوع: {0}.</value></data>
+  <data name="At_least_0_characters_f8f1b2a9" xml:space="preserve"><value>عدد الأحرف: {0} على الأقل.</value></data>
+  <data name="At_most_0_characters_cd93cbb3" xml:space="preserve"><value>عدد الأحرف: {0} على الأكثر.</value></data>
+  <data name="Minimum_0_b5f59342" xml:space="preserve"><value>الحد الأدنى: {0}.</value></data>
+  <data name="Maximum_0_53d698fc" xml:space="preserve"><value>الحد الأقصى: {0}.</value></data>
+  <data name="Pattern_0_3cc7d3f5" xml:space="preserve"><value>النمط: `{0}`.</value></data>
+  <data name="any_d6a7cd2a" xml:space="preserve"><value>أي نوع</value></data>
+  <data name="string_473287f8" xml:space="preserve"><value>سلسلة نصية</value></data>
+  <data name="integer_2dba2454" xml:space="preserve"><value>عدد صحيح</value></data>
+  <data name="number_12886f9d" xml:space="preserve"><value>عدد</value></data>
+  <data name="boolean_bf84d3d6" xml:space="preserve"><value>قيمة منطقية</value></data>
+  <data name="object_2958d416" xml:space="preserve"><value>كائن</value></data>
+  <data name="array_of_0_f9188df5" xml:space="preserve"><value>مصفوفة من {0}</value></data>
+  <data name="array_of_string_6b2a5d2d" xml:space="preserve"><value>مصفوفة من السلاسل النصية</value></data>
+  <data name="array_of_integer_52faad59" xml:space="preserve"><value>مصفوفة من الأعداد الصحيحة</value></data>
+  <data name="array_of_number_834d00fd" xml:space="preserve"><value>مصفوفة من الأعداد</value></data>
+  <data name="array_of_boolean_28ac7d99" xml:space="preserve"><value>مصفوفة من القيم المنطقية</value></data>
+  <data name="array_of_object_49c81dc1" xml:space="preserve"><value>مصفوفة من الكائنات</value></data>
+  <data name="map_of_string_to_1439f05b" xml:space="preserve"><value>خريطة من السلاسل النصية إلى قيم من النوع {0}</value></data>
+  <data name="one_of_0_be67f95b" xml:space="preserve"><value>إحدى القيم {0}</value></data>
+  <data name="0_one_of_1_2476b952" xml:space="preserve"><value>{0}، إحدى القيم {1}</value></data>
+  <data name="0_nullable_92b4bc65" xml:space="preserve"><value>{0}، يقبل null</value></data>
+  <data name="0_or_1_e30be14f" xml:space="preserve"><value>{0} أو {1}</value></data>
+  <data name="0_and_1_8bfee721" xml:space="preserve"><value>{0} و{1}</value></data>
+  <data name="0_1_b5e7ec28" xml:space="preserve"><value>{0}، {1}</value></data>
+  <data name="0_1_d798c981" xml:space="preserve"><value>{0}؛ {1}</value></data>
+  <data name="0_1_fb62fe2a" xml:space="preserve"><value>{0}: {1}</value></data>
 </root>

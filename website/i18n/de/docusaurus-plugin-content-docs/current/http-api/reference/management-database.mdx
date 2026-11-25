@@ -13,13 +13,13 @@ Hinweise zum Lesen dieser Seite und der `curl`-Beispiele: [API-Referenz](../refe
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
-| [`GET /api/v1/admin/database`](#get-admin-database) | Die verwendete Verwaltungsdatenbank und eine gespeicherte Auswahl, die auf einen Neustart wartet (niemals eine Verbindungszeichenfolge). | Administrator |
-| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Eine Verwaltungsdatenbank testen: Erreichbarkeit, Unterstützung, pgvector und bei PostgreSQL, ob die Rolle Datenbanken erstellen kann (CREATEDB). | Administrator |
-| [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | Die Verwaltungsdatenbank auswählen (wird nach einem Neustart wirksam; die neue Datenbank ist zunächst leer, es wird nichts migriert). | Administrator |
+| [`GET /api/v1/admin/database`](#get-admin-database) | Die verwendete Verwaltungsdatenbank und eine gespeicherte Auswahl, die auf einen Neustart wartet (nie eine Verbindungszeichenfolge). | Administrator |
+| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Eine Verwaltungsdatenbank testen: erreichbar, unterstützt, pgvector und bei PostgreSQL, ob die Rolle Datenbanken anlegen darf (CREATEDB). | Administrator |
+| [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | Verwaltungsdatenbank auswählen (wirksam nach einem Neustart; die neue Datenbank beginnt leer, es wird nichts migriert). | Administrator |
 
 ## `GET /api/v1/admin/database` {#get-admin-database}
 
-Die verwendete Verwaltungsdatenbank und eine gespeicherte Auswahl, die auf einen Neustart wartet (niemals eine Verbindungszeichenfolge).
+Die verwendete Verwaltungsdatenbank und eine gespeicherte Auswahl, die auf einen Neustart wartet (nie eine Verbindungszeichenfolge).
 
 | | |
 |---|---|
@@ -33,7 +33,7 @@ Die verwendete Verwaltungsdatenbank und eine gespeicherte Auswahl, die auf einen
 |---|---|---|
 | `200` | OK | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -48,22 +48,22 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/database/test` {#post-admin-database-test}
 
-Eine Verwaltungsdatenbank testen: Erreichbarkeit, Unterstützung, pgvector und bei PostgreSQL, ob die Rolle Datenbanken erstellen kann (CREATEDB).
+Eine Verwaltungsdatenbank testen: erreichbar, unterstützt, pgvector und bei PostgreSQL, ob die Rolle Datenbanken anlegen darf (CREATEDB).
 
-success=false mit canCreateDatabases=false und privilege (die Korrektur ALTER ROLE ... CREATEDB;), wenn die PostgreSQL-Rolle keine Datenbanken erstellen kann: Jedes Projekt kann eine eigene Datenbank erhalten. useSavedConnection=true erstellt die Verbindung anhand der gespeicherten PostgreSQL-Verbindung auf dem Server (das Passwort wird niemals zurückgegeben).
+success=false mit canCreateDatabases=false und privilege (die Korrektur ALTER ROLE ... CREATEDB;), wenn die PostgreSQL-Rolle keine Datenbanken anlegen darf: Jedes Projekt kann eine eigene Datenbank erhalten. useSavedConnection=true baut die Verbindung auf dem Server aus der gespeicherten PostgreSQL-Verbindung auf (das Passwort wird nie zurückgegeben).
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -87,7 +87,7 @@ Beispiel (PostgreSQL über die gespeicherte Verbindung):
 |---|---|---|
 | `200` | OK | `application/json`: [`ManagementDatabaseTestResult`](#schema-managementdatabasetestresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -106,22 +106,22 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/database/selection` {#put-admin-database-selection}
 
-Die Verwaltungsdatenbank auswählen (wird nach einem Neustart wirksam; die neue Datenbank ist zunächst leer, es wird nichts migriert).
+Verwaltungsdatenbank auswählen (wirksam nach einem Neustart; die neue Datenbank beginnt leer, es wird nichts migriert).
 
-Benutzer, Einstellungen, API-Schlüssel, Projekte und Verlauf werden nicht verschoben. Eine PostgreSQL-Rolle, die keine Datenbanken erstellen kann, wird mit 409 und dem Code create-database-privilege-missing abgelehnt; 409 wird auch zurückgegeben, wenn die Datenbank durch die Konfiguration festgelegt ist.
+Benutzer, Einstellungen, API-Schlüssel, Projekte und Verlauf werden nicht übertragen. Eine PostgreSQL-Rolle, die keine Datenbanken anlegen darf, wird mit 409 und dem Code create-database-privilege-missing abgelehnt; 409 auch, wenn die Datenbank durch die Konfiguration festgelegt ist.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -145,7 +145,7 @@ Beispiel (PostgreSQL über die gespeicherte Verbindung):
 |---|---|---|
 | `200` | OK | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |

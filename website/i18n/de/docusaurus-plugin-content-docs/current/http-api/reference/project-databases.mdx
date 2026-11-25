@@ -15,25 +15,25 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
-| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | Datenbankverbindungen: effektive Pool-Einstellungen (niemals Passwörter), verwendete Verbindungen, die Grenzwerte des Servers und das Verbindungsbudget im ungünstigsten Fall. | Administrator |
+| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | Datenbankverbindungen: effektive Pool-Einstellungen (nie Passwörter), belegte Verbindungen, die Grenzen des Servers und das Verbindungsbudget im ungünstigsten Fall. | Administrator |
 | [`GET /api/v1/admin/storage/defaults`](#get-admin-storage-defaults) | Der Datenbankanbieter neuer Projekte. | Administrator |
 | [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Den Datenbankanbieter neuer Projekte festlegen (sqlite, postgresql oder shared im Kompatibilitätsmodus). | Administrator |
-| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Projektdatenbanken (aktiv, nach einer Migration ausser Betrieb genommen, fehlgeschlagen) mit Anbieter, Speicherort und Zustand. | Administrator |
-| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Eine ausser Betrieb genommene oder fehlgeschlagene Projektdatenbank dauerhaft entfernen (confirmProjectName muss dem Projektnamen entsprechen). | Administrator |
-| [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | Datenbankmigrationen und Jobs zur Neuindizierung (neueste zuerst). | Administrator |
-| [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Fortschritt, Validierungsbericht und Fehler eines Datenbankwechsels. | Administrator |
-| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Datenbankanbieter, Zustand, Grösse, letzte Verbindungsprüfung sowie Indizierungs- und Migrationsstatus eines Projekts (Speicherort: nur für Administratoren). | Sitzung |
+| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Projektdatenbanken (aktiv, nach einer Migration stillgelegt, fehlgeschlagen) mit Anbieter, Speicherort und Zustand. | Administrator |
+| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Eine stillgelegte oder fehlgeschlagene Projektdatenbank endgültig entfernen (confirmProjectName muss dem Projektnamen entsprechen). | Administrator |
+| [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | Datenbankwechsel und Neuindizierungsjobs (neueste zuerst). | Administrator |
+| [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Fortschritt, Prüfbericht und Fehler eines Datenbankwechsels. | Administrator |
+| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Datenbankanbieter, Zustand, Grösse, letzte Verbindungsprüfung, Indizierungs- und Migrationsstatus eines Projekts (location: nur Administratoren). | Sitzung |
 | [`POST /api/v1/manage/projects/{projectId}/storage/check`](#post-manage-projects-projectid-storage-check) | Die Verbindung zur Datenbank des Projekts jetzt prüfen. | Sitzung |
 | [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | Vor dem Wechsel der Projektdatenbank das Ziel prüfen, Grösse und Dauer schätzen und Warnungen auflisten. | Administrator |
-| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Das Projekt als Hintergrundjob in eine neue Datenbank verschieben: kopieren (Daten migrieren) oder neu indizieren (aus den Quellen neu aufbauen). | Administrator |
-| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Zu einer ausser Betrieb genommenen Datenbank des Projekts zurückkehren (oder zur gemeinsamen Datenbank, wenn storageId null ist); ein Indizierungslauf bringt die Daten auf den aktuellen Stand. | Administrator |
-| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Die Zeilen entfernen, die ein Projekt nach dem Wechsel in eine eigene Datenbank in der gemeinsamen Datenbank hinterlassen hat. | Administrator |
+| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Das Projekt in eine neue Datenbank verschieben: copy (Daten migrieren) oder reindex (aus den Quellen neu aufbauen), als Hintergrundjob. | Administrator |
+| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Zu einer stillgelegten Datenbank des Projekts zurückkehren (oder zur gemeinsamen Datenbank, wenn storageId null ist); ein Indizierungslauf holt den Rückstand auf. | Administrator |
+| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Die Zeilen entfernen, die ein Projekt nach dem Umzug in seine eigene Datenbank in der gemeinsamen Datenbank zurückgelassen hat. | Administrator |
 
 ## `GET /api/v1/admin/storage/connections` {#get-admin-storage-connections}
 
-Datenbankverbindungen: effektive Pool-Einstellungen (niemals Passwörter), verwendete Verbindungen, die Grenzwerte des Servers und das Verbindungsbudget im ungünstigsten Fall.
+Datenbankverbindungen: effektive Pool-Einstellungen (nie Passwörter), belegte Verbindungen, die Grenzen des Servers und das Verbindungsbudget im ungünstigsten Fall.
 
-PostgreSQL: pro Server die Pools dieses Prozesses (Verwaltungsdatenbank, gemeinsame Wissenstabellen, Projektdatenbanken, Schema-Eigentümer) mit Max/Min Pool Size, Zeitüberschreitungen, Multiplexing und den verwendeten und inaktiven Verbindungen (Npgsql-Pool-Statistiken), max_connections, superuser_reserved_connections und reserved_connections sowie die Sitzungen der Datenbanken von ContextIndex nach Anwendung und Zustand (pg_stat_activity). budgets vergleicht den ungünstigsten Fall (Pool-Grössen x Prozesse) mit den verfügbaren Verbindungen; canExceed=true bedeutet, dass dem Server die Verbindungen ausgehen können. SQLite: die Datei der Verwaltungsdatenbank, Journalmodus und Wartezeit bei belegter Datenbank.
+PostgreSQL: pro Server die Pools dieses Prozesses (Verwaltungsdatenbank, gemeinsame Wissenstabellen, Projektdatenbanken, Schemabesitzer) mit Max/Min Pool Size, Timeouts, Multiplexing und den belegten und freien Verbindungen (Npgsql-Poolstatistik), max_connections, superuser_reserved_connections und reserved_connections sowie die Sitzungen der ContextIndex-Datenbanken nach Anwendung und Zustand (pg_stat_activity). budgets vergleicht den ungünstigsten Fall (Poolgrössen x Prozesse) mit den verfügbaren Verbindungen; canExceed=true bedeutet, dass dem Server die Verbindungen ausgehen können. SQLite: die Datei der Verwaltungsdatenbank, Journal-Modus und Busy-Timeout.
 
 | | |
 |---|---|
@@ -43,9 +43,9 @@ PostgreSQL: pro Server die Pools dieses Prozesses (Verwaltungsdatenbank, gemeins
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `processes` | Abfrage | Ganzzahl (int32) | nein | `2` | ContextIndex-Prozesse, die sich mit denselben Servern verbinden (Webhosts, CLI-Befehle im Hintergrund, stdio-MCP-Server); jeder hat eigene Pools.<br/>Bereich: 1 bis 1000. |
+| `processes` | Abfrage | Ganzzahl (int32) | nein | `2` | ContextIndex-Prozesse, die sich mit denselben Servern verbinden (Web-Hosts, CLI-Befehle im Hintergrund, stdio-MCP-Server); jeder hat eigene Pools.<br/>Bereich: 1 bis 1000. |
 
 **Antworten**
 
@@ -53,7 +53,7 @@ PostgreSQL: pro Server die Pools dieses Prozesses (Verwaltungsdatenbank, gemeins
 |---|---|---|
 | `200` | OK | `application/json`: [`DatabaseConnectionsResponse`](#schema-databaseconnectionsresponse) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -82,7 +82,7 @@ Der Datenbankanbieter neuer Projekte.
 |---|---|---|
 | `200` | OK | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -99,7 +99,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Den Datenbankanbieter neuer Projekte festlegen (sqlite, postgresql oder shared im Kompatibilitätsmodus).
 
-postgresql erfordert die gespeicherte PostgreSQL-Verbindung; wenn deren Bereitstellungsrolle keine Datenbanken erstellen kann (kein CREATEDB), wird die Anfrage mit 409 und dem Code create-database-privilege-missing abgelehnt (jedes Projekt kann eine eigene Datenbank erhalten).
+postgresql setzt die gespeicherte PostgreSQL-Verbindung voraus; kann deren Bereitstellungsrolle keine Datenbanken anlegen (kein CREATEDB), wird die Anfrage mit 409 und dem Code create-database-privilege-missing abgelehnt (jedes Projekt kann eine eigene Datenbank erhalten).
 
 | | |
 |---|---|
@@ -110,9 +110,9 @@ postgresql erfordert die gespeicherte PostgreSQL-Verbindung; wenn deren Bereitst
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -134,7 +134,7 @@ Beispiel (Neue Projekte verwenden SQLite):
 |---|---|---|
 | `200` | OK | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -153,7 +153,7 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/storage/databases` {#get-admin-storage-databases}
 
-Projektdatenbanken (aktiv, nach einer Migration ausser Betrieb genommen, fehlgeschlagen) mit Anbieter, Speicherort und Zustand.
+Projektdatenbanken (aktiv, nach einer Migration stillgelegt, fehlgeschlagen) mit Anbieter, Speicherort und Zustand.
 
 | | |
 |---|---|
@@ -163,9 +163,9 @@ Projektdatenbanken (aktiv, nach einer Migration ausser Betrieb genommen, fehlges
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Lasse den Parameter weg, um alle Projekte abzurufen, auf die du Zugriff hast. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
 
 **Antworten**
 
@@ -173,7 +173,7 @@ Projektdatenbanken (aktiv, nach einer Migration ausser Betrieb genommen, fehlges
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`ProjectDatabaseView`](#schema-projectdatabaseview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -188,7 +188,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `DELETE /api/v1/admin/storage/databases/{id}` {#delete-admin-storage-databases-id}
 
-Eine ausser Betrieb genommene oder fehlgeschlagene Projektdatenbank dauerhaft entfernen (confirmProjectName muss dem Projektnamen entsprechen).
+Eine stillgelegte oder fehlgeschlagene Projektdatenbank endgültig entfernen (confirmProjectName muss dem Projektnamen entsprechen).
 
 | | |
 |---|---|
@@ -199,19 +199,19 @@ Eine ausser Betrieb genommene oder fehlgeschlagene Projektdatenbank dauerhaft en
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Projektdatenbank (id in GET /api/v1/admin/storage/databases). |
-| `confirmProjectName` | Abfrage | Zeichenfolge | nein |  | Der Name des Projekts, zur Bestätigung der dauerhaften Entfernung erneut eingegeben. |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `confirmProjectName` | Abfrage | Zeichenfolge | nein |  | Der Name des Projekts, zur Bestätigung des endgültigen Entfernens erneut eingegeben. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -228,7 +228,7 @@ curl -X DELETE \
 
 ## `GET /api/v1/admin/storage/jobs` {#get-admin-storage-jobs}
 
-Datenbankmigrationen und Jobs zur Neuindizierung (neueste zuerst).
+Datenbankwechsel und Neuindizierungsjobs (neueste zuerst).
 
 | | |
 |---|---|
@@ -238,10 +238,10 @@ Datenbankmigrationen und Jobs zur Neuindizierung (neueste zuerst).
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Lasse den Parameter weg, um alle Projekte abzurufen, auf die du Zugriff hast. |
-| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl zurückzugebender Einträge.<br/>Bereich: 1 bis zum Serverlimit. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl zurückzugebender Elemente.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
@@ -249,7 +249,7 @@ Datenbankmigrationen und Jobs zur Neuindizierung (neueste zuerst).
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`StorageJobView`](#schema-storagejobview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -264,7 +264,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/storage/jobs/{id}` {#get-admin-storage-jobs-id}
 
-Fortschritt, Validierungsbericht und Fehler eines Datenbankwechsels.
+Fortschritt, Prüfbericht und Fehler eines Datenbankwechsels.
 
 | | |
 |---|---|
@@ -274,7 +274,7 @@ Fortschritt, Validierungsbericht und Fehler eines Datenbankwechsels.
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID des Speicherjobs (Datenbankwechsel oder Neuindizierung). |
 
@@ -284,7 +284,7 @@ Fortschritt, Validierungsbericht und Fehler eines Datenbankwechsels.
 |---|---|---|
 | `200` | OK | `application/json`: [`StorageJobView`](#schema-storagejobview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -299,7 +299,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/manage/projects/{projectId}/storage` {#get-manage-projects-projectid-storage}
 
-Datenbankanbieter, Zustand, Grösse, letzte Verbindungsprüfung sowie Indizierungs- und Migrationsstatus eines Projekts (Speicherort: nur für Administratoren).
+Datenbankanbieter, Zustand, Grösse, letzte Verbindungsprüfung, Indizierungs- und Migrationsstatus eines Projekts (location: nur Administratoren).
 
 | | |
 |---|---|
@@ -309,7 +309,7 @@ Datenbankanbieter, Zustand, Grösse, letzte Verbindungsprüfung sowie Indizierun
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
 
@@ -319,7 +319,7 @@ Datenbankanbieter, Zustand, Grösse, letzte Verbindungsprüfung sowie Indizierun
 |---|---|---|
 | `200` | OK | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -345,10 +345,10 @@ Die Verbindung zur Datenbank des Projekts jetzt prüfen.
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -356,7 +356,7 @@ Die Verbindung zur Datenbank des Projekts jetzt prüfen.
 |---|---|---|
 | `200` | OK | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -384,10 +384,10 @@ Vor dem Wechsel der Projektdatenbank das Ziel prüfen, Grösse und Dauer schätz
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -410,7 +410,7 @@ Beispiel (Nach PostgreSQL kopieren):
 |---|---|---|
 | `200` | OK | `application/json`: [`StorageChangePlan`](#schema-storagechangeplan) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -429,9 +429,9 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/change` {#post-manage-projects-projectid-storage-change}
 
-Das Projekt als Hintergrundjob in eine neue Datenbank verschieben: kopieren (Daten migrieren) oder neu indizieren (aus den Quellen neu aufbauen).
+Das Projekt in eine neue Datenbank verschieben: copy (Daten migrieren) oder reindex (aus den Quellen neu aufbauen), als Hintergrundjob.
 
-Erfordert confirmed=true und einen confirmProjectName, der dem Projektnamen entspricht. Die ursprüngliche Datenbank bleibt aktiv, bis die neue validiert ist. Die Umschaltung erfolgt atomar, bei Fehlern wird der Vorgang zurückgerollt, und die ursprüngliche Datenbank wird nie automatisch gelöscht.
+Erfordert confirmed=true und confirmProjectName gleich dem Projektnamen. Die ursprüngliche Datenbank bleibt aktiv, bis die neue validiert ist, der Wechsel ist atomar, Fehler werden zurückgerollt, und die ursprüngliche Datenbank wird nie automatisch gelöscht.
 
 | | |
 |---|---|
@@ -442,10 +442,10 @@ Erfordert confirmed=true und einen confirmProjectName, der dem Projektnamen ents
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -453,7 +453,7 @@ Erfordert confirmed=true und einen confirmProjectName, der dem Projektnamen ents
 |---|---|
 | `application/json` | [`StorageChangeRequest`](#schema-storagechangerequest) |
 
-Beispiel (Daten nach PostgreSQL kopieren):
+Beispiel (Die Daten nach PostgreSQL kopieren):
 
 ```json
 {
@@ -470,7 +470,7 @@ Beispiel (Daten nach PostgreSQL kopieren):
 |---|---|---|
 | `202` | Akzeptiert | `application/json`: [`StorageJobView`](#schema-storagejobview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -489,7 +489,7 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/revert` {#post-manage-projects-projectid-storage-revert}
 
-Zu einer ausser Betrieb genommenen Datenbank des Projekts zurückkehren (oder zur gemeinsamen Datenbank, wenn storageId null ist); ein Indizierungslauf bringt die Daten auf den aktuellen Stand.
+Zu einer stillgelegten Datenbank des Projekts zurückkehren (oder zur gemeinsamen Datenbank, wenn storageId null ist); ein Indizierungslauf holt den Rückstand auf.
 
 | | |
 |---|---|
@@ -500,10 +500,10 @@ Zu einer ausser Betrieb genommenen Datenbank des Projekts zurückkehren (oder zu
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -511,7 +511,7 @@ Zu einer ausser Betrieb genommenen Datenbank des Projekts zurückkehren (oder zu
 |---|---|
 | `application/json` | [`StorageRevertRequest`](#schema-storagerevertrequest) |
 
-Beispiel (zurück zu einer ausser Betrieb genommenen Datenbank):
+Beispiel (Zurück zu einer stillgelegten Datenbank):
 
 ```json
 {
@@ -524,9 +524,9 @@ Beispiel (zurück zu einer ausser Betrieb genommenen Datenbank):
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -545,7 +545,7 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` {#post-manage-projects-projectid-storage-purge-shared-copy}
 
-Die Zeilen entfernen, die ein Projekt nach dem Wechsel in eine eigene Datenbank in der gemeinsamen Datenbank hinterlassen hat.
+Die Zeilen entfernen, die ein Projekt nach dem Umzug in seine eigene Datenbank in der gemeinsamen Datenbank zurückgelassen hat.
 
 | | |
 |---|---|
@@ -556,10 +556,10 @@ Die Zeilen entfernen, die ein Projekt nach dem Wechsel in eine eigene Datenbank 
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -567,7 +567,7 @@ Die Zeilen entfernen, die ein Projekt nach dem Wechsel in eine eigene Datenbank 
 |---|---|
 | `application/json` | [`StorageConfirmationRequest`](#schema-storageconfirmationrequest) |
 
-Beispiel (mit dem Projektnamen bestätigen):
+Beispiel (Mit dem Projektnamen bestätigen):
 
 ```json
 {
@@ -579,9 +579,9 @@ Beispiel (mit dem Projektnamen bestätigen):
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -642,7 +642,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | ja |  |
-| `budgets` | Zuordnung von Zeichenfolgen zu [`ConnectionBudget`](#schema-connectionbudget) | ja |  |
+| `budgets` | Zuordnung von Zeichenfolgen zu Werten vom Typ [`ConnectionBudget`](#schema-connectionbudget) | ja |  |
 
 ### `KnowledgeCounts` {#schema-knowledgecounts}
 
@@ -654,7 +654,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `entities` | Ganzzahl (int64) | nein |  |
 | `relations` | Ganzzahl (int64) | nein |  |
 | `resolvedRelations` | Ganzzahl (int64) | nein |  |
-| `embeddingsByModel` | Zuordnung von Zeichenfolgen zu Ganzzahlen (int64) | nein |  |
+| `embeddingsByModel` | Zuordnung von Zeichenfolgen zu Werten vom Typ Ganzzahl (int64) | nein |  |
 | `contentBytes` | Ganzzahl (int64) | nein |  |
 | `documentFingerprint` | Zeichenfolge | nein |  |
 

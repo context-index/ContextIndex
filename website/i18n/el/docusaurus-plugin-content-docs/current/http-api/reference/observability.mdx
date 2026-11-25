@@ -14,7 +14,7 @@ toc_max_heading_level: 2
 | Τελικό σημείο | Σύνοψη | Πρόσβαση |
 |---|---|---|
 | [`GET /api/v1/admin/observability`](#get-admin-observability) | Ρυθμίσεις εξαγωγής τηλεμετρίας και αποθήκης αρχείων καταγραφής με την κατάστασή τους (οι τιμές των κεφαλίδων δεν επιστρέφονται ποτέ). | Διαχειριστής |
-| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Αποθήκευση των ρυθμίσεων· εφαρμόζονται αμέσως (με καταγραφή ελέγχου και απόκρυψη των τιμών των κεφαλίδων). headers: το null διατηρεί, το "" αφαιρεί, τα ζεύγη name=value αντικαθιστούν. | Διαχειριστής |
+| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Αποθήκευση των ρυθμίσεων· ισχύουν αμέσως (με καταγραφή ελέγχου, οι τιμές κεφαλίδων αποκρύπτονται). headers: το null διατηρεί, το "" καταργεί, τα ζεύγη name=value αντικαθιστούν. | Διαχειριστής |
 | [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Αποστολή ενός δοκιμαστικού σήματος ανά επιλεγμένο σήμα στο τελικό σημείο των δοσμένων ρυθμίσεων και αναφορά της επιτυχίας ή του σφάλματος (με καταγραφή ελέγχου). | Διαχειριστής |
 
 ## `GET /api/v1/admin/observability` {#get-admin-observability}
@@ -31,7 +31,7 @@ toc_max_heading_level: 2
 
 | Κατάσταση | Σημασία | Σώμα |
 |---|---|---|
-| `200` | Εντάξει | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
+| `200` | OK | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
 | `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
@@ -47,20 +47,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/observability` {#put-admin-observability}
 
-Αποθήκευση των ρυθμίσεων· εφαρμόζονται αμέσως (με καταγραφή ελέγχου και απόκρυψη των τιμών των κεφαλίδων). headers: το null διατηρεί, το "" αφαιρεί, τα ζεύγη name=value αντικαθιστούν.
+Αποθήκευση των ρυθμίσεων· ισχύουν αμέσως (με καταγραφή ελέγχου, οι τιμές κεφαλίδων αποκρύπτονται). headers: το null διατηρεί, το "" καταργεί, τα ζεύγη name=value αντικαθιστούν.
 
 | | |
 |---|---|
 | Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
 | Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
-| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Σώμα αιτήματος** (υποχρεωτικό)
 
@@ -112,7 +112,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | Κατάσταση | Σημασία | Σώμα |
 |---|---|---|
-| `200` | Εντάξει | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
+| `200` | OK | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
 | `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
@@ -138,14 +138,14 @@ curl -X PUT \
 |---|---|
 | Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
 | Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
-| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Σώμα αιτήματος** (υποχρεωτικό)
 
@@ -196,7 +196,7 @@ curl -X PUT \
 
 | Κατάσταση | Σημασία | Σώμα |
 |---|---|---|
-| `200` | Εντάξει | `application/json`: [`TelemetryConnectionTest`](#schema-telemetryconnectiontest) |
+| `200` | OK | `application/json`: [`TelemetryConnectionTest`](#schema-telemetryconnectiontest) |
 | `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
@@ -216,25 +216,25 @@ curl -X POST \
 
 ## Σχήματα {#schemas}
 
-Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα των ιδιοτήτων ακολουθούν τη μορφή `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
 
 ### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
-| `type` | συμβολοσειρά, δέχεται null | όχι |  |
-| `title` | συμβολοσειρά, δέχεται null | όχι |  |
-| `status` | ακέραιος (int32), δέχεται null | όχι |  |
-| `detail` | συμβολοσειρά, δέχεται null | όχι |  |
-| `instance` | συμβολοσειρά, δέχεται null | όχι |  |
-| `errors` | αντιστοίχιση συμβολοσειράς σε πίνακα συμβολοσειρών | όχι |  |
+| `type` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `title` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `status` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `detail` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `instance` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `errors` | αντιστοίχιση συμβολοσειρών σε τιμές τύπου πίνακας συμβολοσειρών | όχι |  |
 
 ### `LocalLogSettings` {#schema-locallogsettings}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
 | `enabled` | λογική τιμή | όχι |  |
-| `directory` | συμβολοσειρά, δέχεται null | όχι |  |
+| `directory` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `minimumLevel` | συμβολοσειρά | όχι |  |
 | `maxFileSizeMb` | ακέραιος (int32) | όχι |  |
 | `diskFreeWarningMb` | ακέραιος (int32) | όχι |  |
@@ -259,8 +259,8 @@ curl -X POST \
 | `configuredFolder` | συμβολοσειρά | ναι |  |
 | `fallbackActive` | λογική τιμή | όχι |  |
 | `writable` | λογική τιμή | όχι |  |
-| `error` | συμβολοσειρά, δέχεται null | όχι |  |
-| `freeBytes` | ακέραιος (int64), δέχεται null | όχι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `freeBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
 | `diskLow` | λογική τιμή | όχι |  |
 | `streams` | πίνακας από [`LogStreamStatus`](#schema-logstreamstatus) | ναι |  |
 
@@ -270,10 +270,10 @@ curl -X POST \
 |---|---|---|---|
 | `stream` | συμβολοσειρά | ναι |  |
 | `folder` | συμβολοσειρά | ναι |  |
-| `activeFile` | συμβολοσειρά, δέχεται null | όχι |  |
+| `activeFile` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `totalBytes` | ακέραιος (int64) | όχι |  |
 | `files` | ακέραιος (int32) | όχι |  |
-| `oldestDay` | συμβολοσειρά (date), δέχεται null | όχι |  |
+| `oldestDay` | συμβολοσειρά (date), με δυνατότητα null | όχι |  |
 | `capReached` | λογική τιμή | όχι |  |
 | `dropped` | ακέραιος (int64) | όχι |  |
 
@@ -282,19 +282,19 @@ curl -X POST \
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
 | `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | ναι |  |
-| `headers` | συμβολοσειρά, δέχεται null | ναι |  |
+| `headers` | συμβολοσειρά, με δυνατότητα null | ναι |  |
 
 ### `ObservabilitySettings` {#schema-observabilitysettings}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
 | `exportEnabled` | λογική τιμή | όχι |  |
-| `endpoint` | συμβολοσειρά, δέχεται null | όχι |  |
-| `protocol` | συμβολοσειρά, δέχεται null | όχι |  |
+| `endpoint` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `protocol` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `headerNames` | πίνακας συμβολοσειρών | όχι |  |
 | `exportIntervalSeconds` | ακέραιος (int32) | όχι |  |
 | `metricsEnabled` | λογική τιμή | όχι |  |
-| `metrics` | αντιστοίχιση συμβολοσειράς σε λογική τιμή | όχι |  |
+| `metrics` | αντιστοίχιση συμβολοσειρών σε τιμές τύπου λογική τιμή | όχι |  |
 | `tracesEnabled` | λογική τιμή | όχι |  |
 | `traceSampleRatio` | αριθμός (double) | όχι |  |
 | `logsEnabled` | λογική τιμή | όχι |  |
@@ -310,7 +310,7 @@ curl -X POST \
 | `export` | [`TelemetryExportStatus`](#schema-telemetryexportstatus) | ναι |  |
 | `logs` | [`LogStoreStatus`](#schema-logstorestatus) | ναι |  |
 | `savedInDashboard` | λογική τιμή | ναι |  |
-| `environmentEndpoint` | συμβολοσειρά, δέχεται null | ναι |  |
+| `environmentEndpoint` | συμβολοσειρά, με δυνατότητα null | ναι |  |
 | `defaultLogFolder` | συμβολοσειρά | ναι |  |
 
 ### `ObservabilityViewTestRequest` {#schema-observabilityviewtestrequest}
@@ -318,7 +318,7 @@ curl -X POST \
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
 | `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | ναι |  |
-| `headers` | συμβολοσειρά, δέχεται null | ναι |  |
+| `headers` | συμβολοσειρά, με δυνατότητα null | ναι |  |
 
 ### `TelemetryConnectionTest` {#schema-telemetryconnectiontest}
 
@@ -335,19 +335,19 @@ curl -X POST \
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
 | `active` | λογική τιμή | όχι |  |
-| `inactiveReason` | συμβολοσειρά, δέχεται null | όχι |  |
-| `endpoint` | συμβολοσειρά, δέχεται null | όχι |  |
-| `protocol` | συμβολοσειρά, δέχεται null | όχι |  |
-| `source` | συμβολοσειρά, δέχεται null | όχι |  |
+| `inactiveReason` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `endpoint` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `protocol` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `source` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `headerCount` | ακέραιος (int32) | όχι |  |
 | `metrics` | λογική τιμή | όχι |  |
 | `traces` | λογική τιμή | όχι |  |
 | `logs` | λογική τιμή | όχι |  |
 | `exportIntervalSeconds` | ακέραιος (int32) | όχι |  |
-| `activeSince` | συμβολοσειρά (date-time), δέχεται null | όχι |  |
-| `lastSuccessAt` | συμβολοσειρά (date-time), δέχεται null | όχι |  |
-| `lastErrorAt` | συμβολοσειρά (date-time), δέχεται null | όχι |  |
-| `lastError` | συμβολοσειρά, δέχεται null | όχι |  |
+| `activeSince` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `lastSuccessAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `lastErrorAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `lastError` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `savedInDashboard` | λογική τιμή | όχι |  |
 
 ### `TelemetrySignalTest` {#schema-telemetrysignaltest}
@@ -356,6 +356,6 @@ curl -X POST \
 |---|---|---|---|
 | `signal` | συμβολοσειρά | ναι |  |
 | `success` | λογική τιμή | ναι |  |
-| `error` | συμβολοσειρά, δέχεται null | ναι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | ναι |  |
 
 {/* END GENERATED API REFERENCE */}

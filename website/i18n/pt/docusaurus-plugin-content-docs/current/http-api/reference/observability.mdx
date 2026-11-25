@@ -58,9 +58,9 @@ Guardar as definições; aplicam-se de imediato (auditado, valores dos cabeçalh
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -143,9 +143,9 @@ Enviar um sinal de teste por cada sinal selecionado para o endpoint das definiç
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -227,7 +227,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `status` | inteiro (int32), anulável | não |  |
 | `detail` | cadeia de caracteres, anulável | não |  |
 | `instance` | cadeia de caracteres, anulável | não |  |
-| `errors` | mapa de cadeias de caracteres para arrays de cadeias de caracteres | não |  |
+| `errors` | mapa de cadeias de caracteres para valores do tipo array de cadeias de caracteres | não |  |
 
 ### `LocalLogSettings` {#schema-locallogsettings}
 
@@ -294,7 +294,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `headerNames` | array de cadeias de caracteres | não |  |
 | `exportIntervalSeconds` | inteiro (int32) | não |  |
 | `metricsEnabled` | booleano | não |  |
-| `metrics` | mapa de cadeias de caracteres para booleanos | não |  |
+| `metrics` | mapa de cadeias de caracteres para valores do tipo booleano | não |  |
 | `tracesEnabled` | booleano | não |  |
 | `traceSampleRatio` | número (double) | não |  |
 | `logsEnabled` | booleano | não |  |

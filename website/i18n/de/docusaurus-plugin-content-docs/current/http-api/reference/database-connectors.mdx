@@ -15,12 +15,12 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
 | [`GET /api/v1/admin/database-connectors`](#get-admin-database-connectors) | Konnektortypen mit ihrem jeweils einzigen Verbindungsprofil (Passwörter werden nie zurückgegeben). | Administrator |
-| [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | Vertrauenswürdige Stammzertifikatsdateien, auf die ein Profil verweisen kann (aus dem Zertifikatsordner im Datenverzeichnis). | Administrator |
+| [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | Vertrauenswürdige Stammzertifikatsdateien, auf die ein Profil verweisen kann (aus dem Ordner certificates des Datenverzeichnisses). | Administrator |
 | [`GET /api/v1/admin/database-connectors/{type}`](#get-admin-database-connectors-type) | Das Verbindungsprofil eines Konnektortyps. | Administrator |
-| [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | Das Verbindungsprofil eines Konnektortyps erstellen (409, wenn bereits eines vorhanden ist: ein Profil pro Typ). | Administrator |
-| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Das Verbindungsprofil bearbeiten oder ersetzen (ein leeres Passwort behält das gespeicherte bei; version schützt vor gleichzeitigen Änderungen). | Administrator |
-| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Das Verbindungsprofil entfernen (409, solange Projektdatenbanken auf dem Server verwendet werden). | Administrator |
-| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Das gespeicherte Profil oder ungespeicherte Werte testen: Erreichbarkeit, Authentifizierung, Version, TLS, CREATEDB, pgvector, Berechtigungen. | Administrator |
+| [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | Das Verbindungsprofil eines Konnektortyps anlegen (409, wenn bereits eines existiert: ein Profil pro Typ). | Administrator |
+| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Das Verbindungsprofil bearbeiten oder ersetzen (ein leeres Passwort behält das gespeicherte; version schützt vor gleichzeitigen Änderungen). | Administrator |
+| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Das Verbindungsprofil entfernen (409, solange Projektdatenbanken auf dem Server in Gebrauch sind). | Administrator |
+| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Das gespeicherte Profil oder nicht gespeicherte Werte testen: Verbindung, Authentifizierung, Version, TLS, CREATEDB, pgvector, Berechtigungen. | Administrator |
 
 ## `GET /api/v1/admin/database-connectors` {#get-admin-database-connectors}
 
@@ -38,7 +38,7 @@ Konnektortypen mit ihrem jeweils einzigen Verbindungsprofil (Passwörter werden 
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -53,7 +53,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/database-connectors/root-certificates` {#get-admin-database-connectors-root-certificates}
 
-Vertrauenswürdige Stammzertifikatsdateien, auf die ein Profil verweisen kann (aus dem Zertifikatsordner im Datenverzeichnis).
+Vertrauenswürdige Stammzertifikatsdateien, auf die ein Profil verweisen kann (aus dem Ordner certificates des Datenverzeichnisses).
 
 | | |
 |---|---|
@@ -67,7 +67,7 @@ Vertrauenswürdige Stammzertifikatsdateien, auf die ein Profil verweisen kann (a
 |---|---|---|
 | `200` | OK | `application/json`: Array von Zeichenfolgen |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -92,7 +92,7 @@ Das Verbindungsprofil eines Konnektortyps.
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `type` | Pfad | Zeichenfolge | ja |  | Konnektortyp.<br/>Übliche Werte:<br/>- `postgresql`: PostgreSQL-Server mit pgvector. |
 
@@ -102,7 +102,7 @@ Das Verbindungsprofil eines Konnektortyps.
 |---|---|---|
 | `200` | OK | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -117,9 +117,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/database-connectors/{type}` {#post-admin-database-connectors-type}
 
-Das Verbindungsprofil eines Konnektortyps erstellen (409, wenn bereits eines vorhanden ist: ein Profil pro Typ).
+Das Verbindungsprofil eines Konnektortyps anlegen (409, wenn bereits eines existiert: ein Profil pro Typ).
 
-Das Passwort wird mit ASP.NET Core Data Protection verschlüsselt. Eine separate Laufzeitrolle (ohne CREATEDB) ist optional und wird empfohlen. Die Werte werden vor dem Speichern getestet: Wenn sich die Bereitstellungsrolle anmeldet, aber keine Datenbanken erstellen kann (weder CREATEDB noch Superuser), wird nichts gespeichert und die Antwort ist 409 mit dem Code create-database-privilege-missing, der Rolle und der Korrektur (ALTER ROLE ... CREATEDB;). Ein nicht erreichbarer Server wird mit seinem fehlgeschlagenen Test gespeichert.
+Das Passwort wird mit ASP.NET Core Data Protection verschlüsselt. Eine separate Laufzeitrolle (ohne CREATEDB) ist optional und empfohlen. Die Werte werden vor dem Speichern getestet: Meldet sich die Bereitstellungsrolle an, kann aber keine Datenbanken anlegen (kein CREATEDB und kein Superuser), wird nichts gespeichert und die Antwort ist 409 mit dem Code create-database-privilege-missing, der Rolle und der Korrektur (ALTER ROLE ... CREATEDB;). Ein nicht erreichbarer Server wird mit seinem fehlgeschlagenen Test gespeichert.
 
 | | |
 |---|---|
@@ -130,10 +130,10 @@ Das Passwort wird mit ASP.NET Core Data Protection verschlüsselt. Eine separate
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `type` | Pfad | Zeichenfolge | ja |  | Konnektortyp.<br/>Übliche Werte:<br/>- `postgresql`: PostgreSQL-Server mit pgvector. |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -141,7 +141,7 @@ Das Passwort wird mit ASP.NET Core Data Protection verschlüsselt. Eine separate
 |---|---|
 | `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
 
-Beispiel (PostgreSQL mit TLS und einer separaten Laufzeitrolle):
+Beispiel (PostgreSQL mit TLS und separater Laufzeitrolle):
 
 ```json
 {
@@ -167,7 +167,7 @@ Beispiel (PostgreSQL mit TLS und einer separaten Laufzeitrolle):
 |---|---|---|
 | `201` | Erstellt | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -186,9 +186,9 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/database-connectors/{type}` {#put-admin-database-connectors-type}
 
-Das Verbindungsprofil bearbeiten oder ersetzen (ein leeres Passwort behält das gespeicherte bei; version schützt vor gleichzeitigen Änderungen).
+Das Verbindungsprofil bearbeiten oder ersetzen (ein leeres Passwort behält das gespeicherte; version schützt vor gleichzeitigen Änderungen).
 
-Wird wie bei POST vor dem Speichern getestet: Eine Bereitstellungsrolle ohne CREATEDB wird mit 409 (create-database-privilege-missing) abgelehnt, ausser wenn Projektdatenbanken das Profil bereits verwenden; dann wird die Änderung gespeichert und das Profil kann weiterhin keine Datenbanken bereitstellen.
+Wird vor dem Speichern wie bei POST getestet: Eine Bereitstellungsrolle ohne CREATEDB wird mit 409 (create-database-privilege-missing) abgelehnt, ausser Projektdatenbanken verwenden das Profil bereits; dann wird die Änderung gespeichert und das Profil kann weiterhin keine Datenbanken bereitstellen.
 
 | | |
 |---|---|
@@ -199,10 +199,10 @@ Wird wie bei POST vor dem Speichern getestet: Eine Bereitstellungsrolle ohne CRE
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `type` | Pfad | Zeichenfolge | ja |  | Konnektortyp.<br/>Übliche Werte:<br/>- `postgresql`: PostgreSQL-Server mit pgvector. |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -210,7 +210,7 @@ Wird wie bei POST vor dem Speichern getestet: Eine Bereitstellungsrolle ohne CRE
 |---|---|
 | `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
 
-Beispiel (PostgreSQL mit TLS und einer separaten Laufzeitrolle):
+Beispiel (PostgreSQL mit TLS und separater Laufzeitrolle):
 
 ```json
 {
@@ -236,7 +236,7 @@ Beispiel (PostgreSQL mit TLS und einer separaten Laufzeitrolle):
 |---|---|---|
 | `200` | OK | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -255,7 +255,7 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/database-connectors/{type}` {#delete-admin-database-connectors-type}
 
-Das Verbindungsprofil entfernen (409, solange Projektdatenbanken auf dem Server verwendet werden).
+Das Verbindungsprofil entfernen (409, solange Projektdatenbanken auf dem Server in Gebrauch sind).
 
 | | |
 |---|---|
@@ -266,18 +266,18 @@ Das Verbindungsprofil entfernen (409, solange Projektdatenbanken auf dem Server 
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `type` | Pfad | Zeichenfolge | ja |  | Konnektortyp.<br/>Übliche Werte:<br/>- `postgresql`: PostgreSQL-Server mit pgvector. |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -294,9 +294,9 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/database-connectors/{type}/test` {#post-admin-database-connectors-type-test}
 
-Das gespeicherte Profil oder ungespeicherte Werte testen: Erreichbarkeit, Authentifizierung, Version, TLS, CREATEDB, pgvector, Berechtigungen.
+Das gespeicherte Profil oder nicht gespeicherte Werte testen: Verbindung, Authentifizierung, Version, TLS, CREATEDB, pgvector, Berechtigungen.
 
-Jede Prüfung hat den Status verified, notPermitted, unknown oder failed. Der Server wird nur geändert, wenn allowProvisioningProbe=true das Erstellen und Entfernen einer temporären Datenbank ausdrücklich erlaubt.
+Jede Prüfung ist verified, notPermitted, unknown oder failed. Der Server wird nicht verändert, ausser allowProvisioningProbe=true erlaubt ausdrücklich, eine temporäre Datenbank anzulegen und wieder zu entfernen.
 
 | | |
 |---|---|
@@ -307,10 +307,10 @@ Jede Prüfung hat den Status verified, notPermitted, unknown oder failed. Der Se
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `type` | Pfad | Zeichenfolge | ja |  | Konnektortyp.<br/>Übliche Werte:<br/>- `postgresql`: PostgreSQL-Server mit pgvector. |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (optional)
 
@@ -318,7 +318,7 @@ Jede Prüfung hat den Status verified, notPermitted, unknown oder failed. Der Se
 |---|---|
 | `application/json` | [`DatabaseConnectorTestRequest`](#schema-databaseconnectortestrequest), null zulässig |
 
-Beispiel (Gespeichertes Profil testen (nur lesende Prüfungen)):
+Beispiel (Das gespeicherte Profil testen (nur lesende Prüfungen)):
 
 ```json
 {
@@ -332,7 +332,7 @@ Beispiel (Gespeichertes Profil testen (nur lesende Prüfungen)):
 |---|---|---|
 | `200` | OK | `application/json`: [`ConnectorTestReport`](#schema-connectortestreport) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |

@@ -13,13 +13,13 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
-| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | Index- und Nutzungsstatistik für die Projekte des Aufrufers. | Sitzung |
+| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | Index- und Nutzungsstatistiken für die Projekte des Aufrufers. | Sitzung |
 | [`GET /api/v1/reports/summary.html`](#get-reports-summary-html) | Zusammenfassender Bericht als HTML. | Sitzung |
 | [`GET /api/v1/reports/summary.pdf`](#get-reports-summary-pdf) | Zusammenfassender Bericht als PDF. | Sitzung |
 
 ## `GET /api/v1/reports/statistics` {#get-reports-statistics}
 
-Index- und Nutzungsstatistik für die Projekte des Aufrufers.
+Index- und Nutzungsstatistiken für die Projekte des Aufrufers.
 
 | | |
 |---|---|
@@ -29,10 +29,10 @@ Index- und Nutzungsstatistik für die Projekte des Aufrufers.
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen, um alle Projekte einzubeziehen, auf die du zugreifen kannst. |
-| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl der Tage, vom aktuellen Zeitpunkt zurückgerechnet.<br/>Bereich: 1 bis 3660. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl Tage zurück ab jetzt.<br/>Bereich: 1 bis 3660. |
 
 **Antworten**
 
@@ -40,7 +40,7 @@ Index- und Nutzungsstatistik für die Projekte des Aufrufers.
 |---|---|---|
 | `200` | OK | `application/json`: [`DashboardStatistics`](#schema-dashboardstatistics) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -64,18 +64,18 @@ Zusammenfassender Bericht als HTML.
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen, um alle Projekte einzubeziehen, auf die du zugreifen kannst. |
-| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl der Tage, vom aktuellen Zeitpunkt zurückgerechnet.<br/>Bereich: 1 bis 3660. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl Tage zurück ab jetzt.<br/>Bereich: 1 bis 3660. |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `200` | OK | `text/html`: string |
+| `200` | OK | `text/html`: Zeichenfolge |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -99,18 +99,18 @@ Zusammenfassender Bericht als PDF.
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen, um alle Projekte einzubeziehen, auf die du zugreifen kannst. |
-| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl der Tage, vom aktuellen Zeitpunkt zurückgerechnet.<br/>Bereich: 1 bis 3660. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl Tage zurück ab jetzt.<br/>Bereich: 1 bis 3660. |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `200` | OK | `application/pdf`: string (byte) |
+| `200` | OK | `application/pdf`: Zeichenfolge (byte) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
