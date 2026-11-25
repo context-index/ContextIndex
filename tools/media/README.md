@@ -13,6 +13,7 @@ composition). AI agents and people follow [AGENTS.md](../../AGENTS.md) when they
 | `dependencies/components.json` | generated: every Razor component with its files, routes, layout, child components, types, icons, test ids, resource keys and screenshots |
 | `videos/videos.registry.json` | every video composition: project and renderer, scenes, screenshots/footage/audio/strings it uses, UI it recreates, inputs with checksums, render settings, outputs per language |
 | `videos/VIDEO_INDEX.md` | generated from the video registry |
+| `catalog/` | the feature catalog: `schema.sql` (the SQLite schema), `features.jsonl` (pages, sections, elements, behaviours, settings, dialogs, actions), `tutorials.jsonl`, `asset-features.jsonl` (which asset shows which feature), `feature-state.jsonl` (fingerprints), `asset-flags.jsonl` (assets that need regeneration, with the reason chain) |
 | `ContextIndex.Media/` | the tool (C#, no dependencies): analysis, registries, change detection, planner, regeneration, renderer adapters, commands |
 | `remotion/` | the video project: `src/compositions/<id>/` (one folder per composition), `src/shared/`, `narration/<id>/` (texts), `scripts/<id>/` (voice, timeline, stills), `recorder/<id>/` (screencast recorders), `package.json` and lockfile; `public/<id>/` (inputs) and `out/<id>/` (work files) are not in Git |
 
@@ -46,6 +47,12 @@ Every command that writes something has `--dry-run`.
 | Preview a composition | `media video preview feature-clip` (Remotion Studio) or `npm run studio` in `tools/media/remotion` |
 | Inputs of a composition | `npm run fetch-inputs [-- <id>]` in `tools/media/remotion`, then `media video inputs <id> [--write]` |
 | Effective configuration | `media config` |
+| Feature catalog: database, export, validation | `media catalog build` (artifacts/media/catalog.sqlite), `media catalog export`, `media catalog validate` |
+| Import the feature inventory | `media catalog import-features <features.jsonl>` |
+| Link assets to features automatically | `media catalog link --auto` |
+| Propagate feature changes to their assets | `media catalog check [--dry-run]`, then `media catalog confirm <asset>` after regenerating it |
+| Coverage (features without a tutorial, screenshot, video) | `media catalog coverage [--type tutorial]` |
+| Any question as SQL | `media catalog query "SELECT … FROM feature_coverage …"` |
 
 `regenerate` options: `--work` is the generator's work folder (data directories, clones, raw captures; the workspace, admin and
 troubleshooting steps need the models step's installation in it), `--cache` the model cache (shared read-only), `--target` the checkout
@@ -140,6 +147,28 @@ models from the catalog, readiness checks (interactive marker, `document.fonts.r
 settle delay, and local paths, user and machine names replaced or refused before a capture is taken. No customer data, credentials or
 keys are used; the demo installations are created and destroyed by the generator.
 
+## Feature catalog and tutorials
+
+The catalog describes the product itself: every page, section, element, behaviour, setting, dialog and action (`features.jsonl`, one
+JSON object per line: `id` (dotted, stable), `parent`, `kind`, `title`, `route`, `description`, `sources`, `resx`, `settings`, `api`,
+`cli`, `permission`, `related`, `tutorial_notes`; further fields are kept). Assets link to the features they show or explain: screenshots
+and videos automatically (a page feature by route, other features by the screenshot's primary components; a video through its
+screenshots and the UI it records or recreates) or by hand (`asset-features.jsonl`); tutorials list the features they explain
+(`tutorials.jsonl`: id, title, video composition, languages, status `planned`/`recorded`/`published`, features, notes).
+
+**Tutorials** are the third asset type: narrated how-to videos, recorded from the running app (the first one is
+`tutorial-load-chat-model`). They are re-recorded by hand or semi-automatically, so their status does not come from a fingerprint
+alone: `media catalog check` computes every feature's fingerprint (its source files, its strings in every language, the lines that
+define or read its settings), and for each changed feature it flags every asset that shows or explains that feature, the features it is
+shown in (its parents up to the page) and the features related to it (both directions), with the reason chain
+(`… changed (sources: …) -> shown in … -> explained by tutorial:…`). Flags stay until the asset is regenerated and confirmed with
+`media catalog confirm <asset>`; meanwhile the asset's status in the database is `needs-regeneration` and the feature stays `changed`.
+
+**Storage:** SQLite is the working and query store (`media catalog build`, `artifacts/media/catalog.sqlite`, never committed; Microsoft.Data.Sqlite,
+no server). The committed, canonical form is the text in `tools/media/catalog` and the two registries: sorted JSON Lines with the known
+fields in a fixed order, written by the tool. `media catalog validate` builds the database in memory, exports it again and fails when the
+text differs (lossless round trip), and checks ids, kinds, parents (no cycles), related features, sources, links, tutorials and flags.
+
 ## Videos
 
 One Remotion project (`remotion/`) holds every composition; each composition has its folder in `src/compositions/<id>/`, its
@@ -217,7 +246,9 @@ published by the tool.
 
 ## Tests
 
-`tests/ContextIndex.UnitTests/Media/` (part of the normal unit test run): component-to-screenshot mapping, shared component propagation,
+`tests/ContextIndex.UnitTests/Media/` (part of the normal unit test run): the catalog (lossless text and SQLite round trip, schema,
+read-only queries, validation, automatic links, change propagation through parents and related features, persistent flags and
+confirmation, strings and settings changes), component-to-screenshot mapping, shared component propagation,
 language-, theme-, direction- and font-specific change detection, icons member by member, script hooks, capture-call and composition
 changes, backend and video changes without screenshot work, conservative scope, missing/outdated/valid status, stable ids, obsolete
 screenshots, registry validation (duplicates, paths, stale index, branch files), the Markdown index, plan accuracy (dry run = real run),

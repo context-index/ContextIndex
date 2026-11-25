@@ -14,4 +14,11 @@
   <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.UnitTests" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The catalog's working and query store (never committed; built from the text files in tools/media/catalog). -->
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\catalog\schema.sql" Link="Catalog\schema.sql" LogicalName="ContextIndex.Media.Catalog.schema.sql" />
+  </ItemGroup>
 </Project>

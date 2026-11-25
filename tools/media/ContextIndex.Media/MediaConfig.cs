@@ -18,6 +18,7 @@ public sealed class MediaConfig
     public CaptureConfig Capture { get; init; } = new();
     public ScreenshotStorageConfig Screenshots { get; init; } = new();
     public VideoConfig Videos { get; init; } = new();
+    public CatalogConfig Catalog { get; init; } = new();
 
     /// <summary>Rules for changed files, first match wins (see <see cref="FileRule"/>).</summary>
     public List<FileRule> Rules { get; init; } = [];
@@ -130,6 +131,14 @@ public sealed class CaptureConfig
     [
         "tools/showcase/templates/docs/", "tools/showcase/Docs/DocsComposer.cs", "tools/showcase/Composer.cs",
     ];
+}
+
+public sealed class CatalogConfig
+{
+    /// <summary>The committed text of the catalog (JSON Lines; tools/media/catalog/schema.sql).</summary>
+    public string Directory { get; init; } = "tools/media/catalog/";
+    /// <summary>The SQLite working and query store built from it (ignored by Git, never committed).</summary>
+    public string Database { get; init; } = "artifacts/media/catalog.sqlite";
 }
 
 public sealed class StepRule
