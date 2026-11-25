@@ -1,7 +1,8 @@
 -- The media catalog (tools/media/README.md, "Catalog"): features of the product, the assets that show or explain them (screenshots,
--- videos, tutorials) and the change propagation between them. SQLite is the working and query store: `media catalog build` creates it
--- (artifacts/media/catalog.sqlite, never committed) from the committed text files; `media catalog export` writes them back
--- deterministically; `media catalog validate` fails when the database and the text differ.
+-- videos, tutorials) and the change propagation between them. SQLite is the main data and query store, committed as
+-- tools/media/catalog/media-catalog.sqlite (binary). The tool rebuilds it from the committed text files (the lossless merge source)
+-- after every write and with `media catalog build` (also after a merge conflict); `media catalog export` writes a database edited by
+-- hand back to the text; `media validate` fails when the database, the text and CATALOG.md differ.
 --
 -- Committed text (canonical form)               Tables
 --   tools/media/catalog/features.jsonl          features, feature_sources, feature_resx, feature_settings, feature_api, feature_cli, feature_related
