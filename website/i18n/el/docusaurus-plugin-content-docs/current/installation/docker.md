@@ -155,13 +155,13 @@ docker compose $F up -d
 docker compose $F logs contextindex          # the setup token
 ```
 
-Το ContextIndex περιμένει μέχρι η PostgreSQL να είναι σε υγιή κατάσταση. Η ρύθμιση πρώτης εκτέλεσης εμφανίζει το βήμα της βάσης δεδομένων μόνο για ανάγνωση:
+Το ContextIndex περιμένει μέχρι το PostgreSQL να είναι σε υγιή κατάσταση. Η ρύθμιση πρώτης εκτέλεσης εμφανίζει το βήμα της βάσης δεδομένων μόνο για ανάγνωση:
 <span class="ci-msg">Η βάση δεδομένων ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος): PostgreSQL + pgvector.</span>
 (δείτε τη [Ρύθμιση πρώτης εκτέλεσης](../getting-started/first-run-setup#when-the-database-is-set-by-configuration)).
 
 ### Τι δημιουργεί το script αρχικοποίησης {#what-the-init-script-creates}
 
-Το `docker/postgres/initdb/10-contextindex.sh` εκτελείται **μία φορά**, ως υπερχρήστης, όταν η PostgreSQL αρχικοποιεί έναν **κενό** τόμο:
+Το `docker/postgres/initdb/10-contextindex.sh` εκτελείται **μία φορά**, ως υπερχρήστης, όταν το PostgreSQL αρχικοποιεί έναν **κενό** τόμο:
 
 1. τον ρόλο εφαρμογής `contextindex` (ή `CONTEXTINDEX_DB_USER`): `LOGIN CREATEDB`, **χωρίς** δικαιώματα υπερχρήστη, χωρίς `CREATEROLE`, χωρίς
    αναπαραγωγή, χωρίς `BYPASSRLS`, με `CONTEXTINDEX_DB_PASSWORD`·
@@ -182,7 +182,7 @@ docker compose $F logs contextindex          # the setup token
 
 :::
 
-### Βάσεις δεδομένων έργων στην PostgreSQL {#project-databases-on-postgresql}
+### Βάσεις δεδομένων έργων στο PostgreSQL {#project-databases-on-postgresql}
 
 Το αρχείο επικάλυψης ρυθμίζει μόνο τη βάση δεδομένων **διαχείρισης**. Τα νέα έργα αποκτούν βάσεις δεδομένων SQLite στο `/data` μέχρι να αποθηκεύσετε τον διακομιστή PostgreSQL
 στη σελίδα **Διαχείριση → Συνδέσεις βάσεων δεδομένων**:
@@ -198,7 +198,7 @@ docker compose $F logs contextindex          # the setup token
 | <span class="ci-ui">Βάση δεδομένων συντήρησης</span> | `postgres` |
 
 Επιλέξτε <span class="ci-ui">Δοκιμή σύνδεσης</span>: κάθε έλεγχος θα πρέπει να εμφανίζει <span class="ci-ui">Επαληθεύτηκε</span> (το TLS εμφανίζει
-<span class="ci-ui">Άγνωστο – δεν δοκιμάστηκε</span> όταν το TLS είναι απενεργοποιημένο). Στη συνέχεια, επιλέξτε την PostgreSQL ως προεπιλογή για νέα έργα στην ίδια
+<span class="ci-ui">Άγνωστο – δεν δοκιμάστηκε</span> όταν το TLS είναι απενεργοποιημένο). Στη συνέχεια, επιλέξτε το PostgreSQL ως προεπιλογή για νέα έργα στην ίδια
 σελίδα. Δείτε τις σελίδες [PostgreSQL με pgvector](./postgresql) και [Οι έλεγχοι σύνδεσης PostgreSQL αποτυγχάνουν](../troubleshooting/postgresql-connection).
 
 Η θύρα PostgreSQL δεν δημοσιεύεται στο σύστημα. Διαχειριστείτε τον διακομιστή μέσω του κοντέινερ:
@@ -244,8 +244,8 @@ docker compose logs contextindex                                          # the 
 
 ## Αναβαθμίσεις, αντίγραφα ασφαλείας και ενημερώσεις {#upgrades-backups-and-updates}
 
-- **Αναβάθμιση:** ορίστε το `CONTEXTINDEX_VERSION` στη νέα έκδοση, `pull`, `up -d`. Κατά την εκκίνηση δημιουργείται αντίγραφο ασφαλείας της SQLite και γίνεται αναβάθμισή της·
-  η PostgreSQL χρειάζεται πρώτα `pg_dump` και `contextindex migrate --confirm-backup`. Ανατρέξτε στην [Αναβάθμιση](./upgrading#docker).
+- **Αναβάθμιση:** ορίστε το `CONTEXTINDEX_VERSION` στη νέα έκδοση, `pull`, `up -d`. Κατά την εκκίνηση δημιουργείται αντίγραφο ασφαλείας του SQLite και γίνεται αναβάθμισή του·
+  το PostgreSQL χρειάζεται πρώτα `pg_dump` και `contextindex migrate --confirm-backup`. Ανατρέξτε στην [Αναβάθμιση](./upgrading#docker).
 - **Αντίγραφο ασφαλείας:** το `docker compose -f compose.release.yaml exec contextindex contextindex backup` γράφει ένα επαληθευμένο αντίγραφο ασφαλείας στο
   `/data/backups`· αντιγράψτε το έξω από το κοντέινερ με το `docker compose -f compose.release.yaml cp contextindex:/data/backups ./backups`. Ανατρέξτε στη
   [Δημιουργία αντιγράφων ασφαλείας και επαναφορά](./backup-and-restore#docker).
@@ -261,7 +261,7 @@ docker compose logs contextindex                                          # the 
 | <span class="ci-msg">Το token ρύθμισης έληξε. Ζητήστε νέο και εισαγάγετέ το.</span> | Έχουν περάσει περισσότερα από 30 λεπτά από την έκδοση του token. | Επιλέξτε <span class="ci-ui">Αίτηση νέου token</span> στη σελίδα ρύθμισης και αντιγράψτε το από το αρχείο καταγραφής. |
 | `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` στο αρχείο καταγραφής του `postgres` | Οι δύο κωδικοί πρόσβασης είναι ίδιοι. | Επιλέξτε δύο διαφορετικούς κωδικούς πρόσβασης, αφαιρέστε τον τόμο (`docker volume rm <project>_contextindex-postgres`, μόνο αν είναι νέος και κενός) και ξεκινήστε ξανά. |
 | Το ContextIndex περιμένει επ’ αόριστον το `postgres` | Το script αρχικοποίησης απέτυχε, οπότε ο έλεγχος υγείας δεν ολοκληρώνεται ποτέ επιτυχώς. | `docker compose $F logs postgres`· διορθώστε τις μεταβλητές· μια αποτυχημένη αρχικοποίηση αφήνει έναν ημιτελή τόμο, αφαιρέστε τον. |
-| Η αλλαγή του `CONTEXTINDEX_DB_PASSWORD` αποκλείει την πρόσβαση του ContextIndex | Ο κωδικός πρόσβασης του ρόλου ορίστηκε μία φορά κατά την αρχικοποίηση. | Αλλάξτε τον και στην PostgreSQL: `ALTER ROLE contextindex PASSWORD '…'` (ως `postgres`) και, στη συνέχεια, κάντε επανεκκίνηση. |
+| Η αλλαγή του `CONTEXTINDEX_DB_PASSWORD` αποκλείει την πρόσβαση του ContextIndex | Ο κωδικός πρόσβασης του ρόλου ορίστηκε μία φορά κατά την αρχικοποίηση. | Αλλάξτε τον και στο PostgreSQL: `ALTER ROLE contextindex PASSWORD '…'` (ως `postgres`) και, στη συνέχεια, κάντε επανεκκίνηση. |
 | Ένας προσαρτημένος φάκελος δεν ευρετηριάζεται | Δεν έχει προσαρτηθεί, η διαδρομή στο κοντέινερ είναι λανθασμένη ή δεν υπάρχει δικαίωμα ανάγνωσης για το UID 1654. | Ελέγξτε το `volumes`, καταχωρίστε το `/sources/...`, ελέγξτε τα δικαιώματα. |
 | Λείπουν οι πληροφορίες Git για ένα αποθετήριο | Έλεγχος ιδιοκτησίας από το Git. | Δείτε την ενότητα [Πηγές και Git](#sources-and-git). |
 | *400 Bad Request* | Άνοιγμα με άλλο όνομα host σε τοπική λειτουργία. | Χρησιμοποιήστε το `http://127.0.0.1:5184` ή ορίστε το `AllowedHosts`. |

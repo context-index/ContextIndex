@@ -1,6 +1,6 @@
 ---
 title: "ContextIndex başlamıyor"
-description: "Web sunucusu başlangıçta kapanıyor veya sayfaya erişilemiyor: bağlantı noktaları, ana bilgisayar adları, veritabanı yükseltmeleri, yapılandırma hataları, veri dizini ve eksik sistem kitaplıkları."
+description: "Web sunucusu başlangıçta kapanıyor veya sayfaya erişilemiyor: portlar, ana bilgisayar adları, veritabanı yükseltmeleri, yapılandırma hataları, veri dizini ve eksik sistem kitaplıkları."
 ---
 
 ContextIndex başlamadığında, nedenini web sunucusunun **günlüğünde** bulabilirsiniz: konsol penceresinde (kapanmaması için bir terminalden başlatın),
@@ -26,7 +26,7 @@ seçimin kaynağını belirtir: `default`, `database.json` (kurulum sırasında 
 
 | Günlükteki mesaj | Neden | Çözüm |
 |---|---|---|
-| *Failed to bind to address http://127.0.0.1:5184: address already in use.* | Başka bir program veya ikinci bir ContextIndex bağlantı noktasını kullanıyor. | Bunu durdurun veya `--urls http://127.0.0.1:<port>` (ya da `ASPNETCORE_URLS`) ile başlatın. |
+| *Failed to bind to address http://127.0.0.1:5184: address already in use.* | Başka bir program veya ikinci bir ContextIndex portu kullanıyor. | Bunu durdurun veya `--urls http://127.0.0.1:<port>` (ya da `ASPNETCORE_URLS`) ile başlatın. |
 | `The PostgreSQL management database needs an upgrade to this ContextIndex version (…)` | Bir PostgreSQL veritabanında yeni bir sürüm çalıştırılıyor: web sunucusu, yedek olmadan PostgreSQL'i yükseltmez. | [Yedekleyin ve geçiş yapın](../installation/upgrading#postgresql-direct-installation-or-server). |
 | `The management database was upgraded by a newer ContextIndex version: …` | Daha yeni bir veritabanında eski bir sürüm başlatıldı. | Daha yeni sürümü başlatın veya [geri alın](../installation/upgrading#rollback). |
 | `The database schema needs an upgrade (…), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.` | `AutomaticUpgrade=Never`. | `contextindex migrate`. |
@@ -47,7 +47,7 @@ anlamına gelir: sahipliği ve izinleri düzeltin veya `ContextIndex__DataDirect
 |---|---|---|
 | Başka bir bilgisayardan erişirken *This site can't be reached* | Yerel mod yalnızca `127.0.0.1` adresinde dinler. | Makinenin kendisini veya bir SSH tüneli (`ssh -L 5184:127.0.0.1:5184 server`) kullanın ya da bir sunucu kurun ([Dağıtım modları](../administration/deployment-modes)). |
 | *400 Bad Request* | Yerel mod ana bilgisayar adı olarak yalnızca `localhost`, `127.0.0.1` ve `[::1]` değerlerini kabul eder. | `http://127.0.0.1:5184` adresini kullanın veya `AllowedHosts` ayarını yapın. |
-| Docker: sayfaya erişilemiyor | Bağlantı noktası **ana makinenin** `127.0.0.1` adresinde yayımlanır; tasarım gereği başka bir bilgisayardan erişilemez. Ya da kapsayıcı henüz sağlıklı durumda değildir. | `docker compose ps` (sağlık durumu), `docker compose logs contextindex`. |
+| Docker: sayfaya erişilemiyor | Port **ana makinenin** `127.0.0.1` adresinde yayımlanır; tasarım gereği başka bir bilgisayardan erişilemez. Ya da kapsayıcı henüz sağlıklı durumda değildir. | `docker compose ps` (sağlık durumu), `docker compose logs contextindex`. |
 | Sayfa yükleniyor, ancak bir proxy arkasında etkileşimlere yanıt vermiyor | Proxy, WebSocket bağlantılarını iletmiyor. | WebSocket yükseltmelerini (`Upgrade` ve `Connection` üst bilgilerini) yapılandırın. Bkz. [Linux](../installation/linux#a-team-server-central-mode-behind-a-reverse-proxy). |
 | Her sayfa kurulumu gösteriyor | **Bu** veri dizininde ve veritabanında kullanıcı yok. | İlk günlük satırını kontrol edin; bkz. [Oturum açma sorunları → İlk çalıştırma kurulumu](./sign-in-problems#the-first-run-setup). |
 

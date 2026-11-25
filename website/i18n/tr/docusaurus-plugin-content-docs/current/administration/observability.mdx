@@ -41,7 +41,7 @@ Dışa aktarım bölümünün altında <span class="ci-ui">Metrikler</span>: han
 kaydetme çubuğu gelir. <span class="ci-ui">Kaydet</span> tümünü aynı anda uygular (<span class="ci-msg">Gözlemlenebilirlik ayarları kaydedildi ve
 uygulandı.</span>): dışa aktarıcılar yeniden başlatma gerekmeden yeniden oluşturulur veya durdurulur. <span class="ci-ui">Değişiklikleri at</span>, kaydedilmiş
 ayarları yeniden yükler. Geçersiz değerler ilgili alanlarda işaretlenir ve formun üstünde listelenir; bu durumda hiçbir şey kaydedilmez. Ayarlar okunamadığında
-sayfa, yeniden deneme düğmesiyle birlikte <span class="ci-msg">Gözlemlenebilirlik ayarları yüklenemedi.</span> iletisini gösterir.
+sayfa, yeniden deneme düğmesiyle birlikte <span class="ci-msg">Gözlemlenebilirlik ayarları yüklenemedi.</span> mesajını gösterir.
 
 ## Ayarların kaynağı {#where-the-settings-come-from}
 
@@ -80,7 +80,7 @@ bu sayfaya uğramadan çalışmaya devam eder: metrikler ve izler dışa aktarı
 3. <span class="ci-ui">Yapılandırıldığı yer</span>: <span class="ci-ui">Bu sayfa</span> veya <span class="ci-ui">Ortam
    (OTEL_EXPORTER_OTLP_ENDPOINT)</span>.
 4. <span class="ci-ui">Son başarılı dışa aktarım</span>.
-5. <span class="ci-ui">Son hata</span>: dışa aktarım başarısız olduğu sürece gösterilen dışa aktarıcı iletisi (bağlantı reddedildi, 401, TLS, zaman aşımı).
+5. <span class="ci-ui">Son hata</span>: dışa aktarım başarısız olduğu sürece gösterilen dışa aktarıcı mesajı (bağlantı reddedildi, 401, TLS, zaman aşımı).
 
 Son beş dakikadaki tüm dışa aktarımlar başarısız olduğunda
 [bildirim zilinde](../user-guide/interface) *Telemetri dışa aktarımı başarısız* uyarısı da görünür; bir sonraki başarılı dışa aktarımla kaybolur.
@@ -153,8 +153,7 @@ istekler</span> (%1–100, varsayılan %100; üst öğeye dayalı oran örneklem
 
 ### OpenTelemetry'ye günlükler {#logs-to-opentelemetry}
 
-<span class="ci-ui">Uygulama günlüğünü yerel günlük deposuna ek olarak Loki, Seq veya herhangi bir OTLP günlük arka ucuna gönderir. İletilerdeki hassas bilgiler
-gizlenir.</span> <span class="ci-ui">Günlük gönder</span> (varsayılan olarak kapalı) ve <span class="ci-ui">Minimum düzey</span> (varsayılan
+<span class="ci-ui">Uygulama günlüğünü yerel günlük deposuna ek olarak Loki, Seq veya herhangi bir OTLP günlük arka ucuna gönderir. Mesajlardaki hassas bilgiler gizlenir.</span> <span class="ci-ui">Günlük gönder</span> (varsayılan olarak kapalı) ve <span class="ci-ui">Minimum düzey</span> (varsayılan
 Bilgi). <span class="ci-ui">Önce yapılandırmadaki günlük düzeyleri (Logging:LogLevel) uygulanır.</span>
 
 ### Gizlilik {#privacy}
@@ -167,7 +166,7 @@ Verileri koruyan diğer önlemler:
 
 - Span URL'leri yalnızca rota şablonunu korur (`url.query` kaldırılır, `url.path` yerine `http.route` kullanılır); giden URL'lerin sorgu
   dizeleri kaldırılır ve URL'sinde gizli bilgi taşıyan istekler (Telegram, webhook'lar) hiç izlenmez.
-- Günlük iletilerindeki, özel durumlardaki ve değerlerdeki hassas bilgiler gizlenir: API anahtarları, bearer ve basic kimlik bilgileri, bağlantı dizelerindeki parolalar ve
+- Günlük mesajlarındaki, özel durumlardaki ve değerlerdeki hassas bilgiler gizlenir: API anahtarları, bearer ve basic kimlik bilgileri, bağlantı dizelerindeki parolalar ve
   token benzeri sorgu parametreleri. Tam URL'leri günlüğe kaydeden kategoriler (`Microsoft.AspNetCore.Hosting.Diagnostics`,
   `System.Net.Http.HttpClient`) dışa aktarılmaz.
 - Metrik etiketleri düşük kardinalitelidir: proje kimlikleri, modeller, araçlar, rotalar, kanallar ve sonuçlar.
@@ -266,7 +265,7 @@ seçeneklerini kapalı, aralığı ise 10 s veya üzerinde tutun.
 docker compose -f deploy/grafana/docker-compose.yaml up -d
 ```
 
-Collector, 4317 (gRPC) ve 4318 (HTTP) bağlantı noktalarında OTLP alır; metrikleri Prometheus'a (OTLP alıcısına), günlükleri Loki'ye ve
+Collector, 4317 (gRPC) ve 4318 (HTTP) portlarında OTLP alır; metrikleri Prometheus'a (OTLP alıcısına), günlükleri Loki'ye ve
 izleri Tempo'ya iletir. Bu sayfada uç nokta olarak gRPC ile `http://<host>:4317` (veya HTTP ile `http://<host>:4318`) ayarlayın ve Grafana'yı
 `http://<host>:3000` adresinde açın (ilk oturum açma: `admin` / `admin`; parolayı değiştirin). Veriler adlandırılmış birimlerde tutulur. Grafana Alloy,
 Collector'ın yerini alabilir (`deploy/grafana/alloy/config.alloy`).
@@ -281,7 +280,7 @@ otelcol-contrib --config deploy/grafana/otel-collector.yaml
 alloy run deploy/grafana/alloy/config.alloy
 ```
 
-Alloy kullanırken Tempo'nun, bu dosyanın beklediği gibi 14317 bağlantı noktasında OTLP almasını sağlayın; çünkü Alloy'un kendisi 4317 bağlantı noktasında dinler. Prometheus'u
+Alloy kullanırken Tempo'nun, bu dosyanın beklediği gibi 14317 portunda OTLP almasını sağlayın; çünkü Alloy'un kendisi 4317 portunda dinler. Prometheus'u
 `--web.enable-otlp-receiver` seçeneğiyle başlatın.
 
 ContextIndex, Collector olmadan tek bir arka uca **doğrudan** da gönderebilir:

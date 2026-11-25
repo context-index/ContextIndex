@@ -62,7 +62,7 @@ Aynı çağrıdaki kalan projeler yine de başlatılır; her biri için tekrar C
 |---|---|---|
 | <span class="ci-msg">&lt;project&gt;: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.</span> | Web uygulaması (veya ikinci bir CLI) şu anda bu projeyi dizinliyor. | Bekleyip yeniden çalıştırın veya çalışmayı web uygulamasında izleyin. |
 | <span class="ci-msg">nope: Failed — Project 'nope' no longer exists.</span> (bir `fail:` günlük kaydıyla birlikte) | Proje kimliği yanlış. | `contextindex projects list` komutu kimlikleri gösterir. |
-| <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | Projenin klasörleri, aynı deponun çalışma ağaçlarını veya dallarını bir araya getiriyor; sunucunun ilkesi bunu yasaklıyor. | Web uygulamasında klasörleri değiştirin (*Projeler → Düzenle*). |
+| <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | Projenin klasörleri, aynı deponun çalışma ağaçlarını veya dallarını bir araya getiriyor; sunucunun politikası bunu yasaklıyor. | Web uygulamasında klasörleri değiştirin (*Projeler → Düzenle*). |
 | Çalışmada bir <span class="ci-msg">The project has no enabled source folders.</span> tanılama kaydı | Projenin tüm klasörleri devre dışı. | Web uygulamasında bir klasörü etkinleştirin. |
 
 Bir çalışmanın ayrıntıları (dosya bazındaki tanılama kayıtları, süreler), web uygulamasında ilgili projenin altında ve [Dizinleme işleri](../user-guide/indexing-jobs.mdx) sayfasında bulunur.

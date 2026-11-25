@@ -210,7 +210,7 @@ server {
 }
 ```
 
-Στη συνέχεια επιλέξτε την PostgreSQL ([PostgreSQL με pgvector](./postgresql)), ρυθμίστε την ενιαία σύνδεση και τα δικαιώματα των έργων. Οι λεπτομέρειες της
+Στη συνέχεια επιλέξτε το PostgreSQL ([PostgreSQL με pgvector](./postgresql)), ρυθμίστε την ενιαία σύνδεση και τα δικαιώματα των έργων. Οι λεπτομέρειες της
 κεντρικής λειτουργίας βρίσκονται στις ενότητες [Λειτουργίες ανάπτυξης](../administration/deployment-modes) και [Ενίσχυση ασφάλειας](../administration/security-hardening).
 
 ## Αποθετήρια Git άλλων χρηστών {#git-repositories-of-other-users}

@@ -23,7 +23,7 @@ embedding'leri (DirectML) yalnızca `-p:ContextIndexDirectML=true` ile oluşturu
 
 <Screenshot
   name="ai-models/gpu-panel"
-  alt="Bir model harici GPU'da çalışırken GPU paneli: arka uç, aygıt, katmanlar, video belleği, iş parçacıkları, öz test ve algılanan GPU'lar"
+  alt="Bir model harici GPU'da çalışırken GPU paneli: arka uç, cihaz, katmanlar, video belleği, iş parçacıkları, öz test ve algılanan GPU'lar"
   marks={[
     {n: 1, region: 'backend'},
     {n: 2, region: 'device'},
@@ -59,9 +59,9 @@ hızlandırmanın ayarlarda kapatılmış olması.
 1. Arka uç <span class="ci-ui">CPU</span>.
 2. Neden: <span class="ci-msg">GPU hızlandırma ayarlarda kapalı.</span>
 
-Aygıtın gösterildiği diğer yerler:
+Cihazın gösterildiği diğer yerler:
 
-- **Model kartları** (Yüklü modeller): aygıt satırı (örneğin `RTX 5080 · 25/25 layers` veya araç ipucunda nedeni gösteren bir uyarı simgesiyle
+- **Model kartları** (Yüklü modeller): cihaz satırı (örneğin `RTX 5080 · 25/25 layers` veya araç ipucunda nedeni gösteren bir uyarı simgesiyle
   `CPU`), bellek satırı (`RAM ≈ …`, `VRAM … (measured)`) ve sabitlenen GPU kullanılmadığında gösterilen bir başlık.
 - **Sohbet yanıtları**: bir yanıtın metriklerinde <span class="ci-ui">GPU · …</span> veya <span class="ci-ui">CPU</span> gösterilir.
 - **Model olayları** (Yapay zekâ → Yerel yapay zekâ modelleri → olaylar): her yüklemede yerleşim kaydedilir; örneğin `GPU RTX 5080, 25/25 layers` veya
@@ -100,7 +100,7 @@ CUDA, ROCm veya SDK gerekmez: Vulkan, GPU sürücüsüyle birlikte gelir.
 | <span class="ci-msg">Vulkan sürücüsü bulunamadı: GPU sürücüsünü kurun veya güncelleyin (Vulkan'ı içerir).</span> | `vulkan-1.dll` (Windows) veya `libvulkan.so.1` (Linux) bulunamamıştır. | [Sürücüyü kurun](#install-or-update-the-driver), ardından <span class="ci-ui">GPU'yu yeniden dene</span> seçeneğini kullanın. |
 | <span class="ci-msg">Vulkan sürücüsü başlatılamadı (sürücü sorunu, uzak masaüstü oturumu veya GPU erişimi olmayan bir hizmet hesabı).</span> | Vulkan yükleyicisi vardır, ancak Vulkan örneği oluşturulamamıştır. | [Uzak oturumlar, hizmetler ve kapsayıcılar](#remote-sessions-services-and-containers) bölümüne bakın; sürücüyü güncelleyin; <span class="ci-ui">GPU'yu yeniden dene</span> seçeneğini kullanın. |
 | <span class="ci-msg">Vulkan sürücüsü zamanında yanıt vermedi.</span> | Sürücü 10 saniye içinde yanıt vermemiştir. | Sürücüyü güncelleyin; sürücü güncellemesinden sonra makineyi yeniden başlatın; <span class="ci-ui">GPU'yu yeniden dene</span> seçeneğini kullanın. |
-| <span class="ci-msg">llama.cpp'nin kullanabileceği GPU yok (hiç yok, yazılım işleyici veya Vulkan 1.2'den eski).</span> | Vulkan hiçbir aygıt listelemiyordur, yalnızca bir yazılım işleyici (llvmpipe, SwiftShader) veya yalnızca Vulkan 1.2'den eski GPU'lar (örneğin eski Intel HD Graphics) listeliyordur. | Vulkan 1.2 destekleyen bir GPU gereklidir. Linux'ta yalnızca Mesa'nın yazılım işleyicisinin değil, gerçek sürücünün de kurulu olduğundan emin olun (`vulkaninfo --summary`). |
+| <span class="ci-msg">llama.cpp'nin kullanabileceği GPU yok (hiç yok, yazılım işleyici veya Vulkan 1.2'den eski).</span> | Vulkan hiçbir cihaz listelemiyordur, yalnızca bir yazılım işleyici (llvmpipe, SwiftShader) veya yalnızca Vulkan 1.2'den eski GPU'lar (örneğin eski Intel HD Graphics) listeliyordur. | Vulkan 1.2 destekleyen bir GPU gereklidir. Linux'ta yalnızca Mesa'nın yazılım işleyicisinin değil, gerçek sürücünün de kurulu olduğundan emin olun (`vulkaninfo --summary`). |
 | <span class="ci-msg">Seçilen GPU bulunamadı; otomatik seçim kullanılıyor.</span> | <span class="ci-ui">Otomatik olarak ayarlanan modeller için varsayılan GPU</span> ayarında, şu anda algılanmayan bir GPU belirtilmiştir (kaldırılmış, sürücü tarafından yeniden adlandırılmış veya bağlantısı kesilmiş bir eGPU). | Başka bir GPU veya <span class="ci-ui">Otomatik (önce harici GPU, sonra en çok boş bellek)</span> seçeneğini seçin. |
 | <span class="ci-msg">Boş video belleğine tek bir katman bile sığmıyor.</span> | Video belleğini başka programlar kullanıyordur veya model ve bağlamı çok büyüktür. | GPU'yu yoğun kullanan programları (oyunlar, diğer yapay zekâ araçları, çok sayıda sekmesi olan tarayıcılar) kapatın, daha küçük bir model veya daha kısa bir bağlam uzunluğu seçin. |
 | <span class="ci-msg">Modelin yarısından azı boş video belleğine sığıyor; bu nadiren CPU'dan hızlıdır.</span> | Yalnızca birkaç katman sığacaktır; ContextIndex, kısmi aktarım için katmanların en az yarısını gerektirir. | Yukarıdakileri yapın veya <span class="ci-ui">GPU katmanları</span> ile belirli bir sayıyı zorunlu kılın ve hızı karşılaştırın. |
@@ -108,16 +108,16 @@ CUDA, ROCm veya SDK gerekmez: Vulkan, GPU sürücüsüyle birlikte gelir.
 | <span class="ci-msg">llama.cpp'nin Vulkan derlemesi yüklenemedi; bunun yerine CPU derlemesi çalışıyor.</span> | Çalışma zamanının Vulkan dosyaları (programın yanındaki `runtimes/<rid>/native/vulkan/`) veya bağımlılıklarından biri (Vulkan yükleyicisi) eksiktir. | Sürüm arşivini eksiksiz olarak yeniden kurun; sürücüyü kurun. |
 | <span class="ci-msg">llama.cpp'nin Vulkan arka ucu GPU'yu başlatamadı.</span> | Vulkan GPU'yu görüyordur, ancak llama.cpp görmüyordur; örneğin `GGML_VK_VISIBLE_DEVICES` ortam değişkeni GPU'yu gizliyor olabilir. | `GGML_VK_VISIBLE_DEVICES` ortam değişkenini kaldırın veya düzeltin; sürücüyü güncelleyin. |
 | <span class="ci-msg">Modelin GPU'ya yüklenmesi başarısız oldu (genellikle yetersiz video belleği); CPU'da çalışıyor.</span> | GPU'ya yükleme başarısız olmuştur. Bu durum bu GPU için hatırlanır ve llama.cpp bu süreçte GPU'yu artık görmez. | Video belleğini boşaltın veya sürücüyü güncelleyin, ardından <span class="ci-ui">GPU'yu yeniden dene</span> seçeneğini kullanın. Bazı tümleşik GPU'lar sürücüleriyle başarısız olur (ölçülen örnek: `ErrorExtensionNotPresent` hatası veren bir AMD Radeon 890M). |
-| <span class="ci-msg">GPU öz testi bu aygıtta başarısız oldu.</span> | GPU'daki kısa test yanıtı başarısız olmuştur. | Sürücüyü güncelleyin, ardından <span class="ci-ui">GPU'yu yeniden dene</span> seçeneğini kullanın. |
+| <span class="ci-msg">GPU öz testi bu cihazda başarısız oldu.</span> | GPU'daki kısa test yanıtı başarısız olmuştur. | Sürücüyü güncelleyin, ardından <span class="ci-ui">GPU'yu yeniden dene</span> seçeneğini kullanın. |
 | <span class="ci-msg">Öz testte GPU, CPU'dan belirgin şekilde yavaştı.</span> | GPU, CPU hızının %90'ına ulaşamamıştır (zayıf tümleşik GPU'larda tipiktir). | Hiçbir şey yapmanız gerekmez: burada CPU daha hızlıdır. Sürücü güncellemesinden sonra <span class="ci-ui">GPU'yu yeniden dene</span> seçeneği yeniden ölçüm yapar. |
-| <span class="ci-msg">GPU bir yanıt sırasında arızalandı (sürücü sıfırlaması veya aygıt çıkarıldı); yeniden deneyene kadar CPU kullanılır.</span> | Yanıt sırasında sürücü sıfırlanmıştır, makine uykuya geçmiştir veya eGPU bağlantısı kesilmiştir. | Sürücüyü kontrol edin, ardından <span class="ci-ui">GPU'yu yeniden dene</span> seçeneğini kullanın. |
+| <span class="ci-msg">GPU bir yanıt sırasında arızalandı (sürücü sıfırlaması veya cihaz çıkarıldı); yeniden deneyene kadar CPU kullanılır.</span> | Yanıt sırasında sürücü sıfırlanmıştır, makine uykuya geçmiştir veya eGPU bağlantısı kesilmiştir. | Sürücüyü kontrol edin, ardından <span class="ci-ui">GPU'yu yeniden dene</span> seçeneğini kullanın. |
 | <span class="ci-msg">Önceki bir GPU adımı tamamlanmadı (işlem bu sırada sona erdi). Yeniden deneyene kadar GPU kapalı kalır.</span> | ContextIndex bir GPU adımı sırasında sonlanmıştır (sürücü çökmüş veya süreç sonlandırılmıştır). Çöken bir sürücünün her başlangıçta uygulamayı da çökertmemesi için kendiliğinden yeniden denemez. | Nedeni giderin (sürücüyü güncelleyin), ardından <span class="ci-ui">GPU'yu yeniden dene</span> seçeneğini kullanın. |
 | <span class="ci-msg">ContextIndex kullanılabilir bir GPU olmadan başladı ve llama.cpp'nin CPU derlemesini çalıştırıyor. GPU'yu kullanmak için ContextIndex'i yeniden başlatın.</span> | Bu süreçte CPU derlemesi yüklenmiştir (GPU hızlandırma kapalıydı veya o sırada kullanılabilir GPU yoktu). Çalışma zamanı yeniden başlatma olmadan değiştirilemez. | ContextIndex'i yeniden başlatın. |
 
 ### GPU'yu yeniden dene {#retry-gpu}
 
 <span class="ci-ui">GPU'yu yeniden dene</span> seçeneği, yeniden denemenin yardımcı olabileceği durumlarda (başarısızlıklardan, daha yavaş bir öz testten, kaybedilen bir
-aygıttan veya eksik bir sürücüden sonra) panelde görünür. Hatırlanan başarısızlıkları ve öz test sonuçlarını unutur, GPU'ları yeniden denetler ve
+cihazdan veya eksik bir sürücüden sonra) panelde görünür. Hatırlanan başarısızlıkları ve öz test sonuçlarını unutur, GPU'ları yeniden denetler ve
 <span class="ci-ui">GPU yeniden denetlendi; çalışıyorsa bir sonraki model yüklemesi onu kullanır.</span> yanıtını verir. Yüklü modeller çalışmaya devam eder; GPU'yu
 bir sonraki yüklemede kullanırlar (model kartındaki <span class="ci-ui">Yeniden yükle</span> seçeneği bunu hemen uygular).
 
@@ -147,7 +147,7 @@ ContextIndex'i çalıştıran süreç GPU'ya erişebilmelidir:
 |---|---|---|
 | Windows Uzak Masaüstü oturumu | Vulkan uzak oturumda çoğu zaman kullanılamaz (*başlatılamadı*). | ContextIndex'i yerel konsol oturumunda başlatın (örneğin [oturum açıldığında çalışan zamanlanmış bir görevle](../installation/windows#5-start-automatically-at-sign-in)) ve herhangi bir yerden tarayıcıyla bağlanın. |
 | Windows hizmeti (bir sarmalayıcıyla) veya *Kullanıcı oturum açmış olsa da olmasa da çalıştır* | Hizmetler masaüstü oturumu olmadan çalışır; GPU sürücüsüne genellikle erişilemez. | ContextIndex'i oturumunuzda bir görev olarak çalıştırın veya CPU kullanımını kabul edin. |
-| Linux sistem hizmeti | Hizmet kullanıcısının GPU aygıt düğümlerine (`/dev/dri/*`) erişimi yoktur. | Kullanıcıyı `render` ve `video` gruplarına ekleyin (birim dosyasında `SupplementaryGroups=render video`). |
+| Linux sistem hizmeti | Hizmet kullanıcısının GPU cihaz düğümlerine (`/dev/dri/*`) erişimi yoktur. | Kullanıcıyı `render` ve `video` gruplarına ekleyin (birim dosyasında `SupplementaryGroups=render video`). |
 | Ekran olmadan SSH üzerinden Linux | Vulkan ekran olmadan çalışır; kullanıcının `/dev/dri` yoluna erişmesi gerekir. | Yukarıdakiyle aynı. |
 | Sanal makineler | Bir VM'de genellikle yalnızca sanal veya yazılım GPU'su bulunur. | VM'ye GPU passthrough uygulayın veya CPU'yu kullanın. |
 | Docker | Görüntüde GPU yoktur. | GPU hızlandırma için ana makinede bir sürüm arşivi kullanın. |
@@ -163,7 +163,7 @@ ContextIndex'i çalıştıran süreç GPU'ya erişebilmelidir:
   nedeniyle birlikte <span class="ci-ui">… cihazına sabit, … üzerinde çalışıyor</span> veya <span class="ci-ui">… cihazına sabitlendi, ancak şu anda kullanılamıyor</span>
   gösterilir ve model olaylarına <span class="ci-ui">Sabitlenen cihaz kullanılmadı</span> kaydedilir. Bkz.
   [Cihaz](../user-guide/local-ai-models#device).
-- Standart `GGML_VK_VISIBLE_DEVICES` ortam değişkeniyle (virgülle ayrılmış Vulkan aygıt indeksleri) llama.cpp'den **bir GPU'yu gizleyin**.
+- Standart `GGML_VK_VISIBLE_DEVICES` ortam değişkeniyle (virgülle ayrılmış Vulkan cihaz indeksleri) llama.cpp'den **bir GPU'yu gizleyin**.
   Bu durumda ContextIndex kendi değerini ayarlamaz.
 
 ## GPU kullanılmasına rağmen yavaş {#slow-although-the-gpu-is-used}

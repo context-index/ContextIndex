@@ -232,7 +232,7 @@ O seletor mostra o modelo da conversa com um ponto de estado colorido, as respet
    |---|---|
    | Verde | <span class="ci-ui">Carregado em …</span> (a GPU), <span class="ci-ui">Carregado na CPU</span> |
    | Âmbar | <span class="ci-ui">A carregar…</span> com a percentagem, <span class="ci-ui">A aguardar o carregamento</span>, <span class="ci-ui">A descarregar…</span> |
-   | Cinzento | <span class="ci-ui">Não carregado — carrega automaticamente quando envia</span>, <span class="ci-ui">Não carregado — o carregamento automático está desligado</span>, <span class="ci-ui">Não disponível</span> |
+   | Cinzento | <span class="ci-ui">Não carregado — carrega automaticamente quando envia</span>, <span class="ci-ui">Não carregado — o carregamento automático está desativado</span>, <span class="ci-ui">Não disponível</span> |
    | Vermelho | <span class="ci-ui">Falhou: …</span>, <span class="ci-ui">Falha ao carregar</span> |
    | Azul | <span class="ci-ui">Executa num endpoint externo (…)</span> |
 
@@ -246,11 +246,11 @@ O seletor mostra o modelo da conversa com um ponto de estado colorido, as respet
    | <span class="ci-ui">Todos os … chats ocupados — teria de esperar (… na fila, posição …)</span>, <span class="ci-ui">Ocupado (1 chat de cada vez) — teria de esperar (posição …)</span> | A sua pergunta ficaria em espera (um ícone de relógio). |
    | <span class="ci-ui">O limite do servidor de … resposta(s) ao mesmo tempo foi atingido — teria de esperar</span> | O modelo tem um lugar livre, mas o servidor está a processar o número máximo de respostas (um ícone de servidor). |
    | <span class="ci-ui">Carrega primeiro (cerca de … s) e depois responde</span> · <span class="ci-ui">… chats ao mesmo tempo depois de carregado</span> | Não está carregado; carrega para responder à sua pergunta. |
-   | <span class="ci-ui">Um administrador tem de o carregar primeiro</span> | Não está carregado, carregamento automático desligado. |
+   | <span class="ci-ui">Um administrador tem de o carregar primeiro</span> | Não está carregado, carregamento automático desativado. |
    | <span class="ci-ui">As respostas começam quando terminar de carregar</span> | A carregar. |
 
 4. Outros modelos que o administrador ativou, pela ordem definida pelo administrador. Os respetivos ícones de capacidades: a lâmpada para o raciocínio (<span
-   class="ci-ui">Pensa passo a passo — Pensar está ligado</span>, <span class="ci-ui">Pode pensar passo a passo — Pensar está desligado</span>, <span
+   class="ci-ui">Pensa passo a passo — Pensar está ativado</span>, <span class="ci-ui">Pode pensar passo a passo — Pensar está desativado</span>, <span
    class="ci-ui">Pensa sempre</span>; sem ícone: <span class="ci-ui">Não pensa passo a passo</span>) e <span class="ci-ui">Pode usar dados do
    projeto</span> para modelos que invocam as ferramentas do projeto por si próprios.
 
@@ -654,7 +654,7 @@ Quando um modelo não consegue responder, a resposta com falha mostra o motivo e
 | Mensagem | Causa | Solução |
 |---|---|---|
 | <span class="ci-msg">O modelo '…' não está carregado e o carregamento automático está desativado. Contacte o seu administrador.</span> | O administrador desativou o carregamento automático para este modelo. | Mude de modelo ou peça a um administrador que o carregue. |
-| <span class="ci-msg">Não há memória suficiente para carregar o modelo '…': precisa de cerca de …, mas só estão livres … do orçamento de memória para modelos. Escolha outro modelo ou tente mais tarde.</span> (<span class="ci-ui">Memória insuficiente para este modelo</span>) | Outros modelos carregados utilizam o orçamento de memória. | Mude para um modelo carregado. Os administradores podem ativar *Descarregar modelos inativos para dar lugar* (<span class="ci-ui">Ligar</span>). |
+| <span class="ci-msg">Não há memória suficiente para carregar o modelo '…': precisa de cerca de …, mas só estão livres … do orçamento de memória para modelos. Escolha outro modelo ou tente mais tarde.</span> (<span class="ci-ui">Memória insuficiente para este modelo</span>) | Outros modelos carregados utilizam o orçamento de memória. | Mude para um modelo carregado. Os administradores podem ativar *Descarregar modelos inativos para dar lugar* (<span class="ci-ui">Ativar</span>). |
 | <span class="ci-msg">O modelo '…' não pode ser carregado agora: estão carregados … modelos (o limite) e nenhum está inativo. Escolha outro modelo ou tente mais tarde.</span> | Foi atingido o limite de modelos carregados. | Aguarde ou mude para um modelo carregado. |
 | <span class="ci-msg">Não foi possível carregar o modelo '…': …</span> (<span class="ci-ui">Não foi possível carregar o modelo</span>) | Ocorreu uma falha no ficheiro do modelo, na memória ou na GPU. | Mude de modelo; os administradores podem consultar os detalhes nos [eventos do modelo](./local-ai-models#model-events). |
 | <span class="ci-msg">O modelo está ocupado: … pergunta(s) já estão em espera. Tente novamente dentro de momentos.</span> | A **fila está cheia**: por predefinição, podem ficar em espera 8 perguntas por modelo. | Tente novamente dentro de momentos ou escolha um modelo livre. |

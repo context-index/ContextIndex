@@ -58,7 +58,7 @@ Her çalışma, her klasörü sunucunun kaynak politikasına göre kontrol eder.
 | *network (UNC) paths are only accepted under an explicitly allowed UNC root (ContextIndex:AllowedSourceRoots).* | Eşleşen bir kökü olmayan `\\server\share\…` yolu. | Paylaşımı kök olarak ekleyin (`ContextIndex__AllowedSourceRoots__2=\\fileserver\docs`). |
 | *the folder is not on a local fixed drive and no source roots (ContextIndex:AllowedSourceRoots) are configured.* | Windows, Yerel mod: bir ağ sürücüsü, optik sürücü veya bilinmeyen sürücü. | Sürücüyü veya klasörü kök olarak ekleyin ya da kaynakları yerel bir sürücüye kopyalayın. |
 | *the remote host is not allowed (ContextIndex:Git:AllowedRemoteHosts).* | Listede bulunmayan bir ana bilgisayardaki uzak yansı. | Ana bilgisayarı `ContextIndex:Git:AllowedRemoteHosts` ayarına ekleyin. |
-| *device paths (\\?\…, \\.\…) are not accepted. …* | Bir Windows aygıt yolu. | Bir sürücü yolu (`C:\…`) veya UNC yolu girin. |
+| *device paths (\\?\…, \\.\…) are not accepted. …* | Bir Windows cihaz yolu. | Bir sürücü yolu (`C:\…`) veya UNC yolu girin. |
 | *the path cannot be resolved by the server: a symbolic link or junction in it is broken or not accessible. …* | Yolda bozuk bir bağlantı var. | Bağlantıyı düzeltin veya hedefini doğrudan kaydedin. |
 
 Kökler başlangıçta okunur: değiştirdikten sonra yeniden başlatın. **Yönetim → Tanılama → Kaynak klasör politikası**, politikayı ihlal eden

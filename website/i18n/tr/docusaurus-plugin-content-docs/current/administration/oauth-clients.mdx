@@ -56,7 +56,7 @@ ve kullanıcı parolasını değiştirdiğinde veya bir yönetici istemciyi kald
 |---|---|---|---|
 | 1 | <span class="ci-ui">Görünen ad</span> | Zorunlu, 1–100 karakter | Kullanıcıların onay sayfasında gördüğü ad (<span class="ci-ui">…, ContextIndex'e … olarak erişim istiyor.</span>). |
 | 2 | <span class="ci-ui">İstemci kimliği</span> | <span class="ci-ui">İsteğe bağlı. Boş bırakılırsa oluşturulur.</span> 3–100 karakter: harfler, rakamlar, `.`, `_`, `:`, `-` | İstemcinin gönderdiği kimlik (`client_id`). Oluşturulan kimlikler, `mcp-` ön ekinin ardından gelen 20 onaltılık karakterden oluşur. Kaydedildikten sonra değiştirilemez (düzenleme sırasında alan devre dışıdır). |
-| 3 | <span class="ci-ui">Yönlendirme URI'leri</span> | Zorunlu, her satıra bir tane, en fazla 10 | İstemcinin oturum açma sonucunu aldığı adresler. <span class="ci-ui">Her satıra bir tane. HTTPS, geri döngü HTTP (ör. http://127.0.0.1/callback — bağlantı noktası belirtilmezse her bağlantı noktası kabul edilir) veya ters alan adı şeması.</span> |
+| 3 | <span class="ci-ui">Yönlendirme URI'leri</span> | Zorunlu, her satıra bir tane, en fazla 10 | İstemcinin oturum açma sonucunu aldığı adresler. <span class="ci-ui">Her satıra bir tane. HTTPS, geri döngü HTTP (ör. http://127.0.0.1/callback — port belirtilmezse her port kabul edilir) veya ters alan adı şeması.</span> |
 | 4 | <span class="ci-ui">Kaydet</span> | | Bir ad ve yönlendirme URI'si girildiğinde etkinleşir. <span class="ci-ui">İstemci kaydedildi: ….</span> ile onaylar. Düzenleme sırasında <span class="ci-ui">İptal</span> formu boşaltır. |
 
 **İzin verilen yönlendirme URI'leri:**
@@ -64,7 +64,7 @@ ve kullanıcı parolasını değiştirdiğinde veya bir yönetici istemciyi kald
 | Tür | Örnek | Not |
 |---|---|---|
 | HTTPS | `https://vscode.dev/redirect` | Herhangi bir ana bilgisayar. |
-| Geri döngü HTTP | `http://127.0.0.1:33418/callback`, `http://[::1]/callback`, `http://localhost/callback` | Bağlantı noktası belirtilmezse tüm bağlantı noktaları kabul edilir (yerel uygulamalar oturum açma sırasında boş bir bağlantı noktası seçer, RFC 8252). |
+| Geri döngü HTTP | `http://127.0.0.1:33418/callback`, `http://[::1]/callback`, `http://localhost/callback` | Port belirtilmezse tüm portlar kabul edilir (yerel uygulamalar oturum açma sırasında boş bir port seçer, RFC 8252). |
 | Özel kullanım şeması | `com.example.app:/callback` | Şema, ters alan adı olmalıdır (nokta içerir); `javascript`, `data`, `file` ve `vbscript` reddedilir. |
 
 Her URI mutlak olmalı, parça tanımlayıcısı (`#…`) ve kullanıcı bilgisi (`user@`) içermemelidir.
@@ -174,7 +174,7 @@ Kendini kaydeden bir istemci için ek bir uyarı gösterilir:
 
 Bir yöneticinin kaydettiği istemciler için ContextIndex kararı hatırlar: daha sonra aynı kapsamlarla oturum açıldığında yeniden sormaz.
 Bilinmeyen bir istemci veya kayıtlı olmayan bir yönlendirme URI'si için <span class="ci-msg">Bu yetkilendirme isteği geçersiz veya uygulama
-kayıtlı değil.</span> iletisi gösterilir. Reddetme işlemi denetim günlüğüne kaydedilir (`oauth.consent-denied`).
+kayıtlı değil.</span> mesajı gösterilir. Reddetme işlemi denetim günlüğüne kaydedilir (`oauth.consent-denied`).
 
 ## Token'lar {#tokens}
 

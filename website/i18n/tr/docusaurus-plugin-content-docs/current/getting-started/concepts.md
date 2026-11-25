@@ -93,7 +93,7 @@ tespiti). <span class="ci-ui">Tam yeniden oluşturma</span>, her dosyayı yenide
 Çalışmalar ayrıca uygulama başladığında (<span class="ci-ui">Başlangıçta dizinle</span>), bir projenin yapılandırması kaydedildiğinde
 ve bir embedding modeli indirildikten sonra da başlar.
 
-**Tanılama iletisi.** Bir dizinleme çalışmasının bir dosya, klasör veya aşama hakkında ürettiği, önem derecesi (bilgi, uyarı, hata) olan iletidir.
+**Tanılama mesajı.** Bir dizinleme çalışmasının bir dosya, klasör veya aşama hakkında ürettiği, önem derecesi (bilgi, uyarı, hata) olan mesajdır.
 İzleme → Dizinleme İşleri altında gösterilir.
 
 **Analizci.** Bir dosya türünü anlayan bileşendir: C# için Roslyn, SQL için T-SQL ve DDL ayrıştırıcısı, Dart ayrıştırıcısı, Markdown,
@@ -214,7 +214,7 @@ yerel bir dil modeli tarafından doğrulanmış kaynak atıflarıyla yanıtlanı
 **Sohbet modeli.** Özenle seçilmiş katalogdan (Qwen3, Gemma 3, Phi-4-mini, IBM
 Granite) indirilen ve ContextIndex içinde **llama.cpp** tarafından CPU üzerinde veya **Vulkan** aracılığıyla GPU üzerinde çalıştırılan, GGUF biçiminde bir dil modeli dosyasıdır.
 
-**Sabitleme.** Otomatik yerleşim yerine bir sohbet modelini bir aygıta (bir GPU'ya veya yalnızca CPU'ya) atamadır.
+**Sabitleme.** Otomatik yerleşim yerine bir sohbet modelini bir cihaza (bir GPU'ya veya yalnızca CPU'ya) atamadır.
 
 ## Sözlük {#glossary}
 
@@ -227,7 +227,7 @@ Granite) indirilen ve ContextIndex içinde **llama.cpp** tarafından CPU üzerin
 | Kesinlik | doğrulanmış, belgelenmiş, çıkarımsal, bilinmiyor | [Varlıklar, ilişkiler ve kanıtlar](#entities-relationships-and-evidence) |
 | Parça | Bir belgenin aranabilir, kaynak gösterilebilir bölümü | [Belgeler, parçalar ve embedding'ler](#documents-chunks-and-embeddings) |
 | Veri dizini | Veritabanlarını, anahtarları ve modelleri içeren yerel klasör | [Veritabanları ve depolama](#databases-and-storage) |
-| Tanılama iletisi | Bir dizinleme çalışmasının iletisi | [Dizinleme](#indexing) |
+| Tanılama mesajı | Bir dizinleme çalışmasının mesajı | [Dizinleme](#indexing) |
 | Belge | Dizinlenmiş tek bir dosya | [Belgeler, parçalar ve embedding'ler](#documents-chunks-and-embeddings) |
 | Embedding | Bir parçanın anlamını tanımlayan vektör | [Belgeler, parçalar ve embedding'ler](#documents-chunks-and-embeddings) |
 | Embedding profili | Bir projenin vektörlerinin üretildiği model | [Belgeler, parçalar ve embedding'ler](#documents-chunks-and-embeddings) |

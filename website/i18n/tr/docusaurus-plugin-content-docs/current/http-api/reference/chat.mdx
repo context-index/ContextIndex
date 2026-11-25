@@ -21,9 +21,9 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/chat/conversations`](#get-chat-conversations) | Çağıranın konuşmaları, en son güncellenen önce (konuşmalar yalnızca sahibine özeldir). | Oturum |
 | [`POST /api/v1/chat/conversations`](#post-chat-conversations) | Bir konuşma oluştur: kapsam (project: tek proje, projects: birden fazla proje, all: okunabilir tüm projeler), yanıt modları (projectSearch, webSearch; null = yöneticinin varsayılanları), isteğe bağlı (etkinleştirilmiş) bir model ve yöneticinin sınırları dahilindeki seçenekler. | Oturum |
 | [`DELETE /api/v1/chat/conversations`](#delete-chat-conversations) | Çağıranın tüm konuşmalarını sil. | Oturum |
-| [`GET /api/v1/chat/conversations/{id}`](#get-chat-conversations-id) | İletileri, kanıtları ve doğrulanmış atıflarıyla birlikte bir konuşma. Çağıranın artık okuyamadığı projelere ait kanıtlar gizlenir. | Oturum |
+| [`GET /api/v1/chat/conversations/{id}`](#get-chat-conversations-id) | Mesajları, kanıtları ve doğrulanmış atıflarıyla birlikte bir konuşma. Çağıranın artık okuyamadığı projelere ait kanıtlar gizlenir. | Oturum |
 | [`PATCH /api/v1/chat/conversations/{id}`](#patch-chat-conversations-id) | Bir konuşmayı yeniden adlandır veya modelini, kapsamını, yanıt modlarını (projectSearch, webSearch) ya da üretim seçeneklerini değiştir (null alanlar değişmez; boş model varsayılanı seçer; seçilen model, çağıranın bir sonraki konuşması için önceden seçilir). | Oturum |
-| [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | Bir konuşmayı tüm iletileriyle birlikte sil. | Oturum |
+| [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | Bir konuşmayı tüm mesajlarıyla birlikte sil. | Oturum |
 | [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | Bir soru sor (veya regenerate=true: son yanıtı değiştir); yanıt server-sent events olarak akış hâlinde gelir (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Oturum |
 | [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Üretilmekte olan yanıtı durdur (kısmi yanıt stopped durumuyla kaydedilir). | Oturum |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Konuşmayı görüldü olarak işaretle: son yanıtı artık görülmemiş sayılmaz (konuşma listesi ve sohbet rozeti buna göre güncellenir). | Oturum |
@@ -217,7 +217,7 @@ curl -X DELETE \
 
 ## `GET /api/v1/chat/conversations/{id}` {#get-chat-conversations-id}
 
-İletileri, kanıtları ve doğrulanmış atıflarıyla birlikte bir konuşma. Çağıranın artık okuyamadığı projelere ait kanıtlar gizlenir.
+Mesajları, kanıtları ve doğrulanmış atıflarıyla birlikte bir konuşma. Çağıranın artık okuyamadığı projelere ait kanıtlar gizlenir.
 
 | | |
 |---|---|
@@ -305,7 +305,7 @@ curl -X PATCH \
 
 ## `DELETE /api/v1/chat/conversations/{id}` {#delete-chat-conversations-id}
 
-Bir konuşmayı tüm iletileriyle birlikte sil.
+Bir konuşmayı tüm mesajlarıyla birlikte sil.
 
 | | |
 |---|---|
@@ -345,7 +345,7 @@ curl -X DELETE \
 
 Bir soru sor (veya regenerate=true: son yanıtı değiştir); yanıt server-sent events olarak akış hâlinde gelir (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).
 
-Her SSE olayı bir JSON ChatStreamEvent taşır. Önce soru kaydedilir; yanıt akış bittiğinde kaydedilir (istemci bağlantıyı kestiğinde veya akışı durdurduğunda da: status stopped). uiLanguage (isteğe bağlı, iki harfli kod) kısa veya belirsiz sorular için kullanılan dildir; kullanıcının istediği bir dil konuşma boyunca korunur. projectSearch ile salt okunur proje araçları proje verisi ekler ([D1], ...: kapsamdaki projeler, istatistikler, varlıklar, dosyalar, alıntılar; tool olayları). showReasoning ile akıl yürüten modeller düşünme sürecini reasoning olayları olarak akıtır (bu süreç asla yanıtın parçası değildir). Yanıtın neleri kullandığı konuşmaya bağlıdır: genel sohbet (her zaman), projectSearch (proje pasajları [P1], [P2], ...), webSearch (web sonuçları [W1], ... - yalnızca bir yönetici web aramasını etkinleştirdiyse) ve hafıza notları ([M1], [M2]). Atıflar, modele verilen içeriğe göre doğrulanır; bilinmeyen kimlikler invalidCitations olarak listelenir. Son ileti attribution bilgisini taşır: her paragrafın kaynağı (project, web, memory, model, mixed), ilgili projeler ve alan adlarıyla birlikte, ayrıca bir özet. projectSearch olmadan, kullanıcının kendi projeleri hakkındaki bir soru modele verilmez: akış bir consent-required olayı (okunabilir projeleri ve nelerin okunacağını listeleyen bir erişim isteği) ve done ile biter; POST .../messages/\{messageId\}/consent çağrısından sonra consentMessageId bu isteği yanıtlar. Akış başlamadan önceki hatalar problem yanıtlarıdır (404 bilinmeyen konuşma, 409 devre dışı sohbet / kullanılamayan model / zaten devam eden bir üretim, 400 geçersiz soru).
+Her SSE olayı bir JSON ChatStreamEvent taşır. Önce soru kaydedilir; yanıt akış bittiğinde kaydedilir (istemci bağlantıyı kestiğinde veya akışı durdurduğunda da: status stopped). uiLanguage (isteğe bağlı, iki harfli kod) kısa veya belirsiz sorular için kullanılan dildir; kullanıcının istediği bir dil konuşma boyunca korunur. projectSearch ile salt okunur proje araçları proje verisi ekler ([D1], ...: kapsamdaki projeler, istatistikler, varlıklar, dosyalar, alıntılar; tool olayları). showReasoning ile akıl yürüten modeller düşünme sürecini reasoning olayları olarak akıtır (bu süreç asla yanıtın parçası değildir). Yanıtın neleri kullandığı konuşmaya bağlıdır: genel sohbet (her zaman), projectSearch (proje pasajları [P1], [P2], ...), webSearch (web sonuçları [W1], ... - yalnızca bir yönetici web aramasını etkinleştirdiyse) ve hafıza notları ([M1], [M2]). Atıflar, modele verilen içeriğe göre doğrulanır; bilinmeyen kimlikler invalidCitations olarak listelenir. Son mesaj attribution bilgisini taşır: her paragrafın kaynağı (project, web, memory, model, mixed), ilgili projeler ve alan adlarıyla birlikte, ayrıca bir özet. projectSearch olmadan, kullanıcının kendi projeleri hakkındaki bir soru modele verilmez: akış bir consent-required olayı (okunabilir projeleri ve nelerin okunacağını listeleyen bir erişim isteği) ve done ile biter; POST .../messages/\{messageId\}/consent çağrısından sonra consentMessageId bu isteği yanıtlar. Akış başlamadan önceki hatalar problem yanıtlarıdır (404 bilinmeyen konuşma, 409 devre dışı sohbet / kullanılamayan model / zaten devam eden bir üretim, 400 geçersiz soru).
 
 | | |
 |---|---|
@@ -618,7 +618,7 @@ Bir yanıtın hafıza için önerdiği notu kabul et ('şunu hatırla: ...' gibi
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
-| `messageId` | yol | tam sayı (int64) | evet |  | Konuşma içindeki ileti kimliği (yanıt).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `messageId` | yol | tam sayı (int64) | evet |  | Konuşma içindeki mesaj kimliği (yanıt).<br/>Aralık: 1 ile sunucu sınırı arası. |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
@@ -657,7 +657,7 @@ curl -X POST \
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
-| `messageId` | yol | tam sayı (int64) | evet |  | Konuşma içindeki ileti kimliği (yanıt).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `messageId` | yol | tam sayı (int64) | evet |  | Konuşma içindeki mesaj kimliği (yanıt).<br/>Aralık: 1 ile sunucu sınırı arası. |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
@@ -696,7 +696,7 @@ Açık bir erişim isteğine ('consent-required') izin ver (allow=true; projectI
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
-| `messageId` | yol | tam sayı (int64) | evet |  | Konuşma içindeki ileti kimliği (yanıt).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `messageId` | yol | tam sayı (int64) | evet |  | Konuşma içindeki mesaj kimliği (yanıt).<br/>Aralık: 1 ile sunucu sınırı arası. |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
@@ -756,7 +756,7 @@ Bir yanıtı yararlı ('up') veya yararlı değil ('down') olarak derecelendir; 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
-| `messageId` | yol | tam sayı (int64) | evet |  | Konuşma içindeki ileti kimliği (yanıt).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `messageId` | yol | tam sayı (int64) | evet |  | Konuşma içindeki mesaj kimliği (yanıt).<br/>Aralık: 1 ile sunucu sınırı arası. |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)

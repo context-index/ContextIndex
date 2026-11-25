@@ -1,6 +1,6 @@
 ---
 title: ContextIndex'i Visual Studio'dan çalıştırma
-description: Çözüm, başlatılacak projeler, başlatma profilleri ve bağlantı noktaları, .NET Aspire, veri dizini, Debug ile Release karşılaştırması ve dört test paketi.
+description: Çözüm, başlatılacak projeler, başlatma profilleri ve portlar, .NET Aspire, veri dizini, Debug ile Release karşılaştırması ve dört test paketi.
 ---
 
 Bu sayfa, yeni bir geliştiriciyi yeni klonlanmış bir depodan Visual Studio'da çalışan bir ContextIndex uygulamasına kadar yönlendirir ve başlatılabilen her
@@ -101,7 +101,7 @@ verileri yerel bir Grafana yığınına göndermek için).
 - PostgreSQL ile veritabanı yapılandırmayla belirlenir: ilk çalıştırma kurulumu, veritabanı adımını
   [salt okunur](../getting-started/first-run-setup#when-the-database-is-set-by-configuration) olarak gösterir.
 - Pano HTTPS kullanır: `dotnet dev-certs https --trust` ile geliştirme sertifikasına bir kez güvenin.
-- Profillerin diğer bağlantı noktaları: `21184` (panonun OTLP uç noktası) ve `22184` (kaynak hizmeti).
+- Profillerin diğer portları: `21184` (panonun OTLP uç noktası) ve `22184` (kaynak hizmeti).
 - MailDev, `127.0.0.1:1025` (SMTP) ve `http://127.0.0.1:1080` (gelen kutusu) adreslerini dinler; [aşağıya](#development-mail-server-maildev) bakın.
 
 Komut satırı:
@@ -113,7 +113,7 @@ dotnet run --project src/ContextIndex.AppHost --launch-profile "Aspire (SQLite)"
 #### Geliştirme posta sunucusu (MailDev) {#development-mail-server-maildev}
 
 AppHost, [MailDev](https://github.com/maildev/maildev) sunucusunu yürütülebilir bir kaynak olarak başlatır (`npx --yes maildev@2.2.1`, Docker gerekmez); böylece
-geliştirme sırasında e-posta ek ayar gerektirmeden çalışır: bildirimler, test iletisi, parola sıfırlama ve oturum açma e-postaları ile günlük e-postalarının
+geliştirme sırasında e-posta ek ayar gerektirmeden çalışır: bildirimler, test mesajı, parola sıfırlama ve oturum açma e-postaları ile günlük e-postalarının
 tümü gerçek bir posta kutusu yerine tek bir yerel gelen kutusuna ulaşır.
 
 - `PATH` üzerinde (`npx` ile birlikte) **Node.js** gerektirir. İlk başlatmada MailDev, npm önbelleğine indirilir.
@@ -173,9 +173,9 @@ dotnet run --project tests/ContextIndex.TestIdentityProvider
 yapılması gereken ayarları (`ContextIndex__Oidc__Enabled=true`, yetkili sunucu, istemci kimliği ve gizli bilgisi) yazdırır ve `alice`, `bob`, `carol` ve
 `dave` kullanıcılarını tanır (parola = kullanıcı adı).
 
-## Bir bakışta bağlantı noktaları {#ports-at-a-glance}
+## Bir bakışta portlar {#ports-at-a-glance}
 
-| Bağlantı noktası | Kullanan | Tanımlandığı yer |
+| Port | Kullanan | Tanımlandığı yer |
 |---|---|---|
 | `127.0.0.1:5184` | Web uygulaması (HTTP) | Web başlatma profilleri; ayrıca Yerel moddaki yerleşik varsayılan |
 | `localhost:7184` | Web uygulaması (HTTPS) | `ContextIndex (local, https)` profili |
@@ -245,7 +245,7 @@ dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
 | `ContextIndex.UnitTests` | Analizciler (C#, SQL, Markdown ve diğer diller) | EF Core'a başvurmamalıdır: C# analizci testleri, EF türlerinin çözümlenememesine dayanır. |
 | `ContextIndex.IntegrationTests` | Modüller, arama, MCP (gerçek stdio sunucusu da dahil), Git, eklentiler, OpenAPI belgesi, alaka düzeyi | CLI ve eklenti geliştirici aracını alt işlemler olarak başlatır. |
 | `ContextIndex.Web.Tests` | bUnit ile Blazor bileşenleri | Hızlıdır, tarayıcı kullanmaz. |
-| `ContextIndex.E2ETests` | Playwright ile Chromium'da gerçek web uygulaması | Her test sınıfı, geçici bir veri diziniyle, kullanılmayan bir geri döngü (loopback) bağlantı noktasında kendi sunucusunu başlatır. |
+| `ContextIndex.E2ETests` | Playwright ile Chromium'da gerçek web uygulaması | Her test sınıfı, geçici bir veri diziniyle, kullanılmayan bir geri döngü (loopback) portunda kendi sunucusunu başlatır. |
 
 Hepsini tek seferde çalıştırmak için: `pwsh ./scripts/verify.ps1` (Windows PowerShell 5.1:
 `powershell -ExecutionPolicy Bypass -File scripts\verify.ps1`) veya `bash scripts/verify.sh`. Bu betikler araçları geri yükler, Release yapılandırmasını derler
@@ -294,7 +294,7 @@ Performans testleri `Category=Performance` özelliğini taşır. Bunları `-- --
 |---|---|
 | `A compatible .NET SDK was not found` / `global.json` hataları | .NET 11 SDK'yı (11.0.100 veya daha yeni bir sürüm) yükleyin. Visual Studio, .NET 11'i destekleyen bir sürüm olmalıdır. |
 | Derleme bir uyarı nedeniyle başarısız oluyor | Uyarıların hata sayılması bilinçli bir tercihtir: uyarıyı giderin. |
-| 5184 bağlantı noktası zaten kullanımda | Başka bir ContextIndex çalışıyordur (kurulu bir örnek veya önceki bir hata ayıklama oturumu olabilir). Onu durdurun veya bu örneği başka bir URL ile başlatın: `dotnet run --project src/ContextIndex.Web -- --urls http://127.0.0.1:5285`. |
+| 5184 portu zaten kullanımda | Başka bir ContextIndex çalışıyordur (kurulu bir örnek veya önceki bir hata ayıklama oturumu olabilir). Onu durdurun veya bu örneği başka bir URL ile başlatın: `dotnet run --project src/ContextIndex.Web -- --urls http://127.0.0.1:5285`. |
 | Tarayıcı, `https://localhost:7184` adresindeki veya Aspire panosundaki sertifika hakkında uyarı veriyor | `dotnet dev-certs https --trust` komutunu bir kez çalıştırın. |
 | Aspire PostgreSQL profili başarısız oluyor | Docker (veya Podman) çalışıyor olmalıdır. SQLite profili bunların hiçbirini gerektirmez. |
 | İlk Aspire başlatması takılıyor | Aspire CLI bir kez indirilir; ağ erişimi gerekir. |

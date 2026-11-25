@@ -38,7 +38,7 @@ Saklanan günlük kayıtlarında ara, en yenisi önce (next: sonraki sayfanın i
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açmalar) |
-| `text` | sorgu | dize | hayır |  | Tam metin: iletisi, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harf duyarsız). |
+| `text` | sorgu | dize | hayır |  | Tam metin: mesajı, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harf duyarsız). |
 | `minLevel` | sorgu | dize, şu değerlerden biri: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | hayır |  | Kayıtların en düşük düzeyi.<br/>İzin verilen değerler:<br/>- `Trace`: Her şey<br/>- `Debug`: Hata ayıklama ve üzeri<br/>- `Information`: Information ve üzeri<br/>- `Warning`: Uyarılar ve hatalar<br/>- `Error`: Hatalar<br/>- `Critical`: Yalnızca kritik hatalar |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
 | `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
@@ -84,7 +84,7 @@ Canlı izleme: 'after' imlecinden sonraki kayıtlar (en yenisi önce) ve en yeni
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açmalar) |
-| `text` | sorgu | dize | hayır |  | Tam metin: iletisi, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harf duyarsız). |
+| `text` | sorgu | dize | hayır |  | Tam metin: mesajı, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harf duyarsız). |
 | `minLevel` | sorgu | dize, şu değerlerden biri: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | hayır |  | Kayıtların en düşük düzeyi.<br/>İzin verilen değerler:<br/>- `Trace`: Her şey<br/>- `Debug`: Hata ayıklama ve üzeri<br/>- `Information`: Information ve üzeri<br/>- `Warning`: Uyarılar ve hatalar<br/>- `Error`: Hatalar<br/>- `Critical`: Yalnızca kritik hatalar |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
 | `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
@@ -191,7 +191,7 @@ Filtrelenen kayıtları JSON Lines (format=jsonl) veya elektronik tablolar için
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açmalar) |
-| `text` | sorgu | dize | hayır |  | Tam metin: iletisi, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harf duyarsız). |
+| `text` | sorgu | dize | hayır |  | Tam metin: mesajı, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harf duyarsız). |
 | `minLevel` | sorgu | dize, şu değerlerden biri: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | hayır |  | Kayıtların en düşük düzeyi.<br/>İzin verilen değerler:<br/>- `Trace`: Her şey<br/>- `Debug`: Hata ayıklama ve üzeri<br/>- `Information`: Information ve üzeri<br/>- `Warning`: Uyarılar ve hatalar<br/>- `Error`: Hatalar<br/>- `Critical`: Yalnızca kritik hatalar |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
 | `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
