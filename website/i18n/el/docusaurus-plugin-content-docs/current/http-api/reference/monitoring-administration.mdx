@@ -41,6 +41,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Λήψη ενός πακέτου διαγνωστικών χωρίς ευαίσθητα στοιχεία: format=zip (προεπιλογή: diagnostics.json και αρχεία CSV), html (μια αυτόνομη αναφορά) ή pdf (η ίδια αναφορά). Ίδια απόκρυψη σε κάθε μορφή. | Διαχειριστής |
 | [`POST /api/v1/admin/monitoring/alerts/evaluate`](#post-admin-monitoring-alerts-evaluate) | Αξιολόγηση των ορίων ειδοποιήσεων τώρα και επιστροφή των ανοιχτών ειδοποιήσεων. | Διαχειριστής |
 | [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | Εφαρμογή της διατήρησης δεδομένων παρακολούθησης τώρα (διαφορετικά καθημερινά). | Διαχειριστής |
+| [`GET /api/v1/admin/monitoring/knowledge-storage`](#get-admin-monitoring-knowledge-storage) | Ο αποθηκευτικός χώρος γνώσης της κοινόχρηστης βάσης δεδομένων: πάροχος, μέγεθος σε bytes και μια περιγραφή (Παρακολούθηση συστήματος). | Διαχειριστής |
 
 ## `GET /api/v1/admin/monitoring/settings` {#get-admin-monitoring-settings}
 
@@ -906,6 +907,34 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/retention/run"
 ```
 
+## `GET /api/v1/admin/monitoring/knowledge-storage` {#get-admin-monitoring-knowledge-storage}
+
+Ο αποθηκευτικός χώρος γνώσης της κοινόχρηστης βάσης δεδομένων: πάροχος, μέγεθος σε bytes και μια περιγραφή (Παρακολούθηση συστήματος).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageInfo`](#schema-storageinfo) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/knowledge-storage"
+```
+
 ## Σχήματα {#schemas}
 
 Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
@@ -1691,6 +1720,14 @@ curl -X POST \
 | `databaseProvider` | συμβολοσειρά | ναι |  |
 | `items` | πίνακας από [`RetentionItem`](#schema-retentionitem) | όχι |  |
 | `measuredAt` | συμβολοσειρά (date-time) | όχι |  |
+
+### `StorageInfo` {#schema-storageinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `provider` | συμβολοσειρά | ναι |  |
+| `databaseSizeBytes` | ακέραιος (int64), με δυνατότητα null | ναι |  |
+| `description` | συμβολοσειρά | ναι |  |
 
 ### `StorageSummary` {#schema-storagesummary}
 

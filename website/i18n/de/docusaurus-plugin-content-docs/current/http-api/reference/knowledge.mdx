@@ -613,7 +613,7 @@ depth: Tiefe des Ordnerbaums (Standard 2, 0 lässt ihn weg, höchstens 4); inclu
 |---|---|---|---|---|---|
 | `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
 | `depth` | Abfrage | Ganzzahl (int32) | nein |  | Zu verfolgende Beziehungsebenen ab dem Start (Standard 3 für Traces, 1-2 im Explorer). Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 8. |
-| `includePackages` | Abfrage | boolesch | nein |  |  |
+| `includePackages` | Abfrage | boolesch | nein |  | Die externen Pakete auflisten, auf die jedes Unterprojekt verweist (Standard: nur Anzahlen). |
 | `maxNodes` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl Knoten im Ergebnis. Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 1000. |
 
 **Antworten**

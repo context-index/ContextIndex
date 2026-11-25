@@ -613,7 +613,7 @@ depth: folder tree depth (default 2, 0 omits it, at most 4); includePackages=tru
 |---|---|---|---|---|---|
 | `projectId` | path | string | yes |  | Project id (lowercase slug, the id shown under Projects). |
 | `depth` | query | integer (int32) | no |  | Relationship levels to follow from the start (default 3 for traces, 1-2 in the explorer). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 8. |
-| `includePackages` | query | boolean | no |  |  |
+| `includePackages` | query | boolean | no |  | List the external packages each sub-project references (default: counts only). |
 | `maxNodes` | query | integer (int32) | no |  | Maximum nodes in the result. The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 1000. |
 
 **Responses**

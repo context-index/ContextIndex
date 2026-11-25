@@ -47,6 +47,18 @@ toc_max_heading_level: 2
 |---|---|
 | `application/json` | [`CreateUserRequest`](#schema-createuserrequest) |
 
+Παράδειγμα (Ένας αναγνώστης):
+
+```json
+{
+  "userName": "alice",
+  "displayName": "Alice Example",
+  "email": "alice@example.org",
+  "password": "Choose-A-Long-Password-1",
+  "role": "Reader"
+}
+```
+
 **Αποκρίσεις**
 
 | Κατάσταση | Σημασία | Σώμα |
@@ -65,7 +77,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"userName":"alice","displayName":"Alice Example","email":"alice@example.org","password":"Choose-A-Long-Password-1","role":"Reader"}' \
   "http://127.0.0.1:5184/api/v1/admin/users"
 ```
 
@@ -94,6 +106,17 @@ curl -X POST \
 |---|---|
 | `application/json` | [`GrantPermissionRequest`](#schema-grantpermissionrequest) |
 
+Παράδειγμα (Ένας χρήστης διαχειρίζεται ένα έργο):
+
+```json
+{
+  "projectId": "shop-docs",
+  "principalType": "User",
+  "principalId": "alice",
+  "level": "Manage"
+}
+```
+
 **Αποκρίσεις**
 
 | Κατάσταση | Σημασία | Σώμα |
@@ -112,7 +135,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"projectId":"shop-docs","principalType":"User","principalId":"alice","level":"Manage"}' \
   "http://127.0.0.1:5184/api/v1/admin/permissions"
 ```
 
@@ -130,7 +153,7 @@ curl -X POST \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `user` | διαδρομή | συμβολοσειρά | ναι |  |  |
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο χρήστης: id ή όνομα χρήστη. |
 
 **Αποκρίσεις**
 
@@ -147,7 +170,7 @@ curl -X POST \
 
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E"
+  "http://127.0.0.1:5184/api/v1/admin/users/alice"
 ```
 
 ## `PUT /api/v1/admin/users/{user}` {#put-admin-users-user}
@@ -167,7 +190,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `user` | διαδρομή | συμβολοσειρά | ναι |  |  |
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο χρήστης: id ή όνομα χρήστη. |
 | `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Σώμα αιτήματος** (υποχρεωτικό)
@@ -175,6 +198,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | Τύπος περιεχομένου | Σχήμα |
 |---|---|
 | `application/json` | [`UpdateUserRequest`](#schema-updateuserrequest) |
+
+Παράδειγμα (Ορισμός του χρήστη ως συντηρητή):
+
+```json
+{
+  "role": "Maintainer"
+}
+```
 
 **Αποκρίσεις**
 
@@ -194,8 +225,8 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E"
+  -d '{"role":"Maintainer"}' \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice"
 ```
 
 ## `DELETE /api/v1/admin/users/{user}` {#delete-admin-users-user}
@@ -213,7 +244,7 @@ curl -X PUT \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `user` | διαδρομή | συμβολοσειρά | ναι |  |  |
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο χρήστης: id ή όνομα χρήστη. |
 | `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Αποκρίσεις**
@@ -233,7 +264,7 @@ curl -X PUT \
 curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E"
+  "http://127.0.0.1:5184/api/v1/admin/users/alice"
 ```
 
 ## `POST /api/v1/admin/users/{user}/password` {#post-admin-users-user-password}
@@ -251,7 +282,7 @@ curl -X DELETE \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `user` | διαδρομή | συμβολοσειρά | ναι |  |  |
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο χρήστης: id ή όνομα χρήστη. |
 | `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Σώμα αιτήματος** (υποχρεωτικό)
@@ -259,6 +290,14 @@ curl -X DELETE \
 | Τύπος περιεχομένου | Σχήμα |
 |---|---|
 | `application/json` | [`ResetUserPasswordRequest`](#schema-resetuserpasswordrequest) |
+
+Παράδειγμα (Ένας νέος κωδικός πρόσβασης):
+
+```json
+{
+  "password": "Choose-A-Long-Password-2"
+}
+```
 
 **Αποκρίσεις**
 
@@ -278,8 +317,8 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E/password"
+  -d '{"password":"Choose-A-Long-Password-2"}' \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/password"
 ```
 
 ## `POST /api/v1/admin/users/{user}/unlock` {#post-admin-users-user-unlock}
@@ -297,7 +336,7 @@ curl -X POST \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `user` | διαδρομή | συμβολοσειρά | ναι |  |  |
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο χρήστης: id ή όνομα χρήστη. |
 | `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Αποκρίσεις**
@@ -317,7 +356,7 @@ curl -X POST \
 curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E/unlock"
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/unlock"
 ```
 
 ## `POST /api/v1/admin/users/{user}/recovery-codes` {#post-admin-users-user-recovery-codes}
@@ -335,7 +374,7 @@ curl -X POST \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `user` | διαδρομή | συμβολοσειρά | ναι |  |  |
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο χρήστης: id ή όνομα χρήστη. |
 | `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Αποκρίσεις**
@@ -355,7 +394,7 @@ curl -X POST \
 curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E/recovery-codes"
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/recovery-codes"
 ```
 
 ## `POST /api/v1/admin/users/{user}/sign-in-methods/reset` {#post-admin-users-user-sign-in-methods-reset}
@@ -373,7 +412,7 @@ curl -X POST \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `user` | διαδρομή | συμβολοσειρά | ναι |  |  |
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο χρήστης: id ή όνομα χρήστη. |
 | `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Αποκρίσεις**
@@ -393,7 +432,7 @@ curl -X POST \
 curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E/sign-in-methods/reset"
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/sign-in-methods/reset"
 ```
 
 ## `GET /api/v1/admin/users/{user}/sign-in-methods` {#get-admin-users-user-sign-in-methods}
@@ -410,7 +449,7 @@ curl -X POST \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `user` | διαδρομή | συμβολοσειρά | ναι |  |  |
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο χρήστης: id ή όνομα χρήστη. |
 
 **Αποκρίσεις**
 
@@ -427,7 +466,7 @@ curl -X POST \
 
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E/sign-in-methods"
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/sign-in-methods"
 ```
 
 ## `DELETE /api/v1/admin/permissions/{id}` {#delete-admin-permissions-id}
@@ -445,7 +484,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `id` | διαδρομή | ακέραιος (int64) | ναι |  |  |
+| `id` | διαδρομή | ακέραιος (int64) | ναι |  | Id της παραχώρησης δικαιώματος (από το GET /api/v1/admin/permissions).<br/>Εύρος: 1 έως το όριο του διακομιστή. |
 | `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Αποκρίσεις**
@@ -465,7 +504,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/permissions/%3Cid%3E"
+  "http://127.0.0.1:5184/api/v1/admin/permissions/42"
 ```
 
 ## Σχήματα {#schemas}

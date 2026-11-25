@@ -41,6 +41,7 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Télécharger un paquet de diagnostic nettoyé : format=zip (par défaut : diagnostics.json et fichiers CSV), html (un rapport autonome) ou pdf (le même rapport). Masquage identique dans tous les formats. | Administrateur |
 | [`POST /api/v1/admin/monitoring/alerts/evaluate`](#post-admin-monitoring-alerts-evaluate) | Évaluer maintenant les seuils d'alerte et renvoyer les notifications ouvertes. | Administrateur |
 | [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | Appliquer maintenant la rétention de la supervision (sinon quotidiennement). | Administrateur |
+| [`GET /api/v1/admin/monitoring/knowledge-storage`](#get-admin-monitoring-knowledge-storage) | Le stockage des connaissances de la base de données partagée : fournisseur, taille en octets et description (Moniteur système). | Administrateur |
 
 ## `GET /api/v1/admin/monitoring/settings` {#get-admin-monitoring-settings}
 
@@ -906,6 +907,34 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/retention/run"
 ```
 
+## `GET /api/v1/admin/monitoring/knowledge-storage` {#get-admin-monitoring-knowledge-storage}
+
+Le stockage des connaissances de la base de données partagée : fournisseur, taille en octets et description (Moniteur système).
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`StorageInfo`](#schema-storageinfo) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/knowledge-storage"
+```
+
 ## Schémas {#schemas}
 
 Les objets JSON des requêtes et des réponses de cette page. Les noms des propriétés sont en `camelCase` ; les propriétés dont la valeur est `null` sont omises des réponses.
@@ -1691,6 +1720,14 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `databaseProvider` | chaîne | oui |  |
 | `items` | tableau de [`RetentionItem`](#schema-retentionitem) | non |  |
 | `measuredAt` | chaîne (date-time) | non |  |
+
+### `StorageInfo` {#schema-storageinfo}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `provider` | chaîne | oui |  |
+| `databaseSizeBytes` | entier (int64), accepte null | oui |  |
+| `description` | chaîne | oui |  |
 
 ### `StorageSummary` {#schema-storagesummary}
 

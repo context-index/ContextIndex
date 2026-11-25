@@ -613,7 +613,7 @@ depth: profundidad del árbol de carpetas (predeterminado 2, 0 lo omite, como m�
 |---|---|---|---|---|---|
 | `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
 | `depth` | consulta | entero (int32) | no |  | Niveles de relación que se siguen desde el inicio (predeterminado: 3 para trazas, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 8. |
-| `includePackages` | consulta | booleano | no |  |  |
+| `includePackages` | consulta | booleano | no |  | Enumerar los paquetes externos a los que hace referencia cada subproyecto (predeterminado: solo recuentos). |
 | `maxNodes` | consulta | entero (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 1000. |
 
 **Respuestas**

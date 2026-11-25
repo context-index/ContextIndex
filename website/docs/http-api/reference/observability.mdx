@@ -62,8 +62,8 @@ Like the page's second confirmations: an export interval below 5 seconds needs c
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
-| `confirmShortInterval` | query | boolean | no |  |  |
-| `confirmAutoDelete` | query | boolean | no |  |  |
+| `confirmShortInterval` | query | boolean | no |  | Second confirmation for an export interval below 5 seconds (a lot of data and CPU). |
+| `confirmAutoDelete` | query | boolean | no |  | Second confirmation for turning on the automatic deletion of log files (retention or delete-oldest at a size cap). |
 | `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
 
 **Request body** (required)

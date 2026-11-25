@@ -262,4 +262,21 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
         var properties = JsonSerializer.SerializeToNode(new Core.Settings.SystemSettings(), CliOutput.Web)!.AsObject().Select(p => p.Key);
         Assert.All(properties, p => Assert.Contains(keys, k => k == p || k.StartsWith(p + ".", StringComparison.Ordinal)));
     }
+
+    [Fact]
+    public async Task Remote_diagnostics_watch_state_storage_and_hardware_fit()
+    {
+        var diagnostics = await RemoteAsync("diagnostics", "--json");
+        Assert.True(diagnostics.ExitCode == 0, diagnostics.Error);
+        Assert.True(JsonDocument.Parse(diagnostics.Output).RootElement.GetProperty("databaseOk").GetBoolean());
+        var watch = await RemoteAsync("indexing", "watch", "--json");
+        Assert.True(watch.ExitCode == 0, watch.Error);
+        Assert.Contains("alpha", watch.Output, StringComparison.Ordinal);
+        Assert.Equal(0, (await RemoteAsync("monitoring", "knowledge-storage")).ExitCode);
+        var fit = await RemoteAsync("embedding", "hardware", "fit", "--bytes", "120000000", "--json");
+        Assert.True(fit.ExitCode == 0, fit.Error);
+        var missing = await RemoteAsync("embedding", "hardware", "fit");
+        Assert.Equal(2, missing.ExitCode);
+        Assert.Contains("--bytes", missing.Error, StringComparison.Ordinal);
+    }
 }

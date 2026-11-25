@@ -613,7 +613,7 @@ depth: klasör ağacı derinliği (varsayılan 2, 0 ağacı çıkarır, en fazla
 |---|---|---|---|---|---|
 | `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
 | `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyi sayısı (izlerde varsayılan 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
-| `includePackages` | sorgu | mantıksal | hayır |  |  |
+| `includePackages` | sorgu | mantıksal | hayır |  | Her alt projenin başvurduğu harici paketleri listele (varsayılan: yalnızca sayılar). |
 | `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
 
 **Yanıtlar**

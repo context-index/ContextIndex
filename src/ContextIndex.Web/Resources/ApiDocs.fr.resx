@@ -1046,4 +1046,32 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="depth_folder_tree_depth_db59d213" xml:space="preserve"><value>depth : profondeur de l'arborescence des dossiers (2 par défaut, 0 l'omet, 4 au maximum) ; includePackages=true répertorie les paquets externes ; maxNodes (200 par défaut, 1000 au maximum).</value></data>
   <data name="projectId_grants_every_project_6e646a8f" xml:space="preserve"><value>projectId * accorde l'accès à tous les projets. Le rôle de l'utilisateur plafonne l'autorisation : une autorisation Manage accordée à un Reader permet uniquement la lecture (effectiveLevel).</value></data>
   <data name="scopes_read_is_always_296322bb" xml:space="preserve"><value>scopes : read est toujours inclus ; write permet à la clé d'effectuer les actions non administratives du propriétaire via l'API HTTP (gestion des projets, indexation, chat, ses propres notifications), admin aussi l'administration (le propriétaire doit être administrateur ; pas de projectIds). Les portées étendues ne s'appliquent jamais à MCP. ownerUserId (administrateurs) émet la clé pour un autre utilisateur. Une requête effectuée avec une clé d'API ne peut créer des clés que si la clé a la portée admin, et jamais avec plus de portées qu'elle n'en a.</value></data>
+  <data name="A_Twilio_auth_token_60987423" xml:space="preserve"><value>Un jeton d'authentification Twilio</value></data>
+  <data name="A_name_for_the_2aa7e9e7" xml:space="preserve"><value>Un nom pour le modèle dans la réponse (par exemple son dépôt Hugging Face).</value></data>
+  <data name="A_new_password_f1bdef3a" xml:space="preserve"><value>Un nouveau mot de passe</value></data>
+  <data name="A_phone_number_E_7265871c" xml:space="preserve"><value>Un numéro de téléphone (E.164)</value></data>
+  <data name="A_reader_6352afe3" xml:space="preserve"><value>Un lecteur</value></data>
+  <data name="A_user_id_8e3ca058" xml:space="preserve"><value>Un identifiant d'utilisateur</value></data>
+  <data name="A_user_manages_a_d1e8b710" xml:space="preserve"><value>Un utilisateur gère un projet</value></data>
+  <data name="A_user_name_bdd56cc3" xml:space="preserve"><value>Un nom d'utilisateur</value></data>
+  <data name="Administration_Diagnostics_as_one_39d7d575" xml:space="preserve"><value>Administration → Diagnostics en un seul document : version, durée de fonctionnement, état et latence de la base de données, compteurs, configuration (secrets masqués), dossiers, Git, exécutions en cours, problèmes de surveillance, erreurs d'indexation récentes et politique de sources.</value></data>
+  <data name="Disable_the_account_04b038d1" xml:space="preserve"><value>Désactiver le compte</value></data>
+  <data name="Every_reader_reads_every_9cba2dec" xml:space="preserve"><value>Chaque lecteur lit chaque projet</value></data>
+  <data name="German_a659b60d" xml:space="preserve"><value>Allemand</value></data>
+  <data name="List_the_external_packages_1af21334" xml:space="preserve"><value>Lister les paquets externes référencés par chaque sous-projet (par défaut : nombres uniquement).</value></data>
+  <data name="Make_the_user_a_c0d6b045" xml:space="preserve"><value>Faire de l'utilisateur un mainteneur</value></data>
+  <data name="Permission_grant_id_from_803fda40" xml:space="preserve"><value>Identifiant de l'autorisation (issu de GET /api/v1/admin/permissions).</value></data>
+  <data name="Size_of_the_model_33aebf30" xml:space="preserve"><value>Taille des fichiers du modèle en octets.</value></data>
+  <data name="The_caller_s_own_2b87d7f1" xml:space="preserve"><value>Utilisation de MCP par l'appelant lui-même (outils, clients, erreurs, latence) sur une période, comme Mon utilisation (les clés d'API et les jetons OAuth comptent pour leur propriétaire).</value></data>
+  <data name="The_knowledge_storage_of_e90cebb8" xml:space="preserve"><value>Le stockage des connaissances de la base de données partagée : fournisseur, taille en octets et description (Moniteur système).</value></data>
+  <data name="The_user_id_or_3e51e60a" xml:space="preserve"><value>L'utilisateur : id ou nom d'utilisateur.</value></data>
+  <data name="True_for_a_precision_a71ddac5" xml:space="preserve"><value>true pour une précision conçue pour les GPU (fp16) ; false pour int8 ou fp32.</value></data>
+  <data name="Twilio_auth_token_3273c391" xml:space="preserve"><value>Jeton d'authentification Twilio</value></data>
+  <data name="Value_of_the_authentication_dc9a5487" xml:space="preserve"><value>Valeur de l'en-tête d'authentification de la passerelle SMS HTTP</value></data>
+  <data name="Where_a_model_that_2d950f13" xml:space="preserve"><value>Où un modèle pas encore installé pourrait s'exécuter ici : la mémoire dont il a besoin sur le CPU et sur un GPU, l'appareil que la valeur par défaut lui attribuerait et chaque option avec la raison pour laquelle elle ne peut pas fonctionner.</value></data>
+  <data name="Whether_Git_is_available_2891ad83" xml:space="preserve"><value>Si Git est disponible sur le serveur, et l'état de surveillance des projets lisibles avec les dossiers qui ne sont pas surveillés actuellement.</value></data>
+  <data name="bytes_the_size_of_fb1a842e" xml:space="preserve"><value>bytes : la taille de ses fichiers ; gpuRecommended=true pour une précision conçue pour les GPU (fp16). model le nomme dans la réponse. Rien n'est téléchargé.</value></data>
+  <data name="range_24h_7d_default_2b0bc41d" xml:space="preserve"><value>range : 24h, 7d (par défaut), 30d ou 365d ; ou from et to.</value></data>
+  <data name="Second_confirmation_for_an_b1942347" xml:space="preserve"><value>Seconde confirmation pour un intervalle d'export inférieur à 5 secondes (beaucoup de données et de CPU).</value></data>
+  <data name="Second_confirmation_for_turning_56f0ac27" xml:space="preserve"><value>Seconde confirmation pour activer la suppression automatique des fichiers journaux (durée de conservation ou suppression des plus anciens au-delà d'une taille maximale).</value></data>
 </root>

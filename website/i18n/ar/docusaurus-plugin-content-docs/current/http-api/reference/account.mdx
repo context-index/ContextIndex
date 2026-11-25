@@ -11,6 +11,7 @@ toc_max_heading_level: 2
 | نقطة النهاية | الملخص | الوصول |
 |---|---|---|
 | [`PUT /api/v1/account/language`](#put-account-language) | ضبط لغة الواجهة ولغة الإشعارات للمستخدم المستدعي (يُسجَّل في سجل التدقيق). يحتفظ المتصفح بملف تعريف الارتباط الخاص بلغته. | جلسة |
+| [`GET /api/v1/account/usage/mcp`](#get-account-usage-mcp) | استخدام المستدعي نفسه لـ MCP (الأدوات، والعملاء، والأخطاء، وزمن الاستجابة) ضمن نطاق زمني، كما في صفحة استخدامي (تُحتسب مفاتيح API ورموز OAuth لمالكها). | جلسة |
 
 ## `PUT /api/v1/account/language` {#put-account-language}
 
@@ -35,6 +36,14 @@ toc_max_heading_level: 2
 |---|---|
 | `application/json` | [`SetLanguageRequest`](#schema-setlanguagerequest) |
 
+مثال (الألمانية):
+
+```json
+{
+  "language": "de"
+}
+```
+
 **الاستجابات**
 
 | الحالة | المعنى | المتن |
@@ -53,13 +62,132 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"language":"de"}' \
   "http://127.0.0.1:5184/api/v1/account/language"
+```
+
+## `GET /api/v1/account/usage/mcp` {#get-account-usage-mcp}
+
+استخدام المستدعي نفسه لـ MCP (الأدوات، والعملاء، والأخطاء، وزمن الاستجابة) ضمن نطاق زمني، كما في صفحة استخدامي (تُحتسب مفاتيح API ورموز OAuth لمالكها).
+
+range: 24h أو 7d (الافتراضي) أو 30d أو 365d؛ أو from وto.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `range` | الاستعلام | سلسلة نصية | لا | `7d` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك). |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`McpAnalytics`](#schema-mcpanalytics) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/usage/mcp"
 ```
 
 ## المخططات {#schemas}
 
 كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `McpAnalytics` {#schema-mcpanalytics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `tools` | [`RequestAnalytics`](#schema-requestanalytics) | نعم |  |
+| `endpoint` | [`RequestStats`](#schema-requeststats) | نعم |  |
+| `byTransport` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
+| `byClient` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
+| `byClientLabel` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
+| `byUser` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
+| `byProject` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
+| `activeStdioSessions` | عدد صحيح (int32) | لا |  |
+| `activeHttpClients` | عدد صحيح (int32) | لا |  |
+
+### `NamedCount` {#schema-namedcount}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | سلسلة نصية | نعم |  |
+| `count` | عدد صحيح (int64) | نعم |  |
+
+### `RequestAnalytics` {#schema-requestanalytics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `channels` | مصفوفة من السلاسل النصية | نعم |  |
+| `range` | سلسلة نصية | نعم |  |
+| `from` | سلسلة نصية (date-time) | لا |  |
+| `to` | سلسلة نصية (date-time) | لا |  |
+| `resolutionMinutes` | عدد صحيح (int32) | لا |  |
+| `groupBy` | سلسلة نصية | لا |  |
+| `totals` | [`RequestStats`](#schema-requeststats) | نعم |  |
+| `statusCodes` | مصفوفة من [`NamedCount`](#schema-namedcount) | لا |  |
+| `groups` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
+| `series` | مصفوفة من [`RequestTimePoint`](#schema-requesttimepoint) | لا |  |
+| `distinctCallers` | عدد صحيح (int32) | لا |  |
+| `warnings` | مصفوفة من السلاسل النصية | لا |  |
+| `truncated` | قيمة منطقية | لا |  |
+
+### `RequestGroup` {#schema-requestgroup}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | سلسلة نصية | نعم |  |
+| `stats` | [`RequestStats`](#schema-requeststats) | نعم |  |
+
+### `RequestStats` {#schema-requeststats}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `requests` | عدد صحيح (int64) | لا |  |
+| `requestsPerSecond` | عدد (double) | لا |  |
+| `failures` | عدد صحيح (int64) | لا |  |
+| `errorRatePercent` | عدد (double) | لا |  |
+| `timeouts` | عدد صحيح (int64) | لا |  |
+| `timeoutRatePercent` | عدد (double) | لا |  |
+| `cancellations` | عدد صحيح (int64) | لا |  |
+| `rateLimited` | عدد صحيح (int64) | لا |  |
+| `authFailures` | عدد صحيح (int64) | لا |  |
+| `averageMs` | عدد (double) | لا |  |
+| `p50Ms` | عدد (double) | لا |  |
+| `p95Ms` | عدد (double) | لا |  |
+| `p99Ms` | عدد (double) | لا |  |
+| `maxMs` | عدد (double) | لا |  |
+| `requestBytes` | عدد صحيح (int64) | لا |  |
+| `responseBytes` | عدد صحيح (int64) | لا |  |
+| `averageResponseBytes` | عدد (double) | لا |  |
+| `estimatedTokens` | عدد صحيح (int64) | لا |  |
+
+### `RequestTimePoint` {#schema-requesttimepoint}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `start` | سلسلة نصية (date-time) | نعم |  |
+| `requests` | عدد صحيح (int64) | نعم |  |
+| `failures` | عدد صحيح (int64) | نعم |  |
+| `rateLimited` | عدد صحيح (int64) | نعم |  |
+| `authFailures` | عدد صحيح (int64) | نعم |  |
+| `averageMs` | عدد (double) | نعم |  |
+| `p95Ms` | عدد (double) | نعم |  |
 
 ### `SetLanguageRequest` {#schema-setlanguagerequest}
 

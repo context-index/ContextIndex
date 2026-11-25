@@ -17,6 +17,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`GET /api/v1/manage/runs`](#get-manage-runs) | Recent indexing runs of the projects the caller can manage. | Session |
 | [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Cancel a queued or running indexing run. | Session |
 | [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Indexing diagnostics (per file and stage) of the projects the caller can manage, filterable by project, run and severity. | Session |
+| [`GET /api/v1/indexing/watch`](#get-indexing-watch) | Whether Git is available on the server, and the watch state of the readable projects with the folders that are not watched now. | Read |
 
 ## `GET /api/v1/manage/runs` {#get-manage-runs}
 
@@ -130,6 +131,34 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/runs/diagnostics"
 ```
 
+## `GET /api/v1/indexing/watch` {#get-indexing-watch}
+
+Whether Git is available on the server, and the watch state of the readable projects with the folders that are not watched now.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexingWatchStatus`](#schema-indexingwatchstatus) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/indexing/watch"
+```
+
 ## Schemas {#schemas}
 
 The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
@@ -205,5 +234,30 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `peakWorkingSetBytes` | integer (int64) | no |  |
 | `filesPerSecond` | number (double), nullable | no |  |
 | `embeddingsPerSecond` | number (double), nullable | no |  |
+
+### `IndexingWatchStatus` {#schema-indexingwatchstatus}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `gitAvailable` | boolean | yes |  |
+| `projects` | array of [`ProjectWatchState`](#schema-projectwatchstate) | yes |  |
+
+### `ProjectWatchState` {#schema-projectwatchstate}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `mode` | string | yes |  |
+| `watched` | boolean | yes |  |
+| `problems` | array of [`WatchProblem`](#schema-watchproblem) | yes |  |
+
+### `WatchProblem` {#schema-watchproblem}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `folder` | string | yes |  |
+| `message` | string | yes |  |
+| `at` | string (date-time) | yes |  |
 
 {/* END GENERATED API REFERENCE */}

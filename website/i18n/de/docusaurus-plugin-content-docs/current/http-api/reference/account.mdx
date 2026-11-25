@@ -11,6 +11,7 @@ Die Endpunkte der Gruppe *Account*. So liest du diese Seite: [API-Referenz](../r
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
 | [`PUT /api/v1/account/language`](#put-account-language) | Die Sprache der Benutzeroberfläche und der Benachrichtigungen des Aufrufers festlegen (auditiert). Der Browser behält sein eigenes Sprach-Cookie. | Sitzung |
+| [`GET /api/v1/account/usage/mcp`](#get-account-usage-mcp) | Die eigene MCP-Nutzung des Aufrufers (Tools, Clients, Fehler, Latenz) in einem Zeitraum, wie Meine Nutzung (API-Schlüssel und OAuth-Tokens zählen für ihren Besitzer). | Sitzung |
 
 ## `PUT /api/v1/account/language` {#put-account-language}
 
@@ -35,6 +36,14 @@ Die Sprache der Benutzeroberfläche und der Benachrichtigungen des Aufrufers fes
 |---|---|
 | `application/json` | [`SetLanguageRequest`](#schema-setlanguagerequest) |
 
+Beispiel (Deutsch):
+
+```json
+{
+  "language": "de"
+}
+```
+
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
@@ -53,13 +62,132 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"language":"de"}' \
   "http://127.0.0.1:5184/api/v1/account/language"
+```
+
+## `GET /api/v1/account/usage/mcp` {#get-account-usage-mcp}
+
+Die eigene MCP-Nutzung des Aufrufers (Tools, Clients, Fehler, Latenz) in einem Zeitraum, wie Meine Nutzung (API-Schlüssel und OAuth-Tokens zählen für ihren Besitzer).
+
+range: 24h, 7d (Standard), 30d oder 365d; oder from und to.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `range` | Abfrage | Zeichenfolge | nein | `7d` | Zeitfenster bis jetzt (oder stattdessen from und to übergeben). |
+| `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`McpAnalytics`](#schema-mcpanalytics) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/usage/mcp"
 ```
 
 ## Schemas {#schemas}
 
 Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
+
+### `McpAnalytics` {#schema-mcpanalytics}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `tools` | [`RequestAnalytics`](#schema-requestanalytics) | ja |  |
+| `endpoint` | [`RequestStats`](#schema-requeststats) | ja |  |
+| `byTransport` | Array von [`RequestGroup`](#schema-requestgroup) | nein |  |
+| `byClient` | Array von [`RequestGroup`](#schema-requestgroup) | nein |  |
+| `byClientLabel` | Array von [`RequestGroup`](#schema-requestgroup) | nein |  |
+| `byUser` | Array von [`RequestGroup`](#schema-requestgroup) | nein |  |
+| `byProject` | Array von [`RequestGroup`](#schema-requestgroup) | nein |  |
+| `activeStdioSessions` | Ganzzahl (int32) | nein |  |
+| `activeHttpClients` | Ganzzahl (int32) | nein |  |
+
+### `NamedCount` {#schema-namedcount}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `name` | Zeichenfolge | ja |  |
+| `count` | Ganzzahl (int64) | ja |  |
+
+### `RequestAnalytics` {#schema-requestanalytics}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `channels` | Array von Zeichenfolgen | ja |  |
+| `range` | Zeichenfolge | ja |  |
+| `from` | Zeichenfolge (date-time) | nein |  |
+| `to` | Zeichenfolge (date-time) | nein |  |
+| `resolutionMinutes` | Ganzzahl (int32) | nein |  |
+| `groupBy` | Zeichenfolge | nein |  |
+| `totals` | [`RequestStats`](#schema-requeststats) | ja |  |
+| `statusCodes` | Array von [`NamedCount`](#schema-namedcount) | nein |  |
+| `groups` | Array von [`RequestGroup`](#schema-requestgroup) | nein |  |
+| `series` | Array von [`RequestTimePoint`](#schema-requesttimepoint) | nein |  |
+| `distinctCallers` | Ganzzahl (int32) | nein |  |
+| `warnings` | Array von Zeichenfolgen | nein |  |
+| `truncated` | boolesch | nein |  |
+
+### `RequestGroup` {#schema-requestgroup}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `stats` | [`RequestStats`](#schema-requeststats) | ja |  |
+
+### `RequestStats` {#schema-requeststats}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `requests` | Ganzzahl (int64) | nein |  |
+| `requestsPerSecond` | Zahl (double) | nein |  |
+| `failures` | Ganzzahl (int64) | nein |  |
+| `errorRatePercent` | Zahl (double) | nein |  |
+| `timeouts` | Ganzzahl (int64) | nein |  |
+| `timeoutRatePercent` | Zahl (double) | nein |  |
+| `cancellations` | Ganzzahl (int64) | nein |  |
+| `rateLimited` | Ganzzahl (int64) | nein |  |
+| `authFailures` | Ganzzahl (int64) | nein |  |
+| `averageMs` | Zahl (double) | nein |  |
+| `p50Ms` | Zahl (double) | nein |  |
+| `p95Ms` | Zahl (double) | nein |  |
+| `p99Ms` | Zahl (double) | nein |  |
+| `maxMs` | Zahl (double) | nein |  |
+| `requestBytes` | Ganzzahl (int64) | nein |  |
+| `responseBytes` | Ganzzahl (int64) | nein |  |
+| `averageResponseBytes` | Zahl (double) | nein |  |
+| `estimatedTokens` | Ganzzahl (int64) | nein |  |
+
+### `RequestTimePoint` {#schema-requesttimepoint}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `start` | Zeichenfolge (date-time) | ja |  |
+| `requests` | Ganzzahl (int64) | ja |  |
+| `failures` | Ganzzahl (int64) | ja |  |
+| `rateLimited` | Ganzzahl (int64) | ja |  |
+| `authFailures` | Ganzzahl (int64) | ja |  |
+| `averageMs` | Zahl (double) | ja |  |
+| `p95Ms` | Zahl (double) | ja |  |
 
 ### `SetLanguageRequest` {#schema-setlanguagerequest}
 

@@ -69,6 +69,10 @@ public static class MonitoringCommands
             [.. Range, CliOption.Text("metric", "name", "A metric (repeatable).", repeatable: true), CliOption.Text("instance", "id", "One instance.")]);
         yield return Api.Get("monitoring resource-indicator", "", "The compact resource state of the top bar.", "GET /api/v1/admin/monitoring/resource-indicator",
             _ => "api/v1/admin/monitoring/resource-indicator");
+        yield return Api.Get("monitoring knowledge-storage", "", "The knowledge storage of the shared database: provider and size (the System monitor).",
+            "GET /api/v1/admin/monitoring/knowledge-storage", _ => "api/v1/admin/monitoring/knowledge-storage");
+        yield return Api.Get("diagnostics", "", "Administration → Diagnostics: version, uptime, database health and latency, counts, configuration, folders, Git, runs, errors, source policy.",
+            "GET /api/v1/admin/diagnostics", _ => "api/v1/admin/diagnostics");
         yield return Api.Get("monitoring storage", "", "Rows per day and retention of every kind of stored history.", "GET /api/v1/admin/monitoring/storage",
             _ => "api/v1/admin/monitoring/storage");
         yield return Api.Get("monitoring requests", "", "API and MCP request analytics (the API analytics page).", "GET /api/v1/admin/monitoring/requests",
