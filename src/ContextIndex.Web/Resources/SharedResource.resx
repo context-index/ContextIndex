@@ -6002,4 +6002,86 @@
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Only keys of administrators can have the admin scope.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Keys with the admin scope cannot be limited to projects.</value></data>
   <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>Embedding profile not found.</value></data>
+  <data name="PluginLicenseFormat2" xml:space="preserve"><value>Format 2 (seats)</value></data>
+  <data name="PluginLicenseExpiringSoon" xml:space="preserve"><value>The license expires in {0} day(s), on {1}. Apply the renewed license file here; the plugin does not have to be reinstalled.</value></data>
+  <data name="PluginLicenseCustomer" xml:space="preserve"><value>Customer</value></data>
+  <data name="PluginLicenseEmailMatches" xml:space="preserve"><value>Matches the account {0}</value></data>
+  <data name="PluginLicenseEmailMismatch" xml:space="preserve"><value>E-mail does not match an account</value></data>
+  <data name="PluginLicenseEmailRule" xml:space="preserve"><value>License e-mail must match</value></data>
+  <data name="PluginLicenseEmailRule_any-administrator" xml:space="preserve"><value>Any administrator account</value></data>
+  <data name="PluginLicenseEmailRule_specific-user" xml:space="preserve"><value>One chosen account</value></data>
+  <data name="PluginLicenseEdition" xml:space="preserve"><value>Edition</value></data>
+  <data name="PluginLicenseBundle" xml:space="preserve"><value>Plugins in the license</value></data>
+  <data name="PluginLicenseLineage" xml:space="preserve"><value>License · subscription</value></data>
+  <data name="PluginLicensePaste" xml:space="preserve"><value>Paste license</value></data>
+  <data name="PluginLicenseRenewHint" xml:space="preserve"><value>Renewals, extra seats and seat changes are new license files: apply them here, the plugin keeps running and does not have to be reinstalled.</value></data>
+  <data name="PluginLicensePasteTitle" xml:space="preserve"><value>Paste a license file</value></data>
+  <data name="PluginLicensePasteHint" xml:space="preserve"><value>Paste the content of the .cilic file from the publisher (for example from an e-mail).</value></data>
+  <data name="PluginLicensePasteLabel" xml:space="preserve"><value>License file content</value></data>
+  <data name="PluginLicensePasteApply" xml:space="preserve"><value>Apply license</value></data>
+  <data name="PluginLicenseDaysLeft" xml:space="preserve"><value>{0} day(s) left</value></data>
+  <data name="PluginLicenseDaysAgo" xml:space="preserve"><value>expired {0} day(s) ago</value></data>
+  <data name="PluginLicenseState_expiring-soon" xml:space="preserve"><value>Expiring soon</value></data>
+  <data name="PluginLicenseState_seat-not-activated" xml:space="preserve"><value>Seat not activated</value></data>
+  <data name="PluginLicenseState_email-mismatch" xml:space="preserve"><value>E-mail mismatch</value></data>
+  <data name="PluginLicenseState_signature-invalid" xml:space="preserve"><value>Signature invalid</value></data>
+  <data name="PluginLicenseFormat1Binding" xml:space="preserve"><value>Bound to one installation (format 1)</value></data>
+  <data name="PluginSeatsTitle" xml:space="preserve"><value>Seats</value></data>
+  <data name="PluginSeatsCount" xml:space="preserve"><value>{0} seat(s) per {1}</value></data>
+  <data name="PluginSeatKind_installation" xml:space="preserve"><value>installation</value></data>
+  <data name="PluginSeatKind_server" xml:space="preserve"><value>server</value></data>
+  <data name="PluginSeatThis" xml:space="preserve"><value>Seat {0} active here ({1})</value></data>
+  <data name="PluginSeatSource_license" xml:space="preserve"><value>assigned in the license</value></data>
+  <data name="PluginSeatSource_claim" xml:space="preserve"><value>activated locally</value></data>
+  <data name="PluginSeatSource_certificate" xml:space="preserve"><value>seat certificate</value></data>
+  <data name="PluginSeatInstallation" xml:space="preserve"><value>Installation {0} · server {1}</value></data>
+  <data name="PluginSeatEmailMismatch" xml:space="preserve"><value>Seat e-mail {0}:</value></data>
+  <data name="PluginSeatReserved" xml:space="preserve"><value>reserved, not yet activated</value></data>
+  <data name="PluginSeatHere" xml:space="preserve"><value>This installation</value></data>
+  <data name="PluginSeatReleased" xml:space="preserve"><value>Released</value></data>
+  <data name="PluginSeatClaim" xml:space="preserve"><value>Activate here</value></data>
+  <data name="PluginSeatCertificateReleased" xml:space="preserve"><value>released on {0} by {1}</value></data>
+  <data name="PluginSeatCertificateImported" xml:space="preserve"><value>imported on {0} by {1}</value></data>
+  <data name="PluginSeatRequest" xml:space="preserve"><value>Request a seat</value></data>
+  <data name="PluginSeatImport" xml:space="preserve"><value>Import seat certificate</value></data>
+  <data name="PluginSeatImportNamed" xml:space="preserve"><value>Import a seat certificate for {0}</value></data>
+  <data name="PluginSeatDeactivate" xml:space="preserve"><value>Release seat</value></data>
+  <data name="PluginSeatOfflineHint" xml:space="preserve"><value>Offline installations exchange files with the publisher: export a request, send it, import the seat certificate you receive. Releasing a seat creates a signed receipt for the publisher.</value></data>
+  <data name="PluginSeatReceipt" xml:space="preserve"><value>Receipt of {0}, released by {1}</value></data>
+  <data name="PluginSeatReceiptDownload" xml:space="preserve"><value>Download receipt</value></data>
+  <data name="PluginSeatRequestTitle" xml:space="preserve"><value>Request a seat from the publisher</value></data>
+  <data name="PluginSeatRequestHint" xml:space="preserve"><value>The request is signed with the key of this installation. Send the file to the publisher; you receive a seat certificate to import. To move a seat from another device, attach its release receipt.</value></data>
+  <data name="PluginSeatEmail" xml:space="preserve"><value>E-mail of the seat holder</value></data>
+  <data name="PluginSeatEmailHint" xml:space="preserve"><value>Must be the e-mail of an enabled account of this installation.</value></data>
+  <data name="PluginSeatNumber" xml:space="preserve"><value>Seat number (optional)</value></data>
+  <data name="PluginSeatNumberHint" xml:space="preserve"><value>1 to {0}; empty for any free seat.</value></data>
+  <data name="PluginSeatAttachReceipt" xml:space="preserve"><value>Attach release receipt</value></data>
+  <data name="PluginSeatReceiptAttached" xml:space="preserve"><value>Receipt attached</value></data>
+  <data name="PluginSeatActivateOnline" xml:space="preserve"><value>Activate online</value></data>
+  <data name="PluginSeatRequestExport" xml:space="preserve"><value>Download request</value></data>
+  <data name="PluginSeatDeactivateTitle" xml:space="preserve"><value>Release this seat</value></data>
+  <data name="PluginSeatDeactivateWarning" xml:space="preserve"><value>{0} stops doing licensed work on this installation at once; its data is kept. Send the receipt to the publisher so the seat can be used on another installation.</value></data>
+  <data name="PluginSeatDeactivateReason" xml:space="preserve"><value>Reason (optional)</value></data>
+  <data name="PluginSeatDeactivateOnline" xml:space="preserve"><value>Also report the release to the publisher's license service</value></data>
+  <data name="PluginSeatDeactivateConfirm" xml:space="preserve"><value>Release and download receipt</value></data>
+  <data name="PluginSeatFileTooLarge" xml:space="preserve"><value>A seat file has at most 16 KB.</value></data>
+  <data name="PluginSeatRequestExported" xml:space="preserve"><value>The activation request was downloaded. Send it to the publisher.</value></data>
+  <data name="PluginSeatActivated" xml:space="preserve"><value>The seat is active on this installation.</value></data>
+  <data name="PluginSeatDownloadFailed" xml:space="preserve"><value>The file could not be downloaded.</value></data>
+  <data name="PluginLicensesTitle" xml:space="preserve"><value>Licenses</value></data>
+  <data name="PluginLicensesDescription" xml:space="preserve"><value>Every installed plugin license with its state. Licenses are checked offline; ContextIndex notifies administrators before a license expires.</value></data>
+  <data name="PluginLicensesEmpty" xml:space="preserve"><value>No plugin license is installed.</value></data>
+  <data name="PluginLicenseSettings" xml:space="preserve"><value>License settings</value></data>
+  <data name="PluginLicenseWarningDays" xml:space="preserve"><value>Warn before expiry (days)</value></data>
+  <data name="PluginLicenseWarningDaysHint" xml:space="preserve"><value>1 to 365. Administrators are notified then, and again 7 days and 1 day before.</value></data>
+  <data name="PluginLicenseEmailRuleHint" xml:space="preserve"><value>The customer e-mail of a license must belong to this account. Seat e-mails must belong to any enabled account.</value></data>
+  <data name="PluginLicenseEmailUser" xml:space="preserve"><value>Account</value></data>
+  <data name="PluginLicenseAccountsHint" xml:space="preserve"><value>Today e-mails are matched with the user accounts of this installation; a ContextIndex cloud account can take over this role later.</value></data>
+  <data name="PluginLicenseSettingsSaved" xml:space="preserve"><value>The license settings were saved.</value></data>
+  <data name="NtfType_plugin_license_expiring" xml:space="preserve"><value>Plugin license expires soon</value></data>
+  <data name="NtfTitle_plugin_license_expiring" xml:space="preserve"><value>The license of {0} expires in {1} day(s)</value></data>
+  <data name="NtfBody_plugin_license_expiring" xml:space="preserve"><value>It expires on {2}. Apply the renewed license file on the plugins page; no reinstallation is needed.</value></data>
+  <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>Plugin license problem</value></data>
+  <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>License problem of {0}: {1}</value></data>
+  <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} Licensed functions may be disabled; existing data is kept.</value></data>
 </root>

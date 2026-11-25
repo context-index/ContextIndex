@@ -5989,4 +5989,86 @@
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>لا يمكن أن يحمل نطاق admin إلا مفاتيح المسؤولين.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>لا يمكن قصر المفاتيح ذات نطاق admin على مشاريع بعينها.</value></data>
   <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>لم يُعثر على ملف تعريف التضمين.</value></data>
+  <data name="PluginLicenseFormat2" xml:space="preserve"><value>الصيغة 2 (المقاعد)</value></data>
+  <data name="PluginLicenseExpiringSoon" xml:space="preserve"><value>تنتهي صلاحية الترخيص بعد {0} يوم (أيام)، في {1}. طبِّق ملف الترخيص المجدَّد هنا؛ ولا حاجة إلى إعادة تثبيت المكوّن الإضافي.</value></data>
+  <data name="PluginLicenseCustomer" xml:space="preserve"><value>العميل</value></data>
+  <data name="PluginLicenseEmailMatches" xml:space="preserve"><value>يطابق الحساب {0}</value></data>
+  <data name="PluginLicenseEmailMismatch" xml:space="preserve"><value>البريد الإلكتروني لا يطابق أي حساب</value></data>
+  <data name="PluginLicenseEmailRule" xml:space="preserve"><value>يجب أن يطابق البريد الإلكتروني للترخيص</value></data>
+  <data name="PluginLicenseEmailRule_any-administrator" xml:space="preserve"><value>أي حساب مسؤول</value></data>
+  <data name="PluginLicenseEmailRule_specific-user" xml:space="preserve"><value>حساب محدد يُختار</value></data>
+  <data name="PluginLicenseEdition" xml:space="preserve"><value>الإصدار</value></data>
+  <data name="PluginLicenseBundle" xml:space="preserve"><value>المكوّنات الإضافية في الترخيص</value></data>
+  <data name="PluginLicenseLineage" xml:space="preserve"><value>الترخيص · الاشتراك</value></data>
+  <data name="PluginLicensePaste" xml:space="preserve"><value>لصق الترخيص</value></data>
+  <data name="PluginLicenseRenewHint" xml:space="preserve"><value>التجديدات والمقاعد الإضافية وتغييرات المقاعد هي ملفات ترخيص جديدة: طبِّقها هنا، فيستمر المكوّن الإضافي في العمل دون الحاجة إلى إعادة تثبيته.</value></data>
+  <data name="PluginLicensePasteTitle" xml:space="preserve"><value>لصق ملف ترخيص</value></data>
+  <data name="PluginLicensePasteHint" xml:space="preserve"><value>الصق محتوى ملف ‎.cilic‎ الوارد من الناشر (من رسالة بريد إلكتروني مثلًا).</value></data>
+  <data name="PluginLicensePasteLabel" xml:space="preserve"><value>محتوى ملف الترخيص</value></data>
+  <data name="PluginLicensePasteApply" xml:space="preserve"><value>تطبيق الترخيص</value></data>
+  <data name="PluginLicenseDaysLeft" xml:space="preserve"><value>يتبقى {0} يوم (أيام)</value></data>
+  <data name="PluginLicenseDaysAgo" xml:space="preserve"><value>انتهت صلاحيته منذ {0} يوم (أيام)</value></data>
+  <data name="PluginLicenseState_expiring-soon" xml:space="preserve"><value>تنتهي صلاحيته قريبًا</value></data>
+  <data name="PluginLicenseState_seat-not-activated" xml:space="preserve"><value>المقعد غير مفعَّل</value></data>
+  <data name="PluginLicenseState_email-mismatch" xml:space="preserve"><value>عدم تطابق البريد الإلكتروني</value></data>
+  <data name="PluginLicenseState_signature-invalid" xml:space="preserve"><value>التوقيع غير صالح</value></data>
+  <data name="PluginLicenseFormat1Binding" xml:space="preserve"><value>مرتبط بتثبيت واحد (الصيغة 1)</value></data>
+  <data name="PluginSeatsTitle" xml:space="preserve"><value>المقاعد</value></data>
+  <data name="PluginSeatsCount" xml:space="preserve"><value>{0} مقعد (مقاعد) لكل {1}</value></data>
+  <data name="PluginSeatKind_installation" xml:space="preserve"><value>تثبيت</value></data>
+  <data name="PluginSeatKind_server" xml:space="preserve"><value>خادم</value></data>
+  <data name="PluginSeatThis" xml:space="preserve"><value>المقعد {0} مفعَّل هنا ({1})</value></data>
+  <data name="PluginSeatSource_license" xml:space="preserve"><value>مخصَّص في الترخيص</value></data>
+  <data name="PluginSeatSource_claim" xml:space="preserve"><value>مفعَّل محليًا</value></data>
+  <data name="PluginSeatSource_certificate" xml:space="preserve"><value>شهادة المقعد</value></data>
+  <data name="PluginSeatInstallation" xml:space="preserve"><value>التثبيت {0} · الخادم {1}</value></data>
+  <data name="PluginSeatEmailMismatch" xml:space="preserve"><value>البريد الإلكتروني للمقعد {0}:</value></data>
+  <data name="PluginSeatReserved" xml:space="preserve"><value>محجوز ولم يُفعَّل بعد</value></data>
+  <data name="PluginSeatHere" xml:space="preserve"><value>هذا التثبيت</value></data>
+  <data name="PluginSeatReleased" xml:space="preserve"><value>محرَّر</value></data>
+  <data name="PluginSeatClaim" xml:space="preserve"><value>تفعيل هنا</value></data>
+  <data name="PluginSeatCertificateReleased" xml:space="preserve"><value>حُرِّر في {0} بواسطة {1}</value></data>
+  <data name="PluginSeatCertificateImported" xml:space="preserve"><value>استُورد في {0} بواسطة {1}</value></data>
+  <data name="PluginSeatRequest" xml:space="preserve"><value>طلب مقعد</value></data>
+  <data name="PluginSeatImport" xml:space="preserve"><value>استيراد شهادة المقعد</value></data>
+  <data name="PluginSeatImportNamed" xml:space="preserve"><value>استيراد شهادة مقعد لـ {0}</value></data>
+  <data name="PluginSeatDeactivate" xml:space="preserve"><value>تحرير المقعد</value></data>
+  <data name="PluginSeatOfflineHint" xml:space="preserve"><value>تتبادل التثبيتات غير المتصلة الملفات مع الناشر: صدِّر طلبًا وأرسله، ثم استورد شهادة المقعد التي تتلقاها. ويُنشئ تحرير المقعد إيصالًا موقَّعًا للناشر.</value></data>
+  <data name="PluginSeatReceipt" xml:space="preserve"><value>إيصال بتاريخ {0}، حرَّره {1}</value></data>
+  <data name="PluginSeatReceiptDownload" xml:space="preserve"><value>تنزيل الإيصال</value></data>
+  <data name="PluginSeatRequestTitle" xml:space="preserve"><value>طلب مقعد من الناشر</value></data>
+  <data name="PluginSeatRequestHint" xml:space="preserve"><value>يُوقَّع الطلب بمفتاح هذا التثبيت. أرسل الملف إلى الناشر، وستتلقى شهادة مقعد لاستيرادها. ولنقل مقعد من جهاز آخر، أرفق إيصال تحريره.</value></data>
+  <data name="PluginSeatEmail" xml:space="preserve"><value>البريد الإلكتروني لصاحب المقعد</value></data>
+  <data name="PluginSeatEmailHint" xml:space="preserve"><value>يجب أن يكون البريد الإلكتروني لحساب مفعَّل في هذا التثبيت.</value></data>
+  <data name="PluginSeatNumber" xml:space="preserve"><value>رقم المقعد (اختياري)</value></data>
+  <data name="PluginSeatNumberHint" xml:space="preserve"><value>من 1 إلى {0}؛ اتركه فارغًا لأي مقعد شاغر.</value></data>
+  <data name="PluginSeatAttachReceipt" xml:space="preserve"><value>إرفاق إيصال التحرير</value></data>
+  <data name="PluginSeatReceiptAttached" xml:space="preserve"><value>أُرفق الإيصال</value></data>
+  <data name="PluginSeatActivateOnline" xml:space="preserve"><value>التفعيل عبر الإنترنت</value></data>
+  <data name="PluginSeatRequestExport" xml:space="preserve"><value>تنزيل الطلب</value></data>
+  <data name="PluginSeatDeactivateTitle" xml:space="preserve"><value>تحرير هذا المقعد</value></data>
+  <data name="PluginSeatDeactivateWarning" xml:space="preserve"><value>يتوقف {0} فورًا عن العمل المرخَّص في هذا التثبيت، مع الاحتفاظ ببياناته. أرسل الإيصال إلى الناشر ليُتاح استخدام المقعد في تثبيت آخر.</value></data>
+  <data name="PluginSeatDeactivateReason" xml:space="preserve"><value>السبب (اختياري)</value></data>
+  <data name="PluginSeatDeactivateOnline" xml:space="preserve"><value>أبلِغ أيضًا خدمة التراخيص لدى الناشر بالتحرير</value></data>
+  <data name="PluginSeatDeactivateConfirm" xml:space="preserve"><value>التحرير وتنزيل الإيصال</value></data>
+  <data name="PluginSeatFileTooLarge" xml:space="preserve"><value>لا يتجاوز حجم ملف المقعد 16 كيلوبايت.</value></data>
+  <data name="PluginSeatRequestExported" xml:space="preserve"><value>نُزِّل طلب التفعيل. أرسله إلى الناشر.</value></data>
+  <data name="PluginSeatActivated" xml:space="preserve"><value>المقعد مفعَّل في هذا التثبيت.</value></data>
+  <data name="PluginSeatDownloadFailed" xml:space="preserve"><value>تعذَّر تنزيل الملف.</value></data>
+  <data name="PluginLicensesTitle" xml:space="preserve"><value>التراخيص</value></data>
+  <data name="PluginLicensesDescription" xml:space="preserve"><value>جميع تراخيص المكوّنات الإضافية المثبَّتة مع حالتها. يُتحقَّق من التراخيص دون اتصال، ويُنبِّه ContextIndex المسؤولين قبل انتهاء صلاحية أي ترخيص.</value></data>
+  <data name="PluginLicensesEmpty" xml:space="preserve"><value>لا يوجد ترخيص مكوّن إضافي مثبَّت.</value></data>
+  <data name="PluginLicenseSettings" xml:space="preserve"><value>إعدادات التراخيص</value></data>
+  <data name="PluginLicenseWarningDays" xml:space="preserve"><value>التنبيه قبل انتهاء الصلاحية (بالأيام)</value></data>
+  <data name="PluginLicenseWarningDaysHint" xml:space="preserve"><value>من 1 إلى 365. يُنبَّه المسؤولون حينئذٍ، ثم مجددًا قبل 7 أيام وقبل يوم واحد.</value></data>
+  <data name="PluginLicenseEmailRuleHint" xml:space="preserve"><value>يجب أن ينتمي البريد الإلكتروني للعميل في الترخيص إلى هذا الحساب، وأن تنتمي عناوين البريد الإلكتروني للمقاعد إلى أي حساب مفعَّل.</value></data>
+  <data name="PluginLicenseEmailUser" xml:space="preserve"><value>الحساب</value></data>
+  <data name="PluginLicenseAccountsHint" xml:space="preserve"><value>تُطابَق عناوين البريد الإلكتروني حاليًا مع حسابات المستخدمين في هذا التثبيت، ويمكن أن يتولى حساب ContextIndex السحابي هذا الدور لاحقًا.</value></data>
+  <data name="PluginLicenseSettingsSaved" xml:space="preserve"><value>حُفظت إعدادات التراخيص.</value></data>
+  <data name="NtfType_plugin_license_expiring" xml:space="preserve"><value>ترخيص مكوّن إضافي تنتهي صلاحيته قريبًا</value></data>
+  <data name="NtfTitle_plugin_license_expiring" xml:space="preserve"><value>تنتهي صلاحية ترخيص {0} بعد {1} يوم (أيام)</value></data>
+  <data name="NtfBody_plugin_license_expiring" xml:space="preserve"><value>تنتهي صلاحيته في {2}. طبِّق ملف الترخيص المجدَّد في صفحة المكوّنات الإضافية، ولا حاجة إلى إعادة التثبيت.</value></data>
+  <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>مشكلة في ترخيص مكوّن إضافي</value></data>
+  <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>مشكلة في ترخيص {0}: {1}</value></data>
+  <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} قد تكون الوظائف المرخَّصة معطَّلة، ويُحتفظ بالبيانات الموجودة.</value></data>
 </root>
