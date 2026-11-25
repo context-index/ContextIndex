@@ -1990,7 +1990,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Impact header `impact.header` (section): 1 / 2 / 1
     - Copy Mermaid `impact.header.copy-mermaid` (action): 1 / 2 / 1
     - Download Mermaid `impact.header.download-mermaid` (action): 1 / 2 / 1
-  - Incomplete project warning `impact.incomplete-project` (element): 1 / 2 / 1 — **changed**
+  - Incomplete project warning `impact.incomplete-project` (element): 1 / 2 / 1
   - Analyzing `impact.loading` (element): 0 / 1 / 1
   - Not found `impact.not-found` (element): 1 / 2 / 1
   - Impact analysis parameters `impact.parameters` (section): 1 / 2 / 1
@@ -2034,12 +2034,12 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Indexing now `indexing.indexing-now` (section): 4 / 2 / 1 — **changed**
     - Cancel run `indexing.indexing-now.cancel` (action): 4 / 2 / 1 — **changed**
     - No indexing run is active. `indexing.indexing-now.empty` (element): 4 / 2 / 1 — **changed**
-    - All running indexing `indexing.indexing-now.overall` (element): 0 / 0 / 1
+    - All running indexing `indexing.indexing-now.overall` (element): 0 / 0 / 1 — **changed**
     - Pause run `indexing.indexing-now.pause` (action): 4 / 2 / 0 — **changed**
     - Indexing progress of {0} `indexing.indexing-now.progress` (element): 0 / 1 / 1 — **changed**
       - Stage progress `indexing.indexing-now.progress.stage` (element): 0 / 1 / 0
-        - Stage note `indexing.indexing-now.progress.stage.note` (element): 0 / 1 / 0
-        - Workers `indexing.indexing-now.progress.stage.workers` (element): 0 / 1 / 0
+        - Stage note `indexing.indexing-now.progress.stage.note` (element): 0 / 1 / 0 — **changed**
+        - Workers `indexing.indexing-now.progress.stage.workers` (element): 0 / 1 / 0 — **changed**
       - Whole run `indexing.indexing-now.progress.whole-run` (element): 0 / 1 / 0
   - Live updates `indexing.live-updates` (behavior): 3 / 1 / 1 — **changed**
   - Project from the link `indexing.project-filter-query` (behavior): 3 / 1 / 1 — **changed**
@@ -2454,41 +2454,41 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Custom range validation `monitoring.time-range.validation` (behavior): 0 / 0 / 1
 - Operations dashboard `operations` (page, /operations): 3 / 0 / 1 — **changed**
   - Automatic refresh every 30 seconds `operations.auto-refresh` (behavior): 2 / 0 / 1 — **changed**
-  - Indexing errors `operations.errors` (section): 3 / 0 / 1 — **changed**
-    - Indexing errors `operations.errors.table` (element): 3 / 0 / 1 — **changed**
-  - Recent events `operations.events` (section): 3 / 0 / 1 — **changed**
+  - Indexing errors `operations.errors` (section): 3 / 0 / 1
+    - Indexing errors `operations.errors.table` (element): 3 / 0 / 1
+  - Recent events `operations.events` (section): 3 / 0 / 1
     - Run status colours `operations.events.run-status` (behavior): 2 / 0 / 1 — **changed**
   - Operations dashboard `operations.header` (section): 3 / 0 / 1 — **changed**
-    - Overview `operations.header.overview` (action): 3 / 0 / 1 — **changed**
+    - Overview `operations.header.overview` (action): 3 / 0 / 1
     - Refresh `operations.header.refresh` (action): 3 / 0 / 1 — **changed**
   - Service health `operations.health` (section): 3 / 0 / 1 — **changed**
-    - Database `operations.health.database` (element): 3 / 0 / 1 — **changed**
-    - Embedding backlog `operations.health.embedding-backlog` (element): 3 / 0 / 1 — **changed**
-    - Index freshness `operations.health.freshness` (element): 3 / 0 / 1 — **changed**
-    - Indexing runs `operations.health.indexing-runs` (element): 3 / 0 / 1 — **changed**
+    - Database `operations.health.database` (element): 3 / 0 / 1
+    - Embedding backlog `operations.health.embedding-backlog` (element): 3 / 0 / 1
+    - Index freshness `operations.health.freshness` (element): 3 / 0 / 1
+    - Indexing runs `operations.health.indexing-runs` (element): 3 / 0 / 1
     - Monitoring `operations.health.monitoring` (element): 3 / 0 / 1 — **changed**
     - Open alerts `operations.health.open-alerts` (element): 3 / 0 / 1 — **changed**
-  - Indexing activity `operations.indexing` (section): 3 / 0 / 1 — **changed**
+  - Indexing activity `operations.indexing` (section): 3 / 0 / 1
     - Indexing activity `operations.indexing.chart` (element): 3 / 0 / 1 — **changed**
   - Key figures `operations.kpis` (section): 2 / 0 / 1 — **changed**
     - API requests (1 h) `operations.kpis.api` (element): 3 / 0 / 1 — **changed**
-    - CPU · RAM `operations.kpis.cpu-ram` (element): 3 / 0 / 1 — **changed**
+    - CPU · RAM `operations.kpis.cpu-ram` (element): 3 / 0 / 1
     - Documents `operations.kpis.documents` (element): 3 / 0 / 1 — **changed**
-    - Index health (24 h) `operations.kpis.index-health` (element): 3 / 0 / 1 — **changed**
+    - Index health (24 h) `operations.kpis.index-health` (element): 3 / 0 / 1
     - MCP calls (1 h) `operations.kpis.mcp` (element): 3 / 0 / 1 — **changed**
-    - Projects `operations.kpis.projects` (element): 3 / 0 / 1 — **changed**
+    - Projects `operations.kpis.projects` (element): 3 / 0 / 1
   - The operations dashboard could not be loaded. `operations.load-error` (element): 3 / 0 / 1 — **changed**
   - Loading skeleton `operations.loading` (element): 2 / 0 / 1 — **changed**
   - Dashboard meta line `operations.meta` (element): 3 / 0 / 1 — **changed**
   - Monitoring is disabled `operations.monitoring-disabled` (element): 3 / 0 / 1 — **changed**
-  - Resource usage `operations.resources` (section): 3 / 0 / 1 — **changed**
+  - Resource usage `operations.resources` (section): 3 / 0 / 1
     - CPU usage `operations.resources.chart` (element): 3 / 0 / 1 — **changed**
-  - Storage `operations.storage` (section): 3 / 0 / 1 — **changed**
+  - Storage `operations.storage` (section): 3 / 0 / 1
   - API and MCP trends `operations.trends` (section): 3 / 0 / 1 — **changed**
     - Requests per hour `operations.trends.chart` (element): 3 / 0 / 1 — **changed**
 - Projects `projects` (page, /projects): 1 / 0 / 1 — **changed**
   - Project `projects.id` (page): 0 / 1 / 1 — **changed**
-    - Danger zone `projects.id.danger-zone` (section): 0 / 0 / 1 — **changed**
+    - Danger zone `projects.id.danger-zone` (section): 0 / 0 / 1
       - Delete project `projects.id.danger-zone.delete` (action): 0 / 0 / 1 — **changed**
     - Knowledge database `projects.id.database` (section): 0 / 0 / 1 — **changed**
       - Change database `projects.id.database.change-database` (action): 0 / 0 / 1
@@ -2511,10 +2511,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Remove shared copy `projects.id.database.remove-shared-copy` (action): 0 / 0 / 1
       - Shared copy kept `projects.id.database.shared-copy` (element): 0 / 0 / 1
       - Shared database `projects.id.database.shared-storage` (element): 0 / 0 / 1
-    - Save errors `projects.id.error-summary` (element): 0 / 0 / 1 — **changed**
-    - Source folders `projects.id.folders` (section): 0 / 0 / 1 — **changed**
-      - Add folder `projects.id.folders.add-folder` (action): 0 / 0 / 1 — **changed**
-      - Add at least one source folder to index this project. `projects.id.folders.empty` (element): 0 / 0 / 1 — **changed**
+    - Save errors `projects.id.error-summary` (element): 0 / 0 / 1
+    - Source folders `projects.id.folders` (section): 0 / 0 / 1
+      - Add folder `projects.id.folders.add-folder` (action): 0 / 0 / 1
+      - Add at least one source folder to index this project. `projects.id.folders.empty` (element): 0 / 0 / 1
       - New folder `projects.id.folders.folder-editor` (section): 0 / 0 / 1
         - Copy settings snippet `projects.id.folders.folder-editor.copy-settings-snippet` (action): 0 / 0 / 1
         - Enabled `projects.id.folders.folder-editor.enabled` (setting): 0 / 0 / 1
@@ -2531,95 +2531,95 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Folder errors `projects.id.folders.folder-editor.other-errors` (element): 0 / 0 / 1
         - Absolute path `projects.id.folders.folder-editor.path` (setting): 0 / 0 / 1 — **changed**
         - Remote URL `projects.id.folders.folder-editor.remote-url` (setting): 0 / 0 / 1
-        - Remove folder `projects.id.folders.folder-editor.remove` (action): 0 / 0 / 1 — **changed**
+        - Remove folder `projects.id.folders.folder-editor.remove` (action): 0 / 0 / 1
         - Respect .gitignore `projects.id.folders.folder-editor.respect-gitignore` (setting): 0 / 0 / 1
         - Scope `projects.id.folders.folder-editor.scope` (setting): 0 / 0 / 1
         - Worktree `projects.id.folders.folder-editor.worktrees` (element): 0 / 0 / 1
-      - Refresh Git info `projects.id.folders.refresh-git` (action): 0 / 0 / 1 — **changed**
-      - Folders error `projects.id.folders.save-error` (element): 0 / 0 / 1 — **changed**
-      - Allowed source roots `projects.id.folders.source-policy` (element): 0 / 0 / 1 — **changed**
-      - Worktree mixing `projects.id.folders.worktree-mixing` (element): 0 / 0 / 1 — **changed**
-    - General `projects.id.general` (section): 0 / 0 / 1 — **changed**
-      - Description `projects.id.general.description` (setting): 0 / 0 / 1 — **changed**
-      - Embedding model for this project `projects.id.general.embedding-model` (setting): 0 / 0 / 1 — **changed**
-      - Enabled `projects.id.general.enabled` (setting): 0 / 0 / 1 — **changed**
-      - Indexing mode `projects.id.general.indexing-mode` (setting): 0 / 0 / 1 — **changed**
-      - Interval (minutes) `projects.id.general.interval` (setting): 0 / 0 / 1 — **changed**
-      - Name `projects.id.general.name` (setting): 0 / 0 / 1 — **changed**
-      - Switching to {0} `projects.id.general.profile-switch-consequence` (element): 0 / 0 / 1 — **changed**
-      - Project id `projects.id.general.project-id` (element): 0 / 0 / 1 — **changed**
-    - Project `projects.id.header` (section): 0 / 0 / 1 — **changed**
-      - Full rebuild `projects.id.header.full-rebuild` (action): 0 / 0 / 1 — **changed**
-      - Hierarchy `projects.id.header.hierarchy` (action): 0 / 0 / 1 — **changed**
-      - Index now `projects.id.header.index-now` (action): 0 / 0 / 1 — **changed**
-      - Search `projects.id.header.search` (action): 0 / 0 / 1 — **changed**
-      - Statistics & quality `projects.id.header.statistics` (action): 0 / 0 / 1 — **changed**
-      - Watching for changes `projects.id.header.watch-active` (element): 0 / 0 / 1 — **changed**
+      - Refresh Git info `projects.id.folders.refresh-git` (action): 0 / 0 / 1
+      - Folders error `projects.id.folders.save-error` (element): 0 / 0 / 1
+      - Allowed source roots `projects.id.folders.source-policy` (element): 0 / 0 / 1
+      - Worktree mixing `projects.id.folders.worktree-mixing` (element): 0 / 0 / 1
+    - General `projects.id.general` (section): 0 / 0 / 1
+      - Description `projects.id.general.description` (setting): 0 / 0 / 1
+      - Embedding model for this project `projects.id.general.embedding-model` (setting): 0 / 0 / 1
+      - Enabled `projects.id.general.enabled` (setting): 0 / 0 / 1
+      - Indexing mode `projects.id.general.indexing-mode` (setting): 0 / 0 / 1
+      - Interval (minutes) `projects.id.general.interval` (setting): 0 / 0 / 1
+      - Name `projects.id.general.name` (setting): 0 / 0 / 1
+      - Switching to {0} `projects.id.general.profile-switch-consequence` (element): 0 / 0 / 1
+      - Project id `projects.id.general.project-id` (element): 0 / 0 / 1
+    - Project `projects.id.header` (section): 0 / 0 / 1
+      - Full rebuild `projects.id.header.full-rebuild` (action): 0 / 0 / 1
+      - Hierarchy `projects.id.header.hierarchy` (action): 0 / 0 / 1
+      - Index now `projects.id.header.index-now` (action): 0 / 0 / 1
+      - Search `projects.id.header.search` (action): 0 / 0 / 1
+      - Statistics & quality `projects.id.header.statistics` (action): 0 / 0 / 1
+      - Watching for changes `projects.id.header.watch-active` (element): 0 / 0 / 1
     - Indexing now `projects.id.indexing-now` (section): 0 / 1 / 1 — **changed**
       - Cancel run `projects.id.indexing-now.cancel` (action): 0 / 1 / 1 — **changed**
       - Pause run `projects.id.indexing-now.pause` (action): 0 / 1 / 0 — **changed**
-    - Indexing performance (this project) `projects.id.indexing-performance` (section): 0 / 0 / 0 — **changed**
+    - Indexing performance (this project) `projects.id.indexing-performance` (section): 0 / 0 / 0
       - Texts per embedding batch `projects.id.indexing-performance.embedding-batch-size` (setting): 0 / 0 / 0 — **changed**
       - Batches prepared ahead `projects.id.indexing-performance.embedding-queue-depth` (setting): 0 / 0 / 0 — **changed**
       - Embedding batches in flight `projects.id.indexing-performance.embedding-sessions` (setting): 0 / 0 / 0 — **changed**
       - Parse workers `projects.id.indexing-performance.parse-workers` (setting): 0 / 0 / 0 — **changed**
       - More batches in flight than model sessions `projects.id.indexing-performance.sessions-memory-warning` (element): 0 / 0 / 0 — **changed**
-    - Linked projects `projects.id.links` (section): 0 / 0 / 1 — **changed**
-      - Add link `projects.id.links.add-link` (action): 0 / 0 / 1 — **changed**
-      - No linked projects. `projects.id.links.empty` (element): 0 / 0 / 1 — **changed**
-      - Link type `projects.id.links.kind` (setting): 0 / 0 / 1 — **changed**
-      - Project `projects.id.links.project` (setting): 0 / 0 / 1 — **changed**
-      - Remove link `projects.id.links.remove` (action): 0 / 0 / 1 — **changed**
+    - Linked projects `projects.id.links` (section): 0 / 0 / 1
+      - Add link `projects.id.links.add-link` (action): 0 / 0 / 1
+      - No linked projects. `projects.id.links.empty` (element): 0 / 0 / 1
+      - Link type `projects.id.links.kind` (setting): 0 / 0 / 1
+      - Project `projects.id.links.project` (setting): 0 / 0 / 1
+      - Remove link `projects.id.links.remove` (action): 0 / 0 / 1
       - Link rules `projects.id.links.validation` (behavior): 0 / 0 / 1
-    - Live updates `projects.id.live-updates` (behavior): 0 / 0 / 1 — **changed**
-    - Loading project `projects.id.loading` (element): 0 / 0 / 1 — **changed**
-    - Project "{0}" was not found or you do not have access to it. `projects.id.not-found` (element): 0 / 0 / 1 — **changed**
-    - Who can change what `projects.id.permissions` (behavior): 0 / 0 / 2 — **changed**
-    - You can read this project but not change its configuration. `projects.id.read-only` (element): 0 / 0 / 1 — **changed**
-    - Recent runs `projects.id.recent-runs` (section): 0 / 0 / 1 — **changed**
-    - Save changes `projects.id.save-bar` (section): 0 / 0 / 1 — **changed**
-      - Discard changes `projects.id.save-bar.discard` (action): 0 / 0 / 1 — **changed**
-      - Leave without saving `projects.id.save-bar.leave-guard` (behavior): 0 / 0 / 1 — **changed**
-      - Save `projects.id.save-bar.save` (action): 0 / 0 / 1 — **changed**
+    - Live updates `projects.id.live-updates` (behavior): 0 / 0 / 1
+    - Loading project `projects.id.loading` (element): 0 / 0 / 1
+    - Project "{0}" was not found or you do not have access to it. `projects.id.not-found` (element): 0 / 0 / 1
+    - Who can change what `projects.id.permissions` (behavior): 0 / 0 / 2
+    - You can read this project but not change its configuration. `projects.id.read-only` (element): 0 / 0 / 1
+    - Recent runs `projects.id.recent-runs` (section): 0 / 0 / 1
+    - Save changes `projects.id.save-bar` (section): 0 / 0 / 1
+      - Discard changes `projects.id.save-bar.discard` (action): 0 / 0 / 1
+      - Leave without saving `projects.id.save-bar.leave-guard` (behavior): 0 / 0 / 1
+      - Save `projects.id.save-bar.save` (action): 0 / 0 / 1
     - Statistics & quality `projects.id.statistics` (page): 0 / 0 / 1 — **changed**
-      - Back to project `projects.id.statistics.back-to-project` (action): 0 / 0 / 1 — **changed**
-      - Indexing `projects.id.statistics.indexing` (section): 0 / 0 / 1 — **changed**
-        - Content by kind `projects.id.statistics.indexing.content-by-kind` (element): 0 / 0 / 1 — **changed**
-        - Durations and throughput `projects.id.statistics.indexing.durations` (element): 0 / 0 / 1 — **changed**
-        - Embedding model `projects.id.statistics.indexing.embedding-model` (element): 0 / 0 / 1 — **changed**
-        - Recent runs `projects.id.statistics.indexing.recent-runs` (element): 0 / 0 / 1 — **changed**
-        - Reindex estimate `projects.id.statistics.indexing.reindex-estimate` (element): 0 / 0 / 1 — **changed**
-        - Run durations `projects.id.statistics.indexing.run-history-chart` (element): 0 / 0 / 1 — **changed**
+      - Back to project `projects.id.statistics.back-to-project` (action): 0 / 0 / 1
+      - Indexing `projects.id.statistics.indexing` (section): 0 / 0 / 1
+        - Content by kind `projects.id.statistics.indexing.content-by-kind` (element): 0 / 0 / 1
+        - Durations and throughput `projects.id.statistics.indexing.durations` (element): 0 / 0 / 1
+        - Embedding model `projects.id.statistics.indexing.embedding-model` (element): 0 / 0 / 1
+        - Recent runs `projects.id.statistics.indexing.recent-runs` (element): 0 / 0 / 1
+        - Reindex estimate `projects.id.statistics.indexing.reindex-estimate` (element): 0 / 0 / 1
+        - Run durations `projects.id.statistics.indexing.run-history-chart` (element): 0 / 0 / 1
       - Indexing now `projects.id.statistics.indexing-now` (section): 0 / 1 / 1 — **changed**
-      - Key figures `projects.id.statistics.kpis` (section): 0 / 0 / 1 — **changed**
-        - Content size `projects.id.statistics.kpis.content-size` (element): 0 / 0 / 1 — **changed**
-        - Documentation / code files `projects.id.statistics.kpis.docs-code` (element): 0 / 0 / 1 — **changed**
-        - Embedding coverage `projects.id.statistics.kpis.embedding-coverage` (element): 0 / 0 / 1 — **changed**
-        - Entities `projects.id.statistics.kpis.entities` (element): 0 / 0 / 1 — **changed**
-        - Files indexed `projects.id.statistics.kpis.files-indexed` (element): 0 / 0 / 1 — **changed**
-        - Freshness `projects.id.statistics.kpis.freshness` (element): 0 / 0 / 1 — **changed**
-      - Live updates `projects.id.statistics.live-updates` (behavior): 0 / 0 / 1 — **changed**
-      - The project statistics could not be loaded. `projects.id.statistics.load-error` (element): 0 / 0 / 1 — **changed**
-      - Loading statistics `projects.id.statistics.loading` (element): 0 / 0 / 1 — **changed**
-      - Project "{0}" was not found or you do not have access to it. `projects.id.statistics.not-found` (element): 0 / 0 / 1 — **changed**
-      - Knowledge quality `projects.id.statistics.quality` (section): 0 / 0 / 1 — **changed**
-        - Broken document references `projects.id.statistics.quality.broken-references` (element): 0 / 0 / 1 — **changed**
-        - Duplicate entity names `projects.id.statistics.quality.duplicate-names` (element): 0 / 0 / 1 — **changed**
-        - Hierarchy issues and duplicates `projects.id.statistics.quality.hierarchy-duplicates` (element): 0 / 0 / 1 — **changed**
-        - Hierarchy issues `projects.id.statistics.quality.hierarchy-issues` (element): 0 / 0 / 1 — **changed**
-        - Quality score `projects.id.statistics.quality.score` (element): 0 / 0 / 1 — **changed**
-        - Most frequent unresolved targets `projects.id.statistics.quality.top-unresolved` (element): 0 / 0 / 1 — **changed**
-        - Undocumented entities `projects.id.statistics.quality.undocumented` (element): 0 / 0 / 1 — **changed**
-        - Undocumented by kind `projects.id.statistics.quality.undocumented-by-kind` (element): 0 / 0 / 1 — **changed**
-        - Unresolved relations `projects.id.statistics.quality.unresolved` (element): 0 / 0 / 1 — **changed**
-      - Refresh `projects.id.statistics.refresh` (action): 0 / 0 / 1 — **changed**
-      - The index is stale `projects.id.statistics.stale-warning` (element): 0 / 0 / 1 — **changed**
-      - Statistics & quality `projects.id.statistics.tabs` (section): 0 / 0 / 1 — **changed**
+      - Key figures `projects.id.statistics.kpis` (section): 0 / 0 / 1
+        - Content size `projects.id.statistics.kpis.content-size` (element): 0 / 0 / 1
+        - Documentation / code files `projects.id.statistics.kpis.docs-code` (element): 0 / 0 / 1
+        - Embedding coverage `projects.id.statistics.kpis.embedding-coverage` (element): 0 / 0 / 1
+        - Entities `projects.id.statistics.kpis.entities` (element): 0 / 0 / 1
+        - Files indexed `projects.id.statistics.kpis.files-indexed` (element): 0 / 0 / 1
+        - Freshness `projects.id.statistics.kpis.freshness` (element): 0 / 0 / 1
+      - Live updates `projects.id.statistics.live-updates` (behavior): 0 / 0 / 1
+      - The project statistics could not be loaded. `projects.id.statistics.load-error` (element): 0 / 0 / 1
+      - Loading statistics `projects.id.statistics.loading` (element): 0 / 0 / 1
+      - Project "{0}" was not found or you do not have access to it. `projects.id.statistics.not-found` (element): 0 / 0 / 1
+      - Knowledge quality `projects.id.statistics.quality` (section): 0 / 0 / 1
+        - Broken document references `projects.id.statistics.quality.broken-references` (element): 0 / 0 / 1
+        - Duplicate entity names `projects.id.statistics.quality.duplicate-names` (element): 0 / 0 / 1
+        - Hierarchy issues and duplicates `projects.id.statistics.quality.hierarchy-duplicates` (element): 0 / 0 / 1
+        - Hierarchy issues `projects.id.statistics.quality.hierarchy-issues` (element): 0 / 0 / 1
+        - Quality score `projects.id.statistics.quality.score` (element): 0 / 0 / 1
+        - Most frequent unresolved targets `projects.id.statistics.quality.top-unresolved` (element): 0 / 0 / 1
+        - Undocumented entities `projects.id.statistics.quality.undocumented` (element): 0 / 0 / 1
+        - Undocumented by kind `projects.id.statistics.quality.undocumented-by-kind` (element): 0 / 0 / 1
+        - Unresolved relations `projects.id.statistics.quality.unresolved` (element): 0 / 0 / 1
+      - Refresh `projects.id.statistics.refresh` (action): 0 / 0 / 1
+      - The index is stale `projects.id.statistics.stale-warning` (element): 0 / 0 / 1
+      - Statistics & quality `projects.id.statistics.tabs` (section): 0 / 0 / 1
       - API and MCP usage `projects.id.statistics.usage` (section): 0 / 0 / 1
         - Operation `projects.id.statistics.usage.analytics` (element): 0 / 0 / 1
         - The usage could not be loaded. `projects.id.statistics.usage.error` (element): 0 / 0 / 1
         - Time range `projects.id.statistics.usage.range` (element): 0 / 0 / 1
-    - Project statistics tiles `projects.id.stats` (section): 0 / 0 / 1 — **changed**
+    - Project statistics tiles `projects.id.stats` (section): 0 / 0 / 1
     - Structure `projects.id.structure` (section): 0 / 0 / 1
       - Architecture map `projects.id.structure.architecture-map` (action): 0 / 0 / 1
       - Solution `projects.id.structure.containers` (element): 0 / 0 / 1
@@ -2628,26 +2628,26 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Sub-projects `projects.id.structure.sub-projects` (element): 0 / 0 / 1
       - Sub-projects summary `projects.id.structure.summary` (element): 0 / 0 / 1
       - The structure could not be loaded. `projects.id.structure.unavailable` (element): 0 / 0 / 1
-    - Changes are not watched. `projects.id.watch-problem` (element): 0 / 0 / 1 — **changed**
-  - Projects `projects.list` (section): 1 / 0 / 1 — **changed**
+    - Changes are not watched. `projects.id.watch-problem` (element): 0 / 0 / 1
+  - Projects `projects.list` (section): 1 / 0 / 1
     - No projects yet. `projects.list.empty` (element): 1 / 0 / 1 — **changed**
     - Filter projects `projects.list.filter` (element): 1 / 0 / 1 — **changed**
-    - Live updates `projects.list.live-updates` (behavior): 0 / 0 / 1 — **changed**
+    - Live updates `projects.list.live-updates` (behavior): 0 / 0 / 1
     - No project matches the filter. `projects.list.no-match` (element): 1 / 0 / 1 — **changed**
-    - Projects `projects.list.table` (element): 1 / 0 / 1 — **changed**
-      - Database provider `projects.list.table.database` (element): 1 / 0 / 1 — **changed**
+    - Projects `projects.list.table` (element): 1 / 0 / 1
+      - Database provider `projects.list.table.database` (element): 1 / 0 / 1
       - Delete `projects.list.table.delete` (action): 1 / 0 / 1 — **changed**
       - Documents `projects.list.table.documents` (element): 1 / 0 / 1 — **changed**
       - Entities `projects.list.table.entities` (element): 1 / 0 / 1 — **changed**
       - Source folders `projects.list.table.folders` (element): 1 / 0 / 1 — **changed**
-      - Index now `projects.list.table.index-now` (action): 1 / 0 / 1 — **changed**
+      - Index now `projects.list.table.index-now` (action): 1 / 0 / 1
       - Last index `projects.list.table.last-index` (element): 1 / 0 / 1 — **changed**
-      - Name `projects.list.table.name` (element): 1 / 0 / 1 — **changed**
-      - Open `projects.list.table.open` (action): 1 / 0 / 1 — **changed**
+      - Name `projects.list.table.name` (element): 1 / 0 / 1
+      - Open `projects.list.table.open` (action): 1 / 0 / 1
       - Actions for {0} `projects.list.table.row-actions` (behavior): 1 / 0 / 1 — **changed**
       - Status `projects.list.table.status` (element): 1 / 0 / 1 — **changed**
-    - Visible projects `projects.list.visibility` (behavior): 0 / 0 / 1 — **changed**
-  - Loading projects `projects.loading` (element): 0 / 0 / 1 — **changed**
+    - Visible projects `projects.list.visibility` (behavior): 0 / 0 / 1
+  - Loading projects `projects.loading` (element): 0 / 0 / 1
   - Add a project `projects.new` (page): 7 / 0 / 1 — **changed**
     - Administrators only `projects.new.access` (behavior): 6 / 0 / 1 — **changed**
     - Back `projects.new.back` (action): 6 / 0 / 1
@@ -2694,7 +2694,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Project setup steps `projects.new.stepper` (element): 6 / 0 / 1
     - Project summary `projects.new.summary` (element): 6 / 0 / 1
     - Validation `projects.new.validation` (behavior): 1 / 0 / 1 — **changed**
-  - New project `projects.new-project` (action): 1 / 0 / 1 — **changed**
+  - New project `projects.new-project` (action): 1 / 0 / 1
   - Refresh `projects.refresh` (action): 1 / 0 / 1 — **changed**
 - Release notes `release-notes` (page, /release-notes): 2 / 0 / 1
   - No release notes `release-notes.empty` (element): 2 / 0 / 1
@@ -2715,12 +2715,12 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
 - Reports `reports` (page, /reports): 2 / 0 / 1 — **changed**
   - Breakdowns `reports.breakdowns` (element): 2 / 0 / 1 — **changed**
   - Report filters `reports.filters` (section): 2 / 0 / 1 — **changed**
-  - Reports `reports.header` (section): 2 / 0 / 1 — **changed**
+  - Reports `reports.header` (section): 2 / 0 / 1
     - Open HTML report `reports.header.html` (action): 2 / 0 / 1 — **changed**
     - Download PDF `reports.header.pdf` (action): 2 / 0 / 1 — **changed**
   - Report key figures `reports.kpis` (element): 2 / 0 / 1 — **changed**
   - Loading `reports.loading` (element): 1 / 0 / 1 — **changed**
-  - Per project `reports.per-project` (element): 2 / 0 / 1 — **changed**
+  - Per project `reports.per-project` (element): 2 / 0 / 1
   - Which data a user sees `reports.scope` (behavior): 1 / 0 / 1 — **changed**
   - Searches per day `reports.searches-per-day` (element): 2 / 0 / 1 — **changed**
 - Search `search` (page, /search): 2 / 3 / 1

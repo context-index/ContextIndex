@@ -44,7 +44,11 @@
                 <span class="ci-mono ci-muted">@Overall.ToString("0") %</span>
                 @if (Progress.EtaSeconds is { } eta)
                 {
-                    <span class="ci-muted">@L["TimeLeft", Durations.Format(L, eta)]</span>
+                    <span class="ci-muted" data-testid="overall-eta">@L["TimeLeft", Durations.Format(L, eta)]</span>
+                }
+                else if (Progress.Stages.Any(s => s.State is IndexStageStates.Running or IndexStageStates.Waiting))
+                {
+                    <span class="ci-muted" data-testid="overall-eta">@L["EstimatingTimeLeft"]</span>
                 }
             </div>
             <ProgressBar Value="Overall" Label="@L["OverallProgress"]" ValueText="@($"{Overall:0} %")" TestId="overall-progress-bar" />
@@ -57,17 +61,25 @@
                         <span class="ci-stage-name">@StageLabel(stage.Stage)</span>
                         <span class="ci-stage-state ci-stage-state-@stage.State">@StateLabel(stage.State)</span>
                         <span class="ci-mono">@Count(stage.Done)@(stage.Total is { } total ? " / " + Count(total) : "")</span>
+                        @if (stage.Percent is { } stagePercent)
+                        {
+                            <span class="ci-mono ci-muted" data-testid="@($"stage-percent-{stage.Stage}")">@Percent(stagePercent)</span>
+                        }
                         @if (stage.PerSecond is { } rate && stage.State is IndexStageStates.Running or IndexStageStates.Waiting)
                         {
                             <span class="ci-mono ci-muted">@L["StageRate", Rate(rate)]</span>
                         }
-                        @if (stage.EtaSeconds is { } stageEta)
+                        @if (stage.EtaSeconds is { } stageEta && stage.State is IndexStageStates.Running or IndexStageStates.Waiting)
                         {
-                            <span class="ci-muted">@L["TimeLeft", Durations.Format(L, stageEta)]</span>
+                            <span class="ci-muted" data-testid="@($"stage-eta-{stage.Stage}")">@L["TimeLeft", Durations.Format(L, stageEta)]</span>
+                        }
+                        else if (stage.Estimating)
+                        {
+                            <span class="ci-muted" data-testid="@($"stage-eta-{stage.Stage}")">@L["EstimatingTimeLeft"]</span>
                         }
                         @if (stage.QueueDepth > 0)
                         {
-                            <span class="ci-muted">@L["QueuedItems", stage.QueueDepth]</span>
+                            <span class="ci-muted" data-testid="@($"stage-queue-{stage.Stage}")">@QueueText(stage)</span>
                         }
                     </div>
                     @if (stage.Note is { Length: > 0 } note)
@@ -145,7 +157,20 @@
         _ => 0,
     };
 
-    private string StageValueText(IndexStageProgress stage) => stage.Total is { } total ? $"{Count(stage.Done)} / {Count(total)}" : Count(stage.Done);
+    private string StageValueText(IndexStageProgress stage) => stage.Total is { } total
+        ? $"{Count(stage.Done)} / {Count(total)}" + (stage.Percent is { } percent ? $" ({Percent(percent)})" : "")
+        : Count(stage.Done);
+
+    /// <summary>"3 batches (≈ 768 texts) ready for the GPU": what the prepared batches hold and what they wait for.</summary>
+    private string QueueText(IndexStageProgress stage) => (stage.QueueDevice switch
+    {
+        EmbeddingDeviceKinds.Gpu => L["QueueReadyGpu", stage.QueueDepth, Count(stage.QueuedItems)],
+        EmbeddingDeviceKinds.Cpu => L["QueueReadyCpu", stage.QueueDepth, Count(stage.QueuedItems)],
+        EmbeddingDeviceKinds.Remote => L["QueueReadyRemote", stage.QueueDepth, Count(stage.QueuedItems)],
+        _ => L["QueueReady", stage.QueueDepth, Count(stage.QueuedItems)],
+    }).Value;
+
+    private static string Percent(double value) => value.ToString(value is > 0 and < 10 && value % 1 != 0 ? "0.0" : "0", System.Globalization.CultureInfo.CurrentCulture) + " %";
 
     private static Tone StageTone(string state) => state switch
     {

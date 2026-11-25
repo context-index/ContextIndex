@@ -17,6 +17,7 @@ public static class IndexProgressText
         var overall = progress.OverallPercent ?? progress.Percent;
         text.Append(CultureInfo.InvariantCulture, $"{progress.ProjectId}  {progress.Phase}  {overall,5:0.0} %");
         if (progress.EtaSeconds is { } eta) text.Append("  ~").Append(Duration(eta)).Append(" left");
+        else if (progress.Stages.Any(s => s.State is IndexStageStates.Running or IndexStageStates.Waiting)) text.Append("  estimating time left");
         text.Append(CultureInfo.InvariantCulture, $"  files {progress.FilesProcessed}/{progress.FilesTotal}");
         if (progress.EmbeddingsTotal > 0) text.Append(CultureInfo.InvariantCulture, $"  texts {progress.EmbeddingsDone}/{progress.EmbeddingsTotal}");
         if (progress.Errors > 0) text.Append(CultureInfo.InvariantCulture, $"  errors {progress.Errors}");
@@ -24,13 +25,15 @@ public static class IndexProgressText
         text.Append("  ").Append(Bar(overall, 40)).AppendLine("  total");
         foreach (var stage in progress.Stages.Where(s => s.State is not (IndexStageStates.Pending or IndexStageStates.Skipped)))
         {
-            var percent = stage.State == IndexStageStates.Done ? 100 : stage.Total is > 0 and var total ? 100.0 * stage.Done / total : (double?)null;
+            var percent = stage.Percent;
             text.Append("  ").Append(percent is { } p ? Bar(p, 40) : Bar(null, 40)).Append("  ").Append(stage.Stage.PadRight(12)).Append(stage.State.PadRight(8));
             text.Append(CultureInfo.InvariantCulture, $" {stage.Done}").Append(stage.Total is { } t ? "/" + t.ToString(CultureInfo.InvariantCulture) : "").Append(' ').Append(stage.Unit);
+            if (percent is { } shown) text.Append(CultureInfo.InvariantCulture, $" ({shown:0.0} %)");
             if (stage.PerSecond is { } rate && stage.State is IndexStageStates.Running or IndexStageStates.Waiting)
                 text.Append(CultureInfo.InvariantCulture, $"  {rate:0.#}/s");
-            if (stage.EtaSeconds is { } stageEta) text.Append("  ~").Append(Duration(stageEta));
-            if (stage.QueueDepth > 0) text.Append(CultureInfo.InvariantCulture, $"  queue {stage.QueueDepth}");
+            if (stage.EtaSeconds is { } stageEta) text.Append("  ~").Append(Duration(stageEta)).Append(" left");
+            else if (stage.Estimating) text.Append("  estimating time left");
+            if (stage.QueueDepth > 0) text.Append("  ").Append(QueueText(stage));
             text.AppendLine();
             if (!workers || stage.Workers.Count == 0) continue;
             var most = Math.Max(1, stage.Workers.Max(w => w.Done));
@@ -44,6 +47,20 @@ public static class IndexProgressText
             }
         }
         return text.ToString();
+    }
+
+    /// <summary>"4 batches (~768 texts) ready for the GPU": the batches prepared ahead of the stage's workers.</summary>
+    public static string QueueText(IndexStageProgress stage)
+    {
+        var target = stage.QueueDevice switch
+        {
+            EmbeddingDeviceKinds.Gpu => "the GPU",
+            EmbeddingDeviceKinds.Cpu => "the CPU",
+            EmbeddingDeviceKinds.Remote => "the embedding server",
+            _ => stage.Stage == IndexStages.Embed ? "the embedding model" : "the workers",
+        };
+        return string.Create(CultureInfo.InvariantCulture,
+            $"{stage.QueueDepth} {(stage.QueueDepth == 1 ? "batch" : "batches")} (~{stage.QueuedItems} {(stage.QueuedItems == 1 ? "text" : "texts")}) ready for {target}");
     }
 
     /// <summary>"[#####.....]" (ASCII, so every terminal shows it); dots only for an unknown share.</summary>
