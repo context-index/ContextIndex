@@ -161,6 +161,9 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(d => d.Message).HasMaxLength(2000);
             e.HasIndex(d => d.RunId);
             e.HasIndex(d => new { d.ProjectId, d.Id });
+            // The Indexing page and the project status count and list warnings and errors per project: without the severity in an index
+            // every info entry of the projects was read (a run of a large project writes about 100 000 of them).
+            e.HasIndex(d => new { d.ProjectId, d.Severity, d.Id });
         });
         builder.Entity<ProjectPermission>(e =>
         {

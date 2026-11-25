@@ -17,7 +17,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261125093000_ApiKeyScopes";
+    public override string LastMigrationId => "20261125202626_KnowledgeSchemaV3";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -213,6 +213,8 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("RunId");
 
                 b.HasIndex("ProjectId", "Id");
+
+                b.HasIndex("ProjectId", "Severity", "Id");
 
                 b.ToTable("ci_index_diagnostics");
             });
