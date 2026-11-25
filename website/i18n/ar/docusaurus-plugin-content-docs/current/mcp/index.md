@@ -24,7 +24,7 @@ ContextIndex هو **خادم MCP**. يتصل به وكيل برمجة (Claude Co
 
 :::tip[أيهما أستخدم؟]
 
-إذا كان ContextIndex يعمل على حاسوبك الشخصي، فاستخدم **محلي (stdio)**: لا مفتاح ولا شبكة، ولا شيء يلزم إعداده سوى الأمر. وإذا كان ContextIndex يعمل على خادم أو في Docker أو لفريق، فاستخدم **عن بُعد (HTTP)** مع مفتاح API، أو OAuth إذا كان عميلك يدعمه.
+إذا كان ContextIndex يعمل على حاسوبك الشخصي، فاستخدم **محلي (stdio)**: لا مفتاح ولا شبكة، ولا شيء يلزم إعداده سوى الأمر. وإذا كان ContextIndex يعمل على خادم أو في Docker أو لفريق، فاستخدم **عن بُعد (HTTP)** مع مفتاح API، أو OAuth إذا كان العميل يدعمه.
 تتضمّن صفحة [ربط وكيل برمجة](./connect-a-client.md) إعدادات جاهزة لكل عميل.
 
 :::
@@ -38,11 +38,16 @@ ContextIndex هو **خادم MCP**. يتصل به وكيل برمجة (Claude Co
 | `serverInfo.name` | `contextindex` |
 | `serverInfo.version` | إصدار المنتج، وهو نفسه الذي يعرضه `contextindex --version` وواجهة الويب (مثل `0.9.0-beta.1`) |
 | `capabilities` | `tools` و`logging`. لا توجد موارد MCP أو موجّهات: يردّ `resources/list` و`prompts/list` بخطأ JSON-RPC ذي الرمز `-32601` (<span class="ci-msg">Method 'resources/list' is not available.</span>). |
-| `instructions` | تعليمات الخادم أدناه. تضيفها معظم الوكلاء إلى موجّه النظام الخاص بها. |
+| `instructions` | تعليمات الخادم أدناه. يضيفها معظم الوكلاء إلى موجّه النظام الخاص بهم. |
 
-تعليمات الخادم، حرفيًا:
+تعليمات الخادم حرفيًا (يرسلها الخادم بالإنجليزية):
 
-> يوفّر ContextIndex معرفة للقراءة فقط، مدعومة بالمصادر، عن المشاريع البرمجية المفهرسة (التوثيق والشيفرة المصدرية ومخططات قواعد البيانات والعلاقات بينها). ابدأ باستخدام search_knowledge؛ وافتح النص الكامل باستخدام get_document؛ واستخدم get_table_details وget_entity_relationships وtrace_dependencies وanalyze_impact للأسئلة المتعلقة بالبنية. للاستفسار عن المشاريع الفرعية والحلول ومساحات العمل والوحدات والطبقات وكيفية تنظيم المشروع، استدعِ get_project_structure (يسرد get_project_information مجلدات المصادر، وليس المشاريع الفرعية). تتضمّن النتائج استشهادات بالمشروع والمسار وأرقام الأسطر. درجة يقين العلاقة: متحقَّق منه (مثبت بواسطة محلّل أو مُصرِّف)، أو موثَّق (مذكور في التوثيق)، أو مستنتَج (محتمل؛ فقط عند includeInferred=true).
+> ContextIndex provides read-only, source-backed knowledge about indexed software projects (documentation, source code, database
+> schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
+> get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
+> modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
+> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
 تحمل كل أداة تعليقات MCP التوضيحية `readOnlyHint: true` و`destructiveHint: false` و`idempotentHint: true` و`openWorldHint: false`. لذلك يمكن للعملاء الذين يطلبون تأكيدًا قبل تشغيل أدوات «الكتابة» السماح بتشغيل هذه الأدوات دون طلب تأكيد.
 
@@ -79,7 +84,7 @@ ContextIndex هو **خادم MCP**. يتصل به وكيل برمجة (Claude Co
 | `inferred` | مستنتَج باستخدام قواعد استدلالية (تطابق الأسماء أو الإشارات في النص أو اصطلاحات التسمية): علاقة محتملة فقط | لا: مرّر `includeInferred=true` أو `minimumCertainty=inferred` |
 | `unknown` | تعذّر تحديد الهدف (مرجع غير محلول أو ملتبس) | لا: يُبلَّغ عنه ضمن المراجع غير المحلولة |
 
-توضّح الأدلة أيضًا مصدر المعلومة: `scope` (نسخة عمل `local` أو مصدر `approved`)، و`branch` و`commit` في Git، و`uncommitted` للملفات التي تتضمّن تغييرات محلية. تمرّر الوكلاء التي يجب أن تعتمد على معرفة خضعت للمراجعة `approvedOnly=true` و/أو `committedOnly=true`. يشرح [مرجع الأدوات](./tools.md#common-filters) هذه المرشّحات.
+توضّح الأدلة أيضًا مصدر المعلومة: `scope` (نسخة عمل `local` أو مصدر `approved`)، و`branch` و`commit` في Git، و`uncommitted` للملفات التي تتضمّن تغييرات محلية. ويمرّر الوكلاء الذين يجب أن يعتمدوا على معرفة خضعت للمراجعة `approvedOnly=true` و/أو `committedOnly=true`. يشرح [مرجع الأدوات](./tools.md#common-filters) هذه المرشّحات.
 
 ## حالات الاستخدام {#use-cases}
 

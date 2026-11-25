@@ -77,7 +77,7 @@ import Screenshot from '@site/src/components/Screenshot';
 <span class="ci-ui">تم حفظ اتصال PostgreSQL.</span>
 
 أسفل الأزرار: <span class="ci-ui">آخر فحص … (…): ….</span>، مثلًا *آخر فحص قبل 5 دقائق (تلقائي): جاهز لتجهيز
-قواعد بيانات المشاريع.* (<span class="ci-ui">تلقائي</span> أو <span class="ci-ui">عند الحفظ</span> أو <span class="ci-ui">اختبار يدوي</span>؛ <span class="ci-ui">جاهز لتجهيز قواعد بيانات المشاريع</span> أو <span class="ci-ui">غير جاهز (راجع الفحوص)</span>)، و<span class="ci-ui">يُفحص تلقائيًا كل … دقيقة؛ ويُخطَر المسؤولون عند فشل الفحص.</span> تُضبط الفترة عبر `ContextIndex:Storage:ConnectorCheckIntervalMinutes` (القيمة الافتراضية 60، والحد الأدنى 5)؛ وعند ضبطها على 0:
+قواعد بيانات المشاريع.* (<span class="ci-ui">تلقائي</span> أو <span class="ci-ui">عند الحفظ</span> أو <span class="ci-ui">اختبار يدوي</span>؛ <span class="ci-ui">جاهز لتجهيز قواعد بيانات المشاريع</span> أو <span class="ci-ui">غير جاهز (راجع الفحوص)</span>)، و<span class="ci-ui">يُفحص تلقائيًا كل … دقيقة؛ ويُبلَّغ المسؤولون عند فشل الفحص.</span> تُضبط الفترة عبر `ContextIndex:Storage:ConnectorCheckIntervalMinutes` (القيمة الافتراضية 60، والحد الأدنى 5)؛ وعند ضبطها على 0:
 <span class="ci-ui">الفحوص التلقائية متوقفة (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</span> يؤدي فشل فحص تلقائي
 إلى إصدار الإشعار *فشل فحص اتصال PostgreSQL* ([الإشعارات](./notifications#event-types)).
 
@@ -104,16 +104,16 @@ import Screenshot from '@site/src/components/Screenshot';
    <span class="ci-ui">الموصى به لهذا الخادم: …</span> أولًا والأوامر المناسبة لإصدار PostgreSQL المكتشف.
    ويربط النص <span class="ci-ui">منصات أخرى (FreeBSD وAlpine وconda والبناء من المصدر): راجع ملاحظات تثبيت pgvector:</span>
    بملف README الخاص بـ pgvector.
-3. <span class="ci-ui">2. فعّله لقواعد بيانات المشاريع الجديدة</span>: <span class="ci-ui">أنشئ الامتداد مرة واحدة بصفتك مستخدمًا فائقًا في قاعدة البيانات template1. تُنسخ كل قاعدة بيانات جديدة من template1 فترثه:</span> مع SQL وأمر `psql`
+3. <span class="ci-ui">2. فعّله لقواعد بيانات المشاريع الجديدة</span>: <span class="ci-ui">أنشئ الامتداد مرة واحدة بصفتك مستخدمًا فائقًا في قاعدة البيانات template1. تُنسخ كل قاعدة بيانات جديدة من template1 فترثه:</span> مع أوامر SQL وأمر `psql`
    لهذا الخادم واستعلام للتحقق من النتيجة (<span class="ci-ui">تحقّق من النتيجة في template1:</span>). عندما يكون pgvector مثبّتًا
    لكنه غير قابل للاستخدام: <span class="ci-ui">pgvector … مثبّت على الخادم، لكن قواعد بيانات المشاريع الجديدة لا يمكنها تفعيله بعد: فهو ليس امتدادًا موثوقًا، والدور … ليس مستخدمًا فائقًا، وtemplate1 لا يحتويه.</span>
-4. يعيد <span class="ci-ui">الاختبار مجددًا</span> تشغيل الاختبار.
+4. يُشغّل الزر <span class="ci-ui">الاختبار مجددًا</span> الاختبار مرة أخرى.
 
 تجد الخطوات نفسها، مع مزيد من التفاصيل، في [pgvector غير متاح](../troubleshooting/pgvector-not-available).
 
 ### إزالة الاتصال {#remove-the-connection}
 
-يعرض <span class="ci-ui">إزالة الاتصال</span> السؤال <span class="ci-ui">هل تريد إزالة اتصال PostgreSQL؟ لا يمكن إزالته إلا عندما لا يستخدم أي مشروع قاعدة بيانات PostgreSQL.</span> ما دامت المشاريع تستخدمه: <span class="ci-msg">ملف تعريف الاتصال مستخدم في … مشروع (…). انقلها إلى قاعدة بيانات أخرى أولًا.</span> بعد الإزالة: <span class="ci-ui">تمت إزالة اتصال PostgreSQL.</span>
+عند النقر على <span class="ci-ui">إزالة الاتصال</span> يظهر السؤال <span class="ci-ui">هل تريد إزالة اتصال PostgreSQL؟ لا يمكن إزالته إلا عندما لا يستخدم أي مشروع قاعدة بيانات PostgreSQL.</span> ما دامت المشاريع تستخدمه: <span class="ci-msg">ملف تعريف الاتصال مستخدم في … مشروع (…). انقلها إلى قاعدة بيانات أخرى أولًا.</span> بعد الإزالة: <span class="ci-ui">تمت إزالة اتصال PostgreSQL.</span>
 
 ## المشاريع الجديدة {#new-projects}
 
@@ -125,7 +125,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-ui">PostgreSQL</span> | <span class="ci-ui">قاعدة بيانات منفصلة على خادم PostgreSQL (pgvector، فهرسة متزامنة).</span> معطَّل حتى يُحفظ اتصال يستطيع مستخدمه إنشاء قواعد بيانات. |
 | <span class="ci-ui">قاعدة بيانات مشتركة</span> | <span class="ci-ui">وضع التوافق: الجداول المشتركة في قاعدة بيانات الإدارة.</span> متاح فقط مع `ContextIndex:Storage:AllowSharedStorage=true`؛ وإلا: <span class="ci-ui">قاعدة البيانات المشتركة متاحة للمشاريع الجديدة في وضع التوافق فقط (ContextIndex:Storage:AllowSharedStorage).</span> |
 
-يحفظ <span class="ci-ui">حفظ الإعداد الافتراضي</span> الاختيار (<span class="ci-ui">تم الحفظ.</span>، إجراء التدقيق `storage.defaults-updated`).
+يحفظ الزر <span class="ci-ui">حفظ الإعداد الافتراضي</span> الاختيار (<span class="ci-ui">تم الحفظ.</span>، إجراء التدقيق `storage.defaults-updated`).
 يؤدي اختيار PostgreSQL إلى اختبار الاتصال أولًا. ويظل بإمكانك اختيار قاعدة بيانات أخرى لكل مشروع في معالج المشروع.
 
 ## قواعد بيانات المشاريع {#project-databases}
@@ -153,7 +153,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 <Screenshot
   name="database-connections/usage"
-  alt="قسم الاتصالات مع SQLite: ملف قاعدة بيانات الإدارة وحجمه ووضع السجل والمهلات وقواعد بيانات المشاريع SQLite"
+  alt="قسم الاتصالات مع SQLite: ملف قاعدة بيانات الإدارة وحجمه ووضع السجل والمهلات وقواعد بيانات المشاريع من نوع SQLite"
   marks={[
     {n: 1, region: 'sqlite'},
     {n: 2, region: 'journal'},
@@ -161,7 +161,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-<span class="ci-ui">مجمّعات الاتصال في هذه العملية والاتصالات المستخدمة وحدود الخادم. لا تُعرض كلمات المرور ولا سلاسل الاتصال أبدًا.</span> يُعيد <span class="ci-ui">تحديث</span> قراءتها.
+<span class="ci-ui">مجمّعات الاتصال في هذه العملية والاتصالات المستخدمة وحدود الخادم. لا تُعرض كلمات المرور ولا سلاسل الاتصال أبدًا.</span> ويعيد الزر <span class="ci-ui">تحديث</span> قراءتها.
 
 1. <span class="ci-ui">قاعدة بيانات الإدارة SQLite</span>: <span class="ci-ui">الملف</span>، <span class="ci-ui">الحجم</span>،
    <span class="ci-ui">مهلة الانشغال</span>، <span class="ci-ui">مهلة الأمر</span> و<span class="ci-ui">قواعد بيانات المشاريع SQLite</span> (عددها ومجلدها). <span class="ci-ui">لا يوجد في SQLite حد لاتصالات الخادم. في وضع WAL تواصل عمليات البحث القراءة أثناء كتابة الفهرسة، وتُعاد محاولة قاعدة البيانات المقفلة حتى تنتهي المهلات.</span>
@@ -196,7 +196,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-msg">أدخل اسم دور PostgreSQL صالحًا.</span> | اسم المستخدم غير صالح. | 63 حرفًا بحد أقصى. |
 | <span class="ci-msg">كلمة المرور مطلوبة.</span> | اتصال جديد بلا كلمة مرور. | |
 | <span class="ci-msg">يجب أن يختلف دور وقت التشغيل عن دور التهيئة (أو أن يُترك فارغًا).</span> | المستخدم نفسه في الحالتين. | اترك مستخدم وقت التشغيل فارغًا أو استخدم دورًا آخر. |
-| <span class="ci-msg">اختر ملف شهادة من مجلد الشهادات في دليل البيانات.</span> | ملف الشهادة الجذرية غير موجود. | ضع الملف في `<data>/certificates` وأعد التحميل. |
+| <span class="ci-msg">اختر ملف شهادة من مجلد الشهادات في دليل البيانات.</span> | ملف شهادة الجذر غير موجود. | ضع الملف في `<data>/certificates` وأعد التحميل. |
 | <span class="ci-msg">يجب أن تكون مهلة الاتصال بين 1 و300 ثانية.</span> | | |
 | <span class="ci-msg">أدخل اسم قاعدة بيانات صالحًا.</span> | قاعدة بيانات الصيانة غير صالحة. | |
 | <span class="ci-msg">يوجد بالفعل ملف تعريف اتصال …. عدّله أو استبدله؛ لا يُسمح بملف تعريف ثانٍ.</span> | أنشأ مسؤولان ملفًا في الوقت نفسه. | أعد تحميل الصفحة. |
@@ -208,8 +208,8 @@ import Screenshot from '@site/src/components/Screenshot';
 - **المشاريع الكبيرة على PostgreSQL والبقية على SQLite.** احفظ الاتصال، وأبقِ SQLite الخيار الافتراضي، وانقل المشاريع الكبيرة
   باستخدام *تغيير قاعدة البيانات*. يقترح ContextIndex ذلك: يظهر الإشعار *مشروع SQLite كبير* بدءًا من 50,000 مقطع أو 1 GB
   (`ContextIndex:Storage:LargeSqliteProjectChunks`، `LargeSqliteProjectSizeMb`).
-- **الحد الأدنى من الامتيازات.** أنشئ دور تهيئة لديه `CREATEDB` (من دون امتيازات المستخدم الفائق)، ودور تشغيل منفصلًا من دون هذا الامتياز.
-- **خادم PostgreSQL مُدار في السحابة.** وضع TLS «اشتراط» مع التحقق من صحة الشهادة، والشهادة الجذرية لمزوّد الخدمة في
+- **الحد الأدنى من الامتيازات.** أنشئ دور تهيئة لديه `CREATEDB` (من دون امتيازات المستخدم الفائق)، ودور وقت تشغيل منفصلًا من دون هذا الامتياز.
+- **خادم PostgreSQL مُدار في السحابة.** وضع TLS «اشتراط» مع التحقق من صحة الشهادة، وشهادة الجذر الخاصة بمزوّد الخدمة في
   `<data>/certificates`، مع تفعيل pgvector؛ راجع [PostgreSQL](../installation/postgresql).
 
 ## صفحات ذات صلة {#related-pages}
