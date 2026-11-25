@@ -7,14 +7,14 @@
    vectors). Facts only; the actions (re-embed on another device) are in the row's menu. *@
 @if (Space is { } space)
 {
-    <div class="ci-evs" data-testid="embedding-vector-space" data-reference="@space.ReferenceDevice" data-state="@(space.State?.Action.ToString() ?? "none")">
+    <div class="ci-evs" data-testid="embedding-vector-space" data-ui-id="admin.models.hardware-tab.profiles.vector-space" data-reference="@space.ReferenceDevice" data-state="@(space.State?.Action.ToString() ?? "none")">
         <div class="ci-muted ci-xs ci-break">
             @(space.ReferenceDevice is { } reference ? L["EmbHwVectorsOn", DeviceName(reference, space.ReferenceDeviceName)] : L["EmbHwVectorsNew"])
         </div>
         @switch (space.State)
         {
             case { Action: EmbeddingGuardAction.Pause } paused:
-                <div class="ci-xs ci-warning-text ci-break" role="status" data-testid="embedding-vector-paused">
+                <div class="ci-xs ci-warning-text ci-break" role="status" data-testid="embedding-vector-paused" data-ui-id="admin.models.hardware-tab.profiles.vector-space.paused">
                     @L["EmbHwPaused", DeviceName(paused.Device, paused.DeviceName), DeviceName(paused.ReferenceDevice, paused.ReferenceDeviceName)]
                 </div>
                 break;
