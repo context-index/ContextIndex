@@ -14,7 +14,7 @@ Pour comprendre cette page et les exemples `curl` : [Référence de l'API](../r
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Lister les clés d'API de l'appelant (administrateurs : toutes les clés avec all=true). | Session |
-| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Créer une clé d'API en lecture seule. Le secret n'est renvoyé qu'une seule fois. | Session |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Créer une clé d'API (en lecture seule par défaut ; portées write et admin). Le secret n'est renvoyé qu'une seule fois. | Session |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Révoquer immédiatement une clé d'API. | Session |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
@@ -23,8 +23,8 @@ Lister les clés d'API de l'appelant (administrateurs : toutes les clés avec a
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -47,18 +47,20 @@ Lister les clés d'API de l'appelant (administrateurs : toutes les clés avec a
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/account/api-keys"
 ```
 
 ## `POST /api/v1/account/api-keys` {#post-account-api-keys}
 
-Créer une clé d'API en lecture seule. Le secret n'est renvoyé qu'une seule fois.
+Créer une clé d'API (en lecture seule par défaut ; portées write et admin). Le secret n'est renvoyé qu'une seule fois.
+
+scopes : read est toujours inclus ; write permet à la clé d'effectuer les actions non administratives du propriétaire via l'API HTTP (gestion des projets, indexation, chat, ses propres notifications), admin aussi l'administration (le propriétaire doit être administrateur ; pas de projectIds). Les portées étendues ne s'appliquent jamais à MCP. ownerUserId (administrateurs) émet la clé pour un autre utilisateur. Une requête effectuée avec une clé d'API ne peut créer des clés que si la clé a la portée admin, et jamais avec plus de portées qu'elle n'en a.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -101,7 +103,7 @@ Exemple (Clé pour un pipeline CI, un projet, 90 jours) :
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"name":"CI pipeline","projectIds":["shop-backend"],"expiresInDays":90}' \
@@ -114,8 +116,8 @@ Révoquer immédiatement une clé d'API.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -141,7 +143,7 @@ Révoquer immédiatement une clé d'API.
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
@@ -163,6 +165,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `expiresAt` | chaîne (date-time), accepte null | oui |  |
 | `lastUsedAt` | chaîne (date-time), accepte null | oui |  |
 | `revokedAt` | chaîne (date-time), accepte null | oui |  |
+| `scopes` | tableau de chaînes | oui |  |
 
 ### `CreateApiKeyRequest` {#schema-createapikeyrequest}
 
@@ -171,6 +174,8 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `name` | chaîne | oui |  |
 | `projectIds` | tableau de chaînes, accepte null | oui |  |
 | `expiresInDays` | entier (int32), accepte null | oui |  |
+| `scopes` | tableau de chaînes, accepte null | non |  |
+| `ownerUserId` | chaîne, accepte null | non |  |
 
 ### `CreatedApiKeyResponse` {#schema-createdapikeyresponse}
 
@@ -182,5 +187,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `secret` | chaîne | oui |  |
 | `expiresAt` | chaîne (date-time), accepte null | oui |  |
 | `projectIds` | tableau de chaînes | oui |  |
+| `scopes` | tableau de chaînes | oui |  |
+| `ownerUserId` | chaîne | oui |  |
 
 {/* END GENERATED API REFERENCE */}

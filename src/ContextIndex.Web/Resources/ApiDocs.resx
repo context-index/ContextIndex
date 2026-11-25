@@ -111,7 +111,6 @@
   <data name="Branch_tag_or_commit_e61c6e42" xml:space="preserve"><value>Branch, tag or commit to index in GitMode.Ref / GitMode.RemoteMirror modes.</value></data>
   <data name="Breadth_first_neighbourhood_of_b7b21eb4" xml:space="preserve"><value>Breadth-first neighbourhood of an entity (features, documents, classes, methods, services, tables, columns, keys, triggers, procedures, endpoints, diagrams) with provenance on every relationship. Ambiguous names return 409 with candidates. Bounded: depth, maxNodes and maxEdges are capped by the server's graph limits; completeness reports truncation, omitted nodes and edges, scan limits, unresolved references, excluded inferred relations and cycles. Nodes have stable, project-qualified ids (entities of different projects are never merged); pass node ids in expand to load more lazily. Edges aggregate relations (count) and carry their strongest evidence (document, lines, certainty, resolution, provenance). Projects whose database fails are listed in failedProjects (partial result).</value></data>
   <data name="Browser_session_ccf3756d" xml:space="preserve"><value>Browser session</value></data>
-  <data name="Browser_session_from_account_86ec67e5" xml:space="preserve"><value>Browser session from /account/login. Nothing to enter on /api/docs: the browser sends the HttpOnly session cookie with every request of the page. Required by management and administration endpoints; state-changing requests must also send X-Requested-With: ContextIndex.</value></data>
   <data name="Built_in_ONNX_model_a5fd90f7" xml:space="preserve"><value>Built-in ONNX model</value></data>
   <data name="Built_in_embedding_model_89f31910" xml:space="preserve"><value>Built-in embedding model (catalog id) to use; its preset profile is created when no profile uses it yet.</value></data>
   <data name="Built_in_embedding_model_eb8387d2" xml:space="preserve"><value>Built-in embedding model id (catalog id from GET /api/v1/admin/models).</value></data>
@@ -167,7 +166,6 @@
   <data name="Copy_to_PostgreSQL_18c1e292" xml:space="preserve"><value>Copy to PostgreSQL</value></data>
   <data name="Create_a_conversation_with_42d22baa" xml:space="preserve"><value>Create a conversation with a scope (project: one project, projects: several, all: every readable project), the answer modes (projectSearch, webSearch; null = the administrator's defaults), an optional (activated) model and options within the administrator's limits.</value></data>
   <data name="Create_a_project_and_c4e5f0a0" xml:space="preserve"><value>Create a project and its knowledge database.</value></data>
-  <data name="Create_a_read_only_3cab1352" xml:space="preserve"><value>Create a read-only API key. The secret is returned once.</value></data>
   <data name="Create_or_update_an_507eeba3" xml:space="preserve"><value>Create or update an embedding profile (audited).</value></data>
   <data name="Create_the_connection_profile_b220cf02" xml:space="preserve"><value>Create the connection profile of a connector type (409 when one already exists: one profile per type).</value></data>
   <data name="Created_d70b9e24" xml:space="preserve"><value>Created</value></data>
@@ -517,8 +515,6 @@
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Re-scan the plugins directory, activate approved plugins that are not loaded and deactivate plugins without approval.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>Read a document by project and path.</value></data>
   <data name="Read_a_document_line_c38018fc" xml:space="preserve"><value>Read a document (line-range paging).</value></data>
-  <data name="Read_only_API_key_251c36cd" xml:space="preserve"><value>Read-only API key as 'Authorization: Bearer cix_...' (create one under API Access in the web UI; the secret is shown once). Knowledge and graph explorer endpoints only; OAuth access tokens of MCP clients use the same header.</value></data>
-  <data name="Read_only_API_key_46dbcbda" xml:space="preserve"><value>Read-only API key (cix_...) in the X-Api-Key header. Same keys as the Bearer scheme; knowledge and graph explorer endpoints only.</value></data>
   <data name="Read_only_knowledge_retrieval_fb957027" xml:space="preserve"><value>Read-only knowledge retrieval (search, documents, hierarchy, entities, graph traces, impact analysis, tables, graph explorer) for
 tools and AI assistants, and — with a browser session — project management and administration. JSON in camelCase, enums as
 strings, nulls omitted.
@@ -940,8 +936,6 @@ server and answered with a generic **500**.</value></data>
   <data name="problem_details_errors_the_39a1e3a3" xml:space="preserve"><value>[problem details](../errors#the-format)</value></data>
   <data name="Public_no_credentials_needed_c7838f9e" xml:space="preserve"><value>Public: no credentials needed.</value></data>
   <data name="Read_any_authenticated_caller_bcc9a5d6" xml:space="preserve"><value>Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`.</value></data>
-  <data name="Session_a_signed_in_90ce2e3d" xml:space="preserve"><value>Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)).</value></data>
-  <data name="Administrator_the_administrator_role_5182ddc1" xml:space="preserve"><value>Administrator: the administrator role.</value></data>
   <data name="None_dc937b59" xml:space="preserve"><value>None</value></data>
   <data name="API_key_in_X_812a95b8" xml:space="preserve"><value>API key in `X-Api-Key`</value></data>
   <data name="Authorization_Bearer_with_an_8a25c3e4" xml:space="preserve"><value>`Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`)</value></data>
@@ -1012,4 +1006,73 @@ server and answered with a generic **500**.</value></data>
   <data name="Daily_spot_checks_a_b60df69f" xml:space="preserve"><value>Daily spot checks, a decision after 3 days</value></data>
   <data name="Re_embed_on_this_8a6a06a1" xml:space="preserve"><value>Re-embed on this machine's device</value></data>
   <data name="Keep_waiting_for_the_d0d012d2" xml:space="preserve"><value>Keep waiting for the device</value></data>
+  <data name="API_key_cix_in_6b6b0b1d" xml:space="preserve"><value>API key (cix_...) in the X-Api-Key header. Same keys as the Bearer scheme. Every key reads knowledge; management endpoints need a key with the write scope, administration endpoints one with the admin scope.</value></data>
+  <data name="API_key_as_Authorization_96779ff1" xml:space="preserve"><value>API key as 'Authorization: Bearer cix_...' (create one under API Access in the web UI or with contextindex api-keys create; the secret is shown once). Management endpoints need a key with the write scope, administration endpoints one with the admin scope. OAuth access tokens of MCP clients use the same header and only read.</value></data>
+  <data name="API_keys_need_the_036129ca" xml:space="preserve"><value>API keys need the scope `{0}`; OAuth access tokens get `403`</value></data>
+  <data name="Account_7e1b0d56" xml:space="preserve"><value>Account</value></data>
+  <data name="Administrator_the_administrator_role_03b6d035" xml:space="preserve"><value>Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope).</value></data>
+  <data name="Administrators_cannot_remove_their_506dc697" xml:space="preserve"><value>Administrators cannot remove their own administrator role or disable themselves, and the last administrator stays one.</value></data>
+  <data name="Browser_session_from_account_026ce401" xml:space="preserve"><value>Browser session from /account/login. Nothing to enter on /api/docs: the browser sends the HttpOnly session cookie with every request of the page. Works for every endpoint; state-changing requests must also send X-Requested-With: ContextIndex.</value></data>
+  <data name="Change_a_user_s_3c930f8d" xml:space="preserve"><value>Change a user's display name, e-mail, role or enabled state (omitted values stay; audited old → new).</value></data>
+  <data name="Clear_a_sign_in_b8951ed5" xml:space="preserve"><value>Clear a sign-in lockout (audited).</value></data>
+  <data name="Create_a_local_user_d475f185" xml:space="preserve"><value>Create a local user with a role (audited).</value></data>
+  <data name="Create_an_API_key_46f9b6d1" xml:space="preserve"><value>Create an API key (read-only by default; scopes write and admin). The secret is returned once.</value></data>
+  <data name="Delete_a_user_their_975eb519" xml:space="preserve"><value>Delete a user, their API keys and permission grants (not your own account; audited).</value></data>
+  <data name="Delete_an_embedding_profile_283d2324" xml:space="preserve"><value>Delete an embedding profile; its projects use the default profile, its hardware choice is forgotten (audited). Stored vectors stay until maintenance removes unused ones.</value></data>
+  <data name="Embed_a_test_sentence_c7a1da98" xml:space="preserve"><value>Embed a test sentence with the profile's provider and report the outcome and the vector length (loads a local model; audited).</value></data>
+  <data name="Every_embedding_profile_with_4249b0a6" xml:space="preserve"><value>Every embedding profile with its projects, chunks and the chunks still lacking vectors of its model (the embedding progress).</value></data>
+  <data name="Grant_or_change_a_f54769e3" xml:space="preserve"><value>Grant (or change) a project permission to a user, a role or an identity-provider group (audited old → new level).</value></data>
+  <data name="Invalidate_a_local_user_65216009" xml:space="preserve"><value>Invalidate a local user's recovery codes; the user sees a new set at the next sign-in (audited).</value></data>
+  <data name="Like_the_page_s_80974cc1" xml:space="preserve"><value>Like the page's second confirmations: an export interval below 5 seconds needs confirmShortInterval=true, turning on automatic deletion of log files (retention or delete-oldest at a size cap) needs confirmAutoDelete=true; without them: 400.</value></data>
+  <data name="Live_use_of_the_3be97a79" xml:space="preserve"><value>Live use of the models: per embedding profile and chat model where it runs (CPU, GPU, server), whether it is loaded, indexing and searching now, and the process's CPU and memory.</value></data>
+  <data name="One_user_by_id_3e4217fd" xml:space="preserve"><value>One user (by id or user name) with roles, lockout, recovery codes and the counts of their sign-in methods.</value></data>
+  <data name="Queue_an_indexing_run_29fdb280" xml:space="preserve"><value>Queue an indexing run for every project of the profile that has chunks without its vectors (audited).</value></data>
+  <data name="Remove_an_SMS_provider_01a7e070" xml:space="preserve"><value>Remove an SMS provider secret (audited).</value></data>
+  <data name="Remove_every_second_factor_56bf5ef0" xml:space="preserve"><value>Remove every second factor and passkey of a local user and end their sessions (audited with the methods before and after).</value></data>
+  <data name="Replace_the_sign_in_afff16e5" xml:space="preserve"><value>Replace the sign-in policy (validated; audited old → new). SMS codes can be allowed only after a successful test SMS with the same provider settings.</value></data>
+  <data name="Revoke_a_project_permission_b921f208" xml:space="preserve"><value>Revoke a project permission (audited).</value></data>
+  <data name="Send_a_test_SMS_394f1b38" xml:space="preserve"><value>Send a test SMS with the saved provider settings and record the result (the condition for allowing SMS codes; audited, number masked).</value></data>
+  <data name="Session_a_signed_in_96a8ca4f" xml:space="preserve"><value>Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)).</value></data>
+  <data name="Set_a_new_password_5727f752" xml:space="preserve"><value>Set a new password for a local user (unlocks the account, ends its sessions; new recovery codes at the next sign-in; audited).</value></data>
+  <data name="Set_the_caller_s_336e5945" xml:space="preserve"><value>Set the caller's language of the interface and of their notifications (audited). The browser keeps its own language cookie.</value></data>
+  <data name="Sign_in_methods_477be867" xml:space="preserve"><value>Sign-in methods</value></data>
+  <data name="Store_an_SMS_provider_c3f0f349" xml:space="preserve"><value>Store an SMS provider secret encrypted (the value is never returned or recorded; audited).</value></data>
+  <data name="Sub_projects_of_a_e528f6f0" xml:space="preserve"><value>Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree.</value></data>
+  <data name="The_password_must_meet_9d0dab8e" xml:space="preserve"><value>The password must meet the password policy (at least 12 characters). The user saves recovery codes at the first sign-in and sets up a second factor when the sign-in policy requires one.</value></data>
+  <data name="The_sign_in_methods_e8859a41" xml:space="preserve"><value>The sign-in methods of a user as an administrator sees them (kind, name, masked target; never a key).</value></data>
+  <data name="The_sign_in_policy_d6444831" xml:space="preserve"><value>The sign-in policy, how many local accounts have a second factor it accepts, which SMS secrets are stored and the last SMS test.</value></data>
+  <data name="The_stored_chat_model_b3d3f483" xml:space="preserve"><value>The stored chat model events (loads, unloads, failures, placement), newest first, filtered by model, kind and time (Administration → AI models → Events).</value></data>
+  <data name="Users_and_access_98fa9327" xml:space="preserve"><value>Users and access</value></data>
+  <data name="Verify_the_files_of_a126b12a" xml:space="preserve"><value>Verify the files of an installed embedding model (catalog or Hugging Face) against their hashes (audited with the result).</value></data>
+  <data name="depth_folder_tree_depth_db59d213" xml:space="preserve"><value>depth: folder tree depth (default 2, 0 omits it, at most 4); includePackages=true lists external packages; maxNodes (default 200, at most 1000).</value></data>
+  <data name="projectId_grants_every_project_6e646a8f" xml:space="preserve"><value>projectId * grants every project. The user's role caps the grant: a Manage grant to a Reader reads only (effectiveLevel).</value></data>
+  <data name="scopes_read_is_always_296322bb" xml:space="preserve"><value>scopes: read is always included; write lets the key do the owner's non-administrative actions over the HTTP API (project management, indexing, chat, own notifications), admin also administration (owner must be an administrator; no projectIds). Elevated scopes never apply on MCP. ownerUserId (administrators) issues the key for another user. A request with an API key may create keys only when the key has the admin scope, and never with more scopes than it has.</value></data>
+  <data name="A_Twilio_auth_token_60987423" xml:space="preserve"><value>A Twilio auth token</value></data>
+  <data name="A_name_for_the_2aa7e9e7" xml:space="preserve"><value>A name for the model in the answer (for example its Hugging Face repository).</value></data>
+  <data name="A_new_password_f1bdef3a" xml:space="preserve"><value>A new password</value></data>
+  <data name="A_phone_number_E_7265871c" xml:space="preserve"><value>A phone number (E.164)</value></data>
+  <data name="A_reader_6352afe3" xml:space="preserve"><value>A reader</value></data>
+  <data name="A_user_id_8e3ca058" xml:space="preserve"><value>A user id</value></data>
+  <data name="A_user_manages_a_d1e8b710" xml:space="preserve"><value>A user manages a project</value></data>
+  <data name="A_user_name_bdd56cc3" xml:space="preserve"><value>A user name</value></data>
+  <data name="Administration_Diagnostics_as_one_39d7d575" xml:space="preserve"><value>Administration → Diagnostics as one document: version, uptime, database health and latency, counts, configuration (secrets redacted), folders, Git, running runs, watch problems, recent indexing errors and the source policy.</value></data>
+  <data name="Disable_the_account_04b038d1" xml:space="preserve"><value>Disable the account</value></data>
+  <data name="Every_reader_reads_every_9cba2dec" xml:space="preserve"><value>Every reader reads every project</value></data>
+  <data name="German_a659b60d" xml:space="preserve"><value>German</value></data>
+  <data name="List_the_external_packages_1af21334" xml:space="preserve"><value>List the external packages each sub-project references (default: counts only).</value></data>
+  <data name="Make_the_user_a_c0d6b045" xml:space="preserve"><value>Make the user a maintainer</value></data>
+  <data name="Permission_grant_id_from_803fda40" xml:space="preserve"><value>Permission grant id (from GET /api/v1/admin/permissions).</value></data>
+  <data name="Size_of_the_model_33aebf30" xml:space="preserve"><value>Size of the model's files in bytes.</value></data>
+  <data name="The_caller_s_own_2b87d7f1" xml:space="preserve"><value>The caller's own MCP usage (tools, clients, errors, latency) in a range, like My usage (API keys and OAuth tokens count for their owner).</value></data>
+  <data name="The_knowledge_storage_of_e90cebb8" xml:space="preserve"><value>The knowledge storage of the shared database: provider, size in bytes and a description (System monitor).</value></data>
+  <data name="The_user_id_or_3e51e60a" xml:space="preserve"><value>The user: id or user name.</value></data>
+  <data name="True_for_a_precision_a71ddac5" xml:space="preserve"><value>True for a precision made for GPUs (fp16); false for int8 or fp32.</value></data>
+  <data name="Twilio_auth_token_3273c391" xml:space="preserve"><value>Twilio auth token</value></data>
+  <data name="Value_of_the_authentication_dc9a5487" xml:space="preserve"><value>Value of the authentication header of the HTTP SMS gateway</value></data>
+  <data name="Where_a_model_that_2d950f13" xml:space="preserve"><value>Where a model that is not installed yet could run here: memory it needs on the CPU and a GPU, the device the default would give it and every option with the reason it cannot work.</value></data>
+  <data name="Whether_Git_is_available_2891ad83" xml:space="preserve"><value>Whether Git is available on the server, and the watch state of the readable projects with the folders that are not watched now.</value></data>
+  <data name="bytes_the_size_of_fb1a842e" xml:space="preserve"><value>bytes: the size of its files; gpuRecommended=true for a precision made for GPUs (fp16). model names it in the answer. Nothing is downloaded.</value></data>
+  <data name="range_24h_7d_default_2b0bc41d" xml:space="preserve"><value>range: 24h, 7d (default), 30d or 365d; or from and to.</value></data>
+  <data name="Second_confirmation_for_an_b1942347" xml:space="preserve"><value>Second confirmation for an export interval below 5 seconds (a lot of data and CPU).</value></data>
+  <data name="Second_confirmation_for_turning_56f0ac27" xml:space="preserve"><value>Second confirmation for turning on the automatic deletion of log files (retention or delete-oldest at a size cap).</value></data>
 </root>

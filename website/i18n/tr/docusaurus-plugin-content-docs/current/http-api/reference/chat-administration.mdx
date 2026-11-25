@@ -40,6 +40,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/admin/chat/secrets`](#get-admin-chat-secrets) | Hangi gizli değerlerin saklandığı (değerler asla döndürülmez). | Yönetici |
 | [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Bir gizli değeri şifrelenmiş olarak sakla (erişimi kısıtlı depolar için huggingface-token; OpenAI uyumlu uç nokta için openai-api-key); değer olmadan denetim kaydına alınır. | Yönetici |
 | [`DELETE /api/v1/admin/chat/secrets/{name}`](#delete-admin-chat-secrets-name) | Kayıtlı bir gizli değeri kaldır. | Yönetici |
+| [`GET /api/v1/admin/chat/model-events`](#get-admin-chat-model-events) | Saklanan sohbet modeli olayları (yüklemeler, bellekten kaldırmalar, hatalar, yerleşim), en yenisi önce; modele, türe ve zamana göre filtrelenir (Yönetim → Yapay zekâ modelleri → Olaylar). | Yönetici |
 
 ## `GET /api/v1/admin/chat/models` {#get-admin-chat-models}
 
@@ -47,8 +48,8 @@ Katalog (sabitlenmiş depolar, revizyonlar, SHA-256, lisanslar, bellek tahminler
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
@@ -65,7 +66,7 @@ Katalog (sabitlenmiş depolar, revizyonlar, SHA-256, lisanslar, bellek tahminler
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models"
 ```
 
@@ -75,8 +76,8 @@ Paylaşılan çalışma zamanı: çalışan ve kuyruktaki üretimler, yüklü mo
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
@@ -93,7 +94,7 @@ Paylaşılan çalışma zamanı: çalışan ve kuyruktaki üretimler, yüklü mo
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/health"
 ```
 
@@ -103,8 +104,8 @@ GPU'yu yeniden dene: hatırlanan bir GPU hatasını unut (başarısız başlatma
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -129,7 +130,7 @@ GPU'yu yeniden dene: hatırlanan bir GPU hatasını unut (başarısız başlatma
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/gpu/retry"
 ```
@@ -140,8 +141,8 @@ Sohbeti etkinleştir; varsayılan, etkinleştirilmiş ve proje bazında modeller
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -253,7 +254,7 @@ Sohbeti etkinleştir; varsayılan, etkinleştirilmiş ve proje bazında modeller
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":90,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false},"remoteEndpointsConsent":false,"webSearchConsent":false}' \
@@ -266,8 +267,8 @@ Bir katalog kimliğini, depo dosyasını veya Hugging Face bağlantısını sabi
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -307,7 +308,7 @@ Bir katalog kimliğini, depo dosyasını veya Hugging Face bağlantısını sabi
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"catalogId":"qwen2.5-7b-instruct-q4_k_m","licenseAccepted":true}' \
@@ -320,8 +321,8 @@ Devam eden, duraklatılmış (sürdürülebilir), başarısız ve tamamlanmış 
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
@@ -338,7 +339,7 @@ Devam eden, duraklatılmış (sürdürülebilir), başarısız ve tamamlanmış 
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/downloads"
 ```
 
@@ -348,8 +349,8 @@ Bir indirmeyi başlat veya sürdür (licenseAccepted=true gerekir; denetim kayd�
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -390,7 +391,7 @@ Bir indirmeyi başlat veya sürdür (licenseAccepted=true gerekir; denetim kayd�
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"catalogId":"qwen2.5-7b-instruct-q4_k_m","licenseAccepted":true}' \
@@ -403,8 +404,8 @@ Bir indirmeyi iptal et (kısmi dosya devam ettirmek için saklanır) veya tamame
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -431,7 +432,7 @@ Bir indirmeyi iptal et (kısmi dosya devam ettirmek için saklanır) veya tamame
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/downloads/qwen2.5-7b-instruct-q4_k_m"
 ```
@@ -442,8 +443,8 @@ Kurulu bir modeli kaldır (önce bellekten kaldırılır; üretim sürerken redd
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -469,7 +470,7 @@ Kurulu bir modeli kaldır (önce bellekten kaldırılır; üretim sürerken redd
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m"
 ```
@@ -480,8 +481,8 @@ Kurulu bir modelin SHA-256 değerini hesapla; elle kopyalanmış bir katalog dos
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -507,7 +508,7 @@ Kurulu bir modelin SHA-256 değerini hesapla; elle kopyalanmış bir katalog dos
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m/verify"
 ```
@@ -518,8 +519,8 @@ Tek bir modelin kendi cihazını ayarla: null (otomatik: tüm modeller için var
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -557,7 +558,7 @@ Tek bir modelin kendi cihazını ayarla: null (otomatik: tüm modeller için var
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{}' \
@@ -570,8 +571,8 @@ Paylaşılan çalışma zamanının canlı durumu: üretimler ve kuyruk (tüm mo
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
@@ -588,7 +589,7 @@ Paylaşılan çalışma zamanının canlı durumu: üretimler ve kuyruk (tüm mo
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/runtime"
 ```
 
@@ -598,8 +599,8 @@ Bir modeli ilk sorudan önce, zaten yüklü modellerin yanına belleğe yükle (
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -638,7 +639,7 @@ Bir modeli ilk sorudan önce, zaten yüklü modellerin yanına belleğe yükle (
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
@@ -651,8 +652,8 @@ Bir modeli yeniden yükle (yeni ayarlar, yeni bir GPU planı); model üretim yap
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -691,7 +692,7 @@ Bir modeli yeniden yükle (yeni ayarlar, yeni bir GPU planı); model üretim yap
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
@@ -704,8 +705,8 @@ Tek bir modeli bellekten kaldır. Modelin çalışan yanıtları beklenir (yeni 
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -745,7 +746,7 @@ Tek bir modeli bellekten kaldır. Modelin çalışan yanıtları beklenir (yeni 
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"model":"qwen2.5-7b-instruct-q4_k_m","force":false}' \
@@ -758,8 +759,8 @@ Yüklü tüm modelleri bellekten kaldır (her biri çalışan yanıtlarını bek
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -784,7 +785,7 @@ Yüklü tüm modelleri bellekten kaldır (her biri çalışan yanıtlarını bek
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/runtime/unload"
 ```
@@ -795,8 +796,8 @@ Hugging Face üzerinde GGUF depoları ara (dışarıya tek bir HTTPS isteği).
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -819,7 +820,7 @@ Hugging Face üzerinde GGUF depoları ara (dışarıya tek bir HTTPS isteği).
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/search?q=qwen2.5%20instruct"
 ```
 
@@ -829,8 +830,8 @@ Hugging Face üzerinde filtrelerle GGUF modelleri ara: parametreler (milyar), ni
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -862,7 +863,7 @@ Hugging Face üzerinde filtrelerle GGUF modelleri ara: parametreler (milyar), ni
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/models?q=qwen2.5%20instruct"
 ```
 
@@ -872,8 +873,8 @@ Web arama sağlayıcısını "test" sorgusuyla test et (ayarların kaydedilmesi 
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -921,7 +922,7 @@ Web arama sağlayıcısını "test" sorgusuyla test et (ayarların kaydedilmesi 
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true}' \
@@ -934,8 +935,8 @@ Tüm kullanıcıların sohbet analizi: toplamlar; kullanıcı, model ve gün baz
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -962,7 +963,7 @@ Tüm kullanıcıların sohbet analizi: toplamlar; kullanıcı, model ve gün baz
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/analytics"
 ```
 
@@ -972,8 +973,8 @@ Gün, kullanıcı ve model bazında sohbet kullanımı (CSV olarak).
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -1000,7 +1001,7 @@ Gün, kullanıcı ve model bazında sohbet kullanımı (CSV olarak).
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/analytics.csv"
 ```
 
@@ -1010,8 +1011,8 @@ Bir deponun commit, lisans ve erişim kısıtlaması bilgileri ile boyut ve SHA-
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -1035,7 +1036,7 @@ Bir deponun commit, lisans ve erişim kısıtlaması bilgileri ile boyut ve SHA-
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/repository?repository=Qwen%2FQwen2.5-7B-Instruct-GGUF"
 ```
 
@@ -1045,8 +1046,8 @@ Hangi gizli değerlerin saklandığı (değerler asla döndürülmez).
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
@@ -1063,7 +1064,7 @@ Hangi gizli değerlerin saklandığı (değerler asla döndürülmez).
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/secrets"
 ```
 
@@ -1073,8 +1074,8 @@ Bir gizli değeri şifrelenmiş olarak sakla (erişimi kısıtlı depolar için 
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -1114,7 +1115,7 @@ Bir gizli değeri şifrelenmiş olarak sakla (erişimi kısıtlı depolar için 
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"value":"hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}' \
@@ -1127,8 +1128,8 @@ Kayıtlı bir gizli değeri kaldır.
 
 | | |
 |---|---|
-| Erişim | Yönetici: yönetici rolü. |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -1154,9 +1155,48 @@ Kayıtlı bir gizli değeri kaldır.
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/secrets/huggingface-token"
+```
+
+## `GET /api/v1/admin/chat/model-events` {#get-admin-chat-model-events}
+
+Saklanan sohbet modeli olayları (yüklemeler, bellekten kaldırmalar, hatalar, yerleşim), en yenisi önce; modele, türe ve zamana göre filtrelenir (Yönetim → Yapay zekâ modelleri → Olaylar).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `model` | sorgu | dize | hayır |  | Yalnızca bu sohbet modeli (model kimliği). |
+| `kind` | sorgu | dize | hayır |  | Dahil edilecek belge türleri (birden fazlası için tekrarlayın), örneğin markdown, csharp, sql, typescript, yaml.<br/>Yaygın değerler:<br/>- `markdown`: Markdown dokümantasyonu<br/>- `csharp`: C# kaynak dosyaları<br/>- `sql`: SQL betikleri ve şemaları<br/>- `typescript`: TypeScript kaynak dosyaları |
+| `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
+| `page` | sorgu | tam sayı (int32) | hayır | `1` | Sonuç sayfası (1 ile başlar).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `pageSize` | sorgu | tam sayı (int32) | hayır | `10` | Sayfa başına sonuç sayısı (varsayılan 10, varsayılan ayarlarla en fazla 50). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 50 arası. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ModelEventPage`](#schema-modeleventpage) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/model-events"
 ```
 
 ## Şemalar {#schemas}
@@ -1693,6 +1733,14 @@ Tür: şu değerlerden biri: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`
 | `changed` | mantıksal | hayır |  |
 | `applies` | dize | evet |  |
 
+### `ModelEventPage` {#schema-modeleventpage}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `items` | [`StoredModelEvent`](#schema-storedmodelevent) dizisi | evet |  |
+| `total` | tam sayı (int32) | evet |  |
+| `models` | dize dizisi | evet |  |
+
 ### `ModelInstanceStatus` {#schema-modelinstancestatus}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -1994,6 +2042,14 @@ Bir stratejinin modelin çalışma zamanı ayarlarına eklediği, türü belirli
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `device` | dize, null olabilir | evet |  |
+
+### `StoredModelEvent` {#schema-storedmodelevent}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | tam sayı (int64) | evet |  |
+| `model` | dize | evet |  |
+| `event` | [`ModelRuntimeEvent`](#schema-modelruntimeevent) | evet |  |
 
 ### `VerifyResult` {#schema-verifyresult}
 

@@ -14,7 +14,7 @@ toc_max_heading_level: 2
 | Τελικό σημείο | Σύνοψη | Πρόσβαση |
 |---|---|---|
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Λίστα των κλειδιών API του καλούντος (διαχειριστές: όλα τα κλειδιά με all=true). | Συνεδρία |
-| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Δημιουργία κλειδιού API μόνο για ανάγνωση. Το μυστικό επιστρέφεται μία φορά. | Συνεδρία |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Δημιουργία κλειδιού API (από προεπιλογή μόνο για ανάγνωση· εύρη write και admin). Το μυστικό επιστρέφεται μία φορά. | Συνεδρία |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Άμεση ανάκληση ενός κλειδιού API. | Συνεδρία |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
@@ -23,8 +23,8 @@ toc_max_heading_level: 2
 
 | | |
 |---|---|
-| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -47,18 +47,20 @@ toc_max_heading_level: 2
 **Παράδειγμα**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/account/api-keys"
 ```
 
 ## `POST /api/v1/account/api-keys` {#post-account-api-keys}
 
-Δημιουργία κλειδιού API μόνο για ανάγνωση. Το μυστικό επιστρέφεται μία φορά.
+Δημιουργία κλειδιού API (από προεπιλογή μόνο για ανάγνωση· εύρη write και admin). Το μυστικό επιστρέφεται μία φορά.
+
+scopes: το read περιλαμβάνεται πάντα· το write επιτρέπει στο κλειδί τις μη διαχειριστικές ενέργειες του κατόχου μέσω του HTTP API (διαχείριση έργων, ευρετηρίαση, συνομιλία, δικές του ειδοποιήσεις), το admin επιπλέον τη διαχείριση συστήματος (ο κάτοχος πρέπει να είναι διαχειριστής· χωρίς projectIds). Τα αυξημένα εύρη δεν ισχύουν ποτέ στο MCP. Το ownerUserId (διαχειριστές) εκδίδει το κλειδί για άλλον χρήστη. Ένα αίτημα με κλειδί API μπορεί να δημιουργεί κλειδιά μόνο όταν το κλειδί έχει το εύρος admin, και ποτέ με περισσότερα εύρη από όσα έχει.
 
 | | |
 |---|---|
-| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -101,7 +103,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"name":"CI pipeline","projectIds":["shop-backend"],"expiresInDays":90}' \
@@ -114,8 +116,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -141,7 +143,7 @@ curl -X POST \
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
@@ -163,6 +165,7 @@ curl -X DELETE \
 | `expiresAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
 | `lastUsedAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
 | `revokedAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
+| `scopes` | πίνακας συμβολοσειρών | ναι |  |
 
 ### `CreateApiKeyRequest` {#schema-createapikeyrequest}
 
@@ -171,6 +174,8 @@ curl -X DELETE \
 | `name` | συμβολοσειρά | ναι |  |
 | `projectIds` | πίνακας συμβολοσειρών, με δυνατότητα null | ναι |  |
 | `expiresInDays` | ακέραιος (int32), με δυνατότητα null | ναι |  |
+| `scopes` | πίνακας συμβολοσειρών, με δυνατότητα null | όχι |  |
+| `ownerUserId` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
 ### `CreatedApiKeyResponse` {#schema-createdapikeyresponse}
 
@@ -182,5 +187,7 @@ curl -X DELETE \
 | `secret` | συμβολοσειρά | ναι |  |
 | `expiresAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
 | `projectIds` | πίνακας συμβολοσειρών | ναι |  |
+| `scopes` | πίνακας συμβολοσειρών | ναι |  |
+| `ownerUserId` | συμβολοσειρά | ναι |  |
 
 {/* END GENERATED API REFERENCE */}

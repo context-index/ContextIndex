@@ -25,10 +25,18 @@ using Microsoft.AspNetCore.Routing;
 
 namespace ContextIndex.Api;
 
-public sealed record CreateApiKeyRequest(string Name, string[]? ProjectIds, int? ExpiresInDays);
-public sealed record CreatedApiKeyResponse(Guid Id, string Name, string Prefix, string Secret, DateTimeOffset? ExpiresAt, IReadOnlyList<string> ProjectIds);
+/// <summary>A new API key.</summary>
+/// <param name="Name">1-100 characters.</param>
+/// <param name="ProjectIds">Limits the key to these projects (empty: the owner's projects).</param>
+/// <param name="ExpiresInDays">1-3650 days; null: never expires.</param>
+/// <param name="Scopes">read (always), write (the owner's non-administrative actions over the HTTP API), admin (administration; the owner must
+/// be an administrator, no project list). Null or empty: read-only.</param>
+/// <param name="OwnerUserId">Administrators: the user the key acts as (default: the caller).</param>
+public sealed record CreateApiKeyRequest(string Name, string[]? ProjectIds, int? ExpiresInDays, string[]? Scopes = null, string? OwnerUserId = null);
+public sealed record CreatedApiKeyResponse(Guid Id, string Name, string Prefix, string Secret, DateTimeOffset? ExpiresAt, IReadOnlyList<string> ProjectIds,
+    IReadOnlyList<string> Scopes, string OwnerUserId);
 public sealed record ApiKeyResponse(Guid Id, string Name, string Prefix, string OwnerUserId, IReadOnlyList<string> ProjectIds, DateTimeOffset CreatedAt,
-    DateTimeOffset? ExpiresAt, DateTimeOffset? LastUsedAt, DateTimeOffset? RevokedAt);
+    DateTimeOffset? ExpiresAt, DateTimeOffset? LastUsedAt, DateTimeOffset? RevokedAt, IReadOnlyList<string> Scopes);
 public sealed record IndexRequest(bool FullRebuild = false);
 /// <summary>Answer of the liveness probe <c>GET /api/v1/health</c>.</summary>
 /// <param name="Status">Always <c>ok</c> while the server answers.</param>
@@ -54,7 +62,7 @@ public static class ApiEndpoints
         MapKnowledge(read);
         app.MapGraphExplorerApi();
 
-        var manage = app.MapGroup("/api/v1").RequireAuthorization(Policies.Interactive)
+        var manage = app.MapGroup("/api/v1").RequireAuthorization(Policies.Write)
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api").WithProblemResponses();
         MapManagement(manage);
         app.MapPluginAdministration();
@@ -64,6 +72,9 @@ public static class ApiEndpoints
         app.MapMonitoringApi();
         app.MapChatApi();
         app.MapNotificationApi();
+        app.MapIdentityAdministration();
+        app.MapParityApi();
+        app.MapDiagnosticsApi();
         return app;
     }
 
@@ -270,9 +281,16 @@ public static class ApiEndpoints
             .WithSummary("List the caller's API keys (administrators: all keys with all=true).").Produces<IEnumerable<ApiKeyResponse>>();
         keys.MapPost("", async (HttpContext http, ApiKeyService service, CreateApiKeyRequest request) =>
             {
-                var created = await service.CreateAsync(await http.GetAccessScopeAsync(), request.Name, request.ProjectIds, request.ExpiresInDays, null, http.RequestAborted);
-                return Results.Ok(new CreatedApiKeyResponse(created.Key.Id, created.Key.Name, created.Key.Prefix, created.Secret, created.Key.ExpiresAt, created.Key.ProjectIds));
-            }).Audited("apikey.created").WithSummary("Create a read-only API key. The secret is returned once.").Produces<CreatedApiKeyResponse>();
+                var created = await service.CreateAsync(await http.GetAccessScopeAsync(), request.Name, request.ProjectIds, request.ExpiresInDays,
+                    string.IsNullOrWhiteSpace(request.OwnerUserId) ? null : request.OwnerUserId, request.Scopes, http.RequestAborted);
+                return Results.Ok(new CreatedApiKeyResponse(created.Key.Id, created.Key.Name, created.Key.Prefix, created.Secret, created.Key.ExpiresAt,
+                    created.Key.ProjectIds, ApiKeyScopes.Normalize(created.Key.Scopes), created.Key.OwnerUserId));
+            }).Audited("apikey.created").WithSummary("Create an API key (read-only by default; scopes write and admin). The secret is returned once.")
+            .WithDescription("scopes: read is always included; write lets the key do the owner's non-administrative actions over the HTTP API " +
+                             "(project management, indexing, chat, own notifications), admin also administration (owner must be an administrator; no " +
+                             "projectIds). Elevated scopes never apply on MCP. ownerUserId (administrators) issues the key for another user. A request " +
+                             "with an API key may create keys only when the key has the admin scope, and never with more scopes than it has.")
+            .Produces<CreatedApiKeyResponse>();
         keys.MapDelete("/{id:guid}", async (HttpContext http, ApiKeyService service, Guid id) =>
             {
                 await service.RevokeAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
@@ -601,7 +619,7 @@ public static class ApiEndpoints
     public static string IndexRunLocation(Guid runId) => $"/api/v1/monitoring/indexing/runs/{runId}";
 
     private static ApiKeyResponse ToResponse(ApiKey k) =>
-        new(k.Id, k.Name, k.Prefix, k.OwnerUserId, k.ProjectIds, k.CreatedAt, k.ExpiresAt, k.LastUsedAt, k.RevokedAt);
+        new(k.Id, k.Name, k.Prefix, k.OwnerUserId, k.ProjectIds, k.CreatedAt, k.ExpiresAt, k.LastUsedAt, k.RevokedAt, ApiKeyScopes.Normalize(k.Scopes));
 
     private static TraversalDirection ParseDirection(string? direction, TraversalDirection fallback) => direction?.ToLowerInvariant() switch
     {

@@ -32,8 +32,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -58,7 +58,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/notifications"
 ```
 
@@ -68,8 +68,8 @@ Bir bildirimi onayla (proje uyarıları: proje bakımcıları; sistem uyarılar�
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -95,7 +95,7 @@ Bir bildirimi onayla (proje uyarıları: proje bakımcıları; sistem uyarılar�
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/monitoring/notifications/87/acknowledge"
 ```
@@ -106,8 +106,8 @@ Bir projenin dizinleme istatistikleri: dosyalar, içerik, süreler, işlem hız�
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -131,7 +131,7 @@ Bir projenin dizinleme istatistikleri: dosyalar, içerik, süreler, işlem hız�
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/indexing"
 ```
 
@@ -141,8 +141,8 @@ Bilgi kalitesi raporu: çözümlenmemiş ilişkiler, bozuk belge başvuruları, 
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -165,7 +165,7 @@ Bilgi kalitesi raporu: çözümlenmemiş ilişkiler, bozuk belge başvuruları, 
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/quality"
 ```
 
@@ -175,8 +175,8 @@ Bir projenin HTTP API ve MCP kullanımı (aralık 15m … 1y veya from/to; işle
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -203,7 +203,7 @@ Bir projenin HTTP API ve MCP kullanımı (aralık 15m … 1y veya from/to; işle
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/usage"
 ```
 
@@ -213,8 +213,8 @@ Okunabilir projelerin aşama süreleriyle birlikte dizinleme çalışmaları; pr
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -245,7 +245,7 @@ Okunabilir projelerin aşama süreleriyle birlikte dizinleme çalışmaları; pr
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs"
 ```
 
@@ -255,8 +255,8 @@ Tek bir dizinleme çalışması: metrikler, süreler, canlı ilerleme ve tanıla
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -279,7 +279,7 @@ Tek bir dizinleme çalışması: metrikler, süreler, canlı ilerleme ve tanıla
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
 
@@ -289,8 +289,8 @@ Bir dizinleme çalışmasının kronolojik, aranabilir günlüğü (Debug/Inform
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -320,7 +320,7 @@ Bir dizinleme çalışmasının kronolojik, aranabilir günlüğü (Debug/Inform
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/log"
 ```
 
@@ -330,8 +330,8 @@ Bir dizinleme çalışmasının günlüğünü JSON veya CSV olarak dışa aktar
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -359,7 +359,7 @@ Bir dizinleme çalışmasının günlüğünü JSON veya CSV olarak dışa aktar
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/log/export"
 ```
 
@@ -369,8 +369,8 @@ Bir çalışmanın başarısız dosyalarını yeniden deneyen bir çalışmayı 
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -398,7 +398,7 @@ Bir çalışmanın başarısız dosyalarını yeniden deneyen bir çalışmayı 
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/retry-failed"
 ```
@@ -462,7 +462,25 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `errors` | tam sayı (int32) | hayır |  |
 | `startedAt` | dize (date-time) | hayır |  |
 | `updatedAt` | dize (date-time) | hayır |  |
+| `counters` | [`IndexRunCounters`](#schema-indexruncounters), null olabilir | hayır |  |
 | `percent` | sayı (double) | hayır |  |
+
+### `IndexRunCounters` {#schema-indexruncounters}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `filesDiscovered` | tam sayı (int32) | evet |  |
+| `filesAdded` | tam sayı (int32) | evet |  |
+| `filesChanged` | tam sayı (int32) | evet |  |
+| `filesUnchanged` | tam sayı (int32) | evet |  |
+| `filesDeleted` | tam sayı (int32) | evet |  |
+| `filesRenamed` | tam sayı (int32) | evet |  |
+| `filesFailed` | tam sayı (int32) | evet |  |
+| `filesSkipped` | tam sayı (int32) | evet |  |
+| `chunksWritten` | tam sayı (int32) | evet |  |
+| `chunksEmbedded` | tam sayı (int32) | evet |  |
+| `entitiesExtracted` | tam sayı (int32) | evet |  |
+| `relationsExtracted` | tam sayı (int32) | evet |  |
 
 ### `IndexRunDetail` {#schema-indexrundetail}
 

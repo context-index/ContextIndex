@@ -496,7 +496,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>Chave de API criada</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>p. ex. Claude Code no meu portátil</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Vazio = os mesmos projetos que pode ler (avaliado em cada pedido).</value></data>
-  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>As chaves de API são só de leitura. Autenticam ferramentas, scripts e clientes MCP (X-Api-Key ou Authorization: Bearer).</value></data>
+  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>As chaves de API autenticam ferramentas, scripts, a ferramenta de linha de comandos e clientes MCP (X-Api-Key ou Authorization: Bearer). As chaves só de leitura apenas leem conhecimento; as chaves com acesso de escrita ou de administração também podem fazer alterações através da API HTTP, nunca mais do que o respetivo proprietário pode.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>Segredo da chave de API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Copie a chave agora. É mostrada apenas uma vez e não pode ser recuperada.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>Envie-a no cabeçalho X-Api-Key ou Authorization: Bearer &lt;key&gt;. Guarde-a num cofre de segredos ou numa variável de ambiente.</value></data>
@@ -5979,4 +5979,14 @@
   <data name="LicNotEmbeddedTitle" xml:space="preserve"><value>Texto da licença não incluído</value></data>
   <data name="LicNotEmbedded" xml:space="preserve"><value>Esta compilação não inclui o texto da licença. Encontra-o no ficheiro LICENSE.md do código-fonte do ContextIndex.</value></data>
   <data name="LicLinkTitle" xml:space="preserve"><value>Ler a licença (CISAL 1.0)</value></data>
+  <data name="ApiKeyAccess" xml:space="preserve"><value>Acesso</value></data>
+  <data name="ApiKeyAccessRead" xml:space="preserve"><value>Só leitura</value></data>
+  <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Leitura e escrita</value></data>
+  <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Administração</value></data>
+  <data name="ApiKeyAccessHint" xml:space="preserve"><value>Escrita: a sua gestão de projetos, a indexação, o chat e as definições de notificações através da API HTTP. Administração: além disso, tudo o que um administrador faz, para todos os projetos. Nenhum dos dois funciona através do MCP nem pode alterar a sua palavra-passe ou os seus métodos de início de sessão.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Âmbito desconhecido: use read, write ou admin.</value></data>
+  <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Uma chave de API não pode criar uma chave com mais âmbitos do que os que ela própria tem.</value></data>
+  <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Apenas as chaves de administradores podem ter o âmbito admin.</value></data>
+  <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>As chaves com o âmbito admin não podem ser limitadas a projetos.</value></data>
+  <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>Perfil de embedding não encontrado.</value></data>
 </root>

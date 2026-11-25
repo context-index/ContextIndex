@@ -32,8 +32,8 @@ Notificações na aplicação (alertas de estado) visíveis para o autor do pedi
 
 | | |
 |---|---|
-| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -58,7 +58,7 @@ Notificações na aplicação (alertas de estado) visíveis para o autor do pedi
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/notifications"
 ```
 
@@ -68,8 +68,8 @@ Confirmar uma notificação (alertas de projeto: gestores do projeto; alertas do
 
 | | |
 |---|---|
-| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
 | Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
@@ -95,7 +95,7 @@ Confirmar uma notificação (alertas de projeto: gestores do projeto; alertas do
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/monitoring/notifications/87/acknowledge"
 ```
@@ -106,8 +106,8 @@ Estatísticas de indexação de um projeto: ficheiros, conteúdo, durações, d�
 
 | | |
 |---|---|
-| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -131,7 +131,7 @@ Estatísticas de indexação de um projeto: ficheiros, conteúdo, durações, d�
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/indexing"
 ```
 
@@ -141,8 +141,8 @@ Relatório de qualidade do conhecimento: relações não resolvidas, referência
 
 | | |
 |---|---|
-| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -165,7 +165,7 @@ Relatório de qualidade do conhecimento: relações não resolvidas, referência
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/quality"
 ```
 
@@ -175,8 +175,8 @@ Utilização da API HTTP e do MCP de um projeto (intervalo 15m … 1y, ou from/t
 
 | | |
 |---|---|
-| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -203,7 +203,7 @@ Utilização da API HTTP e do MCP de um projeto (intervalo 15m … 1y, ou from/t
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/usage"
 ```
 
@@ -213,8 +213,8 @@ Execuções de indexação de projetos legíveis com tempos por fase, filtrávei
 
 | | |
 |---|---|
-| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -245,7 +245,7 @@ Execuções de indexação de projetos legíveis com tempos por fase, filtrávei
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs"
 ```
 
@@ -255,8 +255,8 @@ Uma execução de indexação: métricas, tempos, progresso em direto e contagen
 
 | | |
 |---|---|
-| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -279,7 +279,7 @@ Uma execução de indexação: métricas, tempos, progresso em direto e contagen
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
 
@@ -289,8 +289,8 @@ Registo cronológico e pesquisável de uma execução de indexação (Debug/Info
 
 | | |
 |---|---|
-| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -320,7 +320,7 @@ Registo cronológico e pesquisável de uma execução de indexação (Debug/Info
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/log"
 ```
 
@@ -330,8 +330,8 @@ Exportar o registo de uma execução de indexação em JSON ou CSV (caminhos do 
 
 | | |
 |---|---|
-| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -359,7 +359,7 @@ Exportar o registo de uma execução de indexação em JSON ou CSV (caminhos do 
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/log/export"
 ```
 
@@ -369,8 +369,8 @@ Colocar em fila uma execução que volta a tentar os ficheiros com falha de uma 
 
 | | |
 |---|---|
-| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
 | Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
@@ -398,7 +398,7 @@ Colocar em fila uma execução que volta a tentar os ficheiros com falha de uma 
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/retry-failed"
 ```
@@ -462,7 +462,25 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `errors` | inteiro (int32) | não |  |
 | `startedAt` | cadeia de caracteres (date-time) | não |  |
 | `updatedAt` | cadeia de caracteres (date-time) | não |  |
+| `counters` | [`IndexRunCounters`](#schema-indexruncounters), anulável | não |  |
 | `percent` | número (double) | não |  |
+
+### `IndexRunCounters` {#schema-indexruncounters}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `filesDiscovered` | inteiro (int32) | sim |  |
+| `filesAdded` | inteiro (int32) | sim |  |
+| `filesChanged` | inteiro (int32) | sim |  |
+| `filesUnchanged` | inteiro (int32) | sim |  |
+| `filesDeleted` | inteiro (int32) | sim |  |
+| `filesRenamed` | inteiro (int32) | sim |  |
+| `filesFailed` | inteiro (int32) | sim |  |
+| `filesSkipped` | inteiro (int32) | sim |  |
+| `chunksWritten` | inteiro (int32) | sim |  |
+| `chunksEmbedded` | inteiro (int32) | sim |  |
+| `entitiesExtracted` | inteiro (int32) | sim |  |
+| `relationsExtracted` | inteiro (int32) | sim |  |
 
 ### `IndexRunDetail` {#schema-indexrundetail}
 

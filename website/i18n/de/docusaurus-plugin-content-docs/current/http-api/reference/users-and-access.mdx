@@ -1,0 +1,612 @@
+---
+title: Users and access
+description: Die Endpunkte der Gruppe Users and access der ContextIndex-HTTP-API mit Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+toc_max_heading_level: 2
+---
+
+Die Endpunkte der Gruppe *Users and access*. So liest du diese Seite: [API-Referenz](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpunkt | Zusammenfassung | Zugriff |
+|---|---|---|
+| [`POST /api/v1/admin/users`](#post-admin-users) | Einen lokalen Benutzer mit einer Rolle erstellen (auditiert). | Administrator |
+| [`POST /api/v1/admin/permissions`](#post-admin-permissions) | Einem Benutzer, einer Rolle oder einer Gruppe des Identitätsanbieters eine Projektberechtigung erteilen oder sie ändern (auditiert alte → neue Stufe). | Administrator |
+| [`GET /api/v1/admin/users/{user}`](#get-admin-users-user) | Ein Benutzer (nach ID oder Benutzername) mit Rollen, Sperre, Wiederherstellungscodes und der Anzahl seiner Anmeldemethoden. | Administrator |
+| [`PUT /api/v1/admin/users/{user}`](#put-admin-users-user) | Anzeigename, E-Mail, Rolle oder Aktivierungsstatus eines Benutzers ändern (ausgelassene Werte bleiben erhalten; auditiert alt → neu). | Administrator |
+| [`DELETE /api/v1/admin/users/{user}`](#delete-admin-users-user) | Einen Benutzer, seine API-Schlüssel und Berechtigungen löschen (nicht das eigene Konto; auditiert). | Administrator |
+| [`POST /api/v1/admin/users/{user}/password`](#post-admin-users-user-password) | Ein neues Passwort für einen lokalen Benutzer festlegen (entsperrt das Konto, beendet seine Sitzungen; neue Wiederherstellungscodes bei der nächsten Anmeldung; auditiert). | Administrator |
+| [`POST /api/v1/admin/users/{user}/unlock`](#post-admin-users-user-unlock) | Eine Anmeldesperre aufheben (auditiert). | Administrator |
+| [`POST /api/v1/admin/users/{user}/recovery-codes`](#post-admin-users-user-recovery-codes) | Die Wiederherstellungscodes eines lokalen Benutzers ungültig machen; der Benutzer sieht bei der nächsten Anmeldung einen neuen Satz (auditiert). | Administrator |
+| [`POST /api/v1/admin/users/{user}/sign-in-methods/reset`](#post-admin-users-user-sign-in-methods-reset) | Alle zweiten Faktoren und Passkeys eines lokalen Benutzers entfernen und seine Sitzungen beenden (auditiert mit den Methoden vorher und nachher). | Administrator |
+| [`GET /api/v1/admin/users/{user}/sign-in-methods`](#get-admin-users-user-sign-in-methods) | Die Anmeldemethoden eines Benutzers, wie ein Administrator sie sieht (Art, Name, maskiertes Ziel; nie ein Schlüssel). | Administrator |
+| [`DELETE /api/v1/admin/permissions/{id}`](#delete-admin-permissions-id) | Eine Projektberechtigung widerrufen (auditiert). | Administrator |
+
+## `POST /api/v1/admin/users` {#post-admin-users}
+
+Einen lokalen Benutzer mit einer Rolle erstellen (auditiert).
+
+Das Passwort muss der Passwortrichtlinie entsprechen (mindestens 12 Zeichen). Der Benutzer speichert bei der ersten Anmeldung Wiederherstellungscodes und richtet einen zweiten Faktor ein, wenn die Anmelderichtlinie einen verlangt.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`CreateUserRequest`](#schema-createuserrequest) |
+
+Beispiel (Ein Leser):
+
+```json
+{
+  "userName": "alice",
+  "displayName": "Alice Example",
+  "email": "alice@example.org",
+  "password": "Choose-A-Long-Password-1",
+  "role": "Reader"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `201` | Erstellt | `application/json`: [`UserSummary`](#schema-usersummary) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"userName":"alice","displayName":"Alice Example","email":"alice@example.org","password":"Choose-A-Long-Password-1","role":"Reader"}' \
+  "http://127.0.0.1:5184/api/v1/admin/users"
+```
+
+## `POST /api/v1/admin/permissions` {#post-admin-permissions}
+
+Einem Benutzer, einer Rolle oder einer Gruppe des Identitätsanbieters eine Projektberechtigung erteilen oder sie ändern (auditiert alte → neue Stufe).
+
+projectId * erteilt die Berechtigung für jedes Projekt. Die Rolle des Benutzers begrenzt die Berechtigung: Eine Manage-Berechtigung für einen Reader erlaubt nur Lesen (effectiveLevel).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`GrantPermissionRequest`](#schema-grantpermissionrequest) |
+
+Beispiel (Ein Benutzer verwaltet ein Projekt):
+
+```json
+{
+  "projectId": "shop-docs",
+  "principalType": "User",
+  "principalId": "alice",
+  "level": "Manage"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`PermissionSummary`](#schema-permissionsummary) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"projectId":"shop-docs","principalType":"User","principalId":"alice","level":"Manage"}' \
+  "http://127.0.0.1:5184/api/v1/admin/permissions"
+```
+
+## `GET /api/v1/admin/users/{user}` {#get-admin-users-user}
+
+Ein Benutzer (nach ID oder Benutzername) mit Rollen, Sperre, Wiederherstellungscodes und der Anzahl seiner Anmeldemethoden.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Benutzer: ID oder Benutzername. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`UserDetails`](#schema-userdetails) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice"
+```
+
+## `PUT /api/v1/admin/users/{user}` {#put-admin-users-user}
+
+Anzeigename, E-Mail, Rolle oder Aktivierungsstatus eines Benutzers ändern (ausgelassene Werte bleiben erhalten; auditiert alt → neu).
+
+Administratoren können ihre eigene Administratorrolle nicht entfernen und sich nicht selbst deaktivieren, und der letzte Administrator bleibt Administrator.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Benutzer: ID oder Benutzername. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`UpdateUserRequest`](#schema-updateuserrequest) |
+
+Beispiel (Den Benutzer zum Maintainer machen):
+
+```json
+{
+  "role": "Maintainer"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`UserSummary`](#schema-usersummary) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"role":"Maintainer"}' \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice"
+```
+
+## `DELETE /api/v1/admin/users/{user}` {#delete-admin-users-user}
+
+Einen Benutzer, seine API-Schlüssel und Berechtigungen löschen (nicht das eigene Konto; auditiert).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Benutzer: ID oder Benutzername. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice"
+```
+
+## `POST /api/v1/admin/users/{user}/password` {#post-admin-users-user-password}
+
+Ein neues Passwort für einen lokalen Benutzer festlegen (entsperrt das Konto, beendet seine Sitzungen; neue Wiederherstellungscodes bei der nächsten Anmeldung; auditiert).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Benutzer: ID oder Benutzername. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`ResetUserPasswordRequest`](#schema-resetuserpasswordrequest) |
+
+Beispiel (Ein neues Passwort):
+
+```json
+{
+  "password": "Choose-A-Long-Password-2"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"password":"Choose-A-Long-Password-2"}' \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/password"
+```
+
+## `POST /api/v1/admin/users/{user}/unlock` {#post-admin-users-user-unlock}
+
+Eine Anmeldesperre aufheben (auditiert).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Benutzer: ID oder Benutzername. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/unlock"
+```
+
+## `POST /api/v1/admin/users/{user}/recovery-codes` {#post-admin-users-user-recovery-codes}
+
+Die Wiederherstellungscodes eines lokalen Benutzers ungültig machen; der Benutzer sieht bei der nächsten Anmeldung einen neuen Satz (auditiert).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Benutzer: ID oder Benutzername. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/recovery-codes"
+```
+
+## `POST /api/v1/admin/users/{user}/sign-in-methods/reset` {#post-admin-users-user-sign-in-methods-reset}
+
+Alle zweiten Faktoren und Passkeys eines lokalen Benutzers entfernen und seine Sitzungen beenden (auditiert mit den Methoden vorher und nachher).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Benutzer: ID oder Benutzername. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/sign-in-methods/reset"
+```
+
+## `GET /api/v1/admin/users/{user}/sign-in-methods` {#get-admin-users-user-sign-in-methods}
+
+Die Anmeldemethoden eines Benutzers, wie ein Administrator sie sieht (Art, Name, maskiertes Ziel; nie ein Schlüssel).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Benutzer: ID oder Benutzername. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: Array von [`SignInMethodInfo`](#schema-signinmethodinfo) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/sign-in-methods"
+```
+
+## `DELETE /api/v1/admin/permissions/{id}` {#delete-admin-permissions-id}
+
+Eine Projektberechtigung widerrufen (auditiert).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | Ganzzahl (int64) | ja |  | ID der Berechtigung (aus GET /api/v1/admin/permissions).<br/>Bereich: 1 bis zum Serverlimit. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/permissions/42"
+```
+
+## Schemas {#schemas}
+
+Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
+
+### `CreateUserRequest` {#schema-createuserrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `userName` | Zeichenfolge | ja |  |
+| `displayName` | Zeichenfolge, null zulässig | ja |  |
+| `email` | Zeichenfolge, null zulässig | ja |  |
+| `password` | Zeichenfolge | ja |  |
+| `role` | Zeichenfolge | ja |  |
+
+### `GrantCeiling` {#schema-grantceiling}
+
+Typ: einer der Werte `None`, `Role`, `MemberRole`.
+
+### `GrantPermissionRequest` {#schema-grantpermissionrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `principalType` | Zeichenfolge | ja |  |
+| `principalId` | Zeichenfolge | ja |  |
+| `level` | Zeichenfolge | ja |  |
+
+### `PermissionSummary` {#schema-permissionsummary}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Ganzzahl (int64) | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `principalType` | Zeichenfolge | ja |  |
+| `principalId` | Zeichenfolge | ja |  |
+| `principalName` | Zeichenfolge, null zulässig | ja |  |
+| `level` | Zeichenfolge | ja |  |
+| `createdAt` | Zeichenfolge (date-time) | ja |  |
+| `effectiveLevel` | Zeichenfolge | ja |  |
+| `ceiling` | [`GrantCeiling`](#schema-grantceiling) | ja |  |
+| `ceilingRole` | Zeichenfolge, null zulässig | ja |  |
+
+### `ResetUserPasswordRequest` {#schema-resetuserpasswordrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `password` | Zeichenfolge | ja |  |
+
+### `SignInMethodCounts` {#schema-signinmethodcounts}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `authenticatorApps` | Ganzzahl (int32) | ja |  |
+| `passkeys` | Ganzzahl (int32) | ja |  |
+| `emailCodes` | Ganzzahl (int32) | ja |  |
+| `sms` | Ganzzahl (int32) | ja |  |
+| `total` | Ganzzahl (int32) | nein |  |
+
+### `SignInMethodInfo` {#schema-signinmethodinfo}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `kind` | Zeichenfolge | ja |  |
+| `id` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `target` | Zeichenfolge, null zulässig | ja |  |
+| `createdAt` | Zeichenfolge (date-time) | ja |  |
+| `lastUsedAt` | Zeichenfolge (date-time), null zulässig | ja |  |
+
+### `UpdateUserRequest` {#schema-updateuserrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `displayName` | Zeichenfolge, null zulässig | ja |  |
+| `email` | Zeichenfolge, null zulässig | ja |  |
+| `enabled` | boolesch, null zulässig | ja |  |
+| `role` | Zeichenfolge, null zulässig | ja |  |
+
+### `UserDetails` {#schema-userdetails}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `user` | [`UserSummary`](#schema-usersummary) | ja |  |
+| `signInMethods` | [`SignInMethodCounts`](#schema-signinmethodcounts) | ja |  |
+
+### `UserSummary` {#schema-usersummary}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `userName` | Zeichenfolge | ja |  |
+| `displayName` | Zeichenfolge | ja |  |
+| `email` | Zeichenfolge, null zulässig | ja |  |
+| `isEnabled` | boolesch | ja |  |
+| `isLockedOut` | boolesch | ja |  |
+| `roles` | Array von Zeichenfolgen | ja |  |
+| `externalProvider` | Zeichenfolge, null zulässig | ja |  |
+| `createdAt` | Zeichenfolge (date-time) | ja |  |
+| `lastLoginAt` | Zeichenfolge (date-time), null zulässig | ja |  |
+| `recoveryCodesRequired` | boolesch | nein | Standard: `false`. |
+| `recoveryCodesLeft` | Ganzzahl (int32) | nein | Standard: `0`. |
+
+{/* END GENERATED API REFERENCE */}

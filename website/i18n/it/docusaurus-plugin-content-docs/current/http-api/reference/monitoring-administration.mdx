@@ -41,6 +41,7 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Scaricare un pacchetto di diagnostica ripulito: format=zip (predefinito: diagnostics.json e file CSV), html (un report autonomo) o pdf (lo stesso report). Oscuramento identico in ogni formato. | Amministratore |
 | [`POST /api/v1/admin/monitoring/alerts/evaluate`](#post-admin-monitoring-alerts-evaluate) | Valutare ora le soglie di avviso e restituire le notifiche aperte. | Amministratore |
 | [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | Applicare ora la conservazione dei dati di monitoraggio (altrimenti avviene ogni giorno). | Amministratore |
+| [`GET /api/v1/admin/monitoring/knowledge-storage`](#get-admin-monitoring-knowledge-storage) | L'archiviazione della conoscenza del database condiviso: provider, dimensione in byte e una descrizione (Monitor di sistema). | Amministratore |
 
 ## `GET /api/v1/admin/monitoring/settings` {#get-admin-monitoring-settings}
 
@@ -48,8 +49,8 @@ Impostazioni di monitoraggio (campionamento, conservazione, soglie di avviso).
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
@@ -66,7 +67,7 @@ Impostazioni di monitoraggio (campionamento, conservazione, soglie di avviso).
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/settings"
 ```
 
@@ -76,8 +77,8 @@ Sostituire le impostazioni di monitoraggio (convalidate, registrate nell'audit).
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -143,7 +144,7 @@ Esempio (Valori predefiniti):
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"collectionEnabled":true,"resourceSampleIntervalSeconds":1,"rawMetricsRetentionDays":7,"rollupRetentionDays":365,"dayRollupRetentionDays":1825,"requestMinuteRetentionDays":7,"requestHourRetentionDays":90,"requestDayRetentionDays":1825,"indexRunRetentionDays":365,"notificationRetentionDays":90,"queryTextRetentionDays":7,"storeMcpClientLabels":true,"alertsEnabled":true,"cpuWarningPercent":90,"memoryWarningPercent":90,"diskFreeWarningPercent":10,"diskFreeAllVolumes":false,"diskActiveWarningPercent":0,"networkErrorsWarningPerMinute":0,"gpuMemoryWarningPercent":0,"temperatureWarningCelsius":0,"apiErrorRateWarningPercent":10,"apiErrorMinimumRequests":20,"mcpAuthFailureWarningCount":20,"rateLimitedWarningCount":100,"slowRequestWarningMs":3000,"staleIndexHours":72,"longestHistoryDays":1825}' \
@@ -156,8 +157,8 @@ Dashboard operativa: progetti, conoscenza, stato dell'indice, attività API/MCP,
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
@@ -174,7 +175,7 @@ Dashboard operativa: progetti, conoscenza, stato dell'indice, attività API/MCP,
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/dashboard"
 ```
 
@@ -184,8 +185,8 @@ Indicatore compatto delle risorse in tempo reale (CPU, RAM, GPU se disponibile) 
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
@@ -202,7 +203,7 @@ Indicatore compatto delle risorse in tempo reale (CPU, RAM, GPU se disponibile) 
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resource-indicator"
 ```
 
@@ -212,8 +213,8 @@ Risorse correnti di host, processo, container, GPU, disco, rete e sensori.
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
@@ -230,7 +231,7 @@ Risorse correnti di host, processo, container, GPU, disco, rete e sensori.
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resources"
 ```
 
@@ -240,8 +241,8 @@ I campioni conservati in memoria (predefinito: gli ultimi 5 minuti, al massimo 1
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -264,7 +265,7 @@ I campioni conservati in memoria (predefinito: gli ultimi 5 minuti, al massimo 1
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/live"
 ```
 
@@ -274,8 +275,8 @@ Serie temporali delle risorse: campioni grezzi fino a 1 h (in memoria), interval
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -302,7 +303,7 @@ Serie temporali delle risorse: campioni grezzi fino a 1 h (in memoria), interval
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/history"
 ```
 
@@ -312,8 +313,8 @@ Righe al giorno, stima della dimensione delle righe e conservazione di ogni tipo
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
@@ -330,7 +331,7 @@ Righe al giorno, stima della dimensione delle righe e conservazione di ogni tipo
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/storage"
 ```
 
@@ -340,8 +341,8 @@ Statistiche delle richieste dell'API HTTP (e MCP): totali, frequenza, codici di 
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -377,7 +378,7 @@ Statistiche delle richieste dell'API HTTP (e MCP): totali, frequenza, codici di 
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/requests"
 ```
 
@@ -387,8 +388,8 @@ Esportare le statistiche aggregate delle richieste in CSV o JSON (solo aggregati
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -424,7 +425,7 @@ Esportare le statistiche aggregate delle richieste in CSV o JSON (solo aggregati
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/requests/export"
 ```
 
@@ -434,8 +435,8 @@ Statistiche MCP: chiamate agli strumenti per strumento, trasporto (HTTP/stdio), 
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -467,7 +468,7 @@ Statistiche MCP: chiamate agli strumenti per strumento, trasporto (HTTP/stdio), 
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/mcp"
 ```
 
@@ -477,8 +478,8 @@ Statistiche e prestazioni di indicizzazione di ogni progetto.
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -501,7 +502,7 @@ Statistiche e prestazioni di indicizzazione di ogni progetto.
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/indexing"
 ```
 
@@ -511,8 +512,8 @@ Indicatori della qualità della ricerca (ultimi giorni, oppure from/to): ricerch
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -537,7 +538,7 @@ Indicatori della qualità della ricerca (ultimi giorni, oppure from/to): ricerch
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/search-quality"
 ```
 
@@ -547,8 +548,8 @@ Query di riferimento del controllo della qualità della ricerca.
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
@@ -565,7 +566,7 @@ Query di riferimento del controllo della qualità della ricerca.
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries"
 ```
 
@@ -575,8 +576,8 @@ Aggiungere una query di riferimento (query, percorso del documento atteso, proge
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -618,7 +619,7 @@ Esempio (Documento atteso per una domanda):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"query":"how are orders cancelled","expectedPath":"docs/architecture/orders.md","projectId":"shop-docs","mode":"hybrid"}' \
@@ -631,8 +632,8 @@ Una query di riferimento con la sua ultima valutazione; la Location di una query
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -655,7 +656,7 @@ Una query di riferimento con la sua ultima valutazione; la Location di una query
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries/3"
 ```
 
@@ -665,8 +666,8 @@ Eliminare una query di riferimento.
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -692,7 +693,7 @@ Eliminare una query di riferimento.
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries/3"
 ```
@@ -703,8 +704,8 @@ Eseguire ogni query di riferimento sull'indice attivo (primi 10) e memorizzare p
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -729,7 +730,7 @@ Eseguire ogni query di riferimento sull'indice attivo (primi 10) e memorizzare p
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/reference-queries/evaluate"
 ```
@@ -740,8 +741,8 @@ Prestazioni dei modelli di embedding: dimensioni, throughput, latenza delle quer
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -764,7 +765,7 @@ Prestazioni dei modelli di embedding: dimensioni, throughput, latenza delle quer
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/models"
 ```
 
@@ -774,8 +775,8 @@ Budget di utilizzo e di risorse in vigore (concorrenza dell'indicizzazione e bud
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
@@ -792,7 +793,7 @@ Budget di utilizzo e di risorse in vigore (concorrenza dell'indicizzazione e bud
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/budgets"
 ```
 
@@ -802,8 +803,8 @@ Scaricare un pacchetto di diagnostica ripulito: format=zip (predefinito: diagnos
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -826,7 +827,7 @@ Scaricare un pacchetto di diagnostica ripulito: format=zip (predefinito: diagnos
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -o diagnostics-package.zip \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/diagnostics-package"
 ```
@@ -837,8 +838,8 @@ Valutare ora le soglie di avviso e restituire le notifiche aperte.
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -864,7 +865,7 @@ Valutare ora le soglie di avviso e restituire le notifiche aperte.
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/alerts/evaluate"
 ```
@@ -875,8 +876,8 @@ Applicare ora la conservazione dei dati di monitoraggio (altrimenti avviene ogni
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -901,9 +902,37 @@ Applicare ora la conservazione dei dati di monitoraggio (altrimenti avviene ogni
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/retention/run"
+```
+
+## `GET /api/v1/admin/monitoring/knowledge-storage` {#get-admin-monitoring-knowledge-storage}
+
+L'archiviazione della conoscenza del database condiviso: provider, dimensione in byte e una descrizione (Monitor di sistema).
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageInfo`](#schema-storageinfo) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/knowledge-storage"
 ```
 
 ## Schemi {#schemas}
@@ -1065,7 +1094,25 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `errors` | intero (int32) | no |  |
 | `startedAt` | stringa (date-time) | no |  |
 | `updatedAt` | stringa (date-time) | no |  |
+| `counters` | [`IndexRunCounters`](#schema-indexruncounters), ammette null | no |  |
 | `percent` | numero (double) | no |  |
+
+### `IndexRunCounters` {#schema-indexruncounters}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `filesDiscovered` | intero (int32) | sì |  |
+| `filesAdded` | intero (int32) | sì |  |
+| `filesChanged` | intero (int32) | sì |  |
+| `filesUnchanged` | intero (int32) | sì |  |
+| `filesDeleted` | intero (int32) | sì |  |
+| `filesRenamed` | intero (int32) | sì |  |
+| `filesFailed` | intero (int32) | sì |  |
+| `filesSkipped` | intero (int32) | sì |  |
+| `chunksWritten` | intero (int32) | sì |  |
+| `chunksEmbedded` | intero (int32) | sì |  |
+| `entitiesExtracted` | intero (int32) | sì |  |
+| `relationsExtracted` | intero (int32) | sì |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -1673,6 +1720,14 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `databaseProvider` | stringa | sì |  |
 | `items` | array di [`RetentionItem`](#schema-retentionitem) | no |  |
 | `measuredAt` | stringa (date-time) | no |  |
+
+### `StorageInfo` {#schema-storageinfo}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `provider` | stringa | sì |  |
+| `databaseSizeBytes` | intero (int64), ammette null | sì |  |
+| `description` | stringa | sì |  |
 
 ### `StorageSummary` {#schema-storagesummary}
 

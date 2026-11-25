@@ -94,6 +94,11 @@ public sealed class ApiKey
     public string OwnerUserId { get; set; } = "";
     /// <summary>Restricts the key to these projects (intersected with the owner's access). Empty = owner's projects.</summary>
     public List<string> ProjectIds { get; set; } = [];
+    /// <summary>
+    /// Scopes beyond reading (<see cref="ContextIndex.Core.Security.ApiKeyScopes"/>: "write", "admin"). Empty = read-only, as every key
+    /// created before scopes existed.
+    /// </summary>
+    public List<string> Scopes { get; set; } = [];
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? ExpiresAt { get; set; }
     public DateTimeOffset? LastUsedAt { get; set; }

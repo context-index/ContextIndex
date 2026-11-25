@@ -9,7 +9,7 @@ Was ein Aufrufer tun darf, hängt von der Art der Anmeldedaten **und** von der R
 | Anmeldedaten | Übertragung | Möglichkeiten |
 |---|---|---|
 | [Browsersitzung](#browser-session) | Das Cookie `ContextIndex.Auth` aus der Anmeldung unter `/account/login` | Alles, was die Rolle und die Projektberechtigungen des Benutzers erlauben. Anfragen, die den Zustand ändern, benötigen zusätzlich den [CSRF-Header](#the-csrf-header). |
-| [API-Schlüssel](#api-keys) | `X-Api-Key: cix_…` oder `Authorization: Bearer cix_…` | **Nur Lesezugriff**: Endpunkte des Wissens- und Graph-Explorers, das OpenAPI-Dokument und `/mcp`, für die Projekte des Eigentümers (optional weniger). Niemals Verwaltung oder Administration, auch bei einem Schlüssel eines Administrators. |
+| [API-Schlüssel](#api-keys) | `X-Api-Key: cix_…` oder `Authorization: Bearer cix_…` | Hängt von den [Scopes](#key-scopes) des Schlüssels ab: `read` (jeder Schlüssel) liest Endpunkte des Wissens- und Graph-Explorers, das OpenAPI-Dokument und `/mcp`; `write` ergänzt die Verwaltungs-, Indizierungs-, Chat- und Benachrichtigungsendpunkte des Eigentümers; `admin` ergänzt die Administration (nur Schlüssel von Administratoren). Immer höchstens das, was der Eigentümer darf, für die Projekte des Eigentümers (optional weniger). |
 | [OAuth-Zugriffstoken](#oauth-access-tokens) | `Authorization: Bearer <access token>` | **Nur Lesezugriff**: dieselben Endpunkte wie bei einem API-Schlüssel, für die Projekte des Benutzers. Wird vom integrierten Autorisierungsserver an MCP-Clients ausgegeben. |
 
 ## Wie die Anmeldedaten ausgewählt werden {#how-the-credential-is-chosen}
@@ -36,8 +36,9 @@ Die Anmeldung an der Weboberfläche (lokales Konto unter `/account/login` oder S
 | Lebensdauer | 8 Stunden, gleitend (jede Verwendung verlängert sie); ein Sitzungscookie, das nach dem Schliessen des Browsers nicht gespeichert bleibt |
 | Erneute Validierung | Ungefähr jede Minute (`ContextIndex:Security:SessionRevalidationInterval`, standardmässig `00:01:00`): Ein deaktiviertes oder gesperrtes Konto, ein geändertes Passwort oder ein zurückgesetzter Sicherheitsstempel beendet die Sitzung. Wenn ein Benutzer sein eigenes Passwort ändert, beendet dies auf diese Weise sämtliche Sitzungen des Kontos, einschliesslich der aktuellen Sitzung, sowie dessen OAuth-Token; API-Schlüssel funktionieren weiterhin. |
 
-Nur Browsersitzungen erhalten Zugriff auf die **interaktiven** Endpunkte (Verwaltung, Chat, Überwachung, Benachrichtigungen, Administration). API-Schlüssel und
-OAuth-Token erhalten niemals Zugriff, unabhängig von der Rolle ihres Benutzers.
+Browsersitzungen erhalten Zugriff auf jeden Endpunkt, den ihr Benutzer verwenden darf. API-Schlüssel erhalten Zugriff auf die Verwaltungs-, Chat-, Überwachungs- und Benachrichtigungsendpunkte nur
+mit dem Scope `write` und auf die Administrationsendpunkte nur mit dem Scope `admin`; OAuth-Token erhalten niemals Zugriff. Die eigenen
+Anmeldedaten des Kontos (Passwort, Wiederherstellungscodes, Anmeldemethoden) werden nur in einer Browsersitzung geändert.
 
 Bei nicht authentifizierten Aufrufen von `/api`, `/mcp` und `/openapi` leitet der Server niemals zur Anmeldeseite weiter. Jede `401`-Antwort enthält eine
 `WWW-Authenticate: Bearer`-Challenge (RFC 9110), unabhängig davon, welcher Teil des Servers sie erzeugt hat. Ohne Anmeldedaten:
@@ -100,10 +101,26 @@ curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
 
 Beide Header sind gleichwertig. Schreibe in `Authorization` vor dem Schlüssel `Bearer` genau so (grosses B, ein Leerzeichen).
 
+### Was ein Schlüssel tun kann: Scopes {#key-scopes}
+
+| Scope | Ergänzt | Wer ihn haben kann |
+|---|---|---|
+| `read` | Die Endpunkte des Wissens- und Graph-Explorers, `/openapi/v1.json` und `/mcp`. Jeder Schlüssel hat ihn; ein ohne Scopes erstellter Schlüssel (jeder Schlüssel, der vor der Einführung der Scopes erstellt wurde) hat nur Lesezugriff. | Alle |
+| `write` | Die nicht administrativen Aktionen des Eigentümers über `/api/v1`: Projektverwaltung und Indizierung der Projekte, die der Eigentümer verwalten darf, Läufe, Chat, Überwachung lesbarer Projekte, die Benachrichtigungseinstellungen und die Sprache des Eigentümers. | Alle (er geht nie über die Rechte des Eigentümers hinaus) |
+| `admin` | Administration (`/api/v1/admin/…`, Erstellen und Löschen von Projekten, Erstellen von Schlüsseln für andere Benutzer). Schliesst `write` ein. | Schlüssel von Administratoren, ohne Projektliste |
+
+- Scopes gelten **nur für die HTTP-API**: Auf `/mcp` liest jeder Schlüssel, unabhängig von seinen Scopes.
+- Änderungen der Datenbank-Infrastruktur (Verbindungen, Verwaltungsdatenbank, Projektdatenbanken) brauchen neben dem Scope `admin` auf dem Server `ContextIndex:Api:AllowInfrastructureWithApiKeys=true` (standardmässig aus); sonst antworten sie mit `403`.
+- Ein Schlüssel tut nie mehr, als sein Eigentümer **jetzt** tun darf: Der `admin`-Schlüssel eines herabgestuften Administrators verliert die Administration sofort, und die
+  Schlüssel eines deaktivierten Eigentümers funktionieren nicht mehr.
+- Die Anmeldedaten des Eigentümers sind mit einem Schlüssel nie erreichbar: Das Ändern des Passworts, der Wiederherstellungscodes und der Anmeldemethoden erfordert eine
+  Browsersitzung.
+- Eine Anfrage mit einem API-Schlüssel benötigt keinen CSRF-Header (Browser senden Schlüssel nie von sich aus).
+
 ### Was ein Schlüssel lesen kann {#what-a-key-can-read}
 
-- Ein Schlüssel hat **immer nur Lesezugriff**: Er erreicht die Endpunkte des Wissens- und Graph-Explorers, `/openapi/v1.json` und `/mcp`. Jeder andere
-  Endpunkt antwortet mit `403`, auch bei einem Schlüssel eines Administrators.
+- Ohne den Scope `write` oder `admin` hat ein Schlüssel **nur Lesezugriff**: Er erreicht die Endpunkte des Wissens- und Graph-Explorers,
+  `/openapi/v1.json` und `/mcp`. Jeder andere Endpunkt antwortet mit `403`, auch bei einem Schlüssel eines Administrators.
 - Ohne Projektliste liest der Schlüssel das, was sein Eigentümer **jetzt** lesen kann. Mit einer Projektliste liest er die **Schnittmenge** der Liste
   und der aktuellen Zugriffsrechte des Eigentümers: Wird dem Eigentümer eine Berechtigung entzogen, verliert auch der Schlüssel diese Berechtigung. Berechtigungsänderungen werden
   innerhalb von etwa 20 Sekunden wirksam.
@@ -111,14 +128,16 @@ Beide Header sind gleichwertig. Schreibe in `Authorization` vor dem Schlüssel `
 
 ### Einen Schlüssel über die API erstellen {#creating-a-key}
 
-`POST /api/v1/account/api-keys` mit einer Browsersitzung und dem CSRF-Header:
+`POST /api/v1/account/api-keys` mit einer Browsersitzung und dem CSRF-Header (oder mit einem Schlüssel, der den Scope `admin` hat):
 
 ```json
-{ "name": "CI pipeline", "projectIds": ["shop-docs"], "expiresInDays": 90 }
+{ "name": "CI pipeline", "projectIds": ["shop-docs"], "expiresInDays": 90, "scopes": ["write"] }
 ```
 
-`projectIds` und `expiresInDays` sind optional (keine Liste: Zugriffsrechte des Eigentümers; kein Ablaufdatum: gültig bis zum Widerruf). Die Antwort enthält den
-geheimen Wert:
+`projectIds`, `expiresInDays` und `scopes` sind optional (keine Liste: Zugriffsrechte des Eigentümers; kein Ablaufdatum: gültig bis zum Widerruf; keine Scopes:
+nur Lesezugriff). Administratoren können `"ownerUserId"` hinzufügen, um einen Schlüssel für einen anderen Benutzer auszustellen. Ein Schlüssel mit dem Scope `admin` kann ebenfalls Schlüssel erstellen,
+aber nie mit mehr Scopes, als er selbst hat. Auf dem Server stellt `contextindex api-keys create --user <name> --scope write --expires-in-days 90`
+einen Schlüssel ohne Browser aus ([Remote-Modus der CLI](../cli/remote-mode.md)). Die Antwort enthält den geheimen Wert:
 
 ```json
 { "id": "dc0029b5-1898-4ca1-9d62-4a2e93e4ef55", "name": "CI pipeline", "prefix": "cix_EXAMPLEo",
@@ -131,7 +150,11 @@ geheimen Wert:
 | <span class="ci-msg">Die Gültigkeit muss zwischen 1 und 3650 Tagen liegen.</span> | 400 (Feld `expiresInDays`) | `expiresInDays` unter 1 oder über 3650 | Verwende 1 bis 3650 oder lasse das Feld für eine unbegrenzte Gültigkeit weg. |
 | <span class="ci-msg">Unbekannte(s) Projekt(e): \{0}</span> | 400 (Feld `projectIds`) | Eine Projekt-ID in der Liste existiert nicht | Verwende die unter <span class="ci-ui">Projekte</span> angezeigten Projekt-IDs. |
 | <span class="ci-msg">Du kannst Schlüssel nur auf Projekte beschränken, die du lesen darfst.</span> | 403 | Die Liste enthält ein Projekt, das du nicht lesen kannst | Entferne es oder bitte einen Administrator um Lesezugriff. |
-| <span class="ci-msg">API-Schlüssel können nur von angemeldeten Benutzern erstellt werden.</span> | 403 | Die Anfrage wurde mit einem API-Schlüssel oder OAuth-Token gestellt | Erstelle Schlüssel mit einer Browsersitzung. |
+| <span class="ci-msg">API-Schlüssel können nur von angemeldeten Benutzern erstellt werden.</span> | 403 | Die Anfrage wurde mit einem OAuth-Token oder einem API-Schlüssel ohne den Scope `admin` gestellt | Erstelle Schlüssel mit einer Browsersitzung oder einem `admin`-Schlüssel. |
+| <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (Feld `scopes`) | Ein anderer Scope als `read`, `write`, `admin` | Verwende diese drei. |
+| <span class="ci-msg">Only keys of administrators can have the admin scope.</span> | 400 (Feld `scopes`) | Der Eigentümer ist kein Administrator | Verwende `write` oder stelle den Schlüssel für einen Administrator aus. |
+| <span class="ci-msg">Keys with the admin scope cannot be limited to projects.</span> | 400 (Feld `projectIds`) | `admin` zusammen mit einer Projektliste | Lass die Liste weg. |
+| <span class="ci-msg">An API key cannot create a key with more scopes than it has itself.</span> | 403 | Ein `admin`-Schlüssel hat mehr angefordert, als er hat | Fordere weniger Scopes an. |
 | <span class="ci-msg">Nur Administratoren können Schlüssel für andere Benutzer erstellen.</span> | 403 | Erstellung eines Schlüssels für einen anderen Benutzer ohne Administratorrolle | Bitte einen Administrator darum. |
 
 ### Auflisten und widerrufen {#listing-and-revoking}
@@ -187,22 +210,22 @@ begrenzt jede Freigabe, unabhängig davon, auf welchem Weg sie den Benutzer erre
 
 ## Wer was aufrufen darf {#who-may-call-what}
 
-| Endpunkte | Browsersitzung | API-Schlüssel | OAuth-Token |
+| Endpunkte | Browsersitzung | API-Schlüssel (Scope) | OAuth-Token |
 |---|---|---|---|
 | `GET /api/v1/health` | ja (anonym) | ja | ja |
 | Wissen, Graph-Explorer, `/openapi/v1.json` | lesbare Projekte | lesbare Projekte, beschränkt durch die Projektliste des Schlüssels | lesbare Projekte |
 | `/api/docs` (die Referenzseite) | ja | 403 | 403 |
-| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | Projekte, die du sehen kannst (Ordnerpfade nur für Projekte, die du verwalten kannst) | 403 | 403 |
-| `POST` und `DELETE /api/v1/manage/projects…` (erstellen, löschen) | Administratoren | 403 | 403 |
-| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | Projekte, die du verwalten kannst | 403 | 403 |
-| `/api/v1/manage/projects/{projectId}/storage` (Status, Prüfung) | Projekte, die du verwalten kannst | 403 | 403 |
-| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | Administratoren | 403 | 403 |
-| `/api/v1/account/api-keys` | eigene Schlüssel; Administratoren alle Schlüssel | 403 | 403 |
-| `/api/v1/reports…` | lesbare Projekte | 403 | 403 |
-| `/api/v1/chat…` | nur eigene Unterhaltungen (andere Benutzer, einschliesslich Administratoren, erhalten `404`) | 403 | 403 |
-| `/api/v1/monitoring…` | lesbare Projekte; das Bestätigen von Projektwarnungen erfordert Verwaltungsberechtigung, von Systemwarnungen die Administratorrolle | 403 | 403 |
-| `/api/v1/account/notifications…` | nur du selbst | 403 | 403 |
-| `/api/v1/admin/…` | Administratoren | 403 | 403 |
+| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | Projekte, die du sehen kannst (Ordnerpfade nur für Projekte, die du verwalten kannst) | `write` | 403 |
+| `POST` und `DELETE /api/v1/manage/projects…` (erstellen, löschen) | Administratoren | `admin` | 403 |
+| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | Projekte, die du verwalten kannst | `write` | 403 |
+| `/api/v1/manage/projects/{projectId}/storage` (Status, Prüfung) | Projekte, die du verwalten kannst | `write` | 403 |
+| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | Administratoren | `admin` | 403 |
+| `/api/v1/account/api-keys` | eigene Schlüssel; Administratoren alle Schlüssel | `write` (auflisten, widerrufen); `admin` (erstellen) | 403 |
+| `/api/v1/reports…` | lesbare Projekte | `write` | 403 |
+| `/api/v1/chat…` | nur eigene Unterhaltungen (andere Benutzer, einschliesslich Administratoren, erhalten `404`) | `write` | 403 |
+| `/api/v1/monitoring…` | lesbare Projekte; das Bestätigen von Projektwarnungen erfordert Verwaltungsberechtigung, von Systemwarnungen die Administratorrolle | `write` | 403 |
+| `/api/v1/account/notifications…`, `/api/v1/account/language` | nur du selbst | `write` | 403 |
+| `/api/v1/admin/…` | Administratoren | `admin` | 403 |
 
 ## 401 oder 403 {#401-or-403}
 

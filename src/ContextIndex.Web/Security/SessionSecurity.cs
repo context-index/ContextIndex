@@ -89,6 +89,15 @@ public static class SessionSecurity
     /// <summary>True for browser sessions (cookie authentication). API keys and delegated tokens never pass interactive policies.</summary>
     public static bool IsCookieSession(ClaimsPrincipal user) =>
         user.Identity?.IsAuthenticated == true && user.FindFirstValue(ContextIndexClaims.AuthMethod) == "cookie";
+
+    /// <summary>
+    /// True for an API key with this scope on the HTTP API (channel api; never MCP). The key's scopes are claims of the API key handler;
+    /// admin implies write.
+    /// </summary>
+    public static bool HasApiKeyScope(ClaimsPrincipal user, string scope) =>
+        user.Identity?.IsAuthenticated == true && user.FindFirstValue(ContextIndexClaims.AuthMethod) == "api_key"
+        && user.FindFirstValue(ContextIndexClaims.Channel) == "api"
+        && user.FindAll(ContextIndexClaims.ApiKeyScope).Any(c => c.Value == scope || (scope == ApiKeyScopes.Write && c.Value == ApiKeyScopes.Admin));
 }
 
 /// <summary>

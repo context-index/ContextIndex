@@ -30,6 +30,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/projects`](#get-projects) | Προσβάσιμα έργα με στατιστικά. | Ανάγνωση |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Λεπτομέρειες έργου. | Ανάγνωση |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Κατάσταση ευρετηρίασης και πρόσφατες εκτελέσεις. | Ανάγνωση |
+| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Υποέργα ενός έργου (solutions, πακέτα, modules) με τις εξαρτήσεις, τα σημεία εισόδου και τα έργα δοκιμών τους, καθώς και το δέντρο φακέλων. | Ανάγνωση |
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -594,6 +595,45 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/indexing/status"
 ```
 
+## `GET /api/v1/projects/{projectId}/structure` {#get-projects-projectid-structure}
+
+Υποέργα ενός έργου (solutions, πακέτα, modules) με τις εξαρτήσεις, τα σημεία εισόδου και τα έργα δοκιμών τους, καθώς και το δέντρο φακέλων.
+
+depth: βάθος δέντρου φακέλων (προεπιλογή 2, το 0 το παραλείπει, έως 4)· το includePackages=true παραθέτει τα εξωτερικά πακέτα· maxNodes (προεπιλογή 200, έως 1000).
+
+| | |
+|---|---|
+| Πρόσβαση | Ανάγνωση: κάθε καλών με έλεγχο ταυτότητας. Είναι ορατά μόνο τα έργα που επιτρέπεται να διαβάσει ο καλών· για άλλο έργο επιστρέφεται `404`. |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+| `depth` | ερώτημα | ακέραιος (int32) | όχι |  | Επίπεδα σχέσεων που ακολουθούνται από την αφετηρία (προεπιλογή 3 για ιχνηλατήσεις, 1-2 στον εξερευνητή). Ισχύει το όριο του διακομιστή (ρυθμίσεις συστήματος)· μεγαλύτερες τιμές μειώνονται σε αυτό.<br/>Εύρος: 1 έως 8. |
+| `includePackages` | ερώτημα | λογική τιμή | όχι |  | Παράθεση των εξωτερικών πακέτων που αναφέρει κάθε υποέργο (προεπιλογή: μόνο πλήθη). |
+| `maxNodes` | ερώτημα | ακέραιος (int32) | όχι |  | Μέγιστος αριθμός κόμβων στο αποτέλεσμα. Ισχύει το όριο του διακομιστή (ρυθμίσεις συστήματος)· μεγαλύτερες τιμές μειώνονται σε αυτό.<br/>Εύρος: 1 έως 1000. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectStructureResponse`](#schema-projectstructureresponse) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/structure"
+```
+
 ## Σχήματα {#schemas}
 
 Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
@@ -862,7 +902,25 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `errors` | ακέραιος (int32) | όχι |  |
 | `startedAt` | συμβολοσειρά (date-time) | όχι |  |
 | `updatedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `counters` | [`IndexRunCounters`](#schema-indexruncounters), με δυνατότητα null | όχι |  |
 | `percent` | αριθμός (double) | όχι |  |
+
+### `IndexRunCounters` {#schema-indexruncounters}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `filesDiscovered` | ακέραιος (int32) | ναι |  |
+| `filesAdded` | ακέραιος (int32) | ναι |  |
+| `filesChanged` | ακέραιος (int32) | ναι |  |
+| `filesUnchanged` | ακέραιος (int32) | ναι |  |
+| `filesDeleted` | ακέραιος (int32) | ναι |  |
+| `filesRenamed` | ακέραιος (int32) | ναι |  |
+| `filesFailed` | ακέραιος (int32) | ναι |  |
+| `filesSkipped` | ακέραιος (int32) | ναι |  |
+| `chunksWritten` | ακέραιος (int32) | ναι |  |
+| `chunksEmbedded` | ακέραιος (int32) | ναι |  |
+| `entitiesExtracted` | ακέραιος (int32) | ναι |  |
+| `relationsExtracted` | ακέραιος (int32) | ναι |  |
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
@@ -995,6 +1053,31 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `storage` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `subProjects` | [`SubProjectsSummary`](#schema-subprojectssummary), με δυνατότητα null | όχι |  |
 
+### `ProjectStructure` {#schema-projectstructure}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | ναι |  |
+| `projectName` | συμβολοσειρά | ναι |  |
+| `subProjectCount` | ακέραιος (int32) | όχι |  |
+| `solutions` | πίνακας από [`StructureContainer`](#schema-structurecontainer) | όχι |  |
+| `subProjects` | πίνακας από [`SubProjectInfo`](#schema-subprojectinfo) | όχι |  |
+| `dependencies` | πίνακας από [`StructureDependency`](#schema-structuredependency) | όχι |  |
+| `entryPoints` | πίνακας από [`StructureEntryPoint`](#schema-structureentrypoint) | όχι |  |
+| `testProjects` | πίνακας συμβολοσειρών | όχι |  |
+| `folderTree` | πίνακας από [`StructureFolder`](#schema-structurefolder) | όχι |  |
+| `sourceFolders` | πίνακας από [`StructureSourceFolder`](#schema-structuresourcefolder) | όχι |  |
+| `indexedFiles` | ακέραιος (int64) | όχι |  |
+| `truncated` | λογική τιμή | όχι |  |
+| `notes` | πίνακας συμβολοσειρών | όχι |  |
+
+### `ProjectStructureResponse` {#schema-projectstructureresponse}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projects` | πίνακας από [`ProjectStructure`](#schema-projectstructure) | ναι |  |
+| `notes` | πίνακας συμβολοσειρών | όχι |  |
+
 ### `RelatedEntitySummary` {#schema-relatedentitysummary}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -1083,6 +1166,64 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `status` | συμβολοσειρά | ναι |  |
 | `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
+### `StructureContainer` {#schema-structurecontainer}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `key` | συμβολοσειρά | ναι |  |
+| `name` | συμβολοσειρά | ναι |  |
+| `kind` | συμβολοσειρά | ναι |  |
+| `ecosystem` | συμβολοσειρά | ναι |  |
+| `manifest` | συμβολοσειρά | ναι |  |
+| `members` | πίνακας συμβολοσειρών | όχι |  |
+
+### `StructureDependency` {#schema-structuredependency}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `from` | συμβολοσειρά | ναι |  |
+| `to` | συμβολοσειρά | ναι |  |
+| `external` | λογική τιμή | όχι |  |
+
+### `StructureEntryPoint` {#schema-structureentrypoint}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `name` | συμβολοσειρά | ναι |  |
+| `type` | συμβολοσειρά | ναι |  |
+| `certainty` | συμβολοσειρά | ναι |  |
+| `location` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `StructureFolder` {#schema-structurefolder}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `path` | συμβολοσειρά | ναι |  |
+| `depth` | ακέραιος (int32) | ναι |  |
+| `files` | ακέραιος (int32) | ναι |  |
+| `kinds` | αντιστοίχιση συμβολοσειρών σε τιμές τύπου ακέραιος (int32) | όχι |  |
+| `subProject` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `StructurePackage` {#schema-structurepackage}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `name` | συμβολοσειρά | ναι |  |
+| `version` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `scope` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
+### `StructureSourceFolder` {#schema-structuresourcefolder}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `name` | συμβολοσειρά | ναι |  |
+| `kind` | συμβολοσειρά | ναι |  |
+| `enabled` | λογική τιμή | ναι |  |
+| `gitMode` | συμβολοσειρά | ναι |  |
+| `gitRef` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `path` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `lastIndexedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+
 ### `SubProjectBrief` {#schema-subprojectbrief}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -1090,6 +1231,32 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `name` | συμβολοσειρά | ναι |  |
 | `type` | συμβολοσειρά | ναι |  |
 | `ecosystem` | συμβολοσειρά | ναι |  |
+
+### `SubProjectInfo` {#schema-subprojectinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `key` | συμβολοσειρά | ναι |  |
+| `name` | συμβολοσειρά | ναι |  |
+| `ecosystem` | συμβολοσειρά | ναι |  |
+| `type` | συμβολοσειρά | ναι |  |
+| `frameworks` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `sdk` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `outputType` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `assemblyName` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `language` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `version` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `description` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `path` | συμβολοσειρά | ναι |  |
+| `manifest` | συμβολοσειρά | ναι |  |
+| `manifestLine` | ακέραιος (int32) | όχι |  |
+| `certainty` | συμβολοσειρά | όχι |  |
+| `files` | ακέραιος (int32) | όχι |  |
+| `filesByKind` | αντιστοίχιση συμβολοσειρών σε τιμές τύπου ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `dependsOn` | πίνακας συμβολοσειρών | όχι |  |
+| `usedBy` | πίνακας συμβολοσειρών | όχι |  |
+| `packageCount` | ακέραιος (int32) | όχι |  |
+| `packages` | πίνακας από [`StructurePackage`](#schema-structurepackage), με δυνατότητα null | όχι |  |
 
 ### `SubProjectsSummary` {#schema-subprojectssummary}
 

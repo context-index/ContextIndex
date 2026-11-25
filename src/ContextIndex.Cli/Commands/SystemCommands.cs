@@ -1,0 +1,330 @@
+using System.Net.Http.Headers;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using ContextIndex.Cli.Framework;
+using ContextIndex.Core.Settings;
+using ContextIndex.Infrastructure.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using static ContextIndex.Cli.Framework.Api;
+
+namespace ContextIndex.Cli.Commands;
+
+/// <summary>
+/// Administration: system settings, notifications, updates, usage statistics, plugins, databases and connectors, the source policy and the
+/// support links. System settings and the plugin packages work in both modes; the rest belongs to the running server.
+/// </summary>
+public static class SystemCommands
+{
+    public static IEnumerable<CliCommand> All()
+    {
+        yield return new("settings show", "", "The system settings (indexing defaults, file types, limits, retention).", CliModes.Both, [], "GET /api/v1/admin/settings", [],
+            SettingsShowAsync);
+        yield return new("settings keys", "", "Every system setting as a flat name with its type and current value (the names --set takes).", CliModes.Both, [],
+            "GET /api/v1/admin/settings", [], async c =>
+            {
+                JsonNode current = c.IsRemote
+                    ? await c.Remote.GetAsync("api/v1/admin/settings") ?? new JsonObject()
+                    : JsonSerializer.SerializeToNode(await c.Services.GetRequiredService<ISettingsStore>().GetAsync(), CliOutput.Web)!;
+                c.PrintNode(Keys(current), "name", "type", "value");
+                return 0;
+            },
+            Details: "Generated from the settings themselves: a setting added in a new version is listed and settable without a change of the CLI.");
+        yield return new("settings set", "", "Change system settings (--set name=value or --file); shortening the audit retention asks once more.", CliModes.Both,
+            SetOptions, "PUT /api/v1/admin/settings", ["settings.updated"], SettingsSetAsync,
+            Details: "Local mode saves directly; a running server on the same data directory reloads the settings within two seconds (change signal).");
+
+        yield return Api.Get("notifications show", "", "Notification channels (SMTP, Telegram), delivery rules, the event matrix and system webhooks.", "GET /api/v1/admin/notifications",
+            _ => "api/v1/admin/notifications");
+        yield return new("notifications set", "", "Change channel settings and the event matrix (--set settings... or --file); secrets: --smtp-password, --telegram-token.",
+            CliModes.Remote,
+            [.. SetOptions, CliOption.Flag("smtp-password", "Store the SMTP password (prompt or CONTEXTINDEX_SECRET)."),
+             CliOption.Flag("telegram-token", "Store the Telegram bot token (prompt or CONTEXTINDEX_SECRET)."), CliOption.Flag("remove-smtp-password", "Remove the SMTP password."),
+             CliOption.Flag("remove-telegram-token", "Remove the Telegram bot token.")],
+            "PUT /api/v1/admin/notifications/settings", ["notifications.settings-updated", "notifications.secret-stored", "notifications.secret-removed"],
+            NotificationsSetAsync);
+        yield return Api.Send("notifications test-email", "[address]", "Send a test e-mail with the saved SMTP settings.", "POST /api/v1/admin/notifications/test/email",
+            ["notifications.email-tested", "notifications.test-sent"], _ => "api/v1/admin/notifications/test/email", c => new JsonObject { ["to"] = c.OptionalArgument(0) });
+        yield return Api.Send("notifications test-telegram", "[chat]", "Send a test Telegram message.", "POST /api/v1/admin/notifications/test/telegram",
+            ["notifications.test-sent"], _ => "api/v1/admin/notifications/test/telegram", c => new JsonObject { ["to"] = c.OptionalArgument(0) });
+        yield return Api.Get("notifications webhooks", "", "System webhooks.", "GET /api/v1/admin/notifications/webhooks", _ => "api/v1/admin/notifications/webhooks",
+            ["id", "name", "url", "format", "enabled", "minSeverity"]);
+        yield return Api.Send("notifications webhook-add", "", "Add a system webhook (--file webhook.json or options).", "POST /api/v1/admin/notifications/webhooks",
+            ["notifications.webhook-created"], _ => "api/v1/admin/notifications/webhooks", AccountCommands.WebhookBody, AccountCommands.WebhookOptions);
+        yield return Api.Send("notifications webhook-update", "<id>", "Change a system webhook (--file webhook.json or options).", "PUT /api/v1/admin/notifications/webhooks/{id}",
+            ["notifications.webhook-updated"], c => $"api/v1/admin/notifications/webhooks/{E(c.Argument(0, "webhook id"))}", AccountCommands.WebhookBody, AccountCommands.WebhookOptions);
+        yield return Api.Send("notifications webhook-delete", "<id>", "Delete a system webhook.", "DELETE /api/v1/admin/notifications/webhooks/{id}", ["notifications.webhook-deleted"],
+            c => $"api/v1/admin/notifications/webhooks/{E(c.Argument(0, "webhook id"))}", confirm: c => $"Delete webhook {c.Argument(0, "webhook id")}?");
+        yield return Api.Send("notifications webhook-test", "<id>", "Send a test notification to a system webhook.", "POST /api/v1/admin/notifications/webhooks/{id}/test",
+            ["notifications.test-sent"], c => $"api/v1/admin/notifications/webhooks/{E(c.Argument(0, "webhook id"))}/test");
+        yield return Api.Get("notifications deliveries", "", "The delivery log (status, channel, type, user).", "GET /api/v1/admin/notifications/deliveries",
+            c => RemoteApi.Query("api/v1/admin/notifications/deliveries", ("status", c.Value("status")), ("channel", c.Value("channel")), ("type", c.Value("type")),
+                ("userId", c.Value("user")), ("limit", c.IntValue("limit")), ("before", c.Value("before"))),
+            ["id", "createdAt", "status", "channel", "type", "error"],
+            [CliOption.Text("status", "status", "pending, sent or failed."), CliOption.Text("channel", "channel", "email, telegram, webhook, inapp."),
+             CliOption.Text("type", "type", "An event type."), CliOption.Text("user", "id", "A user."), CliOption.Text("limit", "n", "At most n."), CliOption.Text("before", "id", "Older than this id.")]);
+        yield return Api.Send("notifications retry", "<delivery>", "Retry a failed delivery.", "POST /api/v1/admin/notifications/deliveries/{id}/retry",
+            ["notifications.delivery-retried"], c => $"api/v1/admin/notifications/deliveries/{E(c.Argument(0, "delivery id"))}/retry");
+        yield return Api.Get("notifications telegram", "", "Users and their Telegram chats.", "GET /api/v1/admin/notifications/telegram", _ => "api/v1/admin/notifications/telegram");
+        yield return Api.Send("notifications telegram-set", "<user> [chat]", "Set (or with no chat remove) a user's Telegram chat.", "PUT /api/v1/admin/notifications/users/{userId}/telegram",
+            ["notifications.telegram-set", "notifications.telegram-removed"],
+            c => $"api/v1/admin/notifications/users/{E(c.Argument(0, "user id"))}/telegram", c => new JsonObject { ["chatId"] = c.OptionalArgument(1) });
+
+        yield return Api.Get("updates status", "", "Installed version, update settings and the last check (no outbound request).", "GET /api/v1/admin/updates", _ => "api/v1/admin/updates");
+        yield return Api.Send("updates check", "", "Check for a new release now.", "POST /api/v1/admin/updates/check", ["updates.checked"], _ => "api/v1/admin/updates/check");
+        yield return new("updates settings", "", "Change the update check (--set enabled=true, channel=prerelease, ... or --file).", CliModes.Remote, SetOptions,
+            "PUT /api/v1/admin/updates/settings", ["updates.settings-changed"],
+            c => AccountCommands.SetAsync(c, "api/v1/admin/updates", n => n?["settings"], "api/v1/admin/updates/settings"));
+        yield return Api.Send("updates download", "<version>", "Download and verify the release archive of this platform (installs nothing).", "POST /api/v1/admin/updates/download",
+            ["updates.download-started", "updates.download-verified"], _ => "api/v1/admin/updates/download", c => new JsonObject { ["version"] = c.Argument(0, "version") });
+        yield return Api.Get("updates download-status", "", "Progress of the release download.", "GET /api/v1/admin/updates/download", _ => "api/v1/admin/updates/download");
+        yield return Api.Send("updates download-cancel", "", "Cancel the release download.", "DELETE /api/v1/admin/updates/download",
+            ["updates.download-cancel-requested", "updates.download-cancelled"], _ => "api/v1/admin/updates/download");
+
+        yield return Api.Get("usage-statistics show", "", "Whether anonymous usage statistics are on, what is counted and when it was sent.", "GET /api/v1/admin/usage-statistics",
+            _ => "api/v1/admin/usage-statistics");
+        yield return Api.Get("usage-statistics preview", "", "The next report exactly as it would be sent.", "GET /api/v1/admin/usage-statistics/preview",
+            _ => "api/v1/admin/usage-statistics/preview");
+        yield return Api.Send("usage-statistics enable", "", "Switch anonymous usage statistics on.", "PUT /api/v1/admin/usage-statistics/enabled", ["usage-statistics.enabled"],
+            _ => "api/v1/admin/usage-statistics/enabled", _ => new JsonObject { ["enabled"] = true });
+        yield return Api.Send("usage-statistics disable", "", "Switch anonymous usage statistics off.", "PUT /api/v1/admin/usage-statistics/enabled", ["usage-statistics.disabled"],
+            _ => "api/v1/admin/usage-statistics/enabled", _ => new JsonObject { ["enabled"] = false });
+        yield return Api.Send("usage-statistics feature-usage", "<on|off>", "Count which features are used (part of the statistics).", "PUT /api/v1/admin/usage-statistics/feature-usage",
+            ["usage-statistics.feature-usage-enabled", "usage-statistics.feature-usage-disabled"], _ => "api/v1/admin/usage-statistics/feature-usage",
+            c => new JsonObject { ["enabled"] = c.Argument(0, "on or off") switch { "on" => true, "off" => false, _ => throw new CliException("Give on or off.") } });
+        yield return Api.Send("usage-statistics send", "", "Send the report now.", "POST /api/v1/admin/usage-statistics/send", ["usage-statistics.sent"],
+            _ => "api/v1/admin/usage-statistics/send");
+        yield return Api.Send("usage-statistics delete-data", "", "Delete the local usage statistics data.", "DELETE /api/v1/admin/usage-statistics/data", ["usage-statistics.deleted"],
+            _ => "api/v1/admin/usage-statistics/data", confirm: _ => "Delete the local usage statistics data?");
+
+        yield return new("plugins list", "", "List plugin packages with status and publisher verification.", CliModes.Both, [], "GET /api/v1/admin/plugins", [], PluginsListAsync);
+        yield return new("plugins install", "<package.cipkg>", "Install or update a plugin package (validated and signature-checked like an upload; it runs only after approval).",
+            CliModes.Both, [CliOption.Flag("allow-unverified", "Local: accept a package without a trusted publisher signature.")], "POST /api/v1/admin/plugins/packages",
+            ["plugin.package.installed", "plugin.package.updated", "plugin.package.unchanged", "plugin.package.rejected"], PluginsInstallAsync);
+        yield return new("plugins uninstall", "<plugin-id>", "Revoke, deactivate and remove an installed plugin package.", CliModes.Both, [], "DELETE /api/v1/admin/plugins/packages/{pluginId}",
+            ["plugin.package.uninstalled"], PluginsUninstallAsync, Confirm: true);
+        yield return new("plugins approve", "<plugin-id>", "Approve and activate a plugin (you type its id to confirm, like the page).", CliModes.Remote,
+            [CliOption.Text("note", "text", "A note recorded with the approval.")], "POST /api/v1/admin/plugins/approvals", ["plugin.approved"], PluginsApproveAsync);
+        yield return new("plugins revoke", "<plugin-id>", "Revoke a plugin's approval (it stops running).", CliModes.Remote, [], "DELETE /api/v1/admin/plugins/approvals/{sha256}",
+            ["plugin.revoked"], PluginsRevokeAsync, Confirm: true);
+        yield return Api.Send("plugins rescan", "", "Rescan the plugin directory.", "POST /api/v1/admin/plugins/rescan", ["plugin.rescanned"], _ => "api/v1/admin/plugins/rescan");
+        yield return Api.Send("plugins reindex", "", "Re-index every project after a plugin change.", "POST /api/v1/admin/plugins/reindex", ["plugin.reindex-requested"],
+            _ => "api/v1/admin/plugins/reindex", c => new JsonObject { ["fullRebuild"] = c.Has("full") }, [CliOption.Flag("full", "Full rebuild.")],
+            confirm: _ => "Re-index every project?");
+        yield return Api.Get("plugins license", "<plugin-id>", "A plugin's license (holder, features, expiry).", "GET /api/v1/admin/plugins/licenses/{pluginId}",
+            c => $"api/v1/admin/plugins/licenses/{E(c.Argument(0, "plugin id"))}");
+        yield return new("plugins license-set", "<plugin-id> <license-file>", "Upload a plugin license.", CliModes.Remote, [], "PUT /api/v1/admin/plugins/licenses/{pluginId}",
+            ["plugin.license.uploaded"], c => UploadAsync(c, HttpMethod.Put, $"api/v1/admin/plugins/licenses/{E(c.Argument(0, "plugin id"))}", c.Argument(1, "license file")));
+        yield return Api.Send("plugins license-remove", "<plugin-id>", "Remove a plugin license.", "DELETE /api/v1/admin/plugins/licenses/{pluginId}", ["plugin.license.removed"],
+            c => $"api/v1/admin/plugins/licenses/{E(c.Argument(0, "plugin id"))}", confirm: c => $"Remove the license of {c.Argument(0, "plugin id")}?");
+        yield return Api.Get("plugins publishers", "", "Trusted publisher keys.", "GET /api/v1/admin/plugins/publishers", _ => "api/v1/admin/plugins/publishers");
+        yield return Api.Send("plugins publisher-preview", "<key-file>", "Show a publisher key's fingerprint before trusting it.", "POST /api/v1/admin/plugins/publishers/preview", [],
+            _ => "api/v1/admin/plugins/publishers/preview", c => new JsonObject { ["publicKey"] = File.ReadAllText(c.Argument(0, "key file")) });
+        yield return Api.Send("plugins publisher-add", "<name> <key-file>", "Trust a publisher key (the expected fingerprint must match).", "POST /api/v1/admin/plugins/publishers",
+            ["plugin.publisher-key.added"], _ => "api/v1/admin/plugins/publishers",
+            c => new JsonObject
+            {
+                ["name"] = c.Argument(0, "name"), ["publicKey"] = File.ReadAllText(c.Argument(1, "key file")),
+                ["expectedFingerprint"] = c.Value("fingerprint") ?? throw new CliException("--fingerprint is required (from the publisher, compared with the key)."),
+                ["note"] = c.Value("note"),
+            },
+            [CliOption.Text("fingerprint", "fingerprint", "The fingerprint the publisher gave you (required)."), CliOption.Text("note", "text", "A note.")]);
+        yield return Api.Send("plugins publisher-remove", "<fingerprint>", "Stop trusting a publisher key.", "DELETE /api/v1/admin/plugins/publishers/{fingerprint}",
+            ["plugin.publisher-key.removed"], c => $"api/v1/admin/plugins/publishers/{E(c.Argument(0, "fingerprint"))}", confirm: c => $"Remove the publisher key {c.Argument(0, "fingerprint")}?");
+        yield return Api.Send("plugins policy", "<allow-unverified|verified-only>", "Whether packages without a trusted signature may be installed.", "PUT /api/v1/admin/plugins/package-policy",
+            ["plugin.package-policy.changed"], _ => "api/v1/admin/plugins/package-policy",
+            c => new JsonObject { ["allowUnverified"] = c.Argument(0, "policy") switch { "allow-unverified" => true, "verified-only" => false, _ => throw new CliException("Give allow-unverified or verified-only.") } },
+            confirm: c => c.Argument(0, "policy") == "allow-unverified" ? "Allow packages without a trusted publisher signature?" : "Allow only verified packages?");
+
+        yield return Api.Get("database show", "", "The management database and a pending selection.", "GET /api/v1/admin/database", _ => "api/v1/admin/database");
+        yield return Api.Send("database test", "", "Test a management database (SQLite or PostgreSQL).", "POST /api/v1/admin/database/test", ["database.connection-tested"],
+            _ => "api/v1/admin/database/test", DatabaseBody, DatabaseOptions);
+        yield return Api.Send("database select", "", "Select the management database (takes effect after a restart; the new database starts empty).",
+            "PUT /api/v1/admin/database/selection", ["database.selection-saved"], _ => "api/v1/admin/database/selection", DatabaseBody, DatabaseOptions,
+            confirm: _ => "Select this management database? It takes effect after a restart and starts empty (nothing is moved).");
+        yield return Api.Get("connectors list", "", "Database connectors (PostgreSQL) and their state.", "GET /api/v1/admin/database-connectors", _ => "api/v1/admin/database-connectors");
+        yield return Api.Get("connectors show", "<type>", "One connector (postgresql).", "GET /api/v1/admin/database-connectors/{type}",
+            c => $"api/v1/admin/database-connectors/{E(c.Argument(0, "type"))}");
+        yield return Api.Get("connectors root-certificates", "", "Root certificate files the server can use for TLS.", "GET /api/v1/admin/database-connectors/root-certificates",
+            _ => "api/v1/admin/database-connectors/root-certificates");
+        yield return new("connectors save", "<type>", "Create or change a connector (--file connector.json; passwords: CONTEXTINDEX_DB_PASSWORD, CONTEXTINDEX_DB_RUNTIME_PASSWORD).",
+            CliModes.Remote, [CliOption.Text("file", "connector.json", "The connector (host, port, username, sslMode, ...).")],
+            "POST /api/v1/admin/database-connectors/{type}, PUT /api/v1/admin/database-connectors/{type}", ["database-connector.created", "database-connector.updated"],
+            ConnectorSaveAsync);
+        yield return Api.Send("connectors delete", "<type>", "Remove a connector.", "DELETE /api/v1/admin/database-connectors/{type}", ["database-connector.removed"],
+            c => $"api/v1/admin/database-connectors/{E(c.Argument(0, "type"))}", confirm: c => $"Remove the {c.Argument(0, "type")} connector?");
+        yield return Api.Send("connectors test", "<type>", "Test the saved connector (--probe also creates and drops a test database).", "POST /api/v1/admin/database-connectors/{type}/test",
+            ["database-connector.tested", "database-connector.tested-with-probe"], c => $"api/v1/admin/database-connectors/{E(c.Argument(0, "type"))}/test",
+            c => new JsonObject { ["allowProvisioningProbe"] = c.Has("probe") }, [CliOption.Flag("probe", "Also create and drop a test database.")],
+            confirm: c => c.Has("probe") ? "Create and drop a test database on the server?" : "Test the connector?");
+        yield return Api.Get("storage defaults", "", "The default database of new projects.", "GET /api/v1/admin/storage/defaults", _ => "api/v1/admin/storage/defaults");
+        yield return Api.Send("storage set-default", "<provider>", "Set the default database of new projects (sqlite, postgresql or shared).", "PUT /api/v1/admin/storage/defaults",
+            ["storage.defaults-updated"], _ => "api/v1/admin/storage/defaults", c => new JsonObject { ["defaultProvider"] = c.Argument(0, "provider") });
+        yield return Api.Get("storage databases", "", "Project databases (active, retired, failed).", "GET /api/v1/admin/storage/databases",
+            c => RemoteApi.Query("api/v1/admin/storage/databases", ("projectId", c.Value("project"))), null, [CliOption.Text("project", "id", "One project.")]);
+        yield return Api.Send("storage database-delete", "<id> <project>", "Delete a retired or failed project database (you type the project id).",
+            "DELETE /api/v1/admin/storage/databases/{id}", ["project.storage.database-deleted"],
+            c => RemoteApi.Query($"api/v1/admin/storage/databases/{E(c.Argument(0, "database id"))}", ("confirmProjectName", ProjectCommands.TypedConfirmation(c, c.Argument(1, "project id")))));
+        yield return Api.Get("storage jobs", "", "Database change jobs.", "GET /api/v1/admin/storage/jobs", _ => "api/v1/admin/storage/jobs");
+        yield return Api.Get("storage job", "<id>", "One database change job with its progress.", "GET /api/v1/admin/storage/jobs/{id}", c => $"api/v1/admin/storage/jobs/{E(c.Argument(0, "job id"))}");
+        yield return Api.Get("storage connections", "", "Database connection pools and budgets.", "GET /api/v1/admin/storage/connections",
+            c => RemoteApi.Query("api/v1/admin/storage/connections", ("processes", c.IntValue("processes"))), null, [CliOption.Text("processes", "n", "Plan for n processes.")]);
+
+        yield return Api.Get("source-policy show", "", "The source-folder policy (allowed roots, remote hosts) and the folders that violate it.", "GET /api/v1/admin/source-policy",
+            _ => "api/v1/admin/source-policy");
+        yield return Api.Get("source-policy check", "<path>", "Check a folder path (or --remote url) against the source policy without saving.", "GET /api/v1/admin/source-policy/check",
+            c => RemoteApi.Query("api/v1/admin/source-policy/check", ("path", c.Argument(0, "path")), ("gitMode", c.Has("remote") ? "RemoteMirror" : null), ("remoteUrl", c.Value("remote"))),
+            null, [CliOption.Text("remote", "url", "Check a remote repository URL.")]);
+        yield return new("support", "", "The support links of this installation (Help & support page).", CliModes.Local, [], null, [], SupportAsync,
+            Details: "The links come from the configuration (ContextIndex:Support); there is no setting to change at run time.");
+    }
+
+    private static readonly CliOption[] DatabaseOptions =
+    [
+        CliOption.Text("provider", "provider", "sqlite or postgresql."), CliOption.Flag("use-connector", "PostgreSQL: use the saved connector."),
+        CliOption.Text("database", "name", "PostgreSQL: the database name."), CliOption.Flag("connection-string", "Read a connection string from CONTEXTINDEX_DB_CONNECTION_STRING."),
+    ];
+
+    private static JsonNode DatabaseBody(CliContext c) => new JsonObject
+    {
+        ["provider"] = c.Value("provider") ?? throw new CliException("--provider sqlite or postgresql is required."), ["useSavedConnection"] = c.Has("use-connector"),
+        ["databaseName"] = c.Value("database"),
+        ["connectionString"] = c.Has("connection-string") ? Environment.GetEnvironmentVariable("CONTEXTINDEX_DB_CONNECTION_STRING")
+                                                            ?? throw new CliException("Set CONTEXTINDEX_DB_CONNECTION_STRING.") : null,
+    };
+
+    private static async Task<int> SettingsShowAsync(CliContext c)
+    {
+        if (c.IsRemote) { c.PrintNode(await c.Remote.GetAsync("api/v1/admin/settings")); return 0; }
+        c.PrintNode(JsonSerializer.SerializeToNode(await c.Services.GetRequiredService<ISettingsStore>().GetAsync(), CliOutput.Web));
+        return 0;
+    }
+
+    private static async Task<int> SettingsSetAsync(CliContext c)
+    {
+        JsonNode current = c.IsRemote
+            ? await c.Remote.GetAsync("api/v1/admin/settings") ?? new JsonObject()
+            : JsonSerializer.SerializeToNode(await c.Services.GetRequiredService<ISettingsStore>().GetAsync(), CliOutput.Web)!;
+        var next = Patch(c, current);
+        var changes = Changes(current, next);
+        // The second confirmation of the page: turning on the automatic deletion of audit entries, or shortening it.
+        var before = current["auditRetentionDays"]?.GetValue<int>() ?? 0;
+        var after = next["auditRetentionDays"]?.GetValue<int>() ?? 0;
+        var confirmCleanup = after > 0 && (before == 0 || after < before);
+        if (confirmCleanup) c.Confirm($"Audit entries older than {after} days will be deleted automatically. Continue?");
+        if (c.IsRemote)
+            await c.Remote.PutAsync(RemoteApi.Query("api/v1/admin/settings", ("confirmAuditCleanup", confirmCleanup ? true : null)), next);
+        else
+        {
+            var settings = next.Deserialize<SystemSettings>(CliOutput.Web) ?? throw new CliException("The settings are empty.");
+            await c.Services.GetRequiredService<ISettingsStore>().SaveAsync(settings, CliIdentity.ActorName, confirmCleanup, default);
+        }
+        foreach (var change in changes) c.Line(change);
+        c.Line(changes.Count == 0 ? "No changes." : "Saved.");
+        return 0;
+    }
+
+    private static async Task<int> NotificationsSetAsync(CliContext c)
+    {
+        var view = await c.Remote.GetAsync("api/v1/admin/notifications");
+        var current = view?["settings"] ?? new JsonObject();
+        var next = c.Has("set") || c.Has("file") ? Patch(c, current) : current.DeepClone();
+        var body = new JsonObject
+        {
+            ["settings"] = next,
+            ["smtpPassword"] = c.Has("remove-smtp-password") ? "" : c.Has("smtp-password") ? c.ReadSecret("SMTP password: ", "CONTEXTINDEX_SECRET") : null,
+            ["telegramBotToken"] = c.Has("remove-telegram-token") ? "" : c.Has("telegram-token") ? c.ReadSecret("Telegram bot token: ", "CONTEXTINDEX_SECRET") : null,
+        };
+        foreach (var change in Changes(current, next)) if (!c.Json) c.Line(change);
+        var saved = await c.Remote.PutAsync("api/v1/admin/notifications/settings", body);
+        if (c.Json) c.PrintNode(saved);
+        else c.Line("Saved.");
+        return 0;
+    }
+
+    private static async Task<int> PluginsListAsync(CliContext c)
+    {
+        if (!c.IsRemote) return await PluginCommands.RunAsync(c.Services, ParsedCommand.From(c, "list"));
+        var overview = await c.Remote.GetAsync("api/v1/admin/plugins");
+        if (c.Json) { c.PrintNode(overview); return 0; }
+        CliOutput.Table(c.Out, overview?["plugins"] as JsonArray ?? [], ["pluginId", "version", "status", "path"]);
+        return 0;
+    }
+
+    private static async Task<int> PluginsInstallAsync(CliContext c)
+    {
+        if (!c.IsRemote) return await PluginCommands.RunAsync(c.Services, ParsedCommand.From(c, "install"));
+        if (c.Has("allow-unverified")) throw new CliException("--allow-unverified is a local option; the server follows its package policy (contextindex plugins policy).");
+        return await UploadAsync(c, HttpMethod.Post, RemoteApi.Query("api/v1/admin/plugins/packages", ("fileName", Path.GetFileName(c.Argument(0, "package")))),
+            c.Argument(0, "package"));
+    }
+
+    private static async Task<int> PluginsUninstallAsync(CliContext c)
+    {
+        var id = c.Argument(0, "plugin id");
+        c.Confirm($"Revoke, deactivate and remove the plugin '{id}'?");
+        if (!c.IsRemote) return await PluginCommands.RunAsync(c.Services, ParsedCommand.From(c, "uninstall"));
+        c.PrintNode(await c.Remote.DeleteAsync($"api/v1/admin/plugins/packages/{E(id)}"));
+        return 0;
+    }
+
+    private static async Task<JsonNode> FindPluginAsync(CliContext c, string id)
+    {
+        var overview = await c.Remote.GetAsync("api/v1/admin/plugins");
+        return (overview?["plugins"] as JsonArray ?? []).FirstOrDefault(p => p?["pluginId"]?.GetValue<string>() == id || p?["expectedPluginId"]?.GetValue<string>() == id)
+               ?? throw new CliException($"No plugin '{id}' (contextindex plugins list).");
+    }
+
+    private static async Task<int> PluginsApproveAsync(CliContext c)
+    {
+        var id = c.Argument(0, "plugin id");
+        var plugin = await FindPluginAsync(c, id);
+        var typed = ProjectCommands.TypedConfirmation(c, id);
+        c.PrintNode(await c.Remote.PostAsync("api/v1/admin/plugins/approvals", new JsonObject
+        {
+            ["path"] = plugin["path"]?.DeepClone(), ["sha256"] = plugin["sha256"]?.DeepClone(), ["manifestSha256"] = plugin["manifestSha256"]?.DeepClone(),
+            ["confirmPluginId"] = typed, ["note"] = c.Value("note"),
+        }));
+        return 0;
+    }
+
+    private static async Task<int> PluginsRevokeAsync(CliContext c)
+    {
+        var id = c.Argument(0, "plugin id");
+        var plugin = await FindPluginAsync(c, id);
+        c.Confirm($"Revoke the approval of '{id}'? It stops running.");
+        await c.Remote.DeleteAsync($"api/v1/admin/plugins/approvals/{E(plugin["sha256"]!.GetValue<string>())}");
+        c.Line($"Approval of '{id}' revoked.");
+        return 0;
+    }
+
+    private static async Task<int> UploadAsync(CliContext c, HttpMethod method, string path, string file)
+    {
+        if (!File.Exists(file)) throw new CliException($"'{file}' does not exist.");
+        await using var stream = File.OpenRead(file);
+        var content = new StreamContent(stream);
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+        using var response = await c.Remote.SendRawAsync(method, path, content);
+        var text = await response.Content.ReadAsStringAsync();
+        c.PrintNode(text.Length == 0 ? null : JsonNode.Parse(text));
+        return 0;
+    }
+
+    private static async Task<int> ConnectorSaveAsync(CliContext c)
+    {
+        var type = c.Argument(0, "type");
+        var body = c.Value("file") is { } file ? ReadJson(file) : throw new CliException("--file connector.json is required.");
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_DB_PASSWORD") is { Length: > 0 } password) body["password"] = password;
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_DB_RUNTIME_PASSWORD") is { Length: > 0 } runtime) body["runtimePassword"] = runtime;
+        var existing = await c.Remote.GetAsync("api/v1/admin/database-connectors") as JsonArray;
+        var exists = existing?.Any(x => string.Equals(x?["type"]?.GetValue<string>(), type, StringComparison.OrdinalIgnoreCase)) == true;
+        c.PrintNode(await c.Remote.SendAsync(exists ? HttpMethod.Put : HttpMethod.Post, $"api/v1/admin/database-connectors/{E(type)}", body));
+        return 0;
+    }
+
+    private static Task<int> SupportAsync(CliContext c)
+    {
+        var options = c.Services.GetRequiredService<ContextIndexOptions>();
+        c.PrintNode(JsonSerializer.SerializeToNode(options.Support, CliOutput.Web));
+        return Task.FromResult(0);
+    }
+}

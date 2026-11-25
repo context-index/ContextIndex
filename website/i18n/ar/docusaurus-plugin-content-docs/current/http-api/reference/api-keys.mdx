@@ -13,7 +13,7 @@ toc_max_heading_level: 2
 | نقطة النهاية | الملخص | الوصول |
 |---|---|---|
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | سرد مفاتيح API الخاصة بالمستدعي (المسؤولون: كل المفاتيح مع all=true). | جلسة |
-| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | إنشاء مفتاح API للقراءة فقط. تُرجَع القيمة السرية مرة واحدة. | جلسة |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | إنشاء مفتاح API (للقراءة فقط افتراضيًا؛ والنطاقان write وadmin). يُعاد السر مرة واحدة. | جلسة |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | إبطال مفتاح API فورًا. | جلسة |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
@@ -22,8 +22,8 @@ toc_max_heading_level: 2
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -46,18 +46,20 @@ toc_max_heading_level: 2
 **مثال**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/account/api-keys"
 ```
 
 ## `POST /api/v1/account/api-keys` {#post-account-api-keys}
 
-إنشاء مفتاح API للقراءة فقط. تُرجَع القيمة السرية مرة واحدة.
+إنشاء مفتاح API (للقراءة فقط افتراضيًا؛ والنطاقان write وadmin). يُعاد السر مرة واحدة.
+
+scopes: يُضمَّن read دائمًا؛ ويتيح write للمفتاح تنفيذ الإجراءات غير الإدارية للمالك عبر HTTP API (إدارة المشاريع والفهرسة والمحادثة وإشعاراته الخاصة)، ويتيح admin الإدارة أيضًا (يجب أن يكون المالك مسؤولًا؛ ودون projectIds). لا تسري النطاقات المرتفعة على MCP أبدًا. يُصدر ownerUserId (للمسؤولين) المفتاح لمستخدم آخر. لا يمكن لطلب مُرسَل بمفتاح API إنشاء مفاتيح إلا إذا كان للمفتاح النطاق admin، ولا يمكنه أبدًا إنشاء مفتاح بنطاقات تفوق نطاقاته.
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -100,7 +102,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"name":"CI pipeline","projectIds":["shop-backend"],"expiresInDays":90}' \
@@ -113,8 +115,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
-| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -140,7 +142,7 @@ curl -X POST \
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
@@ -162,6 +164,7 @@ curl -X DELETE \
 | `expiresAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
 | `lastUsedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
 | `revokedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `scopes` | مصفوفة من السلاسل النصية | نعم |  |
 
 ### `CreateApiKeyRequest` {#schema-createapikeyrequest}
 
@@ -170,6 +173,8 @@ curl -X DELETE \
 | `name` | سلسلة نصية | نعم |  |
 | `projectIds` | مصفوفة من السلاسل النصية، يقبل null | نعم |  |
 | `expiresInDays` | عدد صحيح (int32)، يقبل null | نعم |  |
+| `scopes` | مصفوفة من السلاسل النصية، يقبل null | لا |  |
+| `ownerUserId` | سلسلة نصية، يقبل null | لا |  |
 
 ### `CreatedApiKeyResponse` {#schema-createdapikeyresponse}
 
@@ -181,5 +186,7 @@ curl -X DELETE \
 | `secret` | سلسلة نصية | نعم |  |
 | `expiresAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
 | `projectIds` | مصفوفة من السلاسل النصية | نعم |  |
+| `scopes` | مصفوفة من السلاسل النصية | نعم |  |
+| `ownerUserId` | سلسلة نصية | نعم |  |
 
 {/* END GENERATED API REFERENCE */}

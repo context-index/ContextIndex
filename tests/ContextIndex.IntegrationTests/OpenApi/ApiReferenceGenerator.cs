@@ -43,7 +43,7 @@ internal static partial class ApiReferenceGenerator
     private static readonly string[] TagOrder =
     [
         "System", "Knowledge", "Graph explorer", "Project management", "Indexing", "Project databases", "API keys", "Reports", "Chat", "Monitoring",
-        "My notifications", "Administration", "Chat administration", "Monitoring administration", "Notification administration", "Database connectors",
+        "My notifications", "Account", "Administration", "Users and access", "Sign-in methods", "Chat administration", "Monitoring administration", "Notification administration", "Database connectors",
         "Management database",
     ];
 
@@ -70,8 +70,9 @@ internal static partial class ApiReferenceGenerator
         "No body", "Example", "[problem details](../errors#the-format)",
         "Public: no credentials needed.",
         "Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`.",
-        "Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)).",
-        "Administrator: the administrator role.",
+        "Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)).",
+        "Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope).",
+        "API keys need the scope `{0}`; OAuth access tokens get `403`",
         "None", "API key in `X-Api-Key`",
         "`Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`)",
         "browser session (cookie `ContextIndex.Auth`)", "{0} only: API keys and OAuth tokens get `403`",
@@ -312,8 +313,8 @@ internal static partial class ApiReferenceGenerator
     {
         "public" => t["Public: no credentials needed."],
         "read" => t["Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`."],
-        "session" => t["Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what))."],
-        "administrator" => t["Administrator: the administrator role."],
+        "session" => t["Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what))."],
+        "administrator" => t["Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope)."],
         _ => throw new InvalidOperationException($"Unknown access '{access}': describe it in ApiReferenceGenerator."),
     };
 
@@ -332,6 +333,8 @@ internal static partial class ApiReferenceGenerator
         }).ToList();
         var result = t.Join("{0}; {1}", texts);
         if (schemes is ["Cookie"]) result = t.Format("{0} only: API keys and OAuth tokens get `403`", result);
+        else if (operation.TryGetProperty("x-contextindex-api-key-scope", out var scope) && scope.GetString() is { Length: > 0 } needed)
+            result = t.Join("{0}; {1}", [result, t.Format("API keys need the scope `{0}`; OAuth access tokens get `403`", needed)]);
         return t.Capitalize(result);
     }
 

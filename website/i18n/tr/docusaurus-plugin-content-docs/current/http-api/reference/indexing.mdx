@@ -17,6 +17,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/manage/runs`](#get-manage-runs) | Çağıranın yönetebildiği projelerin son dizinleme çalışmaları. | Oturum |
 | [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Kuyruktaki veya çalışan bir dizinleme çalışmasını iptal et. | Oturum |
 | [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Çağıranın yönetebildiği projelerin dizinleme tanılama kayıtları (dosya ve aşama bazında); projeye, çalışmaya ve önem düzeyine göre filtrelenebilir. | Oturum |
+| [`GET /api/v1/indexing/watch`](#get-indexing-watch) | Git'in sunucuda kullanılabilir olup olmadığı ve okunabilir projelerin izleme durumu, şu anda izlenmeyen klasörlerle birlikte. | Okuma |
 
 ## `GET /api/v1/manage/runs` {#get-manage-runs}
 
@@ -24,8 +25,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -49,7 +50,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/runs"
 ```
 
@@ -59,8 +60,8 @@ Kuyruktaki veya çalışan bir dizinleme çalışmasını iptal et.
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
@@ -87,7 +88,7 @@ Kuyruktaki veya çalışan bir dizinleme çalışmasını iptal et.
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/cancel"
 ```
@@ -98,8 +99,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
 | Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
@@ -126,8 +127,36 @@ curl -X POST \
 **Örnek**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/runs/diagnostics"
+```
+
+## `GET /api/v1/indexing/watch` {#get-indexing-watch}
+
+Git'in sunucuda kullanılabilir olup olmadığı ve okunabilir projelerin izleme durumu, şu anda izlenmeyen klasörlerle birlikte.
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexingWatchStatus`](#schema-indexingwatchstatus) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/indexing/watch"
 ```
 
 ## Şemalar {#schemas}
@@ -205,5 +234,30 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `peakWorkingSetBytes` | tam sayı (int64) | hayır |  |
 | `filesPerSecond` | sayı (double), null olabilir | hayır |  |
 | `embeddingsPerSecond` | sayı (double), null olabilir | hayır |  |
+
+### `IndexingWatchStatus` {#schema-indexingwatchstatus}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `gitAvailable` | mantıksal | evet |  |
+| `projects` | [`ProjectWatchState`](#schema-projectwatchstate) dizisi | evet |  |
+
+### `ProjectWatchState` {#schema-projectwatchstate}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `projectId` | dize | evet |  |
+| `mode` | dize | evet |  |
+| `watched` | mantıksal | evet |  |
+| `problems` | [`WatchProblem`](#schema-watchproblem) dizisi | evet |  |
+
+### `WatchProblem` {#schema-watchproblem}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `projectId` | dize | evet |  |
+| `folder` | dize | evet |  |
+| `message` | dize | evet |  |
+| `at` | dize (date-time) | evet |  |
 
 {/* END GENERATED API REFERENCE */}

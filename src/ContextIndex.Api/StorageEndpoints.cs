@@ -33,7 +33,7 @@ public static class StorageEndpoints
 {
     public static IEndpointRouteBuilder MapStorageAdministration(this IEndpointRouteBuilder app)
     {
-        var connectors = app.MapGroup("/api/v1/admin/database-connectors").RequireAuthorization(Policies.Administrator)
+        var connectors = app.MapGroup("/api/v1/admin/database-connectors").RequireAuthorization(Policies.Administrator).AddEndpointFilter<InfrastructureApiKeyFilter>()
             .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata())
             .RequireRateLimiting("api").WithTags("Database connectors").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
 
@@ -90,7 +90,7 @@ public static class StorageEndpoints
             .Produces<ConnectorTestReport>();
 
         // The management database (users, settings, API keys, projects, history): switching it does not move that data.
-        var management = app.MapGroup("/api/v1/admin/database").RequireAuthorization(Policies.Administrator)
+        var management = app.MapGroup("/api/v1/admin/database").RequireAuthorization(Policies.Administrator).AddEndpointFilter<InfrastructureApiKeyFilter>()
             .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata())
             .RequireRateLimiting("api").WithTags("Management database").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
 
@@ -113,7 +113,7 @@ public static class StorageEndpoints
                              "with 409 and code create-database-privilege-missing; 409 also when the database is set by configuration.")
             .Produces<ManagementDatabaseView>();
 
-        var storage = app.MapGroup("/api/v1/admin/storage").RequireAuthorization(Policies.Administrator)
+        var storage = app.MapGroup("/api/v1/admin/storage").RequireAuthorization(Policies.Administrator).AddEndpointFilter<InfrastructureApiKeyFilter>()
             .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata())
             .RequireRateLimiting("api").WithTags("Project databases").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
 
@@ -178,7 +178,7 @@ public static class StorageEndpoints
             .WithSummary("Progress, validation report and errors of a database change.").Produces<StorageJobView>();
 
         // Project database of one project: status for managers, changes for administrators.
-        var project = app.MapGroup("/api/v1/manage/projects/{projectId}/storage").RequireAuthorization(Policies.Interactive)
+        var project = app.MapGroup("/api/v1/manage/projects/{projectId}/storage").RequireAuthorization(Policies.Write)
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api")
             .WithTags("Project databases").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
 
@@ -191,7 +191,7 @@ public static class StorageEndpoints
                 Results.Ok(await status.GetAsync(await http.GetAccessScopeAsync(), projectId, check: true, http.RequestAborted)))
             .WithSummary("Check the connection to the project's database now.").Produces<ProjectStorageStatus>();
 
-        var change = project.MapGroup("").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>();
+        var change = project.MapGroup("").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<InfrastructureApiKeyFilter>();
         change.MapPost("/plan", async (HttpContext http, StorageJobService jobs, string projectId, StoragePlanRequest request) =>
                 Results.Ok(await jobs.PlanAsync(await http.GetAccessScopeAsync(), projectId, request.TargetProvider, request.Method, http.RequestAborted)))
             .WithSummary("Check the target, estimate size and duration and list warnings before changing the project's database.")

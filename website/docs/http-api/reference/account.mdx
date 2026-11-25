@@ -1,0 +1,198 @@
+---
+title: Account
+description: The Account endpoints of the ContextIndex HTTP API with parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+The endpoints of the group *Account*. How to read this page: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`PUT /api/v1/account/language`](#put-account-language) | Set the caller's language of the interface and of their notifications (audited). The browser keeps its own language cookie. | Session |
+| [`GET /api/v1/account/usage/mcp`](#get-account-usage-mcp) | The caller's own MCP usage (tools, clients, errors, latency) in a range, like My usage (API keys and OAuth tokens count for their owner). | Session |
+
+## `PUT /api/v1/account/language` {#put-account-language}
+
+Set the caller's language of the interface and of their notifications (audited). The browser keeps its own language cookie.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`SetLanguageRequest`](#schema-setlanguagerequest) |
+
+Example (German):
+
+```json
+{
+  "language": "de"
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `204` | No Content | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"language":"de"}' \
+  "http://127.0.0.1:5184/api/v1/account/language"
+```
+
+## `GET /api/v1/account/usage/mcp` {#get-account-usage-mcp}
+
+The caller's own MCP usage (tools, clients, errors, latency) in a range, like My usage (API keys and OAuth tokens count for their owner).
+
+range: 24h, 7d (default), 30d or 365d; or from and to.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `range` | query | string | no | `7d` | Time window ending now (or pass from and to instead). |
+| `from` | query | string (date-time) | no |  | Start of the time window (ISO 8601, UTC recommended). |
+| `to` | query | string (date-time) | no |  | End of the time window (ISO 8601); default now. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`McpAnalytics`](#schema-mcpanalytics) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/usage/mcp"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `McpAnalytics` {#schema-mcpanalytics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `tools` | [`RequestAnalytics`](#schema-requestanalytics) | yes |  |
+| `endpoint` | [`RequestStats`](#schema-requeststats) | yes |  |
+| `byTransport` | array of [`RequestGroup`](#schema-requestgroup) | no |  |
+| `byClient` | array of [`RequestGroup`](#schema-requestgroup) | no |  |
+| `byClientLabel` | array of [`RequestGroup`](#schema-requestgroup) | no |  |
+| `byUser` | array of [`RequestGroup`](#schema-requestgroup) | no |  |
+| `byProject` | array of [`RequestGroup`](#schema-requestgroup) | no |  |
+| `activeStdioSessions` | integer (int32) | no |  |
+| `activeHttpClients` | integer (int32) | no |  |
+
+### `NamedCount` {#schema-namedcount}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `count` | integer (int64) | yes |  |
+
+### `RequestAnalytics` {#schema-requestanalytics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `channels` | array of string | yes |  |
+| `range` | string | yes |  |
+| `from` | string (date-time) | no |  |
+| `to` | string (date-time) | no |  |
+| `resolutionMinutes` | integer (int32) | no |  |
+| `groupBy` | string | no |  |
+| `totals` | [`RequestStats`](#schema-requeststats) | yes |  |
+| `statusCodes` | array of [`NamedCount`](#schema-namedcount) | no |  |
+| `groups` | array of [`RequestGroup`](#schema-requestgroup) | no |  |
+| `series` | array of [`RequestTimePoint`](#schema-requesttimepoint) | no |  |
+| `distinctCallers` | integer (int32) | no |  |
+| `warnings` | array of string | no |  |
+| `truncated` | boolean | no |  |
+
+### `RequestGroup` {#schema-requestgroup}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `stats` | [`RequestStats`](#schema-requeststats) | yes |  |
+
+### `RequestStats` {#schema-requeststats}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `requests` | integer (int64) | no |  |
+| `requestsPerSecond` | number (double) | no |  |
+| `failures` | integer (int64) | no |  |
+| `errorRatePercent` | number (double) | no |  |
+| `timeouts` | integer (int64) | no |  |
+| `timeoutRatePercent` | number (double) | no |  |
+| `cancellations` | integer (int64) | no |  |
+| `rateLimited` | integer (int64) | no |  |
+| `authFailures` | integer (int64) | no |  |
+| `averageMs` | number (double) | no |  |
+| `p50Ms` | number (double) | no |  |
+| `p95Ms` | number (double) | no |  |
+| `p99Ms` | number (double) | no |  |
+| `maxMs` | number (double) | no |  |
+| `requestBytes` | integer (int64) | no |  |
+| `responseBytes` | integer (int64) | no |  |
+| `averageResponseBytes` | number (double) | no |  |
+| `estimatedTokens` | integer (int64) | no |  |
+
+### `RequestTimePoint` {#schema-requesttimepoint}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `start` | string (date-time) | yes |  |
+| `requests` | integer (int64) | yes |  |
+| `failures` | integer (int64) | yes |  |
+| `rateLimited` | integer (int64) | yes |  |
+| `authFailures` | integer (int64) | yes |  |
+| `averageMs` | number (double) | yes |  |
+| `p95Ms` | number (double) | yes |  |
+
+### `SetLanguageRequest` {#schema-setlanguagerequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `language` | string | yes |  |
+
+{/* END GENERATED API REFERENCE */}

@@ -187,7 +187,7 @@ public sealed partial class OAuthClientService(IOpenIddictApplicationManager app
 
     private static void RequireAdmin(AccessScope scope)
     {
-        if (!scope.IsAdministrator || scope.ApiKeyId is not null) throw new AccessDeniedException("Administrator access is required.");
+        if (!scope.IsAdministrator || scope.IsReadOnlyApiKey) throw new AccessDeniedException("Administrator access is required.");
     }
 
     [GeneratedRegex("^[A-Za-z0-9._:-]{3,100}$")]

@@ -26,6 +26,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/projects`](#get-projects) | المشاريع المتاحة مع إحصاءاتها. | قراءة |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | تفاصيل المشروع. | قراءة |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | حالة الفهرسة والتشغيلات الأخيرة. | قراءة |
+| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | المشاريع الفرعية لمشروع (الحلول والحزم والوحدات) مع تبعياتها ونقاط دخولها ومشاريع الاختبار، وشجرة المجلدات. | قراءة |
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -590,6 +591,45 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/indexing/status"
 ```
 
+## `GET /api/v1/projects/{projectId}/structure` {#get-projects-projectid-structure}
+
+المشاريع الفرعية لمشروع (الحلول والحزم والوحدات) مع تبعياتها ونقاط دخولها ومشاريع الاختبار، وشجرة المجلدات.
+
+depth: عمق شجرة المجلدات (الافتراضي 2، وتحذفها القيمة 0، والحد الأقصى 4)؛ ويسرد includePackages=true الحزم الخارجية؛ وmaxNodes (الافتراضي 200، والحد الأقصى 1000).
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `depth` | الاستعلام | عدد صحيح (int32) | لا |  | مستويات العلاقات المراد تتبعها من نقطة البداية (الافتراضي 3 للتتبعات، و1-2 في المستكشف). يُطبَّق حد الخادم (إعدادات النظام)؛ وتُخفَّض القيم الأكبر إليه.<br/>النطاق: من 1 إلى 8. |
+| `includePackages` | الاستعلام | قيمة منطقية | لا |  | سرد الحزم الخارجية التي يشير إليها كل مشروع فرعي (الافتراضي: الأعداد فقط). |
+| `maxNodes` | الاستعلام | عدد صحيح (int32) | لا |  | الحد الأقصى للعقد في النتيجة. يُطبَّق حد الخادم (إعدادات النظام)؛ وتُخفَّض القيم الأكبر إليه.<br/>النطاق: من 1 إلى 1000. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ProjectStructureResponse`](#schema-projectstructureresponse) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/structure"
+```
+
 ## المخططات {#schemas}
 
 كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
@@ -858,7 +898,25 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `errors` | عدد صحيح (int32) | لا |  |
 | `startedAt` | سلسلة نصية (date-time) | لا |  |
 | `updatedAt` | سلسلة نصية (date-time) | لا |  |
+| `counters` | [`IndexRunCounters`](#schema-indexruncounters)، يقبل null | لا |  |
 | `percent` | عدد (double) | لا |  |
+
+### `IndexRunCounters` {#schema-indexruncounters}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `filesDiscovered` | عدد صحيح (int32) | نعم |  |
+| `filesAdded` | عدد صحيح (int32) | نعم |  |
+| `filesChanged` | عدد صحيح (int32) | نعم |  |
+| `filesUnchanged` | عدد صحيح (int32) | نعم |  |
+| `filesDeleted` | عدد صحيح (int32) | نعم |  |
+| `filesRenamed` | عدد صحيح (int32) | نعم |  |
+| `filesFailed` | عدد صحيح (int32) | نعم |  |
+| `filesSkipped` | عدد صحيح (int32) | نعم |  |
+| `chunksWritten` | عدد صحيح (int32) | نعم |  |
+| `chunksEmbedded` | عدد صحيح (int32) | نعم |  |
+| `entitiesExtracted` | عدد صحيح (int32) | نعم |  |
+| `relationsExtracted` | عدد صحيح (int32) | نعم |  |
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
@@ -991,6 +1049,31 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `storage` | سلسلة نصية، يقبل null | لا |  |
 | `subProjects` | [`SubProjectsSummary`](#schema-subprojectssummary)، يقبل null | لا |  |
 
+### `ProjectStructure` {#schema-projectstructure}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | سلسلة نصية | نعم |  |
+| `projectName` | سلسلة نصية | نعم |  |
+| `subProjectCount` | عدد صحيح (int32) | لا |  |
+| `solutions` | مصفوفة من [`StructureContainer`](#schema-structurecontainer) | لا |  |
+| `subProjects` | مصفوفة من [`SubProjectInfo`](#schema-subprojectinfo) | لا |  |
+| `dependencies` | مصفوفة من [`StructureDependency`](#schema-structuredependency) | لا |  |
+| `entryPoints` | مصفوفة من [`StructureEntryPoint`](#schema-structureentrypoint) | لا |  |
+| `testProjects` | مصفوفة من السلاسل النصية | لا |  |
+| `folderTree` | مصفوفة من [`StructureFolder`](#schema-structurefolder) | لا |  |
+| `sourceFolders` | مصفوفة من [`StructureSourceFolder`](#schema-structuresourcefolder) | لا |  |
+| `indexedFiles` | عدد صحيح (int64) | لا |  |
+| `truncated` | قيمة منطقية | لا |  |
+| `notes` | مصفوفة من السلاسل النصية | لا |  |
+
+### `ProjectStructureResponse` {#schema-projectstructureresponse}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projects` | مصفوفة من [`ProjectStructure`](#schema-projectstructure) | نعم |  |
+| `notes` | مصفوفة من السلاسل النصية | لا |  |
+
 ### `RelatedEntitySummary` {#schema-relatedentitysummary}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -1079,6 +1162,64 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `status` | سلسلة نصية | نعم |  |
 | `error` | سلسلة نصية، يقبل null | لا |  |
 
+### `StructureContainer` {#schema-structurecontainer}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `ecosystem` | سلسلة نصية | نعم |  |
+| `manifest` | سلسلة نصية | نعم |  |
+| `members` | مصفوفة من السلاسل النصية | لا |  |
+
+### `StructureDependency` {#schema-structuredependency}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `from` | سلسلة نصية | نعم |  |
+| `to` | سلسلة نصية | نعم |  |
+| `external` | قيمة منطقية | لا |  |
+
+### `StructureEntryPoint` {#schema-structureentrypoint}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | سلسلة نصية | نعم |  |
+| `type` | سلسلة نصية | نعم |  |
+| `certainty` | سلسلة نصية | نعم |  |
+| `location` | سلسلة نصية، يقبل null | لا |  |
+
+### `StructureFolder` {#schema-structurefolder}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `path` | سلسلة نصية | نعم |  |
+| `depth` | عدد صحيح (int32) | نعم |  |
+| `files` | عدد صحيح (int32) | نعم |  |
+| `kinds` | خريطة من السلاسل النصية إلى قيم من النوع عدد صحيح (int32) | لا |  |
+| `subProject` | سلسلة نصية، يقبل null | لا |  |
+
+### `StructurePackage` {#schema-structurepackage}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | سلسلة نصية | نعم |  |
+| `version` | سلسلة نصية، يقبل null | نعم |  |
+| `scope` | سلسلة نصية، يقبل null | نعم |  |
+
+### `StructureSourceFolder` {#schema-structuresourcefolder}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | سلسلة نصية | نعم |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `enabled` | قيمة منطقية | نعم |  |
+| `gitMode` | سلسلة نصية | نعم |  |
+| `gitRef` | سلسلة نصية، يقبل null | لا |  |
+| `path` | سلسلة نصية، يقبل null | لا |  |
+| `lastIndexedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+
 ### `SubProjectBrief` {#schema-subprojectbrief}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -1086,6 +1227,32 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `name` | سلسلة نصية | نعم |  |
 | `type` | سلسلة نصية | نعم |  |
 | `ecosystem` | سلسلة نصية | نعم |  |
+
+### `SubProjectInfo` {#schema-subprojectinfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `ecosystem` | سلسلة نصية | نعم |  |
+| `type` | سلسلة نصية | نعم |  |
+| `frameworks` | سلسلة نصية، يقبل null | لا |  |
+| `sdk` | سلسلة نصية، يقبل null | لا |  |
+| `outputType` | سلسلة نصية، يقبل null | لا |  |
+| `assemblyName` | سلسلة نصية، يقبل null | لا |  |
+| `language` | سلسلة نصية، يقبل null | لا |  |
+| `version` | سلسلة نصية، يقبل null | لا |  |
+| `description` | سلسلة نصية، يقبل null | لا |  |
+| `path` | سلسلة نصية | نعم |  |
+| `manifest` | سلسلة نصية | نعم |  |
+| `manifestLine` | عدد صحيح (int32) | لا |  |
+| `certainty` | سلسلة نصية | لا |  |
+| `files` | عدد صحيح (int32) | لا |  |
+| `filesByKind` | خريطة من السلاسل النصية إلى قيم من النوع عدد صحيح (int32)، يقبل null | لا |  |
+| `dependsOn` | مصفوفة من السلاسل النصية | لا |  |
+| `usedBy` | مصفوفة من السلاسل النصية | لا |  |
+| `packageCount` | عدد صحيح (int32) | لا |  |
+| `packages` | مصفوفة من [`StructurePackage`](#schema-structurepackage)، يقبل null | لا |  |
 
 ### `SubProjectsSummary` {#schema-subprojectssummary}
 

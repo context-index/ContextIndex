@@ -110,7 +110,6 @@
   <data name="Branch_tag_or_commit_e61c6e42" xml:space="preserve"><value>GitMode.Ref / GitMode.RemoteMirror modlarında dizinlenecek dal, etiket veya commit.</value></data>
   <data name="Breadth_first_neighbourhood_of_b7b21eb4" xml:space="preserve"><value>Bir varlığın genişlik öncelikli çevresi (özellikler, belgeler, sınıflar, metotlar, hizmetler, tablolar, sütunlar, anahtarlar, tetikleyiciler, prosedürler, uç noktalar, diyagramlar); her ilişki köken bilgisiyle birlikte gelir. Belirsiz adlar adaylarla birlikte 409 döndürür. Sınırlıdır: depth, maxNodes ve maxEdges sunucunun graf sınırlarıyla kısıtlanır; completeness alanı kısaltmayı, atlanan düğüm ve kenarları, tarama sınırlarını, çözümlenmemiş başvuruları, hariç tutulan çıkarımsal ilişkileri ve döngüleri bildirir. Düğümlerin kararlı, projeyle nitelenmiş kimlikleri vardır (farklı projelerin varlıkları asla birleştirilmez); daha fazlasını gerektiğinde yüklemek için düğüm kimliklerini expand parametresinde gönderin. Kenarlar ilişkileri toplar (count) ve en güçlü kanıtlarını taşır (belge, satırlar, kesinlik, çözümleme, köken). Veritabanı hata veren projeler failedProjects içinde listelenir (kısmi sonuç).</value></data>
   <data name="Browser_session_ccf3756d" xml:space="preserve"><value>Tarayıcı oturumu</value></data>
-  <data name="Browser_session_from_account_86ec67e5" xml:space="preserve"><value>/account/login üzerinden açılan tarayıcı oturumu. /api/docs üzerinde girilecek bir şey yoktur: tarayıcı, sayfanın her isteğiyle HttpOnly oturum çerezini gönderir. Proje yönetimi ve sistem yönetimi uç noktaları için gereklidir; durum değiştiren istekler ayrıca X-Requested-With: ContextIndex göndermelidir.</value></data>
   <data name="Built_in_ONNX_model_a5fd90f7" xml:space="preserve"><value>Yerleşik ONNX modeli</value></data>
   <data name="Built_in_embedding_model_89f31910" xml:space="preserve"><value>Kullanılacak yerleşik embedding modeli (katalog kimliği); henüz hiçbir profil bu modeli kullanmıyorsa hazır profili oluşturulur.</value></data>
   <data name="Built_in_embedding_model_eb8387d2" xml:space="preserve"><value>Yerleşik embedding modeli kimliği (GET /api/v1/admin/models yanıtındaki katalog kimliği).</value></data>
@@ -166,7 +165,6 @@
   <data name="Copy_to_PostgreSQL_18c1e292" xml:space="preserve"><value>PostgreSQL veritabanına kopyala</value></data>
   <data name="Create_a_conversation_with_42d22baa" xml:space="preserve"><value>Bir konuşma oluştur: kapsam (project: tek proje, projects: birden fazla proje, all: okunabilir tüm projeler), yanıt modları (projectSearch, webSearch; null = yöneticinin varsayılanları), isteğe bağlı (etkinleştirilmiş) bir model ve yöneticinin sınırları dahilindeki seçenekler.</value></data>
   <data name="Create_a_project_and_c4e5f0a0" xml:space="preserve"><value>Bir proje ve bilgi veritabanını oluştur.</value></data>
-  <data name="Create_a_read_only_3cab1352" xml:space="preserve"><value>Salt okunur bir API anahtarı oluştur. Gizli değer yalnızca bir kez döndürülür.</value></data>
   <data name="Create_or_update_an_507eeba3" xml:space="preserve"><value>Bir embedding profili oluştur veya güncelle (denetim kaydına alınır).</value></data>
   <data name="Create_the_connection_profile_b220cf02" xml:space="preserve"><value>Bir bağlayıcı türünün bağlantı profilini oluştur (zaten varsa 409: tür başına tek profil).</value></data>
   <data name="Created_d70b9e24" xml:space="preserve"><value>Oluşturuldu</value></data>
@@ -516,8 +514,6 @@
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Eklentiler dizinini yeniden tara, yüklenmemiş onaylı eklentileri etkinleştir ve onayı olmayan eklentileri devre dışı bırak.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>Bir belgeyi proje ve yola göre oku.</value></data>
   <data name="Read_a_document_line_c38018fc" xml:space="preserve"><value>Bir belgeyi oku (satır aralığıyla sayfalama).</value></data>
-  <data name="Read_only_API_key_251c36cd" xml:space="preserve"><value>'Authorization: Bearer cix_...' biçiminde salt okunur API anahtarı (web arayüzünde API Erişimi altında oluşturun; gizli değer bir kez gösterilir). Yalnızca bilgi ve graf gezgini uç noktaları; MCP istemcilerinin OAuth erişim token'ları da aynı başlığı kullanır.</value></data>
-  <data name="Read_only_API_key_46dbcbda" xml:space="preserve"><value>X-Api-Key başlığında salt okunur API anahtarı (cix_...). Bearer şemasıyla aynı anahtarlar; yalnızca bilgi ve graf gezgini uç noktaları.</value></data>
   <data name="Read_only_knowledge_retrieval_fb957027" xml:space="preserve"><value>Araçlar ve yapay zekâ asistanları için salt okunur bilgi erişimi (arama, belgeler, hiyerarşi, varlıklar, graf izleri, etki analizi, tablolar, graf gezgini);
 tarayıcı oturumuyla ise ayrıca proje yönetimi ve sistem yönetimi. JSON alan adları camelCase biçimindedir, enum değerleri
 string olarak döner, null değerler atlanır.
@@ -939,8 +935,6 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="problem_details_errors_the_39a1e3a3" xml:space="preserve"><value>[sorun ayrıntıları](../errors#the-format)</value></data>
   <data name="Public_no_credentials_needed_c7838f9e" xml:space="preserve"><value>Herkese açık: kimlik bilgileri gerekmez.</value></data>
   <data name="Read_any_authenticated_caller_bcc9a5d6" xml:space="preserve"><value>Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür.</value></data>
-  <data name="Session_a_signed_in_90ce2e3d" xml:space="preserve"><value>Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)).</value></data>
-  <data name="Administrator_the_administrator_role_5182ddc1" xml:space="preserve"><value>Yönetici: yönetici rolü.</value></data>
   <data name="None_dc937b59" xml:space="preserve"><value>Yok</value></data>
   <data name="API_key_in_X_812a95b8" xml:space="preserve"><value>`X-Api-Key` içinde API anahtarı</value></data>
   <data name="Authorization_Bearer_with_an_8a25c3e4" xml:space="preserve"><value>API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`</value></data>
@@ -1011,4 +1005,73 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Daily_spot_checks_a_b60df69f" xml:space="preserve"><value>Günlük örnek denetimler, 3 gün sonra karar</value></data>
   <data name="Re_embed_on_this_8a6a06a1" xml:space="preserve"><value>Bu makinenin cihazında yeniden göm</value></data>
   <data name="Keep_waiting_for_the_d0d012d2" xml:space="preserve"><value>Cihazı beklemeyi sürdür</value></data>
+  <data name="API_key_cix_in_6b6b0b1d" xml:space="preserve"><value>X-Api-Key üst bilgisinde API anahtarı (cix_...). Bearer şemasıyla aynı anahtarlar. Her anahtar bilgiyi okur; proje yönetimi uç noktaları write kapsamına sahip bir anahtar, sistem yönetimi uç noktaları admin kapsamına sahip bir anahtar gerektirir.</value></data>
+  <data name="API_key_as_Authorization_96779ff1" xml:space="preserve"><value>'Authorization: Bearer cix_...' olarak API anahtarı (web arayüzünde API Erişimi altında veya contextindex api-keys create ile oluşturun; gizli değer bir kez gösterilir). Proje yönetimi uç noktaları write kapsamına sahip bir anahtar, sistem yönetimi uç noktaları admin kapsamına sahip bir anahtar gerektirir. MCP istemcilerinin OAuth erişim token'ları aynı üst bilgiyi kullanır ve yalnızca okur.</value></data>
+  <data name="API_keys_need_the_036129ca" xml:space="preserve"><value>API anahtarları `{0}` kapsamını gerektirir; OAuth erişim token'ları `403` alır</value></data>
+  <data name="Account_7e1b0d56" xml:space="preserve"><value>Hesap</value></data>
+  <data name="Administrator_the_administrator_role_03b6d035" xml:space="preserve"><value>Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı).</value></data>
+  <data name="Administrators_cannot_remove_their_506dc697" xml:space="preserve"><value>Yöneticiler kendi yönetici rollerini kaldıramaz veya kendilerini devre dışı bırakamaz; son yönetici her zaman yönetici olarak kalır.</value></data>
+  <data name="Browser_session_from_account_026ce401" xml:space="preserve"><value>/account/login adresinden tarayıcı oturumu. /api/docs üzerinde girilecek bir şey yoktur: tarayıcı, sayfanın her isteğiyle HttpOnly oturum çerezini gönderir. Her uç nokta için çalışır; durumu değiştiren istekler ayrıca X-Requested-With: ContextIndex göndermelidir.</value></data>
+  <data name="Change_a_user_s_3c930f8d" xml:space="preserve"><value>Bir kullanıcının görünen adını, e-postasını, rolünü veya etkinlik durumunu değiştir (belirtilmeyen değerler korunur; eski → yeni olarak denetim kaydına alınır).</value></data>
+  <data name="Clear_a_sign_in_b8951ed5" xml:space="preserve"><value>Oturum açma kilidini kaldır (denetim kaydına alınır).</value></data>
+  <data name="Create_a_local_user_d475f185" xml:space="preserve"><value>Bir rolle yerel kullanıcı oluştur (denetim kaydına alınır).</value></data>
+  <data name="Create_an_API_key_46f9b6d1" xml:space="preserve"><value>Bir API anahtarı oluştur (varsayılan olarak salt okunur; write ve admin kapsamları). Gizli değer bir kez döndürülür.</value></data>
+  <data name="Delete_a_user_their_975eb519" xml:space="preserve"><value>Bir kullanıcıyı, API anahtarlarını ve izin atamalarını sil (kendi hesabınız hariç; denetim kaydına alınır).</value></data>
+  <data name="Delete_an_embedding_profile_283d2324" xml:space="preserve"><value>Bir embedding profilini sil; projeleri varsayılan profili kullanır, donanım seçimi unutulur (denetim kaydına alınır). Saklanan vektörler, bakım kullanılmayanları kaldırana kadar kalır.</value></data>
+  <data name="Embed_a_test_sentence_c7a1da98" xml:space="preserve"><value>Profilin sağlayıcısıyla bir test cümlesinin embedding'ini oluştur ve sonucu ile vektör uzunluğunu bildir (yerel bir modeli yükler; denetim kaydına alınır).</value></data>
+  <data name="Every_embedding_profile_with_4249b0a6" xml:space="preserve"><value>Her embedding profili; projeleri, parçaları ve modelinin vektörleri henüz eksik olan parçalarıyla birlikte (embedding ilerlemesi).</value></data>
+  <data name="Grant_or_change_a_f54769e3" xml:space="preserve"><value>Bir kullanıcıya, role veya kimlik sağlayıcısı grubuna proje izni ver (veya izni değiştir) (eski → yeni düzey olarak denetim kaydına alınır).</value></data>
+  <data name="Invalidate_a_local_user_65216009" xml:space="preserve"><value>Yerel bir kullanıcının kurtarma kodlarını geçersiz kıl; kullanıcı sonraki oturum açmada yeni bir kod seti görür (denetim kaydına alınır).</value></data>
+  <data name="Like_the_page_s_80974cc1" xml:space="preserve"><value>Sayfadaki ikinci onaylar gibi: 5 saniyeden kısa bir dışa aktarma aralığı confirmShortInterval=true gerektirir, günlük dosyalarının otomatik silinmesini açmak (saklama süresi veya boyut sınırında en eskiyi silme) confirmAutoDelete=true gerektirir; bunlar olmadan: 400.</value></data>
+  <data name="Live_use_of_the_3be97a79" xml:space="preserve"><value>Modellerin canlı kullanımı: her embedding profili ve sohbet modeli için nerede çalıştığı (CPU, GPU, sunucu), yüklü olup olmadığı, şu anda dizinleme ve arama yapıp yapmadığı ve işlemin CPU ve bellek kullanımı.</value></data>
+  <data name="One_user_by_id_3e4217fd" xml:space="preserve"><value>Tek bir kullanıcı (kimlik veya kullanıcı adıyla); rolleri, kilit durumu, kurtarma kodları ve oturum açma yöntemlerinin sayılarıyla birlikte.</value></data>
+  <data name="Queue_an_indexing_run_29fdb280" xml:space="preserve"><value>Profilin vektörleri eksik parçaları olan her projesi için bir dizinleme çalışmasını kuyruğa al (denetim kaydına alınır).</value></data>
+  <data name="Remove_an_SMS_provider_01a7e070" xml:space="preserve"><value>Bir SMS sağlayıcısı gizli değerini kaldır (denetim kaydına alınır).</value></data>
+  <data name="Remove_every_second_factor_56bf5ef0" xml:space="preserve"><value>Yerel bir kullanıcının tüm ikinci faktörlerini ve geçiş anahtarlarını kaldır ve oturumlarını sonlandır (önceki ve sonraki yöntemlerle denetim kaydına alınır).</value></data>
+  <data name="Replace_the_sign_in_afff16e5" xml:space="preserve"><value>Oturum açma politikasını değiştir (doğrulanır; eski → yeni olarak denetim kaydına alınır). SMS kodlarına yalnızca aynı sağlayıcı ayarlarıyla başarılı bir test SMS'inden sonra izin verilebilir.</value></data>
+  <data name="Revoke_a_project_permission_b921f208" xml:space="preserve"><value>Bir proje iznini iptal et (denetim kaydına alınır).</value></data>
+  <data name="Send_a_test_SMS_394f1b38" xml:space="preserve"><value>Kaydedilmiş sağlayıcı ayarlarıyla bir test SMS'i gönder ve sonucu kaydet (SMS kodlarına izin vermenin koşulu; numara maskelenerek denetim kaydına alınır).</value></data>
+  <data name="Session_a_signed_in_96a8ca4f" xml:space="preserve"><value>Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)).</value></data>
+  <data name="Set_a_new_password_5727f752" xml:space="preserve"><value>Yerel bir kullanıcı için yeni parola belirle (hesabın kilidini açar, oturumlarını sonlandırır; sonraki oturum açmada yeni kurtarma kodları; denetim kaydına alınır).</value></data>
+  <data name="Set_the_caller_s_336e5945" xml:space="preserve"><value>Çağıranın arayüz ve bildirim dilini ayarla (denetim kaydına alınır). Tarayıcı kendi dil çerezini korur.</value></data>
+  <data name="Sign_in_methods_477be867" xml:space="preserve"><value>Oturum açma yöntemleri</value></data>
+  <data name="Store_an_SMS_provider_c3f0f349" xml:space="preserve"><value>Bir SMS sağlayıcısı gizli değerini şifrelenmiş olarak sakla (değer hiçbir zaman döndürülmez veya kaydedilmez; denetim kaydına alınır).</value></data>
+  <data name="Sub_projects_of_a_e528f6f0" xml:space="preserve"><value>Bir projenin alt projeleri (çözümler, paketler, modüller); bağımlılıkları, giriş noktaları ve test projeleriyle birlikte, ayrıca klasör ağacı.</value></data>
+  <data name="The_password_must_meet_9d0dab8e" xml:space="preserve"><value>Parola, parola politikasını karşılamalıdır (en az 12 karakter). Kullanıcı ilk oturum açmada kurtarma kodlarını kaydeder ve oturum açma politikası gerektiriyorsa ikinci bir faktör ayarlar.</value></data>
+  <data name="The_sign_in_methods_e8859a41" xml:space="preserve"><value>Bir kullanıcının oturum açma yöntemleri, bir yöneticinin gördüğü şekliyle (tür, ad, maskelenmiş hedef; hiçbir zaman anahtar değil).</value></data>
+  <data name="The_sign_in_policy_d6444831" xml:space="preserve"><value>Oturum açma politikası, kaç yerel hesabın politikanın kabul ettiği bir ikinci faktöre sahip olduğu, hangi SMS gizli değerlerinin saklandığı ve son SMS testi.</value></data>
+  <data name="The_stored_chat_model_b3d3f483" xml:space="preserve"><value>Saklanan sohbet modeli olayları (yüklemeler, bellekten kaldırmalar, hatalar, yerleşim), en yenisi önce; modele, türe ve zamana göre filtrelenir (Yönetim → Yapay zekâ modelleri → Olaylar).</value></data>
+  <data name="Users_and_access_98fa9327" xml:space="preserve"><value>Kullanıcılar ve erişim</value></data>
+  <data name="Verify_the_files_of_a126b12a" xml:space="preserve"><value>Kurulu bir embedding modelinin (katalog veya Hugging Face) dosyalarını özetlerine göre doğrula (sonuçla birlikte denetim kaydına alınır).</value></data>
+  <data name="depth_folder_tree_depth_db59d213" xml:space="preserve"><value>depth: klasör ağacı derinliği (varsayılan 2, 0 ağacı çıkarır, en fazla 4); includePackages=true harici paketleri listeler; maxNodes (varsayılan 200, en fazla 1000).</value></data>
+  <data name="projectId_grants_every_project_6e646a8f" xml:space="preserve"><value>projectId * tüm projeler için izin verir. Kullanıcının rolü izne üst sınır koyar: bir Okuyucuya verilen Yönetme izni yalnızca okuma sağlar (effectiveLevel).</value></data>
+  <data name="scopes_read_is_always_296322bb" xml:space="preserve"><value>scopes: read her zaman dahildir; write, anahtarın HTTP API üzerinden sahibin yönetimsel olmayan eylemlerini yapmasına izin verir (proje yönetimi, dizinleme, sohbet, kendi bildirimleri), admin ayrıca sistem yönetimine izin verir (sahip bir yönetici olmalıdır; projectIds olmaz). Yükseltilmiş kapsamlar MCP'de hiçbir zaman geçerli olmaz. ownerUserId (yöneticiler) anahtarı başka bir kullanıcı için oluşturur. API anahtarıyla yapılan bir istek yalnızca anahtar admin kapsamına sahipse anahtar oluşturabilir ve hiçbir zaman kendisinden daha fazla kapsamla oluşturamaz.</value></data>
+  <data name="A_Twilio_auth_token_60987423" xml:space="preserve"><value>Bir Twilio kimlik doğrulama token'ı</value></data>
+  <data name="A_name_for_the_2aa7e9e7" xml:space="preserve"><value>Yanıtta model için kullanılacak ad (örneğin Hugging Face deposu).</value></data>
+  <data name="A_new_password_f1bdef3a" xml:space="preserve"><value>Yeni bir parola</value></data>
+  <data name="A_phone_number_E_7265871c" xml:space="preserve"><value>Bir telefon numarası (E.164)</value></data>
+  <data name="A_reader_6352afe3" xml:space="preserve"><value>Bir okuyucu</value></data>
+  <data name="A_user_id_8e3ca058" xml:space="preserve"><value>Bir kullanıcı kimliği</value></data>
+  <data name="A_user_manages_a_d1e8b710" xml:space="preserve"><value>Bir kullanıcı bir projeyi yönetir</value></data>
+  <data name="A_user_name_bdd56cc3" xml:space="preserve"><value>Bir kullanıcı adı</value></data>
+  <data name="Administration_Diagnostics_as_one_39d7d575" xml:space="preserve"><value>Yönetim → Tanılama tek bir belge olarak: sürüm, çalışma süresi, veritabanı sağlığı ve gecikmesi, sayılar, yapılandırma (gizli değerler gizlenir), klasörler, Git, devam eden çalışmalar, izleme sorunları, son dizinleme hataları ve kaynak politikası.</value></data>
+  <data name="Disable_the_account_04b038d1" xml:space="preserve"><value>Hesabı devre dışı bırak</value></data>
+  <data name="Every_reader_reads_every_9cba2dec" xml:space="preserve"><value>Her okuyucu her projeyi okur</value></data>
+  <data name="German_a659b60d" xml:space="preserve"><value>Almanca</value></data>
+  <data name="List_the_external_packages_1af21334" xml:space="preserve"><value>Her alt projenin başvurduğu harici paketleri listele (varsayılan: yalnızca sayılar).</value></data>
+  <data name="Make_the_user_a_c0d6b045" xml:space="preserve"><value>Kullanıcıyı bakımcı yap</value></data>
+  <data name="Permission_grant_id_from_803fda40" xml:space="preserve"><value>İzin kimliği (GET /api/v1/admin/permissions yanıtından).</value></data>
+  <data name="Size_of_the_model_33aebf30" xml:space="preserve"><value>Model dosyalarının bayt cinsinden boyutu.</value></data>
+  <data name="The_caller_s_own_2b87d7f1" xml:space="preserve"><value>Çağıranın bir aralıktaki kendi MCP kullanımı (araçlar, istemciler, hatalar, gecikme); Kullanımım sayfasındaki gibi (API anahtarları ve OAuth token'ları sahiplerine sayılır).</value></data>
+  <data name="The_knowledge_storage_of_e90cebb8" xml:space="preserve"><value>Paylaşılan veritabanının bilgi depolaması: sağlayıcı, bayt cinsinden boyut ve bir açıklama (Sistem izleyicisi).</value></data>
+  <data name="The_user_id_or_3e51e60a" xml:space="preserve"><value>Kullanıcı: kimlik veya kullanıcı adı.</value></data>
+  <data name="True_for_a_precision_a71ddac5" xml:space="preserve"><value>GPU'lar için tasarlanmış bir hassasiyette (fp16) true; int8 veya fp32 için false.</value></data>
+  <data name="Twilio_auth_token_3273c391" xml:space="preserve"><value>Twilio kimlik doğrulama token'ı</value></data>
+  <data name="Value_of_the_authentication_dc9a5487" xml:space="preserve"><value>HTTP SMS ağ geçidinin kimlik doğrulama başlığının değeri</value></data>
+  <data name="Where_a_model_that_2d950f13" xml:space="preserve"><value>Henüz kurulu olmayan bir modelin burada nerede çalışabileceği: CPU'da ve bir GPU'da ihtiyaç duyduğu bellek, varsayılanın ona vereceği cihaz ve her seçenek, çalışamama nedeniyle birlikte.</value></data>
+  <data name="Whether_Git_is_available_2891ad83" xml:space="preserve"><value>Git'in sunucuda kullanılabilir olup olmadığı ve okunabilir projelerin izleme durumu, şu anda izlenmeyen klasörlerle birlikte.</value></data>
+  <data name="bytes_the_size_of_fb1a842e" xml:space="preserve"><value>bytes: dosyalarının boyutu; GPU'lar için tasarlanmış bir hassasiyette (fp16) gpuRecommended=true. model, yanıtta onun adını belirler. Hiçbir şey indirilmez.</value></data>
+  <data name="range_24h_7d_default_2b0bc41d" xml:space="preserve"><value>range: 24h, 7d (varsayılan), 30d veya 365d; ya da from ve to.</value></data>
+  <data name="Second_confirmation_for_an_b1942347" xml:space="preserve"><value>5 saniyenin altındaki bir dışa aktarma aralığı için ikinci onay (çok veri ve çok CPU).</value></data>
+  <data name="Second_confirmation_for_turning_56f0ac27" xml:space="preserve"><value>Günlük dosyalarının otomatik silinmesini açmak için ikinci onay (saklama süresi veya boyut sınırında en eskilerin silinmesi).</value></data>
 </root>

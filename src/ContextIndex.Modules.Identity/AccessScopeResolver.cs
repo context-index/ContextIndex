@@ -8,8 +8,9 @@ namespace ContextIndex.Modules.Identity;
 /// <summary>
 /// Computes the effective permissions of a principal. The user's role is the ceiling of every grant (<see cref="Roles.Ceiling(IEnumerable{string})"/>):
 /// grants to the user, to a role and to an identity-provider group all count at most at the level the role allows, so only
-/// Maintainers (and Administrators, who manage everything) manage projects. API keys and OAuth access tokens are always read-only;
-/// API-key access is the intersection of the key's project list and the owner's current access.
+/// Maintainers (and Administrators, who manage everything) manage projects. OAuth access tokens are read-only; API keys are read-only unless
+/// they have the write or admin scope (HTTP API only). API-key access is the intersection of the key's scopes, its project list and the
+/// owner's current access.
 /// </summary>
 public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IAccessScopeResolver
 {
@@ -39,10 +40,27 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
             IReadOnlySet<string>? readable = userScope.ReadableProjects;
             if (keyProjects.Count > 0)
                 readable = readable is null ? keyProjects : readable.Where(keyProjects.Contains).ToHashSet(StringComparer.Ordinal);
+            // Write and admin scopes count only on the HTTP API (never on MCP), and never beyond the owner's current rights.
+            var scopes = channel == "api"
+                ? ApiKeyScopes.Normalize(principal.FindAll(ContextIndexClaims.ApiKeyScope).Select(c => c.Value).Where(ApiKeyScopes.All.Contains))
+                : [ApiKeyScopes.Read];
+            if (scopes.Contains(ApiKeyScopes.Admin) && userScope.IsAdministrator && keyProjects.Count == 0)
+                return userScope with { Channel = channel, ApiKeyId = keyId, ApiKeyScopes = scopes };
+            if (scopes.Contains(ApiKeyScopes.Write))
+            {
+                IReadOnlySet<string>? manageable = userScope.ManageableProjects;
+                if (keyProjects.Count > 0)
+                    manageable = manageable is null ? keyProjects : manageable.Where(keyProjects.Contains).ToHashSet(StringComparer.Ordinal);
+                return userScope with
+                {
+                    IsAdministrator = false, CanManageAll = userScope.CanManageAll && keyProjects.Count == 0, ManageableProjects = manageable,
+                    ReadableProjects = readable, Channel = channel, ApiKeyId = keyId, ApiKeyScopes = scopes.Where(s => s != ApiKeyScopes.Admin).ToList(),
+                };
+            }
             return userScope with
             {
                 IsAdministrator = false, CanManageAll = false, ManageableProjects = new HashSet<string>(), ReadableProjects = readable,
-                Channel = channel, ApiKeyId = keyId,
+                Channel = channel, ApiKeyId = keyId, ApiKeyScopes = [ApiKeyScopes.Read],
             };
         }
         if (authMethod == "oauth")

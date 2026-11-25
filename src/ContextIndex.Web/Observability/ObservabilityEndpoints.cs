@@ -84,8 +84,21 @@ public static class ObservabilityEndpoints
         observability.MapGet("/", async (HttpContext http, ObservabilityAdministration admin) =>
                 Results.Ok(await admin.GetAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("Telemetry export and log store settings with their state (header values are never returned).").Produces<ObservabilityView>();
-        observability.MapPut("/", async (HttpContext http, ObservabilityAdministration admin, ObservabilitySaveRequest request) =>
+        observability.MapPut("/", async (HttpContext http, ObservabilityAdministration admin, ObservabilitySettingsStore store, ObservabilitySaveRequest request,
+                bool? confirmShortInterval, bool? confirmAutoDelete) =>
             {
+                // The second confirmations of the page: an export interval below 5 seconds, and turning on automatic deletion of log files.
+                if (request.Settings is { } next)
+                {
+                    var previous = await store.GetAsync(http.RequestAborted);
+                    var refused = new Dictionary<string, string[]>();
+                    if (next.ExportIntervalSeconds < ObservabilitySettingsStore.ShortIntervalSeconds && next.ExportIntervalSeconds != previous.ExportIntervalSeconds
+                        && confirmShortInterval != true)
+                        refused["exportIntervalSeconds"] = [$"An export interval below {ObservabilitySettingsStore.ShortIntervalSeconds} seconds needs the confirmation confirmShortInterval=true."];
+                    if (ObservabilitySettings.EnablesAutoDelete(previous, next) && confirmAutoDelete != true)
+                        refused["localLogs"] = ["Turning on automatic deletion of log files needs the confirmation confirmAutoDelete=true."];
+                    if (refused.Count > 0) return Results.ValidationProblem(refused, detail: refused.First().Value[0]);
+                }
                 try
                 {
                     await admin.SaveAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted);
@@ -97,6 +110,8 @@ public static class ObservabilityEndpoints
                 }
             })
             .WithSummary("Save the settings; they apply at once (audited, header values masked). headers: null keeps, \"\" removes, name=value pairs replace.")
+            .WithDescription("Like the page's second confirmations: an export interval below 5 seconds needs confirmShortInterval=true, turning on automatic " +
+                             "deletion of log files (retention or delete-oldest at a size cap) needs confirmAutoDelete=true; without them: 400.")
             .Produces<ObservabilityView>().ProducesValidationProblem().Audited("observability.settings-updated", "observability");
         observability.MapPost("/test", async (HttpContext http, ObservabilityAdministration admin, ObservabilityViewTestRequest request) =>
             {

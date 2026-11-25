@@ -82,7 +82,7 @@ public static class NotificationEndpoints
             })
             .Audited("notifications.telegram-set").WithSummary("Set (or with null remove) a user's Telegram chat id, verified by the administrator (audited).").Produces(StatusCodes.Status204NoContent);
 
-        var mine = app.MapGroup("/api/v1/account/notifications").RequireAuthorization(Policies.Interactive)
+        var mine = app.MapGroup("/api/v1/account/notifications").RequireAuthorization(Policies.Write)
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api")
             .WithTags("My notifications").WithProblemResponses();
 

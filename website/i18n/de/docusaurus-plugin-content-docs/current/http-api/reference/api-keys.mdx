@@ -14,7 +14,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Die API-Schlüssel des Aufrufers auflisten (Administratoren: alle Schlüssel mit all=true). | Sitzung |
-| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Einen schreibgeschützten API-Schlüssel erstellen. Das Geheimnis wird nur einmal zurückgegeben. | Sitzung |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Einen API-Schlüssel erstellen (standardmässig nur Lesezugriff; Scopes write und admin). Der geheime Wert wird einmalig zurückgegeben. | Sitzung |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Einen API-Schlüssel sofort widerrufen. | Sitzung |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
@@ -23,8 +23,8 @@ Die API-Schlüssel des Aufrufers auflisten (Administratoren: alle Schlüssel mit
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
@@ -47,18 +47,20 @@ Die API-Schlüssel des Aufrufers auflisten (Administratoren: alle Schlüssel mit
 **Beispiel**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/account/api-keys"
 ```
 
 ## `POST /api/v1/account/api-keys` {#post-account-api-keys}
 
-Einen schreibgeschützten API-Schlüssel erstellen. Das Geheimnis wird nur einmal zurückgegeben.
+Einen API-Schlüssel erstellen (standardmässig nur Lesezugriff; Scopes write und admin). Der geheime Wert wird einmalig zurückgegeben.
+
+scopes: read ist immer enthalten; write erlaubt dem Schlüssel die nicht administrativen Aktionen des Eigentümers über die HTTP-API (Projektverwaltung, Indizierung, Chat, eigene Benachrichtigungen), admin zusätzlich die Administration (der Eigentümer muss Administrator sein; keine projectIds). Erweiterte Scopes gelten nie für MCP. ownerUserId (Administratoren) stellt den Schlüssel für einen anderen Benutzer aus. Eine Anfrage mit einem API-Schlüssel darf nur dann Schlüssel erstellen, wenn der Schlüssel den Scope admin hat, und nie mit mehr Scopes, als er selbst hat.
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -101,7 +103,7 @@ Beispiel (Schlüssel für eine CI-Pipeline, ein Projekt, 90 Tage):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"name":"CI pipeline","projectIds":["shop-backend"],"expiresInDays":90}' \
@@ -114,8 +116,8 @@ Einen API-Schlüssel sofort widerrufen.
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -141,7 +143,7 @@ Einen API-Schlüssel sofort widerrufen.
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
@@ -163,6 +165,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `expiresAt` | Zeichenfolge (date-time), null zulässig | ja |  |
 | `lastUsedAt` | Zeichenfolge (date-time), null zulässig | ja |  |
 | `revokedAt` | Zeichenfolge (date-time), null zulässig | ja |  |
+| `scopes` | Array von Zeichenfolgen | ja |  |
 
 ### `CreateApiKeyRequest` {#schema-createapikeyrequest}
 
@@ -171,6 +174,8 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `name` | Zeichenfolge | ja |  |
 | `projectIds` | Array von Zeichenfolgen, null zulässig | ja |  |
 | `expiresInDays` | Ganzzahl (int32), null zulässig | ja |  |
+| `scopes` | Array von Zeichenfolgen, null zulässig | nein |  |
+| `ownerUserId` | Zeichenfolge, null zulässig | nein |  |
 
 ### `CreatedApiKeyResponse` {#schema-createdapikeyresponse}
 
@@ -182,5 +187,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `secret` | Zeichenfolge | ja |  |
 | `expiresAt` | Zeichenfolge (date-time), null zulässig | ja |  |
 | `projectIds` | Array von Zeichenfolgen | ja |  |
+| `scopes` | Array von Zeichenfolgen | ja |  |
+| `ownerUserId` | Zeichenfolge | ja |  |
 
 {/* END GENERATED API REFERENCE */}

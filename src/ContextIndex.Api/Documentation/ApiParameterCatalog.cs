@@ -452,7 +452,8 @@ public static partial class ApiParameterCatalog
         {
             Name = "id", In = "path", Routes = ["api/v1/admin/embedding-profiles/{id}", "api/v1/admin/embedding-hardware/profiles/{id}", "api/v1/admin/embedding-hardware/profiles/{id}/unload",
                 "api/v1/admin/embedding-hardware/profiles/{id}/placement", "api/v1/admin/embedding-hardware/profiles/{id}/vector-space",
-                "api/v1/admin/embedding-hardware/profiles/{id}/vector-space/decision", "api/v1/admin/embedding-hardware/profiles/{id}/vector-space/check"],
+                "api/v1/admin/embedding-hardware/profiles/{id}/vector-space/decision", "api/v1/admin/embedding-hardware/profiles/{id}/vector-space/check",
+                "api/v1/admin/embedding-profiles/{id}/test", "api/v1/admin/embedding-profiles/{id}/reembed"],
             Description = "Embedding profile id (default is the system default profile).",
             Examples = [new("default", "The default profile", "default"), new("custom", "A custom profile", "bge-m3-1024")],
         },
@@ -779,6 +780,59 @@ public static partial class ApiParameterCatalog
             Name = "name", In = "path", Routes = ["api/v1/admin/chat/secrets/{name}"], Description = "Secret name.",
             Values = [new("huggingface-token", "Access token for gated Hugging Face repositories"), new("openai-api-key", "API key of the OpenAI-compatible endpoint")],
             Examples = [new("huggingface", "Hugging Face token", "huggingface-token")],
+        },
+
+        new()
+        {
+            Name = "user", In = "path", Routes = ["api/v1/admin/users/{user}*"], Description = "The user: id or user name.",
+            Examples = [new("name", "A user name", "alice"), new("id", "A user id", GuidExample)],
+        },
+        new()
+        {
+            Name = "id", In = "path", Routes = ["api/v1/admin/permissions/{id}"], Description = "Permission grant id (from GET /api/v1/admin/permissions).", Minimum = 1,
+            Examples = [new("grant", "A grant", 42)],
+        },
+        new()
+        {
+            Name = "name", In = "path", Routes = ["api/v1/admin/sign-in-policy/secrets/{name}"], Description = "Secret name.",
+            Values = [new("sms-twilio-auth-token", "Twilio auth token"), new("sms-http-auth-value", "Value of the authentication header of the HTTP SMS gateway")],
+            Examples = [new("twilio", "Twilio auth token", "sms-twilio-auth-token")],
+        },
+        new()
+        {
+            Name = "includePackages", Routes = ["api/v1/projects/{projectId}/structure"], Description = "List the external packages each sub-project references (default: counts only).",
+            Examples = [new("packages", "With packages", true)],
+        },
+        new()
+        {
+            Name = "confirmShortInterval", Routes = ["api/v1/admin/observability*"],
+            Description = "Second confirmation for an export interval below 5 seconds (a lot of data and CPU).", Examples = [new("confirm", "Confirm the short interval", true)],
+        },
+        new()
+        {
+            Name = "confirmAutoDelete", Routes = ["api/v1/admin/observability*"],
+            Description = "Second confirmation for turning on the automatic deletion of log files (retention or delete-oldest at a size cap).",
+            Examples = [new("confirm", "Confirm automatic deletion", true)],
+        },
+        new()
+        {
+            Name = "model", In = "query", Routes = ["api/v1/admin/embedding-hardware/compatibility"], MaxLength = 200,
+            Description = "A name for the model in the answer (for example its Hugging Face repository).", Examples = [new("repository", "A Hugging Face model", "BAAI/bge-small-en-v1.5")],
+        },
+        new()
+        {
+            Name = "bytes", In = "query", Routes = ["api/v1/admin/embedding-hardware/compatibility"], Minimum = 1, RequiredMessage = "The size of the model in bytes is required.",
+            Description = "Size of the model's files in bytes.", Examples = [new("small", "About 133 MB", 133_000_000)],
+        },
+        new()
+        {
+            Name = "gpuRecommended", Routes = ["api/v1/admin/embedding-hardware/compatibility"],
+            Description = "True for a precision made for GPUs (fp16); false for int8 or fp32.", Examples = [new("fp16", "An fp16 export", true)],
+        },
+        new()
+        {
+            Name = "range", Routes = ["api/v1/account/usage/mcp"], Description = "Time window ending now (or pass from and to instead).", Default = "7d",
+            Examples = [new("week", "The last 7 days", "7d")],
         },
 
         // ------------------------------------------------------------------ embedding models from Hugging Face

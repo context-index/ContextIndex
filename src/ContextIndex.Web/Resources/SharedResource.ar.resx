@@ -496,7 +496,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>أُنشئ مفتاح API</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>مثلًا Claude Code على حاسوبي المحمول</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>فارغ = المشاريع نفسها التي يمكنك قراءتها (تُقيَّم عند كل طلب).</value></data>
-  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>مفاتيح API للقراءة فقط، وتُستخدم لمصادقة الأدوات والبرامج النصية وعملاء MCP (X-Api-Key أو Authorization: Bearer).</value></data>
+  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>تُستخدم مفاتيح API لمصادقة الأدوات والبرامج النصية وأداة سطر الأوامر وعملاء MCP (X-Api-Key أو Authorization: Bearer). تقتصر المفاتيح المخصصة للقراءة على قراءة المعرفة، أما المفاتيح ذات صلاحية الكتابة أو الإدارة فتستطيع أيضًا إجراء تغييرات عبر واجهة HTTP البرمجية، دون أن تتجاوز أبدًا ما يحق لمالكها.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>القيمة السرية لمفتاح API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>انسخ المفتاح الآن. يُعرض مرة واحدة فقط ولا يمكن استرداده.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>أرسله في الترويسة X-Api-Key أو Authorization: Bearer &lt;key&gt;. خزّنه في مخزن أسرار أو في متغير بيئة.</value></data>
@@ -5979,4 +5979,14 @@
   <data name="LicNotEmbeddedTitle" xml:space="preserve"><value>نص الترخيص غير مُضمَّن</value></data>
   <data name="LicNotEmbedded" xml:space="preserve"><value>لا يتضمن هذا الإصدار نص الترخيص. يمكنك العثور عليه في الملف LICENSE.md ضمن الكود البرمجي المصدري في مستودع ContextIndex.</value></data>
   <data name="LicLinkTitle" xml:space="preserve"><value>قراءة الترخيص (CISAL 1.0)</value></data>
+  <data name="ApiKeyAccess" xml:space="preserve"><value>الصلاحية</value></data>
+  <data name="ApiKeyAccessRead" xml:space="preserve"><value>قراءة فقط</value></data>
+  <data name="ApiKeyAccessWrite" xml:space="preserve"><value>قراءة وكتابة</value></data>
+  <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>الإدارة</value></data>
+  <data name="ApiKeyAccessHint" xml:space="preserve"><value>الكتابة: إدارة مشاريعك والفهرسة والمحادثة وإعدادات الإشعارات عبر واجهة HTTP البرمجية. الإدارة: إضافةً إلى ذلك كل ما يقوم به المسؤول، لجميع المشاريع. لا تعمل أيٌّ منهما عبر MCP، ولا تستطيع أيٌّ منهما تغيير كلمة المرور أو طرق تسجيل الدخول.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>نطاق غير معروف: استخدم read أو write أو admin.</value></data>
+  <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>لا يمكن لمفتاح API إنشاء مفتاح بنطاقات أكثر مما يملكه هو نفسه.</value></data>
+  <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>لا يمكن أن يحمل نطاق admin إلا مفاتيح المسؤولين.</value></data>
+  <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>لا يمكن قصر المفاتيح ذات نطاق admin على مشاريع بعينها.</value></data>
+  <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>لم يُعثر على ملف تعريف التضمين.</value></data>
 </root>
