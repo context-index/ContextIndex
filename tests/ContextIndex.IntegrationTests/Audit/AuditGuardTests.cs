@@ -66,28 +66,6 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "GET /api/v1/reports/summary.pdf",
     ];
 
-    /// <summary>Every CLI command: the actions it audits, or why it is not audited.</summary>
-    public static readonly IReadOnlyDictionary<string, string> CliCommands = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["mcp"] = "read-only: the local stdio MCP server; its tools are read-only",
-        ["index"] = "audited: indexing.run-queued indexing.run-finished",
-        ["search"] = "read-only: a search",
-        ["projects"] = "audited: project.created project.deleted",
-        ["setup-admin"] = "audited: setup.administrator-created",
-        ["setup-token"] = "audited: setup.token-issued",
-        ["reset-password"] = "audited: user.password-reset",
-        ["reset-sign-in-methods"] = "audited: user.sign-in-methods-reset",
-        ["unlock"] = "audited: user.unlocked",
-        ["models"] = "audited: model.license-accepted model.download-completed model.download-failed model.deleted",
-        ["plugins"] = "audited: plugin.package.installed plugin.package.updated plugin.package.unchanged plugin.package.rejected plugin.package.uninstalled",
-        ["version"] = "read-only: prints the version",
-        ["migrate"] = "audited: database.schema-upgraded backup.created",
-        ["backup"] = "audited: backup.created",
-        ["info"] = "read-only: prints facts of the installation",
-        ["service"] = "not audited: registers the web host with the operating system (Windows service or systemd unit) and opens no database; " +
-                      "the operating system records it",
-    };
-
     /// <summary>Literals in auditing code that look like action names but are not (settings keys, file names, model ids).</summary>
     private static readonly HashSet<string> NotActions = new(StringComparer.Ordinal)
     {
@@ -171,16 +149,15 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
     [Fact]
     public void Every_cli_command_is_audited_or_explained()
     {
-        var root = PluginLoaderTests.FindRepositoryRoot()!;
-        var source = File.ReadAllText(Path.Combine(root, "src", "ContextIndex.Cli", "CommandLine.cs"));
-        var block = source[source.IndexOf("CommandOptions = new", StringComparison.Ordinal)..];
-        block = block[..block.IndexOf("};", StringComparison.Ordinal)];
-        var commands = Regex.Matches(block, "\\[\"(?<name>[a-z-]+)\"\\]\\s*=").Select(m => m.Groups["name"].Value).ToHashSet(StringComparer.Ordinal);
-        Assert.True(commands.Count >= 10);
-        Assert.Equal(commands.Order(StringComparer.Ordinal), CliCommands.Keys.Order(StringComparer.Ordinal));
-        foreach (var (command, classification) in CliCommands.Where(c => c.Value.StartsWith("audited: ", StringComparison.Ordinal)))
-            foreach (var action in classification["audited: ".Length..].Split(' '))
-                Assert.True(AuditActions.Find(action) is not null, $"{command}: {action} is not in the catalog");
+        // The commands are data (ContextIndex.Cli.Framework.CliCatalog): each names the actions it audits; a read-only command names none.
+        var commands = ContextIndex.Cli.Framework.CliCatalog.All;
+        Assert.True(commands.Count >= 100);
+        foreach (var command in commands)
+            foreach (var action in command.Audit)
+                Assert.True(AuditActions.Find(action) is not null, $"{command.Name}: {action} is not in the catalog");
+        // Commands that change state locally say what they audit (service registers the web host with the operating system, which records it).
+        var silent = commands.Where(c => c.ReadOnly && c.Name is "projects add" or "projects remove" or "index" or "backup" or "migrate" or "setup-admin").Select(c => c.Name);
+        Assert.Empty(silent);
     }
 
     [Fact]
