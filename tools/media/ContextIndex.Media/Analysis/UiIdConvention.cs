@@ -10,10 +10,21 @@ public static class UiIdConvention
     public const string IdAttribute = "data-ui-id";
     public const string KeyAttribute = "data-ui-key";
 
+    /// <summary>
+    /// The page id of a route: segments joined by dots, a parameter as its name in kebab case without constraint
+    /// (<c>/indexing/runs/{runId:long}</c> → <c>indexing.runs.run-id</c>); the root is <c>home</c>.
+    /// </summary>
     public static string PageId(string route)
     {
-        var segments = route.Split('?', '#')[0].Split('/', StringSplitOptions.RemoveEmptyEntries).Where(s => !s.StartsWith('{')).ToArray();
-        return segments.Length == 0 ? "home" : string.Join('.', segments).ToLowerInvariant();
+        var segments = route.Split('?', '#')[0].Split('/', StringSplitOptions.RemoveEmptyEntries).Select(Segment).ToArray();
+        return segments.Length == 0 ? "home" : string.Join('.', segments);
+    }
+
+    private static string Segment(string segment)
+    {
+        if (!segment.StartsWith('{')) return segment.ToLowerInvariant();
+        var name = segment.Trim('{', '}', '*').Split(':', '=')[0].TrimEnd('?');
+        return System.Text.RegularExpressions.Regex.Replace(name, "([a-z0-9])([A-Z])", "$1-$2").ToLowerInvariant();
     }
 
     /// <summary>Whether a catalog id lies on or below a page (<c>admin.ai-models.loaded-card</c> is below <c>admin.ai-models</c>).</summary>

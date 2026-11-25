@@ -20,12 +20,20 @@ public static class UiCatalog
     public const string IdAttribute = "data-ui-id";
     public const string KeyAttribute = "data-ui-key";
 
-    /// <summary>The catalog id of a page: its route without parameters, segments joined by dots (<c>/admin/ai-models</c> →
-    /// <c>admin.ai-models</c>); the root route is <c>home</c>.</summary>
+    /// <summary>The catalog id of a page: its route's segments joined by dots, a parameter as its name in kebab case
+    /// (<c>/admin/ai-models</c> → <c>admin.ai-models</c>, <c>/indexing/runs/{runId}</c> → <c>indexing.runs.run-id</c>); the root route is
+    /// <c>home</c>.</summary>
     public static string PageId(string route)
     {
-        var segments = route.Split('?', '#')[0].Split('/', StringSplitOptions.RemoveEmptyEntries).Where(s => !s.StartsWith('{')).ToArray();
-        return segments.Length == 0 ? "home" : string.Join('.', segments).ToLowerInvariant();
+        var segments = route.Split('?', '#')[0].Split('/', StringSplitOptions.RemoveEmptyEntries).Select(Segment).ToArray();
+        return segments.Length == 0 ? "home" : string.Join('.', segments);
+    }
+
+    private static string Segment(string segment)
+    {
+        if (!segment.StartsWith('{')) return segment.ToLowerInvariant();
+        var name = segment.Trim('{', '}', '*').Split(':', '=')[0].TrimEnd('?');
+        return System.Text.RegularExpressions.Regex.Replace(name, "([a-z0-9])([A-Z])", "$1-$2").ToLowerInvariant();
     }
 }
 

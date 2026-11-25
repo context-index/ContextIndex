@@ -367,9 +367,12 @@ public sealed class CatalogCheckReport
 /// </summary>
 public static class CatalogPropagation
 {
+    /// <summary><c>sources.strings.settings.definition</c>: the last part is the feature's own entry (its lists), so a corrected entry is
+    /// recorded again instead of being reported as a change of the product.</summary>
     public static string Fingerprint(Feature f, IRepoFiles files, ResxIndex resx, IReadOnlyList<string> languages, SettingsIndex settings) =>
         string.Join('.', SourcesHash(f, files), Hashing.Combine(languages.Select(l => KeyValuePair.Create(l, resx.HashOf(l, f.Resx)))),
-            Hashing.Combine(f.Settings.Select(s => KeyValuePair.Create(s, settings.HashOf(s)))));
+            Hashing.Combine(f.Settings.Select(s => KeyValuePair.Create(s, settings.HashOf(s)))),
+            Hashing.Short(string.Join('\u0001', f.Sources) + '\u0002' + string.Join('\u0001', f.Resx) + '\u0002' + string.Join('\u0001', f.Settings)));
 
     private static string SourcesHash(Feature f, IRepoFiles files) =>
         Hashing.Combine(f.Sources.SelectMany(s => files.Exists(s) ? [s] : files.List(s.EndsWith('/') ? s : s + "/").DefaultIfEmpty(s))
@@ -391,10 +394,17 @@ public static class CatalogPropagation
             }
             var a = old.Fingerprint.Split('.');
             var b = fp.Split('.');
+            if (a.Length != 4 || a[3] != b[3])
+            {
+                // The entry itself changed (other sources, keys or settings): a new baseline, not a change of the product.
+                report.New.Add(f.Id);
+                newStates.Add(new FeatureState(f.Id, fp, "new", "entry changed: fingerprint recorded again", commit));
+                continue;
+            }
             var parts = new List<string>();
-            if (a.Length != 3 || a[0] != b[0]) parts.Add("sources");
-            if (a.Length != 3 || a[1] != b[1]) parts.Add("strings");
-            if (a.Length != 3 || a[2] != b[2]) parts.Add("settings");
+            if (a[0] != b[0]) parts.Add("sources");
+            if (a[1] != b[1]) parts.Add("strings");
+            if (a[2] != b[2]) parts.Add("settings");
             if (parts.Count == 0)
             {
                 report.Unchanged++;
@@ -452,20 +462,28 @@ public static class CatalogPropagation
     /// the features whose sources include its primary components; a video shows the features of the screenshots it uses and of the UI it
     /// records or recreates.
     /// </summary>
-    public static void LinkAutomatically(CatalogSet set)
+    public static void LinkAutomatically(CatalogSet set, Func<string, IReadOnlySet<string>>? shotKeys = null)
     {
         var links = set.Links.Where(l => l.Origin == "manual").ToList();
         static string Path(string? route) => (route ?? "").Split('?', '#')[0].TrimEnd('/') is { Length: > 0 } p ? p : "/";
+        var known = links.Select(l => (l.Asset, l.Feature)).ToHashSet();
         foreach (var shot in set.Screenshots.Shots)
         {
             var asset = CatalogSet.ScreenshotAsset(shot.Id);
+            var keys = shotKeys?.Invoke(shot.Id);
+            var primary = shot.Components.Sources.ToHashSet(StringComparer.Ordinal);
             foreach (var f in set.Features)
             {
+                // On the same page only (a feature without a route may be anywhere).
+                var samePage = f.Route is null || shot.Route is not null && Path(f.Route) == Path(shot.Route);
                 string? rule = null;
                 if (shot.UiIds.Contains(f.Id)) rule = "data-ui-id";
-                else if (f.Kind == "page" && f.Route is not null && shot.Route is not null && Path(f.Route) == Path(shot.Route)) rule = "route " + Path(f.Route);
-                else if (f.Kind != "page" && f.Sources.Intersect(shot.Components.Sources).FirstOrDefault() is { } shared) rule = "primary component " + shared;
-                if (rule is not null && !links.Any(l => l.Asset == asset && l.Feature == f.Id)) links.Add(new AssetFeature(asset, f.Id, "shows", "auto", rule));
+                else if (!samePage) continue;
+                else if (f.Kind == "page") rule = f.Route is not null ? "route " + Path(f.Route) : null;
+                // The picture shows the feature's own strings (and a component of the feature is its subject).
+                else if (keys is not null && f.Resx.Count > 0 && f.Resx.FirstOrDefault(keys.Contains) is { } key && f.Sources.Any(primary.Contains)) rule = "string " + key;
+                else if (f.Resx.Count == 0 && f.Sources.Where(s => s.EndsWith(".razor", StringComparison.Ordinal)).Any(primary.Contains) && shot.Kind == "detail") rule = "subject component";
+                if (rule is not null && known.Add((asset, f.Id))) links.Add(new AssetFeature(asset, f.Id, "shows", "auto", rule));
             }
         }
         foreach (var video in set.Videos.Compositions)
@@ -478,7 +496,7 @@ public static class CatalogPropagation
                 string? rule = null;
                 if (links.FirstOrDefault(l => shots.Contains(l.Asset) && l.Feature == f.Id) is { } via) rule = "via " + via.Asset;
                 else if (f.Sources.FirstOrDefault(ui.Contains) is { } file) rule = "records or recreates " + file;
-                if (rule is not null && !links.Any(l => l.Asset == asset && l.Feature == f.Id)) links.Add(new AssetFeature(asset, f.Id, "shows", "auto", rule));
+                if (rule is not null && known.Add((asset, f.Id))) links.Add(new AssetFeature(asset, f.Id, "shows", "auto", rule));
             }
         }
         set.Links = links;

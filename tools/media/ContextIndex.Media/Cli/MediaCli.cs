@@ -67,10 +67,10 @@ public sealed class MediaCli
         var sub = args.SkipWhile(a => a != command).Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
         return command switch
         {
-            "scan" or "regenerate" or "baseline" or "ingest" or "index" => true,
+            "scan" or "regenerate" or "baseline" or "ingest" or "index" or "sync" => true,
             "status" => Has("--write"),
             "video" => sub is "render" or "adopt" || sub is "inputs" or "status" && Has("--write"),
-            "catalog" => sub is "build" or "export" or "import-features" or "link" or "check" or "confirm",
+            "catalog" => sub is "build" or "export" or "import-features" or "import-tutorials" or "link" or "check" or "confirm",
             _ => false,
         };
     }
@@ -92,6 +92,7 @@ public sealed class MediaCli
             "video" => Video(),
             "config" => Config(),
             "catalog" => Catalog(),
+            "sync" => Sync(),
             _ => Help(),
         };
     }
@@ -111,7 +112,10 @@ public sealed class MediaCli
               validate [--published]       registry consistency (with --published: against the screenshot branch)
               index                        rebuild SCREENSHOT_INDEX.md and VIDEO_INDEX.md
               config                       the effective configuration (tools/media/media.config.json over the defaults)
-              catalog build [--db f] | export [--db f] | validate | import-features <jsonl> | link --auto | check | confirm <asset> [--feature f]
+              sync [--base rev] [--strict]  after every product change: statuses, catalog fingerprints and flags, links, gaps
+                                           (uncatalogued data-ui-id, uncatalogued components, missing translations), Markdown
+              catalog build [--db f] | export [--db f] | validate | import-features <jsonl> | import-tutorials <jsonl> | link --auto | check
+                      | confirm <asset> [--feature f]
                       | coverage [--type tutorial] | query "<SELECT ...>"   the feature catalog (tools/media/catalog)
               ingest --captures <dir>      take the runtime evidence of a capture run into the registry
               baseline --commit rev [--branch b] [--generator current]  record the published images' checksums with the fingerprints of rev
@@ -496,6 +500,7 @@ public sealed class MediaCli
         var catalog = CatalogSet.Load(root, config);
         findings.AddRange(CatalogValidator.Validate(catalog, files));
         findings.AddRange(CatalogSync.Check(root, config, catalog));
+        findings.AddRange(CatalogCoverage.UncataloguedUiIds(catalog, files, config));
         foreach (var finding in findings.Where(f => f.Severity == "error")) output(finding.ToString());
         var warnings = findings.Where(f => f.Severity == "warning").ToList();
         foreach (var finding in warnings.Take(Has("--all") ? int.MaxValue : 25)) output(finding.ToString());
@@ -615,6 +620,62 @@ public sealed class MediaCli
         return 0;
     }
 
+    // ------------------------------------------------------------------ sync
+
+    /// <summary>
+    /// The one command to run after (and before committing) every change of the product: the changed files since <c>--base</c> (default
+    /// <c>HEAD</c>, working tree included); every screenshot variant's and video's status against the working tree; the catalog's
+    /// automatic links, feature fingerprints and flags (with reason chains) for every screenshot, video and tutorial that covers a
+    /// changed feature; the gaps (<c>data-ui-id</c> without a catalog entry, changed components without a feature or without a ui id,
+    /// missing translations); then the registries, the database, CATALOG.md and the indexes are written. Exit code 1 when a ui id has no
+    /// catalog entry (with <c>--strict</c> also for the other gaps).
+    /// </summary>
+    private int Sync()
+    {
+        var files = new WorkingTreeFiles(root);
+        var @base = Value("--base") ?? "HEAD";
+        var changed = Git.ChangedFiles(root, @base, null);
+        var classifier = new FileClassifier(config);
+        output($"changes {@base}..working tree: {changed.Count} file(s) ({string.Join(", ", changed.Select(classifier.Classify).GroupBy(c => c.Kind).Select(g => $"{g.Count()} {g.Key}"))})");
+
+        var registry = ScreenshotRegistry.Load(RegistryPath);
+        var model = Model(files, registry);
+        var shots = new ShotSet(model, registry);
+        RegistryBuilder.UpdateStatus(registry, shots);
+        var videos = VideoRegistry.Load(VideoRegistryPath);
+        new VideoAnalyzer(files, videos, registry, model.Resx).UpdateStatus();
+        PrintStatusCounts(registry);
+        output("videos: " + string.Join(", ", videos.Compositions.SelectMany(c => c.Outputs.Select(o => $"{c.Id}.{o.Key} {o.Value.Status}"))));
+        var newShots = model.Captures.Calls.Keys.Where(k => registry.Find(k) is null).ToList();
+        if (newShots.Count > 0) output("captured but not registered (run media scan): " + string.Join(", ", newShots));
+
+        var set = CatalogSet.Load(root, config);
+        set.Screenshots = registry;
+        set.Videos = videos;
+        CatalogPropagation.LinkAutomatically(set, id => shots.Deps.TryGetValue(id, out var d) ? d.Keys : new SortedSet<string>());
+        var report = CatalogPropagation.Check(set, files, model.Resx, model.Languages.Select(l => l.Code).ToList(), new SettingsIndex(files),
+            Git.CurrentCommit(root)?[..12], DateTime.UtcNow);
+        output($"catalog: {report.Changed.Count} feature(s) changed, {report.New.Count} new, {report.Unchanged} unchanged; flags raised {report.Raised.Count}, open {set.Flags.Count}");
+        foreach (var c in report.Changed.Take(Has("--all") ? int.MaxValue : 30)) output($"  changed {c.Feature}: {string.Join(", ", c.Parts)}");
+        foreach (var asset in report.Raised.GroupBy(f => f.Asset).Take(Has("--all") ? int.MaxValue : 30))
+            output($"  needs regeneration: {asset.Key} ({asset.Count()} feature(s); {asset.First().Chain})");
+
+        var gaps = CatalogCoverage.Find(set, files, config, changed);
+        foreach (var id in gaps.UiIdsWithoutEntry) output($"  error: data-ui-id \"{id}\" has no catalog entry");
+        foreach (var file in gaps.ComponentsWithoutFeature) output($"  not catalogued: {file} (no feature lists it as a source)");
+        foreach (var file in gaps.ComponentsWithoutUiId) output($"  no data-ui-id yet: {file}");
+        foreach (var (language, keys) in gaps.MissingTranslations)
+            output($"  missing translations ({language}): {keys.Count} key(s): {string.Join(", ", keys.Take(10))}{(keys.Count > 10 ? " ..." : "")}");
+        if (DryRun) return gaps.UiIdsWithoutEntry.Count > 0 ? 1 : 0;
+        registry.Save(RegistryPath);
+        if (File.Exists(VideoRegistryPath)) videos.Save(VideoRegistryPath);
+        set.Save(root, config);
+        var failing = gaps.UiIdsWithoutEntry.Count > 0
+                      || Has("--strict") && (gaps.ComponentsWithoutFeature.Count > 0 || gaps.ComponentsWithoutUiId.Count > 0 || gaps.MissingTranslations.Count > 0);
+        output(failing ? "sync: gaps to fix (see above)" : "sync: done");
+        return failing ? 1 : 0;
+    }
+
     // ------------------------------------------------------------------ catalog
 
     private string DatabasePath => Path.GetFullPath(Value("--db") ?? Path.Combine(root, config.Catalog.Database));
@@ -677,10 +738,33 @@ public sealed class MediaCli
                 output($"written {config.Catalog.Directory}{CatalogSet.FeaturesFile} (canonical form)");
                 return 0;
             }
+            case "import-tutorials":
+            {
+                // The tutorial plan (tutorials.jsonl: id, title, covers, status, steps …; further fields are kept). Replaces the tutorials.
+                var path = Path.GetFullPath(argument ?? throw new ArgumentException("catalog import-tutorials <tutorials.jsonl>"));
+                var imported = CatalogText.ReadLines(File.ReadAllText(path), Path.GetFileName(path)).Select(CatalogText.ToTutorial).ToList();
+                var next = CatalogSet.Load(root, config);
+                // A tutorial that is already made keeps its video composition and recording commit.
+                imported = imported.Select(t => next.Tutorials.FirstOrDefault(o => o.Id == t.Id) is { } old
+                    ? t with { Composition = t.Composition ?? old.Composition, RecordedCommit = t.RecordedCommit ?? old.RecordedCommit, Languages = t.Languages.Count > 0 ? t.Languages : old.Languages }
+                    : t).ToList();
+                next.Tutorials = imported;
+                var findings = CatalogValidator.Validate(next, files);
+                foreach (var f in findings.Take(Has("--all") ? int.MaxValue : 60)) output(f.ToString());
+                var errors = findings.Count(f => f.Severity == "error");
+                output($"import: {imported.Count} tutorials ({string.Join(", ", imported.GroupBy(t => t.Status).Select(g => $"{g.Count()} {g.Key}"))}), "
+                       + $"{imported.SelectMany(t => t.Features).Distinct().Count()} features covered, {errors} error(s)");
+                if (errors > 0 || DryRun) return errors > 0 ? 1 : 0;
+                next.Save(root, config);
+                output($"written {config.Catalog.Directory}{CatalogSet.TutorialsFile} (canonical form)");
+                return 0;
+            }
             case "link":
             {
                 var before = set.Links.Count(l => l.Origin == "auto");
-                CatalogPropagation.LinkAutomatically(set);
+                // The resource keys of every screenshot (runtime evidence where recorded, else the static set) link it to features.
+                var shots = new ShotSet(Model(files, set.Screenshots), set.Screenshots);
+                CatalogPropagation.LinkAutomatically(set, id => shots.Deps.TryGetValue(id, out var d) ? d.Keys : new SortedSet<string>());
                 output($"automatic links: {before} before, {set.Links.Count(l => l.Origin == "auto")} now; manual: {set.Links.Count(l => l.Origin == "manual")}");
                 if (!DryRun) set.Save(root, config);
                 return 0;

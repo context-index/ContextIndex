@@ -61,7 +61,7 @@ public static class CatalogText
     private static readonly string[] FeatureFields =
         ["id", "parent", "kind", "title", "route", "description", "sources", "resx", "settings", "api", "cli", "permission", "related", "tutorial_notes"];
 
-    private static readonly string[] TutorialFields = ["id", "title", "composition", "languages", "status", "features", "recorded_commit", "notes"];
+    private static readonly string[] TutorialFields = ["id", "title", "composition", "languages", "status", "covers", "features", "recorded_commit", "notes"];
 
     public static IEnumerable<JsonObject> ReadLines(string text, string file)
     {
@@ -114,9 +114,10 @@ public static class CatalogText
         Id = Str(o, "id") ?? throw new InvalidDataException("tutorial without id"),
         Title = Str(o, "title") ?? "",
         Composition = Str(o, "composition"),
-        Languages = List(o, "languages") is { Count: > 0 } l ? l : ["en"],
+        Languages = List(o, "languages"),
         Status = Str(o, "status") ?? "planned",
-        Features = List(o, "features"),
+        // The tutorial plan names the explained features "covers" ("features" is accepted as well).
+        Features = List(o, "covers") is { Count: > 0 } covers ? covers : List(o, "features"),
         RecordedCommit = Str(o, "recorded_commit"),
         Notes = Str(o, "notes"),
         Extra = ExtraOf(o, TutorialFields),
@@ -170,7 +171,7 @@ public static class CatalogText
         Put(b, ref first, "composition", t.Composition);
         Put(b, ref first, "languages", t.Languages);
         Put(b, ref first, "status", t.Status);
-        Put(b, ref first, "features", t.Features);
+        Put(b, ref first, "covers", t.Features);
         Put(b, ref first, "recorded_commit", t.RecordedCommit);
         Put(b, ref first, "notes", t.Notes);
         foreach (var (name, value) in t.Extra.OrderBy(p => p.Key, StringComparer.Ordinal)) Put(b, ref first, name, value?.DeepClone());
