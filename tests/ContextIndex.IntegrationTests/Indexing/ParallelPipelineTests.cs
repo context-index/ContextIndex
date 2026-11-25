@@ -546,6 +546,9 @@ public sealed class ParallelPipelineTests
                 "the resumed run");
             Assert.Equal(IndexRunStatus.Succeeded, finished.Status);
             Assert.Equal(0, await writer.CountPendingEmbeddingsAsync(model, ["pz"], Ct));
+            // Each stored vector counts once over the pause, the live progress copies and the end of the run.
+            var storedAtEnd = (await DumpAsync(env, "pz")).Split('\n').Count(l => l.StartsWith("V ", StringComparison.Ordinal));
+            Assert.Equal(storedAtEnd, finished.ChunksEmbedded);
             // Finished work was not redone: no text whose vector was stored before the pause was embedded again after the resume (texts in
             // flight at the pause were never stored and may be embedded again).
             var after = embeddings.Texts.ToList().Skip(callsBeforePause).ToList();
