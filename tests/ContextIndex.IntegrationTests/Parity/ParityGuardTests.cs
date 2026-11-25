@@ -151,9 +151,7 @@ public sealed partial class ParityGuardTests(ParityGuardTests.Fixture fixture) :
         text.Append($"| Before | {rows.Count} | {Count(HadApi)} | {Count(HadCli)} | {Count(r => HadApi(r) && HadCli(r))} |\n");
         text.Append($"| Now | {rows.Count} | {Count(r => r.Api is not null)} | {Count(r => r.Cli is not null)} | {Count(r => r.Api is not null && r.Cli is not null)} |\n\n");
         text.Append("Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so \"With API\" of the first line was " +
-                    "usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
-
-");
+                    "usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.\n\n");
         text.Append($"Status now: {Count(r => r.Status == ParityStatus.Complete)} complete, {Count(r => r.Status == ParityStatus.InteractiveOnly)} browser only by design, " +
                     $"{Count(r => r.Status == ParityStatus.Gap)} open gaps, {Count(r => r.Status == ParityStatus.NotApplicable)} not applicable. " +
                     $"CLI commands: {CliCatalog.All.Count} ({CliCatalog.All.Count(c => c.Modes == CliModes.Local)} local only, " +
