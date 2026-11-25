@@ -31,8 +31,9 @@ public sealed class EmbeddingPlacementAndPoolTests
     [Fact]
     public void The_sdk_declares_plugin_api_1_2_with_the_embedding_placement_capability()
     {
-        Assert.Equal(2, PluginSdk.ApiMinorVersion);
-        Assert.Equal("1.2", PluginSdk.ApiVersionText);
+        // 1.2 introduced embedding placement; later additive revisions (1.3: license format 2) keep it.
+        Assert.True(PluginSdk.ApiMinorVersion >= 2);
+        Assert.Equal(2, PluginCapabilities.MinorVersionOf(PluginCapabilities.EmbeddingPlacement));
         Assert.Contains(PluginCapabilities.EmbeddingPlacement, PluginCapabilities.All);
         Assert.Equal(2, PluginCapabilities.MinorVersionOf(PluginCapabilities.EmbeddingPlacement));
         Assert.Equal(1, PluginCapabilities.MinorVersionOf(PluginCapabilities.ModelPlacement));
