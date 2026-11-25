@@ -59,7 +59,8 @@ public sealed class WorkingTreeFiles(string root) : IRepoFiles
         {
             var prefix = RepoPaths.ListRoot(pattern);
             var full = Path.Combine(Root, prefix.TrimEnd('/'));
-            if (File.Exists(full)) result.Add(RepoPaths.Normalize(prefix));
+            if (prefix.TrimEnd('/') is { Length: > 0 } bare && bare[^1] is '.' or ' ') continue;
+            if (File.Exists(full)) { if (!prefix.EndsWith('/')) result.Add(RepoPaths.Normalize(prefix)); }
             else if (Directory.Exists(full))
                 foreach (var file in Directory.EnumerateFiles(full, "*", SearchOption.AllDirectories))
                 {
@@ -73,12 +74,15 @@ public sealed class WorkingTreeFiles(string root) : IRepoFiles
         return result.Distinct().ToList();
     }
 
-    public bool Exists(string path) => File.Exists(Path.Combine(Root, path));
+    // Windows ignores a trailing dot or space of a name; Git does not: such a path does not exist here either.
+    private static bool Valid(string path) => path.Length > 0 && path[^1] is not ('.' or ' ' or '/');
+
+    public bool Exists(string path) => Valid(path) && File.Exists(Path.Combine(Root, path));
 
     public byte[]? ReadBytes(string path)
     {
         var full = Path.Combine(Root, path);
-        return File.Exists(full) ? File.ReadAllBytes(full) : null;
+        return Valid(path) && File.Exists(full) ? File.ReadAllBytes(full) : null;
     }
 }
 

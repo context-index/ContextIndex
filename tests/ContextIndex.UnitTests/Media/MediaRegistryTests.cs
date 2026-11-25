@@ -337,7 +337,7 @@ public sealed class VideoDependencyTests
     private sealed class FakeRenderer : IVideoRenderer
     {
         public string Name => "fake";
-        public IReadOnlyList<string> ListCompositions(string repositoryRoot, VideoProject project) => ["A"];
+        public IReadOnlyList<string> ListCompositions(string repositoryRoot, VideoProject project, string? publicDir) => ["A"];
         public int Render(string repositoryRoot, RenderRequest request, Action<string> log) => 0;
         public System.Diagnostics.ProcessStartInfo Preview(string repositoryRoot, VideoProject project, VideoComposition? composition) => new("fake");
     }

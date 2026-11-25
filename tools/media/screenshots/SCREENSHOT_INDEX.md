@@ -2,12 +2,12 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-263 screenshots, 4734 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `acfaa9ff`.
+263 screenshots, 4734 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `e4bd5f3c`.
 
 | Status | Variants |
 |---|---|
-| valid | 1602 |
-| outdated | 3132 |
+| valid | 1692 |
+| outdated | 3042 |
 | missing | 0 |
 | failed | 0 |
 
@@ -44,7 +44,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `api-analytics/charts` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 18/18 | user-guide/api-analytics.mdx |
 | `api-analytics/custom-range` | detail | `/monitoring/api?range=1h` | SystemMonitorPage | 38 | 279 | admin | 18/18 | user-guide/api-analytics.mdx |
-| `api-analytics/filters` | detail | `/monitoring/api?range=1h` | ApiAnalyticsPage, McpAnalyticsPage | 27 | 169 | admin | 18/18 | user-guide/api-analytics.mdx |
+| `api-analytics/filters` | detail | `/monitoring/api?range=1h` | ApiAnalyticsPage | 26 | 146 | admin | 18/18 | user-guide/api-analytics.mdx |
 | `api-analytics/groups` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 18/18 | user-guide/api-analytics.mdx |
 | `api-analytics/page` | page | `/monitoring/api?range=1h` | ApiAnalyticsPage | 59 | 433 | admin | 0/18 | user-guide/api-analytics.mdx |
 | `api-analytics/totals` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 18/18 | user-guide/api-analytics.mdx |
@@ -59,7 +59,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `audit/failures` | detail | `/admin/audit` | AiModelEventsPage, AiModelsPage, ApiAnalyticsPage, ApiKeysPage +46 | 239 | 4436 | admin | 0/18 | administration/security-and-audit.mdx |
+| `audit/failures` | detail | `/admin/audit` | AuditPage | 23 | 75 | admin | 18/18 | administration/security-and-audit.mdx |
 | `audit/page` | page | `/admin/audit` | AuditPage | 51 | 330 | admin | 0/18 | administration/security-and-audit.mdx |
 
 ### chat
@@ -119,7 +119,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `deployment/central-brand` | detail | `/admin/diagnostics` | SideNav | 7 | 55 | admin | 18/18 | administration/deployment-modes.mdx |
 | `deployment/central-policy` | detail | `/admin/diagnostics` | DiagnosticsPage | 24 | 121 | admin | 18/18 | administration/deployment-modes.mdx |
-| `deployment/central-system` | detail | `/admin/diagnostics` | ChatUsageView, DevelopersPage, DiagnosticsPage, DisksPanel +16 | 89 | 1520 | admin | 0/18 | administration/deployment-modes.mdx |
+| `deployment/central-system` | detail | `/admin/diagnostics` | DiagnosticsPage, SourcePolicyPanel | 24 | 121 | admin | 18/18 | administration/deployment-modes.mdx |
 
 ### developers
 
@@ -233,8 +233,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `mcp-analytics/breakdowns` | detail | `/monitoring/mcp?range=1h` | ChatUsageView, DevelopersPage, DiagnosticsPage, DisksPanel +16 | 89 | 1520 | admin | 0/18 | user-guide/mcp-analytics.mdx |
-| `mcp-analytics/filters` | detail | `/monitoring/mcp?range=1h` | ApiAnalyticsPage, McpAnalyticsPage | 27 | 169 | admin | 18/18 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/breakdowns` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage, RequestAnalyticsView | 26 | 160 | admin | 18/18 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/filters` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 26 | 160 | admin | 18/18 | user-guide/mcp-analytics.mdx |
 | `mcp-analytics/page` | page | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 59 | 433 | admin | 0/18 | user-guide/mcp-analytics.mdx |
 | `mcp-analytics/sessions` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 26 | 160 | admin | 18/18 | user-guide/mcp-analytics.mdx |
 | `mcp-analytics/tools` | detail | `/monitoring/mcp?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 18/18 | user-guide/mcp-analytics.mdx |
@@ -291,7 +291,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `oauth-clients/connection` | detail | `/admin/oauth-clients` | AiModelsPage, ApiKeysPage, AuthenticatorSetupView, ChatMemoryEditor +58 | 203 | 3517 | admin | 0/18 | administration/oauth-clients.mdx |
+| `oauth-clients/connection` | detail | `/admin/oauth-clients` | OAuthClientsPage | 21 | 66 | admin | 18/18 | administration/oauth-clients.mdx |
 | `oauth-clients/consent` | detail | `/account/consent?client_id=vscode-mcp&redirect_uri=` | AuthLayout, MainLayout | 44 | 289 | admin | 0/18 | administration/oauth-clients.mdx |
 | `oauth-clients/consent-dynamic` | detail | `/account/consent?client_id=` | AuthLayout, MainLayout | 44 | 289 | admin | 0/18 | administration/oauth-clients.mdx |
 | `oauth-clients/form` | detail | `/admin/oauth-clients` | OAuthClientsPage | 21 | 66 | admin | 18/18 | administration/oauth-clients.mdx |
@@ -354,8 +354,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `projects/list` | page | `/projects` | ProjectListPage | 53 | 331 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/quality` | detail | `/projects/eshop/statistics?tab=quality` | ProjectStatisticsPage | 35 | 227 | workspace | 18/18 | user-guide/projects.mdx |
 | `projects/range-custom` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 22 | 116 | workspace | 18/18 | user-guide/projects.mdx |
-| `projects/savebar` | detail | `/projects/fastapi` | MonitoringSettingsPage, ObservabilityPage, ProjectDetailPage | 50 | 587 | workspace | 0/18 |  |
-| `projects/savebar-dirty` | detail | `/projects/fastapi` | MonitoringSettingsPage, ObservabilityPage, ProjectDetailPage | 50 | 587 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/savebar` | detail | `/projects/fastapi` | ProjectDetailPage | 48 | 364 | workspace | 0/18 |  |
+| `projects/savebar-dirty` | detail | `/projects/fastapi` | ProjectDetailPage | 48 | 364 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/statistics` | page | `/projects/eshop/statistics` | ProjectStatisticsPage | 64 | 478 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/structure` | detail | `/projects/eshop` | ProjectStructurePanel | 10 | 32 | workspace | 18/18 | user-guide/projects.mdx |
 | `projects/usage` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 22 | 116 | workspace | 18/18 | user-guide/projects.mdx |
@@ -379,7 +379,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `reports/page` | page | `/reports` | ReportsPage | 55 | 356 | admin | 0/18 | user-guide/reports.mdx |
-| `reports/tiles` | detail | `/reports` | ChatUsageView, DatabaseConnectionUsage, DiagnosticsPage, GpuPanel +15 | 125 | 1517 | admin | 0/18 | user-guide/reports.mdx |
+| `reports/tiles` | detail | `/reports` | ReportsPage | 23 | 91 | admin | 18/18 | user-guide/reports.mdx |
 
 ### search
 
@@ -519,125 +519,107 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 
 | Component | Screenshots |
 |---|---|
-| AiModelEventsPage | `ai-models/events`, `audit/failures` |
-| AiModelsPage | `ai-models/status`, `audit/failures`, `oauth-clients/connection` |
-| ApiAnalyticsPage | `api-analytics/filters`, `api-analytics/page`, `audit/failures`, `mcp-analytics/filters` |
-| ApiKeysPage | `api-access/create`, `api-access/list`, `api-access/page`, `api-access/secret`, `audit/failures`, `oauth-clients/connection` |
+| AiModelEventsPage | `ai-models/events` |
+| AiModelsPage | `ai-models/status` |
+| ApiAnalyticsPage | `api-analytics/filters`, `api-analytics/page` |
+| ApiKeysPage | `api-access/create`, `api-access/list`, `api-access/page`, `api-access/secret` |
 | AppShell | `interface/sidenav` |
 | AuditPage | `audit/failures`, `audit/page` |
 | AuthLayout | `oauth-clients/consent`, `oauth-clients/consent-dynamic`, `sign-in/forgot-password`, `sign-in/recover`, `sign-in/two-factor`, `troubleshooting/sign-in-locked` |
-| AuthenticatorSetupView | `oauth-clients/connection` |
-| ChatAnalyticsPage | `audit/failures`, `chat-analytics/by-user`, `chat-analytics/page` |
+| ChatAnalyticsPage | `chat-analytics/by-user`, `chat-analytics/page` |
 | ChatAnswer | `chat/answer`, `chat/queued`, `chat/warmup` |
 | ChatConsentCard | `chat/consent` |
-| ChatMemoryEditor | `oauth-clients/connection` |
 | ChatModelPicker | `chat/picker`, `chat/picker-busy` |
-| ChatPage | `audit/failures`, `chat/background`, `chat/composer`, `chat/header`, `chat/memory`, `chat/model-issue`, `chat/options`, `chat/page`, `chat/scope`, `chat/sidebar`, `chat/sources`, `chat/stop`, `chat/think-hint`, `chat/unseen`, `chat/warmup`, `chat/welcome`, `oauth-clients/connection` |
-| ChatUsageView | `chat-analytics/by-model`, `chat-analytics/totals`, `deployment/central-system`, `mcp-analytics/breakdowns`, `oauth-clients/connection`, `reports/tiles` |
-| ConnectorChecks | `database-connections/checks`, `oauth-clients/connection`, `setup/checks-no-createdb`, `setup/checks-no-pgvector`, `troubleshooting/checks-auth-failed`, `troubleshooting/checks-ready`, `troubleshooting/checks-refused` |
+| ChatPage | `chat/background`, `chat/composer`, `chat/header`, `chat/memory`, `chat/model-issue`, `chat/options`, `chat/page`, `chat/scope`, `chat/sidebar`, `chat/sources`, `chat/stop`, `chat/think-hint`, `chat/unseen`, `chat/warmup`, `chat/welcome` |
+| ChatUsageView | `chat-analytics/by-model`, `chat-analytics/totals` |
+| ConnectorChecks | `database-connections/checks`, `setup/checks-no-createdb`, `setup/checks-no-pgvector`, `troubleshooting/checks-auth-failed`, `troubleshooting/checks-ready`, `troubleshooting/checks-refused` |
 | CpuPanel | `system-monitor/cpu` |
-| DatabaseConnectionUsage | `database-connections/usage`, `oauth-clients/connection`, `reports/tiles` |
-| DatabaseConnectionsPage | `audit/failures`, `database-connections/form`, `database-connections/page`, `database-connections/project-databases`, `oauth-clients/connection` |
-| DatabasePage | `audit/failures`, `database/page`, `database/postgres-selected` |
-| DevelopersPage | `audit/failures`, `deployment/central-system`, `developers/http-api`, `developers/local`, `developers/page`, `developers/remote`, `mcp-analytics/breakdowns`, `oauth-clients/connection` |
-| DiagnosticsPage | `audit/failures`, `deployment/central-policy`, `deployment/central-system`, `diagnostics/page`, `mcp-analytics/breakdowns`, `reports/tiles` |
-| DisksPanel | `deployment/central-system`, `mcp-analytics/breakdowns`, `system-monitor/disks` |
-| DocumentPage | `audit/failures`, `oauth-clients/connection`, `search/document` |
-| EmbeddingLiveSection | `oauth-clients/connection` |
-| EntityPage | `audit/failures`, `explorer/entity`, `oauth-clients/connection` |
+| DatabaseConnectionUsage | `database-connections/usage` |
+| DatabaseConnectionsPage | `database-connections/form`, `database-connections/page`, `database-connections/project-databases` |
+| DatabasePage | `database/page`, `database/postgres-selected` |
+| DevelopersPage | `developers/http-api`, `developers/local`, `developers/page`, `developers/remote` |
+| DiagnosticsPage | `deployment/central-policy`, `deployment/central-system`, `diagnostics/page` |
+| DisksPanel | `system-monitor/disks` |
+| DocumentPage | `search/document` |
+| EntityPage | `explorer/entity` |
 | ErrorSummary | `settings/validation-summary` |
-| ExplorePage | `audit/failures`, `explorer/page`, `oauth-clients/connection` |
-| ExplorerTable | `oauth-clients/connection` |
-| FolderEditor | `oauth-clients/connection`, `projects/folder` |
-| ForgotPassword | `oauth-clients/connection` |
+| ExplorePage | `explorer/page` |
+| FolderEditor | `projects/folder` |
 | GpuAccelerationStatus | `ai-models/gpu-panel`, `troubleshooting/gpu-off` |
-| GpuPanel | `reports/tiles`, `system-monitor/gpu` |
+| GpuPanel | `system-monitor/gpu` |
 | GraphCanvas | `graph/canvas-toolbar` |
-| GraphExplorerPage | `audit/failures`, `graph/architecture`, `graph/cross-project`, `graph/files`, `graph/knowledge`, `graph/landing`, `graph/table` |
+| GraphExplorerPage | `graph/architecture`, `graph/cross-project`, `graph/files`, `graph/knowledge`, `graph/landing`, `graph/table` |
 | GraphExplorerView | `graph/evidence`, `graph/mermaid`, `graph/toolbar` |
-| GraphWorkbench | `oauth-clients/connection` |
-| HfEmbeddingSection | `embeddings/hf-check-incompatible`, `embeddings/hf-check-ok`, `embeddings/hf-installed`, `embeddings/hf-search`, `oauth-clients/connection` |
-| HierarchyPage | `audit/failures`, `explorer/hierarchy` |
-| Home | `interface/collapsed`, `interface/phone`, `interface/phone-menu`, `interface/search`, `interface/shell`, `oauth-clients/connection`, `overview/health`, `overview/page`, `reports/tiles` |
-| ImpactPage | `audit/failures`, `impact/page` |
+| HfEmbeddingSection | `embeddings/hf-check-incompatible`, `embeddings/hf-check-ok`, `embeddings/hf-installed`, `embeddings/hf-search` |
+| HierarchyPage | `explorer/hierarchy` |
+| Home | `interface/collapsed`, `interface/phone`, `interface/phone-menu`, `interface/search`, `interface/shell`, `overview/health`, `overview/page` |
+| ImpactPage | `impact/page` |
 | ImpactReportView | `impact/report` |
-| IndexRunPage | `audit/failures`, `deployment/central-system`, `indexing/run`, `indexing/run-log`, `mcp-analytics/breakdowns`, `reports/tiles` |
-| IndexingPage | `audit/failures`, `indexing/all-running`, `indexing/diagnostics`, `indexing/now`, `indexing/page`, `indexing/run-filters` |
+| IndexRunPage | `indexing/run`, `indexing/run-log` |
+| IndexingPage | `indexing/all-running`, `indexing/diagnostics`, `indexing/now`, `indexing/page`, `indexing/run-filters` |
 | LanguageSwitch | `interface/language` |
-| LicensePage | `audit/failures`, `oauth-clients/connection` |
-| Login | `oauth-clients/connection`, `sign-in/page`, `sso/login` |
-| LogsPage | `audit/failures`, `logs/delete-dialog`, `logs/email-dialog`, `logs/entry`, `logs/filters`, `logs/page`, `logs/security`, `oauth-clients/connection` |
+| Login | `sign-in/page`, `sso/login` |
+| LogsPage | `logs/delete-dialog`, `logs/email-dialog`, `logs/entry`, `logs/filters`, `logs/page`, `logs/security` |
 | MainLayout | `oauth-clients/consent`, `oauth-clients/consent-dynamic`, `sign-in/forgot-password`, `sign-in/recover`, `sign-in/two-factor`, `troubleshooting/sign-in-locked` |
-| McpAnalyticsPage | `api-analytics/filters`, `audit/failures`, `deployment/central-system`, `mcp-analytics/breakdowns`, `mcp-analytics/filters`, `mcp-analytics/page`, `mcp-analytics/sessions`, `reports/tiles` |
+| McpAnalyticsPage | `mcp-analytics/breakdowns`, `mcp-analytics/filters`, `mcp-analytics/page`, `mcp-analytics/sessions` |
 | McpCredentialsPanel | `developers/credentials` |
 | MemoryPanel | `system-monitor/memory` |
 | Menu | `interface/switcher` |
-| ModelPerformancePage | `audit/failures`, `model-performance/page`, `reports/tiles` |
+| ModelPerformancePage | `model-performance/page` |
 | ModelRuntimePanel | `ai-models/card-generating`, `ai-models/card-idle`, `ai-models/card-loading`, `ai-models/card-pinned`, `ai-models/totals` |
-| ModelsPage | `audit/failures`, `embeddings/catalog-compatibility`, `embeddings/downloading`, `embeddings/hardware`, `embeddings/license`, `embeddings/live-usage`, `embeddings/model-card`, `embeddings/page`, `embeddings/profile-editor`, `embeddings/profiles`, `embeddings/use-model`, `oauth-clients/connection` |
-| MonitoringSettingsPage | `audit/failures`, `deployment/central-system`, `mcp-analytics/breakdowns`, `monitoring-settings/maintenance`, `monitoring-settings/page`, `monitoring-settings/retention`, `monitoring-settings/thresholds`, `oauth-clients/connection`, `projects/savebar`, `projects/savebar-dirty` |
-| MyNotificationsPage | `audit/failures`, `my-notifications/page` |
-| MyUsagePage | `audit/failures`, `my-usage/mcp`, `my-usage/page`, `my-usage/range`, `oauth-clients/connection`, `reports/tiles` |
+| ModelsPage | `embeddings/catalog-compatibility`, `embeddings/downloading`, `embeddings/hardware`, `embeddings/license`, `embeddings/live-usage`, `embeddings/model-card`, `embeddings/page`, `embeddings/profile-editor`, `embeddings/profiles`, `embeddings/use-model` |
+| MonitoringSettingsPage | `monitoring-settings/maintenance`, `monitoring-settings/page`, `monitoring-settings/retention`, `monitoring-settings/thresholds` |
+| MyNotificationsPage | `my-notifications/page` |
+| MyUsagePage | `my-usage/mcp`, `my-usage/page`, `my-usage/range` |
 | NetworkPanel | `system-monitor/network` |
-| NotificationBell | `interface/notifications`, `oauth-clients/connection` |
+| NotificationBell | `interface/notifications` |
 | NotificationTypeMatrix | `notifications/types` |
-| NotificationsPage | `audit/failures`, `notifications/channel-rules`, `notifications/delivery`, `notifications/email`, `notifications/log`, `notifications/page`, `notifications/telegram`, `notifications/webhook-editor`, `notifications/webhooks` |
-| OAuthClientsPage | `audit/failures`, `oauth-clients/connection`, `oauth-clients/form`, `oauth-clients/list`, `oauth-clients/page` |
-| ObservabilityPage | `audit/failures`, `deployment/central-system`, `mcp-analytics/breakdowns`, `oauth-clients/connection`, `observability/export`, `observability/log-store`, `observability/metrics`, `observability/page`, `observability/status-failing`, `projects/savebar`, `projects/savebar-dirty` |
-| OperationsDashboardPage | `audit/failures`, `deployment/central-system`, `mcp-analytics/breakdowns`, `operations/health`, `operations/kpis`, `operations/page`, `reports/tiles` |
-| PgvectorSetupGuide | `oauth-clients/connection` |
-| PluginInstallSection | `oauth-clients/connection` |
-| PluginPackageUpload | `oauth-clients/connection` |
-| PluginPublisherKeys | `oauth-clients/connection`, `plugins/publisher-dialog`, `plugins/publishers` |
-| PluginsPage | `audit/failures`, `deployment/central-system`, `mcp-analytics/breakdowns`, `oauth-clients/connection`, `plugins/analyzers`, `plugins/install-unavailable`, `plugins/languages`, `plugins/loading`, `plugins/page` |
-| ProcessPanel | `deployment/central-system`, `mcp-analytics/breakdowns`, `system-monitor/process` |
-| ProfilePage | `audit/failures`, `deployment/central-system`, `mcp-analytics/breakdowns`, `oauth-clients/connection`, `profile/recovery-codes` |
-| ProjectCreatePage | `audit/failures`, `oauth-clients/connection`, `projects/wizard-details`, `projects/wizard-errors`, `projects/wizard-filetypes`, `projects/wizard-indexing`, `projects/wizard-review`, `projects/wizard-sources`, `reports/tiles` |
-| ProjectDatabasePanel | `oauth-clients/connection`, `projects/change-database`, `projects/database` |
-| ProjectDetailPage | `audit/failures`, `projects/detail`, `projects/links`, `projects/savebar`, `projects/savebar-dirty`, `reports/tiles` |
-| ProjectEmbeddingsPanel | `embeddings/change-model`, `embeddings/projects`, `oauth-clients/connection` |
-| ProjectListPage | `audit/failures`, `projects/list` |
-| ProjectStatisticsPage | `audit/failures`, `deployment/central-system`, `mcp-analytics/breakdowns`, `oauth-clients/connection`, `projects/quality`, `projects/statistics`, `reports/tiles` |
+| NotificationsPage | `notifications/channel-rules`, `notifications/delivery`, `notifications/email`, `notifications/log`, `notifications/page`, `notifications/telegram`, `notifications/webhook-editor`, `notifications/webhooks` |
+| OAuthClientsPage | `oauth-clients/connection`, `oauth-clients/form`, `oauth-clients/list`, `oauth-clients/page` |
+| ObservabilityPage | `observability/export`, `observability/log-store`, `observability/metrics`, `observability/page`, `observability/status-failing` |
+| OperationsDashboardPage | `operations/health`, `operations/kpis`, `operations/page` |
+| PluginPublisherKeys | `plugins/publisher-dialog`, `plugins/publishers` |
+| PluginsPage | `plugins/analyzers`, `plugins/install-unavailable`, `plugins/languages`, `plugins/loading`, `plugins/page` |
+| ProcessPanel | `system-monitor/process` |
+| ProfilePage | `profile/recovery-codes` |
+| ProjectCreatePage | `projects/wizard-details`, `projects/wizard-errors`, `projects/wizard-filetypes`, `projects/wizard-indexing`, `projects/wizard-review`, `projects/wizard-sources` |
+| ProjectDatabasePanel | `projects/change-database`, `projects/database` |
+| ProjectDetailPage | `projects/detail`, `projects/links`, `projects/savebar`, `projects/savebar-dirty` |
+| ProjectEmbeddingsPanel | `embeddings/change-model`, `embeddings/projects` |
+| ProjectListPage | `projects/list` |
+| ProjectStatisticsPage | `projects/quality`, `projects/statistics` |
 | ProjectStructurePanel | `projects/structure` |
-| ProjectUsagePanel | `oauth-clients/connection`, `projects/range-custom`, `projects/usage` |
-| Recover | `oauth-clients/connection` |
-| RecoveryCodes | `oauth-clients/connection`, `setup/recovery-codes`, `sign-in/recovery-codes` |
-| ReleaseNotesPage | `audit/failures`, `oauth-clients/connection`, `release-notes/new-for-you`, `release-notes/page` |
-| ReportsPage | `audit/failures`, `deployment/central-system`, `mcp-analytics/breakdowns`, `reports/page`, `reports/tiles` |
-| RequestAnalyticsView | `api-analytics/charts`, `api-analytics/groups`, `api-analytics/totals`, `deployment/central-system`, `mcp-analytics/breakdowns`, `mcp-analytics/tools`, `mcp-analytics/totals`, `oauth-clients/connection`, `reports/tiles` |
-| ResetPassword | `oauth-clients/connection` |
-| RunsTable | `indexing/runs`, `oauth-clients/connection` |
+| ProjectUsagePanel | `projects/range-custom`, `projects/usage` |
+| RecoveryCodes | `setup/recovery-codes`, `sign-in/recovery-codes` |
+| ReleaseNotesPage | `release-notes/new-for-you`, `release-notes/page` |
+| ReportsPage | `reports/page`, `reports/tiles` |
+| RequestAnalyticsView | `api-analytics/charts`, `api-analytics/groups`, `api-analytics/totals`, `mcp-analytics/breakdowns`, `mcp-analytics/tools`, `mcp-analytics/totals` |
+| RunsTable | `indexing/runs` |
 | RuntimeSettingsFields | `ai-models/model-editor` |
-| SearchPage | `audit/failures`, `oauth-clients/connection`, `search/empty`, `search/filters`, `search/page` |
-| SearchQualityPage | `audit/failures`, `deployment/central-system`, `mcp-analytics/breakdowns`, `oauth-clients/connection`, `reports/tiles`, `search-quality/kpis`, `search-quality/page`, `search-quality/reference` |
+| SearchPage | `search/empty`, `search/filters`, `search/page` |
+| SearchQualityPage | `search-quality/kpis`, `search-quality/page`, `search-quality/reference` |
 | SearchResultCard | `search/result` |
 | Section | `my-notifications/matrix`, `my-notifications/quiet-hours`, `my-notifications/targets`, `users/accounts`, `users/sign-in-methods` |
 | SensorsPanel | `system-monitor/sensors` |
-| SettingsPage | `audit/failures`, `deployment/central-system`, `mcp-analytics/breakdowns`, `oauth-clients/connection`, `settings/file-types`, `settings/graph`, `settings/indexing`, `settings/page`, `settings/privacy`, `settings/search`, `settings/validation` |
-| Setup | `oauth-clients/connection`, `setup/administrator`, `setup/administrator-create`, `setup/administrator-token`, `setup/central-administrator`, `setup/central-database`, `setup/database-sqlite`, `setup/page`, `setup/postgres-form`, `setup/postgres-invalid-name`, `setup/postgres-refused`, `setup/token` |
-| SetupEmail | `oauth-clients/connection`, `setup/email` |
-| SetupUsagePreview | `oauth-clients/connection` |
+| SettingsPage | `settings/file-types`, `settings/graph`, `settings/indexing`, `settings/page`, `settings/privacy`, `settings/search`, `settings/validation` |
+| Setup | `setup/administrator`, `setup/administrator-create`, `setup/administrator-token`, `setup/central-administrator`, `setup/central-database`, `setup/database-sqlite`, `setup/page`, `setup/postgres-form`, `setup/postgres-invalid-name`, `setup/postgres-refused`, `setup/token` |
+| SetupEmail | `setup/email` |
 | SideNav | `deployment/central-brand` |
-| SignInLink | `oauth-clients/connection` |
-| SignInLinkConfirm | `oauth-clients/connection` |
-| SignInMethodsSection | `oauth-clients/connection`, `profile/security` |
-| SignInPolicyPage | `audit/failures`, `deployment/central-system`, `mcp-analytics/breakdowns`, `sign-in-methods/page`, `sign-in-methods/sms` |
+| SignInMethodsSection | `profile/security` |
+| SignInPolicyPage | `sign-in-methods/page`, `sign-in-methods/sms` |
 | SourceFolderRow | `projects/wizard-folder` |
-| SourcePolicyPanel | `deployment/central-system`, `mcp-analytics/breakdowns`, `oauth-clients/connection` |
-| SupportPage | `audit/failures`, `oauth-clients/connection`, `support/page` |
-| SystemMonitorPage | `api-analytics/custom-range`, `audit/failures`, `reports/tiles`, `system-monitor/page` |
-| TablePage | `audit/failures`, `explorer/table`, `oauth-clients/connection`, `reports/tiles` |
+| SourcePolicyPanel | `deployment/central-system` |
+| SupportPage | `support/page` |
+| SystemMonitorPage | `api-analytics/custom-range`, `system-monitor/page` |
+| TablePage | `explorer/table` |
 | TopBar | `interface/topbar` |
-| TwoFactor | `oauth-clients/connection` |
-| TwoFactorSetup | `oauth-clients/connection`, `sign-in/two-factor-setup` |
-| UiKitGallery | `oauth-clients/connection`, `reports/tiles` |
-| UiKitPage | `audit/failures` |
-| UpdatesPage | `audit/failures`, `deployment/central-system`, `mcp-analytics/breakdowns`, `updates/page`, `updates/security-release`, `updates/settings` |
-| UsageStatisticsExplanation | `oauth-clients/connection`, `usage-statistics/settings` |
-| UsageStatisticsPage | `audit/failures`, `usage-statistics/feature-usage`, `usage-statistics/page` |
+| TwoFactorSetup | `sign-in/two-factor-setup` |
+| UpdatesPage | `updates/page`, `updates/security-release`, `updates/settings` |
+| UsageStatisticsExplanation | `usage-statistics/settings` |
+| UsageStatisticsPage | `usage-statistics/feature-usage`, `usage-statistics/page` |
 | UsageStatisticsPanel | `usage-statistics/status` |
 | UserMenu | `interface/user-menu` |
-| UsersPage | `audit/failures`, `users/edit-user`, `users/new-user`, `users/page`, `users/permissions` |
+| UsersPage | `users/edit-user`, `users/new-user`, `users/page`, `users/permissions` |
 
 ## Shared components
 
@@ -651,49 +633,49 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Button | 246 |
 | FrameSweep | 246 |
 | Badge | 225 |
-| Callout | 222 |
+| Callout | 220 |
 | Section | 193 |
-| LogoProgress | 187 |
-| Orbit | 186 |
-| StatusChip | 186 |
+| LogoProgress | 184 |
 | ErrorState | 183 |
-| Checkbox | 165 |
-| EmptyState | 151 |
-| Card | 150 |
-| TextField | 150 |
+| Orbit | 183 |
+| StatusChip | 183 |
+| Checkbox | 161 |
+| EmptyState | 150 |
+| Card | 149 |
 | PageHeader | 148 |
+| TextField | 148 |
 | Skeleton | 146 |
-| IndexScan | 137 |
 | Pagination | 137 |
-| CopyButton | 136 |
 | DataTable | 134 |
-| Select | 134 |
-| SelectOption | 134 |
 | SortHeader | 134 |
-| Dialog | 127 |
-| Menu | 120 |
-| MenuItem | 120 |
-| CodeBlock | 108 |
-| BrandMark | 101 |
-| Kbd | 96 |
-| Drawer | 94 |
-| LanguageSwitch | 87 |
-| NumberField | 86 |
-| TabBar | 86 |
-| TabPanel | 86 |
-| Tabs | 86 |
-| Avatar | 85 |
+| CopyButton | 133 |
+| IndexScan | 133 |
+| Select | 132 |
+| SelectOption | 132 |
+| Dialog | 122 |
+| Menu | 115 |
+| MenuItem | 115 |
+| CodeBlock | 105 |
+| BrandMark | 98 |
+| Kbd | 93 |
+| Drawer | 91 |
+| LanguageSwitch | 83 |
 | BrandWordmark | 82 |
 | MadeInSwitzerland | 82 |
-| Highlight | 76 |
-| NotificationBell | 75 |
+| NumberField | 81 |
+| TabBar | 81 |
+| TabPanel | 81 |
+| Tabs | 81 |
+| Avatar | 80 |
 | SideNav | 75 |
 | UserMenu | 75 |
 | AppShell | 74 |
 | Breadcrumbs | 74 |
 | GlobalSearch | 74 |
 | HelpLink | 74 |
+| Highlight | 74 |
 | InstanceCard | 74 |
+| NotificationBell | 74 |
 | SystemIndicator | 74 |
 | ThemeToggle | 74 |
 | TopBar | 74 |
@@ -702,109 +684,95 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ProjectSwitcher | 73 |
 | ToastHost | 73 |
 | WhatsNewNotice | 73 |
-| ErrorSummary | 70 |
-| SegmentedControl | 65 |
-| StatTile | 57 |
-| Breathe | 45 |
-| RowAction | 45 |
-| RowActions | 45 |
-| LineChart | 41 |
-| Truncated | 39 |
-| PgvectorSetupGuide | 38 |
-| SearchField | 38 |
-| FilterChip | 37 |
-| ConnectorChecks | 36 |
-| RadioCards | 36 |
-| RunStatusChip | 36 |
-| ProgressBar | 34 |
-| Tooltip | 32 |
-| StorageBadge | 31 |
-| UsageStatisticsExplanation | 31 |
-| BarList | 29 |
-| Assemble | 28 |
-| Setup | 27 |
-| UsageStatisticsSetupOption | 27 |
-| ThinkingShimmer | 26 |
-| TypingIndicator | 26 |
-| BarChart | 25 |
-| EmbeddingModelPicker | 25 |
-| TimeRangePicker | 25 |
-| ModelWarmupMeter | 24 |
-| ModelLoadProgressBar | 23 |
-| ModelStateChip | 23 |
-| RequestAnalyticsView | 22 |
-| SourceRef | 22 |
-| AssistantMark | 21 |
-| AuraBorder | 20 |
-| CertaintyBadge | 20 |
-| IndexProgressView | 20 |
-| SourcesFlyIn | 20 |
-| SparkMorph | 20 |
-| StreamCaret | 20 |
-| ChatAnswer | 19 |
-| ChatModelPicker | 19 |
-| ModelCapabilityIcons | 19 |
-| ChatConsentCard | 18 |
-| ChatQueueHint | 18 |
-| Consent | 18 |
-| LiveDeviceMark | 18 |
-| TokenBudgetMeter | 18 |
-| ChatConversationState | 17 |
-| ChatMemoryEditor | 17 |
-| ChatModelChip | 17 |
-| ChatModelIssue | 17 |
-| ChatOptionRow | 17 |
-| ChatPage | 17 |
-| ChatSources | 17 |
-| ChatThinkHint | 17 |
-| ChatThinkToggle | 17 |
-| Disclosure | 17 |
-| InfoHint | 17 |
-| LiveIndexingOverall | 17 |
-| LocationLink | 17 |
-| ResolutionBadge | 17 |
-| EmbeddingSpeedBlock | 16 |
-| EmbeddingSpeedEstimate | 16 |
-| HfEmbeddingChecks | 16 |
-| HfEmbeddingHitCard | 16 |
-| HfEmbeddingSection | 16 |
-| ModelHardwareCompatibility | 16 |
-| ActivityList | 15 |
-| Constellation | 15 |
-| FolderEditor | 15 |
-| PathInput | 15 |
-| RunsTable | 15 |
+| ErrorSummary | 66 |
+| SegmentedControl | 62 |
+| StatTile | 55 |
+| RowAction | 42 |
+| RowActions | 42 |
+| Breathe | 40 |
+| LineChart | 37 |
+| SearchField | 35 |
+| Truncated | 35 |
+| FilterChip | 34 |
+| PgvectorSetupGuide | 34 |
+| ConnectorChecks | 32 |
+| RadioCards | 31 |
+| RunStatusChip | 31 |
+| ProgressBar | 29 |
+| Tooltip | 29 |
+| StorageBadge | 28 |
+| UsageStatisticsExplanation | 27 |
+| BarList | 26 |
+| Assemble | 23 |
+| Setup | 23 |
+| ThinkingShimmer | 23 |
+| TypingIndicator | 23 |
+| UsageStatisticsSetupOption | 23 |
+| EmbeddingModelPicker | 22 |
+| BarChart | 21 |
+| ModelLoadProgressBar | 21 |
+| ModelStateChip | 21 |
+| ModelWarmupMeter | 21 |
+| TimeRangePicker | 21 |
+| SourceRef | 19 |
+| AssistantMark | 18 |
+| RequestAnalyticsView | 18 |
+| AuraBorder | 17 |
+| ChatAnswer | 17 |
+| ChatModelPicker | 17 |
+| ModelCapabilityIcons | 17 |
+| SourcesFlyIn | 17 |
+| SparkMorph | 17 |
+| StreamCaret | 17 |
+| CertaintyBadge | 16 |
+| ChatConsentCard | 16 |
+| ChatQueueHint | 16 |
+| Consent | 16 |
+| LiveDeviceMark | 16 |
+| ChatConversationState | 15 |
+| ChatMemoryEditor | 15 |
+| ChatModelChip | 15 |
+| ChatModelIssue | 15 |
+| ChatOptionRow | 15 |
+| ChatPage | 15 |
+| ChatSources | 15 |
+| ChatThinkHint | 15 |
+| ChatThinkToggle | 15 |
+| IndexProgressView | 15 |
+| LiveIndexingOverall | 15 |
+| TokenBudgetMeter | 15 |
 | AuthLayout | 14 |
 | BrandLogo | 14 |
-| EvidencePanel | 14 |
-| ProjectEmbeddingsPanel | 14 |
-| SourcePolicyPanel | 14 |
+| Disclosure | 14 |
+| EmbeddingSpeedBlock | 14 |
+| EmbeddingSpeedEstimate | 14 |
+| HfEmbeddingChecks | 14 |
+| HfEmbeddingHitCard | 14 |
+| HfEmbeddingSection | 14 |
+| InfoHint | 14 |
+| LocationLink | 14 |
+| ModelHardwareCompatibility | 14 |
+| ResolutionBadge | 14 |
 | StaticThemeToggle | 14 |
-| AmbiguousCandidates | 12 |
-| ChatUsageView | 12 |
-| DirectMlRedistributablePanel | 12 |
-| EmbeddingDeviceSelect | 12 |
-| EmbeddingHardwarePanel | 12 |
-| EmbeddingLiveSection | 12 |
-| EmbeddingLiveStatus | 12 |
-| EmbeddingLiveUsage | 12 |
-| EmbeddingPlacement | 12 |
-| EmbeddingProfileSpeeds | 12 |
-| ModelsPage | 12 |
-| ExplorerTable | 11 |
-| GraphCanvas | 11 |
-| ObservabilityPage | 11 |
-| PluginPublisherKeys | 11 |
-| ProjectDatabasePanel | 11 |
-| SettingsPage | 11 |
-| TestOutcome | 11 |
-| ExplorerEvidencePanel | 10 |
-| GraphExplorerView | 10 |
-| MeterRow | 10 |
-| MonitoringSettingsPage | 10 |
-| NotificationTypeMatrix | 10 |
-| SourceFolderRow | 10 |
-| Sparkline | 10 |
+| Constellation | 12 |
+| FolderEditor | 12 |
+| PathInput | 12 |
+| ProjectEmbeddingsPanel | 12 |
+| RunsTable | 12 |
+| EvidencePanel | 11 |
+| ActivityList | 10 |
+| DirectMlRedistributablePanel | 10 |
+| EmbeddingDeviceSelect | 10 |
+| EmbeddingHardwarePanel | 10 |
+| EmbeddingLiveSection | 10 |
+| EmbeddingLiveStatus | 10 |
+| EmbeddingLiveUsage | 10 |
+| EmbeddingPlacement | 10 |
+| EmbeddingProfileSpeeds | 10 |
+| GraphCanvas | 10 |
+| ModelsPage | 10 |
+| SourcePolicyPanel | 10 |
+| TestOutcome | 10 |
 
 ## Not valid
 
@@ -818,7 +786,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `api-access/page` | all | outdated | changed: code, style, text |
 | `api-access/secret` | all | outdated | changed: code, style |
 | `api-analytics/page` | all | outdated | changed: code, style, text |
-| `audit/failures` | all | outdated | changed: code, style, text |
 | `audit/page` | all | outdated | changed: code, style, text |
 | `chat-analytics/page` | all | outdated | changed: code, style, text |
 | `chat/background` | all | outdated | changed: code |
@@ -840,7 +807,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat/welcome` | all | outdated | changed: code, style, text |
 | `database-connections/page` | all | outdated | changed: code, style, text |
 | `database/page` | all | outdated | changed: code, style, text |
-| `deployment/central-system` | all | outdated | changed: code, style |
 | `developers/page` | all | outdated | changed: code, style, text |
 | `diagnostics/page` | all | outdated | changed: code, style, text |
 | `embeddings/catalog-compatibility` | all | outdated | changed: code, style |
@@ -895,7 +861,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `logs/filters` | all | outdated | changed: code, style |
 | `logs/page` | all | outdated | changed: code, style, text |
 | `logs/security` | all | outdated | changed: code, style, text |
-| `mcp-analytics/breakdowns` | all | outdated | changed: code, style |
 | `mcp-analytics/page` | all | outdated | changed: code, style, text |
 | `model-performance/page` | all | outdated | changed: code, style, text |
 | `monitoring-settings/maintenance` | all | outdated | changed: code, style |
@@ -913,7 +878,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `notifications/telegram` | all | outdated | changed: code, style |
 | `notifications/webhook-editor` | all | outdated | changed: code, style |
 | `notifications/webhooks` | all | outdated | changed: code, style |
-| `oauth-clients/connection` | all | outdated | changed: code, style, text |
 | `oauth-clients/consent` | all | outdated | changed: code, style, text |
 | `oauth-clients/consent-dynamic` | all | outdated | changed: code, style, text |
 | `oauth-clients/page` | all | outdated | changed: code, style, text |
@@ -945,7 +909,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `release-notes/new-for-you` | all | outdated | changed: code, style, text |
 | `release-notes/page` | all | outdated | changed: code, style, text |
 | `reports/page` | all | outdated | changed: code, style, text |
-| `reports/tiles` | all | outdated | changed: code, style |
 | `search-quality/page` | all | outdated | changed: code, style, text |
 | `search/document` | all | outdated | changed: code, style, text |
 | `search/empty` | all | outdated | changed: code, style, text |

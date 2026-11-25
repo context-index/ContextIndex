@@ -62,6 +62,20 @@ public static class ShotResolver
             else
             {
                 var (found, how) = model.Graph.Resolve(call.Target);
+                if (found.Count > 1 && call.Route is { } at && model.Graph.PagesFor(at) is { Count: > 0 } onPage)
+                {
+                    // A generic selector (.ci-page) matches many components: only those rendered on the page it was captured on.
+                    var rendered = new HashSet<UiUnit>();
+                    var queue = new Queue<UiUnit>(onPage);
+                    while (queue.Count > 0)
+                    {
+                        var unit = queue.Dequeue();
+                        if (!rendered.Add(unit)) continue;
+                        foreach (var child in unit.Children)
+                            if (model.Graph.Units.TryGetValue(child, out var c)) queue.Enqueue(c);
+                    }
+                    if (found.Where(rendered.Contains).ToList() is { Count: > 0 } narrowed) found = narrowed;
+                }
                 deps.Primary.AddRange(found);
                 deps.Resolution = how;
                 roots.AddRange(found);

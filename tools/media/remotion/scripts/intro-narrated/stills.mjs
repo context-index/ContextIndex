@@ -3,17 +3,17 @@
 import {execFileSync} from 'node:child_process';
 import {mkdirSync, readFileSync} from 'node:fs';
 
-const timeline = JSON.parse(readFileSync('src/timeline.json', 'utf8'));
+const timeline = JSON.parse(readFileSync('src/compositions/intro-narrated/timeline.json', 'utf8'));
 const names = {opening: '01-opening-lockup', overview: '02-overview', search: '03-search-graph', chat: '04-chat-answer', models: '05-models-mcp', end: '06-end-card'};
 
 const stills = timeline.scenes.map((s, i) => {
   const last = i === timeline.scenes.length - 1;
   const frame = last ? timeline.totalFrames - 2 : s.from + s.duration - timeline.overlap - 12;
-  return ['Intro', frame, names[s.id]];
+  return ['IntroNarrated', frame, names[s.id]];
 });
 const search = timeline.scenes.find((s) => s.id === 'search');
 // 1.5 s into the graph sentence, while its caption is fully visible.
-stills.push(['IntroCaptions', search.from + search.beats[1] + 45, '07-captions-search']);
+stills.push(['IntroNarratedCaptions', search.from + search.beats[1] + 45, '07-captions-search']);
 
 mkdirSync('out/v2/stills', {recursive: true});
 for (const [comp, frame, name] of stills) {

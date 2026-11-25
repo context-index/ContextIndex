@@ -598,7 +598,8 @@ public sealed class MediaCli
                     output($"{c.Id} ({c.Project}/{c.CompositionId}, {videos.Project(c.Project)?.Renderer}): {c.Title}; {string.Join(",", c.Languages)}; {c.Scenes.Count} scenes; "
                            + $"{c.Scenes.SelectMany(s => s.Screenshots).Select(s => s.Id).Distinct().Count()} screenshots; {analyzer.SourceFiles(c).Count} source files");
                 if (Has("--engine"))
-                    foreach (var p in videos.Projects) output($"{p.Id} defines: {string.Join(", ", VideoRenderers.For(p).ListCompositions(root, p))}");
+                    foreach (var p in videos.Projects)
+                        output($"{p.Id} defines: {string.Join(", ", VideoRenderers.For(p).ListCompositions(root, p, videos.Compositions.FirstOrDefault(c => c.Project == p.Id && Directory.Exists(Path.Combine(root, p.Path, c.PublicDir)))?.PublicDir))}");
                 return 0;
             case "status":
                 analyzer.UpdateStatus();

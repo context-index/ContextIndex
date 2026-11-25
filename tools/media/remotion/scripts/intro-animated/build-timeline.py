@@ -12,7 +12,10 @@ import re
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+PROJECT = Path(__file__).resolve().parents[2]  # tools/media/remotion
+ID = "intro-animated"
+ROOT = PROJECT / "out" / ID  # work folder (trimmed takes, intermediate mixes); not in Git
+ROOT.mkdir(parents=True, exist_ok=True)
 FPS = 30
 OVERLAP = 20            # frames two neighbouring scenes overlap (cross-fade with push and blur, as in v2)
 SCENE_LEAD = 16         # a product scene starts this many frames before its line
@@ -74,14 +77,14 @@ def speech_end(p: Path) -> float:
 
 
 def main() -> None:
-    lines = json.loads((ROOT / "scripts" / "narration.json").read_text(encoding="utf-8"))["lines"]
+    lines = json.loads((PROJECT / "narration" / ID / "narration.json").read_text(encoding="utf-8"))["lines"]
     work = ROOT / "voice-trim"
     work.mkdir(exist_ok=True)
     t = FIRST
     placed = []
     for i, line in enumerate(lines):
         wav = work / f"{line['id']}.wav"
-        trim(ROOT / "voice-raw" / f"{line['id']}.mp3", wav)
+        trim(PROJECT / "public" / ID / "voice-raw" / f"{line['id']}.mp3", wav)
         if i == 1:
             t += OPEN_TO_PRODUCT - GAP
         if line["id"] == "close":
@@ -109,7 +112,7 @@ def main() -> None:
     af = (f"loudnorm=I=-16:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
           f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,"
           f"afade=t=out:st={total - FADE_OUT:.3f}:d={FADE_OUT}")
-    out = ROOT / "public" / "voice.wav"
+    out = PROJECT / "public" / ID / "voice.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", af, "-ar", "48000", "-ac", "2", str(out)], check=True)
     raw.unlink()
 
@@ -143,7 +146,7 @@ def main() -> None:
         "scenes": scenes,
         "lines": [{"id": p["id"], "text": p["text"], "start": round(p["start"] * FPS), "end": round(p["end"] * FPS)} for p in placed],
     }
-    (ROOT / "src" / "timeline.json").write_text(json.dumps(timeline, indent=2), encoding="utf-8")
+    (PROJECT / "src" / "compositions" / ID / "timeline.json").write_text(json.dumps(timeline, indent=2), encoding="utf-8")
     for p, s in zip(placed, scenes):
         print(f"{p['id']:9s} voice {p['start']:6.2f}-{p['end']:6.2f}  scene {s['from']:4d}+{s['duration']:4d}  pace {s['pace']:.2f}  pauses {s['pauses']}")
     print(f"total {total:.2f} s, {total_frames} frames; loudness in {m['input_i']} LUFS -> -16")

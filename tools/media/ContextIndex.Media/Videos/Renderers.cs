@@ -16,8 +16,8 @@ public interface IVideoRenderer
 {
     string Name { get; }
 
-    /// <summary>The composition ids the project defines (asks the engine).</summary>
-    IReadOnlyList<string> ListCompositions(string repositoryRoot, VideoProject project);
+    /// <summary>The composition ids the project defines (asks the engine; <paramref name="publicDir"/>: static files to bundle with it).</summary>
+    IReadOnlyList<string> ListCompositions(string repositoryRoot, VideoProject project, string? publicDir);
 
     /// <summary>Renders one composition to a file; returns the exit code (0: the file is written).</summary>
     int Render(string repositoryRoot, RenderRequest request, Action<string> log);
@@ -46,12 +46,13 @@ public sealed class RemotionRenderer : IVideoRenderer
 {
     public string Name => "remotion";
 
-    public IReadOnlyList<string> ListCompositions(string repositoryRoot, VideoProject project)
+    public IReadOnlyList<string> ListCompositions(string repositoryRoot, VideoProject project, string? publicDir)
     {
-        var (exit, output) = Run(ProjectDir(repositoryRoot, project), "node", [Cli, "compositions", project.Entry, "--quiet"], capture: true);
+        // The shared fonts load when the bundle loads: list with a composition's static folder (after npm run fetch-inputs).
+        string[] args = publicDir is null ? [Cli, "compositions", project.Entry, "--quiet"] : [Cli, "compositions", project.Entry, "--quiet", $"--public-dir={publicDir}"];
+        var (exit, output) = Run(ProjectDir(repositoryRoot, project), "node", args, capture: true);
         if (exit != 0) throw new InvalidOperationException("remotion compositions failed:\n" + output);
-        return output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0]).Where(id => id.Length > 0 && char.IsLetter(id[0])).ToList();
+        return output.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Where(id => char.IsLetter(id[0]) && id.All(c => char.IsLetterOrDigit(c) || c is '-' or '_')).ToList(); // --quiet: ids separated by white space
     }
 
     public int Render(string repositoryRoot, RenderRequest request, Action<string> log)

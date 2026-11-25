@@ -188,7 +188,17 @@
         { "path": "fonts/jetbrains-mono-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/jetbrains-mono-latin.woff2", "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be", "bytes": 31432 },
         { "path": "fonts/OFL-SpaceGrotesk.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-SpaceGrotesk.txt", "sha256": "c9a6f76d065b19ee383e42c8a114915e733bcbaed9759de41f4016b64d502cd5", "bytes": 4494 },
         { "path": "fonts/OFL-Inter.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-Inter.txt", "sha256": "d7cee39dfa656bffe74385c76debffe635788a83c00ce4370718c99d4c2650ff", "bytes": 4469 },
-        { "path": "fonts/OFL-JetBrainsMono.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-JetBrainsMono.txt", "sha256": "ef2870fd9ccb5f68d6b89aba72c3b30a27ab66f317b41d8c2c048693236bee01", "bytes": 4492 }
+        { "path": "fonts/OFL-JetBrainsMono.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-JetBrainsMono.txt", "sha256": "ef2870fd9ccb5f68d6b89aba72c3b30a27ab66f317b41d8c2c048693236bee01", "bytes": 4492 },
+        { "path": "voice-raw/chat.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/chat.mp3", "sha256": "f8b57526e8a4c5eff17431f050039a517b6254d31defdb2ae1bb62897eb6d5d7", "bytes": 131282, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/close.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/close.mp3", "sha256": "6f864d55bba391677fef86c236a66055a7e80993b80151cee83b1d41f4fe4006", "bytes": 69424, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/graph.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/graph.mp3", "sha256": "cfe3637c4fe9ac079404141147921663b538af59b04b302950c5aee5bc3245f7", "bytes": 99935, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/hardware.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/hardware.mp3", "sha256": "b10b247ebd8a71f1c5f8b74217bccf1d472e7d9af6238684f306ac48b388a144", "bytes": 106622, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/impact.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/impact.mp3", "sha256": "bccba65dd665de99036653f80c8129403f6c129446206e6068fd98cb1a1bdd2d", "bytes": 77783, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/indexing.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/indexing.mp3", "sha256": "d1ecbb1e1b928d1e5b8650a418443fc0037fe08665b938038a2f50b8c5043c5c", "bytes": 91158, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/mcp.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/mcp.mp3", "sha256": "e72619616c0900ff6075875c8e74a742861a97db30ec8310771ba77955aca83b", "bytes": 103696, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/open.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/open.mp3", "sha256": "1684ebcb3614a9c9f427fe98f1902c38f91673c246a8aa0e46751b28202fa1d1", "bytes": 33897, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/overview.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/overview.mp3", "sha256": "475d4744788ea5c1903e1df20fcfaf26279510625531f6a342960e8545196c1a", "bytes": 137969, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/search.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/search.mp3", "sha256": "a6de859b303eb347cea97e5180230fbe44b855ccf989971ee22b500357bf988f", "bytes": 135461, "note": "ElevenLabs take (Jesse)" }
       ],
       "keys": [],
       "narration": {
@@ -197,7 +207,7 @@
         "reference": "voices and settings: voice-over/README.md of the private repository context-index/ContextIndex-Media-Production"
       },
       "outputs": {
-        "en": { "file": "contextindex-intro-animated.en.mp4", "sha256": "781ed613b13381fac32b76193609fd781156d4a32a81d6c54671a27af46dc9e0", "bytes": 26272701, "fingerprint": "deaa400d5e9c.37d6cabf7011.1cd753751868.fde3603f6a09", "rendered": "2026-11-25", "status": "outdated", "reason": "screenshots not valid: overview/page en.dark, system-monitor/page en.dark, indexing/page en.dark, search/page en.dark, graph/knowledge en.dark, impact/page en.dark, chat/page en.dark, developers/page en.dark, embeddings/hardware en.dark", "location": "local, not yet a release asset: C:\\Users\\husam\\Videos\\ContextIndex\\intro-v4\\contextindex-intro-animated.mp4" }
+        "en": { "file": "contextindex-intro-animated.en.mp4", "sha256": "781ed613b13381fac32b76193609fd781156d4a32a81d6c54671a27af46dc9e0", "bytes": 26272701, "fingerprint": "5d97d21688ee.b0775825ea79.1cd753751868.fde3603f6a09", "rendered": "2026-11-25", "status": "outdated", "reason": "screenshots not valid: overview/page en.dark, system-monitor/page en.dark, indexing/page en.dark, search/page en.dark, graph/knowledge en.dark, impact/page en.dark, chat/page en.dark, developers/page en.dark, embeddings/hardware en.dark", "location": "local, not yet a release asset: C:\\Users\\husam\\Videos\\ContextIndex\\intro-v4\\contextindex-intro-animated.mp4" }
       },
       "notes": "Imported from the scratchpad project media-intro-v5 (render of 2026-11-25); the import only moved shared code to src/shared and renamed the composition."
     },
@@ -406,7 +416,17 @@
         { "path": "voice.wav", "source": "assets-branch", "sha256": "96baae7b95df0c80a2622a0bdd1f2f664e542ebc0571745b1290e67bd6fa098c", "bytes": 12236430 },
         { "path": "brand/contextindex-assistant-dark.svg", "source": "repository", "from": "docs/brand/contextindex-assistant-dark.svg", "sha256": "e11af2a1af2ebb5e9dc756ad89eb9fed0caffba524a05dff25f7ffe33798523f", "bytes": 447 },
         { "path": "brand/contextindex-lockup-horizontal-dark.svg", "source": "repository", "from": "docs/brand/contextindex-lockup-horizontal-dark.svg", "sha256": "a4a3ef6d2a471ff07e10567d74d2f1372720c25c53093b86dfe692449266acd4", "bytes": 4407 },
-        { "path": "brand/contextindex-mark-dark.svg", "source": "repository", "from": "docs/brand/contextindex-mark-dark.svg", "sha256": "7d39decb3c4c73a0144759945a652d518e4c04e5e3d8c6e30a0d6f4c263a097f", "bytes": 381 }
+        { "path": "brand/contextindex-mark-dark.svg", "source": "repository", "from": "docs/brand/contextindex-mark-dark.svg", "sha256": "7d39decb3c4c73a0144759945a652d518e4c04e5e3d8c6e30a0d6f4c263a097f", "bytes": 381 },
+        { "path": "voice-raw/chat.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/chat.mp3", "sha256": "f8b57526e8a4c5eff17431f050039a517b6254d31defdb2ae1bb62897eb6d5d7", "bytes": 131282, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/close.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/close.mp3", "sha256": "6f864d55bba391677fef86c236a66055a7e80993b80151cee83b1d41f4fe4006", "bytes": 69424, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/graph.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/graph.mp3", "sha256": "cfe3637c4fe9ac079404141147921663b538af59b04b302950c5aee5bc3245f7", "bytes": 99935, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/hardware.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/hardware.mp3", "sha256": "b10b247ebd8a71f1c5f8b74217bccf1d472e7d9af6238684f306ac48b388a144", "bytes": 106622, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/impact.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/impact.mp3", "sha256": "bccba65dd665de99036653f80c8129403f6c129446206e6068fd98cb1a1bdd2d", "bytes": 77783, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/indexing.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/indexing.mp3", "sha256": "d1ecbb1e1b928d1e5b8650a418443fc0037fe08665b938038a2f50b8c5043c5c", "bytes": 91158, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/mcp.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/mcp.mp3", "sha256": "e72619616c0900ff6075875c8e74a742861a97db30ec8310771ba77955aca83b", "bytes": 103696, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/open.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/open.mp3", "sha256": "1684ebcb3614a9c9f427fe98f1902c38f91673c246a8aa0e46751b28202fa1d1", "bytes": 33897, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/overview.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/overview.mp3", "sha256": "475d4744788ea5c1903e1df20fcfaf26279510625531f6a342960e8545196c1a", "bytes": 137969, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/search.mp3", "source": "assets-branch", "from": "voice-raw/jesse-intro/search.mp3", "sha256": "a6de859b303eb347cea97e5180230fbe44b855ccf989971ee22b500357bf988f", "bytes": 135461, "note": "ElevenLabs take (Jesse)" }
       ],
       "keys": [],
       "narration": {
@@ -415,7 +435,7 @@
         "reference": "voices and settings: voice-over/README.md of the private repository context-index/ContextIndex-Media-Production"
       },
       "outputs": {
-        "en": { "file": "contextindex-intro.en.mp4", "sha256": "76fba1cc3a54dca732cc8597b7e49513fa8eab4fa501c85881235ad70f616349", "bytes": 7749594, "fingerprint": "de65cccb8f36.776d5c338f04.d2d732956ccd.19cbd07b3c86", "rendered": "2026-11-25", "status": "outdated", "reason": "changed: ui", "location": "local, not yet a release asset: C:\\Users\\husam\\Videos\\ContextIndex\\intro-v4\\contextindex-intro.mp4" }
+        "en": { "file": "contextindex-intro.en.mp4", "sha256": "76fba1cc3a54dca732cc8597b7e49513fa8eab4fa501c85881235ad70f616349", "bytes": 7749594, "fingerprint": "979d18fed3db.d3380512b64f.d2d732956ccd.19cbd07b3c86", "rendered": "2026-11-25", "status": "outdated", "reason": "changed: ui", "location": "local, not yet a release asset: C:\\Users\\husam\\Videos\\ContextIndex\\intro-v4\\contextindex-intro.mp4" }
       },
       "notes": "Imported from the scratchpad project media-intro-v4. Footage shows the pages at the time of recording: a change to a recorded page marks the video outdated (record the clip again with recorder/)."
     },
@@ -541,7 +561,7 @@
         "text": ["tools/media/remotion/narration/intro-narrated/NARRATION.md", "tools/media/remotion/narration/intro-narrated/narration.json"]
       },
       "outputs": {
-        "en": { "file": "contextindex-intro-v2.en.mp4", "sha256": "ae9ac99d975bafd68721caa896b89884cf4f789d2c30f2a856c371ed36f67034", "bytes": 13702805, "fingerprint": "8a704884ed6d.f4aea6e666a7.3b0435d2ad3f.3772641d52fa", "rendered": "2026-11-24", "status": "outdated", "reason": "screenshots not valid: overview/page en.dark, system-monitor/page en.dark, search/page en.dark, ai-models/status en.dark, chat/page en.dark", "location": "local, not yet a release asset: C:\\Users\\husam\\AppData\\Local\\Temp\\claude\\b16908465ce11c49\\aa05190e-40aa-4c48-b196-482db55ba222\\scratchpad\\media-intro-v2\\renders\\v2\\contextindex-intro-v2.mp4" }
+        "en": { "file": "contextindex-intro-v2.en.mp4", "sha256": "ae9ac99d975bafd68721caa896b89884cf4f789d2c30f2a856c371ed36f67034", "bytes": 13702805, "fingerprint": "57953138cc8e.f4aea6e666a7.3b0435d2ad3f.3772641d52fa", "rendered": "2026-11-24", "status": "outdated", "reason": "screenshots not valid: overview/page en.dark, system-monitor/page en.dark, search/page en.dark, ai-models/status en.dark, chat/page en.dark", "location": "local, not yet a release asset: C:\\Users\\husam\\AppData\\Local\\Temp\\claude\\b16908465ce11c49\\aa05190e-40aa-4c48-b196-482db55ba222\\scratchpad\\media-intro-v2\\renders\\v2\\contextindex-intro-v2.mp4" }
       },
       "notes": "Imported from the scratchpad project media-intro-v2; superseded by intro-animated and kept for reference."
     },
@@ -621,10 +641,190 @@
       ],
       "keys": ["NavOverview", "OverviewSubtitle"],
       "outputs": {
-        "ar": { "file": "feature-clip-overview.ar.mp4", "sha256": "af123fdc69cf12259a4d88320d293b461bc95deac0b5e1de4d2851493b05e633", "bytes": 4048119, "fingerprint": "ec1d35df309c.1a3c5fafccc9.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "commit": "acfaa9ff7049", "status": "outdated", "reason": "screenshots not valid: overview/page ar.dark", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.ar.mp4)" },
-        "de": { "file": "feature-clip-overview.de.mp4", "sha256": "508246c1ad886ac421a8ce8d37cac5cfc7ef8bee4c780ee682ce09e5b4b8cab8", "bytes": 4590847, "fingerprint": "ec1d35df309c.115b437cb853.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "commit": "acfaa9ff7049", "status": "outdated", "reason": "screenshots not valid: overview/page de.dark", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.de.mp4)" },
-        "en": { "file": "feature-clip-overview.en.mp4", "sha256": "3dbbfe43e9cf60597b30295539fd73373e68e7d93dc645d910453f616546c803", "bytes": 4247594, "fingerprint": "ec1d35df309c.e7a30bafd70c.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "commit": "acfaa9ff7049", "status": "outdated", "reason": "screenshots not valid: overview/page en.dark", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.en.mp4)" }
+        "ar": { "file": "feature-clip-overview.ar.mp4", "sha256": "af123fdc69cf12259a4d88320d293b461bc95deac0b5e1de4d2851493b05e633", "bytes": 4048119, "fingerprint": "d3c75c8c7649.1a3c5fafccc9.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "status": "outdated", "reason": "screenshots not valid: overview/page ar.dark", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.ar.mp4)" },
+        "de": { "file": "feature-clip-overview.de.mp4", "sha256": "508246c1ad886ac421a8ce8d37cac5cfc7ef8bee4c780ee682ce09e5b4b8cab8", "bytes": 4590847, "fingerprint": "d3c75c8c7649.115b437cb853.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "status": "outdated", "reason": "screenshots not valid: overview/page de.dark", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.de.mp4)" },
+        "en": { "file": "feature-clip-overview.en.mp4", "sha256": "3dbbfe43e9cf60597b30295539fd73373e68e7d93dc645d910453f616546c803", "bytes": 4247594, "fingerprint": "d3c75c8c7649.e7a30bafd70c.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "status": "outdated", "reason": "screenshots not valid: overview/page en.dark", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.en.mp4)" }
       }
+    },
+    {
+      "id": "tutorial-load-chat-model",
+      "title": "Tutorial: how to load a chat model",
+      "description": "Real recording of the running app (Local AI models): pick a model, choose its device, load it, check that it runs, eject it; drawn pointer, click ripples, highlights, camera zoom, step labels and the Jesse voice-over. No narration text on the picture.",
+      "project": "remotion",
+      "compositionId": "TutorialLoadChatModel",
+      "source": "tools/media/remotion/src/compositions/tutorial-load-chat-model/index.tsx",
+      "publicDir": "public/tutorial-load-chat-model",
+      "kind": "tutorial",
+      "languages": ["en"],
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationSeconds": 74.6,
+      "render": {
+        "codec": "h264",
+        "crf": 18,
+        "props": {},
+        "muxAudio": "voice.wav",
+        "fadeOutSeconds": 0.7,
+        "output": "tutorial-load-chat-model.{lang}.mp4"
+      },
+      "scenes": [
+        {
+          "id": "intro",
+          "title": "Here's how to load a local chat model in ContextIndex, and choose the hardware it runs on.",
+          "file": "tools/media/remotion/src/compositions/tutorial-load-chat-model/Tutorial.tsx",
+          "screenshots": [],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "open",
+          "title": "As an administrator, open Local AI models in the sidebar.",
+          "file": "tools/media/remotion/src/compositions/tutorial-load-chat-model/Tutorial.tsx",
+          "screenshots": [],
+          "footage": ["clip.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "AiModelsPage (Local AI models, with the main layout)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor.css", "src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor"]
+            }
+          ]
+        },
+        {
+          "id": "pick",
+          "title": "Scroll down to the curated models. Installed models are marked; we'll use IBM Granite 3.3 2B.",
+          "file": "tools/media/remotion/src/compositions/tutorial-load-chat-model/Tutorial.tsx",
+          "screenshots": [],
+          "footage": ["clip.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "AiModelsPage (Local AI models, with the main layout)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor.css", "src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor"]
+            }
+          ]
+        },
+        {
+          "id": "device",
+          "title": "Every model has its own device. Automatic follows the global setting, CPU only keeps it off the graphics card, or you can pin one GPU. Let's pick the NVIDIA RTX 5080.",
+          "file": "tools/media/remotion/src/compositions/tutorial-load-chat-model/Tutorial.tsx",
+          "screenshots": [],
+          "footage": ["clip.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "AiModelsPage (Local AI models, with the main layout)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor.css", "src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor"]
+            },
+            {
+              "name": "ModelDeviceSelect: the device list of its native <select>",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/Shared/Chat/ModelDeviceSelect.razor", "src/ContextIndex.Web/Components/Shared/Chat/ModelDeviceSelect.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "load",
+          "title": "Click Load, and the model warms up. The progress shows each phase: reading the file, moving its layers onto the GPU, and on the first load, a short GPU test.",
+          "file": "tools/media/remotion/src/compositions/tutorial-load-chat-model/Tutorial.tsx",
+          "screenshots": [],
+          "footage": ["clip.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "AiModelsPage (Local AI models, with the main layout)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor.css", "src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor"]
+            },
+            {
+              "name": "ModelRuntimePanel and ModelLoadProgressBar (warm-up, loaded card, eject)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor", "src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor.css", "src/ContextIndex.Web/Components/Shared/Chat/ModelLoadProgressBar.razor", "src/ContextIndex.Web/Components/Shared/Chat/ModelLoadProgressBar.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "running",
+          "title": "Once it's ready, the card shows the device and its layers, the memory it reserves, and its speed in tokens per second while it answers.",
+          "file": "tools/media/remotion/src/compositions/tutorial-load-chat-model/Tutorial.tsx",
+          "screenshots": [],
+          "footage": ["clip.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "AiModelsPage (Local AI models, with the main layout)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor.css", "src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor"]
+            },
+            {
+              "name": "ModelRuntimePanel and ModelLoadProgressBar (warm-up, loaded card, eject)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor", "src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor.css", "src/ContextIndex.Web/Components/Shared/Chat/ModelLoadProgressBar.razor", "src/ContextIndex.Web/Components/Shared/Chat/ModelLoadProgressBar.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "unload",
+          "title": "When you no longer need it, click Eject to free the memory.",
+          "file": "tools/media/remotion/src/compositions/tutorial-load-chat-model/Tutorial.tsx",
+          "screenshots": [],
+          "footage": ["clip.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "AiModelsPage (Local AI models, with the main layout)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor.css", "src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor"]
+            },
+            {
+              "name": "ModelRuntimePanel and ModelLoadProgressBar (warm-up, loaded card, eject)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor", "src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor.css", "src/ContextIndex.Web/Components/Shared/Chat/ModelLoadProgressBar.razor", "src/ContextIndex.Web/Components/Shared/Chat/ModelLoadProgressBar.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "close",
+          "title": "That's it: your model runs locally, on the hardware you chose.",
+          "file": "tools/media/remotion/src/compositions/tutorial-load-chat-model/Tutorial.tsx",
+          "screenshots": [],
+          "footage": [],
+          "audio": [],
+          "components": []
+        }
+      ],
+      "inputs": [
+        { "path": "clip.mp4", "source": "assets-branch", "from": "tutorial-load-chat-model/clip.mp4", "sha256": "c682f8788e4254f06a116b7636ce074e9d77c1ef76991a066074b213ef052926", "bytes": 10646465, "note": "screencast of the running app (recorder/tutorial-load-chat-model/rec.mjs, retimed by scripts/tutorial-load-chat-model/retime.py)" },
+        { "path": "voice.wav", "source": "assets-branch", "from": "tutorial-load-chat-model/voice.wav", "sha256": "fb13addae832bd33081b7d8145ad0f3de433e39dc8861d67e2f149d8b0556266", "bytes": 14329614, "note": "built from the takes by scripts/tutorial-load-chat-model/build-audio.py" },
+        { "path": "voice-raw/close.mp3", "source": "assets-branch", "from": "voice-raw/tutorial-load-chat-model/close.mp3", "sha256": "1140f14b98637f59ddfafabc32115984859cead15fafd81c854ccdc52537ed90", "bytes": 65662, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/device.mp3", "source": "assets-branch", "from": "voice-raw/tutorial-load-chat-model/device.mp3", "sha256": "5d1f8d54f04f4a4ac0c964a074eccf32660c8a66a62b272a6fc59391057e03f0", "bytes": 214456, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/intro.mp3", "source": "assets-branch", "from": "voice-raw/tutorial-load-chat-model/intro.mp3", "sha256": "312f28b485b53a8e3de68b246d6cc313ed9930fdbc6a3a9f72564dbdbebeca00", "bytes": 92412, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/load.mp3", "source": "assets-branch", "from": "voice-raw/tutorial-load-chat-model/load.mp3", "sha256": "313d1157d5984117cebbc9bbe7851fef5eab2057bc38f6dc1d4be04d80213d9d", "bytes": 208186, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/open.mp3", "source": "assets-branch", "from": "voice-raw/tutorial-load-chat-model/open.mp3", "sha256": "fa5f34b0d93e9b8fc1db6d016dfa2f5824062370c9c3423581174cbbb333cf15", "bytes": 73185, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/pick.mp3", "source": "assets-branch", "from": "voice-raw/tutorial-load-chat-model/pick.mp3", "sha256": "a8ebcb0ce5dfc68acc356f98b051076e98f5c5730cb81fccd7097ae2e366843c", "bytes": 129610, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/running.mp3", "source": "assets-branch", "from": "voice-raw/tutorial-load-chat-model/running.mp3", "sha256": "d12de85addf43f00ae76b8021d298d70e2019adc2125d121367c7e893763b746", "bytes": 153434, "note": "ElevenLabs take (Jesse)" },
+        { "path": "voice-raw/unload.mp3", "source": "assets-branch", "from": "voice-raw/tutorial-load-chat-model/unload.mp3", "sha256": "625d1343cae32b03e116309d210d91658c7bc85fdb3c31a3bebeaee86625c522", "bytes": 61901, "note": "ElevenLabs take (Jesse)" },
+        { "path": "brand/contextindex-lockup-horizontal-dark.svg", "source": "repository", "from": "docs/brand/contextindex-lockup-horizontal-dark.svg", "sha256": "a4a3ef6d2a471ff07e10567d74d2f1372720c25c53093b86dfe692449266acd4", "bytes": 4407 },
+        { "path": "fonts/space-grotesk-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/space-grotesk-latin.woff2", "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d", "bytes": 22288 },
+        { "path": "fonts/inter-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/inter-latin.woff2", "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62", "bytes": 48256 },
+        { "path": "fonts/jetbrains-mono-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/jetbrains-mono-latin.woff2", "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be", "bytes": 31432 }
+      ],
+      "keys": [],
+      "narration": {
+        "voice": "ElevenLabs \"Jesse\" (4N8zjn9tVNuDEBFWVHAq), eleven_multilingual_v2, stability 0.5, similarity 0.75, style 0, speaker boost, speed 1.0, levelled to -16 LUFS",
+        "text": ["tools/media/remotion/narration/tutorial-load-chat-model/narration.json", "tools/media/remotion/narration/tutorial-load-chat-model/README.md"],
+        "reference": "voices and settings: voice-over/README.md of the private repository context-index/ContextIndex-Media-Production"
+      },
+      "outputs": {
+        "en": { "file": "tutorial-load-chat-model.en.mp4", "sha256": "2c2bac518a69074bd68c2ebfa447dcbd125cb774072266c34930312adc60a3f0", "bytes": 21737164, "fingerprint": "5c37ea1ea422.91dd37d8b219.866cf4c37e14.78970e562fb0", "rendered": "2026-11-25", "status": "outdated", "reason": "changed: ui", "location": "local, not yet a release asset: C:\\Users\\husam\\Videos\\ContextIndex\\intro-v4\\tutorial-load-chat-model.mp4" }
+      },
+      "notes": "Imported from the scratchpad project media-tutorial-chat-model (recorded from main at 906546a1). Headless Chrome draws no popup for a native <select>: the recorder draws the device list from the select's own options (texts and disabled states read from the element) and then sets the value with selectOption (the real, audited change); that list is a recreation of ModelDeviceSelect."
     }
   ]
 }

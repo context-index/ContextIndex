@@ -16,8 +16,11 @@ from pathlib import Path
 
 import requests
 
-ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "voice-raw"
+PROJECT = Path(__file__).resolve().parents[2]  # tools/media/remotion
+ID = "intro-footage"
+ROOT = PROJECT / "out" / ID  # work folder (trimmed takes, intermediate mixes); not in Git
+ROOT.mkdir(parents=True, exist_ok=True)
+RAW = PROJECT / "public" / ID / "voice-raw"
 API = "https://api.elevenlabs.io/v1"
 VOICE_ID = "4N8zjn9tVNuDEBFWVHAq"  # Jesse, the main voice of ContextIndex
 MODEL = "eleven_multilingual_v2"
@@ -44,7 +47,7 @@ def usage(k: str) -> dict:
 
 
 def speak(k: str, redo: str | None) -> None:
-    lines = json.loads((ROOT / "scripts" / "narration.json").read_text(encoding="utf-8"))["lines"]
+    lines = json.loads((PROJECT / "narration" / ID / "narration.json").read_text(encoding="utf-8"))["lines"]
     RAW.mkdir(parents=True, exist_ok=True)
     for i, line in enumerate(lines):
         out = RAW / f"{line['id']}.mp3"

@@ -6,7 +6,7 @@ import {mkdirSync, readFileSync} from 'node:fs';
 import path from 'node:path';
 
 const [outDir = 'out/stills', ...args] = process.argv.slice(2);
-const timeline = JSON.parse(readFileSync('src/timeline.json', 'utf8'));
+const timeline = JSON.parse(readFileSync('src/compositions/intro-animated/timeline.json', 'utf8'));
 const names = {
   opening: '01-opening', overview: '02-dashboard', indexing: '03-indexing', search: '04-search', graph: '05-knowledge-graph',
   impact: '06-impact', chat: '07-ai-chat', mcp: '08-mcp', hardware: '09-hardware', end: '10-end-card',
@@ -22,8 +22,8 @@ const frames = args.length
     });
 
 mkdirSync(outDir, {recursive: true});
-const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts')});
-const composition = await selectComposition({serveUrl, id: 'Intro', inputProps: {voice: false}});
+const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public/intro-animated')});
+const composition = await selectComposition({serveUrl, id: 'IntroAnimated', inputProps: {voice: false}});
 for (const [frame, name] of frames) {
   await renderStill({composition, serveUrl, output: path.join(outDir, `${name}.png`), frame, inputProps: {voice: false}, imageFormat: 'png'});
   console.log(`${name}: frame ${frame}`);
