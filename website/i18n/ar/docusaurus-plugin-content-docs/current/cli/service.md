@@ -1,9 +1,9 @@
 ---
 title: "contextindex service"
-description: "تسجيل مضيف الويب كخدمة Windows أو خدمة systemd، وإزالته وعرض حالته: الخيارات، وما تفعله كل خطوة، والمخرجات، وملاحظات دليل البيانات، ورموز الخروج."
+description: "تسجيل مضيف الويب في صورة خدمة Windows أو خدمة systemd، وإزالته وعرض حالته: الخيارات، وما تفعله كل خطوة، والمخرجات، وملاحظات دليل البيانات، ورموز الخروج."
 ---
 
-يسجّل `contextindex service` **مضيف الويب** الموجود في أرشيف الإصدار كخدمة لنظام التشغيل، ويزيلها لاحقًا ويعرض حالتها. وهو يدعم **خدمات Windows** و**systemd** (Linux). لا يتوفر الأمر `service` على macOS: استخدم نموذج launchd الموجود في أرشيف الإصدار ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
+يسجّل `contextindex service` **مضيف الويب** الموجود في أرشيف الإصدار خدمةً في نظام التشغيل، ويزيلها لاحقًا ويعرض حالتها. وهو يدعم **خدمات Windows** و**systemd** (Linux). لا يتوفر الأمر `service` على macOS: استخدم نموذج launchd الموجود في أرشيف الإصدار ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
 
 ```text
 contextindex service install [--web <path>] [--data <dir>] [--name <name>] [--account LocalService|NetworkService|LocalSystem]
@@ -12,11 +12,11 @@ contextindex service uninstall [--name <name>]
 contextindex service status [--name <name>]
 ```
 
-بخلاف الأوامر الأخرى، لا يفتح `service` أي قاعدة بيانات ولا يحتاج إلى دليل بيانات خاص به. وهو يشغّل أدوات نظام التشغيل (`sc.exe`، وسجل النظام، و`useradd`، و`systemctl`). لمعرفة ما تفعله الخدمة بعد تشغيلها، وقواعد دليل البيانات التي تستند إليها القيم الافتراضية، راجع [التشغيل كخدمة](../administration/running-as-a-service.md).
+بخلاف الأوامر الأخرى، لا يفتح `service` أي قاعدة بيانات ولا يحتاج إلى دليل بيانات خاص به. وهو يشغّل أدوات نظام التشغيل (`sc.exe`، وسجل النظام، و`useradd`، و`systemctl`). لمعرفة ما تفعله الخدمة بعد تشغيلها، وقواعد دليل البيانات التي تستند إليها القيم الافتراضية، راجع [التشغيل بوصفه خدمة](../administration/running-as-a-service.md).
 
 ## الخيارات {#options}
 
-| الخيار | التأثير | الافتراضي |
+| الخيار | التأثير | القيمة الافتراضية |
 |---|---|---|
 | `--web <path>` | الملف التنفيذي لمضيف الويب الذي تبدأه الخدمة. | `web/ContextIndex.Web[.exe]` بجوار مجلد `cli/` في أرشيف الإصدار الذي تنتمي إليه أداة CLI هذه |
 | `--data <dir>` | دليل بيانات الخدمة، ويُضبط صراحةً في بيئة الخدمة (`ContextIndex__DataDirectory`). | Windows `%ProgramData%\ContextIndex` (`C:\ProgramData\ContextIndex`)؛ Linux `/var/lib/contextindex` |
@@ -56,11 +56,11 @@ Started. Open http://127.0.0.1:5184 (default address) to complete the first-run 
 
 إذا كانت هناك خدمة بالاسم نفسه بالفعل: <span class="ci-msg">error: A service named 'ContextIndex' already exists. Remove it first:
 contextindex service uninstall</span>. إذا سُجّلت الخدمة ولكن لم يبدأ تشغيلها، تُطبع الرسالة
-<span class="ci-msg">error: the service was installed but did not start: …</span> مع نصيحة بالتحقق من سجل *تطبيق* (المصدران `ContextIndex` و`.NET Runtime`) وبدء تشغيلها باستخدام `sc.exe start ContextIndex`.
+<span class="ci-msg">error: the service was installed but did not start: …</span> مع نصيحة بالتحقق من سجل *التطبيق* (المصدران `ContextIndex` و`.NET Runtime`) وبدء تشغيلها باستخدام `sc.exe start ContextIndex`.
 
 ### uninstall {#windows-uninstall}
 
-يوقف الخدمة (بشكل منظّم: تنتهي تشغيلات الفهرسة الجارية بالحالة *انقطع*)، ويحذفها باستخدام `sc.exe delete`، ويزيل مصدر سجل الأحداث إذا لم تكن تستخدمه خدمة ContextIndex أخرى. تبقى الأحداث المسجّلة مسبقًا في سجل *تطبيق*، و**يُحتفظ بدليل البيانات**: <span class="ci-msg">The data directory C:\ProgramData\ContextIndex was kept; delete it yourself if it is no longer needed.</span>
+يوقف الخدمة إيقافًا منظّمًا (تنتهي تشغيلات الفهرسة الجارية بالحالة *منقطع*)، ويحذفها باستخدام `sc.exe delete`، ويزيل مصدر سجل الأحداث إذا لم تكن تستخدمه خدمة ContextIndex أخرى. تبقى الأحداث المسجّلة مسبقًا في سجل *التطبيق*، و**يُحتفظ بدليل البيانات**: <span class="ci-msg">The data directory C:\ProgramData\ContextIndex was kept; delete it yourself if it is no longer needed.</span>
 
 ### status {#windows-status}
 
@@ -90,7 +90,7 @@ Wrote /home/ada/contextindex.service. Installing a systemd service needs root; r
 Then: systemctl status contextindex.service; journalctl -u contextindex.service -f (the log shows the one-time setup token of a new installation).
 ```
 
-مرّر `--web` مع مسار ثابت، مثل الرابط `current` في [بنية المجلدات الموصى بها](../administration/running-as-a-service.md#linux-systemd): بدونه، تشير الوحدة إلى المجلد الذي يحمل رقم الإصدار والذي تعمل منه أداة CLI، وسيتطلب التحديث وحدة جديدة.
+مرّر `--web` مع مسار ثابت، مثل الرابط `current` في [بنية المجلدات الموصى بها](../administration/running-as-a-service.md#linux-systemd)، ودونه تشير الوحدة إلى المجلد الذي يحمل رقم الإصدار والذي تعمل منه أداة CLI، وسيتطلب التحديث وحدة جديدة.
 
 ```bash
 sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
@@ -100,10 +100,10 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
 
 ### install {#linux-install}
 
-1. يُنشأ **مستخدم الخدمة** `contextindex` (أو المحدّد في `--user`) إذا لم يكن موجودًا: مستخدم نظام له مجموعته الخاصة، دون صدفة لتسجيل الدخول، ويكون دليل البيانات مجلده الرئيسي (`useradd --system`).
-2. **الوصول إلى GPU:** يُضاف المستخدم إلى المجموعة `render` (أو `video` على الأنظمة التي لا تتوفر فيها)، وهي مالكة عُقد التصيير الخاصة بـ GPU التي تستخدمها الواجهة الخلفية Vulkan لمحادثة الذكاء الاصطناعي.
+1. يُنشأ **مستخدم الخدمة** `contextindex` (أو المحدّد في `--user`) إذا لم يكن موجودًا: مستخدم نظام له مجموعته الخاصة، دون واجهة أوامر لتسجيل الدخول، ويكون دليل البيانات مجلده الرئيسي (`useradd --system`).
+2. **الوصول إلى GPU:** يُضاف المستخدم إلى المجموعة `render` (أو `video` على الأنظمة التي لا تتوفر فيها)، وهي مالكة عُقد التصيير في GPU التي تستخدمها الواجهة الخلفية Vulkan لمحادثة الذكاء الاصطناعي.
 3. يُنشأ **دليل البيانات** (`--data`، وافتراضيًا `/var/lib/contextindex`) بوضع الأذونات `0700` لمستخدم الخدمة. إذا كان دليل البيانات داخل المجلد الرئيسي لمستخدم موجود، فتُنشأ المجلدات الأعلى منه لذلك المستخدم.
-4. تُكتب **الوحدة** `/etc/systemd/system/contextindex.service` انطلاقًا من نموذج الوحدة في أرشيف الإصدار (`contrib/systemd/contextindex.service`)، باستخدام مضيف الويب والمستخدم والمجموعة ودليل البيانات الخاصة بهذا التثبيت. إذا كان دليل البيانات غير `/var/lib/contextindex`، فإن `ReadWritePaths=` في الوحدة يحدّده، ليبقى قابلًا للكتابة رغم `ProtectHome=read-only`.
+4. تُكتب **الوحدة** `/etc/systemd/system/contextindex.service` انطلاقًا من نموذج الوحدة في أرشيف الإصدار (`contrib/systemd/contextindex.service`)، باستخدام مضيف الويب والمستخدم والمجموعة ودليل البيانات في هذا التثبيت. إذا كان دليل البيانات غير `/var/lib/contextindex`، فإن `ReadWritePaths=` في الوحدة يحدّده، ليبقى قابلًا للكتابة رغم `ProtectHome=read-only`.
 5. يُشغّل `systemctl daemon-reload` و`systemctl enable --now contextindex.service` (ومع `--no-start`: يُستخدم `enable` فقط). يُطبع كل أمر مسبوقًا بالعلامة `+`.
 
 ```text
@@ -133,22 +133,22 @@ Service contextindex.service: active (running)
 
 لا يحتاج `status` إلى root.
 
-## التثبيت الذي تقدّمه الخدمة {#which-installation}
+## التثبيت الذي تعمل عليه الخدمة {#which-installation}
 
-لا تستخدم الخدمة أبدًا دليل البيانات الخاص بحساب المستخدم **الخاص بك**. يوضّح `install` ما ستجده الخدمة في دليل بياناتها:
+لا تستخدم الخدمة أبدًا دليل البيانات التابع **لحسابك** أنت. يوضّح `install` ما ستجده الخدمة في دليل بياناتها:
 
-- <span class="ci-msg">The data directory … already contains a ContextIndex installation; the service serves it.</span> على Windows، يضيف أن حلقة المفاتيح الخاصة بهذا المجلد مشفّرة باستخدام DPAPI للحساب الذي أنشأها: إذا لم يكن ذلك هو حساب الخدمة، فسيحتاج المستخدمون إلى تسجيل الدخول مجددًا وإعادة إدخال كلمات مرور موصّلات قواعد البيانات المحفوظة.
+- <span class="ci-msg">The data directory … already contains a ContextIndex installation; the service serves it.</span> على Windows، يضيف أن حلقة المفاتيح في هذا المجلد مشفّرة باستخدام DPAPI للحساب الذي أنشأها: إذا لم يكن ذلك هو حساب الخدمة، فسيحتاج المستخدمون إلى تسجيل الدخول مجددًا وإعادة إدخال كلمات مرور موصّلات قواعد البيانات المحفوظة.
 - <span class="ci-msg">The service uses the data directory …. It contains no installation yet: the first start creates a new one with
   its own first-run setup.</span> عندما يكون لحسابك تثبيت في دليل بياناته الافتراضي، يوضّح السطر التالي ذلك:
   <span class="ci-msg">Your user account's installation in … is NOT used by the service.</span>
 
-لتقديم التثبيت الذي أنشأته تفاعليًا، شغّل الخدمة بحسابك مع دليل بياناتك، أو انقل التثبيت: [تثبيت موجود](../administration/running-as-a-service.md#existing-installation).
+لكي تعمل الخدمة على التثبيت الذي أنشأته تفاعليًا، شغّل الخدمة بحسابك مع دليل بياناتك، أو انقل التثبيت: [تثبيت موجود](../administration/running-as-a-service.md#existing-installation).
 
 ## رموز الخروج {#exit-codes}
 
 | الرمز | `install`، `uninstall` | `status` |
 |---|---|---|
-| `0` | تم (وكذلك عند عدم وجود ما يُزال) | الخدمة قيد التشغيل (systemd: `active`) |
+| `0` | اكتملت العملية (وكذلك عند عدم وجود ما يُزال) | الخدمة قيد التشغيل (systemd: `active`) |
 | `2` | يوضّح سطر `error:` السبب: عدم توفر صلاحيات المسؤول، أو وجود الخدمة بالفعل، أو عدم العثور على مضيف الويب، أو عدم تشغيل systemd، أو فشل خطوة | تعذّرت قراءة الحالة |
 | `3` | – | مثبَّت، لكنه ليس قيد التشغيل |
 | `4` | – | غير مثبَّت |
@@ -157,7 +157,7 @@ Service contextindex.service: active (running)
 
 ## صفحات ذات صلة {#related-pages}
 
-- [التشغيل كخدمة](../administration/running-as-a-service.md): التكامل مع مدير الخدمات، وقواعد دليل البيانات، ووحدة systemd وتعزيز أمانها، والوصول إلى GPU، ونموذج launchd.
+- [التشغيل بوصفه خدمة](../administration/running-as-a-service.md): التكامل مع مدير الخدمات، وقواعد دليل البيانات، ووحدة systemd وتعزيز أمانها، والوصول إلى GPU، ونموذج launchd.
 - [دليل البيانات](../administration/data-directory.md).
 - التثبيت على [Windows](../installation/windows.md) و[Linux](../installation/linux.md) و[macOS](../installation/macos.md).
 - [مرجع CLI](./index.md).

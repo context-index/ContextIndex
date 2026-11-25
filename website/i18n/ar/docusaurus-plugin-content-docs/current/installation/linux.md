@@ -11,7 +11,7 @@ description: "تثبيت ContextIndex من أرشيف الإصدار على Linu
 | الحزمة | مطلوبة من أجل | التثبيت |
 |---|---|---|
 | ICU | .NET (دائمًا) | متوفرة في جميع التوزيعات تقريبًا (`libicu*`) |
-| `libgomp1` | محادثة الذكاء الاصطناعي المحلية (بيئة تشغيل OpenMP الخاصة بـ llama.cpp) | `sudo apt install libgomp1` |
+| `libgomp1` | محادثة الذكاء الاصطناعي المحلية (بيئة تشغيل OpenMP التي يستخدمها llama.cpp) | `sudo apt install libgomp1` |
 | `git` | الفهرسة المدركة لـ Git (اختيارية، موصى بها) | `sudo apt install git` |
 | `libvulkan1` وبرنامج تشغيل GPU | تسريع GPU لمحادثة الذكاء الاصطناعي المحلية، **على x64 فقط** (اختياري) | `sudo apt install libvulkan1 mesa-vulkan-drivers` (AMD وIntel) أو برنامج تشغيل NVIDIA |
 
@@ -55,7 +55,7 @@ info: Microsoft.Hosting.Lifetime[14]
 افتح **http://127.0.0.1:5184** وأكمل [إعداد التشغيل الأول](../getting-started/first-run-setup). يؤدي الضغط على <kbd>Ctrl</kbd>+<kbd>C</kbd>
 إلى إيقاف ContextIndex.
 
-أضف CLI إلى `PATH` لتستخدمه وكلاء البرمجة وتتمكن من تشغيله من الطرفية:
+أضف CLI إلى `PATH` ليستخدمه وكلاء البرمجة وتشغّله من الطرفية:
 
 ```bash
 ln -sf ~/.local/opt/contextindex-<version>-linux-x64/cli/contextindex ~/.local/bin/contextindex
@@ -99,7 +99,7 @@ journalctl --user -u contextindex -f        # the log
 | `/opt/contextindex/current` | رابط رمزي إلى الإصدار المستخدم |
 | `/var/lib/contextindex/` | دليل البيانات، يملكه مستخدم الخدمة (بالأذونات `0700`) |
 | `/etc/systemd/system/contextindex.service` | الوحدة |
-| `/etc/contextindex/contextindex.env` | اختياري: إعدادات تتضمن أسرارًا (متغيرات بيئة)، لا يمكن قراءتها إلا بواسطة root |
+| `/etc/contextindex/contextindex.env` | اختياري: إعدادات تتضمن أسرارًا (متغيرات بيئة)، لا يقرؤها إلا root |
 
 ```bash
 # the program
@@ -117,19 +117,19 @@ sudo journalctl -u contextindex -f
 `/var/lib/contextindex`، ويكتب الوحدة بهذه المسارات، وينفّذ `systemctl enable --now`. عند تشغيله دون `sudo`، يكتب الوحدة في
 المجلد الحالي ويطبع الأوامر المطلوب تنفيذها. تضبط الوحدة دليل البيانات صراحةً
 (`Environment=ContextIndex__DataDirectory=/var/lib/contextindex`)، وتعيد تشغيل المضيف بعد فشله، وتعزز حمايته
-(`ProtectSystem=strict` و`ProtectHome=read-only` ومن دون صلاحيات capabilities و…) من دون حجب GPU. للاطلاع على كل ما يتعلق بالوحدة وتعزيز حمايتها
-والوصول إلى GPU والتحديثات، راجع [التشغيل كخدمة](../administration/running-as-a-service.md#linux-systemd).
+(`ProtectSystem=strict` و`ProtectHome=read-only` ودون قدرات Linux (capabilities)، و…) دون حجب GPU. للاطلاع على كل ما يتعلق بالوحدة وتعزيز حمايتها
+والوصول إلى GPU والتحديثات، راجع [التشغيل بوصفه خدمة](../administration/running-as-a-service.md#linux-systemd).
 
 :::warning[للخدمة دليل بيانات خاص بها]
 
-تستخدم الخدمة `/var/lib/contextindex`، ولا تستخدم `~/.local/share/contextindex` الخاص بحسابك: لذا يكون تشغيلها الأول **تثبيتًا
+تستخدم الخدمة `/var/lib/contextindex`، ولا تستخدم دليل حسابك `~/.local/share/contextindex`، لذا يكون تشغيلها الأول **تثبيتًا
 جديدًا** له إعداد تشغيل أول خاص به. لتشغيل تثبيت أنشأته سابقًا، راجع
 [تثبيت موجود](../administration/running-as-a-service.md#existing-installation).
 
 :::
 
 أضف الإعدادات الأخرى إلى الوحدة بصيغة أسطر `Environment=` (`sudo systemctl edit contextindex`)، وضع الأسرار في ملف بيئة
-لا يمكن قراءته إلا بواسطة root:
+لا يقرؤه إلا root:
 
 ```bash
 sudo install -d -m 0700 /etc/contextindex
@@ -140,7 +140,7 @@ sudo systemctl restart contextindex
 ```
 
 تستمع الخدمة على `127.0.0.1:5184`؛ وللوصول إليها من حاسوب آخر، استخدم نفق SSH (`ssh -L 5184:127.0.0.1:5184 server`) وافتح
-`http://127.0.0.1:5184` في متصفحك. يوجد رمز الإعداد اللازم لإعداد التشغيل الأول في سجل النظام
+`http://127.0.0.1:5184` في المتصفح. يوجد رمز الإعداد اللازم لإعداد التشغيل الأول في سجل النظام
 (`sudo journalctl -u contextindex | grep 'setup token'`)؛ ولإنشاء رمز جديد:
 `sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex`. يمكنك بدلًا من ذلك
 إنشاء حساب المسؤول دون متصفح:
@@ -150,10 +150,10 @@ sudo -u contextindex env CONTEXTINDEX_ADMIN_PASSWORD='<password>' \
   /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex setup-admin admin
 ```
 
-:::warning[شغّل CLI بصفتك مستخدم الخدمة]
+:::warning[شغّل CLI باسم مستخدم الخدمة]
 
 يجب أن يستخدم CLI دليل البيانات وقاعدة البيانات وحلقة المفاتيح نفسها التي تستخدمها الخدمة. وهو يقرأ **متغيرات
-البيئة فقط** (و`--data`)، ولا يقرأ `appsettings.json` أو الوحدة. شغّله بصفتك مستخدم الخدمة مع تحديد دليل بيانات الخدمة (ومتغيرات
+البيئة فقط** (و`--data`)، ولا يقرأ `appsettings.json` أو الوحدة. شغّله باسم مستخدم الخدمة مع تحديد دليل بيانات الخدمة (ومتغيرات
 `contextindex.env` إذا كنت تستخدم هذا الملف)، مثلًا:
 `sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info`.
 
@@ -213,13 +213,13 @@ server {
 ثم اختر PostgreSQL ([PostgreSQL مع pgvector](./postgresql))، واضبط تسجيل الدخول الموحّد وأذونات المشاريع. تجد تفاصيل
 الوضع المركزي في [أوضاع النشر](../administration/deployment-modes) و[تعزيز الأمان](../administration/security-hardening).
 
-## مستودعات Git الخاصة بمستخدمين آخرين {#git-repositories-of-other-users}
+## مستودعات Git التي يملكها مستخدمون آخرون {#git-repositories-of-other-users}
 
 يرفض Git العمل في مستودع يملكه مستخدم آخر في نظام التشغيل (*dubious ownership*). عندما يفهرس مستخدم الخدمة
 مستودعات لا يملكها، لا تعمل الفهرسة المدركة لـ Git عليها: حينها يُقرأ مجلد شجرة العمل بوصفه ملفات عادية (دون فرع
 أو إيداع أو مؤشرات على التغييرات غير المودَعة)، وتفشل فهرسة المجلد الذي يستخدم وضع Git المسمى <span class="ci-ui">فرع / وسم / إيداع</span>. يمكنك
 جعل مستخدم الخدمة يملك المستودعات (أو يستنسخها)، أو ضبط
-`CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` للخدمة **للمستودعات الموثوقة فقط** (يُعطّل حينها فحص الملكية في Git عند استخدامه بواسطة ContextIndex).
+`CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` للخدمة **للمستودعات الموثوقة فقط** (ويُعطَّل حينها فحص الملكية في Git لـ ContextIndex).
 
 ## تسريع GPU {#gpu-acceleration}
 
@@ -249,11 +249,11 @@ vulkaninfo --summary                                            # lists the devi
 
 | العَرَض | السبب | الحل |
 |---|---|---|
-| `Couldn't find a valid ICU package installed on the system.` | ICU غير موجودة. | ثبّت حزمة ICU الخاصة بتوزيعتك (`libicu*`). |
+| `Couldn't find a valid ICU package installed on the system.` | ICU غير موجودة. | ثبّت حزمة ICU في توزيعتك (`libicu*`). |
 | يتعذر على محادثة الذكاء الاصطناعي تحميل نموذج: *the native llama.cpp runtime could not be loaded on this platform* | `libgomp1` غير موجودة. | نفّذ `sudo apt install libgomp1`، ثم أعد تشغيل ContextIndex. |
 | *address already in use* | المنفذ 5184 مشغول. | أوقف العملية الأخرى أو اضبط `ASPNETCORE_URLS=http://127.0.0.1:<port>`. |
 | يتعذر على مستخدم الخدمة قراءة مجلد مصدر | أذونات الملفات. | امنح المستخدم `contextindex` إذن القراءة (والتنفيذ على المجلدات)، أو أضفه إلى المجموعة المالكة. |
-| لا يستجيب وضع المراقبة للتغييرات في المستودعات الكبيرة | تم بلوغ حدود inotify في النواة. تعرض صفحة المشروع تحذيرًا، ويتلقى المسؤولون الإشعار `indexing.watch_failed`، وتذكر الرسالة `fs.inotify.max_user_watches` و`fs.inotify.max_user_instances`. | ارفع الحدّين (`sysctl`، راجع [توقف وضع المراقبة](../troubleshooting/indexing-problems#watch-failed))، أو استخدم وضع *فاصل زمني*. |
+| لا يستجيب وضع المراقبة للتغييرات في المستودعات الكبيرة | بُلغت حدود inotify في النواة. تعرض صفحة المشروع تحذيرًا، ويتلقى المسؤولون الإشعار `indexing.watch_failed`، وتذكر الرسالة `fs.inotify.max_user_watches` و`fs.inotify.max_user_instances`. | ارفع الحدّين (`sysctl`، راجع [توقف وضع المراقبة](../troubleshooting/indexing-problems#watch-failed))، أو استخدم وضع *فاصل زمني*. |
 | تبدأ الخدمة بتثبيت فارغ | تستخدم دليل بياناتها الخاص، `/var/lib/contextindex`، ولا تستخدم دليل بيانات حسابك. | راجع [تثبيت موجود](../administration/running-as-a-service.md#existing-installation). |
 | يجب على الجميع تسجيل الدخول مجددًا بعد الاستعادة أو النقل | حلقة المفاتيح مفقودة أو استُبدلت. | استعد `keys/` مع قواعد البيانات (والشهادة إذا كنت تستخدم واحدة). |
 

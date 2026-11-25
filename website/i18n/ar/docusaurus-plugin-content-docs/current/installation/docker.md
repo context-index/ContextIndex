@@ -79,7 +79,7 @@ docker compose -f compose.release.yaml logs contextindex        # the one-time s
 
 افتح **http://127.0.0.1:5184**. تصل الطلبات إلى الحاوية عبر ربط المنافذ في Docker، لذلك لا تُعدّ محلية أبدًا:
 يطلب إعداد التشغيل الأول رمز الإعداد، كما يحدث في كل إعداد تشغيل أول. انسخه من اللافتة المؤطّرة أو من سطر السجل
-`ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)`. تظل صلاحيته سارية لمدة 30 دقيقة؛ للحصول على
+`ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)`. ويظل صالحًا 30 دقيقة. وللحصول على
 رمز جديد: اختر <span class="ci-ui">طلب رمز جديد</span> في صفحة الإعداد، أو استخدم
 `docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (يتوقف الرمز السابق عن العمل). راجع
 [رمز الإعداد](../getting-started/first-run-setup#the-setup-token).
@@ -102,7 +102,7 @@ docker compose -f compose.release.yaml exec contextindex contextindex models dow
 
 ### ما يضبطه ملف الإصدار {#what-the-release-file-sets}
 
-| إعداد | القيمة | السبب |
+| الإعداد | القيمة | السبب |
 |---|---|---|
 | `ports` | `127.0.0.1:${CONTEXTINDEX_PORT:-5184}:8080` | النشر على واجهة الاسترجاع المحلية للمضيف فقط. |
 | `volumes` | `contextindex-data:/data`، `contextindex-models:/data/models` | تبقى البيانات والنماذج محفوظة. |
@@ -115,7 +115,7 @@ docker compose -f compose.release.yaml exec contextindex contextindex models dow
 
 داخل الحاوية، يستمع الخادم على جميع واجهات الحاوية (وهذا مطلوب لنشر المنافذ). يحدد ربط المنافذ ما يكشفه **المضيف**:
 ينشر `docker run -p 8080:8080 …` خدمة ContextIndex على **جميع** واجهات المضيف،
-وتتجاوز قواعد جدار الحماية الخاصة بـ Docker جدران حماية المضيف مثل `ufw`. اربط دائمًا بواجهة الاسترجاع المحلية (`-p 127.0.0.1:5184:8080`)، كما تفعل ملفات Compose،
+وتتجاوز قواعد جدار الحماية التي يضيفها Docker جدران حماية المضيف مثل `ufw`. اربط دائمًا بواجهة الاسترجاع المحلية (`-p 127.0.0.1:5184:8080`)، كما تفعل ملفات Compose،
 وضع وكيلًا عكسيًا يدعم HTTPS أمام الخدمة لاستخدامها ضمن فريق.
 
 :::
@@ -134,7 +134,7 @@ CONTEXTINDEX_DB_PASSWORD=<random password of the application role>
 CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser postgres>
 ```
 
-ولّد كلمتَي المرور، باستخدام `openssl rand -hex 24` مثلًا. كلتاهما مطلوبة: يرفض Compose بدء التشغيل من دونهما
+ولّد كلمتَي المرور، باستخدام `openssl rand -hex 24` مثلًا. وكلتاهما مطلوبة، إذ يرفض Compose بدء التشغيل دونهما
 (`Set CONTEXTINDEX_DB_PASSWORD in .env`، `Set CONTEXTINDEX_DB_SUPERUSER_PASSWORD in .env`).
 
 | المتغير | القيمة الافتراضية | المعنى |
@@ -156,7 +156,7 @@ docker compose $F logs contextindex          # the setup token
 ```
 
 ينتظر ContextIndex حتى يجتاز PostgreSQL فحص السلامة. يعرض إعداد التشغيل الأول خطوة قاعدة البيانات للقراءة فقط:
-<span class="ci-msg">قاعدة البيانات محددة عبر الإعدادات (appsettings أو متغيرات البيئة): PostgreSQL + pgvector.</span>
+<span class="ci-msg">تُحدَّد قاعدة البيانات في الإعدادات (appsettings أو متغيرات البيئة): PostgreSQL + pgvector.</span>
 (راجع [إعداد التشغيل الأول](../getting-started/first-run-setup#when-the-database-is-set-by-configuration)).
 
 ### ما ينشئه برنامج التهيئة النصي {#what-the-init-script-creates}
@@ -222,15 +222,15 @@ docker compose logs contextindex                                          # the 
 
 - اربط المصادر **للقراءة فقط** (`:ro`) وسجّل المسارات داخل الحاوية (`/sources/...`).
 - يرفض Git المستودعات التي تعود ملكية ملفاتها إلى مستخدم غير مستخدم الحاوية (UID 1654)، ويعرض "dubious ownership". عندئذٍ
-  يُقرأ مجلد شجرة العمل كملفات عادية (من دون فروع أو إيداعات أو مؤشرات للتغييرات غير المودَعة). شغّل الحاوية باستخدام
+  يُقرأ مجلد شجرة العمل في صورة ملفات عادية (من دون فروع أو إيداعات أو مؤشرات للتغييرات غير المودَعة). شغّل الحاوية باستخدام
   UID المالك (`user: "1000:1000"` في الخدمة)، أو أضف، **للمستودعات الموثوقة فقط**،
-  `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` إلى `environment` الخاص بالخدمة. لا تضبطه الصورة.
+  `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` إلى قسم `environment` في الخدمة. ولا تضبطه الصورة.
 - يحتاج وضع المراقبة إلى أحداث نظام الملفات من المضيف. في Docker Desktop (Windows وmacOS)، قد لا تنقل عمليات الربط (bind mounts) هذه الأحداث بموثوقية؛ استخدم
   وضع *فاصل زمني* هناك.
 
 ## إعدادات التهيئة {#configuration}
 
-تُحدَّد مفاتيح الإعدادات كمتغيرات بيئة لخدمة `contextindex`، باستخدام `__` فاصلًا:
+تُحدَّد مفاتيح الإعدادات في صورة متغيرات بيئة لخدمة `contextindex`، باستخدام `__` فاصلًا:
 
 ```yaml
     environment:
@@ -257,10 +257,10 @@ docker compose logs contextindex                                          # the 
 | العَرَض | السبب | الحل |
 |---|---|---|
 | `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` أو `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | المتغير غير موجود في `.env`. | أضفه؛ يجب أن يكون الملف بجوار ملفات Compose (أو استخدم `--env-file`). |
-| <span class="ci-msg">رمز الإعداد غير صالح.</span> | استُبدل الرمز بآخر أحدث، أو أُدخل بشكل غير صحيح. | انسخ أحدث رمز من السجل، أو أصدر رمزًا: `docker compose $F exec contextindex contextindex setup-token --new`. |
+| <span class="ci-msg">رمز الإعداد غير صالح.</span> | استُبدل الرمز بآخر أحدث، أو أُخطئ في كتابته. | انسخ أحدث رمز من السجل، أو أصدر رمزًا: `docker compose $F exec contextindex contextindex setup-token --new`. |
 | <span class="ci-msg">انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا وأدخله.</span> | مضى على إصدار الرمز أكثر من 30 دقيقة. | اختر <span class="ci-ui">طلب رمز جديد</span> في صفحة الإعداد وانسخه من السجل. |
 | `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` في سجل `postgres` | كلمتا المرور متطابقتان. | اختر كلمتَي مرور مختلفتين، وأزل وحدة التخزين (`docker volume rm <project>_contextindex-postgres`، فقط إذا كانت جديدة وفارغة)، ثم ابدأ مجددًا. |
-| يظل ContextIndex ينتظر `postgres` إلى ما لا نهاية | فشل برنامج التهيئة النصي، لذلك لا ينجح فحص السلامة أبدًا. | نفّذ `docker compose $F logs postgres`؛ وصحّح المتغيرات؛ تترك التهيئة الفاشلة وحدة تخزين غير مكتملة، فأزلها. |
+| يظل ContextIndex ينتظر `postgres` إلى ما لا نهاية | فشل برنامج التهيئة النصي، لذلك لا ينجح فحص السلامة أبدًا. | نفّذ `docker compose $F logs postgres`، وصحّح المتغيرات، ثم أزل وحدة التخزين غير المكتملة التي تتركها التهيئة الفاشلة. |
 | يمنع تغيير `CONTEXTINDEX_DB_PASSWORD` اتصال ContextIndex | ضُبطت كلمة مرور الدور مرة واحدة عند التهيئة. | غيّرها في PostgreSQL أيضًا: `ALTER ROLE contextindex PASSWORD '…'` (بصفتك `postgres`)، ثم أعد التشغيل. |
 | لا يُفهرَس مجلد مربوط | المجلد غير مربوط، أو مساره داخل الحاوية خاطئ، أو لا يملك UID 1654 إذن القراءة. | افحص `volumes`، وسجّل `/sources/...`، وتحقّق من الأذونات. |
 | معلومات Git مفقودة لمستودع | فحص الملكية في Git. | راجع [المصادر وGit](#sources-and-git). |

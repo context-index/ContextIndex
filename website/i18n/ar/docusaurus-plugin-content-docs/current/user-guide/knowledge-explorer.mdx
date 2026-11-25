@@ -5,7 +5,7 @@ description: ابحث عن الكيانات (الأصناف والدوال وا�
 
 import Screenshot from '@site/src/components/Screenshot';
 
-أثناء الفهرسة، يستخرج ContextIndex **الكيانات** من الشيفرة والتوثيق (التطبيقات والميزات والخدمات والوحدات ونقاط النهاية
+أثناء الفهرسة، يستخرج ContextIndex **الكيانات** من الكود البرمجي والتوثيق (التطبيقات والميزات والخدمات والوحدات ونقاط النهاية
 والأصناف والواجهات والأساليب والدوال والجداول والأعمدة والمفاتيح والمشغّلات وأقسام التوثيق وغيرها)، ويستخرج **العلاقات**
 بينها: *يستدعي* و*يستورد* و*يرث* و*يقرأ* و*يكتب* و*يصف* و*يذكر* وغيرها. يتيح لك **مستكشف المعرفة**
 العثور عليها وتتبّع علاقاتها، مع إسناد كل علاقة إلى الملف والسطر اللذين عُثر عليها فيهما.
@@ -34,9 +34,9 @@ import Screenshot from '@site/src/components/Screenshot';
      و`module` و`endpoint` و`class` و`interface` و`record` و`struct` و`enum` و`widget` و`method` و`function` و`table` و`view` و`column`
      و`trigger` و`procedure` وغيرها. يكون النوع مفعَّلًا عندما يكون زرّه مضغوطًا.
    - <span class="ci-ui">المشاريع</span> (<span class="ci-ui">فارغ = جميع المشاريع التي يمكنك قراءتها</span>)، ويظهر عند وجود أكثر من مشروع.
-2. <span class="ci-ui">تحليل الأثر</span>: <span class="ci-ui">ما الذي يتعطل إذا تغيّر جدول أو صنف أو ميزة؟ يُفصل الأثر المؤكد عن الأثر المحتمل.</span>
+2. <span class="ci-ui">تحليل الأثر</span>: <span class="ci-ui">ما الذي يتعطل إذا تغيّر جدول أو صنف أو ميزة؟ يُعرض الأثر المؤكد منفصلًا عن الأثر المحتمل.</span>
    مع <span class="ci-ui">فتح تحليل الأثر</span>.
-3. <span class="ci-ui">التسلسل الهرمي للتوثيق</span>: <span class="ci-ui">فصول مشتقة من ترقيم العناوين (مثل 1.2.3) ذات عناصر أصل مفقودة أو ملتبسة.</span>
+3. <span class="ci-ui">التسلسل الهرمي للتوثيق</span>: <span class="ci-ui">فصول مستخرجة من ترقيم العناوين (مثل 1.2.3) فصولها الأصلية مفقودة أو ملتبسة.</span>
    اختر المشروع ثم <span class="ci-ui">فتح</span>. انظر [أدناه](#documentation-hierarchy).
 4. <span class="ci-ui">تفاصيل الجدول</span>: <span class="ci-ui">الأعمدة والمفاتيح والفهارس والمشغّلات والاستخدامات والتوثيق لجدول أو طريقة عرض في قاعدة البيانات.</span>
    أدخل <span class="ci-ui">اسم الجدول</span> (`dbo.Orders`) ثم اختر <span class="ci-ui">فتح</span>. انظر [عرض
@@ -63,9 +63,9 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | درجة اليقين | المعنى |
 |---|---|
-| <span class="ci-ui">متحقَّق منه</span> (<span class="ci-ui">متحقَّق منه في الشيفرة</span>) | <span class="ci-ui">مثبت بواسطة محلِّل أو مترجم من عنصر مصدري.</span> |
+| <span class="ci-ui">متحقَّق منه</span> (<span class="ci-ui">متحقَّق منه في الكود البرمجي</span>) | <span class="ci-ui">أثبته محلِّل أو مترجم انطلاقًا من أحد ملفات المصدر.</span> |
 | <span class="ci-ui">موثَّق</span> | <span class="ci-ui">منصوص عليه صراحةً في التوثيق (جداول، مخططات، DDL موثَّق، روابط).</span> |
-| <span class="ci-ui">مستنتَج</span> | <span class="ci-ui">مشتق بطريقة استدلالية (تطابق الأسماء، إشارات نصية). علاقة محتملة فقط.</span> |
+| <span class="ci-ui">مستنتَج</span> | <span class="ci-ui">مستنتَج استدلاليًا (تطابق الأسماء، الإشارات النصية). علاقة محتملة فقط.</span> |
 | <span class="ci-ui">غير معروف</span> | <span class="ci-ui">تعذّر تحديد هدف العلاقة أو طبيعتها.</span> |
 
 تُخفى العلاقات المستنتَجة افتراضيًا حيث قد تكون مضلِّلة؛ فعّل <span class="ci-ui">تضمين المستنتَج</span> لرؤيتها.
@@ -108,15 +108,15 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | علامة التبويب | وظيفتها |
 |---|---|
-| <span class="ci-ui">تتبّع</span> | تتبّع العلاقات انطلاقًا من الكيان: اختر <span class="ci-ui">الاتجاه</span> (<span class="ci-ui">نحو الأسفل (يعتمد على)</span> أو <span class="ci-ui">نحو الأعلى (مستخدَم بواسطة)</span> أو <span class="ci-ui">كلا الاتجاهين</span>)، و<span class="ci-ui">العمق</span>، و<span class="ci-ui">أنواع العلاقات</span>، و<span class="ci-ui">تضمين غير المحلول</span>، ثم اختر <span class="ci-ui">تتبّع</span>. تسرد النتيجة الكيانات مع <span class="ci-ui">المسافة</span> لكل منها، والعلاقات، و<span class="ci-ui">الدورات</span>، و<span class="ci-ui">المراجع غير المحلولة</span>. |
+| <span class="ci-ui">تتبّع</span> | تتبّع العلاقات انطلاقًا من الكيان: اختر <span class="ci-ui">الاتجاه</span> (<span class="ci-ui">نحو الأسفل (يعتمد على)</span> أو <span class="ci-ui">نحو الأعلى (يستخدمه)</span> أو <span class="ci-ui">كلا الاتجاهين</span>)، و<span class="ci-ui">العمق</span>، و<span class="ci-ui">أنواع العلاقات</span>، و<span class="ci-ui">تضمين غير المحلول</span>، ثم اختر <span class="ci-ui">تتبّع</span>. تسرد النتيجة الكيانات مع <span class="ci-ui">المسافة</span> لكل منها، والعلاقات، و<span class="ci-ui">الدورات</span>، و<span class="ci-ui">المراجع غير المحلولة</span>. |
 | <span class="ci-ui">الأثر</span> | <span class="ci-ui">العمق</span> و<span class="ci-ui">تضمين المستنتَج</span> و<span class="ci-ui">تحليل الأثر</span>: يعرض [تقرير الأثر](./impact-analysis#the-report) هنا مباشرةً؛ ويفتح <span class="ci-ui">فتح تحليل الأثر</span> الصفحة الكاملة. |
-| <span class="ci-ui">المخطط</span> | اختر الاتجاه والعمق، ثم <span class="ci-ui">عرض المخطط</span>: يظهر <span class="ci-ui">رسم التبعيات البياني</span> التفاعلي (<span class="ci-ui">انقر على عقدة لفتح الكيان. الخطوط المتقطعة علاقات مستنتَجة أو غير محلولة.</span>) مع <span class="ci-ui">مصدر Mermaid</span> لنسخه. للمصدر حد: <span class="ci-ui">مصدر Mermaid محدود بـ … عقدة.</span> |
+| <span class="ci-ui">المخطط</span> | اختر الاتجاه والعمق، ثم <span class="ci-ui">عرض المخطط</span>: يظهر <span class="ci-ui">الرسم البياني للتبعيات</span> التفاعلي (<span class="ci-ui">انقر على عقدة لفتح الكيان. الخطوط المتقطعة علاقات مستنتَجة أو غير محلولة.</span>) مع <span class="ci-ui">مصدر Mermaid</span> لنسخه. وللمصدر حد: <span class="ci-ui">يقتصر مصدر Mermaid على … عقدة.</span> |
 
 يحدد المسؤول الحد الأقصى للعمق ([الإعدادات](../administration/settings)، حدود الرسم البياني). تبيّن كل نتيجة ما إذا كانت
 مكتملة: <span class="ci-ui">مكتمل ضمن الحدود المحددة.</span>، أو <span class="ci-ui">قد تكون النتيجة غير مكتملة</span> مع
-الأسباب (<span class="ci-ui">تم بلوغ حد العقد أو العمق.</span>، <span class="ci-ui">تعذّر حل … من المراجع إلى كيانات مفهرسة.</span>،
-<span class="ci-ui">تعذّر إسناد … من المراجع الملتبسة إلى كيان واحد.</span>، <span
-class="ci-ui">استُبعدت … من العلاقات المستنتَجة.</span>، <span class="ci-ui">اكتُشفت دورات؛ تُعرض كل دورة مرة واحدة.</span>).
+الأسباب (<span class="ci-ui">بُلغ حد العقد أو العمق.</span>، <span class="ci-ui">تعذّر حل … مراجع إلى كيانات مفهرسة.</span>،
+<span class="ci-ui">تعذّر إسناد … مراجع ملتبسة إلى كيان واحد.</span>، <span
+class="ci-ui">استُبعدت … علاقات مستنتَجة.</span>، <span class="ci-ui">اكتُشفت دورات؛ تُعرض كل دورة مرة واحدة.</span>).
 
 ### عند عدم العثور على الكيان {#not-found}
 
@@ -124,7 +124,7 @@ class="ci-ui">استُبعدت … من العلاقات المستنتَجة.</
 |---|---|
 | <span class="ci-msg">لم يُحدَّد أي كيان. ابحث عن كيان في مستكشف المعرفة.</span> | لا يحتوي العنوان على مفتاح. |
 | <span class="ci-msg">لم يُعثر على كيان بهذا المفتاح أو الاسم.</span> | لم يُفهرس، أو يوجد في مشروع لا يمكنك قراءته. يفتح <span class="ci-ui">البحث عن كيانات مشابهة</span> المستكشف مع إدخال الاسم. |
-| <span class="ci-ui">يطابق هذا الاسمَ عدةُ كيانات.</span> · <span class="ci-ui">يوجد … من الكيانات المطابقة. اختر الكيان الذي تقصده:</span> | طابق الاسم المستخدم بدلًا من المفتاح عدة كيانات؛ اختر أحدها. |
+| <span class="ci-ui">هناك عدة كيانات تطابق هذا الاسم.</span> · <span class="ci-ui">يطابق … كيانات. اختر الكيان الذي تقصده:</span> | طابق الاسم المستخدم بدلًا من المفتاح عدة كيانات؛ اختر أحدها. |
 
 ## عرض الجدول {#the-table-view}
 
@@ -133,16 +133,16 @@ class="ci-ui">استُبعدت … من العلاقات المستنتَجة.</
   alt="الجدول owners في Spring PetClinic: الأعمدة مع أنواع البيانات والمفاتيح، والمفاتيح، والاستخدامات، والتوثيق"
 />
 
-جدول أو طريقة عرض في قاعدة البيانات (`/explore/table?name=owners`) مستخرج من SQL الخاص بمشروع، مع:
+جدول أو طريقة عرض في قاعدة البيانات (`/explore/table?name=owners`) مستخرج من SQL أحد المشاريع، مع:
 
 - <span class="ci-ui">عرض الكيان</span> و<span class="ci-ui">تحليل الأثر</span>، وعوامل تصفية الأدلة؛
 - <span class="ci-ui">الأعمدة</span>: <span class="ci-ui">الاسم</span> و<span class="ci-ui">نوع البيانات</span> و<span class="ci-ui">يقبل القيمة الفارغة</span>
   (<span class="ci-ui">نعم</span> / <span class="ci-ui">لا</span>) و<span class="ci-ui">المفاتيح</span> (PK <span class="ci-ui">المفتاح الأساسي</span>، FK
   <span class="ci-ui">مفتاح خارجي</span>) و<span class="ci-ui">الوصف</span> و<span class="ci-ui">المصادر</span>؛
-- <span class="ci-ui">المفاتيح الخارجية</span> (مع <span class="ci-ui">الجدول المُشار إليه</span>) و<span class="ci-ui">مُشار إليه بواسطة</span> و<span
+- <span class="ci-ui">المفاتيح الخارجية</span> (مع <span class="ci-ui">الجدول المُشار إليه</span>) و<span class="ci-ui">يشير إليه</span> و<span
   class="ci-ui">الفهارس</span> و<span class="ci-ui">المشغّلات</span>؛
-- <span class="ci-ui">مستخدَم بواسطة</span>: <span class="ci-ui">الشيفرة وSQL والإجراءات التي تقرأ هذا الجدول أو تكتب فيه.</span>؛
-- <span class="ci-ui">التوثيق</span> الذي يصفه، و<span class="ci-ui">التعريفات</span> الخاصة به.
+- <span class="ci-ui">يستخدمه</span>: <span class="ci-ui">الكود البرمجي وSQL والإجراءات التي تقرأ هذا الجدول أو تكتب فيه.</span>؛
+- <span class="ci-ui">التوثيق</span> الذي يصفه، و<span class="ci-ui">التعريفات</span>.
 
 عند عدم وجود تطابق: <span class="ci-msg">لم يُعثر على جدول أو طريقة عرض بهذا الاسم.</span> — <span class="ci-msg">ربما لم تتم فهرسة الجدول بعد، أو أنه معرَّف في مشروع لا تملك صلاحية قراءته.</span>؛ وعند عدم وجود أعمدة: <span class="ci-ui">لا توجد أعمدة معروفة لهذا الجدول.</span>
 
@@ -171,7 +171,7 @@ class="ci-ui">لا تُعرض كل الأقسام. زد العمق أو صفِّ
 ## حالات الاستخدام {#use-cases}
 
 - **ما الذي يتعامل معه هذا الصنف؟** ابحث عن `OrderService`، وافتحه، واقرأ *الصادرة*؛ ثم استخدم *تتبّع* نحو الأسفل بعمق 3 للاطلاع على السلسلة كاملةً.
-- **من يستخدم هذا الجدول؟** استخدم *مستخدَم بواسطة* في عرض الجدول، أو *الأثر* في صفحة الكيان.
+- **من يستخدم هذا الجدول؟** استخدم *يستخدمه* في عرض الجدول، أو *الأثر* في صفحة الكيان.
 - **هل هذا موثَّق؟** تأتي العلاقات *الواردة* من النوع *يصف* أو *يذكر* من التوثيق؛ ويسرد [تقرير
   الجودة](./projects#knowledge-quality) الكيانات غير الموثَّقة.
 - **بنية فصول سليمة.** يبيّن التسلسل الهرمي للتوثيق الفصول التي تفتقد فصلًا أصلًا قبل نشر التصدير.

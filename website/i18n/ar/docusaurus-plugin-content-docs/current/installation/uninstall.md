@@ -5,10 +5,10 @@ description: "إزالة ContextIndex: إيقافه، وإزالة البرنا�
 
 تتكوّن إزالة تثبيت ContextIndex من جزأين مستقلين: إزالة **البرنامج** (مجلد أو حاوية)، وإزالة
 **البيانات** إذا أردت (دليل البيانات وقواعد بيانات PostgreSQL ووحدات تخزين Docker). يمكنك إزالة البرنامج في أي وقت دون فقدان البيانات:
-فعند تثبيته لاحقًا باستخدام دليل البيانات نفسه، تتابع من حيث توقفت. **لا تُمس مجلدات المصادر مطلقًا**: فقد اكتفى ContextIndex
+فعند تثبيته لاحقًا باستخدام دليل البيانات نفسه، تتابع من حيث توقفت. **لا تُمس مجلدات المصادر مطلقًا**: فـ ContextIndex يكتفي
 بقراءتها.
 
-:::tip[أنشئ نسخة احتياطية أولًا إذا كنت قد تعود إلى استخدامه]
+:::tip[أنشئ نسخة احتياطية أولًا إذا كنت تتوقع العودة إليه]
 
 يحفظ `contextindex backup` المستخدمين والإعدادات والمشاريع وحلقة المفاتيح. راجع [النسخ الاحتياطي والاستعادة](./backup-and-restore).
 
@@ -24,9 +24,9 @@ description: "إزالة ContextIndex: إيقافه، وإزالة البرنا�
 | خدمة مستخدم في Linux | `systemctl --user disable --now contextindex; rm ~/.config/systemd/user/contextindex.service` |
 | خدمة نظام في Linux | `sudo contextindex service uninstall`، أو يدويًا باستخدام `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. يبقى مستخدم الخدمة `contextindex` والمجلد `/var/lib/contextindex`: نفّذ `sudo userdel contextindex`، واحذف دليل البيانات كما هو موضح أدناه. |
 | وكيل تشغيل في macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` (في النموذج المرفق بالأرشيف: `local.contextindex` و`local.contextindex.plist`) |
-| Docker | `docker compose -f compose.release.yaml down` (أضف ملف PostgreSQL التكميلي إذا كنت تستخدمه) |
+| Docker | `docker compose -f compose.release.yaml down` (أضف طبقة PostgreSQL الإضافية إذا كنت تستخدمها) |
 
-أزل ContextIndex أيضًا من إعدادات MCP لوكلاء البرمجة لديك (في Claude Code: `claude mcp remove contextindex`)، وإلا فسيحاولون
+أزل ContextIndex أيضًا من إعدادات MCP لدى وكلاء البرمجة (في Claude Code: `claude mcp remove contextindex`)، وإلا فسيحاولون
 تشغيل `contextindex mcp`.
 
 ## 2. إزالة البرنامج {#2-remove-the-program}
@@ -95,15 +95,15 @@ rm -rf ~/Library/Application\ Support/ContextIndex
 
 ### قواعد بيانات PostgreSQL {#postgresql-databases}
 
-عند استخدام PostgreSQL، تكون البيانات على الخادم، لا في دليل البيانات. اعرض قائمة قواعد البيانات الخاصة بهذا التثبيت:
+عند استخدام PostgreSQL، تكون البيانات على الخادم، لا في دليل البيانات. اعرض قائمة قواعد بيانات هذا التثبيت:
 
 ```sql
 SELECT datname FROM pg_database WHERE datname = 'contextindex' OR datname LIKE 'ci\_%';
 ```
 
 `contextindex` هو الاسم الافتراضي لقاعدة بيانات الإدارة (قد يختلف الاسم لديك)؛ أما `ci_<project>_<hash>` فهي قواعد بيانات المشاريع،
-بما فيها قواعد بيانات المشاريع المحذوفة، التي يحتفظ بها ContextIndex حتى يزيلها مسؤول. احذفها بصفتك مستخدمًا فائق الصلاحيات أو
-مالكًا لها، واحذف الأدوار أيضًا إذا لم يكن أحد آخر يستخدمها:
+بما فيها قواعد بيانات المشاريع المحذوفة، التي يحتفظ بها ContextIndex حتى يزيلها مسؤول. احذفها باسم مستخدم فائق أو
+باسم مالكها، واحذف الأدوار أيضًا إذا لم يكن أحد آخر يستخدمها:
 
 ```sql
 DROP DATABASE "ci_orders_3f2a9c1b07";     -- once per project database
@@ -122,11 +122,11 @@ docker compose -f compose.release.yaml -f compose.release.postgres.yaml down --v
 ```
 
 يزيل `--volumes` وحدات التخزين المسماة التابعة لمشروع Compose (`contextindex-data`، `contextindex-models`، `contextindex-postgres`).
-وبدونه، يحتفظ بها `down`، ويُتابع أي تشغيل لاحق باستخدام `up` بالبيانات نفسها.
+ودونه يحتفظ بها `down`، ويُتابع أي تشغيل لاحق باستخدام `up` بالبيانات نفسها.
 
 ## آثار أخرى {#other-traces}
 
-| ما يُحذف | الموقع | إزالة |
+| العنصر | الموقع | الإزالة |
 |---|---|---|
 | ملفات تعريف الارتباط في المتصفح والإعدادات المحفوظة للموقع `127.0.0.1:5184` | متصفحك | احذف بيانات الموقع في المتصفح إذا أردت. |
 | إعدادات عميل MCP | `.mcp.json`، `.vscode/mcp.json`، `.cursor/mcp.json`، `claude_desktop_config.json`، إعدادات Claude Code | أزل إدخال `contextindex`. |

@@ -10,10 +10,10 @@ contextindex backup [--output <dir>] [--management-only]
 contextindex backup verify <backup-directory>
 ```
 
-| الخيار | افتراضي | التأثير |
+| الخيار | القيمة الافتراضية | التأثير |
 |---|---|---|
 | `--output <dir>` | `ContextIndex:Database:Migrations:BackupDirectory`، وإلا `<data>/backups` | المجلد الذي يُنشأ فيه مجلد النسخة الاحتياطية. |
-| `--management-only` | متوقف | استبعاد قواعد بيانات المشاريع SQLite (`<data>/projects/*.db`). يظل نسخ قاعدة بيانات الإدارة و`keys/` و`database.json` مشمولًا. |
+| `--management-only` | متوقف | استبعاد قواعد بيانات المشاريع SQLite (`<data>/projects/*.db`). أما قاعدة بيانات الإدارة و`keys/` و`database.json` فتُنسخ في كل الأحوال. |
 
 يمكن أن يظل تطبيق الويب قيد التشغيل: تُنسخ قواعد البيانات أثناء تشغيلها باستخدام `VACUUM INTO` في SQLite، الذي يكتب لقطة متسقة.
 
@@ -31,7 +31,7 @@ contextindex backup verify <backup-directory>
 
 غير مضمَّن: النماذج، والمكوّنات الإضافية، ونسخ Git المرآتية، والتقارير (يمكن إعادة تنزيلها أو إنشائها)، و**قواعد بيانات PostgreSQL**.
 
-كيفية الإنشاء: تُكتب النسخة الاحتياطية في `<name>.partial`، ويُقيَّد الوصول إليها بالمستخدم الحالي، ولا تُعاد تسميتها إلا بعد التحقق من كل نسخة (`PRAGMA integrity_check`، ومطابقة سجل ترحيلات النسخة لسجل قاعدة البيانات). لذلك لا تُعتبر النسخة الاحتياطية التي انقطع إنشاؤها نسخة مكتملة أبدًا. تُفحص المساحة الحرة قبل البدء.
+كيفية الإنشاء: تُكتب النسخة الاحتياطية في `<name>.partial`، ويُقيَّد الوصول إليها بالمستخدم الحالي، ولا تُعاد تسميتها إلا بعد التحقق من كل نسخة (`PRAGMA integrity_check`، ومطابقة سجل ترحيلات النسخة لسجل قاعدة البيانات). لذلك لا تُعدّ النسخة الاحتياطية التي انقطع إنشاؤها نسخة مكتملة أبدًا. وتُفحص المساحة الحرة قبل البدء.
 
 المخرجات:
 
@@ -65,7 +65,7 @@ contextindex backup --management-only
 
 ## backup verify {#backup-verify}
 
-يفحص النسخة الاحتياطية بمقارنتها بملف البيان الخاص بها: يتأكد من وجود كل ملف ومطابقة قيمة SHA-256 الخاصة به للقيمة المسجَّلة، واجتياز كل نسخة SQLite لفحص السلامة، ومطابقة سجل ترحيلات نسخة قاعدة بيانات الإدارة للسجل المدوَّن في ملف البيان. يعمل مع الإصدار الذي أنشأ النسخة الاحتياطية والإصدارات الأحدث، لذا يمكنك فحص نسخة احتياطية قبل استعادتها.
+يفحص النسخة الاحتياطية بمقارنتها بملف بيانها: يتأكد من وجود كل ملف ومن مطابقة قيمة SHA-256 له للقيمة المسجَّلة، واجتياز كل نسخة SQLite لفحص السلامة، ومطابقة سجل ترحيلات نسخة قاعدة بيانات الإدارة للسجل المدوَّن في ملف البيان. يعمل مع الإصدار الذي أنشأ النسخة الاحتياطية والإصدارات الأحدث، لذا يمكنك فحص نسخة احتياطية قبل استعادتها.
 
 ```text
 Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (manual).
@@ -85,7 +85,7 @@ Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (
 | الرسالة | الحل |
 |---|---|
 | <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | حرّر مساحة، أو استخدم `--output` على قرص آخر. |
-| <span class="ci-msg">error: The backup copy does not contain the same migration history as the database.</span> | تعذّر التحقق من النسخة؛ لم يُحتفظ بأي شيء. أعد التشغيل؛ وافحص القرص. |
+| <span class="ci-msg">error: The backup copy does not contain the same migration history as the database.</span> | تعذّر التحقق من النسخة؛ ولم يُحتفظ بأي شيء. شغّل الأمر مجددًا، وافحص القرص. |
 
 ## أمثلة {#examples}
 
@@ -108,7 +108,7 @@ Docker (تُحفَظ النسخة الاحتياطية في وحدة تخزين 
 docker compose -f compose.release.yaml exec contextindex contextindex backup
 ```
 
-تتم الاستعادة بنسخ الملفات مع إيقاف جميع العمليات؛ تجد الخطوات في [النسخ الاحتياطي والاستعادة](../installation/backup-and-restore.md).
+تجري الاستعادة بنسخ الملفات بعد إيقاف جميع العمليات، وتجد الخطوات في [النسخ الاحتياطي والاستعادة](../installation/backup-and-restore.md).
 
 ## صفحات ذات صلة {#related-pages}
 
