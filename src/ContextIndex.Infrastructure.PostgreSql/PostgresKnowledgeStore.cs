@@ -21,7 +21,7 @@ namespace ContextIndex.Infrastructure.PostgreSql;
 /// indexes are created automatically and used once a model holds more than <see cref="ApproximateSearchThreshold"/> vectors.
 /// Semantics (fact origins, generation counter, filters, statistics, relation resolution) mirror the SQLite store.
 /// </summary>
-public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCorpusScoring, IDisposable
+public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCorpusScoring, IVectorIndexMaintenance, IDisposable
 {
     /// <summary>Vectors per model (and dimension) above which the HNSW index is used instead of an exact scan.</summary>
     internal const int DefaultApproximateSearchThreshold = 5000;
@@ -183,6 +183,58 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
     public Task<long> UpsertDocumentAsync(DocumentWrite document, CancellationToken cancellationToken) =>
         WriteAsync(async (connection, tx) =>
         {
+            var id = await UpsertInTransactionAsync(connection, tx, document, cancellationToken);
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            return id;
+        }, cancellationToken);
+
+    /// <summary>Several documents in order in one transaction (the batched writer of the indexing pipeline); one generation bump.</summary>
+    public Task<IReadOnlyList<long>> UpsertDocumentsAsync(IReadOnlyList<DocumentWrite> documents, CancellationToken cancellationToken) =>
+        WriteAsync<IReadOnlyList<long>>(async (connection, tx) =>
+        {
+            var ids = new List<long>(documents.Count);
+            foreach (var document in documents) ids.Add(await UpsertInTransactionAsync(connection, tx, document, cancellationToken));
+            if (ids.Count > 0) await BumpGenerationAsync(connection, tx, cancellationToken);
+            return ids;
+        }, cancellationToken);
+
+    /// <summary>Revision metadata of several unchanged documents in one transaction.</summary>
+    public async Task UpdateDocumentRevisionsAsync(IReadOnlyList<DocumentRevisionUpdate> updates, CancellationToken cancellationToken)
+    {
+        if (updates.Count == 0) return;
+        await WriteAsync(async (connection, tx) =>
+        {
+            foreach (var slice in updates.Chunk(500))
+            {
+                await using var batch = new NpgsqlBatch(connection, tx);
+                foreach (var u in slice)
+                {
+                    var command = new NpgsqlBatchCommand(
+                        "UPDATE kn_documents SET modified_at=$1, change_token=$2, git_branch=$3, git_commit=$4, uncommitted=$5 WHERE id=$6");
+                    command.Parameters.Add(new NpgsqlParameter { Value = u.ModifiedAt is { } m ? KnowledgeRows.ToUnixMs(m) : DBNull.Value });
+                    command.Parameters.Add(new NpgsqlParameter { Value = (object?)u.ChangeToken ?? DBNull.Value });
+                    command.Parameters.Add(new NpgsqlParameter { Value = (object?)u.GitBranch ?? DBNull.Value });
+                    command.Parameters.Add(new NpgsqlParameter { Value = (object?)u.GitCommit ?? DBNull.Value });
+                    command.Parameters.Add(new NpgsqlParameter<bool> { TypedValue = u.Uncommitted });
+                    command.Parameters.Add(new NpgsqlParameter<long> { TypedValue = u.DocumentId });
+                    batch.BatchCommands.Add(command);
+                }
+                await batch.ExecuteNonQueryAsync(cancellationToken);
+            }
+            return true;
+        }, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<long>> GetDocumentIdsIndexedSinceAsync(string projectId, DateTimeOffset since, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        return (await connection.QueryAsync<long>(new CommandDefinition(
+            "SELECT id FROM kn_documents WHERE project_id = @projectId AND indexed_at >= @since ORDER BY id",
+            new { projectId, since = KnowledgeRows.ToUnixMs(since) }, cancellationToken: cancellationToken))).ToList();
+    }
+
+    private static async Task<long> UpsertInTransactionAsync(NpgsqlConnection connection, NpgsqlTransaction tx, DocumentWrite document, CancellationToken cancellationToken)
+    {
             var parameters = new DynamicParameters(new
             {
                 document.ProjectId, SourceId = document.SourceId.ToString(), document.SourceName, document.Path, document.DocumentKey,
@@ -234,9 +286,8 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
             await InsertChunksAsync(connection, tx, id, document.ProjectId, document.Chunks, cancellationToken);
             await InsertSectionsAsync(connection, tx, id, document.ProjectId, document.SourceId.ToString(), document.Sections, cancellationToken);
             await InsertFactsAsync(connection, tx, id, document.ProjectId, "file", document.Entities, document.Relations, cancellationToken);
-            await BumpGenerationAsync(connection, tx, cancellationToken);
             return id;
-        }, cancellationToken);
+    }
 
     public async Task UpdateDocumentRevisionAsync(long documentId, DateTimeOffset? modifiedAt, string? changeToken, string? gitBranch, string? gitCommit,
         bool uncommitted, CancellationToken cancellationToken)
@@ -358,6 +409,77 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
     }
 
     /// <summary>
+    /// Keyset page of pending embedding work: chunks above the cursor in id order (primary key range scan), without a vector of the model,
+    /// outside the excluded folders. Each page costs only its own id range; the upper bound is the highest id when the page started, so chunks
+    /// stored meanwhile are found by the next page.
+    /// </summary>
+    public async Task<EmbeddingWorkPage> GetPendingEmbeddingsPageAsync(EmbeddingWorkQuery query, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var projectIds = query.ProjectIds.ToArray();
+        var maxId = await connection.ExecuteScalarAsync<long?>(new CommandDefinition(
+            "SELECT MAX(id) FROM kn_chunks", cancellationToken: cancellationToken)) ?? 0;
+        if (maxId <= query.AfterChunkId) return new EmbeddingWorkPage([], query.AfterChunkId, true);
+        var parameters = new DynamicParameters(new { modelKey = query.ModelKey, projectIds, after = query.AfterChunkId, maxId, limit = Math.Max(1, query.Limit) });
+        var exclusion = ExclusionFilter(query.ExcludedFolders, parameters);
+        var rows = (await connection.QueryAsync<(long Id, string TextHash, string Title, string? HeadingPath, string Text)>(new CommandDefinition($"""
+            SELECT c.id, c.text_hash, d.title, c.heading_path, c.text
+            FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
+            WHERE c.id > @after AND c.id <= @maxId AND c.project_id = ANY(@projectIds)
+              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash){exclusion}
+            ORDER BY c.id
+            LIMIT @limit
+            """, parameters, cancellationToken: cancellationToken))).ToList();
+        var exhausted = rows.Count < Math.Max(1, query.Limit);
+        var next = exhausted ? maxId : rows[^1].Id;
+        var items = rows.DistinctBy(r => r.TextHash, StringComparer.Ordinal)
+            .Select(r => new EmbeddingWorkPageItem(r.Id, r.TextHash, EmbeddingText.Compose(r.Title, r.HeadingPath, r.Text))).ToList();
+        return new EmbeddingWorkPage(items, next, exhausted);
+    }
+
+    /// <summary>Pending texts whose every chunk lies in an excluded folder (they stay keyword-only).</summary>
+    public async Task<long> CountExcludedPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, IReadOnlyCollection<string> excludedFolders,
+        CancellationToken cancellationToken)
+    {
+        if (excludedFolders.Count == 0) return 0;
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var parameters = new DynamicParameters(new { modelKey, projectIds = projectIds.ToArray() });
+        var excluded = ExcludedExpression(excludedFolders, parameters);
+        return await connection.ExecuteScalarAsync<long>(new CommandDefinition($"""
+            SELECT COUNT(*) FROM (
+                SELECT c.text_hash FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
+                WHERE c.project_id = ANY(@projectIds)
+                  AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+                GROUP BY c.text_hash
+                HAVING MIN(CASE WHEN {excluded} THEN 1 ELSE 0 END) = 1) s
+            """, parameters, commandTimeout: 0, cancellationToken: cancellationToken));
+    }
+
+    public async Task<long> CountChunksAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        return await connection.ExecuteScalarAsync<long>(new CommandDefinition("SELECT COUNT(*) FROM kn_chunks WHERE project_id = ANY(@projectIds)",
+            new { projectIds = projectIds.ToArray() }, commandTimeout: 0, cancellationToken: cancellationToken));
+    }
+
+    /// <summary>"d.path lies in one of the folders" (a whole path segment) for the embedding scope.</summary>
+    private static string ExcludedExpression(IReadOnlyCollection<string> folders, DynamicParameters parameters)
+    {
+        var terms = new List<string>();
+        var i = 0;
+        foreach (var folder in folders)
+        {
+            var name = "ex" + i++.ToString(CultureInfo.InvariantCulture);
+            parameters.Add(name, "/" + folder + "/");
+            terms.Add($"strpos('/' || d.path, @{name}) > 0");
+        }
+        return "(" + string.Join(" OR ", terms) + ")";
+    }
+
+    private static string ExclusionFilter(IReadOnlyCollection<string>? folders, DynamicParameters parameters) =>
+        folders is { Count: > 0 } ? " AND NOT " + ExcludedExpression(folders, parameters) : "";
+
+    /// <summary>
     /// Chunks without a vector of <paramref name="modelKey"/> (project page, embedding model administration): an anti-join over all
     /// chunks of the projects (about 100 ms on 70,000 chunks), cached under the same version as the statistics.
     /// </summary>
@@ -390,7 +512,9 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         {
             if (vector.Length != dimensions && dimensions != 0) throw new InvalidDataException("Vector dimension mismatch.");
         }
-        await EnsureVectorIndexAsync(modelKey, dimensions != 0 ? dimensions : items[0].Vector.Length, cancellationToken);
+        var indexDimensions = dimensions != 0 ? dimensions : items[0].Vector.Length;
+        // A deferred index (bulk load in progress) is built at the end of the load; otherwise every insert maintains it.
+        if (!await IsDeferredAsync(modelKey, indexDimensions, cancellationToken)) await EnsureVectorIndexAsync(modelKey, indexDimensions, cancellationToken);
         var now = KnowledgeRows.ToUnixMs(DateTimeOffset.UtcNow);
         await WriteAsync(async (connection, tx) =>
         {
@@ -1278,16 +1402,165 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         var now = Environment.TickCount64;
         if (!modelStats.TryGetValue(key, out var stats) || stats.ExpiresAt < now)
         {
-            // Counting stops above the threshold, so the check stays cheap for large corpora.
+            // Counting stops above the threshold, so the check stays cheap for large corpora. Only a valid index is used: one that is being built
+            // concurrently (or whose build failed) is invalid, and searches stay exact until it is valid.
             var row = await connection.QuerySingleAsync<(long Count, bool IndexExists)>(new CommandDefinition("""
                 SELECT (SELECT COUNT(*) FROM (SELECT 1 FROM kn_embeddings WHERE model_key = @modelKey AND dimensions = @dimensions LIMIT @cap) s),
-                       to_regclass(@name::text) IS NOT NULL
+                       COALESCE((SELECT i.indisvalid FROM pg_index i WHERE i.indexrelid = to_regclass(@name::text)), false)
                 """, new { modelKey, dimensions, cap = (long)Math.Max(0, ApproximateSearchThreshold) + 1, name = VectorIndexName(modelKey, dimensions) },
                 cancellationToken: cancellationToken));
             stats = new ModelStats(row.Count, row.IndexExists, now + ModelStatsTtlMs);
             modelStats[key] = stats;
         }
         return stats.IndexExists && stats.Count > ApproximateSearchThreshold;
+    }
+
+    // ------------------------------------------------------------------ deferred vector index (IVectorIndexMaintenance)
+
+    private static string VectorStateKey(string indexName) => "vector-index:" + indexName;
+    private readonly ConcurrentDictionary<string, bool> deferred = new(StringComparer.Ordinal);
+
+    /// <summary>True while the model's index is deferred (bulk load); read once per index from kn_meta, then kept in memory.</summary>
+    private async Task<bool> IsDeferredAsync(string modelKey, int dimensions, CancellationToken cancellationToken)
+    {
+        if (dimensions <= 0 || dimensions > MaxIndexedDimensions) return false;
+        var name = VectorIndexName(modelKey, dimensions);
+        if (deferred.TryGetValue(name, out var value)) return value;
+        var state = await GetMetaAsync("", VectorStateKey(name), cancellationToken);
+        value = state is VectorIndexStates.Deferred or VectorIndexStates.Building;
+        deferred[name] = value;
+        return value;
+    }
+
+    private async Task SetVectorStateAsync(string name, string state, CancellationToken cancellationToken)
+    {
+        await SetMetaAsync("", VectorStateKey(name), state, cancellationToken);
+        deferred[name] = state is VectorIndexStates.Deferred or VectorIndexStates.Building;
+    }
+
+    private async Task<(bool Exists, bool Valid)> IndexStateAsync(NpgsqlConnection connection, string name, CancellationToken cancellationToken)
+    {
+        var row = await connection.QuerySingleAsync<(bool Exists, bool Valid)>(new CommandDefinition("""
+            SELECT to_regclass(@name::text) IS NOT NULL,
+                   COALESCE((SELECT i.indisvalid FROM pg_index i WHERE i.indexrelid = to_regclass(@name::text)), false)
+            """, new { name }, cancellationToken: cancellationToken));
+        return row;
+    }
+
+    public async Task<IReadOnlyList<VectorIndexStatus>> GetVectorIndexStatesAsync(string projectId, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var models = await connection.QueryAsync<(string ModelKey, int Dimensions, long Vectors)>(new CommandDefinition(
+            "SELECT model_key, dimensions, COUNT(*) FROM kn_embeddings GROUP BY model_key, dimensions ORDER BY model_key, dimensions",
+            commandTimeout: 0, cancellationToken: cancellationToken));
+        var result = new List<VectorIndexStatus>();
+        foreach (var (modelKey, dimensions, vectors) in models)
+        {
+            if (dimensions <= 0 || dimensions > MaxIndexedDimensions)
+            {
+                result.Add(new VectorIndexStatus(modelKey, dimensions, VectorIndexStates.None, vectors, "Exact search only (more than 2,000 dimensions)."));
+                continue;
+            }
+            var name = VectorIndexName(modelKey, dimensions);
+            var (exists, valid) = await IndexStateAsync(connection, name, cancellationToken);
+            var recorded = await GetMetaAsync(projectId, VectorStateKey(name), cancellationToken);
+            var state = exists && valid ? VectorIndexStates.Ready
+                : exists ? VectorIndexStates.Building
+                : recorded is VectorIndexStates.Deferred or VectorIndexStates.Building ? VectorIndexStates.Deferred
+                : VectorIndexStates.None;
+            result.Add(new VectorIndexStatus(modelKey, dimensions, state, vectors));
+        }
+        return result;
+    }
+
+    public async Task<string> BeginVectorBulkLoadAsync(string projectId, string modelKey, int dimensions, long expectedVectors, VectorIndexOptions options,
+        CancellationToken cancellationToken)
+    {
+        if (dimensions <= 0 || dimensions > MaxIndexedDimensions) return VectorIndexStates.None;
+        var name = VectorIndexName(modelKey, dimensions);
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var (exists, valid) = await IndexStateAsync(connection, name, cancellationToken);
+        if (exists && valid)
+        {
+            // Incremental: the existing index takes every new vector (correct and up to date at every moment).
+            if (await IsDeferredAsync(modelKey, dimensions, cancellationToken)) await SetVectorStateAsync(name, VectorIndexStates.Ready, cancellationToken);
+            return VectorIndexStates.Ready;
+        }
+        if (await IsDeferredAsync(modelKey, dimensions, cancellationToken)) return VectorIndexStates.Deferred;
+        if (!options.Defer || expectedVectors < options.DeferMinVectors) return exists ? VectorIndexStates.Building : VectorIndexStates.None;
+        // A large first load: build the index once at the end (a bulk build is far cheaper than maintaining the graph per insert); searches are
+        // exact until then.
+        await SetVectorStateAsync(name, VectorIndexStates.Deferred, cancellationToken);
+        return VectorIndexStates.Deferred;
+    }
+
+    public async Task<VectorIndexStatus> CompleteVectorBulkLoadAsync(string projectId, string modelKey, int dimensions, VectorIndexOptions options,
+        CancellationToken cancellationToken)
+    {
+        if (dimensions <= 0 || dimensions > MaxIndexedDimensions)
+            return new VectorIndexStatus(modelKey, dimensions, VectorIndexStates.None, 0, "Exact search only (more than 2,000 dimensions).");
+        var name = VectorIndexName(modelKey, dimensions);
+        long vectors;
+        await using (var connection = await dataSource.OpenConnectionAsync(cancellationToken))
+        {
+            vectors = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
+                "SELECT COUNT(*) FROM kn_embeddings WHERE model_key = @modelKey AND dimensions = @dimensions", new { modelKey, dimensions },
+                commandTimeout: 0, cancellationToken: cancellationToken));
+            var (exists, valid) = await IndexStateAsync(connection, name, cancellationToken);
+            if (exists && valid)
+            {
+                if (await IsDeferredAsync(modelKey, dimensions, cancellationToken)) await SetVectorStateAsync(name, VectorIndexStates.Ready, cancellationToken);
+                return new VectorIndexStatus(modelKey, dimensions, VectorIndexStates.Ready, vectors);
+            }
+            if (vectors == 0) return new VectorIndexStatus(modelKey, dimensions, VectorIndexStates.None, 0);
+        }
+        await SetVectorStateAsync(name, VectorIndexStates.Building, cancellationToken);
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        await using (var schema = await schemaSource.OpenConnectionAsync(cancellationToken))
+        {
+            try
+            {
+                // An invalid leftover of an interrupted concurrent build would satisfy IF NOT EXISTS: drop it first.
+                var (exists, valid) = await IndexStateAsync(schema, name, cancellationToken);
+                if (exists && !valid)
+                {
+                    await using var drop = new NpgsqlCommand($"DROP INDEX CONCURRENTLY IF EXISTS {name}", schema) { CommandTimeout = 0 };
+                    await drop.ExecuteNonQueryAsync(cancellationToken);
+                }
+                await using (var memory = new NpgsqlCommand(
+                    $"SET maintenance_work_mem = '{Math.Clamp(options.BuildMemoryMb, 64, 65_536).ToString(CultureInfo.InvariantCulture)}MB'", schema))
+                {
+                    try { await memory.ExecuteNonQueryAsync(cancellationToken); }
+                    catch (PostgresException) { /* the server's limit applies */ }
+                }
+                var dims = dimensions.ToString(CultureInfo.InvariantCulture);
+                // CONCURRENTLY: searches and writes go on while the graph is built (outside a transaction by necessity).
+                await using var command = new NpgsqlCommand(
+                    $"CREATE INDEX CONCURRENTLY IF NOT EXISTS {name} ON kn_embeddings USING hnsw ((embedding::vector({dims})) vector_cosine_ops) " +
+                    $"WHERE model_key = {Literal(modelKey)} AND dimensions = {dims}", schema) { CommandTimeout = 0 };
+                await command.ExecuteNonQueryAsync(cancellationToken);
+                await using (var reset = new NpgsqlCommand("RESET maintenance_work_mem", schema)) await reset.ExecuteNonQueryAsync(CancellationToken.None);
+            }
+            catch (Exception ex) when (ex is PostgresException or OperationCanceledException)
+            {
+                // Leave no invalid index behind; the state stays deferred, so the next run builds it again. Exact search meanwhile.
+                try
+                {
+                    await using var drop = new NpgsqlCommand($"DROP INDEX CONCURRENTLY IF EXISTS {name}", schema) { CommandTimeout = 0 };
+                    await drop.ExecuteNonQueryAsync(CancellationToken.None);
+                }
+                catch (PostgresException) { }
+                await SetVectorStateAsync(name, VectorIndexStates.Deferred, CancellationToken.None);
+                modelStats.TryRemove((modelKey, dimensions), out _);
+                if (ex is OperationCanceledException) throw;
+                return new VectorIndexStatus(modelKey, dimensions, VectorIndexStates.Deferred, vectors, ex.Message);
+            }
+        }
+        ensuredIndexes.TryAdd(name, 0);
+        await SetVectorStateAsync(name, VectorIndexStates.Ready, cancellationToken);
+        modelStats.TryRemove((modelKey, dimensions), out _);
+        return new VectorIndexStatus(modelKey, dimensions, VectorIndexStates.Ready, vectors,
+            $"Built in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalSeconds:0.0} s.");
     }
 
     private async Task DropStaleVectorIndexesAsync(NpgsqlConnection connection, IReadOnlyCollection<string> activeModelKeys, CancellationToken cancellationToken)

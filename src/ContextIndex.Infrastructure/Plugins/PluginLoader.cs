@@ -40,6 +40,10 @@ public sealed class LoadedPlugin
     public List<IModelPlacementStrategy> PlacementStrategies { get; } = [];
     /// <summary>Placement strategies for local embedding models (capability <c>embedding-placement</c>; activated and deactivated without a restart).</summary>
     public List<IEmbeddingPlacementStrategy> EmbeddingPlacementStrategies { get; } = [];
+    /// <summary>Embedding work schedulers of indexing runs (capability <c>indexing-engine</c>; activated and deactivated without a restart).</summary>
+    public List<IEmbeddingWorkScheduler> EmbeddingSchedulers { get; } = [];
+    /// <summary>Observers of indexing progress (capability <c>indexing-engine</c>).</summary>
+    public List<IIndexingProgressObserver> ProgressObservers { get; } = [];
     /// <summary>The host services the plugin was given (its license context for placement calls).</summary>
     public IPluginHost? Host { get; internal set; }
     public IReadOnlyList<string> RejectedDependencies => Context.RejectedDependencies;
@@ -66,6 +70,8 @@ public sealed class LoadedPlugin
         EmbeddingProviderFactories.Clear();
         PlacementStrategies.Clear();
         EmbeddingPlacementStrategies.Clear();
+        EmbeddingSchedulers.Clear();
+        ProgressObservers.Clear();
         try { Context.Unload(); }
         catch (InvalidOperationException) { /* already unloading */ }
     }
@@ -263,6 +269,31 @@ public static class PluginLoader
                 throw new PluginLoadException($"The embedding placement strategy '{strategy.Id}' is registered twice.");
             loaded.EmbeddingPlacementStrategies.Add(strategy);
             Track(PluginCapabilities.EmbeddingPlacement, strategy.Id);
+        }
+
+        /// <summary>An embedding work scheduler: contract version 1 to <see cref="IndexingEngineApi.Version"/>, a valid id that is not the built-in one.</summary>
+        public void AddEmbeddingWorkScheduler(IEmbeddingWorkScheduler scheduler)
+        {
+            ArgumentNullException.ThrowIfNull(scheduler);
+            var version = scheduler.ContractVersion;
+            if (version < 1 || version > IndexingEngineApi.Version)
+                throw new PluginLoadException($"The embedding scheduler '{Limit(scheduler.Id, 80)}' implements indexing-engine contract {version}; this ContextIndex supports 1 to {IndexingEngineApi.Version}.");
+            if (!IndexingEngineApi.IsValidSchedulerId(scheduler.Id) || scheduler.Id == IndexingEngineApi.DefaultSchedulerId)
+                throw new PluginLoadException($"Invalid embedding scheduler id '{Limit(scheduler.Id, 80)}' (lower-case letters and digits separated by '.', '-' or '/'; not '{IndexingEngineApi.DefaultSchedulerId}').");
+            if (string.IsNullOrWhiteSpace(scheduler.DisplayName)) throw new PluginLoadException($"The embedding scheduler '{scheduler.Id}' has no display name.");
+            if (loaded.EmbeddingSchedulers.Any(s => s.Id == scheduler.Id)) throw new PluginLoadException($"The embedding scheduler '{scheduler.Id}' is registered twice.");
+            loaded.EmbeddingSchedulers.Add(scheduler);
+            Track(PluginCapabilities.IndexingEngine, "scheduler/" + scheduler.Id);
+        }
+
+        /// <summary>An indexing progress observer (contract version 1 to <see cref="IndexingEngineApi.Version"/>).</summary>
+        public void AddIndexingProgressObserver(IIndexingProgressObserver observer)
+        {
+            ArgumentNullException.ThrowIfNull(observer);
+            if (observer.ContractVersion < 1 || observer.ContractVersion > IndexingEngineApi.Version)
+                throw new PluginLoadException($"The indexing progress observer implements indexing-engine contract {observer.ContractVersion}; this ContextIndex supports 1 to {IndexingEngineApi.Version}.");
+            loaded.ProgressObservers.Add(observer);
+            Track(PluginCapabilities.IndexingEngine, "observer/" + loaded.ProgressObservers.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
     }
 

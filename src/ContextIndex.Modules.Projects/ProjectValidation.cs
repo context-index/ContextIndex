@@ -46,6 +46,14 @@ public static partial class ProjectValidation
         if (project.Description?.Length > 2000) Add(nameof(Project.Description), ServiceMessages.ProjectDescriptionTooLong);
         if (project.IndexingMode == IndexingMode.Interval && project.IntervalMinutes is < 1 or > 10080)
             Add(nameof(Project.IntervalMinutes), ServiceMessages.ProjectIntervalRange);
+        void Range(int? value, int max, string key)
+        {
+            if (value is { } v && (v < 0 || v > max)) Add(key, ServiceMessages.Format(ServiceMessages.ChatRange, 0, max));
+        }
+        Range(project.IndexingParseWorkers, 64, nameof(Project.IndexingParseWorkers));
+        Range(project.EmbeddingSessionsPerDevice, 16, nameof(Project.EmbeddingSessionsPerDevice));
+        Range(project.EmbeddingBatchSize, 1024, nameof(Project.EmbeddingBatchSize));
+        Range(project.EmbeddingQueueDepth, 64, nameof(Project.EmbeddingQueueDepth));
         if (project.Folders.Count > 64) Add(nameof(Project.Folders), ServiceMessages.ProjectTooManyFolders);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var folder in project.Folders)

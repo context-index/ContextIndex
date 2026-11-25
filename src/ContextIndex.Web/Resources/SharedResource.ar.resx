@@ -6100,4 +6100,77 @@
   <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>أرسلت خدمة الترخيص {0} ردًّا لا يطابق الطلب، ولم يُغيَّر أي شيء.</value></data>
   <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>لا يوجد في هذا التثبيت أي مقعد مرتبط بأجهزة أخرى؛ فعِّل مقعدًا بدلًا من ذلك.</value></data>
   <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>التفعيل عبر الإنترنت غير متاح في هذه العملية.</value></data>
+  <data name="PauseRun" xml:space="preserve"><value>إيقاف مؤقت</value></data>
+  <data name="ResumeRun" xml:space="preserve"><value>استئناف</value></data>
+  <data name="RunStatus_Paused" xml:space="preserve"><value>متوقف مؤقتًا</value></data>
+  <data name="RunPauseRequested" xml:space="preserve"><value>طُلب الإيقاف المؤقت: يحفظ التشغيل العمل الجاري ثم يتوقف. ويتابع الاستئناف من حيث توقف.</value></data>
+  <data name="RunNotPausable" xml:space="preserve"><value>التشغيل ليس قيد التنفيذ ولا في قائمة الانتظار.</value></data>
+  <data name="RunNotPaused" xml:space="preserve"><value>التشغيل ليس متوقفًا مؤقتًا.</value></data>
+  <data name="RunResumed" xml:space="preserve"><value>يتابع التشغيل من حيث توقف.</value></data>
+  <data name="Phase_building-vector-index" xml:space="preserve"><value>بناء فهرس المتجهات</value></data>
+  <data name="Phase_pausing" xml:space="preserve"><value>جارٍ الإيقاف المؤقت</value></data>
+  <data name="OverallProgress" xml:space="preserve"><value>التشغيل كاملًا</value></data>
+  <data name="TimeLeft" xml:space="preserve"><value>يتبقى نحو {0}</value></data>
+  <data name="StageRate" xml:space="preserve"><value>{0}/ث</value></data>
+  <data name="QueuedItems" xml:space="preserve"><value>{0} في الانتظار</value></data>
+  <data name="ParseWorkerLabel" xml:space="preserve"><value>العامل {0}</value></data>
+  <data name="EmbeddingSessionLabel" xml:space="preserve"><value>{0} · الجلسة {1}</value></data>
+  <data name="Stage_scan" xml:space="preserve"><value>المسح</value></data>
+  <data name="Stage_parse" xml:space="preserve"><value>القراءة والتحليل</value></data>
+  <data name="Stage_write" xml:space="preserve"><value>كتابة المستندات</value></data>
+  <data name="Stage_corpus" xml:space="preserve"><value>تحليل الكود البرمجي</value></data>
+  <data name="Stage_link" xml:space="preserve"><value>الربط (الرسم البياني)</value></data>
+  <data name="Stage_embed" xml:space="preserve"><value>التضمين</value></data>
+  <data name="Stage_vector-index" xml:space="preserve"><value>فهرس المتجهات</value></data>
+  <data name="StageState_pending" xml:space="preserve"><value>لم يبدأ</value></data>
+  <data name="StageState_running" xml:space="preserve"><value>قيد التنفيذ</value></data>
+  <data name="StageState_waiting" xml:space="preserve"><value>بانتظار العمل</value></data>
+  <data name="StageState_done" xml:space="preserve"><value>اكتمل</value></data>
+  <data name="StageState_skipped" xml:space="preserve"><value>تم تخطيه</value></data>
+  <data name="StageState_failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="IndexingPerformance" xml:space="preserve"><value>أداء الفهرسة</value></data>
+  <data name="IndexingPerformanceHint" xml:space="preserve"><value>كيف يستخدم التشغيل الجهاز: تُحلَّل الملفات بالتوازي ويخزّنها كاتب واحد لكل قاعدة بيانات مشروع بالترتيب، ويجري التضمين بالتوازي مع المراحل الأخرى. تعني القيمة 0 التحديد التلقائي في كل مكان، ويبقى حد استخدام المعالج أعلاه ساريًا دائمًا.</value></data>
+  <data name="IndexingParseWorkers" xml:space="preserve"><value>عمّال التحليل</value></data>
+  <data name="IndexingParseWorkersHint" xml:space="preserve"><value>عدد الملفات التي تُقرأ وتُحلَّل وتُقسَّم في الوقت نفسه (0 = تلقائي). والنتيجة مطابقة لتشغيل تسلسلي.</value></data>
+  <data name="AutomaticValue" xml:space="preserve"><value>القيمة التلقائية هنا: {0}.</value></data>
+  <data name="IndexingWriteBatchSize" xml:space="preserve"><value>المستندات لكل معاملة كتابة</value></data>
+  <data name="IndexingWriteBatchSizeHint" xml:space="preserve"><value>0 = تلقائي (64). يرى البحث المستندات كاملة دائمًا.</value></data>
+  <data name="IndexingProgressPersistSeconds" xml:space="preserve"><value>حفظ التقدم كل (ثانية)</value></data>
+  <data name="IndexingProgressPersistSecondsHint" xml:space="preserve"><value>يكتب التشغيل الجاري عداداته بهذا التواتر، فتعرضها الصفحات وواجهة البرمجة وسطر الأوامر حتى بعد إعادة التشغيل.</value></data>
+  <data name="EmbeddingOverlap" xml:space="preserve"><value>متى يبدأ التضمين</value></data>
+  <data name="EmbeddingOverlapHint" xml:space="preserve"><value>يحتاج التضمين إلى المقاطع المخزّنة فقط، لذا يجري دائمًا بالتوازي مع تحليل الكود البرمجي والربط. ويجعله الخيار التلقائي يتداخل أيضًا مع مرحلة الملفات عندما يعمل النموذج على معالج رسوميات أو خادم، أما على المعالج المركزي فتأتي الملفات أولًا ليصبح البحث بالكلمات المفتاحية جاهزًا مبكرًا.</value></data>
+  <data name="EmbeddingOverlapAutomatic" xml:space="preserve"><value>تلقائي</value></data>
+  <data name="EmbeddingOverlapOverlap" xml:space="preserve"><value>فور تخزين المقاطع</value></data>
+  <data name="EmbeddingOverlapAfterFiles" xml:space="preserve"><value>بعد مرحلة الملفات</value></data>
+  <data name="EmbeddingBatchSize" xml:space="preserve"><value>النصوص لكل دفعة تضمين</value></data>
+  <data name="EmbeddingBatchSizeHint" xml:space="preserve"><value>0 = الحجم المفضل للنموذج. تُرتَّب الدفعات حسب طول النص.</value></data>
+  <data name="EmbeddingQueueDepth" xml:space="preserve"><value>الدفعات المُعدّة مسبقًا</value></data>
+  <data name="EmbeddingQueueDepthHint" xml:space="preserve"><value>0 = تلقائي (4). لا ينتظر النموذج قاعدة البيانات أبدًا.</value></data>
+  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>جلسات النموذج لكل جهاز</value></data>
+  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>الدفعات التي تُحسب في الوقت نفسه على جهاز واحد (0 = تلقائي حسب الذاكرة المتاحة، بين الحد الأدنى والحد الأقصى). وكل جلسة تستهلك ذاكرة.</value></data>
+  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>الحد الأدنى للجلسات</value></data>
+  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>الحد الأقصى للجلسات</value></data>
+  <data name="EmbeddingScheduler" xml:space="preserve"><value>مجدول التضمين</value></data>
+  <data name="EmbeddingSchedulerHint" xml:space="preserve"><value>يوزّع core.default الدفعات على الجلسات. وتأتي إضافة محرك الفهرسة المرخّصة (عدة معالجات رسوميات) بمجدولها الخاص، وبدونها يُستخدم المجدول المدمج.</value></data>
+  <data name="VectorIndexDeferredBuild" xml:space="preserve"><value>بناء فهرس المتجهات في PostgreSQL بعد التحميل المجمّع</value></data>
+  <data name="VectorIndexDeferredBuildHint" xml:space="preserve"><value>يبني التحميل الأول الكبير الفهرس التقريبي (HNSW) مرة واحدة في النهاية، وهذا أسرع بكثير. وإلى أن يتوفر يكون البحث الدلالي دقيقًا: صحيحًا لكنه أبطأ في المشاريع الكبيرة، ويعرض التشغيل «بناء فهرس المتجهات». وتُحدِّث المتجهات اللاحقة الفهرس.</value></data>
+  <data name="VectorIndexDeferMinVectors" xml:space="preserve"><value>التأجيل ابتداءً من (متجهات جديدة)</value></data>
+  <data name="VectorIndexBuildMemoryMb" xml:space="preserve"><value>الذاكرة لبناء الفهرس</value></data>
+  <data name="EmbeddingSkipTestAndGeneratedFolders" xml:space="preserve"><value>المشاريع الضخمة: بلا متجهات لمجلدات الاختبار والمجلدات المولَّدة (معطّل افتراضيًا)</value></data>
+  <data name="EmbeddingSkipExplanationTitle" xml:space="preserve"><value>لا يُحذف أي شيء</value></data>
+  <data name="EmbeddingSkipExplanation" xml:space="preserve"><value>عند تفعيل هذا الخيار تبقى ملفات المجلدات المدرجة في المشاريع التي تتجاوز حدّ الحجم مفهرسةً بالكامل: يمكن البحث فيها بالكلمات المفتاحية، وهي موجودة في الرسم البياني المعرفي وفي تحليل الأثر ويمكن قراءتها عبر MCP. ولا يُتخطى إلا حساب متجهاتها الدلالية، فلا يجدها البحث الدلالي، بينما يجدها البحث الهجين بالكلمات المفتاحية. ويُسرّع ذلك الفهرسة الأولى للمستودعات الضخمة (في dotnet/runtime نحو نصف النصوص اختبارات).</value></data>
+  <data name="EmbeddingSkipTurnOff" xml:space="preserve"><value>لإعادة تفعيل البحث الدلالي لها أوقف هذا الخيار واحفظ: يحسب تشغيل الفهرسة التالي (المجدول أو «فهرسة الآن») متجهات النصوص المتخطاة، ولا حاجة إلى إعادة قراءة شيء أو تحليله.</value></data>
+  <data name="EmbeddingSkipMinChunks" xml:space="preserve"><value>فقط المشاريع التي تضم على الأقل (مقطعًا)</value></data>
+  <data name="EmbeddingSkipMinChunksHint" xml:space="preserve"><value>تُضمَّن المشاريع الأصغر كاملةً دائمًا.</value></data>
+  <data name="EmbeddingSkipFolders" xml:space="preserve"><value>أسماء المجلدات بلا متجهات</value></data>
+  <data name="EmbeddingSkipFoldersHint" xml:space="preserve"><value>اسم مجلد واحد في كل سطر، على أي عمق، مطابقًا تمامًا (مع مراعاة حالة الأحرف).</value></data>
+  <data name="Svc_SettingsEmbeddingSessionsOrder" xml:space="preserve"><value>يجب ألا يتجاوز الحد الأدنى لجلسات النموذج الحد الأقصى.</value></data>
+  <data name="Svc_SettingsEmbeddingSchedulerInvalid" xml:space="preserve"><value>معرّف مجدول التضمين غير صالح: استخدم core.default أو معرّف مجدول إضافة (أحرف لاتينية صغيرة وأرقام تفصل بينها '.' أو '-' أو '/').</value></data>
+  <data name="Svc_SettingsEmbeddingSkipFolderInvalid" xml:space="preserve"><value>'{0}' ليس اسم مجلد صالحًا (اسم واحد دون شرطات مائلة أو أحرف بدل).</value></data>
+  <data name="ProjectIndexingPerformance" xml:space="preserve"><value>أداء الفهرسة (هذا المشروع)</value></data>
+  <data name="ProjectIndexingPerformanceHint" xml:space="preserve"><value>قيم تتجاوز الإعدادات العامة لهذا المشروع، مثل عدد أكبر من العمّال لمستودع ضخم أو أقل لمستودع صغير. ويبقى حد استخدام المعالج للفهرسة ساريًا دائمًا.</value></data>
+  <data name="ProjectOverrideHint" xml:space="preserve"><value>فارغ: الإعداد العام. 0: تلقائي (هنا: {0}).</value></data>
+  <data name="AutomaticModelBatch" xml:space="preserve"><value>الحجم المفضل للنموذج</value></data>
+  <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>يمكن لكل مشروع تجاوزه في صفحته.</value></data>
+  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} جلسات أكثر مما يختاره الوضع التلقائي على هذا الجهاز الآن ({1})، والذاكرة المتاحة: {2} غيغابايت. تحتاج كل جلسة إلى ذاكرة لدفعاتها (وعلى معالج الرسوميات إلى نسخة خاصة بها من النموذج). وإن لم تتسع الذاكرة يتباطأ التشغيل أو يعود النموذج إلى عدد أقل من الجلسات، ولا يضيع شيء. اختر 0 (تلقائي) إن لم تكن متأكدًا.</value></data>
 </root>

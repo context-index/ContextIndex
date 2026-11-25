@@ -29,7 +29,7 @@
             {
                 if (CurrentScope?.CanManage(progress.ProjectId) == true)
                 {
-                    <IndexProgressView @key="progress.ProjectId" Progress="progress" OnCancel="CancelAsync" />
+                    <IndexProgressView @key="progress.ProjectId" Progress="progress" OnCancel="CancelAsync" OnPause="PauseAsync" />
                 }
                 else
                 {
@@ -378,6 +378,18 @@
             if (projectId is null || !scope.CanManage(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
             if (!await InBackgroundAsync(ct => Coordinator.CancelAsync(runId, ct))) throw new InvalidOperationException(L["RunNotCancellable"]);
         }, L["RunCancelRequested"]);
+        if (ok) await RefreshAsync();
+    }
+
+    private async Task PauseAsync(Guid runId)
+    {
+        var projectId = runs.FirstOrDefault(r => r.Id == runId)?.ProjectId ?? Progress.Current.FirstOrDefault(p => p.RunId == runId)?.ProjectId;
+        var ok = await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            if (projectId is null || !scope.CanManage(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
+            if (!await InBackgroundAsync(ct => Coordinator.PauseAsync(runId, ct))) throw new InvalidOperationException(L["RunNotPausable"]);
+        }, L["RunPauseRequested"]);
         if (ok) await RefreshAsync();
     }
 
