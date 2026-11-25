@@ -1,0 +1,314 @@
+@inherits AppComponentBase
+@using System.Text
+@using ContextIndex.Infrastructure.Plugins
+@inject IJSRuntime JS
+
+@* Seats of a format-2 license on this installation: the seat this server uses, the seat e-mails and their account match, the seat
+   certificates and receipts, and the seat actions (local activation of a reserved seat, activation request and seat certificate files
+   for offline installations, online activation when the license names a license service, release with a signed receipt). *@
+<div class="ci-pkg-seats ci-stack ci-stack-xs" data-testid="plugin-license-seats" data-ui-id="admin.plugins.assemblies.card.license.seats">
+    <div class="ci-cluster">
+        <span class="ci-label">@L["PluginSeatsTitle"]</span>
+        <span class="ci-small">@L["PluginSeatsCount", Seats.Count, L["PluginSeatKind_" + Seats.Kind]]</span>
+        @if (Seats.ThisSeat is { } mine)
+        {
+            <StatusChip Kind="StatusKind.Success" Label="@L["PluginSeatThis", mine.Seat, L["PluginSeatSource_" + mine.Source]]" data-testid="plugin-seat-state" />
+        }
+        else
+        {
+            <StatusChip Kind="StatusKind.Failed" Label="@L["PluginLicenseState_seat-not-activated"]" data-testid="plugin-seat-state" />
+        }
+    </div>
+    <p class="ci-xs ci-muted ci-break">@L["PluginSeatInstallation", Seats.InstanceId, Seats.HostFingerprint]</p>
+
+    @if (Details.Account.SeatEmails.Where(e => !e.Matched).ToList() is { Count: > 0 } mismatches)
+    {
+        <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-seat-email-mismatch">
+            @foreach (var mismatch in mismatches)
+            {
+                <div class="ci-small ci-break">@L["PluginSeatEmailMismatch", mismatch.Email] @mismatch.Reason</div>
+            }
+        </Callout>
+    }
+
+    @if (Seats.Assigned.Count > 0)
+    {
+        <ul class="ci-pkg-seat-list" data-testid="plugin-seat-assigned">
+            @foreach (var seat in Seats.Assigned)
+            {
+                <li data-ui-key="@seat.Seat">
+                    <span class="ci-mono ci-xs">#@seat.Seat</span>
+                    <span class="ci-small ci-break">@seat.Email</span>
+                    <span class="ci-xs ci-muted ci-break">@(seat.Reserved ? L["PluginSeatReserved"] : seat.InstanceId)</span>
+                    @if (seat.ThisInstallation && !seat.Released)
+                    {
+                        <Badge Tone="Tone.Success">@L["PluginSeatHere"]</Badge>
+                    }
+                    else if (seat.Released)
+                    {
+                        <Badge>@L["PluginSeatReleased"]</Badge>
+                    }
+                    else if (seat.Reserved && Seats.ThisSeat is null)
+                    {
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Check" OnClick="() => ClaimAsync(seat.Seat)" Disabled="busy"
+                                data-testid="plugin-seat-claim" data-ui-id="admin.plugins.assemblies.card.license.seats.claim">@L["PluginSeatClaim"]</Button>
+                    }
+                </li>
+            }
+        </ul>
+    }
+
+    @if (Seats.Certificates.Count > 0)
+    {
+        <ul class="ci-pkg-seat-list" data-testid="plugin-seat-certificates">
+            @foreach (var certificate in Seats.Certificates)
+            {
+                <li data-ui-key="@certificate.CertificateId">
+                    <span class="ci-mono ci-xs">#@certificate.Seat</span>
+                    <span class="ci-small ci-break">@certificate.Email</span>
+                    <span class="ci-mono ci-xs ci-muted ci-break">@certificate.CertificateId</span>
+                    <Badge Variant="BadgeVariant.Outline" Tone="@(certificate.Verification == "trusted" ? Tone.Success : certificate.Verification == "invalid" ? Tone.Error : Tone.Neutral)">
+                        @L["PluginLicenseHostSignature_" + certificate.Verification]
+                    </Badge>
+                    @if (certificate.DeactivatedAt is { } released)
+                    {
+                        <span class="ci-xs ci-muted">@L["PluginSeatCertificateReleased", Ui.Date(released), certificate.DeactivatedBy ?? ""]</span>
+                    }
+                    else
+                    {
+                        <span class="ci-xs ci-muted">@L["PluginSeatCertificateImported", Ui.Date(certificate.ImportedAt), certificate.ImportedBy]</span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+
+    <div class="ci-cluster">
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="OpenRequest" Disabled="busy"
+                data-testid="plugin-seat-request" data-ui-id="admin.plugins.assemblies.card.license.seats.request">@L["PluginSeatRequest"]</Button>
+        <label class="ci-pkg-license-upload" data-testid="plugin-seat-import" data-ui-id="admin.plugins.assemblies.card.license.seats.import">
+            <Icon Path="@Icons.Upload" Size="14" />
+            <span>@L["PluginSeatImport"]</span>
+            <InputFile class="visually-hidden" accept=".ciseat,.json" OnChange="ImportAsync" disabled="@busy" aria-label="@L["PluginSeatImportNamed", PluginId]" />
+        </label>
+        @if (Seats.ThisSeat is not null)
+        {
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Unlock" OnClick="OpenDeactivate" Disabled="busy"
+                    data-testid="plugin-seat-deactivate" data-ui-id="admin.plugins.assemblies.card.license.seats.deactivate">@L["PluginSeatDeactivate"]</Button>
+        }
+    </div>
+    <p class="ci-xs ci-text-2">@L["PluginSeatOfflineHint"]</p>
+    @if ((ErrorFor("certificate") ?? ErrorFor("seat")) is { } error)
+    {
+        <Callout Tone="Tone.Error" Dense="true">@error</Callout>
+    }
+
+    @if (Seats.Receipts.Count > 0)
+    {
+        <ul class="ci-pkg-seat-list" data-testid="plugin-seat-receipts">
+            @foreach (var receipt in Seats.Receipts)
+            {
+                <li data-ui-key="@receipt.ReceiptId">
+                    <span class="ci-mono ci-xs">#@receipt.Seat</span>
+                    <span class="ci-xs ci-muted">@L["PluginSeatReceipt", Ui.Date(receipt.ReleasedAt), receipt.ReleasedBy]</span>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Download" OnClick="() => DownloadReceiptAsync(receipt.ReceiptId)" Disabled="busy"
+                            data-ui-id="admin.plugins.assemblies.card.license.seats.receipt">@L["PluginSeatReceiptDownload"]</Button>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+<Dialog @bind-Open="requestOpen" Title="@L["PluginSeatRequestTitle"]" Icon="@Icons.Key" Size="DialogSize.Medium" TestId="plugin-seat-request-dialog">
+    <ChildContent>
+        <div class="ci-stack" data-ui-id="admin.plugins.assemblies.card.license.seats.request-dialog">
+            <p class="ci-small">@L["PluginSeatRequestHint"]</p>
+            <TextField @bind-Value="email" Immediate="true" Type="email" Label="@L["PluginSeatEmail"]" HelperText="@L["PluginSeatEmailHint"]" Id="plugin-seat-email"
+                       Error="@ErrorFor("email")" MaxLength="254" data-testid="plugin-seat-email" />
+            <TextField @bind-Value="seatText" Immediate="true" Label="@L["PluginSeatNumber"]" HelperText="@L["PluginSeatNumberHint", Seats.Count]" Id="plugin-seat-number"
+                       Error="@ErrorFor("seat")" MaxLength="5" />
+            <label class="ci-pkg-license-upload">
+                <Icon Path="@Icons.Upload" Size="14" />
+                <span>@(replacesReceipt is null ? L["PluginSeatAttachReceipt"] : L["PluginSeatReceiptAttached"])</span>
+                <InputFile class="visually-hidden" accept=".ciseatrcpt,.json" OnChange="AttachReceiptAsync" aria-label="@L["PluginSeatAttachReceipt"]" />
+            </label>
+            @if ((ErrorFor("replacesReceipt") ?? ErrorFor("license")) is { } requestError)
+            {
+                <Callout Tone="Tone.Error" Dense="true">@requestError</Callout>
+            }
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => requestOpen = false">@L["Cancel"]</Button>
+        @if (Details.ServiceUrl is not null)
+        {
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Globe" OnClick="ActivateOnlineAsync" Disabled="@(busy || string.IsNullOrWhiteSpace(email))"
+                    data-testid="plugin-seat-online" data-ui-id="admin.plugins.assemblies.card.license.seats.activate-online">@L["PluginSeatActivateOnline"]</Button>
+        }
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" OnClick="ExportRequestAsync" Disabled="@(busy || string.IsNullOrWhiteSpace(email))"
+                data-testid="plugin-seat-request-export">@L["PluginSeatRequestExport"]</Button>
+    </Footer>
+</Dialog>
+
+<Dialog @bind-Open="deactivateOpen" Title="@L["PluginSeatDeactivateTitle"]" Icon="@Icons.Unlock" Tone="Tone.Warning" Size="DialogSize.Medium" TestId="plugin-seat-deactivate-dialog">
+    <ChildContent>
+        <div class="ci-stack" data-ui-id="admin.plugins.assemblies.card.license.seats.deactivate-dialog">
+            <Callout Tone="Tone.Warning" Dense="true">@L["PluginSeatDeactivateWarning", PluginId]</Callout>
+            <TextField @bind-Value="reason" Immediate="true" Label="@L["PluginSeatDeactivateReason"]" Id="plugin-seat-reason" MaxLength="500" Error="@ErrorFor("reason")" />
+            @if (Details.ServiceUrl is not null)
+            {
+                <Checkbox @bind-Value="online" Label="@L["PluginSeatDeactivateOnline"]" />
+            }
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => deactivateOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Unlock" OnClick="DeactivateAsync" Disabled="busy" data-testid="plugin-seat-deactivate-confirm">@L["PluginSeatDeactivateConfirm"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    [Parameter, EditorRequired] public string PluginId { get; set; } = "";
+    [Parameter, EditorRequired] public PluginLicenseInfo License { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private PluginLicenseDetails Details => License.Details!;
+    private PluginLicenseSeatsInfo Seats => Details.Seats;
+
+    private bool busy, requestOpen, deactivateOpen, online;
+    private string? email, seatText, reason, replacesReceipt;
+
+    private void OpenRequest()
+    {
+        FieldErrors.Clear();
+        email = Details.Account.SeatEmails.FirstOrDefault(e => e.Matched)?.Email ?? (Details.Account.CustomerMatched ? Details.Customer.Email : null);
+        seatText = null;
+        replacesReceipt = null;
+        requestOpen = true;
+    }
+
+    private SeatActivationBody? Body()
+    {
+        int? seat = null;
+        if (!string.IsNullOrWhiteSpace(seatText))
+        {
+            if (!int.TryParse(seatText.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number))
+            {
+                FieldErrors["seat"] = [L["PluginSeatNumberHint", Seats.Count]];
+                return null;
+            }
+            seat = number;
+        }
+        return new SeatActivationBody(email ?? "", seat, replacesReceipt);
+    }
+
+    private async Task AttachReceiptAsync(InputFileChangeEventArgs e)
+    {
+        FieldErrors.Remove("replacesReceipt");
+        if (e.File.Size > 16 * 1024)
+        {
+            FieldErrors["replacesReceipt"] = [L["PluginSeatFileTooLarge"]];
+            return;
+        }
+        replacesReceipt = Convert.ToBase64String(await ReadAsync(e.File, 16 * 1024));
+    }
+
+    private async Task ExportRequestAsync()
+    {
+        FieldErrors.Clear();
+        if (Body() is not { } body) return;
+        busy = true;
+        PluginLicenseFileResult? file = null;
+        if (await TryAsync(async () => file = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().CreateActivationRequestAsync(scope, PluginId, body, ct))))
+        {
+            await DownloadAsync(file!);
+            requestOpen = false;
+            Toast.Add(L["PluginSeatRequestExported"], ToastLevel.Success);
+            await OnChanged.InvokeAsync();
+        }
+        busy = false;
+    }
+
+    private async Task ActivateOnlineAsync()
+    {
+        FieldErrors.Clear();
+        if (Body() is not { } body) return;
+        busy = true;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().ActivateOnlineAsync(scope, PluginId, body, ct)), L["PluginSeatActivated"]))
+        {
+            requestOpen = false;
+            await OnChanged.InvokeAsync();
+        }
+        busy = false;
+    }
+
+    private async Task ImportAsync(InputFileChangeEventArgs e)
+    {
+        FieldErrors.Clear();
+        if (e.File.Size > 16 * 1024)
+        {
+            FieldErrors["certificate"] = [L["PluginSeatFileTooLarge"]];
+            return;
+        }
+        busy = true;
+        var content = await ReadAsync(e.File, 16 * 1024);
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().ImportSeatCertificateAsync(scope, PluginId, content, ct)), L["PluginSeatActivated"]))
+            await OnChanged.InvokeAsync();
+        busy = false;
+    }
+
+    private async Task ClaimAsync(int seat)
+    {
+        FieldErrors.Clear();
+        busy = true;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().ClaimSeatAsync(scope, PluginId, new SeatClaimRequest(seat), ct)), L["PluginSeatActivated"]))
+            await OnChanged.InvokeAsync();
+        busy = false;
+    }
+
+    private void OpenDeactivate()
+    {
+        FieldErrors.Clear();
+        reason = null;
+        online = false;
+        deactivateOpen = true;
+    }
+
+    private async Task DeactivateAsync()
+    {
+        FieldErrors.Clear();
+        busy = true;
+        PluginLicenseFileResult? file = null;
+        var body = new SeatDeactivationBody(null, reason, online);
+        if (await TryAsync(async () => file = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().DeactivateSeatAsync(scope, PluginId, body, ct))))
+        {
+            await DownloadAsync(file!);
+            deactivateOpen = false;
+            Toast.Add(file!.Message, ToastLevel.Success);
+            await OnChanged.InvokeAsync();
+        }
+        busy = false;
+    }
+
+    private async Task DownloadReceiptAsync(string receiptId)
+    {
+        PluginLicenseFileResult? file = null;
+        if (await TryAsync(async () => file = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().GetReceiptAsync(scope, PluginId, receiptId, ct))))
+            await DownloadAsync(file!);
+    }
+
+    private async Task DownloadAsync(PluginLicenseFileResult file)
+    {
+        try { await JS.InvokeVoidAsync("ci.downloadText", file.FileName, file.ContentType, Encoding.UTF8.GetString(file.Content)); }
+        catch (JSException) { Toast.Add(L["PluginSeatDownloadFailed"], ToastLevel.Error); }
+        catch (JSDisconnectedException) { }
+    }
+
+    private async Task<byte[]> ReadAsync(IBrowserFile file, long max)
+    {
+        await using var stream = file.OpenReadStream(max, Aborted);
+        using var buffer = new MemoryStream();
+        await stream.CopyToAsync(buffer, Aborted);
+        return buffer.ToArray();
+    }
+}

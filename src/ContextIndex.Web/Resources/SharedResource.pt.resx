@@ -5989,4 +5989,86 @@
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Apenas as chaves de administradores podem ter o âmbito admin.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>As chaves com o âmbito admin não podem ser limitadas a projetos.</value></data>
   <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>Perfil de embedding não encontrado.</value></data>
+  <data name="PluginLicenseFormat2" xml:space="preserve"><value>Formato 2 (lugares)</value></data>
+  <data name="PluginLicenseExpiringSoon" xml:space="preserve"><value>A licença expira dentro de {0} dia(s), em {1}. Aplique aqui o ficheiro de licença renovado; não é necessário reinstalar o plugin.</value></data>
+  <data name="PluginLicenseCustomer" xml:space="preserve"><value>Cliente</value></data>
+  <data name="PluginLicenseEmailMatches" xml:space="preserve"><value>Corresponde à conta {0}</value></data>
+  <data name="PluginLicenseEmailMismatch" xml:space="preserve"><value>O e-mail não corresponde a nenhuma conta</value></data>
+  <data name="PluginLicenseEmailRule" xml:space="preserve"><value>O e-mail da licença tem de corresponder a</value></data>
+  <data name="PluginLicenseEmailRule_any-administrator" xml:space="preserve"><value>Qualquer conta de administrador</value></data>
+  <data name="PluginLicenseEmailRule_specific-user" xml:space="preserve"><value>Uma conta escolhida</value></data>
+  <data name="PluginLicenseEdition" xml:space="preserve"><value>Edição</value></data>
+  <data name="PluginLicenseBundle" xml:space="preserve"><value>Plugins da licença</value></data>
+  <data name="PluginLicenseLineage" xml:space="preserve"><value>Licença · subscrição</value></data>
+  <data name="PluginLicensePaste" xml:space="preserve"><value>Colar licença</value></data>
+  <data name="PluginLicenseRenewHint" xml:space="preserve"><value>As renovações, os lugares adicionais e as alterações de lugar são novos ficheiros de licença: aplique-os aqui; o plugin continua a funcionar e não tem de ser reinstalado.</value></data>
+  <data name="PluginLicensePasteTitle" xml:space="preserve"><value>Colar um ficheiro de licença</value></data>
+  <data name="PluginLicensePasteHint" xml:space="preserve"><value>Cole o conteúdo do ficheiro .cilic do editor (por exemplo, de um e-mail).</value></data>
+  <data name="PluginLicensePasteLabel" xml:space="preserve"><value>Conteúdo do ficheiro de licença</value></data>
+  <data name="PluginLicensePasteApply" xml:space="preserve"><value>Aplicar licença</value></data>
+  <data name="PluginLicenseDaysLeft" xml:space="preserve"><value>faltam {0} dia(s)</value></data>
+  <data name="PluginLicenseDaysAgo" xml:space="preserve"><value>expirou há {0} dia(s)</value></data>
+  <data name="PluginLicenseState_expiring-soon" xml:space="preserve"><value>Expira em breve</value></data>
+  <data name="PluginLicenseState_seat-not-activated" xml:space="preserve"><value>Lugar não ativado</value></data>
+  <data name="PluginLicenseState_email-mismatch" xml:space="preserve"><value>E-mail não corresponde</value></data>
+  <data name="PluginLicenseState_signature-invalid" xml:space="preserve"><value>Assinatura inválida</value></data>
+  <data name="PluginLicenseFormat1Binding" xml:space="preserve"><value>Associada a uma instalação (formato 1)</value></data>
+  <data name="PluginSeatsTitle" xml:space="preserve"><value>Lugares</value></data>
+  <data name="PluginSeatsCount" xml:space="preserve"><value>{0} lugar(es) por {1}</value></data>
+  <data name="PluginSeatKind_installation" xml:space="preserve"><value>instalação</value></data>
+  <data name="PluginSeatKind_server" xml:space="preserve"><value>servidor</value></data>
+  <data name="PluginSeatThis" xml:space="preserve"><value>Lugar {0} ativo aqui ({1})</value></data>
+  <data name="PluginSeatSource_license" xml:space="preserve"><value>atribuído na licença</value></data>
+  <data name="PluginSeatSource_claim" xml:space="preserve"><value>ativado localmente</value></data>
+  <data name="PluginSeatSource_certificate" xml:space="preserve"><value>certificado de lugar</value></data>
+  <data name="PluginSeatInstallation" xml:space="preserve"><value>Instalação {0} · servidor {1}</value></data>
+  <data name="PluginSeatEmailMismatch" xml:space="preserve"><value>E-mail do lugar {0}:</value></data>
+  <data name="PluginSeatReserved" xml:space="preserve"><value>reservado, ainda não ativado</value></data>
+  <data name="PluginSeatHere" xml:space="preserve"><value>Esta instalação</value></data>
+  <data name="PluginSeatReleased" xml:space="preserve"><value>Libertado</value></data>
+  <data name="PluginSeatClaim" xml:space="preserve"><value>Ativar aqui</value></data>
+  <data name="PluginSeatCertificateReleased" xml:space="preserve"><value>libertado em {0} por {1}</value></data>
+  <data name="PluginSeatCertificateImported" xml:space="preserve"><value>importado em {0} por {1}</value></data>
+  <data name="PluginSeatRequest" xml:space="preserve"><value>Pedir um lugar</value></data>
+  <data name="PluginSeatImport" xml:space="preserve"><value>Importar certificado de lugar</value></data>
+  <data name="PluginSeatImportNamed" xml:space="preserve"><value>Importar um certificado de lugar para {0}</value></data>
+  <data name="PluginSeatDeactivate" xml:space="preserve"><value>Libertar lugar</value></data>
+  <data name="PluginSeatOfflineHint" xml:space="preserve"><value>As instalações sem ligação trocam ficheiros com o editor: exporte um pedido, envie-o e importe o certificado de lugar que receber. Libertar um lugar cria um recibo assinado para o editor.</value></data>
+  <data name="PluginSeatReceipt" xml:space="preserve"><value>Recibo de {0}, libertado por {1}</value></data>
+  <data name="PluginSeatReceiptDownload" xml:space="preserve"><value>Transferir recibo</value></data>
+  <data name="PluginSeatRequestTitle" xml:space="preserve"><value>Pedir um lugar ao editor</value></data>
+  <data name="PluginSeatRequestHint" xml:space="preserve"><value>O pedido é assinado com a chave desta instalação. Envie o ficheiro ao editor; receberá um certificado de lugar para importar. Para transferir um lugar de outro dispositivo, anexe o respetivo recibo de libertação.</value></data>
+  <data name="PluginSeatEmail" xml:space="preserve"><value>E-mail do titular do lugar</value></data>
+  <data name="PluginSeatEmailHint" xml:space="preserve"><value>Tem de ser o e-mail de uma conta ativa desta instalação.</value></data>
+  <data name="PluginSeatNumber" xml:space="preserve"><value>Número do lugar (opcional)</value></data>
+  <data name="PluginSeatNumberHint" xml:space="preserve"><value>De 1 a {0}; vazio para qualquer lugar livre.</value></data>
+  <data name="PluginSeatAttachReceipt" xml:space="preserve"><value>Anexar recibo de libertação</value></data>
+  <data name="PluginSeatReceiptAttached" xml:space="preserve"><value>Recibo anexado</value></data>
+  <data name="PluginSeatActivateOnline" xml:space="preserve"><value>Ativar online</value></data>
+  <data name="PluginSeatRequestExport" xml:space="preserve"><value>Transferir pedido</value></data>
+  <data name="PluginSeatDeactivateTitle" xml:space="preserve"><value>Libertar este lugar</value></data>
+  <data name="PluginSeatDeactivateWarning" xml:space="preserve"><value>{0} deixa de imediato o trabalho sujeito a licença nesta instalação; os respetivos dados são mantidos. Envie o recibo ao editor para que o lugar possa ser utilizado noutra instalação.</value></data>
+  <data name="PluginSeatDeactivateReason" xml:space="preserve"><value>Motivo (opcional)</value></data>
+  <data name="PluginSeatDeactivateOnline" xml:space="preserve"><value>Comunicar também a libertação ao serviço de licenças do editor</value></data>
+  <data name="PluginSeatDeactivateConfirm" xml:space="preserve"><value>Libertar e transferir recibo</value></data>
+  <data name="PluginSeatFileTooLarge" xml:space="preserve"><value>Um ficheiro de lugar tem no máximo 16 KB.</value></data>
+  <data name="PluginSeatRequestExported" xml:space="preserve"><value>O pedido de ativação foi transferido. Envie-o ao editor.</value></data>
+  <data name="PluginSeatActivated" xml:space="preserve"><value>O lugar está ativo nesta instalação.</value></data>
+  <data name="PluginSeatDownloadFailed" xml:space="preserve"><value>Não foi possível transferir o ficheiro.</value></data>
+  <data name="PluginLicensesTitle" xml:space="preserve"><value>Licenças</value></data>
+  <data name="PluginLicensesDescription" xml:space="preserve"><value>Todas as licenças de plugins instaladas com o respetivo estado. As licenças são verificadas sem ligação; o ContextIndex avisa os administradores antes de uma licença expirar.</value></data>
+  <data name="PluginLicensesEmpty" xml:space="preserve"><value>Não está instalada nenhuma licença de plugin.</value></data>
+  <data name="PluginLicenseSettings" xml:space="preserve"><value>Definições de licenças</value></data>
+  <data name="PluginLicenseWarningDays" xml:space="preserve"><value>Avisar antes de expirar (dias)</value></data>
+  <data name="PluginLicenseWarningDaysHint" xml:space="preserve"><value>De 1 a 365. Os administradores são avisados nessa altura e novamente 7 dias e 1 dia antes.</value></data>
+  <data name="PluginLicenseEmailRuleHint" xml:space="preserve"><value>O e-mail do cliente de uma licença tem de pertencer a esta conta. Os e-mails dos lugares têm de pertencer a uma conta ativa.</value></data>
+  <data name="PluginLicenseEmailUser" xml:space="preserve"><value>Conta</value></data>
+  <data name="PluginLicenseAccountsHint" xml:space="preserve"><value>Atualmente, os e-mails são comparados com as contas de utilizador desta instalação; mais tarde, uma conta na nuvem ContextIndex poderá assumir esta função.</value></data>
+  <data name="PluginLicenseSettingsSaved" xml:space="preserve"><value>As definições de licenças foram guardadas.</value></data>
+  <data name="NtfType_plugin_license_expiring" xml:space="preserve"><value>Licença de plugin prestes a expirar</value></data>
+  <data name="NtfTitle_plugin_license_expiring" xml:space="preserve"><value>A licença de {0} expira dentro de {1} dia(s)</value></data>
+  <data name="NtfBody_plugin_license_expiring" xml:space="preserve"><value>Expira em {2}. Aplique o ficheiro de licença renovado na página de plugins; não é necessário reinstalar.</value></data>
+  <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>Problema de licença de plugin</value></data>
+  <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>Problema de licença de {0}: {1}</value></data>
+  <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} As funcionalidades sujeitas a licença podem estar desativadas; os dados existentes são mantidos.</value></data>
 </root>

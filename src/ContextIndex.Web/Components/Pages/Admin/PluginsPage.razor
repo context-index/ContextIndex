@@ -207,6 +207,8 @@
         }
     </section>
 
+    <PluginLicensesSection Licenses="licenseEntries" OnChanged="LoadAsync" />
+
     <Section Flush="true" data-testid="plugin-approvals">
         <TitleContent>@L["PluginApprovals"] <Badge>@approvals.Count</Badge></TitleContent>
         <ChildContent>
@@ -468,6 +470,7 @@
     private bool approveOpen;
     private PluginInfo? approving;
     private string? confirmId;
+    private IReadOnlyList<PluginLicenseEntry> licenseEntries = [];
     private string? approvalNote;
 
     protected override Task OnInitializedAsync() => LoadAsync();
@@ -476,6 +479,7 @@
     {
         loading = true;
         await TryAsync(async () => Apply(await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().GetOverviewAsync(scope, ct))));
+        await TryAsync(async () => licenseEntries = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().ListAsync(ct)));
         loading = false;
     }
 

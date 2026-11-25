@@ -5989,4 +5989,86 @@
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Nur Schlüssel von Administratoren können den Bereich admin haben.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Schlüssel mit dem Bereich admin können nicht auf Projekte beschränkt werden.</value></data>
   <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>Embedding-Profil nicht gefunden.</value></data>
+  <data name="PluginLicenseFormat2" xml:space="preserve"><value>Format 2 (Plätze)</value></data>
+  <data name="PluginLicenseExpiringSoon" xml:space="preserve"><value>Die Lizenz läuft in {0} Tag(en) ab, am {1}. Spiel die verlängerte Lizenzdatei hier ein; du musst das Plugin nicht neu installieren.</value></data>
+  <data name="PluginLicenseCustomer" xml:space="preserve"><value>Kunde</value></data>
+  <data name="PluginLicenseEmailMatches" xml:space="preserve"><value>Passt zum Konto {0}</value></data>
+  <data name="PluginLicenseEmailMismatch" xml:space="preserve"><value>E-Mail passt zu keinem Konto</value></data>
+  <data name="PluginLicenseEmailRule" xml:space="preserve"><value>Lizenz-E-Mail muss passen zu</value></data>
+  <data name="PluginLicenseEmailRule_any-administrator" xml:space="preserve"><value>Einem beliebigen Administratorkonto</value></data>
+  <data name="PluginLicenseEmailRule_specific-user" xml:space="preserve"><value>Einem ausgewählten Konto</value></data>
+  <data name="PluginLicenseEdition" xml:space="preserve"><value>Edition</value></data>
+  <data name="PluginLicenseBundle" xml:space="preserve"><value>Plugins in der Lizenz</value></data>
+  <data name="PluginLicenseLineage" xml:space="preserve"><value>Lizenz · Abonnement</value></data>
+  <data name="PluginLicensePaste" xml:space="preserve"><value>Lizenz einfügen</value></data>
+  <data name="PluginLicenseRenewHint" xml:space="preserve"><value>Verlängerungen, zusätzliche Plätze und Platzwechsel sind neue Lizenzdateien: Spiel sie hier ein, das Plugin läuft weiter und muss nicht neu installiert werden.</value></data>
+  <data name="PluginLicensePasteTitle" xml:space="preserve"><value>Lizenzdatei einfügen</value></data>
+  <data name="PluginLicensePasteHint" xml:space="preserve"><value>Füge den Inhalt der .cilic-Datei des Herausgebers ein (zum Beispiel aus einer E-Mail).</value></data>
+  <data name="PluginLicensePasteLabel" xml:space="preserve"><value>Inhalt der Lizenzdatei</value></data>
+  <data name="PluginLicensePasteApply" xml:space="preserve"><value>Lizenz anwenden</value></data>
+  <data name="PluginLicenseDaysLeft" xml:space="preserve"><value>noch {0} Tag(e)</value></data>
+  <data name="PluginLicenseDaysAgo" xml:space="preserve"><value>seit {0} Tag(en) abgelaufen</value></data>
+  <data name="PluginLicenseState_expiring-soon" xml:space="preserve"><value>Läuft bald ab</value></data>
+  <data name="PluginLicenseState_seat-not-activated" xml:space="preserve"><value>Platz nicht aktiviert</value></data>
+  <data name="PluginLicenseState_email-mismatch" xml:space="preserve"><value>E-Mail passt nicht</value></data>
+  <data name="PluginLicenseState_signature-invalid" xml:space="preserve"><value>Signatur ungültig</value></data>
+  <data name="PluginLicenseFormat1Binding" xml:space="preserve"><value>An eine Installation gebunden (Format 1)</value></data>
+  <data name="PluginSeatsTitle" xml:space="preserve"><value>Plätze</value></data>
+  <data name="PluginSeatsCount" xml:space="preserve"><value>{0} Platz/Plätze pro {1}</value></data>
+  <data name="PluginSeatKind_installation" xml:space="preserve"><value>Installation</value></data>
+  <data name="PluginSeatKind_server" xml:space="preserve"><value>Server</value></data>
+  <data name="PluginSeatThis" xml:space="preserve"><value>Platz {0} hier aktiv ({1})</value></data>
+  <data name="PluginSeatSource_license" xml:space="preserve"><value>in der Lizenz zugewiesen</value></data>
+  <data name="PluginSeatSource_claim" xml:space="preserve"><value>lokal aktiviert</value></data>
+  <data name="PluginSeatSource_certificate" xml:space="preserve"><value>Platzzertifikat</value></data>
+  <data name="PluginSeatInstallation" xml:space="preserve"><value>Installation {0} · Server {1}</value></data>
+  <data name="PluginSeatEmailMismatch" xml:space="preserve"><value>Platz-E-Mail {0}:</value></data>
+  <data name="PluginSeatReserved" xml:space="preserve"><value>reserviert, noch nicht aktiviert</value></data>
+  <data name="PluginSeatHere" xml:space="preserve"><value>Diese Installation</value></data>
+  <data name="PluginSeatReleased" xml:space="preserve"><value>Freigegeben</value></data>
+  <data name="PluginSeatClaim" xml:space="preserve"><value>Hier aktivieren</value></data>
+  <data name="PluginSeatCertificateReleased" xml:space="preserve"><value>freigegeben am {0} von {1}</value></data>
+  <data name="PluginSeatCertificateImported" xml:space="preserve"><value>importiert am {0} von {1}</value></data>
+  <data name="PluginSeatRequest" xml:space="preserve"><value>Platz anfordern</value></data>
+  <data name="PluginSeatImport" xml:space="preserve"><value>Platzzertifikat importieren</value></data>
+  <data name="PluginSeatImportNamed" xml:space="preserve"><value>Platzzertifikat für {0} importieren</value></data>
+  <data name="PluginSeatDeactivate" xml:space="preserve"><value>Platz freigeben</value></data>
+  <data name="PluginSeatOfflineHint" xml:space="preserve"><value>Offline-Installationen tauschen Dateien mit dem Herausgeber aus: Exportiere eine Anforderung, schick sie ab und importiere das Platzzertifikat, das du erhältst. Gibst du einen Platz frei, entsteht eine signierte Quittung für den Herausgeber.</value></data>
+  <data name="PluginSeatReceipt" xml:space="preserve"><value>Quittung vom {0}, freigegeben von {1}</value></data>
+  <data name="PluginSeatReceiptDownload" xml:space="preserve"><value>Quittung herunterladen</value></data>
+  <data name="PluginSeatRequestTitle" xml:space="preserve"><value>Platz beim Herausgeber anfordern</value></data>
+  <data name="PluginSeatRequestHint" xml:space="preserve"><value>Die Anforderung wird mit dem Schlüssel dieser Installation signiert. Schick die Datei an den Herausgeber; du erhältst ein Platzzertifikat zum Importieren. Ziehst du einen Platz von einem anderen Gerät um, häng dessen Freigabequittung an.</value></data>
+  <data name="PluginSeatEmail" xml:space="preserve"><value>E-Mail der Person mit dem Platz</value></data>
+  <data name="PluginSeatEmailHint" xml:space="preserve"><value>Muss die E-Mail eines aktiven Kontos dieser Installation sein.</value></data>
+  <data name="PluginSeatNumber" xml:space="preserve"><value>Platznummer (optional)</value></data>
+  <data name="PluginSeatNumberHint" xml:space="preserve"><value>1 bis {0}; leer für einen beliebigen freien Platz.</value></data>
+  <data name="PluginSeatAttachReceipt" xml:space="preserve"><value>Freigabequittung anhängen</value></data>
+  <data name="PluginSeatReceiptAttached" xml:space="preserve"><value>Quittung angehängt</value></data>
+  <data name="PluginSeatActivateOnline" xml:space="preserve"><value>Online aktivieren</value></data>
+  <data name="PluginSeatRequestExport" xml:space="preserve"><value>Anforderung herunterladen</value></data>
+  <data name="PluginSeatDeactivateTitle" xml:space="preserve"><value>Diesen Platz freigeben</value></data>
+  <data name="PluginSeatDeactivateWarning" xml:space="preserve"><value>{0} beendet die lizenzpflichtige Arbeit auf dieser Installation sofort; seine Daten bleiben erhalten. Schick die Quittung an den Herausgeber, damit der Platz auf einer anderen Installation genutzt werden kann.</value></data>
+  <data name="PluginSeatDeactivateReason" xml:space="preserve"><value>Grund (optional)</value></data>
+  <data name="PluginSeatDeactivateOnline" xml:space="preserve"><value>Freigabe auch an den Lizenzdienst des Herausgebers melden</value></data>
+  <data name="PluginSeatDeactivateConfirm" xml:space="preserve"><value>Freigeben und Quittung herunterladen</value></data>
+  <data name="PluginSeatFileTooLarge" xml:space="preserve"><value>Eine Platzdatei hat höchstens 16 KB.</value></data>
+  <data name="PluginSeatRequestExported" xml:space="preserve"><value>Die Aktivierungsanforderung wurde heruntergeladen. Schick sie an den Herausgeber.</value></data>
+  <data name="PluginSeatActivated" xml:space="preserve"><value>Der Platz ist auf dieser Installation aktiv.</value></data>
+  <data name="PluginSeatDownloadFailed" xml:space="preserve"><value>Die Datei konnte nicht heruntergeladen werden.</value></data>
+  <data name="PluginLicensesTitle" xml:space="preserve"><value>Lizenzen</value></data>
+  <data name="PluginLicensesDescription" xml:space="preserve"><value>Alle installierten Plugin-Lizenzen mit ihrem Zustand. Lizenzen werden offline geprüft; ContextIndex benachrichtigt die Administratoren, bevor eine Lizenz abläuft.</value></data>
+  <data name="PluginLicensesEmpty" xml:space="preserve"><value>Keine Plugin-Lizenz installiert.</value></data>
+  <data name="PluginLicenseSettings" xml:space="preserve"><value>Lizenzeinstellungen</value></data>
+  <data name="PluginLicenseWarningDays" xml:space="preserve"><value>Vor Ablauf warnen (Tage)</value></data>
+  <data name="PluginLicenseWarningDaysHint" xml:space="preserve"><value>1 bis 365. Die Administratoren werden dann benachrichtigt und erneut 7 Tage und 1 Tag vorher.</value></data>
+  <data name="PluginLicenseEmailRuleHint" xml:space="preserve"><value>Die Kunden-E-Mail einer Lizenz muss zu diesem Konto gehören. Platz-E-Mails müssen zu einem beliebigen aktiven Konto gehören.</value></data>
+  <data name="PluginLicenseEmailUser" xml:space="preserve"><value>Konto</value></data>
+  <data name="PluginLicenseAccountsHint" xml:space="preserve"><value>Heute werden E-Mails mit den Benutzerkonten dieser Installation abgeglichen; später kann ein ContextIndex-Cloud-Konto diese Rolle übernehmen.</value></data>
+  <data name="PluginLicenseSettingsSaved" xml:space="preserve"><value>Die Lizenzeinstellungen wurden gespeichert.</value></data>
+  <data name="NtfType_plugin_license_expiring" xml:space="preserve"><value>Plugin-Lizenz läuft bald ab</value></data>
+  <data name="NtfTitle_plugin_license_expiring" xml:space="preserve"><value>Die Lizenz von {0} läuft in {1} Tag(en) ab</value></data>
+  <data name="NtfBody_plugin_license_expiring" xml:space="preserve"><value>Sie läuft am {2} ab. Spiel die verlängerte Lizenzdatei auf der Plugin-Seite ein; eine Neuinstallation ist nicht nötig.</value></data>
+  <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>Problem mit einer Plugin-Lizenz</value></data>
+  <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>Lizenzproblem bei {0}: {1}</value></data>
+  <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} Lizenzpflichtige Funktionen können deaktiviert sein; vorhandene Daten bleiben erhalten.</value></data>
 </root>
