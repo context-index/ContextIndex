@@ -39,7 +39,7 @@
             </Sidebar>
             <TopBar>
                 <TopBar Crumbs="Crumbs" UserName="@(context.User.Identity?.Name ?? "")" Role="@RoleOf(context.User)" NavCollapsed="navCollapsed" DrawerOpen="drawerOpen"
-                        HasNews="@WhatsNew.HasUnseen" DocumentationBaseUrl="@Options.Documentation.BaseUrl"
+                        HasNews="@WhatsNew.HasUnseen" DocumentationBaseUrl="@Options.Documentation.BaseUrl" ShowSupport="@Options.Support.Enabled"
                         OnToggleCollapse="() => navCollapsed = !navCollapsed" OnOpenDrawer="() => drawerOpen = true">
                     <Search><GlobalSearch /></Search>
                     <Status>

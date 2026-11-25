@@ -39,6 +39,13 @@
 .ci-command:hover { border-color: var(--ci-control-border); color: var(--ci-text-2); text-decoration: none; }
 .ci-command-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ci-topbar-tools { flex: none; display: flex; align-items: center; gap: 8px; }
+/* The support heart: a plain tool button; on hover and keyboard focus the heart takes the sponsor pink of the support page (calm, no motion). */
+.ci-topbar ::deep .ci-topbar-support:hover, .ci-topbar ::deep .ci-topbar-support:focus-visible { color: #db61a2; }
+.ci-topbar ::deep .ci-topbar-support:hover .ci-icon { fill: color-mix(in srgb, #db61a2 22%, transparent); }
+/* Small phones: the tools keep one row; the support page stays one tap away in the navigation drawer. */
+@media (max-width: 419.98px) {
+    .ci-topbar ::deep .ci-topbar-support { display: none; }
+}
 @container ci-command (max-width: 239.98px) {
     .ci-command ::deep .ci-command-kbd { display: none; }
 }

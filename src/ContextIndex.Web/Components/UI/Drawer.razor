@@ -1,8 +1,10 @@
 @inject IJSRuntime JS
 @inject IStringLocalizer<SharedResource> L
 @implements IAsyncDisposable
-@* Side sheet on the native <dialog> element (modal, Escape closes, focus returns to the opener). *@
+@* Side sheet on the native <dialog> element (modal, Escape closes, focus returns to the opener; with LightDismiss a click on the scrim
+   closes it too, js/ci.js). *@
 <dialog @ref="element" class="ci-drawer ci-drawer-@Side @Class" aria-labelledby="@(Open ? titleId : null)" aria-label="@(Open ? null : Title)" data-testid="@TestId"
+        data-ci-light-dismiss="@(LightDismiss ? "true" : null)"
         @onclose="HandleClosed">
     @if (Open)
     {
@@ -31,6 +33,8 @@
     [Parameter] public string Side { get; set; } = "end";
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public RenderFragment? Footer { get; set; }
+    /// <summary>A click or tap on the scrim outside the sheet closes it (only for sheets without unsaved input, e.g. the notifications).</summary>
+    [Parameter] public bool LightDismiss { get; set; }
     [Parameter] public string? TestId { get; set; }
     [Parameter] public string? Class { get; set; }
 
