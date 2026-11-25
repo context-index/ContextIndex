@@ -22,6 +22,9 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
     private SystemSettings? cached;
     private DateTimeOffset cachedAt;
 
+    /// <summary>Forgets the cached settings: the next read comes from the database (a change by another process was signalled).</summary>
+    public void Invalidate() => cached = null;
+
     public async Task<SystemSettings> GetAsync(CancellationToken cancellationToken = default)
     {
         var current = cached;

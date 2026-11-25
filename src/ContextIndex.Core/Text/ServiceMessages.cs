@@ -92,6 +92,7 @@ public static class ServiceMessages
     public const string PermissionUnknownUser = "Unknown user.";
     public const string PermissionNotFound = "Permission not found.";
     public const string AdministratorRequired = "Administrator permission is required.";
+    public const string EmbeddingProfileNotFound = "Embedding profile not found.";
     public const string ApiKeySignInRequired = "API keys can only be created by signed-in users.";
     public const string ApiKeyOtherUsersAdminOnly = "Only administrators can create keys for other users.";
     public const string ApiKeyNameRequired = "A name of 1-100 characters is required.";
