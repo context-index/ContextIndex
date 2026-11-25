@@ -2695,7 +2695,7 @@
   <data name="AiSettingsHint" xml:space="preserve"><value>Standards für alle Unterhaltungen; Benutzer können Temperatur, Antwortlänge und Beleg-Budget pro Unterhaltung ändern.</value></data>
   <data name="AiHistoryTurns" xml:space="preserve"><value>Frühere Runden im Prompt</value></data>
   <data name="AiThreads" xml:space="preserve"><value>CPU-Threads</value></data>
-  <data name="AiThreadsHint" xml:space="preserve"><value>0 = automatisch (etwa die Hälfte {0, plural, one {des # logischen Prozessors} other {der # logischen Prozessoren}}).</value></data>
+  <data name="AiThreadsHint" xml:space="preserve"><value>0 = automatisch: {0, plural, one {# Thread} other {# Threads}} auf diesem Server (die Hälfte der logischen Prozessoren, etwa die physischen Kerne; bei 4 oder weniger alle; höchstens 32). Höchstens 4, wenn das ganze Modell auf der GPU läuft.</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>GPU-Schichten</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Gleichzeitige Generierungen</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Wartende Fragen (Warteschlange)</value></data>

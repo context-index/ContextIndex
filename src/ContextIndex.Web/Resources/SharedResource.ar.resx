@@ -2695,7 +2695,7 @@
   <data name="AiSettingsHint" xml:space="preserve"><value>القيم الافتراضية لجميع المحادثات؛ ويمكن للمستخدمين تجاوز درجة الحرارة وطول الإجابة وميزانية الأدلة لكل محادثة.</value></data>
   <data name="AiHistoryTurns" xml:space="preserve"><value>جولات المحادثة السابقة في الموجّه</value></data>
   <data name="AiThreads" xml:space="preserve"><value>مؤشرات ترابط CPU</value></data>
-  <data name="AiThreadsHint" xml:space="preserve"><value>0 = تلقائي ({0, plural, zero {نحو نصف المعالجات المنطقية البالغ عددها #} one {نحو نصف المعالج المنطقي الوحيد} two {نحو نصف المعالجين المنطقيين} few {نحو نصف المعالجات المنطقية البالغ عددها #} many {نحو نصف المعالجات المنطقية البالغ عددها #} other {نحو نصف المعالجات المنطقية البالغ عددها #}}).</value></data>
+  <data name="AiThreadsHint" xml:space="preserve"><value>0 = تلقائي: {0, plural, zero {# مؤشر ترابط} one {مؤشر ترابط واحد} two {مؤشرا ترابط} few {# مؤشرات ترابط} many {# مؤشرَ ترابط} other {# مؤشر ترابط}} على هذا الخادم (نصف المعالجات المنطقية، أي ما يقارب عدد الأنوية الفعلية؛ وجميعها إذا كان عددها 4 أو أقل؛ و32 على الأكثر). وعندما يعمل النموذج كله على وحدة GPU يكون العدد 4 على الأكثر.</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>طبقات GPU</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>عمليات التوليد المتزامنة</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>الأسئلة المنتظرة (قائمة الانتظار)</value></data>
