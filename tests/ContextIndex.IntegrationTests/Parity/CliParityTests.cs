@@ -1,0 +1,226 @@
+using System.Text.Json;
+using ContextIndex.Cli.Framework;
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Security;
+using ContextIndex.Modules.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.IntegrationTests.Parity;
+
+/// <summary>
+/// The command-line tool in this process: parsing and help, remote mode against the test server (the HTTP API with an API key from a file;
+/// the key's owner is the audited actor) and local mode on a temporary data directory (audited as cli:&lt;user&gt;, change signals for a
+/// running server, the folder kind chosen from the files).
+/// </summary>
+[Collection(nameof(CliParityTests))]
+public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixture<CliParityTests.Fixture>
+{
+    public sealed class Fixture : WebTestFactory, IAsyncLifetime
+    {
+        public string AdminKeyFile { get; } = Path.Combine(Path.GetTempPath(), "ci-cli-admin-" + Guid.NewGuid().ToString("N") + ".key");
+        public string ReadKeyFile { get; } = Path.Combine(Path.GetTempPath(), "ci-cli-read-" + Guid.NewGuid().ToString("N") + ".key");
+        public string LocalData { get; } = TestPaths.NewTempDirectory("ci-cli-local-");
+
+        public async ValueTask InitializeAsync()
+        {
+            var admin = await EnsureAdminAsync();
+            await CreateIndexedProjectAsync("alpha", new Dictionary<string, string> { ["alpha.md"] = "# Alpha\n\nAlpha content.\n" });
+            await CreateIndexedProjectAsync("beta", new Dictionary<string, string> { ["beta.md"] = "# Beta\n" });
+            await File.WriteAllTextAsync(AdminKeyFile, await CreateScopedKeyAsync(admin, [ApiKeyScopes.Admin]));
+            await File.WriteAllTextAsync(ReadKeyFile, await CreateKeyAsync(admin));
+            RemoteApi.HandlerFactory = () => Server.CreateHandler();
+        }
+
+        public override async ValueTask DisposeAsync()
+        {
+            RemoteApi.HandlerFactory = null;
+            File.Delete(AdminKeyFile);
+            File.Delete(ReadKeyFile);
+            TestPaths.TryDeleteDirectory(LocalData);
+            await base.DisposeAsync();
+        }
+    }
+
+    private sealed record Result(int ExitCode, string Output, string Error);
+
+    private static async Task<Result> RunAsync(params string[] args)
+    {
+        var output = new StringWriter();
+        var error = new StringWriter();
+        var exit = await CliApplication.RunAsync(args, output, error, new StringReader(""), inputRedirected: true);
+        return new Result(exit, output.ToString(), error.ToString());
+    }
+
+    private Task<Result> RemoteAsync(params string[] args) => RunAsync([.. args, "--server", "http://localhost", "--api-key-file", fixture.AdminKeyFile]);
+
+    private Task<Result> LocalAsync(params string[] args) => RunAsync([.. args, "--data", fixture.LocalData]);
+
+    private async Task<AuditEvent> AuditedAsync(string action)
+    {
+        using var scope = fixture.Services.CreateScope();
+        var match = await scope.ServiceProvider.GetRequiredService<IIdentityDb>().AuditEvents.AsNoTracking().Where(e => e.Action == action)
+            .OrderByDescending(e => e.Id).FirstOrDefaultAsync(TestContext.Current.CancellationToken);
+        Assert.True(match is not null, $"No audit event {action}.");
+        return match!;
+    }
+
+    [Fact]
+    public async Task Help_is_generated_from_the_catalog_and_options_are_checked()
+    {
+        var help = await RunAsync("--help");
+        Assert.Equal(0, help.ExitCode);
+        foreach (var command in CliCatalog.All) Assert.Contains(command.Name, help.Output, StringComparison.Ordinal);
+        var add = await RunAsync("projects", "add", "--help");
+        Assert.Contains("HTTP API: POST /api/v1/manage/projects", add.Output, StringComparison.Ordinal);
+        Assert.Contains("Audited: project.created", add.Output, StringComparison.Ordinal);
+        var unknown = await RunAsync("projects", "frobnicate");
+        Assert.Equal(2, unknown.ExitCode);
+        Assert.StartsWith("error: Unknown command 'projects frobnicate'.", unknown.Error, StringComparison.Ordinal);
+        var remoteOnly = await RunAsync("embedding", "hardware", "pin", "default", "cpu");
+        Assert.Equal(2, remoteOnly.ExitCode);
+        Assert.Contains("--server", remoteOnly.Error, StringComparison.Ordinal);
+        var localOnly = await RunAsync("migrate", "--server", "http://localhost");
+        Assert.Equal(2, localOnly.ExitCode);
+        Assert.StartsWith("error: Unknown option '--server' for 'migrate'.", localOnly.Error, StringComparison.Ordinal);
+        var flagWithValue = await RunAsync("projects", "list", "--json=yes");
+        Assert.StartsWith("error: The option '--json' takes no value.", flagWithValue.Error, StringComparison.Ordinal);
+        var badServer = await RunAsync("users", "list", "--server", "ftp://example", "--api-key-file", fixture.AdminKeyFile);
+        Assert.StartsWith("error: --server must be an http or https address", badServer.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Remote_users_are_created_and_listed_as_the_key_owner_and_a_read_only_key_gets_exit_code_4()
+    {
+        Environment.SetEnvironmentVariable("CONTEXTINDEX_USER_PASSWORD", "Remote-Cli-Password-1");
+        try
+        {
+            var created = await RemoteAsync("users", "create", "remote-cli-user", "--role", "reader", "--display-name", "Remote CLI");
+            Assert.True(created.ExitCode == 0, created.Error);
+            var audit = await AuditedAsync("user.created");
+            Assert.Equal("api", audit.Channel);
+            var list = await RemoteAsync("users", "list", "--json");
+            Assert.Contains("remote-cli-user", list.Output, StringComparison.Ordinal);
+            Assert.Equal(JsonValueKind.Array, JsonDocument.Parse(list.Output).RootElement.ValueKind);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("CONTEXTINDEX_USER_PASSWORD", null);
+        }
+        var refused = await RunAsync("users", "list", "--server", "http://localhost", "--api-key-file", fixture.ReadKeyFile);
+        Assert.Equal(4, refused.ExitCode);
+        Assert.Contains("403", refused.Error, StringComparison.Ordinal);
+        var missingKey = await RunAsync("users", "list", "--server", "http://localhost");
+        Assert.Equal(2, missingKey.ExitCode);
+        Assert.Contains("CONTEXTINDEX_API_KEY", missingKey.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Remote_projects_are_updated_indexed_and_followed()
+    {
+        var updated = await RemoteAsync("projects", "update", "alpha", "--description", "Changed from the CLI", "--schedule", "manual");
+        Assert.True(updated.ExitCode == 0, updated.Error);
+        var shown = JsonDocument.Parse((await RemoteAsync("projects", "show", "alpha", "--json")).Output).RootElement;
+        Assert.Equal("Changed from the CLI", shown.GetProperty("description").GetString());
+        Assert.Equal("Manual", shown.GetProperty("indexingMode").GetString());
+        Assert.Equal(0, (await RemoteAsync("projects", "disable", "alpha")).ExitCode);
+        Assert.False(JsonDocument.Parse((await RemoteAsync("projects", "show", "alpha", "--json")).Output).RootElement.GetProperty("enabled").GetBoolean());
+        Assert.Equal(0, (await RemoteAsync("projects", "enable", "alpha")).ExitCode);
+        var queued = await RemoteAsync("index", "alpha", "--wait");
+        Assert.True(queued.ExitCode is 0 or 1, queued.Error);
+        Assert.Contains("alpha: run ", queued.Output, StringComparison.Ordinal);
+        var runs = JsonDocument.Parse((await RemoteAsync("runs", "list", "--project", "alpha", "--json")).Output).RootElement;
+        var runId = runs.GetProperty("items").EnumerateArray().First().GetProperty("id").GetString()!;
+        var run = JsonDocument.Parse((await RemoteAsync("runs", "show", runId, "--json")).Output).RootElement;
+        Assert.Equal("alpha", run.GetProperty("run").GetProperty("projectId").GetString());
+        // A destructive command without a terminal needs --yes, like the confirmation dialog.
+        var remove = await RemoteAsync("projects", "remove", "beta");
+        Assert.Equal(2, remove.ExitCode);
+        Assert.Contains("--yes", remove.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Remote_settings_change_one_value_and_print_the_change()
+    {
+        var before = JsonDocument.Parse((await RemoteAsync("settings", "show", "--json")).Output).RootElement.GetProperty("defaultIntervalMinutes").GetInt32();
+        var changed = await RemoteAsync("settings", "set", "--set", $"defaultIntervalMinutes={before + 7}");
+        Assert.True(changed.ExitCode == 0, changed.Error);
+        Assert.Contains($"defaultIntervalMinutes: {before} → {before + 7}", changed.Output, StringComparison.Ordinal);
+        Assert.Equal("api", (await AuditedAsync("settings.updated")).Channel);
+        var unknown = await RemoteAsync("settings", "set", "--set", "noSuchSetting=1");
+        Assert.Equal(2, unknown.ExitCode);
+        Assert.Contains("Unknown setting 'noSuchSetting'", unknown.Error, StringComparison.Ordinal);
+        var hardware = await RemoteAsync("embedding", "hardware", "show", "--json");
+        Assert.True(hardware.ExitCode == 0, hardware.Error);
+    }
+
+    [Fact]
+    public async Task Remote_api_keys_are_issued_once_and_revoked()
+    {
+        var created = await RemoteAsync("api-keys", "create", "--name", "cli-issued", "--scope", "write", "--expires-in-days", "7", "--json");
+        Assert.True(created.ExitCode == 0, created.Error);
+        var key = JsonDocument.Parse(created.Output).RootElement;
+        Assert.StartsWith("cix_", key.GetProperty("secret").GetString(), StringComparison.Ordinal);
+        var revoke = await RemoteAsync("api-keys", "revoke", key.GetProperty("prefix").GetString()!, "--yes");
+        Assert.True(revoke.ExitCode == 0, revoke.Error);
+        Assert.Equal("api", (await AuditedAsync("apikey.revoked")).Channel);
+    }
+
+    [Fact]
+    public async Task Local_mode_issues_keys_for_named_users_detects_folder_kinds_signals_changes_and_audits_as_cli()
+    {
+        Environment.SetEnvironmentVariable("CONTEXTINDEX_ADMIN_PASSWORD", "Local-Cli-Password-1");
+        try
+        {
+            Assert.Equal(0, (await LocalAsync("setup-admin", "localadmin")).ExitCode);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("CONTEXTINDEX_ADMIN_PASSWORD", null);
+        }
+        var noUser = await LocalAsync("api-keys", "create", "--name", "ci", "--scope", "admin", "--no-expiry");
+        Assert.Equal(2, noUser.ExitCode);
+        Assert.Contains("--user", noUser.Error, StringComparison.Ordinal);
+        var noExpiry = await LocalAsync("api-keys", "create", "--name", "ci", "--user", "localadmin", "--scope", "admin");
+        Assert.Contains("--expires-in-days", noExpiry.Error, StringComparison.Ordinal);
+        var key = await LocalAsync("api-keys", "create", "--name", "ci", "--user", "localadmin", "--scope", "admin", "--expires-in-days", "30");
+        Assert.True(key.ExitCode == 0, key.Error);
+        Assert.StartsWith("cix_", key.Output.Trim(), StringComparison.Ordinal);
+
+        var sources = Path.Combine(fixture.LocalData, "..", Path.GetFileName(fixture.LocalData) + "-src");
+        Directory.CreateDirectory(Path.Combine(sources, "src"));
+        try
+        {
+            for (var i = 0; i < 5; i++) await File.WriteAllTextAsync(Path.Combine(sources, "src", $"File{i}.cs"), "class A {}", TestContext.Current.CancellationToken);
+            var added = await LocalAsync("projects", "add", "detected", "--folder", $"code={Path.GetFullPath(sources)}");
+            Assert.True(added.ExitCode == 0, added.Error);
+            Assert.Contains("kind=code", added.Error, StringComparison.Ordinal);
+            var project = JsonDocument.Parse((await LocalAsync("projects", "show", "detected", "--json")).Output).RootElement;
+            Assert.Equal("Code", project.GetProperty("folders")[0].GetProperty("kind").GetString());
+            var missing = await LocalAsync("projects", "add", "unreadable", "--folder", "docs=/no/such/folder/anywhere");
+            Assert.Equal(2, missing.ExitCode);
+            Assert.Contains("kind=", missing.Error, StringComparison.Ordinal);
+        }
+        finally
+        {
+            TestPaths.TryDeleteDirectory(sources);
+        }
+        Assert.True(Directory.EnumerateFiles(Path.Combine(fixture.LocalData, "signals"), "*.json").Any(), "A project change must be signalled to a running server.");
+        var audit = JsonDocument.Parse((await LocalAsync("audit", "query", "--action", "apikey.created", "--json")).Output).RootElement;
+        var entry = audit.EnumerateArray().First();
+        Assert.Equal("cli", entry.GetProperty("channel").GetString());
+        Assert.Equal("cli:" + Environment.UserName, entry.GetProperty("actor").GetString());
+    }
+
+    [Fact]
+    public async Task A_running_server_picks_up_the_changes_signalled_by_the_cli()
+    {
+        var paths = fixture.Services.GetRequiredService<Core.Settings.IDataPaths>();
+        Assert.True(Infrastructure.Events.ExternalChangeSignals.TryWrite(paths, new Core.Events.SettingsChanged("system")));
+        var directory = Infrastructure.Events.ExternalChangeSignals.Directory(paths);
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        while (Directory.EnumerateFiles(directory, "*.json").Any() && DateTime.UtcNow < deadline)
+            await Task.Delay(200, TestContext.Current.CancellationToken);
+        Assert.Empty(Directory.EnumerateFiles(directory, "*.json"));
+    }
+}

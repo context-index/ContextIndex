@@ -11,6 +11,7 @@ public sealed class CliContext : IAsyncDisposable
     private readonly IConfiguration configuration;
     private ServiceProvider? services;
     private RemoteApi? remote;
+    private bool initialized;
 
     public CliContext(CliCommand command, IReadOnlyList<string> arguments, IReadOnlyList<(string Name, string? Value)> options, IConfiguration configuration,
         TextWriter output, TextWriter error, TextReader input, bool inputRedirected, string? server)
@@ -78,6 +79,7 @@ public sealed class CliContext : IAsyncDisposable
             services = CliHost.BuildServices(configuration, CliHost.SchemaOwnerFor(Command));
             // A console application has no synchronization context: waiting here is safe.
             CliHost.InitializeAsync(services, CliHost.SchemaOwnerFor(Command), CancellationToken.None).GetAwaiter().GetResult();
+            initialized = true;
             return services;
         }
     }
@@ -146,7 +148,8 @@ public sealed class CliContext : IAsyncDisposable
         remote?.Dispose();
         if (services is not null)
         {
-            await CliFeatureUsage.StoreAsync(services);
+            // Feature usage only of commands that reached the database (an unreachable server is reported once, not again here).
+            if (initialized) await CliFeatureUsage.StoreAsync(services);
             await services.DisposeAsync();
         }
     }
