@@ -1074,4 +1074,28 @@
   <data name="range_24h_7d_default_2b0bc41d" xml:space="preserve"><value>range: 24h أو 7d (الافتراضي) أو 30d أو 365d؛ أو from وto.</value></data>
   <data name="Second_confirmation_for_an_b1942347" xml:space="preserve"><value>تأكيد ثانٍ لفاصل تصدير أقل من 5 ثوانٍ (بيانات كثيرة واستهلاك كبير للمعالج).</value></data>
   <data name="Second_confirmation_for_turning_56f0ac27" xml:space="preserve"><value>تأكيد ثانٍ لتفعيل الحذف التلقائي لملفات السجل (مدة الاحتفاظ أو حذف الأقدم عند بلوغ حد الحجم).</value></data>
+  <data name="A_seat_for_a_eb3757f3" xml:space="preserve"><value>مقعد لزميل</value></data>
+  <data name="A_specific_seat_6569b81d" xml:space="preserve"><value>مقعد محدد</value></data>
+  <data name="Activate_a_seat_online_684af1ca" xml:space="preserve"><value>تفعيل مقعد عبر الإنترنت من خلال خدمة التراخيص التي يحددها الترخيص (serviceUrl): يُرسل الطلب وتعود شهادة المقعد.</value></data>
+  <data name="Activate_reserved_seat_2_64a94fa2" xml:space="preserve"><value>تفعيل المقعد المحجوز 2 هنا</value></data>
+  <data name="Change_the_license_settings_93c96cae" xml:space="preserve"><value>تغيير إعدادات التراخيص (expiryWarningDays من 1 إلى 365، وemailRule بقيمة any-administrator أو specific-user مع userId).</value></data>
+  <data name="Download_a_deactivation_receipt_3da27386" xml:space="preserve"><value>تنزيل إيصال تحرير أُنشئ سابقًا (لإرساله إلى الناشر مجددًا).</value></data>
+  <data name="Every_installed_plugin_license_90a29565" xml:space="preserve"><value>جميع تراخيص المكوّنات الإضافية المثبَّتة مع حالة دورة حياتها (valid، expiring-soon، grace، expired، seat-not-activated، email-mismatch، ...).</value></data>
+  <data name="Export_a_seat_activation_7b20a46b" xml:space="preserve"><value>تصدير طلب تفعيل مقعد (.ciseatreq) موقَّع بمفتاح التثبيت، لإرساله إلى الناشر.</value></data>
+  <data name="Id_of_a_seat_355fa6f2" xml:space="preserve"><value>معرّف إيصال تحرير مقعد (كما يظهر في مقاعد GET /api/v1/admin/plugins/licenses/{pluginId}).</value></data>
+  <data name="Import_a_seat_certificate_8864a8f1" xml:space="preserve"><value>استيراد شهادة مقعد (.ciseat) من الناشر، فيعيد المكوّن الإضافي التحقق من ترخيصه فورًا.</value></data>
+  <data name="License_settings_the_expiry_4e481176" xml:space="preserve"><value>إعدادات التراخيص: مهلة التنبيه قبل انتهاء الصلاحية، وقاعدة مطابقة عناوين البريد الإلكتروني للتراخيص مع الحسابات، مع الحسابات القابلة للاختيار.</value></data>
+  <data name="Release_and_report_it_ca6de987" xml:space="preserve"><value>التحرير وإبلاغ خدمة التراخيص</value></data>
+  <data name="Release_the_seat_of_57a56467" xml:space="preserve"><value>تحرير مقعد هذا الخادم</value></data>
+  <data name="Release_this_installation_s_75a069f5" xml:space="preserve"><value>تحرير مقعد هذا التثبيت وتنزيل إيصال التحرير الموقَّع (.ciseatrcpt) للناشر.</value></data>
+  <data name="The_buyer_s_e_13b51114" xml:space="preserve"><value>البريد الإلكتروني للمشتري (إلزامي): يُطابَق مع حسابات ContextIndex في التثبيت.</value></data>
+  <data name="Warn_60_days_ahead_8dc0791e" xml:space="preserve"><value>التنبيه قبل 60 يومًا؛ ويجب أن يكون البريد الإلكتروني للترخيص هو بريد الحساب المختار</value></data>
+  <data name="Activate_a_reserved_seat_12ae1d5a" xml:space="preserve"><value>تفعيل مقعد محجوز لترخيص بالتنسيق 2 محليًا (للتفعيل دون اتصال فقط؛ وإلا فيُطالَب بالمقاعد المحجوزة عبر الإنترنت).</value></data>
+  <data name="Move_this_installation_s_1b6684f8" xml:space="preserve"><value>نقل مقعد هذا التثبيت المرتبط بأجهزة أخرى (الحالة hardware-changed) إلى هذا الجهاز عبر الإنترنت.</value></data>
+  <data name="Offline_activation_only_see_489c7c82" xml:space="preserve"><value>للتفعيل دون اتصال فقط (انظر طلب التفعيل). يُرفض إذا كانت الشهادة لتثبيت آخر، أو تتجاوز مقاعد الترخيص، أو أُلغيت، أو تعذّر التحقق من توقيعها بمفتاح ناشر موثوق. وتحل الشهادة الأحدث محل الأقدم للتثبيت نفسه (أو الخادم نفسه).</value></data>
+  <data name="Offline_activation_only_server_2d3489bc" xml:space="preserve"><value>للتفعيل دون اتصال فقط (إعداد الخادم ContextIndex:Plugins:Licensing:AllowOfflineActivation وترخيص صادر للاستخدام دون اتصال، بالاتفاق مع الناشر): أرسل الملف إلى الناشر، ثم استورد شهادة المقعد (.ciseat) التي تتلقاها. استبدال المقعد: أرفق إيصال إلغاء التفعيل بترميز Base64 للمقعد المحرَّر (replacesReceipt).</value></data>
+  <data name="Refused_unless_the_server_93072fc4" xml:space="preserve"><value>يُرفض ما لم يسمح الخادم بالتفعيل دون اتصال (ContextIndex:Plugins:Licensing:AllowOfflineActivation، معطَّل افتراضيًا) ويُصدر الناشر الترخيص للاستخدام دون اتصال. ويجب أن يعود البريد الإلكتروني للمقعد إلى حساب مفعَّل في هذا التثبيت.</value></data>
+  <data name="Seat_activation_needs_an_d512d54e" xml:space="preserve"><value>يتطلب تفعيل المقعد اتصالًا بالإنترنت: يحمل الطلبُ الموقَّع بمفتاح التثبيت ربطَ هذا الجهاز بأجهزته (قيم تجزئة مملَّحة للمكوّنات، ولا قيم للأجهزة أبدًا)، ويُتحقَّق من الشهادة العائدة مقابل الطلب. ويُطالَب بالمقعد المحجوز برقمه (seat). عند انعدام الاتصال: 400 مع السبب بعد إعادة المحاولة (المهلة وعدد المحاولات: ContextIndex:Plugins:Licensing).</value></data>
+  <data name="The_plugin_stops_using_e18d5ce3" xml:space="preserve"><value>تتوقف الإضافة فورًا عن استخدام المقعد، وتُحفظ بياناتها. ويُبلَّغ بالتحرير إلى خدمة الترخيص عندما يذكر الترخيص خدمة (online=false: لا يُبلَّغ؛ ويمكن إرسال الإيصال لاحقًا).</value></data>
+  <data name="The_publisher_s_license_dd2650a9" xml:space="preserve"><value>تُلغي خدمة الترخيص لدى الناشر الربط القديم بالأجهزة وتحتسب النقل ضمن حد النقل المقرَّر للاشتراك (يُرفض مع transfer-limit-reached وتاريخ النقل التالي الممكن).</value></data>
 </root>

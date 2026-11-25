@@ -1,23 +1,33 @@
 @inherits AppComponentBase
+@using System.Text
 @using ContextIndex.Core.Plugins
 @using ContextIndex.Infrastructure.Plugins
 
-@* License of one plugin: the status the plugin reported, the installed license file, upload and removal. *@
-<div class="ci-pkg-license" data-testid="plugin-license">
+@* License of one plugin: the lifecycle state, the installed license file (format 1 or 2), renewal by upload or paste, removal and, for
+   format-2 licenses, the customer, the account match and the seats. *@
+<div class="ci-pkg-license" data-testid="plugin-license" data-ui-id="admin.plugins.assemblies.card.license">
     <div class="ci-cluster">
         <span class="ci-label">@L["PluginLicenseTitle"]</span>
-        <StatusChip Kind="@KindOf(State)" Label="@StateLabel(State)" data-testid="plugin-license-state" />
+        <StatusChip Kind="@KindOf(State)" Label="@StateLabel(State)" data-testid="plugin-license-state" data-ui-id="admin.plugins.assemblies.card.license.state" />
         @if (License?.HostSignature is { } signature)
         {
             <Badge Variant="BadgeVariant.Outline" Tone="@(signature == "trusted" ? Tone.Success : signature == "invalid" ? Tone.Error : Tone.Neutral)">@L["PluginLicenseHostSignature_" + signature]</Badge>
         }
+        @if (License is { Installed: true, FormatVersion: 2 })
+        {
+            <Badge Variant="BadgeVariant.Outline">@L["PluginLicenseFormat2"]</Badge>
+        }
     </div>
+    @if (State == PluginLicenseLifecycle.ExpiringSoon && License?.ExpiresAt is { } soon)
+    {
+        <Callout Tone="Tone.Warning" Dense="true" data-testid="plugin-license-expiring">@L["PluginLicenseExpiringSoon", License.DaysLeft ?? 0, Ui.Date(soon)]</Callout>
+    }
+    @if (UnusableMessage is { } unusable)
+    {
+        <p class="ci-small ci-error-text ci-break" data-testid="plugin-license-message">@unusable <span class="ci-text-2">@L["PluginLicenseDegraded"]</span></p>
+    }
     @if (License?.Status is { } status)
     {
-        @if (!status.IsUsable)
-        {
-            <p class="ci-small ci-error-text ci-break" data-testid="plugin-license-message">@status.Message <span class="ci-text-2">@L["PluginLicenseDegraded"]</span></p>
-        }
         <dl class="ci-facts ci-facts-compact">
             @if (status.Licensee is { } licensee)
             {
@@ -25,7 +35,7 @@
             }
             @if (status.LicenseId is not null)
             {
-                <div><dt>@L["PluginLicenseValidUntil"]</dt><dd data-testid="plugin-license-valid-until">@(status.ValidUntil is { } until ? Ui.Date(until) : L["PluginLicensePerpetual"])</dd></div>
+                <div><dt>@L["PluginLicenseValidUntil"]</dt><dd data-testid="plugin-license-valid-until">@(status.ValidUntil is { } until ? Ui.Date(until) : L["PluginLicensePerpetual"])@DaysLeftText</dd></div>
             }
             @if (status.GraceUntil is { } grace)
             {
@@ -46,36 +56,117 @@
     {
         <p class="ci-small ci-text-2">@L["PluginLicenseNotChecked"]</p>
     }
+    @if (License?.Details is { } details)
+    {
+        <dl class="ci-facts ci-facts-compact" data-testid="plugin-license-details" data-ui-id="admin.plugins.assemblies.card.license.details">
+            <div><dt>@L["PluginLicenseCustomer"]</dt>
+                <dd class="ci-break" data-testid="plugin-license-customer">
+                    @details.Customer.DisplayName &lt;@details.Customer.Email&gt;
+                    @if (details.Account.CustomerMatched)
+                    {
+                        <Badge Tone="Tone.Success" Variant="BadgeVariant.Outline">@L["PluginLicenseEmailMatches", details.Account.CustomerAccount ?? ""]</Badge>
+                    }
+                    else
+                    {
+                        <Badge Tone="Tone.Error" Variant="BadgeVariant.Outline" data-testid="plugin-license-email-mismatch">@L["PluginLicenseEmailMismatch"]</Badge>
+                    }
+                </dd>
+            </div>
+            @if (!details.Account.CustomerMatched)
+            {
+                <div><dt>@L["PluginLicenseEmailRule"]</dt><dd class="ci-small ci-error-text ci-break">@L["PluginLicenseEmailRule_" + details.Account.Rule] · @details.Account.CustomerReason</dd></div>
+            }
+            @if (details.Edition is { } edition)
+            {
+                <div><dt>@L["PluginLicenseEdition"]</dt><dd>@edition</dd></div>
+            }
+            @if (details.PluginIds.Count > 1)
+            {
+                <div><dt>@L["PluginLicenseBundle"]</dt><dd><span class="ci-cluster">@foreach (var id in details.PluginIds) { <Badge Mono="true">@id</Badge> }</span></dd></div>
+            }
+            <div><dt>@L["PluginLicenseLineage"]</dt>
+                <dd class="ci-mono ci-xs ci-break">@License.LicenseId@(details.PreviousLicenseId is { } previous ? " ← " + previous : "") · @details.SubscriptionId</dd>
+            </div>
+        </dl>
+    }
     @if (License?.Installed == true)
     {
         <p class="ci-xs ci-muted ci-break">@L["PluginLicenseUploadedBy", License.FileName ?? License.LicenseId ?? "", License.UploadedBy ?? "", Ui.Date(License.UploadedAt)]</p>
     }
+    @if (InternetRequired)
+    {
+        <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-license-internet-required" data-ui-id="admin.plugins.assemblies.card.license.internet-required">
+            @L["PluginActivationInternetRequired"]
+        </Callout>
+    }
     <div class="ci-cluster">
-        <label class="ci-pkg-license-upload" data-testid="plugin-license-upload">
+        <label class="ci-pkg-license-upload" data-testid="plugin-license-upload" data-ui-id="admin.plugins.assemblies.card.license.upload">
             <Icon Path="@Icons.Upload" Size="14" />
             <span>@(License?.Installed == true ? L["PluginLicenseReplace"] : L["PluginLicenseUpload"])</span>
             <InputFile class="visually-hidden" accept=".cilic,.json,.lic" OnChange="UploadAsync" disabled="@busy" aria-label="@L["PluginLicenseUploadNamed", PluginId]" />
         </label>
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Copy" OnClick="OpenPaste" Disabled="busy"
+                data-testid="plugin-license-paste" data-ui-id="admin.plugins.assemblies.card.license.paste">@L["PluginLicensePaste"]</Button>
         @if (License?.Installed == true)
         {
             <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Trash" OnClick="RemoveAsync" Disabled="busy"
-                    AriaLabel="@L["PluginLicenseRemoveNamed", PluginId]" data-testid="plugin-license-remove">@L["PluginLicenseRemove"]</Button>
+                    AriaLabel="@L["PluginLicenseRemoveNamed", PluginId]" data-testid="plugin-license-remove" data-ui-id="admin.plugins.assemblies.card.license.remove">@L["PluginLicenseRemove"]</Button>
         }
     </div>
+    @if (License?.Installed == true)
+    {
+        <p class="ci-xs ci-text-2">@L["PluginLicenseRenewHint"]</p>
+    }
     @if (ErrorFor("license") is { } error)
     {
         <Callout Tone="Tone.Error" Dense="true">@error</Callout>
     }
+    @if (License?.Details is not null)
+    {
+        <PluginLicenseSeats PluginId="@PluginId" License="License" OnChanged="OnChanged" />
+    }
 </div>
+
+<Dialog @bind-Open="pasteOpen" Title="@L["PluginLicensePasteTitle"]" Icon="@Icons.Copy" Size="DialogSize.Large" TestId="plugin-license-paste-dialog">
+    <ChildContent>
+        <div class="ci-stack" data-ui-id="admin.plugins.assemblies.card.license.paste-dialog">
+            <p class="ci-small">@L["PluginLicensePasteHint"]</p>
+            @if (InternetRequired)
+            {
+                <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-license-paste-internet-required">@L["PluginActivationInternetRequired"]</Callout>
+            }
+            <TextField @bind-Value="pasted" Immediate="true" Lines="8" Mono="true" Label="@L["PluginLicensePasteLabel"]" Id="plugin-license-pasted" Error="@ErrorFor("license")"
+                       data-testid="plugin-license-pasted" />
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => pasteOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Check" OnClick="ApplyPastedAsync" Disabled="@(busy || string.IsNullOrWhiteSpace(pasted))"
+                data-testid="plugin-license-paste-apply">@L["PluginLicensePasteApply"]</Button>
+    </Footer>
+</Dialog>
 
 @code {
     [Parameter, EditorRequired] public string PluginId { get; set; } = "";
+
+    /// <summary>Seats are activated online here (no offline activation arranged for the installed license): the warning is shown.</summary>
+    private bool InternetRequired => License?.Details?.Activation?.OfflineAvailable != true;
     [Parameter] public PluginLicenseInfo? License { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
 
     private bool busy;
+    private bool pasteOpen;
+    private string? pasted;
 
-    private string State => License?.Status?.State ?? (License?.Installed == true ? "unchecked" : PluginLicenseStates.Missing);
+    /// <summary>The lifecycle the host computed (expiring soon included); older callers without it fall back to the reported state.</summary>
+    private string State => License?.Lifecycle is { } lifecycle && (License.Installed || License.Status is not null) ? lifecycle
+        : License?.Status?.State ?? (License?.Installed == true ? PluginLicenseLifecycle.Unchecked : PluginLicenseStates.Missing);
+
+    private string? UnusableMessage => License?.Status is { } status
+        ? status.IsUsable ? null : status.Message
+        : License?.HostState is { } host && !PluginLicenseStates.IsUsable(host) ? License.HostMessage : null;
+
+    private string DaysLeftText => License?.DaysLeft is { } days && License.ExpiresAt is not null && days >= 0 ? " · " + L["PluginLicenseDaysLeft", days] : "";
 
     private async Task UploadAsync(InputFileChangeEventArgs e)
     {
@@ -98,6 +189,31 @@
         busy = false;
     }
 
+    private void OpenPaste()
+    {
+        FieldErrors.Clear();
+        pasted = null;
+        pasteOpen = true;
+    }
+
+    private async Task ApplyPastedAsync()
+    {
+        FieldErrors.Clear();
+        var content = Encoding.UTF8.GetBytes((pasted ?? "").Trim());
+        if (content.Length > 64 * 1024)
+        {
+            FieldErrors["license"] = [L["PluginLicenseTooLarge"]];
+            return;
+        }
+        busy = true;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().UploadAsync(scope, PluginId, content, "pasted.cilic", ct)), L["PluginLicenseUploaded"]))
+        {
+            pasteOpen = false;
+            await OnChanged.InvokeAsync();
+        }
+        busy = false;
+    }
+
     private async Task RemoveAsync()
     {
         if (!await Confirm.AskAsync(L["PluginLicenseRemove"], L["PluginLicenseRemoveConfirm", PluginId], L["PluginLicenseRemove"], L["Cancel"])) return;
@@ -107,11 +223,11 @@
         busy = false;
     }
 
-    private static StatusKind KindOf(string state) => state switch
+    internal static StatusKind KindOf(string state) => state switch
     {
         PluginLicenseStates.Valid => StatusKind.Success,
-        PluginLicenseStates.Grace or PluginLicenseStates.RefreshRequired or PluginLicenseStates.NotYetValid => StatusKind.Warning,
-        PluginLicenseStates.Missing or "unchecked" => StatusKind.Neutral,
+        PluginLicenseStates.Grace or PluginLicenseStates.RefreshRequired or PluginLicenseStates.NotYetValid or PluginLicenseLifecycle.ExpiringSoon => StatusKind.Warning,
+        PluginLicenseStates.Missing or PluginLicenseLifecycle.Unchecked => StatusKind.Neutral,
         _ => StatusKind.Failed,
     };
 

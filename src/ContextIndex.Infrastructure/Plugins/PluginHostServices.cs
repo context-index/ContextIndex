@@ -79,23 +79,17 @@ internal sealed partial class PluginHostServices : IPluginHost
     public async ValueTask<string> GetInstanceIdAsync(CancellationToken cancellationToken = default) =>
         await Services().GetRequiredService<InstanceIdentity>().GetAsync(cancellationToken);
 
+    /// <summary>Format-1 licenses unchanged; format-2 licenses as a <see cref="Plugins.Licensing.LicenseBundle"/> (plugin API 1.3).</summary>
     public async ValueTask<byte[]?> ReadLicenseFileAsync(CancellationToken cancellationToken = default)
     {
         await using var scope = Services().CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
-        var license = await db.PluginLicenses.AsNoTracking().Where(l => l.PluginId == PluginId && l.RemovedAt == null)
-            .OrderByDescending(l => l.UploadedAt).Select(l => l.Content).FirstOrDefaultAsync(cancellationToken);
-        return license is null ? null : Encoding.UTF8.GetBytes(license);
+        return await scope.ServiceProvider.GetRequiredService<PluginLicenseService>().BuildPluginFileAsync(PluginId, cancellationToken);
     }
 
     public async ValueTask<DateTimeOffset?> GetLatestRecordedTimeAsync(CancellationToken cancellationToken = default)
     {
         await using var scope = Services().CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
-        var audit = await db.AuditEvents.AsNoTracking().OrderByDescending(a => a.Timestamp).Select(a => (DateTimeOffset?)a.Timestamp).FirstOrDefaultAsync(cancellationToken);
-        var run = await db.IndexRuns.AsNoTracking().OrderByDescending(r => r.QueuedAt).Select(r => (DateTimeOffset?)r.QueuedAt).FirstOrDefaultAsync(cancellationToken);
-        var finished = await db.IndexRuns.AsNoTracking().Where(r => r.FinishedAt != null).OrderByDescending(r => r.FinishedAt).Select(r => r.FinishedAt).FirstOrDefaultAsync(cancellationToken);
-        return new[] { audit, run, finished }.Max();
+        return await PluginLicenseService.LatestRecordedTimeAsync(scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>(), cancellationToken);
     }
 
     public void ReportLicenseStatus(PluginLicenseStatus status)
@@ -128,6 +122,7 @@ internal sealed partial class PluginHostServices : IPluginHost
     [
         PluginLicenseStates.Valid, PluginLicenseStates.Grace, PluginLicenseStates.Expired, PluginLicenseStates.NotYetValid, PluginLicenseStates.Missing,
         PluginLicenseStates.Invalid, PluginLicenseStates.WrongInstance, PluginLicenseStates.TamperingSuspected, PluginLicenseStates.RefreshRequired,
+        PluginLicenseStates.SeatNotActivated, PluginLicenseStates.EmailMismatch, PluginLicenseStates.SignatureInvalid, PluginLicenseStates.HardwareChanged,
     ];
 
     private static string? Clean(string? value, int max)

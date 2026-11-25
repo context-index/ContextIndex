@@ -11,7 +11,8 @@ namespace ContextIndex.Cli;
 /// </summary>
 public static class PluginCommands
 {
-    public const string Usage = "Usage: contextindex plugins list | install <package.cipkg> [--allow-unverified] | uninstall <plugin-id>";
+    public const string Usage = "Usage: contextindex plugins list | install <package.cipkg> [--allow-unverified] | uninstall <plugin-id> " +
+                                "(licenses and seats: contextindex plugins --help)";
 
     private static AccessScope Scope => CliIdentity.Administrator;
 

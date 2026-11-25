@@ -4035,6 +4035,7 @@
   <data name="NtfGroup_usage" xml:space="preserve"><value>Χρήση</value></data>
   <data name="NtfGroup_ai" xml:space="preserve"><value>Μοντέλα AI</value></data>
   <data name="NtfGroup_updates" xml:space="preserve"><value>Ενημερώσεις</value></data>
+  <data name="NtfGroup_licenses" xml:space="preserve"><value>Άδειες χρήσης</value></data>
   <data name="NtfGroup_security" xml:space="preserve"><value>Ασφάλεια</value></data>
   <data name="NtfChannel_inapp" xml:space="preserve"><value>Εντός εφαρμογής</value></data>
   <data name="NtfChannel_email" xml:space="preserve"><value>Email</value></data>
@@ -5989,4 +5990,114 @@
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Μόνο κλειδιά διαχειριστών μπορούν να έχουν το εύρος admin.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Τα κλειδιά με το εύρος admin δεν μπορούν να περιοριστούν σε έργα.</value></data>
   <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>Το προφίλ embedding δεν βρέθηκε.</value></data>
+  <data name="PluginLicenseFormat2" xml:space="preserve"><value>Μορφή 2 (θέσεις)</value></data>
+  <data name="PluginLicenseExpiringSoon" xml:space="preserve"><value>Η άδεια χρήσης λήγει σε {0} ημέρα(ες), στις {1}. Εφαρμόστε εδώ το ανανεωμένο αρχείο άδειας· δεν χρειάζεται επανεγκατάσταση του πρόσθετου.</value></data>
+  <data name="PluginLicenseCustomer" xml:space="preserve"><value>Πελάτης</value></data>
+  <data name="PluginLicenseEmailMatches" xml:space="preserve"><value>Αντιστοιχεί στον λογαριασμό {0}</value></data>
+  <data name="PluginLicenseEmailMismatch" xml:space="preserve"><value>Το e-mail δεν αντιστοιχεί σε κανέναν λογαριασμό</value></data>
+  <data name="PluginLicenseEmailRule" xml:space="preserve"><value>Το e-mail της άδειας πρέπει να αντιστοιχεί σε</value></data>
+  <data name="PluginLicenseEmailRule_any-administrator" xml:space="preserve"><value>Οποιονδήποτε λογαριασμό διαχειριστή</value></data>
+  <data name="PluginLicenseEmailRule_specific-user" xml:space="preserve"><value>Έναν επιλεγμένο λογαριασμό</value></data>
+  <data name="PluginLicenseEdition" xml:space="preserve"><value>Έκδοση</value></data>
+  <data name="PluginLicenseBundle" xml:space="preserve"><value>Πρόσθετα της άδειας</value></data>
+  <data name="PluginLicenseLineage" xml:space="preserve"><value>Άδεια · συνδρομή</value></data>
+  <data name="PluginLicensePaste" xml:space="preserve"><value>Επικόλληση άδειας</value></data>
+  <data name="PluginLicenseRenewHint" xml:space="preserve"><value>Οι ανανεώσεις, οι επιπλέον θέσεις και οι αλλαγές θέσεων είναι νέα αρχεία άδειας: εφαρμόστε τα εδώ· το πρόσθετο συνεχίζει να λειτουργεί και δεν χρειάζεται επανεγκατάσταση.</value></data>
+  <data name="PluginLicensePasteTitle" xml:space="preserve"><value>Επικόλληση αρχείου άδειας</value></data>
+  <data name="PluginLicensePasteHint" xml:space="preserve"><value>Επικολλήστε το περιεχόμενο του αρχείου .cilic του εκδότη (για παράδειγμα από ένα e-mail).</value></data>
+  <data name="PluginLicensePasteLabel" xml:space="preserve"><value>Περιεχόμενο αρχείου άδειας</value></data>
+  <data name="PluginLicensePasteApply" xml:space="preserve"><value>Εφαρμογή άδειας</value></data>
+  <data name="PluginLicenseDaysLeft" xml:space="preserve"><value>απομένουν {0} ημέρα(ες)</value></data>
+  <data name="PluginLicenseDaysAgo" xml:space="preserve"><value>έληξε πριν από {0} ημέρα(ες)</value></data>
+  <data name="PluginLicenseState_expiring-soon" xml:space="preserve"><value>Λήγει σύντομα</value></data>
+  <data name="PluginLicenseState_seat-not-activated" xml:space="preserve"><value>Η θέση δεν έχει ενεργοποιηθεί</value></data>
+  <data name="PluginLicenseState_email-mismatch" xml:space="preserve"><value>Αναντιστοιχία e-mail</value></data>
+  <data name="PluginLicenseState_signature-invalid" xml:space="preserve"><value>Μη έγκυρη υπογραφή</value></data>
+  <data name="PluginLicenseFormat1Binding" xml:space="preserve"><value>Δεσμευμένη σε μία εγκατάσταση (μορφή 1)</value></data>
+  <data name="PluginSeatsTitle" xml:space="preserve"><value>Θέσεις</value></data>
+  <data name="PluginSeatsCount" xml:space="preserve"><value>{0} θέση(εις) ανά {1}</value></data>
+  <data name="PluginSeatKind_installation" xml:space="preserve"><value>εγκατάσταση</value></data>
+  <data name="PluginSeatKind_server" xml:space="preserve"><value>διακομιστή</value></data>
+  <data name="PluginSeatThis" xml:space="preserve"><value>Η θέση {0} είναι ενεργή εδώ ({1})</value></data>
+  <data name="PluginSeatSource_license" xml:space="preserve"><value>εκχωρημένη στην άδεια</value></data>
+  <data name="PluginSeatSource_claim" xml:space="preserve"><value>ενεργοποιημένη τοπικά</value></data>
+  <data name="PluginSeatSource_certificate" xml:space="preserve"><value>πιστοποιητικό θέσης</value></data>
+  <data name="PluginSeatInstallation" xml:space="preserve"><value>Εγκατάσταση {0} · διακομιστής {1}</value></data>
+  <data name="PluginSeatEmailMismatch" xml:space="preserve"><value>E-mail θέσης {0}:</value></data>
+  <data name="PluginSeatReserved" xml:space="preserve"><value>δεσμευμένη, δεν έχει ενεργοποιηθεί ακόμη</value></data>
+  <data name="PluginSeatHere" xml:space="preserve"><value>Αυτή η εγκατάσταση</value></data>
+  <data name="PluginSeatReleased" xml:space="preserve"><value>Αποδεσμευμένη</value></data>
+  <data name="PluginSeatClaim" xml:space="preserve"><value>Ενεργοποίηση εδώ</value></data>
+  <data name="PluginSeatCertificateReleased" xml:space="preserve"><value>αποδεσμεύτηκε στις {0} από {1}</value></data>
+  <data name="PluginSeatCertificateImported" xml:space="preserve"><value>εισήχθη στις {0} από {1}</value></data>
+  <data name="PluginSeatRequest" xml:space="preserve"><value>Αίτηση θέσης</value></data>
+  <data name="PluginSeatImport" xml:space="preserve"><value>Εισαγωγή πιστοποιητικού θέσης</value></data>
+  <data name="PluginSeatImportNamed" xml:space="preserve"><value>Εισαγωγή πιστοποιητικού θέσης για {0}</value></data>
+  <data name="PluginSeatDeactivate" xml:space="preserve"><value>Αποδέσμευση θέσης</value></data>
+  <data name="PluginSeatOfflineHint" xml:space="preserve"><value>Οι εγκαταστάσεις χωρίς σύνδεση ανταλλάσσουν αρχεία με τον εκδότη: εξαγάγετε ένα αίτημα, στείλτε το και εισαγάγετε το πιστοποιητικό θέσης που θα λάβετε. Η αποδέσμευση θέσης δημιουργεί υπογεγραμμένη απόδειξη για τον εκδότη.</value></data>
+  <data name="PluginSeatReceipt" xml:space="preserve"><value>Απόδειξη της {0}, αποδεσμεύτηκε από {1}</value></data>
+  <data name="PluginSeatReceiptDownload" xml:space="preserve"><value>Λήψη απόδειξης</value></data>
+  <data name="PluginSeatRequestTitle" xml:space="preserve"><value>Αίτηση θέσης από τον εκδότη</value></data>
+  <data name="PluginSeatRequestHint" xml:space="preserve"><value>Το αίτημα υπογράφεται με το κλειδί αυτής της εγκατάστασης. Στείλτε το αρχείο στον εκδότη· θα λάβετε πιστοποιητικό θέσης για εισαγωγή. Για μεταφορά θέσης από άλλη συσκευή, επισυνάψτε την απόδειξη αποδέσμευσής της.</value></data>
+  <data name="PluginSeatEmail" xml:space="preserve"><value>E-mail του κατόχου της θέσης</value></data>
+  <data name="PluginSeatEmailHint" xml:space="preserve"><value>Πρέπει να είναι το e-mail ενός ενεργού λογαριασμού αυτής της εγκατάστασης.</value></data>
+  <data name="PluginSeatNumber" xml:space="preserve"><value>Αριθμός θέσης (προαιρετικό)</value></data>
+  <data name="PluginSeatNumberHint" xml:space="preserve"><value>1 έως {0}· κενό για οποιαδήποτε ελεύθερη θέση.</value></data>
+  <data name="PluginSeatAttachReceipt" xml:space="preserve"><value>Επισύναψη απόδειξης αποδέσμευσης</value></data>
+  <data name="PluginSeatReceiptAttached" xml:space="preserve"><value>Η απόδειξη επισυνάφθηκε</value></data>
+  <data name="PluginSeatActivateOnline" xml:space="preserve"><value>Ενεργοποίηση online</value></data>
+  <data name="PluginSeatRequestExport" xml:space="preserve"><value>Λήψη αιτήματος</value></data>
+  <data name="PluginSeatDeactivateTitle" xml:space="preserve"><value>Αποδέσμευση αυτής της θέσης</value></data>
+  <data name="PluginSeatDeactivateWarning" xml:space="preserve"><value>Το {0} σταματά αμέσως την αδειοδοτημένη εργασία σε αυτή την εγκατάσταση· τα δεδομένα του διατηρούνται. Στείλτε την απόδειξη στον εκδότη, ώστε η θέση να μπορεί να χρησιμοποιηθεί σε άλλη εγκατάσταση.</value></data>
+  <data name="PluginSeatDeactivateReason" xml:space="preserve"><value>Αιτία (προαιρετικό)</value></data>
+  <data name="PluginSeatDeactivateOnline" xml:space="preserve"><value>Αναφορά της αποδέσμευσης και στην υπηρεσία αδειών του εκδότη</value></data>
+  <data name="PluginSeatDeactivateConfirm" xml:space="preserve"><value>Αποδέσμευση και λήψη απόδειξης</value></data>
+  <data name="PluginSeatFileTooLarge" xml:space="preserve"><value>Ένα αρχείο θέσης έχει έως 16 KB.</value></data>
+  <data name="PluginSeatRequestExported" xml:space="preserve"><value>Το αίτημα ενεργοποίησης λήφθηκε. Στείλτε το στον εκδότη.</value></data>
+  <data name="PluginSeatActivated" xml:space="preserve"><value>Η θέση είναι ενεργή σε αυτή την εγκατάσταση.</value></data>
+  <data name="PluginSeatDownloadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η λήψη του αρχείου.</value></data>
+  <data name="PluginLicensesTitle" xml:space="preserve"><value>Άδειες χρήσης</value></data>
+  <data name="PluginLicensesDescription" xml:space="preserve"><value>Όλες οι εγκατεστημένες άδειες πρόσθετων με την κατάστασή τους. Οι άδειες ελέγχονται χωρίς σύνδεση· το ContextIndex ειδοποιεί τους διαχειριστές πριν λήξει μια άδεια.</value></data>
+  <data name="PluginLicensesEmpty" xml:space="preserve"><value>Δεν έχει εγκατασταθεί άδεια πρόσθετου.</value></data>
+  <data name="PluginLicenseSettings" xml:space="preserve"><value>Ρυθμίσεις αδειών</value></data>
+  <data name="PluginLicenseWarningDays" xml:space="preserve"><value>Προειδοποίηση πριν από τη λήξη (ημέρες)</value></data>
+  <data name="PluginLicenseWarningDaysHint" xml:space="preserve"><value>1 έως 365. Οι διαχειριστές ειδοποιούνται τότε και ξανά 7 ημέρες και 1 ημέρα πριν.</value></data>
+  <data name="PluginLicenseEmailRuleHint" xml:space="preserve"><value>Το e-mail πελάτη μιας άδειας πρέπει να ανήκει σε αυτόν τον λογαριασμό. Τα e-mail θέσεων πρέπει να ανήκουν σε οποιονδήποτε ενεργό λογαριασμό.</value></data>
+  <data name="PluginLicenseEmailUser" xml:space="preserve"><value>Λογαριασμός</value></data>
+  <data name="PluginLicenseAccountsHint" xml:space="preserve"><value>Σήμερα τα e-mail αντιστοιχίζονται με τους λογαριασμούς χρηστών αυτής της εγκατάστασης· αργότερα αυτόν τον ρόλο μπορεί να αναλάβει ένας λογαριασμός cloud του ContextIndex.</value></data>
+  <data name="PluginLicenseSettingsSaved" xml:space="preserve"><value>Οι ρυθμίσεις αδειών αποθηκεύτηκαν.</value></data>
+  <data name="NtfType_plugin_license_expiring" xml:space="preserve"><value>Άδεια πρόσθετου που λήγει σύντομα</value></data>
+  <data name="NtfTitle_plugin_license_expiring" xml:space="preserve"><value>Η άδεια του {0} λήγει σε {1} ημέρα(ες)</value></data>
+  <data name="NtfBody_plugin_license_expiring" xml:space="preserve"><value>Λήγει στις {2}. Εφαρμόστε το ανανεωμένο αρχείο άδειας στη σελίδα των πρόσθετων· δεν χρειάζεται επανεγκατάσταση.</value></data>
+  <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>Πρόβλημα άδειας πρόσθετου</value></data>
+  <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>Πρόβλημα άδειας του {0}: {1}</value></data>
+  <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} Οι λειτουργίες που απαιτούν άδεια ενδέχεται να είναι απενεργοποιημένες· τα υπάρχοντα δεδομένα διατηρούνται.</value></data>
+  <data name="PluginActivationInternetRequired" xml:space="preserve"><value>Η εγκατάσταση και η ενεργοποίηση αυτού του πρόσθετου απαιτούν σύνδεση στο Διαδίκτυο για την ενεργοποίηση. Οι δεσμευμένες θέσεις διεκδικούνται μόνο online.</value></data>
+  <data name="PluginLicenseState_hardware-changed" xml:space="preserve"><value>Το υλικό άλλαξε</value></data>
+  <data name="PluginSeatHardware" xml:space="preserve"><value>Δέσμευση υλικού: πρέπει να ταιριάζουν {0} από τα δεσμευμένα εξαρτήματα · αυτό το μηχάνημα: {1}</value></data>
+  <data name="PluginSeatHardwareContainer" xml:space="preserve"><value>κοντέινερ: κρατήστε τον φάκελο δεδομένων σε μόνιμο τόμο</value></data>
+  <data name="PluginSeatHardwareVirtual" xml:space="preserve"><value>εικονική μηχανή: το κλειδί εγκατάστασης στον φάκελο δεδομένων μετράει ως εξάρτημα</value></data>
+  <data name="PluginSeatHardwareChanged" xml:space="preserve"><value>Η θέση {0} αυτής της εγκατάστασης είναι δεσμευμένη σε άλλο υλικό: ταιριάζουν {1} από {2} εξαρτήματα, χρειάζονται {3}. Μεταφέρετε τη θέση online σε αυτό το μηχάνημα (απαιτείται σύνδεση στο Διαδίκτυο και ο εκδότης περιορίζει τις μεταφορές ανά περίοδο).</value></data>
+  <data name="PluginSeatTransfer" xml:space="preserve"><value>Μεταφορά σε αυτό το υλικό</value></data>
+  <data name="PluginSeatTransferred" xml:space="preserve"><value>Η θέση μεταφέρθηκε σε αυτό το υλικό.</value></data>
+  <data name="PluginSeatOnlineHint" xml:space="preserve"><value>Οι θέσεις ενεργοποιούνται online μέσω της υπηρεσίας αδειών του εκδότη, και οι δεσμευμένες. Η αποδέσμευση θέσης αναφέρεται στην υπηρεσία και διατηρείται υπογεγραμμένη απόδειξη.</value></data>
+  <data name="PluginSeatNoService" xml:space="preserve"><value>Η άδεια δεν ορίζει υπηρεσία αδειών, οπότε μπορούν να χρησιμοποιηθούν μόνο οι θέσεις που εκχωρούνται στην άδεια. Ζητήστε από τον εκδότη άδεια με online ενεργοποίηση.</value></data>
+  <data name="PluginSeatActivate" xml:space="preserve"><value>Ενεργοποίηση θέσης</value></data>
+  <data name="PluginSeatActivateTitle" xml:space="preserve"><value>Ενεργοποίηση θέσης online</value></data>
+  <data name="PluginSeatActivateHint" xml:space="preserve"><value>Το αίτημα υπογράφεται με το κλειδί αυτής της εγκατάστασης και περιέχει μόνο κατακερματισμούς των εξαρτημάτων υλικού αυτού του μηχανήματος. Η υπηρεσία αδειών του εκδότη επιστρέφει το πιστοποιητικό θέσης και στη συνέχεια το πρόσθετο λειτουργεί χωρίς σύνδεση μέχρι να λήξει η άδεια.</value></data>
+  <data name="PluginSeatClaimOnline" xml:space="preserve"><value>Ενεργοποίηση online</value></data>
+  <data name="PluginSeatOtherHardware" xml:space="preserve"><value>άλλο υλικό</value></data>
+  <data name="Svc_LicenseOfflineActivationOff" xml:space="preserve"><value>Η ενεργοποίηση χωρίς σύνδεση είναι απενεργοποιημένη σε αυτόν τον διακομιστή: ενεργοποιήστε τη θέση online (απαιτείται σύνδεση στο Διαδίκτυο). Μόνο κατόπιν συμφωνίας με τον εκδότη μπορούν οι εγκαταστάσεις χωρίς πρόσβαση στο Διαδίκτυο να ενεργοποιήσουν το ContextIndex:Plugins:Licensing:AllowOfflineActivation.</value></data>
+  <data name="Svc_LicenseOfflineNotInLicense" xml:space="preserve"><value>Η άδεια {0} επιτρέπει μόνο online ενεργοποίηση. Η ενεργοποίηση χωρίς σύνδεση απαιτεί άδεια που εξέδωσε ο εκδότης για χρήση χωρίς σύνδεση.</value></data>
+  <data name="Svc_LicenseReservedSeatOnlineOnly" xml:space="preserve"><value>Οι δεσμευμένες θέσεις διεκδικούνται μόνο online: ενεργοποιήστε τη θέση {0} online (απαιτείται σύνδεση στο Διαδίκτυο).</value></data>
+  <data name="Svc_LicenseNoService" xml:space="preserve"><value>Η άδεια {0} δεν ορίζει υπηρεσία αδειών, οπότε καμία θέση δεν μπορεί να ενεργοποιηθεί online. Ζητήστε από τον εκδότη άδεια με online ενεργοποίηση.</value></data>
+  <data name="Svc_LicenseServiceUnreachable" xml:space="preserve"><value>Δεν υπάρχει σύνδεση με την υπηρεσία αδειών {0}. Η εγκατάσταση και η ενεργοποίηση αυτού του πρόσθετου απαιτούν σύνδεση στο Διαδίκτυο: συνδέστε αυτόν τον διακομιστή στο Διαδίκτυο και δοκιμάστε ξανά.</value></data>
+  <data name="Svc_LicenseServiceUnavailable" xml:space="preserve"><value>Η υπηρεσία αδειών {0} δεν είναι διαθέσιμη αυτή τη στιγμή ({1}). Δοκιμάστε ξανά αργότερα.</value></data>
+  <data name="Svc_LicenseServiceRefused" xml:space="preserve"><value>Η υπηρεσία αδειών {0} απέρριψε την ενεργοποίηση ({1}): {2}</value></data>
+  <data name="Svc_LicenseServiceSeatUnavailable" xml:space="preserve"><value>Όλες οι θέσεις της άδειας {0} χρησιμοποιούνται: αποδεσμεύστε μια θέση σε άλλη εγκατάσταση ή αγοράστε περισσότερες θέσεις.</value></data>
+  <data name="Svc_LicenseServiceTransferLimit" xml:space="preserve"><value>Αυτή η θέση μεταφέρθηκε σε άλλο υλικό όσες φορές επιτρέπει η άδεια. Η επόμενη μεταφορά είναι δυνατή από {0}.</value></data>
+  <data name="Svc_LicenseServiceLicenseInvalid" xml:space="preserve"><value>Η υπηρεσία αδειών {0} δεν δέχεται πλέον την άδεια {1} ({2}). Επικοινωνήστε με τον εκδότη.</value></data>
+  <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>Η υπηρεσία αδειών {0} έστειλε απάντηση που δεν αντιστοιχεί στο αίτημα. Δεν άλλαξε τίποτα.</value></data>
+  <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>Αυτή η εγκατάσταση δεν έχει θέση δεσμευμένη σε άλλο υλικό. Ενεργοποιήστε μια θέση.</value></data>
+  <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>Η online ενεργοποίηση δεν είναι διαθέσιμη σε αυτή τη διεργασία.</value></data>
 </root>

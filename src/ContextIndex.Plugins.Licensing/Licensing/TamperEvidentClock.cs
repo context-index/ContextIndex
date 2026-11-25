@@ -45,7 +45,13 @@ public sealed class TamperEvidentClock
 
     public TimeSpan Tolerance { get; }
 
-    public async Task<ClockReading> ReadAsync(CancellationToken cancellationToken = default)
+    public Task<ClockReading> ReadAsync(CancellationToken cancellationToken = default) => ReadAsync(null, cancellationToken);
+
+    /// <summary>
+    /// Reads the clock. <paramref name="signedEvidence"/> is a time the publisher signed (the issue date of the license or of a seat
+    /// certificate, minus the tolerated skew): the real time cannot be earlier, so it raises the high-water mark like the stored marks.
+    /// </summary>
+    public async Task<ClockReading> ReadAsync(DateTimeOffset? signedEvidence, CancellationToken cancellationToken = default)
     {
         var now = host.Time.GetUtcNow();
         var instance = await host.GetInstanceIdAsync(cancellationToken).ConfigureAwait(false);
@@ -64,6 +70,7 @@ public sealed class TamperEvidentClock
         var evidence = await host.GetLatestRecordedTimeAsync(cancellationToken).ConfigureAwait(false);
         DateTimeOffset? newest = marks.Count == 0 ? null : marks.Max();
         var highWaterMark = newest is null ? evidence : evidence is { } recorded && recorded > newest ? recorded : newest;
+        if (signedEvidence is { } signed && (highWaterMark is null || signed > highWaterMark)) highWaterMark = signed;
 
         if (damaged.Count > 0 && marks.Count == 0)
         {
@@ -73,7 +80,9 @@ public sealed class TamperEvidentClock
         }
         if (highWaterMark is { } mark && now + Tolerance < mark)
         {
-            var source = newest >= mark ? "the last time this plugin ran" : "the newest time recorded by ContextIndex";
+            var source = newest >= mark ? "the last time this plugin ran"
+                : evidence >= mark ? "the newest time recorded by ContextIndex"
+                : "the issue date the publisher signed in the license";
             return new ClockReading(now, highWaterMark, mark, true,
                 $"The system clock ({now:u}) is {Describe(mark - now)} behind {source} ({mark:u}): the clock was turned back.", notes);
         }

@@ -530,6 +530,11 @@ public static partial class ApiParameterCatalog
         },
         new()
         {
+            Name = "receiptId", In = "path", Description = "Id of a seat deactivation receipt (as listed in the seats of GET /api/v1/admin/plugins/licenses/{pluginId}).",
+            Examples = [new("receipt", "A receipt id", "RCPT-3F2A9C41D07B5E68")],
+        },
+        new()
+        {
             Name = "fingerprint", In = "path", Description = "Fingerprint of the publisher key (SHA-256 hex, as listed by GET /api/v1/admin/plugins/publishers).",
             Examples = [new("fingerprint", "A key fingerprint", "4a7d1ed414474e4033ac29ccb8653d9b4a7d1ed414474e4033ac29ccb8653d9b")],
         },

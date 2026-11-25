@@ -19,6 +19,11 @@ public sealed record LicenseGuardOptions
     public TimeSpan CacheDuration { get; init; } = TimeSpan.FromMinutes(5);
     /// <summary>Optional online refresh for licenses with refresh terms (no network access without it).</summary>
     public ILicenseRefreshClient? RefreshClient { get; init; }
+    /// <summary>
+    /// License format 2: require the host's confirmation that the customer and seat e-mails belong to accounts of the installation
+    /// (default true; hosts before plugin API 1.3 cannot confirm it, so format-2 licenses then report <c>email-mismatch</c>).
+    /// </summary>
+    public bool RequireAccountMatch { get; init; } = true;
 }
 
 /// <summary>
@@ -96,8 +101,14 @@ public sealed class LicenseGuard
             try
             {
                 instance = await host.GetInstanceIdAsync(cancellationToken).ConfigureAwait(false);
-                var reading = await clock.ReadAsync(cancellationToken).ConfigureAwait(false);
-                check = await VerifyBestAsync(instance, reading.Effective, cancellationToken).ConfigureAwait(false);
+                var file = await host.ReadLicenseFileAsync(cancellationToken).ConfigureAwait(false);
+                // The issue date the publisher signed is evidence too: the real time cannot be earlier (expiry works offline even
+                // when every stored high-water mark was deleted, as long as a newer license or seat certificate was applied).
+                var signed = file is null ? null : LicenseVerifier.Peek(file).Payload?.IssuedAt - LicenseVerifier.IssueSkew;
+                var reading = await clock.ReadAsync(signed, cancellationToken).ConfigureAwait(false);
+                // The hardware is read by the plugin itself (once per process); the host only hands over the data folder's instance key.
+                machine = MachineIdentity.Local(file is null ? null : LicenseBundle.TryRead(file)?.MachineKey);
+                check = await VerifyBestAsync(file, instance, reading.Effective, cancellationToken).ConfigureAwait(false);
                 if (options.RefreshClient is not null && check.License?.Refresh is { } terms && !reading.TamperingSuspected && NeedsRefresh(check, terms, reading.Effective))
                     check = await RefreshAsync(check, instance, reading.Effective, cancellationToken).ConfigureAwait(false);
                 if (reading.TamperingSuspected)
@@ -126,13 +137,13 @@ public sealed class LicenseGuard
     }
 
     /// <summary>The administrator's license file or a license obtained by online refresh, whichever verifies with the latest issue date.</summary>
-    private async Task<LicenseCheck> VerifyBestAsync(string instance, DateTimeOffset effective, CancellationToken cancellationToken)
+    private async Task<LicenseCheck> VerifyBestAsync(byte[]? file, string instance, DateTimeOffset effective, CancellationToken cancellationToken)
     {
-        var uploaded = verifier.Verify(await host!.ReadLicenseFileAsync(cancellationToken).ConfigureAwait(false), options.PluginId, instance, effective);
+        var uploaded = verifier.Verify(file, options.PluginId, instance, effective, Options(instance));
         if (options.RefreshClient is null || uploaded.License?.Refresh is null) return uploaded;
-        var refreshed = (await host.ProtectedStore.ReadAsync(RefreshedLicenseKey, cancellationToken).ConfigureAwait(false))
+        var refreshed = (await host!.ProtectedStore.ReadAsync(RefreshedLicenseKey, cancellationToken).ConfigureAwait(false))
             .Where(v => v.Value is not null)
-            .Select(v => verifier.Verify(v.Value, options.PluginId, instance, effective))
+            .Select(v => verifier.Verify(Rewrap(file!, v.Value!), options.PluginId, instance, effective, Options(instance)))
             .Where(c => c.License is not null && c.License.LicenseId == uploaded.License.LicenseId && c.State != PluginLicenseStates.Invalid)
             .OrderByDescending(c => c.License!.IssuedAt)
             .FirstOrDefault();
@@ -150,10 +161,11 @@ public sealed class LicenseGuard
         try
         {
             var file = await host!.ReadLicenseFileAsync(cancellationToken).ConfigureAwait(false);
-            var request = new LicenseRefreshRequest(license.LicenseId, options.PluginId, instance, file is null ? "" : Convert.ToBase64String(file));
+            var licenseOnly = file is null ? null : LicenseBundle.TryRead(file)?.LicenseBytes ?? file;
+            var request = new LicenseRefreshRequest(license.LicenseId, options.PluginId, instance, licenseOnly is null ? "" : Convert.ToBase64String(licenseOnly));
             var renewed = await options.RefreshClient!.RefreshAsync(endpoint, request, cancellationToken).ConfigureAwait(false);
             if (renewed is null || renewed.Length > LicenseIssuer.MaxLicenseBytes) return current;
-            var check = verifier.Verify(renewed, options.PluginId, instance, effective);
+            var check = verifier.Verify(Rewrap(file ?? renewed, renewed), options.PluginId, instance, effective, Options(instance));
             if (check.License is null || check.License.LicenseId != license.LicenseId || check.License.IssuedAt <= license.IssuedAt || check.State == PluginLicenseStates.Invalid)
                 return current;
             await host.ProtectedStore.WriteAsync(RefreshedLicenseKey, renewed, cancellationToken).ConfigureAwait(false);
@@ -165,9 +177,28 @@ public sealed class LicenseGuard
         }
     }
 
+    private volatile MachineIdentity? machine;
+
+    /// <summary>The verification options of this server: its host fingerprint and its hardware (<see cref="MachineIdentity"/>).</summary>
+    private LicenseVerificationOptions Options(string instance) => new()
+    {
+        HostFingerprint = SeatBinding.CurrentHostFingerprint(instance),
+        RequireAccountMatch = options.RequireAccountMatch,
+        Machine = machine ?? MachineIdentity.Local(null),
+    };
+
+    /// <summary>A license renewed online replaces the license inside the host's bundle (seats and account confirmation stay).</summary>
+    private static byte[] Rewrap(byte[] hostFile, byte[] license) => LicenseBundle.TryRead(hostFile) is { } bundle
+        ? new LicenseBundle
+        {
+            LicenseBytes = license, SeatCertificateBytes = bundle.SeatCertificateBytes, Claims = bundle.Claims, ReleasedSeats = bundle.ReleasedSeats,
+            ReleasedCertificates = bundle.ReleasedCertificates, Account = bundle.Account, MachineKey = bundle.MachineKey,
+        }.ToBytes()
+        : license;
+
     private static PluginLicenseStatus ToStatus(LicenseCheck check, DateTimeOffset now, string? instance) => new(
         check.State, check.Message, now, check.License?.LicenseId, check.License?.Licensee, check.ValidUntil, check.GraceUntil,
-        check.License?.InstanceId, check.License?.Features ?? []);
+        check.Seat?.InstanceId ?? check.License?.InstanceId, check.License?.Features ?? []);
 }
 
 /// <summary>The request a plugin sends to its publisher's license service to renew a refreshable license.</summary>

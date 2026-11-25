@@ -120,6 +120,44 @@ saklanır; böylece yeniden kurulum, lisanslı bir eklentiyi geri getirir.
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | Dizin köküne elle kopyalanmış bir eklentidir. |
 | <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Birden fazla eklenti aynı klasörü paylaşmaktadır. |
 
+## Lisanslar ve koltuklar {#licenses-and-seats}
+
+*Yönetim → Eklentiler* altındaki lisans eylemleri ([Lisanslar](../administration/plugins.mdx#licenses)), aynı denetimler ve aynı denetim
+kaydıyla (eylemi yapan `cli:<işletim sistemi kullanıcısı>` olarak kaydedilir). Bu eylemler yerel olarak veri dizini üzerinde veya
+`--server` ile çalışan bir sunucuya karşı yürütülür ([CLI başvurusu](./reference.mdx#plugins)). Koltuklar çevrimiçi etkinleştirilir:
+etkinleştirmeyi yapan makinenin (uzak modda sunucunun) internet bağlantısına ihtiyacı vardır.
+
+```text
+contextindex plugins licenses
+contextindex plugins license <plugin-id> [--json]
+contextindex plugins license-set <plugin-id> <license.cilic>
+contextindex plugins license-remove <plugin-id>
+contextindex plugins license-settings [--warning-days n] [--email-rule any-administrator|specific-user] [--user <user-id>]
+contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
+contextindex plugins seat-transfer <plugin-id> --email <e-mail>
+contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online | --no-online] [--yes]
+contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
+# Yalnızca çevrimdışı etkinleştirme (ContextIndex:Plugins:Licensing:AllowOfflineActivation ve çevrimdışı kullanım için düzenlenmiş bir lisans):
+contextindex plugins seat-claim <plugin-id> <seat>
+contextindex plugins seat-request <plugin-id> --email <e-mail> --out <file.ciseatreq> [--seat n] [--replaces <receipt.ciseatrcpt>]
+contextindex plugins seat-import <plugin-id> <seat.ciseat>
+```
+
+| Komut | Ne yapar |
+|---|---|
+| `licenses` | Kurulu her lisans için bir satır: eklenti, durum (`valid`, `expiring-soon`, `grace`, `expired`, `seat-not-activated`, `email-mismatch`, `hardware-changed`, …), lisans kimliği, lisans sahibi, kalan günlerle bitiş tarihi, koltuklar ve bu kurulumun koltuğu. |
+| `license` | Tek bir lisans: durum ve neden, süre, müşteri e-postası ve bir hesapla eşleşip eşleşmediği (nedeniyle birlikte `MISMATCH: …`), eklentiler, soy, koltukların nasıl etkinleştirildiği, koltuklar, bu koltuk, donanım bağlaması (koltuk başka bir donanıma bağlıysa `HARDWARE CHANGED`), sertifikalar ve makbuzlar. `--json`, HTTP API ile aynı belgeyi yazdırır. |
+| `license-set` | Bir lisansı kurar, değiştirir veya **yeniler**; yenileme eklenti yeniden kurulmadan uygulanır. |
+| `license-settings` | Bitiş uyarısını (gün) ve e-posta eşleştirme kuralını gösterir veya değiştirir; bu sunucuda çevrimdışı etkinleştirmeye izin verilip verilmediğini gösterir (bu bir sunucu ayarıdır, burada değiştirilmez). |
+| `seat-activate-online` | Lisansın belirttiği lisans hizmeti üzerinden bir koltuk etkinleştirir (`--seat` ile ayrılmış bir koltuk): istek yalnızca bu makinenin donanım bileşenlerinin karmalarını içerir; koltuk sertifikası denetlenir ve içe aktarılır. Bağlantı yoksa denemelerden sonra: `error: No connection to the license service …`. |
+| `seat-transfer` | Bu kurulumun başka bir donanıma bağlı (`hardware-changed`) koltuğunu çevrimiçi olarak bu makineye taşır; yayıncı dönem başına aktarım sayısını sınırlar. |
+| `seat-deactivate` | Bu makinenin koltuğunu serbest bırakır (önce onay ister; betikler için `--yes`), imzalı makbuzu yazar ve lisans bir lisans hizmeti belirtiyorsa serbest bırakmayı oraya bildirir (`--no-online`: bildirmez). |
+| `seat-receipt` | Daha önce oluşturulmuş bir makbuzu yeniden yazar. |
+| `seat-claim`, `seat-request`, `seat-import` | Yalnızca çevrimdışı etkinleştirme, yayıncıyla anlaşarak: ayrılmış bir koltuğu yerel olarak etkinleştirir, kurulum anahtarıyla imzalanmış bir etkinleştirme isteği yazar (`--replaces` serbest bırakılmış bir koltuğun makbuzunu ekler), koltuk sertifikasını içe aktarır. Aksi halde reddedilir: `error: Offline activation is switched off on this server: …`. |
+
+Hatalar (lisans yok, hesabı olmayan bir e-posta, başka bir kurulum için sertifika, lisans hizmetinin koduyla birlikte bir reddi) `error: …`
+olarak sıfırdan farklı bir çıkış koduyla yazdırılır.
+
 ## Örnekler {#examples}
 
 ```bash

@@ -24,8 +24,10 @@ public static class NotificationGroups
     public const string AiModels = "ai";
     public const string Updates = "updates";
     public const string Security = "security";
+    /// <summary>Plugin licenses: expiry warnings and license problems.</summary>
+    public const string Licenses = "licenses";
 
-    public static readonly IReadOnlyList<string> All = [System, Resources, Usage, AiModels, Updates, Security];
+    public static readonly IReadOnlyList<string> All = [System, Resources, Usage, AiModels, Updates, Licenses, Security];
 }
 
 /// <summary>
@@ -91,6 +93,9 @@ public static class NotificationCatalog
         new(NotificationEventTypes.AiModelDownloadFailed, NotificationGroups.AiModels, NotificationSeverity.Warning, true, InApp, ScopeUser),
         // Updates (from the opt-in update check)
         new(NotificationEventTypes.UpdateAvailable, NotificationGroups.Updates, NotificationSeverity.Info, true, InAppEmail, ScopeSystem),
+        // Plugin licenses
+        new(NotificationEventTypes.PluginLicenseExpiring, NotificationGroups.Licenses, NotificationSeverity.Warning, true, InAppEmail, ScopeSystem),
+        new(NotificationEventTypes.PluginLicenseProblem, NotificationGroups.Licenses, NotificationSeverity.Critical, true, InAppEmail, ScopeSystem),
         // Security
         new(NotificationEventTypes.SignInLockout, NotificationGroups.Security, NotificationSeverity.Warning, true, InAppEmail, ScopeUser),
         new(NotificationEventTypes.ApiKeyCreated, NotificationGroups.Security, NotificationSeverity.Info, true, InApp, ScopeUser),

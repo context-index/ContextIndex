@@ -4035,6 +4035,7 @@
   <data name="NtfGroup_usage" xml:space="preserve"><value>Kullanım</value></data>
   <data name="NtfGroup_ai" xml:space="preserve"><value>Yapay zekâ modelleri</value></data>
   <data name="NtfGroup_updates" xml:space="preserve"><value>Güncellemeler</value></data>
+  <data name="NtfGroup_licenses" xml:space="preserve"><value>Lisanslar</value></data>
   <data name="NtfGroup_security" xml:space="preserve"><value>Güvenlik</value></data>
   <data name="NtfChannel_inapp" xml:space="preserve"><value>Uygulama içi</value></data>
   <data name="NtfChannel_email" xml:space="preserve"><value>E-posta</value></data>
@@ -5989,4 +5990,114 @@
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Yalnızca yöneticilerin anahtarları admin kapsamına sahip olabilir.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>admin kapsamına sahip anahtarlar projelerle sınırlandırılamaz.</value></data>
   <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>Embedding profili bulunamadı.</value></data>
+  <data name="PluginLicenseFormat2" xml:space="preserve"><value>Biçim 2 (koltuklar)</value></data>
+  <data name="PluginLicenseExpiringSoon" xml:space="preserve"><value>Lisansın süresi {0} gün sonra, {1} tarihinde doluyor. Yenilenen lisans dosyasını buradan uygulayın; eklentiyi yeniden kurmanız gerekmez.</value></data>
+  <data name="PluginLicenseCustomer" xml:space="preserve"><value>Müşteri</value></data>
+  <data name="PluginLicenseEmailMatches" xml:space="preserve"><value>{0} hesabıyla eşleşiyor</value></data>
+  <data name="PluginLicenseEmailMismatch" xml:space="preserve"><value>E-posta hiçbir hesapla eşleşmiyor</value></data>
+  <data name="PluginLicenseEmailRule" xml:space="preserve"><value>Lisans e-postası şununla eşleşmeli</value></data>
+  <data name="PluginLicenseEmailRule_any-administrator" xml:space="preserve"><value>Herhangi bir yönetici hesabı</value></data>
+  <data name="PluginLicenseEmailRule_specific-user" xml:space="preserve"><value>Seçilen bir hesap</value></data>
+  <data name="PluginLicenseEdition" xml:space="preserve"><value>Sürüm</value></data>
+  <data name="PluginLicenseBundle" xml:space="preserve"><value>Lisanstaki eklentiler</value></data>
+  <data name="PluginLicenseLineage" xml:space="preserve"><value>Lisans · abonelik</value></data>
+  <data name="PluginLicensePaste" xml:space="preserve"><value>Lisansı yapıştır</value></data>
+  <data name="PluginLicenseRenewHint" xml:space="preserve"><value>Yenilemeler, ek koltuklar ve koltuk değişiklikleri yeni lisans dosyalarıdır: bunları buradan uygulayın; eklenti çalışmaya devam eder ve yeniden kurulması gerekmez.</value></data>
+  <data name="PluginLicensePasteTitle" xml:space="preserve"><value>Lisans dosyası yapıştır</value></data>
+  <data name="PluginLicensePasteHint" xml:space="preserve"><value>Yayıncıdan gelen .cilic dosyasının içeriğini yapıştırın (örneğin bir e-postadan).</value></data>
+  <data name="PluginLicensePasteLabel" xml:space="preserve"><value>Lisans dosyası içeriği</value></data>
+  <data name="PluginLicensePasteApply" xml:space="preserve"><value>Lisansı uygula</value></data>
+  <data name="PluginLicenseDaysLeft" xml:space="preserve"><value>{0} gün kaldı</value></data>
+  <data name="PluginLicenseDaysAgo" xml:space="preserve"><value>{0} gün önce sona erdi</value></data>
+  <data name="PluginLicenseState_expiring-soon" xml:space="preserve"><value>Yakında sona eriyor</value></data>
+  <data name="PluginLicenseState_seat-not-activated" xml:space="preserve"><value>Koltuk etkinleştirilmedi</value></data>
+  <data name="PluginLicenseState_email-mismatch" xml:space="preserve"><value>E-posta uyuşmuyor</value></data>
+  <data name="PluginLicenseState_signature-invalid" xml:space="preserve"><value>İmza geçersiz</value></data>
+  <data name="PluginLicenseFormat1Binding" xml:space="preserve"><value>Tek bir kuruluma bağlı (biçim 1)</value></data>
+  <data name="PluginSeatsTitle" xml:space="preserve"><value>Koltuklar</value></data>
+  <data name="PluginSeatsCount" xml:space="preserve"><value>{1} başına {0} koltuk</value></data>
+  <data name="PluginSeatKind_installation" xml:space="preserve"><value>kurulum</value></data>
+  <data name="PluginSeatKind_server" xml:space="preserve"><value>sunucu</value></data>
+  <data name="PluginSeatThis" xml:space="preserve"><value>{0}. koltuk burada etkin ({1})</value></data>
+  <data name="PluginSeatSource_license" xml:space="preserve"><value>lisansta atanmış</value></data>
+  <data name="PluginSeatSource_claim" xml:space="preserve"><value>yerel olarak etkinleştirildi</value></data>
+  <data name="PluginSeatSource_certificate" xml:space="preserve"><value>koltuk sertifikası</value></data>
+  <data name="PluginSeatInstallation" xml:space="preserve"><value>Kurulum {0} · sunucu {1}</value></data>
+  <data name="PluginSeatEmailMismatch" xml:space="preserve"><value>Koltuk e-postası {0}:</value></data>
+  <data name="PluginSeatReserved" xml:space="preserve"><value>ayrılmış, henüz etkinleştirilmedi</value></data>
+  <data name="PluginSeatHere" xml:space="preserve"><value>Bu kurulum</value></data>
+  <data name="PluginSeatReleased" xml:space="preserve"><value>Serbest bırakıldı</value></data>
+  <data name="PluginSeatClaim" xml:space="preserve"><value>Burada etkinleştir</value></data>
+  <data name="PluginSeatCertificateReleased" xml:space="preserve"><value>{0} tarihinde {1} tarafından serbest bırakıldı</value></data>
+  <data name="PluginSeatCertificateImported" xml:space="preserve"><value>{0} tarihinde {1} tarafından içe aktarıldı</value></data>
+  <data name="PluginSeatRequest" xml:space="preserve"><value>Koltuk iste</value></data>
+  <data name="PluginSeatImport" xml:space="preserve"><value>Koltuk sertifikasını içe aktar</value></data>
+  <data name="PluginSeatImportNamed" xml:space="preserve"><value>{0} için koltuk sertifikası içe aktar</value></data>
+  <data name="PluginSeatDeactivate" xml:space="preserve"><value>Koltuğu serbest bırak</value></data>
+  <data name="PluginSeatOfflineHint" xml:space="preserve"><value>Çevrimdışı kurulumlar yayıncıyla dosya alışverişi yapar: bir istek dışa aktarın, gönderin ve aldığınız koltuk sertifikasını içe aktarın. Bir koltuğu serbest bırakmak yayıncı için imzalı bir makbuz oluşturur.</value></data>
+  <data name="PluginSeatReceipt" xml:space="preserve"><value>{0} tarihli makbuz, serbest bırakan: {1}</value></data>
+  <data name="PluginSeatReceiptDownload" xml:space="preserve"><value>Makbuzu indir</value></data>
+  <data name="PluginSeatRequestTitle" xml:space="preserve"><value>Yayıncıdan koltuk iste</value></data>
+  <data name="PluginSeatRequestHint" xml:space="preserve"><value>İstek bu kurulumun anahtarıyla imzalanır. Dosyayı yayıncıya gönderin; içe aktarmanız için bir koltuk sertifikası alırsınız. Başka bir cihazdan koltuk taşımak için o cihazın serbest bırakma makbuzunu ekleyin.</value></data>
+  <data name="PluginSeatEmail" xml:space="preserve"><value>Koltuk sahibinin e-postası</value></data>
+  <data name="PluginSeatEmailHint" xml:space="preserve"><value>Bu kurulumdaki etkin bir hesabın e-postası olmalıdır.</value></data>
+  <data name="PluginSeatNumber" xml:space="preserve"><value>Koltuk numarası (isteğe bağlı)</value></data>
+  <data name="PluginSeatNumberHint" xml:space="preserve"><value>1 ile {0} arası; herhangi bir boş koltuk için boş bırakın.</value></data>
+  <data name="PluginSeatAttachReceipt" xml:space="preserve"><value>Serbest bırakma makbuzunu ekle</value></data>
+  <data name="PluginSeatReceiptAttached" xml:space="preserve"><value>Makbuz eklendi</value></data>
+  <data name="PluginSeatActivateOnline" xml:space="preserve"><value>Çevrimiçi etkinleştir</value></data>
+  <data name="PluginSeatRequestExport" xml:space="preserve"><value>İsteği indir</value></data>
+  <data name="PluginSeatDeactivateTitle" xml:space="preserve"><value>Bu koltuğu serbest bırak</value></data>
+  <data name="PluginSeatDeactivateWarning" xml:space="preserve"><value>{0} bu kurulumdaki lisanslı çalışmayı hemen durdurur; verileri korunur. Koltuğun başka bir kurulumda kullanılabilmesi için makbuzu yayıncıya gönderin.</value></data>
+  <data name="PluginSeatDeactivateReason" xml:space="preserve"><value>Neden (isteğe bağlı)</value></data>
+  <data name="PluginSeatDeactivateOnline" xml:space="preserve"><value>Serbest bırakmayı yayıncının lisans hizmetine de bildir</value></data>
+  <data name="PluginSeatDeactivateConfirm" xml:space="preserve"><value>Serbest bırak ve makbuzu indir</value></data>
+  <data name="PluginSeatFileTooLarge" xml:space="preserve"><value>Bir koltuk dosyası en fazla 16 KB olabilir.</value></data>
+  <data name="PluginSeatRequestExported" xml:space="preserve"><value>Etkinleştirme isteği indirildi. Yayıncıya gönderin.</value></data>
+  <data name="PluginSeatActivated" xml:space="preserve"><value>Koltuk bu kurulumda etkin.</value></data>
+  <data name="PluginSeatDownloadFailed" xml:space="preserve"><value>Dosya indirilemedi.</value></data>
+  <data name="PluginLicensesTitle" xml:space="preserve"><value>Lisanslar</value></data>
+  <data name="PluginLicensesDescription" xml:space="preserve"><value>Kurulu tüm eklenti lisansları ve durumları. Lisanslar çevrimdışı denetlenir; ContextIndex bir lisansın süresi dolmadan önce yöneticileri bilgilendirir.</value></data>
+  <data name="PluginLicensesEmpty" xml:space="preserve"><value>Kurulu eklenti lisansı yok.</value></data>
+  <data name="PluginLicenseSettings" xml:space="preserve"><value>Lisans ayarları</value></data>
+  <data name="PluginLicenseWarningDays" xml:space="preserve"><value>Süre dolmadan önce uyar (gün)</value></data>
+  <data name="PluginLicenseWarningDaysHint" xml:space="preserve"><value>1 ile 365 arası. Yöneticiler o zaman ve ayrıca 7 gün ve 1 gün önce bilgilendirilir.</value></data>
+  <data name="PluginLicenseEmailRuleHint" xml:space="preserve"><value>Bir lisansın müşteri e-postası bu hesaba ait olmalıdır. Koltuk e-postaları etkin herhangi bir hesaba ait olmalıdır.</value></data>
+  <data name="PluginLicenseEmailUser" xml:space="preserve"><value>Hesap</value></data>
+  <data name="PluginLicenseAccountsHint" xml:space="preserve"><value>Şu anda e-postalar bu kurulumun kullanıcı hesaplarıyla eşleştirilir; ileride bu görevi bir ContextIndex bulut hesabı üstlenebilir.</value></data>
+  <data name="PluginLicenseSettingsSaved" xml:space="preserve"><value>Lisans ayarları kaydedildi.</value></data>
+  <data name="NtfType_plugin_license_expiring" xml:space="preserve"><value>Eklenti lisansının süresi yakında doluyor</value></data>
+  <data name="NtfTitle_plugin_license_expiring" xml:space="preserve"><value>{0} lisansının süresi {1} gün sonra doluyor</value></data>
+  <data name="NtfBody_plugin_license_expiring" xml:space="preserve"><value>{2} tarihinde sona eriyor. Yenilenen lisans dosyasını eklentiler sayfasında uygulayın; yeniden kurulum gerekmez.</value></data>
+  <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>Eklenti lisansı sorunu</value></data>
+  <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>{0} lisans sorunu: {1}</value></data>
+  <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} Lisanslı işlevler devre dışı olabilir; mevcut veriler korunur.</value></data>
+  <data name="PluginActivationInternetRequired" xml:space="preserve"><value>Bu eklentinin kurulması ve etkinleştirilmesi için etkinleştirme sırasında internet bağlantısı gerekir; ayrılmış koltuklar yalnızca çevrimiçi talep edilebilir.</value></data>
+  <data name="PluginLicenseState_hardware-changed" xml:space="preserve"><value>Donanım değişti</value></data>
+  <data name="PluginSeatHardware" xml:space="preserve"><value>Donanım bağlaması: bağlı bileşenlerden {0} tanesi eşleşmeli · bu makine: {1}</value></data>
+  <data name="PluginSeatHardwareContainer" xml:space="preserve"><value>kapsayıcı: veri klasörünü kalıcı bir birimde tutun</value></data>
+  <data name="PluginSeatHardwareVirtual" xml:space="preserve"><value>sanal makine: veri klasöründeki örnek anahtarı bir bileşen sayılır</value></data>
+  <data name="PluginSeatHardwareChanged" xml:space="preserve"><value>Bu kurulumun {0} numaralı koltuğu başka bir donanıma bağlı: {2} bileşenden {1} tanesi eşleşiyor, {3} gerekli. Koltuğu çevrimiçi olarak bu makineye aktarın (internet bağlantısı gerekir; yayıncı dönem başına aktarım sayısını sınırlar).</value></data>
+  <data name="PluginSeatTransfer" xml:space="preserve"><value>Bu donanıma aktar</value></data>
+  <data name="PluginSeatTransferred" xml:space="preserve"><value>Koltuk bu donanıma aktarıldı.</value></data>
+  <data name="PluginSeatOnlineHint" xml:space="preserve"><value>Koltuklar, ayrılmış koltuklar dahil, yayıncının lisans hizmeti üzerinden çevrimiçi etkinleştirilir. Bir koltuğu serbest bırakmak hizmete bildirilir ve imzalı bir makbuz saklanır.</value></data>
+  <data name="PluginSeatNoService" xml:space="preserve"><value>Lisans bir lisans hizmeti belirtmiyor; bu nedenle yalnızca lisansta atanmış koltuklar kullanılabilir. Yayıncıdan çevrimiçi etkinleştirmeli bir lisans isteyin.</value></data>
+  <data name="PluginSeatActivate" xml:space="preserve"><value>Koltuk etkinleştir</value></data>
+  <data name="PluginSeatActivateTitle" xml:space="preserve"><value>Koltuğu çevrimiçi etkinleştir</value></data>
+  <data name="PluginSeatActivateHint" xml:space="preserve"><value>İstek bu kurulumun anahtarıyla imzalanır ve yalnızca bu makinenin donanım bileşenlerinin özetlerini içerir. Yayıncının lisans hizmeti koltuk sertifikasını döndürür; ardından eklenti lisans sona erene kadar çevrimdışı çalışır.</value></data>
+  <data name="PluginSeatClaimOnline" xml:space="preserve"><value>Çevrimiçi etkinleştir</value></data>
+  <data name="PluginSeatOtherHardware" xml:space="preserve"><value>başka donanım</value></data>
+  <data name="Svc_LicenseOfflineActivationOff" xml:space="preserve"><value>Bu sunucuda çevrimdışı etkinleştirme kapalı: koltuğu çevrimiçi etkinleştirin (internet bağlantısı gerekir). İnternet erişimi olmayan kurulumlar ContextIndex:Plugins:Licensing:AllowOfflineActivation ayarını yalnızca yayıncıyla anlaşarak açabilir.</value></data>
+  <data name="Svc_LicenseOfflineNotInLicense" xml:space="preserve"><value>{0} lisansı yalnızca çevrimiçi etkinleştirmeye izin veriyor; çevrimdışı etkinleştirme için yayıncının çevrimdışı kullanım için verdiği bir lisans gerekir.</value></data>
+  <data name="Svc_LicenseReservedSeatOnlineOnly" xml:space="preserve"><value>Ayrılmış koltuklar yalnızca çevrimiçi talep edilebilir: {0} numaralı koltuğu çevrimiçi etkinleştirin (internet bağlantısı gerekir).</value></data>
+  <data name="Svc_LicenseNoService" xml:space="preserve"><value>{0} lisansı bir lisans hizmeti belirtmiyor; bu nedenle hiçbir koltuk çevrimiçi etkinleştirilemez. Yayıncıdan çevrimiçi etkinleştirmeli bir lisans isteyin.</value></data>
+  <data name="Svc_LicenseServiceUnreachable" xml:space="preserve"><value>{0} lisans hizmetine bağlantı yok. Bu eklentinin kurulması ve etkinleştirilmesi için internet bağlantısı gerekir: bu sunucuyu internete bağlayıp yeniden deneyin.</value></data>
+  <data name="Svc_LicenseServiceUnavailable" xml:space="preserve"><value>{0} lisans hizmeti şu anda kullanılamıyor ({1}); daha sonra yeniden deneyin.</value></data>
+  <data name="Svc_LicenseServiceRefused" xml:space="preserve"><value>{0} lisans hizmeti etkinleştirmeyi reddetti ({1}): {2}</value></data>
+  <data name="Svc_LicenseServiceSeatUnavailable" xml:space="preserve"><value>{0} lisansının tüm koltukları kullanımda: başka bir kurulumda bir koltuğu serbest bırakın veya ek koltuk satın alın.</value></data>
+  <data name="Svc_LicenseServiceTransferLimit" xml:space="preserve"><value>Bu koltuk, lisansın izin verdiği sayıda başka donanıma aktarıldı; sonraki aktarım {0} tarihinden itibaren mümkün.</value></data>
+  <data name="Svc_LicenseServiceLicenseInvalid" xml:space="preserve"><value>{0} lisans hizmeti {1} lisansını artık kabul etmiyor ({2}); yayıncıyla iletişime geçin.</value></data>
+  <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>{0} lisans hizmeti istekle eşleşmeyen bir yanıt gönderdi; hiçbir şey değiştirilmedi.</value></data>
+  <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>Bu kurulumun başka bir donanıma bağlı koltuğu yok; bunun yerine bir koltuk etkinleştirin.</value></data>
+  <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>Çevrimiçi etkinleştirme bu işlemde kullanılamıyor.</value></data>
 </root>
