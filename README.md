@@ -165,3 +165,12 @@ selling ContextIndex, paid hosting and developing plugins require a separate wri
 licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 "ContextIndex" and its logos are names and marks of Husam Ebish; see Section 13 of the license.
+
+## Disclaimer
+
+ContextIndex is provided **as is, without warranties of any kind**, and you use it **at your own risk**. As the operator of a
+self-hosted installation you are responsible for what you index, for securing the deployment, for your backups and for complying with
+the law and the third-party terms (such as AI model licenses) that apply to you. Answers and code suggestions from AI models can be
+wrong: check them before you act on them. To the maximum extent allowed by law, the authors and contributors are not liable for any
+damage or data loss. The full text is in [DISCLAIMER.md](DISCLAIMER.md); the license ([LICENSE.md](LICENSE.md), Sections 15 and 16)
+prevails.
