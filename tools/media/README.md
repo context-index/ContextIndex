@@ -46,10 +46,12 @@ Every command that writes something has `--dry-run`.
 | Render one composition (all or some languages) | `media video render feature-clip [--lang ar,de]` (writes `artifacts/media/renders`) |
 | Preview a composition | `media video preview feature-clip` (Remotion Studio) or `npm run studio` in `tools/media/remotion` |
 | Inputs of a composition | `npm run fetch-inputs [-- <id>]` in `tools/media/remotion`, then `media video inputs <id> [--write]` |
+| After every product change (statuses, catalog, flags, gaps, indexes) | `media sync [--base main] [--strict]` |
 | Effective configuration | `media config` |
 | Feature catalog: database, export, validation | `media catalog build` (rebuilds `media-catalog.sqlite` and `CATALOG.md` from the text), `media catalog export` (database to text), `media catalog validate` |
 | Import the feature inventory | `media catalog import-features <features.jsonl>` |
-| Link assets to features automatically | `media catalog link --auto` |
+| Import the tutorial plan | `media catalog import-tutorials <tutorials.jsonl>` (fields `id`, `title`, `covers`, `status`, `steps` …) |
+| Link assets to features automatically | `media catalog link --auto` (by `data-ui-id`, by route for pages, by the feature's strings in the screenshot for elements) |
 | Propagate feature changes to their assets | `media catalog check [--dry-run]`, then `media catalog confirm <asset>` after regenerating it |
 | Coverage (features without a tutorial, screenshot, video) | `media catalog coverage [--type tutorial]` |
 | Any question as SQL | `media catalog query "SELECT … FROM feature_coverage …"` |
@@ -147,6 +149,37 @@ models from the catalog, readiness checks (interactive marker, `document.fonts.r
 settle delay, and local paths, user and machine names replaced or refused before a capture is taken. No customer data, credentials or
 keys are used; the demo installations are created and destroyed by the generator.
 
+## Keeping media in sync
+
+After every change to the product (and before committing it) run **`media sync`** (`--base main` for a whole branch; `--strict` makes
+every gap fail; `--dry-run` writes nothing). It
+
+1. finds the changed files (`git diff <base>`, uncommitted and untracked files included) and classifies them;
+2. recomputes the status of every screenshot variant and video output against the working tree;
+3. refreshes the automatic asset links, recomputes every feature's fingerprint and flags every screenshot, video and tutorial that
+   covers a changed feature (or one it is shown in, or a related one) with the reason chain;
+4. reports the gaps: `data-ui-id` values without a catalog entry (exit code 1), changed Razor components that no feature lists as a
+   source or that carry no `data-ui-id` yet, and resource keys a language lacks (missing translations);
+5. writes the registries, the catalog (JSON Lines, `media-catalog.sqlite`, `CATALOG.md`) and the indexes.
+
+`media validate` fails on a `data-ui-id` without a catalog entry, on a database, text or Markdown that are out of sync, and on every
+registry inconsistency, so CI and agents notice. **Pre-commit hook (opt-in):** `git config core.hooksPath tools/media/hooks` enables
+`tools/media/hooks/pre-commit`, which runs `media sync` when the staged change touches the web UI, the screenshot generator, the video
+project or the catalog, and stops the commit when sync changed files (stage them) or found gaps; `git config --unset core.hooksPath`
+disables it.
+
+**CI step** (GitHub Actions is not enabled yet; add this to the build job when it is):
+
+```yaml
+      - name: Media catalog and registries in sync
+        run: |
+          dotnet run --project tools/media/ContextIndex.Media -c Release -- sync --base origin/main --dry-run
+          dotnet run --project tools/media/ContextIndex.Media -c Release -- validate
+```
+
+The dry run prints what a contributor still has to regenerate or catalogue; `validate` fails the job when the committed catalog, the
+registries or the indexes are not what the tool would write.
+
 ## Feature catalog and tutorials
 
 The catalog describes the product itself: every page, section, element, behaviour, setting, dialog and action (`features.jsonl`, one
@@ -154,9 +187,11 @@ JSON object per line: `id` (dotted, stable), `parent`, `kind`, `title`, `route`,
 `cli`, `permission`, `related`, `tutorial_notes`; further fields are kept). Assets link to the features they show or explain: screenshots
 and videos automatically (a page feature by route, other features by the screenshot's primary components; a video through its
 screenshots and the UI it records or recreates) or by hand (`asset-features.jsonl`); tutorials list the features they explain
-(`tutorials.jsonl`: id, title, video composition, languages, status `planned`/`recorded`/`published`, features, notes).
+(`tutorials.jsonl`: id, title, video composition, languages, status `planned`/`recorded`/`published`, `covers` (the feature ids),
+steps, notes and the plan's further fields). The voice settings are in the private media production repository, which also keeps copies
+of the published renders and voice notes; this repository is the source of truth.
 
-**Tutorials** are the third asset type: narrated how-to videos, recorded from the running app (the first one is
+**Tutorials** (production guide: [docs/TUTORIAL-PLAN.md](docs/TUTORIAL-PLAN.md), 73 planned tutorials) are the third asset type: narrated how-to videos, recorded from the running app (the first one is
 `tutorial-load-chat-model`). They are re-recorded by hand or semi-automatically, so their status does not come from a fingerprint
 alone: `media catalog check` computes every feature's fingerprint (its source files, its strings in every language, the lines that
 define or read its settings), and for each changed feature it flags every asset that shows or explains that feature, the features it is

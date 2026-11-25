@@ -179,7 +179,8 @@ public sealed class CatalogTests
     {
         Assert.Equal("admin.ai-models", UiIdConvention.PageId("/admin/ai-models?tab=x"));
         Assert.Equal("home", UiIdConvention.PageId("/"));
-        Assert.Equal("projects", UiIdConvention.PageId("/projects/{Id}"));
+        Assert.Equal("projects.id", UiIdConvention.PageId("/projects/{Id}"));
+        Assert.Equal("indexing.runs.run-id", UiIdConvention.PageId("/indexing/runs/{runId:long}"));
         Assert.True(UiIdConvention.IsUnder("admin.ai-models.loaded-card.eject", "admin.ai-models"));
         Assert.False(UiIdConvention.IsUnder("admin.ai-models-old", "admin.ai-models"));
         var files = repo.With(Components + "Shared/ActivityList.razor",
@@ -218,5 +219,25 @@ public sealed class CatalogTests
             Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
             Directory.Delete(dir, recursive: true);
         }
+    }
+    [Fact]
+    public void Sync_reports_uncatalogued_ui_ids_components_and_missing_translations()
+    {
+        var set = Set();
+        var changed = repo
+            .With(Components + "Shared/ActivityList.razor", "<section class=\"ci-activity\" data-ui-id=\"overview.activity\">x</section>")
+            .With(Components + "Shared/StatsCard.razor", "<section class=\"ci-stats\" data-ui-id=\"overview.stats.new-chart\">x</section>")
+            .With(Components + "Shared/Brand.razor", "<div class=\"ci-brand\">x</div>");
+        changed = Edit(changed, Resx + ".de.resx", "<data name=\"Save\" xml:space=\"preserve\"><value>Speichern</value></data>", "");
+        var gaps = CatalogCoverage.Find(set, changed, Config(),
+            [Components + "Shared/ActivityList.razor", Components + "Shared/StatsCard.razor", Components + "Shared/Brand.razor", Resx + ".de.resx"]);
+        Assert.Equal(["overview.stats.new-chart"], gaps.UiIdsWithoutEntry);
+        Assert.Equal([Components + "Shared/Brand.razor"], gaps.ComponentsWithoutFeature);
+        Assert.Equal([Components + "Shared/Brand.razor"], gaps.ComponentsWithoutUiId);
+        Assert.Equal(["Save"], gaps.MissingTranslations["de"]);
+        Assert.False(gaps.MissingTranslations.ContainsKey("ar"));
+        var errors = CatalogCoverage.UncataloguedUiIds(set, changed, Config()).ToList();
+        Assert.Contains(errors, f => f.Severity == "error" && f.Message.Contains("\"overview.stats.new-chart\"", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, f => f.Message.Contains("\"overview.activity\"", StringComparison.Ordinal));
     }
 }

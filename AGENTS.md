@@ -2,6 +2,13 @@
 
 ## Screenshots and videos (mandatory when you change the UI)
 
+**Run `media sync` before committing any change to the product** (`dotnet run --project tools/media/ContextIndex.Media -- sync`, or
+`--base main` for a whole branch) and commit what it writes (`tools/media/**`) with the change. It marks the affected screenshots,
+videos and tutorials, updates the feature catalog (SQLite, JSON Lines, CATALOG.md) and lists the gaps you must close: a `data-ui-id`
+without a catalog entry (an error: `media validate` fails), changed components without a catalog entry or without a `data-ui-id`, and
+missing translations of new strings (every UI language needs every key). The opt-in hook `git config core.hooksPath tools/media/hooks`
+runs it for you.
+
 The documentation screenshots and the product videos are generated from the real application and tracked in registries
 (`tools/media/README.md`). Whenever you modify the UI (components, style sheets, design tokens, scripts, fonts, icons, UI strings in any
 language) or the screenshot generator (`tools/showcase`) or a video (`tools/media/remotion`):
