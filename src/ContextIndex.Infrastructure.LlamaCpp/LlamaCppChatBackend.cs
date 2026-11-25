@@ -1162,7 +1162,10 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             ? Cpu(next, settings, failed.Reason ?? GpuFallbackReasons.SelfTestFailed, failed.Detail) : next;
     }
 
-    /// <summary>Physical cores (llama.cpp is slower with hyper-threads), at least 1, at most 32.</summary>
+    /// <summary>
+    /// The automatic threads: about the physical cores (llama.cpp is slower with hyper-threads), estimated as half of the logical processors
+    /// (all of them with 4 or fewer), at least 1, at most 32. The Threads hint of the AI models page shows this number.
+    /// </summary>
     public static int DefaultThreads() => Math.Clamp(Environment.ProcessorCount > 4 ? Environment.ProcessorCount / 2 : Environment.ProcessorCount, 1, 32);
 
     private static int PhysicalCores() => DefaultThreads();

@@ -30,6 +30,16 @@ public interface IAiModelNotifications
     /// <summary>A model download failed (warning). <paramref name="userId"/>: who started it (also notified when allowed).</summary>
     Task DownloadFailedAsync(string model, string reason, string? userId = null, CancellationToken cancellationToken = default);
 
+    // Embedding model downloads: the same events, linking to the embedding models page (/admin/models) instead of the chat models.
+
+    /// <summary>An embedding model download finished and was verified (info); the event links to the embedding models.</summary>
+    Task EmbeddingDownloadFinishedAsync(string model, long bytes, string? userId = null, CancellationToken cancellationToken = default) =>
+        DownloadFinishedAsync(model, bytes, userId, cancellationToken);
+
+    /// <summary>An embedding model download failed (warning); the event links to the embedding models.</summary>
+    Task EmbeddingDownloadFailedAsync(string model, string reason, string? userId = null, CancellationToken cancellationToken = default) =>
+        DownloadFailedAsync(model, reason, userId, cancellationToken);
+
     // Instance-aware variants: the model runtime notifies per instance of a model ("0" is the only instance in the core; placement plugins
     // may create replicas). The event carries the instance id (NotificationEvent.Data["instance"]). The defaults send the model-level event.
 
@@ -53,7 +63,11 @@ public interface IAiModelNotifications
 /// <summary>Builds the AI model events (docs/NOTIFICATIONS.md#ai-models).</summary>
 public sealed class AiModelNotifications(INotificationPublisher publisher) : IAiModelNotifications
 {
-    private const string Link = "/admin/ai-models";
+    /// <summary>The chat models (local AI models) page.</summary>
+    public const string Link = "/admin/ai-models";
+
+    /// <summary>The embedding models page: where embedding model downloads are shown and retried.</summary>
+    public const string EmbeddingLink = "/admin/models";
 
     public Task ModelLoadedAsync(string model, string device, CancellationToken cancellationToken = default) =>
         InstanceLoadedCoreAsync(model, null, device, cancellationToken);
@@ -107,22 +121,34 @@ public sealed class AiModelNotifications(INotificationPublisher publisher) : IAi
             $"The model was idle for {minutes} minutes; it is loaded again for the next answer.{Suffix(instance)}", [Short(model), minutes], model, null, cancellationToken, instance);
     }
 
-    public Task DownloadFinishedAsync(string model, long bytes, string? userId = null, CancellationToken cancellationToken = default)
+    public Task DownloadFinishedAsync(string model, long bytes, string? userId = null, CancellationToken cancellationToken = default) =>
+        DownloadFinishedCoreAsync(model, bytes, userId, Link, cancellationToken);
+
+    public Task DownloadFailedAsync(string model, string reason, string? userId = null, CancellationToken cancellationToken = default) =>
+        DownloadFailedCoreAsync(model, reason, userId, Link, cancellationToken);
+
+    public Task EmbeddingDownloadFinishedAsync(string model, long bytes, string? userId = null, CancellationToken cancellationToken = default) =>
+        DownloadFinishedCoreAsync(model, bytes, userId, EmbeddingLink, cancellationToken);
+
+    public Task EmbeddingDownloadFailedAsync(string model, string reason, string? userId = null, CancellationToken cancellationToken = default) =>
+        DownloadFailedCoreAsync(model, reason, userId, EmbeddingLink, cancellationToken);
+
+    private Task DownloadFinishedCoreAsync(string model, long bytes, string? userId, string link, CancellationToken cancellationToken)
     {
         var size = string.Create(CultureInfo.InvariantCulture, $"{bytes / 1_073_741_824.0:0.##} GB");
         return PublishAsync(NotificationEventTypes.AiModelDownloadFinished, NotificationSeverity.Info, $"Download of {Short(model)} finished",
-            $"{size} downloaded and verified.", [Short(model), size], model, userId, cancellationToken);
+            $"{size} downloaded and verified.", [Short(model), size], model, userId, cancellationToken, link: link);
     }
 
-    public Task DownloadFailedAsync(string model, string reason, string? userId = null, CancellationToken cancellationToken = default) =>
+    private Task DownloadFailedCoreAsync(string model, string reason, string? userId, string link, CancellationToken cancellationToken) =>
         PublishAsync(NotificationEventTypes.AiModelDownloadFailed, NotificationSeverity.Warning, $"Download of {Short(model)} failed",
-            Short(reason), [Short(model), Short(reason)], model, userId, cancellationToken);
+            Short(reason), [Short(model), Short(reason)], model, userId, cancellationToken, link: link);
 
     private Task PublishAsync(string type, NotificationSeverity severity, string title, string body, string[] arguments, string model, string? userId,
-        CancellationToken cancellationToken, string? instance = null) =>
+        CancellationToken cancellationToken, string? instance = null, string link = Link) =>
         publisher.PublishAsync(new NotificationEvent
         {
-            Type = type, Severity = severity, Title = title, Body = body, Arguments = arguments, Link = Link, UserId = userId,
+            Type = type, Severity = severity, Title = title, Body = body, Arguments = arguments, Link = link, UserId = userId,
             // The default instance keeps the model's key: one model, one event; replicas of a model are notified each.
             DedupKey = instance is null or "0" ? $"{type}|{model}" : $"{type}|{model}#{instance}",
             Data = instance is null ? null : new Dictionary<string, string>(StringComparer.Ordinal) { ["model"] = Short(model), ["instance"] = Short(instance) },

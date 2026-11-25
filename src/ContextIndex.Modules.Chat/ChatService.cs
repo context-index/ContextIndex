@@ -402,11 +402,17 @@ public sealed class ChatService(
         return deleted;
     }
 
-    /// <summary>Stops the running answer of a conversation (the partial answer is stored as stopped).</summary>
+    /// <summary>
+    /// Stops the running answer of a conversation (the partial answer is stored as stopped) and audits it once. The one stop of the API and
+    /// of the chat page: a background answer of the page (<see cref="ChatAnswerManager"/>, also while it is still being prepared) and an
+    /// answer streamed over the API (the generation registry).
+    /// </summary>
     public async Task StopAsync(AccessScope scope, Guid id, CancellationToken cancellationToken)
     {
         var conversation = await LoadAsync(scope, id, tracking: false, cancellationToken);
-        if (!registry.Stop(id, conversation.UserId)) throw new InvalidOperationException(ServiceMessages.ChatNoGenerationRunning);
+        var stopped = answers?.Stop(conversation.UserId, id) == true;
+        stopped |= registry.Stop(id, conversation.UserId);
+        if (!stopped) throw new InvalidOperationException(ServiceMessages.ChatNoGenerationRunning);
         await AuditAsync(scope, "chat.answer-stopped", id.ToString(), null, cancellationToken);
     }
 

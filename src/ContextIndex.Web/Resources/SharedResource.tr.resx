@@ -2695,7 +2695,7 @@
   <data name="AiSettingsHint" xml:space="preserve"><value>Tüm konuşmalar için varsayılanlar; kullanıcılar sıcaklığı, yanıt uzunluğunu ve kanıt bütçesini konuşma bazında değiştirebilir.</value></data>
   <data name="AiHistoryTurns" xml:space="preserve"><value>İstemdeki önceki konuşma turları</value></data>
   <data name="AiThreads" xml:space="preserve"><value>CPU iş parçacıkları</value></data>
-  <data name="AiThreadsHint" xml:space="preserve"><value>0 = otomatik ({0, plural, one {# mantıksal işlemcinin} other {# mantıksal işlemcinin}} yaklaşık yarısı).</value></data>
+  <data name="AiThreadsHint" xml:space="preserve"><value>0 = otomatik: bu sunucuda {0, plural, one {# iş parçacığı} other {# iş parçacığı}} (mantıksal işlemcilerin yarısı, yaklaşık fiziksel çekirdek sayısı; 4 veya daha az işlemcide hepsi; en fazla 32). Modelin tamamı GPU&apos;da çalıştığında en fazla 4.</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>GPU katmanları</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Eşzamanlı üretimler</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Bekleyen sorular (kuyruk)</value></data>

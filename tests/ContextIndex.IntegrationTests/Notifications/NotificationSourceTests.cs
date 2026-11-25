@@ -77,4 +77,25 @@ public sealed class NotificationSourceTests
         Assert.Equal("15", capture.Events[4].Arguments[1]);
         Assert.Equal("u1", capture.Events[5].UserId);
     }
+
+    /// <summary>
+    /// Regression: the downloads of embedding models (built-in catalog and Hugging Face) linked to the chat models (/admin/ai-models); they
+    /// link to the embedding models (/admin/models) - the in-app link and the one e-mail, Telegram and webhooks carry (the event's link).
+    /// </summary>
+    [Fact]
+    public async Task Embedding_model_downloads_link_to_the_embedding_models_page()
+    {
+        var capture = new Capture();
+        IAiModelNotifications models = new AiModelNotifications(capture);
+        await models.EmbeddingDownloadFinishedAsync("bge-m3", 2_270_000_000, "u1", TestContext.Current.CancellationToken);
+        await models.EmbeddingDownloadFailedAsync("bge-m3", "checksum mismatch", "u1", TestContext.Current.CancellationToken);
+        Assert.Equal([NotificationEventTypes.AiModelDownloadFinished, NotificationEventTypes.AiModelDownloadFailed], capture.Events.Select(e => e.Type));
+        Assert.All(capture.Events, e => Assert.Equal("/admin/models", e.Link));
+        Assert.Equal("Download of bge-m3 finished", capture.Events[0].Title);
+        Assert.Equal("u1", capture.Events[1].UserId);
+
+        // Chat model downloads keep their page.
+        await models.DownloadFinishedAsync("qwen3-4b-q4km", 2_497_280_256, null, TestContext.Current.CancellationToken);
+        Assert.Equal("/admin/ai-models", capture.Events[^1].Link);
+    }
 }
