@@ -36,7 +36,9 @@ public sealed class PluginManifestTests
     [Fact]
     public void The_model_placement_capability_needs_plugin_api_1_1_and_older_plugins_keep_loading()
     {
-        Assert.Equal((1, 2), (PluginSdk.ApiVersion, PluginSdk.ApiMinorVersion));
+        // 1.1 introduced model placement; later additive revisions (1.2: embedding placement, 1.3: license format 2) keep it.
+        Assert.Equal(1, PluginSdk.ApiVersion);
+        Assert.True(PluginSdk.ApiMinorVersion >= 1);
         Assert.Contains(PluginCapabilities.ModelPlacement, PluginCapabilities.All);
         Assert.False(PluginCapabilities.RequiresRestart(PluginCapabilities.ModelPlacement));
         var host = SemanticVersion.Parse("1.5.0");

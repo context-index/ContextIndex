@@ -79,13 +79,14 @@ public sealed class LicensingTests
         var extended = node.DeepClone().AsObject();
         extended["payload"] = Convert.ToBase64String(Encoding.UTF8.GetBytes(payload.Replace(Now.AddDays(20).ToString("yyyy-MM-dd"), "2099-01-01", StringComparison.Ordinal)));
         Assert.NotEqual(node["payload"]!.GetValue<string>(), extended["payload"]!.GetValue<string>());
-        Assert.Equal(PluginLicenseStates.Invalid, Verify(Encoding.UTF8.GetBytes(extended.ToJsonString())).State);
+        // A modified file signed by an accepted key: signature-invalid (plugin API 1.3; older hosts show it as invalid).
+        Assert.Equal(PluginLicenseStates.SignatureInvalid, Verify(Encoding.UTF8.GetBytes(extended.ToJsonString())).State);
 
         var bytes = Convert.FromBase64String(node["signature"]!.GetValue<string>());
         bytes[^1] ^= 0x80;
         var badSignature = node.DeepClone().AsObject();
         badSignature["signature"] = Convert.ToBase64String(bytes);
-        Assert.Equal(PluginLicenseStates.Invalid, Verify(Encoding.UTF8.GetBytes(badSignature.ToJsonString())).State);
+        Assert.Equal(PluginLicenseStates.SignatureInvalid, Verify(Encoding.UTF8.GetBytes(badSignature.ToJsonString())).State);
         Assert.Equal(PluginLicenseStates.Invalid, Verify(Issue(key: Stranger)).State); // signed by a key the plugin does not embed
         Assert.Equal(PluginLicenseStates.Invalid, Verify("{}"u8.ToArray()).State);
         Assert.Equal(PluginLicenseStates.Invalid, Verify("not json"u8.ToArray()).State);
