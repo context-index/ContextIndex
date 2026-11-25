@@ -14,7 +14,7 @@
         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RefreshAsync" Loading="loading">@L["Refresh"]</Button>
     </PageHeader>
 
-    <Section Title="@L["IndexingNow"]" data-testid="indexing-now">
+    <Section Title="@L["IndexingNow"]" data-testid="indexing-now" data-ui-id="indexing.indexing-now">
         @if (Progress.Current.Count > 0)
         {
             @* All runs together, as the live model cards show them (same percent units, the slowest run's time left); outside the live region. *@
