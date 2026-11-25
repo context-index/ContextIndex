@@ -16,11 +16,11 @@ public static class PluginSdk
     /// Additive revision of the plugin API within <see cref="ApiVersion"/>: <c>1.0</c> (analyzers, connectors, embedding providers, host
     /// services), <c>1.1</c> (the <c>model-placement</c> capability), <c>1.2</c> (the <c>embedding-placement</c> capability), <c>1.3</c>
     /// (license format 2: the license bundle handed to plugins with seats and the account confirmation, and the license states
-    /// <c>seat-not-activated</c>, <c>email-mismatch</c> and <c>signature-invalid</c>; the <c>indexing-engine</c> capability; the premium extension points share this revision). A
+    /// <c>seat-not-activated</c>, <c>email-mismatch</c> and <c>signature-invalid</c>; the <c>indexing-engine</c> capability; the generic extension points of <see cref="PluginApiRevisions"/> share this revision). A
     /// manifest declares the revision it needs (<c>pluginApiMinorVersion</c>); a host refuses plugins that need a newer revision than it
     /// offers. Plugins built for an older revision keep loading.
     /// </summary>
-    public const int ApiMinorVersion = 3;
+    public const int ApiMinorVersion = PluginApiRevisions.Current;
 
     /// <summary>"1.3".</summary>
     public static string ApiVersionText => $"{ApiVersion}.{ApiMinorVersion}";
