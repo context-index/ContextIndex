@@ -5830,7 +5830,7 @@
   <data name="EmbHwSessionsHint" xml:space="preserve"><value>ONNX-Runtime-Sitzungen pro GPU. Mehr Sitzungen halten die GPU beschäftigt, während die CPU den nächsten Stapel vorbereitet; jede hält eine eigene Kopie des Modells im Videospeicher. Automatisch wählt nach dem Speicher der GPU und dieses Rechners; Chat-Modelle behalten auf einer geteilten GPU Vorrang.</value></data>
   <data name="EmbHwSessionsLabel" xml:space="preserve"><value>Sitzungen pro GPU</value></data>
   <data name="EmbHwSessionsAuto" xml:space="preserve"><value>Automatisch</value></data>
-  <data name="EmbHwSessionsAutoNow" xml:space="preserve"><value>Automatisch auf dieser GPU: {0} für kleine Modelle, {1} für große Modelle.</value></data>
+  <data name="EmbHwSessionsAutoNow" xml:space="preserve"><value>Automatisch auf dieser GPU: {0} für kleine Modelle, {1} für grosse Modelle.</value></data>
   <data name="EmbHwSessionsNoGpu" xml:space="preserve"><value>Hier kann keine GPU genutzt werden: Die CPU teilt eine Sitzung zwischen ihren Threads.</value></data>
   <data name="EmbHwSessionsSaved" xml:space="preserve"><value>Gespeichert: Geladene Modelle werden beim nächsten Aufruf neu geladen.</value></data>
   <data name="EmbHwConsistencySaved" xml:space="preserve"><value>Gespeichert: gilt, sobald ein Modell das nächste Mal geladen wird.</value></data>
